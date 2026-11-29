@@ -1285,3 +1285,7 @@ The owner added `except:` to `rows`: every row but those given, in place of `!` 
 ## 29 November 2026 — zeff_open_decisions.md, new entry #261
 
 The owner kept lists as containers: statistics and arithmetic are taken of a frame's variable, and the messages for a reducer, arithmetic or a function of one value given a list say what works (#261). Placed at 0.12.0. No normative text changes now.
+
+## 29 November 2026 — zemp_specification.md, section 15 (row 0.4); zeff_open_decisions.md, new entry #262
+
+The owner decided how completion behaves as one types: when the list opens, what a row shows, and what comes first (#262); it also records the fault of Zemp Lite 0.3.1 against section 12 of the Engine and Project Specification, a plot's methods offered after a frame's name. The row of Zemp Lite 0.4 names it.
