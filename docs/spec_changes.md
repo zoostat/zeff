@@ -1293,3 +1293,7 @@ The owner decided how completion behaves as one types: when the list opens, what
 ## 29 November 2026 — zemp_specification.md, section 15 (row 0.4); zeff_open_decisions.md, new entry #263
 
 The owner decided where Zemp Lite's controls sit after a review of every place (#263): the top bar keeps only what every place needs; the code size, Check and Run go to the rows of Script and Paper; Export becomes a menu; the run's line stays at the foot alone; no label ends in an ellipsis; and Help's home says that functions are checked against R. The row of Zemp Lite 0.4 names it; section 5 is amended when it is built.
+
+## 29 November 2026 — zemp_specification.md, section 15 (rows 0.4 and 0.4.1); zeff_open_decisions.md, new entry #264
+
+The owner split Zemp Lite 0.4 in two (#264): 0.4 now carries Zeff 0.9.0 and holds the app's own work placed there on 27 to 29 November 2026; a new row 0.4.1 carries Zeff 0.10.0 with the release's methods, Paper's second stage and two items of #247. The default paper of the Article template is left open in #264.
