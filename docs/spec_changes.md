@@ -1225,3 +1225,7 @@ The owner decided #247: A for all eight of its questions, the coloured dots on t
 ## 28 November 2026 — zeff_open_decisions.md, new entry #252; entries 15, 120, 163 and 242
 
 The owner decided two releases of methods before 1.0: 0.13.0 "Everyday models and diagnostics" and 0.14.0 "Designs, panels and measurement", with the psychometric basics in place of regression discontinuity, and the bridges at 0.15.0. Entry #252 records the ruling, the functions moved and the engine work they bring. #242 is marked decided by it (the data and lists at 0.12.0, the bridges last); #15, #120 and #163 each gain a note on what #252 changes in them. No normative text changes now: section 14 of the Engine and Project Specification and the catalogue's release column are amended at the opening of 0.12.0 and logged then.
+
+## 29 November 2026 — zeff_open_decisions.md, new entry #253
+
+The owner kept `f["x"]` as the only way to take a column out of a frame, after `f{x}`, `f<x>`, `x@f` and `f$x` were weighed; how a column prints (across the line, as R prints a vector) is left open, recommended A, with its deadline at the opening of 0.12.0. No normative text changes: section 3.1 of the Language Reference already has `f["x"]`, and section 3.8's row on `Column<T>` changes only if the print is ruled.
