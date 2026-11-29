@@ -1269,3 +1269,7 @@ The owner kept a printed part of a frame numbered from 1 (option A of #259). No 
 ## 29 November 2026 — zeff_open_decisions.md, entry #259 amended
 
 The owner added `positions:` to `rows`, `head`, `tail`, `where` and `sample`: with `true`, a first variable `row` holding each row's position in the frame it came from (#259). Placed at 0.12.0. No normative text changes now.
+
+## 29 November 2026 — zeff_open_decisions.md, entry #259, columns
+
+The owner kept variables picked by name only, with no positions for columns (#259). No normative text changes.
