@@ -1257,3 +1257,7 @@ The owner added the method form: `u.frame()` is `frame(u)` and names the variabl
 ## 29 November 2026 — zeff_open_decisions.md, new entry #258
 
 The owner decided a clearer help for Z0315 where a value was to be changed in place, and `update(list, at:, to:)`, a new list with items replaced, as a second home of `update` (#258). Placed at 0.12.0; the catalogue gains the row at the opening of that release. No normative text changes now.
+
+## 29 November 2026 — zeff_open_decisions.md, new entry #259
+
+The owner decided a frame method `data.rows(at:)` for rows by position, with a help in Z0221 that names it (#259), placed at 0.12.0; how a printed part of a frame numbers its rows is left open, recommended as now. No normative text changes now.
