@@ -1249,3 +1249,7 @@ The owner decided that `frame(u)` defines a variable `u` from the binding of tha
 ## 29 November 2026 — zemp_specification.md, section 15 (row 0.4); zeff_open_decisions.md, new entry #257
 
 The owner decided that ⌘↵ moves the cursor to the next statement, and that a result and its note stay with their statement as lines are added, which mends a fault of Zemp Lite 0.3.1 against section 5 (#257). The row of Zemp Lite 0.4 names both; section 5 is amended when they are built.
+
+## 29 November 2026 — zeff_open_decisions.md, entry #256 amended
+
+The owner added the method form: `u.frame()` is `frame(u)` and names the variable `u`, as the rule that `x.f(a)` is `f(x, a)` gives; an expression before the dot is refused as it is inside the brackets. No normative text changes now.
