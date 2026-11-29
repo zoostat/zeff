@@ -1253,3 +1253,7 @@ The owner decided that ⌘↵ moves the cursor to the next statement, and that a
 ## 29 November 2026 — zeff_open_decisions.md, entry #256 amended
 
 The owner added the method form: `u.frame()` is `frame(u)` and names the variable `u`, as the rule that `x.f(a)` is `f(x, a)` gives; an expression before the dot is refused as it is inside the brackets. No normative text changes now.
+
+## 29 November 2026 — zeff_open_decisions.md, new entry #258
+
+The owner decided a clearer help for Z0315 where a value was to be changed in place, and `update(list, at:, to:)`, a new list with items replaced, as a second home of `update` (#258). Placed at 0.12.0; the catalogue gains the row at the opening of that release. No normative text changes now.
