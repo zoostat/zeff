@@ -1241,3 +1241,7 @@ The owner added the frame method `f.values(x)`, a variable's values by its bare 
 ## 29 November 2026 — zemp_specification.md, section 15 (row 0.4); zeff_open_decisions.md, new entry #255
 
 The owner decided a run key, ⌘↵ alone, on the cursor's line at the right end of the code, and that a result's heading names what the statement binds or calls and never what it printed, which mends a fault of Zemp Lite 0.3.1 against section 5 (#255). The row of Zemp Lite 0.4 names both; section 5 is amended when they are built.
+
+## 29 November 2026 — zeff_open_decisions.md, new entry #256
+
+The owner decided that `frame(u)` defines a variable `u` from the binding of that name, as `frame(u = u)` does (#256). Placed at 0.12.0; the catalogue's row for `frame` is changed at the opening of that release. No normative text changes now.
