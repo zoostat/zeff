@@ -1245,3 +1245,7 @@ The owner decided a run key, ⌘↵ alone, on the cursor's line at the right end
 ## 29 November 2026 — zeff_open_decisions.md, new entry #256
 
 The owner decided that `frame(u)` defines a variable `u` from the binding of that name, as `frame(u = u)` does (#256). Placed at 0.12.0; the catalogue's row for `frame` is changed at the opening of that release. No normative text changes now.
+
+## 29 November 2026 — zemp_specification.md, section 15 (row 0.4); zeff_open_decisions.md, new entry #257
+
+The owner decided that ⌘↵ moves the cursor to the next statement, and that a result and its note stay with their statement as lines are added, which mends a fault of Zemp Lite 0.3.1 against section 5 (#257). The row of Zemp Lite 0.4 names both; section 5 is amended when they are built.
