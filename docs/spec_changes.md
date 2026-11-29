@@ -1277,3 +1277,7 @@ The owner kept variables picked by name only, with no positions for columns (#25
 ## 29 November 2026 — zeff_open_decisions.md, new entry #260
 
 The owner decided `drop(list, at:)`, a new list without the items at the positions given, as a second home of `drop` (#260). Placed at 0.12.0. No normative text changes now.
+
+## 29 November 2026 — zeff_open_decisions.md, entry #259, rows left out
+
+The owner added `except:` to `rows`: every row but those given, in place of `!` before a list (#259). Placed at 0.12.0. No normative text changes now.
