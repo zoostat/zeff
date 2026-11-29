@@ -1297,3 +1297,7 @@ The owner decided where Zemp Lite's controls sit after a review of every place (
 ## 29 November 2026 — zemp_specification.md, section 15 (rows 0.4 and 0.4.1); zeff_open_decisions.md, new entry #264
 
 The owner split Zemp Lite 0.4 in two (#264): 0.4 now carries Zeff 0.9.0 and holds the app's own work placed there on 27 to 29 November 2026; a new row 0.4.1 carries Zeff 0.10.0 with the release's methods, Paper's second stage and two items of #247. The default paper of the Article template is left open in #264.
+
+## 29 November 2026 — zeff_open_decisions.md, entries #264 and #124
+
+The owner set the Article template on A4 by default, US Letter one setting away (#264, option A), amending #124 in that point. No normative text changes now; Zemp Lite 0.4.1 builds it.
