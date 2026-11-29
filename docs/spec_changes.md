@@ -1273,3 +1273,7 @@ The owner added `positions:` to `rows`, `head`, `tail`, `where` and `sample`: wi
 ## 29 November 2026 — zeff_open_decisions.md, entry #259, columns
 
 The owner kept variables picked by name only, with no positions for columns (#259). No normative text changes.
+
+## 29 November 2026 — zeff_open_decisions.md, new entry #260
+
+The owner decided `drop(list, at:)`, a new list without the items at the positions given, as a second home of `drop` (#260). Placed at 0.12.0. No normative text changes now.
