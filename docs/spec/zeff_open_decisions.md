@@ -280,6 +280,7 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 251 | `g.implied_independencies(data:)`: the adjustment of the p values, the test and its interval, and variables that are not numbers | Recommended A for each: `adjust:` with the methods of `p_adjust`, `holm` by default, the unadjusted p value printed beside it; the t test of the partial correlation with Fisher's interval, as `cor.test` has them; a yes or no and a category of two levels as 1 and 0, a category given held fixed level by level, a category of more levels on either side not tested | open; raised 28 November 2026 at step 18 of 0.10.0; taken as recommended under the standing instruction and built at that step, the owner's to overturn; deadline the close of 0.10.0 |
 | 252 | Two releases of methods before 1.0: everyday models and diagnostics at 0.13.0; designs, panels and the psychometric basics at 0.14.0; the bridges at 0.15.0 | Decided as proposed, with the psychometric basics in place of regression discontinuity, which stays at 1.9 | decided 28 November 2026 by the owner ("I want psychometric basics", then "Record it"); section 14 and the catalogue amended at the opening of 0.12.0 |
 | 253 | Taking a column out of a frame, and how a column prints | Decided: `f["x"]` kept, no shorter form (`f{x}`, `f<x>`, `x@f` and `f$x` weighed); open: a column printed across the line as R prints a vector, recommended A | the form decided 29 November 2026 by the owner ("Keep f["x"]"); the print open, the owner's to decide; deadline the opening of 0.12.0 |
+| 254 | Brackets and quotes closed as they are typed in Zemp Lite's editor and console line | Decided as proposed: the closing half put in, stepped over, deleted with its pair, a selection wrapped; on by default, switched in ⌘K | decided 29 November 2026 by the owner ("Yes, record it"); at Zemp Lite 0.4 |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -5400,3 +5401,21 @@ f["x"][f.n_rows()]
 | B. As now: one value to a line, up to 20, then the count | Nothing to change; a value's row is its line | Ten values take eleven lines, and twenty more the screen |
 
 *Recommendation.* A. The owner's choice is whether a column prints across the line, and how many values it shows before the count. The width it wraps at, the alignment of text and dates, and the release that builds it are engineering. Deadline: the opening of 0.12.0, so that the stored prints are made again before the bridges and the freeze.
+
+### 254. Brackets and quotes closed as they are typed in Zemp Lite
+
+Raised on 29 November 2026 by the owner: "one problem I am facing that is code completion. Like [], "" {} etc". Zemp Lite's editor (CodeMirror 6, #24) marks the bracket that matches the one at the cursor but closes none: after `[`, `(`, `{` or `"` the closing half is typed by hand. RStudio, and most editors of code, close them as they are typed. Decided on the same day, as proposed: "Yes, record it".
+
+*Decided.* In the script and in the console line:
+
+| Typed | What happens |
+| --- | --- |
+| `(`, `[`, `{`, `"`, or a backtick | Its closing half is put in after the cursor: `[|]` |
+| The closing half, where the same character stands after the cursor | The cursor steps over it, and nothing is doubled |
+| Backspace between the two halves of an empty pair | Both are deleted |
+| An opening character with text selected | The selection is wrapped: `"wage"` from `wage` |
+| `"` or a backtick straight after a letter or a digit | One character only, so that a word can be typed into |
+
+It is on by default. The command **Close brackets and quotes as typed** in ⌘K switches it off and on, remembered per user as the code size is. A completion from the language server that adds a call's brackets is not doubled by it.
+
+*Where and when.* Zemp Lite 0.4, under section 15 of the Zemp Specification; the Editor's row of section 5 and the page Keyboard shortcuts of Using Zemp Lite say so when it is built. The characters' exact rules beyond the table, and the tests, are engineering.

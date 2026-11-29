@@ -1229,3 +1229,7 @@ The owner decided two releases of methods before 1.0: 0.13.0 "Everyday models an
 ## 29 November 2026 — zeff_open_decisions.md, new entry #253
 
 The owner kept `f["x"]` as the only way to take a column out of a frame, after `f{x}`, `f<x>`, `x@f` and `f$x` were weighed; how a column prints (across the line, as R prints a vector) is left open, recommended A, with its deadline at the opening of 0.12.0. No normative text changes: section 3.1 of the Language Reference already has `f["x"]`, and section 3.8's row on `Column<T>` changes only if the print is ruled.
+
+## 29 November 2026 — zemp_specification.md, section 15 (row 0.4); zeff_open_decisions.md, new entry #254
+
+The owner decided that Zemp Lite's editor and console line close brackets and quotes as they are typed (#254). The row of Zemp Lite 0.4 in section 15 names it; section 5's row on the Editor is amended when it is built.
