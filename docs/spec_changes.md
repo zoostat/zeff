@@ -1261,3 +1261,7 @@ The owner decided a clearer help for Z0315 where a value was to be changed in pl
 ## 29 November 2026 — zeff_open_decisions.md, new entry #259
 
 The owner decided a frame method `data.rows(at:)` for rows by position, with a help in Z0221 that names it (#259), placed at 0.12.0; how a printed part of a frame numbers its rows is left open, recommended as now. No normative text changes now.
+
+## 29 November 2026 — zeff_open_decisions.md, entry #259 decided in full
+
+The owner kept a printed part of a frame numbered from 1 (option A of #259). No normative text changes.
