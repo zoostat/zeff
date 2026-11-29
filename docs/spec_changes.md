@@ -1233,3 +1233,7 @@ The owner kept `f["x"]` as the only way to take a column out of a frame, after `
 ## 29 November 2026 — zemp_specification.md, section 15 (row 0.4); zeff_open_decisions.md, new entry #254
 
 The owner decided that Zemp Lite's editor and console line close brackets and quotes as they are typed (#254). The row of Zemp Lite 0.4 in section 15 names it; section 5's row on the Editor is amended when it is built.
+
+## 29 November 2026 — zeff_open_decisions.md, entry #253 amended
+
+The owner added the frame method `f.values(x)`, a variable's values by its bare name, giving the same column as `f["x"]`, after `f.lst(x)`, `f.v(x)` and `f.val(x)` were weighed. Placed at 0.12.0; its catalogue row and the count of 329 functions in 1.0 are written at the opening of that release, with #252's corrections. No normative text changes now.
