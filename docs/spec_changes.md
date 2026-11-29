@@ -1265,3 +1265,7 @@ The owner decided a frame method `data.rows(at:)` for rows by position, with a h
 ## 29 November 2026 — zeff_open_decisions.md, entry #259 decided in full
 
 The owner kept a printed part of a frame numbered from 1 (option A of #259). No normative text changes.
+
+## 29 November 2026 — zeff_open_decisions.md, entry #259 amended
+
+The owner added `positions:` to `rows`, `head`, `tail`, `where` and `sample`: with `true`, a first variable `row` holding each row's position in the frame it came from (#259). Placed at 0.12.0. No normative text changes now.
