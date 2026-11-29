@@ -1281,3 +1281,7 @@ The owner decided `drop(list, at:)`, a new list without the items at the positio
 ## 29 November 2026 — zeff_open_decisions.md, entry #259, rows left out
 
 The owner added `except:` to `rows`: every row but those given, in place of `!` before a list (#259). Placed at 0.12.0. No normative text changes now.
+
+## 29 November 2026 — zeff_open_decisions.md, new entry #261
+
+The owner kept lists as containers: statistics and arithmetic are taken of a frame's variable, and the messages for a reducer, arithmetic or a function of one value given a list say what works (#261). Placed at 0.12.0. No normative text changes now.
