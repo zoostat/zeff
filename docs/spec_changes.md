@@ -1321,3 +1321,7 @@ The owner approved a mockup of completion as decided in #262 and asked that it b
 ## 1 December 2026 — zeff_open_decisions.md, entry #263 amended, the line at the foot
 
 The owner chose option A of a mockup for the line at the foot: a bar of parts (the console; the run, as one coloured light and one sentence with its number, time, statements and length; its warnings or error as a button that goes to the line; the export; the engine), the same in every place, replacing 0.3.1's separate "in sync", run's line, warnings and storage sentence, and keeping the time of the run that only Script's row showed (#263, amended). At Zemp Lite 0.4. No normative text changes now.
+
+## 1 December 2026 — zemp_specification.md, section 15 (row 0.4); zeff_open_decisions.md, new entry #266
+
+The owner decided the redesign of the Data place (#266): Data shows the values, its column heads holding only the name, the type in words and the missing count, a column's card opened by its head, and **Columns ▾** for the columns shown; Variables is a dictionary after SPSS's Variable View; one card for the chosen variable serves both; and an edit of a variable's name, label, value labels, type or levels in Variables is shown as the statement it writes and written into the script with **Add to script**. The row of Zemp Lite 0.4 names it. Section 2's table of parts, which makes Lite's variable view read-only, section 5's paragraph on the variable view, #114 and #203 are amended in that point when it is built; no other normative text changes now.
