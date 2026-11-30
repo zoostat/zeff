@@ -1317,3 +1317,7 @@ The owner decided that after ⌘↵ the view shows the result of the statement r
 ## 1 December 2026 — zeff_open_decisions.md, entry #262 amended, the look of completion
 
 The owner approved a mockup of completion as decided in #262 and asked that it be recorded: what each row shows, the list's foot, what the panel beside the list shows for a function, a binding, a variable and a value, the order after `x.` with nothing typed, the values of a fixed list limited to the carried engine, and the signature help under the line. At Zemp Lite 0.4. No normative text changes now.
+
+## 1 December 2026 — zeff_open_decisions.md, entry #263 amended, the line at the foot
+
+The owner chose option A of a mockup for the line at the foot: a bar of parts (the console; the run, as one coloured light and one sentence with its number, time, statements and length; its warnings or error as a button that goes to the line; the export; the engine), the same in every place, replacing 0.3.1's separate "in sync", run's line, warnings and storage sentence, and keeping the time of the run that only Script's row showed (#263, amended). At Zemp Lite 0.4. No normative text changes now.
