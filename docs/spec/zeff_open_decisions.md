@@ -291,6 +291,7 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 262 | Completion as one types: when the list opens, what a row shows, and what comes first (Zemp Lite and the language server) | Decided: open after two characters, at once after `.` or inside a call; a row is the name and its kind, the usage beside; the script's names first, only what fits after `x.`; mending a fault of 0.3.1 against section 12 | decided 29 November 2026 by the owner ("Yes, record it"); at Zemp Lite 0.4, the fault where it lies |
 | 263 | Where Zemp Lite's controls sit: Run, Check and the code size only where code is edited, a shorter Export, and no ellipses | Decided: the top bar keeps what every place needs; Script's and Paper's rows carry the code size, Check (Script) and Run; **Export ▾** a menu; the run's line at the foot alone; no label ends in "…"; Help's home says checked against R | decided 29 November 2026 by the owner ("yes record it, only don't use "...""); at Zemp Lite 0.4 |
 | 264 | Zemp Lite 0.4 in two, and the Article template's paper | Decided: 0.4 on Zeff 0.9.0 (the faults, the editor, the layout, the polish, four of #247) and 0.4.1 with Zeff 0.10.0 (the methods, Paper's second stage, two of #247); the Article template on A4 by default, US Letter one setting away | decided 29 November 2026 by the owner: the split ("break 4 into 2 instead 0.3.2"), and A4 by default ("Yes, A4"), amending #124 |
+| 265 | Five examples of each variable in `describe` | Decided: the first five distinct values that are not missing, in the order they first appear; fewer when a variable has fewer, `…` when it has more; the column headed `examples` (the owner's first proposal, without repeats) | decided 30 November 2026 by the owner ("Yes, record it"); at 0.12.0, with #253 |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -5604,3 +5605,29 @@ Raised on 29 November 2026 by the owner, asking for the plan of Zemp Lite 0.4 ("
 *Recommendation.* A. Deadline: the opening of Zemp Lite 0.4.1, whose fifth step sets the template.
 
 *Decided (29 November 2026).* The owner: "Yes, A4". Option A: the Article template is set on A4 by default, and US Letter is one setting away in the paper's settings file. #124 is amended in this point alone; the rest of its Quarto-like default stands.
+
+### 265. Five examples of each variable in `describe`
+
+Raised on 30 November 2026 by the owner: "d.describe() shows one example only. I want 5 examples", with four ways of choosing them: (1) the first five unique values, with repeats if there are fewer; (2) the minimum, three at random (sorted), and the maximum; (3) five at random; (4) the first five. Today the column `example` shows the first value that is not missing, "so that the same file always shows the same example" (the help page of `describe`). Each way was laid out on the shipped `wages` with values taken from it with the 0.9.0 engine; the mockup is kept outside the repositories (the handbook folder, `zeff-concepts/mockup-describe-examples.md`).
+
+| Option | What it gives | What it costs |
+| --- | --- | --- |
+| 1. **The first five distinct values, without repeats** | The same file always shows the same examples; how a variable is coded at a glance (`no, yes`), and with no `…`, that there are no other values; the same rule for numbers, text, dates and categories | Not the range, which `summary` gives; reads a column to its end when it has fewer than five values |
+| 2. The minimum, three at random (sorted), the maximum | The range, and a code such as −99 or 999 at either end | Duplicates `summary`'s minimum and maximum; the ends mean little for text; repeats (`year`: 2021 three times on `wages`); the random middle, below |
+| 3. Five at random | A fair picture of typical values | Repeats of common values (`no, no, yes, no, no`); the random choice, below |
+| 4. The first five | The simplest | In a panel, or any file sorted by a unit, the first rows are one unit's: on `wages`, worker `1, 1, 1, 1, 1`, `union` `no` five times, industry `Retail` |
+
+A random choice in `describe` would either change from run to run or take numbers from the script's random stream, so that adding a `describe` line would change a later `sample` or simulation in the same script; a seed fixed inside `describe` avoids both but makes the "random" examples an arbitrary fixed choice. Repeats were left out of the first way: `no, yes, no, yes, no` hides that a variable has two values, which `no, yes` without `…` says.
+
+*Recommendation.* 1, without repeats. *Decided (30 November 2026).* The owner: "Yes, record it".
+
+| Point | Rule |
+| --- | --- |
+| Which values | The first five distinct values that are not missing, in the order they first appear in the frame's rows; fewer when the variable has fewer. A variable whose values are all missing shows `NA`, as now |
+| When there are more | The list ends with `…` when the variable has more distinct values than are shown |
+| How they print | Each as the value prints anywhere in Zeff (a Float to six significant digits, a date in ISO form, a labelled code by its label, text without quotes), separated by `, `; as many whole values as fit the width, at least one |
+| A category | Its values as they appear, then its number of levels, as now: `Retail, Manufacturing, … (12 levels)` |
+| The column | Headed `examples` |
+| `by:` | The same rule within each group's block |
+
+The width rule and the way distinct values are found on a large column are engineering. *Where and when.* 0.12.0 "Data and lists" (#252), beside #253, so that every stored print of `describe` (the snapshot tests, the help pages' examples, the sample script's outputs and the books' examples) is made again once with the new printing of lists and columns; the help page of `describe` is rewritten in the same step. No function is added.

@@ -1305,3 +1305,7 @@ The owner set the Article template on A4 by default, US Letter one setting away 
 ## 30 November 2026 — zeff_open_decisions.md, entry #253, how a column and a list print
 
 The owner decided the open half of #253: a column, and a list of plain values, print across the line as R prints a vector, with the position of each line's first value in brackets, up to 100 values before the count; a list of frames, results or records keeps one item to a line. A function `to_row()` was weighed and not proposed. Placed at 0.12.0, where section 3.8 of the Language Reference is rewritten. No normative text changes now.
+
+## 30 November 2026 — zeff_open_decisions.md, new entry #265
+
+The owner decided that `describe` shows five examples of each variable: the first five distinct values that are not missing, in the order they first appear, fewer when there are fewer and `…` when there are more, in a column headed `examples` (#265, the first of four proposals, without repeats). Placed at 0.12.0 with #253. No normative text changes now.
