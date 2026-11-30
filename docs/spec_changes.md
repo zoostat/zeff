@@ -1309,3 +1309,7 @@ The owner decided the open half of #253: a column, and a list of plain values, p
 ## 30 November 2026 — zeff_open_decisions.md, new entry #265
 
 The owner decided that `describe` shows five examples of each variable: the first five distinct values that are not missing, in the order they first appear, fewer when there are fewer and `…` when there are more, in a column headed `examples` (#265, the first of four proposals, without repeats). Placed at 0.12.0 with #253. No normative text changes now.
+
+## 30 November 2026 — zeff_open_decisions.md, entry #257 amended, the view after ⌘↵
+
+The owner decided that after ⌘↵ the view shows the result of the statement run: it scrolls just enough when the result fits, puts the statement near the top when the result is taller than the place, does not move when the result is in view, and follows the result rather than the cursor; Run of the whole script does not move it (#257, amended, from a fault seen in Zemp Lite 0.3.1). At Zemp Lite 0.4. No normative text changes now.
