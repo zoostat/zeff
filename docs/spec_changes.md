@@ -1301,3 +1301,7 @@ The owner split Zemp Lite 0.4 in two (#264): 0.4 now carries Zeff 0.9.0 and hold
 ## 29 November 2026 — zeff_open_decisions.md, entries #264 and #124
 
 The owner set the Article template on A4 by default, US Letter one setting away (#264, option A), amending #124 in that point. No normative text changes now; Zemp Lite 0.4.1 builds it.
+
+## 30 November 2026 — zeff_open_decisions.md, entry #253, how a column and a list print
+
+The owner decided the open half of #253: a column, and a list of plain values, print across the line as R prints a vector, with the position of each line's first value in brackets, up to 100 values before the count; a list of frames, results or records keeps one item to a line. A function `to_row()` was weighed and not proposed. Placed at 0.12.0, where section 3.8 of the Language Reference is rewritten. No normative text changes now.
