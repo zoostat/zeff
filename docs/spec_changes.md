@@ -1313,3 +1313,7 @@ The owner decided that `describe` shows five examples of each variable: the firs
 ## 30 November 2026 — zeff_open_decisions.md, entry #257 amended, the view after ⌘↵
 
 The owner decided that after ⌘↵ the view shows the result of the statement run: it scrolls just enough when the result fits, puts the statement near the top when the result is taller than the place, does not move when the result is in view, and follows the result rather than the cursor; Run of the whole script does not move it (#257, amended, from a fault seen in Zemp Lite 0.3.1). At Zemp Lite 0.4. No normative text changes now.
+
+## 1 December 2026 — zeff_open_decisions.md, entry #262 amended, the look of completion
+
+The owner approved a mockup of completion as decided in #262 and asked that it be recorded: what each row shows, the list's foot, what the panel beside the list shows for a function, a binding, a variable and a value, the order after `x.` with nothing typed, the values of a fixed list limited to the carried engine, and the signature help under the line. At Zemp Lite 0.4. No normative text changes now.
