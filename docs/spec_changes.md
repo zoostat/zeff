@@ -1349,3 +1349,7 @@ Seven more files of functions written in Zeff 0.9.0, ten methods each matched ag
 ## 1 December 2026 — zeff_open_decisions.md, new entry #291
 
 Eight of the functions written in Zeff were written again in R, Python and Stata to compare their length: 128 statements in Zeff, 96 in R, 86 in Python and 222 in Stata. The largest cause of Zeff's length, reducers that take only a named variable, is recorded as #291, recommending that a reducer also take an expression over the frame's variables. Open, with a recommendation. No normative text changes now.
+
+## 1 December 2026 — zeff_open_decisions.md, new entries #292 and #293
+
+Asked about R's `y ~ .`, the owner asked that two proposals be recorded: `.` in every model's formula, its expansion shown and the outcome's sources, roles, identifiers and constant columns left out (#292); and a term that takes a formula's controls from a causal graph's adjustment set (#293). Both open, with recommendations. A fault met while trying ranges (a term removed from a range is not removed) is passed to release 0.10.0 as engineering. No normative text changes now.

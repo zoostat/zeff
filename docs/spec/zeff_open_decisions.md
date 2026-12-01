@@ -318,6 +318,8 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 289 | Two columns joined end to end | Recommended A: `append` takes columns as it takes lists, `a.append(b)` giving one column of both, as R's `c(a, b)`; built with #233's stacking | 0.12.0 |
 | 290 | W0101 only where a hidden function is then called (widening #277) | Recommended A: a binding with a function's name warns at the first call that the binding hides, not at the binding; `n`, `df`, `scale` and the like bound and never called as functions draw no warning | 0.11.0 (with #277) |
 | 291 | Reducers of an expression: `d.sum(w * y)`, `aggregate(s = sum(w * y))` | Recommended A: wherever a reducer of `data` (`sum`, `mean`, `variance`, `sd`, `median`, `min`, `max`, `quantile` and their kin) takes a variable, it also takes an expression over the frame's variables, computed row by row and then reduced, with W0201 counting the rows where it is missing; the mappings of plots keep #107's rule | 0.11.0 |
+| 292 | `y ~ .` in every model, and what it leaves out | Recommended A: `.` allowed in every model's formula before 1.0.0; its expansion printed under the result and kept in the run record; the outcome, columns derived from it (by lineage), the panel's unit and time, weights, the cluster and fixed-effect variables, identifiers and constant columns left out by name; nominal labelled codes entered as categories; a change in what `.` means since the last run noted; `(.)^2` for every two-way interaction | 0.11.0 |
+| 293 | A formula's controls taken from a causal graph | Recommended A: a term `adjusting(g, exposure: x)` that becomes the graph's adjustment set for the formula's outcome, printed as `.` is under #292, and refused with the graph's reason when no set exists; the name the owner's | 1.1 |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -5953,3 +5955,33 @@ A reducer of `data` takes a variable of the frame and refuses an expression: `d.
 | C. As now | One rule, the same as Stata's | The longest form for the commonest computation in a statistical function |
 
 *Recommendation.* A, before 1.0.0, so that the books and the course of 1.0 teach the short form. The rule for a plot's mappings (#107: a colour or a size is a variable or a constant) is unchanged.
+
+
+**Every other variable (1 December 2026).** The owner asked whether Zeff has R's `lm(y ~ ., data = data)` and what Zeff could offer beyond it. In Zeff 0.9.0, `s.reg(productivity ~ .)` is refused ("`.` alone stands for every other column only in the formulas of `learn` and `tune`", Z0321; section 3.4 of the Language Reference), and `.` arrives with `learn` and `tune` at 1.14 (section 7.5), where it leaves out the outcome and the columns with a role and warns of an identifier (W1106). A range by position works in every model: `s.reg(productivity ~ age..tenure)`. Trying it found a fault: `productivity ~ age..tenure - distance`, and `(age..tenure) - distance` likewise, keeps `distance` and notes "`- distance` removed nothing: the formula has no term `distance`", the removal being applied before the range is expanded, against section 7.1 (`f - term`) and #54. It is passed to the session of release 0.10.0 to be fixed as engineering. The owner asked that the two proposals be recorded: #292 and #293.
+
+### 292. `y ~ .` in every model, and what it leaves out
+
+R's `.` has three known dangers: the outcome's own sources enter (`lwage ~ .` with `wage` in the frame), a category coded in numbers enters as one slope, and the model changes without notice when the data gains a column. Zeff knows each column's lineage (section 7.5, W1102), its role (a panel's unit and time, weights, cluster and fixed-effect variables) and, with #266, its measure, and caches each file's schema (section 4.3), so it can offer `.` without them.
+
+| Point | As proposed |
+| --- | --- |
+| Where | Every model's formula, not only `learn` and `tune`; Z0321 is lifted there |
+| Shown | The expansion is printed under the result, `. = age + region + … (6 terms); left out: employee (identifier), site (cluster variable)`, kept in the run record, and shown by the editor and Zemp as the formula is typed, with a quick fix that writes it out |
+| Left out | The outcome; every column whose lineage reaches the outcome (`wage` for `lwage ~ .`); the panel's unit and time; `weights:`, `cluster:` and `fe:` variables; identifiers, keys and constant columns; each named in the note |
+| Categories | A category, and a labelled code whose measure is nominal, entered as indicators with the base level named; a labelled code of ordinal or scale measure as a number, with the note saying so |
+| Removing | `y ~ . - female`, and `y ~ . - (id, name)` |
+| A change | When `.` means other columns than at the last run of the same script and data source, a note names the columns added or gone |
+| Interactions | `(.)^2` for every two-way interaction, as R's `.^2` |
+
+| Option | What it gives | What it costs |
+| --- | --- | --- |
+| **A. As proposed, before 1.0.0** | R's convenience without its dangers; the expansion visible wherever the model is | The rules of lineage, roles and measure to be pinned in section 7.1; the note's form, and how a change is detected, are engineering |
+| B. `.` in `learn` and `tune` only, as section 7.5 has it | Explanatory models keep their terms named, as a referee reads them | A user coming from R meets Z0321 on the first `reg` |
+
+*Recommendation.* A. It is an addition, lifting a refusal, and breaks no script.
+
+### 293. A formula's controls taken from a causal graph
+
+In a causal question `.` is the kitchen-sink regression. Zeff 0.10.0 brings `dag { }` and `g.adjustment_sets(exposure:, outcome:)`; a term `adjusting(g, exposure: educ)` in `wages.reg(lwage ~ educ + adjusting(g, exposure: educ))` would put the graph's adjustment set into the formula, taking the formula's outcome, and print it as `.` is printed under #292. When the graph allows no set among the observed variables (the latent `ability` of the 0.4 mockup), the fit is refused with the graph's reason; when there are several minimal sets, the first in the order `adjustment_sets` prints them is used, the others named in the note, and `set:` chooses another. No other statistics language takes a regression's controls from a declared graph.
+
+*Recommendation.* A, after 1.0.0. The name is the owner's: `adjusting` (proposed), `controls`, or `adjust_for` (`adjust` names a package).
