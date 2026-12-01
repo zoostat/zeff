@@ -1345,3 +1345,7 @@ Eight more functions written in Zeff 0.9.0 from other domains, each matched agai
 ## 1 December 2026 — zeff_open_decisions.md, new entries #288 to #290, entry #277 noted
 
 Seven more files of functions written in Zeff 0.9.0, ten methods each matched against R, Zeff's built-ins or theory, raised three suggestions, which the owner asked to have recorded: noncentral t, chi-squared and F distributions (#288); two columns joined end to end with `append` (#289); and W0101 given only where a hidden function is then called, widening #277 (#290). All open, with recommendations. No normative text changes now.
+
+## 1 December 2026 — zeff_open_decisions.md, new entry #291
+
+Eight of the functions written in Zeff were written again in R, Python and Stata to compare their length: 128 statements in Zeff, 96 in R, 86 in Python and 222 in Stata. The largest cause of Zeff's length, reducers that take only a named variable, is recorded as #291, recommending that a reducer also take an expression over the frame's variables. Open, with a recommendation. No normative text changes now.
