@@ -299,6 +299,16 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 270 | The variables of a formula inside a project function | Recommended A: `drop_missing` accepts a `Formula`, meaning every variable it names, and `f.variables()` lists them; at once, Z0101's message names the type when a bare name is a parameter holding a value of another type | 1.2 (the message: engineering, at once) |
 | 271 | `bootstrap` of a function that gives several numbers | Recommended A: `bootstrap(f, data, reps:)` accepts `Fn(Frame) -> Record` of named numbers as well as `Fn(Frame) -> Float`, and gives a standard error and an interval for each | 1.6 |
 | 272 | Comparing two sets of coefficients in a project function | Recommended A: no addition; the `Vector` of 1.15 gives `coef()` as a vector, so that `max(abs(new - old))` can stop an `iterate` | 1.15 |
+| 273 | A block whose value begins with a minus sign, `if p <= 0 { -Inf } else { … }` | Recommended A: allowed directly after `{` on the same line, and refused elsewhere with Z0305 and its help, as section 3.1 says; the engine's present silent `Nothing` is a fault, fixed as engineering at once | 0.11.0 |
+| 274 | Formulas built inside a project function: a list of variables or terms, and a new outcome | Recommended A: a `Vars` or `Terms` parameter stands for its variables in a formula as a `Var` parameter already does, and `f.with_outcome(v)` gives the formula with another outcome | 0.11.0 (with #268) |
+| 275 | `iterate` as a loop of fixed length, for a simulated path or a chain | Recommended A: without `done:`, `iterate` runs exactly `max:` passes with no W0805; with `keep: true` the list begins with the starting state | 0.11.0 |
+| 276 | Words reserved for later use that are everyday words of statistics (`trait`, `type`) | Recommended B: keep all eight reserved, since freeing a word later breaks nothing and reserving one does; at 1.15, when user-defined types are designed, free those with no use | 1.15 |
+| 277 | W0101 when a script binds `n` | Recommended A: no warning for `n`, whose function `n()` is used only inside a frame's methods, where a binding cannot hide it | 0.11.0 |
+| 278 | A frame from a list of records | Recommended A: `frame(list)` makes one row a record, the fields as variables, as R's `do.call(rbind, …)` and dplyr's `bind_rows` | 1.1 |
+| 279 | Shuffling rows or a column | Recommended A: `sample(..., order: original \| drawn = original)`, `drawn` giving the rows in the order drawn as R does; settled with `permutation_test` | 1.6 |
+| 280 | A single time series without a unit | Recommended A: `panel(time: t)` with `unit:` optional, so that `lag`, `lead` and `diff` work on one series | 1.2 |
+| 281 | `len` of a list of variables and a column chosen by a `Var` | Recommended A: `len(vars)` counts the variables, and `data[v]` accepts a `Var` as `data["name"]` | 1.1 |
+| 282 | A variable passed through `iterate`'s `args:` from a script | Recommended A: in `args:`, a bare name given to a `Var` parameter of the step function is a column, as in a call | 1.1 |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -5770,3 +5780,81 @@ Z0319 requires every function in a module of `functions/` to carry the full page
 `quantile_fit` stops when the total loss stops falling, not when the coefficients stop moving, because two records of coefficients cannot be subtracted; at the median this took 451 passes. The `Vector` and `matrix` of 1.15 give arithmetic on coefficients.
 
 *Recommendation.* No addition: at 1.15, `coef()` can be given as a `Vector`, so that `max(abs(new - old))` stops an `iterate`; to be checked when 1.15 is planned.
+
+
+**A second round (1 December 2026).** The owner asked for more functions, each from another domain, and for what writing them shows should change before 1.0. Eight were written and run on Zeff 0.9.0, each matched against R: a logistic regression by reweighted least squares (`glm`, identical coefficients and log-likelihood in four passes); a two-part normal mixture by EM (the same EM in R, identical to six digits); the Kaplan–Meier curve of simulated censored times (`survival::survfit`, identical at all 83 death times); the birthday problem, simulated and exact (`pbirthday`, 0.507297); Cronbach's alpha from its definition (`psych::alpha`, 0.723116); an AR(1) path and its autocorrelations (`acf`, identical at lags 1 to 5); a permutation test (p 0.081 from 5,000 shuffles against 0.0815 from all 184,756 splits); and a Beta posterior, exact (`qbeta`, identical) and by a Metropolis sampler. Each runs in under half a second. They are kept with the first in the handbook folder, `zeff-examples/`. The owner asked that the fault and every suggestion be recorded: #273 to #282.
+
+### 273. A block whose value begins with a minus sign
+
+`fn f(p: Float) -> Float { if p <= 0 { -1.0 } else { p } }` is refused with "`f` is declared to return a Float, but its body ends without a value" (Z0225), and `let x = if 1 > 0 { -1.0 } else { 2.0 }` with "this gives no value" (Z0206), on the released 0.9.0 and the 0.10.0 in progress alike: the block `{ -1.0 }` gives `Nothing`. Section 3.1 of the Language Reference refuses a statement that is a bare unary-minus expression, in a block as at the top level, with Z0305, to catch a formula wrapped before its `- female`; the engine gives neither Z0305 nor the value. A log-density written `if p <= 0 { -Inf } else { … }`, a common line in statistics, meets it; `{ (-Inf) }` works.
+
+| Option | What it gives | What it costs |
+| --- | --- | --- |
+| **A. Allowed directly after `{` on the same line; Z0305 elsewhere** | `{ -Inf }` and `case`-like one-line blocks read as written; the wrapped formula is still caught, since it begins a new line | One more sentence in section 3.1 |
+| B. As section 3.1 says, Z0305 in every block | No change of the text | The common line is refused, with a help to bracket it |
+
+*Recommendation.* A. Either way the silent `Nothing` is a fault, to be fixed as engineering at once, so that the line gives Z0305 or its value.
+
+### 274. Formulas built inside a project function
+
+A `Var` parameter stands for its variable in a formula (`fn f(data: Frame, y: Var)` with `data.reg(y ~ educ)` fits `age ~ educ` for `f(age)`), but a `Vars` or `Terms` parameter does not: `reg(z ~ x)` with `x: Vars` or `x: Terms` is refused, "no variable `x`" (Z0101). Nor can a function change the outcome of a formula it is given, or write to the column a `Var` parameter names (`update(y = work)` makes a column called `y`). The logistic regression must therefore be called with its internal working response as the outcome, `logit_fit(work ~ educ + exper + female, y: union)`.
+
+| Option | What it gives | What it costs |
+| --- | --- | --- |
+| **A. `Vars` and `Terms` parameters stand for their variables in a formula; `f.with_outcome(v)`** | A project estimator takes `y ~ x` as a built-in does and fits its own working outcome; with #268 it reads as a built-in | Two small additions to section 7.1 |
+| B. Only the substitution | One addition | Changing the outcome still needs `y` and the terms passed apart |
+
+*Recommendation.* A, decided with #268.
+
+### 275. `iterate` as a loop of fixed length
+
+Section 5.5 offers `keep: true` "for a simulated path or a sampler's chain", but such a run must pass a `done:` that is never true and then warns at its end, "iterate stopped at max: 20,000 passes without done becoming true" (W0805); the kept list begins after the starting state, where R's `Reduce(accumulate = TRUE)` begins with it.
+
+*Recommendation.* A: `done:` becomes optional; without it `iterate` runs exactly `max:` passes and gives no W0805; with `keep: true` the list begins with the starting state. Section 5.5 is amended in that point when it is built.
+
+### 276. Words reserved for later use that are everyday words of statistics
+
+`let trait = …`, a psychometrician's first name for a latent variable, is refused (Z0301); `type` is a common column name. Both are among the eight words reserved for later use (section 3.1). A column of that name is written in backticks; a binding takes another name.
+
+| Option | What it gives | What it costs |
+| --- | --- | --- |
+| A. Free `trait`, `impl` and any other word with no planned use, at 0.11.0 | Fewer surprises | Using the word for a feature after 1.0 breaks every script that binds it |
+| **B. Keep all eight; at 1.15, when user-defined types are designed, free those with no use** | Nothing breaks either way: freeing a word later is a compatible change | The surprise stays until then, softened by Z0301's message |
+
+*Recommendation.* B. `type` keeps its planned use, the `type` declaration of user-defined types (section 15 of the Engine and Project Specification).
+
+### 277. W0101 when a script binds `n`
+
+`let n = w.n_rows()` draws "`n` hides the function `data::n`" (W0101), though `n` is the commonest name in statistics, and `n()` is used only inside a frame's methods (`aggregate(k = n(), by: g)`), where a name in call position is always a function (section 3.7), so the binding cannot hide it.
+
+*Recommendation.* A: no W0101 for `n`, and for any function a binding cannot hide for the same reason.
+
+### 278. A frame from a list of records
+
+The kept states of `iterate`, and any list of results gathered in a loop, are records; `frame(path)` is refused (Z0406), and a frame takes one `map` per field: `frame(t = map(path, fn(s) s.t), x = map(path, fn(s) s.x))`.
+
+*Recommendation.* A: `frame(list)` makes one row of each record and one variable of each field, refusing records whose fields differ.
+
+### 279. Shuffling rows or a column
+
+`sample` keeps the rows it draws in their original order (its help page), so `sample(frac: 1.0)` returns the frame unchanged and cannot shuffle a column for a permutation test; the example sorts on random keys instead. R returns the rows in the order drawn.
+
+*Recommendation.* A: `sample(..., order: original | drawn = original)`, settled when `permutation_test` (1.6) is planned.
+
+### 280. A single time series without a unit
+
+`lag`, `lead` and `diff` need a panel, and `panel` needs `unit:` (Z0406), so one series takes a constant unit: `series.add(one = 1).panel(unit: one, time: t)`.
+
+*Recommendation.* A: `unit:` optional, a frame declared with `time:` alone being one series; with the time-series basics of 1.2.
+
+### 281. `len` of a list of variables, and a column chosen by a `Var`
+
+`len(items)` with `items: Vars` is refused (Z0401), and `data[v]` with `v` a `Var` asks for the name in quotes (Z0221); both are written today through `name_of(v)`.
+
+*Recommendation.* A: `len` counts a `Vars`, and `data[v]` accepts a `Var`.
+
+### 282. A variable passed through `iterate`'s `args:` from a script
+
+From a script, `args: {data: w, x: lwage}` is refused ("nothing is called `lwage` here", Z0101), since a bare name in a record is a binding, and `vars(lwage)` gives a `Vars` where the step function's parameter takes a `Var` (Z0401). Inside a function, a `Var` parameter passes through, so the example wraps `iterate` in one.
+
+*Recommendation.* A: a bare name given in `args:` to a `Var` or `Vars` parameter of the step function is resolved as in a call to it (section 3.7, Resolution by parameter type).

@@ -1333,3 +1333,7 @@ The owner asked that Zemp Lite's next work be divided between 0.3.2 and 0.4 so t
 ## 1 December 2026 — zeff_open_decisions.md, new entries #268 to #272
 
 Writing a quantile regression in Zeff itself, before the built-in `quantile_reg` of 1.11, raised five suggestions, which the owner asked to have recorded: a constructor that makes a result from a project function's estimates (#268); a private helper in `functions/` needing only its summary line (#269); the variables of a formula inside a project function, with a clearer Z0101 (#270); `bootstrap` of a function that gives several numbers (#271); and comparing coefficients at 1.15 (#272). All open, with recommendations. No normative text changes now.
+
+## 1 December 2026 — zeff_open_decisions.md, new entries #273 to #282
+
+Eight more functions written in Zeff 0.9.0, each from another domain and each matched against R, raised one fault and nine suggestions, which the owner asked to have recorded: a block whose value begins with a minus sign (#273, with the silent `Nothing` a fault to fix at once); formulas built inside a project function (#274); `iterate` of fixed length (#275); the words reserved for later use (#276); W0101 for `n` (#277); a frame from a list of records (#278); shuffling in `sample` (#279); a single time series (#280); `len` of variables and `data[v]` (#281); and variables through `args:` (#282). All open, with recommendations. No normative text changes now.
