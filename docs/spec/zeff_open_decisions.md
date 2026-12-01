@@ -303,7 +303,7 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 274 | Formulas built inside a project function: a list of variables or terms, and a new outcome | Recommended A: a `Vars` or `Terms` parameter stands for its variables in a formula as a `Var` parameter already does, and `f.with_outcome(v)` gives the formula with another outcome | 0.11.0 (with #268) |
 | 275 | `iterate` as a loop of fixed length, for a simulated path or a chain | Recommended A: without `done:`, `iterate` runs exactly `max:` passes with no W0805; with `keep: true` the list begins with the starting state | 0.11.0 |
 | 276 | Words reserved for later use that are everyday words of statistics (`trait`, `type`) | Recommended B: keep all eight reserved, since freeing a word later breaks nothing and reserving one does; at 1.15, when user-defined types are designed, free those with no use | 1.15 |
-| 277 | W0101 when a script binds `n` | Recommended A: no warning for `n`, whose function `n()` is used only inside a frame's methods, where a binding cannot hide it | 0.11.0 |
+| 277 | W0101 when a script binds `n` | Recommended A: no warning for `n`, whose function `n()` is used only inside a frame's methods, where a binding cannot hide it; widened by #290 | 0.11.0 |
 | 278 | A frame from a list of records | Recommended A: `frame(list)` makes one row a record, the fields as variables, as R's `do.call(rbind, …)` and dplyr's `bind_rows` | 1.1 |
 | 279 | Shuffling rows or a column | Recommended A: `sample(..., order: original \| drawn = original)`, `drawn` giving the rows in the order drawn as R does; settled with `permutation_test` | 1.6 |
 | 280 | A single time series without a unit | Recommended A: `panel(time: t)` with `unit:` optional, so that `lag`, `lead` and `diff` work on one series | 1.2 |
@@ -314,6 +314,9 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 285 | A list added as a column | Recommended A: `add(x = list)` accepts a list of exactly the frame's number of rows, in row order, and refuses any other length | 1.1 |
 | 286 | Every row of one frame beside every row of another | Recommended A: `cross` of #233 also takes frames, `cross(data, centres)`, giving each row of the first with each row of the second; decided before `cross` is built at 0.12.0 | 0.12.0 |
 | 287 | A running minimum and maximum | Recommended A: `stat:` of `running` gains `min` and `max`, as R's `cummin` and `cummax` | 1.1 |
+| 288 | Noncentral t, chi-squared and F distributions | Recommended A: `ncp: Float = 0` on `dist.t`, `dist.chi2` and `dist.f`, with exact `pdf`, `cdf`, `quantile` and `draw`, as R's `ncp`; before `power.t_test` and its siblings need them | 1.1 |
+| 289 | Two columns joined end to end | Recommended A: `append` takes columns as it takes lists, `a.append(b)` giving one column of both, as R's `c(a, b)`; built with #233's stacking | 0.12.0 |
+| 290 | W0101 only where a hidden function is then called (widening #277) | Recommended A: a binding with a function's name warns at the first call that the binding hides, not at the binding; `n`, `df`, `scale` and the like bound and never called as functions draw no warning | 0.11.0 (with #277) |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -5907,3 +5910,30 @@ k-means needs each row beside each centre. `merge` refuses many-to-many joins (Z
 `running(x, stat:)` gives `sum` and `product`; `min` is refused (Z0402). The Benjamini–Hochberg adjustment takes, for each p-value, the least scaled value at its rank or above, which the example computes in a loop over the ranks.
 
 *Recommendation.* A: `stat:` gains `min` and `max`, as R's `cummin` and `cummax`; a new value of an option is an addition (#64).
+
+
+**A fourth round (1 December 2026).** Seven more files were written and run on Zeff 0.9.0, ten methods in all: the Mann–Whitney rank-sum test with its corrections for ties and continuity (`wilcox.test`, W 25.5 and p 0.0693276); Huber's M-estimate of location (`MASS::huber`, 30.157); the within estimator by demeaning, and two-stage least squares by two regressions (Zeff's `reg(fe:)` and `ivreg`, identical); a two-state Markov chain estimated from the panel (the same counts in R, identical); Hill's tail index (the same estimator in R, 2.48 on Pareto data of index 2.5); the power of a two-sample t-test by 2,000 simulated studies (0.709 against `power.t_test`'s exact 0.693, within simulation error); and Simpson's rule and bisection, each taking a function as an argument (`pnorm` and `uniroot`). Most ran as first written. They are kept with the others in the handbook folder, `zeff-examples/`. That a `core` name cannot be bound at all (`let first = …` for a first stage, Z0105) was noted and not proposed: section 3.6 keeps the names of `core` fixed by design, and the message says so. The owner asked that the three new suggestions be recorded: #288 to #290.
+
+### 288. Noncentral t, chi-squared and F distributions
+
+`dist.t(df, ncp: …)` is refused ("`dist.t` has no argument called `ncp`", Z0404), and the catalogue has no noncentral distribution. The exact power of a t-test, of a chi-squared test and of an F test is a tail area of the noncentral distribution, so the example could only simulate it; `power.t_test`, `power.anova` and `power.reg` (1.17) will need the same.
+
+*Recommendation.* A: `ncp: Float = 0` on `dist.t`, `dist.chi2` and `dist.f`, with exact `pdf`, `cdf`, `quantile` and `draw`, matched against R's `dt`, `pt`, `qt` and their kin with `ncp`; a new option is an addition (#64). At 1.1, the first release after 1.0, so that power is computed exactly well before 1.17.
+
+### 289. Two columns joined end to end
+
+`dist.normal(0, 1).draw(n).append(dist.normal(delta, 1).draw(n))` is refused ("`append` takes a List or a Frame first", Z0401): there is no counterpart of R's `c(a, b)` for columns. The example draws 2n values and shifts the second group instead.
+
+*Recommendation.* A: `append` takes columns of one type as it takes lists, giving one column of both; built at 0.12.0 with #233's `data.append` of a list of frames (F5).
+
+### 290. W0101 only where a hidden function is then called
+
+After `n` (#277) and `now`, `curve`, `scale` and `df` drew W0101 in these examples: `let df = 2 * n - 2`, `let scale = data.mad(x)`, each a common name in statistics and none then called as a function. The warning is given at the binding, whether or not the function it hides is used where the binding is in force.
+
+| Option | What it gives | What it costs |
+| --- | --- | --- |
+| **A. The warning moves to the first call the binding hides** | The warning appears only when it can matter, at the line where it matters; widens #277 | A script that binds `df` and later calls `df(fit)` is warned at that call, not at the `let` |
+| B. #277 alone, `n` exempt | The commonest case | `df`, `scale` and the others still warn |
+| C. As now | The binding is flagged early | Noise on everyday names |
+
+*Recommendation.* A, decided with #277.

@@ -1341,3 +1341,7 @@ Eight more functions written in Zeff 0.9.0, each from another domain and each ma
 ## 1 December 2026 — zeff_open_decisions.md, new entries #283 to #287
 
 Eight more functions written in Zeff 0.9.0 from other domains, each matched against R or theory, raised five suggestions, which the owner asked to have recorded: `digamma` and `trigamma` in `core` before it freezes (#283); the engine's notes from the steps inside a project function kept in the run record (#284); a list added as a column (#285); `cross` of two frames (#286); and a running minimum and maximum (#287). All open, with recommendations. No normative text changes now.
+
+## 1 December 2026 — zeff_open_decisions.md, new entries #288 to #290, entry #277 noted
+
+Seven more files of functions written in Zeff 0.9.0, ten methods each matched against R, Zeff's built-ins or theory, raised three suggestions, which the owner asked to have recorded: noncentral t, chi-squared and F distributions (#288); two columns joined end to end with `append` (#289); and W0101 given only where a hidden function is then called, widening #277 (#290). All open, with recommendations. No normative text changes now.
