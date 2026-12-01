@@ -1337,3 +1337,7 @@ Writing a quantile regression in Zeff itself, before the built-in `quantile_reg`
 ## 1 December 2026 — zeff_open_decisions.md, new entries #273 to #282
 
 Eight more functions written in Zeff 0.9.0, each from another domain and each matched against R, raised one fault and nine suggestions, which the owner asked to have recorded: a block whose value begins with a minus sign (#273, with the silent `Nothing` a fault to fix at once); formulas built inside a project function (#274); `iterate` of fixed length (#275); the words reserved for later use (#276); W0101 for `n` (#277); a frame from a list of records (#278); shuffling in `sample` (#279); a single time series (#280); `len` of variables and `data[v]` (#281); and variables through `args:` (#282). All open, with recommendations. No normative text changes now.
+
+## 1 December 2026 — zeff_open_decisions.md, new entries #283 to #287
+
+Eight more functions written in Zeff 0.9.0 from other domains, each matched against R or theory, raised five suggestions, which the owner asked to have recorded: `digamma` and `trigamma` in `core` before it freezes (#283); the engine's notes from the steps inside a project function kept in the run record (#284); a list added as a column (#285); `cross` of two frames (#286); and a running minimum and maximum (#287). All open, with recommendations. No normative text changes now.

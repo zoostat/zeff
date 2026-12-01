@@ -309,6 +309,11 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 280 | A single time series without a unit | Recommended A: `panel(time: t)` with `unit:` optional, so that `lag`, `lead` and `diff` work on one series | 1.2 |
 | 281 | `len` of a list of variables and a column chosen by a `Var` | Recommended A: `len(vars)` counts the variables, and `data[v]` accepts a `Var` as `data["name"]` | 1.1 |
 | 282 | A variable passed through `iterate`'s `args:` from a script | Recommended A: in `args:`, a bare name given to a `Var` parameter of the step function is a column, as in a call | 1.1 |
+| 283 | `digamma` and `trigamma` in `core` | Recommended A: both added to `core` before 1.0.0, exact to the accuracy of `log_gamma`, since `core` freezes at 1.0 and a name added after it breaks every script that binds it | 0.11.0 |
+| 284 | Notes printed by the steps inside a project function | Recommended A: inside a project function, the engine's notes from its steps are kept in the run record and not printed; the function's own `note()` and every warning still print | 0.11.0 |
+| 285 | A list added as a column | Recommended A: `add(x = list)` accepts a list of exactly the frame's number of rows, in row order, and refuses any other length | 1.1 |
+| 286 | Every row of one frame beside every row of another | Recommended A: `cross` of #233 also takes frames, `cross(data, centres)`, giving each row of the first with each row of the second; decided before `cross` is built at 0.12.0 | 0.12.0 |
+| 287 | A running minimum and maximum | Recommended A: `stat:` of `running` gains `min` and `max`, as R's `cummin` and `cummax` | 1.1 |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -5858,3 +5863,47 @@ The kept states of `iterate`, and any list of results gathered in a loop, are re
 From a script, `args: {data: w, x: lwage}` is refused ("nothing is called `lwage` here", Z0101), since a bare name in a record is a binding, and `vars(lwage)` gives a `Vars` where the step function's parameter takes a `Var` (Z0401). Inside a function, a `Var` parameter passes through, so the example wraps `iterate` in one.
 
 *Recommendation.* A: a bare name given in `args:` to a `Var` or `Vars` parameter of the step function is resolved as in a call to it (section 3.7, Resolution by parameter type).
+
+
+**A third round (1 December 2026).** The owner asked for more functions from other domains. Eight were written and run on Zeff 0.9.0: a random-effects meta-analysis of the education effect across the 12 industries (DerSimonian–Laird; the same formulas in R, identical); a gamma distribution by maximum likelihood, by golden-section search on the profile likelihood (`optimize` and `MASS::fitdistr`, shape 4.68775); k-means by Lloyd's algorithm (`kmeans` from the same centres, identical centres and sizes); an M/M/1 queue of 100,000 customers by Lindley's recursion (mean wait 4.03 against 4 in theory, in 0.7 seconds); the Benjamini–Hochberg adjustment (`p.adjust` and `p_adjust`, identical); the Mantel–Haenszel odds ratio across industries (`mantelhaen.test`, 1.06443); a Gaussian kernel density with Silverman's bandwidth (`bw.nrd0` and the density, identical); and raking weights to two margins (the same raking in R, identical cell totals in seven passes). They are kept with the others in the handbook folder, `zeff-examples/`. Three further needs met were already settled: stacking a list of frames and `reduce` without a start (#233, F4 and F5, at 0.12.0), standard errors from a hand-written likelihood (the derivatives of 1.15, #272), and the W0101 on `n` (#277). The owner asked that the five new ones be recorded: #283 to #287.
+
+### 283. `digamma` and `trigamma` in `core`
+
+Maximum likelihood for the gamma, beta, negative binomial and Dirichlet distributions, and the standard errors of those fits, use the derivatives of the log-gamma function. `core` has `gamma`, `log_gamma` and `beta`, but neither `digamma` nor `trigamma` (`digamma(2.0)`: "no function is called `digamma`… did you mean `gamma`?", Z0103), and the catalogue lists neither. The gamma fit of the example avoids them by a golden-section search on the shape, and gives no standard error. `core` freezes at 1.0 (section 8.1 of the Engine and Project Specification, rule 1), so a name added after it breaks every script that binds it (#84).
+
+| Option | What it gives | What it costs |
+| --- | --- | --- |
+| **A. Both added to `core` before 1.0.0** | Score equations and information for the common distributions written in Zeff; R's `digamma` and `trigamma`, Stata's `digamma()` and `trigamma()` | Two functions with pages and reference values, from one pure-Rust implementation (section 8.3, point 3) |
+| B. The names reserved at 0.11.0 under #84, the functions after 1.0 | Nothing to build before 1.0 | Until then a hand-written likelihood of these families has no standard errors |
+
+*Recommendation.* A, placed in a release before 1.0.0. `polygamma` of higher order is not proposed.
+
+### 284. Notes printed by the steps inside a project function
+
+The engine's notes on a step print at the line of the call, whether the step is in the script or inside a project function. Calling the example's k-means printed "merge: 7,200 rows matched; 0 left rows unmatched; 0 right rows unmatched; the same 30 times" and an `append` note; the Mantel–Haenszel function printed "the panel declaration `worker × year` dropped: `aggregate` summarised the rows"; the meta-analysis printed "append, 11 times: 11 rows added below 1 row", whose count reads wrongly. A built-in function shows none of its inner steps, and a pragma allows warnings only (section 11.1), so a function's author cannot quiet them.
+
+| Option | What it gives | What it costs |
+| --- | --- | --- |
+| **A. Inside a project function, the steps' notes go to the run record only** | A project function prints as a built-in does; nothing is lost, since the run record keeps every note | A note that would help, such as an unexpected count of unmatched rows, is seen only in the run record; a function that wants it says so with `note()` |
+| B. As now | Everything visible | Every call of a function of several steps prints its inner workings |
+| C. A pragma for notes | The author chooses | One more pragma form, and a line for each kind of note |
+
+*Recommendation.* A. Warnings are unchanged: they print, with their line, as section 5.4 requires. The count in a repeated `append` note is a fault of the message, fixed as engineering.
+
+### 285. A list added as a column
+
+`add(p_bh = adjusted)`, with `adjusted` a list of one value per row, is refused ("must be a value or an expression over the frame's variables, not a List", Z0401). The Benjamini–Hochberg example builds a second frame and merges it back on the rank. R writes `df$x <- v`; `frame(x = list)` already takes a list.
+
+*Recommendation.* A: `add` and `update` accept a list whose length is exactly the frame's number of rows, in row order; any other length is refused, never recycled.
+
+### 286. Every row of one frame beside every row of another
+
+k-means needs each row beside each centre. `merge` refuses many-to-many joins (Z0603), and #233 (F1) plans `cross(x = [...], g = [...])` over lists, with `data.cross(vars)` for Stata's `fillin`; neither pairs two frames. The example makes one copy of the rows per centre and merges the centres on.
+
+*Recommendation.* A: `cross` also takes frames, `cross(data, centres)` giving each row of the first beside each row of the second (tidyr's `crossing` of two frames, Stata's `cross using`), the first varying slowest as #233 orders it; columns in both frames refused unless `suffixes:` is given, as in `merge`. Decided before `cross` is built at 0.12.0.
+
+### 287. A running minimum and maximum
+
+`running(x, stat:)` gives `sum` and `product`; `min` is refused (Z0402). The Benjamini–Hochberg adjustment takes, for each p-value, the least scaled value at its rank or above, which the example computes in a loop over the ranks.
+
+*Recommendation.* A: `stat:` gains `min` and `max`, as R's `cummin` and `cummax`; a new value of an option is an addition (#64).
