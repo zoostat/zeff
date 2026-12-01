@@ -294,6 +294,11 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 265 | Five examples of each variable in `describe` | Decided: the first five distinct values that are not missing, in the order they first appear; fewer when a variable has fewer, `…` when it has more; the column headed `examples` (the owner's first proposal, without repeats) | decided 30 November 2026 by the owner ("Yes, record it"); at 0.12.0, with #253 |
 | 266 | The Data place redesigned: Data the values, Variables the dictionary, one card for both; edits in Variables written as statements (Zemp Lite) | Decided: Data's heads only name, type in words and the missing count, a column's card opened by its head, **Columns ▾**; Variables one row a variable after SPSS's Variable View, with label, values, missing, measure and panel role, a sketch and a summary; one card for the chosen variable in both; an edit of name, label, value labels, type or levels shown as the statement it writes, with **Add to script** | decided 1 December 2026 by the owner ("Yes, with edits"); at Zemp Lite 0.4 |
 | 267 | Zemp Lite 0.3.2 before Zeff 0.10.0, and 0.4 with it (revising #264) | Decided: 0.3.2 on Zeff 0.9.0 (the faults, the editor, the controls and the foot, the polish, the favicon, ⇧⌘E, the notes' dots); 0.4 opening on Zeff 0.9.0 when 0.3.2 is released, with the Data place of #266, working with no network and Paper's second stage, and carrying Zeff 0.10.0 when it is tagged for the methods, "Coming from R or Stata" and the front page's regression | decided 1 December 2026 by the owner ("redistribute between 0.3.2 and 0.4.0 so that one can be released before 0.10") |
+| 268 | A result made by a project function, so that `report`, `estimates`, `ci` and printing work for an estimator written in Zeff | Recommended A: one constructor, `result(estimates: Frame, n_obs: Int, method: Str)`, the frame holding `term`, `estimate` and `std_error` (with `ci_lower` and `ci_upper` optional), giving a value of the result interface; placed in a release before 1.0.0 | 0.11.0 (to be placed before 1.0.0) |
+| 269 | The help page a private helper in `functions/` must carry | Recommended A: a function whose name starts with `_` needs only the summary line, as a function in a script does (W0303 without it); public functions keep the full page of Z0319 | 0.11.0 |
+| 270 | The variables of a formula inside a project function | Recommended A: `drop_missing` accepts a `Formula`, meaning every variable it names, and `f.variables()` lists them; at once, Z0101's message names the type when a bare name is a parameter holding a value of another type | 1.2 (the message: engineering, at once) |
+| 271 | `bootstrap` of a function that gives several numbers | Recommended A: `bootstrap(f, data, reps:)` accepts `Fn(Frame) -> Record` of named numbers as well as `Fn(Frame) -> Float`, and gives a standard error and an interval for each | 1.6 |
+| 272 | Comparing two sets of coefficients in a project function | Recommended A: no addition; the `Vector` of 1.15 gives `coef()` as a vector, so that `max(abs(new - old))` can stop an `iterate` | 1.15 |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -5709,3 +5714,59 @@ Raised on 1 December 2026 by the owner: "redistribute between 0.3.2 and 0.4.0 so
 *Why this division.* 0.3.2 holds what a user meets every day and nothing that changes how the app stores, loads or writes: it is the quicker to build and the safer to ship. The Data place writes statements into a script for the first time in Zemp Lite, and working with no network keeps the release's files in a visitor's browser (R13), so each is better tested in a release of its own. Placing them first in 0.4 means its work need not wait for Zeff 0.10.0. A Zemp release still never builds on an unreleased engine: 0.4 changes its engine only at the step that carries 0.10.0.
 
 *What it changes.* Section 15 of the Zemp Specification: row 0.4 becomes row 0.3.2, and row 0.4.1 becomes row 0.4. Where an entry of this register written before 1 December 2026 places a piece at "Zemp Lite 0.4" or "0.4.1", it is now in the release this table gives it. #223 stays out of both, as ruled.
+
+
+## Raised from writing a function in Zeff
+
+The owner asked for an example of a function written in Zeff itself, a quantile regression, before the built-in `quantile_reg` of 1.11, and then for the suggestions that writing it raised. The function, `quantile_fit`, fits by iteratively reweighted least squares with `reg(weights:)` and `iterate`; on the shipped `wages` (2019 onwards, 3,140 rows) it gives the coefficients of `quantreg::rq()` to every printed digit at the quantiles 0.25, 0.5 and 0.9, in 70, 451 and 210 passes and under a second. It and its check in R are kept outside the repositories (the handbook folder, `zeff-examples/`). Each point below was tried on Zeff 0.9.0. Raised on 1 December 2026; the owner asked that all five be recorded.
+
+### 268. A result made by a project function
+
+A function written in Zeff can compute an estimator but cannot return a result: `quantile_fit` returns a record of coefficients, which prints as a record, has no `estimates`, `ci` or `n_obs`, and is refused by `report` ("`fits` of `report` must be a List<Result>, but this is a List<Record>", Z0401). Section 8.1 of the Engine and Project Specification defines the result interface that every built-in model implements; user-defined types (1.15) and third-party packages (2.0.0, #123) are the only routes to it planned.
+
+| Option | What it gives | What it costs |
+| --- | --- | --- |
+| **A. One constructor, `result(estimates:, n_obs:, method:)`, before 1.0.0** | An estimator written in a project prints, joins `report` tables and answers `estimates`, `std_errors`, `p_values` and `ci` as a built-in does; the Cookbook and the course can teach writing an estimator end to end | One function and its page; the columns the frame must hold, and how `p_values` and `ci` are made when only `std_error` is given (normal or t, `df:`), are to be fixed |
+| B. Wait for user-defined types at 1.15 | Nothing added before 1.0.0, under rule 5 of #113 | Until 1.15, a project estimator stays a record, and teaching material written for 1.0 shows it so |
+
+*Recommendation.* A, placed in a release before 1.0.0. An addition, so it could also come in any 1.x release without breaking a script; it is put before 1.0.0 because the books of 1.0 teach writing functions.
+
+### 269. The help page a private helper in `functions/` must carry
+
+Z0319 requires every function in a module of `functions/` to carry the full page (the summary, every parameter, `returns:` and one example with its output), the private ones whose names start with `_` included: `fn _qhalf(data: Frame) -> Float` with a summary line was refused. A function in a script needs only the summary line. To avoid three full pages, two for helpers no one else calls, the example kept its functions in the script, so they cannot be shared between the project's scripts.
+
+| Option | What it gives | What it costs |
+| --- | --- | --- |
+| **A. A private `_` function needs the summary line only** | Helpers move into modules with their public function; the full page stays for every function a script can call | A private function's page is thin, which matters little, since only its own module calls it |
+| B. As now | One rule for every module function | Helpers stay in scripts, copied where two scripts need them |
+| C. Z0319 a warning in project modules | The least friction | A public project function may ship without its page, against the help contract (section 9.1) |
+
+*Recommendation.* A. Section 9.1 of the Engine and Project Specification and section 5.3 of the Language Reference say the rule in this point when it is built, at 0.11.0, where help is built from `///`.
+
+### 270. The variables of a formula inside a project function
+
+`quantile_fit` must ask its caller to drop rows with a missing value first, because a function given a formula cannot drop them itself: `data.drop_missing(f)`, with `f` a `Formula` parameter, is refused with "no variable `f` in `data`" (Z0101), since `drop_missing` takes variables, and a bare name there is a column or a parameter holding a `Var` (section 3.7 of the Language Reference, Resolution by parameter type). The rule is right; the message misleads, and there is no way to reach a formula's variables (`f.variables()` is refused, Z0401).
+
+| Option | What it gives | What it costs |
+| --- | --- | --- |
+| **A. `drop_missing` accepts a `Formula`; `f.variables()` lists a formula's variables** | A project estimator handles missing values as a built-in does, and can name them in its messages | Two small additions, at the release that revises `drop_missing` (1.2, `reason:`) |
+| B. Only `f.variables()` | One addition | `data.drop_missing(f.variables())`, longer to write |
+
+*Recommendation.* A. Separately, and at once as engineering: when a bare name in a variable's place is a parameter or loop variable holding a value of another type, Z0101's message says so ("`f` is a Formula here; `drop_missing` takes variables").
+
+### 271. `bootstrap` of a function that gives several numbers
+
+`bootstrap(f, data, reps:)` (1.6) takes `Fn(Frame) -> Float`: one statistic per draw. An estimator written in Zeff gives several coefficients at once, and with this signature would be bootstrapped once per coefficient, each time refitting every draw. `se: bootstrap` (1.1) serves built-in models only.
+
+| Option | What it gives | What it costs |
+| --- | --- | --- |
+| **A. `f` may give a record of named numbers** | One run of draws gives a standard error and an interval for every coefficient, and with #268 a result for `report` | The printed table and the intervals for several statistics are to be designed with 1.6 |
+| B. As catalogued | Simpler | A project estimator's standard errors cost one bootstrap per coefficient |
+
+*Recommendation.* A, settled when 1.6 is planned.
+
+### 272. Comparing two sets of coefficients in a project function
+
+`quantile_fit` stops when the total loss stops falling, not when the coefficients stop moving, because two records of coefficients cannot be subtracted; at the median this took 451 passes. The `Vector` and `matrix` of 1.15 give arithmetic on coefficients.
+
+*Recommendation.* No addition: at 1.15, `coef()` can be given as a `Vector`, so that `max(abs(new - old))` stops an `iterate`; to be checked when 1.15 is planned.

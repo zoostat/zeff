@@ -1329,3 +1329,7 @@ The owner decided the redesign of the Data place (#266): Data shows the values, 
 ## 1 December 2026 — zemp_specification.md, section 15 (rows 0.4 and 0.4.1); zeff_open_decisions.md, new entry #267, entry #264 noted
 
 The owner asked that Zemp Lite's next work be divided between 0.3.2 and 0.4 so that one release can ship before Zeff 0.10.0 (#267, revising #264). Row 0.4 becomes row 0.3.2, on Zeff 0.9.0: the faults of 0.3.1, the editor, the controls and the foot, the polish, the favicon, ⇧⌘E and the notes' dots. Row 0.4.1 becomes row 0.4, opening on Zeff 0.9.0 when 0.3.2 is released with the Data place of #266, working with no network and Paper's second stage, and carrying Zeff 0.10.0 once it is tagged for the methods, the page "Coming from R or Stata" and the front page's regression. A correction of the plan's numbers and division, not of behaviour.
+
+## 1 December 2026 — zeff_open_decisions.md, new entries #268 to #272
+
+Writing a quantile regression in Zeff itself, before the built-in `quantile_reg` of 1.11, raised five suggestions, which the owner asked to have recorded: a constructor that makes a result from a project function's estimates (#268); a private helper in `functions/` needing only its summary line (#269); the variables of a formula inside a project function, with a clearer Z0101 (#270); `bootstrap` of a function that gives several numbers (#271); and comparing coefficients at 1.15 (#272). All open, with recommendations. No normative text changes now.
