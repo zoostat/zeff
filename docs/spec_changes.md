@@ -1353,3 +1353,7 @@ Eight of the functions written in Zeff were written again in R, Python and Stata
 ## 1 December 2026 — zeff_open_decisions.md, new entries #292 and #293
 
 Asked about R's `y ~ .`, the owner asked that two proposals be recorded: `.` in every model's formula, its expansion shown and the outcome's sources, roles, identifiers and constant columns left out (#292); and a term that takes a formula's controls from a causal graph's adjustment set (#293). Both open, with recommendations. A fault met while trying ranges (a term removed from a range is not removed) is passed to release 0.10.0 as engineering. No normative text changes now.
+
+## 2 December 2026 — zeff_open_decisions.md, new entries #294 to #296
+
+Five more files of functions written in Zeff 0.9.0, ten methods each matched against R, raised three suggestions, which the owner asked to have recorded: values taken out of a matrix result such as a correlation table, with a two-variable correlation as a number (#294); the hyperbolic functions in `core` before it freezes (#295); and a running sum or product from the last row (#296). All open, with recommendations. No normative text changes now.
