@@ -59,11 +59,37 @@ pub struct Parts {
     /// How many observations each row stands for, under frequency weights: the plots draw a
     /// row of weight three as three points, as the rows written out would be.
     pub copies: Option<Vec<usize>>,
+    /// How much each row counts in a bin of the binned residuals.
+    pub count: Vec<f64>,
     /// How the axes are named: the fitted values, the residuals, the standardized ones.
     pub names: (&'static str, String, String),
 }
 
 impl Parts {
+    /// The parts with the rows in the order of the frame. A fit keeps its rows in an order
+    /// of its own (those of one level of a fixed effect together); the plots draw them in
+    /// the frame's, so that the frame behind a plot reads as the fitted frame does.
+    fn in_frame_order(mut self, fit: &Fit) -> Parts {
+        let n = self.residual.len();
+        if fit.rows.len() != n || fit.rows.windows(2).all(|pair| pair[0] < pair[1]) {
+            return self;
+        }
+        let mut order: Vec<usize> = (0..n).collect();
+        order.sort_by_key(|row| fit.rows[*row]);
+        let floats = |values: &[f64]| order.iter().map(|row| values[*row]).collect::<Vec<f64>>();
+        self.fitted = floats(&self.fitted);
+        self.residual = floats(&self.residual);
+        self.standardized = floats(&self.standardized);
+        self.count = floats(&self.count);
+        self.binary = self
+            .binary
+            .map(|(probability, response)| (floats(&probability), floats(&response)));
+        self.copies = self
+            .copies
+            .map(|copies| order.iter().map(|row| copies[*row]).collect());
+        self
+    }
+
     /// `values`, one for each row of the fit, with each row's value as many times as the row
     /// stands for observations.
     pub fn written_out(&self, values: &[f64]) -> Vec<f64> {
@@ -134,12 +160,14 @@ pub fn parts(fit: &Fit, kind: Option<ResidualKind>) -> Result<Parts, String> {
                 standardized,
                 binary: None,
                 copies,
+                count: counts(fit),
                 names: (
                     "fitted values",
                     "residuals".to_string(),
                     "standardized residuals".to_string(),
                 ),
-            })
+            }
+            .in_frame_order(fit))
         }
         Some(likelihood) => {
             let Some(link) = Link::named(&likelihood.link) else {
@@ -177,12 +205,14 @@ pub fn parts(fit: &Fit, kind: Option<ResidualKind>) -> Result<Parts, String> {
                     of(ResidualKind::Response),
                 )),
                 copies,
+                count: counts(fit),
                 names: (
                     "linear predictor",
                     format!("{word} residuals"),
                     format!("standardized {word} residuals"),
                 ),
-            })
+            }
+            .in_frame_order(fit))
         }
     }
 }
@@ -202,7 +232,7 @@ pub struct Bin {
 /// weights are frequencies, so that a row of weight three is three rows; and for analytic and
 /// sampling weights its weight scaled so that the weights sum to the number of rows, the
 /// engine's rule for a weighted variance (`zeff_numeric::order::weighted_variance`).
-pub fn counts(fit: &Fit) -> Vec<f64> {
+fn counts(fit: &Fit) -> Vec<f64> {
     let n = fit.residuals.len();
     match (&fit.weights, fit.weight_kind) {
         (Some(weights), Some(zeff_numeric::order::WeightKind::Frequency)) => weights.clone(),
@@ -510,8 +540,22 @@ pub fn residual_plot(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fai
             .collect()
     };
     // A fit whose residual standard error is nought, or is no number, has no standardized
-    // residual in any row: the plots of them say so and draw nothing empty.
+    // residual in any row: the plots of them say so and draw nothing empty. Nor has a fit
+    // with several fixed effects, whose leverage in the full design this release does not
+    // compute (`influence` refuses it for the same reason, with the same code).
+    let several_effects = fit.effects.len() > 1 || fit.leverage.len() != fit.residuals.len();
     let none_standardized = |ctx: &CallContext<'_>| {
+        if several_effects {
+            return fail(
+                Diagnostic::error(
+                    "Z0304",
+                    "the standardized residuals of a fit with several fixed effects are not available in this release",
+                )
+                .in_file(ctx.script)
+                .primary(ctx.span_of(FIT), "a fit with several effects in `fe:`")
+                .help("`kind: fitted` and `kind: histogram` draw its residuals as they are; with one effect in `fe:` every kind is drawn; under several effects the leverage, and with it the standardized residuals, arrive with release 1.1"),
+            );
+        }
         fail(
             Diagnostic::error(
                 "Z0401",
@@ -686,8 +730,8 @@ pub fn residual_plot(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fai
                 ));
             };
             let n = probability.len();
-            let count = counts(&fit);
-            let bins = bins.unwrap_or_else(|| usual_bins(zeff_numeric::sum(&count)).min(n.max(2)));
+            let count = &found.count;
+            let bins = bins.unwrap_or_else(|| usual_bins(zeff_numeric::sum(count)).min(n.max(2)));
             if bins > n {
                 return Err(fail(
                     Diagnostic::error(
@@ -702,7 +746,7 @@ pub fn residual_plot(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fai
                     .help("give fewer bins, or leave `bins:` out"),
                 ));
             }
-            let found_bins = binned(probability, response, &count, bins);
+            let found_bins = binned(probability, response, count, bins);
             let frame = frame_of(vec![
                 (FITTED, found_bins.iter().map(|b| b.fitted).collect()),
                 (RESIDUAL, found_bins.iter().map(|b| b.residual).collect()),

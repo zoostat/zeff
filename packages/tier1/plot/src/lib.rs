@@ -1226,10 +1226,16 @@ pub fn functions() -> Vec<Function> {
                 ],
                 rest: None,
                 returns: "Plot",
-                diagnostics: vec![DiagnosticDecl::new(
-                    "Z0401",
-                    "the receiver is no fitted model; `kind: binned` on a fit that is not of a 0/1 outcome; `bins:` below 2, above the number of rows, or with a kind that has no bins; `type:` on a fit by least squares",
-                )],
+                diagnostics: vec![
+                    DiagnosticDecl::new(
+                        "Z0401",
+                        "the receiver is no fitted model; `kind: binned` on a fit that is not of a 0/1 outcome; `bins:` below 2, above the number of rows, or with a kind that has no bins; `type:` on a fit by least squares; a fit with nothing to standardize; a fit whose frequency weights stand for more observations than a plot draws one by one",
+                    ),
+                    DiagnosticDecl::new(
+                        "Z0304",
+                        "the standardized residuals of a fit with several fixed effects, whose leverage arrives with release 1.1",
+                    ),
+                ],
                 help: include_str!("../help/residual_plot.md"),
                 accuracy: None,
             },

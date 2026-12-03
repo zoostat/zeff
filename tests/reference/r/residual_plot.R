@@ -76,7 +76,8 @@ written_out <- function(data, weights) {
   data[rep(seq_len(nrow(data)), times), , drop = FALSE]
 }
 
-least_squares <- function(zeff, formula, weights = NULL, weight_type = "", frame = "wages") {
+least_squares <- function(zeff, formula, weights = NULL, weight_type = "", frame = "wages",
+                          fe = "") {
   data <- frames[[frame]]
   named <- if (is.null(weights)) "" else weights
   if (weight_type == "frequency") {
@@ -90,7 +91,8 @@ least_squares <- function(zeff, formula, weights = NULL, weight_type = "", frame
   n <- nobs(m)
   at <- chosen(n)
   standardized <- unname(rstandard(m))
-  list(frame = frame, formula = zeff, weights = named, weight_type = weight_type, n = as.integer(n),
+  list(frame = frame, formula = zeff, fe = fe, weights = named, weight_type = weight_type,
+       n = as.integer(n),
        at = as.list(as.integer(at)),
        fitted = num(unname(fitted(m))[at]), residual = num(unname(residuals(m))[at]),
        standardized = num(standardized[at]), root = num(sqrt(abs(standardized))[at]),
@@ -216,9 +218,19 @@ cases$least_squares <- list(
   squared = least_squares("wage ~ educ + exper + exper^2 + female", wage ~ educ + exper + I(exper^2) + female),
   weighted = least_squares("log(wage) ~ educ + exper + female", log(wage) ~ educ + exper + female,
                            weights = "hours", weight_type = "sampling"),
+  # Analytic weights: R's weighted fit again, which knows one kind of weight.
+  analytic = least_squares("log(wage) ~ educ + exper", log(wage) ~ educ + exper,
+                           weights = "hours", weight_type = "analytic"),
   # Frequency weights: the rows written out as many times.
   frequency = least_squares("log(wage) ~ exper + female", log(wage) ~ exper + female,
                             weights = "educ", weight_type = "frequency"),
+  # One fixed effect, written here as the indicators of its levels: Zeff's `fe: industry`.
+  fixed_effect = least_squares("log(wage) ~ educ + exper", log(wage) ~ educ + exper + factor(industry),
+                               fe = "industry"),
+  # The same with sampling weights.
+  fixed_effect_weighted = least_squares("log(wage) ~ educ + exper",
+                                        log(wage) ~ educ + exper + factor(industry),
+                                        weights = "hours", weight_type = "sampling", fe = "industry"),
   # Another frame: the productivity of the shipped staff.
   staff = least_squares("productivity ~ training + tenure + age", productivity ~ training + tenure + age,
                         frame = "staff")

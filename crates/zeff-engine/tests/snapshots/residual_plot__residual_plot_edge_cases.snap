@@ -118,6 +118,28 @@ plot · root against fitted
 note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
 [exit 0]
 
+> let a = dataset(wages).reg(log(wage) ~ educ, fe: industry + year)
+a.residual_plot(kind: fitted)
+a.residual_plot(kind: histogram, bins: 30)
+plot · residual against fitted
+
+  axis   title           scale    limits               breaks
+  x      fitted values   linear   2.44779 to 3.86097   2.6, 2.8, 3, 3.2, 3.4, 3.6, 3.8
+  y      residuals       linear   -2.21679 to 1.8234   -2, -1, 0, 1
+
+  layer   mark     data         marks   settings
+      1   points   the frame   18,201   size 2, alpha 0.2
+      2   hline    the frame        1   at 0, width 0.5, style dashed
+plot · residual
+
+  axis   title       scale    limits               breaks
+  x      residuals   linear   -2.21679 to 1.8234   -2, -1, 0, 1
+  y      count       linear   -95.4 to 2003.4      0, 500, 1000, 1500, 2000
+
+  layer   mark        data        marks   settings
+      1   histogram   the frame      30   30 bins of 0.12243 from -2.03315
+[exit 0]
+
 > frame(x = [1.0, 2.0], y = [1.0, 3.0]).reg(y ~ x).residual_plot()
 error[Z0802]: no residual degrees of freedom: 2 rows and 2 regressors
  --> scripts/main.zeff:1:39

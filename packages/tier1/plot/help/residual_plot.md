@@ -36,10 +36,12 @@ frame it draws from holds, for each row the fit used, the quantities of the plot
 `residual`, `standardized`, `root`, or for `kind: all` the `panel` with its `x` and `y`.
 
 ## Missing values
-The rows the fit dropped for `NA` have no residual and are not drawn. A row whose leverage is one has no standardized residual, and is left out of the plots that draw it. A fit whose residuals are all nought has none to standardize, and those plots say so (Z0401); `kind: fitted` still draws it.
+The rows the fit dropped for `NA` have no residual and are not drawn. A row whose leverage is one has no standardized residual, and is left out of the plots that draw it. A fit whose residuals are all nought has none to standardize, and those plots say so (Z0401); `kind: fitted` still draws it. A fit with several effects in `fe:` has no leverage in this release, so its standardized residuals wait for release 1.1 (Z0304), as `influence` does; its residuals against the fitted values and their histogram are drawn.
 
 ## Details
-The fitted value of a `glm` is its linear predictor, as in R. The standardized residual is
+The fitted value of a `glm` is its linear predictor, as in R. With one effect in `fe:` the
+fitted values, the leverages and the residual standard error are those of the fit with the
+effect's indicators written out. The standardized residual is
 the residual over its estimated standard deviation: for least squares, the residual times
 the square root of its weight, over the residual standard error and the square root of one
 less the leverage; for a `glm`, the deviance or the Pearson residual over the square root of

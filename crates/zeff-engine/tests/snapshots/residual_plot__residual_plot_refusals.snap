@@ -107,6 +107,24 @@ error[Z0401]: no row of this fit has a standardized residual: its residual stand
   |
   = help: `kind: fitted` draws the residuals as they are, against the fitted values
 
+> dataset(wages).reg(log(wage) ~ educ, fe: industry + year).residual_plot()
+error[Z0304]: the standardized residuals of a fit with several fixed effects are not available in this release
+ --> scripts/main.zeff:1:1
+  |
+1 | dataset(wages).reg(log(wage) ~ educ, fe: industry + year).residual_plot()
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ a fit with several effects in `fe:`
+  |
+  = help: `kind: fitted` and `kind: histogram` draw its residuals as they are; with one effect in `fe:` every kind is drawn; under several effects the leverage, and with it the standardized residuals, arrive with release 1.1
+
+> dataset(wages).reg(log(wage) ~ educ, fe: industry + year).residual_plot(kind: qq)
+error[Z0304]: the standardized residuals of a fit with several fixed effects are not available in this release
+ --> scripts/main.zeff:1:1
+  |
+1 | dataset(wages).reg(log(wage) ~ educ, fe: industry + year).residual_plot(kind: qq)
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ a fit with several effects in `fe:`
+  |
+  = help: `kind: fitted` and `kind: histogram` draw its residuals as they are; with one effect in `fe:` every kind is drawn; under several effects the leverage, and with it the standardized residuals, arrive with release 1.1
+
 > dataset(wages).reg(wage ~ educ).residual_plot(type: pearson)
 error[Z0401]: `type:` does not apply: a model fitted by `reg` has one kind of residual, the outcome less the fitted value
  --> scripts/main.zeff:1:53

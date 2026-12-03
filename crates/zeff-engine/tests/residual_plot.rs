@@ -11,10 +11,10 @@ use zeff_columns::{Column, Table};
 use zeff_core::runtime::{Args, CallContext, Fail, Files, Randomness};
 use zeff_core::value::{Fit, Frame, Mark, Plot, Value};
 use zeff_diagnostics::{Diagnostic, Source, Sources, Span};
-use zeff_plot::residuals::{MOST_DRAWN, PANELS, Parts, binned, counts, parts, usual_bins};
+use zeff_plot::residuals::{MOST_DRAWN, PANELS, Parts, binned, parts, usual_bins};
 use zeff_plot::scene::Scene;
 use zeff_results::likelihood::ResidualKind;
-use zeff_testkit::{formula, root, run};
+use zeff_testkit::{formula, root, run, terms};
 
 struct NoFiles;
 
@@ -71,13 +71,13 @@ fn a_fit(value: Result<Value, String>) -> Rc<Fit> {
 }
 
 /// `reg` through its body: data, formula, fe, se, cluster, weights, weight_type, level.
-fn reg(table: &Table, text: &str, weights: Option<(&str, &str)>) -> Rc<Fit> {
+fn reg(table: &Table, text: &str, fe: Option<&str>, weights: Option<(&str, &str)>) -> Rc<Fit> {
     a_fit(call(
         zeff_regress::reg::reg,
         vec![
             Some(Value::Frame(Frame::new(table.clone()))),
             Some(Value::Formula(formula(text))),
-            None,
+            fe.map(|fe| Value::Terms(terms(fe))),
             None,
             None,
             weights.map(|(name, _)| Value::Var(name.to_string())),
@@ -274,6 +274,7 @@ fn least_squares_agrees_with_rstandard_and_qqnorm() {
         let fit = reg(
             &shipped(case),
             case["formula"].as_str().unwrap(),
+            case["fe"].as_str().filter(|fe| !fe.is_empty()),
             weights.map(|w| (w, weight_type)),
         );
         let found: Parts = drawn_parts(&fit, None);
@@ -450,7 +451,7 @@ fn a_binary_model_agrees_with_r_in_every_kind_of_residual_and_in_its_bins() {
         );
         let deviance = parts(&fit, None).unwrap();
         let (probability, response) = deviance.binary.clone().expect("a binary model");
-        let count = counts(&fit);
+        let count = deviance.count.clone();
         let total: f64 = count.iter().sum();
         close(
             total,
@@ -568,7 +569,7 @@ fn a_row_of_leverage_one_is_left_out_of_what_it_has_no_number_for() {
         ("only".to_string(), column(&only)),
     ])
     .unwrap();
-    let fit = reg(&table, "y ~ x + only", None);
+    let fit = reg(&table, "y ~ x + only", None, None);
     let found = parts(&fit, None).unwrap();
     assert!(found.standardized[9].is_nan());
     assert!(found.standardized[..9].iter().all(|s| s.is_finite()));
@@ -603,7 +604,7 @@ fn the_scenes_of_a_small_fit_are_as_stored() {
         ("d".to_string(), column(&d)),
     ])
     .unwrap();
-    let (_, scene) = plotted(&reg(&table, "y ~ x", None), None, None, None);
+    let (_, scene) = plotted(&reg(&table, "y ~ x", None, None), None, None, None);
     insta::assert_snapshot!("three_panels_of_twelve_rows", scene.json().write());
     let (_, scene) = plotted(
         &glm(&table, "d ~ x", "logit", None),
@@ -670,6 +671,9 @@ fn every_refusal_says_what_to_write() {
         "let d = frame(x = [1.0, 2.0, 3.0, 4.0], y = [0.0, 0.0, 0.0, 0.0])\nd.reg(y ~ x).residual_plot()\n",
         "let d = frame(x = [1.0, 2.0, 3.0, 4.0], y = [0.0, 0.0, 0.0, 0.0])\nd.reg(y ~ x).residual_plot(kind: qq)\n",
         "let d = frame(x = [1.0, 2.0, 3.0, 4.0], y = [0.0, 0.0, 0.0, 0.0])\nd.reg(y ~ x).residual_plot(kind: scale_location)\n",
+        // Several fixed effects: the leverage of the full design waits for release 1.1.
+        "dataset(wages).reg(log(wage) ~ educ, fe: industry + year).residual_plot()\n",
+        "dataset(wages).reg(log(wage) ~ educ, fe: industry + year).residual_plot(kind: qq)\n",
         // A kind of residual a regression by least squares does not have.
         "dataset(wages).reg(wage ~ educ).residual_plot(type: pearson)\n",
         // Words that are no kind.
@@ -699,6 +703,8 @@ fn the_edge_case_datasets_draw_or_say_why_not() {
         "import(\"data/zero_variance.csv\").reg(constant ~ big_constant).residual_plot(kind: fitted)\n",
         "let e = import(\"data/extreme_regressor.csv\").glm(y ~ x + z, family: binomial)\ne.residual_plot(kind: binned)\ne.residual_plot(kind: qq)\ne.residual_plot(type: working)\n",
         "import(\"data/magnitudes.csv\").reg(offset ~ wide).residual_plot(kind: scale_location)\n",
+        // Several fixed effects: the residuals themselves are drawn.
+        "let a = dataset(wages).reg(log(wage) ~ educ, fe: industry + year)\na.residual_plot(kind: fitted)\na.residual_plot(kind: histogram, bins: 30)\n",
         "frame(x = [1.0, 2.0], y = [1.0, 3.0]).reg(y ~ x).residual_plot()\n",
     ];
     let mut all = String::new();
