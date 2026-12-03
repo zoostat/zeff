@@ -1,6 +1,7 @@
 //! `cargo run -p xtask -- routine`: the routine of a step, whole and in one command (testing
 //! handbook, section 2.1; release 0.10.0, step 2). Format, lint, every test of the workspace,
-//! the format of the sample projects' scripts, and the tier, message and grammar checks, one
+//! the validation record against what those tests measured, the format of the sample
+//! projects' scripts, and the tier, message and grammar checks, one
 //! after another, each timed. Every part runs even when an earlier one fails, every failing
 //! test program is named at the end, and the tests are counted, so that a routine cut short at
 //! its first failure, a check left out or a test that went missing shows in what is printed.
@@ -202,8 +203,14 @@ pub fn routine() -> ExitCode {
     });
     timed("every test", &mut parts, || {
         let log = logs.join("test.log");
+        // The reference tests write what they compare into this folder, a file to a test
+        // program (`tools/zeff-validation`); it is emptied first, so that a program that is
+        // no more leaves nothing behind.
+        let measured = crate::validation::measured_folder(&root);
+        let _ = std::fs::remove_dir_all(&measured);
         let passed = run(
-            &mut cargo(&["test", "--workspace", "--locked", "--no-fail-fast"]),
+            cargo(&["test", "--workspace", "--locked", "--no-fail-fast"])
+                .env(zeff_validation::FOLDER, &measured),
             &log,
         );
         tests = tally(&std::fs::read_to_string(&log).unwrap_or_default());
@@ -216,6 +223,15 @@ pub fn routine() -> ExitCode {
             ),
         )
     });
+    timed(
+        "the validation record is what the tests measured",
+        &mut parts,
+        || {
+            let log = logs.join("validation.log");
+            let passed = run(own("validation").arg("--check"), &log);
+            (passed, last_lines(&log, 1))
+        },
+    );
     timed(
         "the sample projects' scripts are formatted",
         &mut parts,

@@ -1,5 +1,6 @@
 //! Build tooling. `cargo run -p xtask -- check-tiers` enforces the tier rules of section 8.1;
-//! `cargo run -p xtask -- routine` is the whole routine of a step (testing handbook, 2.1).
+//! `cargo run -p xtask -- routine` is the whole routine of a step (testing handbook, 2.1);
+//! `cargo run -p xtask -- validation` writes the validation record from its tests (section 13).
 
 mod datasets;
 mod grammar;
@@ -7,6 +8,7 @@ mod identity;
 mod messages;
 mod routine;
 mod tiers;
+mod validation;
 
 use std::process::{Command, ExitCode};
 
@@ -21,6 +23,9 @@ fn main() -> ExitCode {
         Some("build-datasets") => datasets::build(),
         Some("export-samples") => export_samples(),
         Some("archive") => archive(),
+        Some("validation") => {
+            validation::run(std::env::args().nth(2).as_deref() == Some("--check"))
+        }
         _ => {
             eprintln!(
                 "usage: cargo run -p xtask -- routine\n       \
@@ -30,6 +35,7 @@ fn main() -> ExitCode {
                  cargo run -p xtask -- grammar-words\n       \
                  cargo run -p xtask -- build-datasets\n       \
                  cargo run -p xtask -- export-samples\n       \
+                 cargo run -p xtask -- validation [--check]\n       \
                  cargo run -p xtask -- archive <engine> <version> <target> <folder> [<launcher>] [--tar]\n       \
                  cargo run -p xtask -- compare-identity <folder> <number of reports>"
             );

@@ -2328,6 +2328,7 @@ dependencies = [
  "zeff-launcher",
  "zeff-results",
  "zeff-syntax",
+ "zeff-validation",
 ]
 
 [[package]]
@@ -2744,6 +2745,7 @@ dependencies = [
  "zeff-registry",
  "zeff-results",
  "zeff-testkit",
+ "zeff-validation",
 ]
 
 [[package]]
@@ -2794,6 +2796,10 @@ dependencies = [
  "zeff-registry",
  "zeff-testkit",
 ]
+
+[[package]]
+name = "zeff-validation"
+version = "0.10.0-dev"
 
 [[package]]
 name = "zeff-web"

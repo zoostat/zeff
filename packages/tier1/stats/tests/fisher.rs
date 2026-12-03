@@ -63,33 +63,26 @@ fn two_by_two_tables_agree_with_fisher_test() {
     let reference = reference();
     for case in reference["two_by_two"].as_array().unwrap() {
         let name = case["name"].as_str().unwrap();
+        // The validation record: each table of the reference file is a dataset.
+        let check =
+            zeff_validation::check("fisher_test", "r/fisher.json", &format!("2 × 2, {name}"));
         let got = two_by_two(
             cells(case),
             alternative(case["alternative"].as_str().unwrap()),
         );
         let p = number(&case["p_value"]);
-        assert!(
-            close(got.p, p, 1e-12),
-            "{name}: p {} against R's {p}",
-            got.p
-        );
+        check.close("p-value", got.p, p, 1e-12, 0.0);
         // R solves for the estimate and the bounds with uniroot() at about 1e-4 on the root;
         // the tight values re-solve its formulas to 1e-12, and the engine must meet those.
         let tight = &case["tight"];
         let estimate = number(&tight["estimate"]);
-        assert!(
-            close(got.estimate, estimate, 1e-9),
-            "{name}: odds ratio {} against {estimate}",
-            got.estimate
-        );
+        check.close("odds ratio", got.estimate, estimate, 1e-9, 0.0);
         let bounds = tight["ci"].as_array().unwrap();
         let (lower, upper) = (number(&bounds[0]), number(&bounds[1]));
-        assert!(
-            close(got.ci.0, lower, 1e-9) && close(got.ci.1, upper, 1e-9),
-            "{name}: interval {:?} against ({lower}, {upper})",
-            got.ci
-        );
-        // And R's own printed values, within its solver's tolerance.
+        check.close("lower limit", got.ci.0, lower, 1e-9, 0.0);
+        check.close("upper limit", got.ci.1, upper, 1e-9, 0.0);
+        // And R's own printed values, within its solver's tolerance: asserted, and left out
+        // of the record, where they would measure R's root finder and not the engine.
         let r_estimate = number(&case["estimate"]);
         let r_bounds = case["ci"].as_array().unwrap();
         assert!(
@@ -123,12 +116,10 @@ fn larger_tables_agree_with_fisher_test() {
     let reference = reference();
     for case in reference["larger"].as_array().unwrap() {
         let name = case["name"].as_str().unwrap();
-        let (p, tables) = exact_p(&larger_table(case)).expect(name);
+        let (p, _) = exact_p(&larger_table(case)).expect(name);
         let want = number(&case["p_value"]);
-        assert!(
-            close(p, want, 1e-12),
-            "{name}: p {p} over {tables} tables against R's {want}"
-        );
+        zeff_validation::check("fisher_test", "r/fisher.json", &format!("larger, {name}"))
+            .close("p-value", p, want, 1e-12, 0.0);
     }
     // A 2 × 2 table through the general enumeration gives the two-sided p-value of the direct
     // kernel.
@@ -143,16 +134,25 @@ fn larger_tables_agree_with_fisher_test() {
 
 #[test]
 fn the_edge_cases_of_a_two_by_two_table() {
+    let edge = zeff_validation::check("fisher_test", "r/fisher.json", "edge cases");
     // An empty cell at the top of the range: the odds ratio is infinite, the interval open above.
     let r = two_by_two([[5, 0], [3, 4]], Alternative::TwoSided);
     assert_eq!(r.estimate, f64::INFINITY);
     assert_eq!(r.ci.1, f64::INFINITY);
     assert!(r.ci.0 > 0.0 && r.ci.0 < 1.0);
+    edge.edge(
+        "an empty cell",
+        "the odds ratio is Inf and its interval is open above",
+    );
     // At the bottom: zero, with the interval closed at zero.
     let r = two_by_two([[0, 5], [5, 0]], Alternative::TwoSided);
     assert_eq!(r.estimate, 0.0);
     assert_eq!(r.ci.0, 0.0);
     assert!(r.ci.1 > 0.0 && r.ci.1 < 1.0);
+    edge.edge(
+        "two empty cells on a diagonal",
+        "the odds ratio is 0 and its interval starts at 0",
+    );
     // A balanced table: the odds ratio is 1 and the bounds are reciprocals.
     let r = two_by_two([[4, 4], [4, 4]], Alternative::TwoSided);
     assert!((r.estimate - 1.0).abs() < 1e-12);
@@ -190,6 +190,10 @@ fn the_table_limit_refuses_what_it_cannot_enumerate() {
     // A table of twelve industries by sex over the whole of wages is beyond the limit.
     let wide: Vec<Vec<u64>> = (0..12).map(|i| vec![700 + 30 * i, 650 + 25 * i]).collect();
     assert_eq!(exact_p(&wide), None);
+    zeff_validation::check("fisher_test", "r/fisher.json", "edge cases").edge(
+        "a table with more arrangements than can be counted",
+        "refused, with the remedy named",
+    );
 }
 
 fn property_cases() -> u32 {

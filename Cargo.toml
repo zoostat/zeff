@@ -32,6 +32,7 @@ members = [
     "crates/zeff-lsp",
     "tools/xtask",
     "tools/zeff-testkit",
+    "tools/zeff-validation",
     "tools/zeff-bench",
 ]
 # The fuzz targets are a package of their own, built by `cargo +nightly fuzz` in the nightly job.
@@ -79,6 +80,7 @@ zeff-engine = { path = "crates/zeff-engine" }
 zeff-conformance = { path = "crates/zeff-conformance" }
 zeff-lsp = { path = "crates/zeff-lsp" }
 zeff-testkit = { path = "tools/zeff-testkit" }
+zeff-validation = { path = "tools/zeff-validation" }
 zeff-bench = { path = "tools/zeff-bench" }
 
 # Determinism (Engine Specification, section 8.3, point 3): Rust never fuses multiply-add or

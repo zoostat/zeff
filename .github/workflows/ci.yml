@@ -111,10 +111,18 @@ jobs:
       - name: Install Graphviz, the yardstick of the measured layouts
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends graphviz
 
+      # The reference tests write what they compare, a file to a test program, into the folder
+      # ZEFF_VALIDATION names (`tools/zeff-validation`); the step after gathers the files and
+      # fails if the validation record kept in docs/validation is not what was measured here
+      # (Engine and Project Specification, section 13).
       - name: Run every test
         env:
           ZEFF_EXPECT_DOT: 1
+          ZEFF_VALIDATION: ${{ github.workspace }}/target/validation
         run: cargo test --workspace --locked
+
+      - name: The validation record is what the tests measured
+        run: cargo run --locked -p xtask -- validation --check
 
       - name: The measured layouts beside those of dot, the crossings of both printed
         env:

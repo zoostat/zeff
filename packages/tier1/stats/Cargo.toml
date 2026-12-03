@@ -21,6 +21,7 @@ zeff-results.workspace = true
 
 [dev-dependencies]
 zeff-testkit.workspace = true
+zeff-validation.workspace = true
 # `report` on the results of tests, which the tests of the test result hold: a later package
 # of tier 1, used by the tests alone.
 zeff-publish.workspace = true
