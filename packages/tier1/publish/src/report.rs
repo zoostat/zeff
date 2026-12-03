@@ -5,7 +5,7 @@
 //! decision #141).
 
 use std::rc::Rc;
-use zeff_core::display::fixed;
+use zeff_core::display::{estimate_cells, fixed};
 use zeff_core::runtime::{Args, CallContext, Fail, fail};
 use zeff_core::value::{Align, Fit, FollowUp, Table, TestResult, Value};
 use zeff_diagnostics::{Diagnostic, count};
@@ -885,42 +885,9 @@ fn fits(ctx: &mut CallContext<'_>, args: &Args) -> Result<Vec<Shown>, Fail> {
 /// standard error. A row whose coefficient shows at `digits` decimals prints as it did, its
 /// standard error included, `(0.000)` where that is what `digits` decimals give.
 fn shown_pair(value: f64, std_error: f64, digits: usize) -> (String, String) {
-    let plain = fixed(value, digits);
-    if value == 0.0 || !value.is_finite() || plain.chars().any(|c| ('1'..='9').contains(&c)) {
-        return (plain, fixed(std_error, digits));
-    }
-    let (estimate, decimals) = two_significant(value);
-    let Some(decimals) = decimals else {
-        return (estimate, format!("{std_error:.1e}"));
-    };
-    let error = format!("{std_error:.decimals$}");
-    // A standard error far below its coefficient would be zeros again: its own two digits.
-    let error = if std_error != 0.0
-        && std_error.is_finite()
-        && !error.chars().any(|c| ('1'..='9').contains(&c))
-    {
-        two_significant(std_error).0
-    } else {
-        error
-    };
-    (estimate, error)
-}
-
-/// A number that is not zero to two significant digits, and the number of decimals that
-/// took: written plainly down to one in a million, `0.00045`, and with an exponent below
-/// that, `2.4e-9`, where there is no number of decimals to give.
-fn two_significant(value: f64) -> (String, Option<usize>) {
-    // The exponent of the value so rounded says how many decimals two digits take.
-    let rounded = format!("{value:.1e}");
-    let exponent: i32 = rounded
-        .split_once('e')
-        .and_then(|(_, e)| e.parse().ok())
-        .unwrap_or(0);
-    if exponent < -6 {
-        return (rounded, None);
-    }
-    let decimals = (1 - exponent).max(0) as usize;
-    (format!("{value:.decimals$}"), Some(decimals))
+    // The rule of every table of estimates (open decisions #171 and #212), in `core`.
+    let cells = estimate_cells(value, Some(std_error), None, digits);
+    (cells.estimate, cells.std_error.unwrap_or_default())
 }
 
 /// A term's name with `labels:` applied (open decision #171): the label of the whole term
@@ -1024,6 +991,7 @@ fn labels(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use zeff_core::display::two_significant;
 
     /// The heading of a line that several columns share: each number in parentheses, a run
     /// of three or more neighbours as its first and last, wherever in the report the run or

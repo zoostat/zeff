@@ -402,10 +402,106 @@ pub fn test_result_after(result: &TestResult) -> Vec<String> {
     lines
 }
 
+/// A number that is not zero to two significant digits, and the number of decimals that
+/// took: written plainly down to one in a million, `0.00045`, and with an exponent below
+/// that, `2.4e-9`, where there is no number of decimals to give.
+pub fn two_significant(value: f64) -> (String, Option<usize>) {
+    // The exponent of the value so rounded says how many decimals two digits take.
+    let rounded = format!("{value:.1e}");
+    let exponent: i32 = rounded
+        .split_once('e')
+        .and_then(|(_, e)| e.parse().ok())
+        .unwrap_or(0);
+    if exponent < -6 {
+        return (rounded, None);
+    }
+    let decimals = (1 - exponent).max(0) as usize;
+    (format!("{value:.decimals$}"), Some(decimals))
+}
+
+/// An estimate as a table prints it, with what stands beside it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct EstimateCells {
+    pub estimate: String,
+    pub std_error: Option<String>,
+    pub limits: Option<(String, String)>,
+}
+
+/// The cells of an estimate in a table of estimates (open decisions #171 and #212): to
+/// `decimals` decimals where the estimate shows at them. An estimate that is not zero and
+/// would print as zeros, `0.0000` for a coefficient of 0.000012, is written to two
+/// significant digits with its sign, and its standard error and the limits of its interval
+/// follow its decimals; below one in a million the estimate is written with an exponent,
+/// and what stands beside it at the table's decimals. A standard error or a limit that would
+/// be zeros again is given its own two digits.
+pub fn estimate_cells(
+    value: f64,
+    std_error: Option<f64>,
+    limits: Option<(f64, f64)>,
+    decimals: usize,
+) -> EstimateCells {
+    let plain = fixed(value, decimals);
+    let shows =
+        value == 0.0 || !value.is_finite() || plain.chars().any(|c| ('1'..='9').contains(&c));
+    if shows {
+        return EstimateCells {
+            estimate: plain,
+            std_error: std_error.map(|e| fixed(e, decimals)),
+            limits: limits.map(|(lower, upper)| (fixed(lower, decimals), fixed(upper, decimals))),
+        };
+    }
+    let (estimate, taken) = two_significant(value);
+    // What stands beside it: at the estimate's decimals where the estimate is written
+    // plainly, and at the table's own where it has an exponent; a number that would be
+    // zeros again there is given its own two digits.
+    let beside = |x: f64| -> String {
+        let text = fixed(x, taken.unwrap_or(decimals));
+        if x != 0.0 && x.is_finite() && !text.chars().any(|c| ('1'..='9').contains(&c)) {
+            two_significant(x).0
+        } else {
+            text
+        }
+    };
+    EstimateCells {
+        estimate,
+        std_error: std_error.map(beside),
+        limits: limits.map(|(lower, upper)| (beside(lower), beside(upper))),
+    }
+}
+
+/// The cells of a column of numbers set so that their decimal points stand one under another
+/// when the column is set to the right: a cell with fewer decimals than the longest is given
+/// spaces after it. A column whose numbers all have as many decimals is left as it is, and so
+/// is a cell that is no number (`NA`, `(omitted)`, an empty cell).
+pub fn align_points<'a>(cells: impl IntoIterator<Item = &'a mut String>) {
+    let mut cells: Vec<&mut String> = cells.into_iter().collect();
+    let tail = |cell: &str| -> Option<usize> {
+        let number = cell.trim_end();
+        if !number.starts_with(|c: char| c.is_ascii_digit() || c == '-') || number.contains('e') {
+            return None;
+        }
+        Some(
+            number
+                .split_once('.')
+                .map_or(0, |(_, after)| after.chars().count()),
+        )
+    };
+    let longest = cells.iter().filter_map(|c| tail(c)).max().unwrap_or(0);
+    for cell in cells.iter_mut() {
+        if let Some(has) = tail(cell)
+            && has < longest
+        {
+            cell.push_str(&" ".repeat(longest - has));
+        }
+    }
+}
+
 /// `difference (male − female) = 0.153   95% CI [0.138, 0.168]`: an estimate to its decimals,
-/// with its interval at the level when it has one.
+/// with its interval at the level when it has one; an estimate too small for its decimals
+/// as [`estimate_cells`] writes it.
 pub fn estimate_line(estimate: &Estimate, level: f64) -> String {
-    let value = fixed(estimate.value, estimate.decimals);
+    let cells = estimate_cells(estimate.value, None, estimate.ci, estimate.decimals);
+    let value = cells.estimate;
     // A one-sided interval is open at its infinite end: `[0.136, Inf)`, `(-Inf, 0.2]`.
     match estimate.ci {
         Some((lower, upper)) => format!(
@@ -413,8 +509,8 @@ pub fn estimate_line(estimate: &Estimate, level: f64) -> String {
             estimate.label,
             level_text(level),
             if lower.is_infinite() { "(" } else { "[" },
-            fixed(lower, estimate.decimals),
-            fixed(upper, estimate.decimals),
+            cells.limits.as_ref().map_or(String::new(), |l| l.0.clone()),
+            cells.limits.as_ref().map_or(String::new(), |l| l.1.clone()),
             if upper.is_infinite() { ")" } else { "]" }
         ),
         None => format!("{} = {value}", estimate.label),
@@ -843,6 +939,100 @@ pub fn list_levels(levels: &[String]) -> String {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn an_estimate_too_small_for_its_decimals_is_written_in_two_digits() {
+        use super::{align_points, estimate_cells};
+        // One that shows prints as it did, its standard error and limits with it.
+        let plain = estimate_cells(-0.0011, Some(0.0016), Some((-0.0042, 0.0019)), 4);
+        assert_eq!(plain.estimate, "-0.0011");
+        assert_eq!(plain.std_error.as_deref(), Some("0.0016"));
+        assert_eq!(
+            plain.limits,
+            Some(("-0.0042".to_string(), "0.0019".to_string()))
+        );
+        // The row of open decision #212: 0.0000 and [0.0000, 0.0001] said nothing.
+        let small = estimate_cells(
+            7.340_724_834e-6,
+            Some(2.730_222_319e-5),
+            Some((-4.621_429_929e-5, 6.089_574_895e-5)),
+            4,
+        );
+        assert_eq!(small.estimate, "0.0000073");
+        assert_eq!(small.std_error.as_deref(), Some("0.0000273"));
+        assert_eq!(
+            small.limits,
+            Some(("-0.0000462".to_string(), "0.0000609".to_string()))
+        );
+        // The sign is kept; below one in a million an exponent; a zero is a zero.
+        assert_eq!(
+            estimate_cells(-0.000_048_2, None, None, 4).estimate,
+            "-0.000048"
+        );
+        let tiny = estimate_cells(1.04e-8, Some(4.0e-9), Some((2.6e-9, 1.8e-8)), 4);
+        assert_eq!(tiny.estimate, "1.0e-8");
+        assert_eq!(tiny.std_error.as_deref(), Some("4.0e-9"));
+        assert_eq!(
+            tiny.limits,
+            Some(("2.6e-9".to_string(), "1.8e-8".to_string()))
+        );
+        assert_eq!(estimate_cells(0.0, Some(0.0), None, 4).estimate, "0.0000");
+        // An estimate that is rounding beside a standard error of ordinary size: the
+        // standard error and the limits are written as the table writes any other.
+        let noise = estimate_cells(-3.1e-7, Some(0.043), Some((-0.0842, 0.0842)), 4);
+        assert_eq!(noise.estimate, "-3.1e-7");
+        assert_eq!(noise.std_error.as_deref(), Some("0.0430"));
+        assert_eq!(
+            noise.limits,
+            Some(("-0.0842".to_string(), "0.0842".to_string()))
+        );
+        assert_eq!(
+            estimate_cells(5.6e-17, Some(0.0), None, 4)
+                .std_error
+                .as_deref(),
+            Some("0.0000")
+        );
+        // A standard error far below its estimate has two digits of its own; an interval
+        // open at one end keeps its end.
+        let sharp = estimate_cells(0.000_032, Some(0.000_000_31), None, 4);
+        assert_eq!(sharp.estimate, "0.000032");
+        assert_eq!(sharp.std_error.as_deref(), Some("3.1e-7"));
+        let sharper = estimate_cells(0.000_032, Some(0.000_003_1), None, 4);
+        // At the estimate's six decimals this standard error shows, so it follows them.
+        assert_eq!(sharper.std_error.as_deref(), Some("0.000003"));
+        let open = estimate_cells(0.000_032, None, Some((f64::NEG_INFINITY, 0.000_049)), 4);
+        assert_eq!(
+            open.limits,
+            Some(("-Inf".to_string(), "0.000049".to_string()))
+        );
+        // One that rounds to a digit shows, and is left as the table's decimals give it.
+        assert_eq!(estimate_cells(0.000_052, None, None, 4).estimate, "0.0001");
+        // The points of a column one under another: shorter numbers are given room after
+        // them; what is no number, and a column all of one length, is left as it is.
+        let mut column = vec![
+            "1.8572".to_string(),
+            "-0.0011".to_string(),
+            "0.0000073".to_string(),
+            "(omitted)".to_string(),
+            "NA".to_string(),
+            String::new(),
+        ];
+        align_points(column.iter_mut());
+        assert_eq!(
+            column,
+            [
+                "1.8572   ",
+                "-0.0011   ",
+                "0.0000073",
+                "(omitted)",
+                "NA",
+                ""
+            ]
+        );
+        let mut even = vec!["1.8572".to_string(), "-0.0011".to_string()];
+        align_points(even.iter_mut());
+        assert_eq!(even, ["1.8572", "-0.0011"]);
+    }
+
     use super::*;
 
     #[test]

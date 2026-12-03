@@ -242,7 +242,7 @@ standard errors: classical
 
   term          estimate   std.error   z value   p value   95% CI
   (intercept)     0.4055      0.9139      0.44     0.657   [-1.3857, 2.1966]
-  a               0.0000      0.0427      0.00     1.000   [-0.0836, 0.0836]
+  a              -3.1e-7      0.0427      0.00     1.000   [-0.0836, 0.0836]
 
 log-likelihood -3.37 · AIC 10.73 · McFadden R² 0.191
 deviance 6.73 on 4 df · null deviance 8.32 on 5 df

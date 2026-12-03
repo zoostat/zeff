@@ -29,7 +29,9 @@ use crate::design::Design;
 use crate::likelihood::Link;
 use std::rc::Rc;
 use zeff_columns::{Column, ColumnType, Table as Columns};
-use zeff_core::display::{fixed, fixed_grouped, format_float, level_text, p_value_text};
+use zeff_core::display::{
+    align_points, estimate_cells, fixed, fixed_grouped, format_float, level_text, p_value_text,
+};
 use zeff_core::runtime::{Args, CallContext, Fail, fail};
 use zeff_core::value::{
     Align, Alternative, Distribution, Estimate, Fit, FollowUp, Frame, Statistic, Table, TermTest,
@@ -1273,7 +1275,7 @@ pub fn margins(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                 not_estimable.push(format!("`{}`", effect.term));
             }
             let shown = if estimable && estimate.is_finite() {
-                fixed(estimate, DECIMALS)
+                estimate_cells(estimate, None, None, DECIMALS).estimate
             } else {
                 na()
             };
@@ -1303,16 +1305,16 @@ pub fn margins(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             estimate + quantile * std_error,
         );
         let mut cells = lead(effect);
+        // An effect too small for the table's decimals: two significant digits, its standard
+        // error and its limits with it (open decision #212).
+        let shown = estimate_cells(estimate, Some(std_error), Some(interval), DECIMALS);
+        let (lower, upper) = shown.limits.unwrap_or_default();
         cells.extend([
-            fixed(estimate, DECIMALS),
-            fixed(std_error, DECIMALS),
+            shown.estimate,
+            shown.std_error.unwrap_or_default(),
             fixed(t, 2),
             p_value_text(p),
-            format!(
-                "[{}, {}]",
-                fixed(interval.0, DECIMALS),
-                fixed(interval.1, DECIMALS)
-            ),
+            format!("[{lower}, {upper}]"),
         ]);
         rows.push(cells);
         terms.push(TermTest {
@@ -1443,6 +1445,13 @@ pub fn margins(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         ("p value".to_string(), Align::Right),
         (level_heading(fit.level), Align::Left),
     ]);
+    // The decimal points of the estimates and of their standard errors one under another,
+    // where a row has more decimals than the others (open decision #212).
+    for name in ["estimate", "std.error"] {
+        if let Some(column) = columns.iter().position(|(heading, _)| heading == name) {
+            align_points(rows.iter_mut().filter_map(|row| row.get_mut(column)));
+        }
+    }
     Ok(Value::TestResult(Rc::new(TestResult {
         method: "margins".to_string(),
         title,

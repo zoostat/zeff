@@ -8730,3 +8730,17 @@ Both were found while functions were being written in Zeff, recorded in the regi
 
 **Reason.** Open decision #227; Language Reference, sections 7.2 and 11.
 
+## 3 December 2026: release 0.10.0, step 30 — a small estimate in every table of estimates
+
+**Choice.** The rule decision #171 gave `report` now holds in every table of estimates (open decision #212, option A): an estimate that is not zero and would print as zeros at the table's decimals is written to two significant digits with its sign, and its standard error and the limits of its interval follow its decimals; below one in a million the estimate is written with an exponent. It is one function, `zeff_core::display::estimate_cells`, used by the table a fit prints of itself (`reg`, `ivreg`, `glm`, and so `summary`), `ci` of a fit and of a test, `margins`, the standardized column, the odds ratios, the estimate line of a test, and `report`, whose own code for it is gone. Where a row has more decimals than the others, the shorter cells of the estimate and standard-error columns are given room after them (`align_points`), so the decimal points stay one under another; a table in which every row shows is byte for byte what it was.
+
+**Two things settled while building.** (1) *Beside an estimate written with an exponent.* `report` wrote the standard error with an exponent too. In a fit's own table that gave a standard error of 0.0427 as `4.3e-2` beside an estimate that is rounding, `-3.1e-7`. What stands beside such an estimate is now written at the table's own decimals, `0.0427` and `[-0.0836, 0.0836]`, and with two digits of its own only where it would be zeros again; `report` follows, and none of its stored outputs moved. (2) *An estimate that is only rounding* (a regressor without variation, a parameter the likelihood is flat in) is now printed as what the arithmetic left, `3.7e-18`, where it printed `0.0000`. That is the rule as decided, and what R prints; such a row already carries its own note or warning.
+
+**Checked against R.** `log(wage) ~ educ + exper + exper^2 + exper^3` on the wages of 2019, the entry's example: the cubic term prints 0.0000073, standard error 0.0000273, interval [-0.0000462, 0.0000609]; R gives 7.340725e-06, 2.730222e-05 and [-4.621430e-05, 6.089575e-05]. A regressor in units a thousand million times too large: -5.6e-11, 9.7e-12, [-7.5e-11, -3.7e-11]; R gives -5.649029e-11, 9.697363e-12 and [-7.549804e-11, -3.748254e-11].
+
+**Stored outputs that changed, each read.** Two snapshots of `reg` (a quintic in experience, and regressors that are rounding or without variation); two conformance digests (`regress/collinear`, the case just named, and `regressions/likelihood_flat_in_one_direction`), with the stored text of that second case, whose one changed row is the estimate that is rounding). No help example printed such a row. Section 3.8 of the Language Reference states the rule for every table (logged).
+
+**Held by.** The unit test of `estimate_cells` and `align_points` in `core` (the entry's row, the sign, the exponent, a standard error of its own digits, an open interval, the alignment and what it leaves alone); the suites of `results`, `regress`, `glm`, `stats` and `publish`; the conformance report.
+
+**Reason.** Open decisions #171 and #212; Language Reference, section 3.8.
+

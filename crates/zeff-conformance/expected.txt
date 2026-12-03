@@ -110,7 +110,7 @@ regress/arithmetic/stdout 689fd989a9774016
 regress/arithmetic/stderr cbf29ce484222325
 regress/categories/stdout 060df2ee936d339a
 regress/categories/stderr cbf29ce484222325
-regress/collinear/stdout 2079ebeab5646e2c
+regress/collinear/stdout 0cf1caf9846520f5
 regress/collinear/stderr 93834b8fbef08c4f
 regress/clustered/stdout c468af3ee1c58d49
 regress/clustered/stderr 87dd24d632bfd4d4
@@ -341,7 +341,7 @@ regressions/test_result_as_typst/stdout cbf29ce484222325
 regressions/test_result_as_typst/stderr cbf29ce484222325
 regressions/test_result_as_typst/output/one_mean.typ 84b0fd46ccc0e124
 regressions/test_result_as_typst/output/two_groups.typ 6f50e1a411dd06af
-regressions/likelihood_flat_in_one_direction/stdout d31cad93d9ded56f
+regressions/likelihood_flat_in_one_direction/stdout 502458885330f2c9
 regressions/likelihood_flat_in_one_direction/stderr cbf29ce484222325
 plot/lines/stdout c69bf28498722bf2
 plot/lines/stderr 292ed9115946fd12

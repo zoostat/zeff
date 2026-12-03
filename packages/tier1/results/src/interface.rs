@@ -14,7 +14,8 @@ use crate::summary::rows;
 use std::rc::Rc;
 use zeff_columns::{Column, Table as Columns};
 use zeff_core::display::{
-    fixed, fixed_grouped, format_float, list_levels, test_result_after, test_result_before,
+    align_points, estimate_cells, fixed, fixed_grouped, format_float, list_levels,
+    test_result_after, test_result_before,
 };
 use zeff_core::runtime::{Args, CallContext, Fail, fail};
 use zeff_core::value::{Align, Distribution, Fit, FollowUp, Frame, Table, TestResult, Value};
@@ -206,21 +207,36 @@ pub fn ci(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                     Value::Float(intervals[i].1),
                 ]),
                 Some(None) => Value::Na,
-                None => Value::Table(Table {
-                    behind: None,
-                    title,
-                    before: Vec::new(),
-                    columns,
-                    rows: fit
+                None => {
+                    // The limits of a term whose estimate is too small for four decimals
+                    // follow the estimate's decimals, as in the fit's own table (#212), and
+                    // the decimal points of each column stand one under another.
+                    let mut rows: Vec<Vec<String>> = fit
                         .terms
                         .iter()
+                        .zip(&fit.estimates)
                         .zip(&intervals)
-                        .map(|(t, (lo, hi))| vec![t.clone(), fixed(*lo, 4), fixed(*hi, 4)])
-                        .collect(),
-                    after: Vec::new(),
-                    more: Vec::new(),
-                    rules: Vec::new(),
-                }),
+                        .map(|((t, estimate), limits)| {
+                            let (lower, upper) = estimate_cells(*estimate, None, Some(*limits), 4)
+                                .limits
+                                .unwrap_or_default();
+                            vec![t.clone(), lower, upper]
+                        })
+                        .collect();
+                    for column in [1, 2] {
+                        align_points(rows.iter_mut().filter_map(|row| row.get_mut(column)));
+                    }
+                    Value::Table(Table {
+                        behind: None,
+                        title,
+                        before: Vec::new(),
+                        columns,
+                        rows,
+                        after: Vec::new(),
+                        more: Vec::new(),
+                        rules: Vec::new(),
+                    })
+                }
             })
         }
         // A test's result: the intervals of its estimate and its effect size, when it has them
@@ -241,23 +257,23 @@ pub fn ci(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             }
             let mut rows: Vec<Vec<String>> = Vec::new();
             for item in [&test.estimate, &test.effect].into_iter().flatten() {
-                if let Some((lower, upper)) = item.ci {
-                    rows.push(vec![
-                        item.label.clone(),
-                        fixed(lower, item.decimals),
-                        fixed(upper, item.decimals),
-                    ]);
+                if let Some(limits) = item.ci {
+                    let (lower, upper) =
+                        estimate_cells(item.value, None, Some(limits), item.decimals)
+                            .limits
+                            .unwrap_or_default();
+                    rows.push(vec![item.label.clone(), lower, upper]);
                 }
             }
             for row in &test.terms {
                 if let Some(item) = &row.estimate
-                    && let Some((lower, upper)) = item.ci
+                    && let Some(limits) = item.ci
                 {
-                    rows.push(vec![
-                        row.term.clone(),
-                        fixed(lower, item.decimals),
-                        fixed(upper, item.decimals),
-                    ]);
+                    let (lower, upper) =
+                        estimate_cells(item.value, None, Some(limits), item.decimals)
+                            .limits
+                            .unwrap_or_default();
+                    rows.push(vec![row.term.clone(), lower, upper]);
                 }
             }
             if rows.is_empty() {
@@ -537,7 +553,7 @@ fn insert_betas(fit: &Fit, table: &mut Table) {
             .iter()
             .position(|t| *t == row[0])
             .and_then(|i| betas[i])
-            .map_or(String::new(), |b| fixed(b, 4));
+            .map_or(String::new(), |b| estimate_cells(b, None, None, 4).estimate);
         if row.len() >= at {
             row.insert(at, text);
         } else {
@@ -686,13 +702,23 @@ fn exponentiated(fit: &Fit, table: &mut Table) {
             continue;
         }
         let ratio = zeff_numeric::maths::exp(fit.estimates[i]);
-        row[estimate] = fixed(ratio, 4);
-        row[error] = fixed(ratio * fit.std_errors[i], 4);
-        row[interval] = format!(
-            "[{}, {}]",
-            fixed(zeff_numeric::maths::exp(fit.intervals[i].0), 4),
-            fixed(zeff_numeric::maths::exp(fit.intervals[i].1), 4)
+        // A ratio too small for four decimals, as any estimate (open decision #212).
+        let cells = estimate_cells(
+            ratio,
+            Some(ratio * fit.std_errors[i]),
+            Some((
+                zeff_numeric::maths::exp(fit.intervals[i].0),
+                zeff_numeric::maths::exp(fit.intervals[i].1),
+            )),
+            4,
         );
+        let (lower, upper) = cells.limits.unwrap_or_default();
+        row[estimate] = cells.estimate;
+        row[error] = cells.std_error.unwrap_or_default();
+        row[interval] = format!("[{lower}, {upper}]");
+    }
+    for column in [estimate, error] {
+        align_points(table.rows.iter_mut().filter_map(|row| row.get_mut(column)));
     }
     table.before.push(
         "odds ratios: exp of the coefficients, standard errors by the delta method; z and p are those of the coefficients"

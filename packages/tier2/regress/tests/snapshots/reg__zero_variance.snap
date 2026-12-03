@@ -7,10 +7,10 @@ N = 4
 standard errors: robust (HC1)
 
   term           estimate   std.error   t value   p value   95% CI
-  (intercept)      0.0000      0.0000       Inf    <0.001   [0.0000, 0.0000]
+  (intercept)     5.6e-17      0.0000       Inf    <0.001   [5.6e-17, 5.6e-17]
   d                0.2500      0.3536      0.71     0.608   [-4.2423, 4.7423]
   a             (omitted)
-  b                0.0000      0.0000     -0.42     0.749   [0.0000, 0.0000]
+  b              -5.9e-17     1.4e-16     -0.42     0.749   [-1.9e-15, 1.7e-15]
   a:b           (omitted)
 
 R² 0.333 · adjusted R² -1.000

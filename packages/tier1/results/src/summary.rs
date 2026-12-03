@@ -5,7 +5,7 @@
 use crate::design::Design;
 use crate::estimator::Fitted;
 use std::rc::Rc;
-use zeff_core::display::{fixed, fixed_grouped, p_value_text};
+use zeff_core::display::{align_points, estimate_cells, fixed, fixed_grouped, p_value_text};
 use zeff_core::runtime::CallContext;
 use zeff_core::value::{Align, Distribution, Fit, FixedEffect, Formula, LikelihoodFit, Table};
 use zeff_diagnostics::{Diagnostic, count};
@@ -649,18 +649,22 @@ fn summary_of(
         let i = kept_at;
         kept_at += 1;
         debug_assert_eq!(&terms[i], name);
+        // An estimate too small for the table's decimals is written to two significant
+        // digits, its standard error and its limits with it (open decision #212).
+        let cells = estimate_cells(estimates[i], Some(std_errors[i]), Some(intervals[i]), 4);
+        let (lower, upper) = cells.limits.unwrap_or_default();
         rows_out.push(vec![
             name.clone(),
-            fixed(estimates[i], 4),
-            fixed(std_errors[i], 4),
+            cells.estimate,
+            cells.std_error.unwrap_or_default(),
             fixed(statistics[i], 2),
             p_value_text(p_values[i]),
-            format!(
-                "[{}, {}]",
-                fixed(intervals[i].0, 4),
-                fixed(intervals[i].1, 4)
-            ),
+            format!("[{lower}, {upper}]"),
         ]);
+    }
+    // The decimal points of the two columns one under another, where a row has more decimals.
+    for column in [1, 2] {
+        align_points(rows_out.iter_mut().filter_map(|row| row.get_mut(column)));
     }
     Table {
         behind: None,

@@ -1390,6 +1390,10 @@ At step 29 of release 0.10.0, applying the owner's decision on open decision #22
 
 The owner asked what happens to the settings in another session, browser or computer, and that the settings page say so plainly; the page ends with a short paragraph in the manner of a footer. Added to #300 as point 9. No normative text is changed here.
 
+## 3 December 2026 — zeff_language_reference.md, section 3.8 (the row "Result" of the display rules)
+
+At step 30 of release 0.10.0, applying the owner's decision on open decision #212 (option A). The row said that a coefficient of a `report` table that would print as zeros is written to two significant digits; it now says so of every table of estimates (a fit's own, `ci`, `margins`, a test's estimate and `report`), with the standard error and the limits of the interval at the same decimals, the exponent below one in a million, and the decimal points of a column kept one under another.
+
 ## 3 December 2026 — zeff_open_decisions.md, entry #232 added to, and new entry #301
 
 From Zemp Lite 0.3.2, step 13. The keyboard's outline was gone through on every screen; four places that show no mark are added to #232 as P11 to P14, at Zemp Lite 0.4, as the owner chose. The sample paper's figure lost the band of its fitted line when drawn with see-through points; the owner chose to keep it so and to give `scatter` an option `alpha:`, entered as #301, decided, at Zeff 0.11.0. No normative text is changed here: section 7.6 of the Language Reference names the option when it is built.

@@ -142,7 +142,9 @@ Step 29 `[engine]` (3 December 2026): a slope of `margins` through a jump (#227 
 
 **For the owner, from step 29.** The warning says the slope "has no meaning" at the rows on a jump and still prints the estimate, as #227 A has it; the wording is yours to change.
 
-**Next.** Step 30 `[function]`: a small estimate in every table of estimates (#212).
+Step 30 `[function]` (3 December 2026): a small estimate in every table of estimates (#212 A). The rule of `report` is one function in `core` and holds in a fit's own table, `ci`, `margins`, the odds ratios, a test's estimate and `report`: an estimate that would print as zeros is written to two significant digits with its sign, its standard error and limits with it, and the decimal points of a column stay one under another. The cubic term of the entry's example prints 0.0000073 (R: 7.34e-06). Two stored outputs of `reg` and two conformance digests changed and were read. Green on the full routine.
+
+**Next.** Step 31 `[function]`: R's and Stata's names answered (#213).
 
 **For the owner, from step 22a.** The look of a causal graph follows the mock-up you saw on 18 November: the exposure filled blue, the outcome filled dark, a latent variable a dashed ellipse. A diagram that fits the page is not enlarged to fill it. Both are yours to change.
 

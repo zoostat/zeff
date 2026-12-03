@@ -147,7 +147,7 @@ standard errors: classical
 
   term          estimate   std.error   t value   p value   95% CI
   (intercept)     5.0000      0.0000   1.38e17    <0.001   [5.0000, 5.0000]
-  educ            0.0000      0.0000      1.41     0.158   [0.0000, 0.0000]
+  educ           3.7e-18     2.6e-18      1.41     0.158   [-1.4e-18, 8.9e-18]
 
 R² NA · adjusted R² NA
 --- messages ---
@@ -186,13 +186,13 @@ reg · log(wage) ~ exper + exper^2 + exper^3 + exper^4 + exper^5
 N = 18,179 (233 rows dropped for NA in model variables)
 standard errors: classical
 
-  term          estimate   std.error   t value   p value   95% CI
-  (intercept)     2.9635      0.0214    138.17    <0.001   [2.9215, 3.0056]
-  exper          -0.0156      0.0121     -1.29     0.197   [-0.0393, 0.0081]
-  exper^2         0.0059      0.0023      2.61     0.009   [0.0015, 0.0104]
-  exper^3        -0.0004      0.0002     -2.04     0.041   [-0.0007, 0.0000]
-  exper^4         0.0000      0.0000      1.51     0.131   [0.0000, 0.0000]
-  exper^5         0.0000      0.0000     -1.22     0.223   [0.0000, 0.0000]
+  term            estimate   std.error   t value   p value   95% CI
+  (intercept)    2.9635      0.0214       138.17    <0.001   [2.9215, 3.0056]
+  exper         -0.0156      0.0121        -1.29     0.197   [-0.0393, 0.0081]
+  exper^2        0.0059      0.0023         2.61     0.009   [0.0015, 0.0104]
+  exper^3       -0.0004      0.0002        -2.04     0.041   [-0.0007, 0.0000]
+  exper^4        0.0000089   0.0000059      1.51     0.131   [-0.0000027, 0.0000206]
+  exper^5          -8.8e-8      7.3e-8     -1.22     0.223   [-2.3e-7, 5.4e-8]
 
 R² 0.059 · adjusted R² 0.059
 --- messages ---
@@ -653,7 +653,7 @@ N = 3
 standard errors: classical
 
   term          estimate   std.error   t value   p value   95% CI
-  (intercept)     0.0000      0.0000      0.81     0.567   [0.0000, 0.0000]
+  (intercept)    1.6e-14     2.0e-14      0.81     0.567   [-2.4e-13, 2.7e-13]
   x y            10.0000      0.0000   1.06e15    <0.001   [10.0000, 10.0000]
 
 R² 1.000 · adjusted R² 1.000
@@ -716,7 +716,7 @@ standard errors: classical
 
   term                 estimate   std.error          t value   p value   95% CI
   (intercept)   1000000000.4972      0.0129   77719592676.85    <0.001   [1000000000.4720, 1000000000.5225]
-  wide                   0.0000      0.0000             0.54     0.591   [0.0000, 0.0000]
+  wide                  4.8e-10     9.0e-10             0.54     0.591   [-1.3e-9, 2.2e-9]
   tiny                (omitted)
 
 R² 0.001 · adjusted R² -0.001
