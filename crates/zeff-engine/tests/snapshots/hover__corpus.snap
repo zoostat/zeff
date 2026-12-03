@@ -79,18 +79,18 @@ expression: all
 1:2-1:11, a function
     histogram — A histogram of a variable of a frame: its values counted in bins  plot · tier 1 · since 0.7.0 · 1.0 · exact
     
-    USAGE
-        data.histogram(var, bins: Int | sturges | scott | fd = fd, binwidth: Float, start: Float,
-    (and 84 lines more)
+    IN BRIEF
+        - `d.histogram(wage)`: the values of a variable counted in bins, a bar for each bin.
+    (and 177 lines more)
 ----
 > let d = import("data/small.csv")
 > d.plot(x: a).histo|gram()
 1:13-1:22, a function
     histogram — A histogram layer: the rows counted in bins along `x`      plot · tier 1 · since 0.7.0 · 1.0 · closed form
     
-    USAGE
-        p.histogram(data: Frame, bins: Int | sturges | scott | fd = fd, binwidth: Float, start: Float,
-    (and 122 lines more)
+    IN BRIEF
+        - `p.histogram()`: a layer of bars, each as high as the number of rows whose `x` falls in its bin.
+    (and 232 lines more)
 ----
 > let d = import("data/small.csv")
 > let p = d.plot(x: a)
@@ -98,9 +98,9 @@ expression: all
 2:0-2:9, a function
     histogram — A histogram layer: the rows counted in bins along `x`      plot · tier 1 · since 0.7.0 · 1.0 · closed form
     
-    USAGE
-        p.histogram(data: Frame, bins: Int | sturges | scott | fd = fd, binwidth: Float, start: Float,
-    (and 122 lines more)
+    IN BRIEF
+        - `p.histogram()`: a layer of bars, each as high as the number of rows whose `x` falls in its bin.
+    (and 232 lines more)
 ----
 > let roots = map([1.0, 4], sq|rt)
 0:26-0:30, a function

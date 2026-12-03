@@ -414,8 +414,14 @@ Draws a box over the values of `var`, one for each value of `group`.
 ## Value
 A `Plot`.
 
+## Missing values
+A row with `NA` in `var` belongs to no box.
+
 ## Details
 The hinges are Tukey's.
+
+## Coming from R or Stata
+| d.boxplot(v) | boxplot(d$v) | graph box v |
 
 ## References
 tukey1977
@@ -424,6 +430,7 @@ tukey1977
 plot, histogram
 
 ## Examples
+// One box of the wages.
 > wages.boxplot(wage)
 plot
 ";
@@ -432,6 +439,10 @@ const BOX_OF_A_PLOT: &str = "# boxplot
 
 ## Summary
 A box plot layer
+
+## In brief
+- `p.boxplot()`: a box over the values of `y`.
+- `outliers: false` leaves out the values beyond the whiskers.
 
 ## Description
 Adds a layer of boxes to a plot.
@@ -444,8 +455,14 @@ Adds a layer of boxes to a plot.
 ## Value
 The `Plot` with the layer added.
 
+## Missing values
+A row with `NA` in the variable of `y` belongs to no box.
+
 ## Details
 The hinges are Tukey's.
+
+## Coming from R or Stata
+| p.boxplot() | geom_boxplot() | graph box v |
 
 ## References
 tukey1977
@@ -454,7 +471,11 @@ tukey1977
 plot, histogram
 
 ## Examples
+// A box of all the rows.
 > p.boxplot()
+plot
+// The rows of another frame, without the values beyond the whiskers.
+> p.boxplot(data: earlier, outliers: false)
 plot
 ";
 

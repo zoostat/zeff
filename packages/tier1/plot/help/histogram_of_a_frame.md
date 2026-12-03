@@ -3,6 +3,12 @@
 ## Summary
 A histogram of a variable of a frame: its values counted in bins
 
+## In brief
+- `d.histogram(wage)`: the values of a variable counted in bins, a bar for each bin.
+- `bins:`, `binwidth:`, `start:` and `scale:` are those of the layer `histogram` of a plot.
+- `by:` gives each group a panel, with the same bins in every panel.
+- It is `d.plot(x: wage).histogram()` in one call, and what a plot takes may follow it.
+
 ## Description
 Counts the values of a variable in bins of one width and draws a bar for each bin, in one
 call: `w.histogram(wage)`. It is the plot to begin with for one measured variable: where its
@@ -35,6 +41,9 @@ In R this is `hist(x)`, and with ggplot2 `geom_histogram()`. In Stata it is `his
 A `Plot`, the one its grammar form gives. It is drawn where it is printed and may be bound,
 extended and exported.
 
+## Missing values
+A row with `NA` in `var` is in no bin, and a note under the plot says how many rows were dropped. An infinite value is left out in the same way.
+
 ## Details
 The bins. All bins have one width, and each holds its left edge and not its right, but for
 the last, which holds both. The rule of Freedman and Diaconis takes the width
@@ -55,6 +64,32 @@ The help page of the layer, `histogram` of a plot, says more of each option. A r
 shorthand is the refusal of `plot`, of the layer or of `facet`, and points at the argument of
 `histogram` that caused it.
 
+## A common mistake
+Giving it a variable of categories. A histogram counts numbers in bins along an axis:
+
+> dataset(wages).histogram(industry)
+error[Z0401]: `histogram` counts the rows in bins along `x`, but the `x` axis of this plot holds the categories of `industry`
+  = help: `points` and `lines` are placed on an axis of categories; `histogram` needs a number along `x`
+
+The rows of each category are counted by `bar`: `dataset(wages).bar(industry)`.
+
+## Coming from R or Stata
+| d.histogram(v) | hist(d$v) | histogram v, frequency |
+| d.histogram(v, bins: 20) | hist(d$v, breaks = 20) | histogram v, bin(20) frequency |
+| d.histogram(v, scale: density) | hist(d$v, freq = FALSE) | histogram v |
+| d.histogram(v, by: g) | ggplot(d, aes(v)) + geom_histogram() + facet_wrap(~g) | histogram v, by(g) frequency |
+
+R's `hist` takes `breaks = 20` as a suggestion and moves the edges of the bins to round
+numbers; here `bins: 20` is twenty bins from the smallest value to the largest. For round
+edges give `binwidth:` and `start:`.
+
+## Related tasks
+- To see the distribution as a smooth line, use `density`.
+- To compare many groups in little room, use `boxplot`.
+- To count the rows of each category, use `bar`.
+- To get the mean, the quartiles and the spread as numbers, use `summary`.
+- To add other layers over the bars, start with `plot`.
+
 ## References
 freedman1981
 sturges1926
@@ -64,13 +99,67 @@ scott1979
 plot, density, boxplot, facet, summary
 
 ## Examples
-> let d = frame(score = [1, 2, 2, 3, 3, 3, 4, 4, 5, 9])
-> d.histogram(score)
-plot · d · score
+// The hourly wages of one year.
+> let w = dataset(wages).where(year == 2019)
+> w.histogram(wage)
+plot · w · wage
 
-  axis   title   scale    limits          breaks
-  x      score   linear   0.6 to 9.4      2, 4, 6, 8
-  y      count   linear   -0.25 to 5.25   0, 1, 2, 3, 4, 5
+  axis   title         scale    limits              breaks
+  x      Hourly wage   linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  y      count         linear   -7.75 to 162.75     0, 50, 100, 150
 
   layer   mark        data   marks   settings
-      1   histogram   d          5   5 bins of 1.6 from 1
+      1   histogram   w         34   34 bins of 2.91676 from 5.42
+note: 26 rows with NA in wage dropped (line 2)
+
+// More bins.
+> w.histogram(wage, bins: 40)
+plot · w · wage
+
+  axis   title         scale    limits              breaks
+  x      Hourly wage   linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  y      count         linear   -6.85 to 143.85     0, 20, 40, 60, 80, 100, 120, 140
+
+  layer   mark        data   marks   settings
+      1   histogram   w         40   40 bins of 2.47925 from 5.42
+note: 26 rows with NA in wage dropped (line 3)
+
+// An expression, in bins a quarter wide from 1, scaled as a density.
+> w.histogram(log(wage), binwidth: 0.25, start: 1, scale: density)
+plot · w · log(wage)
+
+  axis   title       scale    limits                   breaks
+  x      log(wage)   linear   0.8125 to 4.9375         1, 2, 3, 4
+  y      density     linear   -0.0419571 to 0.881099   0, 0.2, 0.4, 0.6, 0.8
+
+  layer   mark        data   marks   settings
+      1   histogram   w         15   15 bins of 0.25 from 1
+note: 26 rows with NA in log(wage) dropped (line 4)
+
+// A panel for each sex with the same bins, each bar the percentage of the rows of its panel.
+> w.histogram(wage, bins: sturges, scale: percent, by: female)
+plot · w · wage
+
+  axis   title         scale    limits                breaks
+  x      Hourly wage   linear   0.4615 to 109.548     20, 40, 60, 80, 100
+  y      percent       linear   -1.41259 to 29.6643   0, 5, 10, 15, 20, 25
+
+  layer   mark        data   marks   settings
+      1   histogram   w         24   12 bins of 8.26417 from 5.42
+
+panels: 2 by female: male, female
+note: 26 rows with NA in wage dropped (line 5)
+
+// What a plot takes may follow it: here a title.
+> w.histogram(wage).labels(title: "Hourly wages in 2019")
+plot · w · wage
+
+  axis   title         scale    limits              breaks
+  x      Hourly wage   linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  y      count         linear   -7.75 to 162.75     0, 50, 100, 150
+
+  layer   mark        data   marks   settings
+      1   histogram   w         34   34 bins of 2.91676 from 5.42
+
+title: Hourly wages in 2019
+note: 26 rows with NA in wage dropped (line 6)

@@ -136,7 +136,9 @@ Step 41 `[function]` (3 December 2026): the seven pages of `regress` (`reg`, `r_
 
 Step 42a `[function]` (3 December 2026): the pages of `plot` (of a frame and of a fit), `scatter`, `line`, `bar`, `qq_plot` and `heatmap` revised and struck; the list holds 24. Step 42 is split into 42a to 42e in the checklist. Found and not yet mended: the examples test checks the common mistake of only one of two pages that share a name; to be mended at step 43.
 
-**Next.** Step 42b `[function]`: `histogram`, `boxplot` and `density`, each a shorthand and a layer.
+Step 42b `[function]` (3 December 2026): the six pages of `histogram`, `boxplot` and `density` (each a layer of a plot and a shorthand of a frame) revised and struck; the list holds 21. The numbers the examples print agree with R's (`nclass.FD`, `nclass.scott`, `nclass.Sturges`, `boxplot.stats`, `bw.nrd0`). Two sentences about Stata's `kdensity` on the page of `density` were corrected from Stata's manual. The twelve layers left are taken in two parts, 42c and 42f.
+
+**Next.** Step 42c `[function]`: the pages of `points`, `lines`, `step`, `bars`, `area` and `ribbon`.
 
 **For the owner, from step 22a.** The look of a causal graph follows the mock-up you saw on 18 November: the exposure filled blue, the outcome filled dark, a latent variable a dashed ellipse. A diagram that fits the page is not enlarged to fill it. Both are yours to change.
 

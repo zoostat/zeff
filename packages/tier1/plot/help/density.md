@@ -3,6 +3,12 @@
 ## Summary
 A density layer: the kernel estimate of the density of `x`, as a line
 
+## In brief
+- `p.density()`: a layer with the kernel estimate of the density of `x`, drawn as a line.
+- `bandwidth:` says how far it smooths, and `adjust:` multiplies the bandwidth: above 1 smoother, below 1 rougher.
+- `kernel:` chooses the shape centred on each value; it matters much less than the bandwidth.
+- Where the plot colours by categories, each has a line of its own.
+
 ## Description
 Estimates the density of the variable mapped to `x` and draws it as a line: a smooth curve
 that is high where the values gather and low where they are few. `w.plot(x: wage).density()`
@@ -31,6 +37,9 @@ In R this is `density()`, and with ggplot2 `geom_density()`. In Stata it is `kde
 ## Value
 The `Plot` with the layer added. The plot given is not changed.
 
+## Missing values
+A row with `NA` in the variable of `x` takes no part in the estimate, and a note under the plot says how many rows were dropped. An infinite value is left out in the same way.
+
 ## Details
 The estimate. At a place `x` it is the mean, over the `n` values `x_i`, of a kernel `K`
 centred on each: `(1 / n) Σ K(x - x_i)`. The kernel is a density itself, with mean zero and
@@ -54,13 +63,14 @@ root of 3; `triangular`, with the root of 6; `epanechnikov`, a parabola, with th
 `biweight`, the square of a parabola, with the root of 7; and `cosine`, one arch of a cosine.
 Each is scaled so that the bandwidth is its standard deviation, as in R, so one bandwidth
 smooths about alike whatever the kernel, and the kernel changes the estimate much less than
-the bandwidth does. In Stata the bandwidth of a kernel is its reach, or a share of it, so
-the same number there smooths differently.
+the bandwidth does. In Stata the bandwidth is the standard deviation of the `gaussian` and
+of the `epanechnikov` kernel too; for its other kernels it is the reach, or a share of it,
+so the same number there smooths differently.
 
 What other programs do by default. R's `density` and ggplot2 use the Gaussian kernel and
 Silverman's rule, as here; R bins the values first and so agrees with the exact estimate to
-about three places. Stata's `kdensity` uses the Epanechnikov kernel and a bandwidth of its
-own rule.
+about three places. Stata's `kdensity` uses the Epanechnikov kernel, and a rule of thumb
+of the same form, with the interquartile range over 1.349.
 
 Groups and panels. Where the plot colours by categories each category has its line, with a
 bandwidth and places of its own, and each is a density of area one, whatever the number of
@@ -72,6 +82,29 @@ note says how many there are.
 
 The printed plot names the layer a density and says its kernel and its bandwidth.
 
+## A common mistake
+Writing the name of the distribution for the kernel. The bell-shaped kernel is called by Gauss's name:
+
+> dataset(wages).plot(x: wage).density(kernel: normal)
+error[Z0402]: `normal` is not one of the allowed words
+
+Write `kernel: gaussian`, or leave `kernel:` out, since it is the default.
+
+## Coming from R or Stata
+| d.plot(x: v).density() | ggplot(d, aes(v)) + geom_density() | kdensity v, kernel(gaussian) |
+| d.plot(x: v).density(bandwidth: 3) | ggplot(d, aes(v)) + geom_density(bw = 3) | kdensity v, kernel(gaussian) bwidth(3) |
+| d.plot(x: v).density(adjust: 2) | ggplot(d, aes(v)) + geom_density(adjust = 2) | no option; give the doubled width in bwidth() |
+| d.plot(x: v, color: g).density() | ggplot(d, aes(v, colour = g)) + geom_density() | twoway (kdensity v if g == 0) (kdensity v if g == 1) |
+
+The defaults are R's: the Gaussian kernel and Silverman's rule of thumb. Stata's default
+kernel is the Epanechnikov, so `kernel(gaussian)` is written to get the same line.
+
+## Related tasks
+- To draw the bars of a histogram under the line, use `histogram`.
+- To mark each value along the foot of the plot, use `rug`.
+- To give each group a panel of its own, use `facet`.
+- To compare a variable with the normal distribution, use `qq_plot`.
+
 ## References
 silverman1986
 rosenblatt1956
@@ -81,25 +114,93 @@ parzen1962
 plot, histogram, lines, facet
 
 ## Examples
-> let d = frame(score = [1, 2, 2, 3, 3, 3, 4, 4, 5, 9], arm = ["a", "b", "a", "b", "a", "b", "a", "b", "a", "b"])
-> d.plot(x: score).density()
-plot · d · score
+// The density of the hourly wages of one year.
+> let w = dataset(wages).where(year == 2019)
+> w.plot(x: wage).density()
+plot · w · wage
 
-  axis   title     scale    limits                   breaks
-  x      score     linear   -1.84731 to 11.8473      0, 2, 4, 6, 8, 10
-  y      density   linear   -0.0119175 to 0.263416   0, 0.05, 0.1, 0.15, 0.2, 0.25
-
-  layer   mark      data   marks   settings
-      1   density   d        512   gaussian kernel, Silverman's bandwidth, width 1, 1 line
-> d.plot(x: score, color: arm).density(adjust: 0.5, kernel: epanechnikov)
-plot · d · score
-
-  axis   title     scale    limits                   breaks
-  x      score     linear   -0.969905 to 10.2397     0, 2, 4, 6, 8, 10
-  y      density   linear   -0.0275545 to 0.578645   0, 0.1, 0.2, 0.3, 0.4, 0.5
-
-  aesthetic   title   scale      values   shown as
-  color       arm     category   a, b     orange, sky blue
+  axis   title         scale    limits                     breaks
+  x      Hourly wage   linear   -8.33557 to 118.346        0, 20, 40, 60, 80, 100
+  y      density       linear   -0.00169557 to 0.0356315   0, 0.01, 0.02, 0.03
 
   layer   mark      data   marks   settings
-      1   density   d      1,024   epanechnikov kernel, Silverman's bandwidth times 0.5, width 1, 2 lines
+      1   density   w        512   gaussian kernel, Silverman's bandwidth, width 1, 1 line
+note: 26 rows with NA in wage dropped (line 2)
+
+// A line for each category of the colour, each with a bandwidth of its own.
+> w.plot(x: wage, color: union).density()
+plot · w · wage
+
+  axis   title         scale    limits                     breaks
+  x      Hourly wage   linear   -9.21002 to 119.22         0, 20, 40, 60, 80, 100
+  y      density       linear   -0.00185286 to 0.0389426   0, 0.01, 0.02, 0.03
+
+  aesthetic   title          scale      values    shown as
+  color       Union member   category   no, yes   orange, sky blue
+
+  layer   mark      data   marks   settings
+      1   density   w      1,024   gaussian kernel, Silverman's bandwidth, width 1, 2 lines
+note: 26 rows with NA in wage dropped (line 3)
+
+// Half and twice the bandwidth on one plot, to see what the smoothing hides and what it invents.
+> w.plot(x: wage).density(adjust: 0.5).density(adjust: 2)
+plot · w · wage
+
+  axis   title         scale    limits                     breaks
+  x      Hourly wage   linear   -17.1326 to 127.143        0, 20, 40, 60, 80, 100, 120
+  y      density       linear   -0.00178502 to 0.0374976   0, 0.01, 0.02, 0.03
+
+  layer   mark      data   marks   settings
+      1   density   w        512   gaussian kernel, Silverman's bandwidth times 0.5, width 1, 1 line
+      2   density   w        512   gaussian kernel, Silverman's bandwidth times 2, width 1, 1 line
+note: 26 rows with NA in wage dropped (line 4)
+
+// A bandwidth in the units of `x`, and another kernel.
+> w.plot(x: wage).density(bandwidth: 2, kernel: epanechnikov)
+plot · w · wage
+
+  axis   title         scale    limits                     breaks
+  x      Hourly wage   linear   -6.1385 to 116.148         0, 20, 40, 60, 80, 100
+  y      density       linear   -0.00173339 to 0.0364012   0, 0.01, 0.02, 0.03
+
+  layer   mark      data   marks   settings
+      1   density   w        512   epanechnikov kernel, bandwidth 2, width 1, 1 line
+note: 26 rows with NA in wage dropped (line 5)
+
+// Over a histogram scaled as a density.
+> w.plot(x: wage).histogram(scale: density).density(bandwidth: 3)
+plot · w · wage
+
+  axis   title         scale    limits                     breaks
+  x      Hourly wage   linear   -9.4385 to 119.449         0, 20, 40, 60, 80, 100
+  y      density       linear   -0.00178087 to 0.0373982   0, 0.01, 0.02, 0.03
+
+  layer   mark        data   marks   settings
+      1   histogram   w         34   34 bins of 2.91676 from 5.42
+      2   density     w        512   gaussian kernel, bandwidth 3, width 1, 1 line
+note: 26 rows with NA in wage dropped (line 6)
+
+// A frame for the layer alone: the line is of the rows of 2011.
+> let earlier = dataset(wages).where(year == 2011)
+> w.plot(x: wage).density(data: earlier)
+plot · w · wage
+
+  axis   title         scale    limits                    breaks
+  x      Hourly wage   linear   -6.97186 to 95.9019       0, 20, 40, 60, 80
+  y      density       linear   -0.0022534 to 0.0473597   0, 0.01, 0.02, 0.03, 0.04
+
+  layer   mark      data      marks   settings
+      1   density   earlier     512   gaussian kernel, Silverman's bandwidth, width 1, 1 line
+note: 5 rows with NA in wage dropped (line 8)
+
+// The defaults of `adjust:` and `kernel:` written out.
+> w.plot(x: wage).density(adjust: 1, kernel: gaussian)
+plot · w · wage
+
+  axis   title         scale    limits                     breaks
+  x      Hourly wage   linear   -8.33557 to 118.346        0, 20, 40, 60, 80, 100
+  y      density       linear   -0.00169557 to 0.0356315   0, 0.01, 0.02, 0.03
+
+  layer   mark      data   marks   settings
+      1   density   w        512   gaussian kernel, Silverman's bandwidth, width 1, 1 line
+note: 26 rows with NA in wage dropped (line 9)

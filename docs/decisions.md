@@ -8940,3 +8940,18 @@ Both were found while functions were being written in Zeff, recorded in the regi
 
 **Reason.** Open decision #103; the checklist of 0.10.0, block H.
 
+## 3 December 2026: release 0.10.0, step 42b — the pages of `histogram`, `boxplot` and `density`
+
+**What was done.** The six pages (each name is a layer of a plot and a shorthand of a frame: `histogram.md` and `histogram_of_a_frame.md`, and so on) brought to the contract of 0.8.0, and the three names struck; the list holds 21. The examples are on the shipped wages of 2019, every option written by name: the layers show `data:` with the rows of 2011, the three rules of `bins:`, the four words of `scale:`, a histogram under a density, boxes filled by a second variable and laid along the page, half and twice the bandwidth on one plot. The specifications are in `~/dev/handbook/help-revision-tools/pages_x.py`.
+
+**Held to R.** What the examples print was computed in R 4.6.0 on the same rows: 34, 23 and 12 bins by `nclass.FD`, `nclass.scott` and `nclass.Sturges`, of widths 2.91676, 4.31174 and 8.26417; 64 values beyond the whiskers of one box, 61 over the twelve industries, 52 over sex by union membership and 7 for the logarithm, by `boxplot.stats`; the tallest bar of the histogram in bins of five, 18.2306 per cent, by `hist`; the peak of the density, 0.0339348, by the exact sum with `bw.nrd0`. All agree to the figures printed.
+
+**Two sentences corrected.** The page of `density` said that in Stata the bandwidth of a kernel is its reach or a share of it, and that `kdensity` has a bandwidth rule of its own. Stata's manual gives its `gaussian` and its default `epanechnikov` kernel with the bandwidth as the standard deviation (its `epan2`, `biweight`, `rectangle`, `triangle` and `cosine` by the reach), and its default width as 0.9 times the smaller of the standard deviation and the interquartile range over 1.349, over the fifth root of the number of rows: Silverman's rule in form. The page now says so. This is written from the manual, not from a run: Stata is not installed here.
+
+**An example not used.** A histogram followed by `scale_x(log)` draws bins of one width in wages on a logarithmic axis, so the bars are of unequal width on the page: true to what was asked and a poor lesson. The shorthand's last example shows a title instead, and the logarithm is taken in the variable, `log(wage)`.
+
+**The gap in the examples test, more exactly.** For two pages that share a name the test reads the common mistake of the first page for both, so the mistake of the page of a frame is not run. The three were put in from the engine's own messages. The fill tool now places an output in whichever of the two pages has the example. To mend at step 43, as recorded at 42a.
+
+**Split.** The twelve layers left are too many for one step (about seventy options to show by name): `points`, `lines`, `step`, `bars`, `area` and `ribbon` are 42c, and `text`, `tile`, `rug`, `hline`, `vline` and `errorbars` are 42f, taken straight after 42c.
+
+**Reason.** Open decision #103; the checklist of 0.10.0, block H.
