@@ -28,7 +28,7 @@ warning[W0201]: 211 rows with NA in wage were skipped (line 2)
 warning[W0201]: 211 rows with NA in wage were skipped (line 3)
 
 ## What it uses
-quantile p: type:
+quantile of a frame p: type:
 median
 iqr type:
 

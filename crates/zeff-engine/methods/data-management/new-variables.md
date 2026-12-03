@@ -32,6 +32,10 @@ add by:
 update where: by:
 log
 mean
+rank
+row_number
+running
+row
 
 ## Coming from R or Stata
 | d.add(l = log(x)) | d$l <- log(d$x) | generate l = log(x) |

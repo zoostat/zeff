@@ -31,6 +31,7 @@ frame · 3 rows × 11 variables
 import delim: decimal: types: na_values:
 save
 dataset
+datasets
 
 ## Coming from R or Stata
 | import("data/wages.csv") | read.csv("data/wages.csv") | import delimited "data/wages.csv", clear |

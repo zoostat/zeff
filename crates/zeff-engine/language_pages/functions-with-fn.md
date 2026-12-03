@@ -39,7 +39,7 @@ called. The line of `///` above it is its help.
 An R function sees the variables of the place it was written in, and a Stata program the data in memory; a Zeff function sees only what it is given.
 
 ## Functions
-print, warn, note, error, assert, is_missing
+print, warn, note, error, assert, is_missing, name_of
 
 ## Words
 fn, return, use

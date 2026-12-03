@@ -267,9 +267,17 @@ fn the_index_of_methods_and_a_method_are_given() {
     );
     assert!(
         page.contains(
-            r#""uses": [{"function": "reg", "summary": "Linear regression by least squares, with fixed effects", "options": [{"name": "cluster", "text": ""#
+            r#""uses": [{"function": "reg", "on": null, "summary": "Linear regression by least squares, with fixed effects", "options": [{"name": "cluster", "text": ""#
         ),
         "{page}"
+    );
+    // Where two functions share a name, the page says which it uses, for the link to open.
+    assert!(
+        method("Box plots").contains(
+            r#"{"function": "boxplot", "on": "of a frame", "summary": "A box plot of a variable of a frame"#
+        ),
+        "{}",
+        method("Box plots")
     );
     assert_eq!(method("clustered-standard-errors"), page);
     assert_eq!(method("zeff://method/clustered-standard-errors"), page);
@@ -305,7 +313,9 @@ fn the_pages_of_the_language_and_one_of_them_are_given() {
         "{page}"
     );
     assert!(
-        page.contains(r#""functions": [{"name": "is_missing", "summary": "True where x is NA"}, "#),
+        page.contains(
+            r#""functions": [{"name": "is_missing", "on": null, "summary": "True where x is NA"}, "#
+        ),
         "{page}"
     );
     assert_eq!(language_page("missing-values"), page);

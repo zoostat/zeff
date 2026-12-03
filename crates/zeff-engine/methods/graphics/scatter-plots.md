@@ -34,7 +34,7 @@ note: 26 rows with NA in educ or wage dropped (line 2)
 
 ## What it uses
 scatter fit: color: by:
-plot
+plot of a frame
 points alpha: jitter:
 
 ## Coming from R or Stata

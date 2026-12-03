@@ -50,7 +50,7 @@ frame · 3 rows × 3 variables
 Or is `||` here and a single bar in R and Stata. In R, `&&` compares single values only; here `&&` works on columns too.
 
 ## Functions
-div, mod
+div, mod, abs, sqrt, exp, expm1, log, log10, log2, log1p, round, floor, ceil, truncate, sign, clamp, min of values, max of values, sin, cos, tan, asin, acos, atan, atan2, gamma, log_gamma, beta, factorial, choose, logit, inv_logit, E, PI
 
 ## Words
 &&, ||, !, ==, !=, ^

@@ -2,7 +2,7 @@
 source: crates/zeff-engine/tests/methods_index.rs
 expression: printed
 ---
-Index of methods · Zeff VERSION · 94 methods in 17 topics
+Index of methods · Zeff VERSION · 98 methods in 17 topics
 
 Linear regression
     Ordinary least squares                     reg(y ~ x1 + x2)
@@ -16,6 +16,7 @@ Linear regression
     Residual plots                             fit.residual_plot()
     Influential observations                   fit.influence(), fit.influence_plot()
     Collinearity and VIF                       fit.vif()
+    Reading values from a fit                  m.coef(educ), m.std_errors(educ), m.ci(educ)
 
 Panel data and fixed effects
     Declaring a panel                          data.panel(unit:, time:)
@@ -55,6 +56,7 @@ Effects after a fit
     Effects at chosen values                   fit.margins(vars, at: {x: [a, b]})
     Adjusted predictions                       fit.margins(at: {x: [a, b]})
     Coefficient plot                           fit.coef_plot(), coef_plot([m1, m2])
+    Functions of the coefficients              m.derive(name = expression)
 
 Means, proportions and variances
     One-sample t-test                          t_test(x, mu: 50)
@@ -64,6 +66,7 @@ Means, proportions and variances
     Equality of variances                      variance_test(x, group: g)
     Tests of normality                         shapiro_test(x), ks_test(x, dist.normal(), estimated: true)
     McNemar's test                             mcnemar_test(a, b)
+    Reading values from a test                 t.statistic(), t.p_values(), t.ci()
 
 Rank-based tests
     Wilcoxon signed-rank test                  wilcoxon_test(a, b, paired: true)
@@ -99,6 +102,7 @@ Distributions
     Quantiles of a distribution                dist.t(df:).quantile(p)
     Random draws with a seed                   seed(n), dist.normal().draw(n)
     Truncated and mixture distributions        dist.truncated(d, lower:), dist.mixture(parts, probs:)
+    The families of distributions              dist.chi2(df), dist.poisson(lambda)
 
 Graphics
     Histograms and densities                   histogram(x), density(x)

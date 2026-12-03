@@ -33,7 +33,7 @@ plot · w · wage against industry
 note: 26 rows with NA in industry or wage dropped (line 2)
 
 ## What it uses
-boxplot group: by:
+boxplot of a frame group: by:
 coord
 
 ## Coming from R or Stata

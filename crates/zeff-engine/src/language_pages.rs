@@ -38,7 +38,8 @@ pub struct LanguagePage {
     pub counterparts: Vec<[String; 3]>,
     /// The paragraph under the table, if any.
     pub counterparts_note: Vec<String>,
-    /// The functions the page names, each with a help page of its own.
+    /// The functions the page names, each with a help page of its own; where two functions
+    /// share a name, the one meant is said by what it is called on, `append of a frame`.
     pub functions: Vec<String>,
     /// The words of the language the page is found by, as `for` and `in`.
     pub words: Vec<String>,
@@ -57,6 +58,12 @@ pub enum LanguageError {
     Twice(String),
     /// A page names a function the engine has not.
     NoSuchFunction { slug: String, function: String },
+    /// A page names a name two functions share without saying which: its forms are listed.
+    WhichFunction {
+        slug: String,
+        function: String,
+        forms: Vec<String>,
+    },
     /// A page claims a word that a function, a package or a dataset has, whose page
     /// `zeff help <word>` opens before it looks here.
     WordTaken { slug: String, word: String },
@@ -88,6 +95,20 @@ impl std::fmt::Display for LanguageError {
             LanguageError::NoSuchFunction { slug, function } => write!(
                 f,
                 "the page of the language `{slug}` names `{function}`, which is no function of this engine"
+            ),
+            LanguageError::WhichFunction {
+                slug,
+                function,
+                forms,
+            } => write!(
+                f,
+                "the page of the language `{slug}` names `{function}`, a name {} functions share: write {}",
+                forms.len(),
+                forms
+                    .iter()
+                    .map(|form| format!("`{function} {form}`"))
+                    .collect::<Vec<_>>()
+                    .join(" or ")
             ),
             LanguageError::WordTaken { slug, word } => write!(
                 f,
@@ -343,17 +364,37 @@ pub fn index() -> Result<Vec<LanguagePage>, Vec<LanguageError>> {
     }
 }
 
+/// A function as a page names it, `len` or `append of a frame`: the name, and what it is
+/// called on where the page says.
+pub(crate) fn name_and_on(named: &str) -> (&str, Option<&str>) {
+    match named.split_once(" of ") {
+        Some((name, _)) => (name.trim(), Some(named[name.len()..].trim())),
+        None => (named.trim(), None),
+    }
+}
+
 /// What the registry finds wrong with the pages: a function a page names that the engine has
 /// not, and a word a page claims that a function, a package or a dataset already has.
 pub fn check(pages: &[LanguagePage], registry: &Registry) -> Vec<LanguageError> {
     let mut errors = Vec::new();
     for page in pages {
-        for function in &page.functions {
-            if registry.named(function).is_empty() {
-                errors.push(LanguageError::NoSuchFunction {
-                    slug: page.slug.clone(),
-                    function: function.clone(),
-                });
+        for named in &page.functions {
+            let (function, on) = name_and_on(named);
+            match crate::methods::functions_of(registry, function, on) {
+                Ok(_) => {}
+                Err(crate::methods::Unresolved::None(function)) => {
+                    errors.push(LanguageError::NoSuchFunction {
+                        slug: page.slug.clone(),
+                        function,
+                    });
+                }
+                Err(crate::methods::Unresolved::Which(function, forms)) => {
+                    errors.push(LanguageError::WhichFunction {
+                        slug: page.slug.clone(),
+                        function,
+                        forms,
+                    });
+                }
             }
         }
         for word in &page.words {
@@ -464,9 +505,14 @@ pub fn render(page: &LanguagePage, registry: &Registry) -> String {
     }
     if !page.functions.is_empty() {
         out.push_str("\nFUNCTIONS\n");
-        for function in &page.functions {
+        for named in &page.functions {
+            // Where two functions share the name, the one meant is said as its chooser says it.
+            let name = match name_and_on(named) {
+                (function, Some(on)) => format!("{function} · {on}"),
+                (function, None) => function.to_string(),
+            };
             out.push_str(&wrapped(
-                &format!("{function} — {}", summary_of(registry, function)),
+                &format!("{name} — {}", summary_of(registry, named)),
                 "    ",
             ));
         }
@@ -474,12 +520,13 @@ pub fn render(page: &LanguagePage, registry: &Registry) -> String {
     out
 }
 
-/// The line of a function's own page; of the first, where two functions share the name.
-fn summary_of(registry: &Registry, function: &str) -> String {
-    registry
-        .named(function)
-        .first()
-        .map(|f| f.doc.summary.clone())
+/// The line of a function's own page: of the one called on what the page says, where two
+/// functions share the name.
+fn summary_of(registry: &Registry, named: &str) -> String {
+    let (function, on) = name_and_on(named);
+    crate::methods::functions_of(registry, function, on)
+        .ok()
+        .and_then(|functions| functions.first().map(|f| f.doc.summary.clone()))
         .unwrap_or_default()
 }
 
@@ -511,11 +558,13 @@ pub fn json(page: &LanguagePage, registry: &Registry) -> String {
     let functions: Vec<String> = page
         .functions
         .iter()
-        .map(|function| {
+        .map(|named| {
+            let (function, on) = name_and_on(named);
             format!(
-                "{{\"name\": {}, \"summary\": {}}}",
+                "{{\"name\": {}, \"on\": {}, \"summary\": {}}}",
                 json_string(function),
-                json_string(&summary_of(registry, function))
+                on.map_or("null".to_string(), json_string),
+                json_string(&summary_of(registry, named))
             )
         })
         .collect();

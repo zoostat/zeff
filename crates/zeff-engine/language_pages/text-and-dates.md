@@ -46,7 +46,7 @@ North Leeds
 In Stata a date is a number of days that reads as a date only under a display format; here, as in R, it is a type of its own.
 
 ## Functions
-upper, lower, n_chars, join, format, date, datetime, year, month, day, add_time, time_between
+upper, lower, n_chars, join, format, date, datetime, year, month, day, add_time, time_between, starts_with, ends_with, extract, pad, slice, hour, minute, second, quarter, week, weekday
 
 ## Words
 Date, DateTime

@@ -36,7 +36,7 @@ converged in 5 iterations of Fisher scoring
 
 ## What it uses
 glm family: link:
-summary exponentiate:
+summary of a result exponentiate:
 
 ## Coming from R or Stata
 | d.glm(y ~ x, family: binomial) | glm(y ~ x, family = binomial, data = d) | logit y x |

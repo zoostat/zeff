@@ -42,4 +42,4 @@ Column<Float> · 3 values
 R and Stata read and write wherever a path points and run on whatever version is installed. A project fixes both: the files it may touch, and the engine that runs it.
 
 ## Functions
-seed, draw, import, save, export, dataset, today, now
+seed, draw, import, save, export, dataset, today, now, timer

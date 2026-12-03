@@ -28,7 +28,7 @@ summary · wages
 warning[W0201]: 211 rows with NA in wage and 35 with NA in hours were skipped (line 2)
 
 ## What it uses
-summary stats:
+summary of a frame stats:
 describe
 
 ## Coming from R or Stata

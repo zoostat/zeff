@@ -35,7 +35,7 @@ plot · w · wage against educ
 note: 26 rows with NA in educ or wage dropped (line 3)
 
 ## What it uses
-plot x: y: color:
+plot of a frame x: y: color:
 points alpha:
 lines data:
 labels y:

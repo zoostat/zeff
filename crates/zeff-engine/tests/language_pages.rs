@@ -189,6 +189,26 @@ fn a_function_the_engine_has_not_and_a_word_that_is_taken_are_caught() {
             taken("methods"),
         ]
     );
+    // A name two functions share must say which.
+    let mut page = language_pages::parse("a-part", GOOD).unwrap();
+    page.words.clear();
+    page.functions = ["append", "append of a frame", "append of a plot"]
+        .map(String::from)
+        .to_vec();
+    assert_eq!(
+        language_pages::check(&[page], registry),
+        [
+            LanguageError::WhichFunction {
+                slug: "a-part".to_string(),
+                function: "append".to_string(),
+                forms: vec!["of a list".to_string(), "of a frame".to_string()],
+            },
+            LanguageError::NoSuchFunction {
+                slug: "a-part".to_string(),
+                function: "append of a plot".to_string(),
+            },
+        ]
+    );
 }
 
 #[test]

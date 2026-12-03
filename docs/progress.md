@@ -154,7 +154,9 @@ Step 44m `[function]` (4 December 2026): six more pages of the language, twelve 
 
 Step 44n `[function]` (4 December 2026): the last six pages of the language: errors and `attempt`; repeating to convergence; formulas; the grammar of plots; comments and sections; projects, scripts and seeds. All eighteen of #211 (item 8) are written; `zeff help language` lists them, and forty-three words of the language (`let`, `NA`, `for`, `~`, `while`, `//` and the rest) open their page.
 
-**Next.** Step 44h `[engine]`: the index closed: a test that every implemented function is reached from a method or from a page of the language; the paragraph the Engine Specification owes the index, logged; the note for Zemp of what the interface is given. Then block J, step 45.
+Step 44h `[engine]` (4 December 2026): the index closed. Every function the engine implements (282 rows of the catalogue) is now used by a method or named by a page of the language, and a test holds it so: 111 had no place, and were given one in four new methods (reading values from a fit; functions of the coefficients; reading values from a test; the families of distributions) and in the lists of the pages they belong to. A page that names a function two share a name with (`boxplot` of a frame and of a plot) now says which, and shows that one's line; there are nine such names, and several pages were showing the other function's line. The Engine Specification has its paragraph on the index (section 9.1, logged). The index holds 98 methods in 17 topics and 18 pages of the language. Block I is done.
+
+**Next.** Block J, step 45 `[engine]`: the validation record.
 
 **For the owner, from step 44g.** #316 is yours to overturn, three parts, each taken as recommended: the pages of the language are asked for as `zeff help language` and `zeff help language <name>`; a page has a list of rules worth knowing and of the functions it names; `zeff help <word>` opens the page of a word of the language only when no function, package or dataset has that name.
 

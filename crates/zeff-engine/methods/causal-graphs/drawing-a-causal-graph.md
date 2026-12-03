@@ -31,7 +31,7 @@ plot · causal graph · 3 nodes, 3 edges
 placed in layers, down the page
 
 ## What it uses
-plot exposure: outcome: direction: layout:
+plot of a causal graph exposure: outcome: direction: layout:
 dag
 
 ## Coming from R or Stata

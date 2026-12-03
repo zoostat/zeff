@@ -32,7 +32,7 @@ note: merge: 18,412 rows matched; 0 left rows unmatched; 3 right rows unmatched 
 
 ## What it uses
 merge on: join: relation: suffixes:
-append
+append of a frame
 
 ## Coming from R or Stata
 | d.merge(f, on: k, relation: many_to_one) | merge(d, f, by = "k", all.x = TRUE) | merge m:1 k using f |

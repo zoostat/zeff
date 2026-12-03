@@ -48,7 +48,7 @@ note: the panel declaration `worker × year` dropped: `aggregate` summarised the
 Stata holds one dataset in memory, which its commands change. Here, as in R, a script holds several frames by name, and a changed frame is a new one.
 
 ## Functions
-frame, import, dataset, describe, head, n_rows, n_cols, where, sort, select, drop, rename, add, update, aggregate, merge, append, vars
+frame, import, dataset, describe, head, n_rows, n_cols, where, sort, select, drop, rename, add, update, aggregate, merge, append of a frame, vars, tail, variables
 
 ## Words
 Frame

@@ -50,7 +50,7 @@ yes
 | 2..5 | 2:5 | 2/5 in a numlist |
 
 ## Functions
-len, keys, seq, vars
+len, keys, seq, vars, first, last, reversed, sorted, unique, is_in, all, any, equal, table
 
 ## Words
 =>, .., List, Record, Mapping, Range

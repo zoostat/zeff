@@ -31,8 +31,8 @@ plot · w · wage
 note: 26 rows with NA in wage dropped (line 2)
 
 ## What it uses
-histogram bins: binwidth: scale: by:
-density adjust: bandwidth: color: by:
+histogram of a frame bins: binwidth: scale: by:
+density of a frame adjust: bandwidth: color: by:
 
 ## Coming from R or Stata
 | d.histogram(x) | hist(d$x) | histogram x, frequency |

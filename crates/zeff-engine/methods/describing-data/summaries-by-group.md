@@ -34,6 +34,13 @@ aggregate by:
 mean
 median
 n
+sd
+variance
+sum
+min of a frame
+max of a frame
+mad
+n_distinct
 
 ## Coming from R or Stata
 | d.aggregate(m = mean(x), by: g) | aggregate(x ~ g, data = d, FUN = mean) | collapse (mean) m = x, by(g) |

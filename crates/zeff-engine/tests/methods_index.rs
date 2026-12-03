@@ -94,6 +94,32 @@ fn every_example_of_a_method_prints_what_its_page_says() {
     assert!(failures.is_empty(), "\n{}", shown.join("\n"));
 }
 
+#[test]
+fn every_function_of_the_engine_is_reached_from_a_method_or_a_page_of_the_language() {
+    // The index closed (step 44h of 0.10.0): a function added to the engine is given its
+    // place in a method's "What it uses" or in the functions of a page of the language, in
+    // the commit that adds it.
+    let registry = registry().unwrap_or_else(|e| panic!("{e:?}"));
+    let topics = index();
+    let pages = zeff_engine::language_pages::index().unwrap_or_else(|e| panic!("{e:?}"));
+    let unreached = methods::unreached(&topics, &pages, registry);
+    assert!(
+        unreached.is_empty(),
+        "no method uses and no page of the language names: {}",
+        unreached.join(", ")
+    );
+    // The check sees a function that loses its only place: `vif` is used by one method.
+    let mut without = topics.clone();
+    for topic in &mut without {
+        topic.methods.retain(|m| m.slug != "collinearity-and-vif");
+    }
+    assert_eq!(methods::unreached(&without, &pages, registry), ["vif"]);
+    // With no method and no page, every function is unreached, each name once.
+    let all = methods::unreached(&[], &[], registry);
+    let names: BTreeSet<&str> = registry.functions().iter().map(|f| f.spec.name).collect();
+    assert_eq!(all.len(), names.len());
+}
+
 /// A page that is right, to be spoilt one way at a time.
 const GOOD: &str = "# A method\n\n## Summary\nWhat it is, in a line.\n\n## Call\nreg(se: robust)\n\n## What it is\nA sentence.\nMore of it.\n\nA second paragraph.\n\n## Example\n> 1 + 1\n2\n\n## What it uses\nreg se: cluster:\nsummary\n\n## Coming from R or Stata\n| a | b | c |\n\nA sentence under the table.\n\n## See also\nAnother method, A third\n";
 
@@ -122,6 +148,13 @@ fn a_page_is_read_part_by_part() {
         ("reg", &vec!["se".to_string(), "cluster".to_string()])
     );
     assert!(method.uses[1].options.is_empty());
+    assert!(method.uses.iter().all(|used| used.on.is_none()));
+    // Which of two functions of a name: the words from `of` to the first option.
+    let which = GOOD.replace("reg se: cluster:", "boxplot of a frame group: by:");
+    let used = &methods::parse("topic", "a-method", &which).unwrap().uses[0];
+    assert_eq!(used.function, "boxplot");
+    assert_eq!(used.on.as_deref(), Some("of a frame"));
+    assert_eq!(used.options, ["group", "by"]);
     assert_eq!(method.counterparts, [["a", "b", "c"].map(String::from)]);
     assert_eq!(method.counterparts_note, ["A sentence under the table."]);
     assert_eq!(method.see_also, ["Another method", "A third"]);
@@ -213,6 +246,47 @@ fn a_function_or_an_option_the_engine_has_not_is_caught() {
         ]
     );
     assert!(errors[0].to_string().contains("`no_such_option:` of `reg`"));
+    // A name two functions share must say which; and what it says must be one of them.
+    let shared = |line: &str| {
+        let page = GOOD.replace("reg se: cluster:\nsummary\n", &format!("{line}\n"));
+        let topic = methods::Topic {
+            slug: "topic".to_string(),
+            name: "Topic".to_string(),
+            methods: vec![methods::parse("topic", "a-method", &page).unwrap()],
+        };
+        methods::check(&[topic], registry)
+    };
+    assert_eq!(
+        shared("boxplot group:"),
+        [MethodError::WhichFunction {
+            slug: "a-method".to_string(),
+            function: "boxplot".to_string(),
+            forms: vec!["of a plot".to_string(), "of a frame".to_string()],
+        }]
+    );
+    assert!(
+        shared("boxplot group:")[0]
+            .to_string()
+            .contains("write `boxplot of a plot` or `boxplot of a frame`")
+    );
+    assert!(shared("boxplot of a frame group:").is_empty());
+    assert_eq!(
+        shared("boxplot of a table"),
+        [MethodError::NoSuchFunction {
+            slug: "a-method".to_string(),
+            function: "boxplot of a table".to_string(),
+        }]
+    );
+    // An option is looked for on the function meant, not on its namesake.
+    assert!(shared("summary of a frame stats:").is_empty());
+    assert_eq!(
+        shared("summary of a result stats:"),
+        [MethodError::NoSuchOption {
+            slug: "a-method".to_string(),
+            function: "summary".to_string(),
+            option: "stats".to_string(),
+        }]
+    );
 }
 
 #[test]

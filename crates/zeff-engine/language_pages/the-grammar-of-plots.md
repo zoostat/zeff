@@ -51,7 +51,7 @@ note: 26 rows with NA in educ or wage dropped (line 2)
 ggplot2 joins the parts of a plot with `+`; here each part is a function called on the plot before it.
 
 ## Functions
-plot, points, lines, bars, histogram, facet, scale_x, scale_y, labels, theme, export, scatter
+plot of a frame, points, lines, bars, histogram of a plot, facet, scale_x, scale_y, labels, theme, export, scatter, line, step, area, ribbon, rug, hline, vline, errorbars, text, annotate, legend, scale
 
 ## Words
 Plot

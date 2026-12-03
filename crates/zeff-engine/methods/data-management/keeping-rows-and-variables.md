@@ -34,6 +34,11 @@ select
 drop
 sort desc:
 head
+tail
+distinct
+duplicates
+sample
+between
 
 ## Coming from R or Stata
 | d.where(a > 1 && b == 2) | subset(d, a > 1 & b == 2) | keep if a > 1 & b == 2 & !missing(a) |

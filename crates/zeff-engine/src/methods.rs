@@ -19,6 +19,9 @@ use zeff_registry::{Example, Registry};
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Use {
     pub function: String,
+    /// Which function of the name, where two share it, by what it is called on: `of a frame`,
+    /// `of a plot`, as `zeff help boxplot of a frame` asks for one.
+    pub on: Option<String>,
     /// The options, each without its colon.
     pub options: Vec<String>,
 }
@@ -71,6 +74,12 @@ pub enum MethodError {
     Twice(String),
     /// A function a page says it uses that the engine has not.
     NoSuchFunction { slug: String, function: String },
+    /// A name two functions share, used without saying which: its forms are listed.
+    WhichFunction {
+        slug: String,
+        function: String,
+        forms: Vec<String>,
+    },
     /// An option a page says it uses that the function has not.
     NoSuchOption {
         slug: String,
@@ -102,6 +111,20 @@ impl std::fmt::Display for MethodError {
             MethodError::NoSuchFunction { slug, function } => write!(
                 f,
                 "the method `{slug}` uses `{function}`, which is no function of the engine"
+            ),
+            MethodError::WhichFunction {
+                slug,
+                function,
+                forms,
+            } => write!(
+                f,
+                "`{slug}` names `{function}`, a name {} functions share: write {}",
+                forms.len(),
+                forms
+                    .iter()
+                    .map(|form| format!("`{function} {form}`"))
+                    .collect::<Vec<_>>()
+                    .join(" or ")
             ),
             MethodError::NoSuchOption {
                 slug,
@@ -250,8 +273,17 @@ pub fn parse(topic: &str, slug: &str, text: &str) -> Result<Method, MethodError>
         .map(|l| l.trim())
         .filter(|l| !l.is_empty())
     {
-        let mut words = line.split_whitespace();
+        let mut words = line.split_whitespace().peekable();
         let function = words.next().unwrap_or_default().to_string();
+        // `boxplot of a frame group:`: the words from `of` to the first option say which
+        // function of the name is meant.
+        let mut on: Vec<&str> = Vec::new();
+        if words.peek() == Some(&"of") {
+            while let Some(word) = words.next_if(|w| !w.ends_with(':')) {
+                on.push(word);
+            }
+        }
+        let on = (!on.is_empty()).then(|| on.join(" "));
         let mut options = Vec::new();
         for word in words {
             match word.strip_suffix(':') {
@@ -263,7 +295,11 @@ pub fn parse(topic: &str, slug: &str, text: &str) -> Result<Method, MethodError>
                 }
             }
         }
-        uses.push(Use { function, options });
+        uses.push(Use {
+            function,
+            on,
+            options,
+        });
     }
     if uses.is_empty() {
         return Err(malformed("`## What it uses` names no function".to_string()));
@@ -406,14 +442,13 @@ pub fn check(topics: &[Topic], registry: &Registry) -> Vec<MethodError> {
     let mut errors = Vec::new();
     for method in topics.iter().flat_map(|t| &t.methods) {
         for used in &method.uses {
-            let functions = registry.named(&used.function);
-            if functions.is_empty() {
-                errors.push(MethodError::NoSuchFunction {
-                    slug: method.slug.clone(),
-                    function: used.function.clone(),
-                });
-                continue;
-            }
+            let functions = match functions_of(registry, &used.function, used.on.as_deref()) {
+                Ok(functions) => functions,
+                Err(error) => {
+                    errors.push(error.of(&method.slug));
+                    continue;
+                }
+            };
             for option in &used.options {
                 if !functions
                     .iter()
@@ -429,6 +464,95 @@ pub fn check(topics: &[Topic], registry: &Registry) -> Vec<MethodError> {
         }
     }
     errors
+}
+
+/// The functions a page means by a name: the one function of the name, or, where several
+/// share it, the one called on what the page says (`of a frame`). A name the engine has not,
+/// a shared name with nothing said, and a thing the name is not called on are each refused.
+pub(crate) fn functions_of<'a>(
+    registry: &'a Registry,
+    function: &str,
+    on: Option<&str>,
+) -> Result<Vec<&'a zeff_registry::Registered>, Unresolved> {
+    let named = registry.named(function);
+    let forms = || -> Vec<String> {
+        named
+            .iter()
+            .map(|f| crate::help::called_on(&f.spec).to_string())
+            .collect()
+    };
+    match on {
+        _ if named.is_empty() => Err(Unresolved::None(function.to_string())),
+        None if named.len() > 1 => Err(Unresolved::Which(function.to_string(), forms())),
+        None => Ok(named),
+        Some(on) => {
+            let chosen: Vec<_> = named
+                .iter()
+                .copied()
+                .filter(|f| crate::help::called_on(&f.spec) == on)
+                .collect();
+            if chosen.len() == 1 {
+                Ok(chosen)
+            } else {
+                Err(Unresolved::None(format!("{function} {on}")))
+            }
+        }
+    }
+}
+
+/// Why a name on a page is not one function of the engine.
+pub(crate) enum Unresolved {
+    /// No function has the name, or none of the name is called on what the page says.
+    None(String),
+    /// Several functions share the name: what each is called on.
+    Which(String, Vec<String>),
+}
+
+impl Unresolved {
+    fn of(self, slug: &str) -> MethodError {
+        match self {
+            Unresolved::None(function) => MethodError::NoSuchFunction {
+                slug: slug.to_string(),
+                function,
+            },
+            Unresolved::Which(function, forms) => MethodError::WhichFunction {
+                slug: slug.to_string(),
+                function,
+                forms,
+            },
+        }
+    }
+}
+
+/// The functions of the engine that no method uses and no page of the language names, each
+/// once, in the registry's order: none when the index is closed (release 0.10.0, step 44h).
+/// A reader who starts from the index of methods or from the list of the language then
+/// reaches the help page of every function the engine has.
+pub fn unreached(
+    topics: &[Topic],
+    pages: &[crate::language_pages::LanguagePage],
+    registry: &Registry,
+) -> Vec<String> {
+    let reached: std::collections::BTreeSet<&str> = topics
+        .iter()
+        .flat_map(|t| &t.methods)
+        .flat_map(|m| &m.uses)
+        .map(|used| used.function.as_str())
+        .chain(
+            pages
+                .iter()
+                .flat_map(|p| &p.functions)
+                .map(|named| crate::language_pages::name_and_on(named).0),
+        )
+        .collect();
+    let mut out: Vec<String> = Vec::new();
+    for function in registry.functions() {
+        let name = function.spec.name;
+        if !reached.contains(name) && !out.iter().any(|n| n == name) {
+            out.push(name.to_string());
+        }
+    }
+    out
 }
 
 /// The method of a name, or of a file name, whatever the case of its letters.
@@ -504,7 +628,7 @@ pub fn render_index(topics: &[Topic]) -> String {
 /// The one line of a function's page, and the first sentence a page gives an option, or the
 /// table of shared arguments where the page gives it none.
 fn described(registry: &Registry, used: &Use) -> (String, Vec<(String, String)>) {
-    let functions = registry.named(&used.function);
+    let functions = functions_of(registry, &used.function, used.on.as_deref()).unwrap_or_default();
     let summary = functions
         .first()
         .map(|f| f.doc.summary.clone())
@@ -565,7 +689,12 @@ pub fn render(topic: &Topic, method: &Method, registry: &Registry) -> String {
     out.push_str("\nWHAT IT USES\n");
     for used in &method.uses {
         let (summary, options) = described(registry, used);
-        out.push_str(&wrapped(&format!("{} — {summary}", used.function), "    "));
+        // Where two functions share the name, the one meant is said as its chooser says it.
+        let name = match &used.on {
+            Some(on) => format!("{} · {on}", used.function),
+            None => used.function.clone(),
+        };
+        out.push_str(&wrapped(&format!("{name} — {summary}"), "    "));
         for (option, text) in options {
             out.push_str(&wrapped(&format!("{option}: — {text}"), "        "));
         }
@@ -652,9 +781,12 @@ pub fn json(topic: &Topic, method: &Method, registry: &Registry) -> String {
                     )
                 })
                 .collect();
+            // `on` is what the function is called on where two share the name, so that an
+            // interface opens the right page of the two: `zeff help boxplot of a frame`.
             format!(
-                "{{\"function\": {}, \"summary\": {}, \"options\": [{}]}}",
+                "{{\"function\": {}, \"on\": {}, \"summary\": {}, \"options\": [{}]}}",
                 json_string(&used.function),
+                used.on.as_deref().map_or("null".to_string(), json_string),
                 json_string(&summary),
                 options.join(", ")
             )

@@ -65,6 +65,11 @@ pub const PAGES: &[(&str, &str, &str)] = &[
         include_str!("../methods/linear-regression/collinearity-and-vif.md"),
     ),
     (
+        "linear-regression",
+        "reading-values-from-a-fit",
+        include_str!("../methods/linear-regression/reading-values-from-a-fit.md"),
+    ),
+    (
         "panel-data-and-fixed-effects",
         "declaring-a-panel",
         include_str!("../methods/panel-data-and-fixed-effects/declaring-a-panel.md"),
@@ -210,6 +215,11 @@ pub const PAGES: &[(&str, &str, &str)] = &[
         include_str!("../methods/effects-after-a-fit/coefficient-plot.md"),
     ),
     (
+        "effects-after-a-fit",
+        "functions-of-the-coefficients",
+        include_str!("../methods/effects-after-a-fit/functions-of-the-coefficients.md"),
+    ),
+    (
         "means-proportions-and-variances",
         "one-sample-t-test",
         include_str!("../methods/means-proportions-and-variances/one-sample-t-test.md"),
@@ -243,6 +253,11 @@ pub const PAGES: &[(&str, &str, &str)] = &[
         "means-proportions-and-variances",
         "mcnemars-test",
         include_str!("../methods/means-proportions-and-variances/mcnemars-test.md"),
+    ),
+    (
+        "means-proportions-and-variances",
+        "reading-values-from-a-test",
+        include_str!("../methods/means-proportions-and-variances/reading-values-from-a-test.md"),
     ),
     (
         "rank-based-tests",
@@ -358,6 +373,11 @@ pub const PAGES: &[(&str, &str, &str)] = &[
         "distributions",
         "truncated-and-mixture-distributions",
         include_str!("../methods/distributions/truncated-and-mixture-distributions.md"),
+    ),
+    (
+        "distributions",
+        "the-families-of-distributions",
+        include_str!("../methods/distributions/the-families-of-distributions.md"),
     ),
     (
         "graphics",

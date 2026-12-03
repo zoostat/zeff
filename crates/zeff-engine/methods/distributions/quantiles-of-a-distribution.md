@@ -22,7 +22,7 @@ reaches `p`.
 1.95996
 
 ## What it uses
-quantile
+quantile of values
 dist.t df:
 dist.normal
 
