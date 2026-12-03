@@ -1365,3 +1365,11 @@ At step 25 of release 0.10.0, applying the owner's decision on open decision #18
 ## 3 December 2026 — zeff_open_decisions.md, new entry #298
 
 The owner found that a project's Plots place shows the plots of one script only, the one run last, and approved a mockup that keeps every script's latest run, with arrows on the strip ("Record and pass on"). Entered as #298, decided, to be built at Zemp Lite 0.4. No normative text is changed here: section 7 of the Zemp Specification is amended at the step that builds it.
+
+## 3 December 2026 — zeff_engine_specification.md, section 9.1 (a new paragraph, "References as entries")
+
+At step 26 of release 0.10.0, applying the owner's decision on open decision #135 (option A: the references of the help pages kept as structured entries, one file per package, each page's References part generated from it, an option's references declared beside the help). Section 9.1 said that the References part is written; it now says how: the file of a package and its fields, the three forms of a line under References (a key with its place, the options that rest on the work, a remark), that the line the reader sees is written from the entry in one form, and what the contract refuses. Nothing else of the section changes.
+
+## 3 December 2026 — zeff_open_decisions.md, new entry #299
+
+The Zemp Lite 0.3.2 session found, at its step 6, that the language server offers every function after a dot where the checker has no type for the value at that line, which is the cause of #262's plot methods after `wages.`. Entered at the owner's word as #299, open, due at 0.11.0, with two smaller points of the server's completion. No normative text is changed: section 12 of the Engine Specification is amended at the step that builds it.
