@@ -44,7 +44,7 @@ The rows of a frame are counted by `n_rows`; `n_obs` belongs to a fit or a test.
 summary, estimates, describe
 
 ## Examples
-// The observations of a regression: the wages have 211 rows with no wage.
+// The observations of a regression: the rows with `NA` in a variable of the model are not counted.
 > let m = dataset(wages).reg(log(wage) ~ educ + exper + female)
 > m.n_obs()
 18179

@@ -8896,3 +8896,13 @@ Both were found while functions were being written in Zeff, recorded in the regi
 
 **Reason.** Open decision #103 (option A: the old pages revised by 0.10.0); the checklist of 0.10.0, block H.
 
+## 3 December 2026: release 0.10.0, step 40b — the six pages of `results` that read a test
+
+**What was done.** `statistic`, `df`, `effect_size`, `h0`, `h1` and `alternative` brought to the contract of 0.8.0 by the same method as step 40a, and struck from `unrevised.txt`, which holds 47. The specification is `~/dev/handbook/help-revision-tools/pages_s.py`.
+
+**Captions read against the output.** Two captions I had written from expectation were wrong once the engine filled the examples, and were corrected before the commit: a chi-squared test prints no effect size (the value is `NA`, which the example now shows as such, and the page no longer speaks of Cramér's V), and the two-group t test of the example has whole degrees of freedom. One caption of step 40a (`n_obs`) said less than the truth and is reworded. The rule for the remaining pages: a caption is written, or read again, after the output is in.
+
+**R and Stata.** The rows for one term of an analysis of variance are left out of the tables of `statistic` and `df`: the R form depends on the type of sums of squares and on how R pads the names of its rows, and I could not state one form that is certain.
+
+**Reason.** Open decision #103; the checklist of 0.10.0, block H.
+

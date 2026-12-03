@@ -128,7 +128,9 @@ Step 39 `[function]` (3 December 2026): named values written for a paper (#219 A
 
 Step 40a `[function]` (3 December 2026): the twelve pages of `results` that read a fit (`summary`, `estimates`, `std_errors`, `p_values`, `ci`, `n_obs`, `coef`, `vcov`, `fit_measures`, `predict`, `residuals`, `fitted`) revised to the contract of 0.8.0 and struck from the list, which holds 53. Step 40 is split into 40a, 40b and 40c in the checklist.
 
-**Next.** Step 40b `[function]`: the six pages of the tests' readers (`statistic`, `df`, `effect_size`, `h0`, `h1`, `alternative`).
+Step 40b `[function]` (3 December 2026): the six pages of `results` that read a test (`statistic`, `df`, `effect_size`, `h0`, `h1`, `alternative`) revised and struck from the list, which holds 47. Two captions written from expectation were wrong against the engine's output and were corrected before the commit.
+
+**Next.** Step 40c `[function]`: the pages of `report`, `export`, `compare`, `test` and `derive`.
 
 **For the owner, from step 22a.** The look of a causal graph follows the mock-up you saw on 18 November: the exposure filled blue, the outcome filled dark, a latent variable a dashed ellipse. A diagram that fits the page is not enlarged to fill it. Both are yours to change.
 

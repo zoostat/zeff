@@ -44,10 +44,4 @@ plot labels
 plot legend
 plot theme
 plot annotate
-results statistic
-results df
-results effect_size
-results h0
-results h1
-results alternative
 regress design
