@@ -219,7 +219,9 @@ pub fn compare(
     let mut rows: Vec<Comparison> = Vec::with_capacity(k * (k - 1) / 2);
     for (i, a) in groups.iter().enumerate() {
         for (j, b) in groups.iter().enumerate().skip(i + 1) {
-            let difference = a.mean - b.mean;
+            // The difference of the means about their shared constant, which is the
+            // difference of the means with the digits that the means as stored lose.
+            let difference = a.centred - b.centred;
             let (std_error, df) = match pooled {
                 Some((ms_within, df)) => ((ms_within * (1.0 / a.n + 1.0 / b.n)).sqrt(), df),
                 None => {
@@ -725,6 +727,7 @@ fn one_way(
             n: g.n,
             mean: g.mean,
             variance: g.variance,
+            centred: g.centred,
         })
         .collect();
     let result = compare(&summaries, !pooled, method, level).map_err(|why| match why {

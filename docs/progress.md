@@ -150,7 +150,9 @@ Step 32 `[function]` (3 December 2026): `zeff help` for names that mislead (#215
 
 **For the owner, from step 32.** The spelling `zeff help histogram of a frame` was left to this step by #215 and is yours to change. Zemp Lite, when it carries 0.10.0, takes the two pages of a name by these words where it now splits one print.
 
-**Next.** Step 33 `[engine]`: two things left by 0.9.0.
+Step 33 `[engine]` (3 December 2026): two things left by 0.9.0. The sums of squares of `anova` and `posthoc` are taken about a constant: measured first (F on NIST's SmLs07 to 09 reaches 4.4, 4.2 and 4.2 digits, all the stored values allow, from 3.3, 3.3 and 3.2), then built; only the 22 full-precision NIST digests move. And a variable of the wrong type given to `mad`, `iqr`, `skewness` or `kurtosis` is refused in that function's name, not `median`'s. Block F is complete. Green on the full routine.
+
+**Next.** Step 34 `[function]`: `fit.residual_plot(kind:)` for `reg` and `glm` (#218, move 1).
 
 **For the owner, from step 22a.** The look of a causal graph follows the mock-up you saw on 18 November: the exposure filled blue, the outcome filled dark, a latent variable a dashed ellipse. A diagram that fits the page is not enlarged to fill it. Both are yours to change.
 

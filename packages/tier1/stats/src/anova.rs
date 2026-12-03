@@ -46,6 +46,9 @@ pub struct GroupSummary {
     pub n: f64,
     pub mean: f64,
     pub variance: f64,
+    /// The mean less a constant shared by every group ([`Sample::mean_about`]): the sums of
+    /// squares between the groups and the differences of two means are taken from these.
+    pub centred: f64,
 }
 
 /// The effect size `effect:` names (open decision #99, question 2).
@@ -135,13 +138,17 @@ pub enum Undefined {
 }
 
 /// The sums of squares between and within `groups` and the total count: Σ nᵢ(mᵢ − m)² and
-/// Σ (nᵢ − 1)sᵢ², a group of one adding nothing within.
+/// Σ (nᵢ − 1)sᵢ², a group of one adding nothing within. The means are taken about a constant
+/// shared by the groups, which changes no difference between them and keeps the digits that
+/// means stored at the size of the values lose (NIST's SmLs07 to SmLs09: F to 4.4, 4.2 and
+/// 4.2 digits, all that the stored values allow, where the means themselves gave 3.3, 3.3
+/// and 3.2).
 fn sums_of_squares(groups: &[GroupSummary]) -> (f64, f64, f64) {
     let n: f64 = groups.iter().map(|g| g.n).sum();
-    let grand = groups.iter().map(|g| g.n * g.mean).sum::<f64>() / n;
+    let grand = groups.iter().map(|g| g.n * g.centred).sum::<f64>() / n;
     let between = groups
         .iter()
-        .map(|g| g.n * (g.mean - grand) * (g.mean - grand))
+        .map(|g| g.n * (g.centred - grand) * (g.centred - grand))
         .sum();
     let within = groups
         .iter()
@@ -184,7 +191,13 @@ pub fn welch(groups: &[GroupSummary]) -> Result<OneWay, Undefined> {
     let kf = k as f64;
     let w: Vec<f64> = groups.iter().map(|g| g.n / g.variance).collect();
     let sum_w: f64 = w.iter().sum();
-    let weighted_mean = groups.iter().zip(&w).map(|(g, w)| w * g.mean).sum::<f64>() / sum_w;
+    // About the same constant, as in `sums_of_squares`.
+    let weighted_mean = groups
+        .iter()
+        .zip(&w)
+        .map(|(g, w)| w * g.centred)
+        .sum::<f64>()
+        / sum_w;
     let tmp = groups
         .iter()
         .zip(&w)
@@ -197,7 +210,7 @@ pub fn welch(groups: &[GroupSummary]) -> Result<OneWay, Undefined> {
     let numerator = groups
         .iter()
         .zip(&w)
-        .map(|(g, w)| w * (g.mean - weighted_mean) * (g.mean - weighted_mean))
+        .map(|(g, w)| w * (g.centred - weighted_mean) * (g.centred - weighted_mean))
         .sum::<f64>();
     let f = numerator / ((kf - 1.0) * (1.0 + 2.0 * (kf - 2.0) * tmp));
     let df1 = kf - 1.0;
@@ -455,12 +468,19 @@ pub fn anova(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             samples.push(sample);
         }
     }
+    // The constant the means are taken about: the first value of the outcome.
+    let constant = samples
+        .first()
+        .and_then(|s| s.values.first())
+        .copied()
+        .unwrap_or(0.0);
     let summaries: Vec<GroupSummary> = samples
         .iter()
         .map(|s| GroupSummary {
             n: s.n(),
             mean: s.mean(),
             variance: s.variance(),
+            centred: s.mean_about(constant),
         })
         .collect();
     let test = if equal_var {
@@ -568,6 +588,7 @@ pub fn anova(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                     n: g.n,
                     mean: g.mean,
                     variance: g.variance,
+                    centred: g.centred,
                 })
                 .collect(),
             pooled: equal_var,

@@ -461,6 +461,15 @@ impl Sample {
         weighted_mean(&self.values, &self.weights).unwrap_or(f64::NAN)
     }
 
+    /// The mean of the values less `constant`. Where the values share their leading digits,
+    /// as 1000000000000.4 and its neighbours do, the mean itself is stored at the size of
+    /// the values and keeps few digits of the part that varies; the differences from a
+    /// constant of the same size are exact, and their mean keeps all the values hold.
+    pub fn mean_about(&self, constant: f64) -> f64 {
+        let moved: Vec<f64> = self.values.iter().map(|v| v - constant).collect();
+        weighted_mean(&moved, &self.weights).unwrap_or(f64::NAN)
+    }
+
     pub fn variance(&self) -> f64 {
         weighted_variance(&self.values, &self.weights, self.kind).unwrap_or(f64::NAN)
     }

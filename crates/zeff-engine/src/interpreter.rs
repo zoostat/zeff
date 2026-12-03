@@ -2294,7 +2294,15 @@ impl<'a> Interpreter<'a> {
                     .and_then(|i| call.args.get(i))
                     .and_then(|a| a.as_ref())
                     .map(|a| a.span);
-                let named = named_after(*e, &builtin.name);
+                // The arguments as the script wrote them, by which a refusal of one of them
+                // is known to be about the call and not about a step of the body.
+                let written: Vec<&str> = call
+                    .args
+                    .iter()
+                    .flatten()
+                    .filter_map(|a| self.source.text().get(a.span.start..a.span.end))
+                    .collect();
+                let named = named_after(*e, &builtin.name, &written);
                 Box::new(match at {
                     Some(span) => {
                         let mut d = named;
@@ -5565,8 +5573,28 @@ fn passes_text(n: i64) -> String {
 }
 
 /// A Z0203 raised by an `if` inside the body of a built-in written in Zeff names the built-in,
-/// whose argument the condition is: "`assert` needs one Bool, but the condition is NA".
-fn named_after(mut d: Diagnostic, name: &str) -> Diagnostic {
+/// whose argument the condition is: "`assert` needs one Bool, but the condition is NA". And
+/// a variable of the wrong type, refused by a function the body calls, is refused in the name
+/// of the built-in the script called, where the variable is one the script itself gave:
+/// "`mad` needs a Bool, Int or Float, but `industry` is Category", not "`median` needs ..."
+/// (the known issue of 0.5.0, mended at release 0.10.0, step 33). `written` is the arguments
+/// of the script's call as written.
+fn named_after(mut d: Diagnostic, name: &str, written: &[&str]) -> Diagnostic {
+    if d.code == "Z0401"
+        && let Some((inner, rest)) = d
+            .message
+            .strip_prefix('`')
+            .and_then(|m| m.split_once("` needs "))
+        && let Some((_, after)) = rest.split_once(", but `")
+        && let Some((variable, _)) = after.split_once('`')
+        && inner != name
+        && written
+            .iter()
+            .any(|w| *w == variable || w.trim_matches('`') == variable)
+    {
+        d.message = format!("`{name}` needs {rest}");
+        return d;
+    }
     if d.code == "Z0203"
         && let Some(rest) = d.message.strip_prefix("`if` needs one Bool, but ")
     {

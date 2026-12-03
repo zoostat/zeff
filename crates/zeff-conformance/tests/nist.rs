@@ -205,10 +205,12 @@ fn the_univariate_problems_reach_the_digits_recorded() {
 /// The analyses of variance. The sums of squares recorded are the function's own: the
 /// computation they are read from gives the F the script printed, bit for bit. The lower
 /// problems agree with NIST to thirteen digits and more and the average ones to 8.8 and
-/// more. SmLs07 to SmLs09 agree to 3.1 to 3.3 digits in F, below the class of `anova`: their
-/// values have thirteen constant leading digits, and as a computer stores them they allow 4.2
-/// to 4.4 digits whatever the arithmetic (the known issue of this step; R's `oneway.test`
-/// gives 3.3).
+/// more. SmLs07 to SmLs09 agree to 4.2 to 4.4 digits in F (3.9 to 4.0 in the least of their
+/// values), below the class of `anova`: their values have thirteen constant leading digits,
+/// and as a computer stores them they allow no more whatever the arithmetic. Until release
+/// 0.10.0, step 33, the means were taken as stored and F agreed to 3.1 to 3.3 digits; they
+/// are now taken about a constant, which reaches what the stored values allow (R's
+/// `oneway.test` gives 3.3).
 #[test]
 fn the_analyses_of_variance_reach_the_digits_recorded() {
     let all = solved();
@@ -222,10 +224,11 @@ fn the_analyses_of_variance_reach_the_digits_recorded() {
         let (at_least, below) = match name {
             "SiRstv" => (13.0, 15.1),
             "SmLs01" | "SmLs02" | "SmLs03" => (14.5, 15.1),
-            "AtmWtAg" => (8.5, 15.1),
-            "SmLs04" | "SmLs05" | "SmLs06" => (9.0, 15.1),
-            // The known issue: three digits, and fewer than the six of the class.
-            _ => (3.0, 6.0),
+            "AtmWtAg" => (9.8, 15.1),
+            "SmLs04" | "SmLs05" | "SmLs06" => (9.7, 15.1),
+            // The known issue: four digits, all that the stored values allow, and fewer
+            // than the six of the class.
+            _ => (3.8, 6.0),
         };
         assert!(
             least >= at_least && least < below,

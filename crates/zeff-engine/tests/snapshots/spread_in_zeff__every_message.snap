@@ -27,7 +27,7 @@ error[Z0406]: `iqr` needs `var`
   = help: usage: `data.iqr(var, type: Int = 7)`
 
 ## text_variable (exit 1)
-error[Z0401]: `median` needs a Bool, Int or Float, but `s` is Str
+error[Z0401]: `mad` needs a Bool, Int or Float, but `s` is Str
  --> scripts/main.zeff:1:23
   |
 1 | frame(s = ["a", "b"]).mad(s)

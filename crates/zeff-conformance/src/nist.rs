@@ -504,6 +504,12 @@ pub fn one_way(problem: &Problem) -> Option<zeff_stats::anova::OneWay> {
         }
     }
     groups.sort_by_key(|(group, _)| *group);
+    // The constant `anova` takes its means about: the first value of the first group.
+    let constant = groups
+        .first()
+        .and_then(|(_, values)| values.first())
+        .copied()
+        .unwrap_or(0.0);
     let summaries: Vec<GroupSummary> = groups
         .iter()
         .map(|(_, values)| {
@@ -514,6 +520,7 @@ pub fn one_way(problem: &Problem) -> Option<zeff_stats::anova::OneWay> {
                 n: sample.n(),
                 mean: sample.mean(),
                 variance: sample.variance(),
+                centred: sample.mean_about(constant),
             }
         })
         .collect();

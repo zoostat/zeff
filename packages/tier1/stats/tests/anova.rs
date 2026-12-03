@@ -172,7 +172,13 @@ fn summaries(groups: &[Vec<f64>]) -> Vec<GroupSummary> {
             } else {
                 f64::NAN
             };
-            GroupSummary { n, mean, variance }
+            // About nought: these plain values share no leading digits.
+            GroupSummary {
+                n,
+                mean,
+                variance,
+                centred: mean,
+            }
         })
         .collect()
 }

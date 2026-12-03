@@ -45,16 +45,16 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   linear-regression problem of NIST is solved to within 0.3 of a digit of what R reaches,
   but Longley (11.7 digits against R's 13.0). (Since 0.4.0; found at
   0.9.0.)
-- **On NIST's three hardest problems of analysis of variance, F agrees to 3.1 to 3.3 digits.**
-  The values of SmLs07, SmLs08 and SmLs09 have thirteen constant leading digits
-  (1000000000000.4 and its neighbours), so a number as a computer stores it keeps three or
-  four digits of the part that varies: exact arithmetic on the stored numbers gives F to 4.2
-  to 4.4 digits and no more. `anova` forms its sum of squares between the groups from the
-  group means, which are stored at the same size, and loses one digit more; R's
-  `oneway.test` gives 3.3. The class of `anova` asks for 1e-6. Data that vary in their
-  leading digits are not affected: the other eight problems agree to 8.8 digits and more.
-  Subtracting a constant from such a variable before the test gives the digits its stored
-  values allow. (Since 0.7.0; found at 0.9.0.)
+- **On NIST's three hardest problems of analysis of variance, F agrees to 4.2 to 4.4 digits,
+  which is all their stored values allow.** The values of SmLs07, SmLs08 and SmLs09 have
+  thirteen constant leading digits (1000000000000.4 and its neighbours), so a number as a
+  computer stores it keeps three or four digits of the part that varies: exact arithmetic on
+  the stored numbers gives F to 4.2 to 4.4 digits and no more, below the 1e-6 the class of
+  `anova` asks. Until 0.10.0 `anova` formed its sum of squares between the groups from the
+  group means as stored and lost one digit more (3.1 to 3.3; R's `oneway.test` gives 3.3);
+  from step 33 of 0.10.0 the means are taken about a constant and the limit of the data is
+  reached. Data that vary in their leading digits are not affected. (Since 0.7.0; found at
+  0.9.0; one digit recovered at 0.10.0.)
 - **On NIST's Wampler5 problem three coefficients agree to 5.8 to 6.2 digits, at the edge of
   the class.** The class of `reg` asks for 1e-6 relative. The certified coefficients are 1 and
   their certified standard deviations are up to 2.4e7, so the difference is 7e-14 of a standard
@@ -77,7 +77,7 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   that counts them. `mad(x, constant: -1)` takes a negative constant and gives a negative
   spread, as R does, where a constant that is not above zero should be refused. And a message
   raised inside a built-in written in Zeff may still name an inner function (see the entry of
-  0.5.0). None gives a wrong number for a call that makes sense. (Since 0.5.0 and 0.7.0; noted
+  0.5.0; mended at 0.10.0, step 33). None gives a wrong number for a call that makes sense. (Since 0.5.0 and 0.7.0; noted
   at 0.9.0.)
 - **`compare` knows the same rows by the outcome.** Two fits are taken to be on the same rows
   when they used the same places of frames of one size, hold the same outcome in every one of
@@ -613,6 +613,17 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   still printed, and the line under the table says how many rows are at a jump. A corner,
   where a term bends without jumping, is as before: the mean of the two slopes, and no
   warning.
+
+- **A message raised inside a built-in written in Zeff named an inner function.** (Since
+  0.5.0.) A text or a category given to `mad`, `iqr`, `skewness` or `kurtosis` was refused
+  as "`median` needs a Bool, Int or Float" (or `quantile`, or `mean`), the function the body
+  calls. The refusal now names the function the script called, where the variable is one the
+  script gave.
+- **One digit of F on NIST's hardest analyses of variance.** `anova` and `posthoc` take the
+  group means about a constant, the first value of the outcome: SmLs07 to SmLs09 agree to 4.4,
+  4.2 and 4.2 digits in F where they agreed to 3.3, 3.3 and 3.1, and the other eight problems
+  gain up to a digit (AtmWtAg 10.2 from 8.8). What remains is the limit of the stored values,
+  kept in the list above.
 
 ## Resolved at 0.9.0
 

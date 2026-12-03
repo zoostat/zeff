@@ -1457,6 +1457,10 @@ pub struct GroupMean {
     pub n: f64,
     pub mean: f64,
     pub variance: f64,
+    /// The mean less one constant shared by every group, the first value of the outcome: what
+    /// the differences between the groups are taken from, so that leading digits every value
+    /// has in common cost none of the digits that vary (release 0.10.0, step 33).
+    pub centred: f64,
 }
 
 /// One row of a test that reports several (open decision #91, rule R9): the term it tests, its

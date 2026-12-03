@@ -55,6 +55,35 @@ fn iqr_follows_the_quantile_definition_and_mad_the_constant() {
 }
 
 #[test]
+fn a_variable_of_the_wrong_type_is_refused_in_the_name_of_the_function_called() {
+    // The known issue of 0.5.0, mended at release 0.10.0, step 33: the functions written in
+    // Zeff hand their variable to `median`, `quantile` or `mean`, and the refusal of a text
+    // or a category named that inner function. It names the function the script called.
+    for function in ["mad", "iqr", "skewness", "kurtosis"] {
+        let outcome = run(&format!("let w = dataset(wages)\nw.{function}(industry)\n"));
+        assert_eq!(outcome.exit_code, 1);
+        assert!(
+            outcome.output.stderr.starts_with(&format!(
+                "error[Z0401]: `{function}` needs a Bool, Int or Float, but `industry` is Category\n"
+            )),
+            "{function}: {}",
+            outcome.output.stderr
+        );
+        // And it is placed at the call, with the advice of the refusal.
+        assert!(outcome.output.stderr.contains("in this call"));
+    }
+    // The function the body calls still speaks in its own name when the script calls it.
+    let own = run("let w = dataset(wages)\nw.median(industry)\n");
+    assert!(
+        own.output.stderr.starts_with(
+            "error[Z0401]: `median` needs a Bool, Int or Float, but `industry` is Category\n"
+        ),
+        "{}",
+        own.output.stderr
+    );
+}
+
+#[test]
 fn the_edge_cases() {
     // One value: no spread. Two values: the mad is the constant times half their distance; the
     // iqr under type 7 is half their distance.

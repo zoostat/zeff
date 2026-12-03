@@ -317,121 +317,121 @@ expression: record()
 
 ## anova · SiRstv
   certified value                                       NIST                      Zeff   LRE
-  sum of squares between                       5.11462616e-2      5.114626160000043e-2  14.1
-  mean square between                          1.27865654e-2     1.2786565400000107e-2  14.1
-  F statistic                             1.18046237440255e0      1.1804623744024678e0  13.2
+  sum of squares between                       5.11462616e-2     5.1146261599999514e-2  14.0
+  mean square between                          1.27865654e-2     1.2786565399999878e-2  14.0
+  F statistic                             1.18046237440255e0      1.1804623744024467e0  13.1
   sum of squares within                         2.1663656e-1      2.166365600000165e-1  13.1
   mean square within                            1.0831828e-2     1.0831828000000824e-2  13.1
-  R-squared                              1.90999039051129e-1     1.9099903905111887e-1  13.3
+  R-squared                              1.90999039051129e-1     1.9099903905111612e-1  13.2
   residual standard deviation            1.04076068334656e-1     1.0407606833466003e-1  13.4
   least: 13.1
 
 ## anova · SmLs01
   certified value                                       NIST                      Zeff   LRE
-  sum of squares between                              1.68e0      1.6800000000000028e0  14.8
-  mean square between                                 2.1e-1     2.1000000000000035e-1  14.8
-  F statistic                                          2.1e1       2.100000000000002e1  15.0
+  sum of squares between                              1.68e0      1.6800000000000013e0  15.0
+  mean square between                                 2.1e-1     2.1000000000000016e-1  15.0
+  F statistic                                          2.1e1                     2.1e1  15.0
   sum of squares within                                1.8e0      1.8000000000000012e0  15.0
   mean square within                                    1e-2     1.0000000000000007e-2  15.0
-  R-squared                              4.82758620689655e-1      4.827586206896554e-1  15.0
+  R-squared                              4.82758620689655e-1     4.8275862068965525e-1  15.0
   residual standard deviation                           1e-1     1.0000000000000003e-1  15.0
-  least: 14.8
+  least: 15.0
 
 ## anova · SmLs02
   certified value                                       NIST                      Zeff   LRE
-  sum of squares between                             1.608e1       1.607999999999999e1  15.0
-  mean square between                                 2.01e0       2.009999999999999e0  15.0
-  F statistic                                         2.01e2      2.0099999999999977e2  14.9
+  sum of squares between                             1.608e1      1.6080000000000013e1  15.0
+  mean square between                                 2.01e0      2.0100000000000016e0  15.0
+  F statistic                                         2.01e2      2.0100000000000006e2  15.0
   sum of squares within                                1.8e1       1.800000000000001e1  15.0
   mean square within                                    1e-2     1.0000000000000005e-2  15.0
-  R-squared                              4.71830985915493e-1      4.718309859154927e-1  15.0
+  R-squared                              4.71830985915493e-1     4.7183098591549294e-1  15.0
   residual standard deviation                           1e-1     1.0000000000000003e-1  15.0
-  least: 14.9
+  least: 15.0
 
 ## anova · SmLs03
   certified value                                       NIST                      Zeff   LRE
-  sum of squares between                            1.6008e2      1.6008000000000027e2  14.8
-  mean square between                                2.001e1      2.0010000000000034e1  14.8
-  F statistic                                        2.001e3      2.0010000000000018e3  15.0
+  sum of squares between                            1.6008e2      1.6008000000000013e2  15.0
+  mean square between                                2.001e1      2.0010000000000016e1  15.0
+  F statistic                                        2.001e3      2.0010000000000002e3  15.0
   sum of squares within                                1.8e2       1.800000000000001e2  15.0
   mean square within                                    1e-2     1.0000000000000007e-2  15.0
-  R-squared                              4.70712773465067e-1      4.707127734650673e-1  15.0
+  R-squared                              4.70712773465067e-1     4.7071277346506707e-1  15.0
   residual standard deviation                           1e-1     1.0000000000000003e-1  15.0
-  least: 14.8
+  least: 15.0
 
 ## anova · AtmWtAg
   certified value                                       NIST                      Zeff   LRE
-  sum of squares between                      3.638341875e-9      3.638341869099444e-9   8.8
-  mean square between                         3.638341875e-9      3.638341869099444e-9   8.8
-  F statistic                              1.5946733567793e1      1.5946733541732279e1   8.8
+  sum of squares between                      3.638341875e-9     3.6383418747907136e-9  10.2
+  mean square between                         3.638341875e-9     3.6383418747907136e-9  10.2
+  F statistic                              1.5946733567793e1      1.5946733566676928e1  10.2
   sum of squares within                  1.04951729166667e-8      1.049517291679747e-8  10.9
   mean square within                    2.28155932971014e-10    2.2815593297385806e-10  10.9
-  R-squared                              2.57426544538321e-1      2.574265442259241e-1   8.9
+  R-squared                              2.57426544538321e-1     2.5742654452494285e-1  10.3
   residual standard deviation             1.5104831444641e-5     1.5104831444735094e-5  11.2
-  least: 8.8
+  least: 10.2
 
 ## anova · SmLs04
   certified value                                       NIST                      Zeff   LRE
-  sum of squares between                              1.68e0      1.6799999992176893e0   9.3
-  mean square between                                 2.1e-1     2.0999999990221116e-1   9.3
-  F statistic                                          2.1e1      2.0999999989134572e1   9.3
+  sum of squares between                              1.68e0      1.6800000001490114e0  10.1
+  mean square between                                 2.1e-1     2.1000000001862643e-1  10.1
+  F statistic                                          2.1e1      2.1000000000776097e1  10.4
   sum of squares within                                1.8e0      1.8000000000931324e0  10.3
   mean square within                                    1e-2     1.0000000000517402e-2  10.3
-  R-squared                              4.82758620689655e-1      4.827586205604586e-1   9.6
+  R-squared                              4.82758620689655e-1      4.827586206988835e-1  10.7
   residual standard deviation                           1e-1       1.00000000002587e-1  10.6
-  least: 9.3
+  least: 10.1
 
 ## anova · SmLs05
   certified value                                       NIST                      Zeff   LRE
-  sum of squares between                             1.608e1       1.607999999251217e1   9.3
-  mean square between                                 2.01e0      2.0099999990640214e0   9.3
-  F statistic                                         2.01e2      2.0099999989600238e2   9.3
+  sum of squares between                             1.608e1       1.608000000182539e1   9.9
+  mean square between                                 2.01e0      2.0100000002281737e0   9.9
+  F statistic                                         2.01e2      2.0100000001241762e2  10.2
   sum of squares within                                1.8e1      1.8000000000931323e1  10.3
   mean square within                                    1e-2       1.00000000005174e-2  10.3
-  R-squared                              4.71830985915493e-1     4.7183098578655325e-1   9.6
+  R-squared                              4.71830985915493e-1     4.7183098593088874e-1  10.5
   residual standard deviation                           1e-1       1.00000000002587e-1  10.6
-  least: 9.3
+  least: 9.9
 
 ## anova · SmLs06
   certified value                                       NIST                      Zeff   LRE
-  sum of squares between                            1.6008e2      1.6008000011181457e2   9.2
-  mean square between                                2.001e1       2.001000001397682e1   9.2
-  F statistic                                        2.001e3      2.0010000012941503e3   9.2
+  sum of squares between                            1.6008e2       1.600800000185892e2   9.9
+  mean square between                                2.001e1       2.001000000232365e1   9.9
+  F statistic                                        2.001e3       2.001000000128833e3  10.2
   sum of squares within                                1.8e2      1.8000000000931323e2  10.3
   mean square within                                    1e-2       1.00000000005174e-2  10.3
-  R-squared                              4.70712773465067e-1     4.7071277362620023e-1   9.5
+  R-squared                              4.70712773465067e-1      4.707127734811079e-1  10.5
   residual standard deviation                           1e-1       1.00000000002587e-1  10.6
-  least: 9.2
+  least: 9.9
 
 ## anova · SmLs07
   certified value                                       NIST                      Zeff   LRE
-  sum of squares between                              1.68e0      1.6791822910308838e0   3.3
-  mean square between                                 2.1e-1     2.0989778637886047e-1   3.3
-  F statistic                                          2.1e1      2.0988630861890417e1   3.3
+  sum of squares between                              1.68e0      1.6801562694014696e0   4.0
+  mean square between                                 2.1e-1      2.100195336751837e-1   4.0
+  F statistic                                          2.1e1       2.100080492577668e1   4.4
   sum of squares within                                1.8e0      1.8000984340906143e0   4.3
   mean square within                                    1e-2      1.000054685605897e-2   4.3
-  R-squared                              4.82758620689655e-1      4.826233994016812e-1   3.6
+  R-squared                              4.82758620689655e-1     4.8276819156816386e-1   4.7
   residual standard deviation                           1e-1     1.0000273424291442e-1   4.6
-  least: 3.3
+  least: 4.0
 
 ## anova · SmLs08
   certified value                                       NIST                      Zeff   LRE
-  sum of squares between                             1.608e1      1.6072176352143288e1   3.3
-  mean square between                                 2.01e0       2.009022044017911e0   3.3
-  F statistic                                         2.01e2      2.0089125346619366e2   3.3
+  sum of squares between                             1.608e1      1.6081914284204238e1   3.9
+  mean square between                                 2.01e0      2.0102392855255298e0   3.9
+  F statistic                                         2.01e2      2.0101297098191966e2   4.2
   sum of squares within                                1.8e1      1.8000981211662292e1   4.3
   mean square within                                    1e-2     1.0000545117590163e-2   4.3
-  R-squared                              4.71830985915493e-1     4.7169612390769605e-1   3.5
+  R-squared                              4.71830985915493e-1     4.7184706728202136e-1   4.5
   residual standard deviation                           1e-1     1.0000272555080768e-1   4.6
-  least: 3.3
+  least: 3.9
 
 ## anova · SmLs09
   certified value                                       NIST                      Zeff   LRE
-  sum of squares between                            1.6008e2       1.601973570138216e2   3.1
-  mean square between                                2.001e1        2.00246696267277e1   3.1
-  F statistic                                        2.001e3      2.0023578099633144e3   3.2
+  sum of squares between                            1.6008e2      1.6009949443572512e2   3.9
+  mean square between                                2.001e1       2.001243680446564e1   3.9
+  F statistic                                        2.001e3      2.0011345944171446e3   4.2
   sum of squares within                                1.8e2      1.8000981217622757e2   4.3
   mean square within                                    1e-2     1.0000545120901531e-2   4.3
-  R-squared                              4.70712773465067e-1     4.7088177887377475e-1   3.4
+  R-squared                              4.70712773465067e-1     4.7072953113391414e-1   4.4
   residual standard deviation                           1e-1     1.0000272556736407e-1   4.6
-  least: 3.1
+  least: 3.9
