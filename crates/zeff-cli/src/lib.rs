@@ -39,7 +39,9 @@ Commands:
   eval \"<statement>\"
                     run one statement in the scratch project and print its value
   help <name>       print a function's help page, list a package's functions, or
-                    explain a code such as Z0101
+                    explain a code such as Z0101; `help package <name>` lists a package
+                    whose name is also a function's, and `help <name> of a frame` asks
+                    for one of two functions of a name
   explain [code]    explain the code of an error or a warning, such as Z0402: its meaning,
                     its common causes, an example and the fix; without a code, list the
                     codes by family
@@ -579,6 +581,16 @@ pub fn run(
         ["selftest"] => selftest_command(&command, &mut out),
         ["selftest", ..] => usage_error(&mut err, "`zeff selftest` takes no arguments"),
         ["help", name] => help_command(&command, name, &mut out, &mut err),
+        // `zeff help package plot` lists a package whatever else has its name, and
+        // `zeff help histogram of a frame` asks for one of two functions of a name (open
+        // decisions #215 and #216): the words are given to the help as one.
+        ["help", first, rest @ ..] if *first == "package" || rest.first() == Some(&"of") => {
+            let asked = std::iter::once(*first)
+                .chain(rest.iter().copied())
+                .collect::<Vec<_>>()
+                .join(" ");
+            help_command(&command, &asked, &mut out, &mut err)
+        }
         ["report-bug"] => report_bug_command(&command, None, &mut out, &mut err),
         ["report-bug", script] => report_bug_command(&command, Some(script), &mut out, &mut err),
         ["report-bug", ..] => usage_error(

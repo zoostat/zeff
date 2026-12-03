@@ -660,6 +660,14 @@ impl Registry {
         render_page_with(&f.spec, &f.doc, &f.row, methods.as_deref())
     }
 
+    /// The page under a title that says more than the name: `histogram · of a frame`, for a
+    /// name two functions share (open decision #215). The rest of the page is the page.
+    pub fn page_titled(&self, f: &Registered, title: &str) -> String {
+        let page = self.page(f);
+        let rest = page.split_once('\n').map_or("", |(_, rest)| rest);
+        format!("{}\n{rest}", render::header_titled(title, &f.doc, &f.row))
+    }
+
     /// What every page of the registry refers to, for [`references::set_pages`]: each
     /// function's page and each dataset's, with the words a dataset asks to be cited by
     /// (`Cite as "..."` in its Licence and citation part).

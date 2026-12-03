@@ -178,7 +178,13 @@ pub fn availability(row: &CatalogueRow) -> String {
 
 /// The first line: name and summary on the left, availability on the right.
 pub fn header(spec: &FunctionSpec, doc: &HelpDoc, row: &CatalogueRow) -> String {
-    let left = format!("{} — {}", spec.name, doc.summary);
+    header_titled(spec.name, doc, row)
+}
+
+/// The first line under another title than the bare name: `histogram · of a frame`, for a
+/// name that two functions share (open decision #215).
+pub fn header_titled(title: &str, doc: &HelpDoc, row: &CatalogueRow) -> String {
+    let left = format!("{title} — {}", doc.summary);
     let right = availability(row);
     let gap = PAGE_WIDTH
         .saturating_sub(width(&left) + width(&right))

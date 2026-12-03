@@ -4,19 +4,141 @@
 use zeff_diagnostics::did_you_mean;
 use zeff_registry::Registry;
 
+/// What a function is called on, in the words that tell two functions of one name apart
+/// (open decision #215): read from the type of its first value, so that nothing is worded by
+/// hand. `histogram`, `boxplot` and `density` are of a plot and of a frame; `plot` of a frame
+/// and of a result; `min` and `max` of values and of a frame; `append` of a list and of a
+/// frame; `quantile` of a frame and of a distribution; `summary` of a frame and of a result.
+pub fn called_on(spec: &zeff_registry::FunctionSpec) -> &'static str {
+    let first = spec.params.first().map_or("", |p| p.ty);
+    let has = |word: &str| {
+        first
+            .split([' ', '|', '<', '>', ','])
+            .any(|part| part == word)
+    };
+    if has("Frame") {
+        "of a frame"
+    } else if has("Plot") {
+        "of a plot"
+    } else if has("Dag") {
+        "of a causal graph"
+    } else if has("Dist") {
+        "of a distribution"
+    } else if zeff_registry::is_result_type(first) || has("Result") {
+        "of a result"
+    } else if has("List") {
+        "of a list"
+    } else {
+        "of values"
+    }
+}
+
+/// The line under a function's page when a package has its name (open decision #216, part
+/// 1): `text`, `plot` and `datasets` are each a function and a package.
+fn package_line(registry: &Registry, name: &str) -> Option<String> {
+    registry
+        .catalogue()
+        .rows()
+        .iter()
+        .any(|r| r.package == name)
+        .then(|| {
+            format!(
+                "`{name}` is also the name of a package: `zeff help package {name}` lists its functions\n"
+            )
+        })
+}
+
 /// The text `zeff help <name>` prints, or the error (exit code 1) when nothing is called `name`.
+/// The words after `help` may also be `package <name>`, which lists a package whatever else has
+/// its name, and `<name> of a frame`, which asks for one of two functions of a name.
 pub fn help_text(registry: &Registry, name: &str) -> Result<String, String> {
     let catalogue = registry.catalogue();
+    let name = name.trim();
+    if let Some(package) = name.strip_prefix("package ") {
+        return package_text(registry, package.trim()).ok_or_else(|| {
+            let packages: Vec<&str> = catalogue
+                .rows()
+                .iter()
+                .map(|r| r.package.as_str())
+                .collect();
+            let mut message = format!("no package is called `{}`", package.trim());
+            match did_you_mean(package.trim(), packages) {
+                Some(near) => message.push_str(&format!("; did you mean `{near}`?")),
+                None => message.push_str("; `zeff help` lists the commands"),
+            }
+            message
+        });
+    }
+    // One of the functions of a name, by what it is called on.
+    if let Some((of_name, on)) = name.split_once(" of ") {
+        let (of_name, on) = (of_name.trim(), on.trim());
+        let registered = registry.named(of_name);
+        if registered.is_empty() {
+            return help_text(registry, of_name);
+        }
+        let words = |text: &str| -> String {
+            let text = text.trim().to_lowercase();
+            let text = text.strip_prefix("of ").unwrap_or(&text).to_string();
+            text.strip_prefix("a ")
+                .or_else(|| text.strip_prefix("an "))
+                .unwrap_or(&text)
+                .to_string()
+        };
+        let asked = words(on);
+        return match registered
+            .iter()
+            .find(|f| words(called_on(&f.spec)) == asked)
+        {
+            Some(f) if registered.len() > 1 => {
+                Ok(registry.page_titled(f, &format!("{} · {}", f.spec.name, called_on(&f.spec))))
+            }
+            Some(f) => Ok(registry.page(f)),
+            None => {
+                let forms: Vec<String> = registered
+                    .iter()
+                    .map(|f| format!("`zeff help {of_name} {}`", called_on(&f.spec)))
+                    .collect();
+                Err(format!(
+                    "`{of_name}` is not called on {on}; ask for {}",
+                    forms.join(" or ")
+                ))
+            }
+        };
+    }
 
-    // A registered function: its page, one per home when a name has several; a home of a later
-    // release is named after the page.
+    // A registered function: its page; a name of two functions, a chooser between them (open
+    // decision #215); a home of a later release is named after it.
     let registered = registry.named(name);
     if !registered.is_empty() {
-        let mut text: String = registered
-            .iter()
-            .map(|f| registry.page(f))
-            .collect::<Vec<_>>()
-            .join("\n");
+        let mut text: String = if registered.len() == 1 {
+            registry.page(registered[0])
+        } else {
+            let count = match registered.len() {
+                2 => "two".to_string(),
+                3 => "three".to_string(),
+                n => n.to_string(),
+            };
+            let mut text =
+                format!("{name} is {count} functions. Choose one by what it is called on.\n");
+            for f in &registered {
+                let on = called_on(&f.spec);
+                text.push_str(&format!("\n{name} · {on} — {}\n", f.doc.summary));
+                // The usage as the function's own page wraps it.
+                for line in zeff_registry::render::usage_lines(&f.spec, &f.row) {
+                    text.push_str(&line);
+                    text.push('\n');
+                }
+                text.push_str(&format!(
+                    "    {} package · its page: zeff help {name} {on}\n",
+                    f.spec.package
+                ));
+            }
+            text
+        };
+        if let Some(line) = package_line(registry, name) {
+            text.push('\n');
+            text.push_str(&line);
+        }
         let shipped: Vec<&str> = registered.iter().map(|f| f.spec.package).collect();
         let later: Vec<String> = catalogue
             .rows_named(name)
@@ -40,6 +162,50 @@ pub fn help_text(registry: &Registry, name: &str) -> Result<String, String> {
         ));
     }
 
+    // A package: its functions, or when its first arrives.
+    if let Some(text) = package_text(registry, name) {
+        return Ok(text);
+    }
+
+    // A function of a later release.
+    let later = catalogue.rows_named(name);
+    if !later.is_empty() {
+        let lines: Vec<String> = later.iter().map(|row| arrives_line(row, false)).collect();
+        return Ok(lines.join("\n") + "\n");
+    }
+    let packages: Vec<&str> = {
+        let mut p: Vec<&str> = catalogue
+            .rows()
+            .iter()
+            .map(|r| r.package.as_str())
+            .collect();
+        p.sort_unstable();
+        p.dedup();
+        p
+    };
+
+    // A name a release took out: what to write in its place.
+    if let Some(rewrite) = zeff_registry::replaced(name) {
+        return Ok(format!("{rewrite}\n"));
+    }
+
+    let mut candidates: Vec<&str> = catalogue.rows().iter().map(|r| r.name.as_str()).collect();
+    candidates.extend(packages.iter().copied());
+    let mut message = format!("no function or package is called `{name}`");
+    match did_you_mean(name, candidates) {
+        Some(near) => message.push_str(&format!("; did you mean `{near}`?")),
+        None => message.push_str(
+            "; `zeff help` lists the commands, and `zeff help data` the functions of a package",
+        ),
+    }
+    Err(message)
+}
+
+/// What `zeff help package <name>` prints, and `zeff help <name>` for a package whose name is
+/// no function's: the functions of a package this release ships, or when a package's first
+/// function arrives; `None` when no package has the name.
+pub fn package_text(registry: &Registry, name: &str) -> Option<String> {
+    let catalogue = registry.catalogue();
     // A package with at least one function shipped: its functions.
     if let Some(package) = registry.packages_shipped().into_iter().find(|p| *p == name) {
         let functions: Vec<_> = registry
@@ -77,57 +243,26 @@ pub fn help_text(registry: &Registry, name: &str) -> Result<String, String> {
         if in_all > functions.len() {
             text.push_str("\nthe rest arrive with later releases; `zeff help <name>` says when\n");
         }
-        return Ok(text);
+        return Some(text);
     }
 
-    // A function of a later release, or a package with nothing shipped yet.
-    let later = catalogue.rows_named(name);
-    if !later.is_empty() {
-        let lines: Vec<String> = later.iter().map(|row| arrives_line(row, false)).collect();
-        return Ok(lines.join("\n") + "\n");
+    if !catalogue.rows().iter().any(|r| r.package == name) {
+        return None;
     }
-    let packages: Vec<&str> = {
-        let mut p: Vec<&str> = catalogue
-            .rows()
-            .iter()
-            .map(|r| r.package.as_str())
-            .collect();
-        p.sort_unstable();
-        p.dedup();
-        p
-    };
-    if packages.contains(&name) {
-        let first = catalogue
-            .rows()
-            .iter()
-            .filter(|r| r.package == name && r.status != "roadmap")
-            .map(|r| r.release.as_str())
-            .min();
-        return Ok(match first {
-            Some(release) => format!(
-                "the `{name}` package has no function in this release; its first arrives with release {release}\n"
-            ),
-            None => format!(
-                "the `{name}` package has no function in this release; it is on the roadmap after 1.0\n"
-            ),
-        });
-    }
-
-    // A name a release took out: what to write in its place.
-    if let Some(rewrite) = zeff_registry::replaced(name) {
-        return Ok(format!("{rewrite}\n"));
-    }
-
-    let mut candidates: Vec<&str> = catalogue.rows().iter().map(|r| r.name.as_str()).collect();
-    candidates.extend(packages.iter().copied());
-    let mut message = format!("no function or package is called `{name}`");
-    match did_you_mean(name, candidates) {
-        Some(near) => message.push_str(&format!("; did you mean `{near}`?")),
-        None => message.push_str(
-            "; `zeff help` lists the commands, and `zeff help data` the functions of a package",
+    let first = catalogue
+        .rows()
+        .iter()
+        .filter(|r| r.package == name && r.status != "roadmap")
+        .map(|r| r.release.as_str())
+        .min();
+    Some(match first {
+        Some(release) => format!(
+            "the `{name}` package has no function in this release; its first arrives with release {release}\n"
         ),
-    }
-    Err(message)
+        None => format!(
+            "the `{name}` package has no function in this release; it is on the roadmap after 1.0\n"
+        ),
+    })
 }
 
 /// The line that says when a catalogued function arrives and where; `another` when it follows

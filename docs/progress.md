@@ -146,7 +146,11 @@ Step 30 `[function]` (3 December 2026): a small estimate in every table of estim
 
 Step 31 `[function]` (3 December 2026): R's and Stata's names answered (#213 A). A call that names no function, where the name is what R or Stata calls exactly one function of Zeff, is answered from the catalogue: `factor` is `category`, `lm` is `reg`, `mutate` is `add`, Stata's `regress` is `reg`, `t.test` is `t_test`; 219 names in all, the table stored and read. `c(1, 2, 3)` is answered with the brackets of a list; `egen`, which stands for several functions, keeps the general help. Green on the full routine.
 
-**Next.** Step 32 `[function]`: `zeff help` for names that mislead (#215, #216 part 1).
+Step 32 `[function]` (3 December 2026): `zeff help` for names that mislead (#215, #216 part 1). A name of two functions, `zeff help histogram`, prints a chooser that tells them apart by what each is called on; `zeff help histogram of a frame` prints one, titled so; `zeff help package plot` lists a package whose name is also a function's, and that function's page says so. `text`, `plot` and `datasets` can each be listed. Hover is unchanged. Green on the full routine.
+
+**For the owner, from step 32.** The spelling `zeff help histogram of a frame` was left to this step by #215 and is yours to change. Zemp Lite, when it carries 0.10.0, takes the two pages of a name by these words where it now splits one print.
+
+**Next.** Step 33 `[engine]`: two things left by 0.9.0.
 
 **For the owner, from step 22a.** The look of a causal graph follows the mock-up you saw on 18 November: the exposure filled blue, the outcome filled dark, a latent variable a dashed ellipse. A diagram that fits the page is not enlarged to fill it. Both are yours to change.
 

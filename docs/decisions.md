@@ -8756,3 +8756,17 @@ Both were found while functions were being written in Zeff, recorded in the regi
 
 **Reason.** Open decision #213; Language Reference, section 11.
 
+## 3 December 2026: release 0.10.0, step 32 — `zeff help` for names that mislead
+
+**Choice.** Three forms, all in `zeff_engine::help::help_text`, so that the command line and the console's `:help` share them. (1) *A name of two functions* (open decision #215, the engine's part): `zeff help histogram` prints a chooser, "histogram is two functions. Choose one by what it is called on.", and for each its title, its usage wrapped as its page wraps it, its package and how to ask for its page. (2) *One of them:* `zeff help histogram of a frame`, the spelling the entry left to this step. The words are those the Help place of Zemp Lite already shows and the owner kept on 24 November: of a frame, of a plot, of a result, of a distribution, of a list, of values, read from the type of the function's first value by one rule (`called_on`), nothing worded by hand; `g.plot()` of step 22b adds "of a causal graph", so `plot` is three functions. The article may be left out, the words may be one quoted argument, and a form the name does not have is refused with the forms it has. That page is the function's page under the title "histogram · of a frame"; a name with one function prints as it did. (3) *A package that shares its name with a function* (#216, part 1): `zeff help package <name>` lists any package, and the page or chooser of `text`, `plot` and `datasets` ends with a line saying that a package of the name exists and how to list it.
+
+**Why "of a frame" and not a flag or a type.** The reader has just been shown those words in the chooser, the Help place of Zemp Lite uses them, and they read as a sentence; a flag (`--on Frame`) or a qualified name (`plot.histogram`, which is no name of the language) would be one more thing to learn.
+
+**Unchanged.** Hover and F1 in the language server, which take the function the checker would choose and print its page under its own name (`crates/zeff-engine/tests/hover.rs`, as it stood); the page of every function of a name that has one function; `zeff help <package>` for a package whose name is no function's.
+
+**For Zemp Lite.** Until now `zeff help histogram` printed the two pages one after the other, and Zemp Lite 0.2.3 to 0.3.x, on Zeff 0.8.0 and 0.9.0, splits that print by function. With Zeff 0.10.0 the bare name prints the chooser and each page is asked for by its words; the app that carries 0.10.0 takes the pages that way.
+
+**Held by.** `zeff_help_lists_a_package_and_says_when_a_function_arrives` in the command line's tests: the chooser of `append` and of `summary`, one form and its title, the quoted and article-less spellings, the refusal of a form a name has not, the three packages listed and the line under their functions, a package that does not exist.
+
+**Reason.** Open decisions #215 and #216; Engine and Project Specification, sections 2.1 and 8.1.
+

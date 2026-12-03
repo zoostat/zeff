@@ -1107,36 +1107,91 @@ fn zeff_help_lists_a_package_and_says_when_a_function_arrives() {
             )),
         "{text}"
     );
-    // A name with two homes shipped in two tiers (`core`'s `append` on lists, `data`'s on
-    // frames): both pages, and no line about a later release.
+    // A name of two functions (open decision #215; release 0.10.0, step 32): `core`'s
+    // `append` of a list and `data`'s of a frame. The bare name is answered with a chooser
+    // that tells them apart by what each is called on, and no line about a later release;
+    // each form has its page, titled by what it is called on.
     let two_tiers = zeff(dir.path(), &["help", "append"]);
     let text = out(&two_tiers);
     assert!(
-        text.starts_with("append — A new list with an item added"),
+        text.starts_with("append is two functions. Choose one by what it is called on.\n\nappend · of a list — A new list with an item added\n"),
         "{text}"
     );
     assert!(
-        text.contains("append — Stack another frame's rows below")
+        text.contains("\nappend · of a frame — Stack another frame's rows below")
+            && text.contains("    core package · its page: zeff help append of a list\n")
+            && text.contains("    data package · its page: zeff help append of a frame\n")
             && !text.contains("arrives with"),
         "{text}"
     );
-    // A name with two homes shipped (frames in `data`, results in `results`): both pages, and no
-    // line about a later release.
+    let one = zeff(dir.path(), &["help", "append", "of", "a", "frame"]);
+    assert_eq!(code(&one), 0);
+    assert!(
+        out(&one).starts_with("append · of a frame — Stack another frame's rows below"),
+        "{}",
+        out(&one)
+    );
+    assert!(out(&one).contains("\nUSAGE\n") && !out(&one).contains("of a list"));
+    // The words may be given as one argument, and the article left out.
+    let quoted = zeff(dir.path(), &["help", "append of frame"]);
+    assert_eq!(out(&quoted), out(&one));
+    // A form the name does not have says which it has.
+    let none = zeff(dir.path(), &["help", "append", "of", "a", "plot"]);
+    assert_eq!(code(&none), 1);
+    assert_eq!(
+        err(&none),
+        "error: `append` is not called on a plot; ask for `zeff help append of a list` or `zeff help append of a frame`\n"
+    );
+    // A name with one function is its page, whatever is asked of it.
+    let single = zeff(dir.path(), &["help", "mean"]);
+    assert!(out(&single).starts_with("mean — "), "{}", out(&single));
+    // Frames in `data`, results in `results`: the same, by the same rule.
     let two_shipped = zeff(dir.path(), &["help", "summary"]);
     assert!(
-        out(&two_shipped).starts_with("summary — Table of N, missing, mean, SD, min and max"),
+        out(&two_shipped).starts_with("summary is two functions. Choose one by what it is called on.\n\nsummary · of a frame — Table of N, missing, mean, SD, min and max\n"),
         "{}",
         out(&two_shipped)
     );
     assert!(
-        out(&two_shipped).contains("\nsummary — The printed summary of a result as a table"),
+        out(&two_shipped)
+            .contains("\nsummary · of a result — The printed summary of a result as a table\n")
+            && !out(&two_shipped).contains("arrives with"),
         "{}",
         out(&two_shipped)
     );
+    // A package that shares its name with a function (open decision #216, part 1): the
+    // function's page, or the chooser, says so, and `zeff help package <name>` lists it.
+    for (name, first) in [
+        ("text", "text · tier 1 · "),
+        ("plot", "plot · tier 1 · "),
+        (
+            "datasets",
+            "datasets · tier 1 · 2 of 2 functions in this release\n\n  dataset ",
+        ),
+    ] {
+        let page = zeff(dir.path(), &["help", name]);
+        assert!(
+            out(&page).ends_with(&format!(
+                "\n`{name}` is also the name of a package: `zeff help package {name}` lists its functions\n"
+            )),
+            "{}",
+            out(&page)
+        );
+        let listed = zeff(dir.path(), &["help", "package", name]);
+        assert_eq!(code(&listed), 0);
+        assert!(out(&listed).starts_with(first), "{}", out(&listed));
+    }
+    // Any package may be asked for so, and one that does not exist is refused.
+    assert_eq!(
+        out(&zeff(dir.path(), &["help", "package", "publish"])),
+        out(&zeff(dir.path(), &["help", "publish"]))
+    );
+    let no_package = zeff(dir.path(), &["help", "package", "mean"]);
+    assert_eq!(code(&no_package), 1);
     assert!(
-        !out(&two_shipped).contains("arrives with"),
+        err(&no_package).starts_with("error: no package is called `mean`"),
         "{}",
-        out(&two_shipped)
+        err(&no_package)
     );
     // A package with a function to come before 1.0 and none yet said "its first arrives with
     // release ...": `glm` until release 0.9.0, step 2, `measure` until release 0.10.0, step

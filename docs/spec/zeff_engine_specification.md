@@ -114,7 +114,7 @@ survival = "^1.2"
 | `zeff fmt` | Format every script in the project, the `.zeff` files of `scripts/` and `functions/` (section 3.5 of the Language Reference). The style has no settings. `--check` writes nothing, names the scripts that would change and exits with 1 if there is one |
 | `zeff test` | Run the project's `assert` checks and function tests |
 | `zeff lsp` | Start the language server used by editors (section 12) |
-| `zeff help <name>` | Print a function's help page (section 9.1); `zeff help regress` lists a package |
+| `zeff help <name>` | Print a function's help page (section 9.1); `zeff help regress` lists a package, and `zeff help package plot` lists one whose name is also a function's, which that function's page says under it (zeff_open_decisions.md, #216). A name that two functions share, `histogram` of a frame and of a plot, is answered with a short chooser that gives each its usage, its one line and how to ask for its page, `zeff help histogram of a frame`; that page is titled by what the function is called on, words read from the type of its first value (#215) |
 | `zeff version` | Print the engine version |
 | `zeff fix --edition` | Rewrite the project's scripts to a newer edition, showing each changed line (section 2) |
 | `zeff explain <code>` | Explain an error or warning code: meaning, common causes, an example and the fix (section 11.1 of the Language Reference) |
