@@ -1409,3 +1409,11 @@ The owner asked for a bar over a paper's source in Zemp Lite, saw a mockup, and 
 ## 3 December 2026 — zeff_open_decisions.md, new entry #304
 
 The owner asked how Zemp Lite is used on a classroom laptop that several students share, saw a mockup, and said to record it. Entered as #304, decided, at Zemp Lite 0.4. No normative text is changed here: section 5 of the Zemp Specification is amended at the step that builds it.
+
+## 3 December 2026 — zeff_engine_specification.md, section 2.1 (the row of `zeff help`)
+
+At step 32 of release 0.10.0, applying the owner's decisions on open decisions #215 (24 November 2026, option A, the engine's part) and #216, part 1 (27 November 2026, option A). The row now says that `zeff help package <name>` lists a package whose name is also a function's and that the function's page says so; that a name two functions share is answered with a chooser; and that one of them is asked for as `zeff help <name> of a frame`, its page titled by what it is called on.
+
+## 3 December 2026 — zeff_open_decisions.md, new entry #305
+
+The owner asked whether Zeff can detect variable types, saw a mockup of suggested kinds for a plain CSV, and said to record it. Entered as #305, decided: the Variables view at Zemp Lite 0.4 and a new engine function, `suggest_kinds`, at Zeff 0.11.0. No normative text or catalogue row is changed here: both are added at the steps that build them.
