@@ -1417,3 +1417,7 @@ At step 32 of release 0.10.0, applying the owner's decisions on open decisions #
 ## 3 December 2026 — zeff_open_decisions.md, new entry #305
 
 The owner asked whether Zeff can detect variable types, saw a mockup of suggested kinds for a plain CSV, and said to record it. Entered as #305, decided: the Variables view at Zemp Lite 0.4 and a new engine function, `suggest_kinds`, at Zeff 0.11.0. No normative text or catalogue row is changed here: both are added at the steps that build them.
+
+## 3 December 2026 — zeff_open_decisions.md, new entries #306 and #307
+
+From the owner's reading of the `female` line in Zemp Lite's Data place, entered at his word "Record both as recommended": #306, decided, the shares of a variable of two values or with value labels in the Data place, at Zemp Lite 0.4; #307, open with its recommendation, the minimum and maximum of a whole-number variable printed as whole numbers in `summary()`'s table, due at Zeff 0.11.0. No normative text is changed here.
