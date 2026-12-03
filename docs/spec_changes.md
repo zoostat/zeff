@@ -1382,6 +1382,10 @@ The owner found that after ⌘↵ on the last statement of a script the cursor s
 
 The owner asked whether Zemp Lite should have a settings button, saw a mockup, and asked for the top bar's word **Dark**, which reads the same in both themes, to become a switch of a sun and a moon without words ("Record and pass on"). Entered as #300, decided, to be built at Zemp Lite 0.4; it amends #33, point 2, for that one control. No normative text is changed here: section 5 of the Zemp Specification is amended at the step that builds it.
 
+## 3 December 2026 — zeff_language_reference.md, section 11 (the row of the statistical warnings: W1009)
+
+At step 29 of release 0.10.0, applying the owner's decision on open decision #227 (option A). The row of the statistical warnings names a new one: W1009, a slope of `margins` taken by a central difference through a term that jumps at values the rows hold, with the count of such rows. The estimate is still printed. Nothing else of the section changes.
+
 ## 3 December 2026 — zeff_open_decisions.md, entry #300 added to
 
 The owner asked what happens to the settings in another session, browser or computer, and that the settings page say so plainly; the page ends with a short paragraph in the manner of a footer. Added to #300 as point 9. No normative text is changed here.

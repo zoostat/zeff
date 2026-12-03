@@ -663,3 +663,54 @@ fn the_levels_of_a_category_while_another_is_held() {
     }
     assert!(compared >= 5, "{compared}");
 }
+
+// ----- a slope through a term that jumps (open decision #227; W1009) -----
+
+#[test]
+fn a_slope_through_a_jump_is_warned_of_and_a_corner_is_not() {
+    const W: &str = "let w = dataset(wages).where(year == 2019)\n";
+    // The entry's example: experience is in whole years, `floor(exper / 10)` jumps at 10, 20
+    // and 30, and the 144 rows that sit there (46, 67 and 31 of them, counted in R) each
+    // give the coefficient over twice the step. The estimate is the one R's own central
+    // difference gives, 908.6702, and it is still printed; the warning says what it is.
+    let jump = printed(&format!(
+        "{W}w.reg(wage ~ educ + floor(exper / 10)).margins(exper)\n"
+    ));
+    assert!(jump.contains("908.6702"), "{jump}");
+    assert!(
+        jump.contains("warning[W1009]: the slope of `exper` through `floor(exper / 10)` has no meaning at 144 of the 1,490 rows: the term jumps there"),
+        "{jump}"
+    );
+    assert!(
+        jump.contains("at 144 rows the term jumps and has no slope"),
+        "{jump}"
+    );
+    // A corner is no jump: `min(exper, 20)` bends at 20, where 67 rows sit, the central
+    // difference gives the mean of the two slopes, R gives 0.3972637148, and nothing is said.
+    let corner = printed(&format!(
+        "{W}w.reg(wage ~ educ + min(exper, 20)).margins(exper)\n"
+    ));
+    assert!(corner.contains("0.3973"), "{corner}");
+    assert!(
+        !corner.contains("W1009") && !corner.contains("jumps"),
+        "{corner}"
+    );
+    // A term that jumps where no row is: `round(exper / 7, 1)` jumps between whole years.
+    let between = printed(&format!(
+        "{W}w.reg(wage ~ educ + round(exper / 7, 1)).margins(exper)\n"
+    ));
+    assert!(!between.contains("W1009"), "{between}");
+    // A term that is a straight line between its jumps and one with a kink and a jump; a
+    // jump through a `glm`; one row on a jump is said in the singular.
+    let more = [
+        format!("{W}w.reg(wage ~ educ + exper + floor(exper / 20)).margins(exper)\n"),
+        format!("{W}w.reg(wage ~ educ + max(floor(exper / 10), 1)).margins(exper)\n"),
+        format!("{W}w.glm(union ~ educ + floor(exper / 10), family: binomial).margins(exper)\n"),
+        "let d = frame(y = [1.0, 2.1, 2.9, 4.2, 5.1, 5.8, 7.2], x = [0.5, 1.5, 2.0, 2.5, 3.5, 4.5, 5.5])\nd.reg(y ~ floor(x)).margins(x)\n".to_string(),
+    ];
+    let mut all = format!("> the entry's example\n{jump}\n> a corner\n{corner}\n");
+    for script in more {
+        all.push_str(&format!("> {script}{}\n", printed(&script)));
+    }
+    insta::assert_snapshot!("margins_through_a_jump", all);
+}

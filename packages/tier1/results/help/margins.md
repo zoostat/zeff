@@ -66,7 +66,11 @@ itself, a power, a logarithm or another function of it, and each interaction it 
 derivative of each term is exact where the term is arithmetic (`+`, `-`, `*`, `/`, `^`) or one
 of `log`, `exp`, `sqrt`, `log1p`, `expm1`, `log10`, `log2` and `abs`. Through any other
 function it is a central difference, and a line under the table says so; that is right
-wherever the term is smooth, as a hinge `max(hours - 40, 0)` is everywhere but at 40.
+wherever the term is smooth, as a hinge `max(hours - 40, 0)` is everywhere but at 40. At a
+corner such as that one the difference gives the mean of the slopes on the two sides. At a
+jump a term has no slope: where rows sit on a jump of a term, as experience in whole years
+sits on the jumps of `floor(exper / 10)`, the estimate is still printed and a warning
+(W1009) names the term and counts those rows.
 
 A power computed beforehand into a variable of its own, `add(exper2 = exper^2)`, is a regressor
 like any other: the model no longer says that it is a function of `exper`, and the slope in

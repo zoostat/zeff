@@ -8718,3 +8718,15 @@ Both were found while functions were being written in Zeff, recorded in the regi
 
 **Reason.** Open decision #226; `docs/known_issues.md`, the entry moved to "Resolved at 0.10.0"; Albert and Anderson (1984) and Konis (2007) for the program.
 
+## 3 December 2026: release 0.10.0, step 29 — a slope of `margins` through a term that jumps
+
+**Choice.** Where `margins` takes a slope by a central difference and a row's value sits on a jump of the term, it warns (W1009, new): the term is named, the rows are counted, and the estimate with its interval is printed as before; the line under the table gains "at N rows the term jumps and has no slope". Open decision #227, option A.
+
+**How a jump is told from a corner.** The entry's words were "where the one-sided differences disagree by more than the term's own size". Read literally that cannot be made to hold in general: a steep corner on a small term (`1000 * max(x, 0)` at nought) differs from side to side by more than the term's size and is no jump. What separates the two is how the disagreement behaves as the step changes, so the rule built is this: at each row the term is taken at the row's value, a step above and below, and two steps above and below; its distance from a straight line through the row, |f(x + h) − 2 f(x) + f(x − h)|, falls to a quarter with half the step where the term is smooth and to a half at a corner, and stays what it is, the jump itself, across a jump. A row is at a jump where that distance at the step is more than three quarters of the distance at twice the step, and more than a millionth of the term's size there, which is far above what rounding leaves of a straight line and far below a jump that could move a slope. Three more evaluations of a differenced term, made only when a term is differenced at all.
+
+**Checked.** On the wages of 2019, `floor(exper / 10)`: 144 of the 1,490 rows are at a jump, which is the count of rows with 10, 20 or 30 years counted in R (46, 67 and 31), and the estimate, 908.6702, is what R's own central difference at the same step gives. `min(exper, 20)`, a corner that 67 rows sit on: nothing is said, and the estimate is R's, 0.3972637148 to the digits printed. `max(floor(exper / 10), 1)`: 98 rows, those at 20 and 30 and not those at 10, where the term does not jump. `round(exper / 7, 1)`, which jumps between whole years: silent. A `glm`, and one row said in the singular.
+
+**Held by.** `a_slope_through_a_jump_is_warned_of_and_a_corner_is_not` in the tests of `results`, with its stored output; the explained page of W1009; the row of section 11 (logged); the page of `margins`. The known issue of 0.9.0 is moved to "Resolved at 0.10.0".
+
+**Reason.** Open decision #227; Language Reference, sections 7.2 and 11.
+

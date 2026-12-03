@@ -138,7 +138,11 @@ Step 28 `[engine]` (3 December 2026): the separation check that ended without an
 
 **For the owner, from step 28.** Nothing to decide. One thing to know: the check's second run starts from unequal weights, a choice the mathematics leaves free; it is used only where the first run fails, so no verdict or reported direction of an earlier release changes.
 
-**Next.** Step 29 `[engine]`: a slope of `margins` through a jump (#227).
+Step 29 `[engine]` (3 December 2026): a slope of `margins` through a jump (#227 A). Where a row sits on a jump of a term that is differenced, as experience in whole years sits on the jumps of `floor(exper / 10)`, `margins` warns (W1009), names the term and counts the rows; the estimate is still printed. A corner, `min(exper, 20)`, stays silent and equal to R. A jump is told from a corner by how the bend changes with the step, a rule the entry's own words could not give (recorded). The known issue is resolved. Green on the full routine.
+
+**For the owner, from step 29.** The warning says the slope "has no meaning" at the rows on a jump and still prints the estimate, as #227 A has it; the wording is yours to change.
+
+**Next.** Step 30 `[function]`: a small estimate in every table of estimates (#212).
 
 **For the owner, from step 22a.** The look of a causal graph follows the mock-up you saw on 18 November: the exposure filled blue, the outcome filled dark, a latent variable a dashed ellipse. A diagram that fits the page is not enlarged to fill it. Both are yours to change.
 

@@ -360,6 +360,10 @@ pub fn functions() -> Vec<Function> {
                         "Z0417",
                         "a variable whose effect cannot be computed or that cannot be held: one that enters the model both as a number and as a category, a slope that is not finite where it is asked for, or a term with no value at the values of `at:` or at the means",
                     ),
+                    DiagnosticDecl::new(
+                        "W1009",
+                        "a slope taken by a central difference through a term that jumps at values the rows hold, with the count of such rows",
+                    ),
                 ],
                 help: include_str!("../help/margins.md"),
                 accuracy: None,

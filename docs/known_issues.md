@@ -93,8 +93,8 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   on the shipped wages of 2019, whose `exper` is in whole years, `margins(exper)` prints a slope
   of 908.67 with an interval, the jump of the rows at 10, 20, 30 and 40 years divided by a step
   of 0.0002. At a corner (`min(exper, 20)` at 20) the difference gives half the slope, which is
-  the usual convention and agrees with R. No message tells the two cases apart yet (open
-  decision #227). (Since 0.9.0.)
+  the usual convention and agrees with R. Mended at 0.10.0, step 29: a warning (W1009)
+  now tells the two cases apart (open decision #227); see "Resolved at 0.10.0". (Since 0.9.0.)
 - **The separation check gives no answer on one kind of large, exactly balanced design.** Before
   a fit, `glm` decides by a linear program whether the outcomes are separated. Where every
   column of the design has the same sum over the rows of outcome 1 as over the rows of outcome
@@ -606,6 +606,13 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   allows and which leave no column in balance. Designs of 40, 70 and 100 balanced columns are
   answered, and the same designs with one separating column added are refused with Z0803's
   direction, checked row by row. A design the check answered before is answered as it was.
+
+- **`margins` took a slope through a term that jumps as if it were smooth.** (Since 0.9.0;
+  open decision #227.) Where a row's value sits on a jump of a term whose slope is a central
+  difference, `margins` now warns (W1009), names the term and counts the rows; the estimate is
+  still printed, and the line under the table says how many rows are at a jump. A corner,
+  where a term bends without jumping, is as before: the mean of the two slopes, and no
+  warning.
 
 ## Resolved at 0.9.0
 

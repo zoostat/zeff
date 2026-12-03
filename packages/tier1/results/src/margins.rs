@@ -35,7 +35,7 @@ use zeff_core::value::{
     Align, Alternative, Distribution, Estimate, Fit, FollowUp, Frame, Statistic, Table, TermTest,
     TestResult, Value,
 };
-use zeff_diagnostics::{Diagnostic, did_you_mean};
+use zeff_diagnostics::{Diagnostic, count, did_you_mean};
 use zeff_dist::families;
 use zeff_numeric::order::WeightKind;
 
@@ -45,6 +45,13 @@ const DECIMALS: usize = 4;
 /// one, if that is larger): the cube root of the arithmetic's precision, at which the error of
 /// truncation and the error of rounding of a central difference are of one size.
 const STEP: f64 = 6.055_454_452_393_343e-6;
+/// A differenced term jumps at a row where its distance from a straight line through the row,
+/// taken at the step, is more than this share of the same distance at twice the step (a
+/// quarter where the term is smooth, a half at a corner, one across a jump), ...
+const JUMP_SHARE: f64 = 0.75;
+/// ... and more than this share of the term's own size there, far above what rounding leaves
+/// of a straight line and far below a jump that would move a slope.
+const JUMP_FLOOR: f64 = 1e-6;
 
 /// One effect: the row's name, what it compares, and the average over the rows of the
 /// derivative (or difference) of each column of the model matrix.
@@ -520,9 +527,14 @@ impl Model<'_> {
         let columns = self.design.columns_of(variable);
         let mut jacobian = vec![0.0; self.design.names.len()];
         let held: &Held = &self.held;
-        // The model matrix a step above and a step below, built once if a column needs them.
+        // The model matrix a step above and a step below, built once if a column needs them,
+        // and two steps above and below, by which a jump is told from a bend.
         let mut shifted: Option<(Design, Design, f64)> = None;
+        let mut twice: Option<(Design, Design)> = None;
         let mut by_difference: Vec<String> = Vec::new();
+        // The rows at which a differenced term jumps, and the terms that do (W1009).
+        let mut at_a_jump = vec![false; values.len()];
+        let mut jumping: Vec<String> = Vec::new();
         // The derivative of each column the variable enters, row by row.
         let mut derivatives: Vec<(usize, Vec<f64>)> = Vec::new();
         for &column in &columns {
@@ -539,14 +551,45 @@ impl Model<'_> {
                         };
                         let above = self.design_with(ctx, variable, moved(step))?;
                         let below = self.design_with(ctx, variable, moved(-step))?;
+                        let further = self.design_with(ctx, variable, moved(2.0 * step))?;
+                        let nearer = self.design_with(ctx, variable, moved(-2.0 * step))?;
                         shifted = Some((above, below, step));
+                        twice = Some((further, nearer));
                     }
                     let (above, below, step) = shifted.as_ref().expect("built above");
-                    by_difference.push(format!("`{}`", self.design.names[column]));
-                    above
-                        .column_held(column, held)
-                        .iter()
-                        .zip(below.column_held(column, held))
+                    let (further, nearer) = twice.as_ref().expect("built above");
+                    let name = format!("`{}`", self.design.names[column]);
+                    by_difference.push(name.clone());
+                    let (up, down) = (
+                        above.column_held(column, held),
+                        below.column_held(column, held),
+                    );
+                    // A jump (open decision #227): how far the term is from a straight line
+                    // through the row, at the step and at twice the step. Where the term is
+                    // smooth that distance falls to a quarter with half the step, and at a
+                    // corner to a half; across a jump it stays what it was, the jump itself.
+                    let here = self.design.column_held(column, held);
+                    let (up2, down2) = (
+                        further.column_held(column, held),
+                        nearer.column_held(column, held),
+                    );
+                    let mut jumps = false;
+                    for row in 0..here.len() {
+                        let bend = (up[row] - 2.0 * here[row] + down[row]).abs();
+                        let wider = (up2[row] - 2.0 * here[row] + down2[row]).abs();
+                        let size = here[row].abs().max(up[row].abs()).max(down[row].abs());
+                        if bend > JUMP_SHARE * wider
+                            && bend > JUMP_FLOOR * size.max(f64::MIN_POSITIVE)
+                        {
+                            at_a_jump[row] = true;
+                            jumps = true;
+                        }
+                    }
+                    if jumps && !jumping.contains(&name) {
+                        jumping.push(name);
+                    }
+                    up.iter()
+                        .zip(down)
                         .map(|(a, b)| (a - b) / (2.0 * step))
                         .collect()
                 }
@@ -602,11 +645,43 @@ impl Model<'_> {
             ));
         }
         if let Some((_, _, step)) = &shifted {
+            let rows = at_a_jump.iter().filter(|j| **j).count();
+            let said = if rows == 0 {
+                String::new()
+            } else {
+                format!(
+                    "; at {} {} {} and has no slope",
+                    count(rows as u64),
+                    if rows == 1 { "row" } else { "rows" },
+                    if jumping.len() == 1 {
+                        "the term jumps"
+                    } else {
+                        "a term jumps"
+                    }
+                )
+            };
             self.after.push(format!(
-                "the slope of `{variable}` through {} is a central difference with a step of {}, right where the term is smooth",
+                "the slope of `{variable}` through {} is a central difference with a step of {}, right where the term is smooth{said}",
                 join_and(&by_difference),
                 significant(*step)
             ));
+            if rows > 0 {
+                ctx.message(
+                    Diagnostic::warning(
+                        "W1009",
+                        format!(
+                            "the slope of `{variable}` through {} has no meaning at {} of the {} rows: the term jumps there",
+                            join_and(&jumping),
+                            count(rows as u64),
+                            count(values.len() as u64)
+                        ),
+                    )
+                    .help(format!(
+                        "at a jump a term has no slope, and the central difference divides the jump by a step of {}; the estimate and its interval are printed, but they average those rows in. Read such a term from its coefficient, or compare the predictions at two values of `{variable}`",
+                        significant(*step)
+                    )),
+                );
+            }
         }
         let linear = jacobian;
         let (jacobian, estimate) = match self.link {

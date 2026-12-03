@@ -1,0 +1,95 @@
+---
+source: packages/tier1/results/tests/margins.rs
+expression: all
+---
+> the entry's example
+margins · wage ~ educ + floor(exper / 10) · average marginal effects
+averaged over the 1,490 observations the fit used
+standard errors: classical, by the delta method
+
+  variable   contrast   estimate   std.error   t value   p value   95% CI
+  exper      dy/dx      908.6702    112.4299      8.08    <0.001   [688.1321, 1129.2083]
+
+the slope of `exper` is taken through `floor(exper / 10)`
+the slope of `exper` through `floor(exper / 10)` is a central difference with a step of 0.00021, right where the term is smooth; at 144 rows the term jumps and has no slope
+--- messages ---
+warning[W1009]: the slope of `exper` through `floor(exper / 10)` has no meaning at 144 of the 1,490 rows: the term jumps there (line 2)
+  = help: at a jump a term has no slope, and the central difference divides the jump by a step of 0.00021; the estimate and its interval are printed, but they average those rows in. Read such a term from its coefficient, or compare the predictions at two values of `exper`
+[exit 0]
+
+> a corner
+margins · wage ~ educ + min(exper, 20) · average marginal effects
+averaged over the 1,490 observations the fit used
+standard errors: classical, by the delta method
+
+  variable   contrast   estimate   std.error   t value   p value   95% CI
+  exper      dy/dx        0.3973      0.0452      8.78    <0.001   [0.3085, 0.4860]
+
+the slope of `exper` is taken through `min(exper, 20)`
+the slope of `exper` through `min(exper, 20)` is a central difference with a step of 0.00021, right where the term is smooth
+--- messages ---
+[exit 0]
+
+> let w = dataset(wages).where(year == 2019)
+w.reg(wage ~ educ + exper + floor(exper / 20)).margins(exper)
+margins · wage ~ educ + exper + floor(exper / 20) · average marginal effects
+averaged over the 1,490 observations the fit used
+standard errors: classical, by the delta method
+
+  variable   contrast   estimate   std.error   t value   p value   95% CI
+  exper      dy/dx      270.2267    140.0030      1.93     0.054   [-4.3978, 544.8512]
+
+the slope of `exper` is taken through `exper` and `floor(exper / 20)`
+the slope of `exper` through `floor(exper / 20)` is a central difference with a step of 0.00021, right where the term is smooth; at 67 rows the term jumps and has no slope
+--- messages ---
+warning[W1009]: the slope of `exper` through `floor(exper / 20)` has no meaning at 67 of the 1,490 rows: the term jumps there (line 2)
+  = help: at a jump a term has no slope, and the central difference divides the jump by a step of 0.00021; the estimate and its interval are printed, but they average those rows in. Read such a term from its coefficient, or compare the predictions at two values of `exper`
+[exit 0]
+
+> let w = dataset(wages).where(year == 2019)
+w.reg(wage ~ educ + max(floor(exper / 10), 1)).margins(exper)
+margins · wage ~ educ + max(floor(exper / 10), 1) · average marginal effects
+averaged over the 1,490 observations the fit used
+standard errors: classical, by the delta method
+
+  variable   contrast   estimate   std.error   t value   p value   95% CI
+  exper      dy/dx      659.6109     95.3404      6.92    <0.001   [472.5950, 846.6268]
+
+the slope of `exper` is taken through `max(floor(exper / 10), 1)`
+the slope of `exper` through `max(floor(exper / 10), 1)` is a central difference with a step of 0.00021, right where the term is smooth; at 98 rows the term jumps and has no slope
+--- messages ---
+warning[W1009]: the slope of `exper` through `max(floor(exper / 10), 1)` has no meaning at 98 of the 1,490 rows: the term jumps there (line 2)
+  = help: at a jump a term has no slope, and the central difference divides the jump by a step of 0.00021; the estimate and its interval are printed, but they average those rows in. Read such a term from its coefficient, or compare the predictions at two values of `exper`
+[exit 0]
+
+> let w = dataset(wages).where(year == 2019)
+w.glm(union ~ educ + floor(exper / 10), family: binomial).margins(exper)
+margins · union ~ educ + floor(exper / 10) · average marginal effects
+on the scale of the probability, averaged over the 1,516 observations the fit used
+standard errors: classical, by the delta method
+
+  variable   contrast   estimate   std.error   z value   p value   95% CI
+  exper      dy/dx       10.3515      4.0399      2.56     0.010   [2.4335, 18.2694]
+
+the slope of `exper` is taken through `floor(exper / 10)`
+the slope of `exper` through `floor(exper / 10)` is a central difference with a step of 0.00021, right where the term is smooth; at 146 rows the term jumps and has no slope
+--- messages ---
+warning[W1009]: the slope of `exper` through `floor(exper / 10)` has no meaning at 146 of the 1,516 rows: the term jumps there (line 2)
+  = help: at a jump a term has no slope, and the central difference divides the jump by a step of 0.00021; the estimate and its interval are printed, but they average those rows in. Read such a term from its coefficient, or compare the predictions at two values of `exper`
+[exit 0]
+
+> let d = frame(y = [1.0, 2.1, 2.9, 4.2, 5.1, 5.8, 7.2], x = [0.5, 1.5, 2.0, 2.5, 3.5, 4.5, 5.5])
+d.reg(y ~ floor(x)).margins(x)
+margins · y ~ floor(x) · average marginal effects
+averaged over the 7 observations the fit used
+standard errors: classical, by the delta method
+
+  variable   contrast    estimate   std.error   t value   p value   95% CI
+  x          dy/dx      2672.2023    232.0463     11.52    <0.001   [2075.7082, 3268.6963]
+
+the slope of `x` is taken through `floor(x)`
+the slope of `x` through `floor(x)` is a central difference with a step of 0.000033, right where the term is smooth; at 1 row the term jumps and has no slope
+--- messages ---
+warning[W1009]: the slope of `x` through `floor(x)` has no meaning at 1 of the 7 rows: the term jumps there (line 2)
+  = help: at a jump a term has no slope, and the central difference divides the jump by a step of 0.000033; the estimate and its interval are printed, but they average those rows in. Read such a term from its coefficient, or compare the predictions at two values of `x`
+[exit 0]
