@@ -2,7 +2,7 @@
 source: crates/zeff-engine/tests/methods_index.rs
 expression: printed
 ---
-Index of methods · Zeff VERSION · 86 methods in 16 topics
+Index of methods · Zeff VERSION · 94 methods in 17 topics
 
 Linear regression
     Ordinary least squares                     reg(y ~ x1 + x2)
@@ -116,6 +116,16 @@ Tables of results
     Export to Word, LaTeX and Typst            x.export("table1.docx")
     Named values for a paper                   export({name: value}, "numbers.typ")
     Citing Zeff and its methods                cite(), cite(name), fit.cite()
+
+Data management
+    Importing data                             import(path), data.save(path)
+    Keeping rows and variables                 where(condition), select([a, b]), sort(x)
+    New variables                              add(name = expression, by: g)
+    Merging and appending                      merge(frame, on: key), append(frame)
+    Reshaping long and wide                    to_wide(values_from:, id:, names_from:), to_long(stub, id:, names_to:, values_to:)
+    Labels and recoding                        label(x, [0 => "no", 1 => "yes"]), recode(x, [old => new])
+    Missing values                             drop_missing([a, b]), fill_missing(x, method: forward)
+    Standardizing and winsorizing              standardize(x), center(x), winsorize(x, at: 0.01)
 
 Dates and text
     Reading and formatting dates               date(s, format:), format(d, pattern:)

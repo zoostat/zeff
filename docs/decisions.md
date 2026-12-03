@@ -9199,3 +9199,15 @@ Both were found while functions were being written in Zeff, recorded in the regi
 **Run before it was written.** A month after 31 January is 28 February, and a year after 29 February 2024 is 28 February 2025; `time_between` in years counts whole years (35 from November 1990 to January 2026); a text that does not match its format becomes `NA` with W0203; `export` writes `.docx` and `.tex` into the output folder; `table` is a name of `core` and cannot be bound (Z0105), so the example's table is bound to `models`.
 
 **Reason.** Open decisions #211 and #315; the checklist of 0.10.0, block I.
+
+## 4 December 2026: release 0.10.0, step 44l — eight methods: data management
+
+**What was written.** The eight the owner drew: importing data; keeping rows and variables; new variables; merging and appending; reshaping long and wide; labels and recoding; missing values; standardizing and winsorizing. Data management stands where he drew it, between Tables of results and Dates and text. With it every topic of the mockup is written, and the two new ones of #315: 94 methods in 17 topics, against the 80 in 15 drawn for the engine of 0.9.0. The fourteen more are what release 0.10.0 added and the seven pages of causal graphs.
+
+**A false sentence the check caught.** The draft of Importing data said that `import` reads a file by the ending of its name and takes a sheet and a range. In this release it reads delimited text alone; the other formats and their options arrive with 0.11.0, as the help page of `import` says. The test that holds every option a method names to the registry refused `format:`, and the page now says what this engine reads. This is what the test is for: the sentence came from the catalogue's usage line, which lists the options of 1.0.
+
+**A shared argument's text.** `by:` of `add` has no line in the Arguments of its help page: it is one of the sixteen shared arguments, whose text the registry keeps in one table. A method's page now takes an option's sentence from the function's page and, where the page gives none, from that table, as the function's own page does. A small change to `crates/zeff-engine/src/methods.rs`, held by the test that every option of every method comes with a sentence.
+
+**Run before it was written.** A merge of workers to firms on `firm` with `relation: many_to_one`, and its refusal when both frames hold a variable that is no key (Z0604), which is why the example selects first; `fill_missing` forward, on the worker whose wage of 2016 is missing; `standardize` within years by `by:`, which gives mean nought and standard deviation one in each; `where` dropping and counting the rows where its condition is `NA`; `update` with `where:`.
+
+**Reason.** Open decisions #211 and #315; the checklist of 0.10.0, block I.

@@ -16,4 +16,5 @@ measurement-scales | Measurement scales
 distributions | Distributions
 graphics | Graphics
 tables-of-results | Tables of results
+data-management | Data management
 dates-and-text | Dates and text

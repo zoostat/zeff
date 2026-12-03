@@ -501,7 +501,8 @@ pub fn render_index(topics: &[Topic]) -> String {
     out
 }
 
-/// The one line of a function's page, and the first sentence a page gives an option.
+/// The one line of a function's page, and the first sentence a page gives an option, or the
+/// table of shared arguments where the page gives it none.
 fn described(registry: &Registry, used: &Use) -> (String, Vec<(String, String)>) {
     let functions = registry.named(&used.function);
     let summary = functions
@@ -521,6 +522,9 @@ fn described(registry: &Registry, used: &Use) -> (String, Vec<(String, String)>)
                         .find(|(name, _)| name == option)
                         .map(|(_, text)| text.clone())
                 })
+                // A shared argument a page adds nothing to (`by:` of `add`) has the text of
+                // the table of shared arguments, as on the function's own page.
+                .or_else(|| zeff_registry::shared_argument(option).map(|s| s.meaning.to_string()))
                 .unwrap_or_default();
             let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
             // The first sentence: up to the first full stop that ends a word.

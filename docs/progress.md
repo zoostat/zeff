@@ -146,7 +146,9 @@ Step 44k `[function]` (4 December 2026): the eight method pages of Graphics; the
 
 Step 44f `[function]` (4 December 2026): eight method pages, five of Tables of results (the three drawn, with named values and citing, which this release added) and the three of Dates and text; the index holds 86 methods in 16 topics. Data management is step 44l.
 
-**Next.** Step 44l `[function]`: Data management (8); then the pages of the language (44g) and the closing of the index (44h).
+Step 44l `[function]` (4 December 2026): the eight method pages of Data management. Every topic the owner drew is written, with the two new ones of #315: the index holds 94 methods in 17 topics.
+
+**Next.** Step 44g `[engine]`: the eighteen pages of the language (#211, item 8), in the form of a method's page and read by `zeff help` too; then 44h, the closing of the index.
 
 **For the owner, from step 22a.** The look of a causal graph follows the mock-up you saw on 18 November: the exposure filled blue, the outcome filled dark, a latent variable a dashed ellipse. A diagram that fits the page is not enlarged to fill it. Both are yours to change.
 

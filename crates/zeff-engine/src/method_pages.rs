@@ -439,4 +439,44 @@ pub const PAGES: &[(&str, &str, &str)] = &[
         "working-with-text",
         include_str!("../methods/dates-and-text/working-with-text.md"),
     ),
+    (
+        "data-management",
+        "importing-data",
+        include_str!("../methods/data-management/importing-data.md"),
+    ),
+    (
+        "data-management",
+        "keeping-rows-and-variables",
+        include_str!("../methods/data-management/keeping-rows-and-variables.md"),
+    ),
+    (
+        "data-management",
+        "new-variables",
+        include_str!("../methods/data-management/new-variables.md"),
+    ),
+    (
+        "data-management",
+        "merging-and-appending",
+        include_str!("../methods/data-management/merging-and-appending.md"),
+    ),
+    (
+        "data-management",
+        "reshaping-long-and-wide",
+        include_str!("../methods/data-management/reshaping-long-and-wide.md"),
+    ),
+    (
+        "data-management",
+        "labels-and-recoding",
+        include_str!("../methods/data-management/labels-and-recoding.md"),
+    ),
+    (
+        "data-management",
+        "missing-values",
+        include_str!("../methods/data-management/missing-values.md"),
+    ),
+    (
+        "data-management",
+        "standardizing-and-winsorizing",
+        include_str!("../methods/data-management/standardizing-and-winsorizing.md"),
+    ),
 ];
