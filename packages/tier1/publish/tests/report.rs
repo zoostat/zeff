@@ -11,7 +11,7 @@ use zeff_core::display::fixed;
 use zeff_core::value::Value;
 use zeff_diagnostics::count;
 use zeff_publish::report::{report, se_label, stars};
-use zeff_testkit::run_with;
+use zeff_testkit::{FileSystem, project, run_script, run_with};
 
 #[test]
 fn the_numbers_are_the_fits_rounded_as_r_gives_them() {
@@ -166,4 +166,88 @@ fn the_layout_of_section_10_2_every_option_and_every_message() {
         printed(small, &[("data/small.csv", SMALL.as_bytes())])
     ));
     insta::assert_snapshot!("report", all);
+}
+
+// ----- a column that cannot be read against the one before it (open decision #188) -----
+
+/// Six rows; `a` is missing in one and `b` in another, so `y ~ a` and `y ~ b` use five rows
+/// each and not the same five.
+const HOLES: &str =
+    "y,a,b\n1.0,2.0,1.0\n2.1,,3.0\n2.9,4.0,\n4.2,5.0,2.0\n5.1,7.0,6.0\n5.8,6.0,5.0\n";
+
+const APART: &str = "let w = dataset(wages).where(year == 2019)\n\
+    let m1 = w.reg(log(wage) ~ educ)\n\
+    let m2 = w.reg(log(wage) ~ educ + exper + female)\n\
+    let m3 = w.reg(wage ~ educ + exper + female)\n\
+    let m4 = w.glm(union ~ educ + exper + female, family: binomial)\n\
+    let m5 = w.glm(union ~ educ + exper + female, family: binomial, link: probit)\n\
+    let m6 = dataset(wages).reg(log(wage) ~ educ + exper + female)\n\
+    let t = report([m1, m2, m3, m4, m5, m6])\n";
+
+#[test]
+fn a_column_that_cannot_be_read_against_the_one_before_says_so() {
+    let mut all = String::new();
+    let scripts = [
+        // Each kind of line: other rows of one frame, with the variable whose `NA` took them;
+        // another outcome; another scale of the coefficients, alone and with the outcome;
+        // another frame.
+        format!("{APART}t\n"),
+        // Columns that agree say nothing: the same outcome, the same rows, least squares
+        // with other standard errors and by two stages.
+        "let w = dataset(wages).where(year == 2019)\nlet a = w.reg(log(wage) ~ educ + exper)\nlet b = w.reg(log(wage) ~ educ + exper, se: robust)\nlet c = w.ivreg(log(wage) ~ educ + exper, instruments: educ ~ age)\nreport([a, b, c])\n".to_string(),
+        // The same frame written twice is one frame.
+        "let a = dataset(wages).where(year == 2019).reg(log(wage) ~ educ)\nlet b = dataset(wages).where(year == 2019).reg(log(wage) ~ educ + age)\nreport([a, b])\n".to_string(),
+        // Rows that go for another reason than an `NA`: the singletons of a fixed effect.
+        "let w = dataset(wages).where(year == 2019)\nlet a = w.reg(log(wage) ~ educ)\nlet b = w.reg(log(wage) ~ educ, fe: firm)\nreport([a, b])\n".to_string(),
+    ];
+    for script in scripts {
+        all.push_str(&format!("> {script}{}\n", printed(&script, &[])));
+    }
+    // As many rows, and not the same rows.
+    let holes = "let d = import(\"data/holes.csv\")\nreport([d.reg(y ~ a), d.reg(y ~ b), d.reg(y ~ a + b)])\n";
+    all.push_str(&format!(
+        "> {holes}{}\n",
+        printed(holes, &[("data/holes.csv", HOLES.as_bytes())])
+    ));
+    insta::assert_snapshot!("report_columns_apart", all);
+}
+
+#[test]
+fn the_lines_reach_every_export_of_the_table() {
+    let (fs, project) = project();
+    let script = format!(
+        "{APART}t.export(\"output/t.tex\")\nt.export(\"output/t.typ\")\nt.export(\"output/t.docx\")\n"
+    );
+    let outcome = run_script(&fs, &project, "scripts/main.zeff", &script);
+    assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
+    let read = |name: &str| -> Vec<u8> {
+        FileSystem::read(&fs, std::path::Path::new(&format!("/t/output/{name}")))
+            .unwrap_or_else(|_| panic!("{name} was written"))
+    };
+    let lines_of = |name: &str| -> String {
+        String::from_utf8(read(name))
+            .expect("text")
+            .lines()
+            .filter(|line| line.contains("note"))
+            .collect::<Vec<_>>()
+            .join("\n")
+    };
+    insta::assert_snapshot!(
+        "report_columns_apart_exports",
+        format!(
+            "--- t.tex ---\n{}\n--- t.typ ---\n{}\n",
+            lines_of("t.tex"),
+            lines_of("t.typ")
+        )
+    );
+    // The Word file holds its text as it is written, and every line is in it.
+    let word = String::from_utf8_lossy(&read("t.docx")).into_owned();
+    for line in [
+        "2 rows have NA in exper, which only (2) holds",
+        "not directly comparable with (2): (2) explains log(wage), (3) explains wage",
+        "(4) is logistic, (5) is probit, so their coefficients are on different scales",
+        "fitted on another frame than (5): 18,179 rows, against 1,516 in (5)",
+    ] {
+        assert!(word.contains(line), "{line}");
+    }
 }

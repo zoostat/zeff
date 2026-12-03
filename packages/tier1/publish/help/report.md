@@ -43,6 +43,18 @@ footer carries the legend, then every note and statistical warning a fit raised 
 term, few clusters, an observation that drives a coefficient), numbered as the fit's column is;
 a line that several columns share word for word is written once, headed by the numbers of all of
 them, `(1), (2)` or `(1) to (3)`.
+
+A table of several fits invites the reader to follow a coefficient across its columns, and
+that reading is sound only where the columns explain the same outcome, on the same scale,
+from the same rows. Where a column differs from the column before it, the footer says so
+under that column's number, with the facts of the two calls and nothing beyond them: the two
+outcomes where they differ; the two kinds of model where their coefficients are on different
+scales (least squares, by one stage or two, against a logistic or a probit model, or those two
+against each other); and, where the two used other rows of one frame, how many rows each used
+and how many of the difference have `NA` in a variable only one of them holds. Fits on
+different frames are said to be so, with their counts of rows. Columns that agree add
+nothing. Other standard errors, weights or fixed effects alone are no difference of this kind,
+though they may change the rows, which is then said.
 When any fit absorbs fixed effects, a `Fixed effects` row names each fit's effects, `none` for
 a fit without; the `R²` row then prints such a fit's R² within marked `(within)`, as section
 10.2 of the Language Reference shows, unless `r_squared_within` is asked for, when `R²` is the
@@ -117,3 +129,4 @@ export, reg, summary, estimates
   AIC                    22838.1            22838.9
 
 * p < 0.05, ** p < 0.01, *** p < 0.001
+(2) note: not directly comparable with (1): (1) is logistic, (2) is probit, so their coefficients are on different scales

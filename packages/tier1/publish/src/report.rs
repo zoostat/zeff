@@ -388,6 +388,13 @@ pub fn report(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                 for warning in &fit.warnings {
                     of_columns.push((k + 1, warning.to_string()));
                 }
+                // What stands between this column and the one before it (open decision
+                // #188): a table is read from left to right as a run of specifications.
+                if let Some(Shown::Fit(before)) = k.checked_sub(1).map(|b| &fits[b]) {
+                    for line in apart(k + 1, before, fit) {
+                        of_columns.push((k + 1, line));
+                    }
+                }
             }
             // What the column's numbers are: the result's own title, and what `at:` held.
             Shown::Effects(effects) => {
@@ -412,6 +419,225 @@ pub fn report(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         more: Vec::new(),
         rules,
     }))
+}
+
+/// What a column's coefficients are measured in, in the words a reader knows: the scale two
+/// columns must share for a coefficient to be read across them. Least squares and two-stage
+/// least squares share one, the units of the outcome; a model fitted by likelihood has that
+/// of its link.
+fn scale(fit: &Fit) -> String {
+    match &fit.likelihood {
+        None => "least squares".to_string(),
+        Some(likelihood) => match (likelihood.family.as_str(), likelihood.link.as_str()) {
+            ("binomial", "logit") => "logistic".to_string(),
+            ("binomial", "probit") => "probit".to_string(),
+            (family, link) => format!("{family} with the {link} link"),
+        },
+    }
+}
+
+/// Whether two fits were computed on the same observations: one table, or two tables of as
+/// many rows whose common variables hold the same values, as `wages.where(year == 2019)`
+/// written twice gives, or a frame and the same frame with a variable added. `None` where a
+/// fit does not keep its frame.
+fn one_frame(a: &Fit, b: &Fit) -> Option<bool> {
+    let (a, b) = (
+        &a.source.as_ref()?.frame.table,
+        &b.source.as_ref()?.frame.table,
+    );
+    if Rc::ptr_eq(a, b) {
+        return Some(true);
+    }
+    let common: Vec<&String> = a.names().iter().filter(|n| b.column(n).is_some()).collect();
+    Some(
+        a.rows() == b.rows()
+            && !common.is_empty()
+            && common.iter().all(|name| a.column(name) == b.column(name)),
+    )
+}
+
+/// The variables whose `NA` can take a row out of a fit: those of its formula, of its fixed
+/// effects, of its instruments, its weights and its cluster.
+fn variables_of(fit: &Fit) -> Vec<String> {
+    let Some(source) = &fit.source else {
+        return Vec::new();
+    };
+    let table = &source.frame.table;
+    let mut names = zeff_results::design::formula_variables(&fit.model, table);
+    let mut add = |name: &String| {
+        if !names.contains(name) {
+            names.push(name.clone());
+        }
+    };
+    for effect in &fit.effects {
+        effect.variables.iter().for_each(&mut add);
+    }
+    if let Some(instrumented) = &fit.instrumented {
+        let beside = zeff_core::value::Formula {
+            outcome: None,
+            terms: instrumented
+                .excluded
+                .iter()
+                .chain(&instrumented.endogenous)
+                .cloned()
+                .collect(),
+            intercept: false,
+        };
+        zeff_results::design::formula_variables(&beside, table)
+            .iter()
+            .for_each(&mut add);
+    }
+    source
+        .weights
+        .iter()
+        .chain(&source.cluster)
+        .for_each(&mut add);
+    names
+}
+
+/// `n` rows, said as a count with its noun and its verb: `464 rows have`, `1 row has`.
+fn rows_have(n: usize) -> String {
+    if n == 1 {
+        "1 row has".to_string()
+    } else {
+        format!("{} rows have", count(n as u64))
+    }
+}
+
+/// The lines that say a column cannot be read against the column before it (open decision
+/// #188, option A): one where the two explain different outcomes or their coefficients are
+/// on different scales, one where they were fitted on different rows. Each states facts of
+/// the two calls and no cause beyond them; columns that agree get no line. `k` is the
+/// number of the column of `fit`, and `before` is the fit of column `k - 1`.
+fn apart(k: usize, before: &Fit, fit: &Fit) -> Vec<String> {
+    let p = k - 1;
+    let mut lines = Vec::new();
+    // What is explained, and on what scale.
+    let mut parts = Vec::new();
+    if let (Some(a), Some(b)) = (&before.model.outcome, &fit.model.outcome)
+        && a.text != b.text
+    {
+        parts.push(format!(
+            "({p}) explains {}, ({k}) explains {}",
+            a.text, b.text
+        ));
+    }
+    let (was, is) = (scale(before), scale(fit));
+    if was != is {
+        parts.push(format!(
+            "({p}) is {was}, ({k}) is {is}, so their coefficients are on different scales"
+        ));
+    }
+    if !parts.is_empty() {
+        lines.push(format!(
+            "note: not directly comparable with ({p}): {}",
+            parts.join("; ")
+        ));
+    }
+    // The rows.
+    match one_frame(before, fit) {
+        // A fit that does not keep its frame: the counts are all there is to say.
+        None => {
+            if before.n != fit.n {
+                lines.push(format!(
+                    "note: {} rows, against {} in ({p})",
+                    count(fit.n as u64),
+                    count(before.n as u64)
+                ));
+            }
+        }
+        Some(false) => lines.push(format!(
+            "note: fitted on another frame than ({p}): {} rows, against {} in ({p})",
+            count(fit.rows.len() as u64),
+            count(before.rows.len() as u64)
+        )),
+        Some(true) => {
+            // The rows of the frame each fit used: a fit with fixed effects keeps them in
+            // another order, and a fit with frequency weights counts more observations than
+            // rows, so the rows themselves are compared and counted.
+            let used = |of: &Fit| -> Vec<bool> {
+                let mut used =
+                    vec![false; of.frame_rows.max(of.rows.iter().max().map_or(0, |m| m + 1))];
+                for &row in &of.rows {
+                    used[row] = true;
+                }
+                used
+            };
+            let (theirs, ours) = (used(before), used(fit));
+            let (their_names, our_names) = (variables_of(before), variables_of(fit));
+            // The rows one fit used and the other did not, and how many of them have `NA`
+            // in a variable only the fit without them holds.
+            let mut reasons = Vec::new();
+            for (has, lacks, lacking, has_at, lacks_at, own, other) in [
+                (&theirs, &ours, fit, p, k, &our_names, &their_names),
+                (&ours, &theirs, before, k, p, &their_names, &our_names),
+            ] {
+                let gone: Vec<usize> = (0..has.len())
+                    .filter(|&row| has[row] && !lacks.get(row).copied().unwrap_or(false))
+                    .collect();
+                if gone.is_empty() {
+                    continue;
+                }
+                let table = &lacking.source.as_ref().expect("a frame kept").frame.table;
+                let own: Vec<&String> = own.iter().filter(|v| !other.contains(v)).collect();
+                let mut named = vec![false; own.len()];
+                let mut explained = 0;
+                for &row in &gone {
+                    let mut missing = false;
+                    for (at, name) in own.iter().enumerate() {
+                        if table.column(name).is_some_and(|c| c.is_na(row)) {
+                            missing = true;
+                            named[at] = true;
+                        }
+                    }
+                    explained += usize::from(missing);
+                }
+                if explained > 0 {
+                    let names: Vec<&str> = own
+                        .iter()
+                        .zip(&named)
+                        .filter(|(_, named)| **named)
+                        .map(|(name, _)| name.as_str())
+                        .collect();
+                    reasons.push(format!(
+                        "{} NA in {}, which only ({lacks_at}) holds",
+                        rows_have(explained),
+                        names.join(" or ")
+                    ));
+                }
+                let rest = gone.len() - explained;
+                if rest > 0 {
+                    reasons.push(format!(
+                        "{} {} of ({has_at}) {} not in ({lacks_at})",
+                        count(rest as u64),
+                        match (explained > 0, rest) {
+                            (true, _) => "more",
+                            (false, 1) => "row",
+                            (false, _) => "rows",
+                        },
+                        if rest == 1 { "is" } else { "are" },
+                    ));
+                }
+            }
+            if !reasons.is_empty() {
+                let (now, then) = (fit.rows.len(), before.rows.len());
+                let head = if now == then {
+                    format!(
+                        "note: {} rows as in ({p}), but not the same rows",
+                        count(now as u64)
+                    )
+                } else {
+                    format!(
+                        "note: {} rows, against {} in ({p})",
+                        count(now as u64),
+                        count(then as u64)
+                    )
+                };
+                lines.push(format!("{head}: {}", reasons.join("; ")));
+            }
+        }
+    }
+    lines
 }
 
 /// The lines under a report that belong to its columns, each headed by the number of its

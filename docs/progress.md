@@ -124,7 +124,11 @@ Step 24 `[engine]` (28 November 2026): the package `publish` (tier 1, package 13
 
 Between steps (3 December 2026): two faults the owner passed on through the planning session on 1 December, each mended with its tests. A block whose value begins with a minus sign, `if p <= 0 { -1.0 } else { p }`, now gives Z0305 alone, in a run and in the check, where it said that the block gives no value; the grammar is unchanged and #273 stays the owner's. A term removed from a range, `productivity ~ age..tenure - distance`, bare or in brackets, is now left out when the range meets the frame; the specification was right and nothing in it changed. Green on the full routine.
 
-**Next.** Step 25 `[function]`: `report()` says when its columns cannot be compared (#188). The owner asked on 28 November 2026 for the work to stop after step 24, and it has, but for the two faults above.
+Step 25 `[function]` (3 December 2026): `report()` says when its columns cannot be compared (#188 A). Under a column's number the footer names what stands between it and the column before it: another outcome, another scale of the coefficients (least squares against logistic or probit), or other rows, with the counts and, where the calls show it, the variable whose `NA` took the rows; fits on different frames are said to be so. Columns that agree add nothing; every export carries the lines. The three examples of the entry print as written, their counts recounted in R. Two help pages and ten conformance digests gained a line and were read. Green on the full routine.
+
+**For the owner, from step 25.** #297 is yours to overturn, three parts, each taken as recommended: least squares beside instrumental variables is not called another estimator (their coefficients are on one scale), while logistic beside probit is; rows are compared as rows of the frame, so equal counts that are not the same rows are found; and a reason is given only where the two calls show it.
+
+**Next.** Step 26 `[engine]`: the references as structured entries (#135).
 
 **For the owner, from step 22a.** The look of a causal graph follows the mock-up you saw on 18 November: the exposure filled blue, the outcome filled dark, a latent variable a dashed ellipse. A diagram that fits the page is not enlarged to fill it. Both are yours to change.
 

@@ -1,0 +1,25 @@
+---
+source: packages/tier1/publish/tests/report.rs
+expression: "format!(\"--- t.tex ---\\n{}\\n--- t.typ ---\\n{}\\n\", lines_of(\"t.tex\"),\nlines_of(\"t.typ\"))"
+---
+--- t.tex ---
+\multicolumn{7}{@{}l@{}}{\footnotesize * p $<$ 0.05, ** p $<$ 0.01, *** p $<$ 0.001} \\
+\multicolumn{7}{@{}l@{}}{\footnotesize (2) note: 1,490 rows, against 1,492 in (1): 2 rows have NA in exper, which only (2) holds} \\
+\multicolumn{7}{@{}l@{}}{\footnotesize (3) note: not directly comparable with (2): (2) explains log(wage), (3) explains wage} \\
+\multicolumn{7}{@{}l@{}}{\footnotesize (4) note: not directly comparable with (3): (3) explains wage, (4) explains union; (3) is least squares, (4) is logistic, so their coefficients are on different scales} \\
+\multicolumn{7}{@{}l@{}}{\footnotesize (4) note: 1,516 rows, against 1,490 in (3): 26 rows have NA in wage, which only (3) holds} \\
+\multicolumn{7}{@{}l@{}}{\footnotesize (5) note: not directly comparable with (4): (4) is logistic, (5) is probit, so their coefficients are on different scales} \\
+\multicolumn{7}{@{}l@{}}{\footnotesize (6) note: not directly comparable with (5): (5) explains union, (6) explains log(wage); (5) is probit, (6) is least squares, so their coefficients are on different scales} \\
+\multicolumn{7}{@{}l@{}}{\footnotesize (6) note: fitted on another frame than (5): 18,179 rows, against 1,516 in (5)} \\
+--- t.typ ---
+  let notes = (
+    text(size: 0.85em, "(2) note: 1,490 rows, against 1,492 in (1): 2 rows have NA in exper, which only (2) holds"),
+    text(size: 0.85em, "(3) note: not directly comparable with (2): (2) explains log(wage), (3) explains wage"),
+    text(size: 0.85em, "(4) note: not directly comparable with (3): (3) explains wage, (4) explains union; (3) is least squares, (4) is logistic, so their coefficients are on different scales"),
+    text(size: 0.85em, "(4) note: 1,516 rows, against 1,490 in (3): 26 rows have NA in wage, which only (3) holds"),
+    text(size: 0.85em, "(5) note: not directly comparable with (4): (4) is logistic, (5) is probit, so their coefficients are on different scales"),
+    text(size: 0.85em, "(6) note: not directly comparable with (5): (5) explains union, (6) explains log(wage); (5) is probit, (6) is least squares, so their coefficients are on different scales"),
+    text(size: 0.85em, "(6) note: fitted on another frame than (5): 18,179 rows, against 1,516 in (5)"),
+  let widest = calc.max(measure(body).width, ..notes.map(note => measure(note).width + 10pt))
+    for note in notes {
+      block(inset: (x: 5pt), note)

@@ -19,5 +19,6 @@ expression: "format!(\"{}{}\", outcome.output.stdout, outcome.output.stderr)"
 
 * p < 0.05, ** p < 0.01, *** p < 0.001
 (2) note: 33 of the 3,911 clusters hold one observation
+(3) note: fitted on another frame than (2): 11,176 rows, against 18,179 in (2)
 note: no row kept: the result is empty (line 14)
 note: 33 of the 3,911 clusters hold one observation (line 17)

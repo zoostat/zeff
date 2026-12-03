@@ -44,6 +44,8 @@ Table 1. Three outcomes, one specification
   R²                0.210       0.032         0.010
 
 * p < 0.05, ** p < 0.01, *** p < 0.001
+(2) note: not directly comparable with (1): (1) explains lwage, (2) explains hours
+(3) note: not directly comparable with (2): (2) explains hours, (3) explains union
 Table 2. Robustness of the wage equation
 
                     (1)              (2)         (3)
@@ -64,6 +66,7 @@ Table 2. Robustness of the wage equation
 
 * p < 0.05, ** p < 0.01, *** p < 0.001
 (2) note: 38 of the 3,911 clusters hold one observation
+(3) note: fitted on another frame than (2): 11,154 rows, against 18,145 in (2)
 Table 3. Workers with more than 0, 10, 20 and 40 years of experience
 
                     (1)         (2)           (3)
@@ -83,6 +86,8 @@ Table 3. Workers with more than 0, 10, 20 and 40 years of experience
   R²                0.209         0.176         0.154
 
 * p < 0.05, ** p < 0.01, *** p < 0.001
+(2) note: fitted on another frame than (1): 12,640 rows, against 17,805 in (1)
+(3) note: fitted on another frame than (2): 4,772 rows, against 12,640 in (2)
 0.0760323
 0.0768122
 0.0776615

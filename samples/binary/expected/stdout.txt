@@ -214,3 +214,4 @@ Table 1. Union membership: logit and probit
 
 * p < 0.05, ** p < 0.01, *** p < 0.001
 (1), (2) note: 3 of the 3,911 clusters hold one observation
+(2) note: not directly comparable with (1): (1) is logistic, (2) is probit, so their coefficients are on different scales

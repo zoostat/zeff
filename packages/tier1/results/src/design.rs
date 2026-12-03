@@ -2142,7 +2142,7 @@ fn term_columns(
 }
 
 /// The variables of `table` a formula names, the outcome's among them, each once.
-fn formula_variables(formula: &Formula, table: &Table) -> Vec<String> {
+pub fn formula_variables(formula: &Formula, table: &Table) -> Vec<String> {
     fn of_expr(expr: &ColumnExpr, out: &mut Vec<String>) {
         match expr {
             ColumnExpr::Var(name) => {

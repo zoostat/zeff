@@ -1357,3 +1357,8 @@ Asked about R's `y ~ .`, the owner asked that two proposals be recorded: `.` in 
 ## 2 December 2026 — zeff_open_decisions.md, new entries #294 to #296
 
 Five more files of functions written in Zeff 0.9.0, ten methods each matched against R, raised three suggestions, which the owner asked to have recorded: values taken out of a matrix result such as a correlation table, with a two-variable correlation as a number (#294); the hyperbolic functions in `core` before it freezes (#295); and a running sum or product from the last row (#296). All open, with recommendations. No normative text changes now.
+
+## 3 December 2026 — zeff_language_reference.md, section 10.2 (a paragraph under the printed `report`); zeff_functions.csv, row 166; zeff_open_decisions.md, new entry #297
+
+At step 25 of release 0.10.0, applying the owner's decision on open decision #188 (27 November 2026, option A). Section 10.2 showed the table of `report` and its legend and did not say what else its footer holds. A paragraph now says that the fits' notes and warnings follow the legend under the numbers of their columns, and that the footer says where a column cannot be read against the one before it, with the three lines of #188 as its examples; that columns which agree add nothing; and that every export carries the lines. Row 166 of the catalogue says the same in its note. What counts as another estimator and as other rows is recorded as open decision #297, option A of each part taken as recommended, the owner's to overturn.
+

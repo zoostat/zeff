@@ -1270,6 +1270,8 @@ Every test prints the two hypotheses it tests under its header, `H0:` and `H1:`,
   * p < 0.05, ** p < 0.01, *** p < 0.001
 ```
 
+Under the legend the footer lists each fit's notes and warnings, headed by the number of its column, and then says where a column cannot be read against the column before it (zeff_open_decisions.md, #188): `(3) note: not directly comparable with (2): (2) explains log(wage), (3) explains wage` where the outcomes differ; `(5) note: not directly comparable with (4): (4) is least squares, (5) is logistic, so their coefficients are on different scales` where the scale of the coefficients does; and, where the two used other rows of one frame, the counts and the reason that can be read from the calls, `(2) note: 14,902 rows, against 15,366 in (1): 464 rows have NA in tenure, which only (2) holds`. Fits on different frames are said to be so, with their counts. Columns that agree add nothing, and every export of the table carries the lines.
+
 Warnings and notes print under the output they belong to and are kept in the run record:
 
 ```

@@ -116,7 +116,7 @@ regress/clustered/stdout c468af3ee1c58d49
 regress/clustered/stderr 87dd24d632bfd4d4
 regress/weighted/stdout aeb6bde8c819a0fc
 regress/weighted/stderr 0379ea182b39c370
-regress/fe/stdout 14fbe484f294ee6b
+regress/fe/stdout ce146250ff0e5e42
 regress/fe/stderr 3a1c5af0b433d571
 regress/event/stdout bbbc9cf165258b77
 regress/event/stderr 40ffab6fe4efdfad
@@ -130,7 +130,7 @@ models/ivreg/stdout e0e63baa496a617d
 models/ivreg/stderr 01ec1ac5c3294ea7
 models/instruments_checked/stdout 449797f7817b0896
 models/instruments_checked/stderr ba06c4edfe4c3af9
-models/glm/stdout e5d9a426bee9c9fb
+models/glm/stdout 3a5da7c6c1c4a660
 models/glm/stderr d3ef9608efb247c1
 models/glm_checked/stdout cbf29ce484222325
 models/glm_checked/stderr 370eab9a0a1ef51d
@@ -146,9 +146,9 @@ control/modules/stdout dfd3255f4fb8b4cf
 control/modules/stderr cbf29ce484222325
 control/methods/stdout d600f0bf0e94e53f
 control/methods/stderr cbf29ce484222325
-control/share_missing/stdout f35b6738956a6623
+control/share_missing/stdout 2ac0ba7d1ed18e32
 control/share_missing/stderr 513c7a42967c934b
-control/attempt/stdout 515eb37b724d8bfa
+control/attempt/stdout c66150315f207f8c
 control/attempt/stderr 41d21b3d81ae9ae7
 control/collections_basics/stdout 0b15b0ef80f5deb9
 control/collections_basics/stderr 6d3ebf477210de48
@@ -596,14 +596,14 @@ simulation/stdout de27996085650ee9
 simulation/stderr cbf29ce484222325
 simulation/exit_code a8c7f832281a39c5
 # simulation/exit_code bits 0000000000000000
-regression/stdout e8527fee15741e15
+regression/stdout 532fe473c61255ff
 regression/stderr 4900cc247de814c8
 regression/exit_code a8c7f832281a39c5
 # regression/exit_code bits 0000000000000000
 regression/output/model5.tex 50a2cb894ae38f0c
-regression/output/table1.docx 38433d13dd4d1591
-regression/output/table1.tex 6cf45d170a0e5e55
-user_functions/stdout ec427662b36479da
+regression/output/table1.docx 11f869de63d45d80
+regression/output/table1.tex 2e0d6cbed27eab44
+user_functions/stdout 167aea39facf8b27
 user_functions/stderr e520ab3d7c59acaf
 user_functions/exit_code a8c7f832281a39c5
 # user_functions/exit_code bits 0000000000000000
@@ -656,12 +656,12 @@ instruments/stderr 6459536a561f2944
 instruments/exit_code a8c7f832281a39c5
 # instruments/exit_code bits 0000000000000000
 instruments/output/table_iv.tex 63b49f63950010d9
-binary/stdout 50d294c0f4b4656e
+binary/stdout 1bc52aa06797e804
 binary/stderr 706e1f7218f17a54
 binary/exit_code a8c7f832281a39c5
 # binary/exit_code bits 0000000000000000
 binary/output/fig_roc.svg fab4a504bb4edde8
-binary/output/table_union.tex 3aa079a1f421d24e
+binary/output/table_union.tex 8b3f353ee471960d
 help/examples cbf29ce484222325
 nist/lls/Norris/stdout 33354fb215beecb1
 nist/lls/Norris/lre ff6f9ad861ecbacb

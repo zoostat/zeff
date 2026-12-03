@@ -323,6 +323,7 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 294 | Values taken out of a matrix result (`correlation`, `covariance`, `vcov`, `vif`) | Recommended A: a `Table` of a matrix result gives its values, `t.value(row, column)` a Float and `to(t, Frame)` a frame with the row names as the first variable; `x.correlation(y)` of two variables a Float; settled before 1.0.0, so that the `Matrix` of 1.15 can be added beside it without changing what these functions return | 0.11.0 |
 | 295 | Hyperbolic functions in `core` | Recommended A: `sinh`, `cosh`, `tanh`, `asinh`, `acosh` and `atanh` added to `core` before 1.0.0, with `digamma` and `trigamma` (#283), in the one pure-Rust implementation of the elementary functions | 0.11.0 |
 | 296 | A running sum or product from the last row | Recommended A: `running(x, stat:, from: first \| last = first)`, `from: last` accumulating from the last row up, as R's `rev(cumsum(rev(x)))`; with the `min` and `max` of #287 | 1.1 |
+| 297 | `report()`: what "another estimator" and "other rows" mean in the lines of #188 | Recommended A for each: the scale of the coefficients (least squares by one stage or two is one scale; logistic and probit are each their own), so OLS beside IV says nothing; rows compared as rows of the frame, a frame with a variable added being the same observations, and a frequency-weighted fit counted in rows; the reason given only where it can be read from the calls (`NA` in a variable one fit holds alone) | open; raised 3 December 2026 at step 25 of 0.10.0; taken as recommended under the standing instruction, the owner's to overturn; deadline 0.10.0 |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -6015,3 +6016,31 @@ Section 4 of the Language Reference (the table of types) makes matrix results (`
 A life table sums person-years from the oldest age down; `running(x, stat:)` accumulates from the first row only, so the example sorts the rows in reverse, sums and sorts back. R writes `rev(cumsum(rev(x)))`.
 
 *Recommendation.* A: `from: first | last = first` on `running`, `from: last` accumulating from the last row up in the frame's order; a new option is an addition (#64); built with the `min` and `max` of #287.
+
+### 297. `report()`: what "another estimator" and "other rows" mean in the lines of #188
+
+Raised on 3 December 2026 at step 25 of release 0.10.0. Open decision #188 (option A, the owner's) has the footer of `report` say where a column cannot be read against the one before it: another outcome, another estimator, other rows. Building it met three questions that are statistical definitions and not engineering, each taken as recommended under the standing instruction and the owner's to overturn.
+
+*1. When two estimators differ.* The entry's own example gives the reason for the line: "(4) is least squares, (5) is logistic, so their coefficients are on different scales".
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. **The scale of the coefficients decides.** Least squares, by one stage (`reg`) or two (`ivreg`), with or without fixed effects, weights or other standard errors, is one scale: the units of the outcome. A logistic model and a probit model are each a scale of their own. A line is written only where the scales differ | The table every applied paper has, least squares beside instrumental variables, is exactly a comparison of one coefficient and stays without a line; the line appears where reading across is truly wrong, logistic beside probit among them | Two estimators of one scale may still answer different questions (OLS and IV under different assumptions), and nothing says so |
+| B. Any change of the function that fitted the column (`reg`, `ivreg`, `glm`) | Simple to state | A line under nearly every table of an instrumental-variables paper, which readers would learn to skip |
+
+*2. Which rows are "the same rows".* A fit keeps the rows of its frame that it used.
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. **Rows of the frame, compared one by one.** Two fits are on one frame when they share the table, or their tables have as many rows and every variable they have in common holds the same values (the same filter written twice; a frame and the same frame with a variable added). The counts in the line are rows, so a fit with frequency weights is counted by its rows though its N row shows the weighted count | Equal counts that are not the same rows are found, which the N row cannot show; adding a variable to a frame, the commonest step between two fits, raises no false line | Two frames of other rows that happen to agree in every common variable would pass for one, which needs every shared column equal row by row |
+| B. The counts alone | Nothing to compare | The case #188 was raised for goes unsaid |
+
+*3. The reason.* #188: the line "states facts of the calls and never a cause".
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. **Only what the calls show.** Of the rows one fit used and the other did not, those with `NA` in a variable that only the fit without them holds are counted and the variables named; any others are counted as rows of one column that are not in the other, with no reason guessed (the singletons of a fixed effect are such rows, and the fit's own note already says what they are). Fits on different frames are said to be so, with their counts | Every word can be checked against the two calls | A reader must look at the fit's own notes for the other reasons |
+| B. Name every cause the engine can find (singletons, weights of nought, a filter) | More said in one place | A line that grows long and repeats the fits' own notes |
+
+*Recommendation.* A for each. Deadline: 0.10.0.
+

@@ -1,0 +1,125 @@
+---
+source: packages/tier1/publish/tests/report.rs
+expression: all
+---
+> let w = dataset(wages).where(year == 2019)
+let m1 = w.reg(log(wage) ~ educ)
+let m2 = w.reg(log(wage) ~ educ + exper + female)
+let m3 = w.reg(wage ~ educ + exper + female)
+let m4 = w.glm(union ~ educ + exper + female, family: binomial)
+let m5 = w.glm(union ~ educ + exper + female, family: binomial, link: probit)
+let m6 = dataset(wages).reg(log(wage) ~ educ + exper + female)
+let t = report([m1, m2, m3, m4, m5, m6])
+t
+                    (1)         (2)         (3)                (4)                (5)         (6)
+  (intercept)    2.558***    2.179***   -4.991             -1.199**           -0.729**     1.900***
+                (0.061)     (0.081)     (2.553)            (0.413)            (0.250)     (0.022)
+  educ           0.056***    0.071***    2.190***          -0.004             -0.003       0.076***
+                (0.004)     (0.005)     (0.146)            (0.023)            (0.014)     (0.001)
+  exper                      0.014***    0.437***           0.028**            0.017**     0.022***
+                            (0.002)     (0.053)            (0.009)            (0.005)     (0.000)
+  female                    -0.153***   -4.495***          -0.127             -0.076      -0.133***
+                            (0.022)     (0.693)            (0.111)            (0.068)     (0.006)
+  ─────────────────────────────────────────────────────────────────────────────────────────────────
+  SEs           classical   classical   classical          classical          classical   classical
+  N                 1,492       1,490       1,490              1,516              1,516      18,179
+  R²                0.097       0.163       0.156   0.008 (McFadden)   0.008 (McFadden)       0.203
+
+* p < 0.05, ** p < 0.01, *** p < 0.001
+(2) note: 1,490 rows, against 1,492 in (1): 2 rows have NA in exper, which only (2) holds
+(3) note: not directly comparable with (2): (2) explains log(wage), (3) explains wage
+(4) note: not directly comparable with (3): (3) explains wage, (4) explains union; (3) is least squares, (4) is logistic, so their coefficients are on different scales
+(4) note: 1,516 rows, against 1,490 in (3): 26 rows have NA in wage, which only (3) holds
+(5) note: not directly comparable with (4): (4) is logistic, (5) is probit, so their coefficients are on different scales
+(6) note: not directly comparable with (5): (5) explains union, (6) explains log(wage); (5) is probit, (6) is least squares, so their coefficients are on different scales
+(6) note: fitted on another frame than (5): 18,179 rows, against 1,516 in (5)
+--- messages ---
+[exit 0]
+
+> let w = dataset(wages).where(year == 2019)
+let a = w.reg(log(wage) ~ educ + exper)
+let b = w.reg(log(wage) ~ educ + exper, se: robust)
+let c = w.ivreg(log(wage) ~ educ + exper, instruments: educ ~ age)
+report([a, b, c])
+                    (1)         (2)         (3)
+  (intercept)    2.109***    2.109***    2.109***
+                (0.081)     (0.084)     (0.081)
+  educ           0.070***    0.070***    0.070***
+                (0.005)     (0.005)     (0.005)
+  exper          0.014***    0.014***    0.014***
+                (0.002)     (0.002)     (0.002)
+  ───────────────────────────────────────────────
+  Instruments                                 age
+  SEs           classical      robust   classical
+  N                 1,490       1,490       1,490
+  R²                0.135       0.135
+
+* p < 0.05, ** p < 0.01, *** p < 0.001
+--- messages ---
+[exit 0]
+
+> let a = dataset(wages).where(year == 2019).reg(log(wage) ~ educ)
+let b = dataset(wages).where(year == 2019).reg(log(wage) ~ educ + age)
+report([a, b])
+                    (1)         (2)
+  (intercept)    2.558***    2.026***
+                (0.061)     (0.088)
+  educ           0.056***    0.056***
+                (0.004)     (0.004)
+  age                        0.014***
+                            (0.002)
+  ───────────────────────────────────
+  SEs           classical   classical
+  N                 1,492       1,492
+  R²                0.097       0.135
+
+* p < 0.05, ** p < 0.01, *** p < 0.001
+--- messages ---
+[exit 0]
+
+> let w = dataset(wages).where(year == 2019)
+let a = w.reg(log(wage) ~ educ)
+let b = w.reg(log(wage) ~ educ, fe: firm)
+report([a, b])
+                      (1)              (2)
+  (intercept)      2.558***
+                  (0.061)
+  educ             0.056***         0.056***
+                  (0.004)          (0.005)
+  ──────────────────────────────────────────
+  Fixed effects        none             firm
+  SEs             classical        classical
+  N                   1,492            1,398
+  R²                  0.097   0.098 (within)
+
+* p < 0.05, ** p < 0.01, *** p < 0.001
+(2) note: 1,398 rows, against 1,492 in (1): 94 rows of (1) are not in (2)
+--- messages ---
+[exit 0]
+
+> let d = import("data/holes.csv")
+report([d.reg(y ~ a), d.reg(y ~ b), d.reg(y ~ a + b)])
+                    (1)         (2)         (3)
+  (intercept)   -0.708       0.987      -0.793
+                (0.920)     (1.319)     (1.957)
+  a              0.939*                  1.045
+                (0.180)                 (0.746)
+  b                          0.780      -0.117
+                            (0.340)     (0.677)
+  ───────────────────────────────────────────────
+  SEs           classical   classical   classical
+  N                     5           5           4
+  R²                0.900       0.636       0.898
+
+* p < 0.05, ** p < 0.01, *** p < 0.001
+(1) warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 5)
+(2) warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 4)
+(2) note: 5 rows as in (1), but not the same rows: 1 row has NA in b, which only (2) holds; 1 row has NA in a, which only (1) holds
+(3) note: 4 rows, against 5 in (2): 1 row has NA in a, which only (3) holds
+--- messages ---
+note: data/holes.csv read as CSV: 6 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 5) (line 2)
+  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 4) (line 2)
+  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+[exit 0]

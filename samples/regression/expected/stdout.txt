@@ -114,3 +114,4 @@ Table 1. Log hourly wage
 
 * p < 0.05, ** p < 0.01, *** p < 0.001
 (3) note: 33 of the 3,911 clusters hold one observation
+(4) note: 18,145 rows, against 18,179 in (3): 34 rows have NA in hours, which only (4) holds
