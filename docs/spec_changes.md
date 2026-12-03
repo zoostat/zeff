@@ -1373,3 +1373,7 @@ At step 26 of release 0.10.0, applying the owner's decision on open decision #13
 ## 3 December 2026 — zeff_open_decisions.md, new entry #299
 
 The Zemp Lite 0.3.2 session found, at its step 6, that the language server offers every function after a dot where the checker has no type for the value at that line, which is the cause of #262's plot methods after `wages.`. Entered at the owner's word as #299, open, due at 0.11.0, with two smaller points of the server's completion. No normative text is changed: section 12 of the Engine Specification is amended at the step that builds it.
+
+## 3 December 2026 — zeff_open_decisions.md, entry #257 amended
+
+The owner found that after ⌘↵ on the last statement of a script the cursor stays inside the statement's closing brackets. #257 had the cursor stay on the last statement; it now goes to a new empty line under it, at Zemp Lite 0.3.2. No normative text is changed: section 5 of the Zemp Specification is amended at the step that builds it.
