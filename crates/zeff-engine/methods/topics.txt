@@ -15,3 +15,5 @@ describing-data | Describing data
 measurement-scales | Measurement scales
 distributions | Distributions
 graphics | Graphics
+tables-of-results | Tables of results
+dates-and-text | Dates and text

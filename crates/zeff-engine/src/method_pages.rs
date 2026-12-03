@@ -399,4 +399,44 @@ pub const PAGES: &[(&str, &str, &str)] = &[
         "panels-by-group",
         include_str!("../methods/graphics/panels-by-group.md"),
     ),
+    (
+        "tables-of-results",
+        "several-models-side-by-side",
+        include_str!("../methods/tables-of-results/several-models-side-by-side.md"),
+    ),
+    (
+        "tables-of-results",
+        "choosing-the-statistics-shown",
+        include_str!("../methods/tables-of-results/choosing-the-statistics-shown.md"),
+    ),
+    (
+        "tables-of-results",
+        "export-to-word-latex-and-typst",
+        include_str!("../methods/tables-of-results/export-to-word-latex-and-typst.md"),
+    ),
+    (
+        "tables-of-results",
+        "named-values-for-a-paper",
+        include_str!("../methods/tables-of-results/named-values-for-a-paper.md"),
+    ),
+    (
+        "tables-of-results",
+        "citing-zeff-and-its-methods",
+        include_str!("../methods/tables-of-results/citing-zeff-and-its-methods.md"),
+    ),
+    (
+        "dates-and-text",
+        "reading-and-formatting-dates",
+        include_str!("../methods/dates-and-text/reading-and-formatting-dates.md"),
+    ),
+    (
+        "dates-and-text",
+        "date-arithmetic",
+        include_str!("../methods/dates-and-text/date-arithmetic.md"),
+    ),
+    (
+        "dates-and-text",
+        "working-with-text",
+        include_str!("../methods/dates-and-text/working-with-text.md"),
+    ),
 ];

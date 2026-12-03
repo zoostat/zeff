@@ -9187,3 +9187,15 @@ Both were found while functions were being written in Zeff, recorded in the regi
 **What a method's page adds to the function pages.** Each of these is a paragraph on what the figure is for and what it hides, and a pointer from the one-call form to the grammar: a histogram's bins and a density's smoothing change what is seen; a box hides the shape within it; bars that show a mean are computed first; a Q–Q plot shows the kind of departure that a test does not. What each says of the engine was established at steps 42a to 42f, where every caption was read against its figure.
 
 **Reason.** Open decisions #211 and #315; the checklist of 0.10.0, block I.
+
+## 4 December 2026: release 0.10.0, step 44f — eight methods: tables of results, dates and text
+
+**What was written.** Tables of results, five: several models side by side; choosing the statistics shown; export to Word, LaTeX and Typst; named values for a paper; citing Zeff and its methods. The three the owner drew and the two that release 0.10.0 added (#315, part 3). Dates and text, the three drawn: reading and formatting dates; date arithmetic; working with text. The index holds 86 methods in 16 topics. Data management, planned with these, is step 44l.
+
+**Examples that write a file.** `export` prints nothing, and a method's example must show what the engine printed, so the two pages of export end with the statement that prints what was written: the table, or the record of values. The files go to the fixture project's output folder, as in the help page of `export`.
+
+**A citation without the version.** `cite()` prints the engine's own version, which changes at every release and would turn the example stale at the release itself. The page shows the works of a dataset and the keys of a fit's works, as the help page of `cite` does, and says what `cite()` alone gives.
+
+**Run before it was written.** A month after 31 January is 28 February, and a year after 29 February 2024 is 28 February 2025; `time_between` in years counts whole years (35 from November 1990 to January 2026); a text that does not match its format becomes `NA` with W0203; `export` writes `.docx` and `.tex` into the output folder; `table` is a name of `core` and cannot be bound (Z0105), so the example's table is bound to `models`.
+
+**Reason.** Open decisions #211 and #315; the checklist of 0.10.0, block I.

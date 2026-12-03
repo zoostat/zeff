@@ -2,7 +2,7 @@
 source: crates/zeff-engine/tests/methods_index.rs
 expression: printed
 ---
-Index of methods · Zeff VERSION · 78 methods in 14 topics
+Index of methods · Zeff VERSION · 86 methods in 16 topics
 
 Linear regression
     Ordinary least squares                     reg(y ~ x1 + x2)
@@ -109,5 +109,17 @@ Graphics
     Heat maps                                  heatmap([a, b, c]), plot(x:, y:, fill:).tile()
     Layered plots                              plot(x:, y:).points().lines()
     Panels by group (facets)                   facet(by: g)
+
+Tables of results
+    Several models side by side                report([m1, m2, m3])
+    Choosing the statistics shown              report([m1, m2], stats: [...], digits:, stars:, labels:)
+    Export to Word, LaTeX and Typst            x.export("table1.docx")
+    Named values for a paper                   export({name: value}, "numbers.typ")
+    Citing Zeff and its methods                cite(), cite(name), fit.cite()
+
+Dates and text
+    Reading and formatting dates               date(s, format:), format(d, pattern:)
+    Date arithmetic                            time_between(a, b, unit:), add_time(d, n, unit:)
+    Working with text                          trim(s), lower(s), contains(s, pattern), replace(s, from, to), split(s, sep)
 
 `zeff help method "<name>"` opens a method: its example and what the engine printed.
