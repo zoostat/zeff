@@ -105,7 +105,8 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   the check gave no answer would be met by the fit's own warnings, of fitted probabilities
   numerically 0 or 1 or of a fit that did not converge, in place of Z0803. With matched pairs
   and a dummy for each pair, the design in which such balance is met in practice, the check
-  answers at 200 pairs. To be mended at 0.10.0 (open decision #226). (Since 0.9.0.)
+  answers at 200 pairs. Mended at 0.10.0, step 28 (open decision #226); see "Resolved at
+  0.10.0". (Since 0.9.0.)
 - **No reader outside the project has read Zeff's scripts yet.** The testing handbook asks, from
   0.8.0, that short scripts be given to students and referees who have not written Zeff and that
   what they misread be corrected (section 2.4, item 4). The test was not run at 0.8.0, by the
@@ -594,6 +595,17 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
 - **The function catalogue's status column** is updated at each release close, not per function,
   so between releases it lags the registry; `zeff help <package>` shows what is shipped. (Since
   0.1.0.)
+
+## Resolved at 0.10.0
+
+- **The separation check gave no answer on one kind of large, exactly balanced design.** (Since
+  0.9.0; open decision #226.) The program now passes over a column that prices to enter and has
+  no row that could leave for it, which is rounding and not a way down; and a run that still
+  ends without an answer, as on seventy balanced columns where thousands of steps do not move,
+  is made again from weights that differ from row to row, which the theorem behind the check
+  allows and which leave no column in balance. Designs of 40, 70 and 100 balanced columns are
+  answered, and the same designs with one separating column added are refused with Z0803's
+  direction, checked row by row. A design the check answered before is answered as it was.
 
 ## Resolved at 0.9.0
 

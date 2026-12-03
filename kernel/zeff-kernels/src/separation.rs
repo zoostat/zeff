@@ -19,8 +19,10 @@
 //! k × k update; the basis inverse is rebuilt from its columns at a fixed interval. The entering
 //! column is the most negative reduced cost, the lowest row on a tie, and after a run of steps
 //! that do not move, Bland's rule (the lowest row with a negative reduced cost), which cannot
-//! cycle. Every operation is a plain IEEE 754 one in a fixed order, so the answer is the same on
-//! every machine.
+//! cycle. A column that prices to enter and has no entry large enough to pivot on is passed
+//! over until the basis changes (open decision #226): a first phase is bounded below, so its
+//! reduced cost is rounding. Every operation is a plain IEEE 754 one in a fixed order, so the
+//! answer is the same on every machine.
 
 use crate::{LaneSum, Matrix};
 
@@ -58,7 +60,33 @@ const STALL_LIMIT: usize = 50;
 
 /// The separation check of the outcome `y` (0 and 1) on the design `x`, n × k, of full column
 /// rank (the collinear columns already dropped).
+///
+/// The program is first run from equal weights, `uᵢ = 1 + vᵢ`, as the module says. On a
+/// design whose columns balance between the two outcomes that start is degenerate: the
+/// right-hand side is zero in column after column, no step moves, and with many columns the
+/// run can end without an answer (open decision #226). The theorem asks only for weights
+/// above zero, so the program may as well start from any positive weights `wᵢ`, with
+/// `uᵢ = wᵢ + vᵢ`: its minimum is zero exactly when the outcomes overlap, whatever the `wᵢ`.
+/// A run that ends without an answer is therefore made again from weights that differ from
+/// row to row, which leave no column in balance, and its answer is the answer. A design the
+/// first run answers is not run twice, so its verdict and its direction are what they were.
 pub fn separation(x: &Matrix, y: &[f64]) -> Separation {
+    match simplex(x, y, false) {
+        Separation::Unsettled => simplex(x, y, true),
+        answered => answered,
+    }
+}
+
+/// The weight the second run starts row `i` from: between 1 and 2, differing from row to row
+/// by a fixed rule of whole numbers, so that it is the same on every machine.
+fn uneven(i: usize) -> f64 {
+    const STEP: u64 = 2_654_435_761;
+    const OVER: u64 = 1_000_003;
+    1.0 + ((i as u64 + 1).wrapping_mul(STEP) % OVER) as f64 / OVER as f64
+}
+
+/// One run of the first phase of the simplex method, from equal weights or from uneven ones.
+fn simplex(x: &Matrix, y: &[f64], uneven_start: bool) -> Separation {
     let (n, k) = (x.rows(), x.cols());
     if k == 0 || n == 0 {
         return Separation::Overlap;
@@ -88,12 +116,17 @@ pub fn separation(x: &Matrix, y: &[f64]) -> Separation {
             z[i * k + j] = sign[i] * column[i] * scales[j];
         }
     }
-    // The right-hand side b = −Σ zᵢ, by columns in the fixed lane shape.
+    // The right-hand side b = −Σ wᵢ zᵢ, by columns in the fixed lane shape; the weights are 1
+    // in the first run.
     let b: Vec<f64> = (0..k)
         .map(|j| {
             let mut lanes = LaneSum::new();
             for i in 0..n {
-                lanes.push(z[i * k + j]);
+                lanes.push(if uneven_start {
+                    uneven(i) * z[i * k + j]
+                } else {
+                    z[i * k + j]
+                });
             }
             -lanes.value()
         })
@@ -133,7 +166,14 @@ pub fn separation(x: &Matrix, y: &[f64]) -> Separation {
     let mut entering_column = vec![0.0; k];
     let mut w = vec![0.0; k];
     let mut converged = false;
-    for _ in 0..cap {
+    // The columns passed over at the basis as it stands: priced to enter, with no row that
+    // could leave for them (open decision #226). They are not priced again until the basis
+    // changes. A pass is not a step: it changes nothing and a basis has at most n of them,
+    // so the cap counts the steps alone.
+    let mut passed = vec![false; n];
+    let mut any_passed = false;
+    let mut steps = 0;
+    while steps < cap {
         // The simplex multipliers y = B⁻ᵀ c_B.
         for (j, m) in multipliers.iter_mut().enumerate() {
             let mut total = 0.0;
@@ -147,7 +187,7 @@ pub fn separation(x: &Matrix, y: &[f64]) -> Separation {
         let mut entering = None;
         let mut best = -PRICE_TOLERANCE;
         for i in 0..n {
-            if in_basis[i] {
+            if in_basis[i] || passed[i] {
                 continue;
             }
             let row = &z[i * k..i * k + k];
@@ -193,9 +233,20 @@ pub fn separation(x: &Matrix, y: &[f64]) -> Separation {
             }
         }
         let Some(r) = leaving else {
-            // A first phase is bounded below by zero: no positive entry is rounding.
-            return Separation::Unsettled;
+            // A first phase is bounded below by zero, so a column that prices to enter and
+            // has no entry large enough to pivot on cannot be a way down: its reduced cost
+            // is rounding, lying between the tolerance for entering and the tolerance for a
+            // pivot. It is passed over and the next is priced; when none is left the basis
+            // is the minimum. (Until release 0.10.0 the check ended here without an answer.)
+            passed[q] = true;
+            any_passed = true;
+            continue;
         };
+        steps += 1;
+        if any_passed {
+            passed.iter_mut().for_each(|p| *p = false);
+            any_passed = false;
+        }
         stalled = if ratio == 0.0 { stalled + 1 } else { 0 };
         for (s, value) in values.iter_mut().enumerate() {
             if s != r {
@@ -577,12 +628,27 @@ mod tests {
                 .collect();
             let y: Vec<f64> = outcomes.iter().map(|&v| v as f64).collect();
             let verdict = separation(&design(&x), &y);
+            // The run from uneven weights, which answers when the first cannot (open
+            // decision #226), is held to the same search: the program decides overlap from
+            // any positive weights, and a direction it gives is a direction.
+            let from_uneven = simplex(&design(&x), &y, true);
             let what = format!("case {tried}: x {columns:?}, y {outcomes:?}");
             if separated_by_search(&z) {
                 check_direction(&x, &y, &verdict, &what);
+                check_direction(
+                    &x,
+                    &y,
+                    &from_uneven,
+                    &format!("{what}, from uneven weights"),
+                );
                 separated[k] += 1;
             } else {
                 assert_eq!(verdict, Separation::Overlap, "{what}");
+                assert_eq!(
+                    from_uneven,
+                    Separation::Overlap,
+                    "{what}, from uneven weights"
+                );
                 overlapping[k] += 1;
             }
         }
@@ -701,19 +767,63 @@ mod tests {
     }
 
     #[test]
-    fn a_design_with_no_step_that_moves_is_never_called_separated() {
-        // A limit found with this test (release 0.9.0, step 42c; docs/known_issues.md): with
-        // forty columns and more of drawn whole numbers, each row met with both outcomes, the
-        // hundreds of steps that do not move leave reduced costs that are rounding and lie
-        // between the tolerance for entering and the tolerance for a pivot, and the simplex
-        // ends without an answer. The fit then goes ahead unchecked, which is right here,
-        // since the outcomes overlap. What must not be given is a verdict of separation.
-        for k in [40, 70] {
+    fn the_weights_of_the_second_run_are_above_zero_and_uneven() {
+        let weights: Vec<f64> = (0..2_000).map(uneven).collect();
+        assert!(weights.iter().all(|w| (1.0..2.0).contains(w)));
+        // No two neighbours alike, and many values in all: nothing is left in balance.
+        assert!(weights.windows(2).all(|pair| pair[0] != pair[1]));
+        let mut sorted = weights.clone();
+        sorted.sort_by(f64::total_cmp);
+        sorted.dedup();
+        assert!(sorted.len() > 1_990, "{}", sorted.len());
+        // And they are the same numbers everywhere: whole-number arithmetic and one division.
+        assert_eq!(uneven(0), 1.0 + 427_799.0 / 1_000_003.0);
+        assert_eq!(
+            uneven(1),
+            1.0 + (2 * 2_654_435_761u64 % 1_000_003) as f64 / 1_000_003.0
+        );
+    }
+
+    #[test]
+    fn a_design_with_no_step_that_moves_is_answered() {
+        // The limit found at release 0.9.0, step 42c (open decision #226): with forty columns
+        // and more of drawn whole numbers, each row met with both outcomes, the hundreds of
+        // steps that do not move leave reduced costs that are rounding and lie between the
+        // tolerance for entering and the tolerance for a pivot; a column then priced to enter
+        // with no row that could leave, and the check ended without an answer. Such a column
+        // is now passed over, and the check answers: the outcomes overlap, each row being
+        // met with both.
+        for k in [40, 70, 100] {
             let (x, y) = mirrored(k);
+            assert_eq!(
+                separation(&design(&x), &y),
+                Separation::Overlap,
+                "{k} columns"
+            );
+        }
+    }
+
+    #[test]
+    fn a_balanced_design_that_is_separated_is_called_so() {
+        // What the check was for on such a design: the same mirrored rows, and one column
+        // more that is 1 on the rows of outcome 1 and 0 on the others. Every other column
+        // still has a right-hand side of zero and the steps still do not move; the new
+        // column separates the outcomes completely, and the check must say so and name it.
+        for k in [12, 40, 70] {
+            let (mut x, y) = mirrored(k);
+            x.push(y.clone());
             let verdict = separation(&design(&x), &y);
-            assert!(
-                matches!(verdict, Separation::Overlap | Separation::Unsettled),
-                "{k} columns: {verdict:?}"
+            match &verdict {
+                Separation::Separated { diverging, .. } => {
+                    assert!(diverging.contains(&k), "{k} columns: {diverging:?}");
+                }
+                other => panic!("{k} columns: {other:?}"),
+            }
+            check_direction(
+                &x,
+                &y,
+                &verdict,
+                &format!("{k} columns and a separating one"),
             );
         }
     }

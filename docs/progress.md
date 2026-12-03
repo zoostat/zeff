@@ -134,7 +134,11 @@ Step 27 `[function]` (3 December 2026): `cite` (#135 A). `cite()` gives Zeff at 
 
 **For the owner, from step 27.** The printed form of `cite` is a layout and yours to change: a title line, then the references one to a line. Zeff's own reference has no DOI until the archive is linked (#116); the day `CITATION.cff` gains a `doi:` line, `cite()` prints it.
 
-**Next.** Step 28 `[engine]`: the separation check that ends without an answer (#226 A).
+Step 28 `[engine]` (3 December 2026): the separation check that ended without an answer (#226 A). The simplex passes over a column that prices to enter with no row to leave for it; and, beyond the entry, a run that still ends without an answer is made again from weights that differ from row to row, which the theorem allows and which unlocks a design whose columns all balance. Balanced designs of 40, 70 and 100 columns are answered and their separated twins refused; every design answered before is answered as it was. The known issue is resolved. Green on the full routine.
+
+**For the owner, from step 28.** Nothing to decide. One thing to know: the check's second run starts from unequal weights, a choice the mathematics leaves free; it is used only where the first run fails, so no verdict or reported direction of an earlier release changes.
+
+**Next.** Step 29 `[engine]`: a slope of `margins` through a jump (#227).
 
 **For the owner, from step 22a.** The look of a causal graph follows the mock-up you saw on 18 November: the exposure filled blue, the outcome filled dark, a latent variable a dashed ellipse. A diagram that fits the page is not enlarged to fill it. Both are yours to change.
 
