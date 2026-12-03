@@ -160,7 +160,9 @@ Step 43f `[function]` (4 December 2026): the 70 pages of `results`, `stats`, `pu
 
 Step 44a `[engine]` (4 December 2026): the machinery of the index of methods (#211, stage 2) and its first three pages. A method is a Markdown page in `crates/zeff-engine/methods/`, held by tests to its shape, to the registry and to what the engine prints; `zeff help methods` lists the index, `zeff help method <name>` opens one, and the browser crate gives both as JSON. Open decision #315 raised and taken as recommended (the command's two forms; no "since" on a page; two new topics for what 0.10.0 added). Step 44 is split into 44a to 44h.
 
-**Next.** Step 44b `[function]`: the rest of Linear regression (8 methods) and Panel data and fixed effects (5).
+Step 44b `[function]` (4 December 2026): thirteen method pages, the other eight of Linear regression and the five of Panel data and fixed effects; the index holds 16 methods in 2 topics. Each claim a page makes of the engine was run before it was written down.
+
+**Next.** Step 44c `[function]`: Instrumental variables (5), Causal graphs, Binary outcomes and Effects after a fit.
 
 **For the owner, from step 22a.** The look of a causal graph follows the mock-up you saw on 18 November: the exposure filled blue, the outcome filled dark, a latent variable a dashed ellipse. A diagram that fits the page is not enlarged to fill it. Both are yours to change.
 

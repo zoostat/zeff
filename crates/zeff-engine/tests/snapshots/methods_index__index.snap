@@ -2,11 +2,26 @@
 source: crates/zeff-engine/tests/methods_index.rs
 expression: printed
 ---
-Index of methods · Zeff VERSION · 3 methods in 1 topic
+Index of methods · Zeff VERSION · 16 methods in 2 topics
 
 Linear regression
-    Ordinary least squares      reg(y ~ x1 + x2)
-    Robust standard errors      reg(se: robust)
-    Clustered standard errors   reg(cluster:)
+    Ordinary least squares                     reg(y ~ x1 + x2)
+    Robust standard errors                     reg(se: robust)
+    Clustered standard errors                  reg(cluster:)
+    Weighted regression                        reg(weights:, weight_type:)
+    Categories and interactions in a formula   reg(y ~ a * b + g)
+    Wald tests of restrictions                 fit.test(a == b)
+    Comparing nested models                    large.compare(small)
+    Predictions and residuals                  fit.predict(newdata), fit.residuals()
+    Residual plots                             fit.residual_plot()
+    Influential observations                   fit.influence(), fit.influence_plot()
+    Collinearity and VIF                       fit.vif()
+
+Panel data and fixed effects
+    Declaring a panel                          data.panel(unit:, time:)
+    Fixed effects absorbed                     reg(fe:)
+    Lags, leads and differences                lag(x), lead(x), diff(x)
+    Event studies                              reg(y ~ event(time, treat), fe: unit + time)
+    R² within and overall                      fit.r_squared()
 
 `zeff help method "<name>"` opens a method: its example and what the engine printed.

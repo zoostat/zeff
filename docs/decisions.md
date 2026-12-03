@@ -9109,3 +9109,15 @@ Both were found while functions were being written in Zeff, recorded in the regi
 **A slip.** The new test file was first written over `crates/zeff-engine/tests/methods.rs`, which holds the tests of method calls. It was restored from the last commit before anything else was done, both files were run, and the new tests are in `methods_index.rs`.
 
 **Reason.** Open decisions #211 and #315; the checklist of 0.10.0, block I.
+
+## 4 December 2026: release 0.10.0, step 44b — thirteen methods: linear regression and panel data
+
+**What was written.** Linear regression now has eleven methods: the three of step 44a, the seven others the owner drew (weighted regression; categories and interactions in a formula; Wald tests of restrictions; comparing nested models; predictions and residuals; influential observations; collinearity and VIF) and residual plots, which release 0.10.0 added (#315, part 3). Panel data and fixed effects has the five drawn: declaring a panel; fixed effects absorbed; lags, leads and differences; event studies; R² within and overall. The index holds 16 methods in 2 topics.
+
+**How a page is made.** The sentences in the engine's own words, never from another program's documentation; one example on a shipped dataset, its output filled from what the test says the engine printed (`~/dev/handbook/help-revision-tools/fill_methods.py`, beside the tools of the help pages) and then read; and every sentence that says what the engine does run before it stayed. Run for these pages: the three kinds of weight give one coefficient and different standard errors, and frequency weights print the sum of the weights as N; a weight below nought is refused (Z0224); `fitted` and `residuals` are `NA` on the rows a fit left out; a comparison of fits on different rows is refused with the rows each used (Z0416); `test` after a `glm` gives a chi-squared; a lag across a gap in a unit's years is `NA`; `panel` refuses a unit observed twice in one period (Z0601); `base(g, "level")` in a formula. One sentence of a draft was false and did not stay: a formula computes no lag (Z0401), so the page says to compute it with `add` first.
+
+**The one example not on a shipped dataset.** No shipped dataset has a treatment that starts at different times, so the event study runs on the made-up panel of four units that the help page of `event` uses, and the page says that it is made up.
+
+**A bar in a cell.** fixest writes its fixed effects after a bar, and a bar ends a cell of the table; the two cells say it in words, as the help pages of `reg` and `event` do.
+
+**Reason.** Open decisions #211 and #315; the checklist of 0.10.0, block I.
