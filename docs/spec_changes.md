@@ -1442,3 +1442,7 @@ At step 37 of release 0.10.0, applying the owner's decision on open decision #21
 
 At step 38 of release 0.10.0, applying the owner's decision on open decision #218 (27 November 2026, option A, the second move). The row's status becomes `implemented`. Three statistical definitions the decision is silent on (how the groups are made, fitted probabilities that tie, weights) are entered as #312, each taken as recommended and the owner's to overturn. No count changes: the row was added and counted on 27 November.
 
+
+## 3 December 2026 — zeff_open_decisions.md, new entry #313
+
+From the owner's question on how Zemp Lite could be better on larger screens, phones left out, entered at his word "Record and pass on after release of 0.12.0": #313, decided, five ways the size of the screen is put to use (two places side by side on a monitor, presentation mode, panes that give way on a small laptop, touch on a tablet, a place in its own window), each with a Classic switch in a new Screen group of Settings and Adaptive by default, built after Zeff 0.12.0 for Zemp Lite 1.0. No normative text is changed here.
