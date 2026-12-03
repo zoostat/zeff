@@ -309,4 +309,54 @@ pub const PAGES: &[(&str, &str, &str)] = &[
         "covariance-matrix",
         include_str!("../methods/tables-and-association/covariance-matrix.md"),
     ),
+    (
+        "describing-data",
+        "summary-statistics",
+        include_str!("../methods/describing-data/summary-statistics.md"),
+    ),
+    (
+        "describing-data",
+        "quantiles",
+        include_str!("../methods/describing-data/quantiles.md"),
+    ),
+    (
+        "describing-data",
+        "skewness-and-kurtosis",
+        include_str!("../methods/describing-data/skewness-and-kurtosis.md"),
+    ),
+    (
+        "describing-data",
+        "summaries-by-group",
+        include_str!("../methods/describing-data/summaries-by-group.md"),
+    ),
+    (
+        "describing-data",
+        "missing-values-counted",
+        include_str!("../methods/describing-data/missing-values-counted.md"),
+    ),
+    (
+        "measurement-scales",
+        "reliability-of-a-scale",
+        include_str!("../methods/measurement-scales/reliability-of-a-scale.md"),
+    ),
+    (
+        "distributions",
+        "densities-and-probabilities",
+        include_str!("../methods/distributions/densities-and-probabilities.md"),
+    ),
+    (
+        "distributions",
+        "quantiles-of-a-distribution",
+        include_str!("../methods/distributions/quantiles-of-a-distribution.md"),
+    ),
+    (
+        "distributions",
+        "random-draws-with-a-seed",
+        include_str!("../methods/distributions/random-draws-with-a-seed.md"),
+    ),
+    (
+        "distributions",
+        "truncated-and-mixture-distributions",
+        include_str!("../methods/distributions/truncated-and-mixture-distributions.md"),
+    ),
 ];

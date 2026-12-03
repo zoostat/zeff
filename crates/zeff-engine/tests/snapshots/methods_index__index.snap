@@ -2,7 +2,7 @@
 source: crates/zeff-engine/tests/methods_index.rs
 expression: printed
 ---
-Index of methods · Zeff VERSION · 60 methods in 10 topics
+Index of methods · Zeff VERSION · 70 methods in 13 topics
 
 Linear regression
     Ordinary least squares                     reg(y ~ x1 + x2)
@@ -83,5 +83,21 @@ Tables and association
     Fisher's exact test                        fisher_test(a, b)
     Correlation: Pearson, Spearman, Kendall    correlation([a, b, c], method: spearman)
     Covariance matrix                          covariance([a, b, c])
+
+Describing data
+    Summary statistics                         summary([a, b, c])
+    Quantiles (nine definitions)               quantile(x, p: [0.1, 0.5, 0.9])
+    Skewness and kurtosis                      skewness(x), kurtosis(x)
+    Summaries by group                         aggregate(name = stat(x), by: g)
+    Missing values counted                     describe(), n_missing(x)
+
+Measurement scales
+    Reliability of a scale                     reliability([item1..item6], reverse: [item4])
+
+Distributions
+    Densities and probabilities                dist.normal(mean:, sd:).cdf(x), .pdf(x)
+    Quantiles of a distribution                dist.t(df:).quantile(p)
+    Random draws with a seed                   seed(n), dist.normal().draw(n)
+    Truncated and mixture distributions        dist.truncated(d, lower:), dist.mixture(parts, probs:)
 
 `zeff help method "<name>"` opens a method: its example and what the engine printed.

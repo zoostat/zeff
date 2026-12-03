@@ -140,7 +140,9 @@ Step 44d `[function]` (4 December 2026): ten method pages, seven of Means, propo
 
 Step 44j `[function]` (4 December 2026): ten method pages, the five of Analysis of variance and the five of Tables and association; the index holds 60 methods in 10 topics.
 
-**Next.** Step 44e `[function]`: Describing data; Measurement scales; Distributions; Graphics.
+Step 44e `[function]` (4 December 2026): ten method pages, the five of Describing data, the reliability of a scale under the new topic Measurement scales, and the four of Distributions; the index holds 70 methods in 13 topics. Graphics is step 44k.
+
+**Next.** Step 44k `[function]`: Graphics (8).
 
 **For the owner, from step 22a.** The look of a causal graph follows the mock-up you saw on 18 November: the exposure filled blue, the outcome filled dark, a latent variable a dashed ellipse. A diagram that fits the page is not enlarged to fill it. Both are yours to change.
 

@@ -9167,3 +9167,15 @@ Both were found while functions were being written in Zeff, recorded in the regi
 **Run before it was written.** `anova` with `equal_var: true` and with `type: 3`; `p_adjust` by Holm's method and by `bh`, both shown in the page's one example; `chi2_test` with `p:`; a row of `NA` in a one-way table. Of the other programs, said from knowledge and not from a run: R's `anova` of an `lm` gives type 1 and Stata's `anova` type 3; Stata's `correlate` uses the rows complete in every variable; R's `TukeyHSD` and Stata write a comparison the other way round, as the page of `posthoc` already says.
 
 **Reason.** Open decisions #211 and #315; the checklist of 0.10.0, block I.
+
+## 4 December 2026: release 0.10.0, step 44e — ten methods: describing data, a scale's reliability, distributions
+
+**What was written.** Describing data, the five drawn: summary statistics; quantiles (nine definitions); skewness and kurtosis; summaries by group; missing values counted. Measurement scales, the second new topic of #315, with one method: the reliability of a scale. Distributions, the four drawn: densities and probabilities; quantiles of a distribution; random draws with a seed; truncated and mixture distributions. The index holds 70 methods in 13 topics. Graphics, planned with these, is step 44k.
+
+**Two sentences of the drafts that were false and did not stay.** A draft said that `stats:` of `summary` adds the median and the quartiles; it chooses among six columns and those are not among them (Z0402), so the page sends the reader to `quantile`. A draft said that type 6 of the quantile is what Stata uses; Stata's default is type 2, as the page of `bin` already says, and type 6 is its `altdef`.
+
+**Held to R.** The adjusted skewness of the wages, 1.57162, by the formula written out in R (1.5716212); the three quantiles of the page and the 0.9 quantile of type 6 by `quantile`; the 0.975 quantile of Student's t on 20 degrees of freedom, 2.08596, by `pt` run backwards.
+
+**An example with a seed.** The page of random draws sets `seed(42)` in its example, so the five numbers are the same at every build; without it the example would print the note that names the seed chosen, and a different one each time.
+
+**Reason.** Open decisions #211 and #315; the checklist of 0.10.0, block I.

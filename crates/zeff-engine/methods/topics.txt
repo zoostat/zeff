@@ -11,3 +11,6 @@ means-proportions-and-variances | Means, proportions and variances
 rank-based-tests | Rank-based tests
 analysis-of-variance | Analysis of variance
 tables-and-association | Tables and association
+describing-data | Describing data
+measurement-scales | Measurement scales
+distributions | Distributions
