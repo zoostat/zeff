@@ -126,11 +126,13 @@ Step 39 `[function]` (3 December 2026): named values written for a paper (#219 A
 
 **For the owner, from step 39.** A number is written as the engine prints it, six significant digits; to fix the decimals a paper shows, round it in the script before naming it (`round(m, 2)`). A whole number is written without a comma for thousands (`18412`), as Typst needs a number to be. The workflow `typst-trial` on GitHub is started by hand; its measured line will have changed, since its document gained a sentence.
 
-Step 40a `[function]` (3 December 2026): the twelve pages of `results` that read a fit (`summary`, `estimates`, `std_errors`, `p_values`, `ci`, `n_obs`, `coef`, `vcov`, `fit_measures`, `predict`, `residuals`, `fitted`) revised to the contract of 0.8.0 and struck from the list, which holds 53. Step 40 is split into 40a, 40b and 40c in the checklist.
+Step 40a `[function]` (3 December 2026): the twelve pages of `results` that read a fit (`summary`, `estimates`, `std_errors`, `p_values`, `ci`, `n_obs`, `coef`, `vcov`, `fit_measures`, `predict`, `residuals`, `fitted`) revised to the contract of 0.8.0 and struck from the list, which holds 48. Step 40 is split into 40a, 40b and 40c in the checklist.
 
-Step 40b `[function]` (3 December 2026): the six pages of `results` that read a test (`statistic`, `df`, `effect_size`, `h0`, `h1`, `alternative`) revised and struck from the list, which holds 47. Two captions written from expectation were wrong against the engine's output and were corrected before the commit.
+Step 40b `[function]` (3 December 2026): the six pages of `results` that read a test (`statistic`, `df`, `effect_size`, `h0`, `h1`, `alternative`) revised and struck from the list, which holds 42. Two captions written from expectation were wrong against the engine's output and were corrected before the commit.
 
-**Next.** Step 40c `[function]`: the pages of `report`, `export`, `compare`, `test` and `derive`.
+Step 40c `[function]` (3 December 2026): the pages of `report`, `export`, `compare`, `test` and `derive` revised and struck; step 40 is complete, and the list of pages still to revise holds 37 (7 of `regress`, 30 of `plot`). The counts in the commit messages of 40a and 40b, 53 and 47, counted five lines of comment; the true counts were 48 and 42.
+
+**Next.** Step 41 `[function]`: the seven pages of `regress` (`reg`, `r_squared`, `influence`, `vif`, `event`, `interact`, `design`).
 
 **For the owner, from step 22a.** The look of a causal graph follows the mock-up you saw on 18 November: the exposure filled blue, the outcome filled dark, a latent variable a dashed ellipse. A diagram that fits the page is not enlarged to fill it. Both are yours to change.
 

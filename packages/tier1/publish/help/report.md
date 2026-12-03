@@ -3,6 +3,12 @@
 ## Summary
 Publication table of several regressions
 
+## In brief
+- `report([m1, m2])`: several fits side by side, a column for each: estimates with their standard errors under them, then the statistics.
+- `stats:` chooses the statistics under the rule; `digits:` the decimals; `stars: false` leaves the stars out.
+- `labels:` writes text in place of a term's name; `title:` heads the table.
+- A note says where a column cannot be read against the one before it.
+
 ## Description
 Sets several regressions side by side in the layout of a journal table: one column per fit,
 headed `(1)`, `(2)` and so on; each term's estimate with its significance stars and its standard
@@ -30,6 +36,9 @@ and a line under the table says what the column is.
 
 ## Value
 A `Table`, which `export` writes to `.docx` or `.tex`.
+
+## Missing values
+Each column is of the rows its fit used. Where two neighbouring columns were fitted on different rows, a note under the table says how many, and names the variable whose `NA` took them out where that can be read from the calls.
 
 ## Details
 Estimates and standard errors are rounded half to even to `digits:` decimals, three unless
@@ -66,10 +75,38 @@ McFadden's, marked `(McFadden)`, and its AIC and BIC count its coefficients alon
 and `glm` fits may stand in one table. A warning a fit carries, such as fitted probabilities at
 0 or 1 (W1008), is listed under the table with the number of its column.
 
+## A common mistake
+Giving the fits one after the other. They go in one list:
+
+> let wages = dataset(wages)
+> let m1 = wages.reg(log(wage) ~ educ)
+> let m2 = wages.reg(log(wage) ~ educ + exper)
+> report(m1, m2)
+error[Z0401]: `fits` of `report` must be a List<Result>, but this is a RegFit
+  = help: usage: `report(fits, stats: List<n_obs | r_squared | r_squared_within | aic | bic>, digits: Int = 3, stars: Bool = true, labels: Record, title: Str)`
+
+Write `report([m1, m2])`.
+
+## Coming from R or Stata
+| report([m1, m2]) | modelsummary::modelsummary(list(m1, m2)) | esttab m1 m2, after eststo |
+| report([m1, m2], stats: [n_obs, r_squared, aic]) | modelsummary(list(m1, m2), gof_map = c("nobs", "r.squared", "aic")) | esttab m1 m2, stats(N r2 aic) |
+| report([m1, m2], labels: {educ: "Schooling"}) | modelsummary(list(m1, m2), coef_rename = c(educ = "Schooling")) | esttab m1 m2, coeflabels(educ "Schooling") |
+| report([m1, m2]).export("table1.docx") | modelsummary(list(m1, m2), output = "table1.docx") | esttab m1 m2 using table1.rtf |
+
+The stars here mark p-values below 0.05, 0.01 and 0.001, as Stata's `esttab` does; R's
+`modelsummary` prints no stars unless asked.
+
+## Related tasks
+- To write the table to a file, use `export`.
+- To draw the same fits as a figure, use `coef_plot`.
+- To see one fit in full, use `summary`.
+- To test whether one fit improves on another, use `compare`.
+
 ## See also
 export, reg, summary, estimates
 
 ## Examples
+// Two specifications side by side.
 > let wages = dataset(wages)
 > let m1 = wages.reg(log(wage) ~ educ + exper + female)
 > let m2 = wages.reg(log(wage) ~ educ + exper + exper^2 + female, se: robust)
@@ -91,6 +128,8 @@ export, reg, summary, estimates
   R²                0.203       0.210
 
 * p < 0.05, ** p < 0.01, *** p < 0.001
+
+// With fixed effects in the second column: the table says which effects each fit has.
 > let m3 = wages.reg(log(wage) ~ educ + exper + female, fe: industry + year)
 > report([m1, m3])
                       (1)              (2)
@@ -109,7 +148,49 @@ export, reg, summary, estimates
   R²                  0.203   0.178 (within)
 
 * p < 0.05, ** p < 0.01, *** p < 0.001
-> report([m1, m2], stats: [n_obs, r_squared, aic], labels: {educ: "Years of schooling"}, title: "Table 1").export("output/table1.docx")
+
+// The statistics chosen, a term renamed, and a title.
+> report([m1, m2], stats: [n_obs, r_squared, aic], labels: {educ: "Years of schooling"}, title: "Table 1")
+Table 1
+
+                           (1)         (2)
+  (intercept)           1.900***    1.787***
+                       (0.022)     (0.023)
+  Years of schooling    0.076***    0.076***
+                       (0.001)     (0.001)
+  exper                 0.022***    0.042***
+                       (0.000)     (0.002)
+  female               -0.133***   -0.132***
+                       (0.006)     (0.006)
+  exper^2                          -0.001***
+                                   (0.000)
+  ──────────────────────────────────────────
+  SEs                  classical      robust
+  N                       18,179      18,179
+  R²                       0.203       0.210
+  AIC                    21137.5     20968.9
+
+* p < 0.05, ** p < 0.01, *** p < 0.001
+
+// Two decimals and no stars.
+> report(fits: [m1, m2], digits: 2, stars: false)
+                      (1)      (2)
+  (intercept)       1.90     1.79
+                   (0.02)   (0.02)
+  educ              0.08     0.08
+                   (0.00)   (0.00)
+  exper             0.02     0.04
+                   (0.00)   (0.00)
+  female           -0.13    -0.13
+                   (0.01)   (0.01)
+  exper^2                   -0.00066
+                            (0.00005)
+  ───────────────────────────────────
+  SEs           classical      robust
+  N                18,179      18,179
+  R²                0.203       0.210
+
+// A logit beside a probit: the note says their coefficients are on different scales.
 > let lg = wages.glm(union ~ educ + exper + female, family: binomial)
 > let pr = wages.glm(union ~ educ + exper + female, family: binomial, link: probit)
 > report([lg, pr], stats: [n_obs, r_squared, aic])

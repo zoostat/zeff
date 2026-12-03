@@ -3,6 +3,12 @@
 ## Summary
 Write a table, a result, a plot or named values to a file
 
+## In brief
+- `x.export("output/table1.docx")`: a table or a result written to a file, in the format its extension names.
+- A table is written as `.docx`, `.tex` or `.typ`; a plot as `.pdf`, `.svg`, `.png` or `.typ`.
+- `size:` and `notes:` are for a plot: the size of its page, and its notes under it.
+- A record of named values is written as a `.typ` file of definitions for a paper to quote.
+
 ## Description
 Writes a table, a result or a plot to a file under the project folder, in the format the
 extension of the path names. A path with no folder goes to `output/`, which is created as
@@ -46,6 +52,9 @@ before it is named, `round(m, 2)`, to fix how many decimals the paper shows.
 
 ## Value
 Nothing; the file is written.
+
+## Missing values
+Nothing is dropped at the export: the file holds what the table prints or the plot draws, `NA` where the table has `NA`. In a file of named values, `NA` is written `none`.
 
 ## Details
 The Word file is a minimal document holding the title in bold, the table with a rule above and
@@ -98,24 +107,59 @@ In R the same is `ggsave("wage.pdf", width = 89, height = 66, units = "mm")`. R'
 fonts without carrying them, unless the `cairo_pdf` device is asked for, and writes the day
 into the file, so two runs do not give the same bytes. In Stata it is `graph export wage.pdf`.
 
+## A common mistake
+Asking for a format `export` does not write. The extension chooses the format, and a spreadsheet is not one of them:
+
+> let m = dataset(wages).reg(log(wage) ~ educ + exper + female)
+> m.export("output/model.xlsx")
+error[Z0716]: `output/model.xlsx` has an extension Zeff does not write
+  = help: a table is written as `.docx` (Word), `.tex` (LaTeX) or `.typ` (Typst): `output/model.docx`
+
+Write `.docx`, `.tex` or `.typ` for a table. To write the rows of a frame for a spreadsheet, use `save`.
+
+## Coming from R or Stata
+| m.export("table.docx") | modelsummary::modelsummary(m, output = "table.docx") | esttab using table.rtf |
+| m.export("table.tex") | modelsummary::modelsummary(m, output = "table.tex") | esttab using table.tex |
+| p.export("fig.pdf") | ggplot2::ggsave("fig.pdf", p) | graph export fig.pdf |
+| p.export("fig.png", size: [120, 80]) | ggplot2::ggsave("fig.png", p, width = 120, height = 80, units = "mm") | graph export fig.png, width(...) |
+
+Neither R nor Stata has one command for named values; in R they are usually written by
+hand into the text, or computed inside the document.
+
+## Related tasks
+- To set several fits in one table before writing it, use `report`.
+- To write the rows of a frame as data, use `save`.
+- To build the figure that is written, use `plot`.
+- To write the references of a result as a bibliography file, use `cite`.
+
 ## See also
 report, describe, summary, plot, points
 
 ## Examples
-> let wages = import("data/wages.csv")
-note: data/wages.csv read as CSV: 3 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
-> wages.describe().export("output/wages.docx")
-> wages.describe().export("wages.tex")
+// The summary table of a regression, for Word, LaTeX and Typst.
 > let m = dataset(wages).reg(log(wage) ~ educ + exper + female)
 > m.export("output/model.docx")
-> m.test(educ == exper).export("output/test.tex")
+> m.export("output/model.tex")
 > m.export("output/model.typ")
+
+// The result of a test, and a table of descriptions; a path with no folder goes to `output/`.
+> m.test(educ == exper).export("output/test.tex")
+> dataset(wages).describe().export("wages.docx")
+
+// A plot as a figure, in each of its formats.
 > let p = dataset(wages).plot(x: educ, y: wage, color: union).points(alpha: 0.3)
-note: 211 rows with NA in educ or wage dropped (line 8)
 > p.export("output/wage.pdf")
 > p.export("output/wage.svg")
 > p.export("output/wage.png")
 > p.export("output/wage.typ")
+note: 211 rows with NA in educ or wage dropped (line 7)
+
+// The size of the page, by a word or in millimetres, and the notes of the plot under it.
 > p.export("wage_wide.pdf", size: two_column, notes: true)
 > p.export("output/wage_own.png", size: [120, 80])
+
+// Named values for a paper to quote.
 > export({return_to_schooling: m.coef(educ), rows: m.n_obs()}, "output/numbers.typ")
+
+// `path:` written by name.
+> m.export(path: "output/model_again.docx")

@@ -8890,7 +8890,7 @@ Both were found while functions were being written in Zeff, recorded in the regi
 
 **Split.** Step 40 (the 23 pages of `results`) is taken in the three parts the checklist names, 40a to 40c, each struck and committed by itself.
 
-**What was done.** `summary`, `estimates`, `std_errors`, `p_values`, `ci`, `n_obs`, `coef`, `vcov`, `fit_measures`, `predict`, `residuals` and `fitted` brought to the contract of 0.8.0 by the method of step 22a of that release: In brief; Missing values; a common mistake that the engine refuses, with its real message; the table of R and Stata; Related tasks; every example captioned and on the shipped wages, every option written by name in some example, the outputs filled from what the engine prints. Their twelve lines are struck from `unrevised.txt`, which holds 53. The specification of the pages is `~/dev/handbook/help-revision-tools/pages_r.py`.
+**What was done.** `summary`, `estimates`, `std_errors`, `p_values`, `ci`, `n_obs`, `coef`, `vcov`, `fit_measures`, `predict`, `residuals` and `fitted` brought to the contract of 0.8.0 by the method of step 22a of that release: In brief; Missing values; a common mistake that the engine refuses, with its real message; the table of R and Stata; Related tasks; every example captioned and on the shipped wages, every option written by name in some example, the outputs filled from what the engine prints. Their twelve lines are struck from `unrevised.txt`, which holds 48. The specification of the pages is `~/dev/handbook/help-revision-tools/pages_r.py`.
 
 **Said of R and Stata only what is certain** (the own-words rule and #216 part 2). Three places where a difference is stated because a reader would otherwise be misled: R's `residuals` of a `glm` gives deviance residuals by default and Zeff the response residual; R's `predict` of a `glm` gives the linear predictor by default and Zeff the probability; Stata computes the Pearson and deviance residuals of a logit by pattern of the regressors. Where a Stata form depends on how a category is numbered, the page says so and gives no number.
 
@@ -8898,11 +8898,21 @@ Both were found while functions were being written in Zeff, recorded in the regi
 
 ## 3 December 2026: release 0.10.0, step 40b — the six pages of `results` that read a test
 
-**What was done.** `statistic`, `df`, `effect_size`, `h0`, `h1` and `alternative` brought to the contract of 0.8.0 by the same method as step 40a, and struck from `unrevised.txt`, which holds 47. The specification is `~/dev/handbook/help-revision-tools/pages_s.py`.
+**What was done.** `statistic`, `df`, `effect_size`, `h0`, `h1` and `alternative` brought to the contract of 0.8.0 by the same method as step 40a, and struck from `unrevised.txt`, which holds 42. The specification is `~/dev/handbook/help-revision-tools/pages_s.py`.
 
 **Captions read against the output.** Two captions I had written from expectation were wrong once the engine filled the examples, and were corrected before the commit: a chi-squared test prints no effect size (the value is `NA`, which the example now shows as such, and the page no longer speaks of Cramér's V), and the two-group t test of the example has whole degrees of freedom. One caption of step 40a (`n_obs`) said less than the truth and is reworded. The rule for the remaining pages: a caption is written, or read again, after the output is in.
 
 **R and Stata.** The rows for one term of an analysis of variance are left out of the tables of `statistic` and `df`: the R form depends on the type of sums of squares and on how R pads the names of its rows, and I could not state one form that is certain.
+
+**Reason.** Open decision #103; the checklist of 0.10.0, block H.
+
+## 3 December 2026: release 0.10.0, step 40c — the pages of `report`, `export`, `compare`, `test` and `derive`
+
+**What was done.** The last five of the 23 pages of step 40, brought to the contract of 0.8.0 and struck from `unrevised.txt`, which holds 37: 7 of `regress` (step 41) and 30 of `plot` (step 42). (The counts first written at steps 40a and 40b, 53 and 47, and in their commit messages, included the five lines of comment at the head of the file; the true counts were 48 and 42, and are corrected here and in `docs/progress.md`. The commit messages stand, since history is not rewritten.) The specifications are `pages_t.py` (the four of `results`) and `pages_u.py` (`report`, in `publish`) in `~/dev/handbook/help-revision-tools/`.
+
+**Examples that print nothing.** An `export` writes a file and prints nothing, so the examples of its page have their statements and no output; the contract accepts that, the page having other examples that print (the note of a plot's dropped rows). The revision tool writes a placeholder for an empty output, which is taken out by hand; the specification says so at its head.
+
+**Claims checked against the engine before they were written:** `compare` refuses two fits on different rows (Z0416) and fits of different outcomes; `report` prints the row of fixed effects and the note of #188 for a logit beside a probit; `test` refuses an inequality (Z0415) and `derive` a quantity without a name (Z0406). Of R and Stata the pages give `modelsummary`, `esttab`, `car::linearHypothesis`, `car::deltaMethod`, `nlcom`, `lrtest` and `anova` by their own arguments, and the one difference a reader needs: where each puts its stars.
 
 **Reason.** Open decision #103; the checklist of 0.10.0, block H.
 
