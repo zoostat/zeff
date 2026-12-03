@@ -845,13 +845,14 @@ fn a_page_with_one_form_and_no_diagnostic_needs_neither_in_brief_nor_a_mistake()
 }
 
 #[test]
-fn the_list_of_unrevised_pages_names_registered_pages_written_before_0_8_0() {
-    // Every line names a package and a function, none twice; the registry refuses a stale line
-    // and a listed function of 0.8.0 or later (checked where the registry is built).
+fn the_list_of_unrevised_pages_is_empty_at_0_10_0() {
+    // The last pages written before 0.8.0 were revised at release 0.10.0, step 42e, so the list
+    // holds no name and none may come back: every page is held to the contract in full. What a
+    // line would have to be is still checked, should the list be read before it is removed.
     let pages = zeff_registry::unrevised_pages();
     assert!(
-        !pages.is_empty(),
-        "pages remain to be revised before 0.10.0"
+        pages.is_empty(),
+        "every page was revised by 0.10.0, and none may be listed again: {pages:?}"
     );
     let mut seen = pages.clone();
     seen.sort_unstable();

@@ -8991,3 +8991,17 @@ Both were found while functions were being written in Zeff, recorded in the regi
 **A design question found and recorded, not settled: #314.** `facet(by: wage)`, tried as a candidate mistake, is no error: it draws a panel for each of thousands of values, and on all the years of the wages ran for minutes (1,273 panels take about two seconds, 104 take none, so the time grows faster than the panels). Recorded as open decision #314 with a recommendation (refuse above 200 panels) and a deadline of 0.11.0; not taken, since no step of this release depends on it. The trial run held the processor and stretched the routine of step 42f to 16.8 minutes; it was stopped.
 
 **Reason.** Open decision #103; the checklist of 0.10.0, block H.
+
+## 3 December 2026: release 0.10.0, step 42e — the pages of `labels`, `legend`, `theme` and `annotate`
+
+**What was done.** The four pages brought to the contract of 0.8.0 and struck. The list of pages not yet revised (`kernel/zeff-registry/unrevised.txt`) now holds its five lines of comment and no name: every help page of the engine is held to the contract in full. The examples are on the shipped wages, one plot bound to a name and then given its words, its legend or its theme, so that each example shows one thing; `annotate` names two lines where they run, which is the use the page describes. The specifications are in `~/dev/handbook/help-revision-tools/pages_zb.py`.
+
+**Nothing to hold to R.** These four set words, places and sizes and compute nothing. The examples were read by eye against their figures instead: the title, subtitle and caption in their places; the names at the ends of the two lines under `legend(direct)`; the two annotations clear of the lines they name. The figures are in the scratch folder of the session and were not kept.
+
+**The mistakes chosen.** For `labels`, the option written `colour:`, which the engine answers with "did you mean `color:`?"; the owner's documents use British spelling and the language's words do not, so it is the slip most likely to be made. For `legend`, a legend asked for at the left. For `theme`, a base size below 9 points. For `annotate`, a number for a place on an axis of categories, on a small frame so that no note comes before the error.
+
+**A test turned about.** A test of the registry held that the list of old pages was not empty, with the words "pages remain to be revised before 0.10.0". The list is empty now, so the test says the opposite and is stricter for it: the list holds no name, and none may be listed again. The list, the test and the staged check go at step 43.
+
+**Stata's schemes.** The table of `theme` names the nearest scheme of Stata for each theme (`s1mono`, `plotplain`, `s1color`) and says that they are the nearest and not the same drawings. Written from knowledge of the schemes, not from a run.
+
+**Reason.** Open decision #103; the checklist of 0.10.0, block H.

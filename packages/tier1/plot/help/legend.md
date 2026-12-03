@@ -3,6 +3,12 @@
 ## Summary
 Where the legends of a plot stand
 
+## In brief
+- `p.legend(top)`: the legends above the panel; `bottom`, under it; `right`, the default, beside it.
+- `p.legend(none)`: no legend.
+- `p.legend(direct)`: the name of each line written at its end, in the colour of the line, in the place of a legend.
+- The titles of the legends are set by `labels`, and their colours by `scale`.
+
 ## Description
 A plot has a legend for each variable it shows by colour, fill, size, shape or type of line:
 the title of the variable, and a key for each category or for each of a few values, or a bar
@@ -33,6 +39,9 @@ ends are written one by one with `text()`.
 ## Value
 The `Plot` with its legends placed. The plot given is not changed. What a later `legend` says
 takes the place of what an earlier one said.
+
+## Missing values
+`legend` says where the legends stand and reads no data, so missing values do not matter to it.
 
 ## Details
 At the right. The legends stand one under the other from the top of the panel, each with its
@@ -70,51 +79,128 @@ by `scale`.
 The printed plot says where the legends stand, on its last line, when that is not at the
 right.
 
+## A common mistake
+Asking for a legend at the left. The legends stand at the right of the panel, above it or under it:
+
+> dataset(wages).plot(x: industry, fill: union).bars().legend(left)
+error[Z0402]: `left` is not one of the allowed words
+
+Write `legend(top)` or `legend(bottom)` to give the panel the whole width of the page.
+
+## Coming from R or Stata
+| p.legend(top) | theme(legend.position = "top") | legend(position(12)) |
+| p.legend(bottom) | theme(legend.position = "bottom") | legend(position(6)) |
+| p.legend(none) | theme(legend.position = "none") | legend(off) |
+| p.legend(direct) | the packages directlabels or geomtextpath | text() written for each line |
+
+Stata places a legend by the hours of a clock, 12 above and 6 under the plot.
+
+## Related tasks
+- To give a legend its title, use `labels`.
+- To choose the colours and the shapes of the keys, use `scale`.
+- To name a line by a text written in the script, use `annotate`.
+- To give the figure its width on the page, use `export`.
+
 ## See also
 scale, plot, points, lines, export
 
 ## Examples
-> let d = frame(dose = [1, 2, 3, 4], change = [0.4, 1.1, 2.3, 2.9], arm = ["a", "b", "a", "b"])
-> d.plot(x: dose, y: change, color: arm).points().legend(top)
-plot · d · change against dose
+// The legend above the panel, which leaves the panel the whole width of the page.
+> let w = dataset(wages).where(year == 2019)
+> let p = w.plot(x: educ, y: wage, color: union).points(alpha: 0.4)
+> p.legend(top)
+note: 26 rows with NA in educ or wage dropped (line 2)
+plot · w · wage against educ
 
-  axis   title    scale    limits           breaks
-  x      dose     linear   0.85 to 4.15     1, 1.5, 2, 2.5, 3, 3.5, 4
-  y      change   linear   0.275 to 3.025   0.5, 1, 1.5, 2, 2.5, 3
+  axis   title                scale    limits              breaks
+  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
 
-  aesthetic   title   scale      values   shown as
-  color       arm     category   a, b     orange, sky blue
+  aesthetic   title          scale      values    shown as
+  color       Union member   category   no, yes   orange, sky blue
 
   layer   mark     data   marks   settings
-      1   points   d          4   size 4.5, alpha 1
+      1   points   w      1,492   size 4.5, alpha 0.4
 
 legend: above the panel
-> d.plot(x: dose, y: change, color: arm).points().legend(none)
-plot · d · change against dose
 
-  axis   title    scale    limits           breaks
-  x      dose     linear   0.85 to 4.15     1, 1.5, 2, 2.5, 3, 3.5, 4
-  y      change   linear   0.275 to 3.025   0.5, 1, 1.5, 2, 2.5, 3
+// Under the panel, with the option written by its name.
+> p.legend(position: bottom)
+plot · w · wage against educ
 
-  aesthetic   title   scale      values   shown as
-  color       arm     category   a, b     orange, sky blue
+  axis   title                scale    limits              breaks
+  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+
+  aesthetic   title          scale      values    shown as
+  color       Union member   category   no, yes   orange, sky blue
 
   layer   mark     data   marks   settings
-      1   points   d          4   size 4.5, alpha 1
+      1   points   w      1,492   size 4.5, alpha 0.4
+
+legend: under the panel
+
+// No legend.
+> p.legend(none)
+plot · w · wage against educ
+
+  axis   title                scale    limits              breaks
+  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+
+  aesthetic   title          scale      values    shown as
+  color       Union member   category   no, yes   orange, sky blue
+
+  layer   mark     data   marks   settings
+      1   points   w      1,492   size 4.5, alpha 0.4
 
 legend: not drawn
-> let t = frame(week = [1, 2, 3, 1, 2, 3], weight = [5.0, 5.6, 6.1, 5.1, 5.3, 5.4], diet = ["new", "new", "new", "usual", "usual", "usual"])
-> t.plot(x: week, y: weight, color: diet).lines().legend(direct)
-plot · t · weight against week
 
-  axis   title    scale    limits           breaks
-  x      week     linear   0.9 to 3.1       1, 1.5, 2, 2.5, 3
-  y      weight   linear   4.945 to 6.155   5, 5.2, 5.4, 5.6, 5.8, 6
+// The default written out.
+> p.legend(right)
+plot · w · wage against educ
 
-  aesthetic   title   scale      values       shown as
-  color       diet    category   new, usual   orange, sky blue
+  axis   title                scale    limits              breaks
+  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+
+  aesthetic   title          scale      values    shown as
+  color       Union member   category   no, yes   orange, sky blue
+
+  layer   mark     data   marks   settings
+      1   points   w      1,492   size 4.5, alpha 0.4
+
+// The name of each line at its end, in its colour, in the place of a legend.
+> let u = dataset(wages).aggregate(wage = mean(wage), by: [year, union])
+> u.plot(x: year, y: wage, color: union).lines().legend(direct)
+warning[W0201]: 211 rows with NA in wage were skipped (line 7)
+note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 7)
+plot · u · wage against year
+
+  axis   title           scale    limits               breaks
+  x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
+  y      wage            linear   21.131 to 37.1199    25, 30, 35
+
+  aesthetic   title          scale      values    shown as
+  color       Union member   category   no, yes   orange, sky blue
 
   layer   mark    data   marks   settings
-      1   lines   t          6   width 1, 2 lines
+      1   lines   u         24   width 1, 2 lines
 
 legend: the name of each line at its end
+
+// `direct` is for lines: on a plot of points the legend stays at the right, and the plot says so.
+> p.legend(direct)
+plot · w · wage against educ
+
+  axis   title                scale    limits              breaks
+  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+
+  aesthetic   title          scale      values    shown as
+  color       Union member   category   no, yes   orange, sky blue
+
+  layer   mark     data   marks   settings
+      1   points   w      1,492   size 4.5, alpha 0.4
+
+legend: at the right, since no layer of lines is coloured by categories (`direct`)

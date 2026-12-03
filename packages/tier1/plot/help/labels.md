@@ -3,6 +3,12 @@
 ## Summary
 The title of a plot and the titles of its axes and legend
 
+## In brief
+- `p.labels(title: "...")`: the words of a plot: its title, a subtitle under it and a caption under the figure.
+- `x:` and `y:` are the titles of the two axes, in the place of the labels of their variables.
+- `color:`, `fill:`, `size:` and `shape:` are the titles of the legends.
+- An empty text, `""`, leaves a title out.
+
 ## Description
 Gives a plot its words. Without `labels` a plot has no title, and each axis and each legend
 is titled by the label of its variable, or by the name of the variable where it has no label.
@@ -37,6 +43,9 @@ The `Plot` with its words set. The plot given is not changed. What a later `labe
 one of the nine takes the place of what an earlier one said of it, and leaves the others as
 they were.
 
+## Missing values
+`labels` sets words and reads no data, so missing values do not matter to it: the rows with `NA` are left out by the layers, as without it.
+
 ## Details
 Titles of axes. An axis is titled by the label of its variable, which `label` of the `data`
 package sets and many files bring with them, so a frame whose variables are well labelled
@@ -67,51 +76,109 @@ text of a figure is smaller than 8 points.
 The printed plot shows the titles of the axes and of the legend in their rows, and the
 title, the subtitle and the caption on its last lines.
 
+## A common mistake
+Writing the option with the British spelling. The words of the language are spelt one way, `color`:
+
+> dataset(wages).plot(x: industry, fill: union).bars().labels(colour: "Member of a union")
+error[Z0404]: `labels` has no argument called `colour`
+  = help: did you mean `color:`?
+
+Write `color:` for the legend of colours; on this plot, which fills its bars, the legend is that of `fill:`.
+
+## Coming from R or Stata
+| p.labels(title: "T", subtitle: "S") | labs(title = "T", subtitle = "S") | title("T") subtitle("S") |
+| p.labels(x: "A", y: "B") | labs(x = "A", y = "B") | xtitle("A") ytitle("B") |
+| p.labels(color: "G") | labs(colour = "G") | legend(title("G")) |
+| p.labels(caption: "Source: ...") | labs(caption = "Source: ...") | note("Source: ...") |
+| p.labels(x: "") | labs(x = NULL) | xtitle("") |
+
+ggplot2 takes both spellings, `colour` and `color`; here the option is `color:`.
+
+## Related tasks
+- To write a few words at a place inside the panel, use `annotate`.
+- To say where the legends stand, or leave them out, use `legend`.
+- To change the size of the type, use `theme`.
+- To give the codes of a variable labels that every plot and table then shows, use `label`.
+
 ## See also
 plot, legend, scale, export
 
 ## Examples
-> let d = frame(dose = [1, 2, 3, 4], change = [0.4, 1.1, 2.3, 2.9], arm = ["a", "b", "a", "b"])
-> let p = d.plot(x: dose, y: change, color: arm).points()
-> p.labels(title: "Change by dose", y: "Change in score", color: "Arm of the trial")
-plot · d · change against dose
+// A title, a line under it, and a caption under the figure.
+> let w = dataset(wages).where(year == 2019)
+> let p = w.plot(x: educ, y: wage, color: union).points(alpha: 0.4)
+> p.labels(title: "Wages and schooling", subtitle: "Hourly wages of 2019", caption: "Source: the wages data shipped with Zeff.")
+note: 26 rows with NA in educ or wage dropped (line 2)
+plot · w · wage against educ
 
-  axis   title             scale    limits           breaks
-  x      dose              linear   0.85 to 4.15     1, 1.5, 2, 2.5, 3, 3.5, 4
-  y      Change in score   linear   0.275 to 3.025   0.5, 1, 1.5, 2, 2.5, 3
+  axis   title                scale    limits              breaks
+  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
 
-  aesthetic   title              scale      values   shown as
-  color       Arm of the trial   category   a, b     orange, sky blue
-
-  layer   mark     data   marks   settings
-      1   points   d          4   size 4.5, alpha 1
-
-title: Change by dose
-> p.labels(x: "", caption: "Four patients, two in each arm.")
-plot · d · change against dose
-
-  axis   title    scale    limits           breaks
-  x               linear   0.85 to 4.15     1, 1.5, 2, 2.5, 3, 3.5, 4
-  y      change   linear   0.275 to 3.025   0.5, 1, 1.5, 2, 2.5, 3
-
-  aesthetic   title   scale      values   shown as
-  color       arm     category   a, b     orange, sky blue
+  aesthetic   title          scale      values    shown as
+  color       Union member   category   no, yes   orange, sky blue
 
   layer   mark     data   marks   settings
-      1   points   d          4   size 4.5, alpha 1
+      1   points   w      1,492   size 4.5, alpha 0.4
 
-caption: Four patients, two in each arm.
-> let w = frame(dose = [1, 2, 3, 4], change = [0.4, 1.1, 2.3, 2.9], arm = ["a", "b", "a", "b"], weight = [60, 72, 81, 95])
-> w.plot(x: dose, y: change, size: weight, shape: arm).points().labels(size: "Body weight, kg", shape: "Arm of the trial")
-plot · w · change against dose
+title: Wages and schooling
+subtitle: Hourly wages of 2019
+caption: Source: the wages data shipped with Zeff.
 
-  axis   title    scale    limits           breaks
-  x      dose     linear   0.85 to 4.15     1, 1.5, 2, 2.5, 3, 3.5, 4
-  y      change   linear   0.275 to 3.025   0.5, 1, 1.5, 2, 2.5, 3
+// The titles of the two axes and of the legend of colour, in the place of the labels of the variables.
+> p.labels(x: "Years of schooling completed", y: "Wage for an hour", color: "Member of a union")
+plot · w · wage against educ
 
-  aesthetic   title              scale      values    shown as
-  size        Body weight, kg    sqrt       0 to 95   by area, up to 18 across
-  shape       Arm of the trial   category   a, b      circle, triangle
+  axis   title                          scale    limits              breaks
+  x      Years of schooling completed   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
+  y      Wage for an hour               linear   0.4615 to 109.549   20, 40, 60, 80, 100
+
+  aesthetic   title               scale      values    shown as
+  color       Member of a union   category   no, yes   orange, sky blue
 
   layer   mark     data   marks   settings
-      1   points   w          4   size by weight, shape by arm, alpha 1
+      1   points   w      1,492   size 4.5, alpha 0.4
+
+// An empty text leaves a title out.
+> p.labels(x: "", y: "")
+plot · w · wage against educ
+
+  axis   title   scale    limits              breaks
+  x              linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
+  y              linear   0.4615 to 109.549   20, 40, 60, 80, 100
+
+  aesthetic   title          scale      values    shown as
+  color       Union member   category   no, yes   orange, sky blue
+
+  layer   mark     data   marks   settings
+      1   points   w      1,492   size 4.5, alpha 0.4
+
+// The titles of the legends of size and of shape.
+> w.plot(x: educ, y: wage, size: hours, shape: female).points(alpha: 0.3).labels(size: "Hours in a week", shape: "Sex of the worker")
+plot · w · wage against educ
+
+  axis   title                scale    limits              breaks
+  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+
+  aesthetic   title               scale      values         shown as
+  size        Hours in a week     sqrt       0 to 62.6      by area, up to 18 across
+  shape       Sex of the worker   category   male, female   circle, triangle
+
+  layer   mark     data   marks   settings
+      1   points   w      1,489   size by hours, shape by female, alpha 0.3
+note: 29 rows with NA in educ, wage or hours dropped (line 6)
+
+// The title of the legend of fills, and of an axis of counts.
+> w.plot(x: industry, fill: union).bars().labels(fill: "Member of a union", y: "Workers")
+plot · w · industry
+
+  axis   title      scale      limits           breaks
+  x      Industry   category   0.4 to 12.6      Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
+  y      Workers    linear     -11.8 to 247.8   0, 50, 100, 150, 200
+
+  aesthetic   title               scale      values    shown as
+  fill        Member of a union   category   no, yes   orange, sky blue
+
+  layer   mark   data   marks   settings
+      1   bars   w         24   width 0.9, alpha 1
