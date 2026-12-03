@@ -126,43 +126,15 @@ Step 39 `[function]` (3 December 2026): named values written for a paper (#219 A
 
 **For the owner, from step 39.** A number is written as the engine prints it, six significant digits; to fix the decimals a paper shows, round it in the script before naming it (`round(m, 2)`). A whole number is written without a comma for thousands (`18412`), as Typst needs a number to be. The workflow `typst-trial` on GitHub is started by hand; its measured line will have changed, since its document gained a sentence.
 
-Step 40a `[function]` (3 December 2026): the twelve pages of `results` that read a fit (`summary`, `estimates`, `std_errors`, `p_values`, `ci`, `n_obs`, `coef`, `vcov`, `fit_measures`, `predict`, `residuals`, `fitted`) revised to the contract of 0.8.0 and struck from the list, which holds 48. Step 40 is split into 40a, 40b and 40c in the checklist.
-
-Step 40b `[function]` (3 December 2026): the six pages of `results` that read a test (`statistic`, `df`, `effect_size`, `h0`, `h1`, `alternative`) revised and struck from the list, which holds 42. Two captions written from expectation were wrong against the engine's output and were corrected before the commit.
-
-Step 40c `[function]` (3 December 2026): the pages of `report`, `export`, `compare`, `test` and `derive` revised and struck; step 40 is complete, and the list of pages still to revise holds 37 (7 of `regress`, 30 of `plot`). The counts in the commit messages of 40a and 40b, 53 and 47, counted five lines of comment; the true counts were 48 and 42.
-
-Step 41 `[function]` (3 December 2026): the seven pages of `regress` (`reg`, `r_squared`, `influence`, `vif`, `event`, `interact`, `design`) revised and struck; the list holds the 30 pages of `plot`.
-
-Step 42a `[function]` (3 December 2026): the pages of `plot` (of a frame and of a fit), `scatter`, `line`, `bar`, `qq_plot` and `heatmap` revised and struck; the list holds 24. Step 42 is split into 42a to 42e in the checklist. Found and not yet mended: the examples test checks the common mistake of only one of two pages that share a name; to be mended at step 43.
-
-Step 42b `[function]` (3 December 2026): the six pages of `histogram`, `boxplot` and `density` (each a layer of a plot and a shorthand of a frame) revised and struck; the list holds 21. The numbers the examples print agree with R's (`nclass.FD`, `nclass.scott`, `nclass.Sturges`, `boxplot.stats`, `bw.nrd0`). Two sentences about Stata's `kdensity` on the page of `density` were corrected from Stata's manual. The twelve layers left are taken in two parts, 42c and 42f.
-
-Step 42c `[function]` (3 December 2026): the pages of `points`, `lines`, `step`, `bars`, `area` and `ribbon` revised and struck; the list holds 15. A false sentence of step 42a on the page of `line` is corrected: a row with no value of `y` breaks the line, it is not bridged.
-
-Step 42f `[function]` (3 December 2026): the pages of `text`, `tile`, `rug`, `hline`, `vline` and `errorbars` revised and struck; the list holds 9. Every layer of `plot` is now under the contract.
-
-Step 42d `[function]` (3 December 2026): the pages of `scale_x`, `scale_y`, `scale`, `coord` and `facet` revised and struck; the list holds 4. Open decision #314 raised and not taken: a plot parted by a variable with thousands of values is drawn, slowly; recommended, a refusal above 200 panels; due 0.11.0.
-
-Step 42e `[function]` (3 December 2026): the pages of `labels`, `legend`, `theme` and `annotate` revised and struck. The list of old pages is empty: every help page is held to the contract of 0.8.0 in full.
-
-Step 43a `[engine]` (3 December 2026): the list of old pages and its check removed from the registry, which now holds every page to the contract in full; the examples test runs the common mistake of each of two pages that share a name, and reports a warning of the check drawn inside an example. Section 9.1 of the Engine Specification put in the past tense (logged). Step 43 is split into 43a to 43f.
-
-Step 43b `[function]` (3 December 2026): the 36 pages of `plot` read against the contract and the foreign-name rule; three sentences found that named a function of ggplot2 without saying whose it is, on the pages of `plot`, `scale_x` and `scale_y`, and mended.
-
-Step 43c `[function]` (3 December 2026): the 68 pages of `core` read; eight found wanting and mended, among them the common mistake of `n_missing`, which showed another error than the one its sentence describes.
-
-Step 43d `[function]` (4 December 2026): the 48 pages of `data` read; nineteen mended, most for a function of dplyr, tidyr or Stata named without its program, and two for a statement the engine contradicts (`tabulate`, `max` and `min` of dates).
-
-Step 43e `[function]` (4 December 2026): the 52 pages of `dist`, `text` and `time` read; fifteen mended, among them three statements about R or the engine that a run contradicted (`n_chars`, `format`, `second`).
-
-Step 43f `[function]` (4 December 2026): the 70 pages of `results`, `stats`, `publish`, `datasets`, `regress`, `glm`, `measure` and `identify` read; twenty-six mended, eight of them for a statement or a caption that the engine's own output contradicts. Step 43 and block H are done: 274 pages read, 72 mended, every page under the contract in full.
+Steps 40a to 43f `[function]`, with 43a `[engine]` (3 and 4 December 2026), block H: the last 61 pages written before 0.8.0 revised to the help contract, in eleven steps (`results` and `report`, 23; `regress`, 7; `plot`, 31), each example on the shipped data and each number held to R where there is one to hold. The list of pages not yet revised emptied at 42e and was removed with its check at 43a, where the examples test was also mended: each of two pages that share a name has its own common mistake run, and a warning of the check inside an example is reported. Then the whole read (43b to 43f): all 274 pages against the contract and the rule that another program's function is named with its program, by four helpers at once and every finding checked before a page was altered; 72 pages mended, about twenty of them for a statement, a caption or a mistake that the engine's own output contradicts. Open decision #314 raised at 42d and not taken: a plot parted by a variable with thousands of values is drawn, slowly; recommended, a refusal above 200 panels; due 0.11.0. The detail of each step is in `docs/decisions.md`.
 
 Step 44a `[engine]` (4 December 2026): the machinery of the index of methods (#211, stage 2) and its first three pages. A method is a Markdown page in `crates/zeff-engine/methods/`, held by tests to its shape, to the registry and to what the engine prints; `zeff help methods` lists the index, `zeff help method <name>` opens one, and the browser crate gives both as JSON. Open decision #315 raised and taken as recommended (the command's two forms; no "since" on a page; two new topics for what 0.10.0 added). Step 44 is split into 44a to 44h.
 
 Step 44b `[function]` (4 December 2026): thirteen method pages, the other eight of Linear regression and the five of Panel data and fixed effects; the index holds 16 methods in 2 topics. Each claim a page makes of the engine was run before it was written down.
 
-**Next.** Step 44c `[function]`: Instrumental variables (5), Causal graphs, Binary outcomes and Effects after a fit.
+Step 44c `[function]` (4 December 2026): twelve method pages, the five of Instrumental variables and seven of the new topic Causal graphs; the index holds 28 methods in 4 topics. Binary outcomes and Effects after a fit, first planned with them, are step 44i.
+
+**Next.** Step 44i `[function]`: Binary outcomes and Effects after a fit.
 
 **For the owner, from step 22a.** The look of a causal graph follows the mock-up you saw on 18 November: the exposure filled blue, the outcome filled dark, a latent variable a dashed ellipse. A diagram that fits the page is not enlarged to fill it. Both are yours to change.
 

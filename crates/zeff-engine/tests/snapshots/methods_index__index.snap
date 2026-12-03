@@ -2,7 +2,7 @@
 source: crates/zeff-engine/tests/methods_index.rs
 expression: printed
 ---
-Index of methods · Zeff VERSION · 16 methods in 2 topics
+Index of methods · Zeff VERSION · 28 methods in 4 topics
 
 Linear regression
     Ordinary least squares                     reg(y ~ x1 + x2)
@@ -23,5 +23,21 @@ Panel data and fixed effects
     Lags, leads and differences                lag(x), lead(x), diff(x)
     Event studies                              reg(y ~ event(time, treat), fe: unit + time)
     R² within and overall                      fit.r_squared()
+
+Instrumental variables
+    Two-stage least squares                    ivreg(y ~ x, instruments: x ~ z)
+    First-stage strength                       iv.first_stage()
+    Tests robust to weak instruments           iv.ar_test()
+    Over-identification test                   iv.first_stage()
+    Endogeneity test                           iv.first_stage()
+
+Causal graphs
+    Writing a causal graph                     dag { a -> b -> c }
+    Adjustment sets                            g.adjustment_sets(exposure:, outcome:)
+    Instruments from a graph                   g.instruments(exposure:, outcome:)
+    Testing what a graph implies               g.implied_independencies(data:)
+    Checking a fit against a graph             fit.check(g, exposure:)
+    Checking an instrument against a graph     iv.exclusion_check(g, instrument:)
+    Drawing a causal graph                     g.plot(exposure:, outcome:)
 
 `zeff help method "<name>"` opens a method: its example and what the engine printed.

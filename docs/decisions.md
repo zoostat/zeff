@@ -9121,3 +9121,19 @@ Both were found while functions were being written in Zeff, recorded in the regi
 **A bar in a cell.** fixest writes its fixed effects after a bar, and a bar ends a cell of the table; the two cells say it in words, as the help pages of `reg` and `event` do.
 
 **Reason.** Open decisions #211 and #315; the checklist of 0.10.0, block I.
+
+## 4 December 2026: release 0.10.0, step 44c — twelve methods: instrumental variables and causal graphs
+
+**What was written.** Instrumental variables, the five the owner drew: two-stage least squares; first-stage strength; tests robust to weak instruments; the over-identification test; the endogeneity test. Causal graphs, the new topic of #315, seven: writing a causal graph; adjustment sets; instruments from a graph; testing what a graph implies; checking a fit against a graph; checking an instrument against a graph; drawing a causal graph. The index holds 28 methods in 4 topics. Every example is on the shipped staff of the training study.
+
+**Split.** Step 44c was to hold four topics, about twenty-four methods. Twelve is what one step carries with each claim run, so Binary outcomes and Effects after a fit are step 44i, taken next.
+
+**Three methods, one call.** First-stage strength, the over-identification test and the endogeneity test are three questions an analyst asks and one function answers, `first_stage`, which prints a line for each. Each has its page, as the owner drew the topic, and each page shows the same output and speaks of its own line.
+
+**Run before it was written.** `check` names a confounder left out (W0511, with the set that would do) and a regressor that the exposure and the outcome both act on (W0510: "a descendant of the outcome"); a graph with a circle of arrows is refused (Z0508); `exclusion_check` prints the path that breaks the restriction (W0512); `adjustment_sets` gives no set and a note where a latent variable confounds.
+
+**The other programs.** dagitty's functions are named with their package (`dagitty::adjustmentSets`, `instrumentalVariables`, `localTests`, `isAdjustmentSet`, `graphLayout`); dagitty is not installed here, so the rows say which function does the task and claim nothing of its output. Stata has no command for causal graphs, and the cells say so. `weakiv` is said to be of Stata's user community. AER's formula keeps its instruments after a bar, which a cell cannot hold, so the cell says it in words.
+
+**The progress file.** Folded: the eighteen entries of steps 40a to 43f are one paragraph, since the file neared its 200 lines; their detail is here.
+
+**Reason.** Open decisions #211 and #315; the checklist of 0.10.0, block I.

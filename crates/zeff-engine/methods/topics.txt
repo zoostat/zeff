@@ -3,3 +3,5 @@
 # listed, as a method of a later release is not shown.
 linear-regression | Linear regression
 panel-data-and-fixed-effects | Panel data and fixed effects
+instrumental-variables | Instrumental variables
+causal-graphs | Causal graphs
