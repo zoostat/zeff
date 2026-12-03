@@ -276,22 +276,67 @@ fn case_fit(case: &Json) -> TestResult {
 
 // ----- the reference -----
 
-/// Collects the disagreements of one case with R.
-struct Against<'a> {
-    label: String,
-    problems: &'a mut Vec<String>,
+/// The data of a marginal case of `posthoc.R`, by its place in the file: the name it has in
+/// the validation record. Several cases fit other formulas, or compare other terms, on the
+/// same rows.
+fn data_of(index: usize) -> &'static str {
+    match index {
+        0..=2 => "balanced layout, 3 × 2, 24 rows",
+        3..=15 => "unbalanced layout, 60 rows",
+        16 => "unbalanced layout, 60 rows, the covariate shifted",
+        17..=20 => "unbalanced layout, 180 rows",
+        21..=24 => "layout with an empty cell",
+        25 => "layout with NA in three variables",
+        26..=29 => "layout of 40 rows with weights",
+        _ => panic!("the marginal case {index} of posthoc.R has no name here"),
+    }
 }
 
-impl Against<'_> {
-    /// `got` within a relative `relative` of `want`, or within `absolute` of it.
-    fn close(&mut self, what: &str, got: f64, want: f64, relative: f64, absolute: f64) {
+/// The p-value from which emmeans' Šidák formula, 1 − (1 − p)^m, still has the digits a
+/// relative 1e-9 asks for: at 1e-4 the floor of 1e-13 the comparison allows is that relative
+/// 1e-9.
+const SIDAK_KEEPS_ITS_DIGITS: f64 = 1e-4;
+
+/// One case against R: the label its figures carry, and the entry they have in the validation
+/// record.
+struct Against {
+    label: String,
+    record: zeff_validation::Check,
+}
+
+impl Against {
+    /// `got` within a relative `relative` of `want`, or within `absolute` of it; how far the
+    /// two stand apart goes into the validation record.
+    fn close(&self, what: &str, got: f64, want: f64, relative: f64, absolute: f64) {
+        self.record.close(
+            &format!("{} {what}", self.label),
+            got,
+            want,
+            relative,
+            absolute,
+        );
+    }
+
+    /// The same bound, kept out of the validation record: for a figure that R's `ptukey` and
+    /// `qtukey` hold to a few digits only, or that its Šidák formula has lost the digits of,
+    /// where the deviation would measure R's arithmetic and not the engine.
+    fn loose(&self, what: &str, got: f64, want: f64, relative: f64, absolute: f64) {
         // A figure that is not a number is never within the tolerance, so it is reported.
         let within = (got - want).abs() <= relative * want.abs() + absolute;
-        if !within {
-            self.problems
-                .push(format!("{} {what}: Zeff {got:e}, R {want:e}", self.label));
-        }
+        assert!(within, "{} {what}: Zeff {got:e}, R {want:e}", self.label);
     }
+
+    /// A value that must be R's exactly: the name of a row, a count, whole degrees of freedom.
+    fn same<T: PartialEq + std::fmt::Debug + ?Sized>(&self, what: &str, got: &T, want: &T) {
+        self.record
+            .same(&format!("{} {what}", self.label), got, want);
+    }
+}
+
+/// An edge case of `posthoc` and what the function does on it, for the validation record: said
+/// right after the assertions that hold it.
+fn edge(case: &str, outcome: &str) {
+    zeff_validation::check("posthoc", "r/posthoc.json", "edge cases").edge(case, outcome);
 }
 
 #[test]
@@ -299,8 +344,8 @@ fn every_method_agrees_with_emmeans_on_thirty_models() {
     let reference = reference();
     let cases = reference["marginal"].as_array().unwrap();
     assert_eq!(cases.len(), 30);
-    let mut problems: Vec<String> = Vec::new();
     for (index, case) in cases.iter().enumerate() {
+        let record = zeff_validation::check("posthoc", "r/posthoc.json", data_of(index));
         let text = case["formula"].as_str().unwrap();
         let term = strings(&case["term"]);
         let written = term.join(":");
@@ -319,17 +364,21 @@ fn every_method_agrees_with_emmeans_on_thirty_models() {
             .iter()
             .map(|v| v.as_bool().unwrap())
             .collect();
-        assert_eq!(
-            means.iter().map(|m| m.label.clone()).collect::<Vec<_>>(),
-            strings(&case["means"]),
-            "{label}"
+        record.same(
+            &format!("{label}: the means"),
+            &means.iter().map(|m| m.label.clone()).collect::<Vec<_>>(),
+            &strings(&case["means"]),
         );
         for (i, mean) in means.iter().enumerate() {
-            assert_eq!(mean.estimable, estimable[i], "{label}: {}", mean.label);
+            record.same(
+                &format!("{label}: {}: whether it can be estimated", mean.label),
+                &mean.estimable,
+                &estimable[i],
+            );
             if estimable[i] {
                 Against {
                     label: format!("{label}, mean {}", mean.label),
-                    problems: &mut problems,
+                    record: record.clone(),
                 }
                 .close(
                     "estimate",
@@ -351,9 +400,9 @@ fn every_method_agrees_with_emmeans_on_thirty_models() {
         let se = values(&case["se"]);
         let t = values(&case["t"]);
         for word in after_a_formula() {
-            let mut against = Against {
+            let against = Against {
                 label: format!("{label}, {word}"),
-                problems: &mut problems,
+                record: record.clone(),
             };
             let (rows, notes, result) = follow(&fitted, Some(&written), Some(word)).unwrap();
             // A mean that cannot be estimated is left out with a note, and only then.
@@ -376,7 +425,7 @@ fn every_method_agrees_with_emmeans_on_thirty_models() {
                 .unwrap();
             assert_eq!(result.statistic, own.statistic, "{label}");
             assert_eq!(result.p_value.to_bits(), own.p_value.to_bits(), "{label}");
-            assert_eq!(rows.len(), terms.len(), "{label} {word}");
+            against.same("comparisons", &rows.len(), &terms.len());
             let p = values(&case[word]);
             let limits = match word {
                 "tukey" | "scheffe" | "bonferroni" | "sidak" | "none" => {
@@ -385,8 +434,8 @@ fn every_method_agrees_with_emmeans_on_thirty_models() {
                 _ => None,
             };
             for (i, row) in rows.iter().enumerate() {
-                assert_eq!(row.term, terms[i], "{label}");
-                assert_eq!(row.df, df, "{label}");
+                against.same("row", row.term.as_str(), terms[i].as_str());
+                against.same("df", &row.df, &df);
                 against.close("difference", row.difference, difference[i], 1e-9, 1e-12);
                 against.close("std.error", row.std_error, se[i], 1e-9, 0.0);
                 against.close("t", row.t, t[i], 1e-9, 1e-12);
@@ -402,25 +451,31 @@ fn every_method_agrees_with_emmeans_on_thirty_models() {
                     "sidak" => (1e-9, 1e-13, 1e-9 * row.std_error),
                     _ => (1e-9, 1e-14, 1e-9 * row.std_error),
                 };
-                against.close("p", row.p, p[i], relative, absolute);
+                // Tukey's p-value and limits, and a Šidák p-value too small for emmeans'
+                // formula to keep its digits, are held as before and left out of the
+                // validation record: how far they stand from R's would measure `ptukey`,
+                // `qtukey` and R's subtraction, not the engine.
+                let tukey = word == "tukey";
+                if tukey || (word == "sidak" && p[i] < SIDAK_KEEPS_ITS_DIGITS) {
+                    against.loose("p", row.p, p[i], relative, absolute);
+                } else {
+                    against.close("p", row.p, p[i], relative, absolute);
+                }
                 match limits {
                     Some(limits) => {
                         let (lo, hi) = row.ci.unwrap();
-                        let relative = if word == "tukey" { 0.0 } else { 1e-9 };
-                        against.close(
-                            "lower",
-                            lo,
+                        let relative = if tukey { 0.0 } else { 1e-9 };
+                        let (lower, upper) = (
                             number(&limits["lower"][i]).unwrap(),
-                            relative,
-                            limit,
-                        );
-                        against.close(
-                            "upper",
-                            hi,
                             number(&limits["upper"][i]).unwrap(),
-                            relative,
-                            limit,
                         );
+                        if tukey {
+                            against.loose("lower", lo, lower, relative, limit);
+                            against.loose("upper", hi, upper, relative, limit);
+                        } else {
+                            against.close("lower", lo, lower, relative, limit);
+                            against.close("upper", hi, upper, relative, limit);
+                        }
                     }
                     None => assert!(
                         row.ci.is_none(),
@@ -430,23 +485,18 @@ fn every_method_agrees_with_emmeans_on_thirty_models() {
             }
         }
     }
-    assert!(
-        problems.is_empty(),
-        "{} disagreements with R:\n{}",
-        problems.len(),
-        problems.join("\n")
-    );
 }
 
 #[test]
 fn a_balanced_layout_gives_the_comparisons_of_tukeyhsd() {
     let reference = reference();
     let mut checked = 0;
-    for case in reference["marginal"].as_array().unwrap() {
+    for (index, case) in reference["marginal"].as_array().unwrap().iter().enumerate() {
         let Some(hsd) = case.get("hsd") else {
             continue;
         };
         checked += 1;
+        let record = zeff_validation::check("posthoc", "r/posthoc.json", data_of(index));
         let term = strings(&case["term"]).join(":");
         let rows = rows_of(&case_fit(case), &term, "tukey");
         let difference = values(&hsd["difference"]);
@@ -456,8 +506,16 @@ fn a_balanced_layout_gives_the_comparisons_of_tukeyhsd() {
         assert_eq!(rows.len(), p.len());
         for (i, row) in rows.iter().enumerate() {
             let (lo, hi) = row.ci.unwrap();
-            assert!((row.difference - difference[i]).abs() <= 1e-9, "{term}");
-            // 18 degrees of freedom: R's `ptukey` holds four decimals there.
+            record.close(
+                &format!("{term}: TukeyHSD's difference"),
+                row.difference,
+                difference[i],
+                0.0,
+                1e-9,
+            );
+            // 18 degrees of freedom: R's `ptukey` holds four decimals there. The p-value and
+            // the limits stay plain assertions, out of the validation record, where they
+            // would measure R's `ptukey` and `qtukey` and not the engine.
             assert!((row.p - p[i]).abs() <= 1e-4, "{term}: {} {}", row.p, p[i]);
             assert!((lo - lower[i]).abs() <= 1e-3 * row.std_error, "{term}");
             assert!((hi - upper[i]).abs() <= 1e-3 * row.std_error, "{term}");
@@ -578,6 +636,10 @@ fn levels_that_occur_only_together_leave_no_mean_to_compare() {
             refused.message
         );
     }
+    edge(
+        "a level of `a` and a level of `b` that occur only together, in `y ~ a + b + x`",
+        "refused, Z0802: fewer than two marginal means of `a` can be estimated",
+    );
     // The other category is in the same case.
     assert_eq!(
         follow(&model, Some("b"), Some("none")).unwrap_err().code,
@@ -914,6 +976,10 @@ fn a_factor_of_two_levels_gives_one_comparison_whose_square_is_the_type_3_f() {
             result.p_value
         );
     }
+    edge(
+        "a factor of two levels, after `type: 3`",
+        "one comparison under every method: its t squared is the F of the term and its p-value that F's",
+    );
 }
 
 #[test]
@@ -949,6 +1015,10 @@ fn an_empty_cell_leaves_its_means_out_and_says_so() {
         notes[0].message,
         "the marginal mean of `q:w` cannot be estimated (no row holds the combination) and is left out; the comparisons are among the other 5"
     );
+    edge(
+        "an empty cell, the cells compared",
+        &format!("computed, with the note: {}", notes[0].message),
+    );
     let plain = rows_of(&full, "a:b", "none");
     for (adjusted, raw) in rows.iter().zip(&plain) {
         assert!((adjusted.p - (raw.p * 10.0).min(1.0)).abs() <= 1e-12);
@@ -964,6 +1034,10 @@ fn an_empty_cell_leaves_its_means_out_and_says_so() {
         "{}",
         notes[0].message
     );
+    edge(
+        "an empty cell, the levels of a factor compared, one of which meets it",
+        "that level's mean is left out with a note, and the comparisons are among the others",
+    );
     // The levels of a: q meets it, so one mean is left and there is no pair.
     let failed = follow(&full, Some("a"), None).unwrap_err();
     assert_eq!(failed.code, "Z0802");
@@ -971,11 +1045,19 @@ fn an_empty_cell_leaves_its_means_out_and_says_so() {
         failed.message,
         "fewer than two marginal means of `a` can be estimated, so there is no pair to compare"
     );
+    edge(
+        "an empty cell that leaves one mean of the factor compared",
+        &format!("refused, Z0802: {}", failed.message),
+    );
     // Without the interaction every mean is estimated.
     let additive = fit(&d, "y ~ a + b", Vec::new()).unwrap();
     let (rows, notes, _) = follow(&additive, Some("b"), None).unwrap();
     assert_eq!(rows.len(), 3);
     assert!(notes.is_empty());
+    edge(
+        "an empty cell in a model without the interaction",
+        "every mean is estimated and compared, with no note",
+    );
 }
 
 #[test]
@@ -988,10 +1070,18 @@ fn the_term_is_checked_against_the_model() {
         failed.message,
         "`posthoc` needs `term:` here: `y ~ a * b + a:x + x` has 3 terms whose levels it can compare, `a`, `b` and `a:b`"
     );
+    edge(
+        "`term:` left out where several terms could be compared",
+        &format!("refused, Z0401: {}", failed.message),
+    );
     // No term of that name.
     let failed = follow(&fitted, Some("c"), None).unwrap_err();
     assert_eq!(failed.code, "Z0414");
     assert_eq!(failed.message, "`y ~ a * b + a:x + x` has no term `c`");
+    edge(
+        "`term: c`, which the model has not",
+        &format!("refused, Z0414: {}", failed.message),
+    );
     let failed = follow(&fitted, Some("a:b:x"), None).unwrap_err();
     assert_eq!(failed.code, "Z0414");
     // A term with a numeric part, and a numeric term.
@@ -1001,11 +1091,19 @@ fn the_term_is_checked_against_the_model() {
         failed.message,
         "`a:x` has the numeric part `x`, so it has slopes and no levels to compare"
     );
+    edge(
+        "`term: a:x`, a term with a numeric part",
+        &format!("refused, Z0401: {}", failed.message),
+    );
     let failed = follow(&fitted, Some("x"), None).unwrap_err();
     assert_eq!(failed.code, "Z0401");
     assert_eq!(
         failed.message,
         "`x` is numeric, so it has a slope and no levels to compare"
+    );
+    edge(
+        "`term: x`, a numeric term",
+        &format!("refused, Z0401: {}", failed.message),
     );
     // The parts of an interaction in either order, and spaces around the colon.
     let straight = rows_of(&fitted, "a:b", "holm");
@@ -1033,6 +1131,10 @@ fn the_term_is_checked_against_the_model() {
     assert_eq!(
         failed.message,
         "`posthoc` compares the levels of a category, but no term of `y ~ x` is a category or an interaction of categories"
+    );
+    edge(
+        "a model with no category",
+        &format!("refused, Z0401: {}", failed.message),
     );
     // After the one-way form `term:` has nothing to choose.
     let mut values: Vec<Option<Value>> = vec![None; SLOTS];
@@ -1073,6 +1175,10 @@ fn games_howell_is_refused_after_a_formula() {
         // Tukey's, its counterpart on one variance, goes through on the same fit.
         assert!(follow(&fitted, term.or(Some("a")), Some("tukey")).is_ok());
     }
+    edge(
+        "`method: games_howell` after `anova` of a formula",
+        "refused, Z0401: `games_howell` compares group means, each on its own group's variance, but after `anova` of a formula the means compared are the model's, on its one residual variance",
+    );
 }
 
 #[test]
@@ -1086,6 +1192,10 @@ fn a_term_inside_a_larger_one_says_what_its_differences_average() {
             .starts_with("`a` is also part of `a:b` and `a:x`: "),
         "{}",
         notes[0].message
+    );
+    edge(
+        "a term that is also part of larger terms of the model",
+        "computed, with a note that names the larger terms: `a` is also part of `a:b` and `a:x`",
     );
     let (_, notes, _) = follow(&fitted, Some("b"), None).unwrap();
     assert!(

@@ -356,35 +356,115 @@ fn range(k: usize, df: f64) -> Distribution {
 
 // ----- the reference -----
 
-/// Collects the disagreements of one case with R.
-struct Against<'a> {
+/// The sets of groups of `posthoc.R`, in the order the script writes them: the name each has
+/// in the validation record. The other two scripts take their first cases from the same list.
+const DATA: [&str; 15] = [
+    "series in 2 groups of unequal variances",
+    "series in 3 groups of unequal variances",
+    "series in 4 groups of unequal variances",
+    "series in 5 groups of unequal variances",
+    "series in 6 groups of unequal variances",
+    "ties to one digit, 3 groups",
+    "ties to whole numbers, 4 groups",
+    "a group of one value",
+    "NA in the variable and in the groups",
+    "text groups with ties",
+    "large sample, 5 groups",
+    "groups far apart",
+    "groups apart by a little",
+    "two groups of equal size",
+    "two groups",
+];
+
+/// The sets of groups of `posthoc_level.R`, named as in [`DATA`].
+const LEVEL_DATA: [&str; 12] = [
+    "series in 2 groups of unequal variances",
+    "series in 3 groups of unequal variances",
+    "series in 4 groups of unequal variances",
+    "series in 5 groups of unequal variances",
+    "series in 6 groups of unequal variances",
+    "ties to one digit, 3 groups",
+    "ties to whole numbers, 4 groups",
+    "a group of one value",
+    "NA in the variable and in the groups",
+    "text groups with ties",
+    "groups apart by a little",
+    "two groups of equal size",
+];
+
+/// The sets of groups of `posthoc_games_howell.R`, named as in [`DATA`] where they are the
+/// same.
+const GAMES_HOWELL_DATA: [&str; 17] = [
+    "series in 2 groups of unequal variances",
+    "series in 3 groups of unequal variances",
+    "series in 4 groups of unequal variances",
+    "series in 5 groups of unequal variances",
+    "series in 6 groups of unequal variances",
+    "ties to one digit, 3 groups",
+    "ties to whole numbers, 4 groups",
+    "NA in the variable and in the groups",
+    "text groups with ties",
+    "groups apart by a little",
+    "two groups of equal size",
+    "variances apart by a factor of hundreds",
+    "the small groups with the large variances",
+    "the large groups with the large variances",
+    "groups of three values",
+    "groups of two values",
+    "large sample, 3 groups of 2000",
+];
+
+/// The p-value from which R's Šidák formula, 1 − (1 − p)^m, still has the digits a relative
+/// 1e-9 asks for: at 1e-4 the floor of 1e-13 the comparison allows is that relative 1e-9.
+const SIDAK_KEEPS_ITS_DIGITS: f64 = 1e-4;
+
+/// One case against R: the label its figures carry, and the entry they have in the validation
+/// record.
+struct Against {
     label: String,
-    problems: &'a mut Vec<String>,
+    record: zeff_validation::Check,
 }
 
-impl Against<'_> {
-    /// `got` within a relative `relative` of `want`, or within `absolute` of it.
-    fn close(&mut self, what: &str, got: f64, want: f64, relative: f64, absolute: f64) {
+impl Against {
+    /// `got` within a relative `relative` of `want`, or within `absolute` of it; how far the
+    /// two stand apart goes into the validation record.
+    fn close(&self, what: &str, got: f64, want: f64, relative: f64, absolute: f64) {
+        self.record.close(
+            &format!("{} {what}", self.label),
+            got,
+            want,
+            relative,
+            absolute,
+        );
+    }
+
+    /// The same bound, kept out of the validation record: for a figure that R's `ptukey` and
+    /// `qtukey` hold to a few digits only, or that its Šidák formula has lost the digits of,
+    /// where the deviation would measure R's arithmetic and not the engine; and for a figure
+    /// the engine is held to by itself.
+    fn loose(&self, what: &str, got: f64, want: f64, relative: f64, absolute: f64) {
         // A figure that is not a number is never within the tolerance, so it is reported.
         let within = (got - want).abs() <= relative * want.abs() + absolute;
-        if !within {
-            self.problems
-                .push(format!("{} {what}: Zeff {got:e}, R {want:e}", self.label));
-        }
+        assert!(within, "{} {what}: Zeff {got:e}, R {want:e}", self.label);
+    }
+
+    /// A value that must be R's exactly: the name of a row, a count, whole degrees of freedom.
+    fn same<T: PartialEq + std::fmt::Debug + ?Sized>(&self, what: &str, got: &T, want: &T) {
+        self.record
+            .same(&format!("{} {what}", self.label), got, want);
     }
 }
 
+/// An edge case of `posthoc` and what the function does on it, for the validation record: said
+/// right after the assertions that hold it.
+fn edge(case: &str, outcome: &str) {
+    zeff_validation::check("posthoc", "r/posthoc.json", "edge cases").edge(case, outcome);
+}
+
 /// One case against R: `x` by `g` in `frame`, the groups named in the table as `prefix` and
-/// their value.
-fn check_case(
-    label: &str,
-    case: &Json,
-    frame: &Frame,
-    x: &str,
-    g: &str,
-    prefix: &str,
-) -> Vec<String> {
-    let mut problems = Vec::new();
+/// their value. `data` is the name of the case's data in the validation record.
+fn check_case(label: &str, data: &str, case: &Json, frame: &Frame, x: &str, g: &str, prefix: &str) {
+    let record = zeff_validation::check("posthoc", "r/posthoc.json", data);
     let k = case["groups"].as_u64().unwrap() as usize;
     let n = case["n"].as_u64().unwrap() as usize;
     let first: Vec<&str> = case["first"]
@@ -422,13 +502,18 @@ fn check_case(
             continue;
         }
         let fitted = fitted.unwrap();
-        assert_eq!(fitted.n, n, "{label} n");
+        // The count of rows is the `anova`'s own figure, so the record has it under `anova`.
+        zeff_validation::check("anova", "r/posthoc.json", data).same(
+            &format!("{label} {form} n"),
+            &fitted.n,
+            &n,
+        );
         // Tukey and Scheffé pool the variance whichever F the `anova` computed, and say so
         // after Welch's.
         for word in ["tukey", "scheffe"] {
-            let mut against = Against {
+            let against = Against {
                 label: format!("{label} after {form} {word}"),
-                problems: &mut problems,
+                record: record.clone(),
             };
             let (rows, notes) = follow_with_notes(&fitted, Some(word)).unwrap();
             assert_eq!(notes.len(), usize::from(!pooled), "{label} {word} notes");
@@ -440,13 +525,13 @@ fn check_case(
                     note.message
                 );
             }
-            assert_eq!(rows.len(), m, "{label}");
+            against.same("comparisons", &rows.len(), &m);
             let p = by_pair(&case[word]["p"], &first, &second);
             let lower = by_pair(&case[word]["lower"], &first, &second);
             let upper = by_pair(&case[word]["upper"], &first, &second);
             for (i, row) in rows.iter().enumerate() {
-                assert_eq!(row.term, terms[i], "{label}");
-                assert_eq!(row.df, pooled_df, "{label}");
+                against.same("row", row.term.as_str(), terms[i].as_str());
+                against.same("df", &row.df, &pooled_df);
                 against.close("difference", row.difference, difference[i], 1e-9, 1e-12);
                 against.close("std.error", row.std_error, pooled_se[i], 1e-9, 0.0);
                 against.close("t", row.t, pooled_t[i], 1e-9, 1e-12);
@@ -454,14 +539,17 @@ fn check_case(
                 if word == "tukey" {
                     // R's `ptukey` is out by up to 3e-5 on 5 degrees of freedom and 1e-7 on 20,
                     // and `qtukey` stops at about four digits (the help page of `dist.tukey`).
+                    // These three are held as before and left out of the validation record,
+                    // where they would measure R's two routines and not the engine.
                     let p_error = if pooled_df >= 20.0 { 1e-6 } else { 1e-4 };
-                    against.close("p", row.p, p[i], 0.0, p_error);
-                    against.close("lower", lo, lower[i], 0.0, 1e-3 * row.std_error);
-                    against.close("upper", hi, upper[i], 0.0, 1e-3 * row.std_error);
+                    against.loose("p", row.p, p[i], 0.0, p_error);
+                    against.loose("lower", lo, lower[i], 0.0, 1e-3 * row.std_error);
+                    against.loose("upper", hi, upper[i], 0.0, 1e-3 * row.std_error);
                     // What R cannot settle: the range leaves 5% above the edge of the interval.
+                    // The engine is held to itself here, so this is no part of the record.
                     let edge = (hi - row.difference) / row.std_error * SQRT_2;
                     let tail = families::cdf(&range(k, pooled_df), edge).upper;
-                    against.close(
+                    against.loose(
                         "the tail at the edge of the interval",
                         tail,
                         0.05,
@@ -495,20 +583,20 @@ fn check_case(
             "sidak",
             "none",
         ] {
-            let mut against = Against {
+            let against = Against {
                 label: format!("{label} after {form} {word}"),
-                problems: &mut problems,
+                record: record.clone(),
             };
             let (rows, notes) = follow_with_notes(&fitted, Some(word)).unwrap();
             assert!(notes.is_empty(), "{label} {word}");
-            assert_eq!(rows.len(), m, "{label}");
+            against.same("comparisons", &rows.len(), &m);
             let p = values(&block[word]);
             let limits = match word {
                 "bonferroni" | "sidak" | "none" => Some(&block[format!("ci_{word}").as_str()]),
                 _ => None,
             };
             for (i, row) in rows.iter().enumerate() {
-                assert_eq!(row.term, terms[i], "{label}");
+                against.same("row", row.term.as_str(), terms[i].as_str());
                 against.close("difference", row.difference, difference[i], 1e-9, 1e-12);
                 against.close("std.error", row.std_error, se[i], 1e-9, 0.0);
                 against.close("t", row.t, t[i], 1e-9, 1e-12);
@@ -516,7 +604,14 @@ fn check_case(
                 // R writes Šidák's p-value as 1 − (1 − p)^m, which loses the digits of a small
                 // p; the others keep theirs.
                 let floor = if word == "sidak" { 1e-13 } else { 0.0 };
-                against.close("p", row.p, p[i], 1e-9, floor);
+                if word == "sidak" && p[i] < SIDAK_KEEPS_ITS_DIGITS {
+                    // Held as before and left out of the validation record: below this the
+                    // floor is the larger part of what is allowed, and how far the two stand
+                    // apart would measure R's subtraction and not the engine.
+                    against.loose("p", row.p, p[i], 1e-9, floor);
+                } else {
+                    against.close("p", row.p, p[i], 1e-9, floor);
+                }
                 match limits {
                     Some(limits) => {
                         let (lo, hi) = row.ci.unwrap();
@@ -543,15 +638,13 @@ fn check_case(
             }
         }
     }
-    problems
 }
 
 #[test]
 fn every_method_agrees_with_r_on_fifteen_sets_of_groups() {
     let r = reference();
     let cases = r["cases"].as_array().unwrap();
-    assert_eq!(cases.len(), 15);
-    let mut problems = Vec::new();
+    assert_eq!(cases.len(), DATA.len());
     let mut welch_defined = 0;
     for (i, case) in cases.iter().enumerate() {
         let frame = frame_of(vec![
@@ -564,17 +657,17 @@ fn every_method_agrees_with_r_on_fifteen_sets_of_groups() {
             "g="
         };
         welch_defined += usize::from(case.get("welch").is_some());
-        problems.extend(check_case(
+        check_case(
             &format!("cases[{i}]"),
+            DATA[i],
             case,
             &frame,
             "x",
             "g",
             prefix,
-        ));
+        );
     }
     assert_eq!(welch_defined, 14);
-    assert!(problems.is_empty(), "\n{}", problems.join("\n"));
 }
 
 /// `level:` (open decision #105, option A; step 38f): the intervals of the five single-step
@@ -588,10 +681,10 @@ fn the_intervals_at_other_levels_agree_with_r() {
         std::fs::read_to_string(root().join("tests/reference/r/posthoc_level.json")).unwrap();
     let r: Json = serde_json::from_str(&text).unwrap();
     let cases = r["cases"].as_array().unwrap();
-    assert_eq!(cases.len(), 12);
-    let mut problems = Vec::new();
+    assert_eq!(cases.len(), LEVEL_DATA.len());
     let mut compared = 0;
     for (i, case) in cases.iter().enumerate() {
+        let record = zeff_validation::check("posthoc", "r/posthoc_level.json", LEVEL_DATA[i]);
         let frame = frame_of(vec![
             ("x", Column::floats(floats(&case["x"])).0),
             ("g", group_column(case)),
@@ -624,9 +717,9 @@ fn the_intervals_at_other_levels_agree_with_r() {
                 }
                 let fitted = one_way(&frame, "x", "g", pooled).unwrap();
                 for word in ["tukey", "scheffe", "none", "bonferroni", "sidak"] {
-                    let mut against = Against {
+                    let against = Against {
                         label: format!("cases[{i}] at {level} after {form} {word}"),
-                        problems: &mut problems,
+                        record: record.clone(),
                     };
                     let (rows, _) = follow_at(&fitted, Some(word), Some(level)).unwrap();
                     let (same_p, _) = follow_with_notes(&fitted, Some(word)).unwrap();
@@ -638,7 +731,7 @@ fn the_intervals_at_other_levels_agree_with_r() {
                     };
                     let lower = by_pair(&block["lower"], &first, &second);
                     let upper = by_pair(&block["upper"], &first, &second);
-                    assert_eq!(rows.len(), lower.len());
+                    against.same("comparisons", &rows.len(), &lower.len());
                     for (j, row) in rows.iter().enumerate() {
                         assert_eq!(row.p.to_bits(), same_p[j].p.to_bits(), "{word}");
                         assert_eq!(row.t.to_bits(), same_p[j].t.to_bits(), "{word}");
@@ -646,12 +739,14 @@ fn the_intervals_at_other_levels_agree_with_r() {
                         let (lo, hi) = row.ci.unwrap();
                         if word == "tukey" {
                             // R's `qtukey` stops at about four digits; what it cannot settle is
-                            // held exactly: the range leaves 1 − level above the edge.
-                            against.close("lower", lo, lower[j], 0.0, 1e-3 * row.std_error);
-                            against.close("upper", hi, upper[j], 0.0, 1e-3 * row.std_error);
+                            // held exactly: the range leaves 1 − level above the edge. Neither
+                            // is in the validation record: the limits would measure `qtukey`,
+                            // and on the tail the engine is held to itself.
+                            against.loose("lower", lo, lower[j], 0.0, 1e-3 * row.std_error);
+                            against.loose("upper", hi, upper[j], 0.0, 1e-3 * row.std_error);
                             let edge = (hi - row.difference) / row.std_error * SQRT_2;
                             let tail = families::cdf(&range(k, row.df), edge).upper;
-                            against.close("the tail at the edge", tail, 1.0 - level, 1e-9, 0.0);
+                            against.loose("the tail at the edge", tail, 1.0 - level, 1e-9, 0.0);
                         } else {
                             against.close("lower", lo, lower[j], 1e-9, 1e-9 * row.std_error);
                             against.close("upper", hi, upper[j], 1e-9, 1e-9 * row.std_error);
@@ -663,7 +758,6 @@ fn the_intervals_at_other_levels_agree_with_r() {
         }
     }
     assert!(compared > 1000, "{compared} intervals compared");
-    assert!(problems.is_empty(), "\n{}", problems.join("\n"));
 }
 
 /// At 0.95 every interval is what it was before `level:`, bit for bit; a higher level gives a
@@ -729,8 +823,7 @@ fn every_method_agrees_with_r_on_hours_by_industry() {
     let case = &r["wages"];
     assert_eq!(case["groups"].as_u64(), Some(12));
     let frame = wages(case["x"].as_str().unwrap(), case["g"].as_str().unwrap());
-    let problems = check_case("wages", case, &frame, "hours", "industry", "");
-    assert!(problems.is_empty(), "\n{}", problems.join("\n"));
+    check_case("wages", "wages", case, &frame, "hours", "industry", "");
 }
 
 // ----- the kernel -----
@@ -873,6 +966,7 @@ fn the_kernel_follows_its_closed_forms_and_refuses_what_it_cannot_compute() {
         Err(Undefined::TooFewGroups)
     );
     assert_eq!(compare(&[], true, HOLM, 0.95), Err(Undefined::TooFewGroups));
+    edge("one group alone, or none", "undefined: too few groups");
     let one = summaries(&[x.clone(), vec![2.0], z.clone()]);
     assert_eq!(
         compare(&one, true, HOLM, 0.95),
@@ -880,21 +974,37 @@ fn the_kernel_follows_its_closed_forms_and_refuses_what_it_cannot_compute() {
     );
     assert!(compare(&one, false, HOLM, 0.95).is_ok());
     assert!(compare(&one, true, Method::Tukey, 0.95).is_ok());
+    edge(
+        "a group of one value",
+        "Welch's test of each pair is undefined and names the group; the comparisons on the pooled variance are computed",
+    );
     let flat = summaries(&[vec![2.0, 2.0, 2.0], y.clone(), z.clone()]);
     assert_eq!(
         compare(&flat, true, NONE, 0.95),
         Err(Undefined::GroupWithoutSpread(0))
     );
     assert!(compare(&flat, false, NONE, 0.95).is_ok());
+    edge(
+        "a group whose values are all equal",
+        "Welch's test of each pair is undefined and names the group; the comparisons on the pooled variance are computed",
+    );
     let singles = summaries(&[vec![1.0], vec![2.0], vec![3.0]]);
     assert_eq!(
         compare(&singles, false, Method::Tukey, 0.95),
         Err(Undefined::NoResidualFreedom)
     );
+    edge(
+        "every group of one value",
+        "undefined: no residual degrees of freedom",
+    );
     let constant = summaries(&[vec![1.0, 1.0], vec![2.0, 2.0]]);
     assert_eq!(
         compare(&constant, false, HOLM, 0.95),
         Err(Undefined::NoPooledVariance)
+    );
+    edge(
+        "no spread within any group",
+        "undefined: no pooled variance",
     );
 }
 
@@ -967,6 +1077,10 @@ fn two_groups_give_the_t_test_under_every_method() {
             }
         }
     }
+    edge(
+        "two groups",
+        "one comparison, the `t_test` of the two groups under every method; after Welch's `anova` Tukey and Scheffé give the pooled test",
+    );
 }
 
 // ----- the properties -----
@@ -1163,6 +1277,10 @@ fn a_group_of_one_is_compared_on_the_pooled_variance() {
     let (exit, _, stderr) = go(&format!("{data}d.anova(x, group: g).posthoc()\n"));
     assert_eq!(exit, 1);
     assert!(stderr.contains("g=3 has one"), "{stderr}");
+    edge(
+        "frame(x = [1.5, 2.5, 3.5, 4.5, 9.0], g = [1, 1, 2, 2, 3]).anova(x, group: g).posthoc()",
+        "nothing to follow: Welch's `anova` is refused, g=3 has one",
+    );
     // After the classical form every method but one compares the three pairs on 2 degrees of
     // freedom. Games–Howell takes each group's own variance, and a group of one has none: it
     // is refused in words that name the group and the method that admits it.
@@ -1177,6 +1295,10 @@ fn a_group_of_one_is_compared_on_the_pooled_variance() {
                 "{stderr}"
             );
             assert!(stderr.contains("`method: tukey`"), "{stderr}");
+            edge(
+                "a group of one value after the classical `anova`, `method: games_howell`",
+                "refused, Z0401: `games_howell` takes each group's own variance, which needs at least two values of `x` in every group, but g=3 has one",
+            );
             continue;
         }
         assert_eq!(exit, 0, "{word}: {stderr}");
@@ -1189,6 +1311,10 @@ fn a_group_of_one_is_compared_on_the_pooled_variance() {
         );
         assert!(!stdout.contains("   df   "), "{word}: {stdout}");
     }
+    edge(
+        "a group of one value after the classical `anova`, every other method",
+        "the three pairs are compared on the pooled within-group variance on 2 degrees of freedom",
+    );
 }
 
 #[test]
@@ -1230,6 +1356,10 @@ fn what_is_not_a_one_way_anova_is_refused() {
         failed.message,
         "`method:` of `posthoc` is one of tukey, games_howell, bonferroni, holm, hochberg, hommel, bh, by, sidak, scheffe, none, not `dunnett`"
     );
+    edge(
+        "`method: dunnett`, a word that is no method",
+        &format!("refused, Z0401: {}", failed.message),
+    );
     // A result of another test.
     let mut other = test.clone();
     other.method = "kruskal_test".to_string();
@@ -1238,6 +1368,10 @@ fn what_is_not_a_one_way_anova_is_refused() {
     assert_eq!(
         failed.message,
         "`posthoc` compares the group means of an `anova`, but this is the result of `kruskal_test`"
+    );
+    edge(
+        "the result of another test",
+        &format!("refused, Z0401: {}", failed.message),
     );
     // `term:` chooses among the terms of a formula; the one-way form has none to choose.
     let failed = invoke(
@@ -1255,12 +1389,20 @@ fn what_is_not_a_one_way_anova_is_refused() {
         failed.message,
         "`term:` chooses among the terms of a formula, but this `anova` compares the groups of `g` alone"
     );
+    edge(
+        "`term:` after the one-way form",
+        &format!("refused, Z0401: {}", failed.message),
+    );
     // A value that is no result at all.
     let failed = invoke(posthoc, vec![Some(Value::Int(3)), None], "a.posthoc()").unwrap_err();
     assert_eq!(failed.code, "Z0401");
     assert_eq!(
         failed.message,
         "`posthoc` follows an `anova`, but this is an Int"
+    );
+    edge(
+        "a value that is no result",
+        &format!("refused, Z0401: {}", failed.message),
     );
     // A `posthoc` does not follow a `posthoc`.
     let (again, _) = invoke(
@@ -1274,6 +1416,10 @@ fn what_is_not_a_one_way_anova_is_refused() {
         failed.message.ends_with("the result of `posthoc`"),
         "{}",
         failed.message
+    );
+    edge(
+        "the result of a `posthoc`",
+        "refused: this is the result of `posthoc`",
     );
 }
 
@@ -1304,6 +1450,10 @@ fn the_level_is_named_in_the_table_and_a_method_without_intervals_says_so() {
     assert!(
         stderr.contains("note[W0401]: `level:` changes nothing here: Holm adjusts the p-values step by step and has no intervals (line 10)"),
         "{stderr}"
+    );
+    edge(
+        "`level: 0.99` with `method: holm`, which has no intervals",
+        "computed, with the note W0401: `level:` changes nothing here: Holm adjusts the p-values step by step and has no intervals",
     );
     assert!(
         stderr.contains(
@@ -1380,16 +1530,20 @@ fn games_howell_reference() -> Json {
 /// nine digits; the p-value within the accuracy of R's `ptukey` on those degrees of freedom;
 /// the limits at three levels within that of `qtukey`, and held exactly by the tail the range
 /// leaves above each interval's edge. After either form of `anova` the rows are the same to
-/// the bit. Gives the problems and the number of p-values and of intervals compared with R.
+/// the bit. Gives the number of p-values and of intervals compared with R. `data` is the name
+/// of the case's data in the validation record, which takes the four figures held to nine
+/// digits and leaves out the p-values and the limits: those would measure R's `ptukey` and
+/// `qtukey`, and the tail and the centre hold the engine to itself.
 fn check_games_howell(
     label: &str,
+    data: &str,
     case: &Json,
     frame: &Frame,
     x: &str,
     g: &str,
     prefix: &str,
-) -> (Vec<String>, usize, usize) {
-    let mut problems = Vec::new();
+) -> (usize, usize) {
+    let record = zeff_validation::check("posthoc", "r/posthoc_games_howell.json", data);
     let k = case["groups"].as_u64().unwrap() as usize;
     let names = |key: &str| -> Vec<String> {
         case[key]
@@ -1425,7 +1579,7 @@ fn check_games_howell(
         "{}",
         notes[0].message
     );
-    assert_eq!(rows.len(), m, "{label}");
+    record.same(&format!("{label} comparisons"), &rows.len(), &m);
     for (row, same) in rows.iter().zip(&after_classical) {
         assert_eq!(row.term, same.term, "{label}");
         for (a, b) in [
@@ -1441,15 +1595,15 @@ fn check_games_howell(
         }
     }
     {
-        let mut against = Against {
+        let against = Against {
             label: format!("{label} games_howell"),
-            problems: &mut problems,
+            record: record.clone(),
         };
         for (i, row) in rows.iter().enumerate() {
-            assert_eq!(
-                row.term,
-                format!("{prefix}{} − {prefix}{}", first[i], second[i]),
-                "{label}"
+            against.same(
+                "row",
+                row.term.as_str(),
+                format!("{prefix}{} − {prefix}{}", first[i], second[i]).as_str(),
             );
             against.close("difference", row.difference, difference[i], 1e-9, 1e-12);
             against.close("std.error", row.std_error, se[i], 1e-9, 0.0);
@@ -1467,7 +1621,7 @@ fn check_games_howell(
                     } else {
                         5e-3
                     };
-                    against.close("p", row.p, theirs, 0.0, p_error);
+                    against.loose("p", row.p, theirs, 0.0, p_error);
                     p_compared += 1;
                 }
                 None => assert!(row.df < 2.0, "{label}: R has no p-value on {}", row.df),
@@ -1479,9 +1633,9 @@ fn check_games_howell(
         let lower = floats(&at["lower"]);
         let upper = floats(&at["upper"]);
         let (at_level, _) = follow_at(&welch, Some("games_howell"), Some(level)).unwrap();
-        let mut against = Against {
+        let against = Against {
             label: format!("{label} games_howell at {level}"),
-            problems: &mut problems,
+            record: record.clone(),
         };
         for (i, row) in at_level.iter().enumerate() {
             // The level moves the interval alone.
@@ -1491,7 +1645,7 @@ fn check_games_howell(
             assert!(lo < row.difference && row.difference < hi, "{label}");
             // The interval is the difference with the same reach on both sides, and the
             // range on the pair's own degrees of freedom leaves 1 − level above its edge.
-            against.close(
+            against.loose(
                 "the centre",
                 (lo + hi) / 2.0,
                 row.difference,
@@ -1500,28 +1654,27 @@ fn check_games_howell(
             );
             let edge = (hi - row.difference) / row.std_error * SQRT_2;
             let tail = families::cdf(&range(k, row.df), edge).upper;
-            against.close("the tail at the edge", tail, 1.0 - level, 1e-9, 0.0);
+            against.loose("the tail at the edge", tail, 1.0 - level, 1e-9, 0.0);
             if let (Some(theirs_lower), Some(theirs_upper)) = (lower[i], upper[i]) {
                 // R's `qtukey` stops at about four digits, and at fewer on few degrees of
                 // freedom, where the quantile is large and its search stops early.
                 let reach = if row.df >= 5.0 { 1e-3 } else { 2e-2 } * (hi - lo);
-                against.close("lower", lo, theirs_lower, 0.0, reach);
-                against.close("upper", hi, theirs_upper, 0.0, reach);
+                against.loose("lower", lo, theirs_lower, 0.0, reach);
+                against.loose("upper", hi, theirs_upper, 0.0, reach);
                 intervals_compared += 1;
             } else {
                 assert!(row.df < 2.0, "{label}: R has no interval on {}", row.df);
             }
         }
     }
-    (problems, p_compared, intervals_compared)
+    (p_compared, intervals_compared)
 }
 
 #[test]
 fn games_howell_agrees_with_r_on_seventeen_sets_of_groups() {
     let r = games_howell_reference();
     let cases = r["cases"].as_array().unwrap();
-    assert_eq!(cases.len(), 17);
-    let mut problems = Vec::new();
+    assert_eq!(cases.len(), GAMES_HOWELL_DATA.len());
     let (mut p_compared, mut intervals_compared) = (0, 0);
     for (i, case) in cases.iter().enumerate() {
         let frame = frame_of(vec![
@@ -1533,16 +1686,21 @@ fn games_howell_agrees_with_r_on_seventeen_sets_of_groups() {
         } else {
             "g="
         };
-        let (found, p, intervals) =
-            check_games_howell(&format!("cases[{i}]"), case, &frame, "x", "g", prefix);
-        problems.extend(found);
+        let (p, intervals) = check_games_howell(
+            &format!("cases[{i}]"),
+            GAMES_HOWELL_DATA[i],
+            case,
+            &frame,
+            "x",
+            "g",
+            prefix,
+        );
         p_compared += p;
         intervals_compared += intervals;
     }
     // Every pair but the six of the groups of two values, where R has none.
     assert_eq!(p_compared, 82);
     assert_eq!(intervals_compared, 3 * 82);
-    assert!(problems.is_empty(), "\n{}", problems.join("\n"));
 }
 
 #[test]
@@ -1551,10 +1709,9 @@ fn games_howell_agrees_with_r_on_hours_by_industry() {
     let case = &r["wages"];
     assert_eq!(case["groups"].as_u64(), Some(12));
     let frame = wages(case["x"].as_str().unwrap(), case["g"].as_str().unwrap());
-    let (problems, p_compared, intervals_compared) =
-        check_games_howell("wages", case, &frame, "hours", "industry", "");
+    let (p_compared, intervals_compared) =
+        check_games_howell("wages", "wages", case, &frame, "hours", "industry", "");
     assert_eq!((p_compared, intervals_compared), (66, 198));
-    assert!(problems.is_empty(), "\n{}", problems.join("\n"));
 }
 
 #[test]
@@ -1624,6 +1781,10 @@ fn the_games_howell_kernel_follows_its_closed_form_and_what_it_cannot_compute_is
         );
     }
     assert!(compare(&with_one, false, Method::Tukey, 0.95).is_ok());
+    edge(
+        "a group of one value, `method: games_howell`",
+        "undefined after either form of `anova`, the group named; Tukey's on the pooled variance is computed",
+    );
     let flat = summaries(&[vec![1.5, 2.5], vec![4.0, 4.0, 4.0], vec![9.0, 7.0]]);
     for welch in [true, false] {
         assert_eq!(
@@ -1631,6 +1792,10 @@ fn the_games_howell_kernel_follows_its_closed_form_and_what_it_cannot_compute_is
             Err(Undefined::GroupWithoutSpread(1))
         );
     }
+    edge(
+        "a group whose values are all equal, `method: games_howell`",
+        "undefined after either form of `anova`, the group named",
+    );
     assert_eq!(
         compare(&groups[..1], true, GAMES_HOWELL, 0.95),
         Err(Undefined::TooFewGroups)

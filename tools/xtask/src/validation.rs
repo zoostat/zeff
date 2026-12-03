@@ -97,10 +97,20 @@ pub struct Entry {
     pub gaps: Vec<&'static str>,
 }
 
-/// The three gaps an entry can have (the planning of release 0.10.0, ruling 6).
+/// The gaps an entry can have. The first, the third and the fourth are those of the planning
+/// of release 0.10.0 (ruling 6). The second follows from what the record is for: a function
+/// whose class allows a deviation (closed form, distribution, iterative) has been held to
+/// that class only when a deviation was measured, and a comparison of printed figures, which
+/// agree or do not, measures none.
 pub const NOT_COMPARED: &str = "not compared with a reference";
+pub const NO_DEVIATION: &str = "no deviation measured";
 pub const ONE_DATASET: &str = "one dataset only";
 pub const NO_EDGE_CASE: &str = "no edge case";
+
+/// Whether the tolerance of a class is a number, so that a deviation is owed.
+pub fn measured_class(class: &str) -> bool {
+    tolerance(class).parse::<f64>().is_ok()
+}
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -288,8 +298,13 @@ pub fn build(
         let mut gaps = Vec::new();
         if checks.is_empty() {
             gaps.push(NOT_COMPARED);
-        } else if datasets_of_all.len() < 2 {
-            gaps.push(ONE_DATASET);
+        } else {
+            if measured_class(&function.class) && checks.iter().all(|c| c.largest.is_none()) {
+                gaps.push(NO_DEVIATION);
+            }
+            if datasets_of_all.len() < 2 {
+                gaps.push(ONE_DATASET);
+            }
         }
         if edges.is_empty() {
             gaps.push(NO_EDGE_CASE);
@@ -558,6 +573,7 @@ mod tests {
             function("upper", "exact"),
             function("mean", "closed_form"),
             function("sd", "closed_form"),
+            function("cdf", "distribution"),
         ];
         let lines = [
             line("fisher_test", "r/a.json", "basic", Kind::Close(1e-13)),
@@ -577,10 +593,14 @@ mod tests {
                 "all_na.csv",
                 Kind::Edge("NA".to_string()),
             ),
+            // Printed figures that agree, on two datasets: compared, and no deviation measured.
+            line("cdf", "r/a.json", "normal", Kind::Same),
+            line("cdf", "r/a.json", "chi2", Kind::Same),
+            line("cdf", "r/a.json", "edge cases", Kind::Edge("0".to_string())),
         ];
         let (entries, problems) = build(&functions, &lines, &software);
         assert!(problems.is_empty(), "{problems:?}");
-        assert_eq!(entries.len(), 4);
+        assert_eq!(entries.len(), 5);
         // Two reference files, in the order of their names; the largest deviation of each.
         let fisher = &entries[0];
         assert_eq!(fisher.checks.len(), 2);
@@ -597,8 +617,12 @@ mod tests {
         assert_eq!(entries[1].checks[0].largest, None);
         assert_eq!(entries[2].gaps, [NOT_COMPARED]);
         assert_eq!(entries[3].gaps, [NOT_COMPARED, NO_EDGE_CASE]);
+        // A class with a tolerance owes a deviation; the exact class, above, does not.
+        assert_eq!(entries[4].gaps, [NO_DEVIATION]);
+        assert!(measured_class("iterative") && !measured_class("exact"));
+        assert!(!measured_class("stochastic"));
 
-        let printed = render(&entries);
+        let printed = render(&entries[..4]);
         assert_eq!(printed.lines().count(), 6);
         assert!(printed.starts_with("{\"type\": \"validation\", \"functions\": [\n{\"function\": \"fisher_test\", \"package\": \"stats\", \"class\": \"closed_form\", \"tolerance\": \"1e-6\", \"examples\": 3, \"checks\": [{\"reference\": \"b.json\", \"software\": \"Python 3.14.8\", \"packages\": {\"pkg\": \"1.0\"}, \"datasets\": [\"tables\"], \"cases\": 1, \"largest_deviation\": \"2e-10\"}, "), "{printed}");
         assert!(printed.contains("\"edge_cases\": [{\"dataset\": \"empty cell\", \"case\": \"p\", \"outcome\": \"p = 1\"}], \"gaps\": []},\n"));

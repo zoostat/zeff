@@ -104,12 +104,7 @@ fn reference() -> Json {
     serde_json::from_str(&text).unwrap()
 }
 
-fn close(got: f64, want: f64, relative: f64) -> bool {
-    if got.is_infinite() || want.is_infinite() {
-        return got == want;
-    }
-    (got - want).abs() <= relative * want.abs().max(1e-9)
-}
+const REFERENCE: &str = "r/wilcoxon.json";
 
 /// The slots a reference case shares: mu, exact, correct, alternative, level.
 fn shared_slots(case: &Json) -> Vec<(usize, Value)> {
@@ -129,13 +124,16 @@ fn shared_slots(case: &Json) -> Vec<(usize, Value)> {
 }
 
 /// Statistic, p-value and estimate to 1e-12; the interval to 1e-12 when exact, else to R's
-/// root tolerance of 1e-4, read as 2e-4 against the scale of the data.
-fn check(label: &str, case: &Json, result: &TestResult, problems: &mut Vec<String>) {
+/// root tolerance of 1e-4, read as 2e-4 against the scale of the data. Each figure held to
+/// 1e-12 or 1e-10 is entered in the validation record under `dataset`, the data of the case.
+fn check(dataset: &str, label: &str, case: &Json, result: &TestResult) {
     let exact = case["exact"].as_bool().unwrap();
-    let mut want = |what: &str, got: f64, expected: f64, relative: f64| {
-        if !close(got, expected, relative) {
-            problems.push(format!("{label} {what}: Zeff {got:e}, R {expected:e}"));
-        }
+    let record = zeff_validation::check("wilcoxon_test", REFERENCE, dataset);
+    // A figure below 1e-9 in size is held to the tolerance of one of that size: 1e-21 at a
+    // relative 1e-12, and 1e-19 at 1e-10.
+    let want = |what: &str, got: f64, expected: f64, relative: f64| {
+        let floor = if relative > 1e-11 { 1e-19 } else { 1e-21 };
+        record.close(&format!("{label}: {what}"), got, expected, relative, floor);
     };
     want(
         "statistic",
@@ -145,12 +143,16 @@ fn check(label: &str, case: &Json, result: &TestResult, problems: &mut Vec<Strin
     );
     // An exact p-value is a ratio of integers; an approximate one is a normal tail, held to the
     // distribution class (1e-12 at the centre, a few parts in 1e12 at z ≈ 4).
-    want(
-        "p",
-        result.p_value,
-        number(&case["p_value"]),
-        if exact { 1e-12 } else { 1e-10 },
-    );
+    if exact {
+        want("exact p", result.p_value, number(&case["p_value"]), 1e-12);
+    } else {
+        want(
+            "approximate p",
+            result.p_value,
+            number(&case["p_value"]),
+            1e-10,
+        );
+    }
     let estimate = result.estimate.as_ref().unwrap();
     let (lower, upper) = estimate.ci.unwrap();
     let ci = case["ci"].as_array().unwrap();
@@ -162,7 +164,9 @@ fn check(label: &str, case: &Json, result: &TestResult, problems: &mut Vec<Strin
         // The approximate bounds are roots of a step function, which R finds to tol.root =
         // 1e-4; the scale here is the data's, of order one to ten. R's approximate estimate is
         // the root of a statistic that is exactly zero over a whole interval, so it is not
-        // compared: Zeff's is the median of the Walsh averages, as in the exact case.
+        // compared: Zeff's is the median of the Walsh averages, as in the exact case. The
+        // bounds are asserted and left out of the record, where they would measure R's root
+        // finder and not the engine.
         let near = |got: f64, expected: f64| -> bool {
             got.is_infinite() && expected.is_infinite() && got == expected
                 || (got - expected).abs() <= 2e-4
@@ -171,9 +175,10 @@ fn check(label: &str, case: &Json, result: &TestResult, problems: &mut Vec<Strin
             ("lower", lower, number(&ci[0])),
             ("upper", upper, number(&ci[1])),
         ] {
-            if !near(got, expected) {
-                problems.push(format!("{label} {what}: Zeff {got:e}, R {expected:e}"));
-            }
+            assert!(
+                near(got, expected),
+                "{label} ({dataset}) {what}: Zeff {got:e}, R {expected:e}"
+            );
         }
     }
 }
@@ -183,26 +188,23 @@ fn check(label: &str, case: &Json, result: &TestResult, problems: &mut Vec<Strin
 #[test]
 fn the_signed_rank_test_agrees_with_wilcox_test_for_every_n_from_2_to_60() {
     let r = reference();
-    let mut problems = Vec::new();
     for (i, case) in r["signed"].as_array().unwrap().iter().enumerate() {
         let frame = frame_of(vec![("x", Column::floats(floats(&case["x"])).0)]);
         let mut slots = vec![(1, var("x"))];
         slots.extend(shared_slots(case));
         let result = call(&frame, slots).unwrap();
         check(
-            &format!("signed[{i}] n={}", case["x"].as_array().unwrap().len()),
+            &format!("signed rank, n = {}", case["x"].as_array().unwrap().len()),
+            &format!("signed[{i}]"),
             case,
             &result,
-            &mut problems,
         );
     }
-    assert!(problems.is_empty(), "\n{}", problems.join("\n"));
 }
 
 #[test]
 fn the_rank_sum_test_agrees_with_wilcox_test_on_the_grid() {
     let r = reference();
-    let mut problems = Vec::new();
     for (i, case) in r["rank_sum"].as_array().unwrap().iter().enumerate() {
         let x = floats(&case["x"]);
         let y = floats(&case["y"]);
@@ -218,23 +220,24 @@ fn the_rank_sum_test_agrees_with_wilcox_test_on_the_grid() {
         slots.extend(shared_slots(case));
         let result = call(&frame, slots).unwrap();
         check(
-            &format!("rank_sum[{i}] {}×{}", x.len(), y.len()),
+            &format!("rank sum, {} × {}", x.len(), y.len()),
+            &format!("rank_sum[{i}]"),
             case,
             &result,
-            &mut problems,
         );
     }
-    assert!(problems.is_empty(), "\n{}", problems.join("\n"));
 }
 
 #[test]
 fn ties_zeros_and_the_paired_form_agree_with_wilcox_test() {
     let r = reference();
-    let mut problems = Vec::new();
     for (i, case) in r["ties"].as_array().unwrap().iter().enumerate() {
         let x = floats(&case["x"]);
+        // The validation record: the data of the case, by its form and its sizes.
+        let dataset;
         let (frame, mut slots) = if case.get("y").is_some() {
             let y = floats(&case["y"]);
+            dataset = format!("ties and zeros, rank sum, {} × {}", x.len(), y.len());
             let mut values = x.clone();
             values.extend(y.iter().copied());
             let mut group: Vec<Option<i64>> = vec![Some(1); x.len()];
@@ -247,6 +250,7 @@ fn ties_zeros_and_the_paired_form_agree_with_wilcox_test() {
                 vec![(1, var("s")), (6, var("g"))],
             )
         } else {
+            dataset = format!("ties and zeros, signed rank, n = {}", x.len());
             (
                 frame_of(vec![("x", Column::floats(x).0)]),
                 vec![(1, var("x"))],
@@ -254,7 +258,7 @@ fn ties_zeros_and_the_paired_form_agree_with_wilcox_test() {
         };
         slots.extend(shared_slots(case));
         let result = call(&frame, slots).unwrap();
-        check(&format!("ties[{i}]"), case, &result, &mut problems);
+        check(&dataset, &format!("ties[{i}]"), case, &result);
     }
     let paired = &r["paired"];
     let frame = frame_of(vec![
@@ -265,9 +269,8 @@ fn ties_zeros_and_the_paired_form_agree_with_wilcox_test() {
         let mut slots = vec![(1, var("a")), (2, var("b")), (7, Value::Bool(true))];
         slots.extend(shared_slots(case));
         let result = call(&frame, slots).unwrap();
-        check(&format!("paired[{i}]"), case, &result, &mut problems);
+        check("paired", &format!("paired[{i}]"), case, &result);
     }
-    assert!(problems.is_empty(), "\n{}", problems.join("\n"));
 }
 
 // ----- the distributions -----
@@ -323,17 +326,27 @@ fn the_rules_of_exactness_and_the_refusals() {
         stdout.contains("normal approximation with continuity correction\n"),
         "{stdout}"
     );
+    let edge = zeff_validation::check("wilcoxon_test", REFERENCE, "edge cases");
+    edge.edge(
+        "50 values, no ties",
+        "normal approximation with continuity correction",
+    );
     let (exit, stdout, _) = go(&format!(
         "frame(x = [{}]).wilcoxon_test(x, exact: true)\n",
         fifty.join(", ")
     ));
     assert_eq!(exit, 0);
     assert!(stdout.contains("exact p-value, no ties\n"), "{stdout}");
+    edge.edge("50 values, no ties, exact: true", "exact p-value, no ties");
     let (exit, stdout, _) = go("frame(x = [1, 2, 2, 3, 0, 0, 5]).wilcoxon_test(x)\n");
     assert_eq!(exit, 0);
     assert!(
         stdout.contains("exact p-value, over the tied ranks, 2 differences of 0 set aside\n"),
         "{stdout}"
+    );
+    edge.edge(
+        "frame(x = [1, 2, 2, 3, 0, 0, 5]).wilcoxon_test(x)",
+        "exact p-value, over the tied ranks, 2 differences of 0 set aside",
     );
     let (exit, stdout, _) =
         go("frame(x = [1, 2, 2, 3, 0, 0, 5]).wilcoxon_test(x, exact: false, correct: false)\n");
@@ -341,6 +354,10 @@ fn the_rules_of_exactness_and_the_refusals() {
     assert!(
         stdout.contains("normal approximation, ties, 2 differences of 0 dropped\n"),
         "{stdout}"
+    );
+    edge.edge(
+        "frame(x = [1, 2, 2, 3, 0, 0, 5]).wilcoxon_test(x, exact: false, correct: false)",
+        "normal approximation, ties, 2 differences of 0 dropped",
     );
     for (script, code, phrase) in [
         (
@@ -403,6 +420,7 @@ fn the_rules_of_exactness_and_the_refusals() {
         assert_eq!(exit, 1, "{script}\n{stderr}");
         assert!(stderr.contains(code), "{script}\n{stderr}");
         assert!(stderr.contains(phrase), "{script}\n{stderr}");
+        edge.edge(script.trim(), &format!("refused, {code}: {phrase}"));
     }
 }
 

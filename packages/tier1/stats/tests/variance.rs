@@ -115,9 +115,7 @@ fn reference() -> Json {
     serde_json::from_str(&text).unwrap()
 }
 
-fn close(got: f64, want: f64, relative: f64) -> bool {
-    (got - want).abs() <= relative * want.abs().max(1e-300)
-}
+const REFERENCE: &str = "r/variance.json";
 
 /// The grouping column of a reference case: text groups as they are, others as Int codes.
 fn group_column(case: &Json) -> Column {
@@ -141,50 +139,58 @@ fn word(text: &str) -> Value {
     Value::Word(text.to_string())
 }
 
-/// One test of a case against R's: the statistic, the degrees of freedom and the p-value.
-fn compare(label: &str, got: &TestResult, want: &Json, df: &[&str], problems: &mut Vec<String>) {
+/// One test of a case against R's: the statistic, the degrees of freedom and the p-value, each
+/// entered in the validation record.
+fn compare(
+    check: &zeff_validation::Check,
+    label: &str,
+    got: &TestResult,
+    want: &Json,
+    df: &[&str],
+) {
     let statistic = number(&want["statistic"]).unwrap();
-    if !close(got.statistic.value, statistic, 1e-10) {
-        problems.push(format!(
-            "{label} statistic: Zeff {:e}, R {statistic:e}",
-            got.statistic.value
-        ));
-    }
+    check.close(
+        &format!("{label}: statistic"),
+        got.statistic.value,
+        statistic,
+        1e-10,
+        0.0,
+    );
     let p = number(&want["p_value"]).unwrap();
-    if !close(got.p_value, p, 1e-9) {
-        problems.push(format!("{label} p: Zeff {:e}, R {p:e}", got.p_value));
-    }
+    check.close(&format!("{label}: p"), got.p_value, p, 1e-9, 0.0);
     let wanted: Vec<f64> = df.iter().map(|k| want[*k].as_f64().unwrap()).collect();
-    if got.statistic.df != wanted {
-        problems.push(format!(
-            "{label} df: Zeff {:?}, R {wanted:?}",
-            got.statistic.df
-        ));
-    }
+    check.same(&format!("{label}: df"), &got.statistic.df, &wanted);
 }
 
 #[test]
 fn the_three_tests_agree_with_r_on_every_case() {
     let r = reference();
-    let mut problems = Vec::new();
+    let edge = zeff_validation::check("variance_test", REFERENCE, "edge cases");
+    let mut without_ratio = std::collections::BTreeSet::new();
     for (i, case) in r["cases"].as_array().unwrap().iter().enumerate() {
         let frame = frame_of(vec![
             ("x", Column::floats(floats(&case["x"])).0),
             ("g", group_column(case)),
         ]);
         let label = format!("case[{i}]");
+        let groups = case["groups"].as_u64().unwrap();
+        // The validation record: each split of the series is a dataset, named by its place in
+        // the reference file, its groups and its size.
+        let check = zeff_validation::check(
+            "variance_test",
+            REFERENCE,
+            &format!("series {i}, {groups} groups, n = {}", case["n"]),
+        );
         let median = call(&frame, vec![(1, var("x")), (2, var("g"))]).unwrap();
         compare(
-            &format!("{label} levene, median"),
+            &check,
+            "levene, median",
             &median,
             &case["levene_median"],
             &["df1", "df2"],
-            &mut problems,
         );
         let n = case["n"].as_u64().unwrap() as usize;
-        if median.n != n {
-            problems.push(format!("{label} n: Zeff {}, R {n}", median.n));
-        }
+        check.same("n", &median.n, &n);
         // The table: the groups in R's order, each with its size and its variance.
         let table = median.table.as_ref().unwrap();
         let sizes: Vec<String> = case["sizes"]
@@ -194,14 +200,19 @@ fn the_three_tests_agree_with_r_on_every_case() {
             .map(|s| s.as_u64().unwrap().to_string())
             .collect();
         let shown: Vec<String> = table.rows.iter().map(|row| row[1].clone()).collect();
-        if shown != sizes {
-            problems.push(format!("{label} sizes: Zeff {shown:?}, R {sizes:?}"));
-        }
-        for (row, v) in table.rows.iter().zip(case["variances"].as_array().unwrap()) {
+        check.same("the sizes of the groups, in R's order", &shown, &sizes);
+        for (k, (row, v)) in table
+            .rows
+            .iter()
+            .zip(case["variances"].as_array().unwrap())
+            .enumerate()
+        {
             let want = number(v).map_or("NA".to_string(), |v| format!("{v:.3}"));
-            if row[3] != want {
-                problems.push(format!("{label} variance: Zeff {}, R {want}", row[3]));
-            }
+            check.same(
+                &format!("the variance of group {} at three decimals", k + 1),
+                &row[3],
+                &want,
+            );
         }
         let mean = call(
             &frame,
@@ -209,42 +220,30 @@ fn the_three_tests_agree_with_r_on_every_case() {
         )
         .unwrap();
         compare(
-            &format!("{label} levene, mean"),
+            &check,
+            "levene, mean",
             &mean,
             &case["levene_mean"],
             &["df1", "df2"],
-            &mut problems,
         );
         let bartlett = call(
             &frame,
             vec![(1, var("x")), (2, var("g")), (3, word("bartlett"))],
         );
         match (bartlett, case.get("bartlett")) {
-            (Ok(got), Some(want)) => compare(
-                &format!("{label} bartlett"),
-                &got,
-                want,
-                &["df"],
-                &mut problems,
-            ),
+            (Ok(got), Some(want)) => compare(&check, "bartlett", &got, want, &["df"]),
             // R refuses a group of one value, and so does the engine.
-            (Err(_), None) => {}
-            (Ok(_), None) => {
-                problems.push(format!("{label}: Bartlett's test given where R has none"))
-            }
-            (Err(e), Some(_)) => problems.push(format!("{label} bartlett refused: {e:?}")),
+            (Err(_), None) => edge.edge(
+                &format!("{label}, method: bartlett, a group of one value"),
+                "refused, as R's bartlett.test refuses",
+            ),
+            (Ok(_), None) => panic!("{label}: Bartlett's test given where R has none"),
+            (Err(e), Some(_)) => panic!("{label} bartlett refused: {e:?}"),
         }
-        let groups = case["groups"].as_u64().unwrap();
         let f = call(&frame, vec![(1, var("x")), (2, var("g")), (3, word("f"))]);
         match (f, case.get("f")) {
             (Ok(got), Some(want)) => {
-                compare(
-                    &format!("{label} f"),
-                    &got,
-                    want,
-                    &["df1", "df2"],
-                    &mut problems,
-                );
+                compare(&check, "f", &got, want, &["df1", "df2"]);
                 let estimate = got.estimate.as_ref().unwrap();
                 let (low, high) = estimate.ci.unwrap();
                 for (name, got, key) in [
@@ -253,19 +252,24 @@ fn the_three_tests_agree_with_r_on_every_case() {
                     ("upper", high, "ci_high"),
                 ] {
                     let want = number(&want[key]).unwrap();
-                    if !close(got, want, 1e-9) {
-                        problems.push(format!("{label} f {name}: Zeff {got:e}, R {want:e}"));
-                    }
+                    check.close(&format!("f: {name}"), got, want, 1e-9, 0.0);
                 }
             }
-            (Err(_), None) => {}
-            (Ok(_), None) => problems.push(format!(
-                "{label}: a ratio given for {groups} groups, or for a group of one"
-            )),
-            (Err(e), Some(_)) => problems.push(format!("{label} f refused: {e:?}")),
+            // Once for each number of groups, which is all the cases differ in here.
+            (Err(_), None) => {
+                if without_ratio.insert(groups) {
+                    edge.edge(
+                        &format!("method: f, {groups} groups"),
+                        "refused, where R has no ratio of two variances",
+                    );
+                }
+            }
+            (Ok(_), None) => {
+                panic!("{label}: a ratio given for {groups} groups, or for a group of one")
+            }
+            (Err(e), Some(_)) => panic!("{label} f refused: {e:?}"),
         }
     }
-    assert!(problems.is_empty(), "\n{}", problems.join("\n"));
 }
 
 fn go(script: &str) -> (i32, String, String) {
@@ -292,6 +296,12 @@ fn the_three_tests_agree_with_r_on_the_two_datasets() {
         let case = &r["datasets"][key];
         let mut script = format!("let d = {frame}\n");
         let mut expected = String::new();
+        // For the validation record: the same tests once more, each printing its statistic and
+        // its p-value over R's, and for each line of `expected` what it is, where the line is a
+        // count to be entered as it stands.
+        let mut ratios = format!("let d = {frame}\n");
+        let mut measured = Vec::new();
+        let mut counts = Vec::new();
         let mut check = |options: &str, want: &Json, df: &[&str]| {
             script.push_str(&format!(
                 "let t = d.variance_test({var}, group: {group}{options})\nprint(abs(t.statistic() / {} - 1) < 1e-10)\nprint(abs(t.p_values() / {} - 1) < 1e-9)\nprint(t.df())\nprint(t.n_obs())\n",
@@ -299,10 +309,28 @@ fn the_three_tests_agree_with_r_on_the_two_datasets() {
                 want["p_value"].as_str().unwrap(),
             ));
             expected.push_str("true\ntrue\n");
+            counts.extend([None, None]);
             for k in df {
                 expected.push_str(&format!("{}\n", want[*k]));
+                counts.push(Some(format!("{key}{options}: {k}")));
             }
             expected.push_str(&format!("{}\n", case["n"]));
+            counts.push(Some(format!("{key}{options}: n")));
+            ratios.push_str(&format!(
+                "let t = d.variance_test({var}, group: {group}{options})\nprint(format(t.statistic() / {}, digits: 17))\nprint(format(t.p_values() / {}, digits: 17))\n",
+                want["statistic"].as_str().unwrap(),
+                want["p_value"].as_str().unwrap(),
+            ));
+            measured.push((
+                format!("{key}{options}: statistic"),
+                number(&want["statistic"]).unwrap(),
+                1e-10,
+            ));
+            measured.push((
+                format!("{key}{options}: p"),
+                number(&want["p_value"]).unwrap(),
+                1e-9,
+            ));
         };
         check("", &case["levene_median"], &["df1", "df2"]);
         check(", center: mean", &case["levene_mean"], &["df1", "df2"]);
@@ -313,6 +341,25 @@ fn the_three_tests_agree_with_r_on_the_two_datasets() {
         let (code, stdout, stderr) = go(&script);
         assert_eq!(code, 0, "{key}\n{stderr}");
         assert_eq!(stdout, expected, "{key}\n{script}\n{stderr}");
+        // The record, under the shipped dataset: the counts as printed, and each figure as far
+        // from R's as its ratio to it stands from one.
+        let record = zeff_validation::check(
+            "variance_test",
+            REFERENCE,
+            if frame == wages { "wages" } else { "firms" },
+        );
+        for ((got, want), what) in stdout.lines().zip(expected.lines()).zip(&counts) {
+            if let Some(what) = what {
+                record.same(what, got, want);
+            }
+        }
+        let (code, stdout, stderr) = go(&ratios);
+        assert_eq!(code, 0, "{key}\n{stderr}");
+        let printed: Vec<f64> = stdout.lines().map(|l| l.trim().parse().unwrap()).collect();
+        assert_eq!(printed.len(), measured.len(), "{key}\n{stdout}");
+        for (ratio, (what, want, relative)) in printed.iter().zip(&measured) {
+            record.close(what, ratio * want, *want, *relative, 0.0);
+        }
     }
 }
 
@@ -417,6 +464,11 @@ fn groups_of_one_value_and_groups_with_no_spread() {
         )
         .is_err()
     );
+    let edge = zeff_validation::check("variance_test", REFERENCE, "edge cases");
+    edge.edge(
+        "a group of one value",
+        "Levene's test stands, on 2 and 4 degrees of freedom, the group's variance NA; Bartlett's test is refused",
+    );
     let flat = frame_of(vec![
         (
             "x",
@@ -430,6 +482,10 @@ fn groups_of_one_value_and_groups_with_no_spread() {
     for method in ["bartlett", "f"] {
         assert!(call(&flat, vec![(1, var("x")), (2, var("g")), (3, word(method))]).is_err());
     }
+    edge.edge(
+        "a group with no spread",
+        "Levene's test stands, the group's variance 0.000; Bartlett's test and the ratio are refused",
+    );
     // Equal variances exactly: the ratio is 1 and its p-value 1; Bartlett's statistic is 0.
     let equal = frame_of(vec![
         (
@@ -447,12 +503,25 @@ fn groups_of_one_value_and_groups_with_no_spread() {
     )
     .unwrap();
     assert!(b.statistic.value.abs() < 1e-12 && (b.p_value - 1.0).abs() < 1e-6);
+    edge.edge(
+        "two groups of exactly equal variances",
+        "the ratio is 1 with p = 1; Bartlett's statistic is 0 with p = 1",
+    );
     // The kernel functions refuse what the tests cannot take.
     assert!(levene(&[vec![1.0], vec![2.0]], Center::Median).is_none());
     assert!(levene(&[vec![1.0, 1.0], vec![2.0, 2.0]], Center::Mean).is_none());
     assert!(levene(&[vec![1.0, 3.0], vec![2.0, 8.0]], Center::Median).is_none());
     assert!(bartlett(&[vec![1.0, 2.0], vec![3.0]]).is_none());
     assert!(ratio(&[1.0, 1.0], &[2.0, 3.0], 0.95).is_none());
+    edge.edge(
+        "every group of one value, or with no spread about its centre",
+        "Levene's kernel has no answer",
+    );
+    edge.edge("a group of one value, to Bartlett's kernel", "no answer");
+    edge.edge(
+        "a group with no spread, to the kernel of the ratio",
+        "no answer",
+    );
 }
 
 /// A group of exactly two values is enough for each test: R's `bartlett.test` gives K² =
@@ -467,6 +536,10 @@ fn a_group_of_exactly_two_values_is_enough() {
     );
     assert_eq!(exit, 0, "{stderr}");
     assert_eq!(stdout, "true\ntrue\n2\ntrue\ntrue\n", "{stdout}{stderr}");
+    zeff_validation::check("variance_test", REFERENCE, "edge cases").edge(
+        "a group of exactly two values",
+        "Bartlett's test and Levene's both stand, within 1e-12 of R's values",
+    );
 }
 
 #[test]

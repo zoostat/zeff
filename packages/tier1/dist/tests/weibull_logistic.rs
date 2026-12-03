@@ -53,6 +53,41 @@ fn agrees(got: f64, r: f64) -> bool {
     }
 }
 
+/// The two entries a comparison has in the validation record, since it is evidence for two
+/// functions: the family, on the parameter set of the case, and the function that reads it
+/// (`pdf`, `cdf` or `quantile of values`), on the family.
+fn records(family: &str, set: &str, reader: &str) -> [zeff_validation::Check; 2] {
+    let reference = "r/distributions.json";
+    [
+        zeff_validation::check(&format!("dist.{family}"), reference, set),
+        zeff_validation::check(reader, reference, family),
+    ]
+}
+
+/// Enters a refusal in the validation record as an edge case of `function`: the script, and the
+/// first line of its error, which must carry the code of a value outside its domain, Z0413.
+/// The words of the message are those the snapshot of the refusals holds.
+fn domain_refusal(function: &str, script: &str, stderr: &str) {
+    let message = stderr
+        .lines()
+        .find(|line| line.starts_with("error["))
+        .and_then(|line| line.strip_prefix("error[Z0413]: "))
+        .unwrap_or_else(|| panic!("{script}not refused with Z0413:\n{stderr}"));
+    edge(
+        &[function],
+        script.trim(),
+        &format!("refused, Z0413: {message}"),
+    );
+}
+
+/// Enters an edge case, which the test has just asserted, in the validation record under each
+/// of the functions it concerns.
+fn edge(functions: &[&str], case: &str, outcome: &str) {
+    for function in functions {
+        zeff_validation::check(function, "r/distributions.json", "edge cases").edge(case, outcome);
+    }
+}
+
 #[test]
 fn both_families_agree_with_r_within_the_distribution_class() {
     let text =
@@ -70,16 +105,41 @@ fn both_families_agree_with_r_within_the_distribution_class() {
             _ => continue,
         };
         sets += 1;
+        // The parameter set as the validation record names it: "shape = 1.5, scale = 1".
+        let set = match name {
+            "weibull" => format!("shape = {}, scale = {}", param("shape"), param("scale")),
+            _ => format!(
+                "location = {}, scale = {}",
+                param("location"),
+                param("scale")
+            ),
+        };
         for (i, x) in family["x"].as_array().unwrap().iter().enumerate() {
             let x = number(x);
             let tails = families::cdf(&d, x);
-            for (what, got, want) in [
-                ("pdf", families::pdf(&d, x), number(&family["pdf"][i])),
-                ("cdf", tails.lower, number(&family["lower"][i])),
-                ("upper tail", tails.upper, number(&family["upper"][i])),
+            for (reader, what, got, want) in [
+                (
+                    "pdf",
+                    "pdf",
+                    families::pdf(&d, x),
+                    number(&family["pdf"][i]),
+                ),
+                ("cdf", "cdf", tails.lower, number(&family["lower"][i])),
+                (
+                    "cdf",
+                    "upper tail",
+                    tails.upper,
+                    number(&family["upper"][i]),
+                ),
             ] {
                 compared += 1;
-                if !agrees(got, want) {
+                if agrees(got, want) {
+                    // Each agreement goes into the record with how far it stood from R; a
+                    // disagreement is kept for the list below, which names them all at once.
+                    for record in records(name, &set, reader) {
+                        record.close(&format!("{set}: {what} at {x}"), got, want, 1e-12, 0.0);
+                    }
+                } else {
                     failures.push(format!(
                         "{name} {}: {what} at {x}: {got:e} against R's {want:e}",
                         family["params"]
@@ -91,7 +151,11 @@ fn both_families_agree_with_r_within_the_distribution_class() {
             let p = number(p);
             let (got, want) = (families::quantile(&d, p), number(&family["quantile"][i]));
             compared += 1;
-            if !agrees(got, want) {
+            if agrees(got, want) {
+                for record in records(name, &set, "quantile of values") {
+                    record.close(&format!("{set}: quantile at {p:e}"), got, want, 1e-12, 0.0);
+                }
+            } else {
                 failures.push(format!(
                     "{name} {}: quantile at {p:e}: {got:e} against R's {want:e}",
                     family["params"]
@@ -116,6 +180,21 @@ fn the_weibull_density_where_r_gives_nan_and_at_the_origin() {
     assert_eq!(families::pdf(&weibull(1.0, 3.0), 0.0), 1.0 / 3.0);
     assert_eq!(families::pdf(&weibull(2.0, 3.0), 0.0), 0.0);
     assert_eq!(families::pdf(&weibull(2.0, 3.0), -1.0), 0.0);
+    let density = ["dist.weibull", "pdf"];
+    edge(
+        &density,
+        "shape 1e7: the density at 1.5 and at 2 scales, where R's dweibull gives NaN",
+        "0",
+    );
+    edge(&density, "shape 3, scale 1: the density at 1e300", "0");
+    edge(&density, "shape below one: the density at 0", "Inf");
+    edge(
+        &density,
+        "shape one: the density at 0",
+        "one over the scale",
+    );
+    edge(&density, "shape above one: the density at 0", "0");
+    edge(&density, "the density below 0, outside the support", "0");
     // A shape of one is the exponential with rate 1 / scale, to the last bit of each tail.
     let exponential = Distribution::Family {
         name: "exponential",
@@ -150,6 +229,14 @@ fn the_logistic_quantile_keeps_its_digits_near_one_half() {
     assert_eq!(families::quantile(&d, 0.5), 0.0);
     assert_eq!(families::quantile(&d, 0.0), f64::NEG_INFINITY);
     assert_eq!(families::quantile(&d, 1.0), f64::INFINITY);
+    let quantile = ["dist.logistic", "quantile of values"];
+    edge(&quantile, "dist.logistic().quantile(0)", "-Inf");
+    edge(&quantile, "dist.logistic().quantile(1)", "Inf");
+    edge(
+        &quantile,
+        "dist.logistic().quantile(0.5), where the log-odds are nought",
+        "0, the centre, exactly",
+    );
     // With a centre and a scale: the centre at one half, and the scale times the log-odds.
     let wide = logistic(100.0, 15.0);
     assert_eq!(families::quantile(&wide, 0.5), 100.0);
@@ -180,9 +267,24 @@ fn the_logistic_tails_far_out_are_computed_directly() {
             "at {z}"
         );
     }
+    edge(
+        &["dist.logistic", "cdf"],
+        "740 scales below the centre, where R's plogis gives nought",
+        "e^z, about 4e-322: above nought, and the upper tail 1",
+    );
     assert_eq!(families::cdf(&d, -800.0).lower, 0.0);
     assert_eq!(families::cdf(&d, 800.0).upper, 0.0);
     assert_eq!(families::pdf(&d, -800.0), 0.0);
+    edge(
+        &["dist.logistic", "cdf"],
+        "800 scales from the centre, where e^z is itself nought",
+        "the tail on that side is 0",
+    );
+    edge(
+        &["dist.logistic", "pdf"],
+        "the density 800 scales below the centre",
+        "0",
+    );
 }
 
 /// What every continuous distribution owes: the two tails sum to one, the distribution function
@@ -342,25 +444,34 @@ fn the_printed_forms_the_edges_and_the_draws() {
 #[test]
 fn every_refusal() {
     let mut all = String::new();
-    for script in [
-        "dist.weibull()\n",
-        "dist.weibull(shape: 0)\n",
-        "dist.weibull(shape: -2)\n",
-        "dist.weibull(shape: NA)\n",
-        "dist.weibull(shape: 2, scale: 0)\n",
-        "dist.weibull(shape: 2, scale: Inf)\n",
-        "dist.weibull(shape: 2, rate: 0.5)\n",
-        "dist.weibull(shape: \"two\")\n",
-        "dist.logistic(scale: 0)\n",
-        "dist.logistic(scale: -1)\n",
-        "dist.logistic(location: Inf)\n",
-        "dist.logistic(location: NA)\n",
-        "dist.logistic(mean: 0, sd: 1)\n",
-        "dist.weibull(shape: 2).quantile(1.5)\n",
-        "dist.logistic().quantile(-0.1)\n",
+    // Beside each script, the function whose edge case its refusal is in the validation record:
+    // a parameter outside its domain, a probability outside [0, 1]. A missing or unknown
+    // argument and a value of the wrong type are no edge of a domain, and have none.
+    for (script, edge_of) in [
+        ("dist.weibull()\n", ""),
+        ("dist.weibull(shape: 0)\n", "dist.weibull"),
+        ("dist.weibull(shape: -2)\n", "dist.weibull"),
+        ("dist.weibull(shape: NA)\n", "dist.weibull"),
+        ("dist.weibull(shape: 2, scale: 0)\n", "dist.weibull"),
+        ("dist.weibull(shape: 2, scale: Inf)\n", "dist.weibull"),
+        ("dist.weibull(shape: 2, rate: 0.5)\n", ""),
+        ("dist.weibull(shape: \"two\")\n", ""),
+        ("dist.logistic(scale: 0)\n", "dist.logistic"),
+        ("dist.logistic(scale: -1)\n", "dist.logistic"),
+        ("dist.logistic(location: Inf)\n", "dist.logistic"),
+        ("dist.logistic(location: NA)\n", "dist.logistic"),
+        ("dist.logistic(mean: 0, sd: 1)\n", ""),
+        (
+            "dist.weibull(shape: 2).quantile(1.5)\n",
+            "quantile of values",
+        ),
+        ("dist.logistic().quantile(-0.1)\n", "quantile of values"),
     ] {
         let (code, _, stderr) = go(script);
         assert_eq!(code, 1, "{script}");
+        if !edge_of.is_empty() {
+            domain_refusal(edge_of, script, &stderr);
+        }
         all.push_str(&stderr);
         all.push('\n');
     }

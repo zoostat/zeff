@@ -30,6 +30,10 @@ fn number(json: &Json) -> f64 {
     }
 }
 
+/// The reference file and the data of the matrices, as the validation record names them.
+const REFERENCE: &str = "r/association.json";
+const DATA: &str = "wages_large.csv";
+
 /// The large wages file with `female` as a number, as the R script reads it.
 const LOAD: &str = "let w = import(\"data/wages_large.csv\", types: {female: Bool})\n";
 
@@ -57,12 +61,14 @@ fn the_matrices_print_r_at_three_decimals() {
         assert_eq!(code, 0, "{stderr}");
         let title_lines = if missing == "listwise" { 2 } else { 1 };
         let got = cells(&stdout, title_lines, 5);
+        // The validation record: a printed cell is R's figure at three decimals, exactly.
+        let check = zeff_validation::check("correlation", REFERENCE, DATA);
         for (i, row) in m["correlation"].as_array().unwrap().iter().enumerate() {
             for (j, value) in row.as_array().unwrap().iter().enumerate() {
-                assert_eq!(
-                    got[i][j],
-                    format!("{:.3}", number(value)),
-                    "{method} {missing} [{i}][{j}]"
+                check.same(
+                    &format!("{method}, {missing} [{i}][{j}] at three decimals"),
+                    &got[i][j],
+                    &format!("{:.3}", number(value)),
                 );
             }
         }
@@ -74,12 +80,13 @@ fn the_matrices_print_r_at_three_decimals() {
         assert_eq!(code, 0, "{stderr}");
         let title_lines = if missing == "listwise" { 2 } else { 1 };
         let got = cells(&stdout, title_lines, 5);
+        let check = zeff_validation::check("covariance", REFERENCE, DATA);
         for (i, row) in c["covariance"].as_array().unwrap().iter().enumerate() {
             for (j, value) in row.as_array().unwrap().iter().enumerate() {
-                assert_eq!(
-                    got[i][j],
-                    format!("{:.3}", number(value)),
-                    "covariance {missing} [{i}][{j}]"
+                check.same(
+                    &format!("{missing} [{i}][{j}] at three decimals"),
+                    &got[i][j],
+                    &format!("{:.3}", number(value)),
                 );
             }
         }
@@ -89,10 +96,15 @@ fn the_matrices_print_r_at_three_decimals() {
     assert_eq!(code, 0, "{stderr}");
     let after = stdout.split("N per pair\n").nth(1).unwrap();
     let got = cells(after, 0, 5);
+    let check = zeff_validation::check("correlation", REFERENCE, DATA);
     for (i, row) in r["n_pairs"].as_array().unwrap().iter().enumerate() {
         for (j, value) in row.as_array().unwrap().iter().enumerate() {
             let n = number(value) as u64;
-            assert_eq!(got[i][j].replace(',', ""), n.to_string(), "N [{i}][{j}]");
+            check.same(
+                &format!("N per pair [{i}][{j}]"),
+                &got[i][j].replace(',', ""),
+                &n.to_string(),
+            );
         }
     }
 }
@@ -100,9 +112,11 @@ fn the_matrices_print_r_at_three_decimals() {
 #[test]
 fn every_estimate_and_p_value_agrees_with_cor_test_to_twelve_digits() {
     let r = reference();
-    let mut mismatches = Vec::new();
     for pair in r["pairs"].as_array().unwrap() {
         let label = pair["label"].as_str().unwrap();
+        // The validation record: each pair of the reference file is a dataset of `correlation`,
+        // whose kernel this is.
+        let check = zeff_validation::check("correlation", REFERENCE, label);
         let x: Vec<f64> = pair["x"].as_array().unwrap().iter().map(number).collect();
         let y: Vec<f64> = pair["y"].as_array().unwrap().iter().map(number).collect();
         for (method, name) in [
@@ -113,29 +127,32 @@ fn every_estimate_and_p_value_agrees_with_cor_test_to_twelve_digits() {
             let (estimate, p) = correlate(&x, &y, method, true);
             let want_estimate = number(&pair[name]["estimate"]);
             let want_p = number(&pair[name]["p"]);
-            let close = |got: Option<f64>, want: f64, absolute: f64| -> bool {
-                match got {
-                    None => want.is_nan(),
-                    // R's Edgeworth series for Spearman's statistic clamps to 0 deep in a tail;
-                    // a p-value below 1e-15 on both sides is the same answer.
-                    Some(g) => {
-                        (g - want).abs() <= 1e-12 * want.abs() + absolute
-                            || (want == 0.0 && g < 1e-15)
-                    }
+            let close = |what: &str, got: Option<f64>, want: f64, absolute: f64| {
+                // A pair with nothing to estimate is R's NA; a figure is never itself missing.
+                assert!(
+                    !matches!(got, Some(g) if g.is_nan()),
+                    "{label}, {name} {what}: Zeff {got:?}, R {want:e}"
+                );
+                let got = got.unwrap_or(f64::NAN);
+                if want != 0.0 && want.abs() <= absolute {
+                    // R's figure is the residue its rounding left of an exact 0: asserted, and
+                    // left out of the record, where its relative deviation would measure that
+                    // residue and not the engine.
+                    assert!(
+                        (got - want).abs() <= 1e-12 * want.abs() + absolute,
+                        "{label}, {name} {what}: Zeff {got:e}, R {want:e}"
+                    );
+                } else {
+                    check.close(&format!("{name}: {what}"), got, want, 1e-12, absolute);
                 }
             };
             // An estimate lies in [−1, 1]: R leaves a residue of 1e-17 where the exact answer is 0.
-            if !close(estimate, want_estimate, 1e-15) {
-                mismatches.push(format!(
-                    "{label}, {name} estimate: Zeff {estimate:?}, R {want_estimate:e}"
-                ));
-            }
-            if !close(p, want_p, 0.0) {
-                mismatches.push(format!("{label}, {name} p: Zeff {p:?}, R {want_p:e}"));
-            }
+            close("estimate", estimate, want_estimate, 1e-15);
+            // R's Edgeworth series for Spearman's statistic clamps to 0 deep in a tail; a p-value
+            // below 1e-15 on both sides is the same answer. Anywhere else there is no floor.
+            close("p", p, want_p, if want_p == 0.0 { 1e-15 } else { 0.0 });
         }
     }
-    assert!(mismatches.is_empty(), "{}", mismatches.join("\n"));
 }
 
 #[test]

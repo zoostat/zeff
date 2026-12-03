@@ -29,6 +29,20 @@ fn close(got: f64, want: f64, relative: f64) -> bool {
     (got - want).abs() <= relative * want.abs().max(f64::MIN_POSITIVE)
 }
 
+const REFERENCE: &str = "r/mcnemar.json";
+
+/// The validation record's check of a case: each table of the reference file is a dataset, the
+/// first of them the shipped survey's.
+fn check_of(case: &Json) -> zeff_validation::Check {
+    let name = case["name"].as_str().unwrap();
+    let dataset = if name == "engagement" {
+        name.to_string()
+    } else {
+        format!("paired table, {name}")
+    };
+    zeff_validation::check("mcnemar_test", REFERENCE, &dataset)
+}
+
 /// The four cells of a case, by rows: n11, n12, n21, n22.
 fn cells(case: &Json) -> [u64; 4] {
     let t: Vec<u64> = case["table"]
@@ -48,28 +62,39 @@ fn thirteen_tables_agree_with_r() {
     let mut balanced = 0;
     for case in cases {
         let name = case["name"].as_str().unwrap();
+        // The kernels are those of `mcnemar_test`, and are entered in the record under it.
+        let check = check_of(case);
         let [n11, b, c, n22] = cells(case);
         let n = n11 + b + c + n22;
         // The chi-squared statistic without the correction, on one degree of freedom.
         let (statistic, p) = chi2(b, c, false).unwrap();
         let wanted = &case["uncorrected"];
         assert_eq!(wanted["df"].as_u64(), Some(1));
-        assert!(
-            close(statistic, number(&wanted["statistic"]), 1e-12),
-            "{name}: {statistic}"
+        check.close(
+            "kernel: chi2",
+            statistic,
+            number(&wanted["statistic"]),
+            1e-12,
+            0.0,
         );
-        assert!(close(p, number(&wanted["p_value"]), 1e-12), "{name}: p {p}");
+        check.close("kernel: p", p, number(&wanted["p_value"]), 1e-12, 0.0);
         // With the correction, on every table: where the two counts are equal R corrects
         // nothing and gives 0, and so does the engine.
         let wanted = &case["corrected"];
         let (statistic, p) = chi2(b, c, true).unwrap();
-        assert!(
-            close(statistic, number(&wanted["statistic"]), 1e-12),
-            "{name}: corrected {statistic}"
+        check.close(
+            "kernel: corrected chi2",
+            statistic,
+            number(&wanted["statistic"]),
+            1e-12,
+            0.0,
         );
-        assert!(
-            close(p, number(&wanted["p_value"]), 1e-12),
-            "{name}: corrected p {p}"
+        check.close(
+            "kernel: corrected p",
+            p,
+            number(&wanted["p_value"]),
+            1e-12,
+            0.0,
         );
         if b == c {
             assert_eq!((statistic, p), (0.0, 1.0), "{name}");
@@ -77,23 +102,33 @@ fn thirteen_tables_agree_with_r() {
         }
         // The exact p-value is that of R's binomial test of the two counts.
         let p = exact(b, c);
-        assert!(
-            close(p, number(&case["exact_p_value"]), 1e-12),
-            "{name}: exact p {p}"
+        check.close(
+            "kernel: exact p",
+            p,
+            number(&case["exact_p_value"]),
+            1e-12,
+            0.0,
         );
         // The difference of the proportions, its standard error and its interval.
         let (d, se, ci) = difference(b, c, n);
         let wanted = &case["difference"];
-        assert!(close(d, number(&wanted["estimate"]), 1e-12), "{name}: {d}");
-        assert!(
-            close(se, number(&wanted["std_error"]), 1e-12),
-            "{name}: se {se}"
+        check.close(
+            "kernel: difference",
+            d,
+            number(&wanted["estimate"]),
+            1e-12,
+            0.0,
+        );
+        check.close(
+            "kernel: std error",
+            se,
+            number(&wanted["std_error"]),
+            1e-12,
+            0.0,
         );
         let bounds = wanted["ci"].as_array().unwrap();
-        assert!(
-            close(ci.0, number(&bounds[0]), 1e-12) && close(ci.1, number(&bounds[1]), 1e-12),
-            "{name}: {ci:?}"
-        );
+        check.close("kernel: ci lower", ci.0, number(&bounds[0]), 1e-12, 0.0);
+        check.close("kernel: ci upper", ci.1, number(&bounds[1]), 1e-12, 0.0);
     }
     // One table of the thirteen has equal counts.
     assert_eq!(balanced, 1);
@@ -128,8 +163,19 @@ fn printed(script: &str) -> Vec<f64> {
 
 /// A number printed with 17 decimals against the reference: to a relative 1e-12, or to the
 /// last decimal printed where the number is smaller than that.
-fn printed_close(got: f64, want: f64) -> bool {
-    (got - want).abs() <= 1e-12 * want.abs() + 1e-16
+///
+/// Seventeen decimals carry a number of 0.01 or more to fifteen digits, and such a number is
+/// entered in the validation record. A smaller one is asserted and left out, where its deviation
+/// would be the printing's and not the engine's: the kernels' figures are entered in full.
+fn printed_close(check: &zeff_validation::Check, name: &str, what: &str, got: f64, want: f64) {
+    if want.abs() >= 0.01 {
+        check.close(what, got, want, 1e-12, 1e-16);
+    } else {
+        assert!(
+            (got - want).abs() <= 1e-12 * want.abs() + 1e-16,
+            "{name}: {what}: the script prints {got:e} and R has {want:e}"
+        );
+    }
 }
 
 #[test]
@@ -137,6 +183,7 @@ fn the_function_gives_the_reference_through_a_script() {
     let reference = reference();
     for case in reference["cases"].as_array().unwrap() {
         let name = case["name"].as_str().unwrap();
+        let check = check_of(case);
         let table = cells(case);
         let n: u64 = table.iter().sum();
         // A cell of no pairs is a row of weight 0, left out with a note; the table keeps its
@@ -156,8 +203,8 @@ fn the_function_gives_the_reference_through_a_script() {
             ),
         ] {
             let got = values(options);
-            assert!(printed_close(got[0], p), "{name}{options}: p {}", got[0]);
-            assert_eq!(got[1], n as f64, "{name}");
+            printed_close(&check, name, &format!("script{options}: p"), got[0], p);
+            check.same(&format!("script{options}: n"), &got[1], &(n as f64));
         }
         let statistic = |options: &str| {
             printed(&format!(
@@ -166,23 +213,43 @@ fn the_function_gives_the_reference_through_a_script() {
             ))
         };
         let got = statistic(", correct: false");
-        assert!(
-            close(got[0], number(&case["uncorrected"]["statistic"]), 1e-12),
-            "{name}"
+        check.close(
+            "script, correct: false: chi2",
+            got[0],
+            number(&case["uncorrected"]["statistic"]),
+            1e-12,
+            0.0,
         );
         assert_eq!(got[1], 1.0);
+        check.same(
+            "script, correct: false: df",
+            &got[1],
+            &number(&case["uncorrected"]["df"]),
+        );
         if let Some(corrected) = case.get("corrected") {
             // The default is the corrected statistic, written out or not.
             for options in ["", ", correct: true", ", method: chi2"] {
+                // The default has no option to name it by.
+                let form = if options.is_empty() {
+                    ", the default"
+                } else {
+                    options
+                };
                 let got = values(options);
-                assert!(
-                    printed_close(got[0], number(&corrected["p_value"])),
-                    "{name}{options}"
+                printed_close(
+                    &check,
+                    name,
+                    &format!("script{form}: corrected p"),
+                    got[0],
+                    number(&corrected["p_value"]),
                 );
                 let got = statistic(options);
-                assert!(
-                    close(got[0], number(&corrected["statistic"]), 1e-12),
-                    "{name}{options}"
+                check.close(
+                    &format!("script{form}: corrected chi2"),
+                    got[0],
+                    number(&corrected["statistic"]),
+                    1e-12,
+                    0.0,
                 );
             }
         }
@@ -199,13 +266,25 @@ fn the_shipped_survey_gives_the_reference_from_its_rows() {
     let got = printed(
         "let r = dataset(engagement).mcnemar_test(recommend_before, recommend_after)\nprint(format(r.statistic(), digits: 17))\nprint(format(r.p_values(), digits: 17))\nprint(r.n_obs())\n",
     );
-    assert!(close(
+    let check = check_of(case);
+    check.close(
+        "rows of the survey: corrected chi2",
         got[0],
         number(&case["corrected"]["statistic"]),
-        1e-12
-    ));
-    assert!(printed_close(got[1], number(&case["corrected"]["p_value"])));
+        1e-12,
+        0.0,
+    );
+    printed_close(
+        &check,
+        "engagement",
+        "rows of the survey: corrected p",
+        got[1],
+        number(&case["corrected"]["p_value"]),
+    );
+    // The 1,177 pairs of the table above.
     assert_eq!(got[2], 1177.0);
+    let pairs: u64 = cells(case).iter().sum();
+    check.same("rows of the survey: n", &got[2], &(pairs as f64));
 }
 
 #[test]
@@ -215,18 +294,33 @@ fn the_edge_cases() {
     assert_eq!(chi2(7, 7, true), Some((0.0, 1.0)));
     assert_eq!(chi2(7, 7, false), Some((0.0, 1.0)));
     assert_eq!(exact(7, 7), 1.0);
+    let edge = zeff_validation::check("mcnemar_test", REFERENCE, "edge cases");
+    edge.edge(
+        "equal counts of the pairs that differ, 7 and 7",
+        "chi2 = 0 and p = 1, corrected or not; the exact p = 1",
+    );
     // The correction is never larger than the difference: counts one apart give 0 too.
     assert_eq!(chi2(4, 5, true), Some((0.0, 1.0)));
     assert!(chi2(4, 5, false).unwrap().0 > 0.0);
+    edge.edge(
+        "counts one apart, 4 and 5, with the correction",
+        "chi2 = 0 and p = 1",
+    );
     // One pair that differs: the exact p-value is 1, both outcomes being as probable.
     assert_eq!(exact(1, 0), 1.0);
     assert_eq!(exact(0, 1), 1.0);
+    edge.edge("one pair that differs", "the exact p = 1");
     // Two, both one way: twice a quarter.
     assert_eq!(exact(2, 0), 0.5);
+    edge.edge("two pairs that differ, both one way", "the exact p = 0.5");
     // No pair that differs: no statistic, and an exact p-value of 1.
     assert_eq!(chi2(0, 0, true), None);
     assert_eq!(chi2(0, 0, false), None);
     assert_eq!(exact(0, 0), 1.0);
+    edge.edge(
+        "no pair that differs",
+        "no chi-squared statistic; the exact p = 1",
+    );
     // The exact p-value is small where every pair differs one way, and is never above 1.
     assert!(close(exact(0, 30), 2.0 * 0.5f64.powi(30), 1e-12));
     assert!(exact(500, 501) <= 1.0);
@@ -237,8 +331,16 @@ fn the_edge_cases() {
     assert!(se > 0.0 && ci.0 == -ci.1);
     assert_eq!(difference(0, 10, 10), (1.0, 0.0, (1.0, 1.0)));
     assert_eq!(difference(10, 0, 10), (-1.0, 0.0, (-1.0, -1.0)));
+    edge.edge(
+        "every pair differs one way",
+        "the difference is 1 or -1, its standard error 0 and its interval that point",
+    );
     // With no pair that differs the difference is 0 and so is its standard error.
     assert_eq!(difference(0, 0, 25), (0.0, 0.0, (0.0, 0.0)));
+    edge.edge(
+        "no pair that differs, the difference",
+        "0, with a standard error of 0 and the interval the point 0",
+    );
 }
 
 fn property_cases() -> u32 {

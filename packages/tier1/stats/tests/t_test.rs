@@ -136,13 +136,14 @@ fn wages() -> Frame {
     ])
 }
 
-fn check(case: &Json, result: &TestResult, mu: Option<f64>) {
+/// Compares a result with a case of the reference, each figure within the closed-form class
+/// (a relative 1e-6, with a floor of 1e-15 for a figure at nought), and enters each in the
+/// validation record under the dataset the case is of.
+fn check(dataset: &str, case: &Json, result: &TestResult, mu: Option<f64>) {
     let name = case["name"].as_str().unwrap();
-    let mut problems = Vec::new();
-    let mut want = |label: &str, got: f64, expected: f64| {
-        if !close(got, expected) {
-            problems.push(format!("{name} {label}: Zeff {got:e}, R {expected:e}"));
-        }
+    let record = zeff_validation::check("t_test", "r/t_test.json", dataset);
+    let want = |label: &str, got: f64, expected: f64| {
+        record.close(&format!("{name}: {label}"), got, expected, 1e-6, 1e-15);
     };
     want("t", result.statistic.value, number(&case["statistic"]));
     want("df", result.statistic.df[0], number(&case["df"]));
@@ -180,7 +181,6 @@ fn check(case: &Json, result: &TestResult, mu: Option<f64>) {
         want("effect ci lower", el, number(&ci[0]));
         want("effect ci upper", eu, number(&ci[1]));
     }
-    assert!(problems.is_empty(), "\n{}", problems.join("\n"));
 }
 
 // ----- the reference -----
@@ -197,11 +197,13 @@ fn the_three_forms_agree_with_t_test_on_the_wages() {
             .unwrap_or_else(|| panic!("no case {name}"))
     };
     check(
+        "wages",
         by_name("welch_female"),
         &call(&w, vec![(1, var("lwage")), (4, var("female"))]).unwrap(),
         None,
     );
     check(
+        "wages",
         by_name("welch_female_less"),
         &call(
             &w,
@@ -211,6 +213,7 @@ fn the_three_forms_agree_with_t_test_on_the_wages() {
         None,
     );
     check(
+        "wages",
         by_name("pooled_union_99"),
         &call(
             &w,
@@ -226,6 +229,7 @@ fn the_three_forms_agree_with_t_test_on_the_wages() {
         None,
     );
     check(
+        "wages",
         by_name("welch_union_greater_90"),
         &call(
             &w,
@@ -240,6 +244,7 @@ fn the_three_forms_agree_with_t_test_on_the_wages() {
         None,
     );
     check(
+        "wages",
         by_name("mu3_greater"),
         &call(
             &w,
@@ -253,6 +258,7 @@ fn the_three_forms_agree_with_t_test_on_the_wages() {
         Some(3.0),
     );
     check(
+        "wages",
         by_name("mu3_90"),
         &call(
             &w,
@@ -266,6 +272,7 @@ fn the_three_forms_agree_with_t_test_on_the_wages() {
         Some(3.0),
     );
     check(
+        "wages",
         by_name("mu0"),
         &call(&w, vec![(1, var("lwage"))]).unwrap(),
         Some(0.0),
@@ -290,6 +297,7 @@ fn the_paired_form_agrees_with_t_test_on_the_sleep_data() {
     let frame = frame_of(vec![("a", Column::floats(a).0), ("b", Column::floats(b).0)]);
     let cases = r["sleep"].as_array().unwrap();
     check(
+        "sleep",
         &cases[0],
         &call(
             &frame,
@@ -299,6 +307,7 @@ fn the_paired_form_agrees_with_t_test_on_the_sleep_data() {
         None,
     );
     check(
+        "sleep",
         &cases[1],
         &call(
             &frame,
@@ -313,6 +322,7 @@ fn the_paired_form_agrees_with_t_test_on_the_sleep_data() {
         None,
     );
     check(
+        "sleep",
         &cases[2],
         &call(
             &frame,
@@ -346,7 +356,7 @@ fn frequency_weights_replicate_rows() {
         ],
     )
     .unwrap();
-    check(&r["weighted"], &result, Some(1.0));
+    check("weighted rows", &r["weighted"], &result, Some(1.0));
     assert_eq!(result.n, 6);
     // Analytic weights all equal are no weights at all.
     let unweighted = call(&frame, vec![(1, var("x"))]).unwrap();
@@ -437,6 +447,8 @@ fn zero_variance_one_row_and_all_na_are_refused_with_their_reasons() {
         assert_eq!(exit, 1, "{script}\n{stderr}");
         assert!(stderr.contains(code), "{script}\n{stderr}");
         assert!(stderr.contains(phrase), "{script}\n{stderr}");
+        zeff_validation::check("t_test", "r/t_test.json", "edge cases")
+            .edge(script.trim(), &format!("refused, {code}: {phrase}"));
     }
     // All `NA` in one group is the group's shortage, named.
     let (exit, _, stderr) = go("frame(x = [1, 2, NA, NA], g = [0, 0, 1, 1]).t_test(x, group: g)\n");

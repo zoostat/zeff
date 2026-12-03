@@ -121,6 +121,10 @@ fn reference() -> Json {
     serde_json::from_str(&text).unwrap()
 }
 
+const REFERENCE: &str = "r/ks.json";
+
+/// For the figures held in this file and not in the reference file, which are asserted and not
+/// entered in the validation record.
 fn close(got: f64, want: f64, relative: f64) -> bool {
     (got - want).abs() <= relative * want.abs().max(1e-300)
 }
@@ -175,105 +179,104 @@ fn distribution_of(case: &Json) -> Distribution {
 #[test]
 fn d_and_the_p_value_agree_with_ks_test_against_every_family() {
     let r = reference();
-    let mut problems = Vec::new();
     let (mut exact_cases, mut asymptotic_cases, mut tied_cases) = (0, 0, 0);
     for (i, case) in r["ks"].as_array().unwrap().iter().enumerate() {
         let x = floats(&case["x"]);
         let missing = x.iter().filter(|v| v.is_none()).count();
         let (result, codes) = call(Column::floats(x).0, distribution_of(case), false).unwrap();
-        let label = format!("ks[{i}] ({} n = {})", case["family"], case["n"]);
-        let d = number(&case["statistic"]).unwrap();
-        if !close(result.statistic.value, d, 1e-10) {
-            problems.push(format!(
-                "{label} D: Zeff {:.15e}, R {d:.15e}",
-                result.statistic.value
-            ));
-        }
-        let p = number(&case["p_value"]).unwrap();
-        let tight = number(&case["p_tight"]).unwrap();
         let exact = case["exact"].as_bool().unwrap();
         let ties = case["ties"].as_bool().unwrap();
+        // The validation record: each sample of the reference file is a dataset, named by the
+        // family it is tested against, its size and what is special in it.
+        let mut dataset = format!("{}, n = {}", case["family"].as_str().unwrap(), case["n"]);
+        if ties {
+            dataset.push_str(", with ties");
+        }
+        if missing > 0 {
+            dataset.push_str(", with NA");
+        }
+        let check = zeff_validation::check("ks_test", REFERENCE, &dataset);
+        let label = format!("ks[{i}]");
+        let d = number(&case["statistic"]).unwrap();
+        check.close(
+            &format!("{label}: D"),
+            result.statistic.value,
+            d,
+            1e-10,
+            0.0,
+        );
+        let p = number(&case["p_value"]).unwrap();
+        let tight = number(&case["p_tight"]).unwrap();
+        let marked = result.after[0].split_whitespace().next().unwrap_or("");
         if exact {
             exact_cases += 1;
-            if !close(result.p_value, p, 1e-9) {
-                problems.push(format!(
-                    "{label} exact p: Zeff {:.15e}, R {p:.15e}",
-                    result.p_value
-                ));
-            }
-            if !result.after[0].starts_with("exact") {
-                problems.push(format!("{label}: not marked exact: {}", result.after[0]));
-            }
+            check.close(&format!("{label}: exact p"), result.p_value, p, 1e-9, 0.0);
+            check.same(&format!("{label}: the p-value's method"), marked, "exact");
         } else {
             asymptotic_cases += 1;
-            if !close(result.p_value, tight, 1e-9) {
-                problems.push(format!(
-                    "{label} asymptotic p: Zeff {:.15e}, limit {tight:.15e}",
-                    result.p_value
-                ));
-            }
-            if !close(result.p_value, p, 1e-3) && (result.p_value - p).abs() > 1e-6 {
-                problems.push(format!(
-                    "{label} asymptotic p against R: Zeff {:.15e}, R {p:.15e}",
-                    result.p_value
-                ));
-            }
-            if !result.after[0].starts_with("asymptotic") {
-                problems.push(format!(
-                    "{label}: not marked asymptotic: {}",
-                    result.after[0]
-                ));
-            }
+            check.close(
+                &format!("{label}: asymptotic p against the limit"),
+                result.p_value,
+                tight,
+                1e-9,
+                0.0,
+            );
+            // R's own p-value is a sum cut short: asserted within what that leaves, and left
+            // out of the record, where it would measure R's truncation and not the engine.
+            assert!(
+                close(result.p_value, p, 1e-3) || (result.p_value - p).abs() <= 1e-6,
+                "{label} ({dataset}) asymptotic p against R: Zeff {:.15e}, R {p:.15e}",
+                result.p_value
+            );
+            check.same(
+                &format!("{label}: the p-value's method"),
+                marked,
+                "asymptotic",
+            );
         }
         if ties {
             tied_cases += 1;
         }
-        if ties != codes.contains(&"W0212".to_string()) {
-            problems.push(format!("{label}: ties {ties} but codes {codes:?}"));
-        }
+        check.same(
+            &format!("{label}: W0212 for ties"),
+            &codes.contains(&"W0212".to_string()),
+            &ties,
+        );
         let n = case["n"].as_u64().unwrap() as usize;
-        if result.n != n || result.dropped != missing {
-            problems.push(format!(
-                "{label} n: Zeff {} with {} dropped, R {n} with {missing} NA",
-                result.n, result.dropped
-            ));
-        }
+        check.same(&format!("{label}: n"), &result.n, &n);
+        check.same(&format!("{label}: rows dropped"), &result.dropped, &missing);
         assert_eq!(result.statistic.name, "D");
         assert!(result.statistic.df.is_empty());
     }
-    assert!(problems.is_empty(), "\n{}", problems.join("\n"));
     assert!(exact_cases >= 20 && asymptotic_cases >= 15 && tied_cases >= 3);
 }
 
 #[test]
 fn d_and_the_p_value_agree_with_lillie_test() {
     let r = reference();
-    let mut problems = Vec::new();
     for (i, case) in r["lilliefors"].as_array().unwrap().iter().enumerate() {
         let x = floats(&case["x"]);
         let (result, _) = call(Column::floats(x).0, normal(), true).unwrap();
-        let label = format!("lilliefors[{i}] (n = {})", case["n"]);
+        let check = zeff_validation::check(
+            "ks_test",
+            REFERENCE,
+            &format!("Lilliefors, n = {}", case["n"]),
+        );
+        let label = format!("lilliefors[{i}]");
         let d = number(&case["statistic"]).unwrap();
-        if !close(result.statistic.value, d, 1e-10) {
-            problems.push(format!(
-                "{label} D: Zeff {:.15e}, R {d:.15e}",
-                result.statistic.value
-            ));
-        }
+        check.close(
+            &format!("{label}: D"),
+            result.statistic.value,
+            d,
+            1e-10,
+            0.0,
+        );
         let p = number(&case["p_value"]).unwrap();
-        if !close(result.p_value, p, 1e-9) {
-            problems.push(format!(
-                "{label} p: Zeff {:.15e}, R {p:.15e}",
-                result.p_value
-            ));
-        }
+        check.close(&format!("{label}: p"), result.p_value, p, 1e-9, 0.0);
         let n = case["n"].as_u64().unwrap() as usize;
-        if result.n != n {
-            problems.push(format!("{label} n: Zeff {}, R {n}", result.n));
-        }
+        check.same(&format!("{label}: n"), &result.n, &n);
         assert!(result.header[0].contains("estimated from the data"));
     }
-    assert!(problems.is_empty(), "\n{}", problems.join("\n"));
 }
 
 // ----- the kernels -----
@@ -335,6 +338,10 @@ fn the_limiting_lower_tail_keeps_its_digits_and_equal_values_have_no_lilliefors_
     }
     assert!(lilliefors(&[2.0; 6]).is_none());
     assert!(lilliefors(&[1.0, 2.0, 3.0, 4.0, 5.0, 6.0]).is_some());
+    zeff_validation::check("ks_test", REFERENCE, "edge cases").edge(
+        "six equal values, parameters estimated",
+        "the Lilliefors kernel has no answer",
+    );
 }
 
 #[test]
@@ -376,12 +383,20 @@ fn the_kernels_give_their_closed_forms() {
     assert_eq!(p_value(99, 0.1, false).1, Method::Exact);
     assert_eq!(p_value(99, 0.1, true).1, Method::Asymptotic);
     assert_eq!(p_value(EXACT_BELOW, 0.1, false).1, Method::Asymptotic);
+    let edge = zeff_validation::check("ks_test", REFERENCE, "edge cases");
+    edge.edge("99 values without ties", "the exact p-value");
+    edge.edge("99 values with ties", "the asymptotic p-value");
+    edge.edge("100 values without ties", "the asymptotic p-value");
     // Ties.
     assert_eq!(tied(&[1.0, 2.0, 3.0]), 0);
     assert_eq!(tied(&[1.0, 1.0, 2.0, 3.0, 3.0, 3.0]), 5);
     // Lilliefors needs five values and a spread.
     assert!(lilliefors(&[1.0, 2.0, 3.0, 4.0]).is_none());
     assert!(lilliefors(&[2.0, 2.0, 2.0, 2.0, 2.0]).is_none());
+    edge.edge(
+        "four values, parameters estimated",
+        "the Lilliefors kernel has no answer: it needs five",
+    );
     let (d, p, m, s) = lilliefors(&[1.0, 2.0, 3.0, 4.0, 5.0]).unwrap();
     assert!(d > 0.0 && (0.0..=1.0).contains(&p));
     assert_eq!(m, 3.0);
@@ -456,6 +471,11 @@ fn ties_are_warned_and_an_infinite_value_is_refused() {
     .unwrap();
     assert_eq!(codes, vec!["W0212".to_string()]);
     assert!(tied_result.after[0].ends_with("with ties present"));
+    let edge = zeff_validation::check("ks_test", REFERENCE, "edge cases");
+    edge.edge(
+        "ties among eleven values",
+        "W0212, and the p-value marked `with ties present`",
+    );
     let infinite = call(
         Column::floats([1.0, 2.0, f64::INFINITY, 4.0].into_iter().map(Some)).0,
         normal(),
@@ -468,6 +488,7 @@ fn ties_are_warned_and_an_infinite_value_is_refused() {
         "{}",
         infinite.message
     );
+    edge.edge("an infinite value", "refused, Z0401: infinite");
     let other = call(
         Column::floats([1.0, 2.0, 3.0, 4.0, 5.0].into_iter().map(Some)).0,
         Distribution::Family {
@@ -478,6 +499,10 @@ fn ties_are_warned_and_an_infinite_value_is_refused() {
     )
     .unwrap_err();
     assert_eq!(other.code, "Z0422");
+    edge.edge(
+        "parameters estimated for a family other than the normal",
+        "refused, Z0422",
+    );
 }
 
 #[test]
@@ -545,6 +570,11 @@ fn the_asymptotic_line_speaks_of_ties_only_where_there_are_ties() {
         "{stdout}"
     );
     assert!(!stdout.contains("with ties present"), "{stdout}");
+    let edge = zeff_validation::check("ks_test", REFERENCE, "edge cases");
+    edge.edge(
+        "120 distinct values",
+        "the asymptotic p-value, with no word of ties",
+    );
     let tied: Vec<String> = (1..=120)
         .map(|i| format!("{}", f64::from(i / 2) / 61.0))
         .collect();
@@ -558,5 +588,9 @@ fn the_asymptotic_line_speaks_of_ties_only_where_there_are_ties() {
             "asymptotic p-value from the limiting Kolmogorov distribution, with ties present\n"
         ),
         "{stdout}"
+    );
+    edge.edge(
+        "120 values with ties",
+        "the asymptotic p-value, marked `with ties present`",
     );
 }

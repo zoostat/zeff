@@ -97,11 +97,27 @@ fn count_of_differences(frame: &str, got: &str, want: &str) -> String {
 
 // ----- against R -----
 
+/// The grouped cases of `kruskal.R`, in the order the script writes them: the name each has in
+/// the validation record.
+const FAMILIES: [&str; 7] = [
+    "two families, an NA in each",
+    "three families interleaved, with ties, 0 and 1",
+    "families of one p-value and of NA alone",
+    "a missing group value as a family",
+    "one family alone",
+    "every row its own family",
+    "40 p-values in five families",
+];
+
 #[test]
 fn within_every_group_the_eight_adjustments_agree_with_r() {
     let r = reference();
     let cases = r["grouped"].as_array().unwrap();
-    assert_eq!(cases.len(), 7, "the grouped cases of kruskal.R");
+    assert_eq!(
+        cases.len(),
+        FAMILIES.len(),
+        "the grouped cases of kruskal.R"
+    );
     for (i, case) in cases.iter().enumerate() {
         let g: Vec<String> = case["g"]
             .as_array()
@@ -138,6 +154,18 @@ fn within_every_group_the_eight_adjustments_agree_with_r() {
         let (exit, stdout, stderr) = go(&script);
         assert_eq!(exit, 0, "grouped[{i}]: {stderr}\n{script}");
         assert_eq!(stdout, "0\n".repeat(8), "grouped[{i}]: {stdout}\n{script}");
+        // The comparison is made inside the engine, which prints for each method how many
+        // rows of the column stand further than a relative 1e-12 from R's. The validation
+        // record takes that count, which must be nought; the figures themselves never leave
+        // the engine, so the record has no deviation for them.
+        let record = zeff_validation::check("p_adjust", "r/kruskal.json", FAMILIES[i]);
+        for (method, count) in Method::WORDS.iter().zip(stdout.lines()) {
+            record.same(
+                &format!("grouped[{i}] {method}: rows of the column apart from R's"),
+                count,
+                "0",
+            );
+        }
     }
 }
 
@@ -214,12 +242,18 @@ fn a_column_of_ints_or_of_bools_is_read_as_zeros_and_ones() {
         column_values(call(Value::Column(bools), None).unwrap()),
         want
     );
+    zeff_validation::check("p_adjust", "r/kruskal.json", "edge cases").edge(
+        "a column of Int or of Bool",
+        "read as zeros and ones, an NA staying NA",
+    );
 }
 
 #[test]
 fn a_column_of_no_rows_gives_a_column_of_no_rows() {
     let empty = Column::floats(Vec::<Option<f64>>::new()).0;
     assert!(column_values(call(Value::Column(empty), None).unwrap()).is_empty());
+    zeff_validation::check("p_adjust", "r/kruskal.json", "edge cases")
+        .edge("a column of no rows", "a column of no rows");
 }
 
 // ----- the properties, through the engine -----
@@ -384,4 +418,8 @@ fn a_row_refused_inside_a_group_is_counted_in_the_frame() {
     );
     assert_eq!(exit, 1);
     assert!(stderr.contains("`p` is 1.2 in row 5"), "{stderr}");
+    zeff_validation::check("p_adjust", "r/kruskal.json", "edge cases").edge(
+        "frame(g = [\"a\", \"b\", \"a\", \"b\", \"b\"], p = [0.01, 0.2, 0.5, 0.3, 1.2]).add(h = p_adjust(p), by: g)",
+        "refused: `p` is 1.2 in row 5, the row as the frame counts it",
+    );
 }

@@ -140,8 +140,29 @@ fn reference() -> Json {
     serde_json::from_str(&text).unwrap()
 }
 
-fn close(got: f64, want: f64, relative: f64) -> bool {
-    (got - want).abs() <= relative * want.abs().max(1e-300)
+/// The data of the one-way cases of `anova.R`, in the order the script writes them: the name
+/// each has in the validation record.
+const DATA: [&str; 14] = [
+    "series in 2 groups of unequal variances",
+    "series in 3 groups of unequal variances",
+    "series in 4 groups of unequal variances",
+    "series in 5 groups of unequal variances",
+    "series in 6 groups of unequal variances",
+    "ties to one digit, 3 groups",
+    "ties to whole numbers, 4 groups",
+    "a group of one value",
+    "NA in the variable and in the groups",
+    "text groups with ties",
+    "large sample, 5 groups",
+    "groups far apart",
+    "two groups of equal size",
+    "two groups",
+];
+
+/// An edge case of `anova` and what the function does on it, for the validation record: said
+/// right after the assertions that hold it.
+fn edge(case: &str, outcome: &str) {
+    zeff_validation::check("anova", "r/anova.json", "edge cases").edge(case, outcome);
 }
 
 /// The grouping column of a reference case: text groups as they are, others as Int codes.
@@ -188,14 +209,17 @@ fn summaries(groups: &[Vec<f64>]) -> Vec<GroupSummary> {
 #[test]
 fn both_forms_agree_with_oneway_test_and_aov() {
     let r = reference();
-    let mut problems = Vec::new();
-    let mut check = |label: &str, what: &str, got: f64, want: f64| {
-        if !close(got, want, 1e-9) {
-            problems.push(format!("{label} {what}: Zeff {got:e}, R {want:e}"));
-        }
-    };
+    let cases = r["anova"].as_array().unwrap();
+    assert_eq!(cases.len(), DATA.len(), "the one-way cases of anova.R");
     let mut welch_defined = 0;
-    for (i, case) in r["anova"].as_array().unwrap().iter().enumerate() {
+    for (i, case) in cases.iter().enumerate() {
+        // Each figure within a relative 1e-9 of R's, and entered in the validation record
+        // under the data of its case. No figure of the file is nought, so nothing is allowed
+        // beside the relative tolerance.
+        let record = zeff_validation::check("anova", "r/anova.json", DATA[i]);
+        let check = |label: &str, what: &str, got: f64, want: f64| {
+            record.close(&format!("{label} {what}"), got, want, 1e-9, 0.0);
+        };
         let frame = frame_of(vec![
             ("x", Column::floats(floats(&case["x"])).0),
             ("g", group_column(case)),
@@ -247,11 +271,11 @@ fn both_forms_agree_with_oneway_test_and_aov() {
             measure(&frame, "epsilon", &[equal_var()]),
             number(&case["epsilon_squared"]).unwrap(),
         );
-        assert_eq!(result.n, n, "{label} n");
-        assert_eq!(
-            result.table.as_ref().unwrap().rows.len(),
-            groups,
-            "{label} groups"
+        record.same(&format!("{label} n"), &result.n, &n);
+        record.same(
+            &format!("{label} groups"),
+            &result.table.as_ref().unwrap().rows.len(),
+            &groups,
         );
         let more = &result.table.as_ref().unwrap().more;
         assert_eq!(more.len(), 1, "{label}: one table of sums of squares");
@@ -301,12 +325,11 @@ fn both_forms_agree_with_oneway_test_and_aov() {
                     number(&case["epsilon_squared"]).unwrap(),
                 );
                 assert!(result.table.as_ref().unwrap().more.is_empty());
-                assert_eq!(result.n, n, "{label} n");
+                record.same(&format!("{label} n"), &result.n, &n);
             }
         }
     }
     assert!(welch_defined >= 12);
-    assert!(problems.is_empty(), "\n{}", problems.join("\n"));
 }
 
 // ----- the kernels -----
@@ -360,6 +383,7 @@ fn two_groups_give_the_square_of_t_and_the_kernel_refuses_what_it_cannot_compute
     // The refusals.
     assert_eq!(welch(&s[..1]), Err(Undefined::TooFewGroups));
     assert_eq!(classical(&[]), Err(Undefined::TooFewGroups));
+    edge("one group alone, or none", "undefined: too few groups");
     let one = summaries(&[x.clone(), vec![2.0]]);
     assert_eq!(welch(&one), Err(Undefined::GroupOfOne(1)));
     assert!(classical(&one).is_ok());
@@ -368,13 +392,25 @@ fn two_groups_give_the_square_of_t_and_the_kernel_refuses_what_it_cannot_compute
     assert!(classical(&flat).is_ok());
     let singles = summaries(&[vec![1.0], vec![2.0], vec![3.0]]);
     assert_eq!(classical(&singles), Err(Undefined::NoResidualFreedom));
+    edge(
+        "every group of one value, the classical form",
+        "undefined: no residual degrees of freedom",
+    );
     let constant = summaries(&[vec![1.0, 1.0], vec![2.0, 2.0]]);
     assert_eq!(classical(&constant), Err(Undefined::NoPooledVariance));
+    edge(
+        "no spread within any group, the classical form",
+        "undefined: no pooled variance",
+    );
     // No difference between the groups: F = 0 and p = 1.
     let same = summaries(&[vec![1.0, 2.0, 3.0], vec![1.0, 2.0, 3.0]]);
     assert_eq!(classical(&same).unwrap().f, 0.0);
     assert_eq!(classical(&same).unwrap().p, 1.0);
     assert_eq!(welch(&same).unwrap().f, 0.0);
+    edge(
+        "group means all equal",
+        "F = 0 in both forms, and p = 1 in the classical one",
+    );
     // There eta squared is 0 and the two corrected measures are at their lowest: epsilon squared
     // −(k − 1) / (N − k) = −1/4 and omega squared −(k − 1) / (N − k + 1) = −1/5.
     let lowest = classical(&same).unwrap();
@@ -531,6 +567,10 @@ fn one_degree_of_freedom_within_is_computed_and_an_effect_of_zero_has_no_note() 
     );
     assert_eq!(exit, 0, "{stderr}");
     assert_eq!(stdout, "16.3333\n1\n1\n0.154421\n");
+    edge(
+        "frame(x = [1.0, 2, 5], k = [1, 1, 2]).anova(x, group: k, equal_var: true)",
+        "computed: F = 16.3333 on 1 and 1 degrees of freedom, p = 0.154421",
+    );
     // Group means equal to the last bit: nothing between the groups, so every measure is 0.
     for word in ["eta", "omega", "omega_f", "epsilon"] {
         let (exit, stdout, stderr) = go(&format!(
@@ -542,6 +582,10 @@ fn one_degree_of_freedom_within_is_computed_and_an_effect_of_zero_has_no_note() 
             assert_eq!(stderr, "", "eta squared of exactly zero is not negative");
         }
     }
+    edge(
+        "group means equal to the last bit",
+        "F = 0 under every `effect:`, and eta squared of nought has no note",
+    );
 }
 
 #[test]
@@ -553,22 +597,38 @@ fn a_group_of_one_and_a_group_without_spread_are_refused_by_welch_and_admitted_b
     assert_eq!(exit, 1);
     assert!(stderr.contains("g=3 has one"), "{stderr}");
     assert!(stderr.contains("`equal_var: true`"), "{stderr}");
+    edge(
+        "frame(x = [1.5, 2.5, 3.5, 4.5, 9.0], g = [1, 1, 2, 2, 3]).anova(x, group: g)",
+        "refused: g=3 has one; the message names `equal_var: true`",
+    );
     let (exit, stdout, stderr) = go(
         "frame(x = [1.5, 2.5, 3.5, 4.5, 9.0], g = [1, 1, 2, 2, 3]).anova(x, group: g, equal_var: true)\n",
     );
     assert_eq!(exit, 0, "{stderr}");
     assert!(stdout.contains("F(2, 2) ="), "{stdout}");
     assert!(stdout.contains("g=3     1   9.000      NA"), "{stdout}");
+    edge(
+        "frame(x = [1.5, 2.5, 3.5, 4.5, 9.0], g = [1, 1, 2, 2, 3]).anova(x, group: g, equal_var: true)",
+        "computed: F on 2 and 2 degrees of freedom, the spread of the group of one shown as NA",
+    );
     // A group of zero variance.
     let (exit, _, stderr) =
         go("frame(x = [2, 2, 2, 3.5, 4.5, 6], g = [1, 1, 1, 2, 2, 2]).anova(x, group: g)\n");
     assert_eq!(exit, 1);
     assert!(stderr.contains("in g=1 are all equal"), "{stderr}");
+    edge(
+        "frame(x = [2, 2, 2, 3.5, 4.5, 6], g = [1, 1, 1, 2, 2, 2]).anova(x, group: g)",
+        "refused: the values in g=1 are all equal",
+    );
     let (exit, stdout, stderr) = go(
         "frame(x = [2, 2, 2, 3.5, 4.5, 6], g = [1, 1, 1, 2, 2, 2]).anova(x, group: g, equal_var: true)\n",
     );
     assert_eq!(exit, 0, "{stderr}");
     assert!(stdout.contains("F(1, 4) ="), "{stdout}");
+    edge(
+        "frame(x = [2, 2, 2, 3.5, 4.5, 6], g = [1, 1, 1, 2, 2, 2]).anova(x, group: g, equal_var: true)",
+        "computed: F on 1 and 4 degrees of freedom",
+    );
 }
 
 #[test]
@@ -579,6 +639,7 @@ fn f_below_one_gives_a_negative_estimate_that_is_printed_with_a_note() {
     assert_eq!(exit, 0, "{stderr}");
     assert!(stdout.contains("eta squared = 0.0"), "{stdout}");
     assert!(stderr.is_empty(), "{stderr}");
+    edge("F below 1, eta squared", "printed, with no note");
     // The classical form: the F printed is the F below 1.
     for (word, named) in [
         ("omega", "omega squared"),
@@ -596,6 +657,10 @@ fn f_below_one_gives_a_negative_estimate_that_is_printed_with_a_note() {
                 "note: F is below 1, so {named} is negative; read it as no evidence of an effect"
             )),
             "{stderr}"
+        );
+        edge(
+            &format!("F below 1, `effect: {word}`"),
+            &format!("{named} is negative and printed, with the note that F is below 1"),
         );
     }
     // In the one-way form the two omegas are one figure, and the line under the table says so.
@@ -617,6 +682,10 @@ fn f_below_one_gives_a_negative_estimate_that_is_printed_with_a_note() {
             && stderr.contains("below 1, so omega squared is negative"),
         "{stderr}"
     );
+    edge(
+        "the classical F below 1, Welch's form with `effect: omega`",
+        "omega squared is negative and printed, with a note that gives the classical F",
+    );
     // The accessor returns the figure as it is printed, not 0.
     let (exit, stdout, stderr) = go(&format!(
         "{low}let a = low.anova(x, group: g, effect: epsilon)\na.effect_size()\n"
@@ -628,6 +697,10 @@ fn f_below_one_gives_a_negative_estimate_that_is_printed_with_a_note() {
     assert_eq!(exit, 1);
     assert!(stderr.contains("Z0402"), "{stderr}");
     assert!(stderr.contains("eta, omega, omega_f, epsilon"), "{stderr}");
+    edge(
+        "`effect: cohen`, a word that is no measure",
+        "refused, Z0402: eta, omega, omega_f, epsilon",
+    );
 }
 
 #[test]

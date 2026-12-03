@@ -52,6 +52,45 @@ fn agrees(got: f64, want: f64, tolerance: f64) -> bool {
     (got - want).abs() <= tolerance * want.abs() + 2.0 * step
 }
 
+/// The two entries a comparison has in the validation record, since it is evidence for two
+/// functions: the family, on the urn of the case, and the function that reads it (`pdf`, `cdf`
+/// or `quantile of values`), on the family.
+fn records(reference: &str, urn: &str, reader: &str) -> [zeff_validation::Check; 2] {
+    [
+        zeff_validation::check("dist.hypergeometric", reference, urn),
+        zeff_validation::check(reader, reference, "hypergeometric"),
+    ]
+}
+
+/// The urn of a case as the validation record names it.
+fn urn(successes: f64, failures: f64, draws: f64) -> String {
+    format!("successes = {successes}, failures = {failures}, draws = {draws}")
+}
+
+/// Enters an edge case, which the test has just asserted, in the validation record under each
+/// of the functions it concerns.
+fn edge(functions: &[&str], case: &str, outcome: &str) {
+    for function in functions {
+        zeff_validation::check(function, "r/distributions.json", "edge cases").edge(case, outcome);
+    }
+}
+
+/// Enters a refusal in the validation record as an edge case of `function`: the script, and the
+/// first line of its error, which must carry the code of a value outside its domain, Z0413.
+/// The words of the message are those the snapshot of the refusals holds.
+fn domain_refusal(function: &str, script: &str, stderr: &str) {
+    let message = stderr
+        .lines()
+        .find(|line| line.starts_with("error["))
+        .and_then(|line| line.strip_prefix("error[Z0413]: "))
+        .unwrap_or_else(|| panic!("{script}not refused with Z0413:\n{stderr}"));
+    edge(
+        &[function],
+        script.trim(),
+        &format!("refused, Z0413: {message}"),
+    );
+}
+
 #[test]
 fn small_populations_agree_with_exact_rational_arithmetic() {
     let text = std::fs::read_to_string(root().join("tests/reference/hypergeometric.json")).unwrap();
@@ -66,19 +105,38 @@ fn small_populations_agree_with_exact_rational_arithmetic() {
             number(&case["draws"]),
         );
         let dist = hypergeometric(m, n, d);
+        let urn = urn(m, n, d);
         for (i, k) in case["k"].as_array().unwrap().iter().enumerate() {
             let k = number(k);
             let tails = families::cdf(&dist, k);
-            for (what, got, want) in [
-                ("pdf", families::pdf(&dist, k), number(&case["pdf"][i])),
-                ("lower tail", tails.lower, number(&case["lower"][i])),
-                ("upper tail", tails.upper, number(&case["upper"][i])),
+            for (reader, what, got, want) in [
+                (
+                    "pdf",
+                    "pdf",
+                    families::pdf(&dist, k),
+                    number(&case["pdf"][i]),
+                ),
+                ("cdf", "lower tail", tails.lower, number(&case["lower"][i])),
+                ("cdf", "upper tail", tails.upper, number(&case["upper"][i])),
             ] {
                 compared += 1;
                 if want > 0.0 {
                     smallest = smallest.min(want);
                 }
-                if !agrees(got, want, 1e-12) {
+                if agrees(got, want, 1e-12) {
+                    // Each agreement goes into the validation record with how far it stood
+                    // from the exact value; a disagreement is kept for the list below, which
+                    // names them all at once.
+                    for record in records("hypergeometric.json", &urn, reader) {
+                        record.close(
+                            &format!("{urn}: {what} at {k}"),
+                            got,
+                            want,
+                            1e-12,
+                            2.0 * f64::from_bits(1),
+                        );
+                    }
+                } else {
                     failures.push(format!(
                         "({m}, {n}, {d}): {what} at {k}: {got:e} against {want:e}"
                     ));
@@ -114,15 +172,31 @@ fn large_populations_agree_with_r() {
         let param = |key: &str| number(&case["params"][key]);
         let (m, n, d) = (param("successes"), param("failures"), param("draws"));
         let dist = hypergeometric(m, n, d);
+        let urn = urn(m, n, d);
         for (i, x) in case["x"].as_array().unwrap().iter().enumerate() {
             let x = number(x);
             let tails = families::cdf(&dist, x);
-            for (what, got, want) in [
-                ("pdf", families::pdf(&dist, x), number(&case["pdf"][i])),
-                ("lower tail", tails.lower, number(&case["lower"][i])),
-                ("upper tail", tails.upper, number(&case["upper"][i])),
+            for (reader, what, got, want) in [
+                (
+                    "pdf",
+                    "pdf",
+                    families::pdf(&dist, x),
+                    number(&case["pdf"][i]),
+                ),
+                ("cdf", "lower tail", tails.lower, number(&case["lower"][i])),
+                ("cdf", "upper tail", tails.upper, number(&case["upper"][i])),
             ] {
-                if !agrees(got, want, 1e-10) {
+                if agrees(got, want, 1e-10) {
+                    for record in records("r/distributions.json", &urn, reader) {
+                        record.close(
+                            &format!("{urn}: {what} at {x}"),
+                            got,
+                            want,
+                            1e-10,
+                            2.0 * f64::from_bits(1),
+                        );
+                    }
+                } else {
                     failures.push(format!(
                         "({m}, {n}, {d}): {what} at {x}: {got:e} against R's {want:e}"
                     ));
@@ -132,7 +206,12 @@ fn large_populations_agree_with_r() {
         for (i, p) in case["p"].as_array().unwrap().iter().enumerate() {
             let p = number(p);
             let (got, want) = (families::quantile(&dist, p), number(&case["quantile"][i]));
-            if got != want {
+            if got == want {
+                // A quantile is a whole number, and the reference's exactly.
+                for record in records("r/distributions.json", &urn, "quantile of values") {
+                    record.same(&format!("{urn}: quantile at {p:e}"), &got, &want);
+                }
+            } else {
                 failures.push(format!(
                     "({m}, {n}, {d}): quantile at {p:e}: {got} against R's {want}"
                 ));
@@ -211,6 +290,20 @@ fn the_identities_of_the_distribution() {
             );
         }
     }
+    // Held above for every urn of the list, the degenerate ones among them (nothing to
+    // succeed, nothing to fail); entered once.
+    let density = ["dist.hypergeometric", "pdf"];
+    edge(&density, "a value below or above the range", "0");
+    edge(&density, "a value between two whole numbers", "0");
+    let function = ["dist.hypergeometric", "cdf"];
+    edge(&function, "a value below the range", "0");
+    edge(&function, "the last value of the range", "1");
+    edge(&function, "the upper tail beyond the range", "0");
+    edge(
+        &function,
+        "a value between two whole numbers",
+        "the distribution function at the whole number below",
+    );
 }
 
 /// The quantile is the smallest whole number whose distribution function reaches p: at every
@@ -264,6 +357,22 @@ fn the_quantile_is_the_smallest_number_that_reaches_the_probability() {
         families::quantile(&hypergeometric(1000.0, 1000.0, 999.0), 0.5),
         499.0
     );
+    let quantile = ["dist.hypergeometric", "quantile of values"];
+    edge(
+        &quantile,
+        "the quantile at 0",
+        "the first value of the range, max(0, draws - failures)",
+    );
+    edge(
+        &quantile,
+        "the quantile at 1",
+        "the last value of the range, min(draws, successes)",
+    );
+    edge(
+        &quantile,
+        "the quantile at a probability the distribution function meets exactly at a whole number (one half, 3 draws from 5 and 5)",
+        "that whole number, 1; a hair above the probability, the next",
+    );
 }
 
 #[test]
@@ -309,20 +418,53 @@ fn the_printed_forms_the_edges_and_the_draws() {
 #[test]
 fn every_refusal() {
     let mut all = String::new();
-    for script in [
-        "dist.hypergeometric(successes: 10, failures: 7)\n",
-        "dist.hypergeometric(successes: 10, failures: 7, draws: 20)\n",
-        "dist.hypergeometric(successes: -1, failures: 7, draws: 3)\n",
-        "dist.hypergeometric(successes: 10, failures: -7, draws: 3)\n",
-        "dist.hypergeometric(successes: 10, failures: 7, draws: -3)\n",
-        "dist.hypergeometric(successes: 10.5, failures: 7, draws: 3)\n",
-        "dist.hypergeometric(successes: 10, failures: 7, draws: 2.5)\n",
-        "dist.hypergeometric(successes: NA, failures: 7, draws: 3)\n",
-        "dist.hypergeometric(successes: 10, failures: 7, draws: 3, replace: true)\n",
-        "dist.hypergeometric(successes: 10, failures: 7, draws: 3).quantile(1.2)\n",
+    // Beside each script, the function whose edge case its refusal is in the validation record:
+    // a parameter outside its domain, a probability outside [0, 1]. A missing or unknown
+    // argument and a value of the wrong type are no edge of a domain, and have none.
+    for (script, edge_of) in [
+        ("dist.hypergeometric(successes: 10, failures: 7)\n", ""),
+        (
+            "dist.hypergeometric(successes: 10, failures: 7, draws: 20)\n",
+            "dist.hypergeometric",
+        ),
+        (
+            "dist.hypergeometric(successes: -1, failures: 7, draws: 3)\n",
+            "dist.hypergeometric",
+        ),
+        (
+            "dist.hypergeometric(successes: 10, failures: -7, draws: 3)\n",
+            "dist.hypergeometric",
+        ),
+        (
+            "dist.hypergeometric(successes: 10, failures: 7, draws: -3)\n",
+            "dist.hypergeometric",
+        ),
+        (
+            "dist.hypergeometric(successes: 10.5, failures: 7, draws: 3)\n",
+            "",
+        ),
+        (
+            "dist.hypergeometric(successes: 10, failures: 7, draws: 2.5)\n",
+            "",
+        ),
+        (
+            "dist.hypergeometric(successes: NA, failures: 7, draws: 3)\n",
+            "dist.hypergeometric",
+        ),
+        (
+            "dist.hypergeometric(successes: 10, failures: 7, draws: 3, replace: true)\n",
+            "",
+        ),
+        (
+            "dist.hypergeometric(successes: 10, failures: 7, draws: 3).quantile(1.2)\n",
+            "quantile of values",
+        ),
     ] {
         let (code, _, stderr) = go(script);
         assert_eq!(code, 1, "{script}");
+        if !edge_of.is_empty() {
+            domain_refusal(edge_of, script, &stderr);
+        }
         all.push_str(&stderr);
         all.push('\n');
     }

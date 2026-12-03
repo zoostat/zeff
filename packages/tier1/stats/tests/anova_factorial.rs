@@ -180,8 +180,24 @@ fn reference() -> Json {
     serde_json::from_str(&text).unwrap()
 }
 
-fn close(got: f64, want: f64, relative: f64) -> bool {
-    (got - want).abs() <= relative * want.abs().max(1e-300)
+/// The data of a factorial case of `anova.R`, by its place in the file: the name it has in
+/// the validation record. Several cases fit other formulas to the same rows.
+fn data_of(index: usize) -> &'static str {
+    match index {
+        0 => "balanced layout, 2 × 3, 18 rows",
+        1..=7 | 10 | 11 => "unbalanced layout, 60 rows",
+        8 => "unbalanced layout, 90 rows",
+        9 => "layout with an empty cell",
+        12 => "layout with NA in three variables",
+        13 | 14 => "layout of 40 rows with weights",
+        _ => panic!("the factorial case {index} of anova.R has no name here"),
+    }
+}
+
+/// An edge case of `anova` and what the function does on it, for the validation record: said
+/// right after the assertions that hold it.
+fn edge(case: &str, outcome: &str) {
+    zeff_validation::check("anova", "r/anova.json", "edge cases").edge(case, outcome);
 }
 
 /// The frame of a reference case: the factors as categories whose levels are the values seen,
@@ -251,7 +267,11 @@ fn the_three_types_agree_with_anova_lm_and_with_car() {
     let cases = reference["factorial"].as_array().unwrap();
     assert!(cases.len() >= 15, "the reference has its cases");
     let mut refused = 0;
-    for case in cases {
+    for (index, case) in cases.iter().enumerate() {
+        // Each figure within its relative tolerance of R's, and entered in the validation
+        // record under the data of its case. No figure of the file is nought, so nothing is
+        // allowed beside the relative tolerance.
+        let record = zeff_validation::check("anova", "r/anova.json", data_of(index));
         let text = case["formula"].as_str().unwrap();
         let frame = case_frame(case);
         let weights = case_weights(case);
@@ -283,6 +303,10 @@ fn the_three_types_agree_with_anova_lm_and_with_car() {
                     "{what}"
                 );
                 assert!(call(&frame, text, slots).is_err(), "{what}");
+                edge(
+                    &format!("`type: 3` where a cell is empty (`{text}`)"),
+                    "refused, where car's `Anova(type = 3)` gives no table either",
+                );
                 refused += 1;
                 continue;
             };
@@ -291,40 +315,35 @@ fn the_three_types_agree_with_anova_lm_and_with_car() {
                 Ok(table) => table,
                 Err(why) => panic!("{what}: {why:?}"),
             };
-            assert_eq!(table.terms.len(), rows.len(), "{what}");
-            assert!(close(table.residual_df, residual_df, 1e-12), "{what}");
-            assert!(
-                close(table.residual_ss, residual_ss, 1e-9),
-                "{what}: residual SS {} against {residual_ss}",
-                table.residual_ss
+            let close = |label: &str, got: f64, want: f64, relative: f64| {
+                record.close(&format!("{what}: {label}"), got, want, relative, 0.0);
+            };
+            record.same(&format!("{what}: terms"), &table.terms.len(), &rows.len());
+            close("residual df", table.residual_df, residual_df, 1e-12);
+            close("residual SS", table.residual_ss, residual_ss, 1e-9);
+            close("total SS", table.total_ss, total_ss, 1e-9);
+            record.same(
+                &format!("{what}: model df"),
+                &(table.model.df as f64),
+                &number(&case["model_df"]).unwrap(),
             );
-            assert!(
-                close(table.total_ss, total_ss, 1e-9),
-                "{what}: total SS {} against {total_ss}",
-                table.total_ss
+            close(
+                "model F",
+                table.model.f,
+                number(&case["model_f"]).unwrap(),
+                1e-9,
             );
-            assert_eq!(
-                table.model.df as f64,
-                number(&case["model_df"]).unwrap(),
-                "{what}"
+            close(
+                "model p",
+                table.model.p,
+                number(&case["model_p"]).unwrap(),
+                1e-9,
             );
-            assert!(
-                close(table.model.f, number(&case["model_f"]).unwrap(), 1e-9),
-                "{what}: model F {}",
-                table.model.f
-            );
-            assert!(
-                close(table.model.p, number(&case["model_p"]).unwrap(), 1e-9),
-                "{what}: model p {}",
-                table.model.p
-            );
-            assert!(
-                close(
-                    table.model.ss / table.total_ss,
-                    number(&case["r_squared"]).unwrap(),
-                    1e-9
-                ),
-                "{what}: R squared"
+            close(
+                "R squared",
+                table.model.ss / table.total_ss,
+                number(&case["r_squared"]).unwrap(),
+                1e-9,
             );
             for (got, key, name) in [
                 (table.model.partial_omega_squared, "model_omega", "omega"),
@@ -340,60 +359,55 @@ fn the_three_types_agree_with_anova_lm_and_with_car() {
                 ),
             ] {
                 let want = number(&case[key]).unwrap();
-                assert!(
-                    close(got, want, 1e-9),
-                    "{what}: the model's {name} squared {got} against {want}"
-                );
+                close(&format!("the model's {name} squared"), got, want, 1e-9);
             }
             for (row, want) in table.terms.iter().zip(rows) {
                 let term = want["term"].as_str().unwrap();
-                assert_eq!(row.label, term, "{what}");
-                assert_eq!(
-                    row.df as f64,
-                    number(&want["df"]).unwrap(),
-                    "{what}: {term}"
+                record.same(
+                    &format!("{what}: the row of {term}"),
+                    row.label.as_str(),
+                    term,
+                );
+                record.same(
+                    &format!("{what}: {term}: df"),
+                    &(row.df as f64),
+                    &number(&want["df"]).unwrap(),
                 );
                 let ss = number(&want["ss"]).unwrap();
-                assert!(
-                    close(row.ss, ss, 1e-9),
-                    "{what}: {term}: SS {} against {ss}",
-                    row.ss
-                );
+                close(&format!("{term}: SS"), row.ss, ss, 1e-9);
                 let f = number(&want["f"]).unwrap();
-                assert!(
-                    close(row.f, f, 1e-9),
-                    "{what}: {term}: F {} against {f}",
-                    row.f
-                );
+                close(&format!("{term}: F"), row.f, f, 1e-9);
                 let p = number(&want["p"]).unwrap();
-                assert!(
-                    close(row.p, p, 1e-9),
-                    "{what}: {term}: p {} against {p}",
-                    row.p
-                );
-                assert!(
-                    close(row.partial_eta_squared, ss / (ss + residual_ss), 1e-9),
-                    "{what}: {term}: partial eta squared"
+                close(&format!("{term}: p"), row.p, p, 1e-9);
+                // Partial eta squared from R's two sums of squares.
+                close(
+                    &format!("{term}: partial eta squared"),
+                    row.partial_eta_squared,
+                    ss / (ss + residual_ss),
+                    1e-9,
                 );
                 let omega = number(&want["omega"]).unwrap();
-                assert!(
-                    close(row.partial_omega_squared, omega, 1e-9),
-                    "{what}: {term}: partial omega squared {} against {omega}",
-                    row.partial_omega_squared
+                close(
+                    &format!("{term}: partial omega squared"),
+                    row.partial_omega_squared,
+                    omega,
+                    1e-9,
                 );
                 // The figure from F alone, as Stata's `estat esize, omega` and R's
                 // `F_to_omega2` give it (open decision #101; step 38e).
                 let omega_f = number(&want["omega_f"]).unwrap();
-                assert!(
-                    close(row.partial_omega_squared_f, omega_f, 1e-9),
-                    "{what}: {term}: partial omega squared from F {} against {omega_f}",
-                    row.partial_omega_squared_f
+                close(
+                    &format!("{term}: partial omega squared from F"),
+                    row.partial_omega_squared_f,
+                    omega_f,
+                    1e-9,
                 );
                 let epsilon = number(&want["epsilon"]).unwrap();
-                assert!(
-                    close(row.partial_epsilon_squared, epsilon, 1e-9),
-                    "{what}: {term}: partial epsilon squared {} against {epsilon}",
-                    row.partial_epsilon_squared
+                close(
+                    &format!("{term}: partial epsilon squared"),
+                    row.partial_epsilon_squared,
+                    epsilon,
+                    1e-9,
                 );
             }
             // The same figures through the function, as a script reads them.
@@ -418,11 +432,11 @@ fn the_three_types_agree_with_anova_lm_and_with_car() {
                         by_name(&result, &row.term).3.to_bits(),
                         effect.value.to_bits()
                     );
-                    assert!(
-                        close(effect.value, number(&want[word]).unwrap(), 1e-9),
-                        "{what}: {}: partial {word} squared {}",
-                        row.term,
-                        effect.value
+                    close(
+                        &format!("{}: partial {word} squared through `effect:`", row.term),
+                        effect.value,
+                        number(&want[word]).unwrap(),
+                        1e-9,
                     );
                     assert!(effect.ci.is_none());
                 }
@@ -431,21 +445,32 @@ fn the_three_types_agree_with_anova_lm_and_with_car() {
                 Ok(result) => result,
                 Err(_) => panic!("{what}: the function refuses"),
             };
-            assert_eq!(result.n as f64, n, "{what}");
+            record.same(&format!("{what}: n"), &(result.n as f64), &n);
             assert_eq!(result.statistic.name, "F");
-            assert!(close(
+            close(
+                "the function's F",
                 result.statistic.value,
                 number(&case["model_f"]).unwrap(),
-                1e-9
-            ));
+                1e-9,
+            );
             assert_eq!(result.statistic.df.len(), 2);
-            assert!(close(result.statistic.df[1], residual_df, 1e-12), "{what}");
-            assert!(close(
+            close(
+                "the function's residual df",
+                result.statistic.df[1],
+                residual_df,
+                1e-12,
+            );
+            close(
+                "the function's p",
                 result.p_value,
                 number(&case["model_p"]).unwrap(),
-                1e-9
-            ));
-            assert_eq!(result.terms.len(), rows.len(), "{what}");
+                1e-9,
+            );
+            record.same(
+                &format!("{what}: the function's terms"),
+                &result.terms.len(),
+                &rows.len(),
+            );
             // Each row read by its name (open decision #100; step 38d): `statistic`, `df`,
             // `p_values` and `effect_size` of a term are R's F, degrees of freedom and
             // p-value of that term, and its partial eta squared.
@@ -453,41 +478,65 @@ fn the_three_types_agree_with_anova_lm_and_with_car() {
                 let term = want["term"].as_str().unwrap();
                 let ss = number(&want["ss"]).unwrap();
                 let (f, df, p, effect) = by_name(&result, term);
-                assert!(
-                    close(f, number(&want["f"]).unwrap(), 1e-9),
-                    "{what}: statistic(\"{term}\") {f}"
+                close(
+                    &format!("statistic(\"{term}\")"),
+                    f,
+                    number(&want["f"]).unwrap(),
+                    1e-9,
                 );
+                // The second of the two is the kernel's own, so the pair stays a plain
+                // assertion, out of the record.
                 assert_eq!(
                     df,
                     vec![number(&want["df"]).unwrap(), table.residual_df],
                     "{what}: df(\"{term}\")"
                 );
-                assert!(
-                    close(p, number(&want["p"]).unwrap(), 1e-9),
-                    "{what}: p_values(\"{term}\") {p}"
+                close(
+                    &format!("p_values(\"{term}\")"),
+                    p,
+                    number(&want["p"]).unwrap(),
+                    1e-9,
                 );
-                assert!(
-                    close(effect, ss / (ss + residual_ss), 1e-9),
-                    "{what}: effect_size(\"{term}\") {effect}"
+                close(
+                    &format!("effect_size(\"{term}\")"),
+                    effect,
+                    ss / (ss + residual_ss),
+                    1e-9,
                 );
             }
             for (row, want) in result.terms.iter().zip(rows) {
-                assert_eq!(row.term, want["term"].as_str().unwrap(), "{what}");
-                assert!(close(
+                let term = want["term"].as_str().unwrap();
+                record.same(
+                    &format!("{what}: the function's row of {term}"),
+                    row.term.as_str(),
+                    term,
+                );
+                close(
+                    &format!("{term}: the function's F"),
                     row.statistic.value,
                     number(&want["f"]).unwrap(),
-                    1e-9
-                ));
+                    1e-9,
+                );
                 assert_eq!(
                     row.statistic.df,
                     vec![number(&want["df"]).unwrap(), table.residual_df],
                     "{what}"
                 );
-                assert!(close(row.p_value, number(&want["p"]).unwrap(), 1e-9));
+                close(
+                    &format!("{term}: the function's p"),
+                    row.p_value,
+                    number(&want["p"]).unwrap(),
+                    1e-9,
+                );
                 let ss = number(&want["ss"]).unwrap();
                 let effect = row.effect.as_ref().unwrap();
                 assert_eq!(effect.label, "partial eta squared");
-                assert!(close(effect.value, ss / (ss + residual_ss), 1e-9), "{what}");
+                close(
+                    &format!("{term}: the function's partial eta squared"),
+                    effect.value,
+                    ss / (ss + residual_ss),
+                    1e-9,
+                );
             }
         }
     }
@@ -813,6 +862,7 @@ fn each_form_keeps_its_own_arguments() {
             "{line}: {stderr}"
         );
         assert!(stderr.contains(part), "{line}: {stderr}");
+        edge(line, &format!("refused, {code}: {part}"));
     }
 }
 
@@ -872,6 +922,7 @@ fn a_table_that_cannot_be_computed_is_refused_with_the_reason() {
             "{line}: {stderr}"
         );
         assert!(stderr.contains(part), "{line}: {stderr}");
+        edge(line, &format!("refused, {code}: {part}"));
     }
 }
 
@@ -886,6 +937,10 @@ fn an_empty_cell_a_repeated_term_and_a_model_of_slopes_are_said_in_notes() {
     assert!(
         stderr.contains("1 of the model's 6 columns is determined by the others (a combination of levels with no observations, or a term that repeats the others) and carries no degree of freedom"),
         "{stderr}"
+    );
+    edge(
+        "d.where(!(a == \"r\" && b == \"v\")).anova(y ~ a * b)",
+        "computed, the interaction on the 1 degree of freedom the cells leave it, with a note that 1 of the model's 6 columns is determined by the others",
     );
     // A variable that repeats another has no test once the other is in the model.
     let (exit, stdout, stderr) = with_d("d.add(x2 = 2 * x).anova(y ~ x + x2)");
@@ -904,11 +959,19 @@ fn an_empty_cell_a_repeated_term_and_a_model_of_slopes_are_said_in_notes() {
         stderr.contains("no term of the formula is a category, so each row tests a slope"),
         "{stderr}"
     );
+    edge(
+        "d.add(x2 = 2 * x).anova(y ~ x + x2)",
+        "computed: `x` and `x2` have 0 degrees of freedom each, with a note that `x` has none once the other terms are in the model",
+    );
     // Under type 1 the first of the two keeps its degree of freedom.
     let (exit, stdout, stderr) = with_d("d.add(x2 = 2 * x).anova(y ~ x + x2, type: 1)");
     assert_eq!(exit, 0, "{stderr}");
     assert!(stdout.contains("  x           1 "), "{stdout}");
     assert!(stdout.contains("  x2          0 "), "{stdout}");
+    edge(
+        "d.add(x2 = 2 * x).anova(y ~ x + x2, type: 1)",
+        "computed: `x` keeps its 1 degree of freedom and `x2` has 0",
+    );
     // Rows with NA and rows of zero weight are counted.
     let (exit, stdout, stderr) = go(
         "let m = frame(y = [1.5, 2.5, NA, 4.5, 5.5, 6.5, 7.5, 3.5, 2.0, 6.0], g = [\"a\", \"a\", \"b\", \"b\", NA, \"c\", \"c\", \"b\", \"a\", \"c\"], w = [1, 1, 1, 0, 1, 2, 1, 1, 1, 1])\nm.anova(y ~ category(g), weights: w, weight_type: frequency)\n",
@@ -920,6 +983,10 @@ fn an_empty_cell_a_repeated_term_and_a_model_of_slopes_are_said_in_notes() {
             "2 rows with NA in a model variable dropped; 1 row with zero weight left out"
         ),
         "{stderr}"
+    );
+    edge(
+        "rows with NA and a row of zero weight under frequency weights",
+        "computed on N = 8, with a note: 2 rows with NA in a model variable dropped; 1 row with zero weight left out",
     );
 }
 
@@ -1060,6 +1127,10 @@ fn the_partial_omega_squared_from_f_is_named_and_is_the_larger_in_size() {
     assert!(stderr.contains("Z0402"), "{stderr}");
     assert!(stderr.contains("eta, omega, omega_f, epsilon"), "{stderr}");
     assert!(stderr.contains("did you mean `omega_f`?"), "{stderr}");
+    edge(
+        "d.anova(y ~ a * b, effect: omega_g)",
+        "refused, Z0402: eta, omega, omega_f, epsilon; did you mean `omega_f`?",
+    );
 }
 
 /// The notes of a run on `d` without the two its own first line raises, where `category`
@@ -1104,6 +1175,12 @@ fn the_rows_whose_estimate_is_negative_are_named_in_one_note() {
         };
         assert!(row("model") < 0.0 && row("a") < 0.0, "{stdout}");
         assert!(row("b") > 0.0 && row("a:b") > 0.0, "{stdout}");
+        edge(
+            &format!("d.anova(y ~ a * b, effect: {word}), F below 1 for the model and `a`"),
+            &format!(
+                "their partial {word} squared is negative and printed, and one note names the two rows"
+            ),
+        );
     }
     // One row alone: F is 1.04 for the model, 2.03 for b and 0.05 for x.
     let (exit, _, stderr) = with_d("d.anova(y ~ b + x, type: 1, effect: omega)");

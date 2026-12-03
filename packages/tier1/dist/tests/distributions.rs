@@ -45,6 +45,107 @@ fn shown(json: &Json) -> String {
     }
 }
 
+/// The reference file of this program's entries in the validation record.
+const REFERENCE: &str = "r/distributions.json";
+
+/// Enters an edge case, which the test has just asserted, in the validation record under each
+/// of the functions it concerns.
+fn edge(functions: &[&str], case: &str, outcome: &str) {
+    for function in functions {
+        zeff_validation::check(function, REFERENCE, "edge cases").edge(case, outcome);
+    }
+}
+
+/// Enters what a statement gives at an edge under the two functions it concerns: the family it
+/// builds (`dist.beta`) and the function that reads the family (`pdf`, `cdf` or
+/// `quantile of values`).
+fn edge_of_statement(statement: &str, outcome: &str) {
+    let family = statement.split('(').next().unwrap_or_default();
+    assert!(family.starts_with("dist."), "{statement} builds no family");
+    let reader = [
+        (".pdf(", "pdf"),
+        (".cdf(", "cdf"),
+        (".quantile(", "quantile of values"),
+    ]
+    .iter()
+    .find(|(call, _)| statement.contains(call))
+    .map_or_else(|| panic!("{statement} reads no family"), |(_, name)| *name);
+    edge(&[family, reader], statement, outcome);
+}
+
+/// Enters in the validation record those statements of a script that stand at an edge, each
+/// with the line it printed, which the test has just asserted. A statement that binds a name
+/// prints nothing and the others one line each, as far as the last edge; a statement on the
+/// bound name (`q.cdf(0)`) is entered with the name written out, so that it stands alone.
+fn edges_among(script: &str, stdout: &str, at_an_edge: &[&str], bound: (&str, &str)) {
+    let printing = script.lines().filter(|line| !line.starts_with("let "));
+    let mut found = 0;
+    for (statement, outcome) in printing.zip(stdout.lines()) {
+        if at_an_edge.contains(&statement) {
+            let (name, written_out) = bound;
+            let alone = match statement.strip_prefix(name) {
+                Some(rest) if !name.is_empty() => format!("{written_out}{rest}"),
+                _ => statement.to_string(),
+            };
+            edge_of_statement(&alone, outcome);
+            found += 1;
+        }
+    }
+    assert_eq!(
+        found,
+        at_an_edge.len(),
+        "an edge case is not among the statements"
+    );
+}
+
+/// A refusal that is no edge case of the validation record: a missing or unknown argument, a
+/// value of the wrong type, two arguments that exclude each other.
+const NO_EDGE: (&str, &str) = ("", "");
+
+/// Enters a refusal in the validation record as an edge case of `function`: the script, and the
+/// first line of its error, which must carry `code` (a warning may stand before it). The words
+/// of the message are those the snapshot of the refusals holds.
+fn refusal(function: &str, code: &str, script: &str, stderr: &str) {
+    let message = stderr
+        .lines()
+        .find(|line| line.starts_with("error["))
+        .and_then(|line| line.strip_prefix(&format!("error[{code}]: ")))
+        .unwrap_or_else(|| panic!("{script}not refused with {code}:\n{stderr}"));
+    edge(
+        &[function],
+        script.trim(),
+        &format!("refused, {code}: {message}"),
+    );
+}
+
+/// The parameters of the families in the order a call writes them, which is the order of the
+/// reference file.
+const WRITTEN: [&str; 23] = [
+    "mean",
+    "sd",
+    "meanlog",
+    "sdlog",
+    "min",
+    "max",
+    "df",
+    "df1",
+    "df2",
+    "shape",
+    "rate",
+    "a",
+    "b",
+    "n",
+    "mu",
+    "size",
+    "p",
+    "lambda",
+    "location",
+    "scale",
+    "successes",
+    "failures",
+    "draws",
+];
+
 /// A number written so that the script reads it back exactly.
 fn literal(json: &Json) -> String {
     let x: f64 = json.as_str().unwrap().parse().unwrap();
@@ -84,12 +185,19 @@ fn every_family_agrees_with_r_at_six_digits() {
         {
             continue;
         }
-        let d = if name == "composite" {
-            family["expression"].as_str().unwrap().to_string()
+        // What the case is in the validation record: a function (`dist.normal`; a composite is
+        // a truncation or a mixture) on a parameter set (for a composite, its expression).
+        let (d, kind, set) = if name == "composite" {
+            let expression = family["expression"].as_str().unwrap().to_string();
+            let kind = if expression.starts_with("dist.truncated(") {
+                "truncated"
+            } else {
+                "mixture"
+            };
+            (expression.clone(), kind, expression)
         } else {
-            let params: Vec<String> = family["params"]
-                .as_object()
-                .unwrap()
+            let fields = family["params"].as_object().unwrap();
+            let params: Vec<String> = fields
                 .iter()
                 .map(|(k, v)| {
                     // The binomial's `n` and the hypergeometric's three are Int parameters.
@@ -103,15 +211,34 @@ fn every_family_agrees_with_r_at_six_digits() {
                     }
                 })
                 .collect();
-            format!("dist.{name}({})", params.join(", "))
+            // The record names the set as a call writes it, "shape = 2, rate = 3"; the fields
+            // come by alphabet.
+            let mut written: Vec<&String> = fields.keys().collect();
+            written.sort_by_key(|k| WRITTEN.iter().position(|w| w == k));
+            let set: Vec<String> = written
+                .iter()
+                .map(|k| {
+                    let value: f64 = fields[k.as_str()].as_str().unwrap().parse().unwrap();
+                    format!("{k} = {value}")
+                })
+                .collect();
+            (
+                format!("dist.{name}({})", params.join(", ")),
+                name,
+                set.join(", "),
+            )
         };
         let mut expressions = Vec::new();
         let mut expected = Vec::new();
+        // Beside each expression, for the record: the function that reads the family, the
+        // quantity, and whether the value expected is R's.
+        let mut read: Vec<(&str, String, bool)> = Vec::new();
         let xs = family["x"].as_array().unwrap();
         for (i, x) in xs.iter().enumerate() {
             let x = literal(x);
             expressions.push(format!("{d}.pdf({x})"));
             expected.push(shown(&family["pdf"][i]));
+            read.push(("pdf", format!("pdf at {x}"), true));
             // Just below nought R's count distributions disagree among themselves: `pbinom`,
             // `ppois` and `pnbinom` give no probability at or below a negative value, while
             // `phyper` first rounds a value within 1e-7 of nought up to it and answers P(X ≤ 0).
@@ -123,22 +250,54 @@ fn every_family_agrees_with_r_at_six_digits() {
             } else {
                 shown(&family["lower"][i])
             });
+            read.push(("cdf", format!("cdf at {x}"), !just_below_nought));
             expressions.push(format!("{d}.cdf({x}, upper: true)"));
             expected.push(if just_below_nought {
                 "1".to_string()
             } else {
                 shown(&family["upper"][i])
             });
+            read.push(("cdf", format!("upper tail at {x}"), !just_below_nought));
         }
         for (i, p) in family["p"].as_array().unwrap().iter().enumerate() {
-            expressions.push(format!("{d}.quantile({})", literal(p)));
+            let p = literal(p);
+            expressions.push(format!("{d}.quantile({p})"));
             expected.push(shown(&family["quantile"][i]));
+            read.push(("quantile of values", format!("quantile at {p}"), true));
         }
         let got = printed(&expressions);
         let mut mismatches = Vec::new();
         let mut round_trips = Vec::new();
-        for ((e, want), got) in expressions.iter().zip(&expected).zip(&got) {
+        for (((e, want), got), (reader, quantity, from_r)) in
+            expressions.iter().zip(&expected).zip(&got).zip(&read)
+        {
+            // A comparison is evidence for two functions, the family and the function that
+            // reads it, and goes into the record under both: the family on its parameter set,
+            // the reader on the family.
+            let function = format!("dist.{kind}");
+            let records = [
+                zeff_validation::check(&function, REFERENCE, &set),
+                zeff_validation::check(reader, REFERENCE, kind),
+            ];
+            let what = format!("{set}: {quantity}, as printed at six digits");
             if got == want {
+                if *from_r {
+                    // The two printed texts are the same: entered as that, since no distance
+                    // is measured between figures of six digits.
+                    for record in &records {
+                        record.same(&what, got, want);
+                    }
+                } else {
+                    // Where the engine departs from R by design, the outcome is an edge case,
+                    // the same for every parameter set.
+                    edge(
+                        &[function.as_str(), *reader],
+                        &format!("{quantity}, a hair below nought"),
+                        &format!(
+                            "{got}, as every count distribution answers below nought; R's phyper first rounds a value within 1e-7 of nought up to it"
+                        ),
+                    );
+                }
                 continue;
             }
             // A truncation or mixture subtracts near-equal probabilities on both sides, so its
@@ -147,6 +306,10 @@ fn every_family_agrees_with_r_at_six_digits() {
                 && let (Ok(g), Ok(w)) = (got.parse::<f64>(), want.parse::<f64>())
                 && (g - w).abs() <= 1e-5 * w.abs().max(1e-300)
             {
+                // The two printed figures, a last digit apart: entered with that distance.
+                for record in &records {
+                    record.close(&what, g, w, 1e-5, 1e-305);
+                }
                 continue;
             }
             // R's `qbeta` (and so `qf`) loses digits, or gives up at 0, deep in a tail; a quantile
@@ -208,47 +371,82 @@ fn every_family_agrees_with_r_at_six_digits() {
 
 #[test]
 fn the_edges_of_the_supports_and_the_refusals() {
-    let (code, stdout, stderr) = go(
-        "dist.lognormal().pdf(0)\ndist.lognormal().cdf(0)\ndist.lognormal().cdf(0, upper: true)\ndist.uniform().pdf(2)\ndist.uniform().cdf(-1)\ndist.exponential().pdf(-1)\ndist.exponential().cdf(-1, upper: true)\ndist.normal().quantile(0)\ndist.normal().quantile(1)\ndist.exponential().quantile(0)\ndist.uniform().quantile(1)\ndist.normal().cdf(NA)\ndist.normal().pdf(1e300)\n",
-    );
+    let script = "dist.lognormal().pdf(0)\ndist.lognormal().cdf(0)\ndist.lognormal().cdf(0, upper: true)\ndist.uniform().pdf(2)\ndist.uniform().cdf(-1)\ndist.exponential().pdf(-1)\ndist.exponential().cdf(-1, upper: true)\ndist.normal().quantile(0)\ndist.normal().quantile(1)\ndist.exponential().quantile(0)\ndist.uniform().quantile(1)\ndist.normal().cdf(NA)\ndist.normal().pdf(1e300)\n";
+    let (code, stdout, stderr) = go(script);
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(stdout, "0\n0\n1\n0\n0\n0\n1\n-Inf\nInf\n0\n1\nNA\n0\n");
+    // Every statement stands at an edge: outside a support, at a probability of 0 or 1, at NA.
+    let statements: Vec<&str> = script.lines().collect();
+    edges_among(script, &stdout, &statements, ("", ""));
     let mut all = String::new();
-    for script in [
-        "dist.normal().quantile(1.5)\n",
-        "dist.normal().quantile(-0.1)\n",
-        "dist.uniform(min: 3, max: 1)\n",
-        "dist.lognormal(sdlog: -1)\n",
-        "dist.exponential(rate: 0)\n",
-        "dist.normal().draw(-1)\n",
-        "dist.normal().draw(2.5)\n",
-        "dist.normal().draw(3, seed: 1.5)\n",
-        "dist.normal().cdf(\"x\")\n",
-        "dist.t(df: 0)\n",
-        "dist.f(df1: 3, df2: -1)\n",
-        "dist.tukey(groups: 1, df: 20)\n",
-        "dist.tukey(groups: 3, df: 0.5)\n",
-        "dist.tukey(groups: 3)\n",
-        "dist.tukey(groups: 2.5, df: 20)\n",
-        "dist.gamma(shape: 2, rate: 0)\n",
-        "dist.beta(a: 1)\n",
-        "dist.binomial(n: 10.5, p: 0.3)\n",
-        "dist.binomial(n: 10, p: 1.5)\n",
-        "dist.binomial(n: -2, p: 0.3)\n",
-        "dist.poisson(lambda: -1)\n",
-        "dist.negbinomial(size: 3, p: 0.4, mu: 2)\n",
-        "dist.negbinomial(size: 3)\n",
-        "dist.negbinomial(size: 3, p: 0)\n",
-        "dist.truncated(dist.normal(), lower: 2, upper: 1)\n",
-        "dist.truncated(dist.uniform(), lower: 5, upper: 6)\n",
-        "dist.truncated(dist.normal(), lower: sqrt(-1))\n",
-        "dist.mixture([dist.normal()], probs: [0.3, 0.7])\n",
-        "dist.mixture([dist.normal(), dist.normal(mean: 3)], probs: [0.3, 0.6])\n",
-        "dist.mixture([dist.normal(), dist.normal(mean: 3)])\n",
-        "dist.mixture([], probs: [])\n",
+    // Beside each script, the function whose edge case its refusal is in the validation record,
+    // and the code it must be refused with: a parameter outside its domain, a probability
+    // outside [0, 1], a count of draws below nought, a mixture of nothing.
+    for (script, (edge_of, refused_with)) in [
+        (
+            "dist.normal().quantile(1.5)\n",
+            ("quantile of values", "Z0413"),
+        ),
+        (
+            "dist.normal().quantile(-0.1)\n",
+            ("quantile of values", "Z0413"),
+        ),
+        ("dist.uniform(min: 3, max: 1)\n", ("dist.uniform", "Z0413")),
+        ("dist.lognormal(sdlog: -1)\n", ("dist.lognormal", "Z0413")),
+        ("dist.exponential(rate: 0)\n", ("dist.exponential", "Z0413")),
+        ("dist.normal().draw(-1)\n", ("draw", "Z0401")),
+        ("dist.normal().draw(2.5)\n", NO_EDGE),
+        ("dist.normal().draw(3, seed: 1.5)\n", NO_EDGE),
+        ("dist.normal().cdf(\"x\")\n", NO_EDGE),
+        ("dist.t(df: 0)\n", ("dist.t", "Z0413")),
+        ("dist.f(df1: 3, df2: -1)\n", ("dist.f", "Z0413")),
+        ("dist.tukey(groups: 1, df: 20)\n", ("dist.tukey", "Z0413")),
+        ("dist.tukey(groups: 3, df: 0.5)\n", ("dist.tukey", "Z0413")),
+        ("dist.tukey(groups: 3)\n", NO_EDGE),
+        ("dist.tukey(groups: 2.5, df: 20)\n", NO_EDGE),
+        ("dist.gamma(shape: 2, rate: 0)\n", ("dist.gamma", "Z0413")),
+        ("dist.beta(a: 1)\n", NO_EDGE),
+        ("dist.binomial(n: 10.5, p: 0.3)\n", NO_EDGE),
+        ("dist.binomial(n: 10, p: 1.5)\n", ("dist.binomial", "Z0413")),
+        ("dist.binomial(n: -2, p: 0.3)\n", ("dist.binomial", "Z0413")),
+        ("dist.poisson(lambda: -1)\n", ("dist.poisson", "Z0413")),
+        ("dist.negbinomial(size: 3, p: 0.4, mu: 2)\n", NO_EDGE),
+        ("dist.negbinomial(size: 3)\n", NO_EDGE),
+        (
+            "dist.negbinomial(size: 3, p: 0)\n",
+            ("dist.negbinomial", "Z0413"),
+        ),
+        (
+            "dist.truncated(dist.normal(), lower: 2, upper: 1)\n",
+            ("dist.truncated", "Z0413"),
+        ),
+        (
+            "dist.truncated(dist.uniform(), lower: 5, upper: 6)\n",
+            ("dist.truncated", "Z0413"),
+        ),
+        (
+            "dist.truncated(dist.normal(), lower: sqrt(-1))\n",
+            ("dist.truncated", "Z0413"),
+        ),
+        (
+            "dist.mixture([dist.normal()], probs: [0.3, 0.7])\n",
+            NO_EDGE,
+        ),
+        (
+            "dist.mixture([dist.normal(), dist.normal(mean: 3)], probs: [0.3, 0.6])\n",
+            ("dist.mixture", "Z0413"),
+        ),
+        (
+            "dist.mixture([dist.normal(), dist.normal(mean: 3)])\n",
+            NO_EDGE,
+        ),
+        ("dist.mixture([], probs: [])\n", ("dist.mixture", "Z0401")),
     ] {
         let (code, _, stderr) = go(script);
         assert_eq!(code, 1, "{script}");
+        if !edge_of.is_empty() {
+            refusal(edge_of, refused_with, script, &stderr);
+        }
         all.push_str(&stderr);
         all.push('\n');
     }
@@ -257,13 +455,30 @@ fn the_edges_of_the_supports_and_the_refusals() {
 
 #[test]
 fn the_families_on_the_incomplete_functions_at_their_edges() {
-    let (code, stdout, stderr) = go(
-        "dist.chi2(df: 5).pdf(-1)\ndist.chi2(df: 5).cdf(0)\ndist.f(df1: 2, df2: 10).pdf(0)\ndist.f(df1: 1, df2: 10).pdf(0)\ndist.gamma(shape: 1).pdf(0)\ndist.beta(a: 2, b: 3).pdf(1.5)\ndist.beta(a: 2, b: 3).cdf(1)\ndist.beta(a: 0.5, b: 0.5).pdf(0)\ndist.t(df: 3).quantile(0.5)\ndist.t(df: 3).quantile(0)\ndist.t(df: 3).cdf(-30)\ndist.t(df: 1000000).cdf(5, upper: true)\ndist.t(df: 24).quantile(0.975)\ndist.chi2(df: 5).quantile(0.95)\ndist.f(df1: 3, df2: 20).quantile(0.95)\ndist.gamma(shape: 9).quantile(0.99)\ndist.beta(a: 2, b: 3).quantile(0.9)\n",
-    );
+    let script = "dist.chi2(df: 5).pdf(-1)\ndist.chi2(df: 5).cdf(0)\ndist.f(df1: 2, df2: 10).pdf(0)\ndist.f(df1: 1, df2: 10).pdf(0)\ndist.gamma(shape: 1).pdf(0)\ndist.beta(a: 2, b: 3).pdf(1.5)\ndist.beta(a: 2, b: 3).cdf(1)\ndist.beta(a: 0.5, b: 0.5).pdf(0)\ndist.t(df: 3).quantile(0.5)\ndist.t(df: 3).quantile(0)\ndist.t(df: 3).cdf(-30)\ndist.t(df: 1000000).cdf(5, upper: true)\ndist.t(df: 24).quantile(0.975)\ndist.chi2(df: 5).quantile(0.95)\ndist.f(df1: 3, df2: 20).quantile(0.95)\ndist.gamma(shape: 9).quantile(0.99)\ndist.beta(a: 2, b: 3).quantile(0.9)\n";
+    let (code, stdout, stderr) = go(script);
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
         "0\n0\n1\nInf\n1\n0\n1\nInf\n0\n-Inf\n4.06764e-05\n2.867e-07\n2.0639\n11.0705\n3.09839\n17.4027\n0.679539\n"
+    );
+    // The edges, for the validation record: outside a support, at its ends, at a probability
+    // of nought. The other statements are values in the body of a distribution.
+    edges_among(
+        script,
+        &stdout,
+        &[
+            "dist.chi2(df: 5).pdf(-1)",
+            "dist.chi2(df: 5).cdf(0)",
+            "dist.f(df1: 2, df2: 10).pdf(0)",
+            "dist.f(df1: 1, df2: 10).pdf(0)",
+            "dist.gamma(shape: 1).pdf(0)",
+            "dist.beta(a: 2, b: 3).pdf(1.5)",
+            "dist.beta(a: 2, b: 3).cdf(1)",
+            "dist.beta(a: 0.5, b: 0.5).pdf(0)",
+            "dist.t(df: 3).quantile(0)",
+        ],
+        ("", ""),
     );
 }
 
@@ -274,25 +489,58 @@ fn the_families_on_the_incomplete_functions_at_their_edges() {
 /// support, and a draw.
 #[test]
 fn the_studentized_range_prints_computes_and_draws() {
-    let (code, stdout, stderr) = go(
-        "let q = dist.tukey(groups: 3, df: 20)\nq\nq.quantile(0.95)\nq.cdf(3.2, upper: true)\nq.cdf(3.5)\nq.pdf(2)\ndist.tukey(groups: 10, df: 5).cdf(50, upper: true)\ndist.tukey(groups: 2, df: 1).cdf(sqrt(2))\ndist.tukey(groups: 4, df: 1e40).quantile(0.95)\nq.cdf(0)\nq.cdf(-1, upper: true)\nq.pdf(0)\nq.pdf(-1)\nq.quantile(0)\nq.quantile(1)\nq.cdf(NA)\nq.draw(3, seed: 1)\n",
-    );
+    let script = "let q = dist.tukey(groups: 3, df: 20)\nq\nq.quantile(0.95)\nq.cdf(3.2, upper: true)\nq.cdf(3.5)\nq.pdf(2)\ndist.tukey(groups: 10, df: 5).cdf(50, upper: true)\ndist.tukey(groups: 2, df: 1).cdf(sqrt(2))\ndist.tukey(groups: 4, df: 1e40).quantile(0.95)\nq.cdf(0)\nq.cdf(-1, upper: true)\nq.pdf(0)\nq.pdf(-1)\nq.quantile(0)\nq.quantile(1)\nq.cdf(NA)\nq.draw(3, seed: 1)\n";
+    let (code, stdout, stderr) = go(script);
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
         "tukey distribution · groups: 3, df: 20\n3.57793\n0.0848265\n0.944108\n0.347812\n4.71352e-06\n0.5\n3.63316\n0\n1\n0\n0\n0\nInf\nNA\nColumn<Float> · 3 values\n3.00704\n1.83126\n2.07279\n"
     );
+    // The edges, for the validation record: the ends of the support, the probabilities 0 and
+    // 1, NA, and degrees of freedom so many that the standard deviation is as good as known.
+    edges_among(
+        script,
+        &stdout,
+        &[
+            "dist.tukey(groups: 4, df: 1e40).quantile(0.95)",
+            "q.cdf(0)",
+            "q.cdf(-1, upper: true)",
+            "q.pdf(0)",
+            "q.pdf(-1)",
+            "q.quantile(0)",
+            "q.quantile(1)",
+            "q.cdf(NA)",
+        ],
+        ("q.", "dist.tukey(groups: 3, df: 20)."),
+    );
 }
 
 #[test]
 fn the_discrete_families_at_their_edges_and_their_int_draws() {
-    let (code, stdout, stderr) = go(
-        "let b = dist.binomial(n: 10, p: 0.3)\nb.pdf(2.5)\nb.pdf(11)\nb.cdf(-1)\nb.cdf(10)\nb.cdf(3.7)\nb.quantile(0)\nb.quantile(1)\nb.quantile(0.5)\ndist.poisson(lambda: 2).quantile(1)\ndist.poisson(lambda: 2).pdf(0)\ndist.negbinomial(size: 3, p: 1).pdf(0)\ndist.negbinomial(size: 3, p: 1).quantile(1)\ndist.negbinomial(mu: 4.5, size: 3).pdf(2)\ndist.negbinomial(size: 3, p: 0.4).pdf(2)\nb.draw(4, seed: 2)\ndist.poisson(lambda: 4).draw(3, seed: 2)\n",
-    );
+    let script = "let b = dist.binomial(n: 10, p: 0.3)\nb.pdf(2.5)\nb.pdf(11)\nb.cdf(-1)\nb.cdf(10)\nb.cdf(3.7)\nb.quantile(0)\nb.quantile(1)\nb.quantile(0.5)\ndist.poisson(lambda: 2).quantile(1)\ndist.poisson(lambda: 2).pdf(0)\ndist.negbinomial(size: 3, p: 1).pdf(0)\ndist.negbinomial(size: 3, p: 1).quantile(1)\ndist.negbinomial(mu: 4.5, size: 3).pdf(2)\ndist.negbinomial(size: 3, p: 0.4).pdf(2)\nb.draw(4, seed: 2)\ndist.poisson(lambda: 4).draw(3, seed: 2)\n";
+    let (code, stdout, stderr) = go(script);
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
         "0\n0\n0\n1\n0.649611\n0\n10\n3\nInf\n0.135335\n1\n0\n0.13824\n0.13824\nColumn<Int> · 4 values\n3\n6\n1\n6\nColumn<Int> · 3 values\n3\n8\n1\n"
+    );
+    // The edges, for the validation record: between two whole numbers, outside the range, the
+    // probabilities 0 and 1, and a negative binomial that succeeds every time.
+    edges_among(
+        script,
+        &stdout,
+        &[
+            "b.pdf(2.5)",
+            "b.pdf(11)",
+            "b.cdf(-1)",
+            "b.cdf(10)",
+            "b.quantile(0)",
+            "b.quantile(1)",
+            "dist.poisson(lambda: 2).quantile(1)",
+            "dist.negbinomial(size: 3, p: 1).pdf(0)",
+            "dist.negbinomial(size: 3, p: 1).quantile(1)",
+        ],
+        ("b.", "dist.binomial(n: 10, p: 0.3)."),
     );
 }
 
@@ -331,6 +579,11 @@ fn draws_are_reproducible_under_a_seed_and_differ_between_statements() {
     assert_eq!(blocks[0], blocks[1], "the same seed gives the same draws");
     assert_ne!(blocks[0], blocks[2], "another seed gives other draws");
     assert!(blocks[3].starts_with(" · 0 values\n"), "{}", blocks[3]);
+    edge(
+        &["draw"],
+        "dist.normal().draw(0)",
+        "an empty column, of 0 values",
+    );
     assert!(blocks[4].starts_with(" · 1 value\n"), "{}", blocks[4]);
     // Without a seed, one is chosen at the first draw and noted once; the second statement draws
     // other numbers from the same seed.
@@ -422,6 +675,21 @@ fn a_quantile_where_the_distribution_function_is_na_answers_instead_of_searching
     assert_eq!(code, 0, "{stderr}");
     let na_draws = "Column<Int> · 2 values\nNA\nNA\n";
     assert_eq!(out, format!("NA\n{na_draws}{na_draws}{na_draws}"));
+    edge(
+        &["dist.negbinomial", "quantile of values"],
+        "dist.negbinomial(size: 13827.029, p: 1.2e-321).quantile(0.9): a mean beyond the largest Float",
+        "NA",
+    );
+    edge(
+        &["dist.negbinomial", "draw"],
+        "dist.negbinomial(size: 13827.029, p: 1.2e-321).draw(2, seed: 1): draws beyond the Ints",
+        "NA, NA",
+    );
+    edge(
+        &["dist.poisson", "draw"],
+        "dist.poisson(lambda: 1e300).draw(2, seed: 1): draws beyond the Ints",
+        "NA, NA",
+    );
 }
 
 #[test]
@@ -437,11 +705,26 @@ fn a_count_distribution_truncated_beside_a_whole_number_answers_instead_of_faili
     assert_eq!(code, 0, "{stderr}");
     let zeros = "Column<Int> · 2 values\n0\n0\n";
     assert_eq!(out, format!("0\n0\n0\n1\n1\n{zeros}0\n{zeros}{zeros}"));
+    edge(
+        &["dist.truncated"],
+        "dist.truncated(dist.poisson(lambda: 3), lower: 1e-10, upper: 0.5): the only whole number kept, 0, lies a hair below the lower bound",
+        "0 is kept: the quantiles at 0, 0.5 and 1 and every draw are 0, pdf(0) and cdf(0) are 1",
+    );
+    edge(
+        &["dist.truncated"],
+        "dist.truncated(dist.poisson(lambda: 7.1e-304), lower: 4e-323, upper: 2.1e-314): denormal bounds",
+        "0 is kept: the median and every draw are 0",
+    );
     // An interval that keeps no whole number is refused as before, not searched.
     let (code, _, stderr) =
         go("let d = dist.truncated(dist.poisson(lambda: 3), lower: 0.2, upper: 0.5)\n");
     assert_eq!(code, 1);
     assert!(stderr.contains("error[Z0413]"), "{stderr}");
+    edge(
+        &["dist.truncated"],
+        "dist.truncated(dist.poisson(lambda: 3), lower: 0.2, upper: 0.5): an interval that keeps no whole number",
+        "refused, Z0413",
+    );
 }
 
 #[test]
@@ -532,4 +815,14 @@ fn the_discrete_families_hold_r_at_large_parameters() {
     // Where the gamma series cannot converge the answer is NA, not a wrong number.
     assert!(families::cdf(&poisson(1e12), 1e12).lower.is_nan());
     assert!(families::quantile(&poisson(1e12), 0.5).is_nan());
+    edge(
+        &["dist.poisson", "cdf"],
+        "lambda = 1e12, where the gamma series cannot converge: the distribution function at 1e12",
+        "NA, not a wrong number",
+    );
+    edge(
+        &["dist.poisson", "quantile of values"],
+        "lambda = 1e12, where the gamma series cannot converge: the quantile at 0.5",
+        "NA",
+    );
 }

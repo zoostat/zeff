@@ -90,48 +90,36 @@ fn reference() -> Json {
     serde_json::from_str(&text).unwrap()
 }
 
-fn close(got: f64, want: f64, relative: f64) -> bool {
-    (got - want).abs() <= relative * want.abs().max(1e-300)
-}
+const REFERENCE: &str = "r/shapiro.json";
 
 // ----- the reference -----
 
 #[test]
 fn w_and_the_p_value_agree_with_shapiro_test_at_every_size() {
     let r = reference();
-    let mut problems = Vec::new();
     let mut sizes = std::collections::BTreeSet::new();
-    for (i, case) in r["shapiro"].as_array().unwrap().iter().enumerate() {
+    for case in r["shapiro"].as_array().unwrap() {
         let x = floats(&case["x"]);
         let missing = x.iter().filter(|v| v.is_none()).count();
         let result = call(Column::floats(x).0).unwrap();
-        let label = format!("shapiro[{i}] ({}, n = {})", case["shape"], case["n"]);
+        // The validation record: each sample of the reference file is a dataset, named by its
+        // shape and its size; a relative 1e-9, with no floor at nought.
+        let check = zeff_validation::check(
+            "shapiro_test",
+            REFERENCE,
+            &format!("{}, n = {}", case["shape"].as_str().unwrap(), case["n"]),
+        );
         let w = number(&case["w"]).unwrap();
-        if !close(result.statistic.value, w, 1e-9) {
-            problems.push(format!(
-                "{label} W: Zeff {:.15e}, R {w:.15e}",
-                result.statistic.value
-            ));
-        }
+        check.close("W", result.statistic.value, w, 1e-9, 0.0);
         let p = number(&case["p_value"]).unwrap();
-        if !close(result.p_value, p, 1e-9) {
-            problems.push(format!(
-                "{label} p: Zeff {:.15e}, R {p:.15e}",
-                result.p_value
-            ));
-        }
+        check.close("p", result.p_value, p, 1e-9, 0.0);
         let n = case["n"].as_u64().unwrap() as usize;
-        if result.n != n || result.dropped != missing {
-            problems.push(format!(
-                "{label} n: Zeff {} with {} dropped, R {n} with {missing} NA",
-                result.n, result.dropped
-            ));
-        }
+        check.same("n", &result.n, &n);
+        check.same("rows dropped", &result.dropped, &missing);
         assert!(result.statistic.df.is_empty());
         assert_eq!(result.statistic.name, "W");
         sizes.insert(n);
     }
-    assert!(problems.is_empty(), "\n{}", problems.join("\n"));
     for n in [3, 4, 5, 11, 12, 50, 2000, 5000] {
         assert!(sizes.contains(&n), "no case of size {n}");
     }
@@ -149,14 +137,28 @@ fn the_kernel_answers_only_for_three_to_five_thousand_distinct_finite_values() {
     let too_many: Vec<f64> = (0..=LARGEST).map(|i| i as f64).collect();
     assert!(shapiro(&too_many).is_none());
     assert!(shapiro(&too_many[..LARGEST]).is_some());
+    let edge = zeff_validation::check("shapiro_test", REFERENCE, "edge cases");
+    for case in [
+        "no value",
+        "two values",
+        "three equal values",
+        "an infinite value",
+        "a value that is not a number",
+        "5,001 values",
+    ] {
+        edge.edge(case, "the kernel has no answer");
+    }
+    edge.edge("5,000 values", "the kernel answers");
     // Three equally spaced values are a perfect normal sample of three: W = 1 and p = 1.
     let three = shapiro(&[1.0, 2.0, 3.0]).unwrap();
     assert!((three.w - 1.0).abs() < 1e-12, "{}", three.w);
     assert!((three.p - 1.0).abs() < 1e-12, "{}", three.p);
+    edge.edge("three equally spaced values", "W = 1 and p = 1");
     // Three values with two the same give the smallest W of three, 3/4, and p = 0.
     let tied = shapiro(&[1.0, 1.0, 2.0]).unwrap();
     assert!((tied.w - 0.75).abs() < 1e-12, "{}", tied.w);
     assert_eq!(tied.p, 0.0);
+    edge.edge("three values, two of them the same", "W = 3/4 and p = 0");
 }
 
 fn property_cases() -> u32 {
@@ -239,6 +241,10 @@ fn integers_and_booleans_are_tested_and_an_infinite_value_is_refused() {
         "{}",
         infinite.message
     );
+    zeff_validation::check("shapiro_test", REFERENCE, "edge cases").edge(
+        "an infinite value in the column",
+        "refused, Z0401: infinite",
+    );
 }
 
 #[test]
@@ -260,6 +266,10 @@ fn the_wages_subset_prints_and_the_whole_dataset_is_refused() {
     assert!(
         stderr.contains("`qq_plot`") && stderr.contains("`ks_test`"),
         "{stderr}"
+    );
+    zeff_validation::check("shapiro_test", REFERENCE, "edge cases").edge(
+        "dataset(wages).shapiro_test(educ)",
+        "refused, Z0421: 18,412 values, with `qq_plot` and `ks_test` named instead",
     );
 }
 

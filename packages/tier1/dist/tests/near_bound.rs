@@ -65,6 +65,25 @@ fn relative(got: f64, want: f64) -> f64 {
 /// its own rounding; the engine is held to 1e-13 beyond that.
 const HELD_TO: f64 = 1e-13;
 
+/// The two entries a comparison of a truncation has in the validation record, since it is
+/// evidence for two functions: `dist.truncated`, on the case (the inner family and the
+/// interval), and the function that reads it (`cdf` or `quantile of values`), on truncations.
+fn records(case: &str, reader: &str) -> [zeff_validation::Check; 2] {
+    let reference = "r/distributions.json";
+    [
+        zeff_validation::check("dist.truncated", reference, case),
+        zeff_validation::check(reader, reference, "truncated"),
+    ]
+}
+
+/// Enters an edge case, which the test has just asserted, in the validation record under each
+/// of the functions it concerns.
+fn edge(functions: &[&str], case: &str, outcome: &str) {
+    for function in functions {
+        zeff_validation::check(function, "r/distributions.json", "edge cases").edge(case, outcome);
+    }
+}
+
 #[test]
 fn both_tails_and_the_quantile_agree_with_the_series_near_each_bound() {
     let text =
@@ -89,6 +108,19 @@ fn both_tails_and_the_quantile_agree_with_the_series_near_each_bound() {
             ] {
                 if relative(got, want) > HELD_TO {
                     misses.push(format!("{name}: {side} tail at {x:e}: {got:e}, R {want:e}"));
+                } else {
+                    // Each agreement goes into the validation record with how far it stood
+                    // from the reference; a miss is kept for the list below, which names them
+                    // all at once.
+                    for record in records(&name, "cdf") {
+                        record.close(
+                            &format!("{name}: {side} tail at {x:e}"),
+                            got,
+                            want,
+                            HELD_TO,
+                            0.0,
+                        );
+                    }
                 }
             }
         }
@@ -102,11 +134,29 @@ fn both_tails_and_the_quantile_agree_with_the_series_near_each_bound() {
             if lower < 0.0 && upper > 0.0 && want.abs() < nothing {
                 if got.abs() >= nothing {
                     misses.push(format!("{name}: quantile at {p:e}: {got:e}, R {want:e}"));
+                } else {
+                    // No comparison of two figures, each the rounding of a zero: an edge case
+                    // of the record.
+                    edge(
+                        &["dist.truncated", "quantile of values"],
+                        &format!("{name}: the median of an interval even about nought"),
+                        "0 at the scale of the interval, as R's root is",
+                    );
                 }
                 continue;
             }
             if relative(got, want) > HELD_TO {
                 misses.push(format!("{name}: quantile at {p:e}: {got:e}, R {want:e}"));
+            } else {
+                for record in records(&name, "quantile of values") {
+                    record.close(
+                        &format!("{name}: quantile at {p:e}"),
+                        got,
+                        want,
+                        HELD_TO,
+                        0.0,
+                    );
+                }
             }
         }
     }
@@ -374,6 +424,11 @@ fn a_lower_bound_a_hair_above_a_whole_number_keeps_that_number() {
     assert_eq!(families::quantile(&d, 0.4 - 1e-12), 1.0);
     assert_eq!(families::quantile(&d, 0.4 + 1e-12), 2.0);
     assert_eq!(families::quantile(&d, 1.0), 2.0);
+    edge(
+        &["dist.truncated"],
+        "a Poisson on [0.9999999999, 2.0000000001]: each bound a hair from a whole number",
+        "1 and 2 are kept, the quantile at 0 is 1 and at 1 is 2",
+    );
 }
 
 /// Bounds that are not whole numbers are not answers: the quantile at 0 is the first kept
@@ -396,6 +451,16 @@ fn a_bound_between_two_whole_numbers_is_not_a_quantile() {
     assert_eq!(families::cdf(&d, 2.9).lower, 0.0);
     assert!((families::cdf(&d, 3.0).lower - 0.123_966_942_148_760_36).abs() < 1e-14);
     assert_eq!(families::cdf(&d, 10.0).lower, 1.0);
+    edge(
+        &["dist.truncated", "quantile of values"],
+        "a binomial of ten trials on [2.5, 20.5]: the quantiles at 0 and at 1",
+        "3 and 10, the first and the last whole number kept, not the bounds",
+    );
+    edge(
+        &["dist.truncated", "pdf"],
+        "a binomial of ten trials on [2.5, 20.5]: the density at the bound 2.5 and at 2",
+        "0",
+    );
 }
 
 /// An interval between two whole numbers keeps none: its probability is exactly zero, which
@@ -660,6 +725,24 @@ fn far_in_a_tail_the_digits_hold_down_to_the_smallest_double() {
     }
     assert_eq!(families::quantile(&d, 0.0), f64::NEG_INFINITY);
     assert_eq!(families::quantile(&d, 1.0), -37.0);
+    let far = "a standard normal cut at -37, whose whole probability is 5.7e-300";
+    edge(
+        &["dist.truncated", "cdf"],
+        &format!(
+            "{far}: the distribution function at -39, where the inner tail is below the smallest double"
+        ),
+        "0, and the upper tail 1",
+    );
+    edge(
+        &["dist.truncated", "quantile of values"],
+        &format!("{far}: the quantile at 1e-30, 1e-100 and 1e-300"),
+        "between -38.6 and -38.4, the last point the tail can tell",
+    );
+    edge(
+        &["dist.truncated", "quantile of values"],
+        &format!("{far}: the quantiles at 0 and at 1"),
+        "-Inf and -37, the bound",
+    );
     // The mirror image: the upper tails of a cut at +37 are the lower tails of the cut at −37.
     let mirror = truncated(standard_normal(), 37.0, f64::INFINITY);
     for x in [37.1, 37.6, 38.0] {
@@ -694,6 +777,11 @@ fn far_in_a_tail_the_digits_hold_down_to_the_smallest_double() {
     }
     assert!(relative(families::quantile(&e, 0.5), 700.693_147_180_56) < 1e-13);
     assert_eq!(families::cdf(&e, 750.0).upper, 0.0);
+    edge(
+        &["dist.truncated", "cdf"],
+        "an exponential cut at 700 mean lifetimes: the upper tail at 750",
+        "0",
+    );
 }
 
 /// A mixture with a component far narrower than the interval between a bound and a point: the
@@ -766,4 +854,9 @@ fn the_f_distribution_keeps_its_digits_far_in_the_upper_tail() {
     // A value so large that d1 x overflows has no upper tail left, and all of the lower.
     let far = families::cdf(&usual, 1e308);
     assert_eq!((far.lower, far.upper), (1.0, 0.0));
+    edge(
+        &["dist.f", "cdf"],
+        "df1 = 7, df2 = 12: a value so large, 1e308, that df1 times it overflows",
+        "the lower tail is 1 and the upper tail 0",
+    );
 }

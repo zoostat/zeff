@@ -2471,6 +2471,7 @@ dependencies = [
  "zeff-numeric",
  "zeff-registry",
  "zeff-testkit",
+ "zeff-validation",
 ]
 
 [[package]]

@@ -141,6 +141,41 @@ fn close(got: f64, want: f64, relative: f64) -> bool {
     (got - want).abs() <= relative * want.abs().max(1e-300)
 }
 
+/// The data of the Kruskal–Wallis cases of `kruskal.R`, in the order the script writes them:
+/// the name each has in the validation record.
+const DATA: [&str; 11] = [
+    "series in 2 groups of unequal sizes",
+    "series in 3 groups of unequal sizes",
+    "series in 4 groups of unequal sizes",
+    "series in 5 groups of unequal sizes",
+    "series in 6 groups of unequal sizes",
+    "ties to one digit, 3 groups",
+    "ties to whole numbers, 4 groups",
+    "a group of one value",
+    "NA in the variable and in the groups",
+    "text groups with ties",
+    "large sample, 5 groups",
+];
+
+/// The lists of p-values of `kruskal.R`, in the order the script writes them: the name each
+/// has in the validation record.
+const P_VALUES: [&str; 14] = [
+    "five distinct p-values",
+    "six p-values with a tie, 0 and 1",
+    "one p-value",
+    "six p-values, two of them NA",
+    "two NA and nothing else",
+    "four equal p-values",
+    "25 p-values",
+    "four p-values near 1",
+    "two p-values",
+    "three p-values",
+    "four p-values where Hommel gains on Hochberg",
+    "six p-values with ties among the largest",
+    "seven p-values with NA, 0 and 1",
+    "40 p-values",
+];
+
 /// The grouping column of a reference case: text groups as they are, others as Int codes.
 fn group_column(case: &Json) -> Column {
     let g = case["g"].as_array().unwrap();
@@ -162,69 +197,70 @@ fn group_column(case: &Json) -> Column {
 #[test]
 fn the_statistic_and_p_value_agree_with_kruskal_test() {
     let r = reference();
-    let mut problems = Vec::new();
-    for (i, case) in r["kruskal"].as_array().unwrap().iter().enumerate() {
+    let cases = r["kruskal"].as_array().unwrap();
+    assert_eq!(cases.len(), DATA.len(), "the cases of kruskal.R");
+    for (i, case) in cases.iter().enumerate() {
         let frame = frame_of(vec![
             ("x", Column::floats(floats(&case["x"])).0),
             ("g", group_column(case)),
         ]);
         let result = call(&frame, vec![(1, var("x")), (2, var("g"))]).unwrap();
+        // The statistic and the p-value within a relative 1e-12 of R's, the counts the same,
+        // each entered in the validation record under the data of its case. Neither figure
+        // is nought in the file, so nothing is allowed beside the relative tolerance.
+        let record = zeff_validation::check("kruskal_test", "r/kruskal.json", DATA[i]);
         let label = format!("kruskal[{i}]");
         let statistic = number(&case["statistic"]).unwrap();
-        if !close(result.statistic.value, statistic, 1e-12) {
-            problems.push(format!(
-                "{label} H: Zeff {:e}, R {statistic:e}",
-                result.statistic.value
-            ));
-        }
+        record.close(
+            &format!("{label} H"),
+            result.statistic.value,
+            statistic,
+            1e-12,
+            0.0,
+        );
         let p = number(&case["p_value"]).unwrap();
-        if !close(result.p_value, p, 1e-12) {
-            problems.push(format!("{label} p: Zeff {:e}, R {p:e}", result.p_value));
-        }
+        record.close(&format!("{label} p"), result.p_value, p, 1e-12, 0.0);
         let df = case["df"].as_f64().unwrap();
-        if result.statistic.df != vec![df] {
-            problems.push(format!(
-                "{label} df: Zeff {:?}, R {df}",
-                result.statistic.df
-            ));
-        }
+        record.same(&format!("{label} df"), &result.statistic.df, &vec![df]);
         let n = case["n"].as_u64().unwrap() as usize;
-        if result.n != n {
-            problems.push(format!("{label} n: Zeff {}, R {n}", result.n));
-        }
+        record.same(&format!("{label} n"), &result.n, &n);
         let groups = case["groups"].as_u64().unwrap() as usize;
         let shown = result.table.as_ref().unwrap().rows.len();
-        if shown != groups {
-            problems.push(format!("{label} groups: Zeff {shown}, R {groups}"));
-        }
+        record.same(&format!("{label} groups"), &shown, &groups);
     }
-    assert!(problems.is_empty(), "\n{}", problems.join("\n"));
 }
 
 #[test]
 fn the_eight_adjustments_agree_with_p_adjust() {
     let r = reference();
     let cases = r["adjust"].as_array().unwrap();
-    assert_eq!(cases.len(), 14, "the cases of kruskal.R");
-    let mut problems = Vec::new();
+    assert_eq!(cases.len(), P_VALUES.len(), "the cases of kruskal.R");
     for (i, case) in cases.iter().enumerate() {
+        // Each adjusted p-value within a relative 1e-12 of R's, `NA` against `NA` only (the
+        // record takes two missing values as agreeing), and entered in the validation record
+        // under its list. An adjusted p-value of nought must be nought.
+        let record = zeff_validation::check("p_adjust", "r/kruskal.json", P_VALUES[i]);
         let p = floats(&case["p"]);
         // `sidak` is not a method of `p.adjust`: the script writes its formula beside the others.
         for method in Method::WORDS {
             let got = call_adjust(&p, Some(method)).unwrap();
             let want = floats(&case[method]);
-            assert_eq!(got.len(), want.len(), "adjust[{i}] {method}: length");
+            record.same(
+                &format!("adjust[{i}] {method}: length"),
+                &got.len(),
+                &want.len(),
+            );
             if method == "none" {
                 assert_eq!(got, p, "adjust[{i}]: `none` returns its input");
             }
             for (j, (g, w)) in got.iter().zip(&want).enumerate() {
-                match (g, w) {
-                    (None, None) => {}
-                    (Some(g), Some(w)) if close(*g, *w, 1e-12) => {}
-                    _ => problems.push(format!(
-                        "adjust[{i}] {method} item {j}: Zeff {g:?}, R {w:?}"
-                    )),
-                }
+                record.close(
+                    &format!("adjust[{i}] {method} item {j}"),
+                    g.unwrap_or(f64::NAN),
+                    w.unwrap_or(f64::NAN),
+                    1e-12,
+                    0.0,
+                );
             }
         }
         // The default is Holm.
@@ -233,7 +269,6 @@ fn the_eight_adjustments_agree_with_p_adjust() {
             call_adjust(&p, Some("holm")).unwrap()
         );
     }
-    assert!(problems.is_empty(), "\n{}", problems.join("\n"));
 }
 
 /// A list of p-values as `p_adjust` takes it, `None` for `NA`.
@@ -482,8 +517,14 @@ fn two_groups_give_the_uncorrected_rank_sum_approximation_and_the_kernel_refuses
     );
     assert_eq!(h.df, 1.0);
     assert!(!h.ties);
+    let edge = zeff_validation::check("kruskal_test", "r/kruskal.json", "edge cases");
+    edge.edge(
+        "two groups",
+        "H is the square of the rank-sum z without continuity correction, on 1 degree of freedom",
+    );
     // Every value the same: no statistic.
     assert!(kruskal(&[vec![2.0, 2.0], vec![2.0, 2.0, 2.0]]).is_none());
+    edge.edge("every value the same", "no statistic");
     // An empty list adjusts to an empty list; all NA stays all NA.
     assert_eq!(call_adjust(&[], None).unwrap(), Vec::<Option<f64>>::new());
     assert_eq!(
@@ -513,6 +554,13 @@ fn two_groups_give_the_uncorrected_rank_sum_approximation_and_the_kernel_refuses
             "{method}"
         );
     }
+    let edge = zeff_validation::check("p_adjust", "r/kruskal.json", "edge cases");
+    edge.edge("an empty list", "an empty list, under every method");
+    edge.edge("every value NA", "every value NA, under every method");
+    edge.edge(
+        "one p-value, alone or beside an NA",
+        "unchanged by every method",
+    );
 }
 
 #[test]
@@ -530,6 +578,12 @@ fn ties_and_p_values_of_zero_and_one_under_every_method() {
         let all_zero = call_adjust(&[Some(0.0); 3], Some(method)).unwrap();
         assert_eq!(all_zero, vec![Some(0.0); 3], "{method}");
     }
+    let edge = zeff_validation::check("p_adjust", "r/kruskal.json", "edge cases");
+    edge.edge(
+        "a p-value of 0",
+        "stays 0, a plain zero and not a negative one, under every method",
+    );
+    edge.edge("a p-value of 1", "stays 1 under every method");
     // Three p-values of 0.02. The step-up methods leave them alone, since the largest is
     // multiplied by one and the others cannot exceed it; the step-down and single-step ones
     // multiply by three; Šidák gives 1 − 0.98³.
@@ -564,6 +618,10 @@ fn ties_and_p_values_of_zero_and_one_under_every_method() {
     // asked first.
     let other = call_adjust(&[Some(0.01), Some(0.2)], Some("tukey")).unwrap_err();
     assert_eq!(other.code, "Z0401");
+    edge.edge(
+        "`method: tukey`, a word that is no method",
+        "refused, Z0401",
+    );
 }
 
 #[test]

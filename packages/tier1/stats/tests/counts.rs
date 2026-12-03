@@ -108,8 +108,19 @@ fn reference() -> Json {
     serde_json::from_str(&text).unwrap()
 }
 
-fn close(got: f64, want: f64) -> bool {
-    (got - want).abs() <= 1e-6 * want.abs().max(1e-9)
+const REFERENCE: &str = "r/counts.json";
+
+/// Compares a figure with the reference's within the closed-form class (a relative 1e-6, with a
+/// floor of 1e-15 for a figure at nought) and enters it in the validation record.
+fn close(check: &zeff_validation::Check, what: &str, got: f64, want: f64) {
+    check.close(what, got, want, 1e-6, 1e-15);
+}
+
+/// The data of a case that does not run on the wages, as the validation record names it: the
+/// name the reference file gives it and its counts.
+fn counted(name: &str, counts: &str) -> String {
+    let data = name.split('_').next().unwrap();
+    format!("{data}, {counts}")
 }
 
 /// The shipped wages' industry (text), without the rows of one industry.
@@ -178,16 +189,19 @@ fn level_of(name: &str) -> Option<f64> {
 fn one_proportion_agrees_with_prop_test_and_binom_test() {
     let r = reference();
     let w = wages();
-    let mut problems = Vec::new();
     for case in r["one_sample"].as_array().unwrap() {
         let name = case["name"].as_str().unwrap();
         let x = case["x"].as_u64().unwrap() as usize;
         let n = case["n"].as_u64().unwrap() as usize;
-        let frame = if name.starts_with("union") {
-            w.clone()
+        let (frame, dataset) = if name.starts_with("union") {
+            (w.clone(), "wages".to_string())
         } else {
-            frame_of(vec![("union", trials(x, n))])
+            (
+                frame_of(vec![("union", trials(x, n))]),
+                counted(name, &format!("{x} of {n}")),
+            )
         };
+        let check = zeff_validation::check("proportion_test", REFERENCE, &dataset);
         for interval in ["wilson", "wald", "exact"] {
             let mut slots = vec![
                 (1, var("union")),
@@ -204,12 +218,13 @@ fn one_proportion_agrees_with_prop_test_and_binom_test() {
                 slots.push((7, Value::Float(l)));
             }
             let (result, _) = call(proportion_test, &frame, slots).unwrap();
-            let mut want = |label: &str, got: f64, expected: f64| {
-                if !close(got, expected) {
-                    problems.push(format!(
-                        "{name} {interval} {label}: Zeff {got:e}, R {expected:e}"
-                    ));
-                }
+            let want = |label: &str, got: f64, expected: f64| {
+                close(
+                    &check,
+                    &format!("{name}, {interval}: {label}"),
+                    got,
+                    expected,
+                );
             };
             want("z", result.statistic.value, number(&case["z"]));
             want("p", result.p_value, number(&case["p_value"]));
@@ -221,14 +236,12 @@ fn one_proportion_agrees_with_prop_test_and_binom_test() {
             want("upper", upper, number(&ci[1]));
         }
     }
-    assert!(problems.is_empty(), "\n{}", problems.join("\n"));
 }
 
 #[test]
 fn two_proportions_agree_with_prop_test_and_newcombe() {
     let r = reference();
     let w = wages();
-    let mut problems = Vec::new();
     for case in r["two_sample"].as_array().unwrap() {
         let name = case["name"].as_str().unwrap();
         let xs: Vec<usize> = case["x"]
@@ -243,8 +256,8 @@ fn two_proportions_agree_with_prop_test_and_newcombe() {
             .iter()
             .map(|v| v.as_u64().unwrap() as usize)
             .collect();
-        let frame = if name.starts_with("union") {
-            w.clone()
+        let (frame, dataset) = if name.starts_with("union") {
+            (w.clone(), "wages".to_string())
         } else {
             let mut outcome = Vec::new();
             let mut group = Vec::new();
@@ -254,11 +267,18 @@ fn two_proportions_agree_with_prop_test_and_newcombe() {
                     group.push(Some(g as i64));
                 }
             }
-            frame_of(vec![
-                ("union", Column::bools(outcome)),
-                ("female", Column::ints(group)),
-            ])
+            (
+                frame_of(vec![
+                    ("union", Column::bools(outcome)),
+                    ("female", Column::ints(group)),
+                ]),
+                counted(
+                    name,
+                    &format!("{} of {} and {} of {}", xs[0], ns[0], xs[1], ns[1]),
+                ),
+            )
         };
+        let check = zeff_validation::check("proportion_test", REFERENCE, &dataset);
         for interval in ["wilson", "wald"] {
             let mut slots = vec![(1, var("union")), (5, var("female")), (4, word(interval))];
             if name.contains("corrected") {
@@ -271,12 +291,13 @@ fn two_proportions_agree_with_prop_test_and_newcombe() {
                 slots.push((7, Value::Float(l)));
             }
             let (result, _) = call(proportion_test, &frame, slots).unwrap();
-            let mut want = |label: &str, got: f64, expected: f64| {
-                if !close(got, expected) {
-                    problems.push(format!(
-                        "{name} {interval} {label}: Zeff {got:e}, R {expected:e}"
-                    ));
-                }
+            let want = |label: &str, got: f64, expected: f64| {
+                close(
+                    &check,
+                    &format!("{name}, {interval}: {label}"),
+                    got,
+                    expected,
+                );
             };
             want("z", result.statistic.value, number(&case["z"]));
             want("p", result.p_value, number(&case["p_value"]));
@@ -293,16 +314,26 @@ fn two_proportions_agree_with_prop_test_and_newcombe() {
             want("upper", upper, number(&ci[1]));
         }
     }
-    assert!(problems.is_empty(), "\n{}", problems.join("\n"));
 }
 
 #[test]
 fn chi_squared_agrees_with_chisq_test() {
     let r = reference();
     let w = wages();
-    let mut problems = Vec::new();
     for case in r["chi2"].as_array().unwrap() {
         let name = case["name"].as_str().unwrap();
+        // The validation record: the data a case runs on. Every case not named here runs on
+        // the shipped wages, and a name the match below does not know stops the test there.
+        let check = zeff_validation::check(
+            "chi2_test",
+            REFERENCE,
+            match name {
+                "small_empty_cell" => "small, one empty cell",
+                "votes_unobserved" => "votes",
+                "industry_without_mining" => "wages without Mining",
+                _ => "wages",
+            },
+        );
         let (frame, slots): (Frame, Vec<(usize, Value)>) = match name {
             "industry_female" => (w.clone(), vec![(1, var("industry")), (2, var("female"))]),
             "union_female" => (w.clone(), vec![(1, var("union")), (2, var("female"))]),
@@ -395,13 +426,16 @@ fn chi_squared_agrees_with_chisq_test() {
             other => panic!("unknown case {other}"),
         };
         let (result, messages) = call(chi2_test, &frame, slots).unwrap();
-        let mut want = |label: &str, got: f64, expected: f64| {
-            if !close(got, expected) {
-                problems.push(format!("{name} {label}: Zeff {got:e}, R {expected:e}"));
-            }
+        let want = |label: &str, got: f64, expected: f64| {
+            close(&check, &format!("{name}: {label}"), got, expected);
         };
         want("chi2", result.statistic.value, number(&case["statistic"]));
-        want("df", result.statistic.df[0], number(&case["df"]));
+        // The degrees of freedom are a count: R's, exactly.
+        check.same(
+            &format!("{name}: df"),
+            &result.statistic.df[0],
+            &number(&case["df"]),
+        );
         want("p", result.p_value, number(&case["p_value"]));
         let low = case["expected"]
             .as_array()
@@ -410,13 +444,12 @@ fn chi_squared_agrees_with_chisq_test() {
             .filter(|e| number(e) < 5.0)
             .count();
         let warned = messages.iter().any(|m| m.code == "W0211");
-        assert_eq!(
-            warned,
-            low > 0,
-            "{name}: W0211 against {low} low expected counts"
+        check.same(
+            &format!("{name}: W0211 against {low} low expected counts"),
+            &warned,
+            &(low > 0),
         );
     }
-    assert!(problems.is_empty(), "\n{}", problems.join("\n"));
 }
 
 // ----- the edge cases -----
@@ -450,6 +483,15 @@ fn proportions_of_zero_and_one_have_bounded_intervals() {
             assert!(upper > 0.0 && upper < 1.0, "{interval}: {upper}");
         }
         assert_eq!(r0.estimate.as_ref().unwrap().value, 0.0);
+        let edge = zeff_validation::check("proportion_test", REFERENCE, "edge cases");
+        edge.edge(
+            &format!("no success in 10 trials, ci: {interval}"),
+            if interval == "wald" {
+                "the proportion is 0 and its interval is the point 0"
+            } else {
+                "the proportion is 0 and its interval runs from 0 to a limit below 1"
+            },
+        );
         let (r1, _) = call(
             proportion_test,
             &all,
@@ -464,6 +506,14 @@ fn proportions_of_zero_and_one_have_bounded_intervals() {
             assert!(lower > 0.0 && lower < 1.0, "{interval}: {lower}");
         }
         assert!(r1.statistic.value > 0.0 && r0.statistic.value < 0.0);
+        edge.edge(
+            &format!("10 successes in 10 trials, ci: {interval}"),
+            if interval == "wald" {
+                "the interval is the point 1"
+            } else {
+                "the interval runs from a limit above 0 to 1"
+            },
+        );
     }
 }
 
@@ -560,6 +610,13 @@ fn the_refusals_of_both_tests() {
         assert_eq!(exit, 1, "{script}\n{stderr}");
         assert!(stderr.contains(code), "{script}\n{stderr}");
         assert!(stderr.contains(phrase), "{script}\n{stderr}");
+        let function = if script.contains(".chi2_test(") {
+            "chi2_test"
+        } else {
+            "proportion_test"
+        };
+        zeff_validation::check(function, REFERENCE, "edge cases")
+            .edge(script.trim(), &format!("refused, {code}: {phrase}"));
     }
 }
 
@@ -578,6 +635,10 @@ fn an_empty_cell_warns_and_na_rows_are_dropped() {
         "{stderr}"
     );
     assert!(stdout.contains("chi2(2) = 0.83   p = 0.659"), "{stdout}");
+    zeff_validation::check("chi2_test", REFERENCE, "edge cases").edge(
+        "an empty cell and a row with NA in a 3 × 2 table of five rows",
+        "chi2(2) = 0.83, p = 0.659, with W0211: 6 of 6 expected counts are below 5; the NA row dropped and counted",
+    );
 }
 
 // ----- properties -----
