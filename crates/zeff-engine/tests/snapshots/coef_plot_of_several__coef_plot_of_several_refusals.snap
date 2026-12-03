@@ -1,0 +1,129 @@
+---
+source: crates/zeff-engine/tests/coef_plot_of_several.rs
+expression: all
+---
+> coef_plot([m1, w.reg(wage ~ educ + exper)])
+error[Z0401]: (1) and (2) cannot share the axis of a coefficient plot: (1) explains log(wage), (2) explains wage
+ --> scripts/main.zeff:7:11
+  |
+7 | coef_plot([m1, w.reg(wage ~ educ + exper)])
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ fits that cannot be read against each other
+  |
+  = help: draw each with its own `coef_plot()`; `report` sets them side by side in a table and notes the difference
+
+> coef_plot([m1, g1])
+error[Z0401]: m1 and g1 cannot share the axis of a coefficient plot: m1 explains log(wage), g1 explains union; m1 is least squares, g1 is logistic, so their coefficients are on different scales
+ --> scripts/main.zeff:7:11
+  |
+7 | coef_plot([m1, g1])
+  |           ^^^^^^^^ fits that cannot be read against each other
+  |
+  = help: draw each with its own `coef_plot()`; `report` sets them side by side in a table and notes the difference
+
+> coef_plot([g1, p1])
+error[Z0401]: g1 and p1 cannot share the axis of a coefficient plot: g1 is logistic, p1 is probit, so their coefficients are on different scales
+ --> scripts/main.zeff:7:11
+  |
+7 | coef_plot([g1, p1])
+  |           ^^^^^^^^ fits that cannot be read against each other
+  |
+  = help: draw each with its own `coef_plot()`; `report` sets them side by side in a table and notes the difference
+
+> coef_plot([m1, w.reg(log(wage) ~ educ + exper + female, level: 0.9)])
+error[Z0401]: (1) has confidence intervals at 95% and (2) at 90%: bars of two levels on one axis cannot be read against each other
+ --> scripts/main.zeff:7:11
+  |
+7 | coef_plot([m1, w.reg(log(wage) ~ educ + exper + female, level: 0.9)])
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ fits at different levels
+  |
+  = help: fit them at one level: `level:` of `reg` and of `glm`
+
+> coef_plot([m1, w])
+error[Z0214]: a list holds one type: this one has a RegFit and a Frame
+ --> scripts/main.zeff:7:16
+  |
+7 | coef_plot([m1, w])
+  |                ^ a Frame
+  |
+  = help: put values of one type in a list; Int and Float join as Float
+
+> coef_plot([w.t_test(wage, mu: 20), w.t_test(wage, mu: 25)])
+note: 211 rows with NA in wage dropped (line 7)
+note: 211 rows with NA in wage dropped (line 7)
+error[Z0401]: `coef_plot` draws the coefficients of fitted models, and item 1 of the list is a TestResult
+ --> scripts/main.zeff:7:11
+  |
+7 | coef_plot([w.t_test(wage, mu: 20), w.t_test(wage, mu: 25)])
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ not a list of fitted models
+  |
+  = help: write the fits in a list: `coef_plot([m1, m2, m3])`
+
+> coef_plot([])
+error[Z0401]: `coef_plot` was given an empty list of fits
+ --> scripts/main.zeff:7:11
+  |
+7 | coef_plot([])
+  |           ^^ no fit to draw
+  |
+  = help: write the fits in a list: `coef_plot([m1, m2, m3])`
+
+> m1.coef_plot(exponentiate: true)
+error[Z0401]: `exponentiate:` is for a `glm` fit with a logit link: the coefficients of `reg` are differences in the outcome, not logarithms of a ratio
+ --> scripts/main.zeff:7:28
+  |
+7 | m1.coef_plot(exponentiate: true)
+  |                            ^^^^ not for a regression
+  |
+  = help: where the outcome is in logs, one coefficient is exponentiated by hand: `exp(fit.coef(x))`
+
+> p1.coef_plot(exponentiate: true)
+error[Z0401]: `exponentiate:` needs a logit link: the coefficients of a probit link are not logarithms of a ratio
+ --> scripts/main.zeff:7:28
+  |
+7 | p1.coef_plot(exponentiate: true)
+  |                            ^^^^ the link is probit
+  |
+  = help: odds ratios belong to `link: logit`; `margins` gives the effects of any binary fit as changes in the probability
+
+> coef_plot([g1, g2, p1], exponentiate: true)
+error[Z0401]: g1 and p1 cannot share the axis of a coefficient plot: g1 is logistic, p1 is probit, so their coefficients are on different scales
+ --> scripts/main.zeff:7:11
+  |
+7 | coef_plot([g1, g2, p1], exponentiate: true)
+  |           ^^^^^^^^^^^^ fits that cannot be read against each other
+  |
+  = help: draw each with its own `coef_plot()`; `report` sets them side by side in a table and notes the difference
+
+> coef_plot([m1, m2], terms: ["educ", "tenure"])
+error[Z0414]: `tenure` is not a term of any of these fits
+ --> scripts/main.zeff:7:28
+  |
+7 | coef_plot([m1, m2], terms: ["educ", "tenure"])
+  |                            ^^^^^^^^^^^^^^^^^^ unknown term
+  |
+  = help: the terms are `educ`, `exper`, `female`, `union`; a part of an interaction, or the variable of a category, may be named too
+
+> m1.coef_plot(terms: ["tenure"])
+error[Z0414]: `tenure` is not a term of this fit
+ --> scripts/main.zeff:7:21
+  |
+7 | m1.coef_plot(terms: ["tenure"])
+  |                     ^^^^^^^^^^ unknown term
+  |
+  = help: the terms are `educ`, `exper`; a part of an interaction, or the variable of a category, may be named too
+
+> coef_plot([m1, m2], terms: [educ])
+error[Z0101]: nothing is called `educ` here
+ --> scripts/main.zeff:7:29
+  |
+7 | coef_plot([m1, m2], terms: [educ])
+  |                             ^^^^ not a binding
+
+> coef_plot([m1, m2], labels: {tenure: "Tenure"})
+error[Z0414]: `tenure` is not a term of any of these fits
+ --> scripts/main.zeff:7:29
+  |
+7 | coef_plot([m1, m2], labels: {tenure: "Tenure"})
+  |                             ^^^^^^^^^^^^^^^^^^ unknown term
+  |
+  = help: the terms are `(intercept)`, `educ`, `exper`, `female`, `union`; a part of an interaction, or the variable of a level, may be named too

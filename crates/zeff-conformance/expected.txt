@@ -575,6 +575,12 @@ plots/influence/influence.svg 7117250051e049c2
 plots/influence/influence.pdf b464f38e4b4ef545
 plots/influence/influence.png bec33df48a1acdea
 plots/influence/influence_glm.svg 5406ae7d3cfafe9f
+plots/coefficients/stdout fa4e304d83258332
+plots/coefficients/stderr cbf29ce484222325
+plots/coefficients/coefficients.svg 4787b4d78f2bc172
+plots/coefficients/coefficients.pdf 6aa425f44e53efbe
+plots/coefficients/coefficients.png 6c22f5771a78f6d0
+plots/coefficients/odds_ratios.svg 0a37816eb2e0a94a
 plots/shorthands/stdout dc7dc5a33a6cbf6e
 plots/shorthands/stderr f7acdc7a2dfa6c75
 plots/shorthands/histogram.svg 28af1990765ee9b1

@@ -258,6 +258,9 @@ plot::boxplot (Frame)
 plot::boxplot (Plot)
   Tukey (1977), Exploratory Data Analysis, Addison-Wesley, Reading, Massachusetts.
   McGill, Tukey and Larsen (1978), Variations of box plots, The American Statistician 32, 12–16.
+plot::coef_plot (Result | List<Result>)
+  Cumming, Fidler and Vaux (2007), Error bars in experimental biology, The Journal of Cell Biology 177, 7–11.
+  Belia, Fidler, Williams and Cumming (2005), Researchers misunderstand confidence intervals and standard error bars, Psychological Methods 10, 389–396.
 plot::density (Frame)
   Silverman (1986), Density Estimation for Statistics and Data Analysis, Chapman and Hall, London.
   Sheather and Jones (1991), A reliable data-based bandwidth selection method for kernel density estimation, Journal of the Royal Statistical Society B 53, 683–690.

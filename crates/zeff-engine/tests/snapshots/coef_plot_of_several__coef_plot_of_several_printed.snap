@@ -1,0 +1,111 @@
+---
+source: crates/zeff-engine/tests/coef_plot_of_several.rs
+expression: outcome.output.stdout
+---
+plot · m1, m2 · estimate against place
+
+  axis   title      scale    limits                  breaks
+  x                 linear   0.4 to 4.6              union, female, exper, educ
+  y      estimate   linear   -0.159114 to 0.115608   -0.15, -0.1, -0.05, 0, 0.05, 0.1
+
+  aesthetic   title   scale      values   shown as
+  shape       fit     category   m1, m2   circle, triangle
+
+  layer   mark        data     marks   settings
+      1   hline       m1, m2       1   at 0, width 0.5, style dashed
+      2   errorbars   m1, m2       6   low ci_lower, high ci_upper, interval ci 0.95, width 0
+      3   points      m1, m2       6   size 4.5, shape by fit, alpha 1
+
+caption: Bars: 95% confidence intervals
+coordinates: flipped, `x` up the side and `y` along the foot
+plot · m1, m2 · estimate against place
+
+  axis   title      scale    limits                    breaks
+  x                 linear   0.4 to 2.6                Years of schooling, union
+  y      estimate   linear   -0.00515601 to 0.108276   0, 0.02, 0.04, 0.06, 0.08, 0.1
+
+  aesthetic   title   scale      values   shown as
+  shape       fit     category   m1, m2   circle, triangle
+
+  layer   mark        data     marks   settings
+      1   hline       m1, m2       1   at 0, width 0.5, style dashed
+      2   errorbars   m1, m2       3   low ci_lower, high ci_upper, interval ci 0.95, width 0
+      3   points      m1, m2       3   size 4.5, shape by fit, alpha 1
+
+caption: Bars: 95% confidence intervals
+coordinates: flipped, `x` up the side and `y` along the foot
+plot · g1, g2 · estimate against place
+
+  axis   title        scale    limits                breaks
+  x                   linear   0.4 to 3.6            female, exper, educ
+  y      odds ratio   log      0.981305 to 1.13257   1, 1.02, 1.04, 1.06, 1.08, 1.1, 1.12
+
+  aesthetic   title   scale      values   shown as
+  shape       fit     category   g1, g2   circle, triangle
+
+  layer   mark        data     marks   settings
+      1   hline       g1, g2       1   at 1, width 0.5, style dashed
+      2   errorbars   g1, g2       5   low ci_lower, high ci_upper, interval ci 0.95, width 0
+      3   points      g1, g2       5   size 4.5, shape by fit, alpha 1
+
+title: Odds of union membership
+caption: Bars: 95% confidence intervals
+coordinates: flipped, `x` up the side and `y` along the foot
+plot · g2 · estimate against term
+
+  axis   title        scale      limits                breaks
+  x                   category   0.4 to 2.6            educ, female
+  y      odds ratio   log        0.981316 to 1.13257   1, 1.02, 1.04, 1.06, 1.08, 1.1, 1.12
+
+  layer   mark        data   marks   settings
+      1   hline       g2         1   at 1, width 0.5, style dashed
+      2   errorbars   g2         2   low ci_lower, high ci_upper, interval ci 0.95, width 0
+      3   points      g2         2   size 4.5, alpha 1
+
+caption: Bars: 95% confidence intervals
+coordinates: flipped, `x` up the side and `y` along the foot
+plot · m2 · estimate against term
+
+  axis   title      scale      limits                  breaks
+  x                 category   0.4 to 2.6              Schooling, (intercept)
+  y      estimate   linear     -0.0961709 to 2.01959   0, 0.5, 1, 1.5, 2
+
+  layer   mark        data   marks   settings
+      1   hline       m2         1   at 0, width 0.5, style dashed
+      2   errorbars   m2         2   low ci_lower, high ci_upper, interval ci 0.95, width 0
+      3   points      m2         2   size 4.5, alpha 1
+
+caption: Bars: 95% confidence intervals
+coordinates: flipped, `x` up the side and `y` along the foot
+plot · m1 · estimate against place
+
+  axis   title      scale    limits                     breaks
+  x                 linear   0.4 to 2.6                 exper, educ
+  y      estimate   linear   -0.00393583 to 0.0826524   0, 0.02, 0.04, 0.06, 0.08
+
+  aesthetic   title   scale      values   shown as
+  shape       fit     category   m1       circle
+
+  layer   mark        data   marks   settings
+      1   hline       m1         1   at 0, width 0.5, style dashed
+      2   errorbars   m1         2   low ci_lower, high ci_upper, interval ci 0.95, width 0
+      3   points      m1         2   size 4.5, shape by fit, alpha 1
+
+caption: Bars: 95% confidence intervals
+coordinates: flipped, `x` up the side and `y` along the foot
+plot · (1), (2) · estimate against place
+
+  axis   title      scale    limits                     breaks
+  x                 linear   0.4 to 2.6                 exper, educ
+  y      estimate   linear   -0.00393583 to 0.0826524   0, 0.02, 0.04, 0.06, 0.08
+
+  aesthetic   title   scale      values     shown as
+  shape       fit     category   (1), (2)   circle, triangle
+
+  layer   mark        data       marks   settings
+      1   hline       (1), (2)       1   at 0, width 0.5, style dashed
+      2   errorbars   (1), (2)       4   low ci_lower, high ci_upper, interval ci 0.95, width 0
+      3   points      (1), (2)       4   size 4.5, shape by fit, alpha 1
+
+caption: Bars: 95% confidence intervals
+coordinates: flipped, `x` up the side and `y` along the foot

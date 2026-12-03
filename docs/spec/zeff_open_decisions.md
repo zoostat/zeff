@@ -336,6 +336,7 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 307 | `summary()`: the minimum and maximum of a whole-number variable printed as whole numbers | Recommended A: in the table of `data.summary`, the min and max of an Int variable (and any quantile of it that is a whole number) printed without decimals, `8` and `20` for `educ` in place of `8.000` and `20.000`, as R's `summary()` and Stata's `summarize` print them; the numbers aligned on their units; every other column unchanged. B: as now, one count of decimals for each column | open; raised 3 December 2026 from Zemp Lite's Data place; due 0.11.0 |
 | 308 | `residual_plot`: one kind of residual in every panel of a `glm`, the band of the Q–Q plot, bins and weights in the binned form, a fit by `ivreg` | Recommended A for each: every panel of a `glm` draws the one kind `type:` names, the deviance residual by default (R draws Pearson, deviance and Pearson in its three); the Q–Q band is the pointwise 95% band of `car::qqPlot`; rows of one fitted probability share a bin, so there may be fewer bins than asked for; under frequency weights every plot draws a row as the observations it stands for, and under sampling weights a row counts in its bin as its weight; a fit by `ivreg` is refused until its standardized residuals have a reference | open; raised 3 December 2026 at step 34 of 0.10.0; taken as recommended under the standing instruction, the owner's to overturn; deadline 0.10.0 |
 | 309 | `influence_plot`: the residual drawn for a `glm`, the rows named, a row under frequency weights | Recommended A for each: for a `glm` the standardized Pearson residual, which is what R 4.6.0's `rstudent` gives for a binomial model, the axis named for it; the rows named are those of `car::influencePlot`, the two largest of each of the three measures, rows on one spot sharing a name; under frequency weights one point for a row, with the numbers of one of its observations, as `influence` gives them | open; raised 3 December 2026 at step 35 of 0.10.0; taken as recommended under the standing instruction, the owner's to overturn; deadline 0.10.0 |
+| 310 | `coef_plot([fits])`: how `terms:` is written, intervals at different levels, how the fits are called | Recommended A for each: `terms:` a list of names in quotation marks, as the table prints them, the name of a category standing for its levels; fits whose intervals are at different levels refused; the fits called by the names the script gave them, and `(1)`, `(2)` where one has none | open; raised 3 December 2026 at step 36 of 0.10.0; taken as recommended under the standing instruction, the owner's to overturn; deadline 0.10.0 |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -6012,6 +6013,35 @@ Raised on 3 December 2026 at step 35 of release 0.10.0. Open decision #218 (opti
 | B. A point for each observation | As `residual_plot` | The same bubbles drawn over one another |
 
 Two things of presentation are engineering and are recorded in `docs/decisions.md`: the lines are those of `car` (a residual of nought and of two in size; a leverage of twice and three times the mean, one that no leverage reaches being left out), and the points of a fit of thousands of rows are drawn smaller and fainter.
+
+*Recommendation.* A for each. Deadline: 0.10.0.
+
+### 310. `coef_plot([fits])`: three things #189 leaves open
+
+Raised on 3 December 2026 at step 36 of release 0.10.0. Open decision #189 (option A, the owner's) gives `coef_plot([fits])` "`terms:` to choose and order the terms, `labels:` as in `report`", refuses fits of different outcomes or estimators, and draws fits on different rows with a note. Building it met three questions of names and of what a reader is shown, each taken as recommended under the standing instruction and the owner's to overturn.
+
+*1. How `terms:` is written.* The catalogue's later row for one fit (623, at 1.2) had `terms: Vars`.
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. **A list of names as text**, `terms: ["educ", "exper^2"]`, each as the table of the fit prints it; the name of a category, or a part of an interaction, stands for every term that holds it (`"industry"` for its eleven levels), by the rule `labels:` already follows; `"(intercept)"` may be named, and is then drawn | A term is not a variable: `exper^2`, `industry=Mining` and `educ:female` are terms and none is a name of the frame; a list of fits has no one frame to check names against; the order written is the order drawn | Quotation marks, where `fe:` and `test` write terms bare |
+| B. `terms: Vars`, bare names with backticks for the rest | No quotation marks for plain variables | A check against a frame that a list of fits does not have; backticks for most real terms |
+
+*2. Fits whose confidence intervals are at different levels.* #189 says the layer records "their level".
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. **Refused**, naming the two levels and the option that sets them | Bars of 90% and of 95% side by side read as a difference in precision that is not there; one caption says one level | A refusal #189 does not name |
+| B. Drawn, with the levels listed in the caption | Nothing refused | The figure misleads whoever does not read the caption |
+
+*3. What the fits are called* in the legend and in the caption.
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. **The names the script gave them** (`m1`, `m2`, `m3`), as the mock-up draws; `(1)`, `(2)`, as the columns of `report` are headed, where a fit has no name or two share one | The reader finds the figure's `m2` in the script | A legend of `(1)`, `(2)` for fits written inside the list |
+| B. Always `(1)`, `(2)` | The same as `report` | The script's own names thrown away |
+
+Engineering, recorded in `docs/decisions.md`: the shapes are the engine's in their fixed order (circle, triangle, square), where the mock-up had the square second; and the rules that say two fits cannot be read against each other, with the labels of terms, moved from `publish` to `results` so that the table and the figure use one copy.
 
 *Recommendation.* A for each. Deadline: 0.10.0.
 

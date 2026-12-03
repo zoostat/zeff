@@ -55,25 +55,74 @@ fn fitted(ctx: &CallContext<'_>, args: &Args, name: &str) -> Result<Rc<Fit>, Fai
     }
 }
 
+/// The arguments of `coef_plot`.
+const C_FIT: usize = 0;
+const C_TERMS: usize = 1;
+const C_LABELS: usize = 2;
+const C_EXPONENTIATE: usize = 3;
+
+/// The variables a coefficient plot of several fits adds: the fit of each estimate, and the
+/// place of the estimate along the side of the figure.
+pub const COEF_FIT: &str = "fit";
+pub const COEF_PLACE: &str = "place";
+
+/// How a coefficient plot shows its numbers: as they are, with a line at nought, or
+/// exponentiated, as ratios on a logarithmic axis with a line at one.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Shown {
+    pub exponentiated: bool,
+}
+
+impl Shown {
+    fn value(self, x: f64) -> f64 {
+        if self.exponentiated {
+            zeff_numeric::maths::exp(x)
+        } else {
+            x
+        }
+    }
+
+    fn no_effect(self) -> f64 {
+        if self.exponentiated { 1.0 } else { 0.0 }
+    }
+
+    fn title(self) -> &'static str {
+        if self.exponentiated {
+            "odds ratio"
+        } else {
+            "estimate"
+        }
+    }
+}
+
 /// The plot of the estimates of the terms at `kept`, in their order: a point at each
 /// estimate and its confidence interval at the fit's level, a term on each line, the first
-/// at the top, and a reference line at zero.
+/// at the top, and a reference line at zero. `labels` renames the terms as `report` does;
+/// exponentiated, the estimates and the ends of their intervals are ratios on a logarithmic
+/// axis, and the line is at one.
 pub(crate) fn coefficients(
     ctx: &mut CallContext<'_>,
     fit: &Fit,
     kept: &[usize],
+    labels: &[(String, String)],
+    shown: Shown,
 ) -> Result<Value, Fail> {
     let unbuilt =
         |ctx: &CallContext<'_>| internal(ctx, "the frame of the coefficients could not be built");
     // The terms are categories in the order of the table, turned round: the first place of
     // an axis of categories is at the foot, and the first term stands at the top.
-    let names: Vec<String> = kept.iter().map(|&at| fit.terms[at].clone()).collect();
+    let names: Vec<String> = kept
+        .iter()
+        .map(|&at| zeff_results::comparable::labelled(&fit.terms[at], labels))
+        .collect();
     let upwards: Vec<String> = names.iter().rev().cloned().collect();
     let codes = (0..names.len()).map(|at| Some((names.len() - 1 - at) as i32));
     let Ok(term) = Column::categories(upwards, codes) else {
         return Err(unbuilt(ctx));
     };
-    let of = |pick: &dyn Fn(usize) -> f64| Column::floats(kept.iter().map(|&at| Some(pick(at)))).0;
+    let of = |pick: &dyn Fn(usize) -> f64| {
+        Column::floats(kept.iter().map(|&at| Some(shown.value(pick(at))))).0
+    };
     let Ok(table) = Table::new(vec![
         (COEF_TERM.to_string(), term),
         (COEF_ESTIMATE.to_string(), of(&|at| fit.estimates[at])),
@@ -99,11 +148,40 @@ pub(crate) fn coefficients(
             var(COEF_ESTIMATE),
         ],
     )?;
+    drawn = marks_of_estimates(ctx, drawn, fit.level, shown)?;
+    // The axis of the terms names them itself, and has no title.
+    call(
+        ctx,
+        scales::labels,
+        vec![
+            (Some(drawn), None),
+            NONE,
+            NONE,
+            (Some(Value::Str(String::new())), None),
+            (Some(Value::Str(shown.title().to_string())), None),
+        ],
+    )
+}
+
+/// What every coefficient plot draws on its frame: the line of no effect, the intervals,
+/// recorded as confidence intervals at `level`, and the points; turned so that the terms
+/// stand down the side; on a logarithmic axis where the numbers are ratios.
+fn marks_of_estimates(
+    ctx: &mut CallContext<'_>,
+    drawn: Value,
+    level: f64,
+    shown: Shown,
+) -> Result<Value, Fail> {
+    let var = |name: &str| (Some(Value::Var(name.to_string())), None);
     // The line of no effect, under the intervals.
-    drawn = call(
+    let mut drawn = call(
         ctx,
         marks::hline,
-        vec![(Some(drawn), None), NONE, (Some(Value::Float(0.0)), None)],
+        vec![
+            (Some(drawn), None),
+            NONE,
+            (Some(Value::Float(shown.no_effect())), None),
+        ],
     )?;
     drawn = call(
         ctx,
@@ -122,7 +200,7 @@ pub(crate) fn coefficients(
     };
     let mut marked: Plot = (*with_intervals).clone();
     if let Some(layer) = marked.layers.last_mut() {
-        layer.stat = Some(Stat::Confidence { level: fit.level });
+        layer.stat = Some(Stat::Confidence { level });
     }
     describe(&mut marked);
     drawn = call(
@@ -130,35 +208,109 @@ pub(crate) fn coefficients(
         marks::points,
         vec![(Some(Value::Plot(Rc::new(marked))), None)],
     )?;
-    drawn = call(
+    if shown.exponentiated {
+        // A ratio and its inverse stand at equal distances from one.
+        drawn = call(
+            ctx,
+            scales::scale_y,
+            vec![
+                (Some(drawn), None),
+                (Some(Value::Word("log".to_string())), None),
+            ],
+        )?;
+    }
+    call(
         ctx,
         scales::coord,
         vec![
             (Some(drawn), None),
             (Some(Value::Word("flip".to_string())), None),
         ],
-    )?;
-    // The axis of the terms names them itself, and has no title.
-    call(
-        ctx,
-        scales::labels,
-        vec![
-            (Some(drawn), None),
-            NONE,
-            NONE,
-            (Some(Value::Str(String::new())), None),
-        ],
     )
 }
 
-/// `fit.coef_plot()`: the estimates of a fitted model as points with their confidence
-/// intervals at the level of the fit, a term on each line in the order of the table, and a
-/// line at zero. The intercept is not drawn: it is on another scale than the slopes, and is
-/// seldom a quantity of interest.
+/// The terms a coefficient plot draws, in their order: every term of `all` but the
+/// intercept, or with `terms:` those it names, in the order it names them. A name is a term
+/// as the table prints it; or a part of an interaction, or the variable of a category, which
+/// stands for every term that holds it, in the order of the table. A name no fit holds is
+/// refused.
+fn chosen_terms(ctx: &CallContext<'_>, args: &Args, all: &[String]) -> Result<Vec<String>, Fail> {
+    let beside: Vec<String> = all.iter().filter(|t| *t != INTERCEPT).cloned().collect();
+    let Some(Value::List(wanted)) = args.get(C_TERMS) else {
+        return Ok(beside);
+    };
+    let mut chosen: Vec<String> = Vec::new();
+    for item in wanted {
+        let Value::Str(name) = item else {
+            return Err(fail(
+                Diagnostic::error(
+                    "Z0401",
+                    format!(
+                        "`terms:` takes the names of terms as text, but one of them is {}",
+                        item.type_word()
+                    ),
+                )
+                .in_file(ctx.script)
+                .primary(ctx.span_of(C_TERMS), "not a name in quotation marks")
+                .help("write `terms: [\"educ\", \"exper\"]`, each name as the table of the fit prints it"),
+            ));
+        };
+        let holds = |term: &String| {
+            term == name
+                || term.split(':').any(|part| {
+                    part == name
+                        || part
+                            .split_once('=')
+                            .is_some_and(|(variable, _)| variable == name)
+                })
+        };
+        let found: Vec<&String> = if all.contains(name) {
+            vec![name]
+        } else {
+            beside.iter().filter(|term| holds(term)).collect()
+        };
+        if found.is_empty() {
+            let listed = beside
+                .iter()
+                .map(|t| format!("`{t}`"))
+                .collect::<Vec<_>>()
+                .join(", ");
+            return Err(fail(
+                Diagnostic::error("Z0414", format!("`{name}` is not a term of {}", if args.get(C_FIT).is_some_and(|v| matches!(v, Value::List(_))) { "any of these fits" } else { "this fit" }))
+                    .in_file(ctx.script)
+                    .primary(ctx.span_of(C_TERMS), "unknown term")
+                    .help(format!("the terms are {listed}; a part of an interaction, or the variable of a category, may be named too")),
+            ));
+        }
+        for term in found {
+            if !chosen.contains(term) {
+                chosen.push(term.clone());
+            }
+        }
+    }
+    Ok(chosen)
+}
+
+/// `fit.coef_plot(terms:, labels:, exponentiate:)`: the estimates of a fitted model as points
+/// with their confidence intervals at the level of the fit, a term on each line in the order
+/// of the table, and a line at zero. The intercept is not drawn unless `terms:` names it: it
+/// is on another scale than the slopes, and is seldom a quantity of interest.
+/// `coef_plot([fits])` draws several fits on one axis (open decision #189).
 pub fn coef_plot(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
+    let shown = Shown {
+        exponentiated: matches!(args.get(C_EXPONENTIATE), Some(Value::Bool(true))),
+    };
+    if let Some(Value::List(items)) = args.get(C_FIT) {
+        return of_several(ctx, &args, items, shown);
+    }
     let fit = fitted(ctx, &args, "coef_plot")?;
-    let kept: Vec<usize> = (0..fit.terms.len())
-        .filter(|&at| fit.terms[at] != INTERCEPT)
+    if shown.exponentiated {
+        zeff_results::interface::on_a_log_scale(ctx, &fit, C_EXPONENTIATE)?;
+    }
+    let terms = chosen_terms(ctx, &args, &fit.terms)?;
+    let kept: Vec<usize> = terms
+        .iter()
+        .filter_map(|term| fit.terms.iter().position(|t| t == term))
         .collect();
     if kept.is_empty() {
         return Err(fail(
@@ -171,7 +323,235 @@ pub fn coef_plot(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             .help("`estimates()` gives the intercept with its interval as a frame"),
         ));
     }
-    coefficients(ctx, &fit, &kept)
+    let labels = zeff_results::comparable::labels(ctx, &args, C_LABELS, &fit.terms)?;
+    coefficients(ctx, &fit, &kept, &labels, shown)
+}
+
+/// The percent a level is, as a figure says it: `95`, `99.5`.
+fn percent(level: f64) -> String {
+    zeff_core::display::format_float(100.0 * level)
+}
+
+/// `coef_plot([fits])` (open decision #189, option A): the terms down the side, a row for
+/// each, and within the row each fit's estimate and interval, the first fit uppermost, with
+/// a shape for each fit. A term a fit does not hold is left out of its row. The fits must be
+/// readable against each other, by the rules of `report` (#188): fits that explain different
+/// outcomes, or whose coefficients are on different scales, are refused, since one axis
+/// would itself compare them; fits on different rows are drawn, and the caption says so.
+fn of_several(
+    ctx: &mut CallContext<'_>,
+    args: &Args,
+    items: &[Value],
+    shown: Shown,
+) -> Result<Value, Fail> {
+    let mut fits: Vec<Rc<Fit>> = Vec::new();
+    for (k, item) in items.iter().enumerate() {
+        match item {
+            Value::Fit(fit) => fits.push(Rc::clone(fit)),
+            other => {
+                return Err(fail(
+                    Diagnostic::error(
+                        "Z0401",
+                        format!(
+                            "`coef_plot` draws the coefficients of fitted models, and item {} of the list is {}",
+                            k + 1,
+                            other.type_word()
+                        ),
+                    )
+                    .in_file(ctx.script)
+                    .primary(ctx.span_of(C_FIT), "not a list of fitted models")
+                    .help("write the fits in a list: `coef_plot([m1, m2, m3])`"),
+                ));
+            }
+        }
+    }
+    if fits.is_empty() {
+        return Err(fail(
+            Diagnostic::error("Z0401", "`coef_plot` was given an empty list of fits")
+                .in_file(ctx.script)
+                .primary(ctx.span_of(C_FIT), "no fit to draw")
+                .help("write the fits in a list: `coef_plot([m1, m2, m3])`"),
+        ));
+    }
+    // The fits by the names the script gave them; where one has none, or two share one, by
+    // their places in the list, as the columns of `report` are numbered.
+    let given: Vec<Option<&String>> = fits.iter().map(|f| f.name.as_ref()).collect();
+    let distinct = given.iter().all(Option::is_some)
+        && (0..given.len()).all(|a| (0..a).all(|b| given[a] != given[b]));
+    let names: Vec<String> = (0..fits.len())
+        .map(|k| match (distinct, given[k]) {
+            (true, Some(name)) => name.clone(),
+            _ => format!("({})", k + 1),
+        })
+        .collect();
+    // One axis: the same outcome and the same scale of coefficients as the first fit.
+    for k in 1..fits.len() {
+        if let Some(why) =
+            zeff_results::comparable::differences(&names[0], &names[k], &fits[0], &fits[k])
+        {
+            return Err(fail(
+                Diagnostic::error(
+                    "Z0401",
+                    format!(
+                        "{} and {} cannot share the axis of a coefficient plot: {why}",
+                        names[0], names[k]
+                    ),
+                )
+                .in_file(ctx.script)
+                .primary(ctx.span_of(C_FIT), "fits that cannot be read against each other")
+                .help("draw each with its own `coef_plot()`; `report` sets them side by side in a table and notes the difference"),
+            ));
+        }
+        if fits[k].level != fits[0].level {
+            return Err(fail(
+                Diagnostic::error(
+                    "Z0401",
+                    format!(
+                        "{} has confidence intervals at {}% and {} at {}%: bars of two levels on one axis cannot be read against each other",
+                        names[0],
+                        percent(fits[0].level),
+                        names[k],
+                        percent(fits[k].level)
+                    ),
+                )
+                .in_file(ctx.script)
+                .primary(ctx.span_of(C_FIT), "fits at different levels")
+                .help("fit them at one level: `level:` of `reg` and of `glm`"),
+            ));
+        }
+    }
+    if shown.exponentiated {
+        for fit in &fits {
+            zeff_results::interface::on_a_log_scale(ctx, fit, C_EXPONENTIATE)?;
+        }
+    }
+    // The terms in the order of their first appearance across the fits.
+    let mut all: Vec<String> = Vec::new();
+    for fit in &fits {
+        for term in &fit.terms {
+            if !all.contains(term) {
+                all.push(term.clone());
+            }
+        }
+    }
+    let terms = chosen_terms(ctx, args, &all)?;
+    if terms.is_empty() {
+        return Err(fail(
+            Diagnostic::error(
+                "Z0401",
+                "`coef_plot` draws the coefficients beside the intercept, and these fits have none",
+            )
+            .in_file(ctx.script)
+            .primary(ctx.span_of(C_FIT), "fits of the intercept alone")
+            .help("`estimates()` gives the intercept of a fit with its interval as a frame"),
+        ));
+    }
+    let labels = zeff_results::comparable::labels(ctx, args, C_LABELS, &all)?;
+    // A row for each term, the first at the top; within the row the fits one under another,
+    // the first uppermost, the whole of them within a band about the row's line.
+    let rows = terms.len();
+    let step = (0.7 / fits.len() as f64).min(0.22);
+    let (mut place, mut of_fit) = (Vec::new(), Vec::new());
+    let (mut estimate, mut lower, mut upper) = (Vec::new(), Vec::new(), Vec::new());
+    for (i, term) in terms.iter().enumerate() {
+        for (j, fit) in fits.iter().enumerate() {
+            let Some(at) = fit.terms.iter().position(|t| t == term) else {
+                continue;
+            };
+            let offset = ((fits.len() - 1) as f64 / 2.0 - j as f64) * step;
+            place.push((rows - i) as f64 + offset);
+            of_fit.push(j as i32);
+            estimate.push(shown.value(fit.estimates[at]));
+            lower.push(shown.value(fit.intervals[at].0));
+            upper.push(shown.value(fit.intervals[at].1));
+        }
+    }
+    let unbuilt =
+        |ctx: &CallContext<'_>| internal(ctx, "the frame of the coefficients could not be built");
+    let floats = |values: Vec<f64>| Column::floats(values.into_iter().map(Some)).0;
+    let Ok(fit_column) = Column::categories(names.clone(), of_fit.into_iter().map(Some)) else {
+        return Err(unbuilt(ctx));
+    };
+    let Ok(table) = Table::new(vec![
+        (COEF_PLACE.to_string(), floats(place)),
+        (COEF_FIT.to_string(), fit_column),
+        (COEF_ESTIMATE.to_string(), floats(estimate)),
+        (COEF_LOWER.to_string(), floats(lower)),
+        (COEF_UPPER.to_string(), floats(upper)),
+    ]) else {
+        return Err(unbuilt(ctx));
+    };
+    let frame = Frame {
+        table: Rc::new(table),
+        name: Some(names.join(", ")),
+    };
+    let var = |name: &str| (Some(Value::Var(name.to_string())), None);
+    let mut drawn = call(
+        ctx,
+        plot,
+        vec![
+            (
+                Some(Value::Frame(frame)),
+                ctx.arg_spans.first().copied().flatten(),
+            ),
+            var(COEF_PLACE),
+            var(COEF_ESTIMATE),
+            NONE,
+            NONE,
+            NONE,
+            var(COEF_FIT),
+        ],
+    )?;
+    drawn = marks_of_estimates(ctx, drawn, fits[0].level, shown)?;
+    // The side names the terms at their rows, the first at the top.
+    let breaks: Vec<Value> = (1..=rows).map(|k| Value::Float(k as f64)).collect();
+    let written: Vec<Value> = terms
+        .iter()
+        .rev()
+        .map(|term| Value::Str(zeff_results::comparable::labelled(term, &labels)))
+        .collect();
+    drawn = call(
+        ctx,
+        scales::scale_x,
+        vec![
+            (Some(drawn), None),
+            NONE,
+            (
+                Some(Value::List(vec![
+                    Value::Float(0.4),
+                    Value::Float(rows as f64 + 0.6),
+                ])),
+                None,
+            ),
+            (Some(Value::List(breaks)), None),
+            (Some(Value::List(written)), None),
+        ],
+    )?;
+    // What the bars are, and after it what `report` would say under its table of the same
+    // fits: a fit on other rows than the one before it.
+    let mut caption = crate::scene::Interval::Confidence(fits[0].level)
+        .caption(false)
+        .unwrap_or_default();
+    for k in 1..fits.len() {
+        let between =
+            zeff_results::comparable::apart(&names[k - 1], &names[k], &fits[k - 1], &fits[k]);
+        if let Some(rows) = between.rows {
+            caption.push_str(&format!(". {}: {rows}", names[k]));
+        }
+    }
+    call(
+        ctx,
+        scales::labels,
+        vec![
+            (Some(drawn), None),
+            NONE,
+            NONE,
+            (Some(Value::Str(String::new())), None),
+            (Some(Value::Str(shown.title().to_string())), None),
+            NONE,
+            (Some(Value::Str(caption)), None),
+        ],
+    )
 }
 
 /// How the terms of an event study are named (section 7.2 of the Language Reference; `event`
@@ -437,5 +817,13 @@ pub fn plot_of_a_fit(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fai
             .help("`estimates()` gives the intercept with its interval as a frame"),
         ));
     }
-    coefficients(ctx, &fit, &kept)
+    coefficients(
+        ctx,
+        &fit,
+        &kept,
+        &[],
+        Shown {
+            exponentiated: false,
+        },
+    )
 }

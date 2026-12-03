@@ -8822,3 +8822,23 @@ Both were found while functions were being written in Zeff, recorded in the regi
 
 **Reason.** Open decisions #120, #218 and #309; catalogue row 630; the testing handbook's definition of done.
 
+## 3 December 2026: release 0.10.0, step 36 — `coef_plot([fits])` and `coef_plot(exponentiate: true)`
+
+**What it is.** Open decisions #189 (option A) and #218 (the third move), on catalogue row 228. `coef_plot` now takes a fit or a list of fits, with `terms:`, `labels:` and `exponentiate:`. A list draws the fits on one axis: a row for each term, within the row a place for each fit, the first uppermost, a shape for each fit, each estimate and interval the fit's own. `packages/tier1/plot/src/fits.rs`.
+
+**How the rows are made.** One fit keeps its axis of categories, so every stored figure of one fit is unchanged. Several fits are placed on a numeric axis, row r at r and the fits about it by steps of 0.7 / (number of fits), at most 0.22, with the rows named by `scale_x(breaks:, labels:)`; the grammar has no dodge for points and bars of intervals, and needs none for this.
+
+**The same rules as `report`.** The rules of #188 (what two fits must share to be read against each other; the note where they were fitted on different rows) and of #171 (the labels of terms) lived in `publish`, which `plot` may not call. They moved to `zeff_results::comparable`, a tier below both, word for word, with the names of the two fits as arguments (`(1)` and `(2)` under a table, `m1` and `m2` in a caption); `report` prints what it printed, and its tests did not change. Fits that explain different outcomes or are on different scales (least squares, logistic, probit) are refused with the sentence `report` would have noted; fits on different rows are drawn and the caption says so after "Bars: 95% confidence intervals".
+
+**Odds ratios.** `exponentiate: true` draws exp(b) and the exponentiated ends of the interval of b on a logarithmic axis, the line at one, the axis titled "odds ratio"; it is refused in the words of `summary(exponentiate: true)`, whose check is now shared (`zeff_results::interface::on_a_log_scale`).
+
+**Three questions entered as open decision #310**, each taken as recommended: `terms:` is a list of names as text (`List<Str>`), since a term is not a variable of a frame and a list of fits has no one frame; fits at different levels are refused; the fits are called by their names in the script, `(1)`, `(2)` where they have none.
+
+**Against the mock-up** (screen 17 of the margin editor's): thirteen marks for three fits of three, five and five terms; terms down the side in the table's order; dashed line of no effect; caption; legend titled `fit`. One difference, left as the engine has it: the shapes are in the engine's fixed order, circle, triangle, square, where the mock-up drew the square second.
+
+**The page** of `coef_plot` is revised to the contract of 0.8.0 with these forms and struck from `unrevised.txt`, as the checklist asks; step 42 then has thirty pages of `plot` to revise, not thirty-one.
+
+**Tests.** `crates/zeff-engine/tests/coef_plot_of_several.rs` (five: the mock-up's three fits, mark for mark against the fits; odds ratios against the exponentials of the fits, with the caption of fits on different rows; a stored scene of three small fits; fourteen refusals; the printed forms). The estimates and intervals themselves are the fits', held to R since 0.4.0 and 0.9.0; this step adds no number of its own but exp(b), which the kernel's exponential gives. A conformance case, `plots/coefficients`, in three formats.
+
+**Reason.** Open decisions #189, #218 and #310; catalogue rows 228 and 623; the testing handbook's definition of done.
+

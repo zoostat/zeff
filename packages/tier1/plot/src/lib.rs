@@ -1197,7 +1197,12 @@ pub fn functions() -> Vec<Function> {
                 name: "coef_plot",
                 package: "plot",
                 method: true,
-                params: vec![ParamSpec::required("fit", "Result")],
+                params: vec![
+                    ParamSpec::required("fit", "Result | List<Result>"),
+                    ParamSpec::option("terms", "List<Str>"),
+                    ParamSpec::option("labels", "Record"),
+                    ParamSpec::option_with_default("exponentiate", "Bool", "false"),
+                ],
                 rest: None,
                 returns: "Plot",
                 diagnostics: vec![DiagnosticDecl::new(

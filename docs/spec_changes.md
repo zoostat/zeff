@@ -1430,3 +1430,7 @@ At step 34 of release 0.10.0, applying the owner's decision on open decision #21
 
 At step 35 of release 0.10.0, applying the owner's decision on open decision #218 (27 November 2026, option A, the first move). The row's status becomes `implemented` and its note says where the function lives for a `glm` fit, which the note had left to this step: in `regress` for both kinds of fit, since it calls nothing of `glm`. Three statistical definitions the decision is silent on (the residual drawn for a `glm`, the rows named, a row under frequency weights) are entered as #309, each taken as recommended and the owner's to overturn. No count changes.
 
+## 3 December 2026 — zeff_functions.csv, rows 228 and 623 (`coef_plot`); zeff_language_reference.md, section 7.6 (the row "Result plots"); zeff_open_decisions.md, new entry #310
+
+At step 36 of release 0.10.0, applying the owner's decisions on open decisions #189 (27 November 2026, option A) and #218 (the third move). Row 228's usage gains `terms:`, `labels:` and `exponentiate:`, and its description the form `coef_plot([fits])`; row 623, the later extension, loses `terms:`, which came with the form of several fits, and keeps `standardize:` and `level:`. The row "Result plots" of section 7.6 names `coef_plot([fits])` and the two diagnostic plots of steps 34 and 35, which the owner's decisions brought to this release. Three questions #189 leaves open (how `terms:` is written, intervals at different levels, what the fits are called) are entered as #310, each taken as recommended. No count changes.
+

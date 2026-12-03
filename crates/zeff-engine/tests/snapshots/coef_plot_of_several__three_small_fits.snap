@@ -1,0 +1,115 @@
+---
+source: crates/zeff-engine/tests/coef_plot_of_several.rs
+expression: scene.json().write()
+---
+{
+  "zeff_scene": 1,
+  "layout": {
+    "rows": 1,
+    "columns": 1
+  },
+  "scales": [
+    {
+      "id": "x",
+      "kind": "linear",
+      "title": "",
+      "limits": [0.4, 2.6],
+      "breaks": [1, 2],
+      "labels": ["z", "x"],
+      "range": null
+    },
+    {
+      "id": "y",
+      "kind": "linear",
+      "title": "estimate",
+      "limits": [-2.9093423669299376, 3.109342366929937],
+      "breaks": [-2, -1, 0, 1, 2, 3],
+      "labels": ["-2", "-1", "0", "1", "2", "3"],
+      "range": null
+    },
+    {
+      "id": "shape",
+      "kind": "category",
+      "title": "fit",
+      "limits": [1, 3],
+      "breaks": [1, 2, 3],
+      "labels": ["a", "b", "c"],
+      "range": ["circle", "triangle", "square"]
+    }
+  ],
+  "guides": {
+    "axes": [
+      {
+        "scale": "x",
+        "position": "left"
+      },
+      {
+        "scale": "y",
+        "position": "bottom"
+      }
+    ],
+    "legends": [
+      {
+        "title": "fit",
+        "scales": ["shape"],
+        "marks": ["points"]
+      }
+    ]
+  },
+  "panels": [
+    {
+      "row": 1,
+      "column": 1,
+      "x": "x",
+      "y": "y",
+      "layers": [
+        {
+          "mark": "hline",
+          "x": [],
+          "y": [0],
+          "color": null,
+          "size": 4.5,
+          "shape": "circle",
+          "alpha": 1,
+          "data": "a, b, c",
+          "rows": [],
+          "linetype": "dashed",
+          "width": 0.5
+        },
+        {
+          "mark": "errorbars",
+          "x": [0.78, 1, 2, 2.22],
+          "y": [2.8357657881181244, 0.22996579952639679, 1.2520573904216992, 1.2462083948775051],
+          "color": null,
+          "size": 4.5,
+          "shape": "circle",
+          "alpha": 1,
+          "data": "a, b, c",
+          "rows": [4, 3, 2, 1],
+          "low": [-2.635765788118125, -0.4881690395853076, 1.0389588098728515, 1.0402606394635576],
+          "span": [0, 0, 0, 0],
+          "interval": "ci 0.95",
+          "width": 0
+        },
+        {
+          "mark": "points",
+          "x": [2.22, 2, 1, 0.78],
+          "y": [1.1432345171705314, 1.1455081001472753, -0.1291016200294554, 0.09999999999999955],
+          "color": null,
+          "size": 4.5,
+          "shape": [1, 2, 2, 3],
+          "alpha": 1,
+          "data": "a, b, c",
+          "rows": [1, 2, 3, 4]
+        }
+      ]
+    }
+  ],
+  "notes": [],
+  "coord": "flip",
+  "titles": {
+    "title": null,
+    "subtitle": null,
+    "caption": "Bars: 95% confidence intervals"
+  }
+}

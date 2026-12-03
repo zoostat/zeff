@@ -7,6 +7,7 @@
 
 pub mod absorb;
 pub mod bibliography;
+pub mod comparable;
 pub mod dependence;
 pub mod design;
 pub mod estimator;

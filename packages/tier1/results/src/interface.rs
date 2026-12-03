@@ -611,7 +611,7 @@ pub fn summary(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     match receiver(ctx, &args, "summary")? {
         Receiver::Fit(fit) => {
             if exponentiate {
-                on_a_log_scale(ctx, &fit)?;
+                on_a_log_scale(ctx, &fit, 3)?;
             }
             let mut table = fit.summary.clone();
             if standardized && fit.likelihood.is_some() {
@@ -656,7 +656,9 @@ pub fn summary(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
 /// decision #217; release 0.9.0, step 8d): a regression, whose coefficients are differences in
 /// the outcome, and a probit link, whose coefficients shift a normal quantile. At this release
 /// the one scale that qualifies is the logit; a log link, when `glm` has one, joins it.
-fn on_a_log_scale(ctx: &CallContext<'_>, fit: &Fit) -> Result<(), Fail> {
+/// `slot` is where the function called has its `exponentiate:` (`summary`, and `coef_plot`,
+/// which refuses in the same words).
+pub fn on_a_log_scale(ctx: &CallContext<'_>, fit: &Fit, slot: usize) -> Result<(), Fail> {
     let refused = match fit.likelihood.as_deref() {
         Some(likelihood) if likelihood.link == "logit" => return Ok(()),
         Some(likelihood) => Diagnostic::error(
@@ -666,7 +668,7 @@ fn on_a_log_scale(ctx: &CallContext<'_>, fit: &Fit) -> Result<(), Fail> {
                 likelihood.link
             ),
         )
-        .primary(ctx.span_of(3), format!("the link is {}", likelihood.link))
+        .primary(ctx.span_of(slot), format!("the link is {}", likelihood.link))
         .help("odds ratios belong to `link: logit`; `margins` gives the effects of any binary fit as changes in the probability"),
         None => Diagnostic::error(
             "Z0401",
@@ -675,7 +677,7 @@ fn on_a_log_scale(ctx: &CallContext<'_>, fit: &Fit) -> Result<(), Fail> {
                 fit.method
             ),
         )
-        .primary(ctx.span_of(3), "not for a regression")
+        .primary(ctx.span_of(slot), "not for a regression")
         .help("where the outcome is in logs, one coefficient is exponentiated by hand: `exp(fit.coef(x))`"),
     };
     Err(fail(refused.in_file(ctx.script)))

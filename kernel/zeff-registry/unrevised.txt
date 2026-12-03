@@ -12,7 +12,6 @@ results n_obs
 results export
 publish report
 plot plot
-plot coef_plot
 plot histogram
 plot scatter
 plot line

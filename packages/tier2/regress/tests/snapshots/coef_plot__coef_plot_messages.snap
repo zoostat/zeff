@@ -18,7 +18,7 @@ error[Z0401]: `coef_plot` cannot be called on a Frame
 2 | d.coef_plot()
   | ^ this is a Frame
   |
-  = help: `coef_plot` takes a Result first; `x.coef_plot(...)` is `coef_plot(x, ...)`
+  = help: `coef_plot` takes a Result or List<Result> first; `x.coef_plot(...)` is `coef_plot(x, ...)`
 
 == of_the_intercept_alone
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 4) (line 2)
@@ -38,4 +38,4 @@ error[Z0404]: `coef_plot` has no argument called `level`
 2 | d.reg(y ~ x).coef_plot(level: 0.9)
   |                        ^^^^^ unknown argument
   |
-  = help: usage: `fit.coef_plot()`
+  = help: usage: `fit.coef_plot(terms: List<Str>, labels: Record, exponentiate: Bool = false)`

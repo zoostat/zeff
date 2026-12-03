@@ -3353,6 +3353,24 @@ fn plot_cases() -> Vec<Line> {
             .unwrap_or_default();
         fills.push(bytes(&format!("plots/influence/{name}"), &data));
     }
+    // The coefficient plot of several fits (release 0.10.0, step 36): three specifications
+    // of the wages of 2015 on one axis, two of their terms chosen and named, and the odds
+    // ratios of two models of union membership on different rows; what the script prints,
+    // the first in the three formats and the last as a figure.
+    let script = "let w = dataset(wages).where(year == 2015)\nlet m1 = w.reg(log(wage) ~ educ + exper)\nlet m2 = w.reg(log(wage) ~ educ + exper + female + union)\nlet m3 = w.reg(log(wage) ~ educ + exper + female + union, fe: industry, se: robust)\nlet a = coef_plot([m1, m2, m3])\na\ncoef_plot([m1, m2, m3], terms: [\"union\", \"educ\"], labels: {educ: \"Years of schooling\"})\nlet g1 = w.glm(union ~ educ + exper, family: binomial)\nlet g2 = w.glm(union ~ educ + exper + female + hours, family: binomial)\nlet b = coef_plot([g1, g2], exponentiate: true)\nb\nexport(a, \"coefficients.svg\")\nexport(a, \"coefficients.pdf\")\nexport(a, \"coefficients.png\")\nexport(b, \"odds_ratios.svg\")\n";
+    let several = run_script(&fs, &project, "scripts/main.zeff", script);
+    fills.push(text("plots/coefficients/stdout", &several.output.stdout));
+    fills.push(text("plots/coefficients/stderr", &several.output.stderr));
+    for name in [
+        "coefficients.svg",
+        "coefficients.pdf",
+        "coefficients.png",
+        "odds_ratios.svg",
+    ] {
+        let data = zeff_engine::fs::FileSystem::read(&fs, Path::new(&format!("/g/output/{name}")))
+            .unwrap_or_default();
+        fills.push(bytes(&format!("plots/coefficients/{name}"), &data));
+    }
     // The eight shorthands (step 29): each of the plots of a frame written in one call, on
     // the hourly wages of 2015; what the script prints, and each as a figure, the scatter
     // with its fitted line in the three formats.
