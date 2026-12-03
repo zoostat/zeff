@@ -3,6 +3,12 @@
 ## Summary
 The default plot of a fitted model: its coefficients, or its event study
 
+## In brief
+- `m.plot()`: the figure a result is most often shown by.
+- For a regression, its coefficient plot, as `m.coef_plot()` draws it.
+- For a regression with the terms of an event study, the estimates of the periods in their order.
+- For a curve of a binary model, the curve.
+
 ## Description
 Draws the figure a fit is most often shown by. For a regression it is the coefficient plot:
 `m.plot()` is `m.coef_plot()`, the estimates as points with their confidence intervals, a
@@ -28,6 +34,9 @@ A `Plot` of three layers: the line at zero, the intervals and the points. The ca
 what the bars are, "Bars: 95% confidence intervals" at the usual level; a caption given with
 `labels(caption:)` takes its place.
 
+## Missing values
+The figure is drawn from the result, and so from the rows the result used. A term omitted as collinear has no estimate and is not drawn.
+
 ## Details
 The event study. The terms `event=-3`, `event=0`, `event=2` of the fit are the periods before
 and after the event; the plot places each estimate at its period, so the path of the effect
@@ -48,10 +57,32 @@ the terms stand in the order of the table.
 The scene records the intervals as `ci 0.95`, with the level of the fit. A fit of the
 intercept alone has nothing to draw and is refused.
 
+## A common mistake
+Calling it on the result of a test, which has no figure of its own:
+
+> dataset(wages).t_test(educ, mu: 12).plot()
+error[Z0401]: `plot` draws the coefficients of a fitted model, and a test has none
+  = help: a test prints its statistic and its p-value; fit a model with `reg` to plot its coefficients
+
+Draw the data the test is about: `dataset(wages).histogram(educ)`.
+
+## Coming from R or Stata
+| m.plot() | modelsummary::modelplot(m) | coefplot |
+| g.curve(type: roc).plot() | plot(pROC::roc(d$y, fitted(g))) | lroc |
+
+R's `plot(m)` of an `lm` draws its residual plots, which here are `m.residual_plot()`.
+
+## Related tasks
+- To choose the terms, or draw several fits on one axis, use `coef_plot`.
+- To check the residuals of a fit, use `residual_plot`.
+- To see the rows that move a fit, use `influence_plot`.
+- To start a plot of data, use `plot`.
+
 ## See also
 coef_plot, reg, event, estimates, test
 
 ## Examples
+// The default plot of a regression: its coefficients with their intervals.
 > let w = dataset(wages)
 > let m = w.reg(log(wage) ~ educ + exper + union)
 > m.plot()
@@ -68,3 +99,22 @@ plot · m · estimate against term
 
 caption: Bars: 95% confidence intervals
 coordinates: flipped, `x` up the side and `y` along the foot
+
+// The default plot of a curve: the curve.
+> w.glm(union ~ educ + exper, family: binomial).curve(type: roc).plot()
+plot · sensitivity against false_positive_rate
+
+  axis   title             scale    limits          breaks
+  x      1 − specificity   linear   -0.05 to 1.05   0, 0.2, 0.4, 0.6, 0.8, 1
+  y      sensitivity       linear   -0.05 to 1.05   0, 0.2, 0.4, 0.6, 0.8, 1
+
+  layer   mark    data            marks
+      1   lines   its own frame       2
+      2   lines   the frame         398
+
+  settings
+  x false_positive_rate, y sensitivity, color grey, width 0.5, linetype dashed, 1 line
+  width 1, 1 line
+
+caption: area under the curve 0.5599
+coordinates: fixed, one unit of `y` as long as one of `x`

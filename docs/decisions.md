@@ -8927,3 +8927,16 @@ Both were found while functions were being written in Zeff, recorded in the regi
 **Follow-ons of striking `reg`.** The registry's rendering test holds a made-up page of `reg` under the real package name; it gained Missing values, a common mistake, the table of R and Stata and a caption, and its stored rendering was renewed (the rule of step 22b2: extend the fixture, never the list). The command line's test of `zeff help reg` reads the Value part up to the next heading, which is now Missing values. The first routine of this step failed on the rendering test because I had run the registry's tests inside a combined command that silently ran none of them; the packages are now run each by itself before the routine.
 
 **Reason.** Open decision #103; the checklist of 0.10.0, block H.
+
+## 3 December 2026: release 0.10.0, step 42a — the pages of `plot` and five shorthands
+
+**Split.** Step 42 (the pages of `plot`; thirty on the list, since `coef_plot` was revised at step 36) is taken in five parts, 42a to 42e, written into the checklist: the three names that are both a shorthand and a layer (`histogram`, `boxplot`, `density`) make a part of their own, since striking a name puts both of its pages under the contract.
+
+**What was done.** `plot` (and the page of a fit's `plot`, which shares the name and so the line), `scatter`, `line`, `bar`, `qq_plot` and `heatmap` brought to the contract of 0.8.0 and struck; the list holds 24. The examples of `plot` are the twenty-two statements the page had, in sixteen captioned examples, with one added for `fill:`; the shorthands are shown on the shipped wages of 2019. The specification is `~/dev/handbook/help-revision-tools/pages_w.py`.
+
+**Read by eye.** A caption that says what a figure shows was held to the figure: the Q–Q plots of wage and of its logarithm (the upper tail leaves the line; the logarithms lie along it), and the scatter with its fitted lines in two panels. The figures, drawn by this engine and so in the faces of 0.10.0, are in `~/dev/handbook/zeff-0.10.0-help-pictures`. One sentence of mine was false and corrected: the default of `qq_plot` is the standard normal, not a normal fitted to the values.
+
+**A gap found in the examples test, not yet mended.** Where two pages share a name (`plot` of a frame and `plot` of a fit), the test that runs every example compared the common mistake of one of them only: the page of a fit's `plot` passed with a placeholder in its mistake. The message was put in by hand from the engine's output. The test is to be mended at step 43, where the whole set of pages is read; until then a page that shares its name has its mistake checked by hand. The filling tool has the same blindness and writes both pages' outputs to one file; the second page was filled by a few lines of script.
+
+**Reason.** Open decision #103; the checklist of 0.10.0, block H.
+

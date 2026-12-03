@@ -3,6 +3,11 @@
 ## Summary
 A scatter plot of a frame: a point for each row, with a fitted line if asked
 
+## In brief
+- `d.scatter(x, y)`: a point for each row.
+- `fit: linear` adds the least-squares line with its confidence band.
+- `color:` colours the points by a variable; `by:` parts the plot into panels.
+
 ## Description
 Draws `y` against `x`, a point for each row, in one call: `w.scatter(educ, wage)`. It is the
 plot to begin with for two measured variables: whether one rises with the other, how closely,
@@ -37,6 +42,9 @@ In R this is `plot(x, y)`, with `abline(lm(y ~ x))` for the line; with ggplot2 i
 ## Value
 A `Plot`. Without a fit it is the one its grammar form gives. It is drawn where it is printed
 and may be bound, extended and exported.
+
+## Missing values
+A row with `NA` in `x` or in `y` is not drawn, and a note under the plot says how many. The fitted line is of the rows drawn.
 
 ## Details
 The line. With `fit: linear` the line is the least-squares line of `y` on `x`, the one
@@ -75,6 +83,29 @@ and of the fit, and a note says how many there are.
 A refusal of the shorthand is the refusal of `plot`, of `points` or of `facet`, and points
 at the argument of `scatter` that caused it.
 
+## A common mistake
+Asking for a smooth curve. This release fits a straight line; the smooth comes with a later one:
+
+> dataset(wages).scatter(educ, wage, fit: loess)
+error[Z0402]: `loess` is not one of the allowed words
+
+Write `fit: linear`, or leave `fit:` out for the points alone.
+
+## Coming from R or Stata
+| d.scatter(x, y) | ggplot(d, aes(x, y)) + geom_point() | scatter y x |
+| d.scatter(x, y, fit: linear) | ggplot(d, aes(x, y)) + geom_point() + geom_smooth(method = "lm") | twoway (scatter y x) (lfitci y x) |
+| d.scatter(x, y, color: g) | ggplot(d, aes(x, y, colour = g)) + geom_point() | twoway (scatter y x if g == 0) (scatter y x if g == 1) |
+| d.scatter(x, y, by: g) | ggplot(d, aes(x, y)) + geom_point() + facet_wrap(~g) | scatter y x, by(g) |
+
+Stata writes the variable of the side first, `scatter y x`; here and in ggplot2 the foot
+comes first.
+
+## Related tasks
+- To choose the size, shape or transparency of the points, build the plot with `plot`.
+- To get the fitted line's numbers, use `reg`.
+- To join the rows by a line, use `line`.
+- To see how strongly two variables go together, use `correlation`.
+
 ## References
 anscombe1973
 weisberg2014
@@ -83,26 +114,68 @@ weisberg2014
 plot, points, reg, line, facet, correlation
 
 ## Examples
-> let d = frame(dose = [1, 2, 3, 4, 5, 6, 7, 8], response = [2.1, 3.9, 6.2, 7.8, 9.0, 11.5, 13.1, 16.4])
-> d.scatter(dose, response)
-plot · d · response against dose
+// Wage against schooling in one year.
+> let w = dataset(wages).where(year == 2019)
+> w.scatter(educ, wage)
+plot · w · wage against educ
 
-  axis   title      scale    limits            breaks
-  x      dose       linear   0.65 to 8.35      2, 4, 6, 8
-  y      response   linear   1.385 to 17.115   2, 4, 6, 8, 10, 12, 14, 16
+  axis   title                scale    limits              breaks
+  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
 
   layer   mark     data   marks   settings
-      1   points   d          8   size 4.5, alpha 1
-> d.scatter(dose, response, fit: linear)
-plot · d · response against dose
+      1   points   w      1,492   size 4.5, alpha 1
+note: 26 rows with NA in educ or wage dropped (line 2)
 
-  axis   title      scale    limits                breaks
-  x      dose       linear   0.65 to 8.35          2, 4, 6, 8
-  y      response   linear   0.349186 to 17.1643   5, 10, 15
+// With the least-squares line and its band.
+> w.scatter(educ, wage, fit: linear)
+plot · w · wage against educ
+
+  axis   title                scale    limits              breaks
+  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
 
   layer   mark       data   marks   settings
-      1   fit band   d         80   95% confidence band, alpha 0.2, 1 band
-      2   points     d          8   size 4.5, alpha 1
-      3   fit line   d         80   least squares of response on dose, width 1, 1 line
+      1   fit band   w         80   95% confidence band, alpha 0.2, 1 band
+      2   points     w      1,492   size 4.5, alpha 1
+      3   fit line   w         80   least squares of wage on educ, width 1, 1 line
 
 caption: Band: 95% confidence interval of the fitted line
+note: 26 rows with NA in educ or wage dropped (line 3)
+
+// Coloured by sex, and parted into panels by union membership.
+> w.scatter(educ, wage, fit: linear, color: female, by: union)
+plot · w · wage against educ
+
+  axis   title                scale    limits              breaks
+  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+
+  aesthetic   title   scale      values         shown as
+  color       Sex     category   male, female   orange, sky blue
+  fill        Sex     category   male, female   orange, sky blue
+
+  layer   mark       data   marks   settings
+      1   fit band   w        320   95% confidence band, alpha 0.2, 4 bands
+      2   points     w      1,492   size 4.5, alpha 1
+      3   fit line   w        320   least squares of wage on educ, width 1, 4 lines
+
+caption: Band: 95% confidence interval of the fitted line
+panels: 2 by union: no, yes
+note: 26 rows with NA in educ or wage dropped (line 4)
+
+// An expression on an axis, and the default of `fit:` written out.
+> w.scatter(exper, log(wage), fit: none)
+plot · w · log(wage) against exper
+
+  axis   title                                                             scale    limits
+  x      Potential labour-market experience: age less schooling less six   linear   0.35 to 36.65
+  y      log(wage)                                                         linear   1.5421 to 4.79805
+
+  breaks
+  10, 20, 30
+  2, 2.5, 3, 3.5, 4, 4.5
+
+  layer   mark     data   marks   settings
+      1   points   w      1,490   size 4.5, alpha 1
+note: 28 rows with NA in exper or log(wage) dropped (line 5)

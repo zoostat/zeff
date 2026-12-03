@@ -3,6 +3,11 @@
 ## Summary
 A heat map of the correlations of several variables with one another
 
+## In brief
+- `d.heatmap([a, b, c])`: the correlations of several variables with one another, as a grid of coloured tiles.
+- Each tile carries its correlation as a number.
+- The variables stand in the order they are listed.
+
 ## Description
 Computes the correlation of each pair of the variables given and draws them as a square of
 tiles, each in the colour of its correlation: `w.heatmap([wage, educ, exper, hours])`. It
@@ -27,6 +32,9 @@ the matrix of `correlate`.
 ## Value
 A `Plot` of one layer of tiles, with a legend of the colours from -1 to 1. It is drawn where
 it is printed and may be bound, extended and exported.
+
+## Missing values
+Each correlation is of the rows where both of its variables have a value, as `correlation` computes it by default, so the tiles may rest on different rows.
 
 ## Details
 The correlation is Pearson's, computed for each pair on the rows that have both variables,
@@ -53,6 +61,23 @@ A variable that does not vary, or has fewer than two values, has no correlation 
 anything, not even itself: its tiles are left empty, a note names it, and the note of the
 layer counts the tiles not drawn as rows of the frame of the correlations.
 
+## A common mistake
+Giving the variables one after the other. They go in one list:
+
+> dataset(wages).heatmap(wage, educ)
+error[Z0407]: `heatmap` takes 1 argument, but more were given
+  = help: usage: `data.heatmap(vars)`
+
+Write `dataset(wages).heatmap([wage, educ])`.
+
+## Coming from R or Stata
+| d.heatmap([a, b, c]) | corrplot::corrplot(cor(d[, c("a", "b", "c")], use = "pairwise.complete.obs")) | no one command; correlate a b c gives the numbers |
+
+## Related tasks
+- To get the correlations as a table, with their p-values, use `correlation`.
+- To see two of the variables against each other, use `scatter`.
+- To draw tiles of any values, build the plot with `tile`.
+
 ## References
 friendly2002
 anscombe1973
@@ -61,13 +86,28 @@ anscombe1973
 correlation, scatter, tile, scale, plot
 
 ## Examples
-> let d = frame(a = [1, 2, 3, 4, 5], b = [2, 4, 5, 4, 5], c = [5, 3, 4, 2, 1])
-> d.heatmap([a, b, c])
+// The correlations of four variables of the wages.
+> let w = dataset(wages).where(year == 2019)
+> w.heatmap([wage, educ, exper, hours])
 plot · row against column
 
   axis   title   scale      limits       breaks
-  x              category   0.4 to 3.6   a, b, c
-  y              category   0.4 to 3.6   c, b, a
+  x              category   0.4 to 4.6   wage, educ, exper, hours
+  y              category   0.4 to 4.6   hours, exper, educ, wage
+
+  aesthetic   title         scale    values    shown as
+  fill        correlation   linear   -1 to 1   a ramp through #2B5C9E, #F4F4F4, #B5352B
+
+  layer   mark   data        marks   settings
+      1   tile   the frame      16   alpha 1
+
+// `vars:` written by name, in another order.
+> w.heatmap(vars: [hours, wage, educ])
+plot · row against column
+
+  axis   title   scale      limits       breaks
+  x              category   0.4 to 3.6   hours, wage, educ
+  y              category   0.4 to 3.6   educ, wage, hours
 
   aesthetic   title         scale    values    shown as
   fill        correlation   linear   -1 to 1   a ramp through #2B5C9E, #F4F4F4, #B5352B

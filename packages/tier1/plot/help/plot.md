@@ -3,6 +3,12 @@
 ## Summary
 Start a layered plot
 
+## In brief
+- `d.plot(x: educ, y: wage)`: the start of a plot, which says which variable is shown by which property of the marks.
+- Layers are added with a dot: `.points()`, `.lines()`, `.bars()`; a plot with no layer draws nothing yet.
+- `color:`, `fill:`, `size:` and `shape:` show a variable, or set one value for every mark.
+- `group:` and `label:` are for the layers that use them: which rows make one line, and what a text layer writes.
+
 ## Description
 Starts a plot of a frame: `w.plot(x: educ, y: wage)` names the frame and the variables placed
 along the two axes. In place of a variable an axis takes an expression of the variables, as in
@@ -80,6 +86,9 @@ A `Plot`, to which marks are added as methods, each call giving a new plot with 
 Printed, it shows the frame and the mapped variables, then the axes with their scales, then the
 colours, the sizes, the shapes, the group and the label, then the layers in the order in which
 they are drawn.
+
+## Missing values
+A row with `NA` in a variable a layer needs cannot be drawn: the layer leaves it out, and a note under the plot says how many rows and for which variables.
 
 ## Details
 Scales. The limits of an axis lie 5% of the range beyond the smallest and the largest value
@@ -260,6 +269,30 @@ the file.
 
 Either `x:` or `y:` may be left out. A mark then says which of the two it needs.
 
+## A common mistake
+Naming a variable the frame does not have. The mappings are checked when the plot is made:
+
+> dataset(wages).plot(x: education, y: wage).points()
+error[Z0101]: no variable `education` in `wages`
+  = help: the variables of `wages` are: worker, year, wage, educ, exper, age, hours, union and 3 more
+
+The error lists the variables of the frame; here it is `educ`.
+
+## Coming from R or Stata
+| d.plot(x: a, y: b).points() | ggplot(d, aes(a, b)) + geom_point() | twoway scatter b a |
+| d.plot(x: a, y: b, color: g).points() | ggplot(d, aes(a, b, colour = g)) + geom_point() | twoway (scatter b a if g == 0) (scatter b a if g == 1) |
+| d.plot(x: a, y: b).points().lines() | ggplot(d, aes(a, b)) + geom_point() + geom_line() | twoway (scatter b a) (line b a) |
+
+As in ggplot2, a plot is mappings and layers. Layers are joined with a dot, not `+`, and a
+variable is written bare, with no `aes()` round it.
+
+## Related tasks
+- To draw a common figure in one call, use `scatter`.
+- To add the marks, use `points`.
+- To name the axes and give a title, use `labels`.
+- To part the plot into panels, use `facet`.
+- To write the figure to a file, use `export`.
+
 ## References
 wilkinson2005
 wickham2010
@@ -272,6 +305,7 @@ smith2015
 points, export, describe, label
 
 ## Examples
+// The mappings alone: the plot says what it would draw, and has no layer yet.
 > let w = dataset(wages)
 > w.plot(x: educ, y: wage)
 plot · w · wage against educ
@@ -281,9 +315,11 @@ plot · w · wage against educ
   y      Hourly wage          linear   -3.913 to 159.833   0, 50, 100, 150
 
 no layer yet: a mark such as `.points()` adds one
+
+// With a layer of points, bound to a name and printed.
 > let p = w.plot(x: educ, y: wage).points(alpha: 0.3)
-note: 211 rows with NA in educ or wage dropped (line 3)
 > p
+note: 211 rows with NA in educ or wage dropped (line 3)
 plot · w · wage against educ
 
   axis   title                scale    limits              breaks
@@ -292,6 +328,8 @@ plot · w · wage against educ
 
   layer   mark     data    marks   settings
       1   points   w      18,201   size 4.5, alpha 0.3
+
+// One variable alone: only `x` is mapped.
 > w.plot(x: hours)
 plot · w · hours
 
@@ -299,6 +337,8 @@ plot · w · hours
   x      Hours worked   linear   3.89 to 72.31   10, 20, 30, 40, 50, 60, 70
 
 no layer yet: a mark such as `.points()` adds one
+
+// An expression in a mapping.
 > w.plot(x: educ, y: log(wage)).points()
 plot · w · log(wage) against educ
 
@@ -309,6 +349,8 @@ plot · w · log(wage) against educ
   layer   mark     data    marks   settings
       1   points   w      18,201   size 4.5, alpha 1
 note: 211 rows with NA in educ or log(wage) dropped (line 6)
+
+// A value of the script inside an expression.
 > let weekly = 40
 > w.plot(x: exper^2, y: wage * weekly)
 plot · w · wage * weekly against exper^2
@@ -318,6 +360,8 @@ plot · w · wage * weekly against exper^2
   y      wage * weekly   linear   -156.52 to 6393.32   0, 1000, 2000, 3000, 4000, 5000, 6000
 
 no layer yet: a mark such as `.points()` adds one
+
+// Colour by a 0/1 variable: a colour for each of its values.
 > w.plot(x: educ, y: wage, color: female).points(alpha: 0.3)
 plot · w · wage against educ
 
@@ -331,6 +375,8 @@ plot · w · wage against educ
   layer   mark     data    marks   settings
       1   points   w      18,201   size 4.5, alpha 0.3
 note: 211 rows with NA in educ or wage dropped (line 9)
+
+// Colour by a number: a continuous scale.
 > w.plot(x: educ, y: wage, color: hours).points()
 plot · w · wage against educ
 
@@ -344,6 +390,8 @@ plot · w · wage against educ
   layer   mark     data    marks   settings
       1   points   w      18,167   size 4.5, alpha 1
 note: 245 rows with NA in educ, wage or hours dropped (line 10)
+
+// One colour for every mark, given as text.
 > w.plot(x: educ, y: wage, color: "steelblue").points()
 plot · w · wage against educ
 
@@ -357,6 +405,8 @@ plot · w · wage against educ
   layer   mark     data    marks   settings
       1   points   w      18,201   size 4.5, alpha 1
 note: 211 rows with NA in educ or wage dropped (line 11)
+
+// Size by a variable.
 > w.plot(x: educ, y: wage, size: hours).points(alpha: 0.3)
 plot · w · wage against educ
 
@@ -370,6 +420,8 @@ plot · w · wage against educ
   layer   mark     data    marks   settings
       1   points   w      18,167   size by hours, alpha 0.3
 note: 245 rows with NA in educ, wage or hours dropped (line 12)
+
+// Colour and shape by one variable, so that the groups are told apart without colour too.
 > w.plot(x: educ, y: wage, color: union, shape: union).points()
 plot · w · wage against educ
 
@@ -384,6 +436,8 @@ plot · w · wage against educ
   layer   mark     data    marks   settings
       1   points   w      18,201   size 4.5, shape by union, alpha 1
 note: 211 rows with NA in educ or wage dropped (line 13)
+
+// A size and a shape for every mark.
 > w.plot(x: educ, y: wage, size: 3, shape: "cross").points()
 plot · w · wage against educ
 
@@ -398,6 +452,8 @@ plot · w · wage against educ
   layer   mark     data    marks   settings
       1   points   w      18,201   size 3, shape cross, alpha 1
 note: 211 rows with NA in educ or wage dropped (line 14)
+
+// `group:` and `label:`, kept for the layers that use them.
 > w.plot(x: educ, y: wage, group: worker, label: firm)
 plot · w · wage against educ
 
@@ -410,6 +466,26 @@ plot · w · wage against educ
   label       Firm identifier             the text of a mark
 
 no layer yet: a mark such as `.points()` adds one
+
+// `fill:` colours the inside of bars.
+> w.plot(x: industry, fill: union).bars()
+plot · w · industry
+
+  axis   title      scale      limits
+  x      Industry   category   0.4 to 12.6
+  y      count      linear     -143.55 to 3014.55
+
+  breaks
+  Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
+  0, 500, 1000, 1500, 2000, 2500, 3000
+
+  aesthetic   title          scale      values    shown as
+  fill        Union member   category   no, yes   orange, sky blue
+
+  layer   mark   data   marks   settings
+      1   bars   w         24   width 0.9, alpha 1
+
+// Categories along the foot.
 > let sales = frame(shop = ["north", "south", "east", "north"], units = [12, 18, 15, 7])
 > sales.plot(x: shop, y: units).points()
 plot · sales · units against shop
@@ -420,6 +496,8 @@ plot · sales · units against shop
 
   layer   mark     data    marks   settings
       1   points   sales       4   size 4.5, alpha 1
+
+// Dates along the foot.
 > let v = frame(read = ["2024-01-15", "2024-02-29", "2024-06-20"], level = [3, 5, 6])
 > let visits = v.add(day = date(read))
 > visits.plot(x: day, y: level).lines().points()
@@ -432,6 +510,8 @@ plot · visits · level against day
   layer   mark     data     marks   settings
       1   lines    visits       3   width 1, 1 line
       2   points   visits       3   size 4.5, alpha 1
+
+// A function of a date in a mapping.
 > let f = dataset(firms)
 > f.plot(x: year(founded), y: size).points(alpha: 0.4)
 plot · f · size against year(founded)

@@ -134,7 +134,9 @@ Step 40c `[function]` (3 December 2026): the pages of `report`, `export`, `compa
 
 Step 41 `[function]` (3 December 2026): the seven pages of `regress` (`reg`, `r_squared`, `influence`, `vif`, `event`, `interact`, `design`) revised and struck; the list holds the 30 pages of `plot`.
 
-**Next.** Step 42 `[function]`: the 30 pages of `plot`, in four parts (the shorthands; the layers; scales, coordinates and facets; labels, legends, themes and annotations), their pictures drawn in the new fonts.
+Step 42a `[function]` (3 December 2026): the pages of `plot` (of a frame and of a fit), `scatter`, `line`, `bar`, `qq_plot` and `heatmap` revised and struck; the list holds 24. Step 42 is split into 42a to 42e in the checklist. Found and not yet mended: the examples test checks the common mistake of only one of two pages that share a name; to be mended at step 43.
+
+**Next.** Step 42b `[function]`: `histogram`, `boxplot` and `density`, each a shorthand and a layer.
 
 **For the owner, from step 22a.** The look of a causal graph follows the mock-up you saw on 18 November: the exposure filled blue, the outcome filled dark, a latent variable a dashed ellipse. A diagram that fits the page is not enlarged to fill it. Both are yours to change.
 

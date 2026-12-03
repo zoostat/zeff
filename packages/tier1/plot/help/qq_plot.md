@@ -3,6 +3,11 @@
 ## Summary
 A quantile-quantile plot: a variable against the quantiles of a distribution
 
+## In brief
+- `d.qq_plot(var)`: the values of a variable, in order, against the quantiles of the standard normal distribution, with the line through their quartiles.
+- Points along the line say the variable has that shape; a bend says where it departs.
+- `distribution:` compares with another distribution; `by:` parts the plot into panels.
+
 ## Description
 Draws each value of a variable against the value a distribution would put at its rank, with a
 reference line: `w.qq_plot(wage)` compares the wages with a normal distribution. Where the
@@ -34,6 +39,9 @@ A `Plot` of two layers, the points and the reference line. Along `x` are the qua
 distribution, along `y` the values of the variable. It is drawn where it is printed and may
 be bound, extended and exported.
 
+## Missing values
+A row with `NA` in the variable is left out, and a note says how many. The plotting positions are of the rows drawn.
+
 ## Details
 The pairs. The `n` values are put in order, and the value of rank `i` is paired with the
 quantile of the distribution at the plotting position `(i - a) / (n + 1 - 2a)`, where `a` is
@@ -63,6 +71,24 @@ Rows not drawn. A row with `NA` or an infinite value of `var` has no pair and is
 The note that counts such rows names `theoretical` beside the variable, since the row lacks
 both. A group with fewer than two values has no line, and a note counts such groups.
 
+## A common mistake
+Giving it a variable of categories. The values are set against quantiles, so they must be numbers:
+
+> dataset(wages).qq_plot(industry)
+error[Z0401]: `qq_plot` compares the values of a variable with the quantiles of a distribution, so it must be numbers, but `industry` is placed as categories
+  = help: give a variable of numbers, a Float, an Int or a Bool, or an expression that gives one, as in `qq_plot(log(wage))`
+
+Give a number, or an expression that makes one: `dataset(wages).qq_plot(log(wage))`.
+
+## Coming from R or Stata
+| d.qq_plot(x) | qqnorm(d$x); qqline(d$x) | qnorm x |
+| d.qq_plot(x, dist.t(df: 3)) | car::qqPlot(d$x, distribution = "t", df = 3) | no one command |
+
+## Related tasks
+- To test normality by a statistic, use `shapiro_test`.
+- To see the shape of the values themselves, use `histogram`.
+- To check the residuals of a fit against the normal, use `residual_plot`.
+
 ## References
 wilk1968
 blom1958
@@ -71,24 +97,44 @@ blom1958
 shapiro_test, ks_test, histogram, density, plot
 
 ## Examples
-> let d = frame(score = [1, 2, 2, 3, 3, 3, 4, 4, 5, 9])
-> d.qq_plot(score)
-plot · d · score against theoretical
+// Wages against the normal: the upper tail leaves the line.
+> let w = dataset(wages).where(year == 2019)
+> w.qq_plot(wage)
+plot · w · wage against theoretical
 
-  axis   title                                 scale    limits              breaks
-  x      Quantiles of normal(mean: 0, sd: 1)   linear   -1.7013 to 1.7013   -1.5, -1, -0.5, 0, 0.5, 1, 1.5
-  y      score                                 linear   0.6 to 9.4          2, 4, 6, 8
-
-  layer   mark     data            marks   settings
-      1   points   d                  10   size 4.5, alpha 1
-      2   lines    its own frame       2   y line, width 1, 1 line
-> d.qq_plot(score, dist.t(df: 3))
-plot · d · score against theoretical
-
-  axis   title                   scale    limits                breaks
-  x      Quantiles of t(df: 3)   linear   -2.35306 to 2.35306   -2, -1, 0, 1, 2
-  y      score                   linear   0.261814 to 9.4161    2, 4, 6, 8
+  axis   title                                 scale    limits                breaks
+  x      Quantiles of normal(mean: 0, sd: 1)   linear   -3.74162 to 3.74162   -2, 0, 2
+  y      Hourly wage                           linear   -20.3136 to 110.538   -20, 0, 20, 40, 60, 80, 100
 
   layer   mark     data            marks   settings
-      1   points   d                  10   size 4.5, alpha 1
+      1   points   w               1,492   size 4.5, alpha 1
       2   lines    its own frame       2   y line, width 1, 1 line
+note: 26 rows with NA in wage dropped (line 2)
+
+// Their logarithms lie close to it.
+> w.qq_plot(log(wage))
+plot · w · log(wage) against theoretical
+
+  axis   title                                 scale    limits                breaks
+  x      Quantiles of normal(mean: 0, sd: 1)   linear   -3.74162 to 3.74162   -2, 0, 2
+  y      log(wage)                             linear   1.53162 to 5.01798    2, 2.5, 3, 3.5, 4, 4.5, 5
+
+  layer   mark     data            marks   settings
+      1   points   w               1,492   size 4.5, alpha 1
+      2   lines    its own frame       2   y line, width 1, 1 line
+note: 26 rows with NA in log(wage) dropped (line 3)
+
+// Against a t distribution, in a panel for each sex.
+> w.qq_plot(log(wage), distribution: dist.t(df: 5), by: female)
+plot · w · log(wage) against theoretical
+
+  axis   title                   scale    limits                 breaks
+  x      Quantiles of t(df: 5)   linear   -7.14957 to 7.14957    -6, -4, -2, 0, 2, 4, 6
+  y      log(wage)               linear   0.0706113 to 6.41734   1, 2, 3, 4, 5, 6
+
+  layer   mark     data            marks   settings
+      1   points   w               1,492   size 4.5, alpha 1
+      2   lines    its own frame       4   y line, width 1, 2 lines
+
+panels: 2 by female: male, female
+note: 26 rows with NA in log(wage) dropped (line 4)

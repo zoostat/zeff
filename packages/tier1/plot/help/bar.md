@@ -3,6 +3,11 @@
 ## Summary
 A bar chart of a frame: a bar for each value of a variable, as high as its rows
 
+## In brief
+- `d.bar(var)`: a bar for each value of a variable, as high as the number of its rows.
+- `color:` parts each bar by a second variable, each part in its colour.
+- `by:` parts the plot into panels.
+
 ## Description
 Counts the rows of a frame at each value of a variable and draws a bar for each, as high as
 the count. `w.bar(industry)` shows how many rows each industry has. It is the plot of a
@@ -34,6 +39,9 @@ In R this is `barplot(table(x))`, and with ggplot2 `geom_bar()`. In Stata it is
 A `Plot`, the one its grammar form gives. It is drawn where it is printed and may be bound,
 extended and exported.
 
+## Missing values
+A row with `NA` in the variable has no bar to stand in and is left out, and a note says how many.
+
 ## Details
 What is counted. Each row with a value of `var` counts once, and the `y` axis is named
 `count`. A row with `NA` in `var` is left out, and a note says how many there are. The bars
@@ -54,30 +62,65 @@ A number with many values. A bar for each value of a measured variable is seldom
 A refusal of the shorthand is the refusal of `plot`, of `bars` or of `facet`, and points at
 the argument of `bar` that caused it.
 
+## A common mistake
+Giving it a variable for the height. `bar` counts rows; it does not draw a variable's value:
+
+> dataset(wages).bar(industry, y: wage)
+error[Z0404]: `bar` has no argument called `y`
+  = help: usage: `data.bar(var, color: Var, by: Var | Vars)`
+
+Compute the heights first and draw them as bars: `dataset(wages).aggregate(wage = mean(wage), by: industry).plot(x: industry, y: wage).bars()`.
+
+## Coming from R or Stata
+| d.bar(g) | ggplot(d, aes(g)) + geom_bar() | graph bar (count), over(g) |
+| d.bar(g, color: h) | ggplot(d, aes(g, fill = h)) + geom_bar() | graph bar (count), over(h) over(g) stack asyvars |
+| d.bar(g, by: h) | ggplot(d, aes(g)) + geom_bar() + facet_wrap(~h) | graph bar (count), over(g) by(h) |
+
+## Related tasks
+- To get the counts as a table, use `tabulate`.
+- To draw bars of a computed height, build the plot with `bars`.
+- To show the distribution of a number, use `histogram`.
+
 ## See also
 plot, bars, facet, histogram, tabulate, coord
 
 ## Examples
-> let d = frame(arm = ["a", "b", "a", "c", "a", "b", "a", "c"], sex = ["f", "f", "m", "m", "f", "m", "m", "f"])
-> d.bar(arm)
-plot · d · arm
+// The rows of each industry in one year.
+> let w = dataset(wages).where(year == 2019)
+> w.bar(industry)
+plot · w · industry
 
-  axis   title   scale      limits        breaks
-  x      arm     category   0.4 to 3.6    a, b, c
-  y      count   linear     -0.2 to 4.2   0, 1, 2, 3, 4
-
-  layer   mark   data   marks   settings
-      1   bars   d          3   width 0.9, alpha 1
-> d.bar(arm, color: sex)
-plot · d · arm
-
-  axis   title   scale      limits        breaks
-  x      arm     category   0.4 to 3.6    a, b, c
-  y      count   linear     -0.2 to 4.2   0, 1, 2, 3, 4
-
-  aesthetic   title   scale      values   shown as
-  color       sex     category   f, m     orange, sky blue
-  fill        sex     category   f, m     orange, sky blue
+  axis   title      scale      limits           breaks
+  x      Industry   category   0.4 to 12.6      Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
+  y      count      linear     -11.8 to 247.8   0, 50, 100, 150, 200
 
   layer   mark   data   marks   settings
-      1   bars   d          6   width 0.9, alpha 1
+      1   bars   w         12   width 0.9, alpha 1
+
+// Each bar parted by union membership.
+> w.bar(industry, color: union)
+plot · w · industry
+
+  axis   title      scale      limits           breaks
+  x      Industry   category   0.4 to 12.6      Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
+  y      count      linear     -11.8 to 247.8   0, 50, 100, 150, 200
+
+  aesthetic   title          scale      values    shown as
+  color       Union member   category   no, yes   orange, sky blue
+  fill        Union member   category   no, yes   orange, sky blue
+
+  layer   mark   data   marks   settings
+      1   bars   w         24   width 0.9, alpha 1
+
+// A panel for each sex.
+> w.bar(industry, by: female)
+plot · w · industry
+
+  axis   title      scale      limits          breaks
+  x      Industry   category   0.4 to 12.6     Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
+  y      count      linear     -6.4 to 134.4   0, 20, 40, 60, 80, 100, 120
+
+  layer   mark   data   marks   settings
+      1   bars   w         24   width 0.9, alpha 1
+
+panels: 2 by female: male, female

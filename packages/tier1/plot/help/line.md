@@ -3,6 +3,11 @@
 ## Summary
 A line plot of a frame: `y` against `x`, the rows joined in the order of `x`
 
+## In brief
+- `d.line(x, y)`: `y` against `x`, the rows joined in the order of `x`.
+- `color:` draws a line for each value of a variable, each in its colour.
+- `by:` parts the plot into panels.
+
 ## Description
 Draws `y` against `x` as a line, in one call: the rows are put in the order of `x` and each is
 joined to the next. `m.line(year, wage)` shows the wage from year to year. It is the plot to
@@ -34,6 +39,9 @@ Stata it is `line y x, sort`.
 A `Plot`, the one its grammar form gives. It is drawn where it is printed and may be bound,
 extended and exported.
 
+## Missing values
+A row with `NA` in `x` or in `y` is left out, and the line joins the rows on either side of it; a note says how many rows were left out.
+
 ## Details
 One row for each `x`. A line reads well where each line has one row at each value of `x`.
 With many rows at one `x`, as in the wages of many workers in one year, the line goes up and
@@ -53,31 +61,72 @@ second layer with a frame of its own: these are written in the grammar form, or 
 shorthand in the chain. A refusal of the shorthand is the refusal of `plot`, of `lines` or of
 `facet`, and points at the argument of `line` that caused it.
 
+## A common mistake
+Giving one variable. A line needs what goes along the foot and what goes up the side:
+
+> dataset(wages).line(year)
+error[Z0406]: `line` needs `y`
+  = help: usage: `data.line(x, y, color: Var, by: Var | Vars)`
+
+Summarize first where a year has many rows: `dataset(wages).aggregate(wage = mean(wage), by: year).line(year, wage)`.
+
+## Coming from R or Stata
+| d.line(x, y) | ggplot(d, aes(x, y)) + geom_line() | line y x, sort |
+| d.line(x, y, color: g) | ggplot(d, aes(x, y, colour = g)) + geom_line() | twoway (line y x if g == 0) (line y x if g == 1), sort |
+| d.line(x, y, by: g) | ggplot(d, aes(x, y)) + geom_line() + facet_wrap(~g) | line y x, by(g) sort |
+
+Stata joins the rows in the order of the data unless `sort` is written; here and in ggplot2
+they are joined in the order of `x`.
+
+## Related tasks
+- To compute what the line shows, a mean for each year, use `aggregate`.
+- To draw points on the line, build the plot with `plot`.
+- To draw a line that keeps its level between rows, use `step`.
+
 ## See also
 plot, lines, step, facet, scatter, aggregate
 
 ## Examples
-> let m = frame(year = [2019, 2020, 2021, 2019, 2020, 2021], rate = [4.1, 6.3, 5.0, 3.2, 5.9, 4.4], region = ["north", "north", "north", "south", "south", "south"])
-> m.line(year, rate, color: region)
-plot · m · rate against year
+// The mean wage of each year.
+> let yearly = dataset(wages).aggregate(wage = mean(wage), by: year)
+> yearly.line(year, wage)
+warning[W0201]: 211 rows with NA in wage were skipped (line 1)
+note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 1)
+plot · yearly · wage against year
 
-  axis   title   scale    limits             breaks
-  x      year    linear   2018.9 to 2021.1   2019, 2019.5, 2020, 2020.5, 2021
-  y      rate    linear   3.045 to 6.455     3.5, 4, 4.5, 5, 5.5, 6
+  axis   title           scale    limits               breaks
+  x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
+  y      wage            linear   21.9191 to 32.9442   22, 24, 26, 28, 30, 32
 
-  aesthetic   title    scale      values         shown as
-  color       region   category   north, south   orange, sky blue
+  layer   mark    data     marks   settings
+      1   lines   yearly      12   width 1, 1 line
 
-  layer   mark    data   marks   settings
-      1   lines   m          6   width 1, 2 lines
-> m.line(year, rate, by: region)
-plot · m · rate against year
+// A line for each sex, each in its colour.
+> let by_sex = dataset(wages).aggregate(wage = mean(wage), by: [year, female])
+> by_sex.line(year, wage, color: female)
+warning[W0201]: 211 rows with NA in wage were skipped (line 3)
+note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 3)
+plot · by_sex · wage against year
 
-  axis   title   scale    limits             breaks
-  x      year    linear   2018.9 to 2021.1   2019, 2019.5, 2020, 2020.5, 2021
-  y      rate    linear   3.045 to 6.455     3.5, 4, 4.5, 5, 5.5, 6
+  axis   title           scale    limits               breaks
+  x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
+  y      wage            linear   20.468 to 35.3674    22, 24, 26, 28, 30, 32, 34
 
-  layer   mark    data   marks   settings
-      1   lines   m          6   width 1, 2 lines
+  aesthetic   title   scale      values         shown as
+  color       Sex     category   male, female   orange, sky blue
 
-panels: 2 by region: north, south
+  layer   mark    data     marks   settings
+      1   lines   by_sex      24   width 1, 2 lines
+
+// The same in two panels.
+> by_sex.line(year, wage, by: female)
+plot · by_sex · wage against year
+
+  axis   title           scale    limits               breaks
+  x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
+  y      wage            linear   20.468 to 35.3674    22, 24, 26, 28, 30, 32, 34
+
+  layer   mark    data     marks   settings
+      1   lines   by_sex      24   width 1, 2 lines
+
+panels: 2 by female: male, female
