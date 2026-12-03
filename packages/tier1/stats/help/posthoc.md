@@ -207,11 +207,12 @@ In R, `tukey` after the one-way form is `TukeyHSD(aov(y ~ g))` and `scheffe` is
 `DescTools::ScheffeTest`. The adjusted
 t-tests are `pairwise.t.test(y, g, p.adjust.method = , pool.sd = )`, with `pool.sd = TRUE`
 after `equal_var: true` and `FALSE` after Welch's `anova`; R's own defaults there are `"holm"`
-and the pooled variance. `sidak` on the pooled variance is `pairs(emmeans(fit, ~ g),
-adjust = "sidak")`. In Stata, `pwmean y, over(g) mcompare(tukey) effects` and `pwcompare` after
+and the pooled variance. In R, `sidak` on the pooled variance is
+`pairs(emmeans::emmeans(fit, ~ g), adjust = "sidak")`. In Stata, `pwmean y, over(g) mcompare(tukey) effects` and `pwcompare` after
 `anova` give `tukey`, `scheffe`, `bonferroni`, `sidak` and, as `noadjust`, `none`, always on the
 pooled variance, and `oneway y g, bonferroni scheffe sidak` prints the same p-values.
-`TukeyHSD`, `ScheffeTest` and Stata write each comparison as the second group minus the first,
+R's `TukeyHSD` and `DescTools::ScheffeTest`, and Stata, write each comparison as the second group
+minus the first,
 so their differences and limits have the opposite sign. `games_howell` is
 `rstatix::games_howell_test(d, y ~ g)` in R, which also writes the second group minus the
 first, prints the absolute value of t and rounds its p-values to three decimals, and it is the
@@ -249,12 +250,12 @@ Write `dataset(firms).anova(size, group: industry).posthoc()`.
 | d.anova(y ~ a * b + x).posthoc(term: a) | pairs(emmeans::emmeans(lm(y ~ a * b + x, data = d), ~ a)) | pwcompare a, mcompare(tukey) effects, after anova y a##b c.x |
 | d.anova(y, group: g, equal_var: true).posthoc(level: 0.99) | TukeyHSD(aov(y ~ factor(g), data = d), conf.level = 0.99) | pwmean y, over(g) mcompare(tukey) effects level(99) |
 
-`TukeyHSD` and Stata write each comparison as the second group minus the first, so their
+R's `TukeyHSD` and Stata write each comparison as the second group minus the first, so their
 differences and limits have the opposite sign to those here. R's `pairwise.t.test` pools the
 variance and adjusts by Holm's method unless told otherwise; here the t-tests follow the
 `anova`, and the method is the one named. Stata compares on the pooled variance throughout.
-Details says where the figures of `emmeans` and of `TukeyHSD` after a formula part from
-these.
+Details says where the figures of the R package `emmeans` and of R's `TukeyHSD` after a
+formula part from these.
 
 ## Related tasks
 - For the analysis of variance it follows, use `anova`.

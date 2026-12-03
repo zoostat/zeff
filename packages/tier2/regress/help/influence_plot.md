@@ -62,6 +62,8 @@ not computed in this release:
 error[Z0304]: `influence_plot` on a fit with several fixed effects is not available in this release
   = help: with one effect in `fe:` the plot is drawn; under several effects the leverage, Cook's distance and studentized residuals arrive with release 1.1
 
+With one effect the plot is drawn: `dataset(wages).reg(log(wage) ~ educ, fe: industry).influence_plot()`.
+
 ## Coming from R or Stata
 | fit.influence_plot() | car::influencePlot(fit) | lvr2plot, predict d, cooksd |
 | fit.influence() | influence.measures(fit) | predict h, leverage; predict t, rstudent |

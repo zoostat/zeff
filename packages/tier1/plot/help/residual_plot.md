@@ -47,7 +47,7 @@ the square root of its weight, over the residual standard error and the square r
 less the leverage; for a `glm`, the deviance or the Pearson residual over the square root of
 one less the leverage. The Q–Q plot sets them against the quantiles of the standard normal
 at the plotting positions of their ranks, with the line through the quartiles, as `qq_plot`
-does. About the line is a band at the 95% level, point by point: the line more or less 1.96
+does. About the line is a band at the 95% level, point by point: the line plus or minus 1.96
 standard errors of an order statistic of a normal sample, which at the quantile z of the
 plotting position p, of n values, is (slope / φ(z)) √(p (1 − p) / n). A normal sample keeps
 about nineteen points in twenty inside it; points that leave it together, at one end or

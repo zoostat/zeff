@@ -27,7 +27,7 @@ A `Record`. For a regression, the fields `log_likelihood`, `aic`, `bic`, `r_squa
 `r_squared_mcfadden`.
 
 ## Missing values
-A measure a model does not have is `NA`: R² where the outcome does not vary, and the likelihood measures under sampling weights, where the likelihood is no likelihood of the sample.
+A measure a model does not have is `NA`: R² where the outcome does not vary. Under sampling weights the likelihood measures are given, but the likelihood is a pseudo-likelihood and they compare no models.
 
 ## Details
 The log-likelihood is the Gaussian one at the least-squares estimates, −(N/2)(log 2π + 1 + log(RSS/N)),
@@ -49,7 +49,7 @@ Asking for a measure by another program's name. The record has its own names:
 > m.fit_measures().r2
 error[Z0209]: the record has no field `r2`
 
-R² is `m.fit_measures().r_squared`; the error lists the names the record has.
+R² is `m.fit_measures().r_squared`; the fields of a regression's record are `log_likelihood`, `aic`, `bic`, `r_squared` and `adjusted`.
 
 ## Coming from R or Stata
 | m.fit_measures() | logLik(m), AIC(m), BIC(m), summary(m)$r.squared | estat ic, with e(r2) and e(r2_a) |

@@ -51,7 +51,7 @@ and Stata's `regress` and `reghdfe`.
 A `RegFit`, which prints as its summary.
 
 ## Missing values
-A row with `NA` in the outcome, in a regressor, in a fixed effect, in the weights or in the cluster variable is dropped, and a line under the table says how many. A row with a weight of nought is left out and counted too.
+A row with `NA` in the outcome, in a regressor, in a fixed effect, in the weights or in the cluster variable is dropped, and the line under the title says how many. A row with a weight of nought is left out and counted too.
 
 ## Details
 Each regressor is scaled to unit norm before a blocked Householder QR of the design and the

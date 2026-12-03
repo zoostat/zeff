@@ -69,11 +69,11 @@ nodes it places them all:
 >     age -> training -> productivity
 >     age -> productivity
 > }
-> study.plot(layout: ["age .", "training productivity"], exposure: tenure)
-error[Z0101]: `exposure:` names `tenure`, which is no node of the graph
-  = help: the nodes of the graph are: age, training, productivity
+> study.plot(layout: ["age .", "training ."])
+error[Z0401]: `layout:` leaves out a node of the graph: productivity
+  = help: where the script places the nodes it places them all; without the option the layout places every node
 
-Every name the call gives is a node of the graph, and every node of the graph has its place.
+Give `productivity` a place too, or leave `layout:` out.
 
 ## Coming from R or Stata
 | g.plot() | plot(g) with dagitty, or ggdag::ggdag(g) | no command |

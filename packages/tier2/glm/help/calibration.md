@@ -51,14 +51,14 @@ to test.
 ### The statistic
 With O the ones observed in a group, E the ones expected and n its rows, the group adds
 (O − E)² / E + (O − E)² / (n − E): the first term for the ones, the second for the noughts.
-The sum is referred to the chi-square distribution with as many degrees of freedom as groups
+The sum is referred to the chi-squared distribution with as many degrees of freedom as groups
 less two, which is Hosmer and Lemeshow's result for groups made from the fitted
 probabilities of the same rows.
 
 ### Weights
 After frequency weights each row counts as the number of observations it stands for, as if
 it were written that many times. After sampling weights a row is not one observation, the
-statistic has no chi-square distribution, and the fit is refused.
+statistic has no chi-squared distribution, and the fit is refused.
 
 ## A common mistake
 Asking for the table of a regression. Calibration is of fitted probabilities, which a model
@@ -67,6 +67,8 @@ of a 0/1 outcome has:
 > dataset(wages).reg(union ~ educ).calibration()
 error[Z0401]: `calibration` cannot be called on a RegFit
   = help: `calibration` takes a GlmFit first; `x.calibration(...)` is `calibration(x, ...)`
+
+Fit the model of the 0/1 outcome with `glm`: `dataset(wages).glm(union ~ educ, family: binomial).calibration()`.
 
 ## Coming from R or Stata
 | g.calibration() | ResourceSelection::hoslem.test(d$y, fitted(g)) | estat gof, group(10) |

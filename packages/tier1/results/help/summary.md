@@ -43,7 +43,7 @@ Like Stata's `logit, or`, and R's `exp(coef(m))` with `exp(confint.default(m))`.
 A `Table`.
 
 ## Missing values
-The table is of the rows the fit used; the line under it says how many rows were dropped for `NA` in a variable of the model.
+The table is of the rows the fit used; the line under its title says how many rows were dropped for `NA` in a variable of the model.
 
 ## A common mistake
 Asking for odds ratios of a regression by least squares. Its coefficients are differences in the outcome, not logarithms of a ratio:

@@ -129,7 +129,6 @@ error[Z0406]: `glm` needs `family:`
 ## Coming from R or Stata
 | d.glm(y ~ x, family: binomial) | glm(y ~ x, family = binomial, data = d) | logit y x |
 | d.glm(y ~ x, family: binomial, link: probit) | glm(y ~ x, family = binomial(link = "probit"), data = d) | probit y x |
-
 | d.glm(y ~ x, family: binomial, se: robust) | sandwich::vcovHC(m, type = "HC1") | logit y x, vce(robust) |
 | d.glm(y ~ x, family: binomial, cluster: id) | sandwich::vcovCL(m, cluster = ~id, type = "HC1") | logit y x, vce(cluster id) |
 | d.glm(y ~ x, family: binomial, weights: w) | glm(y ~ x, family = quasibinomial, data = d, weights = w) with sandwich::vcovHC(m, type = "HC1") | logit y x [pweight = w] |

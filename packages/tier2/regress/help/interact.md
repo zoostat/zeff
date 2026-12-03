@@ -11,8 +11,9 @@ Every interaction of some variables up to an order, inside a formula
 ## Description
 A term of a formula that stands for the variables listed and every interaction between them up
 to `order:`: `interact([a, b, c], order: 2)` is `a + b + c + a:b + a:c + b:c`, which R writes
-`(a + b + c)^2` and Stata `a##b##c`; with `order: 3` the three-way interaction `a:b:c` joins, and
-the order may run up to the number of variables. The variables are written as in any term: a
+`(a + b + c)^2` and Stata writes out with `#`, pair by pair; with `order: 3` the three-way
+interaction `a:b:c` joins, which Stata writes `a##b##c`, and the order may run up to the number
+of variables. The variables are written as in any term: a
 name, or `category(x, ...)` and the other expressions of section 7.2 of the Language Reference. A
 category among them is coded by its contrast in each interaction, as section 7.2 says, and a term
 the formula already has, or a variable listed twice, is kept once with a note. The model matrix

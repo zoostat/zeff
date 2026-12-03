@@ -15,7 +15,7 @@ variables as rows and columns, three decimals. `method:` chooses Pearson's produ
 correlation (the default), Spearman's rank correlation or Kendall's tau-b. `missing:` says how
 rows with `NA` are dropped: `pairwise` (the default) uses, for each pair, the rows where both
 variables have values; `listwise` keeps only the rows where every variable named has one. The N is
-printed under the title when every pair has the same, and as a third table, `N per pair`, when
+printed under the title when every pair has the same, and as a table of its own, `N per pair`, when
 pairwise deletion leaves them different. `p_values: true` adds a second table of the same shape
 with each pair's two-sided p-value under independence, `<0.001` below a thousandth. Like R's
 `cor()` and `cor.test()`, and Stata's `pwcorr` (pairwise) and `correlate` (listwise).
@@ -70,8 +70,8 @@ Write the variables as a list: `correlation([wage, educ])`.
 | d.correlation([x, y], p_values: true) | cor.test(d$x, d$y) | pwcorr x y, sig |
 
 R's `cor` gives `NA` for a pair as soon as one of its variables has a missing value, unless
-`use =` is written; here the complete pairs are used without asking. `cor.test` takes one pair
-at a time. Stata's `ktau` prints tau-a beside tau-b; the coefficient here is tau-b.
+`use =` is written; here the complete pairs are used without asking. R's `cor.test` takes one
+pair at a time. Stata's `ktau` prints tau-a beside tau-b; the coefficient here is tau-b.
 
 ## Related tasks
 - For the covariances, in the units of the variables, use `covariance`.

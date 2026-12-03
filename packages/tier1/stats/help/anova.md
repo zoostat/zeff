@@ -141,7 +141,7 @@ as it is; one note names every such row. None has an interval, for the reason gi
 `effectsize::eta_squared()`, `omega_squared()` and `epsilon_squared()` on the same table give
 these figures, a negative one printed as 0. In Stata, after `anova` or `regress`, `estat esize`
 gives partial eta squared and `estat esize, epsilon` partial epsilon squared by the same
-formulas. `estat esize, omega`, like R's `effectsize::F_to_omega2()`, computes partial omega
+formulas. Stata's `estat esize, omega`, like R's `effectsize::F_to_omega2()`, computes partial omega
 squared from the F of the term alone, (F − 1) / (F + (df residual + 1) / df), which is
 (SS − df × MS residual) / (SS + (df residual + 1) × MS residual): the same figure on the row of
 the model and where the model has one term, since N − df is then df residual + 1, and a figure
@@ -423,7 +423,7 @@ type 2 sums of squares: each term adjusted for every other term that does not co
 partial omega squared from F = (F − 1) / (F + (df residual + 1) / df); N = 16
 note: F is below 1 for `dose:diet`, so its partial omega squared from F is negative; read it as no evidence of an effect (line 16)
 
-// One term read by its name: its p-value, its F, its degrees of freedom and its effect size.
+// A term read by its name: the p-value of diet, the F of dose, the degrees of freedom of the interaction and the effect size of diet.
 > let a = trial.anova(gain ~ dose * diet)
 > a.p_values("diet")
 > a.statistic(dose)

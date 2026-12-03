@@ -49,11 +49,11 @@ A row with `NA` in the variable counted or in `group:` is left out, and a note g
 
 ## Details
 One proportion: z = (x − n p) / √(n p (1 − p)), the correction subtracting ½ from |x − n p|
-without crossing zero; Wilson's interval as `prop.test` computes it, the correction widening it
+without crossing zero; Wilson's interval as R's `prop.test` computes it, the correction widening it
 by ½ / n on each side; Wald's interval p̂ ± z √(p̂ (1 − p̂) / n); the exact interval from the
 quantiles of the beta distribution. Two proportions: z is the signed square root of Pearson's
 chi-squared on the 2 × 2 table of successes and failures, with the pooled proportion under H0;
-Wald's interval is that of `prop.test`; Newcombe's (1998, method 10; method 11 with the
+Wald's interval is that of R's `prop.test`; Newcombe's (1998, method 10; method 11 with the
 correction) combines the score limits of the two proportions. A one-sided alternative gives a
 one-sided interval, bounded by 0 or 1 (−1 or 1 for a difference), as R does. p-values come from
 the normal distribution with the tail computed directly, never as 1 − CDF.
@@ -76,7 +76,7 @@ Write it as a share: `p: 0.3`.
 R's `prop.test` prints chi-squared, which is the square of the z given here, and corrects for
 continuity unless `correct = FALSE` is written. Its interval for one proportion is Wilson's,
 as here; for a difference it is Wald's, which is `ci: wald`. Stata's `prtest` prints z with
-Wald's intervals. With `ci: exact` the interval is that of `binom.test`, while the statistic
+Wald's intervals. With `ci: exact` the interval is that of R's `binom.test`, while the statistic
 and the p-value stay those of the z test. The R lines suppose a variable of 0 and 1 with no
 missing value.
 

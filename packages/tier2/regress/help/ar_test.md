@@ -82,7 +82,7 @@ Fit the model with `ivreg` and its `instruments:` first.
 | iv.ar_test() | ivmodel::AR.test(ivmodel(Y, D, Z, X)) | weakiv after ivregress or ivreg2 |
 | iv.ar_test(level: 0.99) | AR.test(m, alpha = 0.01) | weakiv, level(99) |
 
-`ivmodel` and `weakiv` print the same test and set under classical errors; under robust or
+The R package `ivmodel` and Stata's `weakiv` print the same test and set under classical errors; under robust or
 clustered errors their statistics use their own small-sample factors and can differ in the
 third digit. Both also offer the conditional likelihood ratio test, which is not offered here
 before release 1.18.

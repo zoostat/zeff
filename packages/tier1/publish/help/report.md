@@ -14,7 +14,7 @@ Sets several regressions side by side in the layout of a journal table: one colu
 headed `(1)`, `(2)` and so on; each term's estimate with its significance stars and its standard
 error in parentheses beneath; a rule; then the kind of standard errors, the number of
 observations, R² and any other statistics asked for. The table prints as a statement and
-`export` writes it to Word or LaTeX with the same layout. A term a model does not have leaves its
+`export` writes it to Word, LaTeX or Typst with the same layout. A term a model does not have leaves its
 cells empty; a term dropped as collinear shows `(omitted)`. Like `modelsummary` in R and Stata's
 `esttab`.
 
@@ -35,7 +35,7 @@ and a line under the table says what the column is.
 - title: The title printed above the table.
 
 ## Value
-A `Table`, which `export` writes to `.docx` or `.tex`.
+A `Table`, which `export` writes to `.docx`, `.tex` or `.typ`.
 
 ## Missing values
 Each column is of the rows its fit used. Where two neighbouring columns were fitted on different rows, a note under the table says how many, and names the variable whose `NA` took them out where that can be read from the calls.

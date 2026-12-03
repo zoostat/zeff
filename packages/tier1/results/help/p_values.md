@@ -38,7 +38,7 @@ Naming a category where the model has a term for each of its levels:
 error[Z0414]: `industry` is not a term of this fit
   = help: the terms are `(intercept)`, `educ`, `industry=Mining`, `industry=Utilities`, `industry=Construction`, `industry=Manufacturing`, `industry=Retail`, `industry=Transport`, `industry=Finance`, `industry=Services`, `industry=Education`, `industry=Health`, `industry=Public administration`
 
-Name the level, `m.p_values("industry=Retail")`, or test all the levels together with `m.test(industry)`.
+Name the level, `m.p_values("industry=Retail")`, or test all the levels together by comparing with the fit without the category: `m.compare(dataset(wages).reg(log(wage) ~ educ))`.
 
 ## Coming from R or Stata
 | m.p_values() | summary(m)$coefficients[, 4] | matrix list r(table), the row pvalue |

@@ -68,7 +68,7 @@ The interval is DeLong, DeLong and Clarke-Pearson's. Give each one its placement
 of the noughts with a lower fitted probability, a tie counted half, and each nought the share
 of the ones above it. The area is the mean of either. Its variance is the variance of the
 ones' placements over the number of ones plus that of the noughts' over the number of
-noughts, and the interval is the area more or less the normal quantile times the square root
+noughts, and the interval is the area plus or minus the normal quantile times the square root
 of that, kept within 0 and 1. It takes every row as one observation, so there is none after
 sampling weights; it needs two rows of each outcome.
 

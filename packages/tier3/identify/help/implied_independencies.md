@@ -98,8 +98,8 @@ is not observed.
 | g.implied_independencies() | dagitty::impliedConditionalIndependencies(g) | no command |
 | g.implied_independencies(data: d) | dagitty::localTests(g, d, type = "cis") | no command |
 
-dagitty's list of this kind is its default, one statement to a missing edge of the graph. It
-has two other lists, chosen by `type =`, which are not built here. Stata has no command for
+dagitty's list of this kind is its default, one statement to a missing edge of the graph. dagitty
+has two other lists, chosen by its `type =`, which are not built here. Stata has no command for
 causal graphs.
 
 ## Related tasks
@@ -160,7 +160,7 @@ the data are selected on employed: every statement is of data so selected
 > print(g.implied_independencies().statistic())
 3
 
-// The graph met with data: the staff of the training study. Every statement holds.
+// The graph met with data: the staff of the training study. The one statement that can be tested holds; the two with region, a category of four levels, are not tested.
 > g.implied_independencies(data: dataset(staff))
 implied_independencies · 3 statements tested on staff
 
@@ -174,7 +174,7 @@ not tested: age and region: region is a category of 4 levels, and a correlation 
 not tested: region and tenure given training: region is a category of 4 levels, and a correlation is of numbers
 latent, in no statement: ability
 
-// What is assumed of wages, tested on the workers of 2019: the data contradict two statements, and three cannot be tested, since experience was computed from age and schooling.
+// What is assumed of wages, tested on the workers of 2019: the data contradict two statements, and one cannot be tested, since experience was computed from age and schooling.
 > let w = dataset(wages).where(year == 2019).add(lwage = log(wage))
 > let earnings = dag {
 >     [female, ability] -> educ

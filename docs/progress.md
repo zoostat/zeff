@@ -156,7 +156,9 @@ Step 43d `[function]` (4 December 2026): the 48 pages of `data` read; nineteen m
 
 Step 43e `[function]` (4 December 2026): the 52 pages of `dist`, `text` and `time` read; fifteen mended, among them three statements about R or the engine that a run contradicted (`n_chars`, `format`, `second`).
 
-**Next.** Step 43f `[function]`: the 70 pages of the other packages read in the same way; then block I.
+Step 43f `[function]` (4 December 2026): the 70 pages of `results`, `stats`, `publish`, `datasets`, `regress`, `glm`, `measure` and `identify` read; twenty-six mended, eight of them for a statement or a caption that the engine's own output contradicts. Step 43 and block H are done: 274 pages read, 72 mended, every page under the contract in full.
+
+**Next.** Step 44 `[engine]` (block I): the index of methods held in the engine, an example for each checked at every build.
 
 **For the owner, from step 22a.** The look of a causal graph follows the mock-up you saw on 18 November: the exposure filled blue, the outcome filled dark, a latent variable a dashed ellipse. A diagram that fits the page is not enlarged to fill it. Both are yours to change.
 

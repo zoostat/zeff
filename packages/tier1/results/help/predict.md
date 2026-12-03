@@ -17,8 +17,8 @@ work; the outcome need not be present. A variable of the model that the frame la
 predicts `NA` with a warning (W0207); a term omitted as collinear contributes nothing. `fitted()`
 gives the predictions for the rows the fit used. A test's result gives `NA`. Like `predict` on
 new data in R and Stata's `predict`. For a `glm` fit the prediction is a probability, as Stata's
-`predict` gives after `logit`; R's `predict` gives the linear predictor unless told `type =
-"response"`, which here is `type: link`.
+`predict` gives after `logit`; R's `predict` gives the linear predictor, which here is `type: link`,
+unless told `type = "response"`.
 
 ## Arguments
 - fit: The result.

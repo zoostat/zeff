@@ -72,7 +72,7 @@ no correlation with the rest, and is warned of; under `standardize: true` it is 
 Leaving an item that is worded the other way round as it is. In the survey `engagement` the
 fourth statement is "I often think of leaving":
 
-> let scale = dataset(engagement).reliability([eng1..eng6])
+> let e = dataset(engagement).reliability([eng1..eng6])
 note: 214 rows with NA in eng1, eng2, eng3, eng4, eng5 or eng6 dropped (line 9)
 warning[W0213]: `eng4` runs against the rest of the scale: its correlation with the sum of the other items is negative (line 9)
   = help: an item worded the other way round is named in `reverse:`, as `reverse: [eng4]`; the items are left as they are here

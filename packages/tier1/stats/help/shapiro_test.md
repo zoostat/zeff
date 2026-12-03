@@ -79,7 +79,7 @@ W = 0.9665   p = 0.826
 decision at α = 0.05: fail to reject H0 (p = 0.826)
 p-value from Royston's (1995) normal approximation of W
 
-// The log wages of one year: a large sample, where a small departure is enough to reject.
+// The log wages of one year: 531 values, which the test does not tell from a normal sample.
 > let wages = dataset(wages).where(year == 2010).add(lwage = log(wage))
 > wages.shapiro_test(lwage)
 shapiro_test · lwage

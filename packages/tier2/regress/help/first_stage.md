@@ -93,8 +93,8 @@ Fit the model with `ivreg` and its `instruments:` first.
 Stata's `estat firststage` prints Shea's partial R² and the minimum eigenvalue statistic, which
 is the Cragg–Donald F printed here. After robust errors Stata's `estat overid` and
 `estat endogenous` report score tests of the same two hypotheses; Hansen's J and the Wald form
-of the Durbin–Wu–Hausman test printed here are those of `ivreg2`, and the figures are close
-to Stata's without being equal. fixest's Wu–Hausman and Sargan statistics are the classical
+of the Durbin–Wu–Hausman test printed here are those of the user-written Stata command `ivreg2`,
+and the figures are close to those of `estat` without being equal. fixest's Wu–Hausman and Sargan statistics are the classical
 ones printed here.
 
 ## Related tasks

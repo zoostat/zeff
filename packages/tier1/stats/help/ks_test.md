@@ -47,7 +47,7 @@ tolerance of 1e-6, so its p-value can differ in the fourth decimal). With ties t
 distribution is used whatever the size, as R does. With `estimated: true` the distribution is
 the normal with the sample mean and standard deviation (divisor n − 1), and the p-value is Dallal
 and Wilkinson's (1986) approximation, with Stephens' (1974) form where it exceeds 0.1, as
-`nortest`'s `lillie.test` computes it; at least five values are needed. For a discrete
+`lillie.test` of the R package `nortest` computes it; at least five values are needed. For a discrete
 distribution the test is conservative, since F jumps; `chi2_test` with `p:` compares frequencies
 exactly.
 

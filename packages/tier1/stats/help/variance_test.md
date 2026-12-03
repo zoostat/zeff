@@ -82,7 +82,7 @@ Leave `method:` out for Levene's test, or keep two groups with `where`.
 | d.variance_test(y, group: g, method: f) | var.test(y ~ g, data = d) | sdtest y, by(g) |
 
 Stata's `sdtest` reports the same F and two-sided p-value as a test of standard deviations.
-`robvar` prints three statistics at once; W₁₀, centred on the trimmed mean, is not offered.
+Stata's `robvar` prints three statistics at once; W₁₀, centred on the trimmed mean, is not offered.
 
 ## Related tasks
 - To compare the groups' means when the variances differ, use `t_test`, whose default does not pool them.

@@ -48,8 +48,8 @@ Write `level: 0.95`.
 | m.ci(educ) | confint(m, "educ") | lincom educ |
 | m.ci(educ, level: 0.9) | confint(m, "educ", level = 0.9) | lincom educ, level(90) |
 
-For a `glm`, R's `confint` profiles the likelihood; the intervals here are the estimate more
-or less a multiple of its standard error, as `confint.default` and Stata give.
+For a `glm`, R's `confint` profiles the likelihood; the intervals here are the estimate plus
+or minus a multiple of its standard error, as `confint.default` and Stata give.
 
 ## Related tasks
 - To get every estimate with its interval as a frame, use `estimates`.

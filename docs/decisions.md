@@ -9069,3 +9069,23 @@ Both were found while functions were being written in Zeff, recorded in the regi
 *Captions, and smaller things.* `start_of`: two captions that spoke of the year where only a day or a quarter is shown; `week`: a caption whose "that week" pointed at the wrong week; `n_chars`: "the longest label" where a length is printed; `minute` and `second`: In brief carried the hour page's variable name `h`; `pdf`: the hypergeometric added to the discrete families named.
 
 **Reason.** Open decisions #103 and #216; the checklist of 0.10.0, block H.
+
+## 4 December 2026: release 0.10.0, step 43f — the read of the remaining pages
+
+**What was read.** The 70 pages of `results` (23), `stats` (15), `publish` (2), `datasets` (7), `regress` (11), `glm` (4), `measure` (1) and `identify` (7). Twenty-six were mended, each finding checked against the page and, where it said what the engine does, run.
+
+*Statements and captions the engine's own output contradicts (eight pages).* (1) `h0`: the mistake told the reader to test the fit first, `m.test(educ == 0)`, but the result of `test` prints no hypotheses and `h0` of it is `NA` (run), as the page's own Missing values says; the sentence now points at `t_test`. (2) `p_values`: "test all the levels together with `m.test(industry)`" is refused (Z0401, run); the page now compares with the fit without the category, which was run and gives F(11, 18,188) = 33.49. (3) `fit_measures`: Missing values said the likelihood measures are `NA` under sampling weights; they are given (run, for `reg` and for `glm`), as a pseudo-likelihood that compares no models, which is what Details already said. Its mistake said the error lists the record's names; the line the page shows lists none, so the sentence lists them. (4) `shapiro_test`: a caption said a large sample rejects on a small departure, over an output of 531 values that does not reject. (5) `implied_independencies`: "every statement holds" over a table that tests one of three, and "three cannot be tested" over one that leaves out one of seven. (6) `plot` of a causal graph: the mistake, "placing some of the nodes", showed a call that places all of them and fails for a misspelt exposure; the call now leaves a node out and the page shows that refusal. (7) `summary` and `reg`: the count of rows dropped is on the line under the title, not under the table. (8) `compare` and `anova`: two captions that named the wrong test or the wrong term.
+
+*Another program's function without its program (nine pages).* `anova`, `correlation`, `ks_test`, `posthoc` (four sentences), `proportion_test` (three), `variance_test`, `ar_test`, `first_stage`, `implied_independencies`.
+
+*An equivalent that was wrong.* `interact`: the Description gave Stata's `a##b##c` for `order: 2`; that is the full factorial, `order: 3`, as the page's own table has it.
+
+*Smaller things.* `reliability`: the mistake bound its result to `scale`, which hides a function of `plot` and draws W0101 for a reader who runs it; it is bound to `e`. `predict`: a sentence that read as if R's response were Zeff's link. "More or less" for plus or minus on `ci`, `curve` and `residual_plot`. `glm`: an empty line split the table of R and Stata. `calibration`: "chi-square" for chi-squared, twice. `calibration` and `influence_plot`: the mistake had no sentence saying what to write instead. `report`: `export` writes a table to Typst too. `correlation`: the table of N per pair is not always the third.
+
+**A stored output renewed.** The command line's stored page of `zeff help reg` carries the sentence about the line under the title; the difference is that sentence.
+
+**Left as found.** Packages named as owners without the word R ("fixest's `i(...)`", "dagitty has", "marginaleffects'"): the owner is named, which is what the rule asks. Pages without In brief (`covariance`, `kruskal_test`, `shapiro_test`, `dataset`): the contract asks for it where a function has more than one way of being called, and the registry holds these to that.
+
+**The whole of step 43.** 274 pages read; 72 mended (4 of `plot`, one of them at this step for its "more or less"; 8 of `core`; 19 of `data`; 15 of `dist`, `text` and `time`; 26 of the rest). About half of what was mended is the foreign-name rule, which postdates most of the pages. About twenty were statements, captions or mistakes that a run of the engine or of R contradicts: those are the ones a reader would have been misled by, and no mechanical check found them, since each was true to the page's layout and false to its meaning.
+
+**Reason.** Open decisions #103 and #216; the checklist of 0.10.0, block H.
