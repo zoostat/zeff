@@ -3379,6 +3379,16 @@ fn plot_cases() -> Vec<Line> {
             .unwrap_or_default();
         fills.push(bytes(&format!("plots/coefficients/{name}"), &data));
     }
+    // Named values for a paper (release 0.10.0, step 39; open decision #219): a record of
+    // numbers, text, yes and no written as a `.typ` file of definitions; the file, and what
+    // the script says.
+    let script = "let w = dataset(wages).where(year == 2015)\nlet m = w.reg(log(wage) ~ educ + exper)\nexport({mean_wage: round(w.mean(wage), 2), rows: w.n_rows(), return_to_schooling: m.coef(educ), small: 0.00000015, source: \"wages of 2015\", significant: m.p_values(educ) < 0.05, missing: NA}, \"numbers.typ\")\n";
+    let named = run_script(&fs, &project, "scripts/main.zeff", script);
+    fills.push(text("publish/named_values/stdout", &named.output.stdout));
+    fills.push(text("publish/named_values/stderr", &named.output.stderr));
+    let data = zeff_engine::fs::FileSystem::read(&fs, Path::new("/g/output/numbers.typ"))
+        .unwrap_or_default();
+    fills.push(bytes("publish/named_values/numbers.typ", &data));
     // The eight shorthands (step 29): each of the plots of a frame written in one call, on
     // the hourly wages of 2015; what the script prints, and each as a figure, the scatter
     // with its fitted line in the three formats.

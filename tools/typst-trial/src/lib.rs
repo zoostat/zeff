@@ -2,7 +2,8 @@
 //! fixed date (release 0.8.0, step 21b; open decision #73). A measurement: see `Cargo.toml`.
 //!
 //! The document is `doc/main.typ`, which places a report of two fits, the lines of a t test and
-//! a plot, each as `export` wrote it to a `.typ` file. Nothing is read from the machine: the
+//! a plot, each as `export` wrote it to a `.typ` file, and quotes numbers from the named
+//! values `export` wrote to `numbers.typ` (release 0.10.0, step 39; open decision #219). Nothing is read from the machine: the
 //! sources and the fonts are inside the program, no font of the system is looked for, the date
 //! is given, and the PDF's creator and identifier are fixed, so that the bytes can depend only
 //! on the code that sets them.
@@ -11,6 +12,7 @@ pub const MAIN: &str = include_str!("../doc/main.typ");
 pub const TABLE: &str = include_str!("../doc/report.typ");
 pub const LINES: &str = include_str!("../doc/one.typ");
 pub const FIGURE: &str = include_str!("../doc/figure.typ");
+pub const NUMBERS: &str = include_str!("../doc/numbers.typ");
 
 /// The hash the engine's own identity jobs use.
 pub fn hex(bytes: &[u8]) -> String {
@@ -87,6 +89,7 @@ mod set {
                 (id("report.typ"), super::TABLE),
                 (id("one.typ"), super::LINES),
                 (id("figure.typ"), super::FIGURE),
+                (id("numbers.typ"), super::NUMBERS),
             ],
         };
         let compiled = typst::compile::<PagedDocument>(&world);
@@ -138,7 +141,7 @@ pub fn measured() -> String {
 /// hashing and differs by the typesetting alone.
 #[cfg(not(feature = "typst"))]
 pub fn measured() -> String {
-    let all = [MAIN, TABLE, LINES, FIGURE].concat();
+    let all = [MAIN, TABLE, LINES, FIGURE, NUMBERS].concat();
     format!("sources {} bytes hash {}", all.len(), hex(all.as_bytes()))
 }
 

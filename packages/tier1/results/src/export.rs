@@ -230,6 +230,100 @@ fn export_plot(
     Ok(Value::Nothing)
 }
 
+/// A text as a string of Typst: in quotation marks, with the backslash, the quotation mark
+/// and the characters that end a line written as escapes.
+fn typst_string(text: &str) -> String {
+    let mut out = String::with_capacity(text.len() + 2);
+    out.push('"');
+    for c in text.chars() {
+        match c {
+            '\\' => out.push_str("\\\\"),
+            '"' => out.push_str("\\\""),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+/// The definitions a `.typ` file of named values holds (open decision #219, option A;
+/// release 0.10.0, step 39): a line for each name of the record, `#let mean_wage = 27.3712`,
+/// in the record's order, under a line that says what the file is and how a paper reads it.
+/// A whole number and a number with decimals are written as the engine prints them, and are
+/// numbers of Typst; text is a string; yes and no are `true` and `false`; `NA` is `none`.
+/// `Err` names the first value that is none of these, with the word for what it is.
+pub fn definitions(file: &str, fields: &[(String, Value)]) -> Result<String, (String, String)> {
+    let mut text = format!(
+        "// Named values written by Zeff. In a paper: #import \"{file}\": *\n// then #name where the value is wanted. Written anew at every run.\n"
+    );
+    for (name, value) in fields {
+        let written = match value {
+            Value::Int(i) => i.to_string(),
+            Value::Float(x) if x.is_finite() => zeff_core::display::format_float(*x),
+            Value::Bool(b) => b.to_string(),
+            Value::Str(s) => typst_string(s),
+            Value::Na => "none".to_string(),
+            Value::Float(_) => {
+                return Err((name.clone(), "a number that is not finite".to_string()));
+            }
+            other => return Err((name.clone(), other.type_word())),
+        };
+        text.push_str(&format!("#let {name} = {written}\n"));
+    }
+    Ok(text)
+}
+
+/// `export(record, "numbers.typ")`: the named values of a script written for a paper to quote.
+fn export_values(
+    ctx: &mut CallContext<'_>,
+    fields: &[(String, Value)],
+    path: String,
+) -> Result<Value, Fail> {
+    let span = ctx.span_of(PATH);
+    let name = path.rsplit('/').next().unwrap_or(&path).to_string();
+    let typst = name
+        .rsplit_once('.')
+        .is_some_and(|(stem, extension)| !stem.is_empty() && extension.eq_ignore_ascii_case("typ"));
+    if !typst {
+        return Err(fail(
+            Diagnostic::error(
+                "Z0716",
+                format!("`{path}`: named values are written as a `.typ` file of Typst definitions"),
+            )
+            .in_file(ctx.script)
+            .primary(span, "not a `.typ` file")
+            .help("write `export({mean_wage: m}, \"output/numbers.typ\")`; a paper imports the file and writes `#mean_wage`"),
+        ));
+    }
+    if fields.is_empty() {
+        return Err(fail(
+            Diagnostic::error("Z0401", "`export` was given a record with no value in it")
+                .in_file(ctx.script)
+                .primary(ctx.span_of(0), "nothing to write")
+                .help("name each value: `export({mean_wage: m, n: d.n_rows()}, \"output/numbers.typ\")`"),
+        ));
+    }
+    let text = definitions(&name, fields).map_err(|(field, what)| {
+        fail(
+            Diagnostic::error(
+                "Z0401",
+                format!(
+                    "a named value is a number, text, yes or no, but `{field}` is {what}"
+                ),
+            )
+            .in_file(ctx.script)
+            .primary(ctx.span_of(0), format!("`{field}` cannot be written as one value"))
+            .help("take the one number wanted from it first, as `d.mean(wage)` or `fit.coef(educ)`; a table or a figure is exported by itself"),
+        )
+    })?;
+    ctx.files
+        .write(&written_at(path), text.as_bytes(), span, ctx.script)?;
+    Ok(Value::Nothing)
+}
+
 /// `x.export(path)` on a table or a result (catalogue row 165): the table with its title, or the
 /// result's summary table, as a Word or LaTeX file under the project folder. A bare file name
 /// goes to `output/`, which the project's file interface creates as needed. A plot is written
@@ -265,6 +359,15 @@ pub fn export(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
                 }),
             ));
         }
+    }
+    // A record of named values is written as definitions a paper imports (open decision
+    // #219).
+    if let Some(Value::Record(fields)) = &receiver {
+        let path = match args.get(PATH) {
+            Some(Value::Str(path)) => path.clone(),
+            _ => String::new(),
+        };
+        return export_values(ctx, fields, path);
     }
     let table = match receiver.as_ref().and_then(result_table) {
         Some(table) => table,

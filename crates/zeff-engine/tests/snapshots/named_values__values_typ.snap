@@ -1,0 +1,16 @@
+---
+source: crates/zeff-engine/tests/named_values.rs
+expression: file.unwrap()
+---
+// Named values written by Zeff. In a paper: #import "values.typ": *
+// then #name where the value is wanted. Written anew at every run.
+#let whole = 42
+#let negative = -3
+#let mean = 2.66667
+#let third = 0.333333
+#let small = 1.5e-07
+#let large = 12345679
+#let text = "a \"quoted\" word and a back\\slash"
+#let yes = true
+#let no = false
+#let nothing = none

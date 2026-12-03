@@ -1,0 +1,84 @@
+---
+source: crates/zeff-engine/tests/named_values.rs
+expression: all
+---
+> export({n: 3}, "output/numbers.docx")
+error[Z0716]: `output/numbers.docx`: named values are written as a `.typ` file of Typst definitions
+ --> scripts/main.zeff:1:16
+  |
+1 | export({n: 3}, "output/numbers.docx")
+  |                ^^^^^^^^^^^^^^^^^^^^^ not a `.typ` file
+  |
+  = help: write `export({mean_wage: m}, "output/numbers.typ")`; a paper imports the file and writes `#mean_wage`
+
+> export({n: 3}, "output/numbers")
+error[Z0716]: `output/numbers`: named values are written as a `.typ` file of Typst definitions
+ --> scripts/main.zeff:1:16
+  |
+1 | export({n: 3}, "output/numbers")
+  |                ^^^^^^^^^^^^^^^^ not a `.typ` file
+  |
+  = help: write `export({mean_wage: m}, "output/numbers.typ")`; a paper imports the file and writes `#mean_wage`
+
+> export({n: 3}, "output/.typ")
+error[Z0716]: `output/.typ`: named values are written as a `.typ` file of Typst definitions
+ --> scripts/main.zeff:1:16
+  |
+1 | export({n: 3}, "output/.typ")
+  |                ^^^^^^^^^^^^^ not a `.typ` file
+  |
+  = help: write `export({mean_wage: m}, "output/numbers.typ")`; a paper imports the file and writes `#mean_wage`
+
+> export({}, "output/numbers.typ")
+error[Z0401]: `export` was given a record with no value in it
+ --> scripts/main.zeff:1:8
+  |
+1 | export({}, "output/numbers.typ")
+  |        ^^ nothing to write
+  |
+  = help: name each value: `export({mean_wage: m, n: d.n_rows()}, "output/numbers.typ")`
+
+> export({w: dataset(wages)}, "output/numbers.typ")
+error[Z0401]: a named value is a number, text, yes or no, but `w` is a Frame
+ --> scripts/main.zeff:1:8
+  |
+1 | export({w: dataset(wages)}, "output/numbers.typ")
+  |        ^^^^^^^^^^^^^^^^^^^ `w` cannot be written as one value
+  |
+  = help: take the one number wanted from it first, as `d.mean(wage)` or `fit.coef(educ)`; a table or a figure is exported by itself
+
+> export({m: dataset(wages).reg(wage ~ educ)}, "output/numbers.typ")
+error[Z0401]: a named value is a number, text, yes or no, but `m` is a RegFit
+ --> scripts/main.zeff:1:8
+  |
+1 | export({m: dataset(wages).reg(wage ~ educ)}, "output/numbers.typ")
+  |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `m` cannot be written as one value
+  |
+  = help: take the one number wanted from it first, as `d.mean(wage)` or `fit.coef(educ)`; a table or a figure is exported by itself
+
+> export({v: [1, 2, 3]}, "output/numbers.typ")
+error[Z0401]: a named value is a number, text, yes or no, but `v` is a List<Int>
+ --> scripts/main.zeff:1:8
+  |
+1 | export({v: [1, 2, 3]}, "output/numbers.typ")
+  |        ^^^^^^^^^^^^^^ `v` cannot be written as one value
+  |
+  = help: take the one number wanted from it first, as `d.mean(wage)` or `fit.coef(educ)`; a table or a figure is exported by itself
+
+> export({n: 3}, "output/numbers.typ", size: one_column)
+error[Z0401]: `size:` belongs to the export of a plot, and this is a Record
+ --> scripts/main.zeff:1:44
+  |
+1 | export({n: 3}, "output/numbers.typ", size: one_column)
+  |                                            ^^^^^^^^^^ not used for a table or a result
+  |
+  = help: leave `size:` out; a table takes the width of the page of the document it is put in
+
+> export({n: 3}, "output/numbers.typ", notes: true)
+error[Z0401]: `notes:` belongs to the export of a plot, and this is a Record
+ --> scripts/main.zeff:1:45
+  |
+1 | export({n: 3}, "output/numbers.typ", notes: true)
+  |                                             ^^^^ not used for a table or a result
+  |
+  = help: leave `notes:` out; the notes of a table are the lines under it, and they are always written

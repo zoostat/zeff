@@ -49,9 +49,9 @@ replace 1:3-1:3, 21 offered
 ----
 > let r = {n: 3, name: "x"}
 > r.|
-replace 1:2-1:2, 11 offered
+replace 1:2-1:2, 12 offered
   Field (2): n name
-  Method (2): is to
+  Method (3): export is to
   Function (7): attempt equal iterate keys print timer type_of
 ----
 > let r = {n: 3, name: "x"}

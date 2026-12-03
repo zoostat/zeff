@@ -122,7 +122,11 @@ Step 38 `[function]` (3 December 2026): `fit.calibration(bins: 10)` (#218, move 
 
 **For the owner, from step 38.** #312 is yours to overturn, three definitions, each taken as recommended: the groups are R's (`hoslem.test`), cut at the quantiles of the fitted probabilities, not Stata's, which parts the sorted rows by count and can differ where probabilities tie; rows of one fitted probability are never parted, so there can be fewer groups than asked for, where R stops with an error; sampling weights are refused, frequency weights count as rows.
 
-**Next.** Step 39 `[function]`: named values written for a paper.
+Step 39 `[function]` (3 December 2026): named values written for a paper (#219 A). `export({mean_wage: m, n: d.n_rows()}, "output/numbers.typ")` writes a `.typ` file of definitions, `#let mean_wage = 27.37`, which a paper imports to quote numbers that change with the run. The Typst trial tool holds the engine's file and its document quotes it: built and run here, it sets, and the page reads as it should. Four tests, a conformance case. Block G of the checklist is complete.
+
+**For the owner, from step 39.** A number is written as the engine prints it, six significant digits; to fix the decimals a paper shows, round it in the script before naming it (`round(m, 2)`). A whole number is written without a comma for thousands (`18412`), as Typst needs a number to be. The workflow `typst-trial` on GitHub is started by hand; its measured line will have changed, since its document gained a sentence.
+
+**Next.** Step 40 `[function]`: the 23 pages of `results` revised, in three parts (block H).
 
 **For the owner, from step 22a.** The look of a causal graph follows the mock-up you saw on 18 November: the exposure filled blue, the outcome filled dark, a latent variable a dashed ellipse. A diagram that fits the page is not enlarged to fill it. Both are yours to change.
 

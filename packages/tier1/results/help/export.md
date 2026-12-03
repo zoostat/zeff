@@ -1,7 +1,7 @@
 # export
 
 ## Summary
-Write a table, a result or a plot to a file
+Write a table, a result, a plot or named values to a file
 
 ## Description
 Writes a table, a result or a plot to a file under the project folder, in the format the
@@ -21,8 +21,17 @@ enlargement; `.png` is drawn in dots, 300 to the inch; `.typ` is a Typst file th
 drawing. The figure is drawn by Zeff itself with its own fonts, so each file is the same, byte
 for byte, on every computer. Like R's `ggsave`.
 
+A record of named values is written as a `.typ` file of Typst definitions, a line for each
+name: `export({mean_wage: m, n: d.n_rows()}, "output/numbers.typ")` writes
+`#let mean_wage = 27.37` and `#let n = 18412`. A paper imports the file,
+`#import "numbers.typ": *`, and writes `#mean_wage` where the number belongs, so that a
+number quoted in a sentence comes from the run and changes when the run does. A number is
+written as the engine prints it, text as a string, yes and no as `true` and `false`, and
+`NA` as `none`; a value that is none of these, a frame or a fit, is refused. Round a number
+before it is named, `round(m, 2)`, to fix how many decimals the paper shows.
+
 ## Arguments
-- x: The table, result or plot to write.
+- x: The table, result or plot to write, or a record of named values.
 - path: Where to write it, from the project folder: `output/table1.docx`. The extension chooses
   the format, whether written in small letters or in capitals: `.docx`, `.tex` or `.typ` for a
   table or a result, `.pdf`, `.svg`, `.png` or `.typ` for a plot, and `.bib` (BibTeX) or `.ris`
@@ -109,3 +118,4 @@ note: 211 rows with NA in educ or wage dropped (line 8)
 > p.export("output/wage.typ")
 > p.export("wage_wide.pdf", size: two_column, notes: true)
 > p.export("output/wage_own.png", size: [120, 80])
+> export({return_to_schooling: m.coef(educ), rows: m.n_obs()}, "output/numbers.typ")

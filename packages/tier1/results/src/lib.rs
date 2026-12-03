@@ -377,7 +377,7 @@ pub fn functions() -> Vec<Function> {
                 package: "results",
                 method: true,
                 params: vec![
-                    ParamSpec::required("x", "Table | Result | Plot"),
+                    ParamSpec::required("x", "Table | Result | Plot | Record"),
                     ParamSpec::required("path", "Str"),
                     ParamSpec::option("size", "one_column | two_column | slide | List<Float>"),
                     ParamSpec::option_with_default("notes", "Bool", "false"),

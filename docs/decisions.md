@@ -8874,3 +8874,15 @@ Both were found while functions were being written in Zeff, recorded in the regi
 
 **Reason.** Open decisions #218 and #312; catalogue row 702; the testing handbook's definition of done.
 
+## 3 December 2026: release 0.10.0, step 39 — named values written for a paper
+
+**What it is.** Open decision #219 (option A): `export({mean_wage: m, n: d.n_rows()}, "output/numbers.typ")` writes a `.typ` file of definitions, `#let mean_wage = 27.37`, a line for each name in the record's order under two lines of comment that say what the file is and how a paper imports it. `packages/tier1/results/src/export.rs` (`definitions`, `export_values`); the first argument of `export` is now `Table | Result | Plot | Record`. No new name, as the decision says.
+
+**How each value is written** (the question the decision left "to be settled", taken here as engineering since it follows from "each number as the engine prints it"): a whole number as its digits; a number with decimals as the engine prints a Float, six significant digits (`0.0760102`, `1.5e-07`), which is a number of Typst, so a paper can also compute with it; text as a Typst string with the backslash, the quotation mark and the ends of lines escaped; yes and no as `true` and `false`; `NA` as `none`. To fix the decimals a paper shows, the script rounds before it names the value (`round(m, 2)` gives `27.37`), or names a text. Anything else (a frame, a fit, a list, a record inside the record) is refused with the name of the value, and so are a file that is not `.typ`, an empty record, and `size:` or `notes:`.
+
+**Typst reads it.** The Typst trial tool (`tools/typst-trial`, outside the workspace) now holds the engine's file as `doc/numbers.typ`; its document imports it and quotes three of its values in a sentence. Built and run here (Typst 0.15.1, 3 minutes 42 seconds to build): the document sets with no error or warning, 54,711 bytes, and the page, turned into a picture and read, says "the mean wage of the 18412 rows of the shipped wages was 27.37, and a year of schooling went with a log wage higher by 0.0760102". A second run with every kind of value appended to the file (a negative, an exponent, a string with escapes, `true`, `false`, `none`) set as well. A test holds the engine's output equal to the tool's file, so the two cannot drift. The workflow `typst-trial` is started by hand and its measured line will differ from the last one recorded, since the document gained a sentence.
+
+**Tests.** `crates/zeff-engine/tests/named_values.rs` (four: the file of a fixed script, stored and equal to the trial tool's; the same script on other rows changes the lines of the numbers that moved and no other, and twice on the same rows gives the same bytes; every kind of value, a bare file name going to `output/`, the method form; nine refusals). A conformance case, `publish/named_values`, with the file. The page of `export`, which is on the list still to be revised (step 40), gained a paragraph and an example.
+
+**Reason.** Open decision #219; catalogue row 165; the checklist of 0.10.0, step 39.
+

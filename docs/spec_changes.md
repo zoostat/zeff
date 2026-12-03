@@ -1442,6 +1442,10 @@ At step 37 of release 0.10.0, applying the owner's decision on open decision #21
 
 At step 38 of release 0.10.0, applying the owner's decision on open decision #218 (27 November 2026, option A, the second move). The row's status becomes `implemented`. Three statistical definitions the decision is silent on (how the groups are made, fitted probabilities that tie, weights) are entered as #312, each taken as recommended and the owner's to overturn. No count changes: the row was added and counted on 27 November.
 
+## 3 December 2026 — zeff_functions.csv, row 165 (`export`)
+
+At step 39 of release 0.10.0, applying the owner's decision on open decision #219 (27 November 2026, option A). The row's description and note say that `export` writes a record of named values as a `.typ` file of Typst definitions. Its usage is unchanged: the record is what `x` may now be. No count changes.
+
 
 ## 3 December 2026 — zeff_open_decisions.md, new entry #313
 
