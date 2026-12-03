@@ -24,7 +24,7 @@ A `Distribution`. Its methods: `pdf(x)`, `cdf(x, upper:)`, `quantile(p)` and `dr
 
 ## Details
 The density at x > 0 is φ((ln x − μ)/σ) / (xσ) and zero at or below zero; the distribution
-function is Φ((ln x − μ)/σ), both tails from `erfc` on their own side; the quantile is
+function is Φ((ln x − μ)/σ), both tails from the complementary error function on their own side; the quantile is
 exp(μ + σ Φ⁻¹(p)); the median is exp(μ) and the mean exp(μ + σ²/2). Draws are the inverse CDF of the
 uniform stream. Values are held to R within 1e-12 relative.
 

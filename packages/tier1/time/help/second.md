@@ -5,7 +5,7 @@ Whole second of a date and time, 0 to 59
 
 ## In brief
 - `second(dt)`: the whole second of the minute, 0 to 59.
-- `visits.add(h = second(arrived))`: the same for every row of a column of times.
+- `visits.add(s = second(arrived))`: the same for every row of a column of times.
 
 ## Description
 The second of the minute of a date and time, as a whole number from 0 to 59. A fraction of a second is dropped, never rounded, so 09:30:07.9 is second 7. Given a column, `second` applies row by row.
@@ -44,7 +44,7 @@ Read the text with `datetime`, or write `to(d, DateTime)` where midnight is mean
 ## Coming from R or Stata
 | second(dt) | as.integer(lubridate::second(dt)) | floor(ss(dt)) |
 
-`lubridate::second` and Stata's `ss` keep the fraction of the second; `second` gives the whole second, an Int like `hour` and `minute`. For the fraction, `format(dt, pattern: "%S")` writes the seconds as the value holds them.
+`lubridate::second` and Stata's `ss` keep the fraction of the second; `second` gives the whole second, an Int like `hour` and `minute`. For the fraction, `format(dt)` with no pattern writes the time in full, as `2026-10-16T09:30:07.900000`; `%S` in a pattern writes the whole second.
 
 ## Related tasks
 - For the other parts of the clock, use `hour` and `minute`.

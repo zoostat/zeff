@@ -29,7 +29,7 @@ With z = (x − μ) / s, the density is e^(−z) / (s (1 + e^(−z))²), the dis
 the exponential that is at most one, so that a small tail keeps its digits. Values are held to R
 within 1e-12 relative, at locations and scales from the everyday to 1e7 and 1e12.
 
-Where the two differ, R is the one in error. Its `qlogis` takes the logarithm of the odds as
+Where the two differ, R is the one in error. R's `qlogis` takes the logarithm of the odds as
 they stand, and close to a probability of one half, where the odds are close to one, it keeps
 fewer digits the closer the probability is: four at 0.5 + 1e-12. Here the quantile near one half
 is taken from the odds less one, and keeps them all. And more than 709 scales below the centre,

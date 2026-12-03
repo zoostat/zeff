@@ -39,7 +39,8 @@ Escape the character in a raw string: `split("a[1]", r"\[")` gives `a` and `1]`.
 
 R's `strsplit` drops an empty piece after a trailing separator; here every piece is kept, so the
 pieces joined again give the text back. Stata's `split` is a command that makes new variables
-from one variable of the data; `split` here works on one text and gives a list.
+from one variable of the data; `split` here works on one text and gives a list. Stata's
+`tokenize` with `parse(",")` keeps each comma as a piece of its own.
 
 ## Related tasks
 - To put pieces together, use `join`.

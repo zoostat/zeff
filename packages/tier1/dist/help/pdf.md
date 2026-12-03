@@ -9,7 +9,7 @@ Density, or probability for discrete distributions
 
 ## Description
 The probability density of a continuous distribution at `x`, or the probability of the value `x`
-for a discrete one (binomial, Poisson, negative binomial). Given a column, `pdf` applies row by row
+for a discrete one (binomial, Poisson, negative binomial, hypergeometric). Given a column, `pdf` applies row by row
 and returns a column. `NA` gives `NA`.
 
 ## Arguments

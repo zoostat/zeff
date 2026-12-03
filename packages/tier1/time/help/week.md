@@ -61,7 +61,7 @@ weekday, year, quarter, date
 > week(date("2021-01-04"))
 1
 
-// The year that week belongs to: the year of its Thursday.
+// The year the week of 1 January 2021 belongs to, which is the year of its Thursday: 2020.
 > year(add_time(start_of(date("2021-01-01"), week), 3))
 2020
 

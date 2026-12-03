@@ -4,7 +4,7 @@
 A distribution truncated to an interval, exact in every method
 
 ## In brief
-- `dist.truncated(d, lower: 0)`: the part of `d` above 0, scaled to a distribution.
+- `dist.truncated(d, lower: 0)`: the part of `d` at or above 0, scaled to a distribution.
 - `dist.truncated(d, lower: -1, upper: 2)`: the part between two bounds.
 
 ## Description
@@ -47,7 +47,7 @@ probabilities and not their logarithms does better there.
 The quantile is the root of that distribution function, searched from the inner quantile at
 F(lower⁻) + p Z, on the lower tail up to one half and on the upper tail beyond; beside a bound
 that is not zero it is the double nearest the root. For a discrete distribution the interval is
-closed at both ends, so the mass at `lower:` is kept (the `truncdist` package drops it: its
+closed at both ends, so the mass at `lower:` is kept (R's `truncdist` package drops it: its
 interval is open below), and the quantile is the smallest whole number whose probability at or
 below reaches p. A discrete distribution keeps the whole numbers of the interval, from the
 smallest at or above `lower:` to the largest at or below `upper:`, and a bound within 1e-7 of a

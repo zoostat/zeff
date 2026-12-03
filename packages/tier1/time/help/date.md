@@ -12,8 +12,8 @@ Parse text into a date
 
 ## Description
 Reads `s` as a calendar day. Without `format:` the text must be ISO 8601, `2026-10-16`, the one
-form that is never ambiguous; with `format:` it must match the format, written as `strftime`
-writes it: `%Y` a four-digit year, `%y` a two-digit year (69 to 99 as 1969 to 1999, 00 to 68 as
+form that is never ambiguous; with `format:` it must match the format, written as the C library's
+`strftime` writes it: `%Y` a four-digit year, `%y` a two-digit year (69 to 99 as 1969 to 1999, 00 to 68 as
 2000 to 2068), `%m` the month as one or two digits, `%b` or `%B` the English month name in any
 case, full or as three letters, `%d` the day as one or two digits, and `%%` a percent sign; white
 space in the format matches any white space. A format is never guessed, as section 4.1 of the
@@ -64,7 +64,7 @@ what fits: `as.Date("16/10/2026")` is 20 October of the year 16, with no warning
 takes a two-digit year as it stands, so `26-10-16` is the year 26. Here both become `NA` with a
 warning. Stata's `date()` takes a mask of letters in place of a format and gives a number of
 days since 1 January 1960, which reads as a date only under a display format (`format %td`);
-here a `Date` is a type of its own and prints as a date. `mdy` takes the month first.
+here a `Date` is a type of its own and prints as a date. Stata's `mdy` takes the month first.
 
 ## Related tasks
 - For a date with a time of day, use `datetime`.

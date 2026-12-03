@@ -9055,3 +9055,17 @@ Both were found while functions were being written in Zeff, recorded in the regi
 **Left as found.** `bin`'s table says Stata has nothing built in for cutting at given breaks; the helper thought of `irecode` and was not sure, and neither am I.
 
 **Reason.** Open decisions #103 and #216; the checklist of 0.10.0, block H.
+
+## 4 December 2026: release 0.10.0, step 43e — the read of the pages of `dist`, `text` and `time`
+
+**What was found: fifteen pages of 52**, each finding checked against the page, and run in R 4.6.0 or in the engine where it said what a program does.
+
+*Another program's function without its program.* `cdf` (R's `pnorm`), `dist.logistic` (R's `qlogis`), `dist.truncated` (R's `truncdist`), `dist.tukey` (R's `qtukey`), `date` (Stata's `mdy`), `start_of` (lubridate's `floor_date`), `n_chars` (Stata's `ustrlen`). `format`, `date` and `datetime` said a pattern is written "as `strftime` writes it"; it is now the C library's `strftime`, as on the page of `to`. `dist.lognormal` named `erfc` in backticks as if it were a function of Zeff's; it is now "the complementary error function", the words the page of `dist.normal` uses. The engine's own messages that name `strftime` are messages, not prose of a page, and are left.
+
+*Statements a run contradicted.* (1) `n_chars`: the page said R's `nchar` gives 2 for a missing value that is not text. In R 4.6.0 `nchar(NA)`, `nchar(NA_character_)` and `nchar(c(1.5, NA))` all give `NA`, as Zeff does; the sentence says so. (2) `format`: the table gave R's `format(x, big.mark = ",")` as the equivalent of `format(x, digits: 0, big_mark: ",")`. R keeps seven significant digits there (`"1,234.5"` for 1234.5, run), so the cell is now `formatC(x, format = "f", digits = 0, big.mark = ",")`, which gives `"1,234"` (run). (3) `second`: the page said `format(dt, pattern: "%S")` writes the seconds with their fraction. It writes the whole second (run: `07` for 7.9 seconds); `format(dt)` with no pattern writes the fraction, and the sentence says that. (4) `dist.truncated`: In brief said `lower: 0` keeps the part "above 0"; the interval is closed, as Details says and a run of a truncated Poisson shows, so it is "at or above 0".
+
+*From knowledge of Stata, not from a run.* `format`: Stata's `%td` alone writes `16oct2026`, so the cell beside `"%d %B %Y"` is now `%tdDD_Month_CCYY`. `split`: a sentence added that Stata's `tokenize` with `parse(",")` keeps each comma as a piece of its own, beside a table cell that could be read as saying otherwise.
+
+*Captions, and smaller things.* `start_of`: two captions that spoke of the year where only a day or a quarter is shown; `week`: a caption whose "that week" pointed at the wrong week; `n_chars`: "the longest label" where a length is printed; `minute` and `second`: In brief carried the hour page's variable name `h`; `pdf`: the hypergeometric added to the discrete families named.
+
+**Reason.** Open decisions #103 and #216; the checklist of 0.10.0, block H.

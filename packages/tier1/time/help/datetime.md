@@ -16,7 +16,7 @@ Reads `s` as a date and time to the microsecond. Without `format:` the text must
 between the date and the time, seconds and a fraction optional, and a date alone read as midnight;
 a trailing `Z` or an offset such as `+02:00` is applied to reach UTC and counted in a warning
 (W0702), since a `DateTime` carries no zone in 1.0 (section 3.8 of the Language Reference). With
-`format:` the text must match the format, written as `strftime` writes it, with `%H`, `%M` and
+`format:` the text must match the format, written as the C library's `strftime` writes it, with `%H`, `%M` and
 `%S` for the time beside the date directives of `date`; a format with no hour reads midnight.
 Text that does not read, or an impossible date or time, becomes `NA` with a warning (W0203);
 `NA` gives `NA`. Given a column, `datetime` applies row by row and counts the rows in one

@@ -46,8 +46,8 @@ Write `dist.normal().cdf(1.96, upper: true)`.
 | dist.t(df: v).cdf(x, upper: true) | pt(x, v, lower.tail = FALSE) | ttail(v, x) |
 | dist.chi2(df: v).cdf(x, upper: true) | pchisq(x, v, lower.tail = FALSE) | chi2tail(v, x) |
 
-A p-value written as one minus the lower probability, `1 - pnorm(x)`, loses its digits far in
-the tail. `lower.tail = FALSE` in R, the functions ending in `tail` in Stata, and `upper: true`
+A p-value written as one minus the lower probability, `1 - pnorm(x)` in R, loses its digits far
+in the tail. `lower.tail = FALSE` in R, the functions ending in `tail` in Stata, and `upper: true`
 here compute the tail itself.
 
 ## Related tasks

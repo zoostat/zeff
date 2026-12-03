@@ -42,7 +42,7 @@ density, from 2 to 200 groups, from 1 degree of freedom to a million million, an
 to 5e-3 on 2 degrees of freedom, 3e-5 on 5 and 1e-7 on 20 and on 120 (the worst cases have 100
 groups), and by 2e-6 on a million, where it uses the range of normal values instead; far out it
 keeps few digits (the tail above 50 for 10 groups on 5 degrees of freedom comes out at twice its
-size). `qtukey` stops its search at about four digits. Zeff's values therefore differ from R's
+size). R's `qtukey` stops its search at about four digits. Zeff's values therefore differ from R's
 beyond those digits. Above 25,000 degrees of freedom R's `ptukey` sets the degrees of freedom
 aside and gives the value for a known standard deviation, so its results jump there: for 5 groups
 at 4 the upper tail is 0.03771983 on 24,999 degrees of freedom and 0.03769607 on 25,001, which

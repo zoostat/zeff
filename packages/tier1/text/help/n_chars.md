@@ -28,9 +28,9 @@ An Int; a column of Ints when `s` is a column.
 | n_chars(s) | nchar(s, type = "chars") | ustrlen(s) |
 | n_chars(d["s"]) | nchar(d$s) | generate n = ustrlen(s) |
 
-R's `nchar` counts characters unless asked for bytes, and gives 2 for a missing value that is
-not text; here a missing value has no length. Stata's `strlen` counts bytes, so an accented
-letter counts twice there; `ustrlen` counts as `n_chars` does.
+R's `nchar` counts characters unless asked for bytes, and gives `NA` for a missing value, as
+here. Stata's `strlen` counts bytes, so an accented letter counts twice there; its `ustrlen`
+counts as `n_chars` does.
 
 ## Related tasks
 - For the number of rows of a frame, use `n_rows`; for the items of a list, `len`.
@@ -85,6 +85,6 @@ frame · 2 rows × 2 variables
   1     Ann Lee   A-12
   2   NA          C-103
 
-// The longest label among the industries of the shipped firms.
+// The length of the longest label among the industries of the shipped firms.
 > dataset(firms).add(letters = n_chars(industry)).max(letters)
 21

@@ -5,7 +5,7 @@ Minute of a date and time, 0 to 59
 
 ## In brief
 - `minute(dt)`: the minute of the hour, 0 to 59.
-- `visits.add(h = minute(arrived))`: the same for every row of a column of times.
+- `visits.add(m = minute(arrived))`: the same for every row of a column of times.
 
 ## Description
 The minute of the hour of a date and time, as a whole number from 0 to 59; the seconds are dropped, never rounded, so 09:30:59 is minute 30. Given a column, `minute` applies row by row.

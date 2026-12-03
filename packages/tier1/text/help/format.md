@@ -16,7 +16,7 @@ candidates going to the even one as `round` rounds (the tie is decided on the nu
 machine holds it, so `2.675` to two places is `2.67`), trailing zeros kept and the plain form
 used whatever the size; `big_mark:` puts the separator given between every three digits of the
 whole part, `1,234,567.5`. A date or a date and time without a pattern prints in ISO 8601; with
-`pattern:` it prints as `strftime` writes it: `%Y` the four-digit year, `%y` its last two digits,
+`pattern:` it prints as the C library's `strftime` writes it: `%Y` the four-digit year, `%y` its last two digits,
 `%m` the month as two digits, `%b` and `%B` its English name as three letters or in full, `%d`
 the day as two digits, `%a` and `%A` the weekday as three letters or in full, `%j` the day of the
 year as three digits, `%H`, `%M` and `%S` the time as two digits each, `%%` a percent sign, and
@@ -53,8 +53,8 @@ Say the decimals by name: `format(3.14159, digits: 2)` is `3.14`.
 
 ## Coming from R or Stata
 | format(x, digits: 2) | formatC(x, format = "f", digits = 2) | string(x, "%9.2f") |
-| format(x, digits: 0, big_mark: ",") | format(x, big.mark = ",") | string(x, "%12.0fc") |
-| format(d, pattern: "%d %B %Y") | format(d, "%d %B %Y") | string(d, "%td") |
+| format(x, digits: 0, big_mark: ",") | formatC(x, format = "f", digits = 0, big.mark = ",") | string(x, "%12.0fc") |
+| format(d, pattern: "%d %B %Y") | format(d, "%d %B %Y") | string(d, "%tdDD_Month_CCYY") |
 
 In R's own `format`, `digits` counts significant digits, not decimal places, and `nsmall` is the
 least number of decimals; here `digits:` is the number of decimal places, always. R writes the

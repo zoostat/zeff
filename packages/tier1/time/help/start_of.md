@@ -62,7 +62,7 @@ Write `start_of(d, month)`.
 | start_of(d, week) | lubridate::floor_date(d, "week", week_start = 1) | d - mod(dow(d) + 6, 7) |
 | start_of(t, hour) | lubridate::floor_date(t, "hour") | dhms(dofc(t), hh(t), 0, 0) |
 
-`floor_date` starts a week on Sunday unless `week_start = 1` is given; here a week always starts
+lubridate's `floor_date` starts a week on Sunday unless `week_start = 1` is given; here a week always starts
 on Monday. Stata's `mofd` gives a month number, not a date, which is why `dofm` turns it back;
 `start_of` gives the date at once. Base R's `cut(d, "month")` gives a factor of labels, not dates.
 
@@ -84,7 +84,7 @@ date, month, quarter, week, weekday, time_between
 > start_of(date("2026-10-16"), week)
 2026-10-12
 
-// The quarter and the year start on the first of January, April, July or October.
+// A quarter starts on the first of January, April, July or October.
 > start_of(date("2026-08-31"), quarter)
 2026-07-01
 
@@ -96,7 +96,7 @@ date, month, quarter, week, weekday, time_between
 > start_of(datetime("2026-10-16T09:30:07"), hour)
 2026-10-16T09:00:00
 
-// Midnight of the day, and of the first day of the year.
+// Midnight of the day.
 > start_of(datetime("2026-10-16T09:30:07"), day)
 2026-10-16T00:00:00
 
