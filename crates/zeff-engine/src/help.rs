@@ -50,7 +50,9 @@ fn package_line(registry: &Registry, name: &str) -> Option<String> {
 
 /// The text `zeff help <name>` prints, or the error (exit code 1) when nothing is called `name`.
 /// The words after `help` may also be `package <name>`, which lists a package whatever else has
-/// its name, and `<name> of a frame`, which asks for one of two functions of a name.
+/// its name, `<name> of a frame`, which asks for one of two functions of a name, `methods` and
+/// `method <name>` for the index of methods, and `language` and `language <name>` for the
+/// pages of the language; a word of the language that nothing else has opens its page.
 pub fn help_text(registry: &Registry, name: &str) -> Result<String, String> {
     let catalogue = registry.catalogue();
     let name = name.trim();
@@ -82,6 +84,28 @@ pub fn help_text(registry: &Registry, name: &str) -> Result<String, String> {
                 match did_you_mean(asked, names) {
                     Some(near) => message.push_str(&format!("; did you mean `{near}`?")),
                     None => message.push_str("; `zeff help methods` lists the methods"),
+                }
+                Err(message)
+            }
+        };
+    }
+    // The pages of the language, and one of them by its name (open decision #211, item 8).
+    if name == "language" || name.starts_with("language ") {
+        let pages = language_pages()?;
+        let Some(asked) = name.strip_prefix("language ") else {
+            return Ok(crate::language_pages::render_index(&pages));
+        };
+        let asked = asked.trim().trim_matches('"').trim();
+        return match crate::language_pages::find(&pages, asked)
+            .or_else(|| crate::language_pages::of_word(&pages, asked))
+        {
+            Some(page) => Ok(crate::language_pages::render(page, registry)),
+            None => {
+                let names: Vec<&str> = pages.iter().map(|p| p.name.as_str()).collect();
+                let mut message = format!("no page of the language is called `{asked}`");
+                match did_you_mean(asked, names) {
+                    Some(near) => message.push_str(&format!("; did you mean `{near}`?")),
+                    None => message.push_str("; `zeff help language` lists the pages"),
                 }
                 Err(message)
             }
@@ -222,6 +246,12 @@ pub fn help_text(registry: &Registry, name: &str) -> Result<String, String> {
         return Ok(format!("{rewrite}\n"));
     }
 
+    // A word of the language that no function has, as `for`, `let` or `NA`: its page.
+    let pages = language_pages()?;
+    if let Some(page) = crate::language_pages::of_word(&pages, name) {
+        return Ok(crate::language_pages::render(page, registry));
+    }
+
     let mut candidates: Vec<&str> = catalogue.rows().iter().map(|r| r.name.as_str()).collect();
     candidates.extend(packages.iter().copied());
     let mut message = format!("no function or package is called `{name}`");
@@ -232,6 +262,21 @@ pub fn help_text(registry: &Registry, name: &str) -> Result<String, String> {
         ),
     }
     Err(message)
+}
+
+/// The pages of the language, or the internal error a page that is not in shape is: a test
+/// holds every page to its shape, so a reader never meets it.
+fn language_pages() -> Result<Vec<crate::language_pages::LanguagePage>, String> {
+    crate::language_pages::index().map_err(|errors| {
+        format!(
+            "internal error: this is a bug in Zeff, not in your script: {}",
+            errors
+                .iter()
+                .map(ToString::to_string)
+                .collect::<Vec<_>>()
+                .join("; ")
+        )
+    })
 }
 
 /// What `zeff help package <name>` prints, and `zeff help <name>` for a package whose name is

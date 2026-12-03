@@ -7,7 +7,8 @@ use std::cell::RefCell;
 use std::sync::atomic::{AtomicBool, Ordering};
 use zeff_engine::control::Event;
 use zeff_web::{
-    Host, LARGEST_DEFAULT, default_budget, event_json, explain, explained_codes, method, methods,
+    Host, LARGEST_DEFAULT, default_budget, event_json, explain, explained_codes, language,
+    language_page, method, methods,
 };
 
 fn never() -> bool {
@@ -275,6 +276,44 @@ fn the_index_of_methods_and_a_method_are_given() {
     assert_eq!(
         method("no such method"),
         r#"{"type": "error", "message": "no method is called `no such method`"}"#
+    );
+}
+
+#[test]
+fn the_pages_of_the_language_and_one_of_them_are_given() {
+    // Open decision #211, item 8: the Help place lists the pages of the language and opens
+    // one by its name, its file name, the link a page carries or a word of the language.
+    let list = language();
+    assert!(!list.contains('\n'));
+    assert!(
+        list.starts_with(&format!(
+            r#"{{"type": "language", "version": "{}", "pages": [{{"name": "Values and types", "slug": "values-and-types", "summary": "What a script computes with: numbers, text, true and false, dates, and the types they have.", "words": ["true", "false", "Int", "Float", "Str", "Bool"]}}, "#,
+            zeff_engine::VERSION
+        )),
+        "{list}"
+    );
+    let page = language_page("Missing values");
+    assert!(!page.contains('\n'));
+    assert!(
+        page.starts_with(
+            r#"{"type": "language_page", "page": {"name": "Missing values", "slug": "missing-values", "summary": "One value, `NA`, for what is not known, and what every operation does when it meets it.", "about": ["#
+        ),
+        "{page}"
+    );
+    assert!(
+        page.contains(r#""warning[W0201]: 211 rows with NA in wage were skipped (line 6)""#),
+        "{page}"
+    );
+    assert!(
+        page.contains(r#""functions": [{"name": "is_missing", "summary": "True where x is NA"}, "#),
+        "{page}"
+    );
+    assert_eq!(language_page("missing-values"), page);
+    assert_eq!(language_page("zeff://language/missing-values"), page);
+    assert_eq!(language_page("NA"), page);
+    assert_eq!(
+        language_page("no such page"),
+        r#"{"type": "error", "message": "no page of the language is called `no such page`"}"#
     );
 }
 

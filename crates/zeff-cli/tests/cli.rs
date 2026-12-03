@@ -1072,6 +1072,40 @@ fn the_issue_templates_ask_for_what_a_report_needs() {
 }
 
 #[test]
+fn zeff_help_lists_the_pages_of_the_language_and_opens_one() {
+    // Open decision #211, item 8: the pages of the language, one by its name, quoted or not,
+    // and the page of a word of the language that no function has.
+    let dir = tempfile::tempdir().unwrap();
+    let list = zeff(dir.path(), &["help", "language"]);
+    assert_eq!(code(&list), 0, "{}", err(&list));
+    let text = out(&list);
+    assert!(
+        text.starts_with(&format!(
+            "The language · Zeff {} · ",
+            env!("CARGO_PKG_VERSION")
+        )),
+        "{text}"
+    );
+    assert!(text.contains("\n    Missing values "), "{text}");
+    let page = zeff(dir.path(), &["help", "language", "missing", "values"]);
+    assert_eq!(code(&page), 0, "{}", err(&page));
+    insta::assert_snapshot!("help_language", out(&page));
+    let quoted = zeff(dir.path(), &["help", "language", "Missing values"]);
+    assert_eq!(out(&quoted), out(&page));
+    // A word of the language: `zeff help NA`, and `zeff help let`.
+    assert_eq!(out(&zeff(dir.path(), &["help", "NA"])), out(&page));
+    assert!(
+        out(&zeff(dir.path(), &["help", "let"])).starts_with("Names and `let` — the language\n")
+    );
+    let none = zeff(dir.path(), &["help", "language", "zzz"]);
+    assert_eq!(code(&none), 1);
+    assert_eq!(
+        err(&none),
+        "error: no page of the language is called `zzz`; `zeff help language` lists the pages\n"
+    );
+}
+
+#[test]
 fn zeff_help_lists_the_methods_and_opens_one() {
     // Open decision #211, stage 2: the index of methods, and a method's page by its name,
     // quoted or not and in either case of its letters.

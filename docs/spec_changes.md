@@ -1465,3 +1465,7 @@ At step 43a of release 0.10.0. The paragraph said in the present tense that the 
 ## 4 December 2026 — zeff_open_decisions.md, new entry #315
 
 Raised at step 44a of release 0.10.0, where the index of methods of #211 (stage 2) is first built: #315, three things the owner's decision on the mockup leaves open (how the index is asked for on the command line; the parts of a method's page; where what 0.10.0 added is listed), each taken as recommended under the standing instruction and his to overturn. No normative text is changed here: the index is built from the entry of #211, and the paragraph the Engine Specification owes it is written when the index is complete.
+
+## 4 December 2026 — zeff_open_decisions.md, new entry #316
+
+Raised at step 44g of release 0.10.0, where the pages of the language of #211 (item 8) are first written: #316, three things the entry leaves open (how the pages are asked for on the command line; the parts of a page; which words of the language open one), each taken as recommended under the standing instruction and the owner's to overturn. No normative text is changed here: the paragraph the Engine Specification owes the index and these pages is written when the index is closed, at step 44h.

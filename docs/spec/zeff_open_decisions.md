@@ -342,6 +342,7 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 313 | Zemp Lite on larger screens: two places side by side, presentation mode, panes that give way, touch on a tablet, a place in its own window; each with Classic in Settings | Decided, as the mockup draws it: on a wide monitor a second place (Plots, Data or Help) beside the script, following the cursor; a presentation mode for a projector; side panes that fold on a small laptop; a long press, **Run line** and a key bar on a tablet; Pop out for Plots, Data and Help, the window following each run; Settings › Screen with **Mode: Adaptive | Classic** and the same switch for each of the five, Classic being the window as it is today; Adaptive by default; phones still out (#243) | decided 3 December 2026 by the owner ("Record and pass on after release of 0.12.0"; "Adaptive by default"); built after Zeff 0.12.0 is released, for Zemp Lite 1.0 |
 | 314 | `facet`: a plot parted by a variable with very many values | Recommended A: a plot parted into more than 200 panels is refused, with the variable, the number of its values and the remedy named (group the values first, with `bin` or `category`, or keep some of them with `where`), as `histogram` refuses more than a thousand bins. B: drawn, with a warning. C: as now, drawn whatever the number | open; raised 3 December 2026 at step 42d of 0.10.0; not taken, since no step of 0.10.0 depends on it; due 0.11.0 |
 | 315 | The index of methods (#211, stage 2): how it is asked for on the command line, the parts of a method's page, and where what 0.10.0 added is listed | Recommended A for each: `zeff help methods` lists the index and `zeff help method <name>` opens a method, `zeff help` alone still listing the commands; a page has a line, the call, a few sentences, one example with its output, what it uses, and R's and Stata's forms, with no "since" until an option's release is recorded somewhere; the methods of 0.10.0 go to the topics they belong to, with two new topics, **Causal graphs** and **Measurement scales** | open; raised 4 December 2026 at step 44a of 0.10.0; taken as recommended under the standing instruction, the owner's to overturn; deadline 0.10.0 |
+| 316 | The pages of the language (#211, item 8): how they are asked for on the command line, the parts of a page, and which words open one | Recommended A for each: `zeff help language` lists the pages and `zeff help language <name>` opens one, as `zeff help methods` and `zeff help method <name>` do; a page has a line, a few sentences, one example with its output, the rules worth knowing, R's and Stata's forms, and the functions it names; `zeff help <word>` opens the page of a word of the language that no function, package or dataset has (`let`, `NA`, `for`), looked for last | open; raised 4 December 2026 at step 44g of 0.10.0; taken as recommended under the standing instruction, the owner's to overturn; deadline 0.10.0 |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -6471,3 +6472,30 @@ Raised on 3 December 2026 at step 25 of release 0.10.0. Open decision #188 (opti
 
 *Recommendation.* A for each. Deadline: 0.10.0.
 
+### 316. The pages of the language: three things #211 leaves open
+
+Raised on 4 December 2026 at step 44g of release 0.10.0, where the pages of the language of #211 (item 8) are first written. The entry says what they are (a short page for each part of the language a script is written in, "as a method has", with a few sentences, a minimal example and its kept output) and that `zeff help` reads them too. Three things it does not settle, each taken as recommended under the standing instruction and the owner's to overturn.
+
+*1. How they are asked for on the command line.*
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. **`zeff help language` lists the pages; `zeff help language <name>` opens one**, quoted or not, in either case of its letters, the backticks of a name left out | The same two forms as the index of methods has (#315), so a reader learns one pattern; "the language" is the owner's own name for these pages | One word, `language`, for the list and for a page, where the methods have `methods` and `method` |
+| B. `zeff help topics` and `zeff help topic <name>` | Two words, as the methods have | "Topic" already names the areas of the index of methods |
+| C. No list on the command line; a page only by a word | Less to build | A reader cannot see what there is |
+
+*2. The parts of a page.* A method's page has a line, the call, a few sentences, an example, what it uses, and R's and Stata's forms. A part of the language has no one call, and what a reader most needs of it is its rules: that places are counted from 1, that a comparison with `NA` is `NA`, that `^` binds tighter than a minus sign.
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. **A line; What it is; one example with its output; Rules worth knowing, a short list; Coming from R or Stata; the functions the page names, each with the line of its own page** | The rules are what a reader from R or Stata trips over, and a list is read at a glance; the functions make the page a way to the pages of `type_of`, `is_missing`, `map` and the rest, which the closing of the index (step 44h) counts on | One part more than a method's page |
+| B. Exactly the parts of a method's page, the rules written into the sentences | One form for both kinds | The rules are lost in prose; there is no call to show |
+
+*3. Which words open a page.* The entry notes that `zeff help for` finds nothing.
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. **Each page lists the words of the language it is found by** (`let`; `NA` and `Inf`; `for` and `in`; `&&`), and `zeff help <word>` opens that page when no function, package or dataset has the word; a test refuses a word that one of them has | `zeff help for` answers; a function's page is never hidden, since the words are looked for last | A word is found only as it is written, `NA` and not `na` |
+| B. Only `zeff help language <name>` | Nothing new in what `zeff help <name>` means | `zeff help for` still finds nothing, which the entry names as the fault |
+
+*Recommendation.* A for each. Deadline: 0.10.0.

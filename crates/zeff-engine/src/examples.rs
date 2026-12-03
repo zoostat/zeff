@@ -327,6 +327,43 @@ pub fn run_method_examples(
     failures
 }
 
+/// Runs the example of every page of the language in the fixture project and compares what
+/// it prints with what the page says, as [`run_method_examples`] does for the methods. A
+/// failure names the page by its file name, with `language` where a function's has its package.
+pub fn run_language_examples(
+    pages: &[crate::language_pages::LanguagePage],
+    registry: &Registry,
+) -> Vec<ExampleFailure> {
+    let (fs, project) = fixture_project();
+    let options = RunOptions::default();
+    let mut failures = Vec::new();
+    for page in pages {
+        let example = std::slice::from_ref(&page.example);
+        let found = run_page(
+            &fs,
+            &project,
+            &[],
+            example,
+            &options,
+            registry,
+            crate::registry::bodies(),
+            crate::registry::zeff_bodies(),
+        );
+        let found = found.into_iter().next().unwrap_or_default();
+        if found != page.example.output {
+            failures.push(ExampleFailure {
+                package: "language".to_string(),
+                function: page.slug.clone(),
+                example: 1,
+                code: page.example.code.clone(),
+                expected: page.example.output.clone(),
+                found,
+            });
+        }
+    }
+    failures
+}
+
 /// A `= help:` or `= note:` line of a diagnostic with the indentation a page writes it with,
 /// two spaces. The engine indents such a line by the width of the excerpt's gutter, which grows
 /// with the line number of the statement, and a page's common mistake must not depend on where

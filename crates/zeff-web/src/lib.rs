@@ -156,6 +156,47 @@ pub fn method(name: &str) -> String {
     }
 }
 
+/// The pages of the language (open decision #211, item 8): a line of JSON of type `language`,
+/// the engine's version and the pages in their order, each by name, file name, one line and
+/// the words of the language it is found by.
+pub fn language() -> String {
+    match zeff_engine::language_pages::index() {
+        Ok(pages) => zeff_engine::language_pages::index_json(&pages),
+        Err(errors) => format!(
+            "{{\"type\": \"error\", \"message\": {}}}",
+            json_string(
+                &errors
+                    .iter()
+                    .map(ToString::to_string)
+                    .collect::<Vec<_>>()
+                    .join("; ")
+            )
+        ),
+    }
+}
+
+/// One page of the language, by its name, its file name, the link a page carries or a word of
+/// the language it is found by (`for`, `NA`): a line of JSON of type `language_page` whose
+/// `page` holds every part of the page (the sentences, the example and what the engine printed
+/// for it, the rules, how R and Stata write the same, and the functions it names), or of type
+/// `error`.
+pub fn language_page(name: &str) -> String {
+    let asked = name.strip_prefix("zeff://language/").unwrap_or(name);
+    let found = zeff_engine::language_pages::index().ok().and_then(|pages| {
+        let registry = zeff_engine::registry::registry().ok()?;
+        zeff_engine::language_pages::find(&pages, asked)
+            .or_else(|| zeff_engine::language_pages::of_word(&pages, asked))
+            .map(|page| zeff_engine::language_pages::json(page, registry))
+    });
+    match found {
+        Some(page) => format!("{{\"type\": \"language_page\", \"page\": {page}}}"),
+        None => format!(
+            "{{\"type\": \"error\", \"message\": {}}}",
+            json_string(&format!("no page of the language is called `{name}`"))
+        ),
+    }
+}
+
 /// A project in memory, and the runs made in it.
 pub struct Host {
     fs: MemoryFileSystem,

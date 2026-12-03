@@ -1,0 +1,20 @@
+---
+source: crates/zeff-engine/tests/language_pages.rs
+expression: printed
+---
+The language · Zeff VERSION · 6 pages
+
+    Values and types              What a script computes with: numbers, text, true and false,
+                                  dates, and the types they have.
+    Missing values                One value, `NA`, for what is not known, and what every operation
+                                  does when it meets it.
+    Names and `let`               A value given a name with `let`, and the rules for what a name
+                                  may be.
+    Operators                     Arithmetic, comparison and logic, in the order they bind, on
+                                  single values and on whole columns.
+    Text and dates                Text in double quotes, calendar days as a type of their own, and
+                                  the functions for both.
+    Lists, records and mappings   Several values held together: in order, by name, or as pairs of a
+                                  key and a value.
+
+`zeff help language "<name>"` opens a page: its example and what the engine printed.

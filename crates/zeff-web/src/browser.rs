@@ -151,3 +151,16 @@ pub fn methods() -> String {
 pub fn method(name: &str) -> String {
     crate::method(name)
 }
+
+/// The pages of the language, as a line of JSON of type `language`.
+#[wasm_bindgen]
+pub fn language() -> String {
+    crate::language()
+}
+
+/// One page of the language by its name, its file name or a word it is found by, as a line of
+/// JSON of type `language_page`, or of type `error` for a name no page has.
+#[wasm_bindgen]
+pub fn language_page(name: &str) -> String {
+    crate::language_page(name)
+}

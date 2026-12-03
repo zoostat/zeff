@@ -1,0 +1,8 @@
+# The pages of the language, in the order `zeff help language` lists them (open decision #211,
+# item 8): the name of a page's file without `.md`, a bar, and the page's name.
+values-and-types | Values and types
+missing-values | Missing values
+names-and-let | Names and `let`
+operators | Operators
+text-and-dates | Text and dates
+lists-records-and-mappings | Lists, records and mappings

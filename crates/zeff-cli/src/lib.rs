@@ -42,7 +42,9 @@ Commands:
                     explain a code such as Z0101; `help package <name>` lists a package
                     whose name is also a function's, and `help <name> of a frame` asks
                     for one of two functions of a name; `help methods` lists what Zeff
-                    does by topic, and `help method <name>` opens one with its example
+                    does by topic, and `help method <name>` opens one with its example;
+                    `help language` lists the pages of the language itself, `help language
+                    <name>` opens one, and `help let` or `help NA` the page of that word
   explain [code]    explain the code of an error or a warning, such as Z0402: its meaning,
                     its common causes, an example and the fix; without a code, list the
                     codes by family
@@ -585,9 +587,13 @@ pub fn run(
         // `zeff help package plot` lists a package whatever else has its name,
         // `zeff help histogram of a frame` asks for one of two functions of a name (open
         // decisions #215 and #216), and `zeff help method clustered standard errors` opens a
-        // method of the index (#211), quoted or not: the words are given to the help as one.
+        // method of the index (#211) and `zeff help language missing values` a page of the
+        // language, quoted or not: the words are given to the help as one.
         ["help", first, rest @ ..]
-            if *first == "package" || *first == "method" || rest.first() == Some(&"of") =>
+            if *first == "package"
+                || *first == "method"
+                || *first == "language"
+                || rest.first() == Some(&"of") =>
         {
             let asked = std::iter::once(*first)
                 .chain(rest.iter().copied())

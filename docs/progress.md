@@ -148,7 +148,9 @@ Step 44f `[function]` (4 December 2026): eight method pages, five of Tables of r
 
 Step 44l `[function]` (4 December 2026): the eight method pages of Data management. Every topic the owner drew is written, with the two new ones of #315: the index holds 94 methods in 17 topics.
 
-**Next.** Step 44g `[engine]`: the eighteen pages of the language (#211, item 8), in the form of a method's page and read by `zeff help` too; then 44h, the closing of the index.
+Step 44g `[engine]` (4 December 2026): the pages of the language (#211, item 8), their machinery and the first six of eighteen: values and types; missing values; names and `let`; operators; text and dates; lists, records and mappings. `zeff help language` lists them, `zeff help language <name>` opens one, and `zeff help let` or `zeff help NA` the page of that word; the web interface is given both as JSON. A page has a line, a few sentences, one example with the engine's output, the rules worth knowing, R's and Stata's forms, and the functions it names (#316, taken as recommended, the owner's to overturn). The step is split: 44m and 44n are six pages each.
+
+**Next.** Step 44m `[function]`: six more pages of the language (frames and variables; categories and labels; `if`, `else` and `case`; `for` loops; functions with `fn`; `map`, `filter` and `reduce`); then 44n, the last six, and 44h, the closing of the index.
 
 **For the owner, from step 22a.** The look of a causal graph follows the mock-up you saw on 18 November: the exposure filled blue, the outcome filled dark, a latent variable a dashed ellipse. A diagram that fits the page is not enlarged to fill it. Both are yours to change.
 

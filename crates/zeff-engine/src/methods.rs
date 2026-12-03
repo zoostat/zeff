@@ -448,12 +448,12 @@ pub fn count(topics: &[Topic]) -> usize {
     topics.iter().map(|t| t.methods.len()).sum()
 }
 
-fn counted(n: usize, one: &str, many: &str) -> String {
+pub(crate) fn counted(n: usize, one: &str, many: &str) -> String {
     format!("{n} {}", if n == 1 { one } else { many })
 }
 
 /// Text wrapped to a page of 100 characters, every line after `indent`.
-fn wrapped(text: &str, indent: &str) -> String {
+pub(crate) fn wrapped(text: &str, indent: &str) -> String {
     let mut out = String::new();
     let mut line = indent.to_string();
     for word in text.split_whitespace() {
@@ -590,7 +590,7 @@ pub fn render(topic: &Topic, method: &Method, registry: &Registry) -> String {
     out
 }
 
-fn list(items: &[String]) -> String {
+pub(crate) fn list(items: &[String]) -> String {
     items
         .iter()
         .map(|item| json_string(item))

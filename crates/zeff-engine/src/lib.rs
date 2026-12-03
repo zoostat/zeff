@@ -17,6 +17,9 @@ pub mod help;
 pub mod interpreter;
 pub mod known_issues;
 pub mod language;
+#[doc(hidden)]
+pub mod language_page_list;
+pub mod language_pages;
 pub mod liveness;
 pub mod manifest;
 #[doc(hidden)]
