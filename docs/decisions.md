@@ -8886,3 +8886,13 @@ Both were found while functions were being written in Zeff, recorded in the regi
 
 **Reason.** Open decision #219; catalogue row 165; the checklist of 0.10.0, step 39.
 
+## 3 December 2026: release 0.10.0, step 40a — the twelve pages of `results` that read a fit
+
+**Split.** Step 40 (the 23 pages of `results`) is taken in the three parts the checklist names, 40a to 40c, each struck and committed by itself.
+
+**What was done.** `summary`, `estimates`, `std_errors`, `p_values`, `ci`, `n_obs`, `coef`, `vcov`, `fit_measures`, `predict`, `residuals` and `fitted` brought to the contract of 0.8.0 by the method of step 22a of that release: In brief; Missing values; a common mistake that the engine refuses, with its real message; the table of R and Stata; Related tasks; every example captioned and on the shipped wages, every option written by name in some example, the outputs filled from what the engine prints. Their twelve lines are struck from `unrevised.txt`, which holds 53. The specification of the pages is `~/dev/handbook/help-revision-tools/pages_r.py`.
+
+**Said of R and Stata only what is certain** (the own-words rule and #216 part 2). Three places where a difference is stated because a reader would otherwise be misled: R's `residuals` of a `glm` gives deviance residuals by default and Zeff the response residual; R's `predict` of a `glm` gives the linear predictor by default and Zeff the probability; Stata computes the Pearson and deviance residuals of a logit by pattern of the regressors. Where a Stata form depends on how a category is numbered, the page says so and gives no number.
+
+**Reason.** Open decision #103 (option A: the old pages revised by 0.10.0); the checklist of 0.10.0, block H.
+

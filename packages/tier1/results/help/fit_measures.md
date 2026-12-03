@@ -3,6 +3,11 @@
 ## Summary
 Fit statistics of a model
 
+## In brief
+- `m.fit_measures()`: the measures of fit of a model as a record: the log-likelihood, AIC, BIC and, for a regression, R² and its adjusted form.
+- `m.fit_measures().aic`: one of them, as a number.
+- A `glm` fit has its deviance and McFadden's R² in place of R².
+
 ## Description
 Gives the fit measures of a fitted model as a record: the Gaussian log-likelihood, AIC and BIC
 (which count the variance as a parameter, as R's `AIC` and `BIC` do), R² and adjusted R² (`NA`
@@ -21,6 +26,9 @@ A `Record`. For a regression, the fields `log_likelihood`, `aic`, `bic`, `r_squa
 `adjusted`; for a `glm` fit, `log_likelihood`, `aic`, `bic`, `deviance`, `null_deviance` and
 `r_squared_mcfadden`.
 
+## Missing values
+A measure a model does not have is `NA`: R² where the outcome does not vary, and the likelihood measures under sampling weights, where the likelihood is no likelihood of the sample.
+
 ## Details
 The log-likelihood is the Gaussian one at the least-squares estimates, −(N/2)(log 2π + 1 + log(RSS/N)),
 with N the observations used; AIC is −2ℓ + 2(k + 1) and BIC is −2ℓ + ln(N)(k + 1), with k the
@@ -34,6 +42,30 @@ of the model with the intercept alone; McFadden's R² is one less the ratio of t
 log-likelihood to the null model's. Under sampling weights the likelihood is a
 pseudo-likelihood, and these measures compare no models.
 
+## A common mistake
+Asking for a measure by another program's name. The record has its own names:
+
+> let m = dataset(wages).reg(log(wage) ~ educ + exper + female)
+> m.fit_measures().r2
+error[Z0209]: the record has no field `r2`
+
+R² is `m.fit_measures().r_squared`; the error lists the names the record has.
+
+## Coming from R or Stata
+| m.fit_measures() | logLik(m), AIC(m), BIC(m), summary(m)$r.squared | estat ic, with e(r2) and e(r2_a) |
+| m.fit_measures().aic | AIC(m) | estat ic, then r(S) |
+| g.fit_measures() | logLik(g), AIC(g), deviance(g) | estat ic, with e(ll) and e(r2_p) |
+
+R counts the error variance among the parameters of an `lm` in its AIC and BIC, and Stata
+does not, so the two differ by a constant for one model; the differences between models,
+which are what the criteria are for, agree.
+
+## Related tasks
+- To compare two nested models by a test, use `compare`.
+- To print the measures under the table of a fit, use `summary`.
+- To get R² with its within form after fixed effects, use `r_squared`.
+- To set the measures of several fits side by side, use `report`.
+
 ## References
 akaike1974
 schwarz1978
@@ -42,6 +74,7 @@ schwarz1978
 summary, r_squared, estimates
 
 ## Examples
+// The measures of a regression.
 > let m = dataset(wages).reg(log(wage) ~ educ + exper + female)
 > m.fit_measures()
 log_likelihood: -10563.8
@@ -49,8 +82,12 @@ aic: 21137.5
 bic: 21176.5
 r_squared: 0.202792
 adjusted: 0.20266
+
+// One of them, as a number.
 > m.fit_measures().aic
 21137.5
+
+// The measures of a logit: a deviance and McFadden's R².
 > let g = dataset(wages).glm(union ~ educ + exper + female, family: binomial)
 > g.fit_measures()
 log_likelihood: -11415.1

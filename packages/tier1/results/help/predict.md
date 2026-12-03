@@ -3,6 +3,11 @@
 ## Summary
 Predictions of a model on new data
 
+## In brief
+- `m.predict(newdata: new)`: the model's prediction for each row of another frame.
+- `type: link` gives the linear predictor of a `glm` in place of the probability.
+- A row with `NA` in a variable of the model, or a level the fit never saw, predicts `NA`.
+
 ## Description
 Gives the model's prediction for each row of `newdata:` as a column of its length. The model
 matrix is rebuilt on the new frame from the fit's formula with the fit's own category levels and
@@ -23,6 +28,9 @@ new data in R and Stata's `predict`. For a `glm` fit the prediction is a probabi
 ## Value
 A `Column<Float>` of the frame's length.
 
+## Missing values
+A row of `newdata` with `NA` in a variable of the model predicts `NA`. So does a row whose level of a category the fit never saw, with a warning (W0207).
+
 ## Details
 Each prediction is the row of the new design times the coefficients, x′β, with the design built
 by the rules of section 7.2 of the Language Reference on the new frame and the fit's category
@@ -31,6 +39,30 @@ a model fitted by maximum likelihood that is the linear predictor, `type: link`;
 the link's mean of it, 1/(1 + e^−η) under the logit link and Φ(η) under the probit. No standard
 error of prediction is given at this release.
 
+## A common mistake
+Leaving out the frame to predict for:
+
+> let m = dataset(wages).reg(log(wage) ~ educ + exper + female)
+> m.predict()
+error[Z0406]: `predict` needs `newdata:`, the frame to predict for
+  = help: `fitted()` gives the predictions for the rows the fit used
+
+For the rows the fit used, `m.fitted()` gives the predictions; for other rows, give them as `newdata:`.
+
+## Coming from R or Stata
+| m.predict(newdata: new) | predict(m, newdata = new) | predict yhat, on the data in memory |
+| g.predict(newdata: new) | predict(g, newdata = new, type = "response") | predict p |
+| g.predict(newdata: new, type: link) | predict(g, newdata = new) | predict xb, xb |
+
+R's `predict` of a `glm` gives the linear predictor unless `type = "response"` is written;
+here and in Stata the probability is the default.
+
+## Related tasks
+- To get the predictions for the rows the fit used, use `fitted`.
+- To get the average effect of a regressor on the prediction, use `margins`.
+- To measure how well predicted probabilities rank the rows, use `curve`.
+- To check predicted probabilities against what happened, use `calibration`.
+
 ## References
 davidson2004, chapter 3
 
@@ -38,17 +70,29 @@ davidson2004, chapter 3
 fitted, residuals, coef
 
 ## Examples
+// The predicted log wage of two people.
 > let m = dataset(wages).reg(log(wage) ~ educ + exper + female)
-> m.predict(newdata: frame(educ = [12, 16], exper = [5, 10], female = [0, 1]))
+> let new = frame(educ = [12, 16], exper = [5, 10], female = [0, 1])
+> m.predict(newdata: new)
 Column<Float> · 2 values
 2.92202
 3.20323
+
+// The predicted probability of union membership for the same two.
 > let g = dataset(wages).glm(union ~ educ + exper + female, family: binomial)
-> g.predict(newdata: frame(educ = [12, 16], exper = [5, 20], female = [0, 1]))
+> g.predict(newdata: new)
 Column<Float> · 2 values
 0.253911
-0.353629
-> g.predict(newdata: frame(educ = [12, 16], exper = [5, 20], female = [0, 1]), type: link)
+0.293154
+
+// Their log-odds, with `type: link`.
+> g.predict(newdata: new, type: link)
 Column<Float> · 2 values
 -1.07786
--0.603124
+-0.880114
+
+// The default written out: the mean of the outcome.
+> m.predict(newdata: new, type: response)
+Column<Float> · 2 values
+2.92202
+3.20323

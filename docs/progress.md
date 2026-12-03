@@ -126,7 +126,9 @@ Step 39 `[function]` (3 December 2026): named values written for a paper (#219 A
 
 **For the owner, from step 39.** A number is written as the engine prints it, six significant digits; to fix the decimals a paper shows, round it in the script before naming it (`round(m, 2)`). A whole number is written without a comma for thousands (`18412`), as Typst needs a number to be. The workflow `typst-trial` on GitHub is started by hand; its measured line will have changed, since its document gained a sentence.
 
-**Next.** Step 40 `[function]`: the 23 pages of `results` revised, in three parts (block H).
+Step 40a `[function]` (3 December 2026): the twelve pages of `results` that read a fit (`summary`, `estimates`, `std_errors`, `p_values`, `ci`, `n_obs`, `coef`, `vcov`, `fit_measures`, `predict`, `residuals`, `fitted`) revised to the contract of 0.8.0 and struck from the list, which holds 53. Step 40 is split into 40a, 40b and 40c in the checklist.
+
+**Next.** Step 40b `[function]`: the six pages of the tests' readers (`statistic`, `df`, `effect_size`, `h0`, `h1`, `alternative`).
 
 **For the owner, from step 22a.** The look of a causal graph follows the mock-up you saw on 18 November: the exposure filled blue, the outcome filled dark, a latent variable a dashed ellipse. A diagram that fits the page is not enlarged to fill it. Both are yours to change.
 

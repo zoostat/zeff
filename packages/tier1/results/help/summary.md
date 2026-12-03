@@ -3,6 +3,12 @@
 ## Summary
 The printed summary of a result as a table
 
+## In brief
+- `m.summary()`: the table a fit prints, as a value that can be exported or put in a report.
+- `standardized: true` adds the standardized coefficients of a regression.
+- `fit_measures: true` adds the line of fit measures under the table.
+- `exponentiate: true` gives the odds ratios of a `glm` fit with a logit link.
+
 ## Description
 Gives the summary a result prints, as a `Table` that can be exported: for a fitted model the
 title, the lines on the rows used and the standard errors, the table of estimates and the fit
@@ -36,11 +42,53 @@ Like Stata's `logit, or`, and R's `exp(coef(m))` with `exp(confint.default(m))`.
 ## Value
 A `Table`.
 
+## Missing values
+The table is of the rows the fit used; the line under it says how many rows were dropped for `NA` in a variable of the model.
+
+## A common mistake
+Asking for odds ratios of a regression by least squares. Its coefficients are differences in the outcome, not logarithms of a ratio:
+
+> dataset(wages).reg(log(wage) ~ educ).summary(exponentiate: true)
+error[Z0401]: `exponentiate:` is for a `glm` fit with a logit link: the coefficients of `reg` are differences in the outcome, not logarithms of a ratio
+  = help: where the outcome is in logs, one coefficient is exponentiated by hand: `exp(fit.coef(x))`
+
+Where the outcome is in logs, one coefficient is exponentiated by hand: `exp(m.coef(educ))`.
+
+## Coming from R or Stata
+| m.summary() | summary(m) | regress y x, or estimates replay |
+| m.summary(standardized: true) | summary(lm(scale(y) ~ scale(x))) | regress y x, beta |
+| m.summary(fit_measures: true) | AIC(m), BIC(m), logLik(m) | estat ic |
+| g.summary(exponentiate: true) | exp(coef(g)), exp(confint.default(g)) | logit y x, or |
+
+R's `summary` of an `lm` prints the residual quantiles and the F statistic with the table;
+here the table has the estimates and their intervals, and the measures come when asked for.
+
+## Related tasks
+- To get the estimates as a frame, to compute with them, use `estimates`.
+- To set several fits side by side, use `report`.
+- To write the table to a file, use `export`.
+- To get the fit measures as numbers, use `fit_measures`.
+
 ## See also
 estimates, export, reg
 
 ## Examples
+// The summary of a regression, as the fit prints it.
 > let m = dataset(wages).reg(log(wage) ~ educ + exper + female)
+> m.summary()
+reg · log(wage) ~ educ + exper + female
+N = 18,179 (233 rows dropped for NA in model variables)
+standard errors: classical
+
+  term          estimate   std.error   t value   p value   95% CI
+  (intercept)     1.8998      0.0221     86.05    <0.001   [1.8565, 1.9431]
+  educ            0.0760      0.0014     55.69    <0.001   [0.0733, 0.0787]
+  exper           0.0220      0.0005     48.78    <0.001   [0.0211, 0.0229]
+  female         -0.1329      0.0064    -20.69    <0.001   [-0.1455, -0.1203]
+
+R² 0.203 · adjusted R² 0.203
+
+// With the standardized coefficients and the line of fit measures.
 > m.summary(standardized: true, fit_measures: true)
 reg · log(wage) ~ educ + exper + female
 N = 18,179 (233 rows dropped for NA in model variables)
@@ -55,8 +103,9 @@ standard errors: classical
 R² 0.203 · adjusted R² 0.203
 log-likelihood -10,563.8 · AIC 21,137.5 · BIC 21,176.5
 
-// The odds ratios of a logit: each year of schooling multiplies the odds of union membership by the ratio in its row.
-> dataset(wages).glm(union ~ educ + exper + female, family: binomial).summary(exponentiate: true)
+// The odds ratios of a logit of union membership.
+> let g = dataset(wages).glm(union ~ educ + exper + female, family: binomial)
+> g.summary(exponentiate: true)
 glm · union ~ educ + exper + female · binomial, logit
 N = 18,390 (22 rows dropped for NA in model variables)
 standard errors: classical
