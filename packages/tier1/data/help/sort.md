@@ -36,7 +36,7 @@ Write `dataset(firms).sort(size, desc: true)`.
 | d.sort(wage, desc: true) | d[order(-d$wage), ], or dplyr::arrange(d, desc(wage)) | gsort -wage |
 | d.sort([region, wage]) | d[order(d$region, d$wage), ] | sort region wage |
 
-R's `order` and `arrange` put `NA` last, as here. Stata takes a missing value as the largest,
+R's `order` and dplyr's `arrange` put `NA` last, as here. Stata takes a missing value as the largest,
 so `sort` puts it last and `gsort -wage` puts it first; here it is last both ways. Stata's
 `sort` may reorder rows that are equal on the keys unless `stable` is given; this sort always
 keeps them as they stood.

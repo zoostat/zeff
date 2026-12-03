@@ -84,7 +84,7 @@ Write `to(bin(wage, n: 3), Int) * 2`.
 | bin(x, breaks: [0, 10, 20]) | cut(x, c(0, 10, 20)) | none built in |
 | bin(x, breaks: [0, 10, 20], closed: left) | cut(x, c(0, 10, 20), right = FALSE) | egen g = cut(x), at(0 10 20) |
 
-Stata's `xtile` takes its cut points from `pctile`, whose rule is definition 2 of the nine, so
+Stata's `xtile` takes its cut points from its `pctile`, whose rule is definition 2 of the nine, so
 `bin(x, n: 4, type: 2)` gives its groups. `quantile_group(x, n: 4)` of releases 0.6.0 and
 0.7.0 is `to(bin(x, n: 4), Int)`.
 

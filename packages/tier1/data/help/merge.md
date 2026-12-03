@@ -73,7 +73,7 @@ Make it a key when it means the same in both, `on: [firm, industry]`, or keep bo
 | a.merge(b, on: id, join: anti) | a[!(a$id %in% b$id), ], or dplyr::anti_join(a, b, by = "id", na_matches = "never") | merge m:1 id using b, keep(master) keepusing(id) nogenerate |
 
 R's `merge` keeps the matched rows alone unless `all.x` or `all` is given, and sorts the result
-by the key; here, as in `left_join`, every left row is kept in its order unless `join:` says
+by the key; here, as in dplyr's `left_join`, every left row is kept in its order unless `join:` says
 otherwise. dplyr matches a key that is `NA` with another that is `NA`; here `NA` matches nothing.
 Stata's `merge` asks for the relation (`1:1`, `m:1`, `1:m`) and adds the variable `_merge`;
 here the relation is checked when given, and the note counts the matched and unmatched rows.

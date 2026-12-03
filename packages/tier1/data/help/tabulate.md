@@ -46,7 +46,7 @@ at 1.1).
 
 ## A common mistake
 Asking for row percentages of one variable. A one-way table already shows each value's share of
-all rows, so `percent:` is refused there, and the message gives the two ways out:
+all rows, so `percent: row` and `percent: col` are refused there, and the message gives the two ways out:
 
 > wages.tabulate(industry, percent: row)
 error[Z0401]: `percent: row` and `percent: col` need two variables; one variable's table always shows the percentage of all rows

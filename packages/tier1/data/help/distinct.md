@@ -51,7 +51,7 @@ dplyr's `distinct(d, firm)` keeps the variable named and drops the others unless
 duplicates, unique, n_distinct, sort, drop_missing
 
 ## Examples
-// One row for each worker of the shipped wages: the first of each is kept, with every column.
+// One row for each worker of the shipped wages: 3,911 of them.
 > let wages = dataset(wages)
 > wages.distinct(worker).n_rows()
 3911

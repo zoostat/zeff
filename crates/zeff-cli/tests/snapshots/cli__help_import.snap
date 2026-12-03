@@ -120,10 +120,10 @@ COMING FROM R OR STATA
     R's `read.csv` reads a column of numbers that holds one stray word as text, the whole column, and says
     nothing; Stata's `import delimited` makes it a string variable. Here the type guessed from the first
     1,000 rows is kept to, and a later value that does not fit stops the import and names the row, so a
-    stray code is found on the day the file is read. `read.csv` starts from the working directory, which
-    `setwd` moves; here a path always starts at the project folder, so a script reads the same file from
-    wherever it is run. Stata replaces the dataset in memory, which is why it asks for `clear`; here the
-    frame is a value, bound to a name with `let`.
+    stray code is found on the day the file is read. In R, `read.csv` starts from the working directory,
+    which `setwd` moves; here a path always starts at the project folder, so a script reads the same file
+    from wherever it is run. Stata replaces the dataset in memory, which is why it asks for `clear`; here
+    the frame is a value, bound to a name with `let`.
 
 RELATED TASKS
     - To write a frame to a file, use `save`.

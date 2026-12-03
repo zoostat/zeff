@@ -83,7 +83,8 @@ Write `row([q1, q2], stat: mean)`.
 | row([a..c], stat: mean, min_valid: 2) | none built in | none built in |
 | row([a, b, c], stat: n_missing) | rowSums(is.na(d[c("a", "b", "c")])) | egen k = rowmiss(a b c) |
 
-`rowSums(na.rm = TRUE)` and `rowtotal()` without `missing` give 0 for a row with no value.
+R's `rowSums(na.rm = TRUE)` and Stata's `rowtotal()` without `missing` give 0 for a row with no
+value.
 Stata's `egen rownonmiss()`, the number of values present, is the number of variables less
 `row(vars, stat: n_missing)`; Stata counts an empty text as missing, and here, as in R, it is
 a value.

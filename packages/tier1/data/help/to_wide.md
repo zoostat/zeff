@@ -46,8 +46,8 @@ Give the id that has one row for each name, `id: worker`, or summarise first: `a
 | d.to_wide(values_from: sales, id: firm, names_from: year) | tidyr::pivot_wider(d, id_cols = firm, names_from = year, values_from = sales, names_prefix = "sales_") | reshape wide sales, i(firm) j(year) |
 
 Stata names the new variables `sales2010`; here, and in tidyr with the prefix, they are
-`sales_2010`. Where two rows share an id and a name, `pivot_wider` puts both values into one
-cell as a list and warns; here that is refused, and the message names the first such pair.
+`sales_2010`. Where two rows share an id and a name, tidyr's `pivot_wider` puts both values into
+one cell as a list and warns; here that is refused, and the message names the first such pair.
 
 ## Related tasks
 - For the other direction, columns into rows, use `to_long`.

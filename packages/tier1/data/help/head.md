@@ -79,6 +79,6 @@ frame · 3 rows × 4 variables
   2    222   Services          39   1967-05-29
   3    235   Services          39   1950-01-17
 
-// No rows, with the variables kept.
+// With `n: 0` no row is kept.
 > dataset(firms).head(n: 0).n_rows()
 0

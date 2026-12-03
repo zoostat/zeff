@@ -42,7 +42,7 @@ Name the key: `dataset(wages).duplicates([worker, year])` shows whether any work
 | d.duplicates(firm) | subset(as.data.frame(table(firm = d$firm)), Freq > 1) | duplicates report firm |
 
 Stata's `duplicates report` counts how many observations have each number of copies; this table
-lists the repeated values themselves, as `duplicates examples` does. R's `duplicated` marks the
+lists the repeated values themselves, as its `duplicates examples` does. R's `duplicated` marks the
 second and later copies of each value and not the first.
 
 ## Related tasks

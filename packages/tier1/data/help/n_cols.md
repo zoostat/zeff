@@ -19,7 +19,7 @@ A variable is counted whatever it holds, one of nothing but `NA` included.
 ## Coming from R or Stata
 | d.n_cols() | ncol(d) | display c(k) |
 
-Stata keeps the number of variables in memory as `c(k)`, and `describe` prints it.
+Stata keeps the number of variables in memory as `c(k)`, and its `describe` prints it.
 
 ## Related tasks
 - For the number of rows, use `n_rows`.

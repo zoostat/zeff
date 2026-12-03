@@ -9037,3 +9037,21 @@ Both were found while functions were being written in Zeff, recorded in the regi
 **What was found in `core`: eight pages of 68.** (1) `n_missing`: the wrong call of the common mistake used a column that holds only `NA`, so the engine stopped at Z0219 (a column of unknown type) and the page showed that, under a sentence that describes Z0401. The call now has a value in each column and the page shows Z0401 with its remedy, which is what the sentence says. (2) `len`: Stata's `strlen` and `ustrlen` named with Stata; two captions set right, since the count and its warning are printed under the second example and not the first. (3) `max` and `min`: R's `pmax` and `pmin` named with R. (4) `seq`: the count of values was written with `trunc`, which is R's and Stata's name; Zeff's is `truncate`. (5) `to`: the format codes are said to be those of the C library's `strftime`. (6) `expm1`: a sentence that did not parse. (7) `beta`: the page said Stata has `lnbeta()`; that could not be made certain, and the sentence now points at the form in the page's own table, built from Stata's `lngamma()`.
 
 **Reason.** Open decisions #103 and #216; the checklist of 0.10.0, block H.
+
+## 4 December 2026: release 0.10.0, step 43d — the read of the pages of `data`
+
+**What was found: nineteen pages of 48**, each finding of the helper's read checked against the page, and against the engine where it said what the engine does.
+
+*Another program's function without its program (ten pages).* `add` (dplyr's `mutate`, Stata's `egen`), `append` (dplyr's `bind_rows`), `import` (R's `read.csv` and `setwd`), `merge` (dplyr's `left_join`), `row` (R's `rowSums`, Stata's `rowtotal`), `to_wide` (tidyr's `pivot_wider`), `where` (R's `subset`, dplyr's `filter`: "In R" named the wrong owner of `filter`, which in base R is another function), `sort` (dplyr's `arrange`), and "its" added where a Stata command shares a name with a function of Zeff's (`n_cols`, `duplicates`, `bin`).
+
+*A statement the engine contradicts (three pages).* `tabulate`: the mistake's sentence said `percent:` is refused for one variable; `percent: total` is accepted there (run), and only `row` and `col` are refused, as the message under it says. `max` and `min`: each said of a variable of dates that it gives "the first and the last day"; each gives one of them.
+
+*Captions and examples (five pages).* `save`: the example of `codes: true` saved the sleep data, which have no category, so the file was the same with the option as without; it now saves the firms, whose industry is written as the position of its level (run: `Agriculture` is `1`). `fill_missing`: the example of `by:` gave the same result with `by:` as without; its frame now has a group whose first row has nothing above it in its group, and that row stays `NA`. `head`, `distinct`: captions that promised more than the count printed. `row_number`: the mistake had no sentence saying what to write instead.
+
+*One sentence that tripped.* `where`: "In Zeff and is `&&` and or is `||`" now has its two words in quotation marks.
+
+**A stored output renewed.** The command line's stored page of `zeff help import` carries the sentence about `read.csv` and was renewed with it; the difference is that sentence and nothing else.
+
+**Left as found.** `bin`'s table says Stata has nothing built in for cutting at given breaks; the helper thought of `irecode` and was not sure, and neither am I.
+
+**Reason.** Open decisions #103 and #216; the checklist of 0.10.0, block H.

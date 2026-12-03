@@ -17,8 +17,8 @@ Reference says, and the weights change nothing else. The min of two or more valu
 the `core` function of the same name.
 
 A variable of dates, or of dates and times, gives its earliest value, a `Date` or a `DateTime`:
-the first and the last day of a file, or of each group with `by:`, and inside `aggregate` the
-earliest of each group as a variable of that type. The values are compared exactly, as days or
+the first day of a file, or of each group with `by:`, and inside `aggregate` the earliest of
+each group as a variable of that type; `max` gives the last day. The values are compared exactly, as days or
 as microseconds.
 
 ## Arguments

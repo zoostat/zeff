@@ -84,8 +84,8 @@ note: saved output/sleep.tsv · 20 rows × 3 variables (line 3)
 note: saved output/sleep.txt · 20 rows × 3 variables (line 4)
 
 // A category written as the position of its level, and a byte-order mark for a spreadsheet that expects one.
-> sleep.save("sleep_codes.csv", codes: true, bom: true)
-note: saved output/sleep_codes.csv · 20 rows × 3 variables (line 5)
+> dataset(firms).save("firms_codes.csv", codes: true, bom: true)
+note: saved output/firms_codes.csv · 400 rows × 4 variables (line 5)
 
 // `version:` is for Stata files, which arrive with release 0.11.0; on a CSV file it changes nothing.
 > sleep.save("sleep_v.csv", version: 118)

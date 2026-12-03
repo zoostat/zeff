@@ -41,7 +41,7 @@ Convert one side first with `to`, so that the column has one type in both.
 ## Coming from R or Stata
 | a.append(b) | rbind(a, b), or dplyr::bind_rows(a, b) | append using b |
 
-R's `rbind` refuses two data frames whose columns differ; `bind_rows` fills the missing column
+R's `rbind` refuses two data frames whose columns differ; dplyr's `bind_rows` fills the missing column
 with `NA`, as here. Stata's `append using` reads the second dataset from a file and fills in
 the same way.
 

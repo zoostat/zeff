@@ -65,8 +65,8 @@ Write the variable as the frame has it: `wages.add(pay = wage * 40)`.
 
 Zeff never changes a frame in place: `add` returns a new frame, and the old binding keeps the
 old columns. A definition that reuses a name replaces the variable with a note, where Stata's
-`generate` refuses an existing name and R's `mutate` replaces silently. A reducer inside a
-definition needs no `egen`.
+`generate` refuses an existing name and dplyr's `mutate` replaces silently. A reducer inside a
+definition needs none of Stata's `egen`.
 
 ## Related tasks
 - To change values without changing a variable's type, use `update`.

@@ -25,7 +25,7 @@ A `Frame` with the same variables and a subset of the rows.
 A row where the condition is `NA` is not kept, and a note counts those rows and says how to list them. So `where(age > 30)` and `where(!(age > 30))` together are not the whole frame when age has missing values. To keep the rows with a missing value on purpose, say so: `where(is_missing(age) || age > 30)`.
 
 ## A common mistake
-Joining two conditions with `&`, as R and Stata write it. In Zeff and is `&&` and or is `||`:
+Joining two conditions with `&`, as R and Stata write it. In Zeff "and" is written `&&` and "or" is written `||`:
 
 > dataset(wages).where(wage > 20 & hours > 40)
 error[Z0315]: `&` is not used in Zeff
@@ -38,8 +38,8 @@ Write `dataset(wages).where(wage > 20 && hours > 40)`.
 | d.where(wage > 20 && union == 1) | subset(d, wage > 20 & union == 1) | keep if wage > 20 & union == 1 & !missing(wage) |
 | d.where(is_missing(wage)) | subset(d, is.na(wage)) | keep if missing(wage) |
 
-In R, `d[d$wage > 20, ]` gives a row of `NA`s for every row with a missing wage; `subset` and
-`filter` leave those rows out, as `where` does, and say nothing, where the note here counts
+In R, `d[d$wage > 20, ]` gives a row of `NA`s for every row with a missing wage; R's `subset` and
+dplyr's `filter` leave those rows out, as `where` does, and say nothing, where the note here counts
 them. In Stata a missing value is larger than any number, so `keep if wage > 20` keeps the rows
 with no wage. Stata's `keep if` changes the dataset in memory; `where` gives a new frame, and
 the frame it was given is as it was.

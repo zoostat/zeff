@@ -133,15 +133,16 @@ frame · 5 rows × 4 variables · panel firm × year
   4      2   2020      NA      7
   5      2   2021       7      7
 
-// Without a panel, `by:` keeps the filling inside each group.
-> frame(g = [1, 1, 2, 2], v = [5, NA, 7, NA]).add(f = fill_missing(v, method: forward), by: g)
-frame · 4 rows × 3 variables
+// Without a panel, `by:` keeps the filling inside each group: the first row of group 2 has nothing above it in its group and stays `NA`.
+> frame(g = [1, 1, 1, 2, 2], v = [5, NA, NA, NA, 7]).add(f = fill_missing(v, method: forward), by: g)
+frame · 5 rows × 3 variables
 
-      g    v   f
-  1   1    5   5
-  2   1   NA   5
-  3   2    7   7
-  4   2   NA   7
+      g    v    f
+  1   1    5    5
+  2   1   NA    5
+  3   1   NA    5
+  4   2   NA   NA
+  5   2    7    7
 
 // Carried down first, then 0 where there was nothing to carry.
 > p.add(carried = fill_missing(fill_missing(price, method: forward), 0))
