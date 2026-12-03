@@ -209,4 +209,54 @@ pub const PAGES: &[(&str, &str, &str)] = &[
         "coefficient-plot",
         include_str!("../methods/effects-after-a-fit/coefficient-plot.md"),
     ),
+    (
+        "means-proportions-and-variances",
+        "one-sample-t-test",
+        include_str!("../methods/means-proportions-and-variances/one-sample-t-test.md"),
+    ),
+    (
+        "means-proportions-and-variances",
+        "two-sample-t-test",
+        include_str!("../methods/means-proportions-and-variances/two-sample-t-test.md"),
+    ),
+    (
+        "means-proportions-and-variances",
+        "paired-t-test",
+        include_str!("../methods/means-proportions-and-variances/paired-t-test.md"),
+    ),
+    (
+        "means-proportions-and-variances",
+        "tests-of-proportions",
+        include_str!("../methods/means-proportions-and-variances/tests-of-proportions.md"),
+    ),
+    (
+        "means-proportions-and-variances",
+        "equality-of-variances",
+        include_str!("../methods/means-proportions-and-variances/equality-of-variances.md"),
+    ),
+    (
+        "means-proportions-and-variances",
+        "tests-of-normality",
+        include_str!("../methods/means-proportions-and-variances/tests-of-normality.md"),
+    ),
+    (
+        "means-proportions-and-variances",
+        "mcnemars-test",
+        include_str!("../methods/means-proportions-and-variances/mcnemars-test.md"),
+    ),
+    (
+        "rank-based-tests",
+        "wilcoxon-signed-rank-test",
+        include_str!("../methods/rank-based-tests/wilcoxon-signed-rank-test.md"),
+    ),
+    (
+        "rank-based-tests",
+        "wilcoxon-rank-sum-test",
+        include_str!("../methods/rank-based-tests/wilcoxon-rank-sum-test.md"),
+    ),
+    (
+        "rank-based-tests",
+        "kruskal-wallis-test",
+        include_str!("../methods/rank-based-tests/kruskal-wallis-test.md"),
+    ),
 ];

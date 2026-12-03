@@ -2,7 +2,7 @@
 source: crates/zeff-engine/tests/methods_index.rs
 expression: printed
 ---
-Index of methods · Zeff VERSION · 40 methods in 6 topics
+Index of methods · Zeff VERSION · 50 methods in 8 topics
 
 Linear regression
     Ordinary least squares                     reg(y ~ x1 + x2)
@@ -55,5 +55,19 @@ Effects after a fit
     Effects at chosen values                   fit.margins(vars, at: {x: [a, b]})
     Adjusted predictions                       fit.margins(at: {x: [a, b]})
     Coefficient plot                           fit.coef_plot(), coef_plot([m1, m2])
+
+Means, proportions and variances
+    One-sample t-test                          t_test(x, mu: 50)
+    Two-sample t-test (Welch)                  t_test(x, group: g)
+    Paired t-test                              t_test(a, b, paired: true)
+    Tests of proportions                       proportion_test(x, p: 0.5), proportion_test(x, group: g)
+    Equality of variances                      variance_test(x, group: g)
+    Tests of normality                         shapiro_test(x), ks_test(x, dist.normal(), estimated: true)
+    McNemar's test                             mcnemar_test(a, b)
+
+Rank-based tests
+    Wilcoxon signed-rank test                  wilcoxon_test(a, b, paired: true)
+    Wilcoxon rank-sum test                     wilcoxon_test(x, group: g)
+    Kruskal–Wallis test                        kruskal_test(x, group: g)
 
 `zeff help method "<name>"` opens a method: its example and what the engine printed.

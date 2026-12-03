@@ -9149,3 +9149,13 @@ Both were found while functions were being written in Zeff, recorded in the regi
 **Run before it was written.** The probit coefficients are about 0.6 of the logit's on this model (0.61 and 0.59 for two of them); in a regression that is linear in its regressors the average effect and the effect at the means are the same figure; `margins` with no variable named gives the average adjusted prediction at the values of `at:`.
 
 **Reason.** Open decisions #211 and #315; the checklist of 0.10.0, block I.
+
+## 4 December 2026: release 0.10.0, step 44d — ten methods: tests of means, proportions, variances and ranks
+
+**What was written.** Means, proportions and variances, seven: the one-sample t-test; the two-sample t-test (Welch); the paired t-test; tests of proportions; equality of variances; tests of normality; McNemar's test, which release 0.10.0 added (#315, part 3). Rank-based tests, the three drawn: the Wilcoxon signed-rank test; the Wilcoxon rank-sum test; the Kruskal–Wallis test. The index holds 50 methods in 8 topics. Analysis of variance and Tables and association, planned with these, are step 44j: ten pages are what a step carries.
+
+**Paired data on a shipped dataset.** The survey items of `engagement` have one mean by construction, so a paired test on two of them shows nothing; the sleep data are in long form and their wide columns take names a script cannot write bare. The paired t-test and the signed-rank test are shown on the wages of the workers observed in both 2018 and 2019, set side by side with `to_wide`, which is a paired design a reader will recognise: 1,331 pairs, a mean rise of 1.006.
+
+**Run before it was written.** `variance_test` with `method: f` and with `method: bartlett`; `ks_test` against the normal with `estimated: true` (Lilliefors' approximation, as its note says); `mcnemar_test` with `method: exact`; a one-sided `t_test`; `proportion_test` with `ci: wald` and `correct: true`.
+
+**Reason.** Open decisions #211 and #315; the checklist of 0.10.0, block I.

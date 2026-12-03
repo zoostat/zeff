@@ -136,7 +136,9 @@ Step 44c `[function]` (4 December 2026): twelve method pages, the five of Instru
 
 Step 44i `[function]` (4 December 2026): twelve method pages, seven of Binary outcomes (the five drawn, with the calibration table and the precision–recall curve of this release) and the five of Effects after a fit; the index holds 40 methods in 6 topics.
 
-**Next.** Step 44d `[function]`: Means, proportions and variances; Rank-based tests; Analysis of variance; Tables and association.
+Step 44d `[function]` (4 December 2026): ten method pages, seven of Means, proportions and variances (the six drawn and McNemar's test of this release) and the three Rank-based tests; the index holds 50 methods in 8 topics. Analysis of variance and Tables and association are step 44j.
+
+**Next.** Step 44j `[function]`: Analysis of variance; Tables and association.
 
 **For the owner, from step 22a.** The look of a causal graph follows the mock-up you saw on 18 November: the exposure filled blue, the outcome filled dark, a latent variable a dashed ellipse. A diagram that fits the page is not enlarged to fill it. Both are yours to change.
 
