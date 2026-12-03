@@ -67,10 +67,8 @@ as in a plot of coefficients. `hline(at: 0)` adds the line of no effect. In a pl
 into panels by `facet` each panel has the intervals of its rows.
 
 ## References
-Cumming, Fidler and Vaux (2007), Error bars in experimental biology, The Journal of Cell
-Biology 177, 7–11.
-Belia, Fidler, Williams and Cumming (2005), Researchers misunderstand confidence intervals
-and standard error bars, Psychological Methods 10, 389–396.
+cumming2007
+belia2005
 
 ## See also
 plot, points, bars, ribbon, boxplot, coord

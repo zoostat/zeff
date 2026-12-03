@@ -20,8 +20,7 @@ The fitted values are x′β computed row by row in a second pass over the data 
 in the data's units under any weighting.
 
 ## References
-Davidson, R. and MacKinnon, J. G. (2004). *Econometric Theory and Methods*. Oxford University
-Press, chapter 3.
+davidson2004, chapter 3
 
 ## See also
 residuals, predict, coef

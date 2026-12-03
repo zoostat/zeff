@@ -65,8 +65,7 @@ deviation, the minimum and the maximum, as here, without the count of missing va
 - For one statistic as a number, use `mean`.
 
 ## References
-Chan, Golub and LeVeque (1983), Algorithms for computing the sample variance: analysis and
-recommendations, The American Statistician 37, 242–247.
+chan1983
 
 ## See also
 mean, sd, describe

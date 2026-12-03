@@ -83,9 +83,8 @@ the p-value, with a one-sided p-value under it on a 2 × 2 table, and no odds ra
 - For an odds ratio adjusted for other variables, use `glm`.
 
 ## References
-Fisher (1935), The logic of inductive inference, Journal of the Royal Statistical Society 98,
-39–82.
-Agresti (2002), Categorical Data Analysis, 2nd edition, Wiley, section 3.5.
+fisher1935
+agresti2002, section 3.5
 
 ## See also
 chi2_test, proportion_test, tabulate

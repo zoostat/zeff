@@ -84,15 +84,10 @@ tail is one minus it and loses its digits far out.
 - For two means alone, use `dist.t`.
 
 ## References
-- Tukey, J. W. (1949). Comparing individual means in the analysis of variance. *Biometrics*, 5,
-  99–114.
-- Harter, H. L. (1960). Tables of range and studentized range. *Annals of Mathematical
-  Statistics*, 31, 1122–1147.
-- Copenhaver, M. D. and Holland, B. (1988). Computation of the distribution of the maximum
-  studentized range statistic with application to multiple significance testing of simple effects.
-  *Journal of Statistical Computation and Simulation*, 30, 1–15.
-- Trefethen, L. N. and Weideman, J. A. C. (2014). The exponentially convergent trapezoidal rule.
-  *SIAM Review*, 56, 385–458.
+tukey1949
+harter1960
+copenhaver1988
+trefethen2014
 
 ## See also
 dist.t, dist.f, dist.normal, posthoc

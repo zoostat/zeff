@@ -46,8 +46,7 @@ Stata has the logarithm only. R returns `NaN` with a warning for a negative numb
 - For the logarithm of a large factorial, use `log_gamma`.
 
 ## References
-Abramowitz, M. and Stegun, I. A. (1964). *Handbook of Mathematical Functions*, section 6.1.
-National Bureau of Standards.
+abramowitz1964, section 6.1
 
 ## See also
 choose, gamma, log_gamma

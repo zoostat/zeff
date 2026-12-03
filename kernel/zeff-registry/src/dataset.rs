@@ -42,6 +42,8 @@ pub struct DatasetDoc {
     pub generation: Vec<Block>,
     pub licence: Vec<Block>,
     pub references: Vec<String>,
+    /// What each line of the References part is (`crate::references`).
+    pub cited: Vec<crate::references::Reference>,
     pub see_also: Vec<String>,
     pub examples: Vec<Example>,
 }

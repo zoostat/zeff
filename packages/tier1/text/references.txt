@@ -1,0 +1,4 @@
+# The works the help pages of the package `text` refer to (Engine and Project
+# Specification, section 9.1; open decision #135). One entry for a work: `[key]`, then its
+# fields, several authors separated by `; `. A page names a work by its key under References,
+# with the place in it, `key, chapter 6`; the line the reader sees is written from the entry.

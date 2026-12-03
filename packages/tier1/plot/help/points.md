@@ -110,8 +110,8 @@ axes are taken after the points have moved, so every point lies within them. Whe
 set, a note gives the seed chosen for the run.
 
 ## References
-Chambers, Cleveland, Kleiner and Tukey (1983), Graphical Methods for Data Analysis, Wadsworth.
-Cleveland (1993), Visualizing Data, Hobart Press.
+chambers1983
+cleveland1993
 
 ## See also
 plot, seed

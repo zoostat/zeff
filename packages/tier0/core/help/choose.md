@@ -48,8 +48,7 @@ For `k` below 0 or above `n` Zeff and R give 0, the number of ways there are; St
 - For the probability of k successes in n trials, use `dist.binomial`.
 
 ## References
-Abramowitz, M. and Stegun, I. A. (1964). *Handbook of Mathematical Functions*, section 24.1.1.
-National Bureau of Standards.
+abramowitz1964, section 24.1.1
 
 ## See also
 factorial, gamma, log_gamma

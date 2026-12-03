@@ -99,13 +99,10 @@ in the same way.
 - To adjust the p-values of several such tests, use `p_adjust`.
 
 ## References
-Wilcoxon (1945), Individual comparisons by ranking methods, Biometrics Bulletin 1, 80–83.
-Mann and Whitney (1947), On a test of whether one of two random variables is stochastically
-larger than the other, Annals of Mathematical Statistics 18, 50–60.
-Hodges and Lehmann (1963), Estimates of location based on rank tests, Annals of Mathematical
-Statistics 34, 598–611.
-Hollander, Wolfe and Chicken (2014), Nonparametric Statistical Methods, third edition, Wiley,
-chapters 3 and 4.
+wilcoxon1945
+mann1947
+hodges1963
+hollander2014, chapters 3 and 4
 
 ## See also
 t_test, kruskal_test, anova

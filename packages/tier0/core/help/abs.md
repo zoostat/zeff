@@ -44,7 +44,7 @@ not fit in 64 bits (Z0211) rather than return a wrong number.
 - For the larger of a value and a floor, as in `max(x, 0)`, use `max`.
 
 ## References
-IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic, section 5.5.1.
+ieee754, section 5.5.1
 
 ## See also
 sign, sqrt, max

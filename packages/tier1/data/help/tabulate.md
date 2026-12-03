@@ -72,8 +72,7 @@ with one decimal, and the `Total` row and column carry the marginal percentages.
 - To count the distinct values, use `n_distinct`.
 
 ## References
-Agresti (2013), Categorical Data Analysis, third edition, Wiley, chapter 2 (two-way contingency
-tables and their marginal and conditional distributions).
+agresti2013, chapter 2 (two-way contingency tables and their marginal and conditional distributions)
 
 ## See also
 summary, describe, aggregate, n_distinct, chi2_test

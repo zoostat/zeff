@@ -22,7 +22,7 @@ fn page(name: &str, args: &[&str]) -> &'static str {
         text.push_str(&format!("- {a}: The {a}.\n"));
     }
     text.push_str(&format!(
-        "\n## Value\nA value.\n\n## Missing values\nNone in the fixture.\n\n## Details\nFixture.\n\n## Coming from R or Stata\n| {name}(x) | {name}(x) | {name}(x) |\n\n## References\nNone (1900).\n\n## See also\nprint\n\n## Examples\n// The one example of the fixture's page, naming every argument.\n> {name}({named})\n1\n"
+        "\n## Value\nA value.\n\n## Missing values\nNone in the fixture.\n\n## Details\nFixture.\n\n## Coming from R or Stata\n| {name}(x) | {name}(x) | {name}(x) |\n\n## References\nnote: None.\n\n## See also\nprint\n\n## Examples\n// The one example of the fixture's page, naming every argument.\n> {name}({named})\n1\n"
     ));
     Box::leak(text.into_boxed_str())
 }

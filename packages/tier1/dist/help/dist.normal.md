@@ -58,10 +58,8 @@ R has four functions for each family, `d`, `p`, `q` and `r` before a short name;
 - To test whether data are normal, use `shapiro_test`.
 
 ## References
-- Johnson, N. L., Kotz, S. and Balakrishnan, N. (1994). *Continuous Univariate Distributions*,
-  volume 1, 2nd edition, chapter 13. Wiley.
-- Abramowitz, M. and Stegun, I. A. (1964). *Handbook of Mathematical Functions*, sections 7.1
-  and 26.2. National Bureau of Standards.
+johnson1994, chapter 13
+abramowitz1964, sections 7.1 and 26.2
 
 ## See also
 dist.lognormal, dist.t

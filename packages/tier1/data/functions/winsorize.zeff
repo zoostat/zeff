@@ -15,8 +15,8 @@
 /// at: The share cut at each end, between 0 and 0.5; 0.01 unless given, so that the lowest and the highest one per cent are capped.
 /// returns: A `Column<Float>` of the same length, `NA` where `x` is.
 /// details: Closed form: the two quantiles come from `quantile` under definition 7 and each value is then `min(max(x, low), high)`, exactly R's `pmin(pmax(x, quantile(x, at)), quantile(x, 1 - at))`; nothing else is computed.
-/// reference: Hyndman, R. J. and Fan, Y. (1996) Sample quantiles in statistical packages, The American Statistician 50(4), 361–365.
-/// reference: Signorell, A., the `Winsorize` function of the DescTools package; Stata's `winsor2` command.
+/// reference: hyndman1996
+/// reference: note: Signorell, A., the `Winsorize` function of the DescTools package; Stata's `winsor2` command.
 /// missing values: The two cut points are taken over the values present, with a warning for the rows skipped, and a row that is `NA` stays `NA`.
 /// common mistake: Writing the share as a percentage. `at:` is the share of the values at each end, so one per cent is 0.01, and five per cent is `winsorize(wage, at: 0.05)`.
 /// mistake call: dataset(wages).add(w = winsorize(wage, at: 5))

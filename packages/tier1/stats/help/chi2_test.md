@@ -87,11 +87,8 @@ independence of a two-way table.
 - For a binary outcome on several variables at once, use `glm`.
 
 ## References
-Pearson (1900), On the criterion that a given system of deviations from the probable in the case
-of a correlated system of variables is such that it can be reasonably supposed to have arisen
-from random sampling, Philosophical Magazine 50, 157–175.
-Yates (1934), Contingency tables involving small numbers and the χ² test, Supplement to the
-Journal of the Royal Statistical Society 1, 217–235.
+pearson1900
+yates1934b
 
 ## See also
 fisher_test, proportion_test, tabulate

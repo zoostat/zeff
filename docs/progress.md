@@ -128,7 +128,9 @@ Step 25 `[function]` (3 December 2026): `report()` says when its columns cannot 
 
 **For the owner, from step 25.** #297 is yours to overturn, three parts, each taken as recommended: least squares beside instrumental variables is not called another estimator (their coefficients are on one scale), while logistic beside probit is; rows are compared as rows of the frame, so equal counts that are not the same rows are found; and a reason is given only where the two calls show it.
 
-**Next.** Step 26 `[engine]`: the references as structured entries (#135).
+Step 26 `[engine]` (3 December 2026): the references as structured entries (#135 A). Each package has a `references.txt` of the works its pages refer to (156 works); a page names a work by its key with the place in it, and the line the reader sees is written from the entry in one form. 288 reference lines on 134 pages, the built-ins written in Zeff and the dataset pages were converted by script: 185 unchanged to the character, 71 changed in punctuation and order alone, 15 in words, each read. The contract refuses a reference written out, an unknown key and a remark that is a reference; `reg` declares which options rest on which works, for `cite`. Green on the full routine.
+
+**Next.** Step 27 `[function]`: `cite`.
 
 **For the owner, from step 22a.** The look of a causal graph follows the mock-up you saw on 18 November: the exposure filled blue, the outcome filled dark, a latent variable a dashed ellipse. A diagram that fits the page is not enlarged to fill it. Both are yours to change.
 

@@ -54,10 +54,8 @@ R has four functions for each family, `d`, `p`, `q` and `r` before a short name;
 - For the square of a t, an F with one degree of freedom above, use `dist.f`.
 
 ## References
-- Johnson, N. L., Kotz, S. and Balakrishnan, N. (1995). *Continuous Univariate Distributions*,
-  volume 2, 2nd edition, chapter 28. Wiley.
-- Abramowitz, M. and Stegun, I. A. (1964). *Handbook of Mathematical Functions*, section 26.7.
-  National Bureau of Standards.
+johnson1995, chapter 28
+abramowitz1964, section 26.7
 
 ## See also
 dist.normal, dist.f, dist.chi2

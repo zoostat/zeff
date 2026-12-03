@@ -88,10 +88,8 @@ one graph has one picture. Stata has no command for causal graphs.
 - To give the figure a title, use `labels`.
 
 ## References
-Gansner, Koutsofios, North and Vo (1993), A technique for drawing directed graphs, IEEE
-Transactions on Software Engineering 19, 214–230.
-Brandes and Köpf (2001), Fast and simple horizontal coordinate assignment, Graph Drawing,
-Lecture Notes in Computer Science 2265, 31–44.
+gansner1993
+brandes2001
 
 ## See also
 dag, export, labels, theme, adjustment_sets, check

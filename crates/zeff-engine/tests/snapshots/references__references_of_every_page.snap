@@ -1,0 +1,436 @@
+---
+source: crates/zeff-engine/tests/references.rs
+expression: all
+---
+core::E ()
+  IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic.
+core::PI ()
+  IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic.
+core::abs ()
+  IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic, section 5.5.1.
+core::acos ()
+  IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic, section 9.2 (recommended correctly rounded functions); the implementation is the pure-Rust port of the musl C library (the `libm` crate), compared with R and with exact decimal arithmetic in the test suite.
+core::asin ()
+  IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic, section 9.2 (recommended correctly rounded functions); the implementation is the pure-Rust port of the musl C library (the `libm` crate), compared with R and with exact decimal arithmetic in the test suite.
+core::atan ()
+  IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic, section 9.2 (recommended correctly rounded functions); the implementation is the pure-Rust port of the musl C library (the `libm` crate), compared with R and with exact decimal arithmetic in the test suite.
+core::atan2 ()
+  IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic, section 9.2 (recommended correctly rounded functions); the implementation is the pure-Rust port of the musl C library (the `libm` crate), compared with R and with exact decimal arithmetic in the test suite.
+core::beta ()
+  Abramowitz, M. and Stegun, I. A. (1964), Handbook of Mathematical Functions, National Bureau of Standards, section 6.2.
+  Olver, F. W. J. and others (editors), NIST Digital Library of Mathematical Functions, section 5.12, https://dlmf.nist.gov/5.12.
+core::ceil ()
+  IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic, section 5.9 (roundToIntegral).
+core::choose ()
+  Abramowitz, M. and Stegun, I. A. (1964), Handbook of Mathematical Functions, National Bureau of Standards, section 24.1.1.
+core::clamp ()
+  The definition is the two comparisons `min(max(x, low), high)`; nothing is estimated.
+core::coalesce ()
+  Language Reference, sections 3.7 ("Joining types") and 4.1.
+core::cos ()
+  IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic, section 9.2 (recommended correctly rounded functions); the implementation is the pure-Rust port of the musl C library (the `libm` crate), compared with R and with exact decimal arithmetic in the test suite.
+core::div ()
+  IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic, section 5.3.1 (remainder).
+core::error ()
+  Language Reference, sections 5.4 and 5.6 (Z0001).
+core::exp ()
+  IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic, section 9.2 (recommended correctly rounded functions); the implementation is the pure-Rust port of the musl C library (the `libm` crate), compared with R and with exact decimal arithmetic in the test suite.
+core::expm1 ()
+  IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic, section 9.2 (recommended correctly rounded functions); the implementation is the pure-Rust port of the musl C library (the `libm` crate), compared with R and with exact decimal arithmetic in the test suite.
+core::factorial ()
+  Abramowitz, M. and Stegun, I. A. (1964), Handbook of Mathematical Functions, National Bureau of Standards, section 6.1.
+core::floor ()
+  IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic, section 5.9 (roundToIntegral).
+core::gamma ()
+  Abramowitz, M. and Stegun, I. A. (1964), Handbook of Mathematical Functions, National Bureau of Standards, chapter 6.
+  Olver, F. W. J. and others (editors), NIST Digital Library of Mathematical Functions, chapter 5, https://dlmf.nist.gov/5.
+core::inv_logit ()
+  Johnson, N. L., Kotz, S. and Balakrishnan, N. (1995), Continuous Univariate Distributions, volume 2, 2nd edition, Wiley, chapter 23 (the logistic distribution).
+  R Core Team (2026), R: A Language and Environment for Statistical Computing, the `plogis` function of the stats package.
+core::is_finite ()
+  IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic, section 5.7.2 (isFinite).
+core::is_missing ()
+  Language Reference, section 4.1 (the rules of `NA`).
+core::log ()
+  IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic, section 9.2 (recommended correctly rounded functions); the implementation is the pure-Rust port of the musl C library (the `libm` crate), compared with R and with exact decimal arithmetic in the test suite.
+core::log10 ()
+  IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic, section 9.2 (recommended correctly rounded functions); the implementation is the pure-Rust port of the musl C library (the `libm` crate), compared with R and with exact decimal arithmetic in the test suite.
+core::log1p ()
+  IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic, section 9.2 (recommended correctly rounded functions); the implementation is the pure-Rust port of the musl C library (the `libm` crate), compared with R and with exact decimal arithmetic in the test suite.
+core::log2 ()
+  IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic, section 9.2 (recommended correctly rounded functions); the implementation is the pure-Rust port of the musl C library (the `libm` crate), compared with R and with exact decimal arithmetic in the test suite.
+core::log_gamma ()
+  Abramowitz, M. and Stegun, I. A. (1964), Handbook of Mathematical Functions, National Bureau of Standards, section 6.1.
+  Olver, F. W. J. and others (editors), NIST Digital Library of Mathematical Functions, section 5.11, https://dlmf.nist.gov/5.11.
+core::logit ()
+  Johnson, N. L., Kotz, S. and Balakrishnan, N. (1995), Continuous Univariate Distributions, volume 2, 2nd edition, Wiley, chapter 23 (the logistic distribution).
+  R Core Team (2026), R: A Language and Environment for Statistical Computing, the `qlogis` function of the stats package.
+core::max ()
+  IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic, section 9.6 (minimum and maximum operations).
+core::min ()
+  IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic, section 9.6 (minimum and maximum operations).
+core::mod ()
+  IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic, section 5.3.1 (remainder).
+core::note ()
+  Language Reference, section 5.4 ("Errors, warnings and failed draws") and section 10.2 ("What Zeff prints").
+core::round ()
+  IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic, section 4.3 (rounding-direction attributes).
+core::seed ()
+  Salmon, J. K., Moraes, M. A., Dror, R. O. and Shaw, D. E. (2011), Parallel random numbers: as easy as 1, 2, 3, Proceedings of SC '11, article 16.
+core::sign ()
+  IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic, section 5.7.2 (sign of a value).
+core::sin ()
+  IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic, section 9.2 (recommended correctly rounded functions); the implementation is the pure-Rust port of the musl C library (the `libm` crate), compared with R and with exact decimal arithmetic in the test suite.
+core::sqrt ()
+  IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic, section 5.4.1 (squareRoot).
+core::tan ()
+  IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic, section 9.2 (recommended correctly rounded functions); the implementation is the pure-Rust port of the musl C library (the `libm` crate), compared with R and with exact decimal arithmetic in the test suite.
+core::truncate ()
+  IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic, section 5.9 (roundToIntegral).
+core::warn ()
+  Language Reference, section 5.4 ("Errors, warnings and failed draws").
+data::bin ()
+  Hyndman, R. J. and Fan, Y. (1996), Sample quantiles in statistical packages, The American Statistician 50(4), 361–365.
+data::center ()
+  R Core Team (2026), R: A Language and Environment for Statistical Computing, the `scale` function of the base package, with `scale = FALSE`.
+data::iqr (Frame)
+  Hyndman, R. J. and Fan, Y. (1996), Sample quantiles in statistical packages, The American Statistician 50(4), 361–365.
+  R Core Team (2026), R: A Language and Environment for Statistical Computing, the `IQR` function of the stats package.
+data::kurtosis (Frame)
+  Joanes, D. N. and Gill, C. A. (1998), Comparing measures of sample skewness and kurtosis, Journal of the Royal Statistical Society, Series D (The Statistician) 47(1), 183–189.
+  Stata, `summarize` with the `detail` option; IBM SPSS Statistics, `DESCRIPTIVES` and `FREQUENCIES`; Microsoft Excel, KURT.
+data::mad (Frame)
+  Hampel, F. R. (1974), The influence curve and its role in robust estimation, Journal of the American Statistical Association 69(346), 383–393.
+  R Core Team (2026), R: A Language and Environment for Statistical Computing, the `mad` function of the stats package.
+data::max (Frame)
+  The weighted formulas: frequency weights replicate rows; analytic and sampling weights give the mean Σwx / Σw and a variance with the weights scaled to sum to n and divisor n − 1, as Stata's `summarize [aweight]` (the owner's decision of 19 October 2026, docs/decisions.md).
+  Hyndman, R. J. and Fan, Y. (1996), Sample quantiles in statistical packages, The American Statistician 50(4), 361–365.
+data::mean (Frame)
+  Neumaier (1974), Rundungsfehleranalyse einiger Verfahren zur Summation endlicher Summen, ZAMM 54, 39–51.
+  Higham (2002), Accuracy and Stability of Numerical Algorithms, second edition, chapter 4.
+data::median (Frame)
+  The weighted formulas: frequency weights replicate rows; analytic and sampling weights give the mean Σwx / Σw and a variance with the weights scaled to sum to n and divisor n − 1, as Stata's `summarize [aweight]` (the owner's decision of 19 October 2026, docs/decisions.md).
+  Hyndman, R. J. and Fan, Y. (1996), Sample quantiles in statistical packages, The American Statistician 50(4), 361–365.
+data::min (Frame)
+  The weighted formulas: frequency weights replicate rows; analytic and sampling weights give the mean Σwx / Σw and a variance with the weights scaled to sum to n and divisor n − 1, as Stata's `summarize [aweight]` (the owner's decision of 19 October 2026, docs/decisions.md).
+  Hyndman, R. J. and Fan, Y. (1996), Sample quantiles in statistical packages, The American Statistician 50(4), 361–365.
+data::n ()
+  Language Reference, section 6 ("Statistics as methods and reducers").
+data::n_distinct ()
+  Language Reference, section 3.7 ("Identity").
+data::quantile (Frame)
+  The weighted formulas: frequency weights replicate rows; analytic and sampling weights give the mean Σwx / Σw and a variance with the weights scaled to sum to n and divisor n − 1, as Stata's `summarize [aweight]` (the owner's decision of 19 October 2026, docs/decisions.md).
+  Hyndman, R. J. and Fan, Y. (1996), Sample quantiles in statistical packages, The American Statistician 50(4), 361–365.
+data::rank ()
+  R Core Team (2026), R: A Language and Environment for Statistical Computing, `rank`.
+data::row ()
+  R Core Team (2026), R: A Language and Environment for Statistical Computing, `rowMeans` and `rowSums`.
+  Stata, `egen` with `rowmean()`, `rowtotal()` and `rowmiss()`.
+data::running ()
+  R Core Team (2026), R: A Language and Environment for Statistical Computing, `cumsum` and `cumprod`.
+data::sample (Frame)
+  Knuth, D. E. (1997), The Art of Computer Programming, volume 2, section 3.4.2, algorithm P (shuffling).
+  Salmon, J. K., Moraes, M. A., Dror, R. O. and Shaw, D. E. (2011), Parallel random numbers: as easy as 1, 2, 3, Proceedings of SC '11, article 16, the Philox generator.
+data::sd (Frame)
+  Chan, Golub and LeVeque (1983), Algorithms for computing the sample variance: analysis and recommendations, The American Statistician 37, 242–247.
+  Higham (2002), Accuracy and Stability of Numerical Algorithms, second edition, chapter 1.
+data::skewness (Frame)
+  Joanes, D. N. and Gill, C. A. (1998), Comparing measures of sample skewness and kurtosis, Journal of the Royal Statistical Society, Series D (The Statistician) 47(1), 183–189.
+  Stata, `summarize` with the `detail` option; IBM SPSS Statistics, `DESCRIPTIVES` and `FREQUENCIES`; Microsoft Excel, SKEW.
+data::standardize ()
+  R Core Team (2026), R: A Language and Environment for Statistical Computing, the `scale` function of the base package.
+  Stata, `egen` with the `std()` function.
+data::sum (Frame)
+  Neumaier (1974), Rundungsfehleranalyse einiger Verfahren zur Summation endlicher Summen, ZAMM 54, 39–51.
+  The weighted formulas: frequency weights replicate rows; analytic and sampling weights give the mean Σwx / Σw and a variance with the weights scaled to sum to n and divisor n − 1, as Stata's `summarize [aweight]` (the owner's decision of 19 October 2026, docs/decisions.md).
+  Hyndman, R. J. and Fan, Y. (1996), Sample quantiles in statistical packages, The American Statistician 50(4), 361–365.
+data::summary (Frame)
+  Chan, Golub and LeVeque (1983), Algorithms for computing the sample variance: analysis and recommendations, The American Statistician 37, 242–247.
+data::tabulate (Frame)
+  Agresti, A. (2013), Categorical Data Analysis, 3rd edition, Wiley, chapter 2 (two-way contingency tables and their marginal and conditional distributions).
+data::variance (Frame)
+  The weighted formulas: frequency weights replicate rows; analytic and sampling weights give the mean Σwx / Σw and a variance with the weights scaled to sum to n and divisor n − 1, as Stata's `summarize [aweight]` (the owner's decision of 19 October 2026, docs/decisions.md).
+  Hyndman, R. J. and Fan, Y. (1996), Sample quantiles in statistical packages, The American Statistician 50(4), 361–365.
+data::winsorize ()
+  Hyndman, R. J. and Fan, Y. (1996), Sample quantiles in statistical packages, The American Statistician 50(4), 361–365.
+  Signorell, A., the `Winsorize` function of the DescTools package; Stata's `winsor2` command.
+datasets::sleep
+  Student (1908), The probable error of a mean, Biometrika 6, 1–25.
+  Cushny, A. R. and Peebles, A. R. (1905), The action of optical isomers II: hyoscines, Journal of Physiology 32, 501–510.
+dist::cdf (Distribution)
+  The help page of each family (`zeff help dist.normal`, …) for its formula and reference.
+dist::dist.beta ()
+  Johnson, N. L., Kotz, S. and Balakrishnan, N. (1995), Continuous Univariate Distributions, volume 2, 2nd edition, Wiley, chapter 25.
+dist::dist.binomial ()
+  Loader, C. (2000), Fast and accurate computation of binomial probabilities, Technical report.
+  Johnson, N. L., Kemp, A. W. and Kotz, S. (2005), Univariate Discrete Distributions, 3rd edition, Wiley, chapter 3.
+dist::dist.chi2 ()
+  Johnson, N. L., Kotz, S. and Balakrishnan, N. (1994), Continuous Univariate Distributions, volume 1, 2nd edition, Wiley, chapter 18.
+  Abramowitz, M. and Stegun, I. A. (1964), Handbook of Mathematical Functions, National Bureau of Standards, section 26.4.
+dist::dist.exponential ()
+  Johnson, N. L., Kotz, S. and Balakrishnan, N. (1994), Continuous Univariate Distributions, volume 1, 2nd edition, Wiley, chapter 19.
+dist::dist.f ()
+  Johnson, N. L., Kotz, S. and Balakrishnan, N. (1995), Continuous Univariate Distributions, volume 2, 2nd edition, Wiley, chapter 27.
+  Abramowitz, M. and Stegun, I. A. (1964), Handbook of Mathematical Functions, National Bureau of Standards, section 26.6.
+dist::dist.gamma ()
+  Johnson, N. L., Kotz, S. and Balakrishnan, N. (1994), Continuous Univariate Distributions, volume 1, 2nd edition, Wiley, chapter 17.
+dist::dist.hypergeometric ()
+  Johnson, N. L., Kemp, A. W. and Kotz, S. (2005), Univariate Discrete Distributions, 3rd edition, Wiley, chapter 6.
+  Loader, C. (2000), Fast and accurate computation of binomial probabilities, Technical report.
+dist::dist.logistic ()
+  Johnson, N. L., Kotz, S. and Balakrishnan, N. (1995), Continuous Univariate Distributions, volume 2, 2nd edition, Wiley, chapter 23.
+  Balakrishnan, N. (editor) (1992), Handbook of the Logistic Distribution, Marcel Dekker.
+dist::dist.lognormal ()
+  Johnson, N. L., Kotz, S. and Balakrishnan, N. (1994), Continuous Univariate Distributions, volume 1, 2nd edition, Wiley, chapter 14.
+dist::dist.mixture ()
+  McLachlan, G. J. and Peel, D. (2000), Finite Mixture Models, Wiley, chapter 1.
+  Frühwirth-Schnatter, S. (2006), Finite Mixture and Markov Switching Models, Springer, chapter 1.
+dist::dist.negbinomial ()
+  Johnson, N. L., Kemp, A. W. and Kotz, S. (2005), Univariate Discrete Distributions, 3rd edition, Wiley, chapter 5.
+  Cameron, A. C. and Trivedi, P. K. (2013), Regression Analysis of Count Data, 2nd edition, Cambridge University Press, section 3.3.
+dist::dist.normal ()
+  Johnson, N. L., Kotz, S. and Balakrishnan, N. (1994), Continuous Univariate Distributions, volume 1, 2nd edition, Wiley, chapter 13.
+  Abramowitz, M. and Stegun, I. A. (1964), Handbook of Mathematical Functions, National Bureau of Standards, sections 7.1 and 26.2.
+dist::dist.poisson ()
+  Loader, C. (2000), Fast and accurate computation of binomial probabilities, Technical report.
+  Johnson, N. L., Kemp, A. W. and Kotz, S. (2005), Univariate Discrete Distributions, 3rd edition, Wiley, chapter 4.
+dist::dist.t ()
+  Johnson, N. L., Kotz, S. and Balakrishnan, N. (1995), Continuous Univariate Distributions, volume 2, 2nd edition, Wiley, chapter 28.
+  Abramowitz, M. and Stegun, I. A. (1964), Handbook of Mathematical Functions, National Bureau of Standards, section 26.7.
+dist::dist.truncated ()
+  Nadarajah, S. and Kotz, S. (2006), R programs for truncated distributions, Journal of Statistical Software 16, code snippet 2.
+  Johnson, N. L., Kotz, S. and Balakrishnan, N. (1994), Continuous Univariate Distributions, volume 1, 2nd edition, Wiley, section 13.10.
+dist::dist.tukey ()
+  Tukey, J. W. (1949), Comparing individual means in the analysis of variance, Biometrics 5, 99–114.
+  Harter, H. L. (1960), Tables of range and studentized range, Annals of Mathematical Statistics 31, 1122–1147.
+  Copenhaver, M. D. and Holland, B. (1988), Computation of the distribution of the maximum studentized range statistic with application to multiple significance testing of simple effects, Journal of Statistical Computation and Simulation 30, 1–15.
+  Trefethen, L. N. and Weideman, J. A. C. (2014), The exponentially convergent trapezoidal rule, SIAM Review 56, 385–458.
+dist::dist.uniform ()
+  Johnson, N. L., Kotz, S. and Balakrishnan, N. (1995), Continuous Univariate Distributions, volume 2, 2nd edition, Wiley, chapter 26.
+dist::dist.weibull ()
+  Weibull, W. (1951), A statistical distribution function of wide applicability, Journal of Applied Mechanics 18, 293–297.
+  Johnson, N. L., Kotz, S. and Balakrishnan, N. (1994), Continuous Univariate Distributions, volume 1, 2nd edition, Wiley, chapter 21.
+dist::draw (Distribution)
+  Salmon, J. K., Moraes, M. A., Dror, R. O. and Shaw, D. E. (2011), Parallel random numbers: as easy as 1, 2, 3, Proceedings of SC '11, article 16.
+dist::pdf (Distribution)
+  The help page of each family (`zeff help dist.normal`, …) for its formula and reference.
+dist::quantile (Distribution)
+  The help page of each family (`zeff help dist.normal`, …) for its formula and reference.
+glm::confusion (GlmFit)
+  Hosmer, D. W., Lemeshow, S. and Sturdivant, R. X. (2013), Applied Logistic Regression, 3rd edition, Wiley, chapter 5.
+  Fawcett, T. (2006), An introduction to ROC analysis, Pattern Recognition Letters 27, 861–874.
+glm::curve (GlmFit)
+  Hanley, J. A. and McNeil, B. J. (1982), The meaning and use of the area under a receiver operating characteristic (ROC) curve, Radiology 143, 29–36.
+  Fawcett, T. (2006), An introduction to ROC analysis, Pattern Recognition Letters 27, 861–874.
+glm::glm (Frame)
+  McCullagh, P. and Nelder, J. A. (1989), Generalized Linear Models, 2nd edition, Chapman and Hall, chapters 2 and 4.
+  Agresti, A. (2013), Categorical Data Analysis, 3rd edition, Wiley, chapter 5.
+identify::adjustment_sets (Dag)
+  Shpitser, VanderWeele and Robins (2010), On the validity of covariate adjustment for estimating causal effects, Proceedings of the 26th Conference on Uncertainty in Artificial Intelligence, 527–536.
+  Perković, Textor, Kalisch and Maathuis (2018), Complete graphical characterization and construction of adjustment sets in Markov equivalence classes of ancestral graphs, Journal of Machine Learning Research 18(220), 1–62.
+  van der Zander, Liśkiewicz and Textor (2014), Constructing separators and adjustment sets in ancestral graphs, Proceedings of the 30th Conference on Uncertainty in Artificial Intelligence, 907–916.
+  Textor, van der Zander, Gilthorpe, Liśkiewicz and Ellison (2016), Robust causal inference using directed acyclic graphs: the R package dagitty, International Journal of Epidemiology 45, 1887–1894.
+identify::check (RegFit | IvFit | GlmFit)
+  Shpitser, VanderWeele and Robins (2010), On the validity of covariate adjustment for estimating causal effects, Proceedings of the 26th Conference on Uncertainty in Artificial Intelligence, 527–536.
+  Perković, Textor, Kalisch and Maathuis (2018), Complete graphical characterization and construction of adjustment sets in Markov equivalence classes of ancestral graphs, Journal of Machine Learning Research 18(220), 1–62.
+  Cinelli, Forney and Pearl (2024), A crash course in good and bad controls, Sociological Methods and Research 53(3), 1071–1104.
+identify::exclusion_check (IvFit)
+  Angrist, Imbens and Rubin (1996), Identification of causal effects using instrumental variables, Journal of the American Statistical Association 91, 444–455.
+  Brito and Pearl (2002), Generalized instrumental variables, Proceedings of the 18th Conference on Uncertainty in Artificial Intelligence, 85–93.
+  Pearl (2009), Causality: Models, Reasoning, and Inference, 2nd edition, Cambridge University Press, section 7.4.5.
+identify::implied_independencies (Dag)
+  Pearl (2009), Causality: Models, Reasoning, and Inference, 2nd edition, Cambridge University Press, sections 1.2 and 5.2.
+  Textor, van der Zander, Gilthorpe, Liśkiewicz and Ellison (2016), Robust causal inference using directed acyclic graphs: the R package dagitty, International Journal of Epidemiology 45, 1887–1894.
+identify::instruments (Dag)
+  Brito and Pearl (2002), Generalized instrumental variables, Proceedings of the 18th Conference on Uncertainty in Artificial Intelligence, 85–93.
+  van der Zander, Textor and Liśkiewicz (2015), Efficiently finding conditional instruments for causal inference, Proceedings of the 24th International Joint Conference on Artificial Intelligence, 3243–3249.
+  Pearl (2009), Causality: Models, Reasoning, and Inference, 2nd edition, Cambridge University Press, section 7.4.5.
+identify::plot (Dag)
+  Gansner, Koutsofios, North and Vo (1993), A technique for drawing directed graphs, IEEE Transactions on Software Engineering 19, 214–230.
+  Brandes and Köpf (2001), Fast and simple horizontal coordinate assignment, Graph Drawing, Lecture Notes in Computer Science 2265, 31–44.
+measure::reliability (Frame)
+  Cronbach (1951), Coefficient alpha and the internal structure of tests, Psychometrika 16, 297–334.
+  Feldt (1965), The approximate sampling distribution of Kuder–Richardson reliability coefficient twenty, Psychometrika 30, 357–370.
+  Duhachek and Iacobucci (2004), Alpha's standard error (ASE): an accurate and precise confidence interval estimate, Journal of Applied Psychology 89, 792–808.
+plot::boxplot (Frame)
+  Tukey (1977), Exploratory Data Analysis, Addison-Wesley, Reading, Massachusetts.
+  McGill, Tukey and Larsen (1978), Variations of box plots, The American Statistician 32, 12–16.
+plot::boxplot (Plot)
+  Tukey (1977), Exploratory Data Analysis, Addison-Wesley, Reading, Massachusetts.
+  McGill, Tukey and Larsen (1978), Variations of box plots, The American Statistician 32, 12–16.
+plot::density (Frame)
+  Silverman (1986), Density Estimation for Statistics and Data Analysis, Chapman and Hall, London.
+  Sheather and Jones (1991), A reliable data-based bandwidth selection method for kernel density estimation, Journal of the Royal Statistical Society B 53, 683–690.
+plot::density (Plot)
+  Silverman (1986), Density Estimation for Statistics and Data Analysis, Chapman and Hall, London.
+  Rosenblatt (1956), Remarks on some nonparametric estimates of a density function, Annals of Mathematical Statistics 27, 832–837.
+  Parzen (1962), On estimation of a probability density function and mode, Annals of Mathematical Statistics 33, 1065–1076.
+plot::errorbars (Plot)
+  Cumming, Fidler and Vaux (2007), Error bars in experimental biology, The Journal of Cell Biology 177, 7–11.
+  Belia, Fidler, Williams and Cumming (2005), Researchers misunderstand confidence intervals and standard error bars, Psychological Methods 10, 389–396.
+plot::heatmap (Frame)
+  Friendly (2002), Corrgrams: exploratory displays for correlation matrices, The American Statistician 56, 316–324.
+  Anscombe (1973), Graphs in statistical analysis, The American Statistician 27, 17–21.
+plot::histogram (Frame)
+  Freedman and Diaconis (1981), On the histogram as a density estimator: L2 theory, Zeitschrift für Wahrscheinlichkeitstheorie und verwandte Gebiete 57, 453–476.
+  Sturges (1926), The choice of a class interval, Journal of the American Statistical Association 21, 65–66.
+  Scott (1979), On optimal and data-based histograms, Biometrika 66, 605–610.
+plot::histogram (Plot)
+  Sturges (1926), The choice of a class interval, Journal of the American Statistical Association 21, 65–66.
+  Scott (1979), On optimal and data-based histograms, Biometrika 66, 605–610.
+  Freedman and Diaconis (1981), On the histogram as a density estimator: L2 theory, Zeitschrift für Wahrscheinlichkeitstheorie und verwandte Gebiete 57, 453–476.
+plot::plot (Frame)
+  Wilkinson (2005), The Grammar of Graphics, second edition, Springer.
+  Wickham (2010), A layered grammar of graphics, Journal of Computational and Graphical Statistics 19, 3–28.
+  Bostock, Ogievetsky and Heer (2011), D3: data-driven documents, IEEE Transactions on Visualization and Computer Graphics 17, 2301–2309.
+  Okabe and Ito (2008), Color Universal Design: how to make figures and presentations that are friendly to colorblind people, J*Fly, University of Tokyo.
+  Wong (2011), Points of view: color blindness, Nature Methods 8, 441.
+  Smith and van der Walt (2015), A better default colormap for Matplotlib, SciPy 2015.
+plot::points (Plot)
+  Chambers, Cleveland, Kleiner and Tukey (1983), Graphical Methods for Data Analysis, Wadsworth.
+  Cleveland (1993), Visualizing Data, Hobart Press.
+plot::qq_plot (Frame)
+  Wilk and Gnanadesikan (1968), Probability plotting methods for the analysis of data, Biometrika 55, 1–17.
+  Blom (1958), Statistical Estimates and Transformed Beta-Variables, Wiley, New York.
+plot::scatter (Frame)
+  Anscombe (1973), Graphs in statistical analysis, The American Statistician 27, 17–21.
+  Weisberg (2014), Applied Linear Regression, fourth edition, Wiley, Hoboken.
+regress::ar_test (IvFit)
+  Anderson, T. W. and Rubin, H. (1949), Estimation of the parameters of a single equation in a complete system of stochastic equations, Annals of Mathematical Statistics 20(1), 46–63.
+  Dufour, J.-M. and Taamouti, M. (2005), Projection-based statistical inference in linear structural models with possibly weak instruments, Econometrica 73(4), 1351–1365.
+  Andrews, I., Stock, J. H. and Sun, L. (2019), Weak instruments in instrumental variables regression: theory and practice, Annual Review of Economics 11, 727–753.
+regress::event ()
+  Bergé, L. (2018), Efficient estimation of maximum likelihood models with multiple fixed-effects: the R package FENmlm, CREA Discussion Papers 13.
+  Sun, L. and Abraham, S. (2021), Estimating dynamic treatment effects in event studies with heterogeneous treatment effects, Journal of Econometrics 225, 175–199.
+regress::first_stage (IvFit)
+  Shea, J. (1997), Instrument relevance in multivariate linear models: a simple measure, Review of Economics and Statistics 79(2), 348–352.
+  Sargan, J. D. (1958), The estimation of economic relationships using instrumental variables, Econometrica 26(3), 393–415.
+  Hansen, L. P. (1982), Large sample properties of generalized method of moments estimators, Econometrica 50(4), 1029–1054.
+  Hausman, J. A. (1978), Specification tests in econometrics, Econometrica 46(6), 1251–1271.
+  Stock, J. H. and Yogo, M. (2005), Testing for weak instruments in linear IV regression, in Andrews, D. W. K. and Stock, J. H. (eds.), Identification and Inference for Econometric Models, Cambridge University Press, 80–108.
+  Kleibergen, F. and Paap, R. (2006), Generalized reduced rank tests using the singular value decomposition, Journal of Econometrics 133(1), 97–126.
+  Montiel Olea, J. L. and Pflueger, C. (2013), A robust test for weak instruments, Journal of Business and Economic Statistics 31(3), 358–369.
+regress::influence (RegFit)
+  Cook, R. D. (1977), Detection of influential observation in linear regression, Technometrics 19, 15–18.
+  Belsley, D. A., Kuh, E. and Welsch, R. E. (1980), Regression Diagnostics, Wiley, chapter 2.
+regress::ivreg (Frame)
+  Wooldridge, J. M. (2010), Econometric Analysis of Cross Section and Panel Data, 2nd edition, MIT Press, chapter 5.
+  Staiger, D. and Stock, J. H. (1997), Instrumental variables regression with weak instruments, Econometrica 65(3), 557–586.
+  Cragg, J. G. and Donald, S. G. (1993), Testing identifiability and specification in instrumental variable models, Econometric Theory 9(2), 222–240.
+  Stock, J. H. and Yogo, M. (2005), Testing for weak instruments in linear IV regression, in Andrews, D. W. K. and Stock, J. H. (eds.), Identification and Inference for Econometric Models, Cambridge University Press, 80–108.
+  Kleibergen, F. and Paap, R. (2006), Generalized reduced rank tests using the singular value decomposition, Journal of Econometrics 133(1), 97–126.
+  Montiel Olea, J. L. and Pflueger, C. (2013), A robust test for weak instruments, Journal of Business and Economic Statistics 31(3), 358–369.
+regress::r_squared (RegFit)
+  Davidson, R. and MacKinnon, J. G. (2004), Econometric Theory and Methods, Oxford University Press, chapter 3.
+regress::reg (Frame)
+  Davidson, R. and MacKinnon, J. G. (2004), Econometric Theory and Methods, Oxford University Press, chapters 2 and 3.
+  MacKinnon, J. G. and White, H. (1985), Some heteroskedasticity-consistent covariance matrix estimators with improved finite sample properties, Journal of Econometrics 29, 305–325.
+  Cameron, A. C. and Miller, D. L. (2015), A practitioner's guide to cluster-robust inference, Journal of Human Resources 50, 317–372.
+  Correia, S. (2016), Linear models with high-dimensional fixed effects: an efficient and feasible estimator, Working paper, Duke University.
+  Gaure, S. (2013), OLS with multiple high dimensional category variables, Computational Statistics and Data Analysis 66, 8–18.
+regress::vif (RegFit)
+  Fox, J. and Monette, G. (1992), Generalized collinearity diagnostics, Journal of the American Statistical Association 87(417), 178–183.
+  Belsley, D. A., Kuh, E. and Welsch, R. E. (1980), Regression Diagnostics, Wiley, chapter 3.
+results::coef (Result)
+  Davidson, R. and MacKinnon, J. G. (2004), Econometric Theory and Methods, Oxford University Press, chapter 3.
+results::compare (Result)
+  Davidson, R. and MacKinnon, J. G. (2004), Econometric Theory and Methods, Oxford University Press, chapters 4 and 6.
+results::derive (Result)
+  Oehlert, G. W. (1992), A note on the delta method, The American Statistician 46, 27–29.
+  Davidson, R. and MacKinnon, J. G. (2004), Econometric Theory and Methods, Oxford University Press, chapter 5.
+results::fit_measures (Result)
+  Akaike, H. (1974), A new look at the statistical model identification, IEEE Transactions on Automatic Control 19, 716–723.
+  Schwarz, G. (1978), Estimating the dimension of a model, Annals of Statistics 6, 461–464.
+results::fitted (Result)
+  Davidson, R. and MacKinnon, J. G. (2004), Econometric Theory and Methods, Oxford University Press, chapter 3.
+results::margins (RegFit | GlmFit)
+  Williams, R. (2012), Using the margins command to estimate and interpret adjusted predictions and marginal effects, The Stata Journal 12, 308–331.
+  Arel-Bundock, V., Greifer, N. and Heiss, A. (2024), How to interpret statistical models using marginaleffects for R and Python, Journal of Statistical Software 111(9).
+results::predict (Result)
+  Davidson, R. and MacKinnon, J. G. (2004), Econometric Theory and Methods, Oxford University Press, chapter 3.
+results::residuals (Result)
+  Davidson, R. and MacKinnon, J. G. (2004), Econometric Theory and Methods, Oxford University Press, chapter 3.
+  McCullagh, P. and Nelder, J. A. (1989), Generalized Linear Models, 2nd edition, Chapman and Hall, section 2.4.
+results::test (Result)
+  Davidson, R. and MacKinnon, J. G. (2004), Econometric Theory and Methods, Oxford University Press, chapter 6.
+results::vcov (Result)
+  Davidson, R. and MacKinnon, J. G. (2004), Econometric Theory and Methods, Oxford University Press, chapters 3 and 5.
+stats::anova (Frame)
+  Welch (1951), On the comparison of several mean values: an alternative approach, Biometrika 38, 330–336.
+  Fisher (1925), Statistical Methods for Research Workers, Oliver and Boyd, chapter 7.
+  Yates (1934), The analysis of multiple classifications with unequal numbers in the different classes, Journal of the American Statistical Association 29, 51–66.
+  Nelder (1977), A reformulation of linear models, Journal of the Royal Statistical Society A 140, 48–77.
+  Fox and Weisberg (2019), An R Companion to Applied Regression, third edition, Sage.
+  Hays (1963), Statistics for Psychologists, Holt, Rinehart and Winston.
+  Kelley (1935), An unbiased correlation ratio measure, Proceedings of the National Academy of Sciences 21, 554–559.
+  Olejnik and Algina (2003), Generalized eta and omega squared statistics: measures of effect size for some common research designs, Psychological Methods 8, 434–447.
+stats::chi2_test (Frame)
+  Pearson (1900), On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling, Philosophical Magazine 50, 157–175.
+  Yates (1934), Contingency tables involving small numbers and the χ² test, Supplement to the Journal of the Royal Statistical Society 1, 217–235.
+stats::correlation (Frame)
+  Kendall, M. G. (1970), Rank Correlation Methods, 4th edition, Griffin.
+  Best, D. J. and Roberts, D. E. (1975), Algorithm AS 89: the upper tail probabilities of Spearman's rho, Applied Statistics 24, 377–379.
+  Hollander, M., Wolfe, D. A. and Chicken, E. (2014), Nonparametric Statistical Methods, 3rd edition, Wiley, chapter 8.
+stats::covariance (Frame)
+  Casella, G. and Berger, R. L. (2002), Statistical Inference, 2nd edition, Duxbury, section 4.5.
+stats::fisher_test (Frame)
+  Fisher (1935), The logic of inductive inference, Journal of the Royal Statistical Society 98, 39–82.
+  Agresti (2002), Categorical Data Analysis, 2nd edition, Wiley, section 3.5.
+stats::kruskal_test (Frame)
+  Kruskal and Wallis (1952), Use of ranks in one-criterion variance analysis, Journal of the American Statistical Association 47, 583–621.
+  Hollander, M., Wolfe, D. A. and Chicken, E. (2014), Nonparametric Statistical Methods, 3rd edition, Wiley, chapter 6.
+stats::ks_test (Frame)
+  Kolmogorov (1933), Sulla determinazione empirica di una legge di distribuzione, Giornale dell'Istituto Italiano degli Attuari 4, 83–91.
+  Marsaglia, Tsang and Wang (2003), Evaluating Kolmogorov's distribution, Journal of Statistical Software 8(18), 1–4.
+  Lilliefors (1967), On the Kolmogorov–Smirnov test for normality with mean and variance unknown, Journal of the American Statistical Association 62, 399–402.
+  Dallal and Wilkinson (1986), An analytic approximation to the distribution of Lilliefors's test statistic for normality, The American Statistician 40, 294–296.
+stats::mcnemar_test (Frame)
+  McNemar (1947), Note on the sampling error of the difference between correlated proportions or percentages, Psychometrika 12, 153–157.
+  Agresti (2002), Categorical Data Analysis, 2nd edition, Wiley, section 10.1.
+stats::p_adjust ()
+  Holm (1979), A simple sequentially rejective multiple test procedure, Scandinavian Journal of Statistics 6, 65–70.
+  Hochberg (1988), A sharper Bonferroni procedure for multiple tests of significance, Biometrika 75, 800–802.
+  Hommel (1988), A stagewise rejective multiple test procedure based on a modified Bonferroni test, Biometrika 75, 383–386.
+  Simes (1986), An improved Bonferroni procedure for multiple tests of significance, Biometrika 73, 751–754.
+  Wright (1992), Adjusted p-values for simultaneous inference, Biometrics 48, 1005–1013.
+  Sarkar (1998), Some probability inequalities for ordered MTP2 random variables: a proof of the Simes conjecture, Annals of Statistics 26, 494–504.
+  Šidák (1967), Rectangular confidence regions for the means of multivariate normal distributions, Journal of the American Statistical Association 62, 626–633.
+  Benjamini and Hochberg (1995), Controlling the false discovery rate: a practical and powerful approach to multiple testing, Journal of the Royal Statistical Society B 57, 289–300.
+  Benjamini and Yekutieli (2001), The control of the false discovery rate in multiple testing under dependency, Annals of Statistics 29, 1165–1188.
+stats::posthoc (TestResult)
+  Tukey, J. W. (1949), Comparing individual means in the analysis of variance, Biometrics 5, 99–114.
+  Kramer (1956), Extension of multiple range tests to group means with unequal numbers of replications, Biometrics 12, 307–310.
+  Hayter (1984), A proof of the conjecture that the Tukey–Kramer multiple comparisons procedure is conservative, Annals of Statistics 12, 61–75.
+  Scheffé (1953), A method for judging all contrasts in the analysis of variance, Biometrika 40, 87–104.
+  Games and Howell (1976), Pairwise multiple comparison procedures with unequal n's and/or variances: a Monte Carlo study, Journal of Educational Statistics 1, 113–125.
+  Dunnett (1980), Pairwise multiple comparisons in the unequal variance case, Journal of the American Statistical Association 75, 796–800.
+  Dunn (1961), Multiple comparisons among means, Journal of the American Statistical Association 56, 52–64.
+  Šidák (1967), Rectangular confidence regions for the means of multivariate normal distributions, Journal of the American Statistical Association 62, 626–633.
+  Welch (1947), The generalization of "Student's" problem when several different population variances are involved, Biometrika 34, 28–35.
+  Hsu (1996), Multiple Comparisons: Theory and Methods, Chapman and Hall.
+  Searle, Speed and Milliken (1980), Population marginal means in the linear model: an alternative to least squares means, The American Statistician 34, 216–221.
+  Lenth (2016), Least-squares means: the R package lsmeans, Journal of Statistical Software 69(1), 1–33.
+  The step-wise methods have their references on the page of `p_adjust`.
+stats::proportion_test (Frame)
+  Wilson (1927), Probable inference, the law of succession, and statistical inference, Journal of the American Statistical Association 22, 209–212.
+  Newcombe (1998), Interval estimation for the difference between independent proportions: comparison of eleven methods, Statistics in Medicine 17, 873–890.
+  Clopper and Pearson (1934), The use of confidence or fiducial limits illustrated in the case of the binomial, Biometrika 26, 404–413.
+stats::shapiro_test (Frame)
+  Shapiro and Wilk (1965), An analysis of variance test for normality (complete samples), Biometrika 52, 591–611.
+  Royston (1992), Approximating the Shapiro–Wilk W-test for non-normality, Statistics and Computing 2, 117–119.
+  Royston (1995), Remark AS R94: a remark on algorithm AS 181: the W-test for normality, Applied Statistics 44, 547–551.
+stats::t_test (Frame)
+  Welch (1947), The generalization of "Student's" problem when several different population variances are involved, Biometrika 34, 28–35.
+  Hedges (1981), Distribution theory for Glass's estimator of effect size and related estimators, Journal of Educational Statistics 6, 107–128.
+  Hedges and Olkin (1985), Statistical Methods for Meta-Analysis, Academic Press, chapter 5.
+stats::variance_test (Frame)
+  Levene, H. (1960), Robust tests for equality of variances, in Olkin, I. and others (eds.), Contributions to Probability and Statistics, Stanford University Press, 278–292.
+  Brown, M. B. and Forsythe, A. B. (1974), Robust tests for the equality of variances, Journal of the American Statistical Association 69(346), 364–367.
+  Bartlett, M. S. (1937), Properties of sufficiency and statistical tests, Proceedings of the Royal Society of London A 160(901), 268–282.
+stats::wilcoxon_test (Frame)
+  Wilcoxon (1945), Individual comparisons by ranking methods, Biometrics Bulletin 1, 80–83.
+  Mann and Whitney (1947), On a test of whether one of two random variables is stochastically larger than the other, Annals of Mathematical Statistics 18, 50–60.
+  Hodges and Lehmann (1963), Estimates of location based on rank tests, Annals of Mathematical Statistics 34, 598–611.
+  Hollander, M., Wolfe, D. A. and Chicken, E. (2014), Nonparametric Statistical Methods, 3rd edition, Wiley, chapters 3 and 4.
+time::week ()
+  ISO 8601-1:2019, Date and time — Representations for information interchange, section 4.2.2 (week calendar).

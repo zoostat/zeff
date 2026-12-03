@@ -48,10 +48,8 @@ and `betaden` and its family in Stata.
 - For the beta distribution, use `dist.beta`.
 
 ## References
-- Abramowitz, M. and Stegun, I. A. (1964). *Handbook of Mathematical Functions*, section 6.2.
-  National Bureau of Standards.
-- Olver, F. W. J. and others (editors). *NIST Digital Library of Mathematical Functions*,
-  section 5.12, https://dlmf.nist.gov/5.12.
+abramowitz1964, section 6.2
+nist_dlmf, section 5.12, https://dlmf.nist.gov/5.12
 
 ## See also
 gamma, log_gamma, choose, dist.beta

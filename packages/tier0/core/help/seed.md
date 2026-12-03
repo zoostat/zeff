@@ -52,8 +52,7 @@ written at the top repeats the whole run. Without one, the engine picks a seed a
 - To draw from a distribution, use `draw`.
 
 ## References
-- Salmon, J. K., Moraes, M. A., Dror, R. O. and Shaw, D. E. (2011). Parallel random numbers: as
-  easy as 1, 2, 3. *Proceedings of SC '11*, article 16.
+salmon2011
 
 ## See also
 draw, dist.normal

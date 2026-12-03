@@ -26,8 +26,8 @@ names the terms dropped as collinear, which have no factor.
 From the Gram matrix G = XᵀX of the fitted design (the weighted design under weights): the factor of column j is (G⁻¹)ⱼⱼ times its centred sum of squares, Gⱼⱼ − G₀ⱼ² / G₀₀ with column 0 the intercept, which is 1 / (1 − R²ⱼ); for a fit without an intercept the plain Gⱼⱼ, the uncentred form. The Gram matrix comes from the scaled R factor of the fit's QR decomposition, so no second pass over the data is made.
 
 ## References
-Fox, J. and Monette, G. (1992) Generalized collinearity diagnostics, Journal of the American Statistical Association 87(417), 178–183.
-Belsley, D. A., Kuh, E. and Welsch, R. E. (1980) Regression Diagnostics, Wiley, chapter 3.
+fox1992
+belsley1980, chapter 3
 
 ## See also
 reg, r_squared, influence, summary

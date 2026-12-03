@@ -1,0 +1,20 @@
+# The works the help pages of the package `datasets` refer to (Engine and Project
+# Specification, section 9.1; open decision #135). One entry for a work: `[key]`, then its
+# fields, several authors separated by `; `. A page names a work by its key under References,
+# with the place in it, `key, chapter 6`; the line the reader sees is written from the entry.
+
+[cushny1905]
+authors: Cushny, A. R.; Peebles, A. R.
+year: 1905
+title: The action of optical isomers II: hyoscines
+journal: Journal of Physiology
+volume: 32
+pages: 501–510
+
+[student1908]
+authors: Student
+year: 1908
+title: The probable error of a mean
+journal: Biometrika
+volume: 6
+pages: 1–25

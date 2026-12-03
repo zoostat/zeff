@@ -28,7 +28,7 @@ The three agree on -1, 0 and 1, and a missing value stays missing. R returns a d
 returns an Int, so the result can be compared with `==` and used as a count without conversion.
 
 ## References
-IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic, section 5.7.2 (sign of a value).
+ieee754, section 5.7.2 (sign of a value)
 
 ## See also
 abs, is_finite

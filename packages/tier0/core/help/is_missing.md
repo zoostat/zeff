@@ -44,7 +44,7 @@ true of it; here and in R the comparison is `NA`.
 - To drop the rows that have them, use `drop_missing`.
 
 ## References
-Language Reference, section 4.1 (the rules of `NA`).
+language_reference, section 4.1 (the rules of `NA`)
 
 ## See also
 coalesce, is_finite

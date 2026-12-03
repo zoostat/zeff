@@ -32,8 +32,7 @@ the link's mean of it, 1/(1 + e^−η) under the logit link and Φ(η) under the
 error of prediction is given at this release.
 
 ## References
-Davidson, R. and MacKinnon, J. G. (2004). *Econometric Theory and Methods*. Oxford University
-Press, chapter 3.
+davidson2004, chapter 3
 
 ## See also
 fitted, residuals, coef

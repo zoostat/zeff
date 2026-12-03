@@ -55,8 +55,10 @@ ACCURACY
     Closed form.
 
 REFERENCES
-    Hyndman, R. J. and Fan, Y. (1996) Sample quantiles in statistical packages, The American Statistician 50(4), 361–365.
-    R Core Team, the `IQR` function of the stats package.
+    Hyndman, R. J. and Fan, Y. (1996), Sample quantiles in statistical packages, The American Statistician
+        50(4), 361–365.
+    R Core Team (2026), R: A Language and Environment for Statistical Computing, the `IQR` function of the
+        stats package.
 
 SEE ALSO
     quantile, mad, sd, median

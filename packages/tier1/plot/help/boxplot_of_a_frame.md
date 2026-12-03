@@ -55,9 +55,8 @@ own help page. A refusal of the shorthand is the refusal of `plot`, of the layer
 `facet`, and points at the argument of `boxplot` that caused it.
 
 ## References
-Tukey (1977), Exploratory Data Analysis, Addison-Wesley, Reading, Massachusetts.
-McGill, Tukey and Larsen (1978), Variations of box plots, The American Statistician 32,
-12–16.
+tukey1977
+mcgill1978
 
 ## See also
 plot, histogram, density, facet, coord

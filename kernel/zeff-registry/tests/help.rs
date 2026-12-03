@@ -418,7 +418,7 @@ A `Plot`.
 The hinges are Tukey's.
 
 ## References
-Tukey (1977), Exploratory Data Analysis, Addison-Wesley, Reading, Massachusetts.
+tukey1977
 
 ## See also
 plot, histogram
@@ -448,7 +448,7 @@ The `Plot` with the layer added.
 The hinges are Tukey's.
 
 ## References
-Tukey (1977), Exploratory Data Analysis, Addison-Wesley, Reading, Massachusetts.
+tukey1977
 
 ## See also
 plot, histogram

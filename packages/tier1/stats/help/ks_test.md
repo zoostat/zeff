@@ -77,14 +77,10 @@ each other, `ks.test(x, y)` in R and `ksmirnov y, by(g)` in Stata, is not given.
 - To write the distribution compared with, use `dist.normal`.
 
 ## References
-Kolmogorov (1933), Sulla determinazione empirica di una legge di distribuzione, Giornale
-dell'Istituto Italiano degli Attuari 4, 83–91.
-Marsaglia, Tsang and Wang (2003), Evaluating Kolmogorov's distribution, Journal of Statistical
-Software 8(18), 1–4.
-Lilliefors (1967), On the Kolmogorov–Smirnov test for normality with mean and variance unknown,
-Journal of the American Statistical Association 62, 399–402.
-Dallal and Wilkinson (1986), An analytic approximation to the distribution of Lilliefors's test
-statistic for normality, The American Statistician 40, 294–296.
+kolmogorov1933
+marsaglia2003
+lilliefors1967
+dallal1986
 
 ## See also
 shapiro_test, qq_plot, chi2_test, dist.normal

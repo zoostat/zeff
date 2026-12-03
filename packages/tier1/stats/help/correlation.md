@@ -81,11 +81,9 @@ at a time. Stata's `ktau` prints tau-a beside tau-b; the coefficient here is tau
 - For the count of missing values in each variable, use `describe`.
 
 ## References
-- Kendall, M. G. (1970). *Rank Correlation Methods*, 4th edition. Griffin.
-- Best, D. J. and Roberts, D. E. (1975). Algorithm AS 89: the upper tail probabilities of
-  Spearman's rho. *Applied Statistics*, 24, 377–379.
-- Hollander, M., Wolfe, D. A. and Chicken, E. (2014). *Nonparametric Statistical Methods*, 3rd
-  edition, chapter 8. Wiley.
+kendall1970
+best1975
+hollander2014, chapter 8
 
 ## See also
 covariance, mean, sd, describe

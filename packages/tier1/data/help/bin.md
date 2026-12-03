@@ -97,8 +97,7 @@ Stata's `xtile` takes its cut points from `pctile`, whose rule is definition 2 o
 - To turn the levels into their positions 1, 2, 3, use `to`.
 
 ## References
-Hyndman, R. J. and Fan, Y. (1996), Sample quantiles in statistical packages, The American
-Statistician 50(4), 361–365.
+hyndman1996
 
 ## See also
 quantile, rank, winsorize, category, recode, tabulate

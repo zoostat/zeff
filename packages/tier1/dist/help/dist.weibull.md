@@ -58,10 +58,8 @@ R has four functions for each family, `d`, `p`, `q` and `r` before a short name;
 - For a lifetime observed only within a window, use `dist.truncated`.
 
 ## References
-- Weibull, W. (1951). A statistical distribution function of wide applicability. *Journal of
-  Applied Mechanics*, 18, 293–297.
-- Johnson, N. L., Kotz, S. and Balakrishnan, N. (1994). *Continuous Univariate Distributions*,
-  volume 1, 2nd edition, chapter 21. Wiley.
+weibull1951
+johnson1994, chapter 21
 
 ## See also
 dist.exponential, dist.gamma, dist.lognormal, dist.truncated

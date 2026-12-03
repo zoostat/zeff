@@ -95,10 +95,8 @@ release.
 - To see the table of counts at one threshold, use `confusion`.
 
 ## References
-Hanley, J. A. and McNeil, B. J. (1982), The meaning and use of the area under a receiver
-operating characteristic (ROC) curve, Radiology, 143, 29–36.
-
-Fawcett, T. (2006), An introduction to ROC analysis, Pattern Recognition Letters, 27, 861–874.
+hanley1982
+fawcett2006
 
 ## See also
 glm, confusion, margins, fitted, predict, plot, estimates, statistic

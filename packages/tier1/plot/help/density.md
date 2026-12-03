@@ -73,12 +73,9 @@ note says how many there are.
 The printed plot names the layer a density and says its kernel and its bandwidth.
 
 ## References
-Silverman (1986), Density Estimation for Statistics and Data Analysis, Chapman and Hall,
-London.
-Rosenblatt (1956), Remarks on some nonparametric estimates of a density function, Annals of
-Mathematical Statistics 27, 832–837.
-Parzen (1962), On estimation of a probability density function and mode, Annals of
-Mathematical Statistics 33, 1065–1076.
+silverman1986
+rosenblatt1956
+parzen1962
 
 ## See also
 plot, histogram, lines, facet

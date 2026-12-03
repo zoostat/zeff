@@ -88,12 +88,9 @@ missing value.
 - For the proportion in each group as a frame, use `aggregate`.
 
 ## References
-Wilson (1927), Probable inference, the law of succession, and statistical inference, Journal of
-the American Statistical Association 22, 209–212.
-Newcombe (1998), Interval estimation for the difference between independent proportions:
-comparison of eleven methods, Statistics in Medicine 17, 873–890.
-Clopper and Pearson (1934), The use of confidence or fiducial limits illustrated in the case of
-the binomial, Biometrika 26, 404–413.
+wilson1927
+newcombe1998
+clopper1934
 
 ## See also
 chi2_test, fisher_test, t_test

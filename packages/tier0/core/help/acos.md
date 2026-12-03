@@ -38,7 +38,7 @@ The result is in radians in all three. Outside -1 to 1 R returns `NaN` with a wa
 missing without a word; Zeff returns `NA` and counts the rows.
 
 ## References
-IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic, section 9.2 (recommended correctly rounded functions); the implementation is the pure-Rust port of the musl C library (the `libm` crate), compared with R and with exact decimal arithmetic in the test suite.
+ieee754, section 9.2 (recommended correctly rounded functions); the implementation is the pure-Rust port of the musl C library (the `libm` crate), compared with R and with exact decimal arithmetic in the test suite
 
 ## See also
 cos, asin, atan

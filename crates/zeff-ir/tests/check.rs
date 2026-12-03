@@ -34,7 +34,7 @@ fn page(name: &str, args: &[&str], statistical: bool, rest: bool) -> &'static st
         "\n## Coming from R or Stata\n| {name}(x) | {name}(x) | {name}(x) |\n"
     ));
     if statistical {
-        text.push_str("\n## References\nNone (1900).\n");
+        text.push_str("\n## References\nnote: None.\n");
     }
     text.push_str(&format!(
         "\n## See also\nprint\n\n## Examples\n// The one example of the fixture's page, naming every argument.\n> {name}({named})\n1\n"

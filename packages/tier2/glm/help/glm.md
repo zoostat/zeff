@@ -160,10 +160,8 @@ differ slightly; under the logit link they are one.
 - To see every estimate with its statistic as a frame, use `estimates`.
 
 ## References
-McCullagh, P. and Nelder, J. A. (1989), Generalized Linear Models, 2nd edition, Chapman and
-Hall, chapters 2 and 4.
-
-Agresti, A. (2013), Categorical Data Analysis, 3rd edition, Wiley, chapter 5.
+mccullagh1989, chapters 2 and 4
+agresti2013, chapter 5
 
 ## See also
 reg, coef, ci, estimates, vcov, fit_measures, predict, residuals, test, compare, derive, margins, curve, confusion, report

@@ -447,10 +447,12 @@ pub fn render_page_with(
 
     if !doc.references.is_empty() {
         heading(&mut out, "REFERENCES");
+        // Each reference from its own line, the lines after the first set further in.
         for reference in &doc.references {
-            out.push_str(INDENT);
-            out.push_str(reference);
-            out.push('\n');
+            for line in wrap_text(reference, INDENT, "        ", TEXT_WIDTH) {
+                out.push_str(&line);
+                out.push('\n');
+            }
         }
     }
 

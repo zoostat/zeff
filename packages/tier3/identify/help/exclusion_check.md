@@ -93,12 +93,9 @@ has no command for causal graphs.
 - To write the graph, use `dag`.
 
 ## References
-Angrist, Imbens and Rubin (1996), Identification of causal effects using instrumental
-variables, Journal of the American Statistical Association 91, 444–455.
-Brito and Pearl (2002), Generalized instrumental variables, Proceedings of the 18th
-Conference on Uncertainty in Artificial Intelligence, 85–93.
-Pearl (2009), Causality: Models, Reasoning, and Inference, 2nd edition, Cambridge University
-Press, section 7.4.5.
+angrist1996
+brito2002
+pearl2009, section 7.4.5
 
 ## See also
 ivreg, check, first_stage, dag, adjustment_sets

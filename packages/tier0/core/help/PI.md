@@ -23,7 +23,7 @@ The Float nearest to pi; it prints to six significant digits as `3.14159`.
 In R `pi` is an ordinary name and can be given another value; here `PI` cannot be rebound.
 
 ## References
-IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic.
+ieee754
 
 ## See also
 E, sin

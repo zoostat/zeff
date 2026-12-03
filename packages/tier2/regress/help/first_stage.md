@@ -105,26 +105,13 @@ ones printed here.
 - To write the tables to a file, use `export`.
 
 ## References
-Shea, J. (1997), Instrument relevance in multivariate linear models: a simple measure, Review
-of Economics and Statistics 79(2), 348–352.
-
-Sargan, J. D. (1958), The estimation of economic relationships using instrumental variables,
-Econometrica 26(3), 393–415.
-
-Hansen, L. P. (1982), Large sample properties of generalized method of moments estimators,
-Econometrica 50(4), 1029–1054.
-
-Hausman, J. A. (1978), Specification tests in econometrics, Econometrica 46(6), 1251–1271.
-
-Stock, J. H. and Yogo, M. (2005), Testing for weak instruments in linear IV regression, in
-Andrews, D. W. K. and Stock, J. H. (eds.), Identification and Inference for Econometric Models,
-Cambridge University Press, 80–108.
-
-Kleibergen, F. and Paap, R. (2006), Generalized reduced rank tests using the singular value
-decomposition, Journal of Econometrics 133(1), 97–126.
-
-Montiel Olea, J. L. and Pflueger, C. (2013), A robust test for weak instruments, Journal of
-Business and Economic Statistics 31(3), 358–369.
+shea1997
+sargan1958
+hansen1982
+hausman1978
+stock2005
+kleibergen2006
+montielolea2013
 
 ## See also
 ivreg, ar_test, report, design, export

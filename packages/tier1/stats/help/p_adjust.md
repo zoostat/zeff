@@ -107,23 +107,15 @@ adjusts within one command, in the `mtest()` option of `test` and the `mcompare(
 - To keep the rows whose adjusted p-value is small, use `where`.
 
 ## References
-Holm (1979), A simple sequentially rejective multiple test procedure, Scandinavian Journal of
-Statistics 6, 65–70.
-Hochberg (1988), A sharper Bonferroni procedure for multiple tests of significance, Biometrika
-75, 800–802.
-Hommel (1988), A stagewise rejective multiple test procedure based on a modified Bonferroni
-test, Biometrika 75, 383–386.
-Simes (1986), An improved Bonferroni procedure for multiple tests of significance, Biometrika
-73, 751–754.
-Wright (1992), Adjusted p-values for simultaneous inference, Biometrics 48, 1005–1013.
-Sarkar (1998), Some probability inequalities for ordered MTP2 random variables: a proof of the
-Simes conjecture, Annals of Statistics 26, 494–504.
-Šidák (1967), Rectangular confidence regions for the means of multivariate normal
-distributions, Journal of the American Statistical Association 62, 626–633.
-Benjamini and Hochberg (1995), Controlling the false discovery rate: a practical and powerful
-approach to multiple testing, Journal of the Royal Statistical Society B 57, 289–300.
-Benjamini and Yekutieli (2001), The control of the false discovery rate in multiple testing
-under dependency, Annals of Statistics 29, 1165–1188.
+holm1979
+hochberg1988
+hommel1988
+simes1986
+wright1992
+sarkar1998
+sidak1967
+benjamini1995
+benjamini2001
 
 ## See also
 kruskal_test, t_test, anova, posthoc, add, rank

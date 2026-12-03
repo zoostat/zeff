@@ -93,9 +93,8 @@ and the exact probability together, with the difference of the proportions.
 - For paired measurements, not yes and no, use `t_test` or `wilcoxon_test`.
 
 ## References
-McNemar (1947), Note on the sampling error of the difference between correlated proportions or
-percentages, Psychometrika 12, 153–157.
-Agresti (2002), Categorical Data Analysis, 2nd edition, Wiley, section 10.1.
+mcnemar1947
+agresti2002, section 10.1
 
 ## See also
 proportion_test, chi2_test, fisher_test, tabulate

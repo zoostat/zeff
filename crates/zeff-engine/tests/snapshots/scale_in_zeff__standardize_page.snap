@@ -54,7 +54,8 @@ ACCURACY
     Closed form.
 
 REFERENCES
-    R Core Team, the `scale` function of the base package.
+    R Core Team (2026), R: A Language and Environment for Statistical Computing, the `scale` function of the
+        base package.
     Stata, `egen` with the `std()` function.
 
 SEE ALSO

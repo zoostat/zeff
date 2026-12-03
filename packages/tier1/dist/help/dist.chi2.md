@@ -50,10 +50,8 @@ R has four functions for each family, `d`, `p`, `q` and `r` before a short name;
 - For a ratio of two of them, use `dist.f`.
 
 ## References
-- Johnson, N. L., Kotz, S. and Balakrishnan, N. (1994). *Continuous Univariate Distributions*,
-  volume 1, 2nd edition, chapter 18. Wiley.
-- Abramowitz, M. and Stegun, I. A. (1964). *Handbook of Mathematical Functions*, section 26.4.
-  National Bureau of Standards.
+johnson1994, chapter 18
+abramowitz1964, section 26.4
 
 ## See also
 dist.gamma, dist.f, dist.normal

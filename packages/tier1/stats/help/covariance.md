@@ -53,8 +53,7 @@ complete in every variable named, which is `missing: listwise` here.
 - For the slope of one variable on another, use `reg`.
 
 ## References
-- Casella, G. and Berger, R. L. (2002). *Statistical Inference*, 2nd edition, section 4.5.
-  Duxbury.
+casella2002, section 4.5
 
 ## See also
 correlation, variance, sd

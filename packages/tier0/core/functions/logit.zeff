@@ -10,8 +10,8 @@
 /// returns: The log odds, a Float; a column when `p` is one.
 /// missing values: `NA` gives `NA`. A probability of 0 gives `-Inf` and one of 1 gives `Inf`, each with warning W0204, and a value outside 0 to 1 gives `NA` with warning W0205; in a column the rows of each are counted in one warning.
 /// details: Computed as `log(p / (1 - p))`, as R's `qlogis` does, so near 1 it loses the digits that `1 - p` loses; for a probability that small a difference from one, work with the odds instead.
-/// reference: Johnson, N. L., Kotz, S. and Balakrishnan, N. (1995) Continuous Univariate Distributions, volume 2, 2nd edition, chapter 23 (the logistic distribution).
-/// reference: R Core Team, the `qlogis` function of the stats package.
+/// reference: johnson1995, chapter 23 (the logistic distribution)
+/// reference: r_core2026, the `qlogis` function of the stats package
 /// coming from: logit(p) | qlogis(p) | logit(p)
 /// coming from: R names it as the quantile function of the logistic distribution. Outside 0 to 1 R returns `NaN` with a warning and Stata missing without a word; Zeff returns `NA` and counts the rows.
 /// related: To turn log odds back into a probability, use `inv_logit`.

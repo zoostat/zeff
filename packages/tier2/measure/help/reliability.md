@@ -95,12 +95,9 @@ you name it.
 - For the answers each item lacks and its distribution, use `summary` or `tabulate`.
 
 ## References
-Cronbach (1951), Coefficient alpha and the internal structure of tests, Psychometrika 16,
-297–334.
-Feldt (1965), The approximate sampling distribution of Kuder–Richardson reliability coefficient
-twenty, Psychometrika 30, 357–370.
-Duhachek and Iacobucci (2004), Alpha's standard error (ASE): an accurate and precise confidence
-interval estimate, Journal of Applied Psychology 89, 792–808.
+cronbach1951
+feldt1965
+duhachek2004
 
 ## See also
 correlation, row, summary

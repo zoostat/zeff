@@ -86,18 +86,10 @@ has no command for causal graphs.
 - To estimate with an instrument when no set exists, use `ivreg`.
 
 ## References
-Shpitser, VanderWeele and Robins (2010), On the validity of covariate adjustment for
-estimating causal effects, Proceedings of the 26th Conference on Uncertainty in Artificial
-Intelligence, 527–536.
-Perković, Textor, Kalisch and Maathuis (2018), Complete graphical characterization and
-construction of adjustment sets in Markov equivalence classes of ancestral graphs, Journal of
-Machine Learning Research 18(220), 1–62.
-van der Zander, Liśkiewicz and Textor (2014), Constructing separators and adjustment sets in
-ancestral graphs, Proceedings of the 30th Conference on Uncertainty in Artificial
-Intelligence, 907–916.
-Textor, van der Zander, Gilthorpe, Liśkiewicz and Ellison (2016), Robust causal inference
-using directed acyclic graphs: the R package dagitty, International Journal of Epidemiology
-45, 1887–1894.
+shpitser2010
+perkovic2018
+vanderzander2014
+textor2016
 
 ## See also
 dag, implied_independencies, ivreg

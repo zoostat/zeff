@@ -34,7 +34,8 @@ ACCURACY
     Closed form: within 1e-6 relative of R 4.4 lm.
 
 REFERENCES
-    Davidson & MacKinnon (2004), Econometric Theory and Methods, chapters 3 and 5.
+    Davidson, R. and MacKinnon, J. G. (2004), Econometric Theory and Methods, Oxford University Press,
+        chapters 3 and 5.
 
 SEE ALSO
     ivreg, report

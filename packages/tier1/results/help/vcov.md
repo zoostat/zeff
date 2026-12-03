@@ -22,8 +22,7 @@ errors, as `reg` describes; it is symmetric by construction and printed with six
 digits.
 
 ## References
-Davidson, R. and MacKinnon, J. G. (2004). *Econometric Theory and Methods*. Oxford University
-Press, chapters 3 and 5.
+davidson2004, chapters 3 and 5
 
 ## See also
 std_errors, coef, export

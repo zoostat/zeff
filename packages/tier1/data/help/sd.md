@@ -57,9 +57,8 @@ R's `sd` gives `NA` when a value is missing unless `na.rm = TRUE`; Stata skips m
 - To put a variable on the scale of its standard deviation, use `standardize`.
 
 ## References
-Chan, Golub and LeVeque (1983), Algorithms for computing the sample variance: analysis and
-recommendations, The American Statistician 37, 242–247.
-Higham (2002), Accuracy and Stability of Numerical Algorithms, second edition, chapter 1.
+chan1983
+higham2002, chapter 1
 
 ## See also
 mean, summary, describe

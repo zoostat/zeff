@@ -38,8 +38,7 @@ function there is `pmin`. Stata's `min` skips a missing value and returns the ot
 - To hold a value between two limits, use `clamp`.
 
 ## References
-IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic, section 9.6 (minimum and maximum
-operations).
+ieee754, section 9.6 (minimum and maximum operations)
 
 ## See also
 max, abs

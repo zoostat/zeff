@@ -54,7 +54,7 @@ expression that may fail.
 - To carry on after an expression that may fail, use `attempt`.
 
 ## References
-Language Reference, sections 5.4 and 5.6 (Z0001).
+language_reference, sections 5.4 and 5.6 (Z0001)
 
 ## See also
 warn, print

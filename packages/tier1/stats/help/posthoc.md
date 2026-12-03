@@ -264,29 +264,19 @@ these.
 - For the comparisons as a frame, use `estimates`.
 
 ## References
-Tukey (1949), Comparing individual means in the analysis of variance, Biometrics 5, 99–114.
-Kramer (1956), Extension of multiple range tests to group means with unequal numbers of
-replications, Biometrics 12, 307–310.
-Hayter (1984), A proof of the conjecture that the Tukey–Kramer multiple comparisons procedure
-is conservative, Annals of Statistics 12, 61–75.
-Scheffé (1953), A method for judging all contrasts in the analysis of variance, Biometrika 40,
-87–104.
-Games and Howell (1976), Pairwise multiple comparison procedures with unequal n's and/or
-variances: a Monte Carlo study, Journal of Educational Statistics 1, 113–125.
-Dunnett (1980), Pairwise multiple comparisons in the unequal variance case, Journal of the
-American Statistical Association 75, 796–800.
-Dunn (1961), Multiple comparisons among means, Journal of the American Statistical Association
-56, 52–64.
-Šidák (1967), Rectangular confidence regions for the means of multivariate normal
-distributions, Journal of the American Statistical Association 62, 626–633.
-Welch (1947), The generalization of 'Student's' problem when several different population
-variances are involved, Biometrika 34, 28–35.
-Hsu (1996), Multiple Comparisons: Theory and Methods, Chapman and Hall.
-Searle, Speed and Milliken (1980), Population marginal means in the linear model: an
-alternative to least squares means, The American Statistician 34, 216–221.
-Lenth (2016), Least-squares means: the R package lsmeans, Journal of Statistical Software
-69(1), 1–33.
-The step-wise methods have their references on the page of `p_adjust`.
+tukey1949
+kramer1956
+hayter1984
+scheffe1953
+games1976
+dunnett1980
+dunn1961
+sidak1967
+welch1947
+hsu1996
+searle1980
+lenth2016
+note: The step-wise methods have their references on the page of `p_adjust`.
 
 ## See also
 anova, p_adjust, t_test, dist.tukey, estimates, ci

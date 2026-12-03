@@ -35,9 +35,8 @@ log-likelihood to the null model's. Under sampling weights the likelihood is a
 pseudo-likelihood, and these measures compare no models.
 
 ## References
-Akaike, H. (1974). A new look at the statistical model identification. *IEEE Transactions on
-Automatic Control*, 19, 716–723. Schwarz, G. (1978). Estimating the dimension of a model. *Annals
-of Statistics*, 6, 461–464.
+akaike1974
+schwarz1978
 
 ## See also
 summary, r_squared, estimates

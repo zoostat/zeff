@@ -43,8 +43,7 @@ year an ISO week belongs to, `lubridate::isoyear(d)` in R, is the year of the we
 - For whole weeks between two dates, use `time_between`.
 
 ## References
-ISO 8601-1:2019, Date and time — Representations for information interchange, section 4.2.2
-(week calendar).
+iso8601, section 4.2.2 (week calendar)
 
 ## See also
 weekday, year, quarter, date

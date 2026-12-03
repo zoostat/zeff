@@ -1,0 +1,57 @@
+# The works the help pages of the package `results` refer to (Engine and Project
+# Specification, section 9.1; open decision #135). One entry for a work: `[key]`, then its
+# fields, several authors separated by `; `. A page names a work by its key under References,
+# with the place in it, `key, chapter 6`; the line the reader sees is written from the entry.
+
+[akaike1974]
+authors: Akaike, H.
+year: 1974
+title: A new look at the statistical model identification
+journal: IEEE Transactions on Automatic Control
+volume: 19
+pages: 716–723
+
+[arelbundock2024]
+authors: Arel-Bundock, V.; Greifer, N.; Heiss, A.
+year: 2024
+title: How to interpret statistical models using marginaleffects for R and Python
+journal: Journal of Statistical Software
+volume: 111
+issue: 9
+
+[davidson2004]
+authors: Davidson, R.; MacKinnon, J. G.
+year: 2004
+title: Econometric Theory and Methods
+publisher: Oxford University Press
+
+[mccullagh1989]
+authors: McCullagh, P.; Nelder, J. A.
+year: 1989
+title: Generalized Linear Models
+edition: 2nd edition
+publisher: Chapman and Hall
+
+[oehlert1992]
+authors: Oehlert, G. W.
+year: 1992
+title: A note on the delta method
+journal: The American Statistician
+volume: 46
+pages: 27–29
+
+[schwarz1978]
+authors: Schwarz, G.
+year: 1978
+title: Estimating the dimension of a model
+journal: Annals of Statistics
+volume: 6
+pages: 461–464
+
+[williams2012]
+authors: Williams, R.
+year: 2012
+title: Using the margins command to estimate and interpret adjusted predictions and marginal effects
+journal: The Stata Journal
+volume: 12
+pages: 308–331

@@ -65,9 +65,8 @@ R has four functions for each family, `d`, `p`, `q` and `r` before a short name;
 - For a bell-shaped distribution with lighter tails, use `dist.normal`.
 
 ## References
-- Johnson, N. L., Kotz, S. and Balakrishnan, N. (1995). *Continuous Univariate Distributions*,
-  volume 2, 2nd edition, chapter 23. Wiley.
-- Balakrishnan, N., editor (1992). *Handbook of the Logistic Distribution*. Marcel Dekker.
+johnson1995, chapter 23
+balakrishnan1992
 
 ## See also
 dist.normal, dist.t, logit, inv_logit, glm

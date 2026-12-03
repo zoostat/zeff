@@ -91,14 +91,11 @@ with R to ten decimal places, and the fixed-effects fits on `wages` and on Woold
 agree with fixest within 1e-7 on the estimates, standard errors and both R² forms.
 
 ## References
-Davidson, R. and MacKinnon, J. G. (2004). *Econometric Theory and Methods*. Oxford University
-Press, chapters 2 and 3. MacKinnon, J. G. and White, H. (1985). Some heteroskedasticity-consistent
-covariance matrix estimators with improved finite sample properties. *Journal of Econometrics*,
-29, 305–325. Cameron, A. C. and Miller, D. L. (2015). A practitioner's guide to cluster-robust
-inference. *Journal of Human Resources*, 50, 317–372. Correia, S. (2016). Linear models with
-high-dimensional fixed effects: an efficient and feasible estimator. Working paper, Duke
-University. Gaure, S. (2013). OLS with multiple high dimensional category variables.
-*Computational Statistics and Data Analysis*, 66, 8–18.
+davidson2004, chapters 2 and 3
+mackinnon1985 | se: robust, se: hc2, se: hc3
+cameron2015 | cluster
+correia2016 | fe
+gaure2013 | fe
 
 ## See also
 category, base, interact, summary, r_squared, report

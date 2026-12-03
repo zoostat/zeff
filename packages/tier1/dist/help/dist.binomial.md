@@ -55,9 +55,8 @@ R has four functions for each family, `d`, `p`, `q` and `r` before a short name;
 - For the number of failures before a given number of successes, use `dist.negbinomial`.
 
 ## References
-- Loader, C. (2000). Fast and accurate computation of binomial probabilities. Technical report.
-- Johnson, N. L., Kemp, A. W. and Kotz, S. (2005). *Univariate Discrete Distributions*, 3rd
-  edition, chapter 3. Wiley.
+loader2000
+johnson2005, chapter 3
 
 ## See also
 dist.poisson, dist.negbinomial, choose

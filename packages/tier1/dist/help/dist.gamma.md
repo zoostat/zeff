@@ -51,8 +51,7 @@ R has four functions for each family, `d`, `p`, `q` and `r` before a short name;
 - For a sum of squared normals, use `dist.chi2`.
 
 ## References
-- Johnson, N. L., Kotz, S. and Balakrishnan, N. (1994). *Continuous Univariate Distributions*,
-  volume 1, 2nd edition, chapter 17. Wiley.
+johnson1994, chapter 17
 
 ## See also
 dist.chi2, dist.exponential, dist.beta, gamma

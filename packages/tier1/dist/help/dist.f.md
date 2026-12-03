@@ -53,10 +53,8 @@ R has four functions for each family, `d`, `p`, `q` and `r` before a short name;
 - For the distribution of each of the two sums, use `dist.chi2`.
 
 ## References
-- Johnson, N. L., Kotz, S. and Balakrishnan, N. (1995). *Continuous Univariate Distributions*,
-  volume 2, 2nd edition, chapter 27. Wiley.
-- Abramowitz, M. and Stegun, I. A. (1964). *Handbook of Mathematical Functions*, section 26.6.
-  National Bureau of Standards.
+johnson1995, chapter 27
+abramowitz1964, section 26.6
 
 ## See also
 dist.t, dist.chi2, dist.beta

@@ -59,10 +59,8 @@ the correction; the second is the one given here.
 - For the median of each group as a frame, use `aggregate`.
 
 ## References
-Kruskal and Wallis (1952), Use of ranks in one-criterion variance analysis, Journal of the
-American Statistical Association 47, 583–621.
-Hollander, Wolfe and Chicken (2014), Nonparametric Statistical Methods, third edition, Wiley,
-chapter 6.
+kruskal1952
+hollander2014, chapter 6
 
 ## See also
 anova, wilcoxon_test, p_adjust

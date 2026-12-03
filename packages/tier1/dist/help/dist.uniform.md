@@ -53,8 +53,7 @@ R has four functions for each family, `d`, `p`, `q` and `r` before a short name;
 - For a proportion that is not equally likely everywhere, use `dist.beta`.
 
 ## References
-- Johnson, N. L., Kotz, S. and Balakrishnan, N. (1995). *Continuous Univariate Distributions*,
-  volume 2, 2nd edition, chapter 26. Wiley.
+johnson1995, chapter 26
 
 ## See also
 dist.normal, dist.exponential

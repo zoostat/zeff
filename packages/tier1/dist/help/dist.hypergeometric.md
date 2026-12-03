@@ -78,9 +78,8 @@ R has four functions for each family, `d`, `p`, `q` and `r` before a short name;
 - To take rows of a frame without replacement, use `sample`.
 
 ## References
-- Johnson, N. L., Kemp, A. W. and Kotz, S. (2005). *Univariate Discrete Distributions*, 3rd
-  edition, chapter 6. Wiley.
-- Loader, C. (2000). Fast and accurate computation of binomial probabilities. Technical report.
+johnson2005, chapter 6
+loader2000
 
 ## See also
 dist.binomial, fisher_test, sample, choose

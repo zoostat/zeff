@@ -47,10 +47,8 @@ the sign of a negative value is lost in all three.
 - For the function itself, where it does not overflow, use `gamma`.
 
 ## References
-- Abramowitz, M. and Stegun, I. A. (1964). *Handbook of Mathematical Functions*, section 6.1.
-  National Bureau of Standards.
-- Olver, F. W. J. and others (editors). *NIST Digital Library of Mathematical Functions*,
-  section 5.11, https://dlmf.nist.gov/5.11.
+abramowitz1964, section 6.1
+nist_dlmf, section 5.11, https://dlmf.nist.gov/5.11
 
 ## See also
 gamma, factorial, beta

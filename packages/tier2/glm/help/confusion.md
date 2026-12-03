@@ -87,10 +87,8 @@ Stata, like this function, predicts 1 at a fitted probability of the cutoff or m
 - To see the effect of each regressor on the probability, use `margins`.
 
 ## References
-Hosmer, D. W., Lemeshow, S. and Sturdivant, R. X. (2013), Applied Logistic Regression, 3rd
-edition, Wiley, chapter 5.
-
-Fawcett, T. (2006), An introduction to ROC analysis, Pattern Recognition Letters, 27, 861–874.
+hosmer2013, chapter 5
+fawcett2006
 
 ## See also
 glm, curve, margins, fitted, predict, estimates, statistic

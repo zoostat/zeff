@@ -36,8 +36,7 @@ referred to chi-squared on q degrees of freedom; a single restriction gives the 
 term's z statistic.
 
 ## References
-Davidson, R. and MacKinnon, J. G. (2004). *Econometric Theory and Methods*. Oxford University
-Press, chapter 6.
+davidson2004, chapter 6
 
 ## See also
 compare, derive, coef, vcov

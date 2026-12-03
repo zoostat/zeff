@@ -196,11 +196,8 @@ used.
 - To write the table to Word or LaTeX, use `export`.
 
 ## References
-Williams, R. (2012), Using the margins command to estimate and interpret adjusted predictions
-and marginal effects, The Stata Journal, 12, 308–331.
-
-Arel-Bundock, V., Greifer, N. and Heiss, A. (2024), How to interpret statistical models using
-marginaleffects for R and Python, Journal of Statistical Software, 111(9).
+williams2012
+arelbundock2024
 
 ## See also
 reg, glm, coef, derive, test, predict, estimates, std_errors, ci, report, export

@@ -36,11 +36,8 @@ The weights are those the fit used: frequency weights as given, sampling weights
 to the rows.
 
 ## References
-Davidson, R. and MacKinnon, J. G. (2004). *Econometric Theory and Methods*. Oxford University
-Press, chapter 3.
-
-McCullagh, P. and Nelder, J. A. (1989). *Generalized Linear Models*, 2nd edition. Chapman and
-Hall, section 2.4.
+davidson2004, chapter 3
+mccullagh1989, section 2.4
 
 ## See also
 fitted, predict, influence, glm

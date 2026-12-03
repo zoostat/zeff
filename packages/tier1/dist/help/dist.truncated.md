@@ -82,10 +82,8 @@ that keeps its digits.
 - To pull the values of data into bounds, which is not truncation, use `clamp`.
 
 ## References
-- Nadarajah, S. and Kotz, S. (2006). R programs for truncated distributions. *Journal of
-  Statistical Software*, 16, code snippet 2.
-- Johnson, N. L., Kotz, S. and Balakrishnan, N. (1994). *Continuous Univariate Distributions*,
-  volume 1, 2nd edition, section 13.10. Wiley.
+nadarajah2006
+johnson1994, section 13.10
 
 ## See also
 dist.mixture, dist.normal, dist.poisson

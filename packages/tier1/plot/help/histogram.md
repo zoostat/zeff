@@ -77,11 +77,9 @@ The printed plot names the layer a histogram and says its bins: how many, how wi
 where the first begins. The counts themselves are read off the figure.
 
 ## References
-Sturges (1926), The choice of a class interval, Journal of the American Statistical
-Association 21, 65–66.
-Scott (1979), On optimal and data-based histograms, Biometrika 66, 605–610.
-Freedman and Diaconis (1981), On the histogram as a density estimator: L2 theory, Zeitschrift
-für Wahrscheinlichkeitstheorie und verwandte Gebiete 57, 453–476.
+sturges1926
+scott1979
+freedman1981
 
 ## See also
 plot, bars, facet, scale

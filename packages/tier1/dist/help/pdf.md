@@ -51,7 +51,7 @@ count; here there is one method, and the distribution it is called on says which
 - For a density estimated from data, use `density`.
 
 ## References
-- The help page of each family (`zeff help dist.normal`, …) for its formula and reference.
+note: The help page of each family (`zeff help dist.normal`, …) for its formula and reference.
 
 ## See also
 cdf, quantile, draw

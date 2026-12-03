@@ -60,10 +60,8 @@ R has four functions for each family, `d`, `p`, `q` and `r` before a short name;
 - For the successes in a fixed number of trials, use `dist.binomial`.
 
 ## References
-- Johnson, N. L., Kemp, A. W. and Kotz, S. (2005). *Univariate Discrete Distributions*, 3rd
-  edition, chapter 5. Wiley.
-- Cameron, A. C. and Trivedi, P. K. (2013). *Regression Analysis of Count Data*, 2nd edition,
-  section 3.3. Cambridge University Press.
+johnson2005, chapter 5
+cameron2013, section 3.3
 
 ## See also
 dist.poisson, dist.binomial, dist.gamma

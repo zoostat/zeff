@@ -30,8 +30,7 @@ squares, and its adjusted form is 1 − (1 − R²w)(N − p)/(N − k − p) wi
 parameters, which is fixest's `war2`.
 
 ## References
-Davidson, R. and MacKinnon, J. G. (2004). *Econometric Theory and Methods*. Oxford University
-Press, chapter 3.
+davidson2004, chapter 3
 
 ## See also
 fit_measures, summary, influence

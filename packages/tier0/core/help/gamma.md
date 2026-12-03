@@ -47,10 +47,8 @@ that it is a pole. The gamma distribution is `dist.gamma` here, `dgamma` and its
 - For the gamma distribution, use `dist.gamma`.
 
 ## References
-- Abramowitz, M. and Stegun, I. A. (1964). *Handbook of Mathematical Functions*, chapter 6.
-  National Bureau of Standards.
-- Olver, F. W. J. and others (editors). *NIST Digital Library of Mathematical Functions*,
-  chapter 5, https://dlmf.nist.gov/5.
+abramowitz1964, chapter 6
+nist_dlmf, chapter 5, https://dlmf.nist.gov/5
 
 ## See also
 log_gamma, factorial, beta, dist.gamma

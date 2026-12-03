@@ -46,8 +46,7 @@ output of its statement, with the line, and `zeff run --quiet` hides it.
 - To print a value as output, use `print`.
 
 ## References
-Language Reference, section 5.4 ("Errors, warnings and failed draws") and section 10.2 ("What
-Zeff prints").
+language_reference, section 5.4 ("Errors, warnings and failed draws") and section 10.2 ("What Zeff prints")
 
 ## See also
 warn, error, print

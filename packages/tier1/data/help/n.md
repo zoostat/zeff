@@ -50,7 +50,7 @@ the same count, of the frame or of the group under `by:`.
 - For the count of each value of a variable, use `tabulate`.
 
 ## References
-Language Reference, section 6 ("Statistics as methods and reducers").
+language_reference, section 6 ("Statistics as methods and reducers")
 
 ## See also
 n_rows, n_distinct, add

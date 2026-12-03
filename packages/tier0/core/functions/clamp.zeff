@@ -12,7 +12,7 @@
 /// returns: `x` within the range, a Float, or an Int when all three are Ints; a column when `x` is one.
 /// missing values: `NA` in any of the three gives `NA`. In a column each row is taken by itself: a row with `NA` stays `NA`, no row is dropped and nothing is printed for it.
 /// details: Exact: the result is one of its three arguments, and nothing is rounded.
-/// reference: The definition is the two comparisons `min(max(x, low), high)`; nothing is estimated.
+/// reference: note: The definition is the two comparisons `min(max(x, low), high)`; nothing is estimated.
 /// coming from: clamp(x, low, high) | pmin(pmax(x, low), high) | clip(x, low, high)
 /// coming from: R has no single function. Stata's `clip` returns missing when `low` is above `high`, where Zeff and the R form return `high`.
 /// related: To cap from one side only, use `min` or `max`.

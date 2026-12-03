@@ -1,0 +1,184 @@
+# The works the help pages of the package `plot` refer to (Engine and Project
+# Specification, section 9.1; open decision #135). One entry for a work: `[key]`, then its
+# fields, several authors separated by `; `. A page names a work by its key under References,
+# with the place in it, `key, chapter 6`; the line the reader sees is written from the entry.
+
+[anscombe1973]
+authors: Anscombe
+year: 1973
+title: Graphs in statistical analysis
+journal: The American Statistician
+volume: 27
+pages: 17–21
+
+[belia2005]
+authors: Belia; Fidler; Williams; Cumming
+year: 2005
+title: Researchers misunderstand confidence intervals and standard error bars
+journal: Psychological Methods
+volume: 10
+pages: 389–396
+
+[blom1958]
+authors: Blom
+year: 1958
+title: Statistical Estimates and Transformed Beta-Variables
+publisher: Wiley
+address: New York
+
+[bostock2011]
+authors: Bostock; Ogievetsky; Heer
+year: 2011
+title: D3: data-driven documents
+journal: IEEE Transactions on Visualization and Computer Graphics
+volume: 17
+pages: 2301–2309
+
+[chambers1983]
+authors: Chambers; Cleveland; Kleiner; Tukey
+year: 1983
+title: Graphical Methods for Data Analysis
+publisher: Wadsworth
+
+[cleveland1993]
+authors: Cleveland
+year: 1993
+title: Visualizing Data
+publisher: Hobart Press
+
+[cumming2007]
+authors: Cumming; Fidler; Vaux
+year: 2007
+title: Error bars in experimental biology
+journal: The Journal of Cell Biology
+volume: 177
+pages: 7–11
+
+[freedman1981]
+authors: Freedman; Diaconis
+year: 1981
+title: On the histogram as a density estimator: L2 theory
+journal: Zeitschrift für Wahrscheinlichkeitstheorie und verwandte Gebiete
+volume: 57
+pages: 453–476
+
+[friendly2002]
+authors: Friendly
+year: 2002
+title: Corrgrams: exploratory displays for correlation matrices
+journal: The American Statistician
+volume: 56
+pages: 316–324
+
+[mcgill1978]
+authors: McGill; Tukey; Larsen
+year: 1978
+title: Variations of box plots
+journal: The American Statistician
+volume: 32
+pages: 12–16
+
+[okabe2008]
+authors: Okabe; Ito
+year: 2008
+title: Color Universal Design: how to make figures and presentations that are friendly to colorblind people
+publisher: J*Fly, University of Tokyo
+
+[parzen1962]
+authors: Parzen
+year: 1962
+title: On estimation of a probability density function and mode
+journal: Annals of Mathematical Statistics
+volume: 33
+pages: 1065–1076
+
+[rosenblatt1956]
+authors: Rosenblatt
+year: 1956
+title: Remarks on some nonparametric estimates of a density function
+journal: Annals of Mathematical Statistics
+volume: 27
+pages: 832–837
+
+[scott1979]
+authors: Scott
+year: 1979
+title: On optimal and data-based histograms
+journal: Biometrika
+volume: 66
+pages: 605–610
+
+[sheather1991]
+authors: Sheather; Jones
+year: 1991
+title: A reliable data-based bandwidth selection method for kernel density estimation
+journal: Journal of the Royal Statistical Society B
+volume: 53
+pages: 683–690
+
+[silverman1986]
+authors: Silverman
+year: 1986
+title: Density Estimation for Statistics and Data Analysis
+publisher: Chapman and Hall
+address: London
+
+[smith2015]
+authors: Smith; van der Walt
+year: 2015
+title: A better default colormap for Matplotlib
+note: SciPy 2015
+
+[sturges1926]
+authors: Sturges
+year: 1926
+title: The choice of a class interval
+journal: Journal of the American Statistical Association
+volume: 21
+pages: 65–66
+
+[tukey1977]
+authors: Tukey
+year: 1977
+title: Exploratory Data Analysis
+publisher: Addison-Wesley
+address: Reading, Massachusetts
+
+[weisberg2014]
+authors: Weisberg
+year: 2014
+title: Applied Linear Regression
+edition: fourth edition
+publisher: Wiley
+address: Hoboken
+
+[wickham2010]
+authors: Wickham
+year: 2010
+title: A layered grammar of graphics
+journal: Journal of Computational and Graphical Statistics
+volume: 19
+pages: 3–28
+
+[wilk1968]
+authors: Wilk; Gnanadesikan
+year: 1968
+title: Probability plotting methods for the analysis of data
+journal: Biometrika
+volume: 55
+pages: 1–17
+
+[wilkinson2005]
+authors: Wilkinson
+year: 2005
+title: The Grammar of Graphics
+edition: second edition
+publisher: Springer
+
+[wong2011]
+authors: Wong
+year: 2011
+title: Points of view: color blindness
+journal: Nature Methods
+volume: 8
+pages: 441

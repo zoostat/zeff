@@ -31,7 +31,7 @@ usable number is `!missing(x)`.
 - To test for `NA` alone, use `is_missing`.
 
 ## References
-IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic, section 5.7.2 (isFinite).
+ieee754, section 5.7.2 (isFinite)
 
 ## See also
 is_missing, abs

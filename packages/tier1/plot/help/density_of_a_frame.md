@@ -59,10 +59,8 @@ shorthand is the refusal of `plot`, of the layer or of `facet`, and points at th
 `density` that caused it.
 
 ## References
-Silverman (1986), Density Estimation for Statistics and Data Analysis, Chapman and Hall,
-London.
-Sheather and Jones (1991), A reliable data-based bandwidth selection method for kernel
-density estimation, Journal of the Royal Statistical Society B 53, 683–690.
+silverman1986
+sheather1991
 
 ## See also
 plot, histogram, boxplot, facet, summary

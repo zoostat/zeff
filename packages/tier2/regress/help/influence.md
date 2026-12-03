@@ -34,9 +34,8 @@ the row's share of its level's weight, 1/n of the level without weights, which i
 with the effect's indicators written out; k then counts the levels too.
 
 ## References
-Cook, R. D. (1977). Detection of influential observation in linear regression. *Technometrics*,
-19, 15–18. Belsley, D. A., Kuh, E. and Welsch, R. E. (1980). *Regression Diagnostics*. Wiley,
-chapter 2.
+cook1977
+belsley1980, chapter 2
 
 ## See also
 residuals, fitted, r_squared

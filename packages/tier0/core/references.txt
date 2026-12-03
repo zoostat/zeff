@@ -1,0 +1,40 @@
+# The works the help pages of the package `core` refer to (Engine and Project
+# Specification, section 9.1; open decision #135). One entry for a work: `[key]`, then its
+# fields, several authors separated by `; `. A page names a work by its key under References,
+# with the place in it, `key, chapter 6`; the line the reader sees is written from the entry.
+
+[abramowitz1964]
+authors: Abramowitz, M.; Stegun, I. A.
+year: 1964
+title: Handbook of Mathematical Functions
+publisher: National Bureau of Standards
+
+[ieee754]
+authors: IEEE Std 754-2019
+title: IEEE Standard for Floating-Point Arithmetic
+
+[johnson1995]
+authors: Johnson, N. L.; Kotz, S.; Balakrishnan, N.
+year: 1995
+title: Continuous Univariate Distributions
+edition: volume 2, 2nd edition
+publisher: Wiley
+
+[language_reference]
+title: Language Reference
+
+[nist_dlmf]
+editors: Olver, F. W. J.; others
+title: NIST Digital Library of Mathematical Functions
+
+[r_core2026]
+authors: R Core Team
+year: 2026
+title: R: A Language and Environment for Statistical Computing
+
+[salmon2011]
+authors: Salmon, J. K.; Moraes, M. A.; Dror, R. O.; Shaw, D. E.
+year: 2011
+title: Parallel random numbers: as easy as 1, 2, 3
+journal: Proceedings of SC '11
+note: article 16

@@ -59,7 +59,7 @@ a missing value has no rank.
 - For the value at a given share of the ranks, use `quantile`.
 
 ## References
-R Core Team (2026), R: A Language and Environment for Statistical Computing, `rank`.
+r_core2026, `rank`
 
 ## See also
 sort, bin, quantile

@@ -48,8 +48,7 @@ R has four functions for each family, `d`, `p`, `q` and `r` before a short name;
 - For the waiting time for several events, use `dist.gamma`.
 
 ## References
-- Johnson, N. L., Kotz, S. and Balakrishnan, N. (1994). *Continuous Univariate Distributions*,
-  volume 1, 2nd edition, chapter 19. Wiley.
+johnson1994, chapter 19
 
 ## See also
 dist.gamma, dist.uniform

@@ -72,8 +72,7 @@ Stata's `sum()` skips missing values; here, as in R, a missing value ends the ru
 - For the position of each value among the others, use `rank`.
 
 ## References
-R Core Team (2026), R: A Language and Environment for Statistical Computing, `cumsum` and
-`cumprod`.
+r_core2026, `cumsum` and `cumprod`
 
 ## See also
 sum, lag, sort, fill_missing, rank

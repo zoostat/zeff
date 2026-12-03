@@ -19,8 +19,8 @@ Public domain: a scientific table published in 1908 by an author who died in 193
 (1908) when the data are used.
 
 ## References
-Student (1908). The probable error of a mean. Biometrika 6, 1–25.
-Cushny, A. R. and Peebles, A. R. (1905). The action of optical isomers II: hyoscines. Journal of Physiology 32, 501–510.
+student1908
+cushny1905
 
 ## See also
 dataset, datasets, wages

@@ -35,10 +35,8 @@ identification the design lacks. Against fixest's `i()` with the never-treated r
 reference of their own, the estimates agree within the closed-form class.
 
 ## References
-Bergé, L. (2018). Efficient estimation of maximum likelihood models with multiple fixed-effects:
-the R package FENmlm. CREA Discussion Papers, 13. Sun, L. and Abraham, S. (2021). Estimating
-dynamic treatment effects in event studies with heterogeneous treatment effects. *Journal of
-Econometrics*, 225, 175–199.
+berge2018
+sun2021
 
 ## See also
 reg, interact, category, report

@@ -64,9 +64,8 @@ The note that counts such rows names `theoretical` beside the variable, since th
 both. A group with fewer than two values has no line, and a note counts such groups.
 
 ## References
-Wilk and Gnanadesikan (1968), Probability plotting methods for the analysis of data,
-Biometrika 55, 1–17.
-Blom (1958), Statistical Estimates and Transformed Beta-Variables, Wiley, New York.
+wilk1968
+blom1958
 
 ## See also
 shapiro_test, ks_test, histogram, density, plot

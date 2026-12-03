@@ -94,11 +94,9 @@ size with the test: in R they are `effectsize::hedges_g` and `effectsize::cohens
 - For a difference adjusted for other variables, use `reg`.
 
 ## References
-Welch (1947), The generalization of "Student's" problem when several different population
-variances are involved, Biometrika 34, 28–35.
-Hedges (1981), Distribution theory for Glass's estimator of effect size and related estimators,
-Journal of Educational Statistics 6, 107–128.
-Hedges and Olkin (1985), Statistical Methods for Meta-Analysis, Academic Press, chapter 5.
+welch1947
+hedges1981
+hedges1985, chapter 5
 
 ## See also
 wilcoxon_test, anova, proportion_test, reg

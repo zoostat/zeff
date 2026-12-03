@@ -88,14 +88,9 @@ for causal graphs.
 - To estimate with an instrument when no set exists, use `ivreg`.
 
 ## References
-Shpitser, VanderWeele and Robins (2010), On the validity of covariate adjustment for
-estimating causal effects, Proceedings of the 26th Conference on Uncertainty in Artificial
-Intelligence, 527–536.
-Perković, Textor, Kalisch and Maathuis (2018), Complete graphical characterization and
-construction of adjustment sets in Markov equivalence classes of ancestral graphs, Journal of
-Machine Learning Research 18(220), 1–62.
-Cinelli, Forney and Pearl (2024), A crash course in good and bad controls, Sociological
-Methods and Research 53(3), 1071–1104.
+shpitser2010
+perkovic2018
+cinelli2024
 
 ## See also
 adjustment_sets, dag, implied_independencies, reg, ivreg, glm

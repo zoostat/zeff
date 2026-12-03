@@ -57,7 +57,7 @@ here compute the tail itself.
 - For a test that gives the p-value with its statistic, use `t_test`.
 
 ## References
-- The help page of each family (`zeff help dist.normal`, …) for its formula and reference.
+note: The help page of each family (`zeff help dist.normal`, …) for its formula and reference.
 
 ## See also
 pdf, quantile, draw

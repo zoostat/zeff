@@ -61,8 +61,7 @@ a column of the length asked for.
 - To pick rows of a frame at random, use `sample`.
 
 ## References
-- Salmon, J. K., Moraes, M. A., Dror, R. O. and Shaw, D. E. (2011). Parallel random numbers: as
-  easy as 1, 2, 3. *Proceedings of SC '11*, article 16.
+salmon2011
 
 ## See also
 pdf, cdf, quantile, seed

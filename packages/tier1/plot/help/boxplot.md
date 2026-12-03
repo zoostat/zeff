@@ -65,9 +65,8 @@ The printed plot names the layer a box plot, with the number of its boxes and of
 beyond their whiskers.
 
 ## References
-Tukey (1977), Exploratory Data Analysis, Addison-Wesley, Reading, Massachusetts.
-McGill, Tukey and Larsen (1978), Variations of box plots, The American Statistician 32,
-12–16.
+tukey1977
+mcgill1978
 
 ## See also
 plot, histogram, density, points, coord

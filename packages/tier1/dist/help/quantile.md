@@ -55,7 +55,7 @@ is `quantile(0.95)` here.
 - For the quantile of a variable of data, use the frame method of `data` that is also called `quantile`.
 
 ## References
-- The help page of each family (`zeff help dist.normal`, …) for its formula and reference.
+note: The help page of each family (`zeff help dist.normal`, …) for its formula and reference.
 
 ## See also
 pdf, cdf, draw

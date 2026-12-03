@@ -63,8 +63,13 @@ pub struct HelpDoc {
     pub arguments: Vec<(String, String)>,
     pub value: Vec<Block>,
     pub details: Vec<Block>,
-    /// One reference per line.
+    /// One reference per line: as the page writes it when the page is parsed, and as the
+    /// reader sees it once the registry has resolved the keys against the entries of the
+    /// package (`crate::references`).
     pub references: Vec<String>,
+    /// What each line of the References part is, for a page of a package of this engine: a
+    /// work by its key, with its place and the options that rest on it, or a remark.
+    pub cited: Vec<crate::references::Reference>,
     pub see_also: Vec<String>,
     pub examples: Vec<Example>,
     /// The parts of the contract of 0.8.0 (open decision #103), each empty on a page that has
@@ -112,6 +117,10 @@ pub enum HelpError {
     EmptyPart(&'static str),
     /// A statistical method without Details or References.
     MissingForStatisticalMethod(&'static str),
+    /// A line of the References part that the entries of the package do not answer.
+    Reference(crate::references::ReferenceError),
+    /// The package's file of entries does not read; the problem, with its line.
+    ReferencesFile(String),
     /// A name under See also that no function has.
     UnknownSeeAlso(String),
     NoExample,
@@ -168,6 +177,10 @@ impl std::fmt::Display for HelpError {
             HelpError::EmptyPart(h) => write!(f, "the part `{h}` is empty"),
             HelpError::MissingForStatisticalMethod(h) => {
                 write!(f, "a statistical method needs `{h}`")
+            }
+            HelpError::Reference(error) => write!(f, "{error}"),
+            HelpError::ReferencesFile(problem) => {
+                write!(f, "the package's references.txt does not read: {problem}")
             }
             HelpError::UnknownSeeAlso(n) => write!(f, "`{n}` under See also is not a function"),
             HelpError::NoExample => write!(f, "the page needs at least one example"),

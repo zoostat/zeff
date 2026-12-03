@@ -1,0 +1,81 @@
+# The works the help pages of the package `data` refer to (Engine and Project
+# Specification, section 9.1; open decision #135). One entry for a work: `[key]`, then its
+# fields, several authors separated by `; `. A page names a work by its key under References,
+# with the place in it, `key, chapter 6`; the line the reader sees is written from the entry.
+
+[agresti2013]
+authors: Agresti, A.
+year: 2013
+title: Categorical Data Analysis
+edition: 3rd edition
+publisher: Wiley
+
+[chan1983]
+authors: Chan; Golub; LeVeque
+year: 1983
+title: Algorithms for computing the sample variance: analysis and recommendations
+journal: The American Statistician
+volume: 37
+pages: 242–247
+
+[hampel1974]
+authors: Hampel, F. R.
+year: 1974
+title: The influence curve and its role in robust estimation
+journal: Journal of the American Statistical Association
+volume: 69
+issue: 346
+pages: 383–393
+
+[higham2002]
+authors: Higham
+year: 2002
+title: Accuracy and Stability of Numerical Algorithms
+edition: second edition
+
+[hyndman1996]
+authors: Hyndman, R. J.; Fan, Y.
+year: 1996
+title: Sample quantiles in statistical packages
+journal: The American Statistician
+volume: 50
+issue: 4
+pages: 361–365
+
+[joanes1998]
+authors: Joanes, D. N.; Gill, C. A.
+year: 1998
+title: Comparing measures of sample skewness and kurtosis
+journal: Journal of the Royal Statistical Society, Series D (The Statistician)
+volume: 47
+issue: 1
+pages: 183–189
+
+[knuth1997]
+authors: Knuth, D. E.
+year: 1997
+title: The Art of Computer Programming
+edition: volume 2
+
+[language_reference]
+title: Language Reference
+
+[neumaier1974]
+authors: Neumaier
+year: 1974
+title: Rundungsfehleranalyse einiger Verfahren zur Summation endlicher Summen
+journal: ZAMM
+volume: 54
+pages: 39–51
+
+[r_core2026]
+authors: R Core Team
+year: 2026
+title: R: A Language and Environment for Statistical Computing
+
+[salmon2011]
+authors: Salmon, J. K.; Moraes, M. A.; Dror, R. O.; Shaw, D. E.
+year: 2011
+title: Parallel random numbers: as easy as 1, 2, 3
+journal: Proceedings of SC '11
+note: article 16

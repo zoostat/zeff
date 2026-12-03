@@ -56,11 +56,9 @@ shorthand is the refusal of `plot`, of the layer or of `facet`, and points at th
 `histogram` that caused it.
 
 ## References
-Freedman and Diaconis (1981), On the histogram as a density estimator: L2 theory, Zeitschrift
-für Wahrscheinlichkeitstheorie und verwandte Gebiete 57, 453–476.
-Sturges (1926), The choice of a class interval, Journal of the American Statistical
-Association 21, 65–66.
-Scott (1979), On optimal and data-based histograms, Biometrika 66, 605–610.
+freedman1981
+sturges1926
+scott1979
 
 ## See also
 plot, density, boxplot, facet, summary

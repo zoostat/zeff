@@ -51,9 +51,8 @@ R has four functions for each family, `d`, `p`, `q` and `r` before a short name;
 - For the waiting time between the events, use `dist.exponential`.
 
 ## References
-- Loader, C. (2000). Fast and accurate computation of binomial probabilities. Technical report.
-- Johnson, N. L., Kemp, A. W. and Kotz, S. (2005). *Univariate Discrete Distributions*, 3rd
-  edition, chapter 4. Wiley.
+loader2000
+johnson2005, chapter 4
 
 ## See also
 dist.binomial, dist.negbinomial, dist.gamma

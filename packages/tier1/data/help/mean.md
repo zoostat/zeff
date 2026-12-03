@@ -57,8 +57,8 @@ R's `mean` gives `NA` when a value is missing unless `na.rm = TRUE`; Stata skips
 - To test a mean against a value or another mean, use `t_test`.
 
 ## References
-Neumaier (1974), Rundungsfehleranalyse einiger Verfahren zur Summation endlicher Summen, ZAMM 54, 39–51.
-Higham (2002), Accuracy and Stability of Numerical Algorithms, second edition, chapter 4.
+neumaier1974
+higham2002, chapter 4
 
 ## See also
 sd, summary, describe

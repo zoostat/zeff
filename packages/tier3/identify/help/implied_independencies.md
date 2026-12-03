@@ -108,11 +108,8 @@ causal graphs.
 - To adjust p values of your own, use `p_adjust`.
 
 ## References
-Pearl (2009), Causality: Models, Reasoning, and Inference, 2nd edition, Cambridge University
-Press, sections 1.2 and 5.2.
-Textor, van der Zander, Gilthorpe, Liśkiewicz and Ellison (2016), Robust causal inference
-using directed acyclic graphs: the R package dagitty, International Journal of Epidemiology
-45, 1887–1894.
+pearl2009, sections 1.2 and 5.2
+textor2016
 
 ## See also
 dag, equal, p_adjust, correlation, adjustment_sets

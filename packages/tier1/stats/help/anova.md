@@ -196,19 +196,14 @@ last line, types 2 and 3 are the same table.
 - For the coefficients of the same model, use `reg`.
 
 ## References
-Welch (1951), On the comparison of several mean values: an alternative approach, Biometrika 38,
-330–336.
-Fisher (1925), Statistical Methods for Research Workers, Oliver and Boyd, chapter 7.
-Yates (1934), The analysis of multiple classifications with unequal numbers in the different
-classes, Journal of the American Statistical Association 29, 51–66.
-Nelder (1977), A reformulation of linear models, Journal of the Royal Statistical Society A
-140, 48–77.
-Fox and Weisberg (2019), An R Companion to Applied Regression, third edition, Sage.
-Hays (1963), Statistics for Psychologists, Holt, Rinehart and Winston.
-Kelley (1935), An unbiased correlation ratio measure, Proceedings of the National Academy of
-Sciences 21, 554–559.
-Olejnik and Algina (2003), Generalized eta and omega squared statistics: measures of effect
-size for some common research designs, Psychological Methods 8, 434–447.
+welch1951
+fisher1925, chapter 7
+yates1934
+nelder1977
+fox2019
+hays1963
+kelley1935
+olejnik2003
 
 ## See also
 t_test, kruskal_test, reg, tabulate, posthoc, p_adjust

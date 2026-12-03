@@ -23,7 +23,7 @@ The Float nearest to e; it prints to six significant digits as `2.71828`.
 Neither R nor Stata has a name for it.
 
 ## References
-IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic.
+ieee754
 
 ## See also
 PI, exp

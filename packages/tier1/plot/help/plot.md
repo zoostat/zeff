@@ -261,15 +261,12 @@ the file.
 Either `x:` or `y:` may be left out. A mark then says which of the two it needs.
 
 ## References
-Wilkinson (2005), The Grammar of Graphics, second edition, Springer.
-Wickham (2010), A layered grammar of graphics, Journal of Computational and Graphical
-Statistics 19, 3–28.
-Bostock, Ogievetsky and Heer (2011), D3: data-driven documents, IEEE Transactions on
-Visualization and Computer Graphics 17, 2301–2309.
-Okabe and Ito (2008), Color Universal Design: how to make figures and presentations that are
-friendly to colorblind people, J*Fly, University of Tokyo.
-Wong (2011), Points of view: color blindness, Nature Methods 8, 441.
-Smith and van der Walt (2015), A better default colormap for Matplotlib, SciPy 2015.
+wilkinson2005
+wickham2010
+bostock2011
+okabe2008
+wong2011
+smith2015
 
 ## See also
 points, export, describe, label

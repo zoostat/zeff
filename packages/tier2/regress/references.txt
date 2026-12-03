@@ -1,0 +1,192 @@
+# The works the help pages of the package `regress` refer to (Engine and Project
+# Specification, section 9.1; open decision #135). One entry for a work: `[key]`, then its
+# fields, several authors separated by `; `. A page names a work by its key under References,
+# with the place in it, `key, chapter 6`; the line the reader sees is written from the entry.
+
+[anderson1949]
+authors: Anderson, T. W.; Rubin, H.
+year: 1949
+title: Estimation of the parameters of a single equation in a complete system of stochastic equations
+journal: Annals of Mathematical Statistics
+volume: 20
+issue: 1
+pages: 46–63
+
+[andrews2019]
+authors: Andrews, I.; Stock, J. H.; Sun, L.
+year: 2019
+title: Weak instruments in instrumental variables regression: theory and practice
+journal: Annual Review of Economics
+volume: 11
+pages: 727–753
+
+[belsley1980]
+authors: Belsley, D. A.; Kuh, E.; Welsch, R. E.
+year: 1980
+title: Regression Diagnostics
+publisher: Wiley
+
+[berge2018]
+authors: Bergé, L.
+year: 2018
+title: Efficient estimation of maximum likelihood models with multiple fixed-effects: the R package FENmlm
+journal: CREA Discussion Papers
+volume: 13
+
+[cameron2015]
+authors: Cameron, A. C.; Miller, D. L.
+year: 2015
+title: A practitioner's guide to cluster-robust inference
+journal: Journal of Human Resources
+volume: 50
+pages: 317–372
+
+[cook1977]
+authors: Cook, R. D.
+year: 1977
+title: Detection of influential observation in linear regression
+journal: Technometrics
+volume: 19
+pages: 15–18
+
+[correia2016]
+authors: Correia, S.
+year: 2016
+title: Linear models with high-dimensional fixed effects: an efficient and feasible estimator
+note: Working paper, Duke University
+
+[cragg1993]
+authors: Cragg, J. G.; Donald, S. G.
+year: 1993
+title: Testing identifiability and specification in instrumental variable models
+journal: Econometric Theory
+volume: 9
+issue: 2
+pages: 222–240
+
+[davidson2004]
+authors: Davidson, R.; MacKinnon, J. G.
+year: 2004
+title: Econometric Theory and Methods
+publisher: Oxford University Press
+
+[dufour2005]
+authors: Dufour, J.-M.; Taamouti, M.
+year: 2005
+title: Projection-based statistical inference in linear structural models with possibly weak instruments
+journal: Econometrica
+volume: 73
+issue: 4
+pages: 1351–1365
+
+[fox1992]
+authors: Fox, J.; Monette, G.
+year: 1992
+title: Generalized collinearity diagnostics
+journal: Journal of the American Statistical Association
+volume: 87
+issue: 417
+pages: 178–183
+
+[gaure2013]
+authors: Gaure, S.
+year: 2013
+title: OLS with multiple high dimensional category variables
+journal: Computational Statistics and Data Analysis
+volume: 66
+pages: 8–18
+
+[hansen1982]
+authors: Hansen, L. P.
+year: 1982
+title: Large sample properties of generalized method of moments estimators
+journal: Econometrica
+volume: 50
+issue: 4
+pages: 1029–1054
+
+[hausman1978]
+authors: Hausman, J. A.
+year: 1978
+title: Specification tests in econometrics
+journal: Econometrica
+volume: 46
+issue: 6
+pages: 1251–1271
+
+[kleibergen2006]
+authors: Kleibergen, F.; Paap, R.
+year: 2006
+title: Generalized reduced rank tests using the singular value decomposition
+journal: Journal of Econometrics
+volume: 133
+issue: 1
+pages: 97–126
+
+[mackinnon1985]
+authors: MacKinnon, J. G.; White, H.
+year: 1985
+title: Some heteroskedasticity-consistent covariance matrix estimators with improved finite sample properties
+journal: Journal of Econometrics
+volume: 29
+pages: 305–325
+
+[montielolea2013]
+authors: Montiel Olea, J. L.; Pflueger, C.
+year: 2013
+title: A robust test for weak instruments
+journal: Journal of Business and Economic Statistics
+volume: 31
+issue: 3
+pages: 358–369
+
+[sargan1958]
+authors: Sargan, J. D.
+year: 1958
+title: The estimation of economic relationships using instrumental variables
+journal: Econometrica
+volume: 26
+issue: 3
+pages: 393–415
+
+[shea1997]
+authors: Shea, J.
+year: 1997
+title: Instrument relevance in multivariate linear models: a simple measure
+journal: Review of Economics and Statistics
+volume: 79
+issue: 2
+pages: 348–352
+
+[staiger1997]
+authors: Staiger, D.; Stock, J. H.
+year: 1997
+title: Instrumental variables regression with weak instruments
+journal: Econometrica
+volume: 65
+issue: 3
+pages: 557–586
+
+[stock2005]
+authors: Stock, J. H.; Yogo, M.
+year: 2005
+title: Testing for weak instruments in linear IV regression
+book: Identification and Inference for Econometric Models
+book_editors: Andrews, D. W. K.; Stock, J. H.
+pages: 80–108
+publisher: Cambridge University Press
+
+[sun2021]
+authors: Sun, L.; Abraham, S.
+year: 2021
+title: Estimating dynamic treatment effects in event studies with heterogeneous treatment effects
+journal: Journal of Econometrics
+volume: 225
+pages: 175–199
+
+[wooldridge2010]
+authors: Wooldridge, J. M.
+year: 2010
+title: Econometric Analysis of Cross Section and Panel Data
+edition: 2nd edition
+publisher: MIT Press

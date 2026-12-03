@@ -52,9 +52,8 @@ mixture is a distribution like any other, and `quantile` does the search.
 - To keep a part of one distribution, use `dist.truncated`.
 
 ## References
-- McLachlan, G. J. and Peel, D. (2000). *Finite Mixture Models*, chapter 1. Wiley.
-- Frühwirth-Schnatter, S. (2006). *Finite Mixture and Markov Switching Models*, chapter 1.
-  Springer.
+mclachlan2000, chapter 1
+fruhwirthschnatter2006, chapter 1
 
 ## See also
 dist.truncated, dist.normal

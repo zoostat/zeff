@@ -63,8 +63,10 @@ ACCURACY
     Closed form.
 
 REFERENCES
-    Joanes, D. N. and Gill, C. A. (1998) Comparing measures of sample skewness and kurtosis, Journal of the Royal Statistical Society, Series D (The Statistician) 47(1), 183–189.
-    Stata, `summarize` with the `detail` option; IBM SPSS Statistics, `DESCRIPTIVES` and `FREQUENCIES`; Microsoft Excel, SKEW.
+    Joanes, D. N. and Gill, C. A. (1998), Comparing measures of sample skewness and kurtosis, Journal of the
+        Royal Statistical Society, Series D (The Statistician) 47(1), 183–189.
+    Stata, `summarize` with the `detail` option; IBM SPSS Statistics, `DESCRIPTIVES` and `FREQUENCIES`;
+        Microsoft Excel, SKEW.
 
 SEE ALSO
     kurtosis, mean, sd, median

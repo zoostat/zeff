@@ -51,8 +51,7 @@ R has four functions for each family, `d`, `p`, `q` and `r` before a short name;
 - For every value of an interval equally likely, use `dist.uniform`.
 
 ## References
-- Johnson, N. L., Kotz, S. and Balakrishnan, N. (1995). *Continuous Univariate Distributions*,
-  volume 2, 2nd edition, chapter 25. Wiley.
+johnson1995, chapter 25
 
 ## See also
 dist.f, dist.gamma, dist.uniform, beta

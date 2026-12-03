@@ -1,0 +1,41 @@
+# The works the help pages of the package `glm` refer to (Engine and Project
+# Specification, section 9.1; open decision #135). One entry for a work: `[key]`, then its
+# fields, several authors separated by `; `. A page names a work by its key under References,
+# with the place in it, `key, chapter 6`; the line the reader sees is written from the entry.
+
+[agresti2013]
+authors: Agresti, A.
+year: 2013
+title: Categorical Data Analysis
+edition: 3rd edition
+publisher: Wiley
+
+[fawcett2006]
+authors: Fawcett, T.
+year: 2006
+title: An introduction to ROC analysis
+journal: Pattern Recognition Letters
+volume: 27
+pages: 861–874
+
+[hanley1982]
+authors: Hanley, J. A.; McNeil, B. J.
+year: 1982
+title: The meaning and use of the area under a receiver operating characteristic (ROC) curve
+journal: Radiology
+volume: 143
+pages: 29–36
+
+[hosmer2013]
+authors: Hosmer, D. W.; Lemeshow, S.; Sturdivant, R. X.
+year: 2013
+title: Applied Logistic Regression
+edition: 3rd edition
+publisher: Wiley
+
+[mccullagh1989]
+authors: McCullagh, P.; Nelder, J. A.
+year: 1989
+title: Generalized Linear Models
+edition: 2nd edition
+publisher: Chapman and Hall

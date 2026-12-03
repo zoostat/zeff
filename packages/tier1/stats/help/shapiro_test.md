@@ -59,12 +59,9 @@ figures, V and z, beside the p-value.
 - For its kurtosis, use `kurtosis`.
 
 ## References
-Shapiro and Wilk (1965), An analysis of variance test for normality (complete samples),
-Biometrika 52, 591–611.
-Royston (1992), Approximating the Shapiro–Wilk W-test for non-normality, Statistics and
-Computing 2, 117–119.
-Royston (1995), Remark AS R94: a remark on algorithm AS 181: the W-test for normality, Applied
-Statistics 44, 547–551.
+shapiro1965
+royston1992
+royston1995
 
 ## See also
 ks_test, qq_plot, t_test

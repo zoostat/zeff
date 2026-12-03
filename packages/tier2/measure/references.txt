@@ -1,0 +1,28 @@
+# The works the help pages of the package `measure` refer to (Engine and Project
+# Specification, section 9.1; open decision #135). One entry for a work: `[key]`, then its
+# fields, several authors separated by `; `. A page names a work by its key under References,
+# with the place in it, `key, chapter 6`; the line the reader sees is written from the entry.
+
+[cronbach1951]
+authors: Cronbach
+year: 1951
+title: Coefficient alpha and the internal structure of tests
+journal: Psychometrika
+volume: 16
+pages: 297–334
+
+[duhachek2004]
+authors: Duhachek; Iacobucci
+year: 2004
+title: Alpha's standard error (ASE): an accurate and precise confidence interval estimate
+journal: Journal of Applied Psychology
+volume: 89
+pages: 792–808
+
+[feldt1965]
+authors: Feldt
+year: 1965
+title: The approximate sampling distribution of Kuder–Richardson reliability coefficient twenty
+journal: Psychometrika
+volume: 30
+pages: 357–370

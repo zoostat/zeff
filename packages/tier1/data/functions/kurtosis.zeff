@@ -18,8 +18,8 @@
 /// adjusted: The sample-size correction G2 (SPSS, Excel); `false` for g2 (Stata, moments).
 /// returns: The kurtosis, a Float, printed as `mean` prints.
 /// details: Joanes and Gill's g2 and G2 (their b2 is not offered); `excess: false` adds 3 to either form; the moments are the means of the squared and fourth-power deviations from the mean, each a compensated sum, and n is the count of values present.
-/// reference: Joanes, D. N. and Gill, C. A. (1998) Comparing measures of sample skewness and kurtosis, Journal of the Royal Statistical Society, Series D (The Statistician) 47(1), 183–189.
-/// reference: Stata, `summarize` with the `detail` option; IBM SPSS Statistics, `DESCRIPTIVES` and `FREQUENCIES`; Microsoft Excel, KURT.
+/// reference: joanes1998
+/// reference: note: Stata, `summarize` with the `detail` option; IBM SPSS Statistics, `DESCRIPTIVES` and `FREQUENCIES`; Microsoft Excel, KURT.
 /// in brief: `d.kurtosis(wage)`: the excess over the normal distribution's 3, adjusted for the size of the sample.
 /// in brief: `d.kurtosis(wage, excess: false)`: with the 3 left in.
 /// in brief: `d.kurtosis(wage, excess: false, adjusted: false)`: the plain fourth standardised moment, as Stata reports it.

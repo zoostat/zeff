@@ -45,7 +45,7 @@ Base R has no single function. `dplyr::coalesce` refuses two types as well.
 - To fill gaps from the rows before or after, use `fill_missing`.
 
 ## References
-Language Reference, sections 3.7 ("Joining types") and 4.1.
+language_reference, sections 3.7 ("Joining types") and 4.1
 
 ## See also
 is_missing, min, max

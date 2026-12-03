@@ -27,7 +27,7 @@ Exact, as `floor` is. `Inf` and `-Inf` are returned as they are.
 R and Stata shorten the name. The three agree on every value.
 
 ## References
-IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic, section 5.9 (roundToIntegral).
+ieee754, section 5.9 (roundToIntegral)
 
 ## See also
 floor, ceil, round

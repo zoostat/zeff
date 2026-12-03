@@ -54,8 +54,7 @@ R has four functions for each family, `d`, `p`, `q` and `r` before a short name;
 - To cut the distribution at a bound, use `dist.truncated`.
 
 ## References
-- Johnson, N. L., Kotz, S. and Balakrishnan, N. (1994). *Continuous Univariate Distributions*,
-  volume 1, 2nd edition, chapter 14. Wiley.
+johnson1994, chapter 14
 
 ## See also
 dist.normal, dist.exponential, log

@@ -10,6 +10,7 @@
 pub mod catalogue;
 pub mod dataset;
 pub mod help;
+pub mod references;
 pub mod render;
 pub mod shared;
 pub mod source;
@@ -268,6 +269,38 @@ impl std::fmt::Display for RegistryError {
 
 impl std::error::Error for RegistryError {}
 
+/// The References part of a page of a package of this engine, resolved against the entries
+/// of the package (section 9.1; open decision #135): `lines` become the lines the reader
+/// sees, each written from its entry, and `cited` what each line is. A reference written out
+/// as free text, or a key the file does not have, is a fault of the page. A package that is
+/// not one of the engine's own, a fixture of a test, keeps its lines as written.
+fn resolved(
+    package: &str,
+    lines: &mut Vec<String>,
+    cited: &mut Vec<references::Reference>,
+) -> Vec<HelpError> {
+    let Some(works) = references::works_of(package) else {
+        return Vec::new();
+    };
+    let works = match works {
+        Ok(works) => works,
+        Err(problems) => {
+            return problems
+                .iter()
+                .map(|p| HelpError::ReferencesFile(p.clone()))
+                .collect();
+        }
+    };
+    match references::resolve(lines, works) {
+        Ok((found, shown)) => {
+            *cited = found;
+            *lines = shown;
+            Vec::new()
+        }
+        Err(errors) => errors.into_iter().map(HelpError::Reference).collect(),
+    }
+}
+
 /// The functions of this engine.
 #[derive(Debug, Clone)]
 pub struct Registry {
@@ -335,7 +368,7 @@ impl Registry {
                     });
                 }
             }
-            let doc = match parse_help(spec.help) {
+            let mut doc = match parse_help(spec.help) {
                 Ok(doc) => doc,
                 Err(found) => {
                     errors.push(RegistryError::Help {
@@ -346,6 +379,15 @@ impl Registry {
                     continue;
                 }
             };
+            let found = resolved(&package, &mut doc.references, &mut doc.cited);
+            if !found.is_empty() {
+                errors.push(RegistryError::Help {
+                    package,
+                    name,
+                    errors: found,
+                });
+                continue;
+            }
             let mut found = check_help(&spec, &doc, &row, &known);
             // The contract of 0.8.0 (section 9.1): in full for every page not on the list of
             // unrevised pages; a function released at 0.8.0 or later may not be listed.
@@ -420,7 +462,7 @@ impl Registry {
         let mut datasets = Vec::new();
         for spec in specs {
             let name = spec.name.to_string();
-            let doc = match parse_dataset_help(spec.help) {
+            let mut doc = match parse_dataset_help(spec.help) {
                 Ok(doc) => doc,
                 Err(found) => {
                     errors.push(RegistryError::DatasetHelp {
@@ -430,6 +472,14 @@ impl Registry {
                     continue;
                 }
             };
+            let found = resolved("datasets", &mut doc.references, &mut doc.cited);
+            if !found.is_empty() {
+                errors.push(RegistryError::DatasetHelp {
+                    name,
+                    errors: found,
+                });
+                continue;
+            }
             let found = check_dataset_help(&spec, &doc, &known);
             if !found.is_empty() {
                 errors.push(RegistryError::DatasetHelp {

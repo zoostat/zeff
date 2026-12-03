@@ -30,9 +30,8 @@ so robust or clustered errors carry through. The t statistic and the interval us
 residual degrees of freedom, as Stata's `nlcom` does after `regress`.
 
 ## References
-Oehlert, G. W. (1992). A note on the delta method. *The American Statistician*, 46, 27–29.
-Davidson, R. and MacKinnon, J. G. (2004). *Econometric Theory and Methods*. Oxford University
-Press, chapter 5.
+oehlert1992
+davidson2004, chapter 5
 
 ## See also
 test, compare, coef, vcov

@@ -22,8 +22,7 @@ the scaled design by back substitution from its R factor, unscaled (see `reg`). 
 as collinear has none.
 
 ## References
-Davidson, R. and MacKinnon, J. G. (2004). *Econometric Theory and Methods*. Oxford University
-Press, chapter 3.
+davidson2004, chapter 3
 
 ## See also
 std_errors, ci, estimates, vcov

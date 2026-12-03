@@ -54,9 +54,8 @@ anything, not even itself: its tiles are left empty, a note names it, and the no
 layer counts the tiles not drawn as rows of the frame of the correlations.
 
 ## References
-Friendly (2002), Corrgrams: exploratory displays for correlation matrices, The American
-Statistician 56, 316–324.
-Anscombe (1973), Graphs in statistical analysis, The American Statistician 27, 17–21.
+friendly2002
+anscombe1973
 
 ## See also
 correlation, scatter, tile, scale, plot

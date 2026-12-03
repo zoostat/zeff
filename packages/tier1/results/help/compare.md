@@ -37,8 +37,7 @@ For two fits by maximum likelihood the statistic is 2(ℓ_l − ℓ_s), the diff
 deviances, on chi-squared with q degrees of freedom.
 
 ## References
-Davidson, R. and MacKinnon, J. G. (2004). *Econometric Theory and Methods*. Oxford University
-Press, chapters 4 and 6.
+davidson2004, chapters 4 and 6
 
 ## See also
 test, derive, reg

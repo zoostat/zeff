@@ -45,7 +45,7 @@ gives `NA` and Stata's `mod` gives missing; Zeff stops with an error for Ints.
 - For the quotient, use `div`.
 
 ## References
-IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic, section 5.3.1 (remainder).
+ieee754, section 5.3.1 (remainder)
 
 ## See also
 div, floor

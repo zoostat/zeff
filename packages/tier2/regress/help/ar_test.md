@@ -94,14 +94,9 @@ before release 1.18.
 - To read the usual confidence interval of the coefficient, use `ci`.
 
 ## References
-Anderson, T. W. and Rubin, H. (1949), Estimation of the parameters of a single equation in a
-complete system of stochastic equations, Annals of Mathematical Statistics 20(1), 46–63.
-
-Dufour, J.-M. and Taamouti, M. (2005), Projection-based statistical inference in linear
-structural models with possibly weak instruments, Econometrica 73(4), 1351–1365.
-
-Andrews, I., Stock, J. H. and Sun, L. (2019), Weak instruments in instrumental variables
-regression: theory and practice, Annual Review of Economics 11, 727–753.
+anderson1949
+dufour2005
+andrews2019
 
 ## See also
 ivreg, first_stage, test, ci

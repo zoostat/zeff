@@ -63,8 +63,7 @@ the rounding of Stata and of a spreadsheet.
 - To print with fewer digits and keep the value, use `format`.
 
 ## References
-IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic, section 4.3 (rounding-direction
-attributes).
+ieee754, section 4.3 (rounding-direction attributes)
 
 ## See also
 floor, ceil, truncate

@@ -1,0 +1,89 @@
+# The works the help pages of the package `identify` refer to (Engine and Project
+# Specification, section 9.1; open decision #135). One entry for a work: `[key]`, then its
+# fields, several authors separated by `; `. A page names a work by its key under References,
+# with the place in it, `key, chapter 6`; the line the reader sees is written from the entry.
+
+[angrist1996]
+authors: Angrist; Imbens; Rubin
+year: 1996
+title: Identification of causal effects using instrumental variables
+journal: Journal of the American Statistical Association
+volume: 91
+pages: 444–455
+
+[brandes2001]
+authors: Brandes; Köpf
+year: 2001
+title: Fast and simple horizontal coordinate assignment
+journal: Graph Drawing, Lecture Notes in Computer Science
+volume: 2265
+pages: 31–44
+
+[brito2002]
+authors: Brito; Pearl
+year: 2002
+title: Generalized instrumental variables
+journal: Proceedings of the 18th Conference on Uncertainty in Artificial Intelligence
+pages: 85–93
+
+[cinelli2024]
+authors: Cinelli; Forney; Pearl
+year: 2024
+title: A crash course in good and bad controls
+journal: Sociological Methods and Research
+volume: 53
+issue: 3
+pages: 1071–1104
+
+[gansner1993]
+authors: Gansner; Koutsofios; North; Vo
+year: 1993
+title: A technique for drawing directed graphs
+journal: IEEE Transactions on Software Engineering
+volume: 19
+pages: 214–230
+
+[pearl2009]
+authors: Pearl
+year: 2009
+title: Causality: Models, Reasoning, and Inference
+edition: 2nd edition
+publisher: Cambridge University Press
+
+[perkovic2018]
+authors: Perković; Textor; Kalisch; Maathuis
+year: 2018
+title: Complete graphical characterization and construction of adjustment sets in Markov equivalence classes of ancestral graphs
+journal: Journal of Machine Learning Research
+volume: 18
+issue: 220
+pages: 1–62
+
+[shpitser2010]
+authors: Shpitser; VanderWeele; Robins
+year: 2010
+title: On the validity of covariate adjustment for estimating causal effects
+journal: Proceedings of the 26th Conference on Uncertainty in Artificial Intelligence
+pages: 527–536
+
+[textor2016]
+authors: Textor; van der Zander; Gilthorpe; Liśkiewicz; Ellison
+year: 2016
+title: Robust causal inference using directed acyclic graphs: the R package dagitty
+journal: International Journal of Epidemiology
+volume: 45
+pages: 1887–1894
+
+[vanderzander2014]
+authors: van der Zander; Liśkiewicz; Textor
+year: 2014
+title: Constructing separators and adjustment sets in ancestral graphs
+journal: Proceedings of the 30th Conference on Uncertainty in Artificial Intelligence
+pages: 907–916
+
+[vanderzander2015]
+authors: van der Zander; Textor; Liśkiewicz
+year: 2015
+title: Efficiently finding conditional instruments for causal inference
+journal: Proceedings of the 24th International Joint Conference on Artificial Intelligence
+pages: 3243–3249

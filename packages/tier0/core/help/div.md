@@ -49,7 +49,7 @@ for a divisor of zero; Zeff stops with an error.
 - For the remainder, use `mod`.
 
 ## References
-IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic, section 5.3.1 (remainder).
+ieee754, section 5.3.1 (remainder)
 
 ## See also
 mod, floor

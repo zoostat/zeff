@@ -48,7 +48,7 @@ the nearest thing, and the do-file carries on.
 - To stop the script, use `error`.
 
 ## References
-Language Reference, section 5.4 ("Errors, warnings and failed draws").
+language_reference, section 5.4 ("Errors, warnings and failed draws")
 
 ## See also
 note, error, print

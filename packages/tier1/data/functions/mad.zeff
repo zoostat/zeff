@@ -14,8 +14,8 @@
 /// constant: The factor the median deviation is multiplied by; 1.4826 unless given, 1 for the raw value.
 /// returns: The scaled median absolute deviation, a Float, printed as `mean` prints.
 /// details: The deviations are computed in one pass over the frame and their median taken by `median`, the midpoint of the two middle values for an even count; 1.4826 is 1 / Φ⁻¹(3/4) to four decimals, the value R uses, not the exact quantile.
-/// reference: Hampel, F. R. (1974) The influence curve and its role in robust estimation, Journal of the American Statistical Association 69(346), 383–393.
-/// reference: R Core Team, the `mad` function of the stats package.
+/// reference: hampel1974
+/// reference: r_core2026, the `mad` function of the stats package
 /// missing values: The two medians are taken over the values present, with one warning for the rows skipped. A variable with no value left gives `NA`.
 /// coming from: d.mad(wage) | mad(d$wage, na.rm = TRUE) | no command of its own
 /// coming from: d.mad(wage, constant: 1) | mad(d$wage, constant = 1, na.rm = TRUE) | egen m = mad(wage)

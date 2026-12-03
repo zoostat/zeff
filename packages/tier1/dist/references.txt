@@ -1,0 +1,117 @@
+# The works the help pages of the package `dist` refer to (Engine and Project
+# Specification, section 9.1; open decision #135). One entry for a work: `[key]`, then its
+# fields, several authors separated by `; `. A page names a work by its key under References,
+# with the place in it, `key, chapter 6`; the line the reader sees is written from the entry.
+
+[abramowitz1964]
+authors: Abramowitz, M.; Stegun, I. A.
+year: 1964
+title: Handbook of Mathematical Functions
+publisher: National Bureau of Standards
+
+[balakrishnan1992]
+editors: Balakrishnan, N.
+year: 1992
+title: Handbook of the Logistic Distribution
+publisher: Marcel Dekker
+
+[cameron2013]
+authors: Cameron, A. C.; Trivedi, P. K.
+year: 2013
+title: Regression Analysis of Count Data
+edition: 2nd edition
+publisher: Cambridge University Press
+
+[copenhaver1988]
+authors: Copenhaver, M. D.; Holland, B.
+year: 1988
+title: Computation of the distribution of the maximum studentized range statistic with application to multiple significance testing of simple effects
+journal: Journal of Statistical Computation and Simulation
+volume: 30
+pages: 1–15
+
+[fruhwirthschnatter2006]
+authors: Frühwirth-Schnatter, S.
+year: 2006
+title: Finite Mixture and Markov Switching Models
+publisher: Springer
+
+[harter1960]
+authors: Harter, H. L.
+year: 1960
+title: Tables of range and studentized range
+journal: Annals of Mathematical Statistics
+volume: 31
+pages: 1122–1147
+
+[johnson1994]
+authors: Johnson, N. L.; Kotz, S.; Balakrishnan, N.
+year: 1994
+title: Continuous Univariate Distributions
+edition: volume 1, 2nd edition
+publisher: Wiley
+
+[johnson1995]
+authors: Johnson, N. L.; Kotz, S.; Balakrishnan, N.
+year: 1995
+title: Continuous Univariate Distributions
+edition: volume 2, 2nd edition
+publisher: Wiley
+
+[johnson2005]
+authors: Johnson, N. L.; Kemp, A. W.; Kotz, S.
+year: 2005
+title: Univariate Discrete Distributions
+edition: 3rd edition
+publisher: Wiley
+
+[loader2000]
+authors: Loader, C.
+year: 2000
+title: Fast and accurate computation of binomial probabilities
+note: Technical report
+
+[mclachlan2000]
+authors: McLachlan, G. J.; Peel, D.
+year: 2000
+title: Finite Mixture Models
+publisher: Wiley
+
+[nadarajah2006]
+authors: Nadarajah, S.; Kotz, S.
+year: 2006
+title: R programs for truncated distributions
+journal: Journal of Statistical Software
+volume: 16
+note: code snippet 2
+
+[salmon2011]
+authors: Salmon, J. K.; Moraes, M. A.; Dror, R. O.; Shaw, D. E.
+year: 2011
+title: Parallel random numbers: as easy as 1, 2, 3
+journal: Proceedings of SC '11
+note: article 16
+
+[trefethen2014]
+authors: Trefethen, L. N.; Weideman, J. A. C.
+year: 2014
+title: The exponentially convergent trapezoidal rule
+journal: SIAM Review
+volume: 56
+pages: 385–458
+
+[tukey1949]
+authors: Tukey, J. W.
+year: 1949
+title: Comparing individual means in the analysis of variance
+journal: Biometrics
+volume: 5
+pages: 99–114
+
+[weibull1951]
+authors: Weibull, W.
+year: 1951
+title: A statistical distribution function of wide applicability
+journal: Journal of Applied Mechanics
+volume: 18
+pages: 293–297

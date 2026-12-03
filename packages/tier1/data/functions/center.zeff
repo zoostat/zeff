@@ -9,7 +9,7 @@
 /// x: The column to centre.
 /// returns: A `Column<Float>` with mean zero.
 /// details: The mean is the compensated sum of the values present over their count; each value is then one subtraction away from it.
-/// reference: R Core Team, the `scale` function of the base package, with `scale = FALSE`.
+/// reference: r_core2026, the `scale` function of the base package, with `scale = FALSE`
 /// missing values: The mean is taken over the values present, with a warning for the rows skipped, and a row that is `NA` stays `NA`.
 /// coming from: d.add(c = center(wage)) | d$c <- d$wage - mean(d$wage, na.rm = TRUE) | summarize wage, then generate c = wage - r(mean)
 /// coming from: R's `scale(x, scale = FALSE)` does the same and gives a matrix of one column. Stata has no single command: `summarize` leaves the mean in `r(mean)`.

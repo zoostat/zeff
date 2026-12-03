@@ -92,14 +92,9 @@ Stata's `sdtest` reports the same F and two-sided p-value as a test of standard 
 - To check normality, on which Bartlett's test leans, use `shapiro_test`.
 
 ## References
-Levene, H. (1960), Robust tests for equality of variances, in Olkin, I. and others (eds.),
-Contributions to Probability and Statistics, Stanford University Press, 278–292.
-
-Brown, M. B. and Forsythe, A. B. (1974), Robust tests for the equality of variances, Journal of
-the American Statistical Association 69(346), 364–367.
-
-Bartlett, M. S. (1937), Properties of sufficiency and statistical tests, Proceedings of the
-Royal Society of London A 160(901), 268–282.
+levene1960
+brown1974
+bartlett1937
 
 ## See also
 t_test, anova, kruskal_test, shapiro_test, variance

@@ -76,8 +76,8 @@ A refusal of the shorthand is the refusal of `plot`, of `points` or of `facet`, 
 at the argument of `scatter` that caused it.
 
 ## References
-Anscombe (1973), Graphs in statistical analysis, The American Statistician 27, 17–21.
-Weisberg (2014), Applied Linear Regression, fourth edition, Wiley, Hoboken.
+anscombe1973
+weisberg2014
 
 ## See also
 plot, points, reg, line, facet, correlation

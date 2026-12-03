@@ -83,13 +83,9 @@ run side by side. Stata has no command for causal graphs.
 - To see whether controls alone would do, use `adjustment_sets`.
 
 ## References
-Brito and Pearl (2002), Generalized instrumental variables, Proceedings of the 18th
-Conference on Uncertainty in Artificial Intelligence, 85–93.
-van der Zander, Textor and Liśkiewicz (2015), Efficiently finding conditional instruments
-for causal inference, Proceedings of the 24th International Joint Conference on Artificial
-Intelligence, 3243–3249.
-Pearl (2009), Causality: Models, Reasoning, and Inference, 2nd edition, Cambridge University
-Press, section 7.4.5.
+brito2002
+vanderzander2015
+pearl2009, section 7.4.5
 
 ## See also
 ivreg, exclusion_check, adjustment_sets, dag, first_stage

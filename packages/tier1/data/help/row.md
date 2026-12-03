@@ -99,8 +99,8 @@ and `row(vars, stat: sum)`.
 - To compute anything else across variables, row by row, write the expression in `add`.
 
 ## References
-R Core Team (2026), R: A Language and Environment for Statistical Computing, `rowMeans` and
-`rowSums`. Stata, `egen` with `rowmean()`, `rowtotal()` and `rowmiss()`.
+r_core2026, `rowMeans` and `rowSums`
+note: Stata, `egen` with `rowmean()`, `rowtotal()` and `rowmiss()`.
 
 ## See also
 mean, sum, n_missing, drop_missing, fill_missing, standardize

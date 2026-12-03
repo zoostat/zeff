@@ -37,7 +37,7 @@ Stata has no function for base 2. R gives `-Inf` for zero without a word and `Na
 number with a warning; Zeff warns for both.
 
 ## References
-IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic, section 9.2 (recommended correctly rounded functions); the implementation is the pure-Rust port of the musl C library (the `libm` crate), compared with R and with exact decimal arithmetic in the test suite.
+ieee754, section 9.2 (recommended correctly rounded functions); the implementation is the pure-Rust port of the musl C library (the `libm` crate), compared with R and with exact decimal arithmetic in the test suite
 
 ## See also
 log, log10, exp

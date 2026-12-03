@@ -40,7 +40,7 @@ For a negative number R returns `NaN` with a warning that names no row count, an
 missing without a word. Zeff returns `NA` and says how many rows did so.
 
 ## References
-IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic, section 5.4.1 (squareRoot).
+ieee754, section 5.4.1 (squareRoot)
 
 ## See also
 abs, exp, log

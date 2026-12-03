@@ -139,24 +139,12 @@ and Yogo's, the minimum eigenvalue statistic of Stata's `estat firststage`.
 - To test a hypothesis about the coefficients, use `test`.
 
 ## References
-Wooldridge, J. M. (2010), Econometric Analysis of Cross Section and Panel Data, 2nd edition,
-MIT Press, chapter 5.
-
-Staiger, D. and Stock, J. H. (1997), Instrumental variables regression with weak instruments,
-Econometrica 65(3), 557–586.
-
-Cragg, J. G. and Donald, S. G. (1993), Testing identifiability and specification in
-instrumental variable models, Econometric Theory 9(2), 222–240.
-
-Stock, J. H. and Yogo, M. (2005), Testing for weak instruments in linear IV regression, in
-Andrews, D. W. K. and Stock, J. H. (eds.), Identification and Inference for Econometric Models,
-Cambridge University Press, 80–108.
-
-Kleibergen, F. and Paap, R. (2006), Generalized reduced rank tests using the singular value
-decomposition, Journal of Econometrics 133(1), 97–126.
-
-Montiel Olea, J. L. and Pflueger, C. (2013), A robust test for weak instruments, Journal of
-Business and Economic Statistics 31(3), 358–369.
+wooldridge2010, chapter 5
+staiger1997
+cragg1993
+stock2005
+kleibergen2006
+montielolea2013
 
 ## See also
 reg, first_stage, ar_test, report, coef, ci, test, predict, design

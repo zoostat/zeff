@@ -50,7 +50,7 @@ leaves the observations with a missing value out unless `missing` is given.
 - For the count of each value, use `tabulate`.
 
 ## References
-Language Reference, section 3.7 ("Identity").
+language_reference, section 3.7 ("Identity")
 
 ## See also
 n, summary

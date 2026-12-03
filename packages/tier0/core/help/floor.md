@@ -34,7 +34,7 @@ The three agree, and each returns a number with a fraction of zero and not an in
 - To round to the nearest whole number, use `round`.
 
 ## References
-IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic, section 5.9 (roundToIntegral).
+ieee754, section 5.9 (roundToIntegral)
 
 ## See also
 ceil, truncate, round

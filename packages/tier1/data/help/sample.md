@@ -64,9 +64,8 @@ the note of every sample prints its seed, so the same rows can be drawn again.
 - To keep one row of each value, use `distinct`.
 
 ## References
-Knuth, D. E. (1997), The Art of Computer Programming, volume 2, section 3.4.2, algorithm P
-(shuffling). Salmon, J. K., Moraes, M. A., Dror, R. O. and Shaw, D. E. (2011), Parallel random
-numbers: as easy as 1, 2, 3 (the Philox generator).
+knuth1997, section 3.4.2, algorithm P (shuffling)
+salmon2011, the Philox generator
 
 ## See also
 seed, draw, distinct, head

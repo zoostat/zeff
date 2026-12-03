@@ -11,8 +11,8 @@
 /// x: The column to standardise.
 /// returns: A `Column<Float>` with mean zero and standard deviation one.
 /// details: The sample standard deviation with divisor n − 1, as R's `scale` and `sd` use; standardising by the population deviation is `center(x) / sqrt(mean(center(x)^2))`, not offered.
-/// reference: R Core Team, the `scale` function of the base package.
-/// reference: Stata, `egen` with the `std()` function.
+/// reference: r_core2026, the `scale` function of the base package
+/// reference: note: Stata, `egen` with the `std()` function.
 /// missing values: The mean and the standard deviation are taken over the values present, with a warning for the rows skipped, and a row that is `NA` stays `NA`.
 /// coming from: d.add(z = standardize(wage)) | d$z <- as.numeric(scale(d$wage)) | egen z = std(wage)
 /// coming from: R's `scale` gives a matrix of one column, with the mean and the deviation as attributes, which `as.numeric` takes away; both skip missing values, as here. Under `by:` the mean and the deviation are those of each group, as with `bysort year: egen z = std(wage)` in Stata.
