@@ -140,7 +140,9 @@ Step 42b `[function]` (3 December 2026): the six pages of `histogram`, `boxplot`
 
 Step 42c `[function]` (3 December 2026): the pages of `points`, `lines`, `step`, `bars`, `area` and `ribbon` revised and struck; the list holds 15. A false sentence of step 42a on the page of `line` is corrected: a row with no value of `y` breaks the line, it is not bridged.
 
-**Next.** Step 42f `[function]`: the pages of `text`, `tile`, `rug`, `hline`, `vline` and `errorbars`.
+Step 42f `[function]` (3 December 2026): the pages of `text`, `tile`, `rug`, `hline`, `vline` and `errorbars` revised and struck; the list holds 9. Every layer of `plot` is now under the contract.
+
+**Next.** Step 42d `[function]`: the pages of `scale_x`, `scale_y`, `scale`, `coord` and `facet`.
 
 **For the owner, from step 22a.** The look of a causal graph follows the mock-up you saw on 18 November: the exposure filled blue, the outcome filled dark, a latent variable a dashed ellipse. A diagram that fits the page is not enlarged to fill it. Both are yours to change.
 

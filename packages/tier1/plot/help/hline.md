@@ -3,6 +3,12 @@
 ## Summary
 Level reference lines, at a value or at each value of a variable
 
+## In brief
+- `p.hline(at: 0)`: a level line from the left edge of the panel to the right, at a place on the `y` axis.
+- `at:` is a number, or the name of a variable: then a line at each of its values, from a small frame given as `data:`.
+- `color:`, `style:` and `width:` say how the lines are drawn; they are dashed unless another style is asked for.
+- The `y` axis is made wide enough to hold every line.
+
 ## Description
 Adds a level reference line to a plot: a line from the left edge of the panel to the right,
 at a place on the `y` axis. A reference line gives the eye something to read the marks
@@ -41,6 +47,9 @@ In R with ggplot2 this is `geom_hline(yintercept = )`. In Stata it is the option
 The `Plot` with the layer of reference lines on top. The plot given is not changed, so a plot
 bound to a name can be extended in more than one way.
 
+## Missing values
+With a variable for `at:`, a row whose value is `NA` draws no line, and a note under the plot counts such rows. With a number for `at:` no row is read, so missing values do not matter to the layer.
+
 ## Details
 A number or a variable. A bare name given to `at:` is a variable of the frame where the
 frame has one of that name. Where it has none, it is a number or a date bound to that name
@@ -69,43 +78,88 @@ layers share one scale of colour.
 Order. A layer is drawn over the ones before it, so `p.hline(at: 0).points()` puts the line
 under the points and `p.points().hline(at: 0)` over them.
 
+## A common mistake
+Giving the place without its name. The first place of the call is the layer's frame, so the number is taken for `data:`:
+
+> dataset(wages).plot(x: educ, y: wage).points().hline(0)
+error[Z0401]: `data` of `hline` must be a Frame, but this is an Int
+  = help: usage: `p.hline(data: Frame, at: Float | Date | DateTime | Var, color: Var | Str, style: solid | dashed | dotted | dash_dot | long_dash | dash_dot_dot = dashed, width: Float = 0.5)`
+
+Write `hline(at: 0)`.
+
+## Coming from R or Stata
+| p.hline(at: 0) | geom_hline(yintercept = 0, linetype = "dashed") | twoway ..., yline(0, lpattern(dash)) |
+| p.hline(at: 30, color: "firebrick", style: solid) | geom_hline(yintercept = 30, colour = "firebrick") | twoway ..., yline(30, lcolor(red)) |
+| p.hline(data: f, at: level) | geom_hline(aes(yintercept = level), data = f) | twoway ..., yline(20 40) |
+
+The line here is dashed unless `style: solid` is written; in ggplot2 and in Stata it is
+solid unless a pattern is asked for.
+
+## Related tasks
+- To draw an upright line at a place on the `x` axis, use `vline`.
+- To draw a slanted line, such as a fitted one, use `lines`.
+- To write a note beside the line, use `annotate`.
+- To get the mean or the median that the line marks, use `mean`.
+
 ## See also
 vline, lines, plot
 
 ## Examples
-> let d = frame(dose = [1, 2, 3, 4], change = [-1.2, 0.4, 1.1, 2.3])
-> d.plot(x: dose, y: change).hline(at: 0).points()
-plot · d · change against dose
+// The mean wage as a level line across a scatter.
+> let w = dataset(wages).where(year == 2019)
+> let typical = w.mean(wage)
+> w.plot(x: educ, y: wage).points(alpha: 0.3).hline(at: typical)
+warning[W0201]: 26 rows with NA in wage were skipped (line 2)
+plot · w · wage against educ
 
-  axis   title    scale    limits            breaks
-  x      dose     linear   0.85 to 4.15      1, 1.5, 2, 2.5, 3, 3.5, 4
-  y      change   linear   -1.375 to 2.475   -1, 0, 1, 2
-
-  layer   mark     data   marks   settings
-      1   hline    d          1   at 0, width 0.5, style dashed
-      2   points   d          4   size 4.5, alpha 1
-> let target = 1.5
-> d.plot(x: dose, y: change).points().hline(at: target, color: "firebrick")
-plot · d · change against dose
-
-  axis   title    scale    limits            breaks
-  x      dose     linear   0.85 to 4.15      1, 1.5, 2, 2.5, 3, 3.5, 4
-  y      change   linear   -1.375 to 2.475   -1, 0, 1, 2
+  axis   title                scale    limits              breaks
+  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
 
   layer   mark     data   marks   settings
-      1   points   d          4   size 4.5, alpha 1
-      2   hline    d          1   at 1.5, color firebrick, width 0.5, style dashed
-> let limits = frame(level = [-1, 1], kind = ["lower", "upper"])
-> d.plot(x: dose, y: change).points().hline(data: limits, at: level, color: kind, style: dotted)
-plot · d · change against dose
+      1   points   w      1,492   size 4.5, alpha 0.3
+      2   hline    w          1   at 30.5521, width 0.5, style dashed
+note: 26 rows with NA in educ or wage dropped (line 3)
 
-  axis   title    scale    limits            breaks
-  x      dose     linear   0.85 to 4.15      1, 1.5, 2, 2.5, 3, 3.5, 4
-  y      change   linear   -1.375 to 2.475   -1, 0, 1, 2
+// A place written as a number, in a colour, solid and wider.
+> w.plot(x: educ, y: wage).points(alpha: 0.3).hline(at: 30, color: "firebrick", style: solid, width: 1.5)
+plot · w · wage against educ
+
+  axis   title                scale    limits              breaks
+  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+
+  layer   mark     data   marks   settings
+      1   points   w      1,492   size 4.5, alpha 0.3
+      2   hline    w          1   at 30, color firebrick, width 1.5, style solid
+note: 26 rows with NA in educ or wage dropped (line 4)
+
+// A line at each value of a variable of a small frame, each in the colour of its kind.
+> let limits = frame(level = [20, 40], kind = ["lower", "upper"])
+> w.plot(x: educ, y: wage).points(alpha: 0.3).hline(data: limits, at: level, color: kind, style: dotted)
+plot · w · wage against educ
+
+  axis   title                scale    limits              breaks
+  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
 
   aesthetic   title   scale      values         shown as
   color       kind    category   lower, upper   orange, sky blue
 
   layer   mark     data     marks   settings
-      1   points   d            4   size 4.5, alpha 1
+      1   points   w        1,492   size 4.5, alpha 0.3
       2   hline    limits       2   at level, color by kind, width 0.5, style dotted
+note: 26 rows with NA in educ or wage dropped (line 6)
+
+// The default of `style:` written out.
+> w.plot(x: educ, y: wage).points(alpha: 0.3).hline(at: typical, style: dashed)
+plot · w · wage against educ
+
+  axis   title                scale    limits              breaks
+  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+
+  layer   mark     data   marks   settings
+      1   points   w      1,492   size 4.5, alpha 0.3
+      2   hline    w          1   at 30.5521, width 0.5, style dashed
+note: 26 rows with NA in educ or wage dropped (line 7)

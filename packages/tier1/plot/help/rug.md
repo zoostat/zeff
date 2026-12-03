@@ -3,6 +3,12 @@
 ## Summary
 A tick at the margin of the panel for each row
 
+## In brief
+- `p.rug()`: a layer with a short tick at the edge of the panel for each row, at the row's place on an axis.
+- `sides:` says along which axis: `x`, the default, at the bottom; `y`, at the left; `both`.
+- A rug shows every value of a variable beside what else the plot shows: under a density, or along a scatter.
+- `alpha:` lets ticks that lie on one another show how many they are.
+
 ## Description
 Adds a rug to a plot: for each row, a short tick at the edge of the panel, at the row's place
 on an axis. A rug shows where the values of one variable lie, each one of them, beside
@@ -42,6 +48,9 @@ In R with ggplot2 this is `geom_rug()`, whose `sides = "b"`, `"l"` and `"bl"` ar
 The `Plot` with the rug on top. The plot given is not changed, so a plot bound to a name can
 be extended in more than one way.
 
+## Missing values
+A rug along one axis draws every row that has a value there, whatever the row holds on the other axis; a rug on both sides draws the rows that have both. A note under the plot counts the rows left out.
+
 ## Details
 The ticks. A tick is 4.5 points long, the diameter of a point, and 0.5 wide. It starts at the
 axis and points into the panel. The axes leave a margin beyond the smallest and the largest
@@ -63,26 +72,112 @@ continuous scale, and a row without that number is left out and counted.
 Ties. Rows with one value draw their ticks in one place. `alpha:` shows that there are
 several; to spread them, add a little noise to the variable first.
 
+## A common mistake
+Asking for ticks along an axis to which nothing is mapped:
+
+> dataset(wages).plot(x: wage).rug(sides: y)
+error[Z0401]: `rug` draws a tick for each value of `y`, but neither the plot nor this layer maps a variable to `y`
+  = help: map it where the plot starts, as in `plot(y: wage)`, or name it in the layer, as in `rug(y: wage)`; a rug along the other axis is `sides: x`
+
+Map the variable where the plot starts, or name it in the layer: `rug(y: educ, sides: y)`.
+
+## Coming from R or Stata
+| p.rug() | geom_rug(sides = "b") | twoway rspike with a short spike at each value |
+| p.rug(sides: y) | geom_rug(sides = "l") | no option of its own |
+| p.rug(sides: both, alpha: 0.2) | geom_rug(sides = "bl", alpha = 0.2) | no option of its own |
+
+ggplot2's `geom_rug` draws both sides unless told otherwise; here the default is the bottom
+alone.
+
+## Related tasks
+- To see the shape of the values as a smooth line, use `density`.
+- To count the values in bins, use `histogram`.
+- To draw the rows themselves, use `points`.
+- To draw one line at a place across the plot, use `vline`.
+
 ## See also
 points, hline, vline, plot
 
 ## Examples
-> let d = frame(dose = [1, 2, 2, 4], change = [-1.2, 0.4, 1.1, 2.3])
-> d.plot(x: dose, y: change).points().rug(sides: both)
-plot · d · change against dose
+// Every hourly wage of one year as a tick, under its density.
+> let w = dataset(wages).where(year == 2019)
+> w.plot(x: wage).density().rug(alpha: 0.2)
+plot · w · wage
 
-  axis   title    scale    limits            breaks
-  x      dose     linear   0.85 to 4.15      1, 1.5, 2, 2.5, 3, 3.5, 4
-  y      change   linear   -1.375 to 2.475   -1, 0, 1, 2
+  axis   title         scale    limits                     breaks
+  x      Hourly wage   linear   -8.33557 to 118.346        0, 20, 40, 60, 80, 100
+  y      density       linear   -0.00169557 to 0.0356315   0, 0.01, 0.02, 0.03
 
-  layer   mark     data   marks   settings
-      1   points   d          4   size 4.5, alpha 1
-      2   rug      d          4   sides both, alpha 1
-> d.plot(x: change).rug(alpha: 0.5)
-plot · d · change
+  layer   mark      data   marks   settings
+      1   density   w        512   gaussian kernel, Silverman's bandwidth, width 1, 1 line
+      2   rug       w      1,492   sides x, alpha 0.2
+note: 26 rows with NA in wage dropped (line 2)
 
-  axis   title    scale    limits            breaks
-  x      change   linear   -1.375 to 2.475   -1, 0, 1, 2
+// A rug by itself: `x` alone is mapped.
+> w.plot(x: wage).rug(alpha: 0.2)
+plot · w · wage
+
+  axis   title         scale    limits              breaks
+  x      Hourly wage   linear   0.4615 to 109.549   20, 40, 60, 80, 100
 
   layer   mark   data   marks   settings
-      1   rug    d          4   sides x, alpha 0.5
+      1   rug    w      1,492   sides x, alpha 0.2
+note: 26 rows with NA in wage dropped (line 3)
+
+// Both margins of a scatter: the two distributions that the cloud of points hides.
+> w.plot(x: educ, y: wage).points(alpha: 0.3).rug(sides: both, alpha: 0.2)
+plot · w · wage against educ
+
+  axis   title                scale    limits              breaks
+  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+
+  layer   mark     data   marks   settings
+      1   points   w      1,492   size 4.5, alpha 0.3
+      2   rug      w      1,492   sides both, alpha 0.2
+note: 26 rows with NA in educ or wage dropped (line 4)
+
+// The left margin alone, each tick in the colour of its category.
+> w.plot(x: educ, y: wage).points().rug(sides: y, color: union)
+plot · w · wage against educ
+
+  axis   title                scale    limits              breaks
+  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+
+  aesthetic   title          scale      values    shown as
+  color       Union member   category   no, yes   orange, sky blue
+
+  layer   mark     data   marks   settings
+      1   points   w      1,492   size 4.5, alpha 1
+      2   rug      w      1,492   color by union, sides y, alpha 1
+note: 26 rows with NA in educ or wage dropped (line 5)
+note: 26 rows with NA in wage dropped (line 5)
+
+// The default of `sides:` written out, in one colour.
+> w.plot(x: educ, y: wage).points().rug(sides: x, color: "firebrick")
+plot · w · wage against educ
+
+  axis   title                scale    limits              breaks
+  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+
+  layer   mark     data   marks   settings
+      1   points   w      1,492   size 4.5, alpha 1
+      2   rug      w      1,518   color firebrick, sides x, alpha 1
+note: 26 rows with NA in educ or wage dropped (line 6)
+
+// A frame and variables for the layer alone: the ticks of the highest wages.
+> let top = w.where(wage > 80)
+> w.plot(x: educ, y: wage).points(alpha: 0.2).rug(data: top, x: educ, y: wage, sides: both)
+note: 26 rows dropped where `wage > 80` was NA; `w.where(is_missing(wage))` lists them (line 7)
+plot · w · wage against educ
+
+  axis   title                scale    limits              breaks
+  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+
+  layer   mark     data   marks   settings
+      1   points   w      1,492   size 4.5, alpha 0.2
+      2   rug      top       10   x educ, y wage, sides both, alpha 1
+note: 26 rows with NA in educ or wage dropped (line 8)

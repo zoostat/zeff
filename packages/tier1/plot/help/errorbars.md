@@ -3,6 +3,12 @@
 ## Summary
 An interval at each row's `x`, from `low:` to `high:`, with capped ends
 
+## In brief
+- `p.errorbars(low: a, high: b)`: a layer with an upright line from `low:` to `high:` at each row's `x`, with a short cap across each end.
+- The two ends are what the script computes: a mean with 1.96 standard errors to either side, the limits a model gave.
+- `width:` is the width of a cap; `width: 0` draws the intervals without caps.
+- The layer does not know what the ends are, so say it on the figure: `labels(caption: "Bars: 95% confidence intervals")`.
+
 ## Description
 Adds a layer of intervals to a plot: at each row an upright line reaches from `low:` to
 `high:` at the row's place along `x`, with a short cap across each end. The two ends are
@@ -32,6 +38,9 @@ Stata it is `twoway rcap lower upper x`.
 
 ## Value
 The `Plot` with the layer added. The plot given is not changed.
+
+## Missing values
+A row with `NA` in `x`, in `low:` or in `high:` has no interval, and a note under the plot says how many rows were left out.
 
 ## Details
 What is drawn. Each row with a value of `x`, of `low:` and of `high:` has one interval, in the
@@ -66,6 +75,30 @@ interval. `coord(flip)` lays the intervals along the page, which gives long name
 as in a plot of coefficients. `hline(at: 0)` adds the line of no effect. In a plot parted
 into panels by `facet` each panel has the intervals of its rows.
 
+## A common mistake
+Expecting the layer to compute the intervals. It draws the ends it is given:
+
+> dataset(wages).plot(x: industry, y: wage).errorbars()
+error[Z0406]: `errorbars` needs `low` and `high`
+  = help: an interval reaches from `low:` to `high:` at each row: name the two, as in `errorbars(low: lower, high: upper)` or `errorbars(low: mean - 1.96 * se, high: mean + 1.96 * se)`
+
+Compute a mean and its standard error for each group first, with `aggregate`, and name the ends: `errorbars(low: mean - 1.96 * se, high: mean + 1.96 * se)`.
+
+## Coming from R or Stata
+| p.errorbars(low: a, high: b) | geom_errorbar(aes(ymin = a, ymax = b), width = 0.3) | twoway rcap a b x |
+| p.errorbars(low: a, high: b, width: 0) | geom_linerange(aes(ymin = a, ymax = b)) | twoway rspike a b x |
+| p.points().errorbars(low: m - 1.96 * s, high: m + 1.96 * s) | geom_pointrange(aes(ymin = m - 1.96 * s, ymax = m + 1.96 * s)) | generate the ends, then twoway (rcap lo hi x) (scatter m x) |
+
+An end here may be an expression, as in ggplot2. Stata's `rcap` takes two variables, so an
+end that is computed is generated first.
+
+## Related tasks
+- To compute a mean and its standard error for each group, use `aggregate`.
+- To draw the estimate that the interval is about, use `points`.
+- To draw a band about a line in place of separate intervals, use `ribbon`.
+- To say on the figure what the intervals are, use `labels`.
+- To plot the coefficients of a fit with their intervals in one call, use `coef_plot`.
+
 ## References
 cumming2007
 belia2005
@@ -74,28 +107,92 @@ belia2005
 plot, points, bars, ribbon, boxplot, coord
 
 ## Examples
-> let m = frame(arm = ["a", "b", "c"], mean = [2.0, 3.5, 3.0], se = [0.25, 0.5, 0.25])
-> m.plot(x: arm, y: mean).points().errorbars(low: mean - 1.96 * se, high: mean + 1.96 * se)
-plot · m · mean against arm
+// The mean wage of each industry with its 95% interval.
+> let w = dataset(wages).where(year == 2019)
+> let s = w.aggregate(mean = mean(wage), se = sd(wage) / sqrt(n() - n_missing(wage)), by: industry)
+> s.plot(x: industry, y: mean).points().errorbars(low: mean - 1.96 * se, high: mean + 1.96 * se)
+warning[W0201]: 26 rows with NA in wage were skipped (line 2)
+note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 2)
+plot · s · mean against industry
 
-  axis   title   scale      limits             breaks
-  x      arm     category   0.4 to 3.6         a, b, c
-  y      mean    linear     1.3615 to 4.6285   1.5, 2, 2.5, 3, 3.5, 4, 4.5
+  axis   title      scale      limits
+  x      Industry   category   0.4 to 12.6
+  y      mean       linear     21.6681 to 40.4443
+
+  breaks
+  Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
+  25, 30, 35, 40
 
   layer   mark        data   marks   settings
-      1   points      m          3   size 4.5, alpha 1
-      2   errorbars   m          3   low mean - 1.96 * se, high mean + 1.96 * se, interval given, width 0.3
-> let g = frame(arm = ["a", "a", "b", "b"], sex = ["f", "m", "f", "m"], mean = [2.0, 3.0, 4.0, 2.5], lower = [1.5, 2.2, 3.1, 1.9], upper = [2.5, 3.8, 4.9, 3.1])
-> g.plot(x: arm, y: mean, fill: sex).bars(position: dodge).errorbars(low: lower, high: upper)
-plot · g · mean against arm
+      1   points      s         12   size 4.5, alpha 1
+      2   errorbars   s         12   low mean - 1.96 * se, high mean + 1.96 * se, interval given, width 0.3
 
-  axis   title   scale      limits            breaks
-  x      arm     category   0.4 to 2.6        a, b
-  y      mean    linear     -0.245 to 5.145   0, 1, 2, 3, 4, 5
+// Without caps.
+> s.plot(x: industry, y: mean).points().errorbars(low: mean - 1.96 * se, high: mean + 1.96 * se, width: 0)
+plot · s · mean against industry
 
-  aesthetic   title   scale      values   shown as
-  fill        sex     category   f, m     orange, sky blue
+  axis   title      scale      limits
+  x      Industry   category   0.4 to 12.6
+  y      mean       linear     21.6681 to 40.4443
+
+  breaks
+  Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
+  25, 30, 35, 40
+
+  layer   mark        data   marks   settings
+      1   points      s         12   size 4.5, alpha 1
+      2   errorbars   s         12   low mean - 1.96 * se, high mean + 1.96 * se, interval given, width 0
+
+// Along the page, with a caption that says what the intervals are.
+> s.plot(x: industry, y: mean).points().errorbars(low: mean - 1.96 * se, high: mean + 1.96 * se).coord(flip).labels(caption: "Bars: 95% confidence intervals")
+plot · s · mean against industry
+
+  axis   title      scale      limits
+  x      Industry   category   0.4 to 12.6
+  y      mean       linear     21.6681 to 40.4443
+
+  breaks
+  Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
+  25, 30, 35, 40
+
+  layer   mark        data   marks   settings
+      1   points      s         12   size 4.5, alpha 1
+      2   errorbars   s         12   low mean - 1.96 * se, high mean + 1.96 * se, interval given, width 0.3
+
+caption: Bars: 95% confidence intervals
+coordinates: flipped, `x` up the side and `y` along the foot
+
+// On bars set side by side: each interval stands on the bar of its group.
+> let g = w.aggregate(mean = mean(wage), se = sd(wage) / sqrt(n() - n_missing(wage)), by: [female, union])
+> g.plot(x: female, y: mean, fill: union).bars(position: dodge).errorbars(low: mean - 1.96 * se, high: mean + 1.96 * se, width: 0.2)
+warning[W0201]: 26 rows with NA in wage were skipped (line 6)
+note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 6)
+plot · g · mean against female
+
+  axis   title   scale    limits               breaks
+  x      Sex     linear   -0.545 to 1.545      male, female
+  y      mean    linear   -1.7729 to 37.2308   0, 10, 20, 30
+
+  aesthetic   title          scale      values    shown as
+  fill        Union member   category   no, yes   orange, sky blue
 
   layer   mark        data   marks   settings
       1   bars        g          4   width 0.9, position dodge, alpha 1
-      2   errorbars   g          4   low lower, high upper, interval given, width 0.3
+      2   errorbars   g          4   low mean - 1.96 * se, high mean + 1.96 * se, interval given, width 0.2
+
+// A frame for the layer alone: intervals for the two industries whose means are least sure.
+> let unsure = s.where(se > 2)
+> s.plot(x: industry, y: mean).points().errorbars(data: unsure, low: mean - 1.96 * se, high: mean + 1.96 * se, width: 0.5)
+plot · s · mean against industry
+
+  axis   title      scale      limits
+  x      Industry   category   0.4 to 12.6
+  y      mean       linear     25.2026 to 40.276
+
+  breaks
+  Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
+  26, 28, 30, 32, 34, 36, 38, 40
+
+  layer   mark        data     marks   settings
+      1   points      s           12   size 4.5, alpha 1
+      2   errorbars   unsure       2   low mean - 1.96 * se, high mean + 1.96 * se, interval given, width 0.5

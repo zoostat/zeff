@@ -3,6 +3,12 @@
 ## Summary
 A filled rectangle at each row's x and y: heat maps
 
+## In brief
+- `p.tile()`: a layer with a filled rectangle at each row's `x` and `y`, so that the tiles of a full grid cover the panel: a heat map.
+- `fill:` names the variable that the colour shows: a number on a ramp of colours, or categories each in its own.
+- A tile is one row: summarise first, with `aggregate`, where a cell has several rows.
+- `alpha:` says how solid the tiles are.
+
 ## Description
 Adds a layer of tiles to a plot: for each row a rectangle centred on its `x` and its `y`, as
 wide and as high as the gap between two neighbouring places, so that the tiles of a full grid
@@ -41,6 +47,9 @@ community, or `twoway contour` with the option `heatmap`.
 The `Plot` with the layer of tiles on top. The plot given is not changed, so a plot bound to a
 name can be extended in more than one way.
 
+## Missing values
+A row with `NA` in `x` or in `y` is not drawn. A row with `NA` in a number that the fill shows is not drawn either; one with `NA` in a category of the fill is drawn in the grey of `NA`. A cell with no row shows the paper.
+
 ## Details
 The size of a tile. The gap is taken along each axis by itself: one place on an axis of
 categories, and on numbers the smallest distance between two values of the rows drawn. Every
@@ -61,20 +70,121 @@ The continuous scale runs exactly from the smallest value drawn to the largest. 
 viridis, whose colours grow lighter from one end to the other, so a heat map still reads in
 grey. The legend is a bar of the colours with the values beside it.
 
+## A common mistake
+Mapping one variable. A tile stands at an `x` and a `y`:
+
+> dataset(wages).plot(x: year).tile()
+error[Z0401]: `tile` places each mark by its `x` and its `y`, but the plot maps no variable to `y`
+  = help: map both where the plot starts, as in `plot(x: educ, y: wage)`
+
+Map both, and the variable that the colour shows: `plot(x: year, y: industry, fill: wage)`, on a frame with one row for each cell.
+
+## Coming from R or Stata
+| d.plot(x: a, y: b, fill: v).tile() | ggplot(d, aes(a, b, fill = v)) + geom_tile() | heatplot v b a |
+| d.plot(x: a, y: b).tile(fill: v, alpha: 0.8) | ggplot(d, aes(a, b)) + geom_tile(aes(fill = v), alpha = 0.8) | heatplot v b a, with a paler ramp |
+
+`heatplot` is a command of Stata's user community and is installed apart. The ramp of
+colours here is viridis, which is also ggplot2's `scale_fill_viridis_c()`; ggplot2's own
+default is a ramp of blues.
+
+## Related tasks
+- To draw the correlations of several variables as a heat map in one call, use `heatmap`.
+- To get one row for each cell, use `aggregate`.
+- To write the number on each tile, use `text`.
+- To choose the colours of the ramp, use `scale`.
+
 ## See also
 plot, bars, points, aggregate
 
 ## Examples
-> let g = frame(month = [1, 2, 3, 1, 2, 3], year = ["2025", "2025", "2025", "2026", "2026", "2026"], sales = [4, 7, 9, 5, 8, 12])
-> g.plot(x: month, y: year, fill: sales).tile()
-plot · g · year against month
+// The mean wage of each industry in each year, read by colour.
+> let c = dataset(wages).aggregate(wage = mean(wage), by: [year, industry])
+> c.plot(x: year, y: industry, fill: wage).tile()
+warning[W0201]: 211 rows with NA in wage were skipped (line 1)
+note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 1)
+plot · c · industry against year
 
-  axis   title   scale      limits         breaks
-  x      month   linear     0.35 to 3.65   0.5, 1, 1.5, 2, 2.5, 3, 3.5
-  y      year    category   0.4 to 2.6     2025, 2026
+  axis   title           scale      limits
+  x      Calendar year   linear     2008.9 to 2022.1
+  y      Industry        category   0.4 to 12.6
 
-  aesthetic   title   scale    values    shown as
-  fill        sales   linear   4 to 12   viridis, dark purple to yellow
+  breaks
+  2010, 2012, 2014, 2016, 2018, 2020, 2022
+  Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
+
+  aesthetic   title   scale    values               shown as
+  fill        wage    linear   19.1973 to 39.4162   viridis, dark purple to yellow
 
   layer   mark   data   marks   settings
-      1   tile   g          6   alpha 1
+      1   tile   c        144   alpha 1
+
+// `fill:` named in the layer, and the tiles a little translucent.
+> c.plot(x: year, y: industry).tile(fill: wage, alpha: 0.8)
+plot · c · industry against year
+
+  axis   title           scale      limits
+  x      Calendar year   linear     2008.9 to 2022.1
+  y      Industry        category   0.4 to 12.6
+
+  breaks
+  2010, 2012, 2014, 2016, 2018, 2020, 2022
+  Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
+
+  aesthetic   title   scale    values               shown as
+  fill        wage    linear   19.1973 to 39.4162   viridis, dark purple to yellow
+
+  layer   mark   data   marks   settings
+      1   tile   c        144   fill by wage, alpha 0.8
+
+// Filled by categories: the cells where the mean wage is above 30.
+> let marked = c.add(high = wage > 30)
+> marked.plot(x: year, y: industry, fill: high).tile()
+plot · marked · industry against year
+
+  axis   title           scale      limits
+  x      Calendar year   linear     2008.9 to 2022.1
+  y      Industry        category   0.4 to 12.6
+
+  breaks
+  2010, 2012, 2014, 2016, 2018, 2020, 2022
+  Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
+
+  aesthetic   title   scale      values        shown as
+  fill        high    category   false, true   orange, sky blue
+
+  layer   mark   data     marks   settings
+      1   tile   marked     144   alpha 1
+
+// A frame and variables for the layer alone: the years from 2015 on.
+> let late = c.where(year >= 2015)
+> c.plot(x: year, y: industry).tile(data: late, x: year, y: industry, fill: wage)
+plot · c · industry against year
+
+  axis   title           scale      limits
+  x      Calendar year   linear     2014.15 to 2021.85
+  y      Industry        category   0.4 to 12.6
+
+  breaks
+  2016, 2018, 2020
+  Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
+
+  aesthetic   title   scale    values               shown as
+  fill        wage    linear   21.2586 to 39.4162   viridis, dark purple to yellow
+
+  layer   mark   data   marks   settings
+      1   tile   late      84   x year, y industry, fill by wage, alpha 1
+
+// One colour for every tile: where the grid has a row.
+> c.plot(x: year, y: industry).tile(fill: "steelblue")
+plot · c · industry against year
+
+  axis   title           scale      limits
+  x      Calendar year   linear     2008.9 to 2022.1
+  y      Industry        category   0.4 to 12.6
+
+  breaks
+  2010, 2012, 2014, 2016, 2018, 2020, 2022
+  Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
+
+  layer   mark   data   marks   settings
+      1   tile   c        144   fill steelblue, alpha 1

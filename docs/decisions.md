@@ -8967,3 +8967,15 @@ Both were found while functions were being written in Zeff, recorded in the regi
 **A name that hides a function.** An example that bound a frame to `n` drew the warning W0101 (`n` hides the function `n`), and the examples test showed it under the page's common mistake and not under the example. The frames are named `counts` and `parts`. That the test places such a warning with the mistake is one more thing for step 43.
 
 **Reason.** Open decision #103; the checklist of 0.10.0, block H.
+
+## 3 December 2026: release 0.10.0, step 42f — the pages of `text`, `tile`, `rug`, `hline`, `vline` and `errorbars`
+
+**What was done.** The six pages brought to the contract of 0.8.0 and struck; the list holds 9, and every layer of `plot` is now under the contract. The examples are on the shipped wages of 2019 and on summaries by `aggregate`: the mean wage of each industry against its share of union members for `text`, the mean wage of each industry in each year for `tile`, the wages under their density for `rug`, the mean and the median as reference lines, the means with their intervals for `errorbars`. The dates of `vline` are the small frame the page had. The specifications are in `~/dev/handbook/help-revision-tools/pages_z.py`.
+
+**Held to R.** Computed in R 4.6.0 on the same file: the mean and the median wage of 2019 (30.55212466 and 27.585), the range of the 144 means by year and industry that the tiles show (19.19727273 to 39.41615385), the two industries whose standard error is above 2 (Mining 2.7903707, Utilities 2.8316396), and the four means and standard errors by sex and union membership. All agree to the figures the engine prints.
+
+**Read by eye, and two examples changed for it.** The first draft of `text` named twelve points on a plot whose labels were cut at three edges of the panel, and wrote a value over the tallest bar that was cut at the top: true to the page's own warning (the axes take their limits from the places, not from the labels) and poor as samples. The examples now give the axes room with `scale_x(limits:)` and `scale_y(limits:)` and say why, the caption of the first says that three names in the middle still run into one another, and the next example names five rows through a frame of the layer's own, which is the remedy the page teaches.
+
+**The mistakes chosen.** For `hline`, the place given without its name, `hline(0)`: the engine takes the number for `data:` and its message shows the usage. For `text`, a label computed in the call, which the engine refuses with the remedy. For `errorbars`, the layer called with no ends, by one who expects it to compute the intervals.
+
+**Reason.** Open decision #103; the checklist of 0.10.0, block H.

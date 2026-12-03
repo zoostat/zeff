@@ -3,6 +3,12 @@
 ## Summary
 The label of each row written at its place
 
+## In brief
+- `p.text(label: name)`: a layer that writes, for each row, the value of a variable at the row's `x` and `y`.
+- `nudge: [0, 7]` moves every label off its place, here 7 points up, clear of a point drawn there.
+- `size:` is the size of the type, and `color:` one colour for every label or the colour of a variable.
+- Every row is written, so give the layer a small frame with `data:` to name a few rows.
+
 ## Description
 Adds a layer of text to a plot: for each row, the value of the variable `label:` names,
 written at the row's `x` and `y`. Text names the marks of a plot: the country of each point of
@@ -40,6 +46,9 @@ units of the data and not in points. In Stata it is the option `mlabel()` of `sc
 The `Plot` with the layer of text on top. The plot given is not changed, so a plot bound to a
 name can be extended in more than one way.
 
+## Missing values
+A row with `NA` in `x` or in `y` writes nothing, and neither does a row whose label is `NA`. A note under the plot counts the rows left out.
+
 ## Details
 The place. A label is centred on its place, in both directions, and then moved by `nudge:`.
 The move is in points on the page and not in the units of the data, so it is the same on
@@ -58,18 +67,113 @@ Overlap. Labels are written where their rows are, and labels of rows that lie cl
 written on one another. Name fewer rows, or move some by giving them a layer of their own with
 another `nudge:`.
 
+## A common mistake
+Computing the label in the call. `label:` names a variable of the frame and takes no expression:
+
+> dataset(wages).plot(x: educ, y: wage).text(label: round(wage, 1))
+error[Z0401]: `label:` of `text` takes a variable of the frame, not an expression
+  = help: compute it first on the frame, with `add(v = round(wage, 1))`, and name the new variable: `.text(label: v)`
+
+Compute it first, with `add(shown = round(wage, 1))`, and write `label: shown`.
+
+## Coming from R or Stata
+| p.text(label: name) | geom_text(aes(label = name)) | scatter y x, mlabel(name) msymbol(none) |
+| p.points().text(label: name, nudge: [0, 7]) | geom_point() + geom_text(aes(label = name), vjust = -1) | scatter y x, mlabel(name) mlabposition(12) |
+| p.text(label: name, size: 8, color: "firebrick") | geom_text(aes(label = name), size = 2.8, colour = "firebrick") | scatter y x, mlabel(name) mlabsize(small) mlabcolor(red) |
+| p.text(data: top, label: name) | geom_text(aes(label = name), data = top) | scatter y x, mlabel(shown), with shown empty for the other rows |
+
+A move here is in points on the page; ggplot2's `nudge_x` and `nudge_y` are in the units of
+the data. A size here is in points of 1/72 inch; ggplot2's is in millimetres.
+
+## Related tasks
+- To mark the place that a label names, use `points`.
+- To write one note at a place on the plot, use `annotate`.
+- To name the axes and give the plot a title, use `labels`.
+- To compute the text that is written, use `add`.
+
 ## See also
 points, plot, hline, vline
 
 ## Examples
-> let c = frame(income = [12, 30, 45], life = [61, 72, 80], name = ["Aland", "Borduria", "Carpania"])
-> c.plot(x: income, y: life).points().text(label: name, nudge: [0, 7])
-plot · c · life against income
+// The mean wage against the share of union members in each industry, each point named 7 points above it. The axes are given room, since a label at an edge of the panel is cut; three names in the middle still run into one another.
+> let w = dataset(wages).where(year == 2019)
+> let m = w.aggregate(wage = mean(wage), members = mean(union), by: industry)
+> let p = m.plot(x: members, y: wage).scale_x(limits: [0.05, 0.7]).scale_y(limits: [25, 36])
+> p.points().text(label: industry, nudge: [0, 7])
+warning[W0201]: 26 rows with NA in wage were skipped (line 2)
+note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 2)
+plot · m · wage against members
 
-  axis   title    scale    limits           breaks
-  x      income   linear   10.35 to 46.65   20, 30, 40
-  y      life     linear   60.05 to 80.95   65, 70, 75, 80
+  axis   title     scale    limits        breaks
+  x      members   linear   0.05 to 0.7   0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7
+  y      wage      linear   25 to 36      26, 28, 30, 32, 34, 36
 
   layer   mark     data   marks   settings
-      1   points   c          3   size 4.5, alpha 1
-      2   text     c          3   label name, size 8, nudge 0, 7
+      1   points   m         12   size 4.5, alpha 1
+      2   text     m         12   label industry, size 8, nudge 0, 7
+
+// A frame for the layer alone: only the industries with the highest and the lowest mean wages are named.
+> let named = m.where(wage > 32 || wage < 29)
+> p.points().text(data: named, label: industry, nudge: [0, 7])
+plot · m · wage against members
+
+  axis   title     scale    limits        breaks
+  x      members   linear   0.05 to 0.7   0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7
+  y      wage      linear   25 to 36      26, 28, 30, 32, 34, 36
+
+  layer   mark     data    marks   settings
+      1   points   m          12   size 4.5, alpha 1
+      2   text     named       5   label industry, size 8, nudge 0, 7
+
+// Larger type, in one colour.
+> p.points().text(data: named, label: industry, size: 10, color: "firebrick", nudge: [0, 8])
+plot · m · wage against members
+
+  axis   title     scale    limits        breaks
+  x      members   linear   0.05 to 0.7   0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7
+  y      wage      linear   25 to 36      26, 28, 30, 32, 34, 36
+
+  layer   mark     data    marks   settings
+      1   points   m          12   size 4.5, alpha 1
+      2   text     named       5   color firebrick, label industry, size 10, nudge 0, 8
+
+// Each label in the colour of its category.
+> let k = named.add(above = wage > 31)
+> p.points().text(data: k, label: industry, color: above, nudge: [0, 7])
+plot · m · wage against members
+
+  axis   title     scale    limits        breaks
+  x      members   linear   0.05 to 0.7   0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7
+  y      wage      linear   25 to 36      26, 28, 30, 32, 34, 36
+
+  aesthetic   title   scale      values        shown as
+  color       above   category   false, true   orange, sky blue
+
+  layer   mark     data   marks   settings
+      1   points   m         12   size 4.5, alpha 1
+      2   text     k          5   color by above, label industry, size 8, nudge 0, 7
+
+// A layer's own `x:` and `y:`: the labels are placed above the points in the units of the data, not in points of the page.
+> p.points().text(data: named, x: members, y: wage + 0.4, label: industry)
+plot · m · wage against members
+
+  axis   title     scale    limits        breaks
+  x      members   linear   0.05 to 0.7   0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7
+  y      wage      linear   25 to 36      26, 28, 30, 32, 34, 36
+
+  layer   mark     data    marks   settings
+      1   points   m          12   size 4.5, alpha 1
+      2   text     named       5   x members, y wage + 0.4, label industry, size 8
+
+// A value written on top of each bar. It is computed first, since `label:` takes a variable, and the axis is given room for the labels.
+> let b = m.add(shown = round(wage, 1))
+> b.plot(x: industry, y: wage).bars().text(label: shown, nudge: [0, 6]).scale_y(limits: [0, 40])
+plot · b · wage against industry
+
+  axis   title      scale      limits        breaks
+  x      Industry   category   0.4 to 12.6   Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
+  y      wage       linear     0 to 40       0, 10, 20, 30, 40
+
+  layer   mark   data   marks   settings
+      1   bars   b         12   width 0.9, alpha 1
+      2   text   b         12   label shown, size 8, nudge 0, 6
