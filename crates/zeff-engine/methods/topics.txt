@@ -14,3 +14,4 @@ tables-and-association | Tables and association
 describing-data | Describing data
 measurement-scales | Measurement scales
 distributions | Distributions
+graphics | Graphics

@@ -9179,3 +9179,11 @@ Both were found while functions were being written in Zeff, recorded in the regi
 **An example with a seed.** The page of random draws sets `seed(42)` in its example, so the five numbers are the same at every build; without it the example would print the note that names the seed chosen, and a different one each time.
 
 **Reason.** Open decisions #211 and #315; the checklist of 0.10.0, block I.
+
+## 4 December 2026: release 0.10.0, step 44k — eight methods: graphics
+
+**What was written.** The eight the owner drew: histograms and densities; scatter plots; box plots; bar charts; Q–Q plots; heat maps; layered plots; panels by group. The index holds 78 methods in 14 topics. The examples are on the wages of 2019, the data the help pages of `plot` use, so a reader who goes from a method to its function meets the same figures.
+
+**What a method's page adds to the function pages.** Each of these is a paragraph on what the figure is for and what it hides, and a pointer from the one-call form to the grammar: a histogram's bins and a density's smoothing change what is seen; a box hides the shape within it; bars that show a mean are computed first; a Q–Q plot shows the kind of departure that a test does not. What each says of the engine was established at steps 42a to 42f, where every caption was read against its figure.
+
+**Reason.** Open decisions #211 and #315; the checklist of 0.10.0, block I.

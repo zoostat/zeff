@@ -359,4 +359,44 @@ pub const PAGES: &[(&str, &str, &str)] = &[
         "truncated-and-mixture-distributions",
         include_str!("../methods/distributions/truncated-and-mixture-distributions.md"),
     ),
+    (
+        "graphics",
+        "histograms-and-densities",
+        include_str!("../methods/graphics/histograms-and-densities.md"),
+    ),
+    (
+        "graphics",
+        "scatter-plots",
+        include_str!("../methods/graphics/scatter-plots.md"),
+    ),
+    (
+        "graphics",
+        "box-plots",
+        include_str!("../methods/graphics/box-plots.md"),
+    ),
+    (
+        "graphics",
+        "bar-charts",
+        include_str!("../methods/graphics/bar-charts.md"),
+    ),
+    (
+        "graphics",
+        "qq-plots",
+        include_str!("../methods/graphics/qq-plots.md"),
+    ),
+    (
+        "graphics",
+        "heat-maps",
+        include_str!("../methods/graphics/heat-maps.md"),
+    ),
+    (
+        "graphics",
+        "layered-plots",
+        include_str!("../methods/graphics/layered-plots.md"),
+    ),
+    (
+        "graphics",
+        "panels-by-group",
+        include_str!("../methods/graphics/panels-by-group.md"),
+    ),
 ];

@@ -2,7 +2,7 @@
 source: crates/zeff-engine/tests/methods_index.rs
 expression: printed
 ---
-Index of methods · Zeff VERSION · 70 methods in 13 topics
+Index of methods · Zeff VERSION · 78 methods in 14 topics
 
 Linear regression
     Ordinary least squares                     reg(y ~ x1 + x2)
@@ -99,5 +99,15 @@ Distributions
     Quantiles of a distribution                dist.t(df:).quantile(p)
     Random draws with a seed                   seed(n), dist.normal().draw(n)
     Truncated and mixture distributions        dist.truncated(d, lower:), dist.mixture(parts, probs:)
+
+Graphics
+    Histograms and densities                   histogram(x), density(x)
+    Scatter plots                              scatter(x, y, fit: linear)
+    Box plots                                  boxplot(x, group: g)
+    Bar charts                                 bar(g), plot(x: g, y: v).bars()
+    Q–Q plots                                  qq_plot(x)
+    Heat maps                                  heatmap([a, b, c]), plot(x:, y:, fill:).tile()
+    Layered plots                              plot(x:, y:).points().lines()
+    Panels by group (facets)                   facet(by: g)
 
 `zeff help method "<name>"` opens a method: its example and what the engine printed.
