@@ -1405,3 +1405,7 @@ The owner asked that after ⌘↵ the view follow the cursor, and for a key that
 ## 3 December 2026 — zeff_open_decisions.md, new entry #303
 
 The owner asked for a bar over a paper's source in Zemp Lite, saw a mockup, and said to record it. Entered as #303, decided, at Zemp Lite 0.4 with Paper's second stage; its **Insert ▾** amends, for Paper alone, the rule that no control of Zemp Lite writes for the user. No normative text is changed here: section 5 of the Zemp Specification is amended at the step that builds it.
+
+## 3 December 2026 — zeff_open_decisions.md, new entry #304
+
+The owner asked how Zemp Lite is used on a classroom laptop that several students share, saw a mockup, and said to record it. Entered as #304, decided, at Zemp Lite 0.4. No normative text is changed here: section 5 of the Zemp Specification is amended at the step that builds it.
