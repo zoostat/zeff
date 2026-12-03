@@ -24,11 +24,21 @@ pub fn formula_value(formula: &Formula) -> Result<FormulaValue, String> {
     for step in &formula.steps {
         match step {
             TermStep::Add(term) => value.terms.push(term_value(term)?),
-            TermStep::Remove(term) => value.terms.retain(|t| t.text != term.text),
+            TermStep::Remove(term) => {
+                value.less(&term.text, variable_of(term));
+            }
             TermStep::Intercept(on) => value.intercept = *on,
         }
     }
     Ok(value)
+}
+
+/// The variable a term is, where it is one: what `f - x` may take out of a range.
+pub fn variable_of(term: &Term) -> Option<&str> {
+    match &term.kind {
+        TermKind::Var(name) => Some(name),
+        _ => None,
+    }
 }
 
 /// A lowered term as the formula value keeps it; the error names a shape the checker does not
@@ -41,7 +51,9 @@ pub fn term_value(term: &Term) -> Result<TermValue, String> {
         TermKind::Var(name) => TermKindValue::Var(name.clone()),
         // The interpreter resolves a loop variable before a term reaches here.
         TermKind::Bound(_) => return Err("a loop variable left unresolved in a term".to_string()),
-        TermKind::Range(first, last) => TermKindValue::Range(first.clone(), last.clone()),
+        TermKind::Range(first, last) => {
+            TermKindValue::Range(first.clone(), last.clone(), Vec::new())
+        }
         TermKind::Interaction(inner) => TermKindValue::Interaction(parts(inner)?),
         TermKind::Product(inner) => TermKindValue::Product(parts(inner)?),
         TermKind::Expr(expr) => TermKindValue::Expr(column_expr(expr)?),

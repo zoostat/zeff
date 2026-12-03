@@ -449,7 +449,7 @@ fn parts_of(
     match &term.kind {
         TermKind::Var(name) => out.push((term.text.clone(), BTreeSet::from([name.clone()]))),
         TermKind::Expr(_) => out.push((term.text.clone(), BTreeSet::from([term.text.clone()]))),
-        TermKind::Range(a, b) => {
+        TermKind::Range(a, b, less) => {
             let ends = (
                 columns.iter().position(|c| c == a),
                 columns.iter().position(|c| c == b),
@@ -459,6 +459,9 @@ fn parts_of(
                 _ => vec![a.clone(), b.clone()],
             };
             for name in named {
+                if less.contains(&name) {
+                    continue;
+                }
                 out.push((name.clone(), BTreeSet::from([name])));
             }
         }

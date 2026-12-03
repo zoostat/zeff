@@ -1,0 +1,19 @@
+---
+source: crates/zeff-engine/tests/minus_led_value.rs
+expression: shown
+---
+error[Z0305]: this line begins with an operator
+ --> scripts/main.zeff:2:39
+  |
+2 | fn f(p: Float) -> Float { if p <= 0 { -1.0 } else { p } }
+  |                                       ^ begins with `-`
+  |
+  = help: did you mean to continue the previous line? End that line with the operator
+
+error[Z0305]: this line begins with an operator
+ --> scripts/main.zeff:1:20
+  |
+1 | let x = if 1 > 0 { -1.0 } else { 2.0 }
+  |                    ^ begins with `-`
+  |
+  = help: did you mean to continue the previous line? End that line with the operator

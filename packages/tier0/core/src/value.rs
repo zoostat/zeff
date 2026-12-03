@@ -967,6 +967,37 @@ pub struct Formula {
     pub intercept: bool,
 }
 
+impl Formula {
+    /// The formula less a term (section 7.1, `f - term`): every term written as `text` is
+    /// taken out. Where none is written so and the term is a variable, the variable may
+    /// still lie in a range, whose variables are known only when the formula meets a frame:
+    /// each range of the formula then keeps the name and leaves that variable out when it
+    /// is expanded, and its written form says so (`age..tenure - distance`). Gives `false`
+    /// where nothing was taken out and no range is there to hold the name, which is what a
+    /// note tells the reader.
+    pub fn less(&mut self, text: &str, variable: Option<&str>) -> bool {
+        let before = self.terms.len();
+        self.terms.retain(|t| t.text != text);
+        if self.terms.len() < before {
+            return true;
+        }
+        let Some(name) = variable else {
+            return false;
+        };
+        let mut held = false;
+        for term in &mut self.terms {
+            if let TermKind::Range(_, _, less) = &mut term.kind {
+                if !less.iter().any(|l| l == name) {
+                    less.push(name.to_string());
+                    term.text = format!("{} - {name}", term.text);
+                }
+                held = true;
+            }
+        }
+        held
+    }
+}
+
 /// A term of a formula: its written form, with canonical spacing, and its structure.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Term {
@@ -978,8 +1009,10 @@ pub struct Term {
 pub enum TermKind {
     /// A variable of the frame the formula is used with.
     Var(String),
-    /// `x1..x9`, expanded against the frame.
-    Range(String, String),
+    /// `x1..x9`, expanded against the frame: the variables from the first to the last by
+    /// position, less those named in the third field, which `f - x` took out of the range
+    /// before the frame was known (section 7.1, `f - term`).
+    Range(String, String, Vec<String>),
     /// `a:b:c`.
     Interaction(Vec<Term>),
     /// `a * b * c`: every interaction up to the order, expanded by the model matrix.

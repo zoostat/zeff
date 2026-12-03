@@ -5015,9 +5015,10 @@ impl<'a> Interpreter<'a> {
             match step {
                 TermStep::Add(term) => value.terms.push(self.term_value(term, at)?),
                 TermStep::Remove(term) => {
-                    let before = value.terms.len();
-                    value.terms.retain(|t| t.text != term.text);
-                    if value.terms.len() == before {
+                    // A variable that is no written term may lie in a range: the range keeps
+                    // its name and leaves it out when it meets the frame, and says then if
+                    // it was not there.
+                    if !value.less(&term.text, crate::formulas::variable_of(term)) {
                         messages.push(Diagnostic::plain_note(format!(
                             "`- {}` removed nothing: the formula has no term `{}`",
                             term.text, term.text

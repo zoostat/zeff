@@ -43,6 +43,53 @@ fn a_formula_binds_prints_as_written_and_combines() {
 }
 
 #[test]
+fn a_term_inside_a_range_is_removed_when_the_range_meets_the_frame() {
+    // Section 7.1: `x1..x9` is a range of variables and `f - term` is the formula less that
+    // term. A range is expanded only when the formula meets a frame, so a removal applied
+    // to the formula as written found no term `distance` and removed nothing (the fault
+    // noted beside open decision #292). The range now keeps the name and leaves the
+    // variable out when it is expanded.
+    let coefficients = |formula: &str| -> String {
+        let (code, stdout, stderr) = go(&format!(
+            "let s = dataset(staff)\ns.reg({formula}).coef()\n"
+        ));
+        assert_eq!(code, 0, "{stderr}");
+        assert_eq!(stderr, "", "{formula}");
+        stdout
+    };
+    let written_out = coefficients("productivity ~ age + offer + training + tenure");
+    assert!(!written_out.contains("distance"));
+    assert_eq!(
+        coefficients("productivity ~ age..tenure - distance"),
+        written_out
+    );
+    assert_eq!(
+        coefficients("productivity ~ (age..tenure) - distance"),
+        written_out
+    );
+    // The whole of it, stored: the two lines of the report; a formula bound and then less a
+    // term, which prints as it would be written; two terms taken out one after the other; a
+    // term taken out and put back; a variable the range does not hold, said when the range
+    // is expanded; and a variable no term of a formula without a range, said as before.
+    let script = "let s = dataset(staff)\n\
+        s.reg(productivity ~ age..tenure - distance).coef()\n\
+        s.reg(productivity ~ (age..tenure) - distance).coef()\n\
+        let f = productivity ~ age..tenure\n\
+        f - distance\n\
+        s.reg(f - distance - training).coef()\n\
+        s.reg(f - distance + distance).coef()\n\
+        s.reg(productivity ~ age..offer - tenure).coef()\n\
+        s.reg(productivity ~ age + offer - tenure).coef()\n\
+        s.reg(productivity ~ age..tenure - distance)\n";
+    let (code, stdout, stderr) = go(script);
+    assert_eq!(code, 0, "{stderr}");
+    insta::assert_snapshot!(
+        "range_less_a_term",
+        format!("{stdout}--- messages ---\n{stderr}")
+    );
+}
+
+#[test]
 fn every_message() {
     let scripts = [
         "let f = ~ educ + exper\n",

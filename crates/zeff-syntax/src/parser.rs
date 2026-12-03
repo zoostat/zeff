@@ -618,6 +618,7 @@ impl<'a> Parser<'a> {
 
     fn statement(&mut self, top_level: bool) -> PResult<Stmt> {
         match self.kind() {
+            K::Minus if !top_level => self.minus_led_in_block(),
             K::Plus | K::Star | K::Slash | K::Tilde | K::AndAnd | K::OrOr | K::Minus => {
                 Err(self.line_begins_with_operator())
             }
@@ -656,6 +657,51 @@ impl<'a> Parser<'a> {
                 ),
         );
         Abort
+    }
+
+    /// A statement of a block that begins with a minus sign. It is Z0305, as any line that
+    /// begins with an operator is (Language Reference, section 3.1, the Statements row), and
+    /// the statement is given up. One case more is taken care of: where what follows the
+    /// minus reads as an expression and is the last statement of its block, the expression
+    /// is kept as that statement, so that the block still has its value when it is checked.
+    /// Without it a block such as `{ -1.0 }` was left empty, the check said of the `if` or the
+    /// function around it that it gives no value, and that second message, standing earlier
+    /// on the line, was the one a run printed (open decision #273). The grammar is as it
+    /// was: the script is still refused, with Z0305 and nothing else.
+    fn minus_led_in_block(&mut self) -> PResult<Stmt> {
+        let _ = self.line_begins_with_operator();
+        let said = self.diags.clone();
+        let at = (
+            self.pos,
+            self.depth,
+            self.functions,
+            self.loops,
+            self.models,
+            self.statements.len(),
+        );
+        if let Ok(expr) = self.expr() {
+            let mut next = 0;
+            while self.kind_at(next) == &K::Newline {
+                next += 1;
+            }
+            if self.kind_at(next) == &K::RBrace {
+                return Ok(Stmt {
+                    span: expr.span,
+                    kind: StmtKind::Expr(expr),
+                });
+            }
+        }
+        // Not the value of the block, or not an expression: as before, with the one message.
+        self.diags = said;
+        (
+            self.pos,
+            self.depth,
+            self.functions,
+            self.loops,
+            self.models,
+        ) = (at.0, at.1, at.2, at.3, at.4);
+        self.statements.truncate(at.5);
+        Err(Abort)
     }
 
     fn let_statement(&mut self) -> PResult<Stmt> {

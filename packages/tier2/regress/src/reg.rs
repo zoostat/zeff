@@ -152,7 +152,7 @@ fn variables_named(outcome: Option<&Term>, terms: &[Term], columns: &[String]) -
                     out.push(name.clone());
                 }
             }
-            TermKind::Range(a, b) => {
+            TermKind::Range(a, b, less) => {
                 let ends = (
                     columns.iter().position(|c| c == a),
                     columns.iter().position(|c| c == b),
@@ -162,7 +162,7 @@ fn variables_named(outcome: Option<&Term>, terms: &[Term], columns: &[String]) -
                     _ => vec![a, b],
                 };
                 for name in named {
-                    if !out.contains(name) {
+                    if !out.contains(name) && !less.contains(name) {
                         out.push(name.clone());
                     }
                 }

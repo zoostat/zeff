@@ -1534,8 +1534,21 @@ impl Builder<'_, '_> {
                     sources: vec![source],
                 });
             }
-            TermKind::Range(first, last) => {
-                for name in self.range(first, last)? {
+            TermKind::Range(first, last, less) => {
+                let names = self.range(first, last)?;
+                // What `f - x` took out of the range is left out here, where the range's
+                // variables are known; a name the range does not hold took nothing out.
+                for gone in less {
+                    if !names.contains(gone) {
+                        self.notes.push(format!(
+                            "`- {gone}` removed nothing: the range `{first}..{last}` does not hold `{gone}`"
+                        ));
+                    }
+                }
+                for name in names {
+                    if less.contains(&name) {
+                        continue;
+                    }
                     let source = self.variable(&name)?;
                     out.push(ExpandedTerm {
                         sources: vec![source],
@@ -2165,12 +2178,14 @@ fn formula_variables(formula: &Formula, table: &Table) -> Vec<String> {
     fn of_term(term: &Term, table: &Table, out: &mut Vec<String>) {
         match &term.kind {
             TermKind::Var(name) => of_expr(&ColumnExpr::Var(name.clone()), out),
-            TermKind::Range(first, last) => {
+            TermKind::Range(first, last, less) => {
                 if let (Some(a), Some(b)) = (table.position(first), table.position(last))
                     && a <= b
                 {
                     for name in &table.names()[a..=b] {
-                        of_expr(&ColumnExpr::Var(name.clone()), out);
+                        if !less.contains(name) {
+                            of_expr(&ColumnExpr::Var(name.clone()), out);
+                        }
                     }
                 }
             }

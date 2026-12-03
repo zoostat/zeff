@@ -1,0 +1,46 @@
+---
+source: crates/zeff-engine/tests/formulas.rs
+expression: "format!(\"{stdout}--- messages ---\\n{stderr}\")"
+---
+(intercept) => 48.6735
+age => 0.00606408
+offer => -0.702205
+training => 5.23691
+tenure => 0.570719
+(intercept) => 48.6735
+age => 0.00606408
+offer => -0.702205
+training => 5.23691
+tenure => 0.570719
+productivity ~ age..tenure - distance
+(intercept) => 48.5882
+age => -0.0111027
+offer => 1.56838
+tenure => 1.21166
+(intercept) => 48.3715
+age => 0.00559166
+offer => -0.719685
+training => 5.2641
+tenure => 0.572972
+distance => 0.0259169
+(intercept) => 52.8816
+age => -0.0177648
+offer => 2.10759
+(intercept) => 52.8816
+age => -0.0177648
+offer => 2.10759
+reg · productivity ~ age..tenure - distance
+N = 2,400
+standard errors: classical
+
+  term          estimate   std.error   t value   p value   95% CI
+  (intercept)    48.6735      0.5813     83.73    <0.001   [47.5335, 49.8135]
+  age             0.0061      0.0108      0.56     0.573   [-0.0150, 0.0272]
+  offer          -0.7022      0.2741     -2.56     0.010   [-1.2396, -0.1648]
+  training        5.2369      0.2926     17.90    <0.001   [4.6631, 5.8107]
+  tenure          0.5707      0.1040      5.49    <0.001   [0.3667, 0.7747]
+
+R² 0.188 · adjusted R² 0.187
+--- messages ---
+note: `- tenure` removed nothing: the range `age..offer` does not hold `tenure` (line 8)
+note: `- tenure` removed nothing: the formula has no term `tenure` (line 9)

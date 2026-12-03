@@ -433,6 +433,43 @@ fn syntax_errors_have_their_codes() {
 }
 
 #[test]
+fn a_value_of_a_block_that_begins_with_a_minus_sign_is_refused_once_and_kept() {
+    // Section 3.1, the Statements row: a statement of a block may not begin with a minus
+    // sign, and that is Z0305. The fault (open decision #273): the statement was dropped,
+    // the block was left empty, and the check then said that the `if` or the function gives
+    // no value, a second message that stood first on the line. The message is still Z0305,
+    // alone, and the block keeps what follows the sign as its value.
+    let in_a_function =
+        "/// a\nfn f(p: Float) -> Float { if p <= 0 { -1.0 } else { p } }\nf(0.5)\n";
+    assert_eq!(codes(in_a_function), ["Z0305"], "{}", render(in_a_function));
+    let bound = "let x = if 1 > 0 { -1.0 } else { 2.0 }\n";
+    assert_eq!(codes(bound), ["Z0305"], "{}", render(bound));
+    let kept = sexp::script(&parse("a.zeff", bound).script);
+    assert!(kept.contains("(neg 1.0)"), "{kept}");
+    // On a line of its own, as the last statement of the block: the same.
+    let lines = "let x = if a {\n    let b = 2\n    -b\n} else {\n    2.0\n}\n";
+    assert_eq!(codes(lines), ["Z0305"], "{}", render(lines));
+    assert!(sexp::script(&parse("a.zeff", lines).script).contains("(neg b)"));
+    // Not the last statement of its block: given up as before, and the rest is parsed.
+    let wrapped = "/// a\nfn g(a: Float) -> Float {\n    let c = a\n    - 2\n    c\n}\n";
+    assert_eq!(codes(wrapped), ["Z0305"], "{}", render(wrapped));
+    assert!(!sexp::script(&parse("a.zeff", wrapped).script).contains("neg"));
+    // Nothing after the sign that reads as a value: the one message, and no second.
+    let bare = "let x = if a { - } else { 2.0 }\n";
+    assert_eq!(codes(bare), ["Z0305"], "{}", render(bare));
+    // At the top level nothing changes: the statement is given up.
+    let top = "let y = 3\n-1.0\nlet z = 4\n";
+    assert_eq!(codes(top), ["Z0305"], "{}", render(top));
+    assert_eq!(parse("a.zeff", top).script.items.len(), 2);
+    // And the forms that were always the way to write it parse clean.
+    assert_eq!(codes("let x = if 1 > 0 { (-1.0) } else { 2.0 }\n"), [""; 0]);
+    assert_eq!(
+        codes("let x = if 1 > 0 { 0.0 - 1 } else { 2.0 }\n"),
+        [""; 0]
+    );
+}
+
+#[test]
 fn the_lexers_errors_are_not_repeated_by_the_parser() {
     assert_eq!(codes("let a = 5.\n"), ["Z0310"]);
     assert_eq!(codes("let m = f(a, b\n"), ["Z0302"]);
