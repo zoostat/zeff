@@ -152,7 +152,9 @@ Step 44g `[engine]` (4 December 2026): the pages of the language (#211, item 8),
 
 Step 44m `[function]` (4 December 2026): six more pages of the language, twelve of eighteen: frames and variables; categories and labels; `if`, `else` and `case`; `for` loops; functions with `fn`; `map`, `filter` and `reduce`. `zeff help for`, `zeff help case` and `zeff help fn` now open a page.
 
-**Next.** Step 44n `[function]`: the last six pages of the language (errors and `attempt`; repeating to convergence; formulas; the grammar of plots; comments and sections; projects, scripts and seeds); then 44h `[engine]`, the closing of the index.
+Step 44n `[function]` (4 December 2026): the last six pages of the language: errors and `attempt`; repeating to convergence; formulas; the grammar of plots; comments and sections; projects, scripts and seeds. All eighteen of #211 (item 8) are written; `zeff help language` lists them, and forty-three words of the language (`let`, `NA`, `for`, `~`, `while`, `//` and the rest) open their page.
+
+**Next.** Step 44h `[engine]`: the index closed: a test that every implemented function is reached from a method or from a page of the language; the paragraph the Engine Specification owes the index, logged; the note for Zemp of what the interface is given. Then block J, step 45.
 
 **For the owner, from step 44g.** #316 is yours to overturn, three parts, each taken as recommended: the pages of the language are asked for as `zeff help language` and `zeff help language <name>`; a page has a list of rules worth knowing and of the functions it names; `zeff help <word>` opens the page of a word of the language only when no function, package or dataset has that name.
 

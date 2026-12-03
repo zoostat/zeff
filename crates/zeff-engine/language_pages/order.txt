@@ -12,3 +12,9 @@ if-else-and-case | `if`, `else` and `case`
 for-loops | `for` loops
 functions-with-fn | Functions with `fn`
 map-filter-and-reduce | `map`, `filter` and `reduce`
+errors-and-attempt | Errors and `attempt`
+repeating-to-convergence | Repeating to convergence
+formulas | Formulas
+the-grammar-of-plots | The grammar of plots
+comments-and-sections | Comments and sections
+projects-scripts-and-seeds | Projects, scripts and seeds

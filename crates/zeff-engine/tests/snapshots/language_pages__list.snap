@@ -2,7 +2,7 @@
 source: crates/zeff-engine/tests/language_pages.rs
 expression: printed
 ---
-The language · Zeff VERSION · 12 pages
+The language · Zeff VERSION · 18 pages
 
     Values and types               What a script computes with: numbers, text, true and false,
                                    dates, and the types they have.
@@ -28,5 +28,17 @@ The language · Zeff VERSION · 12 pages
                                    beyond its arguments.
     `map`, `filter` and `reduce`   Three functions that take a function: a result for each item,
                                    the items kept, or one value.
+    Errors and `attempt`           A script stops at its first error; `attempt` keeps one failure
+                                   from ending repeated work.
+    Repeating to convergence       `iterate` repeats a step on a state until a test says it has
+                                   settled, changing no value.
+    Formulas                       `y ~ x1 + x2` says what a model is: one notation for every
+                                   model, and a value like any other.
+    The grammar of plots           A plot is data and mappings, then layers, scales and labels,
+                                   each a function in a chain.
+    Comments and sections          `//` begins a comment, `// # Title` a section of the script, and
+                                   `///` a function's help.
+    Projects, scripts and seeds    A script runs inside a project, a folder that fixes the engine;
+                                   a seed makes its draws repeat.
 
 `zeff help language "<name>"` opens a page: its example and what the engine printed.

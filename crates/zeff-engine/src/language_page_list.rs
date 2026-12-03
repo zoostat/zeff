@@ -50,4 +50,25 @@ pub const PAGES: &[(&str, &str)] = &[
         "map-filter-and-reduce",
         include_str!("../language_pages/map-filter-and-reduce.md"),
     ),
+    (
+        "errors-and-attempt",
+        include_str!("../language_pages/errors-and-attempt.md"),
+    ),
+    (
+        "repeating-to-convergence",
+        include_str!("../language_pages/repeating-to-convergence.md"),
+    ),
+    ("formulas", include_str!("../language_pages/formulas.md")),
+    (
+        "the-grammar-of-plots",
+        include_str!("../language_pages/the-grammar-of-plots.md"),
+    ),
+    (
+        "comments-and-sections",
+        include_str!("../language_pages/comments-and-sections.md"),
+    ),
+    (
+        "projects-scripts-and-seeds",
+        include_str!("../language_pages/projects-scripts-and-seeds.md"),
+    ),
 ];
