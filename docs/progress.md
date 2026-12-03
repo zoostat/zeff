@@ -150,7 +150,9 @@ Step 43a `[engine]` (3 December 2026): the list of old pages and its check remov
 
 Step 43b `[function]` (3 December 2026): the 36 pages of `plot` read against the contract and the foreign-name rule; three sentences found that named a function of ggplot2 without saying whose it is, on the pages of `plot`, `scale_x` and `scale_y`, and mended.
 
-**Next.** Step 43c `[function]`: the 68 pages of `core` read in the same way.
+Step 43c `[function]` (3 December 2026): the 68 pages of `core` read; eight found wanting and mended, among them the common mistake of `n_missing`, which showed another error than the one its sentence describes.
+
+**Next.** Step 43d `[function]`: the 48 pages of `data` read in the same way.
 
 **For the owner, from step 22a.** The look of a causal graph follows the mock-up you saw on 18 November: the exposure filled blue, the outcome filled dark, a latent variable a dashed ellipse. A diagram that fits the page is not enlarged to fill it. Both are yours to change.
 

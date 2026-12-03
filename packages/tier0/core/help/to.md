@@ -28,7 +28,8 @@ and `"0x10"`; Zeff refuses those.
 ## Arguments
 - x: The value, or a column.
 - type: The type to convert to: `Int`, `Float`, `Str`, `Bool`, `Date`, `DateTime` or `Category`; a
-  date or time type may carry a format, `Date("%d/%m/%Y")`, written as `strftime` writes it.
+  date or time type may carry a format, `Date("%d/%m/%Y")`, written in the codes of the C
+  library's `strftime`.
   `List`, for a column, gives the list of its values, and `Frame`, for the table of
   `duplicates`, its frame.
 

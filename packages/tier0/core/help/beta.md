@@ -9,8 +9,8 @@ normalising constant of the beta distribution and of the binomial coefficient's 
 extension, 1 / (n + 1) C(n, k) = B(k + 1, n − k + 1). An argument that is not positive gives
 `NA` with a warning (W0205); a result beyond the largest Float gives `Inf` with a warning (W0204).
 `NA` gives `NA`. Given columns, `beta` applies row by row and counts the rows that warned in one
-line. Like R's `beta()`; Stata has `lnbeta()` for its logarithm. The distribution of that name is
-`dist.beta`.
+line. Like R's `beta()`; in Stata it is built from `lngamma()`, as the table below shows. The
+distribution of that name is `dist.beta`.
 
 ## Arguments
 - a: A positive number, or a column.

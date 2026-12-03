@@ -6,7 +6,7 @@ exp(x) - 1, accurate near zero
 ## Description
 `exp(x) - 1` computed accurately when `x` is small, where the subtraction would lose its leading
 digits to rounding: `expm1(1e-10)` is `1e-10` to full precision. It turns a small log change back
-into a proportional change: a coefficient of 0.05 on a log outcome is a `expm1(0.05)` change of
+into a proportional change: a coefficient of 0.05 on a log outcome is a change of `expm1(0.05)`,
 5.13 per cent. `NA` gives `NA`. Given a column, `expm1` applies row by row and returns a column of
 Floats.
 

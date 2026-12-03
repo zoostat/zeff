@@ -32,7 +32,7 @@ Exact. Columns must have the same number of rows (Z0217).
 
 In R `max(a, b)` on two vectors is one number, the largest of all their values; the row-by-row
 function there is `pmax`. Stata's `max` skips a missing value and returns the other; Zeff, like
-`pmax`, returns `NA`.
+R's `pmax`, returns `NA`.
 
 ## Related tasks
 - For the largest value of one variable, the data package has the frame method `max`.

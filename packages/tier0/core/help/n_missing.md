@@ -26,9 +26,9 @@ It counts them. In a list, an `NA` item is counted; a `Failed` item is neither m
 ## A common mistake
 Giving a list of variables inside `add`, to count the missing values across each row. The list has two items, both variables and neither `NA`, so the count would be 0 in every row; the call is refused, and the help says how to count across a row:
 
-> frame(x1 = [1, NA], x2 = [NA, NA]).add(k = n_missing([x1, x2]))
-error[Z0219]: `x2` holds only `NA`, so its type is unknown
-  = help: give the column at least one value beside the `NA`s
+> frame(x1 = [1, NA], x2 = [NA, 2]).add(k = n_missing([x1, x2]))
+error[Z0401]: `n_missing` counts the missing values of one variable or of a list of values, but this is a list of 2 variables
+  = help: for the count across variables in each row, add the tests up: `to(is_missing(x1), Int) + to(is_missing(x2), Int)`; for one variable, `n_missing(x1)`
 
 Add the tests up: `add(k = to(is_missing(x1), Int) + to(is_missing(x2), Int))`.
 

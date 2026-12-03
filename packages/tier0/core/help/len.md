@@ -38,8 +38,8 @@ Ask for the one meant: `dataset(wages).n_rows()` is `18412`, and `n_cols()` coun
 | len("café") | nchar("café") | ustrlen("café") |
 | len(d["x"]) | length(d$x) | _N |
 
-Stata has no list of values; a local macro of words is the nearest thing. Its `strlen` counts
-bytes, so an accented letter counts twice there; `ustrlen` counts as `len` does.
+Stata has no list of values; a local macro of words is the nearest thing. Stata's `strlen` counts
+bytes, so an accented letter counts twice there; its `ustrlen` counts as `len` does.
 
 ## Related tasks
 - For the rows of a frame, use `n_rows`.
@@ -66,12 +66,12 @@ first, last, append, reversed, attempt
 > len(dataset(wages)["wage"])
 18412
 
-// A list of fits in which one failed: the count is of those that succeeded, and a warning says so.
+// A list of fits in which one failed.
 > let d = frame(x = [1, 2, 3, 4, 5], y = [2, 4, 7, 8, 11])
 > let fits = [for cut in [0, 2, 10] { attempt(d.where(x > cut).reg(y ~ x)) }]
 note: no row kept: the result is empty (line 6)
 
-// The two that succeeded.
+// The count is of the two that succeeded, and a warning says so.
 > len(fits)
 2
 warning[W0801]: 1 of 3 items failed (Z0801 at line 6) and was skipped (line 7)

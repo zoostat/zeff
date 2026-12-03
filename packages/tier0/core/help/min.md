@@ -31,7 +31,7 @@ Exact. Columns must have the same number of rows (Z0217).
 
 In R `min(a, b)` on two vectors is one number, the smallest of all their values; the row-by-row
 function there is `pmin`. Stata's `min` skips a missing value and returns the other; Zeff, like
-`pmin`, returns `NA`.
+R's `pmin`, returns `NA`.
 
 ## Related tasks
 - For the smallest value of one variable, the data package has the frame method `min`.
