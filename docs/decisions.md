@@ -9137,3 +9137,15 @@ Both were found while functions were being written in Zeff, recorded in the regi
 **The progress file.** Folded: the eighteen entries of steps 40a to 43f are one paragraph, since the file neared its 200 lines; their detail is here.
 
 **Reason.** Open decisions #211 and #315; the checklist of 0.10.0, block I.
+
+## 4 December 2026: release 0.10.0, step 44i — twelve methods: binary outcomes and effects after a fit
+
+**What was written.** Binary outcomes, seven: the logit model; the probit model; separation in a binary model; the ROC curve and its area; the precision–recall curve; the classification table; the calibration table. The five the owner drew, and the two that release 0.10.0 added (#315, part 3). Effects after a fit, the five drawn: average marginal effects; effects at the means; effects at chosen values; adjusted predictions; the coefficient plot. The index holds 40 methods in 6 topics.
+
+**The data of the examples.** The staff of the training study, the outcome whether a person took the training: the offer moves it strongly, so the ROC curve, the classification table and the marginal effects have something to show. A first draft on union membership among the wages had an area under the curve of 0.56 and a classification table with an empty column, true and no use as a sample.
+
+**An example that ends in a refusal.** The page of separation shows the fit refused (Z0803), with the source excerpt as the engine prints it, since the refusal is the method: other programs iterate to a huge coefficient, and the page says what R and Stata do instead, from knowledge of both and not from a run of Stata.
+
+**Run before it was written.** The probit coefficients are about 0.6 of the logit's on this model (0.61 and 0.59 for two of them); in a regression that is linear in its regressors the average effect and the effect at the means are the same figure; `margins` with no variable named gives the average adjusted prediction at the values of `at:`.
+
+**Reason.** Open decisions #211 and #315; the checklist of 0.10.0, block I.

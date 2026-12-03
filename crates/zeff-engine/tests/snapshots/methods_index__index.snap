@@ -2,7 +2,7 @@
 source: crates/zeff-engine/tests/methods_index.rs
 expression: printed
 ---
-Index of methods · Zeff VERSION · 28 methods in 4 topics
+Index of methods · Zeff VERSION · 40 methods in 6 topics
 
 Linear regression
     Ordinary least squares                     reg(y ~ x1 + x2)
@@ -39,5 +39,21 @@ Causal graphs
     Checking a fit against a graph             fit.check(g, exposure:)
     Checking an instrument against a graph     iv.exclusion_check(g, instrument:)
     Drawing a causal graph                     g.plot(exposure:, outcome:)
+
+Binary outcomes
+    Logit model                                glm(y ~ x, family: binomial)
+    Probit model                               glm(y ~ x, family: binomial, link: probit)
+    Separation in a binary model               glm(y ~ x, family: binomial)
+    ROC curve and its area                     fit.curve(type: roc)
+    Precision–recall curve                     fit.curve(type: pr)
+    Classification table                       fit.confusion(cutoff: 0.5)
+    Calibration table                          fit.calibration(bins: 10)
+
+Effects after a fit
+    Average marginal effects                   fit.margins(vars)
+    Effects at the means                       fit.margins(vars, type: mem)
+    Effects at chosen values                   fit.margins(vars, at: {x: [a, b]})
+    Adjusted predictions                       fit.margins(at: {x: [a, b]})
+    Coefficient plot                           fit.coef_plot(), coef_plot([m1, m2])
 
 `zeff help method "<name>"` opens a method: its example and what the engine printed.

@@ -134,7 +134,9 @@ Step 44b `[function]` (4 December 2026): thirteen method pages, the other eight 
 
 Step 44c `[function]` (4 December 2026): twelve method pages, the five of Instrumental variables and seven of the new topic Causal graphs; the index holds 28 methods in 4 topics. Binary outcomes and Effects after a fit, first planned with them, are step 44i.
 
-**Next.** Step 44i `[function]`: Binary outcomes and Effects after a fit.
+Step 44i `[function]` (4 December 2026): twelve method pages, seven of Binary outcomes (the five drawn, with the calibration table and the precision–recall curve of this release) and the five of Effects after a fit; the index holds 40 methods in 6 topics.
+
+**Next.** Step 44d `[function]`: Means, proportions and variances; Rank-based tests; Analysis of variance; Tables and association.
 
 **For the owner, from step 22a.** The look of a causal graph follows the mock-up you saw on 18 November: the exposure filled blue, the outcome filled dark, a latent variable a dashed ellipse. A diagram that fits the page is not enlarged to fill it. Both are yours to change.
 
