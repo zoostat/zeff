@@ -259,4 +259,54 @@ pub const PAGES: &[(&str, &str, &str)] = &[
         "kruskal-wallis-test",
         include_str!("../methods/rank-based-tests/kruskal-wallis-test.md"),
     ),
+    (
+        "analysis-of-variance",
+        "one-way-anova",
+        include_str!("../methods/analysis-of-variance/one-way-anova.md"),
+    ),
+    (
+        "analysis-of-variance",
+        "factorial-anova",
+        include_str!("../methods/analysis-of-variance/factorial-anova.md"),
+    ),
+    (
+        "analysis-of-variance",
+        "tukeys-comparisons",
+        include_str!("../methods/analysis-of-variance/tukeys-comparisons.md"),
+    ),
+    (
+        "analysis-of-variance",
+        "games-howell-comparisons",
+        include_str!("../methods/analysis-of-variance/games-howell-comparisons.md"),
+    ),
+    (
+        "analysis-of-variance",
+        "adjusting-p-values",
+        include_str!("../methods/analysis-of-variance/adjusting-p-values.md"),
+    ),
+    (
+        "tables-and-association",
+        "frequency-and-cross-tables",
+        include_str!("../methods/tables-and-association/frequency-and-cross-tables.md"),
+    ),
+    (
+        "tables-and-association",
+        "chi-squared-tests",
+        include_str!("../methods/tables-and-association/chi-squared-tests.md"),
+    ),
+    (
+        "tables-and-association",
+        "fishers-exact-test",
+        include_str!("../methods/tables-and-association/fishers-exact-test.md"),
+    ),
+    (
+        "tables-and-association",
+        "correlation",
+        include_str!("../methods/tables-and-association/correlation.md"),
+    ),
+    (
+        "tables-and-association",
+        "covariance-matrix",
+        include_str!("../methods/tables-and-association/covariance-matrix.md"),
+    ),
 ];

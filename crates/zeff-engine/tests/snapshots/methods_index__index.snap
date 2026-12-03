@@ -2,7 +2,7 @@
 source: crates/zeff-engine/tests/methods_index.rs
 expression: printed
 ---
-Index of methods · Zeff VERSION · 50 methods in 8 topics
+Index of methods · Zeff VERSION · 60 methods in 10 topics
 
 Linear regression
     Ordinary least squares                     reg(y ~ x1 + x2)
@@ -69,5 +69,19 @@ Rank-based tests
     Wilcoxon signed-rank test                  wilcoxon_test(a, b, paired: true)
     Wilcoxon rank-sum test                     wilcoxon_test(x, group: g)
     Kruskal–Wallis test                        kruskal_test(x, group: g)
+
+Analysis of variance
+    One-way ANOVA and Welch's ANOVA            anova(x, group: g)
+    Factorial ANOVA                            anova(y ~ a * b)
+    Tukey's comparisons                        fit.posthoc()
+    Games–Howell comparisons                   fit.posthoc(method: games_howell)
+    Adjusting p-values for many tests          p_adjust(p, method: holm)
+
+Tables and association
+    Frequency and cross tables                 tabulate(x), tabulate([a, b], percent: row)
+    Chi-squared tests                          chi2_test(a, b), chi2_test(x, p: [...])
+    Fisher's exact test                        fisher_test(a, b)
+    Correlation: Pearson, Spearman, Kendall    correlation([a, b, c], method: spearman)
+    Covariance matrix                          covariance([a, b, c])
 
 `zeff help method "<name>"` opens a method: its example and what the engine printed.

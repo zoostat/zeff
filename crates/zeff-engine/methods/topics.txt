@@ -9,3 +9,5 @@ binary-outcomes | Binary outcomes
 effects-after-a-fit | Effects after a fit
 means-proportions-and-variances | Means, proportions and variances
 rank-based-tests | Rank-based tests
+analysis-of-variance | Analysis of variance
+tables-and-association | Tables and association

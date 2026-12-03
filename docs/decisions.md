@@ -9159,3 +9159,11 @@ Both were found while functions were being written in Zeff, recorded in the regi
 **Run before it was written.** `variance_test` with `method: f` and with `method: bartlett`; `ks_test` against the normal with `estimated: true` (Lilliefors' approximation, as its note says); `mcnemar_test` with `method: exact`; a one-sided `t_test`; `proportion_test` with `ci: wald` and `correct: true`.
 
 **Reason.** Open decisions #211 and #315; the checklist of 0.10.0, block I.
+
+## 4 December 2026: release 0.10.0, step 44j — ten methods: analysis of variance, tables and association
+
+**What was written.** Analysis of variance, the five drawn: one-way ANOVA and Welch's ANOVA; factorial ANOVA; Tukey's comparisons; Games–Howell comparisons; adjusting p-values for many tests. Tables and association, the five drawn: frequency and cross tables; chi-squared tests; Fisher's exact test; correlation by Pearson, Spearman and Kendall; the covariance matrix. The index holds 60 methods in 10 topics. The examples are on the staff of the training study, by region.
+
+**Run before it was written.** `anova` with `equal_var: true` and with `type: 3`; `p_adjust` by Holm's method and by `bh`, both shown in the page's one example; `chi2_test` with `p:`; a row of `NA` in a one-way table. Of the other programs, said from knowledge and not from a run: R's `anova` of an `lm` gives type 1 and Stata's `anova` type 3; Stata's `correlate` uses the rows complete in every variable; R's `TukeyHSD` and Stata write a comparison the other way round, as the page of `posthoc` already says.
+
+**Reason.** Open decisions #211 and #315; the checklist of 0.10.0, block I.
