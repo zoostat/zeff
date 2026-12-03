@@ -1,69 +1,20 @@
 //! The help contract of 0.8.0 as the engine enforces it (Engine and Project Specification,
-//! section 9.1, "The contract of 0.8.0"; open decision #103): the list of unrevised pages shrinks
-//! release by release and is empty at 0.10.0; the pages off the list carry every part; the
-//! common mistake of a page prints what the page says.
+//! section 9.1, "The contract of 0.8.0"; open decision #103): every page carries every part,
+//! and the common mistake of a page prints what the page says.
 //!
-//! "Empty at 0.10.0" is held of the release: while `0.10.0-dev` is built the last 61 pages are
-//! being revised and the list shrinks step by step, and the workspace cannot be set to 0.10.0,
-//! or to any version after it, with a line left (release 0.10.0, step 1; `docs/decisions.md`).
+//! The pages written before 0.8.0 were revised through releases 0.8.0, 0.9.0 and 0.10.0, and
+//! until the last was revised a list kept with the registry named those still held to the
+//! contract as it stood. The list was emptied at release 0.10.0, step 42e, and removed with its
+//! check at step 43a: the registry holds every page to the contract in full, and there is no
+//! way to list a page out of it.
 
-use zeff_engine::VERSION;
 use zeff_engine::registry::registry;
 
-/// The minor version of the engine, `8` for `0.8.0-dev`.
-fn minor() -> u32 {
-    VERSION
-        .split('.')
-        .nth(1)
-        .and_then(|m| m.parse().ok())
-        .expect("a version major.minor.patch")
-}
-
-/// Whether the revision of the old pages is over at this version: at the release 0.10.0 and at
-/// every version after it, a development version of 0.11.0 among them, and not while
-/// `0.10.0-dev` is built.
-fn the_revision_has_ended() -> bool {
-    let before_one = VERSION.starts_with("0.");
-    let released = !VERSION.contains('-');
-    !before_one || minor() > 10 || (minor() == 10 && released)
-}
-
 #[test]
-fn the_list_of_unrevised_pages_is_empty_from_0_10_0() {
-    let pages = zeff_registry::unrevised_pages();
-    if the_revision_has_ended() {
-        assert!(
-            pages.is_empty(),
-            "{} pages are still to be revised; the revision ends at 0.10.0",
-            pages.len()
-        );
-    } else {
-        // The engine builds with the list as it stands, and every line names a registered page.
-        let registry = registry().unwrap_or_else(|e| panic!("{e:?}"));
-        let stale = registry.unrevised_unknown();
-        assert!(stale.is_empty(), "{stale:?}");
-    }
-}
-
-#[test]
-fn the_revised_pages_carry_every_part_the_contract_asks_of_them() {
+fn every_page_carries_every_part_the_contract_asks_of_it() {
     let registry = registry().unwrap_or_else(|e| panic!("{e:?}"));
-    let unrevised = zeff_registry::unrevised_pages();
-    let revised: Vec<_> = registry
-        .functions()
-        .iter()
-        .filter(|f| {
-            !unrevised
-                .iter()
-                .any(|(p, n)| *p == f.spec.package && *n == f.spec.name)
-        })
-        .collect();
-    assert!(
-        revised.iter().any(|f| f.spec.name == "add")
-            && revised.iter().any(|f| f.spec.name == "tabulate"),
-        "the two pages revised at step 2 of 0.8.0 are off the list"
-    );
-    for f in revised {
+    assert!(registry.functions().len() > 250);
+    for f in registry.functions() {
         assert!(
             f.doc.examples.iter().all(|e| e.caption.is_some()),
             "{}::{}: every example has a caption",
@@ -94,16 +45,35 @@ fn the_common_mistake_of_a_page_is_the_diagnostic_the_engine_prints() {
     // engine prints, less the source excerpt, with the page; a page that lied would fail here.
     let registry = registry().unwrap_or_else(|e| panic!("{e:?}"));
     let failures = zeff_engine::examples::run_examples(registry);
+    // A name may be two functions, each with a page and a mistake of its own.
     let of_mistakes: Vec<_> = failures
         .iter()
         .filter(|f| {
             registry
-                .function(&f.package, &f.function)
-                .and_then(|r| r.doc.mistake_example.as_ref())
-                .is_some_and(|m| m.code == f.code)
+                .named(&f.function)
+                .iter()
+                .filter(|r| r.spec.package == f.package)
+                .filter_map(|r| r.doc.mistake_example.as_ref())
+                .any(|m| m.code == f.code)
         })
         .collect();
     assert!(of_mistakes.is_empty(), "{of_mistakes:?}");
+    // Every page that has a coded diagnostic of its own shows a wrong call, and the pages of
+    // one name show different ones.
+    let with_a_mistake = registry
+        .functions()
+        .iter()
+        .filter(|f| f.doc.mistake_example.is_some())
+        .count();
+    assert!(with_a_mistake > 200, "{with_a_mistake}");
+    let (of_a_frame, of_a_plot) = (
+        registry.function_on("plot", "boxplot", "Frame").unwrap(),
+        registry.function_on("plot", "boxplot", "Plot").unwrap(),
+    );
+    assert_ne!(
+        of_a_frame.doc.mistake_example.as_ref().unwrap().code,
+        of_a_plot.doc.mistake_example.as_ref().unwrap().code
+    );
     assert!(
         zeff_engine::examples::is_source_excerpt(" --> examples.zeff:5:17")
             && zeff_engine::examples::is_source_excerpt("  |")

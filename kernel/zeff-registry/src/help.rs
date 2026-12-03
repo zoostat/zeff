@@ -611,8 +611,7 @@ fn backticked(text: &str) -> Option<&str> {
 /// it reads data, A common mistake where it has a coded diagnostic, Coming from R or Stata where
 /// the catalogue names an equivalent), a caption on every example, every optional argument of the
 /// function's own in some example, every example on the shipped datasets, the shape of the table
-/// and of the mistake, and the function of each related task. Run on every page not on the list
-/// of unrevised pages.
+/// and of the mistake, and the function of each related task. Run on every page.
 pub fn check_contract(
     spec: &FunctionSpec,
     doc: &HelpDoc,

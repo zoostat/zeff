@@ -843,29 +843,3 @@ fn a_page_with_one_form_and_no_diagnostic_needs_neither_in_brief_nor_a_mistake()
     )));
     assert!(errors.contains(&HelpError::ExampleWithoutCaption(1)));
 }
-
-#[test]
-fn the_list_of_unrevised_pages_is_empty_at_0_10_0() {
-    // The last pages written before 0.8.0 were revised at release 0.10.0, step 42e, so the list
-    // holds no name and none may come back: every page is held to the contract in full. What a
-    // line would have to be is still checked, should the list be read before it is removed.
-    let pages = zeff_registry::unrevised_pages();
-    assert!(
-        pages.is_empty(),
-        "every page was revised by 0.10.0, and none may be listed again: {pages:?}"
-    );
-    let mut seen = pages.clone();
-    seen.sort_unstable();
-    seen.dedup();
-    assert_eq!(seen.len(), pages.len(), "no page is listed twice");
-    let catalogue = Catalogue::compiled().unwrap();
-    for (package, name) in &pages {
-        let row = catalogue
-            .find(package, name)
-            .unwrap_or_else(|| panic!("{package}::{name}"));
-        assert_ne!(
-            row.release, "0.8.0",
-            "{package}::{name} is new at 0.8.0 and may not be listed"
-        );
-    }
-}

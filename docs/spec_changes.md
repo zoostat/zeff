@@ -1450,3 +1450,13 @@ At step 39 of release 0.10.0, applying the owner's decision on open decision #21
 ## 3 December 2026 — zeff_open_decisions.md, new entry #313
 
 From the owner's question on how Zemp Lite could be better on larger screens, phones left out, entered at his word "Record and pass on after release of 0.12.0": #313, decided, five ways the size of the screen is put to use (two places side by side on a monitor, presentation mode, panes that give way on a small laptop, touch on a tablet, a place in its own window), each with a Classic switch in a new Screen group of Settings and Adaptive by default, built after Zeff 0.12.0 for Zemp Lite 1.0. No normative text is changed here.
+
+
+## 3 December 2026 — zeff_open_decisions.md, new entry #314
+
+Raised at step 42d of release 0.10.0 and entered in the register in that step's commit; logged here one step late. #314, open: a plot parted by a variable with very many values (`facet(by: wage)`) is drawn as asked, thousands of panels, slowly. Recommended, a refusal above 200 panels with the remedy named; not taken, since no step of 0.10.0 depends on it; due 0.11.0. No normative text is changed here.
+
+
+## 3 December 2026 — zeff_engine_specification.md, section 9.1, "The contract of 0.8.0"
+
+At step 43a of release 0.10.0. The paragraph said in the present tense that the pages written before 0.8.0 are revised through three releases and that the build holds an unrevised page to the contract as it stood through a list kept with the registry, naming the file. The last page was revised at step 42e, and the list and its check were removed at step 43a, so the paragraph now says so in the past tense and ends: "from 0.10.0 the build holds every page to the contract in full." The file is no longer named, since it no longer exists. The contract itself is unchanged.

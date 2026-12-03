@@ -9005,3 +9005,19 @@ Both were found while functions were being written in Zeff, recorded in the regi
 **Stata's schemes.** The table of `theme` names the nearest scheme of Stata for each theme (`s1mono`, `plotplain`, `s1color`) and says that they are the nearest and not the same drawings. Written from knowledge of the schemes, not from a run.
 
 **Reason.** Open decision #103; the checklist of 0.10.0, block H.
+
+## 3 December 2026: release 0.10.0, step 43a — the list closed, and the examples test mended
+
+**Split.** Step 43 is the read of every page against the contract and the foreign-name rule (#216, part 2: another program's function is named with its program), and the closing of the list. That is 274 pages and three changes to the engine's own checks, too much for one step: 43a closes the list and mends the test, and 43b to 43f read the pages package by package (`plot`; `core`; `data`; `dist`, `text` and `time`; the rest).
+
+**The list removed.** `kernel/zeff-registry/unrevised.txt`, the constant that read it, the function that listed its lines, the two errors of the registry that spoke of it (a page of 0.8.0 or later listed; a line that names no function) and the tests of the list are gone. The registry holds every page to the contract of 0.8.0 in full. One exception stays, as it was: a function planned for a release before 0.8.0 and not implemented, which only a test's stand-in can be. The engine's contract test, which read the pages off the list, now reads every page; its part that tied the emptiness of the list to the version is gone with the list.
+
+**Two faults of the examples test, mended.** (1) Where two functions share a name (`histogram` of a frame and of a plot), the test looked the common mistake up by name and so ran the first page's mistake twice and the second page's never; found at step 42a. Each page now carries its own. All six such pages passed when their own mistakes were run, so nothing false had been shipped. (2) A wrong call that the checker refuses was compared with everything the check had said, the warnings drawn by the page's examples among them; found at step 42c, where an example that bound a frame to `n` put W0101 under the page's mistake. The mistake is now compared with what the engine says of the wrong call alone.
+
+**A rule added to the test.** A warning of the check is printed before the run, so the test shows it under no example, and a page whose example drew one would hide it from its reader. An example of a shipped page that draws a warning of the check is now a failure of the test; a page that means to show such a warning shows it as its common mistake. A survey of the 274 pages with `zeff check` found none that does. Not changed: what `zeff test` asks of a project's own help pages, which runs the same pages through another door and is left as released.
+
+**Held by.** `each_of_two_pages_that_share_a_name_has_its_own_mistake_run` (the page of a frame given a lie under its wrong call, on a stand-in registry of every function; the lie is the one failure) and `an_example_that_draws_a_warning_of_the_check_is_reported` (the page of `n` given an example that binds `n` and calls the function; W0101 is the one failure), both in the engine's example tests; `every_page_carries_every_part_the_contract_asks_of_it` and `the_common_mistake_of_a_page_is_the_diagnostic_the_engine_prints`, the second now looking a mistake up among all the functions of a name.
+
+**The specification.** Section 9.1 said in the present tense that old pages are held to the contract as it stood through a list, and named the file. It is put in the past tense and ends with what holds from 0.10.0; logged in `docs/spec_changes.md`, with the entry for #314 that step 42d owed.
+
+**Reason.** Open decision #103; Engine and Project Specification, section 9.1; the checklist of 0.10.0, block H.

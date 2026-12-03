@@ -146,7 +146,9 @@ Step 42d `[function]` (3 December 2026): the pages of `scale_x`, `scale_y`, `sca
 
 Step 42e `[function]` (3 December 2026): the pages of `labels`, `legend`, `theme` and `annotate` revised and struck. The list of old pages is empty: every help page is held to the contract of 0.8.0 in full.
 
-**Next.** Step 43 `[function]`: every page read against the contract, the staged check and its list removed, and the examples test mended for two pages that share a name.
+Step 43a `[engine]` (3 December 2026): the list of old pages and its check removed from the registry, which now holds every page to the contract in full; the examples test runs the common mistake of each of two pages that share a name, and reports a warning of the check drawn inside an example. Section 9.1 of the Engine Specification put in the past tense (logged). Step 43 is split into 43a to 43f.
+
+**Next.** Step 43b `[function]`: the 36 pages of `plot` read against the contract and the foreign-name rule.
 
 **For the owner, from step 22a.** The look of a causal graph follows the mock-up you saw on 18 November: the exposure filled blue, the outcome filled dark, a latent variable a dashed ellipse. A diagram that fits the page is not enlarged to fill it. Both are yours to change.
 

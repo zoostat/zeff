@@ -110,19 +110,34 @@ pub fn run_examples_with(
 ) -> Vec<ExampleFailure> {
     let (fs, project) = fixture_project();
     let mut failures = Vec::new();
-    // Every page: the functions', then the datasets'.
-    let pages: Vec<(&str, &str, &[zeff_registry::Example])> = registry
+    // Every page: the functions', then the datasets'. A page carries its own common mistake:
+    // two functions may share a name (`histogram` of a frame and of a plot), and each page's
+    // wrong call is its own.
+    type Page<'a> = (
+        &'a str,
+        &'a str,
+        &'a [zeff_registry::Example],
+        Option<&'a zeff_registry::Example>,
+    );
+    let pages: Vec<Page> = registry
         .functions()
         .iter()
-        .map(|f| (f.spec.package, f.spec.name, f.doc.examples.as_slice()))
+        .map(|f| {
+            (
+                f.spec.package,
+                f.spec.name,
+                f.doc.examples.as_slice(),
+                f.doc.mistake_example.as_ref(),
+            )
+        })
         .chain(
             registry
                 .datasets()
                 .iter()
-                .map(|d| ("datasets", d.spec.name, d.doc.examples.as_slice())),
+                .map(|d| ("datasets", d.spec.name, d.doc.examples.as_slice(), None)),
         )
         .collect();
-    for (package, name, examples) in pages {
+    for (package, name, examples, mistake) in pages {
         let options = RunOptions::default();
         let (found, outcome) = run_page_with(
             &fs,
@@ -151,16 +166,42 @@ pub fn run_examples_with(
                 });
             }
         }
+        // A warning of the check belongs to no statement of the run: it is shown before the
+        // run and so under no example. An example of a shipped page that draws one would hide
+        // it from the reader, so it is reported; a page that means to show a warning of the
+        // check shows it as its common mistake.
+        if outcome.exit_code == 0 {
+            let mut line = 1u32;
+            for (i, example) in examples.iter().enumerate() {
+                let (start, end) = (line, line + example.code.len() as u32 - 1);
+                line = end + 1;
+                let hidden: Vec<String> = diagnostics_from(&outcome.output.stderr, start)
+                    .into_iter()
+                    .filter(|(at, _)| at.is_some_and(|at| at <= end))
+                    .flat_map(|(_, lines)| lines)
+                    .filter(|l| !is_source_excerpt(l))
+                    .map(|l| help_line(&l))
+                    .collect();
+                if !hidden.is_empty() {
+                    failures.push(ExampleFailure {
+                        package: package.to_string(),
+                        function: name.to_string(),
+                        example: i + 1,
+                        code: example.code.clone(),
+                        expected: vec![
+                            "(no warning of the check: it would be shown under no example)"
+                                .to_string(),
+                        ],
+                        found: hidden,
+                    });
+                }
+            }
+        }
         // The common mistake of the page (section 9.1, the contract of 0.8.0): its wrong call
         // runs in a script of its own after the examples, since a mistake the checker refuses
         // would stop the examples' script before any ran; what the engine prints for it, less
         // the source excerpt, is compared with what the page shows under it.
-        if let Some(mistake) = registry
-            .functions()
-            .iter()
-            .find(|f| f.spec.package == package && f.spec.name == name)
-            .and_then(|f| f.doc.mistake_example.as_ref())
-        {
+        if let Some(mistake) = mistake {
             let mut all: Vec<zeff_registry::Example> = examples.to_vec();
             all.push(mistake.clone());
             let (found, outcome) =
@@ -174,10 +215,12 @@ pub fn run_examples_with(
                 .map(|l| help_line(&l))
                 .collect();
             if printed.is_empty() && outcome.exit_code != 0 {
-                printed = outcome
-                    .output
-                    .stderr
-                    .lines()
+                // The checker refused the script: what it said of the wrong call, and not what
+                // it said of the examples before it.
+                let first = 1 + examples.iter().map(|e| e.code.len() as u32).sum::<u32>();
+                printed = diagnostics_from(&outcome.output.stderr, first)
+                    .into_iter()
+                    .flat_map(|(_, lines)| lines)
                     .filter(|l| !is_source_excerpt(l))
                     .map(|l| help_line(l.trim_end()))
                     .collect();
@@ -212,6 +255,38 @@ pub fn run_examples_with(
         }
     }
     failures
+}
+
+/// The diagnostics of a run's standard error that point at line `first` of the script or at a
+/// later one, each with the line it points at and its own lines; one that points at an earlier
+/// line is left out, and one that points at no line (a statement's message in the short form,
+/// a line that belongs to no diagnostic) is kept. A diagnostic starts at `error[`, `warning[` or
+/// `note:` in the first column and says where it points on its ` --> file:line:column` line.
+fn diagnostics_from(stderr: &str, first: u32) -> Vec<(Option<u32>, Vec<String>)> {
+    let mut blocks: Vec<(Option<u32>, Vec<String>)> = Vec::new();
+    for line in stderr.lines() {
+        let starts = line.starts_with("error[")
+            || line.starts_with("warning[")
+            || line.starts_with("note:")
+            || line.starts_with("error:");
+        if starts || blocks.is_empty() {
+            blocks.push((None, Vec::new()));
+        }
+        let block = blocks.last_mut().expect("a block was just pushed");
+        if block.0.is_none()
+            && let Some(place) = line.trim_start().strip_prefix("--> ")
+        {
+            // `file:line:column`, read from the right, since a path may hold a colon.
+            let mut parts = place.rsplitn(3, ':');
+            let _column = parts.next();
+            block.0 = parts.next().and_then(|l| l.trim().parse().ok());
+        }
+        block.1.push(line.to_string());
+    }
+    blocks
+        .into_iter()
+        .filter(|(at, _)| at.is_none_or(|at| at >= first))
+        .collect()
 }
 
 /// A `= help:` or `= note:` line of a diagnostic with the indentation a page writes it with,
