@@ -132,7 +132,9 @@ Step 40b `[function]` (3 December 2026): the six pages of `results` that read a 
 
 Step 40c `[function]` (3 December 2026): the pages of `report`, `export`, `compare`, `test` and `derive` revised and struck; step 40 is complete, and the list of pages still to revise holds 37 (7 of `regress`, 30 of `plot`). The counts in the commit messages of 40a and 40b, 53 and 47, counted five lines of comment; the true counts were 48 and 42.
 
-**Next.** Step 41 `[function]`: the seven pages of `regress` (`reg`, `r_squared`, `influence`, `vif`, `event`, `interact`, `design`).
+Step 41 `[function]` (3 December 2026): the seven pages of `regress` (`reg`, `r_squared`, `influence`, `vif`, `event`, `interact`, `design`) revised and struck; the list holds the 30 pages of `plot`.
+
+**Next.** Step 42 `[function]`: the 30 pages of `plot`, in four parts (the shorthands; the layers; scales, coordinates and facets; labels, legends, themes and annotations), their pictures drawn in the new fonts.
 
 **For the owner, from step 22a.** The look of a causal graph follows the mock-up you saw on 18 November: the exposure filled blue, the outcome filled dark, a latent variable a dashed ellipse. A diagram that fits the page is not enlarged to fill it. Both are yours to change.
 

@@ -24,11 +24,26 @@ ARGUMENTS
 VALUE
     A `RegFit`.
 
+MISSING VALUES
+    A row with `NA` in a variable of the model is dropped and counted.
+
 DETAILS
     Tall-skinny Householder QR.
 
 WARNINGS AND NOTES
     W1001   near-singular design, with the condition number
+
+A COMMON MISTAKE
+    A design that is nearly singular:
+
+    > wages.reg(lwage ~ educ + educ2)
+    warning[W1001]: the design is nearly singular
+
+COMING FROM R OR STATA
+    Equivalents: R lm(), fixest::feols(); Stata regress, reghdfe.
+
+    Zeff           R                     Stata
+    d.reg(y ~ x)   lm(y ~ x, data = d)   regress y x
 
 ACCURACY
     Closed form: within 1e-6 relative of R 4.4 lm.
@@ -41,5 +56,6 @@ SEE ALSO
     ivreg, report
 
 EXAMPLES
+    // A regression of log wages on schooling.
     > wages.reg(lwage ~ educ)
     ...

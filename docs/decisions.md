@@ -8916,3 +8916,14 @@ Both were found while functions were being written in Zeff, recorded in the regi
 
 **Reason.** Open decision #103; the checklist of 0.10.0, block H.
 
+## 3 December 2026: release 0.10.0, step 41 — the seven pages of `regress`
+
+**What was done.** `reg`, `r_squared`, `influence`, `vif`, `event`, `interact` and `design` brought to the contract of 0.8.0 by the method of step 40, their examples kept from the pages they had and given captions, with new ones for the options not shown before (`weights:`, `weight_type:` and `level:` of `reg`; `ref:` of `event`; `order: 3` of `interact`). Struck from `unrevised.txt`, which holds the 30 pages of `plot`. The specification is `~/dev/handbook/help-revision-tools/pages_v.py`.
+
+**A bar inside the table of R and Stata.** The contract's table is cut at its bars, so a formula of `fixest` with a bar in it cannot stand in a cell, even escaped. The two rows that needed one say it in words ("with g after a bar in its formula"), as the page of `ivreg` already did.
+
+**Read against the output.** One caption was false and corrected before the commit: the design after `ivreg` holds the regressors of the equation and then the instruments, not the fitted values of the first stage, as the page's own Details say. An example that failed (`sort(descending:)`, where the option is `desc:`) showed a weakness of the filling tool: when an example ends in an error the tool can place that error under another example and under the common mistake; the page was put right by hand and read whole.
+
+**Follow-ons of striking `reg`.** The registry's rendering test holds a made-up page of `reg` under the real package name; it gained Missing values, a common mistake, the table of R and Stata and a caption, and its stored rendering was renewed (the rule of step 22b2: extend the fixture, never the list). The command line's test of `zeff help reg` reads the Value part up to the next heading, which is now Missing values. The first routine of this step failed on the rendering test because I had run the registry's tests inside a combined command that silently ran none of them; the packages are now run each by itself before the routine.
+
+**Reason.** Open decision #103; the checklist of 0.10.0, block H.

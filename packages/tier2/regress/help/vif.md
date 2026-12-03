@@ -3,6 +3,11 @@
 ## Summary
 Variance inflation factors for the regressors
 
+## In brief
+- `m.vif()`: the variance inflation factor of each regressor.
+- A factor of 1 is a regressor unrelated to the others; a large one, a regressor the others nearly determine.
+- Its square root is how many times wider the regressor's interval is than it would be without the others.
+
 ## Description
 How much each coefficient's variance is inflated by the correlation of its regressor with the
 others: for regressor j, 1 / (1 − R²ⱼ), where R²ⱼ is the R² of regressing that column of the
@@ -22,8 +27,28 @@ terms and Stata's `estat vif`.
 A table titled `vif · fit` with the columns `term` and `vif`, to three decimals; a note under it
 names the terms dropped as collinear, which have no factor.
 
+## Missing values
+The factors are of the rows the fit used. A term omitted as collinear has no factor, and a line under the table names it.
+
 ## Details
 From the Gram matrix G = XᵀX of the fitted design (the weighted design under weights): the factor of column j is (G⁻¹)ⱼⱼ times its centred sum of squares, Gⱼⱼ − G₀ⱼ² / G₀₀ with column 0 the intercept, which is 1 / (1 − R²ⱼ); for a fit without an intercept the plain Gⱼⱼ, the uncentred form. The Gram matrix comes from the scaled R factor of the fit's QR decomposition, so no second pass over the data is made.
+
+## A common mistake
+Calling it on a `glm` fit. The factors are defined for a regression by least squares:
+
+> dataset(wages).glm(union ~ educ, family: binomial).vif()
+error[Z0401]: `vif` cannot be called on a GlmFit
+  = help: `vif` takes a RegFit first; `x.vif(...)` is `vif(x, ...)`
+
+Fit the same regressors with `reg` to see how they are related: the factors depend on the regressors alone.
+
+## Coming from R or Stata
+| m.vif() | car::vif(m) | estat vif |
+
+## Related tasks
+- To see the correlations of the regressors themselves, use `correlation`.
+- To find the rows that move the fit, use `influence`.
+- To get the design the factors are computed on, use `design`.
 
 ## References
 fox1992
@@ -33,6 +58,7 @@ belsley1980, chapter 3
 reg, r_squared, influence, summary
 
 ## Examples
+// Experience and its square are closely related, as their factors show.
 > let w = dataset(wages)
 > let m = w.reg(log(wage) ~ educ + exper + exper^2 + female)
 > m.vif()
@@ -43,3 +69,12 @@ vif · m
   exper     14.101
   exper^2   14.008
   female     1.001
+
+// Without the square, every factor is near 1.
+> w.reg(log(wage) ~ educ + exper + female).vif()
+vif · log(wage) ~ educ + exper + female
+
+  term       vif
+  educ     1.118
+  exper    1.118
+  female   1.001

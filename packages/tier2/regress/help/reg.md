@@ -3,6 +3,12 @@
 ## Summary
 Linear regression by least squares, with fixed effects
 
+## In brief
+- `d.reg(y ~ x1 + x2)`: a linear regression by least squares, printed as a table of estimates.
+- `se: robust` and `cluster: g` choose the standard errors; the estimates do not change.
+- `fe: g` absorbs fixed effects: a constant for each value of `g`, estimated without a column for each.
+- `weights:` with `weight_type:` weights the rows; `level:` sets the level of the intervals.
+
 ## Description
 Fits the formula by ordinary least squares on the rows of the frame without `NA` in a model
 variable, which are dropped and counted, and prints the summary of section 10.2 of the Language
@@ -43,6 +49,9 @@ and Stata's `regress` and `reghdfe`.
 
 ## Value
 A `RegFit`, which prints as its summary.
+
+## Missing values
+A row with `NA` in the outcome, in a regressor, in a fixed effect, in the weights or in the cluster variable is dropped, and a line under the table says how many. A row with a weight of nought is left out and counted too.
 
 ## Details
 Each regressor is scaled to unit norm before a blocked Householder QR of the design and the
@@ -90,6 +99,33 @@ the test suite checks, and the textbook regressions on Wooldridge's `wage1` and 
 with R to ten decimal places, and the fixed-effects fits on `wages` and on Wooldridge's `wagepan`
 agree with fixest within 1e-7 on the estimates, standard errors and both R² forms.
 
+## A common mistake
+Asking for clustered errors through `se:`. The kind of error and the clusters are two options:
+
+> dataset(wages).reg(log(wage) ~ educ, se: cluster)
+error[Z0402]: `cluster` is not one of the allowed words
+
+Name the variable that groups the rows: `dataset(wages).reg(log(wage) ~ educ, cluster: worker)`.
+
+## Coming from R or Stata
+| d.reg(y ~ x) | lm(y ~ x, data = d) | regress y x |
+| d.reg(y ~ x, se: robust) | lm(y ~ x, data = d), then sandwich::vcovHC(m, type = "HC1") | regress y x, vce(robust) |
+| d.reg(y ~ x, cluster: g) | fixest::feols(y ~ x, data = d, cluster = ~g) | regress y x, vce(cluster g) |
+| d.reg(y ~ x, fe: g) | fixest::feols, with g after a bar in its formula | areg y x, absorb(g) |
+| d.reg(y ~ x, weights: w, weight_type: analytic) | lm(y ~ x, data = d, weights = w) | regress y x [aweight = w] |
+| d.reg(y ~ x, weights: w, weight_type: frequency) | lm on the rows written out w times | regress y x [fweight = w] |
+
+In R the robust and clustered errors of an `lm` are computed afterwards, from the fit; here
+and in Stata they belong to the fit, and every reader of it (`summary`, `test`, `ci`) uses
+them. R's `lm` has one kind of weight, the precision weight.
+
+## Related tasks
+- To fit a model of a 0/1 outcome, use `glm`.
+- To instrument a regressor, use `ivreg`.
+- To test a restriction on the coefficients, use `test`.
+- To set several regressions side by side, use `report`.
+- To check the residuals, use `residual_plot`.
+
 ## References
 davidson2004, chapters 2 and 3
 mackinnon1985 | se: robust, se: hc2, se: hc3
@@ -101,6 +137,7 @@ gaure2013 | fe
 category, base, interact, summary, r_squared, report
 
 ## Examples
+// A wage regression with a square of experience.
 > let wages = dataset(wages)
 > wages.reg(log(wage) ~ educ + exper + exper^2 + female)
 reg · log(wage) ~ educ + exper + exper^2 + female
@@ -115,6 +152,8 @@ standard errors: classical
   female         -0.1319      0.0064    -20.63    <0.001   [-0.1445, -0.1194]
 
 R² 0.210 · adjusted R² 0.210
+
+// The same with robust standard errors: the estimates stay, the errors change.
 > wages.reg(log(wage) ~ educ + exper + exper^2 + female, se: robust)
 reg · log(wage) ~ educ + exper + exper^2 + female
 N = 18,179 (233 rows dropped for NA in model variables)
@@ -128,6 +167,8 @@ standard errors: robust (HC1)
   female         -0.1319      0.0064    -20.63    <0.001   [-0.1445, -0.1194]
 
 R² 0.210 · adjusted R² 0.210
+
+// Errors clustered by worker, since each worker has several rows.
 > wages.reg(log(wage) ~ educ + female, cluster: worker)
 reg · log(wage) ~ educ + female
 N = 18,201 (211 rows dropped for NA in model variables)
@@ -140,6 +181,8 @@ standard errors: clustered by worker (3,911 clusters, CR1)
 
 R² 0.098 · adjusted R² 0.098
 note: 30 of the 3,911 clusters hold one observation (line 4)
+
+// Fixed effects of the firm absorbed, with errors clustered by firm.
 > let m = wages.reg(log(wage) ~ educ + exper + exper^2 + female, fe: firm, cluster: firm)
 > m
 reg · log(wage) ~ educ + exper + exper^2 + female · fe: firm
@@ -154,7 +197,23 @@ standard errors: clustered by firm (397 clusters, CR1)
   female     -0.1294      0.0133     -9.70    <0.001   [-0.1556, -0.1032]
 
 R² within 0.211 · R² overall 0.288
+
+// One coefficient and its standard error, as numbers.
 > m.coef(educ)
-0.0768816
 > m.std_errors(educ)
+0.0768816
 0.00235105
+
+// Sampling weights, and intervals at the 90% level.
+> wages.reg(log(wage) ~ educ + exper, weights: hours, weight_type: sampling, level: 0.9)
+reg · log(wage) ~ educ + exper
+N = 18,145 (267 rows dropped for NA in model variables)
+weights: hours (sampling)
+standard errors: robust (HC1)
+
+  term          estimate   std.error   t value   p value   90% CI
+  (intercept)     1.8382      0.0224     81.93    <0.001   [1.8013, 1.8751]
+  educ            0.0759      0.0014     54.26    <0.001   [0.0736, 0.0782]
+  exper           0.0221      0.0005     47.14    <0.001   [0.0213, 0.0228]
+
+R² 0.183 · adjusted R² 0.183

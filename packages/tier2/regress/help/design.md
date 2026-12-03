@@ -3,6 +3,11 @@
 ## Summary
 The design a regression was computed on, as a frame
 
+## In brief
+- `m.design()`: the columns a fit was computed on, as a frame: one for each term, as the model built them.
+- It has the length of the fitted frame, with `NA` in the rows the fit dropped.
+- After fixed effects the columns are what is left once the effects are taken out.
+
 ## Description
 Gives the columns a fit was computed on: a variable for each term of its table, under the
 term's name, with the value the term takes in each row. `m.design()` after
@@ -28,6 +33,9 @@ notation and are not kept; `predict` and `estat` use them unseen.
 A `Frame` with a Float variable for each term of the fit, in the order of its table, and for
 a weighted fit the variable `(weights)`. A name that is not letters, digits and `_` is written
 in backticks: ``m.design().mean(`industry=Mining`)``.
+
+## Missing values
+A row the fit dropped has `NA` in every column, so that the frame lines up with the data. A term omitted as collinear has no column.
 
 ## Details
 The terms are those of the fit's table, under the names of section 7.2 of the Language
@@ -57,10 +65,31 @@ weights and effects. The frame stays in memory as long as the fit does.
 The least-squares coefficients are recovered from it: regressing the outcome on the
 variables of the design, without a second intercept, gives the estimates of the fit.
 
+## A common mistake
+Calling it on the data. The design belongs to a fit, which decides the columns:
+
+> dataset(wages).design()
+error[Z0401]: `design` cannot be called on a Frame
+  = help: `design` takes a RegFit, IvFit or GlmFit first; `x.design(...)` is `design(x, ...)`
+
+Fit first: `dataset(wages).reg(log(wage) ~ educ + industry).design()`.
+
+## Coming from R or Stata
+| m.design() | model.matrix(m) | no one command |
+
+R's `model.matrix` has a row for each row the fit used; here the frame keeps the length of
+the data, with `NA` in the rows that were dropped.
+
+## Related tasks
+- To see how nearly collinear the columns are, use `vif`.
+- To get the fitted values the columns give, use `fitted`.
+- To write the interactions that become columns, use `interact`.
+
 ## See also
 reg, residuals, fitted, influence, vif, predict
 
 ## Examples
+// The columns of a regression with a square and a 0/1 variable.
 > let w = dataset(wages)
 > let m = w.reg(log(wage) ~ educ + exper^2 + union)
 > m.design().head(4)
@@ -71,10 +100,14 @@ frame · 4 rows × 4 variables
   2             1     17       100       0
   3             1     17       121       0
   4             1     17       144       0
+
+// The frame has the rows of the data; the fit used fewer.
 > m.design().n_rows()
-18412
 > m.n_obs()
+18412
 18179
+
+// After instrumental variables: the regressors of the equation, and after them the instruments outside it.
 > let iv = dataset(staff).ivreg(productivity ~ age + training, instruments: training ~ offer + distance)
 > iv.design().head(3)
 frame · 3 rows × 5 variables

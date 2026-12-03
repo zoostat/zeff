@@ -375,7 +375,7 @@ fn a_shared_argument_is_marked_and_takes_its_text_from_the_table() {
             "W1001",
             "near-singular design, with the condition number",
         )],
-        help: "# reg\n\n## Summary\nLinear regression by least squares, with fixed effects\n\n## Description\nFits the outcome of `formula` on its regressors by least squares.\n\n## Arguments\n- data: The data.\n- formula: `y ~ x1 + x2`.\n- level: Confidence level for `ci` and the printed table.\n\n## Value\nA `RegFit`.\n\n## Details\nTall-skinny Householder QR.\n\n## References\ndavidson2004, chapters 3 and 5\n\n## See also\nivreg, report\n\n## Examples\n> wages.reg(lwage ~ educ)\n...\n",
+        help: "# reg\n\n## Summary\nLinear regression by least squares, with fixed effects\n\n## Description\nFits the outcome of `formula` on its regressors by least squares.\n\n## Arguments\n- data: The data.\n- formula: `y ~ x1 + x2`.\n- level: Confidence level for `ci` and the printed table.\n\n## Value\nA `RegFit`.\n\n## Missing values\nA row with `NA` in a variable of the model is dropped and counted.\n\n## Details\nTall-skinny Householder QR.\n\n## A common mistake\nA design that is nearly singular:\n\n> wages.reg(lwage ~ educ + educ2)\nwarning[W1001]: the design is nearly singular\n\n## Coming from R or Stata\n| d.reg(y ~ x) | lm(y ~ x, data = d) | regress y x |\n\n## References\ndavidson2004, chapters 3 and 5\n\n## See also\nivreg, report\n\n## Examples\n// A regression of log wages on schooling.\n> wages.reg(lwage ~ educ)\n...\n",
         accuracy: Some(AccuracyRecord {
             reference: "within 1e-6 relative of R 4.4 lm".into(),
             last_run: None,

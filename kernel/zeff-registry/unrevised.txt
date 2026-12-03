@@ -12,12 +12,6 @@ plot boxplot
 plot density
 plot qq_plot
 plot heatmap
-regress reg
-regress r_squared
-regress influence
-regress vif
-regress event
-regress interact
 plot points
 plot lines
 plot step
@@ -39,4 +33,3 @@ plot labels
 plot legend
 plot theme
 plot annotate
-regress design

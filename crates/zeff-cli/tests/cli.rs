@@ -660,7 +660,7 @@ fn zeff_help_prints_a_functions_page() {
     let value = reg
         .split("\nVALUE\n")
         .nth(1)
-        .and_then(|rest| rest.split("\nDETAILS\n").next())
+        .and_then(|rest| rest.split("\nMISSING VALUES\n").next())
         .unwrap_or("")
         .replace("\n    ", " ");
     assert_eq!(
