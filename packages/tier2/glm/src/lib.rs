@@ -5,6 +5,7 @@
 //! are words added to `family:` and `link:` from release 1.7.
 
 pub mod binary;
+pub mod calibration;
 pub mod confusion;
 pub mod curve;
 mod rows;
@@ -136,5 +137,25 @@ pub fn functions() -> Vec<Function> {
             accuracy: None,
         },
         body: confusion::confusion,
+    },
+    Function {
+        spec: FunctionSpec {
+            name: "calibration",
+            package: "glm",
+            method: true,
+            params: vec![
+                ParamSpec::required("fit", "GlmFit"),
+                ParamSpec::option_with_default("bins", "Int", "10"),
+            ],
+            rest: None,
+            returns: "TestResult",
+            diagnostics: vec![DiagnosticDecl::new(
+                "Z0401",
+                "a receiver that is not a binary fit; `bins:` below 3; a fit with sampling weights; fitted probabilities that fall into fewer than three groups",
+            )],
+            help: include_str!("../help/calibration.md"),
+            accuracy: None,
+        },
+        body: calibration::calibration,
     }]
 }

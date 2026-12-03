@@ -101,6 +101,7 @@ R      grepl                  contains
 R      gsub                   replace
 R      hedges_g               effect_size
 R      hist                   histogram
+R      hoslem.test            calibration
 R      identical              equal
 R      impliedConditionalIndependencies implied_independencies
 R      influence.measures     influence

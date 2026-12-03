@@ -216,6 +216,8 @@ dist::pdf (Distribution)
   The help page of each family (`zeff help dist.normal`, …) for its formula and reference.
 dist::quantile (Distribution)
   The help page of each family (`zeff help dist.normal`, …) for its formula and reference.
+glm::calibration (GlmFit)
+  Hosmer, D. W., Lemeshow, S. and Sturdivant, R. X. (2013), Applied Logistic Regression, 3rd edition, Wiley, chapter 5.
 glm::confusion (GlmFit)
   Hosmer, D. W., Lemeshow, S. and Sturdivant, R. X. (2013), Applied Logistic Regression, 3rd edition, Wiley, chapter 5.
   Fawcett, T. (2006), An introduction to ROC analysis, Pattern Recognition Letters 27, 861–874.

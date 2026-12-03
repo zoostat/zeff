@@ -118,7 +118,11 @@ Step 37 `[function]` (3 December 2026): `curve(type: pr)` and DeLong's interval 
 
 **For the owner, from step 37.** #311 is yours to overturn, three definitions, each taken as recommended: the one number of the precision–recall curve is the average precision, a sum by steps, not an interpolated area as R's `PRROC` gives; the interval of the area is DeLong's on the normal scale, kept within 0 and 1, as `pROC` gives by default; under sampling weights the area has no interval, and a line says why. `Rscript tests/reference/r/install.R`, run by you, would install pROC here; nothing waits on it.
 
-**Next.** Step 38 `[function]`: `fit.calibration(bins: 10)` (#218, move 2).
+Step 38 `[function]` (3 December 2026): `fit.calibration(bins: 10)` (#218, move 2; catalogue row 702 implemented). The calibration table of a binary fit, a group to a row by fitted probability, ones and noughts observed beside expected, with the Hosmer–Lemeshow statistic, its hypotheses and its decision line. Against base R on six cases, the statistic two ways: counts equal exactly, the rest to 8.4e-12. The comparison caught a fault in my quantile between tied rows, mended. Six tests, a conformance script, the page with three examples.
+
+**For the owner, from step 38.** #312 is yours to overturn, three definitions, each taken as recommended: the groups are R's (`hoslem.test`), cut at the quantiles of the fitted probabilities, not Stata's, which parts the sorted rows by count and can differ where probabilities tie; rows of one fitted probability are never parted, so there can be fewer groups than asked for, where R stops with an error; sampling weights are refused, frequency weights count as rows.
+
+**Next.** Step 39 `[function]`: named values written for a paper.
 
 **For the owner, from step 22a.** The look of a causal graph follows the mock-up you saw on 18 November: the exposure filled blue, the outcome filled dark, a latent variable a dashed ellipse. A diagram that fits the page is not enlarged to fill it. Both are yours to change.
 

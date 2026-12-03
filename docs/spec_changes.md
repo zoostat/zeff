@@ -1438,3 +1438,7 @@ At step 36 of release 0.10.0, applying the owner's decisions on open decisions #
 
 At step 37 of release 0.10.0, applying the owner's decision on open decision #218 (27 November 2026, option A, the second move). The row's usage gains the word `pr` of `type:`, and its description the interval of the area under the ROC curve and the precision–recall curve with the average precision. Three statistical definitions the decision is silent on (the one number of the precision–recall curve, the form of the interval, weights) are entered as #311, each taken as recommended and the owner's to overturn. No count changes.
 
+## 3 December 2026 — zeff_functions.csv, row 702 (`calibration`), and zeff_open_decisions.md, new entry #312
+
+At step 38 of release 0.10.0, applying the owner's decision on open decision #218 (27 November 2026, option A, the second move). The row's status becomes `implemented`. Three statistical definitions the decision is silent on (how the groups are made, fitted probabilities that tie, weights) are entered as #312, each taken as recommended and the owner's to overturn. No count changes: the row was added and counted on 27 November.
+

@@ -338,6 +338,7 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 309 | `influence_plot`: the residual drawn for a `glm`, the rows named, a row under frequency weights | Recommended A for each: for a `glm` the standardized Pearson residual, which is what R 4.6.0's `rstudent` gives for a binomial model, the axis named for it; the rows named are those of `car::influencePlot`, the two largest of each of the three measures, rows on one spot sharing a name; under frequency weights one point for a row, with the numbers of one of its observations, as `influence` gives them | open; raised 3 December 2026 at step 35 of 0.10.0; taken as recommended under the standing instruction, the owner's to overturn; deadline 0.10.0 |
 | 310 | `coef_plot([fits])`: how `terms:` is written, intervals at different levels, how the fits are called | Recommended A for each: `terms:` a list of names in quotation marks, as the table prints them, the name of a category standing for its levels; fits whose intervals are at different levels refused; the fits called by the names the script gave them, and `(1)`, `(2)` where one has none | open; raised 3 December 2026 at step 36 of 0.10.0; taken as recommended under the standing instruction, the owner's to overturn; deadline 0.10.0 |
 | 311 | `curve`: the area of the precision–recall curve, and the interval of the area under the ROC curve | Recommended A for each: the area of `type: pr` is the average precision, a sum by steps, with the share of ones printed beside it; the interval of `type: roc` is DeLong's on the normal scale at the level of the fit, kept within 0 and 1, as `pROC::ci.auc` gives by default; no interval under sampling weights | open; raised 3 December 2026 at step 37 of 0.10.0; taken as recommended under the standing instruction, the owner's to overturn; deadline 0.10.0 |
+| 312 | `calibration`: how the groups are made, fitted probabilities that tie, weights | Recommended A for each: the groups of R's `hoslem.test`, cut at the quantiles of the fitted probabilities; rows of one fitted probability never parted, so equal quantiles leave fewer groups and the degrees of freedom follow the groups made; frequency weights as the rows written out, sampling weights refused | open; raised 3 December 2026 at step 38 of 0.10.0; taken as recommended under the standing instruction, the owner's to overturn; deadline 0.10.0 |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -6072,6 +6073,33 @@ Raised on 3 December 2026 at step 37 of release 0.10.0. Open decision #218 (opti
 | --- | --- | --- |
 | A. **No interval under sampling weights**, with a line that says why | DeLong's variance takes each row as one observation; a design-based variance of the area is a method of its own, for the survey package | The area is printed without its uncertainty there |
 | B. DeLong's formula with the weights as counts | A number | A wrong number: the weights of a survey are not counts |
+
+*Recommendation.* A for each. Deadline: 0.10.0.
+
+### 312. `calibration`: three definitions #218 leaves open
+
+Raised on 3 December 2026 at step 38 of release 0.10.0. Open decision #218 (option A, the owner's) gives a `glm` fit "the calibration table with the Hosmer–Lemeshow statistic as `fit.calibration(bins: 10)`", observed against predicted in groups of the predicted probability, "as Stata's `estat gof, group(10)`". The statistic is not one number until the groups are fixed, and software fixes them differently. Three questions, each taken as recommended under the standing instruction and the owner's to overturn.
+
+*1. How the groups are made.*
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. **Cut at the quantiles of the fitted probabilities at k / bins** (R's default quantile), each group closed on the right, as R's `ResourceSelection::hoslem.test` cuts them | A rule on values, so the groups do not depend on the order of the rows; a reference that can be written out in base R and is, two ways | Not Stata's rule, which parts the sorted rows by count and may differ where fitted probabilities tie |
+| B. Stata's rule | The owner's decision names `estat gof` | No Stata here to hold it against; a rule on the order of the rows needs a rule for ties as well |
+
+*2. Fitted probabilities that tie.* A model whose regressors take few values has few distinct fitted probabilities. R's `hoslem.test` then stops with an error (two quantiles are equal), or gives 0 / 0 (a group holds no row).
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. **Rows of one fitted probability are never parted**: equal quantiles are taken once and an empty group left out, so there are fewer groups than asked for; the degrees of freedom are the groups made less two, a line under the table says how many groups there are, and fewer than three groups are refused | An answer where R has none, and the same answer as R wherever R has one; nothing depends on the order of tied rows | The groups are of unequal size in such data, and the chi-square approximation is rougher |
+| B. Part tied rows by their order to keep the groups equal | Ten groups always | Two orderings of one data set give two statistics |
+
+*3. Weights.*
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. **Frequency weights count rows as observations**, and the table is that of the rows written out; **sampling weights are refused**, with the reason | The statistic has its chi-square distribution for rows that are observations; a survey-weighted version is a different test (Archer and Lemeshow), for the survey package | No table at all under sampling weights |
+| B. Under sampling weights, the table with weighted counts and no test | Something shown | Counts that are not counts, beside a test that is withheld |
 
 *Recommendation.* A for each. Deadline: 0.10.0.
 

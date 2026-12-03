@@ -8858,3 +8858,19 @@ Both were found while functions were being written in Zeff, recorded in the regi
 
 **Reason.** Open decisions #112, #218 and #311; catalogue row 515; the testing handbook's definition of done.
 
+## 3 December 2026: release 0.10.0, step 38 — `fit.calibration(bins: 10)`
+
+**What it is.** Catalogue row 702 (open decision #218, the second move): the calibration table of a binary fit, a group to a row by fitted probability, the ones and the noughts observed beside those expected, with the Hosmer–Lemeshow statistic on the groups less two degrees of freedom. `packages/tier2/glm/src/calibration.rs`, a `TestResult` with its hypotheses and its decision line; `estimates()` gives a row for each group (the ones observed less expected, and what the group adds to the statistic).
+
+**The groups** are those of R's `ResourceSelection::hoslem.test`: cut at the quantiles of the fitted probabilities at k / bins (R's type 7), closed on the right. Entered as open decision #312 with what is added where that rule has no answer: equal quantiles are taken once and an empty group left out, so tied fitted probabilities leave fewer groups (the degrees of freedom follow; a line says so; fewer than three is refused), frequency weights are the rows written out, and sampling weights are refused.
+
+**A fault the reference caught.** The quantile between two rows of the same value was computed as (1 − h) v + h v, which is not v to the last bit; an end a hair below v sent every row tied at v into the next group, and one case had eight groups where R has nine. R interpolates only where the two neighbours differ, and so does Zeff now, with a unit test on the value that showed it.
+
+**One change in `core`.** A `TestResult` with rows of its own (`terms`) prints each row's statistic in its table and no line for the whole; the calibration table's rows are its groups and its one statistic belongs under the table, so the printer writes the line for this method (`test_result_after`).
+
+**Against R** (`tests/reference/r/calibration.R`, base R 4.6.0, six cases on the shipped `wages` and `staff`, the statistic two ways and the two held equal): a logit in tenths, a probit in eight groups, one regressor of few values (nine groups of ten asked), sixty rows in five, frequency weights against 248,108 rows written out, and the staff. Every group's rows and ones equal exactly; expected counts, the statistic and the p-value to 8.4e-12. `ResourceSelection` is not among the reference packages, so its rule is written out.
+
+**Tests.** `packages/tier2/glm/tests/calibration.rs` (two: the comparison with R; the printed forms, with the hypotheses and the decision line at two levels, and seven refusals). Four unit tests by hand in `calibration.rs`: R's quantile, three groups whose statistic is 17/12, tied scores and an empty group, a frequency weight as so many rows. A conformance script in `models/glm`.
+
+**Reason.** Open decisions #218 and #312; catalogue row 702; the testing handbook's definition of done.
+

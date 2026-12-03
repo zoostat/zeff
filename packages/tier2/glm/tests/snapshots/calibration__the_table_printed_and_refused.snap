@@ -1,0 +1,236 @@
+---
+source: packages/tier2/glm/tests/calibration.rs
+expression: out
+---
+=== let wages = dataset(wages)
+let g = wages.glm(union ~ educ + exper + exper^2 + female + industry, family: binomial)
+let c = g.calibration()
+c
+c.statistic()
+c.df()
+c.p_values()
+c.estimates()
+c.n_obs() ===
+calibration · g · Hosmer–Lemeshow
+  H0: in every group of fitted probability, `union` is 1 as often in the population as the model says
+  H1: in some group, `union` is 1 more or less often in the population than the model says
+
+glm · union ~ educ + exper + exper^2 + female + industry · binomial, logit
+N = 18,390: 5,849 with `union` 1 and 12,541 with 0
+
+  group   fitted probability       N   union 1   expected   union 0   expected
+      1   0.1228 to 0.1732     1,842       279      281.3     1,563    1,560.7
+      2   0.1733 to 0.1980     1,839       353      342.9     1,486    1,496.1
+      3   0.1981 to 0.2334     1,838       387      395.7     1,451    1,442.3
+      4   0.2335 to 0.2673     1,837       444      456.1     1,393    1,380.9
+      5   0.2676 to 0.3119     1,842       569      537.4     1,273    1,304.6
+      6   0.3120 to 0.3514     1,836       619      609.6     1,217    1,226.4
+      7   0.3515 to 0.3917     1,839       689      687.4     1,150    1,151.6
+      8   0.3918 to 0.4267     1,839       703      752.6     1,136    1,086.4
+      9   0.4267 to 0.4726     1,844       814      826.5     1,030    1,017.5
+     10   0.4728 to 0.7371     1,834       992      959.3       842      874.7
+
+chi2(8) = 12.13   p = 0.146
+decision at α = 0.05: fail to reject H0 (p = 0.146)
+12.1288
+8
+0.145551
+frame · 10 rows × 9 variables
+
+       term       estimate   std_error    statistic   df   df2   p_value   ci_lower   ci_upper
+   1   group 1    -2.33139          NA    0.0228029   NA    NA        NA         NA         NA
+   2   group 2     10.0818          NA     0.364342   NA    NA        NA         NA         NA
+   3   group 3    -8.68639          NA     0.243004   NA    NA        NA         NA         NA
+   4   group 4    -12.1132          NA     0.427954   NA    NA        NA         NA         NA
+   5   group 5     31.6277          NA      2.62824   NA    NA        NA         NA         NA
+   6   group 6     9.36684          NA     0.215461   NA    NA        NA         NA         NA
+   7   group 7     1.56743          NA   0.00570739   NA    NA        NA         NA         NA
+   8   group 8     -49.643          NA      5.54288   NA    NA        NA         NA         NA
+   9   group 9    -12.5435          NA     0.345001   NA    NA        NA         NA         NA
+  10   group 10    32.6737          NA      2.33337   NA    NA        NA         NA         NA
+18390
+--- messages ---
+[exit 0]
+
+=== let wages = dataset(wages)
+let g = wages.glm(union ~ educ + exper + age + female, family: binomial, link: probit)
+g.calibration(bins: 8)
+g.calibration(bins: 3)
+wages.glm(union ~ educ, family: binomial).calibration()
+wages.glm(union ~ exper + female, family: binomial, weights: educ, weight_type: frequency).calibration()
+wages.glm(union ~ educ + exper, family: binomial, level: 0.99).calibration(bins: 6) ===
+calibration · g · Hosmer–Lemeshow
+  H0: in every group of fitted probability, `union` is 1 as often in the population as the model says
+  H1: in some group, `union` is 1 more or less often in the population than the model says
+
+glm · union ~ educ + exper + age + female · binomial, probit
+N = 18,390: 5,849 with `union` 1 and 12,541 with 0
+
+  group   fitted probability       N   union 1   expected   union 0   expected
+      1   0.2255 to 0.2632     2,302       614      575.3     1,688    1,726.7
+      2   0.2633 to 0.2804     2,304       647      629.3     1,657    1,674.7
+      3   0.2804 to 0.2979     2,330       643      677.3     1,687    1,652.7
+      4   0.2980 to 0.3159     2,259       659      695.6     1,600    1,563.4
+      5   0.3159 to 0.3343     2,343       750      762.2     1,593    1,580.8
+      6   0.3343 to 0.3531     2,263       749      776.2     1,514    1,486.8
+      7   0.3532 to 0.3726     2,315       866      838.2     1,449    1,476.8
+      8   0.3726 to 0.4593     2,274       921      895.4     1,353    1,378.6
+
+chi2(6) = 13.78   p = 0.032
+decision at α = 0.05: reject H0 (p = 0.032)
+calibration · g · Hosmer–Lemeshow
+  H0: in every group of fitted probability, `union` is 1 as often in the population as the model says
+  H1: in some group, `union` is 1 more or less often in the population than the model says
+
+glm · union ~ educ + exper + age + female · binomial, probit
+N = 18,390: 5,849 with `union` 1 and 12,541 with 0
+
+  group   fitted probability       N   union 1   expected   union 0   expected
+      1   0.2255 to 0.2920     6,158     1,680    1,651.1     4,478    4,506.9
+      2   0.2921 to 0.3405     6,125     1,867    1,939.7     4,258    4,185.3
+      3   0.3405 to 0.4593     6,107     2,302    2,258.6     3,805    3,848.4
+
+chi2(1) = 6.00   p = 0.014
+decision at α = 0.05: reject H0 (p = 0.014)
+calibration · union ~ educ · Hosmer–Lemeshow
+  H0: in every group of fitted probability, `union` is 1 as often in the population as the model says
+  H1: in some group, `union` is 1 more or less often in the population than the model says
+
+N = 18,412: 5,856 with `union` 1 and 12,556 with 0
+
+  group   fitted probability       N   union 1   expected   union 0   expected
+      1   0.2821 to 0.2983     2,112       603      621.5     1,509    1,490.5
+      2   0.3038 to 0.3038     1,827       598      555.0     1,229    1,272.0
+      3   0.3094 to 0.3094     2,480       709      767.2     1,771    1,712.8
+      4   0.3150 to 0.3150     2,811       930      885.5     1,881    1,925.5
+      5   0.3207 to 0.3207     2,537       898      813.6     1,639    1,723.4
+      6   0.3264 to 0.3264     2,555       794      834.0     1,761    1,721.0
+      7   0.3322 to 0.3322     1,992       586      661.8     1,406    1,330.2
+      8   0.3381 to 0.3381     1,062       364      359.0       698      703.0
+      9   0.3440 to 0.3499     1,036       374      358.4       662      677.6
+
+chi2(7) = 45.11   p < 0.001
+decision at α = 0.05: reject H0 (p < 0.001)
+9 groups and not 10: rows with the same fitted probability stay in one group
+calibration · union ~ exper + female · Hosmer–Lemeshow
+  H0: in every group of fitted probability, `union` is 1 as often in the population as the model says
+  H1: in some group, `union` is 1 more or less often in the population than the model says
+
+N = 248,108: 78,272 with `union` 1 and 169,836 with 0
+
+  group   fitted probability        N   union 1   expected   union 0   expected
+      1   0.2319 to 0.2590     27,694     7,316    6,852.3    20,378   20,841.7
+      2   0.2622 to 0.2750     26,152     7,386    7,032.1    18,766   19,119.9
+      3   0.2782 to 0.2859     21,081     5,638    5,947.4    15,443   15,133.6
+      4   0.2893 to 0.3006     26,633     7,325    7,849.2    19,308   18,783.8
+      5   0.3028 to 0.3144     26,277     7,722    8,113.3    18,555   18,163.7
+      6   0.3179 to 0.3262     21,824     7,042    7,025.9    14,782   14,798.1
+      7   0.3298 to 0.3419     27,564     8,866    9,250.4    18,698   18,313.6
+      8   0.3443 to 0.3567     26,131     9,352    9,164.5    16,779   16,966.5
+      9   0.3605 to 0.3756     23,259     8,990    8,544.2    14,269   14,714.8
+     10   0.3794 to 0.4544     21,493     8,635    8,492.7    12,858   13,000.3
+
+chi2(8) = 236.13   p < 0.001
+decision at α = 0.05: reject H0 (p < 0.001)
+calibration · union ~ educ + exper · Hosmer–Lemeshow
+  H0: in every group of fitted probability, `union` is 1 as often in the population as the model says
+  H1: in some group, `union` is 1 more or less often in the population than the model says
+
+N = 18,390: 5,849 with `union` 1 and 12,541 with 0
+
+  group   fitted probability       N   union 1   expected   union 0   expected
+      1   0.2337 to 0.2704     3,068       847      781.0     2,221    2,287.0
+      2   0.2705 to 0.2929     3,108       833      878.6     2,275    2,229.4
+      3   0.2931 to 0.3163     3,136       914      959.1     2,222    2,176.9
+      4   0.3164 to 0.3402     3,013       957      991.3     2,056    2,021.7
+      5   0.3404 to 0.3652     3,061     1,091    1,077.6     1,970    1,983.4
+      6   0.3654 to 0.4509     3,004     1,207    1,161.2     1,797    1,842.8
+
+chi2(4) = 18.80   p = 0.001
+decision at α = 0.01: reject H0 (p = 0.001)
+--- messages ---
+[exit 0]
+
+=== let wages = dataset(wages)
+wages.reg(union ~ educ).calibration() ===
+--- messages ---
+error[Z0401]: `calibration` cannot be called on a RegFit
+ --> scripts/main.zeff:2:1
+  |
+2 | wages.reg(union ~ educ).calibration()
+  | ^^^^^^^^^^^^^^^^^^^^^^^ this is a RegFit
+  |
+  = help: `calibration` takes a GlmFit first; `x.calibration(...)` is `calibration(x, ...)`
+[exit 1]
+
+=== let wages = dataset(wages)
+wages.calibration() ===
+--- messages ---
+error[Z0401]: `calibration` cannot be called on a Frame
+ --> scripts/main.zeff:2:1
+  |
+2 | wages.calibration()
+  | ^^^^^ this is a Frame
+  |
+  = help: `calibration` takes a GlmFit first; `x.calibration(...)` is `calibration(x, ...)`
+[exit 1]
+
+=== let wages = dataset(wages)
+wages.glm(union ~ educ, family: binomial).calibration(bins: 2) ===
+--- messages ---
+error[Z0401]: `bins:` is a whole number of 3 or more, but this is 2
+ --> scripts/main.zeff:2:61
+  |
+2 | wages.glm(union ~ educ, family: binomial).calibration(bins: 2)
+  |                                                             ^ too few groups
+  |
+  = help: the test has as many degrees of freedom as groups less two; ten groups is the usual number
+[exit 1]
+
+=== let wages = dataset(wages)
+wages.glm(union ~ educ, family: binomial).calibration(bins: 0.5) ===
+--- messages ---
+error[Z0401]: `bins` of `calibration` must be an Int, but this is a Float
+ --> scripts/main.zeff:2:61
+  |
+2 | wages.glm(union ~ educ, family: binomial).calibration(bins: 0.5)
+  |                                                             ^^^ a Float
+  |
+  = help: usage: `fit.calibration(bins: Int = 10)`
+[exit 1]
+
+=== let wages = dataset(wages)
+wages.glm(union ~ female, family: binomial).calibration() ===
+--- messages ---
+error[Z0401]: the fitted probabilities of `union` fall into 2 groups, and the test needs three or more
+ --> scripts/main.zeff:2:1
+  |
+2 | wages.glm(union ~ female, family: binomial).calibration()
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ too few distinct fitted probabilities
+  |
+  = help: rows with the same fitted probability stay in one group; a model with one regressor of two values has two groups and nothing to test
+[exit 1]
+
+=== let wages = dataset(wages)
+wages.glm(union ~ educ + exper, family: binomial, weights: hours).calibration() ===
+--- messages ---
+error[Z0401]: `calibration` takes each row as one observation, and this fit has sampling weights
+ --> scripts/main.zeff:2:1
+  |
+2 | wages.glm(union ~ educ + exper, family: binomial, weights: hours).calibration()
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ a fit with sampling weights
+  |
+  = help: the Hosmer–Lemeshow statistic has its chi-square distribution for rows that are observations; frequency weights count as such, `weight_type: frequency`
+[exit 1]
+
+=== let wages = dataset(wages)
+wages.glm(union ~ educ, family: binomial).calibration(newdata: wages) ===
+--- messages ---
+error[Z0404]: `calibration` has no argument called `newdata`
+ --> scripts/main.zeff:2:55
+  |
+2 | wages.glm(union ~ educ, family: binomial).calibration(newdata: wages)
+  |                                                       ^^^^^^^ unknown argument
+  |
+  = help: usage: `fit.calibration(bins: Int = 10)`
+[exit 1]

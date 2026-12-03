@@ -379,8 +379,9 @@ pub fn test_result_after(result: &TestResult) -> Vec<String> {
     };
     // A test of several rows (a factorial `anova`) prints each statistic in its table; a curve
     // has an area and no test, and prints the area as its estimate; the independencies a graph
-    // implies are a list and no test, whose count is in its title.
-    if result.terms.is_empty()
+    // implies are a list and no test, whose count is in its title. The rows of a calibration
+    // table are its groups, and its one statistic is printed under the table.
+    if (result.terms.is_empty() || result.method == "calibration")
         && !matches!(
             result.method.as_str(),
             "curve" | "implied_independencies" | "check" | "exclusion_check" | "instruments"
