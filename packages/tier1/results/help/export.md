@@ -25,7 +25,8 @@ for byte, on every computer. Like R's `ggsave`.
 - x: The table, result or plot to write.
 - path: Where to write it, from the project folder: `output/table1.docx`. The extension chooses
   the format, whether written in small letters or in capitals: `.docx`, `.tex` or `.typ` for a
-  table or a result, `.pdf`, `.svg`, `.png` or `.typ` for a plot.
+  table or a result, `.pdf`, `.svg`, `.png` or `.typ` for a plot, and `.bib` (BibTeX) or `.ris`
+  (RIS) for the table of references that `cite` gives.
 - size: For a plot, the size of the page: `one_column` (89 mm wide and 66 mm high),
   `two_column` (183 by 110 mm), `slide` (254 by 143 mm), or a width and a height in
   millimetres as a list, `[120, 80]`. Without it the page is `one_column`. The text of a

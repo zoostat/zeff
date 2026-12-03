@@ -6,6 +6,7 @@
 //! until release 0.10.0, step 24, when it moved to the package `publish`.
 
 pub mod absorb;
+pub mod bibliography;
 pub mod dependence;
 pub mod design;
 pub mod estimator;

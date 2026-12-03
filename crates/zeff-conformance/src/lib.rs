@@ -1927,6 +1927,20 @@ fn panel_cases() -> Vec<Line> {
         );
         on_data_refused.push('\n');
     }
+    // Citations (release 0.10.0, step 27): a function's works, a dataset's and a fit's, in
+    // text, BibTeX and RIS, and the two files `export` writes from a table of references.
+    // Zeff's own reference names the version of the engine and the year of its release; it
+    // is kept out of this case, so that no digest moves when a release sets the version.
+    let cited = "cite(t_test)\ncite(t_test, format: bibtex)\ncite(sleep, format: ris)\ncite(wages)\nlet m = dataset(wages).reg(log(wage) ~ educ, fe: industry, se: robust)\nm.cite().to(Frame).select([key])\ncite(first_stage).export(\"output/iv.bib\")\ncite(first_stage).export(\"output/iv.ris\")\n";
+    let cited_outcome = run_script(&fs, &project, "scripts/main.zeff", cited);
+    let mut cited_files: Vec<u8> = Vec::new();
+    for name in ["iv.bib", "iv.ris"] {
+        cited_files.extend(
+            zeff_engine::fs::FileSystem::read(&fs, Path::new(&format!("/n/output/{name}")))
+                .unwrap_or_else(|_| b"not written".to_vec()),
+        );
+        cited_files.extend_from_slice(name.as_bytes());
+    }
     // A causal graph drawn (release 0.10.0, step 22b): what the plot of a graph prints with
     // each of its options; the figure of the graph of section 7.3 in the three formats, with
     // a title, to the right and in the slide theme; a graph placed on a grid and the same by
@@ -2157,6 +2171,9 @@ fn panel_cases() -> Vec<Line> {
         text("identify/plot/stderr", &drawn_outcome.output.stderr),
         bytes("identify/plot/figures", &drawn_files),
         text("identify/plot_refused/stderr", &drawn_refused),
+        text("publish/cite/stdout", &cited_outcome.output.stdout),
+        text("publish/cite/stderr", &cited_outcome.output.stderr),
+        bytes("publish/cite/files", &cited_files),
         text("tests/fields/stdout", &fields_outcome.output.stdout),
         text("tests/fields/stderr", &fields_outcome.output.stderr),
         text("tests/shapiro/stdout", &normality_outcome.output.stdout),

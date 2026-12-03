@@ -441,6 +441,215 @@ pub fn works_of(package: &str) -> Option<&'static Read> {
     .map(|(_, works)| works)
 }
 
+/// The kind of a work, as a bibliography file names it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Kind {
+    Article,
+    Proceedings,
+    Chapter,
+    Book,
+    Other,
+}
+
+/// A text inside the braces of a BibTeX field: the characters TeX reads as commands are
+/// escaped, and a dash between two numbers is the dash BibTeX writes for a range.
+fn tex(text: &str) -> String {
+    let mut out = String::new();
+    for c in text.chars() {
+        match c {
+            '&' | '%' | '$' | '#' | '_' => {
+                out.push('\\');
+                out.push(c);
+            }
+            '{' | '}' | '\\' => {}
+            _ => out.push(c),
+        }
+    }
+    out
+}
+
+/// Names as BibTeX joins them, `A and B and C`; a name of several words without a comma (an
+/// organisation, or a family name with its particles) is kept whole in braces.
+fn bibtex_names(names: &[String]) -> String {
+    names
+        .iter()
+        .map(|name| {
+            if name == "others" || name.contains(',') || !name.contains(' ') {
+                tex(name)
+            } else {
+                format!("{{{}}}", tex(name))
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(" and ")
+}
+
+impl Work {
+    /// What kind of work the entry is, read from its fields.
+    pub fn kind(&self) -> Kind {
+        match (&self.journal, &self.book, &self.publisher) {
+            (Some(journal), _, _) if journal.starts_with("Proceedings") => Kind::Proceedings,
+            (Some(_), _, _) => Kind::Article,
+            (None, Some(_), _) => Kind::Chapter,
+            (None, None, Some(_)) => Kind::Book,
+            (None, None, None) => Kind::Other,
+        }
+    }
+
+    /// The entry as BibTeX reads it, for LaTeX and Typst.
+    pub fn bibtex(&self) -> String {
+        let kind = match self.kind() {
+            Kind::Article => "article",
+            Kind::Proceedings => "inproceedings",
+            Kind::Chapter => "incollection",
+            Kind::Book => "book",
+            Kind::Other => "misc",
+        };
+        let mut fields: Vec<(&str, String)> = Vec::new();
+        if !self.authors.is_empty() {
+            fields.push(("author", bibtex_names(&self.authors)));
+        }
+        if !self.editors.is_empty() {
+            fields.push(("editor", bibtex_names(&self.editors)));
+        }
+        fields.push(("title", format!("{{{}}}", tex(&self.title))));
+        let plain = |text: &String| tex(text);
+        match self.kind() {
+            Kind::Proceedings => {
+                fields.extend(self.journal.iter().map(|j| ("booktitle", plain(j))))
+            }
+            _ => fields.extend(self.journal.iter().map(|j| ("journal", plain(j)))),
+        }
+        if let Some(book) = &self.book {
+            fields.push(("booktitle", tex(book)));
+            if !self.book_editors.is_empty() {
+                fields.push(("editor", bibtex_names(&self.book_editors)));
+            }
+        }
+        for (name, field) in [
+            ("year", &self.year),
+            ("volume", &self.volume),
+            ("number", &self.issue),
+        ] {
+            fields.extend(field.iter().map(|v| (name, plain(v))));
+        }
+        fields.extend(
+            self.pages
+                .iter()
+                .map(|p| ("pages", tex(&p.replace('–', "--")))),
+        );
+        for (name, field) in [
+            ("edition", &self.edition),
+            ("publisher", &self.publisher),
+            ("address", &self.address),
+            ("note", &self.note),
+            ("doi", &self.doi),
+        ] {
+            fields.extend(field.iter().map(|v| (name, plain(v))));
+        }
+        // An address of the web is written as it is: its characters are not TeX's.
+        fields.extend(self.url.iter().map(|u| ("url", u.clone())));
+        let mut out = format!("@{kind}{{{},\n", self.key);
+        for (name, value) in &fields {
+            out.push_str(&format!("  {name} = {{{value}}},\n"));
+        }
+        out.push_str("}\n");
+        out
+    }
+
+    /// The entry in the RIS form, which Zotero and EndNote read.
+    pub fn ris(&self) -> String {
+        let kind = match self.kind() {
+            Kind::Article => "JOUR",
+            Kind::Proceedings => "CONF",
+            Kind::Chapter => "CHAP",
+            Kind::Book => "BOOK",
+            Kind::Other => "GEN",
+        };
+        let mut lines: Vec<(&str, String)> = vec![("TY", kind.to_string())];
+        let people = |tag: &'static str, names: &[String]| -> Vec<(&'static str, String)> {
+            names
+                .iter()
+                .filter(|n| *n != "others")
+                .map(|n| (tag, n.clone()))
+                .collect()
+        };
+        lines.extend(people("AU", &self.authors));
+        lines.extend(people(
+            if self.authors.is_empty() { "AU" } else { "A2" },
+            &self.editors,
+        ));
+        lines.extend(self.year.iter().map(|y| ("PY", y.clone())));
+        lines.push(("TI", self.title.clone()));
+        lines.extend(self.journal.iter().map(|j| {
+            (
+                if self.kind() == Kind::Article {
+                    "JO"
+                } else {
+                    "T2"
+                },
+                j.clone(),
+            )
+        }));
+        lines.extend(self.book.iter().map(|b| ("T2", b.clone())));
+        lines.extend(people("A2", &self.book_editors));
+        lines.extend(self.volume.iter().map(|v| ("VL", v.clone())));
+        lines.extend(self.issue.iter().map(|v| ("IS", v.clone())));
+        if let Some(pages) = &self.pages {
+            match pages.split_once('–') {
+                Some((first, last)) => {
+                    lines.push(("SP", first.to_string()));
+                    lines.push(("EP", last.to_string()));
+                }
+                None => lines.push(("SP", pages.clone())),
+            }
+        }
+        for (tag, field) in [
+            ("ET", &self.edition),
+            ("PB", &self.publisher),
+            ("CY", &self.address),
+            ("N1", &self.note),
+            ("UR", &self.url),
+            ("DO", &self.doi),
+        ] {
+            lines.extend(field.iter().map(|v| (tag, v.clone())));
+        }
+        lines.push(("ID", self.key.clone()));
+        let mut out = String::new();
+        for (tag, value) in &lines {
+            out.push_str(&format!("{tag}  - {value}\n"));
+        }
+        out.push_str("ER  - \n");
+        out
+    }
+}
+
+/// What a page of the engine refers to, for `cite`: a function's page or a dataset's.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Page {
+    pub package: String,
+    pub name: String,
+    pub dataset: bool,
+    /// The words a dataset's page asks to be cited by, where it gives them.
+    pub cite_as: Option<String>,
+    /// The lines of its References part.
+    pub cited: Vec<Reference>,
+}
+
+static PAGES: OnceLock<Vec<Page>> = OnceLock::new();
+
+/// The pages of the engine's registry, given once by the engine when it has built it, for the
+/// functions that read them at run time (`cite`, in a package that cannot see the pages of
+/// the packages above it). A second giving changes nothing.
+pub fn set_pages(pages: Vec<Page>) {
+    let _ = PAGES.set(pages);
+}
+
+/// The pages given by [`set_pages`]; none before the engine has built its registry.
+pub fn pages() -> &'static [Page] {
+    PAGES.get().map_or(&[], Vec::as_slice)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

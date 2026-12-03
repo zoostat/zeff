@@ -611,6 +611,47 @@ impl Registry {
         render_page_with(&f.spec, &f.doc, &f.row, methods.as_deref())
     }
 
+    /// What every page of the registry refers to, for [`references::set_pages`]: each
+    /// function's page and each dataset's, with the words a dataset asks to be cited by
+    /// (`Cite as "..."` in its Licence and citation part).
+    pub fn reference_pages(&self) -> Vec<references::Page> {
+        let mut pages: Vec<references::Page> = self
+            .functions
+            .iter()
+            .map(|f| references::Page {
+                package: f.spec.package.to_string(),
+                name: f.spec.name.to_string(),
+                dataset: false,
+                cite_as: None,
+                cited: f.doc.cited.clone(),
+            })
+            .collect();
+        for dataset in &self.datasets {
+            let said: String = dataset
+                .doc
+                .licence
+                .iter()
+                .map(|block| match block {
+                    Block::Paragraph(text) => text.clone(),
+                    _ => String::new(),
+                })
+                .collect::<Vec<_>>()
+                .join(" ");
+            let cite_as = said
+                .split_once("Cite as \"")
+                .and_then(|(_, rest)| rest.split_once('"'))
+                .map(|(words, _)| words.to_string());
+            pages.push(references::Page {
+                package: "datasets".to_string(),
+                name: dataset.spec.name.to_string(),
+                dataset: true,
+                cite_as,
+                cited: dataset.doc.cited.clone(),
+            });
+        }
+        pages
+    }
+
     /// The packages with at least one registered function, in tier order then the order of
     /// section 8.2: what `zeff help` and the menus list (section 8.1, rule 7).
     pub fn packages_shipped(&self) -> Vec<&str> {

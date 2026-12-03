@@ -37,3 +37,9 @@ pub mod worker;
 
 /// The engine's version: the version of this build of Zeff.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+/// How to cite this engine, as `cite()` gives it: one line of a reference list (open decision
+/// #135), which `zeff version --verbose` prints.
+pub fn how_to_cite() -> String {
+    zeff_publish::cite::zeff_itself().line(None)
+}

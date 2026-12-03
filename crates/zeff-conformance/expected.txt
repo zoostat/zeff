@@ -290,6 +290,9 @@ identify/plot/stdout dbd52bd2530457e0
 identify/plot/stderr cbf29ce484222325
 identify/plot/figures 0dac9b5cc2c2a0ba
 identify/plot_refused/stderr 12ea48e9f4007ee2
+publish/cite/stdout 1f8f9e7265bdc5e4
+publish/cite/stderr cbf29ce484222325
+publish/cite/files cfc6208068db425c
 tests/fields/stdout cbf29ce484222325
 tests/fields/stderr 066add1139daf971
 tests/shapiro/stdout bb094c197a0d6c4d

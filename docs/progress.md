@@ -130,7 +130,11 @@ Step 25 `[function]` (3 December 2026): `report()` says when its columns cannot 
 
 Step 26 `[engine]` (3 December 2026): the references as structured entries (#135 A). Each package has a `references.txt` of the works its pages refer to (156 works); a page names a work by its key with the place in it, and the line the reader sees is written from the entry in one form. 288 reference lines on 134 pages, the built-ins written in Zeff and the dataset pages were converted by script: 185 unchanged to the character, 71 changed in punctuation and order alone, 15 in words, each read. The contract refuses a reference written out, an unknown key and a remark that is a reference; `reg` declares which options rest on which works, for `cite`. Green on the full routine.
 
-**Next.** Step 27 `[function]`: `cite`.
+Step 27 `[function]` (3 December 2026): `cite` (#135 A). `cite()` gives Zeff at the engine's version with a sentence for a paper; `cite(t_test)` the works of a function's page; `cite(wages)` how a dataset asks to be cited; `m.cite()` the works of exactly the method and options that fitted `m`, and a test's result those of its test; `format: text | bibtex | ris`. The value is a table with the works as a frame behind it, and `export` writes `.bib` and `.ris` files from it. `zeff version --verbose` says how to cite. The BibTeX and RIS are read back by readers in the tests. Block E is complete. Green on the full routine.
+
+**For the owner, from step 27.** The printed form of `cite` is a layout and yours to change: a title line, then the references one to a line. Zeff's own reference has no DOI until the archive is linked (#116); the day `CITATION.cff` gains a `doi:` line, `cite()` prints it.
+
+**Next.** Step 28 `[engine]`: the separation check that ends without an answer (#226 A).
 
 **For the owner, from step 22a.** The look of a causal graph follows the mock-up you saw on 18 November: the exposure filled blue, the outcome filled dark, a latent variable a dashed ellipse. A diagram that fits the page is not enlarged to fill it. Both are yours to change.
 

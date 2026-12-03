@@ -67,7 +67,16 @@ pub fn help_text(registry: &Registry, name: &str) -> Result<String, String> {
         for f in &functions {
             text.push_str(&format!("  {:<width$}{}\n", f.spec.name, f.doc.summary));
         }
-        text.push_str("\nthe rest arrive with later releases; `zeff help <name>` says when\n");
+        // Only where the catalogue has more of the package than this release ships, before
+        // 1.0 or after it: a package with all its functions here has no rest to come.
+        let in_all = catalogue
+            .rows()
+            .iter()
+            .filter(|r| r.package == package)
+            .count();
+        if in_all > functions.len() {
+            text.push_str("\nthe rest arrive with later releases; `zeff help <name>` says when\n");
+        }
         return Ok(text);
     }
 

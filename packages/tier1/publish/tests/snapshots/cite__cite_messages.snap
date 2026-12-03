@@ -1,0 +1,92 @@
+---
+source: packages/tier1/publish/tests/cite.rs
+expression: all
+---
+> cite(ttest)
+--- messages ---
+error[Z0101]: no function and no dataset is called `ttest`
+ --> scripts/main.zeff:1:6
+  |
+1 | cite(ttest)
+  |      ^^^^^ nothing of this name to cite
+  |
+  = help: name a function, as `cite(t_test)`, or a dataset, as `cite(wages)`; `cite()` is Zeff itself, and `fit.cite()` the methods a fit used
+[exit 1]
+
+> cite("t_test")
+--- messages ---
+error[Z0401]: `name` of `cite` must be a Result or Var, but this is a Str
+ --> scripts/main.zeff:1:6
+  |
+1 | cite("t_test")
+  |      ^^^^^^^^ a Str
+  |
+  = help: usage: `cite(name: Result | Var, format: text | bibtex | ris = text)`
+[exit 1]
+
+> cite(3)
+--- messages ---
+error[Z0401]: `name` of `cite` must be a Result or Var, but this is an Int
+ --> scripts/main.zeff:1:6
+  |
+1 | cite(3)
+  |      ^ an Int
+  |
+  = help: usage: `cite(name: Result | Var, format: text | bibtex | ris = text)`
+[exit 1]
+
+> cite(t_test, format: apa)
+--- messages ---
+error[Z0402]: `apa` is not one of the allowed words
+ --> scripts/main.zeff:1:22
+  |
+1 | cite(t_test, format: apa)
+  |                      ^^^ expected one of text, bibtex, ris
+[exit 1]
+
+> let m = dataset(wages).reg(log(wage) ~ educ)
+cite(m)
+--- messages ---
+error[Z0101]: no function and no dataset is called `m`
+ --> scripts/main.zeff:2:6
+  |
+2 | cite(m)
+  |      ^ nothing of this name to cite
+  |
+  = help: name a function, as `cite(t_test)`, or a dataset, as `cite(wages)`; `cite()` is Zeff itself, and `fit.cite()` the methods a fit used
+[exit 1]
+
+> cite([1, 2])
+--- messages ---
+error[Z0401]: `name` of `cite` must be a Result or Var, but this is a List<Int>
+ --> scripts/main.zeff:1:6
+  |
+1 | cite([1, 2])
+  |      ^^^^^^ a List<Int>
+  |
+  = help: usage: `cite(name: Result | Var, format: text | bibtex | ris = text)`
+[exit 1]
+
+> dataset(wages).summary([wage]).export("output/x.bib")
+--- messages ---
+warning[W0201]: 211 rows with NA in wage were skipped (line 1)
+error[Z0716]: `output/x.bib`: `.bib` is a file of references, and this table holds none
+ --> scripts/main.zeff:1:39
+  |
+1 | dataset(wages).summary([wage]).export("output/x.bib")
+  |                                       ^^^^^^^^^^^^^^ not a table of references
+  |
+  = help: a `.bib` or a `.ris` file is written from what `cite` gives: `fit.cite().export("output/references.bib")`; any other table is written as `.docx`, `.tex` or `.typ`
+[exit 1]
+
+> dataset(wages).summary([wage]).export("output/x.ris")
+--- messages ---
+warning[W0201]: 211 rows with NA in wage were skipped (line 1)
+error[Z0716]: `output/x.ris`: `.ris` is a file of references, and this table holds none
+ --> scripts/main.zeff:1:39
+  |
+1 | dataset(wages).summary([wage]).export("output/x.ris")
+  |                                       ^^^^^^^^^^^^^^ not a table of references
+  |
+  = help: a `.bib` or a `.ris` file is written from what `cite` gives: `fit.cite().export("output/references.bib")`; any other table is written as `.docx`, `.tex` or `.typ`
+[exit 1]

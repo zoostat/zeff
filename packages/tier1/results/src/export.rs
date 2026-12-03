@@ -287,6 +287,31 @@ pub fn export(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
         _ => String::new(),
     };
     let span = ctx.span_of(PATH);
+    // A bibliography file, from a table of references (`cite`): BibTeX or RIS by the
+    // extension, whatever form the table was printed in.
+    let extension = path
+        .rsplit('/')
+        .next()
+        .and_then(|name| name.rsplit_once('.'))
+        .filter(|(stem, _)| !stem.is_empty())
+        .map(|(_, extension)| extension.to_ascii_lowercase());
+    if let Some(extension @ ("bib" | "ris")) = extension.as_deref() {
+        let Some(works) = crate::bibliography::works_behind(&table) else {
+            return Err(fail(
+                Diagnostic::error(
+                    "Z0716",
+                    format!("`{path}`: `.{extension}` is a file of references, and this table holds none"),
+                )
+                .in_file(ctx.script)
+                .primary(span, "not a table of references")
+                .help("a `.bib` or a `.ris` file is written from what `cite` gives: `fit.cite().export(\"output/references.bib\")`; any other table is written as `.docx`, `.tex` or `.typ`"),
+            ));
+        };
+        let text = crate::bibliography::file_text(&works, extension == "bib");
+        ctx.files
+            .write(&written_at(path), text.as_bytes(), span, ctx.script)?;
+        return Ok(Value::Nothing);
+    }
     let Some(format) = Format::of(&path) else {
         let name = path.rsplit('/').next().unwrap_or(&path).to_string();
         let d = match name.rsplit_once('.') {

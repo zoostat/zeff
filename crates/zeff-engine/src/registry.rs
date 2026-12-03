@@ -504,12 +504,15 @@ fn built() -> Result<&'static Built, Vec<RegistryError>> {
     BUILT
         .get_or_init(|| {
             let catalogue = Catalogue::compiled().map_err(|e| vec![RegistryError::Catalogue(e)])?;
-            build(
+            let built = build(
                 &functions(),
                 &zeff_sources(),
                 catalogue,
                 zeff_datasets::dataset_specs(),
-            )
+            )?;
+            // What each page refers to, for the functions that read it at run time (`cite`).
+            zeff_registry::references::set_pages(built.registry.reference_pages());
+            Ok(built)
         })
         .as_ref()
         .map_err(Clone::clone)

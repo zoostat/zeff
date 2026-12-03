@@ -1,0 +1,357 @@
+---
+source: packages/tier1/publish/tests/cite.rs
+expression: all
+---
+> cite(t_test)
+references of `t_test` · 3 works
+Welch (1947), The generalization of "Student's" problem when several different population variances are involved, Biometrika 34, 28–35.
+Hedges (1981), Distribution theory for Glass's estimator of effect size and related estimators, Journal of Educational Statistics 6, 107–128.
+Hedges and Olkin (1985), Statistical Methods for Meta-Analysis, Academic Press, chapter 5.
+--- messages ---
+[exit 0]
+
+> cite(t_test, format: bibtex)
+references of `t_test` · 3 works · BibTeX
+@article{welch1947,
+  author = {Welch},
+  title = {{The generalization of "Student's" problem when several different population variances are involved}},
+  journal = {Biometrika},
+  year = {1947},
+  volume = {34},
+  pages = {28--35},
+}
+
+@article{hedges1981,
+  author = {Hedges},
+  title = {{Distribution theory for Glass's estimator of effect size and related estimators}},
+  journal = {Journal of Educational Statistics},
+  year = {1981},
+  volume = {6},
+  pages = {107--128},
+}
+
+@book{hedges1985,
+  author = {Hedges and Olkin},
+  title = {{Statistical Methods for Meta-Analysis}},
+  year = {1985},
+  publisher = {Academic Press},
+}
+--- messages ---
+[exit 0]
+
+> cite(t_test, format: ris)
+references of `t_test` · 3 works · RIS
+TY  - JOUR
+AU  - Welch
+PY  - 1947
+TI  - The generalization of "Student's" problem when several different population variances are involved
+JO  - Biometrika
+VL  - 34
+SP  - 28
+EP  - 35
+ID  - welch1947
+ER  - 
+
+TY  - JOUR
+AU  - Hedges
+PY  - 1981
+TI  - Distribution theory for Glass's estimator of effect size and related estimators
+JO  - Journal of Educational Statistics
+VL  - 6
+SP  - 107
+EP  - 128
+ID  - hedges1981
+ER  - 
+
+TY  - BOOK
+AU  - Hedges
+AU  - Olkin
+PY  - 1985
+TI  - Statistical Methods for Meta-Analysis
+PB  - Academic Press
+ID  - hedges1985
+ER  - 
+--- messages ---
+[exit 0]
+
+> cite(sleep)
+references of the dataset `sleep` · 2 works
+Student (1908), The probable error of a mean, Biometrika 6, 1–25.
+Cushny, A. R. and Peebles, A. R. (1905), The action of optical isomers II: hyoscines, Journal of Physiology 32, 501–510.
+--- messages ---
+[exit 0]
+
+> cite(sleep, format: ris)
+references of the dataset `sleep` · 2 works · RIS
+TY  - JOUR
+AU  - Student
+PY  - 1908
+TI  - The probable error of a mean
+JO  - Biometrika
+VL  - 6
+SP  - 1
+EP  - 25
+ID  - student1908
+ER  - 
+
+TY  - JOUR
+AU  - Cushny, A. R.
+AU  - Peebles, A. R.
+PY  - 1905
+TI  - The action of optical isomers II: hyoscines
+JO  - Journal of Physiology
+VL  - 32
+SP  - 501
+EP  - 510
+ID  - cushny1905
+ER  - 
+--- messages ---
+[exit 0]
+
+> cite(wages)
+cite(wages, format: bibtex)
+references of the dataset `wages` · 1 work
+Zeff synthetic wages panel, version 0.2.0, a dataset shipped with Zeff, https://github.com/zoostat/zeff.
+references of the dataset `wages` · 1 work · BibTeX
+@misc{wages,
+  title = {{Zeff synthetic wages panel, version 0.2.0}},
+  note = {a dataset shipped with Zeff},
+  url = {https://github.com/zoostat/zeff},
+}
+--- messages ---
+[exit 0]
+
+> cite(first_stage, format: bibtex)
+references of `first_stage` · 7 works · BibTeX
+@article{shea1997,
+  author = {Shea, J.},
+  title = {{Instrument relevance in multivariate linear models: a simple measure}},
+  journal = {Review of Economics and Statistics},
+  year = {1997},
+  volume = {79},
+  number = {2},
+  pages = {348--352},
+}
+
+@article{sargan1958,
+  author = {Sargan, J. D.},
+  title = {{The estimation of economic relationships using instrumental variables}},
+  journal = {Econometrica},
+  year = {1958},
+  volume = {26},
+  number = {3},
+  pages = {393--415},
+}
+
+@article{hansen1982,
+  author = {Hansen, L. P.},
+  title = {{Large sample properties of generalized method of moments estimators}},
+  journal = {Econometrica},
+  year = {1982},
+  volume = {50},
+  number = {4},
+  pages = {1029--1054},
+}
+
+@article{hausman1978,
+  author = {Hausman, J. A.},
+  title = {{Specification tests in econometrics}},
+  journal = {Econometrica},
+  year = {1978},
+  volume = {46},
+  number = {6},
+  pages = {1251--1271},
+}
+
+@incollection{stock2005,
+  author = {Stock, J. H. and Yogo, M.},
+  title = {{Testing for weak instruments in linear IV regression}},
+  booktitle = {Identification and Inference for Econometric Models},
+  editor = {Andrews, D. W. K. and Stock, J. H.},
+  year = {2005},
+  pages = {80--108},
+  publisher = {Cambridge University Press},
+}
+
+@article{kleibergen2006,
+  author = {Kleibergen, F. and Paap, R.},
+  title = {{Generalized reduced rank tests using the singular value decomposition}},
+  journal = {Journal of Econometrics},
+  year = {2006},
+  volume = {133},
+  number = {1},
+  pages = {97--126},
+}
+
+@article{montielolea2013,
+  author = {Montiel Olea, J. L. and Pflueger, C.},
+  title = {{A robust test for weak instruments}},
+  journal = {Journal of Business and Economic Statistics},
+  year = {2013},
+  volume = {31},
+  number = {3},
+  pages = {358--369},
+}
+--- messages ---
+[exit 0]
+
+> cite(first_stage, format: ris)
+references of `first_stage` · 7 works · RIS
+TY  - JOUR
+AU  - Shea, J.
+PY  - 1997
+TI  - Instrument relevance in multivariate linear models: a simple measure
+JO  - Review of Economics and Statistics
+VL  - 79
+IS  - 2
+SP  - 348
+EP  - 352
+ID  - shea1997
+ER  - 
+
+TY  - JOUR
+AU  - Sargan, J. D.
+PY  - 1958
+TI  - The estimation of economic relationships using instrumental variables
+JO  - Econometrica
+VL  - 26
+IS  - 3
+SP  - 393
+EP  - 415
+ID  - sargan1958
+ER  - 
+
+TY  - JOUR
+AU  - Hansen, L. P.
+PY  - 1982
+TI  - Large sample properties of generalized method of moments estimators
+JO  - Econometrica
+VL  - 50
+IS  - 4
+SP  - 1029
+EP  - 1054
+ID  - hansen1982
+ER  - 
+
+TY  - JOUR
+AU  - Hausman, J. A.
+PY  - 1978
+TI  - Specification tests in econometrics
+JO  - Econometrica
+VL  - 46
+IS  - 6
+SP  - 1251
+EP  - 1271
+ID  - hausman1978
+ER  - 
+
+TY  - CHAP
+AU  - Stock, J. H.
+AU  - Yogo, M.
+PY  - 2005
+TI  - Testing for weak instruments in linear IV regression
+T2  - Identification and Inference for Econometric Models
+A2  - Andrews, D. W. K.
+A2  - Stock, J. H.
+SP  - 80
+EP  - 108
+PB  - Cambridge University Press
+ID  - stock2005
+ER  - 
+
+TY  - JOUR
+AU  - Kleibergen, F.
+AU  - Paap, R.
+PY  - 2006
+TI  - Generalized reduced rank tests using the singular value decomposition
+JO  - Journal of Econometrics
+VL  - 133
+IS  - 1
+SP  - 97
+EP  - 126
+ID  - kleibergen2006
+ER  - 
+
+TY  - JOUR
+AU  - Montiel Olea, J. L.
+AU  - Pflueger, C.
+PY  - 2013
+TI  - A robust test for weak instruments
+JO  - Journal of Business and Economic Statistics
+VL  - 31
+IS  - 3
+SP  - 358
+EP  - 369
+ID  - montielolea2013
+ER  - 
+--- messages ---
+[exit 0]
+
+> cite(adjustment_sets, format: bibtex)
+references of `adjustment_sets` · 4 works · BibTeX
+@inproceedings{shpitser2010,
+  author = {Shpitser and VanderWeele and Robins},
+  title = {{On the validity of covariate adjustment for estimating causal effects}},
+  booktitle = {Proceedings of the 26th Conference on Uncertainty in Artificial Intelligence},
+  year = {2010},
+  pages = {527--536},
+}
+
+@article{perkovic2018,
+  author = {Perković and Textor and Kalisch and Maathuis},
+  title = {{Complete graphical characterization and construction of adjustment sets in Markov equivalence classes of ancestral graphs}},
+  journal = {Journal of Machine Learning Research},
+  year = {2018},
+  volume = {18},
+  number = {220},
+  pages = {1--62},
+}
+
+@inproceedings{vanderzander2014,
+  author = {{van der Zander} and Liśkiewicz and Textor},
+  title = {{Constructing separators and adjustment sets in ancestral graphs}},
+  booktitle = {Proceedings of the 30th Conference on Uncertainty in Artificial Intelligence},
+  year = {2014},
+  pages = {907--916},
+}
+
+@article{textor2016,
+  author = {Textor and {van der Zander} and Gilthorpe and Liśkiewicz and Ellison},
+  title = {{Robust causal inference using directed acyclic graphs: the R package dagitty}},
+  journal = {International Journal of Epidemiology},
+  year = {2016},
+  volume = {45},
+  pages = {1887--1894},
+}
+--- messages ---
+[exit 0]
+
+> cite(n_rows)
+references of `n_rows` · 0 works
+--- messages ---
+note: the page of `n_rows` names no work: it rests on a definition, and `cite()` gives Zeff itself (line 1)
+[exit 0]
+
+> cite(name: sleep)
+references of the dataset `sleep` · 2 works
+Student (1908), The probable error of a mean, Biometrika 6, 1–25.
+Cushny, A. R. and Peebles, A. R. (1905), The action of optical isomers II: hyoscines, Journal of Physiology 32, 501–510.
+--- messages ---
+[exit 0]
+
+> cite(sleep).to(Frame)
+frame · 2 rows × 17 variables
+
+      key           authors                         editors   year   title
+  1   student1908   Student                         NA        1908   The probable error of a mean
+  2   cushny1905    Cushny, A. R.; Peebles, A. R.   NA        1905   The action of optical isomers II: hyoscines
+
+      edition   book   book_editors   journal                 volume   issue   pages     publisher   address   note
+  1   NA        NA     NA             Biometrika              6        NA      1–25      NA          NA        NA
+  2   NA        NA     NA             Journal of Physiology   32       NA      501–510   NA          NA        NA
+
+      url   doi
+  1   NA    NA
+  2   NA    NA
+--- messages ---
+[exit 0]

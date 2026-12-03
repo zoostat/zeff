@@ -1142,12 +1142,12 @@ fn zeff_help_lists_a_package_and_says_when_a_function_arrives() {
     // release ...": `glm` until release 0.9.0, step 2, `measure` until release 0.10.0, step
     // 10, and `publish` until step 24 of that release, where `report` moved into it. No
     // package of the catalogue is in that state now, so the line is not written by this
-    // engine; `publish` lists what it has and says the rest is to come, and a package whose
-    // functions all come after 1.0 says so.
+    // engine; `publish` lists what it has (both of its functions since step 27, where `cite`
+    // arrived), and a package whose functions all come after 1.0 says so.
     let package_part = zeff(dir.path(), &["help", "publish"]);
     assert_eq!(
         out(&package_part),
-        "publish · tier 1 · 1 of 2 functions in this release\n\n  report   Publication table of several regressions\n\nthe rest arrive with later releases; `zeff help <name>` says when\n"
+        "publish · tier 1 · 2 of 2 functions in this release\n\n  cite     Citation details, as a table of references\n  report   Publication table of several regressions\n"
     );
     let package_later = zeff(dir.path(), &["help", "web"]);
     assert_eq!(
@@ -1316,10 +1316,17 @@ fn colour_quiet_verbose_and_project_options() {
         err(&o)
     );
     // What the build says of itself: six lines, a source build here, and the launcher that
-    // started it when one did.
+    // started it when one did; then how to cite it, as `cite()` prints it (release 0.10.0,
+    // step 27).
     let o = zeff(&project, &["version", "--verbose"]);
     let lines: Vec<String> = out(&o).lines().map(str::to_string).collect();
-    assert_eq!(lines.len(), 6, "{lines:?}");
+    assert_eq!(lines.len(), 7, "{lines:?}");
+    assert_eq!(
+        lines[6],
+        format!(
+            "how to cite: Patra, S. (2026), Zeff: a statistics language for empirical and causal research, version {VERSION}, https://github.com/zoostat/zeff."
+        )
+    );
     assert_eq!(lines[0], format!("zeff {VERSION}"));
     assert_eq!(lines[1], "launcher: none, this engine was run on its own");
     let target = lines[2].strip_prefix("target: ").expect("the target");

@@ -730,6 +730,8 @@ fn version(command: &Command<'_, '_>, out: &mut dyn Write) -> i32 {
                     target_name(),
                     build_kind()
                 );
+                // How to cite it, as `cite()` prints it in a script (open decision #135).
+                let _ = writeln!(out, "how to cite: {}", zeff_engine::how_to_cite());
             }
         }
     }
