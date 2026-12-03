@@ -301,6 +301,55 @@ fn resolved(
     }
 }
 
+/// The one function of a registry that R or Stata calls `name`, with where the name is from
+/// (open decision #213): the catalogue's column of equivalents read by
+/// [`Catalogue::foreign_names`], kept to the functions the registry has, and answered only
+/// where they are exactly one. A name that is itself a function of the registry is not
+/// foreign and has no answer, and neither has a name that Zeff itself once had (`probit`,
+/// `roc`), which is answered with the call that took its place.
+pub fn foreign_answer(registry: &Registry, name: &str) -> Option<(&'static str, String)> {
+    // A name a release of Zeff took out has its own answer, the call that replaced it.
+    // Nor is a name of Zeff's own catalogue foreign, shipped or still to come: a function of
+    // a later release is answered with when it arrives.
+    if !registry.named(name).is_empty()
+        || replaced(name).is_some()
+        || registry.catalogue().has_name(name)
+    {
+        return None;
+    }
+    let mut found: Vec<(&'static str, &str)> = Vec::new();
+    for (from, foreign, row) in registry.catalogue().foreign_names() {
+        if foreign == name
+            && registry.function(&row.package, &row.name).is_some()
+            && !found.iter().any(|(_, function)| *function == row.name)
+        {
+            found.push((from, row.name.as_str()));
+        }
+    }
+    match found.as_slice() {
+        [(from, function)] => Some((from, function.to_string())),
+        _ => None,
+    }
+}
+
+/// Every name [`foreign_answer`] answers, with its answer: for a test that reads them all.
+pub fn foreign_answers(registry: &Registry) -> Vec<(&'static str, String, String)> {
+    let mut names: Vec<String> = registry
+        .catalogue()
+        .foreign_names()
+        .into_iter()
+        .map(|(_, name, _)| name)
+        .collect();
+    names.sort();
+    names.dedup();
+    names
+        .into_iter()
+        .filter_map(|name| {
+            foreign_answer(registry, &name).map(|(from, function)| (from, name, function))
+        })
+        .collect()
+}
+
 /// The functions of this engine.
 #[derive(Debug, Clone)]
 pub struct Registry {

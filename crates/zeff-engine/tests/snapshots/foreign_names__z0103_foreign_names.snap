@@ -1,0 +1,90 @@
+---
+source: crates/zeff-engine/tests/foreign_names.rs
+expression: all
+---
+> let w = dataset(wages)
+w.reg(log(wage) ~ educ + factor(industry))
+error[Z0103]: no function is called `factor`
+ --> scripts/main.zeff:2:26
+  |
+2 | w.reg(log(wage) ~ educ + factor(industry))
+  |                          ^^^^^^ not a function of Zeff
+  |
+  = help: R's `factor` is `category` in Zeff; `zeff help category` shows how it is called
+[exit 1]
+
+> let w = dataset(wages)
+w.mutate(twice = wage * 2)
+error[Z0103]: no function is called `mutate`
+ --> scripts/main.zeff:2:3
+  |
+2 | w.mutate(twice = wage * 2)
+  |   ^^^^^^ not a function of Zeff
+  |
+  = help: R's `mutate` is `add` in Zeff; `zeff help add` shows how it is called
+[exit 1]
+
+> let w = dataset(wages)
+lm(wage ~ educ, w)
+error[Z0103]: no function is called `lm`
+ --> scripts/main.zeff:2:1
+  |
+2 | lm(wage ~ educ, w)
+  | ^^ not a function of Zeff
+  |
+  = help: R's `lm` is `reg` in Zeff; `zeff help reg` shows how it is called
+[exit 1]
+
+> let w = dataset(wages)
+w.regress(wage ~ educ)
+error[Z0103]: no function is called `regress`
+ --> scripts/main.zeff:2:3
+  |
+2 | w.regress(wage ~ educ)
+  |   ^^^^^^^ not a function of Zeff
+  |
+  = help: Stata's `regress` is `reg` in Zeff; `zeff help reg` shows how it is called
+[exit 1]
+
+> let w = dataset(wages)
+w.egen(m = wage)
+error[Z0103]: no function is called `egen`
+ --> scripts/main.zeff:2:3
+  |
+2 | w.egen(m = wage)
+  |   ^^^^ not a function of Zeff
+  |
+  = help: `zeff help` lists the functions of this release
+[exit 1]
+
+> let w = dataset(wages)
+t.test(w.wage)
+error[Z0103]: no function is called `t.test`
+ --> scripts/main.zeff:2:1
+  |
+2 | t.test(w.wage)
+  | ^^^^^^ not a function of Zeff
+  |
+  = help: R's `t.test` is `t_test` in Zeff; `zeff help t_test` shows how it is called
+[exit 1]
+
+> let x = c(1, 2, 3)
+error[Z0103]: no function is called `c`
+ --> scripts/main.zeff:1:9
+  |
+1 | let x = c(1, 2, 3)
+  |         ^ not a function of Zeff
+  |
+  = help: a list is written in square brackets in Zeff: `[1, 2, 3]`; to add an item to a list, use `append`
+[exit 1]
+
+> let w = dataset(wages)
+w.sumary()
+error[Z0103]: no function is called `sumary`
+ --> scripts/main.zeff:2:3
+  |
+2 | w.sumary()
+  |   ^^^^^^ not a function of Zeff
+  |
+  = help: did you mean `summary`?
+[exit 1]

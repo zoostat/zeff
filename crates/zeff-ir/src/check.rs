@@ -1444,7 +1444,31 @@ impl Checker<'_> {
                 receiver,
                 name,
                 args,
-            } => self.call(name, Some(receiver), args, span, expected),
+            } => {
+                // A name R writes with a dot, `t.test(x)`, reads here as a method of a
+                // binding `t`. Where no such binding is and the whole is what R calls one
+                // function of Zeff, it is answered as any foreign name is (open decision
+                // #213), and not with "nothing is called `t`".
+                if let (Some(first), [method]) = (plain_name(receiver), name.segments.as_slice())
+                    && self.lookup(&first).is_none()
+                {
+                    let dotted = format!("{first}.{}", method.text);
+                    if let Some((from, function)) = self.foreign_name(&dotted) {
+                        self.report(
+                            Diagnostic::error("Z0103", format!("no function is called `{dotted}`"))
+                                .primary(
+                                    Span::new(receiver.span.start, method.span.end),
+                                    "not a function of Zeff",
+                                )
+                                .help(format!(
+                                    "{from}'s `{dotted}` is `{function}` in Zeff; `zeff help {function}` shows how it is called"
+                                )),
+                        );
+                        return Expr::error(span);
+                    }
+                }
+                self.call(name, Some(receiver), args, span, expected)
+            }
             ast::ExprKind::List(items) => self.list(items, span, expected),
             ast::ExprKind::Record(fields) => self.record(fields, span),
             ast::ExprKind::Formula { op, lhs, rhs } => self.formula(*op, lhs.as_deref(), rhs, span),
@@ -2238,6 +2262,19 @@ impl Checker<'_> {
                 ids
             }
         }
+    }
+
+    /// The one function of this engine that R or Stata calls `name` (open decision #213), with
+    /// where the name is from: read from the catalogue's column of equivalents, and given
+    /// only where the name stands for exactly one function that this release has, so that
+    /// the answer names something that can be called. `R` where both use the name.
+    fn foreign_name(&self, name: &str) -> Option<(&'static str, String)> {
+        // A function of the project under this name, in a module not brought in, is what
+        // the writer most likely means: that answer stands.
+        if self.signatures.iter().any(|s| s.name == name) {
+            return None;
+        }
+        zeff_registry::foreign_answer(self.registry, name)
     }
 
     /// The help of Z0103 for a bare name that is no function: the nearest name among the
@@ -6469,6 +6506,22 @@ impl Checker<'_> {
                     d = d.help(line);
                 }
                 self.report(d);
+                return Expr::error(span);
+            }
+            // A name R or Stata gives one function of Zeff (open decision #213): that
+            // function, from the catalogue's own column of equivalents, and no near name,
+            // which could only mislead.
+            // R's `c(1, 2, 3)`, the commonest line of all: a list has its own brackets.
+            if bare && receiver.is_none() && name == "c" {
+                self.report(d.help(
+                    "a list is written in square brackets in Zeff: `[1, 2, 3]`; to add an item to a list, use `append`",
+                ));
+                return Expr::error(span);
+            }
+            if let Some((from, function)) = self.foreign_name(&name) {
+                self.report(d.help(format!(
+                    "{from}'s `{name}` is `{function}` in Zeff; `zeff help {function}` shows how it is called"
+                )));
                 return Expr::error(span);
             }
             let near = if bare {

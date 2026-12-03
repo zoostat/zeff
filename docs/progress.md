@@ -144,7 +144,9 @@ Step 29 `[engine]` (3 December 2026): a slope of `margins` through a jump (#227 
 
 Step 30 `[function]` (3 December 2026): a small estimate in every table of estimates (#212 A). The rule of `report` is one function in `core` and holds in a fit's own table, `ci`, `margins`, the odds ratios, a test's estimate and `report`: an estimate that would print as zeros is written to two significant digits with its sign, its standard error and limits with it, and the decimal points of a column stay one under another. The cubic term of the entry's example prints 0.0000073 (R: 7.34e-06). Two stored outputs of `reg` and two conformance digests changed and were read. Green on the full routine.
 
-**Next.** Step 31 `[function]`: R's and Stata's names answered (#213).
+Step 31 `[function]` (3 December 2026): R's and Stata's names answered (#213 A). A call that names no function, where the name is what R or Stata calls exactly one function of Zeff, is answered from the catalogue: `factor` is `category`, `lm` is `reg`, `mutate` is `add`, Stata's `regress` is `reg`, `t.test` is `t_test`; 219 names in all, the table stored and read. `c(1, 2, 3)` is answered with the brackets of a list; `egen`, which stands for several functions, keeps the general help. Green on the full routine.
+
+**Next.** Step 32 `[function]`: `zeff help` for names that mislead (#215, #216 part 1).
 
 **For the owner, from step 22a.** The look of a causal graph follows the mock-up you saw on 18 November: the exposure filled blue, the outcome filled dark, a latent variable a dashed ellipse. A diagram that fits the page is not enlarged to fill it. Both are yours to change.
 

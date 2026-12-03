@@ -299,6 +299,65 @@ impl Catalogue {
         CATALOGUE_CSV
     }
 
+    /// The names R and Stata give what the catalogue's functions do, read from the column of
+    /// equivalents (open decision #213): each with where it is from, `R` or `Stata`, and the
+    /// row it stands on. Only what is written as a name is read: for R, a name followed by
+    /// `()`, with or without its package (`tidyr::pivot_longer()`, `t.test()`); for Stata,
+    /// the command that follows the word `Stata`, and each command after a comma or `and`
+    /// (`Stata pwcorr (pairwise), correlate (listwise)`). A phrase is no name and is passed
+    /// over, and so are a name of one letter, a call written inside another, and what a
+    /// function is only used with.
+    pub fn foreign_names(&self) -> Vec<(&'static str, String, &CatalogueRow)> {
+        fn is_name(text: &str, dots: bool) -> bool {
+            text.starts_with(|c: char| c.is_ascii_alphabetic())
+                && text
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || c == '_' || (dots && c == '.'))
+        }
+        let mut names = Vec::new();
+        for row in &self.rows {
+            for part in row.equivalent.split(';') {
+                let part = part.trim();
+                if let Some(commands) = part.strip_prefix("Stata ") {
+                    for piece in commands.split([',']).flat_map(|p| p.split(" and ")) {
+                        let word = piece.split_whitespace().next().unwrap_or("");
+                        // A command, not the first word of a phrase about Stata ("Stata the
+                        // variables of the fit", "Stata a macro", "Stata d + n").
+                        let prose = word.len() < 2 || ["the", "an"].contains(&word);
+                        if is_name(word, false)
+                            && word.chars().all(|c| !c.is_ascii_uppercase())
+                            && !prose
+                        {
+                            names.push(("Stata", word.to_string(), row));
+                        }
+                    }
+                    continue;
+                }
+                // R: every `name()` of the part, the package before `::` left off.
+                let mut rest = part;
+                while let Some(at) = rest.find("()") {
+                    let before = &rest[..at];
+                    let start = before
+                        .rfind(|c: char| !(c.is_ascii_alphanumeric() || c == '_' || c == '.'))
+                        .map_or(0, |i| i + 1);
+                    let name = &before[start..];
+                    // A call inside another, `anova(lm())`, names the outer function's
+                    // argument and not an equivalent.
+                    let inside = before[..start].ends_with('(');
+                    // What a function is used with, "emmeans() with pairs()", is not what it
+                    // is; and a name of one letter (`c()`, fixest's `i()`) means too many
+                    // things to be answered by one function.
+                    let beside = before[..start].ends_with("with ");
+                    if is_name(name, true) && !inside && !beside && name.len() > 1 {
+                        names.push(("R", name.to_string(), row));
+                    }
+                    rest = &rest[at + 2..];
+                }
+            }
+        }
+        names
+    }
+
     pub fn rows(&self) -> &[CatalogueRow] {
         &self.rows
     }
