@@ -1362,3 +1362,6 @@ Five more files of functions written in Zeff 0.9.0, ten methods each matched aga
 
 At step 25 of release 0.10.0, applying the owner's decision on open decision #188 (27 November 2026, option A). Section 10.2 showed the table of `report` and its legend and did not say what else its footer holds. A paragraph now says that the fits' notes and warnings follow the legend under the numbers of their columns, and that the footer says where a column cannot be read against the one before it, with the three lines of #188 as its examples; that columns which agree add nothing; and that every export carries the lines. Row 166 of the catalogue says the same in its note. What counts as another estimator and as other rows is recorded as open decision #297, option A of each part taken as recommended, the owner's to overturn.
 
+## 3 December 2026 — zeff_open_decisions.md, new entry #298
+
+The owner found that a project's Plots place shows the plots of one script only, the one run last, and approved a mockup that keeps every script's latest run, with arrows on the strip ("Record and pass on"). Entered as #298, decided, to be built at Zemp Lite 0.4. No normative text is changed here: section 7 of the Zemp Specification is amended at the step that builds it.
