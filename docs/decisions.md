@@ -9021,3 +9021,11 @@ Both were found while functions were being written in Zeff, recorded in the regi
 **The specification.** Section 9.1 said in the present tense that old pages are held to the contract as it stood through a list, and named the file. It is put in the past tense and ends with what holds from 0.10.0; logged in `docs/spec_changes.md`, with the entry for #314 that step 42d owed.
 
 **Reason.** Open decision #103; Engine and Project Specification, section 9.1; the checklist of 0.10.0, block H.
+
+## 3 December 2026: release 0.10.0, step 43b — the read of the pages of `plot`
+
+**What was read.** The 36 pages of `plot`. Thirty-four were revised at steps 42a to 42f of this release, each example and caption then read against its output and its figure; the other two, `coef_plot` and `residual_plot`, were written at steps 36 and 34 under the contract and were read here in full, and nothing was found wanting in them.
+
+**The foreign-name rule (#216, part 2).** Every backticked name in the prose of the 36 pages that is not a name of Zeff's was held to the rule that another program's function is named with its program in the same sentence. Two sieves were written for the reading, kept with the session's scratch files and not in the repository: one lists backticked calls and dotted names that are not Zeff's in sentences that name no program, the other the names R and Stata use for functions, read from the catalogue's column of equivalents. Three sentences failed, all written at step 42: "as `coord_cartesian` does not" on the pages of `scale_x` and `scale_y`, and "with no `aes()` round it" on the page of `plot`. Each now says ggplot2's. The sieves list candidates and decide nothing; the 238 pages of the other packages are read at steps 43c to 43f.
+
+**Reason.** Open decisions #103 and #216; the checklist of 0.10.0, block H.

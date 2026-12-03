@@ -111,7 +111,7 @@ Keep the rows above zero, with `where(dose > 0)`, or use `scale_x(sqrt)`, which 
 | p.scale_x(labels: "%b %Y") | scale_x_date(date_labels = "%b %Y") | xlabel(, format(%tdMon_CCYY)) |
 
 ggplot2's `scale_x_continuous(limits = )` takes the rows beyond the limits away before
-anything is computed. `limits:` here does not, as `coord_cartesian` does not. Stata's
+anything is computed. `limits:` here does not, as ggplot2's `coord_cartesian` does not. Stata's
 `range()` widens an axis and does not narrow it.
 
 ## Related tasks

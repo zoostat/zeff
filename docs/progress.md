@@ -148,7 +148,9 @@ Step 42e `[function]` (3 December 2026): the pages of `labels`, `legend`, `theme
 
 Step 43a `[engine]` (3 December 2026): the list of old pages and its check removed from the registry, which now holds every page to the contract in full; the examples test runs the common mistake of each of two pages that share a name, and reports a warning of the check drawn inside an example. Section 9.1 of the Engine Specification put in the past tense (logged). Step 43 is split into 43a to 43f.
 
-**Next.** Step 43b `[function]`: the 36 pages of `plot` read against the contract and the foreign-name rule.
+Step 43b `[function]` (3 December 2026): the 36 pages of `plot` read against the contract and the foreign-name rule; three sentences found that named a function of ggplot2 without saying whose it is, on the pages of `plot`, `scale_x` and `scale_y`, and mended.
+
+**Next.** Step 43c `[function]`: the 68 pages of `core` read in the same way.
 
 **For the owner, from step 22a.** The look of a causal graph follows the mock-up you saw on 18 November: the exposure filled blue, the outcome filled dark, a latent variable a dashed ellipse. A diagram that fits the page is not enlarged to fill it. Both are yours to change.
 

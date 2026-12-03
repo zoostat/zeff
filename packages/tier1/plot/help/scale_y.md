@@ -111,7 +111,7 @@ Use `scale_y(sqrt)`, which holds zero, or show the values by `points`, which nee
 | p.scale_y(labels: "%b %Y") | scale_y_date(date_labels = "%b %Y") | ylabel(, format(%tdMon_CCYY)) |
 
 ggplot2's `scale_y_continuous(limits = )` takes the rows beyond the limits away before
-anything is computed. `limits:` here does not, as `coord_cartesian` does not. Stata's
+anything is computed. `limits:` here does not, as ggplot2's `coord_cartesian` does not. Stata's
 `range()` widens an axis and does not narrow it.
 
 ## Related tasks

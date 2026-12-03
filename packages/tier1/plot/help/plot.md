@@ -284,7 +284,7 @@ The error lists the variables of the frame; here it is `educ`.
 | d.plot(x: a, y: b).points().lines() | ggplot(d, aes(a, b)) + geom_point() + geom_line() | twoway (scatter b a) (line b a) |
 
 As in ggplot2, a plot is mappings and layers. Layers are joined with a dot, not `+`, and a
-variable is written bare, with no `aes()` round it.
+variable is written bare, with none of ggplot2's `aes()` round it.
 
 ## Related tasks
 - To draw a common figure in one call, use `scatter`.
