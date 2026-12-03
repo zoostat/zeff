@@ -150,7 +150,11 @@ Step 44l `[function]` (4 December 2026): the eight method pages of Data manageme
 
 Step 44g `[engine]` (4 December 2026): the pages of the language (#211, item 8), their machinery and the first six of eighteen: values and types; missing values; names and `let`; operators; text and dates; lists, records and mappings. `zeff help language` lists them, `zeff help language <name>` opens one, and `zeff help let` or `zeff help NA` the page of that word; the web interface is given both as JSON. A page has a line, a few sentences, one example with the engine's output, the rules worth knowing, R's and Stata's forms, and the functions it names (#316, taken as recommended, the owner's to overturn). The step is split: 44m and 44n are six pages each.
 
-**Next.** Step 44m `[function]`: six more pages of the language (frames and variables; categories and labels; `if`, `else` and `case`; `for` loops; functions with `fn`; `map`, `filter` and `reduce`); then 44n, the last six, and 44h, the closing of the index.
+Step 44m `[function]` (4 December 2026): six more pages of the language, twelve of eighteen: frames and variables; categories and labels; `if`, `else` and `case`; `for` loops; functions with `fn`; `map`, `filter` and `reduce`. `zeff help for`, `zeff help case` and `zeff help fn` now open a page.
+
+**Next.** Step 44n `[function]`: the last six pages of the language (errors and `attempt`; repeating to convergence; formulas; the grammar of plots; comments and sections; projects, scripts and seeds); then 44h `[engine]`, the closing of the index.
+
+**For the owner, from step 44g.** #316 is yours to overturn, three parts, each taken as recommended: the pages of the language are asked for as `zeff help language` and `zeff help language <name>`; a page has a list of rules worth knowing and of the functions it names; `zeff help <word>` opens the page of a word of the language only when no function, package or dataset has that name.
 
 **For the owner, from step 22a.** The look of a causal graph follows the mock-up you saw on 18 November: the exposure filled blue, the outcome filled dark, a latent variable a dashed ellipse. A diagram that fits the page is not enlarged to fill it. Both are yours to change.
 

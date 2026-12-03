@@ -29,4 +29,25 @@ pub const PAGES: &[(&str, &str)] = &[
         "lists-records-and-mappings",
         include_str!("../language_pages/lists-records-and-mappings.md"),
     ),
+    (
+        "frames-and-variables",
+        include_str!("../language_pages/frames-and-variables.md"),
+    ),
+    (
+        "categories-and-labels",
+        include_str!("../language_pages/categories-and-labels.md"),
+    ),
+    (
+        "if-else-and-case",
+        include_str!("../language_pages/if-else-and-case.md"),
+    ),
+    ("for-loops", include_str!("../language_pages/for-loops.md")),
+    (
+        "functions-with-fn",
+        include_str!("../language_pages/functions-with-fn.md"),
+    ),
+    (
+        "map-filter-and-reduce",
+        include_str!("../language_pages/map-filter-and-reduce.md"),
+    ),
 ];

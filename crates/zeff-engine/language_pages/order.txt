@@ -6,3 +6,9 @@ names-and-let | Names and `let`
 operators | Operators
 text-and-dates | Text and dates
 lists-records-and-mappings | Lists, records and mappings
+frames-and-variables | Frames and variables
+categories-and-labels | Categories and labels
+if-else-and-case | `if`, `else` and `case`
+for-loops | `for` loops
+functions-with-fn | Functions with `fn`
+map-filter-and-reduce | `map`, `filter` and `reduce`

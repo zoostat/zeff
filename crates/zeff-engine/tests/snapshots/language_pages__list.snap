@@ -2,19 +2,31 @@
 source: crates/zeff-engine/tests/language_pages.rs
 expression: printed
 ---
-The language · Zeff VERSION · 6 pages
+The language · Zeff VERSION · 12 pages
 
-    Values and types              What a script computes with: numbers, text, true and false,
-                                  dates, and the types they have.
-    Missing values                One value, `NA`, for what is not known, and what every operation
-                                  does when it meets it.
-    Names and `let`               A value given a name with `let`, and the rules for what a name
-                                  may be.
-    Operators                     Arithmetic, comparison and logic, in the order they bind, on
-                                  single values and on whole columns.
-    Text and dates                Text in double quotes, calendar days as a type of their own, and
-                                  the functions for both.
-    Lists, records and mappings   Several values held together: in order, by name, or as pairs of a
-                                  key and a value.
+    Values and types               What a script computes with: numbers, text, true and false,
+                                   dates, and the types they have.
+    Missing values                 One value, `NA`, for what is not known, and what every operation
+                                   does when it meets it.
+    Names and `let`                A value given a name with `let`, and the rules for what a name
+                                   may be.
+    Operators                      Arithmetic, comparison and logic, in the order they bind, on
+                                   single values and on whole columns.
+    Text and dates                 Text in double quotes, calendar days as a type of their own, and
+                                   the functions for both.
+    Lists, records and mappings    Several values held together: in order, by name, or as pairs of
+                                   a key and a value.
+    Frames and variables           A dataset is a frame, a value like any other; its functions give
+                                   new frames and never change it.
+    Categories and labels          Variables whose values are groups: categories with levels, and
+                                   numbers shown under labels.
+    `if`, `else` and `case`        `if` chooses what a script does, on one true or false; `case`
+                                   chooses a value, row by row.
+    `for` loops                    One loop, over a list, a range or a list of variables; in
+                                   brackets it collects its results.
+    Functions with `fn`            A function of your own: typed parameters, a result, and no reach
+                                   beyond its arguments.
+    `map`, `filter` and `reduce`   Three functions that take a function: a result for each item,
+                                   the items kept, or one value.
 
 `zeff help language "<name>"` opens a page: its example and what the engine printed.
