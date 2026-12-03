@@ -158,7 +158,9 @@ Step 43e `[function]` (4 December 2026): the 52 pages of `dist`, `text` and `tim
 
 Step 43f `[function]` (4 December 2026): the 70 pages of `results`, `stats`, `publish`, `datasets`, `regress`, `glm`, `measure` and `identify` read; twenty-six mended, eight of them for a statement or a caption that the engine's own output contradicts. Step 43 and block H are done: 274 pages read, 72 mended, every page under the contract in full.
 
-**Next.** Step 44 `[engine]` (block I): the index of methods held in the engine, an example for each checked at every build.
+Step 44a `[engine]` (4 December 2026): the machinery of the index of methods (#211, stage 2) and its first three pages. A method is a Markdown page in `crates/zeff-engine/methods/`, held by tests to its shape, to the registry and to what the engine prints; `zeff help methods` lists the index, `zeff help method <name>` opens one, and the browser crate gives both as JSON. Open decision #315 raised and taken as recommended (the command's two forms; no "since" on a page; two new topics for what 0.10.0 added). Step 44 is split into 44a to 44h.
+
+**Next.** Step 44b `[function]`: the rest of Linear regression (8 methods) and Panel data and fixed effects (5).
 
 **For the owner, from step 22a.** The look of a causal graph follows the mock-up you saw on 18 November: the exposure filled blue, the outcome filled dark, a latent variable a dashed ellipse. A diagram that fits the page is not enlarged to fill it. Both are yours to change.
 

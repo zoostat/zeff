@@ -289,6 +289,44 @@ fn diagnostics_from(stderr: &str, first: u32) -> Vec<(Option<u32>, Vec<String>)>
         .collect()
 }
 
+/// Run the example of every method of the index (open decision #211, stage 2), each as a
+/// script of its own in the fixture project, and report every one that prints something else
+/// than its page says: the package of such a failure is `methods`, and its function the file
+/// name of the method.
+pub fn run_method_examples(
+    topics: &[crate::methods::Topic],
+    registry: &Registry,
+) -> Vec<ExampleFailure> {
+    let (fs, project) = fixture_project();
+    let options = RunOptions::default();
+    let mut failures = Vec::new();
+    for method in topics.iter().flat_map(|t| &t.methods) {
+        let example = std::slice::from_ref(&method.example);
+        let found = run_page(
+            &fs,
+            &project,
+            &[],
+            example,
+            &options,
+            registry,
+            crate::registry::bodies(),
+            crate::registry::zeff_bodies(),
+        );
+        let found = found.into_iter().next().unwrap_or_default();
+        if found != method.example.output {
+            failures.push(ExampleFailure {
+                package: "methods".to_string(),
+                function: method.slug.clone(),
+                example: 1,
+                code: method.example.code.clone(),
+                expected: method.example.output.clone(),
+                found,
+            });
+        }
+    }
+    failures
+}
+
 /// A `= help:` or `= note:` line of a diagnostic with the indentation a page writes it with,
 /// two spaces. The engine indents such a line by the width of the excerpt's gutter, which grows
 /// with the line number of the statement, and a page's common mistake must not depend on where

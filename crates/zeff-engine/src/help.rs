@@ -54,6 +54,39 @@ fn package_line(registry: &Registry, name: &str) -> Option<String> {
 pub fn help_text(registry: &Registry, name: &str) -> Result<String, String> {
     let catalogue = registry.catalogue();
     let name = name.trim();
+    // The index of methods, and a method's page by its name (open decision #211, stage 2).
+    if name == "methods" || name == "method" || name.starts_with("method ") {
+        let topics = crate::methods::index().map_err(|errors| {
+            format!(
+                "internal error: this is a bug in Zeff, not in your script: {}",
+                errors
+                    .iter()
+                    .map(ToString::to_string)
+                    .collect::<Vec<_>>()
+                    .join("; ")
+            )
+        })?;
+        let Some(asked) = name.strip_prefix("method ") else {
+            return Ok(crate::methods::render_index(&topics));
+        };
+        let asked = asked.trim().trim_matches('"').trim();
+        return match crate::methods::find(&topics, asked) {
+            Some((topic, method)) => Ok(crate::methods::render(topic, method, registry)),
+            None => {
+                let names: Vec<&str> = topics
+                    .iter()
+                    .flat_map(|t| &t.methods)
+                    .map(|m| m.name.as_str())
+                    .collect();
+                let mut message = format!("no method is called `{asked}`");
+                match did_you_mean(asked, names) {
+                    Some(near) => message.push_str(&format!("; did you mean `{near}`?")),
+                    None => message.push_str("; `zeff help methods` lists the methods"),
+                }
+                Err(message)
+            }
+        };
+    }
     if let Some(package) = name.strip_prefix("package ") {
         return package_text(registry, package.trim()).ok_or_else(|| {
             let packages: Vec<&str> = catalogue

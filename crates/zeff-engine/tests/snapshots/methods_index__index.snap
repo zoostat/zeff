@@ -1,0 +1,12 @@
+---
+source: crates/zeff-engine/tests/methods_index.rs
+expression: printed
+---
+Index of methods · Zeff VERSION · 3 methods in 1 topic
+
+Linear regression
+    Ordinary least squares      reg(y ~ x1 + x2)
+    Robust standard errors      reg(se: robust)
+    Clustered standard errors   reg(cluster:)
+
+`zeff help method "<name>"` opens a method: its example and what the engine printed.

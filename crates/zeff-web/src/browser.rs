@@ -138,3 +138,16 @@ pub fn explain(code: &str) -> String {
 pub fn explained_codes() -> String {
     crate::explained_codes()
 }
+
+/// The index of methods, as a line of JSON of type `methods`.
+#[wasm_bindgen]
+pub fn methods() -> String {
+    crate::methods()
+}
+
+/// One method of the index by its name or its file name, as a line of JSON of type `method`,
+/// or of type `error` for a name no method has.
+#[wasm_bindgen]
+pub fn method(name: &str) -> String {
+    crate::method(name)
+}

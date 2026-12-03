@@ -117,6 +117,45 @@ pub fn explained_codes() -> String {
     )
 }
 
+/// The index of methods (open decision #211, stage 2): a line of JSON of type `methods`, the
+/// engine's version and the topics in their order, each with its methods by name, file name,
+/// one line and call. What the Help place lists on its home page.
+pub fn methods() -> String {
+    match zeff_engine::methods::index() {
+        Ok(topics) => zeff_engine::methods::index_json(&topics),
+        Err(errors) => format!(
+            "{{\"type\": \"error\", \"message\": {}}}",
+            json_string(
+                &errors
+                    .iter()
+                    .map(ToString::to_string)
+                    .collect::<Vec<_>>()
+                    .join("; ")
+            )
+        ),
+    }
+}
+
+/// One method of the index, by its name or its file name: a line of JSON of type `method`
+/// whose `page` holds every part of the page (the sentences, the example and what the engine
+/// printed for it, the functions and options it uses, each with its line, and how R and Stata
+/// write it), or of type `error` for a name no method has.
+pub fn method(name: &str) -> String {
+    let asked = name.strip_prefix("zeff://method/").unwrap_or(name);
+    let found = zeff_engine::methods::index().ok().and_then(|topics| {
+        let registry = zeff_engine::registry::registry().ok()?;
+        zeff_engine::methods::find(&topics, asked)
+            .map(|(topic, method)| zeff_engine::methods::json(topic, method, registry))
+    });
+    match found {
+        Some(page) => format!("{{\"type\": \"method\", \"page\": {page}}}"),
+        None => format!(
+            "{{\"type\": \"error\", \"message\": {}}}",
+            json_string(&format!("no method is called `{name}`"))
+        ),
+    }
+}
+
 /// A project in memory, and the runs made in it.
 pub struct Host {
     fs: MemoryFileSystem,

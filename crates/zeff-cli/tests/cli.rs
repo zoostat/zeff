@@ -1072,6 +1072,50 @@ fn the_issue_templates_ask_for_what_a_report_needs() {
 }
 
 #[test]
+fn zeff_help_lists_the_methods_and_opens_one() {
+    // Open decision #211, stage 2: the index of methods, and a method's page by its name,
+    // quoted or not and in either case of its letters.
+    let dir = tempfile::tempdir().unwrap();
+    let index = zeff(dir.path(), &["help", "methods"]);
+    assert_eq!(code(&index), 0, "{}", err(&index));
+    let text = out(&index);
+    assert!(
+        text.starts_with(&format!(
+            "Index of methods · Zeff {} · ",
+            env!("CARGO_PKG_VERSION")
+        )),
+        "{text}"
+    );
+    assert!(
+        text.contains("\nLinear regression\n    Ordinary least squares"),
+        "{text}"
+    );
+    assert_eq!(out(&zeff(dir.path(), &["help", "method"])), text);
+    let page = zeff(
+        dir.path(),
+        &["help", "method", "clustered", "standard", "errors"],
+    );
+    assert_eq!(code(&page), 0, "{}", err(&page));
+    insta::assert_snapshot!("help_method", out(&page));
+    let quoted = zeff(dir.path(), &["help", "method", "Clustered standard errors"]);
+    assert_eq!(out(&quoted), out(&page));
+    let near = zeff(
+        dir.path(),
+        &["help", "method", "clustered", "standard", "error"],
+    );
+    assert_eq!(code(&near), 1);
+    assert_eq!(
+        err(&near),
+        "error: no method is called `clustered standard error`; did you mean `Clustered standard errors`?\n"
+    );
+    let none = zeff(dir.path(), &["help", "method", "zzz"]);
+    assert_eq!(
+        err(&none),
+        "error: no method is called `zzz`; `zeff help methods` lists the methods\n"
+    );
+}
+
+#[test]
 fn zeff_help_lists_a_package_and_says_when_a_function_arrives() {
     let dir = tempfile::tempdir().unwrap();
     let o = zeff(dir.path(), &["help", "data"]);

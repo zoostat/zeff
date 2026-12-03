@@ -1,0 +1,4 @@
+# The topics of the index of methods, in the order the index lists them (open decision #211):
+# the folder of a topic's pages, a bar, and the topic's name. A topic with no page yet is not
+# listed, as a method of a later release is not shown.
+linear-regression | Linear regression

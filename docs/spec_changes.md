@@ -1460,3 +1460,8 @@ Raised at step 42d of release 0.10.0 and entered in the register in that step's 
 ## 3 December 2026 — zeff_engine_specification.md, section 9.1, "The contract of 0.8.0"
 
 At step 43a of release 0.10.0. The paragraph said in the present tense that the pages written before 0.8.0 are revised through three releases and that the build holds an unrevised page to the contract as it stood through a list kept with the registry, naming the file. The last page was revised at step 42e, and the list and its check were removed at step 43a, so the paragraph now says so in the past tense and ends: "from 0.10.0 the build holds every page to the contract in full." The file is no longer named, since it no longer exists. The contract itself is unchanged.
+
+
+## 4 December 2026 — zeff_open_decisions.md, new entry #315
+
+Raised at step 44a of release 0.10.0, where the index of methods of #211 (stage 2) is first built: #315, three things the owner's decision on the mockup leaves open (how the index is asked for on the command line; the parts of a method's page; where what 0.10.0 added is listed), each taken as recommended under the standing instruction and his to overturn. No normative text is changed here: the index is built from the entry of #211, and the paragraph the Engine Specification owes it is written when the index is complete.

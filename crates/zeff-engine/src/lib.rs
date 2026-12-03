@@ -19,6 +19,9 @@ pub mod known_issues;
 pub mod language;
 pub mod liveness;
 pub mod manifest;
+#[doc(hidden)]
+pub mod method_pages;
+pub mod methods;
 pub mod modules;
 pub mod paths;
 pub mod pragmas;

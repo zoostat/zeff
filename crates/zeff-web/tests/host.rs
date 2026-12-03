@@ -6,7 +6,9 @@
 use std::cell::RefCell;
 use std::sync::atomic::{AtomicBool, Ordering};
 use zeff_engine::control::Event;
-use zeff_web::{Host, LARGEST_DEFAULT, default_budget, event_json, explain, explained_codes};
+use zeff_web::{
+    Host, LARGEST_DEFAULT, default_budget, event_json, explain, explained_codes, method, methods,
+};
 
 fn never() -> bool {
     false
@@ -236,6 +238,46 @@ fn the_frames_are_those_of_the_last_run_and_stay_where_a_run_stops() {
 /// The explained page of a code, for Zemp's log and Help pane (release 0.8.0, step 19): the
 /// record of `zeff explain --format json` inside a line of type `explained`, by the code or by
 /// a diagnostic's link; an error for a code no page explains; and the list by family.
+#[test]
+fn the_index_of_methods_and_a_method_are_given() {
+    // Open decision #211, stage 2: the home page of the Help place lists the methods the
+    // engine holds, and a method's page is every word of the engine's.
+    let index = methods();
+    assert!(!index.contains('\n'));
+    assert!(
+        index.starts_with(&format!(
+            r#"{{"type": "methods", "version": "{}", "topics": [{{"name": "Linear regression", "slug": "linear-regression", "methods": [{{"name": "Ordinary least squares", "slug": "ordinary-least-squares", "summary": "A straight-line model of one outcome on several regressors, fitted by least squares.", "call": "reg(y ~ x1 + x2)"}}, "#,
+            zeff_engine::VERSION
+        )),
+        "{index}"
+    );
+    // A method is asked for by its name, by its file name, or by the link a page carries.
+    let page = method("Clustered standard errors");
+    assert!(!page.contains('\n'));
+    assert!(
+        page.starts_with(
+            r#"{"type": "method", "page": {"name": "Clustered standard errors", "slug": "clustered-standard-errors", "topic": "Linear regression", "topic_slug": "linear-regression", "summary": "Standard errors that let the rows of one cluster be correlated with each other.", "call": "reg(cluster:)", "about": ["#
+        ),
+        "{page}"
+    );
+    assert!(
+        page.contains(r#""standard errors: clustered by worker (3,911 clusters, CR1)""#),
+        "{page}"
+    );
+    assert!(
+        page.contains(
+            r#""uses": [{"function": "reg", "summary": "Linear regression by least squares, with fixed effects", "options": [{"name": "cluster", "text": ""#
+        ),
+        "{page}"
+    );
+    assert_eq!(method("clustered-standard-errors"), page);
+    assert_eq!(method("zeff://method/clustered-standard-errors"), page);
+    assert_eq!(
+        method("no such method"),
+        r#"{"type": "error", "message": "no method is called `no such method`"}"#
+    );
+}
+
 #[test]
 fn a_code_is_explained_and_the_codes_are_listed() {
     let line = explain("W1007");

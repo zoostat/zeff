@@ -341,6 +341,7 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 312 | `calibration`: how the groups are made, fitted probabilities that tie, weights | Recommended A for each: the groups of R's `hoslem.test`, cut at the quantiles of the fitted probabilities; rows of one fitted probability never parted, so equal quantiles leave fewer groups and the degrees of freedom follow the groups made; frequency weights as the rows written out, sampling weights refused | open; raised 3 December 2026 at step 38 of 0.10.0; taken as recommended under the standing instruction, the owner's to overturn; deadline 0.10.0 |
 | 313 | Zemp Lite on larger screens: two places side by side, presentation mode, panes that give way, touch on a tablet, a place in its own window; each with Classic in Settings | Decided, as the mockup draws it: on a wide monitor a second place (Plots, Data or Help) beside the script, following the cursor; a presentation mode for a projector; side panes that fold on a small laptop; a long press, **Run line** and a key bar on a tablet; Pop out for Plots, Data and Help, the window following each run; Settings › Screen with **Mode: Adaptive | Classic** and the same switch for each of the five, Classic being the window as it is today; Adaptive by default; phones still out (#243) | decided 3 December 2026 by the owner ("Record and pass on after release of 0.12.0"; "Adaptive by default"); built after Zeff 0.12.0 is released, for Zemp Lite 1.0 |
 | 314 | `facet`: a plot parted by a variable with very many values | Recommended A: a plot parted into more than 200 panels is refused, with the variable, the number of its values and the remedy named (group the values first, with `bin` or `category`, or keep some of them with `where`), as `histogram` refuses more than a thousand bins. B: drawn, with a warning. C: as now, drawn whatever the number | open; raised 3 December 2026 at step 42d of 0.10.0; not taken, since no step of 0.10.0 depends on it; due 0.11.0 |
+| 315 | The index of methods (#211, stage 2): how it is asked for on the command line, the parts of a method's page, and where what 0.10.0 added is listed | Recommended A for each: `zeff help methods` lists the index and `zeff help method <name>` opens a method, `zeff help` alone still listing the commands; a page has a line, the call, a few sentences, one example with its output, what it uses, and R's and Stata's forms, with no "since" until an option's release is recorded somewhere; the methods of 0.10.0 go to the topics they belong to, with two new topics, **Causal graphs** and **Measurement scales** | open; raised 4 December 2026 at step 44a of 0.10.0; taken as recommended under the standing instruction, the owner's to overturn; deadline 0.10.0 |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -6142,6 +6143,34 @@ Raised on 3 December 2026 at step 42d of release 0.10.0, while the examples of t
 | C. As now | No change | A slip of one name costs minutes and gives a figure nobody can read |
 
 *Recommendation.* A. Not taken under the standing instruction, since no step of 0.10.0 depends on it. Deadline: 0.11.0.
+
+### 315. The index of methods: three things #211 leaves open
+
+Raised on 4 December 2026 at step 44a of release 0.10.0, where the index of methods of #211 (stage 2) is first built. The owner decided the index, its fifteen topics and the form of a method's page on a mockup (23 November 2026). Three things the mockup does not settle, each taken as recommended under the standing instruction and the owner's to overturn.
+
+*1. How the index is asked for on the command line.* The entry of #211 says that `zeff help` with no name "would list the areas and their methods".
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. **`zeff help methods` lists the index; `zeff help method <name>` opens a method**, quoted or not, in either case of its letters; `zeff help` alone lists the commands, as now | `zeff help` alone is where every command-line program says how it is used, and a reader who types it wants that; the two new forms read as a sentence, like `zeff help package plot` | One more word to type than the entry foresaw |
+| B. `zeff help` alone lists the methods, as the entry says | Nothing to learn | The list of commands loses its place; eighty lines scroll past a reader who wanted to know how to run a script |
+| C. A command of its own, `zeff methods` | Short | A second command for help, beside `help` and `explain` |
+
+*2. The parts of a method's page.* The mockup's page carries, beside what is built, a small line "since 0.4.0" and "also after `glm` and `ivreg`".
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. **A line, the call, a few sentences, one example with its output, what it uses, R's and Stata's forms; no "since"**; "also after" said in the sentences | The catalogue records the release of a function, not of an option, so "since 0.4.0" for `cluster:` would be written by hand and nothing would hold it true; what a page says is otherwise all checked | The mockup's small line is not there |
+| B. "since" written by hand on each page | As drawn | A hundred releases written from memory, checked by nothing |
+
+*3. Where what 0.10.0 added is listed.* The fifteen topics were drawn for the engine of 0.9.0. Release 0.10.0 adds causal graphs (`dag`, adjustment sets, implied independencies, instruments, the check of a fit, the drawing), `reliability`, `mcnemar_test`, residual and influence plots, the calibration table, the precision–recall curve, `cite` and named values.
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. **Each in the topic it belongs to, and two new topics: Causal graphs, after Instrumental variables, and Measurement scales, after Describing data** | A causal graph is no part of any of the fifteen, and nor is the reliability of a scale; the others have homes (residual and influence plots with Linear regression, calibration and the precision–recall curve with Binary outcomes, McNemar's test with Means, proportions and variances, citing with Tables of results) | Two names the owner has not seen |
+| B. Everything into the fifteen | No new name | Adjustment sets under "Instrumental variables" or "Graphics" would mislead |
+
+*Recommendation.* A for each. Deadline: 0.10.0.
 
 ### 268. A result made by a project function
 

@@ -41,7 +41,8 @@ Commands:
   help <name>       print a function's help page, list a package's functions, or
                     explain a code such as Z0101; `help package <name>` lists a package
                     whose name is also a function's, and `help <name> of a frame` asks
-                    for one of two functions of a name
+                    for one of two functions of a name; `help methods` lists what Zeff
+                    does by topic, and `help method <name>` opens one with its example
   explain [code]    explain the code of an error or a warning, such as Z0402: its meaning,
                     its common causes, an example and the fix; without a code, list the
                     codes by family
@@ -581,10 +582,13 @@ pub fn run(
         ["selftest"] => selftest_command(&command, &mut out),
         ["selftest", ..] => usage_error(&mut err, "`zeff selftest` takes no arguments"),
         ["help", name] => help_command(&command, name, &mut out, &mut err),
-        // `zeff help package plot` lists a package whatever else has its name, and
+        // `zeff help package plot` lists a package whatever else has its name,
         // `zeff help histogram of a frame` asks for one of two functions of a name (open
-        // decisions #215 and #216): the words are given to the help as one.
-        ["help", first, rest @ ..] if *first == "package" || rest.first() == Some(&"of") => {
+        // decisions #215 and #216), and `zeff help method clustered standard errors` opens a
+        // method of the index (#211), quoted or not: the words are given to the help as one.
+        ["help", first, rest @ ..]
+            if *first == "package" || *first == "method" || rest.first() == Some(&"of") =>
+        {
             let asked = std::iter::once(*first)
                 .chain(rest.iter().copied())
                 .collect::<Vec<_>>()
