@@ -7,9 +7,17 @@
 # of the noughts whose score is below t. The area is by the trapezoid rule over those points
 # from (0, 0), which is the Mann-Whitney statistic of the scores with ties counted half. Under
 # weights every count is a sum of weights; frequency weights are also checked against the rows
-# written out as many times. Values to 17 significant digits. Run with
-# `Rscript tests/reference/r/curve.R`.
+# written out as many times. Values to 17 significant digits.
+#
+# From release 0.10.0, step 37 (open decision #218): DeLong's standard error of the area and
+# the interval from it, by the placements of DeLong, DeLong and Clarke-Pearson (1988) computed
+# from midranks, in base R, and checked against pROC's var() and ci.auc() where pROC is
+# installed (it is among the reference packages); and the precision at each threshold with
+# the average precision, the precision weighted by the recall gained at each threshold.
+# Neither standard error nor interval is written for sampling weights, under which a row is
+# not one observation. Run with `Rscript tests/reference/r/curve.R`.
 source(file.path(dirname(sub("^--file=", "", commandArgs(FALSE)[grepl("^--file=", commandArgs(FALSE))])), "common.R"))
+.libPaths(c(file.path(here(), "library"), .libPaths()))
 Sys.setlocale("LC_COLLATE", "C")
 root <- normalizePath(file.path(here(), "..", "..", ".."))
 
@@ -49,8 +57,32 @@ roc <- function(score, y, w = rep(1, length(y))) {
   sens <- tp[last] / ones
   fpr <- fp[last] / noughts
   area <- sum(diff(c(0, fpr)) * (c(0, sens[-length(sens)]) + sens) / 2)
+  precision <- tp[last] / (tp[last] + fp[last])
   list(threshold = s[last], sensitivity = sens, specificity = 1 - fpr, area = area,
-       ones = ones, noughts = noughts)
+       ones = ones, noughts = noughts, precision = precision,
+       average_precision = sum(diff(c(0, sens)) * precision))
+}
+
+# DeLong's standard error of the area and the interval at `level`, kept within 0 and 1: the
+# placements from midranks (Sun and Xu 2014), for rows that are each one observation.
+delong <- function(score, y, level = 0.95) {
+  score <- signif(score, 12)
+  x <- score[y == 1]; z <- score[y == 0]
+  m <- length(x); n <- length(z)
+  r <- rank(c(x, z))
+  v10 <- (r[seq_len(m)] - rank(x)) / n
+  v01 <- 1 - (r[m + seq_len(n)] - rank(z)) / m
+  area <- mean(v10)
+  se <- sqrt(var(v10) / m + var(v01) / n)
+  half <- qnorm(1 - (1 - level) / 2) * se
+  out <- list(se = se, lower = max(0, area - half), upper = min(1, area + half))
+  if (requireNamespace("pROC", quietly = TRUE)) {
+    theirs <- pROC::roc(y, score, levels = c(0, 1), direction = "<", quiet = TRUE)
+    stopifnot(abs(sqrt(pROC::var(theirs)) - se) < 1e-10)
+    interval <- as.numeric(pROC::ci.auc(theirs, conf.level = level))
+    stopifnot(max(abs(interval[c(1, 3)] - c(out$lower, out$upper))) < 1e-10)
+  }
+  out
 }
 
 # The Mann-Whitney form for rows without weights: the mean rank of the ones.
@@ -60,16 +92,21 @@ mann_whitney <- function(score, y) {
   (sum(r[y == 1]) - n1 * (n1 + 1) / 2) / (n1 * n0)
 }
 
-written <- function(curve, n) {
+written <- function(curve, n, interval = NULL) {
   k <- length(curve$threshold)
   at <- unique(c(1, 2, 3, k %/% 4, k %/% 2, 3 * k %/% 4, k - 2, k - 1, k))
   at <- sort(at[at >= 1 & at <= k])
   list(
     n = n, ones = num17(curve$ones), noughts = num17(curve$noughts),
     area = num17(curve$area), thresholds = as.integer(k),
+    se = if (is.null(interval)) "NA" else num17(interval$se),
+    lower = if (is.null(interval)) "NA" else num17(interval$lower),
+    upper = if (is.null(interval)) "NA" else num17(interval$upper),
+    average_precision = num17(curve$average_precision),
     points = lapply(at, function(i) list(
       at = as.integer(i), threshold = num17(curve$threshold[i]),
-      sensitivity = num17(curve$sensitivity[i]), specificity = num17(curve$specificity[i])))
+      sensitivity = num17(curve$sensitivity[i]), specificity = num17(curve$specificity[i]),
+      precision = num17(curve$precision[i])))
   )
 }
 
@@ -84,7 +121,7 @@ case <- function(zeff, r_formula, link, weights = NULL, weight_type = "", train 
     used <- copies[rownames(model.frame(m)), , drop = FALSE]
     curve <- roc(fitted(m), used$union)
     stopifnot(abs(curve$area - mann_whitney(fitted(m), used$union)) < 1e-12)
-    out <- written(curve, nobs(m))
+    out <- written(curve, nobs(m), delong(fitted(m), used$union))
   } else if (!is.null(train)) {
     # On new rows: those the fit did not see, with nothing missing in the model's variables.
     rest <- wages[!train, , drop = FALSE]
@@ -92,17 +129,19 @@ case <- function(zeff, r_formula, link, weights = NULL, weight_type = "", train 
     score <- as.numeric(predict(m, newdata = rest, type = "response"))
     curve <- roc(score, rest$union)
     stopifnot(abs(curve$area - mann_whitney(score, rest$union)) < 1e-12)
-    out <- written(curve, nrow(rest))
+    out <- written(curve, nrow(rest), delong(score, rest$union))
   } else {
     used <- data[rownames(model.frame(m)), , drop = FALSE]
+    interval <- NULL
     if (is.null(weights)) {
       curve <- roc(fitted(m), used$union)
       stopifnot(abs(curve$area - mann_whitney(fitted(m), used$union)) < 1e-12)
+      interval <- delong(fitted(m), used$union)
     } else {
       used <- used[used[[weights]] > 0, , drop = FALSE]
       curve <- roc(fitted(m)[rownames(used)], used$union, used[[weights]])
     }
-    out <- written(curve, nrow(used))
+    out <- written(curve, nrow(used), interval)
   }
   c(list(formula = zeff, link = link, weights = if (is.null(weights)) "" else weights,
          weight_type = weight_type, new_rows = !is.null(train)), out)

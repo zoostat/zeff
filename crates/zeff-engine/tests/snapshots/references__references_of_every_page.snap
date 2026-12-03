@@ -222,6 +222,8 @@ glm::confusion (GlmFit)
 glm::curve (GlmFit)
   Hanley, J. A. and McNeil, B. J. (1982), The meaning and use of the area under a receiver operating characteristic (ROC) curve, Radiology 143, 29–36.
   Fawcett, T. (2006), An introduction to ROC analysis, Pattern Recognition Letters 27, 861–874.
+  DeLong, E. R., DeLong, D. M. and Clarke-Pearson, D. L. (1988), Comparing the areas under two or more correlated receiver operating characteristic curves: a nonparametric approach, Biometrics 44, 837–845.
+  Davis, J. and Goadrich, M. (2006), The relationship between Precision-Recall and ROC curves, Proceedings of the 23rd International Conference on Machine Learning, 233–240.
 glm::glm (Frame)
   McCullagh, P. and Nelder, J. A. (1989), Generalized Linear Models, 2nd edition, Chapman and Hall, chapters 2 and 4.
   Agresti, A. (2013), Categorical Data Analysis, 3rd edition, Wiley, chapter 5.

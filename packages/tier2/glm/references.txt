@@ -10,6 +10,21 @@ title: Categorical Data Analysis
 edition: 3rd edition
 publisher: Wiley
 
+[davis2006]
+authors: Davis, J.; Goadrich, M.
+year: 2006
+title: The relationship between Precision-Recall and ROC curves
+journal: Proceedings of the 23rd International Conference on Machine Learning
+pages: 233–240
+
+[delong1988]
+authors: DeLong, E. R.; DeLong, D. M.; Clarke-Pearson, D. L.
+year: 1988
+title: Comparing the areas under two or more correlated receiver operating characteristic curves: a nonparametric approach
+journal: Biometrics
+volume: 44
+pages: 837–845
+
 [fawcett2006]
 authors: Fawcett, T.
 year: 2006

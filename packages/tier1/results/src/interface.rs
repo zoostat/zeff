@@ -383,20 +383,32 @@ pub fn estimates(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             if matches!(test.follow_up.as_deref(), Some(FollowUp::Curve { .. })) =>
         {
             let Some(FollowUp::Curve {
+                kind,
                 thresholds,
                 sensitivity,
                 specificity,
+                precision,
                 ..
             }) = test.follow_up.as_deref()
             else {
                 unreachable!("matched above");
             };
             let column = |values: &[f64]| floats(values.iter().map(|v| Some(*v)).collect());
-            vec![
-                ("threshold".to_string(), column(thresholds)),
-                ("sensitivity".to_string(), column(sensitivity)),
-                ("specificity".to_string(), column(specificity)),
-            ]
+            if kind == "pr" {
+                // The precision–recall curve: the recall is the sensitivity under its
+                // other name.
+                vec![
+                    ("threshold".to_string(), column(thresholds)),
+                    ("recall".to_string(), column(sensitivity)),
+                    ("precision".to_string(), column(precision)),
+                ]
+            } else {
+                vec![
+                    ("threshold".to_string(), column(thresholds)),
+                    ("sensitivity".to_string(), column(sensitivity)),
+                    ("specificity".to_string(), column(specificity)),
+                ]
+            }
         }
         Receiver::Test(test) if !test.terms.is_empty() => {
             let mut terms: Vec<Option<String>> = Vec::new();

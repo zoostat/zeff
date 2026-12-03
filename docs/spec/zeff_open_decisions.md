@@ -337,6 +337,7 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 308 | `residual_plot`: one kind of residual in every panel of a `glm`, the band of the Q–Q plot, bins and weights in the binned form, a fit by `ivreg` | Recommended A for each: every panel of a `glm` draws the one kind `type:` names, the deviance residual by default (R draws Pearson, deviance and Pearson in its three); the Q–Q band is the pointwise 95% band of `car::qqPlot`; rows of one fitted probability share a bin, so there may be fewer bins than asked for; under frequency weights every plot draws a row as the observations it stands for, and under sampling weights a row counts in its bin as its weight; a fit by `ivreg` is refused until its standardized residuals have a reference | open; raised 3 December 2026 at step 34 of 0.10.0; taken as recommended under the standing instruction, the owner's to overturn; deadline 0.10.0 |
 | 309 | `influence_plot`: the residual drawn for a `glm`, the rows named, a row under frequency weights | Recommended A for each: for a `glm` the standardized Pearson residual, which is what R 4.6.0's `rstudent` gives for a binomial model, the axis named for it; the rows named are those of `car::influencePlot`, the two largest of each of the three measures, rows on one spot sharing a name; under frequency weights one point for a row, with the numbers of one of its observations, as `influence` gives them | open; raised 3 December 2026 at step 35 of 0.10.0; taken as recommended under the standing instruction, the owner's to overturn; deadline 0.10.0 |
 | 310 | `coef_plot([fits])`: how `terms:` is written, intervals at different levels, how the fits are called | Recommended A for each: `terms:` a list of names in quotation marks, as the table prints them, the name of a category standing for its levels; fits whose intervals are at different levels refused; the fits called by the names the script gave them, and `(1)`, `(2)` where one has none | open; raised 3 December 2026 at step 36 of 0.10.0; taken as recommended under the standing instruction, the owner's to overturn; deadline 0.10.0 |
+| 311 | `curve`: the area of the precision–recall curve, and the interval of the area under the ROC curve | Recommended A for each: the area of `type: pr` is the average precision, a sum by steps, with the share of ones printed beside it; the interval of `type: roc` is DeLong's on the normal scale at the level of the fit, kept within 0 and 1, as `pROC::ci.auc` gives by default; no interval under sampling weights | open; raised 3 December 2026 at step 37 of 0.10.0; taken as recommended under the standing instruction, the owner's to overturn; deadline 0.10.0 |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -6042,6 +6043,35 @@ Raised on 3 December 2026 at step 36 of release 0.10.0. Open decision #189 (opti
 | B. Always `(1)`, `(2)` | The same as `report` | The script's own names thrown away |
 
 Engineering, recorded in `docs/decisions.md`: the shapes are the engine's in their fixed order (circle, triangle, square), where the mock-up had the square second; and the rules that say two fits cannot be read against each other, with the labels of terms, moved from `publish` to `results` so that the table and the figure use one copy.
+
+*Recommendation.* A for each. Deadline: 0.10.0.
+
+### 311. `curve`: two definitions #218 leaves open
+
+Raised on 3 December 2026 at step 37 of release 0.10.0. Open decision #218 (option A, the owner's) gives `curve` the word `pr` and "DeLong's interval, R `pROC::ci.auc`, Stata `roctab`" on the result of `curve(type: roc)`. Building them met three questions that are statistical definitions, each taken as recommended under the standing instruction and the owner's to overturn.
+
+*1. The one number of the precision–recall curve.* Software disagrees on the area under this curve, because the points can be joined in several ways.
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. **The average precision**: the precision at each threshold weighted by the recall gained there, a sum of steps; printed with the share of ones among the rows, the precision a ranking at random keeps | No joining of points to defend: between two points of this curve precision does not run in a straight line, and the trapezoid flatters the model (Davis and Goadrich 2006); exact for whole counts; what scikit-learn's `average_precision_score` gives | Not the number of R's `PRROC::pr.curve`, which interpolates by Davis and Goadrich's formula, nor of the trapezoid some packages use |
+| B. The area by Davis and Goadrich's interpolation | R's `PRROC` | A formula a reader must take on trust; differs little from A on many thresholds |
+| C. The trapezoid | Simplest to say | Known to be optimistic |
+
+*2. The interval of the area under the ROC curve.*
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. **DeLong's standard error, a normal interval at the level of the fit, kept within 0 and 1**; `ci()` gives it and the printed line shows it | What `pROC::ci.auc` gives by default, against which every case is checked where pROC is installed; no random numbers | Near an area of 1 a normal interval is too wide on the upper side, which the cut at 1 hides and does not cure |
+| B. An interval on the logit scale of the area | Stays inside 0 and 1 by construction | Not the default of the reference software; undefined at an area of exactly 1 |
+| C. A bootstrap interval | No normal approximation | Random numbers in a result that has none; slow on many rows |
+
+*3. Under weights.* Frequency weights count rows as observations, and the interval is that of the rows written out, which is tested.
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. **No interval under sampling weights**, with a line that says why | DeLong's variance takes each row as one observation; a design-based variance of the area is a method of its own, for the survey package | The area is printed without its uncertainty there |
+| B. DeLong's formula with the weights as counts | A number | A wrong number: the weights of a survey are not counts |
 
 *Recommendation.* A for each. Deadline: 0.10.0.
 

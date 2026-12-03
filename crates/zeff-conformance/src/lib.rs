@@ -1282,6 +1282,10 @@ fn regress_cases() -> Vec<Line> {
                 // rows and under weights; the classification table (step 15) at two cutoffs,
                 // on new rows and under weights; then a curve with no type, refused.
                 "let g = wages.glm(union ~ educ + exper + female + industry, family: binomial)\nlet c = g.curve(type: roc)\nc\nc.statistic()\nc.estimates().head(5)\nc.estimates().tail(3)\nc.plot()\nwages.where(year <= 2017).glm(union ~ educ + exper + female, family: binomial, link: probit).curve(newdata: wages.where(year > 2017), type: roc)\nwages.glm(union ~ educ + exper + female, family: binomial, weights: hours).curve(type: roc)\ng.confusion()\nlet k = g.confusion(cutoff: 0.3)\nk\nk.estimates()\nk.statistic(\"specificity\")\nwages.where(year <= 2017).glm(union ~ educ + exper + female, family: binomial, link: probit).confusion(newdata: wages.where(year > 2017), cutoff: 0.35)\nwages.glm(union ~ educ + exper + female, family: binomial, weights: hours).confusion(cutoff: 0.33)\ng.curve()\n",
+                // The precision–recall curve and DeLong's interval (release 0.10.0, step
+                // 37): the average precision, its points and its plot, on new rows and
+                // under frequency weights; the interval of the area as numbers.
+                "let g = wages.glm(union ~ educ + exper + female + industry, family: binomial)\nlet p = g.curve(type: pr)\np\np.statistic()\np.estimates().head(5)\np.estimates().tail(3)\np.plot()\ng.curve(type: roc).ci()\ng.curve(newdata: wages.where(year > 2017), type: pr)\nwages.add(copies = 1 + female).glm(union ~ educ + exper, family: binomial, weights: copies, weight_type: frequency).curve(type: pr)\n",
             ],
         ),
         (

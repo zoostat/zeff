@@ -125,8 +125,9 @@ chi2(1) = 0.88   p = 0.348
 curve · lg · ROC
 glm · union ~ educ + exper + female + industry · binomial, logit
 N = 18,390: 5,849 with `union` 1 and 12,541 with 0
-area under the curve = 0.6515
+area under the curve = 0.6515   95% CI [0.6430, 0.6599]
 the curve has 5,721 points, one for each distinct fitted probability; `estimates()` gives them and `plot()` draws the curve
+the interval is DeLong's, from the placements of the ones among the noughts and of the noughts among the ones
 area under the curve: 0.651453
 confusion · lg · cutoff 0.5
 glm · union ~ educ + exper + female + industry · binomial, logit
@@ -157,8 +158,9 @@ positive predictive value 0.4310 · negative predictive value 0.7585
 curve · early · ROC
 glm · union ~ educ + exper + female + industry · binomial, logit
 N = 4,995: 1,562 with `union` 1 and 3,433 with 0 among the rows of `newdata` (5 left out for NA in a variable of the model)
-area under the curve = 0.6591
+area under the curve = 0.6591   95% CI [0.6431, 0.6751]
 the curve has 3,046 points, one for each distinct fitted probability; `estimates()` gives them and `plot()` draws the curve
+the interval is DeLong's, from the placements of the ones among the noughts and of the noughts among the ones
 confusion · early · cutoff 0.35
 glm · union ~ educ + exper + female + industry · binomial, logit
 N = 4,995: 1,562 with `union` 1 and 3,433 with 0 among the rows of `newdata` (5 left out for NA in a variable of the model)

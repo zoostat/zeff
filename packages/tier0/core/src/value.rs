@@ -1358,12 +1358,17 @@ pub enum FollowUp {
     Margins { se_kind: String },
     /// `curve` (release 0.9.0, step 14): the points of a classifier's curve, one for each
     /// distinct threshold in falling order, which `estimates` gives as a frame and `plot`
-    /// draws. `kind` is the word of `type:`, `roc`.
+    /// draws. `kind` is the word of `type:`, `roc` or `pr` (release 0.10.0, step 37). The
+    /// sensitivity is the recall of the precision–recall curve; `precision` is the share of
+    /// ones among the rows at or above each threshold, and `prevalence` the share of ones
+    /// among all the rows, which is the precision of a ranking at random.
     Curve {
         kind: String,
         thresholds: Vec<f64>,
         sensitivity: Vec<f64>,
         specificity: Vec<f64>,
+        precision: Vec<f64>,
+        prevalence: f64,
     },
 }
 

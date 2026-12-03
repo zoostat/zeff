@@ -1434,3 +1434,7 @@ At step 35 of release 0.10.0, applying the owner's decision on open decision #21
 
 At step 36 of release 0.10.0, applying the owner's decisions on open decisions #189 (27 November 2026, option A) and #218 (the third move). Row 228's usage gains `terms:`, `labels:` and `exponentiate:`, and its description the form `coef_plot([fits])`; row 623, the later extension, loses `terms:`, which came with the form of several fits, and keeps `standardize:` and `level:`. The row "Result plots" of section 7.6 names `coef_plot([fits])` and the two diagnostic plots of steps 34 and 35, which the owner's decisions brought to this release. Three questions #189 leaves open (how `terms:` is written, intervals at different levels, what the fits are called) are entered as #310, each taken as recommended. No count changes.
 
+## 3 December 2026 — zeff_functions.csv, row 515 (`curve`), and zeff_open_decisions.md, new entry #311
+
+At step 37 of release 0.10.0, applying the owner's decision on open decision #218 (27 November 2026, option A, the second move). The row's usage gains the word `pr` of `type:`, and its description the interval of the area under the ROC curve and the precision–recall curve with the average precision. Three statistical definitions the decision is silent on (the one number of the precision–recall curve, the form of the interval, weights) are entered as #311, each taken as recommended and the owner's to overturn. No count changes.
+

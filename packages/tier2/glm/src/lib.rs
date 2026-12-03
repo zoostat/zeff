@@ -96,7 +96,7 @@ pub fn functions() -> Vec<Function> {
                 ParamSpec::required("fit", "GlmFit"),
                 ParamSpec::option("newdata", "Frame"),
                 // Required: a function of several curves names the one it draws.
-                ParamSpec::option("type", "roc"),
+                ParamSpec::option("type", "roc | pr"),
             ],
             rest: None,
             returns: "TestResult",

@@ -771,6 +771,119 @@ fn roc_curve(
     )
 }
 
+/// The variables of the frame a precision–recall curve draws.
+pub const PR_X: &str = "recall";
+pub const PR_Y: &str = "precision";
+
+/// The precision–recall curve of a classifier (release 0.10.0, step 37): the precision
+/// against the recall at every threshold, from the highest score down, over the level a
+/// ranking at random keeps, the share of ones among the rows; both axes from nought to one.
+fn pr_curve(
+    ctx: &mut CallContext<'_>,
+    test: &TestResult,
+    recall: &[f64],
+    precision: &[f64],
+    prevalence: f64,
+) -> Result<Value, Fail> {
+    let unbuilt =
+        |ctx: &CallContext<'_>| internal(ctx, "the frame of the curve could not be built");
+    let frame_of = |x: Vec<f64>, y: Vec<f64>| -> Option<Frame> {
+        let table = Table::new(vec![
+            (PR_X.to_string(), Column::floats(x.into_iter().map(Some)).0),
+            (PR_Y.to_string(), Column::floats(y.into_iter().map(Some)).0),
+        ])
+        .ok()?;
+        Some(Frame {
+            table: Rc::new(table),
+            name: None,
+        })
+    };
+    let Some(points) = frame_of(recall.to_vec(), precision.to_vec()) else {
+        return Err(unbuilt(ctx));
+    };
+    let Some(level) = frame_of(vec![0.0, 1.0], vec![prevalence, prevalence]) else {
+        return Err(unbuilt(ctx));
+    };
+    let var = |name: &str| (Some(Value::Var(name.to_string())), None);
+    let text = |text: &str| (Some(Value::Str(text.to_string())), None);
+    let mut drawn = call(
+        ctx,
+        plot,
+        vec![
+            (
+                Some(Value::Frame(points)),
+                ctx.arg_spans.first().copied().flatten(),
+            ),
+            var(PR_X),
+            var(PR_Y),
+        ],
+    )?;
+    // The level of a ranking at random, under the curve: p, data, x, y, color, group,
+    // linetype, width.
+    drawn = call(
+        ctx,
+        marks::lines,
+        vec![
+            (Some(drawn), None),
+            (Some(Value::Frame(level)), None),
+            var(PR_X),
+            var(PR_Y),
+            text("grey"),
+            NONE,
+            text("dashed"),
+            (Some(Value::Float(0.5)), None),
+        ],
+    )?;
+    drawn = call(ctx, marks::lines, vec![(Some(drawn), None)])?;
+    // Both axes from nought to one, whatever the curve reaches.
+    let unit = || {
+        (
+            Some(Value::List(vec![Value::Float(0.0), Value::Float(1.0)])),
+            None,
+        )
+    };
+    drawn = call(
+        ctx,
+        scales::scale_x,
+        vec![(Some(drawn), None), NONE, unit()],
+    )?;
+    drawn = call(
+        ctx,
+        scales::scale_y,
+        vec![(Some(drawn), None), NONE, unit()],
+    )?;
+    drawn = call(
+        ctx,
+        scales::coord,
+        vec![
+            (Some(drawn), None),
+            (Some(Value::Word("fixed".to_string())), None),
+            (Some(Value::Float(1.0)), None),
+        ],
+    )?;
+    let area = test.estimate.as_ref().map_or(String::new(), |e| {
+        format!(
+            "average precision {}; a ranking at random keeps {}",
+            zeff_core::display::fixed(e.value, e.decimals),
+            zeff_core::display::fixed(prevalence, e.decimals)
+        )
+    });
+    // p, title, subtitle, x, y, color, caption.
+    call(
+        ctx,
+        scales::labels,
+        vec![
+            (Some(drawn), None),
+            NONE,
+            NONE,
+            text("recall"),
+            text("precision"),
+            NONE,
+            (Some(Value::Str(area)), None),
+        ],
+    )
+}
+
 /// `fit.plot()`: the default view of a fitted model. Of a fit with the terms of an event
 /// study, the estimates of the periods relative to the event, in their order, with their
 /// confidence intervals; of any other, its coefficient plot, as `coef_plot` draws it.
@@ -779,12 +892,18 @@ pub fn plot_of_a_fit(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fai
     // roc).plot()`, and no `roc_plot`).
     if let Some(Value::TestResult(test)) = args.get(0)
         && let Some(FollowUp::Curve {
+            kind,
             sensitivity,
             specificity,
+            precision,
+            prevalence,
             ..
         }) = test.follow_up.as_deref()
     {
         let test = Rc::clone(test);
+        if kind == "pr" {
+            return pr_curve(ctx, &test, sensitivity, precision, *prevalence);
+        }
         return roc_curve(ctx, &test, sensitivity, specificity);
     }
     let fit = fitted(ctx, &args, "plot")?;

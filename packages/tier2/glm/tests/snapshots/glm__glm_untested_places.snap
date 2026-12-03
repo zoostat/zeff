@@ -134,6 +134,7 @@ glm · y ~ a + s + twice · binomial, logit
 N = 3: 2 with `y` 1 and 1 with 0 among the rows of `newdata` (2 left out for NA in a variable of the model)
 area under the curve = 1.0000
 the curve has 3 points, one for each distinct fitted probability; `estimates()` gives them and `plot()` draws the curve
+no interval: it needs at least two rows of each outcome
 confusion · m · cutoff 0.5
 glm · y ~ a + s + twice · binomial, logit
 N = 2: 2 with `y` 1 and 0 with 0 among the rows of `newdata` (1 left out for NA in a variable of the model)
@@ -154,7 +155,7 @@ error[Z0401]: the rows hold only one value of `y`, so there is no curve
 8 | m.curve(type: roc, newdata: fresh.where(y == 1))
   |                             ^^^^^^^^^^^^^^^^^^^ no row with the other outcome
   |
-  = help: an ROC curve sets the rows with a 1 against the rows with a 0, and needs both
+  = help: a curve sets the rows with a 1 against the rows with a 0, and needs both
 
 ====
 let d = frame(y = [0, 0, 0, 1, 1, 1, 0, 1], a = [1.0, 2, 3, 4, 5, 6, 3.5, 3.2], s = [1, 2, 3, 4, 5, 6, 7, 8], tiny = [1e-170, 2e-170, 3e-170, 1e-170, 5e-170, 2e-170, 1e-170, 4e-170], big = [1e160, 2e160, 3e160, 1e160, 5e160, 2e160, 1e160, 4e160]).add(twice = 2 * a)
@@ -162,5 +163,6 @@ d.glm(y ~ 1, family: binomial).curve(type: roc)
 ---
 curve · y ~ 1 · ROC
 N = 8: 4 with `y` 1 and 4 with 0
-area under the curve = 0.5000
+area under the curve = 0.5000   95% CI [0.5000, 0.5000]
 the curve has 1 point, one for each distinct fitted probability; `estimates()` gives them and `plot()` draws the curve
+the interval is DeLong's, from the placements of the ones among the noughts and of the noughts among the ones

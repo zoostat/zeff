@@ -8842,3 +8842,19 @@ Both were found while functions were being written in Zeff, recorded in the regi
 
 **Reason.** Open decisions #189, #218 and #310; catalogue rows 228 and 623; the testing handbook's definition of done.
 
+## 3 December 2026: release 0.10.0, step 37 — `curve(type: pr)` and DeLong's interval for the area under the ROC curve
+
+**What it is.** Open decision #218, the second move, on catalogue row 515. `fit.curve(type: roc)` now carries DeLong's standard error of the area and the interval from it at the level of the fit (`ci()` gives it; the printed line shows it). `fit.curve(type: pr)` is the precision–recall curve: at each distinct fitted probability the recall, which is the sensitivity, and the precision; its number is the average precision, printed with the share of ones among the rows; `estimates()` gives `threshold`, `recall` and `precision`, and `plot()` draws precision against recall over the level a ranking at random keeps, both axes from 0 to 1.
+
+**How.** One pass over the rows in falling order of score already gave the ROC points (0.9.0, step 14). The same pass now keeps the ones and the noughts at each threshold, from which come the placements of DeLong, DeLong and Clarke-Pearson (rows of one score share a placement, so the variance is a sum over thresholds, with the weights as counts) and the precision. No sort or second pass is added. `FollowUp::Curve` in `core` gained `precision` and `prevalence`; `results` names the columns of `estimates()` by the kind of curve, and `plot` draws each kind.
+
+**Three definitions entered as open decision #311**, each taken as recommended: the average precision by steps and not an interpolated area; a normal interval kept within 0 and 1, as `pROC::ci.auc` gives by default; no interval under sampling weights, where a row is not one observation (a line under the result says so), while frequency weights give the interval of the rows written out.
+
+**Against R** (`tests/reference/r/curve.R`, extended): for the six cases of 0.9.0 the standard error and the two limits by DeLong's placements from midranks in base R, the average precision and the precision at the thresholds written. pROC is not installed on this machine, so the script checks its numbers against `pROC::var` and `pROC::ci.auc` where pROC is present, which is on the continuous integration; here the base-R numbers are the reference. Zeff agrees to 1e-10 in the standard error and the limits and to 1e-12 in the average precision and every precision, the frequency-weighted case against 248,108 rows written out among them. By hand in the kernel's unit tests: five rows whose variance is 7/72 and whose average precision is 34/45.
+
+**Stored outputs that changed on purpose.** Every printed ROC curve gained its interval and the line that names it: the sample project `binary`, the conformance cases `models/glm` and `binary`, and the snapshots of `curve`. A script that read `c.ci()` of a curve got `NA` before and gets the interval now.
+
+**Tests.** `packages/tier2/glm/tests/curve.rs`: the comparison with R now holds the standard error, the interval, the average precision and the precisions of every case; the printed forms include the precision–recall curve, its points, its plot, new rows and frequency weights, and an unknown word of `type:`. A unit test by hand in `curve.rs`.
+
+**Reason.** Open decisions #112, #218 and #311; catalogue row 515; the testing handbook's definition of done.
+

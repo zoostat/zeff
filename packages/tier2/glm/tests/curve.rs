@@ -88,10 +88,15 @@ fn fit(table: &Table, text: &str, link: &str, weights: Option<(&str, &str)>) -> 
 
 /// `fit.curve(newdata:, type: roc)` through the function's body.
 fn curve_of(fit: &Rc<Fit>, newdata: Option<&Table>) -> Rc<TestResult> {
+    curve_of_type(fit, newdata, "roc")
+}
+
+/// `fit.curve(newdata:, type:)` through the function's body.
+fn curve_of_type(fit: &Rc<Fit>, newdata: Option<&Table>, kind: &str) -> Rc<TestResult> {
     let values = vec![
         Some(Value::Fit(Rc::clone(fit))),
         newdata.map(|table| Value::Frame(Frame::new(table.clone()))),
-        Some(Value::Word("roc".to_string())),
+        Some(Value::Word(kind.to_string())),
     ];
     match call(curve, "m.curve(type: roc)", values) {
         Value::TestResult(result) => result,
@@ -133,18 +138,87 @@ fn the_curve_and_its_area_agree_with_r() {
         let weights = text(&case["weights"]);
         let weights = (!weights.is_empty()).then(|| (weights, text(&case["weight_type"])));
         let new_rows = case["new_rows"].as_bool().unwrap();
-        let result = if new_rows {
-            let fitted = fit(
-                &by_year(&wages, false),
-                text(&case["formula"]),
-                text(&case["link"]),
-                weights,
-            );
-            curve_of(&fitted, Some(&by_year(&wages, true)))
+        let (fitted, later) = if new_rows {
+            (
+                fit(
+                    &by_year(&wages, false),
+                    text(&case["formula"]),
+                    text(&case["link"]),
+                    weights,
+                ),
+                Some(by_year(&wages, true)),
+            )
         } else {
-            let fitted = fit(&wages, text(&case["formula"]), text(&case["link"]), weights);
-            curve_of(&fitted, None)
+            (
+                fit(&wages, text(&case["formula"]), text(&case["link"]), weights),
+                None,
+            )
         };
+        let result = curve_of(&fitted, later.as_ref());
+        // DeLong's standard error and interval (release 0.10.0, step 37): R's, where the
+        // rows are observations; none under sampling weights.
+        let estimate = result.estimate.as_ref().expect("the area");
+        if text(&case["se"]) == "NA" {
+            assert_eq!((estimate.std_error, estimate.ci), (None, None), "{key}");
+        } else {
+            let (se, (lower, upper)) = (
+                estimate.std_error.expect("a standard error"),
+                estimate.ci.expect("an interval"),
+            );
+            for (what, ours, theirs) in [
+                ("the standard error", se, number(&case["se"])),
+                ("the lower limit", lower, number(&case["lower"])),
+                ("the upper limit", upper, number(&case["upper"])),
+            ] {
+                assert!(
+                    (ours - theirs).abs() <= 1e-10 * theirs.abs(),
+                    "{key}: {what} {ours:e} against R's {theirs:e}"
+                );
+            }
+        }
+        // The precision–recall curve of the same rows: its average precision and the
+        // precision at the thresholds R wrote.
+        let pr = curve_of_type(&fitted, later.as_ref(), "pr");
+        let ap = pr.estimate.as_ref().expect("the average precision");
+        let theirs = number(&case["average_precision"]);
+        assert!(
+            (ap.value - theirs).abs() <= 1e-12,
+            "{key}: the average precision {:e} against R's {theirs:e}",
+            ap.value
+        );
+        assert_eq!((ap.label.as_str(), ap.ci), ("average precision", None));
+        assert_eq!(pr.statistic.name, "AP");
+        let Some(FollowUp::Curve {
+            kind,
+            precision,
+            prevalence,
+            sensitivity: recall,
+            ..
+        }) = pr.follow_up.as_deref()
+        else {
+            panic!("{key}: no points of the precision–recall curve");
+        };
+        assert_eq!(kind, "pr");
+        for point in case["points"].as_array().unwrap() {
+            let at = point["at"].as_u64().unwrap() as usize - 1;
+            let theirs = number(&point["precision"]);
+            assert!(
+                (precision[at] - theirs).abs() <= 1e-12,
+                "{key}, point {}: precision {:e} against R's {theirs:e}",
+                at + 1,
+                precision[at]
+            );
+            let sens = number(&point["sensitivity"]);
+            assert!(
+                (recall[at] - sens).abs() <= 1e-12,
+                "{key}: the recall is the sensitivity"
+            );
+        }
+        // The last point has every row at or above it: its precision is the share of ones.
+        assert!(
+            (precision[precision.len() - 1] - prevalence).abs() <= 1e-15,
+            "{key}"
+        );
         assert_eq!(result.n as u64, case["n"].as_u64().unwrap(), "{key}: N");
         let area = result.estimate.as_ref().expect("the area").value;
         let theirs = number(&case["area"]);
@@ -281,9 +355,14 @@ fn the_curve_printed_plotted_and_refused() {
         format!(
             "{W}wages.glm(union ~ educ + exper + exper^2 + female + industry, family: binomial, link: probit).curve(type: roc)\nlet later = wages.where(year > 2017)\nwages.where(year <= 2017).glm(union ~ educ + exper + female + industry, family: binomial).curve(newdata: later, type: roc)\nwages.glm(union ~ educ + exper + female, family: binomial, weights: hours).curve(type: roc)\nwages.glm(union ~ exper + female, family: binomial, weights: educ, weight_type: frequency).curve(type: roc)\nlet f = wages.glm(union ~ female, family: binomial).curve(type: roc)\nf\nf.estimates()\n"
         ),
+        // The precision–recall curve (release 0.10.0, step 37): the result, its points
+        // under their own names, no interval, its plot; on new rows and under weights.
+        format!(
+            "{W}let g = wages.glm(union ~ educ + exper + female, family: binomial)\nlet p = g.curve(type: pr)\np\np.statistic()\np.estimates().head(4)\np.ci()\np.plot()\ng.curve(newdata: wages.where(year > 2017), type: pr)\nwages.glm(union ~ exper + female, family: binomial, weights: educ, weight_type: frequency).curve(type: pr)\n"
+        ),
         // The refusals.
         format!("{W}wages.glm(union ~ educ, family: binomial).curve()\n"),
-        format!("{W}wages.glm(union ~ educ, family: binomial).curve(type: pr)\n"),
+        format!("{W}wages.glm(union ~ educ, family: binomial).curve(type: lift)\n"),
         format!("{W}wages.reg(union ~ educ).curve(type: roc)\n"),
         format!("{W}wages.glm(union ~ educ, family: binomial).curve(newdata: 3, type: roc)\n"),
         format!(

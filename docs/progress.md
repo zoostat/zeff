@@ -114,7 +114,11 @@ Step 36 `[function]` (3 December 2026): `coef_plot([fits])` and `coef_plot(expon
 
 **For the owner, from step 36.** #310 is yours to overturn, three things, each taken as recommended: `terms:` is written as a list of names in quotation marks, `terms: ["educ", "exper^2"]`, the name of a category standing for its levels; fits whose confidence intervals are at different levels are refused; the fits are called by their names in the script. The shapes are the engine's in their fixed order (circle, triangle, square), where the mock-up had the square second.
 
-**Next.** Step 37 `[function]`: `curve(type: pr)` and an interval for the area under the ROC curve (#218, move 2).
+Step 37 `[function]` (3 December 2026): `curve(type: pr)` and DeLong's interval for the area under the ROC curve (#218, move 2; catalogue row 515). The ROC result now prints its area with a 95% interval and `ci()` gives it; the precision–recall curve gives the average precision beside the share of ones, its points and its plot. Against base R on the six cases of 0.9.0: 1e-10 in the standard error and the limits, 1e-12 in the average precision and the precisions. pROC is not installed here, so its own check runs on the continuous integration. Every stored ROC output gained its interval on purpose (the sample `binary`, two conformance cases).
+
+**For the owner, from step 37.** #311 is yours to overturn, three definitions, each taken as recommended: the one number of the precision–recall curve is the average precision, a sum by steps, not an interpolated area as R's `PRROC` gives; the interval of the area is DeLong's on the normal scale, kept within 0 and 1, as `pROC` gives by default; under sampling weights the area has no interval, and a line says why. `Rscript tests/reference/r/install.R`, run by you, would install pROC here; nothing waits on it.
+
+**Next.** Step 38 `[function]`: `fit.calibration(bins: 10)` (#218, move 2).
 
 **For the owner, from step 22a.** The look of a causal graph follows the mock-up you saw on 18 November: the exposure filled blue, the outcome filled dark, a latent variable a dashed ellipse. A diagram that fits the page is not enlarged to fill it. Both are yours to change.
 
