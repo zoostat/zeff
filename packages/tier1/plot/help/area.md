@@ -3,6 +3,12 @@
 ## Summary
 The area between a line and zero, filled
 
+## In brief
+- `p.area()`: a layer that fills the space between a line through the rows and zero.
+- It suits an amount for which zero means none: a count, a total, a stock.
+- One area is drawn for each group; `position:` lays them over one another, stacks them, or shows them as shares.
+- `alpha:` lets what is underneath show through.
+
 ## Description
 Adds a layer of filled areas to a plot: the rows are put in the order of `x` and joined as
 `lines` joins them, and the space between that line and zero is filled. An area shows an
@@ -53,6 +59,9 @@ a stack is built by summing the variables first.
 The `Plot` with the layer of areas on top. The plot given is not changed, so a plot bound to a
 name can be extended in more than one way.
 
+## Missing values
+A row with `NA` in `x` is left out. A row with `NA` in `y` is left out too, and the area is broken there: it ends at the row before and begins again at the row after. Notes under the plot count the rows left out and the breaks.
+
 ## Details
 Zero. An area reaches from its line to zero, so the `y` axis of a plot with an area always
 holds zero. Where `y` is below zero the area hangs down from zero to the line.
@@ -90,43 +99,123 @@ dark grey of the theme's marks. With the usual `alpha:` of 0.6 the gridlines and
 underneath show through. The key of a legend is a patch of the fill, as see-through as the
 areas.
 
+## A common mistake
+Asking for areas side by side, as bars can be. Areas lie over one another, are stacked, or are shown as shares:
+
+> dataset(wages).plot(x: year, y: wage).area(position: dodge)
+error[Z0402]: `dodge` is not one of the allowed words
+
+Write `position: overlay`, `stack` or `fill`.
+
+## Coming from R or Stata
+| d.plot(x: a, y: b).area() | ggplot(d, aes(a, b)) + geom_area() | twoway area b a, sort |
+| d.plot(x: a, y: b, fill: g).area() | ggplot(d, aes(a, b, fill = g)) + geom_area(position = "identity") | twoway (area b a if g == 0, sort) (area b a if g == 1, sort) |
+| d.plot(x: a, y: b, fill: g).area(position: stack) | ggplot(d, aes(a, b, fill = g)) + geom_area() | no option; sum the variables first |
+| d.plot(x: a, y: b, fill: g).area(position: fill) | ggplot(d, aes(a, b, fill = g)) + geom_area(position = "fill") | no option; compute the shares first |
+
+ggplot2 stacks the areas of several groups unless told otherwise. Here each reaches down to
+zero by itself unless `position: stack` is written.
+
+## Related tasks
+- To draw the line along the upper edge, use `lines`.
+- To fill between two variables and not down to zero, use `ribbon`.
+- To show an amount at each of a few values, use `bars`.
+- To compute the totals that an area shows, use `aggregate`.
+
 ## See also
 ribbon, lines, step, plot
 
 ## Examples
-> let sales = frame(month = [1, 2, 3, 4, 5], units = [12, 18, 15, 21, 24])
-> sales.plot(x: month, y: units).area().lines()
-plot · sales · units against month
+// The number of rows in each year, as an area down to zero with its line.
+> let d = dataset(wages)
+> let counts = d.aggregate(rows = n(), by: year)
+> counts.plot(x: year, y: rows).area().lines()
+note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 2)
+plot · counts · rows against year
 
-  axis   title   scale    limits         breaks
-  x      month   linear   0.8 to 5.2     1, 2, 3, 4, 5
-  y      units   linear   -1.2 to 25.2   0, 5, 10, 15, 20, 25
+  axis   title           scale    limits               breaks
+  x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
+  y      rows            linear   -108.95 to 2287.95   0, 500, 1000, 1500, 2000
 
-  layer   mark    data    marks   settings
-      1   area    sales       5   alpha 0.6, 1 area
-      2   lines   sales       5   width 1, 1 line
-> let shops = frame(month = [1, 2, 3, 1, 2, 3], units = [12, 18, 15, 7, 9, 14], shop = ["north", "north", "north", "south", "south", "south"])
-> shops.plot(x: month, y: units, fill: shop).area(alpha: 0.4)
-plot · shops · units against month
+  layer   mark    data     marks   settings
+      1   area    counts      12   alpha 0.6, 1 area
+      2   lines   counts      12   width 1, 1 line
 
-  axis   title   scale    limits         breaks
-  x      month   linear   0.9 to 3.1     1, 1.5, 2, 2.5, 3
-  y      units   linear   -0.9 to 18.9   0, 5, 10, 15
+// One colour, more translucent.
+> counts.plot(x: year, y: rows).area(fill: "steelblue", alpha: 0.3)
+plot · counts · rows against year
 
-  aesthetic   title   scale      values         shown as
-  fill        shop    category   north, south   orange, sky blue
+  axis   title           scale    limits               breaks
+  x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
+  y      rows            linear   -108.95 to 2287.95   0, 500, 1000, 1500, 2000
+
+  layer   mark   data     marks   settings
+      1   area   counts      12   fill steelblue, alpha 0.3, 1 area
+
+// An area for each category, each down to zero, one over another: the default of `position:` written out.
+> let parts = d.aggregate(rows = n(), by: [year, union])
+> parts.plot(x: year, y: rows, fill: union).area(position: overlay, alpha: 0.4)
+note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 5)
+plot · parts · rows against year
+
+  axis   title           scale    limits               breaks
+  x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
+  y      rows            linear   -73.5 to 1543.5      0, 500, 1000, 1500
+
+  aesthetic   title          scale      values    shown as
+  fill        Union member   category   no, yes   orange, sky blue
 
   layer   mark   data    marks   settings
-      1   area   shops       6   alpha 0.4, 2 areas
-> shops.plot(x: month, y: units, fill: shop).area(position: stack)
-plot · shops · units against month
+      1   area   parts      24   alpha 0.4, 2 areas
 
-  axis   title   scale    limits           breaks
-  x      month   linear   0.9 to 3.1       1, 1.5, 2, 2.5, 3
-  y      units   linear   -1.45 to 30.45   0, 5, 10, 15, 20, 25, 30
+// Stacked: the upper edge of the whole is the total of the year.
+> parts.plot(x: year, y: rows, fill: union).area(position: stack)
+plot · parts · rows against year
 
-  aesthetic   title   scale      values         shown as
-  fill        shop    category   north, south   orange, sky blue
+  axis   title           scale    limits               breaks
+  x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
+  y      rows            linear   -108.95 to 2287.95   0, 500, 1000, 1500, 2000
+
+  aesthetic   title          scale      values    shown as
+  fill        Union member   category   no, yes   orange, sky blue
 
   layer   mark   data    marks   settings
-      1   area   shops       6   alpha 0.6, position stack, 2 areas
+      1   area   parts      24   alpha 0.6, position stack, 2 areas
+
+// As shares of the total of each year, filled by a variable of the layer.
+> parts.plot(x: year, y: rows).area(fill: union, position: fill)
+plot · parts · rows against year
+
+  axis   title           scale    limits               breaks
+  x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
+  y      rows            linear   -0.05 to 1.05        0, 0.2, 0.4, 0.6, 0.8, 1
+
+  aesthetic   title          scale      values    shown as
+  fill        Union member   category   no, yes   orange, sky blue
+
+  layer   mark   data    marks   settings
+      1   area   parts      24   fill by union, alpha 0.6, position fill, 2 areas
+
+// Parted by `group:` without a colour.
+> parts.plot(x: year, y: rows).area(group: union, alpha: 0.3)
+plot · parts · rows against year
+
+  axis   title           scale    limits               breaks
+  x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
+  y      rows            linear   -73.5 to 1543.5      0, 500, 1000, 1500
+
+  layer   mark   data    marks   settings
+      1   area   parts      24   alpha 0.3, group by union, 2 areas
+
+// A frame and variables for the layer alone: the rows of the union members under the line of all.
+> let members = parts.where(union == 1)
+> counts.plot(x: year, y: rows).lines().area(data: members, x: year, y: rows)
+plot · counts · rows against year
+
+  axis   title           scale    limits               breaks
+  x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
+  y      rows            linear   -108.95 to 2287.95   0, 500, 1000, 1500, 2000
+
+  layer   mark    data      marks   settings
+      1   lines   counts       12   width 1, 1 line
+      2   area    members      12   x year, y rows, alpha 0.6, 1 area

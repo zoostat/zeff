@@ -138,7 +138,9 @@ Step 42a `[function]` (3 December 2026): the pages of `plot` (of a frame and of 
 
 Step 42b `[function]` (3 December 2026): the six pages of `histogram`, `boxplot` and `density` (each a layer of a plot and a shorthand of a frame) revised and struck; the list holds 21. The numbers the examples print agree with R's (`nclass.FD`, `nclass.scott`, `nclass.Sturges`, `boxplot.stats`, `bw.nrd0`). Two sentences about Stata's `kdensity` on the page of `density` were corrected from Stata's manual. The twelve layers left are taken in two parts, 42c and 42f.
 
-**Next.** Step 42c `[function]`: the pages of `points`, `lines`, `step`, `bars`, `area` and `ribbon`.
+Step 42c `[function]` (3 December 2026): the pages of `points`, `lines`, `step`, `bars`, `area` and `ribbon` revised and struck; the list holds 15. A false sentence of step 42a on the page of `line` is corrected: a row with no value of `y` breaks the line, it is not bridged.
+
+**Next.** Step 42f `[function]`: the pages of `text`, `tile`, `rug`, `hline`, `vline` and `errorbars`.
 
 **For the owner, from step 22a.** The look of a causal graph follows the mock-up you saw on 18 November: the exposure filled blue, the outcome filled dark, a latent variable a dashed ellipse. A diagram that fits the page is not enlarged to fill it. Both are yours to change.
 

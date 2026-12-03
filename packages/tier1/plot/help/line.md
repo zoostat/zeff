@@ -40,7 +40,7 @@ A `Plot`, the one its grammar form gives. It is drawn where it is printed and ma
 extended and exported.
 
 ## Missing values
-A row with `NA` in `x` or in `y` is left out, and the line joins the rows on either side of it; a note says how many rows were left out.
+A row with `NA` in `x` is left out. A row with `NA` in `y` is left out too, and the line is broken there: the rows on either side of it are not joined, so a gap in the data shows as a gap in the line. Notes under the plot count the rows left out and the breaks.
 
 ## Details
 One row for each `x`. A line reads well where each line has one row at each value of `x`.

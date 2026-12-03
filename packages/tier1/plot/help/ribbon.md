@@ -3,6 +3,12 @@
 ## Summary
 The band between two variables, filled
 
+## In brief
+- `p.ribbon(low: a, high: b)`: a layer with a band from `low:` to `high:` at each row, the rows joined in the order of `x`.
+- It shows a range about a line: a confidence interval, a spread, the quartiles about a median.
+- `low:` and `high:` are variables or expressions, as in `low: mean - 1.96 * se`.
+- One band is drawn for each group, parted by `group:` or by a variable shown by `fill:`.
+
 ## Description
 Adds a layer of bands to a plot: at each row the band reaches from `low:` to `high:`, and
 the rows are put in the order of `x` and joined as `lines` joins them. A band shows a range
@@ -43,6 +49,9 @@ it is `twoway rarea lower upper x, sort`.
 The `Plot` with the layer of bands on top. The plot given is not changed, so a plot bound to a
 name can be extended in more than one way.
 
+## Missing values
+A row with `NA` in `x` is left out. A row with `NA` in either edge is left out too, and the band is broken there: it ends at the row before and begins again at the row after. Notes under the plot count the rows left out and the breaks.
+
 ## Details
 The axis. The two edges are positions along `y`: the `y` axis is wide enough for both, and
 shares its scale with every other layer. Where the plot maps nothing to `y`, the axis takes
@@ -70,28 +79,102 @@ comes first. With nothing to take a fill from, a band is filled in the dark grey
 theme's marks, which an `alpha:` of 0.3 makes a light grey on a white page. The key of a
 legend is a patch of the fill, as see-through as the bands.
 
+## A common mistake
+Giving one edge. A band reaches from `low:` to `high:`, and both are needed:
+
+> dataset(wages).plot(x: year, y: wage).ribbon(low: wage - 1)
+error[Z0406]: `ribbon` needs `high`
+  = help: a band reaches from `low:` to `high:` at each row: name the two variables, as in `ribbon(low: lower, high: upper)`
+
+Name both edges, as in `ribbon(low: wage - 1, high: wage + 1)`.
+
+## Coming from R or Stata
+| p.ribbon(low: a, high: b) | geom_ribbon(aes(ymin = a, ymax = b)) | twoway rarea a b x, sort |
+| p.ribbon(low: m - 2 * s, high: m + 2 * s).lines() | geom_ribbon(aes(ymin = m - 2 * s, ymax = m + 2 * s)) + geom_line() | generate the edges, then twoway (rarea lo hi x, sort) (line m x, sort) |
+| p.ribbon(low: a, high: b, alpha: 0.5) | geom_ribbon(aes(ymin = a, ymax = b), alpha = 0.5) | twoway rarea a b x, sort fcolor(%50) |
+
+An edge here may be an expression, as in ggplot2. Stata's `rarea` takes two variables, so an
+edge that is computed is generated first.
+
+## Related tasks
+- To draw the line that the band is about, use `lines`.
+- To draw an interval at each of a few values, use `errorbars`.
+- To fill down to zero, use `area`.
+- To get the fitted line of a scatter plot with its band in one call, use `scatter`.
+- To compute a mean and its standard error by group, use `aggregate`.
+
 ## See also
 area, lines, plot
 
 ## Examples
-> let fit = frame(educ = [8, 12, 16], wage = [9.1, 13.6, 18.2], se = [0.6, 0.3, 0.7])
-> fit.plot(x: educ, y: wage).ribbon(low: wage - 2 * se, high: wage + 2 * se).lines()
-plot · fit · wage against educ
+// The mean wage of each year with its 95% interval: the band is under the line added after it.
+> let d = dataset(wages)
+> let t = d.aggregate(mean = mean(wage), se = sd(wage) / sqrt(n() - n_missing(wage)), by: year)
+> t.plot(x: year, y: mean).ribbon(low: mean - 1.96 * se, high: mean + 1.96 * se).lines()
+warning[W0201]: 211 rows with NA in wage were skipped (line 2)
+note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 2)
+plot · t · mean against year
 
-  axis   title   scale    limits            breaks
-  x      educ    linear   7.6 to 16.4       8, 10, 12, 14, 16
-  y      wage    linear   7.315 to 20.185   8, 10, 12, 14, 16, 18, 20
-
-  layer   mark     data   marks   settings
-      1   ribbon   fit        3   low wage - 2 * se, high wage + 2 * se, alpha 0.3, 1 band
-      2   lines    fit        3   width 1, 1 line
-> fit.plot(x: educ, y: wage).ribbon(low: wage - se, high: wage + se, fill: "steelblue").points()
-plot · fit · wage against educ
-
-  axis   title   scale    limits          breaks
-  x      educ    linear   7.6 to 16.4     8, 10, 12, 14, 16
-  y      wage    linear   7.98 to 19.42   8, 10, 12, 14, 16, 18
+  axis   title           scale    limits               breaks
+  x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
+  y      mean            linear   20.8152 to 34.383    22, 24, 26, 28, 30, 32, 34
 
   layer   mark     data   marks   settings
-      1   ribbon   fit        3   low wage - se, high wage + se, fill steelblue, alpha 0.3, 1 band
-      2   points   fit        3   size 4.5, alpha 1
+      1   ribbon   t         12   low mean - 1.96 * se, high mean + 1.96 * se, alpha 0.3, 1 band
+      2   lines    t         12   width 1, 1 line
+
+// One standard error to either side, in a colour and less translucent.
+> t.plot(x: year, y: mean).ribbon(low: mean - se, high: mean + se, fill: "steelblue", alpha: 0.5).points()
+plot · t · mean against year
+
+  axis   title           scale    limits               breaks
+  x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
+  y      mean            linear   21.3559 to 33.6782   22, 24, 26, 28, 30, 32
+
+  layer   mark     data   marks   settings
+      1   ribbon   t         12   low mean - se, high mean + se, fill steelblue, alpha 0.5, 1 band
+      2   points   t         12   size 4.5, alpha 1
+
+// A band for each category, in its colour.
+> let tu = d.aggregate(mean = mean(wage), se = sd(wage) / sqrt(n() - n_missing(wage)), by: [year, union])
+> tu.plot(x: year, y: mean, color: union).ribbon(low: mean - 1.96 * se, high: mean + 1.96 * se, fill: union).lines()
+warning[W0201]: 211 rows with NA in wage were skipped (line 5)
+note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 5)
+plot · tu · mean against year
+
+  axis   title           scale    limits               breaks
+  x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
+  y      mean            linear   19.7358 to 39.8623   20, 25, 30, 35
+
+  aesthetic   title          scale      values    shown as
+  color       Union member   category   no, yes   orange, sky blue
+  fill        Union member   category   no, yes   orange, sky blue
+
+  layer   mark     data   marks   settings
+      1   ribbon   tu        24   low mean - 1.96 * se, high mean + 1.96 * se, fill by union, alpha 0.3, 2 bands
+      2   lines    tu        24   width 1, 2 lines
+
+// Parted by `group:` without a colour.
+> tu.plot(x: year, y: mean).ribbon(low: mean - 1.96 * se, high: mean + 1.96 * se, group: union).lines(group: union)
+plot · tu · mean against year
+
+  axis   title           scale    limits               breaks
+  x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
+  y      mean            linear   19.7358 to 39.8623   20, 25, 30, 35
+
+  layer   mark     data   marks   settings
+      1   ribbon   tu        24   low mean - 1.96 * se, high mean + 1.96 * se, alpha 0.3, group by union, 2 bands
+      2   lines    tu        24   width 1, group by union, 2 lines
+
+// A frame and an `x:` for the layer alone: the band of the union members about the line of all.
+> let members = tu.where(union == 1)
+> t.plot(x: year, y: mean).lines().ribbon(data: members, x: year, low: mean - se, high: mean + se)
+plot · t · mean against year
+
+  axis   title           scale    limits               breaks
+  x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
+  y      mean            linear   21.6565 to 38.4601   25, 30, 35
+
+  layer   mark     data      marks   settings
+      1   lines    t            12   width 1, 1 line
+      2   ribbon   members      12   x year, low mean - se, high mean + se, alpha 0.3, 1 band

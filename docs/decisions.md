@@ -8955,3 +8955,15 @@ Both were found while functions were being written in Zeff, recorded in the regi
 **Split.** The twelve layers left are too many for one step (about seventy options to show by name): `points`, `lines`, `step`, `bars`, `area` and `ribbon` are 42c, and `text`, `tile`, `rug`, `hline`, `vline` and `errorbars` are 42f, taken straight after 42c.
 
 **Reason.** Open decision #103; the checklist of 0.10.0, block H.
+
+## 3 December 2026: release 0.10.0, step 42c — the pages of `points`, `lines`, `step`, `bars`, `area` and `ribbon`
+
+**What was done.** The six pages brought to the contract of 0.8.0 and struck; the list holds 15. The examples of `points` are the fifteen statements the page had, in ten captioned examples, with two added for a layer's own `x:`, `shape:` and `color:`. The others are on the shipped wages summarised by `aggregate` (the mean wage of each year with its standard error, the rows of each year and of each industry), every option written by name, with the page's own small frames kept where they teach best: the rate that holds for `step`, the gap for `lines`. The specifications are in `~/dev/handbook/help-revision-tools/pages_y.py`.
+
+**Held to R.** The summaries the figures draw were computed in R 4.6.0 on the same file: the mean wage and its standard error in 2010, 2015 and 2021 (22.4202825 and 0.504284578; 27.0115939 and 0.291867890; 32.4430303 and 0.675108689), the rows of each year (537, 2179, 563), of each industry in 2019 and of union membership (1042 and 476). All agree to the eight figures compared.
+
+**A false sentence of step 42a, corrected.** The page of `line` said that where a row has no value the line joins the rows on either side. It does not: a row with `NA` in `y` breaks the line, and a note counts the breaks, as the page of `lines` has always said. Found while writing the section on missing values of `lines`; the sentence on the page of `line` now says what the engine does.
+
+**A name that hides a function.** An example that bound a frame to `n` drew the warning W0101 (`n` hides the function `n`), and the examples test showed it under the page's common mistake and not under the example. The frames are named `counts` and `parts`. That the test places such a warning with the mistake is one more thing for step 43.
+
+**Reason.** Open decision #103; the checklist of 0.10.0, block H.

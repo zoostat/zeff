@@ -3,6 +3,12 @@
 ## Summary
 Points, one for each row
 
+## In brief
+- `p.points()`: a layer with a point for each row, at its `x` and its `y`.
+- `alpha:` makes the points translucent and `jitter:` moves each a little at random, for rows that fall on one another.
+- `size:`, `shape:` and `color:` are set for the layer, or taken from the plot.
+- `data:`, `x:` and `y:` give the layer rows or variables of its own.
+
 ## Description
 Adds a layer of points to a plot, one point for each row at its `x` and its `y`: a scatter
 plot. `w.plot(x: educ, y: wage).points()` draws wage against education, and
@@ -60,6 +66,9 @@ variables on one plot are `twoway (scatter wage educ) (scatter fitted educ)`.
 The `Plot` with the layer of points on top. The plot given is not changed, so a plot bound to a
 name can be extended in more than one way.
 
+## Missing values
+A row with `NA` in `x` or in `y` is not drawn, and a note under the plot says how many. A row with `NA` in a variable shown as categories is drawn in the grey of the category `NA`; a row with `NA` in a variable shown on a continuous scale is not drawn.
+
 ## Details
 Rows not drawn. A row with `NA` in `x` or `y` is not drawn, and a note counts such rows; a row
 with an infinite value is counted in a note of its own. A plot carries each note once: a later
@@ -109,6 +118,34 @@ With j below 0.5 the clouds around two neighbouring values do not overlap. The l
 axes are taken after the points have moved, so every point lies within them. When no `seed` was
 set, a note gives the seed chosen for the run.
 
+## A common mistake
+Writing a colour without quotation marks. A bare word is the name of a variable:
+
+> dataset(wages).plot(x: educ, y: wage).points(color: firebrick)
+error[Z0101]: no variable `firebrick` in `wages`
+  = help: the variables of `wages` are: worker, year, wage, educ, exper, age, hours, union and 3 more
+
+Write `color: "firebrick"`. A bare name, as in `color: union`, colours the points by that variable.
+
+## Coming from R or Stata
+| p.points() | geom_point() | scatter y x |
+| p.points(alpha: 0.3, jitter: 0.4) | geom_jitter(alpha = 0.3) | scatter y x, jitter(2) mcolor(%30) |
+| p.points(size: 8, shape: "cross", color: "firebrick") | geom_point(size = 3, shape = 4, colour = "firebrick") | scatter y x, msize(large) msymbol(X) mcolor(red) |
+| p.points(y: fitted) | geom_point(aes(y = fitted)) | twoway (scatter y x) (scatter fitted x) |
+| p.points(data: top) | geom_point(data = top) | twoway (scatter y x) (scatter y x if top == 1) |
+
+The three measure differently. A size here is a diameter in points of 1/72 inch; in ggplot2
+it is in millimetres, and in Stata a word or a share of the plot. The jitter here is a share
+of the smallest gap between two values of the axis; in ggplot2 it is a width in the units of
+the axis, and in Stata a percentage of the size of the plot.
+
+## Related tasks
+- To draw a scatter plot in one call, with a fitted line if asked, use `scatter`.
+- To join the rows by a line, use `lines`.
+- To write a name beside a point, use `text`.
+- To have the same jitter in every run, use `seed`.
+- To choose the colours or the range of the sizes, use `scale`.
+
 ## References
 chambers1983
 cleveland1993
@@ -117,7 +154,7 @@ cleveland1993
 plot, seed
 
 ## Examples
-> seed(20261111)
+// A point for each row: the wage against the years of schooling.
 > let w = dataset(wages)
 > w.plot(x: educ, y: wage).points()
 plot · w · wage against educ
@@ -128,7 +165,10 @@ plot · w · wage against educ
 
   layer   mark     data    marks   settings
       1   points   w      18,201   size 4.5, alpha 1
-note: 211 rows with NA in educ or wage dropped (line 3)
+note: 211 rows with NA in educ or wage dropped (line 2)
+
+// Translucent and jittered, so that the many rows at one number of years are told apart. The seed makes the moves the same in every run.
+> seed(20261111)
 > w.plot(x: educ, y: wage).points(alpha: 0.3, jitter: 0.4)
 plot · w · wage against educ
 
@@ -139,9 +179,11 @@ plot · w · wage against educ
   layer   mark     data    marks   settings
       1   points   w      18,201   size 4.5, alpha 0.3, jitter 0.4
 note: 211 rows with NA in educ or wage dropped (line 4)
+
+// A second layer with a frame of its own: the highest wages, larger, over all the rows.
 > let top = w.where(wage > 100)
-note: 211 rows dropped where `wage > 100` was NA; `w.where(is_missing(wage))` lists them (line 5)
 > w.plot(x: educ, y: wage).points(alpha: 0.3).points(data: top, size: 8)
+note: 211 rows dropped where `wage > 100` was NA; `w.where(is_missing(wage))` lists them (line 5)
 plot · w · wage against educ
 
   axis   title                scale    limits              breaks
@@ -152,6 +194,8 @@ plot · w · wage against educ
       1   points   w      18,201   size 4.5, alpha 0.3
       2   points   top        26   size 8, alpha 1
 note: 211 rows with NA in educ or wage dropped (line 6)
+
+// A row with `NA` in `x` or in `y` is not drawn, and a note counts it.
 > let d = frame(dose = [1, 2, 3, 4, NA], response = [2.1, 3.9, 6.2, 7.8, 9.0])
 > d.plot(x: dose, y: response).points()
 plot · d · response against dose
@@ -163,6 +207,8 @@ plot · d · response against dose
   layer   mark     data   marks   settings
       1   points   d          4   size 4.5, alpha 1
 note: 1 row with NA in dose or response dropped (line 8)
+
+// The layer's own frame is read through the mappings of the plot: here through an expression.
 > w.plot(x: educ, y: log(wage)).points(alpha: 0.3).points(data: top, size: 8)
 plot · w · log(wage) against educ
 
@@ -174,6 +220,8 @@ plot · w · log(wage) against educ
       1   points   w      18,201   size 4.5, alpha 0.3
       2   points   top        26   size 8, alpha 1
 note: 211 rows with NA in educ or log(wage) dropped (line 9)
+
+// And through its colour: the larger points take the colours of their categories.
 > w.plot(x: educ, y: wage, color: union).points(alpha: 0.3).points(data: top, size: 8)
 plot · w · wage against educ
 
@@ -188,6 +236,8 @@ plot · w · wage against educ
       1   points   w      18,201   size 4.5, alpha 0.3
       2   points   top        26   size 8, alpha 1
 note: 211 rows with NA in educ or wage dropped (line 10)
+
+// A layer with a frame of its own and no other layer: the axes are those of its rows.
 > w.plot(x: educ, y: wage, color: female).points(data: top)
 plot · w · wage against educ
 
@@ -200,6 +250,8 @@ plot · w · wage against educ
 
   layer   mark     data   marks   settings
       1   points   top       26   size 4.5, alpha 1
+
+// Size and shape mapped on the plot. A `size:` of the layer comes before the plot's; the shape is still by the variable.
 > w.plot(x: educ, y: wage, size: hours, shape: union).points(alpha: 0.2).points(data: top, size: 8)
 plot · w · wage against educ
 
@@ -215,6 +267,8 @@ plot · w · wage against educ
       1   points   w      18,167   size by hours, shape by union, alpha 0.2
       2   points   top        26   size 8, shape by union, alpha 1
 note: 245 rows with NA in educ, wage or hours dropped (line 12)
+
+// Size by a variable, read in the layer's own frame.
 > w.plot(x: educ, y: wage, size: hours).points(data: top)
 plot · w · wage against educ
 
@@ -227,6 +281,8 @@ plot · w · wage against educ
 
   layer   mark     data   marks   settings
       1   points   top       26   size by hours, alpha 1
+
+// A layer's own `y:`: a second variable on the same axes, in a colour and a size of its own.
 > let f = w.where(year == 2010).add(fitted = 3 + 2 * educ)
 > f.plot(x: educ, y: wage).points(alpha: 0.4).points(y: fitted, color: "firebrick", size: 3)
 plot · f · wage against educ
@@ -239,3 +295,30 @@ plot · f · wage against educ
       1   points   f        531   size 4.5, alpha 0.4
       2   points   f        537   y fitted, color firebrick, size 3, alpha 1
 note: 6 rows with NA in educ or wage dropped (line 15)
+
+// A layer's own `x:`, and one shape for every point of the layer.
+> w.plot(y: wage).points(x: educ, shape: "square_open", alpha: 0.3)
+plot · w · wage against educ
+
+  axis   title                scale    limits              breaks
+  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   -3.913 to 159.833   0, 50, 100, 150
+
+  layer   mark     data    marks   settings
+      1   points   w      18,201   x educ, size 4.5, shape square_open, alpha 0.3
+note: 211 rows with NA in educ or wage dropped (line 16)
+
+// Colour by a variable for this layer alone.
+> w.plot(x: educ, y: wage).points(color: union, alpha: 0.5)
+plot · w · wage against educ
+
+  axis   title                scale    limits              breaks
+  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   -3.913 to 159.833   0, 50, 100, 150
+
+  aesthetic   title          scale      values    shown as
+  color       Union member   category   no, yes   orange, sky blue
+
+  layer   mark     data    marks   settings
+      1   points   w      18,201   color by union, size 4.5, alpha 0.5
+note: 211 rows with NA in educ or wage dropped (line 17)

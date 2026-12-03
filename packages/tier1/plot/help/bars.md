@@ -3,6 +3,12 @@
 ## Summary
 A bar from zero at each value of x: as high as y, or as the count of rows
 
+## In brief
+- `p.bars()`: a layer with a bar from zero at each value of `x`.
+- Where `y` is mapped a bar is as high as the `y` of its row; where it is not, as high as the number of rows.
+- `fill:` colours the bars by a variable, and `position:` says whether the bars at one `x` are stacked, set side by side or shown as shares.
+- `width:` and `alpha:` say how wide and how solid a bar is.
+
 ## Description
 Adds a layer of bars to a plot. A bar stands at a value of `x` and reaches from zero to an
 amount, so the eye compares the lengths of the bars: a bar chart shows how much, or how many,
@@ -49,6 +55,9 @@ with the same three positions. In Stata it is `graph bar (asis) y, over(x)` for 
 The `Plot` with the layer of bars on top. The plot given is not changed, so a plot bound to a
 name can be extended in more than one way.
 
+## Missing values
+A row with `NA` in `x`, or in `y` where it is mapped, has no bar and is not counted, and a note under the plot says how many. A row with `NA` in the variable of `fill:` or of `group:` belongs to a group of its own, which comes last.
+
 ## Details
 Zero. A bar starts at zero, always, because its length is what is read: a bar that starts
 elsewhere shows a difference as if it were a ratio. The `y` axis of a plot with bars therefore
@@ -87,38 +96,179 @@ a ramp, fills nothing, since a bar has one fill. `fill:` on the plot or on the l
 first. With nothing to take a fill from, a bar is filled in the dark grey of the theme's
 marks. A bar has no outline. The key of a legend is a patch of the fill.
 
+## A common mistake
+Giving a width in the units of the page. The width of a bar is a share of the gap between two values of `x`:
+
+> dataset(wages).plot(x: industry).bars(width: 2)
+error[Z0401]: `width:` of `bars` is the width of a bar as a share of the gap between two values of `x`, above 0 and at most 1, but this is 2
+  = help: write 1 for bars that touch, or a share such as 0.5 for bars half as wide as the gap; without `width:` a bar is 0.9 of the gap
+
+Write a share, as in `width: 0.5`; bars that touch are `width: 1`.
+
+## Coming from R or Stata
+| d.plot(x: g).bars() | ggplot(d, aes(g)) + geom_bar() | graph bar (count), over(g) |
+| d.plot(x: g, y: v).bars() | ggplot(d, aes(g, v)) + geom_col() | graph bar (asis) v, over(g) |
+| d.plot(x: g, fill: h).bars(position: stack) | ggplot(d, aes(g, fill = h)) + geom_bar() | graph bar (count), over(h) over(g) asyvars stack |
+| d.plot(x: g, fill: h).bars(position: dodge) | ggplot(d, aes(g, fill = h)) + geom_bar(position = "dodge") | graph bar (count), over(h) over(g) asyvars |
+| d.plot(x: g, fill: h).bars(position: fill) | ggplot(d, aes(g, fill = h)) + geom_bar(position = "fill") | graph bar (count), over(h) over(g) asyvars stack percentages |
+
+ggplot2 has two layers, `geom_bar` for counts and `geom_col` for values; here one layer does
+both, by whether `y` is mapped. Stata's `graph bar` computes a mean unless told otherwise;
+here a summary is computed first, with `aggregate`.
+
+## Related tasks
+- To draw the counts of a category in one call, use `bar`.
+- To compute the means or the totals that the bars show, use `aggregate`.
+- To count a number in bins along an axis, use `histogram`.
+- To add an interval to each bar, use `errorbars`.
+- To lay the bars along the page, use `coord`.
+
 ## See also
 plot, area, points, aggregate
 
 ## Examples
-> let sales = frame(shop = ["north", "south", "east", "north", "south"], units = [12, 18, 15, 7, 9], kind = ["s", "s", "s", "l", "l"])
-> sales.plot(x: shop).bars()
-plot · sales · shop
+// Counts: nothing is mapped to `y`, so a bar is as high as the number of rows of its industry.
+> let w = dataset(wages).where(year == 2019)
+> w.plot(x: industry).bars()
+plot · w · industry
 
-  axis   title   scale      limits        breaks
-  x      shop    category   0.4 to 3.6    east, north, south
-  y      count   linear     -0.1 to 2.1   0, 0.5, 1, 1.5, 2
+  axis   title      scale      limits           breaks
+  x      Industry   category   0.4 to 12.6      Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
+  y      count      linear     -11.8 to 247.8   0, 50, 100, 150, 200
+
+  layer   mark   data   marks   settings
+      1   bars   w         12   width 0.9, alpha 1
+
+// Values: a mean computed first, and a bar as high as it.
+> let m = w.aggregate(wage = mean(wage), by: industry)
+> m.plot(x: industry, y: wage).bars()
+warning[W0201]: 26 rows with NA in wage were skipped (line 3)
+note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 3)
+plot · m · wage against industry
+
+  axis   title      scale      limits
+  x      Industry   category   0.4 to 12.6
+  y      wage       linear     -1.72914 to 36.3119
+
+  breaks
+  Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
+  0, 10, 20, 30
+
+  layer   mark   data   marks   settings
+      1   bars   m         12   width 0.9, alpha 1
+
+// Along the page, which gives the names of the industries their room.
+> m.plot(x: industry, y: wage).bars().coord(flip)
+plot · m · wage against industry
+
+  axis   title      scale      limits
+  x      Industry   category   0.4 to 12.6
+  y      wage       linear     -1.72914 to 36.3119
+
+  breaks
+  Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
+  0, 10, 20, 30
+
+  layer   mark   data   marks   settings
+      1   bars   m         12   width 0.9, alpha 1
+
+coordinates: flipped, `x` up the side and `y` along the foot
+
+// Filled by a variable of the layer: the bars of one industry are stacked, which is the default written out.
+> w.plot(x: industry).bars(fill: union, position: stack)
+plot · w · industry
+
+  axis   title      scale      limits           breaks
+  x      Industry   category   0.4 to 12.6      Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
+  y      count      linear     -11.8 to 247.8   0, 50, 100, 150, 200
+
+  aesthetic   title          scale      values    shown as
+  fill        Union member   category   no, yes   orange, sky blue
+
+  layer   mark   data   marks   settings
+      1   bars   w         24   fill by union, width 0.9, alpha 1
+
+// Side by side.
+> w.plot(x: industry, fill: union).bars(position: dodge)
+plot · w · industry
+
+  axis   title      scale      limits
+  x      Industry   category   0.4 to 12.6
+  y      count      linear     -9.75 to 204.75
+
+  breaks
+  Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
+  0, 50, 100, 150, 200
+
+  aesthetic   title          scale      values    shown as
+  fill        Union member   category   no, yes   orange, sky blue
+
+  layer   mark   data   marks   settings
+      1   bars   w         24   width 0.9, position dodge, alpha 1
+
+// As shares of the rows of each industry.
+> w.plot(x: industry, fill: union).bars(position: fill)
+plot · w · industry
+
+  axis   title      scale      limits          breaks
+  x      Industry   category   0.4 to 12.6     Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
+  y      count      linear     -0.05 to 1.05   0, 0.2, 0.4, 0.6, 0.8, 1
+
+  aesthetic   title          scale      values    shown as
+  fill        Union member   category   no, yes   orange, sky blue
+
+  layer   mark   data   marks   settings
+      1   bars   w         24   width 0.9, position fill, alpha 1
+
+// One colour for every bar, narrower and translucent.
+> w.plot(x: industry).bars(fill: "steelblue", width: 0.6, alpha: 0.7)
+plot · w · industry
+
+  axis   title      scale      limits           breaks
+  x      Industry   category   0.4 to 12.6      Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
+  y      count      linear     -11.8 to 247.8   0, 50, 100, 150, 200
+
+  layer   mark   data   marks   settings
+      1   bars   w         12   fill steelblue, width 0.6, alpha 0.7
+
+// Parted by `group:` without a colour.
+> w.plot(x: industry).bars(group: union, position: dodge)
+plot · w · industry
+
+  axis   title      scale      limits
+  x      Industry   category   0.4 to 12.6
+  y      count      linear     -9.75 to 204.75
+
+  breaks
+  Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
+  0, 50, 100, 150, 200
+
+  layer   mark   data   marks   settings
+      1   bars   w         24   width 0.9, position dodge, alpha 1, group by union
+
+// A frame and an `x:` for the layer alone: the rows of the women.
+> let women = w.where(female == 1)
+> w.plot(x: industry).bars(data: women, x: industry)
+plot · w · industry
+
+  axis   title      scale      limits          breaks
+  x      Industry   category   0.4 to 12.6     Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
+  y      count      linear     -6.4 to 134.4   0, 20, 40, 60, 80, 100, 120
 
   layer   mark   data    marks   settings
-      1   bars   sales       3   width 0.9, alpha 1
-> sales.plot(x: shop, y: units).bars()
-plot · sales · units against shop
+      1   bars   women      12   x industry, width 0.9, alpha 1
 
-  axis   title   scale      limits           breaks
-  x      shop    category   0.4 to 3.6       east, north, south
-  y      units   linear     -1.35 to 28.35   0, 5, 10, 15, 20, 25
+// A layer's own `y:`, on a plot that maps `x` alone.
+> m.plot(x: industry).bars(y: wage)
+plot · m · wage against industry
 
-  layer   mark   data    marks   settings
-      1   bars   sales       5   width 0.9, alpha 1
-> sales.plot(x: shop, y: units, fill: kind).bars(position: dodge)
-plot · sales · units against shop
+  axis   title      scale      limits
+  x      Industry   category   0.4 to 12.6
+  y      wage       linear     -1.72914 to 36.3119
 
-  axis   title   scale      limits         breaks
-  x      shop    category   0.4 to 3.6     east, north, south
-  y      units   linear     -0.9 to 18.9   0, 5, 10, 15
+  breaks
+  Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
+  0, 10, 20, 30
 
-  aesthetic   title   scale      values   shown as
-  fill        kind    category   l, s     orange, sky blue
-
-  layer   mark   data    marks   settings
-      1   bars   sales       5   width 0.9, position dodge, alpha 1
+  layer   mark   data   marks   settings
+      1   bars   m         12   y wage, width 0.9, alpha 1
