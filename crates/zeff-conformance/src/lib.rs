@@ -3317,6 +3317,25 @@ fn plot_cases() -> Vec<Line> {
             .unwrap_or_default();
         fills.push(bytes(&format!("plots/results/{name}"), &data));
     }
+    // The residual plots of a fit (release 0.10.0, step 34): the three panels of a weighted
+    // regression, its scale–location plot and the histogram of its residuals; for a model
+    // of a 0/1 outcome the binned residuals and the Q–Q plot of the Pearson residuals; what
+    // the script prints, the three panels in the three formats and the two others as figures.
+    let script = "let w = dataset(wages).where(year == 2015)\nlet m = w.reg(log(wage) ~ educ + exper, weights: hours)\nlet a = m.residual_plot()\na\nm.residual_plot(kind: scale_location)\nm.residual_plot(kind: histogram, bins: 25)\nlet g = w.glm(union ~ educ + exper + female, family: binomial)\nlet b = g.residual_plot(kind: binned, bins: 30)\nb\nlet q = g.residual_plot(kind: qq, type: pearson)\nq\nexport(a, \"residuals.svg\")\nexport(a, \"residuals.pdf\")\nexport(a, \"residuals.png\")\nexport(b, \"binned.svg\")\nexport(q, \"residuals_qq.svg\")\n";
+    let residuals = run_script(&fs, &project, "scripts/main.zeff", script);
+    fills.push(text("plots/residuals/stdout", &residuals.output.stdout));
+    fills.push(text("plots/residuals/stderr", &residuals.output.stderr));
+    for name in [
+        "residuals.svg",
+        "residuals.pdf",
+        "residuals.png",
+        "binned.svg",
+        "residuals_qq.svg",
+    ] {
+        let data = zeff_engine::fs::FileSystem::read(&fs, Path::new(&format!("/g/output/{name}")))
+            .unwrap_or_default();
+        fills.push(bytes(&format!("plots/residuals/{name}"), &data));
+    }
     // The eight shorthands (step 29): each of the plots of a frame written in one call, on
     // the hourly wages of 2015; what the script prints, and each as a figure, the scatter
     // with its fitted line in the three formats.

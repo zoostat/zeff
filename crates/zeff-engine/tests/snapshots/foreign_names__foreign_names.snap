@@ -23,12 +23,14 @@ R      as.Date                date
 R      as.POSIXct             datetime
 R      barplot                bar
 R      bartlett.test          variance_test
+R      binnedplot             residual_plot
 R      breaks_extended        scale_x
 R      cairo_ps               export
 Stata  capture                attempt
 Stata  carryforward           fill_missing
 R      ceiling                ceil
 Stata  centile                quantile
+R      check_model            residual_plot
 Stata  chi2                   chi2_test
 R      chisq.test             chi2_test
 R      citation               cite
@@ -150,6 +152,7 @@ R      pivot_longer           to_long
 R      pivot_wider            to_wide
 R      plogis                 inv_logit
 R      plot.TukeyHSD          plot
+R      plot.lm                residual_plot
 R      pmax                   max
 R      pmin                   min
 R      position_fill          area

@@ -33,6 +33,7 @@ pub mod pdf;
 pub mod placed;
 pub mod png;
 pub mod raster;
+pub mod residuals;
 pub mod scale;
 pub mod scales;
 pub mod scene;
@@ -1207,6 +1208,32 @@ pub fn functions() -> Vec<Function> {
                 accuracy: None,
             },
             body: fits::coef_plot,
+        },
+        Function {
+            spec: FunctionSpec {
+                name: "residual_plot",
+                package: "plot",
+                method: true,
+                params: vec![
+                    ParamSpec::required("fit", "RegFit | GlmFit"),
+                    ParamSpec::option_with_default(
+                        "kind",
+                        "all | fitted | qq | scale_location | histogram | binned",
+                        "all",
+                    ),
+                    ParamSpec::option("bins", "Int"),
+                    ParamSpec::option("type", "response | pearson | deviance | working"),
+                ],
+                rest: None,
+                returns: "Plot",
+                diagnostics: vec![DiagnosticDecl::new(
+                    "Z0401",
+                    "the receiver is no fitted model; `kind: binned` on a fit that is not of a 0/1 outcome; `bins:` below 2, above the number of rows, or with a kind that has no bins; `type:` on a fit by least squares",
+                )],
+                help: include_str!("../help/residual_plot.md"),
+                accuracy: None,
+            },
+            body: residuals::residual_plot,
         },
         Function {
             spec: FunctionSpec {

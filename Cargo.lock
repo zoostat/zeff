@@ -2655,6 +2655,7 @@ dependencies = [
  "zeff-hash",
  "zeff-numeric",
  "zeff-registry",
+ "zeff-results",
  "zeff-stats",
  "zeff-testkit",
  "zeff-text",

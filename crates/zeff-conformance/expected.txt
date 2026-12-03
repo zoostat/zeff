@@ -562,6 +562,13 @@ plots/results/coef.svg 07659b3f1b0ab911
 plots/results/coef.pdf 961bb0b1d00efc83
 plots/results/coef.png 679c02a3b7d7ba33
 plots/results/event.svg 70506591522eb111
+plots/residuals/stdout 5e20c5fced98df29
+plots/residuals/stderr cbf29ce484222325
+plots/residuals/residuals.svg 90a2d723928d34ac
+plots/residuals/residuals.pdf 1bf9d0e6f9ec614c
+plots/residuals/residuals.png 864a6a38e31e776a
+plots/residuals/binned.svg de8db187e3554dec
+plots/residuals/residuals_qq.svg 3edee0b8b7ccde58
 plots/shorthands/stdout dc7dc5a33a6cbf6e
 plots/shorthands/stderr f7acdc7a2dfa6c75
 plots/shorthands/histogram.svg 28af1990765ee9b1

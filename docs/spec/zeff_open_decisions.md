@@ -334,6 +334,7 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 305 | Suggested kinds: a variable's statistical kind read from its values, never applied unseen | Decided, as the mockup draws it: the Variables view of #266 shows a suggested kind (yes / no, category, a code, the unit and time of a panel, dates held as text) with its reason and the statement that makes it so, written into the script only when accepted; measurements get none; the same reading as an engine function, `data.suggest_kinds()`, which prints and changes nothing | decided 3 December 2026 by the owner, after the mockup ("Record and pass on"); the view at Zemp Lite 0.4, `suggest_kinds` at Zeff 0.11.0 |
 | 306 | Zemp Lite's Data place: the shares of a variable of two values or with value labels | Decided: for such a variable the line under the table and the card give each value's share, by its label where it has one (`male 51.7% · female 48.3% · no NA`), in place of mean, sd, min, median and max; at most three values on the line, then "and N more"; the figures the engine's `tabulate` | decided 3 December 2026 by the owner ("Record both as recommended"); Zemp Lite 0.4, with #266 |
 | 307 | `summary()`: the minimum and maximum of a whole-number variable printed as whole numbers | Recommended A: in the table of `data.summary`, the min and max of an Int variable (and any quantile of it that is a whole number) printed without decimals, `8` and `20` for `educ` in place of `8.000` and `20.000`, as R's `summary()` and Stata's `summarize` print them; the numbers aligned on their units; every other column unchanged. B: as now, one count of decimals for each column | open; raised 3 December 2026 from Zemp Lite's Data place; due 0.11.0 |
+| 308 | `residual_plot`: one kind of residual in every panel of a `glm`, the band of the Q–Q plot, bins and weights in the binned form, a fit by `ivreg` | Recommended A for each: every panel of a `glm` draws the one kind `type:` names, the deviance residual by default (R draws Pearson, deviance and Pearson in its three); the Q–Q band is the pointwise 95% band of `car::qqPlot`; rows of one fitted probability share a bin, so there may be fewer bins than asked for; under frequency weights every plot draws a row as the observations it stands for, and under sampling weights a row counts in its bin as its weight; a fit by `ivreg` is refused until its standardized residuals have a reference | open; raised 3 December 2026 at step 34 of 0.10.0; taken as recommended under the standing instruction, the owner's to overturn; deadline 0.10.0 |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -5941,6 +5942,48 @@ Raised on 3 December 2026 from the same reading as #306. The table of `data.summ
 *Option B.* As now: one count of decimals for each column, the simplest rule, and the one the other tables of estimates keep.
 
 *Where and when.* Zeff 0.11.0: the printing rule of section 3.8 of the Language Reference for a table of summaries, amended at the step and logged; `summary`'s help page and its examples. Zemp Lite's Data place, which reads its figures from the engine, follows when it carries that engine.
+
+### 308. `residual_plot`: what its panels draw where the decision of #218 is silent
+
+Raised on 3 December 2026 at step 34 of release 0.10.0. Open decision #218 (option A, the owner's) brought `fit.residual_plot(kind:)` to this release for `reg` and `glm`, "a `glm` fit drawing its deviance residuals unless `type:` says otherwise". Building it met five questions that are statistical definitions and not engineering, each taken as recommended under the standing instruction and the owner's to overturn.
+
+*1. The residual of a `glm` in each panel.* The checklist said the default follows R's `plot` of a `glm`. Read in R 4.6.0 itself, `plot.lm` draws three different things for a `glm`: the Pearson residuals against the linear predictor, the standardized deviance residuals in the Q–Q plot, and the standardized Pearson residuals in the scale–location plot.
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. **One kind in every panel**, the one `type:` names, the deviance residual without it; the standardized residual is that kind over √(1 − h) | What #218 decided; one sentence says what the figure shows; either of R's kinds is one option away | The three panels together are not R's figure for a `glm`: its first and third panels need `type: pearson` |
+| B. R's mixture, with `type:` changing the first panel alone | The figure an R user has seen | Three kinds of residual in one figure, which the page would have to explain panel by panel |
+
+*2. The band of the Q–Q plot.* The catalogue's row says "Q–Q with a band" and names no band.
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. **The pointwise band at the 95% level** about the line through the quartiles: the line more or less 1.96 (slope / φ(z)) √(p (1 − p) / n), the envelope of `car::qqPlot` and the pointwise band of `qqplotr`, which `performance::check_model` draws | A formula with a reference, the same in two R packages | Pointwise: twenty points in a thousand leave it by chance, and the page says so |
+| B. A simultaneous band (Kolmogorov–Smirnov, or by simulation) | One statement about the whole sample | Wide in the tails by construction, or dependent on random numbers |
+
+*3. Rows that share a fitted probability, in the binned form.* `arm::binnedplot` parts the rows at the values at the ranks ⌊n k / K⌋ and stops with an error when two of those values are equal.
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. **Rows of one fitted probability share a bin**; values that fall together are taken once, so there are fewer bins than asked for | The bins do not depend on the order of the rows; agrees with `arm` wherever `arm` answers | Bins of unequal size where a model has few distinct fitted values |
+| B. Part the rows by their order, ties broken by the row number | Bins of equal size always | Two orderings of one data set give two figures |
+
+*4. Weights.* R's `plot.lm` treats every weight as a precision weight, and `arm::binnedplot` knows no weights.
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. **A frequency weight is so many observations, in every plot**: a row of weight three is drawn as three points, each with the residual of one observation and the leverage h / 3, as `influence` has them and as R gives on the rows written out as many times; up to five million observations, beyond which the plots that draw each observation refuse and the binned form still draws. **Under sampling weights** the residuals are weighted as R's are, and in the binned form a row counts as its weight scaled so that the weights sum to the rows, the means weighted and the variance by the engine's rule for a weighted variance (the owner's decision on weighted statistics, in `docs/decisions.md`) | The figure of a frequency-weighted fit is that of the long data, which is tested against R observation by observation; nothing is ignored in silence | A figure of very many points; for sampling weights the band of a bin is the engine's weighted variance, not a design-based one |
+| B. One point for each row whatever its weight, the weights ignored in the bins, as R would | R's figure for the weighted call | A row that stands for a hundred observations looks like one; the Q–Q plot and the histogram are then of the rows, not of the data |
+| C. Refuse the plots of a frequency-weighted fit | Nothing to define | Plots withheld that can be drawn |
+
+*5. A fit by `ivreg`.* Its residuals and fitted values are defined; its standardized residuals rest on a leverage for which this release has no reference value (the R package that gives one is not among the reference packages).
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. **`residual_plot` takes a fit of `reg` or of `glm`**, as #218 says, and a fit by `ivreg` is refused by the checker until a reference exists | Nothing drawn that has not been held against a reference; `influence` takes the same fits | The first panel, which needs no leverage, is withheld too |
+| B. Draw every panel with the leverage of the second stage | A plot for every fit | Numbers no reference has confirmed |
+
+*Recommendation.* A for each. Deadline: 0.10.0.
 
 ## Raised from writing a function in Zeff
 

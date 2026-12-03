@@ -292,6 +292,11 @@ plot::points (Plot)
 plot::qq_plot (Frame)
   Wilk and Gnanadesikan (1968), Probability plotting methods for the analysis of data, Biometrika 55, 1–17.
   Blom (1958), Statistical Estimates and Transformed Beta-Variables, Wiley, New York.
+plot::residual_plot (RegFit | GlmFit)
+  Belsley, D. A., Kuh, E. and Welsch, R. E. (1980), Regression Diagnostics, Wiley, chapter 2.
+  Gelman, A. and Hill, J. (2007), Data Analysis Using Regression and Multilevel/Hierarchical Models, Cambridge University Press, chapter 5.
+  Wilk and Gnanadesikan (1968), Probability plotting methods for the analysis of data, Biometrika 55, 1–17.
+  Fox and Weisberg (2019), An R Companion to Applied Regression, third edition, Sage.
 plot::scatter (Frame)
   Anscombe (1973), Graphs in statistical analysis, The American Statistician 27, 17–21.
   Weisberg (2014), Applied Linear Regression, fourth edition, Wiley, Hoboken.

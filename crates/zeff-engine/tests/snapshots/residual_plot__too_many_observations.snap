@@ -1,0 +1,11 @@
+---
+source: crates/zeff-engine/tests/residual_plot.rs
+expression: refused
+---
+error[Z0401]: the fit stands for 6,000,011 observations under its frequency weights, more than the 5,000,000 a plot draws one by one
+ --> t.zeff:1:9
+  |
+1 | let p = m.residual_plot(kind: all, bins: 20, type: deviance)
+  |         ^ too many observations to draw each
+  |
+  = help: `fit.residuals()` gives the residuals as numbers, a row for each row of the frame; for a model of a 0/1 outcome, `kind: binned` draws bins and takes any number

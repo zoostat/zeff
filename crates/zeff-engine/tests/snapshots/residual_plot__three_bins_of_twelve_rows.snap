@@ -1,0 +1,93 @@
+---
+source: crates/zeff-engine/tests/residual_plot.rs
+expression: scene.json().write()
+---
+{
+  "zeff_scene": 1,
+  "layout": {
+    "rows": 1,
+    "columns": 1
+  },
+  "scales": [
+    {
+      "id": "x",
+      "kind": "linear",
+      "title": "mean fitted probability of the bin",
+      "limits": [0.1588904636380672, 0.8633776988177367],
+      "breaks": [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8],
+      "labels": ["0.2", "0.3", "0.4", "0.5", "0.6", "0.7", "0.8"],
+      "range": null
+    },
+    {
+      "id": "y",
+      "kind": "linear",
+      "title": "mean residual of the bin",
+      "limits": [-0.6993607784152692, 0.6993607784152692],
+      "breaks": [-0.6, -0.4, -0.2, 0, 0.2, 0.4, 0.6],
+      "labels": ["-0.6", "-0.4", "-0.2", "0", "0.2", "0.4", "0.6"],
+      "range": null
+    }
+  ],
+  "guides": {
+    "axes": [
+      {
+        "scale": "x",
+        "position": "bottom"
+      },
+      {
+        "scale": "y",
+        "position": "left"
+      }
+    ],
+    "legends": []
+  },
+  "panels": [
+    {
+      "row": 1,
+      "column": 1,
+      "x": "x",
+      "y": "y",
+      "layers": [
+        {
+          "mark": "ribbon",
+          "x": [0.19091261069168855, 0.47773183754419535, 0.8313555517641154],
+          "y": [0.41074425161757305, 0.635782525832063, 0.3894259560580934],
+          "color": null,
+          "size": 4.5,
+          "shape": "circle",
+          "alpha": 0.3,
+          "data": null,
+          "rows": [1, 2, 3],
+          "line": [1, 1, 1],
+          "low": [-0.41074425161757305, -0.635782525832063, -0.3894259560580934],
+          "fill": null
+        },
+        {
+          "mark": "hline",
+          "x": [],
+          "y": [0],
+          "color": null,
+          "size": 4.5,
+          "shape": "circle",
+          "alpha": 1,
+          "data": null,
+          "rows": [],
+          "linetype": "dashed",
+          "width": 0.5
+        },
+        {
+          "mark": "points",
+          "x": [0.19091261069168855, 0.47773183754419535, 0.8313555517641154],
+          "y": [0.05908738930831145, 0.02226816245580468, -0.08135555176411545],
+          "color": null,
+          "size": 4.5,
+          "shape": "circle",
+          "alpha": 1,
+          "data": null,
+          "rows": [1, 2, 3]
+        }
+      ]
+    }
+  ],
+  "notes": []
+}

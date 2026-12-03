@@ -19,6 +19,12 @@ journal: Psychological Methods
 volume: 10
 pages: 389–396
 
+[belsley1980]
+authors: Belsley, D. A.; Kuh, E.; Welsch, R. E.
+year: 1980
+title: Regression Diagnostics
+publisher: Wiley
+
 [blom1958]
 authors: Blom
 year: 1958
@@ -69,6 +75,19 @@ title: Corrgrams: exploratory displays for correlation matrices
 journal: The American Statistician
 volume: 56
 pages: 316–324
+
+[fox2019]
+authors: Fox; Weisberg
+year: 2019
+title: An R Companion to Applied Regression
+edition: third edition
+publisher: Sage
+
+[gelman2007]
+authors: Gelman, A.; Hill, J.
+year: 2007
+title: Data Analysis Using Regression and Multilevel/Hierarchical Models
+publisher: Cambridge University Press
 
 [mcgill1978]
 authors: McGill; Tukey; Larsen

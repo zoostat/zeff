@@ -1,0 +1,129 @@
+---
+source: crates/zeff-engine/tests/residual_plot.rs
+expression: all
+---
+> let d = frame(x = [1.0, 2.0, 3.0, 4.0, 5.0], y = [3.0, 5.0, 7.0, 9.0, 11.0])
+d.reg(y ~ x).residual_plot()
+plot · y against x
+
+  axis   title   scale    limits                breaks
+  x              linear   -1.78875 to 11.609    0, 2, 4, 6, 8, 10
+  y              linear   -3.84353 to 2.37968   -3, -2, -1, 0, 1, 2
+
+  layer   mark     data            marks   settings
+      1   ribbon   its own frame       5   low low, high high, alpha 0.3, 1 band
+      2   points   the frame          15   size 4.5, alpha 1
+      3   lines    its own frame       4   width 1, 2 lines
+
+panels: 3 by panel: residuals against fitted, normal Q–Q, scale–location; each with its own `x` and `y` axes
+warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 2) (line 2)
+  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+note: the fit is essentially perfect, so the standard errors and t values say nothing (line 2)
+[exit 0]
+
+> let d = frame(x = [1.0, 2.0, 3.0, 4.0], y = [0.0, 0.0, 0.0, 0.0])
+d.reg(y ~ x).residual_plot(kind: fitted)
+d.reg(y ~ x).residual_plot(kind: histogram)
+plot · residual against fitted
+
+  axis   title           scale    limits        breaks
+  x      fitted values   linear   -0.5 to 0.5   -0.4, -0.2, 0, 0.2, 0.4
+  y      residuals       linear   -0.5 to 0.5   -0.4, -0.2, 0, 0.2, 0.4
+
+  layer   mark     data        marks   settings
+      1   points   the frame       4   size 4.5, alpha 1
+      2   hline    the frame       1   at 0, width 0.5, style dashed
+plot · residual
+
+  axis   title       scale    limits          breaks
+  x      residuals   linear   -0.55 to 0.55   -0.4, -0.2, 0, 0.2, 0.4
+  y      count       linear   -0.2 to 4.2     0, 1, 2, 3, 4
+
+  layer   mark        data        marks   settings
+      1   histogram   the frame       1   1 bin of 1 from -0.5
+note: `y` has no variation, so R² is undefined (line 2)
+note: `y` has no variation, so R² is undefined (line 3)
+[exit 0]
+
+> import("data/zero_variance.csv").reg(constant ~ big_constant).residual_plot(kind: fitted)
+plot · residual against fitted
+
+  axis   title           scale    limits                        breaks
+  x      fitted values   linear   2.75 to 3.75                  2.8, 3, 3.2, 3.4, 3.6
+  y      residuals       linear   -1.39888e-15 to 6.66134e-17   -1.2e-15, -1e-15, -8e-16, -6e-16, -4e-16, -2e-16, 0
+
+  layer   mark     data        marks   settings
+      1   points   the frame       4   size 4.5, alpha 1
+      2   hline    the frame       1   at 0, width 0.5, style dashed
+note: data/zero_variance.csv read as CSV: 4 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: `big_constant` is collinear with the columns before it and was dropped (line 1)
+note: `constant` has no variation, so R² is undefined (line 1)
+note: the fit is essentially perfect, so the standard errors and t values say nothing (line 1)
+[exit 0]
+
+> let e = import("data/extreme_regressor.csv").glm(y ~ x + z, family: binomial)
+e.residual_plot(kind: binned)
+e.residual_plot(kind: qq)
+e.residual_plot(type: working)
+plot · residual against fitted
+
+  axis   title                                scale    limits                  breaks
+  x      mean fitted probability of the bin   linear   0.159705 to 0.773689    0.2, 0.3, 0.4, 0.5, 0.6, 0.7
+  y      mean residual of the bin             linear   -0.282443 to 0.282443   -0.2, -0.1, 0, 0.1, 0.2
+
+  layer   mark     data        marks   settings
+      1   ribbon   the frame      15   low low, high high, alpha 0.3, 1 band
+      2   hline    the frame       1   at 0, width 0.5, style dashed
+      3   points   the frame      15   size 4.5, alpha 1
+plot · standardized against theoretical
+
+  axis   title                              scale    limits                breaks
+  x      quantiles of the standard normal   linear   -3.15611 to 3.15611   -3, -2, -1, 0, 1, 2, 3
+  y      standardized deviance residuals    linear   -6.2618 to 6.30827    -6, -4, -2, 0, 2, 4, 6
+
+  layer   mark     data            marks   settings
+      1   ribbon   its own frame     243   low low, high high, alpha 0.3, 1 band
+      2   points   the frame         243   size 4.5, alpha 1
+      3   lines    its own frame       2   width 1, 1 line
+plot · y against x
+
+  axis   title   scale    limits                breaks
+  x              linear   -42.2895 to 47.6551   -40, -20, 0, 20, 40
+  y              linear   -10.3329 to 10.413    -10, -5, 0, 5, 10
+
+  layer   mark     data            marks   settings
+      1   ribbon   its own frame     243   low low, high high, alpha 0.3, 1 band
+      2   points   the frame         729   size 4.5, alpha 1
+      3   lines    its own frame       4   width 1, 2 lines
+
+panels: 3 by panel: residuals against fitted, normal Q–Q, scale–location; each with its own `x` and `y` axes
+note: data/extreme_regressor.csv read as CSV: 243 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+warning[W1008]: 3 fitted probabilities are numerically 0 or 1 (line 1)
+  = help: in these rows the regressors all but decide `y`; the estimates exist, but look at the largest and smallest values of each regressor
+[exit 0]
+
+> import("data/magnitudes.csv").reg(offset ~ wide).residual_plot(kind: scale_location)
+plot · root against fitted
+
+  axis   title                       scale    limits
+  x      fitted values               linear   1000000000 to 1000000001
+  y      √|standardized residuals|   linear   -0.00138464 to 1.40265
+
+  breaks
+  1000000000.46, 1000000000.48, 1000000000.5, 1000000000.52, 1000000000.54
+  0, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4
+
+  layer   mark     data        marks   settings
+      1   points   the frame     500   size 3, alpha 0.5
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+[exit 0]
+
+> frame(x = [1.0, 2.0], y = [1.0, 3.0]).reg(y ~ x).residual_plot()
+error[Z0802]: no residual degrees of freedom: 2 rows and 2 regressors
+ --> scripts/main.zeff:1:39
+  |
+1 | frame(x = [1.0, 2.0], y = [1.0, 3.0]).reg(y ~ x).residual_plot()
+  |                                       ^^^ as many regressors as rows, or more
+  |
+  = help: a model needs more rows than regressors; drop terms or use more data
+[exit 1]

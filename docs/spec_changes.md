@@ -1421,3 +1421,7 @@ The owner asked whether Zeff can detect variable types, saw a mockup of suggeste
 ## 3 December 2026 — zeff_open_decisions.md, new entries #306 and #307
 
 From the owner's reading of the `female` line in Zemp Lite's Data place, entered at his word "Record both as recommended": #306, decided, the shares of a variable of two values or with value labels in the Data place, at Zemp Lite 0.4; #307, open with its recommendation, the minimum and maximum of a whole-number variable printed as whole numbers in `summary()`'s table, due at Zeff 0.11.0. No normative text is changed here.
+
+## 3 December 2026 — zeff_functions.csv, row 624 (`residual_plot`), and zeff_open_decisions.md, new entry #308
+
+At step 34 of release 0.10.0, applying the owner's decision on open decision #218 (27 November 2026, option A, the first move). The row's usage gains `type: response | pearson | deviance | working`, which the decision and the row's own note name and the usage had left out, and its status becomes `implemented`. Five statistical definitions the decision is silent on (the kind of residual in each panel of a `glm`, the band of the Q–Q plot, rows that share a fitted probability, weights in the binned form, a fit by `ivreg`) are entered as #308, each taken as recommended and the owner's to overturn. No count changes: the row was counted in 0.10.0 when it was brought forward.

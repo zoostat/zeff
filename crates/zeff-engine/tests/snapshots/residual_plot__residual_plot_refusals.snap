@@ -1,0 +1,131 @@
+---
+source: crates/zeff-engine/tests/residual_plot.rs
+expression: all
+---
+> dataset(wages).residual_plot()
+error[Z0401]: `residual_plot` cannot be called on a Frame
+ --> scripts/main.zeff:1:1
+  |
+1 | dataset(wages).residual_plot()
+  | ^^^^^^^^^^^^^^ this is a Frame
+  |
+  = help: `residual_plot` takes a RegFit or GlmFit first; `x.residual_plot(...)` is `residual_plot(x, ...)`
+
+> dataset(wages).summary(wage).residual_plot()
+error[Z0401]: `residual_plot` cannot be called on a Table
+ --> scripts/main.zeff:1:1
+  |
+1 | dataset(wages).summary(wage).residual_plot()
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ this is a Table
+  |
+  = help: `residual_plot` takes a RegFit or GlmFit first; `x.residual_plot(...)` is `residual_plot(x, ...)`
+
+> dataset(wages).ivreg(log(wage) ~ educ + exper, instruments: educ ~ age).residual_plot()
+error[Z0401]: `residual_plot` cannot be called on an IvFit
+ --> scripts/main.zeff:1:1
+  |
+1 | dataset(wages).ivreg(log(wage) ~ educ + exper, instruments: educ ~ age).residual_plot()
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ this is an IvFit
+  |
+  = help: `residual_plot` takes a RegFit or GlmFit first; `x.residual_plot(...)` is `residual_plot(x, ...)`
+
+> dataset(wages).reg(wage ~ educ).residual_plot(kind: histogram, bins: 1)
+error[Z0401]: `bins:` is a whole number of 2 or more, but this is 1
+ --> scripts/main.zeff:1:70
+  |
+1 | dataset(wages).reg(wage ~ educ).residual_plot(kind: histogram, bins: 1)
+  |                                                                      ^ too few bins
+  |
+  = help: leave `bins:` out for the usual number, or give one: `bins: 20`
+
+> dataset(wages).reg(wage ~ educ).residual_plot(kind: qq, bins: 20)
+error[Z0401]: `bins:` belongs to `kind: histogram` and `kind: binned`, and this is `kind: qq`
+ --> scripts/main.zeff:1:63
+  |
+1 | dataset(wages).reg(wage ~ educ).residual_plot(kind: qq, bins: 20)
+  |                                                               ^^ no bins in this plot
+  |
+  = help: leave `bins:` out, or ask for `kind: histogram` or `kind: binned`
+
+> dataset(wages).reg(wage ~ educ).residual_plot(bins: 20)
+error[Z0401]: `bins:` belongs to `kind: histogram` and `kind: binned`, and this is `kind: all`
+ --> scripts/main.zeff:1:53
+  |
+1 | dataset(wages).reg(wage ~ educ).residual_plot(bins: 20)
+  |                                                     ^^ no bins in this plot
+  |
+  = help: leave `bins:` out, or ask for `kind: histogram` or `kind: binned`
+
+> dataset(wages).reg(wage ~ educ).residual_plot(kind: binned)
+error[Z0401]: `kind: binned` is for a model of a 0/1 outcome, and this fit is by `reg`
+ --> scripts/main.zeff:1:53
+  |
+1 | dataset(wages).reg(wage ~ educ).residual_plot(kind: binned)
+  |                                                     ^^^^^^ no binned residuals for this fit
+  |
+  = help: for a regression by least squares, `kind: fitted` draws the residuals against the fitted values
+
+> dataset(wages).head(30).glm(union ~ educ, family: binomial).residual_plot(kind: binned, bins: 40)
+error[Z0401]: `bins: 40` is more than the 30 rows the fit used
+ --> scripts/main.zeff:1:95
+  |
+1 | dataset(wages).head(30).glm(union ~ educ, family: binomial).residual_plot(kind: binned, bins: 40)
+  |                                                                                               ^^ more bins than rows
+  |
+  = help: give fewer bins, or leave `bins:` out
+
+> let d = frame(x = [1.0, 2.0, 3.0, 4.0], y = [0.0, 0.0, 0.0, 0.0])
+d.reg(y ~ x).residual_plot()
+note: `y` has no variation, so R² is undefined (line 2)
+error[Z0401]: no row of this fit has a standardized residual: its residual standard error is nought or cannot be computed
+ --> scripts/main.zeff:2:1
+  |
+2 | d.reg(y ~ x).residual_plot()
+  | ^^^^^^^^^^^^ a fit that leaves nothing to standardize
+  |
+  = help: `kind: fitted` draws the residuals as they are, against the fitted values
+
+> let d = frame(x = [1.0, 2.0, 3.0, 4.0], y = [0.0, 0.0, 0.0, 0.0])
+d.reg(y ~ x).residual_plot(kind: qq)
+note: `y` has no variation, so R² is undefined (line 2)
+error[Z0401]: no row of this fit has a standardized residual: its residual standard error is nought or cannot be computed
+ --> scripts/main.zeff:2:1
+  |
+2 | d.reg(y ~ x).residual_plot(kind: qq)
+  | ^^^^^^^^^^^^ a fit that leaves nothing to standardize
+  |
+  = help: `kind: fitted` draws the residuals as they are, against the fitted values
+
+> let d = frame(x = [1.0, 2.0, 3.0, 4.0], y = [0.0, 0.0, 0.0, 0.0])
+d.reg(y ~ x).residual_plot(kind: scale_location)
+note: `y` has no variation, so R² is undefined (line 2)
+error[Z0401]: no row of this fit has a standardized residual: its residual standard error is nought or cannot be computed
+ --> scripts/main.zeff:2:1
+  |
+2 | d.reg(y ~ x).residual_plot(kind: scale_location)
+  | ^^^^^^^^^^^^ a fit that leaves nothing to standardize
+  |
+  = help: `kind: fitted` draws the residuals as they are, against the fitted values
+
+> dataset(wages).reg(wage ~ educ).residual_plot(type: pearson)
+error[Z0401]: `type:` does not apply: a model fitted by `reg` has one kind of residual, the outcome less the fitted value
+ --> scripts/main.zeff:1:53
+  |
+1 | dataset(wages).reg(wage ~ educ).residual_plot(type: pearson)
+  |                                                     ^^^^^^^ not a kind of residual of this fit
+  |
+  = help: leave `type:` out; it chooses among the residuals of a `glm`: `deviance`, `pearson`, `response` or `working`
+
+> dataset(wages).reg(wage ~ educ).residual_plot(kind: leverage)
+error[Z0402]: `leverage` is not one of the allowed words
+ --> scripts/main.zeff:1:53
+  |
+1 | dataset(wages).reg(wage ~ educ).residual_plot(kind: leverage)
+  |                                                     ^^^^^^^^ expected one of all, fitted, qq, scale_location, histogram, binned
+
+> dataset(wages).glm(union ~ educ, family: binomial).residual_plot(type: student)
+error[Z0402]: `student` is not one of the allowed words
+ --> scripts/main.zeff:1:72
+  |
+1 | dataset(wages).glm(union ~ educ, family: binomial).residual_plot(type: student)
+  |                                                                        ^^^^^^^ expected one of response, pearson, deviance, working

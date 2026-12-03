@@ -25,6 +25,9 @@ zeff-text.workspace = true
 # section 7.6: "`loess` and `density` come from `stats`"): `stats` comes before `plot` in
 # tier 1.
 zeff-stats.workspace = true
+# The kinds of residual of a model fitted by likelihood, which `residual_plot` draws:
+# `results` comes before `plot` in tier 1.
+zeff-results.workspace = true
 # The composed form of a letter and its mark, before a text is set (the crate `data` uses already).
 unicode-normalization = "=0.1.26"
 # DEFLATE, for the streams of a PDF file and the dots of a PNG file (decisions.md, steps
