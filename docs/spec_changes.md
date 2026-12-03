@@ -1401,3 +1401,7 @@ From Zemp Lite 0.3.2, step 13. The keyboard's outline was gone through on every 
 ## 3 December 2026 — zeff_open_decisions.md, entry #257 amended again, and new entry #302
 
 The owner asked that after ⌘↵ the view follow the cursor, and for a key that brings back earlier commands as in bash. #257's view now always keeps the cursor's new line in sight, a tall result shown from its end, at Zemp Lite 0.3.2. #302, decided, gives the console line a searchable history on ⌃R and in ⌘K, at Zemp Lite 0.4. No normative text is changed: section 5 of the Zemp Specification is amended at the steps that build them.
+
+## 3 December 2026 — zeff_open_decisions.md, new entry #303
+
+The owner asked for a bar over a paper's source in Zemp Lite, saw a mockup, and said to record it. Entered as #303, decided, at Zemp Lite 0.4 with Paper's second stage; its **Insert ▾** amends, for Paper alone, the rule that no control of Zemp Lite writes for the user. No normative text is changed here: section 5 of the Zemp Specification is amended at the step that builds it.
