@@ -1381,3 +1381,7 @@ The owner found that after ⌘↵ on the last statement of a script the cursor s
 ## 3 December 2026 — zeff_open_decisions.md, new entry #300
 
 The owner asked whether Zemp Lite should have a settings button, saw a mockup, and asked for the top bar's word **Dark**, which reads the same in both themes, to become a switch of a sun and a moon without words ("Record and pass on"). Entered as #300, decided, to be built at Zemp Lite 0.4; it amends #33, point 2, for that one control. No normative text is changed here: section 5 of the Zemp Specification is amended at the step that builds it.
+
+## 3 December 2026 — zeff_open_decisions.md, entry #300 added to
+
+The owner asked what happens to the settings in another session, browser or computer, and that the settings page say so plainly; the page ends with a short paragraph in the manner of a footer. Added to #300 as point 9. No normative text is changed here.
