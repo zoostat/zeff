@@ -137,7 +137,9 @@ pub fn measures(fit: &Fit) -> Vec<(f64, f64, f64)> {
                 Some(_) => (fit.leverage[i], fit.residuals[i] * w.sqrt()),
                 None => (fit.leverage[i], fit.residuals[i]),
             };
-            if h >= 1.0 || df <= 1.0 {
+            // A leverage within ten rounding units of one is one, as R's `lm.influence` takes
+            // it: the fit passes through the row, which has neither distance nor residual.
+            if 1.0 - h <= 10.0 * f64::EPSILON || df <= 1.0 {
                 return (h, f64::NAN, f64::NAN);
             }
             let studentized = e / (fit.sigma * (1.0 - h));

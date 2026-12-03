@@ -158,7 +158,11 @@ Step 34 `[function]` (3 December 2026): `fit.residual_plot(kind:, bins:, type:)`
 
 A correction followed the same day: a fit with several fixed effects is told the true reason its standardized residuals wait (Z0304, as `influence`), and a fit's rows are drawn in the frame's order.
 
-**Next.** Step 35 `[function]`: `fit.influence_plot()` (#218, move 1).
+Step 35 `[function]` (3 December 2026): `fit.influence_plot()` for `reg` and `glm` (#218, move 1; catalogue row 630 implemented, in `regress` for both kinds of fit). Each row's studentized residual against its leverage, the area of its point by Cook's distance, the lines of `car::influencePlot` and the number of the row on those that stand out. Against R 4.6.0 and car 3.1-5 on fourteen cases: 1.8e-9 at worst, and the rows named are `car`'s in every case. Nine tests, a conformance case, the page with three examples; figures in `~/dev/handbook/zeff-0.10.0-influence-plots`. In passing, `influence` now treats a leverage within rounding of one as one, as R does.
+
+**For the owner, from step 35.** #309 is yours to overturn, three definitions, each taken as recommended: for a `glm` the residual drawn is the standardized Pearson residual, which is what R's `rstudent` gives for a binomial model today, and the axis says so; the rows named are the two largest of each measure, as `car::influencePlot` names them, rows on one spot sharing a name; under frequency weights a row is one point, as in `influence`.
+
+**Next.** Step 36 `[function]`: `coef_plot([fits])` and `coef_plot(exponentiate: true)` (#218, move 3).
 
 **For the owner, from step 22a.** The look of a causal graph follows the mock-up you saw on 18 November: the exposure filled blue, the outcome filled dark, a latent variable a dashed ellipse. A diagram that fits the page is not enlarged to fill it. Both are yours to change.
 

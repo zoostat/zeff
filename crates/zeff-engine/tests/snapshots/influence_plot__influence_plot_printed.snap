@@ -1,0 +1,58 @@
+---
+source: crates/zeff-engine/tests/influence_plot.rs
+expression: outcome.output.stdout
+---
+plot · studentized against leverage
+
+  axis   title                   scale    limits                   breaks
+  x      leverage                linear   0.00397026 to 0.037299   0.005, 0.01, 0.015, 0.02, 0.025, 0.03, 0.035
+  y      studentized residuals   linear   -2.76729 to 3.10747      -2, -1, 0, 1, 2, 3
+
+  aesthetic   title             scale   values           shown as
+  size        Cook's distance   sqrt    0 to 0.0411855   by area, up to 18 across
+
+  layer   mark     data            marks   settings
+      1   hline    the frame           1   at 0, width 0.5, style dashed
+      2   hline    the frame           1   at -2, width 0.5, style dashed
+      3   hline    the frame           1   at 2, width 0.5, style dashed
+      4   vline    the frame           1   at 0.030303, width 0.5, style dashed
+      5   points   the frame         198   size by cooks_distance, alpha 0.5
+      6   text     its own frame       5   label row, size 8, nudge 0, 10
+plot · studentized against leverage
+
+  axis   title                   scale    limits                   breaks
+  x      leverage                linear   0.00397026 to 0.037299   0.005, 0.01, 0.015, 0.02, 0.025, 0.03, 0.035
+  y      studentized residuals   linear   -2.76729 to 3.10747      -2, -1, 0, 1, 2, 3
+
+  aesthetic   title             scale   values           shown as
+  size        Cook's distance   sqrt    0 to 0.0411855   by area, up to 18 across
+
+  layer   mark     data            marks   settings
+      1   hline    the frame           1   at 0, width 0.5, style dashed
+      2   hline    the frame           1   at -2, width 0.5, style dashed
+      3   hline    the frame           1   at 2, width 0.5, style dashed
+      4   vline    the frame           1   at 0.030303, width 0.5, style dashed
+      5   points   the frame         198   size by cooks_distance, alpha 0.5
+      6   text     its own frame       5   label row, size 8, nudge 0, 10
+
+title: Rows that could move the fit
+plot · studentized against leverage
+
+  axis   title                            scale    limits
+  x      leverage                         linear   0.00404743 to 0.0369917
+  y      standardized Pearson residuals   linear   -2.26373 to 2.92304
+
+  breaks
+  0.005, 0.01, 0.015, 0.02, 0.025, 0.03, 0.035
+  -2, -1, 0, 1, 2
+
+  aesthetic   title             scale   values           shown as
+  size        Cook's distance   sqrt    0 to 0.0368407   by area, up to 18 across
+
+  layer   mark     data            marks   settings
+      1   hline    the frame           1   at 0, width 0.5, style dashed
+      2   hline    the frame           1   at -2, width 0.5, style dashed
+      3   hline    the frame           1   at 2, width 0.5, style dashed
+      4   vline    the frame           1   at 0.03, width 0.5, style dashed
+      5   points   the frame         200   size by cooks_distance, alpha 0.5
+      6   text     its own frame       4   label row, size 8, nudge 0, 10

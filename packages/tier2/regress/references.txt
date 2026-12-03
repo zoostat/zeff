@@ -190,3 +190,18 @@ year: 2010
 title: Econometric Analysis of Cross Section and Panel Data
 edition: 2nd edition
 publisher: MIT Press
+
+[fox2019]
+authors: Fox; Weisberg
+year: 2019
+title: An R Companion to Applied Regression
+edition: third edition
+publisher: Sage
+
+[pregibon1981]
+authors: Pregibon, D.
+year: 1981
+title: Logistic regression diagnostics
+journal: The Annals of Statistics
+volume: 9
+pages: 705–724

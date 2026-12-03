@@ -1,0 +1,57 @@
+---
+source: crates/zeff-engine/tests/influence_plot.rs
+expression: all
+---
+> dataset(wages).influence_plot()
+error[Z0401]: `influence_plot` cannot be called on a Frame
+ --> scripts/main.zeff:1:1
+  |
+1 | dataset(wages).influence_plot()
+  | ^^^^^^^^^^^^^^ this is a Frame
+  |
+  = help: `influence_plot` takes a RegFit or GlmFit first; `x.influence_plot(...)` is `influence_plot(x, ...)`
+
+> dataset(wages).t_test(wage, by: female).influence_plot()
+error[Z0401]: `influence_plot` cannot be called on a TestResult
+ --> scripts/main.zeff:1:1
+  |
+1 | dataset(wages).t_test(wage, by: female).influence_plot()
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ this is a TestResult
+  |
+  = help: `influence_plot` takes a RegFit or GlmFit first; `x.influence_plot(...)` is `influence_plot(x, ...)`
+
+> dataset(wages).ivreg(log(wage) ~ educ + exper, instruments: educ ~ age).influence_plot()
+error[Z0401]: `influence_plot` cannot be called on an IvFit
+ --> scripts/main.zeff:1:1
+  |
+1 | dataset(wages).ivreg(log(wage) ~ educ + exper, instruments: educ ~ age).influence_plot()
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ this is an IvFit
+  |
+  = help: `influence_plot` takes a RegFit or GlmFit first; `x.influence_plot(...)` is `influence_plot(x, ...)`
+
+> dataset(wages).reg(log(wage) ~ educ, fe: industry + year).influence_plot()
+error[Z0304]: `influence_plot` on a fit with several fixed effects is not available in this release
+ --> scripts/main.zeff:1:1
+  |
+1 | dataset(wages).reg(log(wage) ~ educ, fe: industry + year).influence_plot()
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ a fit with several effects in `fe:`
+  |
+  = help: with one effect in `fe:` the plot is drawn; under several effects the leverage, Cook's distance and studentized residuals arrive with release 1.1
+
+> frame(x = [1.0, 2.0, 4.0], y = [1.0, 3.0, 4.0]).reg(y ~ x).influence_plot()
+error[Z0401]: no row of this fit has a studentized residual: the fit leaves no residual degrees of freedom to estimate the error without a row
+ --> scripts/main.zeff:1:1
+  |
+1 | frame(x = [1.0, 2.0, 4.0], y = [1.0, 3.0, 4.0]).reg(y ~ x).influence_plot()
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ a fit with nothing to weigh
+  |
+  = help: the plot needs at least two more rows than the model has coefficients
+
+> dataset(wages).reg(wage ~ educ).influence_plot(kind: cooks)
+error[Z0404]: `influence_plot` has no argument called `kind`
+ --> scripts/main.zeff:1:48
+  |
+1 | dataset(wages).reg(wage ~ educ).influence_plot(kind: cooks)
+  |                                                ^^^^ unknown argument
+  |
+  = help: usage: `fit.influence_plot()`

@@ -335,6 +335,7 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 306 | Zemp Lite's Data place: the shares of a variable of two values or with value labels | Decided: for such a variable the line under the table and the card give each value's share, by its label where it has one (`male 51.7% · female 48.3% · no NA`), in place of mean, sd, min, median and max; at most three values on the line, then "and N more"; the figures the engine's `tabulate` | decided 3 December 2026 by the owner ("Record both as recommended"); Zemp Lite 0.4, with #266 |
 | 307 | `summary()`: the minimum and maximum of a whole-number variable printed as whole numbers | Recommended A: in the table of `data.summary`, the min and max of an Int variable (and any quantile of it that is a whole number) printed without decimals, `8` and `20` for `educ` in place of `8.000` and `20.000`, as R's `summary()` and Stata's `summarize` print them; the numbers aligned on their units; every other column unchanged. B: as now, one count of decimals for each column | open; raised 3 December 2026 from Zemp Lite's Data place; due 0.11.0 |
 | 308 | `residual_plot`: one kind of residual in every panel of a `glm`, the band of the Q–Q plot, bins and weights in the binned form, a fit by `ivreg` | Recommended A for each: every panel of a `glm` draws the one kind `type:` names, the deviance residual by default (R draws Pearson, deviance and Pearson in its three); the Q–Q band is the pointwise 95% band of `car::qqPlot`; rows of one fitted probability share a bin, so there may be fewer bins than asked for; under frequency weights every plot draws a row as the observations it stands for, and under sampling weights a row counts in its bin as its weight; a fit by `ivreg` is refused until its standardized residuals have a reference | open; raised 3 December 2026 at step 34 of 0.10.0; taken as recommended under the standing instruction, the owner's to overturn; deadline 0.10.0 |
+| 309 | `influence_plot`: the residual drawn for a `glm`, the rows named, a row under frequency weights | Recommended A for each: for a `glm` the standardized Pearson residual, which is what R 4.6.0's `rstudent` gives for a binomial model, the axis named for it; the rows named are those of `car::influencePlot`, the two largest of each of the three measures, rows on one spot sharing a name; under frequency weights one point for a row, with the numbers of one of its observations, as `influence` gives them | open; raised 3 December 2026 at step 35 of 0.10.0; taken as recommended under the standing instruction, the owner's to overturn; deadline 0.10.0 |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -5982,6 +5983,35 @@ Raised on 3 December 2026 at step 34 of release 0.10.0. Open decision #218 (opti
 | --- | --- | --- |
 | A. **`residual_plot` takes a fit of `reg` or of `glm`**, as #218 says, and a fit by `ivreg` is refused by the checker until a reference exists | Nothing drawn that has not been held against a reference; `influence` takes the same fits | The first panel, which needs no leverage, is withheld too |
 | B. Draw every panel with the leverage of the second stage | A plot for every fit | Numbers no reference has confirmed |
+
+*Recommendation.* A for each. Deadline: 0.10.0.
+
+### 309. `influence_plot`: what it draws where the decision of #218 is silent
+
+Raised on 3 December 2026 at step 35 of release 0.10.0. Open decision #218 (option A, the owner's) brought `fit.influence_plot()` to this release for `reg` and `glm`: "studentized residuals against leverage, the bubbles sized by Cook's distance and the top rows labelled" (catalogue row 630). Building it met three questions that are statistical definitions, each taken as recommended under the standing instruction and the owner's to overturn.
+
+*1. The residual of a `glm`.* A regression by least squares has an externally studentized residual, scaled by the error estimated without the row. A binomial model has no error variance to estimate. R's `rstudent`, read in R 4.6.0 itself, gives for such a model the standardized Pearson residual, p / √(1 − h); earlier versions of R gave an approximation to the deviance residual of the fit without the row (Williams 1987).
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. **The standardized Pearson residual**, with the axis named "standardized Pearson residuals" | What R gives today, and what `car::influencePlot` therefore draws; the same residual as `residual_plot(type: pearson)` standardizes; Stata's `predict, rstandard` after `logistic` | The catalogue's word "studentized" does not describe it, so the axis says what it is |
+| B. Williams' likelihood residual, sign(d) √(d² + h p² / (1 − h)) | Closer to "the residual without the row" | No longer what the reference software gives; a second definition to explain |
+
+*2. The rows named.* The row says "the top rows labelled".
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. **The rule of `car::influencePlot`**: the two largest studentized residuals in size, the two largest Cook's distances and the two largest leverages, taken together, so at most six; of rows that tie, the first in the frame; rows whose points fall on one another share one name (`171, 172`); the name is the number of the row in the fitted frame | A rule with a reference, checked against `car`'s own table for every case; names that can be read | Six names at most, with no option to ask for more |
+| B. Every row beyond the lines (a residual above two in size, or a leverage above twice the mean) | Names all that the lines single out | Hundreds of names on a frame of thousands of rows |
+
+*3. A row under frequency weights.* `residual_plot` draws a row of weight three as three observations (#308).
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. **One point for a row**, with the leverage h / w, the residual and the distance of one of the observations it stands for, as `influence` gives them and as R gives on the rows written out | Three points on one spot would show nothing more; the plot and the frame of `influence` agree row for row | The count of points is the rows, not the observations, where `residual_plot` draws observations |
+| B. A point for each observation | As `residual_plot` | The same bubbles drawn over one another |
+
+Two things of presentation are engineering and are recorded in `docs/decisions.md`: the lines are those of `car` (a residual of nought and of two in size; a leverage of twice and three times the mean, one that no leverage reaches being left out), and the points of a fit of thousands of rows are drawn smaller and fainter.
 
 *Recommendation.* A for each. Deadline: 0.10.0.
 

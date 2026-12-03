@@ -318,6 +318,11 @@ regress::first_stage (IvFit)
 regress::influence (RegFit)
   Cook, R. D. (1977), Detection of influential observation in linear regression, Technometrics 19, 15–18.
   Belsley, D. A., Kuh, E. and Welsch, R. E. (1980), Regression Diagnostics, Wiley, chapter 2.
+regress::influence_plot (RegFit | GlmFit)
+  Cook, R. D. (1977), Detection of influential observation in linear regression, Technometrics 19, 15–18.
+  Belsley, D. A., Kuh, E. and Welsch, R. E. (1980), Regression Diagnostics, Wiley, chapter 2.
+  Pregibon, D. (1981), Logistic regression diagnostics, The Annals of Statistics 9, 705–724.
+  Fox and Weisberg (2019), An R Companion to Applied Regression, third edition, Sage.
 regress::ivreg (Frame)
   Wooldridge, J. M. (2010), Econometric Analysis of Cross Section and Panel Data, 2nd edition, MIT Press, chapter 5.
   Staiger, D. and Stock, J. H. (1997), Instrumental variables regression with weak instruments, Econometrica 65(3), 557–586.

@@ -1,0 +1,130 @@
+---
+source: crates/zeff-engine/tests/influence_plot.rs
+expression: all
+---
+> let d = frame(x = [1.0, 2.0, 3.0, 4.0, 5.0], y = [3.0, 5.0, 7.0, 9.0, 11.0])
+d.reg(y ~ x).influence_plot()
+plot · studentized against leverage
+
+  axis   title                   scale    limits                breaks
+  x      leverage                linear   0.184 to 0.648        0.2, 0.3, 0.4, 0.5, 0.6
+  y      studentized residuals   linear   -2.49023 to 2.50833   -2, -1, 0, 1, 2
+
+  aesthetic   title             scale   values          shown as
+  size        Cook's distance   sqrt    0 to 0.459184   by area, up to 18 across
+
+  layer   mark     data            marks   settings
+      1   hline    the frame           1   at 0, width 0.5, style dashed
+      2   hline    the frame           1   at -2, width 0.5, style dashed
+      3   hline    the frame           1   at 2, width 0.5, style dashed
+      4   points   the frame           4   size by cooks_distance, alpha 0.5
+      5   text     its own frame       3   label row, size 8, nudge 0, 10
+warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 2) (line 2)
+  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+note: the fit is essentially perfect, so the standard errors and t values say nothing (line 2)
+note: 3 rows with cooks_distance of 0 are drawn with no size (line 2)
+[exit 0]
+
+> let d = frame(x = [1.0, 2.0, 3.0, 4.0], y = [0.0, 0.0, 0.0, 0.0])
+d.reg(y ~ x).influence_plot()
+note: `y` has no variation, so R² is undefined (line 2)
+error[Z0401]: no row of this fit has a studentized residual: its residuals are all nought, so there is no error to scale them by
+ --> scripts/main.zeff:2:1
+  |
+2 | d.reg(y ~ x).influence_plot()
+  | ^^^^^^^^^^^^ a fit with nothing to weigh
+  |
+  = help: a fit that passes through every row has no row that moves it; `fit.influence()` gives the leverages
+[exit 1]
+
+> import("data/extreme_regressor.csv").glm(y ~ x + z, family: binomial).influence_plot()
+plot · studentized against leverage
+
+  axis   title                            scale    limits                      breaks
+  x      leverage                         linear   -0.000964731 to 0.0270125   0, 0.005, 0.01, 0.015, 0.02, 0.025
+  y      standardized Pearson residuals   linear   -2.25255 to 2.71434         -2, -1, 0, 1, 2
+
+  aesthetic   title             scale   values          shown as
+  size        Cook's distance   sqrt    0 to 0.033299   by area, up to 18 across
+
+  layer   mark     data            marks   settings
+      1   hline    the frame           1   at 0, width 0.5, style dashed
+      2   hline    the frame           1   at -2, width 0.5, style dashed
+      3   hline    the frame           1   at 2, width 0.5, style dashed
+      4   points   the frame         243   size by cooks_distance, alpha 0.5
+      5   text     its own frame       4   label row, size 8, nudge 0, 10
+note: data/extreme_regressor.csv read as CSV: 243 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+warning[W1008]: 3 fitted probabilities are numerically 0 or 1 (line 1)
+  = help: in these rows the regressors all but decide `y`; the estimates exist, but look at the largest and smallest values of each regressor
+[exit 0]
+
+> import("data/magnitudes.csv").reg(offset ~ wide).influence_plot()
+plot · studentized against leverage
+
+  axis   title                   scale    limits                    breaks
+  x      leverage                linear   -0.00172317 to 0.106253   0, 0.02, 0.04, 0.06, 0.08, 0.1
+  y      studentized residuals   linear   -2.24 to 2.48             -2, -1, 0, 1, 2
+
+  aesthetic   title             scale   values           shown as
+  size        Cook's distance   sqrt    0 to 0.0714127   by area, up to 12 across
+
+  layer   mark     data            marks   settings
+      1   hline    the frame           1   at 0, width 0.5, style dashed
+      2   hline    the frame           1   at -2, width 0.5, style dashed
+      3   hline    the frame           1   at 2, width 0.5, style dashed
+      4   vline    the frame           1   at 0.008, width 0.5, style dashed
+      5   vline    the frame           1   at 0.012, width 0.5, style dashed
+      6   points   the frame         500   size by cooks_distance, alpha 0.35
+      7   text     its own frame       5   label row, size 8, nudge 0, 10
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+[exit 0]
+
+> dataset(wages).reg(log(wage) ~ educ, fe: industry).influence_plot()
+plot · studentized against leverage
+
+  axis   title                   scale    limits                     breaks
+  x      leverage                linear   0.000148946 to 0.0060872   0.001, 0.002, 0.003, 0.004, 0.005, 0.006
+  y      studentized residuals   linear   -5.10425 to 4.53269        -4, -2, 0, 2, 4
+
+  aesthetic   title             scale   values            shown as
+  size        Cook's distance   sqrt    0 to 0.00207749   by area, up to 9 across
+
+  layer   mark     data             marks   settings
+      1   hline    the frame            1   at 0, width 0.5, style dashed
+      2   hline    the frame            1   at -2, width 0.5, style dashed
+      3   hline    the frame            1   at 2, width 0.5, style dashed
+      4   vline    the frame            1   at 0.00142849, width 0.5, style dashed
+      5   vline    the frame            1   at 0.00214274, width 0.5, style dashed
+      6   points   the frame       18,201   size by cooks_distance, alpha 0.2
+      7   text     its own frame        6   label row, size 8, nudge 0, 10
+[exit 0]
+
+> dataset(wages).reg(log(wage) ~ exper, weights: educ, weight_type: frequency).influence_plot()
+plot · studentized against leverage
+
+  axis   title                   scale    limits                       breaks
+  x      leverage                linear   2.75998e-06 to 4.13015e-05   1e-05, 2e-05, 3e-05, 4e-05
+  y      studentized residuals   linear   -4.31661 to 4.35947          -4, -2, 0, 2, 4
+
+  aesthetic   title             scale   values             shown as
+  size        Cook's distance   sqrt    0 to 0.000136746   by area, up to 9 across
+
+  layer   mark     data             marks   settings
+      1   hline    the frame            1   at 0, width 0.5, style dashed
+      2   hline    the frame            1   at -2, width 0.5, style dashed
+      3   hline    the frame            1   at 2, width 0.5, style dashed
+      4   vline    the frame            1   at 1.63138e-05, width 0.5, style dashed
+      5   vline    the frame            1   at 2.44707e-05, width 0.5, style dashed
+      6   points   the frame       18,179   size by cooks_distance, alpha 0.2
+      7   text     its own frame        6   label row, size 8, nudge 0, 10
+[exit 0]
+
+> frame(x = [1.0, 2.0], y = [1.0, 3.0]).reg(y ~ x).influence_plot()
+error[Z0802]: no residual degrees of freedom: 2 rows and 2 regressors
+ --> scripts/main.zeff:1:39
+  |
+1 | frame(x = [1.0, 2.0], y = [1.0, 3.0]).reg(y ~ x).influence_plot()
+  |                                       ^^^ as many regressors as rows, or more
+  |
+  = help: a model needs more rows than regressors; drop terms or use more data
+[exit 1]

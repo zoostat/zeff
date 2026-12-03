@@ -54,6 +54,9 @@ pub struct Parts {
     pub fitted: Vec<f64>,
     pub residual: Vec<f64>,
     pub standardized: Vec<f64>,
+    /// The leverage of each row; under frequency weights, of one of the observations the
+    /// row stands for.
+    pub leverage: Vec<f64>,
     /// The fitted probability and the response residual of a binary model.
     pub binary: Option<(Vec<f64>, Vec<f64>)>,
     /// How many observations each row stands for, under frequency weights: the plots draw a
@@ -80,6 +83,7 @@ impl Parts {
         self.fitted = floats(&self.fitted);
         self.residual = floats(&self.residual);
         self.standardized = floats(&self.standardized);
+        self.leverage = floats(&self.leverage);
         self.count = floats(&self.count);
         self.binary = self
             .binary
@@ -158,6 +162,7 @@ pub fn parts(fit: &Fit, kind: Option<ResidualKind>) -> Result<Parts, String> {
                 fitted: fit.fitted.clone(),
                 residual: fit.residuals.clone(),
                 standardized,
+                leverage: (0..n).map(leverage).collect(),
                 binary: None,
                 copies,
                 count: counts(fit),
@@ -200,6 +205,7 @@ pub fn parts(fit: &Fit, kind: Option<ResidualKind>) -> Result<Parts, String> {
                 fitted: likelihood.eta.clone(),
                 residual,
                 standardized,
+                leverage: (0..n).map(leverage).collect(),
                 binary: Some((
                     likelihood.eta.iter().map(|eta| link.mean(*eta)).collect(),
                     of(ResidualKind::Response),

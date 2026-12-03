@@ -104,6 +104,7 @@ R      hist                   histogram
 R      identical              equal
 R      impliedConditionalIndependencies implied_independencies
 R      influence.measures     influence
+R      influencePlot          influence_plot
 R      interval               time_between
 R      is.finite              is_finite
 R      is.na                  is_missing
@@ -152,7 +153,6 @@ R      pivot_longer           to_long
 R      pivot_wider            to_wide
 R      plogis                 inv_logit
 R      plot.TukeyHSD          plot
-R      plot.lm                residual_plot
 R      pmax                   max
 R      pmin                   min
 R      position_fill          area

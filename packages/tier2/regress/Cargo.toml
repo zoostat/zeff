@@ -17,14 +17,15 @@ zeff-results.workspace = true
 zeff-numeric.workspace = true
 zeff-columns.workspace = true
 zeff-kernels.workspace = true
+# The layers `influence_plot` is built from, and the residuals of a likelihood fit it reads:
+# `plot` is a tier below.
+zeff-plot.workspace = true
 
 [dev-dependencies]
 zeff-data.workspace = true
 zeff-dist.workspace = true
 zeff-datasets.workspace = true
 zeff-testkit.workspace = true
-# The plots of a fit are drawn by `plot`, a tier below: the tests hold them to the fit.
-zeff-plot.workspace = true
 insta = "=1.49.0"
 proptest = "=1.12.0"
 serde_json = "=1.0.154"

@@ -5,6 +5,7 @@
 //! 0.8.0, two-stage least squares (`iv`), the estimator behind `ivreg`.
 
 pub mod diagnostics;
+pub mod influence_plot;
 pub mod iv;
 pub mod ivreg;
 pub mod ols;
@@ -335,6 +336,29 @@ pub fn functions() -> Vec<Function> {
                 accuracy: None,
             },
             body: diagnostics::influence,
+        },
+        Function {
+            spec: FunctionSpec {
+                name: "influence_plot",
+                package: "regress",
+                method: true,
+                params: vec![ParamSpec::required("fit", "RegFit | GlmFit")],
+                rest: None,
+                returns: "Plot",
+                diagnostics: vec![
+                    DiagnosticDecl::new(
+                        "Z0401",
+                        "the receiver is no fitted model; a fit none of whose rows has a studentized residual",
+                    ),
+                    DiagnosticDecl::new(
+                        "Z0304",
+                        "a fit with several fixed effects, whose influence measures arrive with release 1.1",
+                    ),
+                ],
+                help: include_str!("../help/influence_plot.md"),
+                accuracy: None,
+            },
+            body: influence_plot::influence_plot,
         },
         Function {
             spec: FunctionSpec {

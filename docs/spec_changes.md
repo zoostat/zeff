@@ -1425,3 +1425,8 @@ From the owner's reading of the `female` line in Zemp Lite's Data place, entered
 ## 3 December 2026 — zeff_functions.csv, row 624 (`residual_plot`), and zeff_open_decisions.md, new entry #308
 
 At step 34 of release 0.10.0, applying the owner's decision on open decision #218 (27 November 2026, option A, the first move). The row's usage gains `type: response | pearson | deviance | working`, which the decision and the row's own note name and the usage had left out, and its status becomes `implemented`. Five statistical definitions the decision is silent on (the kind of residual in each panel of a `glm`, the band of the Q–Q plot, rows that share a fitted probability, weights in the binned form, a fit by `ivreg`) are entered as #308, each taken as recommended and the owner's to overturn. No count changes: the row was counted in 0.10.0 when it was brought forward.
+
+## 3 December 2026 — zeff_functions.csv, row 630 (`influence_plot`), and zeff_open_decisions.md, new entry #309
+
+At step 35 of release 0.10.0, applying the owner's decision on open decision #218 (27 November 2026, option A, the first move). The row's status becomes `implemented` and its note says where the function lives for a `glm` fit, which the note had left to this step: in `regress` for both kinds of fit, since it calls nothing of `glm`. Three statistical definitions the decision is silent on (the residual drawn for a `glm`, the rows named, a row under frequency weights) are entered as #309, each taken as recommended and the owner's to overturn. No count changes.
+

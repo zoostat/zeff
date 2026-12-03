@@ -3336,6 +3336,23 @@ fn plot_cases() -> Vec<Line> {
             .unwrap_or_default();
         fills.push(bytes(&format!("plots/residuals/{name}"), &data));
     }
+    // The influence plots of a fit (release 0.10.0, step 35): of a weighted regression of the
+    // wages of 2015 and of a model of union membership; what the script prints, the first in
+    // the three formats and the second as a figure.
+    let script = "let w = dataset(wages).where(year == 2015)\nlet m = w.reg(log(wage) ~ educ + exper, weights: hours)\nlet a = m.influence_plot()\na\nlet g = w.glm(union ~ educ + exper + female, family: binomial)\nlet b = g.influence_plot()\nb\nexport(a, \"influence.svg\")\nexport(a, \"influence.pdf\")\nexport(a, \"influence.png\")\nexport(b, \"influence_glm.svg\")\n";
+    let influence = run_script(&fs, &project, "scripts/main.zeff", script);
+    fills.push(text("plots/influence/stdout", &influence.output.stdout));
+    fills.push(text("plots/influence/stderr", &influence.output.stderr));
+    for name in [
+        "influence.svg",
+        "influence.pdf",
+        "influence.png",
+        "influence_glm.svg",
+    ] {
+        let data = zeff_engine::fs::FileSystem::read(&fs, Path::new(&format!("/g/output/{name}")))
+            .unwrap_or_default();
+        fills.push(bytes(&format!("plots/influence/{name}"), &data));
+    }
     // The eight shorthands (step 29): each of the plots of a frame written in one call, on
     // the hourly wages of 2015; what the script prints, and each as a figure, the scatter
     // with its fitted line in the three formats.

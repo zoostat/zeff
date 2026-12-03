@@ -569,6 +569,12 @@ plots/residuals/residuals.pdf 1bf9d0e6f9ec614c
 plots/residuals/residuals.png 864a6a38e31e776a
 plots/residuals/binned.svg de8db187e3554dec
 plots/residuals/residuals_qq.svg 3edee0b8b7ccde58
+plots/influence/stdout f9a9162c2ba239e0
+plots/influence/stderr cbf29ce484222325
+plots/influence/influence.svg 7117250051e049c2
+plots/influence/influence.pdf b464f38e4b4ef545
+plots/influence/influence.png bec33df48a1acdea
+plots/influence/influence_glm.svg 5406ae7d3cfafe9f
 plots/shorthands/stdout dc7dc5a33a6cbf6e
 plots/shorthands/stderr f7acdc7a2dfa6c75
 plots/shorthands/histogram.svg 28af1990765ee9b1
