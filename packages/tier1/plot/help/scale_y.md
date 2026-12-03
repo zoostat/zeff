@@ -3,6 +3,12 @@
 ## Summary
 The scale of the y axis: its kind, limits, breaks and labels
 
+## In brief
+- `p.scale_y(log)`: the kind of scale of the `y` axis: `linear`, `log` or `sqrt`, and `date` on an axis of dates.
+- `limits:` says where the axis starts and ends, `breaks:` where its ticks stand, and `labels:` what is written at them.
+- Limits show and do not select: no row is dropped for them.
+- `scale_x` is the same for the other axis.
+
 ## Description
 Says how the `y` axis of a plot shows its numbers or its dates. Without it the axis is
 linear, runs a little beyond the smallest and the largest value drawn, and has its breaks at
@@ -43,6 +49,9 @@ In R with ggplot2 this is `scale_y_continuous()` with its `transform`, `breaks` 
 ## Value
 The `Plot` with the scale of its `y` axis set. The plot given is not changed. What a
 later `scale_y` says takes the place of all that an earlier one said.
+
+## Missing values
+`NA` in the place of a limit leaves that end of the axis to the values drawn, as in `limits: [0, NA]`. The scale drops no row: a row with `NA` in the variable of the axis is left out by the layers, as their pages say.
 
 ## Details
 Limits show; they do not select. `limits:` sets the visible range and nothing more. No row is
@@ -85,21 +94,104 @@ and in full, `%d` the day, and `%H`, `%M` and `%S` the time. `labels: "%b %Y"` w
 log or a square-root scale is refused on an axis of dates, and `date` on an axis of numbers.
 In ggplot2 this is `scale_y_date()` with `date_labels`.
 
+## A common mistake
+Putting bars on a log scale. A bar reaches down to zero, and zero has no place on a log axis:
+
+> dataset(wages).plot(x: industry).bars().scale_y(log)
+error[Z0401]: `bars` reaches down to zero, and zero has no place on a log scale
+  = help: a square-root scale, `sqrt`, holds zero; on a log scale `points` or `lines` show the values
+
+Use `scale_y(sqrt)`, which holds zero, or show the values by `points`, which need no zero.
+
+## Coming from R or Stata
+| p.scale_y(log) | scale_y_log10() | yscale(log) |
+| p.scale_y(sqrt) | scale_y_sqrt() | no option; plot the square root of the variable |
+| p.scale_y(limits: [0, 60]) | coord_cartesian(ylim = c(0, 60)) | yscale(range(0 60)) |
+| p.scale_y(breaks: [12, 16], labels: ["a", "b"]) | scale_y_continuous(breaks = c(12, 16), labels = c("a", "b")) | ylabel(12 "a" 16 "b") |
+| p.scale_y(labels: "%b %Y") | scale_y_date(date_labels = "%b %Y") | ylabel(, format(%tdMon_CCYY)) |
+
+ggplot2's `scale_y_continuous(limits = )` takes the rows beyond the limits away before
+anything is computed. `limits:` here does not, as `coord_cartesian` does not. Stata's
+`range()` widens an axis and does not narrow it.
+
+## Related tasks
+- To set the scale of the other axis, use `scale_x`.
+- To leave rows out of the figure altogether, use `where`.
+- To choose the colours, the sizes and the shapes, use `scale`.
+- To exchange the two axes, use `coord`.
+- To give an axis its title, use `labels`.
+
 ## See also
 scale_x, plot, points, where, date, format
 
 ## Examples
-> let d = frame(year = [1, 2, 3, 4], sales = [3, 30, 250, 4000])
-> d.plot(x: year, y: sales).points().lines().scale_y(log)
-plot · d · sales against year
+// The hourly wage on a log scale against schooling: a constant percentage gain for each year would be a straight line.
+> let w = dataset(wages).where(year == 2019)
+> w.plot(x: educ, y: wage).points(alpha: 0.3).scale_y(log)
+plot · w · wage against educ
 
-  axis   title   scale    limits               breaks
-  x      year    linear   0.85 to 4.15         1, 1.5, 2, 2.5, 3, 3.5, 4
-  y      sales   log      2.09351 to 5732.01   10, 100, 1000
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          log      4.67439 to 121.273   5, 10, 20, 50, 100
 
   layer   mark     data   marks   settings
-      1   points   d          4   size 4.5, alpha 1
-      2   lines    d          4   width 1, 1 line
+      1   points   w      1,492   size 4.5, alpha 0.3
+note: 26 rows with NA in educ or wage dropped (line 2)
+
+// The kind written by its name: a square-root scale.
+> w.plot(x: educ, y: wage).points(alpha: 0.3).scale_y(type: sqrt)
+plot · w · wage against educ
+
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          sqrt     3.73706 to 112.824   20, 40, 60, 80, 100
+
+  layer   mark     data   marks   settings
+      1   points   w      1,492   size 4.5, alpha 0.3
+note: 26 rows with NA in educ or wage dropped (line 3)
+
+// Limits show and do not select: the marks beyond them are cut off at the edge, and a note counts them.
+> w.plot(x: educ, y: wage).points(alpha: 0.3).scale_y(limits: [0, 60])
+plot · w · wage against educ
+
+  axis   title                scale    limits        breaks
+  x      Years of schooling   linear   7.4 to 20.6   8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0 to 60       0, 10, 20, 30, 40, 50, 60
+
+  layer   mark     data   marks   settings
+      1   points   w      1,492   size 4.5, alpha 0.3
+note: 26 rows with NA in educ or wage dropped (line 4)
+note: 71 marks beyond the limits of the `y` axis are cut off at the edge of the panel (line 4)
+
+// A log scale with breaks and labels of its own.
+> w.plot(x: educ, y: wage).points(alpha: 0.3).scale_y(log, breaks: [5, 10, 20, 50, 100], labels: ["5", "10", "20", "50", "100 an hour"])
+plot · w · wage against educ
+
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          log      4.67439 to 121.273   5, 10, 20, 50, 100 an hour
+
+  layer   mark     data   marks   settings
+      1   points   w      1,492   size 4.5, alpha 0.3
+note: 26 rows with NA in educ or wage dropped (line 5)
+
+// The axis from zero under box plots, with the default kind written out; `NA` leaves the other end to the values.
+> w.plot(x: industry, y: wage).boxplot().scale_y(type: linear, limits: [0, NA])
+plot · w · wage against industry
+
+  axis   title         scale      limits
+  x      Industry      category   0.4 to 12.6
+  y      Hourly wage   linear     0 to 109.549
+
+  breaks
+  Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
+  0, 20, 40, 60, 80, 100
+
+  layer   mark      data   marks   settings
+      1   boxplot   w         12   61 values beyond the whiskers
+note: 26 rows with NA in industry or wage dropped (line 6)
+
+// Dates up the side, each break written by a pattern.
 > let v = frame(read = ["2024-01-15", "2024-02-29", "2024-06-20"], level = [3, 5, 6])
 > let visits = v.add(day = date(read))
 > visits.plot(x: level, y: day).points().scale_y(date, labels: "%d %B")

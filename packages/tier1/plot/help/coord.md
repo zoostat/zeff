@@ -3,6 +3,12 @@
 ## Summary
 The coordinates of a plot: upright, flipped, of fixed shape, or round a centre
 
+## In brief
+- `p.coord(flip)`: the two axes exchanged, so that `x` runs up the side: bars and boxes along the page, with room for long names.
+- `p.coord(fixed)`: a unit of each axis equally long on the page; `ratio:` sets another proportion.
+- `p.coord(polar)`: `x` as the angle and `y` as the distance from the centre.
+- Without it a plot is `cartesian`: `x` along the foot and `y` up the side.
+
 ## Description
 The coordinates say how the two positions of a plot, `x` and `y`, are laid on the page.
 Without `coord` they are `cartesian`: `x` runs along the foot of the panel and `y` up its
@@ -51,6 +57,9 @@ coordinates for its other graphs.
 The `Plot` with its coordinates set. The plot given is not changed. What a later `coord` says
 takes the place of what an earlier one said: `flip` written twice is still flipped, and
 `fixed` after `flip` is fixed and upright. A plot has one of the four.
+
+## Missing values
+The coordinates say where the marks are drawn, not which rows are drawn: a row with `NA` is left out by the layers, as without `coord`.
 
 ## Details
 Flipped coordinates: what is not changed. A flipped plot is the same plot on another page: `x`
@@ -125,34 +134,73 @@ The printed plot says flipped, fixed or polar coordinates on a line of its own u
 table of layers. Its table of axes is that of the data, with `x` and `y` as the script names
 them.
 
+## A common mistake
+Giving a ratio to coordinates that have no fixed shape. `ratio:` goes with `fixed`:
+
+> dataset(wages).plot(x: industry).bars().coord(flip, ratio: 2)
+error[Z0401]: `ratio:` of `coord` goes with `fixed`, but the coordinates are `flip`
+  = help: write `coord(fixed, ratio: 2)` for a panel in which a unit of `y` is as long as two units of `x`; the other coordinates take the shape of the page
+
+Write `coord(fixed, ratio: 2)`, or `coord(flip)` alone; the shape of a figure on the page is set where it is written, with `export`.
+
+## Coming from R or Stata
+| p.coord(flip) | coord_flip() | graph hbar, graph hbox, or the option horizontal |
+| p.coord(fixed) | coord_fixed() | no option; aspectratio() sets the shape of the plot region |
+| p.coord(fixed, ratio: 1.5) | coord_fixed(ratio = 1.5) | no option of its own |
+| p.coord(polar) | coord_polar() | no option; graph pie for shares |
+
+As in ggplot2, `x` and `y` keep their names when the axes are exchanged: `scale_x` and
+`labels(x:)` still speak of the variable mapped to `x`, wherever its axis is drawn.
+
+## Related tasks
+- To set the limits of an axis, use `scale_x`.
+- To part a plot into panels, use `facet`.
+- To give the axes their titles, use `labels`.
+- To give the figure its width and height on the page, use `export`.
+
 ## See also
 plot, bars, scale_x, scale_y, labels, legend, export
 
 ## Examples
-> let d = frame(arm = ["placebo", "low dose", "high dose"], change = [0.4, 1.1, 2.3])
-> d.plot(x: arm, y: change).bars().coord(flip)
-plot · d · change against arm
+// Boxes along the page, which gives the names of the industries their room.
+> let w = dataset(wages).where(year == 2019)
+> w.plot(x: industry, y: wage).boxplot().coord(flip)
+plot · w · wage against industry
 
-  axis   title    scale      limits            breaks
-  x      arm      category   0.4 to 3.6        high dose, low dose, placebo
-  y      change   linear     -0.115 to 2.415   0, 0.5, 1, 1.5, 2
+  axis   title         scale      limits
+  x      Industry      category   0.4 to 12.6
+  y      Hourly wage   linear     0.4615 to 109.549
 
-  layer   mark   data   marks   settings
-      1   bars   d          3   width 0.9, alpha 1
+  breaks
+  Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
+  20, 40, 60, 80, 100
 
-coordinates: flipped, `x` up the side and `y` along the foot
-> d.plot(x: arm, y: change).bars().hline(at: 1).coord(flip).labels(y: "Change in score")
-plot · d · change against arm
-
-  axis   title             scale      limits            breaks
-  x      arm               category   0.4 to 3.6        high dose, low dose, placebo
-  y      Change in score   linear     -0.115 to 2.415   0, 0.5, 1, 1.5, 2
-
-  layer   mark    data   marks   settings
-      1   bars    d          3   width 0.9, alpha 1
-      2   hline   d          1   at 1, width 0.5, style dashed
+  layer   mark      data   marks   settings
+      1   boxplot   w         12   61 values beyond the whiskers
 
 coordinates: flipped, `x` up the side and `y` along the foot
+note: 26 rows with NA in industry or wage dropped (line 2)
+
+// The names `x` and `y` stay with the variables: the line at 30 and the title are of `y`, the wage, though its axis now runs along the foot.
+> w.plot(x: industry, y: wage).boxplot().hline(at: 30).coord(flip).labels(y: "Hourly wage in 2019")
+plot · w · wage against industry
+
+  axis   title                 scale      limits
+  x      Industry              category   0.4 to 12.6
+  y      Hourly wage in 2019   linear     0.4615 to 109.549
+
+  breaks
+  Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
+  20, 40, 60, 80, 100
+
+  layer   mark      data   marks   settings
+      1   boxplot   w         12   61 values beyond the whiskers
+      2   hline     w          1   at 30, width 0.5, style dashed
+
+coordinates: flipped, `x` up the side and `y` along the foot
+note: 26 rows with NA in industry or wage dropped (line 3)
+
+// A unit of each axis equally long on the page: a rectangle 3 by 2 is drawn 3 by 2.
 > let s = frame(x = [0, 3, 3, 0, 0], y = [0, 0, 2, 2, 0])
 > s.plot(x: x, y: y).lines().coord(fixed)
 plot · s · y against x
@@ -165,6 +213,8 @@ plot · s · y against x
       1   lines   s          5   width 1, 1 line
 
 coordinates: fixed, one unit of `y` as long as one of `x`
+
+// A unit of `y` as long as 1.5 units of `x`.
 > s.plot(x: x, y: y).lines().coord(fixed, ratio: 1.5)
 plot · s · y against x
 
@@ -176,6 +226,8 @@ plot · s · y against x
       1   lines   s          5   width 1, 1 line
 
 coordinates: fixed, one unit of `y` as long as 1.5 of `x`
+
+// Round a centre: the hour of the day as the angle.
 > let h = frame(hour = [0, 6, 12, 18, 24], calls = [2, 4, 15, 9, 2])
 > h.plot(x: hour, y: calls).lines().coord(polar)
 plot · h · calls against hour
@@ -188,14 +240,32 @@ plot · h · calls against hour
       1   lines   h          5   width 1, 1 line
 
 coordinates: polar, `x` as the angle and `y` as the distance from the centre
-> d.plot(x: arm, y: change).bars().coord(polar)
-plot · d · change against arm
 
-  axis   title    scale      limits       breaks
-  x      arm      category   0.5 to 3.5   high dose, low dose, placebo
-  y      change   linear     0 to 2.3     0, 0.5, 1, 1.5, 2
+// Bars round a centre.
+> w.plot(x: industry).bars().coord(polar)
+plot · w · industry
+
+  axis   title      scale      limits        breaks
+  x      Industry   category   0.5 to 12.5   Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
+  y      count      linear     0 to 236      0, 50, 100, 150, 200
 
   layer   mark   data   marks   settings
-      1   bars   d          3   width 0.9, alpha 1
+      1   bars   w         12   width 0.9, alpha 1
 
 coordinates: polar, `x` as the angle and `y` as the distance from the centre
+
+// The default written out, by its name.
+> w.plot(x: industry, y: wage).boxplot().coord(type: cartesian)
+plot · w · wage against industry
+
+  axis   title         scale      limits
+  x      Industry      category   0.4 to 12.6
+  y      Hourly wage   linear     0.4615 to 109.549
+
+  breaks
+  Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
+  20, 40, 60, 80, 100
+
+  layer   mark      data   marks   settings
+      1   boxplot   w         12   61 values beyond the whiskers
+note: 26 rows with NA in industry or wage dropped (line 10)

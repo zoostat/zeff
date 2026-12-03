@@ -3,6 +3,12 @@
 ## Summary
 A plot parted into panels, one for each value of a variable, or a grid by two
 
+## In brief
+- `p.facet(by: union)`: a panel for each value of a variable, on the same axes.
+- `by: [female, union]`: a panel for each pair of values that the frame holds.
+- `rows:` and `cols:` lay the panels in a grid: a row for each value of one variable and a column for each value of the other.
+- `scales:` gives the panels axes of their own: `free`, `free_x` or `free_y`.
+
 ## Description
 Small multiples: the same plot drawn once for each value of a variable, the panels side by
 side on the same scales. `p.facet(by: industry)` gives a panel for each industry, with the
@@ -36,6 +42,9 @@ with one variable or two.
 ## Value
 The `Plot` parted into panels. The plot given is not changed. What a later `facet` says
 takes the place of what an earlier one said.
+
+## Missing values
+A row with `NA` in the variable that parts the plot is not dropped: it is drawn in a panel of its own, the last, named `NA`.
 
 ## Details
 The panels. There is one for each value of the variable that the frame of the plot holds, in
@@ -98,57 +107,129 @@ are, the variable, and what is written over them; for a grid, its rows and its c
 which axes the panels have of their own. Its table of axes is that of the whole plot, and its
 table of layers counts the marks of each layer over all the panels.
 
+## A common mistake
+Giving `by:` together with `rows:` or `cols:`. The panels come one after another, or in a grid, not both:
+
+> dataset(wages).plot(x: industry).bars().facet(by: union, rows: female)
+error[Z0401]: `by:` of `facet` lays the panels one after another, and `rows:` and `cols:` lay them in a grid: a plot has one or the other
+  = help: for a grid write `facet(rows: union, cols: female)`; for a panel for each pair of values, one after another, write `facet(by: [union, female])`
+
+For a grid write `facet(rows: female, cols: union)`; for a panel for each pair, `facet(by: [union, female])`.
+
+## Coming from R or Stata
+| p.facet(by: g) | facet_wrap(~g) | by(g) |
+| p.facet(by: [g, h]) | facet_wrap(~g + h) | by(g h) |
+| p.facet(rows: g, cols: h) | facet_grid(g ~ h) | by(g h), which lays the pairs out in order and names no rows or columns |
+| p.facet(by: g, scales: free_y) | facet_wrap(~g, scales = "free_y") | by(g, yrescale) |
+
+The words of `scales:` are ggplot2's. Stata's are `xrescale`, `yrescale` and `rescale`,
+written inside `by()`.
+
+## Related tasks
+- To show the groups in one panel by colour, start with `plot`.
+- To get panels in one call with a common figure, use `histogram`.
+- To set one scale for the axis of every panel, use `scale_y`.
+- To keep the rows of some groups only, use `where`.
+
 ## See also
 plot, coord, scale_x, scale_y, legend, export
 
 ## Examples
-> let d = frame(site = ["north", "south", "north", "south"], week = [1, 1, 2, 2], count = [4, 7, 5, 9])
-> d.plot(x: week, y: count).lines().points().facet(by: site)
-plot · d · count against week
+// Wage against schooling, a panel for each value of union membership, on the same axes.
+> let w = dataset(wages).where(year == 2019)
+> w.plot(x: educ, y: wage).points(alpha: 0.3).facet(by: union)
+plot · w · wage against educ
 
-  axis   title   scale    limits         breaks
-  x      week    linear   0.95 to 2.05   1, 1.2, 1.4, 1.6, 1.8, 2
-  y      count   linear   3.75 to 9.25   4, 5, 6, 7, 8, 9
-
-  layer   mark     data   marks   settings
-      1   lines    d          4   width 1, 2 lines
-      2   points   d          4   size 4.5, alpha 1
-
-panels: 2 by site: north, south
-> d.plot(x: week, y: count).bars().hline(at: 6).facet(by: site)
-plot · d · count against week
-
-  axis   title   scale    limits           breaks
-  x      week    linear   0.455 to 2.545   0.5, 1, 1.5, 2, 2.5
-  y      count   linear   -0.45 to 9.45    0, 2, 4, 6, 8
-
-  layer   mark    data   marks   settings
-      1   bars    d          4   width 0.9, alpha 1
-      2   hline   d          2   at 6, width 0.5, style dashed
-
-panels: 2 by site: north, south
-> let g = frame(site = ["north", "south", "north", "south"], arm = ["a", "a", "b", "b"], week = [1, 1, 2, 2], count = [4, 7, 5, 9])
-> g.plot(x: week, y: count).points().facet(rows: site, cols: arm)
-plot · g · count against week
-
-  axis   title   scale    limits         breaks
-  x      week    linear   0.95 to 2.05   1, 1.2, 1.4, 1.6, 1.8, 2
-  y      count   linear   3.75 to 9.25   4, 5, 6, 7, 8, 9
+  axis   title                scale    limits              breaks
+  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
 
   layer   mark     data   marks   settings
-      1   points   g          4   size 4.5, alpha 1
+      1   points   w      1,492   size 4.5, alpha 0.3
 
-panels: 4, 2 rows by site (north, south) and 2 columns by arm (a, b)
-> let h = frame(site = ["north", "south", "north", "south"], week = [1, 1, 2, 2], count = [4, 70, 5, 90])
-> h.plot(x: week, y: count).lines().points().facet(by: site, scales: free_y)
-plot · h · count against week
+panels: 2 by union: no, yes
+note: 26 rows with NA in educ or wage dropped (line 2)
 
-  axis   title   scale    limits         breaks
-  x      week    linear   0.95 to 2.05   1, 1.2, 1.4, 1.6, 1.8, 2
-  y      count   linear   -0.3 to 94.3   0, 20, 40, 60, 80
+// A panel for each pair of values of two variables.
+> w.plot(x: educ, y: wage).points(alpha: 0.3).facet(by: [female, union])
+plot · w · wage against educ
+
+  axis   title                scale    limits              breaks
+  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
 
   layer   mark     data   marks   settings
-      1   lines    h          4   width 1, 2 lines
-      2   points   h          4   size 4.5, alpha 1
+      1   points   w      1,492   size 4.5, alpha 0.3
 
-panels: 2 by site: north, south; each with its own `y` axis
+panels: 4 by female and union: male, no, male, yes, female, no, female, yes
+note: 26 rows with NA in educ or wage dropped (line 3)
+
+// A grid: a row of panels for each sex and a column for each value of union membership.
+> w.plot(x: educ, y: wage).points(alpha: 0.3).facet(rows: female, cols: union)
+plot · w · wage against educ
+
+  axis   title                scale    limits              breaks
+  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+
+  layer   mark     data   marks   settings
+      1   points   w      1,492   size 4.5, alpha 0.3
+
+panels: 4, 2 rows by female (male, female) and 2 columns by union (no, yes)
+note: 26 rows with NA in educ or wage dropped (line 4)
+
+// Columns alone, with the default of `scales:` written out.
+> w.plot(x: educ, y: wage).points(alpha: 0.3).facet(cols: union, scales: fixed)
+plot · w · wage against educ
+
+  axis   title                scale    limits              breaks
+  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+
+  layer   mark     data   marks   settings
+      1   points   w      1,492   size 4.5, alpha 0.3
+
+panels: 2, 2 columns by union (no, yes)
+note: 26 rows with NA in educ or wage dropped (line 5)
+
+// Rows alone, each with a `y` axis of its own, so that two histograms are compared by shape and not by height.
+> w.plot(x: wage).histogram().facet(rows: female, scales: free_y)
+plot · w · wage
+
+  axis   title         scale    limits              breaks
+  x      Hourly wage   linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  y      count         linear   -4.1 to 86.1        0, 20, 40, 60, 80
+
+  layer   mark        data   marks   settings
+      1   histogram   w         68   34 bins of 2.91676 from 5.42
+
+panels: 2, 2 rows by female (male, female); each row with its own `y` axis
+note: 26 rows with NA in wage dropped (line 6)
+
+// Each panel with an `x` axis of its own.
+> w.plot(x: wage).density().facet(by: union, scales: free_x)
+plot · w · wage
+
+  axis   title         scale    limits                     breaks
+  x      Hourly wage   linear   -9.21002 to 119.22         0, 20, 40, 60, 80, 100
+  y      density       linear   -0.00185286 to 0.0389426   0, 0.01, 0.02, 0.03
+
+  layer   mark      data   marks   settings
+      1   density   w      1,024   gaussian kernel, Silverman's bandwidth, width 1, 2 lines
+
+panels: 2 by union: no, yes; each with its own `x` axis
+note: 26 rows with NA in wage dropped (line 7)
+
+// Twelve panels, each with both axes of its own.
+> w.plot(x: educ, y: wage).points(alpha: 0.3).facet(by: industry, scales: free)
+plot · w · wage against educ
+
+  axis   title                scale    limits              breaks
+  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+
+  layer   mark     data   marks   settings
+      1   points   w      1,492   size 4.5, alpha 0.3
+
+panels: 12 by industry: Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more; each with its own `x` and `y` axes
+note: 26 rows with NA in educ or wage dropped (line 8)

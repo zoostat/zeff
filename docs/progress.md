@@ -142,7 +142,9 @@ Step 42c `[function]` (3 December 2026): the pages of `points`, `lines`, `step`,
 
 Step 42f `[function]` (3 December 2026): the pages of `text`, `tile`, `rug`, `hline`, `vline` and `errorbars` revised and struck; the list holds 9. Every layer of `plot` is now under the contract.
 
-**Next.** Step 42d `[function]`: the pages of `scale_x`, `scale_y`, `scale`, `coord` and `facet`.
+Step 42d `[function]` (3 December 2026): the pages of `scale_x`, `scale_y`, `scale`, `coord` and `facet` revised and struck; the list holds 4. Open decision #314 raised and not taken: a plot parted by a variable with thousands of values is drawn, slowly; recommended, a refusal above 200 panels; due 0.11.0.
+
+**Next.** Step 42e `[function]`: the pages of `labels`, `legend`, `theme` and `annotate`.
 
 **For the owner, from step 22a.** The look of a causal graph follows the mock-up you saw on 18 November: the exposure filled blue, the outcome filled dark, a latent variable a dashed ellipse. A diagram that fits the page is not enlarged to fill it. Both are yours to change.
 

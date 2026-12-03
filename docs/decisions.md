@@ -8979,3 +8979,15 @@ Both were found while functions were being written in Zeff, recorded in the regi
 **The mistakes chosen.** For `hline`, the place given without its name, `hline(0)`: the engine takes the number for `data:` and its message shows the usage. For `text`, a label computed in the call, which the engine refuses with the remedy. For `errorbars`, the layer called with no ends, by one who expects it to compute the intervals.
 
 **Reason.** Open decision #103; the checklist of 0.10.0, block H.
+
+## 3 December 2026: release 0.10.0, step 42d — the pages of `scale_x`, `scale_y`, `scale`, `coord` and `facet`
+
+**What was done.** The five pages brought to the contract of 0.8.0 and struck; the list holds 4. The pages of `scale_x` and `scale_y` are one specification written twice, as the pages themselves are one text with the axis exchanged. The examples are on the shipped wages of 2019, every option written by name, the kind of a scale both as the first place and as `type:`; the dates, the rectangle of `coord(fixed)` and the hours of a day are the small frames the pages had, since each shows its point better than the wages would. The specifications are in `~/dev/handbook/help-revision-tools/pages_za.py`.
+
+**Held to R.** Computed in R 4.6.0 on the same rows: the 71 wages above 60 that the note of `limits: [0, 60]` counts; the ends of the log axis, 4.67439 and 121.273, and of the square-root axis, 3.73706 and 112.824, each a twentieth of the range beyond the values on the scale itself; the range of the hours a size shows, 7 to 62.6; the 236 rows of the largest industry, the reach of the polar bars; the rows of the four panels by sex and union membership, 522, 255, 500 and 215. All agree.
+
+**Mistakes without a note before them.** A mistake on the wages with a layer of points prints the note of the rows with `NA` before the error, and the contract wants the error straight under the call. The mistakes chosen print none: a small frame with a dose of zero for the log scale, and layers of bars, which count rows, for the others.
+
+**A design question found and recorded, not settled: #314.** `facet(by: wage)`, tried as a candidate mistake, is no error: it draws a panel for each of thousands of values, and on all the years of the wages ran for minutes (1,273 panels take about two seconds, 104 take none, so the time grows faster than the panels). Recorded as open decision #314 with a recommendation (refuse above 200 panels) and a deadline of 0.11.0; not taken, since no step of this release depends on it. The trial run held the processor and stretched the routine of step 42f to 16.8 minutes; it was stopped.
+
+**Reason.** Open decision #103; the checklist of 0.10.0, block H.
