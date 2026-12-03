@@ -1377,3 +1377,7 @@ The Zemp Lite 0.3.2 session found, at its step 6, that the language server offer
 ## 3 December 2026 — zeff_open_decisions.md, entry #257 amended
 
 The owner found that after ⌘↵ on the last statement of a script the cursor stays inside the statement's closing brackets. #257 had the cursor stay on the last statement; it now goes to a new empty line under it, at Zemp Lite 0.3.2. No normative text is changed: section 5 of the Zemp Specification is amended at the step that builds it.
+
+## 3 December 2026 — zeff_open_decisions.md, new entry #300
+
+The owner asked whether Zemp Lite should have a settings button, saw a mockup, and asked for the top bar's word **Dark**, which reads the same in both themes, to become a switch of a sun and a moon without words ("Record and pass on"). Entered as #300, decided, to be built at Zemp Lite 0.4; it amends #33, point 2, for that one control. No normative text is changed here: section 5 of the Zemp Specification is amended at the step that builds it.
