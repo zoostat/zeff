@@ -34,6 +34,9 @@ set.seed(20261019)
 pairs <- list()
 add_pair <- function(label, x, y) {
   out <- list(label = label, x = as.list(sprintf("%.17g", x)), y = as.list(sprintf("%.17g", y)))
+  # The covariance of the pair at full precision (release 0.10.0, step 46a3): the matrices
+  # above are compared as printed, at three decimals, which measures no deviation.
+  out$covariance <- num(cov(x, y))
   for (method in c("pearson", "spearman", "kendall")) {
     test <- suppressWarnings(cor.test(x, y, method = method))
     out[[method]] <- list(estimate = num(unname(test$estimate)), p = num(test$p.value))

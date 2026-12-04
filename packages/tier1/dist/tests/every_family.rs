@@ -219,3 +219,176 @@ fn students_t_at_many_degrees_of_freedom_agrees_with_the_values_computed_at_seve
     // Fifteen sets of twelve tails, and nine quantiles for all but the last.
     assert_eq!(compared, 15 * 12 + 14 * 9);
 }
+
+/// The truncations and the mixtures of R's file, through the engine: a script prints each
+/// figure as the shortest text that reads back to the same number, so that nothing is lost on
+/// the way, and each is held to R's at the 1e-12 of the class. `distributions.rs` holds the
+/// same figures as printed at six digits.
+///
+/// At nine points R's own figure is not right to twelve digits: it takes a probability
+/// beside a bound as the difference of two nearly equal tails, finds the quantile of a mixture
+/// by a search stopped at about 1e-8, and gives nought for a quantile at 1e-300. Those are
+/// kept out of the record, where they would measure R, and the engine is held there to itself:
+/// the distribution function at a quantile gives the probability back, and the quantile of a
+/// probability the point.
+#[test]
+fn truncations_and_mixtures_agree_with_r_within_the_distribution_class() {
+    let r = file("r/distributions.json");
+    let mut sets = 0;
+    let mut compared = 0;
+    let mut set_aside = 0;
+    for family in r["families"].as_array().unwrap() {
+        if family["family"] != "composite" {
+            continue;
+        }
+        sets += 1;
+        let expression = family["expression"].as_str().unwrap();
+        let function = if expression.starts_with("dist.truncated(") {
+            "truncated"
+        } else {
+            "mixture"
+        };
+        // One statement to a figure, in the order they are read back: the reader of the
+        // record, the quantity, where it is taken, and R's figure.
+        let mut script = format!("let d = {expression}\n");
+        let mut wanted: Vec<(&str, &str, &str, f64)> = Vec::new();
+        for (i, x) in family["x"].as_array().unwrap().iter().enumerate() {
+            let x = x.as_str().unwrap();
+            for (reader, call, quantity) in [
+                ("pdf", format!("d.pdf({x})"), "pdf"),
+                ("cdf", format!("d.cdf({x})"), "lower"),
+                ("cdf", format!("d.cdf({x}, upper: true)"), "upper"),
+            ] {
+                script.push_str(&format!("print(to({call}, Str))\n"));
+                wanted.push((reader, quantity, x, number(&family[quantity][i])));
+            }
+        }
+        for (i, p) in family["p"].as_array().unwrap().iter().enumerate() {
+            let p = p.as_str().unwrap();
+            script.push_str(&format!("print(to(d.quantile({p}), Str))\n"));
+            wanted.push((
+                "quantile of values",
+                "quantile",
+                p,
+                number(&family["quantile"][i]),
+            ));
+        }
+        let figures = |script: &str| -> Vec<f64> {
+            let outcome = zeff_testkit::run(script);
+            assert_eq!(
+                outcome.exit_code, 0,
+                "{expression}\n{}",
+                outcome.output.stderr
+            );
+            outcome
+                .output
+                .stdout
+                .lines()
+                .map(|line| number(&Json::String(line.to_string())))
+                .collect()
+        };
+        let printed = figures(&script);
+        assert_eq!(printed.len(), wanted.len(), "{expression}");
+        for (got, (reader, quantity, at, want)) in printed.iter().zip(&wanted) {
+            let (got, want) = (*got, *want);
+            compared += 1;
+            let what = format!("{quantity} at {at}");
+            if zeff_validation::deviation(got, want) <= 1e-12 && (want == 0.0) == (got == 0.0) {
+                for record in records("r/distributions.json", function, expression, reader) {
+                    record.close(&what, got, want, 1e-12, 0.0);
+                }
+                continue;
+            }
+            // R's figure is the approximate one: the engine against itself.
+            set_aside += 1;
+            let at_number: f64 = at.parse().unwrap();
+            if *quantity == "quantile" {
+                let back = figures(&format!(
+                    "let d = {expression}\nprint(to(d.cdf({got:e}), Str))\nprint(to(d.cdf({got:e}, upper: true), Str))\nprint(to(d.cdf({got:e} - 1), Str))\n"
+                ));
+                if expression.contains("poisson") {
+                    // A count: the smallest whose probability at or below it reaches p.
+                    assert!(
+                        back[0] >= at_number && back[2] < at_number,
+                        "{expression}: {what}"
+                    );
+                } else if at_number <= 0.5 {
+                    assert!(
+                        zeff_validation::within(back[0], at_number, 1e-12, 0.0),
+                        "{expression}: {what}: the distribution function gives {:e} back",
+                        back[0]
+                    );
+                } else {
+                    // A probability beside one fixes its quantile only as far as the
+                    // probability itself is known, a few units in its last place: the
+                    // distribution function gives it back to that.
+                    assert!(
+                        (back[0] - at_number).abs() <= 4.0 * f64::EPSILON,
+                        "{expression}: {what}: the distribution function gives {:e} back",
+                        back[0]
+                    );
+                }
+            } else {
+                assert_eq!(*quantity, "lower", "{expression}: {what}");
+                let back = figures(&format!(
+                    "let d = {expression}\nprint(to(d.quantile({got:e}), Str))\n"
+                ));
+                assert!(
+                    zeff_validation::within(back[0], at_number, 1e-12, 0.0),
+                    "{expression}: {what}: the quantile gives {:e} back",
+                    back[0]
+                );
+            }
+        }
+    }
+    assert_eq!(sets, 6);
+    assert_eq!(compared, 6 * (21 * 3 + 15));
+    // Nine and no more: a tenth would be a figure of the engine's that left R's unseen.
+    assert_eq!(set_aside, 9);
+}
+
+/// `draw` is of the stochastic class: what it promises is that the same seed gives the same
+/// draws, to the last bit, and another seed others. Each distribution is drawn from in a
+/// script run twice, the draws printed as the shortest text that reads back to the same
+/// number, and the two runs compared; the record holds the comparison with the engine itself
+/// as its reference. That the draws have the distribution they claim is the nightly test's
+/// (`nightly_stochastic.rs`), over fifty seeds.
+#[test]
+fn draws_repeat_with_their_seed_to_the_last_bit() {
+    let draws = |seed: u32, expression: &str| -> Vec<String> {
+        let outcome = zeff_testkit::run(&format!(
+            "seed({seed})\nlet x = draw({expression}, 25)\nfor i in 1..25 {{\n    print(to(x[i], Str))\n}}\n"
+        ));
+        assert_eq!(
+            outcome.exit_code, 0,
+            "{expression}\n{}",
+            outcome.output.stderr
+        );
+        outcome.output.stdout.lines().map(str::to_string).collect()
+    };
+    for expression in [
+        "dist.normal()",
+        "dist.t(df: 7)",
+        "dist.t(df: 1000000)",
+        "dist.gamma(2.5, rate: 0.5)",
+        "dist.beta(2, 5)",
+        "dist.poisson(4)",
+        "dist.binomial(20, 0.3)",
+        "dist.hypergeometric(30, 70, 20)",
+        "dist.truncated(dist.normal(), lower: 0)",
+        "dist.mixture([dist.normal(), dist.normal(mean: 3)], probs: [0.4, 0.6])",
+    ] {
+        let first = draws(20_261_204, expression);
+        assert_eq!(first.len(), 25, "{expression}");
+        zeff_validation::check("draw", zeff_validation::ITSELF, expression).same(
+            "twenty-five draws under one seed, run twice",
+            &draws(20_261_204, expression),
+            &first,
+        );
+        assert_ne!(
+            draws(7, expression),
+            first,
+            "{expression}: another seed, the same draws"
+        );
+    }
+}

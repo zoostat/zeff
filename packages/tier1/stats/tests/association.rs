@@ -119,6 +119,29 @@ fn every_estimate_and_p_value_agrees_with_cor_test_to_twelve_digits() {
         let check = zeff_validation::check("correlation", REFERENCE, label);
         let x: Vec<f64> = pair["x"].as_array().unwrap().iter().map(number).collect();
         let y: Vec<f64> = pair["y"].as_array().unwrap().iter().map(number).collect();
+        // The covariance of the pair, by the kernel `covariance` calls for every cell of its
+        // table, against R's `cov` at the fifteen digits of the file: the matrices are held as
+        // printed, at three decimals, which measures no deviation.
+        let covariance =
+            zeff_numeric::association::covariance(&x, &y).expect("a pair with a covariance");
+        let want_covariance = number(&pair["covariance"]);
+        if want_covariance.abs() <= 1e-15 {
+            // R's figure is the residue its rounding left of an exact nought (the tied series
+            // of thirty): asserted, and left out of the record, where its relative deviation
+            // would measure that residue and not the engine.
+            assert!(
+                covariance.abs() <= 1e-15,
+                "{label}: covariance {covariance:e}"
+            );
+        } else {
+            zeff_validation::check("covariance", REFERENCE, label).close(
+                "covariance",
+                covariance,
+                want_covariance,
+                1e-12,
+                0.0,
+            );
+        }
         for (method, name) in [
             (Method::Pearson, "pearson"),
             (Method::Spearman, "spearman"),
@@ -152,6 +175,81 @@ fn every_estimate_and_p_value_agrees_with_cor_test_to_twelve_digits() {
             // below 1e-15 on both sides is the same answer. Anywhere else there is no floor.
             close("p", p, want_p, if want_p == 0.0 { 1e-15 } else { 0.0 });
         }
+    }
+}
+
+/// What the two functions do at the boundaries, each asserted and entered in the validation
+/// record as an edge case: a variable that does not vary, one row, no row with both values,
+/// and a variable that is no number.
+#[test]
+fn the_edge_cases_of_correlation_and_covariance() {
+    let correlation = zeff_validation::check("correlation", REFERENCE, "edge cases");
+    let covariance = zeff_validation::check("covariance", REFERENCE, "edge cases");
+
+    // A constant: no correlation with anything, said in a warning; its covariances are nought.
+    let script = "frame(x = [1, 1, 1, 1], y = [1, 2, 3, 5]).correlation([x, y])";
+    let (code, stdout, stderr) = go(&format!("{script}\n"));
+    assert_eq!(code, 0, "{stderr}");
+    assert_eq!(cells(&stdout, 2, 2), [["1.000", "NA"], ["NA", "1.000"]]);
+    assert!(
+        stderr.contains("warning[W0205]: correlation of x, which does not vary, gave NA"),
+        "{stderr}"
+    );
+    correlation.edge(script, "NA, with W0205: x does not vary");
+    let script = "frame(x = [1, 1, 1, 1], y = [1, 2, 3, 5]).covariance([x, y])";
+    let (code, stdout, stderr) = go(&format!("{script}\n"));
+    assert_eq!((code, stderr.as_str()), (0, ""));
+    assert_eq!(
+        cells(&stdout, 2, 2),
+        [["0.000", "0.000"], ["0.000", "2.917"]]
+    );
+    covariance.edge(script, "0 with the constant, and no warning");
+
+    // One row: nothing varies, and a covariance has no degree of freedom left.
+    let script = "frame(x = [1.5], y = [2.5]).correlation([x, y])";
+    let (code, stdout, stderr) = go(&format!("{script}\n"));
+    assert_eq!(code, 0, "{stderr}");
+    assert_eq!(cells(&stdout, 2, 2), [["1.000", "NA"], ["NA", "1.000"]]);
+    assert_eq!(stderr.matches("warning[W0205]").count(), 2, "{stderr}");
+    correlation.edge(script, "NA, with W0205 for each variable");
+    let script = "frame(x = [1.5], y = [2.5]).covariance([x, y])";
+    let (code, stdout, stderr) = go(&format!("{script}\n"));
+    assert_eq!(code, 0, "{stderr}");
+    assert_eq!(cells(&stdout, 2, 2), [["NA", "NA"], ["NA", "NA"]]);
+    covariance.edge(script, "NA in every cell");
+
+    // No row holds both values: the pair has no N, and no correlation.
+    let script = "frame(x = [1, 2, NA, NA], y = [NA, NA, 3, 5]).correlation([x, y])";
+    let (code, stdout, stderr) = go(&format!("{script}\n"));
+    assert_eq!(code, 0, "{stderr}");
+    assert_eq!(cells(&stdout, 1, 2), [["1.000", "NA"], ["NA", "1.000"]]);
+    let pairs = cells(stdout.split("N per pair\n").nth(1).unwrap(), 0, 2);
+    assert_eq!(pairs, [["2", "0"], ["0", "2"]]);
+    correlation.edge(script, "NA, and an N of 0 for the pair");
+    // Missing values in some rows: each pair uses the rows where both are present.
+    let script = "frame(x = [1, 2, NA, 4], y = [2, NA, 3, 9]).covariance([x, y])";
+    let (code, stdout, stderr) = go(&format!("{script}\n"));
+    assert_eq!(code, 0, "{stderr}");
+    assert_eq!(
+        cells(&stdout, 1, 2),
+        [["2.333", "10.500"], ["10.500", "14.333"]]
+    );
+    let pairs = cells(stdout.split("N per pair\n").nth(1).unwrap(), 0, 2);
+    assert_eq!(pairs, [["3", "2"], ["2", "3"]]);
+    covariance.edge(script, "each pair on its own rows, the N of each printed");
+
+    // A variable that is no number is refused before anything is computed.
+    for (function, check) in [("correlation", &correlation), ("covariance", &covariance)] {
+        let script = format!("frame(x = [1, 2, 3], s = [\"a\", \"b\", \"c\"]).{function}([x, s])");
+        let (code, _, stderr) = go(&format!("{script}\n"));
+        assert_eq!(code, 1, "{stderr}");
+        assert!(
+            stderr.contains(&format!(
+                "error[Z0401]: `{function}` needs a Bool, Int or Float, but `s` is Str"
+            )),
+            "{stderr}"
+        );
+        check.edge(&script, "refused, Z0401: needs a Bool, Int or Float");
     }
 }
 

@@ -31,6 +31,12 @@ use std::sync::Mutex;
 /// The variable that names the folder the lines are written to.
 pub const FOLDER: &str = "ZEFF_VALIDATION";
 
+/// The reference of a function of the stochastic class, where a reference file would stand:
+/// the engine itself, run again with the same seed. Another program's draws cannot be met
+/// value for value, since its generator is another; what the class promises is that the
+/// engine repeats its own (Engine and Project Specification, section 13).
+pub const ITSELF: &str = "itself";
+
 /// What a test checks: one function, against one reference file, on one dataset.
 #[derive(Debug, Clone)]
 pub struct Check {

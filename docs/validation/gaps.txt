@@ -152,9 +152,6 @@ save
 row
 dataset
 datasets
-dist.tukey
-dist.mixture
-draw
 summary of a result
 estimates
 std_errors
@@ -178,8 +175,6 @@ compare
 derive
 margins
 export
-correlation
-covariance
 plot of a frame
 points
 lines

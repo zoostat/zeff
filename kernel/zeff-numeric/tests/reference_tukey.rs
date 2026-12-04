@@ -71,6 +71,17 @@ fn ours(c: &Case) -> f64 {
 
 const CLASS: f64 = 1e-12;
 
+/// The two entries a comparison has in the validation record: `dist.tukey`, whose kernel this
+/// is, on the groups and degrees of freedom of the case, and the function that reads the
+/// distribution (`pdf`, `cdf` or `quantile of values`), on the family.
+fn records(c: &Case, reader: &str) -> [zeff_validation::Check; 2] {
+    let set = format!("{} groups, {} degrees of freedom", c.groups, c.df);
+    [
+        zeff_validation::check("dist.tukey", "tukey.json", &set),
+        zeff_validation::check(reader, "tukey.json", "tukey"),
+    ]
+}
+
 #[test]
 fn both_tails_and_the_density_agree_with_the_exact_reference() {
     let reference = read("tukey.json");
@@ -78,17 +89,10 @@ fn both_tails_and_the_density_agree_with_the_exact_reference() {
     assert!(cases.len() >= 279, "only {} cases", cases.len());
     for c in cases.iter().map(case) {
         let got = ours(&c);
-        let error = ((got - c.value) / c.value).abs();
-        assert!(
-            error <= CLASS,
-            "{} at {} on {} groups and {} degrees of freedom: {got:e} against {:e}, relative \
-             error {error:e}",
-            c.kind,
-            c.q,
-            c.groups,
-            c.df,
-            c.value
-        );
+        let reader = if c.kind == "density" { "pdf" } else { "cdf" };
+        for record in records(&c, reader) {
+            record.close(&format!("{} at {}", c.kind, c.q), got, c.value, CLASS, 0.0);
+        }
     }
 }
 
@@ -110,17 +114,15 @@ fn the_quantile_returns_the_point_of_each_reference_probability() {
         }
         tried += 1;
         let back = tukey::quantile(c.value, c.kind == "upper", c.groups, c.df);
-        let error = ((back - c.q) / c.q).abs();
-        assert!(
-            error <= CLASS,
-            "the {} probability {:e} on {} groups and {} degrees of freedom: {back:e} against \
-             {:e}, relative error {error:e}",
-            c.kind,
-            c.value,
-            c.groups,
-            c.df,
-            c.q
-        );
+        for record in records(&c, "quantile of values") {
+            record.close(
+                &format!("the point of the {} probability {:e}", c.kind, c.value),
+                back,
+                c.q,
+                CLASS,
+                0.0,
+            );
+        }
     }
     assert!(tried >= 40, "only {tried} quantiles tried");
 }

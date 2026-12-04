@@ -9301,3 +9301,17 @@ Both were found while functions were being written in Zeff, recorded in the regi
 **For the notes.** Releases 0.3.0 to 0.9.0 had both faults. Draws from `dist.t` above 10,000 degrees of freedom change in their last digits.
 
 **Reason.** The testing handbook, section 3; Engine and Project Specification, section 13; `docs/known_issues.md`, its first paragraph.
+
+## 4 December 2026: release 0.10.0, step 46a3 — the rest of `stats` and `dist` in the validation record
+
+**The truncations and the mixtures.** The six composite sets of `r/distributions.json` are run through the engine: a script prints each figure with `to(x, Str)`, the shortest text that reads back to the same number, so that nothing is lost between the engine and the test, and each is held to R's at 1e-12. At nine of the 468 points R's own figure is not right to twelve digits (a probability beside a bound taken as the difference of two nearly equal tails; the quantile of a mixture by a search stopped at about 1e-8; nought for a quantile at 1e-300 and for a truncated count). Those are kept out of the record and the engine is held there to itself: the distribution function at the quantile gives the probability back to 1e-12 (to four units in the last place for a probability beside one, which fixes its quantile no better), and the quantile of a probability gives the point. The test asserts that there are nine and no more.
+
+**`dist.tukey`** reports from `kernel/zeff-numeric/tests/reference_tukey.rs`, the kernel's comparison with `tukey.json` (Python, 70 digits): 327 comparisons on 52 sets, the largest deviation 8e-15. The kernel crate takes the recorder as a test dependency, which has none of its own.
+
+**`draw`, and the stochastic class.** Another program's draws cannot be met value for value, since its generator is another. What section 13 promises of the class is that the engine repeats its own with the same seed. Ten distributions are drawn from in a script run twice under one seed, the draws printed in full and compared, and a second seed is shown to give others. The record's reference for these is `zeff_validation::ITSELF`, which the collector writes as "the engine itself, run again with the same seed". That the draws have the distribution they claim stays the nightly test's, over fifty seeds.
+
+**`correlation` and `covariance`.** The edge cases are asserted in a test of their own and recorded: a variable that does not vary (NA with W0205 for a correlation, nought for a covariance), one row, no row with both values, a variable that is no number (Z0401). `tests/reference/r/association.R` now writes `cov(x, y)` for each of its nineteen pairs; the file was rebuilt with R 4.6.0 and differs from the one before by those nineteen values alone. The kernel `covariance` calls for each cell of its table is held to them at 1e-12 (largest deviation 3.8e-15); the pair whose covariance is exactly nought, where R leaves a residue of 1.5e-17, is asserted and kept out of the record.
+
+**What is split off.** The incomplete beta and gamma functions at a parameter above 100,000 are step 46a4. It is a known issue since 0.3.0, listed in `docs/known_issues.md`, and not a new fault; its entry's sentence on Student's t is out of date since step 46a2 and is noted for the pre-release step.
+
+**Reason.** Engine and Project Specification, section 13; the checklist of 0.10.0, block J.

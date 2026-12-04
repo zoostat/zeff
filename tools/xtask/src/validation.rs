@@ -426,6 +426,13 @@ fn measured(root: &Path) -> Result<Vec<Entry>, Vec<String>> {
     let functions = functions().map_err(|e| vec![e])?;
     let lines = read_measured(&measured_folder(root)).map_err(|e| vec![e])?;
     let software = |reference: &str| -> Result<Software, String> {
+        // The stochastic class is held to itself, and has no file.
+        if reference == zeff_validation::ITSELF {
+            return Ok((
+                "the engine itself, run again with the same seed".to_string(),
+                Vec::new(),
+            ));
+        }
         let path = root.join("tests/reference").join(reference);
         let text = std::fs::read_to_string(&path).map_err(|e| e.to_string())?;
         software_of(&text)
