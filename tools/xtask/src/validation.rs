@@ -42,6 +42,13 @@ pub enum Kind {
     Same,
     /// An edge case and what the function does on it.
     Edge(String),
+    /// A stated limit of the function: this far from the reference, within this bound, for
+    /// this reason.
+    Limit {
+        deviation: f64,
+        bound: f64,
+        why: String,
+    },
 }
 
 /// A function the engine implements, as the record names it.
@@ -94,7 +101,21 @@ pub struct Entry {
     pub checks: Vec<Checked>,
     /// The edge cases: the dataset, the case, the outcome.
     pub edges: Vec<(String, String, String)>,
+    /// The stated limits: places where the function is known not to meet its class.
+    pub limits: Vec<Limit>,
     pub gaps: Vec<&'static str>,
+}
+
+/// A limit of a function, stated by its tests and measured by them: the reference file, the
+/// reason, how many comparisons, the largest deviation among them and the bound they are
+/// held to. A limit is no gap: it is known, said and kept from growing.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Limit {
+    pub reference: String,
+    pub why: String,
+    pub cases: usize,
+    pub largest: f64,
+    pub bound: f64,
 }
 
 /// The gaps an entry can have. The first, the third and the fourth are those of the planning
@@ -163,6 +184,15 @@ pub fn parse_line(text: &str) -> Result<Line, String> {
         ),
         "same" => Kind::Same,
         "edge" => Kind::Edge(field("outcome")?),
+        "limit" => Kind::Limit {
+            deviation: field("deviation")?
+                .parse()
+                .map_err(|e| format!("{e}: {text}"))?,
+            bound: field("bound")?
+                .parse()
+                .map_err(|e| format!("{e}: {text}"))?,
+            why: field("why")?,
+        },
         other => return Err(format!("a line of kind `{other}`: {text}")),
     };
     Ok(Line {
@@ -257,10 +287,29 @@ pub fn build(
             .collect();
         let mut by_reference: BTreeMap<&str, Vec<&Line>> = BTreeMap::new();
         let mut edges: BTreeSet<(String, String, String)> = BTreeSet::new();
+        let mut limits: BTreeMap<(&str, &str), Limit> = BTreeMap::new();
         for line in &own {
             match &line.kind {
                 Kind::Edge(outcome) => {
                     edges.insert((line.dataset.clone(), line.what.clone(), outcome.clone()));
+                }
+                Kind::Limit {
+                    deviation,
+                    bound,
+                    why,
+                } => {
+                    let limit = limits
+                        .entry((line.reference.as_str(), why.as_str()))
+                        .or_insert_with(|| Limit {
+                            reference: line.reference.clone(),
+                            why: why.clone(),
+                            cases: 0,
+                            largest: 0.0,
+                            bound: 0.0,
+                        });
+                    limit.cases += 1;
+                    limit.largest = limit.largest.max(*deviation);
+                    limit.bound = limit.bound.max(*bound);
                 }
                 _ => by_reference.entry(&line.reference).or_default().push(line),
             }
@@ -313,6 +362,7 @@ pub fn build(
             function: function.clone(),
             checks,
             edges: edges.into_iter().collect(),
+            limits: limits.into_values().collect(),
             gaps,
         });
     }
@@ -330,7 +380,9 @@ fn list(items: impl IntoIterator<Item = String>) -> String {
 /// The record as the file keeps it: one function to a line, so that a change reads as the
 /// lines of the functions it touches. A deviation is written in the shortest form that
 /// reads back to the same number; `tolerance` is that of the function's class, and
-/// `examples` the examples of its page, which the conformance suite runs on every target.
+/// `examples` the examples of its page, which the conformance suite runs on every target;
+/// `limits` are the places where the function is known not to meet its class, each with what
+/// was measured there and the bound it is held to.
 pub fn render(entries: &[Entry]) -> String {
     let mut out = String::from("{\"type\": \"validation\", \"functions\": [\n");
     for (at, entry) in entries.iter().enumerate() {
@@ -358,8 +410,18 @@ pub fn render(entries: &[Entry]) -> String {
                 json(outcome)
             )
         }));
+        let limits = list(entry.limits.iter().map(|l| {
+            format!(
+                "{{\"reference\": {}, \"limit\": {}, \"cases\": {}, \"largest_deviation\": {}, \"bound\": {}}}",
+                json(&l.reference),
+                json(&l.why),
+                l.cases,
+                json(&format!("{:e}", l.largest)),
+                json(&format!("{:e}", l.bound)),
+            )
+        }));
         out.push_str(&format!(
-            "{{\"function\": {}, \"package\": {}, \"class\": {}, \"tolerance\": {}, \"examples\": {}, \"checks\": [{checks}], \"edge_cases\": [{edges}], \"gaps\": [{}]}}{}\n",
+            "{{\"function\": {}, \"package\": {}, \"class\": {}, \"tolerance\": {}, \"examples\": {}, \"checks\": [{checks}], \"edge_cases\": [{edges}], \"limits\": [{limits}], \"gaps\": [{}]}}{}\n",
             json(&entry.function.key),
             json(&entry.function.package),
             json(&entry.function.class),
@@ -565,6 +627,15 @@ mod tests {
         );
         let edge = r#"{"function": "mean", "reference": "descriptive.json", "dataset": "all_na.csv", "kind": "edge", "what": "every value missing", "outcome": "NA"}"#;
         assert_eq!(parse_line(edge).unwrap().kind, Kind::Edge("NA".to_string()));
+        let limit = r#"{"function": "dist.beta", "reference": "far_tails.json", "dataset": "a = 1e8", "kind": "limit", "what": "lower", "deviation": "8.7e-9", "bound": "1e-7", "why": "a parameter above 100,000"}"#;
+        assert_eq!(
+            parse_line(limit).unwrap().kind,
+            Kind::Limit {
+                deviation: 8.7e-9,
+                bound: 1e-7,
+                why: "a parameter above 100,000".to_string(),
+            }
+        );
         let same = r#"{"function": "n", "reference": "r/a.json", "dataset": "d", "kind": "same", "what": "rows"}"#;
         assert_eq!(parse_line(same).unwrap().kind, Kind::Same);
         assert!(parse_line(r#"{"function": "n", "kind": "other"}"#).is_err());
@@ -600,6 +671,28 @@ mod tests {
                 "all_na.csv",
                 Kind::Edge("NA".to_string()),
             ),
+            // A stated limit: two comparisons at a place where the class is not met, which
+            // are no part of the checks and no gap.
+            line(
+                "fisher_test",
+                "b.json",
+                "huge",
+                Kind::Limit {
+                    deviation: 3e-9,
+                    bound: 1e-7,
+                    why: "a large parameter".to_string(),
+                },
+            ),
+            line(
+                "fisher_test",
+                "b.json",
+                "huge",
+                Kind::Limit {
+                    deviation: 1e-10,
+                    bound: 1e-8,
+                    why: "a large parameter".to_string(),
+                },
+            ),
             // Printed figures that agree, on two datasets: compared, and no deviation measured.
             line("cdf", "r/a.json", "normal", Kind::Same),
             line("cdf", "r/a.json", "chi2", Kind::Same),
@@ -618,6 +711,16 @@ mod tests {
         assert_eq!(fisher.checks[1].cases, 3);
         assert_eq!(fisher.checks[1].largest, Some(4e-12));
         assert_eq!(fisher.edges.len(), 1);
+        assert_eq!(
+            fisher.limits,
+            [Limit {
+                reference: "b.json".to_string(),
+                why: "a large parameter".to_string(),
+                cases: 2,
+                largest: 3e-9,
+                bound: 1e-7,
+            }]
+        );
         assert!(fisher.gaps.is_empty());
         // One dataset and no edge case; an edge case is no dataset; nothing at all.
         assert_eq!(entries[1].gaps, [ONE_DATASET, NO_EDGE_CASE]);
@@ -632,8 +735,8 @@ mod tests {
         let printed = render(&entries[..4]);
         assert_eq!(printed.lines().count(), 6);
         assert!(printed.starts_with("{\"type\": \"validation\", \"functions\": [\n{\"function\": \"fisher_test\", \"package\": \"stats\", \"class\": \"closed_form\", \"tolerance\": \"1e-6\", \"examples\": 3, \"checks\": [{\"reference\": \"b.json\", \"software\": \"Python 3.14.8\", \"packages\": {\"pkg\": \"1.0\"}, \"datasets\": [\"tables\"], \"cases\": 1, \"largest_deviation\": \"2e-10\"}, "), "{printed}");
-        assert!(printed.contains("\"edge_cases\": [{\"dataset\": \"empty cell\", \"case\": \"p\", \"outcome\": \"p = 1\"}], \"gaps\": []},\n"));
-        assert!(printed.ends_with("\"checks\": [], \"edge_cases\": [], \"gaps\": [\"not compared with a reference\", \"no edge case\"]}\n]}\n"));
+        assert!(printed.contains("\"edge_cases\": [{\"dataset\": \"empty cell\", \"case\": \"p\", \"outcome\": \"p = 1\"}], \"limits\": [{\"reference\": \"b.json\", \"limit\": \"a large parameter\", \"cases\": 2, \"largest_deviation\": \"3e-9\", \"bound\": \"1e-7\"}], \"gaps\": []},\n"));
+        assert!(printed.ends_with("\"checks\": [], \"edge_cases\": [], \"limits\": [], \"gaps\": [\"not compared with a reference\", \"no edge case\"]}\n]}\n"));
         let read: Json = serde_json::from_str(&printed).unwrap();
         assert_eq!(read["functions"].as_array().unwrap().len(), 4);
         assert_eq!(read["functions"][1]["tolerance"], "identical");

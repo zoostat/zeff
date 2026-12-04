@@ -11,6 +11,7 @@
 //! check.close("statistic", -2.025_06, -2.025_06, 1e-10, 0.0);
 //! check.same("alternative", "two_sided", "two_sided");
 //! check.edge("one group only", "error Z0412");
+//! check.limit("a tail", 1.000_000_01, 1.0, 1e-7, "a parameter above 100,000");
 //! ```
 //!
 //! Each call asserts, as the test did before, and writes one line. The lines are written only
@@ -147,6 +148,36 @@ impl Check {
         self.write("edge", what, &[("outcome", text(outcome))]);
     }
 
+    /// Asserts that a number stands within `bound`, relative, of the reference at a place
+    /// where the function is known not to meet the tolerance of its class, and records how
+    /// far it stood, the bound and the reason: a limit of the function, stated and measured.
+    /// It is no part of the function's largest deviation, which is of the cases where the
+    /// class is promised; the record keeps it beside them, so that it is seen and not hidden,
+    /// and a function that came to do worse than its stated limit fails here.
+    ///
+    /// # Panics
+    /// When the number stands farther from the reference than `bound`.
+    #[track_caller]
+    pub fn limit(&self, what: &str, got: f64, want: f64, bound: f64, why: &str) {
+        let apart = deviation(got, want);
+        assert!(
+            within(got, want, bound, 0.0),
+            "{} on {}: {what}: the engine gives {got:e} and {} has {want:e}, a deviation of {apart:e}, beyond even the limit of {bound:e} stated for {why}",
+            self.function,
+            self.dataset,
+            self.reference,
+        );
+        self.write(
+            "limit",
+            what,
+            &[
+                ("deviation", number(apart)),
+                ("bound", number(bound)),
+                ("why", text(why)),
+            ],
+        );
+    }
+
     fn write(&self, kind: &str, what: &str, more: &[(&str, String)]) {
         let mut line = format!(
             "{{\"function\": {}, \"reference\": {}, \"dataset\": {}, \"kind\": {}, \"what\": {}",
@@ -267,6 +298,17 @@ mod tests {
         check.close("mean of wage", 27.3695, 27.3695, 1e-12, 0.0);
         check.same("rows", &18_412, &18_412);
         check.on("all_na.csv").edge("every value missing", "NA");
+        check.limit("far tail", 1.0 + 1e-9, 1.0, 1e-8, "a known limit");
+        let failed = std::panic::catch_unwind(|| {
+            check.limit("far tail", 1.0 + 1e-6, 1.0, 1e-8, "a known limit");
+        })
+        .unwrap_err();
+        assert!(
+            failed
+                .downcast_ref::<String>()
+                .unwrap()
+                .contains("beyond even the limit of 1e-8 stated for a known limit")
+        );
         let failed = std::panic::catch_unwind(|| {
             check.close("mean of wage", 27.37, 27.3695, 1e-12, 0.0);
         })

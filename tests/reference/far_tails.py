@@ -1,6 +1,6 @@
 """Reference values in the far tails of the distributions (release 0.10.0, step 46a2).
 
-Three sets, each computed with Python's `decimal` module at 70 significant digits by the
+Four sets, each computed with Python's `decimal` module at 70 significant digits by the
 routines of `special.py` beside this file, and rounded once to the nearest double:
 
 - the inverses of the regularised incomplete gamma and beta functions at lower-tail
@@ -9,7 +9,9 @@ routines of `special.py` beside this file, and rounded once to the nearest doubl
 - the points of `r/distributions.json` at which R's own figure is not accurate to twelve
   digits, so that it cannot say whether the engine's is right;
 - Student's t from 100 to 1e20 degrees of freedom, where R's file has no set between 30
-  and a million.
+  and a million;
+- the incomplete gamma and beta functions themselves at a parameter from 100,000 to a
+  thousand million, at points up to eight standard deviations from the mean.
 
 The second set, in more words:
 
@@ -125,6 +127,23 @@ BETA_PAIRS = [("0.5", "0.5"), ("2", "3"), ("50", "500"), ("500", "500"), ("500",
               ("5000", "0.5"), ("50000", "0.5"), ("200000", "0.5")]
 
 
+# The two incomplete functions at a large parameter, at points a given number of standard
+# deviations from the mean: the gamma function at shape a and x = a + z sqrt(a), the beta
+# function at (a, b) and x = mean + z sd. `special.json` stops at 100,000 for the gamma function
+# and has two such pairs for the beta.
+STEPS = ["-8", "-4", "-1", "0", "1", "4", "8"]
+LARGE_SHAPES = ["100000", "1000000", "10000000", "100000000", "1000000000"]
+LARGE_PAIRS = [("500000", "0.5"), ("0.5", "500000"), ("3", "1000000"), ("1000000", "3"),
+               ("500000", "500000"), ("5000000", "5000000"), ("100000000", "100000000"),
+               ("100000000", "2"), ("30000", "70000"), ("300000", "700000")]
+
+
+def to_argument(x):
+    """A point as the double the engine is given, and that double exactly."""
+    y = float(x)
+    return repr(y), Decimal(y)
+
+
 def exact(text):
     """The double a text names, exactly, as a Decimal."""
     return Decimal(float(text))
@@ -215,6 +234,36 @@ def main():
             "p": DEEP_P,
             "x": [beta_inverse(exact(a), exact(b), exact(p)) for p in DEEP_P],
         })
+    out["incomplete_gamma_large"] = []
+    for a_text in LARGE_SHAPES:
+        a = exact(a_text)
+        xs, lower, upper = [], [], []
+        for z in STEPS:
+            written, x = to_argument(a + Decimal(z) * a.sqrt())
+            p, q = special.incomplete_gamma(a, x)
+            xs.append(written)
+            lower.append(special.to_double(p))
+            upper.append(special.to_double(q))
+        out["incomplete_gamma_large"].append({"a": a_text, "x": xs, "lower": lower, "upper": upper})
+    out["incomplete_beta_large"] = []
+    for a_text, b_text in LARGE_PAIRS:
+        a, b = exact(a_text), exact(b_text)
+        mean = a / (a + b)
+        sd = (a * b / ((a + b) ** 2 * (a + b + 1))).sqrt()
+        xs, lower, upper = [], [], []
+        for z in STEPS:
+            point = mean + Decimal(z) * sd
+            if not 0 < point < 1:
+                continue
+            written, x = to_argument(point)
+            if not 0 < x < 1:
+                continue
+            low, up = special.incomplete_beta(a, b, x)
+            xs.append(written)
+            lower.append(special.to_double(low))
+            upper.append(special.to_double(up))
+        out["incomplete_beta_large"].append(
+            {"a": a_text, "b": b_text, "x": xs, "lower": lower, "upper": upper})
     path = os.path.join(here, "far_tails.json")
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(out, f, indent=1)
