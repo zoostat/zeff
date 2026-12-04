@@ -78,12 +78,22 @@ fn the_breaks_of_a_log_axis_are_powers_of_ten_or_one_two_and_five_times_one() {
     // The wages, over less than two decades: 1, 2 and 5 times a power of ten.
     let (lo, hi) = log_limits(Some((3.53, 152.39)));
     assert_eq!(log_breaks(lo, hi), [5.0, 10.0, 20.0, 50.0, 100.0]);
+    // For the validation record: the breaks are the list written just above.
+    let stored = zeff_validation::check(
+        "scale_y",
+        zeff_validation::STORED,
+        "the extent of the wages, 3.53 to 152.39",
+    );
+    stored.agreed("the breaks of a log axis under two decades", 1);
     // Over three decades or more: the powers of ten.
     let (lo, hi) = log_limits(Some((0.5, 80000.0)));
     assert_eq!(
         log_breaks(lo, hi),
         [1.0, 10.0, 100.0, 1000.0, 10000.0, 100000.0]
     );
+    stored
+        .on("an extent from 0.5 to 80,000")
+        .agreed("the breaks of a log axis over three decades or more", 1);
     // Over very many: one power in two, or in three, so that there are seven or fewer.
     assert_eq!(log_breaks(1e-9, 2e9).len(), 7);
     assert!(log_breaks(1e-300, 1e300).len() <= 8);
@@ -139,6 +149,22 @@ fn a_mark_stands_at_the_share_its_logarithm_or_its_root_has() {
         "{steps:?}"
     );
     insta::assert_snapshot!("four_decades", drawing.describe());
+    // For the validation record: the breaks and the labels above, and the drawing stored.
+    zeff_validation::check(
+        "scale_y",
+        zeff_validation::STORED,
+        "four rows from 1 to 1,000",
+    )
+    .agreed(
+        "the breaks and the labels of a log axis, and the drawing of the figure",
+        3,
+    );
+    zeff_validation::check(
+        "points",
+        zeff_validation::STORED,
+        "four rows from 1 to 1,000",
+    )
+    .agreed("the drawing of four points on a log axis", 1);
 
     // A square-root axis: 0, 25 and 100 are equally far apart, and the axis starts at zero.
     let rows = [row(1.0, 0.0), row(2.0, 25.0), row(3.0, 100.0)];
@@ -146,6 +172,12 @@ fn a_mark_stands_at_the_share_its_logarithm_or_its_root_has() {
     let (_, scene) = with_layer(&plot, points(1.0));
     let y = scene.scale("y").unwrap();
     assert_eq!((y.kind, y.limits.0), (ScaleKind::Sqrt, 0.0));
+    zeff_validation::check(
+        "scale_y",
+        zeff_validation::STORED,
+        "three rows at 0, 25 and 100",
+    )
+    .agreed("a square-root axis that starts at nought", 1);
     let drawing = layout(&scene, Size::OneColumn, &JOURNAL).unwrap();
     let (_, _, _, marks) = panel_of(&drawing);
     let ys: Vec<f64> = marks
@@ -187,12 +219,21 @@ fn what_has_no_place_on_a_scale_is_found_and_named() {
     );
     // The scene of such a plot still stands: the rows without a place are not drawn.
     assert_eq!(scene.panels[0].layers[0].y, [5.0, 7.0]);
+    let edge = zeff_validation::check("scale_y", zeff_validation::STORED, "edge cases");
+    edge.edge(
+        "a log scale over rows at nought and below it",
+        "found and named: rows 2 and 3 of `y`, 2 in all; the scene leaves them out",
+    );
     // A square-root axis holds zero and not what is below it.
     let plot = with_layer(&on(&rows, Aesthetic::Y, AxisKind::Sqrt), points(1.0)).0;
     assert!(matches!(
         axis_fault(&plot).unwrap().what,
         Misplaced::Rows { ref rows, count: 1, .. } if rows == &[3]
     ));
+    edge.edge(
+        "a square-root scale over a row at nought and a row below it",
+        "found and named: the row below nought alone, for nought has its place",
+    );
     // The other axis, and a linear one, find nothing.
     let plot = with_layer(&on(&rows, Aesthetic::X, AxisKind::Log), points(1.0)).0;
     assert!(axis_fault(&plot).is_none());
@@ -221,6 +262,10 @@ fn what_has_no_place_on_a_scale_is_found_and_named() {
         assert!(axis_fault(&plot).is_none());
         assert_eq!(scene.panels[0].layers[0].x.len(), 2);
     }
+    edge.edge(
+        "a log scale under bars or an area, which reach down to nought",
+        "found and named by the mark, and no mark of the layer is drawn; a square-root scale draws both",
+    );
     // An axis of categories has no other scale.
     let mut plot = start(
         tried(&[(Some(1.0), Some(1.0), Some(0), None)]),
@@ -231,6 +276,10 @@ fn what_has_no_place_on_a_scale_is_found_and_named() {
     assert_eq!(
         axis_fault(&plot).unwrap().what,
         Misplaced::Categories("g".to_string())
+    );
+    zeff_validation::check("scale_x", zeff_validation::STORED, "edge cases").edge(
+        "a log scale on an axis of categories, before any layer",
+        "found and named: the axis holds the categories of `g`",
     );
 }
 
@@ -268,4 +317,135 @@ proptest! {
         }
         prop_assert!(layout(&scene, Size::OneColumn, &JOURNAL).is_ok());
     }
+}
+
+// ----- the scales as a script sets them, and what it is told at their boundaries -----
+
+/// Exit code, standard output and messages of a script, as the engine runs it.
+fn ran(script: &str) -> (i32, String, String) {
+    let outcome = zeff_testkit::run(script);
+    (
+        outcome.exit_code,
+        outcome.output.stdout,
+        outcome.output.stderr,
+    )
+}
+
+/// Whether a printed plot has this line, whatever the widths of the columns of its tables:
+/// the words of the line with one space between them.
+fn has_line(printed: &str, wanted: &str) -> bool {
+    printed
+        .lines()
+        .any(|line| line.split_whitespace().collect::<Vec<_>>().join(" ") == wanted)
+}
+
+/// The scales of the shipped wages as a script sets them, and the plain boundaries of
+/// `scale_x` and `scale_y`: each is asserted by its exit code and by its note, or by its code
+/// and its reason, and entered in the validation record as an edge case.
+#[test]
+fn a_script_sets_the_scales_of_the_wages_and_is_told_what_has_no_place() {
+    const WAGES: &str = "let w = dataset(wages)\nlet p = w.plot(x: educ, y: wage).points()\n";
+    // A log scale. The limits are ggplot2's of the first test, 2.92425753208 and
+    // 183.95667758324, to the six digits a plot prints.
+    let (code, stdout, stderr) = ran(&format!("{WAGES}p.scale_y(log)\n"));
+    assert_eq!(code, 0, "{stderr}");
+    assert!(
+        has_line(
+            &stdout,
+            "y Hourly wage log 2.92426 to 183.957 5, 10, 20, 50, 100"
+        ),
+        "{stdout}"
+    );
+    let on_y = zeff_validation::check(
+        "scale_y",
+        zeff_validation::STORED,
+        "wage against educ in wages",
+    );
+    on_y.agreed("the printed axis under a log scale", 1);
+    // Limits and breaks of the script's own: 3,115 of the 18,201 rows drawn have fewer than
+    // 10 years of schooling or more than 16 (counted in R on the shipped file).
+    let (code, stdout, stderr) = ran(&format!(
+        "{WAGES}p.scale_x(limits: [10, 16], breaks: [10, 12, 14, 16])\n"
+    ));
+    assert_eq!(code, 0, "{stderr}");
+    assert!(
+        has_line(
+            &stdout,
+            "x Years of schooling linear 10 to 16 10, 12, 14, 16"
+        ),
+        "{stdout}"
+    );
+    let cut =
+        "note: 3,115 marks beyond the limits of the `x` axis are cut off at the edge of the panel";
+    assert!(stderr.contains(cut), "{stderr}");
+    zeff_validation::check(
+        "scale_x",
+        zeff_validation::STORED,
+        "wage against educ in wages",
+    )
+    .agreed("the printed axis under limits and breaks of the script", 1);
+    let on_x = zeff_validation::check("scale_x", zeff_validation::STORED, "edge cases");
+    on_x.edge(
+        "limits that leave marks outside them",
+        "drawn, exit code 0, with the note: 3,115 marks beyond the limits of the `x` axis are cut off at the edge of the panel",
+    );
+    // A square-root scale with limits: 26 wages are above 100.
+    let (code, stdout, stderr) = ran(&format!("{WAGES}p.scale_y(sqrt, limits: [0, 100])\n"));
+    assert_eq!(code, 0, "{stderr}");
+    assert!(
+        has_line(
+            &stdout,
+            "y Hourly wage sqrt 0 to 100 0, 20, 40, 60, 80, 100"
+        ),
+        "{stdout}"
+    );
+    let cut =
+        "note: 26 marks beyond the limits of the `y` axis are cut off at the edge of the panel";
+    assert!(stderr.contains(cut), "{stderr}");
+    on_y.agreed("the printed axis under a square-root scale with limits", 1);
+    let on_y = zeff_validation::check("scale_y", zeff_validation::STORED, "edge cases");
+    on_y.edge(
+        "limits that leave marks outside them",
+        "drawn, exit code 0, with the note: 26 marks beyond the limits of the `y` axis are cut off at the edge of the panel",
+    );
+
+    // What is refused: the exit code is 1, and the message has its code and its reason.
+    const DOSES: &str = "let d = frame(dose = [1, 2, 3, 4], response = [0, 3.9, 6.2, 7.8], arm = [\"a\", \"b\", \"a\", \"b\"])\n";
+    let refused = |statement: &str, words: &str| {
+        let (code, stdout, stderr) = ran(&format!("{DOSES}{statement}\n"));
+        assert_eq!(code, 1, "{statement}\n{stdout}\n{stderr}");
+        assert!(stderr.contains(words), "{statement}\n{stderr}");
+    };
+    refused(
+        "d.plot(x: dose, y: response).points().scale_y(log)",
+        "error[Z0401]: `response` has 1 value at or below 0, which has no place on a log scale: row 1 of d",
+    );
+    on_y.edge(
+        "a log scale over a value at nought",
+        "refused, Z0401: `response` has 1 value at or below 0, which has no place on a log scale: row 1 of d",
+    );
+    refused(
+        "d.plot(x: dose, y: response).points().scale_y(limits: [7, 3])",
+        "error[Z0401]: the lower limit of `scale_y` must be below the upper, but they are 7 and 3",
+    );
+    on_y.edge(
+        "a lower limit above the upper",
+        "refused, Z0401: the lower limit of `scale_y` must be below the upper, but they are 7 and 3",
+    );
+    refused(
+        "d.plot(x: arm, y: response).points().scale_x(log)",
+        "error[Z0401]: the `x` axis holds the categories of `arm`, which have their places and no other scale",
+    );
+    on_x.edge(
+        "a log scale on an axis of categories",
+        "refused, Z0401: the `x` axis holds the categories of `arm`, which have their places and no other scale",
+    );
+    refused(
+        "d.plot(x: dose, y: response).points().scale_x(logarithm)",
+        "error[Z0402]: `logarithm` is not one of the allowed words",
+    );
+    on_x.edge(
+        "a word that is no kind of scale",
+        "refused, Z0402: `logarithm` is not one of the allowed words",
+    );
 }

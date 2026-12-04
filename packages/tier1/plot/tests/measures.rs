@@ -496,6 +496,16 @@ fn the_known_graphs_are_as_their_sources_have_them() {
     }
 }
 
+/// The graph as the validation record names it: by where it is from, and the training study
+/// as the other tests of the diagrams call it.
+fn dataset(known: &Known) -> &'static str {
+    if known.name == "training" {
+        "the graph of section 7.3"
+    } else {
+        known.from
+    }
+}
+
 #[test]
 fn every_known_graph_meets_its_target() {
     let mut table = String::from(
@@ -554,6 +564,22 @@ fn every_known_graph_meets_its_target() {
         better.join("; ")
     );
     insta::assert_snapshot!("measures_of_the_known_graphs", table);
+    // For the validation record: each graph's crossings between its layers are those of its
+    // target, no two of its outlines touch, and its line of the stored table holds its
+    // layers, the pairs of its edges that cross and the page it needs. The targets and the
+    // table are figures of this repository; what `dot` and R make of the same graphs is a
+    // bound the layout must keep, asserted elsewhere in this file, and no part of the record.
+    for known in &KNOWN {
+        zeff_validation::check(
+            "plot of a causal graph",
+            zeff_validation::STORED,
+            dataset(known),
+        )
+        .agreed(
+            "the layout measured: the crossings between its layers at their target, no two outlines touching, and its line of the stored measures",
+            3,
+        );
+    }
 }
 
 #[test]

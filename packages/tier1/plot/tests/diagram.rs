@@ -299,6 +299,17 @@ fn the_graph_of_section_7_3_is_a_figure_in_the_three_formats() {
     let again = render(&drawn(form, Size::OneColumn), DOTS).unwrap();
     assert_eq!(png_bytes, png::write(&again, DOTS).unwrap());
     insta::assert_snapshot!("diagram_training_svg", svg_text);
+    // For the validation record: the stored file holds every outline, line and word of the
+    // figure, and the line at the foot is written out above.
+    zeff_validation::check(
+        "plot of a causal graph",
+        zeff_validation::STORED,
+        "the graph of section 7.3",
+    )
+    .agreed(
+        "the figure as SVG, and the line at its foot that says what the marks mean",
+        2,
+    );
 }
 
 #[test]
@@ -314,6 +325,17 @@ fn every_mark_of_a_diagram() {
             "dashed outline: latent · double outline: selected on · dashed arrow: a common cause not observed"
         )
     );
+    zeff_validation::check(
+        "plot of a causal graph",
+        zeff_validation::STORED,
+        "a graph with two common causes, a link, a selected node and two latent nodes",
+    )
+    .agreed("the line at its foot that says what the marks mean", 1);
+    let edge = zeff_validation::check(
+        "plot of a causal graph",
+        zeff_validation::STORED,
+        "edge cases",
+    );
     // A diagram with nothing to explain has no line at its foot.
     let plain = self::form(&["x", "y"], &[], &[(0, 1)], &[]);
     assert_eq!(diagram::key(&plain), None);
@@ -324,6 +346,10 @@ fn every_mark_of_a_diagram() {
             .items
             .iter()
             .any(|item| item.name.as_deref() == Some("key"))
+    );
+    edge.edge(
+        "a diagram with nothing to explain: two observed nodes and an arrow",
+        "no line at its foot",
     );
     // The titles and the caption are written, and the diagram is under and over them.
     let titled = Scene::of_diagram(
@@ -342,6 +368,10 @@ fn every_mark_of_a_diagram() {
     ));
     let drawing = layout(&titled, Size::Millimetres(89.0, 75.0), &JOURNAL).unwrap();
     sound(&training(), &drawing);
+    edge.edge(
+        "a title, a subtitle and a caption on a page of one column",
+        "refused as too large a diagram for the page; drawn on a page of 89 by 75 mm",
+    );
     let baseline = |name: &str| -> f64 {
         drawing
             .items
@@ -369,6 +399,7 @@ fn every_mark_of_a_diagram() {
     // An empty diagram is a page and nothing else.
     let empty = drawn(self::form(&[], &[], &[], &[]), Size::OneColumn);
     assert_eq!(empty.items.len(), 1);
+    edge.edge("a graph of no node", "a page and nothing else");
     // A scene's notes are written at the foot when they are asked for.
     let mut noted = scene_of(training());
     noted.notes = vec!["a note about the graph".to_string()];
@@ -416,6 +447,15 @@ fn a_diagram_too_large_for_its_page_is_refused_with_the_page_it_needs() {
         layout(&scene, short, &JOURNAL),
         Err(LayoutError::DiagramTooLarge { .. })
     ));
+    let edge = zeff_validation::check(
+        "plot of a causal graph",
+        zeff_validation::STORED,
+        "edge cases",
+    );
+    edge.edge(
+        "twelve nodes in a row on a page of one column",
+        "refused as too large a diagram, with the page it needs; on that page it is drawn in type of eight points, and a millimetre narrower it is refused still",
+    );
     // A theme with larger type is drawn smaller to fit, down to eight points and no
     // further: the slide theme's labels of sixteen points on a page too narrow for them.
     let slide = Theme::of(&PlotTheme {
@@ -452,6 +492,10 @@ fn a_diagram_too_large_for_its_page_is_refused_with_the_page_it_needs() {
         })
         .unwrap();
     assert_eq!(label_size, small);
+    edge.edge(
+        "the same twelve nodes in a pane of an interface, whose size is in points",
+        "drawn, in type below eight points: a pane is not a page",
+    );
     // The gaps a script gives in millimetres shrink with the type, so the shape is kept.
     let mut spaced = wide.clone();
     spaced.placing.spacing = Some((30.0, 8.0));
@@ -474,6 +518,11 @@ fn a_diagram_too_large_for_its_page_is_refused_with_the_page_it_needs() {
         layout(&scene_of(ring), Size::OneColumn, &JOURNAL),
         Err(LayoutError::Undrawn(_))
     ));
+    edge.edge("a page of 10 by 10 mm", "refused as too small a page");
+    edge.edge(
+        "two arrows in a ring, which no graph of causes has",
+        "not laid out: the drawing is refused",
+    );
 }
 
 #[test]

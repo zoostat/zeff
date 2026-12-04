@@ -99,6 +99,8 @@ fn a_tile_covers_its_cell_as_ggplot2_draws_it() {
     assert!(json.contains("\"mark\": \"tile\""), "{json}");
     assert!(json.contains("\"span\": [1, 1, 1, 1, 1, 1]"), "{json}");
     assert!(json.contains("\"fill\": [4, 7, 9, 5, 8, 12]"), "{json}");
+    // For the validation record: the tiles written just above.
+    zeff_validation::check("tile", zeff_validation::STORED, "six cells: three months of two years").agreed("the edges of each tile, its row and its fill, the scale of fills from the smallest value to the largest, the axis of the years, the key, and the scene as it is written", 10);
 
     // Along numbers on both axes a tile is the smallest gap high: 3.05 to 12.95 in ggplot2.
     let plot = start(
@@ -116,6 +118,15 @@ fn a_tile_covers_its_cell_as_ggplot2_draws_it() {
     );
     // With nothing to take a fill from, the fill of the theme.
     assert_eq!(scene.panels[0].layers[0].fill, Paint::Theme);
+    zeff_validation::check(
+        "tile",
+        zeff_validation::STORED,
+        "six cells on two axes of numbers",
+    )
+    .agreed(
+        "a tile as high as the smallest gap, in the fill of the theme",
+        3,
+    );
 }
 
 #[test]
@@ -167,6 +178,7 @@ fn a_tile_is_a_rectangle_in_the_colour_of_its_value_and_the_legend_a_bar_of_the_
         .count();
     assert_eq!(bar, 1);
     insta::assert_snapshot!("six_tiles", drawing.describe());
+    zeff_validation::check("tile", zeff_validation::STORED, "six cells: three months of two years").agreed("the drawing: six rectangles from the first colour of the ramp to the last, each touching the next, the bar of the key, and the figure stored", 7);
 }
 
 #[test]
@@ -204,6 +216,24 @@ fn a_fill_by_categories_and_the_rows_that_are_not_drawn() {
     let fill = scene.scale("fill").unwrap();
     assert_eq!(fill.labels, ["high", "low", "NA"]);
     assert_eq!(layer.fill, Paint::Scaled(vec![2.0, 3.0, 1.0]));
+    zeff_validation::check(
+        "tile",
+        zeff_validation::STORED,
+        "four cells, with a place, a category and a value missing",
+    )
+    .agreed(
+        "the rows drawn, the categories of the fill with `NA` last, and the fill of each tile",
+        3,
+    );
+    let edge = zeff_validation::check("tile", zeff_validation::STORED, "edge cases");
+    edge.edge(
+        "a row with `NA` for its place",
+        "not drawn, with the note: 1 row with NA in a or b dropped",
+    );
+    edge.edge(
+        "a row with `NA` for the category of its fill",
+        "drawn, in the grey of `NA`, the last category of the key",
+    );
     // A number: a row without it has no place on the ramp and is not drawn.
     let plot = start(
         g,
@@ -217,6 +247,10 @@ fn a_fill_by_categories_and_the_rows_that_are_not_drawn() {
     let (_, scene) = with_layer(&plot, tile());
     assert_eq!(scene.panels[0].layers[0].rows, [1, 2]);
     assert_eq!(scene.notes, ["2 rows with NA in a, b or v dropped"]);
+    edge.edge(
+        "a row with `NA` for the number of its fill",
+        "not drawn, and counted in the note: 2 rows with NA in a, b or v dropped",
+    );
 }
 
 proptest! {

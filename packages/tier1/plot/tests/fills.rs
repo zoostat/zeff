@@ -143,11 +143,15 @@ fn an_area_reaches_from_its_line_to_zero_as_ggplot2_has_it() {
     );
     // In the colour of the theme's marks, let through as the layer says.
     assert_eq!((shapes[0].1.as_str(), shapes[0].2), (JOURNAL.mark, 0.6));
+    // For the validation record: the scene and the polygon written just above.
+    zeff_validation::check("area", zeff_validation::STORED, "five rows out of the order of x").agreed("the marks of an area in the order of x, its lower edge at nought, its fill and its opacity, the two axes, and its one polygon in the colour of the theme", 12);
 
     // Below zero the area hangs from zero, which is then the top of the axis.
     let under = [row(1.0, -2.0), row(2.0, -4.0)];
     let scene = filled(&under, area());
     assert_eq!(scene.scale("y").unwrap().limits, (-4.2, 0.2));
+    zeff_validation::check("area", zeff_validation::STORED, "two rows below nought")
+        .agreed("the axis of an area that hangs from nought", 1);
     close(
         &shapes_of(&scene)[0].0,
         &[(1.0, -2.0), (2.0, -4.0), (2.0, 0.0), (1.0, 0.0)],
@@ -198,6 +202,7 @@ fn a_band_reaches_from_low_to_high_as_ggplot2_has_it() {
         ],
     );
     assert_eq!(shapes[0].2, 0.3);
+    zeff_validation::check("ribbon", zeff_validation::STORED, "five rows with a lower and an upper edge").agreed("the two edges of a band, its line, its opacity, the two axes, the title of its axis and its one polygon", 9);
 
     // On a plot that maps `y`, the band does not read it: `y` is its own lower edge here,
     // and the axis keeps the title of the plot's mapping and holds both layers.
@@ -212,6 +217,11 @@ fn a_band_reaches_from_low_to_high_as_ggplot2_has_it() {
     close(
         &shapes_of(&scene)[0].0,
         &[(1.0, 1.0), (2.0, 2.0), (2.0, 1.0), (1.0, 2.0)],
+    );
+    let edge = zeff_validation::check("ribbon", zeff_validation::STORED, "edge cases");
+    edge.edge(
+        "a lower edge above the upper one",
+        "drawn as the edges are given, with no note",
     );
 }
 
@@ -239,6 +249,12 @@ fn a_missing_value_breaks_the_shape_and_a_row_left_alone_fills_nothing() {
             "2 breaks in the areas where y is NA",
             "1 row with no neighbour to be joined to draws no area",
         ]
+    );
+    let edge = zeff_validation::check("area", zeff_validation::STORED, "edge cases");
+    edge.edge("rows with `NA` in x or y", "left out, and the area is broken where y is `NA`, with the notes: 3 rows with NA in x or y dropped; 2 breaks in the areas where y is NA");
+    edge.edge(
+        "a row with no neighbour to be joined to",
+        "no area, with the note: 1 row with no neighbour to be joined to draws no area",
     );
     // Two polygons, each with an upright edge where it ends.
     let shapes = shapes_of(&scene);
@@ -275,6 +291,12 @@ fn a_missing_value_breaks_the_shape_and_a_row_left_alone_fills_nothing() {
             "1 break in a band where y or z is NA or infinite",
             "1 row with no neighbour to be joined to draws no band",
         ]
+    );
+    let edge = zeff_validation::check("ribbon", zeff_validation::STORED, "edge cases");
+    edge.edge("rows with `NA` or an infinite value for an edge", "left out, and the band is broken there, with the notes: 3 rows with NA in x, y or z dropped; 1 row with an infinite value in x, y or z dropped; 1 break in a band where y or z is NA or infinite");
+    edge.edge(
+        "a row with no neighbour to be joined to",
+        "no band, with the note: 1 row with no neighbour to be joined to draws no band",
     );
 }
 
@@ -498,6 +520,7 @@ fn a_filled_shape_is_one_polygon_on_the_page_and_its_key_a_patch() {
         Primitive::Point { .. } | Primitive::Segment { .. }
     )));
     insta::assert_snapshot!("two_areas", drawing.describe());
+    zeff_validation::check("area", zeff_validation::STORED, "five rows of two groups").agreed("the drawing: two polygons, the two patches of the key in the fills and the opacity of the areas, and the figure stored", 5);
 
     // Areas and lines of one variable, by fill and by colour: one legend, and each key a
     // patch as wide as the piece of line that lies on it.
@@ -585,6 +608,7 @@ fn a_band_of_its_own_frame_lies_on_the_axis_of_the_plot() {
     assert_eq!(y.title, "y");
     // The axis holds the points and both edges: 2 to 9, and 5% beyond.
     assert_eq!(y.limits, (1.65, 9.35));
+    zeff_validation::check("ribbon", zeff_validation::STORED, "a band of two rows of its own frame over three points").agreed("the frame of the band, its two edges, and the axis of the plot that holds the points and both edges", 4);
 }
 
 #[test]
@@ -777,6 +801,7 @@ fn areas_are_stacked_from_the_last_group_up_as_ggplot2_stacks_them() {
     );
     assert_eq!(shapes[0].1, "#E69F00");
 
+    zeff_validation::check("area", zeff_validation::STORED, "three groups at four values of x").agreed("the stacked areas: the two edges of each of the twelve rows, their line, the axis, and the three polygons with the first group on top", 18);
     // As shares of the total at each `x`.
     let scene = filled(&rows, stack(Stacking::Share));
     let theirs = [
@@ -834,6 +859,15 @@ fn values_below_zero_are_stacked_downwards_apart_from_those_above() {
         ]
     );
     assert!(scene.notes.is_empty());
+    zeff_validation::check(
+        "area",
+        zeff_validation::STORED,
+        "two groups at three values of x, some below nought",
+    )
+    .agreed(
+        "values below nought are stacked downwards, apart from those above",
+        1,
+    );
     // Shares need amounts: the places with a value below zero are left out, and the one
     // that is left has no neighbour.
     let scene = filled(&rows, stack(Stacking::Share));
@@ -845,6 +879,8 @@ fn values_below_zero_are_stacked_downwards_apart_from_those_above() {
             "2 rows with no neighbour to be joined to draw no area",
         ]
     );
+    let edge = zeff_validation::check("area", zeff_validation::STORED, "edge cases");
+    edge.edge("shares where a value is below nought", "those values of x are left out of the stack, with the note: 4 rows at 2 values of x left out of the stack: shares need values of 0 or more and a total above 0");
 }
 
 #[test]
@@ -881,6 +917,8 @@ fn a_stack_is_built_only_where_every_area_has_one_value() {
             "5 rows at 3 values of x left out of the stack: not every area has one value there",
         ]
     );
+    let edge = zeff_validation::check("area", zeff_validation::STORED, "edge cases");
+    edge.edge("a stack where an area has no value, or two, at a value of x", "those values of x are left out, with the note: 5 rows at 3 values of x left out of the stack: not every area has one value there");
     // One group: a stack is the area itself.
     let one: Vec<Row> = rows.iter().take(7).copied().collect();
     let stacked = filled(&one, stack(Stacking::Stack));

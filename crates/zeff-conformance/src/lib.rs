@@ -2376,7 +2376,7 @@ pub struct Regression {
 /// Every regression, oldest first. The first three are the faults the pre-release routine of
 /// 0.7.0 found and corrected before its tag (release notes of 0.7.0, "Validation"); the next
 /// two, the internal errors of step 20g of 0.8.0.
-pub const REGRESSIONS: [Regression; 12] = [
+pub const REGRESSIONS: [Regression; 14] = [
     Regression {
         name: "values_above_1e150",
         corrected: "0.7.0",
@@ -2461,6 +2461,20 @@ pub const REGRESSIONS: [Regression; 12] = [
         corrected: "0.10.0",
         held: Held::Run,
         script: include_str!("../regressions/to_long_of_a_frame_with_no_rows.zeff"),
+    },
+    // The internal errors of a bare `NA` given where a variable is named (release 0.10.0,
+    // step 46f): the first is refused at the check, so its case is what the check says.
+    Regression {
+        name: "bare_na_where_a_variable_is_named",
+        corrected: "0.10.0",
+        held: Held::Run,
+        script: include_str!("../regressions/bare_na_where_a_variable_is_named.zeff"),
+    },
+    Regression {
+        name: "lag_of_a_bare_na",
+        corrected: "0.10.0",
+        held: Held::Run,
+        script: include_str!("../regressions/lag_of_a_bare_na.zeff"),
     },
 ];
 

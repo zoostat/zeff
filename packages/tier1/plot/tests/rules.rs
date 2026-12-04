@@ -121,6 +121,8 @@ fn a_reference_line_stands_at_its_place_and_the_axis_holds_it_as_ggplot2_does() 
     near(&scene, "x", (0.85, 4.15));
     near(&scene, "y", (-1.375, 2.475));
     assert!(scene.notes.is_empty());
+    // For the validation record: the line written just above.
+    zeff_validation::check("hline", zeff_validation::STORED, "four doses and the change at each").agreed("a level line at nought: its mark, its one place, no row behind it, its type, its width and its colour", 7);
     let (_, scene) = with_layer(&plot, at(Mark::Hline, 10.0));
     near(&scene, "y", (-1.76, 10.56));
     let (more, _) = with_layer(&plot, at(Mark::Vline, -2.0));
@@ -135,6 +137,15 @@ fn a_reference_line_stands_at_its_place_and_the_axis_holds_it_as_ggplot2_does() 
     let upright = &scene.panels[0].layers[1];
     assert_eq!(upright.mark, Mark::Vline);
     assert_eq!((upright.x.as_slice(), upright.y.len()), (&[-2.0][..], 0));
+    zeff_validation::check(
+        "vline",
+        zeff_validation::STORED,
+        "four doses and the change at each",
+    )
+    .agreed(
+        "an upright line at -2: its mark, its one place, and the axis that reaches it",
+        3,
+    );
 }
 
 #[test]
@@ -178,6 +189,8 @@ fn a_reference_line_goes_from_edge_to_edge_of_the_panel() {
         ("#B22222", 1.0, LineType::Dotted)
     );
     insta::assert_snapshot!("two_reference_lines", drawing.describe());
+    zeff_validation::check("hline", zeff_validation::STORED, "four doses and the change at each").agreed("the drawing: a level line from edge to edge of the panel, dashed, in the colour of the theme, and the figure stored", 4);
+    zeff_validation::check("vline", zeff_validation::STORED, "four doses and the change at each").agreed("the drawing: an upright line from the top of the panel to its foot, in its colour, its width and its type, and the figure stored", 4);
 }
 
 #[test]
@@ -218,6 +231,17 @@ fn a_line_at_each_value_of_a_variable_of_a_frame_of_its_own() {
             "1 row with an infinite value in level dropped",
         ]
     );
+    zeff_validation::check(
+        "hline",
+        zeff_validation::STORED,
+        "five levels of a frame of their own",
+    )
+    .agreed(
+        "a line at each value of a variable: the places, the rows and the frame",
+        4,
+    );
+    let edge = zeff_validation::check("hline", zeff_validation::STORED, "edge cases");
+    edge.edge("a level that is `NA` or infinite", "no line for the row, with the notes: 1 row with NA in level dropped; 1 row with an infinite value in level dropped");
     // Coloured by the category of each row, with a legend of pieces of line; the points,
     // which name no colour, stay as they were.
     assert_eq!(lines.color, Paint::Scaled(vec![1.0, 2.0, 2.0]));
@@ -264,6 +288,15 @@ fn a_reference_line_takes_nothing_from_the_plot_but_its_axes() {
     let (plot, scene) = with_layer(&plot, at(Mark::Vline, 2.0));
     assert_eq!(scene.panels[0].layers[1].color, Paint::Theme);
     assert_eq!(scene.legends[0].marks, [Mark::Points]);
+    zeff_validation::check(
+        "vline",
+        zeff_validation::STORED,
+        "three rows coloured by their group",
+    )
+    .agreed(
+        "a reference line takes neither the colour of the plot nor a key in its legend",
+        2,
+    );
     // Nor does a line at each value of a variable of the plot's own frame.
     let (_, scene) = with_layer(&plot, at_each(Mark::Hline, "y"));
     let each = &scene.panels[0].layers[2];
@@ -345,4 +378,109 @@ proptest! {
             }
         }
     }
+}
+
+// ----- reference lines as a script draws them, and what it is told at their boundaries -----
+
+/// Exit code, standard output and messages of a script, as the engine runs it.
+fn ran(script: &str) -> (i32, String, String) {
+    let outcome = zeff_testkit::run(script);
+    (
+        outcome.exit_code,
+        outcome.output.stdout,
+        outcome.output.stderr,
+    )
+}
+
+/// Whether a printed plot has this line, whatever the widths of the columns of its tables:
+/// the words of the line with one space between them.
+fn has_line(printed: &str, wanted: &str) -> bool {
+    printed
+        .lines()
+        .any(|line| line.split_whitespace().collect::<Vec<_>>().join(" ") == wanted)
+}
+
+/// The reference lines of the shipped wages as a script draws them, and the plain boundaries
+/// of `hline` and `vline`: each is asserted by its exit code, its code and its reason, and
+/// entered in the validation record as an edge case.
+#[test]
+fn a_script_draws_reference_lines_on_the_wages_and_is_told_what_has_no_place() {
+    let (code, stdout, stderr) = ran(
+        "let w = dataset(wages)\nw.plot(x: educ, y: wage).points().hline(at: 27.37).vline(at: 12)\n",
+    );
+    assert_eq!(code, 0, "{stderr}");
+    assert!(
+        has_line(&stdout, "2 hline w 1 at 27.37, width 0.5, style dashed"),
+        "{stdout}"
+    );
+    assert!(
+        has_line(&stdout, "3 vline w 1 at 12, width 0.5, style dashed"),
+        "{stdout}"
+    );
+    // The lines are within the points, so the axes are those of the points alone.
+    assert!(
+        has_line(
+            &stdout,
+            "y Hourly wage linear -3.913 to 159.833 0, 50, 100, 150"
+        ),
+        "{stdout}"
+    );
+    zeff_validation::check(
+        "hline",
+        zeff_validation::STORED,
+        "wage against educ in wages",
+    )
+    .agreed(
+        "the printed layer: one line at 27.37, dashed, half a point wide",
+        1,
+    );
+    zeff_validation::check(
+        "vline",
+        zeff_validation::STORED,
+        "wage against educ in wages",
+    )
+    .agreed(
+        "the printed layer: one line at 12, dashed, half a point wide",
+        1,
+    );
+
+    // What is refused: the exit code is 1, and the message has its code and its reason.
+    const DOSES: &str = "let d = frame(dose = [1, 2, 3, 4], response = [2.1, 3.9, 6.2, 7.8])\n";
+    let refused = |statement: &str, words: &str| {
+        let (code, stdout, stderr) = ran(&format!("{DOSES}{statement}\n"));
+        assert_eq!(code, 1, "{statement}\n{stdout}\n{stderr}");
+        assert!(stderr.contains(words), "{statement}\n{stderr}");
+    };
+    let on_hline = zeff_validation::check("hline", zeff_validation::STORED, "edge cases");
+    let on_vline = zeff_validation::check("vline", zeff_validation::STORED, "edge cases");
+    let no_place = "error[Z0401]: a reference line at 0 has no place on a log scale, which holds the values above 0";
+    refused(
+        "d.plot(x: dose, y: response).points().hline(at: 0).scale_y(log)",
+        no_place,
+    );
+    on_hline.edge(
+        "a line at nought on a log axis",
+        "refused, Z0401: a reference line at 0 has no place on a log scale, which holds the values above 0",
+    );
+    refused(
+        "d.plot(x: dose, y: response).points().vline(at: 0).scale_x(log)",
+        no_place,
+    );
+    on_vline.edge(
+        "a line at nought on a log axis",
+        "refused, Z0401: a reference line at 0 has no place on a log scale, which holds the values above 0",
+    );
+    refused(
+        "d.plot(x: dose, y: response).points().hline(at: nope)",
+        "error[Z0101]: no variable `nope` in `d`",
+    );
+    on_hline.edge(
+        "a line at each value of a variable that is not in the frame",
+        "refused, Z0101: no variable `nope` in `d`",
+    );
+    refused(
+        "d.plot(x: dose, y: response).points().vline()",
+        "error[Z0406]: `vline` needs `at`",
+    );
+    on_vline.edge("no place given", "refused, Z0406: `vline` needs `at`");
 }

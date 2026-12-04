@@ -54,9 +54,28 @@ fn a_layer_draws_its_own_variable_on_the_scale_the_layers_share() {
     assert_eq!(layers[1].y, [60.0, 72.5, 81.0, 55.0, 90.0, 68.0]);
     assert_eq!(layers[1].x, layers[0].x);
     assert_eq!(layers[1].rows, [1, 2, 3, 4, 5, 6]);
+    // For the validation record: the marks of the two layers written just above.
+    zeff_validation::check(
+        "points",
+        zeff_validation::STORED,
+        "six doses with a response and a weight",
+    )
+    .agreed(
+        "two layers of points on one scale: the response of the first, the weight of the second, and its rows",
+        3,
+    );
     // The axis runs over both, 5% of the range beyond each end, under the title of the plot.
     let y = scene.scale("y").unwrap();
     assert_eq!(y.title, "response");
+    zeff_validation::check(
+        "plot of a frame",
+        zeff_validation::STORED,
+        "six doses with a response and a weight",
+    )
+    .agreed(
+        "the axis keeps the title of what the plot maps, under a layer that names another variable",
+        1,
+    );
     assert!((y.limits.0 - (2.1 - 0.05 * 87.9)).abs() < 1e-9);
     assert!((y.limits.1 - (90.0 + 0.05 * 87.9)).abs() < 1e-9);
 }
@@ -134,4 +153,141 @@ fn what_a_layer_sets_or_names_comes_before_what_the_plot_says() {
     assert_eq!(scene.scale("color").unwrap().title, "arm");
     assert_eq!(scene.scale("size").unwrap().title, "weight");
     assert_eq!(scene.scale("shape").unwrap().title, "arm");
+    zeff_validation::check(
+        "plot of a frame",
+        zeff_validation::STORED,
+        "six doses of two arms",
+    )
+    .agreed(
+        "what the plot sets, a colour, a size and a shape, is what a layer that says nothing draws; and one legend for the scale its layers read",
+        4,
+    );
+}
+
+// ----- a plot as a script starts it, and what it is told at its boundaries -----
+
+/// Exit code, standard output and messages of a script, as the engine runs it.
+fn ran(script: &str) -> (i32, String, String) {
+    let outcome = zeff_testkit::run(script);
+    (
+        outcome.exit_code,
+        outcome.output.stdout,
+        outcome.output.stderr,
+    )
+}
+
+/// Whether a printed plot has this line, whatever the widths of the columns of its tables:
+/// the words of the line with one space between them.
+fn has_line(printed: &str, wanted: &str) -> bool {
+    printed
+        .lines()
+        .any(|line| line.split_whitespace().collect::<Vec<_>>().join(" ") == wanted)
+}
+
+/// The plot of the shipped wages before any layer, as a script starts it, and the plain
+/// boundaries of `plot` and of its first layer: each is asserted by its exit code and by
+/// what is printed, or by its code and its reason, and entered in the validation record as
+/// an edge case.
+#[test]
+fn a_script_starts_a_plot_of_the_wages_and_is_told_what_it_cannot_map() {
+    // The limits are ggplot2's on the shipped file: educ from 8 to 20 and wage from 3.53 to
+    // 152.39, 5% of the range beyond each end; the titles are the labels of the variables.
+    let (code, stdout, stderr) = ran("let w = dataset(wages)\nw.plot(x: educ, y: wage)\n");
+    assert_eq!(code, 0, "{stderr}");
+    for line in [
+        "x Years of schooling linear 7.4 to 20.6 8, 10, 12, 14, 16, 18, 20",
+        "y Hourly wage linear -3.913 to 159.833 0, 50, 100, 150",
+        "no layer yet: a mark such as `.points()` adds one",
+    ] {
+        assert!(has_line(&stdout, line), "{line}\n{stdout}");
+    }
+    zeff_validation::check(
+        "plot of a frame",
+        zeff_validation::STORED,
+        "wage against educ in wages",
+    )
+    .agreed(
+        "the printed plot before any layer: its two axes, and the line that says no layer is there",
+        3,
+    );
+    // With its points: 18,201 of the 18,412 rows have both values.
+    let (code, stdout, stderr) = ran("let w = dataset(wages)\nw.plot(x: educ, y: wage).points()\n");
+    assert_eq!(code, 0, "{stderr}");
+    assert!(
+        has_line(&stdout, "1 points w 18,201 size 4.5, alpha 1"),
+        "{stdout}"
+    );
+    assert!(
+        stderr.contains("note: 211 rows with NA in educ or wage dropped"),
+        "{stderr}"
+    );
+    zeff_validation::check(
+        "points",
+        zeff_validation::STORED,
+        "wage against educ in wages",
+    )
+    .agreed(
+        "the printed layer: its mark, its frame and its 18,201 marks",
+        1,
+    );
+
+    // One row, and none: a plot all the same.
+    let on_plot = zeff_validation::check("plot of a frame", zeff_validation::STORED, "edge cases");
+    let on_points = zeff_validation::check("points", zeff_validation::STORED, "edge cases");
+    let (code, stdout, stderr) = ran("import(\"data/one_row.csv\").plot(x: x, y: y).points()\n");
+    assert_eq!(code, 0, "{stderr}");
+    assert!(
+        has_line(&stdout, "x x linear 39.9 to 44.1 40, 41, 42, 43, 44"),
+        "{stdout}"
+    );
+    assert!(
+        has_line(&stdout, "1 points the frame 1 size 4.5, alpha 1"),
+        "{stdout}"
+    );
+    on_points.edge(
+        "a frame of one row",
+        "one mark, exit code 0, on an axis with room round the value: 39.9 to 44.1 for 42",
+    );
+    let (code, stdout, stderr) = ran("import(\"data/empty.csv\").plot(x: x, y: y).points()\n");
+    assert_eq!(code, 0, "{stderr}");
+    assert!(
+        has_line(&stdout, "1 points the frame 0 size 4.5, alpha 1"),
+        "{stdout}"
+    );
+    on_plot.edge(
+        "a frame of no rows",
+        "a plot with its two axes and a layer of no mark, exit code 0",
+    );
+
+    // What is refused: the exit code is 1, and the message has its code and its reason.
+    const DOSES: &str = "let d = frame(dose = [1, 2, 3, 4], response = [2.1, 3.9, 6.2, 7.8])\n";
+    let refused = |statement: &str, words: &str| {
+        let (code, stdout, stderr) = ran(&format!("{DOSES}{statement}\n"));
+        assert_eq!(code, 1, "{statement}\n{stdout}\n{stderr}");
+        assert!(stderr.contains(words), "{statement}\n{stderr}");
+    };
+    refused(
+        "d.plot(x: dose, y: nope)",
+        "error[Z0101]: no variable `nope` in `d`",
+    );
+    on_plot.edge(
+        "a variable that is not in the frame",
+        "refused, Z0101: no variable `nope` in `d`",
+    );
+    refused(
+        "d.plot(x: dose, y: response, color: dose + 1)",
+        "error[Z0401]: `color:` of `plot` takes a variable of the frame or a string, not an expression",
+    );
+    on_plot.edge(
+        "an expression where a colour takes a variable",
+        "refused, Z0401: `color:` of `plot` takes a variable of the frame or a string, not an expression",
+    );
+    refused(
+        "d.plot(x: dose, y: response).points(size: nope)",
+        "error[Z0101]: no variable `nope` in `d`",
+    );
+    on_points.edge(
+        "a size by a variable that is not in the frame",
+        "refused, Z0101: no variable `nope` in `d`",
+    );
 }

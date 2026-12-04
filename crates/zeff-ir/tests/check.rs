@@ -674,6 +674,10 @@ fn messages() {
         ),
         ("missing_argument", "import()\n"),
         (
+            "bare_na_for_a_required_variable",
+            "let wages = import(\"d.csv\")\nwages.mean(NA)\n",
+        ),
+        (
             "too_many_arguments",
             "let wages = import(\"d.csv\")\nwages.mean(wage, hours)\n",
         ),

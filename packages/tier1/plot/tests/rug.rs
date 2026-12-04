@@ -109,6 +109,14 @@ fn a_rug_has_a_tick_for_each_row_on_the_axis_of_its_side() {
     assert!(json.contains("\"sides\": \"both\""), "{json}");
     assert!(json.contains("\"size\": 4.5"), "{json}");
     assert!(json.contains("\"width\": 0.5"), "{json}");
+    // For the validation record: the ticks written just above.
+    zeff_validation::check("rug", zeff_validation::STORED, "five rows, one without x, one without y and one infinite").agreed("the ticks along x, along y and on both: their places and their rows, their length and their width, and the scene as it is written", 16);
+    let edge = zeff_validation::check("rug", zeff_validation::STORED, "edge cases");
+    edge.edge("a rug along x where x is `NA` or infinite", "no tick for the row, whatever its y, with the notes: 1 row with NA in x dropped; 1 row with an infinite value in x dropped");
+    edge.edge(
+        "a rug along y where y is `NA`",
+        "no tick for the row, with the note: 1 row with NA in y dropped",
+    );
 }
 
 #[test]
@@ -154,6 +162,7 @@ fn the_ticks_start_at_the_axes_and_point_into_the_panel() {
     // Two rows with one `x` draw two ticks in one place.
     assert_eq!(ticks[1].0, ticks[2].0);
     insta::assert_snapshot!("points_and_a_rug", drawing.describe());
+    zeff_validation::check("rug", zeff_validation::STORED, "four rows under points").agreed("the drawing: twelve marks in the panel, eight ticks from the axes into the panel in the colour and the opacity of the layer, and the figure stored", 4);
 }
 
 #[test]
@@ -195,6 +204,7 @@ fn a_rug_along_one_axis_is_a_plot_by_itself() {
         .filter(|i| matches!(i.primitive, Primitive::Point { .. }))
         .count();
     assert_eq!((pieces, dots), (2, 0));
+    zeff_validation::check("rug", zeff_validation::STORED, "five rows along x alone, of two groups").agreed("one axis and its ticks: its limits, the places, the colour of each tick, and the key of pieces of line", 7);
 
     // Under points that share the legend, the key stays a point.
     let both: Vec<Row> = rows.iter().map(|r| (r.0, r.0, r.2, None)).collect();
@@ -250,6 +260,11 @@ fn a_rug_names_a_variable_of_its_own_and_drops_a_row_without_its_colour() {
     assert_eq!(drawn.rows, [1, 4]);
     assert_eq!(drawn.color, Paint::Scaled(vec![5.0, 9.0]));
     assert_eq!(scene.notes, ["2 rows with NA in z or y dropped"]);
+    let edge = zeff_validation::check("rug", zeff_validation::STORED, "edge cases");
+    edge.edge(
+        "a rug coloured by a number that is `NA` in a row",
+        "no tick for the row, with the note: 2 rows with NA in z or y dropped",
+    );
 }
 
 proptest! {

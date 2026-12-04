@@ -329,3 +329,53 @@ years · 0 rows × 3 variables
 note: no row kept: the result is empty (line 7)
 note: to_long: 2 columns of `sales_` into 0 rows as `year` and `sales` (line 8)
 note: to_long: 2 columns of `sales_` into 0 rows as `year` and `sales` (line 10)
+==== bare_na_where_a_variable_is_named (corrected at 0.10.0)
+// Corrected at release 0.10.0 (step 46f); internal errors since the functions arrived.
+// A bare `NA` as an argument stands for "not given". Where the argument a function cannot do
+// without names a variable, variables, a formula or a dataset, the `NA` went through the check
+// and reached the function, and `mean`, `tabulate`, `t_test`, `label` and `dataset` ended in
+// "internal error: this is a bug in Zeff", while `select`, `sort` and `drop` carried on as if
+// called with nothing. Each is now refused before the script starts, as a call that left the
+// argument out. The validation of the datasets met it.
+let w = frame(wage = [1.0, 2.0, 4.0], educ = [10, 12, 16])
+w.mean(NA)
+w.tabulate(NA)
+w.t_test(NA)
+w.label(NA, [1 => "low"])
+w.quantile(NA, 0.5)
+w.select(NA)
+w.sort(NA)
+w.drop(NA)
+w.reg(NA)
+dataset(NA)
+---- regressions/bare_na_where_a_variable_is_named/stdout
+---- regressions/bare_na_where_a_variable_is_named/stderr
+error[Z0406]: `mean` needs `var`
+ --> scripts/main.zeff:9:8
+  |
+9 | w.mean(NA)
+  |        ^^ `NA` names nothing
+  |
+  = help: usage: `data.mean(var, by: Vars, weights: Var, weight_type: frequency | analytic | sampling = sampling)`
+==== lag_of_a_bare_na (corrected at 0.10.0)
+// Corrected at release 0.10.0 (step 46f); an internal error since the panel functions arrived,
+// at 0.6.0. `lag`, `lead` and `diff` read a variable down the rows of each unit; given a bare
+// `NA` they ended in "internal error: this is a bug in Zeff (a value that is not a column)".
+// Each is now refused with a message that says what is wanted.
+let firms = frame(firm = [1, 1, 2, 2], year = [1, 2, 1, 2], sales = [5.0, 6.0, 7.5, 8.0]).panel(unit: firm, time: year)
+attempt(firms.add(before = lag(NA)))
+attempt(firms.add(after = lead(NA)))
+attempt(firms.add(change = diff(NA)))
+firms.add(before = lag(sales), change = diff(sales))
+---- regressions/lag_of_a_bare_na/stdout
+failed · Z0401 at line 6: `lag` takes a variable of the frame, but this is one value
+failed · Z0401 at line 7: `lead` takes a variable of the frame, but this is one value
+failed · Z0401 at line 8: `diff` takes a variable of the frame, but this is one value
+frame · 4 rows × 5 variables · panel firm × year
+
+      firm   year   sales   before   change
+  1      1      1       5       NA       NA
+  2      1      2       6        5        1
+  3      2      1     7.5       NA       NA
+  4      2      2       8      7.5      0.5
+---- regressions/lag_of_a_bare_na/stderr

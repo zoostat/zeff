@@ -650,6 +650,19 @@ fn a_page_of_no_dots_and_one_of_too_many_are_refused() {
             height: 5001.0
         })
     );
+    let edge = zeff_validation::check("export", zeff_validation::STORED, "edge cases");
+    edge.edge(
+        "a page with nothing on it, as PNG",
+        "a white picture of the size of the page",
+    );
+    edge.edge(
+        "a page of less than one dot, or a number of dots to the inch that is nought or not finite",
+        "refused: not a size",
+    );
+    edge.edge(
+        "a page of one row more than forty million dots",
+        "refused as too large; forty million are the most that are drawn",
+    );
     // A metre at 300 dots to the inch is 11,811 dots.
     assert_eq!(dots_of(1000.0 * 72.0 / 25.4, DOTS), 11811.0);
 }
@@ -1052,6 +1065,17 @@ fn a_small_figure_is_drawn_and_its_file_read_back() {
     let white = picture.rgb.chunks(3).filter(|dot| dot == &WHITE).count();
     assert!(white * 10 > picture.width * picture.height * 8);
     insta::assert_snapshot!("small_figure", kept(&picture, &file));
+    // For the validation record: what is stored of the file and of its dots, and the size
+    // of the picture written out above.
+    zeff_validation::check(
+        "export",
+        zeff_validation::STORED,
+        "a scatter of six doses and their responses, by arm",
+    )
+    .agreed(
+        "the PNG file of the figure: what is kept of its dots and of its bytes, and its 1051 by 779 dots at 300 to the inch",
+        2,
+    );
     // At a lower number of dots to the inch the same page is smaller, and says so.
     let coarse = render(&drawing, 96.0).unwrap();
     assert_eq!((coarse.width, coarse.height), (336, 249));
@@ -1085,6 +1109,15 @@ fn the_sample_figures_are_drawn_and_their_files_read_back() {
         }
     }
     insta::assert_snapshot!("sample_figures", all);
+    zeff_validation::check(
+        "export",
+        zeff_validation::STORED,
+        "the six sample figures of wages",
+    )
+    .agreed(
+        "what is kept of the PNG file of each figure at the three named sizes",
+        18,
+    );
 }
 
 #[test]

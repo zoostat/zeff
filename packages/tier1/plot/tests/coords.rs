@@ -172,6 +172,13 @@ fn bars_lie_along_the_page_with_every_category_written() {
         .collect();
     assert!(numbers_at.len() >= 3 && numbers_at.iter().all(|y| *y > panel.1 + height));
     insta::assert_snapshot!("twelve_bars_lying", drawing.describe());
+    // For the validation record: the stored drawing holds every item of this page.
+    zeff_validation::check(
+        "coord",
+        zeff_validation::STORED,
+        "counts of twelve industries with long names",
+    )
+    .agreed("the drawing of bars in flipped coordinates", 1);
 }
 
 #[test]
@@ -536,6 +543,12 @@ fn a_square_of_the_data_is_a_square_on_the_page() {
         assert!((up / across - ratio).abs() < 1e-9, "{ratio}");
     }
     insta::assert_snapshot!("a_square_of_the_data", drawn(&scene).describe());
+    zeff_validation::check(
+        "coord",
+        zeff_validation::STORED,
+        "the four corners of a unit square",
+    )
+    .agreed("the drawing of points in fixed coordinates", 1);
 }
 
 #[test]
@@ -723,6 +736,15 @@ fn a_panel_too_thin_is_refused_with_the_ratio_that_fills_the_page() {
         layout(&thin, Size::Millimetres(12.0, 12.0), &JOURNAL),
         Err(LayoutError::TooSmall { .. })
     ));
+    let edge = zeff_validation::check("coord", zeff_validation::STORED, "edge cases");
+    edge.edge(
+        "fixed coordinates that make the panel a thousand times as wide as it is high",
+        "refused as too thin a panel, with the ratio at which the panel fills the page",
+    );
+    edge.edge(
+        "fixed coordinates that make the panel too narrow",
+        "refused as too thin a panel",
+    );
 }
 
 proptest! {
@@ -1018,6 +1040,8 @@ fn bars_by_a_category_are_wedges_of_one_circle() {
         assert!(wedge.len() >= 2 * 41, "{} corners", wedge.len());
     }
     insta::assert_snapshot!("four_wedges", drawing.describe());
+    zeff_validation::check("coord", zeff_validation::STORED, "counts of four winds")
+        .agreed("the drawing of bars in polar coordinates", 1);
 }
 
 #[test]
@@ -1050,6 +1074,10 @@ fn one_category_is_a_wedge_of_nine_tenths_of_the_circle() {
             .iter()
             .map(|corner| round(*corner, circle).1)
             .all(|out| out < 1e-9 || (out - 1.0).abs() < 1e-9)
+    );
+    zeff_validation::check("coord", zeff_validation::STORED, "edge cases").edge(
+        "bars of one category in polar coordinates",
+        "one wedge of nine tenths of the circle, out to the rim",
     );
 }
 
@@ -1244,6 +1272,10 @@ fn what_is_beyond_the_limits_of_a_polar_axis_stays_in_the_circle() {
     };
     assert!((reach(&wedges[4]) - 1.0).abs() < 1e-9 && (reach(&wedges[5]) - 1.0).abs() < 1e-9);
     assert!((reach(&wedges[0]) - 2.1 / 8.0).abs() < 1e-9);
+    zeff_validation::check("coord", zeff_validation::STORED, "edge cases").edge(
+        "values beyond the limits set for `y` in polar coordinates",
+        "a point beyond them is not drawn, and a bar beyond them ends at the rim",
+    );
 }
 
 proptest! {
@@ -1421,6 +1453,10 @@ fn the_labels_of_x_stand_round_the_rim_each_beside_its_tick() {
         assert!(at.1 > panel.1 && at.1 < panel.1 + height + 1e-9, "{text}");
     }
     insta::assert_snapshot!("six_winds", drawing.describe());
+    zeff_validation::check("coord", zeff_validation::STORED, "counts of six winds").agreed(
+        "the drawing of bars in polar coordinates, with the labels round the rim",
+        1,
+    );
 }
 
 #[test]
@@ -1621,4 +1657,8 @@ fn a_page_too_small_for_a_circle_and_its_labels_is_refused() {
         Err(LayoutError::TooSmall { .. })
     ));
     assert!(layout(&scene, Size::TwoColumn, &JOURNAL).is_ok());
+    zeff_validation::check("coord", zeff_validation::STORED, "edge cases").edge(
+        "a polar plot of four long names on a page of 40 by 40 mm",
+        "refused as too small a page; drawn on two columns",
+    );
 }

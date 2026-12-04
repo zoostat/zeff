@@ -247,6 +247,16 @@ fn a_small_figure_reads_as_text() {
         "small_ramp",
         layout(&ramp, Size::TwoColumn, &JOURNAL).unwrap().describe()
     );
+    // For the validation record: each stored drawing holds every item of its page.
+    zeff_validation::check(
+        "points",
+        zeff_validation::STORED,
+        "six doses and their responses, by arm and weight",
+    )
+    .agreed(
+        "the drawing of a scatter: with a legend of colour and shape and one of size, plain, and with a ramp of colours",
+        3,
+    );
 }
 
 // ----- the six sample figures -----
@@ -355,6 +365,12 @@ fn the_sample_figures_are_laid_out_at_the_three_named_sizes() {
         }
     }
     insta::assert_snapshot!("sample_figures", all);
+    // For the validation record: the stored outlines hold where every part of each figure
+    // stands on each page.
+    zeff_validation::check("points", zeff_validation::STORED, "wages").agreed(
+        "the outlines of the six sample figures, each laid out at the three named sizes",
+        18,
+    );
 }
 
 // ----- what holds of every drawing -----
@@ -1044,11 +1060,20 @@ fn a_plot_is_written_as_the_figure_asked_for_and_what_cannot_be_drawn_is_said() 
         "{}",
         small_page.help
     );
+    let edge = zeff_validation::check("export", zeff_validation::STORED, "edge cases");
+    edge.edge(
+        "a scatter on a page of 30 by 20 mm",
+        "refused: a page of 30 by 20 mm is too small for this plot: its labels are never set below 8 points; a panel needs 12.7 mm each way",
+    );
     let no_size = writer(&plot, &request(FigureSize::Millimetres(-5.0, 20.0), false)).unwrap_err();
     assert!(no_size.of_size);
     assert_eq!(
         no_size.message,
         "the size of a figure is a width and a height above 0, in millimetres"
+    );
+    edge.edge(
+        "a size of -5 by 20 mm",
+        "refused: the size of a figure is a width and a height above 0, in millimetres",
     );
 }
 

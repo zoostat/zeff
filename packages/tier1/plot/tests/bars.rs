@@ -111,6 +111,11 @@ fn bars_count_the_rows_at_each_value_of_x_as_ggplot2_counts_them() {
     assert_eq!(y.title, "count");
     limits(&scene, "y", (-0.1, 2.1));
     assert!(scene.notes.is_empty());
+    // For the validation record: what is written just above of the scene of the counts.
+    zeff_validation::check("bars", zeff_validation::STORED, "five sales of three shops").agreed(
+        "the bars that count the rows of each shop: their mark, their fill, the axis of the shops and the title of the counts",
+        5,
+    );
 
     // On numbers a bar is 0.9 of the smallest gap wide, and the axis holds the whole of the
     // first and the last: 5.46 to 19.54 in ggplot2.
@@ -152,6 +157,15 @@ fn bars_of_values_are_stacked_set_side_by_side_or_shown_as_shares_as_in_ggplot2(
     assert_eq!(layer.rows, [3, 4, 1, 5, 2]);
     assert_eq!(layer.fill, Paint::Scaled(vec![2.0, 1.0, 2.0, 1.0, 2.0]));
     assert_eq!(stacked.legends[0].marks, [Mark::Bars(Arrangement::Stack)]);
+    let stored = zeff_validation::check(
+        "bars",
+        zeff_validation::STORED,
+        "five sales of three shops, filled by their kind",
+    );
+    stored.agreed(
+        "the stacked bars: the row and the fill of each, and the mark of the key",
+        3,
+    );
 
     let dodged = by_kind(Arrangement::Dodge);
     close(
@@ -190,6 +204,7 @@ fn bars_of_values_are_stacked_set_side_by_side_or_shown_as_shares_as_in_ggplot2(
         json.contains("\"span\": [0.9, 0.9, 0.9, 0.9, 0.9]"),
         "{json}"
     );
+    stored.agreed("the scene of the bars shown as shares, as it is written", 3);
 }
 
 #[test]
@@ -230,6 +245,10 @@ fn values_below_zero_hang_down_and_shares_need_amounts() {
     assert_eq!(
         scene.notes,
         ["4 bars at 2 values of x left out: shares need values of 0 or more and a total above 0"]
+    );
+    zeff_validation::check("bars", zeff_validation::STORED, "edge cases").edge(
+        "shares where a value is below nought",
+        "no bar at such a place, with the note: 4 bars at 2 values of x left out: shares need values of 0 or more and a total above 0",
     );
 }
 
@@ -278,6 +297,15 @@ fn a_bar_is_a_rectangle_on_the_page_and_its_key_a_patch() {
         .count();
     assert_eq!(patches, 2);
     insta::assert_snapshot!("bars_side_by_side", drawing.describe());
+    zeff_validation::check(
+        "bars",
+        zeff_validation::STORED,
+        "five sales of three shops, filled by their kind",
+    )
+    .agreed(
+        "the drawing of the bars side by side: five rectangles, the fill of a bar, the patches of the key and the figure stored",
+        4,
+    );
 }
 
 #[test]
@@ -312,6 +340,24 @@ fn rows_without_a_place_or_a_height_are_counted_and_an_empty_category_keeps_its_
     );
     // South has no bar, and keeps its place on the axis.
     assert_eq!(scene.scale("x").unwrap().labels, ["north", "south"]);
+    zeff_validation::check(
+        "bars",
+        zeff_validation::STORED,
+        "four sales, with a shop or the units missing",
+    )
+    .agreed(
+        "the one bar that is drawn, from its row, and the two shops on the axis",
+        2,
+    );
+    let edge = zeff_validation::check("bars", zeff_validation::STORED, "edge cases");
+    edge.edge(
+        "rows with `NA` or an infinite value for the place or the height",
+        "left out, with the notes: 2 rows with NA in shop or units dropped; 1 row with an infinite value in shop or units dropped",
+    );
+    edge.edge(
+        "a category none of whose rows can be drawn",
+        "no bar, and the category keeps its place on the axis",
+    );
     close(&edges(&scene), &[(0.55, 1.45, 0.0, 1.0)]);
     // Counts: a row needs its shop alone.
     let plot = start(d, vec![mapped(Aesthetic::X, "shop")], Vec::new());
@@ -321,6 +367,10 @@ fn rows_without_a_place_or_a_height_are_counted_and_an_empty_category_keeps_its_
         &[(0.55, 1.45, 0.0, 2.0), (1.55, 2.45, 0.0, 1.0)],
     );
     assert_eq!(scene.notes, ["1 row with NA in shop dropped"]);
+    edge.edge(
+        "counting rows where the place is `NA`",
+        "left out of the counts, with the note: 1 row with NA in shop dropped",
+    );
 }
 
 proptest! {

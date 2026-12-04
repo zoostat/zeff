@@ -56,6 +56,17 @@ fn the_graph_of_section_7_3_prints_and_is_written_in_three_formats() {
         )),
         "plot · causal graph · 6 nodes, 7 edges\n\n  node           kind\n  ability        latent\n  training       observed\n  productivity   observed\n  tenure         observed\n  age            observed\n  region         observed\n\nplaced in layers, down the page\nPlot\n"
     );
+    // For the validation record: what the plot prints is written out above, character for
+    // character.
+    let stored = zeff_validation::check(
+        "plot of a causal graph",
+        zeff_validation::STORED,
+        "the graph of section 7.3",
+    );
+    stored.agreed(
+        "the plot as printed, with the exposure and the outcome marked and without",
+        2,
+    );
     // The statement of the specification's sample script, and the other two formats.
     let files = written(
         &format!(
@@ -153,12 +164,27 @@ fn the_script_places_the_nodes_and_each_option_changes_the_figure() {
         printed(&format!("{FRONT}f.plot(layout: [\". u .\", \"x m y\"])\n")),
         "plot · causal graph · 4 nodes, 4 edges\n\n  node   kind\n  x      observed\n  m      observed\n  y      observed\n  u      latent\n\nplaced by the script, each node on its place of a grid\n"
     );
+    zeff_validation::check(
+        "plot of a causal graph",
+        zeff_validation::STORED,
+        "the graph of the front door",
+    )
+    .agreed("the plot as printed, its nodes placed by the script", 1);
     let out = printed(
         "let k = dag {\n    z -> a -> b -> x\n    z -> y\n}\nk.plot(direction: right, spacing: [14, 5], same_rank: [[x, y]])\n",
     );
     assert!(
         out.ends_with("placed in layers, to the right\non one layer: x, y\n14 mm between layers, 5 mm between neighbours\n"),
         "{out}"
+    );
+    zeff_validation::check(
+        "plot of a causal graph",
+        zeff_validation::STORED,
+        "a fork of five nodes",
+    )
+    .agreed(
+        "the lines that say how it is placed: to the right, two nodes on one layer, the gaps in millimetres",
+        1,
     );
 }
 
@@ -190,9 +216,13 @@ fn a_diagram_takes_titles_and_a_theme_and_no_marks() {
         out,
         "plot · causal graph · 6 nodes, 4 edges\n\n  node       kind                    part\n  price      observed\n  demand     observed                outcome\n  season     observed\n  ad spend   observed\n  listed     observed, selected on\n  taste      latent\n\nplaced in layers, down the page\n"
     );
-    // The validation record has no reference file of the drawing's own, and names the one of
-    // the package.
-    let edge = zeff_validation::check("plot of a causal graph", "r/partial.json", "edge cases");
+    // The validation record holds the drawing to what is stored with these tests, since no
+    // other program writes it.
+    let edge = zeff_validation::check(
+        "plot of a causal graph",
+        zeff_validation::STORED,
+        "edge cases",
+    );
     edge.edge(
         "a graph with an undirected link, a common cause, a selected node and a latent node with no edge",
         "drawn: every node and every edge counted, the selected and the latent node said to be so",
@@ -203,12 +233,15 @@ fn a_diagram_takes_titles_and_a_theme_and_no_marks() {
 }
 
 /// What the function refuses at the boundaries, each with its code and its reason, asserted
-/// here and entered in the validation record as an edge case (the record has no reference
-/// file of this function's own, and names the one of the package); the messages in full are
-/// held by the snapshot below.
+/// here and entered in the validation record as an edge case; the messages in full are held
+/// by the snapshot below.
 #[test]
 fn the_boundaries_are_refused_with_their_reasons() {
-    let edge = zeff_validation::check("plot of a causal graph", "r/partial.json", "edge cases");
+    let edge = zeff_validation::check(
+        "plot of a causal graph",
+        zeff_validation::STORED,
+        "edge cases",
+    );
     // Each call is made on `f`, the graph of the front door: x -> m -> y, with a latent u a
     // cause of x and of y.
     for (script, code, phrase) in [
@@ -263,6 +296,33 @@ fn every_form_and_every_message() {
     ));
     assert_eq!(exit, 0, "{stderr}");
     insta::assert_snapshot!("drawn_forms", format!("{stdout}---\n{stderr}"));
+    // For the validation record: the stored output holds what each of these ten plots
+    // prints, seven of the two graphs named here and three of graphs of two nodes, of one
+    // and of none.
+    let stored = zeff_validation::check(
+        "plot of a causal graph",
+        zeff_validation::STORED,
+        "the graph of section 7.3",
+    );
+    stored.agreed(
+        "the plot as printed in five forms: plain, with parts marked, to the right, with nodes kept on one layer, with gaps of the script's own",
+        5,
+    );
+    stored
+        .on("the graph of the front door")
+        .agreed("the plot as printed, placed by a grid and by name", 2);
+    let edge = zeff_validation::check(
+        "plot of a causal graph",
+        zeff_validation::STORED,
+        "edge cases",
+    );
+    assert!(
+        stdout.contains(
+            "plot · causal graph · 1 node, 0 edges\n\n  node   kind\n  a      observed\n"
+        ),
+        "{stdout}"
+    );
+    edge.edge("dag { a }.plot()", "a figure of one node: 1 node, 0 edges");
     let mut all = String::new();
     for call in [
         // A name that is no node, in each option that takes names.

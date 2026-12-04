@@ -68,6 +68,8 @@ fn an_interval_stands_at_each_row_from_low_to_high() {
             || json.contains(&format!("\"interval\":\"{GIVEN}\""))
     );
     insta::assert_snapshot!("four_doses", json);
+    // For the validation record: the intervals written just above, and the scene stored.
+    zeff_validation::check("errorbars", zeff_validation::STORED, "four doses with an interval each").agreed("each interval at its dose from its lower end to its upper one, its row, the width of its caps, the title of the axis, and the scene stored", 8);
     // Without caps: a width of nothing.
     let scene = drawn_at(doses(), "dose", intervals("lower", "upper", 0.0));
     assert_eq!(scene.panels[0].layers[0].span, [0.0; 4]);
@@ -113,6 +115,22 @@ fn an_end_above_the_other_no_length_and_an_end_that_is_not_there() {
             "2 intervals have lower above upper: they are drawn between the two",
         ]
     );
+    zeff_validation::check(
+        "errorbars",
+        zeff_validation::STORED,
+        "six rows, with ends crossed, equal, missing and infinite",
+    )
+    .agreed(
+        "the intervals that are drawn: their places, their two ends and their rows",
+        4,
+    );
+    let edge = zeff_validation::check("errorbars", zeff_validation::STORED, "edge cases");
+    edge.edge("an end that is `NA` or infinite", "the interval is left out, with the notes: 2 rows with NA in x, lower or upper dropped; 1 row with an infinite value in x, lower or upper dropped");
+    edge.edge("a lower end above the upper one", "drawn between the two, with the note: 2 intervals have lower above upper: they are drawn between the two");
+    edge.edge(
+        "two ends that are equal",
+        "an interval of no length, at its place",
+    );
     // One alone is told as one.
     let one = common::frame(
         "d",
@@ -129,6 +147,10 @@ fn an_end_above_the_other_no_length_and_an_end_that_is_not_there() {
     );
     // One place alone has a gap of one.
     assert_eq!(scene.panels[0].layers[0].span, [CAP_WIDTH]);
+    edge.edge(
+        "one row alone",
+        "a cap three tenths of a unit wide, as for a gap of one",
+    );
 }
 
 /// Two arms at each of two sites, and a third site with one arm: a mean and an interval.
@@ -238,6 +260,7 @@ fn intervals_stand_side_by_side_where_the_bars_or_the_boxes_do() {
     assert_eq!(scene.panels[1].layers[0].x, [1.0, 2.0]);
     assert_eq!(scene.panels[1].layers[0].y, [3.8, 3.1]);
     assert_eq!(scene.panels[1].layers[0].span, [CAP_WIDTH; 2]);
+    zeff_validation::check("errorbars", zeff_validation::STORED, "five means of two arms at three sites").agreed("the intervals side by side over bars side by side, at their places over stacked bars and over points, and those of each panel", 12);
 }
 
 /// The segments in the panel of a drawing.
@@ -306,6 +329,7 @@ fn an_interval_is_drawn_as_an_upright_line_and_two_caps() {
         .unwrap()
         .describe()
     );
+    zeff_validation::check("errorbars", zeff_validation::STORED, "four doses with an interval each").agreed("the drawing: three segments for each interval, four without caps, four lying level under a flipped plot, and the figure stored", 4);
 }
 
 proptest! {

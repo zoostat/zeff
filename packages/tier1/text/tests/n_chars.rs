@@ -7,6 +7,9 @@
 //! `by:`; the refusals; the note that `add` gives when `len` of a text variable is spread over
 //! its rows; and the properties that `n_chars` of one text is `len` of it, is unchanged by
 //! `upper` and `lower`, and adds over `join`.
+//!
+//! What is compared with R and what is asserted at a boundary is entered in the validation
+//! record as it is asserted (release 0.10.0, step 46).
 
 use proptest::prelude::*;
 use serde_json::Value as Json;
@@ -59,6 +62,14 @@ fn count_text(value: &Json) -> String {
     }
 }
 
+/// The file R's answers were written to, as the validation record names it.
+const REFERENCE: &str = "r/text.json";
+
+/// An entry of the validation record: `n_chars` against R, on a dataset.
+fn record(dataset: &str) -> zeff_validation::Check {
+    zeff_validation::check("n_chars", REFERENCE, dataset)
+}
+
 // ----- against R -----
 
 #[test]
@@ -76,6 +87,24 @@ fn one_text_agrees_with_r_on_fifteen_texts() {
             vec![count_text(&case["len"]), "true".to_string()],
             "{s}"
         );
+        // For the validation record: the count is R's, on the kind of text it was given.
+        let text = case["text"].as_str().unwrap();
+        let count = "the number of characters, as R's nchar(type = \"chars\")";
+        if text.is_ascii() {
+            record("ASCII text").agreed(count, 1);
+        } else {
+            record("accented and non-Latin text").agreed(count, 1);
+        }
+        // The boundaries R's file holds: a text of no character, and two texts that a reader
+        // sees as one character and Unicode writes as two.
+        let outcome = format!("{}, as R's nchar", case["len"]);
+        if text.is_empty() {
+            record("edge cases").edge("the empty text", &outcome);
+        } else if text == "e\u{301}" {
+            record("edge cases").edge("a letter and its combining accent", &outcome);
+        } else if text == "\u{1f1ec}\u{1f1e7}" {
+            record("edge cases").edge("a flag, written as two code points", &outcome);
+        }
     }
 }
 
@@ -107,6 +136,15 @@ fn a_variable_agrees_with_r_value_by_value() {
     assert_eq!(lines, twice);
     // The missing text has no length, and the empty text has length 0: both are in the case.
     assert!(expected.contains(&"NA".to_string()) && expected.contains(&"0".to_string()));
+    record("a variable of eight texts, one missing and one empty").agreed(
+        "the length of each value, inside `add` and of the column given to the function, as R's nchar",
+        2 * values.len(),
+    );
+    record("edge cases").edge(
+        "a missing value in a variable",
+        "NA in that row, as R's nchar of NA_character_",
+    );
+    record("edge cases").edge("an empty text in a variable", "0 in that row, as R's nchar");
 }
 
 #[test]
@@ -142,6 +180,16 @@ fn the_industries_of_the_shipped_wages_agree_with_r() {
         assert_eq!(lines[5 + 2 * at], n, "{label}");
     }
     assert_eq!(lines.len(), 4 + 2 * 12);
+    record("wages").agreed(
+        "over the industry of every row: the sum of the lengths, the longest and the rows that have it; and the length within each of the twelve industries, the shortest and the longest of its rows",
+        3 + 2 * labels.len(),
+    );
+    // The rows are those R counts in the shipped file: the one figure of a shipped dataset
+    // that a reference file holds.
+    zeff_validation::check("dataset", REFERENCE, "wages").agreed(
+        "the rows of the frame, as R counts them in the shipped CSV",
+        1,
+    );
 }
 
 // ----- the edge cases -----
@@ -164,6 +212,17 @@ fn na_the_empty_text_and_what_counts_as_one() {
             "6", "2", "Int",
         ]
     );
+    for (case, outcome) in [
+        ("NA", "NA: a missing text has no length"),
+        ("the empty text", "0"),
+        ("a space alone", "1: a space is a character"),
+        ("a tab and a line break in the text", "one character each"),
+        ("a flag, written as two code points", "2"),
+        ("a letter and its combining accent", "2"),
+        ("the same accented letter as one code point", "1"),
+    ] {
+        record("edge cases").edge(case, outcome);
+    }
 }
 
 #[test]
@@ -203,6 +262,10 @@ fn row_by_row_under_where_and_by() {
     assert_eq!(
         stderr,
         "note: 1 row dropped where `n_chars(job) > 0` was NA; `where(is_missing(job))` lists them (line 1)\n"
+    );
+    record("edge cases").edge(
+        "a condition of `where` on the length of a missing text",
+        "NA, so the row is dropped, and a note counts it",
     );
 }
 

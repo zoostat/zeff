@@ -122,6 +122,10 @@ fn the_counts_and_the_densities_are_those_of_hist() {
         .json()
         .write()
     );
+    // For the validation record: the scene stored, and what is written above of its bars.
+    // The counts and the densities are R's as well, but typed into this test: until a
+    // reference file holds them they are entered as the stored scene's, and as no more.
+    zeff_validation::check("histogram of a plot", zeff_validation::STORED, "the 200 values of the series").agreed("the bars of six bins: their mark, their counts, their feet at nought, no row behind them, the title of the axis under each scale, the counts of nine bins, and the scene stored", 10);
 }
 
 #[test]
@@ -158,6 +162,9 @@ fn a_width_a_start_and_rows_that_are_not_counted() {
             "1 row with an infinite value in v dropped"
         ]
     );
+    zeff_validation::check("histogram of a plot", zeff_validation::STORED, "seven values, one missing and one infinite").agreed("bins of a width of the script from the smallest value: their middles, their counts and their widths", 3);
+    let edge = zeff_validation::check("histogram of a plot", zeff_validation::STORED, "edge cases");
+    edge.edge("rows with `NA` or an infinite value", "not counted, with the notes: 1 row with NA in v dropped; 1 row with an infinite value in v dropped");
     // A start below the smallest value: the bins begin there.
     let scene = histogram(
         frame.clone(),
@@ -167,6 +174,15 @@ fn a_width_a_start_and_rows_that_are_not_counted() {
     let layer = &scene.panels[0].layers[0];
     assert_eq!(layer.x, [1.0, 3.0, 5.0, 7.0, 9.0]);
     assert_eq!(layer.y, [1.0, 2.0, 1.0, 0.0, 1.0]);
+    zeff_validation::check(
+        "histogram of a plot",
+        zeff_validation::STORED,
+        "seven values, one missing and one infinite",
+    )
+    .agreed(
+        "five bins from a start below the smallest value: their middles and their counts",
+        2,
+    );
     // A start above the smallest value, which the function refuses: the rows below it are
     // in no bin, and a note counts them.
     let scene = histogram(
@@ -182,6 +198,10 @@ fn a_width_a_start_and_rows_that_are_not_counted() {
             .contains(&"1 row with v below `start:` is in no bin".to_string()),
         "{:?}",
         scene.notes
+    );
+    edge.edge(
+        "a start above the smallest value",
+        "the rows below it are in no bin, with the note: 1 row with v below `start:` is in no bin",
     );
 }
 
@@ -207,11 +227,20 @@ fn values_that_are_one_value_and_no_value() {
         );
         assert_eq!(scene.panels[0].layers[0].y, [1.0]);
     }
+    let edge = zeff_validation::check("histogram of a plot", zeff_validation::STORED, "edge cases");
+    edge.edge(
+        "one value, and ten values that are one value",
+        "one bin, one unit wide, round the value; as a density, one bar of height 1",
+    );
     // No value that can be counted: no bar, and the plot still has its axes.
     let none = frame("d", vec![("v", floats(&[None, None]))]);
     let scene = histogram(none, "v", bins(BinRule::Fd, None, None, BinScale::Count));
     assert!(scene.panels[0].layers[0].x.is_empty());
     assert_eq!(scene.notes, ["2 rows with NA in v dropped"]);
+    edge.edge(
+        "every value `NA`",
+        "no bar, a plot with its axes, and the note: 2 rows with NA in v dropped",
+    );
 }
 
 #[test]

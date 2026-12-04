@@ -100,6 +100,8 @@ fn the_label_of_a_variable_titles_its_axis_until_the_script_says_otherwise() {
         plain.scale("x").unwrap().breaks
     );
     assert_eq!(own.panels, plain.panels);
+    // For the validation record: the titles written just above.
+    zeff_validation::check("labels", zeff_validation::STORED, "four patients of a trial, by dose and arm").agreed("the label of a variable titles its axis until the script says otherwise: the titles of the axes, of the scale of colour and of the legend", 9);
 }
 
 #[test]
@@ -146,6 +148,7 @@ fn a_title_a_subtitle_and_a_caption_stand_above_and_under_the_figure() {
     assert!(panel.1 > bare.1 + 20.0);
     assert!(height < bare_height - 30.0);
     insta::assert_snapshot!("a_titled_figure", drawing.describe());
+    zeff_validation::check("labels", zeff_validation::STORED, "four patients of a trial, by dose and arm").agreed("a title, a subtitle and a caption: each in its face and its size at the left margin, and the figure stored", 8);
 }
 
 #[test]
@@ -166,6 +169,11 @@ fn an_empty_text_takes_a_title_away() {
     let (_, _, height, _) = panel_of(&drawing);
     let (_, _, titled, _) = panel_of(&drawn(&worded(PlotLabels::default())));
     assert!(height > titled + 10.0);
+    let edge = zeff_validation::check("labels", zeff_validation::STORED, "edge cases");
+    edge.edge(
+        "an empty text, or one of spaces, for a title",
+        "the title is taken away, and the panel gains its room",
+    );
 }
 
 #[test]
@@ -218,6 +226,12 @@ fn a_long_title_is_broken_between_words_and_a_long_word_is_not() {
         matches!(refused, Err(LayoutError::TooSmall { .. })),
         "{refused:?}"
     );
+    let edge = zeff_validation::check("labels", zeff_validation::STORED, "edge cases");
+    edge.edge("a title too long for one line", "broken between words, each line under the one before; a word wider than the page stands unbroken on a line of its own");
+    edge.edge(
+        "a title of so many lines that no room is left for the panel",
+        "the layout refuses: the figure is too small",
+    );
 }
 
 #[test]
@@ -246,4 +260,68 @@ fn the_legend_of_fills_is_titled_by_color_where_nothing_is_mapped_to_color() {
     };
     let (_, scene) = with_layer(&plot, bars);
     assert_eq!(scene.scale("y").unwrap().title, "Patients");
+    zeff_validation::check("labels", zeff_validation::STORED, "four patients of a trial, as bars filled by arm").agreed("the words for the colour title a legend of fills, and the words for y the axis of the counts", 4);
+}
+
+// ----- the words of a figure as a script says them, and what it is told at their boundary -----
+
+/// Exit code, standard output and messages of a script, as the engine runs it.
+fn ran(script: &str) -> (i32, String, String) {
+    let outcome = zeff_testkit::run(script);
+    (
+        outcome.exit_code,
+        outcome.output.stdout,
+        outcome.output.stderr,
+    )
+}
+
+/// Whether a printed plot has this line, whatever the widths of the columns of its tables:
+/// the words of the line with one space between them.
+fn has_line(printed: &str, wanted: &str) -> bool {
+    printed
+        .lines()
+        .any(|line| line.split_whitespace().collect::<Vec<_>>().join(" ") == wanted)
+}
+
+/// The words of a figure of the shipped wages as a script says them, and the plain boundary
+/// of `labels`, asserted by its exit code, its code and its reason and entered in the
+/// validation record as an edge case.
+#[test]
+fn a_script_words_a_figure_of_the_wages_and_is_told_what_is_no_text() {
+    let (code, stdout, stderr) = ran(
+        "let w = dataset(wages)\nw.plot(x: educ, y: wage).points().labels(title: \"Wages and schooling\", x: \"Schooling\", caption: \"Source: the shipped wages\")\n",
+    );
+    assert_eq!(code, 0, "{stderr}");
+    for line in [
+        "x Schooling linear 7.4 to 20.6 8, 10, 12, 14, 16, 18, 20",
+        // The axis the script says nothing of keeps the label of its variable.
+        "y Hourly wage linear -3.913 to 159.833 0, 50, 100, 150",
+        "title: Wages and schooling",
+        "caption: Source: the shipped wages",
+    ] {
+        assert!(has_line(&stdout, line), "{line}\n{stdout}");
+    }
+    zeff_validation::check(
+        "labels",
+        zeff_validation::STORED,
+        "wage against educ in wages",
+    )
+    .agreed(
+        "the printed plot: the title of an axis from the script, the other from the label of its variable, the title and the caption",
+        4,
+    );
+    const DOSES: &str = "let d = frame(dose = [1, 2, 3, 4], response = [2.1, 3.9, 6.2, 7.8], arm = [\"a\", \"b\", \"a\", \"b\"])\n";
+    let refused = |statement: &str, words: &str| {
+        let (code, stdout, stderr) = ran(&format!("{DOSES}{statement}\n"));
+        assert_eq!(code, 1, "{statement}\n{stdout}\n{stderr}");
+        assert!(stderr.contains(words), "{statement}\n{stderr}");
+    };
+    refused(
+        "d.plot(x: dose, y: response).points().labels(title: 3)",
+        "error[Z0401]: `title` of `labels` must be a Str, but this is an Int",
+    );
+    zeff_validation::check("labels", zeff_validation::STORED, "edge cases").edge(
+        "a title that is a number and no text",
+        "refused, Z0401: `title` of `labels` must be a Str, but this is an Int",
+    );
 }

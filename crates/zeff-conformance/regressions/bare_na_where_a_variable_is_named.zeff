@@ -1,0 +1,18 @@
+// Corrected at release 0.10.0 (step 46f); internal errors since the functions arrived.
+// A bare `NA` as an argument stands for "not given". Where the argument a function cannot do
+// without names a variable, variables, a formula or a dataset, the `NA` went through the check
+// and reached the function, and `mean`, `tabulate`, `t_test`, `label` and `dataset` ended in
+// "internal error: this is a bug in Zeff", while `select`, `sort` and `drop` carried on as if
+// called with nothing. Each is now refused before the script starts, as a call that left the
+// argument out. The validation of the datasets met it.
+let w = frame(wage = [1.0, 2.0, 4.0], educ = [10, 12, 16])
+w.mean(NA)
+w.tabulate(NA)
+w.t_test(NA)
+w.label(NA, [1 => "low"])
+w.quantile(NA, 0.5)
+w.select(NA)
+w.sort(NA)
+w.drop(NA)
+w.reg(NA)
+dataset(NA)

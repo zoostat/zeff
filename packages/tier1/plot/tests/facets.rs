@@ -127,6 +127,13 @@ fn a_plot_parted_by_a_variable_has_a_panel_for_each_of_its_values() {
     );
     assert!(!whole.json().write().contains("\"strips\""));
     insta::assert_snapshot!("three_sites", json);
+    // For the validation record: the stored scene holds every panel, scale and mark.
+    zeff_validation::check(
+        "facet",
+        zeff_validation::STORED,
+        "counts by week in three sites",
+    )
+    .agreed("the scene of a panel for each site", 1);
 }
 
 /// A facet of a number, or of true and false, carries its variable in its title, `week = 1`:
@@ -467,6 +474,15 @@ fn an_empty_panel_a_row_without_a_value_and_value_labels() {
     assert_eq!(strips, ["north", "west", "NA"]);
     let marks: Vec<usize> = scene.panels.iter().map(|p| p.layers[0].x.len()).collect();
     assert_eq!(marks, [2, 0, 1]);
+    let edge = zeff_validation::check("facet", zeff_validation::STORED, "edge cases");
+    edge.edge(
+        "a value of the variable of which no row can be drawn",
+        "its panel is there, with no mark",
+    );
+    edge.edge(
+        "a row with NA in the variable of the facets",
+        "a panel of its own, the last, named NA",
+    );
     // The rows that are not drawn are counted once, over all the panels.
     assert_eq!(scene.notes, ["2 rows with NA in week or count dropped"]);
     // A variable with value labels is written by them, and a value without one as it
@@ -519,6 +535,8 @@ fn one_panel_forty_panels_and_a_variable_the_frame_lacks() {
     assert_eq!(scene.panels.len(), 1);
     assert_eq!(scene.panels[0].strip.as_deref(), Some("all"));
     assert_eq!(scene.panels[0].layers[0].x, [1.0, 2.0]);
+    zeff_validation::check("facet", zeff_validation::STORED, "edge cases")
+        .edge("a variable of one value", "one panel, with its strip");
     // Forty values: forty panels in six rows of seven, the last row of five.
     let names: Vec<String> = (0..40).map(|i| format!("unit {i:02}")).collect();
     let forty = frame(
@@ -761,6 +779,12 @@ fn twelve_panels_are_laid_in_three_rows_with_their_strips_and_shared_axes() {
         }
     }
     insta::assert_snapshot!("twelve_panels", drawing.describe());
+    zeff_validation::check(
+        "facet",
+        zeff_validation::STORED,
+        "twelve groups of three rows",
+    )
+    .agreed("the drawing of twelve panels in three rows of four", 1);
 }
 
 #[test]
@@ -847,6 +871,10 @@ fn forty_panels_are_drawn_on_two_columns_and_refused_on_one() {
         }
         other => panic!("forty panels on one column: {other:?}"),
     }
+    zeff_validation::check("facet", zeff_validation::STORED, "edge cases").edge(
+        "forty panels",
+        "drawn on two columns in four rows of ten; refused on one column, where no grid gives each panel its room",
+    );
 }
 
 #[test]
@@ -1128,6 +1156,16 @@ fn a_grid_is_laid_as_it_is_with_its_columns_named_above_and_its_rows_at_the_righ
         Err(LayoutError::TooMany { panels: 6, .. })
     ));
     insta::assert_snapshot!("a_grid_of_six", drawing.describe());
+    zeff_validation::check(
+        "facet",
+        zeff_validation::STORED,
+        "counts by week in three sites",
+    )
+    .agreed("the drawing of a grid of three sites by two arms", 1);
+    zeff_validation::check("facet", zeff_validation::STORED, "edge cases").edge(
+        "a grid of six panels on a page of 60 by 60 mm",
+        "refused as too many panels for the page: a grid is never laid otherwise",
+    );
 }
 
 // ----- panels with axes of their own (step 27e2) -----
@@ -1281,6 +1319,10 @@ fn an_axis_of_categories_bars_and_an_empty_panel_with_free_scales() {
         scene.panels[1].own_y.as_ref().unwrap().limits,
         scene.scale("y").unwrap().limits
     );
+    zeff_validation::check("facet", zeff_validation::STORED, "edge cases").edge(
+        "a panel with no mark where `y` is free",
+        "it has the axis of the whole variable",
+    );
 }
 
 #[test]
@@ -1358,6 +1400,8 @@ fn the_labels_of_a_free_axis_are_written_wherever_it_differs_from_its_neighbours
         )
         .describe()
     );
+    zeff_validation::check("facet", zeff_validation::STORED, "six groups of three rows")
+        .agreed("the drawing of six panels, each with its own `y` axis", 1);
 }
 
 proptest! {

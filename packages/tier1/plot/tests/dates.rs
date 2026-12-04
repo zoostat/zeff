@@ -94,6 +94,15 @@ fn a_date_stands_at_its_midnight_and_the_breaks_on_the_calendar() {
         ["2024-02", "2024-03", "2024-04", "2024-05", "2024-06"]
     );
     assert_eq!(scene.notes, ["1 row with NA in day or level dropped"]);
+    // For the validation record: the places and the axis of dates written just above.
+    zeff_validation::check("points", zeff_validation::STORED, "five readings by day").agreed(
+        "the places of the points on an axis of dates, its kind, its title, its limits, its breaks on the calendar and their labels",
+        8,
+    );
+    zeff_validation::check("points", zeff_validation::STORED, "edge cases").edge(
+        "a row with `NA` for its date",
+        "left out, with the note: 1 row with NA in day or level dropped",
+    );
     // The other axis keeps its linear scale.
     assert_eq!(scene.scale("y").unwrap().kind, ScaleKind::Linear);
     // The scene says the kind by its name.
@@ -135,6 +144,15 @@ fn a_date_and_time_stands_at_its_instant() {
         [
             "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00"
         ]
+    );
+    zeff_validation::check(
+        "lines",
+        zeff_validation::STORED,
+        "three instants of one afternoon",
+    )
+    .agreed(
+        "a line on an axis of dates and times: its kind, the instants of its marks and the labels by the hour",
+        3,
     );
 }
 
@@ -206,9 +224,18 @@ fn one_day_and_no_day_still_give_an_axis() {
     let x = scene.scale("x").unwrap();
     assert_eq!(x.limits, (at(2024, 3, 4), at(2024, 3, 6)));
     assert_eq!(x.labels, ["2024-03-04", "2024-03-05", "2024-03-06"]);
+    let edge = zeff_validation::check("points", zeff_validation::STORED, "edge cases");
+    edge.edge(
+        "one row, on an axis of dates",
+        "an axis of a day either side of it: 2024-03-04 to 2024-03-06",
+    );
     // One bar at one date is nine tenths of a day wide.
     let (_, scene) = with_layer(&plot, layer(Mark::Bars(Arrangement::Stack)));
     assert_eq!(scene.panels[0].layers[0].span, [0.9 * DAY as f64]);
+    zeff_validation::check("bars", zeff_validation::STORED, "edge cases").edge(
+        "one bar alone, on an axis of dates",
+        "nine tenths of a day wide",
+    );
     // No date at all: the first day of 1970, as a linear axis with no value runs from 0 to 1.
     let none = frame(
         "n",
@@ -229,6 +256,10 @@ fn one_day_and_no_day_still_give_an_axis() {
     assert_eq!(x.labels, ["1970-01-01", "1970-01-02"]);
     assert!(scene.panels[0].layers[0].x.is_empty());
     assert_eq!(scene.notes, ["2 rows with NA in day or level dropped"]);
+    edge.edge(
+        "every date `NA`",
+        "no mark, an axis from 1970-01-01 to 1970-01-02, and the note: 2 rows with NA in day or level dropped",
+    );
 }
 
 #[test]
@@ -244,6 +275,15 @@ fn before_a_mark_is_drawn_the_axis_has_the_extent_of_the_frame() {
     assert_eq!(
         x.labels,
         ["2024-02", "2024-03", "2024-04", "2024-05", "2024-06"]
+    );
+    zeff_validation::check(
+        "plot of a frame",
+        zeff_validation::STORED,
+        "five readings by day",
+    )
+    .agreed(
+        "a plot with no layer yet: its axis of dates over the extent of the frame, and the labels of its breaks",
+        2,
     );
 }
 
@@ -285,6 +325,10 @@ fn a_log_or_a_square_root_scale_has_no_place_for_dates() {
         assert_eq!(fault.axis, "x");
         assert_eq!(fault.what, Misplaced::Dates("day".to_string()));
     }
+    zeff_validation::check("scale_x", zeff_validation::STORED, "edge cases").edge(
+        "a log or a square-root scale on an axis of dates",
+        "found and named: the axis holds the dates of `day`",
+    );
 }
 
 #[test]
@@ -324,6 +368,10 @@ fn the_layout_places_a_date_at_the_share_of_the_time() {
         );
     }
     insta::assert_snapshot!("readings_by_day", written);
+    zeff_validation::check("points", zeff_validation::STORED, "five readings by day").agreed(
+        "the drawing: four points in the panel, and the figure stored with every second label written",
+        2,
+    );
 }
 
 proptest! {
@@ -393,6 +441,14 @@ fn the_limits_of_a_scale_of_dates_are_the_visible_range() {
                 .to_string()
         )
     );
+    zeff_validation::check("scale_x", zeff_validation::STORED, "five readings by day").agreed(
+        "limits of dates as a script sets them: the two ends with no margin, and the labels within them",
+        2,
+    );
+    zeff_validation::check("scale_x", zeff_validation::STORED, "edge cases").edge(
+        "limits of dates that leave marks outside them",
+        "every row kept, with the note: 2 marks beyond the limits of the `x` axis are cut off at the edge of the panel",
+    );
     // One end set, the other left to the dates drawn.
     let mut axis = PlotAxis::of(Aesthetic::X, AxisKind::Date);
     axis.limits = (None, Some(at(2024, 5, 1)));
@@ -435,6 +491,14 @@ fn the_breaks_and_their_labels_as_the_script_sets_them() {
     axis.breaks = Some(vec![at(2024, 6, 1)]);
     let x = set(axis).scale("x").unwrap().clone();
     assert!(x.breaks.is_empty() && x.labels.is_empty());
+    zeff_validation::check("scale_x", zeff_validation::STORED, "five readings by day").agreed(
+        "the breaks of a script within the limits, a pattern the labels are written by, and a label for each break",
+        5,
+    );
+    zeff_validation::check("scale_x", zeff_validation::STORED, "edge cases").edge(
+        "limits that hold no break of the script",
+        "an axis with no break and no label",
+    );
 }
 
 #[test]
@@ -467,6 +531,15 @@ fn a_scale_of_dates_and_an_axis_of_numbers_do_not_meet() {
     plot.axes.clear();
     plot.axes.push(PlotAxis::of(Aesthetic::X, AxisKind::Linear));
     assert_eq!(axis_fault(&plot), None);
+    let edge = zeff_validation::check("scale_x", zeff_validation::STORED, "edge cases");
+    edge.edge(
+        "a scale of dates on an axis of numbers",
+        "found and named: the axis holds the numbers of `level`",
+    );
+    edge.edge(
+        "limits in numbers on an axis of dates",
+        "found and named: the axis holds the dates of `day`",
+    );
 }
 
 #[test]
@@ -485,6 +558,8 @@ fn a_reference_line_stands_at_one_date() {
     }];
     let (_, scene) = with_layer(&plot, line);
     assert_eq!(scene.panels[0].layers[1].x, [at(2024, 9, 1)]);
+    zeff_validation::check("vline", zeff_validation::STORED, "five readings by day")
+        .agreed("a reference line at one date, at its midnight", 1);
     // The line counts for the limits as a mark does: the axis reaches September.
     assert!(scene.scale("x").unwrap().limits.1 > at(2024, 9, 1));
 }

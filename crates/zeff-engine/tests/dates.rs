@@ -6,6 +6,11 @@
 //! `as.POSIXct`, comparisons, `difftime`, `sort`, `unique`, `min` and `max`
 //! (`tests/reference/r/dates.R`), exactly, with the two departures named; the properties of the
 //! whole calendar; and every message as a snapshot.
+//!
+//! What is compared with R is entered in the validation record as it is asserted (release
+//! 0.10.0, step 46): under `to`, whose results the dates and times here are, and under the
+//! collection functions asked of them. The comparisons and `Date - Date` are operators and
+//! no functions, so they have no entry.
 
 use proptest::prelude::*;
 use serde_json::Value as Json;
@@ -59,6 +64,14 @@ fn day_text(days: &str) -> String {
 
 const EPOCH: &str = "to(\"1970-01-01\", Date)";
 
+/// The file R's answers were written to, as the validation record names it.
+const REFERENCE: &str = "r/dates.json";
+
+/// An entry of the validation record: a function of this file, against R, on a dataset.
+fn record(function: &str, dataset: &str) -> zeff_validation::Check {
+    zeff_validation::check(function, REFERENCE, dataset)
+}
+
 fn property_cases(usual: u32) -> u32 {
     std::env::var("ZEFF_PROPERTY_MULTIPLIER")
         .ok()
@@ -91,6 +104,14 @@ fn iso_text_and_day_counts_agree_with_r() {
             "{text:?} as days since the epoch"
         );
     }
+    record(
+        "to",
+        "twelve texts in ISO 8601 to Date, five of them no date",
+    )
+    .agreed(
+        "the date read and its days since 1970, or NA where R's as.Date reads none",
+        2 * texts.len(),
+    );
     // The calendar's ends, as day counts: R prints years below 1000 differently between
     // platforms, so the reference keeps the counts.
     let ends = strings(&json["ends_texts"]);
@@ -102,6 +123,18 @@ fn iso_text_and_day_counts_agree_with_r() {
     let (lines, stderr) = printed(&expressions);
     assert_eq!(lines, r_end_days);
     assert_eq!(stderr, "", "every end of the calendar reads");
+    record(
+        "to",
+        "the ends of the calendar and of its first centuries, to Date",
+    )
+    .agreed(
+        "the days since 1970 of the date read, as R's as.Date",
+        ends.len(),
+    );
+    record("to", "edge cases").edge(
+        "the first and the last day of the calendar, 0001-01-01 and 9999-12-31, from text",
+        "read, with no warning, to the day counts R has",
+    );
     let (lines, _) = printed(&[format!(
         "to(\"{}\", Date) - to(\"{}\", Date)",
         ends[1], ends[0]
@@ -160,10 +193,19 @@ fn written_formats_agree_with_r() {
                 lines[i], "NA",
                 "{text:?}: a two-digit year under %Y is no date"
             );
+            record("to", "edge cases").edge(
+                "a year of two digits under %Y (01/02/26)",
+                "NA, where R reads the year 26: a year is never guessed",
+            );
         } else {
             assert_eq!(lines[i], r_days[i], "{text:?} under %d/%m/%Y");
         }
     }
+    let by_format = "texts read by a format, to Date(\"%d/%m/%Y\") and to Date(\"%b %d, %Y\")";
+    record("to", by_format).agreed(
+        "written day first: the days since 1970 of the date read, or NA, as R's as.Date with the format",
+        texts.len() - 1,
+    );
     // Month names, in any case, full or three letters.
     let texts = strings(&json["bdy_texts"]);
     let r_days = strings(&json["bdy_days"]);
@@ -173,6 +215,10 @@ fn written_formats_agree_with_r() {
         .collect();
     let (lines, _) = printed(&expressions);
     assert_eq!(lines, r_days);
+    record("to", by_format).agreed(
+        "with the month by its name: the days since 1970 of the date read, or NA, as R's as.Date with the format",
+        texts.len(),
+    );
 }
 
 #[test]
@@ -190,12 +236,18 @@ fn times_agree_with_r() {
         })
         .collect();
     let (lines, _) = printed(&expressions);
+    let mut agreed = 0;
     for (i, text) in texts.iter().enumerate() {
         if text.contains("T24:") {
             // R rolls 24:00:00 over to the next day; the kernel reads hours 0 to 23 only.
             assert_eq!(lines[2 * i], "NA", "{text:?}: hour 24 is no time");
             assert_eq!(lines[2 * i + 1], "NA");
+            record("to", "edge cases").edge(
+                "an hour of 24, to DateTime (2026-10-16T24:00:00)",
+                "NA, where R rolls over to the next day: the hours run from 0 to 23",
+            );
         } else {
+            agreed += 2;
             assert_eq!(lines[2 * i], r_text[i], "{text:?} as a time");
             assert_eq!(
                 lines[2 * i + 1],
@@ -204,6 +256,10 @@ fn times_agree_with_r() {
             );
         }
     }
+    record("to", "texts of a date and a time in ISO 8601, to DateTime").agreed(
+        "the date and time read, and the day left when it is converted on to Date, as R's as.POSIXct and as.Date",
+        agreed,
+    );
     // `Z` or an offset is applied to reach UTC and counted (W0702).
     let offsets = json["offsets"].as_array().unwrap();
     let expressions: Vec<String> = offsets
@@ -218,6 +274,14 @@ fn times_agree_with_r() {
         stderr.matches("carried a time-zone offset").count(),
         offsets.len(),
         "{stderr}"
+    );
+    record("to", "texts with a time-zone offset, to DateTime").agreed(
+        "the instant in UTC, as R's as.POSIXct with the offset",
+        offsets.len(),
+    );
+    record("to", "edge cases").edge(
+        "a text that ends in Z or in an offset, to DateTime",
+        "the instant in UTC, and a warning that the text carried a time-zone offset",
     );
     // A date to a time is midnight; a fraction of a second is kept to the microsecond.
     let (lines, stderr) = printed(&[
@@ -281,6 +345,15 @@ fn order_and_identity_agree_with_r() {
         stderr.contains("could not be converted to Date"),
         "{stderr}"
     );
+    // For the validation record: the lines just compared that are R's own answers.
+    let six = "six dates, one of them twice and one the first day of the calendar";
+    record("sorted", six).agreed("the dates from the earliest to the latest, as R's sort", 1);
+    record("unique", six).agreed(
+        "the dates kept, in the order they first appear, as R's unique",
+        1,
+    );
+    record("min of values", six).agreed("the earliest of the dates, as R's min", 1);
+    record("max of values", six).agreed("the latest of the dates, as R's max", 1);
 }
 
 // ----- the types in expressions and frames -----

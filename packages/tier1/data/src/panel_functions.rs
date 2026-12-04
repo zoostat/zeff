@@ -115,7 +115,19 @@ fn column_arg(
             .primary(ctx.span_of(0), "a column of another frame")
             .help("name one of the frame's own variables"),
         )),
-        _ => Err(internal(ctx, "a value that is not a column")),
+        // One value, or `NA`, where the values of a variable down the rows are wanted. (Until
+        // release 0.10.0 this was an internal error.)
+        _ => Err(fail(
+            Diagnostic::error(
+                "Z0401",
+                format!("`{name}` takes a variable of the frame, but this is one value"),
+            )
+            .in_file(ctx.script)
+            .primary(ctx.span_of(0), "not a variable")
+            .help(format!(
+                "name a variable, as in `{name}(sales)`: the function reads its values down the rows of each unit"
+            )),
+        )),
     }
 }
 

@@ -77,6 +77,10 @@ fn the_line_is_the_estimate_of_density_at_its_512_places() {
     // The axis of `y` is named `density`, and holds the whole line.
     let y = scene.scale("y").unwrap();
     assert_eq!(y.title, "density");
+    // For the validation record: what is written above of the line. Its heights and its
+    // bandwidth are R's as well, but typed into this test: until a reference file holds them
+    // they are no part of the record.
+    zeff_validation::check("density of a plot", zeff_validation::STORED, "the 57 values of the series").agreed("the line of the estimate: its mark, its 512 places, one line through them, and the title of its axis", 4);
     assert!(y.limits.0 <= 0.0 && y.limits.1 > 0.22);
     // Another kernel, at the 200th place: the Epanechnikov kernel, and a bandwidth doubled.
     let scene = density(of(&series()), "v", smooth(None, 1.0, Kernel::Epanechnikov));
@@ -97,6 +101,7 @@ fn the_line_is_the_estimate_of_density_at_its_512_places() {
         .collect::<Vec<&str>>()
         .join("\n")
     );
+    zeff_validation::check("density of a plot", zeff_validation::STORED, "four values: 1, 2, 2.5 and 4").agreed("the scene stored, without the places and the heights of its line: a triangular kernel at a bandwidth of the script", 1);
 }
 
 #[test]
@@ -162,14 +167,21 @@ fn too_few_values_no_spread_and_rows_that_are_not_used() {
             "1 group with fewer than two values of v has no density"
         ]
     );
+    let edge = zeff_validation::check("density of a plot", zeff_validation::STORED, "edge cases");
+    edge.edge("one value, beside a row with `NA`", "no line, with the notes: 1 row with NA in v dropped; 1 group with fewer than two values of v has no density");
     // Two values, and ten that are one value, have a density: the bandwidth of `bw.nrd0`
     // where the values have no spread, 1.70358483009652 for ten threes.
     let scene = density(of(&[1.0, 4.0]), "v", smooth(None, 1.0, Kernel::Gaussian));
     assert_eq!(scene.panels[0].layers[0].x.len(), 512);
+    edge.edge("two values", "a line of 512 places");
     let scene = density(of(&[3.0; 10]), "v", smooth(None, 1.0, Kernel::Gaussian));
     let layer = &scene.panels[0].layers[0];
     assert!((layer.x[0] - (3.0 - 3.0 * 1.70358483009652)).abs() < 1e-12);
     assert!((area(&layer.x, &layer.y) - 1.0).abs() < 5e-3);
+    edge.edge(
+        "ten values that are one value",
+        "a line all the same, of area one, from three bandwidths below the value",
+    );
     // An infinite value is left out and counted.
     let far = frame(
         "d",
@@ -178,6 +190,10 @@ fn too_few_values_no_spread_and_rows_that_are_not_used() {
     let scene = density(far, "v", smooth(None, 1.0, Kernel::Gaussian));
     assert_eq!(scene.notes, ["1 row with an infinite value in v dropped"]);
     assert_eq!(scene.panels[0].layers[0].x.len(), 512);
+    edge.edge(
+        "an infinite value",
+        "left out, with the note: 1 row with an infinite value in v dropped",
+    );
 }
 
 proptest! {

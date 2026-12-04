@@ -144,6 +144,8 @@ fn the_scene_carries_the_theme_and_writes_it_when_it_is_not_the_usual() {
         (&slide.scales, &slide.panels),
         (&usual.scales, &usual.panels)
     );
+    // For the validation record: the theme as the scene carries and writes it.
+    zeff_validation::check("theme", zeff_validation::STORED, "six doses and their responses").agreed("the scene carries the theme, and writes its name and its base size when it is not the usual one", 3);
 }
 
 #[test]
@@ -168,6 +170,7 @@ fn minimal_draws_no_line_of_an_axis_and_no_tick() {
     assert!((width - journal_width - JOURNAL.tick_length).abs() < 1e-9);
     assert!((height - journal_height - JOURNAL.tick_length).abs() < 1e-9);
     insta::assert_snapshot!("six_points_minimal", minimal.describe());
+    zeff_validation::check("theme", zeff_validation::STORED, "six doses and their responses").agreed("the minimal theme: no line of an axis and no tick, every label still there, and the figure stored", 3);
 }
 
 #[test]
@@ -192,6 +195,15 @@ fn a_larger_base_size_sets_larger_type_and_leaves_the_marks_their_size() {
         "{points:?}"
     );
     insta::assert_snapshot!("six_points_on_a_slide", drawing.describe());
+    zeff_validation::check(
+        "theme",
+        zeff_validation::STORED,
+        "six doses and their responses",
+    )
+    .agreed(
+        "the slide theme: the figure stored, its labels at 16 points and its titles at 18",
+        1,
+    );
     // At 12 points on a page of one column the type is a third larger than usual.
     let scene = scene_of(themed(ThemeName::Journal, Some(12.0)));
     let drawing = layout(&scene, Size::OneColumn, &Theme::of(&scene.theme)).unwrap();
@@ -201,5 +213,85 @@ fn a_larger_base_size_sets_larger_type_and_leaves_the_marks_their_size() {
             .iter()
             .all(|size| (*size - 32.0 / 3.0).abs() < 1e-9 || *size == 12.0),
         "{sizes:?}"
+    );
+}
+
+// ----- a theme as a script names it, and what it is told at its boundaries -----
+
+/// Exit code, standard output and messages of a script, as the engine runs it.
+fn ran(script: &str) -> (i32, String, String) {
+    let outcome = zeff_testkit::run(script);
+    (
+        outcome.exit_code,
+        outcome.output.stdout,
+        outcome.output.stderr,
+    )
+}
+
+/// Whether a printed plot has this line, whatever the widths of the columns of its tables:
+/// the words of the line with one space between them.
+fn has_line(printed: &str, wanted: &str) -> bool {
+    printed
+        .lines()
+        .any(|line| line.split_whitespace().collect::<Vec<_>>().join(" ") == wanted)
+}
+
+/// The themes of a figure of the shipped wages as a script names them, and the plain
+/// boundaries of `theme`: each is asserted by its exit code, its code and its reason, and
+/// entered in the validation record as an edge case.
+#[test]
+fn a_script_names_a_theme_for_the_wages_and_is_told_what_is_no_theme() {
+    const WAGES: &str = "let w = dataset(wages)\nlet p = w.plot(x: educ, y: wage).points()\n";
+    for (statement, line) in [
+        ("p.theme(minimal)", "theme: minimal"),
+        (
+            "p.theme(slide, base_size: 24)",
+            "theme: slide, base size 24",
+        ),
+    ] {
+        let (code, stdout, stderr) = ran(&format!("{WAGES}{statement}\n"));
+        assert_eq!(code, 0, "{stderr}");
+        assert!(has_line(&stdout, line), "{line}\n{stdout}");
+        // A theme changes nothing of what is drawn.
+        assert!(
+            has_line(&stdout, "1 points w 18,201 size 4.5, alpha 1"),
+            "{stdout}"
+        );
+    }
+    // The usual theme is not written.
+    let (code, stdout, stderr) = ran(&format!("{WAGES}p.theme(journal)\n"));
+    assert_eq!(code, 0, "{stderr}");
+    assert!(!stdout.contains("theme:"), "{stdout}");
+    zeff_validation::check(
+        "theme",
+        zeff_validation::STORED,
+        "wage against educ in wages",
+    )
+    .agreed(
+        "the printed plot: the theme and its base size where they are not the usual, and no line for the usual theme",
+        3,
+    );
+    const DOSES: &str = "let d = frame(dose = [1, 2, 3, 4], response = [2.1, 3.9, 6.2, 7.8], arm = [\"a\", \"b\", \"a\", \"b\"])\n";
+    let refused = |statement: &str, words: &str| {
+        let (code, stdout, stderr) = ran(&format!("{DOSES}{statement}\n"));
+        assert_eq!(code, 1, "{statement}\n{stdout}\n{stderr}");
+        assert!(stderr.contains(words), "{statement}\n{stderr}");
+    };
+    let edge = zeff_validation::check("theme", zeff_validation::STORED, "edge cases");
+    refused(
+        "d.plot(x: dose, y: response).points().theme(dark)",
+        "error[Z0402]: `dark` is not one of the allowed words",
+    );
+    edge.edge(
+        "a word that is no theme",
+        "refused, Z0402: `dark` is not one of the allowed words",
+    );
+    refused(
+        "d.plot(x: dose, y: response).points().theme(journal, base_size: 0)",
+        "error[Z0401]: `base_size:` of `theme` is the size of the titles of the axes, in points, and must be 9 or more, but this is 0",
+    );
+    edge.edge(
+        "a base size of nought",
+        "refused, Z0401: `base_size:` of `theme` is the size of the titles of the axes, in points, and must be 9 or more, but this is 0",
     );
 }

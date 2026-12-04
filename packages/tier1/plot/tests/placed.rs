@@ -367,6 +367,23 @@ fn the_example_graphs_are_sound_every_way() {
         }
     }
     insta::assert_snapshot!("placed_examples", all);
+    // For the validation record: the stored places hold where each node and each edge of
+    // each graph of the handbooks stands, down the page and to the right; that each is sound
+    // is asserted above and is the engine's own rule, no part of the record.
+    for (name, _) in examples() {
+        let graph = match name {
+            "training" => "the graph of section 7.3".to_string(),
+            "earnings" => "the earnings graph of open decision #158".to_string(),
+            // The graph of one node and the graph of none are boundaries, entered where
+            // the drawing of each is asserted.
+            "one" | "empty" => continue,
+            other => format!("the example graph `{other}` of the handbooks"),
+        };
+        zeff_validation::check("plot of a causal graph", zeff_validation::STORED, &graph).agreed(
+            "the places of its nodes and its edges, down the page and to the right",
+            2,
+        );
+    }
 }
 
 #[test]

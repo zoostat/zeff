@@ -131,12 +131,25 @@ fn the_scene_of_a_small_scatter() {
     let p = plot(doses(), Some("dose"), Some("response"));
     let (_, drawn) = with_layer(&p, points());
     insta::assert_snapshot!("scatter", drawn.to_json());
+    // For the validation record: the stored scene holds every scale, break and mark.
+    zeff_validation::check(
+        "points",
+        zeff_validation::STORED,
+        "five doses and their responses",
+    )
+    .agreed("the scene of a scatter", 1);
 }
 
 #[test]
 fn the_scene_before_any_layer() {
     let p = plot(doses(), Some("dose"), Some("response"));
     insta::assert_snapshot!("no_layer", scene(&p).to_json());
+    zeff_validation::check(
+        "plot of a frame",
+        zeff_validation::STORED,
+        "five doses and their responses",
+    )
+    .agreed("the scene before any layer", 1);
 }
 
 #[test]
@@ -170,6 +183,12 @@ fn the_scene_of_two_layers_one_jittered_and_one_with_its_own_frame() {
         },
     );
     insta::assert_snapshot!("two_layers", drawn.to_json());
+    zeff_validation::check(
+        "points",
+        zeff_validation::STORED,
+        "six responses at three doses, and their means in a frame of the layer's own",
+    )
+    .agreed("the scene of two layers, one jittered under a seed", 1);
 }
 
 #[test]
@@ -180,6 +199,12 @@ fn the_scene_of_one_variable_and_of_none() {
         "one_variable_and_none",
         format!("{}---\n{}", x_alone.to_json(), nothing.to_json())
     );
+    zeff_validation::check(
+        "plot of a frame",
+        zeff_validation::STORED,
+        "five doses and their responses",
+    )
+    .agreed("the scenes of one variable mapped, and of none", 2);
 }
 
 /// The numbers of the `nth` list written under `key`, counted from 0, each read from its text by
@@ -329,6 +354,10 @@ fn one_point_has_room_on_each_side() {
     assert_eq!(drawn.panels[0].layers[0].x, [3.0]);
     assert_eq!(drawn.panels[0].layers[0].y, [1000.0]);
     assert!(drawn.notes.is_empty());
+    zeff_validation::check("points", zeff_validation::STORED, "edge cases").edge(
+        "one row",
+        "one point; the axes run from 2.5 to 3.5 about 3 and from 950 to 1050 about 1000",
+    );
 }
 
 #[test]
@@ -338,6 +367,10 @@ fn a_constant_variable_is_centred() {
     assert_eq!(drawn.scale("x").unwrap().limits, (0.9, 3.1));
     let zero = scatter(&some(&[0.0, 0.0]), &some(&[0.0, 0.0]));
     assert_eq!(zero.scale("x").unwrap().limits, (-0.5, 0.5));
+    zeff_validation::check("points", zeff_validation::STORED, "edge cases").edge(
+        "a variable of one value",
+        "its axis is centred on the value, half a unit to each side",
+    );
 }
 
 #[test]
@@ -349,6 +382,10 @@ fn a_frame_of_missing_values_draws_nothing_and_says_so() {
     // No mark is drawn, so each axis shows the values its variable has in the frame.
     assert_eq!(drawn.scale("x").unwrap().limits, (1.5, 2.5));
     assert_eq!(drawn.scale("y").unwrap().limits, (0.5, 1.5));
+    zeff_validation::check("points", zeff_validation::STORED, "edge cases").edge(
+        "no row with both `x` and `y`",
+        "no mark; a note: 3 rows with NA in x or y dropped",
+    );
 }
 
 #[test]
@@ -363,6 +400,10 @@ fn an_empty_frame_gives_the_unit_axes() {
     assert!(drawn.notes.is_empty());
     assert_eq!(drawn.panels.len(), 1);
     assert_eq!(drawn.panels[0].layers.len(), 1);
+    zeff_validation::check("points", zeff_validation::STORED, "edge cases").edge(
+        "a frame of no rows",
+        "no mark and no note; each axis runs from 0 to 1",
+    );
 }
 
 #[test]
@@ -382,6 +423,10 @@ fn a_plot_without_a_layer_shows_the_axes_of_its_frame() {
     assert_eq!(drawn.scale("y").unwrap().title, "response");
     assert!(drawn.notes.is_empty());
     assert_eq!(p.layers.len(), 0);
+    zeff_validation::check("plot of a frame", zeff_validation::STORED, "edge cases").edge(
+        "a plot with no layer",
+        "the axes of its frame and no mark; no row is dropped and no note raised",
+    );
 }
 
 #[test]
@@ -398,6 +443,10 @@ fn one_variable_gives_one_axis_and_none_gives_none() {
     assert!(nothing.scales.is_empty());
     assert!(nothing.axes.is_empty());
     assert_eq!(nothing.panels.len(), 1);
+    zeff_validation::check("plot of a frame", zeff_validation::STORED, "edge cases").edge(
+        "one variable mapped, and none",
+        "one scale and one axis; no scale and no axis, and one panel",
+    );
 }
 
 #[test]
@@ -452,6 +501,10 @@ fn an_infinite_value_is_not_drawn_and_is_counted_apart() {
         ]
     );
     assert_eq!(drawn.scale("x").unwrap().limits, (0.8, 5.2));
+    zeff_validation::check("points", zeff_validation::STORED, "edge cases").edge(
+        "rows with an infinite value in `x` or `y`",
+        "not drawn, and counted in a note of their own, apart from the rows with NA",
+    );
 }
 
 #[test]
@@ -818,6 +871,12 @@ fn own(data: Frame) -> PlotLayer {
 fn the_scene_of_points_coloured_by_category() {
     let drawn = by_g(texts(&[Some("b"), Some("a"), None, Some("b"), Some("a")]));
     insta::assert_snapshot!("colour_category", drawn.to_json());
+    zeff_validation::check(
+        "points",
+        zeff_validation::STORED,
+        "five rows in two categories, one without a category",
+    )
+    .agreed("the scene of points coloured by category", 1);
 }
 
 #[test]
@@ -851,6 +910,12 @@ fn the_scene_of_a_coloured_plot_before_any_layer() {
         "g",
     );
     insta::assert_snapshot!("colour_no_layer", scene(&p).to_json());
+    zeff_validation::check(
+        "plot of a frame",
+        zeff_validation::STORED,
+        "four rows of a category of three levels, one without a row",
+    )
+    .agreed("the scene of a coloured plot before any layer", 1);
 }
 
 #[test]
@@ -1494,6 +1559,12 @@ fn the_scene_of_points_sized_by_a_number() {
         Some(9.0),
     ]);
     insta::assert_snapshot!("size_number", drawn.to_json());
+    zeff_validation::check(
+        "points",
+        zeff_validation::STORED,
+        "six rows sized by a number, one NA, one nought and one below nought",
+    )
+    .agreed("the scene of points sized by a number", 1);
 }
 
 #[test]

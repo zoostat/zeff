@@ -1106,6 +1106,17 @@ fn a_small_figure_is_written_whole() {
         "small_figure",
         format!("{}{}", readable(&write_plain(&drawing)), kept(&pdf))
     );
+    // For the validation record: the stored text is the page as the file draws it, with the
+    // size and the hash of the file.
+    zeff_validation::check(
+        "export",
+        zeff_validation::STORED,
+        "a scatter of six doses and their responses, by arm",
+    )
+    .agreed(
+        "the PDF file of the figure: its page as text, its size and its hash",
+        1,
+    );
     // Six marks, three of each of two shapes: each shape written once.
     assert_eq!((found.marks, found.forms), (6, 2));
     assert!(
@@ -1164,6 +1175,15 @@ fn the_sample_figures_are_written_and_read_back() {
         }
     }
     insta::assert_snapshot!("sample_figures", all);
+    zeff_validation::check(
+        "export",
+        zeff_validation::STORED,
+        "the six sample figures of wages",
+    )
+    .agreed(
+        "the size, the marks and the hash of the PDF file of each figure at the three named sizes",
+        18,
+    );
 }
 
 #[test]

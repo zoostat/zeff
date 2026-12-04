@@ -242,8 +242,12 @@ fn line_and_bar_are_their_grammar_forms() {
     // A scene of each, kept.
     let (short, _) = lines_both(&frame, Some("g"), None);
     insta::assert_snapshot!("a_line_by_arm", written(&short).unwrap());
+    zeff_validation::check("line", zeff_validation::STORED, "six doses of two arms")
+        .agreed("the scene of a line for each arm, stored", 1);
     let (short, _) = bars_both(&frame, "g", None, None);
     insta::assert_snapshot!("a_bar_for_each_arm", written(&short).unwrap());
+    zeff_validation::check("bar", zeff_validation::STORED, "six doses of two arms")
+        .agreed("the scene of a bar for each arm, stored", 1);
 }
 
 proptest! {
@@ -356,6 +360,7 @@ fn the_fitted_line_and_its_band_are_those_of_lm_and_predict() {
     let y = drawn.scale("y").unwrap();
     assert!(y.limits.0 < 1.11 && y.limits.1 > 16.4);
     insta::assert_snapshot!("eight_doses_fitted", drawn.json().write());
+    zeff_validation::check("scatter", zeff_validation::STORED, "eight doses and their responses").agreed("points with a fitted line and its band: the three layers in their order, their 80 places, the opacity of the band, what it is, the caption that says so, and the scene stored", 8);
 
     // Coloured by the arm: a line and a band for each, of its own rows, in its colour.
     let drawn = scene_of(&fitted(&doses(), Some("g"), None));
@@ -407,6 +412,8 @@ fn the_edge_cases_of_a_fitted_line() {
             ["1 group with fewer than three rows, or with one value of x, has no fitted line"]
         );
     }
+    let edge = zeff_validation::check("scatter", zeff_validation::STORED, "edge cases");
+    edge.edge("a fit on two rows, or on rows of one value of x", "the points are drawn and no line, with the note: 1 group with fewer than three rows, or with one value of x, has no fitted line");
     // A group too small beside one that has its line; rows without a value are left out of
     // the points and of the fit, and counted once.
     let frame = common::frame(
@@ -443,6 +450,16 @@ fn the_edge_cases_of_a_fitted_line() {
             "1 group with fewer than three rows, or with one value of x, has no fitted line",
         ]
     );
+    zeff_validation::check(
+        "scatter",
+        zeff_validation::STORED,
+        "six rows of two groups, one without its x",
+    )
+    .agreed(
+        "the fitted line of the group that has three rows, at its 80 places",
+        1,
+    );
+    edge.edge("a row with `NA`, and a group too small beside one that has its line", "the row is left out of the points and of the fit and counted once, 1 row with NA in x or y dropped, and the small group has no line");
     // A line through every row: a band of no width, and a figure all the same.
     let frame = common::frame(
         "d",
@@ -466,6 +483,10 @@ fn the_edge_cases_of_a_fitted_line() {
             &zeff_plot::layout::JOURNAL
         )
         .is_ok()
+    );
+    edge.edge(
+        "a line that passes through every row",
+        "a band of no width, and a figure all the same",
     );
 }
 
@@ -667,6 +688,18 @@ fn histogram_density_and_boxplot_of_a_frame_are_their_grammar_forms() {
     let all = three_both(&frame, None, None, false);
     insta::assert_snapshot!("a_histogram_of_a_frame", written(&all[0].0).unwrap());
     insta::assert_snapshot!("a_boxplot_of_a_frame", written(&all[2].0).unwrap());
+    zeff_validation::check(
+        "histogram of a frame",
+        zeff_validation::STORED,
+        "eight doses and their responses",
+    )
+    .agreed("the scene of the histogram of the responses, stored", 1);
+    zeff_validation::check(
+        "boxplot of a frame",
+        zeff_validation::STORED,
+        "eight doses and their responses",
+    )
+    .agreed("the scene of the box of the responses, stored", 1);
 }
 
 proptest! {
@@ -785,6 +818,7 @@ fn the_pairs_and_the_line_of_a_qq_plot_are_those_of_qqnorm_and_qqline() {
     assert_eq!(drawn.scale("y").unwrap().title, "y");
     assert!(gave.1.is_empty(), "{:?}", gave.1);
     insta::assert_snapshot!("ten_scores_against_the_normal", drawn.json().write());
+    zeff_validation::check("qq_plot", zeff_validation::STORED, "ten scores of two arms").agreed("the points and the reference line: the two layers, the value, the row and the frame of each point, the two ends of the line, the titles of the two axes, and the scene stored", 8);
 
     // Against another distribution: the quantiles are its own.
     let t = zeff_core::value::Distribution::Family {
@@ -793,6 +827,8 @@ fn the_pairs_and_the_line_of_a_qq_plot_are_those_of_qqnorm_and_qqline() {
     };
     let drawn = scene_of(&qq(&scores(), Some(t), None));
     assert_eq!(drawn.scale("x").unwrap().title, "Quantiles of t(df: 3)");
+    zeff_validation::check("qq_plot", zeff_validation::STORED, "ten scores of two arms")
+        .agreed("against another distribution, the axis names it", 1);
     let largest = drawn.panels[0].layers[0].x[2];
     // `qt(ppoints(10)[10], 3)` is 2.13914803216.
     assert!((largest - 2.13914803216).abs() < 1e-10, "{largest}");
@@ -819,6 +855,10 @@ fn the_pairs_and_the_line_of_a_qq_plot_are_those_of_qqnorm_and_qqline() {
     }
     // The first arm is 3, 1, 9, 2, 4: its 9 has the largest quantile.
     assert_eq!(drawn.panels[0].layers[0].y[2], 9.0);
+    zeff_validation::check("qq_plot", zeff_validation::STORED, "ten scores of two arms").agreed(
+        "in panels by the arm: two panels, with five points and one line in each",
+        6,
+    );
     assert!((drawn.panels[0].layers[0].x[2] - 1.179761117612).abs() < 1e-11);
 }
 
@@ -843,6 +883,15 @@ fn the_edge_cases_of_a_qq_plot() {
     let drawn = scene_of(&gave);
     assert_eq!(drawn.panels[0].layers[0].y, [2.0, 5.0, 1.0]);
     assert_eq!(drawn.panels[0].layers[0].rows, [1, 3, 5]);
+    zeff_validation::check(
+        "qq_plot",
+        zeff_validation::STORED,
+        "five rows of two groups, one without a value and one infinite",
+    )
+    .agreed(
+        "the points of the rows that have a value, and their rows",
+        2,
+    );
     assert_eq!(gave.1.len(), 1, "{:?}", gave.1);
     assert!(
         // The quantiles are the plot's own column, so the note names `y` alone (release
@@ -851,6 +900,8 @@ fn the_edge_cases_of_a_qq_plot() {
         "{:?}",
         gave.1
     );
+    let edge = zeff_validation::check("qq_plot", zeff_validation::STORED, "edge cases");
+    edge.edge("rows with `NA` or an infinite value", "no pair for them: left out, and counted together in one note that begins 2 rows with NA in y dropped");
     // By the group: the second has one value, a point and no line.
     let gave = qq(&frame, None, Some("g"));
     let drawn = scene_of(&gave);
@@ -862,10 +913,15 @@ fn the_edge_cases_of_a_qq_plot() {
         "{:?}",
         gave.1
     );
+    edge.edge("a panel with one value", "its point at the quantile 0 and no line, with the note: 1 group with fewer than two values has no reference line");
     // Every value equal: the points lie level, and so does the line.
     let level = common::frame("d", vec![("y", numbers(&[4.0, 4.0, 4.0, 4.0]))]);
     let drawn = scene_of(&qq(&level, None, None));
     assert_eq!(drawn.panels[0].layers[1].y, [4.0, 4.0]);
+    edge.edge(
+        "every value equal",
+        "the points lie level, and so does the line",
+    );
     // A frame that has a variable called `theoretical` already is refused; so is a variable
     // that is not numbers, and a panel by a variable that is not there.
     let taken = common::frame(
@@ -886,6 +942,15 @@ fn the_edge_cases_of_a_qq_plot() {
     assert!(refused.contains("so it must be numbers"), "{refused}");
     let refused = qq(&scores(), None, Some("w")).0.unwrap_err();
     assert!(refused.contains("no variable `w`"), "{refused}");
+    edge.edge("a frame that has a variable called `theoretical` already", "refused: the frame the plot draws would hold the name twice, and the message says it has one already");
+    edge.edge(
+        "a variable of categories",
+        "refused: the variable must be numbers",
+    );
+    edge.edge(
+        "panels by a variable that is not in the frame",
+        "refused: no variable `w`",
+    );
 }
 
 proptest! {
@@ -1012,11 +1077,18 @@ fn a_heat_map_is_the_correlations_as_tiles_from_minus_one_to_one() {
     }
     assert!(gave.1.is_empty(), "{:?}", gave.1);
     insta::assert_snapshot!("three_variables_correlated", drawn.json().write());
+    zeff_validation::check("heatmap", zeff_validation::STORED, "three variables of five rows").agreed("the tiles of the correlations: their mark, their nine places, the variables along each axis with no title, the scale of the fill from -1 to 1 with its title and its two end colours, and the scene stored", 10);
     // Another order of the variables is another order of the tiles.
     let drawn = scene_of(&heat(&three(), &["c", "a"]));
     assert_eq!(drawn.scale("x").unwrap().labels, ["c", "a"]);
     assert_eq!(drawn.scale("y").unwrap().labels, ["a", "c"]);
     assert_eq!(drawn.panels[0].layers[0].x.len(), 4);
+    zeff_validation::check(
+        "heatmap",
+        zeff_validation::STORED,
+        "two of the three variables, in another order",
+    )
+    .agreed("the order of the variables is the order of the tiles", 3);
 }
 
 #[test]
@@ -1059,6 +1131,16 @@ fn the_edge_cases_of_a_heat_map() {
     );
     // The scale keeps its two ends all the same.
     assert_eq!(drawn.scale("fill").unwrap().limits, (-1.0, 1.0));
+    zeff_validation::check("heatmap", zeff_validation::STORED, "three variables of five rows, two with a value missing and one that does not vary").agreed("the four tiles of the two variables that vary, and the scale of the fill from -1 to 1 all the same", 2);
+    let edge = zeff_validation::check("heatmap", zeff_validation::STORED, "edge cases");
+    edge.edge(
+        "a variable that does not vary",
+        "it has no correlation: its tiles are left out, and a note names it",
+    );
+    edge.edge(
+        "rows with `NA` in one variable of a pair",
+        "the pair is correlated on the rows that have both",
+    );
     // One variable, one given twice, one that is not there and one of text are refused.
     for (names, words) in [
         (vec!["a"], "it needs two or more"),
@@ -1070,6 +1152,13 @@ fn the_edge_cases_of_a_heat_map() {
     }
     let refused = heat(&doses(), &["x", "g"]).0.unwrap_err();
     assert!(refused.contains("which are of numbers"), "{refused}");
+    edge.edge("one variable alone", "refused: it needs two or more");
+    edge.edge("a variable given twice", "refused: it is given `a` twice");
+    edge.edge(
+        "a variable that is not in the frame",
+        "refused: no variable `w`",
+    );
+    edge.edge("a variable of text", "refused: correlations are of numbers");
 }
 
 proptest! {
@@ -1116,4 +1205,227 @@ proptest! {
             }
         }
     }
+}
+
+// ----- a second frame for each shorthand, and what the shorthands refuse (step 45) -----
+
+/// The words of a refusal, which `chain` gives as the code, a colon and the message.
+fn refusal(gave: Gave) -> String {
+    match gave.0 {
+        Err(words) => words,
+        Ok(_) => panic!("not refused"),
+    }
+}
+
+/// For the validation record: each shorthand of one or two variables on a second frame, with
+/// what it draws written out here (the counts of the bins are `hist`'s and the five numbers
+/// `boxplot.stats`'s on the same ten scores, R 4.6.0, and each can be counted by hand); and
+/// the plain boundaries of these shorthands, each asserted by its code and its reason and
+/// entered as an edge case.
+#[test]
+fn the_shorthands_on_a_second_frame_and_what_they_refuse() {
+    use zeff_core::value::Mark;
+    let scores_of = |steps: Vec<(Body, Vec<Option<Value>>)>| chain(Value::Frame(scores()), steps);
+    let doses_of = |steps: Vec<(Body, Vec<Option<Value>>)>| chain(Value::Frame(doses()), steps);
+
+    // `bar(g)`: five scores of each arm.
+    let drawn = scene_of(&scores_of(vec![(shorthands::bar, vec![var("g")])]));
+    let layer = &drawn.panels[0].layers[0];
+    assert!(matches!(layer.mark, Mark::Bars(_)));
+    assert_eq!(layer.x, [1.0, 2.0]);
+    assert_eq!(layer.y, [5.0, 5.0]);
+    assert_eq!(drawn.scale("x").unwrap().labels, ["a", "b"]);
+    assert_eq!(drawn.scale("y").unwrap().title, "count");
+    zeff_validation::check("bar", zeff_validation::STORED, "ten scores of two arms").agreed(
+        "a bar for each arm, as high as its five rows, on an axis of the arms and one of counts",
+        5,
+    );
+
+    // `line(x, y)`: one line through the eight doses in their order.
+    let drawn = scene_of(&doses_of(vec![(
+        shorthands::line,
+        vec![var("x"), var("y")],
+    )]));
+    let layer = &drawn.panels[0].layers[0];
+    assert_eq!(layer.mark, Mark::Lines);
+    assert_eq!(layer.x, [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0]);
+    assert_eq!(layer.y, [2.1, 3.9, 6.2, 7.8, 9.0, 11.5, 13.1, 16.4]);
+    assert_eq!(layer.line, [1; 8]);
+    zeff_validation::check(
+        "line",
+        zeff_validation::STORED,
+        "eight doses and their responses",
+    )
+    .agreed("one line through the eight rows in the order of x", 4);
+
+    // `histogram(y)`: five bins of 1.6 from 1, which hold 3, 5, 1, 0 and 1 of the scores.
+    let drawn = scene_of(&scores_of(vec![(shorthands::histogram, vec![var("y")])]));
+    let layer = &drawn.panels[0].layers[0];
+    assert_eq!(layer.y, [3.0, 5.0, 1.0, 0.0, 1.0]);
+    assert_eq!(layer.low, [0.0; 5]);
+    assert_eq!(drawn.scale("y").unwrap().title, "count");
+    zeff_validation::check(
+        "histogram of a frame",
+        zeff_validation::STORED,
+        "ten scores of two arms",
+    )
+    .agreed(
+        "the counts of the five bins, from nought, on an axis of counts",
+        3,
+    );
+
+    // `density(y)`: one line of 512 places, on an axis named `density`; on two frames.
+    for (gave, name) in [
+        (
+            scores_of(vec![(shorthands::density, vec![var("y")])]),
+            "ten scores of two arms",
+        ),
+        (
+            doses_of(vec![(shorthands::density, vec![var("y")])]),
+            "eight doses and their responses",
+        ),
+    ] {
+        let drawn = scene_of(&gave);
+        let layer = &drawn.panels[0].layers[0];
+        assert_eq!(layer.mark, Mark::Lines);
+        assert_eq!((layer.x.len(), layer.y.len()), (512, 512));
+        assert!(layer.line.iter().all(|line| *line == 1));
+        assert_eq!(drawn.scale("y").unwrap().title, "density");
+        assert_eq!(drawn.scale("x").unwrap().title, "y");
+        zeff_validation::check("density of a frame", zeff_validation::STORED, name).agreed(
+            "one line of 512 places, on an axis of the variable and one named density",
+            5,
+        );
+    }
+
+    // `boxplot(y)`: the scores have the five numbers 1, 2, 3, 4 and 5, and 9 beyond them;
+    // by the arm, 1, 2, 3, 4, 4 with 9 beyond, and 2, 3, 3, 4, 5.
+    let drawn = scene_of(&scores_of(vec![(shorthands::boxplot, vec![var("y")])]));
+    let layer = &drawn.panels[0].layers[0];
+    assert_eq!(layer.mark, Mark::Box(true));
+    assert_eq!(
+        (layer.whiskers[0], layer.low[0], layer.middle[0], layer.y[0]),
+        ((1.0, 5.0), 2.0, 3.0, 4.0)
+    );
+    assert_eq!(layer.beyond, [(0, 9.0)]);
+    let drawn = scene_of(&scores_of(vec![(
+        shorthands::boxplot,
+        vec![var("y"), var("g")],
+    )]));
+    let layer = &drawn.panels[0].layers[0];
+    assert_eq!(layer.whiskers, [(1.0, 4.0), (2.0, 5.0)]);
+    assert_eq!(layer.low, [2.0, 3.0]);
+    assert_eq!(layer.middle, [3.0, 3.0]);
+    assert_eq!(layer.y, [4.0, 4.0]);
+    assert_eq!(layer.beyond, [(0, 9.0)]);
+    assert_eq!(drawn.scale("x").unwrap().labels, ["a", "b"]);
+    zeff_validation::check(
+        "boxplot of a frame",
+        zeff_validation::STORED,
+        "ten scores of two arms",
+    )
+    .agreed(
+        "the five numbers of the scores and the value beyond them, and those of each arm at its place",
+        9,
+    );
+
+    // What is refused, by its code and its reason.
+    let stored =
+        |function: &str| zeff_validation::check(function, zeff_validation::STORED, "edge cases");
+    let words = refusal(doses_of(vec![(shorthands::line, vec![var("x"), var("w")])]));
+    assert!(words.starts_with("Z0101: no variable `w`"), "{words}");
+    stored("line").edge(
+        "a variable that is not in the frame",
+        "refused, Z0101: no variable `w`",
+    );
+    let words = refusal(doses_of(vec![(
+        shorthands::line,
+        vec![var("x"), var("y"), var("z")],
+    )]));
+    assert!(
+        words.starts_with("Z0401: `lines` draws each line in one colour"),
+        "{words}"
+    );
+    stored("line").edge(
+        "a colour by a number, which would be a colour for each row",
+        "refused, Z0401: `lines` draws each line in one colour, so `color` must show categories",
+    );
+    let words = refusal(doses_of(vec![(shorthands::bar, vec![var("w")])]));
+    assert!(words.starts_with("Z0101: no variable `w`"), "{words}");
+    stored("bar").edge(
+        "a variable that is not in the frame",
+        "refused, Z0101: no variable `w`",
+    );
+    let words = refusal(doses_of(vec![(shorthands::histogram, vec![var("g")])]));
+    assert!(
+        words.starts_with("Z0401: `histogram` counts the rows in bins along `x`, but the `x` axis of this plot holds the categories of `g`"),
+        "{words}"
+    );
+    stored("histogram of a frame").edge(
+        "a variable of categories",
+        "refused, Z0401: `histogram` counts the rows in bins along `x`, but the `x` axis of this plot holds the categories of `g`",
+    );
+    let words = refusal(doses_of(vec![(
+        shorthands::histogram,
+        vec![var("y"), int(0)],
+    )]));
+    assert!(
+        words.starts_with(
+            "Z0401: `bins:` of `histogram` is how many bins there are, 1 or more, but this is 0"
+        ),
+        "{words}"
+    );
+    stored("histogram of a frame").edge(
+        "no bin at all",
+        "refused, Z0401: `bins:` of `histogram` is how many bins there are, 1 or more, but this is 0",
+    );
+    let words = refusal(doses_of(vec![(shorthands::density, vec![var("g")])]));
+    assert!(
+        words.starts_with("Z0401: `density` estimates a density along `x`, but the `x` axis of this plot holds the categories of `g`"),
+        "{words}"
+    );
+    stored("density of a frame").edge(
+        "a variable of categories",
+        "refused, Z0401: `density` estimates a density along `x`, but the `x` axis of this plot holds the categories of `g`",
+    );
+    let words = refusal(doses_of(vec![(shorthands::boxplot, vec![var("g")])]));
+    assert!(
+        words.starts_with("Z0401: `boxplot` draws a box over the values of `y`, but the `y` axis of this plot holds the categories of `g`"),
+        "{words}"
+    );
+    stored("boxplot of a frame").edge(
+        "a variable of categories",
+        "refused, Z0401: `boxplot` draws a box over the values of `y`, but the `y` axis of this plot holds the categories of `g`",
+    );
+
+    // One row: no density, and a note; a box of no height.
+    let one = common::frame("d", vec![("y", numbers(&[2.5]))]);
+    let gave = chain(
+        Value::Frame(one.clone()),
+        vec![(shorthands::density, vec![var("y")])],
+    );
+    assert!(scene_of(&gave).panels[0].layers[0].x.is_empty());
+    assert_eq!(
+        gave.1,
+        ["1 group with fewer than two values of y has no density"]
+    );
+    stored("density of a frame").edge(
+        "one row",
+        "no line, with the note: 1 group with fewer than two values of y has no density",
+    );
+    let gave = chain(
+        Value::Frame(one),
+        vec![(shorthands::boxplot, vec![var("y")])],
+    );
+    let drawn = scene_of(&gave);
+    let layer = &drawn.panels[0].layers[0];
+    assert_eq!(
+        (layer.whiskers[0], layer.low[0], layer.middle[0], layer.y[0]),
+        ((2.5, 2.5), 2.5, 2.5, 2.5)
+    );
+    assert!(layer.beyond.is_empty() && gave.1.is_empty());
+    stored("boxplot of a frame").edge(
+        "one row",
+        "a box of no height at the value, with nothing beyond it and no note",
+    );
 }

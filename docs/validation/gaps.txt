@@ -4,36 +4,6 @@
 # Specification, section 13; release 0.10.0, steps 45 and 46). A name to a line, in the
 # catalogue's order. The list is kept by hand and only grows shorter: a function with a gap
 # that is not named here fails the tests, and so does a function named here with no gap left.
-date
-datetime
-year
-month
-day
-weekday
-quarter
-week
-hour
-minute
-second
-start_of
-add_time
-time_between
-today
-now
-format
-upper
-lower
-trim
-n_chars
-starts_with
-ends_with
-slice
-pad
-join
-contains
-replace
-extract
-split
 where
 select
 drop
@@ -43,45 +13,7 @@ update
 label
 append of a frame
 to_long
-dataset
-datasets
 margins
-plot of a frame
-points
-lines
-step
-area
-ribbon
-hline
-vline
-rug
-bars
-tile
-text
-scale_x
-scale_y
-scale
-legend
-labels
-theme
-annotate
-histogram of a plot
-density of a plot
-boxplot of a plot
-errorbars
-line
-bar
-scatter
-histogram of a frame
-density of a frame
-boxplot of a frame
-qq_plot
-heatmap
-coef_plot
-plot of a result
-coord
-facet
 event
 curve
 confusion
-plot of a causal graph

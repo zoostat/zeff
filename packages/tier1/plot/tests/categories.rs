@@ -61,6 +61,12 @@ fn the_categories_stand_at_one_two_three_as_ggplot2_places_them() {
     let y = scene.scale("y").unwrap();
     assert_eq!((y.kind, y.limits), (ScaleKind::Linear, (6.45, 18.55)));
     assert!(scene.notes.is_empty());
+    // For the validation record: the places, the axis of categories and the linear axis
+    // written just above.
+    zeff_validation::check("points", zeff_validation::STORED, "five sales of three shops").agreed(
+        "the places of the points on an axis of categories, its limits, its breaks and its labels, and the linear axis of the units",
+        9,
+    );
     let json = scene.json().write();
     assert!(json.contains("\"kind\": \"category\""), "{json}");
     assert!(
@@ -97,6 +103,10 @@ fn the_categories_stand_at_one_two_three_as_ggplot2_places_them() {
     assert_eq!(
         with_layer(&plot, points(1.0)).1.scale("x").unwrap().limits,
         (0.4, 1.6)
+    );
+    zeff_validation::check("points", zeff_validation::STORED, "edge cases").edge(
+        "one row, of one category",
+        "an axis of categories with the room of one place: 0.4 to 1.6",
     );
 }
 
@@ -146,6 +156,10 @@ fn a_label_is_written_under_each_place() {
         .collect();
     assert!((over[0] - place(2.0)).abs() < 1e-9 && (over[3] - place(2.0)).abs() < 1e-9);
     insta::assert_snapshot!("points_by_shop", drawing.describe());
+    zeff_validation::check("points", zeff_validation::STORED, "five sales of three shops").agreed(
+        "the drawing: five points in the panel, and the figure stored with a label under each place",
+        2,
+    );
 }
 
 #[test]
@@ -179,6 +193,19 @@ fn the_layers_share_the_axis_and_a_row_without_a_category_is_counted() {
     assert_eq!(scene.panels[0].layers[0].rows, [1, 3, 4]);
     assert_eq!(scene.notes, ["1 row with NA in shop or units dropped"]);
     assert_eq!(scene.scale("x").unwrap().labels, ["north", "south"]);
+    zeff_validation::check(
+        "points",
+        zeff_validation::STORED,
+        "four sales of two shops, one with no shop",
+    )
+    .agreed(
+        "the places and the rows of the points drawn, and the labels of the axis",
+        3,
+    );
+    zeff_validation::check("points", zeff_validation::STORED, "edge cases").edge(
+        "a row with `NA` for its category",
+        "left out, with the note: 1 row with NA in shop or units dropped",
+    );
     let (_, scene) = with_layer(
         &plot,
         PlotLayer {
@@ -209,6 +236,15 @@ fn a_plot_that_maps_nothing_takes_its_axis_of_categories_from_a_layer() {
     let x = scene.scale("x").unwrap();
     assert_eq!((x.kind, x.title.as_str()), (ScaleKind::Category, "shop"));
     assert_eq!(scene.panels[0].layers[0].x, [2.0, 3.0, 1.0, 2.0, 3.0]);
+    zeff_validation::check(
+        "plot of a frame",
+        zeff_validation::STORED,
+        "five sales of three shops",
+    )
+    .agreed(
+        "a plot that maps nothing takes its axis of categories, with its title, from the layer that names the variables",
+        2,
+    );
 }
 
 proptest! {

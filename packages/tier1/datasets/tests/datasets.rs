@@ -2,6 +2,14 @@
 //! shipped datasets load with their labels, categories and panel declaration; the `zeff:` root
 //! serves their files; the checksums are those of the embedded bytes; the generating model's
 //! documented moments hold; and every message is a snapshot.
+//!
+//! For the validation record (release 0.10.0, step 46): no other program computes what
+//! `dataset` and `datasets` give, since the datasets are Zeff's own, written by the scripts in
+//! `generate/`. What holds them is stored with the package and with these tests: the checksums
+//! of the shipped bytes, and the shapes, names, labels and counts written here from each
+//! dataset's page. Each is entered as it is asserted, a shipped dataset to a dataset of the
+//! record. The one figure a reference file holds, the rows R counts in the wages, is entered
+//! where it is compared, in the tests of `n_chars`.
 
 use zeff_datasets::{SHIPPED, file, files, table};
 use zeff_testkit::{root, run};
@@ -13,6 +21,11 @@ fn go(script: &str) -> (i32, String, String) {
         outcome.output.stdout,
         outcome.output.stderr,
     )
+}
+
+/// An entry of the validation record: `dataset` on a shipped dataset, against what is stored.
+fn stored(dataset: &str) -> zeff_validation::Check {
+    zeff_validation::check("dataset", zeff_validation::STORED, dataset)
 }
 
 #[test]
@@ -42,6 +55,10 @@ fn the_shipped_files_match_their_checksums_and_the_scripts_output() {
             shipped.csv.len() < 1_000_000,
             "{} ships under a megabyte",
             shipped.name
+        );
+        stored(shipped.name).agreed(
+            "the bytes of the CSV and of the Arrow file the function reads, by their BLAKE3 checksums in data/CHECKSUMS",
+            2,
         );
     }
     assert_eq!(
@@ -91,8 +108,13 @@ fn wages_has_the_shape_labels_categories_and_panel_of_its_page() {
     assert_eq!(wages.column("wage").unwrap().n_missing(), 211);
     assert_eq!(wages.column("exper").unwrap().n_missing(), 22);
     assert_eq!(wages.column("hours").unwrap().n_missing(), 35);
+    stored("wages").agreed(
+        "the table the function loads: 18,412 rows and 11 variables, the panel of worker and year, the twelve industries and the sixth of them, the value labels of female, the unit of wage, and the missing values of wage, exper and hours",
+        9,
+    );
     let sleep = table("sleep").unwrap();
     assert_eq!((sleep.rows(), sleep.n_cols()), (20, 3));
+    stored("sleep").agreed("the table the function loads: 20 rows and 3 variables", 1);
     // The firms: one row per firm of the wages, three without workers, a Date founded, the same
     // industry levels as the wages.
     let firms = table("firms").unwrap();
@@ -109,6 +131,10 @@ fn wages_has_the_shape_labels_categories_and_panel_of_its_page() {
         industry.levels().unwrap()
     );
     assert_eq!(firms.column("size").unwrap().n_missing(), 0);
+    stored("firms").agreed(
+        "the table the function loads: 4 variables, founded a Date, and no missing size",
+        3,
+    );
 }
 
 #[test]
@@ -116,6 +142,10 @@ fn the_dataset_loads_through_the_engine_and_the_zeff_root_serves_the_csv() {
     let (code, stdout, stderr) = go("let w = dataset(wages)\nw.n_rows()\nw.n_cols()\n");
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(stdout, "18412\n11\n");
+    stored("wages").agreed(
+        "the rows and the variables of the frame, through the engine",
+        2,
+    );
     let (code, stdout, stderr) = go(
         "let csv = import(\"zeff:wages.csv\")\ncsv.n_rows()\ncsv.mean(wage)\ndataset(wages).mean(wage)\ncsv.variables()\n",
     );
@@ -140,6 +170,10 @@ fn the_dataset_loads_through_the_engine_and_the_zeff_root_serves_the_csv() {
     assert_eq!(
         [lines[2], lines[3], lines[5], lines[6]],
         ["3911", "12", "2010", "2021"]
+    );
+    stored("wages").agreed(
+        "the 3,911 workers, the twelve years and the first and the last of them, as the generating model documents",
+        4,
     );
 }
 
@@ -170,6 +204,7 @@ fn firms_round_trips_through_ipc_with_its_labels_and_date() {
         Some("Date founded")
     );
     assert_eq!(back.metadata(), firms.metadata());
+    stored("firms").agreed("the label of founded", 1);
 }
 
 #[test]
@@ -186,6 +221,176 @@ fn unknown_datasets_and_files_are_refused_with_the_list() {
         all.push('\n');
     }
     insta::assert_snapshot!("unknown_datasets", all);
+}
+
+/// Every shipped dataset loads through the engine with the rows, the variables and the names
+/// of its page, written here.
+#[test]
+fn every_shipped_dataset_loads_through_the_engine_with_the_shape_of_its_page() {
+    let pages: [(&str, &str, &[&str]); 5] = [
+        (
+            "engagement",
+            "1200",
+            &[
+                "employee",
+                "eng1",
+                "eng2",
+                "eng3",
+                "eng4",
+                "eng5",
+                "eng6",
+                "recommend_before",
+                "recommend_after",
+            ],
+        ),
+        ("firms", "400", &["firm", "industry", "size", "founded"]),
+        ("sleep", "20", &["extra", "group", "id"]),
+        (
+            "staff",
+            "2400",
+            &[
+                "employee",
+                "site",
+                "region",
+                "age",
+                "offer",
+                "distance",
+                "training",
+                "tenure",
+                "productivity",
+            ],
+        ),
+        (
+            "wages",
+            "18412",
+            &[
+                "worker", "year", "wage", "educ", "exper", "age", "hours", "union", "female",
+                "industry", "firm",
+            ],
+        ),
+    ];
+    // The page of every dataset that ships is written above: none is left out.
+    assert_eq!(
+        pages.map(|(name, _, _)| name),
+        SHIPPED.each_ref().map(|shipped| shipped.name)
+    );
+    for (name, rows, variables) in pages {
+        let (code, stdout, stderr) = go(&format!(
+            "let d = dataset({name})\nd.n_rows()\nd.n_cols()\nd.variables()\n"
+        ));
+        assert_eq!(code, 0, "{name}\n{stderr}");
+        assert_eq!(stderr, "", "{name}");
+        let mut want = vec![rows.to_string(), variables.len().to_string()];
+        want.extend(variables.iter().map(|v| v.to_string()));
+        let lines: Vec<String> = stdout.lines().map(str::to_string).collect();
+        stored(name).same(
+            "the rows, the count of the variables and their names in order, through the engine",
+            &lines,
+            &want,
+        );
+    }
+}
+
+/// `datasets()` lists every shipped dataset with its shape, kind, licence, source and size: the
+/// listing as it is printed, written here, and a line of it to a dataset.
+#[test]
+fn the_listing_has_a_line_for_every_shipped_dataset() {
+    let (code, stdout, stderr) = go("datasets()\n");
+    assert_eq!(code, 0, "{stderr}");
+    assert_eq!(stderr, "");
+    assert_eq!(stdout, LISTING);
+    for shipped in &SHIPPED {
+        zeff_validation::check("datasets", zeff_validation::STORED, shipped.name).agreed(
+            "its line of the listing as printed: the name, rows × columns, the kind, the licence, the source and the size",
+            1,
+        );
+    }
+    // The listing is a table of one row to a dataset.
+    let (code, stdout, stderr) = go("datasets().n_rows()\ntype_of(datasets())\n");
+    assert_eq!((code, stdout.as_str()), (0, "5\nTable\n"), "{stderr}");
+}
+
+/// What `datasets()` prints at release 0.10.0: the shapes are those of the pages, the sources
+/// the scripts of `generate/` with their seeds, and the sizes those of the two shipped files
+/// of each dataset together.
+const LISTING: &str = concat!(
+    "datasets · 5 shipped with this release\n",
+    "\n",
+    "  name         rows × columns   kind        licence\n",
+    "  engagement        1,200 × 9   synthetic   CC0-1.0\n",
+    "  firms               400 × 4   synthetic   CC0-1.0\n",
+    "  sleep                20 × 3   public      public domain (Student 1908)\n",
+    "  staff             2,400 × 9   synthetic   CC0-1.0\n",
+    "  wages           18,412 × 11   synthetic   CC0-1.0\n",
+    "\n",
+    "  source                                                            size\n",
+    "  generate/engagement.py, seed 20261127                           116 kB\n",
+    "  generate/firms.py, seed 20261102                                 23 kB\n",
+    "  Student (1908), Biometrika 6, 1–25; Cushny and Peebles (1905)     2 kB\n",
+    "  generate/staff.py, seed 20261116                                249 kB\n",
+    "  generate/wages.py, seed 20261019                                2.5 MB\n",
+);
+
+/// The boundaries of `dataset` and `datasets`, each asserted by its exit code, its code and
+/// its reason: the stored output above holds the whole message of an unknown name, and the
+/// validation record needs the cases said.
+#[test]
+fn the_boundaries_say_their_code_and_their_reason() {
+    for (function, case, script, code, phrase) in [
+        (
+            "dataset",
+            "a name one letter from a shipped dataset (wage)",
+            "dataset(wage)\n",
+            "Z0101",
+            "did you mean `wages`?",
+        ),
+        (
+            "dataset",
+            "a name like no shipped dataset",
+            "dataset(payroll)\n",
+            "Z0101",
+            "the datasets of this release: engagement, firms, sleep, staff, wages",
+        ),
+        (
+            "dataset",
+            "the name in quotes",
+            "dataset(\"wages\")\n",
+            "Z0401",
+            "name the dataset without quotes, as in `dataset(wages)`",
+        ),
+        (
+            "dataset",
+            "no name",
+            "dataset()\n",
+            "Z0406",
+            "`dataset` needs `name`",
+        ),
+        (
+            "datasets",
+            "an argument, datasets(1)",
+            "datasets(1)\n",
+            "Z0407",
+            "`datasets` takes 0 arguments",
+        ),
+        (
+            "datasets",
+            "an option, datasets(kind: synthetic)",
+            "datasets(kind: synthetic)\n",
+            "Z0404",
+            "`datasets` has no argument called `kind`",
+        ),
+    ] {
+        let (exit, stdout, stderr) = go(script);
+        assert_eq!(exit, 1, "{script}\n{stderr}");
+        assert_eq!(stdout, "", "{script}");
+        assert!(
+            stderr.contains(&format!("error[{code}]")),
+            "{script}\n{stderr}"
+        );
+        assert!(stderr.contains(phrase), "{script}\n{stderr}");
+        zeff_validation::check(function, zeff_validation::STORED, "edge cases")
+            .edge(case, &format!("refused, {code}: {phrase}"));
+    }
 }
 
 /// `staff` (release 0.8.0, step 13a) has the shape, the labels and the category of its page:
@@ -248,6 +453,10 @@ fn staff_has_the_shape_labels_and_category_of_its_page() {
             .metadata()
             .get(zeff_columns::MetadataKey::Label),
         Some("Offered the training course, by lot")
+    );
+    stored("staff").agreed(
+        "the table the function loads: 2,400 rows and 9 variables by name, no panel, no missing value, the four regions, sites 1 to 12, 1,179 offered the course, and the label of offer",
+        8,
     );
 }
 
@@ -359,5 +568,9 @@ fn engagement_has_the_shape_labels_and_scale_of_its_page() {
     assert_eq!(
         label("recommend_after").as_deref(),
         Some("Would recommend the firm, after the course")
+    );
+    stored("engagement").agreed(
+        "the table the function loads: 1,200 rows and 9 variables by name, no panel, the 242 missing answers, the 986 complete rows, the four cells of the question asked twice and its 23 missing, and the labels of eng4 and recommend_after",
+        9,
     );
 }

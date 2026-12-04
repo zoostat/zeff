@@ -92,6 +92,27 @@ fn the_five_numbers_and_the_values_beyond_are_those_of_boxplot_stats() {
         }
         assert_eq!(beyond(layer), out);
     }
+    // For the validation record: the mark of each layer and the values beyond its whiskers,
+    // which are compared exactly. The five numbers are R's, typed into this test: until a
+    // reference file holds them they are no part of the record.
+    zeff_validation::check(
+        "boxplot of a plot",
+        zeff_validation::STORED,
+        "nine series, from one value to 200",
+    )
+    .agreed(
+        "the mark of each layer, and the values beyond the whiskers of each series",
+        18,
+    );
+    let edge = zeff_validation::check("boxplot of a plot", zeff_validation::STORED, "edge cases");
+    edge.edge(
+        "one value",
+        "a box of no height at the value, and nothing beyond it",
+    );
+    edge.edge(
+        "forty values that are one value, and two apart from them",
+        "a box of no height, and the two values beyond its whiskers",
+    );
 }
 
 #[test]
@@ -117,12 +138,21 @@ fn one_box_stands_at_one_place_without_a_name() {
     assert_eq!(five(layer), [1.0, 2.0, 3.0, 4.0, 4.0]);
     assert!(scene.scale("y").unwrap().limits.1 < 5.0);
     assert_eq!(scene.notes, ["1 value beyond the whiskers is not drawn"]);
+    zeff_validation::check("boxplot of a plot", zeff_validation::STORED, "five values, one far from the rest").agreed("one box at one place without a name: its place and its width, no row behind it, its axis, and its five numbers without the value beyond", 6);
+    let edge = zeff_validation::check("boxplot of a plot", zeff_validation::STORED, "edge cases");
+    edge.edge("the values beyond the whiskers not asked for", "not drawn, the axis is that of the box and its whiskers, and the note: 1 value beyond the whiskers is not drawn");
     insta::assert_snapshot!(
         "one_box",
         boxed(of(&[1.0, 2.0, 3.0, 4.0, 100.0]), None, "v", boxes(true))
             .json()
             .write()
     );
+    zeff_validation::check(
+        "boxplot of a plot",
+        zeff_validation::STORED,
+        "five values, one far from the rest",
+    )
+    .agreed("the scene of the one box, stored", 1);
 }
 
 /// Twelve rows: a number for each of three sites, of two arms.
@@ -172,6 +202,20 @@ fn a_box_for_each_value_of_x_and_each_group_there_and_each_panel() {
     assert_eq!(layer.span, [BOX_WIDTH; 3]);
     assert_eq!(layer.middle, [4.0, 5.0, 2.0]);
     assert_eq!(scene.notes, ["1 row with NA in site or v dropped"]);
+    zeff_validation::check(
+        "boxplot of a plot",
+        zeff_validation::STORED,
+        "twelve values at three sites, of two arms",
+    )
+    .agreed(
+        "a box for each site: its place, its width and its median",
+        3,
+    );
+    let edge = zeff_validation::check("boxplot of a plot", zeff_validation::STORED, "edge cases");
+    edge.edge(
+        "a row with `NA` for its value",
+        "left out, with the note: 1 row with NA in site or v dropped",
+    );
     // Filled by the arm: where a site has both arms its two boxes share the width, the
     // first at the left; the west has one arm, and its box has the width whole.
     let mut plot: Plot = start(
@@ -216,6 +260,7 @@ fn a_box_for_each_value_of_x_and_each_group_there_and_each_panel() {
     assert_eq!(scene.panels[1].layers[0].x, [1.0, 2.0]);
     assert_eq!(scene.panels[1].layers[0].middle, [6.0, 7.0]);
     assert_eq!(scene.panels[1].layers[0].whiskers, [(5.0, 7.0), (6.0, 8.0)]);
+    zeff_validation::check("boxplot of a plot", zeff_validation::STORED, "twelve values at three sites, of two arms").agreed("the boxes of each arm side by side, and those of each panel: their places, their widths, their medians and their whiskers", 9);
 }
 
 /// The primitives in the panel of a drawing, by kind: polygons, segments and points.
@@ -312,6 +357,13 @@ fn a_box_is_drawn_as_its_box_its_median_its_whiskers_and_its_points() {
         .unwrap()
         .describe()
     );
+    zeff_validation::check("boxplot of a plot", zeff_validation::STORED, "five values, one far from the rest").agreed("the drawing: one box, the line of its median, two whiskers and one point beyond, and no point where they are not asked for", 2);
+    zeff_validation::check(
+        "boxplot of a plot",
+        zeff_validation::STORED,
+        "twelve values at three sites, of two arms",
+    )
+    .agreed("the drawing of the three boxes, stored", 1);
 }
 
 proptest! {

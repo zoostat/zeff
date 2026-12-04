@@ -9387,3 +9387,33 @@ Both were found while functions were being written in Zeff, recorded in the regi
 **Noticed, not mended.** Six small matters, listed in `docs/progress.md` for the reading of step 49.
 
 **Reason.** Engine and Project Specification, section 13; the checklist of 0.10.0, block J.
+
+## 4 December 2026: release 0.10.0, step 46f — `text`, `time` and `datasets` in the validation record, and a bare `NA` where a variable is named
+
+**Choice.** The tests of the three packages say what they compare, and the engine's tests of dates with them; a helper of the session did most of them and every test was run. All 32 functions have a complete entry: every one is of the exact class, held to R's files (`text.json`, `text_regex.json`, `format.json`, `time.json`, `dates.json`) with a tolerance of nought, 44,000 cases in all, most of them the day counts and date parts of `time`. `today` and `now` are behaviours no other program computes on a given clock; they are held to stored output on a clock the test sets, the last microsecond of a leap day among its edge cases. `dataset` and `datasets` are held to the files they read and to the stored listing.
+
+**The fault met on the way.** `dataset(NA)` ended in an internal error. A search of its siblings found a class: as an argument a bare `NA` stands for "not given" (Language Reference, section 5.6: an option without a default "is `NA` when absent"), and the check let it through wherever a name was wanted, an argument the function cannot do without included. `mean`, `tabulate`, `t_test`, `label` and `dataset` then ended in an internal error; `select`, `sort` and `drop` ran as if called with nothing; `panel`, `merge` and `to_wide` already said "needs". The mend is one arm in the check of a built-in call: a parameter that is not an option, whose type names something and holds no value (a variable, variables, a formula, its terms, its instruments), given the bare `NA`, is the argument left out, Z0406, pointing at the `NA` and printing the usage. An option given `NA` stays the option left out. `lag`, `lead` and `diff` of `NA`, which reach their function at the run, are refused there (Z0401) where they were an internal error.
+
+**What changes for a script.** `select(NA)`, `sort(NA)` and `drop(NA)` are refused where they ran; nothing that gave an answer on purpose changes. It goes in the notes of 0.10.0.
+
+**Tests.** `crates/zeff-engine/tests/na_for_a_name.rs` holds fourteen calls to their refusal, five options to the answer of the call without them, and the three functions of the rows; two reproducers join the conformance suite (`bare_na_where_a_variable_is_named`, `lag_of_a_bare_na`); a case of the checker's own tests.
+
+**Noticed, not mended.** Three small matters of wording, listed in `docs/progress.md` for the reading of step 49.
+
+**Reason.** Engine and Project Specification, section 13; Language Reference, sections 5.6 and 11.1 ("Every fix becomes a test"); the checklist of 0.10.0, block J.
+
+## 4 December 2026: release 0.10.0, step 46g — `plot` in the validation record, and R's numbers for the three statistical layers
+
+**Choice.** The tests of `plot` say what they compare, forty test files of the package and the three tests of other packages that draw (`coef_plot`, the plot of a causal graph); two helpers of the session did most of them and every test was run. All 36 functions have a complete entry. Thirty-three are of the exact class: a plot is a scene, the scene is stored with its test, and the function is held to it on two or more frames, with its refusals as edge cases (211 in all). `plot of a causal graph` is held to its stored drawing on 25 graphs.
+
+**The three statistical layers have a reference file now.** `histogram`, `density` and `boxplot` of a plot are of the closed-form class, and were held to figures of R typed into their tests, which the record cannot count. `tests/reference/r/plot_layers.R` writes R's numbers on four series (the two of the tests, and the wage and the hours of the large wages file): for the histogram, the bins of `nclass.Sturges`, `nclass.scott` and `nclass.FD` with the counts, densities, fractions and mid-points of `hist` on equal breaks from the smallest value to the largest; for the density, under each of the six kernels, the 512 places of `density` and at every seventh the mean of the kernel over the values, written from the kernel's formula; for the box, `boxplot.stats`. `packages/tier1/plot/tests/reference_layers.rs` compares in full: every count the same (the hours, whole numbers that fall on the breaks, among them), the mid-points and densities within 6.1e-15, the heights of the density within 2.0e-13, the five numbers of the box within 1.8e-16 and the values beyond the whiskers the same.
+
+**Why not `density()$y`.** R computes its own curve by binning the values and a fast Fourier transform; it stands between 1e-6 and 7e-3 from the direct mean on these series. Zeff computes the mean itself, so it is compared with the mean. The distance is said in the R script and kept out of the file, since it is not the same on every platform.
+
+**In continuous integration.** The reference job rebuilds the file and compares it within a relative 1e-12 and an absolute 1e-13 (`check_r.py`).
+
+**Left for 46b2.** Nothing of `plot`. Thirteen functions of `data`, `results`, `regress` and `glm` are the whole of what the record still lacks.
+
+**Noticed, not mended.** Six small matters, listed in `docs/progress.md` for the reading of step 49.
+
+**Reason.** Engine and Project Specification, section 13; the checklist of 0.10.0, block J; the rule that a claimed agreement with R is run in R and held in a reference file.

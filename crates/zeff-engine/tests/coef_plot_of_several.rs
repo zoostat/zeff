@@ -295,6 +295,15 @@ fn the_scene_of_three_small_fits_is_as_stored() {
     ]);
     let (_, scene) = plotted(list, None, false);
     insta::assert_snapshot!("three_small_fits", scene.json().write());
+    // For the validation record: the places of the points and the bars are the fits' own
+    // figures, held above, which is the engine against itself and no evidence; what is
+    // entered is the stored scene.
+    zeff_validation::check(
+        "coef_plot",
+        zeff_validation::STORED,
+        "three fits of y on x and z in twelve rows",
+    )
+    .agreed("the scene of three fits on one axis", 1);
 }
 
 const FITS: &str = "let w = dataset(wages)
@@ -352,4 +361,81 @@ coef_plot([m1, m1])
     let outcome = run(&script);
     assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
     insta::assert_snapshot!("coef_plot_of_several_printed", outcome.output.stdout);
+    zeff_validation::check(
+        "coef_plot",
+        zeff_validation::STORED,
+        "fits of log(wage) and of union in wages, two on one axis",
+    )
+    .agreed(
+        "the plots as printed: two fits on one axis, terms chosen and named, odds ratios, a list of one fit and one fit twice",
+        7,
+    );
+}
+
+/// What `coef_plot` does at its boundaries, each asserted here with its code and a phrase of
+/// its reason and entered in the validation record as an edge case; the messages in full
+/// are held by the snapshot of the refusals above.
+#[test]
+fn the_boundaries_say_their_code_and_their_reason() {
+    let edge = zeff_validation::check("coef_plot", zeff_validation::STORED, "edge cases");
+    for (case, script, code, phrase) in [
+        (
+            "a term that no fit of the list holds",
+            "coef_plot([m1, m2], terms: [\"educ\", \"tenure\"])\n",
+            "Z0414",
+            "`tenure` is not a term of any of these fits",
+        ),
+        (
+            "a term that the fit does not hold",
+            "m1.coef_plot(terms: [\"tenure\"])\n",
+            "Z0414",
+            "`tenure` is not a term of this fit",
+        ),
+        (
+            "an empty list of fits",
+            "coef_plot([])\n",
+            "Z0401",
+            "`coef_plot` was given an empty list of fits",
+        ),
+        (
+            "fits of two outcomes on one axis",
+            "coef_plot([m1, w.reg(wage ~ educ + exper)])\n",
+            "Z0401",
+            "(1) and (2) cannot share the axis of a coefficient plot: (1) explains log(wage), (2) explains wage",
+        ),
+        (
+            "fits with intervals at two levels",
+            "coef_plot([m1, w.reg(log(wage) ~ educ + exper + female, level: 0.9)])\n",
+            "Z0401",
+            "bars of two levels on one axis cannot be read against each other",
+        ),
+        (
+            "`exponentiate:` of a least-squares fit",
+            "m1.coef_plot(exponentiate: true)\n",
+            "Z0401",
+            "`exponentiate:` is for a `glm` fit with a logit link",
+        ),
+    ] {
+        let outcome = run(&format!("{FITS}{script}"));
+        let stderr = &outcome.output.stderr;
+        assert_eq!(outcome.exit_code, 1, "{script}{stderr}");
+        assert!(
+            stderr.contains(&format!("error[{code}]")),
+            "{script}{stderr}"
+        );
+        assert!(stderr.contains(phrase), "{script}{stderr}");
+        edge.edge(case, &format!("refused, {code}: {phrase}"));
+    }
+    // A list of one fit is drawn: the plot of that fit, with its place on the axis.
+    let outcome = run(&format!("{FITS}coef_plot([m1])\n"));
+    assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
+    let stdout = &outcome.output.stdout;
+    assert!(
+        stdout.contains("      3   points      m1         2   size 4.5, shape by fit, alpha 1\n"),
+        "{stdout}"
+    );
+    edge.edge(
+        "a list of one fit",
+        "drawn: two points for its two terms beside the intercept",
+    );
 }

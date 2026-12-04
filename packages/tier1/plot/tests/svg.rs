@@ -365,6 +365,13 @@ fn a_small_figure_is_written_whole() {
     let svg = write(&drawing);
     checks(&svg, &drawing).unwrap();
     insta::assert_snapshot!("small_figure", svg);
+    // For the validation record: the stored text is the file, whole.
+    zeff_validation::check(
+        "export",
+        zeff_validation::STORED,
+        "a scatter of six doses and their responses, by arm",
+    )
+    .agreed("the SVG file of the figure, whole", 1);
 }
 
 #[test]
@@ -397,6 +404,15 @@ fn the_sample_figures_are_written_and_read_back() {
         }
     }
     insta::assert_snapshot!("sample_figures", all);
+    zeff_validation::check(
+        "export",
+        zeff_validation::STORED,
+        "the six sample figures of wages",
+    )
+    .agreed(
+        "the size, the marks and the hash of the SVG file of each figure at the three named sizes",
+        18,
+    );
 }
 
 #[test]

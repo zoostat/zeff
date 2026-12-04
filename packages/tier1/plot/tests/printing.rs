@@ -50,6 +50,12 @@ fn the_wages_scatter_reads_sensibly_as_text() {
         assert!(text.contains(line), "{line}\n{text}");
     }
     insta::assert_snapshot!("wages", text);
+    // For the validation record: the stored text is what the plot prints, which is its
+    // scene read as text.
+    zeff_validation::check("plot of a frame", zeff_validation::STORED, "educ and wage in wages")
+        .agreed("the plot as printed: before a layer, with points, jittered, and with a layer of its own frame", 4);
+    zeff_validation::check("points", zeff_validation::STORED, "educ and wage in wages")
+        .agreed("the plot as printed: before a layer, with points, jittered, and with a layer of its own frame", 4);
 }
 
 #[test]
@@ -58,6 +64,8 @@ fn every_shape_of_a_printed_plot() {
         "{DOSES}let p = d.plot(x: dose, y: response)\np\np.points()\np.points(size: 2, alpha: 0.5).points(data: frame(dose = [2.5], response = [5.0]), size: 9)\nd.plot(x: dose)\nd.plot(y: response)\nd.plot()\nplot(d, x: response, y: dose).points()\nframe(a = [1, 2, 3], b = [true, false, true]).plot(x: a, y: b).points()\nframe(a = [1000000, 3000000], b = [0.00001, 0.00003]).plot(x: a, y: b).points()\nframe(a = [1.5, 2.0], b = [NA, 1.0]).where(a < 2).plot(x: a, y: b).points()\nframe(a = [1, 2, 3], b = [1.0, 2.0, 1 / 0]).plot(x: a, y: b).points()\n"
     );
     insta::assert_snapshot!("shapes", printed(&script));
+    zeff_validation::check("plot of a frame", zeff_validation::STORED, "five doses and their responses, one dose NA")
+        .agreed("the plot as printed in every shape: one variable, none, truth values, large and small numbers, no row", 11);
 }
 
 /// The edge-case datasets of the testing handbook (section 1.2), each drawn as points: what is
@@ -1203,6 +1211,15 @@ fn lines_read_sensibly_as_text() {
         assert!(text.contains(line), "{line}\n{text}");
     }
     insta::assert_snapshot!("lines", text);
+    zeff_validation::check(
+        "lines",
+        zeff_validation::STORED,
+        "mean wage by year, and by year and union, in wages",
+    )
+    .agreed(
+        "the plot as printed: one line, a line for each group, types of line",
+        5,
+    );
 }
 
 #[test]
@@ -1964,6 +1981,15 @@ fn bars_read_sensibly_as_text() {
         assert!(text.contains(line), "{line}\n{text}");
     }
     insta::assert_snapshot!("bars", text);
+    zeff_validation::check(
+        "bars",
+        zeff_validation::STORED,
+        "units sold by shop and kind, six rows",
+    )
+    .agreed(
+        "the plot as printed: counted, of a variable, stacked, side by side and filled",
+        1,
+    );
 }
 
 #[test]
@@ -2138,6 +2164,15 @@ fn text_reads_sensibly_as_text() {
         assert!(text.contains(line), "{line}\n{text}");
     }
     insta::assert_snapshot!("text", text);
+    zeff_validation::check(
+        "text",
+        zeff_validation::STORED,
+        "income and life expectancy of four lands, one without a name",
+    )
+    .agreed(
+        "the plot as printed: labels nudged, coloured, of a number and of another frame",
+        1,
+    );
 }
 
 #[test]
@@ -2227,6 +2262,24 @@ fn the_scales_of_the_axes_read_sensibly_as_text() {
         assert!(text.contains(line), "{line}\n{text}");
     }
     insta::assert_snapshot!("axis_scales", text);
+    zeff_validation::check(
+        "scale_x",
+        zeff_validation::STORED,
+        "sales and losses of five years",
+    )
+    .agreed(
+        "the plot as printed: log and square-root axes, limits, breaks and their labels",
+        1,
+    );
+    zeff_validation::check(
+        "scale_y",
+        zeff_validation::STORED,
+        "sales and losses of five years",
+    )
+    .agreed(
+        "the plot as printed: log and square-root axes, limits, breaks and their labels",
+        1,
+    );
 }
 
 #[test]
@@ -2933,6 +2986,15 @@ fn the_scales_of_colour_size_and_shape_read_sensibly_as_text() {
     assert!(!text.contains("category (line 11)"), "{text}");
     assert!(!text.contains("below 0 dropped"), "{text}");
     insta::assert_snapshot!("scales_of_colour_size_and_shape", text);
+    zeff_validation::check(
+        "scale",
+        zeff_validation::STORED,
+        "educ, wage, union and hours in the wages of 2015",
+    )
+    .agreed(
+        "the plot as printed: colours listed and by palette, a ramp, sizes and shapes",
+        1,
+    );
 }
 
 #[test]
@@ -3142,6 +3204,12 @@ fn the_place_of_the_legend_reads_sensibly_as_text() {
         2
     );
     insta::assert_snapshot!("legend_places", text);
+    zeff_validation::check(
+        "legend",
+        zeff_validation::STORED,
+        "change by dose and arm, four rows",
+    )
+    .agreed("the plot as printed with its legend in each place", 1);
 }
 
 #[test]
@@ -3198,6 +3266,15 @@ fn the_words_of_a_plot_read_sensibly_as_text() {
     // A title taken back is not printed.
     assert!(!text.contains("title: Kept") && !text.contains("title: First"));
     insta::assert_snapshot!("labels_of_plots", text);
+    zeff_validation::check(
+        "labels",
+        zeff_validation::STORED,
+        "change by dose and arm, four rows",
+    )
+    .agreed(
+        "the plot as printed with its titles, its caption and the titles of its axes and legends",
+        1,
+    );
 }
 
 #[test]
@@ -3250,6 +3327,12 @@ fn the_theme_of_a_plot_reads_sensibly_as_text() {
         "{text}"
     );
     insta::assert_snapshot!("themes_of_plots", text);
+    zeff_validation::check(
+        "theme",
+        zeff_validation::STORED,
+        "change by dose and arm, four rows",
+    )
+    .agreed("the plot as printed in each theme and at a base size", 1);
 }
 
 #[test]
@@ -3308,6 +3391,15 @@ fn an_annotation_reads_sensibly_as_text() {
         assert!(text.contains(line), "{line}\n{text}");
     }
     insta::assert_snapshot!("annotations", text);
+    zeff_validation::check(
+        "annotate",
+        zeff_validation::STORED,
+        "change by dose, arm and day, four rows",
+    )
+    .agreed(
+        "the plot as printed with a text at a number, at a category and at a date",
+        1,
+    );
 }
 
 #[test]
@@ -3394,6 +3486,15 @@ fn the_coordinates_of_a_plot_read_sensibly_as_text() {
         "{text}"
     );
     insta::assert_snapshot!("coordinates_of_plots", text);
+    zeff_validation::check(
+        "coord",
+        zeff_validation::STORED,
+        "change by dose and arm, four rows",
+    )
+    .agreed(
+        "the plot as printed in flipped coordinates, and with the last word on them holding",
+        1,
+    );
 }
 
 #[test]
@@ -3477,6 +3578,12 @@ fn fixed_coordinates_read_sensibly_as_text() {
     assert_eq!(text.matches("coordinates:").count(), 7);
     assert!(text.contains(&format!("{one}theme: minimal\n")), "{text}");
     insta::assert_snapshot!("fixed_coordinates_of_plots", text);
+    zeff_validation::check(
+        "coord",
+        zeff_validation::STORED,
+        "change by dose and arm, four rows",
+    )
+    .agreed("the plot as printed in fixed coordinates at four ratios", 1);
 }
 
 #[test]
@@ -3522,6 +3629,15 @@ fn polar_coordinates_read_sensibly_as_text() {
     // The limits the script sets are kept.
     assert!(text.contains("x      dose     linear   0 to 8"), "{text}");
     insta::assert_snapshot!("polar_coordinates_of_plots", text);
+    zeff_validation::check(
+        "coord",
+        zeff_validation::STORED,
+        "change by dose and arm, four rows",
+    )
+    .agreed(
+        "the plot as printed in polar coordinates, its axes without a margin",
+        1,
+    );
 }
 
 #[test]
@@ -3577,6 +3693,12 @@ fn a_plot_parted_into_panels_reads_sensibly_as_text() {
     );
     assert!(text.contains("2   hline   d          3   at 5"), "{text}");
     insta::assert_snapshot!("panels_of_plots", text);
+    zeff_validation::check(
+        "facet",
+        zeff_validation::STORED,
+        "counts by week, site and arm, six rows",
+    )
+    .agreed("the plot as printed, parted by one variable and by two", 1);
 }
 
 #[test]
@@ -3685,6 +3807,15 @@ fn a_grid_of_panels_reads_sensibly_as_text() {
         1
     );
     insta::assert_snapshot!("grids_of_plots", text);
+    zeff_validation::check(
+        "facet",
+        zeff_validation::STORED,
+        "counts by week, site and arm, six rows",
+    )
+    .agreed(
+        "the plot as printed, parted into a grid of rows and columns",
+        1,
+    );
 }
 
 #[test]
@@ -3743,6 +3874,15 @@ fn panels_with_axes_of_their_own_read_sensibly_as_text() {
         "{text}"
     );
     insta::assert_snapshot!("free_panels_of_plots", text);
+    zeff_validation::check(
+        "facet",
+        zeff_validation::STORED,
+        "counts by week, site and arm, six rows",
+    )
+    .agreed(
+        "the plot as printed, each panel, row or column with axes of its own",
+        1,
+    );
 }
 
 #[test]
@@ -4637,4 +4777,499 @@ fn every_message_of_heatmap() {
         all.push_str(&format!("== {name}\n{stderr}\n"));
     }
     insta::assert_snapshot!("heatmap_messages", all);
+}
+
+// ----- the boundaries, for the validation record (release 0.10.0, step 45) -----
+
+/// What the functions of a plot do at their boundaries, each asserted here with its exit
+/// code and either its code and a phrase of its reason, or what it prints, and entered in
+/// the validation record as an edge case. The messages in full are held by the snapshots
+/// above; this test says which of them are boundaries of which function.
+#[test]
+fn the_boundaries_say_their_code_and_their_reason() {
+    // Six counts in three sites, as the tests of `facet` have them.
+    let sites = SITES;
+    let refused = [
+        // ----- plot, and the marks -----
+        (
+            "plot of a frame",
+            "a variable the frame lacks",
+            ARMS,
+            "d.plot(x: dose, y: changes)",
+            "Z0101",
+            "no variable `changes` in `d`",
+        ),
+        (
+            "plot of a frame",
+            "a variable written in another case",
+            ARMS,
+            "d.plot(x: Dose, y: change)",
+            "Z0102",
+            "no variable `Dose` in `d`; names are case-sensitive",
+        ),
+        (
+            "points",
+            "no variable mapped to `y`",
+            ARMS,
+            "d.plot(x: dose).points()",
+            "Z0401",
+            "`points` places each mark by its `x` and its `y`, but the plot maps no variable to `y`",
+        ),
+        (
+            "points",
+            "an opacity above 1",
+            ARMS,
+            "d.plot(x: dose, y: change).points(alpha: 1.5)",
+            "Z0401",
+            "`alpha:` of `points` is an opacity between 0 and 1, but this is 1.5",
+        ),
+        (
+            "points",
+            "a size of nought",
+            ARMS,
+            "d.plot(x: dose, y: change).points(size: 0)",
+            "Z0401",
+            "above 0, but this is 0",
+        ),
+        (
+            "lines",
+            "no variable mapped to `y`",
+            ARMS,
+            "d.plot(x: dose).lines()",
+            "Z0401",
+            "`lines` places each mark by its `x` and its `y`, but the plot maps no variable to `y`",
+        ),
+        (
+            "lines",
+            "a width of nought",
+            ARMS,
+            "d.plot(x: dose, y: change).lines(width: 0)",
+            "Z0401",
+            "`width:` of `lines` is the width of a line in points of 1/72 inch, above 0, but this is 0",
+        ),
+        (
+            "bars",
+            "no variable mapped to `x`",
+            ARMS,
+            "d.plot(y: change).bars()",
+            "Z0401",
+            "`bars` stands a bar at each value of `x`, but neither the plot nor this layer maps a variable to `x`",
+        ),
+        (
+            "bars",
+            "a width above the gap between two values",
+            ARMS,
+            "d.plot(x: arm).bars(width: 1.5)",
+            "Z0401",
+            "above 0 and at most 1, but this is 1.5",
+        ),
+        (
+            "bars",
+            "bars on a log scale",
+            ARMS,
+            "d.plot(x: arm, y: change).bars().scale_y(log)",
+            "Z0401",
+            "`bars` reaches down to zero, and zero has no place on a log scale",
+        ),
+        (
+            "text",
+            "no variable mapped to `label`",
+            ARMS,
+            "d.plot(x: dose, y: change).text()",
+            "Z0401",
+            "neither the plot nor this layer maps a variable to `label`",
+        ),
+        (
+            "text",
+            "a size of nought",
+            ARMS,
+            "d.plot(x: dose, y: change).text(label: arm, size: 0)",
+            "Z0401",
+            "`size:` of `text` is the size of the type in points of 1/72 inch, above 0, but this is 0",
+        ),
+        // ----- the scales, the legend, the words and the theme -----
+        (
+            "scale_x",
+            "a log scale for an axis of categories",
+            ARMS,
+            "d.plot(x: arm, y: change).points().scale_x(log)",
+            "Z0401",
+            "the `x` axis holds the categories of `arm`, which have their places and no other scale",
+        ),
+        (
+            "scale_x",
+            "a scale of dates for an axis of numbers",
+            ARMS,
+            "d.plot(x: dose, y: change).scale_x(date)",
+            "Z0401",
+            "the `x` axis holds the numbers of `dose`, which a scale of dates has no place for",
+        ),
+        (
+            "scale_y",
+            "a value of nought on a log scale",
+            ARMS,
+            "frame(t = [1, 2, 3], v = [5.0, 0.0, 2.0]).plot(x: t, y: v).points().scale_y(log)",
+            "Z0401",
+            "`v` has 1 value at or below 0, which has no place on a log scale: row 2 of the frame",
+        ),
+        (
+            "scale_y",
+            "a lower limit above the upper",
+            ARMS,
+            "d.plot(x: dose, y: change).scale_y(limits: [10, 2])",
+            "Z0401",
+            "the lower limit of `scale_y` must be below the upper, but they are 10 and 2",
+        ),
+        (
+            "scale_y",
+            "an empty list of breaks",
+            ARMS,
+            "d.plot(x: dose, y: change).scale_y(breaks: [])",
+            "Z0401",
+            "`breaks:` of `scale_y` is a list of numbers, but this list is empty",
+        ),
+        (
+            "scale",
+            "nothing set",
+            ARMS,
+            "p.scale()",
+            "Z0406",
+            "`scale` needs `color`, `fill`, `size` or `shape`",
+        ),
+        (
+            "scale",
+            "an empty list of colours",
+            ARMS,
+            "p.scale(color: [])",
+            "Z0401",
+            "`color:` of `scale` is a list of colours, but this list is empty",
+        ),
+        (
+            "scale",
+            "the smallest mark larger than the largest",
+            ARMS,
+            "p.scale(size: [4, 2])",
+            "Z0401",
+            "the mark of the smallest value must be smaller than that of the largest, but the sizes are 4 and 2",
+        ),
+        (
+            "legend",
+            "a place that is none of the five",
+            ARMS,
+            "p.legend(left)",
+            "Z0402",
+            "`left` is not one of the allowed words",
+        ),
+        (
+            "legend",
+            "two places",
+            ARMS,
+            "p.legend(top, bottom)",
+            "Z0407",
+            "`legend` takes 1 argument, but more were given",
+        ),
+        (
+            "labels",
+            "nothing said",
+            ARMS,
+            "p.labels()",
+            "Z0406",
+            "`labels` needs `title`, `subtitle`, `x`, `y`, `color`, `fill`, `size`, `shape` or `caption`",
+        ),
+        (
+            "labels",
+            "a title that is a number",
+            ARMS,
+            "p.labels(title: 3)",
+            "Z0401",
+            "`title` of `labels` must be a Str, but this is an Int",
+        ),
+        (
+            "theme",
+            "a base size below 9 points",
+            ARMS,
+            "p.theme(base_size: 8)",
+            "Z0401",
+            "must be 9 or more, but this is 8",
+        ),
+        (
+            "theme",
+            "a theme that is none of the three",
+            ARMS,
+            "p.theme(dark)",
+            "Z0402",
+            "`dark` is not one of the allowed words",
+        ),
+        (
+            "annotate",
+            "an empty text",
+            ARMS,
+            "p.annotate(text: \"\", x: 2, y: 1)",
+            "Z0401",
+            "`text:` of `annotate` is empty: there is nothing to write",
+        ),
+        (
+            "annotate",
+            "no text",
+            ARMS,
+            "p.annotate(x: 2, y: 1)",
+            "Z0406",
+            "`annotate` needs `text`",
+        ),
+        (
+            "annotate",
+            "a category the axis has not",
+            ARMS,
+            "d.plot(x: arm, y: change).points().annotate(text: \"here\", x: \"c\", y: 1)",
+            "Z0401",
+            "the `x` axis has no category called \"c\": it holds the categories of `arm`",
+        ),
+        // ----- coord -----
+        (
+            "coord",
+            "a rug in polar coordinates, the one mark a circle cannot take",
+            ARMS,
+            "p.rug().coord(polar)",
+            "Z0401",
+            "a rug has no place in polar coordinates",
+        ),
+        (
+            "coord",
+            "a ratio of nought",
+            ARMS,
+            "p.coord(fixed, ratio: 0)",
+            "Z0401",
+            "must be above 0, but this is 0",
+        ),
+        (
+            "coord",
+            "a ratio without `fixed`",
+            ARMS,
+            "p.coord(flip, ratio: 2)",
+            "Z0401",
+            "`ratio:` of `coord` goes with `fixed`, but the coordinates are `flip`",
+        ),
+        (
+            "coord",
+            "coordinates that are none of the four",
+            ARMS,
+            "p.coord(sideways)",
+            "Z0402",
+            "`sideways` is not one of the allowed words",
+        ),
+        (
+            "coord",
+            "fixed coordinates at a ratio of 500, exported on one column",
+            ARMS,
+            "export(d.plot(x: dose, y: change).points().coord(fixed, ratio: 500), \"thin.svg\")",
+            "Z0401",
+            "fixed coordinates make the panel of this plot 420 times as high as it is wide",
+        ),
+        (
+            "coord",
+            "a polar plot exported on a page of 30 by 30 mm",
+            ARMS,
+            "export(p.coord(polar), \"small.svg\", size: [30, 30])",
+            "Z0401",
+            "a page of 30 by 30 mm is too small for this plot",
+        ),
+        // ----- facet -----
+        (
+            "facet",
+            "no variable to part by",
+            sites,
+            "p.facet()",
+            "Z0406",
+            "`facet` needs `by`, or `rows` or `cols`",
+        ),
+        (
+            "facet",
+            "a variable to part by that the frame lacks",
+            sites,
+            "p.facet(by: region)",
+            "Z0101",
+            "no variable `region` in `d`",
+        ),
+        (
+            "facet",
+            "a variable named twice",
+            sites,
+            "p.facet(by: [site, site])",
+            "Z0401",
+            "`by:` of `facet` names `site` twice",
+        ),
+        (
+            "facet",
+            "`by:` beside `cols:`",
+            sites,
+            "p.facet(by: site, cols: arm)",
+            "Z0401",
+            "a plot has one or the other",
+        ),
+        (
+            "facet",
+            "free scales in fixed coordinates",
+            sites,
+            "p.coord(fixed).facet(by: site, scales: free_y)",
+            "Z0401",
+            "panels with axes of their own are not drawn in `fixed` coordinates",
+        ),
+        (
+            "facet",
+            "free scales in polar coordinates",
+            sites,
+            "p.coord(polar).facet(rows: site, scales: free_x)",
+            "Z0401",
+            "panels with axes of their own are not drawn in `polar` coordinates",
+        ),
+        (
+            "facet",
+            "more panels than a page of 40 by 40 mm can hold",
+            sites,
+            "export(d.plot(x: week, y: count).points().facet(by: [site, arm, week, count]), \"many.svg\", size: [40, 40])",
+            "Z0401",
+            "a page of 40 by 40 mm is too small for the 6 panels of this plot",
+        ),
+        (
+            "facet",
+            "a grid of six panels on a page of 50 by 50 mm",
+            sites,
+            "export(p.facet(rows: site, cols: arm), \"grid.svg\", size: [50, 50])",
+            "Z0401",
+            "a page of 50 by 50 mm is too small for the 6 panels of this plot",
+        ),
+        // ----- export, of a plot -----
+        (
+            "export",
+            "a plot on a page of 30 by 30 mm",
+            ARMS,
+            "export(p, \"small.svg\", size: [30, 30])",
+            "Z0401",
+            "a page of 30 by 30 mm is too small for this plot: its labels, never set below 8 points",
+        ),
+    ];
+    for (function, case, before, script, code, phrase) in refused {
+        let (exit, stdout, stderr) = go(&format!("{before}{script}\n"));
+        assert_eq!(exit, 1, "{script}\n{stdout}");
+        assert!(
+            stderr.contains(&format!("error[{code}]")),
+            "{script}\n{stderr}"
+        );
+        assert!(stderr.contains(phrase), "{script}\n{stderr}");
+        zeff_validation::check(function, zeff_validation::STORED, "edge cases")
+            .edge(case, &format!("refused, {code}: {phrase}"));
+    }
+    // What `export` refuses of the name of a plot's file and of its size.
+    for (case, script, code, phrase) in [
+        (
+            "a plot to a file whose ending is no format",
+            "export(p, \"fig.bmp\")",
+            "Z0716",
+            "`fig.bmp` has an extension Zeff does not write",
+        ),
+        (
+            "a plot to a file with no ending",
+            "export(p, \"fig\")",
+            "Z0716",
+            "`fig` has no extension, so no format is chosen",
+        ),
+        (
+            "a plot to a path outside the project",
+            "export(p, \"../fig.svg\")",
+            "Z0707",
+            "cannot write `../fig.svg`: it is outside the project",
+        ),
+        (
+            "a plot at a size with a width of nought",
+            "export(p, \"fig.svg\", size: [0, 30])",
+            "Z0401",
+            "the size of a figure is a width and a height above 0, in millimetres",
+        ),
+    ] {
+        let (exit, stdout, stderr) = go(&format!("{ARMS}{script}\n"));
+        assert_eq!(exit, 1, "{script}\n{stdout}");
+        assert!(
+            stderr.contains(&format!("error[{code}]")),
+            "{script}\n{stderr}"
+        );
+        assert!(stderr.contains(phrase), "{script}\n{stderr}");
+        zeff_validation::check("export", zeff_validation::STORED, "edge cases")
+            .edge(case, &format!("refused, {code}: {phrase}"));
+    }
+    // What is drawn at a boundary: the exit code is nought, and the line that says what was
+    // done is in what the plot prints or among its notes.
+    for (function, case, before, script, line, outcome) in [
+        (
+            "plot of a frame",
+            "a frame of no rows",
+            ARMS,
+            "d.where(dose > 9).plot(x: dose, y: change).points()",
+            "      1   points   the frame       0   size 4.5, alpha 1\n",
+            "drawn with no mark, each axis from 0 to 1",
+        ),
+        (
+            "lines",
+            "one row",
+            ARMS,
+            "frame(a = [1], b = [2.0]).plot(x: a, y: b).lines()",
+            "note: 1 row with no neighbour to be joined to draws no line (line 3)\n",
+            "no line, and a note: 1 row with no neighbour to be joined to draws no line",
+        ),
+        (
+            "legend",
+            "a place for the legend of a plot that has none",
+            ARMS,
+            "d.plot(x: dose, y: change).points().legend(top)",
+            "legend: above the panel\n",
+            "the place is kept and said: legend: above the panel",
+        ),
+        (
+            "coord",
+            "flipped three times",
+            ARMS,
+            "p.coord(flip).coord(flip).coord(flip)",
+            "coordinates: flipped, `x` up the side and `y` along the foot\n",
+            "flipped still: what is said last of the coordinates holds, and a flip does not undo a flip",
+        ),
+        (
+            "coord",
+            "a box plot in polar coordinates",
+            ARMS,
+            "d.plot(x: arm, y: change).boxplot().coord(polar)",
+            "coordinates: polar, `x` as the angle and `y` as the distance from the centre\n",
+            "drawn: of the marks, a rug alone is refused in polar coordinates",
+        ),
+        (
+            "facet",
+            "a variable of one value",
+            sites,
+            "d.where(site == \"east\").plot(x: week, y: count).points().facet(by: site)",
+            "panels: 1 by site: east\n",
+            "one panel, said: panels: 1 by site: east",
+        ),
+        (
+            "facet",
+            "free scales with one panel",
+            sites,
+            "d.where(site == \"east\").plot(x: week, y: count).points().facet(by: site, scales: free)",
+            "panels: 1 by site: east; each with its own `x` and `y` axes\n",
+            "one panel with its own axes, said: panels: 1 by site: east; each with its own `x` and `y` axes",
+        ),
+        (
+            "facet",
+            "free scales in flipped coordinates",
+            sites,
+            "p.facet(by: site, scales: free).coord(flip)",
+            "panels: 3 by site: east, north, south; each with its own `x` and `y` axes\ncoordinates: flipped, `x` up the side and `y` along the foot\n",
+            "drawn: flipped coordinates take panels with axes of their own",
+        ),
+    ] {
+        let (exit, stdout, stderr) = go(&format!("{before}{script}\n"));
+        assert_eq!(exit, 0, "{script}\n{stderr}");
+        assert!(
+            stdout.contains(line) || stderr.contains(line),
+            "{script}\n{stdout}---\n{stderr}"
+        );
+        zeff_validation::check(function, zeff_validation::STORED, "edge cases").edge(case, outcome);
+    }
 }

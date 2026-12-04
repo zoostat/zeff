@@ -55,12 +55,16 @@ fn rows_are_joined_in_the_order_of_x_whatever_their_order_in_the_frame() {
     assert_eq!(layer.width, LINE_WIDTH);
     assert_eq!(layer.color, Paint::Theme);
     assert!(scene.notes.is_empty());
+    // For the validation record: the marks of the line written just above.
+    zeff_validation::check("lines", zeff_validation::STORED, "four rows out of the order of x").agreed("the marks of a line in the order of x: their places, their rows, their line, its type, its width and its colour", 8);
     // Rows with one `x` keep the order of the frame.
     let ties = [row(2.0, 5.0), row(1.0, 1.0), row(2.0, 9.0), row(1.0, 3.0)];
     let layer = &joined(&ties, lines()).panels[0].layers[0];
     assert_eq!(layer.x, [1.0, 1.0, 2.0, 2.0]);
     assert_eq!(layer.y, [1.0, 3.0, 5.0, 9.0]);
     assert_eq!(layer.rows, [2, 4, 1, 3]);
+    zeff_validation::check("lines", zeff_validation::STORED, "four rows, two at each x")
+        .agreed("rows with one x keep the order of the frame", 3);
 }
 
 #[test]
@@ -90,6 +94,12 @@ fn a_line_is_broken_where_y_is_missing_and_a_row_left_alone_draws_nothing() {
     );
     // The axis runs over the marks that are drawn, as for any layer.
     assert_eq!(scene.scale("x").unwrap().limits, (0.8, 5.2));
+    let edge = zeff_validation::check("lines", zeff_validation::STORED, "edge cases");
+    edge.edge("rows with `NA` in x or y", "left out, and the line is broken where y is `NA`, with the notes: 3 rows with NA in x or y dropped; 2 breaks in the lines where y is NA");
+    edge.edge(
+        "a row with no neighbour to be joined to",
+        "no line, with the note: 1 row with no neighbour to be joined to draws no line",
+    );
 }
 
 #[test]
@@ -154,6 +164,7 @@ fn the_rows_are_parted_by_the_group_the_colour_and_the_type_of_line() {
     let layer = &joined(&rows, set).panels[0].layers[0];
     assert_eq!(layer.linetype, Lining::Constant("long_dash"));
     assert_eq!(layer.width, 2.5);
+    zeff_validation::check("lines", zeff_validation::STORED, "five rows of two groups").agreed("the lines parted by a group, by a colour and by a type of line: the line of each mark, its colour, its type, and the legends", 15);
 }
 
 #[test]
@@ -240,6 +251,7 @@ fn a_line_is_one_path_on_the_page_and_its_key_a_piece_of_line() {
             .any(|item| matches!(item.primitive, Primitive::Point { .. }))
     );
     insta::assert_snapshot!("two_lines", drawing.describe());
+    zeff_validation::check("lines", zeff_validation::STORED, "five rows of two groups").agreed("the drawing: two paths, each in its colour, its width and its type, the two pieces of line of the key, and the figure stored", 8);
 
     // Points and lines of one variable: the key is a piece of line with a point on it.
     let plot = start(
@@ -533,6 +545,7 @@ fn steps_go_level_and_upright_through_every_row_as_ggplot2_has_them() {
             "{json}"
         );
     }
+    zeff_validation::check("step", zeff_validation::STORED, "a rate at four months").agreed("for each of the three directions: the rows of the scene, their line, the count of corners on the page, and the mark and the direction as the scene is written", 15);
     // A layer of lines says nothing of a direction.
     assert!(!joined(&rows, lines()).json().write().contains("direction"));
 }
@@ -554,6 +567,17 @@ fn two_rows_of_one_value_are_joined_by_one_level_piece() {
     assert_eq!(
         places_of(&joined(&rows, steps(Stairs::LevelFirst))).len(),
         5
+    );
+    zeff_validation::check(
+        "step",
+        zeff_validation::STORED,
+        "four rows, two of one value and two at one x",
+    )
+    .agreed("level first, the line goes through five places", 1);
+    let edge = zeff_validation::check("step", zeff_validation::STORED, "edge cases");
+    edge.edge(
+        "two rows of one value, and two rows at one x",
+        "one level piece between the first two, and no piece of no length, whatever the direction",
     );
 }
 
@@ -584,4 +608,84 @@ proptest! {
         prop_assert_eq!(stepped.first(), straight.first());
         prop_assert_eq!(stepped.last(), straight.last());
     }
+}
+
+// ----- lines and steps as a script draws them, and what it is told at their boundaries -----
+
+/// Exit code, standard output and messages of a script, as the engine runs it.
+fn ran(script: &str) -> (i32, String, String) {
+    let outcome = zeff_testkit::run(script);
+    (
+        outcome.exit_code,
+        outcome.output.stdout,
+        outcome.output.stderr,
+    )
+}
+
+/// Whether a printed plot has this line, whatever the widths of the columns of its tables:
+/// the words of the line with one space between them.
+fn has_line(printed: &str, wanted: &str) -> bool {
+    printed
+        .lines()
+        .any(|line| line.split_whitespace().collect::<Vec<_>>().join(" ") == wanted)
+}
+
+/// The plain boundaries of `lines` and `step`, each asserted by its exit code and by its
+/// note, or by its code and its reason, and entered in the validation record as an edge
+/// case.
+#[test]
+fn a_script_is_told_what_a_line_and_a_step_line_cannot_draw() {
+    const DOSES: &str = "let d = frame(dose = [1, 2, 3, 4], response = [2.1, 3.9, 6.2, 7.8])\n";
+    let on_step = zeff_validation::check("step", zeff_validation::STORED, "edge cases");
+    let on_lines = zeff_validation::check("lines", zeff_validation::STORED, "edge cases");
+    // One row has no neighbour: nothing is drawn, and a note says so.
+    let (code, stdout, stderr) = ran(&format!(
+        "{DOSES}d.where(dose < 2).plot(x: dose, y: response).step()\n"
+    ));
+    assert_eq!(code, 0, "{stderr}");
+    assert!(
+        has_line(&stdout, "1 step the frame 0 width 1, 0 lines"),
+        "{stdout}"
+    );
+    let alone = "note: 1 row with no neighbour to be joined to draws no line";
+    assert!(stderr.contains(alone), "{stderr}");
+    on_step.edge(
+        "one row",
+        "no line, exit code 0, with the note: 1 row with no neighbour to be joined to draws no line",
+    );
+    // No row at all.
+    let (code, stdout, stderr) = ran(&format!(
+        "{DOSES}d.where(dose > 9).plot(x: dose, y: response).lines()\n"
+    ));
+    assert_eq!(code, 0, "{stderr}");
+    assert!(
+        has_line(&stdout, "1 lines the frame 0 width 1, 0 lines"),
+        "{stdout}"
+    );
+    on_lines.edge(
+        "a frame of no rows",
+        "a plot with its axes and no line, exit code 0",
+    );
+    // What is refused: the exit code is 1, and the message has its code and its reason.
+    let refused = |statement: &str, words: &str| {
+        let (code, stdout, stderr) = ran(&format!("{DOSES}{statement}\n"));
+        assert_eq!(code, 1, "{statement}\n{stdout}\n{stderr}");
+        assert!(stderr.contains(words), "{statement}\n{stderr}");
+    };
+    refused(
+        "d.plot(x: dose, y: response).step(direction: sideways)",
+        "error[Z0402]: `sideways` is not one of the allowed words",
+    );
+    on_step.edge(
+        "a word that is no direction",
+        "refused, Z0402: `sideways` is not one of the allowed words",
+    );
+    refused(
+        "d.plot(x: dose, y: response).lines(color: dose)",
+        "error[Z0401]: `lines` draws each line in one colour, so `color` must show categories, but `dose` is an Int without value labels",
+    );
+    on_lines.edge(
+        "a colour by a number, which would be a colour for each row",
+        "refused, Z0401: `lines` draws each line in one colour, so `color` must show categories",
+    );
 }

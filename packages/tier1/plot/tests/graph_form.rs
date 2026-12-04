@@ -208,6 +208,17 @@ fn the_graph_of_section_7_3_lowers_to_the_form_and_comes_back() {
     assert_eq!(back, dag);
     assert_eq!(back.to_string(), dag.to_string());
     insta::assert_snapshot!("graph_form_training", form.json().write());
+    // For the validation record: the stored form is what every drawing of the graph is made
+    // from, and the names of its nodes and edges are written out above.
+    zeff_validation::check(
+        "plot of a causal graph",
+        zeff_validation::STORED,
+        "the graph of section 7.3",
+    )
+    .agreed(
+        "the form of the graph, the names of its six nodes and of its seven edges, and its summary",
+        4,
+    );
 }
 
 #[test]
@@ -257,9 +268,24 @@ fn every_kind_of_link_a_selected_node_and_a_name_with_a_space() {
     assert_eq!(form, GraphForm::default());
     assert_eq!(form.to_dag().unwrap(), empty);
     assert_eq!(form.summary(), "0 nodes, 0 edges");
+    zeff_validation::check(
+        "plot of a causal graph",
+        zeff_validation::STORED,
+        "edge cases",
+    )
+    .edge("the empty graph", "the empty form: 0 nodes, 0 edges");
     insta::assert_snapshot!(
         "graph_form_mixed",
         GraphForm::of_dag(&mixed()).json().write()
+    );
+    zeff_validation::check(
+        "plot of a causal graph",
+        zeff_validation::STORED,
+        "a graph with a common cause, a link, a selected node, a latent node and a name with a space",
+    )
+    .agreed(
+        "the form of the graph, and the names and the arrow heads of its four edges",
+        3,
     );
 }
 

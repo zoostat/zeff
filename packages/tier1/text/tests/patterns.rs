@@ -6,6 +6,9 @@
 //! empty literal `from`, `NA`); the column forms; every message; and the properties that
 //! splitting and joining round-trip, that replacing a text by itself changes nothing and that a
 //! text contains every slice of itself.
+//!
+//! What is compared with R and what is asserted at a boundary is entered in the validation
+//! record as it is asserted (release 0.10.0, step 46).
 
 use proptest::prelude::*;
 use serde_json::Value as Json;
@@ -67,6 +70,29 @@ fn text_of(value: &Json) -> &str {
     value.as_str().unwrap()
 }
 
+/// The file R's answers were written to, as the validation record names it.
+const REFERENCE: &str = "r/text_regex.json";
+
+/// An entry of the validation record: a function of this file, against R, on a dataset.
+fn record(function: &str, dataset: &str) -> zeff_validation::Check {
+    zeff_validation::check(function, REFERENCE, dataset)
+}
+
+/// The boundaries of a function, which the record keeps apart from its datasets.
+fn edge(function: &str) -> zeff_validation::Check {
+    record(function, "edge cases")
+}
+
+/// The dataset a text of the reference file belongs to: plain ASCII, or with accented or
+/// non-Latin letters, which a pattern must match by character and not by byte.
+fn kind_of(text: &str) -> &'static str {
+    if text.is_ascii() {
+        "ASCII text"
+    } else {
+        "accented and non-Latin text"
+    }
+}
+
 // ----- against R -----
 
 #[test]
@@ -87,6 +113,9 @@ fn contains_agrees_with_r() {
         .collect();
     let lines = printed(&script);
     assert_eq!(lines.len(), cases.len());
+    // For the validation record: the answers are counted by the kind of text asked about, and
+    // entered together below.
+    let (mut ascii, mut other) = (0, 0);
     for (line, case) in lines.iter().zip(&cases) {
         assert_eq!(
             line,
@@ -97,7 +126,31 @@ fn contains_agrees_with_r() {
             case["regex"],
             case["ignore"]
         );
+        let (text, pattern) = (text_of(&case["text"]), text_of(&case["pattern"]));
+        if text.is_ascii() {
+            ascii += 1;
+        } else {
+            other += 1;
+        }
+        // The boundaries R's file holds: nothing to look for, and nothing to look in.
+        let literal = case["regex"] == false && case["ignore"] == false;
+        let outcome = format!("{}, as R's grepl", case["out"]);
+        if literal && pattern.is_empty() && text == "Hello, World" {
+            edge("contains").edge("an empty text to look for", &outcome);
+        } else if literal && pattern.is_empty() && text.is_empty() {
+            edge("contains").edge("an empty text to look for in an empty text", &outcome);
+        } else if literal && pattern == "-" && text.is_empty() {
+            edge("contains").edge("an empty text to look in", &outcome);
+        } else if literal && pattern == "." && text == "Hello, World" {
+            edge("contains").edge(
+                "a full stop to look for, with `regex:` left out",
+                &format!("{}: it is a full stop and not any character", case["out"]),
+            );
+        }
     }
+    let what = "whether the text holds the pattern, as a literal text and as a regular expression, with and without `ignore_case:`, as R's grepl";
+    record("contains", "ASCII text").agreed(what, ascii);
+    record("contains", "accented and non-Latin text").agreed(what, other);
 }
 
 #[test]
@@ -119,6 +172,25 @@ fn replace_agrees_with_r() {
             case["from"],
             case["to"]
         );
+        let text = text_of(&case["text"]);
+        record("replace", kind_of(text)).agreed(
+            "the text with every match replaced, literal and by a regular expression, as R's gsub",
+            1,
+        );
+        // The boundaries R's file holds.
+        if text.is_empty() {
+            edge("replace").edge("the empty text", "the empty text, as R's gsub");
+        } else if case["out"] == case["text"] {
+            edge("replace").edge(
+                "a text that is not found",
+                "the text as it was, as R's gsub",
+            );
+        } else if case["from"] == "." {
+            edge("replace").edge(
+                &format!("a full stop to replace, with `regex: {}`", case["regex"]),
+                &format!("{}, as R's gsub", case["out"]),
+            );
+        }
     }
 }
 
@@ -139,6 +211,20 @@ fn extract_agrees_with_r() {
             printed(&format!("print(is_missing({call}))\n"))
         };
         assert_eq!(lines, vec!["true"], "{call}");
+        let text = text_of(&case["text"]);
+        record("extract", kind_of(text)).agreed(
+            "the first match of the regular expression, or NA where R's regmatches finds none",
+            1,
+        );
+        // The boundaries R's file holds.
+        if text.is_empty() {
+            edge("extract").edge("the empty text", "NA: R finds no match either");
+        } else if !case["found"].as_bool().unwrap() {
+            edge("extract").edge(
+                "a pattern that matches nowhere",
+                "NA: R finds no match either",
+            );
+        }
     }
 }
 
@@ -158,6 +244,23 @@ fn split_agrees_with_r() {
             pieces.join(", ")
         ));
         assert_eq!(lines, vec!["true"], "{} {}", case["text"], case["sep"]);
+        let text = text_of(&case["text"]);
+        record("split", kind_of(text)).agreed(
+            "the pieces between the matches of the separator, as R's strsplit",
+            1,
+        );
+        // The boundaries R's file holds.
+        if pieces.len() == 1 {
+            edge("split").edge(
+                "a separator that is not in the text",
+                "a list of the one text, as R's strsplit",
+            );
+        } else if text.starts_with(',') {
+            edge("split").edge(
+                "a separator at the start of the text",
+                "an empty first piece, as R's strsplit",
+            );
+        }
     }
 }
 
@@ -172,6 +275,13 @@ fn na_gives_na() {
         lines,
         vec!["NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA"]
     );
+    edge("contains").edge("NA as the text, or as the pattern", "NA");
+    edge("replace").edge(
+        "NA as the text, as what to replace, or as what to put",
+        "NA",
+    );
+    edge("extract").edge("NA as the text, or as the pattern", "NA");
+    edge("split").edge("NA as the text, or as the separator", "NA");
 }
 
 #[test]
@@ -192,6 +302,25 @@ fn a_pattern_that_cannot_be_read_is_refused_by_name() {
         "Z0419"
     );
     assert_eq!(printed("contains(\"x(ab\", \"(ab\")\n"), vec!["true"]);
+    for function in ["contains", "extract", "split"] {
+        edge(function).edge("a pattern that is no regular expression", "refused, Z0419");
+    }
+    edge("contains").edge(
+        "a pattern with look-around",
+        "refused, and the message names look-around",
+    );
+    edge("replace").edge(
+        "a pattern with a back-reference",
+        "refused, and the message names the back-reference",
+    );
+    edge("contains").edge(
+        "a pattern that is no regular expression, asked of NA",
+        "refused all the same, Z0419",
+    );
+    edge("contains").edge(
+        "the same pattern with `regex:` left out",
+        "looked for as it is written, and never read as an expression",
+    );
 }
 
 #[test]
@@ -204,6 +333,21 @@ fn empty_matches_and_trailing_separators() {
         vec!["-a-b-c-", "-a-b-c-", "3", "2", "a", "b", "c", "1", "0"]
     );
     assert_eq!(error_code("replace(\"abc\", \"\", \"-\")\n"), "Z0401");
+    edge("replace").edge(
+        "an expression that matches the empty text",
+        "the new text between every two characters and at both ends: -a-b-c-",
+    );
+    edge("replace").edge("an empty literal text to replace", "refused, Z0401");
+    edge("split").edge(
+        "a separator at the end of the text, or at its start",
+        "an empty piece there: `a,b,` gives three pieces and `,a` two",
+    );
+    edge("split").edge("an empty separator", "the characters, one to a piece");
+    edge("split").edge("the empty text", "a list of one piece");
+    edge("extract").edge(
+        "an expression that matches the empty text",
+        "the empty text, and not NA",
+    );
 }
 
 #[test]

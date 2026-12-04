@@ -109,6 +109,16 @@ fn the_scene_carries_the_place_the_script_says() {
         assert_eq!(scene.legends, right.legends);
         assert_eq!(scene.scales, right.scales);
     }
+    // For the validation record: the place as the scene carries and writes it.
+    zeff_validation::check(
+        "legend",
+        zeff_validation::STORED,
+        "six rows in three groups",
+    )
+    .agreed(
+        "the scene carries the place a script says, and writes it unless it is at the right",
+        7,
+    );
 }
 
 #[test]
@@ -161,6 +171,15 @@ fn a_legend_stands_at_the_right_above_or_under_the_panel() {
     );
     insta::assert_snapshot!("three_keys_above", top.describe());
     insta::assert_snapshot!("three_keys_under", bottom.describe());
+    zeff_validation::check(
+        "legend",
+        zeff_validation::STORED,
+        "six rows in three groups",
+    )
+    .agreed(
+        "a legend above and under the panel: three keys in one row, and the two figures stored",
+        3,
+    );
 }
 
 #[test]
@@ -221,6 +240,7 @@ fn the_bar_of_a_ramp_lies_down_above_the_panel() {
         .unwrap();
     assert_eq!(standing, (1, 256));
     insta::assert_snapshot!("a_ramp_above", drawing.describe());
+    zeff_validation::check("legend", zeff_validation::STORED, "six rows coloured by a level").agreed("the bar of a ramp lying down above the panel, a colour to a column, standing at the right, and the figure stored", 4);
 }
 
 fn rows_of() -> Frame {
@@ -256,6 +276,17 @@ fn many_keys_take_as_few_rows_as_the_width_holds() {
     assert!(
         matches!(small, Err(LayoutError::TooSmall { .. })),
         "{small:?}"
+    );
+    zeff_validation::check(
+        "legend",
+        zeff_validation::STORED,
+        "forty rows in forty groups",
+    )
+    .agreed("forty keys under the panel of a figure two columns wide", 1);
+    let edge = zeff_validation::check("legend", zeff_validation::STORED, "edge cases");
+    edge.edge(
+        "forty keys under a figure one column wide",
+        "the layout refuses: no room is left for the panel",
     );
 }
 
@@ -300,6 +331,15 @@ fn two_legends_stand_side_by_side_and_a_long_title_is_broken() {
     });
     assert!(most - least > 100.0, "{least} to {most}");
     insta::assert_snapshot!("two_legends_above", drawing.describe());
+    zeff_validation::check(
+        "legend",
+        zeff_validation::STORED,
+        "six rows with a colour of a long label and a size",
+    )
+    .agreed(
+        "two legends side by side above the panel, the long title broken, and the figure stored",
+        2,
+    );
 }
 
 // ----- legend(direct): the name of each line at its end (step 25e2) -----
@@ -387,6 +427,7 @@ fn the_name_of_each_line_is_written_at_its_end_in_its_colour() {
     let (_, width_right, _, _) = panel_of(&drawn(&lined(rows(6, 3), by_g, LegendPlace::Right)));
     assert!(width > width_right);
     insta::assert_snapshot!("three_names_at_the_ends", drawing.describe());
+    zeff_validation::check("legend", zeff_validation::STORED, "six rows in three groups, as lines").agreed("the name of each line at its end in its colour, with no key and no title, and the figure stored", 7);
 }
 
 #[test]
@@ -463,6 +504,15 @@ fn a_legend_no_line_reads_stands_at_the_right() {
     let plain = lined(rows(6, 3), &[], LegendPlace::Direct);
     assert!(plain.named_at_ends().is_empty());
     assert!(of_legends(&drawn(&plain)).is_empty());
+    let edge = zeff_validation::check("legend", zeff_validation::STORED, "edge cases");
+    edge.edge(
+        "`direct` where the legend is read by points alone, or shows a ramp",
+        "no name is written at an end: the legend stands at the right, as without the word",
+    );
+    edge.edge(
+        "`direct` where nothing has a legend",
+        "nothing is drawn for it",
+    );
 }
 
 #[test]
@@ -564,4 +614,64 @@ fn the_names_stand_beside_the_legends_they_do_not_replace() {
         .collect();
     assert!(!keys.is_empty());
     assert!(keys.iter().all(|x| *x > furthest_name));
+}
+
+// ----- the place of a legend as a script says it, and what it is told at its boundary -----
+
+/// Exit code, standard output and messages of a script, as the engine runs it.
+fn ran(script: &str) -> (i32, String, String) {
+    let outcome = zeff_testkit::run(script);
+    (
+        outcome.exit_code,
+        outcome.output.stdout,
+        outcome.output.stderr,
+    )
+}
+
+/// Whether a printed plot has this line, whatever the widths of the columns of its tables:
+/// the words of the line with one space between them.
+fn has_line(printed: &str, wanted: &str) -> bool {
+    printed
+        .lines()
+        .any(|line| line.split_whitespace().collect::<Vec<_>>().join(" ") == wanted)
+}
+
+/// The legend of a figure of the shipped wages as a script places it, and the plain boundary
+/// of `legend`, asserted by its exit code, its code and its reason and entered in the
+/// validation record as an edge case.
+#[test]
+fn a_script_places_the_legend_of_the_wages_and_is_told_what_is_no_place() {
+    let (code, stdout, stderr) = ran(
+        "let w = dataset(wages)\nw.plot(x: educ, y: wage, color: union).points().legend(bottom)\n",
+    );
+    assert_eq!(code, 0, "{stderr}");
+    for line in [
+        "color Union member category no, yes orange, sky blue",
+        "legend: under the panel",
+    ] {
+        assert!(has_line(&stdout, line), "{line}\n{stdout}");
+    }
+    zeff_validation::check(
+        "legend",
+        zeff_validation::STORED,
+        "wage against educ in wages, coloured by union",
+    )
+    .agreed(
+        "the printed plot: what the legend shows, and where it stands",
+        2,
+    );
+    const DOSES: &str = "let d = frame(dose = [1, 2, 3, 4], response = [2.1, 3.9, 6.2, 7.8], arm = [\"a\", \"b\", \"a\", \"b\"])\n";
+    let refused = |statement: &str, words: &str| {
+        let (code, stdout, stderr) = ran(&format!("{DOSES}{statement}\n"));
+        assert_eq!(code, 1, "{statement}\n{stdout}\n{stderr}");
+        assert!(stderr.contains(words), "{statement}\n{stderr}");
+    };
+    refused(
+        "d.plot(x: dose, y: response, color: arm).points().legend(left)",
+        "error[Z0402]: `left` is not one of the allowed words",
+    );
+    zeff_validation::check("legend", zeff_validation::STORED, "edge cases").edge(
+        "a word that is no place of a legend",
+        "refused, Z0402: `left` is not one of the allowed words",
+    );
 }

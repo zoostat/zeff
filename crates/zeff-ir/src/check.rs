@@ -7171,6 +7171,18 @@ impl Checker<'_> {
                             .help(format!("usage: `{}`", spec.usage())),
                     );
                 }
+                // A bare `NA` as an argument stands for "not given". Where a required argument
+                // names a variable, variables, a formula or its terms, no value can stand in
+                // its place, so the call has left it out and is refused as such before anything
+                // runs. (Until release 0.10.0 the `NA` reached the function, and `mean`,
+                // `tabulate`, `t_test`, `label` and `dataset` ended in an internal error.)
+                Some(given) if !option && matches!(given.kind, ExprKind::Na) && names_only(ty) => {
+                    self.report(
+                        Diagnostic::error("Z0406", format!("`{fname}` needs `{pname}`"))
+                            .primary(given.span, "`NA` names nothing")
+                            .help(format!("usage: `{}`", spec.usage())),
+                    );
+                }
                 // A single value where a condition over the rows is wanted (Z0203, section 5.6).
                 Some(given)
                     if matches!(ty, Ty::Column(inner) if **inner == Ty::Bool)
@@ -9159,6 +9171,16 @@ fn takes_expression(ty: &Ty) -> bool {
 
 /// A bare name or a bare `NA`, in brackets or not: what a parameter of type `Var | Expr` takes
 /// as a variable, or as nothing given, rather than as an expression.
+/// Whether a parameter's type names something and holds no value: a variable, variables, a
+/// formula, its terms or its instruments, or a choice among those alone.
+fn names_only(ty: &Ty) -> bool {
+    match ty {
+        Ty::Var | Ty::Vars | Ty::Formula | Ty::Terms | Ty::Instruments => true,
+        Ty::Union(types) => !types.is_empty() && types.iter().all(names_only),
+        _ => false,
+    }
+}
+
 fn plain_name_or_na(value: &ast::Expr) -> bool {
     match &value.kind {
         ast::ExprKind::Paren(inner) => plain_name_or_na(inner),

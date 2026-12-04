@@ -1,0 +1,9 @@
+// Corrected at release 0.10.0 (step 46f); an internal error since the panel functions arrived,
+// at 0.6.0. `lag`, `lead` and `diff` read a variable down the rows of each unit; given a bare
+// `NA` they ended in "internal error: this is a bug in Zeff (a value that is not a column)".
+// Each is now refused with a message that says what is wanted.
+let firms = frame(firm = [1, 1, 2, 2], year = [1, 2, 1, 2], sales = [5.0, 6.0, 7.5, 8.0]).panel(unit: firm, time: year)
+attempt(firms.add(before = lag(NA)))
+attempt(firms.add(after = lead(NA)))
+attempt(firms.add(change = diff(NA)))
+firms.add(before = lag(sales), change = diff(sales))

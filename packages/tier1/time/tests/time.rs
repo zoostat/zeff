@@ -4,6 +4,12 @@
 //! `as.POSIXct` and `format` with `%Y`, `%m`, `%d`, `%u` and `%V` and `quarters`
 //! (`tests/reference/r/time.json` and `dates.json`), exactly, at every year boundary of the
 //! calendar; the edge cases; the properties; every message as a snapshot.
+//!
+//! What is compared with R and what is asserted at a boundary is entered in the validation
+//! record as it is asserted (release 0.10.0, step 46). A count or a day that R's file holds is
+//! exact here: the comparison is of the number, or of the text of the day. `today` and `now`
+//! have no answer of R's, since they read the clock: what is printed under a fixed clock is
+//! held by the outputs written and stored here.
 
 use proptest::prelude::*;
 use serde_json::Value as Json;
@@ -19,8 +25,13 @@ use zeff_testkit::{root, run};
 /// A run under a fixed clock, 2026-11-01 09:30:00, as the examples and the conformance cases
 /// run (release 0.6.0, step 4).
 fn run_clocked(script: &str) -> Outcome {
+    run_at(zeff_engine::examples::EXAMPLES_CLOCK, script)
+}
+
+/// A run under a clock fixed at `micros`, microseconds since 1970-01-01 00:00:00.
+fn run_at(micros: i64, script: &str) -> Outcome {
     let fs = MemoryFileSystem::new();
-    fs.set_clock(zeff_engine::examples::EXAMPLES_CLOCK);
+    fs.set_clock(micros);
     fs.add_file(
         "/c/zeff.toml",
         format!(
@@ -78,6 +89,30 @@ fn ints(value: &Json) -> Vec<String> {
 
 const PARTS: [&str; 6] = ["year", "month", "day", "weekday", "quarter", "week"];
 
+/// The two files R's answers were written to, as the validation record names them.
+const DATES: &str = "r/dates.json";
+const TIME: &str = "r/time.json";
+
+/// An entry of the validation record: a function of this file, against R's `time.json`, on a
+/// dataset.
+fn record(function: &str, dataset: &str) -> zeff_validation::Check {
+    zeff_validation::check(function, TIME, dataset)
+}
+
+/// The boundaries of a function, which the record keeps apart from its datasets.
+fn edge(function: &str) -> zeff_validation::Check {
+    record(function, "edge cases")
+}
+
+/// Whether a day count of R's is a day of the calendar, years 1 to 9999. R's own calendar
+/// runs on to a year 0 and past 9999, where the engine gives `NA`: such a case is asserted
+/// as it always was, and entered in the record as a boundary and not as an agreement.
+fn in_calendar(days: &str) -> bool {
+    days.parse::<i64>().map_or(true, |d| {
+        (i64::from(MIN_DAYS)..=i64::from(MAX_DAYS)).contains(&d)
+    })
+}
+
 fn property_cases(usual: u32) -> u32 {
     std::env::var("ZEFF_PROPERTY_MULTIPLIER")
         .ok()
@@ -100,6 +135,35 @@ fn date_parses_what_as_date_parses() {
             .collect::<Vec<_>>(),
     );
     assert_eq!(lines, r_text);
+    // For the validation record: the twelve texts are read as R reads them, the five that are
+    // no date among them.
+    let from_text = |dataset: &str| zeff_validation::check("date", DATES, dataset);
+    from_text("twelve texts in ISO 8601, five of them no date").agreed(
+        "the date read, or NA where R's as.Date reads none",
+        texts.len(),
+    );
+    for (case, text) in [
+        (
+            "29 February of a year that is no leap year (2023-02-29)",
+            "2023-02-29",
+        ),
+        ("a month 13 (2026-13-01)", "2026-13-01"),
+        (
+            "a date written day first, with no `format:` (16/10/2026)",
+            "16/10/2026",
+        ),
+        ("the empty text", ""),
+    ] {
+        let at = texts.iter().position(|t| t == text).unwrap();
+        assert_eq!(lines[at], "NA", "{text:?}");
+        from_text("edge cases").edge(case, "NA, as R's as.Date");
+    }
+    let at = texts.iter().position(|t| t == "2026-10-16 ").unwrap();
+    assert_eq!(lines[at], "2026-10-16");
+    from_text("edge cases").edge(
+        "a space after the date",
+        "read all the same, as R's as.Date",
+    );
     let texts = strings(&json["dmy_texts"]);
     let r_days = strings(&json["dmy_days"]);
     let (lines, _) = printed(
@@ -111,10 +175,18 @@ fn date_parses_what_as_date_parses() {
     for (i, text) in texts.iter().enumerate() {
         if text == "01/02/26" {
             assert_eq!(lines[i], "NA", "a two-digit year under %Y is no date");
+            from_text("edge cases").edge(
+                "a year of two digits under %Y (01/02/26)",
+                "NA, where R reads the year 26: a year is never guessed",
+            );
         } else {
             assert_eq!(lines[i], r_days[i], "{text:?}");
         }
     }
+    from_text("texts written day first, read with `format: \"%d/%m/%Y\"`").agreed(
+        "the days from 1970 to the date read, or NA, as R's as.Date with the format",
+        texts.len() - 1,
+    );
     let texts = strings(&json["bdy_texts"]);
     let (lines, _) = printed(
         &texts
@@ -123,6 +195,16 @@ fn date_parses_what_as_date_parses() {
             .collect::<Vec<_>>(),
     );
     assert_eq!(lines, strings(&json["bdy_days"]));
+    from_text("texts with the month by its name, read with `format: \"%b %d, %Y\"`").agreed(
+        "the days from 1970 to the date read, or NA, as R's as.Date with the format",
+        texts.len(),
+    );
+    let at = texts.iter().position(|t| t == "Octo 16, 2026").unwrap();
+    assert_eq!(lines[at], "NA");
+    from_text("edge cases").edge(
+        "a month's name cut where no month is (Octo)",
+        "NA, as R's as.Date",
+    );
 }
 
 #[test]
@@ -136,13 +218,24 @@ fn datetime_parses_what_as_posixct_parses() {
             .map(|t| format!("datetime(\"{t}\")"))
             .collect::<Vec<_>>(),
     );
+    let from_text = |dataset: &str| zeff_validation::check("datetime", DATES, dataset);
+    let mut agreed = 0;
     for (i, text) in texts.iter().enumerate() {
         if text.contains("T24:") {
             assert_eq!(lines[i], "NA", "hour 24 is no time");
+            from_text("edge cases").edge(
+                "an hour of 24 (2026-10-16T24:00:00)",
+                "NA, where R rolls over to the next day: the hours run from 0 to 23",
+            );
         } else {
             assert_eq!(lines[i], r_text[i], "{text:?}");
+            agreed += 1;
         }
     }
+    from_text("texts of a date and a time in ISO 8601").agreed(
+        "the date and time read, with a T or a space between and with or without seconds, as R's as.POSIXct",
+        agreed,
+    );
     let offsets = json["offsets"].as_array().unwrap();
     let (lines, stderr) = printed(
         &offsets
@@ -154,6 +247,14 @@ fn datetime_parses_what_as_posixct_parses() {
         assert_eq!(lines[i], o["utc"].as_str().unwrap(), "{}", o["text"]);
     }
     assert_eq!(stderr.matches("offset was applied").count(), offsets.len());
+    from_text("texts with a time-zone offset").agreed(
+        "the instant in UTC, as R's as.POSIXct with the offset",
+        offsets.len(),
+    );
+    from_text("edge cases").edge(
+        "a text that ends in Z or in an offset (+02:00, -05:30, +0200)",
+        "the instant in UTC, and a warning that the offset was applied",
+    );
 }
 
 #[test]
@@ -166,11 +267,79 @@ fn the_parts_agree_with_r_on_the_grid() {
         .collect();
     let (lines, stderr) = printed(&expressions);
     assert_eq!(stderr, "");
+    // For the validation record: the thirty dates of the grid are of two kinds, the first and
+    // the last days of years, where the week and the year part company, and days within the
+    // year, the leap days and the ends of the quarters among them.
+    let turn = "the first and the last days of years";
+    let within = "days within the year, leap days and the ends of quarters among them";
     for (i, text) in texts.iter().enumerate() {
         for (k, part) in PARTS.iter().enumerate() {
             let want = &ints(&json["grid"][part])[i];
             assert_eq!(&lines[6 * i + k], want, "{part}({text})");
+            let at_a_turn = text.ends_with("-01-01") || text.ends_with("-12-31");
+            record(part, if at_a_turn { turn } else { within })
+                .agreed(&format!("the {part} of the date, as in R"), 1);
         }
+    }
+    // The boundaries the grid holds, each just compared with R: the value is the one printed.
+    let value = |text: &str, part: &str| -> String {
+        let i = texts.iter().position(|t| t == text).unwrap();
+        let k = PARTS.iter().position(|p| *p == part).unwrap();
+        lines[6 * i + k].clone()
+    };
+    for (part, case, text) in [
+        (
+            "year",
+            "the first day of the calendar, 0001-01-01",
+            "0001-01-01",
+        ),
+        (
+            "year",
+            "the last day of the calendar, 9999-12-31",
+            "9999-12-31",
+        ),
+        ("month", "a leap day, 2024-02-29", "2024-02-29"),
+        (
+            "month",
+            "the last day of the calendar, 9999-12-31",
+            "9999-12-31",
+        ),
+        ("day", "a leap day, 2024-02-29", "2024-02-29"),
+        (
+            "day",
+            "the leap day of a year 400, 0400-02-29",
+            "0400-02-29",
+        ),
+        ("weekday", "a Monday, 2021-01-04", "2021-01-04"),
+        ("weekday", "a Sunday, 2021-01-03", "2021-01-03"),
+        (
+            "quarter",
+            "the last day of a quarter, 2026-03-31",
+            "2026-03-31",
+        ),
+        (
+            "quarter",
+            "the first day of the next, 2026-04-01",
+            "2026-04-01",
+        ),
+        (
+            "quarter",
+            "the last day of a year, 2026-12-31",
+            "2026-12-31",
+        ),
+        (
+            "week",
+            "1 January 2021, a Friday, in the last week of 2020",
+            "2021-01-01",
+        ),
+        (
+            "week",
+            "30 December 2024, a Monday, in the first week of 2025",
+            "2024-12-30",
+        ),
+        ("week", "31 December 2020, a year of 53 weeks", "2020-12-31"),
+    ] {
+        edge(part).edge(case, &format!("{}, as in R", value(text, part)));
     }
     // The parts of a date and time are those of its day.
     let texts = strings(&json["dt_texts"]);
@@ -189,6 +358,12 @@ fn the_parts_agree_with_r_on_the_grid() {
                 "{part}({text})"
             );
         }
+    }
+    for part in parts {
+        record(part, "four dates and times").agreed(
+            &format!("the {part} of the day of the date and time, as in R"),
+            texts.len(),
+        );
     }
 }
 
@@ -232,6 +407,15 @@ fn the_iso_week_agrees_with_r_at_every_year_boundary() {
             "week of 31 December {year}"
         );
     }
+    let every_year = "1 January and 31 December of every year from 1 to 9999";
+    record("week", every_year).agreed(
+        "the ISO week, by the kernel the function calls, as R's %V",
+        2 * jan1_w.len(),
+    );
+    record("weekday", every_year).agreed(
+        "the day of the week, by the kernel the function calls, as R's %u",
+        2 * jan1_wd.len(),
+    );
     // The engine path on every 97th year.
     let years: Vec<i32> = (1..=9999).step_by(97).collect();
     let expressions: Vec<String> = years
@@ -260,6 +444,9 @@ fn the_iso_week_agrees_with_r_at_every_year_boundary() {
             "weekday of 1 January {y}"
         );
     }
+    let sampled = "1 January and 31 December of every 97th year from 1 to 9992";
+    record("week", sampled).agreed("the ISO week of both days, as R's %V", 2 * years.len());
+    record("weekday", sampled).agreed("the day of the week of 1 January, as R's %u", years.len());
 }
 
 // ----- the arithmetic (step 4) -----
@@ -298,6 +485,9 @@ fn add_time_agrees_with_r_in_every_unit() {
             })
             .collect();
         let (lines, _) = printed(&expressions);
+        // For the validation record: the moves are counted by the kind of date moved, and a
+        // move that leaves the calendar, where R's goes on, is no agreement.
+        let (mut within, mut ends, mut outside) = (0, 0, 0);
         for (i, c) in cases.iter().enumerate() {
             assert_eq!(
                 lines[i],
@@ -305,6 +495,54 @@ fn add_time_agrees_with_r_in_every_unit() {
                 "add_time({}, {}{unit})",
                 c["d"],
                 c["n"]
+            );
+            let d = c["d"].as_str().unwrap();
+            if !in_calendar(c["out"].as_str().unwrap()) {
+                outside += 1;
+            } else if d == "0001-01-01" || d == "9999-12-31" {
+                ends += 1;
+            } else {
+                within += 1;
+            }
+            // The clamping at the end of a month, as R's file holds it.
+            let outcome = format!("{}, as R's file has it", lines[i]);
+            match (key, d, c["n"].as_i64().unwrap()) {
+                ("add_months", "2026-01-31", 1) => edge("add_time").edge(
+                    "31 January plus a month",
+                    &format!("the last day of February: {outcome}"),
+                ),
+                ("add_months", "2024-02-29", 12) | ("add_years", "2024-02-29", 1) => {
+                    edge("add_time").edge(
+                        "29 February plus twelve months, or plus a year",
+                        &format!("28 February of the next year: {outcome}"),
+                    );
+                }
+                ("add_days", "2024-02-29", 365) => edge("add_time").edge(
+                    "29 February plus 365 days",
+                    &format!("the days are counted, with no clamping: {outcome}"),
+                ),
+                _ => {}
+            }
+        }
+        let what = format!(
+            "the date moved by a count of {}, forwards and back, as R's file has it",
+            match key {
+                "add_days" => "days",
+                "add_months" => "months, clamped to the end of the month",
+                "add_weeks" => "weeks",
+                _ => "years, clamped to the end of February",
+            }
+        );
+        record(
+            "add_time",
+            "eight dates of 1999 to 2026, seven of them the last day of a month",
+        )
+        .agreed(&what, within);
+        record("add_time", "the first and the last day of the calendar").agreed(&what, ends);
+        if outside > 0 {
+            edge("add_time").edge(
+                "a move that ends before 0001-01-01 or after 9999-12-31",
+                "NA, where R's calendar runs on to a year 0 and past 9999",
             );
         }
     }
@@ -344,7 +582,42 @@ fn time_between_agrees_with_r_in_every_unit() {
                 c["b"]
             );
         }
+        // The boundaries R's file holds: a day to itself, a count backwards, and a month
+        // that ends on a shorter one.
+        let (a, b) = (c["a"].as_str().unwrap(), c["b"].as_str().unwrap());
+        match (a, b) {
+            ("2026-01-31", "2026-01-31") => edge("time_between").edge(
+                "a date to itself",
+                &format!("{} in every unit, as R's file has it", c["days"]),
+            ),
+            ("2026-01-31", "2024-01-31") => edge("time_between").edge(
+                "an end before the start (31 January 2026 to 31 January 2024)",
+                &format!(
+                    "counted backwards, below nought: {} days, {} months, {} years, as R's file has it",
+                    c["days"], c["months"], c["years"]
+                ),
+            ),
+            ("2026-01-31", "2026-02-28") => edge("time_between").edge(
+                "31 January to 28 February, in months",
+                &format!(
+                    "{}: the last day of the shorter month ends the month, as R's file has it",
+                    c["months"]
+                ),
+            ),
+            ("0001-01-01", "9999-12-31") => edge("time_between").edge(
+                "the first day of the calendar to the last",
+                &format!(
+                    "{} days and {} years, as R's file has it",
+                    c["days"], c["years"]
+                ),
+            ),
+            _ => {}
+        }
     }
+    record("time_between", "every pair of ten dates, the ends of the calendar among them").agreed(
+        "the whole days, weeks, months and years from the first date to the second, as R's file has it",
+        cases.len() * units.len(),
+    );
     // Two times: every unit over the grid of sixteen times, both directions.
     let cases = json["time_between"].as_array().unwrap();
     assert_eq!(cases.len(), 256);
@@ -370,7 +643,23 @@ fn time_between_agrees_with_r_in_every_unit() {
                 c["b"]
             );
         }
+        if (c["a"].as_str(), c["b"].as_str())
+            == (Some("2026-01-31T23:00:00"), Some("2026-02-02T22:59:59"))
+        {
+            edge("time_between").edge(
+                "a second short of two days (31 January 23:00:00 to 2 February 22:59:59)",
+                &format!(
+                    "{} day and {} hours: a unit counts when it is whole, as R's file has it",
+                    c["day"], c["hour"]
+                ),
+            );
+        }
     }
+    let sixteen = "every pair of sixteen dates and times";
+    record("time_between", sixteen).agreed(
+        "the whole seconds, minutes, hours, days, weeks, months and years from the first to the second, as R's file has it",
+        cases.len() * units.len(),
+    );
     // The whole days between two times that the reference of 0.6.0 holds, with the unit left out.
     let pairs = json["time_days"].as_array().unwrap();
     let expressions: Vec<String> = pairs
@@ -387,6 +676,10 @@ fn time_between_agrees_with_r_in_every_unit() {
     for (i, c) in pairs.iter().enumerate() {
         assert_eq!(lines[i], c["days"].to_string(), "{} to {}", c["a"], c["b"]);
     }
+    record("time_between", sixteen).agreed(
+        "the whole days between four pairs of them, with `unit:` left out",
+        pairs.len(),
+    );
 }
 
 #[test]
@@ -414,6 +707,21 @@ fn the_time_of_day_and_unix_time_agree_with_r() {
                 "{part} of {}",
                 c["t"]
             );
+            // For the validation record: the sixteen times are of two kinds, those on the
+            // hour, where the minute and the second are nought, and those within it.
+            let t = c["t"].as_str().unwrap();
+            let dataset = if t.ends_with(":00:00") {
+                "times on the hour, midnight among them"
+            } else {
+                "times within the hour, the last second of a day among them"
+            };
+            record(part, dataset).agreed(&format!("the {part} of the time, as in R"), 1);
+            let outcome = format!("{}, as in R", c[*part]);
+            if t == "2024-02-29T00:00:00" {
+                edge(part).edge("midnight", &outcome);
+            } else if t == "1999-12-31T23:59:59" {
+                edge(part).edge("the last second of a day, 23:59:59", &outcome);
+            }
         }
     }
     // Unix time, in seconds and in milliseconds, whole and with a fraction, as R's
@@ -428,7 +736,31 @@ fn the_time_of_day_and_unix_time_agree_with_r() {
         assert_eq!(stderr, "", "{unit}");
         for (i, c) in cases.iter().enumerate() {
             assert_eq!(lines[i], c["text"].as_str().unwrap(), "{unit} {}", c["x"]);
+            let outcome = format!("{}, as in R", lines[i]);
+            match (unit, c["x"].as_str().unwrap()) {
+                ("seconds", "-1") => edge("datetime").edge(
+                    "a second before 1970, as Unix time (-1 with `epoch: seconds`)",
+                    &outcome,
+                ),
+                ("seconds", "-1.5") => edge("datetime").edge(
+                    "a negative Unix time with a fraction (-1.5 with `epoch: seconds`)",
+                    &outcome,
+                ),
+                ("milliseconds", "0.5") => edge("datetime").edge(
+                    "half a millisecond (0.5 with `epoch: milliseconds`)",
+                    &outcome,
+                ),
+                _ => {}
+            }
         }
+        record(
+            "datetime",
+            &format!("Unix time in {unit}, whole and with a fraction, before and after 1970"),
+        )
+        .agreed(
+            "the date and time read with `epoch:`, as R's as.POSIXct with an origin",
+            cases.len(),
+        );
     }
     // What a double of seconds cannot hold, an Int reads exactly: the last millisecond and the
     // first second of the calendar.
@@ -442,6 +774,11 @@ fn the_time_of_day_and_unix_time_agree_with_r() {
         lines,
         ["9999-12-31T23:59:59.999000", "0001-01-01T00:00:00", "0"]
     );
+    edge("datetime").edge(
+        "the last millisecond and the first second of the calendar, as an Int of Unix time",
+        "read exactly: 9999-12-31T23:59:59.999000 and 0001-01-01T00:00:00",
+    );
+    edge("hour").edge("the first second of the calendar", "0");
 }
 
 #[test]
@@ -501,6 +838,18 @@ fn the_earliest_and_latest_of_dates_and_times_agree_with_r() {
             g["group"]
         );
     }
+    // For the validation record: the earliest and the latest are those of `min` and `max` of
+    // a frame, on a date and on a time, over the whole frame and over each group.
+    for function in ["min of a frame", "max of a frame"] {
+        record(
+            function,
+            "six dates and six times in two groups, one of each missing",
+        )
+        .agreed(
+            "of the dates and of the times, over the frame and within each group as `where` cuts it, as R's min and max with the NA left out",
+            2 * (1 + by_group.len()),
+        );
+    }
     // The frame `aggregate` prints: one row per group, the four values in their columns.
     let table: Vec<&str> = lines[4 + 4 * by_group.len()..].to_vec();
     for (i, g) in by_group.iter().enumerate() {
@@ -548,6 +897,18 @@ fn a_date_from_numbers_and_the_start_of_a_period_agree_with_r() {
         missing,
         "{stderr}"
     );
+    record("date", "fourteen dates given as a year, a month and a day").agreed(
+        "the date the three numbers name, or NA where they name none, as R's as.Date of the same numbers",
+        cases.len(),
+    );
+    edge("date").edge(
+        "numbers that name no date: 29 February 2023 and 1900, 30 February, 31 April, a month 0 or 13, a day 0",
+        "NA, as in R, with the warning W0203 for each",
+    );
+    edge("date").edge(
+        "the last day of the calendar from numbers, date(9999, 12, 31)",
+        "9999-12-31, as in R",
+    );
     // The start of the day, week, month, quarter and year of each date of the grid.
     let units = ["day", "week", "month", "quarter", "year"];
     let cases = json["start_dates"].as_array().unwrap();
@@ -571,8 +932,33 @@ fn a_date_from_numbers_and_the_start_of_a_period_agree_with_r() {
                 "{unit} of {}",
                 c["d"]
             );
+            assert!(in_calendar(c[*unit].as_str().unwrap()));
+            // The boundaries R's file holds: a week and a quarter that begin in the year
+            // before, and a day that begins its own period.
+            let outcome = format!("{}, as in R", lines[units.len() * i + k]);
+            match (c["d"].as_str().unwrap(), *unit) {
+                ("1970-01-01", "week") => edge("start_of").edge(
+                    "the week of 1 January 1970, a Thursday",
+                    &format!("the Monday before, in the year before: {outcome}"),
+                ),
+                ("2021-01-04", "week") => edge("start_of").edge(
+                    "the week of a Monday",
+                    &format!("the day itself: {outcome}"),
+                ),
+                ("2024-02-29", "quarter") => {
+                    edge("start_of").edge("the quarter of a leap day, 2024-02-29", &outcome)
+                }
+                ("9999-12-31", "year") => {
+                    edge("start_of").edge("the year of the last day of the calendar", &outcome)
+                }
+                _ => {}
+            }
         }
     }
+    record("start_of", "twenty-eight dates at the turns of weeks, quarters and years").agreed(
+        "the first day of the day, the week, the month, the quarter and the year of the date, as in R",
+        cases.len() * units.len(),
+    );
     // And of each of the sixteen times, with the start of the hour.
     let units = ["hour", "day", "week", "month", "quarter", "year"];
     let cases = json["start_times"].as_array().unwrap();
@@ -597,6 +983,10 @@ fn a_date_from_numbers_and_the_start_of_a_period_agree_with_r() {
             );
         }
     }
+    record("start_of", "sixteen dates and times").agreed(
+        "the first instant of the hour, the day, the week, the month, the quarter and the year of the time, as in R",
+        cases.len() * units.len(),
+    );
 }
 
 #[test]
@@ -616,6 +1006,26 @@ fn today_and_now_read_the_run_clock_and_note_it() {
         outcome.output.stderr
     );
     insta::assert_snapshot!("clock_notes", outcome.output.stderr);
+    // For the validation record: no other program can say what the clock showed, so what is
+    // printed under the fixed clock is held by the output written above, and the notes by
+    // the one stored.
+    let clock = "a script under a clock fixed at 1 November 2026, 09:30:00";
+    let stored = |function: &str| zeff_validation::check(function, zeff_validation::STORED, clock);
+    stored("today").agreed(
+        "the day the clock shows, and the days from it to 1 January 2027",
+        2,
+    );
+    stored("now").agreed("the instant the clock shows, and its year", 2);
+    stored("today").agreed(
+        "the note W0703 that the clock was read, with the day read, at each of its three calls",
+        3,
+    );
+    stored("now").agreed(
+        "the note W0703 that the clock was read, with the instant read, at each of its three calls",
+        3,
+    );
+    let edge =
+        |function: &str| zeff_validation::check(function, zeff_validation::STORED, "edge cases");
     // Inside a function the clock is refused (Z0110), as `import` is.
     let inside = run_clocked(
         "/// The day.\n/// returns: Today.\n/// > day_of()\n/// 2026-11-01\nfn day_of() -> Date { today() }\nday_of()\n",
@@ -626,6 +1036,7 @@ fn today_and_now_read_the_run_clock_and_note_it() {
         "{}",
         inside.output.stderr
     );
+    edge("today").edge("called inside a function", "refused, Z0110");
     // A run without a clock cannot answer: an internal error, never a guess.
     let unclocked = run("today()\n");
     assert_eq!(unclocked.exit_code, 2, "{}", unclocked.output.stderr);
@@ -634,9 +1045,335 @@ fn today_and_now_read_the_run_clock_and_note_it() {
         "{}",
         unclocked.output.stderr
     );
+    edge("today").edge(
+        "a run that was given no clock",
+        "an internal error, exit code 2, that says there is no clock: never a guess",
+    );
+}
+
+/// A second clock, at the last microsecond of a leap day: `today` is still that day and `now`
+/// keeps the microsecond; the one is a Date and the other a DateTime; and each call is noted.
+#[test]
+fn today_and_now_at_the_last_microsecond_of_a_leap_day() {
+    let leap_day = zeff_dates::days_from_civil(2024, 2, 29).unwrap();
+    let outcome = run_at(
+        micros_of_days(leap_day) + 86_400_000_000 - 1,
+        "today()\nnow()\ntype_of(today())\ntype_of(now())\nadd_time(today(), 1)\nhour(now())\n",
+    );
+    assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
+    assert_eq!(
+        outcome.output.stdout,
+        "2024-02-29\n2024-02-29T23:59:59.999999\nDate\nDateTime\n2024-03-01\n23\n"
+    );
+    let stderr = &outcome.output.stderr;
+    assert_eq!(stderr.matches("note[W0703]").count(), 6, "{stderr}");
+    assert!(
+        stderr.contains("note[W0703]: today() read the clock: 2024-02-29 (line 1)"),
+        "{stderr}"
+    );
+    assert!(
+        stderr.contains("note[W0703]: now() read the clock: 2024-02-29T23:59:59.999999 (line 2)"),
+        "{stderr}"
+    );
+    let clock = "a script under a clock fixed at the last microsecond of 29 February 2024";
+    let stored = |function: &str| zeff_validation::check(function, zeff_validation::STORED, clock);
+    stored("today").agreed(
+        "the day the clock shows, that it is a Date, and the day after it",
+        3,
+    );
+    stored("now").agreed(
+        "the instant the clock shows, to the microsecond, that it is a DateTime, and its hour",
+        3,
+    );
+    stored("today").agreed("the note W0703 with the day read", 1);
+    stored("now").agreed("the note W0703 with the instant read", 1);
+    let edge =
+        |function: &str| zeff_validation::check(function, zeff_validation::STORED, "edge cases");
+    edge("today").edge(
+        "a clock at the last microsecond of a day",
+        "that day still, and not the next",
+    );
+    edge("now").edge(
+        "a clock at the last microsecond of a day",
+        "the instant with its six decimals, 23:59:59.999999",
+    );
 }
 
 // ----- edge cases, columns and methods -----
+
+/// The plain boundaries of the functions of the package, each asserted by what is printed, with
+/// the warning there is, or by its code and its reason: the stored outputs below hold their
+/// every character, and the validation record needs them said.
+#[test]
+fn the_boundaries_say_their_code_and_their_reason() {
+    // What is printed, and the warning or none: (function, case, expression, printed, the
+    // code and a phrase of the warning, the outcome as the record words it).
+    type Warned = Option<(&'static str, &'static str)>;
+    let no_date = Some(("W0203", "text that is not a date in ISO 8601 became NA"));
+    let no_time = Some((
+        "W0203",
+        "text that is not a date and time in ISO 8601 became NA",
+    ));
+    let outside = Some(("W0203", "a date outside years 1 to 9999 became NA"));
+    let mut values: Vec<(&str, &str, String, &str, Warned)> = vec![
+        ("date", "NA", "date(NA)".into(), "NA", None),
+        (
+            "date",
+            "a date that does not exist (2023-02-29)",
+            "date(\"2023-02-29\")".into(),
+            "NA",
+            no_date,
+        ),
+        (
+            "date",
+            "a text that is no date",
+            "date(\"next Tuesday\")".into(),
+            "NA",
+            no_date,
+        ),
+        (
+            "date",
+            "30 February from numbers, date(2026, 2, 30)",
+            "date(2026, 2, 30)".into(),
+            "NA",
+            Some((
+                "W0203",
+                "a year, a month and a day that name no date became NA",
+            )),
+        ),
+        ("datetime", "NA", "datetime(NA)".into(), "NA", None),
+        (
+            "datetime",
+            "an hour of 25",
+            "datetime(\"2026-10-16T25:00\")".into(),
+            "NA",
+            no_time,
+        ),
+        (
+            "datetime",
+            "a text that is no date and time",
+            "datetime(\"at noon\")".into(),
+            "NA",
+            no_time,
+        ),
+        (
+            "second",
+            "a fraction of a second, 23:59:59.999999",
+            "second(datetime(\"2026-10-16T23:59:59.999999\"))".into(),
+            "59",
+            None,
+        ),
+        (
+            "hour",
+            "a date and time written with no time of day",
+            "hour(datetime(\"2026-10-16\"))".into(),
+            "0",
+            None,
+        ),
+        ("start_of", "NA", "start_of(NA, month)".into(), "NA", None),
+        (
+            "add_time",
+            "31 January plus a month",
+            "add_time(date(\"2026-01-31\"), 1, unit: month)".into(),
+            "2026-02-28",
+            None,
+        ),
+        (
+            "add_time",
+            "the day after the last day of the calendar",
+            "add_time(date(\"9999-12-31\"), 1)".into(),
+            "NA",
+            outside,
+        ),
+        (
+            "add_time",
+            "NA as the date",
+            "add_time(NA, 1)".into(),
+            "NA",
+            None,
+        ),
+        (
+            "add_time",
+            "NA as the count",
+            "add_time(date(\"2026-10-16\"), NA)".into(),
+            "NA",
+            None,
+        ),
+        (
+            "time_between",
+            "a date to itself",
+            "time_between(date(\"2026-01-31\"), date(\"2026-01-31\"))".into(),
+            "0",
+            None,
+        ),
+        (
+            "time_between",
+            "NA as the start",
+            "time_between(NA, date(\"2026-10-16\"))".into(),
+            "NA",
+            None,
+        ),
+    ];
+    for part in [
+        "year", "month", "day", "weekday", "quarter", "week", "hour", "minute", "second",
+    ] {
+        values.push((part, "NA", format!("{part}(NA)"), "NA", None));
+    }
+    for (function, case, expression, wanted, warned) in values {
+        let (lines, stderr) = printed(std::slice::from_ref(&expression));
+        assert_eq!(lines, [wanted], "{expression}");
+        let outcome = match warned {
+            Some((code, phrase)) => {
+                assert!(
+                    stderr.starts_with(&format!("warning[{code}]: {phrase}")),
+                    "{expression}\n{stderr}"
+                );
+                format!("{wanted}, with the warning {code}: {phrase}")
+            }
+            None => {
+                assert_eq!(stderr, "", "{expression}");
+                format!("{wanted}, with no warning")
+            }
+        };
+        edge(function).edge(case, &outcome);
+    }
+    // What is refused: (function, case, script, code, a phrase of the message).
+    let mut refusals: Vec<(&str, &str, String, &str, String)> = vec![
+        (
+            "date",
+            "a year alone, date(2026)",
+            "date(2026)\n".into(),
+            "Z0401",
+            "`date` from numbers needs a month".into(),
+        ),
+        (
+            "date",
+            "a format with a directive no date has (%Q)",
+            "date(\"2026-10-16\", format: \"%Q\")\n".into(),
+            "Z0409",
+            "`%Q` is not a date format".into(),
+        ),
+        (
+            "datetime",
+            "a number with no `epoch:`",
+            "datetime(20261016)\n".into(),
+            "Z0401",
+            "`datetime` reads text, but `s` is an Int".into(),
+        ),
+        (
+            "datetime",
+            "`format:` and `epoch:` together",
+            "datetime(1763200800, format: \"%Y-%m-%d\", epoch: seconds)\n".into(),
+            "Z0410",
+            "`datetime` takes `format:` or `epoch:`, not both".into(),
+        ),
+        (
+            "start_of",
+            "the hour of a date, which has no time of day",
+            "start_of(date(\"2026-10-16\"), hour)\n".into(),
+            "Z0401",
+            "the start of the hour needs a time of day, but `d` is a Date".into(),
+        ),
+        (
+            "start_of",
+            "no unit",
+            "start_of(date(\"2026-10-16\"))\n".into(),
+            "Z0406",
+            "`start_of` needs `unit`".into(),
+        ),
+        (
+            "add_time",
+            "a count that is no whole number",
+            "add_time(date(\"2026-10-16\"), 1.5)\n".into(),
+            "Z0401",
+            "`n` of `add_time` must be an Int".into(),
+        ),
+        (
+            "add_time",
+            "a word that is no unit (fortnight)",
+            "add_time(date(\"2026-10-16\"), 1, unit: fortnight)\n".into(),
+            "Z0402",
+            "`fortnight` is not one of the allowed words".into(),
+        ),
+        (
+            "time_between",
+            "a date and a date and time",
+            "time_between(date(\"2026-10-16\"), datetime(\"2026-10-16T09:30\"))\n".into(),
+            "Z0401",
+            "`time_between` counts between two dates or two times".into(),
+        ),
+        (
+            "time_between",
+            "hours between two dates, which have no time of day",
+            "time_between(date(\"2026-10-16\"), date(\"2026-10-17\"), unit: hour)\n".into(),
+            "Z0401",
+            "`unit: hour` counts between two times, but `start` and `end` are dates".into(),
+        ),
+        (
+            "today",
+            "an argument, today(1)",
+            "today(1)\n".into(),
+            "Z0407",
+            "`today` takes 0 arguments".into(),
+        ),
+        (
+            "now",
+            "an argument, now(1)",
+            "now(1)\n".into(),
+            "Z0407",
+            "`now` takes 0 arguments".into(),
+        ),
+    ];
+    for part in ["year", "month", "day", "weekday", "quarter", "week"] {
+        refusals.push((
+            part,
+            "a date written as text, not yet read by `date`",
+            format!("{part}(\"2026-10-16\")\n"),
+            "Z0401",
+            format!("`d` of `{part}` must be a Date or DateTime, but this is a Str"),
+        ));
+    }
+    for part in ["hour", "minute", "second"] {
+        refusals.push((
+            part,
+            "a date, which has no time of day",
+            format!("{part}(date(\"2026-10-16\"))\n"),
+            "Z0401",
+            format!("`dt` of `{part}` must be a DateTime, but this is a Date"),
+        ));
+    }
+    for (function, case, script, code, phrase) in refusals {
+        let (exit, _, stderr) = go(&script);
+        assert_eq!(exit, 1, "{script}\n{stderr}");
+        assert!(
+            stderr.contains(&format!("error[{code}]")),
+            "{script}\n{stderr}"
+        );
+        assert!(stderr.contains(&phrase), "{script}\n{stderr}");
+        // `today` and `now` have no file of R's: their boundaries stand with what is stored.
+        let entry = if function == "today" || function == "now" {
+            zeff_validation::check(function, zeff_validation::STORED, "edge cases")
+        } else {
+            edge(function)
+        };
+        entry.edge(case, &format!("refused, {code}: {phrase}"));
+    }
+    // `now` inside a function, under the fixed clock: refused as `today` is.
+    let inside = run_clocked(
+        "/// The instant.\n/// returns: Now.\n/// > instant()\n/// 2026-11-01T09:30:00\nfn instant() -> DateTime { now() }\ninstant()\n",
+    );
+    let phrase = "`now` is allowed only in a script, not inside the function `instant`";
+    assert_eq!(inside.exit_code, 1, "{}", inside.output.stderr);
+    assert!(
+        inside.output.stderr.contains("error[Z0110]") && inside.output.stderr.contains(phrase),
+        "{}",
+        inside.output.stderr
+    );
+    zeff_validation::check("now", zeff_validation::STORED, "edge cases").edge(
+        "called inside a function",
+        &format!("refused, Z0110: {phrase}"),
+    );
+}
 
 #[test]
 fn edge_cases_and_columns() {

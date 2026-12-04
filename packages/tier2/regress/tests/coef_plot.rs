@@ -142,6 +142,15 @@ fn the_plot_holds_the_estimates_and_the_intervals_of_its_fit() {
     );
     assert!(scene.json().write().contains("\"interval\": \"ci 0.95\""));
     insta::assert_snapshot!("three_coefficients", scene.json().write());
+    // For the validation record: the places of the points and the bars are the fit's own
+    // figures, which is the engine against itself and no evidence; what is entered is the
+    // stored scene, which holds every scale, break and mark.
+    zeff_validation::check(
+        "coef_plot",
+        zeff_validation::STORED,
+        "log(wage) on educ, exper and union in wages",
+    )
+    .agreed("the scene", 1);
     // At another level the intervals are the fit's at that level, and the caption says it.
     let (fit, plot, scene) = plotted(
         &wages(),
@@ -162,10 +171,19 @@ fn the_plot_holds_the_estimates_and_the_intervals_of_its_fit() {
     assert!(!fit.terms.contains(&"(intercept)".to_string()));
     agrees(&fit, &plot, &scene);
     assert_eq!(scene.panels[0].layers[2].x.len(), fit.terms.len());
+    let edge = zeff_validation::check("coef_plot", zeff_validation::STORED, "edge cases");
+    edge.edge(
+        "a fit with fixed effects",
+        "no intercept to leave out: a point for every term estimated",
+    );
     // Without an intercept every term is drawn.
     let (fit, plot, scene) = plotted(&wages(), "log(wage) ~ educ + exper - 1", None, None);
     agrees(&fit, &plot, &scene);
     assert_eq!(scene.panels[0].layers[2].x.len(), 2);
+    edge.edge(
+        "a fit without an intercept",
+        "every term is drawn: two points for two terms",
+    );
 }
 
 #[test]
@@ -190,6 +208,18 @@ fn coef_plot_as_a_script_writes_it() {
         "coef_plots_printed",
         format!("{text}---\n{}", outcome.output.stderr)
     );
+    let stored = zeff_validation::check(
+        "coef_plot",
+        zeff_validation::STORED,
+        "log(wage) on educ, exper and union in wages",
+    );
+    stored.agreed(
+        "the plot as printed, and with a title and a caption of the script's own",
+        2,
+    );
+    stored
+        .on("log(wage) on educ and industry in wages, robust errors, intervals at 99%")
+        .agreed("the plot as printed", 1);
     // What has no coefficients to draw.
     let mut all = String::new();
     for (name, script) in [
@@ -243,6 +273,18 @@ fn the_default_plot_of_a_regression_is_its_coefficient_plot() {
         printed[2].split("---").next().unwrap().trim_end(),
         "{both}"
     );
+    // What it prints, written out: the validation record holds the default plot of a
+    // regression to these lines, and not to `coef_plot`, which is the engine again.
+    assert_eq!(
+        printed[1].trim_end(),
+        "\n\n  axis   title      scale      limits                    breaks\n  x                 category   0.4 to 3.6                union, exper, educ\n  y      estimate   linear     -0.00506249 to 0.106312   0, 0.02, 0.04, 0.06, 0.08, 0.1\n\n  layer   mark        data   marks   settings\n      1   hline       m          1   at 0, width 0.5, style dashed\n      2   errorbars   m          3   low ci_lower, high ci_upper, interval ci 0.95, width 0\n      3   points      m          3   size 4.5, alpha 1\n\ncaption: Bars: 95% confidence intervals\ncoordinates: flipped, `x` up the side and `y` along the foot"
+    );
+    zeff_validation::check(
+        "plot of a result",
+        zeff_validation::STORED,
+        "log(wage) on educ, exper and union in wages",
+    )
+    .agreed("the plot of a regression as printed", 1);
 }
 
 #[test]
@@ -273,6 +315,15 @@ fn the_default_plot_of_an_event_study_is_the_estimates_by_period() {
     );
     assert!(!text.contains("coordinates: flipped"), "{text}");
     insta::assert_snapshot!("an_event_study_plotted", text);
+    zeff_validation::check(
+        "plot of a result",
+        zeff_validation::STORED,
+        "an event study of four units over four years",
+    )
+    .agreed(
+        "the plot of an event study as printed, and with a title of the script's own",
+        2,
+    );
 }
 
 #[test]
@@ -391,6 +442,10 @@ fn the_event_study_holds_the_estimates_of_its_fit() {
         scene.scale("x").unwrap().breaks,
         [-3.0, -2.0, -1.0, 0.0, 1.0, 2.0]
     );
+    zeff_validation::check("plot of a result", zeff_validation::STORED, "edge cases").edge(
+        "the base period of an event study, which has no estimate",
+        "no point and no bar; its break stays on the axis among the others",
+    );
 }
 
 #[test]
@@ -416,4 +471,59 @@ fn every_message_of_the_plot_of_a_fit() {
         all.push_str(&format!("== {name}\n{}\n", outcome.output.stderr));
     }
     insta::assert_snapshot!("plot_of_a_fit_messages", all);
+}
+
+/// What the two functions do at their boundaries, each asserted here with its code and a
+/// phrase of its reason and entered in the validation record as an edge case; the messages
+/// in full are held by the snapshots above.
+#[test]
+fn the_boundaries_say_their_code_and_their_reason() {
+    for (function, case, script, code, phrase) in [
+        (
+            "coef_plot",
+            "the result of a test",
+            "let d = frame(y = [1.0, 2.0, 4.0, 3.0])\nd.t_test(y).coef_plot()\n",
+            "Z0401",
+            "`coef_plot` draws the coefficients of a fitted model, and a test has none",
+        ),
+        (
+            "coef_plot",
+            "a fit of the intercept alone",
+            "let d = frame(y = [1.0, 3.0, 2.0, 5.0])\nd.reg(y ~ 1).coef_plot()\n",
+            "Z0401",
+            "`coef_plot` draws the coefficients beside the intercept, and this fit has none",
+        ),
+        (
+            "plot of a result",
+            "the result of a test",
+            "let d = frame(y = [1.0, 2.0, 4.0, 3.0])\nd.t_test(y).plot()\n",
+            "Z0401",
+            "`plot` draws the coefficients of a fitted model, and a test has none",
+        ),
+        (
+            "plot of a result",
+            "a fit of the intercept alone",
+            "let d = frame(y = [1.0, 3.0, 2.0, 5.0, 4.0, 6.0])\nd.reg(y ~ 1).plot()\n",
+            "Z0401",
+            "`plot` of a fit draws its coefficients beside the intercept, and this fit has none",
+        ),
+        (
+            "plot of a result",
+            "a mapping, as the plot of a frame takes",
+            "let d = frame(y = [1.0, 3.0, 2.0, 5.0], x = [1, 2, 3, 4])\nd.reg(y ~ x).plot(x: x)\n",
+            "Z0404",
+            "`plot` has no argument called `x`",
+        ),
+    ] {
+        let outcome = run(script);
+        let stderr = &outcome.output.stderr;
+        assert_eq!(outcome.exit_code, 1, "{script}{stderr}");
+        assert!(
+            stderr.contains(&format!("error[{code}]")),
+            "{script}{stderr}"
+        );
+        assert!(stderr.contains(phrase), "{script}{stderr}");
+        zeff_validation::check(function, zeff_validation::STORED, "edge cases")
+            .edge(case, &format!("refused, {code}: {phrase}"));
+    }
 }

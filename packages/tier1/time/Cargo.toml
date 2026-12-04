@@ -16,6 +16,7 @@ zeff-diagnostics.workspace = true
 zeff-registry.workspace = true
 
 [dev-dependencies]
+zeff-validation.workspace = true
 zeff-testkit.workspace = true
 zeff-engine.workspace = true
 insta = "=1.49.0"

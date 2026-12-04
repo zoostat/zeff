@@ -53,3 +53,8 @@ show it.
 
 One more of 0.10.0 is an internal error the same validation met among the frame verbs (step
 46d): a frame with no rows reshaped from wide to long.
+
+Two more of 0.10.0 are the internal errors of a bare `NA` written where a variable is named
+(step 46f), met by the validation of the datasets: the first script never starts, and its case
+is the first refusal the check gives (the engine's own test holds each of the ten); the second
+is `lag`, `lead` and `diff` of `NA`.
