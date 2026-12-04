@@ -130,6 +130,11 @@ fn check_one_way(dataset: &str, frame_script: &str, case: &Json) {
     assert_eq!(code, 0, "{stderr}");
     let printed = Printed::of(&stdout);
     assert_eq!(printed.heading(), vec![var, "N", "%"]);
+    // The percentages in full (release 0.10.0, step 46b3). A tabulation is printed only, so
+    // a percentage cannot be read past its one decimal; it is a count over a total, a hundred
+    // times, and both are in the table. Each is worked from the counts the table prints,
+    // held to the cell at one decimal, and compared in full with R's.
+    let all_printed = count_of(&printed.cells("Total")[0]);
     let mut total = 0;
     for ((level, count), percent) in levels.iter().zip(&counts).zip(&percents) {
         let cells = printed.cells(level);
@@ -138,6 +143,15 @@ fn check_one_way(dataset: &str, frame_script: &str, case: &Json) {
             percent_agrees(&cells[1], *percent),
             "{var} {level}: {} against {percent}",
             cells[1]
+        );
+        let in_full = 100.0 * count_of(&cells[0]) as f64 / all_printed as f64;
+        assert!(percent_agrees(&cells[1], in_full), "{var} {level}");
+        record.close(
+            &format!("{var}: % of {level}, from the counts printed"),
+            in_full,
+            *percent,
+            1e-12,
+            0.0,
         );
         record.close(
             &format!("{var}: N of {level}"),
@@ -201,6 +215,13 @@ fn check_two_way(dataset: &str, frame_script: &str, case: &Json) {
             at
         };
         assert_eq!(heading.len(), cols.len() + 2, "{heading:?}");
+        // The totals a percentage is taken over, from the counts, each of which is held
+        // below to the count the table prints.
+        let of_rows: Vec<u64> = counts.iter().map(|row| row.iter().sum()).collect();
+        let of_columns: Vec<u64> = (0..cols.len())
+            .map(|j| counts.iter().map(|row| row[j]).sum())
+            .collect();
+        let of_all: u64 = of_rows.iter().sum();
         let mut column_totals = vec![0u64; cols.len()];
         let mut grand = 0u64;
         for (i, level) in rows.iter().enumerate() {
@@ -217,6 +238,24 @@ fn check_two_way(dataset: &str, frame_script: &str, case: &Json) {
                     "{word} % of {level} × {col}: {} against {}",
                     shown_percents[at],
                     percents[i][j]
+                );
+                // The percentage in full, from the counts printed (step 46b3).
+                let over = match word {
+                    "row" => of_rows[i],
+                    "col" => of_columns[j],
+                    _ => of_all,
+                };
+                let in_full = 100.0 * count_of(&cells[at]) as f64 / over as f64;
+                assert!(percent_agrees(&shown_percents[at], in_full));
+                record.close(
+                    &format!(
+                        "{} × {}, percent: {word}: % of {level} × {col}, from the counts printed",
+                        vars[0], vars[1]
+                    ),
+                    in_full,
+                    percents[i][j],
+                    1e-12,
+                    0.0,
                 );
                 record.close(
                     &format!(

@@ -124,7 +124,9 @@ Step 46h `[engine]` (4 December 2026): the four edge-case datasets that had no f
 
 **For the owner, from step 46h.** #318 is yours to overturn: a rank test refuses frequency weights that stand for more than ten million rows, and Fisher's test a 2 × 2 table with more than a million tables with its margins, each naming the test to use in its place; the rank tests computed from the counts, with no bound, at 0.11.0.
 
-**Next.** Step 46b3 `[engine]`: the cells of `summary` and `tabulate` read in full; then 46i (the Stata scripts) and 47 (the report and the Accuracy part of every page).
+Step 46b3 `[engine]` (4 December 2026): the cells of `summary` and `tabulate` in full. Both are tables that are printed only, so each cell is compared through the computation behind it: the four statistics of a summary are those of `mean`, `sd`, `min` and `max` on the same column (118 compared, within 1.2e-16), a percentage is a count over a total from the table itself (247 compared, within 4.1e-15).
+
+**Next.** Step 46i `[engine]`: the Stata scripts, written beside the R ones and marked not run; then 47 (the report and the Accuracy part of every page). The owner's word on 4 December: stop after step 47.
 
 **For the owner, from step 46b.** `Rscript tests/reference/r/install.R`, run by you, would install dagitty; until then the validation report says of the six graph functions that they are held to their definition by exhaustive search and that dagitty was not run.
 

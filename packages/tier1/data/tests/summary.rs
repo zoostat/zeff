@@ -67,6 +67,7 @@ fn agrees(cell: &str, expected: &Expected) -> bool {
 fn summary_matches_the_reference_on_every_dataset() {
     let reference = reference();
     let mut compared = 0;
+    let mut in_full = 0;
     for (name, dataset) in &reference.datasets {
         let script = format!("let d = {}\nd.summary()\n", dataset.import_call(""));
         let outcome = run(&script);
@@ -139,10 +140,59 @@ fn summary_matches_the_reference_on_every_dataset() {
                 &format!("mean, sd, min and max of {column}, at the three decimals printed"),
                 4,
             );
+            // The statistics in full (release 0.10.0, step 46b3). A summary is a table that
+            // is printed only, with no value behind it for a script to read, so its cells
+            // cannot be read past their three decimals. But `summary` computes each cell by
+            // the one computation of `mean`, `sd`, `min` and `max` (`compute`, in
+            // `reducers.rs`): the function of each name is run on the same column, the cell
+            // of the summary is held to be that value at three decimals, and the value in
+            // full is compared with the reference and entered under `summary` as well.
+            let written = in_code(column).unwrap();
+            let single = run(&format!(
+                "let d = {}\nprint(to(d.mean({written}), Str))\nprint(to(d.sd({written}), Str))\nprint(to(d.min({written}), Str))\nprint(to(d.max({written}), Str))\n",
+                dataset.import_call("")
+            ));
+            assert_eq!(
+                single.exit_code, 0,
+                "{name}.{column}:\n{}",
+                single.output.stderr
+            );
+            let full: Vec<&str> = single.output.stdout.lines().collect();
+            assert_eq!(full.len(), 4, "{name}.{column}: {full:?}");
+            for (i, (what, expected)) in [
+                ("mean", &stats.mean),
+                ("sd", &stats.sd),
+                ("min", &stats.min),
+                ("max", &stats.max),
+            ]
+            .iter()
+            .enumerate()
+            {
+                let Expected::Number(want) = expected else {
+                    // No number to compare: the cell and the function say the same word.
+                    assert_eq!(row[2 + i], full[i], "{name}.{column}: {what}");
+                    continue;
+                };
+                let got: f64 = full[i].parse().unwrap();
+                assert!(
+                    agrees(&row[2 + i], &Expected::Number(got)),
+                    "{name}.{column}: the summary prints {} where `{what}` gives {got}",
+                    row[2 + i]
+                );
+                check.close(
+                    &format!("{what} of {column}, the value its cell prints at three decimals"),
+                    got,
+                    *want,
+                    1e-12,
+                    0.0,
+                );
+                in_full += 1;
+            }
             compared += 1;
         }
     }
     assert!(compared > 20, "{compared} columns compared");
+    assert!(in_full > 60, "{in_full} statistics compared in full");
 }
 
 // ----- the arguments -----

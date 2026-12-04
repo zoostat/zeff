@@ -9449,3 +9449,11 @@ Both were found while functions were being written in Zeff, recorded in the regi
 **Noticed, not mended.** Two small matters, listed in `docs/progress.md` for the reading of step 49.
 
 **Reason.** Engine and Project Specification, section 13, "Edge-case datasets", and section 3, principle 6 ("Nothing disappears silently"); testing handbook, section 1; Language Reference, section 11.1 ("Every fix becomes a test").
+
+## 4 December 2026: release 0.10.0, step 46b3 — the cells of `summary` and `tabulate` in full
+
+**Choice.** A summary and a tabulation are tables that are printed only: no value stands behind them for a script to read, and `export` writes them as they print. Their cells can therefore not be read past the decimals shown. Each is compared in full through the computation behind the cell. `summary` computes a cell by the one computation of `mean`, `sd`, `min` and `max` (`compute`, in `reducers.rs`), so the test runs the function of each name on the same column, holds the cell of the summary to be that value at three decimals, and compares the value in full with the reference: 118 statistics on ten datasets, the largest deviation 1.2e-16. A percentage of `tabulate` is a count over a total, a hundred times, and both are in the table: each is worked from the counts printed, held to the cell at one decimal and compared in full with R's, 247 of them, the largest deviation 4.1e-15.
+
+**What this does not show.** That a cell is right beyond the decimals it prints; nothing can, since nothing more is printed. It shows that what is printed is the rounding of a value that is right in full.
+
+**Reason.** Engine and Project Specification, section 13; the checklist of 0.10.0, block J.
