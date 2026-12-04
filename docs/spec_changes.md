@@ -1493,3 +1493,7 @@ From the owner's request for a plan of Zemp Studio ("Zemp Studio Plan"), entered
 ## 4 December 2026 — zeff_open_decisions.md, new entry #321
 
 Raised while the code of the owner's mockups of Zemp Studio was run on 0.10.0-dev: #321, an index inside a formula, `productivity ~ xs[1]` with `xs` made by `vars()`, stops the engine with an internal error (Z9001), where outside a formula the same index is refused with Z0221. An S2 bug of the testing handbook; recommended A, the same refusal when the script is checked, with a help line, at 0.10.0 as a step before the pre-release routine; left open for the owner. No normative text is changed.
+
+## 4 December 2026 — zeff_open_decisions.md, new entry #322, and #320 noted
+
+From the owner's list of roles for the mockups of Zemp Studio: #322, a location role and the spatial methods it would serve, which the catalogue has so far only for drawing maps (1.15). Recommended A, no location role before the release of the `spatial` package and from then a role of the data holding one `Geometry` column; left open for the owner, deadline 1.15. The row and the entry of #320 note the mockups of the same day: Inline preferred, the roles drawn as roles of the data and roles of a question, and the names drawn at the owner's word. No normative text is changed.
