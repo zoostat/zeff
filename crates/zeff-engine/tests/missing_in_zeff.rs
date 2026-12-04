@@ -43,6 +43,12 @@ fn error_code(script: &str) -> String {
     stderr[start..start + 5].to_string()
 }
 
+/// An edge case of a function of this file, for the validation record: what R's `stopifnot`
+/// and `sum(is.na(x))` have no like of, held by the output written in the test.
+fn edge(function: &str, case: &str, outcome: &str) {
+    zeff_validation::check(function, zeff_validation::STORED, "edge cases").edge(case, outcome);
+}
+
 #[test]
 fn assert_prints_nothing_when_the_check_holds_and_stops_when_it_fails() {
     assert_eq!(
@@ -79,6 +85,16 @@ fn assert_prints_nothing_when_the_check_holds_and_stops_when_it_fails() {
         ),
         "Z0001"
     );
+    edge(
+        "assert",
+        "a check that holds",
+        "nothing is printed, and the script goes on",
+    );
+    edge(
+        "assert",
+        "a check that fails, in the script or inside a function",
+        "the script stops with Z0001 and the message given, exit code 1, at the line of the `assert`; what was printed before stays",
+    );
 }
 
 #[test]
@@ -107,6 +123,17 @@ fn assert_on_na_or_a_column_is_z0203() {
     );
     // A value that is not a Bool at all.
     assert_eq!(error_code("assert(1, \"one\")\n"), "Z0401");
+    edge(
+        "assert",
+        "NA for the condition",
+        "the script stops, Z0203: `assert` needs one Bool, but the condition is NA",
+    );
+    edge(
+        "assert",
+        "a column of Bools for the condition",
+        "refused, Z0203; reduced with `all`, the check runs",
+    );
+    edge("assert", "a number for the condition", "refused, Z0401");
 }
 
 #[test]
@@ -141,6 +168,14 @@ fn n_missing_counts_na_in_lists_and_columns() {
         out.output.stderr
     );
     assert_eq!(error_code("n_missing(3)\n"), "Z0401");
+    edge("n_missing", "a list of NA only", "the count of its items");
+    edge("n_missing", "no NA among the values", "0");
+    edge(
+        "n_missing",
+        "a list holding a failed item",
+        "0: a failed item is counted neither way, with the warning that 1 of 2 items failed",
+    );
+    edge("n_missing", "a number and no list", "refused, Z0401");
 }
 
 #[test]

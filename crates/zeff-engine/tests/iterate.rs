@@ -30,6 +30,12 @@ fn run(script: &str) -> Outcome {
 /// Newton's step towards the square root of `a`, and the stopping rule.
 const NEWTON: &str = "/// One Newton step.\nfn newton(s: Record, a: Float) -> Record { {x: (s.x + a / s.x) / 2} }\n/// Close enough.\nfn close(old: Record, new: Record) -> Bool { abs(new.x - old.x) < 1e-12 }\n";
 
+/// An entry of the validation record: `iterate` runs functions of the script's, which no other
+/// program has, so it is held by the output written in each test or stored beside it.
+fn stored(dataset: &str) -> zeff_validation::Check {
+    zeff_validation::check("iterate", zeff_validation::STORED, dataset)
+}
+
 #[test]
 fn iterate_converges_and_notes_the_passes() {
     let out = run(&format!(
@@ -42,6 +48,10 @@ fn iterate_converges_and_notes_the_passes() {
         out.output.stderr.contains("passes until done (line 5)"),
         "{}",
         out.output.stderr
+    );
+    stored("Newton's square root of 2").agreed(
+        "the root within 1e-12 of `sqrt(2)`, the state as printed, and the note of the passes",
+        3,
     );
 }
 
@@ -59,6 +69,10 @@ fn done_true_after_the_first_step_gives_one_pass() {
         "{}",
         out.output.stderr
     );
+    stored("edge cases").edge(
+        "`done` true after the first step",
+        "one pass: the state after it, and the note `1 pass until done`",
+    );
 }
 
 #[test]
@@ -74,6 +88,15 @@ fn stopping_at_max_returns_the_last_state_and_warns() {
             .contains("iterate stopped at max: 1 pass without done becoming true (line 5)"),
         "{}",
         out.output.stderr
+    );
+    assert!(
+        out.output.stderr.contains("warning[W0805]"),
+        "{}",
+        out.output.stderr
+    );
+    stored("edge cases").edge(
+        "a step that has not settled at `max:` (Newton's step, max: 1)",
+        "the last state, x: 1.5, with warning W0805: iterate stopped at max: 1 pass without done becoming true",
     );
 }
 
@@ -94,6 +117,10 @@ fn keep_true_gives_every_state_in_order() {
         "{}",
         out.output.stderr
     );
+    stored("Newton's square root of 9, with every state kept").agreed(
+        "the first state, x: 5, and as many states as the note counts passes",
+        2,
+    );
 }
 
 #[test]
@@ -103,6 +130,8 @@ fn a_step_without_further_parameters_needs_no_args() {
     );
     assert_eq!(out.exit_code, 0, "{}", out.output.stderr);
     assert_eq!(out.output.stdout, "x: 0.0078125\nk: 7\n");
+    stored("halving from 1 until below 0.01, the passes counted in the state")
+        .agreed("the state after seven passes, both fields", 2);
 }
 
 #[test]
@@ -156,6 +185,25 @@ fn the_checks_at_the_call() {
         ["Z0401"]
     );
     assert_eq!(codes("iterate(start: {x: 1.0})\n"), ["Z0406"]);
+    let edge = stored("edge cases");
+    edge.edge(
+        "`step` takes an argument that `args:` does not give",
+        "refused, Z0406",
+    );
+    edge.edge(
+        "`args:` gives a field `step` has no parameter for",
+        "refused, Z0404",
+    );
+    edge.edge(
+        "`args:` gives text where `step` takes a Float",
+        "refused, Z0401",
+    );
+    edge.edge(
+        "`step` reads a field that `start:` does not have",
+        "refused, Z0209",
+    );
+    edge.edge("`max:` of nought", "refused, Z0401");
+    edge.edge("`step:` and `done:` left out", "refused, Z0406");
 }
 
 #[test]
@@ -178,6 +226,15 @@ fn a_step_that_changes_the_fields_is_refused_at_the_call() {
         "{}",
         out.output.stderr
     );
+    let edge = stored("edge cases");
+    edge.edge(
+        "a step that adds a field to the state",
+        "refused at the call, Z0401, naming the field `extra`",
+    );
+    edge.edge(
+        "a step that drops a field of the state",
+        "refused at the call, Z0401, naming the field `k`",
+    );
 }
 
 #[test]
@@ -190,6 +247,10 @@ fn done_giving_na_is_refused() {
         out.output.stderr.contains("error[Z0203]"),
         "{}",
         out.output.stderr
+    );
+    stored("edge cases").edge(
+        "`done` gives NA, from a state that holds NA",
+        "the script stops, Z0203",
     );
 }
 
@@ -259,6 +320,10 @@ fn the_em_example_of_section_5_5_converges() {
     insta::assert_snapshot!(
         "em_mixture",
         format!("{}{}", out.output.stdout, out.output.stderr)
+    );
+    stored("the EM steps of a mixture of two normals on the wages").agreed(
+        "the two means, the standard deviation, the share and the log-likelihood where the steps settle, and the note of the passes, as stored",
+        6,
     );
 }
 

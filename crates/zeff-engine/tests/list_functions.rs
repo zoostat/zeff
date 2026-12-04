@@ -51,6 +51,13 @@ fn error_code(script: &str) -> String {
         .to_string()
 }
 
+/// An entry of the validation record: `map`, `filter` and `reduce` run a function of the
+/// script's, which no other program has, so each is held by the output written in its test or
+/// stored beside it.
+fn stored(function: &str, dataset: &str) -> zeff_validation::Check {
+    zeff_validation::check(function, zeff_validation::STORED, dataset)
+}
+
 // ----- the run -----
 
 #[test]
@@ -65,6 +72,10 @@ fn the_probabilities_i_over_n_are_exact() {
     assert_eq!(
         out,
         "0.125\n0.25\n0.375\n0.5\n0.625\n0.75\n0.875\ntrue\ntrue\n"
+    );
+    stored("map", "the probabilities i/8 and i/10").agreed(
+        "the seven probabilities i/8 as printed, and both lists equal to the probabilities written out",
+        3,
     );
 }
 
@@ -94,6 +105,20 @@ fn map_filter_and_reduce_over_lists() {
          map([{a: 1}, {a: 2}], fn(r) r.a)\n",
     );
     insta::assert_snapshot!("list_functions_run", out);
+    // For the validation record: the stored output holds the result of each call.
+    let dataset = "short lists of numbers, texts, Bools, lists and records";
+    stored("map", dataset).agreed(
+        "each list mapped: by a literal, by a literal that reads a binding, by a built-in, by a function of the script, twice over, and as a method",
+        10,
+    );
+    stored("filter", dataset).agreed(
+        "the items kept, in their order: numbers, numbers with NA decided in the function, texts, and as a method",
+        4,
+    );
+    stored("reduce", dataset).agreed(
+        "a sum, a product, a largest value and a conjunction, and as a method with another start",
+        5,
+    );
 }
 
 #[test]
@@ -106,6 +131,10 @@ fn the_result_types_follow_the_function() {
          let t = reduce([1, 2], fn(acc, x) acc + x, 0.5)\nprint(round(t, 1))\n",
     );
     assert_eq!(out, "0.5\n1\n3.5\n");
+    let dataset = "a result given to a function that asks for its type";
+    stored("map", dataset).agreed("Floats from Ints divided, which `round` takes", 1);
+    stored("filter", dataset).agreed("the texts kept are texts, which `len` takes", 1);
+    stored("reduce", dataset).agreed("a Float from a Float start over Ints", 1);
     // A list of Floats is not a list of Ints: `filter` on it gives Floats.
     assert_eq!(
         error_code("let s = filter([1.5, 2.5], fn(x) x > 2)\nlet i = s[1] + \"a\"\n"),
@@ -128,6 +157,14 @@ fn a_literal_reads_the_bindings_in_sight_where_it_stands() {
          print(apply_twice(fn(x) x + offset, 1))\n",
     );
     assert_eq!(out, "11\n12\n2\n4\n3\n6\n21\n");
+    stored(
+        "map",
+        "a literal that reads a binding, a loop variable and a parameter",
+    )
+    .agreed(
+        "each list mapped with the value in sight where the literal is written",
+        3,
+    );
 }
 
 #[test]
@@ -137,6 +174,8 @@ fn a_literal_passed_into_a_built_in_written_in_zeff_keeps_its_bindings() {
     let out =
         prints("let lo = 2\nprint(clamp(reduce([1, 5], fn(acc, x) acc + x + lo, 0), 0, 100))\n");
     assert_eq!(out, "10\n");
+    stored("reduce", "a sum given to a built-in written in Zeff")
+        .agreed("the literal still reads the script's binding: 10", 1);
 }
 
 // ----- edge cases -----
@@ -147,6 +186,9 @@ fn an_empty_list_maps_to_an_empty_list_and_reduces_to_start() {
         "print(len(map([], fn(i) i)))\nprint(len(filter([], fn(i) true)))\nprint(reduce([], fn(acc, x) acc + x, 10))\n",
     );
     assert_eq!(out, "0\n0\n10\n");
+    stored("map", "edge cases").edge("an empty list", "an empty list");
+    stored("filter", "edge cases").edge("an empty list", "an empty list");
+    stored("reduce", "edge cases").edge("an empty list", "`start`, as it was given");
 }
 
 #[test]
@@ -156,6 +198,14 @@ fn a_function_of_the_wrong_arity_is_refused_before_the_run() {
     assert_eq!(
         error_code("/// Two.\nfn two(a: Int, b: Int) -> Int { a + b }\nmap([1, 2], two)\n"),
         "Z0205"
+    );
+    stored("map", "edge cases").edge(
+        "a function of two parameters, a literal or a named one",
+        "refused before the run, Z0205",
+    );
+    stored("reduce", "edge cases").edge(
+        "a function of one parameter",
+        "refused before the run, Z0205",
     );
 }
 
@@ -168,11 +218,82 @@ fn a_list_holding_a_failed_item_is_refused_at_the_call() {
         "let k = attempt([1, 2][5])\nlet xs = [1, k, 3]\nlet m = attempt(map(xs, fn(i) i))\nprint(m.is(Failed))\n",
     );
     assert_eq!(out, "true\n");
+    let edge = stored("map", "edge cases");
+    edge.edge("a list holding a failed item", "refused at the call, Z0220");
+    edge.edge(
+        "a list holding a failed item, under `attempt`",
+        "the failure is kept as a Failed value",
+    );
 }
 
 #[test]
 fn filter_needs_true_or_false() {
     assert_eq!(error_code("filter([1, NA, 3], fn(x) x > 1)\n"), "Z0203");
+    stored("filter", "edge cases").edge(
+        "NA among the items, where the function gives NA for it",
+        "refused, Z0203: the function must decide the missing case",
+    );
+}
+
+/// The boundaries the stored messages hold, each asserted here by its exit code, its code and
+/// its reason and entered in the validation record as an edge case.
+#[test]
+fn the_boundaries_say_their_code_and_their_reason() {
+    for (function, case, script, code, phrase) in [
+        (
+            "map",
+            "a number and no list",
+            "map(3, fn(i) i)\n",
+            "Z0401",
+            "`list` of `map` must be a List, but this is an Int",
+        ),
+        (
+            "map",
+            "a column of a frame",
+            "let d = frame(x = [1, 2])\nmap(d[\"x\"], fn(i) i)\n",
+            "Z0401",
+            "`list` of `map` must be a List, but this is a Column",
+        ),
+        (
+            "filter",
+            "a function that gives a number and no Bool",
+            "filter([1, 2], fn(i) i + 1)\n",
+            "Z0205",
+            "the body of `fn(i)` gives an Int, but `Fn(Int) -> Bool` needs a Bool",
+        ),
+        (
+            "filter",
+            "NA from the function",
+            "filter([1, NA, 3], fn(x) x > 1)\n",
+            "Z0203",
+            "`f` of `filter` gave NA where true or false was needed",
+        ),
+        (
+            "reduce",
+            "no start",
+            "reduce([1, 2], fn(acc, x) acc + x)\n",
+            "Z0406",
+            "`reduce` needs `start`",
+        ),
+        (
+            "reduce",
+            "a function whose result is not of the type of `start`",
+            "reduce([1.5, 2.5], fn(acc, x) acc * x, 1)\n",
+            "Z0205",
+            "the body of `fn(acc, x)` gives a Float, but `Fn(Int, Float) -> Int` needs an Int",
+        ),
+    ] {
+        let outcome = run(script);
+        let stderr = &outcome.output.stderr;
+        assert_eq!(outcome.exit_code, 1, "{script}\n{stderr}");
+        assert_eq!(outcome.output.stdout, "", "{script}");
+        assert!(
+            stderr.contains(&format!("error[{code}]")),
+            "{script}\n{stderr}"
+        );
+        assert!(stderr.contains(phrase), "{script}\n{stderr}");
+        stored(function, "edge cases").edge(case, &format!("refused, {code}: {phrase}"));
+    }
 }
 
 #[test]

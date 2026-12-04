@@ -298,6 +298,28 @@ for a in (7, -7, 6, -6, 0, 1, -1, 9223372036854775807, -9223372036854775808, 100
     for b in (2, -2, 3, -3, 7, -7, 1, -1, 10):
         divisions.append([a, b, a // b, a % b])
 out["div_mod_int"] = divisions
+
+
+# The functions whose answer is the argument itself or a whole number: nothing to round, so the
+# values are Python's own, exact for a double. They are written over the grid and over the
+# numbers chosen for rounding, so that `abs`, `sign`, `floor`, `ceil`, `truncate` and
+# `is_finite` each have a reference of their own in two sets (release 0.10.0, step 46e; until
+# then the tests worked the expected value with the operation under test).
+def whole_values(values):
+    def whole(n):
+        return text(float(n))
+    return {
+        "x": [text(x) for x in values],
+        "abs": [text(abs(x)) for x in values],
+        "sign": ["0" if x == 0 else ("1" if x > 0 else "-1") for x in values],
+        "floor": [whole(math.floor(x)) for x in values],
+        "ceil": [whole(math.ceil(x)) for x in values],
+        "truncate": [whole(math.trunc(x)) for x in values],
+        "is_finite": ["true" if math.isfinite(x) else "false" for x in values],
+    }
+
+
+out["whole"] = {"grid": whole_values(grid), "rounding": whole_values(to_round)}
 float_divisions = []
 for a in (7.5, -7.5, 6.0, -6.0, 0.0, 1e10, -1e10, 0.3):
     for b in (2.0, -2.0, 3.0, 0.1, -0.1, 7.0):

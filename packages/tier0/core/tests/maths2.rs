@@ -3,7 +3,9 @@
 //! through the engine, on scalars and on columns. The reference is `tests/reference/maths.json`
 //! (Python's exact arithmetic) and R's `tests/reference/r/maths.json`; the edge cases are the
 //! datasets of `tests/datasets/`; the properties are the identities of the functions; and every
-//! message is a snapshot.
+//! message is a snapshot. What is compared with a reference file, and each edge case asserted, is
+//! entered in the validation record; the kernel's own tests measure how far each function
+//! stands from both files, where these hold the printed values.
 
 use proptest::prelude::*;
 use serde_json::Value as Json;
@@ -66,6 +68,13 @@ fn literal(text: &str) -> String {
     }
 }
 
+/// The two reference files, as the validation record names them.
+const PYTHON: &str = "maths.json";
+const R: &str = "r/maths.json";
+
+/// What the record says of a comparison of printed figures, which agree or do not.
+const PRINTED: &str = "the values printed, at their six digits";
+
 const FUNCTIONS: [&str; 13] = [
     "exp", "log", "log2", "log10", "log1p", "expm1", "sin", "cos", "tan", "asin", "acos", "atan",
     "sqrt",
@@ -95,6 +104,7 @@ fn every_function_prints_the_exact_reference_on_the_whole_grid() {
         for (i, x) in grid.iter().enumerate() {
             assert_eq!(lines[i], shown(expected[i]), "{name}({x})");
         }
+        zeff_validation::check(name, PYTHON, "Python's grid").agreed(PRINTED, grid.len());
     }
     // `log` with a base against log2 and log10.
     for (base, name) in [("2", "log2"), ("10", "log10")] {
@@ -112,6 +122,10 @@ fn every_function_prints_the_exact_reference_on_the_whole_grid() {
         for (i, x) in grid.iter().enumerate() {
             assert_eq!(lines[i], shown(expected[i]), "log({x}, base: {base})");
         }
+        zeff_validation::check("log", PYTHON, "Python's grid").agreed(
+            &format!("log(x, base: {base}) printed, at its six digits, against the file's {name}"),
+            grid.len(),
+        );
     }
     let expressions: Vec<String> = reference["atan2"]
         .as_array()
@@ -129,6 +143,7 @@ fn every_function_prints_the_exact_reference_on_the_whole_grid() {
     for (i, c) in reference["atan2"].as_array().unwrap().iter().enumerate() {
         assert_eq!(lines[i], shown(c[2].as_str().unwrap()), "{c}");
     }
+    zeff_validation::check("atan2", PYTHON, "Python's pairs").agreed(PRINTED, lines.len());
 }
 
 #[test]
@@ -163,6 +178,10 @@ fn every_function_agrees_with_r_at_six_digits() {
             };
             assert!(close, "{name}({x}): Zeff {} R {}", lines[i], expected[i]);
         }
+        zeff_validation::check(name, R, "R's grid").agreed(
+            "the values printed, at their six digits, a display tie apart at most",
+            grid.len(),
+        );
     }
 }
 
@@ -256,6 +275,234 @@ fn the_wrong_kinds_of_argument_are_refused_before_the_run() {
         all.push('\n');
     }
     insta::assert_snapshot!("wrong_arguments", all);
+}
+
+/// What each function does at its edges (section 4.1), asserted one by one and entered in the
+/// validation record: the function, the case, the expression, what it prints, the message it
+/// gives (its first line, or nothing where there must be none) and the outcome as the record
+/// words it.
+#[test]
+fn the_edge_cases_one_by_one() {
+    const QUIET: &str = "";
+    const NA: &str = "NA, and no message";
+    let cases = [
+        ("exp", "a missing value", "exp(NA)", "NA", QUIET, NA),
+        (
+            "exp",
+            "infinity",
+            "exp(Inf)",
+            "Inf",
+            QUIET,
+            "Inf, and no message",
+        ),
+        (
+            "exp",
+            "minus infinity",
+            "exp(-Inf)",
+            "0",
+            QUIET,
+            "0, and no message",
+        ),
+        (
+            "exp",
+            "an argument whose exponential is beyond the largest Float",
+            "exp(1000)",
+            "Inf",
+            QUIET,
+            "Inf, and no message",
+        ),
+        ("log", "a missing value", "log(NA)", "NA", QUIET, NA),
+        (
+            "log",
+            "zero",
+            "log(0)",
+            "-Inf",
+            "warning[W0204]: log of zero gave -Inf (line 1)",
+            "-Inf with W0204: log of zero gave -Inf",
+        ),
+        (
+            "log",
+            "a negative number",
+            "log(-1)",
+            "NA",
+            "warning[W0205]: log of a negative number gave NA (line 1)",
+            "NA with W0205: log of a negative number gave NA",
+        ),
+        (
+            "log",
+            "infinity",
+            "log(Inf)",
+            "Inf",
+            QUIET,
+            "Inf, and no message",
+        ),
+        (
+            "log",
+            "a base of 1",
+            "log(2, base: 1)",
+            "NA",
+            "warning[W0205]: log to a base that is not positive or is 1 gave NA (line 1)",
+            "NA with W0205: log to a base that is not positive or is 1 gave NA",
+        ),
+        ("log2", "a missing value", "log2(NA)", "NA", QUIET, NA),
+        (
+            "log2",
+            "zero",
+            "log2(0)",
+            "-Inf",
+            "warning[W0204]: log2 of zero gave -Inf (line 1)",
+            "-Inf with W0204: log2 of zero gave -Inf",
+        ),
+        (
+            "log2",
+            "a negative number",
+            "log2(-1)",
+            "NA",
+            "warning[W0205]: log2 of a negative number gave NA (line 1)",
+            "NA with W0205: log2 of a negative number gave NA",
+        ),
+        ("log10", "a missing value", "log10(NA)", "NA", QUIET, NA),
+        (
+            "log10",
+            "zero",
+            "log10(0)",
+            "-Inf",
+            "warning[W0204]: log10 of zero gave -Inf (line 1)",
+            "-Inf with W0204: log10 of zero gave -Inf",
+        ),
+        (
+            "log10",
+            "a negative number",
+            "log10(-3)",
+            "NA",
+            "warning[W0205]: log10 of a negative number gave NA (line 1)",
+            "NA with W0205: log10 of a negative number gave NA",
+        ),
+        ("log1p", "a missing value", "log1p(NA)", "NA", QUIET, NA),
+        (
+            "log1p",
+            "minus one",
+            "log1p(-1)",
+            "-Inf",
+            "warning[W0204]: log1p of -1 gave -Inf (line 1)",
+            "-Inf with W0204: log1p of -1 gave -Inf",
+        ),
+        (
+            "log1p",
+            "a number below minus one",
+            "log1p(-2)",
+            "NA",
+            "warning[W0205]: log1p below -1 gave NA (line 1)",
+            "NA with W0205: log1p below -1 gave NA",
+        ),
+        ("expm1", "a missing value", "expm1(NA)", "NA", QUIET, NA),
+        (
+            "expm1",
+            "infinity",
+            "expm1(Inf)",
+            "Inf",
+            QUIET,
+            "Inf, and no message",
+        ),
+        (
+            "expm1",
+            "minus infinity",
+            "expm1(-Inf)",
+            "-1",
+            QUIET,
+            "-1, and no message",
+        ),
+        ("sin", "a missing value", "sin(NA)", "NA", QUIET, NA),
+        (
+            "sin",
+            "infinity",
+            "sin(Inf)",
+            "NA",
+            "warning[W0205]: sin of an infinite value gave NA (line 1)",
+            "NA with W0205: sin of an infinite value gave NA",
+        ),
+        ("cos", "a missing value", "cos(NA)", "NA", QUIET, NA),
+        (
+            "cos",
+            "minus infinity",
+            "cos(-Inf)",
+            "NA",
+            "warning[W0205]: cos of an infinite value gave NA (line 1)",
+            "NA with W0205: cos of an infinite value gave NA",
+        ),
+        ("tan", "a missing value", "tan(NA)", "NA", QUIET, NA),
+        (
+            "tan",
+            "infinity",
+            "tan(Inf)",
+            "NA",
+            "warning[W0205]: tan of an infinite value gave NA (line 1)",
+            "NA with W0205: tan of an infinite value gave NA",
+        ),
+        ("asin", "a missing value", "asin(NA)", "NA", QUIET, NA),
+        (
+            "asin",
+            "an argument above 1",
+            "asin(2)",
+            "NA",
+            "warning[W0205]: asin outside [-1, 1] gave NA (line 1)",
+            "NA with W0205: asin outside [-1, 1] gave NA",
+        ),
+        ("acos", "a missing value", "acos(NA)", "NA", QUIET, NA),
+        (
+            "acos",
+            "an argument below -1",
+            "acos(-1.5)",
+            "NA",
+            "warning[W0205]: acos outside [-1, 1] gave NA (line 1)",
+            "NA with W0205: acos outside [-1, 1] gave NA",
+        ),
+        ("atan", "a missing value", "atan(NA)", "NA", QUIET, NA),
+        (
+            "atan",
+            "infinity",
+            "atan(Inf)",
+            "1.5708",
+            QUIET,
+            "a quarter turn, 1.5708, and no message",
+        ),
+        (
+            "atan",
+            "minus infinity",
+            "atan(-Inf)",
+            "-1.5708",
+            QUIET,
+            "a quarter turn back, -1.5708, and no message",
+        ),
+        ("atan2", "a missing value", "atan2(NA, 1)", "NA", QUIET, NA),
+        (
+            "atan2",
+            "both arguments zero",
+            "atan2(0, 0)",
+            "0",
+            QUIET,
+            "0, and no message",
+        ),
+        (
+            "atan2",
+            "both arguments infinite",
+            "atan2(Inf, Inf)",
+            "0.785398",
+            QUIET,
+            "an eighth of a turn, 0.785398, and no message",
+        ),
+    ];
+    for (function, case, expression, prints, message, outcome) in cases {
+        let (code, stdout, stderr) = go(&format!("print({expression})\n"));
+        assert_eq!(code, 0, "{expression}: {stderr}");
+        assert_eq!(stdout, format!("{prints}\n"), "{expression}");
+        if message.is_empty() {
+            assert_eq!(stderr, "", "{expression}");
+        } else {
+            assert!(stderr.starts_with(message), "{expression}: {stderr}");
+        }
+        zeff_validation::check(function, PYTHON, "edge cases").edge(case, outcome);
+    }
 }
 
 fn finite() -> impl Strategy<Value = f64> {

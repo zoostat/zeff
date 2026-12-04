@@ -2,7 +2,9 @@
 //! `descriptive.json`, written by the R scripts beside them; testing handbook, section 1.1: R is
 //! the main reference, Python's exact arithmetic the second). R's numbers are stored with 15
 //! significant digits, so the comparison is to a relative 1e-14; R's own rounding and
-//! variance depart from the exact answers in a few known places, listed here.
+//! variance depart from the exact answers in a few known places, listed here. The comparisons
+//! of the maths kernel and of `gamma`, `log_gamma`, `factorial`, `choose` and `beta` are entered
+//! in the validation record under the functions of the language those kernels serve.
 
 use serde_json::Value as Json;
 use std::path::{Path, PathBuf};
@@ -55,6 +57,12 @@ fn agree(what: &str, actual: f64, expected: f64, relative: f64) {
 
 const FIFTEEN_DIGITS: f64 = 1e-14;
 
+/// The agreement of [`agree`], entered in the validation record with the deviation measured.
+fn held(check: &zeff_validation::Check, what: &str, actual: f64, expected: f64, relative: f64) {
+    agree(what, actual, expected, relative);
+    check.close(what, actual, expected, relative, 0.0);
+}
+
 /// A function of one Float.
 type Unary = fn(f64) -> f64;
 
@@ -92,8 +100,11 @@ fn the_elementary_functions_agree_with_r() {
     for (name, f) in functions {
         let values = reference["functions"][*name].as_array().unwrap();
         assert_eq!(values.len(), grid.len());
+        // The kernel function has the name of the function of the language it serves.
+        let check = zeff_validation::check(name, "r/maths.json", "R's grid");
         for (x, expected) in grid.iter().zip(values) {
-            agree(
+            held(
+                &check,
                 &format!("{name}({x})"),
                 f(*x),
                 number(expected),
@@ -101,15 +112,18 @@ fn the_elementary_functions_agree_with_r() {
             );
         }
     }
+    let check = zeff_validation::check("atan2", "r/maths.json", "R's pairs");
     for case in reference["atan2"].as_array().unwrap() {
         let (y, x) = (number(&case[0]), number(&case[1]));
-        agree(
+        held(
+            &check,
             &format!("atan2({y}, {x})"),
             maths::atan2(y, x),
             number(&case[2]),
             FIFTEEN_DIGITS,
         );
     }
+    // The power is the operator `^`, which is no function of the record.
     for case in reference["pow"].as_array().unwrap() {
         let (x, y) = (number(&case[0]), number(&case[1]));
         agree(
@@ -129,6 +143,7 @@ fn rounding_and_division_agree_with_r_except_where_r_departs_from_the_exact_rule
     // binary; Zeff, Python and the exact rule round them down (section 3.7).
     let r_departs = [("0.995", 2), ("2.355", 2)];
     let mut departures = 0;
+    let check = zeff_validation::check("round", "r/maths.json", "R's decimal places");
     for case in reference["round"].as_array().unwrap() {
         let text = case[0].as_str().unwrap();
         let x: f64 = text.parse().unwrap();
@@ -141,11 +156,23 @@ fn rounding_and_division_agree_with_r_except_where_r_departs_from_the_exact_rule
                 "round({text}, {digits}) was expected to differ from R"
             );
             departures += 1;
+            check.on("edge cases").edge(
+                &format!("{text} at {digits} decimals, which lies below the tie in binary"),
+                "rounded down by the exact rule, where R 4.6.0 rounds up",
+            );
         } else {
             assert_eq!(actual, expected, "round({text}, {digits})");
+            check.close(
+                &format!("round({text}, digits: {digits})"),
+                actual,
+                expected,
+                0.0,
+                0.0,
+            );
         }
     }
     assert_eq!(departures, r_departs.len());
+    let check = check.on("R's significant digits");
     for case in reference["round_significant"].as_array().unwrap() {
         let x: f64 = case[0].as_str().unwrap().parse().unwrap();
         let digits = case[1].as_i64().unwrap() as u32;
@@ -154,7 +181,16 @@ fn rounding_and_division_agree_with_r_except_where_r_departs_from_the_exact_rule
             number(&case[2]),
             "signif({x}, {digits})"
         );
+        check.close(
+            &format!("round({x:?}, sig: {digits})"),
+            maths::round_significant(x, digits, RoundingMode::Even),
+            number(&case[2]),
+            0.0,
+            0.0,
+        );
     }
+    let div = zeff_validation::check("div", "r/maths.json", "R's whole numbers");
+    let modulo = zeff_validation::check("mod", "r/maths.json", "R's whole numbers");
     for case in reference["div_mod_int"].as_array().unwrap() {
         let (a, b) = (case[0].as_i64().unwrap(), case[1].as_i64().unwrap());
         assert_eq!(
@@ -166,6 +202,22 @@ fn rounding_and_division_agree_with_r_except_where_r_departs_from_the_exact_rule
             maths::mod_int(a, b),
             Some(case[3].as_i64().unwrap()),
             "mod({a}, {b})"
+        );
+        // The whole numbers are compared as they are, above; the record takes the same two
+        // figures as Floats and measures nothing between them.
+        div.close(
+            &format!("div({a}, {b})"),
+            maths::div_int(a, b).expect("a quotient") as f64,
+            case[2].as_i64().unwrap() as f64,
+            0.0,
+            0.0,
+        );
+        modulo.close(
+            &format!("mod({a}, {b})"),
+            maths::mod_int(a, b).expect("a remainder") as f64,
+            case[3].as_i64().unwrap() as f64,
+            0.0,
+            0.0,
         );
     }
 }
@@ -396,18 +448,36 @@ fn the_special_functions_agree_with_r() {
         let size = if largest > 1e5 { 100.0 } else { 1.0 };
         tolerance * tail.max(size)
     };
+    let of =
+        |function: &str, dataset: &str| zeff_validation::check(function, "r/special.json", dataset);
+    let (of_log_gamma, of_gamma) = (of("log_gamma", "R's grid"), of("gamma", "R's grid"));
     for ((x, lg), g) in list("gamma_grid")
         .iter()
         .zip(list("log_gamma").iter())
         .zip(list("gamma").iter())
     {
         let x = number(x);
-        agree(&format!("lgamma({x})"), log_gamma(x), number(lg), tolerance);
-        agree(&format!("gamma({x})"), gamma(x), number(g), tolerance);
+        held(
+            &of_log_gamma,
+            &format!("lgamma({x})"),
+            log_gamma(x),
+            number(lg),
+            tolerance,
+        );
+        held(
+            &of_gamma,
+            &format!("gamma({x})"),
+            gamma(x),
+            number(g),
+            tolerance,
+        );
     }
+    let (of_factorial, of_choose) = (of("factorial", "R's cases"), of("choose", "R's cases"));
+    let of_beta = of("beta", "R's cases");
     for case in list("factorial") {
         let n = case[0].as_i64().unwrap();
-        agree(
+        held(
+            &of_factorial,
             &format!("factorial({n})"),
             factorial(n),
             number(&case[1]),
@@ -416,7 +486,8 @@ fn the_special_functions_agree_with_r() {
     }
     for case in list("choose") {
         let (n, k) = (number(&case[0]) as i64, number(&case[1]) as i64);
-        agree(
+        held(
+            &of_choose,
             &format!("choose({n}, {k})"),
             choose(n, k),
             number(&case[2]),
@@ -425,13 +496,16 @@ fn the_special_functions_agree_with_r() {
     }
     for case in list("beta") {
         let (a, b) = (number(&case[0]), number(&case[1]));
+        // The logarithm of the beta function is no function of the language: it is held and
+        // not entered.
         agree(
             &format!("lbeta({a}, {b})"),
             log_beta(a, b),
             number(&case[2]),
             tolerance,
         );
-        agree(
+        held(
+            &of_beta,
             &format!("beta({a}, {b})"),
             beta(a, b),
             number(&case[3]),

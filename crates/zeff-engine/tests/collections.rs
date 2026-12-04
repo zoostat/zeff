@@ -46,6 +46,12 @@ fn error_code(script: &str) -> String {
 
 const D: &str = "let d = frame(x = [1, 2, 3, 4, 5], y = [2, 4, 7, 8, 11])\n";
 
+/// An edge case of a function of this file, for the validation record: what the function does
+/// at a boundary R's vectors do not have, held by the output written in the test.
+fn edge(function: &str, case: &str, outcome: &str) {
+    zeff_validation::check(function, zeff_validation::STORED, "edge cases").edge(case, outcome);
+}
+
 #[test]
 fn len_counts_items_code_points_rows_and_entries() {
     assert_eq!(prints("len([3, 1, 2])\n"), "3\n");
@@ -61,6 +67,14 @@ fn len_counts_items_code_points_rows_and_entries() {
     assert_eq!(prints("len(NA)\n"), "NA\n");
     // As a method, like every function.
     assert_eq!(prints("\"abc\".len()\n[1, 2].len()\n"), "3\n2\n");
+    edge("len", "an empty list", "0");
+    edge("len", "NA", "NA");
+    edge(
+        "len",
+        "a mapping of two entries",
+        "2, the count of its entries",
+    );
+    edge("len", "a column of five rows", "5, the count of its rows");
 }
 
 #[test]
@@ -89,6 +103,16 @@ fn len_skips_failed_items_with_a_count() {
         "{}",
         out.output.stderr
     );
+    edge(
+        "len",
+        "a list of three items, one of them failed",
+        "2, the count of the items that succeeded, with warning W0801 that counts the failed one",
+    );
+    edge(
+        "len",
+        "a list of failed items only",
+        "0, with the warning that 2 of 2 items failed",
+    );
 }
 
 #[test]
@@ -104,6 +128,9 @@ fn first_and_last_keep_the_current_order_and_refuse_an_empty_list() {
     assert_eq!(error_code("first([])\n"), "Z0207");
     assert_eq!(error_code("last([])\n"), "Z0207");
     assert_eq!(error_code("first(reversed([]))\n"), "Z0207");
+    edge("first", "an empty list", "refused, Z0207");
+    edge("last", "an empty list", "refused, Z0207");
+    edge("first", "an empty list reversed", "refused, Z0207");
 }
 
 #[test]
@@ -119,6 +146,28 @@ fn append_gives_a_new_list_and_leaves_the_old_one() {
     assert_eq!(prints("first(append([], 7)) + 1\n"), "8\n");
     assert_eq!(error_code("append([1, 2], \"a\")\n"), "Z0214");
     assert_eq!(error_code("append([true], 1)\n"), "Z0214");
+    let function = "append of a list";
+    edge(
+        function,
+        "an item appended to an empty list",
+        "a list of the one item, of its type",
+    );
+    edge(
+        function,
+        "NA appended to a list of numbers",
+        "the list with NA last",
+    );
+    edge(
+        function,
+        "an Int appended to a list of Floats",
+        "a list of Floats",
+    );
+    edge(
+        function,
+        "an item of another type (text to numbers, a number to Bools)",
+        "refused, Z0214",
+    );
+    edge(function, "the list that was appended to", "left as it was");
 }
 
 #[test]
@@ -130,6 +179,8 @@ fn reversed_gives_a_new_list_in_the_opposite_order() {
         "2\n1\n1\n2\n"
     );
     assert_eq!(prints("first(reversed([\"a\", \"b\", \"c\"]))\n"), "c\n");
+    edge("reversed", "an empty list", "an empty list");
+    edge("reversed", "the list that was reversed", "left as it was");
 }
 
 #[test]
@@ -142,6 +193,9 @@ fn a_failed_item_reaches_only_len() {
         error_code(&format!("{script}append(fits, fits[1])\n")),
         "Z0220"
     );
+    for function in ["first", "reversed", "append of a list"] {
+        edge(function, "a list holding a failed item", "refused, Z0220");
+    }
 }
 
 #[test]

@@ -3,7 +3,9 @@
 //! relative 1e-14 (5e-13 where a value passes through an exponential or a far tail of `erfc`),
 //! the incomplete functions and their inverses within the class tolerance of the distribution
 //! functions, 1e-12 relative (Engine and Project Specification, section 13), widened only where
-//! the arithmetic itself cannot do better, and the exact answers exactly.
+//! the arithmetic itself cannot do better, and the exact answers exactly. The comparisons of
+//! `gamma`, `log_gamma`, `factorial`, `choose` and `beta` are entered in the validation record
+//! under those functions of the language, which these kernels serve.
 
 use serde_json::Value as Json;
 use std::path::Path;
@@ -44,6 +46,15 @@ fn agree(what: &str, got: f64, want: f64, relative: f64) {
     }
 }
 
+/// The reference file, as the validation record names it.
+const FILE: &str = "special.json";
+
+/// The agreement of [`agree`], entered in the validation record with the deviation measured.
+fn held(check: &zeff_validation::Check, what: &str, got: f64, want: f64, relative: f64) {
+    agree(what, got, want, relative);
+    check.close(what, got, want, relative, 0.0);
+}
+
 fn list(json: &Json) -> &Vec<Json> {
     json.as_array().expect("a list")
 }
@@ -68,38 +79,61 @@ fn deep(want: f64, largest_parameter: f64) -> f64 {
 #[test]
 fn gamma_beta_and_the_error_functions_agree_to_fourteen_digits() {
     let r = reference();
+    let of_log_gamma = zeff_validation::check("log_gamma", FILE, "Python's grid");
+    let of_gamma = zeff_validation::check("gamma", FILE, "Python's grid");
     for ((x, lg), g) in list(&r["gamma_grid"])
         .iter()
         .zip(list(&r["log_gamma"]))
         .zip(list(&r["gamma"]))
     {
         let (x, lg, g) = (number(x), number(lg), number(g));
-        agree(&format!("log_gamma({x})"), log_gamma(x), lg, CLOSE);
-        agree(&format!("gamma({x})"), gamma(x), g, CLOSE);
+        held(
+            &of_log_gamma,
+            &format!("log_gamma({x})"),
+            log_gamma(x),
+            lg,
+            CLOSE,
+        );
+        held(&of_gamma, &format!("gamma({x})"), gamma(x), g, CLOSE);
     }
+    let of_factorial = zeff_validation::check("factorial", FILE, "Python's cases");
     for case in list(&r["factorial"]) {
         let n = case[0].as_i64().unwrap();
         assert_eq!(factorial(n), number(&case[1]), "factorial({n})");
+        of_factorial.close(
+            &format!("factorial({n})"),
+            factorial(n),
+            number(&case[1]),
+            0.0,
+            0.0,
+        );
     }
+    let of_choose = zeff_validation::check("choose", FILE, "Python's cases");
+    let of_beta = zeff_validation::check("beta", FILE, "Python's cases");
     for case in list(&r["choose"]) {
         let (n, k) = (case[0].as_i64().unwrap(), case[1].as_i64().unwrap());
         // Exact while the result is below 2^53; otherwise within a few roundings.
         let want = number(&case[2]);
+        let what = format!("choose({n}, {k})");
         if want < 9.0e15 {
             assert_eq!(choose(n, k), want, "choose({n}, {k})");
+            of_choose.close(&what, choose(n, k), want, 0.0, 0.0);
         } else {
-            agree(&format!("choose({n}, {k})"), choose(n, k), want, CLOSE);
+            held(&of_choose, &what, choose(n, k), want, CLOSE);
         }
     }
     for case in list(&r["beta"]) {
         let (a, b) = (number(&case[0]), number(&case[1]));
+        // The logarithm of the beta function is no function of the language: it is held and
+        // not entered.
         agree(
             &format!("log_beta({a}, {b})"),
             log_beta(a, b),
             number(&case[2]),
             CLOSE,
         );
-        agree(
+        held(
+            &of_beta,
             &format!("beta({a}, {b})"),
             beta(a, b),
             number(&case[3]),

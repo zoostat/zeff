@@ -49,6 +49,12 @@ fn error_code(script: &str) -> String {
 /// A small frame whose regression fails for a cut that keeps no row.
 const D: &str = "let d = frame(x = [1, 2, 3, 4, 5], y = [2, 4, 7, 8, 11])\n";
 
+/// An entry of the validation record: `attempt` and the `Failed` value are the language's own,
+/// so each is held by the output written in its test or stored beside it.
+fn stored(function: &str, dataset: &str) -> zeff_validation::Check {
+    zeff_validation::check(function, zeff_validation::STORED, dataset)
+}
+
 #[test]
 fn attempt_gives_the_value_when_the_expression_succeeds() {
     assert_eq!(prints("attempt(1 + 1)\n"), "2\n");
@@ -59,6 +65,15 @@ fn attempt_gives_the_value_when_the_expression_succeeds() {
     );
     // The value keeps its type: `attempt(e)` has the type of `e`.
     assert_eq!(prints("let k = attempt(2) * 3\nk\n"), "6\n");
+    stored(
+        "attempt",
+        "a sum, a text, a regression and a product that do not fail",
+    )
+    .agreed("the value of each, as if `attempt` were not written", 4);
+    stored("attempt", "edge cases").edge(
+        "an expression that does not fail",
+        "its value, of its own type, and no message",
+    );
 }
 
 #[test]
@@ -71,6 +86,13 @@ fn a_failure_becomes_a_failed_value_that_prints_its_cause() {
         outcome.output.stdout,
         "failed · Z0801 at line 2: no row remains to fit the model: the frame has no rows\ntrue\nFailed\n"
     );
+    let dataset = "a regression on a frame of no rows";
+    stored("attempt", dataset).agreed(
+        "the failed value as it prints: the code, the line and the cause",
+        1,
+    );
+    stored("is", dataset).agreed("the value kept by `attempt` is Failed", 1);
+    stored("type_of", dataset).agreed("its type is Failed", 1);
     // The warnings and notes raised before the failure stay.
     assert!(
         outcome
@@ -89,6 +111,12 @@ fn a_failure_becomes_a_failed_value_that_prints_its_cause() {
         looped.output.stdout,
         "true\nfalse\nfailed · Z0801 at line 3: no row remains to fit the model: the frame has no rows\n"
     );
+    let dataset = "a loop of two fits, the second on no rows";
+    stored("attempt", dataset).agreed(
+        "each pass keeps its own outcome, and the failed one prints its cause",
+        1,
+    );
+    stored("is", dataset).agreed("the second fit is Failed and the first is not", 2);
 }
 
 #[test]
@@ -106,6 +134,17 @@ fn an_internal_error_is_never_caught() {
     assert_eq!(error_code("attempt()\n"), "Z0406");
     assert_eq!(error_code("attempt(1, 2)\n"), "Z0407");
     assert_eq!(error_code("attempt(expr: 1)\n"), "Z0407");
+    let edge = stored("attempt", "edge cases");
+    edge.edge(
+        "an expression the checker refuses (a number plus text)",
+        "refused all the same, Z0215: only a failure of the run is kept",
+    );
+    edge.edge(
+        "a statement that gives no value (`print`)",
+        "refused, Z0206",
+    );
+    edge.edge("no expression", "refused, Z0406");
+    edge.edge("two expressions, or an option", "refused, Z0407");
 }
 
 #[test]
@@ -136,6 +175,38 @@ fn a_failed_value_may_stand_in_a_list_and_nowhere_else() {
     assert_eq!(
         prints(&format!("{int}print(k)\nk.is(Failed)\ntype_of(k)\n")),
         "failed · Z0207 at line 1: index 5 is outside 1..2\ntrue\nFailed\n"
+    );
+    let dataset = "an index outside a list, kept by attempt";
+    stored("attempt", dataset).agreed(
+        "the failed value as it prints: Z0207, its line and `index 5 is outside 1..2`",
+        1,
+    );
+    stored("is", dataset).agreed("the value is Failed, alone and as an item of a list", 2);
+    stored("type_of", dataset).agreed("its type is Failed", 1);
+    let edge = stored("attempt", "edge cases");
+    edge.edge(
+        "an index outside a list (item 5 of two)",
+        "a failed value that holds Z0207 and its line",
+    );
+    edge.edge(
+        "a failed value in a list",
+        "allowed, and the type of the list is that of its other items",
+    );
+    edge.edge(
+        "a failed value used outside a list: as an argument, in arithmetic, in a record, in a mapping, in a list given to `frame`",
+        "the script stops, Z0220",
+    );
+    edge.edge(
+        "a failed value as the condition of `if`",
+        "the script stops, Z0203",
+    );
+    stored("type_of", "edge cases").edge(
+        "a list of an Int and two failed values",
+        "List<Int>: the failed items do not count",
+    );
+    stored("print", "edge cases").edge(
+        "a failed value",
+        "its code, its line and its cause: failed · Z0207 at line 1: index 5 is outside 1..2",
     );
 }
 
@@ -174,6 +245,14 @@ fn the_guard_warning_and_the_narrowing_of_section_3_7() {
     );
     // `is`, `type_of` and `print` never warn.
     assert_eq!(prints(&format!("{fit}m.is(Failed)\n")), "false\n");
+    stored("attempt", "edge cases").edge(
+        "a method on a value straight from `attempt`, with no guard",
+        "warning W0209, and the method runs when the value did not fail; no warning under any of three guards",
+    );
+    stored("is", "edge cases").edge(
+        "a value from `attempt` that did not fail, asked whether it is Failed",
+        "false, and no warning",
+    );
 }
 
 #[test]
@@ -301,6 +380,10 @@ fn the_loop_of_section_5_4_with_reg() {
     insta::assert_snapshot!(
         "section_5_4",
         format!("{}{}", outcome.output.stdout, outcome.output.stderr)
+    );
+    stored("attempt", "the loop of section 5.4: four cuts of the wages, the last keeping no row").agreed(
+        "the table of the fits that succeeded, the warning that counts the failed one, and the slopes of the others, as stored",
+        1,
     );
 }
 

@@ -35,6 +35,9 @@ fn strings(value: &Json) -> Vec<String> {
         .collect()
 }
 
+/// The file R's answers were written to.
+const REFERENCE: &str = "r/collections.json";
+
 #[test]
 fn lists_agree_with_r() {
     let reference = r_reference();
@@ -42,18 +45,25 @@ fn lists_agree_with_r() {
         let items = strings(&case["items"]);
         // The items are written with every digit R gave, so the list is R's to the bit.
         let list = format!("[{}]", items.join(", "));
+        // For the validation record: each answer of R's is entered under the function that
+        // gave it, on the list as the reference file writes it.
+        let dataset = format!("the list {list}");
+        let record = |function: &str| zeff_validation::check(function, REFERENCE, &dataset);
         let lines = printed(&format!("let xs = {list}\nlen(xs)\nfirst(xs)\nlast(xs)\n"));
         assert_eq!(lines[0], case["len"].to_string(), "{list}");
+        record("len").agreed("the count of the items", 1);
         assert_eq!(
             number(&lines[1]),
             number(case["first"].as_str().unwrap()),
             "{list}"
         );
+        record("first").agreed("the first item", 1);
         assert_eq!(
             number(&lines[2]),
             number(case["last"].as_str().unwrap()),
             "{list}"
         );
+        record("last").agreed("the last item", 1);
         let appended = printed(&format!("append({list}, 9)\n"));
         let expected: Vec<f64> = strings(&case["appended"])
             .iter()
@@ -64,6 +74,7 @@ fn lists_agree_with_r() {
             expected,
             "{list}"
         );
+        record("append of a list").agreed("the list with 9 appended, item for item", 1);
         let reversed = printed(&format!("reversed({list})\n"));
         let expected: Vec<f64> = strings(&case["reversed"])
             .iter()
@@ -74,6 +85,14 @@ fn lists_agree_with_r() {
             expected,
             "{list}"
         );
+        record("reversed").agreed("the list in the opposite order, item for item", 1);
+        if items.len() == 1 {
+            // A list of one item is its own first, last and reverse, as in R.
+            let edge = |function: &str| zeff_validation::check(function, REFERENCE, "edge cases");
+            edge("first").edge("a list of one item", "the item");
+            edge("last").edge("a list of one item", "the item, which is the first too");
+            edge("reversed").edge("a list of one item", "the same list");
+        }
     }
 }
 
@@ -95,5 +114,24 @@ fn string_lengths_agree_with_r_in_code_points() {
             .collect();
         let lines = printed(&format!("len(\"{escaped}\")\n"));
         assert_eq!(lines[0], case["len"].to_string(), "{text:?}");
+        // The cases that set a count of code points apart from one of letters or of bytes.
+        let edge = zeff_validation::check("len", REFERENCE, "edge cases");
+        let count = format!("{}, as R's nchar(type = \"chars\")", case["len"]);
+        match text {
+            "" => edge.edge("an empty text", &count),
+            "e\u{301}" => edge.edge("a letter and a combining accent", &count),
+            "\u{1F1EC}\u{1F1E7}" => edge.edge("a flag, which is two code points", &count),
+            _ => {}
+        }
     }
+    let texts = reference["strings"].as_array().unwrap().len();
+    zeff_validation::check(
+        "len",
+        REFERENCE,
+        "the texts of the reference, in code points",
+    )
+    .agreed(
+        "the length of each text, with accents, emoji and Japanese among them",
+        texts,
+    );
 }

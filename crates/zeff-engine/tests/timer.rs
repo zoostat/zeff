@@ -90,6 +90,12 @@ fn timed(script: &str, step: i64) -> (i32, String, String) {
     )
 }
 
+/// An entry of the validation record: the time a run took is no other program's to compute, so
+/// `timer` is held by the notes written in each test, on a clock the test moves, or stored.
+fn stored(dataset: &str) -> zeff_validation::Check {
+    zeff_validation::check("timer", zeff_validation::STORED, dataset)
+}
+
 #[test]
 fn the_time_between_two_readings_of_the_clock_is_noted() {
     // Two readings, a second and a half apart.
@@ -97,16 +103,26 @@ fn the_time_between_two_readings_of_the_clock_is_noted() {
     assert_eq!(exit, 0, "{stderr}");
     assert_eq!(stdout, "1.41421\n");
     assert_eq!(stderr, "note: elapsed time 1.500 s (line 1)\n");
+    stored("the square root of 2, on a clock that moves a second and a half a reading")
+        .agreed("the value of the expression, and the note of 1.500 s", 2);
     // The value is the expression's: bound, it is used as the expression would be.
     let (exit, stdout, stderr) = timed("let x = timer(2 + 3)\nx * 2\n", 250_000);
     assert_eq!(exit, 0, "{stderr}");
     assert_eq!(stdout, "10\n");
     assert_eq!(stderr, "note: elapsed time 0.250 s (line 1)\n");
+    stored("a sum bound to a name, on a clock that moves a quarter of a second a reading").agreed(
+        "the binding used as the sum would be, and the note of 0.250 s",
+        2,
+    );
     // Minutes, and hours.
     let (_, _, stderr) = timed("timer(1)\n", 123_400_000);
     assert_eq!(stderr, "note: elapsed time 2 min 3.4 s (line 1)\n");
     let (_, _, stderr) = timed("timer(1)\n", 3_723_000_000);
     assert_eq!(stderr, "note: elapsed time 1 h 2 min 3 s (line 1)\n");
+    stored("times of two minutes and of an hour").agreed(
+        "the note in minutes and seconds, and in hours, minutes and seconds",
+        2,
+    );
 }
 
 #[test]
@@ -119,6 +135,10 @@ fn a_timer_inside_a_timer_is_timed_by_the_outer_one() {
     assert_eq!(
         stderr,
         "note: elapsed time 1.000 s (line 1)\nnote: elapsed time 3.000 s (line 1)\n"
+    );
+    stored("a timer inside a timer, on a clock that moves a second a reading").agreed(
+        "the value, the inner note of one second and the outer note of three",
+        3,
     );
 }
 
@@ -135,6 +155,15 @@ fn an_expression_that_fails_stops_the_script_and_notes_no_time() {
     assert!(
         stderr.contains("note: elapsed time 2.000 s (line 1)"),
         "{stderr}"
+    );
+    let edge = stored("edge cases");
+    edge.edge(
+        "an expression that fails (`error` inside the timer)",
+        "the script stops with the failure, exit code 1, and no time is noted",
+    );
+    edge.edge(
+        "a failure kept by `attempt` inside the timer",
+        "the script goes on, and the time of the attempt is noted",
     );
 }
 
@@ -163,6 +192,33 @@ fn every_form_and_every_refusal_on_the_fixed_clock() {
         ));
     }
     insta::assert_snapshot!(out);
+    // For the validation record: the stored output holds every line of the forms and of the
+    // refusals; the three plainest are asserted here by their code and their reason.
+    stored("a regression of the wages and four more forms, on a clock that stands still").agreed(
+        "a fit bound, a value printed, a call that gives nothing, the passes of a loop and a value typed: each value as untimed, each note of 0.000 s",
+        5,
+    );
+    let edge = stored("edge cases");
+    for (case, code, phrase) in [
+        (
+            "`timer` inside a function",
+            "Z0110",
+            "`timer` is allowed only in a script, not inside the function `twice`",
+        ),
+        ("no expression", "Z0406", "`timer` needs `expr`"),
+        (
+            "two expressions, or an option",
+            "Z0407",
+            "`timer` takes one expression and no options",
+        ),
+    ] {
+        assert!(out.contains(&format!("error[{code}]: {phrase}")), "{out}");
+        edge.edge(case, &format!("refused, {code}: {phrase}"));
+    }
+    edge.edge(
+        "a clock that does not move between its readings",
+        "the note says 0.000 s",
+    );
 }
 
 #[test]
@@ -178,5 +234,9 @@ fn a_run_with_no_clock_cannot_time() {
             .contains("`timer` was called in a run that has no clock"),
         "{}",
         outcome.output.stderr
+    );
+    stored("edge cases").edge(
+        "a run that is given no clock",
+        "the run stops with exit code 2: `timer` was called in a run that has no clock",
     );
 }

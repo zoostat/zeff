@@ -48,6 +48,14 @@ fn lines(text: &str) -> Vec<String> {
     text.lines().map(str::to_string).collect()
 }
 
+/// The file R's factors, codes and levels were written to.
+const REFERENCE: &str = "r/types.json";
+
+/// An entry of the validation record: a function of this file, against R, on a dataset.
+fn record(function: &str, dataset: &str) -> zeff_validation::Check {
+    zeff_validation::check(function, REFERENCE, dataset)
+}
+
 // ----- reference: R's factor, codes and relevel in the C locale -----
 
 #[test]
@@ -66,6 +74,9 @@ fn levels_and_codes_agree_with_r_in_the_c_locale() {
         &city_levels[..],
         "the levels of city"
     );
+    // For the validation record: each answer of R's is entered under the function that gave
+    // it, as it is asserted. The codes are those `category` gave the rows, read with `to`.
+    record("levels", "unicode_labels").agreed("the levels of city, in code-point order", 1);
     let mut at = city_levels.len();
     assert_eq!(out[at], "Column<Int> · 4 values");
     at += 1;
@@ -74,6 +85,7 @@ fn levels_and_codes_agree_with_r_in_the_c_locale() {
         &strings(&c["city_codes"])[..],
         "the codes of city"
     );
+    record("category", "unicode_labels").agreed("the code of each row of city", 4);
     at += 4;
     let region_levels = strings(&c["region_levels"]);
     assert_eq!(
@@ -81,6 +93,7 @@ fn levels_and_codes_agree_with_r_in_the_c_locale() {
         &region_levels[..],
         "the levels of region"
     );
+    record("levels", "wages_large").agreed("the levels of region, in code-point order", 1);
     at += region_levels.len();
     assert_eq!(out[at], "Column<Int> · 1,200 values");
     at += 1;
@@ -89,21 +102,29 @@ fn levels_and_codes_agree_with_r_in_the_c_locale() {
         &strings(&c["region_first_codes"])[..],
         "the first codes of region"
     );
+    record("category", "wages_large").agreed("the codes of the first twenty rows of region", 20);
     at += 21; // the twenty codes and the line counting the rest
     let relevel = strings(&c["region_relevel"]);
     assert_eq!(&out[at..at + relevel.len()], &relevel[..], "relevel");
+    record("base", "wages_large").agreed(
+        "the levels of region with Zürich first, as R's relevel orders them",
+        1,
+    );
     at += relevel.len();
     assert_eq!(
         &out[at..at + 3],
         &strings(&c["numeric_levels"])[..],
         "numeric levels"
     );
+    record("levels", "the numbers 3, 1, 2, 1, 3")
+        .agreed("the levels, in the order of the numbers", 1);
     at += 4;
     assert_eq!(
         &out[at..at + 5],
         &strings(&c["numeric_codes"])[..],
         "numeric codes"
     );
+    record("category", "the numbers 3, 1, 2, 1, 3").agreed("the code of each row", 5);
 }
 
 // ----- edge cases -----
@@ -127,6 +148,65 @@ fn categories_on_the_edge_cases_and_the_shipped_labels() {
             without_format_notes(&stderr)
         )
     );
+    // For the validation record: the stored output holds what the three functions give at
+    // these boundaries, line for line.
+    let category = record("category", "edge cases");
+    category.edge("a variable of no rows (empty)", "a category of no level");
+    category.edge(
+        "a variable of NA only (all_na)",
+        "a category of no level, or of the levels given with `levels:`",
+    );
+    category.edge(
+        "values that are none of the levels given",
+        "NA in those rows, and a warning that counts and names them, W0203",
+    );
+    category.edge(
+        "a variable that is labelled (female of wages)",
+        "the labels are the levels",
+    );
+    let levels = record("levels", "edge cases");
+    levels.edge("a category of no rows", "an empty list");
+    levels.edge("a category of one row (one_row)", "its one level");
+    levels.edge(
+        "a category given `levels:` in an order of its own",
+        "the levels in the order given",
+    );
+    // `base` on a second variable: its answer is held by the stored output, R's by the test
+    // above.
+    zeff_validation::check(
+        "base",
+        zeff_validation::STORED,
+        "the first twelve rows of wages",
+    )
+    .agreed(
+        "industry with Mining as its base: Mining first, the other eleven levels in their order, and every row's label as it was",
+        2,
+    );
+}
+
+/// `base` on a second variable, a short one whose answer is plain to read: the level chosen
+/// comes first, the others keep their order and the codes follow the new order. The output is
+/// the one written here.
+#[test]
+fn base_puts_the_chosen_level_first_and_leaves_the_rest_in_their_order() {
+    let (code, stdout, stderr) = go(
+        "let f = frame(g = [\"b\", \"a\", \"c\", \"a\"])\nlet c = category(f[\"g\"])\nlevels(c)\nlevels(base(c, \"c\"))\nto(base(c, \"c\"), Int)\nlevels(base(c, \"a\"))\n",
+    );
+    assert_eq!(code, 0, "{stderr}");
+    assert_eq!(stderr, "");
+    assert_eq!(
+        stdout,
+        "a\nb\nc\nc\na\nb\nColumn<Int> · 4 values\n3\n2\n1\n2\na\nb\nc\n"
+    );
+    let stored = zeff_validation::check("base", zeff_validation::STORED, "the texts b, a, c, a");
+    stored.agreed(
+        "the levels with c first, and the codes of the rows under them",
+        2,
+    );
+    stored.on("edge cases").edge(
+        "the level chosen is the base already",
+        "the levels as they were",
+    );
 }
 
 #[test]
@@ -137,6 +217,10 @@ fn an_identifier_categorised_is_warned_about() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(stdout, "18412\n");
     insta::assert_snapshot!("many_levels", without_format_notes(&stderr));
+    record("category", "edge cases").edge(
+        "an identifier categorised (18,412 distinct values of wages)",
+        "a category of 18,412 levels, and warning W0602 that an identifier may have been categorised",
+    );
 }
 
 // ----- properties -----
@@ -210,4 +294,105 @@ fn every_message() {
         ));
     }
     insta::assert_snapshot!("every_message", all);
+}
+
+/// The plain boundaries, each asserted by its exit code, its code and its reason and entered in
+/// the validation record as an edge case: the stored output above holds their every word, and a
+/// reader of the record needs them said.
+#[test]
+fn the_boundaries_say_their_code_and_their_reason() {
+    let w = "let w = dataset(wages).head(12)\n";
+    for (function, case, call, exit, code, phrase) in [
+        (
+            "category",
+            "a single text and no column",
+            "category(\"a\")",
+            1,
+            "error[Z0401]",
+            "must be a Column or List",
+        ),
+        (
+            "category",
+            "a column of true and false",
+            "category(w[\"wage\"] > 20)",
+            1,
+            "error[Z0401]",
+            "needs text, numbers or a category",
+        ),
+        (
+            "category",
+            "a level given twice",
+            "category(w[\"industry\"], levels: [\"Retail\", \"Retail\"])",
+            1,
+            "error[Z0401]",
+            "names \"Retail\" twice",
+        ),
+        (
+            "category",
+            "NA among the levels given",
+            "category(w[\"industry\"], levels: [\"Retail\", NA])",
+            1,
+            "error[Z0401]",
+            "a level is text or a number",
+        ),
+        (
+            "category",
+            "levels that leave some values out",
+            "levels(category(w[\"industry\"], levels: [\"Retail\", \"Mining\"]))",
+            0,
+            "warning[W0203]",
+            "5 values are none of the levels given and became NA",
+        ),
+        (
+            "levels",
+            "a column that is no category",
+            "levels(w[\"wage\"])",
+            1,
+            "error[Z0401]",
+            "`levels` needs a category",
+        ),
+        (
+            "levels",
+            "a number and no column",
+            "levels(3)",
+            1,
+            "error[Z0401]",
+            "must be a Column",
+        ),
+        (
+            "base",
+            "a level that is not a level, close to one (Retial)",
+            "base(w[\"industry\"], \"Retial\")",
+            1,
+            "error[Z0216]",
+            "did you mean \"Retail\"?",
+        ),
+        (
+            "base",
+            "a level that is not a level (Farming)",
+            "base(w[\"industry\"], \"Farming\")",
+            1,
+            "error[Z0216]",
+            "\"Farming\" is not a level of the category",
+        ),
+        (
+            "base",
+            "a column that is no category",
+            "base(w[\"wage\"], \"Retail\")",
+            1,
+            "error[Z0401]",
+            "`base` needs a category",
+        ),
+    ] {
+        let (found, _, stderr) = go(&format!("{w}{call}\n"));
+        assert_eq!(found, exit, "{call}\n{stderr}");
+        assert!(stderr.contains(code), "{call}\n{stderr}");
+        assert!(stderr.contains(phrase), "{call}\n{stderr}");
+        let outcome = if exit == 0 { "allowed" } else { "refused" };
+        let code = code
+            .trim_start_matches("error[")
+            .trim_start_matches("warning[")
+            .trim_end_matches(']');
+        record(function, "edge cases").edge(case, &format!("{outcome}, {code}: {phrase}"));
+    }
 }

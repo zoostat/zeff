@@ -9371,3 +9371,19 @@ Both were found while functions were being written in Zeff, recorded in the regi
 **Noticed, not mended.** Six matters of wording and one of definition, listed in `docs/progress.md` for the reading of step 49.
 
 **Reason.** Engine and Project Specification, section 13; the testing handbook, section 3; the checklist of 0.10.0, block J.
+
+## 4 December 2026: release 0.10.0, step 46e — `core` in the validation record
+
+**What was done.** The tests of `core`, those of the kernel `zeff-numeric` that hold its mathematical functions, and the engine's tests of the language's own functions say what they compare; two helpers of the session did most of them, and every test was run. All 72 functions have a complete entry.
+
+**The mathematical functions.** Each has a deviation measured in full: the kernel against `maths.json` and `special.json` (Python's `decimal`, 50 and 70 digits), and against R's files. Against Python the elementary functions stand within 2.2e-16 and `factorial` at nought; against R the largest is 1.2e-13 (`factorial(170)`, where R's gamma function is the looser), then `beta` 8.5e-14 and `choose` 8.4e-14. `PI` and `E` are held to the files' own `atan2(0, -1)` and `exp(1)`, which are those numbers. `min` and `max` of values are held to R's descriptive file on five datasets.
+
+**Six functions had no reference value.** `abs`, `sign`, `floor`, `ceil`, `truncate` and `is_finite` were tested against an expected value the test worked with the same operation, which checks nothing. `tests/reference/maths.py` now writes Python's own values of the six over its grid of 58 points and over the 30 numbers chosen for rounding (the file is otherwise as it was), and the engine is held to them with a tolerance of nought. `is_finite`, whose class in the catalogue allows a deviation, is entered as one or nought.
+
+**`clamp`, `logit` and `inv_logit`** are compared with R inside a script, which says only whether each is near. A further test prints each in full and records how far it stands: within the 1e-15 the comparison allows, `clamp` exactly. Their edge cases (the infinities, a missing value, `clamp` with its bounds the wrong way round) are asserted against what R gives.
+
+**The functions of the language itself.** `print`, `attempt`, `timer`, `iterate`, `map`, `filter`, `reduce`, `seed`, `warn`, `note`, `error`, `assert`, `name_of`, `vars`, `type_of`, `is`, `table`, `is_missing` and `coalesce` are behaviours no other program computes; they are held to the output stored with their tests, each on two or more scripts, with their refusals asserted by code and words. `to`, `category`, `levels`, `base`, `any`, `all`, `seq`, `unique`, `sorted`, `is_in`, `equal`, `keys`, `len`, `first`, `last`, `append` of a list, `reversed` and `n_missing` are held to R's files.
+
+**Noticed, not mended.** Six small matters, listed in `docs/progress.md` for the reading of step 49.
+
+**Reason.** Engine and Project Specification, section 13; the checklist of 0.10.0, block J.

@@ -37,6 +37,12 @@ fn run(script: &str) -> Outcome {
     run_with(script, false)
 }
 
+/// An entry of the validation record: a note, a warning and a variable's name are the
+/// language's own, so each is held by the output written in its test or stored beside it.
+fn stored(function: &str, dataset: &str) -> zeff_validation::Check {
+    zeff_validation::check(function, zeff_validation::STORED, dataset)
+}
+
 // ----- notes and coded warnings -----
 
 #[test]
@@ -47,6 +53,10 @@ fn a_note_prints_under_the_statement_and_carries_on() {
     assert_eq!(
         outcome.output.stderr,
         "note: one row in ten is a re-test (line 1)\n"
+    );
+    stored("note", "a note before a print").agreed(
+        "the note word for word with its line, and the script carried on",
+        2,
     );
 }
 
@@ -63,6 +73,23 @@ fn a_code_written_bare_or_as_text_is_carried_and_printed() {
             "warning[W0205]: the sd of one value is NA (line 1)\nnote[W0703]: one pass (line 2)\n",
             "{script}"
         );
+        let written = if code.starts_with('"') {
+            "as text"
+        } else {
+            "bare"
+        };
+        stored(
+            "warn",
+            "a warning that carries the code of a built-in warning",
+        )
+        .agreed(
+            &format!("the warning with its code in brackets, the code written {written}"),
+            1,
+        );
+        stored("note", "a note that carries a code").agreed(
+            &format!("the note with its code in brackets, beside a warning whose code is written {written}"),
+            1,
+        );
     }
 }
 
@@ -71,6 +98,7 @@ fn na_for_the_code_is_no_code() {
     let outcome = run("warn(\"plain\", code: NA)\n");
     assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
     assert_eq!(outcome.output.stderr, "warning: plain (line 1)\n");
+    stored("warn", "edge cases").edge("NA for the code", "a plain warning, with no code");
 }
 
 #[test]
@@ -93,6 +121,24 @@ fn a_pragma_allows_a_coded_warning_and_deny_warnings_refuses_it() {
     let kept = run_with("note(\"one pass\")\nprint(2)\n", true);
     assert_eq!(kept.exit_code, 0, "{}", kept.output.stderr);
     assert_eq!(kept.output.stdout, "2\n");
+    let edge = stored("warn", "edge cases");
+    edge.edge(
+        "a coded warning under a pragma that allows its code",
+        "nothing is printed, and the run keeps the warning among those allowed",
+    );
+    edge.edge(
+        "a coded warning under --deny-warnings",
+        "an error with the warning's code, exit code 3, and nothing after it runs",
+    );
+    let edge = stored("note", "edge cases");
+    edge.edge(
+        "a coded note under --deny-warnings",
+        "refused as a warning is, exit code 3",
+    );
+    edge.edge(
+        "a note without a code under --deny-warnings",
+        "kept as a note, and the script goes on",
+    );
 }
 
 #[test]
@@ -105,6 +151,10 @@ fn a_function_raises_a_note_and_a_coded_warning_at_its_call() {
         outcome.output.stderr,
         "note: x (line 8)\nwarning[W0201]: a coded warning from a function (line 8)\n"
     );
+    let dataset = "a function of the script that notes its variable and warns";
+    stored("note", dataset).agreed("the note, at the line of the call", 1);
+    stored("warn", dataset).agreed("the coded warning, at the line of the call", 1);
+    stored("name_of", dataset).agreed("the name of the variable the call gave, in the note", 1);
 }
 
 // ----- name_of -----
@@ -114,12 +164,16 @@ fn name_of_gives_the_name_as_text() {
     let outcome = run("name_of(educ)\nprint(name_of(educ))\n");
     assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
     assert_eq!(outcome.output.stdout, "educ\neduc\n");
+    stored("name_of", "a variable named in the script")
+        .agreed("the name as text, shown and printed", 2);
     // An optional variable left out is `NA`, and so is its name.
     let script =
         "/// The name, or NA.\nfn named(v: Var?) -> Str {\n    name_of(v)\n}\nnamed()\nnamed(x)\n";
     let outcome = run(script);
     assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
     assert_eq!(outcome.output.stdout, "NA\nx\n");
+    stored("name_of", "an optional variable of a function").agreed("the name, when it is given", 1);
+    stored("name_of", "edge cases").edge("an optional variable left out", "NA");
 }
 
 // ----- every message -----
@@ -149,4 +203,72 @@ fn every_message_of_notes() {
         text.push_str(&format!("## {name}\n{}\n", outcome.output.stderr));
     }
     insta::assert_snapshot!("every_message", text);
+}
+
+/// The boundaries the stored messages hold, each asserted here by its exit code, its code and
+/// its reason and entered in the validation record as an edge case.
+#[test]
+fn the_boundaries_say_their_code_and_their_reason() {
+    for (function, case, script, code, phrase) in [
+        (
+            "warn",
+            "a code no warning has",
+            "warn(\"x\", code: W9999)\n",
+            "Z0401",
+            "no warning has the code `W9999`",
+        ),
+        (
+            "warn",
+            "the code of an error",
+            "warn(\"x\", code: Z0101)\n",
+            "Z0401",
+            "`code` of `warn` must be a warning's code, but this is `Z0101`",
+        ),
+        (
+            "note",
+            "text that is no code",
+            "note(\"x\", code: \"skipped\")\n",
+            "Z0401",
+            "`code` of `note` must be a warning's code, but this is `skipped`",
+        ),
+        (
+            "note",
+            "its result bound to a name",
+            "let kept = note(\"x\")\n",
+            "Z0206",
+            "this gives no value, so it cannot be bound",
+        ),
+        (
+            "note",
+            "a message that is a number",
+            "note(1)\n",
+            "Z0401",
+            "`message` of `note` must be a Str, but this is an Int",
+        ),
+        (
+            "name_of",
+            "text and no variable",
+            "name_of(\"educ\")\n",
+            "Z0401",
+            "`v` of `name_of` must be a Var, but this is a Str",
+        ),
+        (
+            "name_of",
+            "no variable",
+            "name_of()\n",
+            "Z0406",
+            "`name_of` needs `v`",
+        ),
+    ] {
+        let outcome = run(script);
+        let stderr = &outcome.output.stderr;
+        assert_eq!(outcome.exit_code, 1, "{script}\n{stderr}");
+        assert_eq!(outcome.output.stdout, "", "{script}");
+        assert!(
+            stderr.contains(&format!("error[{code}]")),
+            "{script}\n{stderr}"
+        );
+        assert!(stderr.contains(phrase), "{script}\n{stderr}");
+        stored(function, "edge cases").edge(case, &format!("refused, {code}: {phrase}"));
+    }
 }

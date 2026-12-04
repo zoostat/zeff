@@ -128,6 +128,12 @@ fn prints(text: &str) -> String {
 
 const FRAME: &str = "let d = frame(id = [1, 2], x = [1.0, NA], y = [NA, 2.0], z = [1, 1])\n";
 
+/// An entry of the validation record: a list of variables and a variable's name are the
+/// language's own, so each is held by the output written in its test.
+fn stored(function: &str, dataset: &str) -> zeff_validation::Check {
+    zeff_validation::check(function, zeff_validation::STORED, dataset)
+}
+
 #[test]
 fn a_body_sees_plain_names_with_ranges_expanded_and_each_name_once() {
     for (call, names) in [
@@ -143,6 +149,21 @@ fn a_body_sees_plain_names_with_ranges_expanded_and_each_name_once() {
         // A list of text prints one item to a line.
         let expected: String = names.split(", ").map(|n| format!("{n}\n")).collect();
         assert_eq!(prints(&format!("{FRAME}{call}\n")), expected, "{call}");
+        // The names are those `name_of` gave the body, one for each variable of the list.
+        stored(
+            "name_of",
+            "the variables of a frame of four, given as lists and ranges",
+        )
+        .agreed(
+            &format!("{call}: the name of each variable as text, in the order of the list"),
+            1,
+        );
+        if call.contains("vars(") {
+            stored("vars", "a range and a name, on a frame of four variables").agreed(
+                "the variables the list holds: the range expanded by position, then the name",
+                1,
+            );
+        }
     }
     // A binding that holds the list, and the list resolved against whichever frame it meets.
     assert_eq!(
@@ -151,6 +172,65 @@ fn a_body_sees_plain_names_with_ranges_expanded_and_each_name_once() {
         )),
         "x\ny\nz\nx\nz\n"
     );
+    stored(
+        "vars",
+        "a range bound to a name, met by a frame of four variables and by two of them",
+    )
+    .agreed(
+        "the range resolved against each frame it meets: three variables, then two",
+        2,
+    );
+}
+
+/// `vars` shown by itself and at its boundaries: a list of variables prints its names and is
+/// of the type `Vars`; one name is a list of one; a range that runs backwards, a name the frame
+/// lacks and no name at all are refused, each by its code and its reason. The outputs are those
+/// written here.
+#[test]
+fn vars_shows_its_names_and_refuses_what_no_frame_can_resolve() {
+    assert_eq!(
+        prints("let some = vars(x, y)\nsome\ntype_of(some)\nprint(vars(a..b))\n"),
+        "x, y\nVars\na..b\n"
+    );
+    stored(
+        "vars",
+        "two names and a range, bound and shown with no frame",
+    )
+    .agreed(
+        "the names as written, the type Vars, and a range kept as a range until a frame meets it",
+        3,
+    );
+    assert_eq!(
+        prints(&format!("{FRAME}d.select(vars(x)).variables()\n")),
+        "x\n"
+    );
+    let edge = stored("vars", "edge cases");
+    edge.edge("one name", "a list of the one variable");
+    for (case, call, code, phrase) in [
+        (
+            "a range that runs backwards on the frame",
+            "d.select(vars(z..id))",
+            "Z0401",
+            "the range `z..id` runs backwards",
+        ),
+        (
+            "a name the frame lacks",
+            "d.select(vars(x, nope))",
+            "Z0101",
+            "no variable `nope` in `d`",
+        ),
+        ("no name", "vars()", "Z0406", "`vars` needs `name`"),
+    ] {
+        let out = run(&format!("{FRAME}{call}\n"));
+        let stderr = &out.output.stderr;
+        assert_eq!(out.exit_code, 1, "{call}\n{stderr}");
+        assert!(
+            stderr.contains(&format!("error[{code}]")),
+            "{call}\n{stderr}"
+        );
+        assert!(stderr.contains(phrase), "{call}\n{stderr}");
+        edge.edge(case, &format!("refused, {code}: {phrase}"));
+    }
 }
 
 #[test]
