@@ -482,6 +482,394 @@ fn na_rows_are_dropped_and_counted_once() {
     assert_eq!(row("g=1"), vec!["g=1", "2", "3.750", "0.354"]);
 }
 
+// ----- the methods that read a result -----
+
+/// A number as a script prints it: `Inf`, `-Inf` and `NA` as the reference file writes them.
+fn printed_number(text: &str) -> f64 {
+    match text.trim() {
+        "Inf" => f64::INFINITY,
+        "-Inf" => f64::NEG_INFINITY,
+        "NA" => f64::NAN,
+        s => s.parse().unwrap_or_else(|_| panic!("not a number: {s:?}")),
+    }
+}
+
+/// A limit of the reference as `ci()` writes one: at the decimals of the limit it printed.
+fn at_the_decimals_of(printed: &str, want: f64) -> String {
+    if want.is_infinite() {
+        return if want > 0.0 { "Inf" } else { "-Inf" }.to_string();
+    }
+    let decimals = printed.split_once('.').map_or(0, |(_, d)| d.len());
+    format!("{want:.decimals$}")
+}
+
+/// The methods that read a test's result (`statistic`, `df`, `p_values`, `effect_size`,
+/// `n_obs`, `estimates`, `ci`, `h0`, `h1` and `alternative`; open decision #94), through a
+/// script on the wages and on the sleep data. Each number is printed in full and compared with
+/// the figure the reference holds for the same case, within the closed-form class as `check`
+/// above compares it; the limits of `ci()` at the decimals it prints; the sentences and the
+/// word with what is written here. Each comparison is entered in the validation record under
+/// the method that gave the value.
+#[test]
+fn the_methods_of_a_result_give_the_figures_of_the_reference() {
+    let r = reference();
+    let list = |key: &str| -> String {
+        r[key]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| v.as_str().unwrap())
+            .collect::<Vec<_>>()
+            .join(", ")
+    };
+    let wages = "let w = dataset(wages).add(lwage = log(wage))\n".to_string();
+    let sleep = format!(
+        "let w = frame(a = [{}], b = [{}])\n",
+        list("sleep_a"),
+        list("sleep_b")
+    );
+    let case_of = |dataset: &str, name: &str| -> Json {
+        r[dataset]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["name"] == name)
+            .unwrap_or_else(|| panic!("no case {name}"))
+            .clone()
+    };
+    // The dataset, its frame, the call, the case of the reference, the effect size the call
+    // asks for, the title of `ci()`, the word of the alternative and the two sentences.
+    for (dataset, data, call, name, effect, title, alternative, h0, h1) in [
+        (
+            "wages",
+            &wages,
+            "w.t_test(lwage, group: female)",
+            "welch_female",
+            Some(("Hedges' g", "g")),
+            "ci · 95%",
+            "two_sided",
+            "the population means of lwage are equal in male and female",
+            "the population means of lwage differ between male and female",
+        ),
+        (
+            "wages",
+            &wages,
+            "w.t_test(lwage, group: union, equal_var: true, effect: d, level: 0.99)",
+            "pooled_union_99",
+            Some(("Cohen's d", "d")),
+            "ci · 99%",
+            "two_sided",
+            "the population means of lwage are equal in no and yes",
+            "the population means of lwage differ between no and yes",
+        ),
+        (
+            "sleep",
+            &sleep,
+            "w.t_test(a, b, paired: true)",
+            "paired",
+            None,
+            "ci · 95%",
+            "two_sided",
+            "the population mean of the paired differences a − b is 0",
+            "the population mean of the paired differences a − b is not 0",
+        ),
+        (
+            "sleep",
+            &sleep,
+            "w.t_test(a, b, paired: true, alternative: less)",
+            "paired_less",
+            None,
+            "ci · 95%",
+            "less",
+            "the population mean of the paired differences a − b is 0",
+            "the population mean of the paired differences a − b is less than 0",
+        ),
+    ] {
+        let case = case_of(dataset, name);
+        let mut script = format!(
+            "{data}let t = {call}\n\
+             print(to(t.statistic(), Str))\n\
+             print(to(t.df()[1], Str))\n\
+             print(to(t.p_values(), Str))\n\
+             print(to(t.effect_size(), Str))\n\
+             print(t.n_obs())\n\
+             print(t.alternative())\n\
+             print(t.h0())\n\
+             print(t.h1())\n\
+             let e = t.estimates()\n\
+             print(e.n_rows())\n\
+             let difference = e.where(!is_missing(statistic))\n"
+        );
+        for column in [
+            "estimate",
+            "std_error",
+            "statistic",
+            "df",
+            "p_value",
+            "ci_lower",
+            "ci_upper",
+        ] {
+            script.push_str(&format!("print(to(difference.max({column}), Str))\n"));
+        }
+        if effect.is_some() {
+            // The row of the effect size is the one with no statistic of its own.
+            script.push_str("let size = e.where(is_missing(statistic))\n");
+            for column in ["estimate", "ci_lower", "ci_upper"] {
+                script.push_str(&format!("print(to(size.max({column}), Str))\n"));
+            }
+        }
+        script.push_str("t.ci()\n");
+        let (exit, stdout, stderr) = go(&script);
+        assert_eq!(exit, 0, "{script}\n{stderr}");
+        let lines: Vec<&str> = stdout.lines().collect();
+        let figure = |key: &str| number(&case[key]);
+        let record = |method: &str| zeff_validation::check(method, "r/t_test.json", dataset);
+        let stored =
+            |method: &str| zeff_validation::check(method, zeff_validation::STORED, dataset);
+        let close = |method: &str, label: &str, line: &str, want: f64| {
+            record(method).close(
+                &format!("{name}: {label}"),
+                printed_number(line),
+                want,
+                1e-6,
+                1e-15,
+            );
+        };
+
+        close("statistic", "t", lines[0], figure("statistic"));
+        close("df", "df", lines[1], figure("df"));
+        close("p_values", "p", lines[2], figure("p_value"));
+        match effect {
+            Some((label, key)) => close("effect_size", label, lines[3], figure(key)),
+            // A paired test prints no effect size, and the method says so.
+            None => {
+                assert_eq!(lines[3], "NA", "{name}");
+                zeff_validation::check("effect_size", "r/t_test.json", "edge cases").edge(
+                    &format!("{call}.effect_size(), a test that prints no effect size"),
+                    "NA",
+                );
+            }
+        }
+        // The observations: both groups together, or the pairs.
+        let n = match case.get("n") {
+            Some(n) => n.as_u64().unwrap(),
+            None => case["n1"].as_u64().unwrap() + case["n2"].as_u64().unwrap(),
+        };
+        record("n_obs").same(&format!("{name}: n"), lines[4], n.to_string().as_str());
+        stored("alternative").same(&format!("{name}: the word"), lines[5], alternative);
+        stored("h0").same(&format!("{name}: the sentence"), lines[6], h0);
+        stored("h1").same(&format!("{name}: the sentence"), lines[7], h1);
+
+        // `estimates()`: a row for the difference, and one for the effect size where there is one.
+        assert_eq!(lines[8], if effect.is_some() { "2" } else { "1" }, "{name}");
+        for (line, label, key) in [
+            (9, "difference", "estimate"),
+            (10, "std error", "stderr"),
+            (11, "t", "statistic"),
+            (12, "df", "df"),
+            (13, "p", "p_value"),
+            (14, "ci lower", "ci_lower"),
+            (15, "ci upper", "ci_upper"),
+        ] {
+            close("estimates", label, lines[line], figure(key));
+        }
+        let mut next = 16;
+        if let Some((label, key)) = effect {
+            let limits = case[format!("{key}_ci")].as_array().unwrap();
+            close("estimates", label, lines[16], figure(key));
+            close(
+                "estimates",
+                &format!("{label}, ci lower"),
+                lines[17],
+                number(&limits[0]),
+            );
+            close(
+                "estimates",
+                &format!("{label}, ci upper"),
+                lines[18],
+                number(&limits[1]),
+            );
+            next = 19;
+        }
+
+        // `ci()`: the title with the level the test was made at, then a row for each interval,
+        // its two limits the last two words of the row.
+        assert_eq!(lines[next], title, "{name}");
+        let limits_of = |starts: &str| -> (String, String) {
+            let row = lines[next + 1..]
+                .iter()
+                .find(|l| l.trim_start().starts_with(starts))
+                .unwrap_or_else(|| panic!("{name}: no row {starts} in {stdout}"));
+            let mut words = row.split_whitespace().rev();
+            let upper = words.next().unwrap().to_string();
+            (words.next().unwrap().to_string(), upper)
+        };
+        let ci = |label: &str, got: &str, want: f64| {
+            record("ci").same(
+                &format!("{name}: {label}, at the decimals printed"),
+                got,
+                at_the_decimals_of(got, want).as_str(),
+            );
+        };
+        let (lower, upper) = limits_of("difference");
+        ci("lower", &lower, figure("ci_lower"));
+        ci("upper", &upper, figure("ci_upper"));
+        if let Some((label, key)) = effect {
+            let limits = case[format!("{key}_ci")].as_array().unwrap();
+            let (lower, upper) = limits_of(label);
+            ci(&format!("{label}, lower"), &lower, number(&limits[0]));
+            ci(&format!("{label}, upper"), &upper, number(&limits[1]));
+        }
+    }
+}
+
+/// What the methods do at their boundaries, each asserted and entered in the validation record
+/// as an edge case: a result that has not what is asked for, a term named where the result has
+/// no rows, another level than the test was made at, and a receiver that is no test's result.
+#[test]
+fn the_edge_cases_of_the_methods_of_a_result() {
+    let edge = |method: &str| {
+        // The sentences and the word are held by what the tests write out; the numbers by the
+        // reference file.
+        let reference = match method {
+            "h0" | "h1" | "alternative" => zeff_validation::STORED,
+            _ => "r/t_test.json",
+        };
+        zeff_validation::check(method, reference, "edge cases")
+    };
+    let prints = |script: &str, expected: &str| {
+        let (exit, stdout, stderr) = go(script);
+        assert_eq!(exit, 0, "{script}\n{stderr}");
+        assert_eq!(stdout, expected, "{script}\n{stderr}");
+    };
+    let refuses = |script: &str, code: &str, phrase: &str| {
+        let (exit, _, stderr) = go(script);
+        assert_eq!(exit, 1, "{script}\n{stderr}");
+        assert!(
+            stderr.contains(&format!("error[{code}]")),
+            "{script}\n{stderr}"
+        );
+        assert!(stderr.contains(phrase), "{script}\n{stderr}");
+    };
+
+    // A test of one sample prints no effect size: `NA`, and no row for it in `estimates()`.
+    let one = "let t = frame(x = [1.0, 2.0, 4.0, 3.5]).t_test(x, mu: 1)\n";
+    prints(&format!("{one}print(t.effect_size())\n"), "NA\n");
+    edge("effect_size").edge(
+        "frame(x = [1.0, 2.0, 4.0, 3.5]).t_test(x, mu: 1).effect_size(), a test of one sample",
+        "NA",
+    );
+    prints(&format!("{one}print(t.estimates().n_rows())\n"), "1\n");
+    edge("estimates").edge(
+        "frame(x = [1.0, 2.0, 4.0, 3.5]).t_test(x, mu: 1).estimates(), a test with no effect size",
+        "one row, of the difference",
+    );
+
+    // An exact test has no statistic, and a statistic that is no t, F or chi-squared has no
+    // degrees of freedom; a test with no estimate has no interval.
+    let exact = "let t = frame(a = [1, 0, 1, 0, 1, 1], b = [1, 0, 0, 1, 0, 0]).mcnemar_test(a, b, method: exact)\n";
+    prints(
+        &format!("{exact}print(t.statistic())\nprint(t.df())\n"),
+        "NA\nNA\n",
+    );
+    edge("statistic").edge(
+        "mcnemar_test(a, b, method: exact).statistic(), an exact test",
+        "NA",
+    );
+    edge("df").edge(
+        "mcnemar_test(a, b, method: exact).df(), an exact test",
+        "NA",
+    );
+    let shapiro = "let t = frame(x = [1.2, 3.4, 2.2, 2.9, 5.1, 4.4]).shapiro_test(x)\n";
+    prints(
+        &format!("{shapiro}print(t.df())\nprint(t.ci())\n"),
+        "NA\nNA\n",
+    );
+    edge("df").edge(
+        "shapiro_test(x).df(), a statistic with no degrees of freedom",
+        "NA",
+    );
+    edge("ci").edge("shapiro_test(x).ci(), a test with no estimate", "NA");
+
+    // The observations are the rows used: those with `NA` are left out, and under frequency
+    // weights a row counts as many times as its weight.
+    prints(
+        "let f = frame(x = [1.5, NA, 2.5, 4.0, 3.5, NA, 1.0], g = [0, 0, 0, 1, 1, 1, NA])\nprint(f.t_test(x, group: g).n_obs())\n",
+        "4\n",
+    );
+    edge("n_obs").edge(
+        "seven rows, three of them with NA in the variable or the group",
+        "4, the rows used",
+    );
+    prints(
+        "let w = frame(x = [1.0, 2.0, 4.0], f = [2, 1, 3])\nprint(w.t_test(x, mu: 1, weights: f, weight_type: frequency).n_obs())\n",
+        "6\n",
+    );
+    edge("n_obs").edge(
+        "three rows with frequency weights 2, 1 and 3",
+        "6, the sum of the weights",
+    );
+
+    // A term named, where the result of a t-test has no rows to name.
+    let two = "let t = frame(x = [1.5, 2.5, 2.0, 4.0, 3.5, 5.0], g = [0, 0, 0, 1, 1, 1]).t_test(x, group: g)\n";
+    for method in ["statistic", "df", "p_values", "effect_size", "ci"] {
+        refuses(
+            &format!("{two}t.{method}(x)\n"),
+            "Z0414",
+            "`x` names a term, but a test's result has no terms",
+        );
+        edge(method).edge(
+            &format!("t_test(x, group: g).{method}(x), a term named on a result with no rows"),
+            "refused, Z0414: a test's result has no terms",
+        );
+    }
+    refuses(
+        &format!("{two}t.estimates(x)\n"),
+        "Z0407",
+        "`estimates` takes 0 arguments, but more were given",
+    );
+    edge("estimates").edge(
+        "t_test(x, group: g).estimates(x), a term named",
+        "refused, Z0407: `estimates` takes 0 arguments",
+    );
+
+    // The intervals of a test are those it was made at.
+    refuses(
+        &format!("{two}t.ci(level: 0.9)\n"),
+        "Z0401",
+        "`ci` of a test's result gives the intervals the test was made at, 95%, not at 90%",
+    );
+    edge("ci").edge(
+        "t_test(x, group: g).ci(level: 0.9), another level than the test was made at",
+        "refused, Z0401: the intervals the test was made at, 95%, not at 90%",
+    );
+
+    // A regression is no test's result: its values are read by term.
+    let fit = "let m = frame(x = [1, 2, 3, 4, 5], y = [1.1, 1.9, 3.2, 3.9, 5.3]).reg(y ~ x)\n";
+    for method in ["statistic", "df", "effect_size", "h0", "h1", "alternative"] {
+        refuses(
+            &format!("{fit}m.{method}()\n"),
+            "Z0401",
+            &format!("`{method}` cannot be called on a RegFit"),
+        );
+        edge(method).edge(
+            &format!("reg(y ~ x).{method}(), a regression"),
+            &format!("refused, Z0401: `{method}` cannot be called on a RegFit"),
+        );
+    }
+    // A test of a regression's coefficients prints no hypotheses in words.
+    prints(
+        &format!("{fit}let t = m.test(x == 0)\nprint(t.h0())\nprint(t.h1())\n"),
+        "NA\nNA\n",
+    );
+    for method in ["h0", "h1"] {
+        edge(method).edge(
+            &format!("reg(y ~ x).test(x == 0).{method}(), a result that prints no hypotheses"),
+            "NA",
+        );
+    }
+}
+
 // ----- two properties -----
 
 fn property_cases(usual: u32) -> u32 {

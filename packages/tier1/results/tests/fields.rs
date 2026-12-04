@@ -64,6 +64,18 @@ fn method(body: Body, test: &Rc<TestResult>) -> Value {
     )
 }
 
+/// Enters an edge case of `method`, which the test has just asserted, in the validation
+/// record: the case in a few words, and what the method does with it. This file reads no
+/// reference file of its own: the numbers of these methods are held by the regression
+/// reference, and the sentences and the word by what the tests write out.
+fn edge(method: &str, case: &str, outcome: &str) {
+    let reference = match method {
+        "h0" | "h1" | "alternative" => zeff_validation::STORED,
+        _ => "r/regression.json",
+    };
+    zeff_validation::check(method, reference, "edge cases").edge(case, outcome);
+}
+
 /// A Welch t test with everything a result can carry.
 fn welch() -> Rc<TestResult> {
     Rc::new(TestResult {
@@ -201,11 +213,31 @@ fn the_methods_read_a_hand_built_result() {
     assert_eq!(method(h0, &f), Value::Na);
     assert_eq!(method(h1, &f), Value::Na);
     assert_eq!(method(alternative, &f), Value::Str("two_sided".to_string()));
+    edge(
+        "effect_size",
+        "a test of a restriction, which has no effect size",
+        "NA",
+    );
+    for hypothesis in ["h0", "h1"] {
+        edge(
+            hypothesis,
+            "a test of a restriction, which prints no hypotheses",
+            "NA",
+        );
+    }
+    edge(
+        "alternative",
+        "a test of a restriction, which prints no hypotheses",
+        "two_sided, the alternative its p-value is of",
+    );
 
     let e = exact();
     assert_eq!(method(statistic, &e), Value::Na);
     assert_eq!(method(df, &e), Value::Na);
     assert_eq!(method(effect_size, &e), Value::Na);
+    for figure in ["statistic", "df"] {
+        edge(figure, "an exact test, which has no statistic", "NA");
+    }
     assert_eq!(method(alternative, &e), Value::Str("greater".to_string()));
     assert!(matches!(method(h1, &e), Value::Str(s) if s.starts_with("the odds of")));
 }
@@ -239,6 +271,16 @@ fn estimates_has_the_df_columns_and_the_effect_row() {
     assert_eq!(rows, 1, "no effect size, no row");
     let (_, rows) = shape(method(estimates, &exact()));
     assert_eq!(rows, 1);
+    edge(
+        "estimates",
+        "a test's result with an estimate and an effect size",
+        "a frame of two rows: the estimate, and the effect size",
+    );
+    edge(
+        "estimates",
+        "a test's result with no effect size",
+        "a frame of one row; the effect size has no row",
+    );
     // A fit's frame has the same shape, its `df` the residual degrees of freedom.
     let fit = fit_with(&table_of("wages"), "log(wage) ~ educ", &Options::default());
     let (columns, rows) = shape(call(
@@ -270,11 +312,23 @@ fn a_fit_and_a_number_are_refused() {
             format!("`{name}` is a method of a test's result, but this is a RegFit")
         );
         assert!(d.help.iter().any(|h| h.contains("`coef`")), "{name}");
+        edge(
+            name,
+            "called on a regression fit",
+            &format!(
+                "refused, Z0401: `{name}` is a method of a test's result, but this is a RegFit"
+            ),
+        );
     }
     let failed = try_call(statistic, Value::Int(1)).expect_err("a number");
     assert_eq!(
         failed.message,
         "`statistic` is a method of a test's result, but this is an Int"
+    );
+    edge(
+        "statistic",
+        "called on a number",
+        "refused: `statistic` is a method of a test's result, but this is an Int",
     );
 }
 
@@ -386,6 +440,23 @@ fn a_result_of_several_rows_gives_each_row_its_estimate_and_its_interval() {
         );
         assert_eq!(method(effect_size, &result), Value::Na);
     }
+    edge(
+        "estimates",
+        "a result of several rows that each rest on an estimate",
+        "a row for each, with its standard error, and NA for the interval where the method gives none",
+    );
+    edge(
+        "ci",
+        "a test's result of several rows whose method gives no interval",
+        "NA",
+    );
+    for figure in ["statistic", "df"] {
+        edge(
+            figure,
+            "a result of several rows, with no row named",
+            "that of the test of the whole",
+        );
+    }
     // Another level is refused, with the help that fits the test.
     let at_90 = |test: &Rc<TestResult>| {
         try_with(
@@ -414,8 +485,18 @@ fn a_result_of_several_rows_gives_each_row_its_estimate_and_its_interval() {
         failed.help,
         ["run the test with `level:` for intervals at another level"]
     );
+    edge(
+        "ci",
+        "a test's result made at 95%, asked for its intervals at 90%",
+        "refused, Z0401: `ci` of a test's result gives the intervals the test was made at, 95%, not at 90%",
+    );
     // Where there is no interval to give, the answer is NA whatever the level.
     assert_eq!(at_90(&comparisons(false)).unwrap(), Value::Na);
+    edge(
+        "ci",
+        "a test's result with no interval, asked for one at another level",
+        "NA, whatever the level",
+    );
 }
 
 fn printed(script: &str) -> String {
@@ -451,4 +532,19 @@ fn every_method_through_the_engine() {
         all.push_str(&format!("> {script}{}\n", printed(script)));
     }
     insta::assert_snapshot!("fields", all);
+    // The sentences of the hypotheses and the word of the alternative are no other program's:
+    // they are held by the output stored above, on tests of the shipped wages.
+    let stored = |method: &str| zeff_validation::check(method, zeff_validation::STORED, "wages");
+    stored("h0").agreed(
+        "the null hypothesis of a t test of two groups and of a chi-squared test, and the NA of a test of a restriction, as printed",
+        3,
+    );
+    stored("h1").agreed(
+        "the alternative hypothesis of a t test of two groups, two-sided and one-sided, of a chi-squared test and of a Kruskal-Wallis test, as printed",
+        4,
+    );
+    stored("alternative").agreed(
+        "the word of a t test, two-sided and one-sided, of a chi-squared test and of a test of a restriction, as printed",
+        4,
+    );
 }

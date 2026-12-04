@@ -692,6 +692,10 @@ fn f_below_one_gives_a_negative_estimate_that_is_printed_with_a_note() {
     ));
     assert_eq!(exit, 0, "{stderr}");
     assert!(stdout.starts_with("-0."), "{stdout}");
+    zeff_validation::check("effect_size", "r/anova.json", "edge cases").edge(
+        "F below 1, `anova(x, group: g, effect: epsilon).effect_size()`",
+        "the negative figure as it is printed, not 0",
+    );
     // A word that is not a measure is refused before anything runs.
     let (exit, _, stderr) = go(&format!("{low}low.anova(x, group: g, effect: cohen)\n"));
     assert_eq!(exit, 1);
@@ -725,6 +729,101 @@ fn two_groups_give_the_measures_of_the_pooled_t() {
             (epsilon - (f - 1.0) / (f + 13.0)).abs() < 1e-12,
             "{epsilon}"
         );
+    }
+}
+
+/// The methods that read the result, through a script on two series of the reference:
+/// `effect_size()` under each `effect:`, then `statistic()`, `df()`, `p_values()` and
+/// `n_obs()`, in Welch's form and in the classical one. Each number is printed in full and
+/// compared with R's figure within the relative 1e-9 of this file, and entered in the
+/// validation record under the method that gave it.
+#[test]
+fn the_methods_of_a_result_give_the_figures_of_the_reference() {
+    let r = reference();
+    let cases = r["anova"].as_array().unwrap();
+    // Five groups of unequal variances, and four groups far apart: neither has an `NA`.
+    for i in [3, 11] {
+        let case = &cases[i];
+        let list = |key: &str| -> String {
+            case[key]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|v| v.as_str().unwrap())
+                .collect::<Vec<_>>()
+                .join(", ")
+        };
+        let forms = [
+            (
+                "Welch",
+                "",
+                ["welch_f", "welch_df1", "welch_df2", "welch_p"],
+            ),
+            (
+                "classical",
+                ", equal_var: true",
+                ["f", "df1", "df2", "p_value"],
+            ),
+        ];
+        let measures = [
+            ("eta", "eta_squared"),
+            ("omega", "omega_squared"),
+            ("epsilon", "epsilon_squared"),
+        ];
+        let mut script = format!("let d = frame(x = [{}], g = [{}])\n", list("x"), list("g"));
+        for (_, options, _) in forms {
+            for (word, _) in measures {
+                script.push_str(&format!(
+                    "print(to(d.anova(x, group: g{options}, effect: {word}).effect_size(), Str))\n"
+                ));
+            }
+            script.push_str(&format!(
+                "let a = d.anova(x, group: g{options})\nprint(to(a.statistic(), Str))\nprint(to(a.df()[1], Str))\nprint(to(a.df()[2], Str))\nprint(to(a.p_values(), Str))\nprint(a.n_obs())\n"
+            ));
+        }
+        let (exit, stdout, stderr) = go(&script);
+        assert_eq!(exit, 0, "{script}\n{stderr}");
+        let lines: Vec<&str> = stdout.lines().collect();
+        assert_eq!(lines.len(), 16, "{stdout}");
+        let close = |method: &str, what: &str, line: &str, key: &str| {
+            zeff_validation::check(method, "r/anova.json", DATA[i]).close(
+                what,
+                line.parse().unwrap(),
+                number(&case[key]).unwrap(),
+                1e-9,
+                0.0,
+            );
+        };
+        for (k, (form, _, keys)) in forms.iter().enumerate() {
+            let at = 8 * k;
+            for (j, (word, key)) in measures.iter().enumerate() {
+                close(
+                    "effect_size",
+                    &format!("anova, {form}: {word} squared"),
+                    lines[at + j],
+                    key,
+                );
+            }
+            close(
+                "statistic",
+                &format!("anova, {form}: F"),
+                lines[at + 3],
+                keys[0],
+            );
+            close("df", &format!("anova, {form}: df1"), lines[at + 4], keys[1]);
+            close("df", &format!("anova, {form}: df2"), lines[at + 5], keys[2]);
+            close(
+                "p_values",
+                &format!("anova, {form}: p"),
+                lines[at + 6],
+                keys[3],
+            );
+            zeff_validation::check("n_obs", "r/anova.json", DATA[i]).same(
+                &format!("anova, {form}: n"),
+                lines[at + 7],
+                case["n"].to_string().as_str(),
+            );
+        }
     }
 }
 

@@ -112,9 +112,18 @@ fn table_of(name: &str) -> Table {
     }
 }
 
+/// The reference file of the designs: R's `model.matrix`.
+const REFERENCE: &str = "r/design.json";
+
 fn reference() -> Json {
-    let text = std::fs::read_to_string(root().join("tests/reference/r/design.json")).unwrap();
+    let text = std::fs::read_to_string(root().join("tests/reference").join(REFERENCE)).unwrap();
     serde_json::from_str(&text).unwrap()
+}
+
+/// Enters an edge case of `function`, which the test has just asserted, in the validation
+/// record: the case in a few words, and what building the design does with it.
+fn edge(function: &str, case: &str, outcome: &str) {
+    zeff_validation::check(function, REFERENCE, "edge cases").edge(case, outcome);
 }
 
 fn number(value: &Json) -> f64 {
@@ -183,20 +192,42 @@ fn shape(design: &Design, messages: &[String]) -> String {
 fn designs_agree_with_r() {
     let json = reference();
     for (name, case) in json["cases"].as_object().unwrap() {
-        let table = table_of(case["data"].as_str().unwrap());
+        let data = case["data"].as_str().unwrap();
+        let table = table_of(data);
         let text = case["formula"].as_str().unwrap();
         let (design, _) = build(&table, text, &[]).unwrap_or_else(|e| panic!("{name}: {e}"));
+        // The validation record, on the case's data. This is the matrix `reg` fits on and
+        // `design` gives back as a frame, so the columns and their cells are entered under
+        // both; where the formula calls `interact`, the set of columns and the cells of the
+        // interactions under it too. The rows used are `reg`'s count. What is measured and
+        // not identical (a polynomial contrast, a sum the test takes in its own order) is
+        // entered under `reg` alone, whose class has a tolerance: `design` and `interact`
+        // are of the exact class.
+        let of_reg = zeff_validation::check("reg", REFERENCE, data);
+        let of_design = zeff_validation::check("design", REFERENCE, data);
+        let of_interact = text
+            .contains("interact(")
+            .then(|| zeff_validation::check("interact", REFERENCE, data));
         let rows_used = case["rows_used"]
             .as_u64()
             .or_else(|| case["rows_used"].as_str().and_then(|s| s.parse().ok()))
             .unwrap_or_else(|| panic!("{name}: rows_used {}", case["rows_used"]));
-        assert_eq!(design.n() as u64, rows_used, "{name}: the rows used");
+        of_reg.same(
+            &format!("{name}: the rows used"),
+            &(design.n() as u64),
+            &rows_used,
+        );
         let expected = case["columns"].as_object().unwrap();
         let mut zeff_names = design.names.clone();
         zeff_names.sort();
         let mut r_names: Vec<String> = expected.keys().cloned().collect();
         r_names.sort();
-        assert_eq!(zeff_names, r_names, "{name}: the columns");
+        for record in [Some(&of_reg), Some(&of_design), of_interact.as_ref()]
+            .into_iter()
+            .flatten()
+        {
+            record.same(&format!("{name}: the columns"), &zeff_names, &r_names);
+        }
         let matrix = design.matrix();
         for (j, column) in design.names.iter().enumerate() {
             let values = matrix.column(j);
@@ -215,34 +246,74 @@ fn designs_agree_with_r() {
             } else {
                 0.0
             };
+            let mut identical = 0;
             for (i, v) in wanted["first_20"].as_array().unwrap().iter().enumerate() {
                 let r = number(v);
                 let z = values[i];
-                let close = if tolerance == 0.0 {
-                    z == r
+                if tolerance == 0.0 {
+                    assert!(
+                        z == r,
+                        "{name}: column {column}, row {}: Zeff {z:e}, R {r:e}",
+                        i + 1
+                    );
+                    identical += 1;
                 } else {
-                    (z - r).abs() <= tolerance * r.abs().max(1.0)
-                };
-                assert!(
-                    close,
-                    "{name}: column {column}, row {}: Zeff {z:e}, R {r:e}",
-                    i + 1
-                );
+                    held(
+                        &of_reg,
+                        &format!("{name}: column {column}, row {}", i + 1),
+                        z,
+                        r,
+                        tolerance,
+                    );
+                }
+            }
+            if identical > 0 {
+                let what = format!("{name}: column {column}: its first rows, cell for cell");
+                of_reg.agreed(&what, identical);
+                of_design.agreed(&what, identical);
+                // Of the columns of a formula with `interact`, the interactions are its work.
+                if let Some(record) = of_interact.as_ref().filter(|_| column.contains(':')) {
+                    record.agreed(&what, identical);
+                }
             }
             let sum: f64 = values.iter().sum();
             let r_sum = number(&wanted["sum"]);
-            assert!(
-                (sum - r_sum).abs() <= 1e-11 * r_sum.abs().max(1.0),
-                "{name}: column {column}: sum {sum:e}, R {r_sum:e}"
+            held(
+                &of_reg,
+                &format!("{name}: column {column}: its sum"),
+                sum,
+                r_sum,
+                1e-11,
             );
             let squares: f64 = values.iter().map(|v| v * v).sum();
             let r_squares = number(&wanted["sum_squares"]);
-            assert!(
-                (squares - r_squares).abs() <= 1e-11 * r_squares.abs().max(1.0),
-                "{name}: column {column}: sum of squares {squares:e}, R {r_squares:e}"
+            held(
+                &of_reg,
+                &format!("{name}: column {column}: its sum of squares"),
+                squares,
+                r_squares,
+                1e-11,
             );
         }
     }
+}
+
+/// Holds a figure of the engine to R's within `tolerance · max(|theirs|, 1)`, as this file
+/// always has, and enters it in the validation record under `record`: relative for a
+/// reference of one or more in size and absolute below one, never both at once. Neither
+/// figure may be missing or infinite, which the comparison never let through.
+#[track_caller]
+fn held(record: &zeff_validation::Check, what: &str, ours: f64, theirs: f64, tolerance: f64) {
+    assert!(
+        ours.is_finite() && theirs.is_finite(),
+        "{what}: Zeff {ours:e}, R {theirs:e}"
+    );
+    let (relative, absolute) = if theirs.abs() >= 1.0 {
+        (tolerance, 0.0)
+    } else {
+        (0.0, tolerance)
+    };
+    record.close(what, ours, theirs, relative, absolute);
 }
 
 #[test]
@@ -279,12 +350,22 @@ fn the_polynomial_contrasts_are_orthonormal_and_r_shaped() {
         .map(|row| row.as_array().unwrap().iter().map(number).collect())
         .collect();
     let p = orthonormal_polynomials(4);
+    // The coding of `category(x, contrast: poly)` in the matrix `reg` fits on: entered in the
+    // validation record under `reg`, the case named as R names it.
+    let record = zeff_validation::check("reg", "r/types.json", "contr.poly of four levels");
     for (level, row) in r.iter().enumerate() {
         for (degree, value) in row.iter().enumerate() {
             assert!(
                 (p[degree][level] - value).abs() < 2e-15,
                 "level {level}, degree {degree}: {} against R's {value}",
                 p[degree][level]
+            );
+            record.close(
+                &format!("level {}, degree {}", level + 1, degree + 1),
+                p[degree][level],
+                *value,
+                0.0,
+                2e-15,
             );
         }
     }
@@ -634,6 +715,16 @@ fn weights_exactly_1e150_apart_are_accepted() {
         refused.contains("Z0224") && refused.contains("too far apart"),
         "{refused}"
     );
+    edge(
+        "reg",
+        "sampling weights whose largest is 1e150 times the smallest",
+        "accepted",
+    );
+    edge(
+        "reg",
+        "sampling weights whose largest is 2e150 times the smallest",
+        "refused, Z0224: the weights are too far apart",
+    );
 }
 
 /// The levels kept for `predict` list every category variable of the design, each once.
@@ -732,6 +823,11 @@ fn interact_refuses_an_order_below_two_at_the_design() {
     assert!(
         refused.contains("Z0401") && refused.contains("order from 2"),
         "{refused}"
+    );
+    edge(
+        "interact",
+        "y ~ interact([a, b, c], order: 1)",
+        "refused when the design is built, Z0401: an order from 2 to the number of variables",
     );
 }
 
@@ -841,6 +937,16 @@ fn messages_list_ten_rows_and_count_the_rest() {
             "Z0224",
         );
     }
+    edge(
+        "reg",
+        "an infinite value, or a product of two regressors that overflows, in ten rows and in eleven",
+        "refused, Z0223: ten rows are listed in full, and of eleven the first ten and one more counted",
+    );
+    edge(
+        "reg",
+        "a negative frequency weight in ten rows and in eleven",
+        "refused, Z0224: ten rows are listed in full, and of eleven the first ten and one more counted",
+    );
 }
 
 /// The terms of a design name their columns, and the sum coding of the factorial `anova` is
@@ -954,4 +1060,99 @@ fn the_terms_name_their_columns_and_the_sum_coding_follows_the_rows_used() {
     let (design, _) = build(&one, "y ~ g", &[]).unwrap();
     let (_, single) = design.sum_coded();
     assert_eq!(single, vec!["g".to_string()]);
+}
+
+// ----- the boundaries of a design (release 0.10.0, the validation record) -----
+
+/// The plain boundaries of a design, which the two snapshots above hold among everything else
+/// they print: a category of one level, a level no row holds, an outcome missing in every
+/// row, an infinite value, and `interact` of one variable or beyond its variables. Each is
+/// asserted here explicitly (the columns and the note, or the code and the phrase) and entered
+/// in the validation record as an edge case of the function it is a boundary of.
+#[test]
+fn the_plain_boundaries_of_a_design() {
+    // A category of one level adds no column, and a note says so.
+    let one_level = table(vec![
+        ("y", floats(&[Some(1.0), Some(2.0), Some(3.0)])),
+        ("g", categories(&["only"], &[Some(0), Some(0), Some(0)])),
+    ]);
+    let (design, _) = build(&one_level, "y ~ g", &[]).unwrap();
+    assert_eq!(design.names, ["(intercept)"]);
+    assert_eq!(
+        design.notes,
+        ["`g` has one level, \"only\", and adds no column"]
+    );
+    for function in ["reg", "design"] {
+        edge(
+            function,
+            "y ~ g, where the category g has one level",
+            "the intercept alone, with the note that `g` has one level and adds no column",
+        );
+    }
+
+    // A level no row holds keeps its column, which is nought in every row.
+    let empty_level = table(vec![
+        ("y", floats(&[Some(1.0), Some(2.0), Some(3.0)])),
+        (
+            "g",
+            categories(&["a", "b", "c"], &[Some(0), Some(2), Some(0)]),
+        ),
+    ]);
+    let (design, _) = build(&empty_level, "y ~ g", &[]).unwrap();
+    assert_eq!(design.names, ["(intercept)", "g=b", "g=c"]);
+    let matrix = design.matrix();
+    assert_eq!(matrix.column(1), [0.0, 0.0, 0.0]);
+    assert_eq!(matrix.column(2), [0.0, 1.0, 0.0]);
+    for function in ["reg", "design"] {
+        edge(
+            function,
+            "y ~ g, where no row holds the level b of the category g",
+            "the level keeps its column, nought in every row",
+        );
+    }
+
+    // An outcome missing in every row leaves a design of no rows, each row counted.
+    let all_na = table(vec![
+        ("y", floats(&[None, None])),
+        ("x", floats(&[Some(1.0), Some(2.0)])),
+    ]);
+    let (design, _) = build(&all_na, "y ~ x", &[]).unwrap();
+    assert_eq!((design.n(), design.dropped), (0, 2));
+    assert_eq!(design.dropped_in, [("y".to_string(), 2)]);
+    edge(
+        "reg",
+        "y ~ x, where the outcome is NA in every row",
+        "a design of no rows; both rows are counted as dropped for NA in y",
+    );
+
+    // An infinite value is refused, with its row.
+    let refused = build(&dataset("infinities"), "finite ~ plus", &[])
+        .err()
+        .expect("refused");
+    assert!(
+        refused.contains("error[Z0223]: `plus` holds an infinite value in row 2"),
+        "{refused}"
+    );
+    edge(
+        "reg",
+        "finite ~ plus on infinities.csv, where a regressor is infinite in one row",
+        "refused, Z0223: `plus` holds an infinite value in row 2",
+    );
+
+    // `interact` of one variable, and at an order beyond its variables.
+    let large = dataset("wages_large");
+    for (formula, has) in [
+        ("wage ~ interact([educ], order: 2)", "1 and order 2"),
+        ("wage ~ interact([educ, hours], order: 3)", "2 and order 3"),
+    ] {
+        let refused = build(&large, formula, &[]).err().expect("refused");
+        let said = format!(
+            "`interact` takes two or more variables and an order from 2 to their number; this has {has}"
+        );
+        assert!(
+            refused.contains(&format!("error[Z0401]: {said}")),
+            "{refused}"
+        );
+        edge("interact", formula, &format!("refused, Z0401: {said}"));
+    }
 }

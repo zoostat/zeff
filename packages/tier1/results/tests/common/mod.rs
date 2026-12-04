@@ -175,3 +175,37 @@ pub fn text(value: &Json) -> &str {
 pub fn close(a: f64, b: f64, relative: f64, absolute: f64) -> bool {
     (a - b).abs() <= relative * a.abs().max(b.abs()) + absolute
 }
+
+/// The two entries a comparison of a result method has in the validation record when the
+/// receiver is a regression, since it is evidence for two functions: the method, and `reg`,
+/// whose fit the method reads. `reference` is the file under `tests/reference/` and `dataset`
+/// the data the fit was made on.
+pub fn method_and_reg(method: &str, reference: &str, dataset: &str) -> [zeff_validation::Check; 2] {
+    [
+        zeff_validation::check(method, reference, dataset),
+        zeff_validation::check("reg", reference, dataset),
+    ]
+}
+
+/// Holds a figure of the engine to the reference's and enters it in the validation record
+/// under each of `records`, within `relative · |theirs| + absolute`: what `close` allows, or a
+/// hair less where the engine's figure is the larger of the two. `close` never held a missing
+/// or an infinite figure to another, and the recorder would hold two of a kind to agree, so
+/// both are first required to be numbers: nothing passes here that did not pass before.
+#[track_caller]
+pub fn held(
+    records: &[zeff_validation::Check],
+    what: &str,
+    ours: f64,
+    theirs: f64,
+    relative: f64,
+    absolute: f64,
+) {
+    assert!(
+        ours.is_finite() && theirs.is_finite(),
+        "{what}: {ours} against {theirs}"
+    );
+    for record in records {
+        record.close(what, ours, theirs, relative, absolute);
+    }
+}

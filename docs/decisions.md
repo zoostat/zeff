@@ -9343,3 +9343,17 @@ Both were found while functions were being written in Zeff, recorded in the regi
 **What is left of the 23.** `event`, `curve` and `confusion` are compared on one dataset; `event` has no asserted edge case; `interact` and `design` are held by stored outputs and by the fit they come from, and by no reference; `plot of a causal graph` waits for the plots. These are step 46b2.
 
 **Reason.** Engine and Project Specification, section 13; the planning of release 0.10.0, ruling 6; the checklist, block J.
+
+## 4 December 2026: release 0.10.0, step 46c — `results` and `publish` in the validation record
+
+**What was done.** The tests of the result interface (`packages/tier1/results/tests/`) and of `publish` say what they compare, and the tests of `stats` gained two tests that call each method of a test's result in a script, print its value in full with `to(x, Str)` and hold it to the reference file (`t_test.rs` and `anova.rs`). Two helpers of the session did them; every test was run. A comparison of a fit is entered under the method the test calls and under the function that fits. Complete: `summary of a result`, `estimates`, `std_errors`, `p_values`, `ci`, `n_obs`, `statistic`, `df`, `effect_size`, `h0`, `h1`, `alternative`, `coef`, `vcov`, `fit_measures`, `predict`, `residuals`, `fitted`, `test`, `compare`, `derive`, `export`, `cite`, `report`; and `interact` and `design`, from `results/tests/design.rs`, which holds the model matrix, its term names and its coding of categories to R's `model.matrix`. Small tests were added that assert the code and the words of a refusal where only a stored output held them, and one for the boundaries of `fit_measures`.
+
+**A stored output as a reference.** The recorder has a fourth reference name that is no file, `STORED`: "the output stored with the test, read when it was stored". It is for an output whose every character matters and that no other program writes: the layout of a table of `report`, a citation, an exported file, the words of `h0` and `h1`. It says that the output has not changed since a person read it, which is what section 13 asks of the exact class for such outputs ("the same scene for the same data", of a plot); it is not used for a number a reference file can check, and a function whose class allows a deviation still owes one measured against a file, so that a stored output cannot stand in for a comparison.
+
+**Left out of the record.** Tests of the engine against itself and of properties; R's figures typed into a test of `margins`; the polynomial-contrast cells of a model matrix, which agree with R to 3.6e-13 and not bit for bit, and so are entered under `reg` alone.
+
+**What is left.** `margins` is compared on wages alone; it joins step 46b2.
+
+**Noticed, not mended.** Five small matters the helpers met, listed in `docs/progress.md` for the reading of step 49: an empty row of `report` for `r_squared_within` on a fit with no fixed effect; `alternative()` of `shapiro_test`; the log-likelihood of a perfect fit; a message no script reaches; and the class the catalogue gives the methods that read a figure.
+
+**Reason.** Engine and Project Specification, section 13; the checklist of 0.10.0, block J.

@@ -19,6 +19,7 @@ zeff-numeric.workspace = true
 zeff-registry.workspace = true
 
 [dev-dependencies]
+zeff-validation.workspace = true
 zeff-data.workspace = true
 zeff-datasets.workspace = true
 zeff-regress.workspace = true

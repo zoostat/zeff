@@ -58,6 +58,9 @@ fn the_numbers_are_the_fits_rounded_as_r_gives_them() {
     assert_eq!(headings, ["", "(1)  ", "(2)  "]);
     let terms: Vec<&str> = a["terms"].as_array().unwrap().iter().map(text).collect();
     assert_eq!(t.rows.len(), 2 * terms.len() + 5);
+    // For the validation record: every cell below is R's figure, rounded as the table rounds,
+    // and is entered as it is asserted.
+    let record = zeff_validation::check("report", "r/regression.json", "wages");
     for (i, term) in terms.iter().enumerate() {
         let (estimates, errors) = (&t.rows[2 * i], &t.rows[2 * i + 1]);
         assert_eq!(estimates[0], *term);
@@ -71,11 +74,24 @@ fn the_numbers_are_the_fits_rounded_as_r_gives_them() {
                 "{term} ({})",
                 k + 1
             );
+            record.same(
+                &format!(
+                    "({}) {term}: the estimate at three decimals, with its stars",
+                    k + 1
+                ),
+                &estimates[k + 1],
+                &format!("{}{star:<3}", fixed(number(&column["estimate"]), 3)),
+            );
             assert_eq!(
                 errors[k + 1],
                 format!("({})  ", fixed(number(&column["std_error"]), 3)),
                 "{term} ({})",
                 k + 1
+            );
+            record.same(
+                &format!("({}) {term}: the standard error at three decimals", k + 1),
+                &errors[k + 1],
+                &format!("({})  ", fixed(number(&column["std_error"]), 3)),
             );
         }
     }
@@ -92,6 +108,22 @@ fn the_numbers_are_the_fits_rounded_as_r_gives_them() {
         );
         assert_eq!(t.rows[base + 3][k + 1], fixed(number(&case["aic"]), 1));
         assert_eq!(t.rows[base + 4][k + 1], fixed(number(&case["bic"]), 1));
+        for (row, what, want) in [
+            (1, "N", count(number(&case["nobs"]) as u64)),
+            (
+                2,
+                "R² at three decimals",
+                fixed(number(&case["r_squared"]), 3),
+            ),
+            (3, "AIC at one decimal", fixed(number(&case["aic"]), 1)),
+            (4, "BIC at one decimal", fixed(number(&case["bic"]), 1)),
+        ] {
+            record.same(
+                &format!("({}) {what}", k + 1),
+                &t.rows[base + row][k + 1],
+                &want,
+            );
+        }
     }
     assert_eq!(
         t.after,
@@ -118,6 +150,11 @@ fn the_stars_and_the_standard_error_labels() {
         se_label("clustered by worker (3,911 clusters, CR1)"),
         "cluster worker"
     );
+    // The thresholds are strict: a p-value that sits on one has the stars of the side above.
+    let edge = zeff_validation::check("report", zeff_validation::STORED, "edge cases");
+    edge.edge("a p-value of exactly 0.05", "no star");
+    edge.edge("a p-value of exactly 0.01", "one star");
+    edge.edge("a p-value of exactly 0.001", "two stars");
 }
 
 // ----- the printed layout and every message, through the engine -----
@@ -166,6 +203,82 @@ fn the_layout_of_section_10_2_every_option_and_every_message() {
         printed(small, &[("data/small.csv", SMALL.as_bytes())])
     ));
     insta::assert_snapshot!("report", all);
+    // For the validation record: the stored output holds every character of these tables.
+    let stored = zeff_validation::check(
+        "report",
+        zeff_validation::STORED,
+        "three regressions of wages",
+    );
+    stored.agreed(
+        "the table as printed: the layout of section 10.2, then with `stats:`, `digits:` and `title:`, without stars and with `labels:`, and with no statistic at no decimals",
+        4,
+    );
+    stored
+        .on("three regressions of wages, one with a collinear term and two with weights")
+        .agreed(
+            "the table as printed, a dropped term and a term a model lacks left blank",
+            1,
+        );
+    stored
+        .on("two regressions of a file of twelve rows")
+        .agreed(
+            "the table as printed, with a fit's warning and its dropped term in the footer",
+            1,
+        );
+}
+
+/// The plain boundaries, each asserted by its code and its reason and entered in the validation
+/// record as an edge case: the stored output above holds their every word, and a reader of the
+/// record needs them said.
+#[test]
+fn the_boundaries_say_their_code_and_their_reason() {
+    let edge = zeff_validation::check("report", zeff_validation::STORED, "edge cases");
+    // A statistic that no fit of the table has keeps its row, and the cell is left blank.
+    let script = format!("{M}report([m1], stats: [r_squared_within])\n");
+    let outcome = run_with(&[], &script);
+    assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
+    let stdout = &outcome.output.stdout;
+    assert!(
+        stdout.lines().any(|line| line.trim_end() == "  R² within"),
+        "{stdout}"
+    );
+    edge.edge(
+        "report([m1], stats: [r_squared_within]), a fit with no fixed effect",
+        "the row `R² within` is printed and its cell left blank",
+    );
+    for (call, code, phrase) in [
+        ("report([])", "Z0406", "`report` needs at least one fit"),
+        (
+            "report([m1, m1.test(educ == 0)])",
+            "Z0401",
+            "`report` sets regressions side by side, but the second fit is a TestResult",
+        ),
+        (
+            "report([m1], stats: [n])",
+            "Z0402",
+            "`n` is not one of the allowed words",
+        ),
+        (
+            "report([m1], digits: 11)",
+            "Z0401",
+            "`digits:` is a whole number from 0 to 10, but this is 11",
+        ),
+        (
+            "report([m1]).export(\"output/table.csv\")",
+            "Z0716",
+            "`output/table.csv` has an extension Zeff does not write",
+        ),
+    ] {
+        let outcome = run_with(&[], &format!("{M}{call}\n"));
+        let stderr = &outcome.output.stderr;
+        assert_eq!(outcome.exit_code, 1, "{call}\n{stderr}");
+        assert!(
+            stderr.contains(&format!("error[{code}]")),
+            "{call}\n{stderr}"
+        );
+        assert!(stderr.contains(phrase), "{call}\n{stderr}");
+        edge.edge(call, &format!("refused, {code}: {phrase}"));
+    }
 }
 
 // ----- a column that cannot be read against the one before it (open decision #188) -----
@@ -210,6 +323,35 @@ fn a_column_that_cannot_be_read_against_the_one_before_says_so() {
         printed(holes, &[("data/holes.csv", HOLES.as_bytes())])
     ));
     insta::assert_snapshot!("report_columns_apart", all);
+    // For the validation record: the stored output holds every character of these tables and
+    // of the lines under them.
+    let stored = zeff_validation::check(
+        "report",
+        zeff_validation::STORED,
+        "six fits of wages that cannot be read side by side",
+    );
+    stored.agreed(
+        "the table as printed, with a line for each column that stands apart",
+        1,
+    );
+    stored
+        .on("fits of the wages of 2019 that can be read side by side")
+        .agreed(
+            "the table as printed, with no line where the columns agree",
+            2,
+        );
+    stored
+        .on("a regression of the wages of 2019 beside the same with a fixed effect")
+        .agreed(
+            "the table as printed, with the line for rows that went for another reason than an NA",
+            1,
+        );
+    stored
+        .on("three regressions of a file of six rows with holes")
+        .agreed(
+            "the table as printed, with the lines for other rows of one frame",
+            1,
+        );
 }
 
 #[test]
@@ -240,6 +382,15 @@ fn the_lines_reach_every_export_of_the_table() {
             lines_of("t.typ")
         )
     );
+    zeff_validation::check(
+        "report",
+        zeff_validation::STORED,
+        "six fits of wages that cannot be read side by side",
+    )
+    .agreed(
+        "the lines under the table in the LaTeX and the Typst file",
+        2,
+    );
     // The Word file holds its text as it is written, and every line is in it.
     let word = String::from_utf8_lossy(&read("t.docx")).into_owned();
     for line in [
@@ -249,5 +400,27 @@ fn the_lines_reach_every_export_of_the_table() {
         "fitted on another frame than (5): 18,179 rows, against 1,516 in (5)",
     ] {
         assert!(word.contains(line), "{line}");
+    }
+    // The four ways two columns stand apart, each held by its line just above.
+    let edge = zeff_validation::check("report", zeff_validation::STORED, "edge cases");
+    for (case, outcome) in [
+        (
+            "a fit holds a variable with NA that the fit before it has not",
+            "a line under the table: 2 rows have NA in exper, which only (2) holds",
+        ),
+        (
+            "two fits explain different outcomes",
+            "a line under the table: not directly comparable, (2) explains log(wage), (3) explains wage",
+        ),
+        (
+            "a logistic fit beside a probit fit",
+            "a line under the table: their coefficients are on different scales",
+        ),
+        (
+            "two fits made on different frames",
+            "a line under the table: fitted on another frame, with the rows of each",
+        ),
+    ] {
+        edge.edge(case, outcome);
     }
 }

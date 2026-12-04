@@ -2684,6 +2684,7 @@ dependencies = [
  "zeff-regress",
  "zeff-results",
  "zeff-testkit",
+ "zeff-validation",
 ]
 
 [[package]]
@@ -2733,6 +2734,7 @@ dependencies = [
  "zeff-registry",
  "zeff-regress",
  "zeff-testkit",
+ "zeff-validation",
 ]
 
 [[package]]

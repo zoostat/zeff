@@ -298,7 +298,9 @@ fn the_three_tests_agree_with_r_on_the_two_datasets() {
         let mut expected = String::new();
         // For the validation record: the same tests once more, each printing its statistic and
         // its p-value over R's, and for each line of `expected` what it is, where the line is a
-        // count to be entered as it stands.
+        // count to be entered as it stands. Each goes with the method of the result that the
+        // script read it by (`statistic`, `p_values`, `df`, `n_obs`), under which it is entered
+        // too.
         let mut ratios = format!("let d = {frame}\n");
         let mut measured = Vec::new();
         let mut counts = Vec::new();
@@ -312,21 +314,23 @@ fn the_three_tests_agree_with_r_on_the_two_datasets() {
             counts.extend([None, None]);
             for k in df {
                 expected.push_str(&format!("{}\n", want[*k]));
-                counts.push(Some(format!("{key}{options}: {k}")));
+                counts.push(Some(("df", format!("{key}{options}: {k}"))));
             }
             expected.push_str(&format!("{}\n", case["n"]));
-            counts.push(Some(format!("{key}{options}: n")));
+            counts.push(Some(("n_obs", format!("{key}{options}: n"))));
             ratios.push_str(&format!(
                 "let t = d.variance_test({var}, group: {group}{options})\nprint(format(t.statistic() / {}, digits: 17))\nprint(format(t.p_values() / {}, digits: 17))\n",
                 want["statistic"].as_str().unwrap(),
                 want["p_value"].as_str().unwrap(),
             ));
             measured.push((
+                "statistic",
                 format!("{key}{options}: statistic"),
                 number(&want["statistic"]).unwrap(),
                 1e-10,
             ));
             measured.push((
+                "p_values",
                 format!("{key}{options}: p"),
                 number(&want["p_value"]).unwrap(),
                 1e-9,
@@ -343,22 +347,28 @@ fn the_three_tests_agree_with_r_on_the_two_datasets() {
         assert_eq!(stdout, expected, "{key}\n{script}\n{stderr}");
         // The record, under the shipped dataset: the counts as printed, and each figure as far
         // from R's as its ratio to it stands from one.
-        let record = zeff_validation::check(
-            "variance_test",
-            REFERENCE,
-            if frame == wages { "wages" } else { "firms" },
-        );
+        let dataset = if frame == wages { "wages" } else { "firms" };
+        let record = zeff_validation::check("variance_test", REFERENCE, dataset);
+        let of_method = |method: &str| zeff_validation::check(method, REFERENCE, dataset);
         for ((got, want), what) in stdout.lines().zip(expected.lines()).zip(&counts) {
-            if let Some(what) = what {
+            if let Some((method, what)) = what {
                 record.same(what, got, want);
+                of_method(method).same(&format!("variance_test, {what}"), got, want);
             }
         }
         let (code, stdout, stderr) = go(&ratios);
         assert_eq!(code, 0, "{key}\n{stderr}");
         let printed: Vec<f64> = stdout.lines().map(|l| l.trim().parse().unwrap()).collect();
         assert_eq!(printed.len(), measured.len(), "{key}\n{stdout}");
-        for (ratio, (what, want, relative)) in printed.iter().zip(&measured) {
+        for (ratio, (method, what, want, relative)) in printed.iter().zip(&measured) {
             record.close(what, ratio * want, *want, *relative, 0.0);
+            of_method(method).close(
+                &format!("variance_test, {what}"),
+                ratio * want,
+                *want,
+                *relative,
+                0.0,
+            );
         }
     }
 }

@@ -8,7 +8,9 @@
 
 mod common;
 
-use common::{NoFiles, Options, close, fit_with, json, number, table_of, text};
+use common::{
+    NoFiles, Options, close, fit_with, held, json, method_and_reg, number, table_of, text,
+};
 use serde_json::Value as Json;
 use std::collections::BTreeMap;
 use std::rc::Rc;
@@ -66,6 +68,21 @@ fn call_with(
         Ok(value) => value,
         Err(e) => panic!("{}", e.render(&sources)),
     }
+}
+
+/// The reference file every comparison of this file is made with.
+const REFERENCE: &str = "r/regression.json";
+
+/// The data the reference fit `key` was made on, the dataset of its comparisons in the
+/// validation record.
+fn data_of<'a>(reference: &'a Json, key: &str) -> &'a str {
+    text(&reference["inference"]["fits"][key]["data"])
+}
+
+/// Enters an edge case of `method`, which the test has just asserted, in the validation
+/// record: the case in a few words or the script itself, and what the method does with it.
+fn edge(method: &str, case: &str, outcome: &str) {
+    zeff_validation::check(method, REFERENCE, "edge cases").edge(case, outcome);
 }
 
 /// The reference fit `key`, bound to its key as a script's `let` would bind it.
@@ -234,22 +251,33 @@ fn test_agrees_with_the_wald_f_written_out_in_r() {
         let what = format!("{key}: {}", texts.join(", "));
         let result = test_result(call_with(test, fit, vec![], rest, vec![]));
         let (f, p) = (number(&case["f"]), number(&case["p"]));
-        assert!(
-            close(result.statistic.value, f, 1e-10, 0.0),
-            "{what}: F {} against R's {f}",
-            result.statistic.value
+        // Entered in the validation record under `test` and under `reg`, whose fit is tested,
+        // on the data of the fit.
+        let records = method_and_reg("test", REFERENCE, data_of(&reference, key));
+        held(
+            &records,
+            &format!("{what}: F"),
+            result.statistic.value,
+            f,
+            1e-10,
+            0.0,
         );
-        assert!(
-            close(result.p_value, p, 1e-9, 1e-300),
-            "{what}: p {} against R's {p}",
-            result.p_value
+        held(
+            &records,
+            &format!("{what}: p"),
+            result.p_value,
+            p,
+            1e-9,
+            1e-300,
         );
         assert_eq!(result.statistic.name, "F", "{what}");
-        assert_eq!(
-            result.statistic.df,
-            vec![number(&case["q"]), number(&case["df"])],
-            "{what}"
-        );
+        for record in &records {
+            record.same(
+                &format!("{what}: the degrees of freedom"),
+                &result.statistic.df,
+                &vec![number(&case["q"]), number(&case["df"])],
+            );
+        }
         assert_eq!(result.title, format!("test · {key} · {}", texts.join(", ")));
         assert_eq!(result.method, "test");
         assert_eq!(result.n, fit.n, "{what}");
@@ -276,21 +304,36 @@ fn compare_agrees_with_anova_and_the_wald_f_of_the_extra_terms() {
                 vec![],
                 vec![],
             ));
-            assert!(
-                close(result.statistic.value, f, 1e-10, 0.0),
-                "{what}: F {} against R's {f}",
-                result.statistic.value
+            // Entered in the validation record under `compare` and under `reg`, whose fits
+            // are compared, on the data of the two fits and for each receiver.
+            let records = method_and_reg("compare", REFERENCE, data_of(&reference, big_key));
+            let what = format!(
+                "{what}, {} the receiver",
+                a.name.as_deref().expect("a name")
             );
-            assert!(
-                close(result.p_value, p, 1e-9, 1e-300),
-                "{what}: p {} against R's {p}",
-                result.p_value
+            held(
+                &records,
+                &format!("{what}: F"),
+                result.statistic.value,
+                f,
+                1e-10,
+                0.0,
             );
-            assert_eq!(
-                result.statistic.df,
-                vec![number(&case["q"]), number(&case["df"])],
-                "{what}"
+            held(
+                &records,
+                &format!("{what}: p"),
+                result.p_value,
+                p,
+                1e-9,
+                1e-300,
             );
+            for record in &records {
+                record.same(
+                    &format!("{what}: the degrees of freedom"),
+                    &result.statistic.df,
+                    &vec![number(&case["q"]), number(&case["df"])],
+                );
+            }
             assert_eq!(
                 result.title,
                 format!(
@@ -324,13 +367,24 @@ fn derive_agrees_with_the_delta_method_through_deriv() {
         let expr = definition(name);
         let (value, se) = delta(fit, &expr).unwrap_or_else(|_| panic!("{what}: refused"));
         let (r_value, r_se) = (number(&case["value"]), number(&case["se"]));
-        assert!(
-            close(value, r_value, 1e-10, 0.0),
-            "{what}: {value} against R's {r_value}"
+        // The delta method is the kernel of `derive`: the comparison is entered in the
+        // validation record under it and under `reg`, on the data of the fit.
+        let records = method_and_reg("derive", REFERENCE, data_of(&reference, key));
+        held(
+            &records,
+            &format!("{what}: the value"),
+            value,
+            r_value,
+            1e-10,
+            0.0,
         );
-        assert!(
-            close(se, r_se, 1e-10, 0.0),
-            "{what}: standard error {se} against R's {r_se}"
+        held(
+            &records,
+            &format!("{what}: the standard error"),
+            se,
+            r_se,
+            1e-10,
+            0.0,
         );
         // The printed row, in the coefficient table's columns (question 3 (c)).
         let table = match call_with(
@@ -369,10 +423,19 @@ fn derive_agrees_with_the_delta_method_through_deriv() {
                 fixed(number(&case["upper"]), 4)
             ),
         ];
-        assert_eq!(table.rows, vec![expected], "{what}");
+        // The row `derive` prints is R's figures printed the same way, cell for cell.
+        for record in &records {
+            record.same(
+                &format!("{what}: the printed row"),
+                &table.rows,
+                &vec![expected.clone()],
+            );
+        }
     }
 }
 
+// Left out of the validation record: the engine is compared with itself here, one shape of a
+// restriction with another, and no figure of R's is read.
 #[test]
 fn a_restriction_in_any_linear_shape_gives_the_same_test() {
     let reference = json("r/regression.json");
@@ -421,6 +484,8 @@ fn a_restriction_in_any_linear_shape_gives_the_same_test() {
     assert!(close(one, t * t, 1e-10, 0.0), "{one} against t² {}", t * t);
 }
 
+// Left out of the validation record: each figure is held to a formula worked in the test from
+// the fit's own estimates and variance, not to a reference file.
 #[test]
 fn the_gradient_of_every_function_derive_knows() {
     let reference = json("r/regression.json");
@@ -502,15 +567,30 @@ fn only_a_function_of_one_argument_is_differentiated() {
     assert!(delta(&fit, &call("log", var("educ"))).is_ok());
     let with_base = call_many("log", vec![var("educ"), num(10.0)], Vec::new());
     assert!(matches!(delta(&fit, &with_base), Err(NotSmooth::Shape(_))));
+    edge(
+        "derive",
+        "a logarithm with a base, log(educ, 10)",
+        "not differentiated: refused, and not taken as the logarithm without its base",
+    );
     let max_of_three = call_many("max", vec![var("educ"), var("exper")], vec![var("female")]);
     assert!(matches!(
         delta(&fit, &max_of_three),
         Err(NotSmooth::Shape(_))
     ));
+    edge(
+        "derive",
+        "a function of several coefficients that has no derivative, max(educ, exper, female)",
+        "not differentiated: refused",
+    );
     assert!(matches!(
         delta(&fit, &call("round", var("educ"))),
         Err(NotSmooth::Shape(_))
     ));
+    edge(
+        "derive",
+        "a function that is not smooth, round(educ)",
+        "not differentiated: refused",
+    );
 }
 
 // ----- the printed forms and every message, through the engine -----
@@ -572,6 +652,12 @@ fn the_printed_forms_and_every_message() {
         all.push_str(&format!("> {script}{}\n", printed(&script)));
     }
     insta::assert_snapshot!("inference", all);
+    // The summary of a comparison of two models is the table `compare` printed, in a layout
+    // no other program writes: held by the output stored above.
+    zeff_validation::check("summary of a result", zeff_validation::STORED, "wages").agreed(
+        "the summary of a comparison of two regressions as it prints",
+        1,
+    );
 }
 
 // ----- the survivors of the weekly mutation run (release 0.4.0, step 22a) -----
@@ -579,6 +665,8 @@ fn the_printed_forms_and_every_message() {
 /// Every linear form of a restriction gives the Wald F of its row and constant: a coefficient
 /// scaled by a constant on one side, negated, shifted by a constant on one side, or divided by
 /// a constant, each checked against the F computed by hand from the estimates and the variance.
+/// (Left out of the validation record for that reason: the hand works from the fit's own
+/// figures, and no reference file is read.)
 #[test]
 fn restrictions_in_every_linear_form_give_the_wald_f_of_their_row() {
     let fit = fit_with(
@@ -686,14 +774,40 @@ fn restrictions_in_every_linear_form_give_the_wald_f_of_their_row() {
 #[test]
 fn compare_refuses_fits_of_other_data_in_their_own_words() {
     const H: &str = "let w = dataset(wages).where(!is_missing(exper) && !is_missing(wage)).head(18000)\nlet early = w.head(9000)\nlet late = w.tail(9000)\nlet small = early.reg(log(wage) ~ educ)\n";
+    // Each refusal with the words it must be made in and, for the validation record, the
+    // case in a few words.
     let refused = [
-        "small.compare(late.reg(log(wage) ~ educ + exper))",
-        "small.compare(early.reg(wage ~ educ + exper))",
-        "early.reg(log(wage) ~ educ, weights: age).compare(early.reg(log(wage) ~ educ + exper))",
-        "early.reg(log(wage) ~ educ, weights: age).compare(early.reg(log(wage) ~ educ + exper, weights: educ))",
-        "early.reg(log(wage) ~ educ, weights: age, weight_type: frequency).compare(early.reg(log(wage) ~ educ + exper, weights: age, weight_type: analytic))",
+        (
+            "small.compare(late.reg(log(wage) ~ educ + exper))",
+            "two regressions on the same rows, but these were fitted to other data",
+            "two halves of the wages, of as many rows each",
+        ),
+        (
+            "small.compare(early.reg(wage ~ educ + exper))",
+            "two regressions of one outcome, but these are of `log(wage)` and of `wage`",
+            "two outcomes on the same rows",
+        ),
+        (
+            "early.reg(log(wage) ~ educ, weights: age).compare(early.reg(log(wage) ~ educ + exper))",
+            "two regressions with the same weights, but these are on the same rows with different weights: `age` (sampling) and none",
+            "a weighted fit and an unweighted one on the same rows",
+        ),
+        (
+            "early.reg(log(wage) ~ educ, weights: age).compare(early.reg(log(wage) ~ educ + exper, weights: educ))",
+            "two regressions with the same weights, but these are on the same rows with different weights: `age` (sampling) and `educ` (sampling)",
+            "two fits weighted by two variables",
+        ),
+        (
+            "early.reg(log(wage) ~ educ, weights: age, weight_type: frequency).compare(early.reg(log(wage) ~ educ + exper, weights: age, weight_type: analytic))",
+            "two regressions with the same weights, but these are on the same rows with different weights: `age` (frequency) and `age` (analytic)",
+            "one variable as frequency weights in one fit and as analytic weights in the other",
+        ),
         // One name for the weights, holding other values in the second frame.
-        "early.reg(log(wage) ~ educ, weights: age).compare(early.add(age = 100 - age).reg(log(wage) ~ educ + exper, weights: age))",
+        (
+            "early.reg(log(wage) ~ educ, weights: age).compare(early.add(age = 100 - age).reg(log(wage) ~ educ + exper, weights: age))",
+            "two regressions with the same weights, but these are on the same rows with different weights: `age` (sampling) in both, which does not hold the same values in the two",
+            "weights of one name that hold other values in the second frame",
+        ),
     ];
     let compared = [
         "small.compare(early.reg(log(wage) ~ educ + exper))",
@@ -703,7 +817,20 @@ fn compare_refuses_fits_of_other_data_in_their_own_words() {
         "early.reg(log(wage) ~ educ, fe: industry).compare(early.reg(log(wage) ~ educ + exper, fe: industry))",
     ];
     let mut all = String::new();
-    for last in refused.iter().chain(&compared) {
+    for (last, said, case) in refused {
+        let out = printed(&format!("{H}{last}\n"));
+        assert!(
+            out.contains(&format!("error[Z0416]: `compare` needs {said}")),
+            "{last}: {out}"
+        );
+        edge(
+            "compare",
+            case,
+            &format!("refused, Z0416: `compare` needs {said}"),
+        );
+        all.push_str(&format!("> {last}\n{out}\n"));
+    }
+    for last in compared {
         all.push_str(&format!("> {last}\n{}\n", printed(&format!("{H}{last}\n"))));
     }
     assert_eq!(all.matches("error[Z0416]").count(), refused.len(), "{all}");
@@ -742,6 +869,11 @@ fn compare_knows_one_outcome_at_any_size() {
             scaled.contains("F(1, 8,997) = 1029.11   p < 0.001"),
             "{unit}: {scaled}"
         );
+        edge(
+            "compare",
+            &format!("the outcome of both fits multiplied by {unit}"),
+            "compared, with the F of the outcome as it stands",
+        );
     }
     let two_small = printed(&format!(
         "{H}w.add(y = wage * 1e-12).reg(y ~ educ).compare(w.add(v = exper * 1e-12).reg(v ~ educ + age))\n"
@@ -751,6 +883,11 @@ fn compare_knows_one_outcome_at_any_size() {
             "error[Z0416]: `compare` needs two regressions of one outcome, but these are of `y` and of `v`"
         ),
         "{two_small}"
+    );
+    edge(
+        "compare",
+        "two outcomes in million-millionths of their units, every value nearer nought than any fixed small number",
+        "refused, Z0416: `compare` needs two regressions of one outcome",
     );
     let two_halves = printed(
         "let w = dataset(wages).where(!is_missing(exper) && !is_missing(wage)).head(18000)\nw.head(9000).add(y = wage * 1e-12).reg(y ~ educ).compare(w.tail(9000).add(y = wage * 1e-12).reg(y ~ educ + exper))\n",
@@ -766,4 +903,143 @@ fn compare_knows_one_outcome_at_any_size() {
         "{H}w.add(z = 0).reg(z ~ educ).compare(w.add(z = 0).reg(z ~ educ + exper))\n"
     ));
     assert!(nought.contains("F(1, 8,997) = NA   p = NA"), "{nought}");
+    edge(
+        "compare",
+        "an outcome that is nought in every row of both fits",
+        "compared as one outcome, with nothing to test: F and p are NA",
+    );
+}
+
+// ----- the boundaries of the three methods (release 0.10.0, the validation record) -----
+
+/// The plain boundaries of `test`, `compare` and `derive`, which the snapshot of the printed
+/// forms holds among everything else it prints: a name that is no term of the fit, a term
+/// omitted as collinear, restrictions that repeat one another or are not linear, none at all,
+/// fits that are not nested or not on the same rows, and a definition that cannot be
+/// differentiated or has no finite value. Each is asserted here by its code and its phrase
+/// and entered in the validation record as an edge case of its method.
+#[test]
+fn the_plain_boundaries_of_test_compare_and_derive() {
+    // `twice` is twice `educ`, so the fit omits it as collinear.
+    const T: &str =
+        "let m = dataset(wages).add(twice = educ * 2).reg(log(wage) ~ educ + twice + female)\n";
+    let refused = [
+        (
+            "test",
+            M,
+            "m.test(hours == 0)",
+            "Z0414",
+            "`hours` is not a term of this fit",
+        ),
+        (
+            "test",
+            T,
+            "m.test(twice == 0)",
+            "Z0414",
+            "`twice` was dropped as collinear and has no coefficient",
+        ),
+        (
+            "test",
+            M,
+            "m.test(educ == exper, 2 * educ == 2 * exper)",
+            "Z0415",
+            "the restrictions repeat one another, so their covariance is singular",
+        ),
+        (
+            "test",
+            M,
+            "m.test(educ * exper == 0)",
+            "Z0415",
+            "`educ * exper == 0` is not a linear restriction on the coefficients: a product of two coefficients",
+        ),
+        (
+            "test",
+            M,
+            "m.test()",
+            "Z0406",
+            "`test` needs at least one restriction",
+        ),
+        (
+            "compare",
+            M,
+            "m.compare(m)",
+            "Z0416",
+            "the two regressions have the same terms, so neither is nested in the other",
+        ),
+        (
+            "compare",
+            M,
+            "wages.reg(log(wage) ~ educ + hours).compare(m)",
+            "Z0416",
+            "`compare` needs two regressions on the same rows, but these used 18,167 and 18,179 rows",
+        ),
+        (
+            "compare",
+            M,
+            "wages.reg(log(wage) ~ educ + exper + exper^2).compare(wages.reg(log(wage) ~ educ + exper + educ^2))",
+            "Z0416",
+            "the two regressions are not nested: `exper^2` is in one alone and `educ^2` in the other",
+        ),
+        (
+            "derive",
+            M,
+            "m.derive(r = round(educ / exper))",
+            "Z0417",
+            "`round(educ / exper)` cannot be differentiated: `round` cannot be differentiated",
+        ),
+        (
+            "derive",
+            M,
+            "m.derive(r = educ / nope)",
+            "Z0414",
+            "`nope` is not a term of this fit",
+        ),
+        (
+            "derive",
+            T,
+            "m.derive(r = twice / educ)",
+            "Z0414",
+            "`twice` was dropped as collinear and has no coefficient",
+        ),
+        (
+            "derive",
+            M,
+            "m.derive()",
+            "Z0406",
+            "`derive` needs at least one definition",
+        ),
+    ];
+    for (method, fitted, last, code, said) in refused {
+        let outcome = run(&format!("{fitted}{last}\n"));
+        assert_ne!(outcome.exit_code, 0, "{last}");
+        let err = &outcome.output.stderr;
+        assert!(
+            err.contains(&format!("error[{code}]: {said}")),
+            "{last}: {err}"
+        );
+        let fit = if fitted == M {
+            "log(wage) ~ educ + exper + female"
+        } else {
+            "log(wage) ~ educ + twice + female, where `twice` is omitted as collinear"
+        };
+        edge(
+            method,
+            &format!("{last}, on a fit of {fit}"),
+            &format!("refused, {code}: {said}"),
+        );
+    }
+    // A definition with no finite value is given as it is, with nothing to infer from it.
+    let outcome = run(&format!("{M}m.derive(s = educ / 0, l = log(female))\n"));
+    assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
+    let table = &outcome.output.stdout;
+    assert!(
+        table.contains("s           Inf          NA        NA        NA   NA")
+            && table.contains("l            NA          NA        NA        NA   NA"),
+        "{table}"
+    );
+    edge(
+        "derive",
+        "m.derive(s = educ / 0, l = log(female)): a division by nought, and the logarithm of a negative coefficient",
+        "an estimate of Inf and one of NA, each with NA for its standard error, statistic, p-value and interval",
+    );
 }

@@ -16,6 +16,10 @@ fn the_latex_and_word_forms_of_the_sample() {
     let sample = sample();
     insta::assert_snapshot!("sample_tex", tex(&sample));
     insta::assert_snapshot!("sample_document_xml", document_xml(&sample));
+    // For the validation record: every character of an exported table matters and no other
+    // program writes it, so `export` is held by the two outputs stored above.
+    zeff_validation::check("export", zeff_validation::STORED, "the sample table")
+        .agreed("the table as LaTeX and as the document of a Word file", 2);
 }
 
 #[test]
@@ -29,6 +33,12 @@ fn the_committed_reference_files_are_what_the_writers_write() {
     assert_eq!(
         tex(&sample),
         include_str!("../../../../tests/reference/exports/sample.tex")
+    );
+    // The two files kept in `tests/reference/exports` are stored outputs too: the whole Word
+    // file, byte for byte, and the LaTeX text.
+    zeff_validation::check("export", zeff_validation::STORED, "the sample table").agreed(
+        "the Word file and the LaTeX file kept in tests/reference/exports, byte for byte",
+        2,
     );
 }
 
@@ -222,6 +232,15 @@ fn a_test_result_exports_as_a_table() {
         vec!["F(1, 18,175) = 428.19   p < 0.001".to_string()]
     );
     insta::assert_snapshot!("test_result_tex", tex(&of_compared));
+    zeff_validation::check(
+        "export",
+        zeff_validation::STORED,
+        "a comparison of two regressions",
+    )
+    .agreed(
+        "the table of a test's result as LaTeX: the two models and the line of the F test",
+        1,
+    );
     assert_eq!(
         result_table(&Value::TestResult(Rc::new(compared))).map(|t| t.title),
         Some("compare · m2 against m1".to_string())
@@ -244,5 +263,9 @@ fn a_path_ending_in_a_dot_has_no_extension() {
             && err.contains("has no extension")
             && err.contains("`output/table.docx`"),
         "{err}"
+    );
+    zeff_validation::check("export", zeff_validation::STORED, "edge cases").edge(
+        "m.export(\"output/table.\"), a path that ends in a dot",
+        "refused, Z0716: the path has no extension, and `output/table.docx` is offered",
     );
 }

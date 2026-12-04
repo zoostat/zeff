@@ -167,8 +167,67 @@ fn number(value: &Json) -> f64 {
     }
 }
 
-fn close(a: f64, b: f64, relative: f64, absolute: f64) -> bool {
-    (a - b).abs() <= relative * a.abs().max(b.abs()) + absolute
+/// The reference file every comparison of this file is made with.
+const REFERENCE: &str = "r/regression.json";
+
+/// The two entries a comparison of a result method has in the validation record, since it is
+/// evidence for two functions: the method, and `reg`, whose fit the method reads. `dataset` is
+/// the data of the reference case.
+fn method_and_reg(method: &str, dataset: &str) -> [zeff_validation::Check; 2] {
+    [
+        zeff_validation::check(method, REFERENCE, dataset),
+        zeff_validation::check("reg", REFERENCE, dataset),
+    ]
+}
+
+/// Holds a figure of the engine to R's and enters it in the validation record under each of
+/// `records`, within `relative · |theirs| + absolute`: what the comparison of this file
+/// allowed before it was recorded (`relative · max(|ours|, |theirs|) + absolute`), or a hair
+/// less where the engine's figure is the larger of the two. That comparison never held a
+/// missing or an infinite figure to another, and the recorder would hold two of a kind to
+/// agree, so both are first required to be numbers: nothing passes here that did not before.
+#[track_caller]
+fn held(
+    records: &[zeff_validation::Check],
+    what: &str,
+    ours: f64,
+    theirs: f64,
+    relative: f64,
+    absolute: f64,
+) {
+    assert!(
+        ours.is_finite() && theirs.is_finite(),
+        "{what}: {ours} against {theirs}"
+    );
+    for record in records {
+        record.close(what, ours, theirs, relative, absolute);
+    }
+}
+
+/// As `held`, for a figure that may be missing on both sides (a residual, a fitted value or a
+/// prediction of a row R gives `NA` for): two missing values agree, as they always did here.
+#[track_caller]
+fn held_or_missing(
+    records: &[zeff_validation::Check],
+    what: &str,
+    ours: f64,
+    theirs: f64,
+    relative: f64,
+    absolute: f64,
+) {
+    assert!(
+        !ours.is_infinite() && !theirs.is_infinite(),
+        "{what}: {ours} against {theirs}"
+    );
+    for record in records {
+        record.close(what, ours, theirs, relative, absolute);
+    }
+}
+
+/// Enters an edge case of `method`, which the test has just asserted, in the validation
+/// record: the case in a few words or the script itself, and what the method does with it.
+fn edge(method: &str, case: &str, outcome: &str) {
+    zeff_validation::check(method, REFERENCE, "edge cases").edge(case, outcome);
 }
 
 fn float(value: &Value) -> f64 {
@@ -186,9 +245,11 @@ fn term(name: &str) -> Option<Value> {
 
 #[test]
 fn the_interface_agrees_with_r_on_every_reference_fit() {
-    let reference = json("r/regression.json");
+    let reference = json(REFERENCE);
     for (name, case) in reference["cases"].as_object().unwrap() {
-        let table = table_of(case["data"].as_str().unwrap());
+        // Every comparison of the case is entered in the validation record on the case's data.
+        let data = case["data"].as_str().unwrap();
+        let table = table_of(data);
         let text = case["formula"].as_str().unwrap();
         let level = number(&case["level"]);
         let non_empty = |key: &str| {
@@ -225,39 +286,65 @@ fn the_interface_agrees_with_r_on_every_reference_fit() {
             other => panic!("{name}: p_values() gave {other:?}"),
         };
         assert_eq!(errors.len(), fit.terms.len(), "{name}");
+        let of_errors = method_and_reg("std_errors", data);
+        let of_p = method_and_reg("p_values", data);
+        let of_ci = method_and_reg("ci", data);
         for (i, t) in fit.terms.iter().enumerate() {
             let r = &columns[t];
             assert_eq!(errors[i].0, Value::Str(t.clone()), "{name}: the order");
             let (se_zeff, se_r) = (float(&errors[i].1), number(&r["std_error"]));
-            assert!(
-                close(se_zeff, se_r, 1e-10, 1e-14),
-                "{name}: {t} std_error {se_zeff:e} against {se_r:e}"
+            held(
+                &of_errors,
+                &format!("{name}: {t}: the standard error in the mapping"),
+                se_zeff,
+                se_r,
+                1e-10,
+                1e-14,
             );
             let (p_zeff, p_r) = (float(&p[i].1), number(&r["p_value"]));
-            assert!(
-                close(p_zeff, p_r, 1e-8, 1e-14),
-                "{name}: {t} p_value {p_zeff:e} against {p_r:e}"
+            held(
+                &of_p,
+                &format!("{name}: {t}: the p-value in the mapping"),
+                p_zeff,
+                p_r,
+                1e-8,
+                1e-14,
             );
             // One term named: the same values, and the interval at the case's level.
-            assert!(close(
+            held(
+                &of_errors,
+                &format!("{name}: {t}: the standard error by name"),
                 float(&call(std_errors, &fit, vec![term(t)])),
                 se_r,
                 1e-10,
-                1e-14
-            ));
-            assert!(close(
+                1e-14,
+            );
+            held(
+                &of_p,
+                &format!("{name}: {t}: the p-value by name"),
                 float(&call(p_values, &fit, vec![term(t)])),
                 p_r,
                 1e-8,
-                1e-14
-            ));
+                1e-14,
+            );
             match call(ci, &fit, vec![term(t), Some(Value::Float(level))]) {
                 Value::List(limits) => {
                     let (lo, hi) = (float(&limits[0]), float(&limits[1]));
-                    assert!(
-                        close(lo, number(&r["ci_lower"]), 1e-10, 1e-14)
-                            && close(hi, number(&r["ci_upper"]), 1e-10, 1e-14),
-                        "{name}: {t} ci [{lo}, {hi}]"
+                    held(
+                        &of_ci,
+                        &format!("{name}: {t}: the lower limit at {level}"),
+                        lo,
+                        number(&r["ci_lower"]),
+                        1e-10,
+                        1e-14,
+                    );
+                    held(
+                        &of_ci,
+                        &format!("{name}: {t}: the upper limit at {level}"),
+                        hi,
+                        number(&r["ci_upper"]),
+                        1e-10,
+                        1e-14,
                     );
                 }
                 other => panic!("{name}: ci({t}) gave {other:?}"),
@@ -272,12 +359,16 @@ fn the_interface_agrees_with_r_on_every_reference_fit() {
             other => panic!("{name}: ci() gave {other:?}"),
         }
         // The observations.
-        assert_eq!(
-            call(n_obs, &fit, vec![]),
-            Value::Int(case["nobs"].as_i64().unwrap()),
-            "{name}"
-        );
-        // The estimates frame.
+        let observations = call(n_obs, &fit, vec![]);
+        for record in method_and_reg("n_obs", data) {
+            record.same(
+                &format!("{name}: the observations"),
+                &observations,
+                &Value::Int(case["nobs"].as_i64().unwrap()),
+            );
+        }
+        // The estimates frame: its shape alone, which is no comparison with R, so nothing of
+        // it is entered in the validation record.
         match call(estimates, &fit, vec![]) {
             Value::Frame(frame) => {
                 assert_eq!(frame.table.rows(), fit.terms.len(), "{name}");
@@ -300,14 +391,21 @@ fn the_interface_agrees_with_r_on_every_reference_fit() {
             }
             other => panic!("{name}: estimates() gave {other:?}"),
         }
-        // The standardized coefficients and the information criteria.
+        // The standardized coefficients and the information criteria: what `summary` prints
+        // with `standardized: true` and `fit_measures: true`, from the two functions it calls
+        // for them, so they are entered under `summary`.
+        let of_summary = method_and_reg("summary of a result", data);
         let betas = standardized(&fit);
         for (i, t) in fit.terms.iter().enumerate() {
             let r_beta = number(&columns[t]["beta"]);
             match betas[i] {
-                Some(beta) => assert!(
-                    close(beta, r_beta, 1e-9, 1e-12),
-                    "{name}: {t} beta {beta:e} against {r_beta:e}"
+                Some(beta) => held(
+                    &of_summary,
+                    &format!("{name}: {t}: the standardized coefficient"),
+                    beta,
+                    r_beta,
+                    1e-9,
+                    1e-12,
                 ),
                 // A column without variation (the intercept): R writes 0.
                 None => assert!(
@@ -319,13 +417,21 @@ fn the_interface_agrees_with_r_on_every_reference_fit() {
         {
             let (aic, bic) = information_criteria(&fit);
             let (aic_r, bic_r) = (number(&case["aic"]), number(&case["bic"]));
-            assert!(
-                close(aic, aic_r, 1e-10, 1e-12),
-                "{name}: AIC {aic} against {aic_r}"
+            held(
+                &of_summary,
+                &format!("{name}: AIC"),
+                aic,
+                aic_r,
+                1e-10,
+                1e-12,
             );
-            assert!(
-                close(bic, bic_r, 1e-10, 1e-12),
-                "{name}: BIC {bic} against {bic_r}"
+            held(
+                &of_summary,
+                &format!("{name}: BIC"),
+                bic,
+                bic_r,
+                1e-10,
+                1e-12,
             );
         }
     }
@@ -366,13 +472,17 @@ fn the_printed_forms_both_homes_of_summary_and_every_message() {
         all.push_str(&format!("> {script}{}\n", printed(script)));
     }
     insta::assert_snapshot!("interface", all);
+    // The layout of the summary of a regression is no other program's: it is held by the
+    // output stored above, which prints it seven times on the shipped wages (plain,
+    // standardized, with the fit measures, with both, beside the summary of the frame, with
+    // an omitted term, and weighted).
+    zeff_validation::check("summary of a result", zeff_validation::STORED, "wages").agreed(
+        "the summary of a regression as it prints: plain, standardized, with the fit measures, with an omitted term and weighted",
+        7,
+    );
 }
 
 // ----- the estimator interface, part 1 (step 16) -----
-
-fn same(a: f64, b: f64, relative: f64, absolute: f64) -> bool {
-    (a.is_nan() && b.is_nan()) || close(a, b, relative, absolute)
-}
 
 fn column_values(value: &Value) -> Vec<f64> {
     match value {
@@ -388,9 +498,11 @@ fn column_values(value: &Value) -> Vec<f64> {
 #[test]
 fn the_estimator_interface_agrees_with_r_on_every_reference_fit() {
     use zeff_results::interface::{coef, fit_measures, fitted, predict, residuals, vcov};
-    let reference = json("r/regression.json");
+    let reference = json(REFERENCE);
     for (name, case) in reference["cases"].as_object().unwrap() {
-        let table = table_of(case["data"].as_str().unwrap());
+        // Every comparison of the case is entered in the validation record on the case's data.
+        let data = case["data"].as_str().unwrap();
+        let table = table_of(data);
         let text = case["formula"].as_str().unwrap();
         let level = number(&case["level"]);
         let non_empty = |key: &str| {
@@ -422,19 +534,26 @@ fn the_estimator_interface_agrees_with_r_on_every_reference_fit() {
             Value::Mapping(entries) => entries,
             other => panic!("{name}: coef() gave {other:?}"),
         };
+        let of_coef = method_and_reg("coef", data);
         for (i, t) in fit.terms.iter().enumerate() {
             let r = number(&columns[t]["estimate"]);
             assert_eq!(estimates[i].0, Value::Str(t.clone()), "{name}");
-            assert!(
-                close(float(&estimates[i].1), r, 1e-10, 1e-14),
-                "{name}: coef {t}"
+            held(
+                &of_coef,
+                &format!("{name}: {t}: the coefficient in the mapping"),
+                float(&estimates[i].1),
+                r,
+                1e-10,
+                1e-14,
             );
-            assert!(close(
+            held(
+                &of_coef,
+                &format!("{name}: {t}: the coefficient by name"),
                 float(&call(coef, &fit, vec![term(t)])),
                 r,
                 1e-10,
-                1e-14
-            ));
+                1e-14,
+            );
         }
         // The variance matrix: the fit's values against R's by name, and the table's cells the
         // printed form of those values.
@@ -449,16 +568,6 @@ fn the_estimator_interface_agrees_with_r_on_every_reference_fit() {
         assert_eq!(r_terms.len(), k, "{name}: the terms of vcov");
         // R writes each row of the matrix as an object keyed by the column's term.
         let position = |t: &str| r_terms.iter().position(|x| x == t).unwrap();
-        for (i, ti) in fit.terms.iter().enumerate() {
-            for (j, tj) in fit.terms.iter().enumerate() {
-                let r = number(&r_vcov[position(ti)][tj.as_str()]);
-                let z = fit.vcov[i * k + j];
-                assert!(
-                    close(z, r, 1e-10, 1e-16),
-                    "{name}: vcov[{ti}, {tj}] {z:e} against {r:e}"
-                );
-            }
-        }
         match call(vcov, &fit, vec![]) {
             Value::Table(table) => {
                 assert_eq!(table.rows.len(), k, "{name}");
@@ -468,13 +577,26 @@ fn the_estimator_interface_agrees_with_r_on_every_reference_fit() {
                     "{name}: {}",
                     table.title
                 );
+                // The method gives the matrix as a table of printed cells, which holds no
+                // number to measure. Each cell is first held to be the printed form of the
+                // fit's value, and that value is then held to R's: the two together say that
+                // `vcov` prints R's matrix, and the deviation entered under it is that of the
+                // value its cell prints.
+                let of_vcov = method_and_reg("vcov", data);
                 for (i, row) in table.rows.iter().enumerate() {
-                    assert_eq!(row[0], fit.terms[i]);
-                    for j in 0..k {
-                        assert_eq!(
-                            row[j + 1],
-                            zeff_core::display::format_float(fit.vcov[i * k + j]),
-                            "{name}"
+                    let ti = &fit.terms[i];
+                    assert_eq!(row[0], *ti);
+                    for (j, tj) in fit.terms.iter().enumerate() {
+                        let z = fit.vcov[i * k + j];
+                        assert_eq!(row[j + 1], zeff_core::display::format_float(z), "{name}");
+                        let r = number(&r_vcov[position(ti)][tj.as_str()]);
+                        held(
+                            &of_vcov,
+                            &format!("{name}: the covariance of {ti} and {tj}"),
+                            z,
+                            r,
+                            1e-10,
+                            1e-16,
                         );
                     }
                 }
@@ -493,31 +615,23 @@ fn the_estimator_interface_agrees_with_r_on_every_reference_fit() {
                             .1,
                     )
                 };
-                assert!(close(
-                    field("r_squared"),
-                    number(&case["r_squared"]),
-                    1e-10,
-                    1e-14
-                ));
-                assert!(close(
-                    field("adjusted"),
-                    number(&case["adj_r_squared"]),
-                    1e-10,
-                    1e-14
-                ));
-                assert!(
-                    close(
-                        field("log_likelihood"),
-                        number(&case["log_likelihood"]),
+                let of_measures = method_and_reg("fit_measures", data);
+                for (ours, theirs, absolute) in [
+                    ("r_squared", "r_squared", 1e-14),
+                    ("adjusted", "adj_r_squared", 1e-14),
+                    ("log_likelihood", "log_likelihood", 1e-12),
+                    ("aic", "aic", 1e-12),
+                    ("bic", "bic", 1e-12),
+                ] {
+                    held(
+                        &of_measures,
+                        &format!("{name}: {ours}"),
+                        field(ours),
+                        number(&case[theirs]),
                         1e-10,
-                        1e-12
-                    ),
-                    "{name}: log-likelihood {} against {}",
-                    field("log_likelihood"),
-                    number(&case["log_likelihood"])
-                );
-                assert!(close(field("aic"), number(&case["aic"]), 1e-10, 1e-12));
-                assert!(close(field("bic"), number(&case["bic"]), 1e-10, 1e-12));
+                        absolute,
+                    );
+                }
             }
             other => panic!("{name}: fit_measures() gave {other:?}"),
         }
@@ -525,9 +639,14 @@ fn the_estimator_interface_agrees_with_r_on_every_reference_fit() {
         // the rows used as R gives them (R replicates the rows under frequency weights, so those
         // cases are compared in length alone).
         let frequency = options.weight_type == Some("frequency") && options.weights.is_some();
-        for (body, key, own) in [
-            (residuals as Body, "residuals_20", &fit.residuals),
-            (fitted as Body, "fitted_20", &fit.fitted),
+        for (method, body, key, own) in [
+            (
+                "residuals",
+                residuals as Body,
+                "residuals_20",
+                &fit.residuals,
+            ),
+            ("fitted", fitted as Body, "fitted_20", &fit.fitted),
         ] {
             let values = column_values(&call(body, &fit, vec![]));
             assert_eq!(values.len(), table.rows(), "{name}: the length");
@@ -539,13 +658,25 @@ fn the_estimator_interface_agrees_with_r_on_every_reference_fit() {
             }
             let dropped = (0..table.rows()).filter(|r| values[*r].is_nan()).count();
             assert_eq!(dropped, table.rows() - fit.rows.len(), "{name}: NA rows");
+            if dropped > 0 {
+                edge(
+                    method,
+                    "a fit that left rows of its frame out for a missing value",
+                    "a column as long as the frame, NA in each row the fit left out",
+                );
+            }
             if !frequency {
+                let of_method = method_and_reg(method, data);
                 let r_values: Vec<f64> = case[key].as_array().unwrap().iter().map(number).collect();
                 for (i, r) in r_values.iter().enumerate() {
                     let z = values[fit.rows[i]];
-                    assert!(
-                        same(z, *r, 1e-9, 1e-12),
-                        "{name}: {key} [{i}] {z:e} against {r:e}"
+                    held_or_missing(
+                        &of_method,
+                        &format!("{name}: {method} of row {} of the rows used", i + 1),
+                        z,
+                        *r,
+                        1e-9,
+                        1e-12,
                     );
                 }
             }
@@ -561,11 +692,15 @@ fn the_estimator_interface_agrees_with_r_on_every_reference_fit() {
             .map(number)
             .collect();
         assert_eq!(predicted.len(), 10, "{name}");
+        let of_predict = method_and_reg("predict", data);
         for (i, r) in r_predicted.iter().enumerate() {
-            assert!(
-                same(predicted[i], *r, 1e-9, 1e-12),
-                "{name}: predict [{i}] {:e} against {r:e}",
-                predicted[i]
+            held_or_missing(
+                &of_predict,
+                &format!("{name}: the prediction for row {}", i + 1),
+                predicted[i],
+                *r,
+                1e-9,
+                1e-12,
             );
         }
     }
@@ -613,6 +748,11 @@ fn a_constant_regressor_has_no_standardized_coefficient() {
     assert_eq!(fit.terms, ["one", "a"]);
     let betas = standardized(&fit);
     assert!(betas[0].is_none() && betas[1].is_some(), "{betas:?}");
+    edge(
+        "summary of a result",
+        "a regressor that does not vary, in a model without an intercept",
+        "no standardized coefficient for it, as the intercept has none",
+    );
 }
 
 #[test]
@@ -627,6 +767,11 @@ fn a_constant_outcome_has_no_standardized_coefficient() {
     assert_eq!(fit.outcome_sd, 0.0);
     let betas = standardized(&fit);
     assert!(betas.iter().all(Option::is_none), "{betas:?}");
+    edge(
+        "summary of a result",
+        "an outcome that does not vary",
+        "no standardized coefficient for any term",
+    );
 }
 
 /// A level of exactly one is outside (0, 1) and refused, as zero is.
@@ -639,4 +784,235 @@ fn a_level_of_one_is_refused() {
         err.contains("Z0401") && err.contains("strictly between 0 and 1"),
         "{err}"
     );
+    edge(
+        "ci",
+        "dataset(wages).reg(log(wage) ~ educ).ci(educ, level: 1)",
+        "refused, Z0401: `level:` is a probability strictly between 0 and 1",
+    );
+}
+
+// ----- the boundaries of the methods (release 0.10.0, the validation record) -----
+
+/// The plain boundaries of the methods, which the two snapshots above hold among everything
+/// else they print: a term that is not in the model, a term omitted as collinear, a level
+/// outside (0, 1), a prediction without its frame or for a level the fit never saw, and the
+/// observations under frequency weights. Each is asserted here by its code and its phrase and
+/// entered in the validation record as an edge case of its method.
+#[test]
+fn the_plain_boundaries_of_each_method() {
+    const M: &str = "let m = dataset(wages).reg(log(wage) ~ educ + female)\n";
+    // `twice` is twice `educ`, so the fit omits it as collinear.
+    const T: &str =
+        "let m = dataset(wages).add(twice = educ * 2).reg(log(wage) ~ educ + twice + female)\n";
+
+    let refused = [
+        (
+            "std_errors",
+            "m.std_errors(nope)",
+            "Z0414",
+            "`nope` is not a term of this fit",
+        ),
+        (
+            "p_values",
+            "m.p_values(\"educ:female\")",
+            "Z0414",
+            "`educ:female` is not a term of this fit",
+        ),
+        (
+            "coef",
+            "m.coef(nope)",
+            "Z0414",
+            "`nope` is not a term of this fit",
+        ),
+        (
+            "ci",
+            "m.ci(level: 1.5)",
+            "Z0401",
+            "`level:` is a probability strictly between 0 and 1, but this is 1.5",
+        ),
+        (
+            "ci",
+            "m.ci(educ, level: 0)",
+            "Z0401",
+            "`level:` is a probability strictly between 0 and 1, but this is 0",
+        ),
+        (
+            "predict",
+            "m.predict()",
+            "Z0406",
+            "`predict` needs `newdata:`, the frame to predict for",
+        ),
+        (
+            "predict",
+            "m.predict(newdata: frame(educ = [12]))",
+            "Z0101",
+            "no variable `female` in `the frame`",
+        ),
+        (
+            "predict",
+            "m.predict(newdata: 5)",
+            "Z0401",
+            "`newdata` of `predict` must be a Frame, but this is an Int",
+        ),
+        (
+            "summary of a result",
+            "m.summary(standardized: 1)",
+            "Z0401",
+            "`standardized` of `summary` must be a Bool, but this is an Int",
+        ),
+    ];
+    for (method, call, code, said) in refused {
+        let outcome = run(&format!("{M}{call}\n"));
+        assert_ne!(outcome.exit_code, 0, "{call}");
+        let err = &outcome.output.stderr;
+        assert!(
+            err.contains(&format!("error[{code}]: {said}")),
+            "{call}: {err}"
+        );
+        edge(
+            method,
+            &format!("{call}, on a fit of log(wage) ~ educ + female"),
+            &format!("refused, {code}: {said}"),
+        );
+    }
+
+    // A term the fit omitted has no estimate: `NA` by its name, and no part in the matrix.
+    for (method, call) in [
+        ("std_errors", "m.std_errors(twice)"),
+        ("p_values", "m.p_values(twice)"),
+        ("ci", "m.ci(twice)"),
+        ("coef", "m.coef(twice)"),
+    ] {
+        let outcome = run(&format!("{T}{call}\n"));
+        assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
+        assert_eq!(outcome.output.stdout.trim(), "NA", "{call}");
+        edge(
+            method,
+            &format!("{call}, where the fit omitted `twice` as collinear"),
+            "NA",
+        );
+    }
+    let outcome = run(&format!("{T}m.vcov()\n"));
+    assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
+    let matrix = &outcome.output.stdout;
+    assert!(matrix.contains("vcov · classical"), "{matrix}");
+    assert!(
+        matrix.contains("female") && !matrix.contains("twice"),
+        "{matrix}"
+    );
+    edge(
+        "vcov",
+        "m.vcov(), where the fit omitted `twice` as collinear",
+        "the matrix of the terms that have an estimate; the omitted term has no row and no column",
+    );
+
+    // A level of a category the fit never saw: the row's prediction is NA, with a warning.
+    let outcome = run(
+        "let wages = dataset(wages)\nlet m = wages.reg(log(wage) ~ educ + industry)\nm.predict(newdata: frame(educ = [12, 16], industry = [\"Retail\", \"Space\"]))\n",
+    );
+    assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
+    assert!(
+        outcome.output.stderr.contains(
+            "warning[W0207]: 1 row of newdata holds a level of `industry` the fit never saw, so its prediction is NA"
+        ),
+        "{}",
+        outcome.output.stderr
+    );
+    assert!(
+        outcome
+            .output
+            .stdout
+            .lines()
+            .any(|line| line.trim() == "NA"),
+        "{}",
+        outcome.output.stdout
+    );
+    edge(
+        "predict",
+        "newdata with a level of `industry` the fit never saw",
+        "NA for that row, with W0207: the level was never seen by the fit",
+    );
+
+    // Frequency weights: the observations are the sum of the weights, and a row of weight
+    // nought is no observation.
+    let outcome = run(
+        "dataset(wages).reg(log(wage) ~ educ, weights: exper, weight_type: frequency).n_obs()\n",
+    );
+    assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
+    assert_eq!(outcome.output.stdout.trim(), "273933");
+    assert!(
+        outcome.output.stderr.contains(
+            "note: 340 rows with a zero weight left out of the estimate and the observation count"
+        ),
+        "{}",
+        outcome.output.stderr
+    );
+    edge(
+        "n_obs",
+        "dataset(wages).reg(log(wage) ~ educ, weights: exper, weight_type: frequency).n_obs()",
+        "273933, the sum of the weights; the 340 rows of weight nought are left out, with a note",
+    );
+}
+
+/// The boundaries of `fit_measures`, each asserted and entered in the validation record: an
+/// outcome that does not vary has no R-squared, which is `NA` with a note that says why; a fit
+/// that is essentially perfect has an R-squared of one; and a result that is no fitted model
+/// has no measures of fit.
+#[test]
+fn the_boundaries_of_fit_measures() {
+    let record = zeff_validation::check("fit_measures", "r/regression.json", "edge cases");
+
+    let script = "frame(y = [3, 3, 3, 3, 3], x = [1, 2, 3, 4, 5]).reg(y ~ x).fit_measures()";
+    let outcome = run(&format!("{script}\n"));
+    assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
+    assert!(
+        outcome
+            .output
+            .stdout
+            .contains("r_squared: NA\nadjusted: NA\n"),
+        "{}",
+        outcome.output.stdout
+    );
+    assert!(
+        outcome
+            .output
+            .stderr
+            .contains("note: `y` has no variation, so R² is undefined"),
+        "{}",
+        outcome.output.stderr
+    );
+    record.edge(
+        script,
+        "R-squared is NA, with a note that the outcome has no variation",
+    );
+
+    let script = "frame(y = [1, 2, 3, 4, 5], x = [2, 4, 6, 8, 10]).reg(y ~ x).fit_measures()";
+    let outcome = run(&format!("{script}\n"));
+    assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
+    assert!(
+        outcome
+            .output
+            .stdout
+            .contains("r_squared: 1\nadjusted: 1\n"),
+        "{}",
+        outcome.output.stdout
+    );
+    assert!(
+        outcome
+            .output
+            .stderr
+            .contains("note: the fit is essentially perfect"),
+        "{}",
+        outcome.output.stderr
+    );
+    record.edge(
+        script,
+        "R-squared is 1, with a note that the fit is essentially perfect",
+    );
+
+    let script = "frame(x = [1, 2, 3, 5, 8]).t_test(x, mu: 2).fit_measures()";
+    let outcome = run(&format!("{script}\n"));
+    assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
+    assert_eq!(outcome.output.stdout, "NA\n");
+    record.edge(script, "NA: a test's result has no measures of fit");
 }

@@ -50,6 +50,14 @@ pub const DEFINITION: &str = "definition";
 /// to be what it is.
 pub const BY_HAND: &str = "by hand";
 
+/// The reference of an output whose every character matters and which no other program
+/// writes: the output stored with the test, read by a person when it was stored and compared
+/// character for character at every build since. It is what the specification names for a
+/// plot ("the same scene for the same data") and what holds the layout of a table, a
+/// citation and a page. It says that the output has not changed; that it was right when it
+/// was stored is the reading's word and not a program's.
+pub const STORED: &str = "stored";
+
 /// What a test checks: one function, against one reference file, on one dataset.
 #[derive(Debug, Clone)]
 pub struct Check {

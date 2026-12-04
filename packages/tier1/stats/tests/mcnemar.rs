@@ -34,13 +34,20 @@ const REFERENCE: &str = "r/mcnemar.json";
 /// The validation record's check of a case: each table of the reference file is a dataset, the
 /// first of them the shipped survey's.
 fn check_of(case: &Json) -> zeff_validation::Check {
+    check_as("mcnemar_test", case)
+}
+
+/// The same case under another name: a method that reads the result (`statistic`, `df`,
+/// `p_values`, `n_obs`). A script reads each figure through one of them, so what it prints is
+/// the method's answer as much as the test's, and is entered under both.
+fn check_as(function: &str, case: &Json) -> zeff_validation::Check {
     let name = case["name"].as_str().unwrap();
     let dataset = if name == "engagement" {
         name.to_string()
     } else {
         format!("paired table, {name}")
     };
-    zeff_validation::check("mcnemar_test", REFERENCE, &dataset)
+    zeff_validation::check(function, REFERENCE, &dataset)
 }
 
 /// The four cells of a case, by rows: n11, n12, n21, n22.
@@ -184,6 +191,7 @@ fn the_function_gives_the_reference_through_a_script() {
     for case in reference["cases"].as_array().unwrap() {
         let name = case["name"].as_str().unwrap();
         let check = check_of(case);
+        let method = |method: &str| check_as(method, case);
         let table = cells(case);
         let n: u64 = table.iter().sum();
         // A cell of no pairs is a row of weight 0, left out with a note; the table keeps its
@@ -205,6 +213,14 @@ fn the_function_gives_the_reference_through_a_script() {
             let got = values(options);
             printed_close(&check, name, &format!("script{options}: p"), got[0], p);
             check.same(&format!("script{options}: n"), &got[1], &(n as f64));
+            printed_close(
+                &method("p_values"),
+                name,
+                &format!("mcnemar_test{options}: p"),
+                got[0],
+                p,
+            );
+            method("n_obs").same(&format!("mcnemar_test{options}: n"), &got[1], &(n as f64));
         }
         let statistic = |options: &str| {
             printed(&format!(
@@ -226,6 +242,18 @@ fn the_function_gives_the_reference_through_a_script() {
             &got[1],
             &number(&case["uncorrected"]["df"]),
         );
+        method("statistic").close(
+            "mcnemar_test, correct: false: chi2",
+            got[0],
+            number(&case["uncorrected"]["statistic"]),
+            1e-12,
+            0.0,
+        );
+        method("df").same(
+            "mcnemar_test, correct: false: df",
+            &got[1],
+            &number(&case["uncorrected"]["df"]),
+        );
         if let Some(corrected) = case.get("corrected") {
             // The default is the corrected statistic, written out or not.
             for options in ["", ", correct: true", ", method: chi2"] {
@@ -243,9 +271,23 @@ fn the_function_gives_the_reference_through_a_script() {
                     got[0],
                     number(&corrected["p_value"]),
                 );
+                printed_close(
+                    &method("p_values"),
+                    name,
+                    &format!("mcnemar_test{form}: corrected p"),
+                    got[0],
+                    number(&corrected["p_value"]),
+                );
                 let got = statistic(options);
                 check.close(
                     &format!("script{form}: corrected chi2"),
+                    got[0],
+                    number(&corrected["statistic"]),
+                    1e-12,
+                    0.0,
+                );
+                method("statistic").close(
+                    &format!("mcnemar_test{form}: corrected chi2"),
                     got[0],
                     number(&corrected["statistic"]),
                     1e-12,
@@ -285,6 +327,26 @@ fn the_shipped_survey_gives_the_reference_from_its_rows() {
     assert_eq!(got[2], 1177.0);
     let pairs: u64 = cells(case).iter().sum();
     check.same("rows of the survey: n", &got[2], &(pairs as f64));
+    // The same three figures under the methods of the result that the script read them by.
+    check_as("statistic", case).close(
+        "mcnemar_test on the rows of the survey: corrected chi2",
+        got[0],
+        number(&case["corrected"]["statistic"]),
+        1e-12,
+        0.0,
+    );
+    printed_close(
+        &check_as("p_values", case),
+        "engagement",
+        "mcnemar_test on the rows of the survey: corrected p",
+        got[1],
+        number(&case["corrected"]["p_value"]),
+    );
+    check_as("n_obs", case).same(
+        "mcnemar_test on the rows of the survey: n",
+        &got[2],
+        &(pairs as f64),
+    );
 }
 
 #[test]
@@ -418,6 +480,34 @@ fn every_form_and_every_message() {
     );
     assert_eq!(exit, 0, "{stderr}");
     insta::assert_snapshot!("mcnemar_forms", format!("{stdout}---\n{stderr}"));
+    // The script ends with the two sentences and the word that the methods of the result give,
+    // which the stored output holds; they are written out here and entered in the validation
+    // record under each method.
+    let last: Vec<&str> = stdout.lines().rev().take(3).collect();
+    for (method, got, want) in [
+        (
+            "h0",
+            last[2],
+            "the population proportions of 1 are equal in a and b",
+        ),
+        (
+            "h1",
+            last[1],
+            "the population proportions of 1 differ between a and b",
+        ),
+        ("alternative", last[0], "two_sided"),
+    ] {
+        zeff_validation::check(
+            method,
+            zeff_validation::STORED,
+            "eight pairs of answers, two with NA",
+        )
+        .same(
+            "mcnemar_test, correct: false: what the method gives",
+            got,
+            want,
+        );
+    }
     let mut all = String::new();
     for script in [
         // No pair that differs under the chi-squared test.

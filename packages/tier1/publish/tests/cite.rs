@@ -53,6 +53,17 @@ fn zeff_itself_at_the_version_of_the_engine() {
     assert_eq!(tag(&records[0], "TY"), ["GEN"]);
     assert_eq!(tag(&records[0], "AU"), ["Patra, S."]);
     assert_eq!(tag(&records[0], "PY"), ["2026"]);
+    // For the validation record: each of these was compared with what is written out above.
+    let record = zeff_validation::check("cite", zeff_validation::STORED, "the engine itself");
+    record.agreed(
+        "the heading with the line of `cite()`, and the sentence for a paper",
+        2,
+    );
+    record.agreed(
+        "the kind, the key, the author, the note and the address of the BibTeX entry",
+        5,
+    );
+    record.agreed("the type, the author and the year of the RIS record", 3);
 }
 
 #[test]
@@ -80,6 +91,23 @@ fn a_functions_works_and_a_datasets_in_the_three_formats() {
         all.push_str(&format!("> {script}{}\n", printed(script)));
     }
     insta::assert_snapshot!("cite", all);
+    // For the validation record: the stored output holds every character of each of these, and
+    // each call is entered under what it cites.
+    for (subject, name) in [
+        ("the function t_test", "t_test"),
+        ("the dataset sleep", "sleep"),
+        ("the dataset wages", "wages"),
+        ("the function first_stage", "first_stage"),
+        ("the function adjustment_sets", "adjustment_sets"),
+    ] {
+        let calls = scripts
+            .iter()
+            .flat_map(|script| script.lines())
+            .filter(|line| line.contains(name))
+            .count();
+        zeff_validation::check("cite", zeff_validation::STORED, subject)
+            .agreed("its works as printed, in each format asked for", calls);
+    }
 }
 
 const FIT: &str = "let w = dataset(wages)\n";
@@ -126,6 +154,12 @@ fn a_fit_cites_its_method_and_the_options_it_used() {
             "zeff"
         ]
     );
+    let record = zeff_validation::check(
+        "cite",
+        zeff_validation::STORED,
+        "six regressions of wages, by the options each used",
+    );
+    record.agreed("the works each fit cites, in order", 6);
     // The result of a test cites the works of the page of its function.
     let outcome = run(&format!(
         "{FIT}w.t_test(wage, group: female).cite(format: ris)\n"
@@ -136,15 +170,25 @@ fn a_fit_cites_its_method_and_the_options_it_used() {
         .map(|record| tag(record, "ID")[0].clone())
         .collect();
     assert_eq!(test, ["welch1947", "hedges1981", "hedges1985", "zeff"]);
+    record
+        .on("a t-test of wages")
+        .agreed("the works the result cites, in order", 1);
     // Another estimator cites its own page.
     let glm = keys("w.glm(union ~ educ + exper, family: binomial)");
     assert_eq!(glm, ["mccullagh1989", "agresti2013", "zeff"]);
+    record
+        .on("a logistic regression of wages")
+        .agreed("the works the fit cites, in order", 1);
     // The text form gives the same works with the places the page of `reg` gives.
     let outcome = run(&format!(
         "{FIT}w.reg(log(wage) ~ educ, se: robust).cite()\n"
     ));
     let out = outcome.output.stdout;
     assert!(out.starts_with("references of the fit, by `reg` · 3 works\nDavidson, R. and MacKinnon, J. G. (2004), Econometric Theory and Methods, Oxford University Press, chapters 2 and 3.\nMacKinnon, J. G. and White, H. (1985), "), "{out}");
+    record.agreed(
+        "the heading and the first works of the text form, with the places the page gives",
+        1,
+    );
 }
 
 #[test]
@@ -205,6 +249,22 @@ fn export_writes_a_bib_and_a_ris_file_whatever_the_table_printed() {
         tag(&records[3], "JO"),
         ["Computational Statistics and Data Analysis"]
     );
+    // For the validation record: the keys, then the eight facts read from the `.bib` file and
+    // the five from the `.ris` file, each compared with what is written out above.
+    let record = zeff_validation::check(
+        "cite",
+        zeff_validation::STORED,
+        "a regression of wages with fixed effects, its works exported",
+    );
+    record.agreed("the keys of the .bib file, in order", 1);
+    record.agreed(
+        "the kinds and the fields of a book, an article and a working paper in the .bib file",
+        8,
+    );
+    record.agreed(
+        "the number of records, the authors, the pages and the journal in the .ris file",
+        5,
+    );
     // A chapter of an edited book and an entry with an issue, in both files; the extension
     // read without regard to case.
     let iv = read_bibtex(&read("iv.bib"));
@@ -228,6 +288,10 @@ fn export_writes_a_bib_and_a_ris_file_whatever_the_table_printed() {
         .expect("Stock and Yogo");
     assert_eq!(tag(stock, "TY"), ["CHAP"]);
     assert_eq!(tag(stock, "A2"), ["Andrews, D. W. K.", "Stock, J. H."]);
+    record.on("the function first_stage").agreed(
+        "a chapter of an edited book, with its book and its editors, in the .bib and the .ris file",
+        5,
+    );
     // Every work of both files is in both, and each has a title.
     assert_eq!(iv.len(), iv_ris.len());
     for (entry, record) in iv.iter().zip(&iv_ris) {
@@ -255,6 +319,62 @@ fn every_message() {
         all.push_str(&format!("> {script}{}\n", printed(script)));
     }
     insta::assert_snapshot!("cite_messages", all);
+}
+
+/// The plain boundaries, each asserted by its code and its reason and entered in the validation
+/// record as an edge case: the stored output above holds their every word, and a reader of the
+/// record needs them said.
+#[test]
+fn the_boundaries_say_their_code_and_their_reason() {
+    let edge = zeff_validation::check("cite", zeff_validation::STORED, "edge cases");
+    // A page that names no work is no error: an empty list, and a note that says where to look.
+    let outcome = run("cite(n_rows)\n");
+    assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
+    assert_eq!(outcome.output.stdout, "references of `n_rows` · 0 works\n");
+    assert!(
+        outcome
+            .output
+            .stderr
+            .contains("note: the page of `n_rows` names no work"),
+        "{}",
+        outcome.output.stderr
+    );
+    edge.edge(
+        "cite(n_rows), a function whose page names no work",
+        "0 works, with a note: the page of `n_rows` names no work",
+    );
+    for (script, code, phrase) in [
+        (
+            "cite(ttest)",
+            "Z0101",
+            "no function and no dataset is called `ttest`",
+        ),
+        (
+            "cite(\"t_test\")",
+            "Z0401",
+            "`name` of `cite` must be a Result or Var, but this is a Str",
+        ),
+        (
+            "cite(t_test, format: apa)",
+            "Z0402",
+            "expected one of text, bibtex, ris",
+        ),
+        (
+            "dataset(wages).summary([wage]).export(\"output/x.bib\")",
+            "Z0716",
+            "`.bib` is a file of references, and this table holds none",
+        ),
+    ] {
+        let outcome = run(&format!("{script}\n"));
+        let stderr = &outcome.output.stderr;
+        assert_eq!(outcome.exit_code, 1, "{script}\n{stderr}");
+        assert!(
+            stderr.contains(&format!("error[{code}]")),
+            "{script}\n{stderr}"
+        );
+        assert!(stderr.contains(phrase), "{script}\n{stderr}");
+        edge.edge(script, &format!("refused, {code}: {phrase}"));
+    }
 }
 
 // ----- a reader of BibTeX and one of RIS, written here: what a reference manager would see -----

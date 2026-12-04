@@ -8,7 +8,7 @@
 
 mod common;
 
-use common::{Options, call, close, fit_with, json, number, table_of, text};
+use common::{Options, call, close, fit_with, held, json, number, table_of, text};
 use proptest::prelude::*;
 use serde_json::Value as Json;
 use std::rc::Rc;
@@ -16,6 +16,15 @@ use zeff_columns::{Column, Table};
 use zeff_core::value::{Fit, TestResult, Value};
 use zeff_results::margins::margins;
 use zeff_testkit::run;
+
+/// The reference file the average effects are compared with.
+const REFERENCE: &str = "r/margins.json";
+
+/// Enters an edge case of `margins`, which the test has just asserted, in the validation
+/// record: the case in a few words or the script itself, and what `margins` does with it.
+fn edge(case: &str, outcome: &str) {
+    zeff_validation::check("margins", REFERENCE, "edge cases").edge(case, outcome);
+}
 
 /// `fit.margins(vars)` through the function's body.
 fn effects(fit: &Rc<Fit>, vars: &[&str]) -> Rc<TestResult> {
@@ -45,10 +54,14 @@ fn effects_at(fit: &Rc<Fit>, vars: &[&str], at: Option<Value>, kind: &str) -> Rc
 
 #[test]
 fn the_average_effects_agree_with_r() {
-    let reference = json("r/margins.json");
+    let reference = json(REFERENCE);
     let wages = table_of("wages");
     let cases = reference["cases"].as_object().unwrap();
     assert_eq!(cases.len(), 20);
+    // Every case is on the shipped wages. The effects are entered in the validation record
+    // under `margins`; the observations and the degrees of freedom of the fit under `reg`.
+    let record = zeff_validation::check("margins", REFERENCE, "wages");
+    let of_reg = zeff_validation::check("reg", REFERENCE, "wages");
     for (key, case) in cases {
         let cluster = text(&case["cluster"]);
         let weights = text(&case["weights"]);
@@ -65,11 +78,15 @@ fn the_average_effects_agree_with_r() {
             level: Some(0.95),
         };
         let fit = fit_with(&wages, text(&case["formula"]), &options);
-        assert_eq!(fit.n as u64, case["nobs"].as_u64().unwrap(), "{key}: N");
-        assert_eq!(
-            fit.df_residual as u64,
-            case["df"].as_u64().unwrap(),
-            "{key}: the degrees of freedom"
+        of_reg.same(
+            &format!("{key}: N"),
+            &(fit.n as u64),
+            &case["nobs"].as_u64().unwrap(),
+        );
+        of_reg.same(
+            &format!("{key}: the degrees of freedom"),
+            &(fit.df_residual as u64),
+            &case["df"].as_u64().unwrap(),
         );
         let vars: Vec<&str> = case["vars"].as_array().unwrap().iter().map(text).collect();
         // The values of `at:`: a level as text, a number as R wrote it; first the variables
@@ -100,11 +117,19 @@ fn the_average_effects_agree_with_r() {
             text(&case["type"]),
         );
         let rows = case["rows"].as_array().unwrap();
-        assert_eq!(result.terms.len(), rows.len(), "{key}: the rows");
+        record.same(
+            &format!("{key}: the number of rows"),
+            &result.terms.len(),
+            &rows.len(),
+        );
         let table = result.table.as_ref().expect("a table");
         for (i, (row, expected)) in result.terms.iter().zip(rows).enumerate() {
             let term = text(&expected["term"]);
-            assert_eq!(row.term, term, "{key}: the name of row {i}");
+            record.same(
+                &format!("{key}: the name of row {i}"),
+                &row.term.as_str(),
+                &term,
+            );
             // R's file writes the two values of a 0/1 variable as numbers; the shipped wages
             // carry value labels for them.
             // The contrast stands after the columns of the variables given several values.
@@ -122,7 +147,7 @@ fn the_average_effects_agree_with_r() {
                     contrast == "female \u{2212} male" || contrast == "yes \u{2212} no",
                     "{key}, {term}: {contrast}"
                 ),
-                other => assert_eq!(contrast, other, "{key}, {term}: the contrast"),
+                other => record.same(&format!("{key}, {term}: the contrast"), &contrast, &other),
             }
             let estimate = row.estimate.as_ref().expect("an estimate");
             let (lower, upper) = estimate.ci.expect("an interval");
@@ -133,19 +158,28 @@ fn the_average_effects_agree_with_r() {
                 ("ci_lower", lower, &expected["ci_lower"]),
                 ("ci_upper", upper, &expected["ci_upper"]),
             ];
+            // Rows of one case may share a term (an effect at each of several values), so
+            // a comparison is named by its row as well.
+            let of_margins = std::slice::from_ref(&record);
             for (what, ours, theirs) in checks {
-                let theirs = number(theirs);
-                assert!(
-                    close(ours, theirs, 1e-8, 0.0),
-                    "{key}, {term}: {what} {ours:e} against R's {theirs:e}"
+                held(
+                    of_margins,
+                    &format!("{key}, row {i}, {term}: {what}"),
+                    ours,
+                    number(theirs),
+                    1e-8,
+                    0.0,
                 );
             }
             // A p-value far in the tail is compared on its own scale.
             let p = number(&expected["p_value"]);
-            assert!(
-                close(row.p_value, p, 1e-6, 1e-300),
-                "{key}, {term}: p {:e} against R's {p:e}",
-                row.p_value
+            held(
+                of_margins,
+                &format!("{key}, row {i}, {term}: p_value"),
+                row.p_value,
+                p,
+                1e-6,
+                1e-300,
             );
             assert_eq!(row.statistic.df, vec![fit.df_residual as f64]);
         }
@@ -446,6 +480,10 @@ fn the_result_read_by_row_reported_and_exported() {
 /// (`mean(d) * b` with the delta-method standard error): −exp(−x/10)/10; 2x; one below 20,
 /// a half at 20 and nought above, which is what a central difference gives at the corner;
 /// 1/((x + 1) log 10); and, for the variable taken away from a number, −1/(60 − x).
+///
+/// These comparisons are left out of the validation record: R's figures are written in the
+/// test itself and stand in no reference file, so the record would have no file to name for
+/// them, and two of them are held only to a central difference (1e-7).
 #[test]
 fn slopes_through_a_minus_sign_a_corner_and_a_logarithm_to_a_base_agree_with_r() {
     let wages = table_of("wages");
@@ -598,6 +636,8 @@ fn coefficient(fit: &Fit, name: &str) -> f64 {
 /// nought, which a term that is nought at nought cannot tell from their sum: through
 /// `abs(female - 1)`, which is one at nought and nought at one, the difference is minus the coefficient, and through `exp(female)` it is the
 /// coefficient times e − 1.
+/// (Left out of the validation record, as the next test is: the effect is held to the fit's
+/// own coefficients, the engine to itself.)
 #[test]
 fn the_difference_of_a_0_1_variable_through_a_term_that_is_not_nought_at_nought() {
     let wages = table_of("wages");
@@ -685,6 +725,10 @@ fn a_slope_through_a_jump_is_warned_of_and_a_corner_is_not() {
         jump.contains("at 144 rows the term jumps and has no slope"),
         "{jump}"
     );
+    edge(
+        "dataset(wages).where(year == 2019).reg(wage ~ educ + floor(exper / 10)).margins(exper): a slope through a term that jumps where rows sit",
+        "the estimate of the central difference, 908.6702, with W1009: the slope has no meaning at 144 of the 1,490 rows",
+    );
     // A corner is no jump: `min(exper, 20)` bends at 20, where 67 rows sit, the central
     // difference gives the mean of the two slopes, R gives 0.3972637148, and nothing is said.
     let corner = printed(&format!(
@@ -695,11 +739,19 @@ fn a_slope_through_a_jump_is_warned_of_and_a_corner_is_not() {
         !corner.contains("W1009") && !corner.contains("jumps"),
         "{corner}"
     );
+    edge(
+        "dataset(wages).where(year == 2019).reg(wage ~ educ + min(exper, 20)).margins(exper): a slope through a corner where rows sit",
+        "0.3973, the mean of the two slopes at the corner, and no warning",
+    );
     // A term that jumps where no row is: `round(exper / 7, 1)` jumps between whole years.
     let between = printed(&format!(
         "{W}w.reg(wage ~ educ + round(exper / 7, 1)).margins(exper)\n"
     ));
     assert!(!between.contains("W1009"), "{between}");
+    edge(
+        "dataset(wages).where(year == 2019).reg(wage ~ educ + round(exper / 7, 1)).margins(exper): a term that jumps where no row is",
+        "no warning",
+    );
     // A term that is a straight line between its jumps and one with a kink and a jump; a
     // jump through a `glm`; one row on a jump is said in the singular.
     let more = [
@@ -713,4 +765,72 @@ fn a_slope_through_a_jump_is_warned_of_and_a_corner_is_not() {
         all.push_str(&format!("> {script}{}\n", printed(&script)));
     }
     insta::assert_snapshot!("margins_through_a_jump", all);
+}
+
+// ----- the boundaries of `margins` (release 0.10.0, the validation record) -----
+
+/// The plain boundaries of `margins`, which the snapshots above hold among everything else
+/// they print: a variable that is not in the model, a level the category does not have, a
+/// variable held at a value whose effect is asked for, an adjusted prediction after absorbed
+/// effects, and an effect that rests on a term omitted as collinear. Each is asserted here by
+/// its code and its phrase and entered in the validation record as an edge case.
+#[test]
+fn the_plain_boundaries_of_margins() {
+    const M: &str = "let wages = dataset(wages)\nlet m = wages.reg(log(wage) ~ educ + exper + female + industry)\n";
+    let refused = [
+        (
+            "m.margins(hours)",
+            "Z0414",
+            "`hours` is not a variable of this model",
+        ),
+        (
+            "m.margins(exper, at: {industry: \"Minin\"})",
+            "Z0401",
+            "`Minin` is not a level of `industry` in this model",
+        ),
+        (
+            "m.margins(female, at: {female: 1})",
+            "Z0401",
+            "`female` is held at a value by `at:`, and its effect is the difference between its values",
+        ),
+        (
+            "wages.reg(log(wage) ~ educ + exper, fe: firm).margins()",
+            "Z0401",
+            "`margins` gives no adjusted prediction after `fe:`",
+        ),
+    ];
+    for (last, code, said) in refused {
+        let outcome = run(&format!("{M}{last}\n"));
+        assert_ne!(outcome.exit_code, 0, "{last}");
+        let err = &outcome.output.stderr;
+        assert!(
+            err.contains(&format!("error[{code}]: {said}")),
+            "{last}: {err}"
+        );
+        edge(
+            &format!(
+                "{last}, where m is a fit of log(wage) ~ educ + exper + female + industry on wages"
+            ),
+            &format!("refused, {code}: {said}"),
+        );
+    }
+    // An effect through a term the fit omitted as collinear is not estimable: NA, and said.
+    let script = "let m = dataset(wages).add(twice = educ * 2).reg(log(wage) ~ educ + twice + female)\nm.margins([educ, twice, female])\n";
+    let outcome = run(script);
+    assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
+    let table = &outcome.output.stdout;
+    assert!(
+        table.contains("twice      dy/dx                 NA          NA        NA        NA   NA"),
+        "{table}"
+    );
+    assert!(
+        table.contains(
+            "`twice` rests on a term the fit omitted as collinear, so it is not estimable"
+        ),
+        "{table}"
+    );
+    edge(
+        "the effect of a variable whose term the fit omitted as collinear",
+        "NA in every column of its row, and the line that it is not estimable; the other effects as they are",
+    );
 }

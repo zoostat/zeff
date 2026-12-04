@@ -507,6 +507,12 @@ fn measured(root: &Path) -> Result<Vec<Entry>, Vec<String>> {
                 Vec::new(),
             ));
         }
+        if reference == zeff_validation::STORED {
+            return Ok((
+                "the output stored with the test, read when it was stored".to_string(),
+                Vec::new(),
+            ));
+        }
         if reference == zeff_validation::BY_HAND {
             return Ok((
                 "the definition, worked by hand on the graphs of the textbooks".to_string(),

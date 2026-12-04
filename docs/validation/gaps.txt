@@ -152,28 +152,7 @@ save
 row
 dataset
 datasets
-summary of a result
-estimates
-std_errors
-p_values
-ci
-n_obs
-statistic
-df
-effect_size
-h0
-h1
-alternative
-coef
-vcov
-fit_measures
-residuals
-fitted
-test
-compare
-derive
 margins
-export
 plot of a frame
 points
 lines
@@ -209,11 +188,7 @@ coef_plot
 plot of a result
 coord
 facet
-cite
-report
-interact
 event
-design
 curve
 confusion
 plot of a causal graph
