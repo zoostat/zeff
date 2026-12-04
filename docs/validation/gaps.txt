@@ -167,7 +167,6 @@ alternative
 coef
 vcov
 fit_measures
-predict
 residuals
 fitted
 test
@@ -207,35 +206,17 @@ boxplot of a frame
 qq_plot
 heatmap
 coef_plot
-residual_plot
 plot of a result
 coord
 facet
 cite
 report
-reg
-ivreg
-first_stage
-ar_test
 interact
 event
-r_squared
-influence
-influence_plot
-vif
 design
-glm
 curve
 confusion
-calibration
-reliability
-dag
-adjustment_sets
-check
-exclusion_check
-instruments
 plot of a causal graph
-implied_independencies
 clamp
 logit
 inv_logit

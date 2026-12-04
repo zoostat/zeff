@@ -151,6 +151,15 @@ fn close(a: f64, b: f64, relative: f64, absolute: f64) -> bool {
     (a - b).abs() <= relative * a.abs().max(b.abs()) + absolute
 }
 
+/// The main reference of `reg`: R's `lm`, `summary`, `confint` and `sandwich`.
+const REFERENCE: &str = "r/regression.json";
+
+/// Enters an edge case of `reg`, which the test has just asserted, in the validation record:
+/// the input in a few words or the script itself, and what `reg` does with it.
+fn edge(case: &str, outcome: &str) {
+    zeff_validation::check("reg", REFERENCE, "edge cases").edge(case, outcome);
+}
+
 fn floats(values: &[f64]) -> Column {
     Column::floats(values.iter().map(|v| Some(*v))).0
 }
@@ -169,9 +178,14 @@ fn table(columns: Vec<(&str, Column)>) -> Table {
 
 #[test]
 fn fits_agree_with_r() {
-    let reference = json("r/regression.json");
+    let reference = json(REFERENCE);
     for (name, case) in reference["cases"].as_object().unwrap() {
-        let table = table_of(case["data"].as_str().unwrap());
+        let data = case["data"].as_str().unwrap();
+        let table = table_of(data);
+        // Every comparison of the case is entered in the validation record, as evidence for
+        // `reg` on the case's data; R² and its adjusted form for `r_squared` as well.
+        let record = zeff_validation::check("reg", REFERENCE, data);
+        let fit_measure = zeff_validation::check("r_squared", REFERENCE, data);
         let text = case["formula"].as_str().unwrap();
         let level = number(&case["level"]);
         let non_empty = |key: &str| {
@@ -215,30 +229,36 @@ fn fits_agree_with_r() {
             v.sort();
             v
         };
-        assert_eq!(
-            sorted(fit.terms.clone()),
-            sorted(terms),
-            "{name}: the terms"
+        record.same(
+            &format!("{name}: the terms"),
+            &sorted(fit.terms.clone()),
+            &sorted(terms),
         );
-        assert_eq!(
-            sorted(fit.omitted.clone()),
-            sorted(omitted),
-            "{name}: the omitted terms"
+        record.same(
+            &format!("{name}: the omitted terms"),
+            &sorted(fit.omitted.clone()),
+            &sorted(omitted),
         );
-        assert_eq!(fit.n as u64, case["nobs"].as_u64().unwrap(), "{name}: N");
-        assert_eq!(
-            fit.df_residual as u64,
-            case["df_residual"].as_u64().unwrap(),
-            "{name}: df"
+        record.same(
+            &format!("{name}: N"),
+            &(fit.n as u64),
+            &case["nobs"].as_u64().unwrap(),
+        );
+        record.same(
+            &format!("{name}: df"),
+            &(fit.df_residual as u64),
+            &case["df_residual"].as_u64().unwrap(),
         );
         let columns = case["columns"].as_object().unwrap();
         for (i, term) in fit.terms.iter().enumerate() {
             let r = &columns[term];
             let check = |what: &str, zeff: f64, key: &str, relative: f64, absolute: f64| {
-                let r_value = number(&r[key]);
-                assert!(
-                    close(zeff, r_value, relative, absolute),
-                    "{name}: {term} {what}: Zeff {zeff:e}, R {r_value:e}"
+                record.close(
+                    &format!("{name}: {what} of {term}"),
+                    zeff,
+                    number(&r[key]),
+                    relative,
+                    absolute,
                 );
             };
             check("estimate", fit.estimates[i], "estimate", 1e-10, 1e-14);
@@ -249,18 +269,31 @@ fn fits_agree_with_r() {
             check("ci upper", fit.intervals[i].1, "ci_upper", 1e-10, 1e-14);
         }
         let measure = |what: &str, zeff: f64, key: &str| {
-            let r_value = number(&case[key]);
-            assert!(
-                close(zeff, r_value, 1e-10, 1e-14),
-                "{name}: {what}: Zeff {zeff:e}, R {r_value:e}"
+            record.close(
+                &format!("{name}: {what}"),
+                zeff,
+                number(&case[key]),
+                1e-10,
+                1e-14,
             );
         };
-        measure("R²", fit.r_squared.unwrap(), "r_squared");
-        measure(
-            "adjusted R²",
-            fit.adjusted_r_squared.unwrap(),
-            "adj_r_squared",
-        );
+        for (what, zeff, key) in [
+            ("R²", fit.r_squared.unwrap(), "r_squared"),
+            (
+                "adjusted R²",
+                fit.adjusted_r_squared.unwrap(),
+                "adj_r_squared",
+            ),
+        ] {
+            measure(what, zeff, key);
+            fit_measure.close(
+                &format!("{name}: {what}"),
+                zeff,
+                number(&case[key]),
+                1e-10,
+                1e-14,
+            );
+        }
         // Under analytic and sampling weights Zeff scales the weights to sum to the rows (Stata's
         // convention), so its residual variance is in the data's units where R's carries the
         // weights' scale; the estimates, errors and R² agree, the scale-bound measures do not.
@@ -285,21 +318,37 @@ fn fits_agree_with_r() {
 /// polynomial. R's figures are of `lm(log(wage) ~ educ + poly(exper, 2) + female)`.
 #[test]
 fn the_powers_written_out_fit_what_r_fits_with_poly() {
-    let reference = json("r/regression.json");
+    let reference = json(REFERENCE);
     let r = &reference["poly"];
     assert!(r["r_formula"].as_str().unwrap().contains("poly(exper, 2)"));
-    let table = table_of(r["data"].as_str().unwrap());
+    let data = r["data"].as_str().unwrap();
+    let table = table_of(data);
     let (fit, _) = fit_with(&table, r["formula"].as_str().unwrap(), &Options::default()).unwrap();
-    assert_eq!(fit.n as u64, r["nobs"].as_u64().unwrap());
-    assert_eq!(fit.df_residual as u64, r["df_residual"].as_u64().unwrap());
+    // Entered in the validation record as R's fit with `poly`, on the data of the case.
+    let record = zeff_validation::check("reg", REFERENCE, data);
+    record.same("R's poly: N", &(fit.n as u64), &r["nobs"].as_u64().unwrap());
+    record.same(
+        "R's poly: df",
+        &(fit.df_residual as u64),
+        &r["df_residual"].as_u64().unwrap(),
+    );
     let same = |what: &str, zeff: f64, key: &str| {
-        let r_value = number(&r[key]);
-        assert!(
-            close(zeff, r_value, 1e-10, 1e-14),
-            "{what}: Zeff {zeff:e}, R with poly {r_value:e}"
+        record.close(
+            &format!("R's poly: {what}"),
+            zeff,
+            number(&r[key]),
+            1e-10,
+            1e-14,
         );
     };
     same("R²", fit.r_squared.unwrap(), "r_squared");
+    zeff_validation::check("r_squared", REFERENCE, data).close(
+        "R's poly: R²",
+        fit.r_squared.unwrap(),
+        number(&r["r_squared"]),
+        1e-10,
+        1e-14,
+    );
     same("sigma", fit.sigma, "sigma");
     same(
         "residual sum of squares",
@@ -473,6 +522,8 @@ fn the_exact_small_cases_fit_within_rounding() {
             .map(|v| v.as_u64().unwrap() as usize)
             .collect();
         let rank = case["rank"].as_u64().unwrap() as usize;
+        // Each case is a set of data of its own in the validation record, under its name.
+        let record = zeff_validation::check("reg", "kernels.json", name);
         match fit_of(&t, &text, None) {
             Ok((fit, _)) => {
                 assert!(
@@ -480,7 +531,7 @@ fn the_exact_small_cases_fit_within_rounding() {
                     "{name}: a fit with no residual degrees of freedom"
                 );
                 let expected_terms: Vec<String> = kept.iter().map(|c| format!("c{c}")).collect();
-                assert_eq!(fit.terms, expected_terms, "{name}: the kept columns");
+                record.same("the kept columns", &fit.terms, &expected_terms);
                 // A column left out has no coefficient (`null`).
                 let coefficients: Vec<f64> = case["coefficients"]
                     .as_array()
@@ -491,18 +542,21 @@ fn the_exact_small_cases_fit_within_rounding() {
                 // A near-collinear design carries its condition number into the solution.
                 let relative = (1e-13 * fit.condition_number).max(1e-12);
                 for (i, &c) in kept.iter().enumerate() {
-                    assert!(
-                        close(fit.estimates[i], coefficients[c], relative, 1e-13),
-                        "{name}: c{c}: {} against {}",
+                    record.close(
+                        &format!("coefficient of c{c}"),
                         fit.estimates[i],
-                        coefficients[c]
+                        coefficients[c],
+                        relative,
+                        1e-13,
                     );
                 }
                 let rss = number(&case["residual_sum_of_squares"]);
-                assert!(
-                    close(fit.residual_sum_of_squares, rss, 1e-10, 1e-12),
-                    "{name}: rss {} against {rss}",
-                    fit.residual_sum_of_squares
+                record.close(
+                    "residual sum of squares",
+                    fit.residual_sum_of_squares,
+                    rss,
+                    1e-10,
+                    1e-12,
                 );
                 let leverage: Vec<f64> = case["leverage"]
                     .as_array()
@@ -511,15 +565,16 @@ fn the_exact_small_cases_fit_within_rounding() {
                     .map(number)
                     .collect();
                 for (i, (z, r)) in fit.leverage.iter().zip(&leverage).enumerate() {
-                    assert!(
-                        close(*z, *r, 1e-10, 1e-12),
-                        "{name}: leverage {i}: {z} against {r}"
-                    );
+                    record.close(&format!("leverage of row {i}"), *z, *r, 1e-10, 1e-12);
                 }
             }
             Err(e) => {
                 assert!(rows <= rank, "{name}: refused, {e}");
                 assert!(e.contains("Z0802"), "{name}: {e}");
+                record.on("edge cases").edge(
+                    &format!("{name}: {rows} rows and {rank} independent columns"),
+                    "refused, Z0802",
+                );
             }
         }
     }
@@ -831,6 +886,10 @@ fn a_tiny_outcome_passes_the_self_check() {
         "slope {} against {slope}",
         fit.estimates[i]
     );
+    edge(
+        "an outcome of 1e-300 in size, whose sums of squares underflow to nought",
+        "fitted: the slope is recovered within 1e-6",
+    );
     let constant = Table::new(vec![
         (
             "y".to_string(),
@@ -849,6 +908,10 @@ fn a_tiny_outcome_passes_the_self_check() {
             .iter()
             .any(|m| m.contains("too small to be scaled")),
         "{messages:?}"
+    );
+    edge(
+        "a constant regressor of 1e-300 in size",
+        "the term is dropped with a note: too small to be scaled",
     );
 }
 
@@ -925,6 +988,14 @@ fn two_observations_with_leverage_one_are_counted() {
             "{}",
             outcome.output.stderr
         );
+        edge(
+            &format!(
+                "se: {se}, with two observations each alone in a level of a category (leverage one)"
+            ),
+            &format!(
+                "refused, Z0802: `se: {se}` needs every observation's leverage below one, but 2 rows have leverage one"
+            ),
+        );
     }
 }
 
@@ -943,6 +1014,10 @@ fn a_rank_one_meat_passes_the_symmetry_check() {
             .output
             .stdout
             .contains("standard errors: robust (HC1)")
+    );
+    edge(
+        "se: robust, on three rows of which two share the one design pattern with a residual and the third is fitted exactly",
+        "fitted, with robust (HC1) errors: the exact noughts of the variance are not taken for a fault",
     );
 }
 
@@ -964,6 +1039,10 @@ fn a_perfect_fit_with_sampling_weights_passes_the_symmetry_check() {
         "{}",
         outcome.output.stdout
     );
+    edge(
+        "a perfect fit under sampling weights (two identical rows and a third)",
+        "fitted, with robust (HC1) errors",
+    );
 }
 
 /// Sampling weights of any size (a finding of the formula fuzz target): a weight of 1e300 beside
@@ -981,6 +1060,10 @@ fn sampling_weights_of_any_size_are_scaled_before_use() {
         "{}",
         outcome.output.stderr
     );
+    edge(
+        "sampling weights up to 1e300 in size, on a regressor of that size",
+        "fitted: the weights are scaled to average one and the regressor is dropped with a note, too large to be scaled",
+    );
     // Weights more than 1e150 apart are refused: a row with such a weight is a share of nothing.
     let apart: &[u8] = b"y,a\n0.5,1e8\n1,3.25\n1e-300,1e300\n2,4\n";
     let refused = run_with(&[("data/w.csv", apart)], script);
@@ -992,6 +1075,10 @@ fn sampling_weights_of_any_size_are_scaled_before_use() {
             .contains("error[Z0224]: `a` holds weights too far apart"),
         "{}",
         refused.output.stderr
+    );
+    edge(
+        "sampling weights more than 1e150 apart",
+        "refused, Z0224: the variable holds weights too far apart",
     );
     // The scale of sampling weights changes nothing: the same fit under the weights times a
     // thousand prints the same table.
@@ -1033,6 +1120,10 @@ fn frequency_weights_of_any_size_fit_or_are_refused() {
         "{}",
         outcome.output.stderr
     );
+    edge(
+        "frequency weights of 1e300",
+        "refused, Z0224: the frequency weights sum to more observations than can be counted exactly",
+    );
     for weight in ["1", "1e8", "1e12", "3e15"] {
         let file = format!("y,a,b,c,d\n1,2,{weight},,0\n2,3,{weight},,0\n4,5,{weight},,1\n");
         let outcome = run_with(&[("data/f.csv", file.as_bytes())], script);
@@ -1060,6 +1151,10 @@ fn frequency_weights_of_any_size_fit_or_are_refused() {
             ["(intercept) -1.0000", "a 1.0000"],
             "weight {weight}"
         );
+        edge(
+            &format!("equal frequency weights of {weight} on three rows of an exact line"),
+            "fitted: the estimates of the unweighted fit, -1.0000 and 1.0000",
+        );
     }
     // The N line prints the exact total at the limit.
     let at_limit: &[u8] =
@@ -1074,6 +1169,10 @@ fn frequency_weights_of_any_size_fit_or_are_refused() {
         "{}",
         outcome.output.stdout
     );
+    edge(
+        "frequency weights that sum to 2^53, the largest count held exactly",
+        "fitted: N = 9,007,199,254,740,992 is printed exactly",
+    );
     let beyond: &[u8] = b"y,a,b,c,d\n1,2,1e16,,0\n2,3,1,,0\n4,5,1,,1\n";
     let outcome = run_with(&[("data/f.csv", beyond)], script);
     assert_eq!(outcome.exit_code, 1);
@@ -1084,6 +1183,10 @@ fn frequency_weights_of_any_size_fit_or_are_refused() {
             .contains("error[Z0224]: `b` holds frequency weights that sum to 1e+16, more observations than can be counted exactly"),
         "{}",
         outcome.output.stderr
+    );
+    edge(
+        "frequency weights that sum to 1e16, beyond 2^53",
+        "refused, Z0224: the frequency weights sum to more observations than can be counted exactly",
     );
 }
 
@@ -1097,6 +1200,10 @@ fn a_zero_variance_left_as_negative_residue_is_zero() {
     let script = "let d = import(\"data/zero.csv\")\nd.reg(y ~ d + a * b, se: robust)\n";
     let outcome = run_with(&[("data/zero.csv", file)], script);
     assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
+    edge(
+        "se: robust, where a coefficient's scores cancel and its variance is an exact nought",
+        "fitted without a fault",
+    );
     insta::assert_snapshot!("zero_variance", outcome.output.stdout);
 }
 
@@ -1123,6 +1230,10 @@ fn a_category_coded_twice_is_one_term() {
         "{}",
         outcome.output.stdout
     );
+    edge(
+        "one category coded twice, with helmert and with sum contrasts",
+        "the second coding is kept out with a note: written twice and kept once",
+    );
 }
 
 /// A weighted design column that overflows where its factors are finite (a finding of the
@@ -1139,6 +1250,10 @@ fn an_oversized_column_never_enters_the_factorisation() {
         outcome.output.stderr.contains("too large to be scaled"),
         "{}",
         outcome.output.stderr
+    );
+    edge(
+        "a product of regressors of 1e308 under weights that carry it beyond the largest number",
+        "fitted: the column is dropped with a note, too large to be scaled",
     );
 }
 
@@ -1167,6 +1282,10 @@ fn two_clusters_are_enough() {
     .unwrap();
     assert_eq!(fit.df_residual, 1);
     assert!(fit.std_errors.iter().all(|s| s.is_finite() && *s > 0.0));
+    edge(
+        "cluster: with two clusters",
+        "fitted: one degree of freedom for the t table, every standard error finite and positive",
+    );
 }
 
 /// A perfect fit under clustered errors with an ill-conditioned bread (the clustered counterpart
@@ -1187,6 +1306,10 @@ fn a_perfect_fit_with_clustered_errors_passes_the_symmetry_check() {
             .contains("clustered by g (2 clusters, CR1)"),
         "{}",
         outcome.output.stdout
+    );
+    edge(
+        "a perfect fit under clustered errors (two clusters, an ill-conditioned design)",
+        "fitted, clustered (2 clusters, CR1)",
     );
 }
 
@@ -1243,6 +1366,10 @@ fn r_squared_without_an_intercept_weights_the_squared_outcomes() {
         "{} against {expected}",
         fit.r_squared.unwrap()
     );
+    zeff_validation::check("r_squared", REFERENCE, "edge cases").edge(
+        "a fit without an intercept under frequency weights",
+        "R² is one less the residual sum of squares over the weighted sum of the squared outcomes",
+    );
 }
 
 /// `level:` is open at both ends, whatever the number's form: an integer 0 or 1 is refused as a
@@ -1256,6 +1383,10 @@ fn every_form_of_a_level_at_the_ends_is_refused() {
         assert!(
             text.contains("Z0401") && text.contains("strictly between 0 and 1"),
             "level {level}: {text}"
+        );
+        edge(
+            &format!("level: {level}"),
+            "refused, Z0401: a level is strictly between 0 and 1",
         );
     }
 }
@@ -1285,6 +1416,11 @@ fn the_few_clusters_warning_starts_below_thirty() {
     };
     assert!(!warned(30), "thirty clusters are not few");
     assert!(warned(29), "twenty-nine clusters are few");
+    edge("cluster: with thirty clusters", "fitted, without W1002");
+    edge(
+        "cluster: with twenty-nine clusters",
+        "fitted, with W1002: few clusters",
+    );
 }
 
 /// Thirteen rows with one weight of 14 among ones have an effective sample size of exactly
@@ -1318,6 +1454,14 @@ fn the_extreme_weights_warning_starts_below_a_quarter() {
         "an effective size of a quarter is not extreme"
     );
     assert!(warned(15.0), "an effective size below a quarter is extreme");
+    edge(
+        "analytic weights whose effective sample size is exactly a quarter of the rows",
+        "fitted, without W1003",
+    );
+    edge(
+        "analytic weights whose effective sample size is below a quarter of the rows",
+        "fitted, with W1003: extreme weights",
+    );
 }
 
 /// Forty rows on a line and five, then six, rows far out on alternate sides and lifted by
@@ -1347,6 +1491,10 @@ fn the_driving_rows_are_listed_five_at_a_time() {
     assert!(
         six.contains("(rows 41, 42, 43, 44, 45 and 1 more)"),
         "{six}"
+    );
+    edge(
+        "six rows that each move an estimate by more than its standard error",
+        "fitted, with W1006: five rows are listed and the sixth is counted, (rows 41, 42, 43, 44, 45 and 1 more)",
     );
 }
 
@@ -1381,6 +1529,14 @@ fn the_perfect_fit_rule_measures_the_fitted_values_by_their_mean_and_spread() {
     };
     assert!(perfect(&line(4e-14), "y ~ x"));
     assert!(!perfect(&line(4e-13), "y ~ x"));
+    edge(
+        "a line with residuals of 4e-14 about fitted values of the size of a hundred",
+        "fitted, with the note of an essentially perfect fit",
+    );
+    edge(
+        "the same line with residuals of 4e-13",
+        "fitted, without the note of an essentially perfect fit",
+    );
 }
 
 /// An outcome of exactly 1e150 in size is the largest the fit computes with; beyond it the
@@ -1401,6 +1557,10 @@ fn an_outcome_at_the_size_limit_is_accepted() {
         fit.std_errors.iter().all(|s| s.is_finite()),
         "{:?}",
         fit.std_errors
+    );
+    edge(
+        "an outcome of exactly 1e150 in size, the largest the fit computes with",
+        "fitted: every estimate and standard error finite",
     );
 }
 
@@ -1427,6 +1587,10 @@ fn an_outcome_too_small_against_its_regressors_is_refused() {
         "{}",
         outcome.output.stderr
     );
+    edge(
+        "an outcome of 1e-300 in size against regressors up to 1e300 in size, se: robust",
+        "refused, Z0803: values too small to compute with against its regressors (an estimate below 2.2e-308 in size)",
+    );
     // The slope of 1e-300 on 1e16 is 1e-316, subnormal; on 1e6 it is 1e-306, a normal number.
     let fit_against = |scale: f64| {
         let t = table(vec![
@@ -1436,8 +1600,16 @@ fn an_outcome_too_small_against_its_regressors_is_refused() {
         fit_with(&t, "y ~ x", &Options::default())
     };
     assert!(fit_against(1e6).is_ok());
+    edge(
+        "an outcome of 1e-300 on a regressor of 1e6 in size (a slope of 1e-306, a normal number)",
+        "fitted",
+    );
     let refused = fit_against(1e16).expect_err("refused");
     assert!(refused.contains("Z0803"), "{refused}");
+    edge(
+        "an outcome of 1e-300 on a regressor of 1e16 in size (a slope of 1e-316, below the smallest normal number)",
+        "refused, Z0803",
+    );
 }
 
 /// The boundary of that rule belongs to the accepted side: an estimate of exactly the smallest
@@ -1450,6 +1622,10 @@ fn an_estimate_of_exactly_the_smallest_normal_number_is_accepted() {
     let t = table(vec![("y", floats(&[m, m])), ("x", floats(&[1.0, 1.0]))]);
     let (fit, _) = fit_with(&t, "y ~ x - 1", &Options::default()).unwrap();
     assert_eq!(fit.estimates, vec![m]);
+    edge(
+        "an estimate of exactly the smallest normal number, 2.2250738585072014e-308",
+        "fitted: the estimate is that number exactly",
+    );
 }
 
 /// An outcome of zeros fits with estimates of exactly zero and residuals of zero, whose
@@ -1470,5 +1646,9 @@ fn an_outcome_of_zeros_fits_with_zero_estimates() {
         fit.notes.iter().any(|n| n.contains("no variation")),
         "{:?}",
         fit.notes
+    );
+    edge(
+        "an outcome of noughts",
+        "fitted: every estimate exactly nought, with a note of no variation",
     );
 }

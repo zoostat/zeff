@@ -113,6 +113,14 @@ fn every_graph_of_up_to_four_nodes_with_a_latent_node_or_none() {
         questions > 15_000 && found > 2000 && conditional > 200,
         "{questions} {found} {conditional}"
     );
+    // The validation record: the function is held to its definition, worked by the second
+    // algorithm of this test, and every question above was asserted as it was asked.
+    zeff_validation::check(
+        "instruments",
+        zeff_validation::DEFINITION,
+        "every graph of up to four nodes, with a latent node or none",
+    )
+    .agreed("the instruments of an exposure and an outcome", questions);
 }
 
 #[test]
@@ -200,6 +208,14 @@ fn two_thousand_generated_graphs_with_common_causes_latent_and_selected_nodes() 
             && with_selected > 5000,
         "{questions} {found} {conditional} {none} {with_selected}"
     );
+    // The validation record: the function is held to its definition, worked by the second
+    // algorithm of this test, and every question above was asserted as it was asked.
+    zeff_validation::check(
+        "instruments",
+        zeff_validation::DEFINITION,
+        "2,000 generated graphs with common causes, latent and selected nodes",
+    )
+    .agreed("the instruments of an exposure and an outcome", questions);
 }
 
 fn go(script: &str) -> (i32, String, String) {
@@ -226,6 +242,13 @@ fn graphs_worked_by_hand() {
         ),
         "instruments · 2 for the effect of training on productivity\n\n  instrument   given\n  distance\n  offer\n\nlatent, so no instrument and in no set: ability\n"
     );
+    // The validation record has no reference file of this function's own, and names the one
+    // of the package.
+    let edge = zeff_validation::check("instruments", "r/partial.json", "edge cases");
+    edge.edge(
+        "a latent common cause of the exposure and the outcome",
+        "no instrument and in no set, and named under the list",
+    );
     // A conditional instrument: region is a cause of the offer and of the outcome, and held
     // fixed it leaves the offer an instrument; region itself is none.
     assert_eq!(
@@ -250,6 +273,10 @@ fn graphs_worked_by_hand() {
         none,
         "instruments · 0 for the effect of training on productivity\nthe graph allows no instrument among its observed variables for the effect of training on productivity\n"
     );
+    edge.edge(
+        "a graph with no instrument: an observed confounder and nothing else",
+        "an empty list: the graph allows no instrument among its observed variables",
+    );
     // Data selected on what the exposure brings about: nothing is an instrument.
     let selected = printed(
         "dag {\n    offer -> training -> productivity\n    training -> kept\n    selected kept\n}.instruments(exposure: training, outcome: productivity)\n",
@@ -257,6 +284,10 @@ fn graphs_worked_by_hand() {
     assert_eq!(
         selected,
         "instruments · 0 for the effect of training on productivity\nthe graph allows no instrument for the effect of training on productivity: the data are selected on kept, which training or productivity brings about\n"
+    );
+    edge.edge(
+        "data selected on a variable the exposure brings about",
+        "an empty list: nothing is an instrument, and the selected variable is named",
     );
     // The count as a value.
     assert_eq!(
@@ -273,6 +304,48 @@ fn graphs_worked_by_hand() {
         "dag {\n    latent ability\n    ability -> productivity\n    region -> productivity\n    training -> productivity\n    [region] -> offer\n    [ability, offer] -> training\n}.instruments(outcome: productivity, exposure: training)\n",
     );
     assert_eq!(one, other);
+}
+
+/// What the function refuses at the boundaries, each with its code and its reason, asserted
+/// here and entered in the validation record as an edge case (the record has no reference
+/// file of this function's own, and names the one of the package); the messages in full are
+/// held by the snapshot below.
+#[test]
+fn the_boundaries_are_refused_with_their_reasons() {
+    let edge = zeff_validation::check("instruments", "r/partial.json", "edge cases");
+    for (script, code, phrase) in [
+        (
+            "dag {\n    z -- x\n    x -> y\n}.instruments(exposure: x, outcome: y)",
+            "Z0401",
+            "the graph has an undirected edge, `--`, so `instruments` cannot say what an instrument is related to",
+        ),
+        (
+            "dag { z -> x -> y }.instruments(exposure: x, outcome: yy)",
+            "Z0101",
+            "no node `yy` in the graph",
+        ),
+        (
+            "dag { z -> x -> y }.instruments(exposure: x, outcome: x)",
+            "Z0401",
+            "`exposure:` and `outcome:` of `instruments` are both `x`",
+        ),
+        (
+            "dag {\n    z -> x -> y\n    latent x\n}.instruments(exposure: x, outcome: y)",
+            "Z0401",
+            "`exposure:` of `instruments` is `x`, which is latent",
+        ),
+        (
+            "dag {\n    z -> x -> y\n    selected y\n}.instruments(exposure: x, outcome: y)",
+            "Z0401",
+            "`outcome:` of `instruments` is `y`, which is one the data are selected on",
+        ),
+    ] {
+        let (exit, _, stderr) = go(&format!("{script}\n"));
+        assert_eq!(exit, 1, "{script}\n{stderr}");
+        assert!(stderr.contains(code), "{script}\n{stderr}");
+        assert!(stderr.contains(phrase), "{script}\n{stderr}");
+        edge.edge(script, &format!("refused, {code}: {phrase}"));
+    }
 }
 
 #[test]

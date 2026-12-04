@@ -45,6 +45,9 @@ fn the_graph_of_section_7_3_prints_one_edge_to_a_line() {
 #[test]
 fn a_graph_is_what_its_lines_say_whatever_their_order_or_form() {
     let same = |a: &str, b: &str| printed(&format!("print(equal({a}, {b}))\n")) == "true\n";
+    // The validation record has no reference file of the block's own, and names the one of
+    // the package.
+    let edge = zeff_validation::check("dag", "r/partial.json", "edge cases");
     // A chain is its edges; a group is an edge for each of its members, on either side.
     assert!(same(
         "dag { a -> b -> c }",
@@ -68,6 +71,10 @@ fn a_graph_is_what_its_lines_say_whatever_their_order_or_form() {
     assert!(!same("dag { a -> b }", "dag { b -> a }"));
     assert!(!same("dag { a -> b }", "dag { a <-> b }"));
     assert!(!same("dag { a <-> b }", "dag { a -- b }"));
+    edge.edge(
+        "dag { a -- b }",
+        "an undirected link has no first and second side: equal to dag { b -- a }, and to no graph with an edge of another kind",
+    );
     // An edge written twice is one edge; a declaration written twice is one declaration.
     assert!(same(
         "dag {\n    a -> b\n    a -> b\n    a <-> b\n    b <-> a\n}",
@@ -77,6 +84,10 @@ fn a_graph_is_what_its_lines_say_whatever_their_order_or_form() {
         "dag {\n    a -> b\n    latent a\n    latent a, a\n}",
         "dag {\n    latent a\n    a -> b\n}"
     ));
+    edge.edge(
+        "an edge or a declaration written twice",
+        "one edge and one declaration: the graph is equal to the one that writes each once",
+    );
     // A node, a declaration or an edge more is another graph.
     assert!(!same("dag { a -> b }", "dag {\n    a -> b\n    c\n}"));
     assert!(!same(
@@ -91,6 +102,11 @@ fn a_graph_is_what_its_lines_say_whatever_their_order_or_form() {
     assert!(same("dag { latent u }", "dag {\n    latent u\n}"));
     assert!(same("dag { }", "dag {\n}"));
     assert!(!same("dag { }", "dag { a }"));
+    edge.edge(
+        "dag { }",
+        "a graph of nothing, equal to another empty block and to no graph with a node",
+    );
+    edge.edge("dag { latent u }", "a declaration alone makes its node");
     // A graph is not equal to its text, nor to anything that is not a graph.
     assert_eq!(
         printed("print(equal(dag { a -> b }, \"dag { a -> b }\"), equal(dag { a -> b }, [1]))\n"),
@@ -117,6 +133,53 @@ fn a_graph_is_a_value_like_any_other() {
         out,
         "dag {\n    latent -> selected\n    `gross sales` -> `for`\n    latent selected\n}\n"
     );
+}
+
+/// What the block refuses at the boundaries, each with its code and its reason, asserted
+/// here and entered in the validation record as an edge case (the record has no reference
+/// file of this function's own, and names the one of the package); the messages in full are
+/// held by the snapshot below.
+#[test]
+fn the_boundaries_are_refused_with_their_reasons() {
+    let edge = zeff_validation::check("dag", "r/partial.json", "edge cases");
+    for (script, code, phrase) in [
+        (
+            "let g = dag { a -> b -> c -> a }",
+            "Z0508",
+            "the `dag { }` block has a directed cycle: a -> b -> c -> a",
+        ),
+        (
+            "let g = dag {\n    price -> demand\n    demand -> price\n}",
+            "Z0508",
+            "the `dag { }` block has a directed cycle: price -> demand -> price",
+        ),
+        (
+            "let g = dag { [a, b] -> c -> [a, d] }",
+            "Z0508",
+            "the `dag { }` block has a directed cycle: a -> c -> a",
+        ),
+        (
+            "let g = dag { a -> a }",
+            "Z0508",
+            "`a` is joined to itself in a `dag { }` block",
+        ),
+        (
+            "let g = dag { a -- a }",
+            "Z0508",
+            "`a` is joined to itself in a `dag { }` block",
+        ),
+        (
+            "let g = dag {\n    a -> b\n    latent a\n    selected a\n}",
+            "Z0508",
+            "`a` is declared both `latent` and `selected` in a `dag { }` block",
+        ),
+    ] {
+        let (exit, _, stderr) = go(&format!("{script}\n"));
+        assert_eq!(exit, 1, "{script}\n{stderr}");
+        assert!(stderr.contains(code), "{script}\n{stderr}");
+        assert!(stderr.contains(phrase), "{script}\n{stderr}");
+        edge.edge(script, &format!("refused, {code}: {phrase}"));
+    }
 }
 
 #[test]

@@ -93,6 +93,14 @@ fn every_graph_of_causes_on_up_to_five_nodes() {
         separated > questions / 10 && separated < questions * 9 / 10,
         "{separated} of {questions}"
     );
+    // The validation record: the function is held to its definition, worked by the second
+    // algorithm of this test, and every question above was asserted as it was asked.
+    zeff_validation::check(
+        "dag",
+        zeff_validation::DEFINITION,
+        "every graph of causes on up to five nodes",
+    )
+    .agreed("whether two sets are separated given a third", questions);
 }
 
 #[test]
@@ -172,6 +180,12 @@ fn two_thousand_generated_graphs_with_common_causes_and_selected_nodes() {
     }
     assert_eq!(questions, 24000);
     assert!(separated > 2000 && separated < 22000, "{separated}");
+    zeff_validation::check(
+        "dag",
+        zeff_validation::DEFINITION,
+        "2,000 generated graphs with common causes and selected nodes",
+    )
+    .agreed("whether two sets are separated given a third", questions);
     assert!(
         with_selected > 400 && with_common > 800,
         "{with_selected} {with_common}"
@@ -300,6 +314,12 @@ fn the_open_paths_of_two_thousand_generated_graphs() {
         }
     }
     assert_eq!(questions, 12000);
+    zeff_validation::check(
+        "dag",
+        zeff_validation::DEFINITION,
+        "the open paths of 2,000 generated graphs",
+    )
+    .agreed("the open paths between two nodes given a set", questions);
     assert!(
         paths > 10_000 && none > 3000 && through_colliders > 3000,
         "{paths} {none} {through_colliders}"
@@ -309,6 +329,10 @@ fn the_open_paths_of_two_thousand_generated_graphs() {
 #[test]
 fn the_graphs_of_the_textbooks() {
     let none: [usize; 0] = [];
+    // What the kernel makes of each mark of a graph is entered in the validation record as an
+    // edge case of `dag`, the value it reads; the record has no reference file of the
+    // block's own, and names the one of the package.
+    let edge = zeff_validation::check("dag", "r/partial.json", "edge cases");
     // A chain x -> m -> y: the ends hang together, and the middle parts them.
     let chain = kernel(3, &[(0, 1), (1, 2)], &[], &[], &[]);
     assert!(!chain.d_separated(&[0], &[2], &none));
@@ -334,6 +358,10 @@ fn the_graphs_of_the_textbooks() {
         );
         assert!(selected.is_selected(chosen));
     }
+    edge.edge(
+        "a collider the data are selected on, or one with a descendant they are selected on",
+        "its two causes are not separated given nothing",
+    );
     // The M graph, u1 -> x, u1 -> m, u2 -> m, u2 -> y: x and y are apart until m is given.
     let m = kernel(5, &[(0, 2), (0, 4), (1, 4), (1, 3)], &[], &[0, 1], &[]);
     assert!(m.d_separated(&[2], &[3], &none));
@@ -349,6 +377,10 @@ fn the_graphs_of_the_textbooks() {
     assert_eq!(arcs.parents(2), [3, 4]);
     assert!(arcs.d_separated(&[0], &[1], &none));
     assert!(!arcs.d_separated(&[0], &[1], &[2]));
+    edge.edge(
+        "a bidirected edge, as the graph kernel reads it",
+        "a latent common cause of the two, a node of its own after the written ones",
+    );
     // A confounder that is not observed, as a bidirected edge: nothing written parts the two.
     let confounded = kernel(2, &[(0, 1)], &[(0, 1)], &[], &[]);
     assert!(!confounded.d_separated(&[0], &[1], &none));
@@ -397,8 +429,16 @@ fn the_graphs_of_the_textbooks() {
     assert!(drawn.has_undirected());
     assert!(drawn.d_separated(&[0], &[1], &none));
     assert!(!chain.has_undirected());
+    edge.edge(
+        "an undirected edge, as the graph kernel reads it",
+        "it takes no part in separation: the two are separated given nothing, and the graph says that it has one",
+    );
     // A graph of nothing.
     let empty = Graph::of(&Dag::new(Vec::new(), Vec::new(), Vec::new(), Vec::new()));
     assert!(empty.is_empty());
     assert_eq!(empty.written(), 0);
+    edge.edge(
+        "a graph of nothing, as the graph kernel reads it",
+        "empty, with no written node",
+    );
 }

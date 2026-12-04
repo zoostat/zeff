@@ -168,6 +168,13 @@ fn wages() -> Table {
     zeff_datasets::table("wages").expect("the shipped wages")
 }
 
+/// Enters an edge case of `design`, which the test has just asserted, in the validation
+/// record. This file compares the frame with its own fit and reads no reference file; the
+/// case stands beside the reference of the design's columns, R's `model.matrix`.
+fn edge(case: &str, outcome: &str) {
+    zeff_validation::check("design", "r/design.json", "edge cases").edge(case, outcome);
+}
+
 #[test]
 fn the_frame_is_the_design_of_the_fit_on_the_wages() {
     let (fit, design, _) = fitted(
@@ -211,6 +218,10 @@ fn the_frame_is_the_design_of_the_fit_on_the_wages() {
     }
     // Some rows of the wages have no wage: the fit dropped them, and the frame has `NA`.
     assert!(fit.rows.len() < fit.frame_rows);
+    edge(
+        "a fit that dropped rows of the data for a missing outcome",
+        "the frame keeps the length of the data, with NA in every variable of those rows and of no other",
+    );
 }
 
 #[test]
@@ -277,6 +288,10 @@ fn a_term_omitted_as_collinear_has_no_variable() {
     agrees(&fit, &design);
     assert_eq!(design.table.names().len(), 2);
     assert!(design.table.column(&fit.omitted[0]).is_none());
+    edge(
+        "a term omitted as exactly collinear (a regressor and twice the regressor)",
+        "the omitted term has no variable in the frame: the intercept and the regressor alone",
+    );
 }
 
 #[test]

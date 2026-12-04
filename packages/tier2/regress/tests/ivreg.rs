@@ -18,6 +18,19 @@ fn printed_with_card(script: &str) -> String {
     format!("{}{}", outcome.output.stdout, outcome.output.stderr)
 }
 
+/// Enters an edge case, which the test has just asserted, in the validation record under
+/// `function`. This file reads no reference file of its own (the figures are held to R in
+/// `iv.rs`), so a case stands beside the reference of its function: `ar.json` for `ar_test`,
+/// `iv.json` for `ivreg` and `first_stage`.
+fn edge(function: &str, case: &str, outcome: &str) {
+    let reference = if function == "ar_test" {
+        "r/ar.json"
+    } else {
+        "r/iv.json"
+    };
+    zeff_validation::check(function, reference, "edge cases").edge(case, outcome);
+}
+
 fn all_of(scripts: &[(&str, &str)], with_card: bool) -> String {
     let mut all = String::new();
     for (what, script) in scripts {
@@ -590,6 +603,16 @@ fn an_under_identified_model_in_the_plural() {
         "{out}"
     );
     insta::assert_snapshot!("ivreg_under_identified_plural", out);
+    edge(
+        "ivreg",
+        "three instrumented regressors that their three instruments move only together",
+        "refused, Z0804: the model is under-identified: the instruments do not tell `x2`, `x3` from the regressors before them",
+    );
+    edge(
+        "ivreg",
+        "two of three instruments already in the formula, which leaves one for two instrumented regressors",
+        "refused, Z0804: the model is under-identified; `b`, `c6` are already in the formula, so each is an included instrument and identifies nothing",
+    );
 }
 
 /// A variable whose values are too large or too small for their squares to be held is dropped
@@ -634,6 +657,20 @@ fn a_variable_too_large_or_too_small_to_scale_is_named_so() {
             instrument.contains("instrumented: training · instruments: offer\n"),
             "{instrument}"
         );
+        edge(
+            "ivreg",
+            &format!("the instrumented regressor times {factor}"),
+            &format!(
+                "the term is dropped with a note, {size}; nothing is instrumented and the estimates are those of least squares"
+            ),
+        );
+        edge(
+            "ivreg",
+            &format!("one of two instruments times {factor}"),
+            &format!(
+                "the instrument is dropped with a note, {size}; the fit is that with the other instrument"
+            ),
+        );
     }
     // The second of two instrumented regressors: it is the one named, and the other keeps
     // the statistics of its own first stage (the F of `training` on `offer` and `distance`).
@@ -653,6 +690,11 @@ fn a_variable_too_large_or_too_small_to_scale_is_named_so() {
             "instrumented: training · instruments: offer, distance\nCragg–Donald F 387.89\n"
         ),
         "{second}"
+    );
+    edge(
+        "ivreg",
+        "the second of two instrumented regressors times 1e200",
+        "the term is dropped with a note, too large to be scaled; the first is still instrumented and keeps its own first stage, Cragg–Donald F 387.89",
     );
 }
 
@@ -696,6 +738,11 @@ fn a_range_of_variables_in_the_instruments_is_the_variables_written_out() {
     assert!(
         backwards.contains("error[Z0401]: the range `z3..z1` runs backwards"),
         "{backwards}"
+    );
+    edge(
+        "ivreg",
+        "staff.ivreg(productivity ~ training, instruments: training ~ z3..z1), a range written backwards",
+        "refused, Z0401: the range `z3..z1` runs backwards",
     );
 }
 
@@ -745,6 +792,22 @@ fn a_dropped_instrumented_regressor_leaves_the_statistics_of_those_that_remain()
     ] {
         assert!(with.contains(wanted), "{with}");
     }
+    let case = "one of two instrumented regressors exactly collinear with a regressor before it (a = age * 2)";
+    edge(
+        "ivreg",
+        case,
+        "the term is dropped with a note, collinear with the columns before it; the fit is that of the model without it, with no W1007 and no note that nothing is instrumented",
+    );
+    edge(
+        "first_stage",
+        case,
+        "the tables and statistics of the model without the dropped regressor; no Shea's partial R²",
+    );
+    edge(
+        "ar_test",
+        case,
+        "the test and the confidence set of the model without the dropped regressor: from 3.1017 to 5.4058",
+    );
 }
 
 /// A confidence level of exactly 0 or 1 is no level: the Anderson–Rubin test refuses both
@@ -758,6 +821,11 @@ fn the_anderson_rubin_test_refuses_a_level_of_zero_or_one() {
         assert!(
             out.contains("error[Z0401]: `level:` is a probability strictly between 0 and 1"),
             "{level}: {out}"
+        );
+        edge(
+            "ar_test",
+            &format!("ar_test(level: {level})"),
+            "refused, Z0401: `level:` is a probability strictly between 0 and 1",
         );
     }
 }
@@ -805,6 +873,11 @@ fn weights_and_missing_instruments_give_what_the_rows_written_out_give() {
         "{zero}"
     );
     assert_eq!(zero, left_out);
+    edge(
+        "ivreg",
+        "rows with an analytic weight of nought",
+        "the rows are left out: the table of the fit on the frame without them",
+    );
 
     let missing = from_the_table(&printed(
         "let staff = dataset(staff).add(d2 = distance - 5)\nstaff.ivreg(productivity ~ age + training, instruments: training ~ offer + sqrt(d2), se: robust)\n",
@@ -822,6 +895,11 @@ fn weights_and_missing_instruments_give_what_the_rows_written_out_give() {
     assert!(
         counted.contains("N = 2,096 (304 rows dropped for NA in model variables)"),
         "{counted}"
+    );
+    edge(
+        "ivreg",
+        "an instrument that is the square root of a variable negative in 304 rows, and so missing there",
+        "the rows are dropped and counted, N = 2,096 (304 rows dropped for NA in model variables): the fit of the complete rows alone",
     );
 }
 

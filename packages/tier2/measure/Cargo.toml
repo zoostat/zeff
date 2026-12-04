@@ -19,6 +19,7 @@ zeff-dist.workspace = true
 zeff-stats.workspace = true
 
 [dev-dependencies]
+zeff-validation.workspace = true
 zeff-datasets.workspace = true
 zeff-testkit.workspace = true
 insta = "=1.49.0"

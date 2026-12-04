@@ -109,6 +109,9 @@ fn numbers(value: &Json) -> Vec<f64> {
     value.as_array().unwrap().iter().map(number).collect()
 }
 
+/// The reference file of the calibration table.
+const REFERENCE: &str = "r/calibration.json";
+
 #[test]
 fn the_table_and_the_statistic_agree_with_r() {
     let file = root().join("tests/reference/r/calibration.json");
@@ -117,6 +120,8 @@ fn the_table_and_the_statistic_agree_with_r() {
     assert_eq!(cases.len(), 6);
     let mut worst: f64 = 0.0;
     for (key, case) in cases {
+        // The validation record: each case under the shipped frame it is fitted to.
+        let record = zeff_validation::check("calibration", REFERENCE, text(&case["frame"]));
         let table = zeff_datasets::table(text(&case["frame"])).expect("a shipped frame");
         let table = match case["first_rows"].as_u64().unwrap() {
             0 => table,
@@ -127,10 +132,10 @@ fn the_table_and_the_statistic_agree_with_r() {
         let fitted = fit(&table, text(&case["formula"]), text(&case["link"]), weights);
         let asked = case["asked"].as_i64().unwrap();
         let result = calibration_of(&fitted, asked);
-        assert_eq!(
-            result.n as u64,
-            case["observations"].as_u64().unwrap(),
-            "{key}: N"
+        record.same(
+            &format!("{key}: N"),
+            &(result.n as u64),
+            &case["observations"].as_u64().unwrap(),
         );
         // The groups: as many as R made, each with its rows, its ones and its expected ones.
         let found = zeff_glm::calibration::calibrate(
@@ -139,10 +144,10 @@ fn the_table_and_the_statistic_agree_with_r() {
             fitted.weights.as_deref(),
             asked as usize,
         );
-        assert_eq!(
-            found.groups.len() as u64,
-            case["groups"].as_u64().unwrap(),
-            "{key}: the groups"
+        record.same(
+            &format!("{key}: the groups"),
+            &(found.groups.len() as u64),
+            &case["groups"].as_u64().unwrap(),
         );
         let (n, ones, expected) = (
             numbers(&case["n"]),
@@ -151,31 +156,31 @@ fn the_table_and_the_statistic_agree_with_r() {
         );
         let (low, high) = (numbers(&case["low"]), numbers(&case["high"]));
         for (k, group) in found.groups.iter().enumerate() {
-            assert_eq!(
-                (group.n, group.ones),
-                (n[k], ones[k]),
-                "{key}, group {}",
-                k + 1
+            record.same(
+                &format!("{key}, group {}: the rows and the ones", k + 1),
+                &(group.n, group.ones),
+                &(n[k], ones[k]),
             );
             for (what, ours, theirs) in [
                 ("expected", group.expected, expected[k]),
                 ("lowest", group.low, low[k]),
                 ("highest", group.high, high[k]),
             ] {
-                let far = (ours - theirs).abs() / theirs.abs();
-                assert!(
-                    far <= 1e-8,
-                    "{key}, group {}: {what} {ours} against R's {theirs}",
-                    k + 1
+                record.close(
+                    &format!("{key}, group {}: {what}", k + 1),
+                    ours,
+                    theirs,
+                    1e-8,
+                    0.0,
                 );
-                worst = worst.max(far);
+                worst = worst.max(zeff_validation::deviation(ours, theirs));
             }
         }
         // The statistic, its degrees of freedom and its p-value, as the result gives them.
-        assert_eq!(
-            result.statistic.df,
-            [case["df"].as_u64().unwrap() as f64],
-            "{key}"
+        record.same(
+            &format!("{key}: the degrees of freedom"),
+            &result.statistic.df,
+            &vec![case["df"].as_u64().unwrap() as f64],
         );
         for (what, ours, theirs) in [
             (
@@ -185,13 +190,28 @@ fn the_table_and_the_statistic_agree_with_r() {
             ),
             ("the p-value", result.p_value, number(&case["p"])),
         ] {
-            let far = (ours - theirs).abs() / theirs.abs();
-            assert!(far <= 1e-7, "{key}: {what} {ours:e} against R's {theirs:e}");
-            worst = worst.max(far);
+            record.close(&format!("{key}: {what}"), ours, theirs, 1e-7, 0.0);
+            worst = worst.max(zeff_validation::deviation(ours, theirs));
         }
         assert_eq!(result.statistic.value, found.statistic, "{key}");
         // A row of the result for each group.
         assert_eq!(result.terms.len(), found.groups.len(), "{key}");
+        // Fitted probabilities that tie leave fewer groups than were asked for, as in R: an
+        // edge case of the function, which the comparisons above have held.
+        let made = found.groups.len() as i64;
+        if made < asked {
+            zeff_validation::check("calibration", REFERENCE, "edge cases").edge(
+                &format!(
+                    "{} on {}, {asked} groups asked for where fitted probabilities tie",
+                    text(&case["formula"]),
+                    text(&case["frame"])
+                ),
+                &format!(
+                    "{made} groups, as R makes, and {} degrees of freedom",
+                    made - 2
+                ),
+            );
+        }
     }
     println!("the largest relative difference from R is {worst:e}");
 }

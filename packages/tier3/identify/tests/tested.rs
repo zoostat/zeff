@@ -29,6 +29,19 @@ fn close(got: f64, want: f64, relative: f64) -> bool {
     (got - want).abs() <= relative * want.abs().max(1e-300)
 }
 
+/// The function these tests are evidence for, and their reference file, as the validation
+/// record names them: the partial correlation is the test `implied_independencies` makes of
+/// each statement when it is given `data:`, and no other function calls it.
+const FUNCTION: &str = "implied_independencies";
+const REFERENCE: &str = "r/partial.json";
+
+/// A check for the validation record on the data a case of the reference file runs on: the
+/// shipped dataset, or the name the file gives a frame typed into the script.
+fn record(frame: &str) -> zeff_validation::Check {
+    let dataset = if frame == "wages2019" { "wages" } else { frame };
+    zeff_validation::check(FUNCTION, REFERENCE, dataset)
+}
+
 /// A frame as text: its names, and each column's cells, `None` where missing.
 struct Sheet {
     names: Vec<String>,
@@ -199,6 +212,20 @@ fn the_partial_correlation_its_test_and_its_interval_agree_with_r() {
             .map(|g| g.as_str().unwrap())
             .collect();
         let said = format!("{} {x} {y} given {given:?}", case["frame"]);
+        let record = record(case["frame"].as_str().unwrap());
+        // The case as the record names it: the two variables and those given, and for the
+        // wages the rows it is of.
+        let mut named = format!("{x} and {y}");
+        if !given.is_empty() {
+            named.push_str(&format!(" given {}", given.join(", ")));
+        }
+        if case["frame"] == "wages2019" {
+            named.push_str(", the rows of 2019");
+        }
+        let level = number(&case["level"]);
+        if level != 0.95 {
+            named.push_str(&format!(", at {level}"));
+        }
         let (xs, ys) = (sheet.numbers(x).unwrap(), sheet.numbers(y).unwrap());
         let held: Vec<Vec<f64>> = given.iter().flat_map(|g| sheet.fixed(g)).collect();
         // R's k counts the columns given, a category by its levels less one.
@@ -209,19 +236,28 @@ fn the_partial_correlation_its_test_and_its_interval_agree_with_r() {
         assert_eq!(rows.len() as u64, case["n"].as_u64().unwrap(), "{said}");
         let pick = |v: &[f64]| -> Vec<f64> { rows.iter().map(|&i| v[i]).collect() };
         let chosen: Vec<Vec<f64>> = held.iter().map(|h| pick(h)).collect();
-        let level = number(&case["level"]);
         let got = partial(&pick(&xs), &pick(&ys), &chosen, level);
+        // Whether those given determine one of the two is R's yes or no, and is found so here.
+        record.same(
+            &format!("{named}: determined by those given"),
+            &matches!(got, Err(Untestable::Determined(_))),
+            &case["determined"].as_bool().unwrap(),
+        );
         if case["determined"].as_bool().unwrap() {
-            assert!(
-                matches!(got, Err(Untestable::Determined(_))),
-                "{said}: {got:?}"
-            );
             determined += 1;
             continue;
         }
         let got = got.unwrap_or_else(|why| panic!("{said}: {why:?}"));
-        assert_eq!(got.n as u64, case["n"].as_u64().unwrap(), "{said}");
-        assert_eq!(got.df as u64, case["df"].as_u64().unwrap(), "{said}");
+        record.same(
+            &format!("{named}: rows"),
+            &(got.n as u64),
+            &case["n"].as_u64().unwrap(),
+        );
+        record.same(
+            &format!("{named}: degrees of freedom"),
+            &(got.df as u64),
+            &case["df"].as_u64().unwrap(),
+        );
         for (name, value) in [
             ("r", got.r),
             ("t", got.t),
@@ -229,10 +265,12 @@ fn the_partial_correlation_its_test_and_its_interval_agree_with_r() {
             ("lower", got.lower),
             ("upper", got.upper),
         ] {
-            let want = number(&case[name]);
-            assert!(
-                close(value, want, 1e-9),
-                "{said}: {name} {value} against R's {want}"
+            record.close(
+                &format!("{named}: {name}"),
+                value,
+                number(&case[name]),
+                1e-9,
+                0.0,
             );
         }
         // With nothing given, R's own `cor.test` says the same.
@@ -243,15 +281,18 @@ fn the_partial_correlation_its_test_and_its_interval_agree_with_r() {
                 ("lower", got.lower),
                 ("upper", got.upper),
             ] {
-                let want = number(&own[name]);
-                assert!(
-                    close(value, want, 1e-9),
-                    "{said}: cor.test {name} {value} against {want}"
+                record.close(
+                    &format!("{named}: {name}, against cor.test"),
+                    value,
+                    number(&own[name]),
+                    1e-9,
+                    0.0,
                 );
             }
             with_cor_test += 1;
         }
-        // The two variables the other way round give the same.
+        // The two variables the other way round give the same: the engine against itself,
+        // and so no part of the record.
         let turned = partial(&pick(&ys), &pick(&xs), &chosen, level).unwrap();
         assert!(
             close(turned.r, got.r, 1e-12) && close(turned.p, got.p, 1e-9),
@@ -267,6 +308,7 @@ fn what_cannot_be_tested_is_said_and_given_no_number() {
     let x = [1.0, 2.0, 4.0, 3.0, 6.0, 5.0, 8.0, 7.0];
     let y = [2.0, 1.0, 3.0, 5.0, 4.0, 7.0, 6.0, 9.0];
     let flat = [3.0; 8];
+    let edge = zeff_validation::check(FUNCTION, REFERENCE, "edge cases");
     assert_eq!(
         partial(&flat, &y, &[], 0.95),
         Err(Untestable::Constant(true))
@@ -274,6 +316,10 @@ fn what_cannot_be_tested_is_said_and_given_no_number() {
     assert_eq!(
         partial(&x, &flat, &[], 0.95),
         Err(Untestable::Constant(false))
+    );
+    edge.edge(
+        "one of the two variables does not vary",
+        "not tested, said to be constant, and no number given",
     );
     // One of the two is a combination of those given.
     let double: Vec<f64> = x.iter().map(|v| 2.0 * v + 1.0).collect();
@@ -285,10 +331,18 @@ fn what_cannot_be_tested_is_said_and_given_no_number() {
         partial(&y, &double, &[x.to_vec()], 0.95),
         Err(Untestable::Determined(false))
     );
+    edge.edge(
+        "one of the two variables is a combination of those given",
+        "not tested, said to be determined by them, and no number given",
+    );
     // Too few rows for the columns given.
     assert_eq!(
         partial(&x[..3], &y[..3], &[], 0.95),
         Err(Untestable::TooFewRows)
+    );
+    edge.edge(
+        "three rows and nothing given",
+        "not tested: the rows are too few",
     );
     let (g1, g2, g3, g4): (Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>) = (
         vec![1.0, 0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0],
@@ -312,16 +366,28 @@ fn what_cannot_be_tested_is_said_and_given_no_number() {
         ),
         Err(Untestable::TooFewRows)
     );
+    edge.edge(
+        "eight rows and five columns given",
+        "not tested: the rows are too few; with three columns given it is tested",
+    );
     // A column given twice is one column: the degrees of freedom do not count it again.
     let once = partial(&x, &y, std::slice::from_ref(&g2), 0.95).unwrap();
     let twice = partial(&x, &y, &[g2.clone(), g2.clone()], 0.95).unwrap();
     assert_eq!(once.df, twice.df);
     assert!(close(once.r, twice.r, 1e-12) && close(once.p, twice.p, 1e-10));
+    edge.edge(
+        "a column given twice",
+        "one column: the degrees of freedom do not count it again",
+    );
     // A perfect line: r is 1, the p value 0 and the interval the point.
     let line = partial(&x, &double, &[], 0.95).unwrap();
     assert_eq!(
         (line.r, line.p, line.lower, line.upper),
         (1.0, 0.0, 1.0, 1.0)
+    );
+    edge.edge(
+        "one variable an exact line in the other",
+        "r is 1, the p value 0 and the interval the point 1",
     );
     // A wider level gives a wider interval about the same estimate.
     let (narrow, wide) = (
@@ -357,6 +423,15 @@ fn the_graph_of_the_open_decision_is_contradicted_twice_on_wages() {
         out,
         "implied_independencies · 7 statements tested on w\n\n  variable   independent of   given                  r   95% CI                p   p (holm)       N\n  age        educ                               -0.005   [-0.056, 0.045]   0.837      1.000   1,518\n  age        female                             -0.014   [-0.065, 0.036]   0.575      1.000   1,518\n  age        union                               0.085   [0.035, 0.135]    0.001      0.006   1,518\n  educ       union            female            -0.038   [-0.088, 0.012]   0.139      0.558   1,518\n  exper      female           educ              -0.014   [-0.065, 0.036]   0.578      1.000   1,516\n  exper      union            educ               0.085   [0.035, 0.135]    0.001      0.006   1,516\n  age        lwage            educ, exper   not tested\n\nthe data contradict 2 of the 6 statements tested, at the 5% level, the p values adjusted for 6 tests by `holm`: age and union; exper and union given educ\nnot tested: age and lwage given educ, exper: educ and exper determine age in these rows, so nothing of it is left to test\nlatent, in no statement: ability\n"
     );
+    let edge = zeff_validation::check(FUNCTION, REFERENCE, "edge cases");
+    edge.edge(
+        "wages of 2019: a statement, age and lwage given educ and exper, whose given variables determine age",
+        "printed as not tested with the reason, and counted among neither the tested nor the adjusted",
+    );
+    edge.edge(
+        "wages of 2019: a latent variable, ability, in the graph",
+        "in no statement, and named under the table",
+    );
     // As values: the number contradicted, the number tested, and the correlations.
     let out = printed(&format!(
         "{EARNINGS}let r = earnings.implied_independencies(data: w)\nprint(r.statistic(), r.n_obs(), type_of(r))\n"
@@ -384,6 +459,81 @@ fn the_graph_of_the_open_decision_is_contradicted_twice_on_wages() {
     assert!(
         out.contains("p (bonferroni)") && line.contains("0.139") && line.contains("0.837"),
         "{out}"
+    );
+}
+
+/// What the function does at the boundaries through a script, asserted here and entered in
+/// the validation record as edge cases; the output in full is held by the snapshots below.
+#[test]
+fn the_boundaries_are_refused_or_said_to_be_untested() {
+    let edge = zeff_validation::check(FUNCTION, REFERENCE, "edge cases");
+    for (script, code, phrase) in [
+        (
+            "dag { x -> m -> y }.implied_independencies(data: dataset(staff))",
+            "Z0101",
+            "the graph has nodes that are no variable of staff: m, x, y",
+        ),
+        (
+            "dag {\n    age -- training\n    training -> tenure\n}.implied_independencies(data: dataset(staff))",
+            "Z0401",
+            "the graph has an undirected edge, `--`, so `implied_independencies` cannot say what it implies",
+        ),
+        (
+            "dag { age -> training -> tenure }.implied_independencies(data: dataset(staff), level: 1.5)",
+            "Z0401",
+            "a confidence level between 0 and 1, but this is 1.5",
+        ),
+    ] {
+        let (exit, _, stderr) = go(&format!("{script}\n"));
+        assert_eq!(exit, 1, "{script}\n{stderr}");
+        assert!(stderr.contains(code), "{script}\n{stderr}");
+        assert!(stderr.contains(phrase), "{script}\n{stderr}");
+        edge.edge(script, &format!("refused, {code}: {phrase}"));
+    }
+    // A category, a variable with one value, and rows too few: each statement is printed as
+    // not tested, with its reason, and the others are tested.
+    let small = "let small = frame(a = [2.1, 3.4, 1.9, 5.2, 4.4, 3.8, 2.7, 6.1, 5.5, 4.0, 3.1, 2.2], b = [1.0, 2.2, 1.4, 3.9, 3.1, 2.4, 2.0, 4.8, 4.1, 2.9, 2.5, 1.1], c = [5.0, 4.1, 5.5, 2.2, 3.0, 3.6, 4.4, 1.5, 2.1, 3.3, 3.9, 5.1], g = category([\"u\", \"v\", \"w\", \"u\", \"v\", \"w\", \"u\", \"v\", \"w\", \"u\", \"v\", \"w\"]), flat = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])\n";
+    for (graph, data, phrase, case, outcome) in [
+        (
+            "dag {\n    g -> [a, c]\n    b\n}",
+            "small",
+            "not tested: b and g: g is a category of 3 levels, and a correlation is of numbers",
+            "a statement of a category",
+            "printed as not tested: a correlation is of numbers",
+        ),
+        (
+            "dag {\n    a -> c\n    flat\n}",
+            "small",
+            "not tested: a and flat: flat has one value in the rows that have every variable",
+            "a statement of a variable with one value",
+            "printed as not tested: it has one value in the rows that have every variable",
+        ),
+        (
+            "dag { b -> [a, c] }",
+            "small.where(a > 5)",
+            "not tested: a and c given b: 3 rows with every variable are too few",
+            "three rows with every variable, and one variable given",
+            "printed as not tested: the rows are too few",
+        ),
+    ] {
+        let out = printed(&format!(
+            "{small}{graph}.implied_independencies(data: {data})\n"
+        ));
+        assert!(out.contains(phrase), "{out}");
+        edge.edge(case, outcome);
+    }
+    // A graph that implies nothing has nothing to test.
+    let out = printed(&format!(
+        "{small}dag {{ a -> b }}.implied_independencies(data: small)\n"
+    ));
+    assert!(
+        out.contains("0 statements tested on small")
+            && out.contains("so the data have nothing of it to test"),
+        "{out}"
+    );
+    edge.edge(
+        "dag { a -> b }, which implies no independence",
+        "0 statements tested: the data have nothing of it to test",
     );
 }
 

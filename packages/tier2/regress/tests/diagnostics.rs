@@ -162,6 +162,9 @@ fn numbers(value: &Json) -> Vec<f64> {
     value.as_array().unwrap().iter().map(number).collect()
 }
 
+/// The reference of this file: R's `lm` with `hatvalues`, `cooks.distance` and `rstudent`.
+const REFERENCE: &str = "r/regression.json";
+
 fn same(a: f64, b: f64, relative: f64, absolute: f64) -> bool {
     (a.is_nan() && b.is_nan()) || (a - b).abs() <= relative * a.abs().max(b.abs()) + absolute
 }
@@ -176,9 +179,20 @@ fn float(value: &Value) -> f64 {
 
 #[test]
 fn the_record_and_the_measures_agree_with_r_on_every_reference_fit() {
-    let reference = json("r/regression.json");
+    let reference = json(REFERENCE);
+    // Whether a case had rows the fit dropped, whose measures `influence` must give as `NA`.
+    let mut dropped_rows_seen = false;
     for (name, case) in reference["cases"].as_object().unwrap() {
-        let table = table_of(case["data"].as_str().unwrap());
+        let data = case["data"].as_str().unwrap();
+        let table = table_of(data);
+        // Entered in the validation record on the case's data: the record of `r_squared` as
+        // evidence for it and for `reg`, which fitted; the measures as evidence for
+        // `influence`.
+        let fit_measure = [
+            zeff_validation::check("r_squared", REFERENCE, data),
+            zeff_validation::check("reg", REFERENCE, data),
+        ];
+        let record = zeff_validation::check("influence", REFERENCE, data);
         let text = case["formula"].as_str().unwrap();
         let non_empty = |key: &str| {
             let v = case[key].as_str().unwrap_or("");
@@ -207,19 +221,22 @@ fn the_record_and_the_measures_agree_with_r_on_every_reference_fit() {
         match call(r_squared, &fit) {
             Value::Record(fields) => {
                 let field = |n: &str| float(&fields.iter().find(|(f, _)| f == n).unwrap().1);
-                assert!(
-                    same(field("r_squared"), number(&case["r_squared"]), 1e-10, 1e-14),
-                    "{name}"
-                );
-                assert!(
-                    same(
+                for check in &fit_measure {
+                    check.close(
+                        &format!("{name}: r_squared() gives R²"),
+                        field("r_squared"),
+                        number(&case["r_squared"]),
+                        1e-10,
+                        1e-14,
+                    );
+                    check.close(
+                        &format!("{name}: r_squared() gives adjusted R²"),
                         field("adjusted"),
                         number(&case["adj_r_squared"]),
                         1e-10,
-                        1e-14
-                    ),
-                    "{name}"
-                );
+                        1e-14,
+                    );
+                }
             }
             other => panic!("{name}: r_squared() gave {other:?}"),
         }
@@ -245,20 +262,27 @@ fn the_record_and_the_measures_agree_with_r_on_every_reference_fit() {
         );
         for i in 0..hat.len() {
             let (h, d, t) = in_r_order[i];
-            assert!(
-                same(h, hat[i], 1e-9, 1e-14),
-                "{name}: leverage [{i}] {h:e} against {:e}",
-                hat[i]
+            let row = i + 1;
+            record.close(
+                &format!("{name}: leverage of R's row {row}"),
+                h,
+                hat[i],
+                1e-9,
+                1e-14,
             );
-            assert!(
-                same(d, cooks[i], 1e-8, 1e-14),
-                "{name}: Cook's distance [{i}] {d:e} against {:e}",
-                cooks[i]
+            record.close(
+                &format!("{name}: Cook's distance of R's row {row}"),
+                d,
+                cooks[i],
+                1e-8,
+                1e-14,
             );
-            assert!(
-                same(t, rstudent[i], 1e-8, 1e-12),
-                "{name}: studentized [{i}] {t:e} against {:e}",
-                rstudent[i]
+            record.close(
+                &format!("{name}: studentized residual of R's row {row}"),
+                t,
+                rstudent[i],
+                1e-8,
+                1e-12,
             );
         }
         // The frame: full length, NA in the dropped rows, the measures in the rows used.
@@ -284,10 +308,16 @@ fn the_record_and_the_measures_agree_with_r_on_every_reference_fit() {
                     table.rows() - fit.rows.len(),
                     "{name}: NA rows"
                 );
+                dropped_rows_seen |= table.rows() > fit.rows.len();
             }
             other => panic!("{name}: influence() gave {other:?}"),
         }
     }
+    assert!(dropped_rows_seen, "no case has a row the fit dropped");
+    zeff_validation::check("influence", REFERENCE, "edge cases").edge(
+        "rows of the data that the fit did not use",
+        "the frame keeps the length of the data, with NA for the leverage of those rows and of no other",
+    );
 }
 
 fn printed(script: &str) -> String {
@@ -348,6 +378,10 @@ fn one_residual_degree_of_freedom_leaves_no_influence_measures() {
             "{cooks} {studentized}"
         );
     }
+    zeff_validation::check("influence", REFERENCE, "edge cases").edge(
+        "three rows and two coefficients: a single residual degree of freedom",
+        "the leverage is finite and below one; Cook's distance and the studentized residual are NA",
+    );
 }
 
 /// Three zeros and a four on an intercept alone: the fourth row's removal leaves a perfect fit,
@@ -368,4 +402,8 @@ fn a_row_whose_removal_leaves_a_perfect_fit_has_no_studentized_residual() {
         "{h} {cooks}"
     );
     assert!(studentized.is_nan(), "{studentized}");
+    zeff_validation::check("influence", REFERENCE, "edge cases").edge(
+        "three noughts and a four on an intercept alone: the fourth row's removal leaves a perfect fit",
+        "that row has leverage 0.25 and Cook's distance 1, and NA for its studentized residual; the other rows' measures are finite",
+    );
 }

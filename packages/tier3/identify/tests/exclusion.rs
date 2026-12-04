@@ -145,6 +145,17 @@ fn the_rule_on_two_thousand_generated_graphs() {
             && with_after > 1000,
         "{questions} {holds} {below} {open} {unrelated} {with_after}"
     );
+    // The validation record: the function is held to its definition, worked by the second
+    // algorithm of this test, and every question above was asserted as it was asked.
+    zeff_validation::check(
+        "exclusion_check",
+        zeff_validation::DEFINITION,
+        "2,000 generated graphs",
+    )
+    .agreed(
+        "whether an instrument meets the exclusion restriction",
+        questions,
+    );
 }
 
 fn go(script: &str) -> (i32, String, String) {
@@ -175,6 +186,9 @@ fn a_valid_instrument_and_each_way_one_fails() {
     let valid = "dag {\n    offer -> training -> productivity\n    ability -> [training, productivity]\n    latent ability\n}";
     let (stdout, stderr) = checked(valid, BY_OFFER, "offer");
     assert_eq!(stderr, "");
+    // The validation record has no reference file of this function's own, and names the one
+    // of the package.
+    let edge = zeff_validation::check("exclusion_check", "r/partial.json", "edge cases");
     assert_eq!(
         stdout,
         "exclusion_check · m · offer as an instrument for training\noffer satisfies the exclusion restriction in the graph\n\n  the instrument                                in the graph\n  no descendant of training                     yes\n  reaches productivity through training alone   yes\n  no regressor below training                   yes\n  related to training                           yes\n\nno regressor is held fixed: the fit has none but the instrumented\n"
@@ -191,6 +205,10 @@ fn a_valid_instrument_and_each_way_one_fails() {
             && stdout
                 .contains("reaches productivity through training alone   no: offer → productivity"),
         "{stdout}"
+    );
+    edge.edge(
+        "an instrument with an arrow of its own to the outcome",
+        "W0512: it does not satisfy the exclusion restriction, and the path offer → productivity is named",
     );
     // An effect through another variable; with that variable held fixed the path is closed.
     let through =
@@ -233,6 +251,10 @@ fn a_valid_instrument_and_each_way_one_fails() {
         stderr.contains("the path offer ↔ productivity joins it to productivity without passing through training"),
         "{stderr}"
     );
+    edge.edge(
+        "a common cause of the instrument and the outcome that is not observed, written offer <-> productivity",
+        "warned of, the path offer ↔ productivity named",
+    );
     // A regressor that is a common effect of the instrument and of a cause of the outcome:
     // holding it fixed opens a path, and the help says which regressor.
     let opened = "dag {\n    offer -> training -> productivity\n    [offer, age] -> tenure\n    age -> productivity\n}";
@@ -245,6 +267,10 @@ fn a_valid_instrument_and_each_way_one_fails() {
     assert_eq!(
         stderr,
         "warning[W0512]: offer does not satisfy the exclusion restriction: the path offer → tenure ← age → productivity joins it to productivity without passing through training (line 7)\n  = help: holding tenure fixed opens the path: drop tenure from the model, or choose another instrument\n"
+    );
+    edge.edge(
+        "a regressor that is a common effect of the instrument and of a cause of the outcome",
+        "W0512: holding it fixed opens a path, which is named with the regressor; without it nothing is warned of",
     );
     // A descendant of the exposure is no instrument, though no path is left to the outcome
     // once the arrows out of the exposure are gone.
@@ -261,6 +287,10 @@ fn a_valid_instrument_and_each_way_one_fails() {
     assert!(
         stdout.contains("no descendant of training                     no: below training"),
         "{stdout}"
+    );
+    edge.edge(
+        "an instrument that is a descendant of the exposure",
+        "W0512: it is no instrument for it, though no path to the outcome is left open",
     );
     // A regressor that the exposure brings about. With the arrows out of the exposure gone
     // it looks like any other variable, and the instrument is separated from the outcome; but
@@ -288,6 +318,10 @@ fn a_valid_instrument_and_each_way_one_fails() {
                 && stdout.contains("reaches productivity through training alone   yes"),
             "{stdout}"
         );
+        edge.edge(
+            &format!("a regressor the exposure brings about, held fixed: {held}"),
+            &format!("W0512: offer is no valid instrument with {held} held fixed"),
+        );
     }
     // An instrument the graph does not relate to the exposure passes the restriction and is
     // said to be no instrument; one of two instruments is checked by itself.
@@ -306,11 +340,73 @@ fn a_valid_instrument_and_each_way_one_fails() {
             ),
         "{stdout}"
     );
+    edge.edge(
+        "an instrument the graph does not relate to the exposure",
+        "it satisfies the restriction, and a note says that by this graph it is no instrument",
+    );
     // The number of warnings as a value.
     let (exit, stdout, _) = go(&format!(
         "let g = {direct}\nlet m = dataset(staff).{BY_OFFER}\nlet c = m.exclusion_check(g, instrument: offer)\nprint(c.statistic(), type_of(c))\n"
     ));
     assert_eq!((exit, stdout.as_str()), (0, "1 TestResult\n"));
+    // The validation record: each graph above is a classic of the textbooks, its verdict
+    // worked by hand from the definition and asserted word for word.
+    zeff_validation::check(
+        "exclusion_check",
+        zeff_validation::BY_HAND,
+        "the classic graphs",
+    )
+    .agreed("whether the instrument holds and why not", 14);
+}
+
+/// What the function refuses at the boundaries, each with its code and its reason, asserted
+/// here and entered in the validation record as an edge case (the record has no reference
+/// file of this function's own, and names the one of the package); the messages in full are
+/// held by the snapshot below.
+#[test]
+fn the_boundaries_are_refused_with_their_reasons() {
+    let edge = zeff_validation::check("exclusion_check", "r/partial.json", "edge cases");
+    // Each call is made on `m`, a fit of productivity on training with offer its instrument.
+    let iv =
+        "let m = dataset(staff).ivreg(productivity ~ training, instruments: training ~ offer)\n";
+    for (script, code, phrase) in [
+        (
+            "m.exclusion_check(dag {\n    offer -- training\n    training -> productivity\n}, instrument: offer)",
+            "Z0401",
+            "the graph has an undirected edge, `--`, so `exclusion_check` cannot say what the instrument is related to",
+        ),
+        (
+            "m.exclusion_check(dag { offer -> training -> output }, instrument: offer)",
+            "Z0101",
+            "the outcome of the fit, `productivity`, is no node of the graph",
+        ),
+        (
+            "m.exclusion_check(dag { offer -> course -> productivity }, instrument: offer)",
+            "Z0101",
+            "the instrumented regressor of the fit, `training`, is no node of the graph",
+        ),
+        (
+            "m.exclusion_check(dag { training -> productivity }, instrument: offer)",
+            "Z0101",
+            "no node `offer` in the graph",
+        ),
+        (
+            "m.exclusion_check(dag { offer -> training -> productivity }, instrument: distance)",
+            "Z0401",
+            "`distance` is not an instrument of the fit",
+        ),
+        (
+            "m.exclusion_check(dag {\n    offer -> training -> productivity\n    selected offer\n}, instrument: offer)",
+            "Z0401",
+            "`instrument:` of `exclusion_check` is `offer`, which is one the data are selected on",
+        ),
+    ] {
+        let (exit, _, stderr) = go(&format!("{iv}{script}\n"));
+        assert_eq!(exit, 1, "{script}\n{stderr}");
+        assert!(stderr.contains(code), "{script}\n{stderr}");
+        assert!(stderr.contains(phrase), "{script}\n{stderr}");
+        edge.edge(script, &format!("refused, {code}: {phrase}"));
+    }
 }
 
 #[test]

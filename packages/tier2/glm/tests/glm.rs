@@ -100,6 +100,9 @@ fn number(v: &Json) -> f64 {
     v.as_str().unwrap().parse().unwrap()
 }
 
+/// Two figures neither of which is the reference's against the engine's (a figure of the fit
+/// against another of the same fit, or R's against R's): asserted, and no part of the
+/// validation record.
 fn close(ours: f64, theirs: f64, tolerance: f64, what: &str) {
     assert!(
         (ours - theirs).abs() <= tolerance * theirs.abs().max(1e-3),
@@ -107,9 +110,50 @@ fn close(ours: f64, theirs: f64, tolerance: f64, what: &str) {
     );
 }
 
+/// The reference file of the fits, and the one of the cases of separation.
+const BINARY: &str = "r/binary.json";
+const SEPARATION: &str = "r/separation.json";
+
+/// The entry of `glm` in the validation record for a comparison with `binary.json` on
+/// `dataset`.
+fn glm_on(dataset: &str) -> zeff_validation::Check {
+    zeff_validation::check("glm", BINARY, dataset)
+}
+
+/// The two entries a comparison of a result method has in the validation record, since it is
+/// evidence for two functions: the method, and `glm`, whose fit the method reads.
+fn method_and_glm(method: &str, dataset: &str) -> [zeff_validation::Check; 2] {
+    [
+        zeff_validation::check(method, BINARY, dataset),
+        glm_on(dataset),
+    ]
+}
+
+/// Holds a figure of the engine to R's and enters it in the validation record under each of
+/// `records`, within what `close` allows: `tolerance`, relative, and for a reference below a
+/// thousandth in size `tolerance` of a thousandth, absolute.
+fn held(records: &[zeff_validation::Check], what: &str, ours: f64, theirs: f64, tolerance: f64) {
+    let (relative, absolute) = if theirs.abs() >= 1e-3 {
+        (tolerance, 0.0)
+    } else {
+        (0.0, tolerance * 1e-3)
+    };
+    for record in records {
+        record.close(what, ours, theirs, relative, absolute);
+    }
+}
+
 /// A variance matrix against R's, each entry within `tolerance` of the product of the two
 /// standard errors: the scale of a covariance, which an entry near zero by cancellation has too.
-fn variance_close(ours: &[f64], theirs: &Json, tolerance: f64, what: &str) {
+/// Each entry is entered in the validation record under `record`, named by its two terms.
+fn variance_held(
+    record: &zeff_validation::Check,
+    what: &str,
+    terms: &[String],
+    ours: &[f64],
+    theirs: &Json,
+    tolerance: f64,
+) {
     let theirs: Vec<Vec<f64>> = theirs
         .as_array()
         .unwrap()
@@ -118,14 +162,16 @@ fn variance_close(ours: &[f64], theirs: &Json, tolerance: f64, what: &str) {
         .collect();
     let k = theirs.len();
     assert_eq!(ours.len(), k * k, "{what}");
+    assert_eq!(terms.len(), k, "{what}");
     for i in 0..k {
         for j in 0..k {
             let scale = (theirs[i][i] * theirs[j][j]).sqrt();
-            assert!(
-                (ours[i * k + j] - theirs[i][j]).abs() <= tolerance * scale,
-                "{what} [{i},{j}]: {} against R's {}",
+            record.close(
+                &format!("{what} [{}, {}]", terms[i], terms[j]),
                 ours[i * k + j],
-                theirs[i][j]
+                theirs[i][j],
+                0.0,
+                tolerance * scale,
             );
         }
     }
@@ -136,6 +182,7 @@ fn the_fits_agree_with_r() {
     let path = root().join("tests/reference/r/binary.json");
     let json: Json = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
     let wages = zeff_datasets::table("wages").expect("the shipped wages");
+    let glm = [glm_on("wages")];
     for case in json["cases"].as_array().unwrap() {
         let name = case["name"].as_str().unwrap();
         if !name.starts_with("wages") {
@@ -145,46 +192,63 @@ fn the_fits_agree_with_r() {
         let fit = fit_of(&wages, "union ~ educ + exper + female", link)
             .unwrap_or_else(|e| panic!("{name}: {e}"));
         assert_eq!(fit.kind, "GlmFit");
-        assert_eq!(fit.n as i64, case["n"].as_i64().unwrap(), "{name}");
+        glm[0].same(
+            &format!("{name}: N"),
+            &(fit.n as i64),
+            &case["n"].as_i64().unwrap(),
+        );
         let terms: Vec<&str> = case["terms"]
             .as_array()
             .unwrap()
             .iter()
             .map(|t| t.as_str().unwrap())
             .collect();
-        assert_eq!(
-            fit.terms,
-            terms
+        glm[0].same(
+            &format!("{name}: the terms"),
+            &fit.terms,
+            &terms
                 .iter()
-                .map(|t| if *t == "(Intercept)" {
-                    "(intercept)".to_string()
-                } else {
-                    t.to_string()
+                .map(|t| {
+                    if *t == "(Intercept)" {
+                        "(intercept)".to_string()
+                    } else {
+                        t.to_string()
+                    }
                 })
-                .collect::<Vec<_>>()
+                .collect::<Vec<_>>(),
         );
         let k = terms.len();
         for (j, theirs) in case["coefficients"].as_array().unwrap().iter().enumerate() {
-            close(
+            held(
+                &glm,
+                &format!("{name}: estimate of {}", fit.terms[j]),
                 fit.estimates[j],
                 number(theirs),
                 1e-9,
-                &format!("{name} estimate {j}"),
             );
         }
-        variance_close(&fit.vcov, &case["vcov"], 1e-8, &format!("{name} vcov"));
-        close(
+        variance_held(
+            &glm[0],
+            &format!("{name}: vcov"),
+            &fit.terms,
+            &fit.vcov,
+            &case["vcov"],
+            1e-8,
+        );
+        held(
+            &glm,
+            &format!("{name}: log-likelihood"),
             fit.log_likelihood,
             number(&case["log_likelihood"]),
             1e-12,
-            &format!("{name} log-likelihood"),
         );
         let likelihood = fit.likelihood.as_ref().expect("a likelihood fit");
-        close(
+        held(
+            &glm,
+            &format!("{name}: deviance"),
             likelihood.deviance,
             number(&case["deviance"]),
             1e-12,
-            &format!("{name} deviance"),
         );
         assert!(likelihood.converged, "{name}");
         // The z statistics, normal p-values and intervals follow from the estimates and the
@@ -279,6 +343,12 @@ fn a_fit_that_has_not_converged_is_refused() {
             message.contains("error[Z0803]: glm: the fit did not converge in 2 iterations; the log-likelihood still changed by"),
             "{message}"
         );
+        glm_on("edge cases").edge(
+            &format!(
+                "union ~ educ + exper + female on wages, link: {link}, the iterations capped at two"
+            ),
+            "refused, Z0803: the fit did not converge in 2 iterations; the change of the log-likelihood is given",
+        );
         if link == "logit" {
             insta::assert_snapshot!("glm_not_converged", message);
         }
@@ -326,6 +396,15 @@ fn separation_agrees_with_r() {
     for case in json["cases"].as_array().unwrap() {
         let name = case["name"].as_str().unwrap();
         let formula = case["formula"].as_str().unwrap();
+        // The data of the case, as the validation record names them, and as an edge case says
+        // them.
+        let (data, said) = if name.starts_with("wages") {
+            ("wages", "wages with union set to 1 wherever female is 1")
+        } else {
+            ("separation.csv", "separation.csv")
+        };
+        let record = zeff_validation::check("glm", SEPARATION, data);
+        let edges = zeff_validation::check("glm", SEPARATION, "edge cases");
         let script = if name.starts_with("wages") {
             format!(
                 "let d = dataset(wages).add(union = union + female - union * female)\nd.glm({formula}, family: binomial)\n"
@@ -341,6 +420,11 @@ fn separation_agrees_with_r() {
             refused,
             case["separated"].as_bool().unwrap(),
             "{name}: {out}"
+        );
+        record.same(
+            &format!("{name}: {formula} is refused for separation"),
+            &refused,
+            &case["separated"].as_bool().unwrap(),
         );
         if refused {
             let names: Vec<String> = case["diverging"]
@@ -366,9 +450,27 @@ fn separation_agrees_with_r() {
                 .map(|part| format!("`{part}`"))
                 .collect();
             assert_eq!(ours, names, "{name}: {headline}");
+            record.same(
+                &format!("{name}: the regressors named as separating"),
+                &ours,
+                &names,
+            );
+            edges.edge(
+                &format!("{name}: {formula} on {said}"),
+                &format!(
+                    "refused, Z0803: {}",
+                    headline
+                        .strip_prefix("error[Z0803]: ")
+                        .expect("the headline of the refusal")
+                ),
+            );
             messages.push(format!("{name}: {formula}\n{}", error_block(&out)));
         } else {
             assert!(out.contains("converged in"), "{name}: {out}");
+            edges.edge(
+                &format!("{name}: {formula} on {said}, where R finds no separation"),
+                "fitted, and converged",
+            );
         }
     }
     insta::assert_snapshot!("glm_separation", messages.join("\n====\n"));
@@ -440,33 +542,51 @@ fn probabilities_at_0_or_1_are_warned_as_r_warns() {
     let path = root().join("tests/reference/r/binary.json");
     let json: Json = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
     let table = extreme_table();
+    let glm = [glm_on("extreme_regressor.csv")];
     for case in json["extremes"].as_array().unwrap() {
         let name = case["name"].as_str().unwrap();
         let link = case["link"].as_str().unwrap();
         let fit = fit_of(&table, "y ~ x + z", link).unwrap_or_else(|e| panic!("{name}: {e}"));
         for (j, theirs) in case["coefficients"].as_array().unwrap().iter().enumerate() {
-            close(
+            held(
+                &glm,
+                &format!("{name}: estimate of {}", fit.terms[j]),
                 fit.estimates[j],
                 number(theirs),
                 1e-9,
-                &format!("{name} estimate {j}"),
             );
         }
-        variance_close(&fit.vcov, &case["vcov"], 1e-8, &format!("{name} vcov"));
-        close(
+        variance_held(
+            &glm[0],
+            &format!("{name}: vcov"),
+            &fit.terms,
+            &fit.vcov,
+            &case["vcov"],
+            1e-8,
+        );
+        held(
+            &glm,
+            &format!("{name}: log-likelihood"),
             fit.log_likelihood,
             number(&case["log_likelihood"]),
             1e-12,
-            &format!("{name} log-likelihood"),
         );
         assert!(case["r_warned"].as_bool().unwrap(), "{name}");
         let rows = case["numerically_0_or_1"].as_i64().unwrap();
-        assert_eq!(
-            fit.warnings,
-            vec![format!(
+        glm[0].same(
+            &format!("{name}: the warning, with R's count of the rows at 0 or 1"),
+            &fit.warnings,
+            &vec![format!(
                 "warning[W1008]: {rows} fitted probabilities are numerically 0 or 1"
             )],
-            "{name}"
+        );
+        glm_on("edge cases").edge(
+            &format!(
+                "y ~ x + z on extreme_regressor.csv, link: {link}: fitted probabilities numerically 0 or 1"
+            ),
+            &format!(
+                "fitted, with W1008: {rows} fitted probabilities are numerically 0 or 1, where R warns too"
+            ),
         );
     }
     // No warning where no probability is at the edge.
@@ -499,6 +619,7 @@ fn the_robust_and_clustered_variances_agree_with_r() {
     let path = root().join("tests/reference/r/binary.json");
     let json: Json = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
     let wages = zeff_datasets::table("wages").expect("the shipped wages");
+    let glm = [glm_on("wages")];
     for case in json["robust"].as_array().unwrap() {
         let name = case["name"].as_str().unwrap();
         let link = case["link"].as_str().unwrap();
@@ -531,28 +652,42 @@ fn the_robust_and_clustered_variances_agree_with_r() {
                 .unwrap_or_else(|e| panic!("{what}: {e}"));
             if cluster.is_none() {
                 // `worker` has no missing value in the shipped wages, so the rows are the same.
-                assert_eq!(fit.n as i64, case["n"].as_i64().unwrap(), "{what}");
+                glm[0].same(
+                    &format!("{what}: N"),
+                    &(fit.n as i64),
+                    &case["n"].as_i64().unwrap(),
+                );
             }
-            assert_eq!(fit.terms, terms, "{what}");
+            glm[0].same(&format!("{what}: the terms"), &fit.terms, &terms);
             for (j, theirs) in case["coefficients"].as_array().unwrap().iter().enumerate() {
-                close(
+                held(
+                    &glm,
+                    &format!("{what}: estimate of {}", fit.terms[j]),
                     fit.estimates[j],
                     number(theirs),
                     1e-9,
-                    &format!("{what} estimate {j}"),
                 );
             }
-            variance_close(&fit.vcov, &case[kind], 1e-8, &what);
+            variance_held(
+                &glm[0],
+                &format!("{what}: vcov"),
+                &fit.terms,
+                &fit.vcov,
+                &case[kind],
+                1e-8,
+            );
             if kind == "cluster" {
                 // What R's `vcovCL` gives a `glm` fit unless told, and Stata its `logit` and
                 // `probit`, is the same matrix without the factor (N − 1)/(N − k).
                 let (n, k) = (fit.n as f64, fit.estimates.len() as f64);
                 let without: Vec<f64> = fit.vcov.iter().map(|v| v * (n - k) / (n - 1.0)).collect();
-                variance_close(
+                variance_held(
+                    &glm[0],
+                    &format!("{what}, R's default: vcov"),
+                    &fit.terms,
                     &without,
                     &case["cluster_default"],
                     1e-8,
-                    &format!("{what}, R's default"),
                 );
             }
         }
@@ -621,6 +756,7 @@ fn the_weighted_fits_agree_with_r() {
     let path = root().join("tests/reference/r/binary.json");
     let json: Json = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
     let wages = wages_with_copies();
+    let glm = [glm_on("wages")];
     for case in json["weighted"].as_array().unwrap() {
         let name = case["name"].as_str().unwrap();
         let link = case["link"].as_str().unwrap();
@@ -666,30 +802,49 @@ fn the_weighted_fits_agree_with_r() {
                 &Control::default(),
             )
             .unwrap_or_else(|e| panic!("{what}: {e}"));
-            assert_eq!(fit.n as i64, case["n"].as_i64().unwrap(), "{what}");
+            glm[0].same(
+                &format!("{what}: N"),
+                &(fit.n as i64),
+                &case["n"].as_i64().unwrap(),
+            );
             for (j, theirs) in case["coefficients"].as_array().unwrap().iter().enumerate() {
-                close(
+                held(
+                    &glm,
+                    &format!("{what}: estimate of {}", fit.terms[j]),
                     fit.estimates[j],
                     number(theirs),
                     1e-9,
-                    &format!("{what} estimate {j}"),
                 );
             }
-            close(
+            held(
+                &glm,
+                &format!("{what}: log-likelihood"),
                 fit.log_likelihood,
                 number(&case["log_likelihood"]),
                 1e-10,
-                &format!("{what} log-likelihood"),
             );
-            variance_close(&fit.vcov, &case[kind], 1e-8, &what);
+            variance_held(
+                &glm[0],
+                &format!("{what}: vcov"),
+                &fit.terms,
+                &fit.vcov,
+                &case[kind],
+                1e-8,
+            );
             let likelihood = fit.likelihood.as_ref().unwrap();
             assert_eq!(likelihood.pseudo, !frequency, "{what}");
             if frequency {
-                close(likelihood.deviance, number(&case["deviance"]), 1e-10, &what);
-                assert_eq!(
-                    likelihood.df_deviance as i64,
-                    case["n"].as_i64().unwrap() - 4,
-                    "{what}"
+                held(
+                    &glm,
+                    &format!("{what}: deviance"),
+                    likelihood.deviance,
+                    number(&case["deviance"]),
+                    1e-10,
+                );
+                glm[0].same(
+                    &format!("{what}: the degrees of freedom of the deviance, N less 4"),
+                    &(likelihood.df_deviance as i64),
+                    &(case["n"].as_i64().unwrap() - 4),
                 );
             }
         }
@@ -828,6 +983,7 @@ fn a_nearly_singular_design_is_fitted_and_warned_of() {
     let path = root().join("tests/reference/r/binary.json");
     let json: Json = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
     let table = wages_nearly_singular();
+    let glm = [glm_on("wages")];
     for case in json["near_singular"].as_array().unwrap() {
         let name = case["name"].as_str().unwrap();
         let link = case["link"].as_str().unwrap();
@@ -848,7 +1004,11 @@ fn a_nearly_singular_design_is_fitted_and_warned_of() {
         let exact = [b[0], b[1] - c2, c2, c3];
         let fit = fit_of(&table, "union ~ educ + e2 + x2", link)
             .unwrap_or_else(|e| panic!("{name}: {e}"));
-        assert_eq!(fit.n as i64, plain["n"].as_i64().unwrap(), "{name}");
+        glm[0].same(
+            &format!("{name}: N"),
+            &(fit.n as i64),
+            &plain["n"].as_i64().unwrap(),
+        );
         let likelihood = fit.likelihood.as_ref().unwrap();
         assert!(likelihood.converged, "{name}");
         assert!(
@@ -856,23 +1016,26 @@ fn a_nearly_singular_design_is_fitted_and_warned_of() {
             "{name}: {}",
             likelihood.iterations
         );
-        close(
+        held(
+            &glm,
+            &format!("{name}: log-likelihood"),
             fit.log_likelihood,
             number(&plain["log_likelihood"]),
             1e-8,
-            &format!("{name} log-likelihood"),
         );
-        close(
+        held(
+            &glm,
+            &format!("{name}: deviance"),
             likelihood.deviance,
             number(&plain["deviance"]),
             1e-8,
-            &format!("{name} deviance"),
         );
-        close(
+        held(
+            &glm,
+            &format!("{name}: intercept"),
             fit.estimates[0],
             exact[0],
             1e-4,
-            &format!("{name} intercept"),
         );
         // R's fit of the same design, written to the three digits R holds of it on every
         // machine, is held to the same answer, to say what the design allows a fit in double
@@ -881,13 +1044,20 @@ fn a_nearly_singular_design_is_fitted_and_warned_of() {
         let theirs = case["coefficients"].as_array().unwrap().iter().map(number);
         let errors = case["std_errors"].as_array().unwrap().iter().map(number);
         for (j, (theirs, error)) in theirs.zip(errors).enumerate().skip(1) {
-            close(
+            // The estimates that cancel are held to a thousandth of the exact answer, which is
+            // wider than the class of `glm` allows: a limit of the function, stated and
+            // measured in the validation record, and no part of its largest deviation.
+            glm[0].limit(
+                &format!("{name}: estimate of {}", fit.terms[j]),
                 fit.estimates[j],
                 exact[j],
                 1e-3,
-                &format!("{name} estimate {j}"),
+                "a nearly singular design, of a condition number near 7e10",
             );
             close(theirs, exact[j], 5e-3, &format!("{name}, R's estimate {j}"));
+            // Left out of the validation record: the file holds three digits of R's standard
+            // errors, all that R's own solver keeps of them on every machine, so the difference
+            // would measure R's fit and not the engine's.
             close(
                 fit.std_errors[j],
                 error,
@@ -906,6 +1076,12 @@ fn a_nearly_singular_design_is_fitted_and_warned_of() {
         assert!(
             fit.condition_number > 1e10 && fit.condition_number < 1e12,
             "{name}"
+        );
+        glm_on("edge cases").edge(
+            &format!(
+                "union ~ educ + e2 + x2 on wages, link: {link}, with e2 = educ + 1e-5 exper and x2 = exper + 1e-4 female: a nearly singular design"
+            ),
+            "fitted, with W1001: near-singular regressors, and a condition number between 1e10 and 1e12",
         );
     }
     let script = "dataset(wages).add(e2 = educ + 1e-5 * exper, x2 = exper + 1e-4 * female).glm(union ~ educ + e2 + x2, family: binomial)\n";
@@ -1035,7 +1211,11 @@ fn the_measures_the_residuals_and_the_predictions_agree_with_r() {
             &Control::default(),
         )
         .unwrap_or_else(|e| panic!("{name}: {e}"));
-        assert_eq!(fit.n as i64, case["n"].as_i64().unwrap(), "{name}");
+        glm_on("wages").same(
+            &format!("{name}: N"),
+            &(fit.n as i64),
+            &case["n"].as_i64().unwrap(),
+        );
         let outcome = fit.likelihood.as_ref().unwrap().outcome.clone();
         let fit = Value::Fit(Rc::new(fit));
         let rows: Vec<usize> = case["rows"]
@@ -1049,20 +1229,23 @@ fn the_measures_the_residuals_and_the_predictions_agree_with_r() {
                 interface::residuals,
                 vec![Some(fit.clone()), Some(Value::Word(kind.to_string()))],
             ));
+            let residuals = method_and_glm("residuals", "wages");
             for (row, theirs) in rows.iter().zip(case["residuals"][kind].as_array().unwrap()) {
-                close(
+                held(
+                    &residuals,
+                    &format!("{name}: {kind} residual of row {row}"),
                     ours[*row],
                     number(theirs),
                     1e-9,
-                    &format!("{name} {kind} residual of row {row}"),
                 );
             }
             let squares: f64 = zeff_kernels::sum(&ours.iter().map(|v| v * v).collect::<Vec<_>>());
-            close(
+            held(
+                &residuals,
+                &format!("{name}: the sum of the squares of the {kind} residuals"),
                 squares,
                 number(&case["sums_of_squares"][kind]),
                 1e-9,
-                &format!("{name}: the sum of the squares of the {kind} residuals"),
             );
         }
         // Left to itself, `residuals` is the response residual, and with `fitted` gives back the
@@ -1086,12 +1269,15 @@ fn the_measures_the_residuals_and_the_predictions_agree_with_r() {
                     scale.map(|word| Value::Word(word.to_string())),
                 ],
             ));
-            for (ours, theirs) in ours.iter().zip(case[key].as_array().unwrap()) {
-                close(
+            let predictions = method_and_glm("predict", "wages");
+            for (row, (ours, theirs)) in ours.iter().zip(case[key].as_array().unwrap()).enumerate()
+            {
+                held(
+                    &predictions,
+                    &format!("{name}: {key} (type {scale:?}) of new row {row}"),
                     *ours,
                     number(theirs),
                     1e-9,
-                    &format!("{name} {key} ({scale:?})"),
                 );
             }
         }
@@ -1114,11 +1300,12 @@ fn the_measures_the_residuals_and_the_predictions_agree_with_r() {
             ("null_deviance", "null_deviance", 1e-12),
             ("r_squared_mcfadden", "mcfadden", 1e-9),
         ] {
-            close(
+            held(
+                &method_and_glm("fit_measures", "wages"),
+                &format!("{name}: {ours}"),
                 field(ours).unwrap(),
                 number(&case[theirs]),
                 tolerance,
-                &format!("{name} {ours}"),
             );
         }
         // The measures are the model's own: a `glm` fit has no R² of least squares.
@@ -1276,18 +1463,35 @@ fn the_tests_the_comparison_and_the_combinations_agree_with_r() {
                     .unwrap_or_else(|e| panic!("{what}: {e}")),
                 );
                 assert_eq!(t.statistic.name, "chi2", "{what}");
-                assert_eq!(t.statistic.df, vec![wald["df"].as_f64().unwrap()], "{what}");
-                close(
+                let tests = method_and_glm("test", "wages");
+                for record in &tests {
+                    record.same(
+                        &format!("{what}: df"),
+                        &t.statistic.df,
+                        &vec![wald["df"].as_f64().unwrap()],
+                    );
+                }
+                held(
+                    &tests,
+                    &format!("{what}: chi2"),
                     t.statistic.value,
                     number(&wald["chi2"]),
                     1e-8,
-                    &format!("{what} chi2"),
                 );
-                close(t.p_value, number(&wald["p"]), 1e-7, &format!("{what} p"));
+                held(
+                    &tests,
+                    &format!("{what}: p"),
+                    t.p_value,
+                    number(&wald["p"]),
+                    1e-7,
+                );
             }
         }
         let lrt = &case["likelihood_ratio"];
-        for (receiver, other) in [(&big, &small), (&small, &big)] {
+        for (order, receiver, other) in [
+            ("the larger fit the receiver", &big, &small),
+            ("the smaller fit the receiver", &small, &big),
+        ] {
             let t = result(method(
                 inference::compare,
                 vec![
@@ -1296,46 +1500,66 @@ fn the_tests_the_comparison_and_the_combinations_agree_with_r() {
                 ],
             ));
             assert_eq!(t.statistic.name, "chi2", "{name}");
-            assert_eq!(t.statistic.df, vec![lrt["df"].as_f64().unwrap()], "{name}");
-            close(
+            let comparisons = method_and_glm("compare", "wages");
+            for record in &comparisons {
+                record.same(
+                    &format!("{name}, {order}: LR df"),
+                    &t.statistic.df,
+                    &vec![lrt["df"].as_f64().unwrap()],
+                );
+            }
+            held(
+                &comparisons,
+                &format!("{name}, {order}: LR chi2"),
                 t.statistic.value,
                 number(&lrt["chi2"]),
                 1e-9,
-                &format!("{name} LR chi2"),
             );
             // A p-value of 1e-200 keeps its relative accuracy in the far tail.
-            close(t.p_value, number(&lrt["p"]), 1e-6, &format!("{name} LR p"));
+            held(
+                &comparisons,
+                &format!("{name}, {order}: LR p"),
+                t.p_value,
+                number(&lrt["p"]),
+                1e-6,
+            );
         }
         for delta in case["delta"].as_array().unwrap() {
             let which = delta["name"].as_str().unwrap();
             let what = format!("{name} derive {which}");
             let (value, se) = inference::delta(&big, &definition(which))
                 .unwrap_or_else(|_| panic!("{what}: not differentiated"));
-            close(
+            // The delta method is the kernel of `derive`: the comparison is entered under it.
+            let derived = method_and_glm("derive", "wages");
+            held(
+                &derived,
+                &format!("{what}: estimate"),
                 value,
                 number(&delta["estimate"]),
                 1e-9,
-                &format!("{what} estimate"),
             );
-            close(
+            held(
+                &derived,
+                &format!("{what}: std error"),
                 se,
                 number(&delta["std_error"]),
                 1e-8,
-                &format!("{what} std error"),
             );
             // The interval `derive` prints is the normal one, as car's is.
             let half = 1.959_963_984_540_054 * se;
-            close(
+            held(
+                &derived,
+                &format!("{what}: lower"),
                 value - half,
                 number(&delta["lower"]),
                 1e-7,
-                &format!("{what} lower"),
             );
-            close(
+            held(
+                &derived,
+                &format!("{what}: upper"),
                 value + half,
                 number(&delta["upper"]),
                 1e-7,
-                &format!("{what} upper"),
             );
         }
         // What the likelihood-ratio test refuses: a clustered fit, and a regression beside a
@@ -1355,6 +1579,12 @@ fn the_tests_the_comparison_and_the_combinations_agree_with_r() {
                 "error[Z0416]: the likelihood-ratio test needs model-based standard errors"
             ),
             "{refused}"
+        );
+        zeff_validation::check("compare", BINARY, "edge cases").edge(
+            &format!(
+                "a fit of {big_text} on wages, link: {link}, clustered by worker, compared with a smaller fit"
+            ),
+            "refused, Z0416: the likelihood-ratio test needs model-based standard errors",
         );
     }
 }
@@ -1451,25 +1681,40 @@ fn the_textbook_example_agrees_with_r_and_with_the_book() {
     let json: Json = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
     let mroz = numbers_table(root().join("tests/reference/data/mroz.csv"));
     let text = "inlf ~ nwifeinc + educ + exper + expersq + age + kidslt6 + kidsge6";
+    let glm = [glm_on("mroz")];
     for case in json["textbook"].as_array().unwrap() {
         let name = case["name"].as_str().unwrap();
         let link = case["link"].as_str().unwrap();
         let fit = fit_of(&mroz, text, link).unwrap_or_else(|e| panic!("{name}: {e}"));
         assert_eq!(fit.n, 753, "{name}");
+        glm[0].same(
+            &format!("{name}: N"),
+            &(fit.n as i64),
+            &case["n"].as_i64().unwrap(),
+        );
         for (j, theirs) in case["coefficients"].as_array().unwrap().iter().enumerate() {
-            close(
+            held(
+                &glm,
+                &format!("{name}: estimate of {}", fit.terms[j]),
                 fit.estimates[j],
                 number(theirs),
                 1e-9,
-                &format!("{name} estimate {j}"),
             );
         }
-        variance_close(&fit.vcov, &case["vcov"], 1e-8, &format!("{name} vcov"));
-        close(
+        variance_held(
+            &glm[0],
+            &format!("{name}: vcov"),
+            &fit.terms,
+            &fit.vcov,
+            &case["vcov"],
+            1e-8,
+        );
+        held(
+            &glm,
+            &format!("{name}: log-likelihood"),
             fit.log_likelihood,
             number(&case["log_likelihood"]),
             1e-12,
-            &format!("{name} log-likelihood"),
         );
         // The book, to the digits it prints.
         let printed = if link == "logit" { -401.77 } else { -401.30 };
@@ -1552,6 +1797,10 @@ fn a_model_without_a_constant_agrees_with_r() {
         table.contains("deviance 10.41 on 7 df · null deviance 11.09 on 8 df"),
         "{table}"
     );
+    glm_on("edge cases").edge(
+        "y ~ a - 1 on eight rows: a model without a constant",
+        "fitted; the null deviance is that of a linear predictor of nought, on all 8 degrees of freedom",
+    );
 }
 
 // ----- what the mutation run on the release's code left (release 0.9.0, step 42c4) -----
@@ -1613,6 +1862,11 @@ fn compare_refuses_other_rows_and_other_weights_each_alone() {
         other_rows.contains("error[Z0416]: `compare` needs two fits on the same rows with the same weights, but these used 18,390 and 18,179 rows"),
         "{other_rows}"
     );
+    let compare = zeff_validation::check("compare", BINARY, "edge cases");
+    compare.edge(
+        "two fits of union on wages, the second with a regressor missing in some rows",
+        "refused, Z0416: `compare` needs two fits on the same rows with the same weights; the two counts of rows are given",
+    );
     let other_weights = printed(&format!(
         "{A}a.compare(w.glm(union ~ educ + exper + female, family: binomial, weights: age, weight_type: frequency))\n"
     ));
@@ -1624,6 +1878,10 @@ fn compare_refuses_other_rows_and_other_weights_each_alone() {
         other_weights.contains("fitted with other weights"),
         "{other_weights}"
     );
+    compare.edge(
+        "two fits on the same rows of wages, one without weights and one with frequency weights",
+        "refused, Z0416: `compare` needs two fits with the same weights; the two weights are named",
+    );
     // As many rows, and not the same ones: the first half of the frame against the second.
     // And the same rows with another outcome.
     const HALVES: &str = "let w = dataset(wages).where(!is_missing(exper)).head(18000)\nlet h1 = w.head(9000)\nlet h2 = w.tail(9000)\nlet a = h1.glm(union ~ educ, family: binomial)\n";
@@ -1634,6 +1892,10 @@ fn compare_refuses_other_rows_and_other_weights_each_alone() {
         other_half.contains("error[Z0416]: `compare` needs two fits on the same rows, but these were fitted to other data: `union` is not the same in the two from row "),
         "{other_half}"
     );
+    compare.edge(
+        "two fits on as many rows of wages, the first 9,000 and the last 9,000",
+        "refused, Z0416: `compare` needs two fits on the same rows, but these were fitted to other data",
+    );
     let other_outcome = printed(&format!(
         "{HALVES}a.compare(h1.glm(female ~ educ + exper, family: binomial))\n"
     ));
@@ -1641,12 +1903,20 @@ fn compare_refuses_other_rows_and_other_weights_each_alone() {
         other_outcome.contains("error[Z0416]: `compare` needs two fits of one outcome, but these are of `union` and of `female`"),
         "{other_outcome}"
     );
+    compare.edge(
+        "two fits on the same rows of wages, of union and of female",
+        "refused, Z0416: `compare` needs two fits of one outcome; the two outcomes are named",
+    );
     // The same rows of a frame that gained a variable are the same rows.
     let wider = printed(&format!(
         "{HALVES}a.compare(h1.add(twice = exper * 2).glm(union ~ educ + twice, family: binomial))\n"
     ));
     assert!(wider.contains("chi2(1) = "), "{wider}");
     assert!(!wider.contains("error["), "{wider}");
+    compare.edge(
+        "two fits on the same rows of wages, the second on the frame with a variable added",
+        "compared: the same rows of a frame that gained a variable are the same rows",
+    );
     // The same rows and no weights: compared.
     let compared = printed(&format!(
         "{A}a.compare(w.glm(union ~ educ + exper + female, family: binomial))\n"
@@ -1673,6 +1943,10 @@ fn a_model_in_other_units_is_the_same_model() {
     for word in ["omitted", "collinear", "too large", "too small"] {
         assert!(!other.contains(word), "{other}");
     }
+    glm_on("edge cases").edge(
+        "union ~ educ_big + exper_small on wages, with educ_big = educ * 1e8 and exper_small = exper * 1e-6",
+        "fitted with no regressor dropped; the fit's measures are those of the model in years",
+    );
 }
 
 /// The change of the log-likelihood that the refusal of a fit that has not converged gives
@@ -1719,6 +1993,12 @@ fn a_cutoff_of_one_is_refused_and_new_rows_all_used_are_counted_plainly() {
         assert!(
             out.contains("error[Z0401]: `cutoff:` is a probability strictly between 0 and 1"),
             "{cutoff}: {out}"
+        );
+        zeff_validation::check("confusion", BINARY, "edge cases").edge(
+            &format!(
+                "dataset(wages).glm(union ~ educ, family: binomial).confusion(cutoff: {cutoff})"
+            ),
+            "refused, Z0401: `cutoff:` is a probability strictly between 0 and 1",
         );
     }
     let out = printed(&format!(

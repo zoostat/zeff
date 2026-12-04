@@ -114,6 +114,9 @@ fn number(value: &Json) -> f64 {
     text(value).parse().unwrap()
 }
 
+/// The reference file of the curves.
+const REFERENCE: &str = "r/curve.json";
+
 /// The rows of `table` whose `year` is at most, or after, 2017.
 fn by_year(table: &Table, later: bool) -> Table {
     let years: Vec<Option<i64>> = table
@@ -134,6 +137,10 @@ fn the_curve_and_its_area_agree_with_r() {
     let wages = zeff_datasets::table("wages").expect("the shipped wages");
     let cases = reference["cases"].as_object().unwrap();
     assert_eq!(cases.len(), 6);
+    // Every case of the file is on the shipped wages; the case of new rows is fitted to its
+    // years up to 2017 and drawn on the later ones.
+    let record = zeff_validation::check("curve", REFERENCE, "wages");
+    let edges = zeff_validation::check("curve", REFERENCE, "edge cases");
     for (key, case) in cases {
         let weights = text(&case["weights"]);
         let weights = (!weights.is_empty()).then(|| (weights, text(&case["weight_type"])));
@@ -160,6 +167,14 @@ fn the_curve_and_its_area_agree_with_r() {
         let estimate = result.estimate.as_ref().expect("the area");
         if text(&case["se"]) == "NA" {
             assert_eq!((estimate.std_error, estimate.ci), (None, None), "{key}");
+            edges.edge(
+                &format!(
+                    "the ROC curve of {} on wages under {} weights",
+                    text(&case["formula"]),
+                    text(&case["weight_type"])
+                ),
+                "the area with no standard error and no interval, where R has NA",
+            );
         } else {
             let (se, (lower, upper)) = (
                 estimate.std_error.expect("a standard error"),
@@ -170,10 +185,7 @@ fn the_curve_and_its_area_agree_with_r() {
                 ("the lower limit", lower, number(&case["lower"])),
                 ("the upper limit", upper, number(&case["upper"])),
             ] {
-                assert!(
-                    (ours - theirs).abs() <= 1e-10 * theirs.abs(),
-                    "{key}: {what} {ours:e} against R's {theirs:e}"
-                );
+                record.close(&format!("{key}: {what}"), ours, theirs, 1e-10, 0.0);
             }
         }
         // The precision–recall curve of the same rows: its average precision and the
@@ -181,10 +193,12 @@ fn the_curve_and_its_area_agree_with_r() {
         let pr = curve_of_type(&fitted, later.as_ref(), "pr");
         let ap = pr.estimate.as_ref().expect("the average precision");
         let theirs = number(&case["average_precision"]);
-        assert!(
-            (ap.value - theirs).abs() <= 1e-12,
-            "{key}: the average precision {:e} against R's {theirs:e}",
-            ap.value
+        record.close(
+            &format!("{key}: the average precision"),
+            ap.value,
+            theirs,
+            0.0,
+            1e-12,
         );
         assert_eq!((ap.label.as_str(), ap.ci), ("average precision", None));
         assert_eq!(pr.statistic.name, "AP");
@@ -202,16 +216,20 @@ fn the_curve_and_its_area_agree_with_r() {
         for point in case["points"].as_array().unwrap() {
             let at = point["at"].as_u64().unwrap() as usize - 1;
             let theirs = number(&point["precision"]);
-            assert!(
-                (precision[at] - theirs).abs() <= 1e-12,
-                "{key}, point {}: precision {:e} against R's {theirs:e}",
-                at + 1,
-                precision[at]
+            record.close(
+                &format!("{key}, point {}: precision", at + 1),
+                precision[at],
+                theirs,
+                0.0,
+                1e-12,
             );
             let sens = number(&point["sensitivity"]);
-            assert!(
-                (recall[at] - sens).abs() <= 1e-12,
-                "{key}: the recall is the sensitivity"
+            record.close(
+                &format!("{key}, point {}: the recall, R's sensitivity", at + 1),
+                recall[at],
+                sens,
+                0.0,
+                1e-12,
             );
         }
         // The last point has every row at or above it: its precision is the share of ones.
@@ -219,14 +237,15 @@ fn the_curve_and_its_area_agree_with_r() {
             (precision[precision.len() - 1] - prevalence).abs() <= 1e-15,
             "{key}"
         );
-        assert_eq!(result.n as u64, case["n"].as_u64().unwrap(), "{key}: N");
+        record.same(
+            &format!("{key}: N"),
+            &(result.n as u64),
+            &case["n"].as_u64().unwrap(),
+        );
         let area = result.estimate.as_ref().expect("the area").value;
         let theirs = number(&case["area"]);
         // The area is a ratio of counts: it moves only if the order of two scores does.
-        assert!(
-            (area - theirs).abs() <= 1e-12,
-            "{key}: the area {area:e} against R's {theirs:e}"
-        );
+        record.close(&format!("{key}: the area"), area, theirs, 0.0, 1e-12);
         assert_eq!(
             result.statistic.value, area,
             "{key}: the statistic is the area"
@@ -240,10 +259,10 @@ fn the_curve_and_its_area_agree_with_r() {
         else {
             panic!("{key}: no points");
         };
-        assert_eq!(
-            thresholds.len() as u64,
-            case["thresholds"].as_u64().unwrap(),
-            "{key}: the distinct thresholds"
+        record.same(
+            &format!("{key}: the distinct thresholds"),
+            &(thresholds.len() as u64),
+            &case["thresholds"].as_u64().unwrap(),
         );
         for point in case["points"].as_array().unwrap() {
             let at = point["at"].as_u64().unwrap() as usize - 1;
@@ -268,16 +287,35 @@ fn the_curve_and_its_area_agree_with_r() {
                 ),
             ];
             for (what, ours, theirs, tolerance) in checks {
-                assert!(
-                    (ours - theirs).abs() <= tolerance * theirs.abs().max(1.0),
-                    "{key}, point {}: {what} {ours:e} against R's {theirs:e}",
-                    at + 1
+                // Within `tolerance` of the larger of the reference and one: a probability
+                // and a share are at most one, so the tolerance is absolute.
+                let (relative, absolute) = if theirs.abs() > 1.0 {
+                    (tolerance, 0.0)
+                } else {
+                    (0.0, tolerance)
+                };
+                record.close(
+                    &format!("{key}, point {}: {what}", at + 1),
+                    ours,
+                    theirs,
+                    relative,
+                    absolute,
                 );
             }
         }
         // The curve ends at (1, 1): every row is at or above the lowest threshold.
         assert_eq!(*sensitivity.last().unwrap(), 1.0, "{key}");
         assert_eq!(*specificity.last().unwrap(), 0.0, "{key}");
+        // A model whose fitted probabilities take two values has a curve of two points.
+        if thresholds.len() == 2 {
+            edges.edge(
+                &format!(
+                    "the ROC curve of {} on wages: two distinct fitted probabilities",
+                    text(&case["formula"])
+                ),
+                "a curve of two points, ending at (1, 1), with R's area and interval",
+            );
+        }
     }
 }
 

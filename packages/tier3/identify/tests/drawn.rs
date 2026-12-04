@@ -190,8 +190,70 @@ fn a_diagram_takes_titles_and_a_theme_and_no_marks() {
         out,
         "plot · causal graph · 6 nodes, 4 edges\n\n  node       kind                    part\n  price      observed\n  demand     observed                outcome\n  season     observed\n  ad spend   observed\n  listed     observed, selected on\n  taste      latent\n\nplaced in layers, down the page\n"
     );
+    // The validation record has no reference file of the drawing's own, and names the one of
+    // the package.
+    let edge = zeff_validation::check("plot of a causal graph", "r/partial.json", "edge cases");
+    edge.edge(
+        "a graph with an undirected link, a common cause, a selected node and a latent node with no edge",
+        "drawn: every node and every edge counted, the selected and the latent node said to be so",
+    );
     // An empty graph is an empty figure.
     assert!(printed("dag { }.plot()\n").starts_with("plot · causal graph · 0 nodes, 0 edges\n"));
+    edge.edge("dag { }.plot()", "an empty figure: 0 nodes, 0 edges");
+}
+
+/// What the function refuses at the boundaries, each with its code and its reason, asserted
+/// here and entered in the validation record as an edge case (the record has no reference
+/// file of this function's own, and names the one of the package); the messages in full are
+/// held by the snapshot below.
+#[test]
+fn the_boundaries_are_refused_with_their_reasons() {
+    let edge = zeff_validation::check("plot of a causal graph", "r/partial.json", "edge cases");
+    // Each call is made on `f`, the graph of the front door: x -> m -> y, with a latent u a
+    // cause of x and of y.
+    for (script, code, phrase) in [
+        (
+            "f.plot(exposure: z)",
+            "Z0101",
+            "`exposure:` names `z`, which is no node of the graph",
+        ),
+        (
+            "f.plot(layout: [\". u .\", \"x . y\"])",
+            "Z0401",
+            "`layout:` leaves out a node of the graph: m",
+        ),
+        (
+            "f.plot(at: {u: [1, 0], x: [0, 1], m: [1, 1], y: [1, 1]})",
+            "Z0401",
+            "`at:` puts `m` and `y` on one place",
+        ),
+        (
+            "f.plot(same_rank: [[x, m]])",
+            "Z0401",
+            "`same_rank:` asks for `x` and `m` on one layer, and an arrow, or a chain of arrows, leads from one to the other",
+        ),
+        (
+            "f.plot(exposure: x, outcome: x)",
+            "Z0401",
+            "`exposure:` and `outcome:` of `plot` are both `x`",
+        ),
+        (
+            "f.plot(spacing: [40, 10]).export(\"output/f.pdf\", size: [30, 30])",
+            "Z0401",
+            "a page of 30 by 30 mm is too small for this diagram",
+        ),
+        (
+            "f.plot().points()",
+            "Z0401",
+            "`points` has no meaning for a diagram",
+        ),
+    ] {
+        let (exit, _, stderr) = go(&format!("{FRONT}{script}\n"));
+        assert_eq!(exit, 1, "{script}\n{stderr}");
+        assert!(stderr.contains(code), "{script}\n{stderr}");
+        assert!(stderr.contains(phrase), "{script}\n{stderr}");
+        edge.edge(script, &format!("refused, {code}: {phrase}"));
+    }
 }
 
 #[test]

@@ -96,6 +96,24 @@ fn close(a: f64, b: f64, relative: f64, absolute: f64) -> bool {
     (a - b).abs() <= relative * a.abs().max(b.abs()) || (a - b).abs() <= absolute
 }
 
+/// A comparison with the reference, asserted as `close` judges and entered in the validation
+/// record: within the relative tolerance, or within the absolute one where that is the wider
+/// at the reference's size (a figure near nought).
+fn agrees(
+    record: &zeff_validation::Check,
+    what: &str,
+    got: f64,
+    want: f64,
+    relative: f64,
+    absolute: f64,
+) {
+    if relative * want.abs() >= absolute {
+        record.close(what, got, want, relative, 0.0);
+    } else {
+        record.close(what, got, want, 0.0, absolute);
+    }
+}
+
 /// The generated staggered panel as `event.R` writes it beside the references.
 fn panel() -> Table {
     let path = root().join("tests/reference/data/event_panel.csv");
@@ -113,6 +131,10 @@ const RELATIVE: f64 = 1e-7;
 fn fits_agree_with_fixest() {
     let reference = json("r/event.json");
     let table = panel();
+    // Every case is on the one generated panel, which `event.R` writes beside the reference:
+    // entered in the validation record as evidence for `event`, the R² for `r_squared` too.
+    let record = zeff_validation::check("event", "r/event.json", "event_panel");
+    let fit_measure = zeff_validation::check("r_squared", "r/event.json", "event_panel");
     for (name, case) in reference["cases"].as_object().unwrap() {
         let text = case["formula"].as_str().unwrap();
         let fe = case["fe"].as_str().filter(|f| !f.is_empty());
@@ -132,54 +154,69 @@ fn fits_agree_with_fixest() {
             v.sort();
             v
         };
-        assert_eq!(
-            sorted(fit.terms.clone()),
-            strings("terms"),
-            "{name}: the terms"
+        record.same(
+            &format!("{name}: the terms"),
+            &sorted(fit.terms.clone()),
+            &strings("terms"),
         );
-        assert_eq!(
-            sorted(fit.omitted.clone()),
-            strings("omitted"),
-            "{name}: the omitted terms"
+        record.same(
+            &format!("{name}: the omitted terms"),
+            &sorted(fit.omitted.clone()),
+            &strings("omitted"),
         );
-        assert_eq!(fit.n as u64, case["nobs"].as_u64().unwrap(), "{name}: N");
-        assert_eq!(
-            fit.df_residual as u64,
-            case["df_t"].as_u64().unwrap(),
-            "{name}: df"
+        record.same(
+            &format!("{name}: N"),
+            &(fit.n as u64),
+            &case["nobs"].as_u64().unwrap(),
+        );
+        record.same(
+            &format!("{name}: df"),
+            &(fit.df_residual as u64),
+            &case["df_t"].as_u64().unwrap(),
         );
         let columns = case["columns"].as_object().unwrap();
         for (i, term) in fit.terms.iter().enumerate() {
             let r = &columns[term];
-            let check = |what: &str, zeff: f64, key: &str| {
-                let r_value = number(&r[key]);
-                assert!(
-                    close(zeff, r_value, RELATIVE, 1e-12),
-                    "{name}: {term} {what}: Zeff {zeff:e}, fixest {r_value:e}"
+            let check = |what: &str, zeff: f64, key: &str, relative: f64| {
+                agrees(
+                    &record,
+                    &format!("{name}: {what} of {term}"),
+                    zeff,
+                    number(&r[key]),
+                    relative,
+                    1e-12,
                 );
             };
-            check("estimate", fit.estimates[i], "estimate");
-            check("std.error", fit.std_errors[i], "std_error");
-            check("t value", fit.statistics[i], "t_value");
-            check("ci lower", fit.intervals[i].0, "ci_lower");
-            check("ci upper", fit.intervals[i].1, "ci_upper");
-            assert!(
-                close(fit.p_values[i], number(&r["p_value"]), 1e-6, 1e-12),
-                "{name}: {term} p value"
-            );
+            check("estimate", fit.estimates[i], "estimate", RELATIVE);
+            check("std.error", fit.std_errors[i], "std_error", RELATIVE);
+            check("t value", fit.statistics[i], "t_value", RELATIVE);
+            check("ci lower", fit.intervals[i].0, "ci_lower", RELATIVE);
+            check("ci upper", fit.intervals[i].1, "ci_upper", RELATIVE);
+            check("p value", fit.p_values[i], "p_value", 1e-6);
         }
         let r2 = number(&case["r_squared"]);
-        assert!(
-            close(fit.r_squared.unwrap(), r2, RELATIVE, 1e-12),
-            "{name}: R² {} vs {r2}",
-            fit.r_squared.unwrap()
-        );
+        for check in [&record, &fit_measure] {
+            agrees(
+                check,
+                &format!("{name}: R²"),
+                fit.r_squared.unwrap(),
+                r2,
+                RELATIVE,
+                1e-12,
+            );
+        }
         if fe.is_some() {
             let wr2 = number(&case["within_r_squared"]);
-            assert!(
-                close(fit.r_squared_within.unwrap(), wr2, RELATIVE, 1e-12),
-                "{name}: R² within"
-            );
+            for check in [&record, &fit_measure] {
+                agrees(
+                    check,
+                    &format!("{name}: R² within"),
+                    fit.r_squared_within.unwrap(),
+                    wr2,
+                    RELATIVE,
+                    1e-12,
+                );
+            }
         }
     }
 }

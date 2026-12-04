@@ -103,8 +103,12 @@ fn the_factors_agree_with_lm() {
     let text = std::fs::read_to_string(root().join("tests/reference/r/vif.json")).unwrap();
     let reference: Json = serde_json::from_str(&text).unwrap();
     for case in reference["cases"].as_array().unwrap() {
-        let table = table_of(case["data"].as_str().unwrap());
-        let fit = fit_of(&table, case["formula"].as_str().unwrap());
+        let data = case["data"].as_str().unwrap();
+        let table = table_of(data);
+        // Entered in the validation record as evidence for `vif` on the case's data.
+        let record = zeff_validation::check("vif", "r/vif.json", data);
+        let text = case["formula"].as_str().unwrap();
+        let fit = fit_of(&table, text);
         let found = vifs(&fit);
         let expected: Vec<(String, f64)> = case["factors"]
             .as_array()
@@ -117,11 +121,10 @@ fn the_factors_agree_with_lm() {
                 )
             })
             .collect();
-        assert_eq!(
-            found.len(),
-            expected.len(),
-            "{}: {found:?}",
-            case["formula"]
+        record.same(
+            &format!("{text}: the number of factors"),
+            &found.len(),
+            &expected.len(),
         );
         for (term, value) in &found {
             let name = r_name(term);
@@ -131,11 +134,7 @@ fn the_factors_agree_with_lm() {
                 .unwrap_or_else(|| {
                     panic!("{}: no R column {name} among {expected:?}", case["formula"])
                 });
-            assert!(
-                (value - r).abs() <= 1e-10 * r.abs(),
-                "{} / {term}: {value} against R's {r}",
-                case["formula"]
-            );
+            record.close(&format!("{text}: factor of {term}"), *value, *r, 1e-10, 0.0);
         }
     }
 }
@@ -164,6 +163,11 @@ fn one_regressor_and_an_orthogonal_one_have_factor_one() {
     let factors = vifs(&fit_of(&t, "y ~ x"));
     assert_eq!(factors.len(), 1);
     assert!((factors[0].1 - 1.0).abs() <= 1e-10, "{factors:?}");
+    let edges = zeff_validation::check("vif", "r/vif.json", "edge cases");
+    edges.edge(
+        "a fit with one regressor beside the intercept",
+        "one factor, 1 within 1e-10",
+    );
     // z sums to zero and Σxz = 1 − 2 − 3 + 4 = 0, so z is orthogonal to x and to the intercept.
     let t = table(vec![
         ("y", floats(&[3.0, 5.0, 8.0, 9.0])),
@@ -174,6 +178,10 @@ fn one_regressor_and_an_orthogonal_one_have_factor_one() {
     for (term, value) in &factors {
         assert!((value - 1.0).abs() <= 1e-10, "{term}: {value}");
     }
+    edges.edge(
+        "two regressors orthogonal to each other and to the intercept",
+        "each factor is 1 within 1e-10",
+    );
 }
 
 proptest! {

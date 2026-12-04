@@ -18,6 +18,7 @@ zeff-kernels.workspace = true
 zeff-numeric.workspace = true
 
 [dev-dependencies]
+zeff-validation.workspace = true
 zeff-columns.workspace = true
 zeff-datasets.workspace = true
 zeff-dist.workspace = true

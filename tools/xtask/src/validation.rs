@@ -32,6 +32,9 @@ pub struct Line {
     pub dataset: String,
     pub what: String,
     pub kind: Kind,
+    /// How many comparisons the line stands for: one, or the number a test gives for a run
+    /// of comparisons it made and asserted without a line for each.
+    pub count: usize,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -195,7 +198,16 @@ pub fn parse_line(text: &str) -> Result<Line, String> {
         },
         other => return Err(format!("a line of kind `{other}`: {text}")),
     };
+    let count = match &json["count"] {
+        Json::Null => 1,
+        given => given
+            .as_u64()
+            .filter(|n| *n > 0)
+            .ok_or_else(|| format!("a count that is no number above nought: {text}"))?
+            as usize,
+    };
     Ok(Line {
+        count,
         function: field("function")?,
         reference: field("reference")?,
         dataset: field("dataset")?,
@@ -340,7 +352,7 @@ pub fn build(
                 software: program,
                 packages,
                 datasets: datasets.into_iter().map(str::to_string).collect(),
-                cases: compared.len(),
+                cases: compared.iter().map(|l| l.count).sum(),
                 largest,
             });
         }
@@ -495,6 +507,19 @@ fn measured(root: &Path) -> Result<Vec<Entry>, Vec<String>> {
                 Vec::new(),
             ));
         }
+        if reference == zeff_validation::BY_HAND {
+            return Ok((
+                "the definition, worked by hand on the graphs of the textbooks".to_string(),
+                Vec::new(),
+            ));
+        }
+        // A function its definition fixes, held to a second algorithm that tries every case.
+        if reference == zeff_validation::DEFINITION {
+            return Ok((
+                "the definition, by a second algorithm that tries every case".to_string(),
+                Vec::new(),
+            ));
+        }
         let path = root.join("tests/reference").join(reference);
         let text = std::fs::read_to_string(&path).map_err(|e| e.to_string())?;
         software_of(&text)
@@ -598,6 +623,7 @@ mod tests {
             dataset: dataset.to_string(),
             what: "p".to_string(),
             kind,
+            count: 1,
         }
     }
 
@@ -623,6 +649,7 @@ mod tests {
                 dataset: "wages".to_string(),
                 what: "mean of wage".to_string(),
                 kind: Kind::Close(3.25e-13),
+                count: 1,
             }
         );
         let edge = r#"{"function": "mean", "reference": "descriptive.json", "dataset": "all_na.csv", "kind": "edge", "what": "every value missing", "outcome": "NA"}"#;
@@ -638,6 +665,10 @@ mod tests {
         );
         let same = r#"{"function": "n", "reference": "r/a.json", "dataset": "d", "kind": "same", "what": "rows"}"#;
         assert_eq!(parse_line(same).unwrap().kind, Kind::Same);
+        // A run of comparisons in one line, as `agreed` writes it.
+        let many = r#"{"function": "dag", "reference": "definition", "dataset": "d", "kind": "same", "what": "q", "count": 24000}"#;
+        assert_eq!(parse_line(many).unwrap().count, 24000);
+        assert!(parse_line(&many.replace("24000", "0")).is_err());
         assert!(parse_line(r#"{"function": "n", "kind": "other"}"#).is_err());
         assert!(parse_line("not json").is_err());
         // The recorder's own words, written and read back.

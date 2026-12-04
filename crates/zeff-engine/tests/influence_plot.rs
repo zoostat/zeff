@@ -144,23 +144,47 @@ fn numbers(value: &Json) -> Vec<f64> {
     value.as_array().unwrap().iter().map(number).collect()
 }
 
-/// `got` within a relative `tolerance` of `wanted`, and how far it is.
-fn close(got: f64, wanted: f64, tolerance: f64, what: &str) -> f64 {
+/// The reference of this file: R's `hatvalues`, `rstudent` and `cooks.distance`, and the
+/// rows `car::influencePlot` names.
+const REFERENCE: &str = "r/influence_plot.json";
+
+/// The data a case of the reference is on, as the validation record names it: the shipped
+/// frame, and how many of its first rows where the case takes a part of it.
+fn data_of(case: &Json) -> String {
+    let frame = case["frame"].as_str().unwrap();
+    match case["first_rows"].as_u64().unwrap() {
+        0 => frame.to_string(),
+        first => format!("{frame}, first {first} rows"),
+    }
+}
+
+/// `got` within a relative `tolerance` of `wanted`, or within 1e-13 of it, and how far it
+/// is; the comparison is entered in the validation record under `check`.
+fn close(check: &zeff_validation::Check, got: f64, wanted: f64, tolerance: f64, what: &str) -> f64 {
     let far = (got - wanted).abs() / wanted.abs().max(1e-300);
-    assert!(
-        far <= tolerance || (got - wanted).abs() <= 1e-13,
-        "{what}: {got} against R's {wanted}, a relative {far:e}"
-    );
+    if far <= tolerance {
+        check.close(what, got, wanted, tolerance, 0.0);
+    } else {
+        check.close(what, got, wanted, 0.0, 1e-13);
+    }
     far
 }
 
-fn all_close(got: &[f64], at: &[usize], wanted: &Json, tolerance: f64, what: &str) -> f64 {
+fn all_close(
+    check: &zeff_validation::Check,
+    got: &[f64],
+    at: &[usize],
+    wanted: &Json,
+    tolerance: f64,
+    what: &str,
+) -> f64 {
     let wanted = numbers(wanted);
     assert_eq!(at.len(), wanted.len(), "{what}");
     at.iter()
         .zip(&wanted)
         .map(|(row, w)| {
             close(
+                check,
                 got[*row],
                 *w,
                 tolerance,
@@ -214,22 +238,37 @@ fn the_influence_of_every_row_agrees_with_r_and_the_plot_draws_it() {
     for (kind, cases) in reference["cases"].as_object().unwrap() {
         for (name, case) in cases.as_object().unwrap() {
             let what = format!("{kind}, {name}");
+            // Entered in the validation record as evidence for `influence_plot` on the
+            // case's data.
+            let check = &zeff_validation::check("influence_plot", REFERENCE, &data_of(case));
             let fit = fitted(case);
             let found = influence_of(&fit).unwrap();
             // The observations and the parameters, and with them the two leverages marked.
-            assert_eq!(
-                found.observations,
-                case["n"].as_u64().unwrap() as f64,
-                "{what}"
+            check.same(
+                &format!("{what}: observations"),
+                &found.observations,
+                &(case["n"].as_u64().unwrap() as f64),
             );
-            assert_eq!(
-                found.parameters,
-                case["k"].as_u64().unwrap() as f64,
-                "{what}"
+            check.same(
+                &format!("{what}: parameters"),
+                &found.parameters,
+                &(case["k"].as_u64().unwrap() as f64),
             );
             let (twice, thrice) = found.cutoffs();
-            worst = worst.max(close(twice, number(&case["low_cutoff"]), 1e-12, &what));
-            worst = worst.max(close(thrice, number(&case["high_cutoff"]), 1e-12, &what));
+            worst = worst.max(close(
+                check,
+                twice,
+                number(&case["low_cutoff"]),
+                1e-12,
+                &format!("{what}: the leverage marked at twice the mean"),
+            ));
+            worst = worst.max(close(
+                check,
+                thrice,
+                number(&case["high_cutoff"]),
+                1e-12,
+                &format!("{what}: the leverage marked at three times the mean"),
+            ));
             // Row by row, at the rows R wrote.
             let all: Vec<usize> = (0..case["rows"].as_array().unwrap().len()).collect();
             for (values, key, tolerance) in [
@@ -239,7 +278,7 @@ fn the_influence_of_every_row_agrees_with_r_and_the_plot_draws_it() {
             ] {
                 let got = at_rows(&found, values, &case["rows"]);
                 let what = format!("{what}, {key}");
-                worst = worst.max(all_close(&got, &all, &case[key], tolerance, &what));
+                worst = worst.max(all_close(check, &got, &all, &case[key], tolerance, &what));
             }
             // The largest of each.
             let largest = |values: &[f64]| values.iter().fold(0.0f64, |m, v| m.max(v.abs()));
@@ -248,7 +287,13 @@ fn the_influence_of_every_row_agrees_with_r_and_the_plot_draws_it() {
                 (&found.studentized, "largest_studentized"),
                 (&found.cooks, "largest_cooks"),
             ] {
-                worst = worst.max(close(largest(values), number(&case[key]), 1e-7, &what));
+                worst = worst.max(close(
+                    check,
+                    largest(values),
+                    number(&case[key]),
+                    1e-7,
+                    &format!("{what}, {key}"),
+                ));
             }
             // The rows named: those of car's rule, as rows of the frame counted from one.
             let named: Vec<u64> = found
@@ -263,7 +308,7 @@ fn the_influence_of_every_row_agrees_with_r_and_the_plot_draws_it() {
                     .iter()
                     .map(|row| row.as_u64().unwrap())
                     .collect();
-                assert_eq!(named, wanted, "{what}: the rows named");
+                check.same(&format!("{what}: the rows named"), &named, &wanted);
             }
             // The plot draws those numbers: the lines to judge by, the points, the names. An
             // upright line is drawn where a leverage reaches it.
@@ -389,6 +434,10 @@ fn a_row_of_leverage_one_is_left_out() {
         .find(|l| l.mark == Mark::Points)
         .unwrap();
     assert_eq!(points.x.len(), 9);
+    zeff_validation::check("influence_plot", REFERENCE, "edge cases").edge(
+        "ten rows of which the last has leverage one (alone at one in an indicator)",
+        "that row is left out: the other nine have a point",
+    );
 }
 
 #[test]
@@ -412,6 +461,12 @@ fn every_refusal_says_what_to_write() {
         all.push_str(&format!("> {script}{}\n", outcome.output.stderr));
     }
     insta::assert_snapshot!("influence_plot_refusals", all);
+    // The boundaries among these, entered in the validation record as refused: the words of
+    // each refusal are those the snapshot holds.
+    let edges = zeff_validation::check("influence_plot", REFERENCE, "edge cases");
+    for boundary in [scripts[3], scripts[4]] {
+        edges.edge(boundary.trim(), "refused");
+    }
 }
 
 #[test]

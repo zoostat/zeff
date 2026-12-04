@@ -121,9 +121,14 @@ fn number(value: &Json) -> f64 {
     text(value).parse().unwrap()
 }
 
+/// Two figures of the engine against each other: asserted, and no part of the validation
+/// record.
 fn close(a: f64, b: f64, relative: f64, absolute: f64) -> bool {
     (a - b).abs() <= relative * a.abs().max(b.abs()) + absolute
 }
+
+/// The reference file of the effects of a binary model.
+const REFERENCE: &str = "r/margins_binary.json";
 
 #[test]
 fn the_effects_on_the_probability_agree_with_r() {
@@ -132,6 +137,10 @@ fn the_effects_on_the_probability_agree_with_r() {
     let wages = zeff_datasets::table("wages").expect("the shipped wages");
     let cases = reference["cases"].as_object().unwrap();
     assert_eq!(cases.len(), 15);
+    // Every case of the file is on the shipped wages. The effects are entered under `margins`;
+    // the count of the rows the fit used is the fit's own, and entered under `glm`.
+    let record = zeff_validation::check("margins", REFERENCE, "wages");
+    let of_the_fit = zeff_validation::check("glm", REFERENCE, "wages");
     for (key, case) in cases {
         let cluster = text(&case["cluster"]);
         let weights = text(&case["weights"]);
@@ -147,7 +156,11 @@ fn the_effects_on_the_probability_agree_with_r() {
             weight_type: (!weights.is_empty()).then_some(text(&case["weight_type"])),
         };
         let fit = fit(&wages, text(&case["formula"]), text(&case["link"]), &with);
-        assert_eq!(fit.n as u64, case["nobs"].as_u64().unwrap(), "{key}: N");
+        of_the_fit.same(
+            &format!("{key}: N"),
+            &(fit.n as u64),
+            &case["nobs"].as_u64().unwrap(),
+        );
         let vars: Vec<&str> = case["vars"].as_array().unwrap().iter().map(text).collect();
         // The values of `at:`: a level as text, a number as R wrote it; first the variables
         // given several values, each as a list, then those held at one.
@@ -177,7 +190,11 @@ fn the_effects_on_the_probability_agree_with_r() {
             text(&case["type"]),
         );
         let rows = case["rows"].as_array().unwrap();
-        assert_eq!(result.terms.len(), rows.len(), "{key}: the rows");
+        record.same(
+            &format!("{key}: the rows"),
+            &result.terms.len(),
+            &rows.len(),
+        );
         // Under the logit with an intercept the average fitted probability is the share of
         // ones among the rows used, so the average adjusted prediction is that share.
         if key == "prediction" {
@@ -191,7 +208,11 @@ fn the_effects_on_the_probability_agree_with_r() {
         }
         for (i, (row, expected)) in result.terms.iter().zip(rows).enumerate() {
             let term = text(&expected["term"]);
-            assert_eq!(row.term, term, "{key}: the name of row {i}");
+            record.same(
+                &format!("{key}: the name of row {i}"),
+                &row.term.as_str(),
+                &term,
+            );
             assert_eq!(row.statistic.name, "z", "{key}, {term}: a z table");
             assert!(
                 row.statistic.df.is_empty(),
@@ -208,23 +229,24 @@ fn the_effects_on_the_probability_agree_with_r() {
                 ("ci_upper", upper, number(&expected["ci_upper"])),
             ];
             for (what, ours, theirs) in checks {
-                assert!(
-                    close(ours, theirs, 1e-7, 1e-7 * std_error),
-                    "{key}, {term}: {what} {ours:e} against R's {theirs:e}"
+                record.close(
+                    &format!("{key}, {term}: {what}"),
+                    ours,
+                    theirs,
+                    1e-7,
+                    1e-7 * std_error,
                 );
             }
             let z = number(&expected["z_value"]);
-            assert!(
-                close(row.statistic.value, z, 1e-7, 1e-7),
-                "{key}, {term}: z {:e} against R's {z:e}",
-                row.statistic.value
+            record.close(
+                &format!("{key}, {term}: z"),
+                row.statistic.value,
+                z,
+                1e-7,
+                1e-7,
             );
             let p = number(&expected["p_value"]);
-            assert!(
-                close(row.p_value, p, 1e-5, 1e-300),
-                "{key}, {term}: p {:e} against R's {p:e}",
-                row.p_value
-            );
+            record.close(&format!("{key}, {term}: p"), row.p_value, p, 1e-5, 0.0);
         }
     }
 }

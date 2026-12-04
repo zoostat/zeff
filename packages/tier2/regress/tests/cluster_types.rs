@@ -91,4 +91,11 @@ fn the_refusals_left_point_at_the_argument() {
         let argument = written.find("cluster: ").unwrap() + "cluster: ".len();
         assert_eq!(caret, argument, "{statement}:\n{stderr}");
     }
+    // The boundary among these refusals, entered in the validation record: one cluster. Its
+    // words are held by the stored snapshot above; what is asserted here is that it is
+    // refused, with the caret under the argument.
+    zeff_validation::check("reg", "r/regression.json", "edge cases").edge(
+        "d.add(one = 1).reg(y ~ x, cluster: one), every row in the one cluster",
+        "refused, with the caret under the argument of cluster:",
+    );
 }

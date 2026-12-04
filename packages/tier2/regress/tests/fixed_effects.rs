@@ -153,6 +153,27 @@ fn close(a: f64, b: f64, relative: f64, absolute: f64) -> bool {
         || (a - b).abs() <= absolute
 }
 
+/// The reference of this file: fixest's `feols`, and R's `lm` for the leverages.
+const REFERENCE: &str = "r/fixed_effects.json";
+
+/// A comparison with the reference, asserted as `close` judges and entered in the validation
+/// record: within the relative tolerance, or within the absolute one where that is the wider
+/// at the reference's size (a figure near nought).
+fn agrees(
+    record: &zeff_validation::Check,
+    what: &str,
+    got: f64,
+    want: f64,
+    relative: f64,
+    absolute: f64,
+) {
+    if relative * want.abs() >= absolute {
+        record.close(what, got, want, relative, 0.0);
+    } else {
+        record.close(what, got, want, 0.0, absolute);
+    }
+}
+
 /// Wooldridge's panel as `fixed_effects.R` writes it beside the references: the same rows fixest
 /// fitted.
 fn reference_data(file: &str) -> Table {
@@ -180,9 +201,14 @@ const RELATIVE: f64 = 1e-7;
 
 #[test]
 fn fits_agree_with_fixest() {
-    let reference = json("r/fixed_effects.json");
+    let reference = json(REFERENCE);
     for (name, case) in reference["cases"].as_object().unwrap() {
-        let table = table_of(case["data"].as_str().unwrap());
+        let data = case["data"].as_str().unwrap();
+        let table = table_of(data);
+        // Every comparison of the case is entered in the validation record, as evidence for
+        // `reg` on the case's data; the four R² for `r_squared` as well, and the predictions
+        // for `predict`.
+        let record = zeff_validation::check("reg", REFERENCE, data);
         let text = case["formula"].as_str().unwrap();
         let non_empty = |key: &str| {
             let v = case[key].as_str().unwrap_or("");
@@ -215,21 +241,25 @@ fn fits_agree_with_fixest() {
             v.sort();
             v
         };
-        assert_eq!(
-            sorted(fit.terms.clone()),
-            strings("terms"),
-            "{name}: the terms"
+        record.same(
+            &format!("{name}: the terms"),
+            &sorted(fit.terms.clone()),
+            &strings("terms"),
         );
-        assert_eq!(
-            sorted(fit.omitted.clone()),
-            strings("omitted"),
-            "{name}: the omitted terms"
+        record.same(
+            &format!("{name}: the omitted terms"),
+            &sorted(fit.omitted.clone()),
+            &strings("omitted"),
         );
-        assert_eq!(fit.n as u64, case["nobs"].as_u64().unwrap(), "{name}: N");
-        assert_eq!(
-            fit.singletons as u64,
-            case["singletons"].as_u64().unwrap(),
-            "{name}: singletons"
+        record.same(
+            &format!("{name}: N"),
+            &(fit.n as u64),
+            &case["nobs"].as_u64().unwrap(),
+        );
+        record.same(
+            &format!("{name}: singletons"),
+            &(fit.singletons as u64),
+            &case["singletons"].as_u64().unwrap(),
         );
         let sizes: Vec<u64> = fit.effects.iter().map(|e| e.keys.len() as u64).collect();
         let expected_sizes: Vec<u64> = case["fixef_sizes"]
@@ -238,31 +268,38 @@ fn fits_agree_with_fixest() {
             .iter()
             .map(|v| v.as_u64().unwrap())
             .collect();
-        assert_eq!(sizes, expected_sizes, "{name}: the levels of each effect");
-        assert_eq!(
-            fit.df_residual as u64,
-            case["df_t"].as_u64().unwrap(),
-            "{name}: the t table's df"
+        record.same(
+            &format!("{name}: the levels of each effect"),
+            &sizes,
+            &expected_sizes,
+        );
+        record.same(
+            &format!("{name}: the t table's df"),
+            &(fit.df_residual as u64),
+            &case["df_t"].as_u64().unwrap(),
         );
         // The residual degrees of freedom of the fit measures count every effect; under
         // `cluster:` fixest's residual df leaves the nested effects out, which the standard
         // errors test below through the small-sample adjustment.
         if options.cluster.is_none() {
             let df_residual = fit.n - fit.terms.len() - fit.absorbed_parameters;
-            assert_eq!(
-                df_residual as u64,
-                case["df_residual"].as_u64().unwrap(),
-                "{name}: residual df"
+            record.same(
+                &format!("{name}: residual df"),
+                &(df_residual as u64),
+                &case["df_residual"].as_u64().unwrap(),
             );
         }
         let columns = case["columns"].as_object().unwrap();
         for (i, term) in fit.terms.iter().enumerate() {
             let r = &columns[term];
             let check = |what: &str, zeff: f64, key: &str, relative: f64, absolute: f64| {
-                let r_value = number(&r[key]);
-                assert!(
-                    close(zeff, r_value, relative, absolute),
-                    "{name}: {term} {what}: Zeff {zeff:e}, fixest {r_value:e}"
+                agrees(
+                    &record,
+                    &format!("{name}: {what} of {term}"),
+                    zeff,
+                    number(&r[key]),
+                    relative,
+                    absolute,
                 );
             };
             check("estimate", fit.estimates[i], "estimate", RELATIVE, 1e-12);
@@ -273,25 +310,40 @@ fn fits_agree_with_fixest() {
             check("ci upper", fit.intervals[i].1, "ci_upper", RELATIVE, 1e-12);
         }
         let measure = |what: &str, zeff: Option<f64>, key: &str| {
-            let r_value = number(&case[key]);
-            let zeff = zeff.unwrap_or(f64::NAN);
-            assert!(
-                close(zeff, r_value, RELATIVE, 1e-12),
-                "{name}: {what}: Zeff {zeff:e}, fixest {r_value:e}"
+            agrees(
+                &record,
+                &format!("{name}: {what}"),
+                zeff.unwrap_or(f64::NAN),
+                number(&case[key]),
+                RELATIVE,
+                1e-12,
             );
         };
-        measure("R² overall", fit.r_squared, "r_squared");
-        measure(
-            "adjusted R² overall",
-            fit.adjusted_r_squared,
-            "adj_r_squared",
-        );
-        measure("R² within", fit.r_squared_within, "within_r_squared");
-        measure(
-            "adjusted R² within",
-            fit.adjusted_r_squared_within,
-            "adj_within_r_squared",
-        );
+        let fit_measure = zeff_validation::check("r_squared", REFERENCE, data);
+        for (what, zeff, key) in [
+            ("R² overall", fit.r_squared, "r_squared"),
+            (
+                "adjusted R² overall",
+                fit.adjusted_r_squared,
+                "adj_r_squared",
+            ),
+            ("R² within", fit.r_squared_within, "within_r_squared"),
+            (
+                "adjusted R² within",
+                fit.adjusted_r_squared_within,
+                "adj_within_r_squared",
+            ),
+        ] {
+            measure(what, zeff, key);
+            agrees(
+                &fit_measure,
+                &format!("{name}: {what}"),
+                zeff.unwrap_or(f64::NAN),
+                number(&case[key]),
+                RELATIVE,
+                1e-12,
+            );
+        }
         // The weighted residual sum of squares is in the data's units in fixest and in the
         // scaled weights' here; without weights they agree.
         if options.weights.is_none() {
@@ -320,34 +372,52 @@ fn fits_agree_with_fixest() {
                 number(&case["fitted_20"][j]),
                 number(&case["residuals_20"][j]),
             );
-            assert!(
-                close(fit.fitted[i], fitted, RELATIVE, 1e-7),
-                "{name}: fitted of row {row}: Zeff {} fixest {fitted}",
-                fit.fitted[i]
+            agrees(
+                &record,
+                &format!("{name}: fitted value of row {}", row + 1),
+                fit.fitted[i],
+                fitted,
+                RELATIVE,
+                1e-7,
             );
-            assert!(
-                close(fit.residuals[i], residual, RELATIVE, 1e-7),
-                "{name}: residual of row {row}: Zeff {} fixest {residual}",
-                fit.residuals[i]
-            );
+            // A residual is the outcome less the fitted value and carries the fitted value's
+            // error at the outcome's scale. One too near nought to agree relatively is asserted
+            // at that scale, as before, and left out of the record, where its relative
+            // deviation would measure how near nought the residual is and not the engine.
+            if (fit.residuals[i] - residual).abs() <= RELATIVE * residual.abs() {
+                record.close(
+                    &format!("{name}: residual of row {}", row + 1),
+                    fit.residuals[i],
+                    residual,
+                    RELATIVE,
+                    0.0,
+                );
+            } else {
+                assert!(
+                    (fit.residuals[i] - residual).abs() <= 1e-7,
+                    "{name}: residual of row {row}: Zeff {} fixest {residual}",
+                    fit.residuals[i]
+                );
+            }
         }
         // `predict` on the first ten rows of the data, the effects' part included, `NA` where a
         // row has `NA` in a model variable.
         let head = head_of(&table, 10);
         let (predicted, _) = predict_with(&fit, &head).unwrap_or_else(|e| panic!("{name}: {e}"));
+        let method = zeff_validation::check("predict", REFERENCE, data);
         for (j, value) in predicted.iter().enumerate() {
             let expected = number(&case["predict_10"][j]);
-            match value {
-                Some(v) => assert!(
-                    close(*v, expected, RELATIVE, 1e-7),
-                    "{name}: prediction of row {}: Zeff {v} fixest {expected}",
-                    j + 1
-                ),
-                None => assert!(
-                    expected.is_nan(),
-                    "{name}: prediction of row {} is NA, fixest {expected}",
-                    j + 1
-                ),
+            // An `NA` stands as a missing value, which agrees with fixest's `NA` alone.
+            let value = value.unwrap_or(f64::NAN);
+            for check in [&record, &method] {
+                agrees(
+                    check,
+                    &format!("{name}: prediction of row {}", j + 1),
+                    value,
+                    expected,
+                    RELATIVE,
+                    1e-7,
+                );
             }
         }
     }
@@ -465,6 +535,15 @@ fn effects_that_leave_no_residual_freedom_are_refused() {
             "{call}:\n{out}"
         );
         assert!(!out.contains("Z9001"), "{call}:\n{out}");
+        let (function, reference) = if call.starts_with("d.ivreg") {
+            ("ivreg", "r/iv.json")
+        } else {
+            ("reg", REFERENCE)
+        };
+        zeff_validation::check(function, reference, "edge cases").edge(
+            &format!("{call}, on six rows in three groups of g"),
+            "refused, Z0802: no residual degrees of freedom: 6 rows, 3 regressors and 3 parameters of fe: g",
+        );
     }
     let two = printed(&format!("{frame}d.reg(y ~ x1 + x2, fe: g + h)\n"));
     assert!(
@@ -472,6 +551,11 @@ fn effects_that_leave_no_residual_freedom_are_refused() {
             "no residual degrees of freedom: 6 rows, 2 regressors and 4 parameters of fe: g + h"
         ),
         "{two}"
+    );
+    let edges = zeff_validation::check("reg", REFERENCE, "edge cases");
+    edges.edge(
+        "d.reg(y ~ x1 + x2, fe: g + h), on six rows in three groups of g and two of h",
+        "refused: no residual degrees of freedom: 6 rows, 2 regressors and 4 parameters of fe: g + h",
     );
     insta::assert_snapshot!("no_residual_freedom_with_effects", two);
     // One degree of freedom left: the fit, as R gives it.
@@ -483,6 +567,10 @@ fn effects_that_leave_no_residual_freedom_are_refused() {
         "{one}"
     );
     assert!(one.ends_with("\n1\n"), "{one}");
+    edges.edge(
+        "d.reg(y ~ x1, fe: g + h), which leaves one residual degree of freedom",
+        "fitted: 0.5 with standard error 0.288675, t 1.73205 and p 0.333333 on one degree of freedom",
+    );
 }
 
 /// The frame of the property tests: `n` rows in `groups` groups with a group effect, a regressor
@@ -740,6 +828,11 @@ fn predict_includes_the_effects() {
             && m.contains("its prediction is NA")),
         "{messages:?}"
     );
+    let edges = zeff_validation::check("predict", REFERENCE, "edge cases");
+    edges.edge(
+        "newdata with one row at a level of the fixed effect the fit never saw",
+        "NA for that row, with W0207: 1 row of newdata holds a level the fit did not see",
+    );
     // Two rows with unseen levels: the wording is plural.
     let mut g: Vec<Option<i64>> = table.column("g").unwrap().as_ints().unwrap().collect();
     g[0] = Some(99);
@@ -754,6 +847,10 @@ fn predict_includes_the_effects() {
                 && m.contains("their predictions are NA")),
         "{messages:?}"
     );
+    edges.edge(
+        "newdata with two rows at levels of the fixed effect the fit never saw",
+        "NA for both rows, with the warning in the plural: their predictions are NA",
+    );
 }
 
 /// Leverage under one absorbed effect (release 0.8.0, step 17), against R's `lm` with the
@@ -763,11 +860,15 @@ fn predict_includes_the_effects() {
 /// analytic weights.
 #[test]
 fn leverage_under_one_effect_agrees_with_the_indicators_written_out() {
-    let reference = json("r/fixed_effects.json");
+    let reference = json(REFERENCE);
     let cases = reference["leverage"].as_object().unwrap();
     assert_eq!(cases.len(), 2);
     for (name, case) in cases {
-        let table = table_of(case["data"].as_str().unwrap());
+        let data = case["data"].as_str().unwrap();
+        let table = table_of(data);
+        // The standard errors are evidence for `reg`, the measures for `influence`.
+        let record = zeff_validation::check("reg", REFERENCE, data);
+        let measures = zeff_validation::check("influence", REFERENCE, data);
         let text = case["formula"].as_str().unwrap();
         let weights = case["weights"].as_str().filter(|w| !w.is_empty());
         let numbers =
@@ -784,9 +885,12 @@ fn leverage_under_one_effect_agrees_with_the_indicators_written_out() {
             let (fit, _) =
                 fit_with(&table, text, &options).unwrap_or_else(|e| panic!("{name}: {e}"));
             for ((term, ours), theirs) in fit.terms.iter().zip(&fit.std_errors).zip(numbers(key)) {
-                assert!(
-                    close(*ours, theirs, 1e-8, 0.0),
-                    "{name}: {se} of {term}: {ours} against {theirs}"
+                record.close(
+                    &format!("{name}: {se} error of {term}"),
+                    *ours,
+                    theirs,
+                    1e-8,
+                    0.0,
                 );
             }
             kept = Some(fit);
@@ -801,20 +905,28 @@ fn leverage_under_one_effect_agrees_with_the_indicators_written_out() {
             .enumerate()
         {
             assert_eq!(fit.rows[i], i, "{name}: the panel is sorted by person");
-            assert!(
-                close(measured[i].0, *h, 1e-8, 0.0),
-                "{name}: leverage of row {i}: {} against {h}",
-                measured[i].0
+            let row = i + 1;
+            measures.close(
+                &format!("{name}: leverage of row {row}"),
+                measured[i].0,
+                *h,
+                1e-8,
+                0.0,
             );
-            assert!(
-                close(measured[i].1, cooks, 1e-7, 1e-14),
-                "{name}: Cook's distance of row {i}: {} against {cooks}",
-                measured[i].1
+            agrees(
+                &measures,
+                &format!("{name}: Cook's distance of row {row}"),
+                measured[i].1,
+                cooks,
+                1e-7,
+                1e-14,
             );
-            assert!(
-                close(measured[i].2, studentized, 1e-7, 0.0),
-                "{name}: studentized residual of row {i}: {} against {studentized}",
-                measured[i].2
+            measures.close(
+                &format!("{name}: studentized residual of row {row}"),
+                measured[i].2,
+                studentized,
+                1e-7,
+                0.0,
             );
         }
     }
@@ -889,7 +1001,7 @@ fn one_effect_by_fe_has_the_leverages_of_its_indicators() {
 /// or a category" and the second with a message that named release 0.6.0 as to come.
 #[test]
 fn a_text_variable_and_a_date_serve_as_clusters() {
-    let reference = json("r/fixed_effects.json");
+    let reference = json(REFERENCE);
     let cases = reference["identity_clusters"].as_object().unwrap();
     assert_eq!(cases.len(), 4);
     // The shipped wages with the industry as text and a date made from the year, as the R
@@ -924,25 +1036,36 @@ fn a_text_variable_and_a_date_serve_as_clusters() {
         };
         let (fit, _) = fit_with(&table, case["formula"].as_str().unwrap(), &options)
             .unwrap_or_else(|e| panic!("{name}: {e}"));
-        assert_eq!(fit.n as u64, case["n"].as_u64().unwrap(), "{name}: n");
-        let names: Vec<&str> = case["names"]
+        // The cases are on the shipped wages, with the two variables made above.
+        let record = zeff_validation::check("reg", REFERENCE, "wages");
+        let what = format!("clusters of {name}");
+        record.same(
+            &format!("{what}: N"),
+            &(fit.n as u64),
+            &case["n"].as_u64().unwrap(),
+        );
+        let names: Vec<String> = case["names"]
             .as_array()
             .unwrap()
             .iter()
-            .map(|n| n.as_str().unwrap())
+            .map(|n| n.as_str().unwrap().to_string())
             .collect();
-        assert_eq!(fit.terms, names, "{name}: terms");
+        record.same(&format!("{what}: the terms"), &fit.terms, &names);
         for (i, term) in names.iter().enumerate() {
             let (b, se) = (number(&case["coefficients"][i]), number(&case["se"][i]));
-            assert!(
-                close(fit.estimates[i], b, RELATIVE, 0.0),
-                "{name}: estimate of {term}: {} against {b}",
-                fit.estimates[i]
+            record.close(
+                &format!("{what}: estimate of {term}"),
+                fit.estimates[i],
+                b,
+                RELATIVE,
+                0.0,
             );
-            assert!(
-                close(fit.std_errors[i], se, RELATIVE, 0.0),
-                "{name}: clustered error of {term}: {} against {se}",
-                fit.std_errors[i]
+            record.close(
+                &format!("{what}: clustered error of {term}"),
+                fit.std_errors[i],
+                se,
+                RELATIVE,
+                0.0,
             );
         }
         // The same clusters by the category and by the year give the same errors to the bit:

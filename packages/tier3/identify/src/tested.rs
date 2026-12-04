@@ -421,14 +421,12 @@ pub fn on_frame(
                 },
                 graph.name(if first { s.x } else { s.y })
             )),
+            // "3 rows with every variable are too few": the count, then what is counted.
             Err(Untestable::TooFewRows) => Row::Not(format!(
-                "{} with every variable {} too few",
+                "{} {} with every variable {} too few",
                 count(kept.len() as u64),
-                if kept.len() == 1 {
-                    "row is"
-                } else {
-                    "rows are"
-                }
+                if kept.len() == 1 { "row" } else { "rows" },
+                if kept.len() == 1 { "is" } else { "are" }
             )),
         });
     }

@@ -112,6 +112,14 @@ fn every_graph_of_up_to_five_nodes_with_a_latent_node_or_none() {
         statements > 50_000 && with_given > 20_000,
         "{statements} {with_given}"
     );
+    // The validation record: the function is held to its definition, worked by the second
+    // algorithm of this test, and every question above was asserted as it was asked.
+    zeff_validation::check(
+        "implied_independencies",
+        zeff_validation::DEFINITION,
+        "every graph of up to five nodes, with a latent node or none",
+    )
+    .agreed("the statements a graph implies", statements);
 }
 
 #[test]
@@ -177,6 +185,14 @@ fn two_thousand_generated_graphs_with_common_causes_latent_and_selected_nodes() 
         statements > 4000 && none > 100 && with_selected > 400,
         "{statements} {none} {with_selected}"
     );
+    // The validation record: the function is held to its definition, worked by the second
+    // algorithm of this test, and every question above was asserted as it was asked.
+    zeff_validation::check(
+        "implied_independencies",
+        zeff_validation::DEFINITION,
+        "2,000 generated graphs with common causes, latent and selected nodes",
+    )
+    .agreed("the statements a graph implies", statements);
 }
 
 fn go(script: &str) -> (i32, String, String) {
@@ -205,6 +221,13 @@ fn the_graph_of_section_7_3_and_the_example_of_dagittys_manual() {
         printed(&format!("{TRAINING}.implied_independencies()\n")),
         "implied_independencies · 3 among 5 observed variables\n\n  variable   independent of   given\n  age        region\n  age        tenure           training\n  region     tenure           training\n\nlatent, in no statement: ability\n"
     );
+    // The validation record has no reference file of the list's own, and names the one of
+    // the package.
+    let edge = zeff_validation::check("implied_independencies", "r/partial.json", "edge cases");
+    edge.edge(
+        "a latent variable (ability, in the graph of section 7.3)",
+        "in no statement, on either side or among those given, and named under the list",
+    );
     // The example of the manual page of dagitty's `impliedConditionalIndependencies`
     // (`x -> m -> y`: its one statement is "x _||_ y | m", and none once `m` is latent).
     assert_eq!(
@@ -216,12 +239,59 @@ fn the_graph_of_section_7_3_and_the_example_of_dagittys_manual() {
         hidden.starts_with("implied_independencies · 0 among 2 observed variables\n"),
         "{hidden}"
     );
+    edge.edge(
+        "dag { x -> m -> y } with m latent",
+        "no statement: 0 among 2 observed variables",
+    );
     // The number of statements as a value.
     assert_eq!(
         printed(&format!(
             "let r = {TRAINING}.implied_independencies()\nprint(r.statistic(), r.n_obs())\n"
         )),
         "3 3\n"
+    );
+}
+
+/// What the function does at the boundaries, asserted here and entered in the validation
+/// record as edge cases (the record has no reference file of the list's own, and names the
+/// one of the package); the output and the messages in full are held by the snapshots below.
+#[test]
+fn an_undirected_edge_is_refused_and_a_graph_of_one_node_or_none_implies_nothing() {
+    let edge = zeff_validation::check("implied_independencies", "r/partial.json", "edge cases");
+    // An undirected edge is for drawing and says nothing of causes: refused, with the reason.
+    let script = "dag {\n    price -- demand\n    season -> demand\n}.implied_independencies()";
+    let phrase = "the graph has an undirected edge, `--`, so `implied_independencies` cannot say what it implies";
+    let (exit, _, stderr) = go(&format!("{script}\n"));
+    assert_eq!(exit, 1, "{stderr}");
+    assert!(
+        stderr.contains("Z0401") && stderr.contains(phrase),
+        "{stderr}"
+    );
+    edge.edge(script, &format!("refused, Z0401: {phrase}"));
+    // A graph of nothing and a graph of one node imply nothing, and say why.
+    for (script, phrase) in [
+        (
+            "dag { }.implied_independencies()",
+            "implied_independencies · 0 among 0 observed variables\nthe graph has no observed variable, so it implies no independence between two of them\n",
+        ),
+        (
+            "dag { a }.implied_independencies()",
+            "implied_independencies · 0 among 1 observed variable\nthe graph has one observed variable, so it implies no independence between two of them\n",
+        ),
+    ] {
+        assert_eq!(printed(&format!("{script}\n")), phrase);
+        edge.edge(script, phrase.lines().nth(1).unwrap());
+    }
+    // Two nodes joined by an edge: nothing separates them.
+    let script = "dag { a -> b }.implied_independencies()";
+    let out = printed(&format!("{script}\n"));
+    assert!(
+        out.starts_with("implied_independencies · 0 among 2 observed variables\nthe graph implies no independence among its observed variables"),
+        "{out}"
+    );
+    edge.edge(
+        script,
+        "no statement: every two variables are joined by an edge",
     );
 }
 

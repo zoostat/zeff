@@ -177,23 +177,48 @@ fn rows(case: &Json) -> Vec<usize> {
         .collect()
 }
 
-/// `got` within a relative `tolerance` of `wanted`, and how far it is.
-fn close(got: f64, wanted: f64, tolerance: f64, what: &str) -> f64 {
+/// The reference of this file: R's `rstandard`, `qqnorm` and the rule of `arm::binnedplot`.
+const REFERENCE: &str = "r/residual_plot.json";
+
+/// The check of a case of the reference in the validation record: `residual_plot` on the
+/// case's data, the shipped frame, and how many of its first rows where the case takes a
+/// part of it.
+fn check_of(case: &Json) -> zeff_validation::Check {
+    let frame = case["frame"].as_str().unwrap();
+    let data = match case["first_rows"].as_u64().unwrap_or(0) {
+        0 => frame.to_string(),
+        first => format!("{frame}, first {first} rows"),
+    };
+    zeff_validation::check("residual_plot", REFERENCE, &data)
+}
+
+/// `got` within a relative `tolerance` of `wanted`, or within 1e-13 of it, and how far it
+/// is; the comparison is entered in the validation record under `check`.
+fn close(check: &zeff_validation::Check, got: f64, wanted: f64, tolerance: f64, what: &str) -> f64 {
     let far = (got - wanted).abs() / wanted.abs().max(1e-300);
-    assert!(
-        far <= tolerance || (got - wanted).abs() <= 1e-13,
-        "{what}: {got} against R's {wanted}, a relative {far:e}"
-    );
+    if far <= tolerance {
+        check.close(what, got, wanted, tolerance, 0.0);
+    } else {
+        check.close(what, got, wanted, 0.0, 1e-13);
+    }
     far
 }
 
-fn all_close(got: &[f64], at: &[usize], wanted: &Json, tolerance: f64, what: &str) -> f64 {
+fn all_close(
+    check: &zeff_validation::Check,
+    got: &[f64],
+    at: &[usize],
+    wanted: &Json,
+    tolerance: f64,
+    what: &str,
+) -> f64 {
     let wanted = numbers(wanted);
     assert_eq!(at.len(), wanted.len(), "{what}");
     at.iter()
         .zip(&wanted)
         .map(|(row, w)| {
             close(
+                check,
                 got[*row],
                 *w,
                 tolerance,
@@ -207,6 +232,7 @@ fn all_close(got: &[f64], at: &[usize], wanted: &Json, tolerance: f64, what: &st
 /// positions and the sorted values at the ranks R wrote, the line through the quartiles, and
 /// the band about it.
 fn qq_agrees(
+    check: &zeff_validation::Check,
     scene: &Scene,
     standardized: &[f64],
     wanted: &Json,
@@ -237,26 +263,62 @@ fn qq_agrees(
         "{what}: the points are the standardized residuals"
     );
     let at = rows(wanted);
-    let mut far = all_close(&theoretical, &at, &wanted["theoretical"], 1e-12, what);
-    far = far.max(all_close(&sample, &at, &wanted["sample"], tolerance, what));
+    let part = |of: &str| format!("{what}: Q–Q plot, {of}");
+    let mut far = all_close(
+        check,
+        &theoretical,
+        &at,
+        &wanted["theoretical"],
+        1e-12,
+        &part("the normal quantile"),
+    );
+    far = far.max(all_close(
+        check,
+        &sample,
+        &at,
+        &wanted["sample"],
+        tolerance,
+        &part("the sorted standardized residual"),
+    ));
     // The line, from its two ends.
     assert_eq!(line.x.len(), 2, "{what}");
     let slope = (line.y[1] - line.y[0]) / (line.x[1] - line.x[0]);
     let intercept = line.y[0] - slope * line.x[0];
-    far = far.max(close(slope, number(&wanted["slope"]), tolerance, what));
     far = far.max(close(
+        check,
+        slope,
+        number(&wanted["slope"]),
+        tolerance,
+        &part("the slope of the line"),
+    ));
+    far = far.max(close(
+        check,
         intercept,
         number(&wanted["intercept"]),
         tolerance.max(1e-9),
-        what,
+        &part("the intercept of the line"),
     ));
     // The band: at the quantiles in rising order, its lower and upper limits.
     assert_eq!(
         band.x, theoretical,
         "{what}: the band stands at the quantiles"
     );
-    far = far.max(all_close(&band.low, &at, &wanted["lower"], tolerance, what));
-    far = far.max(all_close(&band.y, &at, &wanted["upper"], tolerance, what));
+    far = far.max(all_close(
+        check,
+        &band.low,
+        &at,
+        &wanted["lower"],
+        tolerance,
+        &part("the lower limit of the band"),
+    ));
+    far = far.max(all_close(
+        check,
+        &band.y,
+        &at,
+        &wanted["upper"],
+        tolerance,
+        &part("the upper limit of the band"),
+    ));
     assert_eq!(
         scene.scale("x").unwrap().title,
         "quantiles of the standard normal"
@@ -278,38 +340,57 @@ fn least_squares_agrees_with_rstandard_and_qqnorm() {
             weights.map(|w| (w, weight_type)),
         );
         let found: Parts = drawn_parts(&fit, None);
+        // Entered in the validation record as evidence for `residual_plot` on the case's data.
+        let check = &check_of(case);
+        let name = &format!("least squares, {name}");
         assert_eq!(found.copies.is_some(), weight_type == "frequency", "{name}");
-        assert_eq!(
-            found.fitted.len() as u64,
-            case["n"].as_u64().unwrap(),
-            "{name}"
+        check.same(
+            &format!("{name}: observations"),
+            &(found.fitted.len() as u64),
+            &case["n"].as_u64().unwrap(),
         );
         assert!(found.binary.is_none());
         let at = rows(case);
         let root: Vec<f64> = found.standardized.iter().map(|s| s.abs().sqrt()).collect();
-        worst = worst.max(all_close(&found.fitted, &at, &case["fitted"], 1e-10, name));
-        worst = worst.max(all_close(
-            &found.residual,
-            &at,
-            &case["residual"],
-            1e-8,
-            name,
-        ));
-        worst = worst.max(all_close(
-            &found.standardized,
-            &at,
-            &case["standardized"],
-            1e-8,
-            name,
-        ));
-        worst = worst.max(all_close(&root, &at, &case["root"], 1e-8, name));
+        for (values, key, of, tolerance) in [
+            (&found.fitted, "fitted", "fitted value", 1e-10),
+            (&found.residual, "residual", "residual", 1e-8),
+            (
+                &found.standardized,
+                "standardized",
+                "standardized residual",
+                1e-8,
+            ),
+            (&root, "root", "root of the standardized residual", 1e-8),
+        ] {
+            worst = worst.max(all_close(
+                check,
+                values,
+                &at,
+                &case[key],
+                tolerance,
+                &format!("{name}: {of}"),
+            ));
+        }
         let squares: f64 = found.standardized.iter().map(|s| s * s).sum();
         let largest = found
             .standardized
             .iter()
             .fold(0.0f64, |m, s| m.max(s.abs()));
-        worst = worst.max(close(squares, number(&case["sum_of_squares"]), 1e-10, name));
-        worst = worst.max(close(largest, number(&case["largest"]), 1e-10, name));
+        worst = worst.max(close(
+            check,
+            squares,
+            number(&case["sum_of_squares"]),
+            1e-10,
+            &format!("{name}: sum of the squared standardized residuals"),
+        ));
+        worst = worst.max(close(
+            check,
+            largest,
+            number(&case["largest"]),
+            1e-10,
+            &format!("{name}: largest standardized residual"),
+        ));
 
         // The plots draw those numbers. Residuals against fitted, with the line at nought.
         let (_, scene) = plotted(&fit, Some("fitted"), None, None);
@@ -334,6 +415,7 @@ fn least_squares_agrees_with_rstandard_and_qqnorm() {
         // The normal Q–Q plot.
         let (_, scene) = plotted(&fit, Some("qq"), None, None);
         worst = worst.max(qq_agrees(
+            check,
             &scene,
             &found.standardized,
             &case["qq"],
@@ -370,7 +452,13 @@ fn least_squares_agrees_with_rstandard_and_qqnorm() {
         );
         assert_eq!((second.x.len(), line.x.len(), band.x.len()), (n, 2, n));
         let slope = (line.y[1] - line.y[0]) / (line.x[1] - line.x[0]);
-        close(slope, number(&case["qq"]["slope"]), 1e-8, name);
+        close(
+            check,
+            slope,
+            number(&case["qq"]["slope"]),
+            1e-8,
+            &format!("{name}: the three panels, the slope of the Q–Q line"),
+        );
         // The band of the panel is that of the plot alone.
         let alone = plotted(&fit, Some("qq"), None, None).1;
         assert_eq!(
@@ -393,41 +481,70 @@ fn least_squares_agrees_with_rstandard_and_qqnorm() {
 
 /// The bins of a fit against R's.
 fn bins_agree(
+    check: &zeff_validation::Check,
     found: &[zeff_plot::residuals::Bin],
     wanted: &Json,
     tolerance: f64,
     what: &str,
 ) -> f64 {
-    assert_eq!(
-        found.len() as u64,
-        wanted["bins"].as_u64().unwrap(),
-        "{what}: the bins"
+    check.same(
+        &format!("{what}: the number of bins"),
+        &(found.len() as u64),
+        &wanted["bins"].as_u64().unwrap(),
     );
     let mut far: f64 = 0.0;
     let at: Vec<usize> = (0..found.len()).collect();
     let of = |f: fn(&zeff_plot::residuals::Bin) -> f64| found.iter().map(f).collect::<Vec<f64>>();
-    far = far.max(all_close(&of(|b| b.n), &at, &wanted["n"], 1e-9, what));
     far = far.max(all_close(
+        check,
+        &of(|b| b.n),
+        &at,
+        &wanted["n"],
+        1e-9,
+        &format!("{what}: count of the bin"),
+    ));
+    far = far.max(all_close(
+        check,
         &of(|b| b.fitted),
         &at,
         &wanted["fitted"],
         tolerance,
-        what,
+        &format!("{what}: mean fitted probability of the bin"),
     ));
     // A mean residual is a small difference of numbers near a half: held to the size of a
-    // residual, not to its own.
-    for ((bin, r), se) in found
+    // residual, not to its own. Where it also agrees relatively it is entered in the
+    // validation record; one too near nought for that is asserted at the size of a residual
+    // alone and left out, since its relative deviation would measure how near nought the
+    // mean is and not the engine.
+    for (bin_number, ((bin, r), se)) in found
         .iter()
         .zip(numbers(&wanted["residual"]))
         .zip(numbers(&wanted["two_se"]))
+        .enumerate()
     {
+        let bin_number = bin_number + 1;
         assert!(
             (bin.residual - r).abs() <= tolerance,
             "{what}: {} against {r}",
             bin.residual
         );
+        if (bin.residual - r).abs() <= tolerance * r.abs() {
+            check.close(
+                &format!("{what}: mean residual of bin {bin_number}"),
+                bin.residual,
+                r,
+                tolerance,
+                0.0,
+            );
+        }
         far = far.max((bin.residual - r).abs());
-        far = far.max(close(bin.two_se, se, tolerance, what));
+        far = far.max(close(
+            check,
+            bin.two_se,
+            se,
+            tolerance,
+            &format!("{what}: two standard errors of bin {bin_number}"),
+        ));
     }
     far
 }
@@ -453,7 +570,13 @@ fn a_binary_model_agrees_with_r_in_every_kind_of_residual_and_in_its_bins() {
         let (probability, response) = deviance.binary.clone().expect("a binary model");
         let count = deviance.count.clone();
         let total: f64 = count.iter().sum();
+        // Entered in the validation record as evidence for `residual_plot` on the case's data.
+        let check = &check_of(case);
+        let given = (!["logit", "small", "staff"].contains(&name.as_str()))
+            .then_some(case["binned"]["asked"].as_u64().unwrap() as i64);
+        let name = &format!("binary, {name}");
         close(
+            check,
             total,
             case["n"].as_u64().unwrap() as f64,
             1e-9,
@@ -462,13 +585,20 @@ fn a_binary_model_agrees_with_r_in_every_kind_of_residual_and_in_its_bins() {
         // The bins: as many as R made, each with its count, its two means and its band.
         let asked = case["binned"]["asked"].as_u64().unwrap() as usize;
         let found = binned(&probability, &response, &count, asked);
-        worst = worst.max(bins_agree(&found, &case["binned"], 1e-8, name));
+        worst = worst.max(bins_agree(check, &found, &case["binned"], 1e-8, name));
         let unique = case["binned"]["unique_ends"].as_bool().unwrap();
-        assert_eq!(found.len() == asked, unique, "{name}");
+        check.same(
+            &format!("{name}: whether every bin asked for was made"),
+            &(found.len() == asked),
+            &unique,
+        );
         // The plot draws them: the band about nought, the line, the points.
-        let given = (!["logit", "small", "staff"].contains(&name.as_str())).then_some(asked as i64);
         if given.is_none() {
-            assert_eq!(usual_bins(total), asked, "{name}: the usual number of bins");
+            check.same(
+                &format!("{name}: the usual number of bins"),
+                &usual_bins(total),
+                &asked,
+            );
         }
         let (_, scene) = plotted(&fit, Some("binned"), given, None);
         let layers = &scene.panels[0].layers;
@@ -498,18 +628,26 @@ fn a_binary_model_agrees_with_r_in_every_kind_of_residual_and_in_its_bins() {
         let shown = drawn_parts(&fit, None);
         let probability = deviance.written_out(&probability);
         let at = rows(case);
-        assert_eq!(
-            shown.fitted.len() as u64,
-            case["n"].as_u64().unwrap(),
-            "{name}"
+        check.same(
+            &format!("{name}: observations"),
+            &(shown.fitted.len() as u64),
+            &case["n"].as_u64().unwrap(),
         );
-        worst = worst.max(all_close(&shown.fitted, &at, &case["fitted"], 1e-8, name));
         worst = worst.max(all_close(
+            check,
+            &shown.fitted,
+            &at,
+            &case["fitted"],
+            1e-8,
+            &format!("{name}: linear predictor"),
+        ));
+        worst = worst.max(all_close(
+            check,
             &probability,
             &at,
             &case["probability"],
             1e-8,
-            name,
+            &format!("{name}: fitted probability"),
         ));
         for (word, kind) in [
             ("deviance", ResidualKind::Deviance),
@@ -519,7 +657,14 @@ fn a_binary_model_agrees_with_r_in_every_kind_of_residual_and_in_its_bins() {
         ] {
             let found = drawn_parts(&fit, Some(kind));
             let what = format!("{name}, {word}");
-            worst = worst.max(all_close(&found.residual, &at, &case[word], 1e-8, &what));
+            worst = worst.max(all_close(
+                check,
+                &found.residual,
+                &at,
+                &case[word],
+                1e-8,
+                &format!("{what} residual"),
+            ));
             // The plot of that kind draws it against the linear predictor.
             let (_, scene) = plotted(&fit, Some("fitted"), None, Some(word));
             let points = &scene.panels[0].layers[0];
@@ -535,15 +680,23 @@ fn a_binary_model_agrees_with_r_in_every_kind_of_residual_and_in_its_bins() {
             let key = format!("standardized_{word}");
             if case.get(&key).is_some() {
                 worst = worst.max(all_close(
+                    check,
                     &found.standardized,
                     &at,
                     &case[&key],
                     1e-8,
-                    &what,
+                    &format!("{what} residual, standardized"),
                 ));
                 let (_, scene) = plotted(&fit, Some("qq"), None, Some(word));
                 let qq = &case[format!("qq_{word}")];
-                worst = worst.max(qq_agrees(&scene, &found.standardized, qq, 1e-8, &what));
+                worst = worst.max(qq_agrees(
+                    check,
+                    &scene,
+                    &found.standardized,
+                    qq,
+                    1e-8,
+                    &what,
+                ));
             }
         }
         // Without `type:`, the deviance residuals.
@@ -588,6 +741,10 @@ fn a_row_of_leverage_one_is_left_out_of_what_it_has_no_number_for() {
     assert_eq!(marks(Some("qq")), 9);
     assert_eq!(marks(Some("scale_location")), 9);
     assert_eq!(marks(None), 9);
+    zeff_validation::check("residual_plot", REFERENCE, "edge cases").edge(
+        "ten rows of which the last has leverage one (alone at one in an indicator)",
+        "its standardized residual is missing: kind: fitted draws all ten rows, and the plots of the standardized residuals the other nine",
+    );
 }
 
 #[test]
@@ -639,6 +796,10 @@ fn a_fit_that_stands_for_too_many_observations_is_told_so() {
     )
     .unwrap_err();
     insta::assert_snapshot!("too_many_observations", refused);
+    zeff_validation::check("residual_plot", REFERENCE, "edge cases").edge(
+        "a row whose frequency weight stands for six million observations",
+        "kind: binned is drawn; the three panels, which draw each observation, are refused",
+    );
     // A weight of three is three points.
     w[3] = 3.0;
     let table = Table::new(vec![
@@ -687,6 +848,13 @@ fn every_refusal_says_what_to_write() {
         all.push_str(&format!("> {script}{}\n", outcome.output.stderr));
     }
     insta::assert_snapshot!("residual_plot_refusals", all);
+    // The boundaries among these, entered in the validation record as refused (the words of
+    // each refusal are those the snapshot holds): one bin, more bins than rows, a fit whose
+    // every residual is nought, and several fixed effects.
+    let edges = zeff_validation::check("residual_plot", REFERENCE, "edge cases");
+    for boundary in [3, 7, 8, 9, 10, 11, 12] {
+        edges.edge(scripts[boundary].trim(), "refused");
+    }
 }
 
 #[test]

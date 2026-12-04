@@ -38,6 +38,18 @@ pub const FOLDER: &str = "ZEFF_VALIDATION";
 /// engine repeats its own (Engine and Project Specification, section 13).
 pub const ITSELF: &str = "itself";
 
+/// The reference of a function whose answer its definition fixes, where no file made by
+/// another program is held: the definition itself, worked by a second algorithm written for
+/// the test that tries every case, with nothing of the engine's method in it. The functions on
+/// causal graphs are held so, on every graph of up to five nodes, while the program the
+/// specification names for them is not installed where the references are made.
+pub const DEFINITION: &str = "definition";
+
+/// The reference of answers a test holds that were worked by hand from the definition, on
+/// graphs the textbooks give: weaker than a second algorithm, since a hand can err, and said
+/// to be what it is.
+pub const BY_HAND: &str = "by hand";
+
 /// What a test checks: one function, against one reference file, on one dataset.
 #[derive(Debug, Clone)]
 pub struct Check {
@@ -139,6 +151,23 @@ impl Check {
             self.reference,
         );
         self.write("same", what, &[]);
+    }
+
+    /// Records that `count` comparisons, each of which the test has just asserted, gave the
+    /// reference's answer exactly: for a test that asks many thousands of questions, which
+    /// would otherwise write a line for each. A test that asked none has compared nothing.
+    ///
+    /// # Panics
+    /// When `count` is nought.
+    #[track_caller]
+    pub fn agreed(&self, what: &str, count: usize) {
+        assert!(
+            count > 0,
+            "{} on {}: {what}: no comparison was made",
+            self.function,
+            self.dataset
+        );
+        self.write("same", what, &[("count", count.to_string())]);
     }
 
     /// Records the outcome of an edge case, which the test has just asserted: `what` is the
@@ -297,6 +326,8 @@ mod tests {
         let check = check("mean", "descriptive.json", "wages");
         check.close("mean of wage", 27.3695, 27.3695, 1e-12, 0.0);
         check.same("rows", &18_412, &18_412);
+        check.agreed("every question", 620_000);
+        assert!(std::panic::catch_unwind(|| check.agreed("no question", 0)).is_err());
         check.on("all_na.csv").edge("every value missing", "NA");
         check.limit("far tail", 1.0 + 1e-9, 1.0, 1e-8, "a known limit");
         let failed = std::panic::catch_unwind(|| {

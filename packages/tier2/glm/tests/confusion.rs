@@ -107,6 +107,9 @@ fn number(value: &Json) -> f64 {
     text(value).parse().unwrap()
 }
 
+/// The reference file of the classification table.
+const REFERENCE: &str = "r/confusion.json";
+
 /// A count as the table prints it, read back as a number.
 fn cell(text: &str) -> f64 {
     text.replace(',', "").parse().unwrap()
@@ -132,6 +135,9 @@ fn the_table_and_its_shares_agree_with_r() {
     let wages = zeff_datasets::table("wages").expect("the shipped wages");
     let cases = reference["cases"].as_object().unwrap();
     assert_eq!(cases.len(), 7);
+    // Every case of the file is on the shipped wages; the case of new rows is fitted to its
+    // years up to 2017 and counted on the later ones.
+    let record = zeff_validation::check("confusion", REFERENCE, "wages");
     for (key, case) in cases {
         let weights = text(&case["weights"]);
         let weights = (!weights.is_empty()).then(|| (weights, text(&case["weight_type"])));
@@ -148,7 +154,11 @@ fn the_table_and_its_shares_agree_with_r() {
             let fitted = fit(&wages, text(&case["formula"]), text(&case["link"]), weights);
             confusion_of(&fitted, None, cutoff)
         };
-        assert_eq!(result.n as u64, case["n"].as_u64().unwrap(), "{key}: N");
+        record.same(
+            &format!("{key}: N"),
+            &(result.n as u64),
+            &case["n"].as_u64().unwrap(),
+        );
         // The shares, each a row of the result: exact ratios of counts without weights.
         let names = [
             ("sensitivity", "sensitivity"),
@@ -167,13 +177,21 @@ fn the_table_and_its_shares_agree_with_r() {
                 "{key}, {name}"
             );
             match text(&case[theirs]) {
-                "NA" => assert!(ours.is_nan(), "{key}: {name} is {ours}, and R has NA"),
+                "NA" => {
+                    assert!(ours.is_nan(), "{key}: {name} is {ours}, and R has NA");
+                    // Missing on both sides agrees exactly in the record.
+                    record.close(&format!("{key}: {name}"), ours, f64::NAN, 0.0, 1e-12);
+                    zeff_validation::check("confusion", REFERENCE, "edge cases").edge(
+                        &format!(
+                            "{} on wages at a cutoff of {cutoff}: a share of no row",
+                            text(&case["formula"])
+                        ),
+                        &format!("the {name} is NA, as in R"),
+                    );
+                }
                 written => {
                     let theirs: f64 = written.parse().unwrap();
-                    assert!(
-                        (ours - theirs).abs() <= 1e-12,
-                        "{key}: {name} {ours:e} against R's {theirs:e}"
-                    );
+                    record.close(&format!("{key}: {name}"), ours, theirs, 0.0, 1e-12);
                 }
             }
         }
@@ -194,8 +212,17 @@ fn the_table_and_its_shares_agree_with_r() {
         ];
         let scaled = weights.is_some_and(|(_, kind)| kind == "sampling");
         let (sum_ours, sum_theirs): (f64, f64) = (ours.iter().sum(), theirs.iter().sum());
-        for (o, t) in ours.iter().zip(&theirs) {
+        let cells = [
+            "true positive",
+            "false negative",
+            "false positive",
+            "true negative",
+        ];
+        for ((o, t), cell) in ours.iter().zip(&theirs).zip(cells) {
             if scaled {
+                // Left out of the validation record: the cells are read as printed, in whole
+                // numbers, so the difference would measure the rounding of the print and not
+                // the engine. The shares above are made of the unrounded cells.
                 assert!(
                     (o / sum_ours - t / sum_theirs).abs() <= 1e-5,
                     "{key}: a cell's share {} against R's {}",
@@ -203,7 +230,7 @@ fn the_table_and_its_shares_agree_with_r() {
                     t / sum_theirs
                 );
             } else {
-                assert_eq!(o, t, "{key}: a cell");
+                record.same(&format!("{key}: the cell {cell}"), o, t);
             }
         }
         assert_eq!(

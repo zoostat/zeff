@@ -137,5 +137,5 @@ implied_independencies · 1 statement tested on the frame
   variable   independent of   given            r   95% CI   p   p (holm)   N
   a          c                b       not tested
 
-not tested: a and c given b: 3 with every variable rows are too few
+not tested: a and c given b: 3 rows with every variable are too few
 ---

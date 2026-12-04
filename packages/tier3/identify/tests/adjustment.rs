@@ -125,6 +125,17 @@ fn every_graph_of_up_to_five_nodes_with_a_latent_node_or_none() {
         questions > 600_000 && found > 1_000_000 && none > 100_000 && several > 10_000,
         "{questions} {found} {none} {several}"
     );
+    // The validation record: the function is held to its definition, worked by the second
+    // algorithm of this test, and every question above was asserted as it was asked.
+    zeff_validation::check(
+        "adjustment_sets",
+        zeff_validation::DEFINITION,
+        "every graph of up to five nodes, with a latent node or none",
+    )
+    .agreed(
+        "the smallest adjustment sets of an exposure and an outcome",
+        questions,
+    );
 }
 
 #[test]
@@ -218,6 +229,17 @@ fn two_thousand_generated_graphs_with_common_causes_latent_and_selected_nodes() 
             && several > 500,
         "{questions} {found} {none} {with_selected} {several}"
     );
+    // The validation record: the function is held to its definition, worked by the second
+    // algorithm of this test, and every question above was asserted as it was asked.
+    zeff_validation::check(
+        "adjustment_sets",
+        zeff_validation::DEFINITION,
+        "2,000 generated graphs with common causes, latent and selected nodes",
+    )
+    .agreed(
+        "the smallest adjustment sets of an exposure and an outcome",
+        questions,
+    );
 }
 
 fn go(script: &str) -> (i32, String, String) {
@@ -250,6 +272,13 @@ fn the_two_examples_of_the_specifications_page() {
         stderr,
         "note: no adjustment set among observed variables: ability is latent and confounds training -> productivity (line 8)\n  = help: consider an instrument for training, or a front-door variable\n"
     );
+    // The validation record has no reference file of this function's own, and names the one
+    // of the package.
+    let edge = zeff_validation::check("adjustment_sets", "r/partial.json", "edge cases");
+    edge.edge(
+        "a latent common cause of the exposure and the outcome (ability, in the graph of section 7.3)",
+        "an empty list, with a note: no adjustment set among observed variables, and an instrument or a front-door variable suggested",
+    );
     // The effect of tenure: training is the one way round, and it is observed.
     assert_eq!(
         printed(&format!(
@@ -269,6 +298,7 @@ fn the_two_examples_of_the_specifications_page() {
 #[test]
 fn graphs_worked_by_hand() {
     let sets = |graph: &str, call: &str| printed(&format!("let g = {graph}\ng.{call}\n"));
+    let edge = zeff_validation::check("adjustment_sets", "r/partial.json", "edge cases");
     // A common cause is held fixed; a mediator is not, and nothing is needed without one.
     assert_eq!(
         sets(
@@ -284,6 +314,10 @@ fn graphs_worked_by_hand() {
         ),
         "{}\n"
     );
+    edge.edge(
+        "dag { x -> m -> y }.adjustment_sets(exposure: x, outcome: y, type: all)",
+        "the empty set alone: nothing is needed, and a mediator is in no set",
+    );
     // The M: the collider alone opens the path it stood on, so it is in a set only with one
     // of the two causes beside it.
     let m = "dag {\n    x -> y\n    a -> [x, m]\n    b -> [m, y]\n}";
@@ -291,6 +325,10 @@ fn graphs_worked_by_hand() {
     assert_eq!(
         sets(m, "adjustment_sets(exposure: x, outcome: y, type: all)"),
         "{}\n{ a }\n{ b }\n{ a, b }\n{ a, m }\n{ b, m }\n{ a, b, m }\n"
+    );
+    edge.edge(
+        "the M graph: a collider between two causes, one of the exposure and one of the outcome",
+        "the empty set is the minimal one, and the collider is in a set only with one of its two causes",
     );
     // Two ways to close one back door: either end of it, and both are minimal.
     assert_eq!(
@@ -311,6 +349,10 @@ fn graphs_worked_by_hand() {
         stderr.starts_with("note: no adjustment set among observed variables: the common cause of x and y is not observed and confounds x -> y"),
         "{stderr}"
     );
+    edge.edge(
+        "the front door: dag { x -> m -> y; x <-> y }, the effect of x on y",
+        "an empty list, with a note: the common cause of x and y is not observed",
+    );
     assert_eq!(
         sets(front, "adjustment_sets(exposure: m, outcome: y)"),
         "{ x }\n"
@@ -323,6 +365,48 @@ fn graphs_worked_by_hand() {
         )),
         "7 List<Vars> Vars\na, b, m\n0\n"
     );
+}
+
+/// What the function refuses at the boundaries, each with its code and its reason, asserted
+/// here and entered in the validation record as an edge case (the record has no reference
+/// file of this function's own, and names the one of the package); the messages in full are
+/// held by the snapshot below.
+#[test]
+fn the_boundaries_are_refused_with_their_reasons() {
+    let edge = zeff_validation::check("adjustment_sets", "r/partial.json", "edge cases");
+    for (script, code, phrase) in [
+        (
+            "dag {\n    price -- demand\n    season -> demand\n}.adjustment_sets(exposure: season, outcome: demand)",
+            "Z0401",
+            "the graph has an undirected edge, `--`, so `adjustment_sets` cannot say what to adjust for",
+        ),
+        (
+            "dag { a -> b -> c }.adjustment_sets(exposure: a, outcome: cc)",
+            "Z0101",
+            "no node `cc` in the graph",
+        ),
+        (
+            "dag { a -> b -> c }.adjustment_sets(exposure: a, outcome: a)",
+            "Z0401",
+            "`exposure:` and `outcome:` of `adjustment_sets` are both `a`",
+        ),
+        (
+            "dag {\n    u -> [a, b]\n    a -> b\n    latent u\n}.adjustment_sets(exposure: u, outcome: b)",
+            "Z0401",
+            "`exposure:` of `adjustment_sets` is `u`, which is latent",
+        ),
+        (
+            "dag {\n    a -> b -> s\n    selected s\n}.adjustment_sets(exposure: a, outcome: s)",
+            "Z0401",
+            "`outcome:` of `adjustment_sets` is `s`, which is one the data are selected on",
+        ),
+    ] {
+        let (exit, _, stderr) = go(&format!("{script}\n"));
+        assert_eq!(exit, 1, "{script}\n{stderr}");
+        assert!(stderr.contains(code), "{script}\n{stderr}");
+        assert!(stderr.contains(phrase), "{script}\n{stderr}");
+        edge.edge(script, &format!("refused, {code}: {phrase}"));
+    }
 }
 
 #[test]

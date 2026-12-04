@@ -173,6 +173,14 @@ fn the_verdict_on_two_thousand_generated_graphs() {
             && closing > 500,
         "{questions} {sufficient} {mediators} {opened} {left} {closing}"
     );
+    // The validation record: the function is held to its definition, worked by the second
+    // algorithm of this test, and every question above was asserted as it was asked.
+    zeff_validation::check(
+        "check",
+        zeff_validation::DEFINITION,
+        "2,000 generated graphs",
+    )
+    .agreed("the verdict on a model's adjustment", questions);
 }
 
 fn go(script: &str) -> (i32, String, String) {
@@ -214,11 +222,23 @@ fn the_example_of_section_7_3_word_for_word() {
         stdout,
         "check · m · the effect of training on productivity\nthe regressors are not a sufficient adjustment set for the effect of training on productivity\n\n  regressor   in the graph\n  training    the exposure\n  tenure      a mediator: removes part of the effect\n  age         harmless: closes no path and opens none\n  region      harmless: closes no path and opens none\n"
     );
+    // The validation record has no reference file of this function's own, and names the one
+    // of the package.
+    let edge = zeff_validation::check("check", "r/partial.json", "edge cases");
+    edge.edge(
+        "a mediator among the regressors (tenure, in the model of section 7.3)",
+        "W0510: it lies on the path training → tenure → productivity, and removes part of the effect",
+    );
+    edge.edge(
+        "a latent common cause of the exposure and the outcome (ability, in the graph of section 7.3)",
+        "W0511: no sufficient adjustment set exists, and an instrument or a front-door design is suggested",
+    );
 }
 
 #[test]
 fn the_classic_graphs_each_with_its_words() {
     // A confounder left out, and put in.
+    let edge = zeff_validation::check("check", "r/partial.json", "edge cases");
     let confounder = "dag {\n    age -> training -> productivity\n    age -> productivity\n}";
     let (stdout, stderr) = checked(confounder, "reg(productivity ~ training)", "training");
     assert!(
@@ -228,6 +248,10 @@ fn the_classic_graphs_each_with_its_words() {
     assert_eq!(
         stderr,
         "warning[W0511]: the regressors leave the back-door path training ← age → productivity open (line 6)\n  = help: { age } is a sufficient adjustment set; `adjustment_sets` lists every one\n"
+    );
+    edge.edge(
+        "an observed confounder left out of the model",
+        "W0511: the back-door path is named, and a sufficient set offered",
     );
     let (stdout, stderr) = checked(confounder, "reg(productivity ~ training + age)", "training");
     assert_eq!(stderr, "");
@@ -248,6 +272,10 @@ fn the_classic_graphs_each_with_its_words() {
     assert_eq!(
         stderr,
         "warning[W0510]: tenure lies on the path training → tenure → productivity (line 10)\n  = help: adjusting for a mediator removes part of the effect of training; drop tenure to estimate the total effect\nwarning[W0510]: offer is a descendant of tenure, which lies on the path training → tenure → productivity (line 10)\n  = help: adjusting for a descendant of a mediator removes part of the effect of training; drop offer to estimate the total effect\nwarning[W0510]: site is a descendant of the outcome productivity (line 10)\n  = help: adjusting for a consequence of the outcome distorts the effect of training; drop site\n"
+    );
+    edge.edge(
+        "a descendant of a mediator, and a descendant of the outcome, among the regressors",
+        "W0510 for each, and none for a descendant of the exposure on no causal path or for a pure cause of the outcome",
     );
     assert!(
         stdout.contains("distance    harmless: closes no path and opens none")
@@ -271,6 +299,10 @@ fn the_classic_graphs_each_with_its_words() {
         stderr,
         "warning[W0511]: adjusting for tenure opens the path training → tenure ← age → productivity (line 9)\n  = help: tenure is a collider on the path, a common effect of the variables on either side of it: drop tenure\n  = help: adjusting for nothing is sufficient: {} is an adjustment set, and `adjustment_sets` lists every one\n"
     );
+    edge.edge(
+        "a collider among the regressors, a descendant of the exposure and of a latent cause of the outcome",
+        "W0511: adjusting for it opens the path, which is named",
+    );
     // M-bias: a collider that is no descendant of the exposure. Alone it opens the path;
     // left out, or with one of its two causes beside it, nothing is wrong.
     let m = "dag {\n    training -> productivity\n    age -> [training, tenure]\n    region -> [tenure, productivity]\n}";
@@ -282,6 +314,10 @@ fn the_classic_graphs_each_with_its_words() {
     assert!(
         stdout.contains("tenure      a collider: opens a path"),
         "{stdout}"
+    );
+    edge.edge(
+        "M-bias: a collider that is no descendant of the exposure, alone among the regressors",
+        "W0511: adjusting for it opens the path through its two causes",
     );
     assert_eq!(checked(m, "reg(productivity ~ training)", "training").1, "");
     assert_eq!(
@@ -344,6 +380,10 @@ fn the_classic_graphs_each_with_its_words() {
         stderr,
         "warning[W0511]: the selection of the data on tenure opens the path training → tenure ← age → productivity (line 8)\n  = help: { age } is a sufficient adjustment set; `adjustment_sets` lists every one\n"
     );
+    edge.edge(
+        "data selected on a common effect of the exposure and of a cause of the outcome",
+        "W0511: the selection opens the path, and a regressor that closes it is offered",
+    );
     assert_eq!(
         checked(selection, "reg(productivity ~ training + age)", "training").1,
         ""
@@ -355,6 +395,14 @@ fn the_classic_graphs_each_with_its_words() {
         stderr,
         "warning[W0511]: no sufficient adjustment set exists: the common cause of training and productivity is not observed and confounds training and productivity (line 6)\n  = help: consider an instrument for training, or a front-door design\n"
     );
+    edge.edge(
+        "a common cause that is not observed, written training <-> productivity",
+        "W0511: no sufficient adjustment set exists",
+    );
+    // The validation record: each graph above is a classic of the textbooks, its verdict
+    // worked by hand from the definition and asserted word for word.
+    zeff_validation::check("check", zeff_validation::BY_HAND, "the classic graphs")
+        .agreed("the verdict on a model and its words", 15);
 }
 
 #[test]
@@ -437,11 +485,69 @@ fn every_kind_of_fit_and_what_a_fit_brings() {
         stderr,
         "note: age is declared latent in the graph, but the fit holds it: the check takes it as observed (line 7)\n"
     );
+    let edge = zeff_validation::check("check", "r/partial.json", "edge cases");
+    edge.edge(
+        "a regressor that is no node of the graph",
+        "named under the table: the check says nothing of it",
+    );
+    edge.edge(
+        "a regressor the graph declares latent",
+        "taken as observed, with a note",
+    );
     // The number of warnings as a value.
     let (exit, stdout, _) = go(&format!(
         "let g = {TRAINING}\nlet m = dataset(staff).reg(productivity ~ training + tenure + age + region)\nlet c = m.check(g, exposure: training)\nprint(c.statistic(), type_of(c))\n"
     ));
     assert_eq!((exit, stdout.as_str()), (0, "2 TestResult\n"));
+}
+
+/// What the function refuses at the boundaries, each with its code and its reason, asserted
+/// here and entered in the validation record as an edge case (the record has no reference
+/// file of this function's own, and names the one of the package); the messages in full are
+/// held by the snapshot below.
+#[test]
+fn the_boundaries_are_refused_with_their_reasons() {
+    let edge = zeff_validation::check("check", "r/partial.json", "edge cases");
+    // Each call is made on `m`, a fit of productivity on training.
+    let fit = "let m = dataset(staff).reg(productivity ~ training)\n";
+    for (script, code, phrase) in [
+        (
+            "m.check(dag {\n    training -- productivity\n}, exposure: training)",
+            "Z0401",
+            "the graph has an undirected edge, `--`, so `check` cannot say what the regressors do",
+        ),
+        (
+            "m.check(dag { training -> output }, exposure: training)",
+            "Z0101",
+            "the outcome of the fit, `productivity`, is no node of the graph",
+        ),
+        (
+            "m.check(dag { training -> productivity }, exposure: trainning)",
+            "Z0101",
+            "no node `trainning` in the graph",
+        ),
+        (
+            "m.check(dag { [age, training] -> productivity }, exposure: age)",
+            "Z0401",
+            "`age` is not a regressor of the fit",
+        ),
+        (
+            "m.check(dag {\n    training -> productivity\n    selected training\n}, exposure: training)",
+            "Z0401",
+            "`exposure:` of `check` is `training`, which is one the data are selected on",
+        ),
+        (
+            "dataset(staff).check(dag { training -> productivity }, exposure: training)",
+            "Z0401",
+            "`check` cannot be called on a Frame",
+        ),
+    ] {
+        let (exit, _, stderr) = go(&format!("{fit}{script}\n"));
+        assert_eq!(exit, 1, "{script}\n{stderr}");
+        assert!(stderr.contains(code), "{script}\n{stderr}");
+        assert!(stderr.contains(phrase), "{script}\n{stderr}");
+        edge.edge(script, &format!("refused, {code}: {phrase}"));
+    }
 }
 
 #[test]

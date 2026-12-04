@@ -22,6 +22,7 @@ zeff-stats.workspace = true
 zeff-plot.workspace = true
 
 [dev-dependencies]
+zeff-validation.workspace = true
 zeff-testkit.workspace = true
 insta = "=1.49.0"
 proptest = "=1.12.0"

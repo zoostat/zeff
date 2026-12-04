@@ -276,6 +276,24 @@ fn close(a: f64, b: f64, relative: f64, absolute: f64) -> bool {
     (a - b).abs() <= relative * a.abs().max(b.abs()) + absolute
 }
 
+/// The reference of the estimator and of its first stage: two-stage least squares written
+/// out in base R and held there to fixest.
+const REFERENCE: &str = "r/iv.json";
+
+/// The reference of the Anderson–Rubin test and its confidence set, written out in base R.
+const AR_REFERENCE: &str = "r/ar.json";
+
+/// Enters an edge case, which the test has just asserted, in the validation record under
+/// `function`: `ivreg` and `first_stage` beside `iv.json`, `ar_test` beside `ar.json`.
+fn edge(function: &str, case: &str, outcome: &str) {
+    let reference = if function == "ar_test" {
+        AR_REFERENCE
+    } else {
+        REFERENCE
+    };
+    zeff_validation::check(function, reference, "edge cases").edge(case, outcome);
+}
+
 fn floats(values: &[f64]) -> Column {
     Column::floats(values.iter().map(|v| Some(*v))).0
 }
@@ -309,7 +327,12 @@ fn fits_agree_with_r() {
     let cases = reference["cases"].as_object().unwrap();
     assert_eq!(cases.len(), 11);
     for (name, case) in cases {
-        let data = reference_data(case["data"].as_str().unwrap());
+        let data_name = case["data"].as_str().unwrap();
+        let data = reference_data(data_name);
+        // The comparisons are entered in the validation record: the structural fit as
+        // evidence for `ivreg`, the first stages for `first_stage`, on the case's data.
+        let record = zeff_validation::check("ivreg", REFERENCE, data_name);
+        let stages = zeff_validation::check("first_stage", REFERENCE, data_name);
         let weights = case["weights"].as_str().map(|w| {
             let kind = match case["weight_type"].as_str().unwrap() {
                 "analytic" => WeightKind::Analytic,
@@ -330,42 +353,51 @@ fn fits_agree_with_r() {
         };
         let (fit, _) = fit(&data, &asked).unwrap_or_else(|e| panic!("{name}: {e}"));
         let design = &fit.designs.structural;
-        // The magnitudes case holds its estimates to the others' within 1e-6 in R itself.
-        let tolerance = if name == "card_magnitudes" {
-            1e-6
-        } else {
-            1e-8
+        // The magnitudes case holds its estimates to the others' within 1e-6 in R itself: its
+        // figures are asserted at that tolerance and left out of the record, where their
+        // deviation would measure R's own solution of the badly scaled model.
+        let loose = name == "card_magnitudes";
+        let tolerance = if loose { 1e-6 } else { 1e-8 };
+        let agree = |check: &zeff_validation::Check, what: &str, got: f64, want: f64| {
+            if loose {
+                assert!(
+                    close(got, want, tolerance, 0.0),
+                    "{name}: {what}: {got} against {want}"
+                );
+            } else {
+                check.close(&format!("{name}: {what}"), got, want, tolerance, 0.0);
+            }
         };
-        assert_eq!(design.names, texts(&case["names"]), "{name}: names");
-        assert_eq!(design.n() as u64, case["n"].as_u64().unwrap(), "{name}: n");
-        assert_eq!(
-            (design.dropped + design.zero_weights) as u64,
-            case["dropped"].as_u64().unwrap(),
-            "{name}: dropped"
+        record.same(
+            &format!("{name}: names"),
+            &design.names,
+            &texts(&case["names"]),
+        );
+        record.same(
+            &format!("{name}: n"),
+            &(design.n() as u64),
+            &case["n"].as_u64().unwrap(),
+        );
+        record.same(
+            &format!("{name}: dropped"),
+            &((design.dropped + design.zero_weights) as u64),
+            &case["dropped"].as_u64().unwrap(),
         );
         assert!(fit.fitted.omitted.is_empty(), "{name}: nothing is dropped");
         let all = |ours: &[f64], theirs: &Json, what: &str| {
             let theirs = numbers(theirs);
             assert_eq!(ours.len(), theirs.len(), "{name}: {what}");
             for (i, (a, b)) in ours.iter().zip(&theirs).enumerate() {
-                assert!(
-                    close(*a, *b, tolerance, 0.0),
-                    "{name}: {what} of `{}`: {a} against {b}",
-                    design.names.get(i).map_or("", String::as_str)
-                );
+                let term = design.names.get(i).map_or("", String::as_str);
+                agree(&record, &format!("{what} of `{term}`"), *a, *b);
             }
         };
         all(&fit.fitted.estimates, &case["coefficients"], "estimate");
-        assert!(
-            close(
-                fit.fitted.residual_sum_of_squares,
-                number(&case["rss"]),
-                tolerance,
-                0.0
-            ),
-            "{name}: rss {} against {}",
+        agree(
+            &record,
+            "rss",
             fit.fitted.residual_sum_of_squares,
-            number(&case["rss"])
+            number(&case["rss"]),
         );
         for (kind, key) in [
             (Kind::Classical, "se_classical"),
@@ -389,21 +421,24 @@ fn fits_agree_with_r() {
             .iter()
             .map(|&i| fit.designs.name(fit.designs.instruments[i]).to_string())
             .collect();
-        assert_eq!(
-            instruments,
-            texts(&case["first_stage_names"]),
-            "{name}: instruments"
+        stages.same(
+            &format!("{name}: instruments"),
+            &instruments,
+            &texts(&case["first_stage_names"]),
         );
-        for (ours, theirs) in first
+        for (stage, (ours, theirs)) in first
             .coefficients
             .iter()
             .zip(case["first_stage"].as_array().unwrap())
+            .enumerate()
         {
             let theirs = numbers(theirs);
             for ((a, b), instrument) in ours.iter().zip(&theirs).zip(&instruments) {
-                assert!(
-                    close(*a, *b, tolerance, 0.0),
-                    "{name}: first stage on `{instrument}`: {a} against {b}"
+                agree(
+                    &stages,
+                    &format!("first stage {} on `{instrument}`", stage + 1),
+                    *a,
+                    *b,
                 );
             }
         }
@@ -459,20 +494,31 @@ fn fits_with_fixed_effects_agree_with_fixest() {
             fit_projected(&card, &asked).unwrap_or_else(|e| panic!("{name}: {e}"));
         let projection = projection.unwrap();
         let design = &fit.designs.structural;
+        // Entered in the validation record as evidence for `ivreg` on Card's data.
+        let record = zeff_validation::check("ivreg", REFERENCE, "card");
+        let name = &format!("with fe:, {name}");
         // The effects are projected out by an iteration to 1e-8 on each column; one effect is
         // exact in a pass.
         let tolerance = 1e-7;
-        assert_eq!(design.names, texts(&case["names"]), "{name}: names");
-        assert_eq!(design.n() as u64, case["n"].as_u64().unwrap(), "{name}: n");
-        assert_eq!(
-            projection.original.dropped as u64,
-            case["dropped"].as_u64().unwrap(),
-            "{name}: dropped"
+        record.same(
+            &format!("{name}: names"),
+            &design.names,
+            &texts(&case["names"]),
         );
-        assert_eq!(
-            projection.absorbed.singletons as u64,
-            case["singletons"].as_u64().unwrap(),
-            "{name}: singletons"
+        record.same(
+            &format!("{name}: n"),
+            &(design.n() as u64),
+            &case["n"].as_u64().unwrap(),
+        );
+        record.same(
+            &format!("{name}: dropped"),
+            &(projection.original.dropped as u64),
+            &case["dropped"].as_u64().unwrap(),
+        );
+        record.same(
+            &format!("{name}: singletons"),
+            &(projection.absorbed.singletons as u64),
+            &case["singletons"].as_u64().unwrap(),
         );
         let levels: Vec<u64> = projection
             .absorbed
@@ -486,30 +532,28 @@ fn fits_with_fixed_effects_agree_with_fixest() {
             .iter()
             .map(|v| v.as_u64().unwrap())
             .collect();
-        assert_eq!(levels, theirs, "{name}: levels");
+        record.same(&format!("{name}: levels"), &levels, &theirs);
         assert!(fit.fitted.omitted.is_empty(), "{name}: nothing is dropped");
         let all = |ours: &[f64], theirs: &Json, what: &str| {
             let theirs = numbers(theirs);
             assert_eq!(ours.len(), theirs.len(), "{name}: {what}");
             for (i, (a, b)) in ours.iter().zip(&theirs).enumerate() {
-                assert!(
-                    close(*a, *b, tolerance, 0.0),
-                    "{name}: {what} of `{}`: {a} against {b}",
-                    design.names[i]
+                record.close(
+                    &format!("{name}: {what} of `{}`", design.names[i]),
+                    *a,
+                    *b,
+                    tolerance,
+                    0.0,
                 );
             }
         };
         all(&fit.fitted.estimates, &case["coefficients"], "estimate");
-        assert!(
-            close(
-                fit.fitted.residual_sum_of_squares,
-                number(&case["rss"]),
-                tolerance,
-                0.0
-            ),
-            "{name}: rss {} against {}",
+        record.close(
+            &format!("{name}: rss"),
             fit.fitted.residual_sum_of_squares,
-            number(&case["rss"])
+            number(&case["rss"]),
+            tolerance,
+            0.0,
         );
         for (kind, key) in [(Kind::Classical, "se_classical"), (Kind::Hc1, "se_hc1")] {
             let ours = std_errors_projected(&card, &fit, Some(&projection), kind, None);
@@ -558,22 +602,26 @@ fn hc2_and_hc3_under_one_effect_agree_with_the_indicators_written_out() {
         let (fit, projection, _) =
             fit_projected(&card, &asked).unwrap_or_else(|e| panic!("{name}: {e}"));
         let design = &fit.designs.structural;
-        assert_eq!(design.names, texts(&case["names"]), "{name}: names");
-        for (a, b) in fit
-            .fitted
-            .estimates
+        // Entered in the validation record as evidence for `ivreg` on Card's data.
+        let record = zeff_validation::check("ivreg", REFERENCE, "card");
+        let name = &format!("leverage under fe:, {name}");
+        record.same(
+            &format!("{name}: names"),
+            &design.names,
+            &texts(&case["names"]),
+        );
+        for ((term, a), b) in design
+            .names
             .iter()
+            .zip(&fit.fitted.estimates)
             .zip(numbers(&case["coefficients"]))
         {
-            assert!(close(*a, b, 1e-8, 0.0), "{name}: estimate {a} against {b}");
+            record.close(&format!("{name}: estimate of `{term}`"), *a, b, 1e-8, 0.0);
         }
         for (kind, key) in [(Kind::Hc2, "se_hc2"), (Kind::Hc3, "se_hc3")] {
             let ours = std_errors_projected(&card, &fit, projection.as_ref(), kind, None);
             for ((term, a), b) in design.names.iter().zip(&ours).zip(numbers(&case[key])) {
-                assert!(
-                    close(*a, b, 1e-8, 0.0),
-                    "{name}: {key} of `{term}`: {a} against {b}"
-                );
+                record.close(&format!("{name}: {key} of `{term}`"), *a, b, 1e-8, 0.0);
             }
         }
     }
@@ -798,7 +846,10 @@ fn the_weak_instrument_statistics_agree_with_r() {
     let cases = reference["weak"].as_object().unwrap();
     assert_eq!(cases.len(), 7);
     for (name, case) in cases {
-        let data = reference_data(case["data"].as_str().unwrap());
+        let data_name = case["data"].as_str().unwrap();
+        let data = reference_data(data_name);
+        // Entered in the validation record as evidence for `first_stage` on the case's data.
+        let record = zeff_validation::check("first_stage", REFERENCE, data_name);
         let weights = case["weights"].as_str().map(|w| {
             let kind = match case["weight_type"].as_str().unwrap() {
                 "analytic" => WeightKind::Analytic,
@@ -819,21 +870,28 @@ fn the_weak_instrument_statistics_agree_with_r() {
         let all = |ours: &[Option<f64>], theirs: &Json, what: &str| {
             let theirs = numbers(theirs);
             assert_eq!(ours.len(), theirs.len(), "{name}: {what}");
-            for (a, b) in ours.iter().zip(&theirs) {
+            for (stage, (a, b)) in ours.iter().zip(&theirs).enumerate() {
                 let a = a.unwrap_or_else(|| panic!("{name}: {what} is not available"));
-                assert!(
-                    close(a, *b, tolerance, 0.0),
-                    "{name}: {what}: {a} against {b}"
-                );
+                // One figure to an instrumented regressor, numbered where there are several.
+                let what = if theirs.len() > 1 {
+                    format!("{name}: {what}, regressor {}", stage + 1)
+                } else {
+                    format!("{name}: {what}")
+                };
+                record.close(&what, a, *b, tolerance, 0.0);
             }
         };
         let classical = weak_of(&data, &asked, Kind::Classical, None);
-        assert_eq!(
-            classical.df1 as u64,
-            case["df1"].as_u64().unwrap(),
-            "{name}: df1"
+        record.same(
+            &format!("{name}: df1"),
+            &(classical.df1 as u64),
+            &case["df1"].as_u64().unwrap(),
         );
-        assert_eq!(classical.df2, number(&case["df2"]), "{name}: df2");
+        record.same(
+            &format!("{name}: df2"),
+            &classical.df2,
+            &number(&case["df2"]),
+        );
         all(&classical.f, &case["f"], "F");
         assert_eq!(
             classical.f, classical.wald,
@@ -895,10 +953,12 @@ fn the_weak_instrument_statistics_agree_with_r() {
                 (ours.degrees, "k"),
                 (ours.critical, "critical"),
             ] {
-                let b = number(&theirs[key]);
-                assert!(
-                    close(a, b, tolerance, 0.0),
-                    "{name}: effective F, {what}, {key}: {a} against {b}"
+                record.close(
+                    &format!("{name}: effective F, {what}, {key}"),
+                    a,
+                    number(&theirs[key]),
+                    tolerance,
+                    0.0,
                 );
             }
         };
@@ -947,9 +1007,14 @@ fn the_non_central_chi_square_points_agree_with_r() {
         let k = number(&point["k"]);
         let want = number(&point["critical"]);
         let got = zeff_regress::iv::noncentral_chi_square_point(k, 10.0 * k, 0.05) / k;
-        assert!(
-            close(got, want, 1e-10, 0.0),
-            "{k} degrees: {got} against {want}"
+        // The critical value of the effective F, which `first_stage` prints: entered in the
+        // validation record under it, the table of points being the data.
+        zeff_validation::check("first_stage", REFERENCE, "critical_points").close(
+            &format!("critical value of the effective F at {k} degrees"),
+            got,
+            want,
+            1e-10,
+            0.0,
         );
     }
     let one = zeff_regress::iv::noncentral_chi_square_point(1.0, 10.0, 0.05);
@@ -1189,6 +1254,11 @@ fn a_statistic_that_cannot_be_computed_is_not() {
     assert_eq!(found.f, vec![None]);
     assert_eq!(found.wald, vec![None]);
     assert_eq!(found.cragg_donald, None);
+    edge(
+        "first_stage",
+        "ten instruments, an intercept and a regressor on twelve rows: the first stage has no residual degree of freedom",
+        "no F, no Wald F and no Cragg–Donald F",
+    );
 
     let card = reference_data("card");
     let asked = model(
@@ -1203,6 +1273,11 @@ fn a_statistic_that_cannot_be_computed_is_not() {
         found.f
     );
     assert_eq!(found.cragg_donald, None);
+    edge(
+        "first_stage",
+        "first-stage residuals that are collinear (Card's schooling and experience, with age among the instruments)",
+        "each first stage has its F; no Cragg–Donald F",
+    );
 
     // Three clusters and four instruments.
     let groups: Vec<f64> = (0..12).map(|i| f64::from(i % 3)).collect();
@@ -1215,6 +1290,11 @@ fn a_statistic_that_cannot_be_computed_is_not() {
     assert!(found.f[0].is_some());
     assert!(found.cragg_donald.is_some());
     assert_eq!(found.wald, vec![None]);
+    edge(
+        "first_stage",
+        "clustered errors with three clusters and four instruments",
+        "the F and the Cragg–Donald F are given; no clustered Wald F",
+    );
 }
 
 /// Clustered errors give the coefficients a variance of rank at most the clusters less one, so
@@ -1247,10 +1327,20 @@ fn clustered_errors_cannot_test_more_instruments_than_the_clusters_less_one() {
     assert_eq!(found.kleibergen_paap, None);
     // The effective F inverts nothing and stays.
     assert!(found.effective.is_some());
+    edge(
+        "first_stage",
+        "staff: four instruments under errors clustered by its four regions",
+        "the F, the Cragg–Donald F and the effective F are given; no Wald F and no Kleibergen–Paap F",
+    );
     let test = anderson_rubin_of(&staff, &four, Kind::Cluster, Some("region"), 0.95);
     assert_eq!((test.df1, test.df2), (4, 3));
     assert_eq!(test.statistic, None);
     assert_eq!(test.set, None);
+    edge(
+        "ar_test",
+        "staff: four instruments under errors clustered by its four regions",
+        "degrees of freedom 4 and 3; no statistic and no confidence set",
+    );
 
     let three = Model {
         cluster: Some("region"),
@@ -1268,6 +1358,11 @@ fn clustered_errors_cannot_test_more_instruments_than_the_clusters_less_one() {
     assert!(close(rk, wald, 1e-9, 0.0), "{rk} against {wald}");
     let test = anderson_rubin_of(&staff, &three, Kind::Cluster, Some("region"), 0.95);
     assert!(test.statistic.is_some_and(f64::is_finite));
+    edge(
+        "ar_test",
+        "staff: three instruments under errors clustered by its four regions",
+        "the statistic is given",
+    );
 }
 
 // ----- the diagnostics of the first stage -----
@@ -1284,7 +1379,10 @@ fn the_diagnostics_of_the_first_stage_agree_with_r() {
     let cases = reference["diagnostics"].as_object().unwrap();
     assert_eq!(cases.len(), 7);
     for (name, case) in cases {
-        let data = reference_data(case["data"].as_str().unwrap());
+        let data_name = case["data"].as_str().unwrap();
+        let data = reference_data(data_name);
+        // Entered in the validation record as evidence for `first_stage` on the case's data.
+        let record = zeff_validation::check("first_stage", REFERENCE, data_name);
         let weights = case["weights"].as_str().map(|w| {
             let kind = match case["weight_type"].as_str().unwrap() {
                 "analytic" => WeightKind::Analytic,
@@ -1304,30 +1402,53 @@ fn the_diagnostics_of_the_first_stage_agree_with_r() {
         let tolerance = 1e-7;
         let near = |ours: Option<f64>, theirs: &Json, what: &str| {
             let a = ours.unwrap_or_else(|| panic!("{name}: {what} is not available"));
-            let b = number(theirs);
-            assert!(
-                close(a, b, tolerance, 0.0),
-                "{name}: {what}: {a} against {b}"
+            record.close(
+                &format!("{name}: {what}"),
+                a,
+                number(theirs),
+                tolerance,
+                0.0,
             );
         };
         let classical = diagnostics_of(&data, &asked, Kind::Classical, None);
         for (j, theirs) in case["partial"].as_array().unwrap().iter().enumerate() {
-            near(classical.partial[j], theirs, "partial R²");
-            near(classical.shea[j], &case["shea"][j], "Shea's partial R²");
+            let regressor = j + 1;
+            near(
+                classical.partial[j],
+                theirs,
+                &format!("partial R² of regressor {regressor}"),
+            );
+            near(
+                classical.shea[j],
+                &case["shea"][j],
+                &format!("Shea's partial R² of regressor {regressor}"),
+            );
         }
         let over = case["df_over"].as_u64().unwrap() as usize;
         match classical.over_identification {
             None => assert_eq!(over, 0, "{name}: just identified"),
             Some(test) => {
                 assert!(!test.hansen, "{name}: Sargan under classical errors");
-                assert_eq!(test.df, over, "{name}: degrees of freedom");
+                record.same(
+                    &format!("{name}: degrees of freedom of the over-identification test"),
+                    &test.df,
+                    &over,
+                );
                 near(test.statistic, &case["sargan"], "Sargan's statistic");
             }
         }
         let dwh = classical.endogeneity.unwrap();
         near(Some(dwh.statistic), &case["dwh"], "Durbin-Wu-Hausman F");
-        assert_eq!(dwh.df1 as u64, case["dwh_df1"].as_u64().unwrap(), "{name}");
-        assert_eq!(dwh.df2 as f64, number(&case["dwh_df2"]), "{name}");
+        record.same(
+            &format!("{name}: Durbin-Wu-Hausman df1"),
+            &(dwh.df1 as u64),
+            &case["dwh_df1"].as_u64().unwrap(),
+        );
+        record.same(
+            &format!("{name}: Durbin-Wu-Hausman df2"),
+            &(dwh.df2 as f64),
+            &number(&case["dwh_df2"]),
+        );
         let robust = diagnostics_of(&data, &asked, Kind::Hc1, None);
         assert_eq!(robust.partial, classical.partial, "{name}");
         assert_eq!(robust.shea, classical.shea, "{name}");
@@ -1378,9 +1499,19 @@ fn a_diagnostic_that_cannot_be_computed_is_not() {
     let just = diagnostics_of(&t, &model("y ~ w + x", "x", "z1"), Kind::Hc1, None);
     assert_eq!(just.over_identification, None);
     assert!(just.endogeneity.is_some() && just.partial[0].is_some());
+    edge(
+        "first_stage",
+        "a just-identified model: one instrument for one regressor",
+        "no test of over-identifying restrictions; the partial R² and the endogeneity test are given",
+    );
     let none = diagnostics_of(&t, &model("y ~ w + x", "", ""), Kind::Classical, None);
     assert_eq!(none.partial, Vec::<Option<f64>>::new());
     assert_eq!((none.over_identification, none.endogeneity), (None, None));
+    edge(
+        "first_stage",
+        "nothing instrumented",
+        "nothing to diagnose: no partial R², no over-identification test, no endogeneity test",
+    );
     let card = reference_data("card");
     let asked = model(
         "lwage ~ black + south + smsa + educ + exper",
@@ -1390,6 +1521,11 @@ fn a_diagnostic_that_cannot_be_computed_is_not() {
     let found = diagnostics_of(&card, &asked, Kind::Classical, None);
     assert_eq!(found.endogeneity.unwrap().df1, 1);
     assert_eq!(found.over_identification.unwrap().df, 1);
+    edge(
+        "first_stage",
+        "two instrumented regressors whose first-stage residuals are collinear (Card's schooling and experience, with age among the instruments)",
+        "the endogeneity test has one degree of freedom, not two, and the over-identification test one",
+    );
     // Three clusters and four instruments.
     let groups: Vec<f64> = (0..12).map(|i| f64::from(i % 3)).collect();
     let z3: Vec<f64> = (0..12u32).map(|i| f64::from((i * 7 + 3) % 13)).collect();
@@ -1403,6 +1539,11 @@ fn a_diagnostic_that_cannot_be_computed_is_not() {
     let test = found.over_identification.unwrap();
     assert!(test.hansen && test.df == 3);
     assert_eq!(test.statistic, None);
+    edge(
+        "first_stage",
+        "clustered errors with three clusters and four instruments for one regressor",
+        "Hansen's J has three degrees of freedom and no statistic",
+    );
 }
 
 /// The test of the over-identifying restrictions, the Durbin–Wu–Hausman test and the
@@ -1496,10 +1637,14 @@ fn the_anderson_rubin_sets_agree_with_r() {
     assert_eq!(cases.len(), 11);
     let mut all = String::new();
     for (name, case) in cases {
-        let mut data = reference_data(case["data"].as_str().unwrap());
+        let mut data_name = case["data"].as_str().unwrap().to_string();
+        let mut data = reference_data(&data_name);
         if name.starts_with("card_first_400") {
             data = data.take_rows(&(0..400).collect::<Vec<_>>());
+            data_name.push_str(", first 400 rows");
         }
+        // Entered in the validation record as evidence for `ar_test` on the case's data.
+        let record = zeff_validation::check("ar_test", AR_REFERENCE, &data_name);
         let weights = case["weights"].as_str().map(|w| (w, WeightKind::Analytic));
         let level = number(&case["level"]);
         for (kind_name, theirs) in case["kinds"].as_object().unwrap() {
@@ -1525,14 +1670,24 @@ fn the_anderson_rubin_sets_agree_with_r() {
                 .statistic
                 .unwrap_or_else(|| panic!("{what}: no statistic"));
             let want = number(&theirs["statistic"]);
-            assert!(
-                close(statistic, want, 1e-7, 0.0),
-                "{what}: {statistic} against {want}"
+            record.close(&format!("{what}: statistic"), statistic, want, 1e-7, 0.0);
+            record.same(
+                &format!("{what}: df1"),
+                &(found.df1 as u64),
+                &case["df1"].as_u64().unwrap(),
             );
-            assert_eq!(found.df1 as u64, case["df1"].as_u64().unwrap(), "{what}");
-            assert_eq!(found.df2 as u64, theirs["df2"].as_u64().unwrap(), "{what}");
+            record.same(
+                &format!("{what}: df2"),
+                &(found.df2 as u64),
+                &theirs["df2"].as_u64().unwrap(),
+            );
             let Some(shape) = theirs["shape"].as_str() else {
                 assert_eq!(found.set, None, "{what}: no set for several regressors");
+                edge(
+                    "ar_test",
+                    &format!("several instrumented regressors ({what})"),
+                    "the joint test alone: no confidence set",
+                );
                 all.push_str(&format!("{what}: F = {statistic:.4}, no set\n"));
                 continue;
             };
@@ -1544,7 +1699,7 @@ fn the_anderson_rubin_sets_agree_with_r() {
                 Shape::Empty => "empty",
                 Shape::Other => "other",
             };
-            assert_eq!(ours, shape, "{what}: {:?}", set.pieces);
+            record.same(&format!("{what}: the shape of the set"), ours, shape);
             let ends: Vec<f64> = set
                 .pieces
                 .iter()
@@ -1553,10 +1708,13 @@ fn the_anderson_rubin_sets_agree_with_r() {
                 .collect();
             let theirs_ends = numbers(&theirs["ends"]);
             assert_eq!(ends.len(), theirs_ends.len(), "{what}");
-            for (a, b) in ends.iter().zip(&theirs_ends) {
-                assert!(
-                    close(*a, *b, 1e-6, 0.0),
-                    "{what}: an end at {a} against {b}"
+            for (end, (a, b)) in ends.iter().zip(&theirs_ends).enumerate() {
+                record.close(
+                    &format!("{what}: end {} of the set", end + 1),
+                    *a,
+                    *b,
+                    1e-6,
+                    0.0,
                 );
             }
             all.push_str(&format!(
@@ -1597,6 +1755,11 @@ fn a_strong_instrument_gives_a_set_close_to_the_usual_interval() {
         0.95,
     );
     assert_eq!((none.statistic, none.set), (None, None));
+    edge(
+        "ar_test",
+        "nothing instrumented",
+        "no statistic and no confidence set",
+    );
 }
 
 // ----- the edge cases of the handbook -----
@@ -1655,6 +1818,11 @@ fn a_constant_instrument_is_dropped_with_a_note() {
     for (a, b) in base.fitted.estimates.iter().zip(&fit.fitted.estimates) {
         assert!(close(*a, *b, 1e-12, 0.0), "{a} against {b}");
     }
+    edge(
+        "ivreg",
+        "an instrument that does not vary, beside one that identifies the model",
+        "the instrument is dropped with a note, collinear with the regressors and instruments before it; the estimates are those without it",
+    );
 }
 
 /// An instrument that is a regressor of the formula is no excluded instrument; a copy of a
@@ -1668,6 +1836,11 @@ fn an_instrument_that_is_a_regressor_identifies_nothing() {
     assert!(same.notes.is_empty(), "{:?}", same.notes);
     assert_eq!(same.designs.excluded_instruments().len(), 1);
     assert_eq!(base.fitted.estimates, same.fitted.estimates);
+    edge(
+        "ivreg",
+        "an instrument that is a regressor of the formula, beside one that is not",
+        "it is no excluded instrument: one excluded instrument, no note, the estimates of the model without it",
+    );
     let w: Vec<f64> = t
         .column("w")
         .unwrap()
@@ -1684,6 +1857,11 @@ fn an_instrument_that_is_a_regressor_identifies_nothing() {
         ]
     );
     assert_eq!(base.fitted.estimates, copy.fitted.estimates);
+    edge(
+        "ivreg",
+        "an instrument that is a regressor's copy under another name (twice the regressor plus one)",
+        "the instrument is dropped with a note, collinear with the regressors and instruments before it; the estimates are those without it",
+    );
 }
 
 /// A row with `NA` in an instrument is dropped and counted with the instrument's name.
@@ -1707,6 +1885,11 @@ fn a_row_with_na_in_an_instrument_is_dropped_and_counted() {
         fit.designs.structural.dropped_in
     );
     assert_eq!(fit.fitted.residuals.len(), 10);
+    edge(
+        "ivreg",
+        "two of twelve rows with NA in an instrument",
+        "the rows are dropped from both designs and counted under the instrument's name: ten rows fitted",
+    );
 }
 
 /// A regressor that its instruments fit exactly is least squares: the fitted regressor is the
@@ -1745,6 +1928,11 @@ fn a_perfect_first_stage_gives_least_squares() {
     for (a, b) in pi.iter().zip([1.0, 0.0, 0.5, -0.25]) {
         assert!(close(*a, b, 1e-10, 1e-12), "{a} against {b}");
     }
+    edge(
+        "ivreg",
+        "a regressor that its instruments fit exactly (a perfect first stage)",
+        "the estimates of least squares, and the first stage's coefficients those of the exact relation",
+    );
 }
 
 /// Nothing instrumented is `reg`: the same bits as least squares on the design.
@@ -1786,6 +1974,11 @@ fn nothing_instrumented_is_least_squares_to_the_bit() {
             assert_eq!(a.to_bits(), vcov.get(i, i).sqrt().to_bits(), "{kind:?}");
         }
     }
+    edge(
+        "ivreg",
+        "nothing instrumented, on Card's data",
+        "least squares to the bit: the fit and its classical, HC1, HC2 and HC3 errors",
+    );
 }
 
 /// Every refusal and every note, as rendered.
@@ -2004,6 +2197,13 @@ fn sizes_far_from_one_pass_the_self_checks() {
                 se[2]
             );
         }
+        edge(
+            "ivreg",
+            &format!(
+                "the outcome times {sy:e}, the instrumented regressor times {sx:e} and the instruments times {sz:e}"
+            ),
+            "fitted: the estimates of the model in working units, rescaled, within 1e-9",
+        );
     }
 }
 
