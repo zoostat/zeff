@@ -3,7 +3,10 @@
 //! engine implements: its accuracy class, and for each reference file it was compared with,
 //! the program that made the file and its version, the datasets, the number of comparisons
 //! and the largest deviation; the edge cases with what the function does on each; and the
-//! gaps, which are what the entry still lacks.
+//! gaps, which are what the entry still lacks; and the references the catalogue names for it
+//! that were not run (step 46i): Stata, whose scripts are written and wait for a licence
+//! (`tests/reference/stata/`), and any package of R that no reference file of the function
+//! names. A reference that was not run is said to be so, never left blank.
 //!
 //! The record is measured, not written: the reference tests say what they compare through
 //! the recorder (`tools/zeff-validation`) and the routine of a step runs them with the
@@ -67,6 +70,8 @@ pub struct Function {
     /// `help/examples`, whose result is compared bit for bit on every target, so this is
     /// what the function has in the run on the four targets.
     pub examples: usize,
+    /// What the catalogue says R and Stata call it (the column `equivalent`).
+    pub equivalent: String,
 }
 
 /// The tolerance of an accuracy class against the reference (section 13): the relative
@@ -106,7 +111,257 @@ pub struct Entry {
     pub edges: Vec<(String, String, String)>,
     /// The stated limits: places where the function is known not to meet its class.
     pub limits: Vec<Limit>,
+    /// The references the catalogue names for the function that were not run.
+    pub not_run: Vec<NotRun>,
     pub gaps: Vec<&'static str>,
+}
+
+/// A reference the catalogue names for a function and that no comparison of the record was
+/// made with: the program (`Stata`, or a package of R), what the catalogue calls the
+/// function there, the script that is written for it where there is one, and its status,
+/// `not run`, or `nothing to compare` for a construct of the language with no value.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NotRun {
+    pub program: String,
+    pub named: String,
+    pub script: Option<String>,
+    pub status: String,
+}
+
+/// The statuses a line of `tests/reference/stata/scripts.csv` may have until the script is
+/// run; after that the line holds the version of Stata that ran it, which begins `Stata `.
+pub const NOT_RUN: &str = "not run";
+pub const NOTHING_TO_COMPARE: &str = "nothing to compare";
+/// A package of R that a reference script calls only if it finds it (`requireNamespace`): the
+/// script's own figures are then checked against the package's, on the machines that have it.
+pub const WHERE_INSTALLED: &str = "checked where it is installed";
+
+/// What a reference script does with a package of R.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Use {
+    /// It does not call it.
+    None,
+    /// It calls it where it is installed, and runs without it.
+    WhereInstalled,
+    /// It loads it: the reference was made with it.
+    Loaded,
+}
+
+/// What the text of an R script does with a package: `library(package)` loads it, whatever
+/// stands around the call; `requireNamespace("package"` calls it where it is installed; and
+/// a call written `package::name(` outside a comment needs it as loading does.
+pub fn use_of(script: &str, package: &str) -> Use {
+    let called = format!("{package}::");
+    let in_code = script.lines().any(|line| {
+        let code = line.split('#').next().unwrap_or("");
+        code.match_indices(&called).any(|(at, _)| {
+            // The package's own name, not the end of a longer one.
+            !code[..at].ends_with(|c: char| c.is_ascii_alphanumeric() || c == '.')
+        })
+    });
+    if script.contains(&format!("library({package})")) {
+        Use::Loaded
+    } else if script.contains(&format!("requireNamespace(\"{package}\"")) {
+        Use::WhereInstalled
+    } else if in_code {
+        Use::Loaded
+    } else {
+        Use::None
+    }
+}
+
+/// A line of the list of Stata scripts: the script that holds the function, none for a
+/// construct with no value, and the status.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StataLine {
+    pub script: Option<String>,
+    pub status: String,
+}
+
+/// The programs the catalogue's column of equivalents names for a function, each with the
+/// words of the catalogue: `Stata` for the part that begins with that word, and every
+/// package of R written before `::`. R itself is not among them: it is what the reference
+/// files are made with.
+pub fn named_programs(equivalent: &str) -> Vec<(String, String)> {
+    let mut named: Vec<(String, String)> = Vec::new();
+    for part in equivalent.split(';') {
+        let part = part.trim();
+        if let Some(commands) = part.strip_prefix("Stata ") {
+            named.push(("Stata".to_string(), commands.trim().to_string()));
+            continue;
+        }
+        // Stata named after another program in one part: `moments::skewness() and Stata
+        // summarize, detail`.
+        let part = match part.split_once(" and Stata ") {
+            Some((before, commands)) => {
+                named.push(("Stata".to_string(), commands.trim().to_string()));
+                before
+            }
+            None => part,
+        };
+        let mut rest = part;
+        while let Some(at) = rest.find("::") {
+            let before = &rest[..at];
+            let start = before
+                .rfind(|c: char| !(c.is_ascii_alphanumeric() || c == '.'))
+                .map_or(0, |i| i + 1);
+            let package = &before[start..];
+            if !package.is_empty() && !named.iter().any(|(program, _)| program == package) {
+                named.push((package.to_string(), part.to_string()));
+            }
+            rest = &rest[at + 2..];
+        }
+    }
+    named
+}
+
+/// The list of Stata scripts as its file keeps it: a heading, then `function,script,status`
+/// to a line, the script empty for a construct with no value to compare.
+pub fn stata_lines(text: &str) -> Result<BTreeMap<String, StataLine>, String> {
+    let mut lines = BTreeMap::new();
+    for (at, line) in text.lines().enumerate().skip(1) {
+        if line.trim().is_empty() {
+            continue;
+        }
+        let fields: Vec<&str> = line.split(',').map(str::trim).collect();
+        let [function, script, status] = fields[..] else {
+            return Err(format!(
+                "line {}: three fields are wanted, `{line}`",
+                at + 1
+            ));
+        };
+        let line = StataLine {
+            script: (!script.is_empty()).then(|| script.to_string()),
+            status: status.to_string(),
+        };
+        if lines.insert(function.to_string(), line).is_some() {
+            return Err(format!("line {}: `{function}` is listed twice", at + 1));
+        }
+    }
+    Ok(lines)
+}
+
+/// Whether a script holds a function's section: the words of its opening line, none when it
+/// has no such section, or why the script could not be read.
+pub type Section<'a> = dyn Fn(&str, &str) -> Result<Option<String>, String> + 'a;
+
+/// Give every entry the references its function names that were not run, and say what is
+/// wrong with the list of Stata scripts: a function that names Stata and has no line, a
+/// line for no function, a status that is none of the two, a script that is missing or does
+/// not hold the function's section (`has_section` says whether a script does). A package of
+/// R was run when a reference file of the function names it or the script that writes the
+/// file loads it (`uses` says what the script of a reference file does with a package); a
+/// reference file does not always name every package its script loads.
+pub fn mark_not_run(
+    entries: &mut [Entry],
+    stata: &BTreeMap<String, StataLine>,
+    has_section: &Section<'_>,
+    uses: &dyn Fn(&str, &str) -> Use,
+) -> Vec<String> {
+    let mut problems = Vec::new();
+    let known: BTreeSet<&str> = entries.iter().map(|e| e.function.key.as_str()).collect();
+    for function in stata.keys() {
+        if !known.contains(function.as_str()) {
+            problems.push(format!(
+                "tests/reference/stata/scripts.csv lists `{function}`, which is no function of the engine as the record names them"
+            ));
+        }
+    }
+    for entry in entries.iter_mut() {
+        let key = entry.function.key.clone();
+        let used: BTreeSet<&str> = entry
+            .checks
+            .iter()
+            .flat_map(|c| c.packages.iter().map(|(name, _)| name.as_str()))
+            .collect();
+        let mut not_run = Vec::new();
+        let mut named = named_programs(&entry.function.equivalent);
+        // A function the scripts hold though the catalogue names no command for it.
+        if stata.contains_key(&key) && !named.iter().any(|(program, _)| program == "Stata") {
+            named.push(("Stata".to_string(), String::new()));
+        }
+        for (program, words) in named {
+            if program != "Stata" {
+                let by_a_script = entry
+                    .checks
+                    .iter()
+                    .map(|c| uses(&c.reference, &program))
+                    .max()
+                    .unwrap_or(Use::None);
+                let status = match by_a_script {
+                    _ if used.contains(program.as_str()) => continue,
+                    Use::Loaded => continue,
+                    Use::WhereInstalled => WHERE_INSTALLED,
+                    Use::None => NOT_RUN,
+                };
+                not_run.push(NotRun {
+                    program,
+                    named: words,
+                    script: None,
+                    status: status.to_string(),
+                });
+                continue;
+            }
+            let Some(line) = stata.get(&key) else {
+                problems.push(format!(
+                    "`{key}` names Stata's `{words}` in the catalogue, and tests/reference/stata/scripts.csv has no line for it"
+                ));
+                continue;
+            };
+            let mut words = words;
+            match (&line.script, line.status.as_str()) {
+                (None, NOTHING_TO_COMPARE) => {}
+                (Some(script), NOT_RUN) => match has_section(script, &key) {
+                    Ok(Some(of_the_script)) => {
+                        if words.is_empty() {
+                            words = of_the_script;
+                        }
+                    }
+                    Ok(None) => problems.push(format!(
+                        "tests/reference/stata/{script} has no section `* == {key} ==`, which scripts.csv says it holds"
+                    )),
+                    Err(problem) => {
+                        problems.push(format!("tests/reference/stata/{script}: {problem}"));
+                    }
+                },
+                // A script that has been run: its line holds the version, and the function
+                // is then compared by a test, not named here.
+                (Some(_), status) if status.starts_with("Stata ") => continue,
+                _ => problems.push(format!(
+                    "tests/reference/stata/scripts.csv: `{key}` has the status `{}`{}, which is neither `{NOT_RUN}` with a script nor `{NOTHING_TO_COMPARE}` without one",
+                    line.status,
+                    if line.script.is_some() { " and a script" } else { " and no script" }
+                )),
+            }
+            not_run.push(NotRun {
+                program,
+                named: words,
+                script: line
+                    .script
+                    .as_ref()
+                    .map(|s| format!("tests/reference/stata/{s}")),
+                status: line.status.clone(),
+            });
+        }
+        entry.not_run = not_run;
+    }
+    problems
+}
+
+/// The words after `Stata:` on the line that opens a function's section of a script,
+/// `* == t_test == Stata: ttest`; `None` when the script has no such section.
+pub fn section_of(script: &str, function: &str) -> Option<String> {
+    let opening = format!("* == {function} ==");
+    script.lines().find_map(|line| {
+        let rest = line.trim().strip_prefix(&opening)?;
+        Some(
+            rest.trim()
+                .strip_prefix("Stata:")
+                .unwrap_or(rest)
+                .trim()
+                .to_string(),
+        )
+    })
 }
 
 /// A limit of a function, stated by its tests and measured by them: the reference file, the
@@ -165,6 +420,7 @@ pub fn functions() -> Result<Vec<Function>, String> {
                 package: f.spec.package.to_string(),
                 class: f.row.accuracy.clone(),
                 examples: f.doc.examples.len(),
+                equivalent: f.row.equivalent.clone(),
             }
         })
         .collect())
@@ -375,6 +631,7 @@ pub fn build(
             checks,
             edges: edges.into_iter().collect(),
             limits: limits.into_values().collect(),
+            not_run: Vec::new(),
             gaps,
         });
     }
@@ -432,8 +689,17 @@ pub fn render(entries: &[Entry]) -> String {
                 json(&format!("{:e}", l.bound)),
             )
         }));
+        let not_run = list(entry.not_run.iter().map(|n| {
+            format!(
+                "{{\"program\": {}, \"named\": {}, \"script\": {}, \"status\": {}}}",
+                json(&n.program),
+                json(&n.named),
+                n.script.as_ref().map_or("null".to_string(), |s| json(s)),
+                json(&n.status)
+            )
+        }));
         out.push_str(&format!(
-            "{{\"function\": {}, \"package\": {}, \"class\": {}, \"tolerance\": {}, \"examples\": {}, \"checks\": [{checks}], \"edge_cases\": [{edges}], \"limits\": [{limits}], \"gaps\": [{}]}}{}\n",
+            "{{\"function\": {}, \"package\": {}, \"class\": {}, \"tolerance\": {}, \"examples\": {}, \"checks\": [{checks}], \"edge_cases\": [{edges}], \"limits\": [{limits}], \"not_run\": [{not_run}], \"gaps\": [{}]}}{}\n",
             json(&entry.function.key),
             json(&entry.function.package),
             json(&entry.function.class),
@@ -530,7 +796,31 @@ fn measured(root: &Path) -> Result<Vec<Entry>, Vec<String>> {
         let text = std::fs::read_to_string(&path).map_err(|e| e.to_string())?;
         software_of(&text)
     };
-    let (entries, problems) = build(&functions, &lines, &software);
+    let (mut entries, mut problems) = build(&functions, &lines, &software);
+    // The references named and not run: the list of Stata scripts, and each script's text.
+    let folder = root.join("tests/reference/stata");
+    match std::fs::read_to_string(folder.join("scripts.csv"))
+        .map_err(|e| e.to_string())
+        .and_then(|text| stata_lines(&text))
+    {
+        Ok(stata) => {
+            let has_section = |script: &str, function: &str| -> Result<Option<String>, String> {
+                let text =
+                    std::fs::read_to_string(folder.join(script)).map_err(|e| e.to_string())?;
+                Ok(section_of(&text, function))
+            };
+            // The script that writes a reference file stands beside it under the same name.
+            let uses = |reference: &str, package: &str| -> Use {
+                let Some(name) = reference.strip_suffix(".json") else {
+                    return Use::None;
+                };
+                std::fs::read_to_string(root.join("tests/reference").join(format!("{name}.R")))
+                    .map_or(Use::None, |script| use_of(&script, package))
+            };
+            problems.extend(mark_not_run(&mut entries, &stata, &has_section, &uses));
+        }
+        Err(problem) => problems.push(format!("tests/reference/stata/scripts.csv: {problem}")),
+    }
     if problems.is_empty() {
         Ok(entries)
     } else {
@@ -619,6 +909,7 @@ mod tests {
             package: "stats".to_string(),
             class: class.to_string(),
             examples: 3,
+            equivalent: String::new(),
         }
     }
 
@@ -642,6 +933,186 @@ mod tests {
             )),
             _ => Err("no such file".to_string()),
         }
+    }
+
+    #[test]
+    fn the_programs_a_function_is_named_in() {
+        assert_eq!(
+            named_programs("R t.test(); Stata ttest"),
+            [("Stata".to_string(), "ttest".to_string())]
+        );
+        assert_eq!(
+            named_programs("pROC::roc(); Stata lroc"),
+            [
+                ("pROC".to_string(), "pROC::roc()".to_string()),
+                ("Stata".to_string(), "lroc".to_string())
+            ]
+        );
+        // A package named twice is one program; R alone names none.
+        assert_eq!(
+            named_programs("dagitty::impliedConditionalIndependencies(), dagitty::localTests()"),
+            [(
+                "dagitty".to_string(),
+                "dagitty::impliedConditionalIndependencies(), dagitty::localTests()".to_string()
+            )]
+        );
+        assert_eq!(
+            named_programs(
+                "SPSS and Excel (default); moments::skewness() and Stata summarize, detail = adjusted: false"
+            ),
+            [
+                (
+                    "Stata".to_string(),
+                    "summarize, detail = adjusted: false".to_string()
+                ),
+                ("moments".to_string(), "moments::skewness()".to_string())
+            ]
+        );
+        assert!(named_programs("R mean()").is_empty());
+        assert!(named_programs("").is_empty());
+    }
+
+    #[test]
+    fn the_list_of_stata_scripts_is_read_and_held_to_the_scripts() {
+        let stata = stata_lines(
+            "function,script,status\nt_test,stats.do,not run\nprint,,nothing to compare\nfisher_test,stats.do,not run\n",
+        )
+        .unwrap();
+        assert_eq!(stata.len(), 3);
+        assert_eq!(stata["print"].script, None);
+        assert!(stata_lines("function,script,status\nt_test,stats.do\n").is_err());
+        assert!(stata_lines("h\na,b.do,not run\na,b.do,not run\n").is_err());
+        assert_eq!(
+            section_of("* a\n* == t_test == Stata: ttest\nttest wage\n", "t_test"),
+            Some("ttest".to_string())
+        );
+        assert_eq!(section_of("* == t_test2 == Stata: x\n", "t_test"), None);
+
+        let named = |key: &str, equivalent: &str| Function {
+            equivalent: equivalent.to_string(),
+            ..function(key, "closed_form")
+        };
+        let entry = |function: Function, packages: &[&str]| Entry {
+            function,
+            checks: vec![Checked {
+                reference: "r/a.json".to_string(),
+                software: "R 4.6.0".to_string(),
+                packages: packages
+                    .iter()
+                    .map(|p| (p.to_string(), "1.0".to_string()))
+                    .collect(),
+                datasets: vec!["wages".to_string()],
+                cases: 1,
+                largest: Some(0.0),
+            }],
+            edges: Vec::new(),
+            limits: Vec::new(),
+            not_run: Vec::new(),
+            gaps: Vec::new(),
+        };
+        let script = "* == t_test == Stata: ttest\n* == fisher_test == Stata: tabulate, exact\n";
+        let has_section = |name: &str, function: &str| -> Result<Option<String>, String> {
+            if name == "stats.do" {
+                Ok(section_of(script, function))
+            } else {
+                Err("no such file".to_string())
+            }
+        };
+        let mut entries = vec![
+            entry(named("t_test", "R t.test(); Stata ttest"), &[]),
+            entry(named("print", "R print(); Stata display"), &[]),
+            entry(named("fisher_test", "R fisher.test()"), &[]),
+            entry(named("curve", "pROC::roc()"), &["pROC"]),
+            entry(named("vif", "car::vif()"), &[]),
+            entry(named("mean", "R mean()"), &[]),
+            entry(named("reliability", "psych::alpha()"), &[]),
+            entry(named("confusion", "pROC::coords()"), &[]),
+        ];
+        // The script of `r/a.json` loads `psych` and calls `pROC` where it is installed.
+        let uses = |reference: &str, package: &str| -> Use {
+            assert_eq!(reference, "r/a.json");
+            use_of(
+                "suppressPackageStartupMessages(library(psych))\nif (requireNamespace(\"pROC\", quietly = TRUE)) {}\n",
+                package,
+            )
+        };
+        assert_eq!(
+            mark_not_run(&mut entries, &stata, &has_section, &uses),
+            Vec::<String>::new()
+        );
+        assert_eq!(
+            entries[0].not_run,
+            [NotRun {
+                program: "Stata".to_string(),
+                named: "ttest".to_string(),
+                script: Some("tests/reference/stata/stats.do".to_string()),
+                status: "not run".to_string(),
+            }]
+        );
+        assert_eq!(entries[1].not_run[0].status, "nothing to compare");
+        assert_eq!(entries[1].not_run[0].script, None);
+        // A function the scripts hold though the catalogue names no command: the words are
+        // those of the script.
+        assert_eq!(entries[2].not_run[0].named, "tabulate, exact");
+        // A package a reference file of the function names was run; one it does not, was not.
+        assert!(entries[3].not_run.is_empty());
+        assert_eq!(entries[4].not_run[0].program, "car");
+        assert_eq!(entries[4].not_run[0].status, "not run");
+        assert!(entries[5].not_run.is_empty());
+        // A package the script of a reference file loads was run, though the file does not
+        // name it; one the script calls only where it finds it is said to be so.
+        assert!(entries[6].not_run.is_empty());
+        assert_eq!(
+            entries[7].not_run[0].status,
+            "checked where it is installed"
+        );
+        assert!(render(&entries).contains(
+            r#""not_run": [{"program": "Stata", "named": "ttest", "script": "tests/reference/stata/stats.do", "status": "not run"}]"#
+        ));
+
+        assert_eq!(
+            use_of("h <- car::linearHypothesis(m, h)\n", "car"),
+            Use::Loaded
+        );
+        assert_eq!(
+            use_of("# as car::vif gives\nx <- 1 # car::vif\n", "car"),
+            Use::None
+        );
+        assert_eq!(use_of("x <- oscar::f()\n", "car"), Use::None);
+
+        // What is wrong with the list is said: no line, a line for no function, a section
+        // that is missing, a status that is neither.
+        let mut entries = vec![
+            entry(named("anova", "R aov(); Stata oneway"), &[]),
+            entry(named("t_test", "Stata ttest"), &[]),
+            entry(named("print", "Stata display"), &[]),
+        ];
+        let stata = stata_lines(
+            "function,script,status\nt_test,other.do,not run\nprint,stats.do,nothing to compare\nnope,stats.do,not run\n",
+        )
+        .unwrap();
+        let problems = mark_not_run(&mut entries, &stata, &has_section, &|_, _| Use::None);
+        assert_eq!(problems.len(), 4, "{problems:?}");
+        assert!(
+            problems
+                .iter()
+                .any(|p| p.contains("`nope`, which is no function"))
+        );
+        assert!(
+            problems
+                .iter()
+                .any(|p| p.contains("`anova` names Stata's `oneway`"))
+        );
+        assert!(
+            problems
+                .iter()
+                .any(|p| p.contains("other.do: no such file"))
+        );
+        assert!(
+            problems
+                .iter()
+                .any(|p| p.contains("`print` has the status"))
+        );
     }
 
     #[test]
@@ -772,8 +1243,8 @@ mod tests {
         let printed = render(&entries[..4]);
         assert_eq!(printed.lines().count(), 6);
         assert!(printed.starts_with("{\"type\": \"validation\", \"functions\": [\n{\"function\": \"fisher_test\", \"package\": \"stats\", \"class\": \"closed_form\", \"tolerance\": \"1e-6\", \"examples\": 3, \"checks\": [{\"reference\": \"b.json\", \"software\": \"Python 3.14.8\", \"packages\": {\"pkg\": \"1.0\"}, \"datasets\": [\"tables\"], \"cases\": 1, \"largest_deviation\": \"2e-10\"}, "), "{printed}");
-        assert!(printed.contains("\"edge_cases\": [{\"dataset\": \"empty cell\", \"case\": \"p\", \"outcome\": \"p = 1\"}], \"limits\": [{\"reference\": \"b.json\", \"limit\": \"a large parameter\", \"cases\": 2, \"largest_deviation\": \"3e-9\", \"bound\": \"1e-7\"}], \"gaps\": []},\n"));
-        assert!(printed.ends_with("\"checks\": [], \"edge_cases\": [], \"limits\": [], \"gaps\": [\"not compared with a reference\", \"no edge case\"]}\n]}\n"));
+        assert!(printed.contains("\"edge_cases\": [{\"dataset\": \"empty cell\", \"case\": \"p\", \"outcome\": \"p = 1\"}], \"limits\": [{\"reference\": \"b.json\", \"limit\": \"a large parameter\", \"cases\": 2, \"largest_deviation\": \"3e-9\", \"bound\": \"1e-7\"}], \"not_run\": [], \"gaps\": []},\n"));
+        assert!(printed.ends_with("\"checks\": [], \"edge_cases\": [], \"limits\": [], \"not_run\": [], \"gaps\": [\"not compared with a reference\", \"no edge case\"]}\n]}\n"));
         let read: Json = serde_json::from_str(&printed).unwrap();
         assert_eq!(read["functions"].as_array().unwrap().len(), 4);
         assert_eq!(read["functions"][1]["tolerance"], "identical");

@@ -1,0 +1,132 @@
+function,script,status
+print,,nothing to compare
+round,core.do,not run
+min of values,core.do,not run
+max of values,core.do,not run
+mod,core.do,not run
+factorial,core.do,not run
+choose,core.do,not run
+gamma,core.do,not run
+log_gamma,core.do,not run
+n_missing,core.do,not run
+is_missing,core.do,not run
+attempt,,nothing to compare
+timer,,nothing to compare
+iterate,,nothing to compare
+seed,,nothing to compare
+note,,nothing to compare
+name_of,,nothing to compare
+error,,nothing to compare
+category,core.do,not run
+base,core.do,not run
+seq,core.do,not run
+is_in,core.do,not run
+vars,,nothing to compare
+date,time.do,not run
+datetime,time.do,not run
+weekday,time.do,not run
+hour,time.do,not run
+minute,time.do,not run
+second,time.do,not run
+start_of,time.do,not run
+add_time,time.do,not run
+time_between,time.do,not run
+n_chars,text.do,not run
+slice,text.do,not run
+replace,text.do,not run
+extract,text.do,not run
+import,data.do,not run
+n_rows,data.do,not run
+where,data.do,not run
+select,data.do,not run
+drop,data.do,not run
+rename,data.do,not run
+add,data.do,not run
+update,data.do,not run
+label,data.do,not run
+recode,data.do,not run
+panel,data.do,not run
+sort,data.do,not run
+describe,data.do,not run
+quantile of a frame,data.do,not run
+n,data.do,not run
+n_distinct,data.do,not run
+summary of a frame,data.do,not run
+tabulate,data.do,not run
+lag,data.do,not run
+lead,data.do,not run
+diff,data.do,not run
+fill_missing,data.do,not run
+row_number,data.do,not run
+running,data.do,not run
+bin,data.do,not run
+duplicates,data.do,not run
+sample,data.do,not run
+aggregate,data.do,not run
+merge,data.do,not run
+append of a frame,data.do,not run
+to_long,data.do,not run
+to_wide,data.do,not run
+save,data.do,not run
+row,data.do,not run
+dataset,,nothing to compare
+datasets,,nothing to compare
+dist.hypergeometric,dist.do,not run
+estimates,results.do,not run
+n_obs,results.do,not run
+statistic,results.do,not run
+df,results.do,not run
+vcov,results.do,not run
+fit_measures,results.do,not run
+predict,results.do,not run
+test,results.do,not run
+compare,results.do,not run
+derive,results.do,not run
+margins,results.do,not run
+export,results.do,not run
+t_test,stats.do,not run
+proportion_test,stats.do,not run
+chi2_test,stats.do,not run
+wilcoxon_test,stats.do,not run
+kruskal_test,stats.do,not run
+variance_test,stats.do,not run
+fisher_test,stats.do,not run
+mcnemar_test,stats.do,not run
+shapiro_test,stats.do,not run
+ks_test,stats.do,not run
+anova,stats.do,not run
+p_adjust,stats.do,not run
+posthoc,stats.do,not run
+correlation,stats.do,not run
+line,plot.do,not run
+bar,plot.do,not run
+scatter,plot.do,not run
+histogram of a frame,plot.do,not run
+density of a frame,plot.do,not run
+boxplot of a frame,plot.do,not run
+qq_plot,plot.do,not run
+coef_plot,plot.do,not run
+cite,,nothing to compare
+report,results.do,not run
+reg,regress.do,not run
+ivreg,regress.do,not run
+first_stage,regress.do,not run
+ar_test,regress.do,not run
+interact,regress.do,not run
+r_squared,regress.do,not run
+influence,regress.do,not run
+vif,regress.do,not run
+design,regress.do,not run
+glm,glm.do,not run
+curve,glm.do,not run
+confusion,glm.do,not run
+calibration,glm.do,not run
+reliability,measure.do,not run
+clamp,core.do,not run
+inv_logit,core.do,not run
+assert,,nothing to compare
+between,data.do,not run
+standardize,data.do,not run
+skewness,data.do,not run
+kurtosis,data.do,not run
+winsorize,data.do,not run

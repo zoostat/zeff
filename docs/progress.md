@@ -126,7 +126,13 @@ Step 46h `[engine]` (4 December 2026): the four edge-case datasets that had no f
 
 Step 46b3 `[engine]` (4 December 2026): the cells of `summary` and `tabulate` in full. Both are tables that are printed only, so each cell is compared through the computation behind it: the four statistics of a summary are those of `mean`, `sd`, `min` and `max` on the same column (118 compared, within 1.2e-16), a percentage is a count over a total from the table itself (247 compared, within 4.1e-15).
 
-**Next.** Step 46i `[engine]`: the Stata scripts, written beside the R ones and marked not run; then 47 (the report and the Accuracy part of every page). The owner's word on 4 December: stop after step 47.
+Step 46i `[engine]` (4 December 2026): the Stata scripts. `tests/reference/stata/` holds eleven do-files for 119 functions, written from Stata's documentation beside the R scripts and on the same datasets. None has been run, there being no Stata here; the README, the head of each script and the record all say so, and 73 lines beginning `* CHECK:` mark what to look at first. The validation record now names, for every function, each reference the catalogue names that was not run: Stata for 132, and packages of R for 58 (dplyr, lubridate, dagitty, `car` for `vif` and others), where the function is held to base R, to a formula or to its definition instead.
+
+**To verify when Stata is at hand (from step 46i; none of it checked).** Four statements of Zeff's help pages about Stata that the scripts' authors doubt: (1) `round`: the page says `mode: away` is Stata's rounding; Stata's `round(-4.5)` may be -4, a tie going up. (2) `mod`: the page says Stata gives the remainder the sign of the divisor; Stata's `mod` may not take a negative divisor. (3) `standardize`: the page writes `bysort year: egen z = std(wage)`; `egen std()` may refuse `by`. (4) `panel`: the page reads as if `xtset` refused a missing time; it may accept one.
+
+**For the owner, from step 46i.** If you or a colleague have Stata 18: `stata -b do tests/reference/stata/all.do`, run from the repository's folder, writes the files of `tests/reference/stata/out/`; send them to a session and the comparison is made. Expect the scripts to need mending at their first run.
+
+**Next.** Step 47 `[engine]`: the report and the Accuracy part of every page. The owner's word on 4 December: stop after step 47.
 
 **For the owner, from step 46b.** `Rscript tests/reference/r/install.R`, run by you, would install dagitty; until then the validation report says of the six graph functions that they are held to their definition by exhaustive search and that dagitty was not run.
 
