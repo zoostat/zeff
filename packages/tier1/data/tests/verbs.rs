@@ -2,10 +2,17 @@
 //! sections 3.7, 4.1 and 6) through the engine: against R's `tests/reference/r/frames.json`
 //! (dplyr's answers, via base R), the edge-case datasets, the name lookup inside a frame method,
 //! every message as a snapshot, and a property of `where`.
+//!
+//! What is compared with R and what is asserted at a boundary is entered in the validation
+//! record as it is asserted (release 0.10.0, step 45). `select`, `drop` and `rename` have no
+//! answer of R's in the reference file: only their boundaries are entered.
 
 use proptest::prelude::*;
 use serde_json::Value as Json;
 use zeff_testkit::{root, run, run_with};
+
+/// The reference file of this file, as the validation record names it.
+const REFERENCE: &str = "r/frames.json";
 
 fn go(script: &str) -> (i32, String, String) {
     let outcome = run(script);
@@ -72,22 +79,37 @@ fn head_tail_and_where_agree_with_r_on_the_large_file() {
     let mut lines = stdout.lines();
     let number =
         |lines: &mut std::str::Lines<'_>| -> i64 { lines.next().unwrap().parse().unwrap() };
+    // For the validation record: each answer of R's is entered under the verb that gave it,
+    // as it is asserted.
+    let record = |function: &str| zeff_validation::check(function, REFERENCE, "wages_large");
     assert_eq!(number(&mut lines), large["n_rows"].as_i64().unwrap());
+    record("n_rows").agreed("the rows", 1);
     assert_eq!(number(&mut lines), large["n_cols"].as_i64().unwrap());
+    record("n_cols").agreed("the count of the variables", 1);
     assert_eq!(take_column(&mut lines), ids(&large["head_3"]));
+    record("head").agreed("head(3): the ids of the rows", 1);
     assert_eq!(take_column(&mut lines), ids(&large["tail_3"]));
+    record("tail").agreed("tail(3): the ids of the rows", 1);
     assert_eq!(take_column(&mut lines), ids(&large["head_10"]));
+    record("head").agreed("head(10): the ids of the rows", 1);
     assert_eq!(take_column(&mut lines), ids(&large["tail_10"]));
+    record("tail").agreed("tail(10): the ids of the rows", 1);
     let over = &large["where"]["hours_over_40"];
     assert_eq!(number(&mut lines), over["count"].as_i64().unwrap());
     assert_eq!(take_column(&mut lines), ids(&over["first_10"]));
+    record("where").agreed("hours > 40: the rows kept, and the ids of the first ten", 2);
     assert_eq!(
         number(&mut lines),
         large["where"]["female"]["count"].as_i64().unwrap()
     );
+    record("where").agreed("a Bool variable as the condition: the rows kept", 1);
     let both = &large["where"]["educ_at_least_16_and_wage_under_20"];
     assert_eq!(number(&mut lines), both["count"].as_i64().unwrap());
     assert_eq!(take_column(&mut lines), ids(&both["first_10"]));
+    record("where").agreed(
+        "educ >= 16 && wage < 20: the rows kept, and the ids of the first ten",
+        2,
+    );
     assert_eq!(lines.next(), None);
     let na_dropped = over["na_dropped"].as_i64().unwrap();
     assert_eq!(
@@ -96,6 +118,48 @@ fn head_tail_and_where_agree_with_r_on_the_large_file() {
             "note: {na_dropped} rows dropped where `hours > 40` was NA; `d.where(is_missing(hours))` lists them (line 8)\n"
         )
     );
+    record("where").agreed(
+        "hours > 40: the rows where the condition is NA, in the note",
+        1,
+    );
+    zeff_validation::check("where", REFERENCE, "edge cases").edge(
+        "a condition that is NA in some rows (hours > 40 where hours is missing)",
+        "those rows are dropped, and a note counts them and says how to list them",
+    );
+}
+
+/// The small file, three rows: `head` and `tail` against R's `head` and `tail`, where a count
+/// of ten is more than the rows there are.
+#[test]
+fn head_and_tail_agree_with_r_on_the_small_file() {
+    let r = reference();
+    let small = &r["datasets"]["wages"];
+    let (code, stdout, stderr) = go(
+        "let d = import(\"data/wages.csv\")\nd.head(3)[\"id\"]\nd.tail(3)[\"id\"]\nd.head(10)[\"id\"]\nd.tail(10)[\"id\"]\n",
+    );
+    assert_eq!(code, 0, "{stderr}");
+    let mut lines = stdout.lines();
+    for (function, key, call) in [
+        ("head", "head_3", "head(3)"),
+        ("tail", "tail_3", "tail(3)"),
+        ("head", "head_10", "head(10)"),
+        ("tail", "tail_10", "tail(10)"),
+    ] {
+        zeff_validation::check(function, REFERENCE, "wages").same(
+            &format!("{call}: the ids of the rows"),
+            &take_column(&mut lines),
+            &ids(&small[key]),
+        );
+    }
+    assert_eq!(lines.next(), None);
+    assert_eq!(ids(&small["head_10"]), [1, 2, 3]);
+    assert_eq!(ids(&small["tail_10"]), [1, 2, 3]);
+    for function in ["head", "tail"] {
+        zeff_validation::check(function, REFERENCE, "edge cases").edge(
+            "a count of 10 on a frame of three rows",
+            "the three rows, in their order, as R gives them",
+        );
+    }
 }
 
 // ----- the shape of each verb -----
@@ -111,6 +175,13 @@ fn head_and_tail_take_counts_from_zero_to_everything() {
         "frame · 2 rows × 4 variables\n\n      id   wage   hours   name\n  1    1   23.4      40   Ann\n  2    2     19      35   Bob\n\
          frame · 2 rows × 4 variables\n\n      id   wage   hours   name\n  1    2     19      35   Bob\n  2    3   31.2      NA   Cy\n\
          0\n3\nColumn<Int> · 1 value\n3\n3\n"
+    );
+    let head = zeff_validation::check("head", REFERENCE, "edge cases");
+    head.edge("head(0)", "a frame of no rows");
+    head.edge("head(100) on a frame of three rows", "the three rows");
+    head.edge(
+        "head() with no count, on a frame of three rows",
+        "the three rows",
     );
     let mut all = String::new();
     for script in [
@@ -136,6 +207,10 @@ fn where_keeps_true_rows_drops_na_rows_with_a_note_and_carries_metadata() {
     assert_eq!(
         stdout,
         "kept · 1 row × 4 variables\n\n      id   wage   hours   name\n  1    1   23.4      40   Ann\n1\n0\n1\n1\n1\nColumn<Int> · 1 value\n1\n"
+    );
+    zeff_validation::check("where", REFERENCE, "edge cases").edge(
+        "a condition no row meets (wage > 100)",
+        "a frame of no rows",
     );
     insta::assert_snapshot!("where_notes", without_format_notes(&stderr));
     // Opaque and every other column, and the frame's metadata, come through a selection.
@@ -184,6 +259,23 @@ fn where_refuses_what_is_not_a_condition() {
         "{all}"
     );
     assert!(all.contains("error[Z0217]"), "{all}");
+    let edge = zeff_validation::check("where", REFERENCE, "edge cases");
+    edge.edge(
+        "a condition that is a number variable, a single Bool or NA",
+        "refused, Z0203, each of the three",
+    );
+    edge.edge(
+        "a variable that is not there (hour for hours)",
+        "refused, Z0101: no variable `hour` in `w`",
+    );
+    edge.edge(
+        "a condition built from a column of another frame, of another length",
+        "refused, Z0217",
+    );
+    edge.edge(
+        "a comparison with a value that is NA (hours == to(NA, Float))",
+        "NA in every row: no row is kept",
+    );
     insta::assert_snapshot!("where_refusals", all);
 }
 
@@ -243,7 +335,127 @@ fn the_edge_case_datasets() {
         stdout,
         "0\n0\ny\n0\n3\nframe · 1 row × 3 variables\n\n       x     y   flag\n  1   42   3.5   true\n1\n"
     );
+    let on = |function: &str, dataset: &str| zeff_validation::check(function, REFERENCE, dataset);
+    on("where", "empty").edge("a frame of no rows", "a frame of no rows");
+    on("head", "empty").edge("head(3) of a frame of no rows", "a frame of no rows");
+    on("select", "empty").edge(
+        "select(y) on a frame of no rows",
+        "the variable y, and no rows",
+    );
+    on("where", "all_na").edge(
+        "a condition on a variable missing in every row (x > 1)",
+        "no row is kept",
+    );
+    on("where", "all_na").edge("is_missing(x), every value missing", "the 3 rows");
+    on("where", "one_row").edge("a Bool variable that is true in the one row", "the row");
+    on("tail", "one_row").edge("tail(5) of a frame of one row", "the row");
     insta::assert_snapshot!("edge_case_notes", without_format_notes(&stderr));
+}
+
+/// The plain boundaries of `head`, `tail`, `select`, `drop` and `rename`, each asserted by
+/// its code and its reason, or by what it gives, and entered in the validation record as an
+/// edge case: the stored outputs above hold their every word, and a reader of the record needs
+/// them said.
+#[test]
+fn the_boundaries_say_their_code_and_their_reason() {
+    let wages = "let w = import(\"data/wages.csv\")\n";
+    for (function, call, code, phrase) in [
+        ("head", "w.head(-1)", "Z0401", "`n:` of `head` cannot be -1"),
+        ("head", "w.head(NA)", "Z0401", "`n:` of `head` cannot be NA"),
+        ("tail", "w.tail(-1)", "Z0401", "`n:` of `tail` cannot be -1"),
+        (
+            "tail",
+            "w.tail(n: 2.5)",
+            "Z0401",
+            "`n` of `tail` must be an Int, but this is a Float",
+        ),
+        (
+            "select",
+            "w.select(wge)",
+            "Z0101",
+            "no variable `wge` in `w`",
+        ),
+        (
+            "select",
+            "w.select(Wage)",
+            "Z0102",
+            "no variable `Wage` in `w`; names are case-sensitive",
+        ),
+        (
+            "select",
+            "w.select(hours..id)",
+            "Z0401",
+            "the range `hours..id` runs backwards",
+        ),
+        ("drop", "w.drop(wge)", "Z0101", "no variable `wge` in `w`"),
+        (
+            "drop",
+            "w.drop([id, Hours])",
+            "Z0102",
+            "no variable `Hours` in `w`; names are case-sensitive",
+        ),
+        (
+            "rename",
+            "w.rename(wage = id)",
+            "Z0401",
+            "`rename` would give two variables of w the name `wage`",
+        ),
+        (
+            "rename",
+            "w.rename(pay = wge)",
+            "Z0101",
+            "no variable `wge` in `w`",
+        ),
+        (
+            "rename",
+            "w.rename(pay = wage, pay = hours)",
+            "Z0405",
+            "`pay` is defined twice",
+        ),
+    ] {
+        let (exit, _, stderr) = go(&format!("{wages}{call}\n"));
+        assert_eq!(exit, 1, "{call}\n{stderr}");
+        assert!(
+            stderr.contains(&format!("error[{code}]")),
+            "{call}\n{stderr}"
+        );
+        assert!(stderr.contains(phrase), "{call}\n{stderr}");
+        zeff_validation::check(function, REFERENCE, "edge cases")
+            .edge(call, &format!("refused, {code}: {phrase}"));
+    }
+
+    // What is allowed at the edge, on the small file of three rows and four variables.
+    let (code, stdout, stderr) = go(&format!(
+        "{wages}w.tail(0).n_rows()\nw.drop(id..name).n_rows()\nw.drop(id..name).n_cols()\nw.select(id..name).n_cols()\nw.select([id, id]).variables()\nw.rename(Wage = wage).variables()\n"
+    ));
+    assert_eq!(code, 0, "{stderr}");
+    assert_eq!(stdout, "0\n3\n0\n4\nid\nid\nWage\nhours\nname\n");
+    let edge = |function: &str| zeff_validation::check(function, REFERENCE, "edge cases");
+    edge("tail").edge("tail(0)", "a frame of no rows");
+    edge("drop").edge(
+        "every variable dropped (id..name)",
+        "a frame of the 3 rows and no variable",
+    );
+    edge("select").edge("every variable selected (id..name)", "the 4 variables");
+    edge("select").edge("a variable named twice ([id, id])", "the variable once");
+    edge("rename").edge(
+        "a new name that differs only in case (Wage for wage)",
+        "the variable takes the name, in its place",
+    );
+
+    // And on the file of no rows: the names change all the same.
+    let (code, stdout, stderr) = go(
+        "let e = import(\"data/empty.csv\")\ne.drop(x).variables()\ne.rename(z = x).variables()\ne.tail(2).n_rows()\n",
+    );
+    assert_eq!(code, 0, "{stderr}");
+    assert_eq!(stdout, "y\nz\ny\n0\n");
+    let on_empty = |function: &str| zeff_validation::check(function, REFERENCE, "empty");
+    on_empty("drop").edge("drop(x) on a frame of no rows", "the variable y is left");
+    on_empty("rename").edge(
+        "rename(z = x) on a frame of no rows",
+        "the variables z and y",
+    );
+    on_empty("tail").edge("tail(2) of a frame of no rows", "a frame of no rows");
 }
 
 proptest! {

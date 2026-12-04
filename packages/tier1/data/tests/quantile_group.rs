@@ -66,10 +66,56 @@ fn zero_rows_differ(script: &str) {
     );
 }
 
+// ----- the validation record -----
+
+/// The reference file, as the validation record names it.
+const REFERENCE: &str = "r/quantile_group.json";
+
+/// The tests below ask the engine to count the rows that differ from R's, which keeps no
+/// figure. For the record the column is made again, as `v` of the frame `q` that `script`
+/// leaves, each value printed in full with `to(x, Str)` and held to R's exactly, as the
+/// counts hold it: a deviation of nought, measured. `NA` must stand where R has `NA`.
+fn record_column(function: &str, dataset: &str, what: &str, script: &str, expected: &Json) {
+    let expected = expected.as_array().unwrap();
+    let (code, stdout, stderr) = go(&format!(
+        "{script}for i in 1..{} {{ print(to(q[\"v\"][i], Str)) }}\n",
+        expected.len()
+    ));
+    assert_eq!(code, 0, "{script}{stderr}");
+    let lines: Vec<&str> = stdout.lines().collect();
+    assert_eq!(lines.len(), expected.len(), "{script}");
+    let check = zeff_validation::check(function, REFERENCE, dataset);
+    for (row, (line, want)) in lines.iter().zip(expected).enumerate() {
+        let what = format!("{what}, row {}", row + 1);
+        let number = |text: &str| -> f64 {
+            match text {
+                "Inf" => f64::INFINITY,
+                "-Inf" => f64::NEG_INFINITY,
+                other => other
+                    .parse()
+                    .unwrap_or_else(|_| panic!("not a number: {other}")),
+            }
+        };
+        match want.as_str().unwrap() {
+            "NA" => check.same(&what, *line, "NA"),
+            want => check.close(&what, number(line), number(want), 0.0, 0.0),
+        }
+    }
+}
+
+/// The name of a case of the reference file in the record: its place and its length.
+fn vector(at: usize, case: &Json) -> String {
+    format!(
+        "vector {} of length {}",
+        at + 1,
+        case["items"].as_array().unwrap().len()
+    )
+}
+
 #[test]
 fn quantile_groups_agree_with_r_under_the_nine_definitions_closed_either_way() {
     let json = reference();
-    for case in json["cases"].as_array().unwrap() {
+    for (at, case) in json["cases"].as_array().unwrap().iter().enumerate() {
         let mut script = String::new();
         for g in case["groups"].as_array().unwrap() {
             script.push_str(&format!(
@@ -91,13 +137,37 @@ fn quantile_groups_agree_with_r_under_the_nine_definitions_closed_either_way() {
             ));
         }
         zero_rows_differ(&script);
+        // The validation record: every group agreed, by the counts; and under the default
+        // definition (type 7) the number of each row's group is printed and held to R's as
+        // a number, for each number of groups and closed either way.
+        let groups = case["groups"].as_array().unwrap();
+        let rows = case["items"].as_array().unwrap().len();
+        zeff_validation::check("bin", REFERENCE, &vector(at, case)).agreed(
+            "the group of every row: each number of groups, the nine definitions, closed either way",
+            rows * groups.len() * 2,
+        );
+        for g in groups.iter().filter(|g| g["type"] == 7) {
+            for (closed, key) in [("", "groups"), (", closed: left", "left")] {
+                let call = format!("to(bin(x, n: {}{closed}), Int)", g["n"]);
+                record_column(
+                    "bin",
+                    &vector(at, case),
+                    &call,
+                    &format!(
+                        "let q = frame(x = {}).add(v = {call})\n",
+                        numbers(&case["items"])
+                    ),
+                    &g[key],
+                );
+            }
+        }
     }
 }
 
 #[test]
 fn winsorized_values_agree_with_r() {
     let json = reference();
-    for case in json["cases"].as_array().unwrap() {
+    for (at, case) in json["cases"].as_array().unwrap().iter().enumerate() {
         let mut script = String::new();
         for w in case["winsorized"].as_array().unwrap() {
             script.push_str(&format!(
@@ -109,7 +179,156 @@ fn winsorized_values_agree_with_r() {
             ));
         }
         zero_rows_differ(&script);
+        for w in case["winsorized"].as_array().unwrap() {
+            let call = format!("winsorize(x, at: {})", w["at"].as_str().unwrap());
+            record_column(
+                "winsorize",
+                &vector(at, case),
+                &call,
+                &format!(
+                    "let q = frame(x = {}).add(v = {call})\n",
+                    numbers(&case["items"])
+                ),
+                &w["values"],
+            );
+        }
     }
+}
+
+/// The values a script prints, one to a line, with its exit code and its messages.
+fn printed(script: &str) -> (i32, Vec<String>, String) {
+    let (code, stdout, stderr) = go(script);
+    (code, stdout.lines().map(str::to_string).collect(), stderr)
+}
+
+/// What the quantile groups and `winsorize` do at the edges, each asserted value by value and
+/// entered in the validation record (the snapshot below keeps the layouts; a stored output is
+/// no reference): one row, no variation, a missing value, every value missing, an empty
+/// frame, a text variable, and what is particular to each.
+#[test]
+fn the_edge_cases_of_the_quantile_groups_and_winsorize() {
+    let bin = zeff_validation::check("bin", REFERENCE, "edge cases");
+    let winsorize = zeff_validation::check("winsorize", REFERENCE, "edge cases");
+
+    // One row, and four equal values: one group, and nothing to cap.
+    let (code, lines, stderr) = printed(
+        "let q = frame(x = [5]).add(g = to(bin(x, n: 4), Int), w = winsorize(x))\nprint(q[\"g\"][1])\nprint(q[\"w\"][1])\n",
+    );
+    assert_eq!((code, stderr.as_str()), (0, ""));
+    assert_eq!(lines, ["1", "5"]);
+    bin.edge("one row, `n: 4`", "group 1, and no warning");
+    winsorize.edge("one row", "the value itself, and no warning");
+    let (code, lines, stderr) = printed(
+        "let q = frame(x = [4, 4, 4, 4]).add(g = to(bin(x, n: 3), Int), w = winsorize(x, at: 0.25))\nfor i in 1..4 { print(q[\"g\"][i]) }\nfor i in 1..4 { print(q[\"w\"][i]) }\n",
+    );
+    assert_eq!((code, stderr.as_str()), (0, ""));
+    assert_eq!(lines, ["1", "1", "1", "1", "4", "4", "4", "4"]);
+    bin.edge(
+        "no variation, `n: 3`",
+        "every row in group 1: equal values are never parted",
+    );
+    winsorize.edge("no variation", "every value unchanged");
+
+    // A missing value stays missing, and the cut points are those of the values present.
+    let (code, lines, stderr) = printed(
+        "let q = frame(x = [NA, 3, 1, NA, 2]).add(g = to(bin(x, n: 2), Int))\nfor i in 1..5 { print(q[\"g\"][i]) }\n",
+    );
+    assert_eq!((code, stderr.as_str()), (0, ""));
+    assert_eq!(lines, ["NA", "2", "1", "NA", "1"]);
+    bin.edge(
+        "a missing value, `n: 2`",
+        "NA in that row, the others grouped among the values present, and no warning",
+    );
+    let (code, lines, stderr) = printed(
+        "let q = frame(x = [NA, 3, 1, NA, 2]).add(w = winsorize(x, at: 0.25))\nfor i in 1..5 { print(q[\"w\"][i]) }\n",
+    );
+    assert_eq!(code, 0, "{stderr}");
+    assert_eq!(lines, ["NA", "2.5", "1.5", "NA", "2"]);
+    assert_eq!(
+        stderr,
+        "warning[W0201]: 2 rows with NA in x were skipped (line 1)\n"
+    );
+    winsorize.edge(
+        "a missing value",
+        "NA in that row, the others capped at the quantiles of the values present, with W0201 for the rows skipped",
+    );
+
+    // Every value missing.
+    let (code, lines, stderr) = printed(
+        "let q = frame(x = [NA, NA, 1.0]).where(is_missing(x)).add(g = to(bin(x, n: 2), Int))\nprint(q[\"g\"][1])\nprint(q[\"g\"][2])\n",
+    );
+    assert_eq!((code, stderr.as_str()), (0, ""));
+    assert_eq!(lines, ["NA", "NA"]);
+    bin.edge(
+        "every value missing, `n: 2`",
+        "NA in every row, and no warning",
+    );
+    let (code, lines, stderr) = printed(
+        "let q = frame(x = [NA, NA, 1.0]).where(is_missing(x)).add(w = winsorize(x))\nprint(q[\"w\"][1])\nprint(q[\"w\"][2])\n",
+    );
+    assert_eq!(code, 0, "{stderr}");
+    assert_eq!(lines, ["NA", "NA"]);
+    assert_eq!(
+        stderr,
+        "warning[W0201]: all 2 rows have NA in x: the result is NA (line 1)\n"
+    );
+    winsorize.edge("every value missing", "NA in every row, with W0201");
+
+    // An empty frame: columns of no rows, each of its type.
+    let (code, lines, stderr) = printed(
+        "let q = frame(x = [1.0, 2]).where(x > 5).add(g = bin(x, n: 3), w = winsorize(x))\nprint(q.n_rows())\nprint(type_of(q[\"g\"]))\nprint(type_of(q[\"w\"]))\n",
+    );
+    assert_eq!(code, 0, "{stderr}");
+    assert_eq!(lines, ["0", "Column<Category>", "Column<Float>"]);
+    bin.edge("an empty frame, `n: 3`", "a Category column of no rows");
+    winsorize.edge("an empty frame", "a Float column of no rows");
+
+    // `at: 0` caps nothing, and `at: 0.5` brings every value to the median.
+    let (code, lines, stderr) = printed(
+        "let q = frame(x = [1.0, 2]).add(w = winsorize(x, at: 0), m = winsorize(x, at: 0.5))\nfor i in 1..2 { print(q[\"w\"][i]) }\nfor i in 1..2 { print(q[\"m\"][i]) }\n",
+    );
+    assert_eq!((code, stderr.as_str()), (0, ""));
+    assert_eq!(lines, ["1", "2", "1.5", "1.5"]);
+    winsorize.edge("`at: 0`", "every value unchanged");
+    winsorize.edge("`at: 0.5`", "every value becomes the median");
+
+    // A cut point that falls between Inf and -Inf is no number.
+    let (code, lines, stderr) = printed(
+        "let q = frame(x = [-Inf, Inf]).add(g = to(bin(x, n: 2), Int))\nprint(q[\"g\"][1])\nprint(q[\"g\"][2])\n",
+    );
+    assert_eq!(code, 0, "{stderr}");
+    assert_eq!(lines, ["NA", "NA"]);
+    assert!(
+        stderr.contains(
+            "warning[W0205]: `bin`: a cut point falls between Inf and -Inf, so every group is NA"
+        ),
+        "{stderr}"
+    );
+    bin.edge(
+        "-Inf and Inf alone, `n: 2`",
+        "NA in every row, with W0205: a cut point falls between Inf and -Inf",
+    );
+
+    // A text variable is refused by each.
+    let (code, _, stderr) = printed("frame(x = [\"a\", \"b\"]).add(q = bin(x, n: 2))\n");
+    assert_eq!(code, 1, "{stderr}");
+    assert!(
+        stderr.contains("error[Z0401]: `bin` takes a column of numbers, but this is a Column<Str>"),
+        "{stderr}"
+    );
+    bin.edge(
+        "a text variable, `n: 2`",
+        "refused, Z0401: takes a column of numbers",
+    );
+    let (code, _, stderr) = printed("frame(x = [\"a\", \"b\"]).add(w = winsorize(x))\n");
+    assert_eq!(code, 1, "{stderr}");
+    assert!(
+        stderr.contains(
+            "error[Z0401]: `x` of `winsorize` must be a Column<Float>, but this is a Column<Str>"
+        ),
+        "{stderr}"
+    );
+    winsorize.edge("a text variable", "refused, Z0401: must be a Column<Float>");
 }
 
 #[test]

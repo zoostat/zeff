@@ -9,10 +9,16 @@
 //! the shipped frames in both directions and on the generated pairs, keys that repeat in both
 //! frames among them; their edge cases and messages; and the property that the two joins split
 //! the left frame between them, in its order, the semi join keeping the left rows of the inner.
+//!
+//! What is compared with R and what is asserted at a boundary is entered in the validation
+//! record as it is asserted (release 0.10.0, step 45).
 
 use proptest::prelude::*;
 use serde_json::Value as Json;
 use zeff_testkit::{root, run};
+
+/// The reference file of this file, as the validation record names it.
+const REFERENCE: &str = "r/merge.json";
 
 fn go(script: &str) -> (i32, String, String) {
     let outcome = run(script);
@@ -42,8 +48,18 @@ fn texts(values: &Json) -> Vec<String> {
 }
 
 /// The pairs a join gives, checked against R's: `li` and `ri` columns added to each frame before
-/// the merge, compared row by row with R's lists as columns of the same length.
-fn check_pairs(setup: &str, left: &str, right: &str, keys: &str, join: &str, case: &Json) {
+/// the merge, compared row by row with R's lists as columns of the same length. Each comparison
+/// is entered in the validation record under `dataset`, the name of the pair of frames.
+fn check_pairs(
+    dataset: &str,
+    setup: &str,
+    left: &str,
+    right: &str,
+    keys: &str,
+    join: &str,
+    case: &Json,
+) {
+    let record = zeff_validation::check("merge", REFERENCE, dataset);
     // A side's positions compared row by row; a side that R gives as all `NA` (no match at all)
     // is checked as such, since a list of `NA` alone has no type.
     let check = |name: &str, values: &Json| {
@@ -69,6 +85,12 @@ fn check_pairs(setup: &str, left: &str, right: &str, keys: &str, join: &str, cas
         stdout, expected,
         "{join} on {keys}: the pairs differ from R\n{stderr}"
     );
+    record.agreed(
+        &format!(
+            "{join} join on {keys}: the rows, and the row positions of the left and of the right frame, row by row"
+        ),
+        3,
+    );
     let note = format!(
         "merge: {} matched; {} unmatched; {} unmatched",
         rows(case["matched"].as_u64().unwrap()),
@@ -78,6 +100,12 @@ fn check_pairs(setup: &str, left: &str, right: &str, keys: &str, join: &str, cas
     assert!(
         stderr.contains(&note),
         "{join} on {keys}: expected `{note}`\n{stderr}"
+    );
+    record.agreed(
+        &format!(
+            "{join} join on {keys}: the rows matched and the rows unmatched on each side, in the note"
+        ),
+        3,
     );
 }
 
@@ -101,6 +129,7 @@ fn wages_with_firms_agrees_with_r_under_the_three_joins() {
         let join = case["join"].as_str().unwrap();
         // `industry` is on both sides: as a key with `firm`, the pairs are those on `firm` alone.
         check_pairs(
+            "shipped wages with firms",
             "",
             "dataset(wages)",
             "dataset(firms)",
@@ -136,7 +165,15 @@ fn generated_pairs_agree_with_r_under_every_relation() {
                 format!("{}.rename(gr = g)", frame_of(&case["y"])),
             )
         };
-        check_pairs("", &left, &right, &on, join, case);
+        check_pairs(
+            &format!("generated pair, {}", case["name"].as_str().unwrap()),
+            "",
+            &left,
+            &right,
+            &on,
+            join,
+            case,
+        );
     }
 }
 
@@ -207,8 +244,10 @@ fn every_message() {
 
 /// The left rows a semi or an anti join keeps, checked against R's: a column `li` of row
 /// positions added to the left frame before the merge, and compared with R's list; the result
-/// has the left frame's columns and no other; the note counts what R counts.
-fn check_kept(left: &str, right: &str, keys: &str, case: &Json) {
+/// has the left frame's columns and no other; the note counts what R counts. Each comparison is
+/// entered in the validation record under `dataset`, the name of the pair of frames.
+fn check_kept(dataset: &str, left: &str, right: &str, keys: &str, case: &Json) {
+    let record = zeff_validation::check("merge", REFERENCE, dataset);
     let join = case["join"].as_str().unwrap();
     let kept = texts(&case["li"]);
     let compared = if kept.is_empty() {
@@ -233,6 +272,11 @@ fn check_kept(left: &str, right: &str, keys: &str, case: &Json) {
         stdout, expected,
         "{join} on {keys}: the rows kept differ from R\n{stderr}"
     );
+    // The count of the rows kept, and their positions where R keeps any.
+    record.agreed(
+        &format!("{join} join on {keys}: the left rows kept"),
+        if kept.is_empty() { 1 } else { 2 },
+    );
     let (with, without) = (
         left_rows(case["with_match"].as_u64().unwrap()),
         left_rows(case["without_match"].as_u64().unwrap()),
@@ -251,6 +295,12 @@ fn check_kept(left: &str, right: &str, keys: &str, case: &Json) {
         stderr.contains(&note),
         "{join} on {keys}: expected `{note}`\n{stderr}"
     );
+    record.agreed(
+        &format!(
+            "{join} join on {keys}: the left rows with and without a match and the right rows unmatched, in the note"
+        ),
+        3,
+    );
 }
 
 #[test]
@@ -260,10 +310,22 @@ fn the_semi_and_anti_joins_agree_with_r() {
     // wages, where three firms have no worker. `industry` is in both frames and is no key: a
     // join that adds no column has nothing to tell apart.
     for case in json["filtering_shipped"].as_array().unwrap() {
-        check_kept("dataset(wages)", "dataset(firms)", "firm", case);
+        check_kept(
+            "shipped wages with firms",
+            "dataset(wages)",
+            "dataset(firms)",
+            "firm",
+            case,
+        );
     }
     for case in json["filtering_reversed"].as_array().unwrap() {
-        check_kept("dataset(firms)", "dataset(wages)", "firm", case);
+        check_kept(
+            "shipped firms with wages",
+            "dataset(firms)",
+            "dataset(wages)",
+            "firm",
+            case,
+        );
     }
     let cases = json["filtering"].as_array().unwrap();
     assert_eq!(cases.len(), 14, "seven pairs under the two joins");
@@ -283,8 +345,124 @@ fn the_semi_and_anti_joins_agree_with_r() {
             let g: Vec<String> = texts(&side["g"]).iter().map(|s| format!("{s:?}")).collect();
             format!("frame(k = [{k}], g = [{}])", g.join(", "))
         };
-        check_kept(&frame_of(&case["x"]), &frame_of(&case["y"]), &on, case);
+        check_kept(
+            &format!("generated pair, {}", case["name"].as_str().unwrap()),
+            &frame_of(&case["x"]),
+            &frame_of(&case["y"]),
+            &on,
+            case,
+        );
     }
+}
+
+/// The plain boundaries of `merge`, each asserted by its code and its reason, or by what it
+/// gives, and entered in the validation record as an edge case: the stored outputs hold their
+/// every word, and a reader of the record needs them said.
+#[test]
+fn the_boundaries_say_their_code_and_their_reason() {
+    let edge = zeff_validation::check("merge", REFERENCE, "edge cases");
+    for (case, script, code, phrase) in [
+        (
+            "a key that repeats on both sides, with no `relation:`",
+            "frame(k = [1, 1], v = [1, 2]).merge(frame(k = [1, 1], w = [3, 4]), on: k)",
+            "Z0603",
+            "many-to-many merge refused",
+        ),
+        (
+            "a relation that does not hold (`one_to_one`, a key repeating on the left)",
+            "frame(k = [1, 1], v = [1, 2]).merge(frame(k = [1, 2], w = [3, 4]), on: k, relation: one_to_one)",
+            "Z0603",
+            "`relation: one_to_one` does not hold: 1 key of `k` repeats on the left",
+        ),
+        (
+            "a relation that does not hold (`many_to_one`, a key repeating on the right)",
+            "frame(k = [1, 2], v = [1, 2]).merge(frame(k = [1, 1], w = [3, 4]), on: k, relation: many_to_one)",
+            "Z0603",
+            "`relation: many_to_one` does not hold: 1 key of `k` repeats on the right",
+        ),
+        (
+            "a column in both frames that is no key, without `suffixes:`",
+            "frame(k = [1, 2], v = [1, 2]).merge(frame(k = [1, 2], v = [3, 4]), on: k)",
+            "Z0604",
+            "column `v` exists in both frames and is not a key",
+        ),
+        (
+            "a key that one frame has not",
+            "frame(k = [1, 2], v = [1, 2]).merge(frame(j = [1, 2], w = [3, 4]), on: k)",
+            "Z0101",
+            "no variable `k` in",
+        ),
+        (
+            "a key of another type in each frame, which cannot be compared",
+            "frame(k = [1, 2], v = [1, 2]).merge(frame(k = [\"1\", \"2\"], w = [3, 4]), on: k)",
+            "Z0401",
+            "`k` is a column of Int in",
+        ),
+        (
+            "no key named",
+            "frame(k = [1, 2], v = [1, 2]).merge(frame(k = [1, 2], w = [3, 4]))",
+            "Z0406",
+            "`merge` needs `on:`",
+        ),
+        (
+            "a join that is none of the five",
+            "frame(k = [1, 2], v = [1, 2]).merge(frame(k = [1, 2], w = [3, 4]), on: k, join: outer)",
+            "Z0402",
+            "`outer` is not one of the allowed words",
+        ),
+    ] {
+        let (exit, _, stderr) = go(&format!("{script}\n"));
+        assert_eq!(exit, 1, "{script}\n{stderr}");
+        assert!(
+            stderr.contains(&format!("error[{code}]")),
+            "{script}\n{stderr}"
+        );
+        assert!(stderr.contains(phrase), "{script}\n{stderr}");
+        edge.edge(case, &format!("refused, {code}: {phrase}"));
+    }
+
+    // Keys that are NA match nothing, not even each other: the row is unmatched on each side.
+    let (code, stdout, stderr) = go(
+        "let m = frame(k = [1, NA], v = [1, 2]).merge(frame(k = [1, NA], w = [5, 6]), on: k)\nm.n_rows()\nm.where(is_missing(w)).n_rows()\n",
+    );
+    assert_eq!(code, 0, "{stderr}");
+    assert_eq!(stdout, "2\n1\n");
+    assert!(
+        stderr.contains("merge: 1 row matched; 1 left row unmatched; 1 right row unmatched"),
+        "{stderr}"
+    );
+    edge.edge(
+        "a key that is NA in a row of each frame",
+        "NA matches nothing: the row is unmatched on each side, and the note counts it",
+    );
+
+    // No key in common, a frame of no rows on either side, and a shared column told apart.
+    let (code, stdout, stderr) = go(
+        "let l = frame(k = [1, 2], v = [1, 2])\nlet r = frame(k = [3, 4], w = [5, 6])\n\
+         l.merge(r, on: k).where(is_missing(w)).n_rows()\nl.merge(r, on: k, join: inner).n_rows()\nl.merge(r, on: k, join: full).n_rows()\n\
+         l.merge(r, on: k, join: semi).n_rows()\nl.merge(r, on: k, join: anti).n_rows()\n\
+         l.merge(r.head(0), on: k).n_rows()\nl.head(0).merge(r, on: k).n_rows()\nl.head(0).merge(r, on: k, join: full).n_rows()\n\
+         l.merge(frame(k = [1, 2], v = [3, 4]), on: k, suffixes: [\"_l\", \"_r\"]).variables()\n",
+    );
+    assert_eq!(code, 0, "{stderr}");
+    assert_eq!(stdout, "2\n0\n4\n0\n2\n2\n0\n2\nk\nv_l\nv_r\n");
+    assert!(
+        stderr.contains("merge: 0 rows matched; 2 left rows unmatched; 2 right rows unmatched"),
+        "{stderr}"
+    );
+    edge.edge(
+        "no key in common",
+        "left: the 2 left rows, the right columns NA; inner: no rows; full: 4 rows; semi: no rows; anti: the 2 left rows",
+    );
+    edge.edge("a right frame of no rows, left join", "the 2 left rows");
+    edge.edge(
+        "a left frame of no rows",
+        "left join: no rows; full join: the 2 right rows",
+    );
+    edge.edge(
+        "a column in both frames that is no key, with `suffixes: [\"_l\", \"_r\"]`",
+        "both are kept, as v_l and v_r",
+    );
 }
 
 #[test]

@@ -59,6 +59,32 @@ fn disagreements(frame_literal: &str, unit: &str, time: &str, x: &str) -> Vec<St
     stdout.lines().map(str::to_string).collect()
 }
 
+/// The reference file, as the validation record names it.
+const REFERENCE: &str = "r/panel.json";
+
+/// Enters in the validation record what `disagreements` has just been asserted to say of a
+/// panel of `rows` rows: every row of every column is R's, exactly. The columns are R's only
+/// if the declaration put each row in its place among its unit's times, gaps and all, so the
+/// same rows are evidence for `panel` too.
+fn record_agreement(dataset: &str, rows: usize) {
+    for (function, what, columns) in [
+        ("lag", "lag(x) and lag(x, n: 2), every row", 2),
+        ("lead", "lead(x), every row", 1),
+        ("diff", "diff(x), every row", 1),
+        (
+            "fill_missing",
+            "fill_missing(x, method: forward) and (x, method: backward), every row",
+            2,
+        ),
+    ] {
+        zeff_validation::check(function, REFERENCE, dataset).agreed(what, rows * columns);
+    }
+    zeff_validation::check("panel", REFERENCE, dataset).agreed(
+        "the place of every row among its unit's times, as lag, lead, diff and the filling read it",
+        rows,
+    );
+}
+
 #[test]
 fn the_generated_panel_agrees_with_r() {
     let json = reference();
@@ -78,6 +104,10 @@ fn the_generated_panel_agrees_with_r() {
     assert_eq!(
         disagreements(&literal, "unit", "time", "x"),
         ["0", "0", "0", "0", "0", "0"]
+    );
+    record_agreement(
+        "a generated panel, its rows shuffled",
+        g["unit"].as_array().unwrap().len(),
     );
 }
 
@@ -100,6 +130,10 @@ fn a_slice_of_wages_agrees_with_r() {
     assert_eq!(
         disagreements(&literal, "worker", "year", "wage"),
         ["0", "0", "0", "0", "0", "0"]
+    );
+    record_agreement(
+        "wages, the first 300 workers",
+        w["worker"].as_array().unwrap().len(),
     );
     // And on the shipped frame itself, whose declaration it carries.
     let (code, stdout, stderr) = go(
@@ -125,6 +159,168 @@ fn a_slice_of_wages_agrees_with_r() {
         .filter(|v| v != &&Json::String("NA".into()))
         .count();
     assert_eq!(stdout, format!("{n_lag}\n{n_diff}\n{n_lead}\n"));
+    let lines: Vec<&str> = stdout.lines().collect();
+    for (function, line, count) in [
+        ("lag", lines[0], n_lag),
+        ("diff", lines[1], n_diff),
+        ("lead", lines[2], n_lead),
+    ] {
+        zeff_validation::check(function, REFERENCE, "wages, the first 300 workers").same(
+            "the number of rows with a value, on the shipped frame and its own declaration",
+            line,
+            count.to_string().as_str(),
+        );
+    }
+}
+
+/// The values a script prints, one to a line, with its exit code and its messages.
+fn printed(script: &str) -> (i32, Vec<String>, String) {
+    let (code, stdout, stderr) = go(script);
+    (code, stdout.lines().map(str::to_string).collect(), stderr)
+}
+
+/// What the four functions do at the edges, each asserted value by value and entered in the
+/// validation record (the snapshot below keeps the layouts; a stored output is no reference):
+/// one row, a gap in a unit's times, every value missing, an empty frame, no declaration, a
+/// text variable, and for the filling a group's border and a call with nothing to fill by.
+#[test]
+fn the_edge_cases_of_lag_lead_diff_and_fill_missing() {
+    let record = |function: &str| zeff_validation::check(function, REFERENCE, "edge cases");
+
+    // One row: no period before it and none after.
+    let (code, lines, stderr) = printed(
+        "let p = frame(u = [1], t = [2020], x = [3.5]).panel(unit: u, time: t)\nlet q = p.add(a = lag(x), b = lead(x), c = diff(x), d = fill_missing(x, method: forward))\nprint(q[\"a\"][1])\nprint(q[\"b\"][1])\nprint(q[\"c\"][1])\nprint(q[\"d\"][1])\n",
+    );
+    assert_eq!((code, stderr.as_str()), (0, ""));
+    assert_eq!(lines, ["NA", "NA", "NA", "3.5"]);
+    record("lag").edge("one row", "NA: no period before it, and no warning");
+    record("lead").edge("one row", "NA: no period after it, and no warning");
+    record("diff").edge("one row", "NA, and no warning");
+    record("fill_missing").edge("one row", "the value itself");
+
+    // A gap: 2020, 2021 and 2023. The period before 2023 is 2022, which is not there; the
+    // row above is not taken for it.
+    let (code, lines, stderr) = printed(
+        "let p = frame(u = [1, 1, 1], t = [2020, 2021, 2023], x = [1.5, 2.5, 4.5]).panel(unit: u, time: t)\nlet q = p.add(a = lag(x), b = lead(x), c = diff(x))\nfor i in 1..3 { print(q[\"a\"][i]) }\nfor i in 1..3 { print(q[\"b\"][i]) }\nfor i in 1..3 { print(q[\"c\"][i]) }\n",
+    );
+    assert_eq!((code, stderr.as_str()), (0, ""));
+    assert_eq!(lines[..3], ["NA", "1.5", "NA"]);
+    assert_eq!(lines[3..6], ["2.5", "NA", "NA"]);
+    assert_eq!(lines[6..], ["NA", "1", "NA"]);
+    for function in ["lag", "lead", "diff"] {
+        record(function).edge(
+            "a gap in the unit's times",
+            "NA where the period asked for is not in the data: the time is read, not the row beside it",
+        );
+    }
+
+    // Every value of a unit missing: nothing to lag, and nothing to carry.
+    let (code, lines, stderr) = printed(
+        "let p = frame(u = [1, 1, 2], t = [2020, 2021, 2020], x = [NA, NA, 1.5]).panel(unit: u, time: t)\nlet q = p.where(u == 1).add(a = lag(x), b = lead(x), c = diff(x), d = fill_missing(x, method: forward), e = fill_missing(x, method: backward), z = fill_missing(x, 0))\nprint(q[\"a\"][2])\nprint(q[\"b\"][1])\nprint(q[\"c\"][2])\nprint(q[\"d\"][2])\nprint(q[\"e\"][1])\nprint(q[\"z\"][1])\n",
+    );
+    assert_eq!((code, stderr.as_str()), (0, ""));
+    assert_eq!(lines, ["NA", "NA", "NA", "NA", "NA", "0"]);
+    for function in ["lag", "lead", "diff"] {
+        record(function).edge("every value missing", "NA, and no warning");
+    }
+    record("fill_missing").edge(
+        "every value missing",
+        "NA still under `method: forward` and `method: backward`, with nothing to carry; a value given fills every row",
+    );
+
+    // An empty frame: columns of no rows.
+    let (code, lines, stderr) = printed(
+        "let p = frame(u = [1, 1], t = [2020, 2021], x = [1.5, 2.5]).panel(unit: u, time: t)\nlet q = p.where(x > 9).add(a = lag(x), b = lead(x), c = diff(x), d = fill_missing(x, method: forward))\nprint(q.n_rows())\nfor v in [\"a\", \"b\", \"c\", \"d\"] { print(type_of(q[v])) }\n",
+    );
+    assert_eq!(code, 0, "{stderr}");
+    assert_eq!(
+        lines,
+        [
+            "0",
+            "Column<Float>",
+            "Column<Float>",
+            "Column<Float>",
+            "Column<Float>"
+        ]
+    );
+    for function in ["lag", "lead", "diff", "fill_missing"] {
+        record(function).edge("an empty frame", "a Float column of no rows");
+    }
+
+    // No declaration: three of them have no time to read, and the filling follows the rows.
+    for function in ["lag", "lead", "diff"] {
+        let (code, _, stderr) = printed(&format!("frame(x = [1, 2]).add(y = {function}(x))\n"));
+        assert_eq!(code, 1, "{stderr}");
+        assert!(
+            stderr.contains(&format!(
+                "error[Z0602]: `{function}` needs a panel, but the frame has no declaration"
+            )),
+            "{stderr}"
+        );
+        record(function).edge(
+            "a frame with no panel declared",
+            "refused, Z0602: needs a panel",
+        );
+    }
+    let (code, lines, stderr) = printed(
+        "let q = frame(v = [NA, 3, NA]).add(f = fill_missing(v, method: forward), b = fill_missing(v, method: backward))\nfor i in 1..3 { print(q[\"f\"][i]) }\nfor i in 1..3 { print(q[\"b\"][i]) }\n",
+    );
+    assert_eq!((code, stderr.as_str()), (0, ""));
+    assert_eq!(lines, ["NA", "3", "3", "3", "3", "NA"]);
+    record("fill_missing").edge(
+        "a frame with no panel declared",
+        "the rows are filled in the order they stand",
+    );
+    record("fill_missing").edge(
+        "a missing value before the first value, or after the last",
+        "NA still: forward has nothing above it to carry, backward nothing below",
+    );
+
+    // Under `by:` a value is never carried from one group into the next.
+    let (code, lines, stderr) = printed(
+        "let q = frame(g = [1, 1, 2, 2], v = [5, NA, NA, 7]).add(f = fill_missing(v, method: forward), b = fill_missing(v, method: backward), by: g)\nfor i in 1..4 { print(q[\"f\"][i]) }\nfor i in 1..4 { print(q[\"b\"][i]) }\n",
+    );
+    assert_eq!((code, stderr.as_str()), (0, ""));
+    assert_eq!(lines[..4], ["5", "5", "NA", "7"]);
+    assert_eq!(lines[4..], ["5", "NA", "7", "7"]);
+    record("fill_missing").edge(
+        "the border of two groups under `by:`",
+        "a value is never carried from one group into the next",
+    );
+
+    // Neither a value nor a method.
+    let (code, _, stderr) = printed("frame(v = [NA, 3, NA]).add(f = fill_missing(v))\n");
+    assert_eq!(code, 1, "{stderr}");
+    assert!(
+        stderr.contains("error[Z0406]: `fill_missing` needs a value or `method:`"),
+        "{stderr}"
+    );
+    record("fill_missing").edge(
+        "neither a value nor `method:`",
+        "refused, Z0406: needs a value or `method:`",
+    );
+
+    // A text variable has an earlier and a later value, and a filling, but no difference.
+    let (code, lines, stderr) = printed(
+        "let p = frame(u = [1, 1, 1], t = [1, 2, 3], s = [\"a\", NA, \"c\"]).panel(unit: u, time: t)\nlet q = p.add(y = lag(s), z = lead(s), f = fill_missing(s, method: forward))\nprint(q[\"y\"][2])\nprint(q[\"z\"][2])\nprint(q[\"f\"][2])\n",
+    );
+    assert_eq!((code, stderr.as_str()), (0, ""));
+    assert_eq!(lines, ["a", "c", "a"]);
+    record("lag").edge("a text variable", "its earlier value, as for any type");
+    record("lead").edge("a text variable", "its later value, as for any type");
+    record("fill_missing").edge("a text variable", "filled as any type");
+    let (code, _, stderr) = printed(
+        "let p = frame(u = [1, 1], t = [1, 2], s = [\"a\", \"b\"]).panel(unit: u, time: t)\np.add(y = diff(s))\n",
+    );
+    assert_eq!(code, 1, "{stderr}");
+    assert!(
+        stderr.contains("error[Z0215]: `-` does not apply to text"),
+        "{stderr}"
+    );
+    record("diff").edge(
+        "a text variable",
+        "refused, Z0215: `-` does not apply to text",
+    );
 }
 
 #[test]

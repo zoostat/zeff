@@ -115,7 +115,13 @@ impl Printed {
 
 // ----- the reference -----
 
-fn check_one_way(frame_script: &str, case: &Json) {
+/// The reference file, as the validation record names it. A count is a whole number the file
+/// holds, so each is held exactly, a deviation of nought; a percentage is held at the one
+/// decimal a table prints, which agrees or does not and measures nothing.
+const REFERENCE: &str = "r/tabulate.json";
+
+fn check_one_way(dataset: &str, frame_script: &str, case: &Json) {
+    let record = zeff_validation::check("tabulate", REFERENCE, dataset);
     let var = case["var"].as_str().unwrap();
     let levels = strings(&case["levels"]);
     let counts = integers(&case["counts"]);
@@ -133,8 +139,19 @@ fn check_one_way(frame_script: &str, case: &Json) {
             "{var} {level}: {} against {percent}",
             cells[1]
         );
+        record.close(
+            &format!("{var}: N of {level}"),
+            count_of(&cells[0]) as f64,
+            *count as f64,
+            0.0,
+            0.0,
+        );
         total += count;
     }
+    record.agreed(
+        &format!("{var}: the percentages, at the one decimal printed"),
+        levels.len(),
+    );
     let total_row = printed.cells("Total");
     assert_eq!(count_of(&total_row[0]), total);
     assert_eq!(total_row[1], "100.0");
@@ -143,7 +160,8 @@ fn check_one_way(frame_script: &str, case: &Json) {
     assert_eq!(printed.lines.len(), levels.len() + 3, "{stdout}");
 }
 
-fn check_two_way(frame_script: &str, case: &Json) {
+fn check_two_way(dataset: &str, frame_script: &str, case: &Json) {
+    let record = zeff_validation::check("tabulate", REFERENCE, dataset);
     let vars = strings(&case["vars"]);
     let rows = strings(&case["rows"]);
     let cols = strings(&case["cols"]);
@@ -200,6 +218,16 @@ fn check_two_way(frame_script: &str, case: &Json) {
                     shown_percents[at],
                     percents[i][j]
                 );
+                record.close(
+                    &format!(
+                        "{} × {}, percent: {word}: N of {level} × {col}",
+                        vars[0], vars[1]
+                    ),
+                    count_of(&cells[at]) as f64,
+                    counts[i][j] as f64,
+                    0.0,
+                    0.0,
+                );
                 row_total += counts[i][j];
                 column_totals[at] += counts[i][j];
             }
@@ -211,6 +239,13 @@ fn check_two_way(frame_script: &str, case: &Json) {
             assert_eq!(count_of(&total_row[j]), *t);
         }
         assert_eq!(count_of(total_row.last().unwrap()), grand);
+        record.agreed(
+            &format!(
+                "{} × {}: the {word} percentages, at the one decimal printed",
+                vars[0], vars[1]
+            ),
+            rows.len() * cols.len(),
+        );
     }
 }
 
@@ -219,10 +254,10 @@ fn the_shipped_wages_tabulate_as_r_counts_them() {
     let reference = reference();
     let script = "let d = dataset(wages)\n";
     for case in reference["wages"]["one_way"].as_array().unwrap() {
-        check_one_way(script, case);
+        check_one_way("wages", script, case);
     }
     for case in reference["wages"]["two_way"].as_array().unwrap() {
-        check_two_way(script, case);
+        check_two_way("wages", script, case);
     }
 }
 
@@ -231,11 +266,21 @@ fn a_small_frame_with_na_tabulates_as_r_counts_it() {
     let reference = reference();
     let script = "let d = frame(a = [1, NA, 1, 2, 2, 2, NA], b = [\"x\", \"y\", \"x\", \"y\", \"x\", NA, \"y\"])\n";
     for case in reference["small"]["one_way"].as_array().unwrap() {
-        check_one_way(script, case);
+        check_one_way("a small frame with NA", script, case);
     }
     for case in reference["small"]["two_way"].as_array().unwrap() {
-        check_two_way(script, case);
+        check_two_way("a small frame with NA", script, case);
     }
+    // R's levels of this frame end with `NA`, and the tables above have a row and a column
+    // for each of R's levels and no other.
+    assert_eq!(
+        strings(&reference["small"]["one_way"][0]["levels"]).last(),
+        Some(&"NA".to_string())
+    );
+    zeff_validation::check("tabulate", REFERENCE, "a small frame with NA").edge(
+        "missing values",
+        "NA is a level of its own, counted and shown last, as R's table(useNA = \"ifany\") has it",
+    );
 }
 
 // ----- the edge cases -----
@@ -251,6 +296,49 @@ fn an_empty_frame_gives_a_total_of_zero_and_na_percentages() {
         stdout.contains("  Total       0\n             NA\n"),
         "{stdout}"
     );
+    zeff_validation::check("tabulate", REFERENCE, "edge cases").edge(
+        "an empty frame",
+        "a total of 0 and NA for its percentage, with one variable and with two",
+    );
+}
+
+/// The plain edges of a table, each asserted and entered in the validation record: one row,
+/// one level, and a variable whose every value is missing.
+#[test]
+fn one_row_one_level_and_every_value_missing() {
+    let check = zeff_validation::check("tabulate", REFERENCE, "edge cases");
+    for (script, level, cells, case, outcome) in [
+        (
+            "frame(a = [7]).tabulate(a)\n",
+            "7",
+            ["1", "100.0"],
+            "one row",
+            "one level, N of 1, 100.0 per cent",
+        ),
+        (
+            "frame(a = [2, 2, 2]).tabulate(a)\n",
+            "2",
+            ["3", "100.0"],
+            "no variation",
+            "one level with every row, 100.0 per cent",
+        ),
+        (
+            "frame(a = [NA, NA, 1]).where(is_missing(a)).tabulate(a)\n",
+            "NA",
+            ["2", "100.0"],
+            "every value missing",
+            "one level, NA, with every row, and no warning",
+        ),
+    ] {
+        let (code, stdout, stderr) = go(script);
+        assert_eq!((code, stderr.as_str()), (0, ""), "{script}");
+        let printed = Printed::of(&stdout);
+        assert_eq!(printed.cells(level), cells, "{stdout}");
+        assert_eq!(printed.cells("Total"), cells, "{stdout}");
+        // The heading, the level, the rule and the total: no other row.
+        assert_eq!(printed.lines.len(), 4, "{stdout}");
+        check.edge(case, outcome);
+    }
 }
 
 #[test]
@@ -284,6 +372,10 @@ fn one_variable_takes_only_the_percentage_of_the_total() {
     let (code, _, stderr) = go("frame(a = [1, 2]).tabulate(a, percent: col)\n");
     assert_eq!(code, 1);
     assert!(stderr.contains("need two variables"), "{stderr}");
+    zeff_validation::check("tabulate", REFERENCE, "edge cases").edge(
+        "one variable with `percent: row` or `percent: col`",
+        "refused: Z0401 for row, and for col the message that these need two variables",
+    );
 }
 
 #[test]

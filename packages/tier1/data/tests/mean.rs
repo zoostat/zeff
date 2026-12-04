@@ -38,6 +38,8 @@ fn all_missing_and_no_rows_give_na_with_a_warning() {
         without_format_notes(&stderr),
         "warning[W0201]: all 3 rows have NA in x: the result is NA (line 2)\nwarning[W0201]: all 3 rows have NA in y: the result is NA (line 3)\n"
     );
+    let check = zeff_validation::check("mean", "functions.json", "all_na");
+    check.edge("every value missing", "NA with W0201: all 3 rows have NA");
     let (code, stdout, stderr) = go(
         "let d = import(\"data/empty.csv\", types: {x: Float, y: Bool})\nd.mean(x)\nd.mean(y)\n",
     );
@@ -47,6 +49,9 @@ fn all_missing_and_no_rows_give_na_with_a_warning() {
         without_format_notes(&stderr),
         "warning[W0201]: x has no values: the result is NA (line 2)\nwarning[W0201]: y has no values: the result is NA (line 3)\n"
     );
+    check
+        .on("empty")
+        .edge("an empty frame", "NA with W0201: no values");
 }
 
 #[test]
@@ -56,6 +61,8 @@ fn one_row_zero_variance_and_a_large_constant() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(stdout, "42\n3.5\n1\n");
     assert_eq!(without_format_notes(&stderr), "");
+    let check = zeff_validation::check("mean", "functions.json", "one_row");
+    check.edge("one row", "the value itself, and no warning");
     let (code, stdout, stderr) = go(
         "let d = import(\"data/zero_variance.csv\")\nd.mean(constant)\nd.mean(constant_with_na)\nd.mean(big_constant)\n",
     );
@@ -67,6 +74,10 @@ fn one_row_zero_variance_and_a_large_constant() {
     assert_eq!(
         without_format_notes(&stderr),
         "warning[W0201]: 1 row with NA in constant_with_na was skipped (line 3)\n"
+    );
+    check.on("zero_variance").edge(
+        "no variation",
+        "the constant, 3.25, and 1000000000 at six digits for 1000000000.5",
     );
 }
 
@@ -94,6 +105,15 @@ fn infinities_follow_the_rules_of_section_4_1() {
         without_format_notes(&stderr),
         "note: 2 values of nan_mixed read as NA from NaN (line 1)\nwarning[W0204]: both holds both Inf and -Inf, so its mean is NA (line 4)\nwarning[W0201]: 2 rows with NA in nan_mixed were skipped (line 5)\n"
     );
+    let check = zeff_validation::check("mean", "functions.json", "infinities");
+    check.edge(
+        "an infinite value",
+        "Inf with Inf among the values and -Inf with -Inf, and no warning",
+    );
+    check.edge(
+        "Inf and -Inf together",
+        "NA with W0204: the variable holds both Inf and -Inf",
+    );
 }
 
 #[test]
@@ -117,6 +137,10 @@ fn the_large_file_and_the_magnitudes_print_six_significant_digits() {
     assert_eq!(
         without_format_notes(&stderr),
         "warning[W0201]: 61 rows with NA in hours were skipped (line 3)\n"
+    );
+    zeff_validation::check("mean", "functions.json", "magnitudes").edge(
+        "values near a billion, and values near 1e-301",
+        "the first prints its ten digits before the point, the second in exponent form",
     );
 }
 

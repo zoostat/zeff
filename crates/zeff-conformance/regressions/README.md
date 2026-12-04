@@ -50,3 +50,6 @@ since 0.3.0 and in places no ordinary analysis reaches: a quantile at a probabil
 1e-100 where the distribution's first parameter is large, and Student's t losing digits as its
 degrees of freedom grow. The second prints its figures to fifteen digits, since six would not
 show it.
+
+One more of 0.10.0 is an internal error the same validation met among the frame verbs (step
+46d): a frame with no rows reshaped from wide to long.

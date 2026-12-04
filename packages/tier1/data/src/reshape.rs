@@ -366,9 +366,17 @@ pub fn to_long(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         columns.push((names[p].clone(), column.take(&row_of)));
     }
     let name_column: Vec<Value> = (0..n).flat_map(|_| name_values.iter().cloned()).collect();
+    // A frame with no rows has no value to tell the type of the names from: the column is then
+    // of the type `names_type:` says, with no rows, as the column of values is below. (Until
+    // release 0.10.0 this was an internal error.)
+    let names_column_type = match names_type.as_str() {
+        "Int" => ColumnType::Int,
+        "Date" => ColumnType::Date,
+        _ => ColumnType::Str,
+    };
     columns.push((
         names_to.clone(),
-        collect_column(&name_column).ok_or_else(|| internal(ctx, "the names column"))?,
+        collect_column(&name_column).unwrap_or_else(|| Column::missing(names_column_type, n * k)),
     ));
     let mut values: Vec<Value> = Vec::with_capacity(n * k);
     for r in 0..n {

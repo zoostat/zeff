@@ -5,10 +5,17 @@
 //! is empty after `distinct`, that `sample` with one seed gives the same rows twice and without
 //! replacement repeats no row. The stochastic class of `sample`, fifty seeds against the
 //! uniform, is `nightly_stochastic.rs`.
+//!
+//! What is compared with R and what is asserted at a boundary is entered in the validation
+//! record as it is asserted (release 0.10.0, step 45). `sample` is of the stochastic class: its
+//! reference is the engine itself, run again with the same seed.
 
 use proptest::prelude::*;
 use serde_json::Value as Json;
 use zeff_testkit::{root, run};
+
+/// The reference file of this file, as the validation record names it.
+const REFERENCE: &str = "r/distinct.json";
 
 fn go(script: &str) -> (i32, String, String) {
     let outcome = run(script);
@@ -38,8 +45,9 @@ fn strings(values: &Json) -> Vec<String> {
 }
 
 /// The script's view of a frame's rows: the 1-based position of every row kept, and the table of
-/// repeated keys, for the keys named.
-fn check_case(frame_script: &str, case: &Json) {
+/// repeated keys, for the keys named. Each comparison is entered in the validation record under
+/// `dataset`, the name of the frame.
+fn check_case(dataset: &str, frame_script: &str, case: &Json) {
     let keys = strings(&case["keys"]);
     let vars = if keys.len() == 1 {
         keys[0].clone()
@@ -66,6 +74,10 @@ fn check_case(frame_script: &str, case: &Json) {
         Some(kept.len().to_string().as_str()),
         "distinct({vars}) kept another count\n{stderr}"
     );
+    zeff_validation::check("distinct", REFERENCE, dataset).agreed(
+        &format!("distinct({vars}): the rows kept, none outside R's and as many as R's"),
+        2,
+    );
     // The table: title, blank, header, then one row per repeated key as `key... copies`.
     let rest: Vec<&str> = lines.collect();
     let repeated = case["repeated"].as_array().unwrap();
@@ -89,10 +101,18 @@ fn check_case(frame_script: &str, case: &Json) {
         })
         .collect();
     assert_eq!(body, expected, "duplicates({vars})\n{stdout}{stderr}");
+    zeff_validation::check("duplicates", REFERENCE, dataset).agreed(
+        &format!("duplicates({vars}): the repeated keys and the copies of each"),
+        1,
+    );
     if repeated.is_empty() {
         assert!(
             stderr.contains(&format!("no repeated values of {}", keys.join(", "))),
             "{stderr}"
+        );
+        zeff_validation::check("duplicates", REFERENCE, "edge cases").edge(
+            &format!("no key is repeated ({vars} on {dataset})"),
+            "a table of no rows, and a note that says so",
         );
     }
 }
@@ -104,6 +124,7 @@ fn distinct_and_duplicates_agree_with_r_on_wages() {
         // `industry` is a category, whose key order is its level order; as text it sorts by
         // code point, as R's radix order sorts it.
         check_case(
+            "shipped wages, workers 1 to 50",
             "let d = dataset(wages).where(worker <= 50).add(industry = to(industry, Str))\n",
             case,
         );
@@ -121,8 +142,193 @@ fn distinct_and_duplicates_agree_with_r_with_na_keys() {
         .collect();
     let frame = format!("let d = frame(a = [{a}], b = [{}])\n", b.join(", "));
     for case in small["cases"].as_array().unwrap() {
-        check_case(&frame, case);
+        check_case("small", &frame, case);
     }
+    // The key `a` is 1, NA, 1, NA, 2, 1: R keeps the first row of the missing key as it keeps
+    // the first of any other, and counts its two copies; the comparisons above held them.
+    let by_a = &small["cases"][0];
+    assert_eq!(strings(&by_a["keys"]), ["a"]);
+    assert_eq!(strings(&by_a["kept"]), ["1", "2", "5"]);
+    assert!(
+        by_a["repeated"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|r| strings(&r["key"]) == ["NA"] && r["copies"] == 2)
+    );
+    zeff_validation::check("distinct", REFERENCE, "edge cases").edge(
+        "keys that are NA (a = 1, NA, 1, NA, 2, 1)",
+        "NA is one key: its first row is kept, as R's `duplicated` keeps it",
+    );
+    zeff_validation::check("duplicates", REFERENCE, "edge cases").edge(
+        "keys that are NA (a = 1, NA, 1, NA, 2, 1)",
+        "NA is one key, listed with its 2 copies",
+    );
+}
+
+/// `sample` against itself, as its class has it (Engine and Project Specification, section
+/// 13): another program's generator is another, so no reference file can hold its rows; what
+/// is promised is that one seed gives the same rows. A script is run twice with one seed, on
+/// the shipped `wages` and on the large file, and gives the same positions; with another seed
+/// it gives others.
+#[test]
+fn one_seed_gives_the_same_rows_twice_and_another_seed_gives_others() {
+    for (dataset, frame, share) in [
+        ("shipped wages", "dataset(wages)", "0.001"),
+        ("wages_large", "import(\"data/wages_large.csv\")", "0.01"),
+    ] {
+        // The positions of the rows drawn, at most twenty so that all of them are printed.
+        let drawn = |options: &str| -> String {
+            let (code, stdout, stderr) = go(&format!(
+                "let d = {frame}.add(one = 1).add(position = running(one, stat: sum))\nd.sample({options})[\"position\"]\n"
+            ));
+            assert_eq!(code, 0, "{options}: {stderr}");
+            assert!(stdout.starts_with("Column<Int> · 1"), "{options}: {stdout}");
+            stdout
+        };
+        let record = zeff_validation::check("sample", zeff_validation::ITSELF, dataset);
+        for (what, options) in [
+            ("15 rows without replacement", "n: 15".to_string()),
+            (
+                "15 rows with replacement",
+                "n: 15, with_replacement: true".to_string(),
+            ),
+            ("a share of the rows", format!("frac: {share}")),
+        ] {
+            let first = drawn(&format!("{options}, seed: 20261015"));
+            let again = drawn(&format!("{options}, seed: 20261015"));
+            record.same(
+                &format!("{what}, the script run twice with one seed: the positions of the rows"),
+                &first,
+                &again,
+            );
+            let other = drawn(&format!("{options}, seed: 20261016"));
+            assert_ne!(
+                first, other,
+                "{dataset}, {what}: another seed, the same rows"
+            );
+        }
+    }
+}
+
+/// The plain boundaries of `distinct`, `duplicates` and `sample`, each asserted by its code
+/// and its reason, or by what it gives, and entered in the validation record as an edge case:
+/// the stored outputs below hold their every word, and a reader of the record needs them said.
+#[test]
+fn the_boundaries_say_their_code_and_their_reason() {
+    let edge = |function: &str| {
+        let reference = if function == "sample" {
+            zeff_validation::ITSELF
+        } else {
+            REFERENCE
+        };
+        zeff_validation::check(function, reference, "edge cases")
+    };
+    for (function, script, code, phrase) in [
+        (
+            "distinct",
+            "frame(x = [1, 2]).distinct(y)",
+            "Z0101",
+            "no variable `y` in",
+        ),
+        (
+            "distinct",
+            "frame(x = [1, 2]).distinct()",
+            "Z0406",
+            "`distinct` needs `vars`",
+        ),
+        (
+            "duplicates",
+            "frame(x = [1, 2]).duplicates([x, y])",
+            "Z0101",
+            "no variable `y` in",
+        ),
+        (
+            "duplicates",
+            "frame(x = [1, 2]).duplicates()",
+            "Z0406",
+            "`duplicates` needs `vars`",
+        ),
+        (
+            "sample",
+            "frame(x = [1, 2]).sample()",
+            "Z0406",
+            "`sample` needs `n:` or `frac:`",
+        ),
+        (
+            "sample",
+            "frame(x = [1, 2]).sample(n: 1, frac: 0.5)",
+            "Z0410",
+            "`sample` takes `n:` or `frac:`, not both",
+        ),
+        (
+            "sample",
+            "frame(x = [1, 2]).sample(n: 3)",
+            "Z0401",
+            "`n:` of `sample` is 3, but the frame has 2 rows",
+        ),
+        (
+            "sample",
+            "frame(x = [1, 2]).sample(frac: 1.5)",
+            "Z0401",
+            "`frac:` of `sample` is a share between 0 and 1, but this is 1.5",
+        ),
+        (
+            "sample",
+            "frame(x = [1, 2]).head(0).sample(n: 1, seed: 1)",
+            "Z0401",
+            "`n:` of `sample` is 1, but the frame has 0 rows",
+        ),
+    ] {
+        let (exit, _, stderr) = go(&format!("{script}\n"));
+        assert_eq!(exit, 1, "{script}\n{stderr}");
+        assert!(
+            stderr.contains(&format!("error[{code}]")),
+            "{script}\n{stderr}"
+        );
+        assert!(stderr.contains(phrase), "{script}\n{stderr}");
+        edge(function).edge(script, &format!("refused, {code}: {phrase}"));
+    }
+
+    // What is allowed at the edge: one value in every row, no rows, a sample of none, and
+    // more rows than the frame has when a row may be drawn again.
+    let (code, stdout, stderr) = go(
+        "frame(x = [4, 4, 4]).distinct(x).n_rows()\nlet none = frame(a = [1, 2]).head(0)\nnone.distinct(a).n_rows()\nnone.duplicates(a)\nframe(x = [1, 2]).sample(n: 0, seed: 3).n_rows()\nnone.sample(frac: 0.5, seed: 1).n_rows()\nframe(x = [1, 2]).sample(n: 3, with_replacement: true, seed: 2).n_rows()\n",
+    );
+    assert_eq!(code, 0, "{stderr}");
+    let lines: Vec<&str> = stdout.lines().filter(|l| !l.trim().is_empty()).collect();
+    assert_eq!(
+        lines,
+        ["1", "0", "duplicates · a", "  a   copies", "0", "0", "3"],
+        "{stdout}"
+    );
+    for note in [
+        "note: 2 rows dropped as repeats of x; 1 row distinct",
+        "note: no repeated values of a",
+        "note: 0 of 2 rows sampled with seed 3",
+        "note: 0 of 0 rows sampled with seed 1",
+        "note: 3 of 2 rows sampled with replacement with seed 2",
+    ] {
+        assert!(stderr.contains(note), "{note}\n{stderr}");
+    }
+    edge("distinct").edge(
+        "one value in every row (x = 4, 4, 4)",
+        "one row, and a note that 2 were dropped as repeats",
+    );
+    edge("distinct").edge("a frame of no rows", "a frame of no rows");
+    edge("duplicates").edge(
+        "a frame of no rows",
+        "a table of no rows, and a note: no repeated values",
+    );
+    edge("sample").edge("n: 0", "a frame of no rows, and the note says 0 of 2");
+    edge("sample").edge(
+        "a share of a frame of no rows",
+        "a frame of no rows, and the note says 0 of 0",
+    );
+    edge("sample").edge(
+        "more rows than the frame has, with replacement (3 of 2)",
+        "3 rows",
+    );
 }
 
 #[test]

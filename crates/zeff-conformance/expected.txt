@@ -347,6 +347,8 @@ regressions/quantile_far_in_a_lower_tail/stdout 6cabb287035efdd9
 regressions/quantile_far_in_a_lower_tail/stderr cbf29ce484222325
 regressions/students_t_at_many_degrees_of_freedom/stdout 1a30d9257daea5d9
 regressions/students_t_at_many_degrees_of_freedom/stderr cbf29ce484222325
+regressions/to_long_of_a_frame_with_no_rows/stdout e837bad2b8801e02
+regressions/to_long_of_a_frame_with_no_rows/stderr c3c27f82d055dbea
 plot/lines/stdout c69bf28498722bf2
 plot/lines/stderr 292ed9115946fd12
 plot/lines/scene 8254e5ee90898373

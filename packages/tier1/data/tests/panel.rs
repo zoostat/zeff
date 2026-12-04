@@ -76,6 +76,85 @@ fn edge_cases() {
     insta::assert_snapshot!("edge_cases", format!("{stdout}---\n{stderr}"));
 }
 
+/// What the declaration does at the edges, each asserted and entered in the validation
+/// record (the snapshots keep the layouts and the whole messages; a stored output is no
+/// reference): one row, an empty frame, rows out of time order, a unit seen twice at one
+/// time, a missing unit or time, and a time that is no period.
+#[test]
+fn the_edge_cases_of_panel() {
+    let check = zeff_validation::check("panel", "r/panel.json", "edge cases");
+    for (frame, header, case, outcome) in [
+        (
+            "frame(firm = [1], year = [2020])",
+            "1\np · 1 row × 2 variables · panel firm × year\n",
+            "one row",
+            "declared: a panel of one unit at one time",
+        ),
+        (
+            "frame(firm = [1, 2], year = [2020, 2021]).where(firm > 5)",
+            "0\np · 0 rows × 2 variables · panel firm × year\n",
+            "an empty frame",
+            "declared: a panel of no rows",
+        ),
+    ] {
+        let (code, stdout, stderr) = go(&format!(
+            "let p = {frame}.panel(unit: firm, time: year)\nprint(p.n_rows())\np\n"
+        ));
+        assert_eq!(code, 0, "{stderr}");
+        assert!(stdout.starts_with(header), "{stdout}");
+        assert!(!stderr.contains("warning["), "{stderr}");
+        check.edge(case, outcome);
+    }
+    // Rows out of time order keep their order, and the declaration reads the time: the
+    // year before 2022 is 2021, two rows below.
+    let (code, stdout, stderr) = go(
+        "let p = frame(firm = [3, 3, 3], year = [2022, 2020, 2021], x = [3.5, 1.5, 2.5]).panel(unit: firm, time: year)\nlet q = p.add(prev = lag(x))\nfor i in 1..3 { print(q[\"x\"][i]) }\nfor i in 1..3 { print(q[\"prev\"][i]) }\n",
+    );
+    assert_eq!((code, stderr.as_str()), (0, ""));
+    assert_eq!(stdout, "3.5\n1.5\n2.5\n2.5\nNA\n1.5\n");
+    check.edge(
+        "rows out of time order",
+        "the rows keep their order, and a lag reads the period before by its time",
+    );
+    for (frame, message, case, outcome) in [
+        (
+            "frame(firm = [1, 1], year = [2020, 2020], sales = [8, 9])",
+            "error[Z0601]: `firm` 1 is observed twice at `year` 2020",
+            "a unit with two rows at one time",
+            "refused, Z0601: observed twice, naming the unit and the time",
+        ),
+        (
+            "frame(firm = [1, NA], year = [2020, 2021])",
+            "error[Z0601]: `firm` has NA in 1 row, which a panel cannot order",
+            "a missing unit",
+            "refused, Z0601: NA in the unit, which a panel cannot order",
+        ),
+        (
+            "frame(firm = [1, 2], year = [2020, NA])",
+            "error[Z0601]: `year` has NA in 1 row, which a panel cannot order",
+            "a missing time",
+            "refused, Z0601: NA in the time, which a panel cannot order",
+        ),
+        (
+            "frame(firm = [1, 2], year = [\"2020\", \"2021\"])",
+            "error[Z0601]: `time:` of `panel` must be an Int or a Date, but `year` is a Str variable",
+            "a time that is text",
+            "refused, Z0601: the time must be an Int or a Date",
+        ),
+        (
+            "frame(firm = [1, 2], year = [2020.5, 2021])",
+            "error[Z0601]: `time:` of `panel` must be an Int or a Date, but `year` is a Float variable",
+            "a time that is a Float",
+            "refused, Z0601: the time must be an Int or a Date",
+        ),
+    ] {
+        let (code, _, stderr) = go(&format!("{frame}.panel(unit: firm, time: year)\n"));
+        assert_eq!(code, 1, "{frame}: {stderr}");
+        assert!(stderr.contains(message), "{frame}: {stderr}");
+        check.edge(case, outcome);
+    }
+}
+
 #[test]
 fn every_message() {
     let scripts = [

@@ -102,13 +102,6 @@ contains
 replace
 extract
 split
-frame
-import
-n_rows
-n_cols
-variables
-head
-tail
 where
 select
 drop
@@ -116,40 +109,8 @@ rename
 add
 update
 label
-recode
-panel
-sort
-describe
-mean
-sd
-variance
-median
-quantile of a frame
-min of a frame
-max of a frame
-sum
-n
-n_distinct
-summary of a frame
-tabulate
-lag
-lead
-diff
-fill_missing
-row_number
-running
-rank
-bin
-distinct
-duplicates
-sample
-aggregate
-merge
 append of a frame
 to_long
-to_wide
-save
-row
 dataset
 datasets
 margins
@@ -196,12 +157,3 @@ clamp
 logit
 inv_logit
 assert
-drop_missing
-between
-center
-standardize
-iqr
-mad
-skewness
-kurtosis
-winsorize

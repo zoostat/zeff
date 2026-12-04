@@ -143,6 +143,144 @@ fn grouped_statistics_agree_with_r() {
             outcome.output.stdout,
             outcome.output.stderr
         );
+
+        // The validation record. The counts above say that no group differs and keep no
+        // figure, so the same table is made again and each statistic of each group printed
+        // in full and held to R's: the exact reducers exactly, the closed-form ones within a
+        // relative 1e-12, as above. Each is evidence for its statistic; that the groups, their
+        // keys and their order are R's is evidence for `aggregate`.
+        let dataset = if is_wage1 { "wage1" } else { "wages" };
+        let names: Vec<&str> = EXACT.iter().chain(CLOSE.iter()).copied().collect();
+        let mut script = format!(
+            "{frame}let a = d.aggregate({}, by: {by})\n",
+            definitions.join(", ")
+        );
+        for name in &names {
+            script.push_str(&format!(
+                "for i in 1..{} {{ print(to(a[\"{name}\"][i], Str)) }}\n",
+                groups.len()
+            ));
+        }
+        let outcome = run_with(&[("data/wage1.csv", &wage1)], &script);
+        assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
+        let printed: Vec<&str> = outcome.output.stdout.lines().collect();
+        assert_eq!(printed.len(), names.len() * groups.len(), "by {by}");
+        for (k, name) in names.iter().enumerate() {
+            let function = match *name {
+                "min" | "max" => format!("{name} of a frame"),
+                "q90" => "quantile of a frame".to_string(),
+                other => other.to_string(),
+            };
+            let check = zeff_validation::check(&function, "r/aggregate.json", dataset);
+            let relative = if EXACT.contains(name) { 0.0 } else { 1e-12 };
+            for (i, group) in groups.iter().enumerate() {
+                let want = match &group[*name] {
+                    Json::String(text) => in_full(text),
+                    other => other.as_f64().unwrap(),
+                };
+                check.close(
+                    &format!("{name} of {value} by {by}, group {}", group["key"]),
+                    in_full(printed[k * groups.len() + i]),
+                    want,
+                    relative,
+                    0.0,
+                );
+            }
+        }
+        zeff_validation::check("aggregate", "r/aggregate.json", dataset).agreed(
+            &format!(
+                "by {by}: the number of groups, the keys of each in order and its fourteen statistics"
+            ),
+            1 + (keys.len() + names.len()) * groups.len(),
+        );
+    }
+}
+
+/// A number printed in full by `print(to(x, Str))`, or written in R's file: the shortest text
+/// that reads back to the same number; `NA` reads as a NaN, which the record takes for a
+/// missing value.
+fn in_full(text: &str) -> f64 {
+    match text.trim() {
+        "NA" => f64::NAN,
+        "Inf" => f64::INFINITY,
+        "-Inf" => f64::NEG_INFINITY,
+        other => other
+            .parse()
+            .unwrap_or_else(|_| panic!("not a number: {other}")),
+    }
+}
+
+/// What `aggregate` does at the edges, each asserted value by value and entered in the
+/// validation record (the snapshot below keeps the layouts; a stored output is no reference).
+#[test]
+fn the_edge_cases_of_aggregate() {
+    let check = zeff_validation::check("aggregate", "r/aggregate.json", "edge cases");
+    // The script, the lines it prints, a warning it gives (or none), the case and the outcome.
+    for (script, lines, warning, case, outcome) in [
+        (
+            "let a = frame(g = [1, 2], x = [1.0, 2]).head(0).aggregate(m = mean(x), rows = n(), by: g)\nprint(a.n_rows())\n",
+            vec!["0"],
+            "",
+            "an empty frame, with `by:`",
+            "no group: a frame of no rows, and no warning",
+        ),
+        (
+            "let a = frame(g = [1, 2], x = [1.0, 2]).head(0).aggregate(m = mean(x), rows = n())\nprint(a.n_rows())\nprint(a[\"rows\"][1])\nprint(a[\"m\"][1])\n",
+            vec!["1", "0", "NA"],
+            "warning[W0201]: x has no values: the result is NA",
+            "an empty frame, without `by:`",
+            "one row: n() is 0 and the mean NA, with W0201",
+        ),
+        (
+            "let a = frame(g = [1, 1, 2], x = [1.0, NA, NA]).aggregate(m = mean(x), rows = n(), by: g)\nprint(a.n_rows())\nprint(a[\"m\"][1])\nprint(a[\"m\"][2])\nprint(a[\"rows\"][2])\n",
+            vec!["2", "1", "NA", "1"],
+            "warning[W0201]: 2 rows with NA in x were skipped",
+            "a group whose every value is missing",
+            "the group is kept: its mean is NA and n() counts its row; W0201 counts the rows skipped",
+        ),
+        (
+            "let a = frame(g = [\"b\", \"a\", NA, \"a\"], x = [1, 2, 3, 4]).aggregate(total = sum(x), by: g)\nprint(a.n_rows())\nprint(a[\"g\"][1])\nprint(a[\"g\"][3])\nprint(a[\"total\"][3])\n",
+            vec!["3", "a", "NA", "3"],
+            "",
+            "a missing key",
+            "NA is a group of its own, placed last",
+        ),
+        (
+            "let a = frame(g = [7], x = [2.5]).aggregate(m = mean(x), s = sd(x), rows = n(), by: g)\nprint(a.n_rows())\nprint(a[\"m\"][1])\nprint(a[\"s\"][1])\nprint(a[\"rows\"][1])\n",
+            vec!["1", "2.5", "NA", "1"],
+            "warning[W0205]: sd needs at least two values, but x has one: the result is NA",
+            "one row",
+            "one group: the value for the mean, NA for the sd with W0205",
+        ),
+    ] {
+        let (code, stdout, stderr) = go(script);
+        assert_eq!(code, 0, "{script}{stderr}");
+        assert_eq!(stdout.lines().collect::<Vec<_>>(), lines, "{script}");
+        if warning.is_empty() {
+            assert_eq!(stderr, "", "{script}");
+        } else {
+            assert!(stderr.contains(warning), "{script}{stderr}");
+        }
+        check.edge(case, outcome);
+    }
+    for (script, message, case, outcome) in [
+        (
+            "frame(g = [1, 2], x = [1.0, 2]).aggregate(y = x + 1, by: g)\n",
+            "error[Z0401]: `y` of `aggregate` gives a Column, not one value per group",
+            "a definition that does not reduce its group",
+            "refused, Z0401: a Column, not one value per group",
+        ),
+        (
+            "frame(g = [1, 2], x = [\"a\", \"b\"]).aggregate(m = mean(x), by: g)\n",
+            "error[Z0401]: `mean` needs a Bool, Int or Float, but `x` is Str",
+            "a text variable in a statistic of numbers",
+            "refused, Z0401, by the statistic: needs a Bool, Int or Float",
+        ),
+    ] {
+        let (code, _, stderr) = go(script);
+        assert_eq!(code, 1, "{script}{stderr}");
+        assert!(stderr.contains(message), "{script}{stderr}");
+        check.edge(case, outcome);
     }
 }
 

@@ -2,6 +2,11 @@
 //! and TSV files on every type and awkward value as snapshots; the path rules and every
 //! message; and the property that `import` of a saved frame gives the frame back, bit for bit,
 //! for Bool, Int, Float, Str and Date columns, with a category as text.
+//!
+//! For the validation record (release 0.10.0, step 45): the files are held by the output
+//! stored with the test, every byte of them, since the way a file is written is the engine's
+//! own; the boundaries are entered as they are asserted. The property is the engine against
+//! itself and is not entered.
 
 use proptest::prelude::*;
 use std::path::Path;
@@ -79,6 +84,103 @@ w.save("output/wages_tab.txt", format: "tsv")
         ));
     }
     insta::assert_snapshot!("files", shown);
+    // For the validation record: the stored output holds every byte of the ten files.
+    let stored = |dataset: &str| zeff_validation::check("save", zeff_validation::STORED, dataset);
+    stored("a frame of every type and awkward value").agreed(
+        "the bytes of the CSV file, the TSV file, the file with the codes of a category, the file with a byte-order mark, and the header alone of the frame with no rows",
+        5,
+    );
+    stored("text with outer blanks and a tab").agreed("the bytes of the TSV file", 1);
+    stored("a DateTime and NA").agreed("the bytes of the CSV file", 1);
+    stored("shipped wages, two rows").agreed(
+        "the bytes of the CSV file, the file with codes, and the tab-separated file named .txt",
+        3,
+    );
+}
+
+/// The plain boundaries of `save`, each asserted by its code and its reason, or by the file
+/// it writes, and entered in the validation record as an edge case: the stored outputs hold
+/// their every word, and a reader of the record needs them said.
+#[test]
+fn the_boundaries_say_their_code_and_their_reason() {
+    let edge = zeff_validation::check("save", zeff_validation::STORED, "edge cases");
+    for (case, script, code, phrase) in [
+        (
+            "a path with no extension",
+            "frame(x = [1]).save(\"output/x\")",
+            "Z0716",
+            "`output/x` has no extension, so no format is chosen",
+        ),
+        (
+            "an extension that is no format of `save`",
+            "frame(x = [1]).save(\"output/x.docx\")",
+            "Z0716",
+            "`.docx` is not a format `save` writes",
+        ),
+        (
+            "a format of a later release",
+            "frame(x = [1]).save(\"output/x.parquet\")",
+            "Z0716",
+            "this release writes CSV and TSV",
+        ),
+        (
+            "a path outside the project",
+            "frame(x = [1]).save(\"../x.csv\")",
+            "Z0707",
+            "cannot write `../x.csv`: it is outside the project",
+        ),
+        (
+            "a folder that does not exist",
+            "frame(x = [1]).save(\"nowhere/x.csv\")",
+            "Z0707",
+            "the folder `nowhere/` does not exist",
+        ),
+        (
+            "`save` inside a function",
+            "fn keep(d: Frame) -> Nothing {\n    d.save(\"output/x.csv\")\n}\nkeep(frame(x = [1]))",
+            "Z0110",
+            "`save` is allowed only in a script, not inside the function `keep`",
+        ),
+    ] {
+        let (exit, _, stderr) = go(&format!("{script}\n"));
+        assert_eq!(exit, 1, "{script}\n{stderr}");
+        assert!(
+            stderr.contains(&format!("error[{code}]")),
+            "{script}\n{stderr}"
+        );
+        assert!(stderr.contains(phrase), "{script}\n{stderr}");
+        edge.edge(case, &format!("refused, {code}: {phrase}"));
+    }
+
+    // A frame of no rows is a file of its header; one row with a missing value is an empty
+    // field; a bare name is written under `output/`.
+    let (code, _, stderr, files) = run_and_read(
+        "frame(x = [1, 2], s = [\"a\", \"b\"]).head(0).save(\"output/none.csv\")\nframe(x = [1.5], s = [\"a\"]).update(s = to(NA, Str)).save(\"one.csv\")\n",
+        &["none.csv", "one.csv"],
+    );
+    assert_eq!(code, 0, "{stderr}");
+    assert_eq!(files[0].1, "x,s\n");
+    assert_eq!(files[1].1, "x,s\n1.5,\n");
+    assert!(
+        stderr.contains("note: saved output/none.csv · 0 rows × 2 variables"),
+        "{stderr}"
+    );
+    assert!(
+        stderr.contains("note: saved output/one.csv · 1 row × 2 variables"),
+        "{stderr}"
+    );
+    edge.edge(
+        "a frame of no rows",
+        "a file of the header alone, and the note says 0 rows",
+    );
+    edge.edge(
+        "one row, with a missing value",
+        "the header and one line, the missing value an empty field",
+    );
+    edge.edge(
+        "a bare file name, with no folder",
+        "written under output/, as the note says",
+    );
 }
 
 #[test]

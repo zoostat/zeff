@@ -1,9 +1,16 @@
 //! `drop_missing` against R (testing handbook, section 1.1; release 0.5.0, step 18): the rows
 //! `na.omit` keeps on the subset of variables, by `complete.cases`, on the frames of
 //! `tests/reference/r/drop_missing.R`, exact: the ids kept, in order, and the count dropped.
+//!
+//! Each comparison and each boundary asserted is entered in the validation record as it is
+//! asserted (release 0.10.0, step 45). The reference file gives its frames no names: a frame is
+//! entered by its rows and the missing values it holds.
 
 use serde_json::Value as Json;
 use zeff_testkit::{root, run};
+
+/// The reference file of this file, as the validation record names it.
+const REFERENCE: &str = "r/drop_missing.json";
 
 fn r_reference() -> Json {
     let path = root().join("tests/reference/r/drop_missing.json");
@@ -28,9 +35,12 @@ fn the_rows_kept_agree_with_na_omit_on_the_subset() {
         // as a Float column of NA computed from `id`.
         let mut typed: Vec<String> = Vec::new();
         let mut all_na: Vec<String> = Vec::new();
+        let (mut rows, mut missing) = (0, 0);
         for c in case["columns"].as_array().unwrap() {
             let name = c["name"].as_str().unwrap();
             let values = strings(&c["values"]);
+            rows = values.len();
+            missing += values.iter().filter(|v| *v == "NA").count();
             if values.iter().all(|v| v == "NA") {
                 all_na.push(format!("{name} = to(NA, Float) * id"));
             } else {
@@ -64,6 +74,12 @@ fn the_rows_kept_agree_with_na_omit_on_the_subset() {
         );
         let found: Vec<i64> = lines.skip(1).filter_map(|l| l.parse().ok()).collect();
         assert_eq!(found, ids, "{script}");
+        let dataset = format!("a frame of {rows} rows with {missing} missing values");
+        let record = zeff_validation::check("drop_missing", REFERENCE, &dataset);
+        record.agreed(
+            &format!("drop_missing([{vars}]): the rows kept, and their ids in order"),
+            2,
+        );
         let dropped = case["dropped"].as_u64().unwrap();
         if dropped > 0 {
             assert!(
@@ -71,6 +87,87 @@ fn the_rows_kept_agree_with_na_omit_on_the_subset() {
                 "{script}\n{}",
                 out.output.stderr
             );
+            record.agreed(
+                &format!("drop_missing([{vars}]): the rows dropped, in the note"),
+                1,
+            );
+        }
+        // The two ends, as R's `na.omit` has them: every row dropped, and none.
+        let edge = zeff_validation::check("drop_missing", REFERENCE, "edge cases");
+        if ids.is_empty() {
+            edge.edge(
+                &format!("every row has NA in a variable named ([{vars}] on {dataset})"),
+                "a frame of no rows, and the note counts every row",
+            );
+        }
+        if dropped == 0 {
+            edge.edge(
+                &format!("no row has NA in the variables named ([{vars}] on {dataset})"),
+                "every row is kept, in its order",
+            );
         }
     }
+}
+
+/// The plain boundaries, each asserted by its code and its reason, or by what it gives, and
+/// entered in the validation record as an edge case.
+#[test]
+fn the_boundaries_say_their_code_and_their_reason() {
+    let edge = zeff_validation::check("drop_missing", REFERENCE, "edge cases");
+    for (case, script, code, phrase) in [
+        (
+            "a variable that is not there",
+            "frame(x = [1, NA], id = [1, 2]).drop_missing(nope)",
+            "Z0101",
+            "no variable `nope` in",
+        ),
+        (
+            "a name that differs only in case",
+            "frame(x = [1, NA], id = [1, 2]).drop_missing([x, X])",
+            "Z0102",
+            "names are case-sensitive",
+        ),
+        (
+            "no variable named",
+            "frame(x = [1, NA], id = [1, 2]).drop_missing()",
+            "Z0406",
+            "`drop_missing` needs `vars`",
+        ),
+    ] {
+        let out = run(&format!("{script}\n"));
+        let stderr = &out.output.stderr;
+        assert_eq!(out.exit_code, 1, "{script}\n{stderr}");
+        assert!(
+            stderr.contains(&format!("error[{code}]")),
+            "{script}\n{stderr}"
+        );
+        assert!(stderr.contains(phrase), "{script}\n{stderr}");
+        edge.edge(case, &format!("refused, {code}: {phrase}"));
+    }
+
+    // Nothing to drop, and a frame of no rows: each says so in a note.
+    let out = run(
+        "let d = frame(x = [1, 2], id = [1, 2])\nd.drop_missing(x).n_rows()\nd.head(0).drop_missing(x).n_rows()\n",
+    );
+    assert_eq!(out.exit_code, 0, "{}", out.output.stderr);
+    assert_eq!(out.output.stdout, "2\n0\n");
+    assert_eq!(
+        out.output.statements[1].stderr,
+        "note: no row had NA in x (line 2)\n"
+    );
+    assert!(
+        out.output.statements[2]
+            .stderr
+            .contains("note: no row kept: the result is empty"),
+        "{}",
+        out.output.stderr
+    );
+    edge.edge(
+        "no row has NA in the variable",
+        "every row is kept, and a note says no row had NA",
+    );
+    edge.edge(
+        "a frame of no rows",
+        "a frame of no rows, and a note that the result is empty",
+    );
 }

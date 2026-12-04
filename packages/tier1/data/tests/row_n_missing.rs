@@ -59,7 +59,7 @@ fn the_numeric_matrices_agree_with_r() {
     let r = reference();
     let cases = r["cases"].as_array().unwrap();
     assert_eq!(cases.len(), 4);
-    for case in cases {
+    for (at, case) in cases.iter().enumerate() {
         let mut names = Vec::new();
         let columns: Vec<String> = case["columns"]
             .as_array()
@@ -77,6 +77,22 @@ fn the_numeric_matrices_agree_with_r() {
             columns.join(", ")
         ));
         assert_eq!(lines, column(&case["row_n_missing"]), "{vars}");
+        // The validation record: a count is a whole number the file holds, so each is held
+        // exactly, a deviation of nought. The matrices are those of `rows_r.rs`.
+        let check = zeff_validation::check("row", "r/rows.json", &format!("matrix {}", at + 1));
+        for (row, (line, want)) in lines[1..]
+            .iter()
+            .zip(case["row_n_missing"].as_array().unwrap())
+            .enumerate()
+        {
+            check.close(
+                &format!("row({vars}, stat: n_missing), row {}", row + 1),
+                line.parse().unwrap(),
+                want.as_i64().unwrap() as f64,
+                0.0,
+                0.0,
+            );
+        }
     }
 }
 
@@ -128,6 +144,19 @@ fn variables_of_five_types_agree_with_r() {
         .collect();
     assert_eq!(all, [0, 4, 3, 2, 1, 5]);
     assert_eq!(strings(&mixed["name"])[4], "");
+    let check = zeff_validation::check("row", "r/rows.json", "a frame of five types");
+    check.agreed(
+        "stat: n_missing, the count of every row: over the five variables, over their range, the numbers, the text and the dates, and one variable",
+        5 * all.len(),
+    );
+    check.edge(
+        "an empty text, `stat: n_missing`",
+        "a value: it is not counted as missing, as R's is.na has it",
+    );
+    check.edge(
+        "a row with every value missing, `stat: n_missing`",
+        "the number of the variables, 5",
+    );
 }
 
 #[test]
@@ -160,6 +189,10 @@ fn the_shipped_wages_agree_with_r() {
             whole(&wages["complete"]),
             "2".to_string(),
         ]
+    );
+    zeff_validation::check("row", "r/rows.json", "wages").agreed(
+        "stat: n_missing: the rows, the sum of the counts and the rows with 0, 1, 2 and 3 values missing over three variables; the sum and the rows with none, asked twice, over all",
+        9,
     );
 }
 
@@ -212,6 +245,20 @@ fn the_edges_and_the_statistics_that_were_there() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(stdout, "Column<Int> · 0 values\n[]\n");
     assert_eq!(stderr, "note: no row kept: the result is empty (line 2)\n");
+    let check = zeff_validation::check("row", "r/rows.json", "edge cases");
+    check.edge(
+        "every value of the row missing, `stat: n_missing`",
+        "the number of the variables",
+    );
+    check.edge(
+        "one variable, `stat: n_missing`",
+        "0 where it has a value and 1 where it has none",
+    );
+    check.edge("a variable named twice, `stat: n_missing`", "counted once");
+    check.edge(
+        "an empty frame, `stat: n_missing`",
+        "an Int column of no rows, and nothing said of the count",
+    );
 }
 
 #[test]
@@ -228,6 +275,10 @@ fn min_valid_changes_nothing_and_a_note_says_so() {
     assert_eq!(
         stderr,
         "note[W0401]: `min_valid:` changes nothing here: `stat: n_missing` counts the missing values and gives a number in every row (line 2)\n  = help: `min_valid:` is the number of values a row needs for a mean or a sum\n"
+    );
+    zeff_validation::check("row", "r/rows.json", "edge cases").edge(
+        "`min_valid:` with `stat: n_missing`",
+        "the same counts, with the note W0401 that it changes nothing",
     );
     // A pragma allows it, as any coded note.
     let (code, _, stderr) = go(&format!(

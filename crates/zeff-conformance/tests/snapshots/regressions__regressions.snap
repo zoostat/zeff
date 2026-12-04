@@ -301,3 +301,31 @@ format(quantile(dist.t(df: 1e20), 1e-300), digits: 15)
 -1.960201239890532
 -37.047096299361201
 ---- regressions/students_t_at_many_degrees_of_freedom/stderr
+==== to_long_of_a_frame_with_no_rows (corrected at 0.10.0)
+// Corrected at release 0.10.0 (step 46d); an internal error since `to_long` arrived, at 0.6.0.
+// A frame with no rows could not be reshaped from wide to long: the column of names was built
+// from the values it was to hold, and with no row there was none to tell its type from, so the
+// call ended in "internal error: this is a bug in Zeff (the names column)". Every other verb
+// gives a frame with no rows its answer. The column is now of the type `names_type:` says,
+// with no rows, as the column of values already was. The validation of the frame verbs met it.
+let empty = frame(firm = [1, 2], sales_2010 = [5.0, 7.5], sales_2011 = [6.0, 8.0]).where(firm > 9)
+let long = empty.to_long("sales_", id: firm, names_to: "year", values_to: "sales")
+long
+let years = empty.to_long("sales_", id: firm, names_to: "year", values_to: "sales", names_type: Int)
+years.n_rows()
+years.describe()
+---- regressions/to_long_of_a_frame_with_no_rows/stdout
+long · 0 rows × 3 variables
+
+     firm   year   sales
+0
+years · 0 rows × 3 variables
+
+  variable   type    non-missing   missing   example
+  firm       Int               0         0   NA
+  year       Int               0         0   NA
+  sales      Float             0         0   NA
+---- regressions/to_long_of_a_frame_with_no_rows/stderr
+note: no row kept: the result is empty (line 7)
+note: to_long: 2 columns of `sales_` into 0 rows as `year` and `sales` (line 8)
+note: to_long: 2 columns of `sales_` into 0 rows as `year` and `sales` (line 10)

@@ -2,6 +2,11 @@
 //! through the engine: against R's `levels<-` and `match` and the rules of question 6 written out
 //! in `tests/reference/r/frames.R`; the edge-case datasets; a property of recoding there and
 //! back; the variable label through the body; every message.
+//!
+//! What is compared with R, what a stored output holds and what is asserted at a boundary is
+//! entered in the validation record as it is asserted (release 0.10.0, step 45). The shipped
+//! `wages` is entered as "shipped wages": the reference file's own `wages` is the small file
+//! of three rows. `label` has no answer of another program's: R has no value labels.
 
 use proptest::prelude::*;
 use serde_json::Value as Json;
@@ -11,6 +16,9 @@ use zeff_core::value::{Frame, Value};
 use zeff_data::labels::label;
 use zeff_diagnostics::{Diagnostic, Span};
 use zeff_testkit::{root, run, run_with};
+
+/// The reference file of this file, as the validation record names it.
+const REFERENCE: &str = "r/frames.json";
 
 fn go(script: &str) -> (i32, String, String) {
     let outcome = run(script);
@@ -95,6 +103,12 @@ fn merged_levels_and_codes_agree_with_r() {
             &strings(&expected["counts"])[..],
             "{case}: the rows of each level"
         );
+        zeff_validation::check("recode", REFERENCE, "wages_large").agreed(
+            &format!(
+                "{case}: the levels, the codes of the first twenty rows and the rows of each level"
+            ),
+            3,
+        );
     }
 }
 
@@ -132,6 +146,19 @@ fn values_recoded_agree_with_r() {
         notes.contains(&format!("`hours` recoded: {hours_changed} rows changed")),
         "{notes}"
     );
+    let record = zeff_validation::check("recode", REFERENCE, "wages_large");
+    record.agreed(
+        "educ, 20 to 19 and 12 to 10: the first twenty values, and the rows changed in the note",
+        2,
+    );
+    record.agreed(
+        "hours, NA to 0: the first twenty values, and the rows changed in the note",
+        2,
+    );
+    zeff_validation::check("recode", REFERENCE, "edge cases").edge(
+        "NA as a key (hours, NA to 0)",
+        "the missing values take the new value, and the note counts them as R does",
+    );
 }
 
 /// The value labels of `female` in the shipped `wages` (0 male, 1 female; 9,491 and 8,921 rows)
@@ -167,6 +194,10 @@ fn value_labels_follow_their_codes_as_the_rule_says() {
             &out[..labels.len()],
             &labels[..],
             "{case}: the labels in code order"
+        );
+        zeff_validation::check("recode", REFERENCE, "shipped wages").agreed(
+            &format!("female, {case}: the value labels in code order"),
+            1,
         );
         let printed_rows: Vec<i64> = out[labels.len()..]
             .iter()
@@ -217,6 +248,152 @@ fn labels_print_in_frames_tables_and_describe() {
             "{stdout}--- messages ---\n{}",
             without_format_notes(&stderr)
         )
+    );
+    // For the validation record: the stored output holds where a value label is printed and
+    // how, which no other program writes.
+    zeff_validation::check(
+        "label",
+        zeff_validation::STORED,
+        "shipped wages, six rows",
+    )
+    .agreed(
+        "the value labels as printed in the frame, in `describe`, in the groups of `summary` and as the levels of a category",
+        4,
+    );
+}
+
+/// The plain boundaries of `label` and `recode`, each asserted by its code and its reason, or
+/// by what it gives, and entered in the validation record as an edge case: the stored outputs
+/// hold their every word, and a reader of the record needs them said.
+#[test]
+fn the_boundaries_say_their_code_and_their_reason() {
+    let wages = "let w = dataset(wages).head(12)\n";
+    for (function, call, code, phrase) in [
+        (
+            "label",
+            "w.label(nope, \"x\")",
+            "Z0101",
+            "no variable `nope` in `w`",
+        ),
+        (
+            "label",
+            "w.label(wage, [1 => \"one\"])",
+            "Z0401",
+            "value labels name the codes of an Int variable, but `wage` is a Float variable",
+        ),
+        (
+            "label",
+            "w.label(educ, [NA => \"none\"])",
+            "Z0401",
+            "a code is a whole number, but the mapping holds NA",
+        ),
+        (
+            "label",
+            "w.label(educ, [1 => NA])",
+            "Z0401",
+            "a value label is text, but the mapping holds NA",
+        ),
+        (
+            "recode",
+            "w.recode(nope, [1 => 2])",
+            "Z0101",
+            "no variable `nope` in `w`",
+        ),
+        (
+            "recode",
+            "w.recode(educ, [\"17\" => 1])",
+            "Z0401",
+            "`educ` is an Int variable, but a key of the mapping is a Str",
+        ),
+        (
+            "recode",
+            "w.recode(educ, [17 => 1.5])",
+            "Z0401",
+            "`educ` is an Int variable, but a value of the mapping is a Float",
+        ),
+        (
+            "recode",
+            "w.recode(educ, 3)",
+            "Z0401",
+            "`mapping` of `recode` must be a Mapping, but this is an Int",
+        ),
+    ] {
+        let (exit, _, stderr) = go(&format!("{wages}{call}\n"));
+        assert_eq!(exit, 1, "{call}\n{stderr}");
+        assert!(
+            stderr.contains(&format!("error[{code}]")),
+            "{call}\n{stderr}"
+        );
+        assert!(stderr.contains(phrase), "{call}\n{stderr}");
+        // `label` is held by its stored output, `recode` by R.
+        let reference = if function == "label" {
+            zeff_validation::STORED
+        } else {
+            REFERENCE
+        };
+        zeff_validation::check(function, reference, "edge cases")
+            .edge(call, &format!("refused, {code}: {phrase}"));
+    }
+
+    // A key that is no value of the variable: a warning, and nothing changes.
+    let (code, stdout, stderr) = go(&format!("{wages}w.recode(educ, [99 => 1]).n_rows()\n"));
+    assert_eq!(code, 0, "{stderr}");
+    assert_eq!(stdout, "12\n");
+    assert!(
+        stderr.contains("warning[W0206]: `recode`: 99 is not a value of `educ`"),
+        "{stderr}"
+    );
+    assert!(
+        stderr.contains("note: `educ` recoded: no row changed"),
+        "{stderr}"
+    );
+    zeff_validation::check("recode", REFERENCE, "edge cases").edge(
+        "a key that is no value of the variable (99 in educ)",
+        "W0206, and a note that no row changed",
+    );
+
+    // Every value missing, one row, and no rows.
+    let (code, stdout, stderr) = go(
+        "let na = import(\"data/all_na.csv\", types: {x: Int})\nna.recode(x, [NA => 0])[\"x\"]\n\
+         let one = import(\"data/one_row.csv\")\none.recode(y, [3.5 => 4])[\"y\"]\n\
+         let e = import(\"data/empty.csv\")\ne.recode(x, [\"a\" => \"b\"]).n_rows()\ne.label(x, \"X\").n_cols()\n",
+    );
+    assert_eq!(code, 0, "{stderr}");
+    assert_eq!(
+        stdout,
+        "Column<Int> · 3 values\n0\n0\n0\nColumn<Float> · 1 value\n4\n0\n2\n"
+    );
+    let notes = without_format_notes(&stderr);
+    assert!(
+        notes.contains("note: `x` recoded: 3 rows changed"),
+        "{notes}"
+    );
+    assert!(
+        notes.contains("note: `y` recoded: 1 row changed"),
+        "{notes}"
+    );
+    assert!(
+        notes.contains("warning[W0206]: `recode`: \"a\" is not a value of `x`"),
+        "{notes}"
+    );
+    let on = |function: &str, reference: &str, dataset: &str| {
+        zeff_validation::check(function, reference, dataset)
+    };
+    on("recode", REFERENCE, "all_na").edge(
+        "every value missing, NA recoded to 0",
+        "0 in every row, and the note counts the 3 rows",
+    );
+    on("recode", REFERENCE, "one_row").edge(
+        "one row, its value a key",
+        "the new value, and the note counts 1 row",
+    );
+    on("recode", REFERENCE, "empty").edge(
+        "a frame of no rows",
+        "a frame of no rows, with W0206: the key is no value",
+    );
+    on("label", zeff_validation::STORED, "empty").edge(
+        "a variable label on a frame of no rows",
+        "the frame, its two variables and no rows",
     );
 }
 
@@ -313,6 +490,11 @@ fn the_variable_label_is_set_and_removed_and_value_labels_are_stored_in_code_ord
         None,
         "an empty text removes the label"
     );
+    let edge = zeff_validation::check("label", zeff_validation::STORED, "edge cases");
+    edge.edge(
+        "a label of blanks alone, on a variable that has one",
+        "the label is removed",
+    );
     assert_eq!(
         label_call(wage.clone(), "wage", mapping(&[(1, "one")])).unwrap_err(),
         "Z0401",
@@ -343,6 +525,14 @@ fn the_variable_label_is_set_and_removed_and_value_labels_are_stored_in_code_ord
         labels(&again).as_deref(),
         Some(r#"{"5": "e"}"#),
         "replaced, not merged"
+    );
+    edge.edge(
+        "value labels given in another order than their codes",
+        "kept in code order",
+    );
+    edge.edge(
+        "value labels given a second time",
+        "the new ones replace the old; they are not merged",
     );
 }
 

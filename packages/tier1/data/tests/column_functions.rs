@@ -80,6 +80,43 @@ fn zero_rows_differ(script: &str) {
     );
 }
 
+// ----- the validation record -----
+
+/// The reference file, as the validation record names it.
+const REFERENCE: &str = "r/running.json";
+
+/// The tests below ask the engine to count the rows that differ from R's, which keeps no
+/// figure. For the record the column is made again, as `v` of the frame `q` that `script`
+/// leaves, each value printed in full with `to(x, Str)` and held to R's exactly, as the
+/// counts hold it: a deviation of nought, measured. `NA` must stand where R has `NA`.
+fn record_column(function: &str, dataset: &str, what: &str, script: &str, expected: &Json) {
+    let expected = expected.as_array().unwrap();
+    let (code, stdout, stderr) = go(&format!(
+        "{script}for i in 1..{} {{ print(to(q[\"v\"][i], Str)) }}\n",
+        expected.len()
+    ));
+    assert_eq!(code, 0, "{script}{stderr}");
+    let lines: Vec<&str> = stdout.lines().collect();
+    assert_eq!(lines.len(), expected.len(), "{script}");
+    let check = zeff_validation::check(function, REFERENCE, dataset);
+    for (row, (line, want)) in lines.iter().zip(expected).enumerate() {
+        let what = format!("{what}, row {}", row + 1);
+        let number = |text: &str| -> f64 {
+            match text {
+                "Inf" => f64::INFINITY,
+                "-Inf" => f64::NEG_INFINITY,
+                other => other
+                    .parse()
+                    .unwrap_or_else(|_| panic!("not a number: {other}")),
+            }
+        };
+        match want.as_str().unwrap() {
+            "NA" => check.same(&what, *line, "NA"),
+            want => check.close(&what, number(line), number(want), 0.0, 0.0),
+        }
+    }
+}
+
 #[test]
 fn running_sums_and_products_agree_with_r() {
     let json = reference();
@@ -99,6 +136,23 @@ fn running_sums_and_products_agree_with_r() {
         ));
     }
     zero_rows_differ(&script);
+    for (x, r, f) in [
+        ("x", "sum", "sum"),
+        ("x_na", "sum_na", "sum"),
+        ("p", "product", "product"),
+        ("p_na", "product_na", "product"),
+    ] {
+        record_column(
+            "running",
+            &format!("the series {x}"),
+            &format!("running(x, stat: {f})"),
+            &format!(
+                "let q = frame(x = {}).add(v = running(x, stat: {f}))\n",
+                numbers(&s[x])
+            ),
+            &s[r],
+        );
+    }
 }
 
 #[test]
@@ -117,6 +171,21 @@ fn ranks_agree_with_r_under_the_four_tie_rules() {
         }
     }
     zero_rows_differ(&script);
+    for block in ["ints", "floats"] {
+        let r = &json["ranks"][block];
+        for ties in ["average", "min", "max", "first"] {
+            record_column(
+                "rank",
+                &format!("the {block}"),
+                &format!("rank(x, ties: {ties})"),
+                &format!(
+                    "let q = frame(x = {}).add(v = rank(x, ties: {ties}))\n",
+                    numbers(&r["x"])
+                ),
+                &r[ties],
+            );
+        }
+    }
 }
 
 #[test]
@@ -163,7 +232,180 @@ fn bins_agree_with_r_cut_and_its_labels() {
                 "{name}: {stderr}"
             ),
         }
+        // The validation record: the label of every row and the levels are R's, exactly.
+        // An interval is a label and has no deviation; the quantile groups of `bin(x, n:)`,
+        // which are numbers, have theirs measured in `quantile_group.rs`.
+        zeff_validation::check("bin", REFERENCE, &format!("breaks: {name}")).agreed(
+            "the interval of every row, by its label, and the levels in their order",
+            case["x"].as_array().unwrap().len() + levels.len(),
+        );
+        if outside > 0 {
+            zeff_validation::check("bin", REFERENCE, &format!("breaks: {name}")).edge(
+                "values outside every interval",
+                &format!("NA, as R's cut gives, with a warning that counts the {outside} rows"),
+            );
+        }
     }
+}
+
+/// The values a script prints, one to a line, with its exit code and its messages.
+fn printed(script: &str) -> (i32, Vec<String>, String) {
+    let (code, stdout, stderr) = go(script);
+    (code, stdout.lines().map(str::to_string).collect(), stderr)
+}
+
+/// What the three functions do at the edges, each asserted value by value and entered in
+/// the validation record (the snapshot below keeps the layouts; a stored output is no
+/// reference): one row, no variation, a missing value, every value missing, an empty frame,
+/// a text variable, and what is particular to each.
+#[test]
+fn the_edge_cases_of_running_rank_and_bin() {
+    let running = zeff_validation::check("running", REFERENCE, "edge cases");
+    let rank = zeff_validation::check("rank", REFERENCE, "edge cases");
+    let bin = zeff_validation::check("bin", REFERENCE, "edge cases");
+
+    // One row.
+    let (code, lines, stderr) = printed(
+        "let q = frame(x = [5]).add(s = running(x, stat: sum), p = running(x, stat: product), r = rank(x), b = to(bin(x, breaks: [0, 10]), Str))\nprint(q[\"s\"][1])\nprint(q[\"p\"][1])\nprint(q[\"r\"][1])\nprint(q[\"b\"][1])\n",
+    );
+    assert_eq!((code, stderr.as_str()), (0, ""));
+    assert_eq!(lines, ["5", "5", "1", "(0,10]"]);
+    running.edge(
+        "one row",
+        "the value itself, for the sum and for the product",
+    );
+    rank.edge("one row", "rank 1");
+    bin.edge("one row", "its interval");
+
+    // No variation: the four tie rules on four equal values.
+    let (code, lines, stderr) = printed(
+        "let q = frame(x = [2, 2, 2, 2]).add(a = rank(x), lo = rank(x, ties: min), hi = rank(x, ties: max), f = rank(x, ties: first))\nfor i in 1..4 { print(q[\"a\"][i]) }\nfor i in 1..4 { print(q[\"lo\"][i]) }\nfor i in 1..4 { print(q[\"hi\"][i]) }\nfor i in 1..4 { print(q[\"f\"][i]) }\n",
+    );
+    assert_eq!((code, stderr.as_str()), (0, ""));
+    assert_eq!(lines[..4], ["2.5", "2.5", "2.5", "2.5"]);
+    assert_eq!(lines[4..8], ["1", "1", "1", "1"]);
+    assert_eq!(lines[8..12], ["4", "4", "4", "4"]);
+    assert_eq!(lines[12..], ["1", "2", "3", "4"]);
+    rank.edge(
+        "no variation, four equal values",
+        "2.5 each under `average`, 1 under `min`, 4 under `max`, 1 to 4 in row order under `first`",
+    );
+
+    // A missing value: the running value is missing from that row on; the rank of the row
+    // is missing and the others are ranked among the values present.
+    let (code, lines, stderr) = printed(
+        "let q = frame(x = [1, NA, 2]).add(s = running(x, stat: sum), r = rank(x))\nfor i in 1..3 { print(q[\"s\"][i]) }\nfor i in 1..3 { print(q[\"r\"][i]) }\n",
+    );
+    assert_eq!((code, stderr.as_str()), (0, ""));
+    assert_eq!(lines, ["1", "NA", "NA", "1", "NA", "2"]);
+    running.edge(
+        "a missing value",
+        "NA in that row and in every row after it, and no warning",
+    );
+    rank.edge(
+        "a missing value",
+        "NA in that row; the others ranked among the values present, and no warning",
+    );
+
+    // Every value missing.
+    let (code, lines, stderr) = printed(
+        "let q = frame(x = [NA, NA, 1.5]).where(is_missing(x)).add(s = running(x, stat: sum), r = rank(x), b = to(bin(x, breaks: [0, 1]), Str))\nprint(q[\"s\"][2])\nprint(q[\"r\"][2])\nprint(q[\"b\"][2])\n",
+    );
+    assert_eq!((code, stderr.as_str()), (0, ""));
+    assert_eq!(lines, ["NA", "NA", "NA"]);
+    running.edge("every value missing", "NA in every row, and no warning");
+    rank.edge("every value missing", "NA in every row, and no warning");
+    bin.edge("every value missing", "NA in every row, and no warning");
+
+    // An empty frame: columns of no rows, each of its type.
+    let (code, lines, stderr) = printed(
+        "let q = frame(x = [1.5, 2.5]).where(x > 9).add(s = running(x, stat: sum), r = rank(x), b = bin(x, breaks: [0, 10]))\nprint(q.n_rows())\nprint(type_of(q[\"s\"]))\nprint(type_of(q[\"r\"]))\nprint(type_of(q[\"b\"]))\n",
+    );
+    assert_eq!(code, 0, "{stderr}");
+    assert_eq!(
+        lines,
+        ["0", "Column<Float>", "Column<Float>", "Column<Category>"]
+    );
+    running.edge("an empty frame", "a Float column of no rows");
+    rank.edge("an empty frame", "a Float column of no rows");
+    bin.edge("an empty frame", "a Category column of no rows");
+
+    // Inf and -Inf in a running sum, and a running sum of Ints beyond 64 bits.
+    let (code, lines, stderr) = printed(
+        "let q = frame(x = [1.0, Inf, -Inf, 2]).add(s = running(x, stat: sum))\nfor i in 1..4 { print(q[\"s\"][i]) }\n",
+    );
+    assert_eq!(code, 0, "{stderr}");
+    assert_eq!(lines, ["1", "Inf", "NA", "NA"]);
+    assert!(
+        stderr.contains("warning[W0205]: `running`: Inf and -Inf together gave NA in 2 rows"),
+        "{stderr}"
+    );
+    running.edge(
+        "Inf and then -Inf in a running sum",
+        "NA from the row where they meet, with W0205",
+    );
+    let (code, _, stderr) =
+        printed("frame(x = [9223372036854775800, 10]).add(s = running(x, stat: sum))\n");
+    assert_eq!(code, 1, "{stderr}");
+    assert!(
+        stderr.contains(
+            "error[Z0211]: Int overflow: the running sum does not fit in 64 bits at row 2"
+        ),
+        "{stderr}"
+    );
+    running.edge(
+        "a running sum of Ints beyond 64 bits",
+        "refused, Z0211: Int overflow, naming the row",
+    );
+
+    // A value on a break falls in the interval closed on its side, and a value outside every
+    // interval is NA with a warning.
+    let (code, lines, stderr) = printed(
+        "let q = frame(x = [0, 10, 20, 30]).add(r = to(bin(x, breaks: [0, 10, 20, 30]), Str), l = to(bin(x, breaks: [0, 10, 20, 30], closed: left), Str))\nfor i in 1..4 { print(q[\"r\"][i]) }\nfor i in 1..4 { print(q[\"l\"][i]) }\n",
+    );
+    assert_eq!(code, 0, "{stderr}");
+    assert_eq!(lines[..4], ["NA", "(0,10]", "(10,20]", "(20,30]"]);
+    assert_eq!(lines[4..], ["[0,10)", "[10,20)", "[20,30)", "NA"]);
+    assert_eq!(
+        stderr
+            .matches("warning[W0210]: `bin`: 1 row outside every interval became NA")
+            .count(),
+        2,
+        "{stderr}"
+    );
+    bin.edge(
+        "a value on a break",
+        "the interval closed on that side: the one below by default, the one above under `closed: left`",
+    );
+    bin.edge(
+        "a value outside every interval",
+        "NA with W0210, which counts the rows",
+    );
+
+    // A text variable: summed and cut it is refused; ranked, it has an order.
+    for (function, call, check) in [
+        ("running", "running(x, stat: sum)", &running),
+        ("bin", "bin(x, breaks: [0, 1])", &bin),
+    ] {
+        let (code, _, stderr) = printed(&format!("frame(x = [\"a\", \"b\"]).add(v = {call})\n"));
+        assert_eq!(code, 1, "{stderr}");
+        assert!(
+            stderr.contains(&format!(
+                "error[Z0401]: `{function}` takes a column of numbers, but this is a Column<Str>"
+            )),
+            "{stderr}"
+        );
+        check.edge(
+            "a text variable",
+            "refused, Z0401: takes a column of numbers",
+        );
+    }
+    let (code, lines, stderr) = printed(
+        "let q = frame(x = [\"b\", \"a\"]).add(r = rank(x))\nprint(q[\"r\"][1])\nprint(q[\"r\"][2])\n",
+    );
+    assert_eq!((code, stderr.as_str()), (0, ""));
+    assert_eq!(lines, ["2", "1"]);
+    rank.edge("a text variable", "ranked in the order of its text");
 }
 
 #[test]

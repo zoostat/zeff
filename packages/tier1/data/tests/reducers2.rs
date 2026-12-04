@@ -6,7 +6,7 @@
 use proptest::prelude::*;
 use serde_json::Value as Json;
 use zeff_core::display::format_float;
-use zeff_testkit::{root, run, run_with};
+use zeff_testkit::{Expected, root, run, run_with};
 
 fn go(script: &str) -> (i32, String, String) {
     let outcome = run(script);
@@ -59,6 +59,110 @@ fn assert_printed(what: &str, printed: &str, expected: f64) {
     );
 }
 
+// ----- the validation record -----
+
+/// The name the validation record gives a statistic: `min`, `max` and `quantile` are each two
+/// functions, and the one of a frame is written with what it is called on.
+fn recorded(statistic: &str) -> String {
+    match statistic {
+        "min" | "max" | "quantile" => format!("{statistic} of a frame"),
+        other => other.to_string(),
+    }
+}
+
+/// Enters in the validation record the printed figures a test has just held to a reference
+/// with `assert_printed`: one line for each function, with the number of its figures. A printed
+/// figure agrees or does not, so these measure no deviation; the test of the statistics in
+/// full, below, does. The function is the word before the bracket of each description
+/// (`frequency variance(wage)` is of `variance`).
+fn record_printed(reference: &str, dataset: &str, expected: &[(String, f64)]) {
+    let mut figures: std::collections::BTreeMap<String, usize> = std::collections::BTreeMap::new();
+    for (what, _) in expected {
+        let call = what.split('(').next().unwrap();
+        *figures
+            .entry(recorded(call.rsplit(' ').next().unwrap()))
+            .or_default() += 1;
+    }
+    for (function, count) in figures {
+        zeff_validation::check(&function, reference, dataset)
+            .agreed("the figures printed, at their six digits", count);
+    }
+}
+
+/// A value a script printed in full with `print(to(x, Str))`, the shortest text that reads
+/// back to the same number; `NA` reads as a NaN, which the record takes for a missing value.
+fn in_full(line: &str) -> f64 {
+    match line.trim() {
+        "NA" => f64::NAN,
+        "Inf" => f64::INFINITY,
+        "-Inf" => f64::NEG_INFINITY,
+        other => other
+            .parse()
+            .unwrap_or_else(|_| panic!("not a number: {other}")),
+    }
+}
+
+/// One question of a test of values in full: the function as the record names it, what is
+/// asked, the expression that answers it on the frame `d`, the reference's value and the
+/// relative tolerance it is held to.
+struct Asked {
+    function: String,
+    what: String,
+    expression: String,
+    want: f64,
+    relative: f64,
+}
+
+impl Asked {
+    fn new(statistic: &str, what: String, expression: String, want: f64, relative: f64) -> Asked {
+        Asked {
+            function: recorded(statistic),
+            what,
+            expression,
+            want,
+            relative,
+        }
+    }
+}
+
+/// Loads a frame as `d`, prints every expression in full, and holds each value to the
+/// reference within its tolerance, entering it in the validation record with the deviation
+/// measured.
+fn hold_in_full(
+    files: &[(&str, &[u8])],
+    load: &str,
+    reference: &str,
+    dataset: &str,
+    asked: &[Asked],
+) {
+    let mut script = format!("let d = {load}\n");
+    for a in asked {
+        script.push_str(&format!("print(to({}, Str))\n", a.expression));
+    }
+    let outcome = run_with(files, &script);
+    assert_eq!(
+        outcome.exit_code, 0,
+        "{dataset}:\n{script}\n{}",
+        outcome.output.stderr
+    );
+    let lines: Vec<&str> = outcome.output.stdout.lines().collect();
+    assert_eq!(
+        lines.len(),
+        asked.len(),
+        "{dataset}: {}",
+        outcome.output.stdout
+    );
+    for (line, a) in lines.iter().zip(asked) {
+        zeff_validation::check(&a.function, reference, dataset).close(
+            &a.what,
+            in_full(line),
+            a.want,
+            a.relative,
+            0.0,
+        );
+    }
+}
+
 // ----- the references -----
 
 #[test]
@@ -96,6 +200,7 @@ fn the_statistics_agree_with_r_on_the_large_file() {
     for (line, (what, want)) in lines.iter().zip(&expected) {
         assert_printed(what, line, *want);
     }
+    record_printed("r/descriptive.json", "wages_large", &expected);
     // Counts: n_distinct and the rows.
     let (code, stdout, stderr) = go(
         "let d = import(\"data/wages_large.csv\")\nn_distinct(d[\"region\"])\nn_distinct(d[\"hours\"])\nd.add(k = n(), r = n_distinct(region))[\"k\"]\n",
@@ -165,6 +270,11 @@ fn the_weighted_statistics_agree_with_r() {
     for (line, (what, want)) in lines.iter().zip(&expected) {
         assert_printed(what, line, *want);
     }
+    record_printed(
+        "r/descriptive.json",
+        "wages_large, weighted by educ",
+        &expected,
+    );
 }
 
 #[test]
@@ -185,7 +295,227 @@ fn the_exact_python_reference_on_the_descriptive_datasets() {
             } else {
                 assert_printed(&format!("{name}: {key}"), line, want.parse().unwrap());
             }
+            zeff_validation::check(key, "descriptive.json", name)
+                .agreed("the figure printed, at its six digits", 1);
         }
+    }
+}
+
+/// The statistics in full against both references (release 0.10.0, step 45). The tests above
+/// hold what a script prints, six digits, which agrees or does not and measures nothing. Here
+/// each value is printed in full with `to(x, Str)` and held to the reference within a relative
+/// 1e-12, so that the validation record has a deviation for every statistic: R's file on its
+/// six datasets (the nine quantile types and the weighted statistics among them), where the
+/// figures have fifteen digits, and Python's exact file on its five.
+#[test]
+fn the_statistics_in_full_are_within_1e_12_of_both_references() {
+    let r = reference("tests/reference/r/descriptive.json");
+    for (name, dataset) in r["datasets"].as_object().unwrap() {
+        let csv = std::fs::read(root().join(dataset["file"].as_str().unwrap())).unwrap();
+        let files: &[(&str, &[u8])] = &[("data/x.csv", &csv)];
+        let mut asked = Vec::new();
+        for (var, stats) in dataset["columns"].as_object().unwrap() {
+            for stat in ["mean", "sd", "variance", "median", "sum"] {
+                asked.push(Asked::new(
+                    stat,
+                    format!("{stat}({var})"),
+                    format!("d.{stat}({var})"),
+                    number(&stats[stat]),
+                    1e-12,
+                ));
+            }
+            // The smallest and the largest value are values of the data, held exactly. R's
+            // file keeps fifteen digits and the values of `offset` and `wide` have more, so
+            // there a difference would be the file's rounding and not the engine's: those two
+            // are held exactly against Python's file in the next test, as `magnitudes`.
+            if !["offset", "wide"].contains(&name.as_str()) {
+                for stat in ["min", "max"] {
+                    asked.push(Asked::new(
+                        stat,
+                        format!("{stat}({var})"),
+                        format!("d.{stat}({var})"),
+                        number(&stats[stat]),
+                        0.0,
+                    ));
+                }
+            }
+            let probs: Vec<f64> = stats["quantiles"]["probs"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(number)
+                .collect();
+            for kind in 1..=9 {
+                let values = stats["quantiles"][format!("type{kind}")]
+                    .as_array()
+                    .unwrap();
+                for (p, want) in probs.iter().zip(values) {
+                    asked.push(Asked::new(
+                        "quantile",
+                        format!("quantile({var}, {p}, type {kind})"),
+                        format!("d.quantile({var}, p: {p:?}, type: {kind})"),
+                        number(want),
+                        1e-12,
+                    ));
+                }
+            }
+            // The counts are whole numbers the file holds, so they are held exactly. R counts
+            // the values present, and so both are asked of the rows that have one: `n()` counts
+            // rows whatever they hold, and `n_distinct` takes `NA` for a value of its own.
+            let present = format!("d.where(!is_missing({var}))");
+            asked.push(Asked::new(
+                "n",
+                format!("n(), of the rows where {var} is present"),
+                format!("{present}.aggregate(k = n())[\"k\"][1]"),
+                stats["n"].as_u64().unwrap() as f64,
+                0.0,
+            ));
+            asked.push(Asked::new(
+                "n_distinct",
+                format!("n_distinct({var}), of the values present"),
+                format!("n_distinct({present}[\"{var}\"])"),
+                stats["n_distinct"].as_u64().unwrap() as f64,
+                0.0,
+            ));
+        }
+        hold_in_full(
+            files,
+            "import(\"data/x.csv\")",
+            "r/descriptive.json",
+            name,
+            &asked,
+        );
+        let Some(weighted) = dataset.get("weighted") else {
+            continue;
+        };
+        let mut asked = Vec::new();
+        for var in ["wage", "hours"] {
+            let w = &weighted[var];
+            for (kind, stat, key) in [
+                ("analytic", "mean", "mean"),
+                ("analytic", "variance", "variance_analytic"),
+                ("analytic", "sd", "sd_analytic"),
+                ("analytic", "sum", "sum_analytic"),
+                ("frequency", "mean", "mean"),
+                ("frequency", "variance", "variance_frequency"),
+                ("frequency", "sd", "sd_frequency"),
+                ("frequency", "sum", "sum_frequency"),
+                ("frequency", "median", "median"),
+                ("sampling", "sum", "sum_frequency"),
+                ("sampling", "mean", "mean"),
+            ] {
+                asked.push(Asked::new(
+                    stat,
+                    format!("{kind} {stat}({var})"),
+                    format!("d.{stat}({var}, weights: educ, weight_type: {kind})"),
+                    number(&w[key]),
+                    1e-12,
+                ));
+            }
+            let probs: Vec<f64> = w["quantiles"]["probs"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(number)
+                .collect();
+            for (p, want) in probs
+                .iter()
+                .zip(w["quantiles"]["values"].as_array().unwrap())
+            {
+                asked.push(Asked::new(
+                    "quantile",
+                    format!("weighted quantile({var}, {p})"),
+                    format!("d.quantile({var}, p: {p:?}, weights: educ)"),
+                    number(want),
+                    1e-12,
+                ));
+            }
+        }
+        hold_in_full(
+            files,
+            "import(\"data/x.csv\")",
+            "r/descriptive.json",
+            &format!("{name}, weighted by educ"),
+            &asked,
+        );
+    }
+    let p = reference("tests/reference/descriptive.json");
+    for (name, dataset) in p["datasets"].as_object().unwrap() {
+        let csv = std::fs::read(root().join(format!("tests/reference/data/{name}.csv"))).unwrap();
+        let asked: Vec<Asked> = ["sum", "mean", "variance", "sd"]
+            .iter()
+            .map(|stat| {
+                Asked::new(
+                    stat,
+                    format!("{stat}(x)"),
+                    format!("d.{stat}(x)"),
+                    in_full(dataset[*stat].as_str().unwrap()),
+                    1e-12,
+                )
+            })
+            .collect();
+        hold_in_full(
+            &[("data/x.csv", &csv)],
+            "import(\"data/x.csv\")",
+            "descriptive.json",
+            name,
+            &asked,
+        );
+    }
+}
+
+/// `min`, `max` and `n()` against the exact reference of every dataset, the edge cases among
+/// them: the smallest and the largest value are values of the data and the rows are counted,
+/// so each is the reference's number itself, a deviation of nought.
+#[test]
+fn min_max_and_the_rows_are_the_exact_reference_s_on_every_dataset() {
+    let reference = zeff_testkit::reference();
+    assert!(reference.datasets.len() >= 10);
+    for (name, dataset) in &reference.datasets {
+        let mut asked = vec![Asked::new(
+            "n",
+            "n(), the rows of the frame".to_string(),
+            "d.aggregate(k = n())[\"k\"][1]".to_string(),
+            dataset.rows as f64,
+            0.0,
+        )];
+        // A column with no value is text to the reader; the reference knows it as numeric.
+        let mut types = Vec::new();
+        for (column, stats) in &dataset.columns {
+            let Some(written) = zeff_testkit::in_code(column) else {
+                continue;
+            };
+            if stats.n == 0 {
+                types.push(format!("{written}: Float"));
+            }
+            for (stat, expected) in [("min", &stats.min), ("max", &stats.max)] {
+                let want = match expected {
+                    Expected::Nothing | Expected::Na => f64::NAN,
+                    Expected::Inf => f64::INFINITY,
+                    Expected::NegInf => f64::NEG_INFINITY,
+                    Expected::Number(x) => *x,
+                };
+                asked.push(Asked::new(
+                    stat,
+                    format!("{stat}({column})"),
+                    format!("d.{stat}({written})"),
+                    want,
+                    0.0,
+                ));
+            }
+        }
+        let options = if types.is_empty() {
+            String::new()
+        } else {
+            format!(", types: {{{}}}", types.join(", "))
+        };
+        hold_in_full(
+            &[],
+            &dataset.import_call(&options),
+            "functions.json",
+            name,
+            &asked,
+        );
     }
 }
 
@@ -264,6 +594,400 @@ fn int_stays_int_bool_counts_true_and_all_missing_is_na() {
     assert!(
         stderr.contains("error[Z0211]: Int overflow: the sum of big does not fit in 64 bits"),
         "{stderr}"
+    );
+    zeff_validation::check("sum", "functions.json", "edge cases").edge(
+        "a sum of Ints beyond 64 bits",
+        "refused, Z0211: Int overflow, the sum does not fit in 64 bits",
+    );
+}
+
+/// What each reducer does on the edge-case datasets, asserted one by one and entered in the
+/// validation record: the value printed, the warning with its code where there is one and no
+/// warning where there is none, and the refusal of a text variable.
+#[test]
+fn the_edge_cases_of_the_reducers() {
+    const ALL_NA: &str = "import(\"data/all_na.csv\", types: {x: Float, y: Int})";
+    const EMPTY: &str = "import(\"data/empty.csv\", types: {x: Float, y: Int})";
+    const ONE_ROW: &str = "import(\"data/one_row.csv\")";
+    const CONSTANT: &str = "import(\"data/zero_variance.csv\")";
+    const INFINITE: &str = "import(\"data/infinities.csv\")";
+    const EVERY_NA: &str = "warning[W0201]: all 3 rows have NA in x: the result is NA";
+    const NO_VALUES: &str = "warning[W0201]: x has no values: the result is NA";
+    let rows = "print(d.aggregate(k = n())[\"k\"][1])";
+    // The statistic, the dataset, the case, the frame, the statement, what it prints, the
+    // warning (or none) and the outcome as the record words it.
+    let cases = [
+        (
+            "variance",
+            "one_row",
+            "one row",
+            ONE_ROW,
+            "d.variance(x)",
+            "NA",
+            "warning[W0205]: variance needs at least two values, but x has one",
+            "NA with W0205: variance needs at least two values",
+        ),
+        (
+            "variance",
+            "zero_variance",
+            "no variation",
+            CONSTANT,
+            "d.variance(constant)",
+            "0",
+            "",
+            "0, and no warning",
+        ),
+        (
+            "variance",
+            "all_na",
+            "every value missing",
+            ALL_NA,
+            "d.variance(x)",
+            "NA",
+            EVERY_NA,
+            "NA with W0201: all 3 rows have NA",
+        ),
+        (
+            "variance",
+            "empty",
+            "an empty frame",
+            EMPTY,
+            "d.variance(x)",
+            "NA",
+            NO_VALUES,
+            "NA with W0201: no values",
+        ),
+        (
+            "variance",
+            "infinities",
+            "an infinite value",
+            INFINITE,
+            "d.variance(plus)",
+            "NA",
+            "warning[W0205]: plus holds an infinite value, so its variance is NA",
+            "NA with W0205: an infinite value",
+        ),
+        (
+            "median",
+            "one_row",
+            "one row",
+            ONE_ROW,
+            "d.median(x)",
+            "42",
+            "",
+            "the value itself",
+        ),
+        (
+            "median",
+            "zero_variance",
+            "no variation",
+            CONSTANT,
+            "d.median(constant)",
+            "3.25",
+            "",
+            "the constant",
+        ),
+        (
+            "median",
+            "all_na",
+            "every value missing",
+            ALL_NA,
+            "d.median(x)",
+            "NA",
+            EVERY_NA,
+            "NA with W0201: all 3 rows have NA",
+        ),
+        (
+            "median",
+            "empty",
+            "an empty frame",
+            EMPTY,
+            "d.median(x)",
+            "NA",
+            NO_VALUES,
+            "NA with W0201: no values",
+        ),
+        (
+            "quantile",
+            "one_row",
+            "one row",
+            ONE_ROW,
+            "d.quantile(x, p: 0.9)",
+            "42",
+            "",
+            "the value itself, whatever p",
+        ),
+        (
+            "quantile",
+            "zero_variance",
+            "no variation",
+            CONSTANT,
+            "d.quantile(constant, p: 0.25)",
+            "3.25",
+            "",
+            "the constant, whatever p",
+        ),
+        (
+            "quantile",
+            "all_na",
+            "every value missing",
+            ALL_NA,
+            "d.quantile(x, p: 0.5)",
+            "NA",
+            EVERY_NA,
+            "NA with W0201: all 3 rows have NA",
+        ),
+        (
+            "quantile",
+            "empty",
+            "an empty frame",
+            EMPTY,
+            "d.quantile(x, p: 0.5)",
+            "NA",
+            NO_VALUES,
+            "NA with W0201: no values",
+        ),
+        (
+            "min",
+            "one_row",
+            "one row",
+            ONE_ROW,
+            "d.min(x)",
+            "42",
+            "",
+            "the value itself",
+        ),
+        (
+            "min",
+            "all_na",
+            "every value missing",
+            ALL_NA,
+            "d.min(x)",
+            "NA",
+            EVERY_NA,
+            "NA with W0201: all 3 rows have NA",
+        ),
+        (
+            "min",
+            "empty",
+            "an empty frame",
+            EMPTY,
+            "d.min(x)",
+            "NA",
+            NO_VALUES,
+            "NA with W0201: no values",
+        ),
+        (
+            "min",
+            "infinities",
+            "an infinite value",
+            INFINITE,
+            "d.min(minus)",
+            "-Inf",
+            "",
+            "-Inf, and no warning",
+        ),
+        (
+            "max",
+            "one_row",
+            "one row",
+            ONE_ROW,
+            "d.max(x)",
+            "42",
+            "",
+            "the value itself",
+        ),
+        (
+            "max",
+            "all_na",
+            "every value missing",
+            ALL_NA,
+            "d.max(x)",
+            "NA",
+            EVERY_NA,
+            "NA with W0201: all 3 rows have NA",
+        ),
+        (
+            "max",
+            "empty",
+            "an empty frame",
+            EMPTY,
+            "d.max(x)",
+            "NA",
+            NO_VALUES,
+            "NA with W0201: no values",
+        ),
+        (
+            "max",
+            "infinities",
+            "an infinite value",
+            INFINITE,
+            "d.max(plus)",
+            "Inf",
+            "",
+            "Inf, and no warning",
+        ),
+        (
+            "sum",
+            "one_row",
+            "one row",
+            ONE_ROW,
+            "d.sum(x)",
+            "42",
+            "",
+            "the value itself",
+        ),
+        (
+            "sum",
+            "all_na",
+            "every value missing",
+            ALL_NA,
+            "d.sum(x)",
+            "NA",
+            EVERY_NA,
+            "NA with W0201: all 3 rows have NA",
+        ),
+        (
+            "sum",
+            "empty",
+            "an empty frame",
+            EMPTY,
+            "d.sum(x)",
+            "NA",
+            NO_VALUES,
+            "NA with W0201: no values",
+        ),
+        (
+            "sum",
+            "infinities",
+            "Inf and -Inf together",
+            INFINITE,
+            "d.sum(both)",
+            "NA",
+            "warning[W0205]: both holds both Inf and -Inf, so its sum is NA",
+            "NA with W0205: both Inf and -Inf",
+        ),
+        (
+            "sum",
+            "infinities",
+            "an infinite value",
+            INFINITE,
+            "d.sum(plus)",
+            "Inf",
+            "",
+            "Inf, and no warning",
+        ),
+        ("n", "empty", "an empty frame", EMPTY, rows, "0", "", "0"),
+        (
+            "n",
+            "all_na",
+            "every value missing",
+            ALL_NA,
+            rows,
+            "3",
+            "",
+            "the rows are counted whatever they hold: 3",
+        ),
+        ("n", "one_row", "one row", ONE_ROW, rows, "1", "", "1"),
+        (
+            "n_distinct",
+            "all_na",
+            "every value missing",
+            ALL_NA,
+            "n_distinct(d[\"x\"])",
+            "1",
+            "",
+            "1: NA counts as one value",
+        ),
+        (
+            "n_distinct",
+            "empty",
+            "an empty frame",
+            EMPTY,
+            "n_distinct(d[\"x\"])",
+            "0",
+            "",
+            "0",
+        ),
+        (
+            "n_distinct",
+            "one_row",
+            "one row",
+            ONE_ROW,
+            "n_distinct(d[\"x\"])",
+            "1",
+            "",
+            "1",
+        ),
+        (
+            "n_distinct",
+            "zero_variance",
+            "no variation",
+            CONSTANT,
+            "n_distinct(d[\"constant\"])",
+            "1",
+            "",
+            "1",
+        ),
+        (
+            "n_distinct",
+            "zero_variance",
+            "a constant with one value missing",
+            CONSTANT,
+            "n_distinct(d[\"constant_with_na\"])",
+            "2",
+            "",
+            "2: the constant, and NA",
+        ),
+    ];
+    for (statistic, dataset, case, frame, statement, printed, warning, outcome) in cases {
+        let (code, stdout, stderr) = go(&format!("let d = {frame}\n{statement}\n"));
+        assert_eq!(code, 0, "{statement} on {dataset}: {stderr}");
+        assert_eq!(stdout, format!("{printed}\n"), "{statement} on {dataset}");
+        if warning.is_empty() {
+            assert!(
+                !stderr.contains("warning["),
+                "{statement} on {dataset}: {stderr}"
+            );
+        } else {
+            assert!(
+                stderr.contains(warning),
+                "{statement} on {dataset}: {stderr}"
+            );
+        }
+        zeff_validation::check(&recorded(statistic), "functions.json", dataset).edge(case, outcome);
+    }
+    // A text variable is refused by each statistic of numbers, and counted by `n_distinct`.
+    for (statistic, call, needs) in [
+        ("variance", "w.variance(name)", "a Bool, Int or Float"),
+        ("median", "w.median(name)", "a Bool, Int or Float"),
+        (
+            "quantile",
+            "w.quantile(name, p: 0.5)",
+            "a Bool, Int or Float",
+        ),
+        ("sum", "w.sum(name)", "a Bool, Int or Float"),
+        ("min", "w.min(name)", "a Bool, Int, Float, Date or DateTime"),
+        ("max", "w.max(name)", "a Bool, Int, Float, Date or DateTime"),
+    ] {
+        let (code, _, stderr) = go(&format!("let w = import(\"data/wages.csv\")\n{call}\n"));
+        assert_eq!(code, 1, "{call}: {stderr}");
+        assert!(
+            stderr.contains(&format!(
+                "error[Z0401]: `{statistic}` needs {needs}, but `name` is Str"
+            )),
+            "{call}: {stderr}"
+        );
+        zeff_validation::check(&recorded(statistic), "functions.json", "edge cases")
+            .edge("a text variable", &format!("refused, Z0401: needs {needs}"));
+    }
+    let (code, stdout, stderr) = go(
+        "let w = import(\"data/wages.csv\")\nprint(w.aggregate(k = n_distinct(name))[\"k\"][1])\n",
+    );
+    assert_eq!((code, stdout.as_str()), (0, "3\n"), "{stderr}");
+    zeff_validation::check("n_distinct", "functions.json", "edge cases").edge(
+        "a text variable",
+        "counted as any other: 3 names in the 3 rows of wages.csv",
     );
 }
 

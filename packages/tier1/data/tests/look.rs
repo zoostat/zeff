@@ -1,6 +1,9 @@
 //! `n_rows`, `n_cols` and `variables`: the reference on every dataset, the edge-case files, frames
 //! built in the script, a property on random frames, the printed list, and every message the
 //! checker gives for a call that is wrong.
+//!
+//! What is compared with a reference file, what a stored output holds and what is asserted at a
+//! boundary is entered in the validation record as it is asserted (release 0.10.0, step 45).
 
 use proptest::prelude::*;
 use zeff_testkit::{reference, root, run, run_with};
@@ -36,10 +39,53 @@ fn every_dataset_gives_its_rows_its_variables_and_their_names() {
             want.push('\n');
         }
         assert_eq!(outcome.output.stdout, want, "{name}");
+        // For the validation record: the rows are the reference's. The count of the variables
+        // and their names are read here from the file's own header; R holds them for two of
+        // the files, and the test below compares with it.
+        zeff_validation::check("n_rows", "functions.json", name).same(
+            "the rows of the file",
+            outcome.output.statements[1].stdout.trim(),
+            dataset.rows.to_string().as_str(),
+        );
         // The import may have notes of its own; the three methods have none.
         for statement in &outcome.output.statements[1..] {
             assert_eq!(statement.stderr, "", "{name}: no message of their own");
         }
+    }
+}
+
+/// The rows, the count of the variables and their names against R's `nrow`, `ncol` and `names`
+/// (`tests/reference/r/frames.json`), on the two files it holds them for.
+#[test]
+fn the_rows_the_variables_and_their_names_agree_with_r() {
+    let text = std::fs::read_to_string(root().join("tests/reference/r/frames.json")).unwrap();
+    let r: serde_json::Value = serde_json::from_str(&text).unwrap();
+    for name in ["wages", "wages_large"] {
+        let held = &r["datasets"][name];
+        let (code, stdout, stderr) = go(&format!(
+            "let d = import(\"data/{name}.csv\")\nd.n_rows()\nd.n_cols()\nd.variables()\n"
+        ));
+        assert_eq!(code, 0, "{name}: {stderr}");
+        let mut lines = stdout.lines();
+        let record = |function: &str| zeff_validation::check(function, "r/frames.json", name);
+        record("n_rows").same(
+            "the rows",
+            lines.next().unwrap(),
+            held["n_rows"].to_string().as_str(),
+        );
+        record("n_cols").same(
+            "the count of the variables",
+            lines.next().unwrap(),
+            held["n_cols"].to_string().as_str(),
+        );
+        let names: Vec<&str> = lines.collect();
+        let want: Vec<&str> = held["variables"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| v.as_str().unwrap())
+            .collect();
+        record("variables").same("the names, in the file's order", &names, &want);
     }
 }
 
@@ -51,9 +97,20 @@ fn a_frame_of_no_rows_and_a_frame_of_one() {
         go("let d = import(\"data/empty.csv\")\nd.n_rows()\nd.n_cols()\nd.variables()\n");
     assert_eq!(code, 0);
     assert_eq!(stdout, "0\n2\nx\ny\n");
+    for (function, outcome) in [
+        ("n_rows", "0"),
+        ("n_cols", "2, the names of the header"),
+        ("variables", "x and y, the names of the header"),
+    ] {
+        zeff_validation::check(function, "functions.json", "empty")
+            .edge("a file with a header and no rows", outcome);
+    }
     let (code, stdout, _) = go("let d = import(\"data/one_row.csv\")\nd.n_rows()\nd.n_cols()\n");
     assert_eq!(code, 0);
     assert_eq!(stdout, "1\n3\n");
+    for (function, outcome) in [("n_rows", "1"), ("n_cols", "3")] {
+        zeff_validation::check(function, "functions.json", "one_row").edge("one row", outcome);
+    }
 }
 
 #[test]
@@ -77,6 +134,15 @@ fn names_are_the_frames_own() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(stdout, "2\n2\nwage\nGross Sales\n");
     assert_eq!(stderr, "");
+    let edge = zeff_validation::check("variables", "functions.json", "edge cases");
+    edge.edge(
+        "names with spaces, brackets, backticks, a leading digit and another script",
+        "given as the file has them",
+    );
+    edge.edge(
+        "the same file read with `names: snake`",
+        "the names the reader made: gross_sales_total, x_y, case, v4, x1st, wage, wage_2",
+    );
 }
 
 #[test]
@@ -84,6 +150,10 @@ fn rows_with_missing_values_count_like_any_other() {
     let (code, stdout, _) = go("let d = import(\"data/all_na.csv\")\nd.n_rows()\n");
     assert_eq!(code, 0);
     assert_eq!(stdout, "3\n");
+    zeff_validation::check("n_rows", "functions.json", "all_na").edge(
+        "every value of every row missing",
+        "3: a row of missing values is a row",
+    );
 }
 
 #[test]
@@ -104,6 +174,22 @@ fn a_long_list_of_variables_prints_twenty_then_the_count() {
     let (code, stdout, stderr) = go(&format!("frame({}).variables()\n", columns.join(", ")));
     assert_eq!(code, 0, "{stderr}");
     insta::assert_snapshot!("long_variables", stdout);
+    // For the validation record: the stored output holds the list as it is printed.
+    zeff_validation::check(
+        "variables",
+        zeff_validation::STORED,
+        "a frame of 23 variables",
+    )
+    .agreed(
+        "the list as printed: twenty names, then the count of the rest",
+        1,
+    );
+    assert_eq!(stdout.lines().count(), 21, "{stdout}");
+    assert_eq!(stdout.lines().last(), Some("… and 3 more items"));
+    zeff_validation::check("variables", zeff_validation::STORED, "edge cases").edge(
+        "more than twenty variables, printed",
+        "twenty names, then `… and 3 more items`",
+    );
 }
 
 // ----- every message a wrong call gives -----
@@ -196,6 +282,7 @@ fn describe_counts_every_dataset_as_the_reference_does() {
         let file = std::fs::read_to_string(root().join(&dataset.file)).unwrap();
         let header: Vec<&str> = file.lines().next().unwrap().split(',').collect();
         assert_eq!(rows.len(), header.len(), "{name}: one row per variable");
+        let mut compared = 0;
         // The counts of the numeric columns are the reference's; names with spaces split, so
         // the counts are read from the end of the row.
         for (column, stats) in &dataset.columns {
@@ -215,6 +302,15 @@ fn describe_counts_every_dataset_as_the_reference_does() {
                     zeff_diagnostics::count(stats.missing as u64).as_str()
                 ),
                 "{name}.{column}:\n{text}"
+            );
+            compared += 2;
+        }
+        // For the validation record. A file with no numeric variable has nothing the
+        // reference counts.
+        if compared > 0 {
+            zeff_validation::check("describe", "functions.json", name).agreed(
+                "the non-missing and the missing count of every numeric variable",
+                compared,
             );
         }
         assert_eq!(outcome.output.statements[1].stderr, "", "{name}");
@@ -293,6 +389,112 @@ fn describe_on_the_edge_cases_and_the_printed_frames() {
         all.push_str(&format!("## {name}\n{stdout}\n"));
     }
     insta::assert_snapshot!("describe_and_printed_frames", all);
+    // For the validation record: the stored output holds every character of these tables,
+    // which no other program writes.
+    for dataset in [
+        "wages",
+        "all_na",
+        "empty",
+        "one_row",
+        "unicode_labels",
+        "infinities",
+        "awkward_names",
+        "wages_large",
+    ] {
+        zeff_validation::check("describe", zeff_validation::STORED, dataset)
+            .agreed("the table as printed", 1);
+    }
+}
+
+/// The plain boundaries of the functions of this file, each asserted by what is printed or by
+/// its code and its reason, and entered in the validation record as an edge case: the stored
+/// outputs hold their every word, and a reader of the record needs them said.
+#[test]
+fn the_boundaries_say_what_they_give_or_their_code_and_their_reason() {
+    // `describe` where there is nothing, or nothing but missing values, to describe: a row
+    // for each variable all the same, text for want of a value to guess a type from.
+    let rows_of = |file: &str| -> Vec<Vec<String>> {
+        let (code, stdout, stderr) = go(&format!("import(\"data/{file}.csv\").describe()\n"));
+        assert_eq!(code, 0, "{file}: {stderr}");
+        stdout
+            .lines()
+            .skip(3)
+            .map(|l| l.split_whitespace().map(str::to_string).collect())
+            .collect()
+    };
+    assert_eq!(
+        rows_of("empty"),
+        [["x", "Str", "0", "0", "NA"], ["y", "Str", "0", "0", "NA"]]
+    );
+    zeff_validation::check("describe", "functions.json", "empty").edge(
+        "a file with a header and no rows",
+        "a row for each variable: Str, none present, none missing, NA for the example",
+    );
+    assert_eq!(
+        rows_of("all_na"),
+        [
+            ["x", "Str", "0", "3", "NA"],
+            ["y", "Str", "0", "3", "NA"],
+            ["z", "Str", "0", "3", "NA"]
+        ]
+    );
+    zeff_validation::check("describe", "functions.json", "all_na").edge(
+        "every value missing",
+        "a row for each variable: Str, none present, 3 missing, NA for the example",
+    );
+    assert_eq!(
+        rows_of("one_row"),
+        [
+            ["x", "Int", "1", "0", "42"],
+            ["y", "Float", "1", "0", "3.5"],
+            ["flag", "Bool", "1", "0", "true"]
+        ]
+    );
+    zeff_validation::check("describe", "functions.json", "one_row").edge(
+        "one row",
+        "a row for each variable, its one value the example",
+    );
+
+    // The calls that are wrong.
+    for (function, script, code, phrase) in [
+        (
+            "describe",
+            "let d = import(\"data/wages.csv\")\nd.describe().mean(wage)\n",
+            "Z0401",
+            "`mean` cannot be called on a Table",
+        ),
+        (
+            "n_rows",
+            "n_rows(3)\n",
+            "Z0401",
+            "`n_rows` cannot be called on an Int",
+        ),
+        (
+            "n_rows",
+            "let w = import(\"data/wages.csv\")\nw.n_rows(by: id)\n",
+            "Z0404",
+            "`n_rows` has no argument called `by`",
+        ),
+        ("n_cols", "n_cols()\n", "Z0406", "`n_cols` needs `data`"),
+        (
+            "variables",
+            "let w = import(\"data/wages.csv\")\nw.variables(wage)\n",
+            "Z0407",
+            "`variables` takes 0 arguments, but more were given",
+        ),
+    ] {
+        let (exit, _, stderr) = go(script);
+        assert_eq!(exit, 1, "{script}\n{stderr}");
+        assert!(
+            stderr.contains(&format!("error[{code}]")),
+            "{script}\n{stderr}"
+        );
+        assert!(stderr.contains(phrase), "{script}\n{stderr}");
+        zeff_validation::check(function, "functions.json", "edge cases").edge(
+            script.lines().last().unwrap(),
+            &format!("refused, {code}: {phrase}"),
+        );
+    }
 }
 
 #[test]

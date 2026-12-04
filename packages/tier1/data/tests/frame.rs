@@ -1,5 +1,9 @@
 //! `frame`: the types of its columns, the rules of sections 3.7 and 4.1, every message, a property
 //! against the kernel, and the reference on datasets built from their values.
+//!
+//! What is compared with the reference file, what a stored output holds and what is asserted
+//! at a boundary is entered in the validation record as it is asserted (release 0.10.0, step
+//! 45).
 
 use proptest::prelude::*;
 use zeff_columns::ColumnType;
@@ -9,6 +13,9 @@ use zeff_core::value::Value;
 use zeff_data::frame::frame;
 use zeff_diagnostics::{Diagnostic, Span};
 use zeff_testkit::{Accuracy, assert_prints, in_code, reference, root, run};
+
+/// The reference file of this file, as the validation record names it.
+const REFERENCE: &str = "functions.json";
 
 // ----- the body on its own: the types a column takes -----
 
@@ -115,6 +122,12 @@ fn each_kind_of_list_makes_its_column_type() {
             ("s".to_string(), ColumnType::Str, 3, 1),
         ]
     );
+    let edge = zeff_validation::check("frame", REFERENCE, "edge cases");
+    edge.edge(
+        "NA among the values of a list",
+        "missing in that row, of the type of the list",
+    );
+    edge.edge("whole numbers and decimals in one list", "a Float column");
 }
 
 #[test]
@@ -122,6 +135,10 @@ fn one_row_and_one_column_are_frames_too() {
     assert_eq!(
         build(vec![("x", list(vec![Value::Int(42)]))]).unwrap(),
         [("x".to_string(), ColumnType::Int, 1, 0)]
+    );
+    zeff_validation::check("frame", REFERENCE, "edge cases").edge(
+        "one list of one value",
+        "a frame of one row and one variable",
     );
 }
 
@@ -193,6 +210,17 @@ fn a_frame_from_lists_prints_and_computes() {
         stdout("let d = frame(a = [\"x\", NA, \"z\"], n = [1, 2, 3])\nd\n"),
         "d · 3 rows × 2 variables\n\n      a    n\n  1   x    1\n  2   NA   2\n  3   z    3\n"
     );
+    // For the validation record: the frames as printed are written out above, every
+    // character of them, and no other program prints a frame so.
+    zeff_validation::check(
+        "frame",
+        zeff_validation::STORED,
+        "lists written in the script",
+    )
+    .agreed(
+        "the frame as printed: three rows of a Float and a Bool, one row of one variable, and text with NA",
+        3,
+    );
 }
 
 #[test]
@@ -248,6 +276,35 @@ fn the_errors_of_frame_through_the_language() {
     assert!(twice.starts_with("error[Z0405]"), "{twice}");
     let option = stderr("frame(x: [1])\n");
     assert!(option.starts_with("error[Z0404]"), "{option}");
+    let edge = zeff_validation::check("frame", REFERENCE, "edge cases");
+    for (case, outcome) in [
+        (
+            "lists of unequal length",
+            "refused, Z0217: `frame` needs lists of one length: `x` has 3 values and `y` has 2",
+        ),
+        ("an empty list", "refused, Z0219"),
+        ("a list of NA alone", "refused, Z0219: `x` holds only `NA`"),
+        (
+            "a list of lists",
+            "refused, Z0401: `x` holds a List; a column holds Bool, Int, Float, Str, Date or DateTime values",
+        ),
+        (
+            "a value that is no list (x = NA)",
+            "refused, Z0401: `x` must be a list of values, not an NA",
+        ),
+        (
+            "no definition",
+            "refused, Z0406: `frame` needs at least one definition",
+        ),
+        ("a number and a text in one list", "refused, Z0214"),
+        ("a name defined twice", "refused, Z0405"),
+        (
+            "a definition written as an option (x: [1])",
+            "refused, Z0404",
+        ),
+    ] {
+        edge.edge(case, outcome);
+    }
 }
 
 #[test]
@@ -337,6 +394,7 @@ fn frames_built_from_the_datasets_values_match_the_reference() {
     let reference = reference();
     let mut compared = 0;
     for name in ["wages", "bools", "one_row", "zero_variance"] {
+        let before = compared;
         let dataset = &reference.datasets[name];
         let text = std::fs::read_to_string(root().join(&dataset.file)).unwrap();
         let columns = as_literals(&text);
@@ -369,6 +427,12 @@ fn frames_built_from_the_datasets_values_match_the_reference() {
             );
             compared += 1;
         }
+        // For the validation record: the values came through `frame` whole, since their
+        // mean prints as the reference's.
+        zeff_validation::check("frame", REFERENCE, name).agreed(
+            "the mean of every numeric column of the frame built from the file's values, as printed",
+            compared - before,
+        );
     }
     assert!(compared >= 10, "{compared}");
 }

@@ -1,0 +1,12 @@
+// Corrected at release 0.10.0 (step 46d); an internal error since `to_long` arrived, at 0.6.0.
+// A frame with no rows could not be reshaped from wide to long: the column of names was built
+// from the values it was to hold, and with no row there was none to tell its type from, so the
+// call ended in "internal error: this is a bug in Zeff (the names column)". Every other verb
+// gives a frame with no rows its answer. The column is now of the type `names_type:` says,
+// with no rows, as the column of values already was. The validation of the frame verbs met it.
+let empty = frame(firm = [1, 2], sales_2010 = [5.0, 7.5], sales_2011 = [6.0, 8.0]).where(firm > 9)
+let long = empty.to_long("sales_", id: firm, names_to: "year", values_to: "sales")
+long
+let years = empty.to_long("sales_", id: firm, names_to: "year", values_to: "sales", names_type: Int)
+years.n_rows()
+years.describe()

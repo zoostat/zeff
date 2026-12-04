@@ -21,6 +21,7 @@ unicode-normalization = "=0.1.26"
 encoding_rs = "=0.8.42"
 
 [dev-dependencies]
+zeff-validation.workspace = true
 zeff-testkit.workspace = true
 insta = "=1.49.0"
 proptest = "=1.12.0"

@@ -64,6 +64,9 @@ fn column(values: &Json) -> Vec<String> {
 
 // ----- against R -----
 
+/// The reference file, as the validation record names it.
+const REFERENCE: &str = "r/row_number.json";
+
 #[test]
 fn the_rows_and_the_rows_of_each_group_agree_with_r() {
     let r = reference();
@@ -86,6 +89,24 @@ fn the_rows_and_the_rows_of_each_group_agree_with_r() {
         let mut expected = column(&case["whole"]);
         expected.extend(column(&case["by"]));
         assert_eq!(lines, expected, "{name}");
+        // The validation record: each layout of groups is a dataset, and the numbers of the
+        // whole frame and of each group are R's exactly. Four of the layouts are edge cases.
+        let check = zeff_validation::check("row_number", REFERENCE, &format!("groups: {name}"));
+        check.same(
+            "the numbers of the rows, in the frame and within each group",
+            &lines,
+            &expected,
+        );
+        match name.as_str() {
+            "one_row" => check.edge("one row", "1, in the frame and in its group"),
+            "missing_group" | "missing_text_group" => check.edge(
+                "a missing group",
+                "the rows whose group is NA are numbered together, as one group",
+            ),
+            "one_group" => check.edge("one group", "1 to the number of rows"),
+            "each_its_own" => check.edge("every row its own group", "1 in every row"),
+            _ => {}
+        }
     }
     // The empty frame: no row, no number, and nothing said of it but that it is empty.
     assert_eq!(cases["empty"]["rows"], 0);
@@ -95,6 +116,10 @@ fn the_rows_and_the_rows_of_each_group_agree_with_r() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(stdout, "0\n0\nColumn<Int> · 0 values\n[]\n");
     assert_eq!(stderr, "note: no row kept: the result is empty (line 1)\n");
+    zeff_validation::check("row_number", REFERENCE, "groups: empty").edge(
+        "an empty frame",
+        "no row and no number: an Int column of no values, with and without `by:`",
+    );
 }
 
 #[test]
@@ -107,6 +132,11 @@ fn two_grouping_variables_and_rows_sorted_first_agree_with_r() {
         items(&two["g2"], false)
     ));
     assert_eq!(lines, column(&two["by"]));
+    zeff_validation::check("row_number", REFERENCE, "two grouping variables").same(
+        "the numbers within each pair of groups",
+        &lines,
+        &column(&two["by"]),
+    );
     // Sorted by day first: the rows are R's in R's order, and the numbers follow them.
     let sorted = &r["sorted"];
     let days = |v: &Json| {
@@ -132,6 +162,11 @@ fn two_grouping_variables_and_rows_sorted_first_agree_with_r() {
             .map(|p| p.as_str().unwrap().to_string()),
     );
     assert_eq!(lines, expected);
+    zeff_validation::check("row_number", REFERENCE, "rows sorted first").same(
+        "the rows in R's order and the numbers that follow them",
+        &lines,
+        &expected,
+    );
 }
 
 #[test]
@@ -184,6 +219,10 @@ fn the_shipped_wages_agree_with_r() {
         assert_eq!(lines[11 + 40 * at..11 + 40 * (at + 1)], first[..], "{at}");
     }
     assert_eq!(lines.len(), 11 + 120);
+    zeff_validation::check("row_number", REFERENCE, "wages").agreed(
+        "the sums, the largest numbers and the rows numbered 1, whole and by worker, by worker from the latest year and by industry; the first forty numbers of each",
+        11 + 120,
+    );
 }
 
 // ----- where it stands -----

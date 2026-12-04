@@ -1,5 +1,9 @@
 //! The CSV reader: field splitting against Python's `csv` module, the rules of Language Reference
 //! sections 3.8, 4.1 and 6.1, and every diagnostic it can raise.
+//!
+//! The reader is `import`'s, and what it is held to here is entered in the validation record
+//! under `import` as it is asserted (release 0.10.0, step 45): the fields of each reference
+//! file against Python's, the files grouped by what they exercise, and the boundaries.
 
 use serde_json::Value;
 use zeff_columns::{ColumnType, Value as V};
@@ -86,6 +90,38 @@ fn strs(read: &zeff_data::csv::CsvRead, name: &str) -> Vec<Option<String>> {
 
 // ----- the reference: Python's csv module -----
 
+/// The reference file of this file, as the validation record names it.
+const REFERENCE: &str = "csv_cases.json";
+
+/// What a reference file exercises: the name its comparison is entered under in the validation
+/// record, so that the entry of `import` lists a handful of kinds of file and not each file.
+fn exercised_by(file: &str) -> &'static str {
+    match file {
+        "plain.csv"
+        | "single_column.csv"
+        | "empty_fields.csv"
+        | "spaces.csv"
+        | "trailing_delimiter.csv" => "plain fields",
+        "quoted.csv"
+        | "quoted_delimiters.csv"
+        | "quotes_in_unquoted_field.csv"
+        | "escaped_quote_only.csv"
+        | "long_quoted_block.csv"
+        | "single_quotes.csv"
+        | "no_quotes.csv" => "quoting",
+        "semicolon.csv" | "tab.tsv" => "delimiters",
+        "decimal_comma.csv" | "thousands.csv" => "number marks inside fields",
+        "crlf.csv" | "no_final_newline.csv" | "blank_lines.csv" => "line endings and blank lines",
+        "bom.csv" | "unicode.csv" | "latin1.csv" => "encodings and the byte-order mark",
+        _ => "other files",
+    }
+}
+
+/// An edge case of the reader, entered under `import`.
+fn edge(case: &str, outcome: &str) {
+    zeff_validation::check("import", REFERENCE, "edge cases").edge(case, outcome);
+}
+
 #[test]
 fn every_reference_file_splits_into_the_fields_python_sees() {
     let json = include_str!("../../../../tests/reference/csv_cases.json");
@@ -130,6 +166,11 @@ fn every_reference_file_splits_into_the_fields_python_sees() {
         let found =
             parse_records_with(&bytes, &options).unwrap_or_else(|e| panic!("{name}: {e:?}"));
         assert_eq!(found, expected, "{name}");
+        zeff_validation::check("import", REFERENCE, exercised_by(name)).same(
+            &format!("{name}: the fields of every row, as Python's csv module splits them"),
+            &found,
+            &expected,
+        );
         if quote == Some(b'"') && encoding.is_none() {
             assert_eq!(
                 parse_records(&bytes, delimiter).unwrap(),
@@ -173,6 +214,14 @@ fn crlf_a_missing_final_line_break_and_a_byte_order_mark() {
     assert_eq!(
         notes(&r),
         ["a byte-order mark at the start of the file was removed"]
+    );
+    edge(
+        "a byte-order mark at the start of the file",
+        "removed, with a note; it is no part of the first name",
+    );
+    edge(
+        "line breaks of two characters, and no line break after the last row",
+        "the same rows",
     );
 }
 
@@ -282,6 +331,10 @@ fn blank_lines_are_skipped_with_a_note() {
     let one = read("a\n1\n\n2\n");
     assert_eq!(ints(&one, "a"), [Some(1), Some(2)]);
     assert_eq!(notes(&one), ["1 blank line skipped"]);
+    edge(
+        "blank lines among the rows",
+        "skipped, and a note counts them",
+    );
 }
 
 #[test]
@@ -362,6 +415,10 @@ fn the_missing_markers() {
     // `na` in lower case and `N/A` are not missing markers.
     let other = read("a\nna\nN/A\n");
     assert_eq!(strs(&other, "a"), [Some("na".into()), Some("N/A".into())]);
+    edge(
+        "an empty field, `NA` and `.`",
+        "missing in a numeric column, and `NA` and `.` in a text column too; `na` and `N/A` are text",
+    );
 }
 
 #[test]
@@ -409,6 +466,10 @@ fn nan_becomes_na_with_a_note_and_inf_is_a_value() {
     );
     assert_eq!(notes(&r), ["2 values of x read as NA from NaN"]);
     assert_eq!(r.table.column("x").unwrap().n_missing(), 2);
+    edge(
+        "`NaN`, `Inf` and `-inf` in a numeric column",
+        "NaN is read as NA, and a note counts them; the infinities are values",
+    );
 }
 
 #[test]
@@ -860,6 +921,91 @@ fn header_problems_are_z0605() {
     let empty = read("a,b\n");
     assert_eq!((empty.table.rows(), empty.table.n_cols()), (0, 2));
     assert_eq!(empty.schema.types, [ColumnType::Str, ColumnType::Str]);
+    edge(
+        "a header and no rows",
+        "a frame of no rows, its two variables Str",
+    );
+}
+
+/// The boundaries of the reader, each read from a file that has the fault, rendered as
+/// `import` reports it, and asserted by its code and its reason; each is entered in the
+/// validation record as an edge case of `import`. The tests around hold the same faults by
+/// the reader's own error values, and the stored outputs hold every word.
+#[test]
+fn the_boundaries_say_their_code_and_their_reason() {
+    let late_text = long_file(1000, "varies");
+    let cases: Vec<(&str, &[u8], &str, &str)> = vec![
+        ("an empty file", b"", "Z0605", "has no header line"),
+        (
+            "a name that stands twice in the header",
+            b"a,b,a\n1,2,3\n",
+            "Z0605",
+            "has two columns called `a` (positions 1 and 3)",
+        ),
+        (
+            "an empty name in the header",
+            b"a,,c\n1,2,3\n",
+            "Z0605",
+            "has an empty column name at position 2",
+        ),
+        (
+            "two names that differ only in case",
+            b"Wage,wage\n1,2\n",
+            "Z0605",
+            "has columns `Wage` and `wage`, which differ only in case",
+        ),
+        (
+            "a row with a field too few",
+            b"a,b,c\n1,2\n",
+            "Z0607",
+            "row 2 of `data/f.csv` has 2 fields, but the header has 3",
+        ),
+        (
+            "a quote that is never closed",
+            b"a,b\n1,\"two\n3,4\n",
+            "Z0607",
+            "row 2 of `data/f.csv` opens a quote that is never closed",
+        ),
+        (
+            "bytes that are not UTF-8, in the third row",
+            b"a,b\n1,x\n2,\xff\xfe\n",
+            "Z0608",
+            "row 3 of `data/f.csv` is not valid UTF-8",
+        ),
+        (
+            "text after the first 1,000 rows of a column guessed numeric",
+            late_text.as_bytes(),
+            "Z0606",
+            "row 1,002 of `data/f.csv` has text in a numeric column",
+        ),
+    ];
+    for (case, bytes, code, phrase) in cases {
+        let e = read_csv(bytes, &CsvOptions::default())
+            .err()
+            .unwrap_or_else(|| panic!("{case}: read without an error"));
+        let shown = render(&e, "data/f.csv");
+        assert!(shown.starts_with(&format!("error[{code}]")), "{shown}");
+        assert!(shown.contains(phrase), "{shown}");
+        edge(case, &format!("refused, {code}: {phrase}"));
+    }
+    // A byte sequence the declared encoding has not.
+    let e = read_csv(
+        b"a\n1\n\x81 \n",
+        &CsvOptions {
+            encoding: encoding_rs::Encoding::for_label(b"shift_jis"),
+            ..CsvOptions::default()
+        },
+    )
+    .unwrap_err();
+    let shown = render(&e, "data/f.csv");
+    assert!(
+        shown.starts_with("error[Z0608]: row 3 of `data/f.csv` cannot be decoded as Shift_JIS"),
+        "{shown}"
+    );
+    edge(
+        "a byte the declared encoding has not (`encoding: \"shift_jis\"`)",
+        "refused, Z0608: row 3 cannot be decoded as Shift_JIS",
+    );
 }
 
 #[test]

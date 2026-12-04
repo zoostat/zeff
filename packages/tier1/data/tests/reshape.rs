@@ -5,10 +5,16 @@
 //! edge cases; every message; and the properties that `to_wide` then `to_long` gives the
 //! original rows, that `append` has the rows of both, and that `to_long` has one row per id
 //! and stub column.
+//!
+//! What is compared with R and what is asserted at a boundary is entered in the validation
+//! record as it is asserted (release 0.10.0, step 45).
 
 use proptest::prelude::*;
 use serde_json::Value as Json;
 use zeff_testkit::{root, run};
+
+/// The reference file of this file, as the validation record names it.
+const REFERENCE: &str = "r/reshape.json";
 
 fn go(script: &str) -> (i32, String, String) {
     let outcome = run(script);
@@ -90,7 +96,10 @@ fn compare(frame: &Json) -> String {
     script
 }
 
-fn expect_zero_differences(script: &str, frame: &Json, what: &str) {
+/// Runs the script and asserts that the frame it binds to `m` is R's; the comparisons are
+/// entered in the validation record under `function`, on `dataset`, the frame reshaped as
+/// the reference file names it.
+fn expect_zero_differences(function: &str, dataset: &str, script: &str, frame: &Json, what: &str) {
     let (code, stdout, stderr) = go(script);
     assert_eq!(code, 0, "{what}: {stderr}");
     let names = names_of(frame);
@@ -114,6 +123,13 @@ fn expect_zero_differences(script: &str, frame: &Json, what: &str) {
             "{what}: `{name}` differs from R\n{stdout}{stderr}"
         );
     }
+    // The count of the rows, the names in order, and each column.
+    zeff_validation::check(function, REFERENCE, dataset).agreed(
+        &format!(
+            "{what}: the rows, the names of the variables in order, and every column row by row"
+        ),
+        2 + names.len(),
+    );
 }
 
 #[test]
@@ -121,6 +137,8 @@ fn to_long_to_wide_and_append_agree_with_r_on_the_sales_shape() {
     let json = reference();
     let wide = frame_of(&json["sales_wide"]);
     expect_zero_differences(
+        "to_long",
+        "sales_wide",
         &format!(
             "let m = {wide}.to_long(\"sales_\", id: firm_id, names_to: \"year\", values_to: \"sales\", names_type: Int)\n{}",
             compare(&json["sales_long"])
@@ -130,6 +148,8 @@ fn to_long_to_wide_and_append_agree_with_r_on_the_sales_shape() {
     );
     let long = frame_of(&json["sales_long"]);
     expect_zero_differences(
+        "to_wide",
+        "sales_long",
         &format!(
             "let m = {long}.to_wide(values_from: sales, id: firm_id, names_from: year)\n{}",
             compare(&json["sales_back"])
@@ -139,6 +159,8 @@ fn to_long_to_wide_and_append_agree_with_r_on_the_sales_shape() {
     );
     let gaps = frame_of(&json["long_gaps"]);
     expect_zero_differences(
+        "to_wide",
+        "long_gaps",
         &format!(
             "let m = {gaps}.to_wide(values_from: y, id: unit, names_from: period)\n{}",
             compare(&json["wide_gaps"])
@@ -149,12 +171,151 @@ fn to_long_to_wide_and_append_agree_with_r_on_the_sales_shape() {
     let left = frame_of(&json["append"]["left"]);
     let right = frame_of(&json["append"]["right"]);
     expect_zero_differences(
+        "append of a frame",
+        "append, left and right",
         &format!(
             "let m = {left}.append({right}.add(founded = to(founded, Date)))\nlet m = m.add(founded = to(founded, Str))\n{}",
             compare(&json["append"]["stacked"])
         ),
         &json["append"]["stacked"],
         "append",
+    );
+    // The boundaries the reference itself holds, each compared above: a cell that is missing
+    // in the wide frame, a combination the long frame has not, and a column one frame has not.
+    let texts = |values: &Json| -> Vec<String> {
+        values
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| v.as_str().unwrap().to_string())
+            .collect()
+    };
+    assert!(texts(&json["sales_long"]["values"]["sales"]).contains(&"NA".to_string()));
+    zeff_validation::check("to_long", REFERENCE, "edge cases").edge(
+        "a cell of the wide frame that is NA (firm 3 in 2012)",
+        "its row is kept in the long frame, with NA, as R's reshape keeps it",
+    );
+    assert_eq!(texts(&json["long_gaps"]["values"]["unit"]).len(), 5);
+    assert_eq!(
+        texts(&json["wide_gaps"]["values"]["y_2"]),
+        ["0.5", "3.5", "NA"]
+    );
+    zeff_validation::check("to_wide", REFERENCE, "edge cases").edge(
+        "a combination the long frame has not (unit 2 at period 2)",
+        "NA in the wide frame, as R's reshape gives",
+    );
+    assert_eq!(
+        texts(&json["append"]["stacked"]["values"]["region"]),
+        ["North", "South", "North", "NA", "NA"]
+    );
+    zeff_validation::check("append of a frame", REFERENCE, "edge cases").edge(
+        "a column only one of the frames has (region above, founded below)",
+        "kept, with NA in the rows of the frame that has it not, as R's rbind with the fill",
+    );
+}
+
+/// The plain boundaries of `append`, `to_long` and `to_wide`, each asserted by its code and
+/// its reason, or by what it gives, and entered in the validation record as an edge case: the
+/// stored outputs below hold their every word, and a reader of the record needs them said.
+#[test]
+fn the_boundaries_say_their_code_and_their_reason() {
+    let edge = |function: &str| zeff_validation::check(function, REFERENCE, "edge cases");
+    for (function, case, script, code, phrase) in [
+        (
+            "append of a frame",
+            "a column of another type in each frame",
+            "let a = frame(id = [1, 2], year = [2010, 2011])\nlet b = frame(id = [3], year = [\"2012\"])\na.append(b)",
+            "Z0609",
+            "`year` is a column of Int in a and of Str in b",
+        ),
+        (
+            "to_long",
+            "a stub no variable begins with",
+            "frame(firm = [1, 2], sales_2010 = [120, 80]).to_long(\"revenue_\", id: firm, names_to: \"year\", values_to: \"sales\")",
+            "Z0610",
+            "begins with `revenue_`",
+        ),
+        (
+            "to_long",
+            "a name that does not end in a whole number, with `names_type: Int`",
+            "frame(firm = [1, 2], sales_2010 = [120, 80], sales_total = [250, 160]).to_long(\"sales_\", id: firm, names_to: \"year\", values_to: \"sales\", names_type: Int)",
+            "Z0610",
+            "`sales_total` does not end in a whole number",
+        ),
+        (
+            "to_long",
+            "columns of the stub that do not share a type",
+            "frame(firm = [1, 2], sales_2010 = [120, 80], sales_2011 = [\"x\", \"y\"]).to_long(\"sales_\", id: firm, names_to: \"year\", values_to: \"sales\")",
+            "Z0610",
+            "do not share a type",
+        ),
+        (
+            "to_long",
+            "an id that is not there",
+            "frame(firm = [1, 2], sales_2010 = [120, 80]).to_long(\"sales_\", id: company, names_to: \"year\", values_to: \"sales\")",
+            "Z0101",
+            "no variable `company` in",
+        ),
+        (
+            "to_wide",
+            "an id that appears twice at one name",
+            "let long = frame(firm = [1, 1, 1], year = [2010, 2010, 2011], sales = [120, 125, 130])\nlong.to_wide(values_from: sales, id: firm, names_from: year)",
+            "Z0611",
+            "`firm` 1 appears twice at `year` 2010",
+        ),
+        (
+            "to_wide",
+            "no id named",
+            "frame(firm = [1, 2], year = [2010, 2011], sales = [1, 2]).to_wide(values_from: sales, names_from: year)",
+            "Z0406",
+            "`to_wide` needs `id:`",
+        ),
+        (
+            "to_wide",
+            "a variable of names that is not there",
+            "frame(firm = [1, 2], year = [2010, 2011], sales = [1, 2]).to_wide(values_from: sales, id: firm, names_from: period)",
+            "Z0101",
+            "no variable `period` in",
+        ),
+    ] {
+        let (exit, _, stderr) = go(&format!("{script}\n"));
+        assert_eq!(exit, 1, "{script}\n{stderr}");
+        assert!(
+            stderr.contains(&format!("error[{code}]")),
+            "{script}\n{stderr}"
+        );
+        assert!(stderr.contains(phrase), "{script}\n{stderr}");
+        edge(function).edge(case, &format!("refused, {code}: {phrase}"));
+    }
+
+    // What is allowed at the edge: a frame of no rows above or below, one row and one column
+    // of the stub, and a wide frame from no rows.
+    let (code, stdout, stderr) = go(
+        "let two = frame(x = [1, 2])\ntwo.append(two.head(0)).n_rows()\ntwo.head(0).append(two).n_rows()\ntwo.head(0).append(two.head(0)).n_rows()\n\
+         frame(firm = [1], sales_2010 = [5]).to_long(\"sales_\", id: firm, names_to: \"year\", values_to: \"sales\", names_type: Int).variables()\n\
+         frame(firm = [1], year = [2010], sales = [5]).to_wide(values_from: sales, id: firm, names_from: year).variables()\n\
+         frame(firm = [1], year = [2010], sales = [5]).head(0).to_wide(values_from: sales, id: firm, names_from: year).variables()\n",
+    );
+    assert_eq!(code, 0, "{stderr}");
+    assert_eq!(
+        stdout,
+        "2\n2\n0\nfirm\nyear\nsales\nfirm\nsales_2010\nfirm\n"
+    );
+    edge("append of a frame").edge(
+        "a frame of no rows above, below, or both",
+        "the rows of the other frame; of two frames of no rows, no rows",
+    );
+    edge("to_long").edge(
+        "one row and one column of the stub",
+        "one row: the id, the name and the value",
+    );
+    edge("to_wide").edge(
+        "one row",
+        "one row: the id and one column of values, sales_2010",
+    );
+    edge("to_wide").edge(
+        "a frame of no rows",
+        "the id alone: no name is there to make a column of",
     );
 }
 

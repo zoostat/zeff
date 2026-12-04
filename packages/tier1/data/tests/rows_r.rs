@@ -72,10 +72,47 @@ fn agrees(frame: &str, definition: &str, expected: &[String], scale: f64) -> boo
     out.output.stdout == "true\n"
 }
 
+/// A value a script printed in full with `print(to(x, Str))`, or one written in R's file: the
+/// shortest text that reads back to the same number.
+fn in_full(text: &str) -> f64 {
+    match text.trim() {
+        "Inf" => f64::INFINITY,
+        "-Inf" => f64::NEG_INFINITY,
+        other => other
+            .parse()
+            .unwrap_or_else(|_| panic!("not a number: {other}")),
+    }
+}
+
+/// The validation record. `agrees` answers one Bool and keeps no figure, so the column is
+/// made again, each value printed in full and held to R's by the same rule, within 1e-12 of
+/// the value and of `scale`, with the deviation measured; `NA` where the reference has `NA`.
+fn record(dataset: &str, frame: &str, definition: &str, expected: &[String], scale: f64) {
+    let out = run(&format!(
+        "let f = {frame}.add(v = {definition})\nfor i in 1..{} {{ print(to(f[\"v\"][i], Str)) }}\n",
+        expected.len()
+    ));
+    assert_eq!(
+        out.exit_code, 0,
+        "{definition} on {frame}\n{}",
+        out.output.stderr
+    );
+    let lines: Vec<&str> = out.output.stdout.lines().collect();
+    assert_eq!(lines.len(), expected.len(), "{definition} on {frame}");
+    let check = zeff_validation::check("row", "r/rows.json", dataset);
+    for (row, (line, want)) in lines.iter().zip(expected).enumerate() {
+        let what = format!("{definition}, row {}", row + 1);
+        match want.as_str() {
+            "NA" => check.same(&what, *line, "NA"),
+            want => check.close(&what, in_full(line), in_full(want), 1e-12, 1e-12 * scale),
+        }
+    }
+}
+
 #[test]
 fn row_sum_agrees_with_rowsums_and_names_the_departure() {
     let reference = r_reference();
-    for case in reference["cases"].as_array().unwrap() {
+    for (at, case) in reference["cases"].as_array().unwrap().iter().enumerate() {
         let (frame, names) = frame_of(case);
         let vars = format!("[{}]", names.join(", "));
         assert!(
@@ -87,6 +124,14 @@ fn row_sum_agrees_with_rowsums_and_names_the_departure() {
             ),
             "row_sum on {frame}"
         );
+        let dataset = format!("matrix {}", at + 1);
+        record(
+            &dataset,
+            &frame,
+            &format!("row({vars}, stat: sum)"),
+            &strings(&case["row_sum"]),
+            largest(case),
+        );
         // R's rowSums(na.rm = TRUE) of a row with no value is 0; Zeff's is NA, so the two
         // differ exactly where R's reference holds a 0 that Zeff's holds as NA.
         let r = strings(&case["row_sum_r"]);
@@ -94,13 +139,19 @@ fn row_sum_agrees_with_rowsums_and_names_the_departure() {
         for (a, b) in r.iter().zip(&z) {
             assert!(a == b || (a == "0" && b == "NA"), "{a} against {b}");
         }
+        if r != z {
+            zeff_validation::check("row", "r/rows.json", &dataset).edge(
+                "a row with no value, `stat: sum`",
+                "NA, where R's rowSums(na.rm = TRUE) gives 0",
+            );
+        }
     }
 }
 
 #[test]
 fn row_mean_agrees_with_rowmeans_and_the_min_valid_rule() {
     let reference = r_reference();
-    for case in reference["cases"].as_array().unwrap() {
+    for (at, case) in reference["cases"].as_array().unwrap().iter().enumerate() {
         let (frame, names) = frame_of(case);
         let vars = format!("[{}]", names.join(", "));
         assert!(
@@ -111,6 +162,14 @@ fn row_mean_agrees_with_rowmeans_and_the_min_valid_rule() {
                 largest(case)
             ),
             "row_mean on {frame}"
+        );
+        let dataset = format!("matrix {}", at + 1);
+        record(
+            &dataset,
+            &frame,
+            &format!("row({vars}, stat: mean)"),
+            &strings(&case["row_mean"]),
+            largest(case),
         );
         for rule in case["row_mean_min"].as_array().unwrap() {
             let k = rule["min_valid"].as_i64().unwrap();
@@ -123,6 +182,66 @@ fn row_mean_agrees_with_rowmeans_and_the_min_valid_rule() {
                 ),
                 "row_mean with min_valid: {k} on {frame}"
             );
+            record(
+                &dataset,
+                &frame,
+                &format!("row({vars}, stat: mean, min_valid: {k})"),
+                &strings(&rule["values"]),
+                largest(case),
+            );
         }
     }
+}
+
+/// What the mean and the sum of a row do at the edges, each asserted and entered in the
+/// validation record: a row with no value, one variable, too few values for `min_valid:`,
+/// an empty frame and a text variable. The count of missing values has its own in
+/// `row_n_missing.rs`.
+#[test]
+fn the_edge_cases_of_the_mean_and_the_sum_of_a_row() {
+    let check = zeff_validation::check("row", "r/rows.json", "edge cases");
+    let script = "let q = frame(a = [1.5, NA], b = [2.5, NA]).add(m = row([a, b], stat: mean), s = row([a, b], stat: sum), one = row(a, stat: mean), two = row([a, b], stat: mean, min_valid: 2))\nprint(q[\"m\"][1])\nprint(q[\"m\"][2])\nprint(q[\"s\"][2])\nprint(q[\"one\"][1])\nprint(q[\"one\"][2])\n";
+    let out = run(script);
+    assert_eq!(
+        (out.exit_code, out.output.stderr.as_str()),
+        (0, ""),
+        "{script}"
+    );
+    assert_eq!(
+        out.output.stdout.lines().collect::<Vec<_>>(),
+        ["2", "NA", "NA", "1.5", "NA"]
+    );
+    check.edge(
+        "every value of the row missing",
+        "NA for the mean and for the sum, and no warning",
+    );
+    check.edge("one variable", "the value itself, NA where it is missing");
+    let out = run(
+        "let q = frame(a = [1.5, NA], b = [2.5, 4]).add(m = row([a, b], stat: mean, min_valid: 2))\nprint(q[\"m\"][1])\nprint(q[\"m\"][2])\n",
+    );
+    assert_eq!(out.exit_code, 0, "{}", out.output.stderr);
+    assert_eq!(out.output.stdout, "2\nNA\n");
+    check.edge(
+        "fewer values in the row than `min_valid:` asks",
+        "NA for that row",
+    );
+    let out = run(
+        "let q = frame(a = [1.5, 2.5], b = [2, 4]).where(a > 99).add(m = row([a, b], stat: mean))\nprint(q.n_rows())\nprint(type_of(q[\"m\"]))\n",
+    );
+    assert_eq!(out.exit_code, 0, "{}", out.output.stderr);
+    assert_eq!(out.output.stdout, "0\nColumn<Float>\n");
+    check.edge("an empty frame", "a Float column of no rows");
+    let out = run("frame(a = [1.5, NA], b = [\"x\", NA]).add(g = row([a, b], stat: mean))\n");
+    assert_eq!(out.exit_code, 1, "{}", out.output.stderr);
+    assert!(
+        out.output.stderr.contains(
+            "error[Z0401]: `row` with `stat: mean` or `stat: sum` takes Int and Float variables, but `b` is a Str"
+        ),
+        "{}",
+        out.output.stderr
+    );
+    check.edge(
+        "a text variable, with `stat: mean` or `stat: sum`",
+        "refused, Z0401: takes Int and Float variables",
+    );
 }

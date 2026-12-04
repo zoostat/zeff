@@ -18,6 +18,31 @@ fn na_given_a_type_is_a_variable_of_that_type() {
         "na_given_a_type",
         format!("{}{}", outcome.output.stdout, outcome.output.stderr)
     );
+    // For the validation record: the rows of `describe` for the six variables, each of the
+    // type asked for and missing in every row.
+    let described: Vec<Vec<&str>> = outcome
+        .output
+        .stdout
+        .lines()
+        .skip(5)
+        .take(6)
+        .map(|l| l.split_whitespace().collect())
+        .collect();
+    assert_eq!(
+        described,
+        [
+            ["f", "Float", "0", "3", "NA"],
+            ["i", "Int", "0", "3", "NA"],
+            ["s", "Str", "0", "3", "NA"],
+            ["b", "Bool", "0", "3", "NA"],
+            ["day", "Date", "0", "3", "NA"],
+            ["then", "DateTime", "0", "3", "NA"]
+        ]
+    );
+    zeff_validation::check("add", zeff_validation::STORED, "edge cases").edge(
+        "a variable defined as NA given a type, `to(NA, Float)` and the five other types",
+        "a variable of that type, missing in every row",
+    );
 }
 
 #[test]
@@ -34,4 +59,8 @@ fn na_alone_still_has_no_type_and_the_help_says_how_to_give_one() {
         "{said}"
     );
     assert!(!said.contains("arrives with"), "{said}");
+    zeff_validation::check("add", zeff_validation::STORED, "edge cases").edge(
+        "a variable defined as NA alone (v = NA)",
+        "refused, Z0219: `v = NA` has no type; the help gives `to(NA, Float)`",
+    );
 }

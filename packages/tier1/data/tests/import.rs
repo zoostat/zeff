@@ -1,11 +1,24 @@
 //! `import`: the format note of section 6.1, the reference on every dataset through the function,
 //! the edge-case datasets with the outcome each must give, every option, the path rules, a
 //! property on random tables, and a snapshot of every message the function can give.
+//!
+//! What is compared with the reference file, what a stored output holds and what is asserted
+//! at a boundary is entered in the validation record as it is asserted (release 0.10.0, step
+//! 45). The fields of a file against Python's `csv` module are entered by `csv.rs`.
 
 use proptest::prelude::*;
 use zeff_core::display::format_float;
 use zeff_diagnostics::count;
 use zeff_testkit::{Accuracy, assert_prints, reference, root, run, run_with};
+
+/// The reference file of this file, as the validation record names it.
+const REFERENCE: &str = "functions.json";
+
+/// An edge case of `import`, entered under `dataset`: one of the edge-case files, or
+/// "edge cases".
+fn edge(dataset: &str, case: &str, outcome: &str) {
+    zeff_validation::check("import", REFERENCE, dataset).edge(case, outcome);
+}
 
 /// Exit code, standard output and messages of a script run in the project of every dataset.
 fn go(script: &str) -> (i32, String, String) {
@@ -75,6 +88,8 @@ fn every_dataset_imports_and_the_note_gives_its_rows_and_variables() {
             stderr.starts_with(&format_note(&dataset.script_path(), dataset.rows, cols, 1)),
             "{name}: the format note comes first:\n{stderr}"
         );
+        // For the validation record: the rows are the reference's, and so is each mean below.
+        let mut compared = 1;
         // The reference means through `import` itself, for every numeric column a script can name.
         for (column, stats) in &dataset.columns {
             let Some(written) = zeff_testkit::in_code(column) else {
@@ -102,7 +117,12 @@ fn every_dataset_imports_and_the_note_gives_its_rows_and_variables() {
                 &stats.mean,
                 Accuracy::ClosedForm,
             );
+            compared += 1;
         }
+        zeff_validation::check("import", REFERENCE, name).agreed(
+            "the rows of the file, and the mean of every numeric column after import, as printed",
+            compared,
+        );
     }
 }
 
@@ -112,6 +132,12 @@ fn the_note_prints_once_per_import_under_the_statement_that_imports() {
     assert_eq!(code, 0, "{stderr}");
     insta::assert_snapshot!("printed_import", stdout);
     assert_eq!(stderr, format_note("data/wages.csv", 3, 4, 1));
+    // For the validation record: the frame as printed, and the note that every import of a
+    // CSV file prints, are the engine's own words, held character for character.
+    zeff_validation::check("import", zeff_validation::STORED, "wages").agreed(
+        "the imported frame as printed, and the format note of section 6.1",
+        2,
+    );
     // The same file read twice is two imports and two notes; a bound frame used twice is one.
     let (_, _, stderr) = go(
         "import(\"data/wages.csv\").mean(wage)\nlet w = import(\"data/wages.csv\")\nw.mean(wage)\nw.mean(id)\n",
@@ -136,6 +162,11 @@ fn a_file_of_one_row_and_a_file_of_none() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(stdout, format!("{}42\n1\n", shape(1, 3)));
     assert_eq!(stderr, format_note("data/one_row.csv", 1, 3, 1));
+    edge(
+        "one_row",
+        "a file of one row",
+        "a frame of one row and three variables, with the format note alone",
+    );
     // A header alone is a frame of no rows; its columns have no values to type, so they are text.
     let (code, stdout, stderr) =
         go("let d = import(\"data/empty.csv\")\nd.n_rows()\nd.n_cols()\nd.mean(x)\n");
@@ -145,6 +176,11 @@ fn a_file_of_one_row_and_a_file_of_none() {
         without_format_notes(&stderr)
             .starts_with("error[Z0401]: `mean` needs a Bool, Int or Float, but `x` is Str"),
         "{stderr}"
+    );
+    edge(
+        "empty",
+        "a file with a header and no rows",
+        "a frame of no rows and two variables, which are Str for want of a value to guess a type from",
     );
     insta::assert_snapshot!("empty_file", stderr);
 }
@@ -169,6 +205,11 @@ fn a_file_whose_columns_hold_only_missing_values() {
         without_format_notes(&stderr),
         "warning[W0201]: all 3 rows have NA in y: the result is NA (line 2)\n"
     );
+    edge(
+        "all_na",
+        "every value missing (empty, NA and .)",
+        "three rows; y is Str, and declared Float by `types:` its mean is NA, with W0201",
+    );
 }
 
 #[test]
@@ -189,6 +230,11 @@ fn the_guess_boundary_file_needs_its_declaration() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(stdout, format!("{}501\n", shape(1001, 2)));
     assert_eq!(stderr, format_note("data/guess_boundary.csv", 1001, 2, 1));
+    edge(
+        "edge cases",
+        "text after the first 1,000 rows of a column guessed numeric (guess_boundary.csv)",
+        "refused, Z0606: row 1,002 has text in a numeric column; with `types: {hours: Str}` the 1,001 rows read",
+    );
 }
 
 #[test]
@@ -198,6 +244,11 @@ fn infinities_and_nan_in_a_file() {
     );
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(stdout, "Inf\n-Inf\nNA\n1.5\n2\n");
+    edge(
+        "infinities",
+        "Inf, -Inf and NaN written in a file",
+        "the infinities are values: the means are Inf, -Inf, and NA where both stand in one column; the mean of the column with NaN is of its numbers",
+    );
     insta::assert_snapshot!("infinities_messages", stderr);
 }
 
@@ -260,6 +311,16 @@ fn the_large_and_the_degenerate_datasets_read_with_the_note_alone() {
             "{file}"
         );
     }
+    edge(
+        "magnitudes",
+        "numbers of very different sizes",
+        "500 rows and 3 variables, with the format note alone",
+    );
+    edge(
+        "zero_variance",
+        "columns that do not vary",
+        "4 rows and 3 variables, with the format note alone",
+    );
 }
 
 // ----- the options, each on its own -----
@@ -296,6 +357,11 @@ fn every_option_of_this_release() {
     );
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(stdout, format!("{}2\n3\n", shape(2, 2)));
+    edge(
+        "edge cases",
+        "a file with no header line, read with `header: false`",
+        "its first line is a row, and the variables are named v1 and v2",
+    );
     // `na_values:` takes numbers or text, one type per list (section 3.7).
     let coded: &[(&str, &[u8])] = &[("data/coded.csv", b"x,y\n1,a\n-99,none\n3,c\n")];
     let (code, stdout, stderr) = go_with(
@@ -331,6 +397,14 @@ fn paths_are_resolved_from_the_project_root_and_stay_inside_it() {
             stderr.starts_with(&format!("error[{code}]")),
             "{name}:\n{stderr}"
         );
+        let case = match name {
+            "missing" => "a file that is not there",
+            "outside" => "a path outside the project (../shared/wages.csv)",
+            "absolute" => "an absolute path (/etc/passwd)",
+            "case" => "a path that differs from the file's only in case (data/Wages.csv)",
+            _ => "a folder where a file is asked for",
+        };
+        edge("edge cases", case, &format!("refused, {code}"));
         all.push_str(&format!("## {name}\n{stderr}\n"));
     }
     insta::assert_snapshot!("path_errors", all);
@@ -535,6 +609,11 @@ fn quote_decimal_thousands_and_encoding_read_a_german_file() {
         stderr.starts_with("error[Z0608]: row 2 of `data/wages_de.csv` is not valid UTF-8"),
         "{stderr}"
     );
+    edge(
+        "edge cases",
+        "a windows-1252 file read with no `encoding:`",
+        "refused, Z0608: row 2 is not valid UTF-8; with `encoding: \"windows-1252\"` it reads, ö and é whole",
+    );
     // Another quote character, and none. A mistake in the file's first rows is found by the
     // schema pass before anything runs (release 0.6.0, step 20), so the two imports are two
     // scripts.
@@ -552,6 +631,11 @@ fn quote_decimal_thousands_and_encoding_read_a_german_file() {
     assert!(
         stderr.contains("error[Z0607]: row 2 of `data/q.csv` has 3 fields, but the header has 2"),
         "{stderr}"
+    );
+    edge(
+        "edge cases",
+        "a row that has a field too many (a quoted comma read with `quote: \"\"`)",
+        "refused, Z0607: row 2 has 3 fields, but the header has 2",
     );
 }
 
@@ -572,6 +656,11 @@ fn the_option_values_are_checked() {
         all.push('\n');
     }
     assert_eq!(all.matches("error[Z0401]").count(), 6, "{all}");
+    edge(
+        "edge cases",
+        "an option value that cannot be: a quote of two characters, an empty or numeric mark, one mark for two uses, an encoding that is none",
+        "refused, Z0401, each of the six",
+    );
     insta::assert_snapshot!("option_values_checked", all);
 }
 
@@ -614,6 +703,11 @@ fn the_file_of_the_review_imports_whole() {
             "{}note: `nr.employed` read as Float: its first 1,000 rows hold whole numbers, and row 7,765 holds 5228.1 (line 1)\n",
             format_note("data/bank.csv", 8000, 4, 1)
         )
+    );
+    edge(
+        "edge cases",
+        "a decimal after the first 1,000 rows of a column of whole numbers (row 7,765 of 8,000)",
+        "the column is read whole as Float, and a note names the row and its value",
     );
     // 7,763 rows of 5191, then 5228.1 on every second row of the 237 that follow.
     assert_eq!(

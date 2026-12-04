@@ -171,6 +171,16 @@ fn the_compensated_sums_match_the_exact_ones() {
         "sum {} against {want}",
         sum(&values)
     );
+    // The validation record: this is the sum under `sum` and under every statistic that adds,
+    // held to the exact sum of a thousand values whose large terms, up to 1e12, cancel and
+    // leave a sum near -8.6.
+    zeff_validation::check("sum", "kernels.json", "a thousand values that cancel").close(
+        "the compensated sum, by the kernel",
+        sum(&values),
+        want,
+        1e-13,
+        0.0,
+    );
     let want = number(&case["dot"]);
     assert!(
         close(dot(&values, &others), want, 1e-12, 0.0),

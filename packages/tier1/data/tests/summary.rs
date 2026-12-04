@@ -90,6 +90,10 @@ fn summary_matches_the_reference_on_every_dataset() {
                     stats.n, 0,
                     "{name}.{column} is missing from the table:\n{text}"
                 );
+                zeff_validation::check("summary of a frame", "functions.json", name).edge(
+                    "a variable with no value at all, which is text at import",
+                    "left out of the table",
+                );
                 continue;
             };
             assert_eq!(row.len(), 6, "{name}.{column}: {row:?}");
@@ -118,6 +122,23 @@ fn summary_matches_the_reference_on_every_dataset() {
                     row[2 + i]
                 );
             }
+            // The validation record: the two counts are numbers the file holds and are held
+            // exactly; the four statistics are held at the three decimals a summary prints,
+            // which agree or do not and measure no deviation.
+            let check = zeff_validation::check("summary of a frame", "functions.json", name);
+            for (cell, what, want) in [(0, "N", stats.n), (1, "missing", stats.missing)] {
+                check.close(
+                    &format!("{what} of {column}"),
+                    row[cell].replace(',', "").parse::<f64>().unwrap(),
+                    want as f64,
+                    0.0,
+                    0.0,
+                );
+            }
+            check.agreed(
+                &format!("mean, sd, min and max of {column}, at the three decimals printed"),
+                4,
+            );
             compared += 1;
         }
     }
@@ -194,6 +215,100 @@ fn the_edge_cases_print_na_where_a_statistic_is_undefined() {
         ));
     }
     insta::assert_snapshot!("edge_cases", all);
+}
+
+/// What a summary gives at the edges, row by row, each asserted and entered in the validation
+/// record (the snapshot above keeps the whole layout; a stored output is no reference for a
+/// number).
+#[test]
+fn the_edge_cases_of_summary() {
+    let check = zeff_validation::check("summary of a frame", "functions.json", "edge cases");
+    let cells = |row: &[&str]| -> Option<Vec<String>> {
+        Some(row.iter().map(|cell| cell.to_string()).collect())
+    };
+    // The dataset, the frame, the variable, its row (N, missing, mean, sd, min, max), a
+    // warning it gives, the case and the outcome.
+    for (dataset, frame, variable, row, warning, case, outcome) in [
+        (
+            "one_row",
+            "import(\"data/one_row.csv\")",
+            "x",
+            ["1", "0", "42.000", "NA", "42.000", "42.000"],
+            "warning[W0205]: sd needs at least two values, but x has one: its sd is NA",
+            "one row",
+            "the value for the mean, the min and the max; NA for the sd, with W0205",
+        ),
+        (
+            "all_na",
+            "import(\"data/all_na.csv\", types: {x: Float, y: Int, z: Bool})",
+            "x",
+            ["0", "3", "NA", "NA", "NA", "NA"],
+            "warning[W0201]: all 3 rows have NA in x: its statistics are NA",
+            "every value missing",
+            "N of 0, the rows as missing, NA for each statistic, with W0201",
+        ),
+        (
+            "empty",
+            "import(\"data/empty.csv\", types: {x: Float})",
+            "x",
+            ["0", "0", "NA", "NA", "NA", "NA"],
+            "warning[W0201]: x has no values: its statistics are NA",
+            "an empty frame",
+            "N of 0, NA for each statistic, with W0201",
+        ),
+        (
+            "zero_variance",
+            "import(\"data/zero_variance.csv\")",
+            "constant",
+            ["4", "0", "3.250", "0.000", "3.250", "3.250"],
+            "",
+            "no variation",
+            "an sd of 0.000, the constant for the mean, the min and the max",
+        ),
+        (
+            "infinities",
+            "import(\"data/infinities.csv\")",
+            "both",
+            ["3", "0", "NA", "NA", "-Inf", "Inf"],
+            "warning[W0204]: both holds both Inf and -Inf, so its mean is NA",
+            "Inf and -Inf together",
+            "NA for the mean, with W0204, and for the sd; -Inf and Inf for the min and the max",
+        ),
+    ] {
+        let (code, stdout, stderr) = go(&format!("{frame}.summary()\n"));
+        assert_eq!(code, 0, "{dataset}: {stderr}");
+        assert_eq!(
+            row_of(&stdout, variable),
+            cells(&row),
+            "{dataset}:\n{stdout}"
+        );
+        if warning.is_empty() {
+            // A constant has an sd, 0, so nothing is said of it.
+            assert!(!stderr.contains("W0205"), "{dataset}: {stderr}");
+        } else {
+            assert!(stderr.contains(warning), "{dataset}: {stderr}");
+        }
+        check.on(dataset).edge(case, outcome);
+    }
+    // A text variable asked for by name is refused; without names, a summary leaves it out.
+    let (code, _, stderr) = go("import(\"data/wages.csv\").summary([name])\n");
+    assert_eq!(code, 1, "{stderr}");
+    assert!(
+        stderr.contains("error[Z0401]: `summary` needs a Bool, Int or Float, but `name` is Str"),
+        "{stderr}"
+    );
+    check.edge(
+        "a text variable, named",
+        "refused, Z0401: needs a Bool, Int or Float",
+    );
+    let (code, stdout, stderr) = go("import(\"data/wages.csv\").summary()\n");
+    assert_eq!(code, 0, "{stderr}");
+    assert_eq!(row_of(&stdout, "name"), None, "{stdout}");
+    assert!(row_of(&stdout, "wage").is_some(), "{stdout}");
+    check.edge(
+        "a text variable, in a frame summarised whole",
+        "left out of the table",
+    );
 }
 
 // ----- a property -----

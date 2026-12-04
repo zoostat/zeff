@@ -4,7 +4,7 @@
 
 use proptest::prelude::*;
 use zeff_core::display::format_float;
-use zeff_testkit::{Accuracy, assert_prints, in_code, reference, run, run_with};
+use zeff_testkit::{Accuracy, Expected, assert_prints, in_code, reference, run, run_with};
 
 /// Exit code, standard output and messages of a script run in the project of every dataset.
 fn go(script: &str) -> (i32, String, String) {
@@ -55,6 +55,66 @@ fn sd_matches_the_reference_on_every_numeric_column_of_every_dataset() {
                 &stats.sd,
                 Accuracy::ClosedForm,
             );
+            // The validation record: the printed figure is the reference's at six digits.
+            zeff_validation::check("sd", "functions.json", name).same(
+                &format!("sd of {column}, as printed"),
+                outcome.output.statements[1].stdout.trim(),
+                stats.sd.printed().as_str(),
+            );
+            compared += 1;
+        }
+    }
+    assert!(compared > 20, "{compared} columns compared");
+}
+
+/// The sd in full (release 0.10.0, step 45). A printed figure agrees with the reference or
+/// does not, and measures nothing; here each sd is printed in full with `to(x, Str)`, the
+/// shortest text that reads back to the same number, and held to the exact reference within a
+/// relative 1e-12, so that the validation record has the deviation. An sd that is `NA` in the
+/// reference (one value, none, an infinite one) must be `NA` here.
+#[test]
+fn the_sd_in_full_is_within_1e_12_of_the_exact_reference_on_every_dataset() {
+    let reference = reference();
+    let mut compared = 0;
+    for (name, dataset) in &reference.datasets {
+        for (column, stats) in &dataset.columns {
+            let Some(written) = in_code(column) else {
+                continue;
+            };
+            let types = if stats.n == 0 {
+                format!(", types: {{{written}: Float}}")
+            } else {
+                String::new()
+            };
+            let script = format!(
+                "let d = {}\nprint(to(d.sd({written}), Str))\n",
+                dataset.import_call(&types)
+            );
+            let outcome = run(&script);
+            assert_eq!(
+                outcome.exit_code, 0,
+                "{name}.{column}:\n{script}\n{}",
+                outcome.output.stderr
+            );
+            let got = match outcome.output.stdout.trim() {
+                "NA" => f64::NAN,
+                text => text
+                    .parse()
+                    .unwrap_or_else(|_| panic!("{name}.{column}: not a number: {text}")),
+            };
+            let want = match stats.sd {
+                Expected::Nothing | Expected::Na => f64::NAN,
+                Expected::Inf => f64::INFINITY,
+                Expected::NegInf => f64::NEG_INFINITY,
+                Expected::Number(x) => x,
+            };
+            zeff_validation::check("sd", "functions.json", name).close(
+                &format!("sd of {column}"),
+                got,
+                want,
+                1e-12,
+                0.0,
+            );
             compared += 1;
         }
     }
@@ -72,6 +132,8 @@ fn one_value_all_missing_and_no_rows_give_na_with_a_warning() {
         without_format_notes(&stderr),
         "warning[W0205]: sd needs at least two values, but x has one: the result is NA (line 2)\nwarning[W0205]: sd needs at least two values, but flag has one: the result is NA (line 3)\n"
     );
+    let check = zeff_validation::check("sd", "functions.json", "one_row");
+    check.edge("one row", "NA with W0205: sd needs at least two values");
     // Two values with one missing is one value left: skipped, then too few.
     let (code, stdout, stderr) = go("let d = import(\"data/infinities.csv\")\nd.sd(nan_mixed)\n");
     assert_eq!(code, 0, "{stderr}");
@@ -79,6 +141,10 @@ fn one_value_all_missing_and_no_rows_give_na_with_a_warning() {
     assert_eq!(
         without_format_notes(&stderr),
         "note: 2 values of nan_mixed read as NA from NaN (line 1)\nwarning[W0201]: 2 rows with NA in nan_mixed were skipped (line 2)\nwarning[W0205]: sd needs at least two values, but nan_mixed has one: the result is NA (line 2)\n"
+    );
+    check.on("infinities").edge(
+        "one value left when the missing are skipped",
+        "NA with W0201 for the rows skipped and W0205: sd needs at least two values",
     );
     let (code, stdout, stderr) = go(
         "let a = import(\"data/all_na.csv\", types: {x: Float})\na.sd(x)\nlet e = import(\"data/empty.csv\", types: {x: Float})\ne.sd(x)\n",
@@ -89,6 +155,12 @@ fn one_value_all_missing_and_no_rows_give_na_with_a_warning() {
         without_format_notes(&stderr),
         "warning[W0201]: all 3 rows have NA in x: the result is NA (line 2)\nwarning[W0201]: x has no values: the result is NA (line 4)\n"
     );
+    check
+        .on("all_na")
+        .edge("every value missing", "NA with W0201: all 3 rows have NA");
+    check
+        .on("empty")
+        .edge("an empty frame", "NA with W0201: no values");
 }
 
 #[test]
@@ -102,6 +174,10 @@ fn a_constant_column_has_sd_zero_whatever_its_magnitude() {
         without_format_notes(&stderr),
         "warning[W0201]: 1 row with NA in constant_with_na was skipped (line 3)\n"
     );
+    zeff_validation::check("sd", "functions.json", "zero_variance").edge(
+        "no variation",
+        "0 whatever the constant, 3.25 or 1000000000.5, and no warning of its own",
+    );
 }
 
 #[test]
@@ -114,6 +190,10 @@ fn infinities_make_the_sd_na_with_a_warning() {
     assert_eq!(
         without_format_notes(&stderr),
         "note: 2 values of nan_mixed read as NA from NaN (line 1)\nwarning[W0205]: plus holds an infinite value, so its sd is NA (line 2)\nwarning[W0205]: minus holds an infinite value, so its sd is NA (line 3)\nwarning[W0205]: both holds an infinite value, so its sd is NA (line 4)\n"
+    );
+    zeff_validation::check("sd", "functions.json", "infinities").edge(
+        "an infinite value",
+        "NA with W0205: the variable holds an infinite value",
     );
 }
 
@@ -134,6 +214,10 @@ fn bools_the_large_file_and_the_magnitudes() {
     // what the two-pass algorithm keeps.
     let offset_sd: f64 = lines[2].parse().unwrap();
     assert!(offset_sd > 0.0 && offset_sd < 1.0, "{}", lines[2]);
+    zeff_validation::check("sd", "functions.json", "magnitudes").edge(
+        "values near a billion that differ by less than one",
+        "the spread and not the offset: an sd between 0 and 1",
+    );
 }
 
 // ----- properties -----
