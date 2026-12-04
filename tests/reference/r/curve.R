@@ -16,6 +16,12 @@
 # the average precision, the precision weighted by the recall gained at each threshold.
 # Neither standard error nor interval is written for sampling weights, under which a row is
 # not one observation. Run with `Rscript tests/reference/r/curve.R`.
+#
+# From release 0.10.0, step 46b2: the same on two more datasets, under `other_data`, so that
+# the curve is held to R on more than the shipped wages: `tests/datasets/wages_large.csv`, whose
+# variables are unrelated (an area near one half, nearly every score distinct, rows with hours
+# missing), and Mroz's labour-force data (`tests/reference/data/mroz.csv`, written by
+# `binary.R`), a model that discriminates. The cases of `cases` are as they were.
 source(file.path(dirname(sub("^--file=", "", commandArgs(FALSE)[grepl("^--file=", commandArgs(FALSE))])), "common.R"))
 .libPaths(c(file.path(here(), "library"), .libPaths()))
 Sys.setlocale("LC_COLLATE", "C")
@@ -110,36 +116,40 @@ written <- function(curve, n, interval = NULL) {
   )
 }
 
-case <- function(zeff, r_formula, link, weights = NULL, weight_type = "", train = NULL) {
-  data <- wages
-  if (!is.null(train)) data <- wages[train, , drop = FALSE]
+# `source` is the dataset, the shipped wages unless given; the outcome is the formula's left
+# side.
+case <- function(zeff, r_formula, link, weights = NULL, weight_type = "", train = NULL,
+                 source = wages) {
+  outcome <- all.vars(r_formula)[1]
+  data <- source
+  if (!is.null(train)) data <- source[train, , drop = FALSE]
   m <- iterated(r_formula, data, link, if (weight_type == "sampling") weights else NULL)
   if (!is.null(weights) && weight_type == "frequency") {
     times <- ifelse(is.na(data[[weights]]), 0L, as.integer(data[[weights]]))
     copies <- data[rep(seq_len(nrow(data)), times), , drop = FALSE]
     m <- iterated(r_formula, copies, link)
     used <- copies[rownames(model.frame(m)), , drop = FALSE]
-    curve <- roc(fitted(m), used$union)
-    stopifnot(abs(curve$area - mann_whitney(fitted(m), used$union)) < 1e-12)
-    out <- written(curve, nobs(m), delong(fitted(m), used$union))
+    curve <- roc(fitted(m), used[[outcome]])
+    stopifnot(abs(curve$area - mann_whitney(fitted(m), used[[outcome]])) < 1e-12)
+    out <- written(curve, nobs(m), delong(fitted(m), used[[outcome]]))
   } else if (!is.null(train)) {
     # On new rows: those the fit did not see, with nothing missing in the model's variables.
-    rest <- wages[!train, , drop = FALSE]
+    rest <- source[!train, , drop = FALSE]
     rest <- rest[complete.cases(rest[, all.vars(r_formula)]), , drop = FALSE]
     score <- as.numeric(predict(m, newdata = rest, type = "response"))
-    curve <- roc(score, rest$union)
-    stopifnot(abs(curve$area - mann_whitney(score, rest$union)) < 1e-12)
-    out <- written(curve, nrow(rest), delong(score, rest$union))
+    curve <- roc(score, rest[[outcome]])
+    stopifnot(abs(curve$area - mann_whitney(score, rest[[outcome]])) < 1e-12)
+    out <- written(curve, nrow(rest), delong(score, rest[[outcome]]))
   } else {
     used <- data[rownames(model.frame(m)), , drop = FALSE]
     interval <- NULL
     if (is.null(weights)) {
-      curve <- roc(fitted(m), used$union)
-      stopifnot(abs(curve$area - mann_whitney(fitted(m), used$union)) < 1e-12)
-      interval <- delong(fitted(m), used$union)
+      curve <- roc(fitted(m), used[[outcome]])
+      stopifnot(abs(curve$area - mann_whitney(fitted(m), used[[outcome]])) < 1e-12)
+      interval <- delong(fitted(m), used[[outcome]])
     } else {
       used <- used[used[[weights]] > 0, , drop = FALSE]
-      curve <- roc(fitted(m)[rownames(used)], used$union, used[[weights]])
+      curve <- roc(fitted(m)[rownames(used)], used[[outcome]], used[[weights]])
     }
     out <- written(curve, nrow(used), interval)
   }
@@ -165,6 +175,49 @@ cases$frequency <- case("union ~ exper + female", union ~ exper + female, "logit
 cases$new_rows <- case("union ~ educ + exper + female + industry",
   union ~ educ + exper + female + industry, "logit", train = wages$year <= 2017)
 
+# ----- release 0.10.0, step 46b2: two more datasets -----
+# `wages_large`: 1,200 rows, of which 61 have no hours; `female` is the outcome, read as 0 and
+# 1; `region` a category whose levels are in the order of their code points, as Zeff sorts
+# the texts of a file. A case of new rows names the variable that parts the rows and the
+# largest value the fit sees, `split`, which the test reads.
+large <- read_dataset(file.path(root, "tests", "datasets", "wages_large.csv"))
+large$female <- as.integer(large$female %in% c("true", TRUE))
+large$region <- factor(large$region)
+split_at <- function(case, var, up_to) c(case, list(split = list(var = var, up_to = as.integer(up_to))))
+on_large <- list()
+# Three numbers, one with values missing: nearly every score is distinct.
+on_large$logit <- case("female ~ wage + educ + hours", female ~ wage + educ + hours, "logit", source = large)
+# A probit with a category.
+on_large$probit <- case("female ~ wage + educ + category(region)", female ~ wage + educ + region, "probit",
+  source = large)
+# A category alone: a threshold for each of its five levels.
+on_large$few <- case("female ~ category(region)", female ~ region, "logit", source = large)
+# Sampling weights that are missing in some rows, which leave the fit with those rows.
+on_large$sampling <- case("female ~ wage + educ + category(region)", female ~ wage + educ + region, "logit",
+  weights = "hours", weight_type = "sampling", source = large)
+on_large$frequency <- case("female ~ wage + hours", female ~ wage + hours, "logit",
+  weights = "educ", weight_type = "frequency", source = large)
+# On new rows: fitted to the first 800 rows by `id`, the curve on the other 400.
+on_large$new_rows <- split_at(case("female ~ wage + educ + hours + category(region)",
+  female ~ wage + educ + hours + region, "logit", train = large$id <= 800, source = large), "id", 800)
+
+# Mroz's data, example 17.1 of Wooldridge's textbook: participation in the labour force.
+mroz <- read_dataset(file.path(root, "tests", "reference", "data", "mroz.csv"))
+textbook <- inlf ~ nwifeinc + educ + exper + I(exper^2) + age + kidslt6 + kidsge6
+textbook_zeff <- "inlf ~ nwifeinc + educ + exper + exper^2 + age + kidslt6 + kidsge6"
+on_mroz <- list()
+on_mroz$logit <- case(textbook_zeff, textbook, "logit", source = mroz)
+on_mroz$probit <- case(textbook_zeff, textbook, "probit", source = mroz)
+# Children alone: few distinct scores, many rows at each.
+on_mroz$few <- case("inlf ~ kidslt6 + kidsge6", inlf ~ kidslt6 + kidsge6, "logit", source = mroz)
+# On new rows: fitted to the women of 45 or less, the curve on the older ones.
+on_mroz$new_rows <- split_at(case(textbook_zeff, textbook, "logit", train = mroz$age <= 45, source = mroz),
+  "age", 45)
+
+other_data <- list(
+  wages_large = list(file = "tests/datasets/wages_large.csv", cases = on_large),
+  mroz = list(file = "tests/reference/data/mroz.csv", cases = on_mroz))
+
 reference <- reference_block()
 reference$note <- "base R; numbers written with 17 significant digits"
-write_json(list(reference = reference, cases = cases), file.path(here(), "curve.json"))
+write_json(list(reference = reference, cases = cases, other_data = other_data), file.path(here(), "curve.json"))

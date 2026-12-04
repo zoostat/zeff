@@ -18,6 +18,11 @@
 # of the categories' levels, each cell weighted by the product of its levels' shares, since
 # every column of the model matrix is a product of its parts; with no variable named, the
 # adjusted prediction, J the averaged row of the model matrix itself.
+#
+# From release 0.10.0, step 46b2: the same on a second dataset, under `other_data`,
+# `tests/datasets/wages_large.csv`: 1,200 rows of which 61 have no hours, a 0/1 variable held
+# as true and false, and a category whose levels are not ASCII. The cases of `cases` are as
+# they were.
 source(file.path(dirname(sub("^--file=", "", commandArgs(FALSE)[grepl("^--file=", commandArgs(FALSE))])), "common.R"))
 Sys.setlocale("LC_COLLATE", "C")
 root <- normalizePath(file.path(here(), "..", "..", ".."))
@@ -64,11 +69,12 @@ matrix_at <- function(fit, data, var, value) {
 }
 
 # One case: the fit as `regression.R` makes it, then one row for each effect asked for. `vars`
-# names the variables in order; a factor gives a row for each level after the first.
+# names the variables in order; a factor gives a row for each level after the first. `source`
+# is the dataset, the shipped wages unless given.
 case <- function(zeff, r_formula, vars, se = "classical", cluster = NULL, weights = NULL,
                  weight_type = "sampling", contrasts = NULL, binary = c("female", "union"),
-                 type = "ame", at = list()) {
-  data <- wages
+                 type = "ame", at = list(), source = wages) {
+  data <- source
   w <- NULL
   if (!is.null(weights) && weight_type == "frequency") {
     times <- ifelse(is.na(data[[weights]]), 0L, as.integer(data[[weights]]))
@@ -97,7 +103,7 @@ case <- function(zeff, r_formula, vars, se = "classical", cluster = NULL, weight
   beta <- coef(fit)
   stopifnot(!anyNA(beta))
   # Which variables are 0/1 and which categories is read from the rows as they are.
-  is_category <- function(var) is.factor(wages[[var]])
+  is_category <- function(var) is.factor(source[[var]])
   # The rows the effects are taken at, and their weights. At the means: one row for each cell
   # of the categories' levels, the numbers at their (weighted) means, the cell weighted by the
   # product of the (weighted) shares of its levels.
@@ -126,7 +132,7 @@ case <- function(zeff, r_formula, vars, se = "classical", cluster = NULL, weight
     }
   }
   for (v in names(at)) {
-    used[[v]] <- if (is_category(v)) factor(at[[v]], levels = levels(wages[[v]])) else at[[v]]
+    used[[v]] <- if (is_category(v)) factor(at[[v]], levels = levels(source[[v]])) else at[[v]]
   }
   average <- function(M) if (is.null(w)) colMeans(M) else colSums(M * w) / sum(w)
   rows <- list()
@@ -266,6 +272,51 @@ cases$grid_prediction <- grid_case(wide_zeff, wide, character(0),
 cases$grid_mem <- grid_case(wide_zeff, wide, c("educ"), type = "mem",
   grid = list(female = list(0, 1)))
 
+# ----- release 0.10.0, step 46b2: a second dataset -----
+# `wages_large`: `female` read as 0 and 1; `region` a category whose levels are in the order of
+# their code points, as Zeff sorts the texts of a file. The rows without hours leave every fit
+# that has hours among its variables or as its weights.
+large <- read_dataset(file.path(root, "tests", "datasets", "wages_large.csv"))
+large$female <- as.integer(large$female %in% c("true", TRUE))
+large$region <- factor(large$region)
+on_large <- list()
+# An interaction with the 0/1 variable and a category, robust errors.
+on_large$interaction <- case("log(wage) ~ educ * female + hours + category(region)",
+  log(wage) ~ educ * female + hours + region, c("educ", "female", "hours", "region"), se = "HC1", source = large)
+# Smooth functions, classical errors.
+on_large$functions <- case("log(wage) ~ log(hours) + sqrt(educ) + female + female:log(hours)",
+  log(wage) ~ log(hours) + sqrt(educ) + female + female:log(hours), c("hours", "educ", "female"), source = large)
+# HC3 errors on the wage itself.
+on_large$hc3 <- case("wage ~ educ + hours + female + category(region)",
+  wage ~ educ + hours + female + region, c("educ", "hours", "female", "region"), se = "HC3", source = large)
+# Clustered on the five regions: the t table is on four degrees of freedom.
+on_large$cluster <- case("log(wage) ~ educ * female + hours",
+  log(wage) ~ educ * female + hours, c("educ", "female", "hours"), se = "cluster", cluster = "region",
+  source = large)
+# Sampling weights that are missing in some rows.
+on_large$sampling <- case("log(wage) ~ educ * female + category(region)",
+  log(wage) ~ educ * female + region, c("educ", "female", "region"),
+  se = "HC1", weights = "hours", weight_type = "sampling", source = large)
+# Frequency weights.
+on_large$frequency <- case("log(wage) ~ hours + female + female:hours + category(region)",
+  log(wage) ~ hours + female + female:hours + region, c("hours", "female", "region"),
+  weights = "educ", weight_type = "frequency", source = large)
+# Variables held at values; at the means; the adjusted prediction.
+large_wide <- log(wage) ~ educ * female + log(hours) + region + region:educ
+large_wide_zeff <- "log(wage) ~ educ * female + log(hours) + category(region) + category(region):educ"
+on_large$at <- case(large_wide_zeff, large_wide, c("female", "hours", "educ"), se = "HC1",
+  at = list(educ = 12, region = "Zürich"), source = large)
+on_large$mem <- case(large_wide_zeff, large_wide, c("educ", "female", "hours", "region"), type = "mem",
+  source = large)
+on_large$prediction <- case(large_wide_zeff, large_wide, character(0), source = large)
+on_large$prediction_at <- case(large_wide_zeff, large_wide, character(0), se = "HC1",
+  at = list(hours = 40, region = "Łódź"), source = large)
+on_large$grid_prediction <- grid_case(large_wide_zeff, large_wide, character(0),
+  grid = list(educ = list(8, 12, 16, 20)), source = large)
+
+other_data <- list(
+  wages_large = list(file = "tests/datasets/wages_large.csv", cases = on_large))
+
 reference <- reference_block()
 reference$note <- "base R and sandwich; numbers written with 17 significant digits"
-write_json(list(reference = reference, cases = cases), file.path(here(), "margins.json"))
+write_json(list(reference = reference, cases = cases, other_data = other_data), file.path(here(), "margins.json"))

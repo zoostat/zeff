@@ -51,7 +51,7 @@ zeff_name <- function(name) {
   name
 }
 
-case <- function(zeff, fe_text, fml, data, se = "classical", cluster = NULL) {
+case <- function(zeff, fe_text, fml, data, se = "classical", cluster = NULL, data_name = "event_panel") {
   vcov <- if (se == "cluster") as.formula(paste0("~", cluster)) else "iid"
   fit <- feols(fml, data = data, vcov = vcov, fixef.tol = TOL)
   all <- coef(fit)
@@ -69,7 +69,7 @@ case <- function(zeff, fe_text, fml, data, se = "classical", cluster = NULL) {
   }
   r <- r2(fit)
   omitted <- if (is.null(fit$collin.var)) character(0) else unname(vapply(fit$collin.var, zeff_name, ""))
-  list(formula = zeff, fe = fe_text, data = "event_panel", se = se,
+  list(formula = zeff, fe = fe_text, data = data_name, se = se,
        cluster = if (is.null(cluster)) "" else cluster,
        terms = as.list(names(all)), omitted = as.list(omitted), columns = columns,
        nobs = nobs(fit), df_t = as.integer(degrees_freedom(fit, "t")),
@@ -87,6 +87,24 @@ cases$reference_zero <- case("y ~ x + event(year, treat, ref: 0)", "unit + year"
   y ~ x + i(rel, ref = c(0, -1000)) | unit + year, d, se = "cluster", cluster = "unit")
 cases$dates <- case("y ~ x + event(day, treat_day, ref: -7)", "unit + year",
   y ~ x + i(rel_days, ref = c(-7, -1000)) | unit + year, d, se = "cluster", cluster = "unit")
+
+# A second panel (release 0.10.0, step 46b2): `policy` of the panel sample, as committed in
+# `samples/panel/data/policy.csv` and read here as the engine reads it: 60 units over 2010 to
+# 2019, of which 14 adopt in 2013, 15 in 2015 and 17 in 2017, and 14 never do, so that the
+# cohorts are of unequal size and the relative periods run from -7 to 6. No regressor stands
+# beside the term. The cases are those of the first panel: two-way effects with clustered
+# errors, pooled, another reference period (-3 here), and unit effects alone in place of the
+# Date time, which this panel does not have. The file is the sample's and is not written here.
+policy <- read_dataset(file.path(root, "samples", "panel", "data", "policy.csv"))
+policy$rel <- ifelse(is.na(policy$adopted), -1000, policy$year - policy$adopted)
+cases$policy_two_way <- case("y ~ event(year, adopted)", "unit + year",
+  y ~ i(rel, ref = c(-1, -1000)) | unit + year, policy, se = "cluster", cluster = "unit", data_name = "policy")
+cases$policy_pooled <- case("y ~ event(year, adopted)", "",
+  y ~ i(rel, ref = c(-1, -1000)), policy, data_name = "policy")
+cases$policy_reference <- case("y ~ event(year, adopted, ref: -3)", "unit + year",
+  y ~ i(rel, ref = c(-3, -1000)) | unit + year, policy, se = "cluster", cluster = "unit", data_name = "policy")
+cases$policy_unit_effects <- case("y ~ event(year, adopted)", "unit",
+  y ~ i(rel, ref = c(-1, -1000)) | unit, policy, data_name = "policy")
 
 write_json(list(reference = list(software = R.version.string, fixest = as.character(packageVersion("fixest")),
                                  note = "fixest::feols with i(rel, ref = c(-1, -1000)), fixef.tol 1e-11; values written with 17 significant digits"),

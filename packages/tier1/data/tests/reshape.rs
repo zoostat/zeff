@@ -1,7 +1,8 @@
 //! `append`, `to_long` and `to_wide` (release 0.6.0, step 14; Language Reference, section 6):
 //! against base R's `rbind` with the fill written out, `reshape(direction = "long")` and
 //! `reshape(direction = "wide")` (`tests/reference/r/reshape.json`), exactly, on the sample
-//! script's `sales_wide` shape and on a generated long frame with an absent combination; the
+//! script's `sales_wide` shape, on a generated long frame with an absent combination and
+//! (release 0.10.0, step 46b2) on frames made of `tests/datasets/wages_large.csv`; the
 //! edge cases; every message; and the properties that `to_wide` then `to_long` gives the
 //! original rows, that `append` has the rows of both, and that `to_long` has one row per id
 //! and stub column.
@@ -211,6 +212,76 @@ fn to_long_to_wide_and_append_agree_with_r_on_the_sales_shape() {
     zeff_validation::check("append of a frame", REFERENCE, "edge cases").edge(
         "a column only one of the frames has (region above, founded below)",
         "kept, with NA in the rows of the frame that has it not, as R's rbind with the fill",
+    );
+}
+
+/// A second dataset for `to_long` and for `append` (release 0.10.0, step 46b2), each made by
+/// the R script of `tests/datasets/wages_large.csv`. For `to_long`, one row per region with
+/// its rows at 12, 8, 20 and 16 years of schooling across the columns: an id that is text
+/// with letters beyond ASCII, values that are whole numbers, and columns of the stub that are
+/// not in the order of their numbers. For `append`, the first eight rows of the file above
+/// and the last eight below, the lower frame with its columns in another order, `hours` only
+/// above and `educ` only below.
+#[test]
+fn to_long_and_append_agree_with_r_on_frames_made_of_the_large_file() {
+    let json = reference();
+    let wide = frame_of(&json["region_wide"]);
+    expect_zero_differences(
+        "to_long",
+        "region_wide",
+        &format!(
+            "let m = {wide}.to_long(\"n_\", id: region, names_to: \"educ\", values_to: \"n\", names_type: Int)\n{}",
+            compare(&json["region_long"])
+        ),
+        &json["region_long"],
+        "to_long, the rows of each region by years of schooling",
+    );
+    let top = frame_of(&json["append_large"]["top"]);
+    let bottom = frame_of(&json["append_large"]["bottom"]);
+    expect_zero_differences(
+        "append of a frame",
+        "append_large, top and bottom",
+        &format!(
+            "let m = {top}.append({bottom})\n{}",
+            compare(&json["append_large"]["stacked"])
+        ),
+        &json["append_large"]["stacked"],
+        "append, the first and the last eight rows of the file",
+    );
+    // What the reference itself holds, each compared above: the long frame lists each
+    // region's columns as they stand, 12 before 8; the lower frame names its columns in
+    // another order than the upper; and each has a column the other has not.
+    let texts = |values: &Json| -> Vec<String> {
+        values
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| v.as_str().unwrap().to_string())
+            .collect()
+    };
+    assert_eq!(
+        texts(&json["region_long"]["values"]["educ"])[..4],
+        ["12", "8", "20", "16"]
+    );
+    zeff_validation::check("to_long", REFERENCE, "edge cases").edge(
+        "columns of the stub that are not in the order of their numbers (n_12, n_8, n_20, n_16)",
+        "the rows of each id follow the columns as they stand, not the numbers, as R's reshape lists them",
+    );
+    assert_eq!(
+        names_of(&json["append_large"]["top"]),
+        ["id", "wage", "hours", "region"]
+    );
+    assert_eq!(
+        names_of(&json["append_large"]["bottom"]),
+        ["region", "id", "educ", "wage"]
+    );
+    assert_eq!(
+        names_of(&json["append_large"]["stacked"]),
+        ["id", "wage", "hours", "region", "educ"]
+    );
+    zeff_validation::check("append of a frame", REFERENCE, "edge cases").edge(
+        "a lower frame whose columns are in another order than the upper frame's",
+        "matched by name: the columns of the upper frame in its order, then the new ones, as R's rbind matches them",
     );
 }
 

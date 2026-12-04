@@ -58,3 +58,7 @@ Two more of 0.10.0 are the internal errors of a bare `NA` written where a variab
 (step 46f), met by the validation of the datasets: the first script never starts, and its case
 is the first refusal the check gives (the engine's own test holds each of the ten); the second
 is `lag`, `lead` and `diff` of `NA`.
+
+The last of 0.10.0 came from the edge-case dataset of extreme weights (step 46h): frequency
+weights that stand for more observations than a test can take, which gave a two-sample t test
+"p = 1.000" and left Fisher's test and the rank tests without an end.

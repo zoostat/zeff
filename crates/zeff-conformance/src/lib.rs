@@ -2376,7 +2376,7 @@ pub struct Regression {
 /// Every regression, oldest first. The first three are the faults the pre-release routine of
 /// 0.7.0 found and corrected before its tag (release notes of 0.7.0, "Validation"); the next
 /// two, the internal errors of step 20g of 0.8.0.
-pub const REGRESSIONS: [Regression; 14] = [
+pub const REGRESSIONS: [Regression; 15] = [
     Regression {
         name: "values_above_1e150",
         corrected: "0.7.0",
@@ -2475,6 +2475,14 @@ pub const REGRESSIONS: [Regression; 14] = [
         corrected: "0.10.0",
         held: Held::Run,
         script: include_str!("../regressions/lag_of_a_bare_na.zeff"),
+    },
+    // Frequency weights that stand for more rows than a test can take (release 0.10.0,
+    // step 46h): a wrong p-value, and two tests that never ended.
+    Regression {
+        name: "counts_too_large_for_a_test",
+        corrected: "0.10.0",
+        held: Held::Run,
+        script: include_str!("../regressions/counts_too_large_for_a_test.zeff"),
     },
 ];
 

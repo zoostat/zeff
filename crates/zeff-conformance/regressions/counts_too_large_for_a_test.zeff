@@ -1,0 +1,19 @@
+// Corrected at release 0.10.0 (step 46h); wrong since frequency weights arrived, at 0.3.0 and
+// 0.5.0. Frequency weights of 1e300 a row, more observations than a count can hold, were
+// refused by a fit and by nothing else: `t_test` printed a count that had saturated, no
+// interval and "p = 1.000", `anova` and `chi2_test` printed "p = NA". Each now refuses them as
+// a fit does. Counts in the thousands of millions left Fisher's test of a 2 x 2 table running
+// without an end and the rank tests writing every row out until the memory was gone; each now
+// refuses beyond its bound and names the test to use. The edge-case dataset of extreme weights
+// met all three. A test of means takes the same counts and gives its answer.
+let d = frame(y = [3.0, 5.5, 4.0, 7.5, 6.0, 8.0], passed = [0, 1, 0, 1, 1, 0], arm = ["a", "a", "a", "b", "b", "b"], count = [2, 3, 1, 2, 2, 4])
+    .add(uncountable = count * 1e300, many = count * 9e9)
+attempt(d.t_test(y, group: arm, weights: uncountable, weight_type: frequency))
+attempt(d.anova(y, group: arm, weights: uncountable, weight_type: frequency))
+attempt(d.chi2_test(passed, arm, weights: uncountable, weight_type: frequency))
+attempt(d.summary(y, weights: uncountable, weight_type: frequency))
+attempt(d.fisher_test(passed, arm, weights: many, weight_type: frequency))
+attempt(d.wilcoxon_test(y, group: arm, weights: many, weight_type: frequency))
+attempt(d.kruskal_test(y, group: arm, weights: many, weight_type: frequency))
+d.t_test(y, group: arm, weights: many, weight_type: frequency)
+d.wilcoxon_test(y, group: arm, weights: count, weight_type: frequency)

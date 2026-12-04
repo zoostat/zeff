@@ -9417,3 +9417,35 @@ Both were found while functions were being written in Zeff, recorded in the regi
 **Noticed, not mended.** Six small matters, listed in `docs/progress.md` for the reading of step 49.
 
 **Reason.** Engine and Project Specification, section 13; the checklist of 0.10.0, block J; the rule that a claimed agreement with R is run in R and held in a reference file.
+
+## 4 December 2026: release 0.10.0, step 46b2 — the thirteen functions the record still lacked
+
+**Choice.** Each of the thirteen needed a reference script extended, and two helpers of the session extended them; every test was run. No disagreement with R was met on any new dataset.
+
+**The frame verbs.** `select`, `drop`, `rename`, `add` and `update` had edge cases and no comparison. `frames.R` now holds R's answer for each on the two wages files (the names and the count of variables; the values of a new variable at the first twenty rows, the last ten, its count of `NA` and one whole number every row enters; the rows an update changes and the `NA`s it leaves), and `packages/tier1/data/tests/reference_verbs.rs` compares. `where` is compared on the small file as well as the large; `label` is held to the factor R makes of the same codes and labels, on two files; `append` and `to_long` each have a second frame made of the large file (`reshape.R`). `frames.json` is compared byte for byte in continuous integration, so every decimal it gained is one multiplication or one division of two values of the file, written at fifteen digits, which is the same on every platform.
+
+**The models.** `event` has a second panel (the sample project's `policy.csv`: 60 units, ten years, three cohorts and 14 never treated; four fits) and eighteen edge cases with what each gives. `curve` and `confusion` are compared on the large wages file and on Mroz's data as well as the wages; `margins` on the large file after least squares, and on the large file and Mroz's after a logit. The largest deviations of the new comparisons: 4.3e-12 (`event`), 4.1e-12 (`curve`), 2.1e-16 (`confusion`), 6.0e-11 (`margins`, a p-value).
+
+**One assertion of `confusion.rs` gained a sibling.** The cells printed under sampling weights were held to R's shares within 1e-5, which a table of 1,139 rows cannot meet by printing alone (half a row is 4e-4). The check stands as it was for the wages; for every dataset each printed cell is also held within half a row of R's cell. The shares in full agree to 2e-16.
+
+**Split off as 46b3.** The cells of `summary` and of `tabulate` read in full: a table cannot be read cell by cell from a script nor written to a file in full, so the comparison is made on the value itself and is a piece of its own.
+
+**Noticed, not mended.** `event` where the only treated rows stand at the reference period gives a fit of the intercept alone and says nothing; listed in `docs/progress.md` for the reading of step 49.
+
+**Reason.** Engine and Project Specification, section 13; the checklist of 0.10.0, block J.
+
+## 4 December 2026: release 0.10.0, step 46h — the four edge-case datasets, and what the extreme weights found
+
+**Choice.** Four fixed files, written by `tests/reference/edge_datasets.py` with whole-number arithmetic: `singletons.csv` (clusters and fixed-effect groups of one row; a group of one), `collinear.csv` (a sum, a multiple, the constant, indicators that sum to one, an instrument that is a multiple of another), `extreme_weights.csv` (weights over eighteen powers of ten, all the weight on one row, zeros, 1e-300, 1e300, a row of a million copies, a negative and a missing weight) and `empty_groups.csv` (a group with no value, a group of one, a missing group, levels with no row). `crates/zeff-engine/tests/edge_datasets.rs` runs every method that takes a cluster, a fixed effect, a formula, weights or groups on the file made for it: 176 cases, each stored with what it gives (137 answers, with their notes and warnings, and 39 refusals, each with its code), none allowed an internal error, each entered in the validation record as an edge case of its function. Where the answer is a number R's number is in `tests/reference/r/edge_datasets.json` (149 values: `lm`, `glm`, `sandwich::vcovCL`, fixest's `feols`, two-stage least squares written out, the tests of base R, Levene's test written out), and 147 are compared in full within a relative 1e-9; the other two are printed in a table and held as printed.
+
+**Two places where R was the looser, each settled by a third value.** (1) `lm` on a million repeated rows gives a slope of 0.0431986581914; exact rational arithmetic on the weighted sums gives 0.043198658309518, which is the engine's to sixteen digits. R's reference is therefore the weighted fit with its errors rescaled, which agrees. (2) `glm` stops on the change of the deviance, so its standard errors are some 1e-8 from the maximum's; a fit to fifty digits gave the engine's to seventeen. R's reference is refitted ten times from its own answer, as `binary.R` does.
+
+**The faults found, all under frequency weights that stand for very many rows.** (1) A total beyond 2^53, the largest exact count, was refused by the fits and by nothing else: `t_test` printed a saturated count, no interval and "p = 1.000", `anova` and `chi2_test` "p = NA". The kernel's reading of a weights column (`zeff-columns`) now refuses such a total (`WeightError::Uncountable`), so every reducer and every test does, in the words the fits use. (2) `wilcoxon_test` and `kruskal_test` write every row out: three hundred million took ten gigabytes. They refuse beyond ten million rows (`testing::few_enough_to_repeat`), naming `t_test` and `anova`. (3) Fisher's test of a 2 × 2 table walks through every table with its margins and never ended at a margin in the thousands of millions. It refuses beyond the million tables a larger table has always been held to. The bounds are in the three help pages. The remedy that removes the bound of the rank tests, ranks from the counts themselves, is open decision #318, recommended for 0.11.0 and taken as recommended.
+
+**What changes for a script.** Frequency weights summing above 9,007,199,254,740,992 are refused by `mean`, `sd`, `variance`, `median`, `quantile`, `min`, `max`, `sum`, `summary` and the tests, where they gave an answer or a wrong one; a rank test of more than ten million weighted rows and Fisher's test of a 2 × 2 table with a smallest margin of a million or more are refused where they ran for a long time or without an end. It goes in the notes of 0.10.0.
+
+**Tests.** The engine test above with its four stored texts; the reproducer `counts_too_large_for_a_test` in the conformance suite; the reference file rebuilt and compared in continuous integration (`check_r.py`, a relative 1e-9).
+
+**Noticed, not mended.** Two small matters, listed in `docs/progress.md` for the reading of step 49.
+
+**Reason.** Engine and Project Specification, section 13, "Edge-case datasets", and section 3, principle 6 ("Nothing disappears silently"); testing handbook, section 1; Language Reference, section 11.1 ("Every fix becomes a test").

@@ -1,0 +1,736 @@
+---
+source: crates/zeff-engine/tests/edge_datasets.rs
+expression: text
+---
+==== mean · a group with no value and a group of one
+g.mean(y, by: place)
+---- exit 0
+mean · y by place
+
+  place    mean
+  a       4.489
+  b       5.578
+  c       3.400
+  d          NA
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+warning[W0201]: 11 rows with NA in y were skipped (line 3)
+
+==== mean · a group whose name is missing
+g.mean(y, by: ward)
+---- exit 0
+mean · y by ward
+
+  ward     mean
+  north   4.200
+  south   5.686
+  NA      5.150
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+warning[W0201]: 11 rows with NA in y were skipped (line 3)
+
+==== mean · levels with no row at all
+k.mean(y, by: place)
+---- exit 0
+mean · y by place
+
+  place    mean
+  a       4.489
+  b       5.578
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== mean · every value of the frame missing
+g.where(site == "d").mean(y)
+---- exit 0
+NA
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+warning[W0201]: all 6 rows have NA in y: the result is NA (line 3)
+
+==== mean · a frame with no row, by groups
+g.where(id > 99).mean(y, by: place)
+---- exit 0
+mean · y by place
+
+  place   mean
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: no row kept: the result is empty (line 3)
+warning[W0201]: y has no values: the result is NA (line 3)
+
+==== sd · a group with no value and a group of one
+g.sd(y, by: place)
+---- exit 0
+sd · y by place
+
+  place      sd
+  a       1.487
+  b       1.164
+  c          NA
+  d          NA
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+warning[W0201]: 11 rows with NA in y were skipped (line 3)
+warning[W0205]: sd needs at least two values, but y has one: the result is NA (line 3)
+
+==== variance · a group with no value and a group of one
+g.variance(y, by: place)
+---- exit 0
+variance · y by place
+
+  place   variance
+  a          2.211
+  b          1.354
+  c             NA
+  d             NA
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+warning[W0201]: 11 rows with NA in y were skipped (line 3)
+warning[W0205]: variance needs at least two values, but y has one: the result is NA (line 3)
+
+==== median · a group with no value
+g.median(y, by: place)
+---- exit 0
+median · y by place
+
+  place   median
+  a        4.400
+  b        5.800
+  c        3.400
+  d           NA
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+warning[W0201]: 11 rows with NA in y were skipped (line 3)
+
+==== quantile of a frame · a group with no value
+g.quantile(y, 0.5, by: place)
+---- exit 0
+quantile · y by place
+
+  place   quantile
+  a          4.400
+  b          5.800
+  c          3.400
+  d             NA
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+warning[W0201]: 11 rows with NA in y were skipped (line 3)
+
+==== min of a frame · a group with no value
+g.min(y, by: place)
+---- exit 0
+min · y by place
+
+  place     min
+  a       2.200
+  b       3.600
+  c       3.400
+  d          NA
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+warning[W0201]: 11 rows with NA in y were skipped (line 3)
+
+==== max of a frame · a group with no value
+g.max(y, by: place)
+---- exit 0
+max · y by place
+
+  place     max
+  a       6.400
+  b       6.800
+  c       3.400
+  d          NA
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+warning[W0201]: 11 rows with NA in y were skipped (line 3)
+
+==== sum · a group with no value
+g.sum(y, by: place)
+---- exit 0
+sum · y by place
+
+  place      sum
+  a       40.400
+  b       50.200
+  c        3.400
+  d           NA
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+warning[W0201]: 11 rows with NA in y were skipped (line 3)
+
+==== summary of a frame · a group with no value
+g.summary(y, by: place)
+---- exit 0
+summary · by place
+
+  place   variable   N   missing    mean      sd     min     max
+  a       y          9         0   4.489   1.487   2.200   6.400
+  b       y          9         0   5.578   1.164   3.600   6.800
+  c       y          1         5   3.400      NA   3.400   3.400
+  d       y          0         6      NA      NA      NA      NA
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+warning[W0201]: 11 rows with NA in y were skipped (line 3)
+warning[W0205]: sd needs at least two values, but y has one: its sd is NA (line 3)
+
+==== describe · a group with no value
+g.describe(by: place)
+---- exit 0
+g · 30 rows × 9 variables · by place
+
+  place   variable   type       non-missing   missing   example
+  a       id         Int                  9         0   4
+  a       y          Float                9         0   3.4
+  a       x          Int                  9         0   10
+  a       site       Str                  9         0   a
+  a       ward       Str                  7         2   north
+  a       passed     Int                  9         0   0
+  a       kept       Int                  9         0   1
+  a       w          Int                  9         0   2
+  a       place      Category             9         0   a (4 levels)
+  b       id         Int                  9         0   1
+  b       y          Float                9         0   4.6
+  b       x          Int                  9         0   6
+  b       site       Str                  9         0   b
+  b       ward       Str                  7         2   south
+  b       passed     Int                  9         0   0
+  b       kept       Int                  9         0   1
+  b       w          Int                  9         0   2
+  b       place      Category             9         0   b (4 levels)
+  c       id         Int                  6         0   2
+  c       y          Float                1         5   3.4
+  c       x          Int                  6         0   11
+  c       site       Str                  6         0   c
+  c       ward       Str                  5         1   north
+  c       passed     Int                  6         0   1
+  c       kept       Int                  6         0   0
+  c       w          Int                  6         0   3
+  c       place      Category             6         0   c (4 levels)
+  d       id         Int                  6         0   3
+  d       y          Float                0         6   NA
+  d       x          Int                  6         0   5
+  d       site       Str                  6         0   d
+  d       ward       Str                  5         1   south
+  d       passed     Int                  6         0   0
+  d       kept       Int                  6         0   0
+  d       w          Int                  6         0   1
+  d       place      Category             6         0   d (4 levels)
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== aggregate · a group with no value
+g.aggregate(m = mean(y), s = sd(y), n = n(), by: place)
+---- exit 0
+frame · 4 rows × 4 variables
+
+      place         m         s   n
+  1   a       4.48889   1.48698   9
+  2   b       5.57778   1.16381   9
+  3   c           3.4        NA   6
+  4   d            NA        NA   6
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+warning[W0201]: 11 rows with NA in y were skipped (line 3)
+warning[W0205]: sd needs at least two values, but y has one: the result is NA (line 3)
+
+==== aggregate · levels with no row at all
+k.aggregate(m = mean(y), n = n(), by: place)
+---- exit 0
+frame · 2 rows × 3 variables
+
+      place         m   n
+  1   a       4.48889   9
+  2   b       5.57778   9
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== tabulate · levels with no row at all
+k.tabulate(place)
+---- exit 0
+tabulate · k · place
+
+  place    N       %
+  a        9    50.0
+  b        9    50.0
+  ──────────────────
+  Total   18   100.0
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== tabulate · a group whose name is missing
+g.tabulate(ward)
+---- exit 0
+tabulate · g · ward
+
+  ward     N       %
+  north   12    40.0
+  south   12    40.0
+  NA       6    20.0
+  ──────────────────
+  Total   30   100.0
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== t_test · a group whose name is missing beside two others
+g.t_test(y, group: ward)
+---- exit 0
+t_test · Welch two-sample · y by ward
+  H0: the population means of y are equal in north and south        μ(north) − μ(south) = 0
+  H1: the population means of y differ between north and south      μ(north) − μ(south) ≠ 0
+
+  group   N    mean      sd
+  north   8   4.200   1.534
+  south   7   5.686   0.944
+
+difference (north − south) = -1.486   95% CI [-2.903, -0.068]
+t = -2.29   df = 11.8   p = 0.041
+Hedges' g = -1.08   95% CI [-2.11, -0.05]
+decision at α = 0.05: reject H0 (p = 0.041)
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: 15 rows with NA in y or ward dropped (line 3)
+
+==== t_test · one group empty and the other of one value
+g.where(site == "c" || site == "d").t_test(y, group: place)
+---- exit 1
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: 11 rows with NA in y or place dropped (line 3)
+error[Z0401]: `t_test` needs at least two values of y in c, but there is one
+ --> scripts/main.zeff:3:44
+  |
+3 | g.where(site == "c" || site == "d").t_test(y, group: place)
+  |                                            ^ too few values
+  |
+  = help: a mean needs values to vary around; check the rows kept and the `NA`s dropped
+
+==== t_test · two levels with no row
+k.t_test(y, group: place)
+---- exit 0
+t_test · Welch two-sample · y by place
+  H0: the population means of y are equal in a and b        μ(a) − μ(b) = 0
+  H1: the population means of y differ between a and b      μ(a) − μ(b) ≠ 0
+
+  group   N    mean      sd
+  a       9   4.489   1.487
+  b       9   5.578   1.164
+
+difference (a − b) = -1.089   95% CI [-2.429, 0.252]
+t = -1.73   df = 15.1   p = 0.104
+Hedges' g = -0.78   95% CI [-1.69, 0.14]
+decision at α = 0.05: fail to reject H0 (p = 0.104)
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== t_test · a frame with no row
+g.where(id > 99).t_test(y, group: place)
+---- exit 1
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: no row kept: the result is empty (line 3)
+error[Z0412]: `group:` of `t_test` has no value, but a two-group test compares two
+ --> scripts/main.zeff:3:35
+  |
+3 | g.where(id > 99).t_test(y, group: place)
+  |                                   ^^^^^ `place`
+  |
+  = help: a two-group test needs rows of two values of the variable; `where` or `recode` may give them
+
+==== wilcoxon_test · two levels with no row
+k.wilcoxon_test(y, group: place)
+---- exit 0
+wilcoxon_test · rank sum · y by place
+  H0: the distribution of y is the same in a and b
+  H1: values of y in a tend to be larger or smaller than in b
+
+  group   N   median
+  a       9    4.400
+  b       9    5.800
+
+location shift (a − b) = -1.000   95% CI [-2.600, 0.200]
+W = 20.00   p = 0.072
+decision at α = 0.05: fail to reject H0 (p = 0.072)
+exact p-value, over the tied ranks
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== variance_test · a group with no value and a group of one
+g.variance_test(y, group: place)
+---- exit 0
+variance_test · y by place
+  H0: the variance of y is the same in every group of place
+  H1: the variance of y in at least one group of place differs from that in another
+
+  group   N      sd   variance
+  a       9   1.487      2.211
+  b       9   1.164      1.354
+  c       1      NA         NA
+
+F(2, 16) = 1.83   p = 0.192
+decision at α = 0.05: fail to reject H0 (p = 0.192)
+Levene's test over 3 groups, distances taken from each group's median (Brown–Forsythe)
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: 11 rows with NA in y or place dropped (line 3)
+
+==== proportion_test · two levels with no row
+k.proportion_test(passed, group: place)
+---- exit 0
+proportion_test · two-sample · passed by place
+  H0: the population proportions of passed are equal in a and b        π(a) − π(b) = 0
+  H1: the population proportions of passed differ between a and b      π(a) − π(b) ≠ 0
+
+  group   N   successes   proportion
+  a       9           5        0.556
+  b       9           5        0.556
+
+difference (a − b, Newcombe) = 0.000   95% CI [-0.386, 0.386]
+z = 0.00   p = 1.000
+decision at α = 0.05: fail to reject H0 (p = 1.000)
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== anova · Welch's, a group with no value and a group of one
+g.anova(y, group: place)
+---- exit 1
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: 11 rows with NA in y or place dropped (line 3)
+error[Z0401]: Welch's `anova` needs at least two values of `y` in every group, but c has one
+ --> scripts/main.zeff:3:9
+  |
+3 | g.anova(y, group: place)
+  |         ^ a group of one
+  |
+  = help: `equal_var: true` pools the variance across the groups and admits a group of one; or leave the group out with `where`
+
+==== anova · the variances pooled, a group with no value
+g.anova(y, group: place, equal_var: true)
+---- exit 0
+anova · classical one-way · y by place
+  H0: the population means of y are equal in all 3 groups of place          μ₁ = μ₂ = μ₃
+  H1: at least one group of place has a different population mean of y      not all equal
+
+  group   N    mean      sd
+  a       9   4.489   1.487
+  b       9   5.578   1.164
+  c       1   3.400      NA
+
+  source           df       SS      MS
+  between groups    2    7.863   3.931
+  within groups    16   28.524   1.783
+  ────────────────────────────────────
+  total            18   36.387
+
+F(2, 16) = 2.21   p = 0.143
+eta squared = 0.216
+decision at α = 0.05: fail to reject H0 (p = 0.143)
+classical F over 3 groups on the pooled within-group variance; eta squared = SS between / SS total
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: 11 rows with NA in y or place dropped (line 3)
+
+==== anova · two levels with no row
+k.anova(y, group: place)
+---- exit 0
+anova · Welch one-way · y by place
+  H0: the population means of y are equal in all 2 groups of place          μ₁ = μ₂
+  H1: at least one group of place has a different population mean of y      not all equal
+
+  group   N    mean      sd
+  a       9   4.489   1.487
+  b       9   5.578   1.164
+
+F(1, 15.1) = 2.99   p = 0.104
+eta squared = 0.158
+decision at α = 0.05: fail to reject H0 (p = 0.104)
+Welch's F over 2 groups, the variances not assumed equal; eta squared = SS between / SS total
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== kruskal_test · a group with no value and a group of one
+g.kruskal_test(y, group: place)
+---- exit 0
+kruskal_test · y by place
+  H0: the distribution of y is the same in every group of place
+  H1: values of y in at least one group of place tend to be larger or smaller than in another
+
+  group   N   median
+  a       9    4.400
+  b       9    5.800
+  c       1    3.400
+
+H(2) = 4.76   p = 0.092
+decision at α = 0.05: fail to reject H0 (p = 0.092)
+chi-squared approximation over 3 groups, ranks averaged over ties and the tie correction applied
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: 11 rows with NA in y or place dropped (line 3)
+
+==== chi2_test · a level with no row in a table
+k.chi2_test(passed, place)
+---- exit 0
+chi2_test · independence · passed × place
+  H0: passed and place are independent in the population
+  H1: passed and place are associated in the population
+
+  passed   a   b   Total
+  0        4   4       8
+  1        5   5      10
+  ──────────────────────
+  Total    9   9      18
+
+chi2(1) = 0.00   p = 1.000
+decision at α = 0.05: fail to reject H0 (p = 1.000)
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+warning[W0211]: 2 of 4 expected counts are below 5, so the chi-squared approximation may be poor (line 3)
+  = help: `fisher_test` is exact for a small table; merging sparse values raises the expected counts
+
+==== fisher_test · a level with no row in a table
+k.fisher_test(passed, place)
+---- exit 0
+fisher_test · exact · passed × place
+  H0: passed and place are independent in the population      OR = 1
+  H1: passed and place are associated in the population       OR ≠ 1
+
+  passed   a   b   Total
+  0        4   4       8
+  1        5   5      10
+  ──────────────────────
+  Total    9   9      18
+
+odds ratio (conditional MLE) = 1.000   95% CI [0.109, 9.174]
+p = 1.000
+decision at α = 0.05: fail to reject H0 (p = 1.000)
+exact p-value from the distribution of the first cell given the margins, 9 outcomes
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== reg · a level with no value among the regressors
+g.reg(y ~ x + place)
+---- exit 0
+reg · y ~ x + place
+N = 19 (11 rows dropped for NA in model variables)
+standard errors: classical
+
+  term           estimate   std.error   t value   p value   95% CI
+  (intercept)      3.2879      0.9290      3.54     0.003   [1.3078, 5.2681]
+  x                0.1590      0.1090      1.46     0.165   [-0.0733, 0.3912]
+  place=b          1.3891      0.6422      2.16     0.047   [0.0202, 2.7580]
+  place=c         -1.3185      1.3694     -0.96     0.351   [-4.2373, 1.6003]
+  place=d       (omitted)
+
+R² 0.313 · adjusted R² 0.176
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: `place=d` has no observations among the rows used and was dropped (line 3)
+warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 6) (line 3)
+  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+
+==== reg · two levels with no row among the regressors
+k.reg(y ~ x + place)
+---- exit 0
+reg · y ~ x + place
+N = 18
+standard errors: classical
+
+  term           estimate   std.error   t value   p value   95% CI
+  (intercept)      3.2879      0.9290      3.54     0.003   [1.3078, 5.2681]
+  x                0.1590      0.1090      1.46     0.165   [-0.0733, 0.3912]
+  place=b          1.3891      0.6422      2.16     0.047   [0.0202, 2.7580]
+  place=c       (omitted)
+  place=d       (omitted)
+
+R² 0.262 · adjusted R² 0.164
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: `place=c`, `place=d` have no observations among the rows used and were dropped (line 3)
+
+==== reg · a fixed-effect group with no value and one of one
+g.reg(y ~ x, fe: site)
+---- exit 0
+reg · y ~ x · fe: site
+N = 18 (11 rows dropped for NA in model variables; 1 row dropped as a singleton)
+fixed effects: site (2)
+standard errors: classical
+
+  term   estimate   std.error   t value   p value   95% CI
+  x        0.1590      0.1090      1.46     0.165   [-0.0733, 0.3912]
+
+R² within 0.124 · R² overall 0.262
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== reg · two clusters
+k.reg(y ~ x, cluster: site)
+---- exit 0
+reg · y ~ x
+N = 18
+standard errors: clustered by site (2 clusters, CR1)
+
+  term          estimate   std.error   t value   p value   95% CI
+  (intercept)     4.4820      0.9768      4.59     0.137   [-7.9301, 16.8940]
+  x               0.0834      0.0506      1.65     0.347   [-0.5594, 0.7262]
+
+R² 0.032 · adjusted R² -0.028
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+warning[W1002]: few clusters: 2 clusters give clustered errors little to rest on (line 3)
+  = help: the wild cluster bootstrap (`se: bootstrap`, release 1.1) is the usual remedy below 30 clusters
+
+==== reg · every value of the outcome missing
+g.where(site == "d").reg(y ~ x)
+---- exit 1
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+error[Z0801]: no row remains to fit the model: every row has NA in a model variable
+ --> scripts/main.zeff:3:22
+  |
+3 | g.where(site == "d").reg(y ~ x)
+  |                      ^^^ nothing to estimate
+  |
+  = help: `describe` shows each variable's missing count; `where(!is_missing(x))` or `recode` fills the gaps
+
+==== reg · a frame with no row
+g.where(id > 99).reg(y ~ x)
+---- exit 1
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: no row kept: the result is empty (line 3)
+error[Z0801]: no row remains to fit the model: the frame has no rows
+ --> scripts/main.zeff:3:18
+  |
+3 | g.where(id > 99).reg(y ~ x)
+  |                  ^^^ nothing to estimate
+  |
+  = help: a model needs rows; the frame's own steps left none
+
+==== glm · every level with rows
+g.glm(passed ~ x + place, family: binomial)
+---- exit 0
+glm · passed ~ x + place · binomial, logit
+N = 30
+standard errors: classical
+
+  term          estimate   std.error   z value   p value   95% CI
+  (intercept)    -0.4023      1.1591     -0.35     0.729   [-2.6741, 1.8694]
+  x               0.0831      0.1254      0.66     0.508   [-0.1628, 0.3289]
+  place=b         0.1581      0.9852      0.16     0.873   [-1.7729, 2.0890]
+  place=c        -0.0962      1.0826     -0.09     0.929   [-2.2181, 2.0257]
+  place=d        -0.0547      1.0939     -0.05     0.960   [-2.1987, 2.0894]
+
+log-likelihood -20.46 · AIC 50.92 · McFadden R² 0.013
+deviance 40.92 on 25 df · null deviance 41.46 on 29 df
+converged in 5 iterations of Fisher scoring
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== glm · two levels with no row among the regressors
+k.glm(passed ~ x + place, family: binomial)
+---- exit 0
+glm · passed ~ x + place · binomial, logit
+N = 18
+standard errors: classical
+
+  term           estimate   std.error   z value   p value   95% CI
+  (intercept)     -0.1895      1.4509     -0.13     0.896   [-3.0331, 2.6542]
+  x                0.0548      0.1710      0.32     0.749   [-0.2803, 0.3898]
+  place=b          0.1037      1.0057      0.10     0.918   [-1.8674, 2.0749]
+  place=c       (omitted)
+  place=d       (omitted)
+
+log-likelihood -12.31 · AIC 30.63 · McFadden R² 0.004
+deviance 24.63 on 15 df · null deviance 24.73 on 17 df
+converged in 5 iterations of Fisher scoring
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: `place=c`, `place=d` have no observations among the rows used and were dropped (line 3)
+
+==== glm · a frame with no row
+g.where(id > 99).glm(passed ~ x, family: binomial)
+---- exit 1
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: no row kept: the result is empty (line 3)
+error[Z0801]: no row remains to fit the model: the frame has no rows
+ --> scripts/main.zeff:3:18
+  |
+3 | g.where(id > 99).glm(passed ~ x, family: binomial)
+  |                  ^^^ nothing to estimate
+  |
+  = help: `describe` shows each variable's missing count
+
+==== ivreg · two levels with no row among the regressors
+k.ivreg(y ~ x + place, instruments: x ~ id)
+---- exit 0
+ivreg · y ~ x + place
+N = 18
+standard errors: classical
+
+  term           estimate     std.error   t value   p value   95% CI
+  (intercept)   -930.8889   164822.5547     -0.01     0.996   [-352241.8481, 350380.0703]
+  x              123.8000    21814.7435      0.01     0.996   [-46373.2251, 46620.8251]
+  place=b        234.9333    41206.0120      0.01     0.996   [-87593.6022, 88063.4688]
+  place=c       (omitted)
+  place=d       (omitted)
+
+instrumented: x · instruments: id
+Cragg–Donald F 0.00
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: `place=c`, `place=d` have no observations among the rows used and were dropped (line 3)
+warning[W1007]: weak instruments: the Cragg–Donald F is 0.00, under 10 (line 3)
+  = help: with weak instruments the estimate leans towards the least-squares one and its confidence interval is too narrow; `ar_test()` gives a test and a confidence set that hold however weak the instruments are
+
+==== boxplot of a frame · a group with no value
+g.boxplot(y, group: place)
+---- exit 0
+plot · g · y against place
+
+  axis   title   scale      limits         breaks
+  x      place   category   0.4 to 4.6     a, b, c, d
+  y      y       linear     1.97 to 7.03   2, 3, 4, 5, 6, 7
+
+  layer   mark      data   marks   settings
+      1   boxplot   g          3   0 values beyond the whiskers
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: 11 rows with NA in place or y dropped (line 3)
+
+==== histogram of a frame · a group with no value
+g.histogram(y, by: place)
+---- exit 0
+plot · g · y
+
+  axis   title   scale    limits          breaks
+  x      y       linear   1.97 to 7.03    2, 3, 4, 5, 6, 7
+  y      count   linear   -0.25 to 5.25   0, 1, 2, 3, 4, 5
+
+  layer   mark        data   marks   settings
+      1   histogram   g          9   3 bins of 1.53333 from 2.2
+
+panels: 4 by place: a, b, c, d
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: 11 rows with NA in y dropped (line 3)
+
+==== bar · a group with no value
+g.bar(place, y)
+---- exit 0
+plot · g · place
+
+  axis   title   scale      limits          breaks
+  x      place   category   0.4 to 4.6      a, b, c, d
+  y      count   linear     -0.45 to 9.45   0, 2, 4, 6, 8
+
+  aesthetic   title   scale    values       shown as
+  color       y       linear   2.2 to 6.8   viridis, dark purple to yellow
+
+no layer draws `color`
+
+  layer   mark   data   marks   settings
+      1   bars   g          4   width 0.9, alpha 1
+---- said
+note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)

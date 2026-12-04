@@ -353,6 +353,8 @@ regressions/bare_na_where_a_variable_is_named/stdout cbf29ce484222325
 regressions/bare_na_where_a_variable_is_named/stderr 83f057f0b2ff3629
 regressions/lag_of_a_bare_na/stdout 04feb964fab390be
 regressions/lag_of_a_bare_na/stderr cbf29ce484222325
+regressions/counts_too_large_for_a_test/stdout 04b30938f465e30e
+regressions/counts_too_large_for_a_test/stderr cbf29ce484222325
 plot/lines/stdout c69bf28498722bf2
 plot/lines/stderr 292ed9115946fd12
 plot/lines/scene 8254e5ee90898373

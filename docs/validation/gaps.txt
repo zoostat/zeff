@@ -4,16 +4,3 @@
 # Specification, section 13; release 0.10.0, steps 45 and 46). A name to a line, in the
 # catalogue's order. The list is kept by hand and only grows shorter: a function with a gap
 # that is not named here fails the tests, and so does a function named here with no gap left.
-where
-select
-drop
-rename
-add
-update
-label
-append of a frame
-to_long
-margins
-event
-curve
-confusion

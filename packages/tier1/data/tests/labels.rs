@@ -6,7 +6,9 @@
 //! What is compared with R, what a stored output holds and what is asserted at a boundary is
 //! entered in the validation record as it is asserted (release 0.10.0, step 45). The shipped
 //! `wages` is entered as "shipped wages": the reference file's own `wages` is the small file
-//! of three rows. `label` has no answer of another program's: R has no value labels.
+//! of three rows. Of `label` only the stored outputs and the boundaries are entered here: R
+//! has no value labels, and what its `factor` makes of the codes and their labels is held in
+//! `reference_verbs.rs` (step 46b2).
 
 use proptest::prelude::*;
 use serde_json::Value as Json;

@@ -1,0 +1,864 @@
+---
+source: crates/zeff-engine/tests/edge_datasets.rs
+expression: text
+---
+==== mean · weights over eighteen powers of ten
+e.mean(y, weights: w_wide)
+---- exit 0
+9.80491
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== mean · all the weight on one row
+e.mean(y, weights: w_one)
+---- exit 0
+6.3
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: 29 rows with zero weight were left out (line 2)
+
+==== mean · a third of the weights zero
+e.mean(y, weights: w_zero)
+---- exit 0
+7.725
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: 10 rows with zero weight were left out (line 2)
+
+==== mean · every weight 1e-300
+e.mean(y, weights: w_tiny)
+---- exit 0
+7.96
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== mean · every weight 1e300
+e.mean(y, weights: w_huge)
+---- exit 0
+7.96
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== mean · a row of a million copies
+e.mean(y, weights: w_count, weight_type: frequency)
+---- exit 0
+6.9001
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== mean · a negative weight
+e.mean(y, weights: w_negative)
+---- exit 1
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+error[Z0401]: `weights:` has 1 negative value in row: 9
+ --> scripts/main.zeff:2:20
+  |
+2 | e.mean(y, weights: w_negative)
+  |                    ^^^^^^^^^^ a weight is never negative
+  |
+  = help: `where(w_negative >= 0)` keeps the rows with a usable weight; a zero weight leaves its row out
+
+==== mean · a missing weight
+e.mean(y, weights: w_missing)
+---- exit 0
+7.94138
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+warning[W0201]: 1 row with NA in w_missing was dropped (line 2)
+
+==== sd · weights over eighteen powers of ten
+e.sd(y, weights: w_wide)
+---- exit 0
+1.03577
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== sd · all the weight on one row
+e.sd(y, weights: w_one)
+---- exit 0
+NA
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: 29 rows with zero weight were left out (line 2)
+warning[W0205]: sd needs at least two values, but y has one: the result is NA (line 2)
+
+==== sd · every weight 1e-300
+e.sd(y, weights: w_tiny)
+---- exit 0
+2.36987
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== sd · every weight 1e300
+e.sd(y, weights: w_huge)
+---- exit 0
+2.36987
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== sd · a row of a million copies
+e.sd(y, weights: w_count, weight_type: frequency)
+---- exit 0
+0.0224206
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== variance · counts of 1e300, more than can be counted
+e.variance(y, weights: w_huge, weight_type: frequency)
+---- exit 1
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+error[Z0401]: `w_huge` holds frequency weights that sum to 3e+301, more observations than can be counted exactly (above 9,007,199,254,740,992)
+ --> scripts/main.zeff:2:24
+  |
+2 | e.variance(y, weights: w_huge, weight_type: frequency)
+  |                        ^^^^^^ more observations than a count can hold
+  |
+  = help: frequency weights count the observations each row stands for; check that `weights:` names the count and not a measurement
+
+==== mean · counts of 1e300, more than can be counted
+e.mean(y, weights: w_huge, weight_type: frequency)
+---- exit 1
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+error[Z0401]: `w_huge` holds frequency weights that sum to 3e+301, more observations than can be counted exactly (above 9,007,199,254,740,992)
+ --> scripts/main.zeff:2:20
+  |
+2 | e.mean(y, weights: w_huge, weight_type: frequency)
+  |                    ^^^^^^ more observations than a count can hold
+  |
+  = help: frequency weights count the observations each row stands for; check that `weights:` names the count and not a measurement
+
+==== summary of a frame · counts of 1e300, more than can be counted
+e.summary(y, weights: w_huge, weight_type: frequency)
+---- exit 1
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+error[Z0401]: `w_huge` holds frequency weights that sum to 3e+301, more observations than can be counted exactly (above 9,007,199,254,740,992)
+ --> scripts/main.zeff:2:23
+  |
+2 | e.summary(y, weights: w_huge, weight_type: frequency)
+  |                       ^^^^^^ more observations than a count can hold
+  |
+  = help: frequency weights count the observations each row stands for; check that `weights:` names the count and not a measurement
+
+==== variance · a row of a million copies
+e.variance(y, weights: w_count, weight_type: frequency)
+---- exit 0
+0.000502685
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== variance · every weight 1e-300, as counts
+e.variance(y, weights: w_tiny, weight_type: frequency)
+---- exit 1
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+error[Z0401]: frequency weights are whole numbers, but `w_tiny` has 30 fractions in rows: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20 and 10 more
+ --> scripts/main.zeff:2:24
+  |
+2 | e.variance(y, weights: w_tiny, weight_type: frequency)
+  |                        ^^^^^^ a frequency weight counts rows
+  |
+  = help: a weight with fractions is an analytic or a sampling weight: `weight_type: analytic`
+
+==== median · weights over eighteen powers of ten
+e.median(y, weights: w_wide)
+---- exit 0
+9.4
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== median · all the weight on one row
+e.median(y, weights: w_one)
+---- exit 0
+6.3
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: 29 rows with zero weight were left out (line 2)
+
+==== quantile of a frame · weights over eighteen powers of ten
+e.quantile(y, 0.9, weights: w_wide)
+---- exit 0
+10.6
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== min of a frame · a third of the weights zero
+e.min(y, weights: w_zero)
+---- exit 0
+3.8
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: 10 rows with zero weight were left out (line 2)
+
+==== max of a frame · all the weight on one row
+e.max(y, weights: w_one)
+---- exit 0
+6.3
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: 29 rows with zero weight were left out (line 2)
+
+==== sum · every weight 1e300
+e.sum(y, weights: w_huge)
+---- exit 0
+2.388e+302
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== sum · weights over eighteen powers of ten
+e.sum(y, weights: w_wide)
+---- exit 0
+20798375812
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== summary of a frame · weights over eighteen powers of ten
+e.summary(y, weights: w_wide)
+---- exit 0
+summary · e
+
+  variable    N   missing    mean      sd     min      max
+  y          30         0   9.805   1.036   3.800   12.600
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== summary of a frame · all the weight on one row
+e.summary(y, weights: w_one)
+---- exit 0
+summary · e
+
+  variable   N   missing    mean   sd     min     max
+  y          1         0   6.300   NA   6.300   6.300
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: 29 rows with zero weight were left out (line 2)
+warning[W0205]: sd needs at least two values, but y has one: its sd is NA (line 2)
+
+==== reg · weights over eighteen powers of ten
+e.reg(y ~ x, weights: w_wide)
+---- exit 0
+reg · y ~ x
+N = 30
+weights: w_wide (sampling)
+standard errors: robust (HC1)
+
+  term          estimate   std.error   t value   p value   95% CI
+  (intercept)     8.8056      1.2293      7.16    <0.001   [6.2875, 11.3236]
+  x               0.1500      0.2296      0.65     0.519   [-0.3203, 0.6203]
+
+R² 0.058 · adjusted R² 0.024
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+warning[W1003]: extreme weights: the effective sample size is 2 of 30 rows (line 2)
+  = help: a few rows carry most of the weight; check them, or trim the weights
+warning[W1006]: 3 observations drive a coefficient: removing one moves an estimate by more than its standard error (rows 8, 16, 27) (line 2)
+  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+
+==== reg · all the weight on one row
+e.reg(y ~ x, weights: w_one)
+---- exit 1
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+error[Z0802]: no residual degrees of freedom: 1 row and 1 regressor
+ --> scripts/main.zeff:2:3
+  |
+2 | e.reg(y ~ x, weights: w_one)
+  |   ^^^ as many regressors as rows, or more
+  |
+  = help: a model needs more rows than regressors; drop terms or use more data
+
+==== reg · a third of the weights zero
+e.reg(y ~ x, weights: w_zero)
+---- exit 0
+reg · y ~ x
+N = 20 (10 rows with zero weight left out)
+weights: w_zero (sampling)
+standard errors: robust (HC1)
+
+  term          estimate   std.error   t value   p value   95% CI
+  (intercept)     4.7776      0.8140      5.87    <0.001   [3.0675, 6.4877]
+  x               0.4500      0.1063      4.23     0.001   [0.2266, 0.6734]
+
+R² 0.454 · adjusted R² 0.423
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: 10 rows with a zero weight left out of the estimate and the observation count (line 2)
+
+==== reg · every weight 1e-300
+e.reg(y ~ x, weights: w_tiny)
+---- exit 0
+reg · y ~ x
+N = 30
+weights: w_tiny (sampling)
+standard errors: robust (HC1)
+
+  term          estimate   std.error   t value   p value   95% CI
+  (intercept)     5.1911      0.6691      7.76    <0.001   [3.8205, 6.5617]
+  x               0.4072      0.0828      4.92    <0.001   [0.2376, 0.5768]
+
+R² 0.416 · adjusted R² 0.395
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== reg · every weight 1e300
+e.reg(y ~ x, weights: w_huge)
+---- exit 0
+reg · y ~ x
+N = 30
+weights: w_huge (sampling)
+standard errors: robust (HC1)
+
+  term          estimate   std.error   t value   p value   95% CI
+  (intercept)     5.1911      0.6691      7.76    <0.001   [3.8205, 6.5617]
+  x               0.4072      0.0828      4.92    <0.001   [0.2376, 0.5768]
+
+R² 0.416 · adjusted R² 0.395
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== reg · a row of a million copies
+e.reg(y ~ x, weights: w_count, weight_type: frequency)
+---- exit 0
+reg · y ~ x
+N = 1,000,073 (the sum of the frequency weights over 30 rows)
+weights: w_count (frequency)
+standard errors: classical
+
+  term          estimate   std.error   t value   p value   95% CI
+  (intercept)     6.4681      0.0053   1224.63    <0.001   [6.4578, 6.4785]
+  x               0.0432      0.0005     81.79    <0.001   [0.0422, 0.0442]
+
+R² 0.007 · adjusted R² 0.007
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+warning[W1003]: extreme weights: the effective sample size is 1 of 30 rows (line 2)
+  = help: a few rows carry most of the weight; check them, or trim the weights
+warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 5) (line 2)
+  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+
+==== reg · a negative weight
+e.reg(y ~ x, weights: w_negative)
+---- exit 1
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+error[Z0224]: `w_negative` holds a negative weight in row 9
+ --> scripts/main.zeff:2:3
+  |
+2 | e.reg(y ~ x, weights: w_negative)
+  |   ^^^ a weight below zero
+  |
+  = help: weights are zero or positive; `where(w >= 0)` drops the rows, or recode them
+
+==== reg · a missing weight
+e.reg(y ~ x, weights: w_missing)
+---- exit 0
+reg · y ~ x
+N = 29 (1 row dropped for NA in model variables)
+weights: w_missing (sampling)
+standard errors: robust (HC1)
+
+  term          estimate   std.error   t value   p value   95% CI
+  (intercept)     5.1071      0.6894      7.41    <0.001   [3.6926, 6.5216]
+  x               0.4130      0.0839      4.92    <0.001   [0.2409, 0.5852]
+
+R² 0.425 · adjusted R² 0.404
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== reg · extreme weights under robust errors
+e.reg(y ~ x, weights: w_wide, se: robust)
+---- exit 0
+reg · y ~ x
+N = 30
+weights: w_wide (sampling)
+standard errors: robust (HC1)
+
+  term          estimate   std.error   t value   p value   95% CI
+  (intercept)     8.8056      1.2293      7.16    <0.001   [6.2875, 11.3236]
+  x               0.1500      0.2296      0.65     0.519   [-0.3203, 0.6203]
+
+R² 0.058 · adjusted R² 0.024
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+warning[W1003]: extreme weights: the effective sample size is 2 of 30 rows (line 2)
+  = help: a few rows carry most of the weight; check them, or trim the weights
+warning[W1006]: 3 observations drive a coefficient: removing one moves an estimate by more than its standard error (rows 8, 16, 27) (line 2)
+  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+
+==== ivreg · weights over eighteen powers of ten
+e.ivreg(y ~ x, instruments: x ~ id, weights: w_wide)
+---- exit 0
+ivreg · y ~ x
+N = 30
+weights: w_wide (sampling)
+standard errors: robust (HC1)
+
+  term          estimate   std.error   t value   p value   95% CI
+  (intercept)     6.8842      1.0667      6.45    <0.001   [4.6991, 9.0693]
+  x               0.4384      0.1375      3.19     0.004   [0.1568, 0.7200]
+
+instrumented: x · instruments: id
+Kleibergen–Paap F 113.00 · effective F 113.00 (critical value 23.11)
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+warning[W1003]: extreme weights: the effective sample size is 2 of 30 rows (line 2)
+  = help: a few rows carry most of the weight; check them, or trim the weights
+
+==== ivreg · all the weight on one row
+e.ivreg(y ~ x, instruments: x ~ id, weights: w_one)
+---- exit 1
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: 29 rows with a zero weight left out of the estimate and the observation count (line 2)
+error[Z0802]: no residual degrees of freedom: 1 row and 1 regressor
+ --> scripts/main.zeff:2:3
+  |
+2 | e.ivreg(y ~ x, instruments: x ~ id, weights: w_one)
+  |   ^^^^^ as many regressors as rows, or more
+  |
+  = help: a model needs more rows than regressors; drop terms or use more data
+
+==== glm · weights over eighteen powers of ten
+e.glm(passed ~ x, family: binomial, weights: w_wide)
+---- exit 0
+glm · passed ~ x · binomial, logit
+N = 30
+weights: w_wide (sampling)
+standard errors: robust (HC1)
+
+  term          estimate   std.error   z value   p value   95% CI
+  (intercept)    24.9614     29.1320      0.86     0.392   [-32.1362, 82.0589]
+  x              -2.7465      3.5255     -0.78     0.436   [-9.6563, 4.1634]
+
+log pseudo-likelihood -3.73 · AIC 11.46 · McFadden R² 0.395
+deviance 7.46 on 28 df · null deviance 12.33 on 29 df
+converged in 8 iterations of Fisher scoring
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+warning[W1003]: extreme weights: the effective sample size is 2 of 30 rows (line 2)
+  = help: a few rows carry most of the weight; check them, or trim the weights
+
+==== glm · all the weight on one row
+e.glm(passed ~ x, family: binomial, weights: w_one)
+---- exit 1
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: 29 rows with a zero weight left out of the estimate and the observation count (line 2)
+error[Z0802]: no residual degrees of freedom: 1 row and 1 regressor
+ --> scripts/main.zeff:2:3
+  |
+2 | e.glm(passed ~ x, family: binomial, weights: w_one)
+  |   ^^^ as many regressors as rows, or more
+  |
+  = help: a model needs more rows than regressors; drop terms or use more data
+
+==== glm · every weight 1e-300
+e.glm(passed ~ x, family: binomial, weights: w_tiny)
+---- exit 0
+glm · passed ~ x · binomial, logit
+N = 30
+weights: w_tiny (sampling)
+standard errors: robust (HC1)
+
+  term          estimate   std.error   z value   p value   95% CI
+  (intercept)    -0.8834      0.8148     -1.08     0.278   [-2.4804, 0.7137]
+  x               0.1734      0.1017      1.71     0.088   [-0.0259, 0.3727]
+
+log pseudo-likelihood -19.15 · AIC 42.29 · McFadden R² 0.067
+deviance 38.29 on 28 df · null deviance 41.05 on 29 df
+converged in 5 iterations of Fisher scoring
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== glm · every weight 1e300
+e.glm(passed ~ x, family: binomial, weights: w_huge)
+---- exit 0
+glm · passed ~ x · binomial, logit
+N = 30
+weights: w_huge (sampling)
+standard errors: robust (HC1)
+
+  term          estimate   std.error   z value   p value   95% CI
+  (intercept)    -0.8834      0.8148     -1.08     0.278   [-2.4804, 0.7137]
+  x               0.1734      0.1017      1.71     0.088   [-0.0259, 0.3727]
+
+log pseudo-likelihood -19.15 · AIC 42.29 · McFadden R² 0.067
+deviance 38.29 on 28 df · null deviance 41.05 on 29 df
+converged in 5 iterations of Fisher scoring
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== glm · a row of a million copies
+e.glm(passed ~ x, family: binomial, weights: w_count, weight_type: frequency)
+---- exit 0
+glm · passed ~ x · binomial, logit
+N = 1,000,073 (the sum of the frequency weights over 30 rows)
+weights: w_count (frequency)
+standard errors: classical
+
+  term          estimate   std.error   z value   p value   95% CI
+  (intercept)     4.0891      0.6686      6.12    <0.001   [2.7787, 5.3995]
+  x              -1.4462      0.0709    -20.40    <0.001   [-1.5851, -1.3073]
+
+log-likelihood -369.31 · AIC 742.61 · McFadden R² 0.269
+deviance 738.61 on 1,000,071 df · null deviance 1,010.80 on 1,000,072 df
+converged in 16 iterations of Fisher scoring
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+warning[W1003]: extreme weights: the effective sample size is 1 of 30 rows (line 2)
+  = help: a few rows carry most of the weight; check them, or trim the weights
+
+==== glm · a negative weight
+e.glm(passed ~ x, family: binomial, weights: w_negative)
+---- exit 1
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+error[Z0224]: `w_negative` holds a negative weight in row 9
+ --> scripts/main.zeff:2:3
+  |
+2 | e.glm(passed ~ x, family: binomial, weights: w_negative)
+  |   ^^^ a weight below zero
+  |
+  = help: weights are zero or positive; `where(w >= 0)` drops the rows, or recode them
+
+==== t_test · sampling weights, which a test cannot use
+e.t_test(y, group: group, weights: w_wide)
+---- exit 1
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+error[Z0411]: `weights:` of `t_test` are sampling weights, which a test cannot use
+ --> scripts/main.zeff:2:36
+  |
+2 | e.t_test(y, group: group, weights: w_wide)
+  |                                    ^^^^^^ sampling weights
+  |
+  = help: a regression with robust standard errors gives design-based inference, `reg(y ~ 1, weights: w_wide, se: robust)`; frequency or analytic weights are taken with `weight_type: frequency` or `weight_type: analytic`
+
+==== t_test · a row of a million copies
+e.t_test(y, group: group, weights: w_count, weight_type: frequency)
+---- exit 0
+t_test · Welch two-sample · y by group
+  H0: the population means of y are equal in m and n        μ(m) − μ(n) = 0
+  H1: the population means of y differ between m and n      μ(m) − μ(n) ≠ 0
+
+  group           N    mean      sd
+  m              31   7.755   2.231
+  n       1,000,042   6.900   0.018
+
+difference (m − n) = 0.855   95% CI [0.036, 1.673]
+t = 2.13   df = 30.0   p = 0.041
+Hedges' g = 39.01   95% CI [38.66, 39.37]
+decision at α = 0.05: reject H0 (p = 0.041)
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== t_test · all the weight on one row
+e.t_test(y, weights: w_one, weight_type: frequency)
+---- exit 1
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: 29 rows with zero weight left out (line 2)
+error[Z0401]: `t_test` needs at least two values of y, but there is one
+ --> scripts/main.zeff:2:10
+  |
+2 | e.t_test(y, weights: w_one, weight_type: frequency)
+  |          ^ too few values
+  |
+  = help: a mean needs values to vary around; check the rows kept and the `NA`s dropped
+
+==== t_test · counts of 1e300, more than can be counted
+e.t_test(y, group: group, weights: w_huge, weight_type: frequency)
+---- exit 1
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+error[Z0401]: `w_huge` holds frequency weights that sum to 3e+301, more observations than can be counted exactly (above 9,007,199,254,740,992)
+ --> scripts/main.zeff:2:36
+  |
+2 | e.t_test(y, group: group, weights: w_huge, weight_type: frequency)
+  |                                    ^^^^^^ more observations than a count can hold
+  |
+  = help: frequency weights count the observations each row stands for; check that `weights:` names the count and not a measurement
+
+==== t_test · counts in the thousands of millions
+e.add(many = w_count * 9e9).t_test(y, group: group, weights: many, weight_type: frequency)
+---- exit 0
+t_test · Welch two-sample · y by group
+  H0: the population means of y are equal in m and n        μ(m) − μ(n) = 0
+  H1: the population means of y differ between m and n      μ(m) − μ(n) ≠ 0
+
+  group                       N    mean      sd
+  m             279,000,000,000   7.755   2.195
+  n       9,000,378,000,000,000   6.900   0.018
+
+difference (m − n) = 0.855   95% CI [0.855, 0.855]
+t = 205734.18   df = 279,000,001,187.0   p < 0.001
+Hedges' g = 39.01   95% CI [39.01, 39.01]
+decision at α = 0.05: reject H0 (p < 0.001)
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== anova · counts of 1e300, more than can be counted
+e.anova(y, group: group, weights: w_huge, weight_type: frequency)
+---- exit 1
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+error[Z0401]: `w_huge` holds frequency weights that sum to 3e+301, more observations than can be counted exactly (above 9,007,199,254,740,992)
+ --> scripts/main.zeff:2:35
+  |
+2 | e.anova(y, group: group, weights: w_huge, weight_type: frequency)
+  |                                   ^^^^^^ more observations than a count can hold
+  |
+  = help: frequency weights count the observations each row stands for; check that `weights:` names the count and not a measurement
+
+==== chi2_test · counts of 1e300, more than can be counted
+e.chi2_test(passed, group, weights: w_huge, weight_type: frequency)
+---- exit 1
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+error[Z0401]: `w_huge` holds frequency weights that sum to 3e+301, more observations than can be counted exactly (above 9,007,199,254,740,992)
+ --> scripts/main.zeff:2:37
+  |
+2 | e.chi2_test(passed, group, weights: w_huge, weight_type: frequency)
+  |                                     ^^^^^^ more observations than a count can hold
+  |
+  = help: frequency weights count the observations each row stands for; check that `weights:` names the count and not a measurement
+
+==== chi2_test · counts in the thousands of millions
+e.add(many = w_count * 9e9).chi2_test(passed, group, weights: many, weight_type: frequency)
+---- exit 0
+chi2_test · independence · passed × group
+  H0: passed and group are independent in the population
+  H1: passed and group are associated in the population
+
+  passed                 m                       n                   Total
+  0        117,000,000,000   9,000,126,000,000,000   9,000,243,000,000,000
+  1        162,000,000,000         252,000,000,000         414,000,000,000
+  ────────────────────────────────────────────────────────────────────────
+  Total    279,000,000,000   9,000,378,000,000,000   9,000,657,000,000,000
+
+chi2(1) = 2.04e15   p < 0.001
+decision at α = 0.05: reject H0 (p < 0.001)
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== fisher_test · counts in the thousands of millions, more tables than it walks through
+e.add(many = w_count * 9e9).fisher_test(passed, group, weights: many, weight_type: frequency)
+---- exit 1
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+error[Z0401]: `fisher_test` would have to enumerate more than 1,000,000 tables with the margins of `passed` × `group`
+ --> scripts/main.zeff:2:29
+  |
+2 | e.add(many = w_count * 9e9).fisher_test(passed, group, weights: many, weight_type: frequency)
+  |                             ^^^^^^^^^^^ too large to enumerate
+  |
+  = help: with counts this large `chi2_test` gives the same decision; its approximation is poor only where an expected count is small
+
+==== wilcoxon_test · counts in the thousands of millions, more rows than it ranks
+e.add(many = w_count * 9e9).wilcoxon_test(y, group: group, weights: many, weight_type: frequency)
+---- exit 1
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+error[Z0401]: `wilcoxon_test` ranks every observation, and the frequency weights in `many` stand for 9,000,657,000,000,000 of them, more than the 10,000,000 it takes
+ --> scripts/main.zeff:2:69
+  |
+2 | e.add(many = w_count * 9e9).wilcoxon_test(y, group: group, weights: many, weight_type: frequency)
+  |                                                                     ^^^^ too many observations to rank
+  |
+  = help: a test of means takes counts of any size (`t_test`, `anova`); or rank a sample of the rows
+
+==== wilcoxon_test · counts of 1e300, more than can be counted
+e.wilcoxon_test(y, group: group, weights: w_huge, weight_type: frequency)
+---- exit 1
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+error[Z0401]: `w_huge` holds frequency weights that sum to 3e+301, more observations than can be counted exactly (above 9,007,199,254,740,992)
+ --> scripts/main.zeff:2:43
+  |
+2 | e.wilcoxon_test(y, group: group, weights: w_huge, weight_type: frequency)
+  |                                           ^^^^^^ more observations than a count can hold
+  |
+  = help: frequency weights count the observations each row stands for; check that `weights:` names the count and not a measurement
+
+==== kruskal_test · counts in the thousands of millions, more rows than it ranks
+e.add(many = w_count * 9e9).kruskal_test(y, group: group, weights: many, weight_type: frequency)
+---- exit 1
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+error[Z0401]: `kruskal_test` ranks every observation, and the frequency weights in `many` stand for 9,000,657,000,000,000 of them, more than the 10,000,000 it takes
+ --> scripts/main.zeff:2:68
+  |
+2 | e.add(many = w_count * 9e9).kruskal_test(y, group: group, weights: many, weight_type: frequency)
+  |                                                                    ^^^^ too many observations to rank
+  |
+  = help: a test of means takes counts of any size (`t_test`, `anova`); or rank a sample of the rows
+
+==== reg · counts of 1e300, more than can be counted
+e.reg(y ~ x, weights: w_huge, weight_type: frequency)
+---- exit 1
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+error[Z0224]: `w_huge` holds frequency weights that sum to 3e+301, more observations than can be counted exactly (above 9,007,199,254,740,992)
+ --> scripts/main.zeff:2:3
+  |
+2 | e.reg(y ~ x, weights: w_huge, weight_type: frequency)
+  |   ^^^ more observations than a count can hold
+  |
+  = help: frequency weights count the observations each row stands for; check that `weights:` names the count and not a measurement
+
+==== glm · counts of 1e300, more than can be counted
+e.glm(passed ~ x, family: binomial, weights: w_huge, weight_type: frequency)
+---- exit 1
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+error[Z0224]: `w_huge` holds frequency weights that sum to 3e+301, more observations than can be counted exactly (above 9,007,199,254,740,992)
+ --> scripts/main.zeff:2:3
+  |
+2 | e.glm(passed ~ x, family: binomial, weights: w_huge, weight_type: frequency)
+  |   ^^^ more observations than a count can hold
+  |
+  = help: frequency weights count the observations each row stands for; check that `weights:` names the count and not a measurement
+
+==== proportion_test · a row of a million copies
+e.proportion_test(passed, p: 0.5, weights: w_count, weight_type: frequency)
+---- exit 0
+proportion_test · one-sample · passed
+  H0: the population proportion of passed equals 0.5            π = 0.5
+  H1: the population proportion of passed differs from 0.5      π ≠ 0.5
+
+N = 1,000,073   successes = 46
+proportion (Wilson) = 0.000046   95% CI [0.000034, 0.000061]
+z = -999.94   p < 0.001
+decision at α = 0.05: reject H0 (p < 0.001)
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== chi2_test · a row of a million copies
+e.chi2_test(passed, group, weights: w_count, weight_type: frequency)
+---- exit 0
+chi2_test · independence · passed × group
+  H0: passed and group are independent in the population
+  H1: passed and group are associated in the population
+
+  passed    m           n       Total
+  0        13   1,000,014   1,000,027
+  1        18          28          46
+  ───────────────────────────────────
+  Total    31   1,000,042   1,000,073
+
+chi2(1) = 227207.06   p < 0.001
+decision at α = 0.05: reject H0 (p < 0.001)
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+warning[W0211]: 1 of 4 expected counts is below 5, so the chi-squared approximation may be poor (line 2)
+  = help: `fisher_test` is exact for a small table; merging sparse values raises the expected counts
+
+==== fisher_test · a row of a million copies
+e.fisher_test(passed, group, weights: w_count, weight_type: frequency)
+---- exit 0
+fisher_test · exact · passed × group
+  H0: passed and group are independent in the population      OR = 1
+  H1: passed and group are associated in the population       OR ≠ 1
+
+  passed    m           n       Total
+  0        13   1,000,014   1,000,027
+  1        18          28          46
+  ───────────────────────────────────
+  Total    31   1,000,042   1,000,073
+
+odds ratio (conditional MLE) = 0.000021   95% CI [0.000008, 0.000049]
+p < 0.001
+decision at α = 0.05: reject H0 (p < 0.001)
+exact p-value from the distribution of the first cell given the margins, 32 outcomes
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== mcnemar_test · a row of a million copies
+e.add(again = to(x > 6, Int)).mcnemar_test(passed, again, weights: w_count, weight_type: frequency)
+---- exit 0
+mcnemar_test · passed × again · continuity-corrected
+  H0: the population proportions of 1 are equal in passed and again        π(passed) − π(again) = 0
+  H1: the population proportions of 1 differ between passed and again      π(passed) − π(again) ≠ 0
+
+  passed    0           1       Total
+  0        16   1,000,011   1,000,027
+  1        20          26          46
+  ───────────────────────────────────
+  Total    36   1,000,037   1,000,073
+
+difference (passed − again, Wald) = -1.000   95% CI [-1.000, -1.000]
+chi2(1) = 999949.00   p < 0.001
+decision at α = 0.05: reject H0 (p < 0.001)
+1,000,031 of 1,000,073 pairs differ: passed = 1 alone in 20, again = 1 alone in 1,000,011
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== wilcoxon_test · a row of a million copies
+e.wilcoxon_test(y, group: group, weights: w_count, weight_type: frequency)
+---- exit 0
+wilcoxon_test · rank sum · y by group
+  H0: the distribution of y is the same in m and n
+  H1: values of y in m tend to be larger or smaller than in n
+
+  group           N   median
+  m              31    7.500
+  n       1,000,042    6.900
+
+location shift (m − n) = 0.600   95% CI [0.600, 0.600]
+W = 18000517.00   p < 0.001
+decision at α = 0.05: reject H0 (p < 0.001)
+normal approximation with continuity correction, ties
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== kruskal_test · a row of a million copies
+e.kruskal_test(y, group: group, weights: w_count, weight_type: frequency)
+---- exit 0
+kruskal_test · y by group
+  H0: the distribution of y is the same in every group of group
+  H1: values of y in at least one group of group tend to be larger or smaller than in another
+
+  group           N   median
+  m              31    7.500
+  n       1,000,042    6.900
+
+H(1) = 11046.43   p < 0.001
+decision at α = 0.05: reject H0 (p < 0.001)
+chi-squared approximation over 2 groups, ranks averaged over ties and the tie correction applied
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== anova · a row of a million copies
+e.anova(y, group: group, weights: w_count, weight_type: frequency)
+---- exit 0
+anova · Welch one-way · y by group
+  H0: the population means of y are equal in all 2 groups of group          μ₁ = μ₂
+  H1: at least one group of group has a different population mean of y      not all equal
+
+  group           N    mean      sd
+  m              31   7.755   2.231
+  n       1,000,042   6.900   0.018
+
+F(1, 30.0) = 4.55   p = 0.041
+eta squared = 0.045
+decision at α = 0.05: reject H0 (p = 0.041)
+Welch's F over 2 groups, the variances not assumed equal; eta squared = SS between / SS total
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== anova · all the weight on one row
+e.anova(y, group: group, weights: w_one, weight_type: frequency)
+---- exit 1
+---- said
+note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: 29 rows with zero weight left out (line 2)
+error[Z0401]: `group:` of `anova` has one level, but the test compares two or more
+ --> scripts/main.zeff:2:19
+  |
+2 | e.anova(y, group: group, weights: w_one, weight_type: frequency)
+  |                   ^^^^^ `group`
+  |
+  = help: the groups are the values of the variable among the rows kept; `where` or `recode` may give more

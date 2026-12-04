@@ -1,0 +1,545 @@
+---
+source: crates/zeff-engine/tests/edge_datasets.rs
+expression: text
+---
+==== reg · a regressor the sum of two others
+c.reg(y ~ x1 + x2 + x3)
+---- exit 0
+reg · y ~ x1 + x2 + x3
+N = 30
+standard errors: classical
+
+  term           estimate   std.error   t value   p value   95% CI
+  (intercept)     14.0392      5.2598      2.67     0.013   [3.2470, 24.8313]
+  x1               1.8037      0.3537      5.10    <0.001   [1.0780, 2.5293]
+  x2              -1.7602      0.4229     -4.16    <0.001   [-2.6280, -0.8924]
+  x3            (omitted)
+
+R² 0.888 · adjusted R² 0.880
+---- said
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: `x3` is collinear with the columns before it and was dropped (line 2)
+warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24) (line 2)
+  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+
+==== reg · the same three in another order
+c.reg(y ~ x3 + x1 + x2)
+---- exit 0
+reg · y ~ x3 + x1 + x2
+N = 30
+standard errors: classical
+
+  term           estimate   std.error   t value   p value   95% CI
+  (intercept)     14.0392      5.2598      2.67     0.013   [3.2470, 24.8313]
+  x3              -1.7602      0.4229     -4.16    <0.001   [-2.6280, -0.8924]
+  x1               3.5639      0.2544     14.01    <0.001   [3.0420, 4.0858]
+  x2            (omitted)
+
+R² 0.888 · adjusted R² 0.880
+---- said
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: `x2` is collinear with the columns before it and was dropped (line 2)
+warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24) (line 2)
+  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+
+==== reg · a regressor twice another
+c.reg(y ~ x1 + x4)
+---- exit 0
+reg · y ~ x1 + x4
+N = 30
+standard errors: classical
+
+  term           estimate   std.error   t value   p value   95% CI
+  (intercept)     -6.7566      2.0668     -3.27     0.003   [-10.9902, -2.5230]
+  x1               2.9809      0.2671     11.16    <0.001   [2.4337, 3.5280]
+  x4            (omitted)
+
+R² 0.816 · adjusted R² 0.810
+---- said
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: `x4` is collinear with the columns before it and was dropped (line 2)
+warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24) (line 2)
+  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+
+==== reg · a regressor that is the constant
+c.reg(y ~ x1 + one)
+---- exit 0
+reg · y ~ x1 + one
+N = 30
+standard errors: classical
+
+  term           estimate   std.error   t value   p value   95% CI
+  (intercept)     -6.7566      2.0668     -3.27     0.003   [-10.9902, -2.5230]
+  x1               2.9809      0.2671     11.16    <0.001   [2.4337, 3.5280]
+  one           (omitted)
+
+R² 0.816 · adjusted R² 0.810
+---- said
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: `one` is collinear with the columns before it and was dropped (line 2)
+warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24) (line 2)
+  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+
+==== reg · indicators that sum to one
+c.reg(y ~ x1 + d_day + d_evening + d_night)
+---- exit 0
+reg · y ~ x1 + d_day + d_evening + d_night
+N = 30
+standard errors: classical
+
+  term           estimate   std.error   t value   p value   95% CI
+  (intercept)     -9.1221      2.3942     -3.81     0.001   [-14.0435, -4.2007]
+  x1               3.0224      0.2572     11.75    <0.001   [2.4936, 3.5511]
+  d_day            1.4288      2.3154      0.62     0.543   [-3.3305, 6.1882]
+  d_evening        4.8212      2.3154      2.08     0.047   [0.0618, 9.5805]
+  d_night       (omitted)
+
+R² 0.844 · adjusted R² 0.826
+---- said
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: `d_night` is collinear with the columns before it and was dropped (line 2)
+warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24) (line 2)
+  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+
+==== reg · a category and the indicator of its base level
+c.reg(y ~ x1 + category(shift) + d_day)
+---- exit 0
+reg · y ~ x1 + category(shift) + d_day
+N = 30
+standard errors: classical
+
+  term             estimate   std.error   t value   p value   95% CI
+  (intercept)       -7.6932      2.4897     -3.09     0.005   [-12.8110, -2.5755]
+  x1                 3.0224      0.2572     11.75    <0.001   [2.4936, 3.5511]
+  shift=evening      3.3924      2.3261      1.46     0.157   [-1.3890, 8.1737]
+  shift=night       -1.4288      2.3154     -0.62     0.543   [-6.1882, 3.3305]
+  d_day           (omitted)
+
+R² 0.844 · adjusted R² 0.826
+---- said
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: `d_day` is collinear with the columns before it and was dropped (line 2)
+warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24) (line 2)
+  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+
+==== reg · three collinear regressors at once
+c.reg(y ~ x1 + x2 + x3 + x4 + one)
+---- exit 0
+reg · y ~ x1 + x2 + x3 + x4 + one
+N = 30
+standard errors: classical
+
+  term           estimate   std.error   t value   p value   95% CI
+  (intercept)     14.0392      5.2598      2.67     0.013   [3.2470, 24.8313]
+  x1               1.8037      0.3537      5.10    <0.001   [1.0780, 2.5293]
+  x2              -1.7602      0.4229     -4.16    <0.001   [-2.6280, -0.8924]
+  x3            (omitted)
+  x4            (omitted)
+  one           (omitted)
+
+R² 0.888 · adjusted R² 0.880
+---- said
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: `x3`, `x4`, `one` are collinear with the columns before them and were dropped (line 2)
+warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24) (line 2)
+  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+
+==== reg · collinear regressors under fixed effects
+c.reg(y ~ x1 + x2 + x3, fe: shift)
+---- exit 0
+reg · y ~ x1 + x2 + x3 · fe: shift
+N = 30 (no singletons)
+fixed effects: shift (3)
+standard errors: classical
+
+  term    estimate   std.error   t value   p value   95% CI
+  x1        1.7783      0.3236      5.50    <0.001   [1.1118, 2.4448]
+  x2       -1.8340      0.3860     -4.75    <0.001   [-2.6290, -1.0390]
+  x3     (omitted)
+
+R² within 0.917 · R² overall 0.918
+---- said
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: `x3` is collinear with the columns before it and was dropped (line 2)
+warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24) (line 2)
+  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+
+==== reg · a regressor the fixed effects absorb
+c.reg(y ~ x1 + d_day, fe: shift)
+---- exit 0
+reg · y ~ x1 + d_day · fe: shift
+N = 30 (no singletons)
+fixed effects: shift (3)
+standard errors: classical
+
+  term     estimate   std.error   t value   p value   95% CI
+  x1         3.0224      0.2572     11.75    <0.001   [2.4936, 3.5511]
+  d_day   (omitted)
+
+R² within 0.841 · R² overall 0.844
+---- said
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: `d_day` is absorbed by fe: shift and was dropped (line 2)
+warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24) (line 2)
+  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+
+==== reg · collinear regressors under robust errors
+c.reg(y ~ x1 + x2 + x3, se: robust)
+---- exit 0
+reg · y ~ x1 + x2 + x3
+N = 30
+standard errors: robust (HC1)
+
+  term           estimate   std.error   t value   p value   95% CI
+  (intercept)     14.0392      3.0696      4.57    <0.001   [7.7409, 20.3375]
+  x1               1.8037      0.1919      9.40    <0.001   [1.4100, 2.1973]
+  x2              -1.7602      0.2422     -7.27    <0.001   [-2.2571, -1.2633]
+  x3            (omitted)
+
+R² 0.888 · adjusted R² 0.880
+---- said
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: `x3` is collinear with the columns before it and was dropped (line 2)
+warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24) (line 2)
+  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+
+==== reg · collinear regressors under clustered errors
+c.reg(y ~ x1 + x2 + x3, cluster: shift)
+---- exit 0
+reg · y ~ x1 + x2 + x3
+N = 30
+standard errors: clustered by shift (3 clusters, CR1)
+
+  term           estimate   std.error   t value   p value   95% CI
+  (intercept)     14.0392      4.2230      3.32     0.080   [-4.1307, 32.2091]
+  x1               1.8037      0.1223     14.74     0.005   [1.2773, 2.3300]
+  x2              -1.7602      0.2635     -6.68     0.022   [-2.8940, -0.6264]
+  x3            (omitted)
+
+R² 0.888 · adjusted R² 0.880
+---- said
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: `x3` is collinear with the columns before it and was dropped (line 2)
+warning[W1002]: few clusters: 3 clusters give clustered errors little to rest on (line 2)
+  = help: the wild cluster bootstrap (`se: bootstrap`, release 1.1) is the usual remedy below 30 clusters
+warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24) (line 2)
+  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+
+==== reg · no regressor left but the constant
+c.reg(y ~ one)
+---- exit 0
+reg · y ~ one
+N = 30
+standard errors: classical
+
+  term           estimate   std.error   t value   p value   95% CI
+  (intercept)     13.5133      2.2614      5.98    <0.001   [8.8882, 18.1384]
+  one           (omitted)
+
+R² 0.000 · adjusted R² 0.000
+---- said
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: `one` is collinear with the columns before it and was dropped (line 2)
+
+==== glm · a regressor the sum of two others
+c.glm(high ~ x1 + x2 + x3, family: binomial)
+---- exit 0
+glm · high ~ x1 + x2 + x3 · binomial, logit
+N = 30
+standard errors: classical
+
+  term           estimate   std.error   z value   p value   95% CI
+  (intercept)      0.4346      2.5219      0.17     0.863   [-4.5082, 5.3774]
+  x1               0.0994      0.1692      0.59     0.557   [-0.2322, 0.4311]
+  x2              -0.1118      0.2049     -0.55     0.585   [-0.5134, 0.2899]
+  x3            (omitted)
+
+log-likelihood -19.01 · AIC 44.02 · McFadden R² 0.074
+deviance 38.02 on 27 df · null deviance 41.05 on 29 df
+converged in 5 iterations of Fisher scoring
+---- said
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: `x3` is collinear with the columns before it and was dropped (line 2)
+
+==== glm · a regressor twice another
+c.glm(high ~ x1 + x4, family: binomial)
+---- exit 0
+glm · high ~ x1 + x4 · binomial, logit
+N = 30
+standard errors: classical
+
+  term           estimate   std.error   z value   p value   95% CI
+  (intercept)     -0.8834      0.8058     -1.10     0.273   [-2.4627, 0.6960]
+  x1               0.1734      0.1091      1.59     0.112   [-0.0403, 0.3872]
+  x4            (omitted)
+
+log-likelihood -19.15 · AIC 42.29 · McFadden R² 0.067
+deviance 38.29 on 28 df · null deviance 41.05 on 29 df
+converged in 5 iterations of Fisher scoring
+---- said
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: `x4` is collinear with the columns before it and was dropped (line 2)
+
+==== glm · indicators that sum to one
+c.glm(high ~ x1 + d_day + d_evening + d_night, family: binomial)
+---- exit 0
+glm · high ~ x1 + d_day + d_evening + d_night · binomial, logit
+N = 30
+standard errors: classical
+
+  term           estimate   std.error   z value   p value   95% CI
+  (intercept)     -1.1587      1.0084     -1.15     0.251   [-3.1351, 0.8178]
+  x1               0.1703      0.1113      1.53     0.126   [-0.0479, 0.3885]
+  d_day            0.8363      0.9775      0.86     0.392   [-1.0795, 2.7521]
+  d_evening        0.0871      0.9393      0.09     0.926   [-1.7538, 1.9280]
+  d_night       (omitted)
+
+log-likelihood -18.70 · AIC 45.40 · McFadden R² 0.089
+deviance 37.40 on 26 df · null deviance 41.05 on 29 df
+converged in 5 iterations of Fisher scoring
+---- said
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: `d_night` is collinear with the columns before it and was dropped (line 2)
+
+==== ivreg · an instrument three times another
+c.ivreg(y ~ x1 + x2, instruments: x1 ~ z1 + z2)
+---- exit 0
+ivreg · y ~ x1 + x2
+N = 30
+standard errors: classical
+
+  term          estimate   std.error   t value   p value   95% CI
+  (intercept)    12.0063      7.0243      1.71     0.099   [-2.4063, 26.4189]
+  x1              1.9515      0.4895      3.99    <0.001   [0.9472, 2.9559]
+  x2             -1.6188      0.5329     -3.04     0.005   [-2.7123, -0.5253]
+
+instrumented: x1 · instruments: z1
+Cragg–Donald F 29.89
+---- said
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: `z2` is collinear with the regressors and instruments before it and was dropped from the instruments (line 2)
+
+==== ivreg · a regressor twice the instrumented one
+c.ivreg(y ~ x1 + x4, instruments: x1 ~ z1)
+---- exit 0
+ivreg · y ~ x1 + x4
+N = 30
+standard errors: classical
+
+  term           estimate   std.error   t value   p value   95% CI
+  (intercept)     -6.7566      2.0668     -3.27     0.003   [-10.9902, -2.5230]
+  x1               2.9809      0.2671     11.16    <0.001   [2.4337, 3.5280]
+  x4            (omitted)
+
+instrumented: x1 · instruments: z1
+Cragg–Donald F 0.90
+---- said
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: `x4` is collinear with the columns before it and was dropped (line 2)
+warning[W1007]: weak instruments: the Cragg–Donald F is 0.90, under 10 (line 2)
+  = help: with weak instruments the estimate leans towards the least-squares one and its confidence interval is too narrow; `ar_test()` gives a test and a confidence set that hold however weak the instruments are
+
+==== ivreg · the instrumented regressor a sum of the others
+c.ivreg(y ~ x2 + x3 + x1, instruments: x1 ~ z1)
+---- exit 0
+ivreg · y ~ x2 + x3 + x1
+N = 30
+standard errors: classical
+
+  term           estimate   std.error   t value   p value   95% CI
+  (intercept)     14.0392      5.2598      2.67     0.013   [3.2470, 24.8313]
+  x2              -3.5639      0.2544    -14.01    <0.001   [-4.0858, -3.0420]
+  x3               1.8037      0.3537      5.10    <0.001   [1.0780, 2.5293]
+  x1            (omitted)
+
+instrumented: nothing · instruments: z1
+---- said
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: `x1` is collinear with the columns before it and was dropped (line 2)
+note: `x1` was dropped, so nothing is instrumented and the estimates are those of least squares (line 2)
+
+==== ivreg · the only instrument is the constant
+c.ivreg(y ~ x1, instruments: x1 ~ one)
+---- exit 1
+---- said
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+error[Z0804]: the model is under-identified: 0 excluded instruments remain for 1 instrumented regressor
+ --> scripts/main.zeff:2:3
+  |
+2 | c.ivreg(y ~ x1, instruments: x1 ~ one)
+  |   ^^^^^ fewer instruments than instrumented regressors
+  |
+  = help: each instrumented regressor needs at least one instrument that is not a regressor of the formula
+  = help: `one` is collinear with the regressors and instruments before it and was dropped from the instruments
+
+==== first_stage · the fit dropped the instrumented regressor
+c.ivreg(y ~ x2 + x3 + x1, instruments: x1 ~ z1).first_stage()
+---- exit 0
+first stage · y ~ x2 + x3 + x1
+nothing is instrumented: the fit dropped every instrumented regressor
+---- said
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: `x1` is collinear with the columns before it and was dropped (line 2)
+note: `x1` was dropped, so nothing is instrumented and the estimates are those of least squares (line 2)
+
+==== vif · a regressor dropped as collinear
+c.reg(y ~ x1 + x2 + x3).vif()
+---- exit 0
+vif · y ~ x1 + x2 + x3
+
+  term     vif
+  x1     2.775
+  x2     2.775
+
+omitted as collinear, with no factor: x3
+---- said
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: `x3` is collinear with the columns before it and was dropped (line 2)
+warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24) (line 2)
+  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+
+==== test · a restriction on the terms that are left
+c.reg(y ~ x1 + x2 + x3).test(x1 == x2)
+---- exit 0
+test · y ~ x1 + x2 + x3 · x1 == x2
+F(1, 27) = 196.31   p < 0.001
+---- said
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: `x3` is collinear with the columns before it and was dropped (line 2)
+warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24) (line 2)
+  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+
+==== test · a restriction on the term that was dropped
+c.reg(y ~ x1 + x2 + x3).test(x3 == 0)
+---- exit 1
+---- said
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: `x3` is collinear with the columns before it and was dropped (line 2)
+warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24) (line 2)
+  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+error[Z0414]: `x3` was dropped as collinear and has no coefficient
+ --> scripts/main.zeff:2:30
+  |
+2 | c.reg(y ~ x1 + x2 + x3).test(x3 == 0)
+  |                              ^^^^^^^ an omitted term
+  |
+  = help: the terms with an estimate are `(intercept)`, `x1`, `x2`
+
+==== margins · a regressor dropped as collinear
+c.reg(y ~ x1 + x2 + x3).margins(x1)
+---- exit 0
+margins · y ~ x1 + x2 + x3 · average marginal effects
+averaged over the 30 observations the fit used
+standard errors: classical, by the delta method
+
+  variable   contrast   estimate   std.error   t value   p value   95% CI
+  x1         dy/dx        1.8037      0.3537      5.10    <0.001   [1.0780, 2.5293]
+---- said
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: `x3` is collinear with the columns before it and was dropped (line 2)
+warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24) (line 2)
+  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+
+==== margins · the slope of the regressor that was dropped
+c.reg(y ~ x1 + x2 + x3).margins(x3)
+---- exit 0
+margins · y ~ x1 + x2 + x3 · average marginal effects
+averaged over the 30 observations the fit used
+standard errors: classical, by the delta method
+
+  variable   contrast   estimate   std.error   t value   p value   95% CI
+  x3         dy/dx            NA          NA        NA        NA   NA
+
+`x3` rests on a term the fit omitted as collinear, so it is not estimable
+---- said
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: `x3` is collinear with the columns before it and was dropped (line 2)
+warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24) (line 2)
+  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+
+==== predict · a regressor dropped as collinear
+c.add(p = c.reg(y ~ x1 + x2 + x3).predict(newdata: c)).head(3)
+---- exit 0
+frame · 3 rows × 15 variables
+
+      id      y   x1   x2   x3   x4   one   shift     d_day   d_evening   d_night   z1   z2   high          p
+  1    1   16.1    8    7   15   16     1   evening       0           1         0   11   33      0    16.1471
+  2    2   -4.8    2   12   14    4     1   night         0           0         1    8   24      0   -3.47591
+  3    3   14.8    9    6   15   18     1   day           1           0         0   11   33      0     19.711
+---- said
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: `x3` is collinear with the columns before it and was dropped (line 2)
+warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24) (line 2)
+  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+
+==== compare · two fits that differ by a collinear regressor
+compare(c.reg(y ~ x1 + x2), c.reg(y ~ x1 + x2 + x3))
+---- exit 1
+---- said
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24); the same for 2 fits (line 2)
+  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+note: `x3` is collinear with the columns before it and was dropped (line 2)
+error[Z0416]: the two regressions have the same terms, so neither is nested in the other
+ --> scripts/main.zeff:2:29
+  |
+2 | compare(c.reg(y ~ x1 + x2), c.reg(y ~ x1 + x2 + x3))
+  |                             ^^^^^^^^^^^^^^^^^^^^^^^ the same terms
+  |
+  = help: `compare` tests the terms the larger model adds to the smaller
+
+==== coef · a regressor dropped as collinear
+c.reg(y ~ x1 + x2 + x3).coef()
+---- exit 0
+(intercept) => 14.0392
+x1 => 1.80367
+x2 => -1.7602
+---- said
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: `x3` is collinear with the columns before it and was dropped (line 2)
+warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24) (line 2)
+  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+
+==== vcov · a regressor dropped as collinear
+c.reg(y ~ x1 + x2 + x3).vcov()
+---- exit 0
+vcov · classical
+
+  term          (intercept)         x1         x2
+  (intercept)       27.6653   -1.71983   -2.11325
+  x1               -1.71983   0.125081   0.119626
+  x2               -2.11325   0.119626    0.17887
+---- said
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: `x3` is collinear with the columns before it and was dropped (line 2)
+warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24) (line 2)
+  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+
+==== influence · a regressor dropped as collinear
+c.reg(y ~ x1 + x2 + x3).influence().head(3)
+---- exit 0
+frame · 3 rows × 3 variables
+
+       leverage   cooks_distance   studentized
+  1   0.0396433      1.72684e-06    -0.0109932
+  2    0.112213       0.00451523     -0.321885
+  3   0.0455795        0.0218297      -1.17949
+---- said
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: `x3` is collinear with the columns before it and was dropped (line 2)
+warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24) (line 2)
+  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+
+==== correlation · variables that are exact sums and multiples
+c.correlation([x1, x2, x3, x4])
+---- exit 0
+correlation · c · pearson
+N = 30
+
+           x1       x2      x3       x4
+  x1    1.000   -0.800   0.551    1.000
+  x2   -0.800    1.000   0.061   -0.800
+  x3    0.551    0.061   1.000    0.551
+  x4    1.000   -0.800   0.551    1.000
+---- said
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)

@@ -379,3 +379,56 @@ frame · 4 rows × 5 variables · panel firm × year
   3      2      1     7.5       NA       NA
   4      2      2       8      7.5      0.5
 ---- regressions/lag_of_a_bare_na/stderr
+==== counts_too_large_for_a_test (corrected at 0.10.0)
+// Corrected at release 0.10.0 (step 46h); wrong since frequency weights arrived, at 0.3.0 and
+// 0.5.0. Frequency weights of 1e300 a row, more observations than a count can hold, were
+// refused by a fit and by nothing else: `t_test` printed a count that had saturated, no
+// interval and "p = 1.000", `anova` and `chi2_test` printed "p = NA". Each now refuses them as
+// a fit does. Counts in the thousands of millions left Fisher's test of a 2 x 2 table running
+// without an end and the rank tests writing every row out until the memory was gone; each now
+// refuses beyond its bound and names the test to use. The edge-case dataset of extreme weights
+// met all three. A test of means takes the same counts and gives its answer.
+let d = frame(y = [3.0, 5.5, 4.0, 7.5, 6.0, 8.0], passed = [0, 1, 0, 1, 1, 0], arm = ["a", "a", "a", "b", "b", "b"], count = [2, 3, 1, 2, 2, 4])
+    .add(uncountable = count * 1e300, many = count * 9e9)
+attempt(d.t_test(y, group: arm, weights: uncountable, weight_type: frequency))
+attempt(d.anova(y, group: arm, weights: uncountable, weight_type: frequency))
+attempt(d.chi2_test(passed, arm, weights: uncountable, weight_type: frequency))
+attempt(d.summary(y, weights: uncountable, weight_type: frequency))
+attempt(d.fisher_test(passed, arm, weights: many, weight_type: frequency))
+attempt(d.wilcoxon_test(y, group: arm, weights: many, weight_type: frequency))
+attempt(d.kruskal_test(y, group: arm, weights: many, weight_type: frequency))
+d.t_test(y, group: arm, weights: many, weight_type: frequency)
+d.wilcoxon_test(y, group: arm, weights: count, weight_type: frequency)
+---- regressions/counts_too_large_for_a_test/stdout
+failed · Z0401 at line 11: `uncountable` holds frequency weights that sum to 1.4e+301, more observations than can be counted exactly (above 9,007,199,254,740,992)
+failed · Z0401 at line 12: `uncountable` holds frequency weights that sum to 1.4e+301, more observations than can be counted exactly (above 9,007,199,254,740,992)
+failed · Z0401 at line 13: `uncountable` holds frequency weights that sum to 1.4e+301, more observations than can be counted exactly (above 9,007,199,254,740,992)
+failed · Z0401 at line 14: `uncountable` holds frequency weights that sum to 1.4e+301, more observations than can be counted exactly (above 9,007,199,254,740,992)
+failed · Z0401 at line 15: `fisher_test` would have to enumerate more than 1,000,000 tables with the margins of `passed` × `arm`
+failed · Z0401 at line 16: `wilcoxon_test` ranks every observation, and the frequency weights in `many` stand for 126,000,000,000 of them, more than the 10,000,000 it takes
+failed · Z0401 at line 17: `kruskal_test` ranks every observation, and the frequency weights in `many` stand for 126,000,000,000 of them, more than the 10,000,000 it takes
+t_test · Welch two-sample · y by arm
+  H0: the population means of y are equal in a and b        μ(a) − μ(b) = 0
+  H1: the population means of y differ between a and b      μ(a) − μ(b) ≠ 0
+
+  group                N    mean      sd
+  a       54,000,000,000   4.417   1.133
+  b       72,000,000,000   7.375   0.820
+
+difference (a − b) = -2.958   95% CI [-2.958, -2.958]
+t = -514024.62   df = 93,840,756,200.7   p < 0.001
+Hedges' g = -3.06   95% CI [-3.06, -3.06]
+decision at α = 0.05: reject H0 (p < 0.001)
+wilcoxon_test · rank sum · y by arm
+  H0: the distribution of y is the same in a and b
+  H1: values of y in a tend to be larger or smaller than in b
+
+  group   N   median
+  a       6    4.750
+  b       8    7.750
+
+location shift (a − b) = -2.500   95% CI [-4.500, -2.000]
+W = 0.00   p = 0.001
+decision at α = 0.05: reject H0 (p = 0.001)
+exact p-value, over the tied ranks
+---- regressions/counts_too_large_for_a_test/stderr

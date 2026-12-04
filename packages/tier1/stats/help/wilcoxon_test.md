@@ -39,8 +39,9 @@ Rows with `NA` in a tested variable are dropped and counted in a note.
 - alternative: The alternative tested, which H1, the p-value and the interval follow: `less`
   means values tend to lie below `mu`, or the first group's values tend to be smaller.
 - level: Confidence level; the exact interval's actual coverage is at least the level asked for.
-- weights: Frequency weights, each row repeated that many times; analytic weights are refused,
-  since ranks cannot be scaled, and sampling weights by the shared rule (Z0411).
+- weights: Frequency weights, each row repeated that many times, ten million rows in all at
+  most; analytic weights are refused, since ranks cannot be scaled, and sampling weights by the
+  shared rule (Z0411).
 
 ## Value
 A `TestResult`, with the result interface (`summary`, `estimates`, `p_values`, `ci`, `n_obs`,

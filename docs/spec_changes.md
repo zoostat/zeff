@@ -1477,3 +1477,7 @@ A paragraph added at the end of section 9.1, at step 44h of release 0.10.0, wher
 ## 4 December 2026 — zeff_open_decisions.md, new entry #317
 
 Raised at step 46a4 of release 0.10.0: #317, when the loss of digits of the incomplete beta function at a parameter above 100,000 is closed, a known issue since 0.3.0 that the validation of this release measured against values at 70 digits. Recommended A, the large-parameter expansions at 0.11.0, with the limit stated in the validation record and in the known issues until then; taken as recommended under the standing instruction and the owner's to overturn. No normative text is changed.
+
+## 4 December 2026 — zeff_open_decisions.md, new entry #318
+
+Raised at step 46h of release 0.10.0, by the edge-case dataset of extreme weights: #318, frequency weights that stand for very many rows, which the rank tests write out one by one and Fisher's test of a 2 × 2 table walks through table by table. Recommended A, a stated bound at 0.10.0 (ten million rows; a million tables) and the rank tests computed from the counts at 0.11.0; taken as recommended under the standing instruction and the owner's to overturn. No normative text is changed.

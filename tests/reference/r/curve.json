@@ -441,5 +441,807 @@
     }
    ]
   }
+ },
+ "other_data": {
+  "wages_large": {
+   "file": "tests/datasets/wages_large.csv",
+   "cases": {
+    "logit": {
+     "formula": "female ~ wage + educ + hours",
+     "link": "logit",
+     "weights": "",
+     "weight_type": "",
+     "new_rows": false,
+     "n": 1139,
+     "ones": "551",
+     "noughts": "588",
+     "area": "0.51223656431719666",
+     "thresholds": 1138,
+     "se": "0.017128295384388367",
+     "lower": "0.47866572224723203",
+     "upper": "0.54580740638716174",
+     "average_precision": "0.49881639866916355",
+     "points": [
+      {
+       "at": 1,
+       "threshold": "0.51344459899999995",
+       "sensitivity": "0",
+       "specificity": "0.99829931972789121",
+       "precision": "0"
+      },
+      {
+       "at": 2,
+       "threshold": "0.51305536417599995",
+       "sensitivity": "0.0018148820326678765",
+       "specificity": "0.99829931972789121",
+       "precision": "0.5"
+      },
+      {
+       "at": 3,
+       "threshold": "0.51261677029200003",
+       "sensitivity": "0.003629764065335753",
+       "specificity": "0.99829931972789121",
+       "precision": "0.66666666666666663"
+      },
+      {
+       "at": 284,
+       "threshold": "0.49230565758599998",
+       "sensitivity": "0.2558983666061706",
+       "specificity": "0.75680272108843538",
+       "precision": "0.49647887323943662"
+      },
+      {
+       "at": 569,
+       "threshold": "0.48367308164700001",
+       "sensitivity": "0.5117967332123412",
+       "specificity": "0.51020408163265307",
+       "precision": "0.49473684210526314"
+      },
+      {
+       "at": 852,
+       "threshold": "0.47540976606200003",
+       "sensitivity": "0.75499092558983671",
+       "specificity": "0.25680272108843538",
+       "precision": "0.48769050410316528"
+      },
+      {
+       "at": 1136,
+       "threshold": "0.45584997358099999",
+       "sensitivity": "0.99818511796733211",
+       "specificity": "0.0017006802721087899",
+       "precision": "0.48372911169744942"
+      },
+      {
+       "at": 1137,
+       "threshold": "0.45581444683200001",
+       "sensitivity": "1",
+       "specificity": "0.0017006802721087899",
+       "precision": "0.48418277680140598"
+      },
+      {
+       "at": 1138,
+       "threshold": "0.45294732955",
+       "sensitivity": "1",
+       "specificity": "0",
+       "precision": "0.48375768217734855"
+      }
+     ]
+    },
+    "probit": {
+     "formula": "female ~ wage + educ + category(region)",
+     "link": "probit",
+     "weights": "",
+     "weight_type": "",
+     "new_rows": false,
+     "n": 1200,
+     "ones": "579",
+     "noughts": "621",
+     "area": "0.53441855161461638",
+     "thresholds": 1198,
+     "se": "0.016661292903045501",
+     "lower": "0.50176301758877484",
+     "upper": "0.5670740856404588",
+     "average_precision": "0.52120533785073142",
+     "points": [
+      {
+       "at": 1,
+       "threshold": "0.55529315152199998",
+       "sensitivity": "0",
+       "specificity": "0.99838969404186795",
+       "precision": "0"
+      },
+      {
+       "at": 2,
+       "threshold": "0.554708301076",
+       "sensitivity": "0",
+       "specificity": "0.9967793880837359",
+       "precision": "0"
+      },
+      {
+       "at": 3,
+       "threshold": "0.55434523047399997",
+       "sensitivity": "0.0017271157167530224",
+       "specificity": "0.9967793880837359",
+       "precision": "0.33333333333333331"
+      },
+      {
+       "at": 299,
+       "threshold": "0.48989032267799998",
+       "sensitivity": "0.27806563039723664",
+       "specificity": "0.77777777777777779",
+       "precision": "0.53846153846153844"
+      },
+      {
+       "at": 599,
+       "threshold": "0.47223762628799998",
+       "sensitivity": "0.52331606217616577",
+       "specificity": "0.52334943639291465",
+       "precision": "0.50584307178631049"
+      },
+      {
+       "at": 897,
+       "threshold": "0.45917086801200002",
+       "sensitivity": "0.772020725388601",
+       "specificity": "0.27375201288244766",
+       "precision": "0.49777282850779508"
+      },
+      {
+       "at": 1196,
+       "threshold": "0.44098674421900003",
+       "sensitivity": "0.99827288428324701",
+       "specificity": "0.0016103059581320522",
+       "precision": "0.48247078464106846"
+      },
+      {
+       "at": 1197,
+       "threshold": "0.44082209241999998",
+       "sensitivity": "0.99827288428324701",
+       "specificity": "0",
+       "precision": "0.48206839032527105"
+      },
+      {
+       "at": 1198,
+       "threshold": "0.43984031775900001",
+       "sensitivity": "1",
+       "specificity": "0",
+       "precision": "0.48249999999999998"
+      }
+     ]
+    },
+    "few": {
+     "formula": "female ~ category(region)",
+     "link": "logit",
+     "weights": "",
+     "weight_type": "",
+     "new_rows": false,
+     "n": 1200,
+     "ones": "579",
+     "noughts": "621",
+     "area": "0.53303491221190402",
+     "thresholds": 5,
+     "se": "0.016317232944175596",
+     "lower": "0.50105372331396936",
+     "upper": "0.56501610110983869",
+     "average_precision": "0.50717698223636676",
+     "points": [
+      {
+       "at": 1,
+       "threshold": "0.54251012145699995",
+       "sensitivity": "0.23143350604490501",
+       "specificity": "0.81803542673107887",
+       "precision": "0.54251012145748989"
+      },
+      {
+       "at": 2,
+       "threshold": "0.48275862068999997",
+       "sensitivity": "0.44905008635578586",
+       "specificity": "0.60064412238325282",
+       "precision": "0.51181102362204722"
+      },
+      {
+       "at": 3,
+       "threshold": "0.47083333333299998",
+       "sensitivity": "0.64421416234887741",
+       "specificity": "0.39613526570048307",
+       "precision": "0.49866310160427807"
+      },
+      {
+       "at": 4,
+       "threshold": "0.45934959349600002",
+       "sensitivity": "0.8393782383419689",
+       "specificity": "0.18196457326892113",
+       "precision": "0.48893360160965793"
+      },
+      {
+       "at": 5,
+       "threshold": "0.45145631067999997",
+       "sensitivity": "1",
+       "specificity": "0",
+       "precision": "0.48249999999999998"
+      }
+     ]
+    },
+    "sampling": {
+     "formula": "female ~ wage + educ + category(region)",
+     "link": "logit",
+     "weights": "hours",
+     "weight_type": "sampling",
+     "new_rows": false,
+     "n": 1139,
+     "ones": "21982",
+     "noughts": "23201",
+     "area": "0.54405554695802605",
+     "thresholds": 1137,
+     "se": "NA",
+     "lower": "NA",
+     "upper": "NA",
+     "average_precision": "0.52559669931689745",
+     "points": [
+      {
+       "at": 1,
+       "threshold": "0.56356470655799995",
+       "sensitivity": "0",
+       "specificity": "0.99870695228653938",
+       "precision": "0"
+      },
+      {
+       "at": 2,
+       "threshold": "0.56219499619500002",
+       "sensitivity": "0.0025475388954599217",
+       "specificity": "0.99870695228653938",
+       "precision": "0.65116279069767447"
+      },
+      {
+       "at": 3,
+       "threshold": "0.56171056216699999",
+       "sensitivity": "0.0025475388954599217",
+       "specificity": "0.99625016163096414",
+       "precision": "0.39160839160839161"
+      },
+      {
+       "at": 284,
+       "threshold": "0.51182315488700003",
+       "sensitivity": "0.27208625238831774",
+       "specificity": "0.76875996724279128",
+       "precision": "0.52714613079499384"
+      },
+      {
+       "at": 568,
+       "threshold": "0.48454445322099998",
+       "sensitivity": "0.5316622691292876",
+       "specificity": "0.52359812077065637",
+       "precision": "0.51394019349164466"
+      },
+      {
+       "at": 852,
+       "threshold": "0.451882732638",
+       "sensitivity": "0.77809116549904467",
+       "specificity": "0.27679841386147153",
+       "precision": "0.50479591535578316"
+      },
+      {
+       "at": 1135,
+       "threshold": "0.41520978692299998",
+       "sensitivity": "1",
+       "specificity": "0.0032757208741002186",
+       "precision": "0.48733012614450083"
+      },
+      {
+       "at": 1136,
+       "threshold": "0.40844008729100001",
+       "sensitivity": "1",
+       "specificity": "0.0017671652083961487",
+       "precision": "0.48695228390412476"
+      },
+      {
+       "at": 1137,
+       "threshold": "0.40759896232499998",
+       "sensitivity": "1",
+       "specificity": "0",
+       "precision": "0.48651041320850763"
+      }
+     ]
+    },
+    "frequency": {
+     "formula": "female ~ wage + hours",
+     "link": "logit",
+     "weights": "educ",
+     "weight_type": "frequency",
+     "new_rows": false,
+     "n": 16038,
+     "ones": "7726",
+     "noughts": "8312",
+     "area": "0.5115650141504372",
+     "thresholds": 1133,
+     "se": "0.0045649357819964893",
+     "lower": "0.50261790442598553",
+     "upper": "0.52051212387488821",
+     "average_precision": "0.48675426435967911",
+     "points": [
+      {
+       "at": 1,
+       "threshold": "0.50262970431700005",
+       "sensitivity": "0",
+       "specificity": "0.99795476419634266",
+       "precision": "0"
+      },
+      {
+       "at": 2,
+       "threshold": "0.501722575309",
+       "sensitivity": "0",
+       "specificity": "0.99687199230028878",
+       "precision": "0"
+      },
+      {
+       "at": 3,
+       "threshold": "0.50148026919300004",
+       "sensitivity": "0",
+       "specificity": "0.99494706448508186",
+       "precision": "0"
+      },
+      {
+       "at": 283,
+       "threshold": "0.49044823187800002",
+       "sensitivity": "0.24333419622055397",
+       "specificity": "0.74518768046198269",
+       "precision": "0.47023511755877939"
+      },
+      {
+       "at": 566,
+       "threshold": "0.481886366442",
+       "sensitivity": "0.52407455345586329",
+       "specificity": "0.51792589027911451",
+       "precision": "0.50260675273088384"
+      },
+      {
+       "at": 849,
+       "threshold": "0.47249133211299998",
+       "sensitivity": "0.76753818275951335",
+       "specificity": "0.26034648700673724",
+       "precision": "0.4909753270409008"
+      },
+      {
+       "at": 1131,
+       "threshold": "0.46288565202600002",
+       "sensitivity": "0.9968936060056951",
+       "specificity": "0",
+       "precision": "0.48095416510553268"
+      },
+      {
+       "at": 1132,
+       "threshold": "0.462871120606",
+       "sensitivity": "0.99831736991975151",
+       "specificity": "0",
+       "precision": "0.48131045241809672"
+      },
+      {
+       "at": 1133,
+       "threshold": "0.46277182426000002",
+       "sensitivity": "1",
+       "specificity": "0",
+       "precision": "0.48173088913829654"
+      }
+     ]
+    },
+    "new_rows": {
+     "formula": "female ~ wage + educ + hours + category(region)",
+     "link": "logit",
+     "weights": "",
+     "weight_type": "",
+     "new_rows": true,
+     "n": 380,
+     "ones": "187",
+     "noughts": "193",
+     "area": "0.53054778199551123",
+     "thresholds": 380,
+     "se": "0.029701044837329198",
+     "lower": "0.47233480381113679",
+     "upper": "0.58876076017988588",
+     "average_precision": "0.51084564771638852",
+     "points": [
+      {
+       "at": 1,
+       "threshold": "0.54353226702199997",
+       "sensitivity": "0",
+       "specificity": "0.99481865284974091",
+       "precision": "0"
+      },
+      {
+       "at": 2,
+       "threshold": "0.54304279755499996",
+       "sensitivity": "0",
+       "specificity": "0.98963730569948183",
+       "precision": "0"
+      },
+      {
+       "at": 3,
+       "threshold": "0.54285750591100002",
+       "sensitivity": "0",
+       "specificity": "0.98445595854922274",
+       "precision": "0"
+      },
+      {
+       "at": 95,
+       "threshold": "0.49685727266899998",
+       "sensitivity": "0.28877005347593582",
+       "specificity": "0.78756476683937826",
+       "precision": "0.56842105263157894"
+      },
+      {
+       "at": 190,
+       "threshold": "0.459999166756",
+       "sensitivity": "0.52406417112299464",
+       "specificity": "0.52331606217616589",
+       "precision": "0.51578947368421058"
+      },
+      {
+       "at": 285,
+       "threshold": "0.45277534090799998",
+       "sensitivity": "0.77005347593582885",
+       "specificity": "0.26943005181347146",
+       "precision": "0.50526315789473686"
+      },
+      {
+       "at": 378,
+       "threshold": "0.44418837299199998",
+       "sensitivity": "0.98930481283422456",
+       "specificity": "0",
+       "precision": "0.48941798941798942"
+      },
+      {
+       "at": 379,
+       "threshold": "0.443554026253",
+       "sensitivity": "0.99465240641711228",
+       "specificity": "0",
+       "precision": "0.49076517150395776"
+      },
+      {
+       "at": 380,
+       "threshold": "0.44311138038699999",
+       "sensitivity": "1",
+       "specificity": "0",
+       "precision": "0.49210526315789471"
+      }
+     ],
+     "split": {
+      "var": "id",
+      "up_to": 800
+     }
+    }
+   }
+  },
+  "mroz": {
+   "file": "tests/reference/data/mroz.csv",
+   "cases": {
+    "logit": {
+     "formula": "inlf ~ nwifeinc + educ + exper + exper^2 + age + kidslt6 + kidsge6",
+     "link": "logit",
+     "weights": "",
+     "weight_type": "",
+     "new_rows": false,
+     "n": 753,
+     "ones": "428",
+     "noughts": "325",
+     "area": "0.80143781452192653",
+     "thresholds": 753,
+     "se": "0.015834843319049809",
+     "lower": "0.77040209191575437",
+     "upper": "0.83247353712809891",
+     "average_precision": "0.84465232258097656",
+     "points": [
+      {
+       "at": 1,
+       "threshold": "0.96854122256800002",
+       "sensitivity": "0.0023364485981308409",
+       "specificity": "1",
+       "precision": "1"
+      },
+      {
+       "at": 2,
+       "threshold": "0.95628490511399999",
+       "sensitivity": "0.0046728971962616819",
+       "specificity": "1",
+       "precision": "1"
+      },
+      {
+       "at": 3,
+       "threshold": "0.95495429182799996",
+       "sensitivity": "0.0070093457943925233",
+       "specificity": "1",
+       "precision": "1"
+      },
+      {
+       "at": 188,
+       "threshold": "0.79689545374699999",
+       "sensitivity": "0.39485981308411217",
+       "specificity": "0.94153846153846155",
+       "precision": "0.89893617021276595"
+      },
+      {
+       "at": 376,
+       "threshold": "0.61160755641099995",
+       "sensitivity": "0.68457943925233644",
+       "specificity": "0.74461538461538468",
+       "precision": "0.7792553191489362"
+      },
+      {
+       "at": 564,
+       "threshold": "0.366956384749",
+       "sensitivity": "0.90887850467289721",
+       "specificity": "0.46153846153846156",
+       "precision": "0.68971631205673756"
+      },
+      {
+       "at": 751,
+       "threshold": "0.0237691285507",
+       "sensitivity": "1",
+       "specificity": "0.0061538461538461764",
+       "precision": "0.56990679094540608"
+      },
+      {
+       "at": 752,
+       "threshold": "0.0091953288819199997",
+       "sensitivity": "1",
+       "specificity": "0.0030769230769230882",
+       "precision": "0.56914893617021278"
+      },
+      {
+       "at": 753,
+       "threshold": "0.0086724617230100002",
+       "sensitivity": "1",
+       "specificity": "0",
+       "precision": "0.56839309428950868"
+      }
+     ]
+    },
+    "probit": {
+     "formula": "inlf ~ nwifeinc + educ + exper + exper^2 + age + kidslt6 + kidsge6",
+     "link": "probit",
+     "weights": "",
+     "weight_type": "",
+     "new_rows": false,
+     "n": 753,
+     "ones": "428",
+     "noughts": "325",
+     "area": "0.80140905823148789",
+     "thresholds": 753,
+     "se": "0.015833923017333936",
+     "lower": "0.77037513938353386",
+     "upper": "0.83244297707944237",
+     "average_precision": "0.84476967224296584",
+     "points": [
+      {
+       "at": 1,
+       "threshold": "0.97990441500299996",
+       "sensitivity": "0.0023364485981308409",
+       "specificity": "1",
+       "precision": "1"
+      },
+      {
+       "at": 2,
+       "threshold": "0.96767675165599998",
+       "sensitivity": "0.0046728971962616819",
+       "specificity": "1",
+       "precision": "1"
+      },
+      {
+       "at": 3,
+       "threshold": "0.96622096130299995",
+       "sensitivity": "0.0070093457943925233",
+       "specificity": "1",
+       "precision": "1"
+      },
+      {
+       "at": 188,
+       "threshold": "0.79438487768800004",
+       "sensitivity": "0.39485981308411217",
+       "specificity": "0.94153846153846155",
+       "precision": "0.89893617021276595"
+      },
+      {
+       "at": 376,
+       "threshold": "0.610045761661",
+       "sensitivity": "0.68691588785046731",
+       "specificity": "0.74769230769230766",
+       "precision": "0.78191489361702127"
+      },
+      {
+       "at": 564,
+       "threshold": "0.372872589915",
+       "sensitivity": "0.90420560747663548",
+       "specificity": "0.45538461538461539",
+       "precision": "0.68617021276595747"
+      },
+      {
+       "at": 751,
+       "threshold": "0.0138526110017",
+       "sensitivity": "1",
+       "specificity": "0.0061538461538461764",
+       "precision": "0.56990679094540608"
+      },
+      {
+       "at": 752,
+       "threshold": "0.0028247210218699998",
+       "sensitivity": "1",
+       "specificity": "0.0030769230769230882",
+       "precision": "0.56914893617021278"
+      },
+      {
+       "at": 753,
+       "threshold": "0.0024746596615300002",
+       "sensitivity": "1",
+       "specificity": "0",
+       "precision": "0.56839309428950868"
+      }
+     ]
+    },
+    "few": {
+     "formula": "inlf ~ kidslt6 + kidsge6",
+     "link": "logit",
+     "weights": "",
+     "weight_type": "",
+     "new_rows": false,
+     "n": 753,
+     "ones": "428",
+     "noughts": "325",
+     "area": "0.59583393242271743",
+     "thresholds": 23,
+     "se": "0.020743622696898001",
+     "lower": "0.55517717902790986",
+     "upper": "0.63649068581752521",
+     "average_precision": "0.62005613682577232",
+     "points": [
+      {
+       "at": 1,
+       "threshold": "0.65997327526299998",
+       "sensitivity": "0.0023364485981308409",
+       "specificity": "1",
+       "precision": "1"
+      },
+      {
+       "at": 2,
+       "threshold": "0.65382081106800005",
+       "sensitivity": "0.0023364485981308409",
+       "specificity": "0.99692307692307691",
+       "precision": "0.5"
+      },
+      {
+       "at": 3,
+       "threshold": "0.64136191306099999",
+       "sensitivity": "0.011682242990654205",
+       "specificity": "0.98153846153846158",
+       "precision": "0.45454545454545453"
+      },
+      {
+       "at": 5,
+       "threshold": "0.62870925500599995",
+       "sensitivity": "0.16355140186915887",
+       "specificity": "0.87076923076923074",
+       "precision": "0.625"
+      },
+      {
+       "at": 11,
+       "threshold": "0.41275803026399999",
+       "sensitivity": "0.90420560747663548",
+       "specificity": "0.23384615384615381",
+       "precision": "0.60849056603773588"
+      },
+      {
+       "at": 15,
+       "threshold": "0.24050016729699999",
+       "sensitivity": "0.98364485981308414",
+       "specificity": "0.06461538461538463",
+       "precision": "0.58068965517241378"
+      },
+      {
+       "at": 21,
+       "threshold": "0.108023287592",
+       "sensitivity": "1",
+       "specificity": "0.0061538461538461764",
+       "precision": "0.56990679094540608"
+      },
+      {
+       "at": 22,
+       "threshold": "0.10287414110900001",
+       "sensitivity": "1",
+       "specificity": "0.0030769230769230882",
+       "precision": "0.56914893617021278"
+      },
+      {
+       "at": 23,
+       "threshold": "0.100381922208",
+       "sensitivity": "1",
+       "specificity": "0",
+       "precision": "0.56839309428950868"
+      }
+     ]
+    },
+    "new_rows": {
+     "formula": "inlf ~ nwifeinc + educ + exper + exper^2 + age + kidslt6 + kidsge6",
+     "link": "logit",
+     "weights": "",
+     "weight_type": "",
+     "new_rows": true,
+     "n": 291,
+     "ones": "151",
+     "noughts": "140",
+     "area": "0.77303689687795729",
+     "thresholds": 291,
+     "se": "0.027288240915808337",
+     "lower": "0.71955292748151989",
+     "upper": "0.82652086627439314",
+     "average_precision": "0.78217012260049901",
+     "points": [
+      {
+       "at": 1,
+       "threshold": "0.97536165339600001",
+       "sensitivity": "0.0066225165562913907",
+       "specificity": "1",
+       "precision": "1"
+      },
+      {
+       "at": 2,
+       "threshold": "0.97453971050199995",
+       "sensitivity": "0.013245033112582781",
+       "specificity": "1",
+       "precision": "1"
+      },
+      {
+       "at": 3,
+       "threshold": "0.97377403476000002",
+       "sensitivity": "0.019867549668874173",
+       "specificity": "1",
+       "precision": "1"
+      },
+      {
+       "at": 72,
+       "threshold": "0.81429391568700005",
+       "sensitivity": "0.40397350993377484",
+       "specificity": "0.92142857142857149",
+       "precision": "0.84722222222222221"
+      },
+      {
+       "at": 145,
+       "threshold": "0.54631061653500002",
+       "sensitivity": "0.70860927152317876",
+       "specificity": "0.72857142857142865",
+       "precision": "0.73793103448275865"
+      },
+      {
+       "at": 216,
+       "threshold": "0.28755236284699998",
+       "sensitivity": "0.89403973509933776",
+       "specificity": "0.42142857142857137",
+       "precision": "0.625"
+      },
+      {
+       "at": 289,
+       "threshold": "0.0144197114507",
+       "sensitivity": "1",
+       "specificity": "0.014285714285714235",
+       "precision": "0.52249134948096887"
+      },
+      {
+       "at": 290,
+       "threshold": "0.0086615859973000007",
+       "sensitivity": "1",
+       "specificity": "0.0071428571428571175",
+       "precision": "0.52068965517241383"
+      },
+      {
+       "at": 291,
+       "threshold": "0.0049880293314000001",
+       "sensitivity": "1",
+       "specificity": "0",
+       "precision": "0.51890034364261173"
+      }
+     ],
+     "split": {
+      "var": "age",
+      "up_to": 45
+     }
+    }
+   }
+  }
  }
 }

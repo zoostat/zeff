@@ -13,8 +13,9 @@ Fisher's exact test of independence between two variables, from their cross-tabl
 table it gives the exact p-value for the alternative asked, the conditional maximum-likelihood
 estimate of the odds ratio and its 95% interval, as R's `fisher.test` defines them. On a larger
 table it gives the exact p-value alone, summed over every table with the same margins that is no
-more probable than the one observed; such a table takes no direction, and one with more than a
-million tables sharing its margins is refused with `chi2_test` suggested. Each result prints the
+more probable than the one observed; such a table takes no direction. A table of either kind
+with more than a million tables sharing its margins is refused with `chi2_test` suggested; for a
+2 × 2 table that is a smallest margin of a million or more. Each result prints the
 hypotheses, H0 and H1; the table of counts; the odds ratio with its interval on a 2 × 2 table; the
 p-value; and a decision at α = 0.05.
 

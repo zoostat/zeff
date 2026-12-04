@@ -4,10 +4,13 @@
 //! written out in base R on fits iterated to their maximum: slopes, differences, predictions,
 //! averaged and at the means, with variables held, under each kind of variance and under
 //! weights), and the printed forms through the engine.
+//!
+//! From release 0.10.0, step 46b2, the comparison is on three datasets: the shipped wages, and
+//! under `other_data` in the same file `wages_large` and Mroz's labour-force data.
 
 use serde_json::Value as Json;
 use std::rc::Rc;
-use zeff_columns::Table;
+use zeff_columns::{Column, Table};
 use zeff_core::runtime::{Args, CallContext, Fail, Files, Randomness};
 use zeff_core::value::{Fit, Frame, TestResult, Value};
 use zeff_diagnostics::{Diagnostic, Source, Sources, Span};
@@ -130,6 +133,40 @@ fn close(a: f64, b: f64, relative: f64, absolute: f64) -> bool {
 /// The reference file of the effects of a binary model.
 const REFERENCE: &str = "r/margins_binary.json";
 
+/// A file of the repository as a table (release 0.10.0, step 46b2), each variable of
+/// the type its values have, as the engine guesses them: whole numbers, numbers, `true` and
+/// `false`, or text; an empty field and `NA` are missing. The files read here quote no field.
+fn file_table(path: &str) -> Table {
+    let path = root().join(path);
+    let content =
+        std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+    let mut lines = content.lines();
+    let names: Vec<&str> = lines.next().expect("a header").split(',').collect();
+    let mut fields: Vec<Vec<Option<&str>>> = vec![Vec::new(); names.len()];
+    for line in lines {
+        let mut parts = line.split(',');
+        for slot in &mut fields {
+            let field = parts.next().expect("a field for every variable");
+            slot.push((!field.is_empty() && field != "NA").then_some(field));
+        }
+        assert!(parts.next().is_none(), "a field too many in `{line}`");
+    }
+    let columns = names.iter().zip(fields).map(|(name, values)| {
+        let every = |test: fn(&str) -> bool| values.iter().flatten().all(|value| test(value));
+        let column = if every(|value| value.parse::<i64>().is_ok()) {
+            Column::ints(values.iter().map(|v| v.map(|v| v.parse().unwrap())))
+        } else if every(|value| value.parse::<f64>().is_ok()) {
+            Column::floats(values.iter().map(|v| v.map(|v| v.parse().unwrap()))).0
+        } else if every(|value| value == "true" || value == "false") {
+            Column::bools(values.iter().map(|v| v.map(|v| v == "true")))
+        } else {
+            Column::strs(values.iter().copied())
+        };
+        ((*name).to_string(), column)
+    });
+    Table::new(columns.collect()).expect("columns of one length")
+}
+
 #[test]
 fn the_effects_on_the_probability_agree_with_r() {
     let file = root().join("tests/reference/r/margins_binary.json");
@@ -137,10 +174,27 @@ fn the_effects_on_the_probability_agree_with_r() {
     let wages = zeff_datasets::table("wages").expect("the shipped wages");
     let cases = reference["cases"].as_object().unwrap();
     assert_eq!(cases.len(), 15);
-    // Every case of the file is on the shipped wages. The effects are entered under `margins`;
-    // the count of the rows the fit used is the fit's own, and entered under `glm`.
-    let record = zeff_validation::check("margins", REFERENCE, "wages");
-    let of_the_fit = zeff_validation::check("glm", REFERENCE, "wages");
+    // Every case of `cases` is on the shipped wages.
+    compared("wages", &wages, cases);
+    // Two more datasets (release 0.10.0, step 46b2), each read from the file R read:
+    // `wages_large`, whose hours are missing in 61 rows and whose category has levels that
+    // are not ASCII, and Mroz's labour-force data, every regressor a number.
+    let others = reference["other_data"].as_object().unwrap();
+    let names: Vec<&str> = others.keys().map(String::as_str).collect();
+    assert_eq!(names, ["mroz", "wages_large"]);
+    for (name, other) in others {
+        let cases = other["cases"].as_object().unwrap();
+        assert!(cases.len() >= 6, "{name}: {} cases", cases.len());
+        compared(name, &file_table(text(&other["file"])), cases);
+    }
+}
+
+/// The cases of one dataset compared with R. The effects are entered in the validation record
+/// under `margins` and the dataset's name; the count of the rows the fit used is the fit's
+/// own, and entered under `glm`.
+fn compared(dataset: &str, table: &Table, cases: &serde_json::Map<String, Json>) {
+    let record = zeff_validation::check("margins", REFERENCE, dataset);
+    let of_the_fit = zeff_validation::check("glm", REFERENCE, dataset);
     for (key, case) in cases {
         let cluster = text(&case["cluster"]);
         let weights = text(&case["weights"]);
@@ -155,7 +209,7 @@ fn the_effects_on_the_probability_agree_with_r() {
             weights: (!weights.is_empty()).then_some(weights),
             weight_type: (!weights.is_empty()).then_some(text(&case["weight_type"])),
         };
-        let fit = fit(&wages, text(&case["formula"]), text(&case["link"]), &with);
+        let fit = fit(table, text(&case["formula"]), text(&case["link"]), &with);
         of_the_fit.same(
             &format!("{key}: N"),
             &(fit.n as u64),

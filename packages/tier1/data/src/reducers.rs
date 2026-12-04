@@ -148,6 +148,15 @@ fn weights_of(
             )
             .primary(span, "a frequency weight counts rows")
             .help("a weight with fractions is an analytic or a sampling weight: `weight_type: analytic`"),
+            WeightError::Uncountable { total } => Diagnostic::error(
+                "Z0401",
+                format!(
+                    "`{name}` holds frequency weights that sum to {}, more observations than can be counted exactly (above 9,007,199,254,740,992)",
+                    zeff_core::display::format_float(total)
+                ),
+            )
+            .primary(span, "more observations than a count can hold")
+            .help("frequency weights count the observations each row stands for; check that `weights:` names the count and not a measurement"),
         };
         fail(d.in_file(ctx.script))
     })?;

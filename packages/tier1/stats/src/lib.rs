@@ -634,7 +634,7 @@ pub fn functions() -> Vec<Function> {
                     DiagnosticDecl::new("Z0101", "a variable the frame does not have"),
                     DiagnosticDecl::new(
                         "Z0401",
-                        "a variable that is not numeric; arguments of two forms mixed, or a second variable without paired: true; no values, or differences all equal to mu; analytic weights, or frequency weights with a fraction; level: outside (0, 1)",
+                        "a variable that is not numeric; arguments of two forms mixed, or a second variable without paired: true; no values, or differences all equal to mu; analytic weights, or frequency weights with a fraction or standing for more than ten million rows; level: outside (0, 1)",
                     ),
                     DiagnosticDecl::new("Z0411", "weights: with weight_type: sampling"),
                     DiagnosticDecl::new("Z0412", "group: has one level or more than two"),
@@ -672,7 +672,7 @@ pub fn functions() -> Vec<Function> {
                     DiagnosticDecl::new("Z0101", "a variable the frame does not have"),
                     DiagnosticDecl::new(
                         "Z0401",
-                        "a variable that is not numeric; group: missing, or with fewer than two groups among the rows kept; every value the same; analytic weights, or frequency weights with a fraction",
+                        "a variable that is not numeric; group: missing, or with fewer than two groups among the rows kept; every value the same; analytic weights, or frequency weights with a fraction or standing for more than ten million rows",
                     ),
                     DiagnosticDecl::new("Z0411", "weights: with weight_type: sampling"),
                 ],

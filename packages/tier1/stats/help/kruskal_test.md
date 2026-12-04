@@ -17,8 +17,9 @@ without a continuity correction, together with an estimate of the shift.
 - var: The numeric variable whose distribution is compared.
 - group: The variable whose groups are compared, a Bool, Int or Str variable; a group's label is
   its value label where it has one and `var=value` otherwise.
-- weights: Frequency weights, each row repeated that many times; analytic weights are refused,
-  since ranks cannot be scaled, and sampling weights by the shared rule (Z0411).
+- weights: Frequency weights, each row repeated that many times, ten million rows in all at
+  most; analytic weights are refused, since ranks cannot be scaled, and sampling weights by the
+  shared rule (Z0411).
 
 ## Value
 A `TestResult`, with the result interface (`summary`, `p_values`, `n_obs`, `export`, `report`): the

@@ -16,6 +16,12 @@
 # and V the fit's variance: classical, or `sandwich`'s with `type = "HC1"` as Zeff's variance
 # layer has it for every model (open decision #198). The z table is the normal distribution's.
 # Values to 17 significant digits. Run with `Rscript tests/reference/r/margins_binary.R`.
+#
+# From release 0.10.0, step 46b2: the same on two more datasets, under `other_data`:
+# `tests/datasets/wages_large.csv` (rows with hours missing, a category whose levels are not
+# ASCII, an outcome held as true and false) and Mroz's labour-force data
+# (`tests/reference/data/mroz.csv`, written by `binary.R`), the model of example 17.1 of
+# Wooldridge's textbook. The cases of `cases` are as they were.
 source(file.path(dirname(sub("^--file=", "", commandArgs(FALSE)[grepl("^--file=", commandArgs(FALSE))])), "common.R"))
 Sys.setlocale("LC_COLLATE", "C")
 root <- normalizePath(file.path(here(), "..", "..", ".."))
@@ -71,9 +77,11 @@ matrix_at <- function(fit, data, var, value) {
   matrix_of(fit, data)
 }
 
+# `source` is the dataset, the shipped wages unless given.
 case <- function(zeff, r_formula, link, vars, se = "classical", cluster = NULL, weights = NULL,
-                 weight_type = "sampling", binary = c("female"), type = "ame", at = list()) {
-  data <- wages
+                 weight_type = "sampling", binary = c("female"), type = "ame", at = list(),
+                 source = wages) {
+  data <- source
   w <- NULL
   iterate <- function(fit_once) {
     m <- fit_once(NULL)
@@ -110,7 +118,7 @@ case <- function(zeff, r_formula, link, vars, se = "classical", cluster = NULL, 
   beta <- coef(fit)
   stopifnot(!anyNA(beta))
   il <- inverse_link(link)
-  is_category <- function(var) is.factor(wages[[var]])
+  is_category <- function(var) is.factor(source[[var]])
   if (type == "mem") {
     model_vars <- all.vars(delete.response(terms(fit)))
     ww <- if (is.null(w)) rep(1, nrow(used)) else w
@@ -138,7 +146,7 @@ case <- function(zeff, r_formula, link, vars, se = "classical", cluster = NULL, 
     }
   }
   for (v in names(at)) {
-    used[[v]] <- if (is_category(v)) factor(at[[v]], levels = levels(wages[[v]])) else at[[v]]
+    used[[v]] <- if (is_category(v)) factor(at[[v]], levels = levels(source[[v]])) else at[[v]]
   }
   # At the means the rows of `used` are the cells of one point: their matrices are averaged
   # into one row before the link is applied. Otherwise every row is a point of its own.
@@ -274,6 +282,62 @@ cases$grid_effects <- grid_case(wide_zeff, wide, "probit", c("female", "exper"),
 cases$grid_mem <- grid_case(wide_zeff, wide, "logit", c("female"), type = "mem",
   grid = list(educ = list(12, 16)))
 
+# ----- release 0.10.0, step 46b2: two more datasets -----
+# `wages_large`: `female`, the outcome, read as 0 and 1; `region` a category whose levels are
+# in the order of their code points, as Zeff sorts the texts of a file. The rows without
+# hours leave every fit that has hours among its variables or as its weights.
+large <- read_dataset(file.path(root, "tests", "datasets", "wages_large.csv"))
+large$female <- as.integer(large$female %in% c("true", TRUE))
+large$region <- factor(large$region)
+large_wide <- female ~ wage + educ + log(hours) + region
+large_wide_zeff <- "female ~ wage + educ + log(hours) + category(region)"
+on_large <- list()
+on_large$logit <- case("female ~ wage + educ + hours", female ~ wage + educ + hours, "logit",
+  c("wage", "educ", "hours"), binary = character(0), source = large)
+# A probit with a logarithm and a category, robust errors.
+on_large$probit_robust <- case(large_wide_zeff, large_wide, "probit", c("region", "wage", "hours"),
+  se = "HC1", binary = character(0), source = large)
+# Clustered on the five regions.
+on_large$logit_cluster <- case("female ~ wage + educ + wage:educ + hours",
+  female ~ wage + educ + wage:educ + hours, "logit", c("wage", "educ", "hours"),
+  se = "cluster", cluster = "region", binary = character(0), source = large)
+# Variables held at values; at the means; the adjusted prediction.
+on_large$logit_at <- case(large_wide_zeff, large_wide, "logit", c("educ", "hours"), se = "HC1",
+  at = list(wage = 20, region = "Zürich"), binary = character(0), source = large)
+on_large$logit_mem <- case(large_wide_zeff, large_wide, "logit", c("wage", "hours", "region"),
+  type = "mem", binary = character(0), source = large)
+on_large$prediction <- case(large_wide_zeff, large_wide, "logit", character(0), source = large)
+on_large$prediction_at <- case(large_wide_zeff, large_wide, "probit", character(0), se = "HC1",
+  at = list(hours = 40, region = "Łódź"), source = large)
+# Sampling weights that are missing in some rows; frequency weights.
+on_large$logit_sampling <- case("female ~ wage + educ + category(region)",
+  female ~ wage + educ + region, "logit", c("educ", "region"),
+  se = "HC1", weights = "hours", weight_type = "sampling", binary = character(0), source = large)
+on_large$logit_frequency <- case("female ~ wage + hours + category(region)",
+  female ~ wage + hours + region, "logit", c("wage", "hours"),
+  weights = "educ", weight_type = "frequency", binary = character(0), source = large)
+
+# Mroz's data: participation in the labour force, every regressor a number.
+mroz <- read_dataset(file.path(root, "tests", "reference", "data", "mroz.csv"))
+textbook <- inlf ~ nwifeinc + educ + exper + I(exper^2) + age + kidslt6 + kidsge6
+textbook_zeff <- "inlf ~ nwifeinc + educ + exper + exper^2 + age + kidslt6 + kidsge6"
+every <- c("nwifeinc", "educ", "exper", "age", "kidslt6", "kidsge6")
+on_mroz <- list()
+on_mroz$logit <- case(textbook_zeff, textbook, "logit", every, binary = character(0), source = mroz)
+on_mroz$probit_robust <- case(textbook_zeff, textbook, "probit", every, se = "HC1",
+  binary = character(0), source = mroz)
+on_mroz$logit_mem <- case(textbook_zeff, textbook, "logit", every, type = "mem",
+  binary = character(0), source = mroz)
+on_mroz$probit_at <- case(textbook_zeff, textbook, "probit", c("educ", "exper"), se = "HC3",
+  at = list(kidslt6 = 1, age = 30), binary = character(0), source = mroz)
+on_mroz$prediction <- case(textbook_zeff, textbook, "logit", character(0), source = mroz)
+on_mroz$grid_prediction <- grid_case(textbook_zeff, textbook, "probit", character(0),
+  grid = list(kidslt6 = list(0, 1, 2)), source = mroz)
+
+other_data <- list(
+  wages_large = list(file = "tests/datasets/wages_large.csv", cases = on_large),
+  mroz = list(file = "tests/reference/data/mroz.csv", cases = on_mroz))
+
 reference <- reference_block()
 reference$note <- "base R and sandwich; numbers written with 17 significant digits"
-write_json(list(reference = reference, cases = cases), file.path(here(), "margins_binary.json"))
+write_json(list(reference = reference, cases = cases, other_data = other_data), file.path(here(), "margins_binary.json"))

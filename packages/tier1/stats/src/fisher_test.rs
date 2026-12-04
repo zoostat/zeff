@@ -468,11 +468,30 @@ pub fn fisher_test(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail>
     let n: u64 = row_totals.iter().sum();
 
     let (p, estimate, after) = if two {
+        // The tables with the margins of a 2 × 2 table are the values its first cell can
+        // take, and the test walks through every one of them, many times for the interval of
+        // the odds ratio: beyond the limit of a larger table it is refused as that one is.
+        // (Until release 0.10.0, step 46h, frequency weights in the thousands of millions
+        // left the test running without an end.)
+        let outcomes = Conditional::new(row_totals[0], row_totals[1], col_totals[0]);
+        if outcomes.hi - outcomes.lo + 1 > TABLE_LIMIT {
+            return Err(fail(
+                Diagnostic::error(
+                    "Z0401",
+                    format!(
+                        "`fisher_test` would have to enumerate more than {} tables with the margins of `{a}` × `{b}`",
+                        count(TABLE_LIMIT)
+                    ),
+                )
+                .in_file(ctx.script)
+                .primary(ctx.callee_span, "too large to enumerate")
+                .help("with counts this large `chi2_test` gives the same decision; its approximation is poor only where an expected count is small"),
+            ));
+        }
         let result = two_by_two(
             [[counts[0][0], counts[0][1]], [counts[1][0], counts[1][1]]],
             alternative,
         );
-        let outcomes = Conditional::new(row_totals[0], row_totals[1], col_totals[0]);
         (
             result.p,
             Some(Estimate {

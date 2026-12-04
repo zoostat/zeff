@@ -126,6 +126,7 @@ fn frequency_weights(
             .help("write `weight_type: frequency` for weights that say how many rows each row stands for"),
         ));
     }
+    testing::few_enough_to_repeat(ctx, weights.as_ref(), WEIGHTS, "kruskal_test")?;
     Ok(weights)
 }
 

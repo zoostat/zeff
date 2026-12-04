@@ -3,11 +3,14 @@
 //! distinct fitted probability and the area by the trapezoid rule, in base R, checked there
 //! against the Mann–Whitney form), the properties of the area, and the printed forms, the plot
 //! and every refusal through the engine.
+//!
+//! From release 0.10.0, step 46b2, the comparison is on three datasets: the shipped wages, and
+//! under `other_data` in the same file `wages_large` and Mroz's labour-force data.
 
 use proptest::prelude::*;
 use serde_json::Value as Json;
 use std::rc::Rc;
-use zeff_columns::Table;
+use zeff_columns::{Column, Table};
 use zeff_core::runtime::{Args, CallContext, Fail, Files, Randomness};
 use zeff_core::value::{Fit, FollowUp, Frame, TestResult, Value};
 use zeff_diagnostics::{Diagnostic, Source, Sources, Span};
@@ -117,17 +120,57 @@ fn number(value: &Json) -> f64 {
 /// The reference file of the curves.
 const REFERENCE: &str = "r/curve.json";
 
-/// The rows of `table` whose `year` is at most, or after, 2017.
-fn by_year(table: &Table, later: bool) -> Table {
-    let years: Vec<Option<i64>> = table
-        .column("year")
+/// The rows of `table` a case of new rows is fitted to, or, with `later`, those its curve is
+/// drawn on: parted by the variable the case names in `split`, at the largest value the fit
+/// sees, and by `year` at 2017 where the case names none, as the cases on the shipped wages do.
+fn parted(table: &Table, case: &Json, later: bool) -> Table {
+    let (variable, up_to) = match case.get("split") {
+        Some(split) => (text(&split["var"]), split["up_to"].as_i64().unwrap()),
+        None => ("year", 2017),
+    };
+    let values: Vec<Option<i64>> = table
+        .column(variable)
         .and_then(|column| column.as_ints())
-        .expect("the year, a whole number")
+        .expect("the variable that parts the rows, a whole number")
         .collect();
-    let rows: Vec<usize> = (0..years.len())
-        .filter(|&row| years[row].is_some_and(|year| (year > 2017) == later))
+    let rows: Vec<usize> = (0..values.len())
+        .filter(|&row| values[row].is_some_and(|value| (value > up_to) == later))
         .collect();
     table.take_rows(&rows)
+}
+
+/// A file of the repository as a table (release 0.10.0, step 46b2), each variable of
+/// the type its values have, as the engine guesses them: whole numbers, numbers, `true` and
+/// `false`, or text; an empty field and `NA` are missing. The files read here quote no field.
+fn file_table(path: &str) -> Table {
+    let path = root().join(path);
+    let content =
+        std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+    let mut lines = content.lines();
+    let names: Vec<&str> = lines.next().expect("a header").split(',').collect();
+    let mut fields: Vec<Vec<Option<&str>>> = vec![Vec::new(); names.len()];
+    for line in lines {
+        let mut parts = line.split(',');
+        for slot in &mut fields {
+            let field = parts.next().expect("a field for every variable");
+            slot.push((!field.is_empty() && field != "NA").then_some(field));
+        }
+        assert!(parts.next().is_none(), "a field too many in `{line}`");
+    }
+    let columns = names.iter().zip(fields).map(|(name, values)| {
+        let every = |test: fn(&str) -> bool| values.iter().flatten().all(|value| test(value));
+        let column = if every(|value| value.parse::<i64>().is_ok()) {
+            Column::ints(values.iter().map(|v| v.map(|v| v.parse().unwrap())))
+        } else if every(|value| value.parse::<f64>().is_ok()) {
+            Column::floats(values.iter().map(|v| v.map(|v| v.parse().unwrap()))).0
+        } else if every(|value| value == "true" || value == "false") {
+            Column::bools(values.iter().map(|v| v.map(|v| v == "true")))
+        } else {
+            Column::strs(values.iter().copied())
+        };
+        ((*name).to_string(), column)
+    });
+    Table::new(columns.collect()).expect("columns of one length")
 }
 
 #[test]
@@ -137,9 +180,27 @@ fn the_curve_and_its_area_agree_with_r() {
     let wages = zeff_datasets::table("wages").expect("the shipped wages");
     let cases = reference["cases"].as_object().unwrap();
     assert_eq!(cases.len(), 6);
-    // Every case of the file is on the shipped wages; the case of new rows is fitted to its
+    // Every case of `cases` is on the shipped wages; the case of new rows is fitted to its
     // years up to 2017 and drawn on the later ones.
-    let record = zeff_validation::check("curve", REFERENCE, "wages");
+    compared("wages", &wages, cases);
+    // Two more datasets (release 0.10.0, step 46b2), each read from the file R read:
+    // `wages_large`, whose variables are unrelated and whose hours are missing in 61 rows, and
+    // Mroz's labour-force data, which a model tells apart well.
+    let others = reference["other_data"].as_object().unwrap();
+    let names: Vec<&str> = others.keys().map(String::as_str).collect();
+    assert_eq!(names, ["mroz", "wages_large"]);
+    for (name, other) in others {
+        let cases = other["cases"].as_object().unwrap();
+        assert!(cases.len() >= 4, "{name}: {} cases", cases.len());
+        compared(name, &file_table(text(&other["file"])), cases);
+    }
+}
+
+/// The cases of one dataset compared with R and entered in the validation record under its
+/// name: the area with its standard error and interval, the points R wrote, the precision at
+/// each and the average precision.
+fn compared(dataset: &str, table: &Table, cases: &serde_json::Map<String, Json>) {
+    let record = zeff_validation::check("curve", REFERENCE, dataset);
     let edges = zeff_validation::check("curve", REFERENCE, "edge cases");
     for (key, case) in cases {
         let weights = text(&case["weights"]);
@@ -148,16 +209,16 @@ fn the_curve_and_its_area_agree_with_r() {
         let (fitted, later) = if new_rows {
             (
                 fit(
-                    &by_year(&wages, false),
+                    &parted(table, case, false),
                     text(&case["formula"]),
                     text(&case["link"]),
                     weights,
                 ),
-                Some(by_year(&wages, true)),
+                Some(parted(table, case, true)),
             )
         } else {
             (
-                fit(&wages, text(&case["formula"]), text(&case["link"]), weights),
+                fit(table, text(&case["formula"]), text(&case["link"]), weights),
                 None,
             )
         };
@@ -169,7 +230,7 @@ fn the_curve_and_its_area_agree_with_r() {
             assert_eq!((estimate.std_error, estimate.ci), (None, None), "{key}");
             edges.edge(
                 &format!(
-                    "the ROC curve of {} on wages under {} weights",
+                    "the ROC curve of {} on {dataset} under {} weights",
                     text(&case["formula"]),
                     text(&case["weight_type"])
                 ),
@@ -310,7 +371,7 @@ fn the_curve_and_its_area_agree_with_r() {
         if thresholds.len() == 2 {
             edges.edge(
                 &format!(
-                    "the ROC curve of {} on wages: two distinct fitted probabilities",
+                    "the ROC curve of {} on {dataset}: two distinct fitted probabilities",
                     text(&case["formula"])
                 ),
                 "a curve of two points, ending at (1, 1), with R's area and interval",

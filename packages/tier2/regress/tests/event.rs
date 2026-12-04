@@ -6,6 +6,10 @@
 //! indicator columns sum to the treated-rows indicator less the reference period, that
 //! relabelling the units changes nothing, and that a shift of every `treat` and `time` by one
 //! constant changes nothing.
+//!
+//! From release 0.10.0, step 46b2: the same comparison on a second panel, `policy` of the panel
+//! sample, whose cohorts are of unequal size; and the edge cases one by one, each asserted on
+//! what the engine does and entered in the validation record.
 
 use proptest::prelude::*;
 use serde_json::Value as Json;
@@ -123,6 +127,17 @@ fn panel() -> Table {
         .table
 }
 
+/// `policy` of the panel sample (release 0.10.0, step 46b2), the second panel of `event.R`,
+/// which reads the same committed file: 60 units over 2010 to 2019, adopting in 2013, 2015 or
+/// 2017, or never.
+fn policy() -> Table {
+    let path = root().join("samples/panel/data/policy.csv");
+    let bytes = std::fs::read(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+    read_csv(&bytes, &CsvOptions::default())
+        .unwrap_or_else(|e| panic!("policy: {e:?}"))
+        .table
+}
+
 /// The comparison's tolerance: the class is closed form (1e-6 relative); the projections stop
 /// at 1e-8 here and 1e-11 in fixest, and every case holds to 1e-7.
 const RELATIVE: f64 = 1e-7;
@@ -130,16 +145,26 @@ const RELATIVE: f64 = 1e-7;
 #[test]
 fn fits_agree_with_fixest() {
     let reference = json("r/event.json");
-    let table = panel();
-    // Every case is on the one generated panel, which `event.R` writes beside the reference:
-    // entered in the validation record as evidence for `event`, the R² for `r_squared` too.
-    let record = zeff_validation::check("event", "r/event.json", "event_panel");
-    let fit_measure = zeff_validation::check("r_squared", "r/event.json", "event_panel");
+    // Every case names its panel: the generated one, which `event.R` writes beside the
+    // reference, or, from release 0.10.0, step 46b2, `policy` of the panel sample. Each is
+    // entered in the validation record under its panel as evidence for `event`, the R² for
+    // `r_squared` too.
+    let panels = [("event_panel", panel()), ("policy", policy())];
+    let mut compared = [0usize; 2];
     for (name, case) in reference["cases"].as_object().unwrap() {
+        let data = case["data"].as_str().unwrap();
+        let which = panels
+            .iter()
+            .position(|(panel, _)| *panel == data)
+            .unwrap_or_else(|| panic!("{name}: no panel is called `{data}`"));
+        compared[which] += 1;
+        let table = &panels[which].1;
+        let record = zeff_validation::check("event", "r/event.json", data);
+        let fit_measure = zeff_validation::check("r_squared", "r/event.json", data);
         let text = case["formula"].as_str().unwrap();
         let fe = case["fe"].as_str().filter(|f| !f.is_empty());
         let cluster = case["cluster"].as_str().filter(|c| !c.is_empty());
-        let fit = fit_with(&table, text, fe, cluster).unwrap_or_else(|e| panic!("{name}: {e}"));
+        let fit = fit_with(table, text, fe, cluster).unwrap_or_else(|e| panic!("{name}: {e}"));
         let strings = |key: &str| -> Vec<String> {
             let mut v: Vec<String> = case[key]
                 .as_array()
@@ -219,6 +244,8 @@ fn fits_agree_with_fixest() {
             }
         }
     }
+    // Four cases on each panel: neither is left without a comparison.
+    assert_eq!(compared, [4, 4]);
 }
 
 fn printed(script: &str) -> String {
@@ -264,6 +291,332 @@ fn the_edge_cases() {
         all.push_str("----\n");
     }
     insta::assert_snapshot!("edge_cases", all);
+}
+
+/// Enters an edge case of `event`, which the test has just asserted, in the validation record:
+/// the case in a few words, and what `event` does with it.
+fn edge(case: &str, outcome: &str) {
+    zeff_validation::check("event", "r/event.json", "edge cases").edge(case, outcome);
+}
+
+/// What a script printed has every one of `parts`.
+fn has(out: &str, parts: &[&str]) {
+    for part in parts {
+        assert!(out.contains(part), "`{part}` is not in:\n{out}");
+    }
+}
+
+/// `table` with the whole numbers of `column` changed row by row: `change` is given the row's
+/// unit and the value, and gives the new value.
+fn changed(table: &Table, column: &str, change: impl Fn(i64, Option<i64>) -> Option<i64>) -> Table {
+    let units: Vec<Option<i64>> = table.column("unit").unwrap().as_ints().unwrap().collect();
+    let values: Vec<Option<i64>> = table.column(column).unwrap().as_ints().unwrap().collect();
+    let values = units
+        .iter()
+        .zip(values)
+        .map(|(unit, value)| change(unit.expect("a unit"), value));
+    table.with_column(column, Column::ints(values)).unwrap()
+}
+
+/// The edge cases of `event` one by one (release 0.10.0, step 46b2): each asserted on what the
+/// engine does, its code and its words, and entered in the validation record beside the
+/// assertion. The snapshot above holds the output of most of them whole; here each case says
+/// what it is, and the cases that need more rows than a script writes are on `policy`.
+#[test]
+fn each_edge_case_and_what_event_does() {
+    let staggered =
+        "2011, 2011, 2011, 2011, 2012, 2012, 2012, 2012, 2013, 2013, 2013, 2013, NA, NA, NA, NA";
+    let at_once = "2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012";
+
+    // Every unit treated in the same period. Under unit and time effects every lead and lag is
+    // a time effect, and nothing is left to estimate; without the effects each relative period
+    // but the reference has its term.
+    let out =
+        printed(&(script_panel(at_once) + "d.reg(y ~ event(year, treat), fe: unit + year)\n"));
+    has(
+        &out,
+        &[
+            "error[Z0802]: no regressor remains: every one is absorbed by fe: unit + year (`event=-2`, `event=0`, `event=1`)",
+            "the leads and lags of units all treated at once are the time effects themselves, so drop the time effect or add never-treated units",
+        ],
+    );
+    edge(
+        "every unit first treated in the same period, under unit and time effects",
+        "error Z0802: no regressor remains, the leads and lags being the time effects themselves",
+    );
+    let out = printed(&(script_panel(at_once) + "d.reg(y ~ event(year, treat))\n"));
+    has(
+        &out,
+        &["  event=-2 ", "  event=0 ", "  event=1 ", "N = 16\n"],
+    );
+    assert!(!out.contains("error[") && !out.contains("omitted"), "{out}");
+    edge(
+        "every unit first treated in the same period, with no fixed effects",
+        "a fit with a term for each relative period but the reference",
+    );
+
+    // No never-treated unit, the cohorts staggered: the periods the time effects cannot tell
+    // from the others are omitted, each named in a note.
+    let all_treated = "2011, 2011, 2011, 2011, 2012, 2012, 2012, 2012, 2013, 2013, 2013, 2013, 2011, 2011, 2011, 2011";
+    let out =
+        printed(&(script_panel(all_treated) + "d.reg(y ~ event(year, treat), fe: unit + year)\n"));
+    has(
+        &out,
+        &[
+            "  event=2    (omitted)",
+            "note: `event=2` is collinear with the columns before it and was dropped (line 2)",
+            "  event=1 ",
+        ],
+    );
+    assert!(!out.contains("error["), "{out}");
+    edge(
+        "no never-treated unit, the cohorts staggered, under unit and time effects",
+        "a fit; the term collinear with the time effects is omitted, with a note naming it",
+    );
+    // The same on `policy` without its 14 units that never adopt: with the cohorts two years
+    // apart, a line in the relative period and its parity are both in the effects, and two
+    // terms are omitted.
+    let policy = policy();
+    let adopted: Vec<Option<i64>> = policy
+        .column("adopted")
+        .unwrap()
+        .as_ints()
+        .unwrap()
+        .collect();
+    let adopters: Vec<usize> = (0..adopted.len())
+        .filter(|&row| adopted[row].is_some())
+        .collect();
+    let fit = fit_with(
+        &policy.take_rows(&adopters),
+        "y ~ event(year, adopted)",
+        Some("unit + year"),
+        None,
+    )
+    .unwrap();
+    assert_eq!(fit.n, 460);
+    assert_eq!(fit.omitted, ["event=5", "event=6"]);
+    assert_eq!(fit.terms.len(), 11);
+    edge(
+        "policy without its never-treated units, cohorts two years apart, under unit and time effects",
+        "a fit of 11 terms; `event=5` and `event=6` omitted as collinear",
+    );
+
+    // `ref:` is not a relative period of the data, or not a whole number.
+    let out = printed(
+        &(script_panel(staggered) + "d.reg(y ~ event(year, treat, ref: 5), fe: unit + year)\n"),
+    );
+    has(
+        &out,
+        &[
+            "error[Z0507]: `ref: 5` of `event(year, treat, ref: 5)` is not a relative period of the data",
+            "the relative periods present are -3, -2, -1, 0, 1, 2",
+        ],
+    );
+    edge(
+        "`ref:` names a relative period no row is at",
+        "error Z0507, listing the relative periods present",
+    );
+    for (written, kind) in [("\"before\"", "Str"), ("-1.0", "Float")] {
+        let out = printed(
+            &(script_panel(staggered)
+                + &format!("d.reg(y ~ event(year, treat, ref: {written}), fe: unit + year)\n")),
+        );
+        has(
+            &out,
+            &[
+                &format!("error[Z0401]: `ref` of `event` must be an Int, but this is a {kind}"),
+                "usage: `event(time, treat, ref: Int = -1)`",
+            ],
+        );
+        edge(
+            &format!("`ref:` given a {kind}"),
+            "error Z0401: `ref` must be an Int",
+        );
+    }
+
+    // No treated row: `treat` missing in every row, and a frame of no rows.
+    let out = printed(
+        &(script_panel(staggered)
+            + "let e = d.add(never = treat * NA)\ne.reg(y ~ event(year, never))\n"),
+    );
+    has(
+        &out,
+        &[
+            "error[Z0401]: `event(year, never)` finds no treated row: `never` is NA wherever `year` is not",
+            "an event study needs some of each",
+        ],
+    );
+    edge(
+        "`treat` missing in every row",
+        "error Z0401: no treated row",
+    );
+    let out =
+        printed(&(script_panel(staggered) + "d.where(year > 3000).reg(y ~ event(year, treat))\n"));
+    has(
+        &out,
+        &["error[Z0401]: `event(year, treat)` finds no treated row"],
+    );
+    edge("a frame of no rows", "error Z0401: no treated row");
+
+    // `time` and `treat` of two types, and a time that is neither an Int nor a Date.
+    let out = printed(
+        &(script_panel(staggered)
+            + "let e = d.add(t = to(treat, Str))\ne.reg(y ~ event(year, t))\n"),
+    );
+    has(
+        &out,
+        &[
+            "error[Z0401]: `event` needs `time` and `treat` of one type, both Int or both Date, but `year` is an Int and `t` is a Str",
+        ],
+    );
+    edge(
+        "`time` an Int and `treat` a Str",
+        "error Z0401: the two must be of one type, both Int or both Date",
+    );
+    let out =
+        printed(&(script_panel(staggered) + "d.add(yf = year * 1.0).reg(y ~ event(yf, treat))\n"));
+    has(
+        &out,
+        &[
+            "error[Z0401]: `event` needs `time` and `treat` of one type, both Int or both Date, but `yf` is a Float and `treat` is an Int",
+        ],
+    );
+    edge(
+        "`time` a Float",
+        "error Z0401: the two must be of one type, both Int or both Date",
+    );
+
+    // Outside a formula, without `treat`, and written twice.
+    let out = printed(&(script_panel(staggered) + "event(year, treat)\n"));
+    has(
+        &out,
+        &[
+            "error[Z0401]: `event` is a term of a formula and has no value outside one",
+            "write it on the right of `~`",
+        ],
+    );
+    edge(
+        "called outside a formula",
+        "error Z0401: a term of a formula, with no value outside one",
+    );
+    let out = printed(&(script_panel(staggered) + "d.reg(y ~ event(year), fe: unit + year)\n"));
+    has(&out, &["error[Z0406]: `event` needs `treat`"]);
+    edge("`treat` left out", "error Z0406: `event` needs `treat`");
+    let out = printed(
+        &(script_panel(staggered)
+            + "d.reg(y ~ event(year, treat) + event(year, treat), fe: unit + year)\n"),
+    );
+    has(
+        &out,
+        &[
+            "note: `event=-3` is written twice and is kept once (line 2)",
+            "note: `event=2` is written twice and is kept once (line 2)",
+            "  event=0      1.0273 ",
+        ],
+    );
+    assert_eq!(out.matches("is written twice and is kept once").count(), 5);
+    edge(
+        "the term written twice in one formula",
+        "each of its columns kept once, with a note for each; the fit is that of the term written once",
+    );
+
+    // A `treat` so far from the time that their difference does not fit in an Int.
+    let far = "-9223372036854775807, -9223372036854775807, -9223372036854775807, -9223372036854775807, 2012, 2012, 2012, 2012, 2013, 2013, 2013, 2013, NA, NA, NA, NA";
+    let out = printed(&(script_panel(far) + "d.reg(y ~ event(year, treat), fe: unit + year)\n"));
+    has(
+        &out,
+        &[
+            "error[Z0211]: Int overflow in row 1: 2010 - -9223372036854775807 does not fit in 64 bits",
+        ],
+    );
+    edge(
+        "a relative period that does not fit in 64 bits",
+        "error Z0211: Int overflow, naming the row",
+    );
+
+    // The time missing in a row: the row is dropped with those the fit drops, and the fit is
+    // that of the frame without the row.
+    let without_a_time = changed(&policy, "year", |unit, year| {
+        year.filter(|&year| !(unit == 2 && year == 2011))
+    });
+    let fit = fit_with(
+        &without_a_time,
+        "y ~ event(year, adopted)",
+        Some("unit"),
+        None,
+    )
+    .unwrap();
+    assert_eq!((fit.n, fit.dropped), (599, 1));
+    let years: Vec<Option<i64>> = without_a_time
+        .column("year")
+        .unwrap()
+        .as_ints()
+        .unwrap()
+        .collect();
+    let kept: Vec<usize> = (0..years.len())
+        .filter(|&row| years[row].is_some())
+        .collect();
+    let other = fit_with(
+        &policy.take_rows(&kept),
+        "y ~ event(year, adopted)",
+        Some("unit"),
+        None,
+    )
+    .unwrap();
+    assert_eq!((other.n, other.dropped), (599, 0));
+    assert_eq!(fit.terms, other.terms);
+    for i in 0..fit.terms.len() {
+        assert!(close(fit.estimates[i], other.estimates[i], 1e-12, 1e-14));
+        assert!(close(fit.std_errors[i], other.std_errors[i], 1e-12, 1e-14));
+    }
+    edge(
+        "the time missing in one row of policy",
+        "the row is dropped with those the fit drops (N = 599); the fit is that of the frame without it",
+    );
+
+    // Units first treated outside the span of the data contribute their relative periods like
+    // any other. Before the first period, every row of theirs is a lag: periods 5 to 14, each
+    // estimated. After the last, every row is a lead: periods −20 to −11, which sum to the
+    // indicator of those units, so the unit effects take one of them.
+    let term = |period: i64| format!("event={period}");
+    let before = changed(&policy, "adopted", |unit, adopted| {
+        if unit <= 5 { Some(2005) } else { adopted }
+    });
+    let fit = fit_with(
+        &before,
+        "y ~ event(year, adopted)",
+        Some("unit + year"),
+        None,
+    )
+    .unwrap();
+    assert!(fit.omitted.is_empty(), "{:?}", fit.omitted);
+    let expected: Vec<String> = (-7..=14).filter(|&p| p != -1).map(term).collect();
+    assert_eq!(fit.terms, expected);
+    edge(
+        "five units of policy first treated before the first period of the data",
+        "a fit; their rows give the relative periods up to 14, each with its term",
+    );
+    let after = changed(&policy, "adopted", |unit, adopted| {
+        if unit <= 5 { Some(2030) } else { adopted }
+    });
+    let fit = fit_with(
+        &after,
+        "y ~ event(year, adopted)",
+        Some("unit + year"),
+        None,
+    )
+    .unwrap();
+    assert_eq!(fit.omitted, ["event=-11"]);
+    let expected: Vec<String> = (-20..=-12)
+        .chain(-7..=6)
+        .filter(|&p| p != -1)
+        .map(term)
+        .collect();
+    assert_eq!(fit.terms, expected);
+    edge(
+        "five units of policy first treated after the last period of the data",
+        "a fit; their rows give the leads −20 to −11, of which `event=-11` is omitted as collinear with the unit effects",
+    );
 }
 
 /// A generated staggered panel: `units` units over `periods` periods, a share never treated, the

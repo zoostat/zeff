@@ -933,5 +933,822 @@
     ]
    }
   }
+ },
+ "other_data": {
+  "wages_large": {
+   "file": "tests/datasets/wages_large.csv",
+   "cases": {
+    "logit": {
+     "formula": "female ~ wage + educ + hours",
+     "link": "logit",
+     "se": "classical",
+     "cluster": "",
+     "weights": "",
+     "weight_type": "sampling",
+     "type": "ame",
+     "at": [],
+     "vars": [
+      "wage",
+      "educ",
+      "hours"
+     ],
+     "nobs": 1139,
+     "rows": [
+      {
+       "term": "wage",
+       "contrast": "dy/dx",
+       "estimate": "-0.0001878590699783701",
+       "std_error": "0.0012503827341026285",
+       "z_value": "-0.15024125402146754",
+       "p_value": "0.88057427925539689",
+       "ci_lower": "-0.0026385641957102439",
+       "ci_upper": "0.0022628460557535036"
+      },
+      {
+       "term": "educ",
+       "contrast": "dy/dx",
+       "estimate": "-0.0019725485093439071",
+       "std_error": "0.003843339181325291",
+       "z_value": "-0.51323820674700826",
+       "p_value": "0.60778470298364917",
+       "ci_lower": "-0.0095053548851131309",
+       "ci_upper": "0.0055602578664253176"
+      },
+      {
+       "term": "hours",
+       "contrast": "dy/dx",
+       "estimate": "0.00077538185858529033",
+       "std_error": "0.0012504667907652488",
+       "z_value": "0.62007393104040731",
+       "p_value": "0.53520911422812012",
+       "ci_lower": "-0.0016754880151779801",
+       "ci_upper": "0.003226251732348561"
+      }
+     ]
+    },
+    "probit_robust": {
+     "formula": "female ~ wage + educ + log(hours) + category(region)",
+     "link": "probit",
+     "se": "HC1",
+     "cluster": "",
+     "weights": "",
+     "weight_type": "sampling",
+     "type": "ame",
+     "at": [],
+     "vars": [
+      "region",
+      "wage",
+      "hours"
+     ],
+     "nobs": 1139,
+     "rows": [
+      {
+       "term": "region=São Paulo",
+       "contrast": "São Paulo − Québec",
+       "estimate": "0.011263153018016635",
+       "std_error": "0.048518127150115442",
+       "z_value": "0.23214319429866606",
+       "p_value": "0.81642679688806985",
+       "ci_lower": "-0.083830628793544582",
+       "ci_upper": "0.10635693482957784"
+      },
+      {
+       "term": "region=Zürich",
+       "contrast": "Zürich − Québec",
+       "estimate": "0.097882579536349976",
+       "std_error": "0.048421612738730621",
+       "z_value": "2.0214646724902945",
+       "p_value": "0.043231685807484065",
+       "ci_lower": "0.0029779624950921069",
+       "ci_upper": "0.19278719657760784"
+      },
+      {
+       "term": "region=Łódź",
+       "contrast": "Łódź − Québec",
+       "estimate": "0.028749713585025517",
+       "std_error": "0.047725705873083779",
+       "z_value": "0.60239472751810486",
+       "p_value": "0.54691141879230198",
+       "ci_lower": "-0.064790951062970392",
+       "ci_upper": "0.12229037823302144"
+      },
+      {
+       "term": "region=東京",
+       "contrast": "東京 − Québec",
+       "estimate": "0.043422647457812324",
+       "std_error": "0.049212887674852566",
+       "z_value": "0.88234301032493545",
+       "p_value": "0.37759134417482215",
+       "ci_lower": "-0.053032839960113792",
+       "ci_upper": "0.13987813487573844"
+      },
+      {
+       "term": "wage",
+       "contrast": "dy/dx",
+       "estimate": "-0.0003062839910335892",
+       "std_error": "0.0012505480840301257",
+       "z_value": "-0.24491980352049447",
+       "p_value": "0.80651852760815612",
+       "ci_lower": "-0.0027573131966682038",
+       "ci_upper": "0.0021447452146010257"
+      },
+      {
+       "term": "hours",
+       "contrast": "dy/dx",
+       "estimate": "0.00077456009359333456",
+       "std_error": "0.0012974249925955912",
+       "z_value": "0.59699797523074682",
+       "p_value": "0.55050873243913068",
+       "ci_lower": "-0.0017683461645361695",
+       "ci_upper": "0.0033174663517228386"
+      }
+     ]
+    },
+    "logit_cluster": {
+     "formula": "female ~ wage + educ + wage:educ + hours",
+     "link": "logit",
+     "se": "cluster",
+     "cluster": "region",
+     "weights": "",
+     "weight_type": "sampling",
+     "type": "ame",
+     "at": [],
+     "vars": [
+      "wage",
+      "educ",
+      "hours"
+     ],
+     "nobs": 1139,
+     "rows": [
+      {
+       "term": "wage",
+       "contrast": "dy/dx",
+       "estimate": "-9.0693418726772501e-05",
+       "std_error": "0.0010698686941780894",
+       "z_value": "-0.084770607103749646",
+       "p_value": "0.93244376153777964",
+       "ci_lower": "-0.0021875975275027246",
+       "ci_upper": "0.0020062106900491793"
+      },
+      {
+       "term": "educ",
+       "contrast": "dy/dx",
+       "estimate": "-0.0019982118085759767",
+       "std_error": "0.0019216083649320486",
+       "z_value": "-1.0398642330257741",
+       "p_value": "0.29840298163801865",
+       "ci_lower": "-0.0057644949962336912",
+       "ci_upper": "0.0017680713790817382"
+      },
+      {
+       "term": "hours",
+       "contrast": "dy/dx",
+       "estimate": "0.00077780542284866159",
+       "std_error": "0.001059586300744188",
+       "z_value": "0.73406519346501475",
+       "p_value": "0.46290900572403976",
+       "ci_lower": "-0.0012989455651219726",
+       "ci_upper": "0.0028545564108192955"
+      }
+     ]
+    },
+    "logit_at": {
+     "formula": "female ~ wage + educ + log(hours) + category(region)",
+     "link": "logit",
+     "se": "HC1",
+     "cluster": "",
+     "weights": "",
+     "weight_type": "sampling",
+     "type": "ame",
+     "at": {
+      "wage": "20",
+      "region": "Zürich"
+     },
+     "vars": [
+      "educ",
+      "hours"
+     ],
+     "nobs": 1139,
+     "rows": [
+      {
+       "term": "educ",
+       "contrast": "dy/dx",
+       "estimate": "-0.0014413220613126764",
+       "std_error": "0.0038471845051998806",
+       "z_value": "-0.37464334225836471",
+       "p_value": "0.70792573438385908",
+       "ci_lower": "-0.0089816651333849886",
+       "ci_upper": "0.0060990210107596358"
+      },
+      {
+       "term": "hours",
+       "contrast": "dy/dx",
+       "estimate": "0.0007747435188718276",
+       "std_error": "0.0012980370002764678",
+       "z_value": "0.59685780814169065",
+       "p_value": "0.55060231858863129",
+       "ci_lower": "-0.0017693622522704567",
+       "ci_upper": "0.0033188492900141117"
+      }
+     ]
+    },
+    "logit_mem": {
+     "formula": "female ~ wage + educ + log(hours) + category(region)",
+     "link": "logit",
+     "se": "classical",
+     "cluster": "",
+     "weights": "",
+     "weight_type": "sampling",
+     "type": "mem",
+     "at": [],
+     "vars": [
+      "wage",
+      "hours",
+      "region"
+     ],
+     "nobs": 1139,
+     "rows": [
+      {
+       "term": "wage",
+       "contrast": "dy/dx",
+       "estimate": "-0.00030573458325121062",
+       "std_error": "0.0012553027809193409",
+       "z_value": "-0.24355445387231681",
+       "p_value": "0.80757590664046552",
+       "ci_lower": "-0.0027660828235460916",
+       "ci_upper": "0.0021546136570436704"
+      },
+      {
+       "term": "hours",
+       "contrast": "dy/dx",
+       "estimate": "0.00070479748243325194",
+       "std_error": "0.0011755928044158612",
+       "z_value": "0.59952517554193252",
+       "p_value": "0.54882272695244516",
+       "ci_lower": "-0.0015993220747062753",
+       "ci_upper": "0.0030089170395727789"
+      },
+      {
+       "term": "region=São Paulo",
+       "contrast": "São Paulo − Québec",
+       "estimate": "0.011236103844481871",
+       "std_error": "0.048378606978756587",
+       "z_value": "0.23225356301424158",
+       "p_value": "0.81634107764642971",
+       "ci_lower": "-0.08358422345609913",
+       "ci_upper": "0.10605643114506287"
+      },
+      {
+       "term": "region=Zürich",
+       "contrast": "Zürich − Québec",
+       "estimate": "0.097931276503835096",
+       "std_error": "0.048280376160469152",
+       "z_value": "2.0283867751639213",
+       "p_value": "0.042520788773603262",
+       "ci_lower": "0.0033034780692693805",
+       "ci_upper": "0.1925590749384008"
+      },
+      {
+       "term": "region=Łódź",
+       "contrast": "Łódź − Québec",
+       "estimate": "0.028789466408005226",
+       "std_error": "0.047636612662118195",
+       "z_value": "0.60435586829412236",
+       "p_value": "0.54560706987426744",
+       "ci_lower": "-0.064576578755231109",
+       "ci_upper": "0.12215551157124156"
+      },
+      {
+       "term": "region=東京",
+       "contrast": "東京 − Québec",
+       "estimate": "0.04345336305741937",
+       "std_error": "0.049118008153812648",
+       "z_value": "0.88467274408492935",
+       "p_value": "0.37633316005321771",
+       "ci_lower": "-0.052816163916398096",
+       "ci_upper": "0.13972289003123683"
+      }
+     ]
+    },
+    "prediction": {
+     "formula": "female ~ wage + educ + log(hours) + category(region)",
+     "link": "logit",
+     "se": "classical",
+     "cluster": "",
+     "weights": "",
+     "weight_type": "sampling",
+     "type": "ame",
+     "at": [],
+     "vars": [],
+     "nobs": 1139,
+     "rows": [
+      {
+       "term": "prediction",
+       "contrast": "",
+       "estimate": "0.48375768217734844",
+       "std_error": "0.014768700244005839",
+       "z_value": "32.755603010745027",
+       "p_value": "2.5267586227537438e-235",
+       "ci_lower": "0.45481156160062908",
+       "ci_upper": "0.51270380275406779"
+      }
+     ]
+    },
+    "prediction_at": {
+     "formula": "female ~ wage + educ + log(hours) + category(region)",
+     "link": "probit",
+     "se": "HC1",
+     "cluster": "",
+     "weights": "",
+     "weight_type": "sampling",
+     "type": "ame",
+     "at": {
+      "hours": "40",
+      "region": "Łódź"
+     },
+     "vars": [],
+     "nobs": 1139,
+     "rows": [
+      {
+       "term": "prediction",
+       "contrast": "",
+       "estimate": "0.47660810941940102",
+       "std_error": "0.031873671082662022",
+       "z_value": "14.953034690712373",
+       "p_value": "1.48810325723306e-50",
+       "ci_lower": "0.41413686204230771",
+       "ci_upper": "0.53907935679649432"
+      }
+     ]
+    },
+    "logit_sampling": {
+     "formula": "female ~ wage + educ + category(region)",
+     "link": "logit",
+     "se": "HC1",
+     "cluster": "",
+     "weights": "hours",
+     "weight_type": "sampling",
+     "type": "ame",
+     "at": [],
+     "vars": [
+      "educ",
+      "region"
+     ],
+     "nobs": 1139,
+     "rows": [
+      {
+       "term": "educ",
+       "contrast": "dy/dx",
+       "estimate": "-0.00099316052157358628",
+       "std_error": "0.0040236022454538285",
+       "z_value": "-0.24683367315835816",
+       "p_value": "0.80503694921751157",
+       "ci_lower": "-0.0088792760107775787",
+       "ci_upper": "0.0068929549676304061"
+      },
+      {
+       "term": "region=São Paulo",
+       "contrast": "São Paulo − Québec",
+       "estimate": "0.0054010377398751802",
+       "std_error": "0.050422303441384007",
+       "z_value": "0.1071160453062977",
+       "p_value": "0.91469691809083942",
+       "ci_lower": "-0.093424861022787464",
+       "ci_upper": "0.10422693650253784"
+      },
+      {
+       "term": "region=Zürich",
+       "contrast": "Zürich − Québec",
+       "estimate": "0.10072720774703643",
+       "std_error": "0.050358229346798615",
+       "z_value": "2.0002134517749854",
+       "p_value": "0.04547721988039867",
+       "ci_lower": "0.0020268919021031728",
+       "ci_upper": "0.19942752359196969"
+      },
+      {
+       "term": "region=Łódź",
+       "contrast": "Łódź − Québec",
+       "estimate": "0.038784224731094011",
+       "std_error": "0.049785093006347605",
+       "z_value": "0.77903288693563388",
+       "p_value": "0.43596034232239894",
+       "ci_lower": "-0.058792764528324187",
+       "ci_upper": "0.13636121399051221"
+      },
+      {
+       "term": "region=東京",
+       "contrast": "東京 − Québec",
+       "estimate": "0.059635723900443326",
+       "std_error": "0.051189376667038822",
+       "z_value": "1.1650019551584647",
+       "p_value": "0.24401820142404951",
+       "ci_lower": "-0.040693610758007724",
+       "ci_upper": "0.15996505855889437"
+      }
+     ]
+    },
+    "logit_frequency": {
+     "formula": "female ~ wage + hours + category(region)",
+     "link": "logit",
+     "se": "classical",
+     "cluster": "",
+     "weights": "educ",
+     "weight_type": "frequency",
+     "type": "ame",
+     "at": [],
+     "vars": [
+      "wage",
+      "hours"
+     ],
+     "nobs": 16038,
+     "rows": [
+      {
+       "term": "wage",
+       "contrast": "dy/dx",
+       "estimate": "-1.1131776736531712e-05",
+       "std_error": "0.00033714342622940185",
+       "z_value": "-0.03301792611242356",
+       "p_value": "0.97366029246428287",
+       "ci_lower": "-0.00067192074977059566",
+       "ci_upper": "0.00064965719629753226"
+      },
+      {
+       "term": "hours",
+       "contrast": "dy/dx",
+       "estimate": "0.00088256332308835528",
+       "std_error": "0.00033364641342046973",
+       "z_value": "2.6452054857731273",
+       "p_value": "0.0081641322220815139",
+       "ci_lower": "0.00022862836921327349",
+       "ci_upper": "0.0015364982769634371"
+      }
+     ]
+    }
+   }
+  },
+  "mroz": {
+   "file": "tests/reference/data/mroz.csv",
+   "cases": {
+    "logit": {
+     "formula": "inlf ~ nwifeinc + educ + exper + exper^2 + age + kidslt6 + kidsge6",
+     "link": "logit",
+     "se": "classical",
+     "cluster": "",
+     "weights": "",
+     "weight_type": "sampling",
+     "type": "ame",
+     "at": [],
+     "vars": [
+      "nwifeinc",
+      "educ",
+      "exper",
+      "age",
+      "kidslt6",
+      "kidsge6"
+     ],
+     "nobs": 753,
+     "rows": [
+      {
+       "term": "nwifeinc",
+       "contrast": "dy/dx",
+       "estimate": "-0.0038118134533753479",
+       "std_error": "0.0014823898062975567",
+       "z_value": "-2.5713975077147904",
+       "p_value": "0.010128899164693197",
+       "ci_lower": "-0.0067172440847678653",
+       "ci_upper": "-0.00090638282198283061"
+      },
+      {
+       "term": "educ",
+       "contrast": "dy/dx",
+       "estimate": "0.03949652381772073",
+       "std_error": "0.0072946968891986121",
+       "z_value": "5.4144160364228346",
+       "p_value": "6.1489048064244674e-08",
+       "ci_lower": "0.025199180636755088",
+       "ci_upper": "0.053793866998686372"
+      },
+      {
+       "term": "exper",
+       "contrast": "dy/dx",
+       "estimate": "0.025425449217281335",
+       "std_error": "0.0022364476004184696",
+       "z_value": "11.368676472689943",
+       "p_value": "5.9888791655465564e-30",
+       "ci_lower": "0.021042092467150109",
+       "ci_upper": "0.029808805967412561"
+      },
+      {
+       "term": "age",
+       "contrast": "dy/dx",
+       "estimate": "-0.015719360645141896",
+       "std_error": "0.0023807587960927457",
+       "z_value": "-6.6026683051387653",
+       "p_value": "4.038224005146334e-11",
+       "ci_lower": "-0.020385562141360614",
+       "ci_upper": "-0.011053159148923179"
+      },
+      {
+       "term": "kidslt6",
+       "contrast": "dy/dx",
+       "estimate": "-0.25775365518703669",
+       "std_error": "0.031941621463055625",
+       "z_value": "-8.0695231920258088",
+       "p_value": "7.0573228003359878e-16",
+       "ci_lower": "-0.32035808286243728",
+       "ci_upper": "-0.1951492275116361"
+      },
+      {
+       "term": "kidsge6",
+       "contrast": "dy/dx",
+       "estimate": "0.010734818590175995",
+       "std_error": "0.013333033514376881",
+       "z_value": "0.80512949874465889",
+       "p_value": "0.42074495474969492",
+       "ci_lower": "-0.015397446902668189",
+       "ci_upper": "0.036867084083020182"
+      }
+     ]
+    },
+    "probit_robust": {
+     "formula": "inlf ~ nwifeinc + educ + exper + exper^2 + age + kidslt6 + kidsge6",
+     "link": "probit",
+     "se": "HC1",
+     "cluster": "",
+     "weights": "",
+     "weight_type": "sampling",
+     "type": "ame",
+     "at": [],
+     "vars": [
+      "nwifeinc",
+      "educ",
+      "exper",
+      "age",
+      "kidslt6",
+      "kidsge6"
+     ],
+     "nobs": 753,
+     "rows": [
+      {
+       "term": "nwifeinc",
+       "contrast": "dy/dx",
+       "estimate": "-0.0036162007096307894",
+       "std_error": "0.0016496681699058006",
+       "z_value": "-2.1920776405822764",
+       "p_value": "0.028373900944719907",
+       "ci_lower": "-0.0068494909090882601",
+       "ci_upper": "-0.00038291051017331872"
+      },
+      {
+       "term": "educ",
+       "contrast": "dy/dx",
+       "estimate": "0.039370264616985735",
+       "std_error": "0.007547039450679506",
+       "z_value": "5.2166501678271988",
+       "p_value": "1.8218788133250623e-07",
+       "ci_lower": "0.024578339103750957",
+       "ci_upper": "0.054162190130220514"
+      },
+      {
+       "term": "exper",
+       "contrast": "dy/dx",
+       "estimate": "0.025582524514156112",
+       "std_error": "0.0022765025939846637",
+       "z_value": "11.23764347194434",
+       "p_value": "2.6639876507163632e-29",
+       "ci_lower": "0.021120661419234164",
+       "ci_upper": "0.030044387609078061"
+      },
+      {
+       "term": "age",
+       "contrast": "dy/dx",
+       "estimate": "-0.015895710051442101",
+       "std_error": "0.0023616568069455882",
+       "z_value": "-6.7307451297297378",
+       "p_value": "1.6879641445350643e-11",
+       "ci_lower": "-0.020524472336899316",
+       "ci_upper": "-0.011266947765984886"
+      },
+      {
+       "term": "kidslt6",
+       "contrast": "dy/dx",
+       "estimate": "-0.26115421853578002",
+       "std_error": "0.031952680369366597",
+       "z_value": "-8.1731552882853471",
+       "p_value": "3.0042688793249018e-16",
+       "ci_lower": "-0.32378032126925854",
+       "ci_upper": "-0.19852811580230151"
+      },
+      {
+       "term": "kidsge6",
+       "contrast": "dy/dx",
+       "estimate": "0.010828674082993919",
+       "std_error": "0.014042120160800472",
+       "z_value": "0.77115663154791214",
+       "p_value": "0.44061409656959805",
+       "ci_lower": "-0.01669337569875879",
+       "ci_upper": "0.038350723864746625"
+      }
+     ]
+    },
+    "logit_mem": {
+     "formula": "inlf ~ nwifeinc + educ + exper + exper^2 + age + kidslt6 + kidsge6",
+     "link": "logit",
+     "se": "classical",
+     "cluster": "",
+     "weights": "",
+     "weight_type": "sampling",
+     "type": "mem",
+     "at": [],
+     "vars": [
+      "nwifeinc",
+      "educ",
+      "exper",
+      "age",
+      "kidslt6",
+      "kidsge6"
+     ],
+     "nobs": 753,
+     "rows": [
+      {
+       "term": "nwifeinc",
+       "contrast": "dy/dx",
+       "estimate": "-0.0049664037434020321",
+       "std_error": "0.0019585335140386603",
+       "z_value": "-2.5357767471442911",
+       "p_value": "0.011219823670235505",
+       "ci_lower": "-0.0088050588934324783",
+       "ci_upper": "-0.0011277485933715867"
+      },
+      {
+       "term": "educ",
+       "contrast": "dy/dx",
+       "estimate": "0.051459937937414157",
+       "std_error": "0.010187835913939998",
+       "z_value": "5.0511157003423675",
+       "p_value": "4.3923690253358596e-07",
+       "ci_lower": "0.031492146465688063",
+       "ci_upper": "0.071427729409140245"
+      },
+      {
+       "term": "exper",
+       "contrast": "dy/dx",
+       "estimate": "0.03229663986540092",
+       "std_error": "0.0033005201039774134",
+       "z_value": "9.7853183280055358",
+       "p_value": "1.3018497739625647e-22",
+       "ci_lower": "0.025827739331354797",
+       "ci_upper": "0.038765540399447039"
+      },
+      {
+       "term": "age",
+       "contrast": "dy/dx",
+       "estimate": "-0.020480721973104354",
+       "std_error": "0.0034374023375644196",
+       "z_value": "-5.958197488053151",
+       "p_value": "2.5503521018760525e-09",
+       "ci_lower": "-0.02721790675510441",
+       "ci_upper": "-0.013743537191104301"
+      },
+      {
+       "term": "kidslt6",
+       "contrast": "dy/dx",
+       "estimate": "-0.33582669604750037",
+       "std_error": "0.048019181034940794",
+       "z_value": "-6.9935948262661665",
+       "p_value": "2.6793061963614454e-12",
+       "ci_lower": "-0.42994256144309306",
+       "ci_upper": "-0.24171083065190765"
+      },
+      {
+       "term": "kidsge6",
+       "contrast": "dy/dx",
+       "estimate": "0.01398637259747927",
+       "std_error": "0.01740413948406477",
+       "z_value": "0.80362333399391517",
+       "p_value": "0.4216145428946918",
+       "ci_lower": "-0.020125113973199181",
+       "ci_upper": "0.048097859168157724"
+      }
+     ]
+    },
+    "probit_at": {
+     "formula": "inlf ~ nwifeinc + educ + exper + exper^2 + age + kidslt6 + kidsge6",
+     "link": "probit",
+     "se": "HC3",
+     "cluster": "",
+     "weights": "",
+     "weight_type": "sampling",
+     "type": "ame",
+     "at": {
+      "kidslt6": "1",
+      "age": "30"
+     },
+     "vars": [
+      "educ",
+      "exper"
+     ],
+     "nobs": 753,
+     "rows": [
+      {
+       "term": "educ",
+       "contrast": "dy/dx",
+       "estimate": "0.042163098921013366",
+       "std_error": "0.0083060622476472615",
+       "z_value": "5.0761838358430671",
+       "p_value": "3.8509072743993891e-07",
+       "ci_lower": "0.025883516062276929",
+       "ci_upper": "0.058442681779749803"
+      },
+      {
+       "term": "exper",
+       "contrast": "dy/dx",
+       "estimate": "0.027970593725202414",
+       "std_error": "0.0024465364182644361",
+       "z_value": "11.432731397901957",
+       "p_value": "2.8693852971572916e-30",
+       "ci_lower": "0.023175470458538499",
+       "ci_upper": "0.032765716991866325"
+      }
+     ]
+    },
+    "prediction": {
+     "formula": "inlf ~ nwifeinc + educ + exper + exper^2 + age + kidslt6 + kidsge6",
+     "link": "logit",
+     "se": "classical",
+     "cluster": "",
+     "weights": "",
+     "weight_type": "sampling",
+     "type": "ame",
+     "at": [],
+     "vars": [],
+     "nobs": 753,
+     "rows": [
+      {
+       "term": "prediction",
+       "contrast": "",
+       "estimate": "0.56839309428950779",
+       "std_error": "0.015399920421813023",
+       "z_value": "36.908833209580393",
+       "p_value": "3.3347518793473749e-298",
+       "ci_lower": "0.53820980489797143",
+       "ci_upper": "0.59857638368104416"
+      }
+     ]
+    },
+    "grid_prediction": {
+     "formula": "inlf ~ nwifeinc + educ + exper + exper^2 + age + kidslt6 + kidsge6",
+     "link": "probit",
+     "se": "classical",
+     "cluster": "",
+     "weights": "",
+     "weight_type": "sampling",
+     "type": "ame",
+     "at": [],
+     "vars": [],
+     "nobs": 753,
+     "rows": [
+      {
+       "term": "prediction @ kidslt6=0",
+       "contrast": "",
+       "estimate": "0.63567685926891238",
+       "std_error": "0.017122410370264272",
+       "z_value": "37.125430679600115",
+       "p_value": "1.0925273111158599e-301",
+       "ci_lower": "0.60211755161467928",
+       "ci_upper": "0.66923616692314547"
+      },
+      {
+       "term": "prediction @ kidslt6=1",
+       "contrast": "",
+       "estimate": "0.36373119454292202",
+       "std_error": "0.030815191790061782",
+       "z_value": "11.803632345401436",
+       "p_value": "3.7381957072370229e-32",
+       "ci_lower": "0.30333452845770659",
+       "ci_upper": "0.42412786062813745"
+      },
+      {
+       "term": "prediction @ kidslt6=2",
+       "contrast": "",
+       "estimate": "0.1440803452782278",
+       "std_error": "0.03919825934639367",
+       "z_value": "3.675682228769261",
+       "p_value": "0.00023721464444582125",
+       "ci_lower": "0.067253168702635674",
+       "ci_upper": "0.22090752185381993"
+      }
+     ],
+     "grid": {
+      "kidslt6": [
+       "0",
+       "1",
+       "2"
+      ]
+     }
+    }
+   }
+  }
  }
 }

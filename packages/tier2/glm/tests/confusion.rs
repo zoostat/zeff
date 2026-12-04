@@ -2,10 +2,13 @@
 //! classification table of a binary fit against R on the cases of
 //! `tests/reference/r/confusion.json` (the four cells counted in base R, with the shares made
 //! of them), and the printed forms and every refusal through the engine.
+//!
+//! From release 0.10.0, step 46b2, the comparison is on three datasets: the shipped wages, and
+//! under `other_data` in the same file `wages_large` and Mroz's labour-force data.
 
 use serde_json::Value as Json;
 use std::rc::Rc;
-use zeff_columns::Table;
+use zeff_columns::{Column, Table};
 use zeff_core::runtime::{Args, CallContext, Fail, Files, Randomness};
 use zeff_core::value::{Fit, Frame, TestResult, Value};
 use zeff_diagnostics::{Diagnostic, Source, Sources, Span};
@@ -115,17 +118,57 @@ fn cell(text: &str) -> f64 {
     text.replace(',', "").parse().unwrap()
 }
 
-/// The rows of `table` whose `year` is at most, or after, 2017.
-fn by_year(table: &Table, later: bool) -> Table {
-    let years: Vec<Option<i64>> = table
-        .column("year")
+/// The rows of `table` a case of new rows is fitted to, or, with `later`, those its table is
+/// counted on: parted by the variable the case names in `split`, at the largest value the fit
+/// sees, and by `year` at 2017 where the case names none, as the cases on the shipped wages do.
+fn parted(table: &Table, case: &Json, later: bool) -> Table {
+    let (variable, up_to) = match case.get("split") {
+        Some(split) => (text(&split["var"]), split["up_to"].as_i64().unwrap()),
+        None => ("year", 2017),
+    };
+    let values: Vec<Option<i64>> = table
+        .column(variable)
         .and_then(|column| column.as_ints())
-        .expect("the year, a whole number")
+        .expect("the variable that parts the rows, a whole number")
         .collect();
-    let rows: Vec<usize> = (0..years.len())
-        .filter(|&row| years[row].is_some_and(|year| (year > 2017) == later))
+    let rows: Vec<usize> = (0..values.len())
+        .filter(|&row| values[row].is_some_and(|value| (value > up_to) == later))
         .collect();
     table.take_rows(&rows)
+}
+
+/// A file of the repository as a table (release 0.10.0, step 46b2), each variable of
+/// the type its values have, as the engine guesses them: whole numbers, numbers, `true` and
+/// `false`, or text; an empty field and `NA` are missing. The files read here quote no field.
+fn file_table(path: &str) -> Table {
+    let path = root().join(path);
+    let content =
+        std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+    let mut lines = content.lines();
+    let names: Vec<&str> = lines.next().expect("a header").split(',').collect();
+    let mut fields: Vec<Vec<Option<&str>>> = vec![Vec::new(); names.len()];
+    for line in lines {
+        let mut parts = line.split(',');
+        for slot in &mut fields {
+            let field = parts.next().expect("a field for every variable");
+            slot.push((!field.is_empty() && field != "NA").then_some(field));
+        }
+        assert!(parts.next().is_none(), "a field too many in `{line}`");
+    }
+    let columns = names.iter().zip(fields).map(|(name, values)| {
+        let every = |test: fn(&str) -> bool| values.iter().flatten().all(|value| test(value));
+        let column = if every(|value| value.parse::<i64>().is_ok()) {
+            Column::ints(values.iter().map(|v| v.map(|v| v.parse().unwrap())))
+        } else if every(|value| value.parse::<f64>().is_ok()) {
+            Column::floats(values.iter().map(|v| v.map(|v| v.parse().unwrap()))).0
+        } else if every(|value| value == "true" || value == "false") {
+            Column::bools(values.iter().map(|v| v.map(|v| v == "true")))
+        } else {
+            Column::strs(values.iter().copied())
+        };
+        ((*name).to_string(), column)
+    });
+    Table::new(columns.collect()).expect("columns of one length")
 }
 
 #[test]
@@ -135,23 +178,40 @@ fn the_table_and_its_shares_agree_with_r() {
     let wages = zeff_datasets::table("wages").expect("the shipped wages");
     let cases = reference["cases"].as_object().unwrap();
     assert_eq!(cases.len(), 7);
-    // Every case of the file is on the shipped wages; the case of new rows is fitted to its
+    // Every case of `cases` is on the shipped wages; the case of new rows is fitted to its
     // years up to 2017 and counted on the later ones.
-    let record = zeff_validation::check("confusion", REFERENCE, "wages");
+    compared("wages", &wages, cases);
+    // Two more datasets (release 0.10.0, step 46b2), each read from the file R read:
+    // `wages_large`, whose fitted probabilities all stand near the share of ones and whose
+    // hours are missing in 61 rows, and Mroz's labour-force data.
+    let others = reference["other_data"].as_object().unwrap();
+    let names: Vec<&str> = others.keys().map(String::as_str).collect();
+    assert_eq!(names, ["mroz", "wages_large"]);
+    for (name, other) in others {
+        let cases = other["cases"].as_object().unwrap();
+        assert!(cases.len() >= 4, "{name}: {} cases", cases.len());
+        compared(name, &file_table(text(&other["file"])), cases);
+    }
+}
+
+/// The cases of one dataset compared with R and entered in the validation record under its
+/// name: the rows counted, the five shares and the four cells.
+fn compared(dataset: &str, data: &Table, cases: &serde_json::Map<String, Json>) {
+    let record = zeff_validation::check("confusion", REFERENCE, dataset);
     for (key, case) in cases {
         let weights = text(&case["weights"]);
         let weights = (!weights.is_empty()).then(|| (weights, text(&case["weight_type"])));
         let cutoff = number(&case["cutoff"]);
         let result = if case["new_rows"].as_bool().unwrap() {
             let fitted = fit(
-                &by_year(&wages, false),
+                &parted(data, case, false),
                 text(&case["formula"]),
                 text(&case["link"]),
                 weights,
             );
-            confusion_of(&fitted, Some(&by_year(&wages, true)), cutoff)
+            confusion_of(&fitted, Some(&parted(data, case, true)), cutoff)
         } else {
-            let fitted = fit(&wages, text(&case["formula"]), text(&case["link"]), weights);
+            let fitted = fit(data, text(&case["formula"]), text(&case["link"]), weights);
             confusion_of(&fitted, None, cutoff)
         };
         record.same(
@@ -183,7 +243,7 @@ fn the_table_and_its_shares_agree_with_r() {
                     record.close(&format!("{key}: {name}"), ours, f64::NAN, 0.0, 1e-12);
                     zeff_validation::check("confusion", REFERENCE, "edge cases").edge(
                         &format!(
-                            "{} on wages at a cutoff of {cutoff}: a share of no row",
+                            "{} on {dataset} at a cutoff of {cutoff}: a share of no row",
                             text(&case["formula"])
                         ),
                         &format!("the {name} is NA, as in R"),
@@ -223,11 +283,26 @@ fn the_table_and_its_shares_agree_with_r() {
                 // Left out of the validation record: the cells are read as printed, in whole
                 // numbers, so the difference would measure the rounding of the print and not
                 // the engine. The shares above are made of the unrounded cells.
+                //
+                // On the shipped wages the shares of the printed cells stand within 1e-5 of
+                // R's. That figure is of a dataset of some 18,000 rows: a printed cell is
+                // within half a row of the unrounded one, which is 4e-4 of a dataset of 1,139.
+                // So on every dataset (release 0.10.0, step 46b2) the printed cell is held
+                // within half a row of R's cell brought to Zeff's total, the rows used, and on
+                // the shipped wages the shares are held as they always were.
+                if dataset == "wages" {
+                    assert!(
+                        (o / sum_ours - t / sum_theirs).abs() <= 1e-5,
+                        "{key}: a cell's share {} against R's {}",
+                        o / sum_ours,
+                        t / sum_theirs
+                    );
+                }
+                let brought = t * result.n as f64 / sum_theirs;
                 assert!(
-                    (o / sum_ours - t / sum_theirs).abs() <= 1e-5,
-                    "{key}: a cell's share {} against R's {}",
-                    o / sum_ours,
-                    t / sum_theirs
+                    (o - brought).abs() <= 0.5 + 1e-9,
+                    "{key} on {dataset}: the cell {cell} is printed {o}, and R's is {brought} of {} rows",
+                    result.n
                 );
             } else {
                 record.same(&format!("{key}: the cell {cell}"), o, t);

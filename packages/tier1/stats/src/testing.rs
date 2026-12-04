@@ -206,6 +206,15 @@ pub fn weights(
             )
             .primary(span, "a frequency weight counts rows")
             .help("a weight with fractions is an analytic or a sampling weight: `weight_type: analytic`"),
+            WeightError::Uncountable { total } => Diagnostic::error(
+                "Z0401",
+                format!(
+                    "`{var}` holds frequency weights that sum to {}, more observations than can be counted exactly (above 9,007,199,254,740,992)",
+                    zeff_core::display::format_float(total)
+                ),
+            )
+            .primary(span, "more observations than a count can hold")
+            .help("frequency weights count the observations each row stands for; check that `weights:` names the count and not a measurement"),
         };
         fail(diagnostic.in_file(ctx.script))
     })
@@ -473,6 +482,43 @@ impl Sample {
     pub fn variance(&self) -> f64 {
         weighted_variance(&self.values, &self.weights, self.kind).unwrap_or(f64::NAN)
     }
+}
+
+/// The most rows a rank test repeats under frequency weights. A test of ranks sorts the
+/// observations themselves, so a row of weight `w` is written out `w` times, some 32 bytes
+/// each: ten million are 320 megabytes, which every target has, the browser among them.
+pub const MOST_REPEATED_ROWS: f64 = 10_000_000.0;
+
+/// Refuse frequency weights that stand for more rows than a rank test can write out (Z0401).
+/// (Until release 0.10.0, step 46h, the rows were written out whatever their number: three
+/// hundred million took ten gigabytes, and more ended the run without a word.)
+pub fn few_enough_to_repeat(
+    ctx: &CallContext<'_>,
+    weights: Option<&TestWeights>,
+    slot: usize,
+    name: &str,
+) -> Result<(), Fail> {
+    let Some(w) = weights else {
+        return Ok(());
+    };
+    let total = w.total();
+    if total <= MOST_REPEATED_ROWS {
+        return Ok(());
+    }
+    Err(fail(
+        Diagnostic::error(
+            "Z0401",
+            format!(
+                "`{name}` ranks every observation, and the frequency weights in `{}` stand for {} of them, more than the 10,000,000 it takes",
+                w.name(),
+                // Within the largest exact count, or the weights would have been refused.
+                count(total as u64)
+            ),
+        )
+        .in_file(ctx.script)
+        .primary(ctx.span_of(slot), "too many observations to rank")
+        .help("a test of means takes counts of any size (`t_test`, `anova`); or rank a sample of the rows"),
+    ))
 }
 
 /// The values of `column` in `rows`, each repeated by its frequency weight.

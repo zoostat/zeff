@@ -24,8 +24,12 @@ impl WeightType {
     }
 }
 
+/// The largest count of observations held exactly: 2^53. Beyond it whole numbers a step apart
+/// are one Float, so a total of frequency weights would be approximate.
+pub const LARGEST_COUNT: f64 = 9_007_199_254_740_992.0;
+
 /// Why a column cannot be the weights.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum WeightError {
     /// Weights are numbers: a Bool, text, date or opaque column cannot weigh rows.
     NotNumeric(ColumnType),
@@ -35,6 +39,10 @@ pub enum WeightError {
     NotWhole { rows: Vec<usize>, count: usize },
     /// An infinite weight, by 1-based row.
     Infinite { rows: Vec<usize>, count: usize },
+    /// Frequency weights whose total is beyond `LARGEST_COUNT`: more observations than a
+    /// count can hold. (Until release 0.10.0, step 46h, only a fit refused them; a test then
+    /// printed a count that had saturated and a p-value of 1 or `NA`.)
+    Uncountable { total: f64 },
 }
 
 /// The weights of a table's rows, ready for a reducer.
@@ -105,6 +113,13 @@ impl Weights {
                 rows: not_whole,
                 count,
             });
+        }
+        if kind == WeightType::Frequency {
+            // Whole numbers, so the sum is exact as long as it stays within the largest count.
+            let total: f64 = values.iter().sum();
+            if total > LARGEST_COUNT {
+                return Err(WeightError::Uncountable { total });
+            }
         }
         Ok(Weights {
             kind,

@@ -4,8 +4,9 @@
 //! every message as a snapshot, and properties of `sort`.
 //!
 //! What is compared with R and what is asserted at a boundary is entered in the validation
-//! record as it is asserted (release 0.10.0, step 45). `add` and `update` have no answer of
-//! R's in the reference file: only their boundaries are entered.
+//! record as it is asserted (release 0.10.0, step 45). Only the boundaries of `add` and
+//! `update` are entered here: R's answers for them, on both files, are held in
+//! `reference_verbs.rs` (step 46b2).
 
 use proptest::prelude::*;
 use serde_json::Value as Json;

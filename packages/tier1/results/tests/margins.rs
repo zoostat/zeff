@@ -5,6 +5,10 @@
 //! levels of a category, delta-method standard errors under each kind of variance, weighted
 //! averages under weights), the property that the effect in a model without transformed terms
 //! is the coefficient, and the printed forms and every message through the engine.
+//!
+//! From release 0.10.0, step 46b2, the comparison is on two datasets: the shipped wages, and
+//! under `other_data` in the same file `wages_large`, whose 0/1 variable is held as true and
+//! false and whose category has levels that are not ASCII.
 
 mod common;
 
@@ -58,10 +62,26 @@ fn the_average_effects_agree_with_r() {
     let wages = table_of("wages");
     let cases = reference["cases"].as_object().unwrap();
     assert_eq!(cases.len(), 20);
-    // Every case is on the shipped wages. The effects are entered in the validation record
-    // under `margins`; the observations and the degrees of freedom of the fit under `reg`.
-    let record = zeff_validation::check("margins", REFERENCE, "wages");
-    let of_reg = zeff_validation::check("reg", REFERENCE, "wages");
+    // Every case of `cases` is on the shipped wages.
+    compared("wages", &wages, cases);
+    // A second dataset (release 0.10.0, step 46b2), read from the file R read: `wages_large`,
+    // 1,200 rows of which 61 have no hours.
+    let others = reference["other_data"].as_object().unwrap();
+    let names: Vec<&str> = others.keys().map(String::as_str).collect();
+    assert_eq!(names, ["wages_large"]);
+    for (name, other) in others {
+        let cases = other["cases"].as_object().unwrap();
+        assert_eq!(cases.len(), 11, "{name}");
+        compared(name, &table_of(name), cases);
+    }
+}
+
+/// The cases of one dataset compared with R. The effects are entered in the validation record
+/// under `margins` and the dataset's name; the observations and the degrees of freedom of the
+/// fit under `reg`.
+fn compared(dataset: &str, data: &Table, cases: &serde_json::Map<String, Json>) {
+    let record = zeff_validation::check("margins", REFERENCE, dataset);
+    let of_reg = zeff_validation::check("reg", REFERENCE, dataset);
     for (key, case) in cases {
         let cluster = text(&case["cluster"]);
         let weights = text(&case["weights"]);
@@ -77,7 +97,7 @@ fn the_average_effects_agree_with_r() {
             weight_type: (!weights.is_empty()).then_some(text(&case["weight_type"])),
             level: Some(0.95),
         };
-        let fit = fit_with(&wages, text(&case["formula"]), &options);
+        let fit = fit_with(data, text(&case["formula"]), &options);
         of_reg.same(
             &format!("{key}: N"),
             &(fit.n as u64),
@@ -131,7 +151,7 @@ fn the_average_effects_agree_with_r() {
                 &term,
             );
             // R's file writes the two values of a 0/1 variable as numbers; the shipped wages
-            // carry value labels for them.
+            // carry value labels for them, and `wages_large` holds its own as true and false.
             // The contrast stands after the columns of the variables given several values.
             let leading = case
                 .get("grid")
@@ -143,10 +163,11 @@ fn the_average_effects_agree_with_r() {
                 &table.rows[i][leading + 1]
             };
             match text(&expected["contrast"]) {
-                "1 \u{2212} 0" => assert!(
+                "1 \u{2212} 0" if dataset == "wages" => assert!(
                     contrast == "female \u{2212} male" || contrast == "yes \u{2212} no",
                     "{key}, {term}: {contrast}"
                 ),
+                "1 \u{2212} 0" => assert_eq!(contrast, "true \u{2212} false", "{key}, {term}"),
                 other => record.same(&format!("{key}, {term}: the contrast"), &contrast, &other),
             }
             let estimate = row.estimate.as_ref().expect("an estimate");

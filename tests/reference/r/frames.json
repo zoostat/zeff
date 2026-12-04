@@ -107,6 +107,478 @@
       1
      ]
     }
+   },
+   "where": {
+    "hours_over_36": {
+     "count": 1,
+     "first_10": [
+      1
+     ],
+     "na_dropped": 1
+    },
+    "wage_over_20": {
+     "count": 2,
+     "first_10": [
+      1,
+      3
+     ],
+     "na_dropped": 0
+    },
+    "name_is_bob": {
+     "count": 1,
+     "first_10": [
+      2
+     ],
+     "na_dropped": 0
+    },
+    "hours_over_36_or_wage_over_30": {
+     "count": 2,
+     "first_10": [
+      1,
+      3
+     ],
+     "na_dropped": 0
+    },
+    "hours_over_36_and_wage_over_30": {
+     "count": 0,
+     "first_10": [],
+     "na_dropped": 1
+    },
+    "hours_at_least_35_and_name_not_ann": {
+     "count": 1,
+     "first_10": [
+      2
+     ],
+     "na_dropped": 1
+    }
+   },
+   "select": {
+    "hours_id": {
+     "n_rows": 3,
+     "n_cols": 2,
+     "variables": [
+      "hours",
+      "id"
+     ],
+     "non_missing": [
+      2,
+      3
+     ],
+     "whole": [
+      "hours",
+      "id"
+     ],
+     "whole_sums": [
+      75,
+      6
+     ]
+    },
+    "wage": {
+     "n_rows": 3,
+     "n_cols": 1,
+     "variables": [
+      "wage"
+     ],
+     "non_missing": [
+      3
+     ],
+     "whole": [],
+     "whole_sums": []
+    },
+    "wage_to_hours": {
+     "n_rows": 3,
+     "n_cols": 2,
+     "variables": [
+      "wage",
+      "hours"
+     ],
+     "non_missing": [
+      3,
+      2
+     ],
+     "whole": [
+      "hours"
+     ],
+     "whole_sums": [
+      75
+     ]
+    }
+   },
+   "drop": {
+    "hours": {
+     "n_rows": 3,
+     "n_cols": 3,
+     "variables": [
+      "id",
+      "wage",
+      "name"
+     ],
+     "non_missing": [
+      3,
+      3,
+      3
+     ],
+     "whole": [
+      "id"
+     ],
+     "whole_sums": [
+      6
+     ]
+    },
+    "id_name": {
+     "n_rows": 3,
+     "n_cols": 2,
+     "variables": [
+      "wage",
+      "hours"
+     ],
+     "non_missing": [
+      3,
+      2
+     ],
+     "whole": [
+      "hours"
+     ],
+     "whole_sums": [
+      75
+     ]
+    },
+    "id_to_wage": {
+     "n_rows": 3,
+     "n_cols": 2,
+     "variables": [
+      "hours",
+      "name"
+     ],
+     "non_missing": [
+      2,
+      3
+     ],
+     "whole": [
+      "hours"
+     ],
+     "whole_sums": [
+      75
+     ]
+    }
+   },
+   "rename": {
+    "pay_for_wage": {
+     "n_rows": 3,
+     "n_cols": 4,
+     "variables": [
+      "id",
+      "pay",
+      "hours",
+      "name"
+     ],
+     "non_missing": [
+      3,
+      3,
+      2,
+      3
+     ],
+     "whole": [
+      "id",
+      "hours"
+     ],
+     "whole_sums": [
+      6,
+      75
+     ]
+    },
+    "worker_for_id_and_week_for_hours": {
+     "n_rows": 3,
+     "n_cols": 4,
+     "variables": [
+      "worker",
+      "wage",
+      "week",
+      "name"
+     ],
+     "non_missing": [
+      3,
+      3,
+      2,
+      3
+     ],
+     "whole": [
+      "worker",
+      "week"
+     ],
+     "whole_sums": [
+      6,
+      75
+     ]
+    }
+   },
+   "add": {
+    "variables": [
+     "id",
+     "wage",
+     "hours",
+     "name",
+     "pay",
+     "double",
+     "twice",
+     "following",
+     "high",
+     "long"
+    ],
+    "pay": {
+     "first_20": [
+      "936",
+      "665",
+      "NA"
+     ],
+     "last_10": [
+      "936",
+      "665",
+      "NA"
+     ],
+     "n_missing": 1,
+     "scale": 100,
+     "scaled_sum": 160100
+    },
+    "double": {
+     "first_20": [
+      "1872",
+      "1330",
+      "NA"
+     ],
+     "last_10": [
+      "1872",
+      "1330",
+      "NA"
+     ],
+     "n_missing": 1,
+     "scale": 100,
+     "scaled_sum": 320200
+    },
+    "twice": {
+     "first_20": [
+      "80",
+      "70",
+      "NA"
+     ],
+     "last_10": [
+      "80",
+      "70",
+      "NA"
+     ],
+     "n_missing": 1,
+     "scale": 1,
+     "scaled_sum": 150
+    },
+    "following": {
+     "first_20": [
+      "2",
+      "3",
+      "4"
+     ],
+     "last_10": [
+      "2",
+      "3",
+      "4"
+     ],
+     "n_missing": 0,
+     "scale": 1,
+     "scaled_sum": 9
+    },
+    "high": {
+     "first_20": [
+      "true",
+      "false",
+      "true"
+     ],
+     "n_true": 2,
+     "n_false": 1,
+     "n_missing": 0
+    },
+    "long": {
+     "first_20": [
+      "true",
+      "false",
+      "NA"
+     ],
+     "n_true": 1,
+     "n_false": 1,
+     "n_missing": 1
+    },
+    "wage_over_10": {
+     "variables": [
+      "id",
+      "wage",
+      "hours",
+      "name"
+     ],
+     "first_20": [
+      "2.34",
+      "1.9",
+      "3.12"
+     ],
+     "last_10": [
+      "2.34",
+      "1.9",
+      "3.12"
+     ],
+     "n_missing": 0,
+     "scale": 1000,
+     "scaled_sum": 7360
+    }
+   },
+   "update": {
+    "hours_40_where_missing": {
+     "first_20": [
+      "40",
+      "35",
+      "40"
+     ],
+     "last_10": [
+      "40",
+      "35",
+      "40"
+     ],
+     "n_missing": 0,
+     "scale": 1,
+     "scaled_sum": 115,
+     "changed": 1,
+     "na_left": 0
+    },
+    "wage_doubled_where_hours_over_36": {
+     "first_20": [
+      "46.8",
+      "19",
+      "31.2"
+     ],
+     "last_10": [
+      "46.8",
+      "19",
+      "31.2"
+     ],
+     "n_missing": 0,
+     "scale": 100,
+     "scaled_sum": 9700,
+     "changed": 1,
+     "na_left": 1
+    },
+    "wage_0_where_hours_over_40": {
+     "first_20": [
+      "23.4",
+      "19",
+      "31.2"
+     ],
+     "last_10": [
+      "23.4",
+      "19",
+      "31.2"
+     ],
+     "n_missing": 0,
+     "scale": 100,
+     "scaled_sum": 7360,
+     "changed": 0,
+     "na_left": 1
+    },
+    "wage_na_where_wage_over_30": {
+     "first_20": [
+      "23.4",
+      "19",
+      "NA"
+     ],
+     "last_10": [
+      "23.4",
+      "19",
+      "NA"
+     ],
+     "n_missing": 1,
+     "scale": 100,
+     "scaled_sum": 4240,
+     "changed": 1,
+     "na_left": 0
+    },
+    "hours_plus_1_everywhere": {
+     "first_20": [
+      "41",
+      "36",
+      "NA"
+     ],
+     "last_10": [
+      "41",
+      "36",
+      "NA"
+     ],
+     "n_missing": 1,
+     "scale": 1,
+     "scaled_sum": 77,
+     "changed": 2,
+     "na_left": 0
+    }
+   },
+   "label": {
+    "hours": {
+     "given": {
+      "codes": [
+       40,
+       35,
+       60
+      ],
+      "labels": [
+       "full",
+       "part",
+       "long"
+      ]
+     },
+     "levels": [
+      "part",
+      "full",
+      "long"
+     ],
+     "counts": [
+      1,
+      1,
+      0
+     ],
+     "first_20": [
+      "2",
+      "1",
+      "NA"
+     ],
+     "n_without_level": 1,
+     "n_missing": 1,
+     "sum": 75
+    },
+    "id": {
+     "given": {
+      "codes": [
+       1,
+       2,
+       3
+      ],
+      "labels": [
+       "first",
+       "second",
+       "third"
+      ]
+     },
+     "levels": [
+      "first",
+      "second",
+      "third"
+     ],
+     "counts": [
+      1,
+      1,
+      1
+     ],
+     "first_20": [
+      "1",
+      "2",
+      "3"
+     ],
+     "n_without_level": 0,
+     "n_missing": 0,
+     "sum": 6
+    }
    }
   },
   "wages_large": {
@@ -602,6 +1074,822 @@
       "0": "female",
       "1": "male"
      }
+    }
+   },
+   "select": {
+    "educ_id_wage": {
+     "n_rows": 1200,
+     "n_cols": 3,
+     "variables": [
+      "educ",
+      "id",
+      "wage"
+     ],
+     "non_missing": [
+      1200,
+      1200,
+      1200
+     ],
+     "whole": [
+      "educ",
+      "id"
+     ],
+     "whole_sums": [
+      16904,
+      720600
+     ]
+    },
+    "region": {
+     "n_rows": 1200,
+     "n_cols": 1,
+     "variables": [
+      "region"
+     ],
+     "non_missing": [
+      1200
+     ],
+     "whole": [],
+     "whole_sums": []
+    },
+    "wage_to_female": {
+     "n_rows": 1200,
+     "n_cols": 3,
+     "variables": [
+      "wage",
+      "hours",
+      "female"
+     ],
+     "non_missing": [
+      1200,
+      1139,
+      1200
+     ],
+     "whole": [
+      "hours"
+     ],
+     "whole_sums": [
+      45183
+     ]
+    }
+   },
+   "drop": {
+    "hours": {
+     "n_rows": 1200,
+     "n_cols": 5,
+     "variables": [
+      "id",
+      "wage",
+      "female",
+      "region",
+      "educ"
+     ],
+     "non_missing": [
+      1200,
+      1200,
+      1200,
+      1200,
+      1200
+     ],
+     "whole": [
+      "id",
+      "educ"
+     ],
+     "whole_sums": [
+      720600,
+      16904
+     ]
+    },
+    "id_region": {
+     "n_rows": 1200,
+     "n_cols": 4,
+     "variables": [
+      "wage",
+      "hours",
+      "female",
+      "educ"
+     ],
+     "non_missing": [
+      1200,
+      1139,
+      1200,
+      1200
+     ],
+     "whole": [
+      "hours",
+      "educ"
+     ],
+     "whole_sums": [
+      45183,
+      16904
+     ]
+    },
+    "hours_to_region": {
+     "n_rows": 1200,
+     "n_cols": 3,
+     "variables": [
+      "id",
+      "wage",
+      "educ"
+     ],
+     "non_missing": [
+      1200,
+      1200,
+      1200
+     ],
+     "whole": [
+      "id",
+      "educ"
+     ],
+     "whole_sums": [
+      720600,
+      16904
+     ]
+    }
+   },
+   "rename": {
+    "pay_for_wage": {
+     "n_rows": 1200,
+     "n_cols": 6,
+     "variables": [
+      "id",
+      "pay",
+      "hours",
+      "female",
+      "region",
+      "educ"
+     ],
+     "non_missing": [
+      1200,
+      1200,
+      1139,
+      1200,
+      1200,
+      1200
+     ],
+     "whole": [
+      "id",
+      "hours",
+      "educ"
+     ],
+     "whole_sums": [
+      720600,
+      45183,
+      16904
+     ]
+    },
+    "worker_for_id_and_week_for_hours": {
+     "n_rows": 1200,
+     "n_cols": 6,
+     "variables": [
+      "worker",
+      "wage",
+      "week",
+      "female",
+      "region",
+      "educ"
+     ],
+     "non_missing": [
+      1200,
+      1200,
+      1139,
+      1200,
+      1200,
+      1200
+     ],
+     "whole": [
+      "worker",
+      "week",
+      "educ"
+     ],
+     "whole_sums": [
+      720600,
+      45183,
+      16904
+     ]
+    }
+   },
+   "add": {
+    "variables": [
+     "id",
+     "wage",
+     "hours",
+     "female",
+     "region",
+     "educ",
+     "pay",
+     "double",
+     "twice",
+     "following",
+     "high",
+     "long"
+    ],
+    "pay": {
+     "first_20": [
+      "1443.54",
+      "486.92",
+      "873.32",
+      "1901.79",
+      "2171.4",
+      "NA",
+      "656.6",
+      "697.28",
+      "510.09",
+      "779.59",
+      "1839.06",
+      "1374.8",
+      "313.44",
+      "616.32",
+      "577.92",
+      "923.68",
+      "421.4",
+      "1480.31",
+      "587.84",
+      "318.06"
+     ],
+     "last_10": [
+      "1074.64",
+      "813.2",
+      "733.53",
+      "2944.32",
+      "1212.12",
+      "982.94",
+      "1008.19",
+      "2702.16",
+      "378.25",
+      "528.39"
+     ],
+     "n_missing": 61,
+     "scale": 100,
+     "scaled_sum": 102000643
+    },
+    "double": {
+     "first_20": [
+      "2887.08",
+      "973.84",
+      "1746.64",
+      "3803.58",
+      "4342.8",
+      "NA",
+      "1313.2",
+      "1394.56",
+      "1020.18",
+      "1559.18",
+      "3678.12",
+      "2749.6",
+      "626.88",
+      "1232.64",
+      "1155.84",
+      "1847.36",
+      "842.8",
+      "2960.62",
+      "1175.68",
+      "636.12"
+     ],
+     "last_10": [
+      "2149.28",
+      "1626.4",
+      "1467.06",
+      "5888.64",
+      "2424.24",
+      "1965.88",
+      "2016.38",
+      "5404.32",
+      "756.5",
+      "1056.78"
+     ],
+     "n_missing": 61,
+     "scale": 100,
+     "scaled_sum": 204001286
+    },
+    "twice": {
+     "first_20": [
+      "98",
+      "74",
+      "56",
+      "66",
+      "110",
+      "NA",
+      "98",
+      "64",
+      "42",
+      "86",
+      "68",
+      "112",
+      "96",
+      "48",
+      "56",
+      "92",
+      "56",
+      "118",
+      "88",
+      "76"
+     ],
+     "last_10": [
+      "112",
+      "76",
+      "98",
+      "96",
+      "84",
+      "118",
+      "82",
+      "108",
+      "50",
+      "54"
+     ],
+     "n_missing": 61,
+     "scale": 1,
+     "scaled_sum": 90366
+    },
+    "following": {
+     "first_20": [
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21"
+     ],
+     "last_10": [
+      "1192",
+      "1193",
+      "1194",
+      "1195",
+      "1196",
+      "1197",
+      "1198",
+      "1199",
+      "1200",
+      "1201"
+     ],
+     "n_missing": 0,
+     "scale": 1,
+     "scaled_sum": 721800
+    },
+    "high": {
+     "first_20": [
+      "true",
+      "false",
+      "true",
+      "true",
+      "true",
+      "false",
+      "false",
+      "true",
+      "true",
+      "false",
+      "true",
+      "true",
+      "false",
+      "true",
+      "true",
+      "true",
+      "false",
+      "true",
+      "false",
+      "false"
+     ],
+     "n_true": 604,
+     "n_false": 596,
+     "n_missing": 0
+    },
+    "long": {
+     "first_20": [
+      "true",
+      "true",
+      "false",
+      "false",
+      "true",
+      "NA",
+      "true",
+      "false",
+      "false",
+      "true",
+      "false",
+      "true",
+      "true",
+      "false",
+      "false",
+      "true",
+      "false",
+      "true",
+      "true",
+      "true"
+     ],
+     "n_true": 651,
+     "n_false": 488,
+     "n_missing": 61
+    },
+    "wage_over_10": {
+     "variables": [
+      "id",
+      "wage",
+      "hours",
+      "female",
+      "region",
+      "educ"
+     ],
+     "first_20": [
+      "2.946",
+      "1.316",
+      "3.119",
+      "5.763",
+      "3.948",
+      "0.865",
+      "1.34",
+      "2.179",
+      "2.429",
+      "1.813",
+      "5.409",
+      "2.455",
+      "0.653",
+      "2.568",
+      "2.064",
+      "2.008",
+      "1.505",
+      "2.509",
+      "1.336",
+      "0.837"
+     ],
+     "last_10": [
+      "1.919",
+      "2.14",
+      "1.497",
+      "6.134",
+      "2.886",
+      "1.666",
+      "2.459",
+      "5.004",
+      "1.513",
+      "1.957"
+     ],
+     "n_missing": 0,
+     "scale": 1000,
+     "scaled_sum": 2741582
+    }
+   },
+   "update": {
+    "hours_40_where_missing": {
+     "first_20": [
+      "49",
+      "37",
+      "28",
+      "33",
+      "55",
+      "40",
+      "49",
+      "32",
+      "21",
+      "43",
+      "34",
+      "56",
+      "48",
+      "24",
+      "28",
+      "46",
+      "28",
+      "59",
+      "44",
+      "38"
+     ],
+     "last_10": [
+      "56",
+      "38",
+      "49",
+      "48",
+      "42",
+      "59",
+      "41",
+      "54",
+      "25",
+      "27"
+     ],
+     "n_missing": 0,
+     "scale": 1,
+     "scaled_sum": 47623,
+     "changed": 61,
+     "na_left": 0
+    },
+    "wage_doubled_where_hours_over_36": {
+     "first_20": [
+      "58.92",
+      "26.32",
+      "31.19",
+      "57.63",
+      "78.96",
+      "8.65",
+      "26.8",
+      "21.79",
+      "24.29",
+      "36.26",
+      "54.09",
+      "49.1",
+      "13.06",
+      "25.68",
+      "20.64",
+      "40.16",
+      "15.05",
+      "50.18",
+      "26.72",
+      "16.74"
+     ],
+     "last_10": [
+      "38.38",
+      "42.8",
+      "29.94",
+      "122.68",
+      "57.72",
+      "33.32",
+      "49.18",
+      "100.08",
+      "15.13",
+      "19.57"
+     ],
+     "n_missing": 0,
+     "scale": 100,
+     "scaled_sum": 4178805,
+     "changed": 651,
+     "na_left": 61
+    },
+    "wage_0_where_hours_over_40": {
+     "first_20": [
+      "0",
+      "13.16",
+      "31.19",
+      "57.63",
+      "0",
+      "8.65",
+      "0",
+      "21.79",
+      "24.29",
+      "0",
+      "54.09",
+      "0",
+      "0",
+      "25.68",
+      "20.64",
+      "0",
+      "15.05",
+      "0",
+      "0",
+      "8.37"
+     ],
+     "last_10": [
+      "0",
+      "21.4",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "15.13",
+      "19.57"
+     ],
+     "n_missing": 0,
+     "scale": 100,
+     "scaled_sum": 1509546,
+     "changed": 557,
+     "na_left": 61
+    },
+    "wage_na_where_wage_over_30": {
+     "first_20": [
+      "29.46",
+      "13.16",
+      "NA",
+      "NA",
+      "NA",
+      "8.65",
+      "13.4",
+      "21.79",
+      "24.29",
+      "18.13",
+      "NA",
+      "24.55",
+      "6.53",
+      "25.68",
+      "20.64",
+      "20.08",
+      "15.05",
+      "25.09",
+      "13.36",
+      "8.37"
+     ],
+     "last_10": [
+      "19.19",
+      "21.4",
+      "14.97",
+      "NA",
+      "28.86",
+      "16.66",
+      "24.59",
+      "NA",
+      "15.13",
+      "19.57"
+     ],
+     "n_missing": 257,
+     "scale": 100,
+     "scaled_sum": 1691285,
+     "changed": 257,
+     "na_left": 0
+    },
+    "hours_plus_1_everywhere": {
+     "first_20": [
+      "50",
+      "38",
+      "29",
+      "34",
+      "56",
+      "NA",
+      "50",
+      "33",
+      "22",
+      "44",
+      "35",
+      "57",
+      "49",
+      "25",
+      "29",
+      "47",
+      "29",
+      "60",
+      "45",
+      "39"
+     ],
+     "last_10": [
+      "57",
+      "39",
+      "50",
+      "49",
+      "43",
+      "60",
+      "42",
+      "55",
+      "26",
+      "28"
+     ],
+     "n_missing": 61,
+     "scale": 1,
+     "scaled_sum": 46322,
+     "changed": 1139,
+     "na_left": 0
+    }
+   },
+   "label": {
+    "educ": {
+     "given": {
+      "codes": [
+       20,
+       19,
+       18,
+       17,
+       16,
+       15,
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       8
+      ],
+      "labels": [
+       "year 20",
+       "year 19",
+       "year 18",
+       "year 17",
+       "year 16",
+       "year 15",
+       "year 14",
+       "year 13",
+       "year 12",
+       "year 11",
+       "year 10",
+       "year 9",
+       "year 8"
+      ]
+     },
+     "levels": [
+      "year 8",
+      "year 9",
+      "year 10",
+      "year 11",
+      "year 12",
+      "year 13",
+      "year 14",
+      "year 15",
+      "year 16",
+      "year 17",
+      "year 18",
+      "year 19",
+      "year 20"
+     ],
+     "counts": [
+      97,
+      97,
+      90,
+      89,
+      87,
+      84,
+      82,
+      86,
+      97,
+      97,
+      89,
+      101,
+      104
+     ],
+     "first_20": [
+      "13",
+      "12",
+      "2",
+      "2",
+      "13",
+      "9",
+      "8",
+      "10",
+      "5",
+      "4",
+      "9",
+      "9",
+      "5",
+      "1",
+      "1",
+      "13",
+      "3",
+      "5",
+      "10",
+      "6"
+     ],
+     "n_without_level": 0,
+     "n_missing": 0,
+     "sum": 16904
+    },
+    "hours": {
+     "given": {
+      "codes": [
+       40,
+       49,
+       20,
+       99
+      ],
+      "labels": [
+       "full time",
+       "long week",
+       "half time",
+       "never"
+      ]
+     },
+     "levels": [
+      "half time",
+      "full time",
+      "long week",
+      "never"
+     ],
+     "counts": [
+      27,
+      33,
+      31,
+      0
+     ],
+     "first_20": [
+      "3",
+      "NA",
+      "NA",
+      "NA",
+      "NA",
+      "NA",
+      "3",
+      "NA",
+      "NA",
+      "NA",
+      "NA",
+      "NA",
+      "NA",
+      "NA",
+      "NA",
+      "NA",
+      "NA",
+      "NA",
+      "NA",
+      "NA"
+     ],
+     "n_without_level": 1109,
+     "n_missing": 61,
+     "sum": 45183
     }
    }
   }

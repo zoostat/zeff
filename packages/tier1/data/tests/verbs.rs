@@ -4,8 +4,9 @@
 //! every message as a snapshot, and a property of `where`.
 //!
 //! What is compared with R and what is asserted at a boundary is entered in the validation
-//! record as it is asserted (release 0.10.0, step 45). `select`, `drop` and `rename` have no
-//! answer of R's in the reference file: only their boundaries are entered.
+//! record as it is asserted (release 0.10.0, step 45). Only the boundaries of `select`, `drop`
+//! and `rename` are entered here: R's answers for them, on both files, are held in
+//! `reference_verbs.rs` (step 46b2).
 
 use proptest::prelude::*;
 use serde_json::Value as Json;
@@ -160,6 +161,90 @@ fn head_and_tail_agree_with_r_on_the_small_file() {
             "the three rows, in their order, as R gives them",
         );
     }
+}
+
+/// The count in the note `where` writes of the rows it dropped because the condition was
+/// `NA`, or nought where it writes none.
+fn rows_dropped_as_na(stderr: &str) -> i64 {
+    stderr
+        .lines()
+        .find(|l| l.starts_with("note: ") && l.contains(" dropped where "))
+        .map_or(0, |l| {
+            let count = l["note: ".len()..].split(' ').next().unwrap();
+            count
+                .replace(',', "")
+                .parse()
+                .unwrap_or_else(|_| panic!("no count in the note: {l}"))
+        })
+}
+
+/// The small file, three rows with one `NA` in `hours` (release 0.10.0, step 46b2): `where`
+/// against R's `which` on a number, a text and a missing value, and on conditions joined by
+/// `||` and `&&`, which are three-valued in both programs: `NA` or true is true and the row
+/// is kept, `NA` and true is `NA` and the row is dropped and counted.
+#[test]
+fn where_agrees_with_r_on_the_small_file() {
+    let r = reference();
+    let cases = &r["datasets"]["wages"]["where"];
+    let record = zeff_validation::check("where", REFERENCE, "wages");
+    for (key, condition) in [
+        ("hours_over_36", "hours > 36"),
+        ("wage_over_20", "wage > 20"),
+        ("name_is_bob", "name == \"Bob\""),
+        ("hours_over_36_or_wage_over_30", "hours > 36 || wage > 30"),
+        ("hours_over_36_and_wage_over_30", "hours > 36 && wage > 30"),
+        (
+            "hours_at_least_35_and_name_not_ann",
+            "hours >= 35 && name != \"Ann\"",
+        ),
+    ] {
+        let case = &cases[key];
+        assert!(case.is_object(), "{key}");
+        let (code, stdout, stderr) = go(&format!(
+            "let d = import(\"data/wages.csv\")\nlet kept = d.where({condition})\nkept.n_rows()\nkept.head(10)[\"id\"]\n"
+        ));
+        assert_eq!(code, 0, "{condition}: {stderr}");
+        let mut lines = stdout.lines();
+        let count: i64 = lines.next().unwrap().parse().unwrap();
+        record.same(
+            &format!("{condition}: the rows kept"),
+            &count,
+            &case["count"].as_i64().unwrap(),
+        );
+        let kept = take_column(&mut lines);
+        if kept.is_empty() {
+            // A column of no values prints as an empty list below its header.
+            assert_eq!(lines.next(), Some("[]"), "{condition}");
+        }
+        record.same(
+            &format!("{condition}: the ids of the rows kept"),
+            &kept,
+            &ids(&case["first_10"]),
+        );
+        assert_eq!(lines.next(), None, "{condition}");
+        record.same(
+            &format!("{condition}: the rows where the condition is NA, in the note"),
+            &rows_dropped_as_na(&stderr),
+            &case["na_dropped"].as_i64().unwrap(),
+        );
+    }
+    // The row whose hours are missing has a wage above 30: R keeps it under `|` and drops it
+    // under `&`, and so does the engine, as compared above.
+    let or = &cases["hours_over_36_or_wage_over_30"];
+    assert_eq!(ids(&or["first_10"]), [1, 3]);
+    assert_eq!(or["na_dropped"].as_i64(), Some(0));
+    let and = &cases["hours_over_36_and_wage_over_30"];
+    assert_eq!(ids(&and["first_10"]), [0i64; 0]);
+    assert_eq!(and["na_dropped"].as_i64(), Some(1));
+    let edge = zeff_validation::check("where", REFERENCE, "edge cases");
+    edge.edge(
+        "a condition that is NA or true in a row (hours > 36 || wage > 30 where hours is missing)",
+        "the row is kept and no note is written, as R's NA | TRUE is TRUE",
+    );
+    edge.edge(
+        "a condition that is NA and true in a row (hours > 36 && wage > 30 where hours is missing)",
+        "the row is dropped and counted in the note, as R's NA & TRUE is NA",
+    );
 }
 
 // ----- the shape of each verb -----
