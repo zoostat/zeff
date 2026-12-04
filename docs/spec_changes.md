@@ -1497,3 +1497,7 @@ Raised while the code of the owner's mockups of Zemp Studio was run on 0.10.0-de
 ## 4 December 2026 — zeff_open_decisions.md, new entry #322, and #320 noted
 
 From the owner's list of roles for the mockups of Zemp Studio: #322, a location role and the spatial methods it would serve, which the catalogue has so far only for drawing maps (1.15). Recommended A, no location role before the release of the `spatial` package and from then a role of the data holding one `Geometry` column; left open for the owner, deadline 1.15. The row and the entry of #320 note the mockups of the same day: Inline preferred, the roles drawn as roles of the data and roles of a question, and the names drawn at the owner's word. No normative text is changed.
+
+## 5 December 2026 — zeff_open_decisions.md, new entry #323, and #320 and #321 noted
+
+From the owner's choice of sets for Zemp Studio ("Yes, go ahead"): #323, a set of variables named in a script inside a formula and in `instruments:`. Section 6 of the Language Reference says such a binding stands for its variables; the table of section 3.7 and the engine of 0.10.0-dev refuse it (Z0101). Recommended A, section 6 right and the table corrected, built at 0.11.0 with #274; left open for the owner, deadline 0.11.0. The row and the entry of #320 note the design taken the same day: roles as one fixed list, sets as lines of the script. #321's note on the same gap points to #323. No normative text is changed.
