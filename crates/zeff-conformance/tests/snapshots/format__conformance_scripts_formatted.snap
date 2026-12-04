@@ -2276,6 +2276,38 @@ g
 g.fit_measures().deviance
 g.test(a == 0)
 ==== script 183
+// Corrected at release 0.10.0 (step 46a2); wrong in releases 0.3.0 to 0.9.0. A quantile at a
+// probability below about 1e-100 was wrong where the distribution's first parameter is large:
+// `quantile(dist.t(df: 1000), 1e-300)` gave -23.9444 where -54.2914 is right, and
+// `quantile(dist.chi2(df: 1000), 1e-250)` gave 5.6e16 where 134.06 is right. The inverses of the
+// incomplete gamma and beta functions took Newton's steps on a tail that begins as a power of x,
+// which move x by its a-th part each, and gave the place they had reached when their steps ran
+// out. Such a root is now found in logarithms. The validation of the families at the fifteen
+// digits of R's file, and then against values computed at 70 digits, found it. No rows.
+quantile(dist.t(df: 1000), 1e-300)
+quantile(dist.t(df: 30), 1e-100)
+quantile(dist.chi2(df: 1000), 1e-250)
+quantile(dist.chi2(df: 1000), 1e-150)
+quantile(dist.beta(500, 0.5), 1e-300)
+quantile(dist.gamma(500, rate: 2), 1e-200)
+quantile(dist.f(df1: 1000, df2: 1000), 1e-200)
+==== script 184
+// Corrected at release 0.10.0 (step 46a2); in releases 0.3.0 to 0.9.0 Student's t lost digits
+// as its degrees of freedom grew: about df × 1e-17 of a tail up to 400,000, and above that, where
+// the engine took the normal approximation R once took, up to 5e-7 of a far tail, against the
+// 1e-12 of its class: `cdf(dist.t(df: 1000000), -10)` gave 7.6393057e-24 where 7.6393054e-24 is
+// right. Above 10,000 degrees of freedom the tails now come from Hill's expansion about the
+// normal distribution, right to thirteen digits against values computed at 70; at 10,000 and
+// below nothing is changed. The figures are printed with twelve decimals or more, the small
+// tails scaled to stand before the point, since six digits would not show the fault. No rows.
+format(cdf(dist.t(df: 1000000), -10) * 1e24, digits: 12)
+format(cdf(dist.t(df: 400001), -5) * 1e7, digits: 12)
+format(cdf(dist.t(df: 50000), -2), digits: 14)
+format(quantile(dist.t(df: 1000000), 1e-300), digits: 15)
+format(quantile(dist.t(df: 400001), 0.025), digits: 15)
+format(quantile(dist.t(df: 10000), 0.025), digits: 15)
+format(quantile(dist.t(df: 1e20), 1e-300), digits: 15)
+==== script 185
 seed(20261111)
 let w = dataset(wages)
 w.plot(x: educ, y: wage)
@@ -2286,7 +2318,7 @@ w.plot(x: exper, y: hours).points(jitter: 0.25).points(data: top, size: 8)
 w.plot(x: hours)
 frame(a = [1000000, 3000000], b = [0.00001, 0.00003]).plot(x: a, y: b).points()
 w.plot(x: industry, y: wage)
-==== script 184
+==== script 186
 seed(20261111)
 let w = dataset(wages)
 w.plot(x: educ, y: log(wage)).points()
@@ -2296,7 +2328,7 @@ let top = w.where(wage > 100)
 w.plot(x: log10(hours), y: log(wage, base: 2)).points(alpha: 0.3).points(data: top, size: 8)
 w.plot(x: educ, y: log(wage - 20)).points()
 w.plot(x: category(educ), y: log(wage))
-==== script 185
+==== script 187
 let w = dataset(wages)
 w.plot(x: educ, y: wage, color: female).points()
 w.plot(x: educ, y: wage, color: exper, fill: "#48b").points(alpha: 0.3)
@@ -2305,7 +2337,7 @@ let top = w.where(wage > 100)
 w.plot(x: educ, y: wage, color: union, fill: female).points().points(data: top, size: 8)
 w.plot(x: educ, y: wage, color: "steelblue").points()
 w.plot(x: educ, y: wage, color: "steel blue")
-==== script 186
+==== script 188
 let w = dataset(wages)
 w.plot(x: educ, y: wage, size: exper).points(alpha: 0.3)
 w.plot(x: educ, y: wage, shape: industry).points()
@@ -2316,7 +2348,7 @@ w
     .points(data: top, size: 8)
 w.plot(x: educ, y: wage, size: 3, shape: "diamond_open", group: worker, label: firm).points()
 w.plot(x: educ, y: wage, shape: "circle open")
-==== script 187
+==== script 189
 let w = dataset(wages)
 let u = w.aggregate(wage = mean(wage), by: [year, union])
 u.plot(x: year, y: wage, color: union).points().lines(linetype: union)
@@ -2324,7 +2356,7 @@ let few = w.where(worker <= 40)
 few.plot(x: year, y: log(wage), group: worker).lines(width: 0.5)
 few.plot(x: exper, y: wage).lines(group: worker, color: female)
 few.plot(x: year, y: wage, group: worker).step(direction: mid, linetype: "dotted")
-==== script 188
+==== script 190
 let w = dataset(wages).drop_missing([wage])
 let m = w.aggregate(se = sd(wage) / sqrt(n()), wage = mean(wage), by: year)
 let u = w.aggregate(wage = mean(wage), by: [year, union])
@@ -2341,7 +2373,7 @@ export(band, "band.png")
 export(areas, "areas.svg")
 export(areas, "areas.pdf")
 export(areas, "areas.png")
-==== script 189
+==== script 191
 let w = dataset(wages)
 let m = w.aggregate(wage = mean(wage), by: union)
 let few = w.where(worker <= 40)
@@ -2357,7 +2389,7 @@ export(p, "rules.svg")
 export(p, "rules.pdf")
 export(p, "rules.png")
 export(p, "rules.typ")
-==== script 190
+==== script 192
 let w = dataset(wages).where(worker <= 60)
 let p = w.plot(x: educ, y: wage, color: union).points(alpha: 0.5).rug(sides: both, alpha: 0.4)
 p
@@ -2366,7 +2398,7 @@ w.plot(x: educ, y: wage).rug(sides: y, color: "firebrick")
 export(p, "rug.svg")
 export(p, "rug.pdf")
 export(p, "rug.png")
-==== script 191
+==== script 193
 let w = dataset(wages).where(worker <= 60)
 let p = w
     .plot(x: educ, y: wage)
@@ -2378,7 +2410,7 @@ p
 p.export("output/two_faces.svg")
 p.export("output/two_faces.pdf")
 p.export("output/two_faces.png")
-==== script 192
+==== script 194
 let w = dataset(wages).where(worker <= 60)
 let p = w
     .plot(x: educ, y: wage)
@@ -2390,7 +2422,7 @@ p
 p.export("output/marks.svg")
 p.export("output/marks.pdf")
 p.export("output/marks.png")
-==== script 193
+==== script 195
 let w = dataset(wages).where(worker <= 60)
 let p = w
     .plot(x: educ, y: wage, size: hours, shape: union)
@@ -2403,14 +2435,14 @@ q.labels(fill: "Union member")
 q.labels(color: "By colour", fill: "By fill")
 p.labels(size: "")
 p.export("output/labels.svg")
-==== script 194
+==== script 196
 let s = frame(year = [2025, 2025, 2025, 2026, 2026, 2026],
               month = [10, 11, 12, 1, 2, 3],
               sales = [12.0, 15, 21, 9, 11, 14])
 let p = s.add(period = date(year, month)).line(period, sales)
 p
 export(p, "date_axis.svg")
-==== script 195
+==== script 197
 seed(20261112)
 let w = dataset(wages).where(worker <= 200)
 let p = w.plot(x: industry, y: wage, color: union).points(alpha: 0.5, jitter: 0.25)
@@ -2421,7 +2453,7 @@ w.plot(x: wage, y: industry).rug()
 export(p, "categories.svg")
 export(p, "categories.pdf")
 export(p, "categories.png")
-==== script 196
+==== script 198
 let w = dataset(wages)
 w.plot(x: industry).bars()
 let p = w.plot(x: industry, fill: union).bars()
@@ -2435,7 +2467,7 @@ w.plot(x: industry, color: union).bars(position: dodge)
 export(p, "bars.svg")
 export(p, "bars.pdf")
 export(p, "bars.png")
-==== script 197
+==== script 199
 let w = dataset(wages)
 let m = w.aggregate(wage = mean(wage), by: [year, industry])
 let p = m.plot(x: year, y: industry, fill: wage).tile()
@@ -2445,7 +2477,7 @@ m.plot(x: year, y: wage).tile()
 export(p, "tiles.svg")
 export(p, "tiles.pdf")
 export(p, "tiles.png")
-==== script 198
+==== script 200
 let w = dataset(wages)
 let m = w.aggregate(wage = mean(wage), by: industry).add(shown = round(wage, 1))
 let p = m
@@ -2458,7 +2490,7 @@ few.plot(x: educ, y: wage, color: union).points().text(label: worker, nudge: [6,
 export(p, "text.svg")
 export(p, "text.pdf")
 export(p, "text.png")
-==== script 199
+==== script 201
 let w = dataset(wages)
 let p = w.plot(x: educ, y: wage, color: union).points(alpha: 0.3).scale_y(log)
 p
@@ -2472,7 +2504,7 @@ w.plot(x: union, y: wage).points(alpha: 0.3)
 export(p, "scales.svg")
 export(p, "scales.pdf")
 export(p, "scales.png")
-==== script 200
+==== script 202
 let f = dataset(firms)
 let p = f.plot(x: founded, y: size).points(alpha: 0.4)
 p
@@ -2490,7 +2522,7 @@ f.plot(x: founded, y: size).points(alpha: 0.4).vline(data: e, at: day)
 export(p, "dates.svg")
 export(p, "dates.pdf")
 export(p, "dates.png")
-==== script 201
+==== script 203
 let f = dataset(firms)
 let crash = date("2008-09-15")
 let p = f
@@ -2511,7 +2543,7 @@ f
 export(p, "datescale.svg")
 export(p, "datescale.pdf")
 export(p, "datescale.png")
-==== script 202
+==== script 204
 let f = dataset(firms)
 let p = f.plot(x: year(founded), y: size).points(alpha: 0.4)
 p
@@ -2522,7 +2554,7 @@ f.plot(x: size, y: contains(industry, "a")).points()
 export(p, "mapped.svg")
 export(p, "mapped.pdf")
 export(p, "mapped.png")
-==== script 203
+==== script 205
 let d = frame(share = [0.1, 0.5, 0.9, 0, NA],
               x = [-2, 0.5, 7, 1, 2],
               k = [1, NA, 3, 4, 5],
@@ -2532,7 +2564,7 @@ d.plot(x: x, y: inv_logit(x)).lines()
 d.plot(x: clamp(x, 0, 3), y: x).points()
 d.plot(x: x, y: fill_missing(k, 0)).points()
 d.plot(x: x, y: fill_missing(s, "none")).points()
-==== script 204
+==== script 206
 let w = dataset(wages)
 let p = w
     .plot(x: case { educ < 12 => "less", educ == 12 => "school", educ > 12 => "more" },
@@ -2543,7 +2575,7 @@ w.plot(x: educ, y: case { wage > 20 => 1 }).points()
 export(p, "case.svg")
 export(p, "case.pdf")
 export(p, "case.png")
-==== script 205
+==== script 207
 let w = dataset(wages).where(year == 2015)
 w.plot(x: educ, y: wage, color: union).scale(color: ["grey", "firebrick"]).points(alpha: 0.5)
 let p = w.plot(x: educ, y: wage, color: hours).scale(color: ["white", "steelblue", "navy"]).points()
@@ -2557,7 +2589,7 @@ w.plot(x: industry, color: union).scale(color: ["grey", "black"]).bars(position:
 export(p, "palette.svg")
 export(p, "palette.pdf")
 export(p, "palette.png")
-==== script 206
+==== script 208
 let w = dataset(wages).where(year == 2015)
 let p = w.plot(x: educ, y: wage, color: union).points(alpha: 0.5).legend(top)
 p
@@ -2568,7 +2600,7 @@ export(p, "legend.svg")
 export(p, "legend.pdf")
 export(p, "legend.png")
 export(q, "legend_ramp.svg")
-==== script 207
+==== script 209
 let w = dataset(wages)
 let m = w.aggregate(wage = mean(wage), by: [year, industry])
 let p = m.plot(x: year, y: wage, color: industry).scale(color: viridis).lines().legend(direct)
@@ -2579,7 +2611,7 @@ u.plot(x: year, y: wage, color: union).points().legend(direct)
 export(p, "direct.svg")
 export(p, "direct.pdf")
 export(p, "direct.png")
-==== script 208
+==== script 210
 let w = dataset(wages).where(year == 2015)
 let p = w
     .plot(x: educ, y: log(wage), color: union)
@@ -2595,7 +2627,7 @@ p.legend(top)
 export(p, "titled.svg")
 export(p, "titled.pdf")
 export(p, "titled.png")
-==== script 209
+==== script 211
 let w = dataset(wages).where(year == 2015)
 let p = w
     .plot(x: educ, y: wage, color: union)
@@ -2610,7 +2642,7 @@ export(m, "theme.svg")
 export(m, "theme.pdf")
 export(m, "theme.png")
 export(s, "theme_slide.svg", size: slide)
-==== script 210
+==== script 212
 let w = dataset(wages)
 let u = w.aggregate(wage = mean(wage), by: [year, union])
 let p = u
@@ -2635,7 +2667,7 @@ export(p, "annotated.svg")
 export(p, "annotated.pdf")
 export(p, "annotated.png")
 export(q, "wrapped.svg")
-==== script 211
+==== script 213
 let w = dataset(wages)
 let m = w.where(year == 2015).aggregate(wage = mean(wage), by: [industry])
 let p = m.plot(x: industry, y: wage).bars().coord(flip)
@@ -2653,7 +2685,7 @@ export(p, "flipped.svg")
 export(p, "flipped.pdf")
 export(p, "flipped.png")
 export(q, "turned.svg")
-==== script 212
+==== script 214
 let w = dataset(wages).where(year == 2015)
 let p = w.plot(x: age, y: hours, color: union).points(alpha: 0.4).coord(fixed)
 p
@@ -2664,7 +2696,7 @@ export(p, "fixed.svg")
 export(p, "fixed.pdf")
 export(p, "fixed.png")
 export(q, "fixed_wide.svg", size: two_column)
-==== script 213
+==== script 215
 let w = dataset(wages)
 let m = w.where(year == 2015).aggregate(wage = mean(wage), by: [industry])
 let p = m.plot(x: industry, y: wage).bars().coord(polar)
@@ -2685,7 +2717,7 @@ export(p, "polar.pdf")
 export(p, "polar.png")
 export(q, "clock.svg")
 export(r, "rings.svg", size: two_column)
-==== script 214
+==== script 216
 let w = dataset(wages)
 let y = w.where(year == 2015)
 let p = y.plot(x: educ, y: wage, color: female).points(alpha: 0.4).facet(by: union)
@@ -2700,7 +2732,7 @@ export(p, "panels.pdf")
 export(p, "panels.png")
 export(q, "twelve.svg", size: two_column)
 export(r, "lying.svg", size: two_column)
-==== script 215
+==== script 217
 let y = dataset(wages).where(year == 2015)
 let p = y.plot(x: educ, y: wage).points(alpha: 0.3).facet(rows: union, cols: female)
 p
@@ -2710,7 +2742,7 @@ export(p, "grid.svg", size: two_column)
 export(p, "grid.pdf", size: two_column)
 export(p, "grid.png", size: two_column)
 export(q, "rows.svg")
-==== script 216
+==== script 218
 let y = dataset(wages).where(year == 2015)
 let p = y.plot(x: educ, y: wage).points(alpha: 0.3).facet(by: industry, scales: free_y)
 p
@@ -2720,7 +2752,7 @@ export(p, "free.svg", size: two_column)
 export(p, "free.pdf", size: two_column)
 export(p, "free.png", size: two_column)
 export(q, "free_grid.svg", size: two_column)
-==== script 217
+==== script 219
 let w = dataset(wages).where(year == 2015)
 let p = w.plot(x: wage).histogram()
 p
@@ -2734,7 +2766,7 @@ export(p, "histogram.pdf")
 export(p, "histogram.png")
 export(q, "stacked.svg")
 export(r, "panels.svg")
-==== script 218
+==== script 220
 let w = dataset(wages).where(year == 2015)
 let p = w.plot(x: wage).density()
 p
@@ -2747,7 +2779,7 @@ export(p, "density.pdf")
 export(p, "density.png")
 export(q, "groups.svg")
 export(r, "over.svg")
-==== script 219
+==== script 221
 let w = dataset(wages).where(year == 2015)
 let p = w.plot(x: union, y: wage).boxplot()
 p
@@ -2761,7 +2793,7 @@ export(p, "box.pdf")
 export(p, "box.png")
 export(q, "lying.svg", size: two_column)
 export(r, "filled.svg")
-==== script 220
+==== script 222
 let w = dataset(wages).where(year == 2015)
 let means = w.aggregate(mean_wage = mean(wage), se = sd(wage) / sqrt(n()), by: [industry, female])
 let p = plot(means, x: industry, y: mean_wage, color: female)
@@ -2781,7 +2813,7 @@ export(p, "bars.svg", size: two_column)
 export(p, "bars.pdf", size: two_column)
 export(p, "bars.png", size: two_column)
 export(q, "lying.svg")
-==== script 221
+==== script 223
 let w = dataset(wages)
 let m = w.reg(log(wage) ~ educ + exper^2 + industry)
 let x = m.design()
@@ -2792,7 +2824,7 @@ x.mean(`exper^2`)
 x.mean(`industry=Mining`)
 let e = w.reg(log(wage) ~ exper + hours, fe: worker, weights: hours)
 e.design().head(5)
-==== script 222
+==== script 224
 let w = dataset(wages).where(year == 2015)
 let m = w.reg(log(wage) ~ educ + female + industry, se: robust, level: 0.9)
 let c = m.coef_plot()
@@ -2838,7 +2870,7 @@ export(c, "coef.svg")
 export(c, "coef.pdf")
 export(c, "coef.png")
 export(e, "event.svg")
-==== script 223
+==== script 225
 let w = dataset(wages).where(year == 2015)
 let m = w.reg(log(wage) ~ educ + exper, weights: hours)
 let a = m.residual_plot()
@@ -2855,7 +2887,7 @@ export(a, "residuals.pdf")
 export(a, "residuals.png")
 export(b, "binned.svg")
 export(q, "residuals_qq.svg")
-==== script 224
+==== script 226
 let w = dataset(wages).where(year == 2015)
 let m = w.reg(log(wage) ~ educ + exper, weights: hours)
 let a = m.influence_plot()
@@ -2867,7 +2899,7 @@ export(a, "influence.svg")
 export(a, "influence.pdf")
 export(a, "influence.png")
 export(b, "influence_glm.svg")
-==== script 225
+==== script 227
 let w = dataset(wages).where(year == 2015)
 let m1 = w.reg(log(wage) ~ educ + exper)
 let m2 = w.reg(log(wage) ~ educ + exper + female + union)
@@ -2883,7 +2915,7 @@ export(a, "coefficients.svg")
 export(a, "coefficients.pdf")
 export(a, "coefficients.png")
 export(b, "odds_ratios.svg")
-==== script 226
+==== script 228
 let w = dataset(wages).where(year == 2015)
 let m = w.reg(log(wage) ~ educ + exper)
 export({mean_wage: round(w.mean(wage), 2),
@@ -2894,7 +2926,7 @@ export({mean_wage: round(w.mean(wage), 2),
         significant: m.p_values(educ) < 0.05,
         missing: NA},
        "numbers.typ")
-==== script 227
+==== script 229
 let w = dataset(wages).where(year == 2015)
 let h = w.histogram(log(wage), bins: 40, by: female)
 h
@@ -2922,7 +2954,7 @@ export(x, "boxplot.svg")
 export(d, "density.svg")
 export(q, "qq_plot.svg")
 export(m, "heatmap.svg")
-==== script 228
+==== script 230
 let wages = import("data/wages.csv")
 wages.mean(wage)
 wages.mean(hours)
@@ -2979,7 +3011,7 @@ f
 f + log(hours) - hours^2
 type_of(f)
 wage ~ interact([hours, id], order: 2) + category(id, contrast: sum)
-==== script 229
+==== script 231
 // The sample project of release 0.1.0: every function of the first engine on one data file.
 // `zeff run` in this folder prints what expected/stdout.txt holds, and its messages are
 // expected/stderr.txt; the script tests compare both byte for byte on every target.
@@ -3012,7 +3044,7 @@ scores.describe()
 scores.summary()
 print("rows:", scores.n_rows(), "mean score:", scores.mean(score))
 print(scores.variables(), 1e-7, 1234567.891, NA)
-==== script 230
+==== script 232
 // The sample project of release 0.2.0: a data-cleaning script end to end, from a spreadsheet
 // export in German format to grouped summaries and a shipped dataset. `zeff run` in this folder
 // prints what expected/stdout.txt holds, and its messages are expected/stderr.txt; the script
@@ -3058,7 +3090,7 @@ let sleep = dataset(sleep)
 sleep
 sleep.mean(extra, by: group)
 dataset(wages).summary([wage, educ], by: union)
-==== script 231
+==== script 233
 // The sample project of release 0.3.0: a simulation and its p-values end to end, with no data
 // file. `zeff run` in this folder prints what expected/stdout.txt holds, and its messages are
 // expected/stderr.txt; the script tests compare both byte for byte on every target.
@@ -3103,7 +3135,7 @@ frame(cut = cut.draw(300, seed: 7)).describe()
 wage_mix
 print("mixture median:", wage_mix.quantile(0.5))
 print("mixture P(wage > 40):", wage_mix.cdf(40, upper: true))
-==== script 232
+==== script 234
 // The sample project of release 0.4.0: a regression analysis end to end on the shipped wages,
 // from the data root to a publication table. `zeff run` in this folder prints what
 // expected/stdout.txt holds, and its messages are expected/stderr.txt; the script tests compare
@@ -3170,7 +3202,7 @@ table1
 table1.export("output/table1.docx")
 table1.export("output/table1.tex")
 m5.export("output/model5.tex")
-==== script 233
+==== script 235
 // The sample project of release 0.5.0: the language complete, with the project's own functions.
 // `zeff run` in this folder prints what expected/stdout.txt holds, and its messages are
 // expected/stderr.txt; the script tests compare both byte for byte on every target.
@@ -3249,7 +3281,7 @@ print("median:", complete.median(lwage))
 print("mean:", complete.mean(lwage))
 print("Huber location:", huber.mu)
 assert(abs(huber.mu - complete.median(lwage)) < 0.05, "the Huber location lies near the median")
-==== script 234
+==== script 236
 // The sample project of release 0.6.0: panels end to end, on the shipped wages and firms and
 // three generated files (make_data.py). `zeff run` in this folder prints what
 // expected/stdout.txt holds, and its messages are expected/stderr.txt; the script tests
@@ -3328,7 +3360,7 @@ es
 let counties = import("data/counties.csv").panel(unit: county, time: year)
 let dd = counties.reg(emp ~ treated * post, fe: county + year, cluster: county)
 dd
-==== script 235
+==== script 237
 // The sample project of the plots of release 0.7.0: fifteen figures of the shipped wages,
 // written under output/. The first six, of points, are each written in the three formats of a
 // figure: SVG and PDF, drawn with lines, and PNG, drawn in dots at 300 to the inch. The nine
@@ -3501,7 +3533,7 @@ w2010.scatter(educ, log(wage), fit: linear, color: union).export("output/fig14_s
 // 15. A regression's coefficients with their intervals, the other figure a fit draws of itself.
 let fit = wages.reg(log(wage) ~ educ + exper + female + union, cluster: worker)
 fit.coef_plot().export("output/fig15_coefficients.svg")
-==== script 236
+==== script 238
 // The sample project of release 0.7.0 for its tests: the questions a first look at the shipped
 // wages asks, each answered by the test that fits it. `zeff run` in this folder prints what
 // expected/stdout.txt holds, and its messages are expected/stderr.txt; the conformance suite
@@ -3574,7 +3606,7 @@ p_adjust(p, method: bh)
 //    Spearman.
 wages.correlation([lwage, educ, exper, hours], p_values: true)
 wages.correlation([lwage, educ, exper, hours], method: spearman)
-==== script 237
+==== script 239
 // The sample project of release 0.8.0: instrumental variables end to end on the shipped staff
 // data, a training course offered by lot and taken by choice. The data are generated, so the
 // answer is known: the course raises productivity by 4.5 units per hour. `zeff run` in this
@@ -3642,7 +3674,7 @@ let table_iv = report([ols, iv, two],
                       title: "Table 1. Productivity and the training course")
 table_iv
 table_iv.export("output/table_iv.tex")
-==== script 238
+==== script 240
 // The sample project of release 0.9.0: a binary outcome end to end on the shipped wages, the
 // union membership of workers followed over the years. `zeff run` in this folder prints what
 // expected/stdout.txt holds, and its messages are expected/stderr.txt; the conformance suite
@@ -3721,7 +3753,7 @@ let table_union = report([lg, pr],
                          title: "Table 1. Union membership: logit and probit")
 table_union
 table_union.export("output/table_union.tex")
-==== script 239
+==== script 241
 let d = import("data/Norris.csv")
 let m = d.reg(y ~ x)
 print(to(m.coef(`(intercept)`), Str))
@@ -3738,7 +3770,7 @@ print(to(ssr / 1, Str))
 print(to((ssr / 1) / (rss / 34), Str))
 print(to(rss, Str))
 print(to(rss / 34, Str))
-==== script 240
+==== script 242
 let d = import("data/Pontius.csv")
 let m = d.reg(y ~ x + x^2)
 print(to(m.coef(`(intercept)`), Str))
@@ -3757,7 +3789,7 @@ print(to(ssr / 2, Str))
 print(to((ssr / 2) / (rss / 37), Str))
 print(to(rss, Str))
 print(to(rss / 37, Str))
-==== script 241
+==== script 243
 let d = import("data/NoInt1.csv")
 let m = d.reg(y ~ x - 1)
 print(to(m.coef(`x`), Str))
@@ -3772,7 +3804,7 @@ print(to(ssr / 1, Str))
 print(to((ssr / 1) / (rss / 10), Str))
 print(to(rss, Str))
 print(to(rss / 10, Str))
-==== script 242
+==== script 244
 let d = import("data/NoInt2.csv")
 let m = d.reg(y ~ x - 1)
 print(to(m.coef(`x`), Str))
@@ -3787,7 +3819,7 @@ print(to(ssr / 1, Str))
 print(to((ssr / 1) / (rss / 2), Str))
 print(to(rss, Str))
 print(to(rss / 2, Str))
-==== script 243
+==== script 245
 let d = import("data/Filip.csv")
 let m = d.reg(y ~ x + x^2 + x^3 + x^4 + x^5 + x^6 + x^7 + x^8 + x^9 + x^10)
 print(to(m.coef(`(intercept)`), Str))
@@ -3822,7 +3854,7 @@ print(to(ssr / 10, Str))
 print(to((ssr / 10) / (rss / 71), Str))
 print(to(rss, Str))
 print(to(rss / 71, Str))
-==== script 244
+==== script 246
 let d = import("data/Longley.csv")
 let m = d.reg(y ~ x1 + x2 + x3 + x4 + x5 + x6)
 print(to(m.coef(`(intercept)`), Str))
@@ -3849,7 +3881,7 @@ print(to(ssr / 6, Str))
 print(to((ssr / 6) / (rss / 9), Str))
 print(to(rss, Str))
 print(to(rss / 9, Str))
-==== script 245
+==== script 247
 let d = import("data/Wampler1.csv")
 let m = d.reg(y ~ x + x^2 + x^3 + x^4 + x^5)
 print(to(m.coef(`(intercept)`), Str))
@@ -3874,7 +3906,7 @@ print(to(ssr / 5, Str))
 print(to((ssr / 5) / (rss / 15), Str))
 print(to(rss, Str))
 print(to(rss / 15, Str))
-==== script 246
+==== script 248
 let d = import("data/Wampler2.csv")
 let m = d.reg(y ~ x + x^2 + x^3 + x^4 + x^5)
 print(to(m.coef(`(intercept)`), Str))
@@ -3899,7 +3931,7 @@ print(to(ssr / 5, Str))
 print(to((ssr / 5) / (rss / 15), Str))
 print(to(rss, Str))
 print(to(rss / 15, Str))
-==== script 247
+==== script 249
 let d = import("data/Wampler3.csv")
 let m = d.reg(y ~ x + x^2 + x^3 + x^4 + x^5)
 print(to(m.coef(`(intercept)`), Str))
@@ -3924,7 +3956,7 @@ print(to(ssr / 5, Str))
 print(to((ssr / 5) / (rss / 15), Str))
 print(to(rss, Str))
 print(to(rss / 15, Str))
-==== script 248
+==== script 250
 let d = import("data/Wampler4.csv")
 let m = d.reg(y ~ x + x^2 + x^3 + x^4 + x^5)
 print(to(m.coef(`(intercept)`), Str))
@@ -3949,7 +3981,7 @@ print(to(ssr / 5, Str))
 print(to((ssr / 5) / (rss / 15), Str))
 print(to(rss, Str))
 print(to(rss / 15, Str))
-==== script 249
+==== script 251
 let d = import("data/Wampler5.csv")
 let m = d.reg(y ~ x + x^2 + x^3 + x^4 + x^5)
 print(to(m.coef(`(intercept)`), Str))
@@ -3974,7 +4006,7 @@ print(to(ssr / 5, Str))
 print(to((ssr / 5) / (rss / 15), Str))
 print(to(rss, Str))
 print(to(rss / 15, Str))
-==== script 250
+==== script 252
 let d = import("data/PiDigits.csv").add(t = row_number(), one = 1)
 print(to(d.mean(y), Str))
 print(to(d.sd(y), Str))
@@ -3982,7 +4014,7 @@ let v = d
     .panel(unit: one, time: t)
     .add(c = (y - mean(y)) * (coalesce(lag(y), mean(y)) - mean(y)), q = (y - mean(y))^2)
 print(to(v.sum(c) / v.sum(q), Str))
-==== script 251
+==== script 253
 let d = import("data/Lottery.csv").add(t = row_number(), one = 1)
 print(to(d.mean(y), Str))
 print(to(d.sd(y), Str))
@@ -3990,7 +4022,7 @@ let v = d
     .panel(unit: one, time: t)
     .add(c = (y - mean(y)) * (coalesce(lag(y), mean(y)) - mean(y)), q = (y - mean(y))^2)
 print(to(v.sum(c) / v.sum(q), Str))
-==== script 252
+==== script 254
 let d = import("data/Lew.csv").add(t = row_number(), one = 1)
 print(to(d.mean(y), Str))
 print(to(d.sd(y), Str))
@@ -3998,7 +4030,7 @@ let v = d
     .panel(unit: one, time: t)
     .add(c = (y - mean(y)) * (coalesce(lag(y), mean(y)) - mean(y)), q = (y - mean(y))^2)
 print(to(v.sum(c) / v.sum(q), Str))
-==== script 253
+==== script 255
 let d = import("data/Mavro.csv").add(t = row_number(), one = 1)
 print(to(d.mean(y), Str))
 print(to(d.sd(y), Str))
@@ -4006,7 +4038,7 @@ let v = d
     .panel(unit: one, time: t)
     .add(c = (y - mean(y)) * (coalesce(lag(y), mean(y)) - mean(y)), q = (y - mean(y))^2)
 print(to(v.sum(c) / v.sum(q), Str))
-==== script 254
+==== script 256
 let d = import("data/Michelso.csv").add(t = row_number(), one = 1)
 print(to(d.mean(y), Str))
 print(to(d.sd(y), Str))
@@ -4014,7 +4046,7 @@ let v = d
     .panel(unit: one, time: t)
     .add(c = (y - mean(y)) * (coalesce(lag(y), mean(y)) - mean(y)), q = (y - mean(y))^2)
 print(to(v.sum(c) / v.sum(q), Str))
-==== script 255
+==== script 257
 let d = import("data/NumAcc1.csv").add(t = row_number(), one = 1)
 print(to(d.mean(y), Str))
 print(to(d.sd(y), Str))
@@ -4022,7 +4054,7 @@ let v = d
     .panel(unit: one, time: t)
     .add(c = (y - mean(y)) * (coalesce(lag(y), mean(y)) - mean(y)), q = (y - mean(y))^2)
 print(to(v.sum(c) / v.sum(q), Str))
-==== script 256
+==== script 258
 let d = import("data/NumAcc2.csv").add(t = row_number(), one = 1)
 print(to(d.mean(y), Str))
 print(to(d.sd(y), Str))
@@ -4030,7 +4062,7 @@ let v = d
     .panel(unit: one, time: t)
     .add(c = (y - mean(y)) * (coalesce(lag(y), mean(y)) - mean(y)), q = (y - mean(y))^2)
 print(to(v.sum(c) / v.sum(q), Str))
-==== script 257
+==== script 259
 let d = import("data/NumAcc3.csv").add(t = row_number(), one = 1)
 print(to(d.mean(y), Str))
 print(to(d.sd(y), Str))
@@ -4038,7 +4070,7 @@ let v = d
     .panel(unit: one, time: t)
     .add(c = (y - mean(y)) * (coalesce(lag(y), mean(y)) - mean(y)), q = (y - mean(y))^2)
 print(to(v.sum(c) / v.sum(q), Str))
-==== script 258
+==== script 260
 let d = import("data/NumAcc4.csv").add(t = row_number(), one = 1)
 print(to(d.mean(y), Str))
 print(to(d.sd(y), Str))
@@ -4046,57 +4078,57 @@ let v = d
     .panel(unit: one, time: t)
     .add(c = (y - mean(y)) * (coalesce(lag(y), mean(y)) - mean(y)), q = (y - mean(y))^2)
 print(to(v.sum(c) / v.sum(q), Str))
-==== script 259
+==== script 261
 let d = import("data/SiRstv.csv")
 let a = d.anova(y, group: g, equal_var: true)
 print(to(a.statistic(), Str))
 print(to(a.effect_size(), Str))
-==== script 260
+==== script 262
 let d = import("data/SmLs01.csv")
 let a = d.anova(y, group: g, equal_var: true)
 print(to(a.statistic(), Str))
 print(to(a.effect_size(), Str))
-==== script 261
+==== script 263
 let d = import("data/SmLs02.csv")
 let a = d.anova(y, group: g, equal_var: true)
 print(to(a.statistic(), Str))
 print(to(a.effect_size(), Str))
-==== script 262
+==== script 264
 let d = import("data/SmLs03.csv")
 let a = d.anova(y, group: g, equal_var: true)
 print(to(a.statistic(), Str))
 print(to(a.effect_size(), Str))
-==== script 263
+==== script 265
 let d = import("data/AtmWtAg.csv")
 let a = d.anova(y, group: g, equal_var: true)
 print(to(a.statistic(), Str))
 print(to(a.effect_size(), Str))
-==== script 264
+==== script 266
 let d = import("data/SmLs04.csv")
 let a = d.anova(y, group: g, equal_var: true)
 print(to(a.statistic(), Str))
 print(to(a.effect_size(), Str))
-==== script 265
+==== script 267
 let d = import("data/SmLs05.csv")
 let a = d.anova(y, group: g, equal_var: true)
 print(to(a.statistic(), Str))
 print(to(a.effect_size(), Str))
-==== script 266
+==== script 268
 let d = import("data/SmLs06.csv")
 let a = d.anova(y, group: g, equal_var: true)
 print(to(a.statistic(), Str))
 print(to(a.effect_size(), Str))
-==== script 267
+==== script 269
 let d = import("data/SmLs07.csv")
 let a = d.anova(y, group: g, equal_var: true)
 print(to(a.statistic(), Str))
 print(to(a.effect_size(), Str))
-==== script 268
+==== script 270
 let d = import("data/SmLs08.csv")
 let a = d.anova(y, group: g, equal_var: true)
 print(to(a.statistic(), Str))
 print(to(a.effect_size(), Str))
-==== script 269
+==== script 271
 let d = import("data/SmLs09.csv")
 let a = d.anova(y, group: g, equal_var: true)
 print(to(a.statistic(), Str))

@@ -45,3 +45,8 @@ likelihood is nearly flat in one direction, refused by the fit's own self-check 
 error, where the score had been measured against the size of its terms and not by the gain a
 further step would bring.
 
+Two of 0.10.0 are wrong numbers that the validation record found (step 46a2), in every release
+since 0.3.0 and in places no ordinary analysis reaches: a quantile at a probability below about
+1e-100 where the distribution's first parameter is large, and Student's t losing digits as its
+degrees of freedom grow. The second prints its figures to fifteen digits, since six would not
+show it.

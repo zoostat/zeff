@@ -450,7 +450,7 @@ pub fn incomplete_gamma_inverse(a: f64, p: f64, upper: bool) -> f64 {
             maths::exp((maths::log(target) + maths::log(a) + log_gamma(a)) / a)
         }
     };
-    newton_with_bracket(
+    let arrived = newton_with_bracket(
         x,
         0.0,
         f64::INFINITY,
@@ -461,6 +461,17 @@ pub fn incomplete_gamma_inverse(a: f64, p: f64, upper: bool) -> f64 {
         },
         &mut x,
     );
+    if !arrived && !target_upper {
+        // Deep in the lower tail: from the leading term of the series, in logarithms.
+        let start = maths::exp((maths::log(target) + maths::log(a) + log_gamma(a)) / a);
+        x = lower_tail_root_in_logs(
+            start,
+            f64::INFINITY,
+            |x| incomplete_gamma(a, x).lower,
+            |x| gamma_density(a, x),
+            target,
+        );
+    }
     x
 }
 
@@ -628,7 +639,7 @@ pub fn incomplete_beta_inverse(a: f64, b: f64, p: f64, upper: bool) -> f64 {
     if !(x > 0.0 && x < 1.0) {
         x = mean;
     }
-    newton_with_bracket(
+    let arrived = newton_with_bracket(
         x,
         0.0,
         1.0,
@@ -639,12 +650,28 @@ pub fn incomplete_beta_inverse(a: f64, b: f64, p: f64, upper: bool) -> f64 {
         },
         &mut x,
     );
+    if !arrived && !target_upper {
+        // Deep in the lower tail: from the leading term near nought, in logarithms.
+        let start = maths::exp((maths::log(target) + maths::log(a) + log_beta(a, b)) / a);
+        x = lower_tail_root_in_logs(
+            start,
+            1.0,
+            |x| incomplete_beta(a, b, x).lower,
+            |x| beta_density(a, b, x),
+            target,
+        );
+    }
     x
 }
 
 /// Newton's method on an increasing or decreasing `f` with a bracket kept at every step: a step
 /// that leaves the bracket, or fails to shrink it, is replaced by a bisection (an expansion when
 /// the bracket is open above). `f` is the function less its target; `derivative` its slope.
+///
+/// Returns whether it arrived: `false` when the steps ran out or the function gave no number,
+/// and `result` is then only the place reached. Deep in a lower tail that begins as a power
+/// x^a, each step moves x by its a-th part, so that a root far below the start is not reached
+/// in any number of steps worth taking; [`lower_tail_root_in_logs`] finds it then.
 fn newton_with_bracket(
     start: f64,
     mut lo: f64,
@@ -652,7 +679,7 @@ fn newton_with_bracket(
     f: impl Fn(f64) -> f64,
     derivative: impl Fn(f64) -> f64,
     result: &mut f64,
-) {
+) -> bool {
     let mut x = start;
     // Which way `f` runs: from its values at the ends of a finite bracket, where both are
     // defined; otherwise from its slope at the start, which lies where the function moves (the
@@ -686,9 +713,14 @@ fn newton_with_bracket(
             }
         }
     };
+    let mut arrived = false;
     for _ in 0..200 {
         let fx = f(x);
-        if fx == 0.0 || fx.is_nan() {
+        if fx == 0.0 {
+            arrived = true;
+            break;
+        }
+        if fx.is_nan() {
             break;
         }
         // Tighten the bracket from the sign of f.
@@ -714,10 +746,83 @@ fn newton_with_bracket(
         let step = (next - x).abs();
         x = next;
         if step <= 4.0 * f64::EPSILON * x.abs() || hi - lo <= 4.0 * f64::EPSILON * x.abs() {
+            arrived = true;
             break;
         }
     }
     *result = x;
+    arrived
+}
+
+/// The root of `tail(x) = target` for an increasing lower tail, found in logarithms: Newton's
+/// method on ln tail against ln x, with a bracket kept at every step. A lower tail that begins
+/// as a power x^a is close to a straight line in these coordinates, so a few steps arrive from
+/// anywhere, where the same method on the tail itself creeps (release 0.10.0, step 46a2: the
+/// inverses of the incomplete gamma and beta functions were wrong below a probability of about
+/// 1e-100 at a large first parameter). `top` is the largest x the root can be, one for the
+/// beta function and infinite for the gamma. The last steps are taken on the tail itself,
+/// which is where the last digits of x are.
+fn lower_tail_root_in_logs(
+    start: f64,
+    top: f64,
+    tail: impl Fn(f64) -> f64,
+    density: impl Fn(f64) -> f64,
+    target: f64,
+) -> f64 {
+    let ln_target = maths::log(target);
+    // ln x from the smallest double to `top`, or to the largest double.
+    let (mut lo, mut hi) = (-745.0, maths::log(top.min(f64::MAX)));
+    let mut u = maths::log(start).clamp(lo, hi);
+    if !u.is_finite() {
+        u = 0.5 * (lo + hi);
+    }
+    for _ in 0..200 {
+        let x = maths::exp(u);
+        let below = tail(x);
+        // A tail that underflowed to nought lies below any target.
+        let g = if below > 0.0 {
+            maths::log(below) - ln_target
+        } else {
+            f64::NEG_INFINITY
+        };
+        if g == 0.0 || g.is_nan() {
+            break;
+        }
+        if g < 0.0 {
+            lo = u;
+        } else {
+            hi = u;
+        }
+        // The slope of ln tail against ln x is x times the density over the tail.
+        let slope = x * density(x) / below;
+        let mut next = if g.is_finite() && slope > 0.0 && slope.is_finite() {
+            u - g / slope
+        } else {
+            f64::NAN
+        };
+        if !(next > lo && next < hi) {
+            next = 0.5 * (lo + hi);
+        }
+        let step = (next - u).abs();
+        u = next;
+        if step <= 4.0 * f64::EPSILON * u.abs().max(1.0) || hi - lo <= 4.0 * f64::EPSILON {
+            break;
+        }
+    }
+    // ln x near 700 holds x to thirteen digits only: the last ones come from steps on the
+    // tail itself, which square the digits each time now that the root is at hand.
+    let mut x = maths::exp(u);
+    for _ in 0..4 {
+        let step = (tail(x) - target) / density(x);
+        if !(step.is_finite() && step.abs() < 1e-6 * x) {
+            break;
+        }
+        x -= step;
+        if step.abs() <= 2.0 * f64::EPSILON * x {
+            break;
+        }
+    }
+    x
 }
 
 /// n! for n = 0 to 170, each the double nearest the exact value (written by Python's exact

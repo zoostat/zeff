@@ -1,0 +1,15 @@
+// Corrected at release 0.10.0 (step 46a2); wrong in releases 0.3.0 to 0.9.0. A quantile at a
+// probability below about 1e-100 was wrong where the distribution's first parameter is large:
+// `quantile(dist.t(df: 1000), 1e-300)` gave -23.9444 where -54.2914 is right, and
+// `quantile(dist.chi2(df: 1000), 1e-250)` gave 5.6e16 where 134.06 is right. The inverses of the
+// incomplete gamma and beta functions took Newton's steps on a tail that begins as a power of x,
+// which move x by its a-th part each, and gave the place they had reached when their steps ran
+// out. Such a root is now found in logarithms. The validation of the families at the fifteen
+// digits of R's file, and then against values computed at 70 digits, found it. No rows.
+quantile(dist.t(df: 1000), 1e-300)
+quantile(dist.t(df: 30), 1e-100)
+quantile(dist.chi2(df: 1000), 1e-250)
+quantile(dist.chi2(df: 1000), 1e-150)
+quantile(dist.beta(500, 0.5), 1e-300)
+quantile(dist.gamma(500, rate: 2), 1e-200)
+quantile(dist.f(df1: 1000, df2: 1000), 1e-200)

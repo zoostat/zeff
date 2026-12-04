@@ -2376,7 +2376,7 @@ pub struct Regression {
 /// Every regression, oldest first. The first three are the faults the pre-release routine of
 /// 0.7.0 found and corrected before its tag (release notes of 0.7.0, "Validation"); the next
 /// two, the internal errors of step 20g of 0.8.0.
-pub const REGRESSIONS: [Regression; 9] = [
+pub const REGRESSIONS: [Regression; 11] = [
     Regression {
         name: "values_above_1e150",
         corrected: "0.7.0",
@@ -2439,6 +2439,21 @@ pub const REGRESSIONS: [Regression; 9] = [
         corrected: "0.9.0",
         held: Held::Run,
         script: include_str!("../regressions/likelihood_flat_in_one_direction.zeff"),
+    },
+    // The two faults the validation of the distributions found (release 0.10.0, step 46a2):
+    // a quantile far in a lower tail at a large first parameter, wrong since 0.3.0, and
+    // Student's t losing digits as its degrees of freedom grow.
+    Regression {
+        name: "quantile_far_in_a_lower_tail",
+        corrected: "0.10.0",
+        held: Held::Run,
+        script: include_str!("../regressions/quantile_far_in_a_lower_tail.zeff"),
+    },
+    Regression {
+        name: "students_t_at_many_degrees_of_freedom",
+        corrected: "0.10.0",
+        held: Held::Run,
+        script: include_str!("../regressions/students_t_at_many_degrees_of_freedom.zeff"),
     },
 ];
 

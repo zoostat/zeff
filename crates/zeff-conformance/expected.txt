@@ -101,8 +101,8 @@ special/incomplete_beta 948805e8d32d7820
 special/incomplete_beta_inverse 9fe4374eecbb402e
 random/philox bfcc0e89d2e2c989
 random/uniform 2be774397b461029
-dist/values 2ab6154ee800aa0d
-dist/draws ca2799137318d776
+dist/values d872a105b97cd1bf
+dist/draws 62047c794f36902a
 dist/tukey 9fbedd1d79e23c46
 dist/weibull_logistic ad70b5980d8bb6dc
 dist/hypergeometric 2fd8df3931a77edb
@@ -343,6 +343,10 @@ regressions/test_result_as_typst/output/one_mean.typ 84b0fd46ccc0e124
 regressions/test_result_as_typst/output/two_groups.typ 6f50e1a411dd06af
 regressions/likelihood_flat_in_one_direction/stdout 502458885330f2c9
 regressions/likelihood_flat_in_one_direction/stderr cbf29ce484222325
+regressions/quantile_far_in_a_lower_tail/stdout 6cabb287035efdd9
+regressions/quantile_far_in_a_lower_tail/stderr cbf29ce484222325
+regressions/students_t_at_many_degrees_of_freedom/stdout 1a30d9257daea5d9
+regressions/students_t_at_many_degrees_of_freedom/stderr cbf29ce484222325
 plot/lines/stdout c69bf28498722bf2
 plot/lines/stderr 292ed9115946fd12
 plot/lines/scene 8254e5ee90898373

@@ -566,21 +566,55 @@ fn discrete_quantile(d: &Distribution, p: f64, start: f64, upper_bound: f64) -> 
     hi
 }
 
-/// The t distribution's tails: half the incomplete beta function at ν / (ν + t²), on the side of
-/// t; above 400,000 degrees of freedom the normal approximation R uses, so that the reference and
-/// the engine agree where the continued fraction would lose digits.
-fn t_tails(df: f64, t: f64) -> Tails {
-    if df > 400_000.0 {
-        let correction = 1.0 / (4.0 * df);
-        // t (1 − c) / √(1 + 2c t²), written as (1 − c) sign(t) / √(1/t² + 2c) so that a huge t
-        // does not overflow to a ratio of infinities.
-        let z = if t == 0.0 {
-            0.0
-        } else {
-            (1.0 - correction) * t.signum() / (1.0 / (t * t) + 2.0 * correction).sqrt()
-        };
-        return special::normal_tails(z);
+/// Above this many degrees of freedom the tails of Student's t come from Hill's expansion
+/// about the normal distribution, [`t_tails_by_expansion`]: the continued fraction of the
+/// incomplete beta function loses about ν × 1e-17 of its value as ν grows, and is past the
+/// 1e-12 of the class from some 100,000. At 10,000 the two methods are each within 1e-12 of
+/// the values computed at 70 digits (`tests/reference/far_tails.json`); below, the expansion
+/// loses its far tail and the continued fraction has every digit.
+const T_BY_EXPANSION_ABOVE: f64 = 10_000.0;
+
+/// The tails of Student's t at many degrees of freedom, by the expansion of G. W. Hill
+/// (Algorithm 395, Communications of the ACM 13, 1970): with a = ν − ½, b = 48 a² and
+/// y = a ln(1 + t²/ν), the tail beyond |t| is the normal tail beyond
+/// z = √y (1 + (y + 3)/b − (0.4 y³ + 3.3 y² + 24 y + 85.5) / (b (0.8 y² + 100 + b))).
+/// The terms left out are of the order of 1/a³, so that from ν = 10,000 the tail is right to
+/// thirteen digits wherever it is a number at all. Releases 0.3.0 to 0.9.0 took the continued
+/// fraction up to 400,000 and, above that, the cruder normal approximation R once took there,
+/// which is wrong by up to 5e-7 in a far tail (release 0.10.0, step 46a2).
+fn t_tails_by_expansion(df: f64, t: f64) -> Tails {
+    if df.is_infinite() {
+        return special::normal_tails(t);
     }
+    let a = df - 0.5;
+    let b = 48.0 * a * a;
+    // t²/ν as the square of t/√ν, which a huge t does not overflow.
+    let ratio = t / df.sqrt();
+    let y = a * maths::log1p(ratio * ratio);
+    // Beyond z = 39 the normal tail is below every double.
+    if y.is_nan() || y > 1e4 {
+        return if t > 0.0 {
+            Tails {
+                lower: 1.0,
+                upper: 0.0,
+            }
+        } else {
+            Tails {
+                lower: 0.0,
+                upper: 1.0,
+            }
+        };
+    }
+    let z = (((((-0.4 * y - 3.3) * y - 24.0) * y - 85.5) / (0.8 * y * y + 100.0 + b) + y + 3.0)
+        / b
+        + 1.0)
+        * y.sqrt();
+    special::normal_tails(if t < 0.0 { -z } else { z })
+}
+
+/// The t distribution's tails: half the incomplete beta function at ν / (ν + t²), on the side of
+/// t; above 10,000 degrees of freedom Hill's expansion about the normal distribution.
+fn t_tails(df: f64, t: f64) -> Tails {
     if t.is_infinite() {
         return if t > 0.0 {
             Tails {
@@ -593,6 +627,9 @@ fn t_tails(df: f64, t: f64) -> Tails {
                 upper: 1.0,
             }
         };
+    }
+    if df > T_BY_EXPANSION_ABOVE {
+        return t_tails_by_expansion(df, t);
     }
     // Past |t| = 1e150 the ratio ν / (ν + t²) is below the smallest Float, and the tail is its
     // leading term in logarithms: ½ x^(ν/2) / ((ν/2) B(ν/2, ½)) with ln x = ln ν − 2 ln |t|.
@@ -624,24 +661,42 @@ fn t_tails(df: f64, t: f64) -> Tails {
 
 /// The t distribution's quantile: from the inverse incomplete beta on the smaller tail.
 fn t_quantile(df: f64, p: f64) -> f64 {
-    if df > 400_000.0 {
-        // Invert the normal approximation of `t_tails` by a few Newton steps from the normal.
-        let mut t = special::normal_quantile(p, false);
-        for _ in 0..4 {
-            let f = t_tails(df, t).lower - p;
-            let density = pdf(
-                &Distribution::Family {
-                    name: "t",
-                    params: vec![("df", df)],
-                },
-                t,
-            );
-            if density == 0.0 {
-                break;
+    if df > T_BY_EXPANSION_ABOVE {
+        // Invert the expansion of `t_tails` from the normal quantile, on the smaller tail and
+        // in logarithms: ln of the tail is nearly a parabola in t, so that Newton's steps
+        // arrive in a few from the normal start even at a probability of 1e-300, where steps
+        // on the tail itself would creep. The slope of the tail is the density, whose
+        // constant at many degrees of freedom is that of the normal less 1/(4ν).
+        let (q, negative) = if p <= 0.5 {
+            (p, true)
+        } else {
+            (1.0 - p, false)
+        };
+        let mut t = special::normal_quantile(q, false);
+        if t.is_finite() && t < 0.0 {
+            let ln_q = maths::log(q);
+            for _ in 0..50 {
+                let tail = t_tails(df, t).lower;
+                let ratio = t / df.sqrt();
+                let density = maths::exp(
+                    -0.918_938_533_204_672_8
+                        - 0.25 / df
+                        - 0.5 * (df + 1.0) * maths::log1p(ratio * ratio),
+                );
+                if !(tail > 0.0 && density > 0.0) {
+                    break;
+                }
+                let step = (maths::log(tail) - ln_q) * tail / density;
+                if !step.is_finite() {
+                    break;
+                }
+                t -= step;
+                if step.abs() <= 4.0 * f64::EPSILON * t.abs() {
+                    break;
+                }
             }
-            t -= f / density;
         }
-        return t;
+        return if negative { t } else { -t };
     }
     let (q, negative) = if p <= 0.5 {
         (p, true)

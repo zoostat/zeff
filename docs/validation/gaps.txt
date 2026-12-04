@@ -152,19 +152,7 @@ save
 row
 dataset
 datasets
-dist.normal
-dist.lognormal
-dist.uniform
-dist.exponential
-dist.t
-dist.chi2
-dist.f
 dist.tukey
-dist.gamma
-dist.beta
-dist.binomial
-dist.poisson
-dist.negbinomial
 dist.mixture
 draw
 summary of a result
