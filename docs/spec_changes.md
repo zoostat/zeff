@@ -1481,3 +1481,7 @@ Raised at step 46a4 of release 0.10.0: #317, when the loss of digits of the inco
 ## 4 December 2026 — zeff_open_decisions.md, new entry #318
 
 Raised at step 46h of release 0.10.0, by the edge-case dataset of extreme weights: #318, frequency weights that stand for very many rows, which the rank tests write out one by one and Fisher's test of a 2 × 2 table walks through table by table. Recommended A, a stated bound at 0.10.0 (ten million rows; a million tables) and the rank tests computed from the counts at 0.11.0; taken as recommended under the standing instruction and the owner's to overturn. No normative text is changed.
+
+## 4 December 2026 — zeff_open_decisions.md, new entry #319
+
+Raised by the owner from samples of release 0.10.0: #319, a standard error that is not zero printed as zeros in `report`, `(0.000)`, which decisions #171 and #212 do not reach. Recommended A, the rule carried to the standard error and the limits of an interval, at 0.11.0; left open for the owner. No normative text is changed.

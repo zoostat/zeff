@@ -345,6 +345,7 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 316 | The pages of the language (#211, item 8): how they are asked for on the command line, the parts of a page, and which words open one | Recommended A for each: `zeff help language` lists the pages and `zeff help language <name>` opens one, as `zeff help methods` and `zeff help method <name>` do; a page has a line, a few sentences, one example with its output, the rules worth knowing, R's and Stata's forms, and the functions it names; `zeff help <word>` opens the page of a word of the language that no function, package or dataset has (`let`, `NA`, `for`), looked for last | open; raised 4 December 2026 at step 44g of 0.10.0; taken as recommended under the standing instruction, the owner's to overturn; deadline 0.10.0 |
 | 317 | The incomplete beta function at a parameter above 100,000 (`dist.beta`, `dist.f`, `dist.binomial`, `dist.negbinomial`): when its loss of digits, a known issue since 0.3.0 and now measured, is closed | Recommended A: the large-parameter expansions at 0.11.0; until then the limit is stated, measured and bounded in the validation record and in the known issues (up to 1e-10 to a parameter of a million, 1e-8 at a hundred million against a small one), and no result is hidden | open; raised 4 December 2026 at step 46a4 of 0.10.0; taken as recommended under the standing instruction, the owner's to overturn; deadline 0.11.0 |
 | 318 | Frequency weights that stand for very many rows: a rank test (`wilcoxon_test`, `kruskal_test`) writes every row out, and Fisher's test of a 2 × 2 table walks through every table with its margins | Recommended A: at 0.10.0 each refuses beyond a stated bound (ten million rows; a million tables) with the test to use in its place, and a total beyond 2^53 is refused by every weighted function; the rank tests computed from the counts themselves at 0.11.0 | open; raised 4 December 2026 at step 46h of 0.10.0; taken as recommended under the standing instruction, the owner's to overturn; deadline 0.11.0 |
+| 319 | A standard error that is not zero printed as zeros in `report`, `(0.000)` | Recommended A: the rule of #171 and #212 carried to the standard error and the limits of an interval: one that is not zero and would print as zeros is written to two significant digits, `(0.00046)`; the coefficient keeps its decimals | open; raised 4 December 2026 by the owner, from the samples of 0.10.0; deadline 0.11.0 |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -6541,3 +6542,25 @@ Raised on 4 December 2026 at step 46h of release 0.10.0, by the edge-case datase
 Stata's `ranksum` and `kwallis` take frequency weights of any size, since they work from the counts; R has no frequency weights, and its `wilcox.test` on rows repeated meets the same wall of memory.
 
 *Recommendation.* A. Deadline: 0.11.0.
+
+### 319. A standard error that is not zero printed as zeros
+
+Raised on 4 December 2026 by the owner, from samples of release 0.10.0 run on the shipped wages:
+
+```
+let m1 = wages.reg(log(wage) ~ educ + exper, se: robust)
+report([m1, m2, m3])
+                    (1)
+  exper          0.022***
+                (0.000)
+```
+
+The robust standard error of `exper` is 0.000456 (R agrees: 0.000456). `report` rounds estimates and standard errors to `digits:` decimals, three unless given. Decisions #171 and #212 write a coefficient that is not zero and would print as zeros to two significant digits, and its standard error to the same decimals; they say nothing of a standard error, or a limit of an interval, that rounds to zeros under a coefficient that does not. The reader sees `(0.000)`, which reads as no uncertainty at all, and cannot divide the coefficient by it. The fit's own table, at four decimals, would show the same for a standard error below 0.00005.
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. **The rule carried to the standard error and the interval: a standard error or a limit that is not zero and would print as zeros is written to two significant digits, `(0.00046)`, below one in a million with an exponent; the coefficient keeps its decimals; the column keeps its decimal points one under another** | No table shows a zero that is not one; the precision of every coefficient can be read; one rule for every number in a table of estimates | The cell is wider than its neighbours; printed outputs that hold such a row change |
+| B. As now: the standard error follows the coefficient's decimals, and `(0.000)` is read as "below 0.0005" | Many published tables round so; no change | It looks like a standard error of zero; the advice to rescale or raise `digits:` is left to the reader |
+| C. A note under the table naming the terms whose standard error prints as zeros, with `digits:` or a rescaled variable as the remedy | The table keeps its widths | The number is still not shown |
+
+*Recommendation.* A, at 0.11.0, when the formats of the tables are revisited; the help pages of `report` and the fits say it. Deadline: 0.11.0.
