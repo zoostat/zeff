@@ -347,6 +347,7 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 318 | Frequency weights that stand for very many rows: a rank test (`wilcoxon_test`, `kruskal_test`) writes every row out, and Fisher's test of a 2 × 2 table walks through every table with its margins | Recommended A: at 0.10.0 each refuses beyond a stated bound (ten million rows; a million tables) with the test to use in its place, and a total beyond 2^53 is refused by every weighted function; the rank tests computed from the counts themselves at 0.11.0 | open; raised 4 December 2026 at step 46h of 0.10.0; taken as recommended under the standing instruction, the owner's to overturn; deadline 0.11.0 |
 | 319 | A standard error that is not zero printed as zeros in `report`, `(0.000)` | Recommended A: the rule of #171 and #212 carried to the standard error and the limits of an interval: one that is not zero and would print as zeros is written to two significant digits, `(0.00046)`; the coefficient keeps its decimals | open; raised 4 December 2026 by the owner, from the samples of 0.10.0; deadline 0.11.0 |
 | 320 | Zemp Studio: the plan, and five questions for the review at the close of Zeff 1.5 | Studio's start stays at the review of #125; nothing of Studio is built before it; the plan, kept outside the repositories, builds Studio in stages after the review; at the review the owner decides (a) start then or after Zeff 2.0.0, (b) the menu plan of #125, (c) the free and paid line inside Studio, (d) Studio web's address beside Lite's own, (e) how Studio's first public release is numbered | start confirmed 4 December 2026 (the owner's "Yes, keep it"); (a) to (e) due at the review at the close of Zeff 1.5 |
+| 321 | An index inside a formula, `productivity ~ xs[1]` with `xs` a set of variables made by `vars()`: the engine stops with an internal error (Z9001) instead of a message | Recommended A: the checker refuses `[ ]` inside a formula, before anything runs, with the error the same index gets outside one (Z0221), the term underlined and a help line naming what to write (the variable itself, or `for x in xs { ... }`); the test written first from the reproducer; at 0.10.0, as a step before the pre-release routine | open; raised 4 December 2026, while the code of the owner's mockups of Zemp Studio was run on 0.10.0-dev; an S2 bug (testing handbook, section 3); deadline 0.10.0 |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -6589,3 +6590,35 @@ Raised on 4 December 2026 by the owner: "Zemp Studio Plan". A plan was drawn fro
 The evidence brought to the review: Lite in use, from the counts of #116 and the problems reported; the names, options and results changed between Zeff 1.1 and 1.5, which Studio's guides and builders must follow; the paid tiers and the cost of building a private repository's desktop apps; and the plan measured again against the catalogue of that day.
 
 *Where and when.* The review is a step of Zeff 1.5's checklist (#125), and this entry is read with it. No normative text is changed.
+
+### 321. An index inside a formula stops the engine with an internal error
+
+Raised on 4 December 2026, while the code of the owner's mockups of Zemp Studio's dialogs (#320) was run on Zeff 0.10.0-dev. A set of variables made with `vars()` and indexed inside a formula stops the script with an internal error, which says the fault is Zeff's:
+
+```
+let staff = dataset(staff)
+let xs = vars(age, tenure)
+staff.reg(productivity ~ xs[0])
+```
+
+```
+error[Z9001]: internal error: this is a bug in Zeff, not in your script (a term the checker does not admit)
+ --> index.zeff:3:11
+  |
+3 | staff.reg(productivity ~ xs[0])
+  |           ^^^^^^^^^^^^^^^^^^^^ here
+```
+
+Indices begin at 1 (Language Reference, section 3.7, "Indexing"), but the index is not the cause: `xs[1]` and `xs[2]` give the same, and so does any `[ ]` inside a formula, on either side of `~` and inside a term's arithmetic, `xs[1] ~ age`, `productivity ~ age + ks[1]` and `productivity ~ log(age + ks[1])` with `let ks = [1, 2]`. Outside a formula the same index is refused as it should be: `print(xs[1])`, `let x1 = xs[1]` and `staff.mean(xs[1])` each give Z0221, "`[ ]` indexes a list or a mapping, not a Vars", with a help line. Inside a formula the checker lets the index through, and the step that turns the formula into the terms of the model has no rule for it. That step is the same in the engines of 0.8.0 and 0.9.0, so the released 0.9.0 very likely does the same; it was not run there. The testing handbook (section 3) calls an internal error an S2 bug, to be fixed in the next patch release; no 0.9.1 is planned, so 0.10.0 is the first release that can carry the fix.
+
+*What the user should see.* An error in the script, not in Zeff, found when the script is checked, before anything runs: Z0221, as outside a formula, with the term underlined, a message saying that a formula takes no `[ ]` (section 7.1 has no form for it), and a help line naming what to write instead: the variable itself, `productivity ~ age`, or a loop over the set, `for x in xs { staff.reg(productivity ~ x) }`, which runs today. Every `[ ]` inside a formula is refused the same way, naming the term.
+
+*Context only, not part of this entry.* The whole set inside a formula, `staff.reg(productivity ~ xs)`, is refused with Z0101 ("no variable `xs` in `staff`"), although section 6 of the Language Reference ("Names inside a frame's methods") says that a binding holding a `Var` or `Vars` stands for the variables it names, while the table of names in section 3.7 lets a formula's names be columns, loop variables and parameters only; the owner has not asked for that gap to be recorded, and no entry is opened for it.
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. **Refused when the script is checked, with Z0221 and a help line, at 0.10.0, as a step added before the pre-release routine; the test written first from the reproducer, and the other places where a value meets a formula looked at for the same gap** | No release after 0.9.0 ships an internal error already known; the fix is small and changes no result; it meets the handbook's target for an S2 bug | One more step in a release near its close |
+| B. The same refusal at 0.11.0 | 0.10.0's checklist unchanged | 0.10.0 ships the internal error; users of Zemp Lite reach it from a formula they type |
+| C. A meaning for `xs[i]`, the i-th variable of the set, in formulas and everywhere else | A set could be taken apart where it is used | A change to the language, not the fix of a bug, which would need a decision of its own; the internal error stays until it is made |
+
+*Recommendation.* A. Deadline: 0.10.0.

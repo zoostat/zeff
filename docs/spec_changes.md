@@ -1489,3 +1489,7 @@ Raised by the owner from samples of release 0.10.0: #319, a standard error that 
 ## 4 December 2026 — zeff_open_decisions.md, new entry #320
 
 From the owner's request for a plan of Zemp Studio ("Zemp Studio Plan"), entered at his word "Yes, keep it": #320, Studio's start kept at the review at the close of Zeff 1.5 (#125), the plan kept outside the repositories, and five questions for that review: (a) and (b) already #125's; (c) the free and paid line inside Studio; (d) Studio web's address beside Lite's own; (e) how Studio's first public release is numbered. The row and the entry of #125 note the confirmation. No normative text is changed here.
+
+## 4 December 2026 — zeff_open_decisions.md, new entry #321
+
+Raised while the code of the owner's mockups of Zemp Studio was run on 0.10.0-dev: #321, an index inside a formula, `productivity ~ xs[1]` with `xs` made by `vars()`, stops the engine with an internal error (Z9001), where outside a formula the same index is refused with Z0221. An S2 bug of the testing handbook; recommended A, the same refusal when the script is checked, with a help line, at 0.10.0 as a step before the pre-release routine; left open for the owner. No normative text is changed.
