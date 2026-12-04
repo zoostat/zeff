@@ -1485,3 +1485,7 @@ Raised at step 46h of release 0.10.0, by the edge-case dataset of extreme weight
 ## 4 December 2026 — zeff_open_decisions.md, new entry #319
 
 Raised by the owner from samples of release 0.10.0: #319, a standard error that is not zero printed as zeros in `report`, `(0.000)`, which decisions #171 and #212 do not reach. Recommended A, the rule carried to the standard error and the limits of an interval, at 0.11.0; left open for the owner. No normative text is changed.
+
+## 4 December 2026 — zeff_open_decisions.md, new entry #320
+
+From the owner's request for a plan of Zemp Studio ("Zemp Studio Plan"), entered at his word "Yes, keep it": #320, Studio's start kept at the review at the close of Zeff 1.5 (#125), the plan kept outside the repositories, and five questions for that review: (a) and (b) already #125's; (c) the free and paid line inside Studio; (d) Studio web's address beside Lite's own; (e) how Studio's first public release is numbered. The row and the entry of #125 note the confirmation. No normative text is changed here.
