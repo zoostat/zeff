@@ -6932,6 +6932,23 @@ Slow work is S4 in the testing handbook (section 3): due in the next release if 
 
 *Recommendation.* A. Deadline: 0.11.0.
 
+*Added (5 December 2026): why `fread` reads so much faster.* The owner asked why; given the causes below and asked whether they should be added here, he said: "Yes, add them". Times on the same Mac with the file cache warm: `fread` of `data.table` 1.18.4 in R 4.6.0, on one thread and on its default of 5 (the Mac has 10 cores), and Zeff's optimised build of 27 November, whose reader (`packages/tier1/data/src/csv.rs`) has not changed since 23 November. Peak memory by `/usr/bin/time -l`; `fread`'s includes R itself, which with `data.table` loaded and nothing read takes 81 MB.
+
+| File | Zeff | `fread`, one thread | `fread`, 5 threads | Peak memory: Zeff, `fread` |
+| --- | --- | --- | --- | --- |
+| 6,841,121 rows and 4 columns, 203 MB | 2.55 s | 0.51 s | 0.34 s | 2,007 MB, 476 MB |
+| 30,490 rows and 1,919 columns, 120 MB | 6.26 s | 0.64 s | 0.30 s | 3,381 MB, 473 MB |
+
+Threads explain less than half of the gap: on one thread `fread` is still 5 and 10 times faster. The rest lies in how the reader works, as its code shows:
+
+1. **Every value is copied into a text of its own before any column is built.** `split_records` copies each field into a separate `String` and holds the whole file as rows of them; the columns are built only afterwards. The wide file's 58,510,310 values become as many texts, about 61 bytes a value at the peak. `fread` parses the bytes of the file, mapped into memory, straight into typed columns.
+2. **Each number is parsed twice.** `classify` parses every value as a number to compare it with the `na_values` markers, even when none are given, and `build_column` parses it again.
+3. **Columns are built one at a time, each by a walk over every row**, so the wide file is walked 1,919 times through scattered memory. This is why it is the worst case: about 21 times `fread`'s time, against about 7.5 for the long file.
+4. **Types are guessed from the first 1,000 rows** (`GUESS_ROWS`). A value further down that does not fit stops the import (Z0606), and the script is run again with `types:`, which cost 3 to 8 s in the reviews. `fread`, as its help page says, samples 10,000 rows at 100 points across the file and re-reads only a column that a later value does not fit. On a file of a million rows whose column of whole numbers holds `n/a` on line 900,001 of the file, `fread(verbose = TRUE)` read the column as text, re-reading that one column; Zeff stopped with Z0606.
+5. **Checks that `fread` does not make**: each value is checked as UTF-8, and text outside ASCII for the normalisation of W0601. They are deliberate; their share of the time was not measured, since the optimised build carries no symbols to profile.
+
+Causes 1 to 3 are removed by a reader that parses each value once, straight into its column, which the reader rewrite of #51 can do chunk by chunk; the thread pool of 1.1 then adds about the factor `fread` gains from its threads (1.5 on the long file, 2.1 on the wide); and the import cache of 0.11.0 spares every later run of a script the parse. The long file joins the wide one among the benchmark cases of option A. The recommendation is unchanged.
+
 ### 340. Canonical correlation
 
 The catalogue has no canonical correlation (R's `cancor`, Stata's `canon`), and the owner's folder holds a file prepared for it.

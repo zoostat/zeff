@@ -1549,3 +1549,7 @@ Raised while writing a chapter on user-defined functions for the owner (kept out
 - #348: five uses of a type in a signature that the specification does not describe: a word list as a result, a type name as a value, `List` and `Column` alone, a function as a result, and `Failed`.
 
 Each is open and due at 0.11.0. No normative text is changed.
+
+## 5 December 2026 — zeff_open_decisions.md, entry #339 amended
+
+The owner asked why `fread` reads large files so much faster than Zeff. Measured again on the two files of the reviews and read from the reader's code, the causes were put to him, and at his word ("Yes, add them") they are added to #339: a text of its own for every value before the columns are built, each number parsed twice, the columns built one at a time over every row, types guessed from the first 1,000 rows, and checks that `fread` does not make; threads explain less than half of the gap. The recommendation and the deadline are unchanged. No normative text is changed.
