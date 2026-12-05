@@ -373,6 +373,10 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 342 | Every word reserved for later use (`type`, `match`, `trait` …) gets the help line written for `while` | Recommended A: a help line for each word saying what to write today, and one for each word #84 and #119 add | open; raised 5 December 2026 while writing the owner's note on functions; S3; deadline 0.11.0 |
 | 343 | `%` in a function's body reported as a wrong result type (Z0225) instead of Z0315 | Recommended A: errors of reading a body reported before its type is checked, and a body not read whole not type-checked | open; raised 5 December 2026 while writing the owner's note on functions; S3; deadline 0.11.0 |
 | 344 | How a function's body tests a word parameter: the specification is silent; the engines accept `by == "sd"`, and a misspelt `"sdd"` is never true, without a message | Recommended A: comparison with text, as now, the text checked against the parameter's words (Z0403) when the script is checked; section 3.7 says so | open; raised 5 December 2026 while writing the owner's note on functions; the owner's; deadline 0.11.0 |
+| 345 | `Column<Category>` cannot be written in a signature (Z0101), though `type_of` prints it and section 4 lists it | Recommended A: `Column<Category>` accepted as a parameter's and a result's type; Z0101's help lists the column types | open; raised 5 December 2026 while writing a chapter on functions; deadline 0.11.0 |
+| 346 | `Range`, a type of section 4, is built as `List<Int>` and unknown in a signature; a range is expanded item by item (`1..20000000` peaks at 3.5 GB on 0.9.0) | Recommended A: `Range` a type of its own, as section 4 says, held as its ends and converted to `List<Int>` where a list is expected | open; raised 5 December 2026 while writing a chapter on functions; the owner's; deadline 0.11.0 |
+| 347 | An Int given for a `Float` parameter or result stays an Int inside a project function, against section 3.7: `cube(3000000)` stops with Int overflow where `cube(3000000.0)` gives 2.7e+19 | Recommended A: the Int becomes a Float at the function's boundary, as section 3.7 says | open; raised 5 December 2026 while writing a chapter on functions; departure from section 3.7; deadline 0.11.0 |
+| 348 | What a signature may name: a word list as a result, a type name as a value, `List` and `Column` alone, a function as a result, `Failed` | Recommended A on five questions: the first four allowed and written into sections 3.7, 4 and 5.3 (a bound word refused at its `let`; a returned literal Z0205), `Failed` refused in a signature | open; raised 5 December 2026 while writing a chapter on functions; the owner's; deadline 0.11.0 |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -7050,3 +7054,138 @@ dataset(sleep).spread(extra)
 | C. `case` on the parameter, its arms the words | Every word handled, and a missing one could be warned | A new form of `case`, which is now a chain of conditions only (section 5.1) |
 
 *Recommendation.* A. Deadline: 0.11.0.
+
+## Raised while writing the chapter on functions
+
+Raised on 5 December 2026, at the owner's word ("Yes, record them"), after listing for him the types a project function may take and give back, for a chapter on user-defined functions kept outside the repository. Every type of section 4 was tried as a parameter's type and as a result's, on the released 0.9.0 and on 0.10.0-dev (the build of 4 December 2026). The two engines behave alike in every case below, and each output shown was printed by both.
+
+### 345. `Column<Category>` cannot be written in a signature
+
+Section 4 lists `Category` among the types a column holds ("`Column<T>` of Bool, Int, Float, Str, Date, DateTime or `Category`"), and the engines give a category column that type: `type_of(frame(c = ["b", "a"]).add(k = category(c))["k"])` prints `Column<Category>`. Written in a signature, as a parameter's type or a result's, the same type is unknown:
+
+```
+/// The category column of a frame.
+fn levels_of(d: Frame) -> Column<Category> {
+    d["k"]
+}
+frame(c = ["b", "a"]).add(k = category(c)).levels_of()
+```
+
+```
+error[Z0101]: no type is called `Category`
+ --> scripts/e345.zeff:2:34
+  |
+2 | fn levels_of(d: Frame) -> Column<Category> {
+  |                                  ^^^^^^^^ not a type
+  |
+  = help: the types of section 4: Bool, Int, Float, Str, Frame, Column<Float>, List<RegFit>, Var, Formula, Record, and the result types
+```
+
+Every other kind of column was accepted in both places (`Column<Float>`, `Column<Int>`, `Column<Str>`, `Column<Bool>`, `Column<Date>`). A function that builds or recodes a category can give back the frame that holds it, but cannot take or give the column by itself.
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. **`Category` is accepted as the element type of a column in a signature, `Column<Category>`, as a parameter's type and as a result's; the help line of Z0101 for an unknown type lists the column types, `Category` among them** | A type the engines print can be written | None found |
+| B. Section 4 says that a category column cannot be named in a signature | Nothing to build | A type the language prints but cannot write |
+
+*Recommendation.* A. Deadline: 0.11.0.
+
+### 346. `Range`: a type of section 4 that the engines build as a list
+
+Section 4 lists `Range` among the collections, with `2..5` as its example; section 3.2 calls `2..5` "an Int range with step 1, both ends included"; section 5.2 says that `for` runs "over a `List`, a `Range` or `Vars`". The engines make a range a list, `type_of(2015..2020)` prints `List<Int>`, and `Range` in a signature is an unknown type:
+
+```
+/// The years of the study.
+fn years() -> Range {
+    2015..2020
+}
+years()
+```
+
+```
+error[Z0101]: no type is called `Range`
+ --> scripts/e346.zeff:2:15
+  |
+2 | fn years() -> Range {
+  |               ^^^^^ not a type
+  |
+  = help: the types of section 4: Bool, Int, Float, Str, Frame, Column<Float>, List<RegFit>, Var, Formula, Record, and the result types
+```
+
+With `-> List<Int>` the same body works and gives six years. Being a list, a range is held item by item, at about 176 bytes an item on 0.9.0. Measured with `/usr/bin/time -l` on a script of one line, `len(1..10)` peaks at 19 MB, `len(1..1000000)` at 195 MB and `len(1..20000000)` at 3.5 GB (0.6 s); `[for i in 1..1000000 { i }]` peaks at 372 MB.
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. **`Range` is a type of its own, as section 4 says: held as its two ends, accepted in a signature, run over by `for` without being expanded, and converted to a `List<Int>` wherever a list is expected (a conversion rule of section 3.7); `type_of(2..5)` prints `Range`** | A long range costs nothing until it is used; the specification stands as written | A conversion rule to write and test before `core` freezes |
+| B. The specification follows the engines: `2..5` gives a `List<Int>`, and `Range` leaves sections 3.2, 4 and 5.2 | One type fewer; what is built stays | Every range is expanded in memory, at the cost measured above |
+
+*Recommendation.* A. The cost of a list's item, about 176 bytes for an Int, matters for any long list and is an engineering question, not settled here. Deadline: 0.11.0.
+
+### 347. An `Int` given for a `Float` stays an `Int` inside a project function
+
+Section 3.7 (Conversions) makes the change from Int to Float "implicit everywhere: arithmetic, comparisons, arguments, list and `case` joins, `Column<Int>` where `Column<Float>` is expected". At the boundary of a project function the engines accept the Int but keep it an Int. A parameter `x: Float` given `1` holds an Int (`x.is(Float)` is false); a body declared `-> Float` that ends in `1` gives an Int (`type_of` prints `Int`); a `Column<Float>` parameter or result given an Int column holds a `Column<Int>`. Integer arithmetic then runs where the signature promises Floats, and a function gives a value for a number written `3000000.0` but stops the script for the same number written `3000000`:
+
+```
+/// The cube of a number.
+fn cube(x: Float) -> Float {
+    x * x * x
+}
+cube(3000000)
+```
+
+```
+error[Z0211]: Int overflow: 9000000000000 * 3000000 does not fit in 64 bits
+ --> scripts/e347.zeff:3:5
+  |
+3 |     x * x * x
+  |     ^^^^^^^^^ the operation
+  |
+  = in: `cube(x: 3000000)`, called at scripts/e347.zeff:5:1
+  = help: Ints are 64-bit; a Float (`1.0 * x`) holds larger magnitudes with 53 bits of precision
+```
+
+`cube(3000000.0)` prints `2.7e+19`. Likewise `fn rem0(x: Float) -> Float { mod(x, 0) }` gives `NA` with warning W0205 for `rem0(5.0)` and stops with Z0212 for `rem0(5)`. No wrong number was found; the difference is a stop where section 3.7 gives a value.
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. **As section 3.7 says: at a project function's boundary an Int given for a `Float` parameter, and an Int that a body declared `-> Float` ends in, become Floats, and a `Column<Int>` a `Column<Float>`, exact up to 2^53; the tests written first from `cube` and `rem0`** | The signature says what the body computes on; the rule of section 3.7 holds at the boundary too | A pass over an Int column given for a `Column<Float>` |
+| B. Section 3.7 changed: a parameter keeps the type of its argument, and a function that needs Float arithmetic writes `1.0 * x` | Nothing to build | Every `Float` parameter becomes a trap for whole-number arguments, against its signature |
+
+*Recommendation.* A, which is what the specification already says; the change is to the engine. Deadline: 0.11.0, unless the owner wants it in 0.10.0.
+
+### 348. What a signature may name: words, type names, `List` alone, functions and `Failed`
+
+Five uses of a type in a signature, beyond what sections 3.7, 4 and 5.3 describe, which the engines accept in whole or in part.
+
+1. **A list of words as a result.** Section 3.7 ("Words and types") says that a bare word exists only as an argument or as a field of a record literal. The engines accept a word list as a result type, and the call can be passed straight to an option, which checks the word against its own list (a function giving `pearson | spearman` is refused for `se:`, Z0401):
+
+   ```
+   let s = dataset(sleep)
+   /// The kind of standard error wanted.
+   fn pick(robust_wanted: Bool) -> classical | robust {
+       if robust_wanted { robust } else { classical }
+   }
+   report([s.reg(extra ~ id, se: pick(true)), s.reg(extra ~ id, se: pick(false))])
+   ```
+
+   prints the two fits, with `robust` and `classical` in the row `SEs`. Bound with `let k = pick(true)`, the word is accepted (`type_of(k)` prints `Word`) and cannot be used: `s.reg(extra ~ id, se: k)` reads `k` as a bare word and is refused, "error[Z0402]: `k` is not one of the allowed words", without a help line.
+
+2. **A type name as a value.** Section 3.7 says that a type name is a value only for `to`, `is`, `type_of` comparisons and `types:`. The engines also accept `let k = Float` (`type_of(k)` prints `Type`) and a result typed `Type`: `fn target() -> Type { Float }` with `"3".to(target())` prints `3`.
+
+3. **`List` and `Column` without an element type.** Section 5.3 requires types on parameters and the result, and section 4 writes `List<T>` and `Column<T>`. The engines accept both alone: `fn count(x: List) -> Int { len(x) }` takes a list of any items (`count(["a", "b", "c"])` prints `3`), and `fn two() -> List { [1.0, 2.0] }` gives a `List<Float>`. The catalogue writes `List` alone in 54 usages, as `chi2_test(var, p: List, levels: List?)`.
+
+4. **A function as a result.** Sections 3.7 and 5.3 speak of passing a function to a parameter. The engines also return a named one: `fn chosen() -> Fn(Float) -> Float { square }` with `map([1.0, 2.0, 3.0], chosen())` prints `1`, `4` and `9`. A literal in the body, `fn adder(n: Float) -> Fn(Float) -> Float { fn(x) x + n }`, is refused, as section 3.7 says ("a literal anywhere else is an error (Z0205)"), but under another code and with a message that sends the user elsewhere: "error[Z0225]: `adder` is declared to return a Fn(Float) -> Float, but its body ends without a value".
+
+5. **`Failed`.** The engines accept `Failed` as a parameter's type and as a result's, but no body can give one, since `attempt(e)` has the type of `e` and a failure travels inside a list (section 5.4): `fn fit_or_fail(d: Frame) -> Failed { attempt(d.glm(y ~ x, family: binomial)) }` is refused, "error[Z0225]: `fit_or_fail` is declared to return a Failed, but its body gives a GlmFit".
+
+| # | Question | Option A (recommended) | Option B |
+| --- | --- | --- | --- |
+| 1 | A list of words as a result | Allowed: the call is passed straight to a parameter, which checks the word against its own list; binding such a call with `let` is an error at the `let`, whose help says to pass the call; sections 3.7 and 5.3 say so | Refused: a word list is a parameter's type only, as section 3.7 now says |
+| 2 | A type name as a value | Bound, passed and returned, as the engines allow, and still used only by `to`, `is`, `type_of` comparisons and `types:`; section 3.7 says so | Refused outside those four places, `let k = Float` and `-> Type` included |
+| 3 | `List` and `Column` alone | Allowed, meaning any element type, as `Record` alone means any record and as the catalogue writes; a result written so takes the element type its body gives; section 4 says so | Refused: the element type is always written |
+| 4 | A function as a result | A named function may be returned, and section 5.3 says so; a literal anywhere but a parameter gets Z0205, as section 3.7 says, with the help "a function literal stands only where a parameter takes a function; name it with `fn`" | Refused: a function type only for a parameter |
+| 5 | `Failed` in a signature | Refused, with a help line saying that a failure travels inside a list (section 5.4), whose type is that of what was attempted | As now |
+
+*For A on question 1.* A function that chooses an option for its caller (`se:`, `method:`) keeps the choice in one place, and the receiving parameter checks it. The trap is the bound word, which is accepted and then cannot be used.
+
+*Recommendation.* A on all five. The engines already do A on questions 2 and 3, and on question 4 except for the code and message of the literal; A on questions 1 and 5 adds a check. Deadline: 0.11.0.

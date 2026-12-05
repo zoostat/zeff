@@ -1538,3 +1538,14 @@ Raised while writing a note for the owner on user-defined functions, entered at 
 - #344: how a body tests a word parameter. The specification is silent; the engines compare with text, and a misspelt word gives a wrong branch without a message.
 
 Each is open and due at 0.11.0. No normative text is changed.
+
+## 5 December 2026 — zeff_open_decisions.md, new entries #345 to #348
+
+Raised while writing a chapter on user-defined functions for the owner (kept outside the repository), entered at his word ("Yes, record them"), each case run on 0.9.0 and on 0.10.0-dev:
+
+- #345: `Column<Category>` cannot be written in a signature, though `type_of` prints it.
+- #346: `Range`, a type of section 4, is built as `List<Int>` and is unknown in a signature; a long range is held in memory item by item.
+- #347: an Int given for a `Float` parameter or result stays an Int inside a project function, against the conversion rule of section 3.7.
+- #348: five uses of a type in a signature that the specification does not describe: a word list as a result, a type name as a value, `List` and `Column` alone, a function as a result, and `Failed`.
+
+Each is open and due at 0.11.0. No normative text is changed.
