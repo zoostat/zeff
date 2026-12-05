@@ -369,6 +369,10 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 338 | Two checker faults, and six messages and help pages, `round`'s ties among them | Recommended: each as the entry's table; the ties of `round` the owner's | open; raised 5 December 2026 by the reviews of 0.10.0 against R; S3; deadline 0.11.0 |
 | 339 | Speed and memory on large files: joins, wide imports and grouping 12 to 40 times slower than `data.table` | Recommended A: the cases added to the benchmark suite of #30 and measured again after #51 and the import cache | open; raised 5 December 2026 by the reviews of 0.10.0 against R; S4; deadline 0.11.0 |
 | 340 | Canonical correlation, absent from the catalogue | Recommended A: a row in `explore` beside `pca` at 1.3 | open; raised 5 December 2026 by the reviews of 0.10.0 against R; the owner's; deadline 1.3 |
+| 341 | An optional variable parameter, `group: Var?`, that a project function cannot test: `is_missing` refuses a `Var`, though section 5.3 says the parameter is `NA` when absent | Recommended A: `is_missing` accepts an optional `Var` or `Vars` parameter, true when it was left out; sections 4.1 and 5.3 say so | open; raised 5 December 2026 while writing the owner's note on functions; deadline 0.11.0 |
+| 342 | Every word reserved for later use (`type`, `match`, `trait` …) gets the help line written for `while` | Recommended A: a help line for each word saying what to write today, and one for each word #84 and #119 add | open; raised 5 December 2026 while writing the owner's note on functions; S3; deadline 0.11.0 |
+| 343 | `%` in a function's body reported as a wrong result type (Z0225) instead of Z0315 | Recommended A: errors of reading a body reported before its type is checked, and a body not read whole not type-checked | open; raised 5 December 2026 while writing the owner's note on functions; S3; deadline 0.11.0 |
+| 344 | How a function's body tests a word parameter: the specification is silent; the engines accept `by == "sd"`, and a misspelt `"sdd"` is never true, without a message | Recommended A: comparison with text, as now, the text checked against the parameter's words (Z0403) when the script is checked; section 3.7 says so | open; raised 5 December 2026 while writing the owner's note on functions; the owner's; deadline 0.11.0 |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -6934,3 +6938,115 @@ The catalogue has no canonical correlation (R's `cancor`, Stata's `canon`), and 
 | B. After 1.0, under question 3 of #99 | Nothing added to 1.3 | A method of the textbooks missing until then |
 
 *Recommendation.* A. Deadline: 1.3.
+
+## Raised while writing the note on functions
+
+Raised on 5 December 2026, at the owner's word ("Yes, record them"), while writing a plain-words note for the owner on user-defined functions (kept outside the repository). Each case below was run on the released 0.9.0 and on 0.10.0-dev, and both engines behave alike.
+
+### 341. An optional variable parameter that the function cannot test
+
+Section 5.3 of the Language Reference ("Optional without a default") says that `group: Var?` may be left out, that "inside the function it is `NA` when absent", and that this lets one function offer several forms, as `t_test` does. A project function can declare such a parameter, but it cannot find out whether the caller gave it:
+
+```
+/// The mean of a variable, or of the rows where a 0/1 group is 1 when one is named.
+fn mean_in(data: Frame, var: Var, group: Var?) -> Float {
+    if is_missing(group) { data.mean(var) } else { data.where(group == 1).mean(var) }
+}
+dataset(wages).drop_missing([wage]).mean_in(wage, group: female)
+```
+
+```
+error[Z0401]: `x` of `is_missing` must be a Bool, Int, Float, Str, Date or DateTime, but this is a Var
+```
+
+`group == NA` is refused with Z0226, and neither `is_missing(vars(group))` nor `len(vars(group))` is accepted. An optional number works as the section says: with `cut: Float?`, `is_missing(cut)` is true when the argument is left out. So the form the specification promises is open to the built-in functions but not to a project function.
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. **`is_missing` accepts an optional `Var` or `Vars` parameter and is true when the caller left it out, as for an optional number; anywhere else a `Var` given to `is_missing` stays refused with Z0401, with a help line saying that only an optional parameter can be tested; sections 4.1 and 5.3 say so** | The sentence of section 5.3 becomes usable as written; one test for every optional parameter | One more case in the rules of `is_missing` |
+| B. A test of its own, `given(group)`, true when an optional parameter of any type was given | Reads plainly, and says what it asks | A new `core` name before `core` freezes, beside `is_missing`, which already does this for numbers |
+| C. `Var?` taken out of section 5.3 for project functions | Nothing to build | A function that offers a grouped and an ungrouped form must be written twice |
+
+*Recommendation.* A. Deadline: 0.11.0.
+
+### 342. Every word reserved for later use gets the help line written for `while`
+
+Section 3.6 reserves `type`, `while`, `match`, `mut`, `pub`, `loop`, `trait` and `impl` for later use. Written as a name, each is refused with Z0301, as it should be, but all eight carry the same help line, the one written for `while`:
+
+```
+error[Z0301]: `type` is reserved for later use
+ --> scripts/q4.zeff:1:1
+  |
+1 | type Point = {x: Float, y: Float}
+  | ^^^^ reserved word
+  |
+  = help: Zeff has no `while`; loops are `for` over a known length, and `iterate` repeats until convergence
+```
+
+A user who tries `type` to name a structure is told about loops. This is a wrong message, S3 in the testing handbook (section 3).
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. **A help line for each word, saying what to write today:** `type`: named types come at 1.11 (#1), and a record, `{x: 1.0, y: 2.0}`, holds named fields today; `while` and `loop`: as now; `match`: `case`; `mut`: bindings never change, so bind a new name; `pub`: a function is public unless its name starts with `_`; `trait` and `impl`: the interfaces of #1, at 1.11. **The words that #84 and #119 add at 0.11.0 get theirs in the same step** | Each message helps the user who meets it | Eight lines of text to write and test |
+| B. One neutral help line for all, "reserved for a later release; choose another name" | One line | Says nothing of what to write instead |
+
+*Recommendation.* A. Deadline: 0.11.0.
+
+### 343. `%` in a function's body reported as a wrong result type
+
+`%` is not a Zeff operator. Written in a script, it is refused with Z0315 and the help line points to `mod(a, b)`. In the body of a function whose declared result is not the type of the operand before the `%`, the checker reports the result type first, and Z0315 never appears:
+
+```
+/// True for an even whole number.
+fn is_even(i: Int) -> Bool {
+    i % 2 == 0
+}
+is_even(4)
+```
+
+```
+error[Z0225]: `is_even` is declared to return a Bool, but its body gives an Int
+ --> scripts/q5.zeff:3:5
+  |
+2 | fn is_even(i: Int) -> Bool {
+  |                       ---- the declared type
+3 |     i % 2 == 0
+  |     ^ an Int
+  |
+  = help: the body's last expression gives the declared type; Int is accepted for Float
+```
+
+The body is read as if it stopped at `%`, as `i`, and its type is checked before the token is reported. With `-> Int` the same body gets Z0315 as it should, so no wrong result runs. But the message sends the user to the declared type, which is right, instead of to `%`, which is wrong. This is S3 in the testing handbook (section 3).
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. **An error in reading a body (Z0315 and the other errors of reading) is reported before any check of the body's type, and a body that could not be read whole is not type-checked; the test written first from the case above** | The user is sent to the real fault; the same order as in a script | None found |
+| B. Both messages printed | Nothing is hidden | The first message still points at the wrong place |
+
+*Recommendation.* A. Deadline: 0.11.0.
+
+### 344. How a function's body tests a word parameter
+
+A parameter typed by a list of words, `by: sd | iqr | mad = sd`, takes a bare word from its caller, `wages.spread(wage, by: iqr)`. Section 3.7 ("Words and types") says where a bare word may stand, and that "a `Str` is not accepted in its place". It does not say how the function's own body asks which word it was given.
+
+Both engines accept a comparison with the word's text, `if by == "sd" { … }`, and the bare word, `by == sd`, is refused with Z0101, since `sd` is a function. The comparison with text is not checked against the list. A misspelt word, `by == "sdd"`, is never true and sends every call to the other branch, without a message: in the example below, the interquartile range, 3.425, comes back where the standard deviation, 2.018, was meant (both as R gives them).
+
+```
+/// A spread, with a typo in the word tested.
+fn spread(data: Frame, var: Var, by: sd | iqr = sd) -> Float {
+    if by == "sdd" { data.sd(var) } else { data.iqr(var) }
+}
+dataset(sleep).spread(extra)
+```
+
+```
+3.425
+```
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. **A word parameter compares with text, `by == "sd"`, as the engines already allow, and a text that is not one of the parameter's words is an error when the script is checked (Z0403, listing the words); section 3.7 says so** | What users already write keeps working; a misspelt word is caught before the run | Text inside the body, though the caller writes the word bare |
+| B. The bare word, `by == sd`, inside the body of a function with that word parameter, looked up before a function of the same name | The body writes the word as the caller does | One more rule of name lookup, and `sd` means a word on one line and a function on the next |
+| C. `case` on the parameter, its arms the words | Every word handled, and a missing one could be warned | A new form of `case`, which is now a chain of conditions only (section 5.1) |
+
+*Recommendation.* A. Deadline: 0.11.0.

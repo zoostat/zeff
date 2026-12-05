@@ -1527,3 +1527,14 @@ From two reviews of 0.10.0-dev (to step 46) against R 4.6.0, one on the shipped 
 - #340: canonical correlation.
 
 All are open, and a status paragraph of the register lists them. No normative text is changed.
+
+## 5 December 2026 — zeff_open_decisions.md, new entries #341 to #344
+
+Raised while writing a note for the owner on user-defined functions, entered at his word ("Yes, record them"), each checked on 0.9.0 and on 0.10.0-dev:
+
+- #341: an optional `Var?` parameter cannot be tested inside a project function, though section 5.3 says it is `NA` when absent.
+- #342: all eight words reserved for later use carry the help line written for `while`.
+- #343: `%` in a function's body is reported as a wrong result type instead of Z0315.
+- #344: how a body tests a word parameter. The specification is silent; the engines compare with text, and a misspelt word gives a wrong branch without a message.
+
+Each is open and due at 0.11.0. No normative text is changed.
