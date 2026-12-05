@@ -1553,3 +1553,16 @@ Each is open and due at 0.11.0. No normative text is changed.
 ## 5 December 2026 — zeff_open_decisions.md, entry #339 amended
 
 The owner asked why `fread` reads large files so much faster than Zeff. Measured again on the two files of the reviews and read from the reader's code, the causes were put to him, and at his word ("Yes, add them") they are added to #339: a text of its own for every value before the columns are built, each number parsed twice, the columns built one at a time over every row, types guessed from the first 1,000 rows, and checks that `fread` does not make; threads explain less than half of the gap. The recommendation and the deadline are unchanged. No normative text is changed.
+
+## 5 December 2026 — zeff_open_decisions.md, #324 corrected and decided; parts of #325, #326, #335 and #338 brought to 0.10.0
+
+Asked whether a step of 0.10.0 should fix the mistakes the reviews against R confirmed, the owner said "Yes, add the step". Steps 48a and 48b are added to `docs/releases/0.10.0.md`, and the register records it:
+
+- #324: decided A for the correlation of values near 1e-301. Its other item, the quantiles of the gamma and the exponential at p = 1e-300, is withdrawn: Zeff's values are right to 4e-14, and the error of 1.6e-8 came from R's `read.csv` reading Zeff's file, which turns `1.4285714285714286e-300` into 1.4285714052281634e-300. The entry's title and summary row say so.
+- #325: every item brought forward to step 48b.
+- #326: the first item (the data row named with the file's line beside it) brought forward to step 48b; the rest open for 0.11.0.
+- #335: the second item (`report`'s notes in LaTeX) brought forward to step 48b; the rest open.
+- #338: items 1 and 2 to step 48a, items 3 to 7 to step 48b; item 8, the ties of `round`, open and the owner's.
+- The status paragraph of the group says so.
+
+No normative text is changed.

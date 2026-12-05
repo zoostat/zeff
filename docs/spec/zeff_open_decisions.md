@@ -140,7 +140,7 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 
 **Status (27 November 2026, release 0.10.0, #234 decided).** The owner chose option A of #234: a letter the label face of a figure lacks is taken from JetBrains Mono. Step 4 is split into 4a and 4b.
 
-**Status (5 December 2026, two reviews of 0.10.0 against R).** At the owner's word ("Yes, record them"), the recommendations of two reviews of 0.10.0-dev (to step 46) against R 4.6.0 are recorded as #324 to #340, in a new group "Raised by the reviews of 0.10.0 against R": one review on the shipped datasets and seventeen awkward files, the other on the 69 files of the owner's datasets folder. #324 holds two S1 bugs and is recommended for 0.10.0, as a step before the pre-release routine; the others are due at 0.11.0, except #331 (1.0) and #340 (1.3). The choices that are the owner's are #327 to #334, #336, item 5 of #337, the last item of #338, and #340. All are open. No normative text is changed.
+**Status (5 December 2026, two reviews of 0.10.0 against R).** At the owner's word ("Yes, record them"), the recommendations of two reviews of 0.10.0-dev (to step 46) against R 4.6.0 are recorded as #324 to #340, in a new group "Raised by the reviews of 0.10.0 against R": one review on the shipped datasets and seventeen awkward files, the other on the 69 files of the owner's datasets folder. #324 holds two S1 bugs and is recommended for 0.10.0, as a step before the pre-release routine; the others are due at 0.11.0, except #331 (1.0) and #340 (1.3). The choices that are the owner's are #327 to #334, #336, item 5 of #337, the last item of #338, and #340. All are open. No normative text is changed. On the same day the owner took the confirmed faults for 0.10.0 ("Yes, add the step"): #324, whose quantile item was withdrawn when the error proved to be R's reading of a file, at step 48a with items 1 and 2 of #338; the six items of #325, the first of #326, the second of #335 and items 3 to 7 of #338 at step 48b. The rest stay open as they were.
 
 ## Summary
 
@@ -352,9 +352,9 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 321 | An index inside a formula, `productivity ~ xs[1]` with `xs` a set of variables made by `vars()`: the engine stops with an internal error (Z9001) instead of a message | Recommended A: the checker refuses `[ ]` inside a formula, before anything runs, with the error the same index gets outside one (Z0221), the term underlined and a help line naming what to write (the variable itself, or `for x in xs { ... }`); the test written first from the reproducer; at 0.10.0, as a step before the pre-release routine | open; raised 4 December 2026, while the code of the owner's mockups of Zemp Studio was run on 0.10.0-dev; an S2 bug (testing handbook, section 3); deadline 0.10.0 |
 | 322 | A location role for Zemp Studio's variables, and the spatial methods it would serve | Recommended A: no location role until a release carries the `spatial` package (1.15); from then a role of the data holding one `Geometry` column, given once in Data › Variables and filling the dialogs for maps, distances, Conley errors and the spatial models; a place's name or code stays a grouping (cluster, group level, fixed effects) | open; raised 4 December 2026 from the owner's list of roles for the mockups of Zemp Studio (#320); deadline 1.15 |
 | 323 | A set of variables named in a script, `let xs = vars(age, tenure)`, inside a formula and in `instruments:`: section 6 of the Language Reference says it stands for its variables; the table of section 3.7, and the engine, refuse it (Z0101) | Recommended A: section 6 is right; the row of section 3.7's table is corrected to match, and the engine changed at 0.11.0 with #274; a column of the same name wins, with W0102, as section 6 already says | open; raised 5 December 2026 from the owner's choice of sets for Zemp Studio (#320); deadline 0.11.0 |
-| 324 | Two results wrong in the far reaches of the number scale: the quantile of the gamma (shape 1) and the exponential (rate 0.7) at p = 1e-300, wrong in the eighth digit; `correlation` of values near 1e-301 given as `NA` | Recommended A: both fixed at 0.10.0 as a step before the pre-release routine, the tests written first | open; raised 5 December 2026 by the reviews of 0.10.0 against R; S1 bugs (testing handbook, section 3); deadline 0.10.0 |
-| 325 | Six wrong labels, claims and notes in printed results: the Wilcoxon interval's level, the help on Hedges' g, the p-value of `proportion_test(ci: exact)`, the note on missing values, `t_test` on `Inf`, "read as CSV" | Recommended: each as the entry's table | open; raised 5 December 2026 by the reviews of 0.10.0 against R; S3; deadline 0.11.0 |
-| 326 | Seven faults in the messages and notes of `import`: a file line called a row, Z0605's help, files that are not text, a space-separated file, the default missing codes, the replacement character, a guess failing in several columns | Recommended: each as the entry's table, two of them new warnings | open; raised 5 December 2026 by the reviews of 0.10.0 against R; S3; deadline 0.11.0, with #51 |
+| 324 | A result wrong in the far reaches of the number scale: `correlation` of values near 1e-301 given as `NA` (a second item, the quantiles of the gamma and the exponential at p = 1e-300, withdrawn the same day: they are right, and the error was R's reading of the file) | Recommended A: fixed at 0.10.0 as a step before the pre-release routine, the tests written first | decided 5 December 2026 (the owner: "Yes, add the step"): A, at step 48a of 0.10.0; S1 bug (testing handbook, section 3) |
+| 325 | Six wrong labels, claims and notes in printed results: the Wilcoxon interval's level, the help on Hedges' g, the p-value of `proportion_test(ci: exact)`, the note on missing values, `t_test` on `Inf`, "read as CSV" | Recommended: each as the entry's table | open; raised 5 December 2026 by the reviews of 0.10.0 against R; S3; deadline 0.11.0; decided 5 December 2026 (the owner: "Yes, add the step"): every item as recommended, at step 48b of 0.10.0 |
+| 326 | Seven faults in the messages and notes of `import`: a file line called a row, Z0605's help, files that are not text, a space-separated file, the default missing codes, the replacement character, a guess failing in several columns | Recommended: each as the entry's table, two of them new warnings | open; raised 5 December 2026 by the reviews of 0.10.0 against R; S3; deadline 0.11.0, with #51; the first item decided 5 December 2026 (the owner: "Yes, add the step"), at step 48b of 0.10.0; the rest open |
 | 327 | A column with an empty name, as R's `write.csv` writes: read as `v1`, or refused (Z0605) | Recommended A: a plain `import` names it by its position, `v1`, with a note, as `names: snake` already does; section 3.8 amended | open; raised 5 December 2026 by the reviews of 0.10.0 against R; the owner's; deadline 0.11.0 |
 | 328 | Separation in `glm`: stop, drop or penalise | Recommended A: `separation: stop \| drop = stop` at 0.11.0, `drop` as Stata, named in Z0803's help; `firth` at 1.1 | open; raised 5 December 2026 by the reviews of 0.10.0 against R; the owner's; deadline 0.11.0 |
 | 329 | Which items `reliability` advises reversing (W0213): one worded the right way is named on a scale with three reversed items | Recommended A: the signs of the loadings on the first principal component, as `psych`; W0213's row amended | open; raised 5 December 2026 by the reviews of 0.10.0 against R; the owner's; deadline 0.11.0 |
@@ -363,10 +363,10 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 332 | A labelled 0/1 variable in a type-3 ANOVA, entered as a number | Recommended A: a new warning naming the variable and the fix `category()` | open; raised 5 December 2026 by the reviews of 0.10.0 against R; the owner's; deadline 0.11.0 |
 | 333 | `glm` under sampling weights: the log-likelihood and the AIC | Recommended A: printed as the log pseudo-likelihood, with the weights' scaling noted, and no AIC or BIC | open; raised 5 December 2026 by the reviews of 0.10.0 against R; the owner's; deadline 0.11.0 |
 | 334 | Seven printed layouts: digits of `print`, lists, small values in `summary`, a warning inside a list of fits, very long output, long level names, alignment of accents and wide characters | Recommended: each as the entry's table, `print` at seven significant digits as R | open; raised 5 December 2026 by the reviews of 0.10.0 against R; the owner's; deadline 0.11.0 |
-| 335 | Getting tables and figures out: tables to CSV, `report`'s notes in LaTeX, column titles in `report`, a plain zero on axes, the numbers behind plot layers | Recommended: each as the entry's table, at 0.11.0, the layers' numbers at 1.1 | open; raised 5 December 2026 by the reviews of 0.10.0 against R; deadline 0.11.0 |
+| 335 | Getting tables and figures out: tables to CSV, `report`'s notes in LaTeX, column titles in `report`, a plain zero on axes, the numbers behind plot layers | Recommended: each as the entry's table, at 0.11.0, the layers' numbers at 1.1 | open; raised 5 December 2026 by the reviews of 0.10.0 against R; deadline 0.11.0; the second item decided 5 December 2026 (the owner: "Yes, add the step"), at step 48b of 0.10.0; the rest open |
 | 336 | Joining text columns row by row, as R's `paste` | Recommended A: `join` takes a list of columns inside `add` and `update`; `zeff help paste` points to it | open; raised 5 December 2026 by the reviews of 0.10.0 against R; the owner's; deadline 0.11.0 |
 | 337 | Seven smaller gaps with workarounds: `vars()` in the help of Z0101, `summary` of a Date, a list of probabilities, fits of two kinds in one list, `to_wide`'s names, raw p-values of local tests, a non-Latin name kept | Recommended: each as the entry's table | open; raised 5 December 2026 by the reviews of 0.10.0 against R; deadline 0.11.0 |
-| 338 | Two checker faults, and six messages and help pages, `round`'s ties among them | Recommended: each as the entry's table; the ties of `round` the owner's | open; raised 5 December 2026 by the reviews of 0.10.0 against R; S3; deadline 0.11.0 |
+| 338 | Two checker faults, and six messages and help pages, `round`'s ties among them | Recommended: each as the entry's table; the ties of `round` the owner's | open; raised 5 December 2026 by the reviews of 0.10.0 against R; S3; deadline 0.11.0; items 1 to 7 decided 5 December 2026 (the owner: "Yes, add the step"): 1 and 2 at step 48a of 0.10.0, 3 to 7 at step 48b; item 8, the ties of `round`, open and the owner's |
 | 339 | Speed and memory on large files: joins, wide imports and grouping 12 to 40 times slower than `data.table` | Recommended A: the cases added to the benchmark suite of #30 and measured again after #51 and the import cache | open; raised 5 December 2026 by the reviews of 0.10.0 against R; S4; deadline 0.11.0 |
 | 340 | Canonical correlation, absent from the catalogue | Recommended A: a row in `explore` beside `pca` at 1.3 | open; raised 5 December 2026 by the reviews of 0.10.0 against R; the owner's; deadline 1.3 |
 | 341 | An optional variable parameter, `group: Var?`, that a project function cannot test: `is_missing` refuses a `Var`, though section 5.3 says the parameter is `NA` when absent | Recommended A: `is_missing` accepts an optional `Var` or `Vars` parameter, true when it was left out; sections 4.1 and 5.3 say so | open; raised 5 December 2026 while writing the owner's note on functions; deadline 0.11.0 |
@@ -6707,7 +6707,7 @@ The summary runs: for a `Vars` argument the engine follows section 6. Each model
 
 Raised on 5 December 2026, at the owner's word ("Yes, record them"), by two reviews of 0.10.0-dev (to step 46) against R 4.6.0. The first review ran every function of the catalogue implemented so far on the five shipped datasets and seventeen awkward files: about 700 calls, with no crash. The second ran imports, joins, reshapes and fits on the 69 files of the owner's datasets folder, up to 5.8 million rows. Every figure compared agrees with R to the stated accuracy, or is one of the faults below, or is R's own fault. The scripts and the full reports are kept outside the repository. Each R figure quoted below comes from an R run. A claim about Stata is marked as documented behaviour, since no Stata was run.
 
-### 324. Two results wrong in the far reaches of the number scale
+### 324. A result wrong in the far reaches of the number scale (a second item withdrawn)
 
 Each returns a wrong result without an error: an S1 bug of the testing handbook (section 3), which is fixed first.
 
@@ -6725,6 +6725,10 @@ Each returns a wrong result without an error: an S1 bug of the testing handbook 
 
 *Recommendation.* A. Deadline: 0.10.0.
 
+*Correction (5 December 2026).* The first item is withdrawn: the two quantiles are right. Run again, with Zeff's values and R's compared inside R rather than through a file, the exponential with rate 0.7 at p = 1e-300 gives 1.4285714285714286e-300 in Zeff, the correctly rounded value, and 1.4285714285714276e-300 in R's `qexp`; the gamma with shape 1 gives 9.999999999999667e-301 in Zeff and 9.9999999999996869e-301 in R's `qgamma`, each within 4e-14 of the true 1e-300 and so within the 1e-12 of section 13. The error of 1.6e-8 was the comparison's: R's `read.csv`, reading the file Zeff had written, turns the text `1.4285714285714286e-300` into 1.4285714052281634e-300, and `as.numeric` and `scan` do the same. Values of that size are therefore never read back by R in a comparison. The tests at p = 1e-300, 1e-200 and 1e-100 are kept as a guard. The rest of the entry stands: Zeff's `correlation` gives `NA` on the review's case, and so does the released 0.9.0.
+
+*Decided (5 December 2026).* Asked whether a step of 0.10.0 should fix the mistakes the reviews confirmed, the owner: "Yes, add the step". A, for the item that stands: step 48a of 0.10.0, with items 1 and 2 of #338.
+
 ### 325. Six wrong labels, claims and notes in printed results
 
 Each is a wrong or misleading message, S3 in the testing handbook (section 3), due in the next release.
@@ -6739,6 +6743,8 @@ Each is a wrong or misleading message, S3 in the testing handbook (section 3), d
 | The import note of a `.tsv`, a space-separated `.dat` and a `.txt` file | "read as CSV" | — | The format read is named: TSV, or delimited text with its delimiter |
 
 *Recommendation.* Each item as the table recommends. Deadline: 0.11.0.
+
+*Decided (5 December 2026).* The owner: "Yes, add the step". Every item as the table recommends, brought forward to step 48b of 0.10.0; the noncentral-t interval of Hedges' g stays with #93 and #288, and the exact test of a proportion with #99.
 
 ### 326. Seven faults in the messages and notes of `import`
 
@@ -6755,6 +6761,8 @@ Each is an S3 fault in the testing handbook (section 3), except where a new warn
 | A type guess that fails in more than one column | Not checked: each file met had one such column. Each rerun parses the file again, 3 s and 8 s on the files met | If it is not so already, every column that will fail is named in one message, so that one rerun is enough |
 
 *Recommendation.* Each item as the table recommends. Deadline: 0.11.0, with the reader rewrite of #51.
+
+*Decided in part (5 December 2026).* The owner: "Yes, add the step". The first item, the data row named with the file's line beside it, at step 48b of 0.10.0; the other six stay open for 0.11.0, with #51.
 
 ### 327. A column with an empty name: read as `v1`, or refused
 
@@ -6866,6 +6874,8 @@ Each is a printed layout, and so the owner's to decide (as #171).
 
 *Recommendation.* Each item as the table recommends, at the release it names. Deadline: 0.11.0.
 
+*Decided in part (5 December 2026).* The owner: "Yes, add the step". The second item, `report`'s notes in LaTeX, at step 48b of 0.10.0; the others stay open at the releases the table names.
+
 ### 336. Joining text columns row by row
 
 `join(list, sep:)` joins the items of a list. Inside `add`, `join([a, b], sep: "_")` is refused (Z0401: a `List<Column>`, not a `List<Str>`), and `+` is refused on text. So a key made of two columns, such as a country pair for clustering, needed `distinct`, `row_number` and a join back. R writes `paste(a, b, sep = "_")`; Stata writes `a + "_" + b` (documented behaviour).
@@ -6908,6 +6918,8 @@ Each is an S3 fault in the testing handbook (section 3), except the last, which 
 | `round(mode: away)` | Ties decided on the stored binary value, so 1.45 gives 1.4 where Excel gives 1.5; the page says so, and that Stata agrees (not checked) | The owner's: kept, with a louder note, or ties decided on the decimal as written |
 
 *Recommendation.* Each item as the table recommends. Deadline: 0.11.0.
+
+*Decided in part (5 December 2026).* The owner: "Yes, add the step". Items 1 and 2, the checker faults, at step 48a of 0.10.0; items 3 to 7, the messages and help pages, at step 48b. Item 8, the ties of `round`, stays open and is the owner's.
 
 ### 339. Speed and memory on large files
 
