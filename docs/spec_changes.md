@@ -1566,3 +1566,7 @@ Asked whether a step of 0.10.0 should fix the mistakes the reviews against R con
 - The status paragraph of the group says so.
 
 No normative text is changed.
+
+## 5 December 2026 — zeff_open_decisions.md, #320, #322 and #323 noted
+
+At the owner's word ("Now I am dropping idea of roles/sets/questions/ data etc. I am dropping other designs. Start afresh with inline design."), Zemp Studio's roles, sets, questions and Data page are dropped with the other four designs, and the Inline dialogs are drawn afresh as fourteen boxes, kept outside the repositories. The row and the entry of #320 say so. #322 and #323 note that the Studio design that raised them is gone; both stay open, #322 for the `spatial` package at 1.15 and #323 for the disagreement between section 6 and section 3.7, at 0.11.0. No normative text is changed.
