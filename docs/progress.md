@@ -134,6 +134,8 @@ Step 46i `[engine]` (4 December 2026): the Stata scripts. `tests/reference/stata
 
 **Steps 48a and 48b added (5 December 2026).** At the owner's word ("Yes, add the step"), the faults confirmed by the reviews of 0.10.0 against R are fixed before the pre-release routine: 48a `[engine]` the correlation of values near 1e-301 (#324, also wrong in 0.9.0, so a known issue) and two checker faults (#338); 48b `[function]` the labels, notes, messages and help lines of #325, #326, #335 and #338. #324's other item, the far-tail quantiles, was withdrawn: Zeff is right there, and the error of 1.6e-8 came from R's `read.csv` reading Zeff's file. The design questions of the reviews were already in the register as #324 to #340.
 
+**Step 48b widened (5 December 2026).** At the owner's word ("Yes, add it"): `chi2_test` given a share of 0 or below in `p:` says the shares "must be positive proportions that sum to 1, but these sum to 1", blaming the sum, and its help line advises dividing by the total. Found while the code of the Zemp Studio mockups was run; 48b now makes the message name the share at fault.
+
 **Next.** Step 47 `[engine]`: the report and the Accuracy part of every page. The owner's word on 4 December: stop after step 47.
 
 **For the owner, from step 46b.** `Rscript tests/reference/r/install.R`, run by you, would install dagitty; until then the validation report says of the six graph functions that they are held to their definition by exhaustive search and that dagitty was not run.
