@@ -1501,3 +1501,29 @@ From the owner's list of roles for the mockups of Zemp Studio: #322, a location 
 ## 5 December 2026 — zeff_open_decisions.md, new entry #323, and #320 and #321 noted
 
 From the owner's choice of sets for Zemp Studio ("Yes, go ahead"): #323, a set of variables named in a script inside a formula and in `instruments:`. Section 6 of the Language Reference says such a binding stands for its variables; the table of section 3.7 and the engine of 0.10.0-dev refuse it (Z0101). Recommended A, section 6 right and the table corrected, built at 0.11.0 with #274; left open for the owner, deadline 0.11.0. The row and the entry of #320 note the design taken the same day: roles as one fixed list, sets as lines of the script. #321's note on the same gap points to #323. No normative text is changed.
+
+## 5 December 2026 — zeff_open_decisions.md, new entries #324 to #340
+
+From two reviews of 0.10.0-dev (to step 46) against R 4.6.0, one on the shipped datasets and one on the owner's datasets folder, entered at his word ("Yes, record them"). The new entries are:
+
+- #324: two S1 bugs, recommended for 0.10.0 before the pre-release routine:
+  - the far-tail quantiles of the gamma and the exponential, wrong in the eighth digit against the 1e-12 of section 13 of the Engine Specification;
+  - `correlation` of values near 1e-301, given as `NA`.
+- #325: six wrong labels and notes.
+- #326: seven faults in `import`'s messages and notes.
+- #327: an empty column name read as `v1`.
+- #328: separation in `glm`.
+- #329: the rule of W0213.
+- #330: `running` in a panel.
+- #331: the base level of a text category.
+- #332: a labelled 0/1 variable in a type-3 ANOVA.
+- #333: `glm`'s log-likelihood under sampling weights.
+- #334: seven printed layouts. Among them is the six significant digits of section 3.8, which says "as R and Stata print", although R 4.6.0 prints seven.
+- #335: tables and figures out of Zeff.
+- #336: joining text columns row by row.
+- #337: seven smaller gaps.
+- #338: two checker faults, and six messages and help pages.
+- #339: speed and memory on large files.
+- #340: canonical correlation.
+
+All are open, and a status paragraph of the register lists them. No normative text is changed.
