@@ -4,14 +4,8 @@
   "note": "base R; numbers written with 15 significant digits"
  },
  "packages": {
-  "sandwich": {
-   "version": "3.1.1",
-   "figures": "the robust errors of the two-stage fit and the robust F of the offer"
-  },
-  "psych": {
-   "version": "2.6.5",
-   "figures": "alpha, standardized alpha and the average correlation"
-  }
+  "sandwich": "the robust errors of the two-stage fit and the robust F of the offer",
+  "psych": "alpha, standardized alpha and the average correlation"
  },
  "values": {
   "naive: estimate of training": "5.39207425628015",

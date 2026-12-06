@@ -130,9 +130,11 @@ put("mcnemar: ci_upper", d + qnorm(0.975) * se)
 
 # The packages, each with the figures it gave, kept out of the file's `reference` block: the
 # validation record names the packages of that block beside every function compared with the
-# file, and McNemar's test owes nothing to psych.
+# file, and McNemar's test owes nothing to psych. Their versions are those
+# `tests/reference/r/install.R` installs; they are not written here, since continuous
+# integration writes this file again on its own installation and compares it with this one.
 write_json(list(reference = reference_block(),
-                packages = list(sandwich = list(version = as.character(packageVersion("sandwich")), figures = "the robust errors of the two-stage fit and the robust F of the offer"),
-                                psych = list(version = as.character(packageVersion("psych")), figures = "alpha, standardized alpha and the average correlation")),
+                packages = list(sandwich = "the robust errors of the two-stage fit and the robust F of the offer",
+                                psych = "alpha, standardized alpha and the average correlation"),
                 values = values),
            file.path(here(), "causal_graph.json"))
