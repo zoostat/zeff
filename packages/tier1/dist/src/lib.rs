@@ -9,7 +9,7 @@ use zeff_columns::Column;
 use zeff_core::runtime::{Args, CallContext, Fail, Function, fail};
 use zeff_core::value::{Distribution, Value};
 use zeff_diagnostics::Diagnostic;
-use zeff_registry::{AccuracyRecord, DiagnosticDecl, FunctionSpec, ParamSpec};
+use zeff_registry::{DiagnosticDecl, FunctionSpec, ParamSpec};
 
 /// A parameter of a family: its name, its default, and the rule its value must satisfy.
 struct Param {
@@ -757,19 +757,11 @@ fn z0413() -> DiagnosticDecl {
     DiagnosticDecl::new("Z0413", "a parameter outside its domain, or NA")
 }
 
-fn accuracy(reference: &str) -> Option<AccuracyRecord> {
-    Some(AccuracyRecord {
-        reference: reference.to_string(),
-        last_run: None,
-    })
-}
-
 /// A family's constructor.
 fn constructor(
     name: &'static str,
     params: Vec<ParamSpec>,
     help: &'static str,
-    reference: &str,
     body: zeff_core::runtime::Body,
 ) -> Function {
     Function {
@@ -782,7 +774,9 @@ fn constructor(
             returns: "Distribution",
             diagnostics: vec![z0413()],
             help,
-            accuracy: accuracy(reference),
+            // The Accuracy part is printed from the validation record (release 0.10.0,
+            // step 47).
+            accuracy: None,
         },
         body,
     }
@@ -809,9 +803,7 @@ fn method(
             returns,
             diagnostics,
             help,
-            accuracy: accuracy(
-                "R 4.6.0 (the d, p, q and r functions of each family) and the exact decimal reference of the kernel (tests/reference/special.py)",
-            ),
+            accuracy: None,
         },
         body,
     }
@@ -827,7 +819,6 @@ pub fn functions() -> Vec<Function> {
                 ParamSpec::option_with_default("sd", "Float", "1"),
             ],
             include_str!("../help/dist.normal.md"),
-            "R 4.6.0 dnorm, pnorm, qnorm and an exact decimal reference (tests/reference/special.py)",
             normal,
         ),
         constructor(
@@ -837,7 +828,6 @@ pub fn functions() -> Vec<Function> {
                 ParamSpec::option_with_default("sdlog", "Float", "1"),
             ],
             include_str!("../help/dist.lognormal.md"),
-            "R 4.6.0 dlnorm, plnorm, qlnorm",
             lognormal,
         ),
         constructor(
@@ -847,28 +837,24 @@ pub fn functions() -> Vec<Function> {
                 ParamSpec::option_with_default("max", "Float", "1"),
             ],
             include_str!("../help/dist.uniform.md"),
-            "R 4.6.0 dunif, punif, qunif",
             uniform,
         ),
         constructor(
             "dist.exponential",
             vec![ParamSpec::option_with_default("rate", "Float", "1")],
             include_str!("../help/dist.exponential.md"),
-            "R 4.6.0 dexp, pexp, qexp",
             exponential,
         ),
         constructor(
             "dist.t",
             vec![ParamSpec::required("df", "Float")],
             include_str!("../help/dist.t.md"),
-            "R 4.6.0 dt, pt, qt",
             t,
         ),
         constructor(
             "dist.chi2",
             vec![ParamSpec::required("df", "Float")],
             include_str!("../help/dist.chi2.md"),
-            "R 4.6.0 dchisq, pchisq, qchisq",
             chi2,
         ),
         constructor(
@@ -878,7 +864,6 @@ pub fn functions() -> Vec<Function> {
                 ParamSpec::required("df2", "Float"),
             ],
             include_str!("../help/dist.f.md"),
-            "R 4.6.0 df, pf, qf",
             f,
         ),
         constructor(
@@ -888,7 +873,6 @@ pub fn functions() -> Vec<Function> {
                 ParamSpec::required("df", "Float"),
             ],
             include_str!("../help/dist.tukey.md"),
-            "an exact decimal reference (tests/reference/tukey.py), with R 4.6.0 ptukey and qtukey as a second check at their own accuracy",
             tukey,
         ),
         constructor(
@@ -898,7 +882,6 @@ pub fn functions() -> Vec<Function> {
                 ParamSpec::option_with_default("rate", "Float", "1"),
             ],
             include_str!("../help/dist.gamma.md"),
-            "R 4.6.0 dgamma, pgamma, qgamma and the exact decimal reference of the kernel",
             gamma,
         ),
         constructor(
@@ -908,7 +891,6 @@ pub fn functions() -> Vec<Function> {
                 ParamSpec::required("b", "Float"),
             ],
             include_str!("../help/dist.beta.md"),
-            "R 4.6.0 dbeta, pbeta, qbeta and the exact decimal reference of the kernel",
             beta,
         ),
         constructor(
@@ -918,7 +900,6 @@ pub fn functions() -> Vec<Function> {
                 ParamSpec::option_with_default("scale", "Float", "1"),
             ],
             include_str!("../help/dist.weibull.md"),
-            "R 4.6.0 dweibull, pweibull, qweibull",
             weibull,
         ),
         constructor(
@@ -928,7 +909,6 @@ pub fn functions() -> Vec<Function> {
                 ParamSpec::option_with_default("scale", "Float", "1"),
             ],
             include_str!("../help/dist.logistic.md"),
-            "R 4.6.0 dlogis, plogis, qlogis",
             logistic,
         ),
         constructor(
@@ -938,7 +918,6 @@ pub fn functions() -> Vec<Function> {
                 ParamSpec::required("p", "Float"),
             ],
             include_str!("../help/dist.binomial.md"),
-            "R 4.6.0 dbinom, pbinom, qbinom",
             binomial,
         ),
         constructor(
@@ -949,14 +928,12 @@ pub fn functions() -> Vec<Function> {
                 ParamSpec::required("draws", "Int"),
             ],
             include_str!("../help/dist.hypergeometric.md"),
-            "R 4.6.0 dhyper, phyper, qhyper and exact rational arithmetic",
             hypergeometric,
         ),
         constructor(
             "dist.poisson",
             vec![ParamSpec::required("lambda", "Float")],
             include_str!("../help/dist.poisson.md"),
-            "R 4.6.0 dpois, ppois, qpois",
             poisson,
         ),
         Function {
@@ -977,7 +954,7 @@ pub fn functions() -> Vec<Function> {
                     DiagnosticDecl::new("Z0406", "neither `p:` nor `mu:` given"),
                 ],
                 help: include_str!("../help/dist.negbinomial.md"),
-                accuracy: accuracy("R 4.6.0 dnbinom, pnbinom, qnbinom"),
+                accuracy: None,
             },
             body: negbinomial,
         },
@@ -989,7 +966,6 @@ pub fn functions() -> Vec<Function> {
                 ParamSpec::option_with_default("upper", "Float", "Inf"),
             ],
             include_str!("../help/dist.truncated.md"),
-            "base R: the density, distribution function and quantile of the inner family on the interval, the formulas of the truncdist package",
             truncated,
         ),
         Function {
@@ -1012,9 +988,7 @@ pub fn functions() -> Vec<Function> {
                     DiagnosticDecl::new("Z0406", "`probs:` is missing"),
                 ],
                 help: include_str!("../help/dist.mixture.md"),
-                accuracy: accuracy(
-                    "base R: weighted sums of the components' functions, the quantile by uniroot",
-                ),
+                accuracy: None,
             },
             body: mixture,
         },

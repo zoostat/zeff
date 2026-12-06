@@ -1,6 +1,7 @@
 {
  "reference": {
   "software": "Python fractions: exact rational arithmetic on the binary values of the inputs",
+  "python": "3.14.8",
   "note": "every value rounded once to the nearest double; the collinearity rule (1e-7 of a column's own norm) applied exactly"
  },
  "least_squares": {

@@ -31,7 +31,7 @@ use zeff_core::value::{Align, Distribution, Frame, Table, Value};
 use zeff_diagnostics::messages::{no_variable, wrong_column_type};
 use zeff_diagnostics::{Diagnostic, count};
 use zeff_numeric::association;
-use zeff_registry::{AccuracyRecord, DiagnosticDecl, FunctionSpec, ParamSpec};
+use zeff_registry::{DiagnosticDecl, FunctionSpec, ParamSpec};
 
 /// The correlation methods.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -492,10 +492,7 @@ pub fn functions() -> Vec<Function> {
                     ),
                 ],
                 help: include_str!("../help/t_test.md"),
-                accuracy: Some(AccuracyRecord {
-                    reference: "R 4.6.0 t.test() (tests/reference/r/t_test.R)".to_string(),
-                    last_run: None,
-                }),
+                accuracy: None,
             },
             body: t_test::t_test,
         },
@@ -539,11 +536,7 @@ pub fn functions() -> Vec<Function> {
                     DiagnosticDecl::new("Z0412", "group: has one level or more than two"),
                 ],
                 help: include_str!("../help/proportion_test.md"),
-                accuracy: Some(AccuracyRecord {
-                    reference: "R 4.6.0 prop.test() and binom.test() (tests/reference/r/counts.R)"
-                        .to_string(),
-                    last_run: None,
-                }),
+                accuracy: None,
             },
             body: proportion_test::proportion_test,
         },
@@ -586,10 +579,7 @@ pub fn functions() -> Vec<Function> {
                     DiagnosticDecl::new("Z0411", "weights: with weight_type: sampling"),
                 ],
                 help: include_str!("../help/chi2_test.md"),
-                accuracy: Some(AccuracyRecord {
-                    reference: "R 4.6.0 chisq.test() (tests/reference/r/counts.R)".to_string(),
-                    last_run: None,
-                }),
+                accuracy: None,
             },
             body: chi2_test::chi2_test,
         },
@@ -640,10 +630,7 @@ pub fn functions() -> Vec<Function> {
                     DiagnosticDecl::new("Z0412", "group: has one level or more than two"),
                 ],
                 help: include_str!("../help/wilcoxon_test.md"),
-                accuracy: Some(AccuracyRecord {
-                    reference: "R 4.6.0 wilcox.test() (tests/reference/r/wilcoxon.R)".to_string(),
-                    last_run: None,
-                }),
+                accuracy: None,
             },
             body: wilcoxon_test::wilcoxon_test,
         },
@@ -677,10 +664,7 @@ pub fn functions() -> Vec<Function> {
                     DiagnosticDecl::new("Z0411", "weights: with weight_type: sampling"),
                 ],
                 help: include_str!("../help/kruskal_test.md"),
-                accuracy: Some(AccuracyRecord {
-                    reference: "R 4.6.0 kruskal.test() (tests/reference/r/kruskal.R)".to_string(),
-                    last_run: None,
-                }),
+                accuracy: None,
             },
             body: kruskal_test::kruskal_test,
         },
@@ -710,10 +694,7 @@ pub fn functions() -> Vec<Function> {
                     DiagnosticDecl::new("Z0410", "center: with a method other than levene"),
                 ],
                 help: include_str!("../help/variance_test.md"),
-                accuracy: Some(AccuracyRecord {
-                    reference: "R 4.6.0 var.test(), bartlett.test() and car 3.1-5 leveneTest() (tests/reference/r/variance.R)".to_string(),
-                    last_run: None,
-                }),
+                accuracy: None,
             },
             body: variance_test::variance_test,
         },
@@ -756,10 +737,7 @@ pub fn functions() -> Vec<Function> {
                     ),
                 ],
                 help: include_str!("../help/fisher_test.md"),
-                accuracy: Some(AccuracyRecord {
-                    reference: "R 4.6.0 fisher.test() (tests/reference/r/fisher.R)".to_string(),
-                    last_run: None,
-                }),
+                accuracy: None,
             },
             body: fisher_test::fisher_test,
         },
@@ -795,11 +773,7 @@ pub fn functions() -> Vec<Function> {
                     DiagnosticDecl::new("Z0411", "weights: with weight_type: sampling"),
                 ],
                 help: include_str!("../help/mcnemar_test.md"),
-                accuracy: Some(AccuracyRecord {
-                    reference: "R 4.6.0 mcnemar.test() and binom.test() (tests/reference/r/mcnemar.R)"
-                        .to_string(),
-                    last_run: None,
-                }),
+                accuracy: None,
             },
             body: mcnemar_test::mcnemar_test,
         },
@@ -824,10 +798,7 @@ pub fn functions() -> Vec<Function> {
                     DiagnosticDecl::new("Z0421", "more than 5,000 non-missing values"),
                 ],
                 help: include_str!("../help/shapiro_test.md"),
-                accuracy: Some(AccuracyRecord {
-                    reference: "R 4.6.0 shapiro.test() (tests/reference/r/shapiro.R)".to_string(),
-                    last_run: None,
-                }),
+                accuracy: None,
             },
             body: shapiro_test::shapiro_test,
         },
@@ -861,12 +832,7 @@ pub fn functions() -> Vec<Function> {
                     ),
                 ],
                 help: include_str!("../help/ks_test.md"),
-                accuracy: Some(AccuracyRecord {
-                    reference:
-                        "R 4.6.0 ks.test() and nortest 1.0-4 lillie.test() (tests/reference/r/ks.R)"
-                            .to_string(),
-                    last_run: None,
-                }),
+                accuracy: None,
             },
             body: ks_test::ks_test,
         },
@@ -916,11 +882,7 @@ pub fn functions() -> Vec<Function> {
                     ),
                 ],
                 help: include_str!("../help/anova.md"),
-                accuracy: Some(AccuracyRecord {
-                    reference: "R 4.6.0 oneway.test(), aov() and anova(lm()), car 3.1-5 Anova() (tests/reference/r/anova.R)"
-                        .to_string(),
-                    last_run: None,
-                }),
+                accuracy: None,
             },
             body: anova::anova,
         },
@@ -944,10 +906,7 @@ pub fn functions() -> Vec<Function> {
                     "a p-value outside [0, 1], named by its place in the list or its row of the frame, or a column that is not numeric",
                 )],
                 help: include_str!("../help/p_adjust.md"),
-                accuracy: Some(AccuracyRecord {
-                    reference: "R 4.6.0 p.adjust() (tests/reference/r/kruskal.R); Šidák's formula by hand".to_string(),
-                    last_run: None,
-                }),
+                accuracy: None,
             },
             body: p_adjust::p_adjust,
         },
@@ -996,11 +955,7 @@ pub fn functions() -> Vec<Function> {
                     ),
                 ],
                 help: include_str!("../help/posthoc.md"),
-                accuracy: Some(AccuracyRecord {
-                    reference: "R 4.6.0 TukeyHSD(), pairwise.t.test() and t.test(), DescTools 0.99.60 ScheffeTest(), emmeans 2.0.3 emmeans(), pairs() and confint() (tests/reference/r/posthoc.R); the Games–Howell comparison by its formula with R's ptukey() and qtukey() (tests/reference/r/posthoc_games_howell.R)"
-                        .to_string(),
-                    last_run: None,
-                }),
+                accuracy: None,
             },
             body: posthoc::posthoc,
         },
@@ -1035,11 +990,7 @@ pub fn functions() -> Vec<Function> {
                     ),
                 ],
                 help: include_str!("../help/correlation.md"),
-                accuracy: Some(AccuracyRecord {
-                    reference: "R 4.6.0 cor() and cor.test() (tests/reference/r/association.R)"
-                        .to_string(),
-                    last_run: None,
-                }),
+                accuracy: None,
             },
             body: correlation,
         },
@@ -1063,10 +1014,7 @@ pub fn functions() -> Vec<Function> {
                     ),
                 ],
                 help: include_str!("../help/covariance.md"),
-                accuracy: Some(AccuracyRecord {
-                    reference: "R 4.6.0 cov() (tests/reference/r/association.R)".to_string(),
-                    last_run: None,
-                }),
+                accuracy: None,
             },
             body: covariance,
         },

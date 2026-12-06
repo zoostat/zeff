@@ -6,6 +6,7 @@ mod datasets;
 mod grammar;
 mod identity;
 mod messages;
+mod report;
 mod routine;
 mod tiers;
 mod validation;

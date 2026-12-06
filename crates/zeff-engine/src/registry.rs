@@ -109,6 +109,28 @@ pub fn build(
     if !errors.is_empty() {
         return Err(errors);
     }
+    // The Accuracy part of every page, printed from the validation record (section 9.1;
+    // release 0.10.0, step 47): what the function was compared with, on what, and how
+    // closely it agrees, as the tests measured it. A function the record does not hold (a
+    // fixture of a test) keeps what its own registration says.
+    let accuracy = accuracy_lines();
+    let mut named: HashMap<&'static str, usize> = HashMap::new();
+    for spec in &specs {
+        *named.entry(spec.name).or_default() += 1;
+    }
+    for spec in &mut specs {
+        let key = if named[spec.name] > 1 {
+            format!("{} {}", spec.name, crate::help::called_on(spec))
+        } else {
+            spec.name.to_string()
+        };
+        if let Some(measured) = accuracy.get(key.as_str()) {
+            spec.accuracy = Some(zeff_registry::AccuracyRecord {
+                reference: (*measured).to_string(),
+                last_run: None,
+            });
+        }
+    }
     // 2. The registry over every signature and page, Rust and Zeff alike.
     let mut registry = Registry::build_with(specs, catalogue)?;
     // 3. Each Zeff body checked under every form it may be called in, lowered once, and held to
@@ -516,6 +538,20 @@ fn built() -> Result<&'static Built, Vec<RegistryError>> {
         })
         .as_ref()
         .map_err(Clone::clone)
+}
+
+/// What each help page prints under Accuracy, compiled in from the file the validation record
+/// is printed to (`cargo run -p xtask -- validation` writes it; `validation --check` holds it
+/// to the record).
+pub const ACCURACY: &str = include_str!("../../../docs/validation/accuracy.txt");
+
+/// The lines of [`ACCURACY`]: the function, as a help page is asked for, and its sentence.
+pub fn accuracy_lines() -> HashMap<&'static str, &'static str> {
+    ACCURACY
+        .lines()
+        .filter(|line| !line.starts_with('#'))
+        .filter_map(|line| line.split_once('\t'))
+        .collect()
 }
 
 /// The registry, built once. An incomplete help page, a function the catalogue does not know

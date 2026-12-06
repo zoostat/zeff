@@ -16,6 +16,7 @@ committed differs.
 
 import json
 import os
+import platform
 import random
 from fractions import Fraction
 
@@ -210,6 +211,7 @@ def main():
     out = {
         "reference": {
             "software": "Python fractions: exact rational arithmetic on the binary values of the inputs",
+            "python": platform.python_version(),
             "note": "every value rounded once to the nearest double; the collinearity rule (1e-7 of a column's own norm) applied exactly",
         },
         "least_squares": {},

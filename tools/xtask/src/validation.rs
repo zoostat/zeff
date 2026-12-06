@@ -510,14 +510,21 @@ pub fn software_of(text: &str) -> Result<Software, String> {
     } else {
         &json
     };
-    let software = block["software"]
+    let mut software = block["software"]
         .as_str()
         .ok_or("the file does not name the program that made it")?
         .to_string();
+    // The version of Python, where the file gives it apart from the words on the program:
+    // a release names the exact version of every reference (section 13).
+    if let Some(python) = block["python"].as_str()
+        && !software.contains(python)
+    {
+        software = format!("{software} (Python {python})");
+    }
     let mut packages = Vec::new();
     if let Some(fields) = json["reference"].as_object() {
         for (name, value) in fields {
-            // `python` repeats the version `software` already gives.
+            // `python` is the version of the program, taken into `software` above.
             if !["software", "note", "python"].contains(&name.as_str())
                 && let Some(version) = value.as_str()
             {
@@ -828,6 +835,53 @@ fn measured(root: &Path) -> Result<Vec<Entry>, Vec<String>> {
     }
 }
 
+/// The files printed from the record, each with its text and whether it holds the line that
+/// names the target it was written on: the Accuracy parts, the report of this release and
+/// the report's data.
+pub fn printed_from(root: &Path, entries: &[Entry]) -> Vec<(PathBuf, String, bool)> {
+    let folder = root.join("docs/validation");
+    let release = crate::report::release(zeff_engine::VERSION);
+    let target = crate::report::this_target();
+    let pinned = std::fs::read_to_string(root.join("tests/reference/r/install.R"))
+        .map(|text| crate::report::pinned_packages(&text))
+        .unwrap_or_default();
+    vec![
+        (
+            folder.join("accuracy.txt"),
+            crate::report::accuracy_file(entries),
+            false,
+        ),
+        (
+            folder.join(format!("{release}.md")),
+            crate::report::report(entries, release, &target, &pinned),
+            true,
+        ),
+        (
+            folder.join(format!("{release}.json")),
+            crate::report::data(entries, release, &target),
+            true,
+        ),
+    ]
+}
+
+/// The files printed from the record that are not what the record prints now. A report is
+/// the same on every target but for the line that says where it was written, which is
+/// passed over.
+pub fn stale_prints(printed: &[(PathBuf, String, bool)]) -> Vec<PathBuf> {
+    printed
+        .iter()
+        .filter(|(file, text, names_its_target)| {
+            let kept = std::fs::read_to_string(file).unwrap_or_default();
+            if *names_its_target {
+                crate::report::without_its_target(&kept) != crate::report::without_its_target(text)
+            } else {
+                kept != *text
+            }
+        })
+        .map(|(file, _, _)| file.clone())
+        .collect()
+}
+
 /// `validation` writes the record from the last run of the tests; `validation --check`
 /// compares and writes nothing.
 pub fn run(check: bool) -> ExitCode {
@@ -843,6 +897,9 @@ pub fn run(check: bool) -> ExitCode {
     };
     let fresh = render(&entries);
     let path = record_path(&root);
+    // What is printed from the record (step 47): the Accuracy part of every help page, and
+    // the report of the release with its data.
+    let printed = printed_from(&root, &entries);
     let functions = entries.len();
     let with_gaps = entries.iter().filter(|e| !e.gaps.is_empty()).count();
     // The list of gaps, kept by hand, against what was measured.
@@ -850,7 +907,8 @@ pub fn run(check: bool) -> ExitCode {
     let of_the_list = list_against_record(&listed, &entries);
     if check {
         let kept = std::fs::read_to_string(&path).unwrap_or_default();
-        if kept == fresh && of_the_list.is_empty() {
+        let stale = stale_prints(&printed);
+        if kept == fresh && of_the_list.is_empty() && stale.is_empty() {
             println!(
                 "validation: the record is what the tests measured: {functions} functions, {with_gaps} with a gap"
             );
@@ -858,6 +916,12 @@ pub fn run(check: bool) -> ExitCode {
         }
         for problem in &of_the_list {
             eprintln!("validation: {problem}");
+        }
+        for path in &stale {
+            eprintln!(
+                "validation: {} is not what the record prints; `cargo run --locked -p xtask -- validation` writes it",
+                path.strip_prefix(&root).unwrap_or(path).display()
+            );
         }
         if kept == fresh {
             return ExitCode::FAILURE;
@@ -879,6 +943,12 @@ pub fn run(check: bool) -> ExitCode {
     }
     if let Some(folder) = path.parent() {
         let _ = std::fs::create_dir_all(folder);
+    }
+    for (file, text, _) in &printed {
+        if let Err(error) = std::fs::write(file, text) {
+            eprintln!("validation: {}: {error}", file.display());
+            return ExitCode::FAILURE;
+        }
     }
     match std::fs::write(&path, &fresh) {
         Ok(()) => {

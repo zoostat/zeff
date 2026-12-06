@@ -323,7 +323,27 @@ jobs:
           name: signed-release
           path: release
 
-      - name: Attach the archives, the checksums, the signatures and the index
+      - name: Check out the repository, for the validation report
+        uses: actions/checkout@v4
+        with:
+          path: source
+
+      # The validation report of the release and its data (release 0.10.0, step 47; the
+      # planning of 0.10.0, question 7), written by the build from the validation record and
+      # committed with the release: attached beside the archives, where anyone can read it.
+      - name: Add the validation report
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          for kind in md json; do
+            report="source/docs/validation/${version}.${kind}"
+            if [ ! -f "$report" ]; then
+              echo "::error::the validation report ${report} is not in the repository"
+              exit 1
+            fi
+            cp "$report" "release/zeff-${version}-validation.${kind}"
+          done
+
+      - name: Attach the archives, the checksums, the signatures, the index and the validation report
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

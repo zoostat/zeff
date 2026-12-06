@@ -82,7 +82,9 @@ RELATED TASKS
     - To write a table or a figure to a file, use `export`.
 
 ACCURACY
-    Exact.
+    Exact: held to its reference exactly. Held to the output stored with its tests, in 11 cases. 6 edge
+    cases are stored with what the function does on each. The 6 examples of this page give the same output
+    on every target.
 
 SEE ALSO
     format, describe, head, export

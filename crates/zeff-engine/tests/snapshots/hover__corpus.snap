@@ -9,7 +9,7 @@ expression: all
     
     IN BRIEF
         - `d.mean(wage)`: the mean of a variable, one value.
-    (and 119 lines more)
+    (and 121 lines more)
 ----
 > let d = import("data/small.csv")
 > d.me|an(a)
@@ -18,7 +18,7 @@ expression: all
     
     IN BRIEF
         - `d.mean(wage)`: the mean of a variable, one value.
-    (and 119 lines more)
+    (and 121 lines more)
 ----
 > let d = import("data/small.csv")
 > d.mean|(a)
@@ -27,7 +27,7 @@ expression: all
     
     IN BRIEF
         - `d.mean(wage)`: the mean of a variable, one value.
-    (and 119 lines more)
+    (and 121 lines more)
 ----
 > let d = import("data/small.csv")
 > d.summ|ary
@@ -36,7 +36,7 @@ expression: all
     
     IN BRIEF
         - `d.summary()`: every variable of numbers, one row each: N, missing, mean, sd, min and max.
-    (and 143 lines more)
+    (and 146 lines more)
 ----
 > let d = import("data/small.csv")
 > d
@@ -47,7 +47,7 @@ expression: all
     
     IN BRIEF
         - `d.reg(y ~ x1 + x2)`: a linear regression by least squares, printed as a table of estimates.
-    (and 266 lines more)
+    (and 269 lines more)
 ----
 > let x = sq|rt(2.0)
 0:8-0:12, a function
@@ -55,7 +55,7 @@ expression: all
     
     USAGE
         sqrt(x)
-    (and 75 lines more)
+    (and 77 lines more)
 ----
 > let z = dist.nor|mal(0, 1)
 0:8-0:19, a function
@@ -63,7 +63,7 @@ expression: all
     
     IN BRIEF
         - `dist.normal()`: the standard normal, with mean 0 and standard deviation 1.
-    (and 104 lines more)
+    (and 106 lines more)
 ----
 > let d = import("data/small.csv")
 > data::s|d(d, a)
@@ -72,7 +72,7 @@ expression: all
     
     IN BRIEF
         - `d.sd(wage)`: the standard deviation of a variable, one value.
-    (and 115 lines more)
+    (and 117 lines more)
 ----
 > let d = import("data/small.csv")
 > d.histo|gram(a)
@@ -81,7 +81,7 @@ expression: all
     
     IN BRIEF
         - `d.histogram(wage)`: the values of a variable counted in bins, a bar for each bin.
-    (and 177 lines more)
+    (and 179 lines more)
 ----
 > let d = import("data/small.csv")
 > d.plot(x: a).histo|gram()
@@ -90,7 +90,7 @@ expression: all
     
     IN BRIEF
         - `p.histogram()`: a layer of bars, each as high as the number of rows whose `x` falls in its bin.
-    (and 232 lines more)
+    (and 235 lines more)
 ----
 > let d = import("data/small.csv")
 > let p = d.plot(x: a)
@@ -100,7 +100,7 @@ expression: all
     
     IN BRIEF
         - `p.histogram()`: a layer of bars, each as high as the number of rows whose `x` falls in its bin.
-    (and 232 lines more)
+    (and 235 lines more)
 ----
 > let roots = map([1.0, 4], sq|rt)
 0:26-0:30, a function
@@ -108,7 +108,7 @@ expression: all
     
     USAGE
         sqrt(x)
-    (and 75 lines more)
+    (and 77 lines more)
 ----
 > use functions::clean
 > let d = import("data/small.csv")
@@ -167,7 +167,7 @@ in /work/demo/functions/clean.zeff
     
     USAGE
         log(x, base: Float = E)
-    (and 104 lines more)
+    (and 106 lines more)
 ----
 > let d = import("data/small.csv")
 > d.mean(|b)

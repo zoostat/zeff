@@ -133,7 +133,10 @@ RELATED TASKS
     - To change the type of a variable after reading, use `to`.
 
 ACCURACY
-    Exact.
+    Exact: held to its reference exactly. Compared with Python 3.14.8 on 18 datasets in 72 comparisons,
+    every one in agreement. Held to the output stored with its tests, in 2 cases. 32 edge cases are stored
+    with what the function does on each. The 8 examples of this page give the same output on every target.
+    Not run: rio, Stata (import delimited, import excel, use; its script is written).
 
 SEE ALSO
     frame, describe, n_rows, variables

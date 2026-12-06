@@ -7,7 +7,7 @@
 pub mod reliability;
 
 use zeff_core::runtime::Function;
-use zeff_registry::{AccuracyRecord, DiagnosticDecl, FunctionSpec, ParamSpec};
+use zeff_registry::{DiagnosticDecl, FunctionSpec, ParamSpec};
 
 /// The functions of `measure` in this release, with their help pages.
 pub fn functions() -> Vec<Function> {
@@ -40,11 +40,7 @@ pub fn functions() -> Vec<Function> {
                 ),
             ],
             help: include_str!("../help/reliability.md"),
-            accuracy: Some(AccuracyRecord {
-                reference: "R 4.6.0 with psych 2.6.9, alpha(), and the formulas in base R (tests/reference/r/reliability.R)"
-                    .to_string(),
-                last_run: None,
-            }),
+            accuracy: None,
         },
         body: reliability::reliability,
     }]

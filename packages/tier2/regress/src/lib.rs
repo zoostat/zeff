@@ -14,7 +14,7 @@ pub mod reg;
 use zeff_core::runtime::{Args, CallContext, Fail, Function, fail};
 use zeff_core::value::Value;
 use zeff_diagnostics::Diagnostic;
-use zeff_registry::{AccuracyRecord, DiagnosticDecl, FunctionSpec, ParamSpec};
+use zeff_registry::{DiagnosticDecl, FunctionSpec, ParamSpec};
 
 /// `interact([a, b, c], order: 2)` is read by the model matrix inside a formula (section 7.2,
 /// "Expansion"); called anywhere else it has no value to give.
@@ -92,10 +92,7 @@ pub fn functions() -> Vec<Function> {
                     ),
                     DiagnosticDecl::new("Z0223", "an infinite value in a model variable"),
                     DiagnosticDecl::new("Z0224", "a negative weight"),
-                    DiagnosticDecl::new(
-                        "Z0304",
-                        "`se: bootstrap` before release 1.1",
-                    ),
+                    DiagnosticDecl::new("Z0304", "`se: bootstrap` before release 1.1"),
                     DiagnosticDecl::new(
                         "Z0401",
                         "text or a date in the model, a category as the outcome, a level outside 0 to 1, a weight that is not a number, a frequency weight with a fraction, `fe:` with `*`, a range, an expression or the intercept, or a fixed effect that is a model variable too",
@@ -165,10 +162,7 @@ pub fn functions() -> Vec<Function> {
                     ),
                     DiagnosticDecl::new("Z0223", "an infinite value in a model variable"),
                     DiagnosticDecl::new("Z0224", "a negative weight"),
-                    DiagnosticDecl::new(
-                        "Z0304",
-                        "`se: bootstrap` before release 1.1",
-                    ),
+                    DiagnosticDecl::new("Z0304", "`se: bootstrap` before release 1.1"),
                     DiagnosticDecl::new(
                         "Z0401",
                         "text or a date in the model, a category as the outcome, a level outside 0 to 1, a weight that is not a number, a fixed effect that is a variable of the formula or an instrument, or a product instrumented as one term",
@@ -182,7 +176,10 @@ pub fn functions() -> Vec<Function> {
                         "Z0504",
                         "a term instrumented in `instruments:` that is not a regressor of the formula",
                     ),
-                    DiagnosticDecl::new("Z0505", "a variable on both sides of `~` in `instruments:`"),
+                    DiagnosticDecl::new(
+                        "Z0505",
+                        "a variable on both sides of `~` in `instruments:`",
+                    ),
                     DiagnosticDecl::new(
                         "Z0801",
                         "no row remains after the rows with NA are dropped, or every row is a singleton of the fixed effects",
@@ -201,10 +198,7 @@ pub fn functions() -> Vec<Function> {
                     ),
                 ],
                 help: include_str!("../help/ivreg.md"),
-                accuracy: Some(AccuracyRecord {
-                    reference: "R 4.6.0 with fixest 0.14.2 feols() and two-stage least squares written out in base R (tests/reference/r/iv.R)".to_string(),
-                    last_run: None,
-                }),
+                accuracy: None,
             },
             body: ivreg::ivreg,
         },
@@ -221,10 +215,7 @@ pub fn functions() -> Vec<Function> {
                     "the receiver is not a fit by `ivreg`",
                 )],
                 help: include_str!("../help/first_stage.md"),
-                accuracy: Some(AccuracyRecord {
-                    reference: "R 4.6.0 with fixest 0.14.2 fitstat() and the statistics written out in base R (tests/reference/r/iv.R)".to_string(),
-                    last_run: None,
-                }),
+                accuracy: None,
             },
             body: ivreg::first_stage,
         },
@@ -250,10 +241,7 @@ pub fn functions() -> Vec<Function> {
                     ),
                 ],
                 help: include_str!("../help/ar_test.md"),
-                accuracy: Some(AccuracyRecord {
-                    reference: "R 4.6.0, the Anderson-Rubin test and set written out in base R two ways (tests/reference/r/ar.R)".to_string(),
-                    last_run: None,
-                }),
+                accuracy: None,
             },
             body: ivreg::ar_test,
         },

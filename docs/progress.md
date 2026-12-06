@@ -136,7 +136,9 @@ Step 46i `[engine]` (4 December 2026): the Stata scripts. `tests/reference/stata
 
 **Step 48b widened (5 December 2026).** At the owner's word ("Yes, add it"): `chi2_test` given a share of 0 or below in `p:` says the shares "must be positive proportions that sum to 1, but these sum to 1", blaming the sum, and its help line advises dividing by the total. Found while the code of the Zemp Studio mockups was run; 48b now makes the message name the share at fault.
 
-**Next.** Step 47 `[engine]`: the report and the Accuracy part of every page. The owner's word on 4 December: stop after step 47.
+Step 47 `[engine]` (6 December 2026): the validation report and the Accuracy part of every page, printed from the record by the build and held to it. `docs/validation/0.10.0.md` (with its data, `0.10.0.json`) gives every function with its class, the programs and versions it was compared with, datasets, comparisons, largest deviation, edge cases, what was not run and how each of the four targets is held; the release workflow attaches it to the GitHub release. Every help page now prints under Accuracy what was measured, in place of the 23 hand-written lines there were. The report says that `posthoc.json` was made with emmeans 2.0.3 where 2.0.4 is installed for continuous integration.
+
+**Next.** Step 48 `[function]`: the sample project `samples/causal_graph`. The owner's word on 6 December: stop after step 48; 48a and 48b are left for another session.
 
 **For the owner, from step 46b.** `Rscript tests/reference/r/install.R`, run by you, would install dagitty; until then the validation report says of the six graph functions that they are held to their definition by exhaustive search and that dagitty was not run.
 

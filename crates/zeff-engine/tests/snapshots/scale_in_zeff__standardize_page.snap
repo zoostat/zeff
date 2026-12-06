@@ -51,7 +51,10 @@ RELATED TASKS
     - To cap extreme values before standardising, use `winsorize`.
 
 ACCURACY
-    Closed form.
+    Closed form: held within a relative 1e-6 of its reference. Compared with R 4.6.0 on 7 datasets in 33
+    comparisons, the largest deviation 2.7e-16. 5 edge cases are stored with what the function does on each.
+    The 4 examples of this page give the same output on every target. Not run: Stata (egen std(); its script
+    is written).
 
 REFERENCES
     R Core Team (2026), R: A Language and Environment for Statistical Computing, the `scale` function of the
