@@ -699,6 +699,11 @@ binary/exit_code a8c7f832281a39c5
 # binary/exit_code bits 0000000000000000
 binary/output/fig_roc.svg fab4a504bb4edde8
 binary/output/table_union.tex 8b3f353ee471960d
+causal_graph/stdout 22c0bcb9b39d6655
+causal_graph/stderr ce5ea80d98e6a0d3
+causal_graph/exit_code a8c7f832281a39c5
+# causal_graph/exit_code bits 0000000000000000
+causal_graph/output/fig_dag.svg 773cb457d39c63d5
 help/examples cbf29ce484222325
 nist/lls/Norris/stdout 33354fb215beecb1
 nist/lls/Norris/lre ff6f9ad861ecbacb

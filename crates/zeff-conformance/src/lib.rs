@@ -398,9 +398,24 @@ pub const BINARY: Sample = Sample {
     stderr: include_str!("../../../samples/binary/expected/stderr.txt"),
 };
 
+/// The sample of release 0.10.0 (step 48), on the shipped staff and engagement: a causal graph
+/// of training and productivity, what it allows (no adjustment set, four instruments) and what
+/// it predicts, tested on the data; a model checked against it and warned of; the offer as an
+/// instrument, its exclusion checked; the graph drawn to a file; and the survey's scale and its
+/// paired question.
+pub const CAUSAL_GRAPH: Sample = Sample {
+    name: "causal_graph",
+    manifest: include_str!("../../../samples/causal_graph/zeff.toml"),
+    data: &[],
+    modules: &[],
+    script: include_str!("../../../samples/causal_graph/scripts/main.zeff"),
+    stdout: include_str!("../../../samples/causal_graph/expected/stdout.txt"),
+    stderr: include_str!("../../../samples/causal_graph/expected/stderr.txt"),
+};
+
 /// Every sample project, oldest first; each adds three cases to the report, and one more for
 /// every file it writes under `output/`.
-pub const SAMPLES: [&Sample; 10] = [
+pub const SAMPLES: [&Sample; 11] = [
     &FIRST_ENGINE,
     &DATA_CLEANING,
     &SIMULATION,
@@ -411,6 +426,7 @@ pub const SAMPLES: [&Sample; 10] = [
     &TESTS,
     &INSTRUMENTS,
     &BINARY,
+    &CAUSAL_GRAPH,
 ];
 
 /// Run a sample project on an in-memory copy of its files.

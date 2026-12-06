@@ -323,6 +323,27 @@ expression: editor.told
 }
 --> {
   "jsonrpc": "2.0",
+  "method": "textDocument/didOpen",
+  "params": {
+    "textDocument": {
+      "languageId": "zeff",
+      "text": "(61 lines, the last: survey.mcnemar_test(recommend_before, recommend_after))",
+      "uri": "file:///s/causal_graph/scripts/main.zeff",
+      "version": 1
+    }
+  }
+}
+<-- {
+  "jsonrpc": "2.0",
+  "method": "textDocument/publishDiagnostics",
+  "params": {
+    "diagnostics": [],
+    "uri": "file:///s/causal_graph/scripts/main.zeff",
+    "version": 1
+  }
+}
+--> {
+  "jsonrpc": "2.0",
   "method": "textDocument/didChange",
   "params": {
     "contentChanges": [
@@ -1807,6 +1828,23 @@ expression: editor.told
   "params": {
     "diagnostics": [],
     "uri": "file:///s/binary/scripts/main.zeff"
+  }
+}
+--> {
+  "jsonrpc": "2.0",
+  "method": "textDocument/didClose",
+  "params": {
+    "textDocument": {
+      "uri": "file:///s/causal_graph/scripts/main.zeff"
+    }
+  }
+}
+<-- {
+  "jsonrpc": "2.0",
+  "method": "textDocument/publishDiagnostics",
+  "params": {
+    "diagnostics": [],
+    "uri": "file:///s/causal_graph/scripts/main.zeff"
   }
 }
 --> {

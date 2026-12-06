@@ -138,7 +138,9 @@ Step 46i `[engine]` (4 December 2026): the Stata scripts. `tests/reference/stata
 
 Step 47 `[engine]` (6 December 2026): the validation report and the Accuracy part of every page, printed from the record by the build and held to it. `docs/validation/0.10.0.md` (with its data, `0.10.0.json`) gives every function with its class, the programs and versions it was compared with, datasets, comparisons, largest deviation, edge cases, what was not run and how each of the four targets is held; the release workflow attaches it to the GitHub release. Every help page now prints under Accuracy what was measured, in place of the 23 hand-written lines there were. The report says that `posthoc.json` was made with emmeans 2.0.3 where 2.0.4 is installed for continuous integration.
 
-**Next.** Step 48 `[function]`: the sample project `samples/causal_graph`. The owner's word on 6 December: stop after step 48; 48a and 48b are left for another session.
+Step 48 `[function]` (6 December 2026): the sample project `samples/causal_graph`, the eleventh. A graph of training and productivity on the shipped `staff`, the one the data were generated from: no adjustment set (ability is unobserved), four instruments, eleven predicted independencies none of which the data contradict, the model that holds tenure fixed warned of (5.39), the offer as instrument (4.60, the truth being 4.5) with its exclusion checked, the graph drawn; then the survey's alpha (0.851) and McNemar's test. Its output and figure are held byte for byte on every target, and all 83 of its figures agree with R within 1.4e-10. The local library of R has psych 2.6.5 where the installing script names 2.6.9; the reference file says which figures it gave.
+
+**Next.** Step 48a `[engine]` and 48b `[function]`, the faults of the reviews against R, kept by the owner for another session (6 December); then 49, the pre-release routine.
 
 **For the owner, from step 46b.** `Rscript tests/reference/r/install.R`, run by you, would install dagitty; until then the validation report says of the six graph functions that they are held to their definition by exhaustive search and that dagitty was not run.
 

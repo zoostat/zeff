@@ -58,3 +58,8 @@ lines 10 to 11 become:
     |wages.summary([educ, exper], by: union)
 lines 79 to 82 become:
     |table_union.export("output/table_union.tex")
+==== causal_graph/scripts
+lines 17 to 18 become:
+    |    [offer, distance, age] -> training
+lines 62 to 65 become:
+    |survey.mcnemar_test(recommend_before, recommend_after)

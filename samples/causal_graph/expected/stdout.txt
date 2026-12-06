@@ -1,0 +1,109 @@
+dag {
+    ability -> training
+    training -> productivity
+    ability -> productivity
+    training -> tenure
+    tenure -> productivity
+    offer -> training
+    distance -> training
+    age -> training
+    site -> region
+    region -> training
+    site -> productivity
+    latent ability
+}
+[]
+instruments · 4 for the effect of training on productivity
+
+  instrument   given
+  age
+  distance
+  offer
+  region       site
+
+an instrument with variables under `given` is valid only with those held fixed in the model
+latent, so no instrument and in no set: ability
+implied_independencies · 15 statements tested on staff
+
+  variable   independent of   given               r   95% CI                p   p (holm)       N
+  age        distance                         0.043   [0.003, 0.083]    0.034      0.345   2,400
+  age        offer                            0.025   [-0.015, 0.065]   0.216      1.000   2,400
+  age        region                      not tested
+  age        site                            -0.007   [-0.047, 0.033]   0.744      1.000   2,400
+  distance   offer                            0.011   [-0.029, 0.051]   0.574      1.000   2,400
+  distance   region                      not tested
+  distance   site                            -0.031   [-0.071, 0.009]   0.130      1.000   2,400
+  offer      region                      not tested
+  offer      site                             0.027   [-0.013, 0.067]   0.190      1.000   2,400
+  age        tenure           training       -0.017   [-0.057, 0.023]   0.406      1.000   2,400
+  distance   tenure           training       -0.018   [-0.058, 0.022]   0.379      1.000   2,400
+  offer      tenure           training       -0.012   [-0.052, 0.028]   0.567      1.000   2,400
+  region     tenure           training   not tested
+  site       tenure           region          0.007   [-0.033, 0.047]   0.730      1.000   2,400
+  site       training         region          0.054   [0.014, 0.093]    0.009      0.097   2,400
+
+the data contradict none of the 11 statements tested, at the 5% level, the p values adjusted for 11 tests by `holm`
+not tested: age and region: region is a category of 4 levels, and a correlation is of numbers
+not tested: distance and region: region is a category of 4 levels, and a correlation is of numbers
+not tested: offer and region: region is a category of 4 levels, and a correlation is of numbers
+not tested: region and tenure given training: region is a category of 4 levels, and a correlation is of numbers
+latent, in no statement: ability
+5.39207
+check · naive · the effect of training on productivity
+the regressors are not a sufficient adjustment set for the effect of training on productivity
+
+  regressor   in the graph
+  training    the exposure
+  tenure      a mediator: removes part of the effect
+  age         harmless: closes no path and opens none
+  distance    harmless: closes no path and opens none
+  site        closes a path that is no effect
+ivreg · productivity ~ age + training · fe: site
+N = 2,400 (no singletons)
+fixed effects: site (12)
+standard errors: robust (HC1)
+
+  term       estimate   std.error   t value   p value   95% CI
+  age         -0.0004      0.0095     -0.04     0.966   [-0.0190, 0.0182]
+  training     4.6031      0.4279     10.76    <0.001   [3.7641, 5.4421]
+
+instrumented: training · instruments: offer
+Kleibergen–Paap F 747.81 · effective F 747.81 (critical value 23.11)
+exclusion_check · iv · offer as an instrument for training
+offer satisfies the exclusion restriction in the graph
+
+  the instrument                                in the graph
+  no descendant of training                     yes
+  reaches productivity through training alone   yes
+  no regressor below training                   yes
+  related to training                           yes
+
+held fixed, as the fit holds them: age and site
+reliability · Cronbach's alpha · 6 items
+N = 986 rows with every item
+alpha = 0.851   95% CI [0.836, 0.865] (Feldt)
+alpha of the standardized items = 0.851   average correlation between items = 0.487
+
+  item               mean      sd   item–rest correlation   alpha without the item
+  eng1              3.042   1.007                   0.691                    0.815
+  eng2              3.060   0.980                   0.652                    0.823
+  eng3              3.067   1.005                   0.628                    0.827
+  eng4 (reversed)   2.966   1.027                   0.656                    0.822
+  eng5              3.024   0.976                   0.575                    0.837
+  eng6              3.055   1.032                   0.607                    0.831
+mcnemar_test · recommend_before × recommend_after · continuity-corrected
+  H0: the population proportions of yes are equal in recommend_before and recommend_after
+      π(recommend_before) − π(recommend_after) = 0
+  H1: the population proportions of yes differ between recommend_before and recommend_after
+      π(recommend_before) − π(recommend_after) ≠ 0
+
+  recommend_before    no   yes   Total
+  no                 465   183     648
+  yes                114   415     529
+  ────────────────────────────────────
+  Total              579   598   1,177
+
+difference (recommend_before − recommend_after, Wald) = -0.059   95% CI [-0.087, -0.030]
+chi2(1) = 15.57   p < 0.001
+decision at α = 0.05: reject H0 (p < 0.001)
+297 of 1,177 pairs differ: recommend_before = yes alone in 114, recommend_after = yes alone in 183

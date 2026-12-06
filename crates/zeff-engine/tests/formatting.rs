@@ -70,6 +70,7 @@ fn samples() -> Vec<(String, String)> {
         "tests",
         "instruments",
         "binary",
+        "causal_graph",
     ] {
         for sub in ["scripts", "functions"] {
             let mut files: Vec<_> = std::fs::read_dir(root.join(name).join(sub))
@@ -84,7 +85,7 @@ fn samples() -> Vec<(String, String)> {
             }
         }
     }
-    assert_eq!(found.len(), 12);
+    assert_eq!(found.len(), 13);
     found
 }
 

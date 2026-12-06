@@ -173,10 +173,11 @@ fn the_messages_exchanged_on_the_sample_scripts() {
         "tests",
         "instruments",
         "binary",
+        "causal_graph",
     ] {
         documents.extend(sample(&fs, name));
     }
-    assert_eq!(documents.len(), 12);
+    assert_eq!(documents.len(), 13);
     let mut editor = Conversation::new(fs);
     editor.send(json!({
         "jsonrpc": "2.0",

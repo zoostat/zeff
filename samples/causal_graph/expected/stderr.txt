@@ -1,0 +1,8 @@
+note: no adjustment set among observed variables: ability is latent and confounds training -> productivity (line 28)
+  = help: consider an instrument for training, or a front-door variable
+warning[W0510]: tenure lies on the path training → tenure → productivity (line 42)
+  = help: adjusting for a mediator removes part of the effect of training; drop tenure to estimate the total effect
+warning[W0511]: no sufficient adjustment set exists: ability is latent and confounds training and productivity (line 42)
+  = help: consider an instrument for training, or a front-door design
+note: 214 rows with NA in eng1, eng2, eng3, eng4, eng5 or eng6 dropped (line 60)
+note: 23 rows with NA in recommend_before or recommend_after dropped (line 61)

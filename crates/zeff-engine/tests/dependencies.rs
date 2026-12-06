@@ -176,6 +176,7 @@ fn the_graphs_of_the_sample_scripts() {
         "tests",
         "instruments",
         "binary",
+        "causal_graph",
     ] {
         let folder = root.join(name);
         let fs = MemoryFileSystem::new();
