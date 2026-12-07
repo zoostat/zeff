@@ -1576,3 +1576,9 @@ At the owner's word ("Now I am dropping idea of roles/sets/questions/ data etc. 
 At the owner's word ("add one more theme and that would be dafault for zemp. It will have two versions the capability to toggle automatically for (light and dark versions. anme it properly"), #349 records a fourth theme of figures, `screen`, in a light and a dark form (`theme(screen, mode: light | dark = light)`), which Zemp's plot viewer uses for every plot whose script names no theme, following the application's light or dark switch without a new run; `export` keeps the theme the script names, `journal` by default. The name, the look and the releases were taken on the recommendation: one engine step of Zeff 0.11.0, and Zemp Lite 0.5. The row of #142 notes that its `mode:` comes earlier for `screen`.
 
 No normative text is changed: section 7.6 of the Language Reference and section 7 of the Zemp Specification are amended when the theme is built.
+
+## 7 December 2026 — zeff_open_decisions.md, #349 sharpened and new entry #350
+
+At the owner's word ("Want it more shaper and also interactive like plotly"), #349's look is sharpened (laid out at its size in whole pixels, the frame's lines on pixels, darker type and outlines; its colours updated), and #350 records an interactive plot viewer for Zemp: the values under the pointer, zoom, pan, groups hidden and shown from the legend, and saving the figure as shown with its statement, all view state, built on the engine's scene rather than on Plotly. Taken on the recommendation: an engine step of Zeff 0.11.0 (layout within limits and without groups, a mark's values in the scene) and the viewer in Zemp Lite 0.5.
+
+No normative text is changed: section 7 of the Zemp Specification is amended when it is built.
