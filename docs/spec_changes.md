@@ -1582,3 +1582,9 @@ No normative text is changed: section 7.6 of the Language Reference and section 
 At the owner's word ("Want it more shaper and also interactive like plotly"), #349's look is sharpened (laid out at its size in whole pixels, the frame's lines on pixels, darker type and outlines; its colours updated), and #350 records an interactive plot viewer for Zemp: the values under the pointer, zoom, pan, groups hidden and shown from the legend, and saving the figure as shown with its statement, all view state, built on the engine's scene rather than on Plotly. Taken on the recommendation: an engine step of Zeff 0.11.0 (layout within limits and without groups, a mark's values in the scene) and the viewer in Zemp Lite 0.5.
 
 No normative text is changed: section 7 of the Zemp Specification is amended when it is built.
+
+## 7 December 2026 — zeff_open_decisions.md, #350 extended to diagrams
+
+At the owner's word ("add dag and sem"), #350 gains a point 8: the causal graph and the path diagram answer the pointer as the other figures do. In the causal graph, the card of a variable or an arrow and dragging as #121 already has it, at 0.11.0; the paths from exposure to outcome listed with their state and a variable held fixed as a trial, with `g.plot(highlight: open_paths)` at 1.9. In the path diagram, the card of each estimate, a switch between standardized and raw estimates, and an effect the model defines picked out, with `fit.path_plot()` at 1.12. Taken on the recommendation; no release gains work it did not already have a row for.
+
+No normative text is changed.
