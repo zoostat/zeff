@@ -1570,3 +1570,9 @@ No normative text is changed.
 ## 5 December 2026 — zeff_open_decisions.md, #320, #322 and #323 noted
 
 At the owner's word ("Now I am dropping idea of roles/sets/questions/ data etc. I am dropping other designs. Start afresh with inline design."), Zemp Studio's roles, sets, questions and Data page are dropped with the other four designs, and the Inline dialogs are drawn afresh as fourteen boxes, kept outside the repositories. The row and the entry of #320 say so. #322 and #323 note that the Studio design that raised them is gone; both stay open, #322 for the `spatial` package at 1.15 and #323 for the disagreement between section 6 and section 3.7, at 0.11.0. No normative text is changed.
+
+## 7 December 2026 — zeff_open_decisions.md, new entry #349
+
+At the owner's word ("add one more theme and that would be dafault for zemp. It will have two versions the capability to toggle automatically for (light and dark versions. anme it properly"), #349 records a fourth theme of figures, `screen`, in a light and a dark form (`theme(screen, mode: light | dark = light)`), which Zemp's plot viewer uses for every plot whose script names no theme, following the application's light or dark switch without a new run; `export` keeps the theme the script names, `journal` by default. The name, the look and the releases were taken on the recommendation: one engine step of Zeff 0.11.0, and Zemp Lite 0.5. The row of #142 notes that its `mode:` comes earlier for `screen`.
+
+No normative text is changed: section 7.6 of the Language Reference and section 7 of the Zemp Specification are amended when the theme is built.
