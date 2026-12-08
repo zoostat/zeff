@@ -1642,3 +1642,9 @@ No normative text is changed: the catalogue, section 8.1 of the Engine and Proje
 A new entry, #357, records the owner's plan of releases: #252's four releases before 1.0 stand, with data import (the SPSS, SAS, R and HTML readers, SPSS in `save`, `unnest`) at 0.12.0 and basic time series (`moving_average`, `rolling`, `growth_rate`, `index_number`, `arima`, `ets`, `forecast`, `acf_plot`), the thread pool and the wild cluster bootstrap (`se: bootstrap, type: wild`) at 0.13.0; after 1.0, #113's twenty-nine releases become fifteen, mapped theme by theme, and 2.0 with packages (#123) follows 1.15. Decided at the owner's word ("Yes, record it"). #163 is marked settled: its last open parts, the wild cluster bootstrap and the staggered `did`, are placed by #357.
 
 No normative text is changed: section 14 of the Engine and Project Specification, the catalogue's release column, the help line of W1002 and section 15 of the Zemp Specification are amended at the opening of 0.12.0 with #252's corrections.
+
+## 9 December 2026 — zeff_open_decisions.md, #358 new and decided
+
+A new entry, #358, records the releases 2.1 to 2.15 after 2.0: data sources, language and scale first, then spatial, networks, text, Bayesian estimation, measurement, causal methods, finance and macro, prediction and decisions, operations management, simulation studies, documents, and 2.15 as a long-term-support release; spatial, text and networks as first-party packages; a second edition, opt-in, with the language release if its syntax needs one. Decided at the owner's word ("Yes, record it"), A on all five questions.
+
+No normative text is changed: section 14 of the Engine and Project Specification gains its table of 2.x releases, and its support policy the long-term-support rule, when 2.0 is planned.
