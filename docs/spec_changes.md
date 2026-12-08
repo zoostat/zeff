@@ -1624,3 +1624,9 @@ No normative text is changed: section 7.5 of the Language Reference and the cata
 A new entry, #354, records a plan for a machine-learning pipeline, compared with tidymodels, mlr3, scikit-learn, caret, H2O and Spark and revised after a written review the owner brought: nesting, search by halving, intervals on metrics that follow the split's roles, `compare` by the corrected resampled t, recalibration, conformal prediction with a calibration role, a `protected:` role for fairness, the run-time leakage warnings W1107 and W1108 with a stated list of what the checker cannot see, a versioned `.zeffmodel` file, and speed targets on pinned benchmarks. At the owner's word ("Yes, record it") it is decided as recommended, A on all eight questions; 1.14 is narrowed, its rarer learners, Bayesian search and Cox boosting moving to 1.27, and the file format comes forward to 1.4. The determinism contract of section 8.3 is unchanged.
 
 No normative text is changed: the rows 1.4, 1.14 and 1.27 of section 14, section 7.5 of the Language Reference and the catalogue's rows of `learn` are amended when the checklists of 1.4 and 1.14 are written.
+
+## 8 December 2026 — zeff_open_decisions.md, #355 new and decided
+
+A new entry, #355, records four methods found by comparing the plan of #354 with tidymodels, mlr3, scikit-learn, H2O and Spark: the interval from nested cross-validation (`compare(method: nested)`, `ci: nested`) at 1.14; a cutoff chosen by cost or by a metric in `curve` at 0.13.0 and inside `learn` at 1.14; racing as `search: race` at 1.27; a Bayesian comparison of models as `compare(method: bayes, margin:)` at 1.27. At the owner's word ("Yes, record them") all four are decided as recommended.
+
+No normative text is changed: the catalogue's rows of `compare`, `curve`, `tune` and `learn` and section 7.5 of the Language Reference are amended at the steps that build them.
