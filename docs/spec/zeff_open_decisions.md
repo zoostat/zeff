@@ -387,6 +387,7 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 356 | `lineage()`: how any result or frame was made, from the data file to the result, as a tidymodels workflow prints a model but for every method | Decided A on six questions: the name `lineage`; the whole path from the data file, with row counts and the rows dropped for missing values by variable; every option marked given or default; the outline, a flow diagram by `plot()` and a methods paragraph by `as: sentences`; frames as well as results, with what used them; built at 0.13.0 in the result interface, each function's sentence then part of its definition of done | decided 8 December 2026 (the owner: "Yes, record it"); sample output in `~/dev/handbook/zeff-lineage` |
 | 357 | The releases before 1.0 and after it: three additions before 1.0, fifteen releases after it, then 2.0 | Decided: #252's four releases stand, with the SPSS, SAS, R and HTML readers, SPSS in `save` and `unnest` at 0.12.0, and basic time series (`arima`, `ets`, `forecast` and five more), the thread pool and the wild cluster bootstrap at 0.13.0; #113's twenty-nine releases after 1.0 become fifteen, mapped in the entry, and 2.0 (packages) follows 1.15; settles #163 | decided 9 December 2026 (the owner: "just add bootstrap, basic time series and data import", then "Yes, record it"); section 14 and the catalogue amended at the opening of 0.12.0 |
 | 358 | The releases 2.1 to 2.15, after 2.0 (#357) | Decided A on five questions: foundations first (data sources 2.1, language 2.2, scale 2.3), then spatial 2.4, networks 2.5, text 2.6, Bayesian 2.7, measurement 2.8, causal 2.9, finance and macro 2.10, prediction and decisions 2.11, operations management 2.12, simulation studies 2.13, documents 2.14, long-term support 2.15; spatial, text and networks as first-party packages; a second edition, opt-in, with 2.2 if needed | decided 9 December 2026 (the owner: "Yes, record it"); section 14 amended when 2.0 is planned |
+| 359 | The releases 3.0 to 3.15, as a direction | Decided A on five questions: 3.0 removes the deprecations and makes the latest edition the default; then many machines 3.1, arriving data 3.2, deployment 3.3, privacy 3.4, official statistics 3.5, trials 3.6, online experiments 3.7, text, images and audio as measurements 3.8, earth observation 3.9, simulating social systems 3.10, results with error bounds 3.11, languages 3.12, teaching 3.13, collaboration 3.14, long-term support 3.15 | decided 9 December 2026 (the owner: "Yes, record it"); a direction, reviewed when 2.0 and 3.0 are planned |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -7622,3 +7623,41 @@ Raised on 9 December 2026, when the owner asked for a "plan for 2.1 to 2.15" aft
 *Specification.* A table of 2.x releases is added to section 14 of the Engine and Project Specification, and the items of section 14.1 it places are marked so, when 2.0 is planned, under the freeze (#40); the support policy of section 14 gains the long-term-support rule then. Deadline: the planning of 2.0.
 
 *Decided (9 December 2026).* Shown the plan, the owner said: "Yes, record it", with the recommended answers: A on all five. Foundations first; spatial, text and networks as first-party packages; a second edition, opt-in, with 2.2 if its syntax needs one; operations management at 2.12, its contents the owner's to add to; 2.15 a long-term-support release.
+
+## Raised by #358
+
+### 359. The releases 3.0 to 3.15, as a direction
+
+Raised on 9 December 2026, when the owner asked for a "plan for 3.1 - 3.15" after #358. At a minor release about every three months, 3.1 to 3.15 fall roughly in 2035 to 2039, so the plan is a direction, reviewed when 2.0 and 3.0 are planned, not a schedule. Each theme takes up ground #358 leaves open.
+
+*3.0.* A major release is the only place a script may break (section 14, Breaking changes). 2.15 collects the deprecations; 3.0 removes them and makes the latest edition the default, while a script still runs under the edition it declares.
+
+| Release | Theme | Contents |
+| --- | --- | --- |
+| 3.1 | Many machines | Runs across a cluster or cloud machines through the usual job schedulers, results identical to one machine's |
+| 3.2 | Data that keeps arriving | Estimates updated as rows arrive; a fitted model monitored on new data; event and sensor data |
+| 3.3 | Deployment | A saved `.zeffmodel` (#354) served to other systems; export to ONNX; batch scoring; computation sent into a database rather than the data brought out |
+| 3.4 | Privacy | Differential privacy; synthetic data keeping a dataset's statistics; disclosure control for releasing microdata; work inside secure data enclaves |
+| 3.5 | Official statistics | Small-area estimation; seasonal adjustment (X-13, TRAMO-SEATS); record linkage, the fuzzy `merge` of #351's W18 in full; editing and imputation as statistics offices do them |
+| 3.6 | Trials and biostatistics | Group-sequential and adaptive trials; competing risks and joint models; meta-analysis of diagnostic accuracy |
+| 3.7 | Experiments online | Sequential tests for A/B experiments; adaptive and bandit experiments with valid inference; experiments with interference |
+| 3.8 | Text, images and audio as measurements | Variables coded by frozen language or vision models under the hash rule of #55; validation against human coding required; inference corrected for the coding error (prediction-powered inference) |
+| 3.9 | Earth and space | Satellite imagery reduced to variables; spatio-temporal models |
+| 3.10 | Simulating social systems | Agent-based models and system dynamics, beside the operations models of 2.12, with seeded runs and summaries over many runs |
+| 3.11 | Results with error bounds | Interval arithmetic for chosen kernels; results printed with a proven bound on their rounding error |
+| 3.12 | Languages | Messages, help and printed tables in other languages; right-to-left scripts; full screen-reader support |
+| 3.13 | Teaching | Courses with automatically marked exercises; datasets paired with lessons; a classroom mode in Zemp |
+| 3.14 | Collaboration | Several people on one project, with review and merge of analyses and the run record of each change |
+| 3.15 | Long-term support | As 2.15 (#358) |
+
+| # | Question | A (recommended) | B |
+| --- | --- | --- | --- |
+| Q1 | 3.0 | Deprecations removed and the latest edition made the default | A feature release |
+| Q2 | Official statistics and privacy | At 3.4 and 3.5 | Brought into 2.x if statistics offices become users early |
+| Q3 | Variables coded by frozen models | In the plan, with validation and error correction required | Left out |
+| Q4 | 3.15 | A long-term-support release | An ordinary release |
+| Q5 | Standing | A direction, reviewed when 2.0 and 3.0 are planned | A fixed plan |
+
+*Specification.* Nothing is amended now; section 14 gains a table of 3.x releases when 3.0 is planned, after this direction is reviewed. Deadline: the planning of 3.0, with a first review at the planning of 2.0.
+
+*Decided (9 December 2026).* Shown the plan, the owner said: "Yes, record it", with the recommended answers: A on all five. 3.0 removes the deprecations and makes the latest edition the default; official statistics and privacy at 3.4 and 3.5; variables coded by frozen models in the plan, with validation and error correction required; 3.15 a long-term-support release; the whole a direction, reviewed when 2.0 and 3.0 are planned.

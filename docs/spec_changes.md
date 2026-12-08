@@ -1648,3 +1648,9 @@ No normative text is changed: section 14 of the Engine and Project Specification
 A new entry, #358, records the releases 2.1 to 2.15 after 2.0: data sources, language and scale first, then spatial, networks, text, Bayesian estimation, measurement, causal methods, finance and macro, prediction and decisions, operations management, simulation studies, documents, and 2.15 as a long-term-support release; spatial, text and networks as first-party packages; a second edition, opt-in, with the language release if its syntax needs one. Decided at the owner's word ("Yes, record it"), A on all five questions.
 
 No normative text is changed: section 14 of the Engine and Project Specification gains its table of 2.x releases, and its support policy the long-term-support rule, when 2.0 is planned.
+
+## 9 December 2026 — zeff_open_decisions.md, #359 new and decided
+
+A new entry, #359, records a direction for the releases 3.0 to 3.15: 3.0 removes the deprecations 2.15 collects and makes the latest edition the default; 3.1 to 3.14 take many machines, arriving data, deployment, privacy, official statistics, trials, online experiments, text, images and audio as measurements, earth observation, simulated social systems, results with error bounds, languages, teaching and collaboration; 3.15 is a long-term-support release. Decided at the owner's word ("Yes, record it"), A on all five questions, as a direction reviewed when 2.0 and 3.0 are planned.
+
+No normative text is changed: section 14 gains a table of 3.x releases when 3.0 is planned.
