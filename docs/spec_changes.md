@@ -1588,3 +1588,9 @@ No normative text is changed: section 7 of the Zemp Specification is amended whe
 At the owner's word ("add dag and sem"), #350 gains a point 8: the causal graph and the path diagram answer the pointer as the other figures do. In the causal graph, the card of a variable or an arrow and dragging as #121 already has it, at 0.11.0; the paths from exposure to outcome listed with their state and a variable held fixed as a trial, with `g.plot(highlight: open_paths)` at 1.9. In the path diagram, the card of each estimate, a switch between standardized and raw estimates, and an effect the model defines picked out, with `fit.path_plot()` at 1.12. Taken on the recommendation; no release gains work it did not already have a row for.
 
 No normative text is changed.
+
+## 8 December 2026 — zeff_open_decisions.md, new entry #351
+
+At the owner's word ("Yes, record them"), #351 records eighteen gaps found by mapping his tiered list of R's data-wrangling functions against Zeff: variables chosen by pattern or type, a text column split into columns, the order, lumping and dropping of a category's levels, the first rows of each group, more ranks, runs and group numbers, conditions across columns, renaming by a rule, text and date helpers, a "Table 1", empty columns and files compared, a folder of files, filling when widening, subtotals, three-way tables, a list's helpers and fuzzy matching. Recommended B: five at 0.12.0, seven more there if it has room, a "Table 1" as an entry of its own, the rest after 1.0. Open, the owner's, deadline the opening of 0.12.0.
+
+No normative text is changed.
