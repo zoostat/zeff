@@ -1600,3 +1600,9 @@ No normative text is changed.
 At the owner's word ("Go with B"), #351 is decided: W1 to W4 and W17 (variables chosen by pattern or type, a text column split into columns, the order, lumping and dropping of a category's levels, the first rows of each group, a list's helpers) at 0.12.0; W5 to W10 and W14 at 0.12.0 if its checklist has room, their words otherwise fixed before 1.0 and built at 1.1 or 1.2; W11, a "Table 1", to be raised as an entry of its own before 0.12.0 opens; W12, W13, W15, W16 and W18 after 1.0. The words as proposed; W3's rule for unused levels left to the owner at the step that builds it.
 
 No normative text is changed: the catalogue is amended at the opening of 0.12.0.
+
+## 8 December 2026 — zeff_open_decisions.md, new entry #352
+
+Under #351 (W11), #352 records the "Table 1" of an applied paper as a question of its own, its layout drawn on the shipped `wages` data in `~/dev/handbook/zeff-table-one/table-one-mockup.html` with every figure checked against R. Eight questions, A recommended on each: `layout: wide` of `summary`; mean (SD) with `median:` naming exceptions; one row for a variable of two values; a "Missing" row of counts; "Total" last; `compare: p_value | smd` only when asked; one decimal; each group's N under its heading. Open, the owner's, deadline the opening of 0.12.0.
+
+No normative text is changed.
