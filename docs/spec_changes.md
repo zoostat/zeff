@@ -1654,3 +1654,9 @@ No normative text is changed: section 14 of the Engine and Project Specification
 A new entry, #359, records a direction for the releases 3.0 to 3.15: 3.0 removes the deprecations 2.15 collects and makes the latest edition the default; 3.1 to 3.14 take many machines, arriving data, deployment, privacy, official statistics, trials, online experiments, text, images and audio as measurements, earth observation, simulated social systems, results with error bounds, languages, teaching and collaboration; 3.15 is a long-term-support release. Decided at the owner's word ("Yes, record it"), A on all five questions, as a direction reviewed when 2.0 and 3.0 are planned.
 
 No normative text is changed: section 14 gains a table of 3.x releases when 3.0 is planned.
+
+## 9 December 2026 — zeff_open_decisions.md, #360 new and decided
+
+A new entry, #360, names the functions of the R package `zeff` that #152 and #162 place at the bridges release: `zeff_run`, `zeff_eval`, `zeff_estimates`, `zeff_measures`, `zeff_lineage` and `zeff_verify`, with `print`, `tidy` and `glance` methods on Zeff results, and frames returned as plain data frames. Decided at the owner's word ("Yes, record it"), A on all three questions.
+
+No normative text is changed: section 2.1 of the Engine and Project Specification is amended at the step of 0.15.0 that builds the package.

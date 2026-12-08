@@ -388,6 +388,7 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 357 | The releases before 1.0 and after it: three additions before 1.0, fifteen releases after it, then 2.0 | Decided: #252's four releases stand, with the SPSS, SAS, R and HTML readers, SPSS in `save` and `unnest` at 0.12.0, and basic time series (`arima`, `ets`, `forecast` and five more), the thread pool and the wild cluster bootstrap at 0.13.0; #113's twenty-nine releases after 1.0 become fifteen, mapped in the entry, and 2.0 (packages) follows 1.15; settles #163 | decided 9 December 2026 (the owner: "just add bootstrap, basic time series and data import", then "Yes, record it"); section 14 and the catalogue amended at the opening of 0.12.0 |
 | 358 | The releases 2.1 to 2.15, after 2.0 (#357) | Decided A on five questions: foundations first (data sources 2.1, language 2.2, scale 2.3), then spatial 2.4, networks 2.5, text 2.6, Bayesian 2.7, measurement 2.8, causal 2.9, finance and macro 2.10, prediction and decisions 2.11, operations management 2.12, simulation studies 2.13, documents 2.14, long-term support 2.15; spatial, text and networks as first-party packages; a second edition, opt-in, with 2.2 if needed | decided 9 December 2026 (the owner: "Yes, record it"); section 14 amended when 2.0 is planned |
 | 359 | The releases 3.0 to 3.15, as a direction | Decided A on five questions: 3.0 removes the deprecations and makes the latest edition the default; then many machines 3.1, arriving data 3.2, deployment 3.3, privacy 3.4, official statistics 3.5, trials 3.6, online experiments 3.7, text, images and audio as measurements 3.8, earth observation 3.9, simulating social systems 3.10, results with error bounds 3.11, languages 3.12, teaching 3.13, collaboration 3.14, long-term support 3.15 | decided 9 December 2026 (the owner: "Yes, record it"); a direction, reviewed when 2.0 and 3.0 are planned |
+| 360 | The R bridge: the functions of the package `zeff` (#152, #162) | Decided A on three questions: `zeff_run`, `zeff_eval`, `zeff_estimates`, `zeff_measures`, `zeff_lineage` and `zeff_verify`, with `print`, `tidy` and `glance` methods; frames returned as plain data frames with labels and factors kept, through Arrow | decided 9 December 2026 (the owner: "Yes, record it"); built at 0.15.0; the Python wheel's names settled with it |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -7661,3 +7662,32 @@ Raised on 9 December 2026, when the owner asked for a "plan for 3.1 - 3.15" afte
 *Specification.* Nothing is amended now; section 14 gains a table of 3.x releases when 3.0 is planned, after this direction is reviewed. Deadline: the planning of 3.0, with a first review at the planning of 2.0.
 
 *Decided (9 December 2026).* Shown the plan, the owner said: "Yes, record it", with the recommended answers: A on all five. 3.0 removes the deprecations and makes the latest edition the default; official statistics and privacy at 3.4 and 3.5; variables coded by frozen models in the plan, with validation and error correction required; 3.15 a long-term-support release; the whole a direction, reviewed when 2.0 and 3.0 are planned.
+
+## Raised by #152 and #162
+
+### 360. The R bridge: the functions of the package `zeff`
+
+Raised on 9 December 2026, when the owner asked for an example of R code using the bridge. #152 and #162 place an R package `zeff` on CRAN at the bridges release (0.15.0 by #252), "running a script or a project and returning frames and results", but name none of its functions. An example was drawn on the regression of the shipped `wages` data run by the engine that week (`lwage ~ educ + exper + female`, clustered by industry: 1.9355, 0.0743, 0.0209, −0.1089).
+
+| Function | Does |
+| --- | --- |
+| `zeff_run(script, project)` | Runs a script or a project with the engine version the project pins, and returns every value it bound, with the run's warnings |
+| `zeff_eval(code, ...)` | Runs Zeff code on R data frames passed by name (`d = my_df`) |
+| `zeff_estimates(fit)`, `zeff_measures(fit)` | The table of estimates (term, estimate, std.error, statistic, p.value, conf.low, conf.high) and the fit measures |
+| `zeff_lineage(x)` | How a result or frame was made, as #356 prints it |
+| `zeff_verify(path)` | Re-runs a replication package and compares every output byte for byte |
+| `print()`, `tidy()`, `glance()` methods | `print` shows Zeff's own printed result; `tidy` and `glance` let `broom`, `modelsummary` and `ggplot2` take Zeff results |
+
+Frames cross as Arrow, never as shared memory (section 8.3, point 8), and arrive with their labels (as `haven_labelled` columns), categories (as factors in their level order) and dates.
+
+| # | Question | A (recommended) | B |
+| --- | --- | --- | --- |
+| Q1 | The names | `zeff_` prefixes, as above: the R convention, safe from clashes with other packages; each function a different action, so #97's rule against sibling names is not engaged | Fewer functions with options |
+| Q2 | Frames in R | Plain data frames, no dependency | Tibbles |
+| Q3 | `tidy` and `glance` | Included | Zeff's own tables only |
+
+*Not settled here.* The Python wheel's functions, which take the same shape (`zeff.run`, `zeff.eval` and so on) unless the Python session that builds them finds a reason not to; the licence the CRAN package needs (#151, open, deadline 0.11.0); CRAN's rules for Rust code (vendored crates, an offline build, size and build-time limits), which are engineering.
+
+*Specification.* Section 2.1 of the Engine and Project Specification (the R package's row) and the help of the package are written at the step of 0.15.0 that builds it, under the freeze (#40). Deadline: the opening of 0.15.0.
+
+*Decided (9 December 2026).* Shown the example, the owner said: "Yes, record it", with the recommended answers: A on all three. The package `zeff` exports `zeff_run`, `zeff_eval`, `zeff_estimates`, `zeff_measures`, `zeff_lineage` and `zeff_verify`, with `print`, `tidy` and `glance` methods on Zeff results, and returns frames as plain data frames.
