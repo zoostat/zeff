@@ -1594,3 +1594,9 @@ No normative text is changed.
 At the owner's word ("Yes, record them"), #351 records eighteen gaps found by mapping his tiered list of R's data-wrangling functions against Zeff: variables chosen by pattern or type, a text column split into columns, the order, lumping and dropping of a category's levels, the first rows of each group, more ranks, runs and group numbers, conditions across columns, renaming by a rule, text and date helpers, a "Table 1", empty columns and files compared, a folder of files, filling when widening, subtotals, three-way tables, a list's helpers and fuzzy matching. Recommended B: five at 0.12.0, seven more there if it has room, a "Table 1" as an entry of its own, the rest after 1.0. Open, the owner's, deadline the opening of 0.12.0.
 
 No normative text is changed.
+
+## 8 December 2026 — zeff_open_decisions.md, #351 decided
+
+At the owner's word ("Go with B"), #351 is decided: W1 to W4 and W17 (variables chosen by pattern or type, a text column split into columns, the order, lumping and dropping of a category's levels, the first rows of each group, a list's helpers) at 0.12.0; W5 to W10 and W14 at 0.12.0 if its checklist has room, their words otherwise fixed before 1.0 and built at 1.1 or 1.2; W11, a "Table 1", to be raised as an entry of its own before 0.12.0 opens; W12, W13, W15, W16 and W18 after 1.0. The words as proposed; W3's rule for unused levels left to the owner at the step that builds it.
+
+No normative text is changed: the catalogue is amended at the opening of 0.12.0.
