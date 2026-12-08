@@ -1630,3 +1630,9 @@ No normative text is changed: the rows 1.4, 1.14 and 1.27 of section 14, section
 A new entry, #355, records four methods found by comparing the plan of #354 with tidymodels, mlr3, scikit-learn, H2O and Spark: the interval from nested cross-validation (`compare(method: nested)`, `ci: nested`) at 1.14; a cutoff chosen by cost or by a metric in `curve` at 0.13.0 and inside `learn` at 1.14; racing as `search: race` at 1.27; a Bayesian comparison of models as `compare(method: bayes, margin:)` at 1.27. At the owner's word ("Yes, record them") all four are decided as recommended.
 
 No normative text is changed: the catalogue's rows of `compare`, `curve`, `tune` and `learn` and section 7.5 of the Language Reference are amended at the steps that build them.
+
+## 8 December 2026 — zeff_open_decisions.md, #356 new and decided
+
+A new entry, #356, records `lineage()`, asked for by the owner as "a function which will print the workflow of any method like tidymodels workflow": on any result or frame it prints the path from the data file to the result, with each step's row counts, the rows dropped for missing values by variable, every option marked given or default, the warnings and what used the result; `plot()` draws it as a flow diagram and `as: sentences` writes a methods paragraph. At the owner's word ("Yes, record it") it is decided as recommended, A on all six questions, to be built at 0.13.0 in the result interface.
+
+No normative text is changed: the catalogue, section 8.1 of the Engine and Project Specification and the testing handbook's definition of done are amended at the step that builds it.
