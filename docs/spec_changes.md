@@ -1606,3 +1606,9 @@ No normative text is changed: the catalogue is amended at the opening of 0.12.0.
 Under #351 (W11), #352 records the "Table 1" of an applied paper as a question of its own, its layout drawn on the shipped `wages` data in `~/dev/handbook/zeff-table-one/table-one-mockup.html` with every figure checked against R. Eight questions, A recommended on each: `layout: wide` of `summary`; mean (SD) with `median:` naming exceptions; one row for a variable of two values; a "Missing" row of counts; "Total" last; `compare: p_value | smd` only when asked; one decimal; each group's N under its heading. Open, the owner's, deadline the opening of 0.12.0.
 
 No normative text is changed.
+
+## 8 December 2026 — zeff_open_decisions.md, #352 decided
+
+At the owner's word ("A on all eight"), #352 is decided as recommended: a "Table 1" is `summary(vars, by:, layout: wide)`, with mean (SD) and `median:` for exceptions, one row for a variable of two values, a "Missing" row of counts, "Total" last, `compare: p_value | smd` only when asked, one decimal, and each group's N under its heading; built at 0.12.0 if its checklist has room, otherwise at 1.1.
+
+No normative text is changed: the catalogue, section 6 of the Language Reference and the help page of `summary` are amended when it is built.
