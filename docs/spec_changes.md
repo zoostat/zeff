@@ -1612,3 +1612,9 @@ No normative text is changed.
 At the owner's word ("A on all eight"), #352 is decided as recommended: a "Table 1" is `summary(vars, by:, layout: wide)`, with mean (SD) and `median:` for exceptions, one row for a variable of two values, a "Missing" row of counts, "Total" last, `compare: p_value | smd` only when asked, one decimal, and each group's N under its heading; built at 0.12.0 if its checklist has room, otherwise at 1.1.
 
 No normative text is changed: the catalogue, section 6 of the Language Reference and the help page of `summary` are amended when it is built.
+
+## 8 December 2026 — zeff_open_decisions.md, #353 new and decided
+
+A new entry, #353, records a plan for preparing data for a model and measuring its predictions, after the owner asked which functions of R's `recipes`, `yardstick` and related packages Zeff lacks and ruled that the recipe design was too close to R ("Rename. Also dont use "step_""). Every preparation function stands alone and, inside a `features { }` block, learns its cross-row numbers on the training rows only; `normalize` is min–max, `make_normal` transforms towards a bell shape; new measures for `confusion`, `curve`, `fit_measures` and `score` are placed by release. At the owner's word ("Yes, record it") it is decided as recommended, A on all five questions, with the standalone functions and the reserved word `features` at 0.12.0 and the block at 1.14.
+
+No normative text is changed: section 7.5 of the Language Reference and the catalogue's rows 337, 439 to 449 and 455 are amended at the steps that build each piece.

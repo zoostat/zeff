@@ -381,6 +381,7 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 350 | Zemp's plot viewer interactive, as Plotly's charts are: the values under the pointer, zoom, pan, groups hidden and shown, saving | Decided: built on the engine's scene (C16, #197), not on Plotly; a card of values and the row under the pointer, guides to the axes, a click to the row in Data; drag to zoom along the axes of numbers, double-click to go back, Pan and Reset; a key clicked hides its group, double-clicked shows it alone; Save writes the figure as shown with the statement that makes it; all view state, nothing run again; diagrams too (point 8): in a causal graph the card of a variable or an arrow, and dragging as #121 has it, at 0.11.0, the paths from exposure to outcome listed and a variable held fixed as a trial with `highlight: open_paths` at 1.9; in a path diagram the card of each estimate, Standardized or Raw, and an effect the model defines picked out, with `path_plot` at 1.12 | decided 7 December 2026 (the owner: "Want it more shaper and also interactive like plotly"; point 8 at "add dag and sem"); the parts and the releases on the recommendation, the owner's to overturn; Zeff 0.11.0 and Zemp Lite 0.5, the diagram parts at 1.9 and 1.12 |
 | 351 | R's data-wrangling functions that Zeff lacks: eighteen gaps found by mapping a tiered list of base R, the tidyverse, `data.table` and `janitor` against Zeff | Decided B: W1 to W4 and W17 (variables chosen by pattern or type, a text column split into columns, the order, lumping and dropping of a category's levels, the first rows of each group, a list's helpers) at 0.12.0; W5 to W10 and W14 at 0.12.0 if it has room, named before 1.0 in any case; W11 (a "Table 1") an entry of its own; the rest after 1.0 | decided 8 December 2026 (the owner: "Go with B"); the words as proposed, the owner's to change when 0.12.0 opens; W3's rule for unused levels still the owner's |
 | 352 | A "Table 1": the characteristics of a sample, by group, in one table ready for a paper | Decided A on eight questions: `layout: wide` of `summary`, which learns to count a category; mean (SD), `median:` naming the exceptions; a variable of two values as one row; a "Missing" row of counts; "Total" last; no comparison unless `compare: p_value \| smd`; one decimal; each group's N under its heading | decided 8 December 2026 (the owner: "A on all eight"); built at 0.12.0 if its checklist has room, otherwise at 1.1 |
+| 353 | Preparing data for a model and measuring its predictions: `recipe` and its `step_` words replaced by standalone functions and a `features { }` block; the preprocessing and metric functions of R's `recipes`, `yardstick` and related packages that Zeff lacks | Decided A on five questions: the block named `features`; `make_normal` for the transformations towards a bell shape, `normalize` for (x − min)/(max − min); `make_normal(method: best)` kept; the standalone functions at 0.12.0; text an entry of its own before 1.15 | decided 8 December 2026 (the owner: "Yes, record it", after "Recipe looks very R-ish. Rename. Also dont use \"step_\""); the reserved word and the names at 0.12.0, the block at 1.14 |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -7331,3 +7332,91 @@ The layouts below are drawn in `~/dev/handbook/zeff-table-one/table-one-mockup.h
 *Recommendation.* A on all eight. The release: decided at the opening of 0.12.0 and built there if its checklist has room, as an `[engine]` step (a new layout of a table and its export); otherwise its words are fixed before the names freeze of 1.0 and it is built at 1.1, since an option added to `summary` breaks nothing. When built, section 6 of the Language Reference (the row of `summary`), the catalogue's row 153 and the help page of `summary` are amended. Engine: `data` (`summary`), `publish` (the export). Deadline: the opening of 0.12.0.
 
 *Decided (8 December 2026).* Shown the entry and the mockup, the owner said: "A on all eight". `summary` takes `layout: long | wide = long`, and in the wide layout counts a category; a number is shown as mean (SD), and as median [Q1, Q3] for the variables named in `median:`; a variable of two values takes one row, the level that is not the base; a "Missing" row gives the counts under any variable that has them, means and percentages being of the values present; a column "Total" stands last, left out by `total: false`; `compare: p_value | smd`, or both in a list, adds a column, with nothing by default; one decimal, p-values to three and `<0.001` below, `digits:` changing the whole table; each group's N under its heading. `labels:` and `title:` as `report` takes them, and `export` to Word, LaTeX, Typst and HTML. It is placed in 0.12.0's checklist as an `[engine]` step if there is room, and otherwise its words are fixed before the names freeze of 1.0 and it is built at 1.1. The catalogue's row 153, the row of `summary` in section 6 of the Language Reference and the help page of `summary` are amended at the step that builds it.
+
+## Raised by a map of R's preprocessing and metric packages
+
+### 353. Preparing data for a model and measuring its predictions
+
+Raised on 8 December 2026, when the owner asked which functions of R's `recipes` and `yardstick`, and then of `themis`, `embed`, `textrecipes`, `bestNormalize`, `vtreat`, `caret`, `pROC`, `ROCR`, `MLmetrics`, `ModelMetrics`, `mlr3measures`, `performance` and `datawizard`, have no counterpart in Zeff, and how all of them could be planned. Section 7.5 of the Language Reference plans a `recipe()` built of steps (`.impute`, `.standardize`, `.center`, `.one_hot`, `.bin`, `.pca`, `.winsorize`, `.add`) with `prepare` and `apply`, the catalogue's rows 439 to 449, and `recipe:` in `tune` and `learn` (rows 337 and 455), all at 1.14. The owner ruled on that design: "Recipe looks very R-ish. Rename. Also dont use "step_". Do something new… All functions will have indepent application and the same function can be used in so called recipe steps. like there is normalize function and that can be used in preprocession in ML." Asked to argue a first proposal that used `normalize` for a transformation towards a bell shape, the owner noted that normalisation means (x − min)/(max − min), and the proposal was revised to the names below.
+
+**Principles.** Every preparation function is an ordinary function of the language, used on any frame inside `add` or `update`, with or without a model; there it computes from the rows of the frame it is given, as today. The same function, written inside a `features { }` block, learns its cross-row numbers (a median, a mean and a standard deviation, a λ, the levels, the loadings) on the training rows only and applies them unchanged to any other rows. There is one vocabulary, no `recipe` and no `step_`. The engine already knows which functions compute across rows, from the lineage the leakage checker reads (W1101). The owner's rules of #97 (one function with an option, not a family of names) and #98 and #99 (every method R or Stata offers is an option) apply throughout.
+
+**The block.**
+
+```
+let f = features {
+    income  = fill_missing(income, method: median)     // median learned on the training rows
+    lincome = make_normal(income, method: yeo_johnson) // λ learned on the training rows
+    standardize([age, x1..x9])                         // means and SDs learned
+    ind     = one_hot(industry, other: 0.01)           // levels fixed on the training rows
+    pc      = components([x1..x9], n: 5)               // loadings learned
+    drop(rule: near_constant)                          // columns chosen on the training rows
+    rebalance(default, method: smote)                  // training rows only
+}
+
+let d   = loans.holdout(frac: 0.2, seed: 7, strata: default)
+let fit = d.training().learn(default ~ . - id, features: f, model: spec.penalized(...))
+fit.score(d.testing(), metrics: [auc, mcc, brier])
+```
+
+| Rule | Detail |
+| --- | --- |
+| Lines | As inside `add`: `name = f(...)` makes a column; `f(vars)` without a name changes those variables in place; `drop(rule:)` and `rebalance` act on the frame |
+| Learning | A function that computes across rows learns on the training rows; a row-wise function (`log`, `year`, `case`, an interaction) simply applies |
+| Order | Lines apply in the order written; a line may use a column an earlier line made |
+| Levels | `one_hot` and `recode(other:)` fix the levels on the training rows; a level first seen later goes to "other" with a note, never to a new column |
+| Inside resampling | `learn` and `tune` re-learn the block inside every fold without being asked (`learn(formula, features:, model:)`, `tune(formula, features:, model:, metric:)`) |
+| Inspection | `f.fit(train)` returns what was learned (medians, means, λ, levels, loadings) for printing; `.apply(frame)` applies it to any frame |
+| Safety | `rebalance` touches training rows only, never rows a model is judged on; `encode` by the outcome is computed out of fold within the training rows; W1101's fix becomes "move it into `features`" |
+
+**The functions.** The words below are proposed, the owner's to change when each is built.
+
+| Purpose | Function | Status and release |
+| --- | --- | --- |
+| Fill missing values | `fill_missing(x, value \| method: forward \| backward \| mean \| median \| mode \| knn \| linear \| bag \| sample)` | exists (row 56); mean, median and mode at 0.12.0, the rest at 1.14 |
+| z-scores | `standardize(x, center:, scale:, method: z \| robust)` | exists; `center:` and `scale:` decided at 0.12.0; `robust` (median and MAD) at 0.12.0 |
+| The data's own range | `normalize(x, to: [0, 1])`, (x − min)/(max − min) | new, 0.12.0 |
+| A declared range | `rescale(x, from:, to:, reverse:)` | decided at 0.12.0 (#241) |
+| Towards a bell shape | `make_normal(x, method: box_cox \| yeo_johnson \| quantile \| asinh \| best)` | new; 0.13.0, `best` at 1.14 |
+| Extremes | `winsorize(x, at: Float \| [low, high])` | exists; the pair at 0.12.0 |
+| Bins | `bin(x, n:, breaks:, method: quantile \| width \| tree)` | exists; `width` at 0.12.0, `tree` at 1.14 |
+| Rare levels, level order | `recode(x, other:)`, `category(x, order:)` | decided at 0.12.0 (#351, W3) |
+| Indicator columns | `one_hot(x, other:)` | a standalone function at 0.12.0 |
+| Coding by the outcome | `encode(x, outcome:, method: target \| woe \| glm \| mixed \| bayes \| hash \| frequency)` | new, 1.14 |
+| Columns removed by a rule | `drop(rule: empty \| constant \| near_constant \| correlated \| collinear \| mostly_missing, threshold:)` | `drop` exists; `rule:` at 0.12.0 (covers #351's W12) |
+| Component columns | `components(vars, n:, method: pca \| ica \| nmf \| kernel_pca \| pls \| umap \| isomap)` | new, 1.14; `umap` and `isomap` at 1.28. `pca` of #252 (0.14.0) stays the analysis that prints loadings; `components` makes the columns |
+| Splines | `spline(x, df:, type: natural \| b \| monotone \| convex)` | row 203 at 1.6; `monotone` and `convex` at 1.14 |
+| Class balance | `data.rebalance(y, method: up \| down \| smote \| smote_nc \| borderline \| adasyn \| rose \| tomek \| near_miss)` | new, 1.14 |
+| Text | `term_counts(text, tokens:, stopwords:, stem:, ngrams:, weight: count \| tfidf \| hash)` | new, 1.15, beside `topic_model` |
+| Mathematics | `asinh`, `sinh`, `cosh`, `tanh`, `lambert_w` | new core functions, 0.13.0 |
+
+`impute` stays reserved for multiple imputation (1.17). `center` (row 442) remains a standalone function and is no longer a recipe step.
+
+**Measuring predictions.**
+
+| Where | What it gains | Release |
+| --- | --- | --- |
+| `fit.confusion()` | Balanced accuracy, Matthews' correlation, F-beta (`beta:`), error rate, FPR, FNR, FDR, FOR, the diagnostic odds ratio, Youden's J, Jaccard, Fowlkes–Mallows | 0.13.0 |
+| `fit.curve()` | `cutoff: youden \| closest`; `ci: delong \| bootstrap`; intervals for sensitivity and specificity at a cutoff; `c.compare(other)`, DeLong's or a bootstrap test of two areas; multiclass AUC (Hand and Till, aunu, aunp) for `multinomial` | 0.13.0 |
+| `fit.fit_measures()` | Nagelkerke, Cox–Snell and Tjur R²; AICc; Nakagawa's R² for `mixed` | 0.13.0; Nakagawa at 1.11 |
+| Model checks | A test of overdispersion beside `het_test`; a test of excess zeros with `zero_inflated` | 0.13.0; 1.7 |
+| `fit.score(newdata, metrics:)` | Classes: accuracy, balanced accuracy, F1, F-beta, MCC, kappa, AUC, average precision, log-loss, Brier, Gini, KS, gain and lift, spherical score, cost. Numbers: RMSE, MSE, MAE, MAPE, sMAPE, MPE, median absolute and squared error, MSLE, RMSLE, RAE, RRSE, RSE, bias, percentage bias, out-of-sample R², CCC, IIC, RPD, RPIQ, Huber, pinball, maximum error, Poisson log-loss. `score(by: group)` for fairness (demographic parity, equal opportunity, equalised odds) | 1.4 |
+| `forecast` | MAPE, MASE, sMAPE, RMSE | 1.2 |
+| Survival models | Harrell's C, Royston's D, time-dependent AUC and Brier, integrated Brier | 1.10 |
+| Quantile models | Pinball loss, weighted interval score | 1.11 |
+
+**Not proposed.** `recipe`, `step_` and `prepare`/`bake` (replaced by `features`); `vtreat` as a framework (covered by `encode` with out-of-fold coding); `metric_tweak` and `metric_set` (options and `score(metrics:)` do their work); the row-wise `normalize` of scikit-learn, which scales each row to length 1; holiday calendars, which need data under a clear licence, later; `step_profile`, `caret`'s `conditionalX`, `makepredictcall`.
+
+**References.** Installed in R: `yardstick`, `recipes`, `MASS`, `survival`, `quantreg`, `DescTools`. Not installed: `pROC`, `themis`, `bestNormalize`, `embed`, `performance`, `caret`, `datawizard`, `MLmetrics`, `vtreat`, `textrecipes`, `smotefamily`, `ROSE`; the owner installs them, or the reference is written in base R. Stata: `roccomp`, `estat classification`, `fitstat`, `boxcox`, `lnskew0`.
+
+| # | Question | A (recommended) | B | C |
+| --- | --- | --- | --- | --- |
+| Q1 | The block's name | `features { }` | `prepare { }` | `pipeline { }` |
+| Q2 | Towards a bell shape | `make_normal` | `power_transform` | `gaussianize` |
+| Q3 | `make_normal(method: best)`, the transformation chosen from the data as `bestNormalize` does | Kept; the choice is learned on the training rows and printed | Left out | — |
+| Q4 | The standalone functions (`normalize`, `one_hot`, `fill_missing`'s statistics, `drop(rule:)`, `standardize(method: robust)`) | 0.12.0, the data release | All at 0.13.0 | — |
+| Q5 | Text processing | An entry of its own before 1.15 | Settled here | — |
+
+*Specification.* Section 7.5 of the Language Reference (recipes become `features`, W1101's fix), the catalogue's rows 337, 439 to 449 and 455, and a new row for each new function are amended at the step that builds each piece, under the freeze (#40). The word `features` is reserved at 0.12.0, since a keyword added after the names freeze of 1.0 would break a script that uses it as a name; the standalone functions' names are fixed by 1.0 in any case. Engine: `core` (the mathematical functions), `data` (the standalone functions), `stats` (the measures), `learn` (the block, `encode`, `rebalance`, `score`). Deadline: the opening of 0.12.0 for Q1 and Q4; each other question at the release that builds it.
+
+*Decided (8 December 2026).* Shown the plan, the owner said: "Yes, record it", with the recommended answers: A on all five. The block is `features { }`; `make_normal` names the transformations towards a bell shape and `normalize` the rescaling by the data's minimum and maximum; `make_normal(method: best)` is kept, at 1.14; the standalone functions are placed in 0.12.0's checklist with the word `features` reserved there; text processing is an entry of its own before 1.15. The release of each piece is as in the tables above.
