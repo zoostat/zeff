@@ -1674,3 +1674,7 @@ The owner confirmed that Zemp Studio's review stays at the close of Zeff 1.5 in 
 ## 9 December 2026 — zeff_open_decisions.md, #349 and #361 amended; docs/releases/0.10.0.md
 
 At the owner's word ("Yes, swap them"), the theme `screen` of #349 is brought from Zeff 0.11.0 into 0.10.0 as step 48c, so that Zemp Lite 0.4, which carries 0.10.0, shows it as the viewer's default; in exchange step 48b (the wrong labels, notes, messages and help lines of #325, #326, #335 and #338) moves to 0.11.0, ticked in 0.10.0's checklist with a note that nothing was built. #349 and #361 carry the change. Section 7.6 of the Language Reference and the catalogue's row of `theme` are amended at step 48c.
+
+## 9 December 2026 — zeff_open_decisions.md, #349 and #361 amended again; docs/releases/0.10.0.md
+
+At the owner's word ("Yes, keep both"), step 48b stays in Zeff 0.10.0 beside step 48c, the theme `screen`; the exchange recorded earlier the same day is undone and nothing moves to 0.11.0. 48b is unticked in 0.10.0's checklist; #349 and #361 say so.
