@@ -488,7 +488,7 @@ pub fn functions() -> Vec<Function> {
                     DiagnosticDecl::new("Z0412", "group: has one level or more than two"),
                     DiagnosticDecl::new(
                         "Z0803",
-                        "a variable with a value above 1e150 in size, too large to square",
+                        "a variable with a value above 1e150 in size, too large to square, or with every value below 1e-150 in size, too small",
                     ),
                 ],
                 help: include_str!("../help/t_test.md"),
@@ -692,6 +692,10 @@ pub fn functions() -> Vec<Function> {
                         "a variable that is not numeric; group: missing, or with fewer than two groups among the rows kept; method: f with more than two groups; a group of one value, or with no spread, under method: f or bartlett; no variation within any group under method: levene",
                     ),
                     DiagnosticDecl::new("Z0410", "center: with a method other than levene"),
+                    DiagnosticDecl::new(
+                        "Z0803",
+                        "a variable with a value above 1e150 in size, too large to square, or with every value below 1e-150 in size, too small",
+                    ),
                 ],
                 help: include_str!("../help/variance_test.md"),
                 accuracy: None,
@@ -878,7 +882,7 @@ pub fn functions() -> Vec<Function> {
                     ),
                     DiagnosticDecl::new(
                         "Z0803",
-                        "a variable, or with a formula an outcome or a term, above 1e150 in size",
+                        "a variable, or with a formula an outcome or a term, above 1e150 in size; a variable or an outcome with every value below 1e-150 in size",
                     ),
                 ],
                 help: include_str!("../help/anova.md"),

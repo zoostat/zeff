@@ -466,7 +466,9 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   a square the arithmetic cannot represent, and an outcome so small against its regressors that
   an estimate falls below 2.2e-308 (the smallest normal number) keeps a few digits of that
   estimate only; both are refused with Z0803 and the advice to rescale the outcome by a power of
-  ten. A regressor above 1e150 or below 1e-150 in size is dropped with a note instead. Weights
+  ten. From 0.10.0 an outcome whose residuals cannot be squared (below about 1e-154 in size) is
+  refused under the same code, where 0.4.0 to 0.9.0 fitted it and printed standard errors of 0;
+  see the section of 0.10.0. A regressor above 1e150 or below 1e-150 in size is dropped with a note instead. Weights
   more than 1e150 apart are refused (Z0224), as are frequency weights whose total exceeds 2^53,
   the largest count held exactly. (Since 0.4.0; limits of the arithmetic, found by the formula
   fuzz target.)
@@ -598,6 +600,24 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
 
 ## Resolved at 0.10.0
 
+- **A wrong result, corrected.** From 0.4.0 to 0.9.0, `reg` fitted an outcome whose values
+  were all of very small size (near 1e-300) with the estimates right and every standard error
+  0, every t infinite and R² undefined, under a note that the outcome did not vary; `ivreg`,
+  from 0.8.0, did the same. The squares of the residuals are less than the arithmetic holds and
+  were taken for nought. R's `lm` prints the same. An analysis is affected only if the outcome
+  was in a unit that made every value smaller than about 1e-154. Such a fit is now refused
+  (Z0803) with the advice to multiply the outcome by a power of ten; a fit that is exact stands.
+  Found at step 48a of 0.10.0, when the correlation below was mended (open decision #362).
+- **A wrong result, corrected.** From 0.3.0 to 0.9.0, `correlation` with `method: pearson`
+  gave `NA`, with no note, for a variable whose values were all of very small size (near
+  1e-300), though the variable varied: on the test file the coefficients are 0.036 and 0.078.
+  R's `cor` gives `NA` too. From the same cause `skewness` and `kurtosis` (from 0.5.0) gave `NA`
+  with a warning of "0 / 0", and `t_test`, `anova` and `variance_test` (from 0.7.0) refused
+  such a variable as one whose values were all equal. The correlation, the skewness and the
+  kurtosis are now computed on the values scaled and are right at both ends of the scale; the
+  tests refuse such a variable under Z0803, as they refuse one too large, and say how to change
+  its unit. Found by a review against R on 5 December 2026 and mended at step 48a of 0.10.0
+  (open decisions #324 and #362).
 - **The separation check gave no answer on one kind of large, exactly balanced design.** (Since
   0.9.0; open decision #226.) The program now passes over a column that prices to enter and has
   no row that could leave for it, which is rounding and not a way down; and a run that still

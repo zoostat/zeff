@@ -1,0 +1,82 @@
+---
+source: crates/zeff-engine/tests/checked_before_the_run.rs
+expression: all
+---
+==== curve_without_type
+let m = w.glm(union ~ educ, family: binomial)
+m.curve()
+----
+error[Z0406]: `curve` needs `type:`
+ --> scripts/main.zeff:4:3
+  |
+4 | m.curve()
+  |   ^^^^^ `type:` is missing
+  |
+  = help: the ROC curve is `type: roc`, the precision–recall curve `type: pr`
+
+==== curve_with_new_data_and_no_type
+let m = w.glm(union ~ educ, family: binomial)
+m.curve(newdata: w)
+----
+error[Z0406]: `curve` needs `type:`
+ --> scripts/main.zeff:4:3
+  |
+4 | m.curve(newdata: w)
+  |   ^^^^^ `type:` is missing
+  |
+  = help: the ROC curve is `type: roc`, the precision–recall curve `type: pr`
+
+==== notes_on_a_table
+w.summary([wage]).export("output/s.tex", notes: true)
+----
+error[Z0401]: `notes:` belongs to the export of a plot, and this is a Table
+ --> scripts/main.zeff:3:49
+  |
+3 | w.summary([wage]).export("output/s.tex", notes: true)
+  |                                                 ^^^^ not used for a table or a result
+  |
+  = help: leave `notes:` out; the notes of a table are the lines under it, and they are always written
+
+==== size_on_a_table
+w.summary([wage]).export("output/s.tex", size: one_column)
+----
+error[Z0401]: `size:` belongs to the export of a plot, and this is a Table
+ --> scripts/main.zeff:3:48
+  |
+3 | w.summary([wage]).export("output/s.tex", size: one_column)
+  |                                                ^^^^^^^^^^ not used for a table or a result
+  |
+  = help: leave `size:` out; a table takes the width of the page of the document it is put in
+
+==== notes_on_a_fit
+w.reg(wage ~ educ).export("output/r.tex", notes: true)
+----
+error[Z0401]: `notes:` belongs to the export of a plot, and this is a RegFit
+ --> scripts/main.zeff:3:50
+  |
+3 | w.reg(wage ~ educ).export("output/r.tex", notes: true)
+  |                                                  ^^^^ not used for a table or a result
+  |
+  = help: leave `notes:` out; the notes of a table are the lines under it, and they are always written
+
+==== notes_on_a_test
+w.t_test(wage, mu: 20).export("output/t.tex", notes: true)
+----
+error[Z0401]: `notes:` belongs to the export of a plot, and this is a TestResult
+ --> scripts/main.zeff:3:54
+  |
+3 | w.t_test(wage, mu: 20).export("output/t.tex", notes: true)
+  |                                                      ^^^^ not used for a table or a result
+  |
+  = help: leave `notes:` out; the notes of a table are the lines under it, and they are always written
+
+==== notes_on_named_values
+export({mean_wage: 1.5}, "output/v.typ", notes: true)
+----
+error[Z0401]: `notes:` belongs to the export of a plot, and this is a Record
+ --> scripts/main.zeff:3:49
+  |
+3 | export({mean_wage: 1.5}, "output/v.typ", notes: true)
+  |                                                 ^^^^ not used for a table or a result
+  |
+  = help: leave `notes:` out; the notes of a table are the lines under it, and they are always written

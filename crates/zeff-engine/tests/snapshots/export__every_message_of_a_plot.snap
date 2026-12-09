@@ -235,7 +235,6 @@ error[Z0707]: cannot write `figures/wage.svg`: the folder `figures/` does not ex
   = help: write under the project, as in `output/wage.svg`
 
 == size_for_a_table
-note: 6 rows with NA in educ or wage dropped (line 2)
 error[Z0401]: `size:` belongs to the export of a plot, and this is a Table
  --> scripts/main.zeff:3:37
   |
@@ -245,7 +244,6 @@ error[Z0401]: `size:` belongs to the export of a plot, and this is a Table
   = help: leave `size:` out; a table takes the width of the page of the document it is put in
 
 == notes_for_a_table
-note: 6 rows with NA in educ or wage dropped (line 2)
 error[Z0401]: `notes:` belongs to the export of a plot, and this is a Table
  --> scripts/main.zeff:3:38
   |

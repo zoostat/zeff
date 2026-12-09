@@ -33,7 +33,10 @@ pub fn functions() -> Vec<Function> {
                     "Z0401",
                     "fewer than two items, an item written twice, or an item that is not a number or a Bool; an item of `reverse:` that is not among the items; fewer than two rows with every item; a sum of the items that does not vary; an item that does not vary under standardize: true; a level outside 0 and 1",
                 ),
-                DiagnosticDecl::new("Z0803", "an item with a value above 1e150 in size"),
+                DiagnosticDecl::new(
+                    "Z0803",
+                    "an item with a value above 1e150 in size, or with every value below 1e-150 in size",
+                ),
                 DiagnosticDecl::new(
                     "W0213",
                     "an item that runs against the rest of its scale and is not named in reverse:; an item that does not vary",

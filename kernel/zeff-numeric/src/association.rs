@@ -18,13 +18,24 @@ pub fn covariance(x: &[f64], y: &[f64]) -> Option<f64> {
     if !(mean_x.is_finite() && mean_y.is_finite()) {
         return None;
     }
-    let dx: Vec<f64> = x.iter().map(|a| a - mean_x).collect();
-    let dy: Vec<f64> = y.iter().map(|b| b - mean_y).collect();
-    Some(dot(&dx, &dy) / (n as f64 - 1.0))
+    // The deviations of each series scaled by a power of two before their products are
+    // summed (release 0.10.0, step 48a), and the two scales undone one after the other, so
+    // that a covariance the arithmetic can hold is not lost to products that it cannot. For
+    // values of ordinary size the scaling is exact and the result is bit for bit as it was.
+    let (dx, scale_x) = crate::scaled_deviations(x, mean_x);
+    let (dy, scale_y) = crate::scaled_deviations(y, mean_y);
+    Some(dot(&dx, &dy) / (n as f64 - 1.0) / scale_x / scale_y)
 }
 
 /// Pearson's correlation: Σ dx dy / √(Σ dx² Σ dy²) on the deviations from the means; `None`
 /// below two pairs, when a value is not finite, or when either series is constant.
+///
+/// The deviations of each series are scaled by a power of two that puts the largest in [1, 2)
+/// before anything is squared (release 0.10.0, step 48a; open decision #324): the coefficient
+/// owes nothing to the unit of either series, and without the scaling the squares of values
+/// near 1e-301 underflowed to nought, so that a series that varies was taken for a constant
+/// and the coefficient given as none. For values of ordinary size the scaling is exact and
+/// the result is bit for bit as it was.
 pub fn pearson(x: &[f64], y: &[f64]) -> Option<f64> {
     let n = x.len();
     if n < 2 || y.len() != n {
@@ -35,8 +46,8 @@ pub fn pearson(x: &[f64], y: &[f64]) -> Option<f64> {
     if !(mean_x.is_finite() && mean_y.is_finite()) {
         return None;
     }
-    let dx: Vec<f64> = x.iter().map(|a| a - mean_x).collect();
-    let dy: Vec<f64> = y.iter().map(|b| b - mean_y).collect();
+    let (dx, _) = crate::scaled_deviations(x, mean_x);
+    let (dy, _) = crate::scaled_deviations(y, mean_y);
     let (xx, yy) = (sum_of_squares(&dx), sum_of_squares(&dy));
     if xx <= 0.0 || yy <= 0.0 {
         return None;

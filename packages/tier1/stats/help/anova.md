@@ -153,7 +153,9 @@ Olejnik and Algina and of R's `omega_squared()`, `omega_f` the figure of Stata.
 
 A variable with a value above 1e150 in size is refused in both forms (Z0803), since its square
 is more than the arithmetic holds and a sum of squares would be infinite; divide it by a power
-of ten first, which changes no F and no p-value.
+of ten first, which changes no F and no p-value. So is a variable whose every value is below
+1e-150 in size, noughts apart, whose squares are less than the arithmetic holds: multiply it
+by a power of ten first.
 
 When a combination of levels has no observations, or a term repeats the others, some columns of
 the model are determined by the rest. Types 1 and 2 still give the table: those columns carry

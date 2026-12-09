@@ -102,9 +102,28 @@ fn scaled_variance(values: &[f64]) -> Option<(f64, f64)> {
     }
 }
 
+/// The deviations of `values` from `center` multiplied by a power of two that puts the largest
+/// of them in [1, 2), and that power: an exact multiplication, after which their squares and
+/// products neither underflow nor overflow. The scale is 1 when every deviation is zero or
+/// not finite.
+pub(crate) fn scaled_deviations(values: &[f64], center: f64) -> (Vec<f64>, f64) {
+    let deviations: Vec<f64> = values.iter().map(|&x| x - center).collect();
+    let largest = deviations
+        .iter()
+        .map(|d| d.abs())
+        .filter(|d| d.is_finite())
+        .fold(0.0f64, f64::max);
+    let scale = if largest == 0.0 {
+        1.0
+    } else {
+        power_of_two_scale(largest)
+    };
+    (deviations.iter().map(|d| d * scale).collect(), scale)
+}
+
 /// The power of two that brings a positive finite `x` into [1, 2): 2 to the minus its binary
 /// exponent, read from the bits so that no library function is involved.
-fn power_of_two_scale(x: f64) -> f64 {
+pub(crate) fn power_of_two_scale(x: f64) -> f64 {
     let exponent_field = ((x.to_bits() >> 52) & 0x7ff) as i64;
     // A subnormal has the exponent of the smallest normal number less one; its scale is capped at
     // the largest finite power of two, which still brings it into a safe range.

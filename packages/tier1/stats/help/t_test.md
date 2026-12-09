@@ -62,7 +62,9 @@ weights scaled to sum to n, as Stata's `aweight`.
 
 A value above 1e150 in size cannot be squared by the arithmetic, so a variable that holds one
 is refused (Z0803): divide it by a power of ten first, which changes no t and no p-value. R
-prints a standard deviation of `Inf`, t = 0 and p = 1 for such values.
+prints a standard deviation of `Inf`, t = 0 and p = 1 for such values. A variable whose every
+value is below 1e-150 in size, noughts apart, is refused in the same way, its squares being
+less than the arithmetic holds: multiply it by a power of ten first.
 
 ## A common mistake
 Naming a grouping variable with more than two groups. A t-test compares two means:

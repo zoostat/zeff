@@ -362,8 +362,8 @@ pub fn variable<'a>(
 /// comes out infinite or as nothing. `reg` and the factorial `anova` refuse the same sizes.
 pub const OVERSIZED: f64 = 1e150;
 
-/// Z0803: a variable with a value above 1e150 in size among `rows`, which a test that squares
-/// its values cannot compute with. Without the refusal the standard deviation is infinite, t
+/// Z0803: a variable with a value above 1e150 in size among `rows`, or with every value below
+/// 1e-150 in size, which a test that squares its values cannot compute with. Without the refusal the standard deviation is infinite, t
 /// is 0 and p is 1 whatever the data, and a group of an `anova` whose variance overflows is
 /// left out of the pooled variance (found by a surviving mutant at step 40a of release 0.7.0).
 pub fn not_oversized(
@@ -373,13 +373,46 @@ pub fn not_oversized(
     rows: &[usize],
     slot: usize,
 ) -> Result<(), Fail> {
-    if rows.iter().all(|&row| {
+    if !rows.iter().all(|&row| {
         let value = number(column, row);
         value.is_nan() || value.abs() <= OVERSIZED
     }) {
-        return Ok(());
+        return Err(oversized(ctx, name, slot));
     }
-    Err(oversized(ctx, name, slot))
+    // The other end of the scale (release 0.10.0, step 48a; open decision #362): values that
+    // differ and whose squares are less than the arithmetic holds.
+    let largest = rows
+        .iter()
+        .map(|&row| number(column, row).abs())
+        .filter(|size| size.is_finite())
+        .fold(0.0f64, f64::max);
+    if largest > 0.0 && largest < UNDERSIZED {
+        return Err(undersized(ctx, name, slot));
+    }
+    Ok(())
+}
+
+/// The smallest size the largest value of a variable may have where a test squares it, noughts
+/// apart: below it every square is less than the arithmetic holds, so that a variance comes
+/// out as nought and values that differ are taken for values that are all equal. A variable
+/// of noughts, or one with a value of ordinary size among smaller ones, is not too small.
+pub const UNDERSIZED: f64 = 1e-150;
+
+/// Z0803 for a variable whose every value is below 1e-150 in size, noughts apart: the mirror
+/// of [`oversized`]. Until release 0.10.0 such a variable was refused as "all equal", or its
+/// test printed a standard error of nought.
+pub fn undersized(ctx: &CallContext<'_>, name: &str, slot: usize) -> Fail {
+    fail(
+        Diagnostic::error(
+            "Z0803",
+            format!("`{name}` has values too small to compute with (below 1e-150 in size)"),
+        )
+        .in_file(ctx.script)
+        .primary(ctx.span_of(slot), "a variable too small to square")
+        .help(format!(
+            "multiply the variable by a power of ten first, `add({name}_u = {name} * 1e150)`, and read the result in those units; no p-value changes"
+        )),
+    )
 }
 
 /// The error of [`not_oversized`], for a function that holds its values in another form.

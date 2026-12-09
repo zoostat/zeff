@@ -52,7 +52,8 @@ decimals.
 Pearson's coefficient multiplies deviations, so a variable with a value above 1e150 in size is
 refused under `method: pearson` (Z0803), where R gives a coefficient of 0; divide the variable
 by a power of ten first, which changes no coefficient. The rank methods read the order of the
-values and take any size.
+values and take any size. Values of very small size, near 1e-300, are no difficulty: the
+deviations are scaled before they are multiplied, where R's `cor` gives `NA` for them.
 
 ## A common mistake
 Naming two variables one after the other, as `cor(x, y)` in R. The variables go in one list, and the place after it is `method:`, so the second name is read as a method:

@@ -1,0 +1,267 @@
+---
+source: crates/zeff-engine/tests/edge_datasets.rs
+expression: text
+---
+==== correlation · a variable near 1e-301
+m.correlation([offset, wide, tiny])
+---- exit 0
+correlation · m · pearson
+N = 500
+
+           offset    wide    tiny
+  offset    1.000   0.024   0.036
+  wide      0.024   1.000   0.078
+  tiny      0.036   0.078   1.000
+---- said
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== correlation · a variable near 1e-301, with p-values
+m.correlation([wide, tiny], p_values: true)
+---- exit 0
+correlation · m · pearson
+N = 500
+
+          wide    tiny
+  wide   1.000   0.078
+  tiny   0.078   1.000
+
+p-values
+
+          wide    tiny
+  wide           0.082
+  tiny   0.082
+---- said
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== correlation · a variable near 1e-301, by ranks
+m.correlation([wide, tiny], method: spearman)
+---- exit 0
+correlation · m · spearman
+N = 500
+
+          wide    tiny
+  wide   1.000   0.081
+  tiny   0.081   1.000
+---- said
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== covariance · a variable near 1e-301
+m.covariance([wide, tiny])
+---- exit 0
+covariance · m
+N = 500
+
+                        wide    tiny
+  wide   204974526009013.688   0.000
+  tiny                 0.000   0.000
+---- said
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== skewness · values near 1e-301
+m.skewness(tiny)
+---- exit 0
+-0.0216207
+---- said
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== kurtosis · values near 1e-301
+m.kurtosis(tiny)
+---- exit 0
+-1.17755
+---- said
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== sd · values near 1e-301
+m.sd(tiny)
+---- exit 0
+2.81017e-301
+---- said
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== variance · values near 1e-301, whose variance no number holds
+m.variance(tiny)
+---- exit 0
+0
+---- said
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== standardize · values near 1e-301
+m.add(z = standardize(tiny)).summary([z])
+---- exit 0
+summary · frame
+
+  variable     N   missing    mean      sd      min     max
+  z          500         0   0.000   1.000   -1.769   1.787
+---- said
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== t_test · values near 1e-301, one sample
+m.t_test(tiny, mu: 0)
+---- exit 1
+---- said
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+error[Z0803]: `tiny` has values too small to compute with (below 1e-150 in size)
+ --> scripts/main.zeff:2:10
+  |
+2 | m.t_test(tiny, mu: 0)
+  |          ^^^^ a variable too small to square
+  |
+  = help: multiply the variable by a power of ten first, `add(tiny_u = tiny * 1e150)`, and read the result in those units; no p-value changes
+
+==== t_test · values near 1e-301, two groups
+m.t_test(tiny, group: half)
+---- exit 1
+---- said
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+error[Z0803]: `tiny` has values too small to compute with (below 1e-150 in size)
+ --> scripts/main.zeff:2:10
+  |
+2 | m.t_test(tiny, group: half)
+  |          ^^^^ a variable too small to square
+  |
+  = help: multiply the variable by a power of ten first, `add(tiny_u = tiny * 1e150)`, and read the result in those units; no p-value changes
+
+==== anova · values near 1e-301
+m.anova(tiny, group: half)
+---- exit 1
+---- said
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+error[Z0803]: `tiny` has values too small to compute with (below 1e-150 in size)
+ --> scripts/main.zeff:2:9
+  |
+2 | m.anova(tiny, group: half)
+  |         ^^^^ a variable too small to square
+  |
+  = help: multiply the variable by a power of ten first, `add(tiny_u = tiny * 1e150)`, and read the result in those units; no p-value changes
+
+==== anova · values near 1e-301, by a formula
+m.anova(tiny ~ half)
+---- exit 1
+---- said
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+error[Z0803]: `tiny` has values too small to compute with (below 1e-150 in size)
+ --> scripts/main.zeff:2:9
+  |
+2 | m.anova(tiny ~ half)
+  |         ^^^^^^^^^^^ an outcome too small to square
+  |
+  = help: multiply the outcome by a power of ten first, `add(tiny_u = tiny * 1e150)`, and read the sums of squares in those units
+
+==== variance_test · values near 1e-301
+m.variance_test(tiny, group: half)
+---- exit 1
+---- said
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+error[Z0803]: `tiny` has values too small to compute with (below 1e-150 in size)
+ --> scripts/main.zeff:2:17
+  |
+2 | m.variance_test(tiny, group: half)
+  |                 ^^^^ a variable too small to square
+  |
+  = help: multiply the variable by a power of ten first, `add(tiny_u = tiny * 1e150)`, and read the result in those units; no p-value changes
+
+==== wilcoxon_test · values near 1e-301, by ranks
+m.wilcoxon_test(tiny, group: half)
+---- exit 0
+wilcoxon_test · rank sum · tiny by half
+  H0: the distribution of tiny is the same in half=false and half=true
+  H1: values of tiny in half=false tend to be larger or smaller than in half=true
+
+  group          N   median
+  half=false   252    0.000
+  half=true    248    0.000
+
+location shift (half=false − half=true) = -1.9e-302   95% CI [-7.0e-302, 3.2e-302]
+W = 30013.00   p = 0.445
+decision at α = 0.05: fail to reject H0 (p = 0.445)
+normal approximation with continuity correction
+---- said
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== kruskal_test · values near 1e-301, by ranks
+m.kruskal_test(tiny, group: half)
+---- exit 0
+kruskal_test · tiny by half
+  H0: the distribution of tiny is the same in every group of half
+  H1: values of tiny in at least one group of half tend to be larger or smaller than in another
+
+  group          N   median
+  half=false   252    0.000
+  half=true    248    0.000
+
+H(1) = 0.58   p = 0.445
+decision at α = 0.05: fail to reject H0 (p = 0.445)
+chi-squared approximation over 2 groups, no ties
+---- said
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== shapiro_test · values near 1e-301
+m.shapiro_test(tiny)
+---- exit 0
+shapiro_test · tiny
+  H0: tiny was drawn from a normally distributed population
+  H1: tiny was not drawn from a normally distributed population
+
+N = 500
+W = 0.9575   p < 0.001
+decision at α = 0.05: reject H0 (p < 0.001)
+p-value from Royston's (1995) normal approximation of W
+---- said
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== reliability · an item near 1e-301
+m.reliability([tiny, x])
+---- exit 1
+---- said
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+error[Z0803]: `tiny` has values too small to compute with (below 1e-150 in size)
+ --> scripts/main.zeff:2:15
+  |
+2 | m.reliability([tiny, x])
+  |               ^^^^^^^^^ a variable too small to square
+  |
+  = help: multiply the variable by a power of ten first, `add(tiny_u = tiny * 1e150)`, and read the result in those units; no p-value changes
+
+==== reg · an outcome near 1e-301
+m.reg(tiny ~ x)
+---- exit 1
+---- said
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+error[Z0803]: `tiny` has values too small to compute with (its residuals, below 1e-154 in size, cannot be squared)
+ --> scripts/main.zeff:2:3
+  |
+2 | m.reg(tiny ~ x)
+  |   ^^^ an outcome too small to square
+  |
+  = help: multiply the outcome by a power of ten first, `add(tiny_u = tiny * 1e150)`, and read the estimates in those units
+
+==== reg · a regressor near 1e-301
+m.reg(x ~ tiny)
+---- exit 0
+reg · x ~ tiny
+N = 500
+standard errors: classical
+
+  term           estimate   std.error   t value   p value   95% CI
+  (intercept)     -0.1059      0.0640     -1.65     0.099   [-0.2317, 0.0199]
+  tiny          (omitted)
+
+R² 0.000 · adjusted R² 0.000
+---- said
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: `tiny` has values too small to be scaled (below 1e-150 in size) and was dropped (line 2)
+
+==== reg · the outcome near 1e-301 in a unit that can be squared
+m.add(t = tiny * 1e300).reg(t ~ x)
+---- exit 0
+reg · t ~ x
+N = 500
+standard errors: classical
+
+  term          estimate   std.error   t value   p value   95% CI
+  (intercept)     0.4986      0.0126     39.65    <0.001   [0.4739, 0.5233]
+  x               0.0153      0.0088      1.74     0.082   [-0.0019, 0.0325]
+
+R² 0.006 · adjusted R² 0.004
+---- said
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)

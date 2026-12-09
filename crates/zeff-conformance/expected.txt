@@ -131,9 +131,9 @@ models/ivreg/stderr 01ec1ac5c3294ea7
 models/instruments_checked/stdout 449797f7817b0896
 models/instruments_checked/stderr ba06c4edfe4c3af9
 models/glm/stdout fe65a3e691852c32
-models/glm/stderr cd2497aecd5c68fd
+models/glm/stderr 4323efeb84564aa8
 models/glm_checked/stdout cbf29ce484222325
-models/glm_checked/stderr 370eab9a0a1ef51d
+models/glm_checked/stderr ec3ad7be80ee444c
 models/margins/stdout aab90d8067998a19
 models/margins/stderr 26394a6077f1061d
 control/check/stdout cbf29ce484222325

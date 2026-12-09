@@ -912,6 +912,99 @@ fn empty_groups() {
     insta::assert_snapshot!("empty_groups", text);
 }
 
+/// Values at the ends of the number scale (release 0.10.0, step 48a; open decisions #324 and
+/// #362): `magnitudes.csv`, a file of the testing handbook's edge cases since 0.1.0, whose
+/// `tiny` holds values near 1e-301. A figure with no unit is computed and is right; a result
+/// in the unit of the data, whose variance no number holds, is refused and says how to change
+/// the unit. The figures themselves are held to exact values in `small_scale.rs`.
+#[test]
+fn values_too_small_to_square() {
+    let text = stored(
+        "magnitudes.csv",
+        "let m = import(\"data/magnitudes.csv\").add(half = offset > 1000000000.5, x = wide / 1e7)\n",
+        &[
+            (
+                "correlation",
+                "a variable near 1e-301",
+                "m.correlation([offset, wide, tiny])",
+            ),
+            (
+                "correlation",
+                "a variable near 1e-301, with p-values",
+                "m.correlation([wide, tiny], p_values: true)",
+            ),
+            (
+                "correlation",
+                "a variable near 1e-301, by ranks",
+                "m.correlation([wide, tiny], method: spearman)",
+            ),
+            (
+                "covariance",
+                "a variable near 1e-301",
+                "m.covariance([wide, tiny])",
+            ),
+            ("skewness", "values near 1e-301", "m.skewness(tiny)"),
+            ("kurtosis", "values near 1e-301", "m.kurtosis(tiny)"),
+            ("sd", "values near 1e-301", "m.sd(tiny)"),
+            (
+                "variance",
+                "values near 1e-301, whose variance no number holds",
+                "m.variance(tiny)",
+            ),
+            (
+                "standardize",
+                "values near 1e-301",
+                "m.add(z = standardize(tiny)).summary([z])",
+            ),
+            (
+                "t_test",
+                "values near 1e-301, one sample",
+                "m.t_test(tiny, mu: 0)",
+            ),
+            (
+                "t_test",
+                "values near 1e-301, two groups",
+                "m.t_test(tiny, group: half)",
+            ),
+            ("anova", "values near 1e-301", "m.anova(tiny, group: half)"),
+            (
+                "anova",
+                "values near 1e-301, by a formula",
+                "m.anova(tiny ~ half)",
+            ),
+            (
+                "variance_test",
+                "values near 1e-301",
+                "m.variance_test(tiny, group: half)",
+            ),
+            (
+                "wilcoxon_test",
+                "values near 1e-301, by ranks",
+                "m.wilcoxon_test(tiny, group: half)",
+            ),
+            (
+                "kruskal_test",
+                "values near 1e-301, by ranks",
+                "m.kruskal_test(tiny, group: half)",
+            ),
+            ("shapiro_test", "values near 1e-301", "m.shapiro_test(tiny)"),
+            (
+                "reliability",
+                "an item near 1e-301",
+                "m.reliability([tiny, x])",
+            ),
+            ("reg", "an outcome near 1e-301", "m.reg(tiny ~ x)"),
+            ("reg", "a regressor near 1e-301", "m.reg(x ~ tiny)"),
+            (
+                "reg",
+                "the outcome near 1e-301 in a unit that can be squared",
+                "m.add(t = tiny * 1e300).reg(t ~ x)",
+            ),
+        ],
+    );
+    insta::assert_snapshot!("magnitudes", text);
+}
+
 /// R's numbers of a file.
 fn reference(dataset: &str) -> serde_json::Value {
     let text =

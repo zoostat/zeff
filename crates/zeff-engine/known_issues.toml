@@ -34,3 +34,23 @@ from = "0.4.0"
 fixed = "0.9.0"
 affected_when = "the two regressions were of different outcomes, were fitted to different frames of one size (two halves of a frame, two samples), or were on the same rows under different weights; a comparison of two models fitted to one frame with the same weights was right and prints as before"
 document = "From 0.4.0 to 0.8.0, `compare` took two regressions to be on"
+
+[[issue]]
+number = 4
+summary = "`reg` and `ivreg` printed standard errors of 0 and t values of infinity for an outcome whose values were all near 1e-300 in size"
+functions = ["reg", "ivreg"]
+options = []
+from = "0.4.0"
+fixed = "0.10.0"
+affected_when = "every value of the outcome was below about 1e-154 in size and the fit was not exact; the estimates were right, and every standard error, t value, p-value, confidence interval and measure of fit was wrong; `ivreg` from 0.8.0"
+document = "From 0.4.0 to 0.9.0, `reg` fitted an outcome whose values"
+
+[[issue]]
+number = 5
+summary = "`correlation` by Pearson's method gave NA, with no note, for a variable whose values were all near 1e-300 in size"
+functions = ["correlation"]
+options = []
+from = "0.3.0"
+fixed = "0.10.0"
+affected_when = "a variable had every value below about 1e-154 in size and varied; `method: spearman` and `method: kendall` were not affected. From the same cause `skewness` and `kurtosis` gave NA with a warning and `t_test`, `anova` and `variance_test` refused the variable as constant, none of which is a wrong figure"
+document = "From 0.3.0 to 0.9.0, `correlation` with `method: pearson`"

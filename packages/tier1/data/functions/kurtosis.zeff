@@ -17,7 +17,7 @@
 /// excess: Report kurtosis less 3, the normal distribution's value; `false` adds the 3 back.
 /// adjusted: The sample-size correction G2 (SPSS, Excel); `false` for g2 (Stata, moments).
 /// returns: The kurtosis, a Float, printed as `mean` prints.
-/// details: Joanes and Gill's g2 and G2 (their b2 is not offered); `excess: false` adds 3 to either form; the moments are the means of the squared and fourth-power deviations from the mean, each a compensated sum, and n is the count of values present.
+/// details: Joanes and Gill's g2 and G2 (their b2 is not offered); `excess: false` adds 3 to either form; the moments are the means of the squared and fourth-power deviations from the mean, each a compensated sum, and n is the count of values present. Deviations whose powers would leave the range of the arithmetic (below 1e-70 or above 1e70 in size) are divided by their mean size first, which changes nothing in a figure that has no unit.
 /// reference: joanes1998
 /// reference: note: Stata, `summarize` with the `detail` option; IBM SPSS Statistics, `DESCRIPTIVES` and `FREQUENCIES`; Microsoft Excel, KURT.
 /// in brief: `d.kurtosis(wage)`: the excess over the normal distribution's 3, adjusted for the size of the sample.
@@ -60,6 +60,18 @@ fn kurtosis(data: Frame, var: Var, excess: Bool = true, adjusted: Bool = true) -
     // The deviations are taken outside the frame, as a column: inside one of its methods a
     // name of this body could be a variable of the frame given.
     let deviation = clean[name_of(var)] - centre
+    // The figure owes nothing to the unit of the values, and the fourth powers of very small or
+    // very large deviations leave the range of the arithmetic (near 1e-301 they are nought,
+    // and the figure was 0 / 0): there the deviations are divided by their mean size
+    // first. Deviations of ordinary size are left as they are, so their figure is unchanged.
+    // Their size is taken as their mean distance from the centre, which the largest of n
+    // deviations exceeds n times at most.
+    let size = frame(distance = case { deviation < 0 => -deviation, _ => deviation }).mean(distance)
+    let deviation = if size > 0 && is_finite(size) && (size < 1e-70 || size > 1e70) {
+        deviation / size
+    } else {
+        deviation
+    }
     let m = frame(dev2 = deviation^2, dev4 = deviation^4)
     let g2 = m.mean(dev4) / m.mean(dev2)^2 - 3
     let value = if adjusted {

@@ -2153,8 +2153,34 @@ fn sizes_far_from_one_pass_the_self_checks() {
             .flatten()
             .collect()
     };
+    // An outcome of 1e-200 in size: the residuals are not nought and their squares are lost,
+    // so that every standard error would be 0. Fitted until release 0.10.0; refused from step
+    // 48a (open decision #362), as `reg` refuses it.
+    {
+        let scaled =
+            |name: &str, by: f64| -> Vec<f64> { column(name).iter().map(|v| v * by).collect() };
+        let u = table(vec![
+            ("y", scaled("y", 1e-200)),
+            ("x", column("x")),
+            ("w", column("w")),
+            ("z1", column("z1")),
+            ("z2", column("z2")),
+        ]);
+        let refused = match fit(&u, &model("y ~ w + x", "x", "z1 + z2")) {
+            Ok(_) => panic!("an outcome of 1e-200 in size was fitted"),
+            Err(refused) => refused,
+        };
+        assert!(
+            refused.to_string().contains("error[Z0803]: `y` has values too small to compute with (its residuals, below 1e-154 in size, cannot be squared)"),
+            "{refused}"
+        );
+        edge(
+            "ivreg",
+            "the outcome times 1e-200, whose residuals cannot be squared",
+            "refused, Z0803: the outcome is to be multiplied by a power of ten first",
+        );
+    }
     for (sy, sx, sz) in [
-        (1e-200, 1.0, 1.0),
         (1e140, 1.0, 1.0),
         (1.0, 1e120, 1e-120),
         (1.0, 1e-120, 1e120),

@@ -32,7 +32,9 @@ MISSING VALUES
 
 DETAILS
     Joanes and Gill's g1 and G1 (their b1 is not offered); the moments are the means of the squared and
-    cubed deviations from the mean, each a compensated sum, and n is the count of values present.
+    cubed deviations from the mean, each a compensated sum, and n is the count of values present. Deviations
+    whose powers would leave the range of the arithmetic (below 1e-70 or above 1e70 in size) are divided by
+    their mean size first, which changes nothing in a figure that has no unit.
 
 WARNINGS AND NOTES
     W0205   an operation with no value gave NA
@@ -60,10 +62,10 @@ RELATED TASKS
     - To compare the mean with the middle value, use `median`.
 
 ACCURACY
-    Closed form: held within a relative 1e-6 of its reference. Compared with R 4.6.0 on 10 datasets in 206
-    comparisons, the largest deviation 6.1e-14. 5 edge cases are stored with what the function does on each.
-    The 3 examples of this page give the same output on every target. Not run: Stata (summarize, detail =
-    adjusted: false; its script is written), moments.
+    Closed form: held within a relative 1e-6 of its reference. Compared with Python 3.14.8 and R 4.6.0 on 11
+    datasets in 214 comparisons, the largest deviation 6.1e-14. 7 edge cases are stored with what the
+    function does on each. The 3 examples of this page give the same output on every target. Not run: Stata
+    (summarize, detail = adjusted: false; its script is written), moments.
 
 REFERENCES
     Joanes, D. N. and Gill, C. A. (1998), Comparing measures of sample skewness and kurtosis, Journal of the

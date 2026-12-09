@@ -252,6 +252,27 @@ impl Estimator for Ols {
             }
         }
         let rss = sum_of_squares(&residuals);
+        // Residuals that are not nought and whose squares the arithmetic takes for nought
+        // (release 0.10.0, step 48a; open decision #362): the estimates are right, and every
+        // standard error would be 0, every t infinite and R² undefined, with a note that the
+        // outcome did not vary. The fit is refused, as one of an outcome too large is. A fit
+        // that is exact, with residuals of nought, is no such case.
+        if zeff_results::estimator::squares_vanish(&residuals, rss, largest_outcome) {
+            let outcome = design.outcome_name().unwrap_or_default();
+            return Err(fail(
+                Diagnostic::error(
+                    "Z0803",
+                    format!(
+                        "`{outcome}` has values too small to compute with (its residuals, below 1e-154 in size, cannot be squared)"
+                    ),
+                )
+                .in_file(ctx.script)
+                .primary(ctx.callee_span, "an outcome too small to square")
+                .help(format!(
+                    "multiply the outcome by a power of ten first, `add({outcome}_u = {outcome} * 1e150)`, and read the estimates in those units"
+                )),
+            ));
+        }
         let condition = condition_number(&r11);
         // Self-check (section 11.1): the residuals are orthogonal to the regressors, to within the
         // rounding of computing them, which grows with the outcome's size and the condition

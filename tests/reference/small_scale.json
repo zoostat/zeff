@@ -1,0 +1,44 @@
+{
+ "reference": {
+  "software": "Python fractions and decimal (standard library): exact sums, one square root in 60 digits",
+  "python": "3.14.8"
+ },
+ "rows": 500,
+ "correlation": {
+  "offset and wide": "0.024081155368513459",
+  "offset and tiny": "0.035909488232101147",
+  "wide and tiny": "0.077951338762260985",
+  "tiny and wide_up": "0.077951338762260985"
+ },
+ "covariance": {
+  "offset and wide": "98851.837159193761",
+  "offset and tiny": "2.8933374590833523e-303",
+  "wide and tiny": "3.1362156504331557e-295"
+ },
+ "shape": {
+  "wide": {
+   "skewness": "-1.8102933748996608",
+   "skewness_unadjusted": "-1.8048579626952974",
+   "kurtosis": "25.744436504439079",
+   "kurtosis_unadjusted": "25.475735908814428"
+  },
+  "tiny": {
+   "skewness": "-0.021620683015967739",
+   "skewness_unadjusted": "-0.021555766839418081",
+   "kurtosis": "-1.1775497267836139",
+   "kurtosis_unadjusted": "-1.177783201842028"
+  },
+  "wide_up": {
+   "skewness": "-1.8102933748996608",
+   "skewness_unadjusted": "-1.8048579626952974",
+   "kurtosis": "25.744436504439079",
+   "kurtosis_unadjusted": "25.475735908814428"
+  },
+  "wide_far": {
+   "skewness": "-1.8102933748996608",
+   "skewness_unadjusted": "-1.8048579626952974",
+   "kurtosis": "25.744436504439079",
+   "kurtosis_unadjusted": "25.475735908814428"
+  }
+ }
+}

@@ -5265,6 +5265,23 @@ impl Checker<'_> {
     }
 
     /// `r.name` on a record (Z0209 for a missing field, Z0213 on anything else).
+    /// Whether an expression is a chain of fields, `f.d` or `f.inner.e`, read from a bare name
+    /// that is a binding holding a record.
+    fn field_of_a_record(&self, expr: &ast::Expr) -> bool {
+        match &expr.kind {
+            ast::ExprKind::Field { receiver, .. } => match &receiver.kind {
+                ast::ExprKind::Name(path) if path.segments.len() == 1 => {
+                    self.lookup(&path.segments[0].text).is_some_and(|id| {
+                        matches!(self.bindings[id].ty, Ty::Record(_) | Ty::AnyRecord)
+                    })
+                }
+                ast::ExprKind::Field { .. } => self.field_of_a_record(receiver),
+                _ => false,
+            },
+            _ => false,
+        }
+    }
+
     fn field(&mut self, receiver: &ast::Expr, name: &ast::Ident, span: Span) -> Expr {
         let target = self.expr(receiver, None);
         let target = self.no_nothing(target, "read as a record");
@@ -6345,6 +6362,17 @@ impl Checker<'_> {
                     kind: ExprKind::Binding(id),
                 }
             }
+            // A field of a record, `f.d.quantile(p)`, by the same rule (open decision #338,
+            // item 1): a column has no fields, so a field read from a name that is a binding
+            // holding a record is that record's field, with its type, and the method is
+            // chosen by it. Read as a name that might be a variable of the frame, its type
+            // was unknown and the frame's own function of that name was taken.
+            ast::ExprKind::Field { .. } if self.frame_scope > 0 && self.field_of_a_record(r) => {
+                let frame_scope = std::mem::replace(&mut self.frame_scope, 0);
+                let field = self.expr(r, None);
+                self.frame_scope = frame_scope;
+                field
+            }
             _ => self.expr(r, None),
         });
 
@@ -7147,6 +7175,60 @@ impl Checker<'_> {
             && let Some(formula_at) = params.iter().position(|(_, ty, _)| *ty == Ty::Formula)
         {
             self.instruments_against_formula(&mut slots, formula_at, at);
+        }
+        // Two rules that the types of the parameters do not say, each refused here in the words
+        // its function uses when it runs, so that the script does not start (open decision
+        // #338, item 2). An option a spread may hand over is known only to the run.
+        if spreads.is_empty() {
+            let slot_of = |name: &str| params.iter().position(|(p, _, _)| *p == name);
+            // `curve` has no curve it draws unasked: `type:` has no default.
+            if spec.package == "glm"
+                && fname == "curve"
+                && slot_of("type").is_some_and(|at| slots[at].is_none())
+            {
+                self.report(
+                    Diagnostic::error("Z0406", "`curve` needs `type:`")
+                        .primary(callee_span, "`type:` is missing")
+                        .help(
+                            "the ROC curve is `type: roc`, the precision–recall curve `type: pr`",
+                        ),
+                );
+            }
+            // The size of a page and the notes under a figure are options of a plot's export.
+            if spec.package == "results"
+                && fname == "export"
+                && let Some(exported) = slots[0].as_ref().map(|value| value.ty.clone())
+                && matches!(
+                    exported,
+                    Ty::Table | Ty::Result(_) | Ty::Record(_) | Ty::AnyRecord
+                )
+            {
+                for option in ["size", "notes"] {
+                    if let Some(given) = slot_of(option).and_then(|at| slots[at].as_ref()) {
+                        self.report(
+                            Diagnostic::error(
+                                "Z0401",
+                                format!(
+                                    "`{option}:` belongs to the export of a plot, and this is {}",
+                                    // A record by its kind, as the run names it, not by
+                                    // its fields.
+                                    if matches!(exported, Ty::Record(_) | Ty::AnyRecord) {
+                                        "a Record".to_string()
+                                    } else {
+                                        exported.with_article()
+                                    }
+                                ),
+                            )
+                            .primary(given.span, "not used for a table or a result")
+                            .help(if option == "size" {
+                                "leave `size:` out; a table takes the width of the page of the document it is put in"
+                            } else {
+                                "leave `notes:` out; the notes of a table are the lines under it, and they are always written"
+                            }),
+                        );
+                    }
+                }
+            }
         }
         let lifts = |ty: &Ty, given: &Ty| -> bool {
             liftable && scalar_type(ty) && matches!(given, Ty::Column(inner) if ty.accepts(inner))

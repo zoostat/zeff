@@ -1279,7 +1279,8 @@ fn regress_cases() -> Vec<Line> {
     // (step 14). `models/glm_checked`:
     // what `glm` refuses, each script stopping at its refusal: no family, an outcome that is
     // not 0 and 1, separation naming its regressor, an outcome that does not vary, analytic
-    // weights, a likelihood-ratio test of a clustered fit. The iterations are the engine's own
+    // weights, a likelihood-ratio test of a clustered fit, a curve with no type. The iterations
+    // are the engine's own
     // arithmetic in a fixed order, so every digit is the same on the four targets.
     let wages = "let wages = dataset(wages)\n";
     let binary: [(&str, &[&str]); 3] = [
@@ -1296,8 +1297,10 @@ fn regress_cases() -> Vec<Line> {
                 "let lr1 = wages.glm(union ~ educ + exper + female + industry, family: binomial)\nlet lr0 = wages.glm(union ~ educ + exper, family: binomial)\nlr1.fit_measures()\nlr1.coef()\nlr1.ci(female)\nlr1.compare(lr0)\nlr1.test(educ == exper, female == 0)\nlr1.derive(ratio = educ / exper, odds = exp(female))\nlr1.predict(newdata: wages.head(3))\nlr1.predict(newdata: wages.head(3), type: link)\nlr1.design().head(3)\nwages.add(response = lr0.residuals(), pearson = lr0.residuals(type: pearson), deviance = lr0.residuals(type: deviance), working = lr0.residuals(type: working), fitted = lr0.fitted()).summary([response, pearson, deviance, working, fitted])\nreport([lr0, lr1, wages.reg(union ~ educ + exper)], stats: [n_obs, r_squared, aic, bic])\n",
                 // The ROC curve (step 14): the area and the points, on the fit's rows, on new
                 // rows and under weights; the classification table (step 15) at two cutoffs,
-                // on new rows and under weights; then a curve with no type, refused.
-                "let g = wages.glm(union ~ educ + exper + female + industry, family: binomial)\nlet c = g.curve(type: roc)\nc\nc.statistic()\nc.estimates().head(5)\nc.estimates().tail(3)\nc.plot()\nwages.where(year <= 2017).glm(union ~ educ + exper + female, family: binomial, link: probit).curve(newdata: wages.where(year > 2017), type: roc)\nwages.glm(union ~ educ + exper + female, family: binomial, weights: hours).curve(type: roc)\ng.confusion()\nlet k = g.confusion(cutoff: 0.3)\nk\nk.estimates()\nk.statistic(\"specificity\")\nwages.where(year <= 2017).glm(union ~ educ + exper + female, family: binomial, link: probit).confusion(newdata: wages.where(year > 2017), cutoff: 0.35)\nwages.glm(union ~ educ + exper + female, family: binomial, weights: hours).confusion(cutoff: 0.33)\ng.curve()\n",
+                // on new rows and under weights. (A curve with no type stood last here until
+                // release 0.10.0, step 48a: it is refused at the check now, before the script
+                // starts, and stands among the refusals of `models/glm_checked`.)
+                "let g = wages.glm(union ~ educ + exper + female + industry, family: binomial)\nlet c = g.curve(type: roc)\nc\nc.statistic()\nc.estimates().head(5)\nc.estimates().tail(3)\nc.plot()\nwages.where(year <= 2017).glm(union ~ educ + exper + female, family: binomial, link: probit).curve(newdata: wages.where(year > 2017), type: roc)\nwages.glm(union ~ educ + exper + female, family: binomial, weights: hours).curve(type: roc)\ng.confusion()\nlet k = g.confusion(cutoff: 0.3)\nk\nk.estimates()\nk.statistic(\"specificity\")\nwages.where(year <= 2017).glm(union ~ educ + exper + female, family: binomial, link: probit).confusion(newdata: wages.where(year > 2017), cutoff: 0.35)\nwages.glm(union ~ educ + exper + female, family: binomial, weights: hours).confusion(cutoff: 0.33)\n",
                 // The calibration table (release 0.10.0, step 38): in tenths and in five
                 // groups, its numbers, under frequency weights, and with fitted
                 // probabilities that tie.
@@ -1317,6 +1320,7 @@ fn regress_cases() -> Vec<Line> {
                 "wages.add(none = 0 * union).glm(none ~ educ, family: binomial)\n",
                 "wages.glm(union ~ educ, family: binomial, weights: hours, weight_type: analytic)\n",
                 "wages.glm(union ~ educ + exper, family: binomial, cluster: worker).compare(wages.glm(union ~ exper, family: binomial, cluster: worker))\n",
+                "wages.glm(union ~ educ + exper + female + industry, family: binomial).curve()\n",
             ],
         ),
         // `models/margins` (release 0.9.0, step 13): the effects and the adjusted predictions

@@ -140,8 +140,8 @@ WARNINGS AND NOTES
             effects
     Z0802   no regressor remains, no residual degrees of freedom, one cluster, or an observation with
             leverage one under `se: hc2` or `hc3`
-    Z0803   an outcome with values too large to compute with (above 1e150 in size) or too small against its
-            regressors (an estimate below 2.2e-308)
+    Z0803   an outcome with values too large to compute with (above 1e150 in size) or too small (an estimate
+            below 2.2e-308 in size, or residuals whose squares are lost)
 
 A COMMON MISTAKE
     Asking for clustered errors through `se:`. The kind of error and the clusters are two options:
@@ -175,7 +175,7 @@ RELATED TASKS
 
 ACCURACY
     Closed form: held within a relative 1e-6 of its reference. Compared with Python 3.14.8 and R 4.6.0
-    (fixest 0.14.2) on 24 datasets in 13,291 comparisons, the largest deviation 8.6e-8. 89 edge cases are
+    (fixest 0.14.2) on 24 datasets in 13,291 comparisons, the largest deviation 8.6e-8. 94 edge cases are
     stored with what the function does on each. The 6 examples of this page give the same output on every
     target. Not run: Stata (regress, reghdfe; its script is written).
 

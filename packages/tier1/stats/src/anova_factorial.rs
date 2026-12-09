@@ -601,6 +601,22 @@ pub fn anova(
             )),
         ));
     }
+    // The other end of the scale (release 0.10.0, step 48a): an outcome that varies and whose
+    // squares are less than the arithmetic holds left a residual sum of squares of nought,
+    // and the model was said to reproduce it exactly.
+    if largest_outcome > 0.0 && largest_outcome < crate::testing::UNDERSIZED {
+        return Err(fail(
+            Diagnostic::error(
+                "Z0803",
+                format!("`{outcome}` has values too small to compute with (below 1e-150 in size)"),
+            )
+            .in_file(ctx.script)
+            .primary(ctx.span_of(VAR), "an outcome too small to square")
+            .help(format!(
+                "multiply the outcome by a power of ten first, `add({outcome}_u = {outcome} * 1e150)`, and read the sums of squares in those units"
+            )),
+        ));
+    }
     if let Some(column) = oversized {
         return Err(fail(
             Diagnostic::error(

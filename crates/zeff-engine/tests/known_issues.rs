@@ -22,7 +22,7 @@ fn the_list_the_engine_carries_is_read() {
     let issues = read(SHIPPED).expect("the shipped list reads");
     assert_eq!(issues, shipped());
     let numbers: Vec<u64> = issues.iter().map(|issue| issue.number).collect();
-    assert_eq!(numbers, [1, 2, 3]);
+    assert_eq!(numbers, [1, 2, 3, 4, 5]);
     assert_eq!(issues[0].functions, ["mad", "skewness", "kurtosis"]);
     assert_eq!(
         (issues[0].from.as_str(), issues[0].fixed.as_deref()),
@@ -38,7 +38,18 @@ fn the_list_the_engine_carries_is_read() {
         (issues[2].from.as_str(), issues[2].fixed.as_deref()),
         ("0.4.0", Some("0.9.0"))
     );
-    // This engine is past all three: none affects it. A build before its release carries the
+    // The two of values too small to square (release 0.10.0, step 48a).
+    assert_eq!(issues[3].functions, ["reg", "ivreg"]);
+    assert_eq!(
+        (issues[3].from.as_str(), issues[3].fixed.as_deref()),
+        ("0.4.0", Some("0.10.0"))
+    );
+    assert_eq!(issues[4].functions, ["correlation"]);
+    assert_eq!(
+        (issues[4].from.as_str(), issues[4].fixed.as_deref()),
+        ("0.3.0", Some("0.10.0"))
+    );
+    // This engine is past all five: none affects it. A build before its release carries the
     // release's corrections and not yet its name (`0.9.0-dev` comes before `0.9.0`), so it is
     // asked as the release it will be.
     let release = zeff_engine::VERSION.split('-').next().expect("a version");

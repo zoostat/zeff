@@ -708,6 +708,29 @@ impl Estimator for SecondStage<'_> {
             }
         }
         fitted.residual_sum_of_squares = sum_of_squares(&residuals);
+        // Residuals that are not nought and whose squares are lost, as in `reg` (release
+        // 0.10.0, step 48a): every standard error would be 0.
+        let largest_outcome = outcome.iter().fold(0.0f64, |m, y| m.max(y.abs()));
+        if zeff_results::estimator::squares_vanish(
+            &residuals,
+            fitted.residual_sum_of_squares,
+            largest_outcome,
+        ) {
+            let outcome = design.outcome_name().unwrap_or_default();
+            return Err(fail(
+                Diagnostic::error(
+                    "Z0803",
+                    format!(
+                        "`{outcome}` has values too small to compute with (its residuals, below 1e-154 in size, cannot be squared)"
+                    ),
+                )
+                .in_file(ctx.script)
+                .primary(ctx.callee_span, "an outcome too small to square")
+                .help(format!(
+                    "multiply the outcome by a power of ten first, `add({outcome}_u = {outcome} * 1e150)`, and read the estimates in those units"
+                )),
+            ));
+        }
         fitted.residuals = residuals;
         fitted.fitted = values;
         Ok(fitted)

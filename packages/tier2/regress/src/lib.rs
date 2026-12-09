@@ -111,7 +111,7 @@ pub fn functions() -> Vec<Function> {
                     ),
                     DiagnosticDecl::new(
                         "Z0803",
-                        "an outcome with values too large to compute with (above 1e150 in size) or too small against its regressors (an estimate below 2.2e-308)",
+                        "an outcome with values too large to compute with (above 1e150 in size) or too small (an estimate below 2.2e-308 in size, or residuals whose squares are lost)",
                     ),
                 ],
                 help: include_str!("../help/reg.md"),
@@ -190,7 +190,7 @@ pub fn functions() -> Vec<Function> {
                     ),
                     DiagnosticDecl::new(
                         "Z0803",
-                        "an outcome with values too large to compute with (above 1e150 in size) or too small against its regressors",
+                        "an outcome with values too large to compute with (above 1e150 in size) or too small (an estimate below 2.2e-308 in size, or residuals whose squares are lost)",
                     ),
                     DiagnosticDecl::new(
                         "Z0804",

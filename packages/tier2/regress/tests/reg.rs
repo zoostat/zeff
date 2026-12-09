@@ -863,8 +863,11 @@ proptest! {
 
 /// An outcome far below the scale of one (a finding of the formula fuzz target): the sums of
 /// squares of the residuals and of the outcome underflow to zero, and the self-check must not
-/// take the vanished norms for a failure of orthogonality; the slope is still recovered, and a
-/// constant regressor of that size is dropped with a note rather than an internal error.
+/// take the vanished norms for a failure of orthogonality. Until release 0.10.0 the fit was
+/// then given, its slope right and every standard error 0, every t infinite; from step 48a
+/// (open decision #362) it is refused, Z0803, since its residuals cannot be squared. An exact
+/// fit of such an outcome, whose residuals are nought, still stands, and a constant regressor
+/// of that size is dropped with a note rather than an internal error.
 #[test]
 fn a_tiny_outcome_passes_the_self_check() {
     let table = Table::new(vec![
@@ -878,18 +881,37 @@ fn a_tiny_outcome_passes_the_self_check() {
         ),
     ])
     .unwrap();
-    let (fit, _) = fit_of(&table, "y ~ a", None).unwrap();
-    let i = fit.terms.iter().position(|t| t == "a").unwrap();
-    let slope = 9.0 / 14.0 * 1e-300;
+    let refused = fit_of(&table, "y ~ a", None).unwrap_err();
     assert!(
-        (fit.estimates[i] - slope).abs() <= 1e-6 * slope,
-        "slope {} against {slope}",
-        fit.estimates[i]
+        refused.contains("error[Z0803]: `y` has values too small to compute with (its residuals, below 1e-154 in size, cannot be squared)"),
+        "{refused}"
     );
+    assert!(!refused.contains("Z9001"), "{refused}");
     edge(
-        "an outcome of 1e-300 in size, whose sums of squares underflow to nought",
-        "fitted: the slope is recovered within 1e-6",
+        "an outcome of 1e-300 in size, whose residuals are not nought and cannot be squared",
+        "refused, Z0803: the outcome is to be multiplied by a power of ten first (to release 0.9.0 it was fitted with standard errors of 0)",
     );
+    // The same outcome in a unit that can be squared: the slope is 9/14 of that unit.
+    let unit = Table::new(vec![
+        (
+            "y".to_string(),
+            Column::floats([Some(1.0), Some(2.0), Some(3.0)]).0,
+        ),
+        (
+            "a".to_string(),
+            Column::floats([Some(1.0), Some(2.0), Some(4.0)]).0,
+        ),
+    ])
+    .unwrap();
+    let (fit, _) = fit_of(&unit, "y ~ a", None).unwrap();
+    let i = fit.terms.iter().position(|t| t == "a").unwrap();
+    assert!(
+        (fit.estimates[i] - 9.0 / 14.0).abs() <= 1e-12,
+        "{:?}",
+        fit.estimates
+    );
+    // An exact fit of an outcome of that size, whose residuals are nought, still stands:
+    // `an_estimate_of_exactly_the_smallest_normal_number_is_accepted`, below, is one.
     let constant = Table::new(vec![
         (
             "y".to_string(),
@@ -1599,10 +1621,17 @@ fn an_outcome_too_small_against_its_regressors_is_refused() {
         ]);
         fit_with(&t, "y ~ x", &Options::default())
     };
-    assert!(fit_against(1e6).is_ok());
+    // Fitted until release 0.10.0, with standard errors of 0: its estimates are normal
+    // numbers and its residuals cannot be squared, which step 48a refuses under the same code
+    // (open decision #362).
+    let small = fit_against(1e6).expect_err("refused");
+    assert!(
+        small.contains("error[Z0803]: `y` has values too small to compute with (its residuals, below 1e-154 in size, cannot be squared)"),
+        "{small}"
+    );
     edge(
         "an outcome of 1e-300 on a regressor of 1e6 in size (a slope of 1e-306, a normal number)",
-        "fitted",
+        "refused, Z0803: its residuals cannot be squared (to release 0.9.0 it was fitted with standard errors of 0)",
     );
     let refused = fit_against(1e16).expect_err("refused");
     assert!(refused.contains("Z0803"), "{refused}");

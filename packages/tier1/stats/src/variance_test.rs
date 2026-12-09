@@ -276,6 +276,9 @@ pub fn variance_test(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fai
         &[(&var, column), (&group_name, group_column)],
         None,
     );
+    // The test squares distances: values too large or too small to square were taken for
+    // values at one distance from their centre (release 0.10.0, step 48a).
+    testing::not_oversized(ctx, &var, column, &rows, VAR)?;
     let found = testing::groups(ctx, group_column, &group_name, GROUP, "variance_test")?;
     let mut labels: Vec<String> = Vec::new();
     let mut samples: Vec<Vec<f64>> = Vec::new();

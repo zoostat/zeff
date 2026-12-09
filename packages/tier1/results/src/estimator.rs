@@ -52,3 +52,18 @@ pub trait Estimator {
     /// The Hessian or its equivalent: for least squares, (XᵀX)⁻¹ in the units of the data.
     fn bread(&self, fitted: &Fitted) -> Matrix;
 }
+
+/// Whether the squares of the residuals `values` are lost to the arithmetic: their sum of
+/// squares, `sum`, is nought or below the smallest normal number, and some residual is more
+/// than the rounding of an outcome whose largest value is `outcome` in size leaves (one part
+/// in a thousand million of it). A residual below about 1e-154 in size has a square the
+/// arithmetic takes for nought, so that a fit whose residuals are all that small has a
+/// residual sum of squares of nought though it does not fit exactly; an exact fit, whose
+/// residuals are nought or the last bits of its rounding, is no such case.
+pub fn squares_vanish(values: &[f64], sum: f64, outcome: f64) -> bool {
+    sum < f64::MIN_POSITIVE
+        && values
+            .iter()
+            .any(|value| value.is_finite() && value.abs() > 1e-9 * outcome.abs())
+        && outcome != 0.0
+}
