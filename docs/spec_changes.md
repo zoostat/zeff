@@ -1670,3 +1670,7 @@ No normative text is changed: section 15 of the Zemp Specification gains its row
 ## 9 December 2026 — zeff_open_decisions.md, #357 amended
 
 The owner confirmed that Zemp Studio's review stays at the close of Zeff 1.5 in #357's numbering ("Keep it at 1.5"), told that the boxes opened by `function(?)` and `?xx` come with Studio's first stages after that review. A sentence is added to #357; nothing else changes.
+
+## 9 December 2026 — zeff_open_decisions.md, #349 and #361 amended; docs/releases/0.10.0.md
+
+At the owner's word ("Yes, swap them"), the theme `screen` of #349 is brought from Zeff 0.11.0 into 0.10.0 as step 48c, so that Zemp Lite 0.4, which carries 0.10.0, shows it as the viewer's default; in exchange step 48b (the wrong labels, notes, messages and help lines of #325, #326, #335 and #338) moves to 0.11.0, ticked in 0.10.0's checklist with a note that nothing was built. #349 and #361 carry the change. Section 7.6 of the Language Reference and the catalogue's row of `theme` are amended at step 48c.
