@@ -103,11 +103,10 @@ plot · f · size against founded
   layer   mark     data   marks   settings
       1   points   f        400   size 4.5, alpha 0.4
 ---
-note: 1 row with NA in day or level dropped (line 5)
-note: 1 row with NA in day or level dropped (line 7)
-note: 1 row with NA in level or day dropped (line 8)
+note: 1 row with NA in day dropped (line 5)
+note: 1 row with NA in day dropped (line 7)
+note: 1 row with NA in day dropped (line 8)
 note: 1 row with NA in day dropped (line 9)
-note: 1 row with NA in day or level dropped (line 10)
-note: 1 row with NA in day, site or level dropped (line 11)
-note: 1 row with NA in day or level dropped (line 12)
+note: 1 row with NA in day dropped (line 10)
+note: 1 row with NA in day dropped (line 11)
 note: 1 row with NA in day dropped (line 12)

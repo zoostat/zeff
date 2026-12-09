@@ -83,7 +83,7 @@ t = -4.11   df = 3.4   p = 0.020
 Hedges' g = -2.69   95% CI [-4.67, -0.70]
 decision at α = 0.05: reject H0 (p = 0.020)
 ---
-note: 211 rows with NA in lwage or female dropped (line 2)
+note: 211 rows with NA in lwage dropped (line 2)
 note: 211 rows with NA in lwage dropped (line 3)
-note: 211 rows with NA in lwage or union dropped (line 4)
-note: 211 rows with NA in lwage or female dropped (line 5)
+note: 211 rows with NA in lwage dropped (line 4)
+note: 211 rows with NA in lwage dropped (line 5)

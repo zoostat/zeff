@@ -373,6 +373,16 @@ pub fn not_oversized(
     rows: &[usize],
     slot: usize,
 ) -> Result<(), Fail> {
+    // An infinite value is said to be one, with its rows, as a model says it (Z0223; open
+    // decision #325): it is not a value too large, and no power of ten brings it back.
+    let infinite: Vec<usize> = rows
+        .iter()
+        .copied()
+        .filter(|&row| number(column, row).is_infinite())
+        .collect();
+    if !infinite.is_empty() {
+        return Err(holds_infinity(ctx, name, &infinite, slot));
+    }
     if !rows.iter().all(|&row| {
         let value = number(column, row);
         value.is_nan() || value.abs() <= OVERSIZED
@@ -390,6 +400,36 @@ pub fn not_oversized(
         return Err(undersized(ctx, name, slot));
     }
     Ok(())
+}
+
+/// Z0223 for a variable that holds `Inf` or `-Inf` in `rows` (row indices from nought), in the
+/// words of a model's refusal: the rows are listed, the first ten of them.
+pub fn holds_infinity(ctx: &CallContext<'_>, name: &str, rows: &[usize], slot: usize) -> Fail {
+    let listed = rows
+        .iter()
+        .take(10)
+        .map(|row| count(*row as u64 + 1))
+        .collect::<Vec<_>>()
+        .join(", ");
+    let more = if rows.len() > 10 {
+        format!(" and {} more", count((rows.len() - 10) as u64))
+    } else {
+        String::new()
+    };
+    fail(
+        Diagnostic::error(
+            "Z0223",
+            format!(
+                "`{name}` holds an infinite value in {} {listed}{more}",
+                if rows.len() == 1 { "row" } else { "rows" }
+            ),
+        )
+        .in_file(ctx.script)
+        .primary(ctx.span_of(slot), "a variable with Inf")
+        .help(format!(
+            "an infinite value cannot be computed with; `where({name} != Inf && {name} != -Inf)` drops the rows, or recode them"
+        )),
+    )
 }
 
 /// The smallest size the largest value of a variable may have where a test squares it, noughts
@@ -571,7 +611,8 @@ pub fn replicated(column: &Column, rows: &[usize], weights: Option<&TestWeights>
 }
 
 /// The rows with a value in every one of `columns`, in order, and the note on the rows dropped
-/// (section 4.1): `228 rows with NA in educ or exper dropped`, nothing when none was.
+/// (section 4.1): `228 rows with NA in educ or exper dropped`, nothing when none was. The note
+/// names the variables that had a missing value and no other.
 ///
 /// Under `weights:` the note also says what the weights leave out, as the section's "Weights"
 /// has it: a row whose weight is `NA` is counted with the rows dropped, the weight named after
@@ -606,7 +647,13 @@ pub fn complete_rows(
     };
     let mut parts: Vec<String> = Vec::new();
     if dropped > 0 {
-        let mut names: Vec<&str> = columns.iter().map(|(n, _)| *n).collect();
+        // Only the variables that had a missing value are named (open decision #325): a
+        // grouping variable with none is not where the rows went.
+        let mut names: Vec<&str> = columns
+            .iter()
+            .filter(|(_, c)| (0..total).any(|row| matches!(c.get(row), None | Some(Cell::Na))))
+            .map(|(n, _)| *n)
+            .collect();
         if let Some(w) = weights
             && w.missing() > 0
             && !names.contains(&w.name())

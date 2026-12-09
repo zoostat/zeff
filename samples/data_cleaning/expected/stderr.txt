@@ -1,4 +1,4 @@
-note: data/staff_de.csv read as CSV: 360 rows × 7 variables, types guessed; CSV carries no labels, value labels or categories (line 9)
+note: data/staff_de.csv read as text delimited by `;`: 360 rows × 7 variables, types guessed; delimited text carries no labels, value labels or categories (line 9)
 note: delimiter `;` detected from the first line (line 9)
 note: names: snake renamed 7 columns: `Staff Id` → `staff_id`, `Region` → `region`, `Monthly Wage` → `monthly_wage`, `Weekly Hours` → `weekly_hours`, `Age` → `age`, `Years of Education` → `years_of_education`, `Female` → `female` (line 9)
 note: 8 values of monthly_wage read as NA from na_values -99 (line 9)

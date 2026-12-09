@@ -286,14 +286,14 @@ fn a_missing_value_breaks_the_shape_and_a_row_left_alone_fills_nothing() {
     assert_eq!(
         scene.notes,
         [
-            "3 rows with NA in x, y or z dropped",
-            "1 row with an infinite value in x, y or z dropped",
+            "3 rows with NA in y or z dropped",
+            "1 row with an infinite value in y dropped",
             "1 break in a band where y or z is NA or infinite",
             "1 row with no neighbour to be joined to draws no band",
         ]
     );
     let edge = zeff_validation::check("ribbon", zeff_validation::STORED, "edge cases");
-    edge.edge("rows with `NA` or an infinite value for an edge", "left out, and the band is broken there, with the notes: 3 rows with NA in x, y or z dropped; 1 row with an infinite value in x, y or z dropped; 1 break in a band where y or z is NA or infinite");
+    edge.edge("rows with `NA` or an infinite value for an edge", "left out, and the band is broken there, with the notes: 3 rows with NA in y or z dropped; 1 row with an infinite value in y dropped; 1 break in a band where y or z is NA or infinite");
     edge.edge(
         "a row with no neighbour to be joined to",
         "no band, with the note: 1 row with no neighbour to be joined to draws no band",
@@ -913,7 +913,7 @@ fn a_stack_is_built_only_where_every_area_has_one_value() {
     assert_eq!(
         scene.notes,
         [
-            "1 row with NA in x or y dropped",
+            "1 row with NA in y dropped",
             "5 rows at 3 values of x left out of the stack: not every area has one value there",
         ]
     );

@@ -44,15 +44,15 @@ plot · w · case { … } against educ
   layer   mark     data    marks   settings
       1   points   w      18,201   size 4.5, alpha 1
 ---
-note: 211 rows with NA in educ or case { … } dropped (line 2)
+note: 211 rows with NA in case { … } dropped (line 2)
 note: 211 rows with NA in case { … } or wage dropped (line 3)
 warning[W0208]: 6,451 rows matched no arm of the `case` and are NA (line 4)
   = help: add a last arm for the rest, `_ => value`
-note: 6,451 rows with NA in educ or case { … } dropped (line 4)
+note: 6,451 rows with NA in case { … } dropped (line 4)
 warning[W0208]: 12,556 rows matched no arm of the `case` and are NA (line 5)
   = help: add a last arm for the rest, `_ => value`
-note: 12,624 rows with NA in educ or case { … } dropped (line 5)
+note: 12,624 rows with NA in case { … } dropped (line 5)
 warning[W0208]: 1,470 rows matched no arm of the `case` and are NA (line 5)
   = help: add a last arm for the rest, `_ => value`
-note: 1,482 rows with NA in educ or case { … } dropped (line 5)
-note: 211 rows with NA in educ or case { … } dropped (line 7)
+note: 1,482 rows with NA in case { … } dropped (line 5)
+note: 211 rows with NA in case { … } dropped (line 7)

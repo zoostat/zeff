@@ -38,7 +38,7 @@ Rows with `NA` in a tested variable are dropped and counted in a note.
 - paired: `true` selects the paired form, `wilcoxon_test(a, b, paired: true)`.
 - alternative: The alternative tested, which H1, the p-value and the interval follow: `less`
   means values tend to lie below `mu`, or the first group's values tend to be smaller.
-- level: Confidence level; the exact interval's actual coverage is at least the level asked for.
+- level: Confidence level. The exact interval reaches at least the level asked for, and is labelled with the level it reaches.
 - weights: Frequency weights, each row repeated that many times, ten million rows in all at
   most; analytic weights are refused, since ranks cannot be scaled, and sampling weights by the
   shared rule (Z0411).
@@ -63,7 +63,12 @@ is the median of the Walsh averages (xᵢ + xⱼ)/2 or of the pairwise differenc
 exact interval takes its bounds from those order statistics at the quantiles of the exact
 distribution, searched among them when there are ties; the approximate interval's bounds are the
 shifts at which the standardised statistic meets the normal quantile, as R's `wilcox.test`
-with `conf.int = TRUE` finds them. A one-sided alternative gives a one-sided interval. With
+with `conf.int = TRUE` finds them. A one-sided alternative gives a one-sided interval. An
+exact interval is read off a distribution that moves in steps, so it reaches the level its
+steps allow, and it is labelled with that level, as R labels it: `95.1% CI` for ten values
+asked for 95%. With very few values no interval with finite limits reaches the level asked
+for (four values reach at most 87.5% between two finite limits); the interval is then the
+whole line, or one that is open at one end, at 100%, and a note says so. With
 the approximation, which large samples use, the median is selected among the averages or the
 differences without their being stored, so the test's memory grows with the sample and not
 with its square; R's estimate there is the root of the standardised statistic, which lies
@@ -109,7 +114,7 @@ hollander2014, chapters 3 and 4
 t_test, kruskal_test, anova
 
 ## Examples
-// The signed-rank test of one variable: is the centre of x at 1?
+// The signed-rank test of one variable: is the centre of x at 1? The interval is exact, and its label gives the level it reaches, 96.1%, the nearest that nine values allow above the 95% asked for.
 > let d = frame(x = [1.83, 0.50, 1.62, 2.48, 1.68, 1.88, 1.55, 3.06, 1.30], y = [0.878, 0.647, 0.598, 2.05, 1.06, 1.29, 1.06, 3.14, 1.29])
 > d.wilcoxon_test(x, mu: 1)
 wilcoxon_test · signed rank · x
@@ -117,7 +122,7 @@ wilcoxon_test · signed rank · x
   H1: the distribution of x is not symmetric about 1; values tend to lie on one side of it
 
 N = 9
-pseudomedian = 1.725   95% CI [1.165, 2.370]
+pseudomedian = 1.725   96.1% CI [1.165, 2.370]
 V = 43.00   p = 0.012
 decision at α = 0.05: reject H0 (p = 0.012)
 exact p-value, no ties
@@ -129,7 +134,7 @@ wilcoxon_test · signed rank · paired · x and y
   H1: the paired differences x − y tend to lie above 0
 
 N = 9 pairs
-pseudomedian of differences (x − y) = 0.460   95% CI [0.175, Inf)
+pseudomedian of differences (x − y) = 0.460   95.1% CI [0.175, Inf)
 V = 40.00   p = 0.020
 decision at α = 0.05: reject H0 (p = 0.020)
 exact p-value, no ties
@@ -145,7 +150,7 @@ wilcoxon_test · rank sum · s by grp
   grp=1   10    1.415
   grp=2    5    0.900
 
-location shift (grp=1 − grp=2) = 0.305   95% CI [-0.150, 0.760]
+location shift (grp=1 − grp=2) = 0.305   96% CI [-0.150, 0.760]
 W = 35.00   p = 0.254
 decision at α = 0.05: fail to reject H0 (p = 0.254)
 exact p-value, no ties
@@ -165,7 +170,7 @@ W = 35.00   p = 0.221
 decision at α = 0.05: fail to reject H0 (p = 0.221)
 normal approximation
 
-// A 90% interval for the shift, the exact method named.
+// A 90% interval asked for the shift, the exact method named; the interval reaches 90.1%.
 > g.wilcoxon_test(s, group: grp, exact: true, correct: true, paired: false, alternative: two_sided, level: 0.9)
 wilcoxon_test · rank sum · s by grp
   H0: the distribution of s is the same in grp=1 and grp=2
@@ -175,7 +180,7 @@ wilcoxon_test · rank sum · s by grp
   grp=1   10    1.415
   grp=2    5    0.900
 
-location shift (grp=1 − grp=2) = 0.305   90% CI [-0.080, 0.720]
+location shift (grp=1 − grp=2) = 0.305   90.1% CI [-0.080, 0.720]
 W = 35.00   p = 0.254
 decision at α = 0.1: fail to reject H0 (p = 0.254)
 exact p-value, no ties

@@ -694,6 +694,13 @@ impl<'a> Lexer<'a> {
             }
             self.pos += text.len();
             match text {
+                // Inside a graph the arrow is an edge written backwards (open decision #338).
+                "<-" if self.stack.last().map(|o| o.kind) == Some(Bracket::Dag) => self
+                    .other_language(
+                        start,
+                        "an edge of a graph is not written backwards with `<-`",
+                        "write each edge from its cause, as in `b -> m`: `a -> m <- b` is the two edges `a -> m` and `b -> m`, or `[a, b] -> m`; `a <-> b` is an unobserved common cause",
+                    ),
                 "<-" => self.other_language(
                     start,
                     "`<-` is not used in Zeff",

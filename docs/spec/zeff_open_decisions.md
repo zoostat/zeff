@@ -6768,6 +6768,8 @@ Each is a wrong or misleading message, S3 in the testing handbook (section 3), d
 
 *Decided (5 December 2026).* The owner: "Yes, add the step". Every item as the table recommends, brought forward to step 48b of 0.10.0; the noncentral-t interval of Hedges' g stays with #93 and #288, and the exact test of a proportion with #99.
 
+*Done (10 December 2026, step 48b of 0.10.0).* Each item as recommended. The level printed is the one R 4.6.0 gives as `conf.level` for the same interval, to one decimal ("96.1% CI" for nine values asked for 95%), and the note is given where the interval lacks a finite limit; R 4.6.0 itself prints the level and no warning. The level reached is kept beside the level asked for, so `.ci(level: 0.95)` of such a test still answers, and the table of `.ci()` still names the level asked for: the owner's to change. The note on rows dropped was the same sentence in the plots, mended with it; `Inf` is refused in the same words by `anova`, `variance_test`, `reliability` and Pearson's `correlation`.
+
 ### 326. Seven faults in the messages and notes of `import`
 
 Each is an S3 fault in the testing handbook (section 3), except where a new warning is named.
@@ -6897,6 +6899,8 @@ Each is a printed layout, and so the owner's to decide (as #171).
 *Recommendation.* Each item as the table recommends, at the release it names. Deadline: 0.11.0.
 
 *Decided in part (5 December 2026).* The owner: "Yes, add the step". The second item, `report`'s notes in LaTeX, at step 48b of 0.10.0; the others stay open at the releases the table names.
+
+*Done in part (10 December 2026, step 48b of 0.10.0).* The notes of a table exported to LaTeX are sentences: the words "note:" and "warning[code]:" removed, names without backticks, a capital and a full stop. The same notes in Word and in Typst are as they were; they are for 0.11.0 with the rest of this entry, unless the owner wants them sooner.
 
 ### 336. Joining text columns row by row
 

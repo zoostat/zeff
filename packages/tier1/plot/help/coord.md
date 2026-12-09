@@ -179,7 +179,7 @@ plot · w · wage against industry
       1   boxplot   w         12   61 values beyond the whiskers
 
 coordinates: flipped, `x` up the side and `y` along the foot
-note: 26 rows with NA in industry or wage dropped (line 2)
+note: 26 rows with NA in wage dropped (line 2)
 
 // The names `x` and `y` stay with the variables: the line at 30 and the title are of `y`, the wage, though its axis now runs along the foot.
 > w.plot(x: industry, y: wage).boxplot().hline(at: 30).coord(flip).labels(y: "Hourly wage in 2019")
@@ -198,7 +198,7 @@ plot · w · wage against industry
       2   hline     w          1   at 30, width 0.5, style dashed
 
 coordinates: flipped, `x` up the side and `y` along the foot
-note: 26 rows with NA in industry or wage dropped (line 3)
+note: 26 rows with NA in wage dropped (line 3)
 
 // A unit of each axis equally long on the page: a rectangle 3 by 2 is drawn 3 by 2.
 > let s = frame(x = [0, 3, 3, 0, 0], y = [0, 0, 2, 2, 0])
@@ -268,4 +268,4 @@ plot · w · wage against industry
 
   layer   mark      data   marks   settings
       1   boxplot   w         12   61 values beyond the whiskers
-note: 26 rows with NA in industry or wage dropped (line 10)
+note: 26 rows with NA in wage dropped (line 10)

@@ -103,19 +103,25 @@ fn the_goodness_of_fit_counts_frequency_weights() {
     assert!(out.contains("Total         24       24.0     1\n"), "{out}");
 }
 
-/// Proportions that sum to 1 with one of them zero or negative are no distribution.
+/// Proportions that sum to 1 with one of them zero or negative are no distribution, and the
+/// message names the share at fault: until release 0.10.0 it said that shares summing to 1
+/// "sum to 1", and advised dividing by the total, which mends no share that is not positive.
 #[test]
 fn the_goodness_of_fit_refuses_a_share_that_is_not_positive() {
-    for p in ["[1.2, -0.2]", "[1.0, 0.0]"] {
+    for (p, said) in [
+        ("[1.2, -0.2]", "the one for `y` (the 2nd) is -0.2"),
+        ("[1.0, 0.0]", "the one for `y` (the 2nd) is 0"),
+    ] {
         let message = refused(&format!(
             "frame(a = [\"x\", \"y\"], w = [12, 7]).chi2_test(a, p: {p}, weights: w, weight_type: frequency)\n"
         ));
         assert!(
-            message.contains(
-                "error[Z0401]: `p:` of `chi2_test` must be positive proportions that sum to 1, but these sum to 1"
-            ),
+            message.contains(&format!(
+                "error[Z0401]: `p:` of `chi2_test` needs every proportion above 0, but {said}\n"
+            )),
             "{message}"
         );
+        assert!(!message.contains("divide each"), "{message}");
     }
 }
 

@@ -1,0 +1,224 @@
+---
+source: crates/zeff-engine/tests/review_messages.rs
+expression: all
+---
+==== signed_rank_of_four_equal_values
+frame(x = [3.25, 3.25, 3.25, 3.25]).wilcoxon_test(x, mu: 0)
+---- exit 0
+wilcoxon_test · signed rank · x
+  H0: the distribution of x is symmetric about 0
+  H1: the distribution of x is not symmetric about 0; values tend to lie on one side of it
+
+N = 4
+pseudomedian = 3.250   100% CI [3.250, Inf)
+V = 10.00   p = 0.125
+decision at α = 0.05: fail to reject H0 (p = 0.125)
+exact p-value, over the tied ranks
+---- said
+note: no interval with two finite limits reaches 95% with 4 values; the interval printed is the 100% one (line 1)
+
+==== signed_rank_of_four_equal_values_one_sided
+frame(x = [3.25, 3.25, 3.25, 3.25]).wilcoxon_test(x, mu: 0, alternative: greater)
+---- exit 0
+wilcoxon_test · signed rank · x
+  H0: the distribution of x is symmetric about 0
+  H1: values of x tend to lie above 0
+
+N = 4
+pseudomedian = 3.250   100% CI [3.250, Inf)
+V = 10.00   p = 0.062
+decision at α = 0.05: fail to reject H0 (p = 0.062)
+exact p-value, over the tied ranks
+---- said
+
+==== signed_rank_of_four_values
+frame(x = [1.1, 2.3, 0.7, 3.9]).wilcoxon_test(x, mu: 0)
+---- exit 0
+wilcoxon_test · signed rank · x
+  H0: the distribution of x is symmetric about 0
+  H1: the distribution of x is not symmetric about 0; values tend to lie on one side of it
+
+N = 4
+pseudomedian = 2.000   100% CI (-Inf, Inf)
+V = 10.00   p = 0.125
+decision at α = 0.05: fail to reject H0 (p = 0.125)
+exact p-value, no ties
+---- said
+note: no interval with two finite limits reaches 95% with 4 values; the interval printed is the 100% one (line 1)
+
+==== rank_sum_of_three_against_three
+frame(x = [1.0, 2, 4, 3, 5, 9], g = ["a", "a", "a", "b", "b", "b"]).wilcoxon_test(x, group: g)
+---- exit 0
+wilcoxon_test · rank sum · x by g
+  H0: the distribution of x is the same in a and b
+  H1: values of x in a tend to be larger or smaller than in b
+
+  group   N   median
+  a       3    2.000
+  b       3    5.000
+
+location shift (a − b) = -3.000   100% CI (-Inf, Inf)
+W = 1.00   p = 0.200
+decision at α = 0.05: fail to reject H0 (p = 0.200)
+exact p-value, no ties
+---- said
+note: no interval with two finite limits reaches 95% with 3 and 3 values; the interval printed is the 100% one (line 1)
+
+==== signed_rank_of_ten_values
+frame(x = [1.1, 2.3, 0.7, 3.9, -0.4, 2.8, 1.9, 4.2, 0.2, 3.1]).wilcoxon_test(x, mu: 0)
+---- exit 0
+wilcoxon_test · signed rank · x
+  H0: the distribution of x is symmetric about 0
+  H1: the distribution of x is not symmetric about 0; values tend to lie on one side of it
+
+N = 10
+pseudomedian = 1.950   95.1% CI [0.750, 3.100]
+V = 53.00   p = 0.006
+decision at α = 0.05: reject H0 (p = 0.006)
+exact p-value, no ties
+---- said
+
+==== proportion_with_an_exact_interval
+dataset(wages).proportion_test(union, p: 0.3, ci: exact)
+---- exit 0
+proportion_test · one-sample · union
+  H0: the population proportion of union equals 0.3            π = 0.3
+  H1: the population proportion of union differs from 0.3      π ≠ 0.3
+
+N = 18,412   successes = 5,856
+proportion (exact) = 0.318   95% CI [0.311, 0.325]
+z = 5.35   p < 0.001
+decision at α = 0.05: reject H0 (p < 0.001)
+p-value of the score test (z); only the interval is exact
+---- said
+
+==== proportion_with_the_score_interval
+dataset(wages).proportion_test(union, p: 0.3)
+---- exit 0
+proportion_test · one-sample · union
+  H0: the population proportion of union equals 0.3            π = 0.3
+  H1: the population proportion of union differs from 0.3      π ≠ 0.3
+
+N = 18,412   successes = 5,856
+proportion (Wilson) = 0.318   95% CI [0.311, 0.325]
+z = 5.35   p < 0.001
+decision at α = 0.05: reject H0 (p < 0.001)
+---- said
+
+==== rows_dropped_for_one_variable_of_two
+let w = dataset(wages).add(lwage = log(wage))
+w.t_test(lwage, group: female).statistic()
+w.anova(lwage, group: industry).statistic()
+w.reg(lwage ~ educ + female).n_obs()
+w.correlation([lwage, educ, hours], missing: listwise)
+---- exit 0
+19.3458
+31.6012
+18201
+correlation · w · pearson
+N = 18,167
+
+          lwage     educ    hours
+  lwage   1.000    0.279    0.025
+  educ    0.279    1.000   -0.005
+  hours   0.025   -0.005    1.000
+---- said
+note: 211 rows with NA in lwage dropped (line 2)
+note: 211 rows with NA in lwage dropped (line 3)
+
+==== rows_dropped_for_both_variables
+frame(y = [1.0, NA, 3, 4, 5, 7], g = ["a", "a", NA, "b", "b", "b"]).t_test(y, group: g).statistic()
+---- exit 1
+---- said
+note: 2 rows with NA in y or g dropped (line 1)
+error[Z0401]: `t_test` needs at least two values of y in a, but there is one
+ --> scripts/main.zeff:1:76
+  |
+1 | frame(y = [1.0, NA, 3, 4, 5, 7], g = ["a", "a", NA, "b", "b", "b"]).t_test(y, group: g).statistic()
+  |                                                                            ^ too few values
+  |
+  = help: a mean needs values to vary around; check the rows kept and the `NA`s dropped
+
+==== t_test_of_an_infinite_value
+frame(x = [1.0, Inf, 3.0, 2.0]).t_test(x, mu: 0)
+---- exit 1
+---- said
+error[Z0223]: `x` holds an infinite value in row 2
+ --> scripts/main.zeff:1:40
+  |
+1 | frame(x = [1.0, Inf, 3.0, 2.0]).t_test(x, mu: 0)
+  |                                        ^ a variable with Inf
+  |
+  = help: an infinite value cannot be computed with; `where(x != Inf && x != -Inf)` drops the rows, or recode them
+
+==== t_test_of_two_groups_with_an_infinite_value
+frame(x = [1.0, 2, -Inf, 3.0, 2.0, 5], g = [0, 0, 0, 1, 1, 1]).t_test(x, group: g)
+---- exit 1
+---- said
+error[Z0223]: `x` holds an infinite value in row 3
+ --> scripts/main.zeff:1:71
+  |
+1 | frame(x = [1.0, 2, -Inf, 3.0, 2.0, 5], g = [0, 0, 0, 1, 1, 1]).t_test(x, group: g)
+  |                                                                       ^ a variable with Inf
+  |
+  = help: an infinite value cannot be computed with; `where(x != Inf && x != -Inf)` drops the rows, or recode them
+
+==== anova_of_an_infinite_value
+frame(x = [1.0, 2, Inf, 3.0, 2.0, 5], g = [0, 0, 0, 1, 1, 1]).anova(x, group: g)
+---- exit 1
+---- said
+error[Z0223]: `x` holds an infinite value in row 3
+ --> scripts/main.zeff:1:69
+  |
+1 | frame(x = [1.0, 2, Inf, 3.0, 2.0, 5], g = [0, 0, 0, 1, 1, 1]).anova(x, group: g)
+  |                                                                     ^ a variable with Inf
+  |
+  = help: an infinite value cannot be computed with; `where(x != Inf && x != -Inf)` drops the rows, or recode them
+
+==== reg_of_an_infinite_value
+frame(x = [1.0, Inf, 3.0, 2.0], y = [1.0, 2.0, 3.0, 4.0]).reg(x ~ y)
+---- exit 1
+---- said
+error[Z0223]: `x` holds an infinite value in row 2
+ --> scripts/main.zeff:1:59
+  |
+1 | frame(x = [1.0, Inf, 3.0, 2.0], y = [1.0, 2.0, 3.0, 4.0]).reg(x ~ y)
+  |                                                           ^^^ a model variable with Inf
+  |
+  = help: a model cannot use an infinite value; `where(x != Inf && x != -Inf)` drops the rows, or recode them
+
+==== chi2_test_with_a_share_of_nought
+frame(g = ["a", "b", "c", "d", "a", "b"]).chi2_test(g, p: [1 / 3, 1 / 3, 1 / 3, 0])
+---- exit 1
+---- said
+error[Z0401]: `p:` of `chi2_test` needs every proportion above 0, but the one for `d` (the 4th) is 0
+ --> scripts/main.zeff:1:59
+  |
+1 | frame(g = ["a", "b", "c", "d", "a", "b"]).chi2_test(g, p: [1 / 3, 1 / 3, 1 / 3, 0])
+  |                                                           ^^^^^^^^^^^^^^^^^^^^^^^^ a share that is not positive
+  |
+  = help: give every value a share above 0; a value expected in no row is left out of the test, its rows dropped with `where` first
+
+==== chi2_test_with_a_negative_share
+frame(g = ["a", "b", "c", "d", "a", "b"]).chi2_test(g, p: [0.5, 0.4, 0.2, -0.1])
+---- exit 1
+---- said
+error[Z0401]: `p:` of `chi2_test` needs every proportion above 0, but the one for `d` (the 4th) is -0.1
+ --> scripts/main.zeff:1:59
+  |
+1 | frame(g = ["a", "b", "c", "d", "a", "b"]).chi2_test(g, p: [0.5, 0.4, 0.2, -0.1])
+  |                                                           ^^^^^^^^^^^^^^^^^^^^^ a share that is not positive
+  |
+  = help: give every value a share above 0; a value expected in no row is left out of the test, its rows dropped with `where` first
+
+==== chi2_test_with_shares_that_do_not_sum_to_one
+frame(g = ["a", "b", "c", "d", "a", "b"]).chi2_test(g, p: [0.5, 0.4, 0.2, 0.1])
+---- exit 1
+---- said
+error[Z0401]: `p:` of `chi2_test` must be positive proportions that sum to 1, but these sum to 1.2
+ --> scripts/main.zeff:1:59
+  |
+1 | frame(g = ["a", "b", "c", "d", "a", "b"]).chi2_test(g, p: [0.5, 0.4, 0.2, 0.1])
+  |                                                           ^^^^^^^^^^^^^^^^^^^^ not a distribution
+  |
+  = help: divide each by their total, or write them as shares such as `p: [0.5, 0.3, 0.2]`

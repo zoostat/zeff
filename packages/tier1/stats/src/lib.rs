@@ -326,6 +326,12 @@ pub fn correlation(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail>
     // rank correlations read the order of the values alone and take any size.
     if method == Method::Pearson {
         for (name, values) in series.names.iter().zip(&series.values) {
+            let infinite: Vec<usize> = (0..values.len())
+                .filter(|&row| values[row].is_some_and(f64::is_infinite))
+                .collect();
+            if !infinite.is_empty() {
+                return Err(testing::holds_infinity(ctx, name, &infinite, 1));
+            }
             if values
                 .iter()
                 .flatten()
@@ -481,6 +487,10 @@ pub fn functions() -> Vec<Function> {
                     ),
                     DiagnosticDecl::new("Z0101", "a variable the frame does not have"),
                     DiagnosticDecl::new(
+                        "Z0223",
+                        "an infinite value in a tested variable, with its rows",
+                    ),
+                    DiagnosticDecl::new(
                         "Z0401",
                         "a variable that is not numeric; arguments of two forms mixed, or a second variable without paired: true; fewer than two values, or values that do not vary; level: outside (0, 1)",
                     ),
@@ -621,6 +631,9 @@ pub fn functions() -> Vec<Function> {
                     DiagnosticDecl::note(
                         "rows with NA in a tested variable dropped, with the count; under `weights:`, rows with NA in the weight counted with them and rows with zero weight left out, with the count",
                     ),
+                    DiagnosticDecl::note(
+                        "an exact interval that cannot reach the level asked for with so few values: no interval with finite limits reaches it, and the interval printed is the 100% one",
+                    ),
                     DiagnosticDecl::new("Z0101", "a variable the frame does not have"),
                     DiagnosticDecl::new(
                         "Z0401",
@@ -687,6 +700,10 @@ pub fn functions() -> Vec<Function> {
                         "rows with NA in the variable or the groups dropped, with the count",
                     ),
                     DiagnosticDecl::new("Z0101", "a variable the frame does not have"),
+                    DiagnosticDecl::new(
+                        "Z0223",
+                        "an infinite value in the variable, with its rows",
+                    ),
                     DiagnosticDecl::new(
                         "Z0401",
                         "a variable that is not numeric; group: missing, or with fewer than two groups among the rows kept; method: f with more than two groups; a group of one value, or with no spread, under method: f or bartlett; no variation within any group under method: levene",
@@ -870,6 +887,7 @@ pub fn functions() -> Vec<Function> {
                         "rows with NA in the variable or the groups dropped, with the count; under `weights:`, rows with NA in the weight counted with them and rows with zero weight left out, with the count; with a formula, rows with NA in a model variable or a zero weight, a column determined by the others, a term left without degrees of freedom, and a model without a category; under effect: omega, omega_f or epsilon, an estimate that is negative because F is below 1",
                     ),
                     DiagnosticDecl::new("Z0101", "a variable the frame does not have"),
+                    DiagnosticDecl::new("Z0223", "an infinite value in the outcome, with its rows"),
                     DiagnosticDecl::new(
                         "Z0401",
                         "a variable that is not numeric; group: missing, or with fewer than two groups among the rows kept; under Welch's test a group of one value or without variation; under equal_var: true no degrees of freedom within the groups or a pooled variance of zero; type: with a variable, or group: or equal_var: with a formula; type: not 1, 2 or 3; a formula without an outcome, without an intercept or without a term; a category of one level; an outcome that does not vary; type: 3 with a column determined by the others (a combination of levels with no observations)",
@@ -983,6 +1001,10 @@ pub fn functions() -> Vec<Function> {
                 returns: "Table",
                 diagnostics: vec![
                     DiagnosticDecl::new("Z0101", "a variable the frame does not have"),
+                    DiagnosticDecl::new(
+                        "Z0223",
+                        "an infinite value in a variable under `method: pearson`, with its rows",
+                    ),
                     DiagnosticDecl::new(
                         "Z0401",
                         "a variable that is not numeric, or fewer than two variables",

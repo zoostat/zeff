@@ -212,7 +212,7 @@ fn a_fill_by_categories_and_the_rows_that_are_not_drawn() {
     let (_, scene) = with_layer(&plot, tile());
     let layer = &scene.panels[0].layers[0];
     assert_eq!(layer.rows, [1, 2, 4]);
-    assert_eq!(scene.notes, ["1 row with NA in a or b dropped"]);
+    assert_eq!(scene.notes, ["1 row with NA in a dropped"]);
     let fill = scene.scale("fill").unwrap();
     assert_eq!(fill.labels, ["high", "low", "NA"]);
     assert_eq!(layer.fill, Paint::Scaled(vec![2.0, 3.0, 1.0]));
@@ -228,7 +228,7 @@ fn a_fill_by_categories_and_the_rows_that_are_not_drawn() {
     let edge = zeff_validation::check("tile", zeff_validation::STORED, "edge cases");
     edge.edge(
         "a row with `NA` for its place",
-        "not drawn, with the note: 1 row with NA in a or b dropped",
+        "not drawn, with the note: 1 row with NA in a dropped",
     );
     edge.edge(
         "a row with `NA` for the category of its fill",
@@ -246,10 +246,10 @@ fn a_fill_by_categories_and_the_rows_that_are_not_drawn() {
     );
     let (_, scene) = with_layer(&plot, tile());
     assert_eq!(scene.panels[0].layers[0].rows, [1, 2]);
-    assert_eq!(scene.notes, ["2 rows with NA in a, b or v dropped"]);
+    assert_eq!(scene.notes, ["2 rows with NA in a or v dropped"]);
     edge.edge(
         "a row with `NA` for the number of its fill",
-        "not drawn, and counted in the note: 2 rows with NA in a, b or v dropped",
+        "not drawn, and counted in the note: 2 rows with NA in a or v dropped",
     );
 }
 

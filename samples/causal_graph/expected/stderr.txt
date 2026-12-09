@@ -5,4 +5,4 @@ warning[W0510]: tenure lies on the path training → tenure → productivity (li
 warning[W0511]: no sufficient adjustment set exists: ability is latent and confounds training and productivity (line 42)
   = help: consider an instrument for training, or a front-door design
 note: 214 rows with NA in eng1, eng2, eng3, eng4, eng5 or eng6 dropped (line 60)
-note: 23 rows with NA in recommend_before or recommend_after dropped (line 61)
+note: 23 rows with NA in recommend_after dropped (line 61)

@@ -18,6 +18,7 @@ N = 18,412   successes = 5,856
 proportion (exact) = 0.318   95% CI [0.312, 1.000]
 z = 5.34   p < 0.001
 decision at α = 0.05: reject H0 (p < 0.001)
+p-value of the score test (z); only the interval is exact
 proportion_test · two-sample · union by female
   H0: the population proportions of union are equal in male and female        π(male) − π(female) = 0
   H1: the population proportions of union differ between male and female      π(male) − π(female) ≠ 0
@@ -118,6 +119,7 @@ N = 10   successes = 7
 proportion (exact) = 0.700   95% CI [0.348, 0.933]
 z = 1.26   p = 0.206
 decision at α = 0.05: fail to reject H0 (p = 0.206)
+p-value of the score test (z); only the interval is exact
 proportion_test · one-sample · heads
   H0: the population proportion of heads equals 0.5            π = 0.5
   H1: the population proportion of heads is less than 0.5      π < 0.5

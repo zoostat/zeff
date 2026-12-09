@@ -39,7 +39,7 @@ fn run(script: &str) -> Outcome {
 fn without_format_notes(stderr: &str) -> String {
     stderr
         .lines()
-        .filter(|l| !l.contains(" read as CSV: "))
+        .filter(|l| !(l.contains(" read as ") && l.contains(", types guessed; ")))
         .map(|l| format!("{l}\n"))
         .collect()
 }
@@ -204,7 +204,7 @@ fn import_with_every_option_of_this_release() {
         "let d = import(\"data/odd.csv\", delim: \";\", skip: 1, na_values: [-99], types: {Sold: Date(\"%d/%m/%Y\"), flag: Bool}, names: snake)\nd\nd.mean(id)\n",
     );
     assert_eq!(outcome.exit_code, 1, "{}", outcome.output.stderr);
-    assert!(outcome.output.stderr.contains("error[Z0606]: row 3 of `data/odd.csv` has a value that is not true or false in a Bool column"), "{}", outcome.output.stderr);
+    assert!(outcome.output.stderr.contains("error[Z0606]: data row 1 (line 3) of `data/odd.csv` has a value that is not true or false in a Bool column"), "{}", outcome.output.stderr);
     // Without the wrong declaration the file reads, and import's notes print under its statement.
     let outcome = run_with(
         &[("data/odd.csv", csv)],
@@ -228,7 +228,7 @@ fn import_with_every_option_of_this_release() {
         outcome
             .output
             .stderr
-            .starts_with("note: data/odd.csv read as CSV: 3 rows × 4 variables"),
+            .starts_with("note: data/odd.csv read as text delimited by `;`: 3 rows × 4 variables"),
         "the format note comes first:\n{}",
         outcome.output.stderr
     );
@@ -286,7 +286,7 @@ fn the_file_errors_of_import_point_at_the_call() {
     assert!(
         bad.output
             .stderr
-            .starts_with("error[Z0606]: row 1,002 of `data/long.csv` has text in a numeric column"),
+            .starts_with("error[Z0606]: data row 1,001 (line 1,002) of `data/long.csv` has text in a numeric column"),
         "{}",
         bad.output.stderr
     );

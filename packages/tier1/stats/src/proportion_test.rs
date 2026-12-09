@@ -483,6 +483,7 @@ fn one_sample(
         )],
         table: None,
         estimate: Some(Estimate {
+            reached: None,
             std_error: None,
             label: format!("proportion ({})", interval_name(o.interval)),
             value: c.proportion(),
@@ -498,7 +499,13 @@ fn one_sample(
         effect: None,
         level: o.level,
         alpha: Some(o.alpha),
-        after: Vec::new(),
+        // With the exact interval the p-value is still the score test's, and the table says
+        // so (open decision #325): the exact test of a proportion is #99's.
+        after: if o.interval == Interval::Exact {
+            vec!["p-value of the score test (z); only the interval is exact".to_string()]
+        } else {
+            Vec::new()
+        },
         notes: Vec::new(),
         n: n as usize,
         dropped,
@@ -664,6 +671,7 @@ fn two_groups(
             rules: Vec::new(),
         }),
         estimate: Some(Estimate {
+            reached: None,
             std_error: None,
             label: format!(
                 "difference ({g1} − {g2}, {})",

@@ -495,6 +495,7 @@ pub fn fisher_test(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail>
         (
             result.p,
             Some(Estimate {
+                reached: None,
                 std_error: None,
                 label: "odds ratio (conditional MLE)".to_string(),
                 value: result.estimate,

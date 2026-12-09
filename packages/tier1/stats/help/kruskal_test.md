@@ -106,7 +106,7 @@ kruskal_test · wage by industry
 H(11) = 29.95   p = 0.002
 decision at α = 0.05: reject H0 (p = 0.002)
 chi-squared approximation over 12 groups, ranks averaged over ties and the tie correction applied
-note: 26 rows with NA in wage or industry dropped (line 3)
+note: 26 rows with NA in wage dropped (line 3)
 
 // Data given as counts: each row is a score with the number of people who gave it.
 > let scores = frame(score = [1, 2, 3, 4, 5, 1, 2, 3, 4, 5], arm = ["a", "a", "a", "a", "a", "b", "b", "b", "b", "b"], count = [3, 8, 14, 9, 4, 6, 11, 12, 5, 2])

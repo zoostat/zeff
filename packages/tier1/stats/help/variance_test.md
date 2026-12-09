@@ -114,7 +114,7 @@ variance_test · wage by union
 F(1, 1,490) = 0.01   p = 0.909
 decision at α = 0.05: fail to reject H0 (p = 0.909)
 Levene's test over 2 groups, distances taken from each group's median (Brown–Forsythe)
-note: 26 rows with NA in wage or union dropped (line 2)
+note: 26 rows with NA in wage dropped (line 2)
 
 // Centred on the mean, as Levene first wrote it.
 > w.variance_test(wage, group: union, center: mean)
@@ -129,7 +129,7 @@ variance_test · wage by union
 F(1, 1,490) = 0.04   p = 0.836
 decision at α = 0.05: fail to reject H0 (p = 0.836)
 Levene's test over 2 groups, distances taken from each group's mean
-note: 26 rows with NA in wage or union dropped (line 3)
+note: 26 rows with NA in wage dropped (line 3)
 
 // Bartlett's test over the twelve industries.
 > w.variance_test(wage, group: industry, method: bartlett)
@@ -154,7 +154,7 @@ variance_test · wage by industry
 K2(11) = 22.73   p = 0.019
 decision at α = 0.05: reject H0 (p = 0.019)
 Bartlett's test over 12 groups, chi-squared approximation; it assumes normal data and is sensitive to departures from it
-note: 26 rows with NA in wage or industry dropped (line 4)
+note: 26 rows with NA in wage dropped (line 4)
 
 // The ratio of two variances, with its 95% interval.
 > w.variance_test(wage, group: female, method: f)
@@ -170,11 +170,11 @@ ratio of variances (male / female) = 1.256   95% CI [1.087, 1.450]
 F(776, 714) = 1.26   p = 0.002
 decision at α = 0.05: reject H0 (p = 0.002)
 F test of the ratio of two variances, two-sided; it assumes normal data and is sensitive to departures from it
-note: 26 rows with NA in wage or female dropped (line 5)
+note: 26 rows with NA in wage dropped (line 5)
 
 // Keep the result under a name to read its parts.
 > let t = w.variance_test(wage, group: female, method: f)
-note: 26 rows with NA in wage or female dropped (line 6)
+note: 26 rows with NA in wage dropped (line 6)
 
 // The statistic as a number.
 > t.statistic()

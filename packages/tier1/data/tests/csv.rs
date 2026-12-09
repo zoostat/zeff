@@ -303,11 +303,12 @@ fn skip_drops_lines_before_the_header_and_rows_keep_their_file_numbers() {
     assert_eq!(
         e,
         CsvError::FieldCount {
-            row: 5,
+            row: 2,
+            line: 5,
             found: 3,
             expected: 2
         },
-        "row 5 of the file, as an editor counts"
+        "the second row of data, on line 5 of the file as an editor counts"
     );
     // Skipping more lines than the file has leaves nothing.
     assert_eq!(
@@ -592,7 +593,8 @@ fn a_declared_type_that_a_value_does_not_fit_is_z0606_at_once() {
     assert_eq!(
         e,
         CsvError::DoesNotFit {
-            row: 3,
+            row: 2,
+            line: 3,
             column: "n".into(),
             value: "x".into(),
             ty: ColumnType::Int,
@@ -652,7 +654,8 @@ fn a_value_after_the_first_thousand_rows_that_does_not_fit_is_z0606() {
     assert_eq!(
         e,
         CsvError::DoesNotFit {
-            row: 1002,
+            row: 1001,
+            line: 1002,
             column: "hours".into(),
             value: "varies".into(),
             ty: ColumnType::Float,
@@ -682,7 +685,8 @@ fn the_specification_example_of_z0606_is_reproduced() {
         .trim_start()
         .to_string();
     let e = CsvError::DoesNotFit {
-        row: 14_207,
+        row: 14_206,
+        line: 14_207,
         column: "hours".into(),
         value: "varies".into(),
         ty: ColumnType::Float,
@@ -736,7 +740,9 @@ fn a_guessed_int_is_widened_by_a_later_decimal() {
     let notes: Vec<&str> = got.messages.iter().map(|m| m.message.as_str()).collect();
     assert_eq!(
         notes,
-        ["n read as Float: its first 1,000 rows hold whole numbers, and row 1,002 holds 3.5"]
+        [
+            "n read as Float: its first 1,000 rows hold whole numbers, and data row 1,001 (line 1,002) holds 3.5"
+        ]
     );
 
     // An exponent and an infinity are Floats too; `NaN` is read as missing, with its note.
@@ -752,7 +758,7 @@ fn a_guessed_int_is_widened_by_a_later_decimal() {
         assert!(
             got.messages[0]
                 .message
-                .ends_with(&format!("row 1,002 holds {value}")),
+                .ends_with(&format!("data row 1,001 (line 1,002) holds {value}")),
             "{}",
             got.messages[0].message
         );
@@ -768,7 +774,8 @@ fn a_guessed_int_is_widened_by_a_later_decimal() {
     assert_eq!(
         e,
         CsvError::DoesNotFit {
-            row: 1003,
+            row: 1002,
+            line: 1003,
             column: "n".into(),
             value: "varies".into(),
             ty: ColumnType::Int,
@@ -781,7 +788,8 @@ fn a_guessed_int_is_widened_by_a_later_decimal() {
     assert!(matches!(
         e,
         CsvError::DoesNotFit {
-            row: 1002,
+            row: 1001,
+            line: 1002,
             ty: ColumnType::Int,
             declared: false,
             ..
@@ -830,7 +838,8 @@ fn the_other_shapes_of_z0606() {
     assert_eq!(
         e,
         CsvError::DoesNotFit {
-            row: 1002,
+            row: 1001,
+            line: 1002,
             column: "n".into(),
             value: "3.5".into(),
             ty: ColumnType::Int,
@@ -851,7 +860,8 @@ fn the_other_shapes_of_z0606() {
     assert_eq!(
         e,
         CsvError::DoesNotFit {
-            row: 1002,
+            row: 1001,
+            line: 1002,
             column: "flag".into(),
             value: "maybe".into(),
             ty: ColumnType::Bool,
@@ -867,7 +877,8 @@ fn the_other_shapes_of_z0606() {
     assert_eq!(
         e,
         CsvError::DoesNotFit {
-            row: 1002,
+            row: 1001,
+            line: 1002,
             column: "sold".into(),
             value: "16/10/2026".into(),
             ty: ColumnType::Date,
@@ -958,25 +969,25 @@ fn the_boundaries_say_their_code_and_their_reason() {
             "a row with a field too few",
             b"a,b,c\n1,2\n",
             "Z0607",
-            "row 2 of `data/f.csv` has 2 fields, but the header has 3",
+            "data row 1 (line 2) of `data/f.csv` has 2 fields, but the header has 3",
         ),
         (
             "a quote that is never closed",
             b"a,b\n1,\"two\n3,4\n",
             "Z0607",
-            "row 2 of `data/f.csv` opens a quote that is never closed",
+            "line 2 of `data/f.csv` opens a quote that is never closed",
         ),
         (
             "bytes that are not UTF-8, in the third row",
             b"a,b\n1,x\n2,\xff\xfe\n",
             "Z0608",
-            "row 3 of `data/f.csv` is not valid UTF-8",
+            "line 3 of `data/f.csv` is not valid UTF-8",
         ),
         (
             "text after the first 1,000 rows of a column guessed numeric",
             late_text.as_bytes(),
             "Z0606",
-            "row 1,002 of `data/f.csv` has text in a numeric column",
+            "data row 1,001 (line 1,002) of `data/f.csv` has text in a numeric column",
         ),
     ];
     for (case, bytes, code, phrase) in cases {
@@ -999,7 +1010,7 @@ fn the_boundaries_say_their_code_and_their_reason() {
     .unwrap_err();
     let shown = render(&e, "data/f.csv");
     assert!(
-        shown.starts_with("error[Z0608]: row 3 of `data/f.csv` cannot be decoded as Shift_JIS"),
+        shown.starts_with("error[Z0608]: line 3 of `data/f.csv` cannot be decoded as Shift_JIS"),
         "{shown}"
     );
     edge(
@@ -1053,7 +1064,8 @@ fn a_row_with_the_wrong_number_of_fields_is_z0607() {
     assert_eq!(
         error("a,b,c\n1,2\n"),
         CsvError::FieldCount {
-            row: 2,
+            row: 1,
+            line: 2,
             found: 2,
             expected: 3
         }
@@ -1061,7 +1073,8 @@ fn a_row_with_the_wrong_number_of_fields_is_z0607() {
     assert_eq!(
         error("a,b\n1,2\n3,4,5\n"),
         CsvError::FieldCount {
-            row: 3,
+            row: 2,
+            line: 3,
             found: 3,
             expected: 2
         }
@@ -1070,14 +1083,16 @@ fn a_row_with_the_wrong_number_of_fields_is_z0607() {
     assert_eq!(
         error("a,b\n\"x\ny\nz\",1\n3\n"),
         CsvError::FieldCount {
-            row: 5,
+            row: 2,
+            line: 5,
             found: 1,
             expected: 2
         }
     );
     let text = render(
         &CsvError::FieldCount {
-            row: 14_207,
+            row: 14_206,
+            line: 14_207,
             found: 3,
             expected: 4,
         },
@@ -1085,7 +1100,7 @@ fn a_row_with_the_wrong_number_of_fields_is_z0607() {
     );
     assert!(
         text.starts_with(
-            "error[Z0607]: row 14,207 of `data/wages.csv` has 3 fields, but the header has 4"
+            "error[Z0607]: data row 14,206 (line 14,207) of `data/wages.csv` has 3 fields, but the header has 4"
         ),
         "{text}"
     );
@@ -1095,10 +1110,10 @@ fn a_row_with_the_wrong_number_of_fields_is_z0607() {
 fn an_unclosed_quote_is_z0607_naming_its_row() {
     assert_eq!(
         error("a,b\n1,\"two\n3,4\n"),
-        CsvError::UnclosedQuote { row: 2 }
+        CsvError::UnclosedQuote { line: 2 }
     );
     assert!(
-        render(&CsvError::UnclosedQuote { row: 2 }, "d.csv")
+        render(&CsvError::UnclosedQuote { line: 2 }, "d.csv")
             .contains("opens a quote that is never closed")
     );
 }
@@ -1110,24 +1125,24 @@ fn a_file_that_is_not_utf8_is_z0608_naming_its_row() {
     bytes.extend_from_slice(b"\n");
     assert_eq!(
         read_csv(&bytes, &CsvOptions::default()).unwrap_err(),
-        CsvError::NotUtf8 { row: 3 }
+        CsvError::NotUtf8 { line: 3 }
     );
     let mut header = vec![0xC3, 0x28];
     header.extend_from_slice(b",b\n1,2\n");
     assert_eq!(
         read_csv(&header, &CsvOptions::default()).unwrap_err(),
-        CsvError::NotUtf8 { row: 1 }
+        CsvError::NotUtf8 { line: 1 }
     );
-    let text = render(&CsvError::NotUtf8 { row: 3 }, "data/x.csv");
+    let text = render(&CsvError::NotUtf8 { line: 3 }, "data/x.csv");
     assert!(
-        text.starts_with("error[Z0608]: row 3 of `data/x.csv` is not valid UTF-8"),
+        text.starts_with("error[Z0608]: line 3 of `data/x.csv` is not valid UTF-8"),
         "{text}"
     );
     // Latin-1 text is the usual case.
     let latin1 = b"name\nM\xfcller\n";
     assert_eq!(
         read_csv(latin1, &CsvOptions::default()).unwrap_err(),
-        CsvError::NotUtf8 { row: 2 }
+        CsvError::NotUtf8 { line: 2 }
     );
 }
 
@@ -1177,7 +1192,8 @@ fn the_schema_is_the_names_and_types_without_the_data() {
     assert_eq!(
         csv_schema(b"a,b,c\n1,2\n", &CsvOptions::default()).unwrap_err(),
         CsvError::FieldCount {
-            row: 2,
+            row: 1,
+            line: 2,
             found: 2,
             expected: 3
         }
@@ -1189,7 +1205,7 @@ fn the_schema_is_the_names_and_types_without_the_data() {
 #[test]
 fn messages() {
     let cases: Vec<(&str, CsvError)> = vec![
-        ("not_utf8", CsvError::NotUtf8 { row: 3 }),
+        ("not_utf8", CsvError::NotUtf8 { line: 3 }),
         ("no_header", CsvError::NoHeader),
         ("empty_name", CsvError::EmptyName { position: 2 }),
         (
@@ -1217,16 +1233,18 @@ fn messages() {
         (
             "field_count",
             CsvError::FieldCount {
-                row: 14_207,
+                row: 14_206,
+                line: 14_207,
                 found: 3,
                 expected: 4,
             },
         ),
-        ("unclosed_quote", CsvError::UnclosedQuote { row: 2 }),
+        ("unclosed_quote", CsvError::UnclosedQuote { line: 2 }),
         (
             "does_not_fit_text",
             CsvError::DoesNotFit {
-                row: 1002,
+                row: 1001,
+                line: 1002,
                 column: "hours".into(),
                 value: "varies".into(),
                 ty: ColumnType::Float,
@@ -1236,7 +1254,8 @@ fn messages() {
         (
             "does_not_fit_decimal",
             CsvError::DoesNotFit {
-                row: 1002,
+                row: 1001,
+                line: 1002,
                 column: "n".into(),
                 value: "3.5".into(),
                 ty: ColumnType::Int,
@@ -1246,7 +1265,8 @@ fn messages() {
         (
             "does_not_fit_bool",
             CsvError::DoesNotFit {
-                row: 1002,
+                row: 1001,
+                line: 1002,
                 column: "flag".into(),
                 value: "maybe".into(),
                 ty: ColumnType::Bool,
@@ -1256,7 +1276,8 @@ fn messages() {
         (
             "does_not_fit_date",
             CsvError::DoesNotFit {
-                row: 1002,
+                row: 1001,
+                line: 1002,
                 column: "sold".into(),
                 value: "16/10/2026".into(),
                 ty: ColumnType::Date,
@@ -1266,7 +1287,8 @@ fn messages() {
         (
             "does_not_fit_declared",
             CsvError::DoesNotFit {
-                row: 3,
+                row: 2,
+                line: 3,
                 column: "Gross Sales".into(),
                 value: "x".into(),
                 ty: ColumnType::Int,
@@ -1350,14 +1372,15 @@ fn another_quote_character_or_none() {
     assert!(matches!(
         error("a,b\n\"x,1\n2,\"y\"\n"),
         CsvError::FieldCount {
-            row: 2,
+            row: 1,
+            line: 2,
             found: 1,
             expected: 2
         }
     ));
     assert!(matches!(
         error("a,b\n\"x,1\n"),
-        CsvError::UnclosedQuote { row: 2 }
+        CsvError::UnclosedQuote { line: 2 }
     ));
 }
 
@@ -1464,7 +1487,7 @@ fn an_encoding_decodes_the_file_and_an_undecodable_byte_is_z0608() {
     // Without the option, the same bytes are not UTF-8.
     assert!(matches!(
         zeff_data::csv::read_csv(bytes, &CsvOptions::default()),
-        Err(CsvError::NotUtf8 { row: 2 })
+        Err(CsvError::NotUtf8 { line: 2 })
     ));
     // UTF-16 with its byte-order mark, as Excel exports Unicode text.
     let mut utf16: Vec<u8> = vec![0xFF, 0xFE];
@@ -1490,27 +1513,27 @@ fn an_encoding_decodes_the_file_and_an_undecodable_byte_is_z0608() {
         },
     );
     match bad {
-        Err(CsvError::Undecodable { row, encoding }) => {
-            assert_eq!(row, 3);
+        Err(CsvError::Undecodable { line, encoding }) => {
+            assert_eq!(line, 3);
             assert_eq!(encoding, "Shift_JIS");
         }
         other => panic!("{other:?}"),
     }
     let shown = render(
         &CsvError::Undecodable {
-            row: 3,
+            line: 3,
             encoding: "ISO-8859-15".to_string(),
         },
         "data/f.csv",
     );
     assert!(
-        shown.starts_with("error[Z0608]: row 3 of `data/f.csv` cannot be decoded as ISO-8859-15"),
+        shown.starts_with("error[Z0608]: line 3 of `data/f.csv` cannot be decoded as ISO-8859-15"),
         "{shown}"
     );
     insta::assert_snapshot!("undecodable_byte", shown);
     insta::assert_snapshot!(
         "not_utf8_suggests_encoding",
-        render(&CsvError::NotUtf8 { row: 2 }, "data/f.csv")
+        render(&CsvError::NotUtf8 { line: 2 }, "data/f.csv")
     );
 }
 

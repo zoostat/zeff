@@ -630,10 +630,7 @@ fn an_empty_cell_warns_and_na_rows_are_dropped() {
         stderr.contains("warning[W0211]: 6 of 6 expected counts are below 5"),
         "{stderr}"
     );
-    assert!(
-        stderr.contains("1 row with NA in a or b dropped"),
-        "{stderr}"
-    );
+    assert!(stderr.contains("1 row with NA in a dropped"), "{stderr}");
     assert!(stdout.contains("chi2(2) = 0.83   p = 0.659"), "{stdout}");
     zeff_validation::check("chi2_test", REFERENCE, "edge cases").edge(
         "an empty cell and a row with NA in a 3 × 2 table of five rows",

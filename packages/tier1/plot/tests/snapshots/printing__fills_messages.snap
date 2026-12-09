@@ -102,7 +102,7 @@ error[Z0101]: no variable `hii` in `d`
   = help: did you mean `hi`? If you meant a category level, write it in quotes: `"hi"`
 
 == another_kind_of_fill
-note: 1 row with NA in t or v dropped (line 2)
+note: 1 row with NA in v dropped (line 2)
 note: 1 break in an area where v is NA (line 2)
 error[Z0401]: the plot shows `g` as categories for `fill`, but `t`, which `ribbon` maps to `fill`, is an Int without value labels, which is shown on a continuous scale
  --> scripts/main.zeff:2:68

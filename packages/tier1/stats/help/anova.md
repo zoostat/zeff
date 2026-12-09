@@ -275,12 +275,12 @@ F(11, 3,489.4) = 31.60   p < 0.001
 eta squared = 0.019
 decision at α = 0.05: reject H0 (p < 0.001)
 Welch's F over 12 groups, the variances not assumed equal; eta squared = SS between / SS total
-note: 211 rows with NA in lwage or industry dropped (line 5)
+note: 211 rows with NA in lwage dropped (line 5)
 
 // The effect size of that test as a number.
 > wages.anova(lwage, group: industry).effect_size()
 0.0185603
-note: 211 rows with NA in lwage or industry dropped (line 6)
+note: 211 rows with NA in lwage dropped (line 6)
 
 // A factorial analysis from a formula: two factors and their interaction, type 2.
 > let trial = frame(gain = [4.1, 5.3, 4.8, 6.9, 7.4, 6.1, 5.2, 4.4, 8.3, 9.1, 7.7, 5.9, 6.4, 7.0, 9.8, 10.4], dose = ["low", "low", "low", "high", "high", "low", "low", "low", "high", "high", "high", "low", "low", "high", "high", "high"], diet = ["a", "a", "a", "a", "a", "b", "b", "b", "b", "b", "b", "c", "c", "c", "c", "c"], age = [31, 45, 38, 52, 29, 41, 36, 48, 33, 27, 44, 39, 50, 35, 30, 42]).add(dose = category(dose), diet = category(diet))
@@ -387,7 +387,7 @@ note: the classical F of the same sums of squares is 0.560, below 1, so omega sq
 // Epsilon squared, as a number.
 > wages.anova(lwage, group: industry, effect: epsilon).effect_size()
 0.0179668
-note: 211 rows with NA in lwage or industry dropped (line 14)
+note: 211 rows with NA in lwage dropped (line 14)
 
 // The partial omega squared of each term of a formula.
 > trial.anova(gain ~ dose * diet, effect: omega)

@@ -494,6 +494,7 @@ pub fn on_frame(
                     p_value: p_used,
                     effect: None,
                     estimate: Some(Estimate {
+                        reached: None,
                         label: "partial correlation".to_string(),
                         value: result.r,
                         ci: Some((result.lower, result.upper)),

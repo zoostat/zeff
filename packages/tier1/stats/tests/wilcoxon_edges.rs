@@ -70,7 +70,7 @@ fn fifty_values_in_either_group_take_the_approximation() {
 }
 
 /// Tied ranks: the exact test over them gives W = 13.5, p-value = 0.03373097 and the interval
-/// −4 to 0; the approximation with its correction for ties gives p-value = 0.03175896 and the
+/// −4 to 0, which reaches 97.2 per cent (R's `conf.level`, 0.9724805) and is labelled so; the approximation with its correction for ties gives p-value = 0.03175896 and the
 /// same interval to R's solver tolerance (−3.99995 to −0.00003).
 #[test]
 fn tied_ranks_have_their_intervals_by_both_methods() {
@@ -83,7 +83,7 @@ fn tied_ranks_have_their_intervals_by_both_methods() {
         two_groups(&x, &y)
     ));
     assert!(exact.contains("W = 13.50   p = 0.034\n"), "{exact}");
-    assert!(exact.contains("95% CI [-4.000, 0.000]\n"), "{exact}");
+    assert!(exact.contains("97.2% CI [-4.000, 0.000]\n"), "{exact}");
     assert!(
         exact.contains("exact p-value, over the tied ranks\n"),
         "{exact}"
@@ -106,7 +106,8 @@ fn tied_ranks_have_their_intervals_by_both_methods() {
 /// moves with the smallest change in a tail: ten values against twelve, and twelve against
 /// eight. R gives, for the first pair, −1.4 to −0.4 by the exact test over the tied ranks,
 /// −1.5 to −0.4 by the approximation, and −1.1 upward at 80 per cent for `alternative =
-/// "greater"`; for the second pair by the approximation, −0.5 to −0.1.
+/// "greater"`; for the second pair by the approximation, −0.5 to −0.1. The exact intervals
+/// are labelled with the levels they reach, R's `conf.level`: 0.9523928 and 0.8481333.
 #[test]
 fn the_ends_of_an_interval_over_tied_ranks_are_those_of_r() {
     let (x, y) = (
@@ -115,7 +116,7 @@ fn the_ends_of_an_interval_over_tied_ranks_are_those_of_r() {
     );
     let frame = two_groups(&x, &y);
     let exact = printed(&format!("{frame}.wilcoxon_test(v, group: g)\n"));
-    assert!(exact.contains("95% CI [-1.400, -0.400]\n"), "{exact}");
+    assert!(exact.contains("95.2% CI [-1.400, -0.400]\n"), "{exact}");
     assert!(exact.contains("W = 16.50   p = 0.003\n"), "{exact}");
     let approximate = printed(&format!(
         "{frame}.wilcoxon_test(v, group: g, exact: false)\n"
@@ -131,7 +132,7 @@ fn the_ends_of_an_interval_over_tied_ranks_are_those_of_r() {
     let greater = printed(&format!(
         "{frame}.wilcoxon_test(v, group: g, alternative: greater, level: 0.8)\n"
     ));
-    assert!(greater.contains("80% CI [-1.100, Inf)\n"), "{greater}");
+    assert!(greater.contains("84.8% CI [-1.100, Inf)\n"), "{greater}");
     let (x, y) = (
         [0.7, 0.7, 0.2, 0.8, 0.6, 0.7, 0.4, 0.6, 0.8, 0.6, 0.7, 0.0],
         [0.7, 0.9, 1.2, 0.7, 1.2, 1.1, 0.5, 1.0],
@@ -159,7 +160,8 @@ fn a_bool_outcome_is_zero_and_one_and_the_rows_are_those_of_both_groups() {
 /// The signed-rank form with a difference of zero and with tied ranks, where the statistic
 /// lies on either side of its centre. `wilcox.test(x, conf.int = TRUE)` in R 4.6.0: V = 25,
 /// p-value = 0.34375, interval −2 to 5; V = 9.5, p-value = 0.1289063, interval −4 to 1; V =
-/// 10, p-value = 0.1796875, interval −5.5 to 1.5.
+/// 10, p-value = 0.1796875, interval −5.5 to 1.5. Each interval is labelled with the level it
+/// reaches, R's `conf.level`: 0.9570313, 0.9667969 and 0.9609375.
 #[test]
 fn the_signed_rank_test_with_a_zero_and_with_ties_on_either_side_of_its_centre() {
     for (values, v, p, ci, method) in [
@@ -167,27 +169,27 @@ fn the_signed_rank_test_with_a_zero_and_with_ties_on_either_side_of_its_centre()
             "0.0, 1.0, -2.0, 3.0, 4.0, 5.0, -6.0, 7.0",
             "25.00",
             "0.344",
-            "[-2.000, 5.000]",
+            "95.7% CI [-2.000, 5.000]",
             "exact p-value, 1 difference of 0 set aside",
         ),
         (
             "-1.0, -2.0, -2.0, -3.0, -4.0, -4.0, 5.0, -6.0, 1.0",
             "9.50",
             "0.129",
-            "[-4.000, 1.000]",
+            "96.7% CI [-4.000, 1.000]",
             "exact p-value, over the tied ranks",
         ),
         (
             "0.0, -1.0, 2.0, -3.0, -4.0, -5.0, 6.0, -7.0, -8.0",
             "10.00",
             "0.180",
-            "[-5.500, 1.500]",
+            "96.1% CI [-5.500, 1.500]",
             "exact p-value, 1 difference of 0 set aside",
         ),
     ] {
         let out = printed(&format!("frame(x = [{values}]).wilcoxon_test(x, mu: 0)\n"));
         assert!(out.contains(&format!("V = {v}   p = {p}\n")), "{out}");
-        assert!(out.contains(&format!("95% CI {ci}\n")), "{out}");
+        assert!(out.contains(&format!("{ci}\n")), "{out}");
         assert!(out.contains(&format!("{method}\n")), "{out}");
     }
 }
@@ -197,7 +199,10 @@ fn the_signed_rank_test_with_a_zero_and_with_ties_on_either_side_of_its_centre()
 /// samples (an end that is not reached is infinite), and the approximation where the level
 /// asked for cannot be reached and R doubles the error rate until it can. Thirteen cases,
 /// each as `wilcox.test(x, conf.int = TRUE, ...)` gives it in R 4.6.0; under the
-/// approximation R's ends are those of its solver, within 1e-4 of the ones here.
+/// approximation R's ends are those of its solver, within 1e-4 of the ones here. An exact
+/// interval is labelled with the level it reaches, R's `conf.level` (release 0.10.0, step
+/// 48b): 0.90625 where 0.9 was asked, 0.96875 where 0.9375 was, and the whole of it, 1, for
+/// the six tied values at 0.95 and for three values, where one end is not reached.
 #[test]
 fn the_signed_rank_interval_at_exact_levels_in_small_samples_and_past_the_level() {
     for (values, options, interval, statistic) in [
@@ -210,7 +215,7 @@ fn the_signed_rank_interval_at_exact_levels_in_small_samples_and_past_the_level(
         (
             "-2.5, 2.0, 1.5, 0.5, -2.5, 1.0",
             ", level: 0.9",
-            "90% CI [-1.000, 1.500]",
+            "90.6% CI [-1.000, 1.500]",
             "V = 10.00   p = 0.938",
         ),
         (
@@ -222,13 +227,13 @@ fn the_signed_rank_interval_at_exact_levels_in_small_samples_and_past_the_level(
         (
             "-2.5, 2.0, 1.5, 0.5, -2.5, 1.0",
             "",
-            "95% CI [-2.500, 2.000]",
+            "100% CI [-2.500, 2.000]",
             "V = 10.00   p = 0.938",
         ),
         (
             "-2.5, 2.0, 1.5, 0.5, -2.5, 1.0",
             ", level: 0.9375",
-            "93.75% CI [-2.500, 1.750]",
+            "96.9% CI [-2.500, 1.750]",
             "V = 10.00   p = 0.938",
         ),
         (
@@ -246,7 +251,7 @@ fn the_signed_rank_interval_at_exact_levels_in_small_samples_and_past_the_level(
         (
             "1.0, 1.0, 2.0",
             "",
-            "95% CI [1.000, Inf)",
+            "100% CI [1.000, Inf)",
             "V = 6.00   p = 0.250",
         ),
         (
@@ -258,7 +263,7 @@ fn the_signed_rank_interval_at_exact_levels_in_small_samples_and_past_the_level(
         (
             "0.0, 1.0, 2.0",
             "",
-            "95% CI [0.000, Inf)",
+            "100% CI [0.000, Inf)",
             "V = 5.00   p = 0.500",
         ),
         (
@@ -307,21 +312,40 @@ fn an_exact_interval_at_a_level_the_sample_cannot_reach_is_the_whole_line() {
         (", alternative: less", "V = 6.00   p = 1.000"),
     ];
     for (alternative, statistic) in cases {
-        let out = printed(&format!(
+        let script = format!(
             "frame(y = [1.5, 2.5, 4.0]).wilcoxon_test(y, mu: 0{alternative}, level: 0.99)\n"
-        ));
+        );
+        let out = printed(&script);
+        let said = run(&script).output.stderr.clone();
         assert!(
-            out.contains("pseudomedian = 2.625   99% CI (-Inf, Inf)\n"),
+            out.contains("pseudomedian = 2.625   100% CI (-Inf, Inf)\n"),
             "{out}"
+        );
+        // The interval is labelled with what it reaches, and a note says why (open decision
+        // #325): R 4.6.0 gives `conf.level` 1 for each.
+        let limits = if alternative.is_empty() {
+            "two finite limits"
+        } else {
+            "a finite limit"
+        };
+        assert!(
+            said.contains(&format!(
+                "note: no interval with {limits} reaches 99% with 3 values; the interval printed is the 100% one"
+            )),
+            "{said}"
         );
         assert!(out.contains(statistic), "{out}");
     }
-    let out = printed(
-        "frame(y = [1.5, 2.5, 4.0, 0.7, 3.1, 2.2], g = [1, 1, 1, 2, 2, 2]).wilcoxon_test(y, group: g, level: 0.99)\n",
+    let script = "frame(y = [1.5, 2.5, 4.0, 0.7, 3.1, 2.2], g = [1, 1, 1, 2, 2, 2]).wilcoxon_test(y, group: g, level: 0.99)\n";
+    let out = printed(script);
+    let said = run(script).output.stderr.clone();
+    assert!(
+        out.contains("location shift (g=1 \u{2212} g=2) = 0.800   100% CI (-Inf, Inf)\n"),
+        "{out}"
     );
     assert!(
-        out.contains("location shift (g=1 \u{2212} g=2) = 0.800   99% CI (-Inf, Inf)\n"),
-        "{out}"
+        said.contains("note: no interval with two finite limits reaches 99% with 3 and 3 values; the interval printed is the 100% one"),
+        "{said}"
     );
     assert!(out.contains("W = 6.00   p = 0.700"), "{out}");
 }

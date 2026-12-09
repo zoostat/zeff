@@ -40,7 +40,7 @@ Z02xx  Types and values
     Z0220  a failed value used outside a list
     Z0221  an operator applied to types it does not take
     Z0222  a mapping key, or a record field, written twice
-    Z0223  an infinite value in a model variable
+    Z0223  an infinite value in a model variable or a tested variable
     Z0224  a negative weight
     Z0225  a function's result does not match its declared type
     Z0226  a comparison with the literal NA

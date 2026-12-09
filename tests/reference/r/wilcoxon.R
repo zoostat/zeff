@@ -8,6 +8,11 @@
 # estimates and exact intervals are held to a relative 1e-12; the approximate intervals are the
 # roots uniroot() finds to tol = 1e-4 and are held to 2e-4. Run with
 # `Rscript tests/reference/r/wilcoxon.R`.
+#
+# `reached` is the level R gives the interval in its `conf.level` (release 0.10.0, step 48b;
+# open decision #325): for an exact interval the level its order statistics reach, 95.1% for
+# ten values asked for 95% and 100% where no interval at the level asked exists, as for four
+# equal values or three values against three; for the approximation the level asked.
 source(file.path(dirname(sub("^--file=", "", commandArgs(FALSE)[grepl("^--file=", commandArgs(FALSE))])), "common.R"))
 options(warn = -1)
 
@@ -18,7 +23,7 @@ one <- function(x, mu = 0, exact = NULL, alternative = "two.sided", level = 0.95
   list(x = as.list(num(x)), mu = num(mu), exact = isTRUE(exact) || (is.null(exact) && length(x) < 50),
        alternative = alternative, level = num(level), correct = correct,
        statistic = num(unname(t$statistic)), p_value = num(t$p.value), estimate = num(unname(t$estimate)),
-       ci = as.list(num(as.vector(t$conf.int))))
+       ci = as.list(num(as.vector(t$conf.int))), reached = num(attr(t$conf.int, "conf.level")))
 }
 two <- function(x, y, mu = 0, exact = NULL, alternative = "two.sided", level = 0.95, correct = TRUE) {
   t <- wilcox.test(x, y, mu = mu, exact = exact, alternative = alternative, conf.int = TRUE, conf.level = level, correct = correct)
@@ -26,7 +31,7 @@ two <- function(x, y, mu = 0, exact = NULL, alternative = "two.sided", level = 0
        exact = isTRUE(exact) || (is.null(exact) && length(x) < 50 && length(y) < 50),
        alternative = alternative, level = num(level), correct = correct,
        statistic = num(unname(t$statistic)), p_value = num(t$p.value), estimate = num(unname(t$estimate)),
-       ci = as.list(num(as.vector(t$conf.int))))
+       ci = as.list(num(as.vector(t$conf.int))), reached = num(attr(t$conf.int, "conf.level")))
 }
 
 signed <- list()
@@ -52,7 +57,12 @@ ties <- list(
   two(c(1, 2, 2, 3, 3, 3, 8, 9), c(2, 3, 3, 4, 5, 5, 6)),
   two(c(1, 2, 2, 3, 3, 3, 8, 9), c(2, 3, 3, 4, 5, 5, 6), alternative = "greater"),
   two(c(1, 2, 2, 3, 3, 3, 8, 9), c(2, 3, 3, 4, 5, 5, 6), exact = FALSE, level = 0.9),
-  two(rep(1:6, c(2, 3, 4, 5, 4, 3)), rep(2:8, c(1, 2, 2, 3, 3, 2, 1)), mu = 1))
+  two(rep(1:6, c(2, 3, 4, 5, 4, 3)), rep(2:8, c(1, 2, 2, 3, 3, 2, 1)), mu = 1),
+  one(c(3.25, 3.25, 3.25, 3.25)), one(c(3.25, 3.25, 3.25, 3.25), alternative = "greater"),
+  one(c(3.25, 3.25, 3.25, 3.25), alternative = "less"), one(c(1.1, 2.3, 0.7, 3.9)),
+  one(c(1.1, 2.3, 0.7, 3.9, -0.4, 2.8, 1.9, 4.2, 0.2, 3.1)),
+  one(c(1.5, 2.5, 2.5, 0.5, 3.5, 4.5, -1.5, 6, 7), alternative = "less", level = 0.99),
+  two(c(1, 2, 4), c(3, 5, 9)), two(c(1, 2, 2), c(2, 5, 9), alternative = "greater"))
 xa <- c(1.83, 0.50, 1.62, 2.48, 1.68, 1.88, 1.55, 3.06, 1.30); ya <- c(0.878, 0.647, 0.598, 2.05, 1.06, 1.29, 1.06, 3.14, 1.29)
 paired <- list(a = as.list(num(xa)), b = as.list(num(ya)),
                cases = list(one(xa - ya, alternative = "greater"), one(xa - ya), one(xa - ya, exact = FALSE, level = 0.99)))

@@ -29,6 +29,7 @@ pub fn functions() -> Vec<Function> {
             diagnostics: vec![
                 DiagnosticDecl::note("rows with NA in an item dropped, with the count"),
                 DiagnosticDecl::new("Z0101", "a variable the frame does not have"),
+                DiagnosticDecl::new("Z0223", "an infinite value in an item, with its rows"),
                 DiagnosticDecl::new(
                     "Z0401",
                     "fewer than two items, an item written twice, or an item that is not a number or a Bool; an item of `reverse:` that is not among the items; fewer than two rows with every item; a sum of the items that does not vary; an item that does not vary under standardize: true; a level outside 0 and 1",

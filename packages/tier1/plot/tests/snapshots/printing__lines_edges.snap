@@ -12,7 +12,7 @@ plot · gap · v against t
   layer   mark    data   marks   settings
       1   lines   gap        4   width 1, 2 lines
 ---
-note: 2 rows with NA in t or v dropped (line 2)
+note: 2 rows with NA in v dropped (line 2)
 note: 2 breaks in the lines where v is NA (line 2)
 note: 1 row with no neighbour to be joined to draws no line (line 2)
 
@@ -26,7 +26,7 @@ plot · gap · v against t
   layer   mark    data   marks   settings
       1   lines   gap        2   width 1, group by g, 1 line
 ---
-note: 2 rows with NA in t or v dropped (line 2)
+note: 2 rows with NA in v dropped (line 2)
 note: 2 breaks in the lines where v is NA (line 2)
 note: 3 rows with no neighbour to be joined to draw no line (line 2)
 
@@ -150,8 +150,8 @@ plot · gap · v against t
       1   points   gap        5   size 4.5, alpha 1
       2   lines    late       0   width 1, 0 lines
 ---
-note: 2 rows with NA in t or v dropped (line 3)
-note: 1 row with NA in t or v dropped (line 3)
+note: 2 rows with NA in v dropped (line 3)
+note: 1 row with NA in v dropped (line 3)
 note: 1 break in a line where v is NA (line 3)
 note: 3 rows with no neighbour to be joined to draw no line (line 3)
 
@@ -169,7 +169,7 @@ plot · gap · v against t
       1   lines   gap        4   width 1, 2 lines
       2   lines   gap        4   color black, width 2, 2 lines
 ---
-note: 2 rows with NA in t or v dropped (line 2)
+note: 2 rows with NA in v dropped (line 2)
 note: 2 breaks in the lines where v is NA (line 2)
 note: 1 row with no neighbour to be joined to draws no line (line 2)
 
@@ -190,6 +190,6 @@ no layer draws `shape`
   layer   mark    data   marks   settings
       1   lines   gap        4   width 1, 2 lines
 ---
-note: 2 rows with NA in t or v dropped (line 2)
+note: 2 rows with NA in v dropped (line 2)
 note: 2 breaks in the lines where v is NA (line 2)
 note: 1 row with no neighbour to be joined to draws no line (line 2)

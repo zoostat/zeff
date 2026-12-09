@@ -218,7 +218,7 @@ fn a_script_starts_a_plot_of_the_wages_and_is_told_what_it_cannot_map() {
         "{stdout}"
     );
     assert!(
-        stderr.contains("note: 211 rows with NA in educ or wage dropped"),
+        stderr.contains("note: 211 rows with NA in wage dropped"),
         "{stderr}"
     );
     zeff_validation::check(

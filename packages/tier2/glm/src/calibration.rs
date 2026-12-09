@@ -293,6 +293,7 @@ pub fn calibration(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail>
             p_value: f64::NAN,
             effect: None,
             estimate: Some(Estimate {
+                reached: None,
                 std_error: None,
                 label: "observed less expected".to_string(),
                 value: g.ones - g.expected,

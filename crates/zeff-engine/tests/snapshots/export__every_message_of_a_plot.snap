@@ -3,7 +3,7 @@ source: crates/zeff-engine/tests/export.rs
 expression: text
 ---
 == a_table_format
-note: 6 rows with NA in educ or wage dropped (line 2)
+note: 6 rows with NA in wage dropped (line 2)
 error[Z0716]: `wage.docx`: `.docx` is the format of a table, and this is a plot
  --> scripts/main.zeff:3:10
   |
@@ -13,7 +13,7 @@ error[Z0716]: `wage.docx`: `.docx` is the format of a table, and this is a plot
   = help: a plot is written as `.pdf` or `.svg`, drawn with lines and sharp at any size, as `.png`, in dots at 300 to the inch, or as `.typ`, its drawing placed in a Typst document: `output/wage.pdf`
 
 == a_table_format_in_capitals
-note: 6 rows with NA in educ or wage dropped (line 2)
+note: 6 rows with NA in wage dropped (line 2)
 error[Z0716]: `wage.TEX`: `.tex` is the format of a table, and this is a plot
  --> scripts/main.zeff:3:10
   |
@@ -23,7 +23,7 @@ error[Z0716]: `wage.TEX`: `.tex` is the format of a table, and this is a plot
   = help: a plot is written as `.pdf` or `.svg`, drawn with lines and sharp at any size, as `.png`, in dots at 300 to the inch, or as `.typ`, its drawing placed in a Typst document: `output/wage.pdf`
 
 == unknown_extension
-note: 6 rows with NA in educ or wage dropped (line 2)
+note: 6 rows with NA in wage dropped (line 2)
 error[Z0716]: `wage.jpeg` has an extension Zeff does not write
  --> scripts/main.zeff:3:10
   |
@@ -33,7 +33,7 @@ error[Z0716]: `wage.jpeg` has an extension Zeff does not write
   = help: a plot is written as `.pdf` or `.svg`, drawn with lines and sharp at any size, as `.png`, in dots at 300 to the inch, or as `.typ`, its drawing placed in a Typst document: `output/wage.pdf`
 
 == no_extension
-note: 6 rows with NA in educ or wage dropped (line 2)
+note: 6 rows with NA in wage dropped (line 2)
 error[Z0716]: `output/wage` has no extension, so no format is chosen
  --> scripts/main.zeff:3:10
   |
@@ -43,7 +43,7 @@ error[Z0716]: `output/wage` has no extension, so no format is chosen
   = help: a plot is written as `.pdf` or `.svg`, drawn with lines and sharp at any size, as `.png`, in dots at 300 to the inch, or as `.typ`, its drawing placed in a Typst document: `output/wage.pdf`
 
 == dot_only
-note: 6 rows with NA in educ or wage dropped (line 2)
+note: 6 rows with NA in wage dropped (line 2)
 error[Z0716]: `.svg` has no name before its extension
  --> scripts/main.zeff:3:10
   |
@@ -87,7 +87,7 @@ error[Z0401]: `size` of `export` must be a one_column | two_column | slide or Li
   = help: usage: `x.export(path, size: one_column | two_column | slide | List<Float>, notes: Bool = false)`
 
 == one_length
-note: 6 rows with NA in educ or wage dropped (line 2)
+note: 6 rows with NA in wage dropped (line 2)
 error[Z0401]: `size:` of `export` is one of one_column, two_column and slide, or a width and a height in millimetres, but this is a list of 1 item
  --> scripts/main.zeff:3:28
   |
@@ -97,7 +97,7 @@ error[Z0401]: `size:` of `export` is one of one_column, two_column and slide, or
   = help: write `size: two_column`, or `size: [120, 80]` for 120 mm by 80 mm
 
 == three_lengths
-note: 6 rows with NA in educ or wage dropped (line 2)
+note: 6 rows with NA in wage dropped (line 2)
 error[Z0401]: `size:` of `export` is one of one_column, two_column and slide, or a width and a height in millimetres, but this is a list of 3 items
  --> scripts/main.zeff:3:28
   |
@@ -116,7 +116,7 @@ error[Z0401]: `size` of `export` must be a one_column | two_column | slide or Li
   = help: usage: `x.export(path, size: one_column | two_column | slide | List<Float>, notes: Bool = false)`
 
 == no_width
-note: 6 rows with NA in educ or wage dropped (line 2)
+note: 6 rows with NA in wage dropped (line 2)
 error[Z0401]: the size of a figure is a width and a height above 0, in millimetres
  --> scripts/main.zeff:3:28
   |
@@ -126,7 +126,7 @@ error[Z0401]: the size of a figure is a width and a height above 0, in millimetr
   = help: write `size: [89, 66]` for 89 mm by 66 mm, or one of `one_column`, `two_column` and `slide`
 
 == a_negative_height
-note: 6 rows with NA in educ or wage dropped (line 2)
+note: 6 rows with NA in wage dropped (line 2)
 error[Z0401]: the size of a figure is a width and a height above 0, in millimetres
  --> scripts/main.zeff:3:28
   |
@@ -136,7 +136,7 @@ error[Z0401]: the size of a figure is a width and a height above 0, in millimetr
   = help: write `size: [89, 66]` for 89 mm by 66 mm, or one of `one_column`, `two_column` and `slide`
 
 == too_small
-note: 6 rows with NA in educ or wage dropped (line 2)
+note: 6 rows with NA in wage dropped (line 2)
 error[Z0401]: a page of 30 by 20 mm is too small for this plot: its labels, never set below 8 points, leave 0 by 0 mm for the panel
  --> scripts/main.zeff:3:28
   |
@@ -146,7 +146,7 @@ error[Z0401]: a page of 30 by 20 mm is too small for this plot: its labels, neve
   = help: a panel needs 12.7 mm each way; give a larger `size:`, as `one_column` (89 by 66 mm) or `two_column` (183 by 110 mm), or shorten the labels
 
 == too_small_for_a_pdf_too
-note: 6 rows with NA in educ or wage dropped (line 2)
+note: 6 rows with NA in wage dropped (line 2)
 error[Z0401]: a page of 30 by 20 mm is too small for this plot: its labels, never set below 8 points, leave 0 by 0 mm for the panel
  --> scripts/main.zeff:3:28
   |
@@ -156,7 +156,7 @@ error[Z0401]: a page of 30 by 20 mm is too small for this plot: its labels, neve
   = help: a panel needs 12.7 mm each way; give a larger `size:`, as `one_column` (89 by 66 mm) or `two_column` (183 by 110 mm), or shorten the labels
 
 == too_small_for_a_png_too
-note: 6 rows with NA in educ or wage dropped (line 2)
+note: 6 rows with NA in wage dropped (line 2)
 error[Z0401]: a page of 30 by 20 mm is too small for this plot: its labels, never set below 8 points, leave 0 by 0 mm for the panel
  --> scripts/main.zeff:3:28
   |
@@ -166,7 +166,7 @@ error[Z0401]: a page of 30 by 20 mm is too small for this plot: its labels, neve
   = help: a panel needs 12.7 mm each way; give a larger `size:`, as `one_column` (89 by 66 mm) or `two_column` (183 by 110 mm), or shorten the labels
 
 == too_large_for_a_pdf
-note: 6 rows with NA in educ or wage dropped (line 2)
+note: 6 rows with NA in wage dropped (line 2)
 error[Z0401]: a page of 5081 by 100 mm is larger than a page of a PDF may be: 5080 mm each way at most
  --> scripts/main.zeff:3:28
   |
@@ -176,7 +176,7 @@ error[Z0401]: a page of 5081 by 100 mm is larger than a page of a PDF may be: 50
   = help: give a smaller `size:`, or write the figure as `.svg`, which has no largest page
 
 == too_many_dots_for_a_png
-note: 6 rows with NA in educ or wage dropped (line 2)
+note: 6 rows with NA in wage dropped (line 2)
 error[Z0401]: a page of 600 by 500 mm is 7086 by 5905 dots at 300 to the inch, and a PNG holds 40 million at most
  --> scripts/main.zeff:3:28
   |
@@ -186,7 +186,7 @@ error[Z0401]: a page of 600 by 500 mm is 7086 by 5905 dots at 300 to the inch, a
   = help: give a smaller `size:`, or write the figure as `.pdf` or `.svg`, which are drawn with lines and have no dots
 
 == no_size_for_a_png
-note: 6 rows with NA in educ or wage dropped (line 2)
+note: 6 rows with NA in wage dropped (line 2)
 error[Z0401]: the size of a figure is a width and a height above 0, in millimetres
  --> scripts/main.zeff:3:28
   |
@@ -196,7 +196,7 @@ error[Z0401]: the size of a figure is a width and a height above 0, in millimetr
   = help: write `size: [89, 66]` for 89 mm by 66 mm, or one of `one_column`, `two_column` and `slide`
 
 == too_low_for_the_notes
-note: 6 rows with NA in educ or wage dropped (line 2)
+note: 6 rows with NA in wage dropped (line 2)
 error[Z0401]: a page of 60 by 26 mm is too small for this plot: its labels, never set below 8 points, leave 21.7 by 2.9 mm for the panel
  --> scripts/main.zeff:3:28
   |
@@ -215,7 +215,7 @@ error[Z0401]: `notes` of `export` must be a Bool, but this is an Int
   = help: usage: `x.export(path, size: one_column | two_column | slide | List<Float>, notes: Bool = false)`
 
 == outside_the_project
-note: 6 rows with NA in educ or wage dropped (line 2)
+note: 6 rows with NA in wage dropped (line 2)
 error[Z0707]: cannot write `../wage.svg`: it is outside the project
  --> scripts/main.zeff:3:10
   |
@@ -225,7 +225,7 @@ error[Z0707]: cannot write `../wage.svg`: it is outside the project
   = help: write under the project, as in `output/wage.svg`
 
 == missing_folder
-note: 6 rows with NA in educ or wage dropped (line 2)
+note: 6 rows with NA in wage dropped (line 2)
 error[Z0707]: cannot write `figures/wage.svg`: the folder `figures/` does not exist; `output/` is created as needed, another folder you create first
  --> scripts/main.zeff:3:10
   |
@@ -253,7 +253,7 @@ error[Z0401]: `notes:` belongs to the export of a plot, and this is a Table
   = help: leave `notes:` out; the notes of a table are the lines under it, and they are always written
 
 == a_figure_format_for_a_table
-note: 6 rows with NA in educ or wage dropped (line 2)
+note: 6 rows with NA in wage dropped (line 2)
 error[Z0716]: `w.svg`: `.svg` is the format of a figure, and this is not a plot
  --> scripts/main.zeff:3:21
   |
@@ -263,7 +263,7 @@ error[Z0716]: `w.svg`: `.svg` is the format of a figure, and this is not a plot
   = help: a table is written as `.docx` (Word), `.tex` (LaTeX) or `.typ` (Typst): `output/w.docx`
 
 == a_figure_format_for_a_result
-note: 6 rows with NA in educ or wage dropped (line 2)
+note: 6 rows with NA in wage dropped (line 2)
 error[Z0716]: `m.pdf`: `.pdf` is the format of a figure, and this is not a plot
  --> scripts/main.zeff:3:27
   |

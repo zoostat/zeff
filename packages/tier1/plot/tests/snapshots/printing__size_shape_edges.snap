@@ -65,8 +65,8 @@ plot · d · b against a
 ---
 warning[W0204]: division by zero gave Inf (line 1)
   = help: test the divisor first, as in `b != 0 && a / b > 1`; on a frame, `where(b != 0)`
-note: 1 row with NA in a, b or z dropped (line 3)
-note: 1 row with an infinite value in a, b or z dropped (line 3)
+note: 1 row with NA in z dropped (line 3)
+note: 1 row with an infinite value in z dropped (line 3)
 note: 1 row with n below 0 dropped: `size` shows amounts of 0 or more (line 6)
 note: 2 rows with n of 0 are drawn with no size (line 6)
 
@@ -207,7 +207,7 @@ warning[W0101]: `n` hides the function `data::n`
 warning[W0204]: division by zero gave Inf (line 1)
   = help: test the divisor first, as in `b != 0 && a / b > 1`; on a frame, `where(b != 0)`
 note: no row kept: the result is empty (line 2)
-note: 1 row with NA in a, b or z dropped (line 6)
+note: 1 row with NA in z dropped (line 6)
 
 let d = frame(a = [1, 2, 3, 4], b = [1.0, 2.0, 3.0, 4.0], g = ["b", NA, "a", "b"], t = [true, false, NA, true], z = [0.5, NA, 1 / 0, 2.5], k = [3, 3, 3, 3], n = [0, -1, 2, 0])
 let c = d.add(c = category(g))
@@ -373,8 +373,8 @@ no layer draws `size`: every layer sets a `size:` of its own
 warning[W0204]: division by zero gave Inf (line 1)
   = help: test the divisor first, as in `b != 0 && a / b > 1`; on a frame, `where(b != 0)`
 note: 1 row with z of 0 is drawn with no size (line 3)
-note: 1 row with NA in a, b or z dropped (line 4)
-note: 1 row with an infinite value in a, b or z dropped (line 4)
+note: 1 row with NA in z dropped (line 4)
+note: 1 row with an infinite value in z dropped (line 4)
 note: 1 row with z of 0 is drawn with no size (line 4)
 
 let d = frame(a = [1, 2, 3, 4], b = [1.0, 2.0, 3.0, 4.0], g = ["b", NA, "a", "b"], t = [true, false, NA, true], z = [0.5, NA, 1 / 0, 2.5], k = [3, 3, 3, 3], n = [0, -1, 2, 0])
@@ -475,10 +475,10 @@ no layer yet: a mark such as `.points()` adds one
 ---
 warning[W0204]: division by zero gave Inf (line 1)
   = help: test the divisor first, as in `b != 0 && a / b > 1`; on a frame, `where(b != 0)`
-note: 1 row with NA in a, b or z dropped (line 3)
-note: 1 row with an infinite value in a, b or z dropped (line 3)
-note: 1 row with NA in a, b or z dropped (line 6)
-note: 1 row with an infinite value in a, b or z dropped (line 6)
+note: 1 row with NA in z dropped (line 3)
+note: 1 row with an infinite value in z dropped (line 3)
+note: 1 row with NA in z dropped (line 6)
+note: 1 row with an infinite value in z dropped (line 6)
 
 let d = frame(a = [1, 2, 3, 4], b = [1.0, 2.0, 3.0, 4.0], g = ["b", NA, "a", "b"], t = [true, false, NA, true], z = [0.5, NA, 1 / 0, 2.5], k = [3, 3, 3, 3], n = [0, -1, 2, 0])
 d.plot(x: a, y: b, size: NA, shape: NA, group: NA, label: NA).points()
@@ -686,7 +686,7 @@ plot · d · constant against constant
       1   points   d          4   size by big_constant, alpha 1
 ---
 note: data/zero_variance.csv read as CSV: 4 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
-note: 1 row with NA in constant, big_constant or constant_with_na dropped (line 2)
+note: 1 row with NA in constant_with_na dropped (line 2)
 
 let d = import("data/infinities.csv")
 d.plot(x: finite, y: finite, size: plus).points()
@@ -729,9 +729,9 @@ plot · d · finite against finite
 ---
 note: data/infinities.csv read as CSV: 3 rows × 5 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
 note: 2 values of nan_mixed read as NA from NaN (line 1)
-note: 1 row with an infinite value in finite or plus dropped (line 2)
-note: 2 rows with an infinite value in finite or both dropped (line 3)
-note: 2 rows with NA in finite or nan_mixed dropped (line 4)
+note: 1 row with an infinite value in plus dropped (line 2)
+note: 2 rows with an infinite value in both dropped (line 3)
+note: 2 rows with NA in nan_mixed dropped (line 4)
 
 let d = import("data/magnitudes.csv")
 d.plot(x: offset, y: tiny, size: wide).points()
@@ -928,4 +928,4 @@ plot · d · wage against educ
       1   points   d      1,139   size by hours, shape by region, alpha 1
 ---
 note: data/wages_large.csv read as CSV: 1,200 rows × 6 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
-note: 61 rows with NA in educ, wage or hours dropped (line 2)
+note: 61 rows with NA in hours dropped (line 2)

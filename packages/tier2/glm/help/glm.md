@@ -31,7 +31,7 @@ the log of the odds for one unit of its regressor, and its exponential the ratio
 - fe: Fixed effects to absorb, as `reg` takes them; on `glm` from release 1.7, and refused until then (Z0304). A category among the regressors does the same for a few groups.
 - se: The kind of standard error: `classical`, `robust` (HC1), `hc2` or `hc3`; `classical` unless sampling weights are given, when `robust`.
 - cluster: The variable whose values group the observations for clustered errors (CR1): a number, text, a category, a date or a time, each cluster the rows that share a value.
-- weights: The weight variable.
+- weights: One weight for each row, zero or positive; `weight_type:` says what the weights are.
 - weight_type: What the weights are: `frequency` counts or `sampling` probability weights; `sampling` unless given. `analytic` precision weights are refused (Z0410): a binary outcome has no error variance for them to scale.
 - level: The confidence level of the intervals; 0.95 unless given.
 

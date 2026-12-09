@@ -77,5 +77,5 @@ expression: drawn.to_json()
       ]
     }
   ],
-  "notes": ["1 row with NA in x, y or z dropped", "1 row with z below 0 dropped: `size` shows amounts of 0 or more", "1 row with z of 0 is drawn with no size"]
+  "notes": ["1 row with NA in z dropped", "1 row with z below 0 dropped: `size` shows amounts of 0 or more", "1 row with z of 0 is drawn with no size"]
 }

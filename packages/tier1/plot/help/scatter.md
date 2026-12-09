@@ -125,7 +125,7 @@ plot · w · wage against educ
 
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 1
-note: 26 rows with NA in educ or wage dropped (line 2)
+note: 26 rows with NA in wage dropped (line 2)
 
 // With the least-squares line and its band.
 > w.scatter(educ, wage, fit: linear)
@@ -141,7 +141,7 @@ plot · w · wage against educ
       3   fit line   w         80   least squares of wage on educ, width 1, 1 line
 
 caption: Band: 95% confidence interval of the fitted line
-note: 26 rows with NA in educ or wage dropped (line 3)
+note: 26 rows with NA in wage dropped (line 3)
 
 // Coloured by sex, and parted into panels by union membership.
 > w.scatter(educ, wage, fit: linear, color: female, by: union)
@@ -162,7 +162,7 @@ plot · w · wage against educ
 
 caption: Band: 95% confidence interval of the fitted line
 panels: 2 by union: no, yes
-note: 26 rows with NA in educ or wage dropped (line 4)
+note: 26 rows with NA in wage dropped (line 4)
 
 // An expression on an axis, and the default of `fit:` written out.
 > w.scatter(exper, log(wage), fit: none)

@@ -92,6 +92,7 @@ fn welch() -> Rc<TestResult> {
         header: Vec::new(),
         table: None,
         estimate: Some(Estimate {
+            reached: None,
             std_error: None,
             label: "difference (male − female)".to_string(),
             value: 0.137_707,
@@ -105,6 +106,7 @@ fn welch() -> Rc<TestResult> {
         },
         p_value: 1.500_26e-82,
         effect: Some(Estimate {
+            reached: None,
             std_error: None,
             label: "Hedges' g".to_string(),
             value: 0.286_923,
@@ -165,6 +167,7 @@ fn exact() -> Rc<TestResult> {
         header: Vec::new(),
         table: None,
         estimate: Some(Estimate {
+            reached: None,
             std_error: None,
             label: "odds ratio (conditional MLE)".to_string(),
             value: 1.044_72,
@@ -345,6 +348,7 @@ fn comparisons(intervals: bool) -> Rc<TestResult> {
         p_value: p,
         effect: None,
         estimate: Some(Estimate {
+            reached: None,
             std_error: None,
             label: term.to_string(),
             value,

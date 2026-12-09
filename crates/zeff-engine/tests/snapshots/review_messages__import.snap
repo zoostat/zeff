@@ -1,0 +1,93 @@
+---
+source: crates/zeff-engine/tests/review_messages.rs
+expression: all
+---
+==== a_tsv_file
+import("data/t.tsv").n_rows()
+---- exit 0
+2
+---- said
+note: data/t.tsv read as TSV: 2 rows × 2 variables, types guessed; TSV carries no labels, value labels or categories (line 1)
+note: delimiter tab detected from the first line (line 1)
+
+==== a_space_separated_file
+import("data/s.dat", delim: " ").n_rows()
+---- exit 0
+2
+---- said
+note: data/s.dat read as text delimited by spaces: 2 rows × 2 variables, types guessed; delimited text carries no labels, value labels or categories (line 1)
+
+==== a_semicolon_separated_file
+import("data/s.txt", delim: ";").n_rows()
+---- exit 0
+2
+---- said
+note: data/s.txt read as text delimited by `;`: 2 rows × 2 variables, types guessed; delimited text carries no labels, value labels or categories (line 1)
+
+==== a_csv_file
+import("data/c.csv").n_rows()
+---- exit 0
+2
+---- said
+note: data/c.csv read as CSV: 2 rows × 2 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+
+==== text_in_a_numeric_column_after_a_value_of_two_lines
+import("data/b.csv", types: {v: Int})
+---- exit 1
+---- said
+error[Z0606]: data row 3 (line 5) of `data/b.csv` has text in a numeric column
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/b.csv", types: {v: Int})
+  | ^^^^^^ column `v` declared as Int by `types:`; data row 3 holds "x"
+  |
+  = help: add "x" to `na_values:`, or fix the file
+
+==== a_row_with_too_few_fields_after_a_blank_line
+import("data/f.csv")
+---- exit 1
+---- said
+error[Z0607]: data row 2 (line 4) of `data/f.csv` has 1 field, but the header has 2
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/f.csv")
+  |        ^^^^^^^^^^^^ every row must have the same number of fields
+  |
+  = help: a delimiter inside a value must be in quotes, as in "Smith, John"; otherwise fix the row
+
+==== a_quote_never_closed
+import("data/q.csv")
+---- exit 1
+---- said
+error[Z0607]: line 3 of `data/q.csv` opens a quote that is never closed
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/q.csv")
+  |        ^^^^^^^^^^^^ the rest of the file was read as one value
+  |
+  = help: a quotation mark inside a quoted value is written twice: "5"" tall"
+
+==== the_escaped_value_given_as_a_missing_code
+print(import("data/n.csv", types: {v: Int}, na_values: ["11249\n11249"]))
+---- exit 0
+frame · 3 rows × 2 variables
+
+      id    v
+  1    1    2
+  2    2   NA
+  3    3    4
+---- said
+note: data/n.csv read as CSV: 3 rows × 2 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: 1 value of v read as NA from na_values 11249\n11249 (line 1)
+
+==== a_value_with_a_line_break_in_a_numeric_column
+import("data/n.csv", types: {v: Int})
+---- exit 1
+---- said
+error[Z0606]: data row 2 (line 3) of `data/n.csv` has text in a numeric column
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/n.csv", types: {v: Int})
+  | ^^^^^^ column `v` declared as Int by `types:`; data row 2 holds "11249\n11249"
+  |
+  = help: add "11249\n11249" to `na_values:`, or fix the file

@@ -136,7 +136,7 @@ plot · w · wage against educ
 
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 0.3
-note: 26 rows with NA in educ or wage dropped (line 2)
+note: 26 rows with NA in wage dropped (line 2)
 
 // The kind written by its name: a square-root scale.
 > w.plot(x: educ, y: wage).points(alpha: 0.3).scale_y(type: sqrt)
@@ -148,7 +148,7 @@ plot · w · wage against educ
 
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 0.3
-note: 26 rows with NA in educ or wage dropped (line 3)
+note: 26 rows with NA in wage dropped (line 3)
 
 // Limits show and do not select: the marks beyond them are cut off at the edge, and a note counts them.
 > w.plot(x: educ, y: wage).points(alpha: 0.3).scale_y(limits: [0, 60])
@@ -160,7 +160,7 @@ plot · w · wage against educ
 
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 0.3
-note: 26 rows with NA in educ or wage dropped (line 4)
+note: 26 rows with NA in wage dropped (line 4)
 note: 71 marks beyond the limits of the `y` axis are cut off at the edge of the panel (line 4)
 
 // A log scale with breaks and labels of its own.
@@ -173,7 +173,7 @@ plot · w · wage against educ
 
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 0.3
-note: 26 rows with NA in educ or wage dropped (line 5)
+note: 26 rows with NA in wage dropped (line 5)
 
 // The axis from zero under box plots, with the default kind written out; `NA` leaves the other end to the values.
 > w.plot(x: industry, y: wage).boxplot().scale_y(type: linear, limits: [0, NA])
@@ -189,7 +189,7 @@ plot · w · wage against industry
 
   layer   mark      data   marks   settings
       1   boxplot   w         12   61 values beyond the whiskers
-note: 26 rows with NA in industry or wage dropped (line 6)
+note: 26 rows with NA in wage dropped (line 6)
 
 // Dates up the side, each break written by a pattern.
 > let v = frame(read = ["2024-01-15", "2024-02-29", "2024-06-20"], level = [3, 5, 6])

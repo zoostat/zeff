@@ -119,7 +119,7 @@ difference (recommend_before − recommend_after, Wald) = -0.059   95% CI [-0.08
 chi2(1) = 15.57   p < 0.001
 decision at α = 0.05: reject H0 (p < 0.001)
 297 of 1,177 pairs differ: recommend_before = yes alone in 114, recommend_after = yes alone in 183
-note: 23 rows with NA in recommend_before or recommend_after dropped (line 2)
+note: 23 rows with NA in recommend_after dropped (line 2)
 
 // A table given as counts, one row for each cell. Few pairs differ, so the exact test.
 > let scans = frame(first = ["pos", "pos", "neg", "neg"], second = ["pos", "neg", "pos", "neg"], patients = [8, 1, 9, 12])
@@ -160,7 +160,7 @@ decision at α = 0.05: reject H0 (p = 0.011)
 // The figures of a result as values: the statistic, the p-value and the number of pairs.
 > let r = survey.mcnemar_test(recommend_before, recommend_after, correct: true)
 > print(r.statistic(), r.p_values(), r.n_obs())
-note: 23 rows with NA in recommend_before or recommend_after dropped (line 6)
+note: 23 rows with NA in recommend_after dropped (line 6)
 15.569 7.95472e-05 1177
 
 // The interval of the difference of the two proportions.

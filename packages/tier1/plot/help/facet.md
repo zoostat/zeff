@@ -148,7 +148,7 @@ plot · w · wage against educ
       1   points   w      1,492   size 4.5, alpha 0.3
 
 panels: 2 by union: no, yes
-note: 26 rows with NA in educ or wage dropped (line 2)
+note: 26 rows with NA in wage dropped (line 2)
 
 // A panel for each pair of values of two variables.
 > w.plot(x: educ, y: wage).points(alpha: 0.3).facet(by: [female, union])
@@ -162,7 +162,7 @@ plot · w · wage against educ
       1   points   w      1,492   size 4.5, alpha 0.3
 
 panels: 4 by female and union: male, no, male, yes, female, no, female, yes
-note: 26 rows with NA in educ or wage dropped (line 3)
+note: 26 rows with NA in wage dropped (line 3)
 
 // A grid: a row of panels for each sex and a column for each value of union membership.
 > w.plot(x: educ, y: wage).points(alpha: 0.3).facet(rows: female, cols: union)
@@ -176,7 +176,7 @@ plot · w · wage against educ
       1   points   w      1,492   size 4.5, alpha 0.3
 
 panels: 4, 2 rows by female (male, female) and 2 columns by union (no, yes)
-note: 26 rows with NA in educ or wage dropped (line 4)
+note: 26 rows with NA in wage dropped (line 4)
 
 // Columns alone, with the default of `scales:` written out.
 > w.plot(x: educ, y: wage).points(alpha: 0.3).facet(cols: union, scales: fixed)
@@ -190,7 +190,7 @@ plot · w · wage against educ
       1   points   w      1,492   size 4.5, alpha 0.3
 
 panels: 2, 2 columns by union (no, yes)
-note: 26 rows with NA in educ or wage dropped (line 5)
+note: 26 rows with NA in wage dropped (line 5)
 
 // Rows alone, each with a `y` axis of its own, so that two histograms are compared by shape and not by height.
 > w.plot(x: wage).histogram().facet(rows: female, scales: free_y)
@@ -232,4 +232,4 @@ plot · w · wage against educ
       1   points   w      1,492   size 4.5, alpha 0.3
 
 panels: 12 by industry: Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more; each with its own `x` and `y` axes
-note: 26 rows with NA in educ or wage dropped (line 8)
+note: 26 rows with NA in wage dropped (line 8)

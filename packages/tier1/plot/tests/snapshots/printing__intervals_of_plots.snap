@@ -78,4 +78,4 @@ plot · m · mean against arm
       1   errorbars   its own frame       1   low from, high to, interval given, width 0.3
 ---
 note: 4 intervals have upper above lower: they are drawn between the two (line 9)
-note: 1 row with NA in arm, from or to dropped (line 10)
+note: 1 row with NA in from or to dropped (line 10)

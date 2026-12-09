@@ -122,7 +122,7 @@ plot · w · wage against industry
 
   layer   mark      data   marks   settings
       1   boxplot   w         12   61 values beyond the whiskers
-note: 26 rows with NA in industry or wage dropped (line 3)
+note: 26 rows with NA in wage dropped (line 3)
 
 // An expression, a box for each value of union membership, and a panel for each sex.
 > w.boxplot(log(wage), group: union, by: female)
@@ -136,7 +136,7 @@ plot · w · log(wage) against union
       1   boxplot   w          4   7 values beyond the whiskers
 
 panels: 2 by female: male, female
-note: 26 rows with NA in union or log(wage) dropped (line 4)
+note: 26 rows with NA in log(wage) dropped (line 4)
 
 // What a plot takes may follow it: here the boxes are laid along the page.
 > w.boxplot(wage, group: industry).coord(flip)
@@ -154,4 +154,4 @@ plot · w · wage against industry
       1   boxplot   w         12   61 values beyond the whiskers
 
 coordinates: flipped, `x` up the side and `y` along the foot
-note: 26 rows with NA in industry or wage dropped (line 5)
+note: 26 rows with NA in wage dropped (line 5)

@@ -5328,6 +5328,18 @@ impl Checker<'_> {
             },
             other => {
                 let other = other.clone();
+                // A frame whose variables are known and hold the name: the script reads a
+                // column, and no method is missing its parentheses (open decision #338).
+                // Where the variables are known and do not hold it, only a method can be meant.
+                let holds = (other == Ty::Frame)
+                    .then(|| self.schema_of(&target))
+                    .flatten()
+                    .map(|schema| schema.columns.iter().any(|(n, _)| *n == name.text));
+                let help = match holds {
+                    Some(true) => variable_help(&name.text),
+                    Some(false) => format!("a method call has parentheses: `.{}()`", name.text),
+                    None => result_field_help(&other, &name.text),
+                };
                 self.report(
                     Diagnostic::error(
                         "Z0213",
@@ -5338,7 +5350,7 @@ impl Checker<'_> {
                         ),
                     )
                     .primary(span, other.with_article())
-                    .help(result_field_help(&other, &name.text)),
+                    .help(help),
                 );
                 Expr::error(span)
             }
@@ -7668,7 +7680,7 @@ impl Checker<'_> {
                         format!("`{name}:` of `error` is for the engine's own functions; a script's error is Z0001"),
                     )
                     .primary(at, "not taken in a script")
-                    .help("write `error(message)`; `warn(message, code: W0205)` gives a warning one of the engine's codes"),
+                    .help("write `error(message)`; only a warning takes a code in a script, one of the engine's warning codes, as in `warn(message, code: W0205)`"),
                 );
             }
             if let Some(code) = code
@@ -9957,8 +9969,21 @@ pub(crate) fn result_field_help(ty: &Ty, name: &str) -> String {
         Ty::Result(Some(_)) => format!(
             "a fit is read by its methods, by term: `.coef(term)`, `.std_errors(term)`, `.p_values(term)` and `.ci(term)`, or `.estimates()` for them all; a method call has parentheses: `.{name}()`"
         ),
+        // A frame whose variables are not known here: the name may be a variable or a method.
+        Ty::Frame => format!(
+            "{}; a method call has parentheses: `.{name}()`",
+            variable_help(name)
+        ),
         _ => format!("a method call has parentheses: `.{name}()`"),
     }
+}
+
+/// The help of Z0213 where a variable of a frame is read with a dot, `w.wage`: how a variable
+/// is read in Zeff (open decision #338).
+pub fn variable_help(name: &str) -> String {
+    format!(
+        "a variable is named inside a function of its frame, as in `.mean({name})`; its values as a list are `[\"{name}\"]`"
+    )
 }
 
 /// Whether a text is a name that needs no backticks: letters, digits and `_`, not starting

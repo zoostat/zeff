@@ -637,7 +637,7 @@ fn table_tex(out: &mut String, table: &Table) {
     if table.columns.is_empty() {
         out.push_str("\\begin{tabular}{@{}l@{}}\n\\toprule\n");
         for line in table.before.iter().chain(&table.after) {
-            out.push_str(&format!("{} \\\\\n", escape_tex(line)));
+            out.push_str(&format!("{} \\\\\n", escape_tex(&tex_note(line))));
         }
         out.push_str("\\bottomrule\n\\end{tabular}\n");
         for further in &table.more {
@@ -674,7 +674,7 @@ fn table_tex(out: &mut String, table: &Table) {
     for line in table.before.iter().chain(&table.after) {
         out.push_str(&format!(
             "\\multicolumn{{{k}}}{{@{{}}l@{{}}}}{{\\footnotesize {}}} \\\\\n",
-            escape_tex(line)
+            escape_tex(&tex_note(line))
         ));
     }
     out.push_str("\\end{tabular}\n");
@@ -682,6 +682,48 @@ fn table_tex(out: &mut String, table: &Table) {
         out.push('\n');
         table_tex(out, further);
     }
+}
+
+/// A line under a table as a typeset table carries it (open decision #335). The screen marks
+/// a note with `note:` or `warning[W1004]:` and writes names between backticks; in LaTeX a
+/// backtick is an opening quotation mark, and a paper has no use for the engine's codes. So a
+/// marked line becomes a sentence, after the columns it speaks of: the mark and the code are
+/// left out, the first word takes a capital unless it is a name, and a full stop ends it.
+/// Names are written in the table's own type, without the backticks, in every line.
+fn tex_note(line: &str) -> String {
+    // The mark stands at the start of the line or after the columns, `(2) ` or `(1) to (3) `.
+    let mark = line.char_indices().map(|(i, _)| i).find_map(|i| {
+        if i > 0 && !(line.starts_with('(') && line[..i].ends_with(") ")) {
+            return None;
+        }
+        let rest = &line[i..];
+        if rest.starts_with("note: ") {
+            Some((i, i + "note: ".len()))
+        } else if rest.starts_with("warning: ") {
+            Some((i, i + "warning: ".len()))
+        } else if rest.starts_with("warning[") {
+            rest.find("]: ").map(|end| (i, i + end + "]: ".len()))
+        } else {
+            None
+        }
+    });
+    let Some((start, end)) = mark else {
+        return line.replace('`', "");
+    };
+    let said = &line[end..];
+    let mut sentence = String::with_capacity(said.len() + 1);
+    let mut letters = said.chars();
+    match letters.next() {
+        // A name keeps its own letters: `educ` is not written Educ.
+        Some('`') => {}
+        Some(first) => sentence.extend(first.to_uppercase()),
+        None => {}
+    }
+    sentence.extend(letters.filter(|c| *c != '`'));
+    if !sentence.ends_with(['.', '!', '?']) {
+        sentence.push('.');
+    }
+    format!("{}{sentence}", &line[..start])
 }
 
 /// Text as LaTeX writes it: the special characters escaped, the comparison signs in maths mode,

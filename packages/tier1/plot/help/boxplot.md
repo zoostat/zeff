@@ -121,7 +121,7 @@ plot · w · wage against industry
 
   layer   mark      data   marks   settings
       1   boxplot   w         12   61 values beyond the whiskers
-note: 26 rows with NA in industry or wage dropped (line 2)
+note: 26 rows with NA in wage dropped (line 2)
 
 // One box of all the rows: nothing is mapped to `x`.
 > w.plot(y: wage).boxplot()
@@ -161,7 +161,7 @@ plot · w · wage against female
 
   layer   mark      data   marks   settings
       1   boxplot   w          4   52 values beyond the whiskers
-note: 26 rows with NA in female or wage dropped (line 5)
+note: 26 rows with NA in wage dropped (line 5)
 
 // Boxes along the page, which gives the names of the industries their room.
 > w.plot(x: industry, y: wage).boxplot().coord(flip)
@@ -179,7 +179,7 @@ plot · w · wage against industry
       1   boxplot   w         12   61 values beyond the whiskers
 
 coordinates: flipped, `x` up the side and `y` along the foot
-note: 26 rows with NA in industry or wage dropped (line 6)
+note: 26 rows with NA in wage dropped (line 6)
 
 // A frame for the layer alone, and the default of `outliers:` written out.
 > let earlier = dataset(wages).where(year == 2011)
@@ -192,4 +192,4 @@ plot · w · wage against union
 
   layer   mark      data      marks   settings
       1   boxplot   earlier       2   43 values beyond the whiskers
-note: 5 rows with NA in union or wage dropped (line 8)
+note: 5 rows with NA in wage dropped (line 8)

@@ -570,6 +570,7 @@ pub fn reliability(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail>
         p_value: f64::NAN,
         effect: None,
         estimate: Some(Estimate {
+            reached: None,
             std_error,
             label: name.to_string(),
             value,

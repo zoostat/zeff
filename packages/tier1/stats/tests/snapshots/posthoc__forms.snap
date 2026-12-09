@@ -349,5 +349,5 @@ Welch's t-test of each pair, the variances not assumed equal; N = 14
 note: `tukey` pools the variances of the groups, which the `anova` did not assume equal; `method: games_howell` compares the pairs without that assumption (line 14)
 note: `scheffe` pools the variances of the groups, which the `anova` did not assume equal; `method: holm` compares the pairs by Welch's t-tests (line 15)
 note: 2 rows with NA in x or g dropped (line 26)
-note: 35 rows with NA in hours or industry dropped (line 29)
-note: 1 row with NA in hours or female dropped (line 30)
+note: 35 rows with NA in hours dropped (line 29)
+note: 1 row with NA in hours dropped (line 30)

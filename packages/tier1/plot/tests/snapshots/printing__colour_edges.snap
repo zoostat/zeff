@@ -95,8 +95,8 @@ plot · d · b against a
 ---
 warning[W0204]: division by zero gave Inf (line 1)
   = help: test the divisor first, as in `b != 0 && a / b > 1`; on a frame, `where(b != 0)`
-note: 1 row with NA in a, b or z dropped (line 3)
-note: 1 row with an infinite value in a, b or z dropped (line 3)
+note: 1 row with NA in z dropped (line 3)
+note: 1 row with an infinite value in z dropped (line 3)
 
 let d = frame(a = [1, 2, 3, 4], b = [1.0, 2.0, 3.0, 4.0], g = ["b", NA, "a", "b"], t = [true, false, NA, true], z = [0.5, NA, 1 / 0, 2.5], k = [3, 3, 3, 3])
 let e = d.where(a > 9)
@@ -161,7 +161,7 @@ warning[W0101]: `n` hides the function `data::n`
 warning[W0204]: division by zero gave Inf (line 1)
   = help: test the divisor first, as in `b != 0 && a / b > 1`; on a frame, `where(b != 0)`
 note: no row kept: the result is empty (line 2)
-note: 1 row with NA in a, b or z dropped (line 7)
+note: 1 row with NA in z dropped (line 7)
 
 let d = frame(a = [1, 2, 3, 4], b = [1.0, 2.0, 3.0, 4.0], g = ["b", NA, "a", "b"], t = [true, false, NA, true], z = [0.5, NA, 1 / 0, 2.5], k = [3, 3, 3, 3])
 let c = d.add(c = category(g))
@@ -440,7 +440,7 @@ plot · d · big_constant against constant
       1   points   d          3   size 4.5, alpha 1
 ---
 note: data/zero_variance.csv read as CSV: 4 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
-note: 1 row with NA in constant, big_constant or constant_with_na dropped (line 2)
+note: 1 row with NA in constant_with_na dropped (line 2)
 
 let d = import("data/infinities.csv")
 d.plot(x: finite, y: finite, color: plus).points()
@@ -471,8 +471,8 @@ plot · d · finite against finite
 ---
 note: data/infinities.csv read as CSV: 3 rows × 5 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
 note: 2 values of nan_mixed read as NA from NaN (line 1)
-note: 1 row with an infinite value in finite or plus dropped (line 2)
-note: 2 rows with NA in finite or nan_mixed dropped (line 3)
+note: 1 row with an infinite value in plus dropped (line 2)
+note: 2 rows with NA in nan_mixed dropped (line 3)
 
 let d = import("data/magnitudes.csv")
 d.plot(x: offset, y: tiny, color: wide).points()

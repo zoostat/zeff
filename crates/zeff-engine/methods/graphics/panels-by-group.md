@@ -27,7 +27,7 @@ plot · w · wage against educ
       1   points   w      1,492   size 4.5, alpha 0.3
 
 panels: 2 by union: no, yes
-note: 26 rows with NA in educ or wage dropped (line 2)
+note: 26 rows with NA in wage dropped (line 2)
 
 ## What it uses
 facet by: rows: cols: scales:

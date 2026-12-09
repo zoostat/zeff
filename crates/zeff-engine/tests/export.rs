@@ -238,10 +238,7 @@ fn a_plot_is_written_as_an_svg_figure_under_the_project() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(stdout, "", "an export prints nothing");
     // The one note is the plot's own, raised where the layer was added: an export adds none.
-    assert_eq!(
-        stderr,
-        "note: 6 rows with NA in educ or wage dropped (line 2)\n"
-    );
+    assert_eq!(stderr, "note: 6 rows with NA in wage dropped (line 2)\n");
     let read = |name: &str| {
         fs.read_to_string(Path::new(&format!("/p/output/{name}")))
             .unwrap()
@@ -265,7 +262,7 @@ fn a_plot_is_written_as_an_svg_figure_under_the_project() {
     assert!(!one.contains("dropped"));
     let noted = read("noted.svg");
     assert!(noted.contains("<g id=\"notes\">"));
-    assert!(noted.contains("aria-label=\"note: 6 rows with NA in educ or wage dropped\""));
+    assert!(noted.contains("aria-label=\"note: 6 rows with NA in wage dropped\""));
     assert_eq!(noted.matches("<circle").count(), 533);
     // The same plot at the same size is the same file, to the byte.
     assert_eq!(read("again.svg"), one);
@@ -317,10 +314,7 @@ fn a_plot_is_written_as_pdf_and_as_png_by_its_extension() {
     let (code, stdout, stderr) = go(&fs, &project, &script);
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(stdout, "", "an export prints nothing");
-    assert_eq!(
-        stderr,
-        "note: 6 rows with NA in educ or wage dropped (line 2)\n"
-    );
+    assert_eq!(stderr, "note: 6 rows with NA in wage dropped (line 2)\n");
     let read = |name: &str| fs.read(Path::new(&format!("/p/output/{name}"))).unwrap();
     let holds = |file: &[u8], words: &str| file.windows(words.len()).any(|w| w == words.as_bytes());
     // A PDF of one page as large as the page asked for, in points, with its font inside it.

@@ -638,10 +638,7 @@ fn category_groups_and_labelled_groups_are_named_in_the_table() {
         stdout.contains("H(") && stdout.contains("p < 0.001"),
         "{stdout}"
     );
-    assert!(
-        stderr.contains("rows with NA in lwage or industry dropped"),
-        "{stderr}"
-    );
+    assert!(stderr.contains("rows with NA in lwage dropped"), "{stderr}");
     // The two levels of female are labelled by the dataset's value labels.
     let after = stdout.split("hours by female").nth(1).unwrap();
     assert!(after.contains("  group  "), "{after}");

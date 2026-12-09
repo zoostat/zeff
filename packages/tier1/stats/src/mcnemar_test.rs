@@ -343,6 +343,7 @@ pub fn mcnemar_test(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail
             rules: vec![2],
         }),
         estimate: Some(Estimate {
+            reached: None,
             std_error: Some(se),
             label: format!("difference ({a} − {b}, Wald)"),
             value: d,

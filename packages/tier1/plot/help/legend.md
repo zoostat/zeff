@@ -109,7 +109,7 @@ scale, plot, points, lines, export
 > let w = dataset(wages).where(year == 2019)
 > let p = w.plot(x: educ, y: wage, color: union).points(alpha: 0.4)
 > p.legend(top)
-note: 26 rows with NA in educ or wage dropped (line 2)
+note: 26 rows with NA in wage dropped (line 2)
 plot · w · wage against educ
 
   axis   title                scale    limits              breaks

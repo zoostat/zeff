@@ -37,7 +37,7 @@ error[Z0401]: `legend` cannot be called on a Frame
   = help: `legend` takes a Plot first; `x.legend(...)` is `legend(x, ...)`
 
 == a_legend_with_no_room_for_the_panel
-note: 245 rows with NA in educ, wage or hours dropped (line 4)
+note: 245 rows with NA in wage or hours dropped (line 4)
 note: `industry` has 12 categories and the palette 8 colours, so the colours repeat from the ninth category (line 4)
 error[Z0401]: a page of 89 by 66 mm is too small for this plot: its labels, never set below 8 points, leave 67.9 by 4.2 mm for the panel
  --> scripts/main.zeff:4:1

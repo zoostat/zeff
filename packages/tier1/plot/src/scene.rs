@@ -2344,6 +2344,40 @@ fn written(plot: &Plot, names: &[&str]) -> String {
     }
 }
 
+/// What a row left out of a layer lacked.
+#[derive(Debug, Clone, Copy)]
+enum Lack {
+    Missing,
+    Infinite,
+}
+
+/// The variables a note on dropped rows names (open decision #325): of those the layer reads,
+/// the ones that hold what the rows were dropped for, a missing value or an infinite one. A
+/// variable with neither is not where the rows went, and `211 rows with NA in educ or wage
+/// dropped` said it might be. Where none of them is found to hold it (an expression the frame
+/// has no column for, a value a scale made infinite) they are all named, as before.
+fn lacking(plot: &Plot, names: &[&str], lack: Lack) -> String {
+    let rows = plot.frame.table.rows();
+    let holding: Vec<&str> = names
+        .iter()
+        .copied()
+        .filter(|name| {
+            plot.frame.table.column(name).is_none_or(|column| {
+                (0..rows).any(|row| match (lack, column.get(row)) {
+                    (Lack::Missing, None | Some(Cell::Na)) => true,
+                    (Lack::Infinite, Some(Cell::Float(v))) => v.is_infinite(),
+                    _ => false,
+                })
+            })
+        })
+        .collect();
+    if holding.is_empty() {
+        written(plot, names)
+    } else {
+        written(plot, &holding)
+    }
+}
+
 fn either(names: &[&str]) -> String {
     let mut distinct: Vec<&str> = Vec::new();
     for name in names {
@@ -3436,14 +3470,14 @@ pub fn scene<'a>(plot: &'a Plot) -> Scene {
                 note(format!(
                     "{} with NA in {} dropped",
                     rows_text(drawn.points.missing),
-                    written(plot, &needs)
+                    lacking(plot, &needs, Lack::Missing)
                 ));
             }
             if drawn.points.infinite > 0 {
                 note(format!(
                     "{} with an infinite value in {} dropped",
                     rows_text(drawn.points.infinite),
-                    written(plot, &needs)
+                    lacking(plot, &needs, Lack::Infinite)
                 ));
             }
             if drawn.hidden > 0 {
@@ -3491,14 +3525,14 @@ pub fn scene<'a>(plot: &'a Plot) -> Scene {
                         note(format!(
                             "{} with NA in {} dropped",
                             rows_text(drawn.points.missing),
-                            written(plot, &needs)
+                            lacking(plot, &needs, Lack::Missing)
                         ));
                     }
                     if drawn.points.infinite > 0 {
                         note(format!(
                             "{} with an infinite value in {} dropped",
                             rows_text(drawn.points.infinite),
-                            written(plot, &needs)
+                            lacking(plot, &needs, Lack::Infinite)
                         ));
                     }
                     if drawn.turned > 0 {
@@ -3537,14 +3571,14 @@ pub fn scene<'a>(plot: &'a Plot) -> Scene {
                 note(format!(
                     "{} with NA in {} dropped",
                     rows_text(drawn.points.missing),
-                    written(plot, &needs)
+                    lacking(plot, &needs, Lack::Missing)
                 ));
             }
             if drawn.points.infinite > 0 {
                 note(format!(
                     "{} with an infinite value in {} dropped",
                     rows_text(drawn.points.infinite),
-                    written(plot, &needs)
+                    lacking(plot, &needs, Lack::Infinite)
                 ));
             }
             if few > 0 {
@@ -3649,14 +3683,14 @@ pub fn scene<'a>(plot: &'a Plot) -> Scene {
                         note(format!(
                             "{} with NA in {} dropped",
                             rows_text(drawn.points.missing),
-                            written(plot, &needs)
+                            lacking(plot, &needs, Lack::Missing)
                         ));
                     }
                     if drawn.points.infinite > 0 {
                         note(format!(
                             "{} with an infinite value in {} dropped",
                             rows_text(drawn.points.infinite),
-                            written(plot, &needs)
+                            lacking(plot, &needs, Lack::Infinite)
                         ));
                     }
                     if drawn.unfit.0 > 0 {
@@ -3714,14 +3748,14 @@ pub fn scene<'a>(plot: &'a Plot) -> Scene {
                 note(format!(
                     "{} with NA in {} dropped",
                     rows_text(lines.missing),
-                    written(plot, &names)
+                    lacking(plot, &names, Lack::Missing)
                 ));
             }
             if lines.infinite > 0 {
                 note(format!(
                     "{} with an infinite value in {} dropped",
                     rows_text(lines.infinite),
-                    written(plot, &names)
+                    lacking(plot, &names, Lack::Infinite)
                 ));
             }
             Some(across(lines))
@@ -3807,14 +3841,14 @@ pub fn scene<'a>(plot: &'a Plot) -> Scene {
                         note(format!(
                             "{} with NA in {} dropped",
                             rows_text(lines.points.missing),
-                            written(plot, &needs)
+                            lacking(plot, &needs, Lack::Missing)
                         ));
                     }
                     if lines.points.infinite > 0 {
                         note(format!(
                             "{} with an infinite value in {} dropped",
                             rows_text(lines.points.infinite),
-                            written(plot, &needs)
+                            lacking(plot, &needs, Lack::Infinite)
                         ));
                     }
                     if lines.breaks > 0 {
@@ -3921,14 +3955,14 @@ pub fn scene<'a>(plot: &'a Plot) -> Scene {
                         note(format!(
                             "{} with NA in {} dropped",
                             rows_text(points.missing),
-                            written(plot, &names)
+                            lacking(plot, &names, Lack::Missing)
                         ));
                     }
                     if points.infinite > 0 {
                         note(format!(
                             "{} with an infinite value in {} dropped",
                             rows_text(points.infinite),
-                            written(plot, &names)
+                            lacking(plot, &names, Lack::Infinite)
                         ));
                     }
                     if let Some((name, column)) = sized.filter(|_| !ranged) {

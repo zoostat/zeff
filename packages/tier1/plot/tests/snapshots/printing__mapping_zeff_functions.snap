@@ -61,5 +61,5 @@ plot · d · share against x
 ---
 warning[W0204]: log of zero gave -Inf in 1 row (line 2)
   = help: `log1p(x)` is log(1 + x) and is finite at zero; or keep the rows with `where(x > 0)`
-note: 1 row with NA in x or logit(share) dropped (line 2)
-note: 1 row with an infinite value in x or logit(share) dropped (line 2)
+note: 1 row with NA in logit(share) dropped (line 2)
+note: 1 row with an infinite value in logit(share) dropped (line 2)

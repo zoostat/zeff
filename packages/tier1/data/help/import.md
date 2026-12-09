@@ -18,11 +18,14 @@ first line when it is `;` or a tab, and with every option of a delimited file: a
 character or none (`quote:`), a decimal comma (`decimal: ","`, which makes `;` the usual
 delimiter), grouped digits (`thousands: "."`), and a file that is not UTF-8 (`encoding:
 "windows-1252"`, any name of the WHATWG list). The other formats of section 6.1 arrive with release
-0.11.0, and their options (`format:`, `sheet:` and the rest) with them.
+0.11.0, and their options (`format:`, `sheet:` and the rest) with them. The note of every import
+names what was read by its delimiter: CSV for commas, TSV for tabs, and text delimited by
+another character, with the character.
 
 The type of each column is guessed from its first 1,000 rows: Bool, Int, Float, Date (ISO 8601),
 DateTime or Str. A later value that does not fit stops the run naming the row, the column and the
-value (Z0606); nothing is ever coerced to `NA` silently. One later value is taken in: a decimal
+value (Z0606): the row of the data, as the frame would number it, with the line of the file
+beside it, `data row 1,001 (line 1,002)`, since the two come apart where a value spans lines; nothing is ever coerced to `NA` silently. One later value is taken in: a decimal
 in a column guessed as whole numbers. The column is then read as Float, which keeps every whole
 number as it was, and a note names the first row that holds a decimal; `types: {col: Int}` keeps
 the column to whole numbers, and there the decimal stops the run. Empty cells, `NA` and `.` are missing, and
@@ -65,7 +68,7 @@ changed or could not keep.
 A `Frame` with one column per variable of the file.
 
 ## Missing values
-An empty cell, `NA` and `.` are read as missing in a column of any type. `na_values:` adds the codes a file uses for a missing value, such as `-99`, and a note counts the values each code turned into `NA`. `NaN` in a column of numbers becomes `NA` with a note. Nothing else becomes `NA`: a value that does not fit the type of its column stops the import and names the row (Z0606).
+An empty cell, `NA` and `.` are read as missing in a column of any type. `na_values:` adds the codes a file uses for a missing value, such as `-99`, and a note counts the values each code turned into `NA`. `NaN` in a column of numbers becomes `NA` with a note. Nothing else becomes `NA`: a value that does not fit the type of its column stops the import and names the row (Z0606); a line break inside the value is written `\n`, as `na_values:` takes it.
 
 ## A common mistake
 Misspelling the name of the file. Nothing is read in its place, and the message offers the nearest name:
@@ -160,7 +163,7 @@ frame · 2 rows × 1 variable
       extra,group,id
   1   0.7,1,1
   2   -1.6,1,2
-note: zeff:sleep.csv read as CSV: 20 rows × 1 variable, types guessed; CSV carries no labels, value labels or categories (line 7)
+note: zeff:sleep.csv read as text delimited by `;`: 20 rows × 1 variable, types guessed; delimited text carries no labels, value labels or categories (line 7)
 
 // `names: snake` turns each name into a snake_case one and reports the changes; these names are that already, so nothing is reported. `quote: ""` reads a file that never quotes, every character as it stands.
 > import("zeff:firms.csv", names: snake, quote: "").head(2)
@@ -178,4 +181,4 @@ frame · 2 rows × 1 variable
       extra,group,id
   1   0.7,1,1
   2   -1.6,1,2
-note: zeff:sleep.csv read as CSV: 20 rows × 1 variable, types guessed; CSV carries no labels, value labels or categories (line 9)
+note: zeff:sleep.csv read as text delimited by `;`: 20 rows × 1 variable, types guessed; delimited text carries no labels, value labels or categories (line 9)

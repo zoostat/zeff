@@ -484,7 +484,7 @@ fn an_empty_panel_a_row_without_a_value_and_value_labels() {
         "a panel of its own, the last, named NA",
     );
     // The rows that are not drawn are counted once, over all the panels.
-    assert_eq!(scene.notes, ["2 rows with NA in week or count dropped"]);
+    assert_eq!(scene.notes, ["2 rows with NA in count dropped"]);
     // A variable with value labels is written by them, and a value without one as it
     // prints (decision #118, F8).
     let scene = with(

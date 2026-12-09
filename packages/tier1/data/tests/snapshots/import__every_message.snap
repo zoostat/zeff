@@ -85,7 +85,7 @@ error[Z0605]: `names: snake` would give both `Gross Sales` and `gross_sales` the
   = help: rename one of them in the file, or keep the original names with `names: keep`
 
 ## field_count (exit 1)
-error[Z0607]: row 3 of `data/f.csv` has 1 field, but the header has 2
+error[Z0607]: data row 2 (line 3) of `data/f.csv` has 1 field, but the header has 2
  --> scripts/main.zeff:1:16
   |
 1 | let d = import("data/f.csv")
@@ -94,7 +94,7 @@ error[Z0607]: row 3 of `data/f.csv` has 1 field, but the header has 2
   = help: a delimiter inside a value must be in quotes, as in "Smith, John"; otherwise fix the row
 
 ## unclosed_quote (exit 1)
-error[Z0607]: row 2 of `data/f.csv` opens a quote that is never closed
+error[Z0607]: line 2 of `data/f.csv` opens a quote that is never closed
  --> scripts/main.zeff:1:16
   |
 1 | let d = import("data/f.csv")
@@ -103,7 +103,7 @@ error[Z0607]: row 2 of `data/f.csv` opens a quote that is never closed
   = help: a quotation mark inside a quoted value is written twice: "5"" tall"
 
 ## not_utf8 (exit 1)
-error[Z0608]: row 3 of `data/f.csv` is not valid UTF-8
+error[Z0608]: line 3 of `data/f.csv` is not valid UTF-8
  --> scripts/main.zeff:1:16
   |
 1 | let d = import("data/f.csv")
@@ -112,11 +112,11 @@ error[Z0608]: row 3 of `data/f.csv` is not valid UTF-8
   = help: name the file's encoding, as in `encoding: "windows-1252"` (the names of the WHATWG list), or save it as UTF-8 from the program that made it
 
 ## declared_type_does_not_fit (exit 1)
-error[Z0606]: row 3 of `data/f.csv` has text in a numeric column
+error[Z0606]: data row 2 (line 3) of `data/f.csv` has text in a numeric column
  --> scripts/main.zeff:1:9
   |
 1 | let d = import("data/f.csv", types: {x: Int})
-  |         ^^^^^^ column `x` declared as Int by `types:`; row 3 holds "two"
+  |         ^^^^^^ column `x` declared as Int by `types:`; data row 2 holds "two"
   |
   = help: add "two" to `na_values:`, or fix the file
 

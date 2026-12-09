@@ -19,7 +19,7 @@
 
 use std::rc::Rc;
 use zeff_columns::{Column, ColumnType, Value as Cell, WeightType};
-use zeff_core::display::{fixed, format_float};
+use zeff_core::display::{fixed, format_float, level_text, reached_text};
 use zeff_core::runtime::{Args, CallContext, Fail, fail};
 use zeff_core::value::{
     Align, Alternative, Distribution, Estimate, Frame, Hypotheses, Statistic, Table, TestResult,
@@ -278,14 +278,23 @@ fn walsh_averages(x: &[f64]) -> Vec<f64> {
     diffs
 }
 
-/// The estimate and interval of the signed-rank form, R's `.wilcox_test_one_cint_*`.
+/// The level an exact interval reaches, as R gives it in `conf.level`: one less the tail left
+/// outside. An exact interval is read off a discrete distribution, so it reaches what the
+/// steps of that distribution allow: 95.1% for ten values asked for 95%, and 100% where the
+/// whole line is the only interval there is (open decision #325).
+fn reached(outside: f64) -> Option<f64> {
+    Some(1.0 - outside)
+}
+
+/// The estimate and interval of the signed-rank form, R's `.wilcox_test_one_cint_*`, and the
+/// level an exact interval reaches (`None` for the approximation, which is at the level asked).
 fn signed_rank_interval(
     x: &[f64],
     method: Method,
     correct: bool,
     alternative: Alternative,
     level: f64,
-) -> (f64, (f64, f64)) {
+) -> (f64, (f64, f64), Option<f64>) {
     let n = x.len();
     let alpha = 1.0 - level;
     if method.exact {
@@ -296,7 +305,9 @@ fn signed_rank_interval(
         if !(method.ties || method.zeros > 0) {
             let dist = signed_rank_plain(n);
             let total = n * (n + 1) / 2;
-            let bound = |alpha: f64| -> Option<(usize, usize)> {
+            // The order statistics that bound the interval, and the tail left beyond one of
+            // them: the probability of a statistic below the one the bound is read at.
+            let bound = |alpha: f64| -> Option<(usize, usize, f64)> {
                 let mut qu = dist.quantile(alpha);
                 if dist.below_or_at(qu) <= alpha + TOLER {
                     qu += 1.0;
@@ -304,25 +315,27 @@ fn signed_rank_interval(
                 if qu == 0.0 {
                     None
                 } else {
+                    let tail = dist.below_or_at(qu - 1.0);
                     let qu = qu as usize;
-                    Some((qu, total - qu))
+                    Some((qu, total - qu, tail))
                 }
             };
-            let ci = match alternative {
+            let whole = ((f64::NEG_INFINITY, f64::INFINITY), 0.0);
+            let (ci, outside) = match alternative {
                 Alternative::TwoSided => match bound(alpha / 2.0) {
-                    None => (f64::NEG_INFINITY, f64::INFINITY),
-                    Some((qu, ql)) => (diffs[qu - 1], diffs[ql]),
+                    None => whole,
+                    Some((qu, ql, tail)) => ((diffs[qu - 1], diffs[ql]), 2.0 * tail),
                 },
                 Alternative::Greater => match bound(alpha) {
-                    None => (f64::NEG_INFINITY, f64::INFINITY),
-                    Some((qu, _)) => (diffs[qu - 1], f64::INFINITY),
+                    None => whole,
+                    Some((qu, _, tail)) => ((diffs[qu - 1], f64::INFINITY), tail),
                 },
                 Alternative::Less => match bound(alpha) {
-                    None => (f64::NEG_INFINITY, f64::INFINITY),
-                    Some((_, ql)) => (f64::NEG_INFINITY, diffs[ql]),
+                    None => whole,
+                    Some((_, ql, tail)) => ((f64::NEG_INFINITY, diffs[ql]), tail),
                 },
             };
-            return (estimate, ci);
+            return (estimate, ci, reached(outside));
         }
         // With ties or zeros: the bounds are searched among the Walsh averages by the exact
         // tail of the statistic at each candidate shift, the ranks recomputed there.
@@ -342,8 +355,8 @@ fn signed_rank_interval(
                 dist.above(v)
             }
         };
-        let ci = searched_interval(&diffs, alpha, alternative, &ptail);
-        return (estimate, ci);
+        let (ci, outside) = searched_interval(&diffs, alpha, alternative, &ptail);
+        return (estimate, ci, reached(outside));
     }
     // The approximation: the shift at which the standardised statistic meets the normal
     // quantile, found between the smallest and largest value. The sample is sorted once: the
@@ -368,7 +381,7 @@ fn signed_rank_interval(
     // among them without their being stored: there are n(n + 1)/2 of them.
     let estimate = Pairs::Walsh(&sorted).median().unwrap_or(f64::NAN);
     let ci = asymptotic_interval(|d| w(d, correct), lo, hi, alpha, alternative, estimate);
-    (estimate, ci)
+    (estimate, ci, None)
 }
 
 /// R's search for the bounds of an exact interval when ties or zeros stop the order statistics
@@ -386,7 +399,7 @@ fn searched_interval(
     alpha: f64,
     alternative: Alternative,
     counted: &dyn Fn(f64, bool) -> f64,
-) -> (f64, f64) {
+) -> ((f64, f64), f64) {
     let n_d = diffs.len();
     let last: [std::cell::Cell<Option<(u64, f64)>>; 2] = Default::default();
     let ptail = |shift: f64, lower: bool| -> f64 {
@@ -400,34 +413,52 @@ fn searched_interval(
         kept.set(Some((shift.to_bits(), tail)));
         tail
     };
-    let lower = |alpha: f64| -> f64 {
+    // Each bound with the tail left beyond it: the last tail met that did not exceed α, which
+    // is what the bound costs, and nothing where the bound is infinite.
+    let lower = |alpha: f64| -> (f64, f64) {
         let alpha = alpha + TOLER;
         if ptail(diffs[0] - 1.0, false) > alpha {
-            return f64::NEG_INFINITY;
+            return (f64::NEG_INFINITY, 0.0);
         }
+        let mut left = 0.0;
         for k in 0..n_d - 1 {
-            if ptail((diffs[k] + diffs[k + 1]) / 2.0, false) > alpha {
-                return diffs[k];
+            let tail = ptail((diffs[k] + diffs[k + 1]) / 2.0, false);
+            if tail > alpha {
+                return (diffs[k], left);
             }
+            left = tail;
         }
-        diffs[n_d - 1]
+        (diffs[n_d - 1], left)
     };
-    let upper = |alpha: f64| -> f64 {
+    let upper = |alpha: f64| -> (f64, f64) {
         let alpha = alpha + TOLER;
         if ptail(diffs[n_d - 1] + 1.0, true) > alpha {
-            return f64::INFINITY;
+            return (f64::INFINITY, 0.0);
         }
+        let mut left = 0.0;
         for k in (0..n_d - 1).rev() {
-            if ptail((diffs[k] + diffs[k + 1]) / 2.0, true) > alpha {
-                return diffs[k + 1];
+            let tail = ptail((diffs[k] + diffs[k + 1]) / 2.0, true);
+            if tail > alpha {
+                return (diffs[k + 1], left);
             }
+            left = tail;
         }
-        diffs[0]
+        (diffs[0], left)
     };
     match alternative {
-        Alternative::TwoSided => (lower(alpha / 2.0), upper(alpha / 2.0)),
-        Alternative::Greater => (lower(alpha), f64::INFINITY),
-        Alternative::Less => (f64::NEG_INFINITY, upper(alpha)),
+        Alternative::TwoSided => {
+            let (low, below) = lower(alpha / 2.0);
+            let (high, above) = upper(alpha / 2.0);
+            ((low, high), below + above)
+        }
+        Alternative::Greater => {
+            let (low, below) = lower(alpha);
+            ((low, f64::INFINITY), below)
+        }
+        Alternative::Less => {
+            let (high, above) = upper(alpha);
+            ((f64::NEG_INFINITY, high), above)
+        }
     }
 }
 
@@ -598,7 +629,7 @@ fn rank_sum_interval(
     correct: bool,
     alternative: Alternative,
     level: f64,
-) -> (f64, (f64, f64)) {
+) -> (f64, (f64, f64), Option<f64>) {
     let (m, n) = (x.len(), y.len());
     let alpha = 1.0 - level;
     if method.exact {
@@ -614,7 +645,7 @@ fn rank_sum_interval(
         let estimate = median(&diffs).unwrap_or(f64::NAN);
         if !method.ties {
             let dist = rank_sum_plain(m, n);
-            let bound = |alpha: f64| -> Option<(usize, usize)> {
+            let bound = |alpha: f64| -> Option<(usize, usize, f64)> {
                 let mut qu = dist.quantile(alpha);
                 if dist.below_or_at(qu) <= alpha + TOLER {
                     qu += 1.0;
@@ -622,25 +653,27 @@ fn rank_sum_interval(
                 if qu == 0.0 {
                     None
                 } else {
+                    let tail = dist.below_or_at(qu - 1.0);
                     let qu = qu as usize;
-                    Some((qu, m * n - qu))
+                    Some((qu, m * n - qu, tail))
                 }
             };
-            let ci = match alternative {
+            let whole = ((f64::NEG_INFINITY, f64::INFINITY), 0.0);
+            let (ci, outside) = match alternative {
                 Alternative::TwoSided => match bound(alpha / 2.0) {
-                    None => (f64::NEG_INFINITY, f64::INFINITY),
-                    Some((qu, ql)) => (diffs[qu - 1], diffs[ql]),
+                    None => whole,
+                    Some((qu, ql, tail)) => ((diffs[qu - 1], diffs[ql]), 2.0 * tail),
                 },
                 Alternative::Greater => match bound(alpha) {
-                    None => (f64::NEG_INFINITY, f64::INFINITY),
-                    Some((qu, _)) => (diffs[qu - 1], f64::INFINITY),
+                    None => whole,
+                    Some((qu, _, tail)) => ((diffs[qu - 1], f64::INFINITY), tail),
                 },
                 Alternative::Less => match bound(alpha) {
-                    None => (f64::NEG_INFINITY, f64::INFINITY),
-                    Some((_, ql)) => (f64::NEG_INFINITY, diffs[ql]),
+                    None => whole,
+                    Some((_, ql, tail)) => ((f64::NEG_INFINITY, diffs[ql]), tail),
                 },
             };
-            return (estimate, ci);
+            return (estimate, ci, reached(outside));
         }
         let ptail = |mu: f64, lower: bool| -> f64 {
             let pooled: Vec<f64> = x.iter().map(|v| v - mu).chain(y.iter().copied()).collect();
@@ -653,8 +686,8 @@ fn rank_sum_interval(
                 dist.above(w - 0.25)
             }
         };
-        let ci = searched_interval(&diffs, alpha, alternative, &ptail);
-        return (estimate, ci);
+        let (ci, outside) = searched_interval(&diffs, alpha, alternative, &ptail);
+        return (estimate, ci, reached(outside));
     }
     // The approximation. Both samples are sorted once. The estimate, the median of the
     // n₁n₂ pairwise differences, is selected among them without their being stored
@@ -694,7 +727,35 @@ fn rank_sum_interval(
             root(|d| w(d, correct) - zq(alpha), lo, hi),
         ),
     };
-    (estimate, ci)
+    (estimate, ci, None)
+}
+
+/// The note where the level asked for cannot be reached (open decision #325): an exact
+/// interval that lacks a finite limit its alternative asks for, because the sample is too
+/// small for any pair of its order statistics to leave so little outside. The interval printed
+/// is then labelled with the level it does reach, which is the whole of it.
+fn unreached(
+    ctx: &mut CallContext<'_>,
+    ci: (f64, f64),
+    alternative: Alternative,
+    level: f64,
+    reached: Option<f64>,
+    sample: &str,
+) {
+    let Some(reached) = reached else {
+        return;
+    };
+    let limits = match alternative {
+        Alternative::TwoSided if ci.0.is_infinite() || ci.1.is_infinite() => "two finite limits",
+        Alternative::Greater if ci.0.is_infinite() => "a finite limit",
+        Alternative::Less if ci.1.is_infinite() => "a finite limit",
+        _ => return,
+    };
+    ctx.message(Diagnostic::plain_note(format!(
+        "no interval with {limits} reaches {} with {sample}; the interval printed is the {} one",
+        level_text(level),
+        reached_text(reached)
+    )));
 }
 
 // ----- the function -----
@@ -967,7 +1028,15 @@ fn signed_rank_form(
         ));
     }
     let test = signed_rank_test(&shifted, o.exact, o.correct, o.alternative);
-    let (estimate, ci) = signed_rank_interval(&x, test.method, o.correct, o.alternative, o.level);
+    let (estimate, ci, reached) =
+        signed_rank_interval(&x, test.method, o.correct, o.alternative, o.level);
+    let sample = match (second, test.n) {
+        (None, 1) => "1 value".to_string(),
+        (None, n) => format!("{} values", count(n as u64)),
+        (Some(_), 1) => "1 pair".to_string(),
+        (Some(_), n) => format!("{} pairs", count(n as u64)),
+    };
+    unreached(ctx, ci, o.alternative, o.level, reached, &sample);
     let m = format_float(o.mu);
     let (title, h0, h1, label, header) = match second {
         None => (
@@ -1017,6 +1086,7 @@ fn signed_rank_form(
         header: vec![header],
         table: None,
         estimate: Some(Estimate {
+            reached,
             std_error: None,
             label,
             value: estimate,
@@ -1071,7 +1141,14 @@ fn rank_sum_form(
     }
     let x_shifted: Vec<f64> = x.iter().map(|v| v - o.mu).collect();
     let test = rank_sum_test(&x_shifted, &y, o.exact, o.correct, o.alternative);
-    let (estimate, ci) = rank_sum_interval(&x, &y, test.method, o.correct, o.alternative, o.level);
+    let (estimate, ci, reached) =
+        rank_sum_interval(&x, &y, test.method, o.correct, o.alternative, o.level);
+    let sample = format!(
+        "{} and {} values",
+        count(x.len() as u64),
+        count(y.len() as u64)
+    );
+    unreached(ctx, ci, o.alternative, o.level, reached, &sample);
     let m = format_float(o.mu);
     let shift = if o.mu == 0.0 {
         String::new()
@@ -1128,6 +1205,7 @@ fn rank_sum_form(
             rules: Vec::new(),
         }),
         estimate: Some(Estimate {
+            reached,
             std_error: None,
             label: format!("location shift ({g1} − {g2})"),
             value: estimate,
@@ -1237,7 +1315,7 @@ mod tests {
                     asked.borrow_mut().push((mu.to_bits(), lower));
                     tail(&x, &y, mu, lower)
                 };
-                let kept = searched_interval(&diffs, alpha, alternative, &counted);
+                let (kept, _) = searched_interval(&diffs, alpha, alternative, &counted);
                 let every = plain(&diffs, alpha, alternative, &|mu, lower| {
                     tail(&x, &y, mu, lower)
                 });
@@ -1273,7 +1351,7 @@ mod tests {
                 asked.borrow_mut().push((mu.to_bits(), lower));
                 step(mu, lower)
             };
-            let kept = searched_interval(&diffs, alpha, Alternative::TwoSided, &counted);
+            let (kept, _) = searched_interval(&diffs, alpha, Alternative::TwoSided, &counted);
             let before = RefCell::new(Vec::new());
             let every = plain(&diffs, alpha, Alternative::TwoSided, &|mu, lower| {
                 before.borrow_mut().push((mu.to_bits(), lower));

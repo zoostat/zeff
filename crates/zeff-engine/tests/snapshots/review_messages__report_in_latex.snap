@@ -1,0 +1,67 @@
+---
+source: crates/zeff-engine/tests/review_messages.rs
+expression: "format!(\"{script}---- printed\\n{}---- said\\n{}---- output/table.tex\\n{tex}\",\noutcome.output.stdout, outcome.output.stderr)"
+---
+let w = dataset(wages)
+let a = w.reg(log(wage) ~ educ + exper, fe: worker)
+let b = w.reg(log(wage) ~ educ + exper + age, fe: worker + year, cluster: worker)
+let c = w.glm(union ~ educ + female, family: binomial)
+report([a, b, c]).export("output/table.tex")
+report([a, b, c])
+---- printed
+                           (1)              (2)                (3)
+  exper                 0.033***        -0.001
+                       (0.001)          (0.013)
+  educ               (omitted)        (omitted)            -0.026***
+                                                           (0.006)
+  age                                 (omitted)
+  (intercept)                                              -0.431***
+                                                           (0.088)
+  female                                                    0.045
+                                                           (0.032)
+  ──────────────────────────────────────────────────────────────────
+  Fixed effects           worker     worker, year               none
+  SEs                  classical   cluster worker          classical
+  N                       18,146           18,146             18,412
+  R²              0.053 (within)   0.000 (within)   0.001 (McFadden)
+
+* p < 0.05, ** p < 0.01, *** p < 0.001
+(1) note: `educ` is absorbed by fe: worker and was dropped
+(2) note: `educ`, `age` are absorbed by fe: worker + year and were dropped
+(2) warning[W1004]: little variation left after fe: worker + year: `exper` keeps 0.89% of its variation
+(3) note: not directly comparable with (2): (2) explains log(wage), (3) explains union; (2) is least squares, (3) is logistic, so their coefficients are on different scales
+(3) note: 18,412 rows, against 18,146 in (2): 233 rows have NA in wage or exper, which only (2) holds; 33 more of (3) are not in (2)
+---- said
+note: `educ` is absorbed by fe: worker and was dropped (line 2)
+note: `educ`, `age` are absorbed by fe: worker + year and were dropped (line 3)
+warning[W1004]: little variation left after fe: worker + year: `exper` keeps 0.89% of its variation (line 3)
+  = help: the regressor barely varies within the effects' groups, so its estimate is poorly determined; a coarser effect, or the regressor's group mean as a control, keeps the variation
+---- output/table.tex
+% requires \usepackage{booktabs}
+% 
+\begin{tabular}{lrrr}
+\toprule
+ & (1)   & (2)   & (3)   \\
+\midrule
+exper & 0.033*** & -0.001    &  \\
+ & (0.001)   & (0.013)   &  \\
+educ & (omitted)   & (omitted)   & -0.026*** \\
+ &  &  & (0.006)   \\
+age &  & (omitted)   &  \\
+(intercept) &  &  & -0.431*** \\
+ &  &  & (0.088)   \\
+female &  &  & 0.045    \\
+ &  &  & (0.032)   \\
+\midrule
+Fixed effects & worker & worker, year & none \\
+SEs & classical & cluster worker & classical \\
+N & 18,146 & 18,146 & 18,412 \\
+R\textsuperscript{2} & 0.053 (within) & 0.000 (within) & 0.001 (McFadden) \\
+\bottomrule
+\multicolumn{4}{@{}l@{}}{\footnotesize * p $<$ 0.05, ** p $<$ 0.01, *** p $<$ 0.001} \\
+\multicolumn{4}{@{}l@{}}{\footnotesize (1) educ is absorbed by fe: worker and was dropped.} \\
+\multicolumn{4}{@{}l@{}}{\footnotesize (2) educ, age are absorbed by fe: worker + year and were dropped.} \\
+\multicolumn{4}{@{}l@{}}{\footnotesize (2) Little variation left after fe: worker + year: exper keeps 0.89\% of its variation.} \\
+\multicolumn{4}{@{}l@{}}{\footnotesize (3) Not directly comparable with (2): (2) explains log(wage), (3) explains union; (2) is least squares, (3) is logistic, so their coefficients are on different scales.} \\
+\multicolumn{4}{@{}l@{}}{\footnotesize (3) 18,412 rows, against 18,146 in (2): 233 rows have NA in wage or exper, which only (2) holds; 33 more of (3) are not in (2).} \\
+\end{tabular}

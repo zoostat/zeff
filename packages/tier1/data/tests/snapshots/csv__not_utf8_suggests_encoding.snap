@@ -1,8 +1,8 @@
 ---
 source: packages/tier1/data/tests/csv.rs
-expression: "render(&CsvError::NotUtf8 { row: 2 }, \"data/f.csv\")"
+expression: "render(&CsvError::NotUtf8 { line: 2 }, \"data/f.csv\")"
 ---
-error[Z0608]: row 2 of `data/f.csv` is not valid UTF-8
+error[Z0608]: line 2 of `data/f.csv` is not valid UTF-8
  --> scripts/main.zeff:1:9
   |
 1 | let d = import("data/f.csv")

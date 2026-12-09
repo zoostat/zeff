@@ -150,7 +150,7 @@ the population proportions of 1 are equal in a and b
 the population proportions of 1 differ between a and b
 two_sided
 ---
-note: 23 rows with NA in recommend_before or recommend_after dropped (line 2)
-note: 23 rows with NA in recommend_before or recommend_after dropped (line 3)
-note: 23 rows with NA in recommend_before or recommend_after dropped (line 4)
+note: 23 rows with NA in recommend_after dropped (line 2)
+note: 23 rows with NA in recommend_after dropped (line 3)
+note: 23 rows with NA in recommend_after dropped (line 4)
 note: 2 rows with NA in a or b dropped (line 14)

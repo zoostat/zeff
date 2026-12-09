@@ -30,7 +30,7 @@ plot · w · wage against industry
 
   layer   mark      data   marks   settings
       1   boxplot   w         12   61 values beyond the whiskers
-note: 26 rows with NA in industry or wage dropped (line 2)
+note: 26 rows with NA in wage dropped (line 2)
 
 ## What it uses
 boxplot of a frame group: by:

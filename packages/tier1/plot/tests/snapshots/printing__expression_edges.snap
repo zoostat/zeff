@@ -73,11 +73,11 @@ plot · d · sqrt(-a) against a
   layer   mark     data   marks   settings
       1   points   d          0   size 4.5, alpha 1
 ---
-note: 3 rows with NA in a or NA + 1 dropped (line 2)
-note: 3 rows with NA in a or b * NA dropped (line 3)
+note: 3 rows with NA in NA + 1 dropped (line 2)
+note: 3 rows with NA in b * NA dropped (line 3)
 warning[W0205]: sqrt of a negative number gave NA in 3 rows (line 4)
   = help: a negative number has no real square root; `where(x >= 0)` keeps the rows that have one
-note: 3 rows with NA in a or sqrt(-a) dropped (line 4)
+note: 3 rows with NA in sqrt(-a) dropped (line 4)
 
 let d = frame(a = [1, 2, 3, 4], b = [0.0, -1.0, 5.0, NA])
 let p = d.plot(x: a, y: log(b))
@@ -113,12 +113,12 @@ warning[W0204]: log of zero gave -Inf in 1 row (line 2)
   = help: `log1p(x)` is log(1 + x) and is finite at zero; or keep the rows with `where(x > 0)`
 warning[W0205]: log of a negative number gave NA in 1 row (line 2)
   = help: a negative number has no real logarithm; `where(x > 0)` keeps the rows that have one
-note: 2 rows with NA in a or log(b) dropped (line 4)
-note: 1 row with an infinite value in a or log(b) dropped (line 4)
+note: 2 rows with NA in log(b) dropped (line 4)
+note: 1 row with an infinite value in log(b) dropped (line 4)
 warning[W0204]: division by zero gave Inf or -Inf in 1 row (line 5)
   = help: `where(b != 0)` keeps the rows with a divisor; the infinities stay otherwise
 note: 1 row with NA in a / (a - 2) or b dropped (line 5)
-note: 1 row with an infinite value in a / (a - 2) or b dropped (line 5)
+note: 1 row with an infinite value in a / (a - 2) dropped (line 5)
 
 let d = frame(a = [1, 2, 3], b = [0.5, NA, 2.5]).where(a > 5)
 d.plot(x: a * 2, y: log(b)).points()
@@ -164,7 +164,7 @@ plot · d · mod(a, 2) against div(a, 2)
   layer   mark     data   marks   settings
       1   points   d          3   size 4.5, alpha 1
 ---
-note: 1 row with NA in a or b > 1 dropped (line 2)
+note: 1 row with NA in b > 1 dropped (line 2)
 
 let d = import("data/one_row.csv")
 d.plot(x: x * 2, y: -y).points()
@@ -203,7 +203,7 @@ plot · d · constant against constant_with_na / constant
       1   points   d          3   size 4.5, alpha 1, jitter 0.3
 ---
 note: data/zero_variance.csv read as CSV: 4 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 2)
-note: 1 row with NA in constant_with_na / constant or constant dropped (line 4)
+note: 1 row with NA in constant_with_na / constant dropped (line 4)
 
 let d = import("data/infinities.csv")
 d.plot(x: finite, y: plus - plus).points()
@@ -229,7 +229,7 @@ plot · d · nan_mixed * 0 against abs(both)
 note: data/infinities.csv read as CSV: 3 rows × 5 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
 note: 2 values of nan_mixed read as NA from NaN (line 1)
 warning[W0205]: Inf - Inf gave NA in 1 row (line 2)
-note: 1 row with NA in finite or plus - plus dropped (line 2)
+note: 1 row with NA in plus - plus dropped (line 2)
 note: 2 rows with NA in abs(both) or nan_mixed * 0 dropped (line 3)
 
 let d = import("data/magnitudes.csv")

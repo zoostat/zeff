@@ -93,7 +93,7 @@ fn a_date_stands_at_its_midnight_and_the_breaks_on_the_calendar() {
         x.labels,
         ["2024-02", "2024-03", "2024-04", "2024-05", "2024-06"]
     );
-    assert_eq!(scene.notes, ["1 row with NA in day or level dropped"]);
+    assert_eq!(scene.notes, ["1 row with NA in day dropped"]);
     // For the validation record: the places and the axis of dates written just above.
     zeff_validation::check("points", zeff_validation::STORED, "five readings by day").agreed(
         "the places of the points on an axis of dates, its kind, its title, its limits, its breaks on the calendar and their labels",
@@ -101,7 +101,7 @@ fn a_date_stands_at_its_midnight_and_the_breaks_on_the_calendar() {
     );
     zeff_validation::check("points", zeff_validation::STORED, "edge cases").edge(
         "a row with `NA` for its date",
-        "left out, with the note: 1 row with NA in day or level dropped",
+        "left out, with the note: 1 row with NA in day dropped",
     );
     // The other axis keeps its linear scale.
     assert_eq!(scene.scale("y").unwrap().kind, ScaleKind::Linear);
@@ -255,10 +255,10 @@ fn one_day_and_no_day_still_give_an_axis() {
     assert_eq!(x.limits, (0.0, DAY as f64));
     assert_eq!(x.labels, ["1970-01-01", "1970-01-02"]);
     assert!(scene.panels[0].layers[0].x.is_empty());
-    assert_eq!(scene.notes, ["2 rows with NA in day or level dropped"]);
+    assert_eq!(scene.notes, ["2 rows with NA in day dropped"]);
     edge.edge(
         "every date `NA`",
-        "no mark, an axis from 1970-01-01 to 1970-01-02, and the note: 2 rows with NA in day or level dropped",
+        "no mark, an axis from 1970-01-01 to 1970-01-02, and the note: 2 rows with NA in day dropped",
     );
 }
 

@@ -299,9 +299,9 @@ decision at α = 0.05: fail to reject H0 (p = 0.915)
 Welch's F over 2 groups, the variances not assumed equal; epsilon squared = (SS between − (k − 1) MS within) / SS total
 ---
 note: 2 rows with NA in x or g dropped (line 10)
-note: 211 rows with NA in lwage or industry dropped (line 13)
-note: 6 rows with NA in lwage or industry dropped (line 14)
-note: 211 rows with NA in lwage or industry dropped (line 15)
+note: 211 rows with NA in lwage dropped (line 13)
+note: 6 rows with NA in lwage dropped (line 14)
+note: 211 rows with NA in lwage dropped (line 15)
 note: the classical F of the same sums of squares is 0.560, below 1, so omega squared is negative; read it as no evidence of an effect (line 21)
 note: F is below 1, so epsilon squared is negative; read it as no evidence of an effect (line 22)
 note: the classical F of the same sums of squares is 0.013, below 1, so omega squared is negative; read it as no evidence of an effect (line 25)

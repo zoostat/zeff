@@ -185,7 +185,7 @@ plot · w · wage against educ
 
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 0.3
-note: 26 rows with NA in educ or wage dropped (line 6)
+note: 26 rows with NA in wage dropped (line 6)
 
 // An axis of dates: a date for a limit, and a pattern by which every break is written.
 > let v = frame(read = ["2024-01-15", "2024-02-29", "2024-06-20"], level = [3, 5, 6])

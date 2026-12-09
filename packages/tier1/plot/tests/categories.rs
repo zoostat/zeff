@@ -191,7 +191,7 @@ fn the_layers_share_the_axis_and_a_row_without_a_category_is_counted() {
     let (plot, scene) = with_layer(&plot, points(1.0));
     assert_eq!(scene.panels[0].layers[0].x, [2.0, 1.0, 2.0]);
     assert_eq!(scene.panels[0].layers[0].rows, [1, 3, 4]);
-    assert_eq!(scene.notes, ["1 row with NA in shop or units dropped"]);
+    assert_eq!(scene.notes, ["1 row with NA in shop dropped"]);
     assert_eq!(scene.scale("x").unwrap().labels, ["north", "south"]);
     zeff_validation::check(
         "points",
@@ -204,7 +204,7 @@ fn the_layers_share_the_axis_and_a_row_without_a_category_is_counted() {
     );
     zeff_validation::check("points", zeff_validation::STORED, "edge cases").edge(
         "a row with `NA` for its category",
-        "left out, with the note: 1 row with NA in shop or units dropped",
+        "left out, with the note: 1 row with NA in shop dropped",
     );
     let (_, scene) = with_layer(
         &plot,

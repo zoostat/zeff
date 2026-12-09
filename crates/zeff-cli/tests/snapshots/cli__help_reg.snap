@@ -54,7 +54,8 @@ ARGUMENTS
                   and multiway clustering arrive after 1.0. The variable whose values group the observations
                   for clustered errors (CR1): a number, text, a category, a date or a time, each cluster the
                   rows that share a value.                                                                    (shared)
-    weights:      Var. Weight variable. The weight variable.                                                  (shared)
+    weights:      Var. Weight variable. One weight for each row, zero or positive; `weight_type:` says what
+                  the weights are.                                                                            (shared)
     weight_type:  frequency | analytic | sampling = sampling. Stata's fweight, aweight and pweight. In 1.0
                   the tests refuse `weights:` with `weight_type: sampling` (Z0411) and point to regression
                   with robust errors. What the weights are: `frequency` counts, `analytic` precision

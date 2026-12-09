@@ -24,11 +24,11 @@ warning[W0204]: log10 of zero gave -Inf in 1 row (line 4)
   = help: `log1p(x)` is log(1 + x) and is finite at zero; or keep the rows with `where(x > 0)`
 warning[W0205]: log10 of a negative number gave NA in 1 row (line 4)
   = help: a negative number has no real logarithm; `where(x > 0)` keeps the rows that have one
-note: 2 rows with NA in a or log10(b) dropped (line 4)
-note: 1 row with an infinite value in a or log10(b) dropped (line 4)
+note: 2 rows with NA in log10(b) dropped (line 4)
+note: 1 row with an infinite value in log10(b) dropped (line 4)
 warning[W0204]: log10 of zero gave -Inf in 1 row (line 5)
   = help: `log1p(x)` is log(1 + x) and is finite at zero; or keep the rows with `where(x > 0)`
 warning[W0205]: log10 of a negative number gave NA in 1 row (line 5)
   = help: a negative number has no real logarithm; `where(x > 0)` keeps the rows that have one
-note: 2 rows with NA in a or log10(b) dropped (line 5)
-note: 1 row with an infinite value in a or log10(b) dropped (line 5)
+note: 2 rows with NA in log10(b) dropped (line 5)
+note: 1 row with an infinite value in log10(b) dropped (line 5)

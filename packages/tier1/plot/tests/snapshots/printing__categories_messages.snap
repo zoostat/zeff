@@ -3,7 +3,7 @@ source: packages/tier1/plot/tests/printing.rs
 expression: all
 ---
 == a_number_on_an_axis_of_categories
-note: 1 row with NA in shop or units dropped (line 2)
+note: 1 row with NA in shop dropped (line 2)
 error[Z0401]: the plot places `shop` as categories along `x`, but `units`, which `points` maps to `x`, is an Int, which is placed on a linear scale
  --> scripts/main.zeff:2:46
   |
@@ -22,7 +22,7 @@ error[Z0401]: the plot places `units` on a linear scale along `y`, but `shop`, w
   = help: the layers of a plot share one axis, so what is mapped to `y` must all be categories (a Str or a Category), all be numbers or all be dates (a Date or a DateTime); `category(v)` makes categories of a number
 
 == an_expression_on_an_axis_of_categories
-note: 1 row with NA in shop or units dropped (line 2)
+note: 1 row with NA in shop dropped (line 2)
 error[Z0401]: the plot places `shop` as categories along `x`, but `units * 2`, which `points` maps to `x`, is an expression, which gives numbers
  --> scripts/main.zeff:2:46
   |
@@ -68,7 +68,7 @@ error[Z0401]: `area` fills from its line down to zero, so `y` must be numbers, b
   = help: `points` and `lines` are placed on an axis of categories; `area` needs a number along `y`
 
 == a_band_on_categories
-note: 1 row with NA in units or shop dropped (line 2)
+note: 1 row with NA in shop dropped (line 2)
 error[Z0401]: `ribbon` places its two edges on a linear scale, but the `y` axis of this plot holds the categories of `shop`
  --> scripts/main.zeff:2:36
   |
@@ -78,7 +78,7 @@ error[Z0401]: `ribbon` places its two edges on a linear scale, but the `y` axis 
   = help: `points` and `lines` are placed on an axis of categories; `ribbon` needs a number along `y`
 
 == a_level_line_on_categories
-note: 1 row with NA in units or shop dropped (line 2)
+note: 1 row with NA in shop dropped (line 2)
 error[Z0401]: `hline` stands at a number on its axis, but the `y` axis of this plot holds the categories of `shop`
  --> scripts/main.zeff:2:36
   |
@@ -88,7 +88,7 @@ error[Z0401]: `hline` stands at a number on its axis, but the `y` axis of this p
   = help: `points` and `lines` are placed on an axis of categories; `hline` needs a number along `y`
 
 == an_upright_line_on_categories
-note: 1 row with NA in shop or units dropped (line 2)
+note: 1 row with NA in shop dropped (line 2)
 error[Z0401]: `vline` stands at a number on its axis, but the `x` axis of this plot holds the categories of `shop`
  --> scripts/main.zeff:2:36
   |

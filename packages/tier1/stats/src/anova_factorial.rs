@@ -815,6 +815,7 @@ pub fn anova(
                 statistic: statistic(row),
                 p_value: row.p,
                 effect: Some(Estimate {
+                    reached: None,
                     std_error: None,
                     label: measure.clone(),
                     value: row.effect(which),

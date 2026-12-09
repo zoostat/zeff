@@ -39,7 +39,7 @@ plot · d · constant against constant_with_na
       1   points   d          3   size 4.5, alpha 1, jitter 0.3
 ---
 note: data/zero_variance.csv read as CSV: 4 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 2)
-note: 1 row with NA in constant_with_na or constant dropped (line 4)
+note: 1 row with NA in constant_with_na dropped (line 4)
 
 let d = import("data/infinities.csv")
 d.plot(x: finite, y: plus).points()
@@ -64,8 +64,8 @@ plot · d · nan_mixed against both
 ---
 note: data/infinities.csv read as CSV: 3 rows × 5 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
 note: 2 values of nan_mixed read as NA from NaN (line 1)
-note: 1 row with an infinite value in finite or plus dropped (line 2)
-note: 2 rows with NA in both or nan_mixed dropped (line 3)
+note: 1 row with an infinite value in plus dropped (line 2)
+note: 2 rows with NA in nan_mixed dropped (line 3)
 
 let d = import("data/magnitudes.csv")
 d.plot(x: offset, y: wide).points()
@@ -107,7 +107,7 @@ plot · d · with_na against treated
       1   points   d          2   size 4.5, alpha 1
 ---
 note: data/bools.csv read as CSV: 4 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
-note: 2 rows with NA in treated or with_na dropped (line 2)
+note: 2 rows with NA in with_na dropped (line 2)
 
 let d = import("data/empty.csv")
 d.plot(x: x, y: y).points()
@@ -181,11 +181,11 @@ let d = import("data/guess_boundary.csv")
 d.plot(x: id, y: hours).points()
 exit code 1
 ---
-error[Z0606]: row 1,002 of `data/guess_boundary.csv` has text in a numeric column
+error[Z0606]: data row 1,001 (line 1,002) of `data/guess_boundary.csv` has text in a numeric column
  --> scripts/main.zeff:1:9
   |
 1 | let d = import("data/guess_boundary.csv")
-  |         ^^^^^^ column `hours` read as Int from the first 1,000 rows; row 1,002 holds "varies"
+  |         ^^^^^^ column `hours` read as Int from the first 1,000 rows; data row 1,001 holds "varies"
   |
   = help: declare it with `types: {hours: Str}`, add "varies" to `na_values:`, or fix the file
 
@@ -225,7 +225,7 @@ plot · d · wage against hours
       1   points   d          2   size 4.5, alpha 1
 ---
 note: data/wages.csv read as CSV: 3 rows × 4 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
-note: 1 row with NA in hours or wage dropped (line 2)
+note: 1 row with NA in hours dropped (line 2)
 
 seed(5)
 let d = import("data/wages_large.csv")
@@ -250,4 +250,4 @@ plot · d · hours against female
       1   points   d      1,139   size 4.5, alpha 1, jitter 0.2
 ---
 note: data/wages_large.csv read as CSV: 1,200 rows × 6 variables, types guessed; CSV carries no labels, value labels or categories (line 2)
-note: 61 rows with NA in female or hours dropped (line 4)
+note: 61 rows with NA in hours dropped (line 4)

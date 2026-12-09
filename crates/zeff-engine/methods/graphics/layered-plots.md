@@ -32,7 +32,7 @@ plot · w · wage against educ
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 0.2
       2   lines    m         13   width 1, 1 line
-note: 26 rows with NA in educ or wage dropped (line 3)
+note: 26 rows with NA in wage dropped (line 3)
 
 ## What it uses
 plot of a frame x: y: color:

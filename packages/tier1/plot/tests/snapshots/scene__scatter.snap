@@ -62,5 +62,5 @@ expression: drawn.to_json()
       ]
     }
   ],
-  "notes": ["1 row with NA in dose or response dropped"]
+  "notes": ["1 row with NA in dose dropped"]
 }

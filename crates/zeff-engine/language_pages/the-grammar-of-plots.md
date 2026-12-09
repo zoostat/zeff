@@ -32,7 +32,7 @@ plot · w · wage against educ
       1   points   w      1,492   size 4.5, alpha 0.3
 
 title: Pay and schooling, 2019
-note: 26 rows with NA in educ or wage dropped (line 2)
+note: 26 rows with NA in wage dropped (line 2)
 
 ## Rules worth knowing
 - In `color:` a bare name is a variable, mapped to colours, and a text in quotes is one colour for every mark: `color: union`, `color: "steelblue"`.

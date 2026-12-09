@@ -2,7 +2,7 @@
 source: packages/tier1/data/tests/csv.rs
 expression: "render(&e, \"data/wages.csv\")"
 ---
-error[Z0608]: row 3 of `data/wages.csv` is not valid UTF-8
+error[Z0608]: line 3 of `data/wages.csv` is not valid UTF-8
  --> scripts/main.zeff:1:9
   |
 1 | let d = import("data/wages.csv")

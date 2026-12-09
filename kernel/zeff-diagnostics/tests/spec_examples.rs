@@ -83,8 +83,8 @@ fn diagnostic(code: &str, s: &Source) -> Diagnostic {
         "Z0603" => d("many-to-many merge refused")
             .primary(at(s, 21, "merge"), "firm_id repeats in both frames (412 keys on the left, 37 on the right)")
             .help("find the repeated keys with `firms.duplicates(firm_id)` and remove them, then state `relation: many_to_one`"),
-        "Z0606" => d("row 14,207 of `data/wages.csv` has text in a numeric column")
-            .primary(at(s, 5, "import"), "column `hours` read as Float from the first 1,000 rows; row 14,207 holds \"varies\"")
+        "Z0606" => d("data row 14,206 (line 14,207) of `data/wages.csv` has text in a numeric column")
+            .primary(at(s, 5, "import"), "column `hours` read as Float from the first 1,000 rows; data row 14,206 holds \"varies\"")
             .help("declare it with `types: {hours: Str}`, add \"varies\" to `na_values:`, or fix the file"),
         "Z0701" => d("path `../shared/wages.csv` is outside the project")
             .primary(at(s, 2, "\"../shared/wages.csv\""), "projects read only their own files and declared data roots")

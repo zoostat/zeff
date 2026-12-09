@@ -115,9 +115,9 @@ plot · f · size against founded
   layer   mark     data   marks   settings
       1   points   f        400   size 4.5, alpha 0.4
 ---
-note: 1 row with NA in day or level dropped (line 4)
+note: 1 row with NA in day dropped (line 4)
 note: 2 marks beyond the limits of the `x` axis are cut off at the edge of the panel (line 8)
-note: 1 row with NA in level or day dropped (line 13)
-note: 1 row with NA in day or level dropped (line 15)
-note: 1 row with NA in level or day dropped (line 18)
+note: 1 row with NA in day dropped (line 13)
+note: 1 row with NA in day dropped (line 15)
+note: 1 row with NA in day dropped (line 18)
 note: 267 marks beyond the limits of the `x` axis are cut off at the edge of the panel (line 20)

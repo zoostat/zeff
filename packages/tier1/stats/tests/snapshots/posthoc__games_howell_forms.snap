@@ -187,4 +187,4 @@ each pair on its two groups' own variances and Welch's degrees of freedom; N = 1
 note: `tukey` pools the variances of the groups, which the `anova` did not assume equal; `method: games_howell` compares the pairs without that assumption (line 4)
 note: `games_howell` takes each group's own variance, where the `anova` assumed them equal; `method: tukey` compares the pairs on the pooled variance (line 7)
 note: 2 rows with NA in x or g dropped (line 13)
-note: 35 rows with NA in hours or industry dropped (line 15)
+note: 35 rows with NA in hours dropped (line 15)

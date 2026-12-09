@@ -2,7 +2,7 @@
 source: packages/tier1/data/tests/csv.rs
 expression: "render(&e, \"data/wages.csv\")"
 ---
-error[Z0607]: row 14,207 of `data/wages.csv` has 3 fields, but the header has 4
+error[Z0607]: data row 14,206 (line 14,207) of `data/wages.csv` has 3 fields, but the header has 4
  --> scripts/main.zeff:1:9
   |
 1 | let d = import("data/wages.csv")

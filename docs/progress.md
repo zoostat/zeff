@@ -146,7 +146,11 @@ Step 48a `[engine]` (10 December 2026): the faults of the reviews against R. The
 
 **For the owner, from step 48a.** #362 is yours to overturn: a figure with no unit is computed on such values; a result in the data's own unit is refused with the advice to change the unit, as values too large have been since 0.4.0. Three earlier tests that recorded a fit with standard errors of 0 as accepted now assert the refusal.
 
-**Next.** Step 48b `[function]`: the wrong labels, notes, messages and help lines of the reviews; then 48c `[engine]`, the theme `screen` of #349, brought from 0.11.0 on 9 December with 48b kept beside it (the owner: "Yes, keep both"); then 49, the pre-release routine.
+Step 48b `[function]` (10 December 2026): the wrong labels, notes, messages and help lines of the two reviews against R (#325, #326 item 1, #335 item 2, #338 items 3 to 7, and `chi2_test`). `wilcoxon_test` labels an exact interval with the level it reaches, R's `conf.level` to one decimal, with a note where no finite interval reaches the level asked for; the help on Hedges' g and the line under `proportion_test(ci: exact)` say what is true; a note on rows dropped names only the variables that had missing values, in the tests and in the plots; `Inf` in a tested variable is refused as `reg` refuses it; `chi2_test` names the share that is not positive; `import` names what it read by its delimiter, and its errors give the data row with the file's line; `report` in LaTeX writes its notes as sentences; four messages of the checker and parser and three help pages corrected. 92 help examples, the samples' messages and the stored outputs renewed and read.
+
+**For the owner, from step 48b.** Three things left as they were, each yours to change: the table of `.ci()` of a rank test still names the level asked for, while the printed result names the level reached; the notes of `report` in Word and Typst keep their codes and backticks (LaTeX only was decided); R 4.6.0 prints the level reached and no warning, so the note is Zeff's own.
+
+**Next.** Step 48c `[engine]`: the theme `screen` of #349, brought from 0.11.0 on 9 December with 48b kept beside it (the owner: "Yes, keep both"); then 49, the pre-release routine.
 
 **For the owner, from step 46b.** `Rscript tests/reference/r/install.R`, run by you, would install dagitty; until then the validation report says of the six graph functions that they are held to their definition by exhaustive search and that dagitty was not run.
 

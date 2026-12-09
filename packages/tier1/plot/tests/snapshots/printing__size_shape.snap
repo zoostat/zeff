@@ -128,14 +128,14 @@ no layer draws `label`: `points` writes no text
   layer   mark     data    marks   settings
       1   points   w      18,201   size 4.5, alpha 1
 ---
-note: 245 rows with NA in educ, wage or hours dropped (line 3)
-note: 233 rows with NA in educ, wage or exper dropped (line 4)
+note: 245 rows with NA in wage or hours dropped (line 3)
+note: 233 rows with NA in wage or exper dropped (line 4)
 note: 340 rows with exper of 0 are drawn with no size (line 4)
-note: 211 rows with NA in educ or wage dropped (line 5)
-note: 211 rows with NA in educ or wage dropped (line 6)
-note: 245 rows with NA in educ, wage or hours dropped (line 7)
-note: 211 rows with NA in educ or wage dropped (line 8)
+note: 211 rows with NA in wage dropped (line 5)
+note: 211 rows with NA in wage dropped (line 6)
+note: 245 rows with NA in wage or hours dropped (line 7)
+note: 211 rows with NA in wage dropped (line 8)
 note: `industry` has 12 categories and there are 8 shapes, so the shapes repeat from the ninth category (line 8)
 note: 211 rows dropped where `wage > 100` was NA; `w.where(is_missing(wage))` lists them (line 9)
-note: 245 rows with NA in educ, wage or hours dropped (line 10)
-note: 211 rows with NA in educ or wage dropped (line 12)
+note: 245 rows with NA in wage or hours dropped (line 10)
+note: 211 rows with NA in wage dropped (line 12)

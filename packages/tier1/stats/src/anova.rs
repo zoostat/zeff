@@ -631,6 +631,7 @@ pub fn anova(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         },
         p_value: test.p,
         effect: Some(Estimate {
+            reached: None,
             std_error: None,
             label: which.label().to_string(),
             value: size,

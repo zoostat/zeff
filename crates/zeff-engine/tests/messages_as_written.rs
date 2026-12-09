@@ -58,10 +58,7 @@ fn qq_plot_names_the_variable_and_not_its_own_quantiles() {
     }
     // A plot the script builds names every variable it mapped, as before.
     let (_, _, stderr) = go("let w = dataset(wages)\nw.plot(x: educ, y: wage).points()\n");
-    assert_eq!(
-        stderr,
-        "note: 211 rows with NA in educ or wage dropped (line 2)\n"
-    );
+    assert_eq!(stderr, "note: 211 rows with NA in wage dropped (line 2)\n");
 }
 
 #[test]

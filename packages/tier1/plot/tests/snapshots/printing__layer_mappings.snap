@@ -67,13 +67,13 @@ plot · d · wage against educ
       1   points   d        531   size 4.5, alpha 0.2
       2   points   top       14   y hours, color steelblue, size 4.5, alpha 1
 ---
-note: 6 rows with NA in educ or wage dropped (line 3)
-note: 6 rows with NA in educ or wage dropped (line 4)
-note: 6 rows with NA in educ or wage * 2 dropped (line 4)
-note: 6 rows with NA in educ or wage dropped (line 5)
-note: 6 rows with NA in educ or log(wage) * 20 dropped (line 5)
-note: 6 rows with NA in educ or wage dropped (line 6)
-note: 7 rows with NA in educ, wage or hours dropped (line 7)
+note: 6 rows with NA in wage dropped (line 3)
+note: 6 rows with NA in wage dropped (line 4)
+note: 6 rows with NA in wage * 2 dropped (line 4)
+note: 6 rows with NA in wage dropped (line 5)
+note: 6 rows with NA in log(wage) * 20 dropped (line 5)
+note: 6 rows with NA in wage dropped (line 6)
+note: 7 rows with NA in wage or hours dropped (line 7)
 note: 7 rows with NA in exper or wage dropped (line 7)
 note: 6 rows dropped where `wage > 50` was NA; `d.where(is_missing(wage))` lists them (line 8)
-note: 6 rows with NA in educ or wage dropped (line 9)
+note: 6 rows with NA in wage dropped (line 9)

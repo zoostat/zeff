@@ -508,7 +508,9 @@ pub fn estimate_line(estimate: &Estimate, level: f64) -> String {
         Some((lower, upper)) => format!(
             "{} = {value}   {} CI {}{}, {}{}",
             estimate.label,
-            level_text(level),
+            estimate
+                .reached
+                .map_or_else(|| level_text(level), reached_text),
             if lower.is_infinite() { "(" } else { "[" },
             cells.limits.as_ref().map_or(String::new(), |l| l.0.clone()),
             cells.limits.as_ref().map_or(String::new(), |l| l.1.clone()),
@@ -563,6 +565,18 @@ pub fn elapsed_text(micros: i64) -> String {
 
 pub fn level_text(level: f64) -> String {
     format!("{}%", format_float((level * 1e12).round() / 1e10))
+}
+
+/// The level an interval reaches, as its label writes it: to a tenth of a per cent, `95.1%`,
+/// and `100%` only where it is the whole of it, so that 99.96% is not written as certainty.
+pub fn reached_text(reached: f64) -> String {
+    let tenths = (reached * 1000.0).round() / 10.0;
+    let percent = if reached < 1.0 {
+        tenths.min(99.9)
+    } else {
+        100.0
+    };
+    format!("{}%", format_float(percent))
 }
 
 /// `p < 0.001` or `p = 0.040`.

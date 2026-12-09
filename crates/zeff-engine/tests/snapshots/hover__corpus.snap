@@ -47,7 +47,7 @@ expression: all
     
     IN BRIEF
         - `d.reg(y ~ x1 + x2)`: a linear regression by least squares, printed as a table of estimates.
-    (and 269 lines more)
+    (and 270 lines more)
 ----
 > let x = sq|rt(2.0)
 0:8-0:12, a function

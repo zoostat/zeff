@@ -201,7 +201,7 @@ fn a_box_for_each_value_of_x_and_each_group_there_and_each_panel() {
     assert_eq!(layer.x, [1.0, 2.0, 3.0]);
     assert_eq!(layer.span, [BOX_WIDTH; 3]);
     assert_eq!(layer.middle, [4.0, 5.0, 2.0]);
-    assert_eq!(scene.notes, ["1 row with NA in site or v dropped"]);
+    assert_eq!(scene.notes, ["1 row with NA in v dropped"]);
     zeff_validation::check(
         "boxplot of a plot",
         zeff_validation::STORED,
@@ -214,7 +214,7 @@ fn a_box_for_each_value_of_x_and_each_group_there_and_each_panel() {
     let edge = zeff_validation::check("boxplot of a plot", zeff_validation::STORED, "edge cases");
     edge.edge(
         "a row with `NA` for its value",
-        "left out, with the note: 1 row with NA in site or v dropped",
+        "left out, with the note: 1 row with NA in v dropped",
     );
     // Filled by the arm: where a site has both arms its two boxes share the width, the
     // first at the left; the west has one arm, and its box has the width whole.

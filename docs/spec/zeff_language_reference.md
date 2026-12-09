@@ -528,7 +528,7 @@ Zeff has one missing value, `NA`. Invalid results such as `0/0` become `NA` with
 | Filtering | `where(cond)` drops rows where `cond` is `NA` and says how many; `where(age > 30)` and `where(!(age > 30))` therefore both drop rows with `NA` age, and the note of each says so, so the two never silently partition a frame | Stata's `keep if x > 5` keeps missing x |
 | Statistics | `NA` skipped with a warning giving the count; any `Inf` gives `Inf`; `Inf` and `-Inf` together give `NA` with a warning; a sum of all-NA input is `NA` | R needs `na.rm = TRUE`; R and Stata give 0 for an all-missing sum |
 | Weights | A row with `NA` weight is dropped and counted; a negative weight is an error listing the rows (Z0224), and so are weights more than 1e150 apart, the smallest positive one being a share of nothing; a zero weight leaves the row out of the estimate and the observation count, with a note giving how many (as R's `lm` leaves such rows out of the degrees of freedom) |
-| Models | Rows with `NA` in model variables dropped and counted; `Inf` in a model variable is an error listing the rows (Z0223); `missing: fiml` in SEM | Stata drops silently |
+| Models | Rows with `NA` in model variables dropped and counted; `Inf` in a model variable, or in the variable of a test that squares its values (`t_test`, `anova`, `variance_test`, `reliability`, Pearson's `correlation`), is an error listing the rows (Z0223); `missing: fiml` in SEM | Stata drops silently |
 | Groups | `NA` forms its own group, shown as `NA` | pandas drops it |
 | Merge keys | `NA` never matches; such rows are reported as unmatched | dplyr matches NA keys |
 | Sorting | `NA` last; `Inf` and `-Inf` sort as numbers | |
@@ -1442,11 +1442,11 @@ error[Z0701]: path `../shared/wages.csv` is outside the project
 ```
 
 ```
-error[Z0606]: row 14,207 of `data/wages.csv` has text in a numeric column
+error[Z0606]: data row 14,206 (line 14,207) of `data/wages.csv` has text in a numeric column
  --> scripts/main.zeff:5:13
   |
 5 | let wages = import("data/wages.csv", na_values: [-99])
-  |             ^^^^^^ column `hours` read as Float from the first 1,000 rows; row 14,207 holds "varies"
+  |             ^^^^^^ column `hours` read as Float from the first 1,000 rows; data row 14,206 holds "varies"
   |
   = help: declare it with `types: {hours: Str}`, add "varies" to `na_values:`, or fix the file
 ```

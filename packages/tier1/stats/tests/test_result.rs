@@ -71,6 +71,7 @@ fn welch() -> TestResult {
             rules: Vec::new(),
         }),
         estimate: Some(Estimate {
+            reached: None,
             std_error: None,
             label: "difference (male − female)".to_string(),
             value: 0.153,
@@ -84,6 +85,7 @@ fn welch() -> TestResult {
         },
         p_value: 1e-90,
         effect: Some(Estimate {
+            reached: None,
             std_error: None,
             label: "Hedges' g".to_string(),
             value: 0.30,
@@ -193,6 +195,7 @@ fn the_lines_round_as_the_display_rules_say() {
     assert_eq!(
         estimate_line(
             &Estimate {
+                reached: None,
                 std_error: None,
                 label: "mean".into(),
                 value: 2.5,
@@ -206,6 +209,7 @@ fn the_lines_round_as_the_display_rules_say() {
     assert_eq!(
         estimate_line(
             &Estimate {
+                reached: None,
                 std_error: None,
                 label: "π".into(),
                 value: 0.4,

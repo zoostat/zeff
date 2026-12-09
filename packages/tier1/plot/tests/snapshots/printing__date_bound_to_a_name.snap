@@ -27,7 +27,7 @@ warning[W0101]: `day` hides the function `time::day`
   |     ^^^ a binding with a built-in name
   |
   = help: the function is still reachable as `time::day`; a different name avoids the confusion
-note: 1 row with NA in day or level dropped (line 5)
+note: 1 row with NA in day dropped (line 5)
 warning[W0102]: `day` is both a variable of r and a binding; the variable was used (line 7)
   = help: rename the binding, or the variable with `rename`; where an option takes a variable or a value, a bare name is the frame's variable first
 note: 1 row with NA in day dropped (line 7)

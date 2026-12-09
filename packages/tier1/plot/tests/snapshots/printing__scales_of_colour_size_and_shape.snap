@@ -180,13 +180,13 @@ plot · w · wage against educ
   layer   mark     data   marks   settings
       1   points   w      2,144   color by union, size by hours, alpha 1
 ---
-note: 27 rows with NA in educ or wage dropped (line 2)
-note: 35 rows with NA in educ, wage or hours dropped (line 3)
-note: 27 rows with NA in educ or wage dropped (line 10)
+note: 27 rows with NA in wage dropped (line 2)
+note: 35 rows with NA in wage or hours dropped (line 3)
+note: 27 rows with NA in wage dropped (line 10)
 note: `industry` has 12 categories and the scale 3 colours, so the colours repeat from category 4 (line 10)
-note: 27 rows with NA in educ or wage dropped (line 11)
-note: 35 rows with NA in educ, wage or hours dropped (line 12)
-note: 35 rows with NA in educ, wage or hours dropped (line 13)
-note: 27 rows with NA in educ, wage or gap dropped (line 14)
-note: 27 rows with NA in educ or wage dropped (line 15)
-note: 35 rows with NA in educ, wage or hours dropped (line 18)
+note: 27 rows with NA in wage dropped (line 11)
+note: 35 rows with NA in wage or hours dropped (line 12)
+note: 35 rows with NA in wage or hours dropped (line 13)
+note: 27 rows with NA in wage or gap dropped (line 14)
+note: 27 rows with NA in wage dropped (line 15)
+note: 35 rows with NA in wage or hours dropped (line 18)

@@ -57,7 +57,7 @@ error[Z0101]: no variable `site` in `m`
   = help: the variables of `m` are: year, rate, region, arm
 
 == a_line_in_panels_by_one_variable_twice
-note: 1 row with NA in year or rate dropped (line 2)
+note: 1 row with NA in rate dropped (line 2)
 note: 1 break in a line where rate is NA (line 2)
 note: 1 row with no neighbour to be joined to draws no line (line 2)
 error[Z0401]: `by:` of `facet` names `region` twice

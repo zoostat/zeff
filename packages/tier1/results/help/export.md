@@ -152,7 +152,7 @@ report, describe, summary, plot, points
 > p.export("output/wage.svg")
 > p.export("output/wage.png")
 > p.export("output/wage.typ")
-note: 211 rows with NA in educ or wage dropped (line 7)
+note: 211 rows with NA in wage dropped (line 7)
 
 // The size of the page, by a word or in millimetres, and the notes of the plot under it.
 > p.export("wage_wide.pdf", size: two_column, notes: true)

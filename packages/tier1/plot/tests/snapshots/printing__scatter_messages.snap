@@ -85,7 +85,7 @@ error[Z0101]: no variable `site` in `d`
   = help: the variables of `d` are: dose, response, arm, weight, read, day
 
 == a_value_below_nothing_on_a_log_axis
-note: 1 row with NA in dose or response - 5 dropped (line 2)
+note: 1 row with NA in response - 5 dropped (line 2)
 error[Z0401]: `response - 5` has 2 values at or below 0, which have no place on a log scale: rows 1 and 2 of d
  --> scripts/main.zeff:2:52
   |

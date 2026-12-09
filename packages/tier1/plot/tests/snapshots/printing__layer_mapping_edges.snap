@@ -12,7 +12,7 @@ plot · d · wage against educ
   layer   mark     data   marks   settings
       1   points   d        531   x educ, y wage, size 4.5, alpha 1
 ---
-note: 6 rows with NA in educ or wage dropped (line 3)
+note: 6 rows with NA in wage dropped (line 3)
 
 == each_its_own_y
 plot · d · wage against educ
@@ -25,8 +25,8 @@ plot · d · wage against educ
       1   points   d        531   y wage, size 4.5, alpha 1
       2   points   d        536   y hours, size 4.5, alpha 1
 ---
-note: 6 rows with NA in educ or wage dropped (line 3)
-note: 1 row with NA in educ or hours dropped (line 3)
+note: 6 rows with NA in wage dropped (line 3)
+note: 1 row with NA in hours dropped (line 3)
 
 == a_colour_of_its_own
 plot · d · wage against educ
@@ -43,7 +43,7 @@ no layer draws `color`: every layer has a `color:` of its own
   layer   mark     data   marks   settings
       1   points   d        531   color black, size 4.5, alpha 1
 ---
-note: 6 rows with NA in educ or wage dropped (line 3)
+note: 6 rows with NA in wage dropped (line 3)
 
 == a_size_of_its_own
 plot · d · wage against educ
@@ -60,7 +60,7 @@ no layer draws `size`: every layer sets a `size:` of its own
   layer   mark     data   marks   settings
       1   points   d        531   size 5, alpha 1
 ---
-note: 6 rows with NA in educ or wage dropped (line 3)
+note: 6 rows with NA in wage dropped (line 3)
 
 == a_size_by_a_variable
 plot · d · wage against educ
@@ -75,7 +75,7 @@ plot · d · wage against educ
   layer   mark     data   marks   settings
       1   points   d        530   size by hours, alpha 1
 ---
-note: 7 rows with NA in educ, wage or hours dropped (line 3)
+note: 7 rows with NA in wage or hours dropped (line 3)
 
 == a_shape_by_a_variable
 plot · d · wage against educ
@@ -90,7 +90,7 @@ plot · d · wage against educ
   layer   mark     data   marks   settings
       1   points   d        531   size 4.5, shape by union, alpha 1
 ---
-note: 6 rows with NA in educ or wage dropped (line 3)
+note: 6 rows with NA in wage dropped (line 3)
 
 == its_own_missing_rows
 plot · d · wage against educ
@@ -102,7 +102,7 @@ plot · d · wage against educ
   layer   mark     data   marks   settings
       1   points   d        536   y hours, size 4.5, alpha 1
 ---
-note: 1 row with NA in educ or hours dropped (line 3)
+note: 1 row with NA in hours dropped (line 3)
 
 == a_ramp_of_its_own
 plot · d · wage against educ
@@ -117,7 +117,7 @@ plot · d · wage against educ
   layer   mark     data   marks   settings
       1   points   d        530   color by hours, size 4.5, alpha 1
 ---
-note: 7 rows with NA in educ, wage or hours dropped (line 3)
+note: 7 rows with NA in wage or hours dropped (line 3)
 
 == a_name_twice
 plot · d · wage against educ
@@ -131,7 +131,7 @@ plot · d · wage against educ
 ---
 warning[W0102]: `educ` is both a variable of d and a binding; the variable was used (line 4)
   = help: rename the binding, or write `d["educ"]` and the binding apart; inside a frame method a bare name is the frame's variable first
-note: 6 rows with NA in educ or wage / educ dropped (line 4)
+note: 6 rows with NA in wage / educ dropped (line 4)
 
 == its_frame_written_last
 plot · d · wage against educ

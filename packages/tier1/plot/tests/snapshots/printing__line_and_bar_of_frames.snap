@@ -36,6 +36,6 @@ plot · m · arm
 
 panels: 2 by region: north, south
 ---
-note: 1 row with NA in year or rate dropped (line 2)
+note: 1 row with NA in rate dropped (line 2)
 note: 1 row with NA in arm dropped (line 3)
 note: 1 row with NA in arm dropped (line 4)

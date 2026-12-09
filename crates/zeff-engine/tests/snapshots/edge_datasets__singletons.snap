@@ -263,12 +263,13 @@ wilcoxon_test · rank sum · y by arm
   b       19   13.200
   c        1    6.800
 
-location shift (b − c) = 6.400   95% CI (-Inf, Inf)
+location shift (b − c) = 6.400   100% CI (-Inf, Inf)
 W = 15.00   p = 0.500
 decision at α = 0.05: fail to reject H0 (p = 0.500)
 exact p-value, over the tied ranks
 ---- said
 note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: no interval with two finite limits reaches 95% with 19 and 1 values; the interval printed is the 100% one (line 2)
 
 ==== variance_test · two groups, one of one row
 s.where(arm != "a").variance_test(y, group: arm)

@@ -77,7 +77,9 @@ R's `prop.test` prints chi-squared, which is the square of the z given here, and
 continuity unless `correct = FALSE` is written. Its interval for one proportion is Wilson's,
 as here; for a difference it is Wald's, which is `ci: wald`. Stata's `prtest` prints z with
 Wald's intervals. With `ci: exact` the interval is that of R's `binom.test`, while the statistic
-and the p-value stay those of the z test. The R lines suppose a variable of 0 and 1 with no
+and the p-value stay those of the z test, as the line under the decision says: `binom.test`
+gives the p-value of the exact test, which differs (0.344 against 0.206 for 7 heads in 10
+tosses). The R lines suppose a variable of 0 and 1 with no
 missing value.
 
 ## Related tasks
@@ -133,6 +135,7 @@ N = 10   successes = 7
 proportion (exact) = 0.700   95% CI [0.348, 0.933]
 z = 1.26   p = 0.206
 decision at α = 0.05: fail to reject H0 (p = 0.206)
+p-value of the score test (z); only the interval is exact
 
 // With Yates's correction, which R applies unless told not to.
 > wages.proportion_test(union, p: 0.3, correct: true)

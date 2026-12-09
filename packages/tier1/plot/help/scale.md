@@ -141,7 +141,7 @@ plot · w · wage against educ
 
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 0.5
-note: 26 rows with NA in educ or wage dropped (line 2)
+note: 26 rows with NA in wage dropped (line 2)
 
 // A ramp for a number, from its lowest value to its highest.
 > w.plot(x: educ, y: wage, color: hours).points().scale(color: ["white", "steelblue"])
@@ -156,7 +156,7 @@ plot · w · wage against educ
 
   layer   mark     data   marks   settings
       1   points   w      1,489   size 4.5, alpha 1
-note: 29 rows with NA in educ, wage or hours dropped (line 3)
+note: 29 rows with NA in wage or hours dropped (line 3)
 
 // A palette by its name: `viridis` has a colour for each of twelve categories, where the usual palette has eight.
 > w.plot(x: educ, y: wage, color: industry).points().scale(color: viridis)
@@ -174,7 +174,7 @@ plot · w · wage against educ
 
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 1
-note: 26 rows with NA in educ or wage dropped (line 4)
+note: 26 rows with NA in wage dropped (line 4)
 
 // The usual palette of categories, written out.
 > w.plot(x: educ, y: wage, color: union).points().scale(color: okabe_ito)
@@ -189,7 +189,7 @@ plot · w · wage against educ
 
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 1
-note: 26 rows with NA in educ or wage dropped (line 5)
+note: 26 rows with NA in wage dropped (line 5)
 
 // The colours of fills.
 > w.plot(x: industry, fill: union).bars().scale(fill: ["grey", "steelblue"])
@@ -218,7 +218,7 @@ plot · w · wage against educ
 
   layer   mark     data   marks   settings
       1   points   w      1,489   size by hours, alpha 0.3
-note: 29 rows with NA in educ, wage or hours dropped (line 7)
+note: 29 rows with NA in wage or hours dropped (line 7)
 
 // One size: by area from zero, the largest mark 10 points across.
 > w.plot(x: educ, y: wage, size: hours).points(alpha: 0.3).scale(size: [10])
@@ -233,7 +233,7 @@ plot · w · wage against educ
 
   layer   mark     data   marks   settings
       1   points   w      1,489   size by hours, alpha 0.3
-note: 29 rows with NA in educ, wage or hours dropped (line 8)
+note: 29 rows with NA in wage or hours dropped (line 8)
 
 // A shape for each category, with colours of the script's choosing.
 > w.plot(x: educ, y: wage, color: union, shape: union).points().scale(color: ["black", "firebrick"], shape: ["circle_open", "cross"])
@@ -249,4 +249,4 @@ plot · w · wage against educ
 
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, shape by union, alpha 1
-note: 26 rows with NA in educ or wage dropped (line 9)
+note: 26 rows with NA in wage dropped (line 9)

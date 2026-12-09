@@ -30,7 +30,7 @@ plot · w · wage against educ
       3   fit line   w         80   least squares of wage on educ, width 1, 1 line
 
 caption: Band: 95% confidence interval of the fitted line
-note: 26 rows with NA in educ or wage dropped (line 2)
+note: 26 rows with NA in wage dropped (line 2)
 
 ## What it uses
 scatter fit: color: by:

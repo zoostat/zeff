@@ -186,15 +186,18 @@ pub struct CsvRead {
     /// blank lines, names changed, values read as missing, dates read as text, offsets applied
     /// (W0702), text that differs only in normalisation (W0601).
     pub messages: Vec<Diagnostic>,
+    /// The delimiter the file was read with: given, detected, or the usual one. The note of
+    /// `import` names the format by it.
+    pub delim: u8,
 }
 
 /// Why a file could not be read.
 #[derive(Debug, Clone, PartialEq)]
 pub enum CsvError {
-    /// A row is not valid UTF-8 (Z0608).
-    NotUtf8 { row: usize },
-    /// A row holds a byte the encoding named by `encoding:` cannot decode (Z0608).
-    Undecodable { row: usize, encoding: String },
+    /// A line of the file is not valid UTF-8 (Z0608).
+    NotUtf8 { line: usize },
+    /// A line holds a byte the encoding named by `encoding:` cannot decode (Z0608).
+    Undecodable { line: usize, encoding: String },
     /// The file has no header line (Z0605).
     NoHeader,
     /// A header name is empty (Z0605); the position is 1-based.
@@ -212,18 +215,21 @@ pub enum CsvError {
         second: String,
         snake: String,
     },
-    /// A row has another number of fields than the header (Z0607).
+    /// A row has another number of fields than the header (Z0607): the data row, and the line
+    /// of the file it begins on.
     FieldCount {
         row: usize,
+        line: usize,
         found: usize,
         expected: usize,
     },
-    /// A quote opened on a row is never closed (Z0607).
-    UnclosedQuote { row: usize },
+    /// A quote opened on a line is never closed (Z0607).
+    UnclosedQuote { line: usize },
     /// A value after the first 1,000 rows, or anywhere in a declared column, does not fit the
     /// column's type (Z0606).
     DoesNotFit {
         row: usize,
+        line: usize,
         column: String,
         value: String,
         ty: ColumnType,
@@ -236,10 +242,14 @@ pub enum CsvError {
     },
 }
 
-/// Rows are numbered as a text editor numbers lines: the first line of the file is row 1, a
-/// skipped line counts, the header counts, and a record with a quoted line break is numbered by
-/// its first line.
+/// A record with its two numbers (open decision #326). Its line is numbered as a text editor
+/// numbers lines: the first line of the file is line 1, a skipped line counts, the header
+/// counts, and a record with a quoted line break is numbered by its first line. Its row is the
+/// data row, as everywhere else in Zeff: the first record after the header is row 1, a blank
+/// line is no row, and a value that spans lines makes one row of them. The two come far apart
+/// in a file of text fields, so a message gives both.
 struct Record {
+    line: usize,
     row: usize,
     fields: Vec<String>,
 }
@@ -282,7 +292,7 @@ fn split_records(
                 i += 1;
                 loop {
                     if i >= n {
-                        return Err(CsvError::UnclosedQuote { row: start_row });
+                        return Err(CsvError::UnclosedQuote { line: start_row });
                     }
                     match bytes[i] {
                         b if b == q && i + 1 < n && bytes[i + 1] == q => {
@@ -314,7 +324,7 @@ fn split_records(
                 }
             }
             fields
-                .push(String::from_utf8(field).map_err(|_| CsvError::NotUtf8 { row: start_row })?);
+                .push(String::from_utf8(field).map_err(|_| CsvError::NotUtf8 { line: start_row })?);
             if i < n && bytes[i] == delim {
                 i += 1;
                 if i >= n || at_line_end(i) {
@@ -337,7 +347,8 @@ fn split_records(
             blank_rows += 1;
         } else {
             records.push(Record {
-                row: start_row,
+                line: start_row,
+                row: records.len() + 1,
                 fields,
             });
         }
@@ -396,19 +407,19 @@ fn decode<'a>(
         // The row of the first byte the encoding cannot decode. In UTF-16 a line break is two
         // bytes and the lines cannot be decoded apart, so the row is not named there.
         let utf16 = encoding.name().starts_with("UTF-16");
-        for (row, line) in (1..).zip(bytes.split(|&b| b == b'\n' && !utf16)) {
+        for (number, line) in (1..).zip(bytes.split(|&b| b == b'\n' && !utf16)) {
             if encoding
                 .decode_without_bom_handling_and_without_replacement(line)
                 .is_none()
             {
                 return Err(CsvError::Undecodable {
-                    row,
+                    line: number,
                     encoding: encoding.name().to_string(),
                 });
             }
         }
         return Err(CsvError::Undecodable {
-            row: 1,
+            line: 1,
             encoding: encoding.name().to_string(),
         });
     }
@@ -654,9 +665,15 @@ fn read(bytes: &[u8], options: &CsvOptions, full: bool) -> Result<CsvRead, CsvEr
     };
 
     let Split {
-        records,
+        mut records,
         blank_rows,
     } = split_records(body, delim, options.quote, options.skip + 1)?;
+    // The header is no data row: the record after it is row 1.
+    if options.header {
+        for record in &mut records {
+            record.row -= 1;
+        }
+    }
     if blank_rows > 0 {
         messages.push(Diagnostic::plain_note(format!(
             "{} blank {} skipped",
@@ -681,6 +698,7 @@ fn read(bytes: &[u8], options: &CsvOptions, full: bool) -> Result<CsvRead, CsvEr
         if record.fields.len() != names.len() {
             return Err(CsvError::FieldCount {
                 row: record.row,
+                line: record.line,
                 found: record.fields.len(),
                 expected: names.len(),
             });
@@ -737,6 +755,7 @@ fn read(bytes: &[u8], options: &CsvOptions, full: bool) -> Result<CsvRead, CsvEr
 
     if !full {
         return Ok(CsvRead {
+            delim,
             table: Table::new(Vec::new()).unwrap_or_else(|_| unreachable!()),
             schema,
             messages,
@@ -768,6 +787,7 @@ fn read(bytes: &[u8], options: &CsvOptions, full: bool) -> Result<CsvRead, CsvEr
         zeff_columns::TableError::LengthMismatch { .. } => CsvError::NoHeader,
     })?;
     Ok(CsvRead {
+        delim,
         table,
         schema,
         messages,
@@ -861,6 +881,7 @@ fn build_column(
     let mut offsets = 0usize;
     let does_not_fit = |record: &Record, value: &str| CsvError::DoesNotFit {
         row: record.row,
+        line: record.line,
         column: name.to_string(),
         value: value.to_string(),
         ty,
@@ -935,10 +956,10 @@ fn build_column(
                         });
                     }
                     messages.push(Diagnostic::plain_note(format!(
-                        "{} read as Float: its first {} rows hold whole numbers, and row {} holds {}",
+                        "{} read as Float: its first {} rows hold whole numbers, and {} holds {}",
                         shown(name),
                         count(GUESS_ROWS as u64),
-                        count(data[at].row as u64),
+                        row_and_line(data[at].row, data[at].line),
                         cells[at].unwrap_or_default().trim()
                     )));
                     Column::floats(floats).0
@@ -1018,9 +1039,10 @@ fn build_column(
 
     if !na_hits.is_empty() {
         let total: usize = na_hits.values().sum();
-        let which: Vec<&str> = na_hits
+        // A code with a line break in it is written on the note's one line.
+        let which: Vec<String> = na_hits
             .keys()
-            .map(|i| options.na_values[*i].as_str())
+            .map(|i| escaped(options.na_values[*i].as_str()))
             .collect();
         messages.push(Diagnostic::plain_note(format!(
             "{} {} of {} read as NA from na_values {}",
@@ -1161,10 +1183,10 @@ impl CsvError {
     /// the script `file`.
     pub fn diagnostic(&self, path: &str, span: Span, file: &str) -> Diagnostic {
         let d = match self {
-            CsvError::NotUtf8 { row } => Diagnostic::error("Z0608", format!("row {} of `{path}` is not valid UTF-8", count(*row as u64)))
+            CsvError::NotUtf8 { line } => Diagnostic::error("Z0608", format!("line {} of `{path}` is not valid UTF-8", count(*line as u64)))
                 .primary(span, "the file must be UTF-8, or name its encoding")
                 .help("name the file's encoding, as in `encoding: \"windows-1252\"` (the names of the WHATWG list), or save it as UTF-8 from the program that made it"),
-            CsvError::Undecodable { row, encoding } => Diagnostic::error("Z0608", format!("row {} of `{path}` cannot be decoded as {encoding}", count(*row as u64)))
+            CsvError::Undecodable { line, encoding } => Diagnostic::error("Z0608", format!("line {} of `{path}` cannot be decoded as {encoding}", count(*line as u64)))
                 .primary(span, "a byte the encoding does not have")
                 .help("check the file's encoding in the program that made it; the names of the WHATWG list are accepted, such as `windows-1252`, `iso-8859-15` or `utf-16le`"),
             CsvError::NoHeader => Diagnostic::error("Z0605", format!("`{path}` has no header line"))
@@ -1182,13 +1204,13 @@ impl CsvError {
             CsvError::SnakeClash { first, second, snake } => Diagnostic::error("Z0605", format!("`names: snake` would give both `{first}` and `{second}` the name `{snake}`"))
                 .primary(span, "two columns, one name")
                 .help("rename one of them in the file, or keep the original names with `names: keep`"),
-            CsvError::FieldCount { row, found, expected } => Diagnostic::error("Z0607", format!("row {} of `{path}` has {found} {}, but the header has {expected}", count(*row as u64), if *found == 1 { "field" } else { "fields" }))
+            CsvError::FieldCount { row, line, found, expected } => Diagnostic::error("Z0607", format!("{} of `{path}` has {found} {}, but the header has {expected}", row_and_line(*row, *line), if *found == 1 { "field" } else { "fields" }))
                 .primary(span, "every row must have the same number of fields")
                 .help("a delimiter inside a value must be in quotes, as in \"Smith, John\"; otherwise fix the row"),
-            CsvError::UnclosedQuote { row } => Diagnostic::error("Z0607", format!("row {} of `{path}` opens a quote that is never closed", count(*row as u64)))
+            CsvError::UnclosedQuote { line } => Diagnostic::error("Z0607", format!("line {} of `{path}` opens a quote that is never closed", count(*line as u64)))
                 .primary(span, "the rest of the file was read as one value")
                 .help("a quotation mark inside a quoted value is written twice: \"5\"\" tall\""),
-            CsvError::DoesNotFit { row, column, value, ty, declared } => does_not_fit(path, span, *row, column, value, *ty, *declared),
+            CsvError::DoesNotFit { row, line, column, value, ty, declared } => does_not_fit(path, span, (*row, *line), column, value, *ty, *declared),
             CsvError::NoSuchColumn { name, candidates } => {
                 let mut d = Diagnostic::error("Z0101", format!("no column `{name}` in `{path}`"))
                     .primary(span, "named in `types:`, but not in the file");
@@ -1207,47 +1229,74 @@ impl CsvError {
     }
 }
 
+/// `data row 138,883 (line 187,495)`: the row as the frame would number it, and where the
+/// file holds it (open decision #326).
+fn row_and_line(row: usize, line: usize) -> String {
+    format!(
+        "data row {} (line {})",
+        count(row as u64),
+        count(line as u64)
+    )
+}
+
+/// A value as a message quotes it: on one line, its line breaks and tabs written as the
+/// escapes a Zeff string takes, so that `na_values:` can be given what the message shows.
+fn escaped(value: &str) -> String {
+    let mut out = String::with_capacity(value.len());
+    for c in value.chars() {
+        match c {
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c => out.push(c),
+        }
+    }
+    out
+}
+
 fn does_not_fit(
     path: &str,
     span: Span,
-    row: usize,
+    (row, line): (usize, usize),
     column: &str,
     value: &str,
     ty: ColumnType,
     declared: bool,
 ) -> Diagnostic {
-    let row_text = count(row as u64);
+    let at = row_and_line(row, line);
+    let row_text = format!("data row {}", count(row as u64));
     let col = shown(column);
     let decimal_in_int =
         ty == ColumnType::Int && parse_float(value, &NumberFormat::default()).is_some();
+    let value = &escaped(value);
     let message = match ty {
         ColumnType::Int if decimal_in_int => {
-            format!("row {row_text} of `{path}` has a decimal in a whole-number column")
+            format!("{at} of `{path}` has a decimal in a whole-number column")
         }
         ColumnType::Int | ColumnType::Float => {
-            format!("row {row_text} of `{path}` has text in a numeric column")
+            format!("{at} of `{path}` has text in a numeric column")
         }
-        ColumnType::Bool => format!(
-            "row {row_text} of `{path}` has a value that is not true or false in a Bool column"
-        ),
+        ColumnType::Bool => {
+            format!("{at} of `{path}` has a value that is not true or false in a Bool column")
+        }
         ColumnType::Date => {
-            format!("row {row_text} of `{path}` has a value that is not a date in a Date column")
+            format!("{at} of `{path}` has a value that is not a date in a Date column")
         }
-        ColumnType::DateTime => format!(
-            "row {row_text} of `{path}` has a value that is not a date and time in a DateTime column"
-        ),
+        ColumnType::DateTime => {
+            format!("{at} of `{path}` has a value that is not a date and time in a DateTime column")
+        }
         ColumnType::Str | ColumnType::Category | ColumnType::Opaque(_) => {
-            format!("row {row_text} of `{path}` has a value that does not fit its column")
+            format!("{at} of `{path}` has a value that does not fit its column")
         }
     };
     let label = if declared {
         format!(
-            "column `{column}` declared as {} by `types:`; row {row_text} holds \"{value}\"",
+            "column `{column}` declared as {} by `types:`; {row_text} holds \"{value}\"",
             ty.name()
         )
     } else {
         format!(
-            "column `{column}` read as {} from the first {} rows; row {row_text} holds \"{value}\"",
+            "column `{column}` read as {} from the first {} rows; {row_text} holds \"{value}\"",
             ty.name(),
             count(GUESS_ROWS as u64)
         )

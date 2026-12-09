@@ -446,7 +446,7 @@ fn the_edge_cases_of_a_fitted_line() {
     assert_eq!(
         gave.1,
         [
-            "1 row with NA in x or y dropped",
+            "1 row with NA in x dropped",
             "1 group with fewer than three rows, or with one value of x, has no fitted line",
         ]
     );
@@ -459,7 +459,7 @@ fn the_edge_cases_of_a_fitted_line() {
         "the fitted line of the group that has three rows, at its 80 places",
         1,
     );
-    edge.edge("a row with `NA`, and a group too small beside one that has its line", "the row is left out of the points and of the fit and counted once, 1 row with NA in x or y dropped, and the small group has no line");
+    edge.edge("a row with `NA`, and a group too small beside one that has its line", "the row is left out of the points and of the fit and counted once, 1 row with NA in x dropped, and the small group has no line");
     // A line through every row: a band of no width, and a figure all the same.
     let frame = common::frame(
         "d",

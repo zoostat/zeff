@@ -51,9 +51,9 @@ plot · w · wage > 20 against -educ
 
 no layer yet: a mark such as `.points()` adds one
 ---
-note: 211 rows with NA in educ or log(wage) dropped (line 2)
-note: 245 rows with NA in educ or wage / hours dropped (line 3)
-note: 22 rows with NA in educ or exper^2 dropped (line 4)
+note: 211 rows with NA in log(wage) dropped (line 2)
+note: 245 rows with NA in wage / hours dropped (line 3)
+note: 22 rows with NA in exper^2 dropped (line 4)
 note: 211 rows dropped where `wage > 100` was NA; `w.where(is_missing(wage))` lists them (line 5)
-note: 211 rows with NA in educ or log(wage) dropped (line 6)
+note: 211 rows with NA in log(wage) dropped (line 6)
 note: 211 rows with NA in log(wage) or log(wage, base: 10) dropped (line 7)

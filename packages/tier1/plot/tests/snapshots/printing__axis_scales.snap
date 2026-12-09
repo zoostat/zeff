@@ -86,6 +86,6 @@ plot · w · wage against union
 ---
 note: 1 mark beyond the limits of the `y` axis is cut off at the edge of the panel (line 6)
 note: 1 mark beyond the limits of the `y` axis is cut off at the edge of the panel (line 7)
-note: 211 rows with NA in educ or wage dropped (line 11)
-note: 211 rows with NA in educ or wage dropped (line 12)
-note: 211 rows with NA in union or wage dropped (line 13)
+note: 211 rows with NA in wage dropped (line 11)
+note: 211 rows with NA in wage dropped (line 12)
+note: 211 rows with NA in wage dropped (line 13)

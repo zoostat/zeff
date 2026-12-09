@@ -36,31 +36,29 @@ const FRAME: &str = "let d = frame(y = [1.0, NA, 3.5, 4, 5.5, 6, 7.5, 8, 9, 10.5
 const KEPT: &str = "let k = d.where(!is_missing(w) && w > 0)\n";
 
 /// Every call that takes `weights:`, with the variables its note names before the weight, and
-/// how many of the twelve rows have `NA` in them (row 2, where it reads `y`).
+/// how many of the twelve rows have `NA` in them (row 2, where it reads `y`). The note names
+/// the variables that had a missing value and no other (open decision #325): `y` alone, since
+/// `g` and `z` have none.
 const CALLS: [(&str, &str, usize); 11] = [
     ("t_test(y, mu: 4, WEIGHTS)", "y", 1),
-    ("t_test(y, group: g, WEIGHTS)", "y, g", 1),
-    ("t_test(y, z, paired: true, WEIGHTS)", "y, z", 1),
+    ("t_test(y, group: g, WEIGHTS)", "y", 1),
+    ("t_test(y, z, paired: true, WEIGHTS)", "y", 1),
     ("wilcoxon_test(y, mu: 4, exact: false, WEIGHTS)", "y", 1),
-    (
-        "wilcoxon_test(y, group: g, exact: false, WEIGHTS)",
-        "y, g",
-        1,
-    ),
+    ("wilcoxon_test(y, group: g, exact: false, WEIGHTS)", "y", 1),
     (
         "wilcoxon_test(y, z, paired: true, exact: false, WEIGHTS)",
-        "y, z",
+        "y",
         1,
     ),
-    ("anova(y, group: g, WEIGHTS)", "y, g", 1),
-    ("kruskal_test(y, group: a, WEIGHTS)", "y, a", 1),
-    ("chi2_test(a, g, WEIGHTS)", "a, g", 0),
-    ("fisher_test(a, g, WEIGHTS)", "a, g", 0),
-    ("proportion_test(b, group: g, WEIGHTS)", "b, g", 0),
+    ("anova(y, group: g, WEIGHTS)", "y", 1),
+    ("kruskal_test(y, group: a, WEIGHTS)", "y", 1),
+    ("chi2_test(a, g, WEIGHTS)", "", 0),
+    ("fisher_test(a, g, WEIGHTS)", "", 0),
+    ("proportion_test(b, group: g, WEIGHTS)", "", 0),
 ];
 
 fn listed(names: &str, weight: Option<&str>) -> String {
-    let mut all: Vec<&str> = names.split(", ").collect();
+    let mut all: Vec<&str> = names.split(", ").filter(|name| !name.is_empty()).collect();
     if let Some(w) = weight {
         all.push(w);
     }
@@ -156,7 +154,7 @@ fn analytic_weights_are_counted_in_the_same_way() {
     assert_eq!(code, 0, "{stderr}");
     let all = format!("{stdout}{stderr}");
     assert_eq!(
-        all.matches("note: 29 rows with NA in wage, female or hours dropped (")
+        all.matches("note: 29 rows with NA in wage or hours dropped (")
             .count(),
         2,
         "{all}"

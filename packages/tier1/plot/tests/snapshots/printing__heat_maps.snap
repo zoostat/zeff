@@ -60,5 +60,5 @@ plot · row against column
   layer   mark   data        marks   settings
       1   tile   the frame       4   alpha 1
 ---
-note: 5 rows with NA in column, row or correlation dropped (line 5)
+note: 5 rows with NA in correlation dropped (line 5)
 note: `k` has no correlation: it does not vary, or has fewer than two values (line 5)

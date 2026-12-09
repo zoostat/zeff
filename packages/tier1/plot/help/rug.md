@@ -135,7 +135,7 @@ plot · w · wage against educ
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 0.3
       2   rug      w      1,492   sides both, alpha 0.2
-note: 26 rows with NA in educ or wage dropped (line 4)
+note: 26 rows with NA in wage dropped (line 4)
 
 // The left margin alone, each tick in the colour of its category.
 > w.plot(x: educ, y: wage).points().rug(sides: y, color: union)
@@ -151,7 +151,6 @@ plot · w · wage against educ
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 1
       2   rug      w      1,492   color by union, sides y, alpha 1
-note: 26 rows with NA in educ or wage dropped (line 5)
 note: 26 rows with NA in wage dropped (line 5)
 
 // The default of `sides:` written out, in one colour.
@@ -165,7 +164,7 @@ plot · w · wage against educ
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 1
       2   rug      w      1,518   color firebrick, sides x, alpha 1
-note: 26 rows with NA in educ or wage dropped (line 6)
+note: 26 rows with NA in wage dropped (line 6)
 
 // A frame and variables for the layer alone: the ticks of the highest wages.
 > let top = w.where(wage > 80)
@@ -180,4 +179,4 @@ plot · w · wage against educ
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 0.2
       2   rug      top       10   x educ, y wage, sides both, alpha 1
-note: 26 rows with NA in educ or wage dropped (line 8)
+note: 26 rows with NA in wage dropped (line 8)

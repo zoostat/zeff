@@ -30,7 +30,7 @@ error[Z0401]: `bars` draws each bar from zero to its `y`, so `y` must be numbers
   = help: `points` and `lines` are placed on an axis of categories; `bars` needs a number along `y`
 
 == a_place_of_another_kind
-note: 1 row with NA in shop or units dropped (line 2)
+note: 1 row with NA in shop dropped (line 2)
 error[Z0401]: the plot places `shop` as categories along `x`, but `units`, which `bars` maps to `x`, is an Int, which is placed on a linear scale
  --> scripts/main.zeff:2:44
   |

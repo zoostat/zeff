@@ -7,7 +7,7 @@ wilcoxon_test · signed rank · x
   H1: the distribution of x is not symmetric about 1; values tend to lie on one side of it
 
 N = 9
-pseudomedian = 1.725   95% CI [1.165, 2.370]
+pseudomedian = 1.725   96.1% CI [1.165, 2.370]
 V = 43.00   p = 0.012
 decision at α = 0.05: reject H0 (p = 0.012)
 exact p-value, no ties
@@ -25,7 +25,7 @@ wilcoxon_test · signed rank · paired · x and y
   H1: the paired differences x − y tend to lie above 0
 
 N = 9 pairs
-pseudomedian of differences (x − y) = 0.460   95% CI [0.175, Inf)
+pseudomedian of differences (x − y) = 0.460   95.1% CI [0.175, Inf)
 V = 40.00   p = 0.020
 decision at α = 0.05: reject H0 (p = 0.020)
 exact p-value, no ties
@@ -43,7 +43,7 @@ wilcoxon_test · signed rank · v
   H1: the distribution of v is not symmetric about 5; values tend to lie on one side of it
 
 N = 15
-pseudomedian = 5.000   95% CI [3.500, 7.000]
+pseudomedian = 5.000   96.8% CI [3.500, 7.000]
 V = 60.00   p = 0.900
 decision at α = 0.05: fail to reject H0 (p = 0.900)
 exact p-value, over the tied ranks, 3 differences of 0 set aside
@@ -64,7 +64,7 @@ wilcoxon_test · rank sum · s by grp
   grp=1   10    1.415
   grp=2    5    0.900
 
-location shift (grp=1 − grp=2) = 0.305   95% CI [-0.150, 0.760]
+location shift (grp=1 − grp=2) = 0.305   96% CI [-0.150, 0.760]
 W = 35.00   p = 0.254
 decision at α = 0.05: fail to reject H0 (p = 0.254)
 exact p-value, no ties
@@ -88,7 +88,7 @@ wilcoxon_test · rank sum · s by grp
   grp=1   10    1.415
   grp=2    5    0.900
 
-location shift (grp=1 − grp=2) = 0.305   95% CI [-0.150, 0.760]
+location shift (grp=1 − grp=2) = 0.305   96% CI [-0.150, 0.760]
 W = 30.00   p = 0.594
 decision at α = 0.05: fail to reject H0 (p = 0.594)
 exact p-value, no ties
@@ -105,4 +105,4 @@ W = 476715.50   p = 0.003
 decision at α = 0.05: reject H0 (p = 0.003)
 normal approximation with continuity correction, ties
 ---
-note: 21 rows with NA in lwage or female dropped (line 14)
+note: 21 rows with NA in lwage dropped (line 14)

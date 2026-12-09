@@ -1379,6 +1379,32 @@ impl<'a> Parser<'a> {
             }
         }
         self.expect(&K::RParen, "`,` or `)`")?;
+        // Braces round the body, as R and JavaScript write a function (open decision #338):
+        // after `)` a brace opens a block, a block is no expression, and the plain message
+        // did not say that the braces are the fault. Where the braces hold the fields of a
+        // record, the record was meant, and it is read as one inside parentheses.
+        if self.at(&K::LBlock) {
+            let span = self.span();
+            let mut after = self.tokens[self.pos + 1..]
+                .iter()
+                .filter(|token| !matches!(token.kind, K::Newline))
+                .map(|token| &token.kind);
+            let record = match after.next() {
+                Some(K::RBrace) => true,
+                Some(K::Name(_) | K::Keyword(_)) => matches!(after.next(), Some(K::Colon)),
+                _ => false,
+            };
+            self.report(if record {
+                Diagnostic::error("Z0301", "a record as the body of a function written where it is used goes in parentheses")
+                    .primary(span, "read as the start of a block")
+                    .help("write `fn(t) ({low: t, high: t + 1})`: straight after the parameters a brace opens a block of statements, which a function written where it is used does not take")
+            } else {
+                Diagnostic::error("Z0301", "the body of a function written where it is used takes no braces")
+                    .primary(span, "one expression, without braces")
+                    .help("write the expression itself, as in `fn(t) t + 1`; a function of several statements is defined with a name, `fn f(t: Float) -> Float { ... }`, and passed by that name")
+            });
+            return Err(Abort);
+        }
         let body = self.expr()?;
         Ok(Expr {
             kind: ExprKind::FnLiteral {

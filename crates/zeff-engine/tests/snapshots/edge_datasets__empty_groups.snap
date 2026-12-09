@@ -296,7 +296,7 @@ g.where(site == "c" || site == "d").t_test(y, group: place)
 ---- exit 1
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
-note: 11 rows with NA in y or place dropped (line 3)
+note: 11 rows with NA in y dropped (line 3)
 error[Z0401]: `t_test` needs at least two values of y in c, but there is one
  --> scripts/main.zeff:3:44
   |
@@ -348,7 +348,7 @@ wilcoxon_test · rank sum · y by place
   a       9    4.400
   b       9    5.800
 
-location shift (a − b) = -1.000   95% CI [-2.600, 0.200]
+location shift (a − b) = -1.000   95.3% CI [-2.600, 0.200]
 W = 20.00   p = 0.072
 decision at α = 0.05: fail to reject H0 (p = 0.072)
 exact p-value, over the tied ranks
@@ -372,7 +372,7 @@ decision at α = 0.05: fail to reject H0 (p = 0.192)
 Levene's test over 3 groups, distances taken from each group's median (Brown–Forsythe)
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
-note: 11 rows with NA in y or place dropped (line 3)
+note: 11 rows with NA in y dropped (line 3)
 
 ==== proportion_test · two levels with no row
 k.proportion_test(passed, group: place)
@@ -396,7 +396,7 @@ g.anova(y, group: place)
 ---- exit 1
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
-note: 11 rows with NA in y or place dropped (line 3)
+note: 11 rows with NA in y dropped (line 3)
 error[Z0401]: Welch's `anova` needs at least two values of `y` in every group, but c has one
  --> scripts/main.zeff:3:9
   |
@@ -429,7 +429,7 @@ decision at α = 0.05: fail to reject H0 (p = 0.143)
 classical F over 3 groups on the pooled within-group variance; eta squared = SS between / SS total
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
-note: 11 rows with NA in y or place dropped (line 3)
+note: 11 rows with NA in y dropped (line 3)
 
 ==== anova · two levels with no row
 k.anova(y, group: place)
@@ -466,7 +466,7 @@ decision at α = 0.05: fail to reject H0 (p = 0.092)
 chi-squared approximation over 3 groups, ranks averaged over ties and the tie correction applied
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
-note: 11 rows with NA in y or place dropped (line 3)
+note: 11 rows with NA in y dropped (line 3)
 
 ==== chi2_test · a level with no row in a table
 k.chi2_test(passed, place)
@@ -697,7 +697,7 @@ plot · g · y against place
       1   boxplot   g          3   0 values beyond the whiskers
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
-note: 11 rows with NA in place or y dropped (line 3)
+note: 11 rows with NA in y dropped (line 3)
 
 ==== histogram of a frame · a group with no value
 g.histogram(y, by: place)

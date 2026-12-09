@@ -128,4 +128,4 @@ warning[W0213]: `u` and `v` run against the rest of the scale: their correlation
   = help: an item worded the other way round is named in `reverse:`, as `reverse: [v]`; the items are left as they are here
 warning[W0213]: `same` has the same value in every row kept, so it has no correlation with the rest of the scale (line 16)
   = help: an item that does not vary adds nothing to a scale: consider leaving it out
-note: 2 rows with NA in u, w or gap dropped (line 17)
+note: 2 rows with NA in gap dropped (line 17)

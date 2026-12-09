@@ -110,8 +110,8 @@ fn an_end_above_the_other_no_length_and_an_end_that_is_not_there() {
     assert_eq!(
         scene.notes,
         [
-            "2 rows with NA in x, lower or upper dropped",
-            "1 row with an infinite value in x, lower or upper dropped",
+            "2 rows with NA in lower or upper dropped",
+            "1 row with an infinite value in lower dropped",
             "2 intervals have lower above upper: they are drawn between the two",
         ]
     );
@@ -125,7 +125,7 @@ fn an_end_above_the_other_no_length_and_an_end_that_is_not_there() {
         4,
     );
     let edge = zeff_validation::check("errorbars", zeff_validation::STORED, "edge cases");
-    edge.edge("an end that is `NA` or infinite", "the interval is left out, with the notes: 2 rows with NA in x, lower or upper dropped; 1 row with an infinite value in x, lower or upper dropped");
+    edge.edge("an end that is `NA` or infinite", "the interval is left out, with the notes: 2 rows with NA in lower or upper dropped; 1 row with an infinite value in lower dropped");
     edge.edge("a lower end above the upper one", "drawn between the two, with the note: 2 intervals have lower above upper: they are drawn between the two");
     edge.edge(
         "two ends that are equal",

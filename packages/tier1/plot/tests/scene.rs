@@ -496,7 +496,7 @@ fn an_infinite_value_is_not_drawn_and_is_counted_apart() {
     assert_eq!(
         drawn.notes,
         [
-            "1 row with NA in x or y dropped",
+            "1 row with NA in x dropped",
             "2 rows with an infinite value in x or y dropped"
         ]
     );
@@ -518,7 +518,7 @@ fn a_second_layer_over_the_same_rows_does_not_repeat_the_note() {
             ..points()
         },
     );
-    assert_eq!(first.notes, ["1 row with NA in dose or response dropped"]);
+    assert_eq!(first.notes, ["1 row with NA in dose dropped"]);
     assert_eq!(second.notes, first.notes);
     assert_eq!(second.panels[0].layers.len(), 2);
 }
@@ -1040,7 +1040,7 @@ fn a_row_without_a_category_is_drawn_in_the_grey_of_na_which_comes_last() {
     let drawn = with_layer(&coloured(frame("d", columns), "g"), points()).1;
     assert_eq!(drawn.scale("color").unwrap().labels, ["a", "b"]);
     assert_eq!(shades(&drawn, 0), [1.0, 2.0]);
-    assert_eq!(drawn.notes, ["1 row with NA in x or y dropped"]);
+    assert_eq!(drawn.notes, ["1 row with NA in x dropped"]);
 }
 
 #[test]
@@ -1226,8 +1226,8 @@ fn a_row_without_a_finite_value_on_the_ramp_is_not_drawn_and_is_counted() {
     assert_eq!(
         drawn.notes,
         [
-            "2 rows with NA in x, y or g dropped",
-            "1 row with an infinite value in x, y or g dropped"
+            "2 rows with NA in x or g dropped",
+            "1 row with an infinite value in g dropped"
         ]
     );
     // The value of a row that is not drawn does not stretch the ramp.
@@ -1247,7 +1247,7 @@ fn a_row_without_a_finite_value_on_the_ramp_is_not_drawn_and_is_counted() {
         },
         points(),
     );
-    assert_eq!(drawn.notes, ["1 row with NA in x or y dropped"]);
+    assert_eq!(drawn.notes, ["1 row with NA in x dropped"]);
     assert_eq!(shades(&drawn, 0), drawn.panels[0].layers[0].x);
 }
 
@@ -1263,7 +1263,7 @@ fn a_ramp_of_one_value_and_of_none() {
     assert_eq!(drawn.scale("color").unwrap().limits, (0.0, 1.0));
     assert!(drawn.panels[0].layers[0].x.is_empty());
     assert_eq!(shades(&drawn, 0), [0.0_f64; 0]);
-    assert_eq!(drawn.notes, ["2 rows with NA in x, y or g dropped"]);
+    assert_eq!(drawn.notes, ["2 rows with NA in g dropped"]);
     // An empty frame: the unit ramp, and categories of nothing.
     let drawn = by_g(floats(&[]));
     assert_eq!(drawn.scale("color").unwrap().limits, (0.0, 1.0));
@@ -1709,7 +1709,7 @@ fn the_scale_of_sizes_runs_from_0_to_the_largest_value_drawn() {
     let (_, drawn) = with_layer(&p, points());
     assert_eq!(drawn.scale("size").unwrap().limits, (0.0, 5.0));
     assert_eq!(sizes(&drawn, 0), [2.0, 5.0]);
-    assert_eq!(drawn.notes, ["1 row with NA in x, y or z dropped"]);
+    assert_eq!(drawn.notes, ["1 row with NA in x dropped"]);
     // The label of the variable is the title of the scale and of its legend.
     let mut columns = positions(2);
     columns.push((
@@ -1762,7 +1762,7 @@ fn nothing_above_zero_to_size_gives_the_scale_from_0_to_1() {
     let drawn = by_z(&[None, None]);
     assert_eq!(drawn.scale("size").unwrap().limits, (0.0, 1.0));
     assert!(sizes(&drawn, 0).is_empty());
-    assert_eq!(drawn.notes, ["2 rows with NA in x, y or z dropped"]);
+    assert_eq!(drawn.notes, ["2 rows with NA in z dropped"]);
     // No row.
     let drawn = by_z(&[]);
     assert_eq!(drawn.scale("size").unwrap().limits, (0.0, 1.0));
@@ -1799,8 +1799,8 @@ fn a_row_without_a_size_or_with_one_below_0_is_not_drawn_and_is_counted() {
     assert_eq!(
         drawn.notes,
         [
-            "1 row with NA in x, y or z dropped",
-            "2 rows with an infinite value in x, y or z dropped",
+            "1 row with NA in z dropped",
+            "2 rows with an infinite value in z dropped",
             "2 rows with z below 0 dropped: `size` shows amounts of 0 or more",
         ]
     );
@@ -1999,7 +1999,7 @@ fn the_size_of_a_layer_takes_the_place_of_the_size_of_the_plot() {
     assert_eq!(
         both.notes,
         [
-            "1 row with NA in x, y or z dropped",
+            "1 row with NA in z dropped",
             "1 row with z below 0 dropped: `size` shows amounts of 0 or more",
             "1 row with z of 0 is drawn with no size",
         ]

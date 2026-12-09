@@ -1288,6 +1288,7 @@ pub fn margins(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                 p_value: f64::NAN,
                 effect: None,
                 estimate: Some(Estimate {
+                    reached: None,
                     std_error: None,
                     label: term,
                     value: if estimable { estimate } else { f64::NAN },
@@ -1323,6 +1324,7 @@ pub fn margins(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             p_value: p,
             effect: None,
             estimate: Some(Estimate {
+                reached: None,
                 std_error: None,
                 label: term,
                 value: estimate,

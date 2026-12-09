@@ -210,6 +210,7 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
         &path,
         read.table.rows(),
         read.table.n_cols(),
+        read.delim,
     )));
     for message in read.messages {
         ctx.message(message);
@@ -221,11 +222,22 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
     Ok(Value::Frame(Frame::new(read.table.with_source(&source))))
 }
 
-/// The one note every import prints (Language Reference, section 6.1): what the format carried
-/// and what it could not. A CSV carries values alone.
-pub fn format_note(path: &str, rows: usize, cols: usize) -> String {
+/// The one note every import prints (Language Reference, section 6.1): the format read, and
+/// what it carried and could not. The format is named by the delimiter the file was read with
+/// (open decision #325): commas are CSV, tabs TSV, and anything else delimited text with its
+/// delimiter, as a semicolon or a space. Each carries values alone.
+pub fn format_note(path: &str, rows: usize, cols: usize, delim: u8) -> String {
+    let (read_as, format) = match delim {
+        b',' => ("CSV".to_string(), "CSV"),
+        b'\t' => ("TSV".to_string(), "TSV"),
+        b' ' => ("text delimited by spaces".to_string(), "delimited text"),
+        other => (
+            format!("text delimited by `{}`", other as char),
+            "delimited text",
+        ),
+    };
     format!(
-        "{path} read as CSV: {} {} × {} {}, types guessed; CSV carries no labels, value labels or categories",
+        "{path} read as {read_as}: {} {} × {} {}, types guessed; {format} carries no labels, value labels or categories",
         count(rows as u64),
         if rows == 1 { "row" } else { "rows" },
         count(cols as u64),

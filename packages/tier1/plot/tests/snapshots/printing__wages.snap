@@ -35,7 +35,7 @@ plot · w · wage against educ
       1   points   w      18,201   size 4.5, alpha 0.3
       2   points   top        26   size 8, alpha 1
 ---
-note: 211 rows with NA in educ or wage dropped (line 4)
-note: 211 rows with NA in educ or wage dropped (line 5)
+note: 211 rows with NA in wage dropped (line 4)
+note: 211 rows with NA in wage dropped (line 5)
 note: 211 rows dropped where `wage > 100` was NA; `w.where(is_missing(wage))` lists them (line 6)
-note: 211 rows with NA in educ or wage dropped (line 7)
+note: 211 rows with NA in wage dropped (line 7)

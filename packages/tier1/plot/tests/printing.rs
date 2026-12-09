@@ -45,7 +45,7 @@ fn the_wages_scatter_reads_sensibly_as_text() {
         "  y      Hourly wage          linear   -3.913 to 159.833   0, 50, 100, 150\n",
         "      1   points   w      18,201   size 4.5, alpha 1\n",
         "      2   points   top        26   size 8, alpha 1\n",
-        "note: 211 rows with NA in educ or wage dropped (line 4)\n",
+        "note: 211 rows with NA in wage dropped (line 4)\n",
     ] {
         assert!(text.contains(line), "{line}\n{text}");
     }
@@ -125,10 +125,7 @@ fn a_plot_is_a_value_that_adding_a_layer_does_not_change() {
     assert!(plots[3].contains("      2   points"), "{stdout}");
     // The note is raised where the layer is added, once: the second layer leaves out the same
     // row and does not repeat it, and printing a plot raises nothing.
-    assert_eq!(
-        stderr,
-        "note: 1 row with NA in dose or response dropped (line 3)\n"
-    );
+    assert_eq!(stderr, "note: 1 row with NA in dose dropped (line 3)\n");
 }
 
 #[test]
@@ -139,7 +136,7 @@ fn a_layer_of_another_frame_raises_its_own_note() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stderr,
-        "note: 1 row with NA in dose or response dropped (line 3)\nnote: 2 rows with NA in dose or response dropped (line 3)\n"
+        "note: 1 row with NA in dose dropped (line 3)\nnote: 2 rows with NA in dose dropped (line 3)\n"
     );
 }
 
@@ -233,13 +230,13 @@ fn a_position_mapped_from_an_expression_reads_sensibly_as_text() {
         "plot · w · log(wage) against educ\n",
         "  y      log(wage)            linear   1.07304 to 5.2147   2, 3, 4, 5\n",
         "      1   points   w      18,201   size 4.5, alpha 1\n",
-        "note: 211 rows with NA in educ or log(wage) dropped (line 2)\n",
+        "note: 211 rows with NA in log(wage) dropped (line 2)\n",
         "  y      wage / hours         linear   -0.169223 to 5.72676   0, 1, 2, 3, 4, 5\n",
         "      1   points   w      18,167   size 4.5, alpha 1\n",
-        "note: 245 rows with NA in educ or wage / hours dropped (line 3)\n",
+        "note: 245 rows with NA in wage / hours dropped (line 3)\n",
         "  y      exper^2              linear   -64.8 to 1360.8   0, 200, 400, 600, 800, 1000, 1200\n",
         "      1   points   w      18,390   size 4.5, alpha 1\n",
-        "note: 22 rows with NA in educ or exper^2 dropped (line 4)\n",
+        "note: 22 rows with NA in exper^2 dropped (line 4)\n",
         "      2   points   top        26   size 8, alpha 1\n",
         "plot · w · log(wage, base: 10) against log(wage)\n",
         "note: 211 rows with NA in log(wage) or log(wage, base: 10) dropped (line 7)\n",
@@ -487,7 +484,7 @@ fn a_coloured_plot_reads_sensibly_as_text() {
         "  shown as\n  viridis, dark purple to yellow\n  #48b\n",
         "no layer draws `fill`: `points` takes its colour from `color`\n",
         "      1   points   w      18,179   size 4.5, alpha 0.3\n",
-        "note: 233 rows with NA in educ, wage or exper dropped (line 5)\n",
+        "note: 233 rows with NA in wage or exper dropped (line 5)\n",
         "Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more",
         "orange, sky blue, bluish green, yellow, blue and 7 more",
         "note: `industry` has 12 categories and the palette 8 colours, so the colours repeat from the ninth category (line 6)\n",
@@ -617,11 +614,11 @@ fn a_sized_and_shaped_plot_reads_sensibly_as_text() {
         "  size        Hours worked   sqrt    0 to 69.2   by area, up to 18 across\n",
         "no layer yet: a mark such as `.points()` adds one\n",
         "      1   points   w      18,167   size by hours, alpha 1\n",
-        "note: 245 rows with NA in educ, wage or hours dropped (line 3)\n",
+        "note: 245 rows with NA in wage or hours dropped (line 3)\n",
         "  size        Potential labour-market experience: age less schooling less six   sqrt    0 to 36\n",
         "  shown as\n  by area, up to 18 across\n",
         "      1   points   w      18,179   size by exper, alpha 0.3\n",
-        "note: 233 rows with NA in educ, wage or exper dropped (line 4)\n",
+        "note: 233 rows with NA in wage or exper dropped (line 4)\n",
         "note: 340 rows with exper of 0 are drawn with no size (line 4)\n",
         "  size                constant   every mark   3\n",
         "  shape               constant   every mark   cross\n",
@@ -640,16 +637,12 @@ fn a_sized_and_shaped_plot_reads_sensibly_as_text() {
         "  label       Firm identifier             the text of a mark\n",
         "no layer draws `group`: `points` draws each row by itself\n",
         "no layer draws `label`: `points` writes no text\n",
-        "note: 211 rows with NA in educ or wage dropped (line 12)\n",
+        "note: 211 rows with NA in wage dropped (line 12)\n",
     ] {
         assert!(text.contains(line), "{line}\n{text}");
     }
     // Sizing by a variable whose largest rows are dropped says so once for each statement.
-    assert_eq!(
-        text.matches("with NA in educ, wage or hours dropped")
-            .count(),
-        3
-    );
+    assert_eq!(text.matches("with NA in wage or hours dropped").count(), 3);
     insta::assert_snapshot!("size_shape", text);
 }
 
@@ -1871,7 +1864,7 @@ fn an_axis_of_categories_reads_sensibly_as_text() {
         "  y      units   linear     6.45 to 18.55   8, 10, 12, 14, 16, 18\n",
         "  y      shop    category   0.4 to 3.6      east, north, south\n",
         "  x      shop    category   0.4 to 4.6      east, north, south, west\n",
-        "note: 1 row with NA in shop or units dropped (line 3)\n",
+        "note: 1 row with NA in shop dropped (line 3)\n",
         "  x      Industry      category   0.4 to 12.6\n",
     ] {
         assert!(text.contains(line), "{line}\n{text}");
@@ -2418,7 +2411,7 @@ fn an_axis_of_dates_reads_sensibly_as_text() {
         "  y      day     date     2024-01-07 to 2024-06-27   2024-02, 2024-03, 2024-04, 2024-05, 2024-06\n",
         "  x      day     date     2024-03-31 to 2024-04-02   2024-03-31, 2024-04-01, 2024-04-02\n",
         "  x      Date founded                date     1947-01-17 to 2012-11-23   1950, 1960, 1970, 1980, 1990, 2000, 2010\n",
-        "note: 1 row with NA in day or level dropped (line 5)\n",
+        "note: 1 row with NA in day dropped (line 5)\n",
     ] {
         assert!(text.contains(line), "{line}\n{text}");
     }
@@ -2790,13 +2783,12 @@ fn a_mapping_computes_the_functions_written_in_zeff_as_add_does() {
         let renamed: Vec<String> = theirs
             .iter()
             .map(|line| {
-                line.replace(
-                    " or v ",
-                    &format!(
-                        " or {} ",
-                        &mapped[mapped.find("y: ").unwrap() + 3..mapped.rfind(").points").unwrap()]
-                    ),
-                )
+                // The note names the variable that held the missing value: the made `v`
+                // there, the expression here, alone or after another.
+                let written =
+                    &mapped[mapped.find("y: ").unwrap() + 3..mapped.rfind(").points").unwrap()];
+                line.replace(" or v ", &format!(" or {written} "))
+                    .replace(" in v dropped", &format!(" in {written} dropped"))
             })
             .collect();
         assert_eq!(ours, renamed, "{mapped}");
@@ -3046,7 +3038,7 @@ fn the_notes_of_a_statement_are_those_of_the_plot_it_ends_with() {
     };
     let head = "let w = dataset(wages).add(gap = wage - 20)\n";
     let repeat = "note: `industry` has 12 categories and the palette 8 colours, so the colours repeat from the ninth category";
-    let na = "note: 211 rows with NA in educ or wage dropped";
+    let na = "note: 211 rows with NA in wage dropped";
     // The layer, then the scale that mends it: no stale note.
     assert_eq!(
         notes(&format!(
@@ -3081,7 +3073,7 @@ fn the_notes_of_a_statement_are_those_of_the_plot_it_ends_with() {
     ));
     assert_eq!(
         sized,
-        ["note: 211 rows with NA in educ, wage or gap dropped (line 2)"]
+        ["note: 211 rows with NA in wage or gap dropped (line 2)"]
     );
     let unsized_ = notes(&format!(
         "{head}let p = w.plot(x: educ, y: wage, size: gap).points()\n"
@@ -4466,7 +4458,7 @@ fn a_scatter_with_a_fitted_line_is_exported_in_the_three_formats() {
         (code, stderr.as_str()),
         (
             0,
-            "note: 1 row with NA in dose or response dropped (line 2)\nnote: 1 row with NA in dose or response dropped (line 6)\n"
+            "note: 1 row with NA in response dropped (line 2)\nnote: 1 row with NA in response dropped (line 6)\n"
         ),
         "{stdout}"
     );

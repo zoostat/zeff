@@ -44,4 +44,4 @@ drawing 252.283 by 187.087
 [axis:y] segment 28.17,14.391 to 31.17,14.391 stroke #222222 0.5
 [axis:y] text 25.17,17.063 end "8" sans 8 #222222
 [axis:y] text 13,81.582 middle turned 90 "level" sans 9 #222222
-note: 1 row with NA in day or level dropped
+note: 1 row with NA in day dropped

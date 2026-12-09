@@ -105,4 +105,4 @@ plot · w · wage against educ
 
 title: Schooling and wages
 ---
-note: 211 rows with NA in educ or wage dropped (line 12)
+note: 211 rows with NA in wage dropped (line 12)

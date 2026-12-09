@@ -35,7 +35,7 @@ difference (recommend_before − recommend_after, Wald) = -0.059   95% CI [-0.08
 chi2(1) = 15.57   p < 0.001
 decision at α = 0.05: reject H0 (p < 0.001)
 297 of 1,177 pairs differ: recommend_before = yes alone in 114, recommend_after = yes alone in 183
-note: 23 rows with NA in recommend_before or recommend_after dropped (line 2)
+note: 23 rows with NA in recommend_after dropped (line 2)
 
 ## What it uses
 mcnemar_test correct: method:

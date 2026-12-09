@@ -108,7 +108,7 @@ plot, legend, scale, export
 > let w = dataset(wages).where(year == 2019)
 > let p = w.plot(x: educ, y: wage, color: union).points(alpha: 0.4)
 > p.labels(title: "Wages and schooling", subtitle: "Hourly wages of 2019", caption: "Source: the wages data shipped with Zeff.")
-note: 26 rows with NA in educ or wage dropped (line 2)
+note: 26 rows with NA in wage dropped (line 2)
 plot · w · wage against educ
 
   axis   title                scale    limits              breaks
@@ -167,7 +167,7 @@ plot · w · wage against educ
 
   layer   mark     data   marks   settings
       1   points   w      1,489   size by hours, shape by female, alpha 0.3
-note: 29 rows with NA in educ, wage or hours dropped (line 6)
+note: 29 rows with NA in wage or hours dropped (line 6)
 
 // The title of the legend of fills, and of an axis of counts.
 > w.plot(x: industry, fill: union).bars().labels(fill: "Member of a union", y: "Workers")

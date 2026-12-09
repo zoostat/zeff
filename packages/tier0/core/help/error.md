@@ -20,8 +20,10 @@ top level stops where it fails (section 5.4 of the Language Reference). R has `s
 ## Arguments
 - message: The text of the error, a Str.
 - code: For the engine's own functions: in the file of a built-in written in Zeff, one of the
-  engine's error codes, `code: Z0401`, under which the error is raised. A script's error is
-  always Z0001, and `code:` written in a script is refused (Z0404).
+  engine's error codes, `code: Z0401`, under which the error is raised. A script may give an
+  error no code: its error is always Z0001, and `code:` written in a script is refused
+  (Z0404). The one code a script may give is a warning's, to `warn`: `warn(message, code:
+  W0205)`.
 - argument: For the engine's own functions: the name of the parameter at fault, as text, so
   that the error is marked on that argument of the call. Refused in a script, as `code:` is.
 
@@ -36,7 +38,7 @@ Giving `code:` or `argument:` in a script. They belong to the engine's own funct
 
 > error("the sample has no treated units", code: Z0401, argument: "x")
 error[Z0404]: `code:` of `error` is for the engine's own functions; a script's error is Z0001
-  = help: write `error(message)`; `warn(message, code: W0205)` gives a warning one of the engine's codes
+  = help: write `error(message)`; only a warning takes a code in a script, one of the engine's warning codes, as in `warn(message, code: W0205)`
 
 Write the message alone: `error("the sample has no treated units")`.
 

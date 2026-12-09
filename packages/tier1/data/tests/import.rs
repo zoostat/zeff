@@ -44,7 +44,7 @@ fn go_with(files: &[(&str, &[u8])], script: &str) -> (i32, String, String) {
 fn without_format_notes(stderr: &str) -> String {
     stderr
         .lines()
-        .filter(|l| !l.contains(" read as CSV: "))
+        .filter(|l| !(l.contains(" read as ") && l.contains(", types guessed; ")))
         .map(|l| format!("{l}\n"))
         .collect()
 }
@@ -219,7 +219,7 @@ fn the_guess_boundary_file_needs_its_declaration() {
     assert_eq!(stdout, "");
     assert!(
         stderr.starts_with(
-            "error[Z0606]: row 1,002 of `data/guess_boundary.csv` has text in a numeric column"
+            "error[Z0606]: data row 1,001 (line 1,002) of `data/guess_boundary.csv` has text in a numeric column"
         ),
         "{stderr}"
     );
@@ -606,7 +606,7 @@ fn quote_decimal_thousands_and_encoding_read_a_german_file() {
     );
     assert_eq!(code, 1);
     assert!(
-        stderr.starts_with("error[Z0608]: row 2 of `data/wages_de.csv` is not valid UTF-8"),
+        stderr.starts_with("error[Z0608]: line 2 of `data/wages_de.csv` is not valid UTF-8"),
         "{stderr}"
     );
     edge(
@@ -629,7 +629,9 @@ fn quote_decimal_thousands_and_encoding_read_a_german_file() {
     );
     assert_eq!(code, 1, "{stderr}");
     assert!(
-        stderr.contains("error[Z0607]: row 2 of `data/q.csv` has 3 fields, but the header has 2"),
+        stderr.contains(
+            "error[Z0607]: data row 1 (line 2) of `data/q.csv` has 3 fields, but the header has 2"
+        ),
         "{stderr}"
     );
     edge(
@@ -700,13 +702,13 @@ fn the_file_of_the_review_imports_whole() {
     assert_eq!(
         stderr,
         format!(
-            "{}note: `nr.employed` read as Float: its first 1,000 rows hold whole numbers, and row 7,765 holds 5228.1 (line 1)\n",
+            "{}note: `nr.employed` read as Float: its first 1,000 rows hold whole numbers, and data row 7,764 (line 7,765) holds 5228.1 (line 1)\n",
             format_note("data/bank.csv", 8000, 4, 1)
         )
     );
     edge(
         "edge cases",
-        "a decimal after the first 1,000 rows of a column of whole numbers (row 7,765 of 8,000)",
+        "a decimal after the first 1,000 rows of a column of whole numbers (row 7,764 of 8,000)",
         "the column is read whole as Float, and a note names the row and its value",
     );
     // 7,763 rows of 5191, then 5228.1 on every second row of the 237 that follow.
@@ -769,7 +771,8 @@ proptest! {
         let (code, guessed, stderr) = go_with(&files, &script(""));
         prop_assert_eq!(code, 0, "{}", stderr);
         let expected_note = format!(
-            "note: n read as Float: its first 1,000 rows hold whole numbers, and row {} holds 12.75 (line 1)",
+            "note: n read as Float: its first 1,000 rows hold whole numbers, and data row {} (line {}) holds 12.75 (line 1)",
+            count((1000 + after) as u64),
             count((1000 + after + 1) as u64)
         );
         prop_assert!(stderr.lines().any(|line| line == expected_note), "{}", stderr);

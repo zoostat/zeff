@@ -110,10 +110,10 @@ no layer draws `fill`: `points` takes its colour from `color`
       1   points   w      18,201   size 4.5, alpha 1
       2   points   top        26   size 8, alpha 1
 ---
-note: 211 rows with NA in educ or wage dropped (line 3)
-note: 211 rows with NA in educ or wage dropped (line 4)
-note: 233 rows with NA in educ, wage or exper dropped (line 5)
-note: 211 rows with NA in educ or wage dropped (line 6)
+note: 211 rows with NA in wage dropped (line 3)
+note: 211 rows with NA in wage dropped (line 4)
+note: 233 rows with NA in wage or exper dropped (line 5)
+note: 211 rows with NA in wage dropped (line 6)
 note: `industry` has 12 categories and the palette 8 colours, so the colours repeat from the ninth category (line 6)
 note: 211 rows dropped where `wage > 100` was NA; `w.where(is_missing(wage))` lists them (line 7)
-note: 211 rows with NA in educ or wage dropped (line 10)
+note: 211 rows with NA in wage dropped (line 10)

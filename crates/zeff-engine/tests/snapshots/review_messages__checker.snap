@@ -1,0 +1,113 @@
+---
+source: crates/zeff-engine/tests/review_messages.rs
+expression: all
+---
+==== a_column_read_with_a_dot
+let w = dataset(wages)
+w.wage
+---- exit 1
+---- said
+error[Z0213]: `.wage` reads a record field, but this is a Frame
+ --> scripts/main.zeff:2:1
+  |
+2 | w.wage
+  | ^^^^^^ a Frame
+  |
+  = help: a variable is named inside a function of its frame, as in `.mean(wage)`; its values as a list are `["wage"]`
+
+==== a_column_read_with_a_dot_in_an_expression
+let w = dataset(wages)
+let top = w.wage + 1
+---- exit 1
+---- said
+error[Z0213]: `.wage` reads a record field, but this is a Frame
+ --> scripts/main.zeff:2:11
+  |
+2 | let top = w.wage + 1
+  |           ^^^^^^ a Frame
+  |
+  = help: a variable is named inside a function of its frame, as in `.mean(wage)`; its values as a list are `["wage"]`
+
+==== braces_round_a_function_body
+let xs = [1, 2, 3]
+xs.map(fn(t) { t + 1 })
+---- exit 1
+---- said
+error[Z0301]: the body of a function written where it is used takes no braces
+ --> scripts/main.zeff:2:14
+  |
+2 | xs.map(fn(t) { t + 1 })
+  |              ^ one expression, without braces
+  |
+  = help: write the expression itself, as in `fn(t) t + 1`; a function of several statements is defined with a name, `fn f(t: Float) -> Float { ... }`, and passed by that name
+
+==== a_record_in_braces_as_a_function_body
+let xs = [1, 2, 3]
+xs.map(fn(t) {low: t, high: t + 1})
+---- exit 1
+---- said
+error[Z0301]: a record as the body of a function written where it is used goes in parentheses
+ --> scripts/main.zeff:2:14
+  |
+2 | xs.map(fn(t) {low: t, high: t + 1})
+  |              ^ read as the start of a block
+  |
+  = help: write `fn(t) ({low: t, high: t + 1})`: straight after the parameters a brace opens a block of statements, which a function written where it is used does not take
+
+==== a_record_in_parentheses_as_a_function_body
+let xs = [1, 2]
+print(xs.map(fn(t) ({low: t, high: t + 1})))
+---- exit 0
+{low: 1, high: 2}
+{low: 2, high: 3}
+---- said
+
+==== a_backward_edge_in_a_dag
+let g = dag { a -> m <- b }
+---- exit 1
+---- said
+error[Z0315]: an edge of a graph is not written backwards with `<-`
+ --> scripts/main.zeff:1:22
+  |
+1 | let g = dag { a -> m <- b }
+  |                      ^^ not a Zeff token
+  |
+  = help: write each edge from its cause, as in `b -> m`: `a -> m <- b` is the two edges `a -> m` and `b -> m`, or `[a, b] -> m`; `a <-> b` is an unobserved common cause
+
+==== a_backward_arrow_outside_a_dag
+let a = 1
+a <- 2
+---- exit 1
+---- said
+error[Z0315]: `<-` is not used in Zeff
+ --> scripts/main.zeff:2:3
+  |
+2 | a <- 2
+  |   ^^ not a Zeff token
+  |
+  = help: bind a name with `let name = value`; to compare with a negative number write `a < -1`
+
+==== a_method_without_parentheses
+let w = dataset(wages)
+w.summary
+---- exit 1
+---- said
+error[Z0213]: `.summary` reads a record field, but this is a Frame
+ --> scripts/main.zeff:2:1
+  |
+2 | w.summary
+  | ^^^^^^^^^ a Frame
+  |
+  = help: a method call has parentheses: `.summary()`
+
+==== a_code_given_to_error_in_a_script
+error("no treated units", code: Z0401)
+---- exit 1
+---- said
+error[Z0404]: `code:` of `error` is for the engine's own functions; a script's error is Z0001
+ --> scripts/main.zeff:1:33
+  |
+1 | error("no treated units", code: Z0401)
+  |                                 ^^^^^ not taken in a script
+  |
+  = help: write `error(message)`; only a warning takes a code in a script, one of the engine's warning codes, as in `warn(message, code: W0205)`

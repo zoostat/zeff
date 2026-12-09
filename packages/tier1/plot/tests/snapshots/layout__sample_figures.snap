@@ -47,8 +47,8 @@ drawing 252.283 by 187.087
 [axis:y] segment 36.874,16.549 to 39.874,16.549 stroke #222222 0.5
 [axis:y] text 33.874,19.221 end "150" sans 8 #222222
 [axis:y] text 13,81.582 middle turned 90 "Hourly wage" sans 9 #222222
-note: 211 rows with NA in educ or wage dropped
-all of it: 91a8349c205576d2a2b33e770e58a3bd82f81679042c0817cce7b0afe61a52e4
+note: 211 rows with NA in wage dropped
+all of it: cd20364090ccb48e3587c3ed00be23f4fc133e0ca06a0e52e57948b54107edb5
 === wage against schooling, two_column
 drawing 518.74 by 311.811
 [background] rectangle 0,0 518.74 by 311.811 fill #FFFFFF
@@ -94,8 +94,8 @@ drawing 518.74 by 311.811
 [axis:y] segment 36.874,24.038 to 39.874,24.038 stroke #222222 0.5
 [axis:y] text 33.874,26.71 end "150" sans 8 #222222
 [axis:y] text 13,143.945 middle turned 90 "Hourly wage" sans 9 #222222
-note: 211 rows with NA in educ or wage dropped
-all of it: 88a38d7aeb598a9f0cb14c4375d2bdb93d57aaace13e450d59c4a1f949271f28
+note: 211 rows with NA in wage dropped
+all of it: 893bbedf9b27a383b41dfdc757b0e973e7fa60c9f31a86b001003eb91cef4f32
 === wage against schooling, slide
 drawing 720 by 405.354
 [background] rectangle 0,0 720 by 405.354 fill #FFFFFF
@@ -141,8 +141,8 @@ drawing 720 by 405.354
 [axis:y] segment 36.874,29.656 to 39.874,29.656 stroke #222222 0.5
 [axis:y] text 33.874,32.328 end "150" sans 8 #222222
 [axis:y] text 13,190.716 middle turned 90 "Hourly wage" sans 9 #222222
-note: 211 rows with NA in educ or wage dropped
-all of it: 7901405242be3211c527eff283bba04054302abdeee5da23da28e3fbbd8270b8
+note: 211 rows with NA in wage dropped
+all of it: 18e8cf70385fc8f19de355537cecf068ec3eeed90c48ac5ffa0254cb69471bd9
 === wage against experience, translucent, one_column
 drawing 252.283 by 187.087
 [background] rectangle 0,0 252.283 by 187.087 fill #FFFFFF
@@ -308,8 +308,8 @@ drawing 252.283 by 187.087
 [legend:color] text 196.797,26.922 start "no" sans 8 #222222
 [legend:color] point 191.547,34.25 circle 4.5 #56B4E9 opacity 1
 [legend:color] text 196.797,36.922 start "yes" sans 8 #222222
-note: 211 rows with NA in educ or wage dropped
-all of it: 6aa6c419c38ac9e00d9a613d2cf8e5a351d3af6c031e5c89491e31fde953e2df
+note: 211 rows with NA in wage dropped
+all of it: 969abd3c5ddc0b6d9b9bc0cd597bbc1d8ae450722cf4f22bf713d0b5066ad953
 === coloured by union membership, two_column
 drawing 518.74 by 311.811
 [background] rectangle 0,0 518.74 by 311.811 fill #FFFFFF
@@ -360,8 +360,8 @@ drawing 518.74 by 311.811
 [legend:color] text 463.254,26.922 start "no" sans 8 #222222
 [legend:color] point 458.004,34.25 circle 4.5 #56B4E9 opacity 1
 [legend:color] text 463.254,36.922 start "yes" sans 8 #222222
-note: 211 rows with NA in educ or wage dropped
-all of it: f80315f76132a8eeb2bf4245b168ac8889f8f76eca6617ef33279c4e7dfe7a46
+note: 211 rows with NA in wage dropped
+all of it: 32233575f2796b5452f5dec723255125b55d9f9ebc0ed285cabd6a776c8ddeb4
 === coloured by union membership, slide
 drawing 720 by 405.354
 [background] rectangle 0,0 720 by 405.354 fill #FFFFFF
@@ -412,8 +412,8 @@ drawing 720 by 405.354
 [legend:color] text 664.514,26.922 start "no" sans 8 #222222
 [legend:color] point 659.264,34.25 circle 4.5 #56B4E9 opacity 1
 [legend:color] text 664.514,36.922 start "yes" sans 8 #222222
-note: 211 rows with NA in educ or wage dropped
-all of it: 7fbab34f91f81bd4a669af57013ca2cee6ad90186fa280f1dde975705818a95b
+note: 211 rows with NA in wage dropped
+all of it: 2ff773bea9ddb4a30e91a7f30dd26f2eb5fd637fef3239aee3cdade5aecaca6b
 === coloured by hours on a ramp, one_column
 drawing 252.283 by 187.087
 [background] rectangle 0,0 252.283 by 187.087 fill #FFFFFF
@@ -473,8 +473,8 @@ drawing 252.283 by 187.087
 [legend:color] text 208.031,46.819 start "50" sans 8 #222222
 [legend:color] segment 202.031,32.572 to 205.031,32.572 stroke #222222 0.5
 [legend:color] text 208.031,35.244 start "60" sans 8 #222222
-note: 245 rows with NA in educ, wage or hours dropped
-all of it: 4879c09ae17451dec0cd38fec08b5a032386ff3f92b0896ea0f73116334e2772
+note: 245 rows with NA in wage or hours dropped
+all of it: 2a60b7b989a92f66d3b7de5b6601a559e31f655640e863687e6a946d0999a1bb
 === coloured by hours on a ramp, two_column
 drawing 518.74 by 311.811
 [background] rectangle 0,0 518.74 by 311.811 fill #FFFFFF
@@ -534,8 +534,8 @@ drawing 518.74 by 311.811
 [legend:color] text 474.488,46.819 start "50" sans 8 #222222
 [legend:color] segment 468.488,32.572 to 471.488,32.572 stroke #222222 0.5
 [legend:color] text 474.488,35.244 start "60" sans 8 #222222
-note: 245 rows with NA in educ, wage or hours dropped
-all of it: 6e8d3f7a42284202ebbf911f838ea57b3e04b83c0d6b38e928f3419702664631
+note: 245 rows with NA in wage or hours dropped
+all of it: d7d5993c5f5995207fb10de642c55724d5bdf6a89301931998a4dd9ae8e6f7ba
 === coloured by hours on a ramp, slide
 drawing 720 by 405.354
 [background] rectangle 0,0 720 by 405.354 fill #FFFFFF
@@ -595,8 +595,8 @@ drawing 720 by 405.354
 [legend:color] text 675.748,46.819 start "50" sans 8 #222222
 [legend:color] segment 669.748,32.572 to 672.748,32.572 stroke #222222 0.5
 [legend:color] text 675.748,35.244 start "60" sans 8 #222222
-note: 245 rows with NA in educ, wage or hours dropped
-all of it: 89a08f962c6ac038d782757d411cb281db310cf495942324b040337139ce5295
+note: 245 rows with NA in wage or hours dropped
+all of it: 3156884b79c058432691b7ac01aae9554fae8b2bf212fd107914e70a312d69d2
 === sized by hours, coloured and shaped by sex, one_column
 drawing 252.283 by 187.087
 [background] rectangle 0,0 252.283 by 187.087 fill #FFFFFF
@@ -836,9 +836,9 @@ drawing 252.283 by 187.087
 [legend:shape] text 173.923,126.922 start "Health" sans 8 #222222
 [legend:shape] point 168.673,134.25 diamond 4.5 #222222 opacity 1
 [legend:shape] text 173.923,136.922 start "Public administration" sans 8 #222222
-note: 35 rows with NA in age or hours dropped
+note: 35 rows with NA in hours dropped
 note: `industry` has 12 categories and there are 8 shapes, so the shapes repeat from the ninth category
-all of it: 92ce7ef31903bb6a52ec165e57a17ce5a3f0339c343f3dee3eab2829eb2ff811
+all of it: 0e4f31213bc283406bb8fe411e2c133c2f5899a4a0e4d17dd4454d88a50235ad
 === shaped by industry, twelve categories, two_column
 drawing 518.74 by 311.811
 [background] rectangle 0,0 518.74 by 311.811 fill #FFFFFF
@@ -909,9 +909,9 @@ drawing 518.74 by 311.811
 [legend:shape] text 440.38,126.922 start "Health" sans 8 #222222
 [legend:shape] point 435.13,134.25 diamond 4.5 #222222 opacity 1
 [legend:shape] text 440.38,136.922 start "Public administration" sans 8 #222222
-note: 35 rows with NA in age or hours dropped
+note: 35 rows with NA in hours dropped
 note: `industry` has 12 categories and there are 8 shapes, so the shapes repeat from the ninth category
-all of it: 2f19c5eca99218fa1462dd2d4cb16843f4d0661b5bfaf41c47047f26601ea4bc
+all of it: 588cc35158eb7d40592a2d764189cdab93c2c4a657b7450572708e3e04416d6b
 === shaped by industry, twelve categories, slide
 drawing 720 by 405.354
 [background] rectangle 0,0 720 by 405.354 fill #FFFFFF
@@ -982,9 +982,9 @@ drawing 720 by 405.354
 [legend:shape] text 641.64,126.922 start "Health" sans 8 #222222
 [legend:shape] point 636.39,134.25 diamond 4.5 #222222 opacity 1
 [legend:shape] text 641.64,136.922 start "Public administration" sans 8 #222222
-note: 35 rows with NA in age or hours dropped
+note: 35 rows with NA in hours dropped
 note: `industry` has 12 categories and there are 8 shapes, so the shapes repeat from the ninth category
-all of it: a90870a49a5997c8b381ca2c0ca90cc5ea1be8b2f078e04f390b34bdfa6e9bc8
+all of it: 6c8fb5e80a5db45c5ef718b7d5ddfa400c1db0564413ae563213fd553c7696d1
 === one shape for every mark, one_column
 drawing 252.283 by 187.087
 [background] rectangle 0,0 252.283 by 187.087 fill #FFFFFF
@@ -1039,8 +1039,8 @@ drawing 252.283 by 187.087
 [axis:y] segment 33.346,12.663 to 36.346,12.663 stroke #222222 0.5
 [axis:y] text 30.346,15.335 end "70" sans 8 #222222
 [axis:y] text 13,81.582 middle turned 90 "Hours worked" sans 9 #222222
-note: 35 rows with NA in educ or hours dropped
-all of it: aca45a5ec936e02ed081d0c197b86f6a0797b2fe3d478b402fad33abd17cdc37
+note: 35 rows with NA in hours dropped
+all of it: 297fa9f6f7cc7b34fcc6b29d44568dd1e40b8a6fd1f81f64edcc96071f95f3db
 === one shape for every mark, two_column
 drawing 518.74 by 311.811
 [background] rectangle 0,0 518.74 by 311.811 fill #FFFFFF
@@ -1095,8 +1095,8 @@ drawing 518.74 by 311.811
 [axis:y] segment 33.346,16.874 to 36.346,16.874 stroke #222222 0.5
 [axis:y] text 30.346,19.546 end "70" sans 8 #222222
 [axis:y] text 13,143.945 middle turned 90 "Hours worked" sans 9 #222222
-note: 35 rows with NA in educ or hours dropped
-all of it: 6d187b5c8522da36ae3d95b25e5e1dca33703dbf11040003913ea9a1d16b7567
+note: 35 rows with NA in hours dropped
+all of it: 05305874511608dcf1603d2ea44535b631cb197f490b2739167c5a05626d7330
 === one shape for every mark, slide
 drawing 720 by 405.354
 [background] rectangle 0,0 720 by 405.354 fill #FFFFFF
@@ -1151,5 +1151,5 @@ drawing 720 by 405.354
 [axis:y] segment 33.346,20.032 to 36.346,20.032 stroke #222222 0.5
 [axis:y] text 30.346,22.704 end "70" sans 8 #222222
 [axis:y] text 13,190.716 middle turned 90 "Hours worked" sans 9 #222222
-note: 35 rows with NA in educ or hours dropped
-all of it: 185d2b07cee3f803d68b85b0a8ba3743d37ef4b92b1240a5e5d229a2d34bc3c3
+note: 35 rows with NA in hours dropped
+all of it: 657afeb1e543c97cc1de23a78d8aa5beae693ba76fa9759a6b1da10b741aa27d

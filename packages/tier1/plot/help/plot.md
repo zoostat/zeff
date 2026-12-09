@@ -319,7 +319,7 @@ no layer yet: a mark such as `.points()` adds one
 // With a layer of points, bound to a name and printed.
 > let p = w.plot(x: educ, y: wage).points(alpha: 0.3)
 > p
-note: 211 rows with NA in educ or wage dropped (line 3)
+note: 211 rows with NA in wage dropped (line 3)
 plot · w · wage against educ
 
   axis   title                scale    limits              breaks
@@ -348,7 +348,7 @@ plot · w · log(wage) against educ
 
   layer   mark     data    marks   settings
       1   points   w      18,201   size 4.5, alpha 1
-note: 211 rows with NA in educ or log(wage) dropped (line 6)
+note: 211 rows with NA in log(wage) dropped (line 6)
 
 // A value of the script inside an expression.
 > let weekly = 40
@@ -374,7 +374,7 @@ plot · w · wage against educ
 
   layer   mark     data    marks   settings
       1   points   w      18,201   size 4.5, alpha 0.3
-note: 211 rows with NA in educ or wage dropped (line 9)
+note: 211 rows with NA in wage dropped (line 9)
 
 // Colour by a number: a continuous scale.
 > w.plot(x: educ, y: wage, color: hours).points()
@@ -389,7 +389,7 @@ plot · w · wage against educ
 
   layer   mark     data    marks   settings
       1   points   w      18,167   size 4.5, alpha 1
-note: 245 rows with NA in educ, wage or hours dropped (line 10)
+note: 245 rows with NA in wage or hours dropped (line 10)
 
 // One colour for every mark, given as text.
 > w.plot(x: educ, y: wage, color: "steelblue").points()
@@ -404,7 +404,7 @@ plot · w · wage against educ
 
   layer   mark     data    marks   settings
       1   points   w      18,201   size 4.5, alpha 1
-note: 211 rows with NA in educ or wage dropped (line 11)
+note: 211 rows with NA in wage dropped (line 11)
 
 // Size by a variable.
 > w.plot(x: educ, y: wage, size: hours).points(alpha: 0.3)
@@ -419,7 +419,7 @@ plot · w · wage against educ
 
   layer   mark     data    marks   settings
       1   points   w      18,167   size by hours, alpha 0.3
-note: 245 rows with NA in educ, wage or hours dropped (line 12)
+note: 245 rows with NA in wage or hours dropped (line 12)
 
 // Colour and shape by one variable, so that the groups are told apart without colour too.
 > w.plot(x: educ, y: wage, color: union, shape: union).points()
@@ -435,7 +435,7 @@ plot · w · wage against educ
 
   layer   mark     data    marks   settings
       1   points   w      18,201   size 4.5, shape by union, alpha 1
-note: 211 rows with NA in educ or wage dropped (line 13)
+note: 211 rows with NA in wage dropped (line 13)
 
 // A size and a shape for every mark.
 > w.plot(x: educ, y: wage, size: 3, shape: "cross").points()
@@ -451,7 +451,7 @@ plot · w · wage against educ
 
   layer   mark     data    marks   settings
       1   points   w      18,201   size 3, shape cross, alpha 1
-note: 211 rows with NA in educ or wage dropped (line 14)
+note: 211 rows with NA in wage dropped (line 14)
 
 // `group:` and `label:`, kept for the layers that use them.
 > w.plot(x: educ, y: wage, group: worker, label: firm)

@@ -369,6 +369,7 @@ fn one_sample(
         )],
         table: None,
         estimate: Some(Estimate {
+            reached: None,
             std_error: Some(se),
             label: format!("difference (mean − {m})"),
             value: mean - mu,
@@ -454,6 +455,7 @@ fn paired_form(
         )],
         table: None,
         estimate: Some(Estimate {
+            reached: None,
             std_error: Some(se),
             label: format!("difference ({a} − {b})"),
             value: mean_d,
@@ -602,6 +604,7 @@ fn two_groups(
             rules: Vec::new(),
         }),
         estimate: Some(Estimate {
+            reached: None,
             std_error: Some(se),
             label: format!("difference ({g1} − {g2})"),
             value: difference,
@@ -615,6 +618,7 @@ fn two_groups(
         },
         p_value: p,
         effect: Some(Estimate {
+            reached: None,
             std_error: Some(se_effect),
             label: label.to_string(),
             value,

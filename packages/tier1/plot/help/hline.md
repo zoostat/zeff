@@ -119,7 +119,7 @@ plot · w · wage against educ
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 0.3
       2   hline    w          1   at 30.5521, width 0.5, style dashed
-note: 26 rows with NA in educ or wage dropped (line 3)
+note: 26 rows with NA in wage dropped (line 3)
 
 // A place written as a number, in a colour, solid and wider.
 > w.plot(x: educ, y: wage).points(alpha: 0.3).hline(at: 30, color: "firebrick", style: solid, width: 1.5)
@@ -132,7 +132,7 @@ plot · w · wage against educ
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 0.3
       2   hline    w          1   at 30, color firebrick, width 1.5, style solid
-note: 26 rows with NA in educ or wage dropped (line 4)
+note: 26 rows with NA in wage dropped (line 4)
 
 // A line at each value of a variable of a small frame, each in the colour of its kind.
 > let limits = frame(level = [20, 40], kind = ["lower", "upper"])
@@ -149,7 +149,7 @@ plot · w · wage against educ
   layer   mark     data     marks   settings
       1   points   w        1,492   size 4.5, alpha 0.3
       2   hline    limits       2   at level, color by kind, width 0.5, style dotted
-note: 26 rows with NA in educ or wage dropped (line 6)
+note: 26 rows with NA in wage dropped (line 6)
 
 // The default of `style:` written out.
 > w.plot(x: educ, y: wage).points(alpha: 0.3).hline(at: typical, style: dashed)
@@ -162,4 +162,4 @@ plot · w · wage against educ
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 0.3
       2   hline    w          1   at 30.5521, width 0.5, style dashed
-note: 26 rows with NA in educ or wage dropped (line 7)
+note: 26 rows with NA in wage dropped (line 7)

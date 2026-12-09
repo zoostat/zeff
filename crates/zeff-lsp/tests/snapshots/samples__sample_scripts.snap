@@ -678,7 +678,7 @@ expression: editor.told
             ]
           },
           {
-            "documentation": "The weight variable.",
+            "documentation": "One weight for each row, zero or positive; `weight_type:` says what the weights are.",
             "label": [
               79,
               91

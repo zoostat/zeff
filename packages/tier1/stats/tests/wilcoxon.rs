@@ -160,7 +160,17 @@ fn check(dataset: &str, label: &str, case: &Json, result: &TestResult) {
         want("estimate", estimate.value, number(&case["estimate"]), 1e-12);
         want("lower", lower, number(&ci[0]), 1e-12);
         want("upper", upper, number(&ci[1]), 1e-12);
+        // The level the exact interval reaches, which labels it (open decision #325).
+        want(
+            "level reached",
+            estimate
+                .reached
+                .expect("an exact interval says what it reaches"),
+            number(&case["reached"]),
+            1e-12,
+        );
     } else {
+        assert_eq!(estimate.reached, None, "{label}: an approximate interval");
         // The approximate bounds are roots of a step function, which R finds to tol.root =
         // 1e-4; the scale here is the data's, of order one to ten. R's approximate estimate is
         // the root of a statistic that is exactly zero over a whole interval, so it is not

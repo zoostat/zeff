@@ -165,7 +165,7 @@ plot · w · wage against educ
 
   layer   mark     data    marks   settings
       1   points   w      18,201   size 4.5, alpha 1
-note: 211 rows with NA in educ or wage dropped (line 2)
+note: 211 rows with NA in wage dropped (line 2)
 
 // Translucent and jittered, so that the many rows at one number of years are told apart. The seed makes the moves the same in every run.
 > seed(20261111)
@@ -178,7 +178,7 @@ plot · w · wage against educ
 
   layer   mark     data    marks   settings
       1   points   w      18,201   size 4.5, alpha 0.3, jitter 0.4
-note: 211 rows with NA in educ or wage dropped (line 4)
+note: 211 rows with NA in wage dropped (line 4)
 
 // A second layer with a frame of its own: the highest wages, larger, over all the rows.
 > let top = w.where(wage > 100)
@@ -193,7 +193,7 @@ plot · w · wage against educ
   layer   mark     data    marks   settings
       1   points   w      18,201   size 4.5, alpha 0.3
       2   points   top        26   size 8, alpha 1
-note: 211 rows with NA in educ or wage dropped (line 6)
+note: 211 rows with NA in wage dropped (line 6)
 
 // A row with `NA` in `x` or in `y` is not drawn, and a note counts it.
 > let d = frame(dose = [1, 2, 3, 4, NA], response = [2.1, 3.9, 6.2, 7.8, 9.0])
@@ -206,7 +206,7 @@ plot · d · response against dose
 
   layer   mark     data   marks   settings
       1   points   d          4   size 4.5, alpha 1
-note: 1 row with NA in dose or response dropped (line 8)
+note: 1 row with NA in dose dropped (line 8)
 
 // The layer's own frame is read through the mappings of the plot: here through an expression.
 > w.plot(x: educ, y: log(wage)).points(alpha: 0.3).points(data: top, size: 8)
@@ -219,7 +219,7 @@ plot · w · log(wage) against educ
   layer   mark     data    marks   settings
       1   points   w      18,201   size 4.5, alpha 0.3
       2   points   top        26   size 8, alpha 1
-note: 211 rows with NA in educ or log(wage) dropped (line 9)
+note: 211 rows with NA in log(wage) dropped (line 9)
 
 // And through its colour: the larger points take the colours of their categories.
 > w.plot(x: educ, y: wage, color: union).points(alpha: 0.3).points(data: top, size: 8)
@@ -235,7 +235,7 @@ plot · w · wage against educ
   layer   mark     data    marks   settings
       1   points   w      18,201   size 4.5, alpha 0.3
       2   points   top        26   size 8, alpha 1
-note: 211 rows with NA in educ or wage dropped (line 10)
+note: 211 rows with NA in wage dropped (line 10)
 
 // A layer with a frame of its own and no other layer: the axes are those of its rows.
 > w.plot(x: educ, y: wage, color: female).points(data: top)
@@ -266,7 +266,7 @@ plot · w · wage against educ
   layer   mark     data    marks   settings
       1   points   w      18,167   size by hours, shape by union, alpha 0.2
       2   points   top        26   size 8, shape by union, alpha 1
-note: 245 rows with NA in educ, wage or hours dropped (line 12)
+note: 245 rows with NA in wage or hours dropped (line 12)
 
 // Size by a variable, read in the layer's own frame.
 > w.plot(x: educ, y: wage, size: hours).points(data: top)
@@ -294,7 +294,7 @@ plot · f · wage against educ
   layer   mark     data   marks   settings
       1   points   f        531   size 4.5, alpha 0.4
       2   points   f        537   y fitted, color firebrick, size 3, alpha 1
-note: 6 rows with NA in educ or wage dropped (line 15)
+note: 6 rows with NA in wage dropped (line 15)
 
 // A layer's own `x:`, and one shape for every point of the layer.
 > w.plot(y: wage).points(x: educ, shape: "square_open", alpha: 0.3)
@@ -306,7 +306,7 @@ plot · w · wage against educ
 
   layer   mark     data    marks   settings
       1   points   w      18,201   x educ, size 4.5, shape square_open, alpha 0.3
-note: 211 rows with NA in educ or wage dropped (line 16)
+note: 211 rows with NA in wage dropped (line 16)
 
 // Colour by a variable for this layer alone.
 > w.plot(x: educ, y: wage).points(color: union, alpha: 0.5)
@@ -321,4 +321,4 @@ plot · w · wage against educ
 
   layer   mark     data    marks   settings
       1   points   w      18,201   color by union, size 4.5, alpha 0.5
-note: 211 rows with NA in educ or wage dropped (line 17)
+note: 211 rows with NA in wage dropped (line 17)

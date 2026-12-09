@@ -206,6 +206,7 @@ pub fn curve(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         (
             "precision\u{2013}recall",
             Estimate {
+                reached: None,
                 std_error: None,
                 label: "average precision".to_string(),
                 value: curve.average_precision,
@@ -246,6 +247,7 @@ pub fn curve(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         (
             "ROC",
             Estimate {
+                reached: None,
                 std_error,
                 label: "area under the curve".to_string(),
                 value: curve.area,

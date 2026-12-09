@@ -42,7 +42,7 @@ and Stata's `regress` and `reghdfe`.
   observation's leverage in the full design is then not available.
 - cluster: The variable whose values group the observations for clustered errors (CR1): a
   number, text, a category, a date or a time, each cluster the rows that share a value.
-- weights: The weight variable.
+- weights: One weight for each row, zero or positive; `weight_type:` says what the weights are.
 - weight_type: What the weights are: `frequency` counts, `analytic` precision weights, `sampling`
   probability weights.
 - level: The confidence level of the intervals.

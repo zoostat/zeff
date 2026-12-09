@@ -43,7 +43,7 @@ t(18130.3) = 19.35, p 0.000, g = 0.287
 List<Float>
 Str
 --- messages ---
-note: 211 rows with NA in lwage or female dropped (line 2)
+note: 211 rows with NA in lwage dropped (line 2)
 [exit 0]
 
 > let c = dataset(wages).chi2_test(union, female)
@@ -85,9 +85,9 @@ frame · 1 row × 9 variables
 greater
 the population mean of lwage is less in male than in female
 --- messages ---
-note: 211 rows with NA in lwage or industry dropped (line 2)
-note: 211 rows with NA in lwage or female dropped (line 7)
-note: 211 rows with NA in lwage or female dropped (line 8)
+note: 211 rows with NA in lwage dropped (line 2)
+note: 211 rows with NA in lwage dropped (line 7)
+note: 211 rows with NA in lwage dropped (line 8)
 [exit 0]
 
 > let m = dataset(wages).reg(log(wage) ~ educ + female)

@@ -2971,6 +2971,11 @@ impl<'a> Interpreter<'a> {
                             Value::Fit(_) => format!(
                                 "a fit is read by its methods, by term: `.coef(term)`, `.std_errors(term)`, `.p_values(term)` and `.ci(term)`, or `.estimates()` for them all; a method call has parentheses: `.{name}()`"
                             ),
+                            // A variable of the frame, read with a dot: how a variable
+                            // is read, as the checker says it (open decision #338).
+                            Value::Frame(frame) if frame.table.column(name).is_some() => {
+                                zeff_ir::check::variable_help(name)
+                            }
                             _ => format!("a method call has parentheses: `.{name}()`"),
                         };
                         return Err(fail(

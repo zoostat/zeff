@@ -1523,6 +1523,12 @@ pub struct Estimate {
     /// `t_test` and its effect size (open decision #171; release 0.9.0, step 34), which
     /// `estimates()` gives in `std_error`. `None` where the test has none of its own.
     pub std_error: Option<f64>,
+    /// The confidence level the interval itself reaches, where that is not the level asked
+    /// for: an exact interval of ranks is read off a discrete distribution and reaches what
+    /// its steps allow, 95.1% for ten values asked for 95%, and 100% where no interval at the
+    /// level asked exists (open decision #325). The interval is labelled with it. `None`
+    /// where the interval is at the level of the result.
+    pub reached: Option<f64>,
 }
 
 #[derive(Debug, Clone, PartialEq)]

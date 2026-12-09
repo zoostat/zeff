@@ -502,8 +502,34 @@ fn goodness_of_fit(
             .help("write the proportions in the order the values are listed; a category that no row holds is named with `levels:`, as in `levels: [\"a\", \"b\", \"c\"]`, and counts 0"),
         }));
     }
+    // A share that is not positive is named, with its value and its place: dividing by the
+    // total cannot mend it, and shares with one of 0 can sum to 1 all the same.
+    let not_positive: Vec<usize> = (0..k)
+        .filter(|&i| proportions[i].is_nan() || proportions[i] <= 0.0)
+        .collect();
+    if let Some(&first) = not_positive.first() {
+        let more = match not_positive.len() - 1 {
+            0 => String::new(),
+            1 => ", and 1 more is not positive".to_string(),
+            n => format!(", and {} more are not positive", count(n as u64)),
+        };
+        return Err(fail(
+            Diagnostic::error(
+                "Z0401",
+                format!(
+                    "`p:` of `chi2_test` needs every proportion above 0, but the one for `{}` (the {}) is {}{more}",
+                    labels[first],
+                    ordinal(first + 1),
+                    format_float(proportions[first])
+                ),
+            )
+            .in_file(ctx.script)
+            .primary(ctx.span_of(P), "a share that is not positive")
+            .help("give every value a share above 0; a value expected in no row is left out of the test, its rows dropped with `where` first"),
+        ));
+    }
     let sum: f64 = proportions.iter().sum();
-    if proportions.iter().any(|p| p.is_nan() || *p <= 0.0) || (sum - 1.0).abs() > 1e-8 {
+    if (sum - 1.0).abs() > 1e-8 {
         return Err(fail(
             Diagnostic::error(
                 "Z0401",
@@ -599,4 +625,16 @@ fn goodness_of_fit(
         n: n as usize,
         dropped,
     })))
+}
+
+/// A place in a list as it is said: the 1st, the 2nd, the 3rd, the 4th, the 11th, the 22nd.
+fn ordinal(place: usize) -> String {
+    let suffix = match (place % 10, place % 100) {
+        (_, 11..=13) => "th",
+        (1, _) => "st",
+        (2, _) => "nd",
+        (3, _) => "rd",
+        _ => "th",
+    };
+    format!("{place}{suffix}")
 }

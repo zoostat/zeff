@@ -427,7 +427,7 @@ wilcoxon_test · rank sum · y by arm
   a       6    4.750
   b       8    7.750
 
-location shift (a − b) = -2.500   95% CI [-4.500, -2.000]
+location shift (a − b) = -2.500   97.4% CI [-4.500, -2.000]
 W = 0.00   p = 0.001
 decision at α = 0.05: reject H0 (p = 0.001)
 exact p-value, over the tied ranks

@@ -152,7 +152,7 @@ plot · w · wage against educ
   layer   mark     data    marks   settings
       1   points   w       1,492   size 4.5, alpha 0.3
       2   vline    years       2   at schooling, color by level, width 0.5, style dash_dot
-note: 26 rows with NA in educ or wage dropped (line 7)
+note: 26 rows with NA in wage dropped (line 7)
 
 // On an axis of dates a line stands at a date.
 > let v = frame(read = ["2024-01-15", "2024-02-29", "2024-06-20"], level = [3, 5, 6])

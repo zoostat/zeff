@@ -2,7 +2,7 @@
 source: packages/tier1/data/tests/csv.rs
 expression: "render(&e, \"data/wages.csv\")"
 ---
-error[Z0607]: row 2 of `data/wages.csv` opens a quote that is never closed
+error[Z0607]: line 2 of `data/wages.csv` opens a quote that is never closed
  --> scripts/main.zeff:1:9
   |
 1 | let d = import("data/wages.csv")

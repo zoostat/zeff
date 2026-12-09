@@ -54,7 +54,9 @@ Welch's degrees of freedom are the Welch–Satterthwaite equation. Cohen's d div
 of means by the pooled standard deviation; Hedges' g = d × (1 − 3 / (4(n₁ + n₂) − 9)). The
 interval of the effect size is the large-sample one of Hedges and Olkin, with standard error
 √((n₁ + n₂) / (n₁ n₂) + d² / (2 (n₁ + n₂))); R's `effectsize` package gives a noncentral-t
-interval by default, which differs in the third decimal for small samples. The paired test is the
+interval by default, which differs in the second decimal for small samples: with 10 in each group
+(R's `sleep` data) the limits here are −1.672 and 0.078, and the noncentral-t limits −1.665 and
+0.091. The paired test is the
 one-sample test on `var − b`. p-values come from the t distribution with the tail computed
 directly, never as 1 − CDF; a one-sided alternative gives a one-sided interval, as R does. Under
 frequency weights N is the sum of the weights; under analytic weights the variance uses the
@@ -119,7 +121,7 @@ difference (male − female) = 0.138   95% CI [0.124, 0.152]
 t = 19.35   df = 18,130.3   p < 0.001
 Hedges' g = 0.29   95% CI [0.26, 0.32]
 decision at α = 0.05: reject H0 (p < 0.001)
-note: 211 rows with NA in lwage or female dropped (line 2)
+note: 211 rows with NA in lwage dropped (line 2)
 
 // One mean against a value, one-sided: is the mean log wage above 3?
 > wages.t_test(lwage, mu: 3, alternative: greater)
@@ -159,7 +161,7 @@ difference (male − female) = 0.138   90% CI [0.126, 0.149]
 t = 19.35   df = 18,199   p < 0.001
 Cohen's d = 0.29   90% CI [0.26, 0.31]
 decision at α = 0.1: reject H0 (p < 0.001)
-note: 211 rows with NA in lwage or female dropped (line 6)
+note: 211 rows with NA in lwage dropped (line 6)
 
 // The defaults written out give the first table again.
 > wages.t_test(lwage, group: female, equal_var: false, effect: g, paired: false, alternative: two_sided, level: 0.95)
@@ -175,7 +177,7 @@ difference (male − female) = 0.138   95% CI [0.124, 0.152]
 t = 19.35   df = 18,130.3   p < 0.001
 Hedges' g = 0.29   95% CI [0.26, 0.32]
 decision at α = 0.05: reject H0 (p < 0.001)
-note: 211 rows with NA in lwage or female dropped (line 7)
+note: 211 rows with NA in lwage dropped (line 7)
 
 // Data given as counts: each row is a score with the number of people who gave it. Frequency weights count each row that many times.
 > let scores = frame(score = [1, 2, 3, 4, 5, 1, 2, 3, 4, 5], arm = ["a", "a", "a", "a", "a", "b", "b", "b", "b", "b"], count = [3, 8, 14, 9, 4, 6, 11, 12, 5, 2])

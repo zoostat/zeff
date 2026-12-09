@@ -238,5 +238,5 @@ plot · gap · v against t
 
   layer   mark    data   marks   settings
       1   lines   gap        4   width 1, 2 lines
-note: 1 row with NA in t or v dropped (line 14)
+note: 1 row with NA in v dropped (line 14)
 note: 1 break in a line where v is NA (line 14)

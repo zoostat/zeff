@@ -3,7 +3,7 @@ source: packages/tier1/plot/tests/printing.rs
 expression: all
 ---
 == a_log_scale_on_dates
-note: 1 row with NA in day or level dropped (line 4)
+note: 1 row with NA in day dropped (line 4)
 error[Z0401]: the `x` axis holds the dates of `day`, which are placed in proportion to the time and on no other scale
  --> scripts/main.zeff:4:43
   |
@@ -67,7 +67,7 @@ error[Z0401]: `ribbon` draws `low` on a linear scale, so `day` must be a Bool, I
   = help: the edges of a band are numbers; `r.describe()` lists the types of the variables
 
 == numbers_on_an_axis_of_dates
-note: 1 row with NA in day or level dropped (line 4)
+note: 1 row with NA in day dropped (line 4)
 error[Z0401]: the plot places `day` on a scale of dates along `x`, but `level`, which `points` maps to `x`, is an Int, which is placed on a linear scale
  --> scripts/main.zeff:4:45
   |
@@ -104,7 +104,7 @@ error[Z0401]: `points` places `x` on a scale of dates, so `day` of this frame mu
   = help: the plot maps `day` to `x` as dates, so the frame of every layer must hold it as a Date or a DateTime; `date(day)` reads dates from text
 
 == a_line_at_a_number_on_dates
-note: 1 row with NA in day or level dropped (line 4)
+note: 1 row with NA in day dropped (line 4)
 error[Z0401]: `at:` of `vline` is the number 3, but the `x` axis of this plot holds the dates of `day`
  --> scripts/main.zeff:4:45
   |
@@ -123,7 +123,7 @@ error[Z0401]: the plot places `level` on a linear scale along `x`, but `day`, wh
   = help: the layers of a plot share one axis, so what is mapped to `x` must all be categories (a Str or a Category), all be numbers or all be dates (a Date or a DateTime); `category(v)` makes categories of a number
 
 == a_line_across_at_dates
-note: 1 row with NA in day or level dropped (line 4)
+note: 1 row with NA in day dropped (line 4)
 error[Z0401]: the plot places `level` on a linear scale along `y`, but `day`, which `hline` maps to `y`, is a Date, which is placed on a scale of dates
  --> scripts/main.zeff:4:45
   |

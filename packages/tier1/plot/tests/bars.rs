@@ -335,7 +335,7 @@ fn rows_without_a_place_or_a_height_are_counted_and_an_empty_category_keeps_its_
         scene.notes,
         [
             "2 rows with NA in shop or units dropped",
-            "1 row with an infinite value in shop or units dropped"
+            "1 row with an infinite value in units dropped"
         ]
     );
     // South has no bar, and keeps its place on the axis.
@@ -352,7 +352,7 @@ fn rows_without_a_place_or_a_height_are_counted_and_an_empty_category_keeps_its_
     let edge = zeff_validation::check("bars", zeff_validation::STORED, "edge cases");
     edge.edge(
         "rows with `NA` or an infinite value for the place or the height",
-        "left out, with the notes: 2 rows with NA in shop or units dropped; 1 row with an infinite value in shop or units dropped",
+        "left out, with the notes: 2 rows with NA in shop or units dropped; 1 row with an infinite value in units dropped",
     );
     edge.edge(
         "a category none of whose rows can be drawn",

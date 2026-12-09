@@ -26,7 +26,7 @@ a rank test in one way.
 > t.effect_size()
 > t.h0()
 > t.alternative()
-note: 26 rows with NA in wage or union dropped (line 2)
+note: 26 rows with NA in wage dropped (line 2)
 -2.02506
 894.674
 0.0431575

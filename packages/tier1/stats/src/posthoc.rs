@@ -674,6 +674,7 @@ fn report(test: &TestResult, method: Method, report: Report<'_>) -> Value {
                 p_value: row.p,
                 effect: None,
                 estimate: Some(Estimate {
+                    reached: None,
                     std_error: None,
                     label: label(row),
                     value: row.difference,
