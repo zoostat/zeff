@@ -1666,3 +1666,7 @@ No normative text is changed: section 2.1 of the Engine and Project Specificatio
 A new entry, #361, places Zemp Lite's releases up to Zeff 1.0: 0.4 on Zeff 0.10.0 as one release, the owner having asked to merge the 0.4 and 0.4.1 first drawn; the 0.5 desktop beta on 0.11.0; 0.6, 0.7 and 0.8 on Zeff 0.12.0, 0.13.0 and 0.14.0; a 0.9 release candidate on 0.15.0; Lite 1.0 with Zeff 1.0.0. Larger screens (#313) come at 0.6 rather than 1.0. Decided at the owner's word ("Yes, record it").
 
 No normative text is changed: section 15 of the Zemp Specification gains its rows at the opening of Zemp Lite 0.4.
+
+## 9 December 2026 — zeff_open_decisions.md, #357 amended
+
+The owner confirmed that Zemp Studio's review stays at the close of Zeff 1.5 in #357's numbering ("Keep it at 1.5"), told that the boxes opened by `function(?)` and `?xx` come with Studio's first stages after that review. A sentence is added to #357; nothing else changes.
