@@ -265,6 +265,9 @@ struct Checker<'a> {
     /// How many formulas are being lowered: inside one, a bare name is a variable of the frame the
     /// formula will be used with (section 3.7, "Resolution by parameter type").
     formula_depth: usize,
+    /// How many `fe:` arguments are being lowered: their terms are read as a formula's are, and
+    /// a refusal names `fe:` where it would name the formula.
+    effects_depth: usize,
     /// How many expressions over terms are being lowered (`test`, `derive`): inside one, a bare
     /// name is a coefficient of the fit, never a column or a binding (section 7.2).
     term_depth: usize,
@@ -353,6 +356,7 @@ impl<'a> Checker<'a> {
             definition_schemas: Vec::new(),
             scalar_definitions: Vec::new(),
             formula_depth: 0,
+            effects_depth: 0,
             term_depth: 0,
             loops: Vec::new(),
             record_depth: 0,
@@ -3093,6 +3097,29 @@ impl Checker<'_> {
                 );
                 return Expr::error(lowered.span);
             }
+            // Arithmetic and calls over the terms, and nothing else: an `if`, a `case` or a
+            // field read from a record is a value the function has no rule for (found with
+            // open decision #321, where the same gap of a formula ended in an internal error).
+            if let Some(part) = outside_a_term(&lowered) {
+                if !matches!(part.kind, ExprKind::Error) {
+                    self.report(
+                        Diagnostic::error(
+                            "Z0401",
+                            format!(
+                                "{} cannot be part of an expression over the terms of a fit",
+                                part_in_words(part)
+                            ),
+                        )
+                        .primary(part.span, "not arithmetic over the terms")
+                        .help(if **inner == Ty::Bool {
+                            "a restriction is an equality over the terms, such as `educ == exper` or `educ + exper == 1`; a name in it is read as a term of the fit, so a number is written as a number"
+                        } else {
+                            "a definition is an expression over the terms, such as `educ / exper` or `exp(educ * 10)`; a name in it is read as a term of the fit, so a number is written as a number"
+                        }),
+                    );
+                }
+                return Expr::error(lowered.span);
+            }
             return Expr {
                 ty: ty.clone(),
                 span: lowered.span,
@@ -3169,8 +3196,10 @@ impl Checker<'_> {
     fn terms_argument(&mut self, value: &ast::Expr) -> Expr {
         let span = value.span;
         self.formula_depth += 1;
+        self.effects_depth += 1;
         let mut steps = Vec::new();
         self.terms_into(value, true, &mut steps);
+        self.effects_depth -= 1;
         self.formula_depth -= 1;
         let refuse = |this: &mut Self, at: Span, what: &str, help: &str| {
             this.report(
@@ -3297,11 +3326,24 @@ impl Checker<'_> {
             }
             _ => return refuse(self, span, "this has no `~`", "not `endog ~ instr`"),
         };
+        let refused = |this: &Self| {
+            this.found
+                .iter()
+                .filter(|d| d.severity == Severity::Error)
+                .count()
+        };
+        let before = refused(self);
         self.formula_depth += 1;
         let (mut left, mut right) = (Vec::new(), Vec::new());
         self.terms_into(lhs, true, &mut left);
         self.terms_into(rhs, true, &mut right);
         self.formula_depth -= 1;
+        // A term that was refused is not an instrument left out: the refusal is the message,
+        // and counting the terms that are left would add a second, of under-identification,
+        // which is shown in its place (found with open decision #321).
+        if refused(self) > before {
+            return Expr::error(span);
+        }
         // Each side is terms added: nothing is removed from it and it has no intercept.
         let mut sides: [Vec<Term>; 2] = [Vec::new(), Vec::new()];
         for (side, steps) in [left, right].into_iter().enumerate() {
@@ -4415,6 +4457,23 @@ impl Checker<'_> {
             );
             return None;
         }
+        // A term is arithmetic and calls over variables: anything else inside it is a value of
+        // the script, which the model's terms have no rule for (open decision #321).
+        if let Some(part) = outside_a_term(&lowered) {
+            let what = part_in_words(part);
+            // A part the checker has refused already carries its own message.
+            if !matches!(part.kind, ExprKind::Error) {
+                self.report(
+                    Diagnostic::error(
+                        "Z0401",
+                        format!("{what} cannot be part of a term: a term is computed from the variables of the frame"),
+                    )
+                    .primary(part.span, "not arithmetic over variables")
+                    .help("a term is a variable, a range `x1..x9`, an interaction `a:b`, a product `a * b`, or an expression over variables such as `log(x)` or `x^2`; compute anything else as a variable first, with `add`"),
+                );
+            }
+            return None;
+        }
         self.warn_bracketed_sum(expr);
         Some(Term {
             text: written(expr),
@@ -5079,6 +5138,32 @@ impl Checker<'_> {
 
     /// `xs[i]`, `xs[a..b]` or `m[k]` (section 3.7, "Indexing" and "Mappings").
     fn index(&mut self, receiver: &ast::Expr, index: &ast::Expr, span: Span) -> Expr {
+        // A formula has no form for an index (section 7.1). Inside one a bare name is a variable
+        // of the frame, so `xs[1]` would be read as one row of a column called `xs`, a value
+        // the model's terms have no rule for (open decision #321: it ended in an internal
+        // error). Refused here, whatever is indexed and wherever in the term.
+        if self.formula_depth > 0 {
+            let term = format!("{}[{}]", written(receiver), written(index));
+            let (message, label, help) = if self.effects_depth > 0 {
+                (
+                    format!("`fe:` takes no `[ ]`: `{term}` cannot be a fixed effect"),
+                    "an index inside `fe:`",
+                    "name the variable itself, as in `fe: firm`; to fit a model for each variable of a set, loop over it: `for x in xs { d.reg(y ~ z, fe: x) }`",
+                )
+            } else {
+                (
+                    format!("a formula takes no `[ ]`: `{term}` cannot be a term or a part of one"),
+                    "an index inside a formula",
+                    "name the variable itself, as in `y ~ age`; to fit a model for each variable of a set, loop over it: `for x in xs { d.reg(y ~ x) }`",
+                )
+            };
+            self.report(
+                Diagnostic::error("Z0221", message)
+                    .primary(span, label)
+                    .help(help),
+            );
+            return Expr::error(span);
+        }
         let target = self.expr(receiver, None);
         let target = self.no_nothing(target, "indexed");
         match target.ty.clone() {
@@ -9598,6 +9683,62 @@ fn leftmost_name(expr: &ast::Expr) -> Option<String> {
             ..
         } => leftmost_name(lhs),
         _ => plain_name(expr),
+    }
+}
+
+/// What a part of a term that is no arithmetic over variables is, for the message that
+/// refuses it.
+fn part_in_words(part: &Expr) -> &'static str {
+    match &part.kind {
+        ExprKind::If { .. } => "an `if`",
+        ExprKind::Case(_) => "a `case`",
+        ExprKind::Block(_) => "a block",
+        ExprKind::Field { .. } => "a field of a record",
+        ExprKind::Range { .. }
+        | ExprKind::Binary {
+            op: ast::BinaryOp::Range,
+            ..
+        } => "a range",
+        ExprKind::Binary { .. } => "an interaction",
+        _ => "a value of the script",
+    }
+}
+
+/// The first part of a lowered term that is not arithmetic or a call over variables, numbers
+/// and words: the shapes the engine turns into a column of the model matrix (`column_expr`
+/// of the engine's `formulas`, after the loop variables are written out), which this mirrors,
+/// so that the engine's refusal of any other shape is never reached from a script. A part already refused is returned too, so
+/// that the term is not kept.
+fn outside_a_term(expr: &Expr) -> Option<&Expr> {
+    match &expr.kind {
+        ExprKind::Int(_)
+        | ExprKind::Float(_)
+        | ExprKind::Str(_)
+        | ExprKind::Bool(_)
+        | ExprKind::Na
+        | ExprKind::Word(_)
+        | ExprKind::TypeName { .. }
+        | ExprKind::Var(_)
+        | ExprKind::FrameName { .. } => None,
+        // A loop variable or a parameter that holds a variable: the interpreter writes the
+        // variable in its place before the term is built (section 5.2).
+        ExprKind::Binding(_) => None,
+        ExprKind::List(items) => items.iter().find_map(outside_a_term),
+        ExprKind::Unary { operand, .. } => outside_a_term(operand),
+        ExprKind::Binary { op, lhs, rhs } => {
+            if matches!(op, ast::BinaryOp::Range | ast::BinaryOp::Interact) {
+                Some(expr)
+            } else {
+                outside_a_term(lhs).or_else(|| outside_a_term(rhs))
+            }
+        }
+        ExprKind::Call(call) => call
+            .args
+            .iter()
+            .flatten()
+            .chain(call.rest.iter())
+            .find_map(outside_a_term),
+        _ => Some(expr),
     }
 }
 

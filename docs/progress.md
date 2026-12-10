@@ -166,7 +166,9 @@ Step 49c `[engine]` (10 December 2026): the documents. `docs/known_issues.md` ha
 
 **For the owner, from step 49c.** (1) #321, an internal error for `y ~ xs[1]`, was open with this release as its deadline and in no step: it is step 49d, taken as recommended (refused at the check with Z0221). (2) #154's recommendation has you run the Stata scripts by 0.10.0; none has been run, and the known issues say so. (3) The browser bundle is at 93 per cent of R4's early warning.
 
-**Next.** Step 49d `[engine]` (#321), then 49b2b2 `[engine]` (the trial of the release workflow on the final code, and the record of the jobs read) and 49a2 `[engine]` (the weekly mutation run on the release's code). The release itself waits for "Release 0.10.0".
+Step 49d `[engine]` (10 December 2026): #321 built as recommended. `y ~ xs[1]`, which stopped the engine with an internal error, is refused when the script is checked (Z0221, with a help line naming the loop over the set); so are an `if`, a `case` and a field of a record inside a term, and inside the expressions of `test` and `derive`, which had the same gap (Z0401). #321 is yours to overturn.
+
+**Next.** Step 49b2b2 `[engine]` (the trial of the release workflow on the final code, and the record of the jobs read) and 49a2 `[engine]` (the weekly mutation run on the release's code). The release itself waits for "Release 0.10.0".
 
 **For the owner, from step 46b.** `Rscript tests/reference/r/install.R`, run by you, would install dagitty; until then the validation report says of the six graph functions that they are held to their definition by exhaustive search and that dagitty was not run.
 

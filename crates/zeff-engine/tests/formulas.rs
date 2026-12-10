@@ -105,6 +105,173 @@ fn a_term_inside_a_range_is_removed_when_the_range_meets_the_frame() {
     );
 }
 
+/// A value of the script inside a formula is refused when the script is checked, before
+/// anything runs, and never as a fault of Zeff (open decision #321; release 0.10.0, step 49d).
+/// The reproducer is the script of the register's entry: a set of variables indexed inside a
+/// formula ended in an internal error, since the checker read `xs[1]` as one row of a column
+/// called `xs` and the step that builds the model's terms has no rule for it. Every `[ ]`
+/// inside a formula is refused the same way, and so are an `if`, a `case` and a field of a
+/// record inside a term's arithmetic, which reached the same internal error.
+#[test]
+fn a_value_of_the_script_inside_a_formula_is_refused_at_the_check() {
+    let start = "print(\"ran\")\nlet staff = dataset(staff)\nlet xs = vars(age, tenure)\nlet ks = [1, 2]\nlet r = { k: 2 }\nlet f = productivity ~ age\n";
+    // The reproducer, and every other place of an index the entry names.
+    for (line, term) in [
+        ("staff.reg(productivity ~ xs[0])", "xs[0]"),
+        ("staff.reg(productivity ~ xs[1])", "xs[1]"),
+        ("staff.reg(productivity ~ xs[2])", "xs[2]"),
+        ("staff.reg(xs[1] ~ age)", "xs[1]"),
+        ("staff.reg(productivity ~ age + ks[1])", "ks[1]"),
+        ("staff.reg(productivity ~ log(age + ks[1]))", "ks[1]"),
+        ("staff.reg(f + xs[1])", "xs[1]"),
+        ("staff.reg(productivity ~ age[1..2])", "age[1..2]"),
+        ("staff.reg(productivity ~ staff[\"age\"])", "staff[\"age\"]"),
+        (
+            "staff.ivreg(productivity ~ age + training, instruments: training ~ xs[1])",
+            "xs[1]",
+        ),
+    ] {
+        let (code, stdout, stderr) = go(&format!("{start}{line}\n"));
+        assert_eq!(code, 1, "{line}\n{stderr}");
+        assert_eq!(stdout, "", "{line}: nothing runs before the refusal");
+        assert!(!stderr.contains("Z9001"), "{line}\n{stderr}");
+        assert!(
+            stderr.starts_with(&format!(
+                "error[Z0221]: a formula takes no `[ ]`: `{term}` cannot be a term or a part of one\n"
+            )),
+            "{line}\n{stderr}"
+        );
+        // The index is underlined, and the help names what to write.
+        let under = stderr
+            .lines()
+            .find(|l| l.contains("an index inside a formula"))
+            .unwrap_or_else(|| panic!("{line}\n{stderr}"));
+        assert_eq!(
+            under.matches('^').count(),
+            term.chars().count(),
+            "{line}\n{stderr}"
+        );
+        assert!(
+            stderr.contains("= help: name the variable itself, as in `y ~ age`; to fit a model for each variable of a set, loop over it: `for x in xs { d.reg(y ~ x) }`"),
+            "{line}\n{stderr}"
+        );
+        assert_eq!(stderr.matches("error[").count(), 1, "{line}\n{stderr}");
+    }
+    // The loop the help names runs.
+    let (code, stdout, stderr) = go(&format!(
+        "{start}for x in xs {{ print(staff.reg(productivity ~ x).n_obs()) }}\n"
+    ));
+    assert_eq!(code, 0, "{stderr}");
+    assert_eq!(stdout.lines().count(), 3, "{stdout}");
+    // The other values that reached the same internal error.
+    for (line, what) in [
+        (
+            "staff.reg(productivity ~ age + (if true { tenure } else { age }))",
+            "an `if`",
+        ),
+        (
+            "staff.reg(productivity ~ log(if true { tenure } else { age }))",
+            "an `if`",
+        ),
+        (
+            "staff.reg(productivity ~ log(case { age > 30 => tenure, _ => age }))",
+            "a `case`",
+        ),
+        (
+            "staff.reg(productivity ~ log(age + { k: 1 }.k))",
+            "a field of a record",
+        ),
+    ] {
+        let (code, stdout, stderr) = go(&format!("{start}{line}\n"));
+        assert_eq!(code, 1, "{line}\n{stderr}");
+        assert_eq!(stdout, "", "{line}: nothing runs before the refusal");
+        assert!(!stderr.contains("Z9001"), "{line}\n{stderr}");
+        assert!(
+            stderr.starts_with(&format!(
+                "error[Z0401]: {what} cannot be part of a term: a term is computed from the variables of the frame\n"
+            )),
+            "{line}\n{stderr}"
+        );
+    }
+    // Outside a formula an index is what it was.
+    let (code, stdout, stderr) = go(&format!("{start}print(ks[2])\nprint(xs[1])\n"));
+    assert_eq!(code, 1);
+    assert_eq!(stdout, "");
+    assert!(
+        stderr.starts_with("error[Z0221]: `[ ]` indexes a list or a mapping, not a Vars\n"),
+        "{stderr}"
+    );
+    let (code, stdout, stderr) = go(
+        "let ks = [1, 2]\nprint(ks[2])\nlet w = dataset(wages)\nlet v = w.add(one = wage[1])\nprint(v.min(one) == v.max(one))\nprint(v.head(1).mean(wage) == v.mean(one))\n",
+    );
+    assert_eq!((code, stdout.as_str()), (0, "2\ntrue\ntrue\n"), "{stderr}");
+    // In `fe:`, whose terms are read as a formula's are, the refusal names `fe:`; and a
+    // refused instrument is not counted as an instrument left out.
+    let (code, stdout, stderr) = go(&format!(
+        "{start}staff.reg(productivity ~ age, fe: xs[1])\n"
+    ));
+    assert_eq!((code, stdout.as_str()), (1, ""));
+    assert!(
+        stderr.starts_with(
+            "error[Z0221]: `fe:` takes no `[ ]`: `xs[1]` cannot be a fixed effect\n"
+        ) && stderr.contains("= help: name the variable itself, as in `fe: firm`; to fit a model for each variable of a set, loop over it: `for x in xs { d.reg(y ~ z, fe: x) }`")
+            && stderr.matches("error[").count() == 1,
+        "{stderr}"
+    );
+    let (code, stdout, stderr) = go(&format!(
+        "{start}for x in xs {{ print(staff.reg(productivity ~ training, fe: x).n_obs()) }}\n"
+    ));
+    assert_eq!(code, 0, "{stderr}");
+    assert_eq!(stdout.lines().count(), 3, "{stdout}");
+    let (_, _, stderr) = go(&format!(
+        "{start}staff.ivreg(productivity ~ age + training, instruments: training ~ log(\"offer\"))\n"
+    ));
+    assert!(
+        !stderr.contains("Z0804") && stderr.matches("error[").count() == 1,
+        "{stderr}"
+    );
+    // The same gap where an expression is written over the terms of a fit, in `test` and in
+    // `derive`: an `if`, a `case` and a field of a record ended in the same internal error.
+    let fit =
+        "print(\"ran\")\nlet m = dataset(wages).where(year == 2019).reg(wage ~ educ + exper)\n";
+    for (line, what, help) in [
+        (
+            "m.test((if true { educ } else { exper }) == 0)",
+            "an `if`",
+            "a restriction is an equality over the terms",
+        ),
+        (
+            "m.test(educ == { k: 1 }.k)",
+            "a field of a record",
+            "a restriction is an equality over the terms",
+        ),
+        (
+            "m.derive(ratio = educ / (case { educ > 0 => exper, _ => educ }))",
+            "a `case`",
+            "a definition is an expression over the terms",
+        ),
+    ] {
+        let (code, stdout, stderr) = go(&format!("{fit}{line}\n"));
+        assert_eq!(code, 1, "{line}\n{stderr}");
+        assert_eq!(stdout, "", "{line}: nothing runs before the refusal");
+        assert!(!stderr.contains("Z9001"), "{line}\n{stderr}");
+        assert!(
+            stderr.starts_with(&format!(
+                "error[Z0401]: {what} cannot be part of an expression over the terms of a fit\n"
+            )) && stderr.contains(&format!("= help: {help}, such as "))
+                && stderr.contains("; a name in it is read as a term of the fit, so a number is written as a number\n"),
+            "{line}\n{stderr}"
+        );
+    }
+    // A definition that is arithmetic over the terms is computed as before.
+    let (code, stdout, stderr) = go(&format!("{fit}print(m.derive(ratio = educ / exper))\n"));
+    assert_eq!(code, 0, "{stderr}");
+    assert!(
+        stdout.starts_with("ran\n") && stdout.contains("ratio "),
+        "{stdout}"
+    );
+}
+
 #[test]
 fn every_message() {
     let scripts = [

@@ -1749,3 +1749,6 @@ No normative text is changed.
 
 The sentence of totals said that 270 of the 284 functions of 1.0 are written in Rust and 14 in Zeff. The catalogue has 271 and 13 since step 10 of release 0.10.0, when `reliability`, planned in Zeff, was written in Rust (its row's layer was changed then; the sentence was not). Corrected to 271 and 13 at step 49c, when the catalogue was counted against the section: the 32 rows of the table and every other total agree with it (284 in 1.0: 74, 187, 16 and 7 by tier; 392 on the roadmap; 676 in all).
 
+## 10 December 2026 — zeff_open_decisions.md, #321 taken as recommended and built
+
+#321 (an index inside a formula stopped the engine with an internal error; an S2 bug with release 0.10.0 as its deadline) was open and in no step of the release's checklist. Taken as recommended (A) under the owner's standing instruction and built at step 49d of 0.10.0; its row and its section say what was built and what the other places showed. No normative text changes: section 7.1 of the Language Reference has no form for an index inside a formula, and the engine now says so when the script is checked.
