@@ -1771,3 +1771,9 @@ At the owner's word ("yes record them, but to be implemented later after 1.0"), 
 
 No normative text is changed: the Zemp Specification's sections 5 and 15 are amended when those releases are planned.
 
+## 10 December 2026 — zeff_open_decisions.md, #382 new and decided; #356, #372, #373 and #381 amended
+
+At the owner's word ("researchers first, but students matter too", then "Yes, record them"), a new entry, #382: `health_check()` for the script and for one result, at 0.15.0 in a small form, with the full assumptions of each method after 1.0; no `assumptions()` of its own; `sample_flow` folded into `lineage()`; one help section, Checks and next steps; `what_next()` smaller at 0.13.0. The index rows of #356, #372, #373 and #381 note the amendments.
+
+No normative text is changed: the help contract, the catalogue and section 14 are amended at the openings of 0.13.0 and 0.15.0.
+
