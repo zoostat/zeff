@@ -1710,3 +1710,9 @@ At the owner's word ("Yes, note it for 0.11"), a new entry records that the "Com
 At the owner's word ("Yes, record it"), after asking whether the playground is really important, a new entry, #368, replaces the browser playground of #161 with a page of the article's examples, each opened as a project in Zemp Lite's web app; the translation page made from the help stays, and the check against the article's output is `zeff verify` on the replication package. #161, #361 and #366 carry notes.
 
 No normative text is changed: row 0.12.0 of section 14 loses the playground when #357's rows are written at the opening of 0.12.0.
+
+## 10 December 2026 — zeff_open_decisions.md, #370 new and decided; #116, #152, #357 and #360 amended
+
+At the owner's word ("Yes, record them"), after a review of everything planned from 0.11.0 to 1.0 for features that duplicate another or serve few users, a new entry, #370, drops five (the optional registration of #116, `zeff dataset fetch`, Scoop, the HTML-table reader, and `save` to OpenDocument, JSON and fixed-width) and moves four (the extension interfaces and package manifest to 2.0, the reader of R's files and the GitHub Action to after 1.0, the Python wheel to 1.1). #116, #152, #357 and #360 carry notes.
+
+No normative text is changed: section 2.1 and row 0.11.0 of section 14 are amended at the opening of 0.11.0, the row of the bridges and row 1.0.0 at the opening of 0.12.0.
