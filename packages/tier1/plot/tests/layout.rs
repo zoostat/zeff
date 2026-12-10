@@ -1125,6 +1125,10 @@ fn the_journal_theme_and_the_sizes_are_as_the_owner_froze_them() {
             baseline: None,
             title_across: false,
             black: None,
+            // Added at step 48c2: `journal` draws a mark as the plot gives it, and is
+            // printed, so nothing is put on the pixels of a screen.
+            marks: None,
+            pixel: None,
         }
     );
     assert_eq!(SMALLEST_TEXT, 8.0);

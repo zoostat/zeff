@@ -4,12 +4,12 @@ expression: read(&drawn(&plot))
 ---
 drawing 360 by 240
 [background] rectangle 0,0 360 by 240 fill #15171D
-[grid] segment 17.156,170.748 to 312.08,170.748 stroke #2A2E38 0.75
-[grid] segment 17.156,120.372 to 312.08,120.372 stroke #2A2E38 0.75
-[grid] segment 17.156,69.995 to 312.08,69.995 stroke #2A2E38 0.75
-[panel] clip 17.156,26.469 294.924 by 181.76
-  [layer:1] path M 30.561,199.967 L 84.184,188.884 L 137.806,179.816 L 191.429,161.681 L 245.052,146.568 L 298.674,132.462 stroke #E69F00 1 opacity 1
-  [layer:1] path M 30.561,191.907 L 84.184,176.794 L 137.806,164.703 L 191.429,159.666 L 245.052,148.583 L 298.674,34.731 stroke #56B4E9 1 opacity 1
+[grid] segment 17.25,170.625 to 312,170.625 stroke #2A2E38 0.75
+[grid] segment 17.25,120.375 to 312,120.375 stroke #2A2E38 0.75
+[grid] segment 17.25,70.125 to 312,70.125 stroke #2A2E38 0.75
+[panel] clip 17.25,26.25 294.75 by 182.25
+  [layer:1] path M 30.561,199.967 L 84.184,188.884 L 137.806,179.816 L 191.429,161.681 L 245.052,146.568 L 298.674,132.462 stroke #E69F00 1.95 opacity 1
+  [layer:1] path M 30.561,191.907 L 84.184,176.794 L 137.806,164.703 L 191.429,159.666 L 245.052,148.583 L 298.674,34.731 stroke #56B4E9 1.95 opacity 1
 [axis:x] text 30.561,217.5 middle "2018" sans 8.889 #C3C8D2
 [axis:x] text 84.184,217.5 middle "2019" sans 8.889 #C3C8D2
 [axis:x] text 137.806,217.5 middle "2020" sans 8.889 #C3C8D2
@@ -21,9 +21,9 @@ drawing 360 by 240
 [axis:y] text 13.822,123.34 end "10" sans 8.889 #C3C8D2
 [axis:y] text 13.822,72.963 end "15" sans 8.889 #C3C8D2
 [axis:y] text 4.444,16.944 start "Response after the course" semibold 10 #ECEEF2
-[baseline] segment 17.156,208.229 to 312.08,208.229 stroke #5B6272 0.75
+[baseline] segment 17.25,208.875 to 312,208.875 stroke #5B6272 0.75
 [legend:color] text 323.191,33.5 start "arm" semibold 10 #ECEEF2
-[legend:color] segment 323.191,44.889 to 347.191,44.889 stroke #E69F00 1
+[legend:color] segment 323.25,44.625 to 347.25,44.625 stroke #E69F00 1.95
 [legend:color] text 350.524,47.858 start "a" sans 8.889 #C3C8D2
-[legend:color] segment 323.191,56 to 347.191,56 stroke #56B4E9 1
+[legend:color] segment 323.25,55.875 to 347.25,55.875 stroke #56B4E9 1.95
 [legend:color] text 350.524,58.969 start "b" sans 8.889 #C3C8D2

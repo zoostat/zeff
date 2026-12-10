@@ -354,6 +354,16 @@ pub struct Layer {
     /// For a layer that draws an interval: what the interval is (decision #118, F11).
     /// `None` for the other layers.
     pub interval: Option<Interval>,
+    /// Whether the script gives the layer its `width`. Where it does not, `width` is the
+    /// one a mark has of its own, which a theme may draw heavier (`screen`; open decision
+    /// #349, point 3). Not written with the scene: the width written is the plot's.
+    pub own_width: bool,
+    /// Whether the bars of the layer are the bins of a histogram, which stand against one
+    /// another: a theme that outlines its bars draws these with a line along the top alone.
+    pub binned: bool,
+    /// Whether the line of the layer is the curve of a density: a theme that tints its
+    /// areas tints the area under it, down to zero.
+    pub dense: bool,
 }
 
 /// What the interval a layer draws is (decision #118, F11): its kind, and its level where
@@ -3296,6 +3306,9 @@ fn dealt(layer: &Layer, of: &[usize], panel: usize) -> Layer {
             layer.beyond.clone()
         },
         interval: layer.interval,
+        own_width: layer.own_width,
+        binned: layer.binned,
+        dense: layer.dense,
     }
 }
 
@@ -4149,6 +4162,9 @@ pub fn scene<'a>(plot: &'a Plot) -> Scene {
                 (Mark::Ribbon, Some(Stat::Line { level })) => Some(Interval::Confidence(level)),
                 _ => None,
             },
+            own_width: layer.width.is_some(),
+            binned: matches!(layer.stat, Some(Stat::Bins { .. })),
+            dense: matches!(layer.stat, Some(Stat::Density { .. })),
         });
         kept.push(points.rows);
     }

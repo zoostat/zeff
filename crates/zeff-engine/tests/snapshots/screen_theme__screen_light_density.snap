@@ -4,16 +4,17 @@ expression: read(&drawn(&plot))
 ---
 drawing 360 by 240
 [background] rectangle 0,0 360 by 240 fill #FFFFFF
-[grid] segment 26.631,200.091 to 350.24,200.091 stroke #E8EAEF 0.75
-[grid] segment 26.631,175.46 to 350.24,175.46 stroke #E8EAEF 0.75
-[grid] segment 26.631,150.828 to 350.24,150.828 stroke #E8EAEF 0.75
-[grid] segment 26.631,126.197 to 350.24,126.197 stroke #E8EAEF 0.75
-[grid] segment 26.631,101.566 to 350.24,101.566 stroke #E8EAEF 0.75
-[grid] segment 26.631,76.934 to 350.24,76.934 stroke #E8EAEF 0.75
-[grid] segment 26.631,52.303 to 350.24,52.303 stroke #E8EAEF 0.75
-[grid] segment 26.631,27.672 to 350.24,27.672 stroke #E8EAEF 0.75
-[panel] clip 26.631,26.469 323.609 by 181.76
-  [layer:1] path M 41.341,199.688 L 41.916,199.642 L 42.492,199.591 L 43.068,199.535 L 43.643,199.473 L 44.219,199.405 L … 8976 characters … 228,199.594 L 333.803,199.641 L 334.379,199.685 L 334.955,199.725 L 335.531,199.761 stroke #0072B2 1 opacity 1
+[grid] segment 27,200.625 to 350.25,200.625 stroke #E8EAEF 0.75
+[grid] segment 27,175.125 to 350.25,175.125 stroke #E8EAEF 0.75
+[grid] segment 27,151.125 to 350.25,151.125 stroke #E8EAEF 0.75
+[grid] segment 27,126.375 to 350.25,126.375 stroke #E8EAEF 0.75
+[grid] segment 27,101.625 to 350.25,101.625 stroke #E8EAEF 0.75
+[grid] segment 27,76.875 to 350.25,76.875 stroke #E8EAEF 0.75
+[grid] segment 27,52.125 to 350.25,52.125 stroke #E8EAEF 0.75
+[grid] segment 27,27.375 to 350.25,27.375 stroke #E8EAEF 0.75
+[panel] clip 27,26.25 323.25 by 182.25
+  [layer:1] polygon 41.341,200.25 41.341,199.688 41.916,199.642 42.492,199.591 43.068,199.535 43.643,199.473 44.219,199. … 7982 characters … 99.594 333.803,199.641 334.379,199.685 334.955,199.725 335.531,199.761 335.531,200.25 fill #0072B2 opacity 0.4
+  [layer:1] path M 41.341,199.688 L 41.916,199.642 L 42.492,199.591 L 43.068,199.535 L 43.643,199.473 L 44.219,199.405 L … 8980 characters … 199.594 L 333.803,199.641 L 334.379,199.685 L 334.955,199.725 L 335.531,199.761 stroke #005A8C 1.125 opacity 1
 [axis:x] text 65.629,217.5 middle "0" sans 8.889 #3D4250
 [axis:x] text 125.244,217.5 middle "5" sans 8.889 #3D4250
 [axis:x] text 184.859,217.5 middle "10" sans 8.889 #3D4250
@@ -29,4 +30,4 @@ drawing 360 by 240
 [axis:y] text 23.298,55.272 end "0.12" sans 8.889 #3D4250
 [axis:y] text 23.298,30.641 end "0.14" sans 8.889 #3D4250
 [axis:y] text 4.444,16.944 start "density" semibold 10 #1F2330
-[baseline] segment 26.631,208.229 to 350.24,208.229 stroke #A7ADB9 0.75
+[baseline] segment 27,200.625 to 350.25,200.625 stroke #A7ADB9 0.75

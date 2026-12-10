@@ -4,19 +4,22 @@ expression: read(&drawn(&plot))
 ---
 drawing 360 by 240
 [background] rectangle 0,0 360 by 240 fill #FFFFFF
-[grid] segment 17.156,170.748 to 353.04,170.748 stroke #E8EAEF 0.75
-[grid] segment 17.156,120.372 to 353.04,120.372 stroke #E8EAEF 0.75
-[grid] segment 17.156,69.995 to 353.04,69.995 stroke #E8EAEF 0.75
-[panel] clip 17.156,26.469 335.884 by 181.76
-  [layer:1] segment 108.76,199.967 to 108.76,188.884 stroke #1F2330 0.556
-  [layer:1] segment 108.76,146.568 to 108.76,132.462 stroke #1F2330 0.556
-  [layer:1] polygon 51.507,188.884 166.013,188.884 166.013,146.568 51.507,146.568 fill #FFFFFF stroke #1F2330 0.556 opacity 1
-  [layer:1] segment 51.507,170.748 to 166.013,170.748 stroke #1F2330 1.111
-  [layer:1] segment 261.435,191.907 to 261.435,176.794 stroke #1F2330 0.556
-  [layer:1] segment 261.435,148.583 to 261.435,148.583 stroke #1F2330 0.556
-  [layer:1] polygon 204.182,176.794 318.688,176.794 318.688,148.583 204.182,148.583 fill #FFFFFF stroke #1F2330 0.556 opacity 1
-  [layer:1] segment 204.182,162.184 to 318.688,162.184 stroke #1F2330 1.111
-  [layer:1] point 261.435,34.731 circle 2.5 #1F2330 opacity 1
+[grid] segment 17.25,170.625 to 353.25,170.625 stroke #E8EAEF 0.75
+[grid] segment 17.25,120.375 to 353.25,120.375 stroke #E8EAEF 0.75
+[grid] segment 17.25,70.125 to 353.25,70.125 stroke #E8EAEF 0.75
+[panel] clip 17.25,26.25 336 by 182.25
+  [layer:1] segment 109.125,200.25 to 109.125,189 stroke #005A8C 1.125
+  [layer:1] segment 109.125,146.25 to 109.125,132.75 stroke #005A8C 1.125
+  [layer:1] polygon 51.75,189 165.75,189 165.75,146.25 51.75,146.25 fill #0072B2 opacity 0.4
+  [layer:1] polygon 52.313,188.438 165.188,188.438 165.188,146.813 52.313,146.813 stroke #005A8C 1.125 opacity 1
+  [layer:1] segment 51.75,170.625 to 165.75,170.625 stroke #003A61 2.25
+  [layer:1] segment 261.375,192 to 261.375,177 stroke #005A8C 1.125
+  [layer:1] segment 261.435,148.583 to 261.435,148.583 stroke #005A8C 1.125
+  [layer:1] polygon 204,177 318.75,177 318.75,148.5 204,148.5 fill #0072B2 opacity 0.4
+  [layer:1] polygon 204.563,176.438 318.188,176.438 318.188,149.063 204.563,149.063 stroke #005A8C 1.125 opacity 1
+  [layer:1] segment 204,162.375 to 318.75,162.375 stroke #003A61 2.25
+  [layer:1] point 261.435,34.731 circle 4.8 #0072B2 opacity 0.22
+  [layer:1] path M 263.835,34.731 A 2.4,2.4 0 0 1 259.035,34.731 A 2.4,2.4 0 0 1 263.835,34.731 Z stroke #005A8C 0.975 opacity 1
 [axis:x] text 108.76,217.5 middle "a" sans 8.889 #3D4250
 [axis:x] text 261.435,217.5 middle "b" sans 8.889 #3D4250
 [axis:x] text 185.098,233.056 middle "arm" semibold 10 #1F2330
@@ -24,4 +27,4 @@ drawing 360 by 240
 [axis:y] text 13.822,123.34 end "10" sans 8.889 #3D4250
 [axis:y] text 13.822,72.963 end "15" sans 8.889 #3D4250
 [axis:y] text 4.444,16.944 start "Response after the course" semibold 10 #1F2330
-[baseline] segment 17.156,208.229 to 353.04,208.229 stroke #A7ADB9 0.75
+[baseline] segment 17.25,208.875 to 353.25,208.875 stroke #A7ADB9 0.75

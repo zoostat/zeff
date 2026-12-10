@@ -4,16 +4,18 @@ expression: read(&drawn(&plot))
 ---
 drawing 360 by 240
 [background] rectangle 0,0 360 by 240 fill #15171D
-[grid] segment 13.538,199.967 to 353.04,199.967 stroke #2A2E38 0.75
-[grid] segment 13.538,172.428 to 353.04,172.428 stroke #2A2E38 0.75
-[grid] segment 13.538,144.888 to 353.04,144.888 stroke #2A2E38 0.75
-[grid] segment 13.538,117.349 to 353.04,117.349 stroke #2A2E38 0.75
-[grid] segment 13.538,89.809 to 353.04,89.809 stroke #2A2E38 0.75
-[grid] segment 13.538,62.27 to 353.04,62.27 stroke #2A2E38 0.75
-[grid] segment 13.538,34.731 to 353.04,34.731 stroke #2A2E38 0.75
-[panel] clip 13.538,26.469 339.502 by 181.76
-  [layer:1] polygon 36.686,199.967 175.573,199.967 175.573,34.731 36.686,34.731 fill #56B4E9 opacity 1
-  [layer:1] polygon 191.005,199.967 329.892,199.967 329.892,34.731 191.005,34.731 fill #56B4E9 opacity 1
+[grid] segment 13.5,200.625 to 353.25,200.625 stroke #2A2E38 0.75
+[grid] segment 13.5,172.125 to 353.25,172.125 stroke #2A2E38 0.75
+[grid] segment 13.5,145.125 to 353.25,145.125 stroke #2A2E38 0.75
+[grid] segment 13.5,117.375 to 353.25,117.375 stroke #2A2E38 0.75
+[grid] segment 13.5,89.625 to 353.25,89.625 stroke #2A2E38 0.75
+[grid] segment 13.5,62.625 to 353.25,62.625 stroke #2A2E38 0.75
+[grid] segment 13.5,34.875 to 353.25,34.875 stroke #2A2E38 0.75
+[panel] clip 13.5,26.25 339.75 by 182.25
+  [layer:1] polygon 36.75,200.25 175.5,200.25 175.5,34.5 36.75,34.5 fill #56B4E9 opacity 0.4
+  [layer:1] polygon 37.313,199.688 174.938,199.688 174.938,35.063 37.313,35.063 stroke #9AD6F7 1.125 opacity 1
+  [layer:1] polygon 191.25,200.25 330,200.25 330,34.5 191.25,34.5 fill #56B4E9 opacity 0.4
+  [layer:1] polygon 191.813,199.688 329.438,199.688 329.438,35.063 191.813,35.063 stroke #9AD6F7 1.125 opacity 1
 [axis:x] text 106.129,217.5 middle "a" sans 8.889 #C3C8D2
 [axis:x] text 260.448,217.5 middle "b" sans 8.889 #C3C8D2
 [axis:x] text 183.289,233.056 middle "arm" semibold 10 #ECEEF2
@@ -25,4 +27,4 @@ drawing 360 by 240
 [axis:y] text 10.204,65.239 end "5" sans 8.889 #C3C8D2
 [axis:y] text 10.204,37.7 end "6" sans 8.889 #C3C8D2
 [axis:y] text 4.444,16.944 start "count" semibold 10 #ECEEF2
-[baseline] segment 13.538,199.967 to 353.04,199.967 stroke #5B6272 0.75
+[baseline] segment 13.5,200.625 to 353.25,200.625 stroke #5B6272 0.75

@@ -1,7 +1,8 @@
-//! The theme `screen` (open decisions #349 and #363; release 0.10.0, step 48c1): six figures
-//! of a small frame, drawn in its light and its dark form. The drawings are stored and read;
-//! the frame and the colours are also read here one by one, so that what the theme promises
-//! is said in the test and not only held in a stored file.
+//! The theme `screen` (open decisions #349, #363 and #364; release 0.10.0, steps 48c1 and
+//! 48c2): six figures of a small frame, drawn in its light and its dark form. The drawings
+//! are stored and read; the frame, the colours, the marks and the sharpness are also read
+//! here one by one, so that what the theme promises is said in the test and not only held in
+//! a stored file.
 
 use std::path::Path;
 use std::rc::Rc;
@@ -168,7 +169,8 @@ fn colours(drawing: &Drawing) -> Vec<String> {
 }
 
 /// What the two forms of the theme are drawn in: the ground, the ink of titles, the ink of
-/// numbers, the gridlines, the baseline, and the colour of a mark with none mapped.
+/// numbers, the gridlines, the baseline, the colour of a mark with none mapped, its darker
+/// form for outlines, and the colour of a box's median.
 struct Form {
     more: &'static str,
     ground: &'static str,
@@ -177,7 +179,12 @@ struct Form {
     grid: &'static str,
     baseline: &'static str,
     mark: &'static str,
+    edge: &'static str,
+    median: &'static str,
 }
+
+/// A pixel of a screen, in points.
+const PIXEL: f64 = 0.75;
 
 const LIGHT: Form = Form {
     more: ".theme(screen)",
@@ -187,6 +194,8 @@ const LIGHT: Form = Form {
     grid: "#E8EAEF",
     baseline: "#A7ADB9",
     mark: "#0072B2",
+    edge: "#005A8C",
+    median: "#003A61",
 };
 
 const DARK: Form = Form {
@@ -197,6 +206,8 @@ const DARK: Form = Form {
     grid: "#2A2E38",
     baseline: "#5B6272",
     mark: "#56B4E9",
+    edge: "#9AD6F7",
+    median: "#E3F3FD",
 };
 
 /// The frame of the six figures in one form, read part by part.
@@ -257,8 +268,9 @@ fn the_frame_is_that_of_the_drawing(form: &Form) {
         assert_eq!((colour.as_str(), *wide), (form.baseline, 0.75), "{name}");
         assert_eq!((from.0, to.0), (left, right), "{name}");
         assert_eq!(from.1, to.1, "{name}");
-        if name == "bars" || name == "histogram" {
-            // The gridline at zero is where the bars stand, above the foot of the panel.
+        if name == "bars" || name == "histogram" || name == "density" {
+            // The gridline at zero is where the bars stand, and the area under a density,
+            // above the foot of the panel.
             let zero = grid
                 .iter()
                 .filter(|line| line.0.1 == line.1.1)
@@ -266,8 +278,23 @@ fn the_frame_is_that_of_the_drawing(form: &Form) {
                 .fold(f64::MIN, f64::max);
             assert_eq!(from.1, zero, "{name}");
             assert!(from.1 < foot, "{name}");
+            // And the bars stand on it: their feet are the edge of its row of pixels.
+            let feet = drawing
+                .primitives()
+                .into_iter()
+                .filter_map(|item| match &item.primitive {
+                    Primitive::Polygon {
+                        rings,
+                        stroke: None,
+                        ..
+                    } => rings[0].iter().map(|corner| corner.1).reduce(f64::max),
+                    _ => None,
+                })
+                .fold(f64::MIN, f64::max);
+            assert_eq!(feet, from.1 - PIXEL / 2.0, "{name}");
         } else {
-            assert_eq!(from.1, foot, "{name}");
+            // On the row of pixels under the foot of the panel.
+            assert_eq!(from.1, foot + PIXEL / 2.0, "{name}");
         }
         // The title of the vertical axis is set across, over the panel, from the margin;
         // the titles are in the heavier face and the ink of titles, the numbers in theirs.
@@ -300,9 +327,9 @@ fn the_frame_is_that_of_the_drawing(form: &Form) {
                 "{name}"
             );
         }
-        // A mark with no colour mapped is in the one colour of the form; the lines by arm
-        // are in the first two of the eight, and the boxes, which have an outline and no
-        // colour until step 48c2, in the ink of the titles on the ground.
+        // A mark with no colour mapped is in the one colour of the form, an outline in its
+        // darker form and a median darker still; the lines by arm are in the first two of
+        // the eight.
         let drawn_in = colours(&drawing);
         let marks: Vec<&str> = drawn_in
             .iter()
@@ -318,11 +345,14 @@ fn the_frame_is_that_of_the_drawing(form: &Form) {
                 .contains(colour)
             })
             .collect();
-        match name {
-            "lines" => assert_eq!(marks, ["#56B4E9", "#E69F00"], "{name}"),
-            "boxes" => assert!(marks.is_empty(), "{name}: {marks:?}"),
-            _ => assert_eq!(marks, [form.mark], "{name}"),
-        }
+        let mut expected = match name {
+            "lines" => vec!["#56B4E9", "#E69F00"],
+            "boxes" => vec![form.mark, form.edge, form.median],
+            "bars" | "histogram" | "density" => vec![form.mark, form.edge],
+            _ => vec![form.mark],
+        };
+        expected.sort_unstable();
+        assert_eq!(marks, expected, "{name}");
     }
 }
 
@@ -357,6 +387,8 @@ fn the_dark_form_moves_nothing() {
         (LIGHT.grid, DARK.grid),
         (LIGHT.baseline, DARK.baseline),
         (LIGHT.mark, DARK.mark),
+        (LIGHT.edge, DARK.edge),
+        (LIGHT.median, DARK.median),
     ];
     for ((name, light), (_, dark)) in six(LIGHT.more).into_iter().zip(six(DARK.more)) {
         if name == "lines" {
@@ -391,6 +423,20 @@ fn bars_laid_flat_have_upright_gridlines_and_an_upright_baseline() {
     let zero = grid.iter().map(|line| line.0.0).fold(f64::MAX, f64::min);
     assert_eq!(from.0, zero);
     assert!(from.0 > left && from.0 < left + width);
+    // The bars stand on it: their feet are the edge of its row of pixels, to its right.
+    let feet = drawing
+        .primitives()
+        .into_iter()
+        .filter_map(|item| match &item.primitive {
+            Primitive::Polygon {
+                rings,
+                stroke: None,
+                ..
+            } => rings[0].iter().map(|corner| corner.0).reduce(f64::min),
+            _ => None,
+        })
+        .fold(f64::MAX, f64::min);
+    assert_eq!(feet, from.0 + 0.375);
     // The title of the categories is set across, over the panel.
     let up = texts_named(&drawing, "axis:x");
     let (words, at, turn, ..) = up.last().unwrap();
@@ -447,9 +493,10 @@ fn a_long_vertical_title_is_broken_over_the_panel() {
     assert_eq!(two[0].1.0, two[1].1.0);
     let line = two[1].1.1 - two[0].1.1;
     assert!(line > 10.0 && line < 16.0, "{line}");
-    // The last line stands where the one line stood, measured from the panel.
-    assert!((panel(&long).1 - panel(&short).1 - line).abs() < 1e-9);
-    assert!(((panel(&long).1 - two[1].1.1) - (panel(&short).1 - one[0].1.1)).abs() < 1e-9);
+    // The last line stands where the one line stood, measured from the panel, whose top is
+    // on a pixel in each.
+    assert!((panel(&long).1 - panel(&short).1 - line).abs() <= PIXEL);
+    assert!(((panel(&long).1 - two[1].1.1) - (panel(&short).1 - one[0].1.1)).abs() <= PIXEL);
 }
 
 /// The size of the type: 10 points for the titles of the axes where the script gives none,
@@ -536,4 +583,420 @@ fn the_dark_form_of_another_theme_is_refused_and_the_plot_says_its_form() {
     assert!(made[2].themed && made[2].theme.name == ThemeName::Screen);
     assert_eq!(made[2].theme.mode.name(), "dark");
     assert!(made[3].themed && made[3].theme.name == ThemeName::Journal);
+}
+
+// ----- the marks and the sharpness (step 48c2) -----
+
+/// The marks of a drawing's panel, each as what a reader sees: its kind, its fill with the
+/// fill's opacity, and its line with the line's width.
+#[derive(Debug, PartialEq)]
+enum Seen {
+    /// A filled shape with no line: the colour and the opacity.
+    Filled(String, f64),
+    /// A line with no fill: the colour and the width.
+    Lined(String, f64),
+    /// A shape both filled and lined.
+    Both(String, String, f64),
+    /// A point: the colour, the opacity and how far it is across.
+    Point(String, f64, f64),
+}
+
+fn seen(drawing: &Drawing) -> Vec<Seen> {
+    drawing
+        .primitives()
+        .into_iter()
+        .filter(|item| {
+            item.name
+                .as_deref()
+                .is_some_and(|name| name.starts_with("layer:"))
+        })
+        .filter_map(|item| match &item.primitive {
+            Primitive::Polygon {
+                fill: Some(fill),
+                stroke: None,
+                opacity,
+                ..
+            } => Some(Seen::Filled(fill.clone(), *opacity)),
+            Primitive::Polygon {
+                fill: None,
+                stroke: Some(stroke),
+                ..
+            }
+            | Primitive::Path {
+                fill: None,
+                stroke: Some(stroke),
+                ..
+            } => Some(Seen::Lined(stroke.colour.clone(), stroke.width)),
+            Primitive::Polygon {
+                fill: Some(fill),
+                stroke: Some(stroke),
+                ..
+            } => Some(Seen::Both(
+                fill.clone(),
+                stroke.colour.clone(),
+                stroke.width,
+            )),
+            Primitive::Segment { stroke, .. } => {
+                Some(Seen::Lined(stroke.colour.clone(), stroke.width))
+            }
+            Primitive::Point {
+                colour,
+                opacity,
+                size,
+                ..
+            } => Some(Seen::Point(colour.clone(), *opacity, *size)),
+            _ => None,
+        })
+        .collect()
+}
+
+/// The marks of the six figures in one form: tinted and outlined areas, a heavier median,
+/// rings beyond the whiskers, heavier lines, and points ringed in the ground.
+fn the_marks_are_those_of_the_drawing(form: &Form) {
+    let figures = six(form.more);
+    let of = |wanted: &str| {
+        let (_, plot) = figures.iter().find(|(name, _)| *name == wanted).unwrap();
+        seen(&drawn(plot))
+    };
+    let filled = |opacity: f64| Seen::Filled(form.mark.to_string(), opacity);
+    let lined = |colour: &str, width: f64| Seen::Lined(colour.to_string(), width);
+    // Two bars: each tinted at 40 per cent, with an outline in the darker form, one and a
+    // half pixels wide.
+    assert_eq!(
+        of("bars"),
+        [
+            filled(0.4),
+            lined(form.edge, 1.125),
+            filled(0.4),
+            lined(form.edge, 1.125)
+        ]
+    );
+    // Four bins, the third empty: each tinted at 50 per cent with a strip of one pixel
+    // along its top in the darker form and no outline, since each stands against the next;
+    // the empty one has none.
+    let strip = || Seen::Filled(form.edge.to_string(), 1.0);
+    assert_eq!(
+        of("histogram"),
+        [
+            filled(0.5),
+            strip(),
+            filled(0.5),
+            strip(),
+            filled(0.5),
+            filled(0.5),
+            strip()
+        ]
+    );
+    // Two boxes: the two whiskers of each and its outline in the darker form, the box
+    // tinted, the median three pixels wide and darker still; the one value beyond the
+    // whiskers a faint disc with a ring round it.
+    let one_box = || {
+        vec![
+            lined(form.edge, 1.125),
+            lined(form.edge, 1.125),
+            filled(0.4),
+            lined(form.edge, 1.125),
+            lined(form.median, 2.25),
+        ]
+    };
+    let mut boxes = one_box();
+    boxes.extend(one_box());
+    boxes.push(Seen::Point(form.mark.to_string(), 0.22, 4.8));
+    boxes.push(lined(form.edge, 0.975));
+    assert_eq!(of("boxes"), boxes);
+    // The lines by arm: 2.6 pixels wide, where `journal` draws them one point wide.
+    assert_eq!(
+        of("lines"),
+        [lined("#E69F00", 1.95), lined("#56B4E9", 1.95)]
+    );
+    // The density: the area under its curve tinted as a bar is, and the curve its outline.
+    assert_eq!(of("density"), [filled(0.4), lined(form.edge, 1.125)]);
+    // The cloud: the band of the fitted line as the plot gives it, twelve points each with
+    // a ring in the ground round it, and the fitted line as heavy as any line.
+    let mut cloud = vec![filled(0.2)];
+    for _ in 0..12 {
+        cloud.push(Seen::Point(form.mark.to_string(), 1.0, 4.5));
+        cloud.push(lined(form.ground, 0.525));
+    }
+    cloud.push(lined(form.mark, 1.95));
+    assert_eq!(of("scatter"), cloud);
+}
+
+#[test]
+fn the_marks_of_the_light_form() {
+    the_marks_are_those_of_the_drawing(&LIGHT);
+}
+
+#[test]
+fn the_marks_of_the_dark_form() {
+    the_marks_are_those_of_the_drawing(&DARK);
+}
+
+/// What the script says of a mark is the script's: a width it gives, a fill it maps or
+/// names, and an opacity, which the tint is taken within. And the themes of print draw
+/// every mark as they did.
+#[test]
+fn what_the_script_says_of_a_mark_is_kept() {
+    let made = plots(&format!(
+        "{DATA}d.plot(x: year, y: response, color: arm).lines(width: 1).theme(screen)\n\
+         d.plot(x: arm, fill: arm).bars().theme(screen)\n\
+         d.plot(x: arm).bars(fill: \"#888888\").theme(screen)\n\
+         d.plot(x: arm).bars(alpha: 0.5).theme(screen)\n\
+         d.plot(x: dose, y: response).points(shape: \"circle_open\").theme(screen)\n\
+         d.plot(x: dose, y: response).points(shape: \"cross\").theme(screen)\n\
+         d.plot(x: dose, y: response).points(shape: \"square\").theme(screen)\n\
+         d.boxplot(response, group: arm)\n\
+         d.bar(arm).theme(minimal)\n\
+         d.density(response, color: arm).theme(screen)\n\
+         d.density(response)\n"
+    ));
+    let lined = |colour: &str, width: f64| Seen::Lined(colour.to_string(), width);
+    assert_eq!(
+        seen(&drawn(&made[0])),
+        [lined("#E69F00", 1.0), lined("#56B4E9", 1.0)]
+    );
+    // A fill by group and a fill by name: solid, with no outline, as in any theme.
+    assert_eq!(
+        seen(&drawn(&made[1])),
+        [
+            Seen::Filled("#E69F00".to_string(), 1.0),
+            Seen::Filled("#56B4E9".to_string(), 1.0)
+        ]
+    );
+    assert_eq!(
+        seen(&drawn(&made[2])),
+        [
+            Seen::Filled("#888888".to_string(), 1.0),
+            Seen::Filled("#888888".to_string(), 1.0)
+        ]
+    );
+    // An opacity of the script's: the tint within it, the outline at it.
+    assert_eq!(
+        seen(&drawn(&made[3]))[0],
+        Seen::Filled(LIGHT.mark.to_string(), 0.2)
+    );
+    // A point that is an outline, or of lines, has no ring; a filled square has one.
+    for (at, rings) in [(4, 0), (5, 0), (6, 12)] {
+        let marks = seen(&drawn(&made[at]));
+        assert_eq!(
+            marks
+                .iter()
+                .filter(|mark| **mark == lined(LIGHT.ground, 0.525))
+                .count(),
+            rings,
+            "plot {at}"
+        );
+        assert_eq!(
+            marks
+                .iter()
+                .filter(|mark| matches!(mark, Seen::Point(..)))
+                .count(),
+            12
+        );
+    }
+    // `journal` and `minimal`: a white box with a thin dark outline, a solid bar.
+    let journal = seen(&drawn(&made[7]));
+    assert!(journal.contains(&Seen::Both(
+        "#FFFFFF".to_string(),
+        "#222222".to_string(),
+        0.5
+    )));
+    assert!(journal.contains(&Seen::Point("#222222".to_string(), 1.0, 2.5)));
+    assert_eq!(
+        seen(&drawn(&made[8])),
+        [
+            Seen::Filled("#222222".to_string(), 1.0),
+            Seen::Filled("#222222".to_string(), 1.0)
+        ]
+    );
+    // Densities by group take their colours from the script and stay lines, as heavy as
+    // any line of the theme; and in `journal` a density is the line it was.
+    assert_eq!(
+        seen(&drawn(&made[9])),
+        [lined("#E69F00", 1.95), lined("#56B4E9", 1.95)]
+    );
+    assert_eq!(seen(&drawn(&made[10])), [lined("#222222", 1.0)]);
+}
+
+/// Whether a length is a whole number of pixels, and whether it is half a pixel past one.
+fn on_an_edge(v: f64) -> bool {
+    (v / PIXEL).fract() == 0.0
+}
+
+fn on_a_middle(v: f64) -> bool {
+    (v / PIXEL - 0.5).fract() == 0.0
+}
+
+/// Sharp: every level or upright straight line of a figure has its middle on the middle of
+/// a row of pixels and its ends on their edges; every upright rectangle has its edges on
+/// the edges of pixels, a line round it lying wholly inside; the panel is whole pixels.
+#[test]
+fn every_straight_line_and_every_upright_rectangle_is_on_the_pixels() {
+    let mut figures: Vec<(String, Rc<Plot>)> = Vec::new();
+    for form in [&LIGHT, &DARK] {
+        for (name, plot) in six(form.more) {
+            figures.push((format!("{name}{}", form.more), plot));
+        }
+    }
+    figures.push((
+        "bars laid flat".to_string(),
+        plots(&format!("{DATA}d.bar(arm).coord(flip).theme(screen)\n")).remove(0),
+    ));
+    figures.push((
+        "boxes laid flat".to_string(),
+        plots(&format!(
+            "{DATA}d.boxplot(response, group: arm).coord(flip).theme(screen, mode: dark)\n"
+        ))
+        .remove(0),
+    ));
+    for (name, plot) in &figures {
+        // A page of whole pixels and a page that is not: the drawing is on the pixels
+        // counted from the corner of either.
+        for (wide, high) in [(360.0, 240.0), (400.0, 283.3)] {
+            let drawing =
+                zeff_plot::figure::drawing_at(plot, wide, high, None, None).expect("a figure");
+            let (mut lines, mut rectangles) = (0, 0);
+            for item in drawing.primitives() {
+                match &item.primitive {
+                    Primitive::Segment {
+                        from, to, stroke, ..
+                    } if from != to && (from.0 == to.0 || from.1 == to.1) => {
+                        lines += 1;
+                        // None of the theme's lines is an even number of pixels wide.
+                        let (along, across) = if from.1 == to.1 {
+                            ([from.0, to.0], from.1)
+                        } else {
+                            ([from.1, to.1], from.0)
+                        };
+                        assert!(
+                            on_a_middle(across) && along.iter().all(|end| on_an_edge(*end)),
+                            "{name}: {:?} from {from:?} to {to:?}, {} wide",
+                            item.name,
+                            stroke.width
+                        );
+                    }
+                    Primitive::Polygon { rings, stroke, .. }
+                        if rings.len() == 1 && rings[0].len() == 4 =>
+                    {
+                        rectangles += 1;
+                        let inset = stroke.as_ref().map_or(0.0, |stroke| stroke.width / 2.0);
+                        let (left, right) =
+                            rings[0].iter().fold((f64::MAX, f64::MIN), |(lo, hi), c| {
+                                (lo.min(c.0), hi.max(c.0))
+                            });
+                        let (top, foot) =
+                            rings[0].iter().fold((f64::MAX, f64::MIN), |(lo, hi), c| {
+                                (lo.min(c.1), hi.max(c.1))
+                            });
+                        assert!(
+                            on_an_edge(left - inset)
+                                && on_an_edge(right + inset)
+                                && on_an_edge(top - inset)
+                                && on_an_edge(foot + inset),
+                            "{name}: {:?} {:?}",
+                            item.name,
+                            rings[0]
+                        );
+                    }
+                    Primitive::Clip {
+                        at, width, height, ..
+                    } => assert!(
+                        on_an_edge(at.0)
+                            && on_an_edge(at.1)
+                            && on_an_edge(at.0 + width)
+                            && on_an_edge(at.1 + height),
+                        "{name}: the panel"
+                    ),
+                    _ => {}
+                }
+            }
+            assert!(lines >= 4, "{name}: {lines} lines");
+            if name.starts_with("bars") || name.starts_with("boxes") || name.starts_with("hist") {
+                assert!(rectangles >= 2, "{name}: {rectangles} rectangles");
+            }
+        }
+    }
+}
+
+/// Putting a figure on its pixels moves nothing by more than half a pixel, and a theme of
+/// print is not put on them at all.
+#[test]
+fn nothing_is_moved_by_more_than_half_a_pixel_and_print_is_not_moved() {
+    let made = plots(&format!(
+        "{DATA}let p = d.boxplot(response, group: arm)\np.theme(screen)\np.theme(minimal)\n"
+    ));
+    // `minimal` has gridlines and no axis: a gridline of its own stands off the pixels.
+    let print = zeff_plot::figure::drawing_at(&made[2], 400.0, 283.3, None, None).unwrap();
+    assert!(
+        lines_named(&print, "grid")
+            .iter()
+            .any(|line| !on_a_middle(line.0.1) && !on_an_edge(line.0.1))
+    );
+    // The gridlines of `screen` stand within a pixel of the labels they belong to: a label
+    // is not moved, and its baseline is a little under the middle of its line.
+    let screen = zeff_plot::figure::drawing_at(&made[1], 400.0, 283.3, None, None).unwrap();
+    let grid = lines_named(&screen, "grid");
+    let labels = texts_named(&screen, "axis:y");
+    assert_eq!(grid.len(), labels.len() - 1);
+    for (line, label) in grid.iter().zip(&labels) {
+        let apart = label.1.1 - line.0.1;
+        assert!((0.0..=6.0).contains(&apart), "{apart}");
+    }
+    let apart: Vec<f64> = grid
+        .iter()
+        .zip(&labels)
+        .map(|(line, label)| label.1.1 - line.0.1)
+        .collect();
+    let spread = apart.iter().cloned().fold(f64::MIN, f64::max)
+        - apart.iter().cloned().fold(f64::MAX, f64::min);
+    assert!(spread <= PIXEL, "{apart:?}");
+}
+
+/// A coefficient plot, whose marks are laid flat and are not bars: its intervals in the
+/// darker form of the theme's colour and as heavy as a line, each estimate ringed in the
+/// ground, the line at zero a dashed grey, and no baseline, since nothing stands on one.
+#[test]
+fn a_coefficient_plot_has_heavy_intervals_a_grey_line_at_zero_and_no_baseline() {
+    for form in [&LIGHT, &DARK] {
+        let made = plots(&format!(
+            "{DATA}d.reg(response ~ dose + year).coef_plot(){}\n",
+            form.more
+        ));
+        let drawing = drawn(made.last().unwrap());
+        assert!(lines_named(&drawing, "baseline").is_empty());
+        let marks = seen(&drawing);
+        let lined = |colour: &str, width: f64| Seen::Lined(colour.to_string(), width);
+        let count = |wanted: &Seen| marks.iter().filter(|mark| *mark == wanted).count();
+        // Two terms: an interval and a ringed point for each.
+        assert_eq!(count(&lined(form.edge, 1.95)), 2, "{marks:?}");
+        assert_eq!(count(&lined(form.ground, 0.525)), 2, "{marks:?}");
+        assert_eq!(
+            marks
+                .iter()
+                .filter(|mark| matches!(mark, Seen::Point(colour, ..) if colour == form.mark))
+                .count(),
+            2
+        );
+        // The line at zero: neither the theme's colour nor its darker form.
+        let rule = if form.ground == LIGHT.ground {
+            "#8D93A0"
+        } else {
+            "#737A8A"
+        };
+        assert_eq!(
+            marks
+                .iter()
+                .filter(|mark| matches!(mark, Seen::Lined(colour, _) if colour == rule))
+                .count(),
+            1,
+            "{marks:?}"
+        );
+    }
+    // Boxes laid flat have none either; upright, they have one at the foot.
+    let made = plots(&format!(
+        "{DATA}d.boxplot(response, group: arm).coord(flip).theme(screen)\n\
+         d.boxplot(response, group: arm).theme(screen)\n"
+    ));
+    assert!(lines_named(&drawn(&made[0]), "baseline").is_empty());
+    assert_eq!(lines_named(&drawn(&made[1]), "baseline").len(), 1);
 }

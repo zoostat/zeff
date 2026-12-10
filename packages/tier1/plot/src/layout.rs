@@ -146,6 +146,45 @@ pub struct Theme {
     pub title_across: bool,
     /// What the black of the mapped colours is drawn as: itself, but on a dark ground.
     pub black: Option<&'static str>,
+    /// What the theme makes of the marks themselves; `None` in the themes of print, which
+    /// draw a mark as the plot gives it.
+    pub marks: Option<Marks>,
+    /// The pixel of the screen the figure is read on, in points: every level or upright
+    /// straight line and every upright rectangle of the drawing is put on it, so that none
+    /// is smeared over two rows of the screen. `None` for a figure that is printed.
+    pub pixel: Option<f64>,
+}
+
+/// What `screen` makes of the marks (open decision #349, point 3; #364): an area with no
+/// fill of the script's is tinted in the theme's colour and outlined in a darker form of
+/// it, a line with no width of the script's is heavier, and a point of a cloud has a thin
+/// ring in the ground. The widths are in points and, as every width of a mark, the same at
+/// every base size.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Marks {
+    /// The darker form of the theme's colour: the outline of a bar and of a box, the
+    /// whiskers, an interval.
+    pub edge: &'static str,
+    /// The width of an outline.
+    pub edge_width: f64,
+    /// The opacity of the fill of a bar and of a box.
+    pub area: f64,
+    /// The opacity of the bars of a histogram, which have a line along the top and no
+    /// outline, since each stands against the next.
+    pub bins: f64,
+    /// How deep the strip along the top of a bar of a histogram is.
+    pub top: f64,
+    /// The line at the median of a box: its colour and its width.
+    pub median: (&'static str, f64),
+    /// A value beyond the whiskers: how far it is across, the opacity of its fill and the
+    /// width of its ring.
+    pub beyond: (f64, f64, f64),
+    /// The width of a line whose layer gives none.
+    pub line: f64,
+    /// The width of the ring in the ground round each point of a cloud.
+    pub ring: f64,
+    /// The colour of a reference line that has none of its own.
+    pub rule: &'static str,
 }
 
 /// The journal theme, frozen by the owner on 12 November 2026 (release 0.7.0, step 22).
@@ -176,6 +215,8 @@ pub const JOURNAL: Theme = Theme {
     baseline: None,
     title_across: false,
     black: None,
+    marks: None,
+    pixel: None,
 };
 
 /// The size of the titles of the axes in the journal theme, in points: the base size, of
@@ -212,6 +253,21 @@ impl Theme {
         // the vertical title set across. Its sizes are those of `journal` at its base size.
         let screen = (theme.name == ThemeName::Screen).then(|| {
             let line = SCREEN_PIXEL * base / SCREEN_BASE_SIZE;
+            // The widths of the drawing the owner approved, in pixels of a screen: an
+            // outline of one and a half, a median of three, a ring of 1.3 round a value
+            // beyond the whiskers, a line of 2.6, a ring of 0.7 round a point.
+            let marks = Marks {
+                edge: "#005A8C",
+                edge_width: 1.125,
+                area: 0.4,
+                bins: 0.5,
+                top: SCREEN_PIXEL,
+                median: ("#003A61", 2.25),
+                beyond: (4.8, 0.22, 0.975),
+                line: 1.95,
+                ring: 0.525,
+                rule: "#8D93A0",
+            };
             match theme.mode {
                 zeff_core::value::ThemeMode::Light => Theme {
                     background: "#FFFFFF",
@@ -221,6 +277,8 @@ impl Theme {
                     mark: "#0072B2",
                     baseline: Some(("#A7ADB9", line)),
                     black: None,
+                    marks: Some(marks),
+                    pixel: Some(SCREEN_PIXEL),
                     ..JOURNAL
                 },
                 zeff_core::value::ThemeMode::Dark => Theme {
@@ -231,6 +289,13 @@ impl Theme {
                     mark: "#56B4E9",
                     baseline: Some(("#5B6272", line)),
                     black: Some("#F1F2F5"),
+                    marks: Some(Marks {
+                        edge: "#9AD6F7",
+                        median: ("#E3F3FD", marks.median.1),
+                        rule: "#737A8A",
+                        ..marks
+                    }),
+                    pixel: Some(SCREEN_PIXEL),
                     ..JOURNAL
                 },
             }
@@ -372,6 +437,180 @@ fn text(
             colour: theme.label_ink.to_string(),
         }],
         frame: None,
+    }
+}
+
+/// The width a line of `layer` is drawn at: the layer's own, or the theme's where the theme
+/// has one for lines and the script gives the layer none.
+fn width_of(layer: &crate::scene::Layer, theme: &Theme) -> f64 {
+    match theme.marks {
+        Some(marks) if !layer.own_width => marks.line,
+        _ => layer.width,
+    }
+}
+
+/// The outline of a filled point as a path, for a ring drawn along it: `None` for a shape
+/// that is an outline already, or one of lines.
+fn ring(at: (f64, f64), name: &str, size: f64, stroke: Stroke) -> Option<Primitive> {
+    let outline = shape::outline(name, size).filter(|outline| !outline.open)?;
+    let steps = match outline.geometry {
+        shape::Geometry::Circle(radius) => {
+            let half = |to: (f64, f64)| Step::Arc {
+                radii: (radius, radius),
+                turn: 0.0,
+                larger: false,
+                clockwise: true,
+                to,
+            };
+            vec![
+                Step::Move((at.0 + radius, at.1)),
+                half((at.0 - radius, at.1)),
+                half((at.0 + radius, at.1)),
+                Step::Close,
+            ]
+        }
+        shape::Geometry::Polygon(corners) => {
+            let mut steps: Vec<Step> = corners
+                .iter()
+                .enumerate()
+                .map(|(i, corner)| {
+                    let to = (at.0 + corner.0, at.1 + corner.1);
+                    if i == 0 {
+                        Step::Move(to)
+                    } else {
+                        Step::Line(to)
+                    }
+                })
+                .collect();
+            steps.push(Step::Close);
+            steps
+        }
+        shape::Geometry::Lines(_) => return None,
+    };
+    Some(Primitive::Path {
+        steps,
+        stroke: Some(stroke),
+        fill: None,
+        opacity: 1.0,
+    })
+}
+
+/// Puts a drawing on the pixels of a screen (open decision #349, "Sharp"): every level or
+/// upright straight line has its middle on the middle of a row of pixels, or between two
+/// rows where it is an even number of pixels wide, and its ends on the edges of pixels;
+/// every upright rectangle has its edges on the edges of pixels, a line round it lying
+/// wholly inside. A line that slants, a curve, a point and a text stay where they are; so
+/// does the page, whose size is the caller's. Each goes to the nearest place it can be
+/// sharp at, so that nothing moves by more than half a pixel, and a point stays on the
+/// gridline or the whisker it belongs to within that.
+fn sharpen(items: &mut [Item], pixel: f64) {
+    let whole = |v: f64| (v / pixel).round() * pixel;
+    let middle = |v: f64, wide: f64| {
+        let across = wide / pixel;
+        let even = across.round() >= 2.0
+            && (across - across.round()).abs() < 1e-9
+            && across.round() % 2.0 == 0.0;
+        if even {
+            whole(v)
+        } else {
+            ((v / pixel).floor() + 0.5) * pixel
+        }
+    };
+    // The two edges of a rectangle along one axis: on pixels, and a pixel apart at the
+    // least where they were apart at all.
+    let edges = |low: f64, high: f64| {
+        let (near, far) = (whole(low), whole(high));
+        if far <= near && high > low {
+            (near, near + pixel)
+        } else {
+            (near, far)
+        }
+    };
+    for item in items {
+        match &mut item.primitive {
+            Primitive::Segment {
+                from,
+                to,
+                stroke,
+                heads: (Head::Plain, Head::Plain),
+            } if from != to => {
+                if from.1 == to.1 {
+                    let y = middle(from.1, stroke.width);
+                    (*from, *to) = ((whole(from.0), y), (whole(to.0), y));
+                } else if from.0 == to.0 {
+                    let x = middle(from.0, stroke.width);
+                    (*from, *to) = ((x, whole(from.1)), (x, whole(to.1)));
+                }
+            }
+            Primitive::Polygon { rings, stroke, .. } if rings.len() == 1 && rings[0].len() == 4 => {
+                let ring = &mut rings[0];
+                let (left, right) = ring.iter().fold((f64::MAX, f64::MIN), |(lo, hi), c| {
+                    (lo.min(c.0), hi.max(c.0))
+                });
+                let (top, foot) = ring.iter().fold((f64::MAX, f64::MIN), |(lo, hi), c| {
+                    (lo.min(c.1), hi.max(c.1))
+                });
+                let upright = ring.iter().all(|corner| {
+                    (corner.0 == left || corner.0 == right) && (corner.1 == top || corner.1 == foot)
+                }) && (0..4).all(|i| {
+                    let (a, b) = (ring[i], ring[(i + 1) % 4]);
+                    (a.0 == b.0) != (a.1 == b.1) || a == b
+                });
+                if !upright {
+                    continue;
+                }
+                let ((near, far), (high, low)) = (edges(left, right), edges(top, foot));
+                // The line round it lies inside: half its width in from each edge, and no
+                // further than the middle.
+                let inset = stroke.as_ref().map_or(0.0, |stroke| stroke.width / 2.0);
+                let (in_x, in_y) = (inset.min((far - near) / 2.0), inset.min((low - high) / 2.0));
+                for corner in ring.iter_mut() {
+                    corner.0 = if corner.0 == left {
+                        near + in_x
+                    } else {
+                        far - in_x
+                    };
+                    corner.1 = if corner.1 == top {
+                        high + in_y
+                    } else {
+                        low - in_y
+                    };
+                }
+            }
+            // An area that stands on a straight foot (the area under a density, which
+            // stands on zero): the edge that closes its ring, where the two edges that meet
+            // it rise square from it. The foot goes on the edge of a pixel.
+            Primitive::Polygon { rings, .. } if rings.len() == 1 && rings[0].len() > 4 => {
+                let ring = &mut rings[0];
+                let last = ring.len() - 1;
+                let (first, second) = (ring[0], ring[1]);
+                let (end, before) = (ring[last], ring[last - 1]);
+                if first.1 == end.1 && first.0 != end.0 && second.0 == first.0 && before.0 == end.0
+                {
+                    let y = whole(first.1);
+                    (ring[0].1, ring[last].1) = (y, y);
+                } else if first.0 == end.0
+                    && first.1 != end.1
+                    && second.1 == first.1
+                    && before.1 == end.1
+                {
+                    let x = whole(first.0);
+                    (ring[0].0, ring[last].0) = (x, x);
+                }
+            }
+            Primitive::Clip {
+                at,
+                width,
+                height,
+                items,
+            } => {
+                let ((near, far), (high, low)) =
+                    (edges(at.0, at.0 + *width), edges(at.1, at.1 + *height));
+                (*at, *width, *height) = ((near, high), far - near, low - high);
+                sharpen(items, pixel);
+            }
+            _ => {}
+        }
     }
 }
 
@@ -596,7 +835,7 @@ fn plan_legend(
                 Lining::Constant(name) => LineType::parse(name).unwrap_or_default(),
                 Lining::Scaled(_) => LineType::Solid,
             },
-            l.width,
+            width_of(l, theme),
         )
     });
     let line_types = of("linetype");
@@ -2228,6 +2467,7 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
     // axes. The labels of `y` are written beside the first panel of a row, and those of `x`
     // under the lowest panel of a column; the titles of the axes are written once.
     for at in 0..count {
+        let first_of_panel = items.len();
         let panel = scene.panels.get(at);
         let (row, column) = places[at];
         let left = room_left + (column - 1) as f64 * (panel_width + between_across);
@@ -2463,7 +2703,12 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
                 .enumerate()
                 .map(|(i, place)| {
                     let colour = match &layer.color {
-                        Paint::Theme => theme.mark.to_string(),
+                        // A reference line with no colour of its own is not data: under a
+                        // theme that colours its marks it stays a grey.
+                        Paint::Theme => theme
+                            .marks
+                            .map_or(theme.mark, |marks| marks.rule)
+                            .to_string(),
                         Paint::Constant(hex) => hex.clone(),
                         Paint::Scaled(values) => match (scene.scale("color"), values.get(i)) {
                             (Some(scale), Some(value)) => colour_on(scale, *value, theme),
@@ -2591,18 +2836,65 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
                                 _ => theme.mark.to_string(),
                             },
                         };
+                        let corners =
+                            vec![(near, bottom), (far, bottom), (far, upper), (near, upper)];
+                        // A bar with no fill of the script's, under a theme that has a way
+                        // with marks: tinted, and outlined in the darker form; a bin of a
+                        // histogram, which stands against the next, has a line along its
+                        // top in place of the outline. A bar of no height has neither.
+                        let tinted = theme.marks.filter(|_| {
+                            layer.fill == Paint::Theme && matches!(layer.mark, Mark::Bars(_))
+                        });
+                        let Some(marks) = tinted else {
+                            drawn.push(named(
+                                &name,
+                                Primitive::Polygon {
+                                    rings: vec![corners],
+                                    fill: Some(fill),
+                                    stroke: None,
+                                    opacity: layer.alpha,
+                                },
+                            ));
+                            continue;
+                        };
                         drawn.push(named(
                             &name,
                             Primitive::Polygon {
-                                rings: vec![vec![
-                                    (near, bottom),
-                                    (far, bottom),
-                                    (far, upper),
-                                    (near, upper),
-                                ]],
+                                rings: vec![corners.clone()],
                                 fill: Some(fill),
                                 stroke: None,
-                                opacity: layer.alpha,
+                                opacity: layer.alpha
+                                    * if layer.binned { marks.bins } else { marks.area },
+                            },
+                        ));
+                        if bottom == upper {
+                            continue;
+                        }
+                        drawn.push(named(
+                            &name,
+                            if layer.binned {
+                                // A strip along the top, inside the bar: an area and not a
+                                // line, so that on a screen it is the bar's own first row
+                                // of pixels whichever way the bar is laid.
+                                let inside = upper + marks.top * (bottom - upper).signum();
+                                Primitive::Polygon {
+                                    rings: vec![vec![
+                                        (near, upper),
+                                        (far, upper),
+                                        (far, inside),
+                                        (near, inside),
+                                    ]],
+                                    fill: Some(marks.edge.to_string()),
+                                    stroke: None,
+                                    opacity: layer.alpha,
+                                }
+                            } else {
+                                Primitive::Polygon {
+                                    rings: vec![corners],
+                                    fill: None,
+                                    stroke: Some(line(marks.edge, marks.edge_width)),
+                                    opacity: layer.alpha,
+                                }
                             },
                         ));
                     }
@@ -2633,6 +2925,14 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
                                 _ => theme.background.to_string(),
                             },
                         };
+                        // A box with no fill of the script's, under a theme that has a way
+                        // with marks: tinted in the theme's colour, its outline and its
+                        // whiskers in the darker form, its median heavier and darker still.
+                        let tinted = theme.marks.filter(|_| layer.fill == Paint::Theme);
+                        let outline = match tinted {
+                            Some(marks) => line(marks.edge, marks.edge_width),
+                            None => line(theme.ink, theme.axis_width),
+                        };
                         let (foot, head) = layer.whiskers[i];
                         for (from, to) in [(foot, layer.low[i]), (layer.y[i], head)] {
                             drawn.push(named(
@@ -2640,46 +2940,86 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
                                 segment(
                                     (mid, m_down(sy, from)),
                                     (mid, m_down(sy, to)),
-                                    line(theme.ink, theme.axis_width),
+                                    outline.clone(),
                                 ),
                             ));
                         }
-                        drawn.push(named(
-                            &name,
-                            Primitive::Polygon {
-                                rings: vec![vec![
-                                    (near, lower),
-                                    (far, lower),
-                                    (far, upper),
-                                    (near, upper),
-                                ]],
-                                fill: Some(fill),
-                                stroke: Some(line(theme.ink, theme.axis_width)),
-                                opacity: layer.alpha,
-                            },
-                        ));
+                        let corners =
+                            vec![(near, lower), (far, lower), (far, upper), (near, upper)];
+                        match tinted {
+                            Some(marks) => {
+                                drawn.push(named(
+                                    &name,
+                                    Primitive::Polygon {
+                                        rings: vec![corners.clone()],
+                                        fill: Some(theme.mark.to_string()),
+                                        stroke: None,
+                                        opacity: layer.alpha * marks.area,
+                                    },
+                                ));
+                                drawn.push(named(
+                                    &name,
+                                    Primitive::Polygon {
+                                        rings: vec![corners],
+                                        fill: None,
+                                        stroke: Some(outline),
+                                        opacity: layer.alpha,
+                                    },
+                                ));
+                            }
+                            None => drawn.push(named(
+                                &name,
+                                Primitive::Polygon {
+                                    rings: vec![corners],
+                                    fill: Some(fill),
+                                    stroke: Some(outline),
+                                    opacity: layer.alpha,
+                                },
+                            )),
+                        }
                         let median = m_down(sy, layer.middle[i]);
                         drawn.push(named(
                             &name,
                             segment(
                                 (near, median),
                                 (far, median),
-                                line(theme.ink, 2.0 * theme.axis_width),
+                                match tinted {
+                                    Some(marks) => line(marks.median.0, marks.median.1),
+                                    None => line(theme.ink, 2.0 * theme.axis_width),
+                                },
                             ),
                         ));
                     }
+                    // A value beyond the whiskers: a small point, and under such a theme a
+                    // ring, faintly filled, so that several at one place are seen as several.
+                    let ringed = theme.marks.filter(|_| layer.fill == Paint::Theme);
                     for (of, value) in &layer.beyond {
                         if let Some(x) = layer.x.get(*of) {
+                            let at = (m_across(sx, *x), m_down(sy, *value));
+                            let across_mark = ringed.map_or(OUTLIER_SIZE, |marks| marks.beyond.0);
                             drawn.push(named(
                                 &name,
                                 Primitive::Point {
-                                    at: (m_across(sx, *x), m_down(sy, *value)),
+                                    at,
                                     shape: shape::DEFAULT,
-                                    size: OUTLIER_SIZE,
-                                    colour: theme.ink.to_string(),
-                                    opacity: 1.0,
+                                    size: across_mark,
+                                    colour: match ringed {
+                                        Some(_) => theme.mark.to_string(),
+                                        None => theme.ink.to_string(),
+                                    },
+                                    opacity: ringed.map_or(1.0, |marks| marks.beyond.1),
                                 },
                             ));
+                            if let Some(round) = ringed.and_then(|marks| {
+                                ring(
+                                    at,
+                                    shape::DEFAULT,
+                                    across_mark,
+                                    line(marks.edge, marks.beyond.2),
+                                )
+                            }) {
+                                drawn.push(named(&name, round));
+                            }
                         }
                     }
                 }
@@ -2688,12 +3028,18 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
                     // and a cap across each end, half its width to either side; in the
                     // colour of the text, as wide as the line of an axis.
                     let bars = marks_of.min(layer.low.len()).min(layer.span.len());
+                    // Under a theme that has a way with marks, in the darker form of its
+                    // colour and as heavy as a line.
+                    let interval = match theme.marks {
+                        Some(marks) => line(marks.edge, marks.line),
+                        None => line(theme.ink, theme.axis_width),
+                    };
                     for i in 0..bars {
                         let mid = m_across(sx, layer.x[i]);
                         let (foot, head) = (m_down(sy, layer.low[i]), m_down(sy, layer.y[i]));
                         drawn.push(named(
                             &name,
-                            segment((mid, foot), (mid, head), line(theme.ink, theme.axis_width)),
+                            segment((mid, foot), (mid, head), interval.clone()),
                         ));
                         if layer.span[i] > 0.0 {
                             let (near, far) = (
@@ -2703,11 +3049,7 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
                             for end in [foot, head] {
                                 drawn.push(named(
                                     &name,
-                                    segment(
-                                        (near, end),
-                                        (far, end),
-                                        line(theme.ink, theme.axis_width),
-                                    ),
+                                    segment((near, end), (far, end), interval.clone()),
                                 ));
                             }
                         }
@@ -2803,13 +3145,44 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
                             }
                             steps.push(Step::Line(at));
                         }
+                        // The curve of a density with no colour of the script's, under a
+                        // theme that has a way with marks: the area under it tinted down
+                        // to zero, and the curve its outline. The ring closes along zero.
+                        let under = theme.marks.filter(|_| {
+                            layer.dense
+                                && layer.color == Paint::Theme
+                                && sy.kind == ScaleKind::Linear
+                                && places.len() > 1
+                        });
+                        if let Some(marks) = under {
+                            let zero = m_down(sy, 0.0);
+                            let mut ring = Vec::with_capacity(places.len() + 2);
+                            ring.push((places[0].0, zero));
+                            ring.extend(places.iter().copied());
+                            ring.push((places[places.len() - 1].0, zero));
+                            drawn.push(named(
+                                &name,
+                                Primitive::Polygon {
+                                    rings: vec![ring],
+                                    fill: Some(theme.mark.to_string()),
+                                    stroke: None,
+                                    opacity: layer.alpha * marks.area,
+                                },
+                            ));
+                        }
                         drawn.push(named(
                             &name,
                             Primitive::Path {
                                 steps,
                                 stroke: Some(Stroke {
-                                    colour: colour_of(start),
-                                    width: layer.width,
+                                    colour: match under {
+                                        Some(marks) => marks.edge.to_string(),
+                                        None => colour_of(start),
+                                    },
+                                    width: match under {
+                                        Some(marks) if !layer.own_width => marks.edge_width,
+                                        _ => width_of(layer, theme),
+                                    },
                                     dash,
                                 }),
                                 fill: None,
@@ -2884,16 +3257,28 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
                             _ => shape::DEFAULT,
                         },
                     };
+                    let at = (m_across(sx, layer.x[i]), m_down(sy, layer.y[i]));
                     drawn.push(named(
                         &name,
                         Primitive::Point {
-                            at: (m_across(sx, layer.x[i]), m_down(sy, layer.y[i])),
+                            at,
                             shape: outline,
                             size: across_mark,
                             colour,
                             opacity: layer.alpha,
                         },
                     ));
+                    // A point of a cloud has a thin ring in the ground round it, under a
+                    // theme that has a way with marks: each keeps its edge in a crowd.
+                    if let Some(round) = theme
+                        .marks
+                        .filter(|_| layer.mark == Mark::Points)
+                        .and_then(|marks| {
+                            ring(at, outline, across_mark, line(theme.background, marks.ring))
+                        })
+                    {
+                        drawn.push(named(&name, round));
+                    }
                 }
                 // The layer on the page: turned where the coordinates are flipped.
                 let mut drawn = turn(drawn);
@@ -3294,34 +3679,63 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
             }
         }
         // The baseline of a theme that draws no axis (`screen`): a line where the marks
-        // stand, at the foot of the panel, which is its left edge where the coordinates are
-        // flipped. Bars stand on zero, and where zero is inside the scale they rise along,
-        // the line is drawn there.
-        if let (Some((colour, wide)), false) = (theme.baseline, polar) {
+        // stand, at the foot of the panel. Bars stand on zero, and so does the tinted area
+        // under a density; where zero is inside the scale they rise along, the line is
+        // drawn there. Where the coordinates are flipped
+        // the line is upright and is drawn under bars alone: marks laid flat that are not
+        // bars (the intervals of a coefficient plot, boxes) stand on nothing, and the
+        // drawing the owner approved gives them no line (open decision #364).
+        let barred = panel.is_some_and(|panel| {
+            panel.layers.iter().any(|layer| {
+                matches!(layer.mark, Mark::Bars(_))
+                    || (theme.marks.is_some() && layer.dense && layer.color == Paint::Theme)
+            })
+        });
+        if let (Some((colour, wide)), false, true) = (theme.baseline, polar, barred || !flip) {
             let on_zero = |s: &Scale| {
-                s.kind == ScaleKind::Linear
-                    && s.limits.0 < 0.0
-                    && s.limits.1 > 0.0
-                    && panel.is_some_and(|panel| {
-                        panel
-                            .layers
-                            .iter()
-                            .any(|layer| matches!(layer.mark, Mark::Bars(_)))
-                    })
+                s.kind == ScaleKind::Linear && s.limits.0 < 0.0 && s.limits.1 > 0.0 && barred
             };
-            let (from, to) = if flip {
-                let x = match xs {
+            // On a screen the line is the row of pixels the marks stand on: the one under
+            // the edge their feet are put on, which is the one to the left of it where the
+            // coordinates are flipped.
+            let beside = |edge: f64, side: f64| match theme.pixel {
+                Some(pixel) => ((edge / pixel).round() + side / 2.0) * pixel,
+                None => edge,
+            };
+            let (from, to, stands) = if flip {
+                let stands = match xs {
                     Some(s) if on_zero(s) => across(s, 0.0),
                     _ => left,
                 };
-                ((x, top), (x, top + panel_height))
+                let x = beside(stands, -1.0);
+                ((x, top), (x, top + panel_height), stands)
             } else {
-                let y = match ys {
+                let stands = match ys {
                     Some(s) if on_zero(s) => down(s, 0.0),
                     _ => top + panel_height,
                 };
-                ((left, y), (left + panel_width, y))
+                let y = beside(stands, 1.0);
+                ((left, y), (left + panel_width, y), stands)
             };
+            // A gridline of the panel at the place the marks stand on lies under the
+            // baseline, not against it.
+            for item in &mut items[first_of_panel..] {
+                if item.name.as_deref() != Some("grid") {
+                    continue;
+                }
+                if let Primitive::Segment {
+                    from: start,
+                    to: end,
+                    ..
+                } = &mut item.primitive
+                {
+                    if flip && start.0 == end.0 && (start.0 - stands).abs() <= wide {
+                        (start.0, end.0) = (from.0, from.0);
+                    } else if !flip && start.1 == end.1 && (start.1 - stands).abs() <= wide {
+                        (start.1, end.1) = (from.1, from.1);
+                    }
+                }
+            }
             items.push(named("baseline", segment(from, to, line(colour, wide))));
         }
     }
@@ -3460,6 +3874,11 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
         notes.push(format!(
             "{list} {verb} not in the fonts of the figure and {verb} drawn as an empty box"
         ));
+    }
+    // A figure for a screen is put on its pixels. In polar coordinates the spokes meet at
+    // the centre, and moving the level and the upright ones alone would part them.
+    if let (Some(pixel), false) = (theme.pixel, polar) {
+        sharpen(&mut items, pixel);
     }
     Ok(Drawing {
         width,

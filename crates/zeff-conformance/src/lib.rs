@@ -3197,6 +3197,45 @@ fn plot_cases() -> Vec<Line> {
             .unwrap_or_default();
         fills.push(bytes(&format!("plot/theme/{name}"), &data));
     }
+    // The theme `screen` (steps 48c1 and 48c2; open decisions #349, #363 and #364): the six
+    // figures of the drawing the owner approved and a density, which #349 names and the
+    // drawing does not have, in the light and the dark form, each in the three formats; and
+    // what the script prints of the first in each form.
+    let figures = [
+        ("box", "w.boxplot(wage, group: union)"),
+        ("histogram", "w.histogram(log(wage))"),
+        ("scatter", "w.scatter(educ, wage, color: union)"),
+        ("bars", "w.bar(industry).coord(flip)"),
+        ("lines", "by_year.line(year, wage, color: female)"),
+        ("coef", "m.coef_plot()"),
+        ("density", "w.density(log(wage))"),
+    ];
+    let forms = [("light", "screen"), ("dark", "screen, mode: dark")];
+    let mut script = String::from(
+        "let w = dataset(wages).where(year == 2019)\nlet by_year = dataset(wages).aggregate(wage = mean(wage), by: [year, female])\nlet m = w.reg(log(wage) ~ educ + exper + female + union)\n",
+    );
+    let mut names: Vec<String> = Vec::new();
+    for (figure, call) in figures {
+        for (form, theme) in forms {
+            script.push_str(&format!("let {figure}_{form} = {call}.theme({theme})\n"));
+            if figure == "box" {
+                script.push_str(&format!("{figure}_{form}\n"));
+            }
+            for format in ["svg", "pdf", "png"] {
+                let name = format!("screen_{figure}_{form}.{format}");
+                script.push_str(&format!("export({figure}_{form}, \"{name}\")\n"));
+                names.push(name);
+            }
+        }
+    }
+    let screened = run_script(&fs, &project, "scripts/main.zeff", &script);
+    fills.push(text("plot/screen/stdout", &screened.output.stdout));
+    fills.push(text("plot/screen/stderr", &screened.output.stderr));
+    for name in &names {
+        let data = zeff_engine::fs::FileSystem::read(&fs, Path::new(&format!("/g/output/{name}")))
+            .unwrap_or_default();
+        fills.push(bytes(&format!("plot/screen/{name}"), &data));
+    }
     // An annotation, and the labels of a crowded axis (step 26c): a text at a place of a
     // series, at a category and at a date; five regions whose labels are broken onto two or
     // three lines; what the script prints, the annotated series in the three formats and
