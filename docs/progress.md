@@ -154,6 +154,8 @@ Step 48c1 `[engine]` (10 December 2026): the theme `screen` of #349, first part;
 
 **For the owner, from step 48c1.** #363 is yours to overturn: gridlines stand along the vertical axis of the data, and along the horizontal one only under a cloud of points, as in the drawing you approved, where #349's words would have put them along every axis of numbers; the baseline is at zero under bars. Boxes, bars and histograms are not yet tinted and outlined: that is 48c2.
 
+**For the owner, from the mending of 48c1.** The first push of 48c1 (434ff12c) left one CI job, `identity (wasm)`, waiting on a test that could not end; a session may not cancel a run, so it will show as cancelled or failed when GitHub ends it after six hours unless you cancel run 48447490086 yourself. The next commit mends the cause and gives those steps a limit of ten minutes.
+
 **For the pre-release step (49b).** The Scheduled workflow's nightly job (long property runs) has been cancelled at its limit of 180 minutes on 3, 7, 8 and 9 December: nothing fails, but building every test program in release mode takes 125 to 171 minutes and leaves no time for the runs. The weekly coverage job showed a failure on 7 December, not yet read.
 
 **Next.** Step 48c2 `[engine]`: the marks and the sharpness of `screen`; then 49, the pre-release routine.

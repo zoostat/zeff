@@ -9561,3 +9561,12 @@ Both were found while functions were being written in Zeff, recorded in the regi
 **Tests.** `crates/zeff-engine/tests/screen_theme.rs`, written before the code was finished and read against the drawing: the frame and the colours of six figures (a cloud with its fitted line, bars, boxes, a histogram, a density, lines by group) read part by part in each form; their twelve drawings stored; the dark form moving nothing; bars laid flat; the black of eight mapped colours; a title of two lines; the base size; the refusal and the printed line. The layout step in `crates/zeff-web/tests/host.rs`: light, dark and light again to the same bytes, another size, a plot dark by its script, the refusals, and no run made. The older themes by the stored drawings and digests that did not move.
 
 **Reason.** Open decisions #349 (points 1 to 4 and 6) and #363; Engine and Project Specification, section 8.3 (a script's figure the same on every machine: no form that follows the screen).
+
+## 10 December 2026: release 0.10.0, step 48c1, mended — the worker's messages, and a test that held CI
+
+**What went wrong.** The commit of step 48c1 changed two things the worker's side in JavaScript (`crates/zeff-web/js/host.mjs`) and its test (`worker.test.mjs`) depend on: the list of a run's plots gained `themed`, and `Engine::plot` gained the form. The test compares the list whole, the comparison failed, and the test stopped before it ended its worker; Node then waited on the worker, and the CI job with it, since no step of the workflow had a limit. The local routine does not run that test (it needs the WebAssembly build and Node), so nothing here said so.
+
+**Decision.** `host.mjs` passes `mode` of a `plot` message to the engine and its list of messages says so; the test expects `themed`, and turns a plot to `screen` in light, dark and light again and asks for the dark form of `journal`. The test file ends every worker it started when its tests are over, so that a failed comparison fails the job in a second (tried with a comparison made to fail: nine pass, one fails, exit 1). The two steps of CI that run a worker have a limit of ten minutes. Both tests were run here before the commit, under Node and in headless Chrome, from the WebAssembly build made as CI makes it.
+
+**Reason.** Testing handbook, section 2 (a red CI is mended before anything else); a job that waits six hours tells nobody what failed.
+

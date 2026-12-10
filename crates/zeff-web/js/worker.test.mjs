@@ -1,6 +1,6 @@
 // The engine's worker, tested under a worker thread of Node (release 0.7.0, step 33e1).
 // Usage: ZEFF_WEB_PKG=<output of wasm-bindgen --target nodejs> node --test worker.test.mjs
-import test from "node:test";
+import test, { after } from "node:test";
 import assert from "node:assert/strict";
 import { Worker } from "node:worker_threads";
 import path from "node:path";
@@ -10,11 +10,20 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const pkg = process.env.ZEFF_WEB_PKG;
 assert.ok(pkg, "ZEFF_WEB_PKG names the folder of the WebAssembly build");
 
+// Every worker a test starts is ended when the tests are over. A test that fails before it
+// ends its own worker would otherwise leave Node waiting on it, and the job with it: a failed
+// comparison must fail the job, not hold it.
+const workers = [];
+after(async () => {
+  await Promise.all(workers.map((worker) => worker.terminate()));
+});
+
 // A worker, what it has said since it was last asked, and a way to wait for a message.
 function started(deviceBytes) {
   const worker = new Worker(path.join(here, "worker.node.mjs"), {
     workerData: { pkg: path.resolve(pkg), deviceBytes },
   });
+  workers.push(worker);
   const said = [];
   let wake = null;
   worker.on("message", (message) => {
@@ -190,9 +199,10 @@ test("a plot of the last run is drawn at a size without a new run, and given as 
     ],
   );
   // The outcome lists the plots the statements made: one a `let` binds, one a statement gives.
+  // Neither has a theme of its script's: an interface draws such a plot in the theme it chooses.
   assert.deepEqual(done.plots, [
-    { index: 0, name: "p", line: 2, kind: "points", theme: "journal" },
-    { index: 1, name: null, line: 3, kind: "bars", theme: "journal" },
+    { index: 0, name: "p", line: 2, kind: "points", theme: "journal", themed: false },
+    { index: 1, name: null, line: 3, kind: "bars", theme: "journal", themed: false },
   ]);
   const before = said.length;
   // The pane's size in points, twice: each answer is the plot at that size, and no run is made.
@@ -204,6 +214,20 @@ test("a plot of the last run is drawn at a size without a new run, and given as 
   const large = await next("plot");
   assert.deepEqual([large.width, large.height, large.theme], [840, 600, "minimal"]);
   assert.notEqual(large.svg, small.svg);
+  // The theme for a screen, light, dark and light again: the same plot turned without a run,
+  // the first and the third the same picture.
+  worker.postMessage({ type: "plot", index: 0, width: 420, height: 300, theme: "screen" });
+  const light = await next("plot");
+  assert.deepEqual([light.theme, light.mode], ["screen", undefined]);
+  worker.postMessage({ type: "plot", index: 0, width: 420, height: 300, theme: "screen", mode: "dark" });
+  const dark = await next("plot");
+  assert.deepEqual([dark.theme, dark.mode], ["screen", "dark"]);
+  assert.ok(dark.svg.includes("#15171D") && !light.svg.includes("#15171D"));
+  worker.postMessage({ type: "plot", index: 0, width: 420, height: 300, theme: "screen", mode: "light" });
+  assert.equal((await next("plot")).svg, light.svg);
+  // The dark form is that theme's alone.
+  worker.postMessage({ type: "plot", index: 0, width: 420, height: 300, theme: "journal", mode: "dark" });
+  assert.match((await next("error")).message, /is the dark form of `screen`/);
   // The same plot as data: its scales, and the marks of its layer in the units of the data.
   worker.postMessage({ type: "scene", index: 0 });
   const scene = await next("scene");

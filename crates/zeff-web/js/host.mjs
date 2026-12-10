@@ -8,11 +8,14 @@
 //   { type: "file", path, bytes }       a file of the project, as a Uint8Array
 //   { type: "run", script, text }       run the text of a script of the project
 //   { type: "frame", name }             a frame of the last run, by the name of its binding
-//   { type: "plot", index, width, height, theme? }
+//   { type: "plot", index, width, height, theme?, mode? }
 //                                       a plot of the last run, by its number in the outcome's
 //                                       list, laid out on a page of `width` by `height` points
-//                                       without a new run; `theme` is journal, minimal or
-//                                       slide, and the plot's own when it is left out
+//                                       without a new run; `theme` is journal, minimal, slide
+//                                       or screen, and the plot's own when it is left out;
+//                                       `mode` is light or dark, the form of the theme, which
+//                                       screen alone has in dark: left out, it is the plot's
+//                                       own, or the light form of a theme named here
 //   { type: "scene", index }            the same plot as its scene, the engine's data of it
 //   { type: "print", statement, width } what a statement of the last run printed, made again
 //                                       at `width` characters without a new run; `statement`
@@ -41,9 +44,13 @@
 //                                       [{ name, value }], file, line, column } and { kind:
 //                                       "pass", pass, of, variable, value, file, line, column };
 //                                       the plots its statements made: [{ index, name, line,
-//                                       kind, theme }]; and the frames its bindings hold:
+//                                       kind, theme, mode, themed }], where `mode` is there
+//                                       only when it is "dark" and `themed` says whether the
+//                                       script gives the plot a theme; and the frames its
+//                                       bindings hold:
 //                                       [{ name, rows, variables }]
-//   { type: "plot", index, width, height, theme, svg }          the plot as an SVG at that size
+//   { type: "plot", index, width, height, theme, mode, svg }    the plot as an SVG at that size;
+//                                       `mode` is there only when it is "dark"
 //   { type: "scene", index, scene }     the plot's scene: scales, panels, layers and marks
 //   { type: "printed", statement, width, stdout }               the statement's print at that
 //                                       width, as `zeff run --width` prints it
@@ -114,7 +121,7 @@ export function serve(engine, port, deviceBytes) {
           port.postMessage({ type: "error", message: "a plot was asked for before a project was opened" });
           break;
         }
-        port.postMessage(JSON.parse(project.plot(said.index, said.width, said.height, said.theme)));
+        port.postMessage(JSON.parse(project.plot(said.index, said.width, said.height, said.theme, said.mode)));
         break;
       case "print":
         if (project === null) {

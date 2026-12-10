@@ -338,7 +338,10 @@ jobs:
           cargo build --release --locked -p zeff-web --target wasm32-unknown-unknown
           wasm-bindgen --target nodejs --out-dir web-pkg target/wasm32-unknown-unknown/release/zeff_web.wasm
 
+      # A limit in minutes: a test that waits for a message that never comes would hold the
+      # job for the six hours a job may run. The tests take about a second.
       - name: Run the worker's messages under a worker thread of Node
+        timeout-minutes: 10
         env:
           ZEFF_WEB_PKG: web-pkg
         run: node --test crates/zeff-web/js/worker.test.mjs
@@ -347,6 +350,7 @@ jobs:
       # `wasm-bindgen --target web` writes, loaded by headless Chrome from a page that is
       # cross-origin isolated, as the interface will load it. The runner's image has Chrome.
       - name: Run the worker in headless Chrome, on a cross-origin isolated page
+        timeout-minutes: 10
         env:
           ZEFF_WEB_PKG_WEB: web-pkg-browser
           ZEFF_BROWSER_REQUIRED: "1"
