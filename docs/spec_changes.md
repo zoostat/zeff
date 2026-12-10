@@ -1716,3 +1716,9 @@ No normative text is changed: row 0.12.0 of section 14 loses the playground when
 At the owner's word ("Yes, record them"), after a review of everything planned from 0.11.0 to 1.0 for features that duplicate another or serve few users, a new entry, #370, drops five (the optional registration of #116, `zeff dataset fetch`, Scoop, the HTML-table reader, and `save` to OpenDocument, JSON and fixed-width) and moves four (the extension interfaces and package manifest to 2.0, the reader of R's files and the GitHub Action to after 1.0, the Python wheel to 1.1). #116, #152, #357 and #360 carry notes.
 
 No normative text is changed: section 2.1 and row 0.11.0 of section 14 are amended at the opening of 0.11.0, the row of the bridges and row 1.0.0 at the opening of 0.12.0.
+
+## 10 December 2026 — zeff_open_decisions.md, #371 new and decided; #141, #354, #355, #357, #358, #359 and #370 amended
+
+At the owner's word ("Yes, record them"), after a review of the releases after 1.0, a new entry, #371: spatial, network and text models out of 1.15, where they were planned a second time; `render` and `zeff render` brought to 1.1 from 2.14; GPU kernels dropped from 2.3, against the determinism contract; R's files placed at 1.1; machine learning narrowed to what empirical and causal work uses; `fetch` moved to 2.1, saving what it gets into the project; operations research gathered at 2.12. The entries it amends carry notes.
+
+No normative text is changed: section 14 is amended release by release when each checklist is written.
