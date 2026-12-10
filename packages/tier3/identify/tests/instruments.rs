@@ -348,6 +348,25 @@ fn the_boundaries_are_refused_with_their_reasons() {
     }
 }
 
+/// Two selections that the exposure and the outcome bring about are named together (found in
+/// the coverage report of 10 December 2026, release 0.10.0, step 49a3).
+#[test]
+fn two_selections_below_the_exposure_and_the_outcome_are_named_together() {
+    let out = printed(
+        "dag {\n    z -> x -> y\n    x -> s\n    y -> t\n    u -> [x, y]\n    latent u\n    selected s\n    selected t\n}.instruments(exposure: x, outcome: y)\n",
+    );
+    assert!(
+        out.contains("instruments · 0 for the effect of x on y")
+            && out.contains("the graph allows no instrument for the effect of x on y: the data are selected on s and t, which x or y brings about"),
+        "{out}"
+    );
+    let edge = zeff_validation::check("instruments", "r/partial.json", "edge cases");
+    edge.edge(
+        "the data selected on an effect of the exposure and on an effect of the outcome",
+        "no instrument, and the reason names both selections",
+    );
+}
+
 #[test]
 fn every_form_and_every_message() {
     let (exit, stdout, stderr) = go(

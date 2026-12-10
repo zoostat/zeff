@@ -631,3 +631,22 @@ proptest! {
         prop_assert_eq!(laid.crossings, relaid.crossings);
     }
 }
+
+/// A set of no node among those of `same_rank` keeps nothing together: the layers are those
+/// found without it, alone or beside a set that does keep two nodes on one layer (found in
+/// the coverage report of 10 December 2026, release 0.10.0, step 49a3). A script cannot
+/// write such a set; the layout is given one by a caller of its own.
+#[test]
+fn a_set_of_no_node_keeps_nothing_together() {
+    let f = form(
+        &["z", "a", "b", "x", "y"],
+        &[(0, 1), (1, 2), (2, 3), (0, 4)],
+        &[],
+    );
+    let free = layers(&f, &[]).unwrap();
+    assert_eq!(layers(&f, &[vec![]]).unwrap(), free);
+    assert_eq!(free.rank, [0, 1, 2, 3, 1]);
+    let tied = layers(&f, &[vec![3, 4]]).unwrap();
+    assert_eq!(layers(&f, &[vec![], vec![3, 4], vec![]]).unwrap(), tied);
+    assert_eq!(tied.rank, [0, 1, 2, 3, 3]);
+}

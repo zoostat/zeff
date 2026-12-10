@@ -663,19 +663,29 @@ impl Model<'_> {
                 )
             };
             self.after.push(format!(
-                "the slope of `{variable}` through {} is a central difference with a step of {}, right where the term is smooth{said}",
+                "the slope of `{variable}` through {} is a central difference with a step of {}, right where {} smooth{said}",
                 join_and(&by_difference),
-                significant(*step)
+                significant(*step),
+                if by_difference.len() == 1 {
+                    "the term is"
+                } else {
+                    "the terms are"
+                }
             ));
             if rows > 0 {
                 ctx.message(
                     Diagnostic::warning(
                         "W1009",
                         format!(
-                            "the slope of `{variable}` through {} has no meaning at {} of the {} rows: the term jumps there",
+                            "the slope of `{variable}` through {} has no meaning at {} of the {} rows: {} jumps there",
                             join_and(&jumping),
                             count(rows as u64),
-                            count(values.len() as u64)
+                            count(values.len() as u64),
+                            if jumping.len() == 1 {
+                                "the term"
+                            } else {
+                                "a term"
+                            }
                         ),
                     )
                     .help(format!(

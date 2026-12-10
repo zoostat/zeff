@@ -239,6 +239,16 @@ fn chosen_terms(ctx: &CallContext<'_>, args: &Args, all: &[String]) -> Result<Ve
     let Some(Value::List(wanted)) = args.get(C_TERMS) else {
         return Ok(beside);
     };
+    // An empty list names nothing to draw, which is not the fit's doing: said as it is, and
+    // not as a fit of the intercept alone.
+    if wanted.is_empty() {
+        return Err(fail(
+            Diagnostic::error("Z0401", "`terms:` of `coef_plot` names no term")
+                .in_file(ctx.script)
+                .primary(ctx.span_of(C_TERMS), "an empty list")
+                .help("leave `terms:` out to draw every coefficient beside the intercept, or name the terms wanted, `terms: [\"educ\", \"exper\"]`"),
+        ));
+    }
     let mut chosen: Vec<String> = Vec::new();
     for item in wanted {
         let Value::Str(name) = item else {

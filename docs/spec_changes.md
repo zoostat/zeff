@@ -1738,3 +1738,9 @@ No normative text is changed: the catalogue, the help contract, the testing hand
 At the owner's word ("Yes, record it"), a new entry, #373: `study()`, the design declared once, setting the default standard errors and warning of controls measured after assignment, with the survey design of 1.17 folded into it (0.14.0); `m.coef(term)` an estimate that carries its uncertainty through arithmetic and across fits, and `interpret()`, results in words whose causal wording comes only from the study or the graph (0.15.0); three further ideas planned after 1.0. #357's row carries a note.
 
 No normative text is changed: the catalogue, the help contract, the testing handbook and section 14 are amended at the openings of 0.14.0 and 0.15.0.
+
+## 10 December 2026 — zeff_open_decisions.md, #374 and #375 new
+
+Two entries from the pre-release routine of 0.10.0 (step 49a3, docs/decisions.md). #374 gathers twenty-six small wordings and behaviours, none a wrong figure, that the building of the validation record (steps 46c to 46h) and the reading of the untested places noticed and left; recommended A, each at 0.11.0 with #369. #375: a fit that is essentially perfect prints measures of influence, a log-likelihood and information criteria that are rounding, under a note that speaks of the standard errors alone; recommended A, `NA` in each with the note naming them, at 0.11.0, and a known issue until then. Both are taken as recommended under the standing instruction and are the owner's to overturn.
+
+No normative text is changed.

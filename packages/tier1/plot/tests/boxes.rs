@@ -397,3 +397,59 @@ proptest! {
         prop_assert_eq!(counted, layer.beyond.len());
     }
 }
+
+/// A row whose value is infinite is in no box: it is left out and counted, in a note of its
+/// own beside the one of the rows without a value, and the boxes are those of the rows that
+/// remain (found in the coverage report of 10 December 2026, release 0.10.0, step 49a3).
+#[test]
+fn an_infinite_value_is_left_out_of_its_box_and_counted() {
+    // One box: the four finite values, whose five numbers are 1, 1.5, 2.5, 3.5 and 4.
+    let scene = boxed(
+        of(&[1.0, 2.0, 3.0, 4.0, f64::INFINITY, f64::NEG_INFINITY]),
+        None,
+        "v",
+        boxes(true),
+    );
+    let layer = &scene.panels[0].layers[0];
+    assert_eq!(five(layer), [1.0, 1.5, 2.5, 3.5, 4.0]);
+    assert!(beyond(layer).is_empty());
+    assert_eq!(scene.notes, ["2 rows with an infinite value in v dropped"]);
+    // A box for each site, one row infinite and one without a value: the boxes of 1 and 2,
+    // and of 4, 6 and 8; and the axis is drawn for the finite values alone.
+    let d = frame(
+        "d",
+        vec![
+            (
+                "site",
+                Column::strs(["a", "a", "a", "b", "b", "b", "b"].map(Some)),
+            ),
+            (
+                "v",
+                floats(&[
+                    Some(1.0),
+                    Some(2.0),
+                    Some(f64::INFINITY),
+                    Some(4.0),
+                    None,
+                    Some(6.0),
+                    Some(8.0),
+                ]),
+            ),
+        ],
+    );
+    let scene = boxed(d, Some("site"), "v", boxes(true));
+    let layer = &scene.panels[0].layers[0];
+    assert_eq!(layer.x, [1.0, 2.0]);
+    assert_eq!(layer.middle, [1.5, 6.0]);
+    assert_eq!(layer.whiskers, [(1.0, 2.0), (4.0, 8.0)]);
+    assert_eq!(
+        scene.notes,
+        [
+            "1 row with NA in v dropped",
+            "1 row with an infinite value in v dropped"
+        ]
+    );
+    let y = scene.scales.iter().find(|scale| scale.id == "y").unwrap();
+    assert!(y.limits.0.is_finite() && y.limits.1.is_finite());
+    assert!(y.limits.0 < 1.0 && y.limits.1 > 8.0 && y.limits.1 < 9.0);
+}

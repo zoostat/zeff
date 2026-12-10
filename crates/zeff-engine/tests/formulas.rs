@@ -42,6 +42,22 @@ fn a_formula_binds_prints_as_written_and_combines() {
     insta::assert_snapshot!("formulas", format!("{stdout}--- messages ---\n{stderr}"));
 }
 
+/// A term taken out inside the formula as it is written, `- exper` after `+ exper`, is out of
+/// the formula's value and of the fit; a term the formula has not is said to remove nothing
+/// (found in the coverage report of 10 December 2026, release 0.10.0, step 49a4).
+#[test]
+fn a_term_taken_out_inside_a_formula_is_out_of_its_value() {
+    let (code, stdout, stderr) = go(
+        "let f = wage ~ educ + exper + age - exper\nprint(f)\nlet w = dataset(wages).where(year == 2019)\nprint(w.reg(f).estimates().n_rows())\nlet g = wage ~ educ + exper - hours\nprint(g)\n",
+    );
+    assert_eq!(code, 0, "{stderr}");
+    assert_eq!(stdout, "wage ~ educ + age\n3\nwage ~ educ + exper\n");
+    assert!(
+        stderr.contains("note: `- hours` removed nothing: the formula has no term `hours`"),
+        "{stderr}"
+    );
+}
+
 #[test]
 fn a_term_inside_a_range_is_removed_when_the_range_meets_the_frame() {
     // Section 7.1: `x1..x9` is a range of variables and `f - term` is the formula less that

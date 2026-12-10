@@ -15,7 +15,8 @@ use zeff_plot::drawing::{Place, Step};
 use zeff_plot::graph::{Edge, EdgeKind, End, GraphForm, Node, NodeKind, NodeShape};
 use zeff_plot::layered::{Layers, layers};
 use zeff_plot::placed::{
-    Direction, Measure, Options, Placed, outline_size, place, place_form, text_size,
+    Direction, Measure, Options, Placed, PlacedEdge, PlacedNode, outline_size, place, place_at,
+    place_form, text_size,
 };
 
 /// A form of nodes called by `names`, the ones listed in `ellipses` latent, with arrows and
@@ -467,13 +468,54 @@ fn what_the_method_promises() {
     let [Step::Move(start), Step::Curve(c1, _, end)] = placed.edges[2].steps[..] else {
         panic!("{:?}", placed.edges[2].steps);
     };
-    // The two nodes stand one over the other, and the arc's control stands off their line,
-    // by a seventh of the distance between them; its ends are on that side of each node.
+    // The two nodes stand one over the other, a layer apart and joined by an arrow as well:
+    // they are close, and the arc is bowed from the line that joins its own ends, by a
+    // seventh of the distance between the centres (step 49a3 of release 0.10.0: measured
+    // from the line of the centres, its control stood within a head's length of the border
+    // and the heads of the arrow stood askew of a line that was all but straight). Its ends
+    // are on one side of each node and the bow is to that side; each control is outside
+    // its node, the length of a head and more from the border, and as far along as a quarter of
+    // the way to the other end.
     let line = placed.nodes[0].centre.0;
     let apart = placed.nodes[1].centre.1 - placed.nodes[0].centre.1;
     assert!((placed.nodes[1].centre.0 - line).abs() < TINY);
+    let [Step::Move(_), Step::Curve(_, c2, _)] = placed.edges[2].steps[..] else {
+        panic!("{:?}", placed.edges[2].steps);
+    };
+    assert!((start.0 - end.0).abs() < TINY);
+    assert!(
+        ((c1.0 - start.0).abs() - 0.14 * apart).abs() < 1e-9,
+        "{c1:?}"
+    );
+    assert!(((c2.0 - end.0).abs() - 0.14 * apart).abs() < 1e-9, "{c2:?}");
+    assert!((start.0 - line) * (c1.0 - start.0) > 0.0 && (end.0 - line) * (c2.0 - end.0) > 0.0);
+    assert!(((c1.1 - start.1) - (end.1 - start.1) / 4.0).abs() < 1e-9);
+    assert!(((end.1 - c2.1) - (end.1 - start.1) / 4.0).abs() < 1e-9);
+    let far = |a: (f64, f64), b: (f64, f64)| ((a.0 - b.0).powi(2) + (a.1 - b.1).powi(2)).sqrt();
+    // A head is eight tenths of the size of the type long.
+    let head = 0.8 * options.measure.size;
+    assert!(placed.nodes[0].outside(c1) > 0.0 && far(c1, start) >= head);
+    assert!(placed.nodes[1].outside(c2) > 0.0 && far(c2, end) >= head);
+    // With the layers three times as far apart the two nodes stand well apart, and the
+    // control stands off the line of their centres by a seventh of the distance between
+    // them, a quarter of the way along, as the arc was always drawn.
+    let wide = place(
+        &bowed,
+        &layers(&bowed, &[]).unwrap(),
+        &Options {
+            spacing: 3.0,
+            ..options
+        },
+    );
+    let [Step::Move(start), Step::Curve(c1, _, end)] = wide.edges[2].steps[..] else {
+        panic!("{:?}", wide.edges[2].steps);
+    };
+    let line = wide.nodes[0].centre.0;
+    let apart = wide.nodes[1].centre.1 - wide.nodes[0].centre.1;
     assert!(((c1.0 - line).abs() - 0.14 * apart).abs() < 1e-9, "{c1:?}");
+    assert!(((c1.1 - wide.nodes[0].centre.1) - apart / 4.0).abs() < 1e-9);
     assert!((start.0 - line) * (c1.0 - line) > 0.0 && (end.0 - line) * (c1.0 - line) > 0.0);
+    assert!(far(c1, start) >= options.measure.size);
     // To the right, the layers follow from left to right and a chain is a level line.
     let right = Options {
         direction: Direction::Right,
@@ -762,4 +804,238 @@ proptest! {
             prop_assert_eq!(&placed.edges[e], &replaced.edges[twin], "{}", first.edge_name(e));
         }
     }
+}
+
+/// Where the script places the nodes (`layout:` and `at:`), a common cause is an arc as it is
+/// in the layers: over its row where the two nodes share one, its controls above every node
+/// of the diagram, and bowed to one side of the straight line, by a seventh of its length,
+/// where they do not; one curve from border to border, with a head at each end (found in the
+/// coverage report of 10 December 2026, release 0.10.0, step 49a3). The nodes here stand far
+/// enough apart for the controls of each arc to lie outside both outlines, so that the line
+/// comes to each border from outside and its head is seen.
+#[test]
+fn a_common_cause_between_nodes_the_script_places_is_an_arc() {
+    let options = Options::at(8.0);
+    // price and demand in one row, season two rows under price.
+    let placed_by_hand = form(
+        &["price", "demand", "season"],
+        &[],
+        &[(2, 1)],
+        &[(0, 1, EdgeKind::CommonCause), (2, 0, EdgeKind::CommonCause)],
+    );
+    let at = [(0.0, 0.0), (1.0, 0.0), (0.0, 2.0)];
+    let placed = place_at(&placed_by_hand, &at, &options);
+    let (price, demand, season) = (&placed.nodes[0], &placed.nodes[1], &placed.nodes[2]);
+    assert_eq!(price.centre.1, demand.centre.1);
+    assert_eq!(price.centre.0, season.centre.0);
+    // Over the row: one curve whose controls stand above both nodes by more than a third
+    // of the gap between layers, its ends on the borders of the two.
+    let over = &placed.edges[1];
+    assert_eq!(over.heads, (true, true));
+    let [Step::Move(start), Step::Curve(c1, c2, end)] = over.steps[..] else {
+        panic!("{:?}", over.steps);
+    };
+    let top = price.centre.1 - price.height.max(demand.height).max(season.height) / 2.0;
+    let clear = 0.35 * options.measure.layer_gap;
+    assert!(c1.1 < top - clear && c2.1 < top - clear, "{c1:?} {c2:?}");
+    assert!((c1.1 - c2.1).abs() < TINY && c1.0 < c2.0);
+    assert!(price.outside(start).abs() < 1e-9 && demand.outside(end).abs() < 1e-9);
+    assert!(start.1 < price.centre.1 && end.1 < demand.centre.1);
+    // Between rows: bowed off the straight line between the two centres, by a seventh of
+    // the distance between them (0.14 of it), both controls on one side and outside both
+    // outlines.
+    let bowed = &placed.edges[2];
+    assert_eq!(bowed.heads, (true, true));
+    let [Step::Move(start), Step::Curve(c1, c2, end)] = bowed.steps[..] else {
+        panic!("{:?}", bowed.steps);
+    };
+    let length = season.centre.1 - price.centre.1;
+    assert!(length > 0.0);
+    // The line from season to price goes up the page: its left is the left of the page.
+    assert!(
+        (season.centre.0 - c1.0 - 0.14 * length).abs() < 1e-9,
+        "{c1:?}"
+    );
+    assert!(
+        (season.centre.0 - c2.0 - 0.14 * length).abs() < 1e-9,
+        "{c2:?}"
+    );
+    assert!((season.centre.1 - c1.1 - length / 4.0).abs() < 1e-9);
+    assert!((c2.1 - price.centre.1 - length / 4.0).abs() < 1e-9);
+    for control in [c1, c2] {
+        assert!(season.outside(control) > 0.0 && price.outside(control) > 0.0);
+    }
+    assert!(season.outside(start).abs() < 1e-9 && price.outside(end).abs() < 1e-9);
+    // Everything drawn is on the page.
+    for edge in &placed.edges {
+        for p in points(&edge.steps) {
+            assert!(p.0 >= -TINY && p.0 <= placed.width + TINY, "{p:?}");
+            assert!(p.1 >= -TINY && p.1 <= placed.height + TINY, "{p:?}");
+        }
+    }
+}
+
+/// What a border is where there is no way to go: from the centre of a node towards the
+/// centre itself there is no border to leave by, and the centre is given; a box asked for
+/// the side that faces a later layer, towards a place that lies the other way, is left where
+/// the straight line leaves it (found in the coverage report of 10 December 2026, release
+/// 0.10.0, step 49a3).
+#[test]
+fn a_border_towards_the_centre_and_one_that_faces_away() {
+    let node = PlacedNode {
+        centre: (50.0, 40.0),
+        width: 30.0,
+        height: 10.0,
+        shape: NodeShape::Box,
+    };
+    assert_eq!(node.border(node.centre), node.centre);
+    let round = PlacedNode {
+        shape: NodeShape::Ellipse,
+        ..node.clone()
+    };
+    assert_eq!(round.border(round.centre), round.centre);
+    // Down the page, towards a later layer: the foot of the box faces it. A place above
+    // the box lies the other way, and the border is the one the straight line crosses.
+    let above = (50.0, 0.0);
+    assert_eq!(node.border_facing(above, true, true), (50.0, 35.0));
+    assert_eq!(node.border_facing(above, true, true), node.border(above));
+    // A place level with the centre is on neither side: the straight line again.
+    let beside = (90.0, 40.0);
+    assert_eq!(node.border_facing(beside, true, true), (65.0, 40.0));
+    // Towards a place below, the foot is the side that faces it.
+    assert_eq!(node.border_facing((50.0, 90.0), true, true), (50.0, 45.0));
+}
+
+/// The ends of a line are where its first step starts and where its last step that goes
+/// anywhere ends: an arc ends where it is drawn to, and a step that closes the line goes
+/// nowhere (found in the coverage report of 10 December 2026, release 0.10.0, step 49a3).
+/// The layout draws no arc and closes no line; the steps are those of every drawing.
+#[test]
+fn the_ends_of_a_line_that_ends_with_an_arc_or_is_closed() {
+    let arc = |to: Place| Step::Arc {
+        radii: (5.0, 5.0),
+        turn: 0.0,
+        larger: false,
+        clockwise: true,
+        to,
+    };
+    let edge = |steps: Vec<Step>| PlacedEdge {
+        steps,
+        heads: (false, true),
+        label: None,
+    };
+    assert_eq!(
+        edge(vec![Step::Move((1.0, 2.0)), arc((9.0, 4.0))]).ends(),
+        ((1.0, 2.0), (9.0, 4.0))
+    );
+    assert_eq!(
+        edge(vec![Step::Move((1.0, 2.0)), arc((9.0, 4.0)), Step::Close]).ends(),
+        ((1.0, 2.0), (9.0, 4.0))
+    );
+    assert_eq!(
+        edge(vec![arc((9.0, 4.0)), Step::Line((3.0, 3.0))]).ends(),
+        ((9.0, 4.0), (3.0, 3.0))
+    );
+    // A line of no step, and one that is closed and nothing else, has no place: both ends
+    // are given as the corner of the page.
+    assert_eq!(edge(Vec::new()).ends(), ((0.0, 0.0), (0.0, 0.0)));
+    assert_eq!(edge(vec![Step::Close]).ends(), ((0.0, 0.0), (0.0, 0.0)));
+}
+
+/// An edge of no length, which no script can write: one from a node to itself, and one
+/// between two nodes the form puts on one place. Each is placed, as a line that goes
+/// nowhere, and no number of the placing is lost (found in the coverage report of 10 December
+/// 2026, release 0.10.0, step 49a3).
+#[test]
+fn an_edge_of_no_length_is_placed_as_a_line_that_goes_nowhere() {
+    let options = Options::at(8.0);
+    let finite = |placed: &Placed| {
+        assert!(placed.width.is_finite() && placed.height.is_finite());
+        for node in &placed.nodes {
+            assert!(node.centre.0.is_finite() && node.centre.1.is_finite());
+        }
+        for edge in &placed.edges {
+            for p in points(&edge.steps) {
+                assert!(p.0.is_finite() && p.1.is_finite(), "{:?}", edge.steps);
+            }
+        }
+    };
+    // A link from a node to itself, in the layers and where the form places the nodes: a
+    // move to the middle of the node and nothing more.
+    let own = form(&["x", "y"], &[], &[(0, 1)], &[(0, 0, EdgeKind::Link)]);
+    let laid = layers(&own, &[]).unwrap();
+    let in_layers = place(&own, &laid, &options);
+    finite(&in_layers);
+    assert_eq!(
+        in_layers.edges[1].steps,
+        [Step::Move(in_layers.nodes[0].centre)]
+    );
+    let by_hand = place_at(&own, &[(0.0, 0.0), (0.0, 1.0)], &options);
+    finite(&by_hand);
+    assert_eq!(
+        by_hand.edges[1].steps,
+        [Step::Move(by_hand.nodes[0].centre)]
+    );
+    // The arrow beside it is placed as it is without the link.
+    let plain = form(&["x", "y"], &[], &[(0, 1)], &[]);
+    assert_eq!(
+        by_hand.edges[0],
+        place_at(&plain, &[(0.0, 0.0), (0.0, 1.0)], &options).edges[0]
+    );
+    // Two nodes on one place: an arrow between them, and a common cause, are each a line
+    // from the place to itself.
+    let together = form(
+        &["x", "y"],
+        &[],
+        &[(0, 1)],
+        &[(0, 1, EdgeKind::CommonCause)],
+    );
+    let placed = place_at(&together, &[(1.0, 1.0), (1.0, 1.0)], &options);
+    finite(&placed);
+    let centre = placed.nodes[0].centre;
+    assert_eq!(placed.nodes[1].centre, centre);
+    for edge in &placed.edges {
+        assert_eq!(edge.steps, [Step::Move(centre), Step::Line(centre)]);
+    }
+}
+
+/// A common cause over a layer of no thickness, with no gap between the layers: the arc has
+/// nothing to clear, and still rises over the line between its two nodes, by eight
+/// hundredths of its length (found in the coverage report of 10 December 2026, release
+/// 0.10.0, step 49a3). No size of type gives such a measure; the measure is the caller's own.
+#[test]
+fn a_common_cause_over_a_layer_of_no_thickness_still_rises() {
+    let flat = Options {
+        direction: Direction::Down,
+        spacing: 1.0,
+        measure: Measure {
+            size: 0.0,
+            leading: 1.25,
+            pad: (0.0, 0.0),
+            node_gap: 20.0,
+            layer_gap: 0.0,
+            margin: 0.0,
+        },
+    };
+    let arc = form(
+        &["price", "demand"],
+        &[],
+        &[],
+        &[(0, 1, EdgeKind::CommonCause)],
+    );
+    let laid = layers(&arc, &[]).unwrap();
+    let placed = place(&arc, &laid, &flat);
+    let (from, to) = (placed.nodes[0].centre, placed.nodes[1].centre);
+    assert_eq!((placed.nodes[0].width, placed.nodes[0].height), (0.0, 0.0));
+    let length = (to.0 - from.0).abs();
+    assert!((length - 20.0).abs() < TINY && from.1 == to.1);
+    let [Step::Move(start), Step::Curve(c1, c2, end)] = placed.edges[0].steps[..] else {
+        panic!("{:?}", placed.edges[0].steps);
+    };
+    // A node of no size is its own border.
+    assert_eq!((start, end), (from, to));
+    assert!((from.1 - c1.1 - 0.08 * length).abs() < TINY, "{c1:?}");
+    assert!((from.1 - c2.1 - 0.08 * length).abs() < TINY, "{c2:?}");
+    assert!(((c1.0 - from.0) - (to.0 - from.0) / 4.0).abs() < TINY);
+    assert!(((to.0 - c2.0) - (to.0 - from.0) / 4.0).abs() < TINY);
 }

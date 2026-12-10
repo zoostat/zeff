@@ -543,11 +543,12 @@ impl Work {
             ("publisher", &self.publisher),
             ("address", &self.address),
             ("note", &self.note),
-            ("doi", &self.doi),
         ] {
             fields.extend(field.iter().map(|v| (name, plain(v))));
         }
-        // An address of the web is written as it is: its characters are not TeX's.
+        // A DOI and an address of the web are written as they are: their characters are not
+        // TeX's, and an underscore escaped in one is another DOI.
+        fields.extend(self.doi.iter().map(|d| ("doi", d.clone())));
         fields.extend(self.url.iter().map(|u| ("url", u.clone())));
         let mut out = format!("@{kind}{{{},\n", self.key);
         for (name, value) in &fields {
@@ -694,6 +695,57 @@ mod tests {
             "Language Reference, section 4.1 (the rules of `NA`)."
         );
     }
+
+    /// The kinds of work that no file of this engine holds yet: a book with editors and no
+    /// author, a paper in proceedings with one page and an address of the web, a chapter of a
+    /// book without editors with a DOI (found in the coverage report of 10 December 2026,
+    /// release 0.10.0, step 49a4; until then the underscore of a DOI was escaped in BibTeX).
+    #[test]
+    fn the_other_kinds_of_work_in_the_three_forms() {
+        let works = parse_works(OTHER_KINDS).unwrap();
+        let of = |key: &str| works.iter().find(|w| w.key == key).unwrap();
+        let book = of("handbook2001");
+        assert_eq!(
+            book.line(None),
+            "Gray, A. and Brown, B. C. (editors) (2001), A Handbook of R&D at 5% & More, North Press, Leeds."
+        );
+        assert_eq!(
+            book.bibtex(),
+            "@book{handbook2001,\n  editor = {Gray, A. and Brown, B. C.},\n  title = {{A Handbook of R\\&D at 5\\% \\& More}},\n  year = {2001},\n  publisher = {North Press},\n  address = {Leeds},\n}\n"
+        );
+        assert_eq!(
+            book.ris(),
+            "TY  - BOOK\nAU  - Gray, A.\nAU  - Brown, B. C.\nPY  - 2001\nTI  - A Handbook of R&D at 5% & More\nPB  - North Press\nCY  - Leeds\nID  - handbook2001\nER  - \n"
+        );
+        let talk = of("talk1999");
+        assert_eq!(
+            talk.line(None),
+            "White, C. (1999), Ranks and ties, Proceedings of the Third Meeting on Ranks, 7, https://example.org/ranks."
+        );
+        assert_eq!(
+            talk.bibtex(),
+            "@inproceedings{talk1999,\n  author = {White, C.},\n  title = {{Ranks and ties}},\n  booktitle = {Proceedings of the Third Meeting on Ranks},\n  year = {1999},\n  pages = {7},\n  url = {https://example.org/ranks},\n}\n"
+        );
+        assert_eq!(
+            talk.ris(),
+            "TY  - CONF\nAU  - White, C.\nPY  - 1999\nTI  - Ranks and ties\nT2  - Proceedings of the Third Meeting on Ranks\nSP  - 7\nUR  - https://example.org/ranks\nID  - talk1999\nER  - \n"
+        );
+        let part = of("part1988");
+        assert_eq!(
+            part.line(None),
+            "Green, D. (1988), Urn models, in Essays on Counting, South Press, 11–29."
+        );
+        assert_eq!(
+            part.bibtex(),
+            "@incollection{part1988,\n  author = {Green, D.},\n  title = {{Urn models}},\n  booktitle = {Essays on Counting},\n  year = {1988},\n  pages = {11--29},\n  publisher = {South Press},\n  doi = {10.1000/urn_1988},\n}\n"
+        );
+        assert_eq!(
+            part.ris(),
+            "TY  - CHAP\nAU  - Green, D.\nPY  - 1988\nTI  - Urn models\nT2  - Essays on Counting\nSP  - 11\nEP  - 29\nPB  - South Press\nDO  - 10.1000/urn_1988\nID  - part1988\nER  - \n"
+        );
+    }
+
+    const OTHER_KINDS: &str = "[handbook2001]\neditors: Gray, A.; Brown, B. C.\nyear: 2001\ntitle: A Handbook of R&D at 5% & More\npublisher: North Press\naddress: Leeds\n[talk1999]\nauthors: White, C.\nyear: 1999\ntitle: Ranks and ties\njournal: Proceedings of the Third Meeting on Ranks\npages: 7\nurl: https://example.org/ranks\n[part1988]\nauthors: Green, D.\nyear: 1988\ntitle: Urn models\nbook: Essays on Counting\npublisher: South Press\npages: 11–29\ndoi: 10.1000/urn_1988\n";
 
     #[test]
     fn a_line_of_a_page_is_a_key_or_a_remark() {

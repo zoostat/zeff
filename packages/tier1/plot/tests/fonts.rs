@@ -1164,3 +1164,626 @@ fn what_a_pdf_asks_of_a_font_is_read_as_the_second_reader_reads_it() {
         }
     }
 }
+
+// ----- damaged and unusual font files, table by table (found in the coverage report of
+// 10 December 2026, release 0.10.0, step 49a3) -----
+
+/// A changed copy of a font file, kept for as long as the tests run, as a face keeps the
+/// bytes it reads.
+fn kept(bytes: Vec<u8>) -> &'static [u8] {
+    Box::leak(bytes.into_boxed_slice())
+}
+
+fn word(bytes: &[u8], at: usize) -> usize {
+    usize::from(u16::from_be_bytes([bytes[at], bytes[at + 1]]))
+}
+
+fn long(bytes: &[u8], at: usize) -> usize {
+    u32::from_be_bytes([bytes[at], bytes[at + 1], bytes[at + 2], bytes[at + 3]]) as usize
+}
+
+fn set_word(bytes: &mut [u8], at: usize, value: u16) {
+    bytes[at..at + 2].copy_from_slice(&value.to_be_bytes());
+}
+
+fn set_long(bytes: &mut [u8], at: usize, value: u32) {
+    bytes[at..at + 4].copy_from_slice(&value.to_be_bytes());
+}
+
+/// A table of a font file: where its record stands in the directory of the file, where the
+/// table starts and how long it is.
+fn table_of(file: &[u8], tag: &str) -> (usize, usize, usize) {
+    (0..word(file, 4))
+        .map(|i| 12 + 16 * i)
+        .find(|&at| &file[at..at + 4] == tag.as_bytes())
+        .map(|at| (at, long(file, at + 8), long(file, at + 12)))
+        .unwrap_or_else(|| panic!("the file has no table `{tag}`"))
+}
+
+/// The lookups of the table of positions of a font file that the feature `tag` names, each
+/// with its kind and the places in the file of its record in the list of lookups, of the
+/// lookup itself and of its subtables, a subtable held at a distance followed to where it
+/// is.
+struct Lookup {
+    kind: usize,
+    listed_at: usize,
+    at: usize,
+    subtables: Vec<usize>,
+}
+
+fn lookups_of(file: &[u8], tag: &str) -> Vec<Lookup> {
+    let (_, gpos, _) = table_of(file, "GPOS");
+    let features = gpos + word(file, gpos + 6);
+    let list = gpos + word(file, gpos + 8);
+    let mut found = Vec::new();
+    for i in 0..word(file, features) {
+        let record = features + 2 + 6 * i;
+        if &file[record..record + 4] != tag.as_bytes() {
+            continue;
+        }
+        let feature = features + word(file, record + 4);
+        for k in 0..word(file, feature + 2) {
+            let listed_at = list + 2 + 2 * word(file, feature + 4 + 2 * k);
+            let at = list + word(file, listed_at);
+            let mut kind = word(file, at);
+            let mut subtables = Vec::new();
+            for s in 0..word(file, at + 4) {
+                let mut subtable = at + word(file, at + 6 + 2 * s);
+                if word(file, at) == 9 {
+                    kind = word(file, subtable + 2);
+                    subtable += long(file, subtable + 4);
+                }
+                subtables.push(subtable);
+            }
+            found.push(Lookup {
+                kind,
+                listed_at,
+                at,
+                subtables,
+            });
+        }
+    }
+    found
+}
+
+/// A copy of a font file after `change`, read.
+fn changed(whole: &[u8], change: impl FnOnce(&mut Vec<u8>)) -> Result<Face, FontError> {
+    let mut bytes = whole.to_vec();
+    change(&mut bytes);
+    Face::parse(kept(bytes))
+}
+
+/// The letter `a`, the acute and the grave that are written over a letter, as glyphs.
+fn a_and_two_marks(font: &Face) -> (u16, u16, u16) {
+    (
+        font.glyph('a').unwrap(),
+        font.glyph('\u{301}').unwrap(),
+        font.glyph('\u{300}').unwrap(),
+    )
+}
+
+/// A file whose directory gives a table fewer bytes than the table has, by one byte or by
+/// all of them, is refused as cut short: the reader never takes what lies past the end of a
+/// table for part of it, whether the table is the map of characters, the classes of the
+/// glyphs or the positions. Every length is tried, for a face with kerning and for the one
+/// with a map of the whole of Unicode (found in the coverage report of 10 December 2026,
+/// release 0.10.0, step 49a3).
+#[test]
+fn a_table_shorter_than_it_says_by_any_number_of_bytes_is_refused_as_cut_short() {
+    for name in [FaceName::Sans, FaceName::Mono] {
+        let whole = name.bytes();
+        let tables = word(whole, 4);
+        let directory = 12 + 16 * tables;
+        for tag in ["cmap", "GDEF", "GPOS"] {
+            let (record, _, length) = table_of(whole, tag);
+            // One file for every length, held once: a directory for each length, one after
+            // the other, and the tables after the last of them. The file that starts at a
+            // directory is a font whose tables stand further on, which its directory says.
+            let mut bytes = Vec::with_capacity((length + 1) * directory + whole.len());
+            for given in 0..=length {
+                let mut front = whole[..directory].to_vec();
+                for i in 0..tables {
+                    let at = 12 + 16 * i + 8;
+                    let further = long(&front, at) + (length - given) * directory;
+                    set_long(&mut front, at, further as u32);
+                }
+                set_long(&mut front, record + 12, given as u32);
+                bytes.extend(front);
+            }
+            bytes.extend(&whole[directory..]);
+            let files = kept(bytes);
+            for given in 0..length {
+                assert_eq!(
+                    Face::parse(&files[given * directory..]),
+                    Err(FontError::Truncated),
+                    "{name:?}: `{tag}` given {given} bytes of its {length}"
+                );
+            }
+            // Given its whole length, the file so built is the font.
+            let read = Face::parse(&files[length * directory..]).unwrap();
+            let text = "Hourly wage, AV. 10.5 e\u{301}\u{300}";
+            assert_eq!(read.shape(text), face(name).shape(text), "{name:?} `{tag}`");
+        }
+    }
+}
+
+/// A font need not say which glyphs are marks nor where glyphs stand against each other.
+/// Without the table of positions a face is read, kerns nothing, and leaves a mark where
+/// the advance of its letter puts it; without the classes too, no glyph is a mark. The
+/// classes alone cannot go: the lookups that put a mark on a mark name sets of marks, which
+/// the classes hold (found in the coverage report of 10 December 2026, release 0.10.0, step
+/// 49a3).
+#[test]
+fn a_font_without_its_classes_or_its_positions() {
+    for name in [FaceName::Sans, FaceName::Mono] {
+        let whole = name.bytes();
+        let real = face(name);
+        let (a, acute, grave) = a_and_two_marks(real);
+        let (classes, _, _) = table_of(whole, "GDEF");
+        let (positions, _, _) = table_of(whole, "GPOS");
+        // The font itself puts the acute on the letter and the grave on the acute.
+        assert!(real.is_mark(acute) && real.places_marks(&[a, acute, grave]));
+        let step = i32::from(real.advance(a));
+        // No positions: a directory that names the table by a name no reader asks for.
+        let bare = changed(whole, |bytes| {
+            bytes[positions..positions + 4].copy_from_slice(b"none");
+        })
+        .unwrap();
+        assert_eq!(bare.glyphs(), real.glyphs());
+        assert!(bare.is_mark(acute) && bare.is_mark(grave));
+        for left in (0..real.glyphs()).step_by(5) {
+            for right in (0..real.glyphs()).step_by(11) {
+                assert_eq!(bare.kern(left, right), 0);
+            }
+        }
+        assert!(!bare.places_marks(&[a, acute]));
+        let (places, width) = bare.place(&[a, acute, grave]);
+        assert_eq!((places[0], width), ((0, 0), step));
+        // Both marks after the letter, at one height, at or above their own.
+        assert_eq!((places[1].0, places[2].0), (step, step));
+        assert!(places[1].1 >= 0 && places[1].1 == places[2].1);
+        // Neither table: every glyph is a letter, set at its advance.
+        let plain = changed(whole, |bytes| {
+            bytes[positions..positions + 4].copy_from_slice(b"none");
+            bytes[classes..classes + 4].copy_from_slice(b"nope");
+        })
+        .unwrap();
+        assert!((0..plain.glyphs()).all(|glyph| !plain.is_mark(glyph)));
+        assert_eq!(
+            plain.place(&[a, acute, grave]),
+            (vec![(0, 0), (step, 0), (step, 0)], step)
+        );
+        // The classes alone absent: refused, for the sets of marks its lookups name.
+        assert_eq!(
+            changed(whole, |bytes| {
+                bytes[classes..classes + 4].copy_from_slice(b"nope");
+            }),
+            Err(FontError::Unsupported("a set of marks the font lacks"))
+        );
+    }
+}
+
+/// What the table of classes may say that this reader refuses or reads otherwise: no class
+/// for any glyph, which leaves no glyph a mark; sets of marks in another form; a table of
+/// the first version, or one with no sets, under lookups that name a set; a table or a list
+/// of sets that lies past the end of the file; and a mark that advances, which the placing
+/// of marks counts on not meeting (found in the coverage report of 10 December 2026, release
+/// 0.10.0, step 49a3).
+#[test]
+fn what_the_table_of_classes_says_is_checked() {
+    for name in [FaceName::Sans, FaceName::Mono] {
+        let whole = name.bytes();
+        let real = face(name);
+        let (_, acute, _) = a_and_two_marks(real);
+        let (record, classes, _) = table_of(whole, "GDEF");
+        // The table as the fonts have it: of version 1.2, with its classes and three sets.
+        assert_eq!((word(whole, classes), word(whole, classes + 2)), (1, 2));
+        let sets = classes + word(whole, classes + 12);
+        assert_eq!((word(whole, sets), word(whole, sets + 2)), (1, 3));
+        // No class for any glyph: read, and nothing is a mark.
+        let unclassed = changed(whole, |bytes| set_word(bytes, classes + 4, 0)).unwrap();
+        assert!((0..unclassed.glyphs()).all(|glyph| !unclassed.is_mark(glyph)));
+        assert_eq!(unclassed.glyphs(), real.glyphs());
+        // Sets in another form.
+        assert_eq!(
+            changed(whole, |bytes| set_word(bytes, sets, 2)),
+            Err(FontError::Unsupported("sets of marks of another format"))
+        );
+        // No sets, by the version of the table or by its saying so, under lookups that
+        // name one.
+        for at in [classes + 2, classes + 12] {
+            assert_eq!(
+                changed(whole, |bytes| set_word(bytes, at, 0)),
+                Err(FontError::Unsupported("a set of marks the font lacks"))
+            );
+        }
+        // The sets, and the table itself, past the end of the file.
+        assert_eq!(
+            changed(whole, |bytes| set_word(bytes, classes + 12, 0xFFFF)),
+            Err(FontError::Truncated)
+        );
+        assert_eq!(
+            changed(whole, |bytes| set_long(bytes, record + 12, u32::MAX)),
+            Err(FontError::Truncated)
+        );
+        // A table of version 1.2 with no classes that ends before the place of its sets.
+        assert_eq!(
+            changed(whole, |bytes| {
+                set_word(bytes, classes + 4, 0);
+                set_long(bytes, record + 12, 12);
+            }),
+            Err(FontError::Truncated)
+        );
+        // A mark with an advance of its own.
+        let (_, advances, _) = table_of(whole, "hmtx");
+        assert_eq!(real.advance(acute), 0);
+        assert_eq!(
+            changed(whole, |bytes| set_word(
+                bytes,
+                advances + 4 * usize::from(acute),
+                500
+            )),
+            Err(FontError::Unsupported("a mark that advances"))
+        );
+    }
+}
+
+/// The features of the table of positions: one this reader does not apply is passed over,
+/// so that a font whose kerning goes by another name kerns nothing and places its marks as
+/// before; and a lookup named by two features is read once, for both (found in the coverage
+/// report of 10 December 2026, release 0.10.0, step 49a3).
+#[test]
+fn a_feature_that_is_not_applied_and_a_lookup_of_two_features() {
+    let whole = FaceName::Sans.bytes();
+    let real = face(FaceName::Sans);
+    let (a, acute, grave) = a_and_two_marks(real);
+    let (capital, vee) = (real.glyph('A').unwrap(), real.glyph('V').unwrap());
+    assert_eq!(real.kern(capital, vee), -40);
+    let (_, positions, _) = table_of(whole, "GPOS");
+    let features = positions + word(whole, positions + 6);
+    let record = |tag: &[u8]| -> usize {
+        (0..word(whole, features))
+            .map(|i| features + 2 + 6 * i)
+            .find(|&at| &whole[at..at + 4] == tag)
+            .unwrap()
+    };
+    // Kerning under a name of its own.
+    let renamed = changed(whole, |bytes| {
+        let at = record(b"kern");
+        bytes[at..at + 4].copy_from_slice(b"zzzz");
+    })
+    .unwrap();
+    assert_eq!(renamed.kern(capital, vee), 0);
+    assert_eq!(
+        renamed.place(&[a, acute, grave]),
+        real.place(&[a, acute, grave])
+    );
+    // The feature of marks on marks made to name the lookups of marks on letters: each of
+    // those is read once and puts a mark on its letter as before; no lookup is left that
+    // puts a mark on a mark, so the grave is put on the letter too, no higher than the
+    // acute, where the font itself raises it onto the acute.
+    let shared = changed(whole, |bytes| {
+        let to = word(whole, record(b"mark") + 4) as u16;
+        set_word(bytes, record(b"mkmk") + 4, to);
+    })
+    .unwrap();
+    assert_eq!(shared.kern(capital, vee), -40);
+    assert_eq!(shared.place(&[a, acute]), real.place(&[a, acute]));
+    assert!(shared.places_marks(&[a, acute, grave]));
+    let (ours, theirs) = (
+        shared.place(&[a, acute, grave]).0,
+        real.place(&[a, acute, grave]).0,
+    );
+    assert_eq!(ours[..2], theirs[..2]);
+    assert_eq!(ours[2].1, ours[1].1);
+    assert!(theirs[2].1 > theirs[1].1);
+}
+
+/// A lookup or a subtable of the table of positions that is damaged is refused, each with
+/// its reason: a lookup that tells marks apart by a class of attachment, or names a set of
+/// marks the font has not; a lookup, a list of marks or a list of letters that lies at or
+/// past the end of the table; a mark of a class its subtable has no column for; and a
+/// subtable of marks on marks in another form (found in the coverage report of 10 December
+/// 2026, release 0.10.0, step 49a3).
+#[test]
+fn a_damaged_lookup_or_subtable_of_positions_is_refused_with_its_reason() {
+    for name in [FaceName::Sans, FaceName::Mono] {
+        let whole = name.bytes();
+        let (_, positions, length) = table_of(whole, "GPOS");
+        let on_letters = lookups_of(whole, "mark");
+        let on_marks = lookups_of(whole, "mkmk");
+        assert!(on_letters.iter().all(|lookup| lookup.kind == 4));
+        assert!(on_marks.iter().all(|lookup| lookup.kind == 6));
+        let first = &on_letters[0];
+        // The flag of a lookup: a class of attachment in its high byte.
+        assert_eq!(
+            changed(whole, |bytes| {
+                let flag = word(whole, first.at + 2) as u16;
+                set_word(bytes, first.at + 2, flag | 0x0100);
+            }),
+            Err(FontError::Unsupported(
+                "a lookup that tells marks apart by their class of attachment"
+            ))
+        );
+        // A lookup of marks on marks names its set after its subtables: the fonts have
+        // three sets.
+        let stacked = &on_marks[0];
+        assert_eq!(word(whole, stacked.at + 2) & 0x0010, 0x0010);
+        assert_eq!(
+            changed(whole, |bytes| {
+                let after = stacked.at + 6 + 2 * word(whole, stacked.at + 4);
+                set_word(bytes, after, 3);
+            }),
+            Err(FontError::Unsupported("a set of marks the font lacks"))
+        );
+        // A lookup that starts at the end of the table, or two or four bytes before it: its
+        // kind, its flag or the number of its subtables is not there.
+        let list = positions + word(whole, positions + 8);
+        for short in [0, 2, 4] {
+            assert_eq!(
+                changed(whole, |bytes| {
+                    let at = positions + length - list - short;
+                    set_word(bytes, first.listed_at, at as u16);
+                }),
+                Err(FontError::Truncated),
+                "{name:?}: a lookup {short} bytes before the end"
+            );
+        }
+        // A subtable of marks on letters: the list of its marks at 8, of its letters at 10.
+        let subtable = first.subtables[0];
+        assert_eq!(word(whole, subtable), 1);
+        let rest = positions + length - subtable;
+        for list_at in [subtable + 8, subtable + 10] {
+            for to in [0xFFFF, rest as u16] {
+                assert_eq!(
+                    changed(whole, |bytes| set_word(bytes, list_at, to)),
+                    Err(FontError::Truncated),
+                    "{name:?}: a list at {to} of {rest}"
+                );
+            }
+        }
+        // A list that says it holds one mark, or one letter, and ends before it: the last
+        // bytes of the table made such a list, and the subtable pointed at them. A list of
+        // marks with its number alone, then with the class of its mark and no point; a
+        // list of letters with its number alone.
+        let end = positions + length;
+        for (list_at, last) in [
+            (subtable + 8, &[1][..]),
+            (subtable + 8, &[1, 0][..]),
+            (subtable + 10, &[1][..]),
+        ] {
+            assert_eq!(
+                changed(whole, |bytes| {
+                    let from = end - 2 * last.len();
+                    for (i, value) in last.iter().enumerate() {
+                        set_word(bytes, from + 2 * i, *value);
+                    }
+                    set_word(bytes, list_at, (from - subtable) as u16);
+                }),
+                Err(FontError::Truncated),
+                "{name:?}: a list of {last:?} at the end"
+            );
+        }
+        // A lookup at the end of the table that says it names a set of marks, and has no
+        // room for the name: its kind, the flag of a set, and no subtable.
+        assert_eq!(
+            changed(whole, |bytes| {
+                for (i, value) in [4, 0x0010, 0].into_iter().enumerate() {
+                    set_word(bytes, end - 6 + 2 * i, value);
+                }
+                set_word(bytes, first.listed_at, (end - 6 - list) as u16);
+            }),
+            Err(FontError::Truncated)
+        );
+        // Its first mark, of a class beyond the one column of the subtable.
+        assert_eq!(word(whole, subtable + 6), 1);
+        let marks = subtable + word(whole, subtable + 8);
+        assert_eq!(
+            changed(whole, |bytes| set_word(bytes, marks + 2, 1)),
+            Err(FontError::Unsupported("a mark of a class the table lacks"))
+        );
+        // A subtable of marks on marks in a form that is not the first.
+        assert_eq!(
+            changed(whole, |bytes| set_word(bytes, stacked.subtables[0], 2)),
+            Err(FontError::Unsupported("mark placing of another format"))
+        );
+    }
+}
+
+/// A subtable that covers more marks, or more letters, than it lists points for says
+/// nothing of the ones it does not list: the font is read, and such a mark is left where
+/// the advance of its letter puts it, as in a font with no positions at all (found in the
+/// coverage report of 10 December 2026, release 0.10.0, step 49a3).
+#[test]
+fn a_mark_or_a_letter_covered_but_not_listed_is_not_placed() {
+    for name in [FaceName::Sans, FaceName::Mono] {
+        let whole = name.bytes();
+        let real = face(name);
+        let (a, acute, _) = a_and_two_marks(real);
+        let (positions, _, _) = table_of(whole, "GPOS");
+        let unplaced = changed(whole, |bytes| {
+            bytes[positions..positions + 4].copy_from_slice(b"none");
+        })
+        .unwrap()
+        .place(&[a, acute]);
+        assert_ne!(real.place(&[a, acute]), unplaced);
+        // The list of marks at 8 of each subtable of marks on letters, then the list of
+        // letters at 10: each made to hold none.
+        for list_at in [8, 10] {
+            let emptied = changed(whole, |bytes| {
+                for lookup in lookups_of(whole, "mark") {
+                    for subtable in lookup.subtables {
+                        let list = subtable + word(whole, subtable + list_at);
+                        assert!(word(whole, list) > 0);
+                        set_word(bytes, list, 0);
+                    }
+                }
+            })
+            .unwrap();
+            assert!(emptied.is_mark(acute));
+            assert!(!emptied.places_marks(&[a, acute]));
+            assert_eq!(emptied.place(&[a, acute]), unplaced, "{name:?} {list_at}");
+        }
+    }
+}
+
+/// The map of the whole of Unicode, which the mono face has for its characters beyond the
+/// basic plane: a group of it that names a glyph the font has not gives its characters no
+/// glyph and leaves every other character its own; a group whose glyphs run past what a
+/// number holds, and a map that starts where the table ends, are refused as cut short
+/// (found in the coverage report of 10 December 2026, release 0.10.0, step 49a3).
+#[test]
+fn the_map_of_the_whole_of_unicode_damaged() {
+    let whole = FaceName::Mono.bytes();
+    let real = face(FaceName::Mono);
+    let (_, map, length) = table_of(whole, "cmap");
+    // The record of the map in full, of Windows (platform 3, encoding 10), and its map.
+    let record = (0..word(whole, map + 2))
+        .map(|i| map + 4 + 8 * i)
+        .find(|&at| (word(whole, at), word(whole, at + 2)) == (3, 10))
+        .unwrap();
+    let full = map + long(whole, record + 4);
+    assert_eq!(word(whole, full), 12);
+    // Its first group of several characters beyond the basic plane: first, last, glyph.
+    let group = (0..long(whole, full + 12))
+        .map(|i| full + 16 + 12 * i)
+        .find(|&at| long(whole, at) >= 0x1_0000 && long(whole, at + 4) > long(whole, at))
+        .unwrap();
+    let (start, end, glyph) = (
+        long(whole, group) as u32,
+        long(whole, group + 4) as u32,
+        long(whole, group + 8) as u16,
+    );
+    let character = |code: u32| char::from_u32(code).unwrap();
+    assert_eq!(real.glyph(character(start)), Some(glyph));
+    assert_eq!(
+        real.glyph(character(end)),
+        Some(glyph + (end - start) as u16)
+    );
+    // The group made to name glyphs from the number of the font's glyphs on, which it has
+    // not: its characters are gone from the face, and no other.
+    let beyond = changed(whole, |bytes| {
+        set_long(bytes, group + 8, u32::from(real.glyphs()));
+    })
+    .unwrap();
+    assert_eq!(beyond.glyph(character(start)), None);
+    assert_eq!(beyond.glyph(character(end)), None);
+    let kept_characters: Vec<char> = real
+        .characters()
+        .filter(|c| !(start..=end).contains(&u32::from(*c)))
+        .collect();
+    assert_eq!(beyond.characters().collect::<Vec<char>>(), kept_characters);
+    assert_eq!(
+        real.characters().count() - kept_characters.len(),
+        (end - start + 1) as usize
+    );
+    assert!(
+        kept_characters
+            .iter()
+            .step_by(17)
+            .all(|c| beyond.glyph(*c) == real.glyph(*c))
+    );
+    // Glyphs from the greatest number on: the second is past what a number holds.
+    assert_eq!(
+        changed(whole, |bytes| set_long(bytes, group + 8, u32::MAX)),
+        Err(FontError::Truncated)
+    );
+    // The map in full said to start where the table ends.
+    assert_eq!(
+        changed(whole, |bytes| set_long(bytes, record + 4, length as u32)),
+        Err(FontError::Truncated)
+    );
+}
+
+/// Glyphs a line may hold that are neither letters nor marks of the usual kind. A glyph
+/// the font classes as a ligature (the mono face has two) is looked at by every lookup, as a
+/// letter is: it takes its advance, and a mark after it is not put on a mark before it. A
+/// mark after a glyph with no outline, a space, or after a glyph the face has not, is left
+/// at its own height: there is no letter whose height it must clear (found in the coverage
+/// report of 10 December 2026, release 0.10.0, step 49a3).
+#[test]
+fn a_ligature_a_space_and_a_glyph_the_face_lacks_under_a_mark() {
+    let mono = face(FaceName::Mono);
+    let theirs = other(FaceName::Mono);
+    let classes = theirs.tables().gdef.unwrap();
+    let ligatures: Vec<u16> = (0..mono.glyphs())
+        .filter(|&glyph| {
+            classes.glyph_class(GlyphId(glyph)) == Some(ttf_parser::gdef::GlyphClass::Ligature)
+        })
+        .collect();
+    assert_eq!(ligatures.len(), 2);
+    let (a, acute, grave) = a_and_two_marks(mono);
+    let step = i32::from(mono.advance(a));
+    for ligature in ligatures {
+        assert!(!mono.is_mark(ligature));
+        assert_eq!(i32::from(mono.advance(ligature)), step);
+        assert_eq!(
+            mono.place(&[a, ligature, a]),
+            (vec![(0, 0), (step, 0), (2 * step, 0)], 3 * step)
+        );
+        // The grave is on the acute where the two meet, and is not across the ligature.
+        assert!(mono.places_marks(&[a, acute, grave]));
+        assert!(!mono.places_marks(&[a, acute, ligature, grave]));
+        let (places, width) = mono.place(&[a, acute, ligature, grave]);
+        assert_eq!(width, 2 * step);
+        assert_eq!(places[..3], mono.place(&[a, acute, ligature]).0[..]);
+        // It stands after the ligature, where the advance puts it.
+        assert_eq!(places[3].0, 2 * step);
+    }
+    for name in [FaceName::Sans, FaceName::Mono] {
+        let font = face(name);
+        let (a, acute, _) = a_and_two_marks(font);
+        let space = font.glyph(' ').unwrap();
+        assert_eq!(font.outline(space), Ok(Vec::new()));
+        let wide = i32::from(font.advance(space));
+        assert_eq!(font.place(&[space, acute]), (vec![(0, 0), (wide, 0)], wide));
+        // No glyph of the face has the greatest number: it has no advance and no outline.
+        let absent = u16::MAX;
+        assert!(absent >= font.glyphs() && font.advance(absent) == 0);
+        assert_eq!(font.place(&[absent, acute]), (vec![(0, 0), (0, 0)], 0));
+        // Over a letter, the font has a point for the mark.
+        assert!(font.places_marks(&[a, acute]) && !font.places_marks(&[space, acute]));
+    }
+}
+
+/// A composed letter a face lacks is drawn by its parts, the first of them joined again
+/// into the longest letter the face has. Joining the first parts of a composed character
+/// cannot fail: for every character of Unicode that its composed form leaves as it is and
+/// that has parts, each run of its first parts composes, one part at a time (found in the
+/// coverage report of 10 December 2026, release 0.10.0, step 49a3). The letter with two
+/// marks that the faces lack shows the rule at work.
+#[test]
+fn the_first_parts_of_a_composed_character_always_join_again() {
+    use unicode_normalization::UnicodeNormalization;
+    use unicode_normalization::char::{compose, decompose_canonical};
+    let (mut composed, mut longest) = (0, 0);
+    for character in (0..=0x10_FFFF).filter_map(char::from_u32) {
+        if !std::iter::once(character).nfc().eq([character]) {
+            continue;
+        }
+        let mut parts: Vec<char> = Vec::new();
+        decompose_canonical(character, |part| parts.push(part));
+        if parts.len() < 2 {
+            continue;
+        }
+        composed += 1;
+        longest = longest.max(parts.len());
+        let mut joined = parts[0];
+        for &part in &parts[1..parts.len() - 1] {
+            joined = compose(joined, part)
+                .unwrap_or_else(|| panic!("{character:?}: {joined:?} and {part:?} do not join"));
+        }
+        assert_eq!(compose(joined, parts[parts.len() - 1]), Some(character));
+    }
+    // Over twelve thousand such characters, of up to four parts.
+    assert!(composed > 12_000 && longest == 4, "{composed} {longest}");
+    // ǖ, a `u` with a diaeresis and a macron: the sans face has `ü` and the macron.
+    let sans = face(FaceName::Sans);
+    assert_eq!(sans.glyph('\u{1D6}'), None);
+    let shaped = sans.shape("\u{1D6}");
+    assert!(shaped.missing.is_empty());
+    assert_eq!(
+        shaped.glyphs.iter().map(|g| g.glyph).collect::<Vec<u16>>(),
+        [sans.glyph('ü').unwrap(), sans.glyph('\u{304}').unwrap()]
+    );
+}

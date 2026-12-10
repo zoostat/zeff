@@ -201,3 +201,208 @@ proptest! {
         }
     }
 }
+
+// ----- found in the coverage report of 10 December 2026 (release 0.10.0, step 49a3) -----
+
+/// Asked for more bins than the rows count, the binned residuals give each row a bin of its
+/// own: an end that would stand before the first row is left out, and two ends that fall on
+/// one row are one (found in the coverage report of 10 December 2026, release 0.10.0, step
+/// 49a3). `residual_plot` refuses `bins:` above the number of rows before it asks; the rule
+/// itself answers.
+#[test]
+fn more_bins_than_rows_give_each_row_its_own_bin() {
+    // Three rows in five bins. The running count is asked to reach ⌊3k/5⌋ for k = 1 to 4,
+    // which is 0, 1, 1 and 2: no end, the first row twice, and the second row.
+    let (p, r) = ([0.5, 0.2, 0.8], [-0.1, 0.3, 0.4]);
+    let bins = binned(&p, &r, &[1.0; 3], 5);
+    assert_eq!(
+        bins,
+        [
+            Bin {
+                fitted: 0.2,
+                residual: 0.3,
+                two_se: 0.0,
+                n: 1.0
+            },
+            Bin {
+                fitted: 0.5,
+                residual: -0.1,
+                two_se: 0.0,
+                n: 1.0
+            },
+            Bin {
+                fitted: 0.8,
+                residual: 0.4,
+                two_se: 0.0,
+                n: 1.0
+            },
+        ]
+    );
+    // One row in two bins: the one end would stand before the row, and there is one bin.
+    assert_eq!(
+        binned(&[0.4], &[0.6], &[1.0], 2),
+        [Bin {
+            fitted: 0.4,
+            residual: 0.6,
+            two_se: 0.0,
+            n: 1.0
+        }]
+    );
+}
+
+/// What a script prints, its messages aside.
+fn printed(script: &str) -> String {
+    let outcome = zeff_testkit::run(script);
+    assert_eq!(outcome.exit_code, 0, "{script}\n{}", outcome.output.stderr);
+    outcome.output.stdout
+}
+
+/// The plots a script printed, one text for each.
+fn plots(printed: &str) -> Vec<&str> {
+    let starts: Vec<usize> = printed.match_indices("plot · ").map(|(at, _)| at).collect();
+    starts
+        .iter()
+        .enumerate()
+        .map(|(i, &from)| &printed[from..starts.get(i + 1).copied().unwrap_or(printed.len())])
+        .collect()
+}
+
+/// A fit in which one row alone has a standardized residual: two regressors that each mark
+/// one row, no intercept, and a third row both leave out. The two marked rows are fitted
+/// exactly, with a leverage of one; the third has a leverage of nought and the whole of the
+/// residual, 3, which is also the residual standard error on its one degree of freedom, so
+/// its standardized residual is 1. A Q–Q plot of one value is one point, at the middle
+/// quantile, with no line through quartiles and no band, since one value has neither (found
+/// in the coverage report of 10 December 2026, release 0.10.0, step 49a3).
+#[test]
+fn one_standardized_residual_is_one_point_with_no_line_and_no_band() {
+    const FIT: &str = "let d = frame(y = [1.0, 2.0, 3.0], a = [1.0, 0.0, 0.0], b = [0.0, 1.0, 0.0])\nlet m = d.reg(y ~ a + b - 1)\n";
+    let text = printed(&format!(
+        "{FIT}m.residual_plot(kind: qq)\nm.residual_plot(kind: scale_location)\nm.residual_plot()\n"
+    ));
+    let drawn = plots(&text);
+    assert_eq!(drawn.len(), 3, "{text}");
+    // The Q–Q plot: the middle quantile of the normal is 0 and the value is 1; a scale of
+    // one value reaches half a unit to either side of it.
+    let qq = drawn[0];
+    for line in [
+        "plot · standardized against theoretical\n",
+        "  x      quantiles of the standard normal   linear   -0.5 to 0.5   -0.4, -0.2, 0, 0.2, 0.4\n",
+        "  y      standardized residuals             linear   0.5 to 1.5    0.6, 0.8, 1, 1.2, 1.4\n",
+        "      1   points   the frame       1   size 4.5, alpha 1\n",
+    ] {
+        assert!(qq.contains(line), "{line}\n{qq}");
+    }
+    assert!(!qq.contains("ribbon") && !qq.contains("lines"), "{qq}");
+    // The scale–location plot: the same row, at its fitted value, 0, and √|1|.
+    let scale = drawn[1];
+    for line in [
+        "  x      fitted values               linear   -0.5 to 0.5   -0.4, -0.2, 0, 0.2, 0.4\n",
+        "  y      √|standardized residuals|   linear   0.5 to 1.5    0.6, 0.8, 1, 1.2, 1.4\n",
+        "      1   points   the frame       1   size 4.5, alpha 1\n",
+    ] {
+        assert!(scale.contains(line), "{line}\n{scale}");
+    }
+    // The three panels: the row once in each, the line at nought across the first panel,
+    // and neither the line nor the band of the Q–Q panel.
+    let all = drawn[2];
+    for line in [
+        "      1   points   the frame           3   size 4.5, alpha 1\n",
+        "      2   lines    its own frame       2   width 1, 1 line\n",
+        "panels: 3 by panel: residuals against fitted, normal Q–Q, scale–location; each with its own `x` and `y` axes\n",
+    ] {
+        assert!(all.contains(line), "{line}\n{all}");
+    }
+    assert!(!all.contains("ribbon"), "{all}");
+}
+
+/// Under frequency weights a row stands for so many observations, and each is drawn. With
+/// a fixed effect the fit keeps its rows by the levels of the effect and not in the order of
+/// the frame, and the number each row stands for must go with its own row: every kind of
+/// plot is the one of the same model fitted to the rows written out, in what it prints and
+/// in the figure it writes (found in the coverage report of 10 December 2026, release
+/// 0.10.0, step 49a3).
+#[test]
+fn frequency_weights_under_a_fixed_effect_draw_each_row_as_often_as_it_counts() {
+    // Eight rows in two groups, alternately, standing for 19 observations.
+    const FITS: &str = "let d = frame(
+    y = [1.0, 2.0, 4.0, 3.0, 7.0, 5.0, 6.0, 9.0],
+    x = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 9.0],
+    g = [\"b\", \"a\", \"b\", \"a\", \"b\", \"a\", \"b\", \"a\"],
+    w = [2, 1, 2, 4, 3, 4, 1, 2]
+)
+let e = frame(
+    y = [1.0, 1.0, 2.0, 4.0, 4.0, 3.0, 3.0, 3.0, 3.0, 7.0, 7.0, 7.0, 5.0, 5.0, 5.0, 5.0, 6.0, 9.0, 9.0],
+    x = [1.0, 1.0, 2.0, 3.0, 3.0, 4.0, 4.0, 4.0, 4.0, 5.0, 5.0, 5.0, 6.0, 6.0, 6.0, 6.0, 7.0, 9.0, 9.0],
+    g = [\"b\", \"b\", \"a\", \"b\", \"b\", \"a\", \"a\", \"a\", \"a\", \"b\", \"b\", \"b\", \"a\", \"a\", \"a\", \"a\", \"b\", \"a\", \"a\"]
+)
+let weighted = d.reg(y ~ x, fe: g, weights: w, weight_type: frequency)
+let written = e.reg(y ~ x, fe: g)
+";
+    const KINDS: [&str; 5] = [
+        "kind: fitted",
+        "kind: qq",
+        "kind: scale_location",
+        "kind: histogram, bins: 3",
+        "",
+    ];
+    let mut script = FITS.to_string();
+    for kind in KINDS {
+        script.push_str(&format!(
+            "weighted.residual_plot({kind})\nwritten.residual_plot({kind})\n"
+        ));
+    }
+    let text = printed(&script);
+    let drawn = plots(&text);
+    assert_eq!(drawn.len(), 2 * KINDS.len(), "{text}");
+    for (pair, kind) in drawn.chunks(2).zip(KINDS) {
+        assert_eq!(pair[0], pair[1], "{kind}");
+    }
+    // The 19 observations are drawn, and in the three panels each of them three times.
+    assert!(
+        drawn[0].contains("      1   points   the frame      19   size 4.5, alpha 1\n"),
+        "{}",
+        drawn[0]
+    );
+    assert!(
+        drawn[8].contains("      2   points   the frame          57   size 4.5, alpha 1\n"),
+        "{}",
+        drawn[8]
+    );
+    // The histogram counts the observations and not the rows. Its three bins are 1.05443
+    // wide from -2.14033; the residuals of rows 1, 4 and 6 (-0.650, -0.154 and -0.317) lie
+    // in the second, and those rows stand for 2, 4 and 4 observations: a bin of 10, the
+    // highest, which the axis of the counts is drawn to hold.
+    for line in [
+        "      1   histogram   the frame       3   3 bins of 1.05443 from -2.14033\n",
+        "  y      count       linear   -0.5 to 10.5          0, 2, 4, 6, 8, 10\n",
+    ] {
+        assert!(drawn[6].contains(line), "{line}\n{}", drawn[6]);
+    }
+    // The figures, written as SVG: the same file from the weighted fit and from the rows
+    // written out.
+    let (fs, project) = zeff_testkit::project();
+    let mut exports = FITS.to_string();
+    for (i, kind) in ["kind: fitted", "kind: histogram, bins: 3", ""]
+        .iter()
+        .enumerate()
+    {
+        exports.push_str(&format!(
+            "weighted.residual_plot({kind}).export(\"output/weighted_{i}.svg\")\nwritten.residual_plot({kind}).export(\"output/written_{i}.svg\")\n"
+        ));
+    }
+    let outcome = zeff_testkit::run_script(&fs, &project, "scripts/main.zeff", &exports);
+    assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
+    let read = |name: &str| -> Vec<u8> {
+        zeff_testkit::FileSystem::read(&fs, std::path::Path::new(&format!("/t/output/{name}")))
+            .unwrap_or_else(|_| panic!("{name} was not written"))
+    };
+    for i in 0..3 {
+        let weighted = read(&format!("weighted_{i}.svg"));
+        assert!(weighted.starts_with(b"<svg") || weighted.starts_with(b"<?xml"));
+        assert!(
+            weighted == read(&format!("written_{i}.svg")),
+            "figure {i} differs"
+        );
+    }
+}

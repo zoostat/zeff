@@ -672,3 +672,232 @@ fn the_figures_are_written_for_reading_by_eye_when_asked() {
         .unwrap();
     }
 }
+
+/// The items of a drawing that carry `name`.
+fn parts_of<'a>(drawing: &'a Drawing, name: &str) -> Vec<&'a Primitive> {
+    drawing
+        .items
+        .iter()
+        .filter(|item| item.name.as_deref() == Some(name))
+        .map(|item| &item.primitive)
+        .collect()
+}
+
+/// A scene that holds no diagram has no size of type as one, and is not drawn as one: the
+/// drawing says what is wrong (found in the coverage report of 10 December 2026, release
+/// 0.10.0, step 49a3).
+#[test]
+fn a_scene_with_no_diagram_is_not_drawn_as_one() {
+    let mut bare = scene_of(training());
+    bare.graph = None;
+    assert_eq!(diagram::type_size(&bare, Size::OneColumn, &JOURNAL), None);
+    assert_eq!(
+        diagram::draw(&bare, Size::OneColumn, &JOURNAL, false),
+        Err(LayoutError::Undrawn(
+            "this scene holds no diagram".to_string()
+        ))
+    );
+}
+
+/// The label of an edge is written on the middle of its line, a line of text for each line
+/// of the label, on a ground of the page's colour so that the line does not run through the
+/// words (found in the coverage report of 10 December 2026, release 0.10.0, step 49a3). No
+/// causal graph has such a label; the form allows one for the diagrams of later releases.
+#[test]
+fn the_label_of_an_edge_is_written_on_the_middle_of_its_line() {
+    let mut labelled = form(&["x", "y"], &[], &[(0, 1)], &[]);
+    labelled.edges[0].label = vec!["0.42".to_string(), "(0.07)".to_string()];
+    let drawing = drawn(labelled.clone(), Size::OneColumn);
+    sound(&labelled, &drawing);
+    let parts = parts_of(&drawing, "edge:x->y");
+    let Some(Primitive::Path { steps, .. }) = parts.first() else {
+        panic!("the line of the edge is not drawn first");
+    };
+    let [Step::Move(from), Step::Line(to)] = steps[..] else {
+        panic!("not one straight line: {steps:?}");
+    };
+    let words: Vec<(&str, Place, f64)> = parts
+        .iter()
+        .filter_map(|part| match part {
+            Primitive::Text {
+                at, spans, frame, ..
+            } => {
+                // The ground of each line: the colour of the page, and no border.
+                let ground = frame.as_ref().expect("a label of an edge has a ground");
+                assert_eq!(ground.fill.as_deref(), Some(JOURNAL.background));
+                assert!(ground.border.is_none());
+                assert_eq!(ground.padding, 0.2 * spans[0].size);
+                Some((spans[0].text.as_str(), *at, spans[0].size))
+            }
+            _ => None,
+        })
+        .collect();
+    assert_eq!(words.len(), 2);
+    assert_eq!((words[0].0, words[1].0), ("0.42", "(0.07)"));
+    // In the type of the labels of the nodes, one line under the other by the leading.
+    let size = JOURNAL.label_size;
+    assert_eq!((words[0].2, words[1].2), (size, size));
+    assert!(((words[1].1.1 - words[0].1.1) - size * JOURNAL.leading).abs() < 1e-9);
+    // Across, on the middle of the line; down, the two lines about its middle.
+    let middle = ((from.0 + to.0) / 2.0, (from.1 + to.1) / 2.0);
+    assert!((words[0].1.0 - middle.0).abs() < 1e-9 && (words[1].1.0 - middle.0).abs() < 1e-9);
+    assert!(words[0].1.1 < words[1].1.1);
+    let between = (words[0].1.1 + words[1].1.1) / 2.0;
+    assert!((between - middle.1).abs() < size, "{between} {middle:?}");
+    // The page is as large as it was without the label, and nothing is off it (`sound`).
+    assert_eq!((drawing.width, drawing.height), Size::OneColumn.points());
+}
+
+/// A label with a character no font of the figure has is drawn with an empty box in its
+/// place, and the drawing says which characters: one in the singular, several in the plural
+/// (found in the coverage report of 10 December 2026, release 0.10.0, step 49a3).
+#[test]
+fn a_character_no_font_has_is_named_in_the_notes_of_a_diagram() {
+    let mut one = form(&["dose", "response"], &[], &[(0, 1)], &[]);
+    one.nodes[0].label = vec!["dose 中".to_string()];
+    let drawing = drawn(one, Size::OneColumn);
+    assert_eq!(
+        drawing.notes,
+        ["`中` is not in the fonts of the figure and is drawn as an empty box"]
+    );
+    let mut several = form(&["dose", "response"], &[], &[(0, 1)], &[]);
+    several.nodes[0].label = vec!["剂量".to_string()];
+    several.nodes[1].label = vec!["反应, 剂".to_string()];
+    let mut scene = scene_of(several);
+    scene.notes = vec!["a note of the scene".to_string()];
+    let drawing = layout(&scene, Size::OneColumn, &JOURNAL).unwrap();
+    // After the notes of the scene, each character once, in the order met.
+    assert_eq!(
+        drawing.notes,
+        [
+            "a note of the scene",
+            "`剂`, `量`, `反` and `应` are not in the fonts of the figure and are drawn as an empty box"
+        ]
+    );
+    // A diagram all of whose characters the fonts have says nothing.
+    assert!(drawn(training(), Size::OneColumn).notes.is_empty());
+}
+
+/// An edge of no length, which no script can write, is drawn without an arrow head, since a
+/// head has no way to point: an arrow between two nodes the form puts on one place, and a
+/// link from a node to itself. The line is drawn once under its name, and every number of
+/// the drawing is a number (found in the coverage report of 10 December 2026, release
+/// 0.10.0, step 49a3).
+#[test]
+fn an_edge_of_no_length_has_no_arrow_head() {
+    let finite = |drawing: &Drawing| {
+        for item in &drawing.items {
+            for (x, y) in reach(&item.primitive) {
+                assert!(x.is_finite() && y.is_finite(), "{:?}", item.name);
+            }
+        }
+    };
+    let heads = |drawing: &Drawing, name: &str| -> usize {
+        parts_of(drawing, name)
+            .iter()
+            .filter(|part| matches!(part, Primitive::Polygon { .. }))
+            .count()
+    };
+    let lines = |drawing: &Drawing, name: &str| -> Vec<Vec<Step>> {
+        parts_of(drawing, name)
+            .iter()
+            .filter_map(|part| match part {
+                Primitive::Path { steps, .. } => Some(steps.clone()),
+                _ => None,
+            })
+            .collect()
+    };
+    // Two nodes on one place, with an arrow from the one to the other and a third node it
+    // points on to: the first arrow starts where it ends and has no head; the second has
+    // its one.
+    let mut together = form(&["x", "y", "z"], &[], &[(0, 1), (1, 2)], &[]);
+    together.placing.at = Some(vec![(0.0, 0.0), (0.0, 0.0), (1.0, 0.0)]);
+    let drawing = drawn(together, Size::OneColumn);
+    finite(&drawing);
+    let first = lines(&drawing, "edge:x->y");
+    assert_eq!(first.len(), 1);
+    let [Step::Move(from), Step::Line(to)] = first[0][..] else {
+        panic!("{:?}", first[0]);
+    };
+    assert_eq!(from, to);
+    assert_eq!(heads(&drawing, "edge:x->y"), 0);
+    assert_eq!(heads(&drawing, "edge:y->z"), 1);
+    // A link from a node to itself: a move to the middle of the node, nothing drawn from
+    // it, and no head; the arrow of the diagram keeps its one.
+    let mut own = form(&["x", "y"], &[], &[(0, 1)], &[(0, 0, EdgeKind::Link)]);
+    for placed_by_hand in [false, true] {
+        if placed_by_hand {
+            own.placing.at = Some(vec![(0.0, 0.0), (0.0, 1.0)]);
+        }
+        let drawing = drawn(own.clone(), Size::OneColumn);
+        finite(&drawing);
+        let name = own.edge_name(1);
+        let line = lines(&drawing, &name);
+        assert_eq!(line.len(), 1, "{name}");
+        assert!(matches!(line[0][..], [Step::Move(_)]), "{:?}", line[0]);
+        assert_eq!(heads(&drawing, &name), 0);
+        assert_eq!(heads(&drawing, "edge:x->y"), 1);
+    }
+}
+
+/// A plot of a causal graph takes no mark and no scale of colour, size or shape: each such
+/// method is refused under the name the script wrote, with the methods a diagram does take
+/// (found in the coverage report of 10 December 2026, release 0.10.0, step 49a3). `labels`
+/// and `theme` are taken.
+#[test]
+fn every_mark_and_the_scale_are_refused_on_a_diagram() {
+    const GRAPH: &str = "let g = dag { x -> y }\n";
+    for (method, call) in [
+        ("points", "points()"),
+        ("lines", "lines()"),
+        ("step", "step()"),
+        ("area", "area()"),
+        ("ribbon", "ribbon(low: x, high: y)"),
+        ("hline", "hline(at: 0)"),
+        ("vline", "vline(at: 0)"),
+        ("rug", "rug()"),
+        ("bars", "bars()"),
+        ("histogram", "histogram()"),
+        ("density", "density()"),
+        ("boxplot", "boxplot()"),
+        ("errorbars", "errorbars(low: x, high: y)"),
+        ("tile", "tile()"),
+        ("text", "text()"),
+        ("annotate", "annotate(\"here\", x: 1, y: 1)"),
+        ("scale", "scale(color: viridis)"),
+    ] {
+        let outcome = zeff_testkit::run(&format!("{GRAPH}g.plot().{call}\n"));
+        let said = &outcome.output.stderr;
+        assert_eq!(outcome.exit_code, 1, "{call}\n{said}");
+        assert_eq!(outcome.output.stdout, "", "{call}");
+        assert!(
+            said.starts_with(&format!(
+                "error[Z0401]: `{method}` has no meaning for a diagram\n"
+            )),
+            "{call}\n{said}"
+        );
+        // The name of the method is what is marked, on the second line of the script.
+        assert!(
+            said.contains(&format!(
+                "\n2 | g.plot().{call}\n  |          {} the plot draws a causal graph\n",
+                "^".repeat(method.len())
+            )),
+            "{call}\n{said}"
+        );
+        assert!(
+            said.contains("= help: a diagram has no marks, scales, axes or panels; it takes `labels`, `theme` and `export`, and its nodes are placed by the options of the `plot` that made it: `layout:`, `at:`, `direction:`, `same_rank:` and `spacing:`"),
+            "{call}\n{said}"
+        );
+    }
+    // What a diagram does take, after a refusal would have stopped the script.
+    let outcome = zeff_testkit::run(&format!(
+        "{GRAPH}g.plot().labels(title: \"What is assumed\").theme(minimal)\n"
+    ));
+    assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
+    assert!(
+        outcome
+            .output
+            .stdout
+            .starts_with("plot · causal graph · 2 nodes, 1 edge\n")
+    );
+}

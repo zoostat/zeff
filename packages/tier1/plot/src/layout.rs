@@ -2424,6 +2424,20 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
     let (room_left, room_top) = (left + moved_across, top + moved_down);
     let (left, top) = (room_left, room_top + head_room + strip_room);
     let (shift_across, shift_down) = (moved_across, moved_down);
+    // Where a title of the vertical axis that is set across starts: over the grid of the
+    // panels, at its left. It was broken for the width of the page, so where the grid stands
+    // in the middle of its room (fixed or polar coordinates) a long line would run past the
+    // right margin from there: it then starts as far to the left as lets its longest line
+    // end at that margin.
+    let across_from = {
+        let widest = y_title
+            .iter()
+            .map(|words| set.width(words, theme.title_face, theme.title_size))
+            .fold(0.0_f64, f64::max);
+        (theme.margin + shift_across)
+            .min(width - theme.margin - widest)
+            .max(theme.margin)
+    };
     // The circle is in the middle of its panel.
     let rim_gap = theme.tick_length + theme.label_gap;
     let (rim, radius): (&[RimLabel], f64) = match &round {
@@ -3010,16 +3024,6 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
                                     opacity: ringed.map_or(1.0, |marks| marks.beyond.1),
                                 },
                             ));
-                            if let Some(round) = ringed.and_then(|marks| {
-                                ring(
-                                    at,
-                                    shape::DEFAULT,
-                                    across_mark,
-                                    line(marks.edge, marks.beyond.2),
-                                )
-                            }) {
-                                drawn.push(named(&name, round));
-                            }
                         }
                     }
                 }
@@ -3268,20 +3272,41 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
                             opacity: layer.alpha,
                         },
                     ));
-                    // A point of a cloud has a thin ring in the ground round it, under a
-                    // theme that has a way with marks: each keeps its edge in a crowd.
-                    if let Some(round) = theme
-                        .marks
-                        .filter(|_| layer.mark == Mark::Points)
-                        .and_then(|marks| {
-                            ring(at, outline, across_mark, line(theme.background, marks.ring))
-                        })
-                    {
-                        drawn.push(named(&name, round));
-                    }
                 }
                 // The layer on the page: turned where the coordinates are flipped.
                 let mut drawn = turn(drawn);
+                // Under a theme that has a way with marks, a point of a cloud has a thin
+                // ring in the ground round it, so that each keeps its edge in a crowd, and a
+                // value beyond the whiskers a ring, faintly filled, so that several at one
+                // place are seen as several. A ring is drawn where its point stands on the
+                // page, after the turn: a point keeps its shape upright where the
+                // coordinates are flipped or polar, and its ring goes with it.
+                let round = theme.marks.and_then(|marks| match layer.mark {
+                    Mark::Points => Some(line(theme.background, marks.ring)),
+                    Mark::Box(_) if layer.fill == Paint::Theme => {
+                        Some(line(marks.edge, marks.beyond.2))
+                    }
+                    _ => None,
+                });
+                if let Some(stroke) = round {
+                    drawn = drawn
+                        .into_iter()
+                        .flat_map(|item| {
+                            let round = match &item.primitive {
+                                Primitive::Point {
+                                    at, shape, size, ..
+                                } => {
+                                    ring(*at, shape, *size, stroke.clone()).map(|primitive| Item {
+                                        name: item.name.clone(),
+                                        primitive,
+                                    })
+                                }
+                                _ => None,
+                            };
+                            std::iter::once(item).chain(round)
+                        })
+                        .collect();
+                }
                 drawn.extend(upright);
                 // A layer flagged to be drawn in dots (open decision #118, F4): the panel as it
                 // stands with this layer on it, the page, the gridlines and the layers under it,
@@ -3509,7 +3534,7 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
                     items.push(named(
                         &up,
                         title_text(
-                            (theme.margin + shift_across, y),
+                            (across_from, y),
                             Anchor::Start,
                             0.0,
                             words,
@@ -3653,7 +3678,7 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
                     items.push(named(
                         &up,
                         title_text(
-                            (theme.margin + shift_across, y),
+                            (across_from, y),
                             Anchor::Start,
                             0.0,
                             words,

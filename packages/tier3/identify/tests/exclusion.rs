@@ -409,6 +409,80 @@ fn the_boundaries_are_refused_with_their_reasons() {
     }
 }
 
+/// Three forms no test had asked for (found in the coverage report of 10 December 2026,
+/// release 0.10.0, step 49a3): a fit whose other regressors are not in the graph, a fit with
+/// two instruments asked about a variable that is neither, and a path that the selection of
+/// the data opens.
+#[test]
+fn regressors_outside_the_graph_two_instruments_and_a_path_opened_by_selection() {
+    let edge = zeff_validation::check("exclusion_check", "r/partial.json", "edge cases");
+    let valid = "dag {\n    [offer, distance] -> training -> productivity\n    ability -> [training, productivity]\n    latent ability\n}";
+    let two =
+        "ivreg(productivity ~ training + age + tenure, instruments: training ~ offer + distance)";
+    // The fit holds `age` and `tenure` fixed and the graph has neither: the line under the
+    // table says so, and does not say that the fit has no other regressor.
+    let (stdout, stderr) = checked(valid, two, "offer");
+    assert_eq!(stderr, "");
+    assert!(
+        stdout.ends_with(
+            "no regressor is held fixed: the graph has none of the fit's\nnot in the graph, so the check says nothing of them: age and tenure\n"
+        ),
+        "{stdout}"
+    );
+    edge.edge(
+        "a fit with two regressors beside the instrumented, neither in the graph",
+        "the check holds nothing fixed and says the graph has none of the fit's regressors",
+    );
+    // A variable that is no instrument of a fit with two: the help names both.
+    let script = format!(
+        "let g = {valid}\nlet m = dataset(staff).{two}\nm.exclusion_check(g, instrument: age)\n"
+    );
+    let (exit, _, stderr) = go(&script);
+    assert_eq!(exit, 1, "{stderr}");
+    assert!(
+        stderr.contains("error[Z0401]: `age` is not an instrument of the fit")
+            && stderr.contains("the instruments of the fit are: offer, distance"),
+        "{stderr}"
+    );
+    edge.edge(
+        "m.exclusion_check(g, instrument: age), a fit with two instruments",
+        "refused, Z0401: `age` is not an instrument of the fit, and the help names both",
+    );
+    // The data are selected on a common effect of the instrument and a cause of the outcome.
+    let (stdout, stderr) = checked(
+        "dag {\n    offer -> training -> productivity\n    [offer, age] -> tenure\n    age -> productivity\n    ability -> [training, productivity]\n    latent ability\n    selected tenure\n}",
+        BY_OFFER,
+        "offer",
+    );
+    assert!(
+        stdout.contains("offer does not satisfy the exclusion restriction in the graph")
+            && stdout.contains(
+                "  reaches productivity through training alone   no: offer → tenure ← age → productivity"
+            ),
+        "{stdout}"
+    );
+    assert!(
+        stderr.contains("warning[W0512]: offer does not satisfy the exclusion restriction: the path offer → tenure ← age → productivity joins it to productivity without passing through training")
+            && stderr.contains("the selection of the data on tenure opens the path; a regressor that stands on it, and is no common effect, would close it"),
+        "{stderr}"
+    );
+    edge.edge(
+        "the data selected on a common effect of the instrument and a cause of the outcome",
+        "the restriction fails with W0512, and the help says the selection opens the path",
+    );
+    // With that cause held fixed the path is closed again.
+    let (stdout, stderr) = checked(
+        "dag {\n    offer -> training -> productivity\n    [offer, age] -> tenure\n    age -> productivity\n    ability -> [training, productivity]\n    latent ability\n    selected tenure\n}",
+        "ivreg(productivity ~ training + age, instruments: training ~ offer)",
+        "offer",
+    );
+    assert_eq!(stderr, "");
+    assert!(
+        stdout.contains("offer satisfies the exclusion restriction in the graph"),
+        "{stdout}"
+    );
+}
+
 #[test]
 fn every_form_and_every_message() {
     let (exit, stdout, stderr) = go(

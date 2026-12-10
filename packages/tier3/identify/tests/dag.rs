@@ -139,6 +139,18 @@ fn a_graph_is_a_value_like_any_other() {
 /// here and entered in the validation record as an edge case (the record has no reference
 /// file of this function's own, and names the one of the package); the messages in full are
 /// held by the snapshot below.
+/// A graph is printed by `print` as it is shown, and a function may take one (found in the
+/// coverage report of 10 December 2026, release 0.10.0, step 49a4).
+#[test]
+fn a_graph_is_printed_and_passed_to_a_function() {
+    assert_eq!(
+        printed(
+            "/// How many adjustment sets a graph has for the effect of x on y.\nfn sets(g: Dag) -> Int {\n    len(g.adjustment_sets(exposure: x, outcome: y, type: all))\n}\nlet g = dag {\n    z -> x -> y\n    z -> y\n    u <-> x\n    `gross sales`\n    selected `gross sales`\n}\nprint(sets(g))\nprint(g)\nprint(dag { })\n"
+        ),
+        "2\ndag {\n    z -> x\n    x -> y\n    z -> y\n    u <-> x\n    selected `gross sales`\n}\ndag { }\n"
+    );
+}
+
 #[test]
 fn the_boundaries_are_refused_with_their_reasons() {
     let edge = zeff_validation::check("dag", "r/partial.json", "edge cases");

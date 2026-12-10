@@ -1429,3 +1429,44 @@ fn the_shorthands_on_a_second_frame_and_what_they_refuse() {
         "a box of no height at the value, with nothing beyond it and no note",
     );
 }
+
+/// A row whose `y` is infinite is in neither the points nor the fit of `scatter(fit:
+/// linear)`: it is left out and counted once, and the line is the least-squares line of the
+/// rows that remain (found in the coverage report of 10 December 2026, release 0.10.0, step
+/// 49a3).
+#[test]
+fn an_infinite_value_is_left_out_of_the_fitted_line_and_counted() {
+    let frame = common::frame(
+        "d",
+        vec![
+            ("x", numbers(&[1.0, 2.0, 3.0, 4.0, 5.0, 6.0])),
+            ("y", numbers(&[1.0, 3.0, 2.0, f64::INFINITY, 4.0, 6.0])),
+        ],
+    );
+    let gave = fitted(&frame, None, None);
+    assert_eq!(gave.1, ["1 row with an infinite value in y dropped"]);
+    let drawn = scene_of(&gave);
+    let layers = &drawn.panels[0].layers;
+    // The five rows that remain, as points.
+    assert_eq!(layers[1].x, [1.0, 2.0, 3.0, 5.0, 6.0]);
+    assert_eq!(layers[1].y, [1.0, 3.0, 2.0, 4.0, 6.0]);
+    // Their line, by hand: the means are 3.4 and 3.2, the sum of the squares of x about
+    // its mean is 17.2 and that of the products 14.6, so the slope is 14.6 / 17.2 and the
+    // intercept 3.2 less 3.4 times it. It runs from the least x to the greatest, at 80
+    // places, under a band of as many.
+    let slope = 14.6 / 17.2;
+    let intercept = 3.2 - 3.4 * slope;
+    let line = &layers[2];
+    assert_eq!((line.x.len(), layers[0].x.len()), (80, 80));
+    assert_eq!((line.x[0], line.x[79]), (1.0, 6.0));
+    for (x, y) in line.x.iter().zip(&line.y) {
+        assert!((y - (intercept + slope * x)).abs() < 1e-12, "{x} {y}");
+    }
+    assert!(
+        layers[0]
+            .low
+            .iter()
+            .chain(&layers[0].y)
+            .all(|v| v.is_finite())
+    );
+}

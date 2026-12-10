@@ -537,6 +537,11 @@ fn the_boundaries_are_refused_with_their_reasons() {
             "`exposure:` of `check` is `training`, which is one the data are selected on",
         ),
         (
+            "dataset(staff).reg(productivity ~ training + productivity).check(dag { training -> productivity }, exposure: productivity)",
+            "Z0401",
+            "`productivity` is the outcome of the fit as well as a regressor of it",
+        ),
+        (
             "dataset(staff).check(dag { training -> productivity }, exposure: training)",
             "Z0401",
             "`check` cannot be called on a Frame",
@@ -548,6 +553,43 @@ fn the_boundaries_are_refused_with_their_reasons() {
         assert!(stderr.contains(phrase), "{script}\n{stderr}");
         edge.edge(script, &format!("refused, {code}: {phrase}"));
     }
+}
+
+/// Two forms no test had asked for (found in the coverage report of 10 December 2026, release
+/// 0.10.0, step 49a3): two latent variables that the fit holds, named together, and a
+/// regressor on which the data are selected.
+#[test]
+fn two_latent_regressors_are_named_together_and_a_selected_one_is_said() {
+    let edge = zeff_validation::check("check", "r/partial.json", "edge cases");
+    let script = "let s = dataset(staff).add(u1 = age, u2 = tenure)\nlet g = dag {\n    u1 -> [training, productivity]\n    u2 -> [training, productivity]\n    training -> productivity\n    latent u1\n    latent u2\n}\ns.reg(productivity ~ training + u1 + u2).check(g, exposure: training)\n";
+    let (exit, stdout, stderr) = go(script);
+    assert_eq!(exit, 0, "{stderr}");
+    assert!(
+        stdout.contains("the regressors are a sufficient adjustment set"),
+        "{stdout}"
+    );
+    assert!(
+        stderr.contains("note: u1 and u2 are declared latent in the graph, but the fit holds them: the check takes them as observed"),
+        "{stderr}"
+    );
+    edge.edge(
+        "two regressors that the graph declares latent",
+        "one note names both: the check takes them as observed",
+    );
+    let (stdout, stderr) = checked(
+        "dag {\n    training -> productivity\n    age -> productivity\n    selected age\n}",
+        "reg(productivity ~ training + age)",
+        "training",
+    );
+    assert!(
+        stdout.contains("  age         the data are selected on it"),
+        "{stdout}"
+    );
+    assert!(!stderr.contains("warning"), "{stderr}");
+    edge.edge(
+        "a regressor on which the data are selected, on no path of the effect",
+        "its row says the data are selected on it, and nothing is warned of",
+    );
 }
 
 #[test]

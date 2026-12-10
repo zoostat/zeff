@@ -61,3 +61,48 @@ fn a_method_on_a_field_of_a_record_is_chosen_by_the_fields_type() {
         "{err}"
     );
 }
+
+/// A dot on a frame that is not a binding of its own, here an item of a list: the checker
+/// knows it for a frame and not which, so the help says how a variable is read and how a
+/// method is called (found in the coverage report of 10 December 2026, release 0.10.0, step
+/// 49a4).
+#[test]
+fn a_dot_on_a_frame_taken_from_a_list_says_how_a_variable_and_a_method_are_written() {
+    let (exit, _, stderr) = said("let d = [dataset(wages)]\nd[1].wage\n");
+    assert_eq!(exit, 1, "{stderr}");
+    assert!(
+        stderr.contains("error[Z0213]: `.wage` reads a record field, but this is a Frame"),
+        "{stderr}"
+    );
+    assert!(
+        stderr.contains("a variable is named inside a function of its frame, as in `.mean(wage)`")
+            && stderr.contains("a method call has parentheses: `.wage()`"),
+        "{stderr}"
+    );
+}
+
+/// A field of a record inside a record is read inside a frame's method as a value of the
+/// script, not as a variable of the frame: of the wages 1, 4, 6 and 9, those above 2 + 3 have
+/// the mean 7.5 (found in the coverage report of 10 December 2026, release 0.10.0, step
+/// 49a4).
+#[test]
+fn a_field_of_a_record_inside_a_record_is_read_inside_a_frames_method() {
+    let (exit, stdout, stderr) = said(
+        "let r = {inner: {e: 2.0}, d: 3.0}\nlet f = frame(wage = [1.0, 4.0, 6.0, 9.0])\nprint(f.where(wage > r.inner.e + r.d).mean(wage))\n",
+    );
+    assert_eq!(exit, 0, "{stderr}");
+    assert_eq!(stdout, "7.5\n");
+}
+
+/// Empty braces straight after the parameters of a function written where it is used are
+/// read as a record meant for its body, and the message says where a record goes (found in
+/// the coverage report of 10 December 2026, release 0.10.0, step 49a4).
+#[test]
+fn empty_braces_as_the_body_of_a_function_written_where_it_is_used_are_refused() {
+    let (exit, _, stderr) = said("let f = fn(t) {}\n");
+    assert_eq!(exit, 1, "{stderr}");
+    assert!(
+        stderr.contains("error[Z0301]: a record as the body of a function written where it is used goes in parentheses"),
+        "{stderr}"
+    );
+}

@@ -339,3 +339,71 @@ fn the_index_and_a_page_are_given_as_json() {
         }
     }
 }
+
+/// What the build prints of each fault of a method's page or of the list of topics (found in
+/// the coverage report of 10 December 2026, release 0.10.0, step 49a4: the faults were
+/// caught, and their sentences never read).
+#[test]
+fn each_fault_of_a_method_is_said_in_a_sentence() {
+    let slug = || "a-method".to_string();
+    for (fault, said) in [
+        (
+            MethodError::TopicLine("regression".to_string()),
+            "methods/topics.txt: `regression` is not a folder, a bar and a name",
+        ),
+        (
+            MethodError::UnknownTopic {
+                topic: "elsewhere".to_string(),
+                slug: slug(),
+            },
+            "the method `a-method` is in the folder `elsewhere`, which methods/topics.txt does not list",
+        ),
+        (
+            MethodError::EmptyTopic("regression".to_string()),
+            "the topic `regression` of methods/topics.txt has no page",
+        ),
+        (
+            MethodError::Malformed {
+                slug: slug(),
+                problem: "the part `## Example` is missing".to_string(),
+            },
+            "the page of the method `a-method` is malformed: the part `## Example` is missing",
+        ),
+        (
+            MethodError::Twice("A method".to_string()),
+            "two methods are called `A method`",
+        ),
+        (
+            MethodError::NoSuchFunction {
+                slug: slug(),
+                function: "no_such_function".to_string(),
+            },
+            "the method `a-method` uses `no_such_function`, which is no function of the engine",
+        ),
+        (
+            MethodError::WhichFunction {
+                slug: slug(),
+                function: "append".to_string(),
+                forms: vec!["of a list".to_string(), "of a frame".to_string()],
+            },
+            "`a-method` names `append`, a name 2 functions share: write `append of a list` or `append of a frame`",
+        ),
+        (
+            MethodError::NoSuchOption {
+                slug: slug(),
+                function: "reg".to_string(),
+                option: "sturdy".to_string(),
+            },
+            "the method `a-method` uses `sturdy:` of `reg`, which has no such option",
+        ),
+        (
+            MethodError::NoSuchMethod {
+                slug: slug(),
+                named: "Another method".to_string(),
+            },
+            "the method `a-method` names `Another method` under See also, which is no method",
+        ),
+    ] {
+        assert_eq!(fault.to_string(), said);
+    }
+}

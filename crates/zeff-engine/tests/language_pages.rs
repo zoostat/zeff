@@ -284,3 +284,56 @@ fn the_list_and_a_page_are_given_as_json() {
         );
     }
 }
+
+/// What the build prints of each fault of a page: the page, what is wrong and, where a name
+/// is shared, what to write (found in the coverage report of 10 December 2026, release
+/// 0.10.0, step 49a4: the faults were caught, and their sentences never read).
+#[test]
+fn each_fault_of_a_page_is_said_in_a_sentence() {
+    let slug = || "a-part".to_string();
+    for (fault, said) in [
+        (
+            LanguageError::OrderLine("a-part".to_string()),
+            "language_pages/order.txt: `a-part` is not a file name, a bar and a name",
+        ),
+        (
+            LanguageError::Unlisted(slug()),
+            "the page of the language `a-part` is not both a file and a line of language_pages/order.txt",
+        ),
+        (
+            LanguageError::Malformed {
+                slug: slug(),
+                problem: problem(&GOOD.replace("## Example\n> 1 + 1\n2\n\n", "")),
+            },
+            "the page of the language `a-part` is malformed: the part `## Example` is missing",
+        ),
+        (
+            LanguageError::Twice("A part".to_string()),
+            "two pages of the language are called, or found by, `A part`",
+        ),
+        (
+            LanguageError::NoSuchFunction {
+                slug: slug(),
+                function: "no_such_function".to_string(),
+            },
+            "the page of the language `a-part` names `no_such_function`, which is no function of this engine",
+        ),
+        (
+            LanguageError::WhichFunction {
+                slug: slug(),
+                function: "append".to_string(),
+                forms: vec!["of a list".to_string(), "of a frame".to_string()],
+            },
+            "the page of the language `a-part` names `append`, a name 2 functions share: write `append of a list` or `append of a frame`",
+        ),
+        (
+            LanguageError::WordTaken {
+                slug: slug(),
+                word: "reg".to_string(),
+            },
+            "the page of the language `a-part` claims the word `reg`, which `zeff help reg` already answers",
+        ),
+    ] {
+        assert_eq!(fault.to_string(), said);
+    }
+}

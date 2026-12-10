@@ -253,6 +253,22 @@ fn the_boundaries_say_their_code_and_their_reason() {
             "Z0401",
             "`report` sets regressions side by side, but the second fit is a TestResult",
         ),
+        // The place of what is not a fit, in each of the forms a place is said in.
+        (
+            "report([m1.test(educ == 0), m1])",
+            "Z0401",
+            "`report` sets regressions side by side, but the first fit is a TestResult",
+        ),
+        (
+            "report([m1, m1, m1.test(educ == 0)])",
+            "Z0401",
+            "`report` sets regressions side by side, but the third fit is a TestResult",
+        ),
+        (
+            "report([m1, m1, m1, m1.test(educ == 0)])",
+            "Z0401",
+            "`report` sets regressions side by side, but the 4th fit is a TestResult",
+        ),
         (
             "report([m1], stats: [n])",
             "Z0402",
@@ -352,6 +368,25 @@ fn a_column_that_cannot_be_read_against_the_one_before_says_so() {
             "the table as printed, with the lines for other rows of one frame",
             1,
         );
+}
+
+/// One row that goes for another reason than an `NA`, here the one row alone in its level of
+/// a fixed effect, is said in the singular (found in the coverage report of 10 December 2026,
+/// release 0.10.0, step 49a3).
+#[test]
+fn one_row_that_a_fixed_effect_takes_out_is_said_in_the_singular() {
+    let out = printed(
+        "let d = frame(y = [1.0, 2.1, 2.9, 4.2, 5.1, 5.8, 7.4, 8.1], x = [2.0, 1.0, 4.0, 5.0, 7.0, 6.0, 9.0, 8.5], f = [\"a\", \"a\", \"a\", \"b\", \"b\", \"b\", \"b\", \"c\"])\nreport([d.reg(y ~ x), d.reg(y ~ x, fe: f)])\n",
+        &[],
+    );
+    assert!(
+        out.contains("(2) note: 7 rows, against 8 in (1): 1 row of (1) is not in (2)\n"),
+        "{out}"
+    );
+    zeff_validation::check("report", zeff_validation::STORED, "edge cases").edge(
+        "a fit beside the same with a fixed effect that leaves one row alone in its level",
+        "the line under the table: 7 rows, against 8 in (1): 1 row of (1) is not in (2)",
+    );
 }
 
 #[test]

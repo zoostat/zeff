@@ -537,6 +537,112 @@ fn the_boundaries_are_refused_or_said_to_be_untested() {
     );
 }
 
+/// Twelve rows with a category of two levels, one of a single level, a text, a date, and two
+/// variables that are exact functions of `a`: the kinds of variable a frame may hold that the
+/// frames above do not.
+const KINDS: &str = "let f = frame(\n    a = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],\n    b = [2, 1, 4, 3, 7, 5, 6, 9, 8, 12, 10, 11],\n    c = [5, 3, 6, 1, 2, 8, 4, 9, 7, 3, 6, 5],\n    s = [\"no\", \"yes\", \"no\", \"no\", \"yes\", \"yes\", \"no\", \"yes\", \"yes\", \"no\", \"yes\", \"no\"],\n    one = [\"k\", \"k\", \"k\", \"k\", \"k\", \"k\", \"k\", \"k\", \"k\", \"k\", \"k\", \"k\"],\n    d = [date(\"2026-01-01\"), date(\"2026-01-02\"), date(\"2026-01-03\"), date(\"2026-01-04\"), date(\"2026-01-05\"), date(\"2026-01-06\"), date(\"2026-01-07\"), date(\"2026-01-08\"), date(\"2026-01-09\"), date(\"2026-01-10\"), date(\"2026-01-11\"), date(\"2026-01-12\")],\n).add(g = to(s, Category), k = to(one, Category), z = 0 - a, twice = 2 * a, s01 = to(s == \"yes\", Int))\n";
+
+/// The kinds of variable no test had put into a tested statement (found in the coverage
+/// report of 10 December 2026, release 0.10.0, step 49a3).
+#[test]
+fn a_category_of_two_levels_is_its_0_and_1_and_other_kinds_are_said() {
+    let edge = zeff_validation::check(FUNCTION, REFERENCE, "edge cases");
+    let tested = |graph: &str, data: &str| {
+        printed(&format!(
+            "{KINDS}{graph}.implied_independencies(data: {data})\n"
+        ))
+    };
+    // A category of two levels is tested as 0 and 1, its second level the 1: as one of the
+    // pair, and as the variable given. The figures are those of the same variable written as
+    // numbers, which are R's (cor.test of c and the 0/1: 0.394, [-0.232, 0.789], p 0.205; the
+    // residuals of a and of c on the 0/1: 0.259, [-0.404, 0.743], p 0.442).
+    let as_category = tested("dag {\n    a -> g\n    c\n}", "f");
+    let as_numbers = tested("dag {\n    a -> s01\n    c\n}", "f");
+    assert_eq!(as_category, as_numbers.replace("s01", "g  "));
+    assert!(
+        as_category.contains(
+            "  c          g                        0.394   [-0.232, 0.789]   0.205      0.410   12"
+        ),
+        "{as_category}"
+    );
+    let given_category = tested("dag { g -> [a, c] }", "f");
+    let given_numbers = tested("dag { s01 -> [a, c] }", "f");
+    assert_eq!(given_category, given_numbers.replace("s01", "g  "));
+    assert!(
+        given_category.contains(
+            "  a          c                g       0.259   [-0.404, 0.743]   0.442      0.442   12"
+        ),
+        "{given_category}"
+    );
+    edge.edge(
+        "a category of two levels, as one of the pair and as the variable given",
+        "tested as 0 and 1: the same lines as the variable written as numbers",
+    );
+    // A category of one level holds nothing fixed: the statement is tested as if nothing
+    // were given, on every row that has the category.
+    let alone = tested("dag {\n    a\n    c\n}", "f");
+    let given_one = tested("dag { k -> [a, c] }", "f");
+    let figures = |out: &str| {
+        out.lines()
+            .find(|line| line.starts_with("  a          c"))
+            .map(|line| line[34..].trim().to_string())
+            .unwrap()
+    };
+    assert_eq!(figures(&alone), figures(&given_one), "{given_one}");
+    edge.edge(
+        "a category of one level given",
+        "tested with the figures of the statement with nothing given",
+    );
+    for (graph, data, phrase, case, outcome) in [
+        (
+            "dag {\n    a -> d\n    c\n}",
+            "f",
+            "not tested: c and d: d is a date, and a correlation is of numbers",
+            "a statement of a date",
+            "printed as not tested: a correlation is of numbers",
+        ),
+        (
+            "dag {\n    a -> s\n    c\n}",
+            "f",
+            "not tested: c and s: s is text, and a correlation is of numbers",
+            "a statement of a text",
+            "printed as not tested: a correlation is of numbers",
+        ),
+        (
+            "dag { d -> [a, c] }",
+            "f",
+            "not tested: a and c given d: d is a date: make it a category to hold it fixed",
+            "a date given",
+            "printed as not tested: make it a category to hold it fixed",
+        ),
+        (
+            "dag { a -> [twice, c] }",
+            "f",
+            "not tested: c and twice given a: a determines twice in these rows, so nothing of it is left to test",
+            "one variable given that determines one of the pair",
+            "printed as not tested: nothing of it is left to test",
+        ),
+        (
+            "dag {\n    b\n    c\n}",
+            "f.where(a == 1)",
+            "not tested: b and c: 1 row with every variable is too few",
+            "one row with every variable",
+            "printed as not tested: 1 row is too few",
+        ),
+        (
+            "dag {\n    z\n    a\n}",
+            "f",
+            "  a          z                        -1.000   [-1.000, -1.000]   <0.001     <0.001   12",
+            "two variables of which one is the other with its sign changed",
+            "r = -1.000 with the interval [-1.000, -1.000] and p < 0.001",
+        ),
+    ] {
+        let out = tested(graph, data);
+        assert!(out.contains(phrase), "{out}");
+        edge.edge(case, outcome);
+    }
+}
+
 #[test]
 fn every_form_and_every_message() {
     let (exit, stdout, stderr) = go(&format!(

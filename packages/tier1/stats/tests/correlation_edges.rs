@@ -86,3 +86,42 @@ fn a_p_value_below_a_thousandth_is_printed_as_such() {
     );
     assert!(small.contains("  x            <0.001\n"), "{small}");
 }
+
+/// Pearson's r of a variable that holds an infinite value is refused, the row named; the rank
+/// correlations read the order of the values alone and take it: with `Inf` the largest of
+/// `x`, the ranks are 1, 2, 4, 3 against 2, 1, 3, 4, and rho is 0.6, as R's
+/// `cor(c(1, 2, Inf, 4), c(2, 1, 3, 5), method = "spearman")` gives (found in the coverage
+/// report of 10 December 2026, release 0.10.0, step 49a3).
+#[test]
+fn pearson_refuses_an_infinite_value_and_the_rank_correlations_take_it() {
+    let frame = "frame(x = [1.0, 2, 1 / 0, 4], y = [2.0, 1, 3, 5])";
+    let outcome = run(&format!("{frame}.correlation([x, y])\n"));
+    assert_eq!(outcome.exit_code, 1);
+    assert!(
+        outcome
+            .output
+            .stderr
+            .contains("error[Z0223]: `x` holds an infinite value in row 3"),
+        "{}",
+        outcome.output.stderr
+    );
+    // Of more than ten such rows the first ten are named and the rest counted.
+    let outcome = run(
+        "frame(x = [1.0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], y = [2.0, 1, 3, 5, 4, 6, 8, 7, 9, 11, 10, 13, 12]).add(v = case { x > 1 => 1 / 0, _ => x }).correlation([v, y])\n",
+    );
+    assert_eq!(outcome.exit_code, 1);
+    assert!(
+        outcome.output.stderr.contains(
+            "error[Z0223]: `v` holds an infinite value in rows 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 and 2 more"
+        ),
+        "{}",
+        outcome.output.stderr
+    );
+    let outcome = run(&format!("{frame}.correlation([x, y], method: spearman)\n"));
+    assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
+    assert!(
+        outcome.output.stdout.contains("  x   1.000   0.600\n"),
+        "{}",
+        outcome.output.stdout
+    );
+}

@@ -405,6 +405,40 @@ fn the_edge_cases() {
     );
 }
 
+/// Two refusals no test had asked for (found in the coverage report of 10 December 2026,
+/// release 0.10.0, step 49a3): weights that leave no pair to count, and a variable of more
+/// than six values, of which the message names six and counts the rest.
+#[test]
+fn no_pair_to_count_and_a_variable_of_many_values_are_refused() {
+    let edge = zeff_validation::check("mcnemar_test", REFERENCE, "edge cases");
+    let script = format!(
+        "{}t.mcnemar_test(a, b, weights: k, weight_type: frequency)\n",
+        counted([0, 0, 0, 0])
+    );
+    let (exit, _, stderr) = go(&script);
+    assert_eq!(exit, 1, "{stderr}");
+    assert!(
+        stderr.contains("error[Z0401]: `mcnemar_test` has no pair of `a` and `b` to count"),
+        "{stderr}"
+    );
+    edge.edge(
+        "frequency weights of 0 in every row",
+        "refused, Z0401: no pair of `a` and `b` to count",
+    );
+    let (exit, _, stderr) = go(
+        "let f = frame(a = [\"u\", \"v\", \"w\", \"x\", \"y\", \"z\", \"t\", \"s\"], b = [\"u\", \"v\", \"w\", \"x\", \"y\", \"z\", \"t\", \"s\"])\nf.mcnemar_test(a, b)\n",
+    );
+    assert_eq!(exit, 1, "{stderr}");
+    assert!(
+        stderr.contains("error[Z0401]: `mcnemar_test` compares two variables of the same two values, but `a` has 8: s, t, u, v, w, x and 2 more"),
+        "{stderr}"
+    );
+    edge.edge(
+        "a variable of eight values",
+        "refused, Z0401: `a` has 8, six of them named and 2 more counted",
+    );
+}
+
 fn property_cases() -> u32 {
     std::env::var("property_cases")
         .ok()

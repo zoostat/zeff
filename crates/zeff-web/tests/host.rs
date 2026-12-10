@@ -464,6 +464,25 @@ fn the_outcome_of_a_run_lists_the_plots_its_statements_made() {
     );
 }
 
+/// The drawing of a causal graph has no mark, and is listed as what it is, a diagram (found in
+/// the coverage report of 10 December 2026, release 0.10.0, step 49a4).
+#[test]
+fn the_drawing_of_a_causal_graph_is_listed_as_a_diagram() {
+    let host = Host::new("demo");
+    let (_, done) = run(
+        &host,
+        "let g = dag {\n    z -> x -> y\n    z -> y\n}\nlet drawn = g.plot()\n",
+        None,
+        never,
+    );
+    assert!(done.contains(r#""exit_code": 0"#), "{done}");
+    assert_eq!(
+        plots_of(&done),
+        r#""plots": [{"index": 0, "name": "drawn", "line": 5, "kind": "diagram", "theme": "journal", "themed": false}]"#
+    );
+    assert!(host.plot_svg(0, 400.0, 300.0, None, None).contains("<svg"));
+}
+
 /// The SVG text of a line of JSON of type `plot`.
 fn svg_of(line: &str) -> String {
     assert!(line.starts_with(r#"{"type": "plot", "#), "{line}");

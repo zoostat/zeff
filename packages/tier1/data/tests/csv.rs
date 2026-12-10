@@ -609,6 +609,37 @@ fn a_declared_type_that_a_value_does_not_fit_is_z0606_at_once() {
     );
 }
 
+/// The value quoted is on one line, a tab or a carriage return in it written as the escape a
+/// Zeff string takes, and a column declared a date and time says so (found in the coverage
+/// report of 10 December 2026, release 0.10.0, step 49a4).
+#[test]
+fn a_value_that_does_not_fit_is_quoted_with_its_tab_and_its_carriage_return_escaped() {
+    let options = CsvOptions {
+        types: vec![("n".into(), TypeSpec::Int)],
+        ..CsvOptions::default()
+    };
+    let e = read_csv(b"n\n1\n\"4\tx\ry\"\n", &options).unwrap_err();
+    let text = render(&e, "data/x.csv");
+    assert!(
+        text.contains("data row 2 (line 3) of `data/x.csv` has text in a numeric column"),
+        "{text}"
+    );
+    assert!(
+        text.contains("add \"4\\tx\\ry\" to `na_values:`, or fix the file"),
+        "{text}"
+    );
+    let options = CsvOptions {
+        types: vec![("when".into(), TypeSpec::DateTime(None))],
+        ..CsvOptions::default()
+    };
+    let e = read_csv(b"when\n2026-01-02 10:00\nsoon\n", &options).unwrap_err();
+    let text = render(&e, "data/x.csv");
+    assert!(
+        text.contains("data row 2 (line 3) of `data/x.csv` has a value that is not a date and time in a DateTime column"),
+        "{text}"
+    );
+}
+
 #[test]
 fn types_naming_a_column_the_file_lacks_is_z0101() {
     let options = CsvOptions {

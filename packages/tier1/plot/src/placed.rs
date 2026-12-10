@@ -613,7 +613,7 @@ pub fn place(form: &GraphForm, laid: &Layers, options: &Options) -> Placed {
                 let by = thickness_of_layer[laid.rank[a]] / 2.0 + 0.35 * layer_gap;
                 if down { (0.0, -by) } else { (-by, 0.0) }
             });
-            arc(from, to, over)
+            arc(from, to, over, measure.size)
         } else {
             let after = middle.first().copied().unwrap_or(to.centre);
             let before = middle.last().copied().unwrap_or(from.centre);
@@ -735,10 +735,19 @@ fn onto_page(mut nodes: Vec<PlacedNode>, mut edges: Vec<PlacedEdge>, measure: &M
 }
 
 /// The arc of a common cause from the border of `from` to the border of `to`: bowed by
-/// `over` and a twelfth of its length where the two share a layer, `over` being the way and
-/// the distance that clears the layer; bowed to the left of the straight line by a seventh
-/// of its length where they do not.
-fn arc(from: &PlacedNode, to: &PlacedNode, over: Option<Place>) -> Vec<Step> {
+/// `over` and eight hundredths of its length where the two share a layer, `over` being the
+/// way and the distance that clears the layer; bowed to the left of the straight line by a
+/// seventh of its length where they do not.
+///
+/// The bow is measured from the line of the two centres, which serves where the nodes stand
+/// well apart. Where they are close (two nodes joined by an arrow as well, in neighbouring
+/// layers) a control of the curve so measured falls inside its node, or within the length of
+/// a head of the border: the head of the arrow, which is aimed along the control, then
+/// stands askew of a line that is all but straight, or is hidden in the node. The arc keeps
+/// its ends there and is bowed by as much from the line that joins them, so that it leaves
+/// each node as its head points. `size` is the size of the type, which a head is not longer
+/// than.
+fn arc(from: &PlacedNode, to: &PlacedNode, over: Option<Place>, size: f64) -> Vec<Step> {
     let (d0, d1) = (to.centre.0 - from.centre.0, to.centre.1 - from.centre.1);
     let length = (d0 * d0 + d1 * d1).sqrt();
     if length == 0.0 {
@@ -767,10 +776,23 @@ fn arc(from: &PlacedNode, to: &PlacedNode, over: Option<Place>) -> Vec<Step> {
         to.centre.0 - d0 / 4.0 + bow.0,
         to.centre.1 - d1 / 4.0 + bow.1,
     );
-    vec![
-        Step::Move(from.border(c1)),
-        Step::Curve(c1, c2, to.border(c2)),
-    ]
+    let (start, end) = (from.border(c1), to.border(c2));
+    let near = |control: Place, border: Place, node: &PlacedNode| {
+        let (x, y) = (control.0 - border.0, control.1 - border.1);
+        node.outside(control) <= 0.0 || (x * x + y * y).sqrt() < size
+    };
+    let (e0, e1) = (end.0 - start.0, end.1 - start.1);
+    if (near(c1, start, from) || near(c2, end, to)) && (e0, e1) != (0.0, 0.0) {
+        return vec![
+            Step::Move(start),
+            Step::Curve(
+                (start.0 + e0 / 4.0 + bow.0, start.1 + e1 / 4.0 + bow.1),
+                (end.0 - e0 / 4.0 + bow.0, end.1 - e1 / 4.0 + bow.1),
+                end,
+            ),
+        ];
+    }
+    vec![Step::Move(start), Step::Curve(c1, c2, end)]
 }
 
 /// The label of an edge at the middle of its line, for an edge that has one.
@@ -836,7 +858,7 @@ pub fn place_at(form: &GraphForm, at: &[(f64, f64)], options: &Options) -> Place
                         -(tallest / 2.0 + 0.35 * measure.layer_gap * options.spacing),
                     )
                 });
-                arc(from, to, over)
+                arc(from, to, over, measure.size)
             } else {
                 vec![
                     Step::Move(from.border(to.centre)),

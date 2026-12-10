@@ -349,3 +349,37 @@ fn an_exact_interval_at_a_level_the_sample_cannot_reach_is_the_whole_line() {
     );
     assert!(out.contains("W = 6.00   p = 0.700"), "{out}");
 }
+
+/// One value, and one pair: the sample is said in the singular. R's `wilcox.test(3.5, mu = 1,
+/// conf.int = TRUE)` gives V = 1, p-value = 1, the pseudomedian 3.5 and the 100 per cent
+/// interval from -Inf to Inf; `wilcox.test(3.5, 1, paired = TRUE, conf.int = TRUE)` the same
+/// with the pseudomedian 2.5 (found in the coverage report of 10 December 2026, release
+/// 0.10.0, step 49a3).
+#[test]
+fn one_value_and_one_pair_are_said_in_the_singular() {
+    for (script, estimate, sample) in [
+        (
+            "frame(x = [3.5]).wilcoxon_test(x, mu: 1)\n",
+            "pseudomedian = 3.500   100% CI (-Inf, Inf)\n",
+            "1 value",
+        ),
+        (
+            "frame(x = [3.5], y = [1.0]).wilcoxon_test(x, y, paired: true)\n",
+            "pseudomedian of differences (x − y) = 2.500   100% CI (-Inf, Inf)\n",
+            "1 pair",
+        ),
+    ] {
+        let outcome = run(script);
+        assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
+        let out = &outcome.output.stdout;
+        assert!(out.contains(estimate), "{out}");
+        assert!(out.contains("V = 1.00   p = 1.000\n"), "{out}");
+        assert!(
+            outcome.output.stderr.contains(&format!(
+                "note: no interval with two finite limits reaches 95% with {sample}; the interval printed is the 100% one"
+            )),
+            "{}",
+            outcome.output.stderr
+        );
+    }
+}

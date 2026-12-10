@@ -409,6 +409,42 @@ fn the_boundaries_are_refused_with_their_reasons() {
     }
 }
 
+/// Selections no test had asked for (found in the coverage report of 10 December 2026,
+/// release 0.10.0, step 49a3): two selected variables on the causal paths, named together,
+/// and a selection on a common effect of the two where a latent common cause stands in the
+/// way as well.
+#[test]
+fn two_selections_are_named_together_and_a_selection_is_said_before_a_latent_cause() {
+    let edge = zeff_validation::check("adjustment_sets", "r/partial.json", "edge cases");
+    for (graph, reason, case, outcome) in [
+        (
+            "dag {\n    x -> m -> y\n    x -> n -> y\n    selected m\n    selected n\n}",
+            "the data are selected on m and n, which lie on a causal path from x to y or below one",
+            "two selected variables, each on a causal path",
+            "no set, and the note names both: they lie on a causal path",
+        ),
+        (
+            "dag {\n    u -> [x, y]\n    [x, y] -> s\n    latent u\n    selected s\n}",
+            "the data are selected on s, which opens a path between x and y that no observed variable closes",
+            "a selection on a common effect of the two, and a latent common cause",
+            "no set, and the note names the selection, which no variable undoes",
+        ),
+    ] {
+        let (exit, stdout, stderr) = go(&format!(
+            "{graph}.adjustment_sets(exposure: x, outcome: y)\n"
+        ));
+        assert_eq!(exit, 0, "{stderr}");
+        assert_eq!(stdout, "[]\n");
+        assert!(
+            stderr.contains(&format!(
+                "note: no adjustment set among observed variables: {reason}"
+            )),
+            "{stderr}"
+        );
+        edge.edge(case, outcome);
+    }
+}
+
 #[test]
 fn every_form_and_every_message() {
     let (exit, stdout, stderr) = go(&format!(

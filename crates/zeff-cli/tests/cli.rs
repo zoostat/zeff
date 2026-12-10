@@ -1271,6 +1271,26 @@ fn zeff_help_lists_a_package_and_says_when_a_function_arrives() {
         "{}",
         err(&no_package)
     );
+    // A package's name written nearly right is offered; a name with one function only may be
+    // asked for with what it is called on, and a name that is no function says so (found in
+    // the coverage report of 10 December 2026, release 0.10.0, step 49a4).
+    let near = zeff(dir.path(), &["help", "package", "plott"]);
+    assert_eq!(code(&near), 1);
+    assert_eq!(
+        err(&near),
+        "error: no package is called `plott`; did you mean `plot`?\n"
+    );
+    assert_eq!(
+        out(&zeff(dir.path(), &["help", "reg of a frame"])),
+        out(&zeff(dir.path(), &["help", "reg"]))
+    );
+    let no_function = zeff(dir.path(), &["help", "nosuch of a frame"]);
+    assert_eq!(code(&no_function), 1);
+    assert!(
+        err(&no_function).starts_with("error: no function or package is called `nosuch`"),
+        "{}",
+        err(&no_function)
+    );
     // A package with a function to come before 1.0 and none yet said "its first arrives with
     // release ...": `glm` until release 0.9.0, step 2, `measure` until release 0.10.0, step
     // 10, and `publish` until step 24 of that release, where `report` moved into it. No

@@ -402,6 +402,8 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 371 | The releases after 1.0 reviewed for features planned twice, placed too late, against the determinism contract or beyond Zeff's users | Decided: spatial, network and text models out of 1.15 (they come at 2.4 to 2.6 as packages); `render` and `zeff render` at 1.1; GPU kernels dropped from 2.3; R's .rds and .RData read at 1.1; machine learning narrowed to what empirical and causal work uses; `fetch` and its helpers moved from 1.1 to 2.1, a fetch saving its data into the project; operations research gathered at 2.12 | decided 10 December 2026 (the owner: "check the releases after 1.0 too", then "Yes, record them"); amends #141, #354, #355, #357, #358, #359 and #370; section 14 amended when each release's checklist is written |
 | 372 | A function that tells the user what to do next | Decided: `what_next()` and `x.what_next()`, with `all:` and `goal:`, and `zeff next`; advice by written rules from the project's facts, each step with its line of code and its reason; no rule reads a p-value; three steps shown; a step set aside only with a reason, kept in `zeff.toml` and the replication package; rules in a What next section of every help page, made part of the definition of done; the engine and sixty functions at 0.13.0, every function by 0.15.0, the card in Zemp Lite 0.7 | decided 10 December 2026 (the owner: "want a function line "next_action()" or a better name", then "Yes, record it"); a new function and a new help section; the catalogue, the help contract and the testing handbook amended at the opening of 0.13.0 |
 | 373 | Three original features: the study design declared once, estimates that carry their uncertainty, and results put into words | Decided A on eight questions: `study()` at 0.14.0, whose design sets the default standard errors (Abadie, Athey, Imbens and Wooldridge 2023) and warns of controls measured after assignment, with the survey design of 1.17 folded into it; `m.coef(term)` an estimate carrying its standard error through arithmetic and across fits, and `interpret()`, whose causal wording comes only from the study or the graph, both at 0.15.0; three further ideas planned after 1.0 | decided 10 December 2026 (the owner: "how to increase originality of zeff", "plan the three. remaining will be planned after 1.0", then "Yes, record it"); amends #357; the catalogue, the help contract and section 14 amended at the openings of 0.14.0 and 0.15.0 |
+| 374 | Small wordings and behaviours noticed while the validation record was built and the untested places were read (steps 46 and 49a3 of 0.10.0), none of them a wrong figure | Recommended A: each taken at 0.11.0 with #369; at 0.10.0 only the lines that said something untrue were mended (step 49a3) | open; raised 10 December 2026 at step 49a3 of 0.10.0; taken as recommended under the standing instruction, the owner's to overturn; deadline 0.11.0 |
+| 375 | A fit that is essentially perfect: what is printed of the figures that are rounding and nothing more (the standardized and studentized residuals and Cook's distances of `influence`, the plots of residuals, the log-likelihood, AIC and BIC) | Recommended A: `NA` in each, the fit's note naming them, at 0.11.0; until then the note of the fit stands and the list of known issues says so | open; raised 10 December 2026 at step 49a3 of 0.10.0; taken as recommended under the standing instruction, the owner's to overturn; deadline 0.11.0 |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -8008,3 +8010,65 @@ Raised on 10 December 2026. Shown an estimate of how much of Zeff is its own (ab
 *Decided (10 December 2026).* Shown the plan and its samples, the owner said: "Yes, record it": A to all eight. The other three ideas (comparing two runs, robustness derived from the assumptions, the list of assumptions behind each result) are planned after 1.0, at the owner's word.
 
 *Specification.* Under the freeze (#40), nothing is changed now: at the opening of 0.14.0 the catalogue gains `study`, row 0.14.0 of section 14 its work and the `unit:` option of `label`, and the survey functions of 1.17 are rewritten to read the study; at the opening of 0.15.0 the catalogue gains `interpret`, the type list the estimate, the help contract the In words section and the testing handbook's section 4 its item; each change logged in `docs/spec_changes.md`. Deadline: the opening of 0.14.0.
+
+### 374. Small wordings and behaviours noticed while the record was built and the untested places read
+
+Raised on 10 December 2026 at step 49a3 of release 0.10.0. Two readings of this release turned up things that are no wrong figure and were left for the pre-release step: the building of the validation record (steps 46c to 46h, where each was written in docs/progress.md as "noticed, not mended") and the reading of the places no test reaches (step 49a3, docs/decisions.md). All but four were run again on the release build on 10 December and stand as written here (items 5, 6, 12 and 19 are as noted at step 46 and were not run again). They are gathered in one entry so that none is lost when the progress file is folded.
+
+*Results and tests.*
+1. `report(stats: [r_squared_within])` on a fit with no fixed effect prints an empty row and no note.
+2. `alternative()` of a test that takes no alternative (`shapiro_test`) answers `two_sided`.
+3. `coef_plot(exponentiate: true)` on a fit with a very wide interval (a coefficient of 134 with the interval -1901 to 2169) is refused in words about `ci_upper` and `ci_lower`, columns the reader never made, after a note that a row with an infinite value was dropped: the interval's ends are beyond what a number holds once exponentiated, and the message should say that of the term.
+4. `coef_plot(labels: {nosuch: "X"})` on one fit says "of any of these fits", lists the intercept among the terms and says "the variable of a level", where `terms: ["nosuch"]` says "of this fit", leaves the intercept out and says "the variable of a category".
+5. `event` where the only treated rows stand at the reference period gives a fit of the intercept alone and says nothing.
+6. `reg` with all the weight on one row is refused for want of degrees of freedom without the note on the rows of zero weight that `ivreg` and `glm` give before the same refusal.
+7. `exclusion_check` on a path that the selection of the data opens advises "a regressor that stands on it, and is no common effect, would close it" also where the path has no such variable.
+
+*Data.*
+8. `center`, `standardize` and `winsorize`, written in Zeff, name the variable of their own body in a message: "sd needs at least two values, but value has one".
+9. `skewness` and `kurtosis` of a variable with no value print a warning, the note "no row kept" twice and a second warning; a grouped mean of a frame with no row says both "no row kept: the result is empty" and "y has no values: the result is NA".
+10. `diff` of text is refused as "`-` does not apply to text", without naming `diff`.
+11. Messages about a frame that has no name read oddly: "no variable `y` in `the frame`"; "`k` is a column of Int in the frame and of Str in the frame"; `append`'s "`x` only in the frame ... `y` only in the frame".
+12. `n_distinct` counts `NA` as a value, as the Language Reference says of identity (section 3.7), where R's `n_distinct(na.rm = TRUE)` does not; the page should say so plainly.
+
+*Core, text and time.*
+13. `gamma(-Inf)` gives `NA` with no message of its own, where `gamma(0)` and `gamma(Inf)` warn.
+14. The warning of `mod` of an infinite value carries a help line about a zero divisor.
+15. `to(Inf, Int)` says "Inf has a fraction".
+16. `error(NA)` stops with the message "NA".
+17. `type_of([NA, NA])` prints `List`, and `type_of([])` is refused.
+18. The message of `now()` inside a function (Z0110) ends with advice about importing data, which does not belong to it.
+19. One message says "a Date or DateTime" and another "a Date or a DateTime".
+
+*Plots.*
+20. In polar coordinates only a rug is refused; `p.coord(flip, polar)` answers Z0101, as an unknown name; a variable that is not in the frame is Z0101 in a plot, where the code for a variable is Z0102 elsewhere.
+21. `qq_plot` of a variable with an infinite value notes "1 row with NA in theoretical dropped": it names a column the reader never made and calls an infinite value NA, where other marks count infinite values in a note of their own.
+22. `scale(color: viridis)` and `legend(direct)` on a plot that maps no colour are accepted without a word.
+23. `boxplot(wage, group: union)` prints its x axis as `linear` with the breaks "no, yes".
+24. The `1` and the `6` of a polar plot of six values share a place and print as "1/6".
+25. Under `screen`, an upright bar too short for a pixel is given the row of pixels under the zero line, which is the baseline's, so that only a fringe of it shows; laid flat, such a bar is one pixel long on the right side of the line.
+26. A character no font of a figure has is drawn as an empty box, and the note that says which is made with the drawing and never shown: `export` prints no note, and `export(notes: true)` does not write it under the figure. The note of a causal graph would write a tab or another control character as it stands between its quotation marks, where the note of a plot names it ("a tab").
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. Each taken at 0.11.0, with #369 | The freeze holds; stored outputs move once | 0.10.0 ships them as they are |
+| B. Mended now | A cleaner release | Twenty-six changes of printed output after the code of the release was to be fixed |
+
+*Recommendation.* A. Deadline: 0.11.0. The owner's to overturn, point by point.
+
+### 375. What is printed of a fit that is essentially perfect
+
+Raised on 10 December 2026 at step 49a3 of release 0.10.0 (and noticed at step 46c). Where the residual variance of a regression is rounding and nothing more, `reg` prints the note "the fit is essentially perfect, so the standard errors and t values say nothing", by R's rule (`summary.lm`). The note speaks of the standard errors alone. Other figures of such a fit are made of the same rounding and are printed without a word:
+
+- `influence()`: for `y = [2, 2, 2, 2]` regressed on a constant the residuals are -8.9e-16 each, and the table gives every row a studentized residual of -1 and a Cook's distance of 0.333; `residual_plot(kind: qq)` draws four standardized residuals of -1. R's `rstandard`, `rstudent` and `cooks.distance` give `NaN` there, because R's residuals come out exactly nought; on an exact fit whose residuals keep their rounding (`y = 0.1 + 0.3 x`) R prints figures of the same kind as Zeff's (0.61, 0.35, -1.41, 1.29).
+- The log-likelihood, AIC and BIC of the fit (noticed at step 46c).
+
+No figure of an ordinary fit is touched: this is the fit of which the engine already says that its standard errors say nothing.
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. `NA` in each of these figures, the fit's note naming them ("the standard errors, the t values, the measures of influence and the likelihood say nothing"), at 0.11.0 | A figure that is rounding is not printed as a result; one rule for every reader of the fit | Departs from R where R prints its rounding; the stored outputs of exact fits move |
+| B. As now, the note of `influence` and of the plots repeating the fit's | No figure changes | The figures stay in the table, to be read by someone who missed the note |
+| C. Option A now | Nothing questionable ships | A change of what `influence`, the residual plots and the fit print, in the freeze, a day before the release |
+
+*Recommendation.* A. Deadline: 0.11.0. Until then the list of known issues says it. The owner's to overturn.

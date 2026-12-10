@@ -110,3 +110,30 @@ fn every_refusal_says_what_to_write() {
     }
     insta::assert_snapshot!("named_values_refusals", all);
 }
+
+/// A text with a tab and a new line is written with their escapes, on one line of the file,
+/// and a number that is not finite is refused, where `NA` is written as `none` (found in the
+/// coverage report of 10 December 2026, release 0.10.0, step 49a3).
+#[test]
+fn a_tab_and_a_new_line_are_escaped_and_a_number_that_is_not_finite_is_refused() {
+    let (file, said, code) = written(
+        "export({label: \"one\\ttwo\\nthree\", missing: 0 / 0}, \"output/lines.typ\")\n",
+        "output/lines.typ",
+    );
+    assert_eq!(code, 0, "{said}");
+    let file = file.unwrap();
+    assert!(
+        file.ends_with("#let label = \"one\\ttwo\\nthree\"\n#let missing = none\n"),
+        "{file}"
+    );
+    let (file, said, code) = written(
+        "export({ratio: 1 / 0}, \"output/infinite.typ\")\n",
+        "output/infinite.typ",
+    );
+    assert_eq!(code, 1);
+    assert!(file.is_none());
+    assert!(
+        said.contains("error[Z0401]: a named value is a number, text, yes or no, but `ratio` is a number that is not finite"),
+        "{said}"
+    );
+}

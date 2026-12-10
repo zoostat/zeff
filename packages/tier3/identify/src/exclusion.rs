@@ -395,8 +395,11 @@ pub fn exclusion_check(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, F
     }];
     let mut after = Vec::new();
     let held: Vec<&str> = given.iter().map(|&v| name(v)).collect();
-    after.push(if held.is_empty() {
+    after.push(if held.is_empty() && unknown.is_empty() {
         "no regressor is held fixed: the fit has none but the instrumented".to_string()
+    } else if held.is_empty() {
+        // The fit has regressors beside the instrumented, and the graph has none of them.
+        "no regressor is held fixed: the graph has none of the fit's".to_string()
     } else {
         format!("held fixed, as the fit holds them: {}", listed(&held))
     });

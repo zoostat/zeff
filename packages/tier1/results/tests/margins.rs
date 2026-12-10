@@ -727,6 +727,29 @@ fn the_levels_of_a_category_while_another_is_held() {
 
 // ----- a slope through a term that jumps (open decision #227; W1009) -----
 
+/// Two terms that jump, each at rows of its own: the lines speak of the terms in the plural
+/// and of "a term" at a row, and count the rows of both. On the wages of 2019,
+/// `floor(exper / 10)` jumps at the 144 rows with 10, 20 or 30 years and `floor(exper / 7)`
+/// at the 214 with 7, 14, 21, 28 or 35, counted in R, and the estimate is the one R's own
+/// central difference gives with the same step, 1016.2102 (found in the coverage report of
+/// 10 December 2026, release 0.10.0, step 49a3; until then the warning said "the term" of
+/// two).
+#[test]
+fn two_terms_that_jump_are_spoken_of_as_two() {
+    let out = printed(
+        "let w = dataset(wages).where(year == 2019)\nw.reg(wage ~ educ + floor(exper / 10) + floor(exper / 7)).margins(exper)\n",
+    );
+    assert!(out.contains("1016.2102"), "{out}");
+    assert!(
+        out.contains("the slope of `exper` through `floor(exper / 10)` and `floor(exper / 7)` is a central difference with a step of 0.00021, right where the terms are smooth; at 358 rows a term jumps and has no slope"),
+        "{out}"
+    );
+    assert!(
+        out.contains("warning[W1009]: the slope of `exper` through `floor(exper / 10)` and `floor(exper / 7)` has no meaning at 358 of the 1,490 rows: a term jumps there"),
+        "{out}"
+    );
+}
+
 #[test]
 fn a_slope_through_a_jump_is_warned_of_and_a_corner_is_not() {
     const W: &str = "let w = dataset(wages).where(year == 2019)\n";

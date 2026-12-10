@@ -238,3 +238,73 @@ fn the_levels_of_a_fit_may_be_bools_or_decimals() {
     );
     assert!(out.contains("chi2(2) = 1.50   p = 0.472"), "{out}");
 }
+
+/// The share named is the first that is not positive, by its place among the values in their
+/// order, and the others are counted: "and 1 more is", "and 2 more are"; the place is said as
+/// the 1st, the 3rd, the 11th (found in the coverage report of 10 December 2026, release
+/// 0.10.0, step 49a3).
+#[test]
+fn the_goodness_of_fit_counts_the_other_shares_that_are_not_positive() {
+    let four = "frame(a = [\"x\", \"y\", \"z\", \"u\"], w = [12, 7, 5, 3])";
+    let three = "frame(a = [\"x\", \"y\", \"z\"], w = [12, 7, 5])";
+    // Twenty-three values `a01` to `a23`, a row each, with a share of 0 for the 11th, the
+    // 21st and the 23rd.
+    let names: Vec<String> = (1..=23).map(|i| format!("\"a{i:02}\"")).collect();
+    let shares: Vec<&str> = (1..=23)
+        .map(|i| {
+            if [11, 21, 23].contains(&i) {
+                "0"
+            } else {
+                "0.05"
+            }
+        })
+        .collect();
+    let many = format!("frame(a = [{}])", names.join(", "));
+    let many_shares = format!("[{}]", shares.join(", "));
+    for (frame, p, weights, said) in [
+        // The values in their order are u, x, y, z.
+        (
+            four,
+            "[0.5, 0, 0.5, 0]",
+            true,
+            "the one for `x` (the 2nd) is 0, and 1 more is not positive",
+        ),
+        (
+            four,
+            "[1.5, 0, -0.5, 0]",
+            true,
+            "the one for `x` (the 2nd) is 0, and 2 more are not positive",
+        ),
+        (
+            three,
+            "[0, 0.5, 0.5]",
+            true,
+            "the one for `x` (the 1st) is 0",
+        ),
+        (
+            three,
+            "[0.5, 0.5, 0]",
+            true,
+            "the one for `z` (the 3rd) is 0",
+        ),
+        (
+            many.as_str(),
+            many_shares.as_str(),
+            false,
+            "the one for `a11` (the 11th) is 0, and 2 more are not positive",
+        ),
+    ] {
+        let options = if weights {
+            ", weights: w, weight_type: frequency"
+        } else {
+            ""
+        };
+        let message = refused(&format!("{frame}.chi2_test(a, p: {p}{options})\n"));
+        assert!(
+            message.contains(&format!(
+                "error[Z0401]: `p:` of `chi2_test` needs every proportion above 0, but {said}\n"
+            )),
+            "{message}"
+        );
+    }
+}

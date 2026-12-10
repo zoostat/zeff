@@ -263,3 +263,20 @@ fn the_table_printed_and_refused() {
     }
     insta::assert_snapshot!(out);
 }
+
+/// A model with a constant alone gives every row one fitted probability, and so one group,
+/// said in the singular (found in the coverage report of 10 December 2026, release 0.10.0,
+/// step 49a3).
+#[test]
+fn a_model_with_a_constant_alone_has_one_group_and_nothing_to_test() {
+    let out = printed("dataset(wages).glm(union ~ 1, family: binomial).calibration()\n");
+    assert!(
+        out.contains("error[Z0401]: the fitted probabilities of `union` fall into 1 group, and the test needs three or more"),
+        "{out}"
+    );
+    assert!(out.ends_with("[exit 1]\n"), "{out}");
+    zeff_validation::check("calibration", REFERENCE, "edge cases").edge(
+        "a model with a constant alone",
+        "refused, Z0401: the fitted probabilities fall into 1 group",
+    );
+}

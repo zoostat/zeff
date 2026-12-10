@@ -122,7 +122,7 @@ common causes, down: page 190.744 x 73.641
   box season at 168.388,25.041 size 36.712 x 16.400
   box a much longer name at 46.176,25.041 size 84.352 x 16.400
   edge:season->demand: M 162.847,33.241 L 149.331,53.241
-  edge:price<->demand: M 134.032,32.506 C 130.438,30.698 142.737,48.898 143.101,53.241
+  edge:price<->demand: M 134.032,32.506 C 141.395,34.246 145.930,44.614 143.101,53.241
   edge:price<->a much longer name: M 112.078,16.841 C 100.938,4.000 64.430,4.000 53.290,16.841
   edge:season--a much longer name: M 150.032,25.041 L 88.352,25.041
 common causes, right: page 162.632 x 89.200

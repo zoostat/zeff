@@ -567,6 +567,16 @@ fn the_boundaries_are_refused_or_warned_of_with_their_reasons() {
             "needs at least two rows with every item, but there is one",
         ),
         (
+            "frame(a = [1, NA, 3], b = [NA, 2, NA]).reliability([a, b])",
+            "Z0401",
+            "needs at least two rows with every item, but there is none",
+        ),
+        (
+            "frame(a = [1, 2, 3, 4], b = [2, 1, 4, 3], c = [5, 5, 5, 5], d = [1, 1, 1, 1]).reliability([a, b, c, d], standardize: true)",
+            "Z0401",
+            "`c` and `d` have the same value in every row kept, so they cannot be standardized",
+        ),
+        (
             "frame(a = [1, 2, 3, 4], b = [4, 3, 2, 1]).reliability([a, b])",
             "Z0401",
             "the sum of the items is the same in every row",
@@ -609,6 +619,18 @@ fn the_boundaries_are_refused_or_warned_of_with_their_reasons() {
     edge.edge(
         script,
         "computed, the alpha of the standardized items NA, with W0213: `same` has the same value in every row kept",
+    );
+    // Two items that do not vary are named together, in the plural.
+    let script = "frame(u = [1, 2, 3, 4, 5, 2, 4, 3, 5, 1], w = [2, 3, 3, 5, 4, 1, 4, 2, 5, 2], s = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3], t = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]).reliability([u, w, s, t])";
+    let (exit, _, stderr) = go(&format!("{script}\n"));
+    assert_eq!(exit, 0, "{stderr}");
+    assert!(
+        stderr.contains("warning[W0213]: `s` and `t` have the same value in every row kept, so they have no correlation with the rest of the scale"),
+        "{stderr}"
+    );
+    edge.edge(
+        script,
+        "computed, with W0213: `s` and `t` have the same value in every row kept",
     );
     // Items that run against one another, none named in `reverse:`: alpha is below 0 and the
     // warning says so.

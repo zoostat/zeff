@@ -159,6 +159,14 @@ fn the_script_places_the_nodes_and_each_option_changes_the_figure() {
         fork("plot(same_rank: [x, y])"),
         fork("plot(same_rank: [[x, y]])")
     );
+    // A set of one node keeps nothing together, written in a list of its own or bare beside
+    // a set: the figure is that of the other set alone.
+    for call in [
+        "plot(same_rank: [[x, y], [a]])",
+        "plot(same_rank: [[x, y], a])",
+    ] {
+        assert_eq!(fork(call), fork("plot(same_rank: [[x, y]])"), "{call}");
+    }
     // What the placing prints.
     assert_eq!(
         printed(&format!("{FRONT}f.plot(layout: [\". u .\", \"x m y\"])\n")),
