@@ -1726,3 +1726,9 @@ No normative text is changed: section 2.1 and row 0.11.0 of section 14 are amend
 At the owner's word ("Yes, record them"), after a review of the releases after 1.0, a new entry, #371: spatial, network and text models out of 1.15, where they were planned a second time; `render` and `zeff render` brought to 1.1 from 2.14; GPU kernels dropped from 2.3, against the determinism contract; R's files placed at 1.1; machine learning narrowed to what empirical and causal work uses; `fetch` moved to 2.1, saving what it gets into the project; operations research gathered at 2.12. The entries it amends carry notes.
 
 No normative text is changed: section 14 is amended release by release when each checklist is written.
+
+## 10 December 2026 — zeff_open_decisions.md, #372 new and decided
+
+At the owner's word ("Yes, record it"), a new entry, #372: `what_next()`, `x.what_next()` and `zeff next`, which give the next steps of an analysis from the project's facts by written rules, never reading a p-value; rules kept in a What next section of every help page and made part of the definition of done; the engine and sixty functions at 0.13.0, every function by 0.15.0, the card in Zemp Lite 0.7; the run-record fields it reads fixed at 0.11.0.
+
+No normative text is changed: the catalogue, the help contract, the testing handbook and section 14 are amended at the opening of 0.13.0.
