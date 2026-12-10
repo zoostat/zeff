@@ -1758,3 +1758,10 @@ The sentence of totals said that 270 of the 284 functions of 1.0 are written in 
 At the owner's word ("record them and also I want automatic indentation (not entire formatting)"), a new entry, #376: the layout `zeff fmt` writes, reviewed against the formatters of nine modern languages and redesigned in ten rules. The formatter decides every break, with three signals the author can give; continued arguments go one to a line, four spaces in, with a comma after the last, never lined up under a bracket; lists of plain items are filled; a chain of three methods or more goes one to a line. Zemp's editor indents each line as one types and formats the whole script only when asked, never on save. Rulings 1, 5, 8 and 9 of #137 are overturned; #137's row and section carry a note.
 
 No normative text is changed: section 3.5 of the Language Reference, the sample script and the passages that quote it, and the editor's table in section 12 of the Engine and Project Specification are amended at the opening of 0.11.0.
+
+## 10 December 2026 — zeff_open_decisions.md, #377 new and decided
+
+At the owner's word ("yes record it. but also note there is a run button at the very right. So there should not be any clash"), a new entry, #377: errors and warnings on the line in Zemp Lite's editor. A line with an error turns faint red, with a dot by its number and **Show error** in the notes column; the link opens the engine's message and help under the line, with the sure fix and the error's page as links, and reads **Fold** while it is open; warnings the same in amber; the line goes quiet while it is edited; the run key keeps its place and is not shown on a red line; nothing opens by itself. The fix link brings forward, for misspelt names and words alone, part of the quick fixes of 1.1. For Zemp Lite 0.4.
+
+No normative text is changed: the Zemp Specification's editor rows are amended at the opening of Zemp Lite 0.4.
+
