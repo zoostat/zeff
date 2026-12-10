@@ -1752,3 +1752,9 @@ The sentence of totals said that 270 of the 284 functions of 1.0 are written in 
 ## 10 December 2026 — zeff_open_decisions.md, #321 taken as recommended and built
 
 #321 (an index inside a formula stopped the engine with an internal error; an S2 bug with release 0.10.0 as its deadline) was open and in no step of the release's checklist. Taken as recommended (A) under the owner's standing instruction and built at step 49d of 0.10.0; its row and its section say what was built and what the other places showed. No normative text changes: section 7.1 of the Language Reference has no form for an index inside a formula, and the engine now says so when the script is checked.
+
+## 10 December 2026 — zeff_open_decisions.md, #376 new and decided; #137 revised
+
+At the owner's word ("record them and also I want automatic indentation (not entire formatting)"), a new entry, #376: the layout `zeff fmt` writes, reviewed against the formatters of nine modern languages and redesigned in ten rules. The formatter decides every break, with three signals the author can give; continued arguments go one to a line, four spaces in, with a comma after the last, never lined up under a bracket; lists of plain items are filled; a chain of three methods or more goes one to a line. Zemp's editor indents each line as one types and formats the whole script only when asked, never on save. Rulings 1, 5, 8 and 9 of #137 are overturned; #137's row and section carry a note.
+
+No normative text is changed: section 3.5 of the Language Reference, the sample script and the passages that quote it, and the editor's table in section 12 of the Engine and Project Specification are amended at the opening of 0.11.0.
