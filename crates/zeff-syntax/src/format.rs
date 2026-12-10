@@ -253,6 +253,9 @@ struct Printer<'a> {
     fresh: bool,
     /// The comment to write at the end of the line being written.
     trailing: Option<String>,
+    /// Whether the line being written is a comment on a line of its own: whatever its last
+    /// character, nothing more may be written on it.
+    comment_line: bool,
     /// The widest line of code written, comments at the ends of lines left out.
     widest: usize,
 }
@@ -269,6 +272,7 @@ impl<'a> Printer<'a> {
             indent: 0,
             fresh: true,
             trailing: None,
+            comment_line: false,
             widest: 0,
         }
     }
@@ -302,6 +306,7 @@ impl<'a> Printer<'a> {
         self.col = indent;
         self.indent = indent;
         self.fresh = true;
+        self.comment_line = false;
     }
 
     fn end_line(&mut self) {
@@ -362,6 +367,7 @@ impl<'a> Printer<'a> {
         self.col = tried.col;
         self.indent = tried.indent;
         self.fresh = tried.fresh;
+        self.comment_line = tried.comment_line;
         self.trailing = tried.trailing;
         self.widest = self.widest.max(tried.widest);
     }
@@ -509,6 +515,7 @@ impl<'a> Printer<'a> {
                     printer.next += 1;
                     printer.next_line(*first, top, *before, start, indent);
                     printer.put(&text);
+                    printer.comment_line = true;
                     *first = false;
                     *before = end;
                 }
@@ -722,9 +729,12 @@ impl<'a> Printer<'a> {
 
     /// The closing brace of a block written over several lines: on a line of its own. A line
     /// may not end with the lone `.` of a formula (the parser refuses it), so after one the
-    /// brace stays on its line, where the script given had it.
+    /// brace stays on its line, where the script given had it. A comment that ends in a full
+    /// stop is no such line: a brace written after it would be part of the comment (until
+    /// release 0.10.0, step 49, a block whose last line was such a comment was refused with
+    /// an internal error, which the fuzzing job found on 10 December 2026).
     fn close(&mut self, base: usize) {
-        if !self.fresh && self.out.ends_with('.') {
+        if !self.fresh && !self.comment_line && self.out.ends_with('.') {
             self.put(" }");
             self.indent = base;
         } else {

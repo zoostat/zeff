@@ -1711,6 +1711,10 @@ At the owner's word ("Yes, record it"), after asking whether the playground is r
 
 No normative text is changed: row 0.12.0 of section 14 loses the playground when #357's rows are written at the opening of 0.12.0.
 
+## 10 December 2026 — zeff_open_decisions.md, #369 new
+
+At step 49b2a of release 0.10.0 (the samples read by eye), a new entry lists thirteen wordings and layouts that the readers of the eleven samples questioned, none of them a wrong figure: the `AIC` row and two footers of `report`, the bare word "ties", the Anderson–Rubin line, the note of absorbed terms, the minus sign of a LaTeX table, a code tested as a number by `implied_independencies`, the line a message cites, the heading of `summary(by:)`, the rows of the `regression` sample, spelling, and a median in CSV. Recommended A, taken under the standing instruction: each at 0.11.0. No normative text is changed.
+
 ## 10 December 2026 — zeff_open_decisions.md, #370 new and decided; #116, #152, #357 and #360 amended
 
 At the owner's word ("Yes, record them"), after a review of everything planned from 0.11.0 to 1.0 for features that duplicate another or serve few users, a new entry, #370, drops five (the optional registration of #116, `zeff dataset fetch`, Scoop, the HTML-table reader, and `save` to OpenDocument, JSON and fixed-width) and moves four (the extension interfaces and package manifest to 2.0, the reader of R's files and the GitHub Action to after 1.0, the Python wheel to 1.1). #116, #152, #357 and #360 carry notes.

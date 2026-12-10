@@ -3154,7 +3154,7 @@ wages.n_cols()
 wages.variables()
 wages.describe()
 
-// One statistic at a time: the mean and the standard deviation, missing values counted.
+// One statistic at a time: the mean and the standard deviation, missing values left out.
 wages.mean(wage)
 wages.sd(wage)
 wages.mean(hours)
@@ -3202,7 +3202,7 @@ let staff = raw
     .add(wage_gap = lwage - mean(lwage), by: region)
 staff.describe()
 
-// 3. Look. The highest wages, the cheapest hours by region, and the statistics by group.
+// 3. Look. The highest wages, the cheapest hours of the first region, the statistics by group.
 staff.sort(wage, desc: true).select([staff_id, region, wage, hours, educ]).head(5)
 staff.sort([region, hourly]).select([region, hourly, hours, wage]).head(5)
 staff.summary([wage, hourly, hours, educ], by: female)
@@ -3241,7 +3241,7 @@ let sim = frame(score = dist.normal(mean: 100, sd: 15).draw(400),
 sim.describe()
 sim.summary([score, wait, visits, wage])
 
-// 3. Association: the three correlation methods, with p-values for the Pearson one.
+// 3. Association: Pearson's correlations with their p-values, Spearman's, and a covariance.
 sim.correlation([score, wait, visits, wage], p_values: true)
 sim.correlation([score, wage], method: spearman)
 sim.covariance([score, wait])
@@ -3484,7 +3484,7 @@ let policy = import("data/policy.csv").panel(unit: unit, time: year)
 let es = policy.reg(y ~ event(year, adopted), fe: unit + year, cluster: unit)
 es
 
-// 7. A two-period difference in differences: 80 counties observed in 2010 and 2015, half of
+// 7. A two-period difference in differences: 80 counties observed in 2010 and 2015, 41 of
 //    them treated after 2010; the county and year effects absorb `treated` and `post`, and the
 //    interaction is the effect of the treatment.
 let counties = import("data/counties.csv").panel(unit: county, time: year)
@@ -3589,7 +3589,7 @@ let shape = w2010
     .histogram(bins: 30, scale: density)
     .density()
     .rug(alpha: 0.2)
-    .vline(at: 3.02)
+    .vline(at: 2.99)
     .theme(name: minimal)
 shape.export("output/fig9_shape.svg")
 
@@ -3603,7 +3603,7 @@ let boxes = w2010
 boxes.export("output/fig10_boxes.svg", size: two_column)
 
 // 11. Areas stacked: the workers of each year by union membership, in colours given by hand,
-//     with a step line for their total, a line across at two thousand and a word beside it.
+//     with a step line for their total, a line across at two thousand and its label beside it.
 let counts = wages.aggregate(workers = n(), by: [year, union])
 let totals = wages.aggregate(workers = n(), by: year)
 let stacked = counts
@@ -3618,7 +3618,7 @@ stacked
 stacked.export("output/fig11_stacked.svg")
 
 // 12. A heat map with its numbers: the mean log wage by schooling and experience in bands, on
-//     the viridis ramp, with a title and a caption. In the three formats.
+//     the viridis ramp, with its legend named and a caption. In the three formats.
 let cells = wages
     .drop_missing([wage, exper])
     .add(
@@ -3732,7 +3732,7 @@ p
 p_adjust(p)
 p_adjust(p, method: bh)
 
-// 9. Association: the correlations of four variables with their p-values, by Pearson and by
+// 9. Association: the correlations of four variables, by Pearson with their p-values and by
 //    Spearman.
 wages.correlation([lwage, educ, exper, hours], p_values: true)
 wages.correlation([lwage, educ, exper, hours], method: spearman)
@@ -3783,8 +3783,8 @@ two.first_stage()
 
 // 6. A weak instrument. On three hundred employees the distance alone barely moves the
 //    take-up: the fit warns, its interval is not to be trusted, and the Anderson–Rubin set,
-//    valid whatever the instrument's strength, says how little the data tell. Beside it, the
-//    set of the strong instrument, which is close to the usual interval.
+//    valid whatever the instrument's strength, has no bounds (in these rows it leaves the true
+//    4.5 out, as a 95% set does one time in twenty). Beside it, the strong instrument's set.
 let weak = staff.head(300).ivreg(productivity ~ age + training, instruments: training ~ distance)
 weak
 weak.ar_test()
@@ -3826,7 +3826,7 @@ lg
 lg.summary(exponentiate: true)
 
 // 4. A probit regression of the same model. Its coefficients are on another scale, that of a
-//    normal score, so they are smaller than the logit's without the fits disagreeing.
+//    normal score, so most are smaller than the logit's without the fits disagreeing.
 let pr = wages.glm(union ~ educ + exper + female + industry,
                    family: binomial,
                    link: probit,

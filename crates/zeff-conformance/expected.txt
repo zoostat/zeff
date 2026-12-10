@@ -283,7 +283,7 @@ identify/exclusion_refused/stderr 8abbc59dc10973b4
 identify/instruments/stdout ea5382b5eca10512
 identify/instruments/stderr cbf29ce484222325
 identify/instruments_refused/stderr e7ab217b05985ab8
-identify/independencies_tested/stdout b255f92cd9e9cc5d
+identify/independencies_tested/stdout 239feb919caaf554
 identify/independencies_tested/stderr cbf29ce484222325
 identify/independencies_tested_refused/stderr b09c5adc26dffd27
 identify/plot/stdout dbd52bd2530457e0
@@ -297,7 +297,7 @@ tests/fields/stdout cbf29ce484222325
 tests/fields/stderr 066add1139daf971
 tests/shapiro/stdout bb094c197a0d6c4d
 tests/shapiro/stderr 7e808d36f5cbf368
-tests/ks/stdout cd2cf5fb266524ea
+tests/ks/stdout fa01e9a36608998c
 tests/ks/stderr dc91a25639d882b9
 tests/anova_oneway/stdout 73ec1aaf49e06bac
 tests/anova_oneway/stderr d0ddbd4b51998877
@@ -727,8 +727,8 @@ plots/output/fig7_trend.pdf c12f72c1e7a99440
 plots/output/fig7_trend.png 87f28c85df08fc31
 plots/output/fig7_trend.svg 00f4d10f2497a203
 plots/output/fig8_industries.svg 2c08e08236ded13e
-plots/output/fig9_shape.svg 69551d88b3528379
-tests/stdout 8cb235969b87e3a2
+plots/output/fig9_shape.svg b9083e4ff92d5935
+tests/stdout 858afe60197e071c
 tests/stderr e210809f9bb7fb0d
 tests/exit_code a8c7f832281a39c5
 # tests/exit_code bits 0000000000000000
@@ -743,7 +743,7 @@ binary/exit_code a8c7f832281a39c5
 # binary/exit_code bits 0000000000000000
 binary/output/fig_roc.svg fab4a504bb4edde8
 binary/output/table_union.tex 68e2f183478ae2f3
-causal_graph/stdout 22c0bcb9b39d6655
+causal_graph/stdout c356d51310ea5667
 causal_graph/stderr c4ba35f2c38f49ba
 causal_graph/exit_code a8c7f832281a39c5
 # causal_graph/exit_code bits 0000000000000000

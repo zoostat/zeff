@@ -597,10 +597,26 @@ pub fn on_frame(
     }
     Ok(Value::TestResult(Rc::new(TestResult {
         method: "implied_independencies".to_string(),
-        title: format!(
-            "implied_independencies · {} tested on {frame_name}",
-            statements(found.list.len())
-        ),
+        // How many the graph implies and, where some could not be tested, how many were:
+        // the line under the table counts those tested, and the heading agrees with it
+        // (until step 49 of release 0.10.0 it called every statement tested).
+        title: if tested == found.list.len() {
+            format!(
+                "implied_independencies · {} tested on {frame_name}",
+                statements(found.list.len())
+            )
+        } else if tested == 0 {
+            format!(
+                "implied_independencies · {}, none tested on {frame_name}",
+                statements(found.list.len())
+            )
+        } else {
+            format!(
+                "implied_independencies · {}, {} tested on {frame_name}",
+                statements(found.list.len()),
+                count(tested as u64)
+            )
+        },
         hypotheses: None,
         alternative: Alternative::TwoSided,
         header: before,

@@ -26,7 +26,7 @@ may imply the same statements.
 >     latent ability
 > }
 > study.implied_independencies(data: dataset(staff))
-implied_independencies · 3 statements tested on staff
+implied_independencies · 3 statements, 1 tested on staff
 
   variable   independent of   given               r   95% CI                p   p (holm)       N
   age        region                      not tested

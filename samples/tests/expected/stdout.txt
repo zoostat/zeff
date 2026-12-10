@@ -118,7 +118,7 @@ ks_test · lwage · normal family, parameters estimated
 N = 75   mean = 2.914   sd = 0.465   (estimated from the data)
 D = 0.0721   p = 0.436
 decision at α = 0.05: fail to reject H0 (p = 0.436)
-p-value by Dallal and Wilkinson's (1986) approximation of Lilliefors' distribution
+p-value by Stephens' (1974) approximation of Lilliefors' distribution, used where Dallal and Wilkinson's (1986) gives more than 0.1
 anova · Welch one-way · lwage by industry
   H0: the population means of lwage are equal in all 12 groups of industry         μ₁ = μ₂ = … = μ₁₂
   H1: at least one group of industry has a different population mean of lwage      not all equal

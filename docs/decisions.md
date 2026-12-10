@@ -9607,3 +9607,44 @@ The validation record gains the three edge cases of `reliability` (17 to 20). `i
 
 **Reason.** Testing handbook, section 1 (mutation testing of the estimator and variance code: every survivor is a test to write or a reason to record) and section 2.4; the checklist's step 49, part (a).
 
+## 10 December 2026: release 0.10.0, step 49b2a — the eleven samples read by eye
+
+**How.** Every script of the eleven samples was run on a copy, and its output (1,469 lines, with the figures and the files it writes) was read beside the script by three readers who had not written the samples and were told only what to look for: figures that cannot be right or that contradict one another, tables out of line, a note that says something untrue, a comment that promises what the output does not show. They recomputed nearly every figure in base R from the shipped data: the tests and their p-values, the regressions with their robust and clustered errors, the logit and probit fits, the instrumental-variables fits and the Anderson–Rubin set, the tested independencies, the reliability table, the event study, the plots' limits and counts. Each finding was then checked here against the source before anything was changed. This was done before the mutation run was started, so that the run is on the code as released.
+
+**No figure is wrong.** One figure differs from R, for a reason the reference script already records (`tests/reference/r/fisher.R`): the upper limit of Fisher's exact interval, 117.332, where R's `uniroot` stops within its tolerance at 117.178.
+
+**Mended, because the line said something untrue.**
+- *The line under Lilliefors' test.* `ks_test(..., estimated: true)` printed "p-value by Dallal and Wilkinson's (1986) approximation of Lilliefors' distribution" under every result. Above 0.1 the p-value is Stephens' (1974), as the help page's description has always said: for the 75 retail wages of the `tests` sample the line named a formula that gives 0.400 under a printed 0.436. The line now names the approximation that gave the figure; above 0.1 it reads "p-value by Stephens' (1974) approximation of Lilliefors' distribution, used where Dallal and Wilkinson's (1986) gives more than 0.1". No figure moves: the first approximation is one routine (`dallal_wilkinson`) that the test and its line both ask. In every release since `ks_test` arrived; it goes in the notes of 0.10.0.
+- *The heading of the tested independencies.* `g.implied_independencies(data:)` was headed "15 statements tested on staff" over a table of which four lines read "not tested" and a last line that counts "the 11 statements tested". The heading counts both where they differ: "15 statements, 11 tested on staff", "1 statement, none tested on the frame"; where every statement is tested it is as it was. New in this release, so no earlier output changes.
+- *The `plots` sample, figure 9.* Its comment has "the mean by a line" and the line stood at 3.02; the mean of the log wage of 2010 is 2.987 (the median 2.976). The line stands at 2.99. Since release 0.7.0.
+- *Nine comments of the samples* that promised what the output does not show: "the three correlation methods" over two correlations and a covariance (`simulation`); p-values "by Pearson and by Spearman" where Pearson's alone has them (`tests`); "the cheapest hours by region" over the first region's (`data_cleaning`); "missing values counted" (`first_engine`); a heat map "with a title" that has none, and "a word" that is two (`plots`); probit coefficients "smaller than the logit's" where one near nought is not (`binary`); "half of them treated" of 41 counties in 80 (`panel`); and the Anderson–Rubin set of the weak instrument, which in those 300 rows leaves out the true 4.5 the sample's own heading gives: the comment now says so, and that a 95 per cent set does so one time in twenty (`instruments`). No comment gained or lost a line, so no message's line number moved.
+
+**Not changed, and why.** The words of the note and of the warning about a latent confounder differ ("training -> productivity" and "a front-door variable" in one, "training and productivity" and "a front-door design" in the other): each is the wording the specification gives for its function (the help examples for the note, section 7.3 of the Language Reference for the warning; `adjustment.rs`, `reason`). The standard errors printed "(0.000)" and the 99 per cent interval that seems to touch nought are #319; the width of a cell of East Asian text and the list without a heading are #334. Thirteen further wordings and layouts are entered as #369 for 0.11.0: they are the owner's, and the freeze changes only what is wrong.
+
+**Tests.** `the_line_under_lilliefors_test_names_the_approximation_used` (a skewed sample and an even one: the line on each side of 0.1, and the p-value to the bit of the first approximation where it stands); the three forms of the heading in the stored outputs of `identify` and one test's exact text. Stored outputs read and accepted: the `tests` and `causal_graph` samples, three snapshots, two help pages and one page of the methods index, five digests of the conformance report (the two samples, their two cases, figure 9).
+
+**Reason.** Testing handbook, section 2.4, items 1 and 3.
+
+## 10 December 2026: release 0.10.0, step 49b2b1 — the formatter and a comment that ends in a full stop
+
+**What the fuzzing job found.** Started by hand on 97bd2e1f (run 48459015988), the job's eight other targets ran their ten minutes clean (the lexer 1.5 million scripts, the parser 520,000, the checker 31,000, the CSV reader 674,000, the distributions 30,000, the formulas 25,000, the graphs 118,000, the language server 8,500 exchanges). The formatter's target stopped on its own assertion: "the formatter cannot vouch for its result: the formatted script does not parse". The input was one of the engine's own function files with its last statement cut away by the fuzzer, 3,951 bytes; shrunk here to four lines:
+
+```
+fn f() -> Int {
+    1
+    // c.
+}
+```
+
+`zeff fmt` on it gave Z9001 ("this is a bug in Zeff") and left the file as it was, which is what the formatter's self-check is for: no script was ever written wrongly.
+
+**The cause.** A line may not end with the lone `.` of a formula, so where a block's last line ends with one the formatter keeps the closing brace on that line (`z ~ . }`; step 31c of 0.8.0, itself a finding of this target). It told such a line by the last character written, and a comment that ends in a full stop has the same last character: the brace was written after the comment and became part of it (`// c. }`), and the script written no longer parsed. Any block whose last line is a comment of its own ending in a full stop was refused so: the body of a function, of an `if`, a `for`, a `model` or a `dag`.
+
+**Decision.** The printer knows when the line it is writing is a comment's own (`comment_line`, set where such a comment is written and cleared at each new line), and the brace is kept on the line only when it is not. Nothing else of the formatter's output changes: every script of the repository is formatted as before (the test that formats them all, and the stored formatted scripts of the conformance suite).
+
+**Tests.** `a_brace_is_never_written_after_a_comment_that_ends_in_a_full_stop`: six kinds of block ending in such a comment, each left as written; the comment badly placed in the script given; and the brace after a lone dot still on the dot's line. The property test `comments_written_anywhere_are_kept` wrote its comments as `// c7`, never with a full stop: half of the plain ones now end in one. On the formatter as it stood both fail; on the mended one both pass, the property test at 25 times its usual length as well. The fuzzing job is started again on the mended code in step 49b2b2.
+
+**For the notes of 0.10.0.** In releases 0.8.0 and 0.9.0 `zeff fmt` refused such a file with an internal error and changed nothing.
+
+**Reason.** Testing handbook, sections 1 (fuzzing), 2.2 and 2.4; Language Reference, section 3.5 (the formatter's two properties).
+

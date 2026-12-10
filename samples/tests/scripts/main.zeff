@@ -66,7 +66,7 @@ p
 p_adjust(p)
 p_adjust(p, method: bh)
 
-// 9. Association: the correlations of four variables with their p-values, by Pearson and by
+// 9. Association: the correlations of four variables, by Pearson with their p-values and by
 //    Spearman.
 wages.correlation([lwage, educ, exper, hours], p_values: true)
 wages.correlation([lwage, educ, exper, hours], method: spearman)

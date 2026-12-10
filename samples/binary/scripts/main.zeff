@@ -19,7 +19,7 @@ lg
 lg.summary(exponentiate: true)
 
 // 4. A probit regression of the same model. Its coefficients are on another scale, that of a
-//    normal score, so they are smaller than the logit's without the fits disagreeing.
+//    normal score, so most are smaller than the logit's without the fits disagreeing.
 let pr = wages.glm(union ~ educ + exper + female + industry,
                    family: binomial,
                    link: probit,

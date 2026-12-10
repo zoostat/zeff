@@ -10,7 +10,7 @@ wages.n_cols()
 wages.variables()
 wages.describe()
 
-// One statistic at a time: the mean and the standard deviation, missing values counted.
+// One statistic at a time: the mean and the standard deviation, missing values left out.
 wages.mean(wage)
 wages.sd(wage)
 wages.mean(hours)

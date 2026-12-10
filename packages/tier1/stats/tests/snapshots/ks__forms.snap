@@ -33,7 +33,7 @@ ks_test · x · normal family, parameters estimated
 N = 7   mean = 2.700   sd = 1.458   (estimated from the data)
 D = 0.1728   p = 0.762
 decision at α = 0.05: fail to reject H0 (p = 0.762)
-p-value by Dallal and Wilkinson's (1986) approximation of Lilliefors' distribution
+p-value by Stephens' (1974) approximation of Lilliefors' distribution, used where Dallal and Wilkinson's (1986) gives more than 0.1
 ks_test · x · uniform distribution · min: 0, max: 1
   H0: x was drawn from the uniform distribution with min 0 and max 1
   H1: x was not drawn from the uniform distribution with min 0 and max 1
@@ -65,7 +65,7 @@ ks_test · lwage · normal family, parameters estimated
 N = 531   mean = 2.987   sd = 0.498   (estimated from the data)
 D = 0.0259   p = 0.523
 decision at α = 0.05: fail to reject H0 (p = 0.523)
-p-value by Dallal and Wilkinson's (1986) approximation of Lilliefors' distribution
+p-value by Stephens' (1974) approximation of Lilliefors' distribution, used where Dallal and Wilkinson's (1986) gives more than 0.1
 ks_test · lwage · normal distribution · mean: 3, sd: 0.5 · truncated to [1.5, 4.6]
   H0: lwage was drawn from the normal distribution with mean 3 and sd 0.5 truncated to [1.5, 4.6]
   H1: lwage was not drawn from the normal distribution with mean 3 and sd 0.5 truncated to [1.5, 4.6]

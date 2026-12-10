@@ -162,7 +162,7 @@ the data are selected on employed: every statement is of data so selected
 
 // The graph met with data: the staff of the training study. The one statement that can be tested holds; the two with region, a category of four levels, are not tested.
 > g.implied_independencies(data: dataset(staff))
-implied_independencies · 3 statements tested on staff
+implied_independencies · 3 statements, 1 tested on staff
 
   variable   independent of   given               r   95% CI                p   p (holm)       N
   age        region                      not tested
@@ -184,7 +184,7 @@ latent, in no statement: ability
 >     latent ability
 > }
 > earnings.implied_independencies(data: w)
-implied_independencies · 7 statements tested on w
+implied_independencies · 7 statements, 6 tested on w
 
   variable   independent of   given                  r   95% CI                p   p (holm)       N
   age        educ                               -0.005   [-0.056, 0.045]   0.837      1.000   1,518
@@ -201,7 +201,7 @@ latent, in no statement: ability
 
 // The p values as they are, and intervals at 99%.
 > earnings.implied_independencies(data: w, adjust: none, level: 0.99)
-implied_independencies · 7 statements tested on w
+implied_independencies · 7 statements, 6 tested on w
 
   variable   independent of   given                  r   99% CI                p       N
   age        educ                               -0.005   [-0.071, 0.061]   0.837   1,518

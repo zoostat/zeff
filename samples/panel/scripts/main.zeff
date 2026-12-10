@@ -70,7 +70,7 @@ let policy = import("data/policy.csv").panel(unit: unit, time: year)
 let es = policy.reg(y ~ event(year, adopted), fe: unit + year, cluster: unit)
 es
 
-// 7. A two-period difference in differences: 80 counties observed in 2010 and 2015, half of
+// 7. A two-period difference in differences: 80 counties observed in 2010 and 2015, 41 of
 //    them treated after 2010; the county and year effects absorb `treated` and `post`, and the
 //    interaction is the effect of the treatment.
 let counties = import("data/counties.csv").panel(unit: county, time: year)

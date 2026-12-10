@@ -594,3 +594,35 @@ fn the_asymptotic_line_speaks_of_ties_only_where_there_are_ties() {
         "the asymptotic p-value, marked `with ties present`",
     );
 }
+
+/// The line under Lilliefors' test names the approximation that gave the p-value printed:
+/// Dallal and Wilkinson's where it gives 0.1 or less, Stephens' where it gives more.
+#[test]
+fn the_line_under_lilliefors_test_names_the_approximation_used() {
+    let skewed = [
+        1.0, 1.1, 1.2, 1.3, 1.5, 1.8, 2.2, 3.0, 4.5, 7.0, 12.0, 20.0, 35.0,
+    ];
+    let even = [
+        2.1, 2.9, 3.4, 3.8, 4.1, 4.4, 4.7, 5.0, 5.3, 5.6, 5.9, 6.2, 6.6, 7.1, 7.9,
+    ];
+    for (values, first) in [(&skewed[..], true), (&even[..], false)] {
+        let (d, p, _, _) = lilliefors(values).unwrap();
+        let by_the_first = zeff_stats::ks_test::dallal_wilkinson(d, values.len());
+        assert_eq!(by_the_first <= 0.1, first, "{by_the_first}");
+        // Where the first approximation stands, the p-value is its figure to the bit.
+        assert_eq!(p.to_bits() == by_the_first.to_bits(), first);
+        let written: Vec<String> = values.iter().map(|v| format!("{v}")).collect();
+        let (exit, stdout, stderr) = go(&format!(
+            "frame(x = [{}]).ks_test(x, dist.normal(), estimated: true)\n",
+            written.join(", ")
+        ));
+        assert_eq!(exit, 0, "{stderr}");
+        let dallal = stdout.contains(
+            "\np-value by Dallal and Wilkinson's (1986) approximation of Lilliefors' distribution\n",
+        );
+        let stephens = stdout.contains(
+            "\np-value by Stephens' (1974) approximation of Lilliefors' distribution, used where Dallal and Wilkinson's (1986) gives more than 0.1\n",
+        );
+        assert_eq!((dallal, stephens), (first, !first), "{stdout}");
+    }
+}

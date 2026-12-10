@@ -96,7 +96,7 @@ let shape = w2010
     .histogram(bins: 30, scale: density)
     .density()
     .rug(alpha: 0.2)
-    .vline(at: 3.02)
+    .vline(at: 2.99)
     .theme(name: minimal)
 shape.export("output/fig9_shape.svg")
 
@@ -110,7 +110,7 @@ let boxes = w2010
 boxes.export("output/fig10_boxes.svg", size: two_column)
 
 // 11. Areas stacked: the workers of each year by union membership, in colours given by hand,
-//     with a step line for their total, a line across at two thousand and a word beside it.
+//     with a step line for their total, a line across at two thousand and its label beside it.
 let counts = wages.aggregate(workers = n(), by: [year, union])
 let totals = wages.aggregate(workers = n(), by: year)
 let stacked = counts
@@ -125,7 +125,7 @@ stacked
 stacked.export("output/fig11_stacked.svg")
 
 // 12. A heat map with its numbers: the mean log wage by schooling and experience in bands, on
-//     the viridis ramp, with a title and a caption. In the three formats.
+//     the viridis ramp, with its legend named and a caption. In the three formats.
 let cells = wages
     .drop_missing([wage, exper])
     .add(

@@ -44,8 +44,8 @@ two.first_stage()
 
 // 6. A weak instrument. On three hundred employees the distance alone barely moves the
 //    take-up: the fit warns, its interval is not to be trusted, and the Anderson–Rubin set,
-//    valid whatever the instrument's strength, says how little the data tell. Beside it, the
-//    set of the strong instrument, which is close to the usual interval.
+//    valid whatever the instrument's strength, has no bounds (in these rows it leaves the true
+//    4.5 out, as a 95% set does one time in twenty). Beside it, the strong instrument's set.
 let weak = staff.head(300).ivreg(productivity ~ age + training, instruments: training ~ distance)
 weak
 weak.ar_test()

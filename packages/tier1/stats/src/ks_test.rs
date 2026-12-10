@@ -224,6 +224,23 @@ pub fn p_value(n: usize, d: f64, ties: bool) -> (f64, Method) {
     }
 }
 
+/// Dallal and Wilkinson's (1986) approximation of the p-value of Lilliefors' statistic `k` on
+/// `n` values. Where it gives more than 0.1 the p-value is Stephens' (1974) instead, and the
+/// line under the result names the one that gave the figure printed.
+pub fn dallal_wilkinson(k: f64, n: usize) -> f64 {
+    let nf = n as f64;
+    let (kd, nd) = if n <= 100 {
+        (k, nf)
+    } else {
+        (k * pow(nf / 100.0, 0.49), 100.0)
+    };
+    exp(
+        -7.01256 * kd * kd * (nd + 2.78019) + 2.99587 * kd * sqrt(nd + 2.78019) - 0.122119
+            + 0.974598 / sqrt(nd)
+            + 1.67997 / nd,
+    )
+}
+
 /// Lilliefors' test of `sorted` against the normal family with the mean and standard deviation
 /// of the data: D, the p-value by Dallal and Wilkinson's approximation (Stephens' above 0.1),
 /// and the two estimates; `None` below five values or with a zero standard deviation.
@@ -238,16 +255,7 @@ pub fn lilliefors(sorted: &[f64]) -> Option<(f64, f64, f64, f64)> {
     }
     let k = statistic(sorted, |x| normal_tails((x - m) / s).lower);
     let nf = n as f64;
-    let (kd, nd) = if n <= 100 {
-        (k, nf)
-    } else {
-        (k * pow(nf / 100.0, 0.49), 100.0)
-    };
-    let mut p = exp(
-        -7.01256 * kd * kd * (nd + 2.78019) + 2.99587 * kd * sqrt(nd + 2.78019) - 0.122119
-            + 0.974598 / sqrt(nd)
-            + 1.67997 / nd,
-    );
+    let mut p = dallal_wilkinson(k, n);
     if p > 0.1 {
         let kk = (sqrt(nf) - 0.01 + 0.85 / sqrt(nf)) * k;
         let (k2, k3, k4) = (kk * kk, kk * kk * kk, kk * kk * kk * kk);
@@ -445,8 +453,14 @@ pub fn ks_test(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                 fixed(m, 3),
                 fixed(s, 3)
             ),
-            "p-value by Dallal and Wilkinson's (1986) approximation of Lilliefors' distribution"
-                .to_string(),
+            // The approximation that gave the figure: Stephens' where the first gives more
+            // than 0.1 (until release 0.10.0, step 49, the line named the first in every case).
+            if dallal_wilkinson(d, n) > 0.1 {
+                "p-value by Stephens' (1974) approximation of Lilliefors' distribution, used where Dallal and Wilkinson's (1986) gives more than 0.1"
+            } else {
+                "p-value by Dallal and Wilkinson's (1986) approximation of Lilliefors' distribution"
+            }
+            .to_string(),
             Hypotheses {
                 h0: format!(
                     "{var} was drawn from a normal distribution with unspecified parameters"

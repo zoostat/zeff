@@ -122,7 +122,7 @@ ks_test · lwage · normal family, parameters estimated
 N = 531   mean = 2.987   sd = 0.498   (estimated from the data)
 D = 0.0259   p = 0.523
 decision at α = 0.05: fail to reject H0 (p = 0.523)
-p-value by Dallal and Wilkinson's (1986) approximation of Lilliefors' distribution
+p-value by Stephens' (1974) approximation of Lilliefors' distribution, used where Dallal and Wilkinson's (1986) gives more than 0.1
 note: 6 rows with NA in lwage dropped (line 5)
 warning[W0212]: 64 of the 531 values of `lwage` tie with another; the Kolmogorov–Smirnov test assumes a continuous distribution, so its p-value is approximate (line 5)
   = help: Lilliefors' approximation assumes distinct values, so read the p-value as a guide; for a discrete variable, `chi2_test` with `p:` compares the frequencies instead

@@ -25,7 +25,7 @@ let staff = raw
     .add(wage_gap = lwage - mean(lwage), by: region)
 staff.describe()
 
-// 3. Look. The highest wages, the cheapest hours by region, and the statistics by group.
+// 3. Look. The highest wages, the cheapest hours of the first region, the statistics by group.
 staff.sort(wage, desc: true).select([staff_id, region, wage, hours, educ]).head(5)
 staff.sort([region, hourly]).select([region, hourly, hours, wage]).head(5)
 staff.summary([wage, hourly, hours, educ], by: female)

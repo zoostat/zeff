@@ -135,6 +135,34 @@ fn a_line_never_ends_with_the_lone_dot_of_a_formula() {
     );
 }
 
+/// Found by the fuzz target on 10 December 2026 (release 0.10.0, step 49). The brace that
+/// stays on the line of a lone `.` was also written after a comment that ends in a full stop,
+/// where it became part of the comment: the formatter saw that its script no longer parsed and
+/// refused the file with an internal error. A comment on a line of its own ends its line.
+#[test]
+fn a_brace_is_never_written_after_a_comment_that_ends_in_a_full_stop() {
+    for text in [
+        "fn f() -> Int {\n    1\n    // The last word.\n}\n",
+        "fn f() -> Int {\n    // Nothing but this.\n}\n",
+        "if a {\n    b\n    // Then no more.\n} else {\n    c\n    // Nor here.\n}\n",
+        "let m = model {\n    y ~ x\n    // And no other equation.\n}\n",
+        "let g = dag {\n    x -> y\n    // And no other arrow.\n}\n",
+        "let b = [for i in xs {\n    i\n    // Each as it is.\n}]\n",
+    ] {
+        assert_eq!(formatted(text), text, "{text}");
+    }
+    // The comment may be badly placed in the script given: it keeps a line of its own.
+    assert_eq!(
+        formatted("fn f() -> Int {\n    1\n  // The last word.\n }\n"),
+        "fn f() -> Int {\n    1\n    // The last word.\n}\n"
+    );
+    // The brace after a lone dot stays on the dot's line, as before, comment or no comment.
+    assert_eq!(
+        formatted("let m = model {\n  y ~ x\n  // Every regressor.\n  z ~ . }\n"),
+        "let m = model {\n    y ~ x\n    // Every regressor.\n    z ~ . }\n"
+    );
+}
+
 /// Found by the fuzz target on the night of 13 November 2026. The lone `.` of a formula may
 /// be followed by a step, a range or more: `. .name` is a field of it. Written without the
 /// space the two dots are the token `..`, and the script is another script, so a dot never
@@ -362,7 +390,12 @@ fn commented(text: &str, choices: &[u8]) -> String {
             && !line.contains("//")
             && !text[token.span.start..at].contains("//")
         {
-            if choice.is_multiple_of(16) {
+            if choice.is_multiple_of(32) {
+                // A comment that ends in a full stop, as most do: the formatter looks at the
+                // last character written for the lone `.` of a formula, and such a comment
+                // is not one (step 49 of release 0.10.0).
+                out.push_str(&format!(" // c{count}.\n"));
+            } else if choice.is_multiple_of(16) {
                 out.push_str(&format!(" // c{count}\n"));
             } else {
                 // A pragma: where it belongs to a statement the script still parses, and it

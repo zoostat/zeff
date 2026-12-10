@@ -18,7 +18,7 @@ let sim = frame(score = dist.normal(mean: 100, sd: 15).draw(400),
 sim.describe()
 sim.summary([score, wait, visits, wage])
 
-// 3. Association: the three correlation methods, with p-values for the Pearson one.
+// 3. Association: Pearson's correlations with their p-values, Spearman's, and a covariance.
 sim.correlation([score, wait, visits, wage], p_values: true)
 sim.correlation([score, wage], method: spearman)
 sim.covariance([score, wait])

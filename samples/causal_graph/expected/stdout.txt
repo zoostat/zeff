@@ -23,7 +23,7 @@ instruments · 4 for the effect of training on productivity
 
 an instrument with variables under `given` is valid only with those held fixed in the model
 latent, so no instrument and in no set: ability
-implied_independencies · 15 statements tested on staff
+implied_independencies · 15 statements, 11 tested on staff
 
   variable   independent of   given               r   95% CI                p   p (holm)       N
   age        distance                         0.043   [0.003, 0.083]    0.034      0.345   2,400

@@ -164,7 +164,11 @@ Step 49b1 `[engine]` (10 December 2026), the first part of the pre-release routi
 
 Step 49a1 `[engine]` (10 December 2026): the weekly mutation job laid out for `identify` (16 shards), `measure` and `publish` (8 each) and the two files of the diagram's layout (24): 228 shards. The two small packages were tried here first: four gaps of their tests closed by two new tests (two rows, a correlation of exactly 0, two reversed items; the text form of `cite` asked for by name), 16 survivors read and recorded, one new key (`unused`: places nothing fills at this release).
 
-**Next.** Step 49a2 `[engine]`: the weekly mutation run on the release's code, read as its shards end; then 49b2 and 49c.
+Step 49b2a `[engine]` (10 December 2026): the eleven samples read by eye by three readers who had not written them, the figures recomputed in R: none wrong. Mended: the line under Lilliefors' test names the approximation used (Stephens' above 0.1); the heading of the tested independencies counts those tested; figure 9 of `plots` has its line at the mean; nine comments of the samples. **For the owner:** #369, thirteen wordings and layouts for 0.11.0 (the `AIC` row of `report`, "another frame than", the minus sign of a LaTeX table, a site code tested as a number, and others), taken as recommended and his to overturn.
+
+Step 49b2b1 `[engine]` (10 December 2026): the fuzzing job, started by hand, found that `zeff fmt` refused with an internal error any block whose last line is a comment ending in a full stop (the file was left as it was); mended, with a test and a stronger property test. The job is to be run again on the mended code.
+
+**Next.** Step 49a2 `[engine]`: the weekly mutation run on the release's code, read as its shards end; with it 49a3 and 49a4 (the untested places), 49b2b and 49c.
 
 **For the owner, from step 46b.** `Rscript tests/reference/r/install.R`, run by you, would install dagitty; until then the validation report says of the six graph functions that they are held to their definition by exhaustive search and that dagitty was not run.
 
