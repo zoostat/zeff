@@ -675,6 +675,15 @@ fn thirty_nodes_are_drawn_again_within_the_time_of_a_frame() {
     println!(
         "thirty nodes: {once:.2} ms the first time ({ordering:.2} for the layers and their order alone), {again:.2} ms again"
     );
+    // The two times are held on the code as the tests build it. The weekly coverage job
+    // builds it unoptimised and instrumented (`CARGO_PROFILE_DEV_OPT_LEVEL=0` in
+    // `scheduled.yml`), where the same work took 252 ms against 20 as built here (7 December
+    // 2026): there the times are printed above and not held, and everything else of the
+    // test is.
+    let unoptimised = std::env::var("CARGO_PROFILE_DEV_OPT_LEVEL").is_ok_and(|level| level == "0");
+    if unoptimised {
+        return;
+    }
     assert!(
         once < 250.0,
         "the first layout of thirty nodes took {once:.2} ms"
