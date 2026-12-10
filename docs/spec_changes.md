@@ -1732,3 +1732,9 @@ No normative text is changed: section 14 is amended release by release when each
 At the owner's word ("Yes, record it"), a new entry, #372: `what_next()`, `x.what_next()` and `zeff next`, which give the next steps of an analysis from the project's facts by written rules, never reading a p-value; rules kept in a What next section of every help page and made part of the definition of done; the engine and sixty functions at 0.13.0, every function by 0.15.0, the card in Zemp Lite 0.7; the run-record fields it reads fixed at 0.11.0.
 
 No normative text is changed: the catalogue, the help contract, the testing handbook and section 14 are amended at the opening of 0.13.0.
+
+## 10 December 2026 — zeff_open_decisions.md, #373 new and decided; #357 amended
+
+At the owner's word ("Yes, record it"), a new entry, #373: `study()`, the design declared once, setting the default standard errors and warning of controls measured after assignment, with the survey design of 1.17 folded into it (0.14.0); `m.coef(term)` an estimate that carries its uncertainty through arithmetic and across fits, and `interpret()`, results in words whose causal wording comes only from the study or the graph (0.15.0); three further ideas planned after 1.0. #357's row carries a note.
+
+No normative text is changed: the catalogue, the help contract, the testing handbook and section 14 are amended at the openings of 0.14.0 and 0.15.0.
