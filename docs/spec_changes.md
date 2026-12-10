@@ -1704,3 +1704,9 @@ No normative text is changed: row 0.11.0 of section 14 of the Engine Specificati
 ## 10 December 2026 — zeff_open_decisions.md, new entry #367
 
 At the owner's word ("Yes, note it for 0.11"), a new entry records that the "Coming from R or Stata" tables of the help leave out add-ons in wide use, `reghdfe` above all, which `reg`'s table replaces with `areg` (one effect only). Recommended A, taken under the standing instruction: `reg`'s table gains `reghdfe`, and every table is swept for the add-ons the entry lists, at 0.11.0. No normative text is changed.
+
+## 10 December 2026 — zeff_open_decisions.md, #368 new and decided; #161, #361 and #366 amended
+
+At the owner's word ("Yes, record it"), after asking whether the playground is really important, a new entry, #368, replaces the browser playground of #161 with a page of the article's examples, each opened as a project in Zemp Lite's web app; the translation page made from the help stays, and the check against the article's output is `zeff verify` on the replication package. #161, #361 and #366 carry notes.
+
+No normative text is changed: row 0.12.0 of section 14 loses the playground when #357's rows are written at the opening of 0.12.0.
