@@ -1765,3 +1765,9 @@ At the owner's word ("yes record it. but also note there is a run button at the 
 
 No normative text is changed: the Zemp Specification's editor rows are amended at the opening of Zemp Lite 0.4.
 
+## 10 December 2026 — zeff_open_decisions.md, #378 to #381 new and decided
+
+At the owner's word ("yes record them, but to be implemented later after 1.0"), four new entries from a comparison of Zemp with modern IDEs: #378, any number clicked shows where it came from; #379, what changed since the last run; #380, the sample flow in the notes; #381, the assumptions ledger. All four for Zemp after 1.0, placed when its releases after 1.0 are planned.
+
+No normative text is changed: the Zemp Specification's sections 5 and 15 are amended when those releases are planned.
+
