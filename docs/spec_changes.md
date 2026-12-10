@@ -1777,3 +1777,9 @@ At the owner's word ("researchers first, but students matter too", then "Yes, re
 
 No normative text is changed: the help contract, the catalogue and section 14 are amended at the openings of 0.13.0 and 0.15.0.
 
+
+## 11 December 2026 — zeff_open_decisions.md, #383 new and decided; #175, #184, #185 and #186 amended
+
+At the owner's word ("Do zeff really need debugging/traceback tools", then "yes, defer 184 and 185 to after 1.0"), a new entry, #383: the debugging tools rated against what researchers and students need. #184 (searching the passes of a block) and #185 (opening a call or a pass by replay) move from before 1.0 to after it, with #186 (the console line inside a replayed pass or call), which rests on #185; their engine items of #175 (C24, C25, C27 and the change of each field from the pass before, part of C23) leave 0.11.0. Kept before 1.0: the message on the line, the traceback through the script's own functions (built), and **Run to here** with the loop inspector of #76, whose fields of each pass stay at 0.11.0. Breakpoints and stepping stay rejected.
+
+No normative text is changed: the Zemp Specification's list for the margin editor before Zemp Lite 1.0 (section 5) is amended when Zemp Lite 0.5 is planned, and the checklist of 0.11.0 is written without the deferred items.
