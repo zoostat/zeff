@@ -44,6 +44,13 @@
 #                over, when the basis is rebuilt, or a shortcut whose answer the general
 #                route gives as well; the verdict is held against a search over every
 #                direction, on designs small enough to search
+# From 10 December 2026 the code release 0.10.0 added is read under the same keys (release
+# 0.10.0, step 49a; docs/decisions.md). One key is of that code alone.
+#   unused       a place that nothing fills at this release: an option of a fit that no help
+#                page ties a work to (`weights`, `link:`, `family:`), the DOI of Zeff itself,
+#                which the citation file does not hold, and the notes of a test's result,
+#                which no test writes; a test is owed with the first page, file or test
+#                that fills it
 kernel/zeff-kernels/src/demean.rs	delete ! in without_singletons	2	hang
 kernel/zeff-kernels/src/demean.rs	replace && with || in demean	1	earlier
 kernel/zeff-kernels/src/demean.rs	replace < with <= in demean	4	earlier
@@ -623,3 +630,15 @@ packages/tier2/regress/src/reg.rs	replace == with != in reg	1	earlier
 packages/tier2/regress/src/reg.rs	replace > with >= in driving_observations	1	earlier
 packages/tier2/regress/src/reg.rs	replace > with >= in reg	2	earlier
 packages/tier2/regress/src/reg.rs	replace || with && in driving_observations	1	earlier
+packages/tier2/measure/src/reliability.rs	replace - with + in covariances	2	identity
+packages/tier2/measure/src/reliability.rs	replace && with || in scale	1	identity
+packages/tier2/measure/src/reliability.rs	replace > with >= in scale	3	identity
+packages/tier1/publish/src/cite.rs	delete field doi from struct Work expression in zeff_itself	1	unused
+packages/tier1/publish/src/cite.rs	delete match arm ("weights", None) in used	1	unused
+packages/tier1/publish/src/cite.rs	delete match arm ("link", Some(word)) in used	1	unused
+packages/tier1/publish/src/cite.rs	delete match arm ("family", Some(word)) in used	1	unused
+packages/tier1/publish/src/cite.rs	replace == with != in used	2	unused
+packages/tier1/publish/src/report.rs	replace match guard estimate.value.is_finite() with true in Shown::cell	1	fence
+packages/tier1/publish/src/report.rs	replace < with <= in report	1	edge
+packages/tier1/publish/src/report.rs	replace + with - in tests_report	1	unused
+packages/tier1/publish/src/report.rs	replace + with * in tests_report	1	unused

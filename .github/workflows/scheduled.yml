@@ -409,6 +409,21 @@ jobs:
     # with the mutants dealt in turn, shard k of 32 is shards k and k + 32 of 64, and shard k
     # of 12 is shards k and k + 12 of 24, so that a shard that was cut off is run again as its
     # two halves and nothing else (`shard`, below), as long as the package's code is the same.
+    # From 0.10.0 (step 49a) the three packages the release added are in the job, and the
+    # layout of a diagram: `zeff-identify` (673 mutants, the criteria of a causal graph) in 16
+    # shards of 42, `zeff-measure` (199, the measurement scales) and `zeff-publish` (202, the
+    # tables of a paper) in 8 shards of 25 each, and of `zeff-plot` the two files that lay a
+    # diagram out, `layered.rs` and `placed.rs` (835 of the package's 10,069), in 24 shards of
+    # 35. The rest of the plot package draws what its stored drawings hold to the byte and is
+    # not an estimator; an entry that takes only some files of a package names them in
+    # `files`, which every call of the tool below is given. Tried here before the job was
+    # laid out (10 December 2026): the tests of `measure` leave 6 of its 199 mutants, all of
+    # them recorded; those of `publish` leave 39 of 202, since a table of fits is tested where
+    # the fits are made, and the tests of the four packages named with the conformance suite
+    # catch 28 of the 39, at three minutes for each one they do not catch here and several
+    # times that on a runner. So the shards of `publish` are small, and those of `measure`
+    # with them; the layout's are sized by the plot package's own tests, which take some two
+    # minutes on a runner.
     name: weekly (mutation testing, ${{ matrix.package }} ${{ matrix.shard }} of ${{ matrix.of }})
     if: >-
       github.event_name == 'workflow_dispatch' && (inputs.job == 'both' || inputs.job == 'weekly')
@@ -599,6 +614,62 @@ jobs:
           - { package: zeff-glm, shard: 1, of: 4, uses: "zeff-conformance" }
           - { package: zeff-glm, shard: 2, of: 4, uses: "zeff-conformance" }
           - { package: zeff-glm, shard: 3, of: 4, uses: "zeff-conformance" }
+          - { package: zeff-identify, shard: 0, of: 16, uses: "zeff-conformance" }
+          - { package: zeff-identify, shard: 1, of: 16, uses: "zeff-conformance" }
+          - { package: zeff-identify, shard: 2, of: 16, uses: "zeff-conformance" }
+          - { package: zeff-identify, shard: 3, of: 16, uses: "zeff-conformance" }
+          - { package: zeff-identify, shard: 4, of: 16, uses: "zeff-conformance" }
+          - { package: zeff-identify, shard: 5, of: 16, uses: "zeff-conformance" }
+          - { package: zeff-identify, shard: 6, of: 16, uses: "zeff-conformance" }
+          - { package: zeff-identify, shard: 7, of: 16, uses: "zeff-conformance" }
+          - { package: zeff-identify, shard: 8, of: 16, uses: "zeff-conformance" }
+          - { package: zeff-identify, shard: 9, of: 16, uses: "zeff-conformance" }
+          - { package: zeff-identify, shard: 10, of: 16, uses: "zeff-conformance" }
+          - { package: zeff-identify, shard: 11, of: 16, uses: "zeff-conformance" }
+          - { package: zeff-identify, shard: 12, of: 16, uses: "zeff-conformance" }
+          - { package: zeff-identify, shard: 13, of: 16, uses: "zeff-conformance" }
+          - { package: zeff-identify, shard: 14, of: 16, uses: "zeff-conformance" }
+          - { package: zeff-identify, shard: 15, of: 16, uses: "zeff-conformance" }
+          - { package: zeff-measure, shard: 0, of: 8, uses: "zeff-conformance" }
+          - { package: zeff-measure, shard: 1, of: 8, uses: "zeff-conformance" }
+          - { package: zeff-measure, shard: 2, of: 8, uses: "zeff-conformance" }
+          - { package: zeff-measure, shard: 3, of: 8, uses: "zeff-conformance" }
+          - { package: zeff-measure, shard: 4, of: 8, uses: "zeff-conformance" }
+          - { package: zeff-measure, shard: 5, of: 8, uses: "zeff-conformance" }
+          - { package: zeff-measure, shard: 6, of: 8, uses: "zeff-conformance" }
+          - { package: zeff-measure, shard: 7, of: 8, uses: "zeff-conformance" }
+          - { package: zeff-publish, shard: 0, of: 8, uses: "zeff-results zeff-stats zeff-regress zeff-glm zeff-conformance" }
+          - { package: zeff-publish, shard: 1, of: 8, uses: "zeff-results zeff-stats zeff-regress zeff-glm zeff-conformance" }
+          - { package: zeff-publish, shard: 2, of: 8, uses: "zeff-results zeff-stats zeff-regress zeff-glm zeff-conformance" }
+          - { package: zeff-publish, shard: 3, of: 8, uses: "zeff-results zeff-stats zeff-regress zeff-glm zeff-conformance" }
+          - { package: zeff-publish, shard: 4, of: 8, uses: "zeff-results zeff-stats zeff-regress zeff-glm zeff-conformance" }
+          - { package: zeff-publish, shard: 5, of: 8, uses: "zeff-results zeff-stats zeff-regress zeff-glm zeff-conformance" }
+          - { package: zeff-publish, shard: 6, of: 8, uses: "zeff-results zeff-stats zeff-regress zeff-glm zeff-conformance" }
+          - { package: zeff-publish, shard: 7, of: 8, uses: "zeff-results zeff-stats zeff-regress zeff-glm zeff-conformance" }
+          - { package: zeff-plot, shard: 0, of: 24, uses: "zeff-identify zeff-conformance", files: "--file packages/tier1/plot/src/layered.rs --file packages/tier1/plot/src/placed.rs" }
+          - { package: zeff-plot, shard: 1, of: 24, uses: "zeff-identify zeff-conformance", files: "--file packages/tier1/plot/src/layered.rs --file packages/tier1/plot/src/placed.rs" }
+          - { package: zeff-plot, shard: 2, of: 24, uses: "zeff-identify zeff-conformance", files: "--file packages/tier1/plot/src/layered.rs --file packages/tier1/plot/src/placed.rs" }
+          - { package: zeff-plot, shard: 3, of: 24, uses: "zeff-identify zeff-conformance", files: "--file packages/tier1/plot/src/layered.rs --file packages/tier1/plot/src/placed.rs" }
+          - { package: zeff-plot, shard: 4, of: 24, uses: "zeff-identify zeff-conformance", files: "--file packages/tier1/plot/src/layered.rs --file packages/tier1/plot/src/placed.rs" }
+          - { package: zeff-plot, shard: 5, of: 24, uses: "zeff-identify zeff-conformance", files: "--file packages/tier1/plot/src/layered.rs --file packages/tier1/plot/src/placed.rs" }
+          - { package: zeff-plot, shard: 6, of: 24, uses: "zeff-identify zeff-conformance", files: "--file packages/tier1/plot/src/layered.rs --file packages/tier1/plot/src/placed.rs" }
+          - { package: zeff-plot, shard: 7, of: 24, uses: "zeff-identify zeff-conformance", files: "--file packages/tier1/plot/src/layered.rs --file packages/tier1/plot/src/placed.rs" }
+          - { package: zeff-plot, shard: 8, of: 24, uses: "zeff-identify zeff-conformance", files: "--file packages/tier1/plot/src/layered.rs --file packages/tier1/plot/src/placed.rs" }
+          - { package: zeff-plot, shard: 9, of: 24, uses: "zeff-identify zeff-conformance", files: "--file packages/tier1/plot/src/layered.rs --file packages/tier1/plot/src/placed.rs" }
+          - { package: zeff-plot, shard: 10, of: 24, uses: "zeff-identify zeff-conformance", files: "--file packages/tier1/plot/src/layered.rs --file packages/tier1/plot/src/placed.rs" }
+          - { package: zeff-plot, shard: 11, of: 24, uses: "zeff-identify zeff-conformance", files: "--file packages/tier1/plot/src/layered.rs --file packages/tier1/plot/src/placed.rs" }
+          - { package: zeff-plot, shard: 12, of: 24, uses: "zeff-identify zeff-conformance", files: "--file packages/tier1/plot/src/layered.rs --file packages/tier1/plot/src/placed.rs" }
+          - { package: zeff-plot, shard: 13, of: 24, uses: "zeff-identify zeff-conformance", files: "--file packages/tier1/plot/src/layered.rs --file packages/tier1/plot/src/placed.rs" }
+          - { package: zeff-plot, shard: 14, of: 24, uses: "zeff-identify zeff-conformance", files: "--file packages/tier1/plot/src/layered.rs --file packages/tier1/plot/src/placed.rs" }
+          - { package: zeff-plot, shard: 15, of: 24, uses: "zeff-identify zeff-conformance", files: "--file packages/tier1/plot/src/layered.rs --file packages/tier1/plot/src/placed.rs" }
+          - { package: zeff-plot, shard: 16, of: 24, uses: "zeff-identify zeff-conformance", files: "--file packages/tier1/plot/src/layered.rs --file packages/tier1/plot/src/placed.rs" }
+          - { package: zeff-plot, shard: 17, of: 24, uses: "zeff-identify zeff-conformance", files: "--file packages/tier1/plot/src/layered.rs --file packages/tier1/plot/src/placed.rs" }
+          - { package: zeff-plot, shard: 18, of: 24, uses: "zeff-identify zeff-conformance", files: "--file packages/tier1/plot/src/layered.rs --file packages/tier1/plot/src/placed.rs" }
+          - { package: zeff-plot, shard: 19, of: 24, uses: "zeff-identify zeff-conformance", files: "--file packages/tier1/plot/src/layered.rs --file packages/tier1/plot/src/placed.rs" }
+          - { package: zeff-plot, shard: 20, of: 24, uses: "zeff-identify zeff-conformance", files: "--file packages/tier1/plot/src/layered.rs --file packages/tier1/plot/src/placed.rs" }
+          - { package: zeff-plot, shard: 21, of: 24, uses: "zeff-identify zeff-conformance", files: "--file packages/tier1/plot/src/layered.rs --file packages/tier1/plot/src/placed.rs" }
+          - { package: zeff-plot, shard: 22, of: 24, uses: "zeff-identify zeff-conformance", files: "--file packages/tier1/plot/src/layered.rs --file packages/tier1/plot/src/placed.rs" }
+          - { package: zeff-plot, shard: 23, of: 24, uses: "zeff-identify zeff-conformance", files: "--file packages/tier1/plot/src/layered.rs --file packages/tier1/plot/src/placed.rs" }
     steps:
       - name: Check out the repository
         if: env.SELECTED == 'true'
@@ -650,7 +721,7 @@ jobs:
           # tests, which run in seconds, so the floor is the whole budget of each pass.
           # Pass one: the package's own tests, with a floor of two minutes, which covers a slow
           # failure under them and is what a hang by nature costs.
-          (cargo mutants --package ${{ matrix.package }} --shard ${{ matrix.shard }}/${{ matrix.of }} --sharding round-robin --test-workspace false --timeout-multiplier 5 --minimum-test-timeout 120 --output mutants -- -- --skip draws_recover_their_distribution --skip every_family_agrees_with_r_at_six_digits || true) 2>&1 | tail -40
+          (cargo mutants --package ${{ matrix.package }} ${{ matrix.files }} --shard ${{ matrix.shard }}/${{ matrix.of }} --sharding round-robin --test-workspace false --timeout-multiplier 5 --minimum-test-timeout 120 --output mutants -- -- --skip draws_recover_their_distribution --skip every_family_agrees_with_r_at_six_digits || true) 2>&1 | tail -40
           mkdir -p pass1 && cp mutants/mutants.out/*.txt pass1/ || true
           echo "Pass one, against the package's own tests: caught $(wc -l < pass1/caught.txt | tr -d ' '), missed $(wc -l < pass1/missed.txt | tr -d ' '), timed out $(wc -l < pass1/timeout.txt | tr -d ' '), unviable $(wc -l < pass1/unviable.txt | tr -d ' ')"
           # Pass two: what pass one missed, against the tests of the packages that use this one,
@@ -670,7 +741,7 @@ jobs:
           # where 14 were left). So the second pass takes no shard: every mutant of the package
           # that is not one of this shard's leftovers is written down as settled, and the tool
           # is left with exactly the leftovers.
-          cargo mutants --list --package ${{ matrix.package }} | sort > all.txt
+          cargo mutants --list --package ${{ matrix.package }} ${{ matrix.files }} | sort > all.txt
           sort pass1/missed.txt > left.txt
           comm -23 all.txt left.txt > mutants/mutants.out/caught.txt
           echo "Pass two retests $(wc -l < left.txt | tr -d ' ') mutants of $(wc -l < all.txt | tr -d ' ') in the package"
@@ -701,7 +772,7 @@ jobs:
             fi
             echo "The guard: $(grep -c '^test result: ok' guard.log) test programs of pass two pass on the unmutated code under its limit"
             cargo clean
-            (cargo mutants --package ${{ matrix.package }} --iterate $TEST_PACKAGES --timeout-multiplier 5 --minimum-test-timeout 1800 --output mutants -- -- $SKIPS || true) 2>&1 | tail -40
+            (cargo mutants --package ${{ matrix.package }} ${{ matrix.files }} --iterate $TEST_PACKAGES --timeout-multiplier 5 --minimum-test-timeout 1800 --output mutants -- -- $SKIPS || true) 2>&1 | tail -40
             # A mutant that asks for memory without bound is caught by the limit, and rightly;
             # but if most of the mutants of pass two end so, the limit is catching the tests and
             # not the mutants. The count is printed for the reader of the note.
@@ -792,7 +863,7 @@ jobs:
             echo "A survivor is new when the package's shards together hold it more often than the recorded list does."
             echo
           } >> "$GITHUB_STEP_SUMMARY"
-          for package in zeff-numeric zeff-kernels zeff-results zeff-regress zeff-stats zeff-glm; do
+          for package in zeff-numeric zeff-kernels zeff-results zeff-regress zeff-stats zeff-glm zeff-identify zeff-measure zeff-publish zeff-plot; do
             # `|| true`: `ls` fails where a package left no report, and under `pipefail` that
             # failure would end the step at the first package a run by hand did not ask for,
             # as it did on 26 November 2026 (45815580124), the job's first run.

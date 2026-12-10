@@ -626,6 +626,56 @@ fn the_boundaries_are_refused_or_warned_of_with_their_reasons() {
     );
 }
 
+/// Three boundaries that the reference cases do not stand on: the fewest rows the function
+/// takes, an item whose correlation with the rest is exactly 0, and two reversed items at once.
+#[test]
+fn two_rows_a_correlation_of_exactly_zero_and_two_reversed_items() {
+    let edge = zeff_validation::check("reliability", REFERENCE, "edge cases");
+    // Two rows are enough: the variances are 2 and 4.5 and the covariance 3, so the matrix
+    // sums to 12.5 and alpha is 2 × (1 − 6.5 / 12.5) = 0.96.
+    let script = "let r = frame(a = [1, 3], b = [2, 5]).reliability([a, b])\nprint(format(r.statistic(), digits: 15), r.n_obs())\n";
+    let got = printed(script);
+    assert!(close(got[0], 0.96, 1e-14), "{got:?}");
+    assert_eq!(got[1], 2.0);
+    edge.edge(
+        "frame(a = [1, 3], b = [2, 5]).reliability([a, b])",
+        "computed on two rows: alpha is 2 × (1 − 6.5 / 12.5) = 0.96",
+    );
+    // An item whose covariance with each of the others is exactly 0: its correlation with the
+    // rest is 0, which is not against the scale, and nothing is warned of.
+    let script =
+        "frame(a = [1, 2, 3, 4], b = [2, 1, 4, 3], c = [1, -1, -1, 1]).reliability([a, b, c])";
+    let (exit, stdout, stderr) = go(&format!("{script}\n"));
+    assert_eq!(exit, 0, "{stderr}");
+    assert!(!stderr.contains("W0213"), "{stderr}");
+    let row = stdout
+        .lines()
+        .find(|line| line.trim_start().starts_with("c "))
+        .unwrap();
+    assert!(row.contains(" 0.000 "), "{row}");
+    edge.edge(
+        script,
+        "computed, the correlation of `c` with the rest exactly 0, and no warning: 0 is not against the scale",
+    );
+    // Two reversed items: the same as the scale whose two items are negated by hand, and not
+    // the scale as it stands.
+    let reversed = printed(&format!(
+        "let r = dataset(engagement).reliability([eng1..eng6], reverse: [eng4, eng2])\n{FIGURES}"
+    ));
+    let by_hand = printed(&format!(
+        "let r = dataset(engagement).add(eng2 = 0 - eng2, eng4 = 0 - eng4).reliability([eng1..eng6])\n{FIGURES}"
+    ));
+    let as_it_stands = printed(&format!(
+        "let r = dataset(engagement).reliability([eng1..eng6])\n{FIGURES}"
+    ));
+    assert_eq!(reversed, by_hand);
+    assert!((reversed[0] - as_it_stands[0]).abs() > 0.01);
+    edge.edge(
+        "dataset(engagement).reliability([eng1..eng6], reverse: [eng4, eng2])",
+        "two reversed items give what the two items negated by hand give, to the bit",
+    );
+}
+
 fn property_cases() -> u32 {
     std::env::var("property_cases")
         .ok()

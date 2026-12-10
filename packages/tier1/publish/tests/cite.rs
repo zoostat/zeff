@@ -302,6 +302,19 @@ fn export_writes_a_bib_and_a_ris_file_whatever_the_table_printed() {
     assert!(read("references.tex").contains("MacKinnon, J. G. and White, H. (1985)"));
 }
 
+/// `format: text` is the form printed when no form is asked for, word for word.
+#[test]
+fn the_text_form_asked_for_by_name_is_the_form_without_a_name() {
+    for what in ["", "t_test", "wages"] {
+        let comma = if what.is_empty() { "" } else { ", " };
+        let named = run(&format!("cite({what}{comma}format: text)\n"));
+        let plain = run(&format!("cite({what})\n"));
+        assert_eq!(named.exit_code, 0, "{}", named.output.stderr);
+        assert_eq!(named.output.stdout, plain.output.stdout);
+        assert!(!named.output.stdout.contains("TY  - "));
+    }
+}
+
 #[test]
 fn every_message() {
     let scripts = [
