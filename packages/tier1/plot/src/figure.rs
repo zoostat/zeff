@@ -13,7 +13,7 @@
 
 use zeff_core::display::format_float;
 use zeff_core::value::{
-    FigureFormat, FigureProblem, FigureRequest, FigureSize, Plot, PlotTheme, ThemeName,
+    FigureFormat, FigureProblem, FigureRequest, FigureSize, Plot, PlotTheme, ThemeMode, ThemeName,
 };
 
 use crate::drawing::Drawing;
@@ -63,6 +63,7 @@ fn laid_out(
     plot: &Plot,
     size: Size,
     theme: Option<ThemeName>,
+    mode: Option<ThemeMode>,
     notes: bool,
     in_dots: bool,
 ) -> Result<Drawing, FigureProblem> {
@@ -72,12 +73,18 @@ fn laid_out(
     }
     // The theme the script gives the plot, `journal` where it says nothing, unless another
     // is asked for.
+    // The form is the one asked for, the plot's own where none is, and the light one of a
+    // theme that is named in the plot's place.
     let theme = Theme::of(&match theme {
         Some(name) => PlotTheme {
             name,
             base_size: None,
+            mode: mode.unwrap_or_default(),
         },
-        None => drawn.theme,
+        None => PlotTheme {
+            mode: mode.unwrap_or(drawn.theme.mode),
+            ..drawn.theme
+        },
     });
     let laid = if notes {
         layout_with_notes(&drawn, size, &theme)
@@ -195,15 +202,29 @@ fn laid_out(
 /// `plot` as an SVG on a page of `width` by `height` points, for an interface that draws a
 /// plot of a run at the size of its pane (open decision #197): the same layout and the same
 /// writer as `export`, so that at the points of a page `export` writes, the text is the same
-/// byte for byte. `theme` is the plot's own where none is given.
+/// byte for byte. `theme` is the plot's own where none is given, and `mode` the form of that
+/// theme, light or dark, the plot's own where none is given (open decision #349: `screen`
+/// alone has a dark form in this release, and the caller refuses another).
 pub fn svg_at(
     plot: &Plot,
     width: f64,
     height: f64,
     theme: Option<ThemeName>,
+    mode: Option<ThemeMode>,
 ) -> Result<String, FigureProblem> {
-    let drawing = laid_out(plot, Size::Points(width, height), theme, false, false)?;
+    let drawing = drawing_at(plot, width, height, theme, mode)?;
     Ok(svg::write(&drawing))
+}
+
+/// The drawing [`svg_at`] writes: `plot` laid out on a page of `width` by `height` points.
+pub fn drawing_at(
+    plot: &Plot,
+    width: f64,
+    height: f64,
+    theme: Option<ThemeName>,
+    mode: Option<ThemeMode>,
+) -> Result<Drawing, FigureProblem> {
+    laid_out(plot, Size::Points(width, height), theme, mode, false, false)
 }
 
 /// The bytes of `plot` as the figure `request` asks for.
@@ -217,6 +238,7 @@ pub fn write(plot: &Plot, request: &FigureRequest) -> Result<Vec<u8>, FigureProb
     let drawing = laid_out(
         plot,
         size,
+        None,
         None,
         request.notes,
         request.format == FigureFormat::Png,

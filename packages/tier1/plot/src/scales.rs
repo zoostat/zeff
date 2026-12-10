@@ -15,7 +15,7 @@ use std::rc::Rc;
 use zeff_core::runtime::{Args, CallContext, Fail, fail};
 use zeff_core::value::{
     Aesthetic, AxisKind, Coord, FacetScales, LegendPlace, Palette, Plot, PlotAxis, PlotFacet,
-    PlotScale, PlotTheme, ThemeName, Value,
+    PlotScale, PlotTheme, ThemeMode, ThemeName, Value,
 };
 use zeff_diagnostics::Diagnostic;
 use zeff_diagnostics::Span;
@@ -773,23 +773,51 @@ pub fn labels(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
 
 const TH_NAME: usize = 1;
 const TH_BASE: usize = 2;
+const TH_MODE: usize = 3;
 
-/// `p.theme(name: journal | minimal | slide = journal, base_size: Float = 9)`: the theme a
-/// figure is drawn by.
+/// `p.theme(name: journal | minimal | slide | screen = journal, base_size: Float = 9, mode:
+/// light | dark = light)`: the theme a figure is drawn by, and its form.
 pub fn theme(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     let Some(Value::Plot(plot)) = args.get(P) else {
         return Err(internal(ctx, "a theme reached its body without a plot"));
     };
     let name = match args.get(TH_NAME) {
         None | Some(Value::Na) => ThemeName::Journal,
-        Some(Value::Word(word)) => match word.as_str() {
-            "journal" => ThemeName::Journal,
-            "minimal" => ThemeName::Minimal,
-            "slide" => ThemeName::Slide,
-            _ => return Err(internal(ctx, "a theme that is none of the three")),
+        Some(Value::Word(word)) => match ThemeName::named(word.as_str()) {
+            Some(name) => name,
+            None => return Err(internal(ctx, "a theme that is none of the four")),
         },
         Some(_) => return Err(internal(ctx, "a theme that is not a word")),
     };
+    let mode = match args.get(TH_MODE) {
+        None | Some(Value::Na) => ThemeMode::Light,
+        Some(Value::Word(word)) => match ThemeMode::named(word.as_str()) {
+            Some(mode) => mode,
+            None => {
+                return Err(internal(
+                    ctx,
+                    "a form of a theme that is neither of the two",
+                ));
+            }
+        },
+        Some(_) => return Err(internal(ctx, "a form of a theme that is not a word")),
+    };
+    // `screen` alone has a dark form in this release (open decision #349, point 2); the
+    // themes of print have theirs after 1.0 (#142).
+    if mode == ThemeMode::Dark && name != ThemeName::Screen {
+        return Err(fail(
+            Diagnostic::error(
+                "Z0401",
+                format!(
+                    "`mode: dark` of `theme` is the dark form of `screen`, and `{}` has none",
+                    name.name()
+                ),
+            )
+            .in_file(ctx.script)
+            .primary(ctx.span_of(TH_MODE), "a dark form this theme does not have")
+            .help("write `theme(screen, mode: dark)`, or leave out `mode:`; `journal`, `minimal` and `slide` are drawn on a white page"),
+        ));
+    }
     let base_size = match args.get(TH_BASE) {
         None | Some(Value::Na) => None,
         Some(value) => {
@@ -818,7 +846,12 @@ pub fn theme(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     };
     let mut next = (**plot).clone();
     // What is said last of the theme takes the place of what was said.
-    next.theme = PlotTheme { name, base_size };
+    next.theme = PlotTheme {
+        name,
+        base_size,
+        mode,
+    };
+    next.themed = true;
     describe(&mut next);
     Ok(Value::Plot(Rc::new(next)))
 }

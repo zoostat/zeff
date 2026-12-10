@@ -264,14 +264,25 @@ impl Host {
     /// without a new run (open decision #197; Zemp Specification, section 7, "Redraw to
     /// fit"): the interface gives the size of its pane and is given the plot at that size,
     /// its text at the sizes of the theme, never stretched. `index` is the plot's place in the
-    /// list the run's outcome gave. `theme` is `journal`, `minimal` or `slide`; without one
-    /// the plot has the theme its script gave it. The layout and the writer are those of
+    /// list the run's outcome gave. `theme` is `journal`, `minimal`, `slide` or `screen`;
+    /// without one the plot has the theme its script gave it. `mode` is `light` or `dark`,
+    /// the form of the theme (open decision #349): without one the form is the plot's own,
+    /// or the light one of a theme named here; `screen` alone has a dark form in this
+    /// release, so an interface turns a plot from light to dark and back without a run by
+    /// asking for `screen` in each. The layout and the writer are those of
     /// `export`, so at the points of a page `export` writes, the text is the same byte for
     /// byte. What comes back is a line of JSON of type `plot`, or of type `error` with
     /// `of_size` saying whether the size is at fault (a pane too small for the plot's labels)
     /// or the plot.
-    pub fn plot_svg(&self, index: usize, width: f64, height: f64, theme: Option<&str>) -> String {
-        use zeff_core::value::ThemeName;
+    pub fn plot_svg(
+        &self,
+        index: usize,
+        width: f64,
+        height: f64,
+        theme: Option<&str>,
+        mode: Option<&str>,
+    ) -> String {
+        use zeff_core::value::{ThemeMode, ThemeName};
         let plots = self.plots.borrow();
         let Some(made) = plots.get(index) else {
             return refused(&format!(
@@ -285,21 +296,52 @@ impl Host {
         };
         let named = match theme {
             None => None,
-            Some("journal") => Some(ThemeName::Journal),
-            Some("minimal") => Some(ThemeName::Minimal),
-            Some("slide") => Some(ThemeName::Slide),
-            Some(other) => {
-                return refused(&format!(
-                    "`{other}` is no theme of a plot: `journal`, `minimal` or `slide`"
-                ));
-            }
+            Some(name) => match ThemeName::named(name) {
+                Some(name) => Some(name),
+                None => {
+                    return refused(&format!(
+                        "`{name}` is no theme of a plot: `journal`, `minimal`, `slide` or `screen`"
+                    ));
+                }
+            },
         };
-        match zeff_plot::figure::svg_at(&made.plot, width, height, named) {
+        let form = match mode {
+            None => None,
+            Some(name) => match ThemeMode::named(name) {
+                Some(mode) => Some(mode),
+                None => {
+                    return refused(&format!(
+                        "`{name}` is no form of a theme: `light` or `dark`"
+                    ));
+                }
+            },
+        };
+        // The theme and the form the plot is drawn in: those asked for, or the plot's own.
+        let drawn_by = named.unwrap_or(made.plot.theme.name);
+        let drawn_in = form.unwrap_or(if named.is_some() {
+            ThemeMode::Light
+        } else {
+            made.plot.theme.mode
+        });
+        if drawn_in == ThemeMode::Dark && drawn_by != ThemeName::Screen {
+            return refused(&format!(
+                "`dark` is the dark form of `screen`, and `{}` has none",
+                drawn_by.name()
+            ));
+        }
+        match zeff_plot::figure::svg_at(&made.plot, width, height, named, form) {
+            // The form is told where it is not the light one, so that an answer of an
+            // earlier engine reads as it did.
             Ok(svg) => format!(
-                "{{\"type\": \"plot\", \"index\": {index}, \"width\": {}, \"height\": {}, \"theme\": {}, \"svg\": {}}}",
+                "{{\"type\": \"plot\", \"index\": {index}, \"width\": {}, \"height\": {}, \"theme\": {},{} \"svg\": {}}}",
                 zeff_plot::json::number(width),
                 zeff_plot::json::number(height),
-                json_string(named.unwrap_or(made.plot.theme.name).name()),
+                json_string(drawn_by.name()),
+                if drawn_in == ThemeMode::Dark {
+                    " \"mode\": \"dark\","
+                } else {
+                    ""
+                },
                 json_string(&svg)
             ),
             Err(problem) => format!(
@@ -562,12 +604,22 @@ impl Host {
                 if made.plot.diagram.is_some() {
                     marks.push("diagram");
                 }
+                // The theme is the plot's own, `journal` where its script gives none, and
+                // `themed` says whether the script gives one: an application draws a plot
+                // with none in the theme it chooses (open decision #349, point 4). The form
+                // is told where it is the dark one.
                 format!(
-                    "{{\"index\": {index}, \"name\": {}, \"line\": {}, \"kind\": {}, \"theme\": {}}}",
+                    "{{\"index\": {index}, \"name\": {}, \"line\": {}, \"kind\": {}, \"theme\": {},{} \"themed\": {}}}",
                     made.name.as_deref().map_or("null".to_string(), json_string),
                     made.line,
                     json_string(&marks.join(", ")),
-                    json_string(made.plot.theme.name.name())
+                    json_string(made.plot.theme.name.name()),
+                    if made.plot.theme.mode == zeff_core::value::ThemeMode::Dark {
+                        " \"mode\": \"dark\","
+                    } else {
+                        ""
+                    },
+                    made.plot.themed
                 )
             })
             .collect();

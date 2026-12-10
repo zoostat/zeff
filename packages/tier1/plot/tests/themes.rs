@@ -12,7 +12,11 @@ use zeff_plot::layout::{BASE_SIZE, JOURNAL, SLIDE_BASE_SIZE, Size, Theme, layout
 use zeff_plot::scene::{Scene, start, with_layer};
 
 fn themed(name: ThemeName, base_size: Option<f64>) -> PlotTheme {
-    PlotTheme { name, base_size }
+    PlotTheme {
+        name,
+        base_size,
+        mode: zeff_core::value::ThemeMode::Light,
+    }
 }
 
 /// Six points, with a theme.

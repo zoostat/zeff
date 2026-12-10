@@ -27,17 +27,17 @@ error[Z0401]: `base_size` of `theme` must be a Float, but this is a Str
 3 | p.theme(base_size: "large")
   |                    ^^^^^^^ a Str
   |
-  = help: usage: `p.theme(name: journal | minimal | slide = journal, base_size: Float = 9)`
+  = help: usage: `p.theme(name: journal | minimal | slide | screen = journal, base_size: Float = 9, mode: light | dark = light)`
 
 == a_theme_that_is_none
 error[Z0402]: `dark` is not one of the allowed words
  --> scripts/main.zeff:3:9
   |
 3 | p.theme(dark)
-  |         ^^^^ expected one of journal, minimal, slide
+  |         ^^^^ expected one of journal, minimal, slide, screen
 
 == a_theme_in_quotation_marks
-error[Z0403]: expected one of journal, minimal, slide, found text
+error[Z0403]: expected one of journal, minimal, slide, screen, found text
  --> scripts/main.zeff:3:9
   |
 3 | p.theme("slide")
@@ -53,6 +53,31 @@ error[Z0401]: `theme` cannot be called on a Frame
   | ^ this is a Frame
   |
   = help: `theme` takes a Plot first; `x.theme(...)` is `theme(x, ...)`
+
+== a_dark_form_of_journal
+error[Z0401]: `mode: dark` of `theme` is the dark form of `screen`, and `journal` has none
+ --> scripts/main.zeff:3:15
+  |
+3 | p.theme(mode: dark)
+  |               ^^^^ a dark form this theme does not have
+  |
+  = help: write `theme(screen, mode: dark)`, or leave out `mode:`; `journal`, `minimal` and `slide` are drawn on a white page
+
+== a_dark_form_of_slide
+error[Z0401]: `mode: dark` of `theme` is the dark form of `screen`, and `slide` has none
+ --> scripts/main.zeff:3:22
+  |
+3 | p.theme(slide, mode: dark)
+  |                      ^^^^ a dark form this theme does not have
+  |
+  = help: write `theme(screen, mode: dark)`, or leave out `mode:`; `journal`, `minimal` and `slide` are drawn on a white page
+
+== a_form_that_is_none
+error[Z0402]: `auto` is not one of the allowed words
+ --> scripts/main.zeff:3:23
+  |
+3 | p.theme(screen, mode: auto)
+  |                       ^^^^ expected one of light, dark
 
 == a_type_too_large_for_the_page
 error[Z0401]: a page of 89 by 66 mm is too small for this plot: its labels, never set below 8 points, leave 0 by 0 mm for the panel

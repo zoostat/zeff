@@ -150,7 +150,13 @@ Step 48b `[function]` (10 December 2026): the wrong labels, notes, messages and 
 
 **For the owner, from step 48b.** Three things left as they were, each yours to change: the table of `.ci()` of a rank test still names the level asked for, while the printed result names the level reached; the notes of `report` in Word and Typst keep their codes and backticks (LaTeX only was decided); R 4.6.0 prints the level reached and no warning, so the note is Zeff's own.
 
-**Next.** Step 48c `[engine]`: the theme `screen` of #349, brought from 0.11.0 on 9 December with 48b kept beside it (the owner: "Yes, keep both"); then 49, the pre-release routine.
+Step 48c1 `[engine]` (10 December 2026): the theme `screen` of #349, first part; 48c was split in the checklist. `theme(screen)` and `theme(screen, mode: dark)`: `journal`'s sizes at a base of 10 points, the colours of #349 in both forms, no axis lines or ticks, gridlines and a baseline as #363 has them, the vertical title set across, titles in the heavier face, a mark with no colour mapped in blue (sky blue in dark), black among mapped colours nearly white in dark. `mode: dark` with another theme is refused (Z0401). The layout step of #197 takes `screen` and a form, and the run's list of plots says whether a script gives a plot a theme. The three older themes are drawn to the byte as before. Section 7.6, the catalogue's row and the help page of `theme` amended.
+
+**For the owner, from step 48c1.** #363 is yours to overturn: gridlines stand along the vertical axis of the data, and along the horizontal one only under a cloud of points, as in the drawing you approved, where #349's words would have put them along every axis of numbers; the baseline is at zero under bars. Boxes, bars and histograms are not yet tinted and outlined: that is 48c2.
+
+**For the pre-release step (49b).** The Scheduled workflow's nightly job (long property runs) has been cancelled at its limit of 180 minutes on 3, 7, 8 and 9 December: nothing fails, but building every test program in release mode takes 125 to 171 minutes and leaves no time for the runs. The weekly coverage job showed a failure on 7 December, not yet read.
+
+**Next.** Step 48c2 `[engine]`: the marks and the sharpness of `screen`; then 49, the pre-release routine.
 
 **For the owner, from step 46b.** `Rscript tests/reference/r/install.R`, run by you, would install dagitty; until then the validation report says of the six graph functions that they are held to their definition by exhaustive search and that dagitty was not run.
 

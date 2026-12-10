@@ -1115,6 +1115,16 @@ fn the_journal_theme_and_the_sizes_are_as_the_owner_froze_them() {
             key_size: 4.5,
             ramp_width: 8.0,
             ramp_length: 72.0,
+            // Added at step 48c1 of 0.10.0 for the theme `screen`, which has an ink for
+            // numbers, a heavier face for titles, gridlines along some axes alone, a
+            // baseline, the vertical title set across and a black of its own on a dark
+            // ground. `journal` has none of these: what was frozen is as it was.
+            label_ink: "#222222",
+            title_face: zeff_plot::font::FaceName::Sans,
+            grid_everywhere: true,
+            baseline: None,
+            title_across: false,
+            black: None,
         }
     );
     assert_eq!(SMALLEST_TEXT, 8.0);

@@ -1,0 +1,45 @@
+---
+source: crates/zeff-engine/tests/screen_theme.rs
+expression: read(&drawn(&plot))
+---
+drawing 360 by 240
+[background] rectangle 0,0 360 by 240 fill #15171D
+[grid] segment 32.417,26.469 to 32.417,191.562 stroke #2A2E38 0.75
+[grid] segment 87.911,26.469 to 87.911,191.562 stroke #2A2E38 0.75
+[grid] segment 143.406,26.469 to 143.406,191.562 stroke #2A2E38 0.75
+[grid] segment 198.9,26.469 to 198.9,191.562 stroke #2A2E38 0.75
+[grid] segment 254.395,26.469 to 254.395,191.562 stroke #2A2E38 0.75
+[grid] segment 309.889,26.469 to 309.889,191.562 stroke #2A2E38 0.75
+[grid] segment 17.156,168.248 to 352.898,168.248 stroke #2A2E38 0.75
+[grid] segment 17.156,131.958 to 352.898,131.958 stroke #2A2E38 0.75
+[grid] segment 17.156,95.667 to 352.898,95.667 stroke #2A2E38 0.75
+[grid] segment 17.156,59.377 to 352.898,59.377 stroke #2A2E38 0.75
+[panel] clip 17.156,26.469 335.742 by 165.093
+  [layer:1] polygon 32.417,139.206 36.28,138.613 40.144,138.016 44.007,137.417 47.871,136.813 51.734,136.206 55.598,135. … 2505 characters … 734,177.065 47.871,178.457 44.007,179.852 40.144,181.251 36.28,182.653 32.417,184.058 fill #56B4E9 opacity 0.2
+  [layer:2] point 32.417,153.006 circle 4.5 #56B4E9 opacity 1
+  [layer:2] point 60.164,147.2 circle 4.5 #56B4E9 opacity 1
+  [layer:2] point 87.911,145.022 circle 4.5 #56B4E9 opacity 1
+  [layer:2] point 115.658,136.313 circle 4.5 #56B4E9 opacity 1
+  [layer:2] point 143.406,138.49 circle 4.5 #56B4E9 opacity 1
+  [layer:2] point 171.153,127.603 circle 4.5 #56B4E9 opacity 1
+  [layer:2] point 198.9,125.425 circle 4.5 #56B4E9 opacity 1
+  [layer:2] point 226.648,123.974 circle 4.5 #56B4E9 opacity 1
+  [layer:2] point 254.395,114.538 circle 4.5 #56B4E9 opacity 1
+  [layer:2] point 282.142,115.99 circle 4.5 #56B4E9 opacity 1
+  [layer:2] point 309.889,104.377 circle 4.5 #56B4E9 opacity 1
+  [layer:2] point 337.637,33.973 circle 4.5 #56B4E9 opacity 1
+  [layer:3] path M 32.417,161.632 L 36.28,160.633 L 40.144,159.634 L 44.007,158.634 L 47.871,157.635 L 51.734,156.636 L  … 1432 characters … L 322.183,86.684 L 326.046,85.684 L 329.91,84.685 L 333.773,83.686 L 337.637,82.686 stroke #56B4E9 1 opacity 1
+[axis:x] text 32.417,200.833 middle "1" sans 8.889 #C3C8D2
+[axis:x] text 87.911,200.833 middle "2" sans 8.889 #C3C8D2
+[axis:x] text 143.406,200.833 middle "3" sans 8.889 #C3C8D2
+[axis:x] text 198.9,200.833 middle "4" sans 8.889 #C3C8D2
+[axis:x] text 254.395,200.833 middle "5" sans 8.889 #C3C8D2
+[axis:x] text 309.889,200.833 middle "6" sans 8.889 #C3C8D2
+[axis:x] text 185.027,216.389 middle "dose" semibold 10 #ECEEF2
+[axis:y] text 13.822,171.217 end "0" sans 8.889 #C3C8D2
+[axis:y] text 13.822,134.927 end "5" sans 8.889 #C3C8D2
+[axis:y] text 13.822,98.636 end "10" sans 8.889 #C3C8D2
+[axis:y] text 13.822,62.345 end "15" sans 8.889 #C3C8D2
+[axis:y] text 4.444,16.944 start "Response after the course" semibold 10 #ECEEF2
+[baseline] segment 17.156,191.562 to 352.898,191.562 stroke #5B6272 0.75
+[caption] text 4.444,233.333 start "Band: 95% confidence interval of the fitted line" sans 8.889 #C3C8D2

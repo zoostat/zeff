@@ -436,7 +436,7 @@ fn the_outcome_of_a_run_lists_the_plots_its_statements_made() {
     // for a plot is a plot.
     assert_eq!(
         plots_of(&done),
-        r#""plots": [{"index": 0, "name": "p", "line": 2, "kind": "points", "theme": "journal"}, {"index": 1, "name": null, "line": 4, "kind": "bars", "theme": "journal"}, {"index": 2, "name": null, "line": 5, "kind": "lines, points", "theme": "minimal"}, {"index": 3, "name": "q", "line": 7, "kind": "points", "theme": "journal"}]"#
+        r#""plots": [{"index": 0, "name": "p", "line": 2, "kind": "points", "theme": "journal", "themed": false}, {"index": 1, "name": null, "line": 4, "kind": "bars", "theme": "journal", "themed": false}, {"index": 2, "name": null, "line": 5, "kind": "lines, points", "theme": "minimal", "themed": true}, {"index": 3, "name": "q", "line": 7, "kind": "points", "theme": "journal", "themed": false}]"#
     );
     // The frames are listed as before, after them.
     assert!(
@@ -447,7 +447,7 @@ fn the_outcome_of_a_run_lists_the_plots_its_statements_made() {
     let (_, done) = run(&host, "let n = 1\n", None, never);
     assert_eq!(plots_of(&done), r#""plots": []"#);
     assert!(
-        host.plot_svg(0, 400.0, 300.0, None)
+        host.plot_svg(0, 400.0, 300.0, None, None)
             .contains("the last run made no plot")
     );
     // A run that stops keeps the plots made before it stopped.
@@ -460,7 +460,7 @@ fn the_outcome_of_a_run_lists_the_plots_its_statements_made() {
     assert!(done.contains(r#""exit_code": 1"#), "{done}");
     assert_eq!(
         plots_of(&done),
-        r#""plots": [{"index": 0, "name": "p", "line": 2, "kind": "points", "theme": "journal"}]"#
+        r#""plots": [{"index": 0, "name": "p", "line": 2, "kind": "points", "theme": "journal", "themed": false}]"#
     );
 }
 
@@ -499,7 +499,7 @@ fn a_plot_laid_out_again_is_the_file_export_writes_at_that_size() {
         let exported = String::from_utf8(host.file(file).expect("the exported file")).unwrap();
         // Millimetres to points as the layout has it: multiplied before it is divided.
         let (width, height) = (wide * 72.0 / 25.4, high * 72.0 / 25.4);
-        let laid = svg_of(&plain.plot_svg(0, width, height, None));
+        let laid = svg_of(&plain.plot_svg(0, width, height, None, None));
         assert!(
             exported.starts_with("<svg") || exported.starts_with("<?xml"),
             "{file}"
@@ -507,7 +507,7 @@ fn a_plot_laid_out_again_is_the_file_export_writes_at_that_size() {
         assert_eq!(laid, exported, "{file}: not the same bytes");
         // The second name of the same plot gives the same picture.
         assert_eq!(
-            svg_of(&plain.plot_svg(3, width, height, None)),
+            svg_of(&plain.plot_svg(3, width, height, None, None)),
             exported,
             "{file}"
         );
@@ -525,7 +525,7 @@ fn a_plot_is_drawn_at_any_size_and_theme_without_a_new_run() {
     // made for it.
     let mut seen = Vec::new();
     for (width, height) in [(320.0, 240.0), (640.5, 480.25), (1280.0, 720.0)] {
-        let line = host.plot_svg(0, width, height, None);
+        let line = host.plot_svg(0, width, height, None, None);
         assert!(
             line.starts_with(&format!(
                 r#"{{"type": "plot", "index": 0, "width": {width}, "height": {height}, "theme": "journal", "svg": "#
@@ -545,28 +545,30 @@ fn a_plot_is_drawn_at_any_size_and_theme_without_a_new_run() {
     }
     assert!(seen[0] != seen[1] && seen[1] != seen[2]);
     // The same size twice is the same bytes.
-    assert_eq!(svg_of(&host.plot_svg(0, 320.0, 240.0, None)), seen[0]);
+    assert_eq!(svg_of(&host.plot_svg(0, 320.0, 240.0, None, None)), seen[0]);
     // Another theme than the plot's own, and the plot's own named.
-    let minimal = svg_of(&host.plot_svg(0, 320.0, 240.0, Some("minimal")));
+    let minimal = svg_of(&host.plot_svg(0, 320.0, 240.0, Some("minimal"), None));
     assert_ne!(minimal, seen[0]);
     assert_eq!(
-        svg_of(&host.plot_svg(0, 320.0, 240.0, Some("journal"))),
+        svg_of(&host.plot_svg(0, 320.0, 240.0, Some("journal"), None)),
         seen[0]
     );
     assert!(
-        host.plot_svg(0, 320.0, 240.0, Some("slide")).starts_with(
-            r#"{"type": "plot", "index": 0, "width": 320, "height": 240, "theme": "slide""#
-        ) || host
-            .plot_svg(0, 320.0, 240.0, Some("slide"))
-            .contains("\"of_size\": true")
+        host.plot_svg(0, 320.0, 240.0, Some("slide"), None)
+            .starts_with(
+                r#"{"type": "plot", "index": 0, "width": 320, "height": 240, "theme": "slide""#
+            )
+            || host
+                .plot_svg(0, 320.0, 240.0, Some("slide"), None)
+                .contains("\"of_size\": true")
     );
     // The plot whose script gave it a theme keeps it where none is asked for.
     assert!(
-        host.plot_svg(2, 400.0, 300.0, None)
+        host.plot_svg(2, 400.0, 300.0, None, None)
             .contains(r#""theme": "minimal""#)
     );
     // What cannot be given is said, and whether the size is at fault.
-    let small = host.plot_svg(0, 40.0, 30.0, None);
+    let small = host.plot_svg(0, 40.0, 30.0, None, None);
     assert!(
         small.starts_with(
             r#"{"type": "error", "message": "a page of 14.1 by 10.6 mm is too small for this plot"#
@@ -575,20 +577,108 @@ fn a_plot_is_drawn_at_any_size_and_theme_without_a_new_run() {
     );
     assert!(small.ends_with(r#""of_size": true}"#), "{small}");
     assert!(
-        host.plot_svg(0, 0.0, 300.0, None)
+        host.plot_svg(0, 0.0, 300.0, None, None)
             .contains(r#""of_size": true"#)
     );
     assert!(
-        host.plot_svg(0, f64::NAN, 300.0, None)
+        host.plot_svg(0, f64::NAN, 300.0, None, None)
             .contains(r#""type": "error""#)
     );
     assert_eq!(
-        host.plot_svg(0, 400.0, 300.0, Some("dark")),
-        r#"{"type": "error", "message": "`dark` is no theme of a plot: `journal`, `minimal` or `slide`"}"#
+        host.plot_svg(0, 400.0, 300.0, Some("dark"), None),
+        r#"{"type": "error", "message": "`dark` is no theme of a plot: `journal`, `minimal`, `slide` or `screen`"}"#
     );
     assert_eq!(
-        host.plot_svg(9, 400.0, 300.0, None),
+        host.plot_svg(9, 400.0, 300.0, None, None),
         r#"{"type": "error", "message": "the last run made 4 plots, numbered 0 to 3, and none is numbered 9"}"#
+    );
+    // No run was made for any of it: nothing more was told.
+    assert_eq!(told.len(), events);
+}
+
+/// The theme `screen` in the layout step (open decision #349, points 2 and 4): a kept plot
+/// is turned from light to dark and back, and laid out at another size, without a run; a
+/// plot whose script gives it a dark form keeps it where none is asked for; and the dark
+/// form of another theme is refused.
+#[test]
+fn a_plot_is_turned_from_light_to_dark_and_back_without_a_new_run() {
+    let host = Host::new("demo");
+    let script = format!("{PLOTS}d.scatter(x, y).theme(screen, mode: dark)\n");
+    let (told, done) = run(&host, &script, None, never);
+    assert!(done.contains(r#""exit_code": 0"#), "{done}");
+    let events = told.len();
+    // The run's list says which plots have a theme of their script's, and a dark form.
+    assert!(
+        plots_of(&done).ends_with(
+            r#"{"index": 4, "name": null, "line": 8, "kind": "points", "theme": "screen", "mode": "dark", "themed": true}]"#
+        ),
+        "{}",
+        plots_of(&done)
+    );
+    // Light, dark, and light again: the first and the third are the same bytes.
+    let light = host.plot_svg(0, 480.0, 320.0, Some("screen"), None);
+    assert!(
+        light.starts_with(
+            r#"{"type": "plot", "index": 0, "width": 480, "height": 320, "theme": "screen", "svg": "#
+        ),
+        "{}",
+        &light[..light.len().min(160)]
+    );
+    let dark = host.plot_svg(0, 480.0, 320.0, Some("screen"), Some("dark"));
+    assert!(
+        dark.starts_with(
+            r#"{"type": "plot", "index": 0, "width": 480, "height": 320, "theme": "screen", "mode": "dark", "svg": "#
+        ),
+        "{}",
+        &dark[..dark.len().min(160)]
+    );
+    let (light, dark) = (svg_of(&light), svg_of(&dark));
+    assert_ne!(light, dark);
+    assert!(light.contains("#FFFFFF") && !light.contains("#15171D"));
+    assert!(dark.contains("#15171D") && !dark.contains("#FFFFFF"));
+    assert_eq!(
+        svg_of(&host.plot_svg(0, 480.0, 320.0, Some("screen"), Some("light"))),
+        light
+    );
+    // The plot is the same in both: the marks stand where they stood.
+    let places = |svg: &str| svg.matches("<circle").count() + svg.matches("<path").count();
+    assert_eq!(places(&light), places(&dark));
+    // Another size, in the dark form.
+    let wide = svg_of(&host.plot_svg(0, 960.0, 540.0, Some("screen"), Some("dark")));
+    assert!(wide != dark && wide.contains("#15171D"));
+    // Neither is the plot's own theme, which is still given where none is asked for.
+    let own = svg_of(&host.plot_svg(0, 480.0, 320.0, None, None));
+    assert!(own != light && own != dark);
+    // A plot whose script gives it the dark form keeps it, and is turned light when asked.
+    let kept = host.plot_svg(4, 480.0, 320.0, None, None);
+    assert!(
+        kept.contains(r#""theme": "screen", "mode": "dark", "svg""#),
+        "{}",
+        &kept[..kept.len().min(160)]
+    );
+    assert_eq!(
+        svg_of(&kept),
+        svg_of(&host.plot_svg(4, 480.0, 320.0, Some("screen"), Some("dark")))
+    );
+    let turned = host.plot_svg(4, 480.0, 320.0, None, Some("light"));
+    assert!(
+        turned.contains(r#""theme": "screen", "svg""#),
+        "{}",
+        &turned[..turned.len().min(160)]
+    );
+    assert!(svg_of(&turned).contains("#FFFFFF"));
+    // The dark form is `screen`'s alone in this release, and a form has one of two names.
+    assert_eq!(
+        host.plot_svg(0, 480.0, 320.0, Some("journal"), Some("dark")),
+        r#"{"type": "error", "message": "`dark` is the dark form of `screen`, and `journal` has none"}"#
+    );
+    assert_eq!(
+        host.plot_svg(0, 480.0, 320.0, None, Some("dark")),
+        r#"{"type": "error", "message": "`dark` is the dark form of `screen`, and `journal` has none"}"#
+    );
+    assert_eq!(
+        host.plot_svg(0, 480.0, 320.0, Some("screen"), Some("auto")),
+        r#"{"type": "error", "message": "`auto` is no form of a theme: `light` or `dark`"}"#
     );
     // No run was made for any of it: nothing more was told.
     assert_eq!(told.len(), events);
@@ -852,7 +942,7 @@ fn one_statement_and_one_plot_are_counted_as_one() {
     );
     assert!(done.contains(r#""exit_code": 0"#), "{done}");
     assert_eq!(
-        host.plot_svg(3, 400.0, 300.0, None),
+        host.plot_svg(3, 400.0, 300.0, None, None),
         r#"{"type": "error", "message": "the last run made 1 plot, numbered 0, and none is numbered 3"}"#
     );
     assert_eq!(

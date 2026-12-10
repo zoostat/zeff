@@ -1,0 +1,27 @@
+---
+source: crates/zeff-engine/tests/screen_theme.rs
+expression: read(&drawn(&plot))
+---
+drawing 360 by 240
+[background] rectangle 0,0 360 by 240 fill #15171D
+[grid] segment 17.156,170.748 to 353.04,170.748 stroke #2A2E38 0.75
+[grid] segment 17.156,120.372 to 353.04,120.372 stroke #2A2E38 0.75
+[grid] segment 17.156,69.995 to 353.04,69.995 stroke #2A2E38 0.75
+[panel] clip 17.156,26.469 335.884 by 181.76
+  [layer:1] segment 108.76,199.967 to 108.76,188.884 stroke #ECEEF2 0.556
+  [layer:1] segment 108.76,146.568 to 108.76,132.462 stroke #ECEEF2 0.556
+  [layer:1] polygon 51.507,188.884 166.013,188.884 166.013,146.568 51.507,146.568 fill #15171D stroke #ECEEF2 0.556 opacity 1
+  [layer:1] segment 51.507,170.748 to 166.013,170.748 stroke #ECEEF2 1.111
+  [layer:1] segment 261.435,191.907 to 261.435,176.794 stroke #ECEEF2 0.556
+  [layer:1] segment 261.435,148.583 to 261.435,148.583 stroke #ECEEF2 0.556
+  [layer:1] polygon 204.182,176.794 318.688,176.794 318.688,148.583 204.182,148.583 fill #15171D stroke #ECEEF2 0.556 opacity 1
+  [layer:1] segment 204.182,162.184 to 318.688,162.184 stroke #ECEEF2 1.111
+  [layer:1] point 261.435,34.731 circle 2.5 #ECEEF2 opacity 1
+[axis:x] text 108.76,217.5 middle "a" sans 8.889 #C3C8D2
+[axis:x] text 261.435,217.5 middle "b" sans 8.889 #C3C8D2
+[axis:x] text 185.098,233.056 middle "arm" semibold 10 #ECEEF2
+[axis:y] text 13.822,173.717 end "5" sans 8.889 #C3C8D2
+[axis:y] text 13.822,123.34 end "10" sans 8.889 #C3C8D2
+[axis:y] text 13.822,72.963 end "15" sans 8.889 #C3C8D2
+[axis:y] text 4.444,16.944 start "Response after the course" semibold 10 #ECEEF2
+[baseline] segment 17.156,208.229 to 353.04,208.229 stroke #5B6272 0.75

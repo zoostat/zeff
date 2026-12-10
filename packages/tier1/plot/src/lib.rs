@@ -715,14 +715,19 @@ pub fn functions() -> Vec<Function> {
                 method: true,
                 params: vec![
                     ParamSpec::required("p", "Plot"),
-                    ParamSpec::option_with_default("name", "journal | minimal | slide", "journal"),
+                    ParamSpec::option_with_default(
+                        "name",
+                        "journal | minimal | slide | screen",
+                        "journal",
+                    ),
                     ParamSpec::option_with_default("base_size", "Float", "9"),
+                    ParamSpec::option_with_default("mode", "light | dark", "light"),
                 ],
                 rest: None,
                 returns: "Plot",
                 diagnostics: vec![DiagnosticDecl::new(
                     "Z0401",
-                    "a base_size: below 9, at which the labels would be set below 8 points",
+                    "a base_size: below 9, at which the labels would be set below 8 points; or mode: dark with a theme other than screen",
                 )],
                 help: include_str!("../help/theme.md"),
                 accuracy: None,

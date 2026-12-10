@@ -1611,6 +1611,7 @@ fn a_minimal_polar_plot_has_no_rim_and_no_tick_and_names_at_line_ends_go_to_the_
     let theme = zeff_plot::layout::Theme::of(&zeff_core::value::PlotTheme {
         name: zeff_core::value::ThemeName::Minimal,
         base_size: None,
+        mode: zeff_core::value::ThemeMode::Light,
     });
     let drawing = layout(&scene, Size::OneColumn, &theme).unwrap();
     assert!(axis_lines(&drawing, "x").is_empty() && axis_lines(&drawing, "y").is_empty());

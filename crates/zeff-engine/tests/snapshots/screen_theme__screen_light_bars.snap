@@ -1,0 +1,28 @@
+---
+source: crates/zeff-engine/tests/screen_theme.rs
+expression: read(&drawn(&plot))
+---
+drawing 360 by 240
+[background] rectangle 0,0 360 by 240 fill #FFFFFF
+[grid] segment 13.538,199.967 to 353.04,199.967 stroke #E8EAEF 0.75
+[grid] segment 13.538,172.428 to 353.04,172.428 stroke #E8EAEF 0.75
+[grid] segment 13.538,144.888 to 353.04,144.888 stroke #E8EAEF 0.75
+[grid] segment 13.538,117.349 to 353.04,117.349 stroke #E8EAEF 0.75
+[grid] segment 13.538,89.809 to 353.04,89.809 stroke #E8EAEF 0.75
+[grid] segment 13.538,62.27 to 353.04,62.27 stroke #E8EAEF 0.75
+[grid] segment 13.538,34.731 to 353.04,34.731 stroke #E8EAEF 0.75
+[panel] clip 13.538,26.469 339.502 by 181.76
+  [layer:1] polygon 36.686,199.967 175.573,199.967 175.573,34.731 36.686,34.731 fill #0072B2 opacity 1
+  [layer:1] polygon 191.005,199.967 329.892,199.967 329.892,34.731 191.005,34.731 fill #0072B2 opacity 1
+[axis:x] text 106.129,217.5 middle "a" sans 8.889 #3D4250
+[axis:x] text 260.448,217.5 middle "b" sans 8.889 #3D4250
+[axis:x] text 183.289,233.056 middle "arm" semibold 10 #1F2330
+[axis:y] text 10.204,202.936 end "0" sans 8.889 #3D4250
+[axis:y] text 10.204,175.397 end "1" sans 8.889 #3D4250
+[axis:y] text 10.204,147.857 end "2" sans 8.889 #3D4250
+[axis:y] text 10.204,120.318 end "3" sans 8.889 #3D4250
+[axis:y] text 10.204,92.778 end "4" sans 8.889 #3D4250
+[axis:y] text 10.204,65.239 end "5" sans 8.889 #3D4250
+[axis:y] text 10.204,37.7 end "6" sans 8.889 #3D4250
+[axis:y] text 4.444,16.944 start "count" semibold 10 #1F2330
+[baseline] segment 13.538,199.967 to 353.04,199.967 stroke #A7ADB9 0.75

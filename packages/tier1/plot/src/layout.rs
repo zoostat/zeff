@@ -130,6 +130,22 @@ pub struct Theme {
     /// The bar of a continuous colour: across and along.
     pub ramp_width: f64,
     pub ramp_length: f64,
+    /// The labels of the breaks and of the keys, the caption and the notes: the ink of the
+    /// titles in the themes of print, a lighter one in `screen`.
+    pub label_ink: &'static str,
+    /// The face of the titles of axes and legends.
+    pub title_face: FaceName,
+    /// Whether gridlines stand at the breaks of every axis. Where they do not (`screen`,
+    /// open decisions #349 and #363) an axis of categories has none, and the horizontal axis
+    /// of the data has them only under a cloud of points, where both axes are read.
+    pub grid_everywhere: bool,
+    /// A line where the marks stand, at the foot of the panel: its colour and its width.
+    pub baseline: Option<(&'static str, f64)>,
+    /// Whether the title of the vertical axis is set across, over the panel, where the
+    /// themes of print turn it to read upwards beside the axis.
+    pub title_across: bool,
+    /// What the black of the mapped colours is drawn as: itself, but on a dark ground.
+    pub black: Option<&'static str>,
 }
 
 /// The journal theme, frozen by the owner on 12 November 2026 (release 0.7.0, step 22).
@@ -154,6 +170,12 @@ pub const JOURNAL: Theme = Theme {
     key_size: 4.5,
     ramp_width: 8.0,
     ramp_length: 72.0,
+    label_ink: "#222222",
+    title_face: FaceName::Sans,
+    grid_everywhere: true,
+    baseline: None,
+    title_across: false,
+    black: None,
 };
 
 /// The size of the titles of the axes in the journal theme, in points: the base size, of
@@ -162,6 +184,13 @@ pub const BASE_SIZE: f64 = 9.0;
 
 /// The base size of the slide theme, where the script gives none: twice that of an article.
 pub const SLIDE_BASE_SIZE: f64 = 18.0;
+
+/// The base size of the screen theme, where the script gives none (open decision #349).
+pub const SCREEN_BASE_SIZE: f64 = 10.0;
+
+/// A pixel of a screen, in points: 1/96 inch, the pixel of a page shown in a browser. The
+/// lines of the screen theme's frame are one pixel wide at its own base size.
+pub const SCREEN_PIXEL: f64 = 0.75;
 
 impl Theme {
     /// The theme a script names, at the base size it gives or at the theme's own. `journal`
@@ -173,10 +202,45 @@ impl Theme {
         use zeff_core::value::ThemeName;
         let base = theme.base_size.unwrap_or(match theme.name {
             ThemeName::Slide => SLIDE_BASE_SIZE,
+            ThemeName::Screen => SCREEN_BASE_SIZE,
             ThemeName::Journal | ThemeName::Minimal => BASE_SIZE,
         });
         let k = base / BASE_SIZE;
-        let lined = theme.name != ThemeName::Minimal;
+        let lined = !matches!(theme.name, ThemeName::Minimal | ThemeName::Screen);
+        // What `screen` has of its own (open decision #349, point 3): its colours in the two
+        // forms, the titles in the heavier face, a frame of gridlines and a baseline, and
+        // the vertical title set across. Its sizes are those of `journal` at its base size.
+        let screen = (theme.name == ThemeName::Screen).then(|| {
+            let line = SCREEN_PIXEL * base / SCREEN_BASE_SIZE;
+            match theme.mode {
+                zeff_core::value::ThemeMode::Light => Theme {
+                    background: "#FFFFFF",
+                    ink: "#1F2330",
+                    label_ink: "#3D4250",
+                    grid: "#E8EAEF",
+                    mark: "#0072B2",
+                    baseline: Some(("#A7ADB9", line)),
+                    black: None,
+                    ..JOURNAL
+                },
+                zeff_core::value::ThemeMode::Dark => Theme {
+                    background: "#15171D",
+                    ink: "#ECEEF2",
+                    label_ink: "#C3C8D2",
+                    grid: "#2A2E38",
+                    mark: "#56B4E9",
+                    baseline: Some(("#5B6272", line)),
+                    black: Some("#F1F2F5"),
+                    ..JOURNAL
+                },
+            }
+        });
+        let own = screen.map_or(JOURNAL, |screen| Theme {
+            title_face: FaceName::SansSemiBold,
+            grid_everywhere: false,
+            title_across: true,
+            ..screen
+        });
         Theme {
             name: theme.name.name(),
             label_size: JOURNAL.label_size * k,
@@ -184,7 +248,10 @@ impl Theme {
             heading_size: JOURNAL.heading_size * k,
             axis_width: JOURNAL.axis_width * k,
             axis_lines: lined,
-            grid_width: JOURNAL.grid_width * k,
+            grid_width: match own.baseline {
+                Some((_, width)) => width,
+                None => JOURNAL.grid_width * k,
+            },
             // Without ticks the labels stand a tick nearer the panel.
             tick_length: if lined { JOURNAL.tick_length * k } else { 0.0 },
             margin: JOURNAL.margin * k,
@@ -193,7 +260,7 @@ impl Theme {
             legend_gap: JOURNAL.legend_gap * k,
             ramp_width: JOURNAL.ramp_width * k,
             ramp_length: JOURNAL.ramp_length * k,
-            ..JOURNAL
+            ..own
         }
     }
 }
@@ -302,6 +369,29 @@ fn text(
             text: words.to_string(),
             face: FaceName::Sans,
             size,
+            colour: theme.label_ink.to_string(),
+        }],
+        frame: None,
+    }
+}
+
+/// The title of an axis or of a legend: in the face and the ink the theme gives titles.
+fn title_text(
+    at: (f64, f64),
+    anchor: Anchor,
+    turn: f64,
+    words: &str,
+    size: f64,
+    theme: &Theme,
+) -> Primitive {
+    Primitive::Text {
+        at,
+        anchor,
+        turn,
+        spans: vec![Span {
+            text: words.to_string(),
+            face: theme.title_face,
+            size,
             colour: theme.ink.to_string(),
         }],
         frame: None,
@@ -332,7 +422,19 @@ fn thinning(centres: &[f64], extents: &[f64], apart: f64) -> usize {
 }
 
 /// The colour a value takes on a scale of colours.
-fn colour_on(scale: &Scale, value: f64) -> String {
+fn colour_on(scale: &Scale, value: f64, theme: &Theme) -> String {
+    let mapped = colour_of_scale(scale, value);
+    // On a dark ground the black of the mapped colours would not be seen.
+    match theme.black {
+        Some(light) if scale.kind == ScaleKind::Category && mapped == "#000000" => {
+            light.to_string()
+        }
+        _ => mapped,
+    }
+}
+
+/// The colour of a place on a scale of colours, as the scale has it.
+fn colour_of_scale(scale: &Scale, value: f64) -> String {
     let Range::Colours(colours) = &scale.range else {
         return colour::NA_COLOUR.0.to_string();
     };
@@ -501,13 +603,13 @@ fn plan_legend(
     // A title no wider than a third of the page.
     let title = set.wrap(
         &legend.title,
-        FaceName::Sans,
+        theme.title_face,
         theme.title_size,
         (page.0 / 3.0).max(48.0),
     );
     let title_width = title
         .iter()
-        .map(|line| set.width(line, FaceName::Sans, theme.title_size))
+        .map(|line| set.width(line, theme.title_face, theme.title_size))
         .fold(0.0, f64::max);
     let title_height = if title.is_empty() {
         0.0
@@ -535,7 +637,7 @@ fn plan_legend(
                         shape: shapes.map_or(base_shape, |s| shape_on(s, place)),
                         size: theme.key_size,
                         colour: match colours {
-                            Some(s) if s.kind == ScaleKind::Category => colour_on(s, place),
+                            Some(s) if s.kind == ScaleKind::Category => colour_on(s, place, theme),
                             _ => base_colour.clone(),
                         },
                         line: base_line.map(|(whole, width)| {
@@ -545,7 +647,9 @@ fn plan_legend(
                         patch: base_patch.clone().map(|(whole, opacity)| {
                             (
                                 match fills {
-                                    Some(s) if s.kind == ScaleKind::Category => colour_on(s, place),
+                                    Some(s) if s.kind == ScaleKind::Category => {
+                                        colour_on(s, place, theme)
+                                    }
                                     _ => whole,
                                 },
                                 opacity,
@@ -569,7 +673,7 @@ fn plan_legend(
                     label: label.clone(),
                     shape: base_shape,
                     size: diameter(*value, sized.limits, range),
-                    colour: colours.map_or(base_colour.clone(), |s| colour_on(s, *value)),
+                    colour: colours.map_or(base_colour.clone(), |s| colour_on(s, *value, theme)),
                     line: None,
                     point: true,
                     patch: None,
@@ -809,7 +913,7 @@ fn end_labels(scene: &Scene, theme: &Theme) -> (Vec<bool>, Vec<EndLabel>) {
                 name: name.clone(),
                 text: scale.labels[slot].clone(),
                 colour: match colours {
-                    Some(scale) => colour_on(scale, *place),
+                    Some(scale) => colour_on(scale, *place, theme),
                     None => whole.clone(),
                 },
                 y: *y,
@@ -1334,7 +1438,7 @@ fn draw_legend(plan: &LegendPlan, at: (f64, f64), theme: &Theme, items: &mut Vec
         y += theme.title_size * theme.leading;
         items.push(named(
             &plan.name,
-            text(
+            title_text(
                 (left, y - theme.title_size * (theme.leading - 1.0)),
                 Anchor::Start,
                 0.0,
@@ -1741,7 +1845,7 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
     };
     // The room each side takes. A label at the end of the x axis may reach past the panel by
     // half its width, and the top label of the y axis by half its height.
-    let top = theme.margin
+    let plain_top = theme.margin
         + heading_room
         + half_capital
         + 1.0
@@ -1750,6 +1854,16 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
         } else {
             0.0
         };
+    // A title of the vertical axis that is set across stands over the panel, under the
+    // title of the figure and a legend at the top: its lines and a gap.
+    let across_room = |y_lines: usize| -> f64 {
+        if theme.title_across && y_lines > 0 {
+            y_lines as f64 * title_line + theme.title_gap
+        } else {
+            0.0
+        }
+    };
+    let mut top = plain_top;
     // At the right of the panel: the names at the ends of the lines, then the legends; or
     // half the last label of the x axis, which may reach past the panel.
     let ends_room = if ends.is_empty() {
@@ -1767,7 +1881,8 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
         let left = theme.margin
             + match ys {
                 Some(_) => {
-                    let title = if y_lines > 0 {
+                    // Turned, the title takes room beside the labels; set across, none.
+                    let title = if y_lines > 0 && !theme.title_across {
                         y_lines as f64 * title_line + theme.title_gap
                     } else {
                         0.0
@@ -1987,7 +2102,7 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
         if let Some(s) = xs.filter(|_| titled(xs)) {
             x_title = set.wrap(
                 &s.title,
-                FaceName::Sans,
+                theme.title_face,
                 theme.title_size,
                 // A title runs along the grid of the panels, which one panel is.
                 (grid_columns * panel_width + (grid_columns - 1.0) * between_across).max(1.0),
@@ -1996,13 +2111,19 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
         if let Some(s) = ys.filter(|_| titled(ys)) {
             y_title = set.wrap(
                 &s.title,
-                FaceName::Sans,
+                theme.title_face,
                 theme.title_size,
-                (grid_rows * (panel_height + strip_room) + (grid_rows - 1.0) * between_down)
-                    .max(1.0),
+                // Turned, it runs up the grid of the panels; set across, along the page.
+                if theme.title_across {
+                    page_room
+                } else {
+                    (grid_rows * (panel_height + strip_room) + (grid_rows - 1.0) * between_down)
+                        .max(1.0)
+                },
             );
         }
         (left, bottom) = sides(x_title.len(), y_title.len(), x_rows);
+        top = plain_top + across_room(y_title.len());
     }
     let (room_width, room_height) = (width - left - right, height - top - bottom);
     if !(room_width >= SMALLEST_PANEL && room_height >= SMALLEST_PANEL) {
@@ -2087,6 +2208,11 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
         heads: (Head::Plain, Head::Plain),
     };
 
+    // Whether the plot has a cloud of points, in any panel.
+    let cloud = scene
+        .panels
+        .iter()
+        .any(|panel| panel.layers.iter().any(|layer| layer.mark == Mark::Points));
     let mut items: Vec<Item> = vec![named(
         "background",
         Primitive::Rectangle {
@@ -2195,8 +2321,15 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
         // its foot and one across at each break of the scale up its side; in polar coordinates
         // a spoke from the centre to the rim at each break of `x` and a circle round the centre
         // at each break of `y`.
+        // A theme may leave out the gridlines of some axes (`screen`; open decisions #349 and
+        // #363): an axis of categories has none, since its places are named and not measured,
+        // and the `x` of the data has them only under a cloud of points, where a place is
+        // read on both axes; bars, lines and areas are read against `y` alone.
+        let gridded = |s: &Scale| {
+            theme.grid_everywhere || (s.kind != ScaleKind::Category && (s.id != "x" || cloud))
+        };
         if polar {
-            if let Some(s) = xs {
+            if let Some(s) = xs.filter(|s| gridded(s)) {
                 let shares: Vec<f64> = s
                     .breaks
                     .iter()
@@ -2221,7 +2354,7 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
                     ));
                 }
             }
-            if let Some(s) = ys {
+            if let Some(s) = ys.filter(|s| gridded(s)) {
                 for &value in &s.breaks {
                     let out = radius * scale::share(s.kind, s.limits, value).clamp(0.0, 1.0);
                     if out <= 0.0 {
@@ -2252,7 +2385,7 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
                 }
             }
         }
-        if let Some(s) = xs.filter(|_| !polar) {
+        if let Some(s) = xs.filter(|s| !polar && gridded(s)) {
             for &value in &s.breaks {
                 let x = across(s, value);
                 items.push(named(
@@ -2265,7 +2398,7 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
                 ));
             }
         }
-        if let Some(s) = ys.filter(|_| !polar) {
+        if let Some(s) = ys.filter(|s| !polar && gridded(s)) {
             for &value in &s.breaks {
                 let y = down(s, value);
                 items.push(named(
@@ -2333,7 +2466,7 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
                         Paint::Theme => theme.mark.to_string(),
                         Paint::Constant(hex) => hex.clone(),
                         Paint::Scaled(values) => match (scene.scale("color"), values.get(i)) {
-                            (Some(scale), Some(value)) => colour_on(scale, *value),
+                            (Some(scale), Some(value)) => colour_on(scale, *value, theme),
                             _ => theme.mark.to_string(),
                         },
                     };
@@ -2372,7 +2505,7 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
                     Paint::Theme => theme.mark.to_string(),
                     Paint::Constant(hex) => hex.clone(),
                     Paint::Scaled(values) => match (scene.scale("color"), values.get(i)) {
-                        (Some(scale), Some(value)) => colour_on(scale, *value),
+                        (Some(scale), Some(value)) => colour_on(scale, *value, theme),
                         _ => theme.mark.to_string(),
                     },
                 };
@@ -2435,7 +2568,7 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
                     Paint::Theme => theme.mark.to_string(),
                     Paint::Constant(hex) => hex.clone(),
                     Paint::Scaled(values) => match (scene.scale("color"), values.get(i)) {
-                        (Some(scale), Some(value)) => colour_on(scale, *value),
+                        (Some(scale), Some(value)) => colour_on(scale, *value, theme),
                         _ => theme.mark.to_string(),
                     },
                 };
@@ -2454,7 +2587,7 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
                             Paint::Theme => theme.mark.to_string(),
                             Paint::Constant(hex) => hex.clone(),
                             Paint::Scaled(values) => match (scene.scale("fill"), values.get(i)) {
-                                (Some(scale), Some(value)) => colour_on(scale, *value),
+                                (Some(scale), Some(value)) => colour_on(scale, *value, theme),
                                 _ => theme.mark.to_string(),
                             },
                         };
@@ -2496,7 +2629,7 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
                             Paint::Theme => theme.background.to_string(),
                             Paint::Constant(hex) => hex.clone(),
                             Paint::Scaled(values) => match (scene.scale("fill"), values.get(i)) {
-                                (Some(scale), Some(value)) => colour_on(scale, *value),
+                                (Some(scale), Some(value)) => colour_on(scale, *value, theme),
                                 _ => theme.background.to_string(),
                             },
                         };
@@ -2603,7 +2736,7 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
                             Paint::Constant(hex) => hex.clone(),
                             Paint::Scaled(values) => match (scene.scale("fill"), values.get(start))
                             {
-                                (Some(scale), Some(value)) => colour_on(scale, *value),
+                                (Some(scale), Some(value)) => colour_on(scale, *value, theme),
                                 _ => theme.mark.to_string(),
                             },
                         };
@@ -2918,7 +3051,7 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
                     - theme.title_size * (theme.leading - 1.0);
                 items.push(named(
                     &along,
-                    text(
+                    title_text(
                         (title_across, y),
                         Anchor::Middle,
                         0.0,
@@ -2980,11 +3113,32 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
                 }
             }
             for (i, words) in y_title.iter().enumerate().filter(|_| last) {
+                if theme.title_across {
+                    // Over the grid of the panels, from the left margin: its last line a
+                    // gap over the room of the highest label.
+                    let y = room_top
+                        - half_capital
+                        - 1.0
+                        - theme.title_gap
+                        - (y_title.len() - 1 - i) as f64 * title_line;
+                    items.push(named(
+                        &up,
+                        title_text(
+                            (theme.margin + shift_across, y),
+                            Anchor::Start,
+                            0.0,
+                            words,
+                            theme.title_size,
+                            theme,
+                        ),
+                    ));
+                    continue;
+                }
                 let x = theme.margin + shift_across + (i + 1) as f64 * title_line
                     - theme.title_size * (theme.leading - 1.0);
                 items.push(named(
                     &up,
-                    text(
+                    title_text(
                         (x, title_down),
                         Anchor::Middle,
                         90.0,
@@ -3045,7 +3199,7 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
                     - theme.title_size * (theme.leading - 1.0);
                 items.push(named(
                     &along,
-                    text(
+                    title_text(
                         (title_across, y),
                         Anchor::Middle,
                         0.0,
@@ -3103,11 +3257,32 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
             // Turned to read upwards, a line's letters rise towards the left: the first line is
             // the leftmost.
             for (i, words) in y_title.iter().enumerate().filter(|_| last) {
+                if theme.title_across {
+                    // Over the grid of the panels, from the left margin: its last line a
+                    // gap over the room of the highest label.
+                    let y = room_top
+                        - half_capital
+                        - 1.0
+                        - theme.title_gap
+                        - (y_title.len() - 1 - i) as f64 * title_line;
+                    items.push(named(
+                        &up,
+                        title_text(
+                            (theme.margin + shift_across, y),
+                            Anchor::Start,
+                            0.0,
+                            words,
+                            theme.title_size,
+                            theme,
+                        ),
+                    ));
+                    continue;
+                }
                 let x = theme.margin + shift_across + (i + 1) as f64 * title_line
                     - theme.title_size * (theme.leading - 1.0);
                 items.push(named(
                     &up,
-                    text(
+                    title_text(
                         (x, title_down),
                         Anchor::Middle,
                         90.0,
@@ -3117,6 +3292,37 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
                     ),
                 ));
             }
+        }
+        // The baseline of a theme that draws no axis (`screen`): a line where the marks
+        // stand, at the foot of the panel, which is its left edge where the coordinates are
+        // flipped. Bars stand on zero, and where zero is inside the scale they rise along,
+        // the line is drawn there.
+        if let (Some((colour, wide)), false) = (theme.baseline, polar) {
+            let on_zero = |s: &Scale| {
+                s.kind == ScaleKind::Linear
+                    && s.limits.0 < 0.0
+                    && s.limits.1 > 0.0
+                    && panel.is_some_and(|panel| {
+                        panel
+                            .layers
+                            .iter()
+                            .any(|layer| matches!(layer.mark, Mark::Bars(_)))
+                    })
+            };
+            let (from, to) = if flip {
+                let x = match xs {
+                    Some(s) if on_zero(s) => across(s, 0.0),
+                    _ => left,
+                };
+                ((x, top), (x, top + panel_height))
+            } else {
+                let y = match ys {
+                    Some(s) if on_zero(s) => down(s, 0.0),
+                    _ => top + panel_height,
+                };
+                ((left, y), (left + panel_width, y))
+            };
+            items.push(named("baseline", segment(from, to, line(colour, wide))));
         }
     }
     // The names at the ends of the lines, beside the right edge of the panel, each at the
@@ -3585,10 +3791,10 @@ mod tests {
             labels: vec!["a".to_string(), "b".to_string(), "NA".to_string()],
             range: Range::Colours(["#E69F00", "#56B4E9", "#999999"].map(String::from).to_vec()),
         };
-        assert_eq!(colour_on(&categories, 1.0), "#E69F00");
-        assert_eq!(colour_on(&categories, 3.0), "#999999");
-        assert_eq!(colour_on(&categories, 9.0), "#999999");
-        assert_eq!(colour_on(&categories, 0.0), "#E69F00");
+        assert_eq!(colour_on(&categories, 1.0, &JOURNAL), "#E69F00");
+        assert_eq!(colour_on(&categories, 3.0, &JOURNAL), "#999999");
+        assert_eq!(colour_on(&categories, 9.0, &JOURNAL), "#999999");
+        assert_eq!(colour_on(&categories, 0.0, &JOURNAL), "#E69F00");
         let ramp = Scale {
             kind: ScaleKind::Linear,
             limits: (0.0, 10.0),
@@ -3599,9 +3805,9 @@ mod tests {
             ),
             ..categories.clone()
         };
-        assert_eq!(colour_on(&ramp, 0.0), "#000001");
-        assert_eq!(colour_on(&ramp, 4.9), "#000002");
-        assert_eq!(colour_on(&ramp, 10.0), "#000004");
+        assert_eq!(colour_on(&ramp, 0.0, &JOURNAL), "#000001");
+        assert_eq!(colour_on(&ramp, 4.9, &JOURNAL), "#000002");
+        assert_eq!(colour_on(&ramp, 10.0, &JOURNAL), "#000004");
         let shapes = Scale {
             range: Range::Shapes(vec!["circle", "triangle"]),
             ..categories

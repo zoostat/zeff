@@ -98,10 +98,23 @@ impl Engine {
 #[wasm_bindgen]
 impl Engine {
     /// A plot of the last run laid out at a size in points, as a line of JSON holding its SVG
-    /// (`Host::plot_svg`); `theme` is left out for the plot's own.
-    pub fn plot(&self, index: u32, width: f64, height: f64, theme: Option<String>) -> String {
-        self.host
-            .plot_svg(index as usize, width, height, theme.as_deref())
+    /// (`Host::plot_svg`); `theme` is left out for the plot's own, and `mode` (`light` or
+    /// `dark`) for the form the plot or the theme named has of its own.
+    pub fn plot(
+        &self,
+        index: u32,
+        width: f64,
+        height: f64,
+        theme: Option<String>,
+        mode: Option<String>,
+    ) -> String {
+        self.host.plot_svg(
+            index as usize,
+            width,
+            height,
+            theme.as_deref(),
+            mode.as_deref(),
+        )
     }
 
     /// What a statement of the last run printed, made again at a width, as a line of JSON

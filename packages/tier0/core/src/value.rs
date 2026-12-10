@@ -103,6 +103,10 @@ pub struct Plot {
     pub labels: PlotLabels,
     /// The theme of the figure: `journal` where the script says nothing.
     pub theme: PlotTheme,
+    /// Whether the script gives the plot a theme (`theme`). An application that shows plots
+    /// draws one with none in a theme of its own choosing, and one with a theme in that
+    /// theme (open decision #349, point 4); `export` writes `journal` for a plot with none.
+    pub themed: bool,
     /// The coordinates: cartesian where the script says nothing.
     pub coord: Coord,
     /// The variables the plot is parted into panels by: none where the script says nothing.
@@ -353,26 +357,70 @@ pub enum ThemeName {
     Minimal,
     /// For a slide: the same as `journal` with everything twice the size.
     Slide,
+    /// For a figure read on a screen (open decision #349): a larger type, heavier marks in
+    /// one colour, gridlines along the axes of numbers alone, in a light and a dark form.
+    Screen,
 }
 
 impl ThemeName {
-    /// The theme as it is written: `journal`, `minimal`, `slide`.
+    /// The theme as it is written: `journal`, `minimal`, `slide`, `screen`.
     pub fn name(self) -> &'static str {
         match self {
             ThemeName::Journal => "journal",
             ThemeName::Minimal => "minimal",
             ThemeName::Slide => "slide",
+            ThemeName::Screen => "screen",
+        }
+    }
+
+    /// The theme of that name, as a script or an interface writes it.
+    pub fn named(name: &str) -> Option<ThemeName> {
+        match name {
+            "journal" => Some(ThemeName::Journal),
+            "minimal" => Some(ThemeName::Minimal),
+            "slide" => Some(ThemeName::Slide),
+            "screen" => Some(ThemeName::Screen),
+            _ => None,
         }
     }
 }
 
-/// The theme the script gives a plot: its name, and the size of the titles of its axes in
-/// points of 1/72 inch, by which every other size of the figure is set in proportion;
-/// `None` for the size the theme has of its own.
+/// The form of a theme (open decision #349, point 2; #142 for the themes of print): on a
+/// light ground or on a dark one. In this release `screen` alone has a dark form.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum ThemeMode {
+    #[default]
+    Light,
+    Dark,
+}
+
+impl ThemeMode {
+    /// The form as it is written: `light`, `dark`.
+    pub fn name(self) -> &'static str {
+        match self {
+            ThemeMode::Light => "light",
+            ThemeMode::Dark => "dark",
+        }
+    }
+
+    /// The form of that name, as a script or an interface writes it.
+    pub fn named(name: &str) -> Option<ThemeMode> {
+        match name {
+            "light" => Some(ThemeMode::Light),
+            "dark" => Some(ThemeMode::Dark),
+            _ => None,
+        }
+    }
+}
+
+/// The theme the script gives a plot: its name, the size of the titles of its axes in
+/// points of 1/72 inch, by which every other size of the figure is set in proportion
+/// (`None` for the size the theme has of its own), and its form, light or dark.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct PlotTheme {
     pub name: ThemeName,
     pub base_size: Option<f64>,
+    pub mode: ThemeMode,
 }
 
 /// Where the legends of a plot stand (section 7.6, "Guides and theme": `legend`).

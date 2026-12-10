@@ -3340,6 +3340,10 @@ fn every_message_of_theme() {
         ("a_theme_that_is_none", "p.theme(dark)\n"),
         ("a_theme_in_quotation_marks", "p.theme(\"slide\")\n"),
         ("a_theme_of_a_frame", "d.theme(slide)\n"),
+        // The dark form is `screen`'s alone (step 48c1 of 0.10.0; open decision #349).
+        ("a_dark_form_of_journal", "p.theme(mode: dark)\n"),
+        ("a_dark_form_of_slide", "p.theme(slide, mode: dark)\n"),
+        ("a_form_that_is_none", "p.theme(screen, mode: auto)\n"),
         (
             "a_type_too_large_for_the_page",
             "export(p.theme(base_size: 60), \"large.svg\")\n",

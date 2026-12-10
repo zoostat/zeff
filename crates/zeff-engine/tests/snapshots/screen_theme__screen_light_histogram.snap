@@ -1,0 +1,27 @@
+---
+source: crates/zeff-engine/tests/screen_theme.rs
+expression: read(&drawn(&plot))
+---
+drawing 360 by 240
+[background] rectangle 0,0 360 by 240 fill #FFFFFF
+[grid] segment 13.538,199.967 to 351.133,199.967 stroke #E8EAEF 0.75
+[grid] segment 13.538,158.658 to 351.133,158.658 stroke #E8EAEF 0.75
+[grid] segment 13.538,117.349 to 351.133,117.349 stroke #E8EAEF 0.75
+[grid] segment 13.538,76.04 to 351.133,76.04 stroke #E8EAEF 0.75
+[grid] segment 13.538,34.731 to 351.133,34.731 stroke #E8EAEF 0.75
+[panel] clip 13.538,26.469 337.596 by 181.76
+  [layer:1] polygon 28.883,199.967 105.609,199.967 105.609,34.731 28.883,34.731 fill #0072B2 opacity 1
+  [layer:1] polygon 105.609,199.967 182.336,199.967 182.336,138.003 105.609,138.003 fill #0072B2 opacity 1
+  [layer:1] polygon 182.336,199.967 259.062,199.967 259.062,199.967 182.336,199.967 fill #0072B2 opacity 1
+  [layer:1] polygon 259.062,199.967 335.788,199.967 335.788,179.313 259.062,179.313 fill #0072B2 opacity 1
+[axis:x] text 83.153,217.5 middle "5" sans 8.889 #3D4250
+[axis:x] text 176.721,217.5 middle "10" sans 8.889 #3D4250
+[axis:x] text 270.29,217.5 middle "15" sans 8.889 #3D4250
+[axis:x] text 182.336,233.056 middle "Response after the course" semibold 10 #1F2330
+[axis:y] text 10.204,202.936 end "0" sans 8.889 #3D4250
+[axis:y] text 10.204,161.627 end "2" sans 8.889 #3D4250
+[axis:y] text 10.204,120.318 end "4" sans 8.889 #3D4250
+[axis:y] text 10.204,79.009 end "6" sans 8.889 #3D4250
+[axis:y] text 10.204,37.7 end "8" sans 8.889 #3D4250
+[axis:y] text 4.444,16.944 start "count" semibold 10 #1F2330
+[baseline] segment 13.538,199.967 to 351.133,199.967 stroke #A7ADB9 0.75

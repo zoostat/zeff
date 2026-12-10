@@ -5259,13 +5259,23 @@ impl Scene {
             .chain((self.theme != PlotTheme::default()).then(|| {
                 (
                     "theme",
-                    Json::Object(vec![
-                        ("name", Json::text(self.theme.name.name())),
-                        (
-                            "base_size",
-                            self.theme.base_size.map_or(Json::Null, Json::Number),
-                        ),
-                    ]),
+                    // The form is written where it is not the light one, so that a scene
+                    // written before `screen` came reads as it did.
+                    Json::Object(
+                        vec![
+                            ("name", Json::text(self.theme.name.name())),
+                            (
+                                "base_size",
+                                self.theme.base_size.map_or(Json::Null, Json::Number),
+                            ),
+                        ]
+                        .into_iter()
+                        .chain(
+                            (self.theme.mode != zeff_core::value::ThemeMode::Light)
+                                .then(|| ("mode", Json::text(self.theme.mode.name()))),
+                        )
+                        .collect(),
+                    ),
                 )
             }))
             // The title, the subtitle and the caption of the script, when it gives one.
@@ -6161,14 +6171,14 @@ pub fn summary(plot: &Plot, scene: &Scene) -> Table {
     }
     // The theme, when it is not `journal` at its own size.
     if scene.theme != PlotTheme::default() {
-        drawn.after.push(match scene.theme.base_size {
-            Some(size) => format!(
-                "theme: {}, base size {}",
-                scene.theme.name.name(),
-                format_float(size)
-            ),
-            None => format!("theme: {}", scene.theme.name.name()),
-        });
+        let mut line = format!("theme: {}", scene.theme.name.name());
+        if scene.theme.mode != zeff_core::value::ThemeMode::Light {
+            line.push_str(&format!(", {}", scene.theme.mode.name()));
+        }
+        if let Some(size) = scene.theme.base_size {
+            line.push_str(&format!(", base size {}", format_float(size)));
+        }
+        drawn.after.push(line);
     }
     table.more.push(drawn);
     table
@@ -6195,6 +6205,7 @@ pub fn start(frame: Frame, mappings: Vec<PlotMapping>, constants: Vec<PlotConsta
         legend: LegendPlace::Right,
         labels: PlotLabels::default(),
         theme: PlotTheme::default(),
+        themed: false,
         coord: Coord::Cartesian,
         facet: None,
         summary: Table {

@@ -461,6 +461,7 @@ fn a_diagram_too_large_for_its_page_is_refused_with_the_page_it_needs() {
     let slide = Theme::of(&PlotTheme {
         name: zeff_core::value::ThemeName::Slide,
         base_size: None,
+        mode: zeff_core::value::ThemeMode::Light,
     });
     assert!(slide.label_size > 8.0);
     let roomy = Size::Millimetres(1.5 * needs.0 / MM, 1.5 * needs.1 / MM);
