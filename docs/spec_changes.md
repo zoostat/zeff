@@ -1700,3 +1700,7 @@ At step 48c2 of release 0.10.0, which builds the marks and the sharpness of the 
 A new entry, #366, moves Zemp Lite's desktop beta from 0.5 on Zeff 0.11.0 to 0.8 on Zeff 0.14.0, at the owner's word ("Now I want to move zemp 0.5 desktop in later version", then "Yes, record it"). Lite 0.5 becomes a web release with the interactive viewer, the new formats in the import preview, past runs and Help from the engine; `zeff app`, the offline bundle and the decision on code signing and setup files move with the desktop from Zeff 0.11.0 to 0.14.0. #361 carries a note; the deadlines of #23 and #38 become 0.14.0.
 
 No normative text is changed: row 0.11.0 of section 14 of the Engine Specification is amended at the opening of 0.11.0, and section 15 of the Zemp Specification at the opening of Zemp Lite 0.4.
+
+## 10 December 2026 — zeff_open_decisions.md, new entry #367
+
+At the owner's word ("Yes, note it for 0.11"), a new entry records that the "Coming from R or Stata" tables of the help leave out add-ons in wide use, `reghdfe` above all, which `reg`'s table replaces with `areg` (one effect only). Recommended A, taken under the standing instruction: `reg`'s table gains `reghdfe`, and every table is swept for the add-ons the entry lists, at 0.11.0. No normative text is changed.
