@@ -9750,3 +9750,21 @@ fn f() -> Int {
 
 **Reason.** The testing handbook, section 3 (an internal error is an S2 bug, fixed at the next release); open decision #321, option A.
 
+## 10 December 2026: release 0.10.0, step 49b2b2 — the jobs started by hand, read
+
+**The fuzzing job on the mended formatter (48474796320, on `1ceae344`): green, no input kept.** Ten minutes a target: the lexer 1,507,943 runs, the parser 491,130, the checker 35,170, the formatter 304,434, CSV import 490,240, the distributions 26,866, formulas 24,307, causal graphs 118,164, the language server 11,861. The run before it (48459015988) had failed on the formatter's target, which is what step 49b2b1 mended. The commits since `1ceae344` touch drawing code, the checker's reading of a formula (step 49d) and documents; the nightly run on `main` fuzzes them each night, and the next is read before the release.
+
+**The benchmark of the reduction shape (48459029583, x86-64): green.** The sum of ten million numbers: 7.8 ms plain, 9.8 ms for the scalar compensated sum, and 14.7, 9.9, 10.0, 9.4 and 7.9 ms in 2, 4, 8, 16 and 32 lanes of two-sum. The dot product: 9.1 ms plain, 41.5 ms scalar, and 40.1, 27.5, 22.3, 9.3 and 9.3 ms in the same lanes. The compensated forms in 16 lanes and more cost what the plain loop costs, as at 0.9.0.
+
+**The sample script and `zeff selftest`.** The specification's sample script checks with two diagnostics, both of the module `robustness`, a file of the reader's own that the script names and does not ship (lines 17 and 135); eight were left at 0.9.0. `zeff selftest`: "conformant: 765 of 765 cases match the published results of Zeff 0.10.0-dev on this machine (ARM64)".
+
+**The bundle and the cold start (risk R4), from CI on `d157b223`.** 19,137.6 kB raw; 4,664.0 kB as the host sends it, Brotli at setting 2, which is 93 per cent of the limit of 5,000 kB (81 per cent at 0.9.0); 3,367.0 kB at Brotli's highest; cold start 119.6 ms under Node 24 against 1,000 (median of five fresh processes). Both limits hold; the first is close, and the risk review of the release must say what is done about it.
+
+**The trial of the release workflow (48497270187, by hand on `75e41339`): green in twelve minutes.** The engine and the launcher built for Linux x86-64, Linux ARM64 and macOS ARM64; the checksums signed with a key made for the run; the signed index written; the installation checked on four clean machines (Linux x86-64, the same on an older system, Linux ARM64, macOS ARM64), where an archive whose checksums another key signed is refused with Z0711. The step that attaches the archives to a release was skipped, as it is for every run that no tag started: nothing was published.
+
+**CI on the release's code.** Green on `75e41339`, the last commit that changes code, on the four targets and the browser build (48494935923).
+
+**Started, not yet read.** The weekly mutation run, by hand on `75e41339` (48497275907), which is step 49a2 and takes from twelve hours to a day and a half; it carries the coverage job with it. A second coverage run was started by hand in error (48497316086): it repeats the first, costs twenty-five minutes and changes nothing.
+
+**Reason.** The testing handbook, section 2.4, items 2, 3 and 5; the checklist's step 49b2b2.
+
