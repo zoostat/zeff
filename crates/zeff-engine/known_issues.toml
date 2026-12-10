@@ -54,3 +54,44 @@ from = "0.3.0"
 fixed = "0.10.0"
 affected_when = "a variable had every value below about 1e-154 in size and varied; `method: spearman` and `method: kendall` were not affected. From the same cause `skewness` and `kurtosis` gave NA with a warning and `t_test`, `anova` and `variance_test` refused the variable as constant, none of which is a wrong figure"
 document = "From 0.3.0 to 0.9.0, `correlation` with `method: pearson`"
+
+[[issue]]
+number = 6
+summary = "`quantile` of a distribution with a large first parameter gave a wrong value at a probability below about 1e-100"
+functions = ["quantile"]
+options = []
+from = "0.3.0"
+fixed = "0.10.0"
+affected_when = "a quantile was asked at a probability below about 1e-100 of a beta, gamma, chi-squared, t or F distribution with degrees of freedom or a shape in the hundreds and more; a quantile at any probability a test or an interval uses was right, and so was every quantile of a variable, `data.quantile(var, p)`"
+document = "From 0.3.0 to 0.9.0, `quantile` of a distribution with a large"
+
+[[issue]]
+number = 7
+summary = "`reg`, `ivreg` and `glm` kept a variable that the formula took out of a range, under a note that the removal removed nothing"
+functions = ["reg", "ivreg", "glm"]
+options = []
+from = "0.4.0"
+fixed = "0.10.0"
+affected_when = "the formula took a variable out of a range written with `..`, as in `y ~ age..tenure - distance`: the model was fitted with that variable among its regressors, and a note said that the removal removed nothing; `ivreg` from 0.8.0 and `glm` from 0.9.0"
+document = "From 0.4.0 to 0.9.0, `reg` kept a variable that the formula"
+
+[[issue]]
+number = 8
+summary = "`influence` gave a row that the fit passes through a huge Cook's distance and a studentized residual made of rounding"
+functions = ["influence"]
+options = []
+from = "0.4.0"
+fixed = "0.10.0"
+affected_when = "the fit passed through a row exactly, as with an indicator that is one in that row alone: the row's leverage is one and it has neither figure; the other rows of the table were right"
+document = "From 0.4.0 to 0.9.0, `influence` gave a row that the fit passes"
+
+[[issue]]
+number = 9
+summary = "`t_test`, `anova` and `chi2_test` printed p = 1.000 or p = NA under frequency weights whose total was above 2^53"
+functions = ["t_test", "anova", "chi2_test"]
+options = ["weights"]
+from = "0.7.0"
+fixed = "0.10.0"
+affected_when = "the frequency weights summed to more than 9,007,199,254,740,992, the largest count a number holds exactly; weights that stand for fewer observations were not affected"
+document = "From 0.7.0 to 0.9.0, `t_test` under frequency weights whose"
+

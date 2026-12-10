@@ -5,6 +5,155 @@ each release (testing handbook, section 2.4) and copied into the release notes. 
 release that introduced it and, where one is planned, the release that removes it. A wrong result
 is never listed here as accepted: it is fixed or the function is withdrawn.
 
+## As of 0.10.0
+
+- **Causal graphs are held to their definitions, not to another program.** dagitty, the R package
+  the catalogue names beside them, is not installed where the references are made, and no file of
+  its making stands behind a test. `implied_independencies`, `adjustment_sets` and `instruments` are
+  held to the definitions of d-separation and of the adjustment criterion by a second algorithm, on
+  every graph of up to five nodes (29,854 graphs; 637,812 questions of adjustment), and `check` and
+  `exclusion_check` to textbook graphs worked by hand; of all of it only the partial correlations of
+  `implied_independencies(data:)` are compared with R. No page claims agreement with dagitty, and
+  three answers are known to differ from its own by decision: `implied_independencies` gives one
+  statement for each pair that can be separated, with one smallest set, where dagitty's basis set is
+  another list (open decision #246); `instruments` takes an instrument for the total effect, which
+  is what `ivreg` estimates, so that its list can differ where the exposure acts through a mediator
+  (#250); and `exclusion_check` fails a regressor that is an effect of the exposure, a condition
+  added to the exclusion restriction (#249). An undirected edge, `a -- b`, is for drawing only, and
+  the functions that cannot answer in its presence refuse (Z0401). A latent variable is in no
+  statement and in no set. A search is cut off, with a note, after two million questions or sets
+  (200,000 for one variable of `instruments`; 256 paths or 500,000 steps in `check`), which no graph
+  of the tests reaches. `check` warns and never refuses a fit; for an `ivreg` fit whose exposure is
+  instrumented it does not hold the back-door paths against the regressors. (Since 0.10.0.)
+- **`implied_independencies(data:)` tests numbers, and a category of two levels as its 0 and 1.** A
+  category of more than two levels, a text and a date are not tested, and their lines say so; a
+  variable stored as whole numbers that is in truth a label (a site numbered 1 to 12) is tested as a
+  number. Each statement is tested by a partial correlation, with a t test and Fisher's interval,
+  and the p-values are adjusted by Holm's method unless another is asked for (open decision #251).
+  No arrow is proposed for a statement the data contradict. (Since 0.10.0.)
+- **The drawing of a graph is a layered one, and plain.** There are no cycles, no routing at right
+  angles, no groups and no ports (1.2). The label of an edge is written on the middle of its line
+  and the layout makes no room for it. Every order of the layers is tried for a small graph alone;
+  on the largest of dagitty's examples the order found has 12 crossings where a long
+  search finds 10, and no
+  case crosses more often than Graphviz's `dot`, a comparison that runs in the continuous
+  integration alone (Graphviz is not on the owner's machine). A chain may step sideways where a node
+  has three effects or more on the next layer. A common cause of two nodes that stand close, as in
+  `x -> y` with `x <-> y`, is a short bracket between them whose two heads take most of it;
+  `spacing:` widens the gap. `layout:` and `at:` must place every node, and `same_rank:` is refused
+  beside them. A diagram is never set below 8 points nor enlarged: one too large for its page is
+  refused with the size it needs. Ties in the layout are broken by the names of the nodes. (Since
+  0.10.0.)
+- **`reliability` gives Cronbach's alpha, and no other coefficient yet.** Omega is of 1.12. A row
+  with a missing item is left out and counted, where `psych::alpha` uses each pair of items over the
+  rows that have both. An item that runs against the scale is named in a warning (W0213) and is not
+  reversed for the caller, as Stata's `alpha` would reverse it; an item the caller names in
+  `reverse:` is taken as its negative, as Stata takes it, and not by the smallest and largest
+  answer seen, as `psych::reverse.code` does, which changes no figure of the table. With two items the alpha without one of them is `NA`. (Since 0.10.0.)
+- **`mcnemar_test` has no one-sided form**, as neither R's nor Stata's has. Where no pair differs,
+  the chi-squared form is refused (R gives `NaN`) and the exact form gives p = 1. A variable of more
+  than two values is refused; the test of symmetry of a larger table is not given. (Since 0.10.0.)
+- **`dist.hypergeometric` differs from R's `qhyper` for large populations, where `qhyper` is
+  wrong**, and differently wrong on two machines: its reference quantiles are made from R's
+  `phyper`. A draw from a very large population costs thousands of terms and is slow, and draws do
+  not follow R's stream. Beyond 2^53 a count is not an exact number; the tests go to a population of
+  1e9. `dist.weibull` at a very large shape and `dist.logistic` in the far lower tail give the value
+  where R gives `NaN` or loses it; each page says where. (Since 0.10.0.)
+- **The plots of a fit draw what the engine has, and refuse the rest.** `residual_plot` draws one
+  kind of residual in every panel of a `glm` fit, where R's `plot` mixes Pearson and deviance
+  residuals, and draws no smooth curve through the points (there is no `loess` yet). A fit by
+  `ivreg` is refused. A fit with several effects in `fe:` holds no leverage, so the Q–Q plot, the
+  scale–location plot and the three panels together are refused (Z0304; lifted at 1.1). Binned
+  residuals may have fewer bins than asked. `coef_plot` of several fits refuses fits of different
+  outcomes or on different scales, and `exponentiate: true` where a coefficient is no logarithm of a
+  ratio; with a very wide interval it is refused in words about columns the reader never made
+  (#374). `curve` gives no interval for the area under the ROC curve under sampling weights, and its
+  average precision is by steps. `calibration` refuses sampling weights, gives no test where ties leave fewer than
+  three groups, and its groups are those of R's `ResourceSelection`, not Stata's. (Since 0.10.0.)
+- **The footer of `report` compares a column with the one before it, and no other.** Ordinary least
+  squares beside instrumental variables gets no line; a column of marginal effects is left out of
+  the comparison both ways; and the line on rows counts rows, so that a fit with frequency weights
+  is counted by its rows while its `N` shows the weighted count. Exported to LaTeX the notes are
+  sentences; in Word and Typst they keep their codes and backticks (open decisions #188, #297 and
+  #335). (Since 0.10.0.)
+- **`cite` gives what the help pages held, and no more.** No reference carries a DOI yet, and some
+  carry family names without initials. `cite(m)` reads `m` as the name of a function and is refused:
+  a fit is cited by `m.cite()`. Only `reg` ties a cited work to the option that uses it. Zeff's own
+  reference has no DOI until its archive is linked, and the command `zeff cite` is of 0.11.0.
+  `export` writes `.bib` and `.ris` from a table of `cite` alone, and named values to a `.typ` file
+  alone, a number at six significant digits. (Since 0.10.0.)
+- **The theme `screen` is new, and three things of its design are not drawn.** Lines have no round
+  ends or joins, the whiskers of a box no caps, and the point of a coefficient is not larger than
+  another (open decision #364). Its dark form is `screen`'s alone: `mode: dark` with `journal`,
+  `minimal` or `slide` is refused. A figure is put on the pixels of a screen except in polar
+  coordinates, and its text and points are not moved. Exported as PNG it is written at 300 dots to
+  the inch, as the themes of print are. A causal graph under `screen` takes the ground and the inks
+  and keeps its own colours of nodes (#365). An upright bar too short for a pixel shows as a fringe
+  at the baseline (#374). (Since 0.10.0.)
+- **The incomplete beta function is beyond its class at a very large parameter.** Measured at 0.10.0
+  against values of seventy digits: within 6.4e-13 where both parameters are large and at most five
+  million; 1.3e-11 with both at a hundred million; 2e-11 to 6e-11 with one of 500,000 to a million
+  against a small one; and 8.7e-9 at a hundred million against 2. `dist.beta`, `dist.f`,
+  `dist.binomial` and `dist.negbinomial` read it, and the validation record shows the limit under
+  each (60 comparisons, bound 1e-7). The incomplete gamma function is within 3.9e-13 up to a shape
+  of a thousand million and was never beyond its class, and Student's t no longer reads the beta
+  function above 10,000 degrees of freedom. This entry takes the place of the first of 0.3.0, below.
+  The expansions for large parameters close it at 0.11.0 (open decision #317). (Since 0.3.0;
+  measured at 0.10.0.)
+- **A fit that is essentially perfect prints figures that are rounding.** Where the residual
+  variance of a regression is nothing but rounding, `reg` says in a note that the standard errors
+  and t values say nothing. The measures of `influence` (for `y = [2, 2, 2, 2]` on a constant, four
+  studentized residuals of -1 and Cook's distances of 0.333), the standardized residuals that
+  `residual_plot` draws, and the log-likelihood, AIC and BIC of such a fit are made of the same
+  rounding and are printed without a word of their own. R gives `NaN` where its residuals come out
+  exactly nought and figures of the same kind as Zeff's where they do not. `NA` in each, with the
+  note naming them, at 0.11.0 (open decision #375). (Since 0.4.0; found at 0.10.0.)
+- **Values too small to square: what is left.** A variable whose every value is below 1e-150 in size
+  is refused by the tests and the fits, with the advice to change its unit, and its correlation,
+  skewness and kurtosis are right (see "Resolved at 0.10.0"). `variance` of such values prints the
+  nearest number, 0, without a note, and a standard error whose own square is lost while the
+  residuals can still be squared is not caught (open decision #362, for 0.11.0). (Since 0.3.0; found
+  at 0.10.0.)
+- **Frequency weights that stand for very many rows are refused in three places.** A total above
+  2^53 (9,007,199,254,740,992), the largest count that is exact, is refused by every function that
+  takes weights. `wilcoxon_test` and `kruskal_test` write every row out and refuse weights that
+  stand for more than ten million rows, naming `t_test` and `anova`; Fisher's test of a 2 × 2 table
+  refuses beyond a million tables. The bound of the rank tests is lifted at 0.11.0, with ranks taken
+  from the counts (open decision #318). (Since 0.10.0; before it, see "Resolved at 0.10.0".)
+- **`glm` on a nearly singular design is held to a thousandth.** Where the estimates cancel in a
+  design with a condition number near 7e10, they agree with the exact answer to 7.2e-5 at worst,
+  wider than the 1e-4 of their class allows for; R meets the design no better. The validation record
+  shows it as a stated limit. (Since 0.9.0; measured at 0.10.0.)
+- **No Stata output stands behind any page, and some R packages were not run.** Eleven Stata
+  scripts, one for each package that has a Stata command, are in `tests/reference/stata/`, written
+  from Stata's documentation and never run: there is no Stata where the references are made. The
+  validation report says so: the catalogue names a Stata command for 132 functions, and for 119 a
+  script is written; 73 lines of the scripts are marked as to be checked at their first run. Four
+  sentences of Zeff's own pages about Stata are doubted and not verified: how `round` treats a
+  negative tie, `mod` with a negative divisor, `egen std()` under `by`, and whether `xtset` refuses
+  a missing time. Of R, the report lists 22 packages that the catalogue names and that were not the
+  program run: `select` and its kin are held to base R and not to dplyr, dates not to lubridate, the
+  graphs not to dagitty, and so on; `pROC` and `rstatix` are checked where they are installed, which
+  is the continuous integration. The functions are measured against their references on macOS ARM64
+  and Linux x86-64; Linux ARM64 and the browser build are held identical to those by the conformance
+  cases. (Since 0.10.0, when the record was first made; open decision #154.)
+- **Wordings and layouts noted at this release and left.** Thirteen that the readers of the eleven
+  samples questioned (open decision #369: the row `AIC` of `report`, a weighted column that nothing
+  marks, a negative number of a LaTeX table set in text mode, a median written to CSV as
+  `19.549999999999997`, and nine more), and twenty-six small ones met while the validation record
+  was built and the untested places were read (#374: `gamma(-Inf)` gives `NA` without a word,
+  `to(Inf, Int)` says that Inf has a fraction, a frame without a name is called "the frame" in
+  messages, `n_distinct` counts `NA` as a value, and the like). A standard error printed as
+  `(0.000)` and an interval that seems to touch nought (#319), the width of East Asian text in a
+  table (#334), six messages of `import` (#326) and the ties of `round` (#338) stay as they are.
+  None is a wrong figure; each is taken at 0.11.0. (Since 0.10.0 and before.)
+- **Four things of the language and its help.** A block whose value begins with a minus sign, `{
+  -1.0 }`, is refused (Z0305; open decision #273, for 0.11.0). `y ~ .` builds no formula of every
+  other variable (#292). `facet(by: wage)` on a variable of many values draws a panel for each and
+  can run for minutes; a refusal above 200 panels is proposed for 0.11.0 (#314). And hover and F1 in
+  an editor do not use the chooser that `zeff help` prints for a name of two functions (#215).
+  (Since 0.10.0 and before.)
+
 ## As of 0.9.0
 
 - **`glm` fits a binary outcome, and nothing else yet.** `family: binomial` with the logit or the
@@ -25,7 +174,8 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   Standard errors are by the delta method from the fit's own variance. (Since 0.9.0.)
 - **`curve` draws the ROC curve alone.** `type: roc` is its one type; the precision and recall
   curve and the calibration of a binary fit are proposed for 0.10.0 (open decision #218).
-  (Since 0.9.0.)
+  Mended at 0.10.0, with `curve(type: pr)` and `calibration`; see "Resolved at 0.10.0". (Since
+  0.9.0.)
 - **61 help pages are not yet of the quality of the rest.** The pages of `core`, `text`, `time`,
   `data`, `datasets`, `dist` and `stats`, and of the functions new at 0.8.0 and 0.9.0, carry
   what release 0.8.0 asks of a page: the commonest forms first, missing values under their own
@@ -33,8 +183,9 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   equivalents in R and Stata. The pages of `results` (23), `regress` (7) and `plot` (31) follow
   at 0.10.0. The Stata column of the revised pages was written from Stata's documented
   behaviour and has not been run in Stata; where a Stata command could not be named with
-  certainty the page says "none of its own" and no more. (Since 0.8.0, when 145 pages were
-  listed; open decision #103.)
+  certainty the page says "none of its own" and no more. Revised at 0.10.0, all 61; see
+  "Resolved at 0.10.0", and for the Stata column "As of 0.10.0". (Since 0.8.0, when 145 pages
+  were listed; open decision #103.)
 - **NIST's Filip problem is not solved: the tenth power is dropped as collinear.** The problem
   fits a polynomial of degree ten in one variable, the hardest of NIST's linear-regression
   problems. The collinearity rule of the Language Reference (section 7.2: a pivot below 1e-7
@@ -51,7 +202,7 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   computer stores it keeps three or four digits of the part that varies: exact arithmetic on
   the stored numbers gives F to 4.2 to 4.4 digits and no more, below the 1e-6 the class of
   `anova` asks. Until 0.10.0 `anova` formed its sum of squares between the groups from the
-  group means as stored and lost one digit more (3.1 to 3.3; R's `oneway.test` gives 3.3);
+  group means as stored and lost one digit more (3.2 to 3.3; R's `oneway.test` gives 3.3);
   from step 33 of 0.10.0 the means are taken about a constant and the limit of the data is
   reached. Data that vary in their leading digits are not affected. (Since 0.7.0; found at
   0.9.0; one digit recovered at 0.10.0.)
@@ -110,7 +261,8 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
 - **No reader outside the project has read Zeff's scripts yet.** The testing handbook asks, from
   0.8.0, that short scripts be given to students and referees who have not written Zeff and that
   what they misread be corrected (section 2.4, item 4). The test was not run at 0.8.0, by the
-  owner's decision of 20 November 2026, nor at 0.9.0: on 26 November 2026 he moved it to 0.11.0
+  owner's decision of 20 November 2026, nor at 0.9.0 or 0.10.0: on 26 November 2026 he moved it to
+  0.11.0
   (open decision #230), where its sheet is brought to that release, with the functions of
   0.9.0 to 0.11.0, and run with readers he chooses on an alpha of Zemp Lite that carries a
   newer engine, so that every script's output can be seen. The sheet of ten scripts and its
@@ -187,8 +339,8 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   100,000 in 6.5 s). (Since 0.7.0.)
 - **An effect size has no exact interval.** Eta, omega and epsilon squared of `anova` have none,
   and the interval of Hedges' g in `t_test` is the large-sample one: the exact intervals need
-  the noncentral t and F distributions, which `dist` does not have. (Since 0.7.0; open decision
-  #93, for 0.8.0.)
+  the noncentral t and F distributions, which `dist` does not have. (Since 0.7.0; open decisions
+  #93 and #288.)
 - **`posthoc` compares the means of an `anova` by ten methods and no other.** Games and
   Howell's, Dunnett's, Student, Newman and Keuls's and Duncan's are not built (open decision
   #85 for the first). The step-wise methods (`holm`, `hochberg`, `hommel`, `bh`, `by`) have no
@@ -222,7 +374,9 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   whose mark the label face cannot place (μ̂, π̂) is taken with its mark from JetBrains Mono,
   and the dot of an i or a j stays under a mark for which Unicode has no joined letter. A
   character neither face has (Chinese, an emoji, a subscript letter such as ₙ or ᵢ, though
-  the subscript digits are there) is drawn as an empty box, with a note. (Since 0.7.0; the two faces since 0.10.0, open
+  the subscript digits are there) is drawn as an empty box; the note that names it is made with
+  the drawing and is not yet shown to the reader (open decision #374). (Since 0.7.0; the two faces
+  since 0.10.0, open
   decisions #222 and #234; italic by open decision #119, after 1.0; wider coverage with the
   fetch store of 0.11.0.)
 - **A figure file is plain.** SVG: the text is drawn as outlines, so a dense figure is large
@@ -518,12 +672,15 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
 
 ## As of 0.3.0
 
-- **Distribution functions with a parameter above 100,000 are accurate to about 1e-10, not the
-  class's 1e-12.** The incomplete beta and gamma functions use continued fractions whose stopping
-  rule cannot see below a unit in the last place; at such parameters the fraction converges slowly
-  and leaves an error of about 2e-11 in the tails (a t distribution with a million degrees of
-  freedom meets it). R's own values there carry errors of the same order. The asymptotic
-  expansions of Temme close it in a later step. (Since 0.3.0, step 2.)
+- **The incomplete beta function is beyond its class at a very large parameter.** Its continued
+  fraction has a stopping rule that cannot see below a unit in the last place, and at such
+  parameters it converges slowly. Until 0.10.0 this entry said "about 1e-10" of the beta and the
+  gamma function alike, that a t distribution with a million degrees of freedom meets it, and that
+  R's own values there carry errors of the same order. Measured at 0.10.0 against values of seventy
+  digits, none of the three holds: the gamma function was never beyond its class, Student's t no
+  longer reads the beta function above 10,000 degrees of freedom, and R 4.6.0 is right to fifteen
+  digits there. What is left, with its figures, is in "As of 0.10.0"; the expansions for large
+  parameters close it at 0.11.0 (open decision #317). (Since 0.3.0, step 2; corrected at 0.10.0.)
 
 - **Distribution functions return `NA` where their series cannot converge.** The gamma family,
   and the Poisson and chi-square distributions through it, need about 8√a terms near the centre
@@ -618,6 +775,36 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   tests refuse such a variable under Z0803, as they refuse one too large, and say how to change
   its unit. Found by a review against R on 5 December 2026 and mended at step 48a of 0.10.0
   (open decisions #324 and #362).
+- **A wrong result, corrected.** From 0.3.0 to 0.9.0, `quantile` of a distribution with a large
+  first parameter gave a wrong value at a probability below about 1e-100: `quantile(dist.chi2(df:
+  1000), 1e-250)` gave 5.6e16, where the value is 134.06, and `quantile(dist.beta(500, 0.5),
+  1e-100)` gave 0.651 for 0.635; the quantile of Student's t at 1e-300 was wrong by half from 1,000
+  to 400,000 degrees of freedom. The search for the root stopped after 200 steps and gave the place
+  it had reached. An analysis is affected only if it asked for a quantile that far in a tail (beta,
+  gamma, chi-squared, t and F, with degrees of freedom or a shape in the hundreds and more); a
+  quantile that arrived before is the same to its last bit. Found when the families were compared
+  with values of seventy digits for the validation record, and mended at step 46a2 of 0.10.0.
+- **A wrong result, corrected.** From 0.4.0 to 0.9.0, `reg` kept a variable that the formula took
+  out of a range: `productivity ~ age..tenure - distance` was fitted with `distance` among the
+  regressors, under a note that the removal removed nothing; `ivreg` (from 0.8.0) and `glm` (from
+  0.9.0) did the same. The model fitted had one regressor more than the one written, and the note
+  said so in other words. A script is affected only where a formula took a variable out of a range
+  written with `..`; such a formula now leaves the variable out, as section 7.1 of the Language
+  Reference says. Passed on by the owner on 1 December 2026 and mended before step 34 of 0.10.0
+  (noted beside open decision #292).
+- **A wrong result, corrected.** From 0.4.0 to 0.9.0, `influence` gave a row that the fit passes
+  through (an indicator that is one in that row alone) a huge Cook's distance and a studentized
+  residual made of rounding, where its page says that such a row has neither: its leverage is
+  0.9999999999999998 as a computer stores it, and was not taken as one. A leverage within ten
+  rounding units of one is now one, as R's `lm.influence` takes it. The other rows of such a fit
+  were right. Mended in passing at step 35 of 0.10.0.
+- **A wrong result, corrected.** From 0.7.0 to 0.9.0, `t_test` under frequency weights whose total
+  was above 2^53 (9,007,199,254,740,992), the largest count a number holds exactly, printed a count
+  that had stopped there, no interval and "p = 1.000"; `anova` and `chi2_test` printed "p = NA". The
+  fits refused such weights and nothing else did. Every function that takes weights now refuses the
+  total, in the words the fits use. An analysis is affected only if its weights stood for more than
+  nine thousand million million observations. Found on the edge-case dataset of extreme weights at
+  step 46h of 0.10.0 (open decision #318).
 - **The separation check gave no answer on one kind of large, exactly balanced design.** (Since
   0.9.0; open decision #226.) The program now passes over a column that prices to enter and has
   no row that could leave for it, which is rounding and not a way down; and a run that still
@@ -639,10 +826,54 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   as "`median` needs a Bool, Int or Float" (or `quantile`, or `mean`), the function the body
   calls. The refusal now names the function the script called, where the variable is one the
   script gave.
+- **Student's t with very many degrees of freedom lost its late digits.** (From 0.3.0 to 0.9.0.) Up
+  to 400,000 degrees of freedom the tail lost about the degrees of freedom times 1e-17 (6e-12 at
+  400,000), and above it the engine took a normal approximation that was wrong by up to 5e-7 of a
+  far tail. Above 10,000 degrees of freedom the tail is now by Hill's expansion and agrees with
+  values of seventy digits to 1e-13; at 10,000 and below it is bit for bit as before. Draws from
+  `dist.t` with more than 10,000 degrees of freedom differ in their last digits from those of 0.9.0.
+- **Calls that ended in an internal error, or never ended.** `to_long` on a frame with no rows (from
+  0.6.0 to 0.9.0); a bare `NA` where a variable is named, in `mean`, `tabulate`, `t_test`, `label`,
+  `dataset`, `lag`, `lead` and `diff`; and `zeff fmt` on a block whose last line is a comment that
+  ends in a full stop, which was refused as a fault of Zeff with the file left as it was (0.8.0 and
+  0.9.0; found by the fuzzing job). `wilcoxon_test` and `kruskal_test` under frequency weights that
+  stand for hundreds of millions of rows took ten gigabytes, and Fisher's test of a 2 × 2 table with
+  margins in the thousands of millions did not end: both are refused now (see "As of 0.10.0").
+  `select(NA)`, `sort(NA)` and `drop(NA)`, which ran as if given nothing, are refused.
+- **Two calls refused without cause, and two refused too late.** A distribution held in a record and
+  called inside `add`, `w.add(q = f.d.quantile(p))`, was refused for want of `p:`. A block whose
+  value begins with a minus sign was refused under two other codes than the one the specification
+  gives (it is still refused: see "As of 0.10.0"). `curve()` without `type:`, and `size:` or
+  `notes:` on the export of a table, were refused only when the script reached them, and are refused
+  at the check, before anything runs (open decision #338).
+- **Lines that said something untrue, none of them a figure.** The exact interval of `wilcoxon_test`
+  was labelled with the level asked for, where the interval reaches another: the label gives the
+  level reached. `ks_test(estimated: true)` named one approximation for every p-value, where above
+  0.1 it is another's. The note on rows dropped named variables that held no missing value. `Inf` in
+  a tested variable was refused as "too large to compute with" and is refused by its rows (Z0223).
+  `chi2_test` blamed the sum of `p:` for a share that was not positive. The help of `t_test` said
+  that its interval for Hedges' g agrees with the exact one to the third decimal, and
+  `proportion_test(ci: exact)` did not say that its p-value is the score test's. A table of `report`
+  in LaTeX carried the codes and backticks of its notes. The usage line of a help page
+  read `PI()` and `E()` for the two constants. In the sample `plots`, the line "at the mean" of figure 9 stood at
+  3.02 where the mean is 2.987 (since 0.7.0), and nine comments of the samples promised what the
+  output does not show. (Open decisions #325, #326, #335 and #338; found by the reviews against R of
+  December 2026 and by the readers of the samples.)
+- **The 61 help pages that were not of the quality of the rest are revised**, and the list of them
+  is closed (open decision #103): every page now carries what release 0.8.0 asks. At the read of all
+  274 pages that followed, 72 were mended, about twenty of them for a sentence that a run of the
+  engine or of R contradicts: among them that `percent:` of `tabulate` is refused for one variable,
+  that R's `nchar` gives 2 for a missing value, two sentences on Stata's bandwidth under `density`,
+  and that the likelihood measures of a fit are `NA` under sampling weights. The Stata column stays
+  written from Stata's documentation and not run (see "As of 0.10.0").
+- **`curve` drew the ROC curve alone.** (Since 0.9.0; open decision #218.) `curve(type: pr)` draws
+  precision against recall, the area under the ROC curve has DeLong's interval, and `calibration`
+  compares observed and predicted shares in groups.
 - **One digit of F on NIST's hardest analyses of variance.** `anova` and `posthoc` take the
-  group means about a constant, the first value of the outcome: SmLs07 to SmLs09 agree to 4.4,
-  4.2 and 4.2 digits in F where they agreed to 3.3, 3.3 and 3.1, and the other eight problems
-  gain up to a digit (AtmWtAg 10.2 from 8.8). What remains is the limit of the stored values,
+  group means about a constant, the first value of the outcome: SmLs07 to SmLs09 agree to 4.4, 4.2
+  and 4.2 digits in F where they agreed to 3.3, 3.3 and 3.2 (over all their certified values the
+  least digits are 4.0, 3.9 and 3.9, from 3.3, 3.3 and 3.1), and the other eight problems gain up
+  to a digit (AtmWtAg 10.2 from 8.8). What remains is the limit of the stored values,
   kept in the list above.
 
 ## Resolved at 0.9.0

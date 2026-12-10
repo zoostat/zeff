@@ -1744,3 +1744,8 @@ No normative text is changed: the catalogue, the help contract, the testing hand
 Two entries from the pre-release routine of 0.10.0 (step 49a3, docs/decisions.md). #374 gathers twenty-six small wordings and behaviours, none a wrong figure, that the building of the validation record (steps 46c to 46h) and the reading of the untested places noticed and left; recommended A, each at 0.11.0 with #369. #375: a fit that is essentially perfect prints measures of influence, a log-likelihood and information criteria that are rounding, under a note that speaks of the standard errors alone; recommended A, `NA` in each with the note naming them, at 0.11.0, and a known issue until then. Both are taken as recommended under the standing instruction and are the owner's to overturn.
 
 No normative text is changed.
+
+## 10 December 2026 — zeff_engine_specification.md, section 8.2: the count by language
+
+The sentence of totals said that 270 of the 284 functions of 1.0 are written in Rust and 14 in Zeff. The catalogue has 271 and 13 since step 10 of release 0.10.0, when `reliability`, planned in Zeff, was written in Rust (its row's layer was changed then; the sentence was not). Corrected to 271 and 13 at step 49c, when the catalogue was counted against the section: the 32 rows of the table and every other total agree with it (284 in 1.0: 74, 187, 16 and 7 by tier; 392 on the roadmap; 676 in all).
+

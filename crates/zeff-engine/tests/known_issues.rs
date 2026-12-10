@@ -22,7 +22,7 @@ fn the_list_the_engine_carries_is_read() {
     let issues = read(SHIPPED).expect("the shipped list reads");
     assert_eq!(issues, shipped());
     let numbers: Vec<u64> = issues.iter().map(|issue| issue.number).collect();
-    assert_eq!(numbers, [1, 2, 3, 4, 5]);
+    assert_eq!(numbers, [1, 2, 3, 4, 5, 6, 7, 8, 9]);
     assert_eq!(issues[0].functions, ["mad", "skewness", "kurtosis"]);
     assert_eq!(
         (issues[0].from.as_str(), issues[0].fixed.as_deref()),
@@ -49,7 +49,26 @@ fn the_list_the_engine_carries_is_read() {
         (issues[4].from.as_str(), issues[4].fixed.as_deref()),
         ("0.3.0", Some("0.10.0"))
     );
-    // This engine is past all five: none affects it. A build before its release carries the
+    // The four found while the validation record was built and the fits were read (release
+    // 0.10.0, step 49c): far-tail quantiles, a variable taken out of a range, a row of leverage
+    // one, and frequency weights beyond the largest exact count.
+    assert_eq!(issues[5].functions, ["quantile"]);
+    assert_eq!(issues[6].functions, ["reg", "ivreg", "glm"]);
+    assert_eq!(issues[7].functions, ["influence"]);
+    assert_eq!(issues[8].functions, ["t_test", "anova", "chi2_test"]);
+    assert_eq!(issues[8].options, ["weights"]);
+    for (found, from) in issues[5..].iter().zip(["0.3.0", "0.4.0", "0.4.0", "0.7.0"]) {
+        assert_eq!(
+            (found.from.as_str(), found.fixed.as_deref()),
+            (from, Some("0.10.0")),
+            "{}",
+            found.number
+        );
+    }
+    // The last affects a call that gives weights and no other.
+    assert!(issues[8].affects_call("t_test", &["weights".to_string()]));
+    assert!(!issues[8].affects_call("t_test", &[]));
+    // This engine is past all nine: none affects it. A build before its release carries the
     // release's corrections and not yet its name (`0.9.0-dev` comes before `0.9.0`), so it is
     // asked as the release it will be.
     let release = zeff_engine::VERSION.split('-').next().expect("a version");

@@ -162,7 +162,11 @@ Steps 49a3 and 49a4 `[engine]` (10 December 2026): the 1,228 places this release
 
 **For the owner, from steps 49a3 and 49a4.** #374 (twenty-six small wordings, each at 0.11.0) and #375 (a fit that is essentially perfect prints measures of influence and a likelihood that are rounding; `NA` at 0.11.0, a known issue until then) are yours to overturn. The arc between a close pair is now a small bracket; a wider gap for such a pair is a question of the look.
 
-**Next.** Step 49b2b2 `[engine]` (the fuzzing job read, the benchmarks, the trial of the release workflow), then 49a2 `[engine]` (the weekly mutation run on the release's code) and 49c `[engine]` (the documents).
+Step 49c `[engine]` (10 December 2026): the documents. `docs/known_issues.md` has its section "As of 0.10.0" (eighteen entries) and sixteen entries in "Resolved at 0.10.0", four of them wrong results of earlier releases now corrected (far-tail quantiles; a variable taken out of a range and still fitted; `influence` at a leverage of one; tests under frequency weights beyond 2^53), which are issues 6 to 9 of the list `zeff audit` reads. Older entries corrected, the first of 0.3.0 among them. The count by language of section 8.2 corrected (271 in Rust, 13 in Zeff). Twelve functions of the class exact that carry computed numbers say so on their help pages and in the validation report, where "exact" stood beside a deviation. The material of the notes is in docs/decisions.md.
+
+**For the owner, from step 49c.** (1) #321, an internal error for `y ~ xs[1]`, was open with this release as its deadline and in no step: it is step 49d, taken as recommended (refused at the check with Z0221). (2) #154's recommendation has you run the Stata scripts by 0.10.0; none has been run, and the known issues say so. (3) The browser bundle is at 93 per cent of R4's early warning.
+
+**Next.** Step 49d `[engine]` (#321), then 49b2b2 `[engine]` (the trial of the release workflow on the final code, and the record of the jobs read) and 49a2 `[engine]` (the weekly mutation run on the release's code). The release itself waits for "Release 0.10.0".
 
 **For the owner, from step 46b.** `Rscript tests/reference/r/install.R`, run by you, would install dagitty; until then the validation report says of the six graph functions that they are held to their definition by exhaustive search and that dagitty was not run.
 

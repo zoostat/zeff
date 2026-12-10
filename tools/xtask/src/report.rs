@@ -232,6 +232,22 @@ fn not_run_in_words(entry: &Entry) -> (Vec<String>, Vec<String>) {
     (not_run, where_installed)
 }
 
+/// The tolerance of the closed-form class, as a number: what a computed figure is held to.
+const CARRIED_WITHIN: f64 = 1e-6;
+
+/// The largest deviation of a function of the class exact whose comparisons with a program
+/// measured one. Such a function is exact in what it selects and arranges (which figures of
+/// a result, which rows, which statements, which marks) and carries numbers that arithmetic
+/// made: the estimates of a fit, a mean by group, a residual, a partial correlation. The
+/// deviation is of those numbers, and the page and the report say so, since "exact" beside a
+/// deviation would otherwise read as a contradiction.
+pub fn carries(entry: &Entry) -> Option<f64> {
+    (entry.function.class == "exact")
+        .then(|| compared(entry).largest)
+        .flatten()
+        .filter(|d| *d > 0.0)
+}
+
 /// What a help page prints under Accuracy after the name of the class: how the function is
 /// held, what it was compared with and on what, the largest deviation, the edge cases, the
 /// examples, any stated limit, and the references named and not run. Sentences, the last
@@ -240,6 +256,10 @@ pub fn accuracy(entry: &Entry) -> String {
     let class = entry.function.class.as_str();
     let mut sentences: Vec<String> = Vec::new();
     sentences.push(match class {
+        "exact" if carries(entry).is_some_and(|d| d <= CARRIED_WITHIN) => format!(
+            "the class is of what it selects and arranges; the numbers it carries are computed ones, and stand within a relative {} of their reference",
+            tolerance("closed_form")
+        ),
         "exact" => "held to its reference exactly".to_string(),
         "stochastic" => "reproduces itself with the same seed".to_string(),
         _ => format!(
@@ -406,6 +426,34 @@ pub fn report(
         ));
     }
     out.push_str("\nFor each function the tables below give the programs it was compared with, on how many datasets and in how many comparisons, and the largest deviation of any number from its reference. A comparison beyond the tolerance fails the tests, and then no report is written: so every function here is within its class, and the column of deviations says by how much. \"Stored\" is the output kept with the function's tests, for a function that no other program computes (a printed table, a plot, a construct of the language); \"definition\" is a second algorithm that tries every case, for a function its definition fixes. The edge cases are inputs at the boundary (no rows, one row, missing values, a group of one), each stored with what the function does on it: a value, a warning or a refusal.\n\n");
+
+    // The functions of the class exact that carry computed numbers.
+    let carrying: Vec<(&Entry, f64)> = entries
+        .iter()
+        .filter_map(|e| carries(e).map(|d| (e, d)))
+        .collect();
+    if !carrying.is_empty() {
+        let largest = carrying.iter().map(|(_, d)| *d).fold(0.0_f64, f64::max);
+        let names: Vec<String> = carrying
+            .iter()
+            .map(|(e, _)| format!("`{}`", e.function.key))
+            .collect();
+        out.push_str(&format!(
+            "{} of the class exact {} a deviation all the same: {}. Such a function is exact in what it selects and arranges (which figures of a result, which rows, which statements, which marks of a figure), and the numbers it carries are computed ones: the estimates of a fit, a mean by group, a residual, a partial correlation. The deviation in its row is of those numbers. The largest is {}{}.\n\n",
+            some(carrying.len(), "function", "functions"),
+            if carrying.len() == 1 { "shows" } else { "show" },
+            names.join(", "),
+            deviation(largest),
+            if largest <= CARRIED_WITHIN {
+                format!(
+                    ", within the relative {} of the closed-form class",
+                    tolerance("closed_form")
+                )
+            } else {
+                String::new()
+            }
+        ));
+    }
 
     // The totals.
     let comparisons: usize = entries
@@ -916,6 +964,51 @@ mod tests {
         }];
         assert!(accuracy(&f).contains("A stated limit, a parameter above 100,000: the largest deviation there is 8.7e-9, held within 1e-7"));
         assert_eq!(result(&f), "within, with a stated limit");
+    }
+
+    /// A function of the class exact that carries computed numbers says so, on its page and
+    /// in the report: "exact" beside a deviation is not left to read as a contradiction.
+    #[test]
+    fn a_function_of_the_class_exact_that_carries_numbers_says_so() {
+        let mut reads = entry("std_errors", "exact");
+        reads.checks = vec![check("r/reg.json", "R 4.6.0", &["wages"], 422, Some(2e-12))];
+        let mut same = entry("select", "exact");
+        same.checks = vec![check("r/data.json", "R 4.6.0", &["wages"], 9, None)];
+        let mut nought = entry("n_obs", "exact");
+        nought.checks = vec![check("r/reg.json", "R 4.6.0", &["wages"], 98, Some(0.0))];
+        assert_eq!(carries(&reads), Some(2e-12));
+        assert_eq!(carries(&same), None);
+        assert_eq!(carries(&nought), None);
+        assert_eq!(carries(&entry("t_test", "closed_form")), None);
+        let page = accuracy(&reads);
+        assert!(
+            page.starts_with(
+                "the class is of what it selects and arranges; the numbers it carries are computed ones, and stand within a relative 1e-6 of their reference. Compared with R 4.6.0 on 1 dataset in 422 comparisons, the largest deviation 2e-12."
+            ),
+            "{page}"
+        );
+        assert!(accuracy(&same).starts_with("held to its reference exactly. "));
+        assert!(accuracy(&nought).starts_with("held to its reference exactly. "));
+        // Beyond the closed-form class the page claims nothing of it.
+        let mut far = entry("far", "exact");
+        far.checks = vec![check("r/far.json", "R 4.6.0", &["wages"], 3, Some(1e-3))];
+        assert!(accuracy(&far).starts_with("held to its reference exactly. "));
+        let entries = [reads, same, nought];
+        let text = report(&entries, "0.10.0", "macos-arm64", &[]);
+        assert!(
+            text.contains(
+                "1 function of the class exact shows a deviation all the same: `std_errors`. "
+            ),
+            "{text}"
+        );
+        assert!(
+            text.contains(
+                "The largest is 2e-12, within the relative 1e-6 of the closed-form class.\n"
+            ),
+            "{text}"
+        );
+        let none = report(&entries[1..], "0.10.0", "macos-arm64", &[]);
+        assert!(!none.contains("all the same"), "{none}");
     }
 
     #[test]
