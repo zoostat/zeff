@@ -183,6 +183,100 @@ fn the_verdict_on_two_thousand_generated_graphs() {
     .agreed("the verdict on a model's adjustment", questions);
 }
 
+/// Graphs written out, for what the generated ones do not pin (release 0.10.0, step 49a2,
+/// from the weekly mutation run): two regressors that each open a path are both named, each
+/// once however many paths it opens; and a regressor that closes one path and opens another
+/// is said to open it as the collider itself, or as a descendant of the collider named.
+#[test]
+fn the_verdict_names_each_opener_once_and_the_collider_it_stands_under() {
+    // x 0, y 1; a 2 and b 3 meet in the collider c 4, d 5 and e 6 in the collider f 7, and
+    // g 8 is a second cause of x and of c: three paths, opened by two regressors.
+    let two = kernel(
+        9,
+        &[
+            (0, 1),
+            (2, 0),
+            (2, 4),
+            (3, 4),
+            (3, 1),
+            (5, 0),
+            (5, 7),
+            (6, 7),
+            (6, 1),
+            (8, 0),
+            (8, 4),
+        ],
+        &[],
+        &[],
+        &[],
+    );
+    let got = verdict(&two, 0, 1, &[4, 7]);
+    assert!(got.complete && got.open && !got.sufficient && got.left_open.is_empty());
+    let openers: Vec<(usize, usize)> = got.opened.iter().map(|(by, c, _)| (*by, *c)).collect();
+    assert_eq!(openers, [(4, 4), (7, 7)]);
+    assert_eq!(two.path_text(&got.opened[0].2), "v0 ← v2 → v4 ← v3 → v1");
+    assert_eq!(two.path_text(&got.opened[1].2), "v0 ← v5 → v7 ← v6 → v1");
+    assert_eq!(got.parts, [(4, Part::Opens(None)), (7, Part::Opens(None))]);
+    assert!(got.both.is_empty());
+    // Held alone, each opens its own.
+    assert_eq!(verdict(&two, 0, 1, &[7]).parts, [(7, Part::Opens(None))]);
+    assert_eq!(verdict(&two, 0, 1, &[]).opened.len(), 0);
+    // x 0, y 1; v 2 is a common cause of the two, and the collider of a 3 and b 4: held, it
+    // closes the first path and opens the second, as the collider itself.
+    let itself = kernel(
+        5,
+        &[(0, 1), (2, 0), (2, 1), (3, 0), (3, 2), (4, 2), (4, 1)],
+        &[],
+        &[],
+        &[],
+    );
+    let got = verdict(&itself, 0, 1, &[2]);
+    assert_eq!(got.parts, [(2, Part::Both(None))]);
+    assert_eq!(got.both.len(), 1);
+    assert_eq!(itself.path_text(&got.both[0].1), "v0 ← v2 → v1");
+    assert_eq!(itself.path_text(&got.both[0].2), "v0 ← v3 → v2 ← v4 → v1");
+    assert!(got.open && !got.sufficient);
+    // The same with the collider c 3 above v 2: v closes its paths and opens the path
+    // through c, as a descendant of c.
+    let under = kernel(
+        6,
+        &[
+            (0, 1),
+            (2, 0),
+            (2, 1),
+            (3, 2),
+            (4, 0),
+            (4, 3),
+            (5, 3),
+            (5, 1),
+        ],
+        &[],
+        &[],
+        &[],
+    );
+    let got = verdict(&under, 0, 1, &[2]);
+    assert_eq!(got.parts, [(2, Part::Both(Some(3)))]);
+    assert_eq!(got.opened.len(), 1);
+    assert_eq!((got.opened[0].0, got.opened[0].1), (2, 3));
+    assert_eq!(under.path_text(&got.opened[0].2), "v0 ← v4 → v3 ← v5 → v1");
+    // And a descendant of a collider that closes nothing opens the path all the same.
+    let only_opens = kernel(
+        6,
+        &[(0, 1), (3, 2), (4, 0), (4, 3), (5, 3), (5, 1)],
+        &[],
+        &[],
+        &[],
+    );
+    assert_eq!(
+        verdict(&only_opens, 0, 1, &[2]).parts,
+        [(2, Part::Opens(Some(3)))]
+    );
+    assert_eq!(
+        verdict(&only_opens, 0, 1, &[3]).parts,
+        [(3, Part::Opens(None))]
+    );
+}
+
 fn go(script: &str) -> (i32, String, String) {
     let outcome = run(script);
     (
@@ -499,6 +593,153 @@ fn every_kind_of_fit_and_what_a_fit_brings() {
         "let g = {TRAINING}\nlet m = dataset(staff).reg(productivity ~ training + tenure + age + region)\nlet c = m.check(g, exposure: training)\nprint(c.statistic(), type_of(c))\n"
     ));
     assert_eq!((exit, stdout.as_str()), (0, "2 TestResult\n"));
+}
+
+/// The number of warnings for each kind of warning, the path a mediator is said to lie on
+/// when it is more than one arrow from either end, and a graph too large to walk (release
+/// 0.10.0, step 49a2: the weekly mutation run found the count held for one model only, the
+/// path only where one arrow led to the mediator, and the last warning by no test).
+#[test]
+fn the_warnings_are_counted_and_the_path_of_a_mediator_is_the_shortest_by_name() {
+    let counted = |graph: &str, model: &str| -> (String, String) {
+        let script = format!(
+            "let g = {graph}\nlet c = dataset(staff).{model}.check(g, exposure: training)\nprint(c.statistic())\n"
+        );
+        let (exit, stdout, stderr) = go(&script);
+        assert_eq!(exit, 0, "{script}\n{stderr}");
+        (stdout, stderr)
+    };
+    // A path left open, a path opened, and both: one warning, one, and two.
+    let butterfly = "dag {\n    u1 -> [training, age]\n    u2 -> [age, productivity]\n    training -> productivity\n    region -> [training, productivity]\n    latent u1\n    latent u2\n}";
+    let left = "warning[W0511]: the regressors leave the back-door path training ← region → productivity open";
+    let opened =
+        "warning[W0511]: adjusting for age opens the path training ← u1 → age ← u2 → productivity";
+    let (count, said) = counted(butterfly, "reg(productivity ~ training)");
+    assert_eq!(count, "1\n");
+    assert!(said.contains(left) && !said.contains(opened), "{said}");
+    let (count, said) = counted(butterfly, "reg(productivity ~ training + age + region)");
+    assert_eq!(count, "1\n");
+    assert!(!said.contains(left) && said.contains(opened), "{said}");
+    let (count, said) = counted(butterfly, "reg(productivity ~ training + age)");
+    assert_eq!(count, "2\n");
+    assert!(said.contains(left) && said.contains(opened), "{said}");
+    assert_eq!(said.matches("warning[").count(), 2, "{said}");
+    let (count, said) = counted(butterfly, "reg(productivity ~ training + region)");
+    assert_eq!((count.as_str(), said.as_str()), ("0\n", ""));
+
+    // A mediator two arrows from the exposure, reached two ways: the path named is the
+    // first by the names along it, through age and not through region.
+    let diamond = "dag {\n    training -> region -> tenure\n    training -> age -> tenure\n    tenure -> productivity\n    tenure -> distance\n}";
+    let (count, said) = counted(diamond, "reg(productivity ~ training + tenure)");
+    assert_eq!(count, "1\n");
+    assert!(
+        said.contains(
+            "warning[W0510]: tenure lies on the path training → age → tenure → productivity (line"
+        ),
+        "{said}"
+    );
+    // The first of the two ways, held itself: two arrows lead on from it to the outcome.
+    let (_, said) = counted(diamond, "reg(productivity ~ training + region)");
+    assert!(
+        said.contains("warning[W0510]: region lies on the path training → region → tenure → productivity (line"),
+        "{said}"
+    );
+    // A descendant of the two mediators in a row: the same path, said of the first of
+    // them by name.
+    let (count, said) = counted(diamond, "reg(productivity ~ training + distance)");
+    assert_eq!(count, "1\n");
+    assert!(
+        said.contains("warning[W0510]: distance is a descendant of age, which lies on the path training → age → tenure → productivity (line"),
+        "{said}"
+    );
+    // A shorter way is taken before an earlier name: with an arrow straight to tenure the
+    // path has two arrows.
+    let short = "dag {\n    training -> age -> tenure\n    training -> tenure -> productivity\n}";
+    let (_, said) = counted(short, "reg(productivity ~ training + tenure)");
+    assert!(
+        said.contains(
+            "warning[W0510]: tenure lies on the path training → tenure → productivity (line"
+        ),
+        "{said}"
+    );
+    // A way that leaves the causal paths is not taken: site is below training and leads
+    // nowhere, and region comes after it by name.
+    let aside = "dag {\n    training -> site\n    training -> region -> tenure -> productivity\n    age -> site\n}";
+    let (_, said) = counted(aside, "reg(productivity ~ training + tenure)");
+    assert!(
+        said.contains("warning[W0510]: tenure lies on the path training → region → tenure → productivity (line"),
+        "{said}"
+    );
+}
+
+/// A graph too large to walk every path. A dozen latent causes of the exposure, each a
+/// cause of those after it, give more ways into the exposure than the search has steps for;
+/// the one path that is open and no effect leads the other way, through a chain of observed
+/// variables. With twelve such causes and a chain of seven the search meets the path and
+/// names it; with fourteen and a chain of eight it is cut off first, and the check still
+/// warns, of a path it does not name, and counts the warning.
+#[test]
+fn a_graph_too_large_to_walk_is_said_and_the_open_path_is_still_warned_of() {
+    let web = |causes: usize, chain: usize| -> String {
+        let mut lines = vec!["dag {".to_string()];
+        for i in 1..=causes {
+            let later: Vec<String> = (i + 1..=causes).map(|j| format!("w{j}")).collect();
+            lines.push(if later.is_empty() {
+                format!("    w{i} -> training")
+            } else {
+                format!("    w{i} -> [{}, training]", later.join(", "))
+            });
+        }
+        let along: Vec<String> = (1..=chain).rev().map(|i| format!("c{i}")).collect();
+        lines.push(format!("    {} -> training", along.join(" -> ")));
+        lines.push(format!("    c{chain} -> productivity"));
+        lines.push("    training -> productivity".to_string());
+        for i in 1..=causes {
+            lines.push(format!("    latent w{i}"));
+        }
+        lines.push("}".to_string());
+        lines.join("\n")
+    };
+    let too_large = "the graph is too large to walk every path: the warnings name the paths found";
+    let run_on = |graph: &str| -> (String, String) {
+        let script = format!(
+            "let g = {graph}\nlet c = dataset(staff).reg(productivity ~ training).check(g, exposure: training)\nc\nprint(c.statistic())\n"
+        );
+        let (exit, stdout, stderr) = go(&script);
+        assert_eq!(exit, 0, "{stderr}");
+        (stdout, stderr)
+    };
+    let (stdout, stderr) = run_on(&web(12, 7));
+    assert!(
+        stdout.contains(too_large) && stdout.ends_with("\n1\n"),
+        "{stdout}"
+    );
+    assert!(
+        stderr.starts_with("warning[W0511]: the regressors leave the back-door path training ← c1 ← c2 ← c3 ← c4 ← c5 ← c6 ← c7 → productivity open (line")
+            && stderr.contains("= help: { c1 } is a sufficient adjustment set"),
+        "{stderr}"
+    );
+    assert_eq!(stderr.matches("warning[").count(), 1, "{stderr}");
+    let (stdout, stderr) = run_on(&web(14, 8));
+    assert!(
+        stdout.contains("the regressors are not a sufficient adjustment set for the effect of training on productivity")
+            && stdout.contains(too_large)
+            && stdout.ends_with("\n1\n"),
+        "{stdout}"
+    );
+    assert!(
+        stderr.starts_with("warning[W0511]: the regressors leave a path open between training and productivity that is no effect (line")
+            && stderr.contains("= help: { c1 } is a sufficient adjustment set"),
+        "{stderr}"
+    );
+    assert_eq!(stderr.matches("warning[").count(), 1, "{stderr}");
+    // A small graph is walked whole, and says nothing of its size.
+    let (stdout, _) =
+        run_on("dag {\n    c1 -> training -> productivity\n    c1 -> productivity\n}");
+    assert!(
+        !stdout.contains("too large") && stdout.ends_with("\n1\n"),
+        "{stdout}"
+    );
 }
 
 /// What the function refuses at the boundaries, each with its code and its reason, asserted

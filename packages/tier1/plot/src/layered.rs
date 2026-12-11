@@ -946,3 +946,103 @@ fn every_order(
         chosen.pop();
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A layer of members between two others, for `sift` alone: the members of the middle
+    /// layer are numbered from `first` in the order given, each with one neighbour above, at
+    /// the place `over` gives it. `held` are those kept in their order among themselves by
+    /// three neighbours each on the layer below; one that is not held is free to move.
+    struct Middle {
+        rows: Vec<Vec<usize>>,
+        place: Vec<usize>,
+        above: Vec<Vec<usize>>,
+        below: Vec<Vec<usize>>,
+        first: usize,
+    }
+
+    fn middle(over: &[usize], held: &[bool]) -> Middle {
+        let top = over.iter().copied().max().map_or(0, |p| p + 1);
+        let width = over.len();
+        let members = top + 2 * width;
+        let mut rows = vec![Vec::new(); 3];
+        let mut place = vec![0; members];
+        let mut above = vec![Vec::new(); members];
+        let mut below = vec![Vec::new(); members];
+        rows[0].extend(0..top);
+        for (u, at) in place.iter_mut().enumerate().take(top) {
+            *at = u;
+        }
+        for (at, (&up, &keeps)) in over.iter().zip(held).enumerate() {
+            let m = top + at;
+            let anchor = top + width + at;
+            rows[1].push(m);
+            place[m] = at;
+            above[m].push(up);
+            rows[2].push(anchor);
+            place[anchor] = at;
+            if keeps {
+                below[m] = vec![anchor; 3];
+            }
+        }
+        Middle {
+            rows,
+            place,
+            above,
+            below,
+            first: top,
+        }
+    }
+
+    /// The middle layer after one pass of `sift`, by the members' first places in it, and
+    /// what `sift` said.
+    fn sifted(given: &mut Middle) -> (Vec<usize>, bool) {
+        let moved = sift(
+            &mut given.rows,
+            &mut given.place,
+            &given.above,
+            &given.below,
+        );
+        for row in &given.rows {
+            for (at, &m) in row.iter().enumerate() {
+                assert_eq!(given.place[m], at, "the places follow the rows");
+            }
+        }
+        (
+            given.rows[1].iter().map(|&m| m - given.first).collect(),
+            moved,
+        )
+    }
+
+    /// A member moves to the place where its pieces cross least; of two places that are
+    /// equally good, one before and one after, it takes the nearer, and the one before where
+    /// they are as near. Where no place is better nothing moves, and `sift` says so (the
+    /// first reading of the mutation run for this package, 11 December 2026, release
+    /// 0.10.0, step 49a2: the rule for equal places was met by no test, and nothing held
+    /// what `sift` says).
+    #[test]
+    fn a_member_is_sifted_to_the_nearer_of_two_equal_places_and_the_one_before_first() {
+        // The free member is the third of four. Its neighbour above stands second of
+        // three; the member next before it shares that neighbour, the first has the last
+        // place above (one crossing, undone two places before) and the last has the first
+        // (one crossing, undone one place after).
+        let mut given = middle(&[2, 1, 1, 0], &[true, true, false, true]);
+        assert_eq!(sifted(&mut given), (vec![0, 1, 3, 2], true));
+        // Settled: a second pass moves nothing and says so.
+        assert_eq!(sifted(&mut given), (vec![0, 1, 3, 2], false));
+        // The free member the fourth of six, a crossing undone two places before and
+        // another two places after: the place before. The member before the two keeps the
+        // free one from going further.
+        let mut given = middle(&[0, 3, 2, 2, 2, 1], &[true, true, true, false, true, true]);
+        assert_eq!(sifted(&mut given), (vec![0, 3, 1, 2, 4, 5], true));
+        assert_eq!(sifted(&mut given), (vec![0, 3, 1, 2, 4, 5], false));
+        // One place before against two after: before, as the nearer.
+        let mut given = middle(&[3, 2, 2, 1], &[true, false, true, true]);
+        assert_eq!(sifted(&mut given), (vec![1, 0, 2, 3], true));
+        // Nothing crosses: nothing moves.
+        let mut given = middle(&[0, 1, 1, 2], &[true, true, false, true]);
+        assert_eq!(sifted(&mut given), (vec![0, 1, 2, 3], false));
+    }
+}

@@ -349,6 +349,47 @@ fn a_valid_instrument_and_each_way_one_fails() {
         "let g = {direct}\nlet m = dataset(staff).{BY_OFFER}\nlet c = m.exclusion_check(g, instrument: offer)\nprint(c.statistic(), type_of(c))\n"
     ));
     assert_eq!((exit, stdout.as_str()), (0, "1 TestResult\n"));
+    // And for each of the other warnings (release 0.10.0, step 49a2, from the weekly
+    // mutation run): an instrument below the exposure is one; two regressors below the
+    // exposure are two; an instrument that passes is none.
+    for (graph, model, count, warnings) in [
+        (
+            "dag {\n    training -> offer\n    training -> productivity\n}",
+            BY_OFFER,
+            "1\n",
+            vec![
+                "warning[W0512]: offer is a descendant of training, so it is no instrument for it",
+            ],
+        ),
+        (
+            "dag {\n    offer -> training -> productivity\n    training -> tenure\n    training -> age\n}",
+            "ivreg(productivity ~ training + tenure + age, instruments: training ~ offer)",
+            "2\n",
+            vec![
+                "warning[W0512]: offer is no valid instrument with tenure held fixed: tenure is a descendant of training",
+                "warning[W0512]: offer is no valid instrument with age held fixed: age is a descendant of training",
+            ],
+        ),
+        (
+            "dag {\n    offer -> training -> productivity\n    age -> [training, productivity]\n}",
+            "ivreg(productivity ~ training + age, instruments: training ~ offer)",
+            "0\n",
+            vec![],
+        ),
+    ] {
+        let (exit, stdout, stderr) = go(&format!(
+            "let g = {graph}\nlet m = dataset(staff).{model}\nlet c = m.exclusion_check(g, instrument: offer)\nprint(c.statistic())\n"
+        ));
+        assert_eq!((exit, stdout.as_str()), (0, count), "{graph}\n{stderr}");
+        assert_eq!(
+            stderr.matches("warning[").count(),
+            warnings.len(),
+            "{stderr}"
+        );
+        for warning in warnings {
+            assert!(stderr.contains(warning), "{stderr}");
+        }
+    }
     // The validation record: each graph above is a classic of the textbooks, its verdict
     // worked by hand from the definition and asserted word for word.
     zeff_validation::check(

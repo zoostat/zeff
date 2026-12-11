@@ -297,6 +297,49 @@ fn the_boundaries_are_refused_with_their_reasons() {
     }
 }
 
+/// A length of nought, a length below it and a number without end are no spacing, in either
+/// place of the pair, and a number without end is no place (release 0.10.0, step 49a2, from
+/// the weekly mutation run: the room between layers was held above zero by no test, and no
+/// test gave a number that is not finite).
+#[test]
+fn a_spacing_of_nought_or_without_end_is_refused_in_either_place() {
+    for pair in [
+        "[0, 10]",
+        "[10, 0]",
+        "[0, 0]",
+        "[-4, 10]",
+        "[10, -4]",
+        "[0.0, 6.5]",
+        "[exp(1000), 10]",
+        "[10, exp(1000)]",
+        "[-exp(1000), 10]",
+    ] {
+        let script = format!("{FRONT}f.plot(spacing: {pair})\n");
+        let (exit, stdout, stderr) = go(&script);
+        assert_eq!((exit, stdout.as_str()), (1, ""), "{script}\n{stderr}");
+        assert!(
+            stderr.starts_with(
+                "error[Z0401]: `spacing:` is two lengths above zero, in millimetres\n"
+            ),
+            "{script}\n{stderr}"
+        );
+        assert!(stderr.contains("not two lengths"), "{script}\n{stderr}");
+    }
+    // The least of lengths is one.
+    let (exit, _, stderr) = go(&format!("{FRONT}f.plot(spacing: [0.5, 0.25])\n"));
+    assert_eq!(exit, 0, "{stderr}");
+    for place in ["[exp(1000), 1]", "[0, exp(1000)]"] {
+        let script =
+            format!("{FRONT}f.plot(at: {{u: [1, 0], x: {place}, m: [1, 1], y: [2, 1]}})\n");
+        let (exit, _, stderr) = go(&script);
+        assert_eq!(exit, 1, "{script}\n{stderr}");
+        assert!(
+            stderr.starts_with("error[Z0401]: `at:` gives `x` a place that is not two numbers\n"),
+            "{script}\n{stderr}"
+        );
+    }
+}
+
 #[test]
 fn every_form_and_every_message() {
     let (exit, stdout, stderr) = go(&format!(

@@ -350,6 +350,54 @@ fn an_exact_interval_at_a_level_the_sample_cannot_reach_is_the_whole_line() {
     assert!(out.contains("W = 6.00   p = 0.700"), "{out}");
 }
 
+/// An exact interval that reaches its level carries no note, whichever way it points (release
+/// 0.10.0, step 49a2: no test read what is said beside an interval with one limit by design).
+/// R 4.6.0's `wilcox.test(y, mu = 0, alternative = , conf.int = TRUE)` on the ten values: V = 54
+/// for each; `-Inf` to 3.25 and 1.25 to `Inf` at 95.8 per cent, 1.1 to 3.45 at 95.1.
+#[test]
+fn an_exact_interval_that_reaches_its_level_says_nothing() {
+    let data = "let d = frame(y = [1.5, 2.5, 4.0, 0.7, 3.1, 2.2, -0.4, 5.3, 1.1, 2.9])\n";
+    for (alternative, interval) in [
+        (", alternative: less", "95.8% CI (-Inf, 3.250]"),
+        (", alternative: greater", "95.8% CI [1.250, Inf)"),
+        ("", "95.1% CI [1.100, 3.450]"),
+    ] {
+        let outcome = run(&format!("{data}d.wilcoxon_test(y, mu: 0{alternative})\n"));
+        assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
+        let out = &outcome.output.stdout;
+        assert!(
+            out.contains(&format!("pseudomedian = 2.300   {interval}\n")),
+            "{out}"
+        );
+        assert!(out.contains("V = 54.00"), "{out}");
+        assert_eq!(outcome.output.stderr, "", "{alternative}");
+    }
+}
+
+/// With tied values a two-sided exact interval can lack one limit and keep the other: it is
+/// then no interval with two finite limits, and the note says so as it does of the whole
+/// line. R 4.6.0's `wilcox.test(c(-1, -1, 0), mu = 0.5, conf.int = TRUE, conf.level = 0.8,
+/// exact = TRUE)`: V = 0, p-value = 0.25, the 100 percent interval from -1 to `Inf`, the
+/// pseudomedian -0.75.
+#[test]
+fn a_two_sided_exact_interval_with_one_limit_missing_says_so() {
+    let outcome = run("frame(y = [-1.0, -1.0, 0.0]).wilcoxon_test(y, mu: 0.5, level: 0.8)\n");
+    assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
+    let out = &outcome.output.stdout;
+    assert!(
+        out.contains("pseudomedian = -0.750   100% CI [-1.000, Inf)\n"),
+        "{out}"
+    );
+    assert!(out.contains("V = 0.00   p = 0.250\n"), "{out}");
+    assert!(
+        outcome.output.stderr.contains(
+            "note: no interval with two finite limits reaches 80% with 3 values; the interval printed is the 100% one"
+        ),
+        "{}",
+        outcome.output.stderr
+    );
+}
+
 /// One value, and one pair: the sample is said in the singular. R's `wilcox.test(3.5, mu = 1,
 /// conf.int = TRUE)` gives V = 1, p-value = 1, the pseudomedian 3.5 and the 100 per cent
 /// interval from -Inf to Inf; `wilcox.test(3.5, 1, paired = TRUE, conf.int = TRUE)` the same

@@ -289,3 +289,60 @@ fn every_form_and_every_message() {
     }
     insta::assert_snapshot!("messages", all);
 }
+
+/// The limit of a 2 × 2 table is on the tables it has to walk through, the values its first
+/// cell can take, and on nothing else (release 0.10.0, step 49a2: the weekly mutation run
+/// showed that no test of this package stood at the limit). A million of them are walked; a
+/// million and one are refused; and counts in the thousands of millions whose margins leave
+/// the first cell three values are no obstacle (R 4.6.0's `fisher.test(matrix(c(0, 2, 3, 1e9),
+/// 2))` gives a p-value of 1 too).
+#[test]
+fn the_limit_of_a_two_by_two_table_is_on_the_tables_it_walks() {
+    let table = |cells: [u64; 4]| {
+        format!(
+            "frame(a = [1, 1, 0, 0], b = [1, 0, 1, 0], w = [{}, {}, {}, {}]).fisher_test(a, b, weights: w, weight_type: frequency)\n",
+            cells[0], cells[1], cells[2], cells[3]
+        )
+    };
+    // Margins of 999,999 and 1,000,000: the first cell runs from nought to 999,999.
+    let (exit, stdout, stderr) = go(&table([999_999, 0, 0, 1_000_000]));
+    assert_eq!(exit, 0, "{stderr}");
+    assert_eq!(TABLE_LIMIT, 1_000_000);
+    assert!(
+        stdout.contains(
+            "exact p-value from the distribution of the first cell given the margins, 1,000,000 outcomes"
+        ),
+        "{stdout}"
+    );
+    assert!(stdout.contains("p < 0.001\n"), "{stdout}");
+    // One more in each margin: a million and one.
+    let (exit, stdout, stderr) = go(&table([1_000_000, 0, 0, 1_000_000]));
+    assert_eq!((exit, stdout.as_str()), (1, ""), "{stderr}");
+    assert!(
+        stderr.contains(
+            "error[Z0401]: `fisher_test` would have to enumerate more than 1,000,000 tables with the margins of `a` × `b`"
+        ),
+        "{stderr}"
+    );
+    // What is counted is the run of the first cell, from its least value to its greatest:
+    // with these margins it cannot fall below 700,000, and 200,001 tables are walked.
+    let (exit, stdout, stderr) = go(&table([200_000, 0, 0, 900_000]));
+    assert_eq!(exit, 0, "{stderr}");
+    assert!(
+        stdout.contains(
+            "exact p-value from the distribution of the first cell given the margins, 200,001 outcomes"
+        ),
+        "{stdout}"
+    );
+    assert!(stdout.contains("p < 0.001\n"), "{stdout}");
+    // A thousand million in one cell, and three tables with these margins.
+    let (exit, stdout, stderr) = go(&table([1_000_000_000, 2, 3, 0]));
+    assert_eq!(exit, 0, "{stderr}");
+    assert!(stdout.contains("p = 1.000\n"), "{stdout}");
+    assert!(
+        stdout.contains(
+            "exact p-value from the distribution of the first cell given the margins, 3 outcomes"
+        ),
+        "{stdout}"
+    );
+}

@@ -1039,3 +1039,208 @@ fn a_common_cause_over_a_layer_of_no_thickness_still_rises() {
     assert!(((c1.0 - from.0) - (to.0 - from.0) / 4.0).abs() < TINY);
     assert!(((to.0 - c2.0) - (to.0 - from.0) / 4.0).abs() < TINY);
 }
+
+/// The label of an edge is a box at the middle of the edge's line: as wide as its text and
+/// the size of the type, as tall as its text and half that size; and the page is made to
+/// hold it, with the margin round it, where it reaches further than the nodes (the first
+/// reading of the mutation run for this package, 11 December 2026, release 0.10.0, step
+/// 49a2: no test held the box's width, its height, the middle across a line that slants, or
+/// the room the page gives it).
+#[test]
+fn the_label_of_an_edge_is_a_box_at_the_middle_of_its_line_and_on_the_page() {
+    let options = Options::at(8.0);
+    let margin = options.measure.margin;
+    let lines =
+        |texts: &[&str]| -> Vec<String> { texts.iter().map(|t| (*t).to_string()).collect() };
+    let middle = |edge: &PlacedEdge| {
+        let (start, end) = edge.ends();
+        ((start.0 + end.0) / 2.0, (start.1 + end.1) / 2.0)
+    };
+    // The layers down the page, and a label far wider than the two nodes it lies between.
+    let mut wide = form(&["x", "y"], &[], &[(0, 1)], &[]);
+    wide.edges[0].label = lines(&["an effect whose name is far longer than its two ends"]);
+    let laid = layers(&wide, &[]).unwrap();
+    let placed = place(&wide, &laid, &options);
+    let label = placed.edges[0].label.as_ref().unwrap();
+    let (w, h) = text_size(&wide.edges[0].label, &options.measure);
+    assert_eq!((label.width, label.height), (w + 8.0, h + 4.0));
+    assert_eq!(h, 10.0);
+    let at = middle(&placed.edges[0]);
+    assert!((label.centre.0 - at.0).abs() < TINY && (label.centre.1 - at.1).abs() < TINY);
+    assert!(label.width > 2.0 * placed.nodes[0].width.max(placed.nodes[1].width));
+    // The label is the widest thing drawn: the page is its width and the margin each side.
+    assert!((label.centre.0 - label.width / 2.0 - margin).abs() < TINY);
+    assert!((placed.width - (label.width + 2.0 * margin)).abs() < TINY);
+    // The layers to the right, and a label of six lines, far taller than the nodes: the
+    // line runs across the page, its two ends at different places along it.
+    let mut tall = form(&["x", "y"], &[], &[(0, 1)], &[]);
+    tall.edges[0].label = lines(&["one", "two", "three", "four", "five", "six"]);
+    let laid = layers(&tall, &[]).unwrap();
+    let across = Options {
+        direction: Direction::Right,
+        ..options
+    };
+    let placed = place(&tall, &laid, &across);
+    let label = placed.edges[0].label.as_ref().unwrap();
+    let (w, h) = text_size(&tall.edges[0].label, &across.measure);
+    assert_eq!((label.width, label.height), (w + 8.0, h + 4.0));
+    assert_eq!(h, 60.0);
+    let (start, end) = placed.edges[0].ends();
+    assert!(end.0 - start.0 > 8.0 && (end.1 - start.1).abs() < TINY);
+    let at = middle(&placed.edges[0]);
+    assert!((label.centre.0 - at.0).abs() < TINY && (label.centre.1 - at.1).abs() < TINY);
+    assert!(label.height > 2.0 * placed.nodes[0].height.max(placed.nodes[1].height));
+    // The label is the tallest thing drawn: the page is its height and the margin each side.
+    assert!((label.centre.1 - label.height / 2.0 - margin).abs() < TINY);
+    assert!((placed.height - (label.height + 2.0 * margin)).abs() < TINY);
+    // A label that reaches no further than the nodes leaves the page as it is without it.
+    let mut short = form(&["a long name", "another long one"], &[], &[(0, 1)], &[]);
+    let laid = layers(&short, &[]).unwrap();
+    let bare = place(&short, &laid, &options);
+    short.edges[0].label = lines(&["b"]);
+    let labelled = place(&short, &laid, &options);
+    assert_eq!((labelled.width, labelled.height), (bare.width, bare.height));
+    assert_eq!(labelled.nodes, bare.nodes);
+}
+
+/// Where the script places the nodes, `spacing:` multiplies the two gaps of the grid and
+/// the room an arc over a row leaves, and nothing else: a step of the grid is the widest
+/// node and the gap between neighbours as spaced one way, the tallest node and the gap
+/// between layers as spaced the other; an arc over its row rises above the middle of the
+/// row by half the tallest node, 0.35 of the gap between layers as spaced, and eight
+/// hundredths of its own length (the first reading of the mutation run for this package,
+/// 11 December 2026: every test of a diagram placed by hand had a spacing of one).
+#[test]
+fn the_gaps_of_a_diagram_placed_by_hand_are_multiplied_by_the_spacing() {
+    let mut by_hand = form(
+        &["price", "demand", "season"],
+        &[],
+        &[],
+        &[(0, 1, EdgeKind::CommonCause)],
+    );
+    // The tallest node is none of the arc's two, and the widest is another again.
+    by_hand.nodes[2].label = vec!["the season".to_string(), "of the year".to_string()];
+    let at = [(0.0, 0.0), (3.0, 0.0), (1.0, 2.0)];
+    for spacing in [1.0, 2.0, 0.5] {
+        let options = Options {
+            spacing,
+            ..Options::at(8.0)
+        };
+        let measure = options.measure;
+        let sizes: Vec<(f64, f64)> = by_hand
+            .nodes
+            .iter()
+            .map(|node| outline_size(node.shape, &node.label, &measure))
+            .collect();
+        let widest = sizes.iter().map(|s| s.0).fold(0.0, f64::max);
+        let tallest = sizes.iter().map(|s| s.1).fold(0.0, f64::max);
+        assert_eq!((widest, tallest), sizes[2]);
+        assert!(tallest > sizes[0].1 && sizes[0].1 == sizes[1].1);
+        let step = (
+            widest + measure.node_gap * spacing,
+            tallest + measure.layer_gap * spacing,
+        );
+        let placed = place_at(&by_hand, &at, &options);
+        let (price, demand, season) = (&placed.nodes[0], &placed.nodes[1], &placed.nodes[2]);
+        assert!((demand.centre.0 - price.centre.0 - 3.0 * step.0).abs() < TINY);
+        assert!((season.centre.0 - price.centre.0 - step.0).abs() < TINY);
+        assert!((season.centre.1 - price.centre.1 - 2.0 * step.1).abs() < TINY);
+        assert_eq!(price.centre.1, demand.centre.1);
+        // The arc over the row, its controls measured from the two centres: they stand
+        // well clear of both outlines here.
+        let [Step::Move(_), Step::Curve(c1, c2, _)] = placed.edges[0].steps[..] else {
+            panic!("{:?}", placed.edges[0].steps);
+        };
+        let length = demand.centre.0 - price.centre.0;
+        let rise = tallest / 2.0 + 0.35 * measure.layer_gap * spacing + 0.08 * length;
+        assert!(
+            (price.centre.1 - c1.1 - rise).abs() < TINY,
+            "{spacing}: {c1:?}"
+        );
+        assert!(
+            (demand.centre.1 - c2.1 - rise).abs() < TINY,
+            "{spacing}: {c2:?}"
+        );
+        assert!((c1.0 - price.centre.0 - length / 4.0).abs() < TINY);
+        assert!((demand.centre.0 - c2.0 - length / 4.0).abs() < TINY);
+    }
+}
+
+/// An arc between two nodes that stand close: where a control measured from the two centres
+/// would fall within the length of a head of the border it leaves by, the arc keeps its
+/// ends and is bowed from the line that joins them instead, a quarter of the way along
+/// that line from each end, so that it leaves each node as its head points. The distance
+/// is the straight one from the border to the control (the first reading of the mutation
+/// run for this package, 11 December 2026: the tests had no arc whose control lay outside
+/// its node and nearer the border than a head is long).
+#[test]
+fn an_arc_whose_control_would_lie_within_a_head_of_the_border_is_bowed_from_its_ends() {
+    let options = Options::at(10.0);
+    let size = options.measure.size;
+    let close = form(
+        &["price", "demand"],
+        &[],
+        &[],
+        &[(0, 1, EdgeKind::CommonCause)],
+    );
+    // One column; `apart` steps of the grid between the two rows.
+    let arc_at = |apart: f64| {
+        let placed = place_at(&close, &[(0.0, 0.0), (0.0, apart)], &options);
+        let [Step::Move(start), Step::Curve(c1, c2, end)] = placed.edges[0].steps[..] else {
+            panic!("{:?}", placed.edges[0].steps);
+        };
+        (placed, start, c1, c2, end)
+    };
+    let distance = |a: Place, b: Place| ((a.0 - b.0).powi(2) + (a.1 - b.1).powi(2)).sqrt();
+    // The controls measured from the centres: a quarter of the way along the line of the
+    // centres, and 0.14 of its length to its left, which is the right of the page for a
+    // line that goes down it.
+    let from_centres = |placed: &Placed| {
+        let (from, to) = (placed.nodes[0].centre, placed.nodes[1].centre);
+        let length = to.1 - from.1;
+        (
+            (from.0 + 0.14 * length, from.1 + length / 4.0),
+            (to.0 + 0.14 * length, to.1 - length / 4.0),
+            0.14 * length,
+        )
+    };
+    // Close: the controls from the centres lie outside both outlines, 7.2 points from the
+    // borders, nearer than the 10 points of a head.
+    let (placed, start, c1, c2, end) = arc_at(1.45);
+    let (price, demand) = (&placed.nodes[0], &placed.nodes[1]);
+    let (k1, k2, bow) = from_centres(&placed);
+    assert!(price.outside(k1) > 0.0 && demand.outside(k2) > 0.0);
+    let (near1, near2) = (
+        distance(k1, price.border(k1)),
+        distance(k2, demand.border(k2)),
+    );
+    assert!(
+        near1 > 7.0 && near1 < 7.5 && near2 > 7.0 && near2 < 7.5,
+        "{near1} {near2}"
+    );
+    assert!(near1 < size && near2 < size);
+    // The ends are where the lines to those controls leave the outlines, and the controls
+    // of the arc are measured from the ends.
+    assert!(distance(start, price.border(k1)) < TINY && distance(end, demand.border(k2)) < TINY);
+    let line = (end.0 - start.0, end.1 - start.1);
+    assert!(
+        distance(c1, (start.0 + line.0 / 4.0 + bow, start.1 + line.1 / 4.0)) < TINY,
+        "{c1:?}"
+    );
+    assert!(
+        distance(c2, (end.0 - line.0 / 4.0 + bow, end.1 - line.1 / 4.0)) < TINY,
+        "{c2:?}"
+    );
+    assert!(distance(c1, k1) > 1.0 && distance(c2, k2) > 1.0);
+    // Further apart: the controls from the centres are more than a head from the borders,
+    // and they are the controls of the arc.
+    let (placed, start, c1, c2, end) = arc_at(2.0);
+    let (price, demand) = (&placed.nodes[0], &placed.nodes[1]);
+    let (k1, k2, _) = from_centres(&placed);
+    assert!(distance(k1, price.border(k1)) > size && distance(k2, demand.border(k2)) > size);
+    assert!(
+        distance(c1, k1) < TINY && distance(c2, k2) < TINY,
+        "{c1:?} {c2:?}"
+    );
+    assert!(distance(start, price.border(k1)) < TINY && distance(end, demand.border(k2)) < TINY);
+}

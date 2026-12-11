@@ -442,3 +442,118 @@ fn the_graphs_of_the_textbooks() {
         "empty, with no written node",
     );
 }
+
+/// The small questions of a graph and of a path, each asked both ways (release 0.10.0, step
+/// 49a2: the weekly mutation run found that a graph with nodes was never asked whether it is
+/// empty, nor a causal path whether it is causal, that no set holding a forbidden node was
+/// put to the adjustment criterion, and that the limit on the steps of a search was only
+/// tried at nought).
+#[test]
+fn the_small_questions_of_a_graph_and_of_a_path_are_asked_both_ways() {
+    let none: [usize; 0] = [];
+    // A chain x -> m -> y has nodes, and its one path is causal read forwards and not read
+    // backwards; the path of a fork is causal neither way.
+    let chain = kernel(3, &[(0, 1), (1, 2)], &[], &[], &[]);
+    assert!(!chain.is_empty());
+    let forwards = chain.open_paths(0, 2, &none, usize::MAX, usize::MAX);
+    assert_eq!(forwards.paths.len(), 1);
+    assert!(forwards.paths[0].is_causal());
+    assert_eq!(chain.path_text(&forwards.paths[0]), "v0 → v1 → v2");
+    let backwards = chain.open_paths(2, 0, &none, usize::MAX, usize::MAX);
+    assert_eq!(backwards.paths.len(), 1);
+    assert!(!backwards.paths[0].is_causal());
+    assert_eq!(chain.path_text(&backwards.paths[0]), "v2 ← v1 ← v0");
+    let fork = kernel(3, &[(1, 0), (1, 2)], &[], &[], &[]);
+    for (x, y) in [(0, 2), (2, 0)] {
+        let paths = fork.open_paths(x, y, &none, usize::MAX, usize::MAX);
+        assert_eq!(paths.paths.len(), 1);
+        assert!(!paths.paths[0].is_causal());
+    }
+    // The adjustment criterion. Nothing need be held in the chain, and the mediator may not
+    // be: in the graph without the first arrow of the causal path it stands between nothing,
+    // so that separation alone would let it pass.
+    assert!(chain.is_adjustment_set(&[0], &[2], &none));
+    assert!(!chain.is_adjustment_set(&[0], &[2], &[1]));
+    // Nor a descendant of the outcome, the last node of the chain when the effect is of its
+    // first on its second, held in the set or by the selection of the data.
+    assert!(chain.is_adjustment_set(&[0], &[1], &none));
+    assert!(!chain.is_adjustment_set(&[0], &[1], &[2]));
+    let selected_below = kernel(3, &[(0, 1), (1, 2)], &[], &[], &[2]);
+    assert!(!selected_below.is_adjustment_set(&[0], &[1], &none));
+    // A search that needs one step is whole when it is allowed one, and cut off with none.
+    let arrow = kernel(2, &[(0, 1)], &[], &[], &[]);
+    let allowed = arrow.open_paths(0, 1, &none, usize::MAX, 1);
+    assert!(allowed.complete);
+    assert_eq!(allowed.paths.len(), 1);
+    assert!(allowed.paths[0].is_causal());
+    let refused = arrow.open_paths(0, 1, &none, usize::MAX, 0);
+    assert!(!refused.complete && refused.paths.is_empty());
+    // The chain needs three: one to try the paths of one arrow, two for its path of two.
+    assert!(chain.open_paths(0, 2, &none, usize::MAX, 3).complete);
+    assert!(!chain.open_paths(0, 2, &none, usize::MAX, 2).complete);
+}
+
+/// The adjustment criterion of the kernel against the definition, for every set of written
+/// nodes, forbidden ones among them, on 600 generated graphs with common causes and selected
+/// nodes: the kernel asks whether the set or the selection holds a forbidden node and then
+/// for separation in the proper back-door graph, the second way walks every path.
+#[test]
+fn the_adjustment_criterion_for_every_set_of_six_hundred_generated_graphs() {
+    let mut draws = Draws(0x2026_1211_0049_0002);
+    let (mut questions, mut sufficient, mut forbidden_alone) = (0, 0, 0);
+    for _ in 0..600 {
+        let n = 3 + draws.below(4);
+        let mut order: Vec<usize> = (0..n).collect();
+        for i in (1..n).rev() {
+            order.swap(i, draws.below(i + 1));
+        }
+        let (mut directed, mut bidirected) = (Vec::new(), Vec::new());
+        for i in 0..n {
+            for j in i + 1..n {
+                if draws.chance(36) {
+                    directed.push((order[i], order[j]));
+                }
+                if draws.chance(7) {
+                    bidirected.push((order[i], order[j]));
+                }
+            }
+        }
+        let selected: Vec<usize> = (0..n).filter(|_| draws.chance(7)).collect();
+        let plain = Plain::new(n, &directed, &bidirected, &selected);
+        let graph = kernel(n, &directed, &bidirected, &[], &selected);
+        let free: Vec<usize> = (0..n).filter(|v| !selected.contains(v)).collect();
+        if free.len() < 2 {
+            continue;
+        }
+        let x = free[draws.below(free.len())];
+        let y = free[draws.below(free.len())];
+        if x == y {
+            continue;
+        }
+        let others: Vec<usize> = free.iter().copied().filter(|&v| v != x && v != y).collect();
+        let back_door = graph.proper_back_door(&[x], &[y]);
+        for bits in 0u32..(1 << others.len()) {
+            let set: Vec<usize> = others
+                .iter()
+                .enumerate()
+                .filter(|(k, _)| bits >> k & 1 == 1)
+                .map(|(_, &v)| v)
+                .collect();
+            let wanted = plain.adjusts(x, y, &set);
+            assert_eq!(
+                graph.is_adjustment_set(&[x], &[y], &set),
+                wanted,
+                "{directed:?} {bidirected:?} selected {selected:?}: {x} on {y} holding {set:?}"
+            );
+            questions += 1;
+            sufficient += usize::from(wanted);
+            // The sets that separation in the back-door graph would pass and the criterion
+            // refuses: they hold a forbidden node, or the selection does.
+            forbidden_alone += usize::from(!wanted && back_door.d_separated(&[x], &[y], &set));
+        }
+    }
+    assert!(
+        questions > 2000 && sufficient > 400 && forbidden_alone > 100,
+        "{questions} {sufficient} {forbidden_alone}"
+    );
+}

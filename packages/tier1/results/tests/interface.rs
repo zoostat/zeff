@@ -1016,3 +1016,36 @@ fn the_boundaries_of_fit_measures() {
     assert_eq!(outcome.output.stdout, "NA\n");
     record.edge(script, "NA: a test's result has no measures of fit");
 }
+
+// ----- the survivors of the weekly mutation run (release 0.10.0, step 49a2) -----
+
+/// Whether the squares of a fit's residuals are lost to the arithmetic (open decision #362):
+/// their sum is below the smallest normal number while some residual is more than a part in
+/// a thousand million of the largest outcome. `reg` and `ivreg` ask it of their fits; here
+/// the rule is asked at its own limits.
+#[test]
+fn the_squares_of_residuals_vanish_below_the_smallest_normal_number() {
+    use zeff_results::estimator::squares_vanish;
+    let outcome = 1e-155_f64;
+    let residuals = [3e-160, -1e-160, 0.0, -2e-160];
+    // Lost: the sum of squares is nought, or a number below the smallest normal one.
+    assert!(squares_vanish(&residuals, 0.0, outcome));
+    assert!(squares_vanish(&residuals, 1.4e-319, outcome));
+    // Kept: the smallest normal number is a sum the arithmetic holds.
+    assert!(!squares_vanish(&residuals, f64::MIN_POSITIVE, outcome));
+    assert!(!squares_vanish(&residuals, 1e-300, outcome));
+    // An exact fit is no such case: residuals of nought, or of no more than the rounding of
+    // the outcome, a part in a thousand million of it; one residual above that is enough.
+    assert!(!squares_vanish(&[0.0, 0.0, 0.0], 0.0, outcome));
+    let rounding = 1e-9 * outcome;
+    assert!(!squares_vanish(&[rounding, -rounding, 0.0], 0.0, outcome));
+    assert!(squares_vanish(
+        &[rounding, -2.0 * rounding, 0.0],
+        0.0,
+        outcome
+    ));
+    // Residuals that are not numbers say nothing, and an outcome of noughts has no size to
+    // measure a residual by.
+    assert!(!squares_vanish(&[f64::NAN, f64::INFINITY], 0.0, outcome));
+    assert!(!squares_vanish(&[0.0, 0.0], 0.0, 0.0));
+}

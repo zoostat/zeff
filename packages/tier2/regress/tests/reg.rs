@@ -1681,3 +1681,30 @@ fn an_outcome_of_zeros_fits_with_zero_estimates() {
         "fitted: every estimate exactly nought, with a note of no variation",
     );
 }
+
+/// The variables a term names, as a function of another package asks for them (`check` of a
+/// causal graph): those inside its arithmetic and inside `interact`, every variable of a
+/// range but the ones `-` took out of it, and none for an `event` term, whose time variable
+/// is read for the relative periods alone.
+#[test]
+fn the_variables_a_term_names() {
+    let columns: Vec<String> = ["y", "a", "b", "c", "d", "year", "treat", "x", "z"]
+        .map(str::to_string)
+        .to_vec();
+    let named = |text: &str| -> Vec<Vec<String>> {
+        zeff_testkit::terms(text)
+            .iter()
+            .map(|term| zeff_regress::reg::term_variables(term, &columns))
+            .collect()
+    };
+    let names = |list: &[&str]| -> Vec<String> { list.iter().map(|n| n.to_string()).collect() };
+    assert_eq!(named("log(x) + z"), [names(&["x"]), names(&["z"])]);
+    assert_eq!(named("x:z"), [names(&["x", "z"])]);
+    assert_eq!(named("interact([x, z])"), [names(&["x", "z"])]);
+    assert_eq!(named("event(year, treat)"), [names(&[])]);
+    assert_eq!(named("a..c"), [names(&["a", "b", "c"])]);
+    assert_eq!(named("a..d - b"), [names(&["a", "c", "d"])]);
+    assert_eq!(named("a..d - b - d"), [names(&["a", "c"])]);
+    // A range whose end the frame lacks gives its ends alone.
+    assert_eq!(named("a..q"), [names(&["a", "q"])]);
+}

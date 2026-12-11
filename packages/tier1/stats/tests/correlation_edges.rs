@@ -117,6 +117,23 @@ fn pearson_refuses_an_infinite_value_and_the_rank_correlations_take_it() {
         "{}",
         outcome.output.stderr
     );
+    // Of ten such rows all are named, and nothing more is counted.
+    let outcome = run(
+        "frame(x = [1.0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], y = [2.0, 1, 3, 5, 4, 6, 8, 7, 9, 11, 10, 13, 12]).add(v = case { x > 1 && x < 12 => 1 / 0, _ => x }).correlation([v, y])\n",
+    );
+    assert_eq!(outcome.exit_code, 1);
+    assert!(
+        outcome.output.stderr.contains(
+            "error[Z0223]: `v` holds an infinite value in rows 2, 3, 4, 5, 6, 7, 8, 9, 10, 11\n"
+        ),
+        "{}",
+        outcome.output.stderr
+    );
+    assert!(
+        !outcome.output.stderr.contains("more"),
+        "{}",
+        outcome.output.stderr
+    );
     let outcome = run(&format!("{frame}.correlation([x, y], method: spearman)\n"));
     assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
     assert!(

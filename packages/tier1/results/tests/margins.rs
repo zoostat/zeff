@@ -811,6 +811,68 @@ fn a_slope_through_a_jump_is_warned_of_and_a_corner_is_not() {
     insta::assert_snapshot!("margins_through_a_jump", all);
 }
 
+/// A jump is told by what the term does at the row and by nothing else (release 0.10.0,
+/// step 49a2: the weekly mutation run showed that every jump in these tests was a jump of
+/// one in a term of about one, with a row standing on it). The unit of the term does not
+/// matter: `floor(exper / 10)` in hundred-thousandths jumps at the same 144 rows and gives
+/// the same slope, 908.6702, and a corner of a term in millions is still a corner, with the
+/// slope of `min(exper, 20)`, 0.3973. A term that only bends beside one that jumps is not
+/// said to jump. And a row within a step of a jump is at it: the difference taken there
+/// straddles the jump as it does for a row that stands on it.
+#[test]
+fn a_jump_is_told_at_the_row_whatever_the_unit_and_the_terms_beside_it() {
+    const W: &str = "let w = dataset(wages).where(year == 2019)\n";
+    let small = printed(&format!(
+        "{W}w.reg(wage ~ educ + floor(exper / 10) / 100000).margins(exper)\n"
+    ));
+    assert!(small.contains("908.6702"), "{small}");
+    assert!(
+        small.contains("warning[W1009]: the slope of `exper` through `floor(exper / 10) / 100000` has no meaning at 144 of the 1,490 rows: the term jumps there"),
+        "{small}"
+    );
+    let large = printed(&format!(
+        "{W}w.reg(wage ~ educ + min(1000000 * exper, 20000000)).margins(exper)\n"
+    ));
+    assert!(large.contains("0.3973"), "{large}");
+    assert!(
+        !large.contains("W1009") && !large.contains("jumps"),
+        "{large}"
+    );
+    // One term jumps and the other bends: the warning names the one, in the singular.
+    let beside = printed(&format!(
+        "{W}w.reg(wage ~ educ + floor(exper / 10) + min(exper, 20)).margins(exper)\n"
+    ));
+    assert!(
+        beside.contains("the slope of `exper` through `floor(exper / 10)` and `min(exper, 20)` is a central difference with a step of 0.00021, right where the terms are smooth; at 144 rows the term jumps and has no slope"),
+        "{beside}"
+    );
+    assert!(
+        beside.contains("warning[W1009]: the slope of `exper` through `floor(exper / 10)` has no meaning at 144 of the 1,490 rows: the term jumps there"),
+        "{beside}"
+    );
+    // The step is 0.000033 here. A row 0.00001 below the jump at 2, and one as far above
+    // it, are each at the jump; a row 0.0001 below it is not, and `floor(x)` is flat there.
+    let frame = |x: &str| {
+        format!(
+            "frame(y = [1.0, 2.1, 2.9, 4.2, 5.1, 5.8, 7.2], x = [0.5, 1.5, {x}, 2.5, 3.5, 4.5, 5.5]).reg(y ~ floor(x)).margins(x)\n"
+        )
+    };
+    for near in ["1.99999", "2.00001"] {
+        let out = printed(&frame(near));
+        assert!(
+            out.contains("is a central difference with a step of 0.000033, right where the term is smooth; at 1 row the term jumps and has no slope"),
+            "{near}: {out}"
+        );
+        assert!(
+            out.contains("warning[W1009]: the slope of `x` through `floor(x)` has no meaning at 1 of the 7 rows: the term jumps there"),
+            "{near}: {out}"
+        );
+    }
+    let away = printed(&frame("1.9999"));
+    assert!(!away.contains("W1009") && !away.contains("jumps"), "{away}");
+    assert!(away.contains("dy/dx        0.0000"), "{away}");
+}
+
 // ----- the boundaries of `margins` (release 0.10.0, the validation record) -----
 
 /// The plain boundaries of `margins`, which the snapshots above hold among everything else

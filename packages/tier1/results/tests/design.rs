@@ -781,6 +781,54 @@ fn a_term_may_negate_a_column() {
     assert_eq!((m.get(0, 1), m.get(1, 1), m.get(2, 1)), (-2.0, 4.0, -8.0));
 }
 
+/// A range less a name (section 7.2): the name leaves the range's variables, and a name the
+/// range does not hold takes nothing out, which a note says (until release 0.10.0, step 49a2,
+/// only the engine's tests of formulas read the note).
+#[test]
+fn a_range_less_a_name_it_holds_and_one_it_does_not() {
+    let t = table(vec![
+        (
+            "y",
+            floats(&[Some(1.0), Some(2.5), Some(2.0), Some(4.5), Some(5.0)]),
+        ),
+        (
+            "a",
+            floats(&[Some(2.0), Some(-4.0), Some(8.0), Some(1.0), Some(3.0)]),
+        ),
+        (
+            "b",
+            floats(&[Some(1.0), Some(0.0), Some(0.0), Some(1.0), Some(0.0)]),
+        ),
+        (
+            "c",
+            floats(&[Some(0.5), Some(1.5), Some(-2.5), Some(3.5), Some(4.0)]),
+        ),
+        (
+            "d",
+            floats(&[Some(9.0), Some(7.0), Some(8.0), Some(5.0), Some(6.0)]),
+        ),
+    ]);
+    // A name the range holds: it is left out and nothing is said.
+    let (design, said) = build(&t, "y ~ a..c - b", &[]).unwrap();
+    assert_eq!(&design.names, &["(intercept)", "a", "c"]);
+    assert_eq!(design.notes, Vec::<String>::new());
+    assert_eq!(said, Vec::<String>::new());
+    // A name it does not hold: the range is whole, and the note names the range and the name.
+    let (design, _) = build(&t, "y ~ a..c - d", &[]).unwrap();
+    assert_eq!(&design.names, &["(intercept)", "a", "b", "c"]);
+    assert_eq!(
+        design.notes,
+        ["`- d` removed nothing: the range `a..c` does not hold `d`"]
+    );
+    // One of each: `b` is taken out, and `d` alone is spoken of.
+    let (design, _) = build(&t, "y ~ a..c - b - d", &[]).unwrap();
+    assert_eq!(&design.names, &["(intercept)", "a", "c"]);
+    assert_eq!(
+        design.notes,
+        ["`- d` removed nothing: the range `a..c` does not hold `d`"]
+    );
+}
+
 /// A product whose part is an interaction expands as R does: `a * b:c` is `a`, `b:c` and
 /// `a:b:c`.
 #[test]

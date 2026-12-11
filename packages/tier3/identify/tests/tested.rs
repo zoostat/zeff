@@ -397,6 +397,115 @@ fn what_cannot_be_tested_is_said_and_given_no_number() {
     assert!(wide.lower < narrow.lower && narrow.upper < wide.upper && wide.r == narrow.r);
 }
 
+/// The least rows that are tested, a change of units, and the sign of a perfect line (release
+/// 0.10.0, step 49a2: the weekly mutation run found the two counts held only from well
+/// inside, the tolerance for "determined" only on numbers near one, and the statistic of a
+/// perfect line not at all).
+#[test]
+fn the_least_rows_a_change_of_units_and_the_sign_of_a_perfect_line() {
+    let x = [1.0, 2.0, 4.0, 3.0, 6.0, 5.0, 8.0, 7.0];
+    let y = [2.0, 1.0, 3.0, 5.0, 4.0, 7.0, 6.0, 9.0];
+    // Four rows and nothing given are the fewest that are tested, on two degrees of freedom.
+    // R 4.6.0, cor.test(c(1, 2, 4, 3), c(2, 1, 3, 5)): the estimate, t, the p value and the
+    // interval.
+    let four = partial(&x[..4], &y[..4], &[], 0.95).unwrap();
+    assert_eq!((four.n, four.df), (4, 2.0));
+    for (got, want) in [
+        (four.r, 0.529_150_262_212_918_2),
+        (four.t, 0.881_917_103_688_197_1),
+        (four.p, 0.470_849_737_787_081_8),
+        (four.lower, -0.878_919_837_303_419_4),
+        (four.upper, 0.987_854_547_868_651_5),
+    ] {
+        assert!(close(got, want, 1e-10), "{got} {want}");
+    }
+    // Eight rows with four columns given are the fewest for four: two degrees of freedom
+    // again. R 4.6.0: the correlation r of the residuals of lm(x ~ g1 + g2 + g3 + g4) and of
+    // lm(y ~ g1 + g2 + g3 + g4), t = r sqrt(2 / (1 - r^2)), p = 2 pt(-|t|, 2), and the
+    // interval tanh(atanh(r) -+ qnorm(0.975) / sqrt(8 - 3 - 4)).
+    let given = [
+        vec![1.0, 0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0],
+        vec![0.5, 1.5, 0.2, 0.9, 1.1, 0.3, 0.8, 1.7],
+        vec![9.0, 1.0, 4.0, 2.0, 8.0, 3.0, 7.0, 5.0],
+        vec![0.0, 0.0, 1.0, 1.0, 1.0, 0.0, 0.0, 1.0],
+    ];
+    let eight = partial(&x, &y, &given, 0.95).unwrap();
+    assert_eq!((eight.n, eight.df), (8, 2.0));
+    for (got, want) in [
+        (eight.r, 0.806_318_588_694_58),
+        (eight.t, 1.927_882_334_041_529),
+        (eight.p, 0.193_681_411_305_42),
+        (eight.lower, -0.687_683_864_611_343_1),
+        (eight.upper, 0.995_753_829_052_430_8),
+    ] {
+        assert!(close(got, want, 1e-9), "{got} {want}");
+    }
+    // One row fewer of each is too few.
+    assert_eq!(
+        partial(&x[..3], &y[..3], &[], 0.95),
+        Err(Untestable::TooFewRows)
+    );
+    let seven: Vec<Vec<f64>> = given.iter().map(|g| g[..7].to_vec()).collect();
+    assert_eq!(
+        partial(&x[..7], &y[..7], &seven, 0.95),
+        Err(Untestable::TooFewRows)
+    );
+
+    // A change of units changes nothing: "determined" is judged against the variation of
+    // the variable itself. In units a hundred million times smaller or larger, the two are
+    // tested as before, with the same figures.
+    let plain = partial(&x, &y, &[], 0.95).unwrap();
+    let one = partial(&x, &y, std::slice::from_ref(&given[1]), 0.95).unwrap();
+    for unit in [1e-8, 1e8] {
+        let (xs, ys): (Vec<f64>, Vec<f64>) = (
+            x.iter().map(|v| v * unit).collect(),
+            y.iter().map(|v| v * unit).collect(),
+        );
+        for (scaled, same) in [
+            (partial(&xs, &ys, &[], 0.95), &plain),
+            (partial(&xs, &y, &[], 0.95), &plain),
+            (partial(&x, &ys, &[], 0.95), &plain),
+            (
+                partial(&xs, &ys, std::slice::from_ref(&given[1]), 0.95),
+                &one,
+            ),
+        ] {
+            let scaled = scaled.unwrap();
+            assert!(
+                close(scaled.r, same.r, 1e-10) && close(scaled.p, same.p, 1e-8),
+                "{unit}: {scaled:?} {same:?}"
+            );
+            assert_eq!((scaled.n, scaled.df), (same.n, same.df));
+        }
+        // And a variable that those given determine is determined in any units.
+        let double: Vec<f64> = x.iter().map(|v| (2.0 * v + 1.0) * unit).collect();
+        assert_eq!(
+            partial(&double, &y, &[x.to_vec()], 0.95),
+            Err(Untestable::Determined(true)),
+            "{unit}"
+        );
+        assert_eq!(
+            partial(&y, &double, &[x.to_vec()], 0.95),
+            Err(Untestable::Determined(false)),
+            "{unit}"
+        );
+        assert_eq!(
+            partial(&double, &ys, &[x.to_vec()], 0.95),
+            Err(Untestable::Determined(true)),
+            "{unit}"
+        );
+    }
+
+    // A perfect line: the statistic is infinite, with the sign of the slope.
+    let rising: Vec<f64> = x.iter().map(|v| 2.0 * v + 1.0).collect();
+    let falling: Vec<f64> = x.iter().map(|v| 1.0 - 2.0 * v).collect();
+    let up = partial(&x, &rising, &[], 0.95).unwrap();
+    assert_eq!((up.r, up.t, up.p), (1.0, f64::INFINITY, 0.0));
+    let down = partial(&x, &falling, &[], 0.95).unwrap();
+    assert_eq!((down.r, down.t, down.p), (-1.0, f64::NEG_INFINITY, 0.0));
+    assert_eq!((down.lower, down.upper), (-1.0, -1.0));
+}
+
 fn go(script: &str) -> (i32, String, String) {
     let outcome = run(script);
     (
@@ -593,6 +702,28 @@ fn a_category_of_two_levels_is_its_0_and_1_and_other_kinds_are_said() {
         "a category of one level given",
         "tested with the figures of the statement with nothing given",
     );
+    // Where the category of one level is missing, the row is left out, as a row is that
+    // lacks any variable of the statement: ten rows of the twelve, with the figures of the
+    // ten (R 4.6.0, cor.test of the two on those rows: 0.171, [-0.514, 0.723], p 0.637).
+    let gaps = "let h = frame(\n    a = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],\n    c = [5, 3, 6, 1, 2, 8, 4, 9, 7, 3, 6, 5],\n    one = [\"k\", NA, \"k\", \"k\", \"k\", \"k\", \"k\", NA, \"k\", \"k\", \"k\", \"k\"],\n).add(k = to(one, Category))\n";
+    let with_gaps = printed(&format!(
+        "{gaps}dag {{ k -> [a, c] }}.implied_independencies(data: h)\n"
+    ));
+    let the_ten = printed(&format!(
+        "{gaps}dag {{\n    a\n    c\n}}.implied_independencies(data: h.where(!is_missing(one)))\n"
+    ));
+    let all_twelve = printed(&format!(
+        "{gaps}dag {{\n    a\n    c\n}}.implied_independencies(data: h)\n"
+    ));
+    assert!(
+        with_gaps.contains(
+            "  a          c                k       0.171   [-0.514, 0.723]   0.637      0.637   10"
+        ),
+        "{with_gaps}"
+    );
+    assert_eq!(figures(&with_gaps), figures(&the_ten), "{the_ten}");
+    assert!(figures(&all_twelve).ends_with("12"), "{all_twelve}");
+    assert_ne!(figures(&with_gaps), figures(&all_twelve));
     for (graph, data, phrase, case, outcome) in [
         (
             "dag {\n    a -> d\n    c\n}",

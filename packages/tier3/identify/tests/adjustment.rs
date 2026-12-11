@@ -445,6 +445,61 @@ fn two_selections_are_named_together_and_a_selection_is_said_before_a_latent_cau
     }
 }
 
+/// A selection that is not to blame, and a search cut off after its first set (release
+/// 0.10.0, step 49a2, from the weekly mutation run: the reason for no set was held with a
+/// selection only where the selection was the reason, and the limit on the sets tried only
+/// at nought).
+#[test]
+fn a_selection_that_opens_nothing_is_not_blamed_and_a_search_stops_at_its_limit() {
+    // The data are selected on age, which lies on no path between the two; ability is
+    // latent and confounds them, with the selection or without it.
+    let (exit, stdout, stderr) = go(
+        "dag {\n    ability -> [training, productivity]\n    training -> productivity\n    region -> age\n    latent ability\n    selected age\n}.adjustment_sets(exposure: training, outcome: productivity)\n",
+    );
+    assert_eq!(exit, 0, "{stderr}");
+    assert_eq!(stdout, "[]\n");
+    assert!(
+        stderr.starts_with(
+            "note: no adjustment set among observed variables: ability is latent and confounds training -> productivity (line"
+        ),
+        "{stderr}"
+    );
+    assert!(!stderr.contains("selected"), "{stderr}");
+
+    // x 0 and y 1 with the common causes 2 and 3: the search tries no variable, then one,
+    // then the other, then the two, which are the one sufficient set.
+    let graph = kernel(4, &[(0, 1), (2, 0), (2, 1), (3, 0), (3, 1)], &[], &[], &[]);
+    let within = |limit: usize| {
+        sets_within(
+            &graph,
+            &[0],
+            &[1],
+            false,
+            &|v| v < graph.written() && !graph.is_latent(v),
+            limit,
+        )
+    };
+    for limit in 0..4 {
+        let cut = within(limit);
+        assert!(cut.sets.is_empty() && !cut.complete, "{limit}: {cut:?}");
+    }
+    for limit in [4, 5, 1000] {
+        let whole = within(limit);
+        assert_eq!(whole.sets, [vec![2, 3]], "{limit}");
+        assert!(whole.complete, "{limit}");
+    }
+    assert_eq!(sets(&graph, &[0], &[1], false), within(4));
+    // One common cause: the set is found at the second try, and a search allowed one try
+    // says that it is not complete.
+    let one = kernel(3, &[(0, 1), (2, 0), (2, 1)], &[], &[], &[]);
+    let observed = |v: usize| v < one.written() && !one.is_latent(v);
+    let cut = sets_within(&one, &[0], &[1], false, &observed, 1);
+    assert!(cut.sets.is_empty() && !cut.complete);
+    let whole = sets_within(&one, &[0], &[1], false, &observed, 2);
+    assert_eq!(whole.sets, [vec![2]]);
+    assert!(whole.complete);
+}
+
 #[test]
 fn every_form_and_every_message() {
     let (exit, stdout, stderr) = go(&format!(

@@ -364,6 +364,21 @@ mod tests {
                 "{p}"
             );
         }
+        // The highest quantile is the highest value: quantile(c(1, 2, 4, 8, 16), 1) is 16. Its
+        // place is the last, and the place after it, which the rule looks at, is the last too.
+        assert_eq!(quantile(&values, &through, 5.0, 1.0), 16.0);
+        // A place that is a whole number but for the rounding of the probability is that
+        // place: three tenths of ten rows on is 3.0000000000000004, and the quantile is the
+        // fourth value to the last bit, with no share of the fifth. In R,
+        // quantile(2^(0:10), 3 * (1 / 10)) and quantile(2^(0:5), 3 * (1 / 5)) are 8.
+        let powers: Vec<f64> = (0..11).map(|k| f64::from(1u32 << k)).collect();
+        let places: Vec<f64> = (1..=11).map(f64::from).collect();
+        let three_tenths = 3.0 * (1.0 / 10.0);
+        assert!(10.0 * three_tenths > 3.0);
+        assert_eq!(quantile(&powers, &places, 11.0, three_tenths), 8.0);
+        let three_fifths = 3.0 * (1.0 / 5.0);
+        assert!(5.0 * three_fifths > 3.0);
+        assert_eq!(quantile(&powers[..6], &places[..6], 6.0, three_fifths), 8.0);
     }
 
     #[test]

@@ -6,8 +6,8 @@
 use std::rc::Rc;
 use zeff_core::value::{Align, Alternative, Statistic, Table, TestResult, Value};
 use zeff_results::export::{
-    Format, crc32, document_xml, docx, escape_tex, escape_xml, result_table, sample, test_table,
-    tex, zip,
+    Format, crc32, definitions, document_xml, docx, escape_tex, escape_xml, result_table, sample,
+    test_table, tex, zip,
 };
 use zeff_testkit::run;
 
@@ -268,4 +268,153 @@ fn a_path_ending_in_a_dot_has_no_extension() {
         "m.export(\"output/table.\"), a path that ends in a dot",
         "refused, Z0716: the path has no extension, and `output/table.docx` is offered",
     );
+}
+
+// ----- the survivors of the weekly mutation run (release 0.10.0, step 49a2) -----
+
+/// The lines under a table as a typeset table carries them (open decision #335): a line the
+/// screen marks with `note:`, `warning:` or a warning's code, at its start or after the
+/// columns it speaks of, becomes a sentence without the mark; a name loses its backticks and
+/// keeps its own letters; and a line that only holds such a word further on is no marked
+/// line. `report` holds this on its own tables; here it is asked of the writer itself.
+#[test]
+fn the_lines_under_a_typeset_table_are_sentences() {
+    let under = |line: &str| -> String {
+        let mut table = sample();
+        table.before = Vec::new();
+        table.after = vec![line.to_string()];
+        let text = tex(&table);
+        let written = text
+            .lines()
+            .find(|l| l.contains("\\footnotesize"))
+            .unwrap_or_else(|| panic!("{text}"));
+        written
+            .strip_prefix("\\multicolumn{6}{@{}l@{}}{\\footnotesize ")
+            .and_then(|l| l.strip_suffix("} \\\\"))
+            .unwrap_or_else(|| panic!("{written}"))
+            .to_string()
+    };
+    for (line, written) in [
+        // A mark at the start of the line.
+        (
+            "note: standard errors are classical",
+            "Standard errors are classical.",
+        ),
+        ("warning: the fit is poor", "The fit is poor."),
+        (
+            "warning[W1004]: the columns are nearly collinear",
+            "The columns are nearly collinear.",
+        ),
+        // A name keeps its own letters, and a sentence that ends keeps its end.
+        (
+            "note: `educ` and `exper` move together.",
+            "educ and exper move together.",
+        ),
+        ("warning[W1004]: is `x` a copy of `z`?", "Is x a copy of z?"),
+        // A mark after the columns the line speaks of.
+        (
+            "(2) note: fitted on fewer rows",
+            "(2) Fitted on fewer rows.",
+        ),
+        (
+            "(1) to (3) warning: no variation in `union`",
+            "(1) to (3) No variation in union.",
+        ),
+        (
+            "(2) warning[W1004]: the columns are nearly collinear",
+            "(2) The columns are nearly collinear.",
+        ),
+        // No mark: the line as it is, without the backticks.
+        (
+            "standard errors: classical, for `wage`",
+            "standard errors: classical, for wage",
+        ),
+        // A word that reads as a mark further on in a line is part of what the line says.
+        ("see the note: `x` above", "see the note: x above"),
+        (
+            "(2) differs, see the note: above",
+            "(2) differs, see the note: above",
+        ),
+        (
+            "columns (1) and (2) note: above",
+            "columns (1) and (2) note: above",
+        ),
+        ("the warning: above", "the warning: above"),
+    ] {
+        assert_eq!(under(line), written, "{line}");
+    }
+}
+
+/// The named values of a script as a file of Typst definitions (open decision #219): a line
+/// for each name in the record's order under the two lines that say what the file is; a
+/// number as the engine prints it, text as a string of Typst, yes and no as `true` and
+/// `false`, `NA` as `none`. A number that is not finite is no value a paper can quote, and
+/// the first such name is given back with the word for it.
+#[test]
+fn named_values_are_typst_definitions() {
+    let record = |values: Vec<(&str, Value)>| -> Vec<(String, Value)> {
+        values
+            .into_iter()
+            .map(|(name, value)| (name.to_string(), value))
+            .collect()
+    };
+    let text = definitions(
+        "numbers.typ",
+        &record(vec![
+            ("mean_wage", Value::Float(27.25)),
+            ("rows", Value::Int(1490)),
+            ("significant", Value::Bool(true)),
+            ("source", Value::Str("the \"shipped\" wages".into())),
+            ("missing", Value::Na),
+        ]),
+    )
+    .unwrap();
+    assert_eq!(
+        text,
+        "// Named values written by Zeff. In a paper: #import \"numbers.typ\": *\n// then #name where the value is wanted. Written anew at every run.\n#let mean_wage = 27.25\n#let rows = 1490\n#let significant = true\n#let source = \"the \\\"shipped\\\" wages\"\n#let missing = none\n"
+    );
+    for not_finite in [f64::INFINITY, f64::NEG_INFINITY, f64::NAN] {
+        assert_eq!(
+            definitions(
+                "numbers.typ",
+                &record(vec![
+                    ("rows", Value::Int(3)),
+                    ("ratio", Value::Float(not_finite)),
+                    ("other", Value::Float(f64::INFINITY)),
+                ])
+            ),
+            Err((
+                "ratio".to_string(),
+                "a number that is not finite".to_string()
+            ))
+        );
+    }
+}
+
+/// Named values are written to a `.typ` file and to no other: a name with another extension,
+/// a name that is an extension alone and a name without one are refused (Z0716) with the
+/// call that writes them.
+#[test]
+fn named_values_go_to_a_typ_file_alone() {
+    for path in [
+        "output/numbers.csv",
+        "output/numbers.tex",
+        "output/.typ",
+        "output/typ",
+        "output/numbers.typ.txt",
+    ] {
+        let outcome = run(&format!("export({{mean_wage: 1.5}}, \"{path}\")\n"));
+        assert_eq!(outcome.exit_code, 1, "{path}");
+        let said = &outcome.output.stderr;
+        assert!(
+            said.contains(&format!(
+                "error[Z0716]: `{path}`: named values are written as a `.typ` file of Typst definitions"
+            )),
+            "{path}: {said}"
+        );
+        assert!(
+            said.contains("write `export({mean_wage: m}, \"output/numbers.typ\")`"),
+            "{path}: {said}"
+        );
+    }
 }

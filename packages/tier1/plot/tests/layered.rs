@@ -650,3 +650,181 @@ fn a_set_of_no_node_keeps_nothing_together() {
     assert_eq!(layers(&f, &[vec![], vec![3, 4], vec![]]).unwrap(), tied);
     assert_eq!(tied.rank, [0, 1, 2, 3, 3]);
 }
+
+/// Of two rings of arrows the one named is the first met walking the arrows from the first
+/// name, its nodes in the order the arrows go round (the first reading of the mutation run
+/// for this package, 11 December 2026, release 0.10.0, step 49a2: with one ring in every
+/// test, a search that began anywhere found the same one).
+#[test]
+fn of_two_rings_the_first_met_from_the_first_name_is_named() {
+    let two = form(
+        &["a", "b", "c", "d"],
+        &[(0, 3), (3, 0), (1, 2), (2, 1)],
+        &[],
+    );
+    assert_eq!(layers(&two, &[]), Err(Unlayered::Ring(vec![0, 3])));
+    // The same diagram with its names the other way round: the ring of the first two names.
+    let turned = form(
+        &["d", "c", "b", "a"],
+        &[(0, 3), (3, 0), (1, 2), (2, 1)],
+        &[],
+    );
+    assert_eq!(layers(&turned, &[]), Err(Unlayered::Ring(vec![3, 0])));
+    // A ring that is reached only by going on from a node that is in none.
+    let later = form(
+        &["a", "b", "c", "d"],
+        &[(0, 1), (1, 2), (2, 3), (3, 1)],
+        &[],
+    );
+    assert_eq!(layers(&later, &[]), Err(Unlayered::Ring(vec![1, 2, 3])));
+}
+
+/// The arrows from one node into a set that shares a layer count as many times as there
+/// are of them: a node with one arrow from its cause and two into the set stands next to
+/// the set, where the two are short, and not next to its cause (the first reading of the
+/// mutation run for this package, 11 December 2026: no test had two arrows into one set).
+#[test]
+fn the_arrows_into_a_set_that_shares_a_layer_each_count() {
+    // a → c → d → x fixes the set of x and y three layers under a; m hangs between.
+    let names = ["a", "c", "d", "m", "x", "y"];
+    let pulled = form(
+        &names,
+        &[(0, 1), (1, 2), (2, 4), (0, 3), (3, 4), (3, 5)],
+        &[],
+    );
+    let laid = layers(&pulled, &[vec![4, 5]]).unwrap();
+    sound(&pulled, &laid);
+    assert_eq!(laid.rank, [0, 1, 2, 2, 3, 3]);
+    // The other way round, two arrows from the set of a and b into m and one out of it: m
+    // stands next to the set.
+    let names = ["a", "b", "c", "d", "m", "x"];
+    let held = form(
+        &names,
+        &[(0, 2), (2, 3), (3, 5), (0, 4), (1, 4), (4, 5)],
+        &[],
+    );
+    let laid = layers(&held, &[vec![0, 1]]).unwrap();
+    sound(&held, &laid);
+    assert_eq!(laid.rank, [0, 0, 1, 2, 1, 3]);
+    // With one arrow each way, the node may stand at either end; the sum of the lengths is
+    // the same, and the layering is the one first found.
+    let even = form(
+        &["a", "c", "d", "m", "x"],
+        &[(0, 1), (1, 2), (2, 4), (0, 3), (3, 4)],
+        &[],
+    );
+    assert_eq!(layers(&even, &[]).unwrap().rank, [0, 1, 2, 1, 3]);
+}
+
+/// A graph drawn from `seed`: `n` nodes called v00, v01 and so on, each pair of them joined
+/// by an arrow `arrows` times in a hundred, the arrow doubled by a common cause between the
+/// same two `doubled` times in a hundred, and a pair with no arrow tied `ties` times in a
+/// hundred, by a common cause or by a link.
+fn drawn(seed: u64, n: usize, arrows: u64, ties: u64, doubled: u64) -> GraphForm {
+    let mut draws = Draws(seed);
+    for _ in 0..8 {
+        draws.next();
+    }
+    let mut order: Vec<usize> = (0..n).collect();
+    for i in (1..n).rev() {
+        order.swap(i, draws.below(i + 1));
+    }
+    let (mut causes, mut tied) = (Vec::new(), Vec::new());
+    // The edges in the order they are drawn, an arrow before the common cause beside it.
+    let mut written: Vec<(bool, usize)> = Vec::new();
+    for i in 0..n {
+        for j in i + 1..n {
+            let (a, b) = (order[i], order[j]);
+            if draws.chance(arrows) {
+                written.push((true, causes.len()));
+                causes.push((a, b));
+                if draws.chance(doubled) {
+                    written.push((false, tied.len()));
+                    tied.push((b, a, EdgeKind::CommonCause));
+                }
+            } else if draws.chance(ties) {
+                let kind = if draws.chance(50) {
+                    EdgeKind::CommonCause
+                } else {
+                    EdgeKind::Link
+                };
+                written.push((false, tied.len()));
+                tied.push((b, a, kind));
+            }
+        }
+    }
+    let names: Vec<String> = (0..n).map(|i| format!("v{i:02}")).collect();
+    let names: Vec<&str> = names.iter().map(|s| s.as_str()).collect();
+    let plain = form(&names, &causes, &tied);
+    // `form` puts the arrows first; the edges are put back in the order they were drawn.
+    let edges = written
+        .iter()
+        .map(|&(arrow, at)| plain.edges[if arrow { at } else { causes.len() + at }].clone())
+        .collect();
+    GraphForm { edges, ..plain }
+}
+
+/// An edge by its ends and its kind: `>` an arrow, `^` a common cause, `~` a link, a tie
+/// with the earlier name first.
+fn edge_shown(form: &GraphForm, e: usize) -> String {
+    let edge = &form.edges[e];
+    let (a, b) = (&form.nodes[edge.from.node].id, &form.nodes[edge.to.node].id);
+    match edge.kind {
+        EdgeKind::Path => format!("{a}>{b}"),
+        EdgeKind::CommonCause if a <= b => format!("{a}^{b}"),
+        EdgeKind::CommonCause => format!("{b}^{a}"),
+        _ if a <= b => format!("{a}~{b}"),
+        _ => format!("{b}~{a}"),
+    }
+}
+
+/// The order within the layers of five generated graphs, held as it is: each is a graph on
+/// which one rule of the ordering decides the layout, so that a change to the rule shows
+/// (the first reading of the mutation run for this package, 11 December 2026, release
+/// 0.10.0, step 49a2: with each of these rules changed, every other test of the layout
+/// passed). An arrow and a common cause between the same two nodes pass a layer with the
+/// arrow's bend first (the first graph). A member joined twice to each of two neighbours
+/// on the layer before, and to no other there, is placed by the middle of the two (the
+/// second). The exchanges of neighbours go on until none betters the order, and each
+/// keeps the places up to date for the next; a first order that betters nothing in four
+/// sweeps is left (the third and the fourth). A graph too large to try every order is
+/// shaken, and what the shaking leaves is settled before it is counted (the fifth, with
+/// 21 nodes: 56 crossings, where it had 57 unsettled).
+#[test]
+fn the_order_of_five_generated_graphs_is_what_it_was() {
+    let mut all = String::new();
+    for (seed, n, arrows, ties, doubled) in [
+        (0x2026_121f_36fb_ef9f, 4, 35, 10, 15),
+        (0x2026_1254_fbd6_4d7e, 6, 35, 10, 15),
+        (0x2026_130f_a147_e5bc, 8, 35, 10, 15),
+        (0x2026_1386_4ae3_307c, 8, 50, 10, 20),
+        (0x2026_1494_5f95_f949, 21, 18, 4, 10),
+    ] {
+        let form = drawn(seed, n, arrows, ties, doubled);
+        let laid = layers(&form, &[]).unwrap();
+        sound(&form, &laid);
+        let edges: Vec<String> = (0..form.edges.len())
+            .map(|e| edge_shown(&form, e))
+            .collect();
+        let rows: Vec<String> = laid
+            .rows
+            .iter()
+            .map(|row| {
+                row.iter()
+                    .map(|slot| match slot {
+                        Slot::Node(v) => form.nodes[*v].id.clone(),
+                        Slot::Bend(e) => format!("({})", edge_shown(&form, *e)),
+                    })
+                    .collect::<Vec<_>>()
+                    .join(" ")
+            })
+            .collect();
+        all.push_str(&format!(
+            "{n} nodes: {}\n  {} crossings\n  {}\n",
+            edges.join(" "),
+            laid.crossings,
+            rows.join("\n  ")
+        ));
+    }
+    insta::assert_snapshot!("layers_generated", all);
+}

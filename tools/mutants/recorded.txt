@@ -329,6 +329,40 @@ kernel/zeff-numeric/src/wilcoxon.rs	replace < with <= in Exact::count_below_or_a
 kernel/zeff-numeric/src/wilcoxon.rs	replace Exact::is_empty -> bool with false	1	earlier
 kernel/zeff-numeric/src/wilcoxon.rs	replace Exact::is_empty -> bool with true	1	earlier
 kernel/zeff-numeric/src/wilcoxon.rs	replace Exact::probabilities -> Vec<f64> with vec![1.0]	1	earlier
+packages/tier1/plot/src/layered.rs	replace != with == in simplex	2	hang
+packages/tier1/plot/src/layered.rs	replace && with || in layers	2	margin
+packages/tier1/plot/src/layered.rs	replace && with || in shaken	1	margin
+packages/tier1/plot/src/layered.rs	replace * with + in layers	1	margin
+packages/tier1/plot/src/layered.rs	replace * with + in simplex	2	margin
+packages/tier1/plot/src/layered.rs	replace * with / in simplex	1	margin
+packages/tier1/plot/src/layered.rs	replace + with * in crossings_between	1	identity
+packages/tier1/plot/src/layered.rs	replace + with * in layers	1	margin
+packages/tier1/plot/src/layered.rs	replace + with * in sift	1	identity
+packages/tier1/plot/src/layered.rs	replace + with * in simplex	2	margin
+packages/tier1/plot/src/layered.rs	replace + with - in layers	1	margin
+packages/tier1/plot/src/layered.rs	replace + with - in simplex	2	margin
+packages/tier1/plot/src/layered.rs	replace += with *= in layers	2	margin
+packages/tier1/plot/src/layered.rs	replace += with *= in shaken	1	margin
+packages/tier1/plot/src/layered.rs	replace += with *= in simplex	1	margin
+packages/tier1/plot/src/layered.rs	replace += with -= in layers	1	margin
+packages/tier1/plot/src/layered.rs	replace += with -= in shaken	1	margin
+packages/tier1/plot/src/layered.rs	replace < with <= in every_order	2	fence
+packages/tier1/plot/src/layered.rs	replace < with <= in layers	1	identity
+packages/tier1/plot/src/layered.rs	replace < with <= in layers	2	margin
+packages/tier1/plot/src/layered.rs	replace < with <= in shaken	1	margin
+packages/tier1/plot/src/layered.rs	replace < with <= in sift	1	edge
+packages/tier1/plot/src/layered.rs	replace == with != in shortest	1	hang
+packages/tier1/plot/src/layered.rs	replace == with != in simplex	1	hang
+packages/tier1/plot/src/layered.rs	replace > with == in simplex	1	margin
+packages/tier1/plot/src/layered.rs	replace > with >= in layers	1	fence
+packages/tier1/plot/src/layered.rs	replace > with >= in shaken	1	identity
+packages/tier1/plot/src/layered.rs	replace > with >= in shortest	1	fence
+packages/tier1/plot/src/layered.rs	replace > with >= in sift	1	identity
+packages/tier1/plot/src/layered.rs	replace > with >= in simplex	1	margin
+packages/tier1/plot/src/placed.rs	replace < with <= in along	2	edge
+packages/tier1/plot/src/placed.rs	replace < with <= in arc	1	edge
+packages/tier1/plot/src/placed.rs	replace > with >= in along	2	edge
+packages/tier1/publish/src/report.rs	replace += with *= in numbered	1	hang
 packages/tier1/results/src/absorb.rs	replace - with + in effect_values	2	hang
 packages/tier1/results/src/absorb.rs	replace - with / in effect_values	1	hang
 packages/tier1/results/src/absorb.rs	replace < with <= in Design::absorb	2	earlier
@@ -396,6 +430,7 @@ packages/tier1/results/src/margins.rs	replace < with <= in set_to	1	edge
 packages/tier1/results/src/margins.rs	replace < with == in set_to	1	identity
 packages/tier1/results/src/margins.rs	replace < with > in set_to	1	identity
 packages/tier1/results/src/margins.rs	replace == with != in set_to	1	identity
+packages/tier1/results/src/margins.rs	replace > with >= in Model<'_>::slope	2	edge
 packages/tier1/results/src/margins.rs	replace match guard !at_means && at.is_empty() with false in margins	1	identity
 packages/tier1/results/src/margins.rs	replace match guard fit.kind == "RegFit" || fit.kind == "GlmFit" with true in margins	1	fence
 packages/tier1/results/src/margins.rs	replace match guard value == 0.0 || value == 1.0 with false in set_to	1	identity
@@ -434,6 +469,7 @@ packages/tier1/results/src/variance.rs	replace += with -= in layered	2	earlier
 packages/tier1/results/src/variance.rs	replace < with <= in symmetrised	1	earlier
 packages/tier1/results/src/variance.rs	replace > with >= in symmetrised	1	earlier
 packages/tier1/stats/src/anova.rs	replace && with || in sums_of_squares	1	earlier
+packages/tier1/stats/src/anova.rs	replace - with + in welch	2	identity
 packages/tier1/stats/src/anova.rs	replace > with >= in sums_of_squares	1	earlier
 packages/tier1/stats/src/anova.rs	replace match guard w == "epsilon" with true in effect	1	earlier
 packages/tier1/stats/src/anova_factorial.rs	replace && with || in factor	1	earlier
@@ -442,6 +478,7 @@ packages/tier1/stats/src/anova_factorial.rs	replace / with * in factorial	1	earl
 packages/tier1/stats/src/anova_factorial.rs	replace < with <= in anova	2	earlier
 packages/tier1/stats/src/anova_factorial.rs	replace < with <= in factorial	1	earlier
 packages/tier1/stats/src/anova_factorial.rs	replace > with >= in anova	1	earlier
+packages/tier1/stats/src/anova_factorial.rs	replace > with >= in anova	1	fence
 packages/tier1/stats/src/anova_factorial.rs	replace || with && in factorial	1	earlier
 packages/tier1/stats/src/chi2_test.rs	replace - with + in goodness_of_fit	2	earlier
 packages/tier1/stats/src/chi2_test.rs	replace > with >= in goodness_of_fit	1	earlier
@@ -491,6 +528,7 @@ packages/tier1/stats/src/ks_test.rs	replace <= with > in lilliefors	1	earlier
 packages/tier1/stats/src/ks_test.rs	replace > with == in kolmogorov_exact_cdf	1	earlier
 packages/tier1/stats/src/ks_test.rs	replace > with == in pow_int	1	hang
 packages/tier1/stats/src/ks_test.rs	replace > with >= in kolmogorov_exact_cdf	2	earlier
+packages/tier1/stats/src/ks_test.rs	replace > with >= in ks_test	1	edge
 packages/tier1/stats/src/ks_test.rs	replace > with >= in lilliefors	1	earlier
 packages/tier1/stats/src/ks_test.rs	replace > with >= in m_power	1	earlier
 packages/tier1/stats/src/ks_test.rs	replace > with >= in pow_int	1	earlier
@@ -505,6 +543,7 @@ packages/tier1/stats/src/lib.rs	replace < with > in correlate	1	hang
 packages/tier1/stats/src/lib.rs	replace > with >= in correlate	2	earlier
 packages/tier1/stats/src/line.rs	replace < with > in line	1	earlier
 packages/tier1/stats/src/marginal.rs	replace * with / in linear	1	earlier
+packages/tier1/stats/src/mcnemar_test.rs	replace || with && in mcnemar_test	1	fence
 packages/tier1/stats/src/p_adjust.rs	replace * with + in hommel	1	earlier
 packages/tier1/stats/src/p_adjust.rs	replace * with / in hommel	1	earlier
 packages/tier1/stats/src/p_adjust.rs	replace - with / in hommel	1	earlier
@@ -573,10 +612,15 @@ packages/tier2/glm/src/binary.rs	replace < with <= in glm_with	1	fence
 packages/tier2/glm/src/binary.rs	replace > with >= in columns	1	edge
 packages/tier2/glm/src/binary.rs	replace > with >= in glm_with	1	fence
 packages/tier2/glm/src/binary.rs	replace > with >= in glm_with	2	edge
+packages/tier2/glm/src/calibration.rs	replace - with + in Group::contribution	2	identity
+packages/tier2/glm/src/calibration.rs	replace < with <= in quantile	1	edge
 packages/tier2/glm/src/confusion.rs	replace > with >= in share	1	identity
 packages/tier2/glm/src/curve.rs	replace += with *= in roc	1	hang
+packages/tier2/glm/src/curve.rs	replace - with + in roc	4	identity
 packages/tier2/glm/src/curve.rs	replace match guard word == "roc" with true in curve	1	fence
+packages/tier2/glm/src/curve.rs	replace match guard word == "roc" || word == "pr" with true in curve	1	fence
 packages/tier2/glm/src/rows.rs	replace match guard fit.likelihood.is_some() with true in binary_fit	1	fence
+packages/tier2/regress/src/influence_plot.rs	replace > with >= in influence_plot	1	edge
 packages/tier2/regress/src/iv.rs	delete ! in Designs::build_full	2	fence
 packages/tier2/regress/src/iv.rs	delete - in TwoStage::hansen_j	1	edge
 packages/tier2/regress/src/iv.rs	replace != with == in TwoStage::weak	1	fence
@@ -658,6 +702,30 @@ packages/tier2/regress/src/reg.rs	replace == with != in reg	1	earlier
 packages/tier2/regress/src/reg.rs	replace > with >= in driving_observations	1	earlier
 packages/tier2/regress/src/reg.rs	replace > with >= in reg	2	earlier
 packages/tier2/regress/src/reg.rs	replace || with && in driving_observations	1	earlier
+packages/tier3/identify/src/adjustment.rs	replace += with *= in each_set	1	hang
+packages/tier3/identify/src/adjustment.rs	replace < with <= in sets	1	fence
+packages/tier3/identify/src/check.rs	replace && with || in directed	1	margin
+packages/tier3/identify/src/check.rs	replace == with != in directed	1	fence
+packages/tier3/identify/src/check.rs	replace match guard graph.is_selected(v) with false in check	1	fence
+packages/tier3/identify/src/drawn.rs	delete match arm Value::List(inner) in plot	1	fence
+packages/tier3/identify/src/drawn.rs	delete match arm Value::Var(name) in plot	2	fence
+packages/tier3/identify/src/drawn.rs	replace == with != in plot	1	fence
+packages/tier3/identify/src/drawn.rs	replace match guard names.len() == 1 with false in plot	1	fence
+packages/tier3/identify/src/drawn.rs	replace match guard names.len() == 1 with true in plot	1	fence
+packages/tier3/identify/src/graph.rs	replace + with * in Graph::d_separated	1	identity
+packages/tier3/identify/src/graph.rs	replace < with <= in Graph::path_text	1	guard
+packages/tier3/identify/src/independencies.rs	replace + with * in first_set	1	identity
+packages/tier3/identify/src/independencies.rs	replace + with * in implied_within	1	identity
+packages/tier3/identify/src/independencies.rs	replace > with < in implied_independencies	1	margin
+packages/tier3/identify/src/independencies.rs	replace adjacent -> bool with false	1	fence
+packages/tier3/identify/src/independencies.rs	replace || with && in adjacent	2	fence
+packages/tier3/identify/src/instruments.rs	replace + with * in each_set	1	identity
+packages/tier3/identify/src/instruments.rs	replace < with <= in instruments_within	1	fence
+packages/tier3/identify/src/tested.rs	replace < with <= in on_frame	1	edge
+packages/tier3/identify/src/tested.rs	replace < with <= in on_frame	1	identity
+packages/tier3/identify/src/tested.rs	replace == with != in on_frame	1	identity
+packages/tier3/identify/src/tested.rs	replace > with < in on_frame	1	margin
+packages/tier3/identify/src/tested.rs	replace > with >= in partial	1	fence
 packages/tier2/measure/src/reliability.rs	replace - with + in covariances	2	identity
 packages/tier2/measure/src/reliability.rs	replace && with || in scale	1	identity
 packages/tier2/measure/src/reliability.rs	replace > with >= in scale	3	identity

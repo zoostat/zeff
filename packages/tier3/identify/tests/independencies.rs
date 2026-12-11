@@ -195,6 +195,55 @@ fn two_thousand_generated_graphs_with_common_causes_latent_and_selected_nodes() 
     .agreed("the statements a graph implies", statements);
 }
 
+/// The limit on the questions asked, met from below and from above (release 0.10.0, step
+/// 49a2, from the weekly mutation run: the limit was held only at nought). A chain of four
+/// implies three statements, and the search for their smallest sets asks seven questions:
+/// two for the first and the third of the chain, two for its ends, three for the second and
+/// the fourth.
+#[test]
+fn a_search_for_smallest_sets_stops_at_its_limit_and_counts_what_it_left() {
+    let chain = kernel(4, &[(0, 1), (1, 2), (2, 3)], &[], &[], &[]);
+    let whole = implied(&chain);
+    assert_eq!(whole.unproved, 0);
+    assert_eq!(
+        whole.list,
+        [
+            Independence {
+                x: 0,
+                y: 2,
+                given: vec![1]
+            },
+            Independence {
+                x: 0,
+                y: 3,
+                given: vec![1]
+            },
+            Independence {
+                x: 1,
+                y: 3,
+                given: vec![2]
+            },
+        ]
+    );
+    for (limit, unproved) in [
+        (0, 3),
+        (1, 3),
+        (2, 2),
+        (3, 2),
+        (4, 1),
+        (5, 1),
+        (6, 1),
+        (7, 0),
+        (8, 0),
+    ] {
+        let cut = implied_within(&chain, limit);
+        assert_eq!(cut.unproved, unproved, "{limit}");
+        // A statement not proved smallest is still a statement of the graph, with a set
+        // that separates the two; in a chain it is the same set.
+        assert_eq!(cut.list, whole.list, "{limit}");
+    }
+}
+
 fn go(script: &str) -> (i32, String, String) {
     let outcome = run(script);
     (

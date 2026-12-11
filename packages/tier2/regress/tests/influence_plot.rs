@@ -62,6 +62,27 @@ fn of_rows_that_tie_the_first_in_the_frame_is_named() {
     assert!(of(&[]).named().is_empty());
 }
 
+#[test]
+fn rows_alike_in_one_measure_alone_keep_their_own_names() {
+    // The first two rows have one leverage and the first and the third one residual, but no
+    // two stand on one spot: each of the three named has a name of its own.
+    let found = of(&[
+        (0.9, 3.0, 0.5),
+        (0.9, -1.0, 0.4),
+        (0.2, 3.0, 0.1),
+        (0.1, 0.1, 0.01),
+    ]);
+    assert_eq!(found.named(), [0, 1, 2]);
+    assert_eq!(
+        found.labels(),
+        [
+            (0, "1".to_string()),
+            (1, "2".to_string()),
+            (2, "3".to_string())
+        ]
+    );
+}
+
 fn property_cases(usual: u32) -> u32 {
     if std::env::var_os("CI").is_some() {
         usual

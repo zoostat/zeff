@@ -218,6 +218,51 @@ fn two_thousand_generated_graphs_with_common_causes_latent_and_selected_nodes() 
     .agreed("the instruments of an exposure and an outcome", questions);
 }
 
+/// The limit on the sets tried for one variable, met from below and from above (release
+/// 0.10.0, step 49a2, from the weekly mutation run: the limit was held only at nought).
+#[test]
+fn a_search_for_instruments_stops_at_its_limit_and_counts_what_it_left() {
+    // x 0 -> y 1, with a latent cause 4 of both; z 2 -> x, and c 3 a cause of z and of y.
+    // z is an instrument given c, found at the second set tried for it; c is none, which
+    // its two sets tried say.
+    let graph = kernel(
+        5,
+        &[(0, 1), (4, 0), (4, 1), (2, 0), (3, 2), (3, 1)],
+        &[],
+        &[4],
+        &[],
+    );
+    let whole = instruments(&graph, 0, 1);
+    assert_eq!(
+        whole.list,
+        [Instrument {
+            z: 2,
+            given: vec![3]
+        }]
+    );
+    assert_eq!(whole.unsettled, 0);
+    assert_eq!(instruments_within(&graph, 0, 1, 2), whole);
+    // Allowed one set for each variable, the search settles neither.
+    let cut = instruments_within(&graph, 0, 1, 1);
+    assert!(cut.list.is_empty());
+    assert_eq!(cut.unsettled, 2);
+    let none = instruments_within(&graph, 0, 1, 0);
+    assert!(none.list.is_empty());
+    assert_eq!(none.unsettled, 2);
+    // An instrument that needs nothing held is found at the first set, and one set is
+    // enough for it.
+    let plain = kernel(4, &[(0, 1), (3, 0), (3, 1), (2, 0)], &[], &[3], &[]);
+    let found = instruments_within(&plain, 0, 1, 1);
+    assert_eq!(
+        found.list,
+        [Instrument {
+            z: 2,
+            given: vec![]
+        }]
+    );
+    assert_eq!(found.unsettled, 0);
+}
+
 fn go(script: &str) -> (i32, String, String) {
     let outcome = run(script);
     (
@@ -295,6 +340,36 @@ fn graphs_worked_by_hand() {
             "let r = dag { [a, b] -> x -> y }.instruments(exposure: x, outcome: y)\nprint(r.statistic(), r.n_obs(), type_of(r))\n"
         ),
         "2 2 TestResult\n"
+    );
+    // A graph too large to search in full (release 0.10.0, step 49a2, from the weekly
+    // mutation run). Eighteen variables act on the exposure and on nothing else, and each
+    // is an instrument with nothing held; q is a cause of the exposure and of the outcome,
+    // so no set makes it one, and the sets of the eighteen that would have to be tried to
+    // say so are more than the search tries. The line under the table says so; a graph
+    // searched in full has no such line.
+    let many: Vec<String> = (1..=18).map(|i| format!("w{i}")).collect();
+    let large = printed(&format!(
+        "dag {{\n    [{}] -> x -> y\n    u -> [x, y]\n    q -> [x, y]\n    latent u\n}}.instruments(exposure: x, outcome: y)\n",
+        many.join(", ")
+    ));
+    assert!(
+        large.starts_with("instruments · 18 for the effect of x on y\n"),
+        "{large}"
+    );
+    assert!(
+        large.ends_with(
+            "latent, so no instrument and in no set: u\nfor 1 of the variables no set was found among those tried, and larger sets were not tried: the graph is too large to search in full\n"
+        ),
+        "{large}"
+    );
+    assert!(!large.contains("  q "), "{large}");
+    let small = printed(
+        "dag {\n    [w1, w2] -> x -> y\n    u -> [x, y]\n    q -> [x, y]\n    latent u\n}.instruments(exposure: x, outcome: y)\n",
+    );
+    assert!(
+        small.starts_with("instruments · 2 for the effect of x on y\n")
+            && small.ends_with("latent, so no instrument and in no set: u\n"),
+        "{small}"
     );
     // The lines of the graph in another order give the same list to the character.
     let one = printed(
