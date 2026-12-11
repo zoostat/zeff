@@ -73,6 +73,30 @@ site does not satisfy the exclusion restriction in the graph
   related to training                           yes
 
 no regressor is held fixed: the fit has none but the instrumented
+exclusion_check · bare · offer as an instrument for training
+offer does not satisfy the exclusion restriction in the graph
+
+  the instrument                                in the graph
+  no descendant of training                     yes
+  reaches productivity through training alone   yes
+  no regressor below training                   yes
+  no selection below training or productivity   no: tenure
+  related to training                           yes
+
+no regressor is held fixed: the fit has none but the instrumented
+held fixed by the selection of the data: region and tenure
+exclusion_check · bare · offer as an instrument for training
+offer satisfies the exclusion restriction in the graph
+
+  the instrument                                in the graph
+  no descendant of training                     yes
+  reaches productivity through training alone   yes
+  no regressor below training                   yes
+  no selection below training or productivity   yes
+  related to training                           yes
+
+no regressor is held fixed: the fit has none but the instrumented
+held fixed by the selection of the data: region
 ---
 warning[W0512]: offer does not satisfy the exclusion restriction: the path offer ← region → productivity joins it to productivity without passing through training (line 14)
   = help: an instrument may be related to the outcome through the exposure alone: add a regressor that closes the path, or choose another instrument
@@ -88,3 +112,5 @@ warning[W0512]: site is a descendant of training, so it is no instrument for it 
   = help: an instrument acts on the exposure and is not acted on by it: what training brings about carries whatever confounds training with productivity
 warning[W0512]: site does not satisfy the exclusion restriction: the path site → productivity joins it to productivity without passing through training (line 18)
   = help: an instrument may be related to the outcome through the exposure alone: add a regressor that closes the path, or choose another instrument
+warning[W0512]: offer is no valid instrument in data selected on tenure: tenure is a descendant of training (line 31)
+  = help: what training brings about carries whatever confounds training with productivity, and data selected on it hold it fixed as a regressor would: by this graph the fit needs data that are not selected on tenure

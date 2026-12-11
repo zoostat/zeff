@@ -6,7 +6,7 @@ An instrument held against a causal graph
 ## In brief
 - `iv.exclusion_check(g, instrument: z)` says whether `z` is a valid instrument by the graph `g`: related to the outcome of the fit through the instrumented regressor alone.
 - A path that joins the instrument to the outcome some other way is warned of and named (W0512).
-- The table gives the four things asked of the instrument and of the model. The fit is never refused and never changed.
+- The table gives the four things asked of the instrument and of the model, and a fifth when the graph declares variables the data are `selected` on. The fit is never refused and never changed.
 
 ## Description
 Instrumental variables give the effect of an exposure when no set of controls can, on one
@@ -24,6 +24,10 @@ fails, and the path is named. Is one of those regressors itself brought about by
 exposure? Then no instrument is valid beside it. Does the graph relate the instrument to the
 exposure at all? If not, it has nothing to work with.
 
+Of a graph that declares variables the data are `selected` on it asks one thing more. Are
+the data selected on something that the exposure or the outcome brings about? Then no
+instrument is valid in them, and `instruments` lists none for such a graph.
+
 ## Arguments
 - iv: The fitted model, of `ivreg`. Its outcome, its instrumented regressors and its other regressors are read from it.
 - g: The causal graph, a `dag { }` block or a name it is kept under. The outcome, the instrumented regressors and the instrument must be nodes of it.
@@ -32,7 +36,9 @@ exposure at all? If not, it has nothing to work with.
 ## Value
 A `TestResult` that prints one line saying whether the instrument satisfies the exclusion
 restriction in the graph, and a table of the four things asked, each with `yes` or `no`
-and, for a path, the path. Under the table are the regressors held fixed.
+and, for a path, the path; a graph with `selected` variables has a fifth line, for the
+selection. Under the table are the regressors held fixed and, where the graph declares
+them, the variables the data are selected on.
 `statistic()` is the number of warnings given. Nothing is tested here: the result has no
 estimate and no p-value.
 
@@ -51,6 +57,17 @@ the path is asked with the other regressors given. With the arrows out of the ex
 such a regressor looks like any other variable, but it is a consequence of the exposure: it
 carries whatever confounds the exposure with the outcome, and to hold it fixed as if it were
 given makes the estimate wrong whatever the instrument.
+
+Data selected on a variable hold it fixed as a regressor would, and are held to the same
+rule. Where only the staff who stayed are in the data, and training makes a person stay,
+the data are selected on a consequence of the exposure: the instrument fails and the
+variable is named (W0512), whether or not it is a regressor of the fit. The same is said of
+a variable that the outcome brings about. No regressor mends this: by the graph the fit
+needs data that are not selected in that way. A selection on anything else, a cause of the
+instrument say, is held fixed and named under the table; it fails the instrument only if it
+opens a path, which is then named. An instrument, an outcome or an instrumented regressor
+that is itself declared `selected` is refused, since data that hold a variable fixed show no
+relation of it to anything.
 
 The path named is the shortest that is open and, of those, the first by the names along it.
 When a regressor of the fit opens it, as a common effect on the path or a descendant of one,
@@ -76,7 +93,7 @@ first stage may be strong all the same:
 > }
 > let fit = dataset(staff).ivreg(productivity ~ training, instruments: training ~ offer)
 > let held = fit.exclusion_check(study, instrument: offer)
-warning[W0512]: offer does not satisfy the exclusion restriction: the path offer → tenure → productivity joins it to productivity without passing through training (line 31)
+warning[W0512]: offer does not satisfy the exclusion restriction: the path offer → tenure → productivity joins it to productivity without passing through training (line 39)
   = help: an instrument may be related to the outcome through the exposure alone: add a regressor that closes the path, or choose another instrument
 
 Holding tenure fixed in the model would close the path, if the graph is right.
@@ -174,6 +191,30 @@ offer does not satisfy the exclusion restriction in the graph
 held fixed, as the fit holds them: tenure
 warning[W0512]: offer is no valid instrument with tenure held fixed: tenure is a descendant of training (line 22)
   = help: what the exposure brings about carries whatever confounds the exposure with productivity, and cannot be held fixed as if it were given: drop tenure from the model
+
+// Only the staff who stayed are in the data, and training makes a person stay: the data are selected on what the exposure brings about, and no instrument is valid in them.
+> let stayed = dag {
+>     offer -> training -> productivity
+>     training -> tenure
+>     ability -> [training, productivity]
+>     latent ability
+>     selected tenure
+> }
+> m.exclusion_check(stayed, instrument: offer)
+exclusion_check · m · offer as an instrument for training
+offer does not satisfy the exclusion restriction in the graph
+
+  the instrument                                in the graph
+  no descendant of training                     yes
+  reaches productivity through training alone   yes
+  no regressor below training                   yes
+  no selection below training or productivity   no: tenure
+  related to training                           yes
+
+no regressor is held fixed: the fit has none but the instrumented
+held fixed by the selection of the data: tenure
+warning[W0512]: offer is no valid instrument in data selected on tenure: tenure is a descendant of training (line 30)
+  = help: what training brings about carries whatever confounds training with productivity, and data selected on it hold it fixed as a regressor would: by this graph the fit needs data that are not selected on tenure
 
 // The number of warnings as a value.
 > print(m.exclusion_check(g, instrument: offer).statistic())

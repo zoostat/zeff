@@ -17,6 +17,7 @@ fn the_rule_on_two_thousand_generated_graphs() {
     let mut draws = Draws(0x2026_1128_0016_0001);
     let (mut questions, mut holds, mut below, mut open, mut unrelated, mut with_after) =
         (0usize, 0usize, 0usize, 0usize, 0usize, 0usize);
+    let (mut with_selection, mut by_selection_alone) = (0usize, 0usize);
     for _ in 0..2000 {
         let n = 3 + draws.below(5);
         let mut order: Vec<usize> = (0..n).collect();
@@ -82,6 +83,14 @@ fn the_rule_on_two_thousand_generated_graphs() {
                 .filter(|&v| exposures.iter().any(|&x| reaches[x][v]))
                 .collect();
             assert_eq!(got.after, after, "{said}");
+            // What the data are selected on that an exposure or the outcome brings about,
+            // read from the arrows: the selection holds it fixed as a regressor would.
+            let chosen: Vec<usize> = selected
+                .iter()
+                .copied()
+                .filter(|&s| reaches[y][s] || exposures.iter().any(|&x| reaches[x][s]))
+                .collect();
+            assert_eq!(got.selected, chosen, "{said}");
             let given: Vec<usize> = given
                 .iter()
                 .copied()
@@ -126,7 +135,11 @@ fn the_rule_on_two_thousand_generated_graphs() {
             );
             assert_eq!(
                 got.holds(),
-                under.is_empty() && got.separated && after.is_empty()
+                under.is_empty() && got.separated && after.is_empty() && chosen.is_empty()
+            );
+            with_selection += usize::from(!chosen.is_empty());
+            by_selection_alone += usize::from(
+                !chosen.is_empty() && under.is_empty() && got.separated && after.is_empty(),
             );
             with_after += usize::from(!after.is_empty());
             questions += 1;
@@ -142,8 +155,10 @@ fn the_rule_on_two_thousand_generated_graphs() {
             && below > 2000
             && open > 5000
             && unrelated > 5000
-            && with_after > 1000,
-        "{questions} {holds} {below} {open} {unrelated} {with_after}"
+            && with_after > 1000
+            && with_selection > 500
+            && by_selection_alone > 100,
+        "{questions} {holds} {below} {open} {unrelated} {with_after} {with_selection} {by_selection_alone}"
     );
     // The validation record: the function is held to its definition, worked by the second
     // algorithm of this test, and every question above was asserted as it was asked.
@@ -441,6 +456,16 @@ fn the_boundaries_are_refused_with_their_reasons() {
             "Z0401",
             "`instrument:` of `exclusion_check` is `offer`, which is one the data are selected on",
         ),
+        (
+            "m.exclusion_check(dag {\n    offer -> training -> productivity\n    selected training\n}, instrument: offer)",
+            "Z0401",
+            "the instrumented regressor of the fit is `training`, which is one the data are selected on",
+        ),
+        (
+            "m.exclusion_check(dag {\n    offer -> training -> productivity\n    selected productivity\n}, instrument: offer)",
+            "Z0401",
+            "the outcome of the fit is `productivity`, which is one the data are selected on",
+        ),
     ] {
         let (exit, _, stderr) = go(&format!("{iv}{script}\n"));
         assert_eq!(exit, 1, "{script}\n{stderr}");
@@ -527,7 +552,7 @@ fn regressors_outside_the_graph_two_instruments_and_a_path_opened_by_selection()
 #[test]
 fn every_form_and_every_message() {
     let (exit, stdout, stderr) = go(
-        "let staff = dataset(staff)\nlet g = dag {\n    offer -> training -> productivity\n    distance -> training\n    region -> [offer, productivity]\n    ability -> [training, productivity]\n    training -> tenure -> productivity\n    latent ability\n}\nlet m = staff.ivreg(productivity ~ training + region, instruments: training ~ offer + distance)\nm.exclusion_check(g, instrument: offer)\nm.exclusion_check(g, instrument: distance)\nlet bare = staff.ivreg(productivity ~ training, instruments: training ~ offer)\nbare.exclusion_check(g, instrument: offer)\nstaff.ivreg(productivity ~ training + age, fe: region, instruments: training ~ offer).exclusion_check(g, instrument: offer)\nstaff.ivreg(productivity ~ training + tenure, instruments: training + tenure ~ offer + distance).exclusion_check(g, instrument: offer)\nstaff.ivreg(productivity ~ training, instruments: training ~ tenure).exclusion_check(g, instrument: tenure)\nstaff.ivreg(productivity ~ training, instruments: training ~ site).exclusion_check(dag {\n    offer -> training -> productivity\n    site -> productivity\n    training -> site\n}, instrument: site)\n",
+        "let staff = dataset(staff)\nlet g = dag {\n    offer -> training -> productivity\n    distance -> training\n    region -> [offer, productivity]\n    ability -> [training, productivity]\n    training -> tenure -> productivity\n    latent ability\n}\nlet m = staff.ivreg(productivity ~ training + region, instruments: training ~ offer + distance)\nm.exclusion_check(g, instrument: offer)\nm.exclusion_check(g, instrument: distance)\nlet bare = staff.ivreg(productivity ~ training, instruments: training ~ offer)\nbare.exclusion_check(g, instrument: offer)\nstaff.ivreg(productivity ~ training + age, fe: region, instruments: training ~ offer).exclusion_check(g, instrument: offer)\nstaff.ivreg(productivity ~ training + tenure, instruments: training + tenure ~ offer + distance).exclusion_check(g, instrument: offer)\nstaff.ivreg(productivity ~ training, instruments: training ~ tenure).exclusion_check(g, instrument: tenure)\nstaff.ivreg(productivity ~ training, instruments: training ~ site).exclusion_check(dag {\n    offer -> training -> productivity\n    site -> productivity\n    training -> site\n}, instrument: site)\nlet chosen = dag {\n    offer -> training -> productivity\n    region -> offer\n    training -> tenure\n    ability -> [training, productivity]\n    latent ability\n    selected region, tenure\n}\nbare.exclusion_check(chosen, instrument: offer)\nbare.exclusion_check(dag {\n    offer -> training -> productivity\n    region -> offer\n    selected region\n}, instrument: offer)\n",
     );
     assert_eq!(exit, 0, "{stderr}");
     insta::assert_snapshot!("exclusion_forms", format!("{stdout}---\n{stderr}"));
@@ -543,6 +568,7 @@ fn every_form_and_every_message() {
         "m.exclusion_check(dag { offer -> training -> productivity }, instrument: distance)\n",
         "m.exclusion_check(dag { offer -> training -> productivity }, instrument: training)\n",
         "m.exclusion_check(dag {\n    offer -> training -> productivity\n    selected offer\n}, instrument: offer)\n",
+        "m.exclusion_check(dag {\n    offer -> training -> productivity\n    selected training\n}, instrument: offer)\n",
         "m.exclusion_check(dag { offer -> training -> productivity })\n",
         "m.exclusion_check(instrument: offer)\n",
         "m.exclusion_check(dag { offer -> training -> productivity }, instrument: \"offer\")\n",
@@ -563,4 +589,141 @@ fn every_form_and_every_message() {
         all.push('\n');
     }
     insta::assert_snapshot!("exclusion_messages", all);
+}
+
+/// Data selected on what the exposure or the outcome brings about (release 0.10.0, step
+/// 49a2c). The selection holds such a variable fixed as a regressor would, and with the
+/// arrows out of the exposure gone it no longer looks like a consequence of it: the check
+/// passed the instrument where `instruments` lists none. Found by a surviving mutant of
+/// the weekly mutation run, in the line that leaves the selected variables out of the
+/// regressors held fixed.
+#[test]
+fn data_selected_on_what_the_exposure_or_the_outcome_brings_about() {
+    let edge = zeff_validation::check("exclusion_check", "r/partial.json", "edge cases");
+    let below = "dag {\n    offer -> training -> productivity\n    training -> age\n    ability -> [training, productivity]\n    latent ability\n    selected age\n}";
+    // The list of instruments for the same graph is empty, and says why.
+    let (exit, stdout, _) = go(&format!(
+        "let g = {below}\ng.instruments(exposure: training, outcome: productivity)\n"
+    ));
+    assert_eq!(exit, 0);
+    assert!(
+        stdout.contains("the graph allows no instrument for the effect of training on productivity: the data are selected on age, which training or productivity brings about"),
+        "{stdout}"
+    );
+    // The check of the one instrument says the same, in a line of its table and a warning.
+    let (stdout, stderr) = checked(below, BY_OFFER, "offer");
+    assert_eq!(
+        stdout,
+        "exclusion_check · m · offer as an instrument for training\n\
+         offer does not satisfy the exclusion restriction in the graph\n\
+         \n  \
+         the instrument                                in the graph\n  \
+         no descendant of training                     yes\n  \
+         reaches productivity through training alone   yes\n  \
+         no regressor below training                   yes\n  \
+         no selection below training or productivity   no: age\n  \
+         related to training                           yes\n\
+         \n\
+         no regressor is held fixed: the fit has none but the instrumented\n\
+         held fixed by the selection of the data: age\n"
+    );
+    assert!(
+        stderr.contains("warning[W0512]: offer is no valid instrument in data selected on age: age is a descendant of training")
+            && stderr.contains("what training brings about carries whatever confounds training with productivity, and data selected on it hold it fixed as a regressor would: by this graph the fit needs data that are not selected on age"),
+        "{stderr}"
+    );
+    assert_eq!(stderr.matches("warning[").count(), 1, "{stderr}");
+    edge.edge(
+        "the data selected on a variable that the exposure brings about",
+        "the restriction fails with W0512, as `instruments` lists none for the graph",
+    );
+    // The number of warnings as a value.
+    let (exit, stdout, _) = go(&format!(
+        "let g = {below}\nlet m = dataset(staff).{BY_OFFER}\nprint(m.exclusion_check(g, instrument: offer).statistic())\n"
+    ));
+    assert_eq!((exit, stdout.as_str()), (0, "1\n"));
+    // The same variable a regressor of the fit as well: it is held fixed by the selection,
+    // not by the fit, and the line under the table does not say that the fit has no
+    // regressor beside the instrumented.
+    let (stdout, stderr) = checked(
+        below,
+        "ivreg(productivity ~ training + age, instruments: training ~ offer)",
+        "offer",
+    );
+    assert!(
+        stdout.contains("  no regressor below training                   yes\n")
+            && stdout.contains("  no selection below training or productivity   no: age\n")
+            && stdout.ends_with(
+                "no regressor is held fixed beyond the selection of the data\nheld fixed by the selection of the data: age\n"
+            ),
+        "{stdout}"
+    );
+    assert_eq!(stderr.matches("warning[").count(), 1, "{stderr}");
+    assert!(
+        stderr.contains("offer is no valid instrument in data selected on age"),
+        "{stderr}"
+    );
+    edge.edge(
+        "a regressor of the fit that the data are selected on",
+        "held fixed by the selection, and said so under the table; warned of once",
+    );
+    // Selected on what the outcome brings about, in a graph where the exposure has no
+    // arrow to the outcome: the variable is named as a descendant of the outcome.
+    let (stdout, stderr) = checked(
+        "dag {\n    offer -> training\n    productivity -> tenure\n    ability -> [training, productivity]\n    latent ability\n    selected tenure\n}",
+        BY_OFFER,
+        "offer",
+    );
+    assert!(
+        stdout.contains("offer does not satisfy the exclusion restriction in the graph")
+            && stdout.contains("  no selection below training or productivity   no: tenure\n"),
+        "{stdout}"
+    );
+    assert!(
+        stderr.contains("warning[W0512]: offer is no valid instrument in data selected on tenure: tenure is a descendant of productivity")
+            && stderr.contains("what productivity brings about carries whatever confounds training with productivity, and data selected on it hold it fixed as a regressor would: by this graph the fit needs data that are not selected on tenure"),
+        "{stderr}"
+    );
+    // Two such variables are warned of one by one and named together in the table.
+    let (stdout, stderr) = checked(
+        "dag {\n    offer -> training -> productivity\n    training -> [tenure, age]\n    ability -> [training, productivity]\n    latent ability\n    selected tenure, age\n}",
+        BY_OFFER,
+        "offer",
+    );
+    assert!(
+        stdout.contains("  no selection below training or productivity   no: age and tenure\n")
+            && stdout.ends_with("held fixed by the selection of the data: age and tenure\n"),
+        "{stdout}"
+    );
+    assert_eq!(stderr.matches("warning[W0512]").count(), 2, "{stderr}");
+    // A selection on a cause of the instrument does no harm: the line of the table says
+    // yes, and the variable is named under it.
+    let (stdout, stderr) = checked(
+        "dag {\n    offer -> training -> productivity\n    region -> offer\n    ability -> [training, productivity]\n    latent ability\n    selected region\n}",
+        BY_OFFER,
+        "offer",
+    );
+    assert_eq!(stderr, "");
+    assert!(
+        stdout.contains("offer satisfies the exclusion restriction in the graph")
+            && stdout.contains("  no selection below training or productivity   yes\n")
+            && stdout.ends_with(
+                "no regressor is held fixed: the fit has none but the instrumented\nheld fixed by the selection of the data: region\n"
+            ),
+        "{stdout}"
+    );
+    edge.edge(
+        "the data selected on a cause of the instrument",
+        "the restriction holds, and the variable is named under the table as held fixed",
+    );
+    // A graph without a selection has the four lines it had.
+    let (stdout, _) = checked(
+        "dag {\n    offer -> training -> productivity\n    ability -> [training, productivity]\n    latent ability\n}",
+        BY_OFFER,
+        "offer",
+    );
+    assert!(
+        !stdout.contains("selection") && stdout.matches("yes\n").count() == 4,
+        "{stdout}"
+    );
 }

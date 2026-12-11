@@ -128,6 +128,7 @@ fn two_thousand_generated_graphs_with_common_causes_latent_and_selected_nodes() 
     let mut draws = Draws(0x2026_1128_0017_0001);
     let (mut questions, mut found, mut conditional, mut none, mut with_selected) =
         (0usize, 0usize, 0usize, 0usize, 0usize);
+    let (mut refused, mut refused_for_the_selection) = (0usize, 0usize);
     for _ in 0..2000 {
         let n = 3 + draws.below(6);
         let mut order: Vec<usize> = (0..n).collect();
@@ -153,6 +154,7 @@ fn two_thousand_generated_graphs_with_common_causes_latent_and_selected_nodes() 
         let observed: Vec<usize> = (0..n)
             .filter(|v| !latent.contains(v) && !selected.contains(v))
             .collect();
+        let reaches = Plain::new(n, &directed, &bidirected, &selected).reaches();
         for &x in &observed {
             for &y in &observed {
                 if x == y {
@@ -187,6 +189,41 @@ fn two_thousand_generated_graphs_with_common_causes_latent_and_selected_nodes() 
                         assert!(!(rule.holds() && rule.related), "{said}: {instrument:?}");
                     }
                 }
+                // The converse, by the rule of `exclusion_check` alone (step 49a2c): a
+                // variable that is not listed passes that rule with no set of the variables
+                // that may be held fixed, those neither the exposure nor the outcome brings
+                // about. So the two functions say the same of every graph, the graphs whose
+                // data are selected on a consequence of the exposure among them.
+                let below = |v: usize| reaches[x][v] || reaches[y][v];
+                let held_by_selection = selected.iter().any(|&s| below(s));
+                for &z in observed
+                    .iter()
+                    .filter(|&&z| z != x && z != y && got.list.iter().all(|i| i.z != z))
+                {
+                    let others: Vec<usize> = observed
+                        .iter()
+                        .copied()
+                        .filter(|&v| v != x && v != y && v != z && !below(v))
+                        .collect();
+                    for bits in 0u32..(1 << others.len()) {
+                        let set: Vec<usize> = others
+                            .iter()
+                            .enumerate()
+                            .filter(|(k, _)| bits >> k & 1 == 1)
+                            .map(|(_, &v)| v)
+                            .collect();
+                        let rule = exclusion(&graph, &[x], y, z, &set);
+                        assert!(!(rule.holds() && rule.related), "{said}: {z} given {set:?}");
+                        refused += 1;
+                        refused_for_the_selection += usize::from(
+                            held_by_selection
+                                && rule.related
+                                && rule.below.is_none()
+                                && rule.separated
+                                && rule.after.is_empty(),
+                        );
+                    }
+                }
                 // Cut off before the first set, nothing is listed and every candidate is
                 // counted as not settled.
                 let cut = instruments_within(&graph, x, y, 0);
@@ -205,8 +242,10 @@ fn two_thousand_generated_graphs_with_common_causes_latent_and_selected_nodes() 
             && found > 20_000
             && conditional > 5000
             && none > 20_000
-            && with_selected > 5000,
-        "{questions} {found} {conditional} {none} {with_selected}"
+            && with_selected > 5000
+            && refused > 50_000
+            && refused_for_the_selection > 500,
+        "{questions} {found} {conditional} {none} {with_selected} {refused} {refused_for_the_selection}"
     );
     // The validation record: the function is held to its definition, worked by the second
     // algorithm of this test, and every question above was asserted as it was asked.

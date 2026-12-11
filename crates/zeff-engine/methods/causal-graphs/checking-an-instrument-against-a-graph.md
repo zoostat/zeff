@@ -14,7 +14,9 @@ written. `exclusion_check` reads it there for a model fitted by `ivreg`.
 It answers four questions of the instrument: that it is no effect of the exposure; that every
 path from it to the outcome passes through the exposure; that no regressor of the fit lies
 below the exposure; and that it is related to the exposure at all. A path that breaks the
-restriction is printed, with a warning.
+restriction is printed, with a warning. Of a graph that declares variables the data are
+`selected` on it answers a fifth: that the data are not selected on something the exposure
+or the outcome brings about, in which no instrument is valid.
 
 ## Example
 > let staff = dataset(staff)

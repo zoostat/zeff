@@ -66,6 +66,14 @@ error[Z0401]: `instrument:` of `exclusion_check` is `offer`, which is one the da
   |
   = help: the data hold `offer` fixed, so they show no relation of it to anything; if `offer` varies in the data, take it out of the `selected` line
 
+error[Z0401]: the instrumented regressor of the fit is `training`, which is one the data are selected on
+ --> scripts/main.zeff:2:1
+  |
+2 | m.exclusion_check(dag {
+  | ^ declared `selected` in the graph
+  |
+  = help: the data hold `training` fixed, so they show no relation of it to anything; if `training` varies in the data, take it out of the `selected` line
+
 error[Z0406]: `exclusion_check` needs `instrument:`
  --> scripts/main.zeff:2:3
   |

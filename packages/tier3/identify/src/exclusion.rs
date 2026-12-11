@@ -16,6 +16,13 @@
 //! whether the graph relates the instrument to the exposure at all, without which it is no
 //! instrument, as a line of its table and a note. A fit with several instrumented regressors
 //! has the arrows out of each removed.
+//!
+//! The selection of the data is held to the same rule (step 49a2c). Data selected on a
+//! variable hold it fixed as a regressor would, and when the exposure or the outcome brings
+//! that variable about, no instrument is valid in them: `instruments` lists none for such a
+//! graph, and the check fails the instrument and names the variable (W0512). Until that
+//! step the check passed it, since with the arrows out of the exposure gone the variable no
+//! longer looked like a consequence of it.
 
 use std::rc::Rc;
 
@@ -49,12 +56,16 @@ pub struct Exclusion {
     /// The regressors that are descendants of an exposure, which no instrument is valid
     /// beside; the questions above are asked with the others given.
     pub after: Vec<usize>,
+    /// The variables the data are selected on that an exposure or the outcome brings about,
+    /// in the order of the graph: the selection holds each fixed as a regressor would, and
+    /// no instrument is valid in such data.
+    pub selected: Vec<usize>,
 }
 
 impl Exclusion {
     /// Whether the exclusion restriction holds in the graph.
     pub fn holds(&self) -> bool {
-        self.below.is_none() && self.separated && self.after.is_empty()
+        self.below.is_none() && self.separated && self.after.is_empty() && self.selected.is_empty()
     }
 }
 
@@ -75,6 +86,12 @@ pub fn exclusion(
     let under = graph.descendants(exposures);
     let after: Vec<usize> = given.iter().copied().filter(|&v| under[v]).collect();
     let rest: Vec<usize> = given.iter().copied().filter(|&v| !under[v]).collect();
+    // What the selection holds fixed of the consequences of an exposure or of the outcome:
+    // the rule of `instruments`, which lists nothing for such a graph.
+    let below_outcome = graph.descendants(&[y]);
+    let selected: Vec<usize> = (0..graph.len())
+        .filter(|&v| graph.is_selected(v) && (under[v] || below_outcome[v]))
+        .collect();
     let cut = graph.without_outgoing(exposures);
     let separated = cut.d_separated(&[z], &[y], &rest);
     let path = if separated {
@@ -91,6 +108,7 @@ pub fn exclusion(
         path,
         related: !graph.d_separated(&[z], exposures, &rest),
         after,
+        selected,
     }
 }
 
@@ -220,7 +238,7 @@ pub fn exclusion_check(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, F
         };
         return Err(fail(d));
     };
-    for (at, what, slot) in [
+    let mut fixed = vec![
         (
             z,
             format!("`instrument:` of `exclusion_check` is `{instrument}`"),
@@ -231,7 +249,18 @@ pub fn exclusion_check(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, F
             format!("the outcome of the fit is `{}`", graph.name(y)),
             0,
         ),
-    ] {
+    ];
+    for &x in &exposures {
+        fixed.push((
+            x,
+            format!(
+                "the instrumented regressor of the fit is `{}`",
+                graph.name(x)
+            ),
+            0,
+        ));
+    }
+    for (at, what, slot) in fixed {
         if graph.is_selected(at) {
             let name = graph.name(at);
             return Err(fail(
@@ -338,6 +367,35 @@ pub fn exclusion_check(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, F
             )),
         );
     }
+    // The variables the data are selected on, by their names; those of them that the
+    // exposure or the outcome brings about fail the instrument, each with its warning.
+    let by_name = |nodes: &mut Vec<usize>| nodes.sort_by(|&a, &b| name(a).cmp(name(b)));
+    let mut chosen: Vec<usize> = (0..graph.written())
+        .filter(|&v| graph.is_selected(v))
+        .collect();
+    by_name(&mut chosen);
+    let mut held_below = said.selected.clone();
+    by_name(&mut held_below);
+    let under = graph.descendants(&exposures);
+    for &v in &held_below {
+        warnings += 1;
+        // The exposure where it brings the variable about, the outcome where it alone does.
+        let cause = if under[v] { the_exposure.as_str() } else { yn };
+        ctx.message(
+            Diagnostic::warning(
+                "W0512",
+                format!(
+                    "{zn} is no valid instrument in data selected on {}: {} is a descendant of {cause}",
+                    name(v),
+                    name(v)
+                ),
+            )
+            .help(format!(
+                "what {cause} brings about carries whatever confounds {the_exposure} with {yn}, and data selected on it hold it fixed as a regressor would: by this graph the fit needs data that are not selected on {}",
+                name(v)
+            )),
+        );
+    }
     if !said.related {
         ctx.message(
             Diagnostic::plain_note(format!(
@@ -356,7 +414,7 @@ pub fn exclusion_check(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, F
             format!("no: {otherwise}")
         }
     };
-    let rows = vec![
+    let mut rows = vec![
         vec![
             format!("no descendant of {the_exposure}"),
             yes_no(
@@ -383,11 +441,21 @@ pub fn exclusion_check(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, F
                 listed(&names)
             }),
         ],
-        vec![
-            format!("related to {the_exposure}"),
-            yes_no(said.related, "no path is open between them".to_string()),
-        ],
     ];
+    // A line of its own for the selection, in a graph that declares one.
+    if !chosen.is_empty() {
+        rows.push(vec![
+            format!("no selection below {the_exposure} or {yn}"),
+            yes_no(held_below.is_empty(), {
+                let names: Vec<&str> = held_below.iter().map(|&v| name(v)).collect();
+                listed(&names)
+            }),
+        ]);
+    }
+    rows.push(vec![
+        format!("related to {the_exposure}"),
+        yes_no(said.related, "no path is open between them".to_string()),
+    ]);
     let header = vec![if said.holds() {
         format!("{zn} satisfies the exclusion restriction in the graph")
     } else {
@@ -395,7 +463,14 @@ pub fn exclusion_check(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, F
     }];
     let mut after = Vec::new();
     let held: Vec<&str> = given.iter().map(|&v| name(v)).collect();
-    after.push(if held.is_empty() && unknown.is_empty() {
+    // A regressor of the fit that the data are selected on is held fixed by the selection.
+    let by_selection = exogenous
+        .iter()
+        .filter_map(|name| graph.node(name))
+        .any(|v| graph.is_selected(v));
+    after.push(if held.is_empty() && unknown.is_empty() && by_selection {
+        "no regressor is held fixed beyond the selection of the data".to_string()
+    } else if held.is_empty() && unknown.is_empty() {
         "no regressor is held fixed: the fit has none but the instrumented".to_string()
     } else if held.is_empty() {
         // The fit has regressors beside the instrumented, and the graph has none of them.
@@ -408,6 +483,13 @@ pub fn exclusion_check(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, F
             "not in the graph, so the check says nothing of {}: {}",
             if unknown.len() == 1 { "it" } else { "them" },
             listed(&unknown)
+        ));
+    }
+    if !chosen.is_empty() {
+        let names: Vec<&str> = chosen.iter().map(|&v| name(v)).collect();
+        after.push(format!(
+            "held fixed by the selection of the data: {}",
+            listed(&names)
         ));
     }
     let title = match &fit.name {
