@@ -825,4 +825,46 @@ fn the_discrete_families_hold_r_at_large_parameters() {
         "lambda = 1e12, where the gamma series cannot converge: the quantile at 0.5",
         "NA",
     );
+    // The same of the quantiles of the gamma and chi-square distributions: where the function
+    // cannot be computed at the quantile the answer is NA, never the start of a search or the
+    // place one stopped at (release 0.10.0, step 49a2a: at a shape of 1e13 the 0.3 quantile was
+    // 2.7e160 while the release was being built, and at 1e12 the start itself in the releases
+    // before). R 4.6.0 gives qgamma(0.3, 1e12) = 999999475599.246.
+    let gamma = |shape: f64| fam("gamma", vec![("shape", shape), ("rate", 1.0)]);
+    let chi2 = |df: f64| fam("chi2", vec![("df", df)]);
+    assert!(families::quantile(&gamma(1e12), 0.3).is_nan());
+    assert!(families::quantile(&gamma(1e13), 0.3).is_nan());
+    assert!(families::quantile(&chi2(2e13), 0.3).is_nan());
+    assert!(families::quantile(&chi2(2e13), 1e-100).is_nan());
+    edge(
+        &["dist.gamma", "dist.chi2", "quantile of values"],
+        "a shape of 1e12 or 1e13 (df = 2e13), where the gamma series cannot converge: the quantile at 0.3",
+        "NA, not the place a search stopped at",
+    );
+    // Above the centre the function is still computed there, and the quantile with it.
+    close_to(
+        families::quantile(&gamma(1e12), 0.7),
+        1000000524400.271,
+        1e-13,
+        "qgamma(0.7, 1e12)",
+    );
+    // Far above its shape the distribution function is one at every value, not NA at the
+    // values whose reciprocal does not multiply back to one (releases 0.3.0 to 0.9.0).
+    // R 4.6.0: pchisq(1e30, 3) = 1, pgamma(1e30, 2.5) = 1, ppois(3, 1e30) = 0.
+    for k in 0..40 {
+        let x = 1e30 * (1.0 + f64::from(k) / 40.0);
+        assert_eq!(families::cdf(&chi2(3.0), x).lower, 1.0, "chi2 at {x:e}");
+        assert_eq!(families::cdf(&chi2(3.0), x).upper, 0.0, "chi2 at {x:e}");
+        assert_eq!(families::cdf(&gamma(2.5), x).lower, 1.0, "gamma at {x:e}");
+        assert_eq!(
+            families::cdf(&poisson(x), 3.0).lower,
+            0.0,
+            "poisson at {x:e}"
+        );
+    }
+    edge(
+        &["dist.gamma", "dist.chi2", "dist.poisson", "cdf"],
+        "a value (for the Poisson, a lambda) of 1e30 to 2e30, far above the shape: the distribution function at forty values",
+        "1 (for the Poisson, 0) at every one, where one in three was NA",
+    );
 }

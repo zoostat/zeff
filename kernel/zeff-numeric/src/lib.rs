@@ -193,6 +193,28 @@ mod tests {
         assert_eq!(powi(f64::NAN, 0), 1.0);
     }
 
+    /// Deviations are brought to a size whose squares can be held: the largest of them in
+    /// [1, 2), by a power of two, which changes no digit; a variable that does not vary, or
+    /// whose deviations are not numbers, is left as it is (release 0.10.0, step 49a2: no test
+    /// of this crate held the scale, and the mutation run said so).
+    #[test]
+    fn deviations_are_scaled_by_a_power_of_two_to_a_size_that_squares() {
+        let (scaled, scale) = scaled_deviations(&[3e-200, 1e-200, 2e-200], 2e-200);
+        assert!(scale > 1e199 && scale.log2().fract() == 0.0, "{scale:e}");
+        let largest = scaled.iter().fold(0.0f64, |m, d| m.max(d.abs()));
+        assert!((1.0..2.0).contains(&largest), "{largest}");
+        assert_eq!(scaled[0], -scaled[1]);
+        assert_eq!(scaled[2], 0.0);
+        let (scaled, scale) = scaled_deviations(&[3e200, 1e200], 2e200);
+        assert!(scale < 1e-199 && scale.log2().fract() == 0.0, "{scale:e}");
+        assert_eq!(scaled, [scaled[0], -scaled[0]]);
+        assert!((1.0..2.0).contains(&scaled[0]));
+        // Nothing varies: the scale is one, not the scale of nought.
+        assert_eq!(scaled_deviations(&[5.0, 5.0], 5.0), (vec![0.0, 0.0], 1.0));
+        let (_, scale) = scaled_deviations(&[f64::INFINITY, 1.0], 0.0);
+        assert_eq!(scale, 1.0);
+    }
+
     /// The plain left-to-right sum, for what the compensated sum must improve on.
     fn plain_sum(values: &[f64]) -> f64 {
         values.iter().fold(0.0, |total, &x| total + x)

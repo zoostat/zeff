@@ -767,6 +767,23 @@ mod tests {
     }
 
     #[test]
+    fn the_first_run_has_room_for_its_steps() {
+        // The same designs under the first run alone, from equal weights. At 30 and 40
+        // columns it takes more than a thousand steps, every one of them a step that does
+        // not move, and the cap on the steps grows with the design so that it still answers.
+        // The second run would answer these too, and so hide a cap that had become too small
+        // (release 0.10.0, step 49a2: the weekly mutation run left such a cap standing).
+        for k in [12, 26, 30, 40] {
+            let (x, y) = mirrored(k);
+            assert_eq!(
+                simplex(&design(&x), &y, false),
+                Separation::Overlap,
+                "{k} columns"
+            );
+        }
+    }
+
+    #[test]
     fn the_weights_of_the_second_run_are_above_zero_and_uneven() {
         let weights: Vec<f64> = (0..2_000).map(uneven).collect();
         assert!(weights.iter().all(|w| (1.0..2.0).contains(w)));

@@ -22,7 +22,7 @@ fn the_list_the_engine_carries_is_read() {
     let issues = read(SHIPPED).expect("the shipped list reads");
     assert_eq!(issues, shipped());
     let numbers: Vec<u64> = issues.iter().map(|issue| issue.number).collect();
-    assert_eq!(numbers, [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    assert_eq!(numbers, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
     assert_eq!(issues[0].functions, ["mad", "skewness", "kurtosis"]);
     assert_eq!(
         (issues[0].from.as_str(), issues[0].fixed.as_deref()),
@@ -57,7 +57,10 @@ fn the_list_the_engine_carries_is_read() {
     assert_eq!(issues[7].functions, ["influence"]);
     assert_eq!(issues[8].functions, ["t_test", "anova", "chi2_test"]);
     assert_eq!(issues[8].options, ["weights"]);
-    for (found, from) in issues[5..].iter().zip(["0.3.0", "0.4.0", "0.4.0", "0.7.0"]) {
+    for (found, from) in issues[5..]
+        .iter()
+        .zip(["0.3.0", "0.4.0", "0.4.0", "0.7.0", "0.3.0", "0.3.0"])
+    {
         assert_eq!(
             (found.from.as_str(), found.fixed.as_deref()),
             (from, Some("0.10.0")),
@@ -68,7 +71,12 @@ fn the_list_the_engine_carries_is_read() {
     // The last affects a call that gives weights and no other.
     assert!(issues[8].affects_call("t_test", &["weights".to_string()]));
     assert!(!issues[8].affects_call("t_test", &[]));
-    // This engine is past all nine: none affects it. A build before its release carries the
+    // The two found when the mutation run of 0.10.0 was read: the distribution function far
+    // above the shape, and the quantile at a shape the function cannot be computed at.
+    assert_eq!(issues[9].functions, ["cdf"]);
+    assert_eq!(issues[10].functions, ["quantile"]);
+    assert_eq!(issues.len(), 11);
+    // This engine is past all eleven: none affects it. A build before its release carries the
     // release's corrections and not yet its name (`0.9.0-dev` comes before `0.9.0`), so it is
     // asked as the release it will be.
     let release = zeff_engine::VERSION.split('-').next().expect("a version");

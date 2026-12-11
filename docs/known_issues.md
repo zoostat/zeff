@@ -686,6 +686,7 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   and the Poisson and chi-square distributions through it, need about 8√a terms near the centre
   with shape a (or λ, or df/2); past two million terms, from a shape of about 1e11, the answer is
   `NA` rather than a wrong partial sum, and a quantile or a draw that would need it is `NA` too
+  (a quantile of the gamma and chi-squared distributions only from 0.10.0: see "Resolved at 0.10.0")
   (a discrete draw beyond the Ints is `NA` as well). The incomplete beta function, behind the
   beta, t, F, binomial and negative binomial distributions, still converges at 1e14 but loses
   digits slowly near its centre: about 3e-10 at parameters of 1e12 and 6e-10 at 1e13. Asymptotic
@@ -784,6 +785,27 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   gamma, chi-squared, t and F, with degrees of freedom or a shape in the hundreds and more); a
   quantile that arrived before is the same to its last bit. Found when the families were compared
   with values of seventy digits for the validation record, and mended at step 46a2 of 0.10.0.
+- **A wrong result, corrected.** From 0.3.0 to 0.9.0, `cdf` of a gamma, a chi-squared or a Poisson
+  distribution was `NA` at about one value in five far above the shape, from a value of about 1e17
+  (for the Poisson, a `lambda` that large): `cdf(dist.chi2(df: 3), 1e30)` was `NA` where the value
+  is 1, and `cdf(dist.poisson(lambda: 1e30), 3)` was `NA` for 0. The terms of the continued
+  fraction vanish there, and its test of arrival, a ratio of exactly one, was never met at the
+  values whose reciprocal does not multiply back to one. The function is now 1 (for the Poisson,
+  0) at every such value, as `pchisq`, `pgamma` and `ppois` of R 4.6.0 give. An analysis is
+  affected only if it asked for the distribution function at a value above about 1e17; every
+  value given before is the same to its last bit. Found when the survivors of the weekly mutation
+  run were read, and mended at step 49a2a of 0.10.0.
+- **A wrong result, corrected.** From 0.3.0 to 0.9.0, `quantile` of a gamma or a chi-squared
+  distribution with a shape of about 1e11 or more (`df` of 2e11) gave a number where the list
+  below promised `NA`: the place its search stood at when the function could not be computed.
+  Near the centre that was the starting approximation, right to fifteen digits at a shape of 1e12;
+  far in a tail it was wrong: the upper quantile at 1e-100 of a gamma distribution with a shape
+  of 1e13 came as 9.99991e12, below the mean, where the value is 1.0000067e13. A quantile that
+  lies where the function cannot be computed is now `NA`, and one that lies where it can (the
+  upper half at a shape of 1e12, or far enough into the lower tail) is given and agrees with
+  `qgamma` of R 4.6.0 to thirteen digits. A script is affected only if it asked for a quantile of
+  such a distribution: where it had a number it may now have `NA`. Found and mended with the
+  entry above, at step 49a2a of 0.10.0.
 - **A wrong result, corrected.** From 0.4.0 to 0.9.0, `reg` kept a variable that the formula took
   out of a range: `productivity ~ age..tenure - distance` was fitted with `distance` among the
   regressors, under a note that the removal removed nothing; `ivreg` (from 0.8.0) and `glm` (from

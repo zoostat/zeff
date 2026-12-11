@@ -343,6 +343,18 @@ pub fn incomplete_gamma(a: f64, x: f64) -> Tails {
         };
     }
     let prefix = gamma_prefix(a, x);
+    if prefix == 0.0 {
+        // The leading factor has underflowed, and what it multiplies is below one on either
+        // side: that side is nought to every digit a double has. Nothing is summed, because
+        // far above the shape the fraction's terms vanish and its test of arrival, a ratio of
+        // exactly one, is never met at the values whose reciprocal does not multiply back to
+        // one: the answer was not-a-number there (releases 0.3.0 to 0.9.0).
+        return if x < a + 1.0 {
+            Tails::direct_lower(0.0)
+        } else {
+            Tails::direct_upper(0.0)
+        };
+    }
     if x < a + 1.0 {
         // P = prefix * sum_{n>=0} x^n / (a (a+1) ... (a+n))
         let mut term = 1.0 / a;
@@ -668,8 +680,8 @@ pub fn incomplete_beta_inverse(a: f64, b: f64, p: f64, upper: bool) -> f64 {
 /// that leaves the bracket, or fails to shrink it, is replaced by a bisection (an expansion when
 /// the bracket is open above). `f` is the function less its target; `derivative` its slope.
 ///
-/// Returns whether it arrived: `false` when the steps ran out or the function gave no number,
-/// and `result` is then only the place reached. Deep in a lower tail that begins as a power
+/// Returns whether it arrived: `false` when the steps ran out, and `result` is then only the
+/// place reached, or when the function gave no number, and `result` is then not-a-number. Deep in a lower tail that begins as a power
 /// x^a, each step moves x by its a-th part, so that a root far below the start is not reached
 /// in any number of steps worth taking; [`lower_tail_root_in_logs`] finds it then.
 fn newton_with_bracket(
@@ -721,7 +733,10 @@ fn newton_with_bracket(
             break;
         }
         if fx.is_nan() {
-            break;
+            // The function cannot be computed here, so nothing says where the root is: no
+            // place was reached, and the caller is not handed this one as if it were.
+            *result = f64::NAN;
+            return false;
         }
         // Tighten the bracket from the sign of f.
         let below = (fx < 0.0) == increasing_sign; // x is below the root
@@ -761,7 +776,9 @@ fn newton_with_bracket(
 /// inverses of the incomplete gamma and beta functions were wrong below a probability of about
 /// 1e-100 at a large first parameter). `top` is the largest x the root can be, one for the
 /// beta function and infinite for the gamma. The last steps are taken on the tail itself,
-/// which is where the last digits of x are.
+/// which is where the last digits of x are. Where the tail is not-a-number the root is taken
+/// to lie below, and when the search closes on such a place the answer is not-a-number: the
+/// place a search stopped at is never given as a root (release 0.10.0, step 49a2a).
 fn lower_tail_root_in_logs(
     start: f64,
     top: f64,
@@ -776,38 +793,71 @@ fn lower_tail_root_in_logs(
     if !u.is_finite() {
         u = 0.5 * (lo + hi);
     }
+    // Whether the upper end of the bracket is a place where the tail could not be computed,
+    // and whether the root was reached.
+    let mut blind = false;
+    let mut found = false;
     for _ in 0..200 {
         let x = maths::exp(u);
         let below = tail(x);
+        if below.is_nan() {
+            // The tail cannot be computed here. The two functions fail only near their
+            // centre, which lies above the root of a lower tail of a half or less: the
+            // root, if it can be told at all, is below.
+            hi = u;
+            blind = true;
+            u = 0.5 * (lo + hi);
+            if hi - lo <= 4.0 * f64::EPSILON * u.abs().max(1.0) {
+                break;
+            }
+            continue;
+        }
         // A tail that underflowed to nought lies below any target.
         let g = if below > 0.0 {
             maths::log(below) - ln_target
         } else {
             f64::NEG_INFINITY
         };
-        if g == 0.0 || g.is_nan() {
+        if g == 0.0 {
+            found = true;
             break;
         }
         if g < 0.0 {
             lo = u;
         } else {
             hi = u;
+            blind = false;
         }
         // The slope of ln tail against ln x is x times the density over the tail.
         let slope = x * density(x) / below;
-        let mut next = if g.is_finite() && slope > 0.0 && slope.is_finite() {
+        let newton = if g.is_finite() && slope > 0.0 && slope.is_finite() {
             u - g / slope
         } else {
             f64::NAN
         };
-        if !(next > lo && next < hi) {
-            next = 0.5 * (lo + hi);
-        }
-        let step = (next - u).abs();
-        u = next;
-        if step <= 4.0 * f64::EPSILON * u.abs().max(1.0) || hi - lo <= 4.0 * f64::EPSILON {
+        let small = 4.0 * f64::EPSILON * u.abs().max(1.0);
+        if (newton - u).abs() <= small {
+            // A step of Newton's below what ln x can hold: the root is here. (A step that
+            // small does not move u, and was once taken for a step out of the bracket: the
+            // bracket was then halved some sixty times to arrive at the same place.)
+            found = true;
             break;
         }
+        u = if newton > lo && newton < hi {
+            newton
+        } else {
+            0.5 * (lo + hi)
+        };
+        if hi - lo <= small {
+            // A bracket that small holds the root when the tail was computed at both ends.
+            found = !blind;
+            break;
+        }
+    }
+    if blind && !found {
+        // The bracket closed on the place where the tail fails: the root lies inside that
+        // place and cannot be told.
+        return f64::NAN;
     }
     // ln x near 700 holds x to thirteen digits only: the last ones come from steps on the
     // tail itself, which square the digits each time now that the root is at hand.
@@ -1198,5 +1248,312 @@ mod tests {
         assert!((incomplete_beta(1.0, 1.0, 1e-200).lower - 1e-200).abs() <= 1e-213);
         // The normal tail at -37 is 5.7e-300, not zero.
         assert!(normal_tails(-37.0).lower > 5e-300);
+    }
+
+    /// The root search in logarithms, on tails made for the test (release 0.10.0, step 49a2:
+    /// the weekly mutation run left the mutants of its last steps standing, since the
+    /// far-tail quantiles reach the search only with a root of ordinary size, where ln x is
+    /// small and those steps have nothing to add). Here the root is near 1e-150, so that ln x
+    /// holds it to thirteen digits and the steps on the tail itself must bring the rest: the
+    /// root of a square is an exact double and is found to its last place, from a start far
+    /// above it and from one far below.
+    #[test]
+    fn the_root_in_logs_is_found_to_its_last_digits_far_from_one() {
+        let two = |k: i32| crate::powi(2.0, k);
+        for root in [
+            3.0 * two(-500),
+            5.0 * two(-480),
+            7.0 * two(-450),
+            11.0 * two(-505),
+        ] {
+            // The square of a double of three bits is exact, so the root is the double itself.
+            let target = root * root;
+            assert!(target > f64::MIN_POSITIVE && maths::sqrt(target) == root);
+            for start in [1e-3, 1.0, root * 1e-40, 0.0] {
+                for top in [1.0, f64::INFINITY] {
+                    let got = lower_tail_root_in_logs(start, top, |x| x * x, |x| 2.0 * x, target);
+                    assert!(
+                        (got - root).abs() <= f64::EPSILON * root,
+                        "root {root:e} from {start:e} under {top:e}: {got:e}, off by {:e}",
+                        (got - root) / root
+                    );
+                }
+            }
+        }
+    }
+
+    /// The search keeps a bracket, so a density that misleads cannot lose the root: with a
+    /// slope a million million times too small every step of Newton's leaves the bracket and
+    /// is replaced by its middle, and the last steps, which such a density would throw far
+    /// off, are not taken. The root is then what the logarithm holds, thirteen digits.
+    #[test]
+    fn the_root_in_logs_does_not_follow_a_density_that_misleads() {
+        let two = |k: i32| crate::powi(2.0, k);
+        for root in [
+            3.0 * two(-500),
+            5.0 * two(-480),
+            7.0 * two(-450),
+            11.0 * two(-505),
+        ] {
+            let target = root * root;
+            for start in [1e-3, 1.0, root * 1e-40] {
+                let got =
+                    lower_tail_root_in_logs(start, 1.0, |x| x * x, |x| 2.0 * x * 1e-12, target);
+                assert!(
+                    (got - root).abs() <= 1e-11 * root,
+                    "root {root:e} from {start:e}: {got:e}, off by {:e}",
+                    (got - root) / root
+                );
+            }
+        }
+    }
+
+    /// Far above its shape the function is one, at every value and not at some: the continued
+    /// fraction's terms vanish there, and its test of arrival, a ratio of exactly one, failed
+    /// at the values whose reciprocal does not multiply back to one, about one in three. The
+    /// answer was not-a-number after two million steps where one is right (releases 0.3.0 to
+    /// 0.9.0; found at release 0.10.0, step 49a2a). R 4.6.0: `pchisq(1e30, 3)` and
+    /// `pgamma(1e30, 2.5)` are 1, `ppois(3, 1e30)` is 0.
+    #[test]
+    fn far_above_its_shape_the_incomplete_gamma_function_is_one_at_every_value() {
+        let mut values = 0;
+        for a in [0.5, 1.5, 2.5, 4.0, 100.0, 1e6, 1e10, 1e13] {
+            for scale in [1e17, 1e30, 1e100, 1e160, 1e300] {
+                for k in 0..40 {
+                    let x = scale * (1.0 + f64::from(k) / 40.0);
+                    let tails = incomplete_gamma(a, x);
+                    assert_eq!(
+                        (tails.lower, tails.upper),
+                        (1.0, 0.0),
+                        "a = {a:e}, x = {x:e}"
+                    );
+                    values += 1;
+                }
+            }
+        }
+        assert_eq!(values, 8 * 5 * 40);
+        // And far below it the function is nought, where the leading factor is.
+        let tails = incomplete_gamma(1e13, 1e12);
+        assert_eq!((tails.lower, tails.upper), (0.0, 1.0));
+    }
+
+    /// The search is Newton's method, not a halving of the bracket: a tail that is a power is
+    /// a straight line in logarithms and is reached at once, and one that bends is reached in
+    /// a few steps, from three hundred orders of magnitude away. Halving alone would take
+    /// sixty evaluations and arrive as well, so the count is what holds the method.
+    #[test]
+    fn the_root_in_logs_arrives_in_a_few_steps() {
+        let two = |k: i32| crate::powi(2.0, k);
+        let root = 3.0 * two(-500);
+        type Curve = fn(f64, f64) -> f64;
+        let power: (Curve, Curve) = (|x, _| x * x, |x, _| 2.0 * x);
+        let bends: (Curve, Curve) = (
+            |x, r| x * x / (1.0 + x / r),
+            |x, r| (2.0 * x + x * x / r) / ((1.0 + x / r) * (1.0 + x / r)),
+        );
+        for (what, (tail, density), most) in
+            [("a power", power, 6), ("a tail that bends", bends, 12)]
+        {
+            let target = tail(root, root);
+            for start in [1e-3, 1.0, root * 1e-40, root * 2.0] {
+                let evaluations = std::cell::Cell::new(0);
+                let got = lower_tail_root_in_logs(
+                    start,
+                    1.0,
+                    |x| {
+                        evaluations.set(evaluations.get() + 1);
+                        tail(x, root)
+                    },
+                    |x| density(x, root),
+                    target,
+                );
+                assert!(
+                    (got - root).abs() <= f64::EPSILON * root,
+                    "{what} from {start:e}: {got:e}"
+                );
+                assert!(
+                    evaluations.get() <= most,
+                    "{what} from {start:e}: {} evaluations",
+                    evaluations.get()
+                );
+            }
+        }
+    }
+
+    /// The same on the gamma function itself, whose last bit wanders so that the search never
+    /// lands on the target exactly and must end by its own rule: a step of Newton's below
+    /// what the logarithm holds. From the leading term it arrives in a few evaluations (5 to
+    /// 22 here; the bracket halved to the same place took about sixty), and it arrives at the
+    /// same root when a place where the function fails is met first, though that place is
+    /// then still the upper end of its bracket.
+    #[test]
+    fn the_root_in_logs_of_the_gamma_function_ends_by_its_own_rule() {
+        for (a, target, most) in [
+            (500.0, 1e-300, 10),
+            (50.0, 1e-300, 12),
+            (5000.0, 1e-200, 32),
+            (500_000.0, 1e-100, 44),
+        ] {
+            let plain = incomplete_gamma_inverse(a, target, false);
+            let leading = maths::exp((maths::log(target) + maths::log(a) + log_gamma(a)) / a);
+            for fails in [false, true] {
+                let evaluations = std::cell::Cell::new(0);
+                let got = lower_tail_root_in_logs(
+                    if fails { a } else { leading },
+                    f64::INFINITY,
+                    |x| {
+                        evaluations.set(evaluations.get() + 1);
+                        if fails && x >= 0.99 * a {
+                            f64::NAN
+                        } else {
+                            incomplete_gamma(a, x).lower
+                        }
+                    },
+                    |x| gamma_density(a, x),
+                    target,
+                );
+                assert!(
+                    (got - plain).abs() <= 1e-13 * plain,
+                    "a = {a}, fails {fails}: {got:e} against {plain:e}"
+                );
+                assert!(
+                    evaluations.get() <= most + if fails { 12 } else { 0 },
+                    "a = {a}, fails {fails}: {} evaluations",
+                    evaluations.get()
+                );
+            }
+        }
+    }
+
+    /// Where the tail cannot be computed the search does not guess (release 0.10.0, step
+    /// 49a2a: it read not-a-number as a tail below the target and walked on, to 2.7e160 for
+    /// the 0.3 quantile of a gamma distribution with shape 1e13). A root below the place where
+    /// the tail fails is found all the same, from above that place and from below; a root
+    /// inside it is not-a-number.
+    #[test]
+    fn the_root_in_logs_is_not_a_number_where_the_tail_cannot_be_computed() {
+        let two = |k: i32| crate::powi(2.0, k);
+        let root = 3.0 * two(-500);
+        let target = root * root;
+        // The tail fails from a thousand times the root upwards: the root is found.
+        let fails_above = |edge: f64| move |x: f64| if x >= edge { f64::NAN } else { x * x };
+        for start in [1e-3, 1.0, root * 1e-40, root * 999.0, root * 1001.0] {
+            let got = lower_tail_root_in_logs(
+                start,
+                1.0,
+                fails_above(root * 1000.0),
+                |x| 2.0 * x,
+                target,
+            );
+            assert!(
+                (got - root).abs() <= f64::EPSILON * root,
+                "from {start:e}: {got:e}"
+            );
+        }
+        // The same of a tail that bends, which Newton's steps climb from below without ever
+        // passing the root: the place where the tail failed is still the upper end of the
+        // bracket when they arrive, and the root is found all the same.
+        let bends = |x: f64| x * x / (1.0 + x / root);
+        let slope_of_it = |x: f64| (2.0 * x + x * x / root) / ((1.0 + x / root) * (1.0 + x / root));
+        for start in [1e-3, 1.0, root * 1001.0] {
+            let got = lower_tail_root_in_logs(
+                start,
+                1.0,
+                |x| {
+                    if x >= root * 1000.0 {
+                        f64::NAN
+                    } else {
+                        bends(x)
+                    }
+                },
+                slope_of_it,
+                bends(root),
+            );
+            assert!(
+                (got - root).abs() <= f64::EPSILON * root,
+                "a tail that bends, from {start:e}: {got:e}"
+            );
+        }
+        // A tail that bends the other way, which Newton's first step overshoots, into a place
+        // of failure that begins two parts in a hundred above the root: the bracket is then
+        // about one in logarithms, with the root inside it, and the search goes on to find it.
+        let rises = |x: f64| x * x * (1.0 + x / root);
+        let got = lower_tail_root_in_logs(
+            root / 3.0,
+            1.0,
+            |x| if x >= root * 1.02 { f64::NAN } else { rises(x) },
+            |x| 2.0 * x + 3.0 * x * x / root,
+            rises(root),
+        );
+        assert!(
+            (got - root).abs() <= f64::EPSILON * root,
+            "a tail that rises faster: {got:e}"
+        );
+        // The tail fails from a thousandth of the root upwards, or just below it, or
+        // everywhere: no root can be told.
+        for edge in [root / 1000.0, root * (1.0 - 1e-9), 0.0] {
+            for start in [1e-3, 1.0, root * 1e-40, root, 0.0] {
+                let got =
+                    lower_tail_root_in_logs(start, 1.0, fails_above(edge), |x| 2.0 * x, target);
+                assert!(got.is_nan(), "edge {edge:e}, from {start:e}: {got:e}");
+            }
+        }
+        // A tail that has underflowed to nought below the place where it fails says on which
+        // side the root is, and nothing more: not-a-number again.
+        let got = lower_tail_root_in_logs(
+            1e-3,
+            f64::INFINITY,
+            |x| {
+                if x < 1.0 {
+                    0.0
+                } else if x < 2.0 {
+                    f64::NAN
+                } else {
+                    1.0
+                }
+            },
+            |_| 0.0,
+            0.3,
+        );
+        assert!(got.is_nan(), "{got:e}");
+    }
+
+    /// At a shape of 1e11 and beyond the function cannot be computed near its centre (a known
+    /// issue since 0.3.0), and a quantile that lies there is not-a-number: never the start of
+    /// a search, nor the place a search stopped at (the 0.3 quantile at shape 1e13 was 2.7e160
+    /// while release 0.10.0 was being built, and at 1e12 the start itself in the releases
+    /// before). A quantile far enough into the lower tail to be computed is still given.
+    /// The search of the upper tail is ended the same way where the function gives no number.
+    #[test]
+    fn the_gamma_inverse_is_not_a_number_where_the_function_is() {
+        for (a, p, upper) in [
+            (1e12, 0.3, false),
+            (1e12, 0.5, false),
+            (1e13, 0.3, false),
+            (1e13, 1e-100, false),
+        ] {
+            let got = incomplete_gamma_inverse(a, p, upper);
+            assert!(got.is_nan(), "a = {a:e}, p = {p:e}, upper {upper}: {got:e}");
+        }
+        // R 4.6.0: qgamma(1e-100, 1e12).
+        let got = incomplete_gamma_inverse(1e12, 1e-100, false);
+        let r = 9.99978726696959e11;
+        assert!((got - r).abs() <= 1e-12 * r, "{got:e}");
+        // Above the centre the continued fraction still arrives at these shapes, and an
+        // upper quantile is given where the search meets no place it cannot compute.
+        // R 4.6.0: qgamma(p, a, lower.tail = FALSE).
+        for (a, p, r) in [
+            (1e12, 0.3, 1000000524400.271),
+            (1e12, 1e-100, 1000021273604.0812),
+            (1e13, 0.3, 10000001658299.785),
+        ] {
+            let got = incomplete_gamma_inverse(a, p, true);
+            assert!(
+                (got - r).abs() <= 1e-13 * r,
+                "a = {a:e}, p = {p:e}: {got:e}"
+            );
+        }
+        // Where it does meet one the answer is not-a-number, though R gives 10000067272717.471.
+        assert!(incomplete_gamma_inverse(1e13, 1e-100, true).is_nan());
     }
 }
