@@ -168,7 +168,7 @@ Step 49a2b `[engine]` (11 December 2026): the other eight packages of the run re
 
 Step 49a2c `[engine]` (11 December 2026): `exclusion_check` passed an instrument in data selected on a descendant of the exposure or of the outcome, where `instruments` lists none; never released. Mended with tests written first: the rule of `instruments` is asked inside the check, each such variable warned of (W0512), the two functions held to each other both ways on 2,000 generated graphs. Printed as open decision #385 recommends (the owner's to overturn): a fifth line of the table and a line under it, only for a graph with `selected` variables. An instrumented regressor declared `selected` is refused. The Language Reference's rows of the function and of W0512 corrected (docs/spec_changes.md). The mutation tool leaves nothing in the file.
 
-**Next.** Step 49a2d `[engine]` (model 1 · high): the weekly job, started by hand on the mended code, read when it ends (twelve hours to a day and a half): its survivors should be the recorded list. Then the release itself, which waits for "Release 0.10.0".
+**Next.** Step 49a2d `[engine]` (model 1 · high): the weekly job, started by hand on the mended code `b186dfb9` on 11 December 2026 (run 48730622116), read when it ends (twelve hours to a day and a half): its survivors should be the recorded list. CI is green on `b186dfb9`. Then the release itself, which waits for "Release 0.10.0".
 
 **For the owner, from step 46b.** `Rscript tests/reference/r/install.R`, run by you, would install dagitty; until then the validation report says of the six graph functions that they are held to their definition by exhaustive search and that dagitty was not run.
 
