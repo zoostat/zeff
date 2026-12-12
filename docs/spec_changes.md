@@ -1807,3 +1807,9 @@ On the owner's word ("Yes, both"), given to the two ratings the review at 0.10.0
 At the owner's word ("record decision 1 option A and decision 2 option A. Don't need to make any changes in "Plans", only applicable to zeff and zemp"), a new entry, #386: a house style for what users read in Zeff and Zemp. At Zeff 0.11.0 a printed result's heading takes a colon after its name and commas between its facts in place of the raised dot, a diagnostic page's title a colon in place of the long dash, and messages and help pages lose their semicolon chains, second colons, sentences over 40 words and four private words. In Zemp Lite and on the website the pill labels, small capitals above headings and coloured side bars go. No figure changes. Plans, checklists and the working records are left as they are. #146 and #221 are amended in those three points of look.
 
 No normative text is changed now: the examples of printed headings in the Language Reference and in section 5 of the Zemp Specification are amended at the step of 0.11.0 that changes the printing.
+
+## 13 December 2026 — zeff_open_decisions.md, #387 new and decided
+
+At the owner's word ("Revisit the Help place and revamp the place design…", then "A with C's column" and "Yes, record it"), a new entry, #387: Zemp Lite's Help place redesigned at Zemp Lite 0.5. A page is one readable column with "On this page" at the right; the front of Help is a search field and plain lists; search opens as results with kinds and a preview. Beside the script, F1 opens a column that follows the cursor, shows an error on the cursor's line first, marks the options of the reader's own call and opens the whole page, which keeps the line it came from. It settles the Home and search left open by #223; the order of a page's parts stays open there. The button that writes a fix rests on #377.
+
+No normative text is changed now: the Zemp Specification's description of Help is amended when Zemp Lite 0.5 is planned.
