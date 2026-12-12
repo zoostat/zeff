@@ -1801,3 +1801,9 @@ The risk register gains its review at 0.10.0: no rating is changed; the likeliho
 ## 12 December 2026 — zeff_risk_register.md, the likelihood of R4 and of R12 raised to Medium
 
 On the owner's word ("Yes, both"), given to the two ratings the review at 0.10.0 put to him: the summary table shows the likelihood of R4 (browser build limits) and that of R12 (the specification grows faster than the code) as Medium where each was Low, and a dated paragraph after the review gives the figures behind each. Neither early warning was seen. No normative text changed.
+
+## 12 December 2026 — zeff_open_decisions.md, #386 new and decided
+
+At the owner's word ("record decision 1 option A and decision 2 option A. Don't need to make any changes in "Plans", only applicable to zeff and zemp"), a new entry, #386: a house style for what users read in Zeff and Zemp. At Zeff 0.11.0 a printed result's heading takes a colon after its name and commas between its facts in place of the raised dot, a diagnostic page's title a colon in place of the long dash, and messages and help pages lose their semicolon chains, second colons, sentences over 40 words and four private words. In Zemp Lite and on the website the pill labels, small capitals above headings and coloured side bars go. No figure changes. Plans, checklists and the working records are left as they are. #146 and #221 are amended in those three points of look.
+
+No normative text is changed now: the examples of printed headings in the Language Reference and in section 5 of the Zemp Specification are amended at the step of 0.11.0 that changes the printing.
