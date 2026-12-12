@@ -1797,3 +1797,7 @@ An error found while coding (release 0.10.0, step 49a2c). The row of `iv.exclusi
 ## 12 December 2026 — zeff_risk_register.md, the review at 0.10.0; zeff_open_decisions.md, the status at the close of release 0.10.0
 
 The risk register gains its review at 0.10.0: no rating is changed; the likelihood of R4 (the engine as a browser loads it grew by 441 kB in one release) and that of R12 (155 entries of the register in sixteen days, and a plan that reaches three major versions beyond the code) are put to the owner, each with a recommendation of Medium. The open-decisions register gains its status at the close: what was built as decided, what was taken as recommended and is his to overturn, and what is open with its release. No normative text changed.
+
+## 12 December 2026 — zeff_risk_register.md, the likelihood of R4 and of R12 raised to Medium
+
+On the owner's word ("Yes, both"), given to the two ratings the review at 0.10.0 put to him: the summary table shows the likelihood of R4 (browser build limits) and that of R12 (the specification grows faster than the code) as Medium where each was Low, and a dated paragraph after the review gives the figures behind each. Neither early warning was seen. No normative text changed.
