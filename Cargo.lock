@@ -2316,7 +2316,7 @@ checksum = "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e"
 
 [[package]]
 name = "xtask"
-version = "0.10.0-dev"
+version = "0.10.0"
 dependencies = [
  "serde_json",
  "zeff-columns",
@@ -2333,7 +2333,7 @@ dependencies = [
 
 [[package]]
 name = "zeff-bench"
-version = "0.10.0-dev"
+version = "0.10.0"
 dependencies = [
  "criterion",
  "zeff-columns",
@@ -2350,7 +2350,7 @@ dependencies = [
 
 [[package]]
 name = "zeff-cli"
-version = "0.10.0-dev"
+version = "0.10.0"
 dependencies = [
  "chrono",
  "ctrlc",
@@ -2369,7 +2369,7 @@ dependencies = [
 
 [[package]]
 name = "zeff-columns"
-version = "0.10.0-dev"
+version = "0.10.0"
 dependencies = [
  "arrow-array",
  "arrow-buffer",
@@ -2383,7 +2383,7 @@ dependencies = [
 
 [[package]]
 name = "zeff-conformance"
-version = "0.10.0-dev"
+version = "0.10.0"
 dependencies = [
  "insta",
  "wasm-bindgen",
@@ -2403,7 +2403,7 @@ dependencies = [
 
 [[package]]
 name = "zeff-core"
-version = "0.10.0-dev"
+version = "0.10.0"
 dependencies = [
  "insta",
  "proptest",
@@ -2419,7 +2419,7 @@ dependencies = [
 
 [[package]]
 name = "zeff-data"
-version = "0.10.0-dev"
+version = "0.10.0"
 dependencies = [
  "encoding_rs",
  "insta",
@@ -2439,7 +2439,7 @@ dependencies = [
 
 [[package]]
 name = "zeff-datasets"
-version = "0.10.0-dev"
+version = "0.10.0"
 dependencies = [
  "insta",
  "zeff-columns",
@@ -2453,18 +2453,18 @@ dependencies = [
 
 [[package]]
 name = "zeff-dates"
-version = "0.10.0-dev"
+version = "0.10.0"
 dependencies = [
  "proptest",
 ]
 
 [[package]]
 name = "zeff-diagnostics"
-version = "0.10.0-dev"
+version = "0.10.0"
 
 [[package]]
 name = "zeff-dist"
-version = "0.10.0-dev"
+version = "0.10.0"
 dependencies = [
  "insta",
  "serde_json",
@@ -2479,7 +2479,7 @@ dependencies = [
 
 [[package]]
 name = "zeff-engine"
-version = "0.10.0-dev"
+version = "0.10.0"
 dependencies = [
  "encoding_rs",
  "insta",
@@ -2515,7 +2515,7 @@ dependencies = [
 
 [[package]]
 name = "zeff-glm"
-version = "0.10.0-dev"
+version = "0.10.0"
 dependencies = [
  "insta",
  "proptest",
@@ -2535,14 +2535,14 @@ dependencies = [
 
 [[package]]
 name = "zeff-hash"
-version = "0.10.0-dev"
+version = "0.10.0"
 dependencies = [
  "blake3",
 ]
 
 [[package]]
 name = "zeff-identify"
-version = "0.10.0-dev"
+version = "0.10.0"
 dependencies = [
  "insta",
  "proptest",
@@ -2563,7 +2563,7 @@ dependencies = [
 
 [[package]]
 name = "zeff-ir"
-version = "0.10.0-dev"
+version = "0.10.0"
 dependencies = [
  "insta",
  "proptest",
@@ -2575,7 +2575,7 @@ dependencies = [
 
 [[package]]
 name = "zeff-kernels"
-version = "0.10.0-dev"
+version = "0.10.0"
 dependencies = [
  "criterion",
  "proptest",
@@ -2586,7 +2586,7 @@ dependencies = [
 
 [[package]]
 name = "zeff-launcher"
-version = "0.10.0-dev"
+version = "0.10.0"
 dependencies = [
  "flate2",
  "fs4",
@@ -2608,7 +2608,7 @@ dependencies = [
 
 [[package]]
 name = "zeff-lsp"
-version = "0.10.0-dev"
+version = "0.10.0"
 dependencies = [
  "insta",
  "serde_json",
@@ -2617,7 +2617,7 @@ dependencies = [
 
 [[package]]
 name = "zeff-measure"
-version = "0.10.0-dev"
+version = "0.10.0"
 dependencies = [
  "insta",
  "proptest",
@@ -2636,7 +2636,7 @@ dependencies = [
 
 [[package]]
 name = "zeff-numeric"
-version = "0.10.0-dev"
+version = "0.10.0"
 dependencies = [
  "libm",
  "proptest",
@@ -2647,7 +2647,7 @@ dependencies = [
 
 [[package]]
 name = "zeff-plot"
-version = "0.10.0-dev"
+version = "0.10.0"
 dependencies = [
  "insta",
  "lopdf",
@@ -2676,7 +2676,7 @@ dependencies = [
 
 [[package]]
 name = "zeff-publish"
-version = "0.10.0-dev"
+version = "0.10.0"
 dependencies = [
  "insta",
  "serde_json",
@@ -2694,14 +2694,14 @@ dependencies = [
 
 [[package]]
 name = "zeff-registry"
-version = "0.10.0-dev"
+version = "0.10.0"
 dependencies = [
  "insta",
 ]
 
 [[package]]
 name = "zeff-regress"
-version = "0.10.0-dev"
+version = "0.10.0"
 dependencies = [
  "insta",
  "proptest",
@@ -2723,7 +2723,7 @@ dependencies = [
 
 [[package]]
 name = "zeff-results"
-version = "0.10.0-dev"
+version = "0.10.0"
 dependencies = [
  "insta",
  "proptest",
@@ -2744,7 +2744,7 @@ dependencies = [
 
 [[package]]
 name = "zeff-stats"
-version = "0.10.0-dev"
+version = "0.10.0"
 dependencies = [
  "insta",
  "proptest",
@@ -2764,7 +2764,7 @@ dependencies = [
 
 [[package]]
 name = "zeff-syntax"
-version = "0.10.0-dev"
+version = "0.10.0"
 dependencies = [
  "insta",
  "proptest",
@@ -2773,7 +2773,7 @@ dependencies = [
 
 [[package]]
 name = "zeff-testkit"
-version = "0.10.0-dev"
+version = "0.10.0"
 dependencies = [
  "serde_json",
  "zeff-core",
@@ -2783,7 +2783,7 @@ dependencies = [
 
 [[package]]
 name = "zeff-text"
-version = "0.10.0-dev"
+version = "0.10.0"
 dependencies = [
  "insta",
  "proptest",
@@ -2799,7 +2799,7 @@ dependencies = [
 
 [[package]]
 name = "zeff-time"
-version = "0.10.0-dev"
+version = "0.10.0"
 dependencies = [
  "insta",
  "proptest",
@@ -2815,11 +2815,11 @@ dependencies = [
 
 [[package]]
 name = "zeff-validation"
-version = "0.10.0-dev"
+version = "0.10.0"
 
 [[package]]
 name = "zeff-web"
-version = "0.10.0-dev"
+version = "0.10.0"
 dependencies = [
  "wasm-bindgen",
  "zeff-columns",
