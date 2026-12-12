@@ -868,3 +868,56 @@ fn the_discrete_families_hold_r_at_large_parameters() {
         "1 (for the Poisson, 0) at every one, where one in three was NA",
     );
 }
+
+/// A probability below the smallest normal number, 2.2e-308, holds fewer digits the smaller
+/// it is, and a quantile asked there has no more than the probability's own digits let the
+/// distribution function tell apart: 5e-320 is 1,012 of the smallest steps a double can
+/// take, and the quantile is right to about eight digits; 1e-310 still holds thirteen
+/// digits, and the quantile all of its own. Seen at step 49a2d of release 0.10.0, when three
+/// mutants of the start of the far-tail search were tried by hand and the quantile at 5e-320
+/// was found to depend on where the search began. R solves on the scale of logarithms and
+/// is right to its last digit there: `qgamma(5e-320, 500)` = 46.786890955090165 and
+/// `qgamma(5e-320, 1000)` = 220.85777770305637 in R 4.6.0, both confirmed by the
+/// series of the function in exact decimal arithmetic at sixty digits
+/// (46.7868909550901670801, 220.857777703056358096). The loss is in the list of known
+/// issues, with the log scale of open decision #173.
+#[test]
+fn a_quantile_at_a_probability_below_the_smallest_normal_number() {
+    use zeff_core::value::Distribution;
+    use zeff_dist::families;
+    let gamma = |shape: f64| Distribution::Family {
+        name: "gamma",
+        params: vec![("shape", shape), ("rate", 1.0)],
+    };
+    let off = |got: f64, r: f64| ((got - r) / r).abs();
+    // Eight digits at 5e-320, and no more: the second bound is the loss itself, and goes
+    // when the tails are computed in logarithms.
+    for (shape, r) in [(500.0, 46.786890955090165), (1000.0, 220.85777770305637)] {
+        let got = families::quantile(&gamma(shape), 5e-320);
+        assert!(
+            off(got, r) < 1e-7,
+            "qgamma(5e-320, {shape}): {got} against {r}"
+        );
+        assert!(
+            off(got, r) > 1e-10,
+            "qgamma(5e-320, {shape}): {got} against {r}"
+        );
+    }
+    // Every digit at 1e-310 and at the smallest normal number.
+    for (p, r, call) in [
+        (1e-310, 49.056_087_432_814_2, "qgamma(1e-310, 500)"),
+        (
+            2.2250738585072014e-308,
+            49.647_851_382_805_66,
+            "qgamma(2.2250738585072014e-308, 500)",
+        ),
+    ] {
+        let got = families::quantile(&gamma(500.0), p);
+        assert!(off(got, r) < 1e-12, "{call}: {got} against {r}");
+    }
+    edge(
+        &["dist.gamma", "quantile of values"],
+        "a probability of 5e-320, below the smallest normal number: the quantile at shapes of 500 and 1,000",
+        "right to about eight digits, where R, on the scale of logarithms, has them all; at 1e-310 every digit",
+    );
+}

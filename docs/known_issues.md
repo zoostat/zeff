@@ -301,8 +301,12 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   nine digits down to −37.8, 5 per cent off at −38.4 and 0 from −38.5 (R on the log scale:
   1.15e-23 at −38.4), and `quantile(1e-300)` is −38.49 where −52.44 is right; an exponential
   cut at 700 mean lifetimes behaves the same beyond 740. Nearer than 37 standard deviations
-  nothing is lost. A log scale for the tails, as R's `log.p`, is open decision #173. (Since 0.3.0 for the
-  distributions; seen in a truncation at 0.8.0.)
+  nothing is lost. A quantile asked at such a probability has the same loss: at 5e-320, which is
+  1,012 of the smallest steps a double can take, `quantile` of the normal, gamma, chi-squared,
+  beta and F distributions differs from R's by one to nine parts in 1e8 (for the gamma, worked
+  exactly, R is right to its last digit), and at 1e-310, which still holds thirteen digits, the
+  two agree to all of them. A log scale for the tails, as R's `log.p`, is open decision #173.
+  (Since 0.3.0 for the distributions; seen in a truncation at 0.8.0 and in a quantile at 0.10.0.)
 - **`dist.truncated` refuses equal bounds.** A count distribution cannot be cut to one number by
   writing it twice, `lower: 2, upper: 2`; `lower: 2, upper: 2.5` does it, since a truncated
   count distribution keeps the whole numbers of its interval. (Since 0.3.0.)

@@ -56,6 +56,10 @@
 # of the separation check is a routine of its own from this release, `simplex`, and its
 # survivors are recorded under that name; those of the search for a far-tail quantile are of
 # the routine as it was mended at step 49a2a.
+# The run on the code so mended (48730622116, 11 December 2026) left four more, read at step
+# 49a2d: two of the start of that search, which costs steps and moves no digit a test could
+# hold, and two loops that never end, which older tests caught by failing before the tests of
+# step 49a2b met the loop.
 kernel/zeff-kernels/src/demean.rs	delete ! in without_singletons	2	hang
 kernel/zeff-kernels/src/demean.rs	replace && with || in demean	1	earlier
 kernel/zeff-kernels/src/demean.rs	replace < with <= in demean	4	earlier
@@ -155,7 +159,7 @@ kernel/zeff-numeric/src/special.rs	replace + with * in newton_with_bracket	1	ear
 kernel/zeff-numeric/src/special.rs	replace + with - in incomplete_beta_inverse	2	earlier
 kernel/zeff-numeric/src/special.rs	replace + with - in incomplete_beta_inverse	2	margin
 kernel/zeff-numeric/src/special.rs	replace + with - in incomplete_gamma	1	edge
-kernel/zeff-numeric/src/special.rs	replace + with - in incomplete_gamma_inverse	1	margin
+kernel/zeff-numeric/src/special.rs	replace + with - in incomplete_gamma_inverse	2	margin
 kernel/zeff-numeric/src/special.rs	replace + with - in lower_tail_root_in_logs	1	margin
 kernel/zeff-numeric/src/special.rs	replace + with - in newton_with_bracket	2	earlier
 kernel/zeff-numeric/src/special.rs	replace + with - in normal_quantile	1	hang
@@ -167,6 +171,7 @@ kernel/zeff-numeric/src/special.rs	replace / with % in incomplete_beta_inverse	1
 kernel/zeff-numeric/src/special.rs	replace / with % in incomplete_gamma_inverse	1	margin
 kernel/zeff-numeric/src/special.rs	replace / with % in normal_quantile	1	hang
 kernel/zeff-numeric/src/special.rs	replace / with * in incomplete_beta_inverse	1	margin
+kernel/zeff-numeric/src/special.rs	replace / with * in incomplete_gamma_inverse	1	margin
 kernel/zeff-numeric/src/special.rs	replace / with * in normal_quantile	1	hang
 kernel/zeff-numeric/src/special.rs	replace / with * in stirling_remainder	1	hang
 kernel/zeff-numeric/src/special.rs	replace < with <= in beta_fraction	6	earlier
@@ -343,6 +348,7 @@ packages/tier1/plot/src/layered.rs	replace + with - in layers	1	margin
 packages/tier1/plot/src/layered.rs	replace + with - in simplex	2	margin
 packages/tier1/plot/src/layered.rs	replace += with *= in layers	2	margin
 packages/tier1/plot/src/layered.rs	replace += with *= in shaken	1	margin
+packages/tier1/plot/src/layered.rs	replace += with *= in simplex	1	hang
 packages/tier1/plot/src/layered.rs	replace += with *= in simplex	1	margin
 packages/tier1/plot/src/layered.rs	replace += with -= in layers	1	margin
 packages/tier1/plot/src/layered.rs	replace += with -= in shaken	1	margin
@@ -488,6 +494,7 @@ packages/tier1/stats/src/density.rs	replace - with + in quantile	1	earlier
 packages/tier1/stats/src/density.rs	replace - with + in silverman	2	earlier
 packages/tier1/stats/src/density.rs	replace - with / in quantile	1	earlier
 packages/tier1/stats/src/fisher_test.rs	replace * with + in crossing	1	earlier
+packages/tier1/stats/src/fisher_test.rs	replace *= with += in crossing	1	hang
 packages/tier1/stats/src/fisher_test.rs	replace *= with /= in crossing	1	hang
 packages/tier1/stats/src/fisher_test.rs	replace + with * in exact_p_limited::Walk<'_>::fill	1	hang
 packages/tier1/stats/src/fisher_test.rs	replace += with *= in Conditional::probabilities	1	hang
