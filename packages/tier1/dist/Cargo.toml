@@ -20,4 +20,4 @@ zeff-registry.workspace = true
 zeff-testkit.workspace = true
 zeff-validation.workspace = true
 insta = "=1.49.0"
-serde_json = "=1.0.154"
+serde_json = "=1.0.157"

@@ -10,7 +10,7 @@ publish = false
 workspace = true
 
 [dependencies]
-serde_json = "=1.0.154"
+serde_json = "=1.0.157"
 zeff-columns.workspace = true
 zeff-conformance.workspace = true
 zeff-data.workspace = true
