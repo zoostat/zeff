@@ -290,11 +290,11 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cargo/bin/wasm-bindgen
-          key: wasm-bindgen-0.2.129-${{ runner.os }}
+          key: wasm-bindgen-0.2.130-${{ runner.os }}
 
       - name: Install the WebAssembly binding tool at the pinned version
         if: steps.tool.outputs.cache-hit != 'true'
-        run: cargo install wasm-bindgen-cli --version '=0.2.129' --locked
+        run: cargo install wasm-bindgen-cli --version '=0.2.130' --locked
 
       - name: Build for WebAssembly with SIMD128
         env:
