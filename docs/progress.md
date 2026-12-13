@@ -99,3 +99,14 @@ The rest of the repository is in the new layout: the conformance suite's regress
 **For the owner.** Nothing must be decided.
 
 **Next.** Step 6, `[engine]` (model 2 · high): indentation as one types, in the language server, for Zemp Lite's editor (#376, rule 10).
+
+## 13 December 2026, step 6: indentation as one types
+
+The language server indents a line as it is typed (#376, rule 10): after Enter, one level deeper than its statement after an opening bracket, a comma, an operator or `=`; a closing bracket typed at the start of a line goes back to the line that opened it; a dot typed there puts the line under the chain, which is the owner's `.add(` under `import(`. Nothing else in the script is changed. Zemp Lite carries this server, so its editor has only to ask, in its next release. One point the rule leaves open, J, is taken as recommended: after a pipeline or a broken formula ends, the next line starts where its block's statements start, not under the line above.
+
+**Green.** The routine; the property at 200 times its usual count; every script of the repository and every help example typed without its indentation comes back as `zeff fmt` writes it (6,701 lines); three minutes of the language server's fuzz target.
+
+**For the owner.** Nothing must be decided. Point J of #376 is his to overturn.
+
+**Next.** Step 7, `[engine]` (model 1 · high): the headings of printed results (#386, point 1).
+

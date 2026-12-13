@@ -15,8 +15,8 @@ use zeff_engine::fs::FileSystem;
 use zeff_engine::language::{
     Completion, CompletionKind, Documents, Finding, HoverKind, Level, NotFormatted, Position,
     Range, Section, SignatureHelp, Snippet, StatementRange, completions, diagnostics,
-    folding_ranges, formatting, hover, offset, sections, signature_help, snippets_at,
-    statement_range, statement_ranges,
+    folding_ranges, formatting, hover, offset, on_type_formatting, sections, signature_help,
+    snippets_at, statement_range, statement_ranges,
 };
 
 /// The errors of JSON-RPC and of the protocol that this server gives.
@@ -368,7 +368,6 @@ impl Server {
         answer
     }
 
-    /// A request, answered.
     /// A request, answered: its answer, and with it what the editor's log is told where the
     /// answer cannot say why it is empty.
     fn request(
@@ -419,6 +418,13 @@ impl Server {
                             // the one style of the language.
                             "documentFormattingProvider": true,
                             "documentRangeFormattingProvider": true,
+                            // The indentation of a line as it is typed (open decision #376,
+                            // rule 10): after Enter, and after a closing bracket or a dot
+                            // typed at the start of a line. Nothing else is changed.
+                            "documentOnTypeFormattingProvider": {
+                                "firstTriggerCharacter": "\n",
+                                "moreTriggerCharacter": zeff_engine::language::indent::TYPED,
+                            },
                             // Chains, blocks, functions and sections fold.
                             "foldingRangeProvider": true,
                             // The outline of a document: its sections, each begun by a
@@ -534,6 +540,41 @@ impl Server {
                 }));
                 match result {
                     Ok(result) => response(id, result),
+                    Err(_) => error(
+                        id,
+                        code::INTERNAL_ERROR,
+                        "internal error: this is a bug in Zeff, not in your script (Z9001)",
+                    ),
+                }
+            }
+            (State::Running, "textDocument/onTypeFormatting") => {
+                let uri = params
+                    .get("textDocument")
+                    .and_then(|d| d.get("uri"))
+                    .and_then(Value::as_str);
+                let place = params.get("position").and_then(sent_position);
+                let typed = params.get("ch").and_then(Value::as_str);
+                let (Some(uri), Some(at), Some(typed)) = (uri, place, typed) else {
+                    return vec![error(
+                        id,
+                        code::INVALID_PARAMS,
+                        &format!("`{method}` names a document, a place in it and what was typed"),
+                    )];
+                };
+                let path = path_of(uri);
+                let documents = &self.documents;
+                // The editor's `options` (the width of a tab, spaces or tabs) are passed over:
+                // the language has one style, four spaces a level (section 3.5).
+                match catch_unwind(AssertUnwindSafe(|| {
+                    on_type_formatting(fs, documents, &path, at, typed)
+                })) {
+                    Ok(edits) => {
+                        let edits: Vec<Value> = edits
+                            .iter()
+                            .map(|edit| json!({ "range": range(edit.range), "newText": edit.text }))
+                            .collect();
+                        response(id, Value::Array(edits))
+                    }
                     Err(_) => error(
                         id,
                         code::INTERNAL_ERROR,

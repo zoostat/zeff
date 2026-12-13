@@ -1858,3 +1858,7 @@ Two blocks were given a line break by hand before they were formatted, which the
 At the owner's word ("default data view freezes column 1. User can set choose columns to freeze. plan", then "Yes, as recommended"), a new entry, #390: in Zemp Lite's Data grid the row numbers and the first column stay frozen by default, a panel frame's unit and time columns in its place; the user freezes or unfreezes any column from its head's right-click menu, a pin in **Columns ▾** or ⌘K. Frozen columns gather at the left in the frame's order, take at most half the grid's width, and are view state kept for each frame and project, never written to the script. At Zemp Lite 0.4, a step after step 10. It amends #75.
 
 No normative text is changed now: the Data viewer's "frozen first column" in section 5 of the Zemp Specification is amended at the step that builds it.
+
+## 13 December 2026 — zeff_open_decisions.md, #376: point J
+
+At step 6 of release 0.11.0, where the language server indents as one types (rule 10 of #376). A point the rule does not settle, J, is added to the entry with a clause in its summary row, taken on the recommendation under the owner's standing instruction and his to overturn: after a statement written over several lines ends, a new line starts where the statements of its block start, not under the line above; a dot typed at its start puts it under the chain. No normative text is changed: section 12 of the Engine and Project Specification says only that each line is indented as it is typed.

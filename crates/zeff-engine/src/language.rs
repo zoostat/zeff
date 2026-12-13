@@ -20,12 +20,14 @@ pub(crate) mod call;
 pub mod complete;
 pub mod formatting;
 pub mod hover;
+pub mod indent;
 pub mod outline;
 pub mod signature;
 
 pub use complete::{Completion, CompletionKind, Completions, VariableFacts, completions};
 pub use formatting::{NotFormatted, TextEdit, applied, formatting};
 pub use hover::{BindingFacts, Hover, HoverKind, hover};
+pub use indent::{indent_as_typed, on_type_formatting};
 pub use outline::{
     Fold, Section, Snippet, StatementKind, StatementRange, folding_ranges, sections, snippets_at,
     statement_range, statement_ranges,

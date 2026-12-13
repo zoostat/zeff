@@ -158,6 +158,10 @@ fn initialize_says_what_the_server_does() {
                     "hoverProvider": true,
                     "documentFormattingProvider": true,
                     "documentRangeFormattingProvider": true,
+                    "documentOnTypeFormattingProvider": {
+                        "firstTriggerCharacter": "\n",
+                        "moreTriggerCharacter": [")", "]", "}", "."],
+                    },
                     "foldingRangeProvider": true,
                     "documentSymbolProvider": true,
                     "experimental": {"zeffStatementRange": true, "zeffExplain": true},

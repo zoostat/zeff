@@ -35,6 +35,15 @@ expression: editor.told
         ]
       },
       "documentFormattingProvider": true,
+      "documentOnTypeFormattingProvider": {
+        "firstTriggerCharacter": "\n",
+        "moreTriggerCharacter": [
+          ")",
+          "]",
+          "}",
+          "."
+        ]
+      },
       "documentRangeFormattingProvider": true,
       "documentSymbolProvider": true,
       "experimental": {

@@ -1,0 +1,52 @@
+---
+source: crates/zeff-lsp/tests/typing.rs
+expression: "format!(\"{}\\n\\n----- the script as typed and indented -----\\n{trimmed}\",\nlog.join(\"\\n\"))"
+---
+line  2, after `.`  : 4 spaces
+line  3, after Enter: 8 spaces
+line  4, after Enter: 8 spaces
+line  5, after Enter: 8 spaces
+line  5, after `)`  : 4 spaces
+line  6, after `.`  : 4 spaces
+line  9, after Enter: 4 spaces
+line 10, after Enter: 8 spaces
+line 11, after Enter: 4 spaces
+line 12, after Enter: 4 spaces
+line 12, after `)`  : 0 spaces
+line 15, after Enter: 4 spaces
+line 16, after Enter: 4 spaces
+line 16, after `.`  : 8 spaces
+line 17, after Enter: 4 spaces
+line 17, after `.`  : 8 spaces
+line 18, after Enter: 4 spaces
+line 18, after `}`  : 0 spaces
+line 21, after Enter: 4 spaces
+line 22, after Enter: 4 spaces
+line 23, after Enter: 4 spaces
+line 23, after `}`  : 0 spaces
+
+----- the script as typed and indented -----
+let tz = import("data/tazaa_survey.csv")
+    .add(
+        income_k = income / 1000,
+        young = age < 30,
+    )
+    .where(income_k > 0)
+
+let m = tz.reg(
+    income_k ~ age + education + region + tenure + hours_worked + union_member + sector_code +
+        firm_size + manager_rating,
+    se: robust,
+)
+
+fn share(d: Frame) -> Float {
+    d
+        .where(young)
+        .n_rows() / d.n_rows()
+}
+
+let band = tz.add(group = case {
+    income_k > 50 => "high",
+    _             => "low",
+})
+print([share(tz), m.r2()])

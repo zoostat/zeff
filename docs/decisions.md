@@ -10009,3 +10009,16 @@ fn f() -> Int {
 **The check.** Three tests hold everything formatted, and the routine and GitHub run them with every test: the scripts of the repository (the test of step 4, with the regressions added); every code block of the specification that parses, but the example before `zeff fmt` of section 3.5 (a block that the next block shows formatted); and every example of the help. The routine's part that runs `zeff fmt --check` on each sample project stays, so that the command itself is tried.
 
 **Reason.** Release 0.11.0, step 5; open decision #376; Language Reference, section 3.5; Engine and Project Specification, section 9.1.
+
+## 13 December 2026: release 0.11.0, step 6, indentation as one types
+
+**Where it lives.** The rule is an engine service beside formatting (`language/indent.rs`), a plain function of the text that the language server serves as the protocol's `textDocument/onTypeFormatting`. Zemp Lite carries the engine's language server in its worker, so its editor needs only to ask: no second copy of the rule in the app. The answer is at most one change, the spaces a line begins with; nothing else in the script is touched, as #376 asks ("automatic indentation, not entire formatting").
+
+**When it is asked.** After Enter, and after `)`, `]`, `}` and `.` typed as the first thing on a line. The rule speaks of Enter and of a closing bracket; the dot is added because a line begun with a dot cannot be known when Enter is pressed, only when the dot is typed, and that is the owner's case of #376. A dot that begins `..` or a number is not one.
+
+**How "its statement" is found.** From the lexer's tokens, so that brackets, commas and operators inside strings and comments count for nothing, and from its own rule for the line breaks that end a statement (section 3.1). The levels are measured from the line that holds the opening bracket, four spaces each, never from the bracket's column, as rule 4 has it. The editor's settings (tab width, tabs or spaces) are passed over: the language has one style. A tab already at the start of a line counts to the next level, and is replaced by spaces when the line is indented. Point J of #376 is the one reading of the rule taken on the recommendation.
+
+**The tests.** One test for each case of the rule (in the engine); a property that any text, at any place, after any character, gets either no change or one that replaces the spaces its line begins with and is content when asked again; and a round trip: every script of the repository and every example of the help that parses, formatted, then typed character by character with no indentation, must come back as `zeff fmt` writes it (6,701 lines, 1,269 of them indented). Only lines that hold nothing but a comment are not judged, since where a comment goes inside a statement is known only once the line after it is typed. In the language server, a script typed into the server a character at a time, kept as a snapshot of every change it asked for, and formatted already when typed. The fuzz target of the language server knows the new request (its dictionary and its first inputs).
+
+**Reason.** Release 0.11.0, step 6; open decision #376, rule 10; Engine and Project Specification, section 12.
+
