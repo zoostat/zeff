@@ -97,7 +97,13 @@ summary · frame
 warning[W0201]: 22 rows with NA in dev were skipped (line 5)
 
 // The three other kinds, side by side.
-> wages.add(response = g.residuals(type: response), pearson = g.residuals(type: pearson), working = g.residuals(type: working)).summary([response, pearson, working])
+> wages
+>     .add(
+>         response = g.residuals(type: response),
+>         pearson = g.residuals(type: pearson),
+>         working = g.residuals(type: working),
+>     )
+>     .summary([response, pearson, working])
 summary · frame
 
   variable        N   missing    mean      sd      min     max

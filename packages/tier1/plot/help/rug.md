@@ -101,7 +101,10 @@ points, hline, vline, plot
 ## Examples
 // Every hourly wage of one year as a tick, under its density.
 > let w = dataset(wages).where(year == 2019)
-> w.plot(x: wage).density().rug(alpha: 0.2)
+> w
+>     .plot(x: wage)
+>     .density()
+>     .rug(alpha: 0.2)
 plot · w · wage
 
   axis   title         scale    limits                     breaks
@@ -122,10 +125,13 @@ plot · w · wage
 
   layer   mark   data   marks   settings
       1   rug    w      1,492   sides x, alpha 0.2
-note: 26 rows with NA in wage dropped (line 3)
+note: 26 rows with NA in wage dropped (line 6)
 
 // Both margins of a scatter: the two distributions that the cloud of points hides.
-> w.plot(x: educ, y: wage).points(alpha: 0.3).rug(sides: both, alpha: 0.2)
+> w
+>     .plot(x: educ, y: wage)
+>     .points(alpha: 0.3)
+>     .rug(sides: both, alpha: 0.2)
 plot · w · wage against educ
 
   axis   title                scale    limits              breaks
@@ -135,10 +141,13 @@ plot · w · wage against educ
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 0.3
       2   rug      w      1,492   sides both, alpha 0.2
-note: 26 rows with NA in wage dropped (line 4)
+note: 26 rows with NA in wage dropped (line 7)
 
 // The left margin alone, each tick in the colour of its category.
-> w.plot(x: educ, y: wage).points().rug(sides: y, color: union)
+> w
+>     .plot(x: educ, y: wage)
+>     .points()
+>     .rug(sides: y, color: union)
 plot · w · wage against educ
 
   axis   title                scale    limits              breaks
@@ -151,10 +160,13 @@ plot · w · wage against educ
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 1
       2   rug      w      1,492   color by union, sides y, alpha 1
-note: 26 rows with NA in wage dropped (line 5)
+note: 26 rows with NA in wage dropped (line 11)
 
 // The default of `sides:` written out, in one colour.
-> w.plot(x: educ, y: wage).points().rug(sides: x, color: "firebrick")
+> w
+>     .plot(x: educ, y: wage)
+>     .points()
+>     .rug(sides: x, color: "firebrick")
 plot · w · wage against educ
 
   axis   title                scale    limits              breaks
@@ -164,12 +176,15 @@ plot · w · wage against educ
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 1
       2   rug      w      1,518   color firebrick, sides x, alpha 1
-note: 26 rows with NA in wage dropped (line 6)
+note: 26 rows with NA in wage dropped (line 15)
 
 // A frame and variables for the layer alone: the ticks of the highest wages.
 > let top = w.where(wage > 80)
-> w.plot(x: educ, y: wage).points(alpha: 0.2).rug(data: top, x: educ, y: wage, sides: both)
-note: 26 rows dropped where `wage > 80` was NA; `w.where(is_missing(wage))` lists them (line 7)
+> w
+>     .plot(x: educ, y: wage)
+>     .points(alpha: 0.2)
+>     .rug(data: top, x: educ, y: wage, sides: both)
+note: 26 rows dropped where `wage > 80` was NA; `w.where(is_missing(wage))` lists them (line 19)
 plot · w · wage against educ
 
   axis   title                scale    limits              breaks
@@ -179,4 +194,4 @@ plot · w · wage against educ
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 0.2
       2   rug      top       10   x educ, y wage, sides both, alpha 1
-note: 26 rows with NA in wage dropped (line 8)
+note: 26 rows with NA in wage dropped (line 20)

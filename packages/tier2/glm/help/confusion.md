@@ -134,7 +134,10 @@ positive predictive value 0.4076 · negative predictive value 0.7835
 0.681142
 
 // On rows the fit did not see: fitted to the years up to 2017, the later years classified.
-> wages.where(year <= 2017).glm(union ~ educ + exper + exper^2 + female + industry, family: binomial).confusion(newdata: wages.where(year > 2017), cutoff: 0.3)
+> wages
+>     .where(year <= 2017)
+>     .glm(union ~ educ + exper + exper^2 + female + industry, family: binomial)
+>     .confusion(newdata: wages.where(year > 2017), cutoff: 0.3)
 confusion · union ~ educ + exper + exper^2 + female + industry · cutoff 0.3
 N = 4,995: 1,562 with `union` 1 and 3,433 with 0 among the rows of `newdata` (5 left out for NA in a variable of the model)
 a row is predicted 1 when its fitted probability is at least 0.3

@@ -91,7 +91,10 @@ note: 18 of 18,412 rows sampled with seed 7 (line 3)
 
 // With replacement a row may come more than once: a bootstrap sample of the 400 firms, and how many different firms are in it.
 > let firms = dataset(firms)
-> firms.sample(n: 400, with_replacement: true, seed: 1).distinct(firm).n_rows()
+> firms
+>     .sample(n: 400, with_replacement: true, seed: 1)
+>     .distinct(firm)
+>     .n_rows()
 255
 note: 400 of 400 rows sampled with replacement with seed 1 (line 5)
 note: 145 rows dropped as repeats of firm; 255 rows distinct (line 5)
@@ -105,4 +108,4 @@ frame · 3 rows × 4 variables
   1    228   Services       5   1954-04-14
   2    283   Education     36   2006-09-13
   3    351   Health        15   1961-01-13
-note: 3 of 400 rows sampled with seed 2026 (line 7)
+note: 3 of 400 rows sampled with seed 2026 (line 10)

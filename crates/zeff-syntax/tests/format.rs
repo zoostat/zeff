@@ -674,7 +674,14 @@ fn a_script_that_does_not_parse_is_left_alone() {
 }
 
 /// The scripts of the repository: the sample script of the specification, the scripts and
-/// the functions of the sample projects, and the functions of the packages written in Zeff.
+/// the functions of the sample projects, the functions of the packages written in Zeff, and
+/// the regressions of the conformance suite (from release 0.11.0, step 5).
+///
+/// Two kinds of script are left as they were written, on purpose. The regression
+/// `chain_from_the_lone_dot.zeff` is a text the formatter once could not format, and the
+/// suite gives it to the formatter as it is. The scripts under
+/// `editors/tree-sitter-zeff/test/highlight/` are the highlighter's tests: each line of marks
+/// points at columns of the line above it, which a new layout would move.
 fn scripts() -> Vec<(String, String)> {
     let mut found = Vec::new();
     let mut add = |path: PathBuf| {
@@ -703,6 +710,7 @@ fn scripts() -> Vec<(String, String)> {
             }
         }
     }
+    folders.push(root().join("crates/zeff-conformance/regressions"));
     folders.sort();
     for folder in folders {
         let Ok(entries) = std::fs::read_dir(&folder) else {
@@ -712,6 +720,7 @@ fn scripts() -> Vec<(String, String)> {
             .flatten()
             .map(|entry| entry.path())
             .filter(|path| path.extension().is_some_and(|e| e == "zeff"))
+            .filter(|path| !path.ends_with("chain_from_the_lone_dot.zeff"))
             .collect();
         files.sort();
         for file in files {
@@ -724,7 +733,7 @@ fn scripts() -> Vec<(String, String)> {
 #[test]
 fn every_script_of_the_repository_is_formatted_and_stays_so() {
     let all = scripts();
-    assert!(all.len() >= 24, "{} scripts found", all.len());
+    assert!(all.len() >= 38, "{} scripts found", all.len());
     for (name, text) in &all {
         let written = match format(name, text) {
             Ok(written) => written,
@@ -749,6 +758,69 @@ fn every_script_of_the_repository_is_formatted_and_stays_so() {
             );
         }
     }
+}
+
+/// The code blocks of the two volumes of the specification: each block with its first line,
+/// counted from 1, and its code without the indent of its fence.
+fn spec_blocks() -> Vec<(String, usize, String)> {
+    let mut found = Vec::new();
+    for volume in [
+        "docs/spec/zeff_language_reference.md",
+        "docs/spec/zeff_engine_specification.md",
+    ] {
+        let text = std::fs::read_to_string(root().join(volume)).unwrap();
+        let lines: Vec<&str> = text.lines().collect();
+        let mut at = 0;
+        while at < lines.len() {
+            let fence = lines[at].trim_start();
+            if !fence.starts_with("```") {
+                at += 1;
+                continue;
+            }
+            let indent = lines[at].len() - fence.len();
+            let start = at + 1;
+            let mut end = start;
+            while end < lines.len() && !lines[end].trim_start().starts_with("```") {
+                end += 1;
+            }
+            let code: String = lines[start..end]
+                .iter()
+                .map(|line| format!("{}\n", line.get(indent..).unwrap_or("")))
+                .collect();
+            found.push((volume.to_string(), start + 1, code));
+            at = end + 1;
+        }
+    }
+    found
+}
+
+/// Every code block of the specification that is Zeff is written as the formatter writes it
+/// (open decision #376: every script of the repository formatted with the ten rules; release
+/// 0.11.0, step 5). A block that does not parse is a piece of a script, a grammar or a printed
+/// result, and is left out. So is a block that the block after it shows formatted: that pair
+/// is an example of the formatter, before and after, and the first is typed as it is.
+#[test]
+fn every_script_of_the_specification_is_formatted() {
+    let blocks = spec_blocks();
+    let (mut zeff, mut before) = (0, 0);
+    for (at, (volume, line, code)) in blocks.iter().enumerate() {
+        let Ok(written) = format("main.zeff", code) else {
+            continue;
+        };
+        zeff += 1;
+        let next = blocks.get(at + 1).map(|(_, _, next)| next);
+        if written != *code && next == Some(&written) {
+            before += 1;
+            continue;
+        }
+        assert!(
+            written == *code,
+            "{volume}, the block at line {line}, is not formatted; what the formatter writes:\n{written}"
+        );
+    }
+    assert!(zeff >= 20, "{zeff} blocks of Zeff found");
+    // The one example of section 3.5.
+    assert_eq!(before, 1);
 }
 
 /// Every script of the repository typed with other line breaks inside its statements:

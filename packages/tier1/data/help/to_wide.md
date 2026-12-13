@@ -59,7 +59,9 @@ to_long, merge, aggregate
 
 ## Examples
 // One row for each worker, one column for each year; a year a worker has no row for is `NA`.
-> let w = dataset(wages).where((worker == 1 || worker == 15 || worker == 17) && year >= 2019).select([worker, year, wage, educ])
+> let w = dataset(wages)
+>     .where((worker == 1 || worker == 15 || worker == 17) && year >= 2019)
+>     .select([worker, year, wage, educ])
 > w.to_wide(values_from: wage, id: worker, names_from: year)
 frame · 3 rows × 4 variables
 
@@ -67,8 +69,8 @@ frame · 3 rows × 4 variables
   1        1       26.39       33.07       26.65
   2       15       20.14       26.73       28.21
   3       17       49.23       20.96          NA
-note: to_wide: 3 columns of `wage` by `year`, 3 rows of `worker`; `educ` left out: name it in `id:` to keep it (line 2)
-note: the panel declaration `worker × year` dropped: `to_wide` reshaped the rows (line 2)
+note: to_wide: 3 columns of `wage` by `year`, 3 rows of `worker`; `educ` left out: name it in `id:` to keep it (line 4)
+note: the panel declaration `worker × year` dropped: `to_wide` reshaped the rows (line 4)
 
 // A variable that is neither an id, the names nor the values is left out, and the note says so; named in `id:` it is kept.
 > w.to_wide(values_from: wage, id: [worker, educ], names_from: year)
@@ -78,5 +80,5 @@ frame · 3 rows × 5 variables
   1        1     17       26.39       33.07       26.65
   2       15     17       20.14       26.73       28.21
   3       17     16       49.23       20.96          NA
-note: to_wide: 3 columns of `wage` by `year`, 3 rows of `worker, educ` (line 3)
-note: the panel declaration `worker × year` dropped: `to_wide` reshaped the rows (line 3)
+note: to_wide: 3 columns of `wage` by `year`, 3 rows of `worker, educ` (line 5)
+note: the panel declaration `worker × year` dropped: `to_wide` reshaped the rows (line 5)

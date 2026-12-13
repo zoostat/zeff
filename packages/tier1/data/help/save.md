@@ -92,5 +92,8 @@ note: saved output/firms_codes.csv · 400 rows × 4 variables (line 5)
 note: saved output/sleep_v.csv · 20 rows × 3 variables (line 6)
 
 // Some rows and some variables of the shipped wages.
-> dataset(wages).where(year == 2019).select([worker, year, wage]).save("wages_2019.csv")
+> dataset(wages)
+>     .where(year == 2019)
+>     .select([worker, year, wage])
+>     .save("wages_2019.csv")
 note: saved output/wages_2019.csv · 1,518 rows × 3 variables (line 7)

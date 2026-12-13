@@ -74,7 +74,11 @@ duplicates · worker
 
 // The table as data: how many firms have more than one row, and the three with the most.
 > wages.duplicates(firm).n_rows()
-> wages.duplicates(firm).to(Frame).sort(copies, desc: true).head(3)
+> wages
+>     .duplicates(firm)
+>     .to(Frame)
+>     .sort(copies, desc: true)
+>     .head(3)
 397
 frame · 3 rows × 2 variables
 

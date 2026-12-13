@@ -18,7 +18,9 @@ which is the order tables and plots then use.
 
 ## Example
 > let staff = import("zeff:staff.csv").select([employee, region, offer, training])
-> let s = staff.label(offer, [0 => "no", 1 => "yes"]).recode(region, ["North" => "N and E", "East" => "N and E"])
+> let s = staff
+>     .label(offer, [0 => "no", 1 => "yes"])
+>     .recode(region, ["North" => "N and E", "East" => "N and E"])
 > s.tabulate([region, offer])
 note: zeff:staff.csv read as CSV: 2,400 rows × 9 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
 note: `region` recoded: 1,212 rows changed (line 2)

@@ -28,36 +28,47 @@
 /// related: To leave the extreme rows out instead, keep the others with `where`.
 /// see also: clamp, quantile, bin
 /// example: The wages of one year with the lowest and the highest five per cent pulled in: the smallest and largest values before and after.
-/// > let w = dataset(wages).where(year == 2019).select([worker, year, wage]).add(capped = winsorize(wage, at: 0.05))
-/// > w.aggregate(lowest = min(wage), highest = max(wage), low_capped = min(capped), high_capped = max(capped))
+/// > let w = dataset(wages)
+/// >     .where(year == 2019)
+/// >     .select([worker, year, wage])
+/// >     .add(capped = winsorize(wage, at: 0.05))
+/// > w.aggregate(
+/// >     lowest = min(wage),
+/// >     highest = max(wage),
+/// >     low_capped = min(capped),
+/// >     high_capped = max(capped),
+/// > )
 /// warning[W0201]: 26 rows with NA in wage were skipped (line 1)
 /// frame · 1 row × 4 variables
 ///
 ///       lowest   highest   low_capped   high_capped
 ///   1     5.42    104.59       13.084       59.3785
-/// warning[W0201]: 26 rows with NA in wage were skipped (line 2)
-/// warning[W0201]: 26 rows with NA in capped were skipped (line 2)
-/// note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 2)
+/// warning[W0201]: 26 rows with NA in wage were skipped (line 5)
+/// warning[W0201]: 26 rows with NA in capped were skipped (line 5)
+/// note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 5)
 /// example: One per cent at each end unless told.
 /// > w.add(c1 = winsorize(wage)).aggregate(lowest = min(c1), highest = max(c1))
 /// frame · 1 row × 2 variables
 ///
 ///       lowest   highest
 ///   1   9.1646   75.1261
-/// warning[W0201]: 26 rows with NA in wage were skipped (line 3)
-/// warning[W0201]: 26 rows with NA in c1 were skipped (line 3)
-/// note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 3)
+/// warning[W0201]: 26 rows with NA in wage were skipped (line 11)
+/// warning[W0201]: 26 rows with NA in c1 were skipped (line 11)
+/// note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 11)
 /// example: Within each group with `by:`: the cut points of each year.
-/// > dataset(wages).add(capped = winsorize(wage, at: 0.05), by: year).aggregate(highest = max(capped), by: year).head(3)
+/// > dataset(wages)
+/// >     .add(capped = winsorize(wage, at: 0.05), by: year)
+/// >     .aggregate(highest = max(capped), by: year)
+/// >     .head(3)
 /// frame · 3 rows × 2 variables
 ///
 ///       year   highest
 ///   1   2010     43.14
 ///   2   2011    47.352
 ///   3   2012   47.5785
-/// warning[W0201]: 211 rows with NA in wage were skipped (line 4)
-/// warning[W0201]: 211 rows with NA in capped were skipped (line 4)
-/// note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 4)
+/// warning[W0201]: 211 rows with NA in wage were skipped (line 12)
+/// warning[W0201]: 211 rows with NA in capped were skipped (line 12)
+/// note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 12)
 fn winsorize(x: Column<Float>, at: Float = 0.01) -> Column<Float> {
     if at < 0 || at > 0.5 {
         error(

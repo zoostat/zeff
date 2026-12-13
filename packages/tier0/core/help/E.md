@@ -34,7 +34,7 @@ PI, exp
 2.71828
 
 // Its square.
-> E ^ 2
+> E^2
 7.38906
 
 // Its natural logarithm is one.

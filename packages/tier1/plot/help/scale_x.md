@@ -97,7 +97,10 @@ In ggplot2 this is `scale_x_date()` with `date_labels`.
 ## A common mistake
 Putting a variable with a zero on a log scale. Zero has no logarithm and so no place on the axis:
 
-> frame(dose = [0, 1, 10, 100], response = [1, 2, 3, 4]).plot(x: dose, y: response).points().scale_x(log)
+> frame(dose = [0, 1, 10, 100], response = [1, 2, 3, 4])
+>     .plot(x: dose, y: response)
+>     .points()
+>     .scale_x(log)
 error[Z0401]: `dose` has 1 value at or below 0, which has no place on a log scale: row 1 of the frame
   = help: keep the rows with a value above 0, as in `where(dose > 0)`; a square-root scale, `sqrt`, holds 0
 
@@ -127,7 +130,10 @@ scale_y, plot, points, where, date, format
 ## Examples
 // Hours against the hourly wage, the wage on a log scale: equal distances are equal ratios.
 > let w = dataset(wages).where(year == 2019)
-> w.plot(x: wage, y: hours).points(alpha: 0.3).scale_x(log)
+> w
+>     .plot(x: wage, y: hours)
+>     .points(alpha: 0.3)
+>     .scale_x(log)
 plot · w · hours against wage
 
   axis   title          scale    limits               breaks
@@ -139,7 +145,10 @@ plot · w · hours against wage
 note: 29 rows with NA in wage or hours dropped (line 2)
 
 // The kind written by its name: a square-root scale.
-> w.plot(x: wage, y: hours).points(alpha: 0.3).scale_x(type: sqrt)
+> w
+>     .plot(x: wage, y: hours)
+>     .points(alpha: 0.3)
+>     .scale_x(type: sqrt)
 plot · w · hours against wage
 
   axis   title          scale    limits               breaks
@@ -148,10 +157,13 @@ plot · w · hours against wage
 
   layer   mark     data   marks   settings
       1   points   w      1,489   size 4.5, alpha 0.3
-note: 29 rows with NA in wage or hours dropped (line 3)
+note: 29 rows with NA in wage or hours dropped (line 6)
 
 // The axis from zero; `NA` leaves the other end to the values.
-> w.plot(x: wage, y: hours).points(alpha: 0.3).scale_x(limits: [0, NA])
+> w
+>     .plot(x: wage, y: hours)
+>     .points(alpha: 0.3)
+>     .scale_x(limits: [0, NA])
 plot · w · hours against wage
 
   axis   title          scale    limits          breaks
@@ -160,10 +172,13 @@ plot · w · hours against wage
 
   layer   mark     data   marks   settings
       1   points   w      1,489   size 4.5, alpha 0.3
-note: 29 rows with NA in wage or hours dropped (line 4)
+note: 29 rows with NA in wage or hours dropped (line 10)
 
 // Limits show and do not select: the marks beyond them are cut off at the edge, and a note counts them.
-> w.plot(x: wage, y: hours).points(alpha: 0.3).scale_x(limits: [0, 60])
+> w
+>     .plot(x: wage, y: hours)
+>     .points(alpha: 0.3)
+>     .scale_x(limits: [0, 60])
 plot · w · hours against wage
 
   axis   title          scale    limits          breaks
@@ -172,11 +187,14 @@ plot · w · hours against wage
 
   layer   mark     data   marks   settings
       1   points   w      1,489   size 4.5, alpha 0.3
-note: 29 rows with NA in wage or hours dropped (line 5)
-note: 71 marks beyond the limits of the `x` axis are cut off at the edge of the panel (line 5)
+note: 29 rows with NA in wage or hours dropped (line 14)
+note: 71 marks beyond the limits of the `x` axis are cut off at the edge of the panel (line 14)
 
 // Breaks with a label for each, and the default kind written out.
-> w.plot(x: educ, y: wage).points(alpha: 0.3).scale_x(type: linear, limits: [8, 20], breaks: [12, 16], labels: ["school", "degree"])
+> w
+>     .plot(x: educ, y: wage)
+>     .points(alpha: 0.3)
+>     .scale_x(type: linear, limits: [8, 20], breaks: [12, 16], labels: ["school", "degree"])
 plot · w · wage against educ
 
   axis   title                scale    limits              breaks
@@ -185,12 +203,15 @@ plot · w · wage against educ
 
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 0.3
-note: 26 rows with NA in wage dropped (line 6)
+note: 26 rows with NA in wage dropped (line 18)
 
 // An axis of dates: a date for a limit, and a pattern by which every break is written.
 > let v = frame(read = ["2024-01-15", "2024-02-29", "2024-06-20"], level = [3, 5, 6])
 > let visits = v.add(day = date(read))
-> visits.plot(x: day, y: level).lines().scale_x(limits: [date("2024-01-01"), NA], labels: "%b %Y")
+> visits
+>     .plot(x: day, y: level)
+>     .lines()
+>     .scale_x(limits: [date("2024-01-01"), NA], labels: "%b %Y")
 plot · visits · level against day
 
   axis   title   scale    limits                     breaks
@@ -201,7 +222,15 @@ plot · visits · level against day
       1   lines   visits       3   width 1, 1 line
 
 // Breaks at chosen dates.
-> visits.plot(x: day, y: level).lines().scale_x(type: date, limits: [date("2024-01-01"), date("2024-07-01")], breaks: [date("2024-01-01"), date("2024-04-01"), date("2024-07-01")], labels: "%d %b")
+> visits
+>     .plot(x: day, y: level)
+>     .lines()
+>     .scale_x(
+>         type: date,
+>         limits: [date("2024-01-01"), date("2024-07-01")],
+>         breaks: [date("2024-01-01"), date("2024-04-01"), date("2024-07-01")],
+>         labels: "%d %b",
+>     )
 plot · visits · level against day
 
   axis   title   scale    limits                     breaks

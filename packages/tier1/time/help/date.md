@@ -48,7 +48,7 @@ Giving text written day first, as much of the world writes a date, with no forma
 
 > date("16/10/2026")
 NA
-warning[W0203]: text that is not a date in ISO 8601 became NA (line 14)
+warning[W0203]: text that is not a date in ISO 8601 became NA (line 17)
   = help: `to(s, Date)` and `to(s, DateTime)` name the failing values; a format is written as `strftime` writes it, `format: "%d/%m/%Y"`
 
 Say how the text is written: `date("16/10/2026", format: "%d/%m/%Y")` is 2026-10-16.
@@ -126,7 +126,10 @@ warning[W0203]: a year, a month and a day that name no date became NA (line 10)
   = help: a month runs from 1 to 12 and a day to the length of its month; the calendar runs from year 1 to 9999
 
 // The shipped wages carry the year as a number; as a date it can be the time of a panel or the axis of a plot.
-> dataset(wages).head(3).select([worker, year, wage]).add(period = date(year, 1))
+> dataset(wages)
+>     .head(3)
+>     .select([worker, year, wage])
+>     .add(period = date(year, 1))
 frame · 3 rows × 4 variables · panel worker × year
 
       worker   year    wage   period

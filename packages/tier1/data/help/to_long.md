@@ -62,12 +62,14 @@ to_wide, merge, append, rename
 
 ## Examples
 // A wide frame made from the shipped wages, one column for each year, and back to one row for each worker and year.
-> let some = dataset(wages).where((worker == 1 || worker == 15 || worker == 17) && year >= 2019).select([worker, year, wage])
+> let some = dataset(wages)
+>     .where((worker == 1 || worker == 15 || worker == 17) && year >= 2019)
+>     .select([worker, year, wage])
 > let wide = some.to_wide(values_from: wage, id: worker, names_from: year)
 > wide
 > wide.to_long("wage_", id: worker, names_to: "year", values_to: "wage", names_type: Int)
-note: to_wide: 3 columns of `wage` by `year`, 3 rows of `worker` (line 2)
-note: the panel declaration `worker × year` dropped: `to_wide` reshaped the rows (line 2)
+note: to_wide: 3 columns of `wage` by `year`, 3 rows of `worker` (line 4)
+note: the panel declaration `worker × year` dropped: `to_wide` reshaped the rows (line 4)
 wide · 3 rows × 4 variables
 
       worker   wage_2019   wage_2020   wage_2021
@@ -86,7 +88,7 @@ frame · 9 rows × 3 variables
   7       17   2019   49.23
   8       17   2020   20.96
   9       17   2021      NA
-note: to_long: 3 columns of `wage_` into 9 rows as `year` and `wage` (line 4)
+note: to_long: 3 columns of `wage_` into 9 rows as `year` and `wage` (line 6)
 
 // The rest of the name kept as text, which is the default.
 > wide.to_long("wage_", id: worker, names_to: "period", values_to: "wage").head(2)
@@ -95,4 +97,4 @@ frame · 2 rows × 3 variables
       worker   period    wage
   1        1   2019     26.39
   2        1   2020     33.07
-note: to_long: 3 columns of `wage_` into 9 rows as `period` and `wage` (line 5)
+note: to_long: 3 columns of `wage_` into 9 rows as `period` and `wage` (line 7)

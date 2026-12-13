@@ -64,7 +64,10 @@ frame · 3 rows × 2 variables
   3   NA           NA
 
 // The shipped firms founded in each of the first three months.
-> dataset(firms).add(m = month(founded)).aggregate(firms = n(), by: m).head(3)
+> dataset(firms)
+>     .add(m = month(founded))
+>     .aggregate(firms = n(), by: m)
+>     .head(3)
 frame · 3 rows × 2 variables
 
       m   firms

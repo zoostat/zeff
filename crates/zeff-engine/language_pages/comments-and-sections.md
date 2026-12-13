@@ -12,7 +12,7 @@ the script's outline and folds. `///` above a function is that function's help. 
 
 ## Example
 > // # Data
-> let w = dataset(wages)   // every worker, every year
+> let w = dataset(wages)                                // every worker, every year
 > // ## A check before the model
 > w.n_rows()
 18412

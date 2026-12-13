@@ -67,7 +67,10 @@ sort, bin, quantile
 ## Examples
 // The rank of each wage of one year, 1 for the smallest; shown from the top.
 > let w = dataset(wages).where(year == 2019).select([worker, year, wage, educ])
-> w.add(r = rank(wage)).sort(wage, desc: true).head(3)
+> w
+>     .add(r = rank(wage))
+>     .sort(wage, desc: true)
+>     .head(3)
 frame · 3 rows × 5 variables · panel worker × year
 
       worker   year     wage   educ      r
@@ -76,7 +79,14 @@ frame · 3 rows × 5 variables · panel worker × year
   3     3540   2019    93.81     13   1490
 
 // The four ways of ranking equal values, on years of schooling, where many are equal.
-> w.add(avg = rank(educ), low = rank(educ, ties: min), high = rank(educ, ties: max), first = rank(educ, ties: first)).head(4)
+> w
+>     .add(
+>         avg = rank(educ),
+>         low = rank(educ, ties: min),
+>         high = rank(educ, ties: max),
+>         first = rank(educ, ties: first),
+>     )
+>     .head(4)
 frame · 4 rows × 8 variables · panel worker × year
 
       worker   year    wage   educ      avg    low   high   first
@@ -86,7 +96,10 @@ frame · 4 rows × 8 variables · panel worker × year
   4       15   2019   20.14     17   1377.5   1336   1419    1337
 
 // 1 for the largest: the rank of the negative.
-> w.add(r = rank(-wage)).sort(r).head(3)
+> w
+>     .add(r = rank(-wage))
+>     .sort(r)
+>     .head(3)
 frame · 3 rows × 5 variables · panel worker × year
 
       worker   year     wage   educ   r
@@ -95,7 +108,11 @@ frame · 3 rows × 5 variables · panel worker × year
   3     3540   2019    93.81     13   3
 
 // Within each group with `by:`: the place of a worker's wage among the wages of the same year.
-> dataset(wages).add(r = rank(wage, ties: min), by: year).where(worker == 1).select([worker, year, wage, r]).head(3)
+> dataset(wages)
+>     .add(r = rank(wage, ties: min), by: year)
+>     .where(worker == 1)
+>     .select([worker, year, wage, r])
+>     .head(3)
 frame · 3 rows × 4 variables · panel worker × year
 
       worker   year    wage     r

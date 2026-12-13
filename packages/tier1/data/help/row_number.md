@@ -66,7 +66,11 @@ n, rank, running, sort, head, add
 
 ## Examples
 // An identifier for each row.
-> let visits = frame(patient = ["a", "a", "b", "a", "b"], day = [3, 1, 2, 9, 5], score = [4.0, 5.5, 3.0, 6.0, 2.5])
+> let visits = frame(
+>     patient = ["a", "a", "b", "a", "b"],
+>     day = [3, 1, 2, 9, 5],
+>     score = [4.0, 5.5, 3.0, 6.0, 2.5],
+> )
 > visits.add(id = row_number())
 frame · 5 rows × 4 variables
 

@@ -158,7 +158,10 @@ plot · m · wage against industry
       1   bars   m         12   width 0.9, alpha 1
 
 // Along the page, which gives the names of the industries their room.
-> m.plot(x: industry, y: wage).bars().coord(flip)
+> m
+>     .plot(x: industry, y: wage)
+>     .bars()
+>     .coord(flip)
 plot · m · wage against industry
 
   axis   title      scale      limits

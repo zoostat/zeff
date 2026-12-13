@@ -177,7 +177,13 @@ standard errors: classical
 R² 0.175 · adjusted R² 0.175
 
 // The sites absorbed, a second instrument, robust errors, and the first stage printed above.
-> staff.ivreg(productivity ~ age + training, fe: site, instruments: training ~ offer + distance, se: robust, first: true)
+> staff.ivreg(
+>     productivity ~ age + training,
+>     fe: site,
+>     instruments: training ~ offer + distance,
+>     se: robust,
+>     first: true,
+> )
 first stage · training ~ age + offer + distance · fe: site
 
   term       estimate   std.error   t value   p value   95% CI
@@ -212,11 +218,17 @@ standard errors: clustered by site (12 clusters, CR1)
 
 instrumented: training · instruments: offer
 Kleibergen–Paap F 630.53 · effective F 630.53 (critical value 23.11)
-warning[W1002]: few clusters: 12 clusters give clustered errors little to rest on (line 5)
+warning[W1002]: few clusters: 12 clusters give clustered errors little to rest on (line 11)
   = help: the wild cluster bootstrap (`se: bootstrap`, release 1.1) is the usual remedy below 30 clusters
 
 // Weights and their kind, and 99% intervals.
-> staff.ivreg(productivity ~ training, instruments: training ~ offer, weights: tenure, weight_type: analytic, level: 0.99)
+> staff.ivreg(
+>     productivity ~ training,
+>     instruments: training ~ offer,
+>     weights: tenure,
+>     weight_type: analytic,
+>     level: 0.99,
+> )
 ivreg · productivity ~ training
 N = 2,400
 weights: tenure (analytic)
@@ -241,7 +253,7 @@ standard errors: robust (HC1)
 
 instrumented: training · instruments: distance
 Kleibergen–Paap F 12.05 · effective F 12.05 (critical value 23.11)
-warning[W1007]: weak instruments: the effective F is 12.05, under its critical value of 23.11 (line 7)
+warning[W1007]: weak instruments: the effective F is 12.05, under its critical value of 23.11 (line 19)
   = help: with weak instruments the estimate leans towards the least-squares one and its confidence interval is too narrow; `ar_test()` gives a test and a confidence set that hold however weak the instruments are
 
 // Keep the fit under a name to read its parts.

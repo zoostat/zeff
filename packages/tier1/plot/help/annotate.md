@@ -59,7 +59,10 @@ made larger by the base size of a theme: `size:` sets it.
 ## A common mistake
 Giving a number for a place on an axis of categories. The place there is the name of a category:
 
-> frame(shop = ["north", "south", "east"], units = [12, 18, 15]).plot(x: shop, y: units).bars().annotate(text: "best", x: 2, y: 19)
+> frame(shop = ["north", "south", "east"], units = [12, 18, 15])
+>     .plot(x: shop, y: units)
+>     .bars()
+>     .annotate(text: "best", x: 2, y: 19)
 error[Z0401]: `x:` of `annotate` is an Int, but the `x` axis of this plot holds the categories of `shop`
   = help: write the name of a category, as in `x: "north"`
 
@@ -85,7 +88,12 @@ text, labels, hline, vline, plot
 ## Examples
 // Two lines named where they run, in the place of a legend.
 > let u = dataset(wages).aggregate(wage = mean(wage), by: [year, union])
-> u.plot(x: year, y: wage, color: union).lines().legend(none).annotate(text: "union members", x: 2012, y: 29).annotate(text: "others", x: 2017, y: 26.2)
+> u
+>     .plot(x: year, y: wage, color: union)
+>     .lines()
+>     .legend(none)
+>     .annotate(text: "union members", x: 2012, y: 29)
+>     .annotate(text: "others", x: 2017, y: 26.2)
 warning[W0201]: 211 rows with NA in wage were skipped (line 1)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 1)
 plot · u · wage against year
@@ -105,7 +113,11 @@ plot · u · wage against year
 legend: not drawn
 
 // Larger type.
-> u.plot(x: year, y: wage, color: union).lines().legend(none).annotate(text: "union members", x: 2012, y: 29, size: 11)
+> u
+>     .plot(x: year, y: wage, color: union)
+>     .lines()
+>     .legend(none)
+>     .annotate(text: "union members", x: 2012, y: 29, size: 11)
 plot · u · wage against year
 
   axis   title           scale    limits               breaks
@@ -124,9 +136,12 @@ legend: not drawn
 // On an axis of categories the place is the name of a category.
 > let w = dataset(wages).where(year == 2019)
 > let s = w.aggregate(wage = mean(wage), by: industry)
-> s.plot(x: industry, y: wage).bars().annotate(text: "highest", x: "Finance", y: 36.5)
-warning[W0201]: 26 rows with NA in wage were skipped (line 5)
-note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 5)
+> s
+>     .plot(x: industry, y: wage)
+>     .bars()
+>     .annotate(text: "highest", x: "Finance", y: 36.5)
+warning[W0201]: 26 rows with NA in wage were skipped (line 14)
+note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 14)
 plot · s · wage against industry
 
   axis   title      scale      limits
@@ -144,7 +159,11 @@ plot · s · wage against industry
 // On an axis of dates the place is a date.
 > let v = frame(read = ["2024-01-15", "2024-02-29", "2024-06-20"], level = [3, 5, 6])
 > let visits = v.add(day = date(read))
-> visits.plot(x: day, y: level).lines().points().annotate(text: "second visit", x: date("2024-02-29"), y: 5.3)
+> visits
+>     .plot(x: day, y: level)
+>     .lines()
+>     .points()
+>     .annotate(text: "second visit", x: date("2024-02-29"), y: 5.3)
 plot · visits · level against day
 
   axis   title   scale    limits                     breaks

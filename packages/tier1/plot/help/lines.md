@@ -149,7 +149,10 @@ plot · u · wage against year
       1   lines   u         24   color by union, width 1, 2 lines
 
 // Colour on the plot and the type of line by the same variable, so that the lines are told apart in black and white too.
-> u.plot(x: year, y: wage, color: union).points().lines(linetype: union)
+> u
+>     .plot(x: year, y: wage, color: union)
+>     .points()
+>     .lines(linetype: union)
 plot · u · wage against year
 
   axis   title           scale    limits               breaks
@@ -191,7 +194,10 @@ plot · few · wage against year
       1   lines   few       30   width 0.5, 6 lines
 
 // A frame for the layer alone: the lines of the two groups over the points of the means of all the rows.
-> m.plot(x: year, y: wage).points().lines(data: u, color: union)
+> m
+>     .plot(x: year, y: wage)
+>     .points()
+>     .lines(data: u, color: union)
 plot · m · wage against year
 
   axis   title           scale    limits               breaks
@@ -238,5 +244,5 @@ plot · gap · v against t
 
   layer   mark    data   marks   settings
       1   lines   gap        4   width 1, 2 lines
-note: 1 row with NA in v dropped (line 14)
-note: 1 break in a line where v is NA (line 14)
+note: 1 row with NA in v dropped (line 20)
+note: 1 break in a line where v is NA (line 20)

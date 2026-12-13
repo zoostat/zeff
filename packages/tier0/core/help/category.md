@@ -54,7 +54,7 @@ Sales
 IT
 Sales
 NA
-warning[W0203]: 1 value is none of the levels given and became NA: "HR" (line 6)
+warning[W0203]: 1 value is none of the levels given and became NA: "HR" (line 10)
   = help: add the value to `levels:`, or recode it first; `is_missing` finds the NA afterwards
 
 Name every level, `levels: ["Sales", "IT", "HR"]`, or leave `levels:` out to take them all.
@@ -80,7 +80,11 @@ levels, base, to, type_of
 
 ## Examples
 // Text becomes a category: its levels are the distinct values, sorted.
-> let staff = frame(name = ["Ann", "Bob", "Cy", "Dee"], dept = ["Sales", "IT", "Sales", "HR"], grade = [2, 1, 3, 2])
+> let staff = frame(
+>     name = ["Ann", "Bob", "Cy", "Dee"],
+>     dept = ["Sales", "IT", "Sales", "HR"],
+>     grade = [2, 1, 3, 2],
+> )
 > levels(category(staff["dept"]))
 HR
 IT
@@ -88,7 +92,7 @@ Sales
 
 // Levels named in their order, and ordered, on a variable inside `add`.
 > let s = staff.add(grade = category(grade, levels: [1, 2, 3], ordered: true))
-note: `grade` replaced the variable of that name (line 3)
+note: `grade` replaced the variable of that name (line 7)
 
 // An ordered category compares by position.
 > s.where(grade >= "2").n_rows()
@@ -105,4 +109,4 @@ standard errors: classical
   female=female    -0.0689      0.0036    -19.35    <0.001   [-0.0758, -0.0619]
 
 R² 0.020 · adjusted R² 0.020
-note: `female` replaced the variable of that name (line 5)
+note: `female` replaced the variable of that name (line 9)

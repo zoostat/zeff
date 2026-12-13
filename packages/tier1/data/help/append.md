@@ -76,6 +76,9 @@ frame · 4 rows × 3 variables
 note: append: 2 rows added below 2 rows; `region` only in this_year, filled with NA below (line 7)
 
 // A chain of appends has one note.
-> y2019.append(y2020).append(wages.where(year == 2021)).n_rows()
+> y2019
+>     .append(y2020)
+>     .append(wages.where(year == 2021))
+>     .n_rows()
 3183
 note: append, 2 times: 1,665 rows added below 1,518 rows (line 8)

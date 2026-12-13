@@ -50,7 +50,14 @@ export, summary, aggregate, frame
 
 ## Examples
 // A table from lists; numbers to the right, text to the left, a missing value shown.
-> table(title: "sales by year", columns: {year: [2010, 2011, 2012], sales: [120.5, 130, NA], region: ["North", "South", "West"]})
+> table(
+>     title: "sales by year",
+>     columns: {
+>         year: [2010, 2011, 2012],
+>         sales: [120.5, 130, NA],
+>         region: ["North", "South", "West"],
+>     },
+> )
 sales by year
 
   year   sales   region

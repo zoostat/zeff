@@ -84,7 +84,12 @@ warning[W0201]: 211 rows with NA in wage were skipped (line 2)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 2)
 
 // Arithmetic over reducers, and a later definition that uses an earlier one.
-> wages.aggregate(avg = mean(wage), spread = sd(wage), se = spread / sqrt(n() - n_missing(wage)), by: female)
+> wages.aggregate(
+>     avg = mean(wage),
+>     spread = sd(wage),
+>     se = spread / sqrt(n() - n_missing(wage)),
+>     by: female,
+> )
 frame · 2 rows × 4 variables
 
       female       avg    spread         se
@@ -102,8 +107,8 @@ frame · 4 rows × 3 variables
   2   male     yes     31.3718
   3   female   no      24.5954
   4   female   yes      27.198
-warning[W0201]: 211 rows with NA in wage were skipped (line 4)
-note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 4)
+warning[W0201]: 211 rows with NA in wage were skipped (line 9)
+note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 9)
 
 // Without `by:`, one row.
 > wages.aggregate(total_hours = sum(hours), rows = n())
@@ -111,5 +116,5 @@ frame · 1 row × 2 variables
 
       total_hours    rows
   1        697309   18412
-warning[W0201]: 35 rows with NA in hours were skipped (line 5)
-note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 5)
+warning[W0201]: 35 rows with NA in hours were skipped (line 10)
+note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 10)

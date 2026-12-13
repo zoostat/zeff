@@ -16,12 +16,14 @@ so R's trap of `if` against `ifelse` cannot be fallen into.
 > let w = dataset(wages)
 > let reps = if w.n_rows() < 500 { 5000 } else { 1000 }
 > reps
-> w.add(band = case {
->     is_missing(wage) => NA,
->     wage < 15 => "low",
->     wage < 40 => "middle",
->     _ => "high",
-> }).tabulate(band)
+> w
+>     .add(band = case {
+>         is_missing(wage) => NA,
+>         wage < 15        => "low",
+>         wage < 40        => "middle",
+>         _                => "high",
+>     })
+>     .tabulate(band)
 1000
 tabulate · the frame · band
 

@@ -98,7 +98,10 @@ points, plot, hline, vline
 // The mean wage against the share of union members in each industry, each point named 7 points above it. The axes are given room, since a label at an edge of the panel is cut; three names in the middle still run into one another.
 > let w = dataset(wages).where(year == 2019)
 > let m = w.aggregate(wage = mean(wage), members = mean(union), by: industry)
-> let p = m.plot(x: members, y: wage).scale_x(limits: [0.05, 0.7]).scale_y(limits: [25, 36])
+> let p = m
+>     .plot(x: members, y: wage)
+>     .scale_x(limits: [0.05, 0.7])
+>     .scale_y(limits: [25, 36])
 > p.points().text(label: industry, nudge: [0, 7])
 warning[W0201]: 26 rows with NA in wage were skipped (line 2)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 2)
@@ -167,7 +170,11 @@ plot · m · wage against members
 
 // A value written on top of each bar. It is computed first, since `label:` takes a variable, and the axis is given room for the labels.
 > let b = m.add(shown = round(wage, 1))
-> b.plot(x: industry, y: wage).bars().text(label: shown, nudge: [0, 6]).scale_y(limits: [0, 40])
+> b
+>     .plot(x: industry, y: wage)
+>     .bars()
+>     .text(label: shown, nudge: [0, 6])
+>     .scale_y(limits: [0, 40])
 plot · b · wage against industry
 
   axis   title      scale      limits        breaks

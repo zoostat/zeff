@@ -19,7 +19,9 @@ dropping their rows; it changes the data, and a paper that does it says so. With
 
 ## Example
 > let w = dataset(wages)
-> w.add(z = standardize(wage), capped = winsorize(wage, at: 0.01), centred = center(wage)).summary([wage, z, capped, centred])
+> w
+>     .add(z = standardize(wage), capped = winsorize(wage, at: 0.01), centred = center(wage))
+>     .summary([wage, z, capped, centred])
 summary · frame
 
   variable        N   missing     mean       sd       min       max

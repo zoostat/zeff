@@ -153,7 +153,11 @@ frame · 1 row × 3 variables
   1    5    3    4
 
 // Variables of any type are counted: a number, a text and a date.
-> let people = frame(age = [34, NA, 51], name = ["Ann", "Bo", NA], seen = [date("2026-03-01"), NA, NA])
+> let people = frame(
+>     age = [34, NA, 51],
+>     name = ["Ann", "Bo", NA],
+>     seen = [date("2026-03-01"), NA, NA],
+> )
 > people.add(gaps = row([age, name, seen], stat: n_missing))
 frame · 3 rows × 4 variables
 

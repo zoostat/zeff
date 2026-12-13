@@ -101,7 +101,10 @@ date, month, quarter, week, weekday, time_between
 2026-10-16T00:00:00
 
 // Row by row on a column: visits counted by month, on dates that sort and plot.
-> let visits = frame(day = [date("2026-01-05"), date("2026-01-28"), date("2026-02-03"), NA], cost = [40, 55, 30, 20])
+> let visits = frame(
+>     day = [date("2026-01-05"), date("2026-01-28"), date("2026-02-03"), NA],
+>     cost = [40, 55, 30, 20],
+> )
 > visits.add(month = start_of(day, month)).aggregate(visits = n(), cost = sum(cost), by: month)
 frame · 3 rows × 3 variables
 

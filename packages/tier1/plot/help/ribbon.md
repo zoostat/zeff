@@ -110,7 +110,10 @@ area, lines, plot
 // The mean wage of each year with its 95% interval: the band is under the line added after it.
 > let d = dataset(wages)
 > let t = d.aggregate(mean = mean(wage), se = sd(wage) / sqrt(n() - n_missing(wage)), by: year)
-> t.plot(x: year, y: mean).ribbon(low: mean - 1.96 * se, high: mean + 1.96 * se).lines()
+> t
+>     .plot(x: year, y: mean)
+>     .ribbon(low: mean - 1.96 * se, high: mean + 1.96 * se)
+>     .lines()
 warning[W0201]: 211 rows with NA in wage were skipped (line 2)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 2)
 plot · t · mean against year
@@ -124,7 +127,10 @@ plot · t · mean against year
       2   lines    t         12   width 1, 1 line
 
 // One standard error to either side, in a colour and less translucent.
-> t.plot(x: year, y: mean).ribbon(low: mean - se, high: mean + se, fill: "steelblue", alpha: 0.5).points()
+> t
+>     .plot(x: year, y: mean)
+>     .ribbon(low: mean - se, high: mean + se, fill: "steelblue", alpha: 0.5)
+>     .points()
 plot · t · mean against year
 
   axis   title           scale    limits               breaks
@@ -136,10 +142,17 @@ plot · t · mean against year
       2   points   t         12   size 4.5, alpha 1
 
 // A band for each category, in its colour.
-> let tu = d.aggregate(mean = mean(wage), se = sd(wage) / sqrt(n() - n_missing(wage)), by: [year, union])
-> tu.plot(x: year, y: mean, color: union).ribbon(low: mean - 1.96 * se, high: mean + 1.96 * se, fill: union).lines()
-warning[W0201]: 211 rows with NA in wage were skipped (line 5)
-note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 5)
+> let tu = d.aggregate(
+>     mean = mean(wage),
+>     se = sd(wage) / sqrt(n() - n_missing(wage)),
+>     by: [year, union],
+> )
+> tu
+>     .plot(x: year, y: mean, color: union)
+>     .ribbon(low: mean - 1.96 * se, high: mean + 1.96 * se, fill: union)
+>     .lines()
+warning[W0201]: 211 rows with NA in wage were skipped (line 11)
+note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 11)
 plot · tu · mean against year
 
   axis   title           scale    limits               breaks
@@ -155,7 +168,10 @@ plot · tu · mean against year
       2   lines    tu        24   width 1, 2 lines
 
 // Parted by `group:` without a colour.
-> tu.plot(x: year, y: mean).ribbon(low: mean - 1.96 * se, high: mean + 1.96 * se, group: union).lines(group: union)
+> tu
+>     .plot(x: year, y: mean)
+>     .ribbon(low: mean - 1.96 * se, high: mean + 1.96 * se, group: union)
+>     .lines(group: union)
 plot · tu · mean against year
 
   axis   title           scale    limits               breaks
@@ -168,7 +184,10 @@ plot · tu · mean against year
 
 // A frame and an `x:` for the layer alone: the band of the union members about the line of all.
 > let members = tu.where(union == 1)
-> t.plot(x: year, y: mean).lines().ribbon(data: members, x: year, low: mean - se, high: mean + se)
+> t
+>     .plot(x: year, y: mean)
+>     .lines()
+>     .ribbon(data: members, x: year, low: mean - se, high: mean + se)
 plot · t · mean against year
 
   axis   title           scale    limits               breaks

@@ -136,7 +136,10 @@ decision at α = 0.05: reject H0 (p < 0.001)
 note: 211 rows with NA in lwage dropped (line 3)
 
 // Two measurements on the same ten people: hours of sleep gained under two drugs.
-> let sleep = frame(before = [0.7, -1.6, -0.2, -1.2, -0.1, 3.4, 3.7, 0.8, 0.0, 2.0], after = [1.9, 0.8, 1.1, 0.1, -0.1, 4.4, 5.5, 1.6, 4.6, 3.4])
+> let sleep = frame(
+>     before = [0.7, -1.6, -0.2, -1.2, -0.1, 3.4, 3.7, 0.8, 0.0, 2.0],
+>     after = [1.9, 0.8, 1.1, 0.1, -0.1, 4.4, 5.5, 1.6, 4.6, 3.4],
+> )
 > sleep.t_test(before, after, paired: true)
 t_test · paired · before and after
   H0: the population mean of the paired differences before − after is 0          μ_d = 0
@@ -161,10 +164,18 @@ difference (male − female) = 0.138   90% CI [0.126, 0.149]
 t = 19.35   df = 18,199   p < 0.001
 Cohen's d = 0.29   90% CI [0.26, 0.31]
 decision at α = 0.1: reject H0 (p < 0.001)
-note: 211 rows with NA in lwage dropped (line 6)
+note: 211 rows with NA in lwage dropped (line 9)
 
 // The defaults written out give the first table again.
-> wages.t_test(lwage, group: female, equal_var: false, effect: g, paired: false, alternative: two_sided, level: 0.95)
+> wages.t_test(
+>     lwage,
+>     group: female,
+>     equal_var: false,
+>     effect: g,
+>     paired: false,
+>     alternative: two_sided,
+>     level: 0.95,
+> )
 t_test · Welch two-sample · lwage by female
   H0: the population means of lwage are equal in male and female        μ(male) − μ(female) = 0
   H1: the population means of lwage differ between male and female      μ(male) − μ(female) ≠ 0
@@ -177,10 +188,14 @@ difference (male − female) = 0.138   95% CI [0.124, 0.152]
 t = 19.35   df = 18,130.3   p < 0.001
 Hedges' g = 0.29   95% CI [0.26, 0.32]
 decision at α = 0.05: reject H0 (p < 0.001)
-note: 211 rows with NA in lwage dropped (line 7)
+note: 211 rows with NA in lwage dropped (line 10)
 
 // Data given as counts: each row is a score with the number of people who gave it. Frequency weights count each row that many times.
-> let scores = frame(score = [1, 2, 3, 4, 5, 1, 2, 3, 4, 5], arm = ["a", "a", "a", "a", "a", "b", "b", "b", "b", "b"], count = [3, 8, 14, 9, 4, 6, 11, 12, 5, 2])
+> let scores = frame(
+>     score = [1, 2, 3, 4, 5, 1, 2, 3, 4, 5],
+>     arm = ["a", "a", "a", "a", "a", "b", "b", "b", "b", "b"],
+>     count = [3, 8, 14, 9, 4, 6, 11, 12, 5, 2],
+> )
 > scores.t_test(score, group: arm, weights: count, weight_type: frequency)
 t_test · Welch two-sample · score by arm
   H0: the population means of score are equal in a and b        μ(a) − μ(b) = 0

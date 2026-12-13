@@ -54,7 +54,10 @@ add, where, is_missing
 ## Examples
 // A value changed in the rows where a condition holds: the firms recorded with no staff counted as one.
 > let firms = dataset(firms)
-> firms.update(size = 1, where: size == 0).sort(size).head(3)
+> firms
+>     .update(size = 1, where: size == 0)
+>     .sort(size)
+>     .head(3)
 frame · 3 rows × 4 variables
 
       firm   industry        size   founded
@@ -74,9 +77,12 @@ frame · 3 rows × 4 variables
 // Rows where the condition is `NA` are left as they were, and counted.
 > dataset(wages).update(hours = 40, where: wage > 100).n_rows()
 18412
-note: 211 rows where `wage > 100` was NA were left unchanged (line 4)
+note: 211 rows where `wage > 100` was NA were left unchanged (line 7)
 
 // A value made missing: `NA` takes the type of the variable. The 211 wages missing before are among those counted.
-> dataset(wages).update(wage = NA, where: wage > 150).where(is_missing(wage)).n_rows()
+> dataset(wages)
+>     .update(wage = NA, where: wage > 150)
+>     .where(is_missing(wage))
+>     .n_rows()
 212
-note: 211 rows where `wage > 150` was NA were left unchanged (line 5)
+note: 211 rows where `wage > 150` was NA were left unchanged (line 8)

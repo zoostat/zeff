@@ -284,7 +284,10 @@ anova, p_adjust, t_test, dist.tukey, estimates, ci
 
 ## Examples
 // Three diets compared pair by pair after the classical analysis of variance: Tukey's method, the default.
-> let d = frame(gain = [4.2, 3.9, 4.6, 4.1, 4.4, 5.1, 5.6, 4.9, 5.4, 5.8, 4.5, 4.0, 4.8, 4.3], diet = ["a", "a", "a", "a", "a", "b", "b", "b", "b", "b", "c", "c", "c", "c"])
+> let d = frame(
+>     gain = [4.2, 3.9, 4.6, 4.1, 4.4, 5.1, 5.6, 4.9, 5.4, 5.8, 4.5, 4.0, 4.8, 4.3],
+>     diet = ["a", "a", "a", "a", "a", "b", "b", "b", "b", "b", "c", "c", "c", "c"],
+> )
 > d.anova(gain, group: diet, equal_var: true).posthoc()
 posthoc · Tukey HSD · gain by diet
 each row tests H0: the two population means are equal, against H1: they differ
@@ -322,7 +325,7 @@ each row tests H0: the two population means are equal, against H1: they differ
 
 Tukey's HSD over 3 comparisons of 3 groups: p-values and intervals from the studentized range, family-wise
 pooled within-group variance on 11 degrees of freedom; N = 14
-note: `tukey` pools the variances of the groups, which the `anova` did not assume equal; `method: games_howell` compares the pairs without that assumption (line 4)
+note: `tukey` pools the variances of the groups, which the `anova` did not assume equal; `method: games_howell` compares the pairs without that assumption (line 7)
 
 // Games and Howell's method, on each pair's own variances.
 > d.anova(gain, group: diet).posthoc(method: games_howell)
@@ -355,7 +358,19 @@ ci · 95%
   b − c    0.345    1.575
 
 // After a formula: the marginal means of the three doses, the diets balanced and age held at its mean.
-> let f = frame(gain = [4.1, 4.9, 3.6, 4.6, 5.3, 4.0, 5.0, 5.8, 4.4, 5.2, 6.4, 5.1, 5.2, 5.9, 4.6, 6.9, 7.8, 6.1], dose = ["low", "low", "low", "low", "low", "low", "mid", "mid", "mid", "mid", "mid", "mid", "top", "top", "top", "top", "top", "top"], diet = ["a", "a", "a", "b", "b", "b", "a", "a", "a", "b", "b", "b", "a", "a", "a", "b", "b", "b"], age = [4, 6, 3, 5, 7, 4, 5, 7, 4, 4, 6, 3, 6, 5, 4, 5, 7, 5])
+> let f = frame(
+>     gain = [
+>         4.1, 4.9, 3.6, 4.6, 5.3, 4.0, 5.0, 5.8, 4.4, 5.2, 6.4, 5.1, 5.2, 5.9, 4.6, 6.9, 7.8, 6.1,
+>     ],
+>     dose = [
+>         "low", "low", "low", "low", "low", "low", "mid", "mid", "mid", "mid", "mid", "mid", "top",
+>         "top", "top", "top", "top", "top",
+>     ],
+>     diet = [
+>         "a", "a", "a", "b", "b", "b", "a", "a", "a", "b", "b", "b", "a", "a", "a", "b", "b", "b",
+>     ],
+>     age = [4, 6, 3, 5, 7, 4, 5, 7, 4, 4, 6, 3, 6, 5, 4, 5, 7, 5],
+> )
 > let m = f.anova(gain ~ category(dose) * category(diet) + age)
 > m.posthoc(term: dose)
 posthoc · Tukey HSD · dose · gain ~ category(dose) * category(diet) + age
@@ -369,7 +384,7 @@ each row tests H0: the two marginal means of the population are equal, against H
 Tukey's HSD over 3 comparisons of 3 marginal means: p-values and intervals from the studentized range, family-wise
 each mean is the model's prediction for a level of dose, averaged with equal weight over the levels of diet, with the numeric variables at their means (age = 5)
 residual variance of the model on 11 degrees of freedom; N = 18
-note: `dose` is also part of `dose:diet`: its differences are averages over the levels of `diet` and may not be the same at each level (line 11)
+note: `dose` is also part of `dose:diet`: its differences are averages over the levels of `diet` and may not be the same at each level (line 26)
 
 // Every pair of cells of the interaction, by Holm's method.
 > m.posthoc(term: "dose:diet", method: holm)
@@ -437,7 +452,10 @@ Tukey's HSD over 3 comparisons of 3 groups: p-values and intervals from the stud
 pooled within-group variance on 11 degrees of freedom; N = 14
 
 // Šidák's intervals at 90%, as a table.
-> d.anova(gain, group: diet, equal_var: true).posthoc(method: sidak, level: 0.9).ci()
+> d
+>     .anova(gain, group: diet, equal_var: true)
+>     .posthoc(method: sidak, level: 0.9)
+>     .ci()
 ci · 90%
 
   term     lower    upper

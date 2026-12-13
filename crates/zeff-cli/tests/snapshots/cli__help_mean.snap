@@ -119,7 +119,10 @@ EXAMPLES
     0.318053
 
     // Inside `add`, the mean of each group on every row of the group: each wage less the mean of its year.
-    > wages.add(dev = wage - mean(wage), by: year).select([worker, year, wage, dev]).head(3)
+    > wages
+    >     .add(dev = wage - mean(wage), by: year)
+    >     .select([worker, year, wage, dev])
+    >     .head(3)
     frame · 3 rows × 4 variables · panel worker × year
 
           worker   year    wage        dev

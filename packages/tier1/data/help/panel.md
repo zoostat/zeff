@@ -98,7 +98,10 @@ frame · 4 rows × 5 variables · panel firm × year
   4      1   2016        27.4         2    32.8
 
 // The declaration survives a verb that keeps both variables, and is renamed with them.
-> p.where(year > 2015).rename(company = firm).head(2)
+> p
+>     .where(year > 2015)
+>     .rename(company = firm)
+>     .head(2)
 frame · 2 rows × 4 variables · panel company × year
 
       company   year   mean_wage   workers
@@ -112,4 +115,4 @@ frame · 2 rows × 3 variables
       firm   mean_wage   workers
   1      1       26.28         1
   2      1       20.12         2
-note: the panel declaration `firm × year` dropped: `drop` left out `year` (line 7)
+note: the panel declaration `firm × year` dropped: `drop` left out `year` (line 10)

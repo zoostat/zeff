@@ -131,7 +131,9 @@ note: merge: 3 rows matched; 1 left row unmatched; 1 right row unmatched (line 7
 // Two years of wages side by side: the columns the frames share beside the key are told apart by `suffixes:`.
 > let y2019 = dataset(wages).where(year == 2019).select([worker, wage, hours])
 > let y2020 = dataset(wages).where(year == 2020).select([worker, wage, hours])
-> y2019.merge(y2020, on: worker, join: inner, relation: one_to_one, suffixes: ["_2019", "_2020"]).head(3)
+> y2019
+>     .merge(y2020, on: worker, join: inner, relation: one_to_one, suffixes: ["_2019", "_2020"])
+>     .head(3)
 note: the panel declaration `worker × year` dropped: `select` left out `year` (line 8)
 note: the panel declaration `worker × year` dropped: `select` left out `year` (line 9)
 frame · 3 rows × 5 variables
@@ -150,10 +152,10 @@ frame · 3 rows × 4 variables
   1    398   Construction       0   1965-11-27
   2    399   Manufacturing      0   1952-08-10
   3    400   Education          0   1979-12-12
-note: merge: 3 left rows unmatched and kept; 397 left rows matched and dropped; 0 right rows unmatched (line 11)
+note: merge: 3 left rows unmatched and kept; 397 left rows matched and dropped; 0 right rows unmatched (line 13)
 
 // `join: semi` keeps the left rows with a match: the wages paid by the firms of thirty workers or more, whatever else the two frames share.
 > let large = firms.where(size >= 30)
 > dataset(wages).merge(large, on: firm, join: semi).n_rows()
 4460
-note: merge: 4,460 left rows matched and kept; 13,952 left rows unmatched and dropped; 0 right rows unmatched (line 13)
+note: merge: 4,460 left rows matched and kept; 13,952 left rows unmatched and dropped; 0 right rows unmatched (line 15)

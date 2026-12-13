@@ -137,7 +137,10 @@ them.
 ## A common mistake
 Giving a ratio to coordinates that have no fixed shape. `ratio:` goes with `fixed`:
 
-> dataset(wages).plot(x: industry).bars().coord(flip, ratio: 2)
+> dataset(wages)
+>     .plot(x: industry)
+>     .bars()
+>     .coord(flip, ratio: 2)
 error[Z0401]: `ratio:` of `coord` goes with `fixed`, but the coordinates are `flip`
   = help: write `coord(fixed, ratio: 2)` for a panel in which a unit of `y` is as long as two units of `x`; the other coordinates take the shape of the page
 
@@ -164,7 +167,10 @@ plot, bars, scale_x, scale_y, labels, legend, export
 ## Examples
 // Boxes along the page, which gives the names of the industries their room.
 > let w = dataset(wages).where(year == 2019)
-> w.plot(x: industry, y: wage).boxplot().coord(flip)
+> w
+>     .plot(x: industry, y: wage)
+>     .boxplot()
+>     .coord(flip)
 plot · w · wage against industry
 
   axis   title         scale      limits
@@ -182,7 +188,12 @@ coordinates: flipped, `x` up the side and `y` along the foot
 note: 26 rows with NA in wage dropped (line 2)
 
 // The names `x` and `y` stay with the variables: the line at 30 and the title are of `y`, the wage, though its axis now runs along the foot.
-> w.plot(x: industry, y: wage).boxplot().hline(at: 30).coord(flip).labels(y: "Hourly wage in 2019")
+> w
+>     .plot(x: industry, y: wage)
+>     .boxplot()
+>     .hline(at: 30)
+>     .coord(flip)
+>     .labels(y: "Hourly wage in 2019")
 plot · w · wage against industry
 
   axis   title                 scale      limits
@@ -198,11 +209,14 @@ plot · w · wage against industry
       2   hline     w          1   at 30, width 0.5, style dashed
 
 coordinates: flipped, `x` up the side and `y` along the foot
-note: 26 rows with NA in wage dropped (line 3)
+note: 26 rows with NA in wage dropped (line 6)
 
 // A unit of each axis equally long on the page: a rectangle 3 by 2 is drawn 3 by 2.
 > let s = frame(x = [0, 3, 3, 0, 0], y = [0, 0, 2, 2, 0])
-> s.plot(x: x, y: y).lines().coord(fixed)
+> s
+>     .plot(x: x, y: y)
+>     .lines()
+>     .coord(fixed)
 plot · s · y against x
 
   axis   title   scale    limits          breaks
@@ -215,7 +229,10 @@ plot · s · y against x
 coordinates: fixed, one unit of `y` as long as one of `x`
 
 // A unit of `y` as long as 1.5 units of `x`.
-> s.plot(x: x, y: y).lines().coord(fixed, ratio: 1.5)
+> s
+>     .plot(x: x, y: y)
+>     .lines()
+>     .coord(fixed, ratio: 1.5)
 plot · s · y against x
 
   axis   title   scale    limits          breaks
@@ -229,7 +246,10 @@ coordinates: fixed, one unit of `y` as long as 1.5 of `x`
 
 // Round a centre: the hour of the day as the angle.
 > let h = frame(hour = [0, 6, 12, 18, 24], calls = [2, 4, 15, 9, 2])
-> h.plot(x: hour, y: calls).lines().coord(polar)
+> h
+>     .plot(x: hour, y: calls)
+>     .lines()
+>     .coord(polar)
 plot · h · calls against hour
 
   axis   title   scale    limits    breaks
@@ -242,7 +262,10 @@ plot · h · calls against hour
 coordinates: polar, `x` as the angle and `y` as the distance from the centre
 
 // Bars round a centre.
-> w.plot(x: industry).bars().coord(polar)
+> w
+>     .plot(x: industry)
+>     .bars()
+>     .coord(polar)
 plot · w · industry
 
   axis   title      scale      limits        breaks
@@ -255,7 +278,10 @@ plot · w · industry
 coordinates: polar, `x` as the angle and `y` as the distance from the centre
 
 // The default written out, by its name.
-> w.plot(x: industry, y: wage).boxplot().coord(type: cartesian)
+> w
+>     .plot(x: industry, y: wage)
+>     .boxplot()
+>     .coord(type: cartesian)
 plot · w · wage against industry
 
   axis   title         scale      limits
@@ -268,4 +294,4 @@ plot · w · wage against industry
 
   layer   mark      data   marks   settings
       1   boxplot   w         12   61 values beyond the whiskers
-note: 26 rows with NA in wage dropped (line 10)
+note: 26 rows with NA in wage dropped (line 30)

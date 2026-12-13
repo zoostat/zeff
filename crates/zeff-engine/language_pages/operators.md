@@ -14,8 +14,8 @@ column of true and false, and `wage * 2` a column of numbers.
 
 ## Example
 > 2 + 3 * 4
-> 2 ^ 3 ^ 2
-> let y = -2 ^ 2
+> 2^3^2
+> let y = -2^2
 > y
 > 7 / 2
 > 3 > 2 && 2 > 1

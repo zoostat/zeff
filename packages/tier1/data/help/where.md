@@ -57,7 +57,10 @@ select, drop, is_missing, head
 ## Examples
 // The rows that meet a condition. The note counts the rows where it could not be decided.
 > let wages = dataset(wages)
-> wages.where(wage > 100).select([worker, year, wage]).head(3)
+> wages
+>     .where(wage > 100)
+>     .select([worker, year, wage])
+>     .head(3)
 frame · 3 rows × 3 variables · panel worker × year
 
       worker   year     wage
@@ -80,9 +83,9 @@ note: 211 rows dropped where `wage > 100` was NA; `wages.where(is_missing(wage))
 > wages.where(wage > 20).n_rows()
 > wages.where(!(wage > 20)).n_rows()
 11961
-note: 211 rows dropped where `wage > 20` was NA; `wages.where(is_missing(wage))` lists them (line 6)
+note: 211 rows dropped where `wage > 20` was NA; `wages.where(is_missing(wage))` lists them (line 9)
 6240
-note: 211 rows dropped where `!(wage > 20)` was NA; `wages.where(is_missing(wage))` lists them (line 7)
+note: 211 rows dropped where `!(wage > 20)` was NA; `wages.where(is_missing(wage))` lists them (line 10)
 
 // To keep the rows with a missing value on purpose, say so.
 > wages.where(is_missing(wage) || wage > 100).n_rows()
@@ -91,4 +94,4 @@ note: 211 rows dropped where `!(wage > 20)` was NA; `wages.where(is_missing(wage
 // No row may meet the condition; the note says so.
 > wages.where(year == 1900).n_rows()
 0
-note: no row kept: the result is empty (line 9)
+note: no row kept: the result is empty (line 12)

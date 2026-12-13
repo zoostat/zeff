@@ -150,7 +150,12 @@ export, reg, summary, estimates
 * p < 0.05, ** p < 0.01, *** p < 0.001
 
 // The statistics chosen, a term renamed, and a title.
-> report([m1, m2], stats: [n_obs, r_squared, aic], labels: {educ: "Years of schooling"}, title: "Table 1")
+> report(
+>     [m1, m2],
+>     stats: [n_obs, r_squared, aic],
+>     labels: {educ: "Years of schooling"},
+>     title: "Table 1",
+> )
 Table 1
 
                            (1)         (2)

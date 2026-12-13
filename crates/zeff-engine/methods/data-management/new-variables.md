@@ -18,7 +18,10 @@ all the rows or for those that meet a condition.
 
 ## Example
 > let w = dataset(wages)
-> w.add(lwage = log(wage), full_time = hours >= 35, share = wage / mean(wage), by: year).select([worker, year, wage, lwage, full_time, share]).head(3)
+> w
+>     .add(lwage = log(wage), full_time = hours >= 35, share = wage / mean(wage), by: year)
+>     .select([worker, year, wage, lwage, full_time, share])
+>     .head(3)
 frame · 3 rows × 6 variables · panel worker × year
 
       worker   year    wage     lwage   full_time      share

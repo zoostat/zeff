@@ -164,7 +164,10 @@ plot · w · wage against female
 note: 26 rows with NA in wage dropped (line 5)
 
 // Boxes along the page, which gives the names of the industries their room.
-> w.plot(x: industry, y: wage).boxplot().coord(flip)
+> w
+>     .plot(x: industry, y: wage)
+>     .boxplot()
+>     .coord(flip)
 plot · w · wage against industry
 
   axis   title         scale      limits
@@ -192,4 +195,4 @@ plot · w · wage against union
 
   layer   mark      data      marks   settings
       1   boxplot   earlier       2   43 values beyond the whiskers
-note: 5 rows with NA in wage dropped (line 8)
+note: 5 rows with NA in wage dropped (line 11)

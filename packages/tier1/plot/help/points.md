@@ -182,7 +182,10 @@ note: 211 rows with NA in wage dropped (line 4)
 
 // A second layer with a frame of its own: the highest wages, larger, over all the rows.
 > let top = w.where(wage > 100)
-> w.plot(x: educ, y: wage).points(alpha: 0.3).points(data: top, size: 8)
+> w
+>     .plot(x: educ, y: wage)
+>     .points(alpha: 0.3)
+>     .points(data: top, size: 8)
 note: 211 rows dropped where `wage > 100` was NA; `w.where(is_missing(wage))` lists them (line 5)
 plot · w · wage against educ
 
@@ -206,10 +209,13 @@ plot · d · response against dose
 
   layer   mark     data   marks   settings
       1   points   d          4   size 4.5, alpha 1
-note: 1 row with NA in dose dropped (line 8)
+note: 1 row with NA in dose dropped (line 11)
 
 // The layer's own frame is read through the mappings of the plot: here through an expression.
-> w.plot(x: educ, y: log(wage)).points(alpha: 0.3).points(data: top, size: 8)
+> w
+>     .plot(x: educ, y: log(wage))
+>     .points(alpha: 0.3)
+>     .points(data: top, size: 8)
 plot · w · log(wage) against educ
 
   axis   title                scale    limits              breaks
@@ -219,10 +225,13 @@ plot · w · log(wage) against educ
   layer   mark     data    marks   settings
       1   points   w      18,201   size 4.5, alpha 0.3
       2   points   top        26   size 8, alpha 1
-note: 211 rows with NA in log(wage) dropped (line 9)
+note: 211 rows with NA in log(wage) dropped (line 12)
 
 // And through its colour: the larger points take the colours of their categories.
-> w.plot(x: educ, y: wage, color: union).points(alpha: 0.3).points(data: top, size: 8)
+> w
+>     .plot(x: educ, y: wage, color: union)
+>     .points(alpha: 0.3)
+>     .points(data: top, size: 8)
 plot · w · wage against educ
 
   axis   title                scale    limits              breaks
@@ -235,7 +244,7 @@ plot · w · wage against educ
   layer   mark     data    marks   settings
       1   points   w      18,201   size 4.5, alpha 0.3
       2   points   top        26   size 8, alpha 1
-note: 211 rows with NA in wage dropped (line 10)
+note: 211 rows with NA in wage dropped (line 16)
 
 // A layer with a frame of its own and no other layer: the axes are those of its rows.
 > w.plot(x: educ, y: wage, color: female).points(data: top)
@@ -252,7 +261,10 @@ plot · w · wage against educ
       1   points   top       26   size 4.5, alpha 1
 
 // Size and shape mapped on the plot. A `size:` of the layer comes before the plot's; the shape is still by the variable.
-> w.plot(x: educ, y: wage, size: hours, shape: union).points(alpha: 0.2).points(data: top, size: 8)
+> w
+>     .plot(x: educ, y: wage, size: hours, shape: union)
+>     .points(alpha: 0.2)
+>     .points(data: top, size: 8)
 plot · w · wage against educ
 
   axis   title                scale    limits              breaks
@@ -266,7 +278,7 @@ plot · w · wage against educ
   layer   mark     data    marks   settings
       1   points   w      18,167   size by hours, shape by union, alpha 0.2
       2   points   top        26   size 8, shape by union, alpha 1
-note: 245 rows with NA in wage or hours dropped (line 12)
+note: 245 rows with NA in wage or hours dropped (line 21)
 
 // Size by a variable, read in the layer's own frame.
 > w.plot(x: educ, y: wage, size: hours).points(data: top)
@@ -284,7 +296,10 @@ plot · w · wage against educ
 
 // A layer's own `y:`: a second variable on the same axes, in a colour and a size of its own.
 > let f = w.where(year == 2010).add(fitted = 3 + 2 * educ)
-> f.plot(x: educ, y: wage).points(alpha: 0.4).points(y: fitted, color: "firebrick", size: 3)
+> f
+>     .plot(x: educ, y: wage)
+>     .points(alpha: 0.4)
+>     .points(y: fitted, color: "firebrick", size: 3)
 plot · f · wage against educ
 
   axis   title                scale    limits            breaks
@@ -294,7 +309,7 @@ plot · f · wage against educ
   layer   mark     data   marks   settings
       1   points   f        531   size 4.5, alpha 0.4
       2   points   f        537   y fitted, color firebrick, size 3, alpha 1
-note: 6 rows with NA in wage dropped (line 15)
+note: 6 rows with NA in wage dropped (line 27)
 
 // A layer's own `x:`, and one shape for every point of the layer.
 > w.plot(y: wage).points(x: educ, shape: "square_open", alpha: 0.3)
@@ -306,7 +321,7 @@ plot · w · wage against educ
 
   layer   mark     data    marks   settings
       1   points   w      18,201   x educ, size 4.5, shape square_open, alpha 0.3
-note: 211 rows with NA in wage dropped (line 16)
+note: 211 rows with NA in wage dropped (line 31)
 
 // Colour by a variable for this layer alone.
 > w.plot(x: educ, y: wage).points(color: union, alpha: 0.5)
@@ -321,4 +336,4 @@ plot · w · wage against educ
 
   layer   mark     data    marks   settings
       1   points   w      18,201   color by union, size 4.5, alpha 0.5
-note: 211 rows with NA in wage dropped (line 17)
+note: 211 rows with NA in wage dropped (line 32)

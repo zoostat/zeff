@@ -18,7 +18,9 @@ small sample without ties, by the normal approximation otherwise. Differences of
 dropped and counted. With `mu:` and one variable it tests a sample against a value.
 
 ## Example
-> let two = dataset(wages).where(year == 2018 || year == 2019).to_wide(values_from: wage, id: worker, names_from: year)
+> let two = dataset(wages)
+>     .where(year == 2018 || year == 2019)
+>     .to_wide(values_from: wage, id: worker, names_from: year)
 > two.wilcoxon_test(wage_2019, wage_2018, paired: true)
 note: to_wide: 2 columns of `wage` by `year`, 1,968 rows of `worker`; `educ`, `exper`, `age`, `hours`, `union`, `female`, `industry`, `firm` left out: name them in `id:` to keep them (line 1)
 note: the panel declaration `worker × year` dropped: `to_wide` reshaped the rows (line 1)
@@ -31,7 +33,7 @@ pseudomedian of differences (wage_2019 − wage_2018) = 1.060   95% CI [0.385, 1
 V = 485560.00   p = 0.002
 decision at α = 0.05: reject H0 (p = 0.002)
 normal approximation with continuity correction, ties, 1 difference of 0 dropped
-note: 637 rows with NA in wage_2019 or wage_2018 dropped (line 2)
+note: 637 rows with NA in wage_2019 or wage_2018 dropped (line 4)
 
 ## What it uses
 wilcoxon_test paired: mu: exact: correct:

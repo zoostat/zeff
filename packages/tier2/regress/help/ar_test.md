@@ -115,7 +115,10 @@ decision at α = 0.05: reject H0 (p < 0.001)
 Anderson–Rubin test on the instrument offer; valid however weak the instruments
 
 // A weak instrument, the distance alone on the first 300 employees, at the 99% level: the set is every value.
-> staff.where(employee <= 300).ivreg(productivity ~ training, instruments: training ~ distance).ar_test(level: 0.99)
+> staff
+>     .where(employee <= 300)
+>     .ivreg(productivity ~ training, instruments: training ~ distance)
+>     .ar_test(level: 0.99)
 ar_test · productivity ~ training · training
   H0: the coefficient of training is zero          β = 0
   H1: the coefficient of training is not zero      β ≠ 0

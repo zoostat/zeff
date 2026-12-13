@@ -110,7 +110,10 @@ plot, points, bars, ribbon, boxplot, coord
 // The mean wage of each industry with its 95% interval.
 > let w = dataset(wages).where(year == 2019)
 > let s = w.aggregate(mean = mean(wage), se = sd(wage) / sqrt(n() - n_missing(wage)), by: industry)
-> s.plot(x: industry, y: mean).points().errorbars(low: mean - 1.96 * se, high: mean + 1.96 * se)
+> s
+>     .plot(x: industry, y: mean)
+>     .points()
+>     .errorbars(low: mean - 1.96 * se, high: mean + 1.96 * se)
 warning[W0201]: 26 rows with NA in wage were skipped (line 2)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 2)
 plot · s · mean against industry
@@ -128,7 +131,10 @@ plot · s · mean against industry
       2   errorbars   s         12   low mean - 1.96 * se, high mean + 1.96 * se, interval given, width 0.3
 
 // Without caps.
-> s.plot(x: industry, y: mean).points().errorbars(low: mean - 1.96 * se, high: mean + 1.96 * se, width: 0)
+> s
+>     .plot(x: industry, y: mean)
+>     .points()
+>     .errorbars(low: mean - 1.96 * se, high: mean + 1.96 * se, width: 0)
 plot · s · mean against industry
 
   axis   title      scale      limits
@@ -144,7 +150,12 @@ plot · s · mean against industry
       2   errorbars   s         12   low mean - 1.96 * se, high mean + 1.96 * se, interval given, width 0
 
 // Along the page, with a caption that says what the intervals are.
-> s.plot(x: industry, y: mean).points().errorbars(low: mean - 1.96 * se, high: mean + 1.96 * se).coord(flip).labels(caption: "Bars: 95% confidence intervals")
+> s
+>     .plot(x: industry, y: mean)
+>     .points()
+>     .errorbars(low: mean - 1.96 * se, high: mean + 1.96 * se)
+>     .coord(flip)
+>     .labels(caption: "Bars: 95% confidence intervals")
 plot · s · mean against industry
 
   axis   title      scale      limits
@@ -163,10 +174,17 @@ caption: Bars: 95% confidence intervals
 coordinates: flipped, `x` up the side and `y` along the foot
 
 // On bars set side by side: each interval stands on the bar of its group.
-> let g = w.aggregate(mean = mean(wage), se = sd(wage) / sqrt(n() - n_missing(wage)), by: [female, union])
-> g.plot(x: female, y: mean, fill: union).bars(position: dodge).errorbars(low: mean - 1.96 * se, high: mean + 1.96 * se, width: 0.2)
-warning[W0201]: 26 rows with NA in wage were skipped (line 6)
-note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 6)
+> let g = w.aggregate(
+>     mean = mean(wage),
+>     se = sd(wage) / sqrt(n() - n_missing(wage)),
+>     by: [female, union],
+> )
+> g
+>     .plot(x: female, y: mean, fill: union)
+>     .bars(position: dodge)
+>     .errorbars(low: mean - 1.96 * se, high: mean + 1.96 * se, width: 0.2)
+warning[W0201]: 26 rows with NA in wage were skipped (line 17)
+note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 17)
 plot · g · mean against female
 
   axis   title   scale    limits               breaks
@@ -182,7 +200,10 @@ plot · g · mean against female
 
 // A frame for the layer alone: intervals for the two industries whose means are least sure.
 > let unsure = s.where(se > 2)
-> s.plot(x: industry, y: mean).points().errorbars(data: unsure, low: mean - 1.96 * se, high: mean + 1.96 * se, width: 0.5)
+> s
+>     .plot(x: industry, y: mean)
+>     .points()
+>     .errorbars(data: unsure, low: mean - 1.96 * se, high: mean + 1.96 * se, width: 0.5)
 plot · s · mean against industry
 
   axis   title      scale      limits

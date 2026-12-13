@@ -82,7 +82,10 @@ right.
 ## A common mistake
 Asking for a legend at the left. The legends stand at the right of the panel, above it or under it:
 
-> dataset(wages).plot(x: industry, fill: union).bars().legend(left)
+> dataset(wages)
+>     .plot(x: industry, fill: union)
+>     .bars()
+>     .legend(left)
 error[Z0402]: `left` is not one of the allowed words
 
 Write `legend(top)` or `legend(bottom)` to give the panel the whole width of the page.
@@ -172,7 +175,10 @@ plot · w · wage against educ
 
 // The name of each line at its end, in its colour, in the place of a legend.
 > let u = dataset(wages).aggregate(wage = mean(wage), by: [year, union])
-> u.plot(x: year, y: wage, color: union).lines().legend(direct)
+> u
+>     .plot(x: year, y: wage, color: union)
+>     .lines()
+>     .legend(direct)
 warning[W0201]: 211 rows with NA in wage were skipped (line 7)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 7)
 plot · u · wage against year

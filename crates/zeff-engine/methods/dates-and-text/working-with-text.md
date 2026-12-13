@@ -18,7 +18,12 @@ is written unless `regex: true` makes it a regular expression. Missing text stay
 
 ## Example
 > let firms = dataset(firms)
-> firms.add(name = to(industry, Str)).add(short = upper(name), has_ing = contains(name, "ing"), letters = n_chars(name)).select([industry, short, has_ing, letters]).distinct(industry).head(4)
+> firms
+>     .add(name = to(industry, Str))
+>     .add(short = upper(name), has_ing = contains(name, "ing"), letters = n_chars(name))
+>     .select([industry, short, has_ing, letters])
+>     .distinct(industry)
+>     .head(4)
 > split("north, south, east", ", ")
 frame · 4 rows × 4 variables
 

@@ -9,7 +9,7 @@ expression: all
     
     IN BRIEF
         - `d.mean(wage)`: the mean of a variable, one value.
-    (and 121 lines more)
+    (and 124 lines more)
 ----
 > let d = import("data/small.csv")
 > d.me|an(a)
@@ -18,7 +18,7 @@ expression: all
     
     IN BRIEF
         - `d.mean(wage)`: the mean of a variable, one value.
-    (and 121 lines more)
+    (and 124 lines more)
 ----
 > let d = import("data/small.csv")
 > d.mean|(a)
@@ -27,7 +27,7 @@ expression: all
     
     IN BRIEF
         - `d.mean(wage)`: the mean of a variable, one value.
-    (and 121 lines more)
+    (and 124 lines more)
 ----
 > let d = import("data/small.csv")
 > d.summ|ary
@@ -90,7 +90,7 @@ expression: all
     
     IN BRIEF
         - `p.histogram()`: a layer of bars, each as high as the number of rows whose `x` falls in its bin.
-    (and 235 lines more)
+    (and 238 lines more)
 ----
 > let d = import("data/small.csv")
 > let p = d.plot(x: a)
@@ -100,7 +100,7 @@ expression: all
     
     IN BRIEF
         - `p.histogram()`: a layer of bars, each as high as the number of rows whose `x` falls in its bin.
-    (and 235 lines more)
+    (and 238 lines more)
 ----
 > let roots = map([1.0, 4], sq|rt)
 0:26-0:30, a function

@@ -69,7 +69,8 @@ p-values through the engine's F and chi-squared distributions.
 ## A common mistake
 Asking for the ratio of two variances where there are more than two groups:
 
-> frame(y = [1.0, 2, 4, 3, 5, 9, 2, 8, 15], g = [1, 1, 1, 2, 2, 2, 3, 3, 3]).variance_test(y, group: g, method: f)
+> frame(y = [1.0, 2, 4, 3, 5, 9, 2, 8, 15], g = [1, 1, 1, 2, 2, 2, 3, 3, 3])
+>     .variance_test(y, group: g, method: f)
 error[Z0401]: `method: f` of `variance_test` is the ratio of two variances, but `g` has 3 groups
   = help: `method: levene`, the default, and `method: bartlett` compare any number of groups
 

@@ -20,7 +20,13 @@ again, not by editing a document.
 > let wages = dataset(wages)
 > let m1 = wages.reg(log(wage) ~ educ)
 > let m2 = wages.reg(log(wage) ~ educ + exper + female)
-> report([m1, m2], stats: [n_obs, r_squared, aic], digits: 2, stars: false, labels: {educ: "Years of schooling"})
+> report(
+>     [m1, m2],
+>     stats: [n_obs, r_squared, aic],
+>     digits: 2,
+>     stars: false,
+>     labels: {educ: "Years of schooling"},
+> )
                              (1)         (2)
   (intercept)              2.46        1.90
                           (0.02)      (0.02)

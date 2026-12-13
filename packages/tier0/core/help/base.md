@@ -43,7 +43,11 @@ category, levels
 
 ## Examples
 // One level moved to the front; the others keep their order.
-> let staff = frame(name = ["Ann", "Bob", "Cy", "Dee"], dept = ["Sales", "IT", "Sales", "HR"], grade = [2, 1, 3, 2])
+> let staff = frame(
+>     name = ["Ann", "Bob", "Cy", "Dee"],
+>     dept = ["Sales", "IT", "Sales", "HR"],
+>     grade = [2, 1, 3, 2],
+> )
 > let dept = category(staff["dept"])
 > levels(base(dept, "Sales"))
 Sales

@@ -78,7 +78,10 @@ Cushny, A. R. and Peebles, A. R. (1905), The action of optical isomers II: hyosc
 
 // Which works a regression with robust standard errors and fixed effects cites, by their keys.
 > let m = dataset(wages).reg(log(wage) ~ educ + exper, fe: industry, se: robust)
-> m.cite().to(Frame).select([key, year])
+> m
+>     .cite()
+>     .to(Frame)
+>     .select([key, year])
 frame · 5 rows × 2 variables
 
       key             year

@@ -17,7 +17,12 @@ not a day in March, and a year after 29 February is 28 February.
 
 ## Example
 > let firms = dataset(firms)
-> firms.add(age = time_between(founded, date("2026-01-01"), unit: year), jubilee = add_time(founded, 50, unit: year)).head(3)
+> firms
+>     .add(
+>         age = time_between(founded, date("2026-01-01"), unit: year),
+>         jubilee = add_time(founded, 50, unit: year),
+>     )
+>     .head(3)
 frame · 3 rows × 6 variables
 
       firm   industry      size   founded      age   jubilee

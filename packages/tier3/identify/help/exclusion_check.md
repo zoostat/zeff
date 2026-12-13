@@ -93,7 +93,7 @@ first stage may be strong all the same:
 > }
 > let fit = dataset(staff).ivreg(productivity ~ training, instruments: training ~ offer)
 > let held = fit.exclusion_check(study, instrument: offer)
-warning[W0512]: offer does not satisfy the exclusion restriction: the path offer → tenure → productivity joins it to productivity without passing through training (line 39)
+warning[W0512]: offer does not satisfy the exclusion restriction: the path offer → tenure → productivity joins it to productivity without passing through training (line 43)
   = help: an instrument may be related to the outcome through the exposure alone: add a regressor that closes the path, or choose another instrument
 
 Holding tenure fixed in the model would close the path, if the graph is right.
@@ -160,7 +160,9 @@ warning[W0512]: offer does not satisfy the exclusion restriction: the path offer
   = help: an instrument may be related to the outcome through the exposure alone: add a regressor that closes the path, or choose another instrument
 
 // The same graph and the model with region in it.
-> staff.ivreg(productivity ~ training + region, instruments: training ~ offer).exclusion_check(by_region, instrument: offer)
+> staff
+>     .ivreg(productivity ~ training + region, instruments: training ~ offer)
+>     .exclusion_check(by_region, instrument: offer)
 exclusion_check · offer as an instrument for training
 offer satisfies the exclusion restriction in the graph
 
@@ -178,7 +180,9 @@ held fixed, as the fit holds them: region
 >     ability -> [training, productivity]
 >     latent ability
 > }
-> staff.ivreg(productivity ~ training + tenure, instruments: training ~ offer).exclusion_check(later, instrument: offer)
+> staff
+>     .ivreg(productivity ~ training + tenure, instruments: training ~ offer)
+>     .exclusion_check(later, instrument: offer)
 exclusion_check · offer as an instrument for training
 offer does not satisfy the exclusion restriction in the graph
 
@@ -189,7 +193,7 @@ offer does not satisfy the exclusion restriction in the graph
   related to training                           yes
 
 held fixed, as the fit holds them: tenure
-warning[W0512]: offer is no valid instrument with tenure held fixed: tenure is a descendant of training (line 22)
+warning[W0512]: offer is no valid instrument with tenure held fixed: tenure is a descendant of training (line 24)
   = help: what the exposure brings about carries whatever confounds the exposure with productivity, and cannot be held fixed as if it were given: drop tenure from the model
 
 // Only the staff who stayed are in the data, and training makes a person stay: the data are selected on what the exposure brings about, and no instrument is valid in them.
@@ -213,7 +217,7 @@ offer does not satisfy the exclusion restriction in the graph
 
 no regressor is held fixed: the fit has none but the instrumented
 held fixed by the selection of the data: tenure
-warning[W0512]: offer is no valid instrument in data selected on tenure: tenure is a descendant of training (line 30)
+warning[W0512]: offer is no valid instrument in data selected on tenure: tenure is a descendant of training (line 34)
   = help: what training brings about carries whatever confounds training with productivity, and data selected on it hold it fixed as a regressor would: by this graph the fit needs data that are not selected on tenure
 
 // The number of warnings as a value.

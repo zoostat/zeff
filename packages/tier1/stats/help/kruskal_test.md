@@ -68,7 +68,10 @@ anova, wilcoxon_test, p_adjust
 
 ## Examples
 // Do three sites share one distribution? The ranks of the fourteen values, pooled, are compared.
-> let g = frame(s = [2.9, 3.0, 2.5, 2.6, 3.2, 3.8, 2.7, 4.0, 2.4, 2.8, 3.4, 3.7, 2.2, 2.0], site = [1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3])
+> let g = frame(
+>     s = [2.9, 3.0, 2.5, 2.6, 3.2, 3.8, 2.7, 4.0, 2.4, 2.8, 3.4, 3.7, 2.2, 2.0],
+>     site = [1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3],
+> )
 > g.kruskal_test(s, group: site)
 kruskal_test · s by site
   H0: the distribution of s is the same in every group of site
@@ -106,10 +109,14 @@ kruskal_test · wage by industry
 H(11) = 29.95   p = 0.002
 decision at α = 0.05: reject H0 (p = 0.002)
 chi-squared approximation over 12 groups, ranks averaged over ties and the tie correction applied
-note: 26 rows with NA in wage dropped (line 3)
+note: 26 rows with NA in wage dropped (line 6)
 
 // Data given as counts: each row is a score with the number of people who gave it.
-> let scores = frame(score = [1, 2, 3, 4, 5, 1, 2, 3, 4, 5], arm = ["a", "a", "a", "a", "a", "b", "b", "b", "b", "b"], count = [3, 8, 14, 9, 4, 6, 11, 12, 5, 2])
+> let scores = frame(
+>     score = [1, 2, 3, 4, 5, 1, 2, 3, 4, 5],
+>     arm = ["a", "a", "a", "a", "a", "b", "b", "b", "b", "b"],
+>     count = [3, 8, 14, 9, 4, 6, 11, 12, 5, 2],
+> )
 > scores.kruskal_test(score, group: arm, weights: count, weight_type: frequency)
 kruskal_test · score by arm
   H0: the distribution of score is the same in every group of arm

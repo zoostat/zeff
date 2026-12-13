@@ -73,8 +73,8 @@ Leaving an item that is worded the other way round as it is. In the survey `enga
 fourth statement is "I often think of leaving":
 
 > let e = dataset(engagement).reliability([eng1..eng6])
-note: 214 rows with NA in eng1, eng2, eng3, eng4, eng5 or eng6 dropped (line 9)
-warning[W0213]: `eng4` runs against the rest of the scale: its correlation with the sum of the other items is negative (line 9)
+note: 214 rows with NA in eng1, eng2, eng3, eng4, eng5 or eng6 dropped (line 14)
+warning[W0213]: `eng4` runs against the rest of the scale: its correlation with the sum of the other items is negative (line 14)
   = help: an item worded the other way round is named in `reverse:`, as `reverse: [eng4]`; the items are left as they are here
 
 Alpha comes out as 0.508 where it should be 0.851. Name the item in `reverse:`.
@@ -137,7 +137,12 @@ alpha of the items as scored = 0.851   average correlation between items = 0.487
 note: 214 rows with NA in eng1, eng2, eng3, eng4, eng5 or eng6 dropped (line 3)
 
 // Questions answered right or wrong: alpha is KR-20.
-> let quiz = frame(q1 = [1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 0, 1, 1], q2 = [1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0], q3 = [1, 1, 1, 1, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 1, 1], q4 = [0, 0, 1, 1, 0, 1, 1, 1, 1, 0, 0, 1, 0, 0, 1, 1])
+> let quiz = frame(
+>     q1 = [1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 0, 1, 1],
+>     q2 = [1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0],
+>     q3 = [1, 1, 1, 1, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 1, 1],
+>     q4 = [0, 0, 1, 1, 0, 1, 1, 1, 1, 0, 0, 1, 0, 0, 1, 1],
+> )
 > quiz.reliability([q1, q2, q3, q4], standardize: false, ci: feldt)
 reliability · Cronbach's alpha · 4 items
 N = 16 rows with every item

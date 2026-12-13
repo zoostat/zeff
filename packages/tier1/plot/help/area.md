@@ -129,7 +129,10 @@ ribbon, lines, step, plot
 // The number of rows in each year, as an area down to zero with its line.
 > let d = dataset(wages)
 > let counts = d.aggregate(rows = n(), by: year)
-> counts.plot(x: year, y: rows).area().lines()
+> counts
+>     .plot(x: year, y: rows)
+>     .area()
+>     .lines()
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 2)
 plot · counts · rows against year
 
@@ -155,7 +158,7 @@ plot · counts · rows against year
 // An area for each category, each down to zero, one over another: the default of `position:` written out.
 > let parts = d.aggregate(rows = n(), by: [year, union])
 > parts.plot(x: year, y: rows, fill: union).area(position: overlay, alpha: 0.4)
-note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 5)
+note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 8)
 plot · parts · rows against year
 
   axis   title           scale    limits               breaks
@@ -209,7 +212,10 @@ plot · parts · rows against year
 
 // A frame and variables for the layer alone: the rows of the union members under the line of all.
 > let members = parts.where(union == 1)
-> counts.plot(x: year, y: rows).lines().area(data: members, x: year, y: rows)
+> counts
+>     .plot(x: year, y: rows)
+>     .lines()
+>     .area(data: members, x: year, y: rows)
 plot · counts · rows against year
 
   axis   title           scale    limits               breaks

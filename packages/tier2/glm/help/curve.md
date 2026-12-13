@@ -167,7 +167,10 @@ frame · 4 rows × 3 variables
 
 // On rows the fit did not see: fitted to the years up to 2017, the curve on the later years.
 > let later = wages.where(year > 2017)
-> wages.where(year <= 2017).glm(union ~ educ + exper + exper^2 + female + industry, family: binomial).curve(newdata: later, type: roc)
+> wages
+>     .where(year <= 2017)
+>     .glm(union ~ educ + exper + exper^2 + female + industry, family: binomial)
+>     .curve(newdata: later, type: roc)
 curve · union ~ educ + exper + exper^2 + female + industry · ROC
 N = 4,995: 1,562 with `union` 1 and 3,433 with 0 among the rows of `newdata` (5 left out for NA in a variable of the model)
 area under the curve = 0.6586   95% CI [0.6426, 0.6747]

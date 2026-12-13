@@ -83,7 +83,10 @@ frame · 4 rows × 4 variables · panel worker × year
   4        1   2018   15.68      -1.6
 
 // A gap in time gives `NA`, where a difference of neighbouring rows would span two years.
-> w.where(year != 2017).add(change = diff(wage)).head(4)
+> w
+>     .where(year != 2017)
+>     .add(change = diff(wage))
+>     .head(4)
 frame · 4 rows × 4 variables · panel worker × year
 
       worker   year    wage   change

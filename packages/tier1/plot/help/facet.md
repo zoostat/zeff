@@ -110,7 +110,10 @@ table of layers counts the marks of each layer over all the panels.
 ## A common mistake
 Giving `by:` together with `rows:` or `cols:`. The panels come one after another, or in a grid, not both:
 
-> dataset(wages).plot(x: industry).bars().facet(by: union, rows: female)
+> dataset(wages)
+>     .plot(x: industry)
+>     .bars()
+>     .facet(by: union, rows: female)
 error[Z0401]: `by:` of `facet` lays the panels one after another, and `rows:` and `cols:` lay them in a grid: a plot has one or the other
   = help: for a grid write `facet(rows: union, cols: female)`; for a panel for each pair of values, one after another, write `facet(by: [union, female])`
 
@@ -137,7 +140,10 @@ plot, coord, scale_x, scale_y, legend, export
 ## Examples
 // Wage against schooling, a panel for each value of union membership, on the same axes.
 > let w = dataset(wages).where(year == 2019)
-> w.plot(x: educ, y: wage).points(alpha: 0.3).facet(by: union)
+> w
+>     .plot(x: educ, y: wage)
+>     .points(alpha: 0.3)
+>     .facet(by: union)
 plot · w · wage against educ
 
   axis   title                scale    limits              breaks
@@ -151,7 +157,10 @@ panels: 2 by union: no, yes
 note: 26 rows with NA in wage dropped (line 2)
 
 // A panel for each pair of values of two variables.
-> w.plot(x: educ, y: wage).points(alpha: 0.3).facet(by: [female, union])
+> w
+>     .plot(x: educ, y: wage)
+>     .points(alpha: 0.3)
+>     .facet(by: [female, union])
 plot · w · wage against educ
 
   axis   title                scale    limits              breaks
@@ -162,10 +171,13 @@ plot · w · wage against educ
       1   points   w      1,492   size 4.5, alpha 0.3
 
 panels: 4 by female and union: male, no, male, yes, female, no, female, yes
-note: 26 rows with NA in wage dropped (line 3)
+note: 26 rows with NA in wage dropped (line 6)
 
 // A grid: a row of panels for each sex and a column for each value of union membership.
-> w.plot(x: educ, y: wage).points(alpha: 0.3).facet(rows: female, cols: union)
+> w
+>     .plot(x: educ, y: wage)
+>     .points(alpha: 0.3)
+>     .facet(rows: female, cols: union)
 plot · w · wage against educ
 
   axis   title                scale    limits              breaks
@@ -176,10 +188,13 @@ plot · w · wage against educ
       1   points   w      1,492   size 4.5, alpha 0.3
 
 panels: 4, 2 rows by female (male, female) and 2 columns by union (no, yes)
-note: 26 rows with NA in wage dropped (line 4)
+note: 26 rows with NA in wage dropped (line 10)
 
 // Columns alone, with the default of `scales:` written out.
-> w.plot(x: educ, y: wage).points(alpha: 0.3).facet(cols: union, scales: fixed)
+> w
+>     .plot(x: educ, y: wage)
+>     .points(alpha: 0.3)
+>     .facet(cols: union, scales: fixed)
 plot · w · wage against educ
 
   axis   title                scale    limits              breaks
@@ -190,10 +205,13 @@ plot · w · wage against educ
       1   points   w      1,492   size 4.5, alpha 0.3
 
 panels: 2, 2 columns by union (no, yes)
-note: 26 rows with NA in wage dropped (line 5)
+note: 26 rows with NA in wage dropped (line 14)
 
 // Rows alone, each with a `y` axis of its own, so that two histograms are compared by shape and not by height.
-> w.plot(x: wage).histogram().facet(rows: female, scales: free_y)
+> w
+>     .plot(x: wage)
+>     .histogram()
+>     .facet(rows: female, scales: free_y)
 plot · w · wage
 
   axis   title         scale    limits              breaks
@@ -204,10 +222,13 @@ plot · w · wage
       1   histogram   w         68   34 bins of 2.91676 from 5.42
 
 panels: 2, 2 rows by female (male, female); each row with its own `y` axis
-note: 26 rows with NA in wage dropped (line 6)
+note: 26 rows with NA in wage dropped (line 18)
 
 // Each panel with an `x` axis of its own.
-> w.plot(x: wage).density().facet(by: union, scales: free_x)
+> w
+>     .plot(x: wage)
+>     .density()
+>     .facet(by: union, scales: free_x)
 plot · w · wage
 
   axis   title         scale    limits                     breaks
@@ -218,10 +239,13 @@ plot · w · wage
       1   density   w      1,024   gaussian kernel, Silverman's bandwidth, width 1, 2 lines
 
 panels: 2 by union: no, yes; each with its own `x` axis
-note: 26 rows with NA in wage dropped (line 7)
+note: 26 rows with NA in wage dropped (line 22)
 
 // Twelve panels, each with both axes of its own.
-> w.plot(x: educ, y: wage).points(alpha: 0.3).facet(by: industry, scales: free)
+> w
+>     .plot(x: educ, y: wage)
+>     .points(alpha: 0.3)
+>     .facet(by: industry, scales: free)
 plot · w · wage against educ
 
   axis   title                scale    limits              breaks
@@ -232,4 +256,4 @@ plot · w · wage against educ
       1   points   w      1,492   size 4.5, alpha 0.3
 
 panels: 12 by industry: Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more; each with its own `x` and `y` axes
-note: 26 rows with NA in wage dropped (line 8)
+note: 26 rows with NA in wage dropped (line 26)

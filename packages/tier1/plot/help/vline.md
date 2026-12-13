@@ -81,7 +81,10 @@ under the points and `p.points().vline(at: 2.5)` over them.
 ## A common mistake
 Writing the style in quotation marks. It is one of six words, written bare:
 
-> dataset(wages).plot(x: educ, y: wage).points().vline(at: 12, style: "dotted")
+> dataset(wages)
+>     .plot(x: educ, y: wage)
+>     .points()
+>     .vline(at: 12, style: "dotted")
 error[Z0403]: expected one of solid, dashed, dotted, dash_dot, long_dash, dash_dot_dot, found text
   = help: write the word without quotes: `dotted`
 
@@ -109,7 +112,10 @@ hline, lines, plot
 // The mean wage as an upright line over a histogram.
 > let w = dataset(wages).where(year == 2019)
 > let typical = w.mean(wage)
-> w.plot(x: wage).histogram().vline(at: typical)
+> w
+>     .plot(x: wage)
+>     .histogram()
+>     .vline(at: typical)
 warning[W0201]: 26 rows with NA in wage were skipped (line 2)
 plot · w · wage
 
@@ -124,8 +130,11 @@ note: 26 rows with NA in wage dropped (line 3)
 
 // The median, in a colour, solid and wider.
 > let middle = w.median(wage)
-> w.plot(x: wage).histogram().vline(at: middle, color: "firebrick", style: solid, width: 1.5)
-warning[W0201]: 26 rows with NA in wage were skipped (line 4)
+> w
+>     .plot(x: wage)
+>     .histogram()
+>     .vline(at: middle, color: "firebrick", style: solid, width: 1.5)
+warning[W0201]: 26 rows with NA in wage were skipped (line 7)
 plot · w · wage
 
   axis   title         scale    limits              breaks
@@ -135,11 +144,14 @@ plot · w · wage
   layer   mark        data   marks   settings
       1   histogram   w         34   34 bins of 2.91676 from 5.42
       2   vline       w          1   at 27.585, color firebrick, width 1.5, style solid
-note: 26 rows with NA in wage dropped (line 5)
+note: 26 rows with NA in wage dropped (line 8)
 
 // A line at each value of a variable of a small frame, each in the colour of its level.
 > let years = frame(schooling = [12, 16], level = ["school", "degree"])
-> w.plot(x: educ, y: wage).points(alpha: 0.3).vline(data: years, at: schooling, color: level, style: dash_dot)
+> w
+>     .plot(x: educ, y: wage)
+>     .points(alpha: 0.3)
+>     .vline(data: years, at: schooling, color: level, style: dash_dot)
 plot · w · wage against educ
 
   axis   title                scale    limits              breaks
@@ -152,12 +164,15 @@ plot · w · wage against educ
   layer   mark     data    marks   settings
       1   points   w       1,492   size 4.5, alpha 0.3
       2   vline    years       2   at schooling, color by level, width 0.5, style dash_dot
-note: 26 rows with NA in wage dropped (line 7)
+note: 26 rows with NA in wage dropped (line 13)
 
 // On an axis of dates a line stands at a date.
 > let v = frame(read = ["2024-01-15", "2024-02-29", "2024-06-20"], level = [3, 5, 6])
 > let visits = v.add(day = date(read))
-> visits.plot(x: day, y: level).lines().vline(at: date("2024-03-10"))
+> visits
+>     .plot(x: day, y: level)
+>     .lines()
+>     .vline(at: date("2024-03-10"))
 plot · visits · level against day
 
   axis   title   scale    limits                     breaks
@@ -170,7 +185,10 @@ plot · visits · level against day
 
 // The dates of a frame of events, with the default of `style:` written out.
 > let events = frame(read = ["2024-03-10", "2024-05-01"]).add(day = date(read))
-> visits.plot(x: day, y: level).lines().vline(data: events, at: day, style: dashed)
+> visits
+>     .plot(x: day, y: level)
+>     .lines()
+>     .vline(data: events, at: day, style: dashed)
 plot · visits · level against day
 
   axis   title   scale    limits                     breaks

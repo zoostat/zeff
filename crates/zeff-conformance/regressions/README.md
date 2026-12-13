@@ -16,7 +16,9 @@ To add one, when a bug is fixed:
 1. Shrink the report with `zeff report-bug` (with `--synthetic` where the rows matter), or
    write the smallest script that showed the fault. Write the rows into the script with
    `frame(...)`, so that it needs no file.
-2. Save it here as `<what_was_wrong>.zeff`, with the comment at its head.
+2. Save it here as `<what_was_wrong>.zeff`, with the comment at its head, formatted with
+   `zeff fmt` (a test of the syntax crate holds every one formatted, but
+   `chain_from_the_lone_dot.zeff`, which is given to the formatter as it was written).
 3. Add its entry to `REGRESSIONS`: `Held::Run` for a script that is run, `Held::Format` for a
    text the formatter is given.
 4. Regenerate `expected.txt` (`cargo run -p zeff-conformance > crates/zeff-conformance/expected.txt`)

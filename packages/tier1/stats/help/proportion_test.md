@@ -163,7 +163,11 @@ z = -1.38   p = 0.083
 decision at α = 0.1: reject H0 (p = 0.083)
 
 // A table given as counts, one row for each cell: 18 of 25 improved with the treatment and 9 of 25 without.
-> let trial = frame(treated = ["yes", "yes", "no", "no"], improved = [1, 0, 1, 0], count = [18, 7, 9, 16])
+> let trial = frame(
+>     treated = ["yes", "yes", "no", "no"],
+>     improved = [1, 0, 1, 0],
+>     count = [18, 7, 9, 16],
+> )
 > trial.proportion_test(improved, group: treated, weights: count, weight_type: frequency)
 proportion_test · two-sample · improved by treated
   H0: the population proportions of improved are equal in no and yes        π(no) − π(yes) = 0

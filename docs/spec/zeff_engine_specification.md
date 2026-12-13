@@ -430,10 +430,10 @@ mypkg    = { path = "../mypkg" }                              # local developmen
 ```
 
 ```
-use survival                      // every public name; refused if one collides (Z0107)
-use pls_sem::pls                  // one name
-let fit  = lung.coxph(time ~ age + sex, event: status)                 // after `use survival`
-let fit2 = lung.survival::coxph(time ~ age + sex, event: status)       // always available, qualified
+use survival                                          // every public name; refused if one collides (Z0107)
+use pls_sem::pls                                      // one name
+let fit = lung.coxph(time ~ age + sex, event: status)  // after `use survival`
+let fit2 = lung.survival::coxph(time ~ age + sex, event: status)  // always available, qualified
 ```
 
 `use` lines come before the first statement and apply file-wide; a qualified name works in method position (`"." qname "("` in section 3.4 of the Language Reference). One version of a package per project, so the flat namespace holds; a package may not override a built-in or another package's name; a package's functions may be methods on built-in types (any function whose first parameter is a `Frame` is a frame method) and must implement the result and estimator interfaces for their own result types, which is what makes `report`, `plot` and Zemp's dialogs work for them.
@@ -460,9 +460,9 @@ A run uses the lock, never the requirement (Z0703). The desktop stores packages 
 `datasets`, eleventh in tier 1, ships every dataset the help pages, tests and samples use, and lets a user load one by name. It is also the package behind the `zeff:` data root, so the two spellings are one thing:
 
 ```
-let wages = dataset(wages)                 // by name, with labels, categories and panel declaration
-let wages = import("zeff:wages.csv")       // the data root the help pages use; Parquet is also there
-datasets()                                 // name · rows × columns · kind · licence · source · size
+let wages = dataset(wages)                            // by name, with labels, categories and panel declaration
+let wages = import("zeff:wages.csv")                  // the data root the help pages use; Parquet is also there
+datasets()                                            // name · rows × columns · kind · licence · source · size
 ```
 
 **Two kinds of dataset, one rule each.**
@@ -488,14 +488,20 @@ Zeff scripts reach the network only through `fetch`, and only in a project that 
 **Sources.** `fetch` is the first of a family. Anything a project reads from outside its folder and data roots, an API, a database server, a survey platform or a cloud folder, is a *source*, and every source follows the same four rules: it is enabled per project in `zeff.toml`; credentials come only through `secret()`; every response is hashed, cached and recorded in the run record; and it is replayed by default, fetched again with `--refresh` and forbidden with `--offline`. Database queries and survey-platform downloads arrive as further source functions after 1.0 (section 14.1), each with its own key under `[project]` beside `network`.
 
 ```
-let gdp = fetch("https://api.worldbank.org/v2/country/all/indicator/NY.GDP.MKTP.CD",
-                params: {format: "json", per_page: 100, date: "2000:2024"},
-                as: json, records: "1")                  // the array of records in the response
+let gdp = fetch(
+    "https://api.worldbank.org/v2/country/all/indicator/NY.GDP.MKTP.CD",
+    params: {format: "json", per_page: 100, date: "2000:2024"},
+    as: json,
+    records: "1",                                     // the array of records in the response
+)
     .select([date, value])
 
-let prices = fetch("https://api.example.org/resource/...",
-                   params: {`api-key`: secret("DATA_API_KEY"), format: "csv", limit: 1000},
-                   as: csv, pages: {param: offset, step: 1000, until: empty})
+let prices = fetch(
+    "https://api.example.org/resource/...",
+    params: {`api-key`: secret("DATA_API_KEY"), format: "csv", limit: 1000},
+    as: csv,
+    pages: {param: offset, step: 1000, until: empty},
+)
 ```
 
 | Function | Rule |

@@ -117,7 +117,14 @@ add_time, date, datetime, today
 84630
 
 // Row by row on columns: the waiting time of each visit in whole minutes, NA where a time is missing.
-> let visits = frame(arrived = [datetime("2026-03-02T09:15"), datetime("2026-03-02T10:02"), NA], served = [datetime("2026-03-02T09:41"), datetime("2026-03-02T11:30"), datetime("2026-03-02T12:00")])
+> let visits = frame(
+>     arrived = [datetime("2026-03-02T09:15"), datetime("2026-03-02T10:02"), NA],
+>     served = [
+>         datetime("2026-03-02T09:41"),
+>         datetime("2026-03-02T11:30"),
+>         datetime("2026-03-02T12:00"),
+>     ],
+> )
 > visits.add(wait = time_between(arrived, served, unit: minute))
 frame · 3 rows × 3 variables
 
@@ -127,7 +134,10 @@ frame · 3 rows × 3 variables
   3   NA                    2026-03-02T12:00:00     NA
 
 // Whole weeks of a loan, counted in sevens of days from the day it was issued.
-> let loans = frame(issued = [date("2026-01-05"), date("2026-02-20")], repaid = [date("2026-03-01"), date("2026-02-20")])
+> let loans = frame(
+>     issued = [date("2026-01-05"), date("2026-02-20")],
+>     repaid = [date("2026-03-01"), date("2026-02-20")],
+> )
 > loans.add(weeks = time_between(issued, repaid, unit: week))
 frame · 2 rows × 3 variables
 

@@ -145,7 +145,11 @@ warning[W0211]: 2 of 3 expected counts are below 5, so the chi-squared approxima
   = help: `fisher_test` is exact for a small table; merging sparse values raises the expected counts
 
 // A table given as counts, one row for each cell, with frequency weights.
-> let tab = frame(treated = ["yes", "yes", "no", "no"], improved = ["yes", "no", "yes", "no"], count = [18, 7, 9, 16])
+> let tab = frame(
+>     treated = ["yes", "yes", "no", "no"],
+>     improved = ["yes", "no", "yes", "no"],
+>     count = [18, 7, 9, 16],
+> )
 > tab.chi2_test(treated, improved, weights: count, weight_type: frequency)
 chi2_test · independence · treated × improved
   H0: treated and improved are independent in the population

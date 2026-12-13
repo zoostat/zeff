@@ -99,7 +99,10 @@ earlier statement has printed stays printed.
 ## A common mistake
 Giving `scale` one colour, to draw every mark in it. `scale` says how a variable is shown; one colour for every mark belongs to the layer:
 
-> dataset(wages).plot(x: educ, y: wage).points().scale(color: "firebrick")
+> dataset(wages)
+>     .plot(x: educ, y: wage)
+>     .points()
+>     .scale(color: "firebrick")
 error[Z0401]: `color` of `scale` must be a List or viridis | okabe_ito, but this is a Str
   = help: usage: `p.scale(color: List | viridis | okabe_ito, fill: List | viridis | okabe_ito, size: List, shape: List)`
 
@@ -129,7 +132,10 @@ scale_x, scale_y, plot, points, bars
 ## Examples
 // Two colours for two categories, in their order.
 > let w = dataset(wages).where(year == 2019)
-> w.plot(x: educ, y: wage, color: union).points(alpha: 0.5).scale(color: ["grey", "firebrick"])
+> w
+>     .plot(x: educ, y: wage, color: union)
+>     .points(alpha: 0.5)
+>     .scale(color: ["grey", "firebrick"])
 plot · w · wage against educ
 
   axis   title                scale    limits              breaks
@@ -144,7 +150,10 @@ plot · w · wage against educ
 note: 26 rows with NA in wage dropped (line 2)
 
 // A ramp for a number, from its lowest value to its highest.
-> w.plot(x: educ, y: wage, color: hours).points().scale(color: ["white", "steelblue"])
+> w
+>     .plot(x: educ, y: wage, color: hours)
+>     .points()
+>     .scale(color: ["white", "steelblue"])
 plot · w · wage against educ
 
   axis   title                scale    limits              breaks
@@ -156,10 +165,13 @@ plot · w · wage against educ
 
   layer   mark     data   marks   settings
       1   points   w      1,489   size 4.5, alpha 1
-note: 29 rows with NA in wage or hours dropped (line 3)
+note: 29 rows with NA in wage or hours dropped (line 6)
 
 // A palette by its name: `viridis` has a colour for each of twelve categories, where the usual palette has eight.
-> w.plot(x: educ, y: wage, color: industry).points().scale(color: viridis)
+> w
+>     .plot(x: educ, y: wage, color: industry)
+>     .points()
+>     .scale(color: viridis)
 plot · w · wage against educ
 
   axis   title                scale    limits              breaks
@@ -174,10 +186,13 @@ plot · w · wage against educ
 
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 1
-note: 26 rows with NA in wage dropped (line 4)
+note: 26 rows with NA in wage dropped (line 10)
 
 // The usual palette of categories, written out.
-> w.plot(x: educ, y: wage, color: union).points().scale(color: okabe_ito)
+> w
+>     .plot(x: educ, y: wage, color: union)
+>     .points()
+>     .scale(color: okabe_ito)
 plot · w · wage against educ
 
   axis   title                scale    limits              breaks
@@ -189,10 +204,13 @@ plot · w · wage against educ
 
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 1
-note: 26 rows with NA in wage dropped (line 5)
+note: 26 rows with NA in wage dropped (line 14)
 
 // The colours of fills.
-> w.plot(x: industry, fill: union).bars().scale(fill: ["grey", "steelblue"])
+> w
+>     .plot(x: industry, fill: union)
+>     .bars()
+>     .scale(fill: ["grey", "steelblue"])
 plot · w · industry
 
   axis   title      scale      limits           breaks
@@ -206,7 +224,10 @@ plot · w · industry
       1   bars   w         24   width 0.9, alpha 1
 
 // Two sizes: the diameters of the smallest and of the largest value drawn.
-> w.plot(x: educ, y: wage, size: hours).points(alpha: 0.3).scale(size: [1, 8])
+> w
+>     .plot(x: educ, y: wage, size: hours)
+>     .points(alpha: 0.3)
+>     .scale(size: [1, 8])
 plot · w · wage against educ
 
   axis   title                scale    limits              breaks
@@ -218,10 +239,13 @@ plot · w · wage against educ
 
   layer   mark     data   marks   settings
       1   points   w      1,489   size by hours, alpha 0.3
-note: 29 rows with NA in wage or hours dropped (line 7)
+note: 29 rows with NA in wage or hours dropped (line 22)
 
 // One size: by area from zero, the largest mark 10 points across.
-> w.plot(x: educ, y: wage, size: hours).points(alpha: 0.3).scale(size: [10])
+> w
+>     .plot(x: educ, y: wage, size: hours)
+>     .points(alpha: 0.3)
+>     .scale(size: [10])
 plot · w · wage against educ
 
   axis   title                scale    limits              breaks
@@ -233,10 +257,13 @@ plot · w · wage against educ
 
   layer   mark     data   marks   settings
       1   points   w      1,489   size by hours, alpha 0.3
-note: 29 rows with NA in wage or hours dropped (line 8)
+note: 29 rows with NA in wage or hours dropped (line 26)
 
 // A shape for each category, with colours of the script's choosing.
-> w.plot(x: educ, y: wage, color: union, shape: union).points().scale(color: ["black", "firebrick"], shape: ["circle_open", "cross"])
+> w
+>     .plot(x: educ, y: wage, color: union, shape: union)
+>     .points()
+>     .scale(color: ["black", "firebrick"], shape: ["circle_open", "cross"])
 plot · w · wage against educ
 
   axis   title                scale    limits              breaks
@@ -249,4 +276,4 @@ plot · w · wage against educ
 
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, shape by union, alpha 1
-note: 26 rows with NA in wage dropped (line 9)
+note: 26 rows with NA in wage dropped (line 30)

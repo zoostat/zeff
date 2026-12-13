@@ -81,7 +81,10 @@ frame · 4 rows × 5 variables · panel worker × year
   4        1   2018   15.68   17.28    -0.250836
 
 // A gap in time gives `NA`: without its row of 2017, the worker has no lag in 2018.
-> w.where(year != 2017).add(prev = lag(wage)).head(4)
+> w
+>     .where(year != 2017)
+>     .add(prev = lag(wage))
+>     .head(4)
 frame · 4 rows × 4 variables · panel worker × year
 
       worker   year    wage    prev

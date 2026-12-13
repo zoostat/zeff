@@ -121,7 +121,10 @@ in its light form. The theme is used when the figure is written by `export`, whi
 ## A common mistake
 Asking for type smaller than a page carries. The base size is 9 points or more:
 
-> dataset(wages).plot(x: industry).bars().theme(base_size: 6)
+> dataset(wages)
+>     .plot(x: industry)
+>     .bars()
+>     .theme(base_size: 6)
 error[Z0401]: `base_size:` of `theme` is the size of the titles of the axes, in points, and must be 9 or more, but this is 6
   = help: the labels of the axes are eight ninths of the base size, and no text of a figure is set below 8 points; a figure for a slide takes `theme(slide)`, whose base size is 18
 

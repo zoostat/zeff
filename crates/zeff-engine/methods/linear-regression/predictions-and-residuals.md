@@ -20,7 +20,10 @@ predictions are logarithms too.
 > let wages = dataset(wages)
 > let m = wages.reg(log(wage) ~ educ + exper + female)
 > m.predict(frame(educ = [12, 16], exper = [10, 10], female = [1, 1]))
-> wages.add(fit = m.fitted(), res = m.residuals()).select([wage, educ, fit, res]).head(3)
+> wages
+>     .add(fit = m.fitted(), res = m.residuals())
+>     .select([wage, educ, fit, res])
+>     .head(3)
 Column<Float> · 2 values
 2.8992
 3.20323

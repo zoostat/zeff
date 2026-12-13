@@ -81,7 +81,10 @@ under the points and `p.points().hline(at: 0)` over them.
 ## A common mistake
 Giving the place without its name. The first place of the call is the layer's frame, so the number is taken for `data:`:
 
-> dataset(wages).plot(x: educ, y: wage).points().hline(0)
+> dataset(wages)
+>     .plot(x: educ, y: wage)
+>     .points()
+>     .hline(0)
 error[Z0401]: `data` of `hline` must be a Frame, but this is an Int
   = help: usage: `p.hline(data: Frame, at: Float | Date | DateTime | Var, color: Var | Str, style: solid | dashed | dotted | dash_dot | long_dash | dash_dot_dot = dashed, width: Float = 0.5)`
 
@@ -108,7 +111,10 @@ vline, lines, plot
 // The mean wage as a level line across a scatter.
 > let w = dataset(wages).where(year == 2019)
 > let typical = w.mean(wage)
-> w.plot(x: educ, y: wage).points(alpha: 0.3).hline(at: typical)
+> w
+>     .plot(x: educ, y: wage)
+>     .points(alpha: 0.3)
+>     .hline(at: typical)
 warning[W0201]: 26 rows with NA in wage were skipped (line 2)
 plot · w · wage against educ
 
@@ -122,7 +128,10 @@ plot · w · wage against educ
 note: 26 rows with NA in wage dropped (line 3)
 
 // A place written as a number, in a colour, solid and wider.
-> w.plot(x: educ, y: wage).points(alpha: 0.3).hline(at: 30, color: "firebrick", style: solid, width: 1.5)
+> w
+>     .plot(x: educ, y: wage)
+>     .points(alpha: 0.3)
+>     .hline(at: 30, color: "firebrick", style: solid, width: 1.5)
 plot · w · wage against educ
 
   axis   title                scale    limits              breaks
@@ -132,11 +141,14 @@ plot · w · wage against educ
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 0.3
       2   hline    w          1   at 30, color firebrick, width 1.5, style solid
-note: 26 rows with NA in wage dropped (line 4)
+note: 26 rows with NA in wage dropped (line 7)
 
 // A line at each value of a variable of a small frame, each in the colour of its kind.
 > let limits = frame(level = [20, 40], kind = ["lower", "upper"])
-> w.plot(x: educ, y: wage).points(alpha: 0.3).hline(data: limits, at: level, color: kind, style: dotted)
+> w
+>     .plot(x: educ, y: wage)
+>     .points(alpha: 0.3)
+>     .hline(data: limits, at: level, color: kind, style: dotted)
 plot · w · wage against educ
 
   axis   title                scale    limits              breaks
@@ -149,10 +161,13 @@ plot · w · wage against educ
   layer   mark     data     marks   settings
       1   points   w        1,492   size 4.5, alpha 0.3
       2   hline    limits       2   at level, color by kind, width 0.5, style dotted
-note: 26 rows with NA in wage dropped (line 6)
+note: 26 rows with NA in wage dropped (line 12)
 
 // The default of `style:` written out.
-> w.plot(x: educ, y: wage).points(alpha: 0.3).hline(at: typical, style: dashed)
+> w
+>     .plot(x: educ, y: wage)
+>     .points(alpha: 0.3)
+>     .hline(at: typical, style: dashed)
 plot · w · wage against educ
 
   axis   title                scale    limits              breaks
@@ -162,4 +177,4 @@ plot · w · wage against educ
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 0.3
       2   hline    w          1   at 30.5521, width 0.5, style dashed
-note: 26 rows with NA in wage dropped (line 7)
+note: 26 rows with NA in wage dropped (line 16)

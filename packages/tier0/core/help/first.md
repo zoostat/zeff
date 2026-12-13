@@ -60,7 +60,11 @@ last, reversed, len
 b
 
 // The value of the first row of a column.
-> let prices = frame(firm = ["a", "a", "b", "b", "b"], year = [2020, 2021, 2020, 2021, 2022], price = [10.0, 12.5, 7.0, 8.0, 9.0])
+> let prices = frame(
+>     firm = ["a", "a", "b", "b", "b"],
+>     year = [2020, 2021, 2020, 2021, 2022],
+>     price = [10.0, 12.5, 7.0, 8.0, 9.0],
+> )
 > first(prices["price"])
 10
 

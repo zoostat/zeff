@@ -110,6 +110,9 @@ warning[W0206]: `recode`: "Sout" is not a value of `region` (line 7)
 note: `region` recoded: 599 rows changed (line 7)
 
 // `NA` as a value makes rows missing.
-> dataset(firms).recode(size, [0 => NA]).where(is_missing(size)).n_rows()
+> dataset(firms)
+>     .recode(size, [0 => NA])
+>     .where(is_missing(size))
+>     .n_rows()
 3
 note: `size` recoded: 3 rows changed (line 8)

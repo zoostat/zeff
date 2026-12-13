@@ -87,7 +87,10 @@ warning[W0201]: 210 rows with NA in wage were skipped (line 4)
 5856
 
 // Inside `add`: each row's share of the total of its group.
-> wages.add(share = hours / sum(hours), by: year).select([worker, year, hours, share]).head(3)
+> wages
+>     .add(share = hours / sum(hours), by: year)
+>     .select([worker, year, hours, share])
+>     .head(3)
 frame · 3 rows × 4 variables · panel worker × year
 
       worker   year   hours         share

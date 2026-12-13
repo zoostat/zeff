@@ -17,7 +17,10 @@
 /// related: For the mean itself, use `mean`.
 /// see also: standardize, mean, sd
 /// example: Years of schooling less their mean, for the wages of one year.
-/// > let w = dataset(wages).where(year == 2019).select([worker, year, educ]).add(educ_c = center(educ))
+/// > let w = dataset(wages)
+/// >     .where(year == 2019)
+/// >     .select([worker, year, educ])
+/// >     .add(educ_c = center(educ))
 /// > w.head(3)
 /// frame · 3 rows × 4 variables · panel worker × year
 ///
@@ -32,11 +35,15 @@
 /// > let d = dataset(wages).add(educ_c = center(educ), exper_c = center(exper))
 /// > d.reg(log(wage) ~ educ_c * exper_c).coef(educ_c)
 /// > d.reg(log(wage) ~ educ * exper).coef(educ)
-/// warning[W0201]: 22 rows with NA in exper were skipped (line 4)
+/// warning[W0201]: 22 rows with NA in exper were skipped (line 7)
 /// 0.0760919
 /// 0.0577602
 /// example: Within each group with `by:`: schooling against the mean of the same year.
-/// > dataset(wages).add(educ_c = center(educ), by: year).where(worker == 1).select([worker, year, educ, educ_c]).head(2)
+/// > dataset(wages)
+/// >     .add(educ_c = center(educ), by: year)
+/// >     .where(worker == 1)
+/// >     .select([worker, year, educ, educ_c])
+/// >     .head(2)
 /// frame · 2 rows × 4 variables · panel worker × year
 ///
 ///       worker   year   educ    educ_c

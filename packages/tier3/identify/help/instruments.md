@@ -112,7 +112,8 @@ latent, so no instrument and in no set: ability
 >     region -> [offer, productivity]
 >     ability -> [training, productivity]
 >     latent ability
-> }.instruments(exposure: training, outcome: productivity)
+> }
+>     .instruments(exposure: training, outcome: productivity)
 instruments · 1 for the effect of training on productivity
 
   instrument   given
@@ -125,7 +126,8 @@ latent, so no instrument and in no set: ability
 > dag {
 >     age -> training -> productivity
 >     age -> productivity
-> }.instruments(exposure: training, outcome: productivity)
+> }
+>     .instruments(exposure: training, outcome: productivity)
 instruments · 0 for the effect of training on productivity
 the graph allows no instrument among its observed variables for the effect of training on productivity
 

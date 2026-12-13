@@ -42,7 +42,11 @@ category, base, n_distinct
 
 ## Examples
 // The levels of a category made from text, sorted.
-> let staff = frame(name = ["Ann", "Bob", "Cy", "Dee"], dept = ["Sales", "IT", "Sales", "HR"], grade = [2, 1, 3, 2])
+> let staff = frame(
+>     name = ["Ann", "Bob", "Cy", "Dee"],
+>     dept = ["Sales", "IT", "Sales", "HR"],
+>     grade = [2, 1, 3, 2],
+> )
 > levels(category(staff["dept"]))
 HR
 IT

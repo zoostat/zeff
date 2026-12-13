@@ -101,7 +101,10 @@ caption: Bars: 95% confidence intervals
 coordinates: flipped, `x` up the side and `y` along the foot
 
 // The default plot of a curve: the curve.
-> w.glm(union ~ educ + exper, family: binomial).curve(type: roc).plot()
+> w
+>     .glm(union ~ educ + exper, family: binomial)
+>     .curve(type: roc)
+>     .plot()
 plot · sensitivity against false_positive_rate
 
   axis   title             scale    limits          breaks

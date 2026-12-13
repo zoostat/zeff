@@ -108,7 +108,8 @@ frame · 4 rows × 4 variables
 18179
 
 // After instrumental variables: the regressors of the equation, and after them the instruments outside it.
-> let iv = dataset(staff).ivreg(productivity ~ age + training, instruments: training ~ offer + distance)
+> let iv = dataset(staff)
+>     .ivreg(productivity ~ age + training, instruments: training ~ offer + distance)
 > iv.design().head(3)
 frame · 3 rows × 5 variables
 

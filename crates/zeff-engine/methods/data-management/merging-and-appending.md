@@ -21,7 +21,10 @@ dropped or given a suffix. `append` stacks frames, filling a variable that one l
 ## Example
 > let w = dataset(wages)
 > let firms = dataset(firms).select([firm, size, founded])
-> w.select([worker, year, firm, wage]).merge(firms, on: firm, relation: many_to_one).head(3)
+> w
+>     .select([worker, year, firm, wage])
+>     .merge(firms, on: firm, relation: many_to_one)
+>     .head(3)
 frame · 3 rows × 6 variables · panel worker × year
 
       worker   year   firm    wage   size   founded

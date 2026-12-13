@@ -115,7 +115,10 @@ t_test, kruskal_test, anova
 
 ## Examples
 // The signed-rank test of one variable: is the centre of x at 1? The interval is exact, and its label gives the level it reaches, 96.1%, the nearest that nine values allow above the 95% asked for.
-> let d = frame(x = [1.83, 0.50, 1.62, 2.48, 1.68, 1.88, 1.55, 3.06, 1.30], y = [0.878, 0.647, 0.598, 2.05, 1.06, 1.29, 1.06, 3.14, 1.29])
+> let d = frame(
+>     x = [1.83, 0.50, 1.62, 2.48, 1.68, 1.88, 1.55, 3.06, 1.30],
+>     y = [0.878, 0.647, 0.598, 2.05, 1.06, 1.29, 1.06, 3.14, 1.29],
+> )
 > d.wilcoxon_test(x, mu: 1)
 wilcoxon_test · signed rank · x
   H0: the distribution of x is symmetric about 1
@@ -140,7 +143,10 @@ decision at α = 0.05: reject H0 (p = 0.020)
 exact p-value, no ties
 
 // The rank-sum test of two groups, exact for samples this small.
-> let g = frame(s = [0.80, 0.83, 1.89, 1.04, 1.45, 1.38, 1.91, 1.64, 0.73, 1.46, 1.15, 0.88, 0.90, 0.74, 1.21], grp = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2])
+> let g = frame(
+>     s = [0.80, 0.83, 1.89, 1.04, 1.45, 1.38, 1.91, 1.64, 0.73, 1.46, 1.15, 0.88, 0.90, 0.74, 1.21],
+>     grp = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2],
+> )
 > g.wilcoxon_test(s, group: grp)
 wilcoxon_test · rank sum · s by grp
   H0: the distribution of s is the same in grp=1 and grp=2
@@ -171,7 +177,15 @@ decision at α = 0.05: fail to reject H0 (p = 0.221)
 normal approximation
 
 // A 90% interval asked for the shift, the exact method named; the interval reaches 90.1%.
-> g.wilcoxon_test(s, group: grp, exact: true, correct: true, paired: false, alternative: two_sided, level: 0.9)
+> g.wilcoxon_test(
+>     s,
+>     group: grp,
+>     exact: true,
+>     correct: true,
+>     paired: false,
+>     alternative: two_sided,
+>     level: 0.9,
+> )
 wilcoxon_test · rank sum · s by grp
   H0: the distribution of s is the same in grp=1 and grp=2
   H1: values of s in grp=1 tend to be larger or smaller than in grp=2
@@ -186,7 +200,11 @@ decision at α = 0.1: fail to reject H0 (p = 0.254)
 exact p-value, no ties
 
 // Data given as counts: each row is a score with the number of people who gave it. Five scores among 74 people are heavily tied, and the normal approximation is asked for.
-> let scores = frame(score = [1, 2, 3, 4, 5, 1, 2, 3, 4, 5], arm = ["a", "a", "a", "a", "a", "b", "b", "b", "b", "b"], count = [3, 8, 14, 9, 4, 6, 11, 12, 5, 2])
+> let scores = frame(
+>     score = [1, 2, 3, 4, 5, 1, 2, 3, 4, 5],
+>     arm = ["a", "a", "a", "a", "a", "b", "b", "b", "b", "b"],
+>     count = [3, 8, 14, 9, 4, 6, 11, 12, 5, 2],
+> )
 > scores.wilcoxon_test(score, group: arm, exact: false, weights: count, weight_type: frequency)
 wilcoxon_test · rank sum · score by arm
   H0: the distribution of score is the same in a and b

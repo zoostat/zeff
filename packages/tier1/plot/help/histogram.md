@@ -169,7 +169,10 @@ plot · w · wage
 note: 26 rows with NA in wage dropped (line 5)
 
 // Scaled as a density, so that a density line lies over the bars.
-> w.plot(x: wage).histogram(scale: density).density()
+> w
+>     .plot(x: wage)
+>     .histogram(scale: density)
+>     .density()
 plot · w · wage
 
   axis   title         scale    limits                     breaks
@@ -194,7 +197,7 @@ plot · w · wage
 
   layer   mark        data   marks   settings
       1   histogram   w         42   21 bins of 5 from 0
-note: 26 rows with NA in wage dropped (line 7)
+note: 26 rows with NA in wage dropped (line 10)
 
 // A frame for the layer alone: the bars are of the rows of 2011.
 > let earlier = dataset(wages).where(year == 2011)
@@ -207,7 +210,7 @@ plot · w · wage
 
   layer   mark        data      marks   settings
       1   histogram   earlier      30   30 bins of 2.655 from 4.64
-note: 5 rows with NA in wage dropped (line 9)
+note: 5 rows with NA in wage dropped (line 12)
 
 // The defaults of `bins:` and `scale:` written out.
 > w.plot(x: wage).histogram(bins: fd, scale: count)
@@ -219,4 +222,4 @@ plot · w · wage
 
   layer   mark        data   marks   settings
       1   histogram   w         34   34 bins of 2.91676 from 5.42
-note: 26 rows with NA in wage dropped (line 10)
+note: 26 rows with NA in wage dropped (line 13)

@@ -58,7 +58,10 @@ n_rows, n_distinct, add
 ## Examples
 // The number of rows of each group, on every row of the group: how many rows each worker has.
 > let wages = dataset(wages)
-> wages.add(rows = n(), by: worker).select([worker, year, rows]).head(3)
+> wages
+>     .add(rows = n(), by: worker)
+>     .select([worker, year, rows])
+>     .head(3)
 frame · 3 rows × 3 variables · panel worker × year
 
       worker   year   rows
@@ -74,7 +77,7 @@ frame · 3 rows × 2 variables
   1   2010    537
   2   2011   1108
   3   2012   1510
-note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 3)
+note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 6)
 
 // In arithmetic: the standard error of a mean, the count being of the values present.
 > wages.aggregate(mean = mean(wage), se = sd(wage) / sqrt(n() - n_missing(wage)), by: female)
@@ -83,8 +86,8 @@ frame · 2 rows × 3 variables
       female      mean         se
   1   male     29.1889   0.152716
   2   female    25.437   0.137255
-warning[W0201]: 211 rows with NA in wage were skipped (line 4)
-note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 4)
+warning[W0201]: 211 rows with NA in wage were skipped (line 7)
+note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 7)
 
 // The values present are the rows less the missing values.
 > wages.aggregate(rows = n(), with_wage = n() - n_missing(wage))
@@ -92,4 +95,4 @@ frame · 1 row × 2 variables
 
        rows   with_wage
   1   18412       18201
-note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 5)
+note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 8)

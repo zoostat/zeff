@@ -20,7 +20,11 @@ name, added to, and written to a file with `export`.
 ## Example
 > let w = dataset(wages).where(year == 2019)
 > let m = w.aggregate(wage = mean(wage), by: educ)
-> w.plot(x: educ, y: wage).points(alpha: 0.2).lines(data: m).labels(y: "Hourly wage, and its mean at each level of schooling")
+> w
+>     .plot(x: educ, y: wage)
+>     .points(alpha: 0.2)
+>     .lines(data: m)
+>     .labels(y: "Hourly wage, and its mean at each level of schooling")
 warning[W0201]: 26 rows with NA in wage were skipped (line 2)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 2)
 plot · w · wage against educ

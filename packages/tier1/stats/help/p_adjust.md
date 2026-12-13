@@ -180,7 +180,11 @@ NA
 0.2
 
 // A variable of p-values in a frame: six tests adjusted as one family.
-> let tests = frame(outcome = ["wage", "wage", "wage", "hours", "hours", "hours"], arm = [1, 2, 3, 1, 2, 3], p_value = [0.01, 0.04, 0.03, 0.2, 0.001, 0.02])
+> let tests = frame(
+>     outcome = ["wage", "wage", "wage", "hours", "hours", "hours"],
+>     arm = [1, 2, 3, 1, 2, 3],
+>     p_value = [0.01, 0.04, 0.03, 0.2, 0.001, 0.02],
+> )
 > tests.add(p_holm = p_adjust(p_value))
 frame · 6 rows × 4 variables
 

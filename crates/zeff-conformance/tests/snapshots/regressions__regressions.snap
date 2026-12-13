@@ -8,16 +8,18 @@ expression: all
 // `Inf`, t = 0.00 and p = 1.000 for such a variable, the classical one-way `anova` printed
 // F = `Inf`, and Pearson's `correlation` printed 0: wrong figures without an error. Each
 // now refuses the variable (Z0803), as `reg` does. Nine rows, of which one is beyond.
-let beyond = frame(y = [0.2, 0.4, 1.1e150, 1.0, 0.1, 0.3, 0.9, 0.5, 0.7],
-                   z = [1.0, 2, 3, 4, 5, 6, 7, 8, 10],
-                   g = [1, 1, 1, 2, 2, 2, 3, 3, 3])
+let beyond = frame(
+    y = [0.2, 0.4, 1.1e150, 1.0, 0.1, 0.3, 0.9, 0.5, 0.7],
+    z = [1.0, 2, 3, 4, 5, 6, 7, 8, 10],
+    g = [1, 1, 1, 2, 2, 2, 3, 3, 3],
+)
 attempt(beyond.t_test(y, mu: 0.5))
 attempt(beyond.anova(y, group: g, equal_var: true))
 attempt(beyond.correlation([y, z]))
 ---- regressions/values_above_1e150/stdout
-failed · Z0803 at line 9: `y` has values too large to compute with (above 1e150 in size)
-failed · Z0803 at line 10: `y` has values too large to compute with (above 1e150 in size)
 failed · Z0803 at line 11: `y` has values too large to compute with (above 1e150 in size)
+failed · Z0803 at line 12: `y` has values too large to compute with (above 1e150 in size)
+failed · Z0803 at line 13: `y` has values too large to compute with (above 1e150 in size)
 ---- regressions/values_above_1e150/stderr
 ==== test_result_as_latex (corrected at 0.7.0)
 // Corrected at the close of release 0.7.0 (step 40a). A test's result exported as LaTeX did
@@ -362,15 +364,16 @@ error[Z0406]: `mean` needs `var`
 // at 0.6.0. `lag`, `lead` and `diff` read a variable down the rows of each unit; given a bare
 // `NA` they ended in "internal error: this is a bug in Zeff (a value that is not a column)".
 // Each is now refused with a message that says what is wanted.
-let firms = frame(firm = [1, 1, 2, 2], year = [1, 2, 1, 2], sales = [5.0, 6.0, 7.5, 8.0]).panel(unit: firm, time: year)
+let firms = frame(firm = [1, 1, 2, 2], year = [1, 2, 1, 2], sales = [5.0, 6.0, 7.5, 8.0])
+    .panel(unit: firm, time: year)
 attempt(firms.add(before = lag(NA)))
 attempt(firms.add(after = lead(NA)))
 attempt(firms.add(change = diff(NA)))
 firms.add(before = lag(sales), change = diff(sales))
 ---- regressions/lag_of_a_bare_na/stdout
-failed · Z0401 at line 6: `lag` takes a variable of the frame, but this is one value
-failed · Z0401 at line 7: `lead` takes a variable of the frame, but this is one value
-failed · Z0401 at line 8: `diff` takes a variable of the frame, but this is one value
+failed · Z0401 at line 7: `lag` takes a variable of the frame, but this is one value
+failed · Z0401 at line 8: `lead` takes a variable of the frame, but this is one value
+failed · Z0401 at line 9: `diff` takes a variable of the frame, but this is one value
 frame · 4 rows × 5 variables · panel firm × year
 
       firm   year   sales   before   change
@@ -388,7 +391,12 @@ frame · 4 rows × 5 variables · panel firm × year
 // without an end and the rank tests writing every row out until the memory was gone; each now
 // refuses beyond its bound and names the test to use. The edge-case dataset of extreme weights
 // met all three. A test of means takes the same counts and gives its answer.
-let d = frame(y = [3.0, 5.5, 4.0, 7.5, 6.0, 8.0], passed = [0, 1, 0, 1, 1, 0], arm = ["a", "a", "a", "b", "b", "b"], count = [2, 3, 1, 2, 2, 4])
+let d = frame(
+    y = [3.0, 5.5, 4.0, 7.5, 6.0, 8.0],
+    passed = [0, 1, 0, 1, 1, 0],
+    arm = ["a", "a", "a", "b", "b", "b"],
+    count = [2, 3, 1, 2, 2, 4],
+)
     .add(uncountable = count * 1e300, many = count * 9e9)
 attempt(d.t_test(y, group: arm, weights: uncountable, weight_type: frequency))
 attempt(d.anova(y, group: arm, weights: uncountable, weight_type: frequency))
@@ -400,13 +408,13 @@ attempt(d.kruskal_test(y, group: arm, weights: many, weight_type: frequency))
 d.t_test(y, group: arm, weights: many, weight_type: frequency)
 d.wilcoxon_test(y, group: arm, weights: count, weight_type: frequency)
 ---- regressions/counts_too_large_for_a_test/stdout
-failed · Z0401 at line 11: `uncountable` holds frequency weights that sum to 1.4e+301, more observations than can be counted exactly (above 9,007,199,254,740,992)
-failed · Z0401 at line 12: `uncountable` holds frequency weights that sum to 1.4e+301, more observations than can be counted exactly (above 9,007,199,254,740,992)
-failed · Z0401 at line 13: `uncountable` holds frequency weights that sum to 1.4e+301, more observations than can be counted exactly (above 9,007,199,254,740,992)
-failed · Z0401 at line 14: `uncountable` holds frequency weights that sum to 1.4e+301, more observations than can be counted exactly (above 9,007,199,254,740,992)
-failed · Z0401 at line 15: `fisher_test` would have to enumerate more than 1,000,000 tables with the margins of `passed` × `arm`
-failed · Z0401 at line 16: `wilcoxon_test` ranks every observation, and the frequency weights in `many` stand for 126,000,000,000 of them, more than the 10,000,000 it takes
-failed · Z0401 at line 17: `kruskal_test` ranks every observation, and the frequency weights in `many` stand for 126,000,000,000 of them, more than the 10,000,000 it takes
+failed · Z0401 at line 16: `uncountable` holds frequency weights that sum to 1.4e+301, more observations than can be counted exactly (above 9,007,199,254,740,992)
+failed · Z0401 at line 17: `uncountable` holds frequency weights that sum to 1.4e+301, more observations than can be counted exactly (above 9,007,199,254,740,992)
+failed · Z0401 at line 18: `uncountable` holds frequency weights that sum to 1.4e+301, more observations than can be counted exactly (above 9,007,199,254,740,992)
+failed · Z0401 at line 19: `uncountable` holds frequency weights that sum to 1.4e+301, more observations than can be counted exactly (above 9,007,199,254,740,992)
+failed · Z0401 at line 20: `fisher_test` would have to enumerate more than 1,000,000 tables with the margins of `passed` × `arm`
+failed · Z0401 at line 21: `wilcoxon_test` ranks every observation, and the frequency weights in `many` stand for 126,000,000,000 of them, more than the 10,000,000 it takes
+failed · Z0401 at line 22: `kruskal_test` ranks every observation, and the frequency weights in `many` stand for 126,000,000,000 of them, more than the 10,000,000 it takes
 t_test · Welch two-sample · y by arm
   H0: the population means of y are equal in a and b        μ(a) − μ(b) = 0
   H1: the population means of y differ between a and b      μ(a) − μ(b) ≠ 0

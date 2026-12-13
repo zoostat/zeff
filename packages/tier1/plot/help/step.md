@@ -90,7 +90,10 @@ lines, plot, points
 ## Examples
 // A rate that holds until it is changed: level to the next row, then up or down.
 > let rate = frame(month = [1, 4, 6, 9], percent = [5.0, 5.25, 5.0, 4.5])
-> rate.plot(x: month, y: percent).points().step()
+> rate
+>     .plot(x: month, y: percent)
+>     .points()
+>     .step()
 plot · rate · percent against month
 
   axis   title     scale    limits             breaks
@@ -102,7 +105,10 @@ plot · rate · percent against month
       2   step     rate       4   width 1, 1 line
 
 // Upright first, then level.
-> rate.plot(x: month, y: percent).points().step(direction: vh)
+> rate
+>     .plot(x: month, y: percent)
+>     .points()
+>     .step(direction: vh)
 plot · rate · percent against month
 
   axis   title     scale    limits             breaks
@@ -127,8 +133,8 @@ plot · rate · percent against month
 // A line for each category of the colour.
 > let u = dataset(wages).aggregate(wage = mean(wage), by: [year, union])
 > u.plot(x: year, y: wage).step(color: union)
-warning[W0201]: 211 rows with NA in wage were skipped (line 5)
-note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 5)
+warning[W0201]: 211 rows with NA in wage were skipped (line 11)
+note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 11)
 plot · u · wage against year
 
   axis   title           scale    limits               breaks
@@ -143,9 +149,12 @@ plot · u · wage against year
 
 // A frame and variables for the layer alone, parted by `group:`, with the default direction written out.
 > let m = dataset(wages).aggregate(wage = mean(wage), by: year)
-> m.plot(x: year, y: wage).lines().step(data: u, x: year, y: wage, group: union, direction: hv)
-warning[W0201]: 211 rows with NA in wage were skipped (line 7)
-note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 7)
+> m
+>     .plot(x: year, y: wage)
+>     .lines()
+>     .step(data: u, x: year, y: wage, group: union, direction: hv)
+warning[W0201]: 211 rows with NA in wage were skipped (line 13)
+note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 13)
 plot · m · wage against year
 
   axis   title           scale    limits               breaks

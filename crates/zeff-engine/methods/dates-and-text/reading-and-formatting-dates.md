@@ -19,7 +19,13 @@ month, quarter or year, for counting by period.
 ## Example
 > let firms = dataset(firms)
 > date("16/10/2026", format: "%d/%m/%Y")
-> firms.add(day = format(founded, pattern: "%d %B %Y"), year = year(founded), month = start_of(founded, month)).head(3)
+> firms
+>     .add(
+>         day = format(founded, pattern: "%d %B %Y"),
+>         year = year(founded),
+>         month = start_of(founded, month),
+>     )
+>     .head(3)
 2026-10-16
 frame · 3 rows × 7 variables
 

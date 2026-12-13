@@ -141,7 +141,11 @@ N per pair
   exper   1,490   1,516   1,516
 
 // Kendall's tau-b of two short variables, where the p-value is exact.
-> let f = frame(x = [1, 2, 3, 4, 5, 6, 7, 8], y = [2, 1, 4, 3, 7, 5, 8, 6], z = [8, 7, 6, 5, 4, 3, 2, 1])
+> let f = frame(
+>     x = [1, 2, 3, 4, 5, 6, 7, 8],
+>     y = [2, 1, 4, 3, 7, 5, 8, 6],
+>     z = [8, 7, 6, 5, 4, 3, 2, 1],
+> )
 > f.correlation([x, y], method: kendall, p_values: true)
 correlation · f · kendall
 N = 8

@@ -93,7 +93,14 @@ warning[W0201]: 211 rows with NA in wage were skipped (line 4)
 warning[W0201]: 211 rows with NA in wage were skipped (line 5)
 
 // Inside `aggregate`: the gap between the ninth and the first decile of each year.
-> wages.aggregate(p90 = quantile(wage, p: 0.9), p10 = quantile(wage, p: 0.1), gap = p90 - p10, by: year).head(3)
+> wages
+>     .aggregate(
+>         p90 = quantile(wage, p: 0.9),
+>         p10 = quantile(wage, p: 0.1),
+>         gap = p90 - p10,
+>         by: year,
+>     )
+>     .head(3)
 frame · 3 rows × 4 variables
 
       year      p90      p10     gap

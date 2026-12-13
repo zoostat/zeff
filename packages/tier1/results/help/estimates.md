@@ -69,7 +69,10 @@ frame · 4 rows × 9 variables
   4   female        -0.132924    0.00642367    -20.6929   18175    NA   4.86824e-94   -0.145515   -0.120333
 
 // The terms whose interval lies above zero.
-> m.estimates().where(ci_lower > 0).select([term, estimate, ci_lower, ci_upper])
+> m
+>     .estimates()
+>     .where(ci_lower > 0)
+>     .select([term, estimate, ci_lower, ci_upper])
 frame · 3 rows × 4 variables
 
       term           estimate    ci_lower    ci_upper

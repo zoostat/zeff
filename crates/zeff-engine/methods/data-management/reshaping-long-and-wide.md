@@ -17,7 +17,9 @@ what it did, and of the variables it left out because they were not named as ide
 unit.
 
 ## Example
-> let wide = dataset(wages).where(worker <= 2 && year >= 2019).to_wide(values_from: wage, id: worker, names_from: year)
+> let wide = dataset(wages)
+>     .where(worker <= 2 && year >= 2019)
+>     .to_wide(values_from: wage, id: worker, names_from: year)
 > wide
 > wide.to_long("wage_", id: worker, names_to: "year", values_to: "wage", names_type: Int)
 note: to_wide: 3 columns of `wage` by `year`, 1 row of `worker`; `educ`, `exper`, `age`, `hours`, `union`, `female`, `industry`, `firm` left out: name them in `id:` to keep them (line 1)
@@ -32,7 +34,7 @@ frame · 3 rows × 3 variables
   1        1   2019   26.39
   2        1   2020   33.07
   3        1   2021   26.65
-note: to_long: 3 columns of `wage_` into 3 rows as `year` and `wage` (line 3)
+note: to_long: 3 columns of `wage_` into 3 rows as `year` and `wage` (line 5)
 
 ## What it uses
 to_wide values_from: id: names_from:

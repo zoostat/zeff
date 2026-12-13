@@ -80,7 +80,10 @@ update, select, rename, aggregate
 ## Examples
 // New variables from an expression over the frame, and a later definition using an earlier one.
 > let wages = dataset(wages)
-> wages.select([worker, year, wage]).add(pay = wage * 40, high = pay > 1000).head(3)
+> wages
+>     .select([worker, year, wage])
+>     .add(pay = wage * 40, high = pay > 1000)
+>     .head(3)
 frame · 3 rows × 5 variables · panel worker × year
 
       worker   year    wage     pay   high
@@ -89,21 +92,27 @@ frame · 3 rows × 5 variables · panel worker × year
   3        1   2017   20.93   837.2   false
 
 // A reducer inside a definition, computed within each group of `by:`.
-> wages.select([worker, year, industry, wage]).add(dev = wage - mean(wage), by: industry).head(3)
+> wages
+>     .select([worker, year, industry, wage])
+>     .add(dev = wage - mean(wage), by: industry)
+>     .head(3)
 frame · 3 rows × 5 variables · panel worker × year
 
       worker   year   industry    wage        dev
   1        1   2015   Retail     18.08   -8.12836
   2        1   2016   Retail     17.28   -8.92836
   3        1   2017   Retail     20.93   -5.27836
-warning[W0201]: 211 rows with NA in wage were skipped (line 3)
+warning[W0201]: 211 rows with NA in wage were skipped (line 6)
 
 // One value written into every row, and a variable replaced with a note.
-> wages.select([worker, year, wage]).add(wage = wage / 10, source = "survey").head(3)
+> wages
+>     .select([worker, year, wage])
+>     .add(wage = wage / 10, source = "survey")
+>     .head(3)
 frame · 3 rows × 4 variables · panel worker × year
 
       worker   year    wage   source
   1        1   2015   1.808   survey
   2        1   2016   1.728   survey
   3        1   2017   2.093   survey
-note: `wage` replaced the variable of that name (line 4)
+note: `wage` replaced the variable of that name (line 10)

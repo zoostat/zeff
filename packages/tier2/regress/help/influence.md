@@ -81,7 +81,11 @@ summary · frame
 warning[W0201]: 233 rows with NA in leverage, 233 with NA in cooks_distance and 233 with NA in studentized were skipped (line 3)
 
 // The five rows with the largest Cook's distance, beside their data.
-> wages.add(d = m.influence()["cooks_distance"]).sort(d, desc: true).select([worker, year, wage, educ, exper, d]).head(5)
+> wages
+>     .add(d = m.influence()["cooks_distance"])
+>     .sort(d, desc: true)
+>     .select([worker, year, wage, educ, exper, d])
+>     .head(5)
 frame · 5 rows × 6 variables · panel worker × year
 
       worker   year   wage   educ   exper             d

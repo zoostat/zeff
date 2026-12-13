@@ -74,7 +74,10 @@ frame · 3 rows × 3 variables
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 4)
 
 // Inside `add`, the count of the group on each of its rows: the years each worker is seen in.
-> wages.add(years = n_distinct(year), by: worker).select([worker, year, years]).head(3)
+> wages
+>     .add(years = n_distinct(year), by: worker)
+>     .select([worker, year, years])
+>     .head(3)
 frame · 3 rows × 3 variables · panel worker × year
 
       worker   year   years

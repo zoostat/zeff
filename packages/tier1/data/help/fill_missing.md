@@ -111,7 +111,12 @@ frame · 3 rows × 2 variables
   3    3     3
 
 // On a panel, the last price present is carried down each firm's years.
-> let p = frame(firm = [1, 1, 1, 2, 2], year = [2020, 2021, 2022, 2020, 2021], price = [NA, 10, NA, NA, 7]).panel(unit: firm, time: year)
+> let p = frame(
+>     firm = [1, 1, 1, 2, 2],
+>     year = [2020, 2021, 2022, 2020, 2021],
+>     price = [NA, 10, NA, NA, 7],
+> )
+>     .panel(unit: firm, time: year)
 > p.add(carried = fill_missing(price, method: forward))
 frame · 5 rows × 4 variables · panel firm × year
 

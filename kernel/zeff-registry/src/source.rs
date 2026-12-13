@@ -36,12 +36,13 @@ fn key_line(line: &str) -> Option<(&str, &str)> {
     plain.then_some((key, rest.trim()))
 }
 
-/// A line of the examples as a page writes it: a `> statement` line; an `example:` line as the
-/// `// ` caption of the example that follows, the first and every later one; any other line as
-/// it is, the output printed.
+/// A line of the examples as a page writes it: a `> statement` line, with the indent of a
+/// statement continued over several lines kept as it is written after the `> `; an `example:`
+/// line as the `// ` caption of the example that follows, the first and every later one; any
+/// other line as it is, the output printed.
 fn example_line(line: &str) -> String {
     if let Some(rest) = line.trim_start().strip_prefix('>') {
-        return format!("> {}", rest.trim_start());
+        return format!("> {}", rest.strip_prefix(' ').unwrap_or(rest));
     }
     match key_line(line) {
         Some(("example", text)) => format!("// {text}"),
@@ -274,6 +275,32 @@ mod tests {
         assert_eq!(run.len(), 3);
         assert_eq!(run[0].caption.as_deref(), Some("A whole number."));
         assert_eq!(run[2].output, ["0"]);
+    }
+
+    /// A statement of an example continued over several lines keeps the indent of its later
+    /// lines, as a Markdown page does: until release 0.11.0, step 5, the indent was taken off,
+    /// and an example laid out by the formatter was shown flat.
+    #[test]
+    fn a_statement_over_several_lines_keeps_its_indent() {
+        let doc = lines(
+            "Doubles.\n\
+             x: The number.\n\
+             returns: Twice the number.\n\
+             example: A chain over three lines.\n\
+             > dataset(wages)\n\
+             >     .where(year == 2019)\n\
+             >     .n_rows()\n\
+             2187",
+        );
+        let expected = [
+            "dataset(wages)",
+            "    .where(year == 2019)",
+            "    .n_rows()",
+        ];
+        assert_eq!(doc_examples(&doc)[0].code, expected);
+        let page = page_markdown("f", &["x"], &doc);
+        let parsed = crate::help::parse_help(&page).expect("the page parses");
+        assert_eq!(parsed.examples[0].code, expected);
     }
 
     /// The wrong call of a function written in Zeff and what the engine prints for it: the line

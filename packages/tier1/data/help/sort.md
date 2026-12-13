@@ -81,8 +81,14 @@ frame · 4 rows × 4 variables
   4      8   Agriculture      4   1986-08-19
 
 // `NA` comes last, ascending or descending.
-> dataset(wages).sort(wage).tail(2).select([worker, year, wage])
-> dataset(wages).sort(wage, desc: true).tail(2).select([worker, year, wage])
+> dataset(wages)
+>     .sort(wage)
+>     .tail(2)
+>     .select([worker, year, wage])
+> dataset(wages)
+>     .sort(wage, desc: true)
+>     .tail(2)
+>     .select([worker, year, wage])
 frame · 2 rows × 3 variables · panel worker × year
 
       worker   year   wage

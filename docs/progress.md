@@ -89,3 +89,13 @@ Seventeen of the 38 pinned outside packages had newer versions (the five Arrow p
 **For the owner.** Nothing must be decided. The nine points A to I of #376 are his to overturn, the two most visible being: one method on a name keeps its line (`let m = staff.reg(`), and the three-method rule is for a statement's own chain, not for a chain inside a call.
 
 **Next.** Step 5, `[engine]` (model 2 · high): the conformance scripts, the help examples and the passages of sections 3 and 6 formatted again; `zeff fmt --check` in the routine.
+
+## 13 December 2026, step 5: every script formatted again
+
+The rest of the repository is in the new layout: the conformance suite's regressions, every example of the help (223 example runs in 122 pages, the common mistakes among them) and the code of the two volumes of the specification. Where an example took more lines, the line numbers printed under it and under the later examples of its page moved: 113 outputs renewed, each checked to differ from its page in the numbers of lines and nothing else. Three digests of the conformance report moved, all of messages that name a line; no result moved. A fault was found and mended: a page written in Zeff lost the indent of an example over several lines. Left as written on purpose: one regression that is a text given to the formatter, the highlighter's tests, and the scripts written inside the tests' Rust code (`docs/decisions.md`). Three tests now hold everything formatted, run by the routine and by GitHub.
+
+**Green.** The routine.
+
+**For the owner.** Nothing must be decided.
+
+**Next.** Step 6, `[engine]` (model 2 · high): indentation as one types, in the language server, for Zemp Lite's editor (#376, rule 10).

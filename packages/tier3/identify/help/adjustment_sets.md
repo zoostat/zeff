@@ -99,7 +99,8 @@ dag, implied_independencies, ivreg
 > dag {
 >     season -> price -> sales
 >     season -> sales
-> }.adjustment_sets(exposure: price, outcome: sales)
+> }
+>     .adjustment_sets(exposure: price, outcome: sales)
 { season }
 
 // The assumptions behind a study of training. For the effect of tenure, training is enough.
@@ -116,7 +117,7 @@ dag, implied_independencies, ivreg
 // For the effect of training nothing observed will do: the list is empty, and the note says why.
 > g.adjustment_sets(exposure: training, outcome: productivity)
 []
-note: no adjustment set among observed variables: ability is latent and confounds training -> productivity (line 13)
+note: no adjustment set among observed variables: ability is latent and confounds training -> productivity (line 14)
   = help: consider an instrument for training, or a front-door variable
 
 // A collider: adjust for nothing, and `motive` alone would open a path that was closed.

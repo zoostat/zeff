@@ -91,7 +91,9 @@ N per pair
           eng1    eng4
   eng1   1,162   1,129
   eng4   1,129   1,167
-> survey.merge(dataset(staff), on: employee, join: inner, relation: one_to_one).aggregate(by: training, n = n(), recommends = mean(recommend_after))
+> survey
+>     .merge(dataset(staff), on: employee, join: inner, relation: one_to_one)
+>     .aggregate(by: training, n = n(), recommends = mean(recommend_after))
 frame · 2 rows × 3 variables
 
       training     n   recommends
@@ -112,4 +114,4 @@ alpha of the standardized items = 0.851   average correlation between items = 0.
   eng4 (reversed)   2.966   1.027                   0.656                    0.822
   eng5              3.024   0.976                   0.575                    0.837
   eng6              3.055   1.032                   0.607                    0.831
-note: 214 rows with NA in eng1, eng2, eng3, eng4, eng5 or eng6 dropped (line 7)
+note: 214 rows with NA in eng1, eng2, eng3, eng4, eng5 or eng6 dropped (line 9)

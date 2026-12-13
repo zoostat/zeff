@@ -189,3 +189,50 @@ fn the_fixture_project_has_the_file_the_pages_read() {
     let path = project.resolve_read(&fs, "data/wages.csv").unwrap();
     assert!(fs.is_file(&path));
 }
+
+/// Every example of the help is written as the formatter writes it (open decision #376: every
+/// script of the repository formatted with the ten rules; release 0.11.0, step 5): the
+/// examples and the common mistake of every function and dataset, written in Rust or in Zeff,
+/// and the example of every page of the language and of the index of methods. A mistake that
+/// does not parse is left out, since it is written to show what the parser says.
+#[test]
+fn every_example_of_the_help_is_formatted() {
+    use zeff_syntax::format::format;
+    let registry = registry().unwrap_or_else(|e| panic!("{e:?}"));
+    let mut examples: Vec<(String, &[String])> = Vec::new();
+    for f in registry.functions() {
+        let name = format!("{}::{}", f.spec.package, f.spec.name);
+        for example in f.doc.examples.iter().chain(f.doc.mistake_example.iter()) {
+            examples.push((name.clone(), &example.code));
+        }
+    }
+    for d in registry.datasets() {
+        for example in &d.doc.examples {
+            examples.push((format!("datasets::{}", d.spec.name), &example.code));
+        }
+    }
+    let language = zeff_engine::language_pages::index().unwrap_or_else(|e| panic!("{e:?}"));
+    for page in &language {
+        examples.push((format!("language::{}", page.slug), &page.example.code));
+    }
+    let topics = zeff_engine::methods::index().unwrap_or_else(|e| panic!("{e:?}"));
+    for method in topics.iter().flat_map(|topic| &topic.methods) {
+        examples.push((format!("methods::{}", method.slug), &method.example.code));
+    }
+    let mut formatted = 0;
+    for (name, code) in &examples {
+        let text: String = code.iter().map(|line| format!("{line}\n")).collect();
+        if let Ok(written) = format("main.zeff", &text) {
+            assert!(
+                written == text,
+                "an example of {name} is not formatted:\n{text}what the formatter writes:\n{written}"
+            );
+            formatted += 1;
+        }
+    }
+    assert!(
+        formatted >= 1500,
+        "{formatted} of {} examples",
+        examples.len()
+    );
+}

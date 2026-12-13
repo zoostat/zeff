@@ -6,7 +6,12 @@
 // without an end and the rank tests writing every row out until the memory was gone; each now
 // refuses beyond its bound and names the test to use. The edge-case dataset of extreme weights
 // met all three. A test of means takes the same counts and gives its answer.
-let d = frame(y = [3.0, 5.5, 4.0, 7.5, 6.0, 8.0], passed = [0, 1, 0, 1, 1, 0], arm = ["a", "a", "a", "b", "b", "b"], count = [2, 3, 1, 2, 2, 4])
+let d = frame(
+    y = [3.0, 5.5, 4.0, 7.5, 6.0, 8.0],
+    passed = [0, 1, 0, 1, 1, 0],
+    arm = ["a", "a", "a", "b", "b", "b"],
+    count = [2, 3, 1, 2, 2, 4],
+)
     .add(uncountable = count * 1e300, many = count * 9e9)
 attempt(d.t_test(y, group: arm, weights: uncountable, weight_type: frequency))
 attempt(d.anova(y, group: arm, weights: uncountable, weight_type: frequency))

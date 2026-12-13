@@ -18,7 +18,11 @@ silently as false. Each step gives a new frame; the one it started from is uncha
 
 ## Example
 > let w = dataset(wages)
-> w.where(year == 2019 && wage > 60).select([worker, wage, educ, industry]).sort(wage, desc: true).head(3)
+> w
+>     .where(year == 2019 && wage > 60)
+>     .select([worker, wage, educ, industry])
+>     .sort(wage, desc: true)
+>     .head(3)
 frame · 3 rows × 4 variables
 
       worker     wage   educ   industry

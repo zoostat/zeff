@@ -123,7 +123,10 @@ tabulate · wages · female × union · row %
              68.2    31.8    100.0
 
 // Missing values are a value of their own, last, so that the counts add up to the rows.
-> let small = frame(sex = ["f", "m", NA, "f", "m", "f"], smoker = [true, false, true, NA, false, false])
+> let small = frame(
+>     sex = ["f", "m", NA, "f", "m", "f"],
+>     smoker = [true, false, true, NA, false, false],
+> )
 > small.tabulate([sex, smoker])
 tabulate · small · sex × smoker
 

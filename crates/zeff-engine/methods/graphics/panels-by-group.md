@@ -16,7 +16,10 @@ in level and the question is about shape. The one-call plots take `by:` to the s
 
 ## Example
 > let w = dataset(wages).where(year == 2019)
-> w.plot(x: educ, y: wage).points(alpha: 0.3).facet(by: union)
+> w
+>     .plot(x: educ, y: wage)
+>     .points(alpha: 0.3)
+>     .facet(by: union)
 plot · w · wage against educ
 
   axis   title                scale    limits              breaks

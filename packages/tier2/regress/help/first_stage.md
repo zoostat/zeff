@@ -119,7 +119,12 @@ ivreg, ar_test, report, design, export
 ## Examples
 // One regressor instrumented by two instruments, with robust errors: the first stage and the three lines for the model.
 > let staff = dataset(staff)
-> let iv = staff.ivreg(productivity ~ age + training, fe: site, instruments: training ~ offer + distance, se: robust)
+> let iv = staff.ivreg(
+>     productivity ~ age + training,
+>     fe: site,
+>     instruments: training ~ offer + distance,
+>     se: robust,
+> )
 > iv.first_stage()
 first stage · training ~ age + offer + distance · fe: site
 

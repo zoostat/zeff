@@ -212,7 +212,10 @@ t_test, kruskal_test, reg, tabulate, posthoc, p_adjust
 
 ## Examples
 // The one-way test by Welch's F, the default: do three sites differ in their mean?
-> let g = frame(s = [2.9, 3.0, 2.5, 2.6, 3.2, 3.8, 2.7, 4.0, 2.4, 2.8, 3.4, 3.7, 2.2, 2.0], site = [1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3])
+> let g = frame(
+>     s = [2.9, 3.0, 2.5, 2.6, 3.2, 3.8, 2.7, 4.0, 2.4, 2.8, 3.4, 3.7, 2.2, 2.0],
+>     site = [1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3],
+> )
 > g.anova(s, group: site)
 anova · Welch one-way · s by site
   H0: the population means of s are equal in all 3 groups of site          μ₁ = μ₂ = μ₃
@@ -275,18 +278,27 @@ F(11, 3,489.4) = 31.60   p < 0.001
 eta squared = 0.019
 decision at α = 0.05: reject H0 (p < 0.001)
 Welch's F over 12 groups, the variances not assumed equal; eta squared = SS between / SS total
-note: 211 rows with NA in lwage dropped (line 5)
+note: 211 rows with NA in lwage dropped (line 8)
 
 // The effect size of that test as a number.
 > wages.anova(lwage, group: industry).effect_size()
 0.0185603
-note: 211 rows with NA in lwage dropped (line 6)
+note: 211 rows with NA in lwage dropped (line 9)
 
 // A factorial analysis from a formula: two factors and their interaction, type 2.
-> let trial = frame(gain = [4.1, 5.3, 4.8, 6.9, 7.4, 6.1, 5.2, 4.4, 8.3, 9.1, 7.7, 5.9, 6.4, 7.0, 9.8, 10.4], dose = ["low", "low", "low", "high", "high", "low", "low", "low", "high", "high", "high", "low", "low", "high", "high", "high"], diet = ["a", "a", "a", "a", "a", "b", "b", "b", "b", "b", "b", "c", "c", "c", "c", "c"], age = [31, 45, 38, 52, 29, 41, 36, 48, 33, 27, 44, 39, 50, 35, 30, 42]).add(dose = category(dose), diet = category(diet))
+> let trial = frame(
+>     gain = [4.1, 5.3, 4.8, 6.9, 7.4, 6.1, 5.2, 4.4, 8.3, 9.1, 7.7, 5.9, 6.4, 7.0, 9.8, 10.4],
+>     dose = [
+>         "low", "low", "low", "high", "high", "low", "low", "low", "high", "high", "high", "low",
+>         "low", "high", "high", "high",
+>     ],
+>     diet = ["a", "a", "a", "a", "a", "b", "b", "b", "b", "b", "b", "c", "c", "c", "c", "c"],
+>     age = [31, 45, 38, 52, 29, 41, 36, 48, 33, 27, 44, 39, 50, 35, 30, 42],
+> )
+>     .add(dose = category(dose), diet = category(diet))
 > trial.anova(gain ~ dose * diet)
-note: `dose` replaced the variable of that name (line 7)
-note: `diet` replaced the variable of that name (line 7)
+note: `dose` replaced the variable of that name (line 10)
+note: `diet` replaced the variable of that name (line 10)
 anova · factorial, type 2 · gain ~ dose * diet
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
@@ -337,7 +349,10 @@ type 1 sums of squares: each term adjusted for the terms above it, so the order 
 partial eta squared = SS / (SS + SS residual); N = 16
 
 // The rows of the table as a frame.
-> trial.anova(gain ~ dose * diet).estimates().select([term, estimate, statistic, df, df2, p_value])
+> trial
+>     .anova(gain ~ dose * diet)
+>     .estimates()
+>     .select([term, estimate, statistic, df, df2, p_value])
 frame · 6 rows × 6 variables
 
       term                               estimate   statistic   df   df2       p_value
@@ -365,7 +380,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
 
 type 2 sums of squares: each term adjusted for every other term that does not contain it
 partial eta squared = SS / (SS + SS residual); N = 18,201
-note: 211 rows with NA in a model variable dropped (line 12)
+note: 211 rows with NA in a model variable dropped (line 27)
 
 // Omega squared in place of eta squared, in the one-way form.
 > g.anova(s, group: site, effect: omega)
@@ -382,12 +397,12 @@ F(2, 5.5) = 0.39   p = 0.693
 omega squared = -0.067
 decision at α = 0.05: fail to reject H0 (p = 0.693)
 Welch's F over 3 groups, the variances not assumed equal; omega squared = (SS between − (k − 1) MS within) / (SS total + MS within)
-note: the classical F of the same sums of squares is 0.560, below 1, so omega squared is negative; read it as no evidence of an effect (line 13)
+note: the classical F of the same sums of squares is 0.560, below 1, so omega squared is negative; read it as no evidence of an effect (line 28)
 
 // Epsilon squared, as a number.
 > wages.anova(lwage, group: industry, effect: epsilon).effect_size()
 0.0179668
-note: 211 rows with NA in lwage dropped (line 14)
+note: 211 rows with NA in lwage dropped (line 29)
 
 // The partial omega squared of each term of a formula.
 > trial.anova(gain ~ dose * diet, effect: omega)
@@ -405,7 +420,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
 
 type 2 sums of squares: each term adjusted for every other term that does not contain it
 partial omega squared = (SS − df × MS residual) / (SS + (N − df) × MS residual); N = 16
-note: F is below 1 for `dose:diet`, so its partial omega squared is negative; read it as no evidence of an effect (line 15)
+note: F is below 1 for `dose:diet`, so its partial omega squared is negative; read it as no evidence of an effect (line 30)
 
 // The omega squared that Stata computes, from the F of each term.
 > trial.anova(gain ~ dose * diet, effect: omega_f)
@@ -423,7 +438,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
 
 type 2 sums of squares: each term adjusted for every other term that does not contain it
 partial omega squared from F = (F − 1) / (F + (df residual + 1) / df); N = 16
-note: F is below 1 for `dose:diet`, so its partial omega squared from F is negative; read it as no evidence of an effect (line 16)
+note: F is below 1 for `dose:diet`, so its partial omega squared from F is negative; read it as no evidence of an effect (line 31)
 
 // A term read by its name: the p-value of diet, the F of dose, the degrees of freedom of the interaction and the effect size of diet.
 > let a = trial.anova(gain ~ dose * diet)
@@ -438,8 +453,19 @@ note: F is below 1 for `dose:diet`, so its partial omega squared from F is negat
 0.393368
 
 // Data given as counts, with the defaults of the one-way form written out.
-> let scores = frame(score = [1, 2, 3, 4, 5, 1, 2, 3, 4, 5], arm = ["a", "a", "a", "a", "a", "b", "b", "b", "b", "b"], count = [3, 8, 14, 9, 4, 6, 11, 12, 5, 2])
-> scores.anova(score, group: arm, equal_var: false, effect: eta, weights: count, weight_type: frequency)
+> let scores = frame(
+>     score = [1, 2, 3, 4, 5, 1, 2, 3, 4, 5],
+>     arm = ["a", "a", "a", "a", "a", "b", "b", "b", "b", "b"],
+>     count = [3, 8, 14, 9, 4, 6, 11, 12, 5, 2],
+> )
+> scores.anova(
+>     score,
+>     group: arm,
+>     equal_var: false,
+>     effect: eta,
+>     weights: count,
+>     weight_type: frequency,
+> )
 anova · Welch one-way · score by arm
   H0: the population means of score are equal in all 2 groups of arm          μ₁ = μ₂
   H1: at least one group of arm has a different population mean of score      not all equal

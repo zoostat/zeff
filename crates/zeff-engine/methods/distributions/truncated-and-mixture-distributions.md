@@ -18,7 +18,10 @@ and its draws, so a truncated normal is as easy to simulate from as a normal.
 ## Example
 > let positive = dist.truncated(dist.normal(mean: 1, sd: 2), lower: 0)
 > positive.quantile(0.5)
-> let two = dist.mixture([dist.normal(mean: 0, sd: 1), dist.normal(mean: 4, sd: 1)], probs: [0.7, 0.3])
+> let two = dist.mixture(
+>     [dist.normal(mean: 0, sd: 1), dist.normal(mean: 4, sd: 1)],
+>     probs: [0.7, 0.3],
+> )
 > two.cdf(2)
 1.79374
 0.6909

@@ -79,7 +79,10 @@ title, the subtitle and the caption on its last lines.
 ## A common mistake
 Writing the option with the British spelling. The words of the language are spelt one way, `color`:
 
-> dataset(wages).plot(x: industry, fill: union).bars().labels(colour: "Member of a union")
+> dataset(wages)
+>     .plot(x: industry, fill: union)
+>     .bars()
+>     .labels(colour: "Member of a union")
 error[Z0404]: `labels` has no argument called `colour`
   = help: did you mean `color:`?
 
@@ -107,7 +110,11 @@ plot, legend, scale, export
 // A title, a line under it, and a caption under the figure.
 > let w = dataset(wages).where(year == 2019)
 > let p = w.plot(x: educ, y: wage, color: union).points(alpha: 0.4)
-> p.labels(title: "Wages and schooling", subtitle: "Hourly wages of 2019", caption: "Source: the wages data shipped with Zeff.")
+> p.labels(
+>     title: "Wages and schooling",
+>     subtitle: "Hourly wages of 2019",
+>     caption: "Source: the wages data shipped with Zeff.",
+> )
 note: 26 rows with NA in wage dropped (line 2)
 plot · w · wage against educ
 
@@ -154,7 +161,10 @@ plot · w · wage against educ
       1   points   w      1,492   size 4.5, alpha 0.4
 
 // The titles of the legends of size and of shape.
-> w.plot(x: educ, y: wage, size: hours, shape: female).points(alpha: 0.3).labels(size: "Hours in a week", shape: "Sex of the worker")
+> w
+>     .plot(x: educ, y: wage, size: hours, shape: female)
+>     .points(alpha: 0.3)
+>     .labels(size: "Hours in a week", shape: "Sex of the worker")
 plot · w · wage against educ
 
   axis   title                scale    limits              breaks
@@ -167,10 +177,13 @@ plot · w · wage against educ
 
   layer   mark     data   marks   settings
       1   points   w      1,489   size by hours, shape by female, alpha 0.3
-note: 29 rows with NA in wage or hours dropped (line 6)
+note: 29 rows with NA in wage or hours dropped (line 10)
 
 // The title of the legend of fills, and of an axis of counts.
-> w.plot(x: industry, fill: union).bars().labels(fill: "Member of a union", y: "Workers")
+> w
+>     .plot(x: industry, fill: union)
+>     .bars()
+>     .labels(fill: "Member of a union", y: "Workers")
 plot · w · industry
 
   axis   title      scale      limits           breaks

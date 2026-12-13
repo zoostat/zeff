@@ -19,7 +19,10 @@ unknown.
 
 ## Example
 > let w = dataset(wages)
-> w.where(worker == 19).select([worker, year, wage]).add(filled = fill_missing(wage, method: forward))
+> w
+>     .where(worker == 19)
+>     .select([worker, year, wage])
+>     .add(filled = fill_missing(wage, method: forward))
 > w.drop_missing(wage).n_rows()
 frame · 5 rows × 4 variables · panel worker × year
 
@@ -30,7 +33,7 @@ frame · 5 rows × 4 variables · panel worker × year
   4       19   2015   26.07    26.07
   5       19   2016      NA    26.07
 18201
-note: 211 rows with NA in wage dropped (line 3)
+note: 211 rows with NA in wage dropped (line 6)
 
 ## What it uses
 drop_missing

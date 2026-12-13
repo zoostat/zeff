@@ -322,7 +322,7 @@ tools/report_bug/report 019aa21ec0a2bc47
 tools/report_bug/shrunk/report 4147a0d576830e95
 tools/report_bug/shrunk/data/cases.csv b6bd3f928a180133
 tools/report_bug/shrunk/trials 5bb26eaa977ae0a8
-regressions/values_above_1e150/stdout a8c54f9fe814bbc1
+regressions/values_above_1e150/stdout 26a8851c8507daf8
 regressions/values_above_1e150/stderr cbf29ce484222325
 regressions/test_result_as_latex/stdout cbf29ce484222325
 regressions/test_result_as_latex/stderr cbf29ce484222325
@@ -351,9 +351,9 @@ regressions/to_long_of_a_frame_with_no_rows/stdout e837bad2b8801e02
 regressions/to_long_of_a_frame_with_no_rows/stderr c3c27f82d055dbea
 regressions/bare_na_where_a_variable_is_named/stdout cbf29ce484222325
 regressions/bare_na_where_a_variable_is_named/stderr 83f057f0b2ff3629
-regressions/lag_of_a_bare_na/stdout 04feb964fab390be
+regressions/lag_of_a_bare_na/stdout 1d3547247f4ae3df
 regressions/lag_of_a_bare_na/stderr cbf29ce484222325
-regressions/counts_too_large_for_a_test/stdout 229ca18cec0856de
+regressions/counts_too_large_for_a_test/stdout cc4269d4960509a4
 regressions/counts_too_large_for_a_test/stderr cbf29ce484222325
 plot/lines/stdout c69bf28498722bf2
 plot/lines/stderr 645db37e428b9165

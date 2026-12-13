@@ -128,7 +128,10 @@ decision at α = 0.05: fail to reject H0 (p = 0.086)
 exact p-value from the distribution of the first cell given the margins, 5,857 outcomes
 
 // A 3 × 2 table: the p-value alone.
-> let m = frame(r = ["a", "a", "a", "a", "a", "a", "b", "b", "b", "b", "c", "c", "c", "c", "c", "c"], c = [1, 1, 2, 2, 2, 2, 1, 1, 1, 2, 1, 2, 2, 2, 2, 2])
+> let m = frame(
+>     r = ["a", "a", "a", "a", "a", "a", "b", "b", "b", "b", "c", "c", "c", "c", "c", "c"],
+>     c = [1, 1, 2, 2, 2, 2, 1, 1, 1, 2, 1, 2, 2, 2, 2, 2],
+> )
 > m.fisher_test(r, c)
 fisher_test · exact · r × c
   H0: r and c are independent in the population
@@ -146,7 +149,11 @@ decision at α = 0.05: fail to reject H0 (p = 0.302)
 exact p-value over the 25 tables with these margins
 
 // A table given as counts, one row for each cell, with the two-sided alternative named.
-> let tab = frame(treated = ["yes", "yes", "no", "no"], improved = ["yes", "no", "yes", "no"], count = [18, 7, 9, 16])
+> let tab = frame(
+>     treated = ["yes", "yes", "no", "no"],
+>     improved = ["yes", "no", "yes", "no"],
+>     count = [18, 7, 9, 16],
+> )
 > tab.fisher_test(treated, improved, alternative: two_sided, weights: count, weight_type: frequency)
 fisher_test · exact · treated × improved
   H0: treated and improved are independent in the population      OR = 1

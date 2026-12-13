@@ -143,7 +143,10 @@ plot · w · wage
 note: 26 rows with NA in wage dropped (line 3)
 
 // Half and twice the bandwidth on one plot, to see what the smoothing hides and what it invents.
-> w.plot(x: wage).density(adjust: 0.5).density(adjust: 2)
+> w
+>     .plot(x: wage)
+>     .density(adjust: 0.5)
+>     .density(adjust: 2)
 plot · w · wage
 
   axis   title         scale    limits                     breaks
@@ -165,10 +168,13 @@ plot · w · wage
 
   layer   mark      data   marks   settings
       1   density   w        512   epanechnikov kernel, bandwidth 2, width 1, 1 line
-note: 26 rows with NA in wage dropped (line 5)
+note: 26 rows with NA in wage dropped (line 8)
 
 // Over a histogram scaled as a density.
-> w.plot(x: wage).histogram(scale: density).density(bandwidth: 3)
+> w
+>     .plot(x: wage)
+>     .histogram(scale: density)
+>     .density(bandwidth: 3)
 plot · w · wage
 
   axis   title         scale    limits                     breaks
@@ -178,7 +184,7 @@ plot · w · wage
   layer   mark        data   marks   settings
       1   histogram   w         34   34 bins of 2.91676 from 5.42
       2   density     w        512   gaussian kernel, bandwidth 3, width 1, 1 line
-note: 26 rows with NA in wage dropped (line 6)
+note: 26 rows with NA in wage dropped (line 9)
 
 // A frame for the layer alone: the line is of the rows of 2011.
 > let earlier = dataset(wages).where(year == 2011)
@@ -191,7 +197,7 @@ plot · w · wage
 
   layer   mark      data      marks   settings
       1   density   earlier     512   gaussian kernel, Silverman's bandwidth, width 1, 1 line
-note: 5 rows with NA in wage dropped (line 8)
+note: 5 rows with NA in wage dropped (line 14)
 
 // The defaults of `adjust:` and `kernel:` written out.
 > w.plot(x: wage).density(adjust: 1, kernel: gaussian)
@@ -203,4 +209,4 @@ plot · w · wage
 
   layer   mark      data   marks   settings
       1   density   w        512   gaussian kernel, Silverman's bandwidth, width 1, 1 line
-note: 26 rows with NA in wage dropped (line 9)
+note: 26 rows with NA in wage dropped (line 15)

@@ -250,7 +250,9 @@ deviance 22,957.51 on 18,351 df · null deviance 23,126.63 on 18,354 df
 converged in 6 iterations of Fisher scoring
 
 // Frequency weights: each woman's row counted twice.
-> wages.add(copies = 1 + female).glm(union ~ educ + exper, family: binomial, weights: copies, weight_type: frequency)
+> wages
+>     .add(copies = 1 + female)
+>     .glm(union ~ educ + exper, family: binomial, weights: copies, weight_type: frequency)
 glm · union ~ educ + exper · binomial, logit
 N = 27,303 (the sum of the frequency weights over 18,390 rows; 22 rows dropped for NA in model variables)
 weights: copies (frequency)

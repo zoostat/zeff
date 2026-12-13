@@ -20,7 +20,10 @@ stands out is a row to look at, not a row to delete.
 ## Example
 > let wages = dataset(wages).where(year == 2019)
 > let m = wages.reg(log(wage) ~ educ + exper + female)
-> m.influence().sort(cooks_distance, desc: true).head(3)
+> m
+>     .influence()
+>     .sort(cooks_distance, desc: true)
+>     .head(3)
 frame · 3 rows × 3 variables
 
         leverage   cooks_distance   studentized

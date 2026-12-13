@@ -52,7 +52,7 @@ let wages = import("data/wages.csv")
     .where(year >= 2010)
     .add(lwage = log(wage), exper2 = exper^2)
 
-wages.summary([lwage, educ, exper])                     // printed: not a `let`
+wages.summary([lwage, educ, exper])                   // printed: not a `let`
 let m = wages.reg(lwage ~ educ + exper, fe: firm, cluster: firm)
 report([m]).export("output/table1.docx")
 ```
@@ -546,8 +546,10 @@ Zeff has one missing value, `NA`. Invalid results such as `0/0` become `NA` with
 
 ```
 let wages = wages
-    .add(industry = category(industry),
-         edu = category(edu, levels: ["school", "college", "postgrad"], ordered: true))
+    .add(
+        industry = category(industry),
+        edu = category(edu, levels: ["school", "college", "postgrad"], ordered: true),
+    )
     .label(female, [0 => "male", 1 => "female"])
     .recode(industry, ["Mining" => "Other", "Utilities" => "Other"])
 
@@ -702,7 +704,14 @@ report(wages.robustness(lwage ~ educ + exper)).export("output/table3.docx")
 **Built-in resampling** (from 1.1). Everything that takes `reps:` (bootstrap SEs, and later `bootstrap`, permutation tests and simulations) also takes `on_fail: stop | skip = stop` and `max_fail: Float = 0.01`. With `skip`, a draw that fails to converge or errors is left out and counted; the run stops if the failed share passes `max_fail`.
 
 ```
-let fit = wages.glm(union ~ educ + exper, family: binomial, se: bootstrap, reps: 2000, seed: 42, on_fail: skip)
+let fit = wages.glm(
+    union ~ educ + exper,
+    family: binomial,
+    se: bootstrap,
+    reps: 2000,
+    seed: 42,
+    on_fail: skip,
+)
 ```
 
 ```
@@ -716,7 +725,7 @@ warning[W0801]: 17 of 2,000 bootstrap draws did not converge and were skipped (l
 let fits = [for s in 1..200 {
     attempt(sims.where(rep == s).glm(y ~ treat + x, family: binomial))
 }]
-report(fits)      // warning[W0801]: 3 of 200 fits failed (Z0803 at line 51) and were skipped
+report(fits)                                          // warning[W0801]: 3 of 200 fits failed (Z0803 at line 51) and were skipped
 ```
 
 Every warning, including those the engine raises, is printed with its line and kept in the run record. Section 11 lists the diagnostics.
@@ -732,7 +741,7 @@ fn converged(old: Record, new: Record) -> Bool {
 }
 
 let s0 = {mu1: 0.0, mu2: 1.0, share: 0.5, loglik: -Inf}
-let fit = iterate(start: s0, step: em_step, args: {data: wages}, done: converged, max: 500)   // keep: true returns every state
+let fit = iterate(start: s0, step: em_step, args: {data: wages}, done: converged, max: 500)  // keep: true returns every state
 fit.loglik
 ```
 
@@ -778,7 +787,7 @@ A frame is never changed in place: every frame method returns a new frame, and `
 let firms = import("data/firms.csv")
 let ind_year = import("data/sales_wide.csv")
     .to_long("sales_", id: firm_id, names_to: "year", values_to: "sales")
-    .merge(firms, on: firm_id, relation: many_to_one)     // reports unmatched rows
+    .merge(firms, on: firm_id, relation: many_to_one)  // reports unmatched rows
     .aggregate(avg_sales = mean(sales), firms = n(), by: [industry, year])
 ```
 
@@ -894,10 +903,14 @@ let m1 = wages.reg(lwage ~ educ + exper + exper^2, se: robust)
 let m2 = wages.reg(lwage ~ educ + exper + exper^2, fe: firm + year, cluster: firm)
 
 let card = import("data/card.csv")
-let iv = card.ivreg(lwage ~ exper + exper^2 + black + educ, fe: region,
-                    instruments: educ ~ nearc4, first: true)
+let iv = card.ivreg(
+    lwage ~ exper + exper^2 + black + educ,
+    fe: region,
+    instruments: educ ~ nearc4,
+    first: true,
+)
 let ml = pupils.mixed(score ~ ses + female, re: [school => 1 + ses, school:class => 1])
-let cr = reviews.mixed(rating ~ tenure, re: [employee => 1, rater => 1])   // crossed
+let cr = reviews.mixed(rating ~ tenure, re: [employee => 1, rater => 1])  // crossed
 ```
 
 Inside a formula the operators bind as section 3.3 gives them, tightest first: `^` and arithmetic functions, then `:`, then `*`, then `as`, then `+` and `-`, then `~`, `=~` and `~~`, and `:=` last. So `dem65 ~ ind60 as c + dem60 as b` labels each term, and `a * b:c` is `a * (b:c)`, as in R.
@@ -974,14 +987,14 @@ warning[W0511]: no sufficient adjustment set exists: ability is latent and confo
 let pd = import("data/political_democracy.csv")
 let m = model {
     // measurement
-    ind60 =~ x1 + x2 + x3
-    dem60 =~ y1 + y2 + y3 + y4
-    dem65 =~ y5 + y6 + y7 + y8
+    ind60    =~ x1 + x2 + x3
+    dem60    =~ y1 + y2 + y3 + y4
+    dem65    =~ y5 + y6 + y7 + y8
     // structural paths, labelled
-    dem60 ~ ind60 as a
-    dem65 ~ ind60 as c + dem60 as b
+    dem60    ~ ind60 as a
+    dem65    ~ ind60 as c + dem60 as b
     // residual covariance and a defined effect
-    y1 ~~ y5
+    y1       ~~ y5
     indirect := a * b
 }
 let fit = pd.sem(m, se: bootstrap, reps: 2000, seed: 42, on_fail: skip)
@@ -1017,16 +1030,23 @@ Data leakage is information from the rows a model is judged on reaching the mode
 let d = loans.holdout(frac: 0.2, seed: 7, strata: default, group: borrower)
 
 let rec = recipe()
-    .impute([income, age], with: median)          // medians from the analysis rows only
-    .add(lincome = log(income))                   // row-wise: nothing to estimate
-    .standardize([lincome, age, x1..x9])          // means and sds from the analysis rows
-    .one_hot(industry, other: 0.01)               // levels fixed at fit; rare levels pooled
-    .pca([x1..x9], n: 5)                          // loadings from the analysis rows
+    .impute([income, age], with: median)              // medians from the analysis rows only
+    .add(lincome = log(income))                       // row-wise: nothing to estimate
+    .standardize([lincome, age, x1..x9])              // means and sds from the analysis rows
+    .one_hot(industry, other: 0.01)                   // levels fixed at fit; rare levels pooled
+    .pca([x1..x9], n: 5)                              // loadings from the analysis rows
 
-let cv    = d.training().folds(k: 10, repeats: 3, strata: default)
-let tuned = cv.tune(default ~ . - id, recipe: rec, model: spec.penalized(penalty: grid(20)), metric: auc)
-let fit   = d.training().learn(default ~ . - id, recipe: rec, model: spec.penalized(penalty: tuned.best()))
-fit.score(d.testing())                            // the one permitted look at the test rows
+let cv = d.training().folds(k: 10, repeats: 3, strata: default)
+let tuned = cv.tune(
+    default ~ . - id,
+    recipe: rec,
+    model: spec.penalized(penalty: grid(20)),
+    metric: auc,
+)
+let fit = d
+    .training()
+    .learn(default ~ . - id, recipe: rec, model: spec.penalized(penalty: tuned.best()))
+fit.score(d.testing())                                // the one permitted look at the test rows
 ```
 
 | Rule | Detail |
@@ -1058,16 +1078,16 @@ fit.score(d.testing())                            // the one permitted look at t
 A plot is built the way Wilkinson's *Grammar of Graphics* and ggplot2's layered form describe it: data and aesthetic mappings, then layers (a mark, or a statistical transformation drawn as marks), then scales, coordinates, facets and the theme. In Zeff a layer is a method, so there is no operator to overload and no new grammar; the defaults follow Observable Plot, so most plots are one layer. The renderer is built on this grammar from 0.7.0, and the ten plotting functions of section 9 of the Engine and Project Specification are shorthands over it that return the same `Plot` value.
 
 ```
-plot(wages, x: educ, y: lwage, color: female)      // data and aesthetic mappings
-    .points(alpha: 0.3)                            // a mark
-    .smooth(method: lm)                            // a statistical layer (from 1.2); .smooth(fit: m) draws a fitted model
-    .facet(by: industry, scales: free_y)           // small multiples
+plot(wages, x: educ, y: lwage, color: female)         // data and aesthetic mappings
+    .points(alpha: 0.3)                               // a mark
+    .smooth(method: lm)                               // a statistical layer (from 1.2); .smooth(fit: m) draws a fitted model
+    .facet(by: industry, scales: free_y)              // small multiples
     .scale_y(log)
     .labels(title: "Returns to schooling by industry", y: "log wage")
     .theme(journal)
     .export("output/fig2.pdf", size: two_column)
 
-wages.scatter(educ, lwage)                         // the shorthand: the same Plot value
+wages.scatter(educ, lwage)                            // the shorthand: the same Plot value
 ```
 
 **Mappings and constants.** In an aesthetic argument a bare name maps a variable (`color: female`) and a string sets a constant (`color: "steelblue"`); the parameter's type, `Var | Str`, decides, as it does for words and variables everywhere else (section 3.7). A bare name that is no variable of the frame and is bound to a string, or for `size:` to a number, is that value (section 3.7, "Resolution by parameter type"). A layer may name its own frame (`.points(data: outliers)`) or override a mapping.
@@ -1127,14 +1147,16 @@ seed(20261015)
 // 1. Load and clean
 let wages = import("data/wages.csv", na_values: [-99])
     .where(year >= 2010)
-    .add(lwage = log(wage),
-         exper2 = exper^2,
-         industry = category(industry),
-         age_group = case {
-             age < 25 => "young",
-             age < 55 => "prime",
-             _        => "older",
-         })
+    .add(
+        lwage = log(wage),
+        exper2 = exper^2,
+        industry = category(industry),
+        age_group = case {
+            age < 25 => "young",
+            age < 55 => "prime",
+            _        => "older",
+        },
+    )
     .label(female, [0 => "male", 1 => "female"])
     .panel(unit: worker, time: year)
 
@@ -1158,9 +1180,14 @@ report(fits).export("output/table2.docx")
 
 // 4. Instrumental variables
 let card = import("data/card.csv")
-let iv = card.ivreg(lwage ~ exper + exper^2 + black + educ, fe: region,
-                    instruments: educ ~ nearc4, se: robust, first: true)
-iv.first_stage()                         // effective F and Kleibergen–Paap F
+let iv = card.ivreg(
+    lwage ~ exper + exper^2 + black + educ,
+    fe: region,
+    instruments: educ ~ nearc4,
+    se: robust,
+    first: true,
+)
+iv.first_stage()                                      // effective F and Kleibergen–Paap F
 
 // 5. Two-period difference-in-differences (staggered designs: `did` with `method: cs` from 1.19; the two-period `did` from 1.9)
 let counties = import("data/counties.csv").panel(unit: county, time: year)

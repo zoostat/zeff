@@ -63,7 +63,11 @@ note: 14,501 rows dropped as repeats of worker; 3,911 rows distinct (line 2)
 note: 14,340 rows dropped as repeats of firm, year; 4,072 rows distinct (line 3)
 
 // Sort first when the row to keep matters: each worker's latest year.
-> wages.sort(year, desc: true).distinct(worker).select([worker, year, wage]).head(3)
+> wages
+>     .sort(year, desc: true)
+>     .distinct(worker)
+>     .select([worker, year, wage])
+>     .head(3)
 frame · 3 rows × 3 variables · panel worker × year
 
       worker   year    wage
@@ -79,4 +83,4 @@ frame · 2 rows × 2 variables
       id   region
   1    1   North
   2    2   NA
-note: 2 rows dropped as repeats of region; 2 rows distinct (line 5)
+note: 2 rows dropped as repeats of region; 2 rows distinct (line 9)

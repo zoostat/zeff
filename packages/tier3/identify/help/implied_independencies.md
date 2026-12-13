@@ -146,7 +146,8 @@ latent, in no statement: ability
 >     skill -> employed
 >     union -> wage
 >     selected employed
-> }.implied_independencies()
+> }
+>     .implied_independencies()
 implied_independencies · 3 among 4 observed variables
 
   variable   independent of   given

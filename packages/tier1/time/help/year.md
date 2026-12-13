@@ -62,7 +62,9 @@ frame · 3 rows × 2 variables
   3   NA             NA
 
 // The shipped firms by the decade they were founded in.
-> dataset(firms).add(decade = year(founded) - mod(year(founded), 10)).aggregate(firms = n(), by: decade)
+> dataset(firms)
+>     .add(decade = year(founded) - mod(year(founded), 10))
+>     .aggregate(firms = n(), by: decade)
 frame · 6 rows × 2 variables
 
       decade   firms

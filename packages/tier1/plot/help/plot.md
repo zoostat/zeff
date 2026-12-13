@@ -500,7 +500,10 @@ plot · sales · units against shop
 // Dates along the foot.
 > let v = frame(read = ["2024-01-15", "2024-02-29", "2024-06-20"], level = [3, 5, 6])
 > let visits = v.add(day = date(read))
-> visits.plot(x: day, y: level).lines().points()
+> visits
+>     .plot(x: day, y: level)
+>     .lines()
+>     .points()
 plot · visits · level against day
 
   axis   title   scale    limits                     breaks
