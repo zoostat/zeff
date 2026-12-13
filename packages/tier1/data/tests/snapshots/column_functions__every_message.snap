@@ -14,7 +14,7 @@ error[Z0211]: Int overflow: the running sum does not fit in 64 bits at row 2
 
 frame(x = [1.0, Inf, -Inf, 2]).add(s = running(x, stat: sum))
 ---
-frame · 4 rows × 2 variables
+frame: 4 rows × 2 variables
 
          x     s
   1      1     1
@@ -26,7 +26,7 @@ warning[W0205]: `running`: Inf and -Inf together gave NA in 2 rows (line 1)
 
 frame(x = [0.0, Inf, 2]).add(p = running(x, stat: product))
 ---
-frame · 3 rows × 2 variables
+frame: 3 rows × 2 variables
 
         x    p
   1     0    0
@@ -195,7 +195,7 @@ error[Z0401]: `x` of `running` must be a Column<Int> or Column<Float>, but this 
 
 frame(x = [8.5, 18.08, 26.39]).add(band = bin(x, breaks: [10, 20]))
 ---
-frame · 3 rows × 2 variables
+frame: 3 rows × 2 variables
 
           x   band
   1     8.5   NA

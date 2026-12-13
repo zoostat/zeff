@@ -2,33 +2,33 @@
 source: packages/tier0/core/tests/types.rs
 expression: "format!(\"{stdout}--- messages ---\\n{}\", without_format_notes(&stderr))"
 ---
-Column<Int> · 3 values
+Column<Int>: 3 values
 NA
 NA
 NA
-Column<Float> · 0 values
+Column<Float>: 0 values
 []
-Column<Str> · 1 value
+Column<Str>: 1 value
 42
-Column<Int> · 4 values
+Column<Int>: 4 values
 1
 0
 1
 1
-Column<Str> · 4 values
+Column<Str>: 4 values
 true
 NA
 NA
 false
-Column<Int> · 3 values
+Column<Int>: 3 values
 1
 NA
 NA
-Column<Str> · 3 values
+Column<Str>: 3 values
 1
 Inf
 -Inf
-Column<Bool> · 500 values
+Column<Bool>: 500 values
 true
 true
 true
@@ -50,7 +50,7 @@ true
 true
 true
 … and 480 more values
-Column<Str> · 500 values
+Column<Str>: 500 values
 1000000000.38292
 1000000000.955541
 1000000000.450972
@@ -72,12 +72,12 @@ Column<Str> · 500 values
 1000000000.19524
 1000000000.296238
 … and 480 more values
-Column<Category> · 4 values
+Column<Category>: 4 values
 café
 café
 東京
 Zürich
-Column<Int> · 4 values
+Column<Int>: 4 values
 3
 2
 4

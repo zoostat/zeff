@@ -8,7 +8,7 @@ d.plot(x: a, y: 2 + 3).points()
 d.plot(x: a * 0, y: b).points()
 d.plot(x: a, y: len(b)).points()
 exit code 0
-plot · d · 0 against a
+plot: d, 0 against a
 
   axis   title   scale    limits        breaks
   x      a       linear   0.9 to 3.1    1, 1.5, 2, 2.5, 3
@@ -16,7 +16,7 @@ plot · d · 0 against a
 
   layer   mark     data   marks   settings
       1   points   d          3   size 4.5, alpha 1
-plot · d · 2 + 3 against a
+plot: d, 2 + 3 against a
 
   axis   title   scale    limits       breaks
   x      a       linear   0.9 to 3.1   1, 1.5, 2, 2.5, 3
@@ -24,7 +24,7 @@ plot · d · 2 + 3 against a
 
   layer   mark     data   marks   settings
       1   points   d          3   size 4.5, alpha 1
-plot · d · b against a * 0
+plot: d, b against a * 0
 
   axis   title   scale    limits        breaks
   x      a * 0   linear   -0.5 to 0.5   -0.4, -0.2, 0, 0.2, 0.4
@@ -32,7 +32,7 @@ plot · d · b against a * 0
 
   layer   mark     data   marks   settings
       1   points   d          2   size 4.5, alpha 1
-plot · d · len(b) against a
+plot: d, len(b) against a
 
   axis   title    scale    limits       breaks
   x      a        linear   0.9 to 3.1   1, 1.5, 2, 2.5, 3
@@ -48,7 +48,7 @@ d.plot(x: a, y: NA + 1).points()
 d.plot(x: a, y: b * NA).points()
 d.plot(x: a, y: sqrt(-a)).points()
 exit code 0
-plot · d · NA + 1 against a
+plot: d, NA + 1 against a
 
   axis   title    scale    limits       breaks
   x      a        linear   0.9 to 3.1   1, 1.5, 2, 2.5, 3
@@ -56,7 +56,7 @@ plot · d · NA + 1 against a
 
   layer   mark     data   marks   settings
       1   points   d          0   size 4.5, alpha 1
-plot · d · b * NA against a
+plot: d, b * NA against a
 
   axis   title    scale    limits       breaks
   x      a        linear   0.9 to 3.1   1, 1.5, 2, 2.5, 3
@@ -64,7 +64,7 @@ plot · d · b * NA against a
 
   layer   mark     data   marks   settings
       1   points   d          0   size 4.5, alpha 1
-plot · d · sqrt(-a) against a
+plot: d, sqrt(-a) against a
 
   axis   title      scale    limits       breaks
   x      a          linear   0.9 to 3.1   1, 1.5, 2, 2.5, 3
@@ -85,14 +85,14 @@ p
 p.points()
 d.plot(x: a / (a - 2), y: b).points()
 exit code 0
-plot · d · log(b) against a
+plot: d, log(b) against a
 
   axis   title    scale    limits               breaks
   x      a        linear   0.85 to 4.15         1, 1.5, 2, 2.5, 3, 3.5, 4
   y      log(b)   linear   1.10944 to 2.10944   1.2, 1.4, 1.6, 1.8, 2
 
 no layer yet: a mark such as `.points()` adds one
-plot · d · log(b) against a
+plot: d, log(b) against a
 
   axis   title    scale    limits               breaks
   x      a        linear   2.5 to 3.5           2.6, 2.8, 3, 3.2, 3.4
@@ -100,7 +100,7 @@ plot · d · log(b) against a
 
   layer   mark     data   marks   settings
       1   points   d          1   size 4.5, alpha 1
-plot · d · b against a / (a - 2)
+plot: d, b against a / (a - 2)
 
   axis   title         scale    limits          breaks
   x      a / (a - 2)   linear   -1.2 to 3.2     -1, 0, 1, 2, 3
@@ -123,7 +123,7 @@ note: 1 row with an infinite value in a / (a - 2) dropped (line 5)
 let d = frame(a = [1, 2, 3], b = [0.5, NA, 2.5]).where(a > 5)
 d.plot(x: a * 2, y: log(b)).points()
 exit code 0
-plot · d · log(b) against a * 2
+plot: d, log(b) against a * 2
 
   axis   title    scale    limits   breaks
   x      a * 2    linear   0 to 1   0, 0.2, 0.4, 0.6, 0.8, 1
@@ -139,7 +139,7 @@ d.plot(x: a, y: b > 1).points()
 d.plot(x: a, y: is_missing(b)).points()
 d.plot(x: div(a, 2), y: mod(a, 2)).points()
 exit code 0
-plot · d · b > 1 against a
+plot: d, b > 1 against a
 
   axis   title   scale    limits          breaks
   x      a       linear   0.9 to 3.1      1, 1.5, 2, 2.5, 3
@@ -147,7 +147,7 @@ plot · d · b > 1 against a
 
   layer   mark     data   marks   settings
       1   points   d          2   size 4.5, alpha 1
-plot · d · is_missing(b) against a
+plot: d, is_missing(b) against a
 
   axis   title           scale    limits          breaks
   x      a               linear   0.9 to 3.1      1, 1.5, 2, 2.5, 3
@@ -155,7 +155,7 @@ plot · d · is_missing(b) against a
 
   layer   mark     data   marks   settings
       1   points   d          3   size 4.5, alpha 1
-plot · d · mod(a, 2) against div(a, 2)
+plot: d, mod(a, 2) against div(a, 2)
 
   axis   title       scale    limits          breaks
   x      div(a, 2)   linear   -0.05 to 1.05   0, 0.2, 0.4, 0.6, 0.8, 1
@@ -169,7 +169,7 @@ note: 1 row with NA in b > 1 dropped (line 2)
 let d = import("data/one_row.csv")
 d.plot(x: x * 2, y: -y).points()
 exit code 0
-plot · d · -y against x * 2
+plot: d, -y against x * 2
 
   axis   title   scale    limits         breaks
   x      x * 2   linear   79.8 to 88.2   80, 82, 84, 86, 88
@@ -185,7 +185,7 @@ let d = import("data/zero_variance.csv")
 d.plot(x: constant - constant, y: big_constant * 2).points()
 d.plot(x: constant_with_na / constant, y: constant).points(jitter: 0.3)
 exit code 0
-plot · d · big_constant * 2 against constant - constant
+plot: d, big_constant * 2 against constant - constant
 
   axis   title                 scale    limits                     breaks
   x      constant - constant   linear   -0.5 to 0.5                -0.4, -0.2, 0, 0.2, 0.4
@@ -193,7 +193,7 @@ plot · d · big_constant * 2 against constant - constant
 
   layer   mark     data   marks   settings
       1   points   d          4   size 4.5, alpha 1
-plot · d · constant against constant_with_na / constant
+plot: d, constant against constant_with_na / constant
 
   axis   title                         scale    limits               breaks
   x      constant_with_na / constant   linear   1.99997 to 2.28919   2, 2.05, 2.1, 2.15, 2.2, 2.25
@@ -209,7 +209,7 @@ let d = import("data/infinities.csv")
 d.plot(x: finite, y: plus - plus).points()
 d.plot(x: abs(both), y: nan_mixed * 0).points()
 exit code 0
-plot · d · plus - plus against finite
+plot: d, plus - plus against finite
 
   axis   title         scale    limits        breaks
   x      finite        linear   0.9 to 3.1    1, 1.5, 2, 2.5, 3
@@ -217,7 +217,7 @@ plot · d · plus - plus against finite
 
   layer   mark     data   marks   settings
       1   points   d          2   size 4.5, alpha 1
-plot · d · nan_mixed * 0 against abs(both)
+plot: d, nan_mixed * 0 against abs(both)
 
   axis   title           scale    limits        breaks
   x      abs(both)       linear   0.5 to 1.5    0.6, 0.8, 1, 1.2, 1.4
@@ -236,7 +236,7 @@ let d = import("data/magnitudes.csv")
 d.plot(x: offset - 1e9, y: log10(wide)).points()
 d.plot(x: tiny * tiny, y: wide * wide).points()
 exit code 0
-plot · d · log10(wide) against offset - 1e9
+plot: d, log10(wide) against offset - 1e9
 
   axis   title          scale    limits                  breaks
   x      offset - 1e9   linear   -0.0454458 to 1.04966   0, 0.2, 0.4, 0.6, 0.8, 1
@@ -244,7 +244,7 @@ plot · d · log10(wide) against offset - 1e9
 
   layer   mark     data   marks   settings
       1   points   d        251   size 4.5, alpha 1
-plot · d · wide * wide against tiny * tiny
+plot: d, wide * wide against tiny * tiny
 
   axis   title         scale    limits                           breaks
   x      tiny * tiny   linear   -0.5 to 0.5                      -0.4, -0.2, 0, 0.2, 0.4
@@ -261,7 +261,7 @@ note: 249 rows with NA in offset - 1e9 or log10(wide) dropped (line 2)
 let d = import("data/bools.csv")
 d.plot(x: treated && with_na, y: !treated).points()
 exit code 0
-plot · d · !treated against treated && with_na
+plot: d, !treated against treated && with_na
 
   axis   title                scale    limits          breaks
   x      treated && with_na   linear   -0.05 to 1.05   0, 0.2, 0.4, 0.6, 0.8, 1
@@ -302,7 +302,7 @@ error[Z0215]: `+` does not apply to text
 let d = import("data/awkward_names.csv")
 d.plot(x: `Gross Sales (total)` / 1000, y: sqrt(`日本語`)).points()
 exit code 0
-plot · d · sqrt(`日本語`) against `Gross Sales (total)` / 1000
+plot: d, sqrt(`日本語`) against `Gross Sales (total)` / 1000
 
   axis   title                          scale    limits                breaks
   x      `Gross Sales (total)` / 1000   linear   0.954262 to 1.52599   1, 1.1, 1.2, 1.3, 1.4, 1.5
@@ -316,7 +316,7 @@ note: data/awkward_names.csv read as CSV: 3 rows × 7 variables, types guessed; 
 let d = import("data/wages_large.csv")
 d.plot(x: educ + hours / 10, y: log(wage)).points()
 exit code 0
-plot · d · log(wage) against educ + hours / 10
+plot: d, log(wage) against educ + hours / 10
 
   axis   title               scale    limits               breaks
   x      educ + hours / 10   linear   9.2 to 26.8          10, 15, 20, 25

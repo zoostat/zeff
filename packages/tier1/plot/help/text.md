@@ -105,7 +105,7 @@ points, plot, hline, vline
 > p.points().text(label: industry, nudge: [0, 7])
 warning[W0201]: 26 rows with NA in wage were skipped (line 2)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 2)
-plot · m · wage against members
+plot: m, wage against members
 
   axis   title     scale    limits        breaks
   x      members   linear   0.05 to 0.7   0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7
@@ -118,7 +118,7 @@ plot · m · wage against members
 // A frame for the layer alone: only the industries with the highest and the lowest mean wages are named.
 > let named = m.where(wage > 32 || wage < 29)
 > p.points().text(data: named, label: industry, nudge: [0, 7])
-plot · m · wage against members
+plot: m, wage against members
 
   axis   title     scale    limits        breaks
   x      members   linear   0.05 to 0.7   0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7
@@ -130,7 +130,7 @@ plot · m · wage against members
 
 // Larger type, in one colour.
 > p.points().text(data: named, label: industry, size: 10, color: "firebrick", nudge: [0, 8])
-plot · m · wage against members
+plot: m, wage against members
 
   axis   title     scale    limits        breaks
   x      members   linear   0.05 to 0.7   0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7
@@ -143,7 +143,7 @@ plot · m · wage against members
 // Each label in the colour of its category.
 > let k = named.add(above = wage > 31)
 > p.points().text(data: k, label: industry, color: above, nudge: [0, 7])
-plot · m · wage against members
+plot: m, wage against members
 
   axis   title     scale    limits        breaks
   x      members   linear   0.05 to 0.7   0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7
@@ -158,7 +158,7 @@ plot · m · wage against members
 
 // A layer's own `x:` and `y:`: the labels are placed above the points in the units of the data, not in points of the page.
 > p.points().text(data: named, x: members, y: wage + 0.4, label: industry)
-plot · m · wage against members
+plot: m, wage against members
 
   axis   title     scale    limits        breaks
   x      members   linear   0.05 to 0.7   0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7
@@ -175,7 +175,7 @@ plot · m · wage against members
 >     .bars()
 >     .text(label: shown, nudge: [0, 6])
 >     .scale_y(limits: [0, 40])
-plot · b · wage against industry
+plot: b, wage against industry
 
   axis   title      scale      limits        breaks
   x      Industry   category   0.4 to 12.6   Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more

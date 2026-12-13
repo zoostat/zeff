@@ -25,7 +25,7 @@ the population means of lwage differ between male and female
 two_sided
 1.50026e-82
 18201
-frame · 2 rows × 9 variables
+frame: 2 rows × 9 variables
 
       term                         estimate    std_error   statistic        df   df2       p_value   ci_lower
   1   difference (male − female)   0.137707   0.00711814     19.3458   18130.3    NA   1.50026e-82   0.123754
@@ -34,7 +34,7 @@ frame · 2 rows × 9 variables
       ci_upper
   1   0.151659
   2    0.31614
-ci · 95%
+ci: 95%
 
   term                         lower   upper
   difference (male − female)   0.124   0.152
@@ -60,7 +60,7 @@ NA
 union and female are independent in the population
 union and female are associated in the population
 two_sided
-frame · 1 row × 9 variables
+frame: 1 row × 9 variables
 
       term   estimate   std_error   statistic   df   df2   p_value   ci_lower   ci_upper
   1   chi2         NA          NA     1.90985    1    NA   0.16698         NA         NA
@@ -78,7 +78,7 @@ wages.t_test(lwage, group: female, alternative: less).h1()
 316.051
 11
 values of lwage in at least one group of industry tend to be larger or smaller than in another
-frame · 1 row × 9 variables
+frame: 1 row × 9 variables
 
       term   estimate   std_error   statistic   df   df2       p_value   ci_lower   ci_upper
   1   H            NA          NA     316.051   11    NA   3.61714e-61         NA         NA
@@ -101,11 +101,11 @@ m.estimates()
 18198
 NA
 two_sided
-frame · 1 row × 9 variables
+frame: 1 row × 9 variables
 
       term   estimate   std_error   statistic   df     df2   p_value   ci_lower   ci_upper
   1   F            NA          NA     1576.79    1   18198         0         NA         NA
-frame · 3 rows × 9 variables
+frame: 3 rows × 9 variables
 
       term           estimate    std_error   statistic      df   df2       p_value    ci_lower    ci_upper
   1   (intercept)      2.5247    0.0190879     132.267   18198    NA             0     2.48728     2.56211
@@ -120,7 +120,7 @@ f.df()
 f.estimates()
 NA
 NA
-frame · 1 row × 9 variables
+frame: 1 row × 9 variables
 
       term                           estimate   std_error   statistic   df   df2    p_value   ci_lower   ci_upper
   1   odds ratio (conditional MLE)    1.04472          NA          NA   NA    NA   0.168421   0.981374    1.11215

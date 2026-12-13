@@ -54,7 +54,7 @@ where, head, tail
 // By one variable, the earliest first.
 > let firms = dataset(firms)
 > firms.sort(founded).head(3)
-frame · 3 rows × 4 variables
+frame: 3 rows × 4 variables
 
       firm   industry   size   founded
   1     14   Mining        3   1950-01-15
@@ -63,7 +63,7 @@ frame · 3 rows × 4 variables
 
 // The largest first with `desc: true`.
 > firms.sort(size, desc: true).head(3)
-frame · 3 rows × 4 variables
+frame: 3 rows × 4 variables
 
       firm   industry        size   founded
   1     95   Manufacturing     39   1959-06-10
@@ -72,7 +72,7 @@ frame · 3 rows × 4 variables
 
 // By several: the second orders the rows that are equal on the first.
 > firms.sort([industry, size]).head(4)
-frame · 4 rows × 4 variables
+frame: 4 rows × 4 variables
 
       firm   industry      size   founded
   1      1   Agriculture      3   1990-11-06
@@ -89,12 +89,12 @@ frame · 4 rows × 4 variables
 >     .sort(wage, desc: true)
 >     .tail(2)
 >     .select([worker, year, wage])
-frame · 2 rows × 3 variables · panel worker × year
+frame: 2 rows × 3 variables, panel worker × year
 
       worker   year   wage
   1     3893   2017     NA
   2     3905   2016     NA
-frame · 2 rows × 3 variables · panel worker × year
+frame: 2 rows × 3 variables, panel worker × year
 
       worker   year   wage
   1     3893   2017     NA

@@ -22,7 +22,7 @@ the fit's formula; it computes nothing from the data.
 >     training -> tenure -> productivity
 > }
 > dataset(staff).reg(productivity ~ training + tenure).check(study, exposure: training)
-check · the effect of training on productivity
+check: the effect of training on productivity
 the regressors are not a sufficient adjustment set for the effect of training on productivity
 
   regressor   in the graph

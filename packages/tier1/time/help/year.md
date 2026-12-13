@@ -54,7 +54,7 @@ month, day, quarter, week, weekday, date
 // Row by row on a column; the missing day stays missing.
 > let sales = frame(sold = [date("2026-01-05"), date("2024-02-29"), NA])
 > sales.add(y = year(sold))
-frame · 3 rows × 2 variables
+frame: 3 rows × 2 variables
 
       sold            y
   1   2026-01-05   2026
@@ -65,7 +65,7 @@ frame · 3 rows × 2 variables
 > dataset(firms)
 >     .add(decade = year(founded) - mod(year(founded), 10))
 >     .aggregate(firms = n(), by: decade)
-frame · 6 rows × 2 variables
+frame: 6 rows × 2 variables
 
       decade   firms
   1     1950      66

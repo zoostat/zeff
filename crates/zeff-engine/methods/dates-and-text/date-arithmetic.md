@@ -23,7 +23,7 @@ not a day in March, and a year after 29 February is 28 February.
 >         jubilee = add_time(founded, 50, unit: year),
 >     )
 >     .head(3)
-frame · 3 rows × 6 variables
+frame: 3 rows × 6 variables
 
       firm   industry      size   founded      age   jubilee
   1      1   Agriculture      3   1990-11-06    35   2040-11-06

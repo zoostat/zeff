@@ -19,7 +19,7 @@ values, and a warning counts them.
 ## Example
 > let wages = dataset(wages)
 > wages.aggregate(mean = mean(wage), median = median(wage), workers = n(), by: industry).head(4)
-frame · 4 rows × 4 variables
+frame: 4 rows × 4 variables
 
       industry          mean   median   workers
   1   Agriculture    22.3559   20.365       535

@@ -1862,3 +1862,16 @@ No normative text is changed now: the Data viewer's "frozen first column" in sec
 ## 13 December 2026 — zeff_open_decisions.md, #376: point J
 
 At step 6 of release 0.11.0, where the language server indents as one types (rule 10 of #376). A point the rule does not settle, J, is added to the entry with a clause in its summary row, taken on the recommendation under the owner's standing instruction and his to overturn: after a statement written over several lines ends, a new line starts where the statements of its block start, not under the line above; a dot typed at its start puts it under the chain. No normative text is changed: section 12 of the Engine and Project Specification says only that each line is indented as it is typed.
+
+## 14 December 2026 — zeff_language_reference.md, sections 3.8 and 10.2; zemp_specification.md, section 5; zeff_help_examples.md: the headings of printed results
+
+At step 7 of release 0.11.0, which applies point 1 of open decision #386 (decided by the owner on 12 December 2026): the heading of a printed result takes a colon after its name and commas between its facts. The entry named these examples to be amended at the step that changes the printing. No rule of the language is changed, and no figure.
+
+- Language Reference, section 3.8, the row for `Column<T>`: `Column<Float> · 5 values` becomes `Column<Float>: 5 values`.
+- Language Reference, section 10.2, the four printed examples: `wages: 18,412 rows × 13 variables, panel worker × year`; `summary: by female`; `reg: lwage ~ educ + exper + exper2 + female, fe: industry + year` with its last line `R² within 0.262, R² overall 0.301`; `t_test: Welch two-sample, lwage by female`.
+- Zemp Specification, section 5, the notes of the margin editor: `wages Frame: 15,571 × 13` and `m3 RegFit: N 15,366`. The words "edited · not run yet" of the same section are Zemp's own screen text, and wait for the step of Zemp Lite that takes its screens.
+- The help examples (`zeff_help_examples.md`): the seven printed headings in the pages of `t_test`, `dist.normal` and `tabulate`. The head lines of those pages keep their raised dots until the step that takes the help headings.
+
+## 14 December 2026 — zeff_open_decisions.md, #386: the forms found while building
+
+At the same step. The rule of point 1 is two marks, and the engine prints some sixty kinds of heading. Eight forms the rule does not settle (A to H: a distribution's parameters, a failed value, the instruments under an `ivreg` fit, a fit on one line, the note of a file saved, a plot without a frame's name, the key of a causal diagram, and the headings that keep a second colon) are added to the entry under "Found while building", taken on the recommendation under the owner's standing instruction and his to overturn. No normative text beyond the examples above is changed.

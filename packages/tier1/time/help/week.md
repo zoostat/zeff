@@ -68,7 +68,7 @@ weekday, year, quarter, date
 // Row by row on a column: the last days of December may be in week 1.
 > let sales = frame(sold = [date("2024-12-30"), date("2024-12-29"), NA])
 > sales.add(w = week(sold))
-frame · 3 rows × 2 variables
+frame: 3 rows × 2 variables
 
       sold          w
   1   2024-12-30    1
@@ -77,7 +77,7 @@ frame · 3 rows × 2 variables
 
 // The one shipped firm founded in a week 53.
 > dataset(firms).where(week(founded) == 53)
-frame · 1 row × 4 variables
+frame: 1 row × 4 variables
 
       firm   industry    size   founded
   1    317   Education      3   1959-12-30

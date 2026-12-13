@@ -18,7 +18,7 @@ every variable, and gives a matrix that is.
 ## Example
 > let staff = dataset(staff)
 > staff.covariance([age, tenure, productivity])
-covariance · staff
+covariance: staff
 N = 2,400
 
                      age   tenure   productivity

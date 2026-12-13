@@ -73,7 +73,7 @@ true
 // Row by row, as a condition: the codes with two digits together.
 > let people = frame(name = ["  Ann Lee", "bob STONE ", NA], code = ["A-12", "b-7", "C-103"])
 > people.where(contains(code, "[0-9]{2}", regex: true))
-frame · 2 rows × 2 variables
+frame: 2 rows × 2 variables
 
       name        code
   1     Ann Lee   A-12

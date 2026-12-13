@@ -77,7 +77,7 @@ test, derive, reg
 > let m1 = wages.reg(log(wage) ~ educ + exper)
 > let m2 = wages.reg(log(wage) ~ educ + exper + female)
 > m2.compare(m1)
-compare · m2 against m1
+compare: m2 against m1
 
   model        N       RSS      R²
   m2      18,179   3402.75   0.203
@@ -89,7 +89,7 @@ F(1, 18,175) = 428.19   p < 0.001
 > let g1 = wages.glm(union ~ educ + exper, family: binomial)
 > let g2 = wages.glm(union ~ educ + exper + female, family: binomial)
 > g2.compare(other: g1)
-compare · g2 against g1
+compare: g2 against g1
 
   model        N   log-likelihood    deviance
   g2      18,390       -11,415.06   22,830.13

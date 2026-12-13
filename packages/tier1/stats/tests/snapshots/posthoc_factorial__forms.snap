@@ -2,7 +2,7 @@
 source: packages/tier1/stats/tests/posthoc_factorial.rs
 expression: "format!(\"{stdout}---\\n{stderr}\")"
 ---
-posthoc · Tukey HSD · dose · gain ~ dose * diet + age
+posthoc: Tukey HSD, dose, gain ~ dose * diet + age
 each row tests H0: the two marginal means of the population are equal, against H1: they differ
 
   comparison   difference   std.error   t value   p value   95% CI
@@ -13,7 +13,7 @@ each row tests H0: the two marginal means of the population are equal, against H
 Tukey's HSD over 3 comparisons of 3 marginal means: p-values and intervals from the studentized range, family-wise
 each mean is the model's prediction for a level of dose, averaged with equal weight over the levels of diet, with the numeric variables at their means (age = 5)
 residual variance of the model on 9 degrees of freedom; N = 16
-posthoc · Scheffé · dose · gain ~ dose * diet + age
+posthoc: Scheffé, dose, gain ~ dose * diet + age
 each row tests H0: the two marginal means of the population are equal, against H1: they differ
 
   comparison   difference   std.error   t value   p value   95% CI
@@ -24,7 +24,7 @@ each row tests H0: the two marginal means of the population are equal, against H
 Scheffé over 3 comparisons of 3 marginal means: p-values and intervals from F(2, 9), family-wise over every contrast
 each mean is the model's prediction for a level of dose, averaged with equal weight over the levels of diet, with the numeric variables at their means (age = 5)
 residual variance of the model on 9 degrees of freedom; N = 16
-posthoc · Bonferroni · dose · gain ~ dose * diet + age
+posthoc: Bonferroni, dose, gain ~ dose * diet + age
 each row tests H0: the two marginal means of the population are equal, against H1: they differ
 
   comparison   difference   std.error   t value   p value   95% CI
@@ -35,7 +35,7 @@ each row tests H0: the two marginal means of the population are equal, against H
 Bonferroni over 3 comparisons of 3 marginal means: each p-value multiplied by 3, each interval at the level 1 − 0.05/3
 each mean is the model's prediction for a level of dose, averaged with equal weight over the levels of diet, with the numeric variables at their means (age = 5)
 residual variance of the model on 9 degrees of freedom; N = 16
-posthoc · Šidák · dose · gain ~ dose * diet + age
+posthoc: Šidák, dose, gain ~ dose * diet + age
 each row tests H0: the two marginal means of the population are equal, against H1: they differ
 
   comparison   difference   std.error   t value   p value   95% CI
@@ -46,7 +46,7 @@ each row tests H0: the two marginal means of the population are equal, against H
 Šidák over 3 comparisons of 3 marginal means: each p-value 1 − (1 − p)^3, each interval at the level 0.95^(1/3)
 each mean is the model's prediction for a level of dose, averaged with equal weight over the levels of diet, with the numeric variables at their means (age = 5)
 residual variance of the model on 9 degrees of freedom; N = 16
-posthoc · unadjusted · dose · gain ~ dose * diet + age
+posthoc: unadjusted, dose, gain ~ dose * diet + age
 each row tests H0: the two marginal means of the population are equal, against H1: they differ
 
   comparison   difference   std.error   t value   p value   95% CI
@@ -57,7 +57,7 @@ each row tests H0: the two marginal means of the population are equal, against H
 3 comparisons of 3 marginal means, each on its own: p-values and intervals not adjusted for the number of comparisons
 each mean is the model's prediction for a level of dose, averaged with equal weight over the levels of diet, with the numeric variables at their means (age = 5)
 residual variance of the model on 9 degrees of freedom; N = 16
-posthoc · Holm · dose · gain ~ dose * diet + age
+posthoc: Holm, dose, gain ~ dose * diet + age
 each row tests H0: the two marginal means of the population are equal, against H1: they differ
 
   comparison   difference   std.error   t value   p value
@@ -68,7 +68,7 @@ each row tests H0: the two marginal means of the population are equal, against H
 Holm over 3 comparisons of 3 marginal means: p-values adjusted family-wise; step-wise, so no intervals
 each mean is the model's prediction for a level of dose, averaged with equal weight over the levels of diet, with the numeric variables at their means (age = 5)
 residual variance of the model on 9 degrees of freedom; N = 16
-posthoc · Hochberg · dose · gain ~ dose * diet + age
+posthoc: Hochberg, dose, gain ~ dose * diet + age
 each row tests H0: the two marginal means of the population are equal, against H1: they differ
 
   comparison   difference   std.error   t value   p value
@@ -79,7 +79,7 @@ each row tests H0: the two marginal means of the population are equal, against H
 Hochberg over 3 comparisons of 3 marginal means: p-values adjusted family-wise; step-wise, so no intervals
 each mean is the model's prediction for a level of dose, averaged with equal weight over the levels of diet, with the numeric variables at their means (age = 5)
 residual variance of the model on 9 degrees of freedom; N = 16
-posthoc · Hommel · dose · gain ~ dose * diet + age
+posthoc: Hommel, dose, gain ~ dose * diet + age
 each row tests H0: the two marginal means of the population are equal, against H1: they differ
 
   comparison   difference   std.error   t value   p value
@@ -90,7 +90,7 @@ each row tests H0: the two marginal means of the population are equal, against H
 Hommel over 3 comparisons of 3 marginal means: p-values adjusted family-wise; step-wise, so no intervals
 each mean is the model's prediction for a level of dose, averaged with equal weight over the levels of diet, with the numeric variables at their means (age = 5)
 residual variance of the model on 9 degrees of freedom; N = 16
-posthoc · Benjamini–Hochberg · dose · gain ~ dose * diet + age
+posthoc: Benjamini–Hochberg, dose, gain ~ dose * diet + age
 each row tests H0: the two marginal means of the population are equal, against H1: they differ
 
   comparison   difference   std.error   t value   p value
@@ -101,7 +101,7 @@ each row tests H0: the two marginal means of the population are equal, against H
 Benjamini–Hochberg over 3 comparisons of 3 marginal means: p-values adjusted for the false discovery rate; step-wise, so no intervals
 each mean is the model's prediction for a level of dose, averaged with equal weight over the levels of diet, with the numeric variables at their means (age = 5)
 residual variance of the model on 9 degrees of freedom; N = 16
-posthoc · Benjamini–Yekutieli · dose · gain ~ dose * diet + age
+posthoc: Benjamini–Yekutieli, dose, gain ~ dose * diet + age
 each row tests H0: the two marginal means of the population are equal, against H1: they differ
 
   comparison   difference   std.error   t value   p value
@@ -112,7 +112,7 @@ each row tests H0: the two marginal means of the population are equal, against H
 Benjamini–Yekutieli over 3 comparisons of 3 marginal means: p-values adjusted for the false discovery rate; step-wise, so no intervals
 each mean is the model's prediction for a level of dose, averaged with equal weight over the levels of diet, with the numeric variables at their means (age = 5)
 residual variance of the model on 9 degrees of freedom; N = 16
-posthoc · Tukey HSD · diet · gain ~ dose * diet + age
+posthoc: Tukey HSD, diet, gain ~ dose * diet + age
 each row tests H0: the two marginal means of the population are equal, against H1: they differ
 
   comparison   difference   std.error   t value   p value   95% CI
@@ -121,7 +121,7 @@ each row tests H0: the two marginal means of the population are equal, against H
 Tukey's HSD over 1 comparison of 2 marginal means: p-values and intervals from the studentized range, family-wise
 each mean is the model's prediction for a level of diet, averaged with equal weight over the levels of dose, with the numeric variables at their means (age = 5)
 residual variance of the model on 9 degrees of freedom; N = 16
-posthoc · Tukey HSD · dose:diet · gain ~ dose * diet + age
+posthoc: Tukey HSD, dose:diet, gain ~ dose * diet + age
 each row tests H0: the two marginal means of the population are equal, against H1: they differ
 
   comparison        difference   std.error   t value   p value   95% CI
@@ -144,7 +144,7 @@ each row tests H0: the two marginal means of the population are equal, against H
 Tukey's HSD over 15 comparisons of 6 marginal means: p-values and intervals from the studentized range, family-wise
 each mean is the model's prediction for a cell of dose:diet, with the numeric variables at their means (age = 5)
 residual variance of the model on 9 degrees of freedom; N = 16
-posthoc · Holm · diet:dose · gain ~ dose * diet + age
+posthoc: Holm, diet:dose, gain ~ dose * diet + age
 each row tests H0: the two marginal means of the population are equal, against H1: they differ
 
   comparison        difference   std.error   t value   p value
@@ -167,7 +167,7 @@ each row tests H0: the two marginal means of the population are equal, against H
 Holm over 15 comparisons of 6 marginal means: p-values adjusted family-wise; step-wise, so no intervals
 each mean is the model's prediction for a cell of diet:dose, with the numeric variables at their means (age = 5)
 residual variance of the model on 9 degrees of freedom; N = 16
-posthoc · Tukey HSD · dose · gain ~ dose + age
+posthoc: Tukey HSD, dose, gain ~ dose + age
 each row tests H0: the two marginal means of the population are equal, against H1: they differ
 
   comparison   difference   std.error   t value   p value   95% CI
@@ -178,7 +178,7 @@ each row tests H0: the two marginal means of the population are equal, against H
 Tukey's HSD over 3 comparisons of 3 marginal means: p-values and intervals from the studentized range, family-wise
 each mean is the model's prediction for a level of dose, with the numeric variables at their means (age = 5)
 residual variance of the model on 12 degrees of freedom; N = 16
-posthoc · Holm · dose · gain ~ dose * age
+posthoc: Holm, dose, gain ~ dose * age
 each row tests H0: the two marginal means of the population are equal, against H1: they differ
 
   comparison   difference   std.error   t value   p value
@@ -189,7 +189,7 @@ each row tests H0: the two marginal means of the population are equal, against H
 Holm over 3 comparisons of 3 marginal means: p-values adjusted family-wise; step-wise, so no intervals
 each mean is the model's prediction for a level of dose, with the numeric variables at their means (age = 5)
 residual variance of the model on 10 degrees of freedom; N = 16
-posthoc · Tukey HSD · dose · gain ~ dose * log(age)
+posthoc: Tukey HSD, dose, gain ~ dose * log(age)
 each row tests H0: the two marginal means of the population are equal, against H1: they differ
 
   comparison   difference   std.error   t value   p value   95% CI
@@ -200,7 +200,7 @@ each row tests H0: the two marginal means of the population are equal, against H
 Tukey's HSD over 3 comparisons of 3 marginal means: p-values and intervals from the studentized range, family-wise
 each mean is the model's prediction for a level of dose, with the numeric variables at their means (log(age) = 1.60944)
 residual variance of the model on 10 degrees of freedom; N = 16
-posthoc · unadjusted · lot · gain ~ dose * category(lot)
+posthoc: unadjusted, lot, gain ~ dose * category(lot)
 each row tests H0: the two marginal means of the population are equal, against H1: they differ
 
   comparison      difference   std.error   t value   p value   95% CI
@@ -209,7 +209,7 @@ each row tests H0: the two marginal means of the population are equal, against H
 1 comparison of 2 marginal means, each on its own: p-values and intervals not adjusted for the number of comparisons
 each mean is the model's prediction for a level of lot, averaged with equal weight over the levels of dose
 residual variance of the model on 10 degrees of freedom; N = 16
-posthoc · Šidák · dose:lot · gain ~ dose * category(lot)
+posthoc: Šidák, dose:lot, gain ~ dose * category(lot)
 each row tests H0: the two marginal means of the population are equal, against H1: they differ
 
   comparison                difference   std.error   t value   p value   95% CI
@@ -232,7 +232,7 @@ each row tests H0: the two marginal means of the population are equal, against H
 Šidák over 15 comparisons of 6 marginal means: each p-value 1 − (1 − p)^15, each interval at the level 0.95^(1/15)
 each mean is the model's prediction for a cell of dose:lot
 residual variance of the model on 10 degrees of freedom; N = 16
-posthoc · Tukey HSD · dose · gain ~ dose * diet
+posthoc: Tukey HSD, dose, gain ~ dose * diet
 each row tests H0: the two marginal means of the population are equal, against H1: they differ
 
   comparison   difference   std.error   t value   p value   95% CI
@@ -243,7 +243,7 @@ each row tests H0: the two marginal means of the population are equal, against H
 Tukey's HSD over 3 comparisons of 3 marginal means: p-values and intervals from the studentized range, family-wise
 each mean is the model's prediction for a level of dose, averaged with equal weight over the levels of diet
 residual variance of the model on 15 degrees of freedom; N = 21
-posthoc · Bonferroni · diet · gain ~ dose + diet
+posthoc: Bonferroni, diet, gain ~ dose + diet
 each row tests H0: the two marginal means of the population are equal, against H1: they differ
 
   comparison   difference   std.error   t value   p value   95% CI
@@ -252,7 +252,7 @@ each row tests H0: the two marginal means of the population are equal, against H
 Bonferroni over 1 comparison of 2 marginal means: each p-value multiplied by 1, each interval at the level 1 − 0.05/1
 each mean is the model's prediction for a level of diet, averaged with equal weight over the levels of dose
 residual variance of the model on 12 degrees of freedom; N = 16
-posthoc · Bonferroni · dose:diet · gain ~ dose * diet
+posthoc: Bonferroni, dose:diet, gain ~ dose * diet
 each row tests H0: the two marginal means of the population are equal, against H1: they differ
 
   comparison       difference   std.error   t value   p value   95% CI
@@ -270,7 +270,7 @@ each row tests H0: the two marginal means of the population are equal, against H
 Bonferroni over 10 comparisons of 5 marginal means: each p-value multiplied by 10, each interval at the level 1 − 0.05/10
 each mean is the model's prediction for a cell of dose:diet
 residual variance of the model on 9 degrees of freedom; N = 14
-posthoc · Tukey HSD · dose · gain ~ dose * diet
+posthoc: Tukey HSD, dose, gain ~ dose * diet
 each row tests H0: the two marginal means of the population are equal, against H1: they differ
 
   comparison   difference   std.error   t value   p value   95% CI
@@ -279,13 +279,13 @@ each row tests H0: the two marginal means of the population are equal, against H
 Tukey's HSD over 1 comparison of 2 marginal means: p-values and intervals from the studentized range, family-wise
 each mean is the model's prediction for a level of dose, averaged with equal weight over the levels of diet
 residual variance of the model on 9 degrees of freedom; N = 14
-frame · 3 rows × 9 variables
+frame: 3 rows × 9 variables
 
       term          estimate   std_error   statistic   df   df2    p_value    ci_lower   ci_upper
   1   low − mid    -0.817339    0.445409    -1.83503    9    NA   0.299089    -2.12387   0.489191
   2   low − high   -0.442204    0.439972    -1.00507    9    NA          1    -1.73279   0.848377
   3   mid − high    0.375134    0.379027     0.98973    9    NA          1   -0.736674    1.48694
-ci · 95%
+ci: 95%
 
   term          lower   upper
   low − mid    -2.124   0.489
@@ -296,7 +296,7 @@ ci · 95%
 9
 0.232043
 NA
-posthoc · Bonferroni · dose · gain ~ dose * diet + age
+posthoc: Bonferroni, dose, gain ~ dose * diet + age
 each row tests H0: the two marginal means of the population are equal, against H1: they differ
 
   comparison   difference   std.error   t value   p value   95% CI
@@ -307,7 +307,7 @@ each row tests H0: the two marginal means of the population are equal, against H
 Bonferroni over 3 comparisons of 3 marginal means: each p-value multiplied by 3, each interval at the level 1 − 0.05/3
 each mean is the model's prediction for a level of dose, averaged with equal weight over the levels of diet, with the numeric variables at their means (age = 5)
 residual variance of the model on 9 degrees of freedom; N = 16
-frame · 15 rows × 9 variables
+frame: 15 rows × 9 variables
 
        term              estimate   std_error   statistic   df   df2   p_value   ci_lower   ci_upper
    1   low:a − low:b     -0.13414    0.629502   -0.213089    9    NA         1         NA         NA

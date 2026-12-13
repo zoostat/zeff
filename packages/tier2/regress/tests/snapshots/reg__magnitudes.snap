@@ -17,7 +17,7 @@ error[Z0803]: `y` has values too large to compute with (above 1e150 in size)
 
 > let d = import("data/huge.csv")
 d.reg(y ~ a + b)
-reg · y ~ a + b
+reg: y ~ a + b
 N = 4
 standard errors: classical
 
@@ -26,7 +26,7 @@ standard errors: classical
   a             (omitted)
   b               -0.1000      0.6741     -0.15     0.896   [-3.0003, 2.8003]
 
-R² 0.011 · adjusted R² -0.484
+R² 0.011, adjusted R² -0.484
 --- messages ---
 note: data/huge.csv read as CSV: 4 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
 note: `a` has values too large to be scaled (above 1e150 in size) and was dropped (line 2)

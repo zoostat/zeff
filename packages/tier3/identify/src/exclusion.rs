@@ -494,9 +494,9 @@ pub fn exclusion_check(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, F
     }
     let title = match &fit.name {
         Some(fit_name) => {
-            format!("exclusion_check · {fit_name} · {zn} as an instrument for {the_exposure}")
+            format!("exclusion_check: {fit_name}, {zn} as an instrument for {the_exposure}")
         }
-        None => format!("exclusion_check · {zn} as an instrument for {the_exposure}"),
+        None => format!("exclusion_check: {zn} as an instrument for {the_exposure}"),
     };
     Ok(Value::TestResult(Rc::new(TestResult {
         method: "exclusion_check".to_string(),

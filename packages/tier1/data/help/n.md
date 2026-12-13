@@ -62,7 +62,7 @@ n_rows, n_distinct, add
 >     .add(rows = n(), by: worker)
 >     .select([worker, year, rows])
 >     .head(3)
-frame · 3 rows × 3 variables · panel worker × year
+frame: 3 rows × 3 variables, panel worker × year
 
       worker   year   rows
   1        1   2015      7
@@ -71,7 +71,7 @@ frame · 3 rows × 3 variables · panel worker × year
 
 // One row for each group, with its count.
 > wages.aggregate(rows = n(), by: year).head(3)
-frame · 3 rows × 2 variables
+frame: 3 rows × 2 variables
 
       year   rows
   1   2010    537
@@ -81,7 +81,7 @@ note: the panel declaration `worker × year` dropped: `aggregate` summarised the
 
 // In arithmetic: the standard error of a mean, the count being of the values present.
 > wages.aggregate(mean = mean(wage), se = sd(wage) / sqrt(n() - n_missing(wage)), by: female)
-frame · 2 rows × 3 variables
+frame: 2 rows × 3 variables
 
       female      mean         se
   1   male     29.1889   0.152716
@@ -91,7 +91,7 @@ note: the panel declaration `worker × year` dropped: `aggregate` summarised the
 
 // The values present are the rows less the missing values.
 > wages.aggregate(rows = n(), with_wage = n() - n_missing(wage))
-frame · 1 row × 2 variables
+frame: 1 row × 2 variables
 
        rows   with_wage
   1   18412       18201

@@ -2,7 +2,7 @@
 source: packages/tier1/plot/tests/printing.rs
 expression: text
 ---
-plot · row against column
+plot: row against column
 
   axis   title   scale      limits       breaks
   x              category   0.4 to 3.6   a, b, c
@@ -13,7 +13,7 @@ plot · row against column
 
   layer   mark   data        marks   settings
       1   tile   the frame       9   alpha 1
-plot · row against column
+plot: row against column
 
   axis   title   scale      limits       breaks
   x              category   0.4 to 2.6   c, a
@@ -24,7 +24,7 @@ plot · row against column
 
   layer   mark   data        marks   settings
       1   tile   the frame       4   alpha 1
-plot · row against column
+plot: row against column
 
   axis   title   scale      limits       breaks
   x              category   0.4 to 3.6   a, b, c
@@ -37,7 +37,7 @@ plot · row against column
       1   tile   the frame       9   alpha 1
 
 title: Three variables
-plot · row against column
+plot: row against column
 
   axis   title   scale      limits       breaks
   x              category   0.4 to 3.6   a, b, k
@@ -48,7 +48,7 @@ plot · row against column
 
   layer   mark   data        marks   settings
       1   tile   the frame       4   alpha 1
-plot · row against column
+plot: row against column
 
   axis   title   scale      limits       breaks
   x              category   0.4 to 2.6   a, b

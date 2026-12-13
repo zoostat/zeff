@@ -324,7 +324,7 @@ fn graphs_worked_by_hand() {
         printed(
             "dag {\n    [offer, distance] -> training -> productivity\n    ability -> [training, productivity]\n    latent ability\n}.instruments(exposure: training, outcome: productivity)\n"
         ),
-        "instruments · 2 for the effect of training on productivity\n\n  instrument   given\n  distance\n  offer\n\nlatent, so no instrument and in no set: ability\n"
+        "instruments: 2 for the effect of training on productivity\n\n  instrument   given\n  distance\n  offer\n\nlatent, so no instrument and in no set: ability\n"
     );
     // The validation record has no reference file of this function's own, and names the one
     // of the package.
@@ -339,7 +339,7 @@ fn graphs_worked_by_hand() {
         printed(
             "dag {\n    offer -> training -> productivity\n    region -> [offer, productivity]\n    training <-> productivity\n}.instruments(exposure: training, outcome: productivity)\n"
         ),
-        "instruments · 1 for the effect of training on productivity\n\n  instrument   given\n  offer        region\n\nan instrument with variables under `given` is valid only with those held fixed in the model\n"
+        "instruments: 1 for the effect of training on productivity\n\n  instrument   given\n  offer        region\n\nan instrument with variables under `given` is valid only with those held fixed in the model\n"
     );
     // A cause of the instrument is an instrument too; a variable that also acts on the
     // outcome, or that the exposure brings about, is none.
@@ -347,7 +347,7 @@ fn graphs_worked_by_hand() {
         printed(
             "dag {\n    policy -> offer -> training -> productivity\n    age -> [training, productivity]\n    training -> tenure\n    training <-> productivity\n}.instruments(exposure: training, outcome: productivity)\n"
         ),
-        "instruments · 2 for the effect of training on productivity\n\n  instrument   given\n  offer\n  policy\n"
+        "instruments: 2 for the effect of training on productivity\n\n  instrument   given\n  offer\n  policy\n"
     );
     // A confounder that is observed: controls do, and the graph allows no instrument.
     let none = printed(
@@ -355,7 +355,7 @@ fn graphs_worked_by_hand() {
     );
     assert_eq!(
         none,
-        "instruments · 0 for the effect of training on productivity\nthe graph allows no instrument among its observed variables for the effect of training on productivity\n"
+        "instruments: 0 for the effect of training on productivity\nthe graph allows no instrument among its observed variables for the effect of training on productivity\n"
     );
     edge.edge(
         "a graph with no instrument: an observed confounder and nothing else",
@@ -367,7 +367,7 @@ fn graphs_worked_by_hand() {
     );
     assert_eq!(
         selected,
-        "instruments · 0 for the effect of training on productivity\nthe graph allows no instrument for the effect of training on productivity: the data are selected on kept, which training or productivity brings about\n"
+        "instruments: 0 for the effect of training on productivity\nthe graph allows no instrument for the effect of training on productivity: the data are selected on kept, which training or productivity brings about\n"
     );
     edge.edge(
         "data selected on a variable the exposure brings about",
@@ -392,7 +392,7 @@ fn graphs_worked_by_hand() {
         many.join(", ")
     ));
     assert!(
-        large.starts_with("instruments · 18 for the effect of x on y\n"),
+        large.starts_with("instruments: 18 for the effect of x on y\n"),
         "{large}"
     );
     assert!(
@@ -406,7 +406,7 @@ fn graphs_worked_by_hand() {
         "dag {\n    [w1, w2] -> x -> y\n    u -> [x, y]\n    q -> [x, y]\n    latent u\n}.instruments(exposure: x, outcome: y)\n",
     );
     assert!(
-        small.starts_with("instruments · 2 for the effect of x on y\n")
+        small.starts_with("instruments: 2 for the effect of x on y\n")
             && small.ends_with("latent, so no instrument and in no set: u\n"),
         "{small}"
     );
@@ -470,7 +470,7 @@ fn two_selections_below_the_exposure_and_the_outcome_are_named_together() {
         "dag {\n    z -> x -> y\n    x -> s\n    y -> t\n    u -> [x, y]\n    latent u\n    selected s\n    selected t\n}.instruments(exposure: x, outcome: y)\n",
     );
     assert!(
-        out.contains("instruments · 0 for the effect of x on y")
+        out.contains("instruments: 0 for the effect of x on y")
             && out.contains("the graph allows no instrument for the effect of x on y: the data are selected on s and t, which x or y brings about"),
         "{out}"
     );

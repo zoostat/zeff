@@ -106,7 +106,7 @@ quantile, rank, winsorize, category, recode, tabulate
 // Quartile groups: the cut points are the quartiles of the wages present.
 > let pay = frame(worker = [1, 2, 3, 4, 5, 6, 7], wage = [18.08, 8.5, 20.93, 15.68, 26.39, 33.07, NA])
 > pay.add(quartile = bin(wage, n: 4))
-frame · 7 rows × 3 variables
+frame: 7 rows × 3 variables
 
       worker    wage   quartile
   1        1   18.08   2
@@ -119,7 +119,7 @@ frame · 7 rows × 3 variables
 
 // Two groups at the median, with names for the levels.
 > pay.add(half = bin(wage, n: 2, labels: ["lower", "upper"]))
-frame · 7 rows × 3 variables
+frame: 7 rows × 3 variables
 
       worker    wage   half
   1        1   18.08   lower
@@ -132,7 +132,7 @@ frame · 7 rows × 3 variables
 
 // Intervals at numbers you choose; `-Inf` and `Inf` keep every value.
 > pay.add(band = bin(wage, breaks: [-Inf, 10, 20, Inf]))
-frame · 7 rows × 3 variables
+frame: 7 rows × 3 variables
 
       worker    wage   band
   1        1   18.08   (10,20]
@@ -145,7 +145,7 @@ frame · 7 rows × 3 variables
 
 // Closed on the left, with labels; a wage outside every interval is `NA`, with a warning.
 > pay.add(band = bin(wage, breaks: [0, 10, 20], labels: ["low", "high"], closed: left))
-frame · 7 rows × 3 variables
+frame: 7 rows × 3 variables
 
       worker    wage   band
   1        1   18.08   high
@@ -160,7 +160,7 @@ warning[W0210]: `bin`: 3 rows outside every interval became NA (line 5)
 
 // Thirds under another quantile definition, and the group as a number.
 > pay.add(third = bin(wage, n: 3, type: 6), number = to(bin(wage, n: 3, type: 6), Int))
-frame · 7 rows × 4 variables
+frame: 7 rows × 4 variables
 
       worker    wage   third   number
   1        1   18.08   2            2
@@ -173,7 +173,7 @@ frame · 7 rows × 4 variables
 
 // A value equal to a cut point: 20 is the median, and `closed:` says which side takes it.
 > frame(score = [10, 20, 30]).add(right = bin(score, n: 2), left = bin(score, n: 2, closed: left))
-frame · 3 rows × 3 variables
+frame: 3 rows × 3 variables
 
       score   right   left
   1      10   1       1
@@ -182,7 +182,7 @@ frame · 3 rows × 3 variables
 
 // Tied values share a group, so groups 2 and 3 are empty here; the numbering is kept.
 > frame(score = [1, 1, 1, 1, 2]).add(q = bin(score, n: 4)).tabulate(q)
-tabulate · the frame · q
+tabulate: the frame, q
 
   q       N       %
   1       4    80.0

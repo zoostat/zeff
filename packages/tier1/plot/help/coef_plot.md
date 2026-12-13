@@ -104,7 +104,7 @@ reg, glm, report, estimates, ci, errorbars, plot, test
 > let w = dataset(wages)
 > let m1 = w.reg(log(wage) ~ educ + exper)
 > m1.coef_plot()
-plot · m1 · estimate against term
+plot: m1, estimate against term
 
   axis   title      scale      limits                     breaks
   x                 category   0.4 to 2.6                 exper, educ
@@ -122,7 +122,7 @@ coordinates: flipped, `x` up the side and `y` along the foot
 > let m2 = w.reg(log(wage) ~ educ + exper + female + union)
 > let m3 = w.reg(log(wage) ~ educ + exper + female + union, fe: industry)
 > coef_plot([m1, m2, m3])
-plot · m1, m2, m3 · estimate against place
+plot: m1, m2, m3, estimate against place
 
   axis   title      scale    limits                  breaks
   x                 linear   0.4 to 4.6              union, female, exper, educ
@@ -141,7 +141,7 @@ coordinates: flipped, `x` up the side and `y` along the foot
 
 // Two terms chosen, in their order, one of them named for a reader.
 > coef_plot([m1, m2, m3], terms: ["union", "educ"], labels: {educ: "Years of schooling"})
-plot · m1, m2, m3 · estimate against place
+plot: m1, m2, m3, estimate against place
 
   axis   title      scale    limits                    breaks
   x                 linear   0.4 to 2.6                Years of schooling, union
@@ -161,7 +161,7 @@ coordinates: flipped, `x` up the side and `y` along the foot
 // Odds ratios of a model of union membership.
 > let g = w.glm(union ~ educ + exper + female, family: binomial)
 > g.coef_plot(exponentiate: true)
-plot · g · estimate against term
+plot: g, estimate against term
 
   axis   title        scale      limits                breaks
   x                   category   0.4 to 3.6            female, exper, educ

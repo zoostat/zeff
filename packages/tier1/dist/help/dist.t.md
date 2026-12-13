@@ -64,7 +64,7 @@ dist.normal, dist.f, dist.chi2
 // Student's t with 24 degrees of freedom.
 > let t24 = dist.t(df: 24)
 > t24
-t distribution · df: 24
+t distribution: df = 24
 
 // The two-sided critical value at five per cent, beside the normal's 1.96.
 > t24.quantile(0.975)

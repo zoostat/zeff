@@ -84,7 +84,7 @@ update, select, rename, aggregate
 >     .select([worker, year, wage])
 >     .add(pay = wage * 40, high = pay > 1000)
 >     .head(3)
-frame · 3 rows × 5 variables · panel worker × year
+frame: 3 rows × 5 variables, panel worker × year
 
       worker   year    wage     pay   high
   1        1   2015   18.08   723.2   false
@@ -96,7 +96,7 @@ frame · 3 rows × 5 variables · panel worker × year
 >     .select([worker, year, industry, wage])
 >     .add(dev = wage - mean(wage), by: industry)
 >     .head(3)
-frame · 3 rows × 5 variables · panel worker × year
+frame: 3 rows × 5 variables, panel worker × year
 
       worker   year   industry    wage        dev
   1        1   2015   Retail     18.08   -8.12836
@@ -109,7 +109,7 @@ warning[W0201]: 211 rows with NA in wage were skipped (line 6)
 >     .select([worker, year, wage])
 >     .add(wage = wage / 10, source = "survey")
 >     .head(3)
-frame · 3 rows × 4 variables · panel worker × year
+frame: 3 rows × 4 variables, panel worker × year
 
       worker   year    wage   source
   1        1   2015   1.808   survey

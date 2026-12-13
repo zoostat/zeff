@@ -32,7 +32,7 @@ word, `"educ:female"`.
 2.00202
 2.1608
 18179
-vcov · classical
+vcov: classical
 
   term          (intercept)          educ         exper
   (intercept)       0.41974    -0.0247777   -0.00507528

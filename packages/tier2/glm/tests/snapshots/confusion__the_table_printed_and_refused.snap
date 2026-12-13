@@ -14,8 +14,8 @@ c.n_obs()
 type_of(c)
 g.confusion(cutoff: 0.3)
 c.export("output/confusion.tex") ===
-confusion · g · cutoff 0.5
-glm · union ~ educ + exper + exper^2 + female + industry · binomial, logit
+confusion: g, cutoff 0.5
+glm: union ~ educ + exper + exper^2 + female + industry, binomial, logit
 N = 18,390: 5,849 with `union` 1 and 12,541 with 0
 a row is predicted 1 when its fitted probability is at least 0.5
 
@@ -25,9 +25,9 @@ a row is predicted 1 when its fitted probability is at least 0.5
   ────────────────────────────────────────────
   total           1,149        17,241   18,390
 
-sensitivity 0.1144 · specificity 0.9617 · accuracy 0.6922
-positive predictive value 0.5822 · negative predictive value 0.6996
-frame · 5 rows × 9 variables
+sensitivity 0.1144, specificity 0.9617, accuracy 0.6922
+positive predictive value 0.5822, negative predictive value 0.6996
+frame: 5 rows × 9 variables
 
       term                        estimate   std_error   statistic   df   df2   p_value   ci_lower   ci_upper
   1   sensitivity                 0.114379          NA    0.114379   NA    NA        NA         NA         NA
@@ -40,8 +40,8 @@ frame · 5 rows × 9 variables
 0.692224
 18390
 TestResult
-confusion · g · cutoff 0.3
-glm · union ~ educ + exper + exper^2 + female + industry · binomial, logit
+confusion: g, cutoff 0.3
+glm: union ~ educ + exper + exper^2 + female + industry, binomial, logit
 N = 18,390: 5,849 with `union` 1 and 12,541 with 0
 a row is predicted 1 when its fitted probability is at least 0.3
 
@@ -51,8 +51,8 @@ a row is predicted 1 when its fitted probability is at least 0.3
   ────────────────────────────────────────────
   total           9,774         8,616   18,390
 
-sensitivity 0.6811 · specificity 0.5383 · accuracy 0.5837
-positive predictive value 0.4076 · negative predictive value 0.7835
+sensitivity 0.6811, specificity 0.5383, accuracy 0.5837
+positive predictive value 0.4076, negative predictive value 0.7835
 --- messages ---
 [exit 0]
 
@@ -62,7 +62,7 @@ wages.glm(union ~ educ + exper + female, family: binomial).confusion(cutoff: 0.9
 wages.where(year <= 2017).glm(union ~ educ + exper + exper^2 + female + industry, family: binomial).confusion(newdata: wages.where(year > 2017), cutoff: 0.4)
 wages.glm(union ~ educ + exper + exper^2 + female + industry, family: binomial, weights: hours).confusion(cutoff: 0.35)
 wages.glm(union ~ exper + female + industry, family: binomial, weights: educ, weight_type: frequency).confusion(cutoff: 0.35) ===
-confusion · union ~ educ + exper + exper^2 + female + industry · cutoff 0.4
+confusion: union ~ educ + exper + exper^2 + female + industry, cutoff 0.4
 N = 18,390: 5,849 with `union` 1 and 12,541 with 0
 a row is predicted 1 when its fitted probability is at least 0.4
 
@@ -72,9 +72,9 @@ a row is predicted 1 when its fitted probability is at least 0.4
   ────────────────────────────────────────────
   total           5,100        13,290   18,390
 
-sensitivity 0.4023 · specificity 0.7810 · accuracy 0.6605
-positive predictive value 0.4614 · negative predictive value 0.7369
-confusion · union ~ educ + exper + female · cutoff 0.9
+sensitivity 0.4023, specificity 0.7810, accuracy 0.6605
+positive predictive value 0.4614, negative predictive value 0.7369
+confusion: union ~ educ + exper + female, cutoff 0.9
 N = 18,390: 5,849 with `union` 1 and 12,541 with 0
 a row is predicted 1 when its fitted probability is at least 0.9
 
@@ -84,9 +84,9 @@ a row is predicted 1 when its fitted probability is at least 0.9
   ────────────────────────────────────────────
   total               0        18,390   18,390
 
-sensitivity 0.0000 · specificity 1.0000 · accuracy 0.6819
-positive predictive value NA · negative predictive value 0.6819
-confusion · union ~ educ + exper + exper^2 + female + industry · cutoff 0.4
+sensitivity 0.0000, specificity 1.0000, accuracy 0.6819
+positive predictive value NA, negative predictive value 0.6819
+confusion: union ~ educ + exper + exper^2 + female + industry, cutoff 0.4
 N = 4,995: 1,562 with `union` 1 and 3,433 with 0 among the rows of `newdata` (5 left out for NA in a variable of the model)
 a row is predicted 1 when its fitted probability is at least 0.4
 
@@ -96,9 +96,9 @@ a row is predicted 1 when its fitted probability is at least 0.4
   ───────────────────────────────────────────
   total           1,880         3,115   4,995
 
-sensitivity 0.5282 · specificity 0.6927 · accuracy 0.6412
-positive predictive value 0.4388 · negative predictive value 0.7634
-confusion · union ~ educ + exper + exper^2 + female + industry · cutoff 0.35
+sensitivity 0.5282, specificity 0.6927, accuracy 0.6412
+positive predictive value 0.4388, negative predictive value 0.7634
+confusion: union ~ educ + exper + exper^2 + female + industry, cutoff 0.35
 N = 18,355, weighted by `hours`
 a row is predicted 1 when its fitted probability is at least 0.35
 
@@ -108,9 +108,9 @@ a row is predicted 1 when its fitted probability is at least 0.35
   ──────────────────────────────────────────────
   total         7,739.3      10,615.7     18,355
 
-sensitivity 0.5736 · specificity 0.6513 · accuracy 0.6261
-positive predictive value 0.4410 · negative predictive value 0.7610
-confusion · union ~ exper + female + industry · cutoff 0.35
+sensitivity 0.5736, specificity 0.6513, accuracy 0.6261
+positive predictive value 0.4410, negative predictive value 0.7610
+confusion: union ~ exper + female + industry, cutoff 0.35
 N = 248,108: 78,272 with `union` 1 and 169,836 with 0
 a row is predicted 1 when its fitted probability is at least 0.35
 
@@ -120,8 +120,8 @@ a row is predicted 1 when its fitted probability is at least 0.35
   ─────────────────────────────────────────────
   total          99,203       148,905   248,108
 
-sensitivity 0.5490 · specificity 0.6689 · accuracy 0.6311
-positive predictive value 0.4332 · negative predictive value 0.7629
+sensitivity 0.5490, specificity 0.6689, accuracy 0.6311
+positive predictive value 0.4332, negative predictive value 0.7629
 --- messages ---
 [exit 0]
 

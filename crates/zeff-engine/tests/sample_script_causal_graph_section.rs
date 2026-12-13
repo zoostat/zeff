@@ -47,7 +47,7 @@ fn the_section_runs_whole_to_its_figure_and_its_warning() {
     );
     // The graph implies three independencies among its five observed variables.
     assert!(
-        stdout.contains("implied_independencies · 3 among 5 observed variables"),
+        stdout.contains("implied_independencies: 3 among 5 observed variables"),
         "{stdout}"
     );
     // The check of the model, as the section's comment says: tenure is a mediator.
@@ -64,7 +64,7 @@ fn the_section_runs_whole_to_its_figure_and_its_warning() {
         "{stderr}"
     );
     assert!(
-        stdout.contains("check · mt · the effect of training on productivity")
+        stdout.contains("check: mt, the effect of training on productivity")
             && stdout.contains("tenure      a mediator: removes part of the effect"),
         "{stdout}"
     );

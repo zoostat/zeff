@@ -224,7 +224,7 @@ fn what_a_function_refuses() {
         prints(
             "/// Doubles a variable.\nfn double(x: Column<Float>) -> Column<Float> { x * 2 }\nlet d = frame(x = [1.5, 2.5])\nd.add(y = double(x))\n"
         ),
-        "frame · 2 rows × 2 variables\n\n        x   y\n  1   1.5   3\n  2   2.5   5\n"
+        "frame: 2 rows × 2 variables\n\n        x   y\n  1   1.5   3\n  2   2.5   5\n"
     );
     // The arguments' rules of section 3.1.
     assert_eq!(
@@ -324,7 +324,7 @@ fn a_function_inside_a_frame_method_sees_no_frame() {
         prints(
             "/// Doubles.\nfn double(wage: Float) -> Float { wage * 2 }\nlet d = frame(wage = [1.5, 2.5])\nd.add(y = double(3))\n"
         ),
-        "frame · 2 rows × 2 variables\n\n      wage   y\n  1    1.5   6\n  2    2.5   6\n"
+        "frame: 2 rows × 2 variables\n\n      wage   y\n  1    1.5   6\n  2    2.5   6\n"
     );
 }
 

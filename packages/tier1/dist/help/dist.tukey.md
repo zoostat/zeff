@@ -96,7 +96,7 @@ dist.t, dist.f, dist.normal, posthoc
 // The studentized range of three means on 20 degrees of freedom.
 > let q = dist.tukey(groups: 3, df: 20)
 > q
-tukey distribution · groups: 3, df: 20
+tukey distribution: groups = 3, df = 20
 
 // The critical value at five per cent, which Tukey's honest significant difference uses.
 > q.quantile(0.95)

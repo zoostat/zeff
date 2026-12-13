@@ -631,7 +631,7 @@ fn category_groups_and_labelled_groups_are_named_in_the_table() {
     );
     assert_eq!(exit, 0, "{stderr}");
     assert!(
-        stdout.contains("kruskal_test · lwage by industry"),
+        stdout.contains("kruskal_test: lwage by industry"),
         "{stdout}"
     );
     assert!(

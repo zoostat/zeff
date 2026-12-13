@@ -2,7 +2,7 @@
 source: packages/tier1/stats/tests/posthoc.rs
 expression: "format!(\"{stdout}---\\n{stderr}\")"
 ---
-posthoc · Games–Howell · s by site
+posthoc: Games–Howell, s by site
 each row tests H0: the two population means are equal, against H1: they differ
 
   comparison        difference   std.error   t value    df   p value   95% CI
@@ -12,7 +12,7 @@ each row tests H0: the two population means are equal, against H1: they differ
 
 Games–Howell over 3 comparisons of 3 groups: p-values and intervals from the studentized range on each pair's own degrees of freedom, family-wise
 each pair on its two groups' own variances and Welch's degrees of freedom; N = 14
-posthoc · Tukey HSD · s by site
+posthoc: Tukey HSD, s by site
 each row tests H0: the two population means are equal, against H1: they differ
 
   comparison        difference   std.error   t value   p value   95% CI
@@ -22,7 +22,7 @@ each row tests H0: the two population means are equal, against H1: they differ
 
 Tukey's HSD over 3 comparisons of 3 groups: p-values and intervals from the studentized range, family-wise
 pooled within-group variance on 11 degrees of freedom; N = 14
-posthoc · Games–Howell · s by site
+posthoc: Games–Howell, s by site
 each row tests H0: the two population means are equal, against H1: they differ
 
   comparison        difference   std.error   t value    df   p value   99% CI
@@ -32,7 +32,7 @@ each row tests H0: the two population means are equal, against H1: they differ
 
 Games–Howell over 3 comparisons of 3 groups: p-values and intervals from the studentized range on each pair's own degrees of freedom, family-wise
 each pair on its two groups' own variances and Welch's degrees of freedom; N = 14
-posthoc · Games–Howell · s by site
+posthoc: Games–Howell, s by site
 each row tests H0: the two population means are equal, against H1: they differ
 
   comparison        difference   std.error   t value    df   p value   95% CI
@@ -42,7 +42,7 @@ each row tests H0: the two population means are equal, against H1: they differ
 
 Games–Howell over 3 comparisons of 3 groups: p-values and intervals from the studentized range on each pair's own degrees of freedom, family-wise
 each pair on its two groups' own variances and Welch's degrees of freedom; N = 14
-posthoc · Games–Howell · s by site
+posthoc: Games–Howell, s by site
 each row tests H0: the two population means are equal, against H1: they differ
 
   comparison        difference   std.error   t value    df   p value   95% CI
@@ -50,7 +50,7 @@ each row tests H0: the two population means are equal, against H1: they differ
 
 Games–Howell over 1 comparison of 2 groups: p-values and intervals from the studentized range on each pair's own degrees of freedom, family-wise
 each pair on its two groups' own variances and Welch's degrees of freedom; N = 9
-t_test · Welch two-sample · s by site
+t_test: Welch two-sample, s by site
   H0: the population means of s are equal in site=1 and site=2        μ(site=1) − μ(site=2) = 0
   H1: the population means of s differ between site=1 and site=2      μ(site=1) − μ(site=2) ≠ 0
 
@@ -62,7 +62,7 @@ difference (site=1 − site=2) = -0.385   95% CI [-1.590, 0.820]
 t = -0.92   df = 3.6   p = 0.413
 Hedges' g = -0.61   95% CI [-1.81, 0.59]
 decision at α = 0.05: fail to reject H0 (p = 0.413)
-posthoc · Games–Howell · v by k
+posthoc: Games–Howell, v by k
 each row tests H0: the two population means are equal, against H1: they differ
 
   comparison   difference   std.error   t value    df   p value   95% CI
@@ -72,7 +72,7 @@ each row tests H0: the two population means are equal, against H1: they differ
 
 Games–Howell over 3 comparisons of 3 groups: p-values and intervals from the studentized range on each pair's own degrees of freedom, family-wise
 each pair on its two groups' own variances and Welch's degrees of freedom; N = 19
-posthoc · Games–Howell · x by g
+posthoc: Games–Howell, x by g
 each row tests H0: the two population means are equal, against H1: they differ
 
   comparison   difference   std.error   t value    df   p value   95% CI
@@ -82,7 +82,7 @@ each row tests H0: the two population means are equal, against H1: they differ
 
 Games–Howell over 3 comparisons of 3 groups: p-values and intervals from the studentized range on each pair's own degrees of freedom, family-wise
 each pair on its two groups' own variances and Welch's degrees of freedom; N = 7
-posthoc · Games–Howell · hours by industry
+posthoc: Games–Howell, hours by industry
 each row tests H0: the two population means are equal, against H1: they differ
 
   comparison                              difference   std.error   t value        df   p value   95% CI
@@ -155,13 +155,13 @@ each row tests H0: the two population means are equal, against H1: they differ
 
 Games–Howell over 66 comparisons of 12 groups: p-values and intervals from the studentized range on each pair's own degrees of freedom, family-wise
 each pair on its two groups' own variances and Welch's degrees of freedom; N = 18,377
-frame · 3 rows × 9 variables
+frame: 3 rows × 9 variables
 
       term              estimate   std_error   statistic        df   df2    p_value   ci_lower   ci_upper
   1   site=1 − site=2     -0.385    0.417003   -0.923254   3.63626    NA     0.6589    -1.9424     1.1724
   2   site=1 − site=3       0.02    0.353553   0.0565685   5.19702    NA   0.998238   -1.11501    1.15501
   3   site=2 − site=3      0.405    0.515453    0.785717   6.31158    NA   0.724148   -1.15416    1.96416
-ci · 95%
+ci: 95%
 
   term               lower   upper
   site=1 − site=2   -1.942   1.172
@@ -173,7 +173,7 @@ ci · 95%
 0.693185
 0.6589
 3.63626
-posthoc · Games–Howell · s by site
+posthoc: Games–Howell, s by site
 each row tests H0: the two population means are equal, against H1: they differ
 
   comparison        difference   std.error   t value    df   p value   95% CI

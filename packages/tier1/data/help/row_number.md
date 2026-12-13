@@ -72,7 +72,7 @@ n, rank, running, sort, head, add
 >     score = [4.0, 5.5, 3.0, 6.0, 2.5],
 > )
 > visits.add(id = row_number())
-frame · 5 rows × 4 variables
+frame: 5 rows × 4 variables
 
       patient   day   score   id
   1   a           3       4    1
@@ -83,7 +83,7 @@ frame · 5 rows × 4 variables
 
 // Within each patient the count starts again; the rows stay where they are.
 > visits.add(visit = row_number(), by: patient)
-frame · 5 rows × 4 variables
+frame: 5 rows × 4 variables
 
       patient   day   score   visit
   1   a           3       4       1
@@ -95,7 +95,7 @@ frame · 5 rows × 4 variables
 // Sorted by day first, the number is the visit in order of time.
 > let numbered = visits.sort(day).add(visit = row_number(), by: patient)
 > numbered
-numbered · 5 rows × 4 variables
+numbered: 5 rows × 4 variables
 
       patient   day   score   visit
   1   a           1     5.5       1
@@ -106,7 +106,7 @@ numbered · 5 rows × 4 variables
 
 // The first visit of each patient.
 > numbered.where(visit == 1)
-frame · 2 rows × 4 variables
+frame: 2 rows × 4 variables
 
       patient   day   score   visit
   1   a           1     5.5       1
@@ -114,7 +114,7 @@ frame · 2 rows × 4 variables
 
 // The first two rows of the frame as it stands.
 > visits.where(row_number() <= 2)
-frame · 2 rows × 3 variables
+frame: 2 rows × 3 variables
 
       patient   day   score
   1   a           3       4
@@ -122,7 +122,7 @@ frame · 2 rows × 3 variables
 
 // Beside the size of the group: which visit of how many.
 > numbered.add(of = n(), by: patient).where(visit == of)
-frame · 2 rows × 5 variables
+frame: 2 rows × 5 variables
 
       patient   day   score   visit   of
   1   b           5     2.5       2    2

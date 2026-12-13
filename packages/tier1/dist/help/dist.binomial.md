@@ -65,7 +65,7 @@ dist.poisson, dist.negbinomial, choose
 // The successes in ten trials that each succeed three times in ten.
 > let coins = dist.binomial(n: 10, p: 0.3)
 > coins
-binomial distribution · n: 10, p: 0.3
+binomial distribution: n = 10, p = 0.3
 
 // The probability of exactly three.
 > coins.pdf(3)
@@ -83,7 +83,7 @@ binomial distribution · n: 10, p: 0.3
 
 // Draws are whole numbers.
 > dist.binomial(n: 20, p: 0.5).draw(5, seed: 2)
-Column<Int> · 5 values
+Column<Int>: 5 values
 10
 14
 7

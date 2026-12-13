@@ -62,7 +62,7 @@ Sales
 
 // Inside a formula, on the shipped wages: every industry measured against retail.
 > dataset(wages).reg(log(wage) ~ base(industry, "Retail"))
-reg · log(wage) ~ base(industry, "Retail")
+reg: log(wage) ~ base(industry, "Retail")
 N = 18,201 (211 rows dropped for NA in model variables)
 standard errors: classical
 
@@ -80,4 +80,4 @@ standard errors: classical
   industry=Health                    0.0453      0.0139      3.26     0.001   [0.0181, 0.0725]
   industry=Public administration     0.1264      0.0157      8.07    <0.001   [0.0957, 0.1571]
 
-R² 0.019 · adjusted R² 0.018
+R² 0.019, adjusted R² 0.018

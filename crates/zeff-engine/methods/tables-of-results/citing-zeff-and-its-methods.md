@@ -22,10 +22,10 @@ table, so the keys can be listed or filtered.
 >     .cite()
 >     .to(Frame)
 >     .select([key, year])
-references of the dataset `sleep` · 2 works
+references of the dataset `sleep`: 2 works
 Student (1908), The probable error of a mean, Biometrika 6, 1–25.
 Cushny, A. R. and Peebles, A. R. (1905), The action of optical isomers II: hyoscines, Journal of Physiology 32, 501–510.
-frame · 5 rows × 2 variables
+frame: 5 rows × 2 variables
 
       key             year
   1   davidson2004    2004

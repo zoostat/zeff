@@ -83,7 +83,7 @@ fn check_case(dataset: &str, frame_script: &str, case: &Json) {
     let repeated = case["repeated"].as_array().unwrap();
     assert_eq!(
         rest[0],
-        format!("duplicates · {}", keys.join(", ")),
+        format!("duplicates: {}", keys.join(", ")),
         "{stdout}"
     );
     let body: Vec<String> = rest
@@ -183,7 +183,7 @@ fn one_seed_gives_the_same_rows_twice_and_another_seed_gives_others() {
                 "let d = {frame}.add(one = 1).add(position = running(one, stat: sum))\nd.sample({options})[\"position\"]\n"
             ));
             assert_eq!(code, 0, "{options}: {stderr}");
-            assert!(stdout.starts_with("Column<Int> · 1"), "{options}: {stdout}");
+            assert!(stdout.starts_with("Column<Int>: 1"), "{options}: {stdout}");
             stdout
         };
         let record = zeff_validation::check("sample", zeff_validation::ITSELF, dataset);
@@ -299,7 +299,7 @@ fn the_boundaries_say_their_code_and_their_reason() {
     let lines: Vec<&str> = stdout.lines().filter(|l| !l.trim().is_empty()).collect();
     assert_eq!(
         lines,
-        ["1", "0", "duplicates · a", "  a   copies", "0", "0", "3"],
+        ["1", "0", "duplicates: a", "  a   copies", "0", "0", "3"],
         "{stdout}"
     );
     for note in [
@@ -444,10 +444,10 @@ proptest! {
         let (code, stdout, stderr) = go(&script);
         prop_assert_eq!(code, 0, "{}", stderr);
         let mut lines = stdout.lines();
-        prop_assert!(lines.next().unwrap_or_default().starts_with("Column<Int> · "), "{}", stdout);
+        prop_assert!(lines.next().unwrap_or_default().starts_with("Column<Int>: "), "{}", stdout);
         let positions: Vec<&str> = lines.by_ref().take(expect.len()).collect();
         prop_assert_eq!(positions, expect.iter().map(String::as_str).collect::<Vec<_>>());
-        let rest: Vec<&str> = lines.filter(|l| !l.starts_with("duplicates ·") && !l.trim().is_empty() && !l.contains("copies")).collect();
+        let rest: Vec<&str> = lines.filter(|l| !l.starts_with("duplicates:") && !l.trim().is_empty() && !l.contains("copies")).collect();
         prop_assert_eq!(rest, vec!["0", "0", "0", "0"], "{}\n{}", stdout, stderr);
         prop_assert!(stderr.contains("no repeated values of k"), "{}", stderr);
     }

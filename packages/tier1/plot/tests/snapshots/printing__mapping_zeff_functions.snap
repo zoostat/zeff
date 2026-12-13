@@ -2,7 +2,7 @@
 source: packages/tier1/plot/tests/printing.rs
 expression: text
 ---
-plot · d · logit(share) against x
+plot: d, logit(share) against x
 
   axis   title          scale    limits                breaks
   x      x              linear   -2.45 to 7.45         -2, 0, 2, 4, 6
@@ -10,7 +10,7 @@ plot · d · logit(share) against x
 
   layer   mark     data   marks   settings
       1   points   d          3   size 4.5, alpha 1
-plot · d · inv_logit(x) against x
+plot: d, inv_logit(x) against x
 
   axis   title          scale    limits                 breaks
   x      x              linear   -2.45 to 7.45          -2, 0, 2, 4, 6
@@ -18,7 +18,7 @@ plot · d · inv_logit(x) against x
 
   layer   mark    data   marks   settings
       1   lines   d          5   width 1, 1 line
-plot · d · x against clamp(x, low: 0, high: 3)
+plot: d, x against clamp(x, low: 0, high: 3)
 
   axis   title                       scale    limits          breaks
   x      clamp(x, low: 0, high: 3)   linear   -0.15 to 3.15   0, 0.5, 1, 1.5, 2, 2.5, 3
@@ -26,7 +26,7 @@ plot · d · x against clamp(x, low: 0, high: 3)
 
   layer   mark     data   marks   settings
       1   points   d          5   size 4.5, alpha 1
-plot · d · fill_missing(k, 0) against x
+plot: d, fill_missing(k, 0) against x
 
   axis   title                scale    limits          breaks
   x      x                    linear   -2.45 to 7.45   -2, 0, 2, 4, 6
@@ -34,7 +34,7 @@ plot · d · fill_missing(k, 0) against x
 
   layer   mark     data   marks   settings
       1   points   d          5   size 4.5, alpha 1
-plot · d · fill_missing(s, "none") against x
+plot: d, fill_missing(s, "none") against x
 
   axis   title                     scale      limits          breaks
   x      x                         linear     -2.45 to 7.45   -2, 0, 2, 4, 6
@@ -42,7 +42,7 @@ plot · d · fill_missing(s, "none") against x
 
   layer   mark     data   marks   settings
       1   points   d          5   size 4.5, alpha 1
-plot · d · logit(0.5) against x
+plot: d, logit(0.5) against x
 
   axis   title        scale    limits          breaks
   x      x            linear   -2.45 to 7.45   -2, 0, 2, 4, 6
@@ -50,7 +50,7 @@ plot · d · logit(0.5) against x
 
   layer   mark     data   marks   settings
       1   points   d          5   size 4.5, alpha 1
-plot · d · share against x
+plot: d, share against x
 
   axis   title   scale    limits                  breaks
   x      x       linear   0.5 to 1.5              0.6, 0.8, 1, 1.2, 1.4

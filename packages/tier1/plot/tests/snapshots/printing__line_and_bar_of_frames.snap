@@ -2,7 +2,7 @@
 source: packages/tier1/plot/tests/printing.rs
 expression: text
 ---
-plot · m · rate against year
+plot: m, rate against year
 
   axis   title   scale    limits             breaks
   x      year    linear   2018.9 to 2021.1   2019, 2019.5, 2020, 2020.5, 2021
@@ -13,7 +13,7 @@ plot · m · rate against year
 
   layer   mark    data   marks   settings
       1   lines   m          5   width 1, 2 lines
-plot · m · arm
+plot: m, arm
 
   axis   title   scale      limits          breaks
   x      arm     category   0.4 to 3.6      a, b, c
@@ -25,7 +25,7 @@ plot · m · arm
 
   layer   mark   data   marks   settings
       1   bars   m          4   width 0.9, alpha 1
-plot · m · arm
+plot: m, arm
 
   axis   title   scale      limits        breaks
   x      arm     category   0.4 to 3.6    a, b, c

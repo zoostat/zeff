@@ -57,7 +57,7 @@ dist.gamma, dist.uniform
 // The waiting time when two events are expected in a unit of time.
 > let waiting = dist.exponential(rate: 2)
 > waiting
-exponential distribution · rate: 2
+exponential distribution: rate = 2
 
 // The density at one unit.
 > waiting.pdf(1)
@@ -75,4 +75,4 @@ exponential distribution · rate: 2
 
 // A rate of one, when none is given.
 > dist.exponential()
-exponential distribution · rate: 1
+exponential distribution: rate = 1

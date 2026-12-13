@@ -22,7 +22,7 @@ a variable of that frame, so `w.where(wage > 20)` needs no `w$wage`.
 18412
 9157
 12
-frame · 2 rows × 3 variables
+frame: 2 rows × 3 variables
 
       union       pay   workers
   1   no      28.6307      6284

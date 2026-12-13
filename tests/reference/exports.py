@@ -18,12 +18,12 @@ here = os.path.dirname(os.path.abspath(__file__))
 folder = os.path.join(here, "exports")
 
 W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
-TITLE = "reg · log(wage) ~ educ + exper + exper^2 + female"
+TITLE = "reg: log(wage) ~ educ + exper + exper^2 + female"
 HEADINGS = ["term", "estimate", "std.error", "t value", "p value", "95% CI"]
 NOTES = [
     "N = 18,179 (233 rows dropped for NA in model variables)",
     "standard errors: classical",
-    "R² 0.210 · adjusted R² 0.210",
+    "R² 0.210, adjusted R² 0.210",
 ]
 
 
@@ -72,7 +72,7 @@ def check_tex():
     assert "95\\% CI" in text, "the percent sign is escaped"
     assert "exper\\textasciicircum{}2" in text, "the caret is escaped"
     assert "$<$0.001" in text, "the comparison sign is in maths mode"
-    assert "R\\textsuperscript{2} 0.210 $\\cdot$ adjusted" in text
+    assert "R\\textsuperscript{2} 0.210, adjusted R\\textsuperscript{2} 0.210" in text
     assert text.count("\\multicolumn{6}{@{}l@{}}") == 3, "three notes under the rules"
     assert text.endswith("\\end{tabular}\n")
     assert text.count(" \\\\\n") == 1 + 5 + 3, "one heading row, five rows, three notes"

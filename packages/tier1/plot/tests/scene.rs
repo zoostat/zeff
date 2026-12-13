@@ -692,7 +692,7 @@ fn an_expression_is_the_title_of_its_axis_whatever_the_labels() {
     assert_eq!(before.scale("x").unwrap().title, "dose + 0");
     // Before any layer the axis shows the values the expression has on the plot's frame.
     assert_eq!(before.scale("x").unwrap().limits, (0.85, 4.15));
-    assert_eq!(p.summary.title, "plot · d · response against dose + 0");
+    assert_eq!(p.summary.title, "plot: d, response against dose + 0");
 }
 
 #[test]

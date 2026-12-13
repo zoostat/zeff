@@ -151,7 +151,7 @@ SEE ALSO
 EXAMPLES
     > let wages = import("zeff:wages.csv")
     > wages.t_test(lwage, group: female)
-    t_test · Welch two-sample · lwage by female
+    t_test: Welch two-sample, lwage by female
       H0: the population means of lwage are equal in male and female        μ(male) − μ(female) = 0
       H1: the population means of lwage differ between male and female      μ(male) − μ(female) ≠ 0
 
@@ -164,7 +164,7 @@ EXAMPLES
     Hedges' g = 0.30   95% CI [0.27, 0.33]
     decision at α = 0.05: reject H0 (p < 0.001)
     > wages.t_test(lwage, mu: 3, alternative: greater)
-    t_test · one-sample · lwage
+    t_test: one-sample, lwage
       H0: the population mean of lwage equals 3            μ = 3
       H1: the population mean of lwage is greater than 3   μ > 3
 
@@ -388,7 +388,7 @@ EXAMPLES
     > dist.normal().cdf(30, upper: true)
     4.90671e-198
     > dist.normal(mean: 100, sd: 15).draw(5, seed: 42)
-    Column<Float> · 5 values
+    Column<Float>: 5 values
     107.4
     93.1
     104.8
@@ -626,7 +626,7 @@ EXAMPLES
     // A labelled variable: its labels, its counts and each one's share of all rows.
     > let wages = dataset(wages)
     > wages.tabulate(union)
-    tabulate · wages · union
+    tabulate: wages, union
 
       union        N       %
       no      12,556    68.2
@@ -636,7 +636,7 @@ EXAMPLES
 
     // A category with twelve levels, in the order of its levels.
     > wages.tabulate(industry)
-    tabulate · wages · industry
+    tabulate: wages, industry
 
       industry                     N       %
       Agriculture                535     2.9
@@ -656,7 +656,7 @@ EXAMPLES
 
     // A cross-table with the percentage of each row under its counts.
     > wages.tabulate([female, union], percent: row)
-    tabulate · wages · female × union · row %
+    tabulate: wages, female × union, row %
 
       female       no     yes    Total
       male      6,516   2,975    9,491
@@ -670,7 +670,7 @@ EXAMPLES
     // Missing values are a value of their own, last, so that the counts add up to the rows.
     > let small = frame(sex = ["f", "m", NA, "f", "m", "f"], smoker = [true, false, true, NA, false, false])
     > small.tabulate([sex, smoker])
-    tabulate · small · sex × smoker
+    tabulate: small, sex × smoker
 
       sex     false   true   NA   Total
       f           1      1    1       3

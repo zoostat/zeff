@@ -117,7 +117,7 @@ hline, lines, plot
 >     .histogram()
 >     .vline(at: typical)
 warning[W0201]: 26 rows with NA in wage were skipped (line 2)
-plot · w · wage
+plot: w, wage
 
   axis   title         scale    limits              breaks
   x      Hourly wage   linear   0.4615 to 109.549   20, 40, 60, 80, 100
@@ -135,7 +135,7 @@ note: 26 rows with NA in wage dropped (line 3)
 >     .histogram()
 >     .vline(at: middle, color: "firebrick", style: solid, width: 1.5)
 warning[W0201]: 26 rows with NA in wage were skipped (line 7)
-plot · w · wage
+plot: w, wage
 
   axis   title         scale    limits              breaks
   x      Hourly wage   linear   0.4615 to 109.549   20, 40, 60, 80, 100
@@ -152,7 +152,7 @@ note: 26 rows with NA in wage dropped (line 8)
 >     .plot(x: educ, y: wage)
 >     .points(alpha: 0.3)
 >     .vline(data: years, at: schooling, color: level, style: dash_dot)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -173,7 +173,7 @@ note: 26 rows with NA in wage dropped (line 13)
 >     .plot(x: day, y: level)
 >     .lines()
 >     .vline(at: date("2024-03-10"))
-plot · visits · level against day
+plot: visits, level against day
 
   axis   title   scale    limits                     breaks
   x      day     date     2024-01-07 to 2024-06-27   2024-02, 2024-03, 2024-04, 2024-05, 2024-06
@@ -189,7 +189,7 @@ plot · visits · level against day
 >     .plot(x: day, y: level)
 >     .lines()
 >     .vline(data: events, at: day, style: dashed)
-plot · visits · level against day
+plot: visits, level against day
 
   axis   title   scale    limits                     breaks
   x      day     date     2024-01-07 to 2024-06-27   2024-02, 2024-03, 2024-04, 2024-05, 2024-06

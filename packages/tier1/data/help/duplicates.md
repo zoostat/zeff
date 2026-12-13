@@ -4,7 +4,7 @@
 Table of repeated key values
 
 ## Description
-The values of the named variables that more than one row holds, with the number of copies of each: a table titled `duplicates · firm_id` with the key
+The values of the named variables that more than one row holds, with the number of copies of each: a table titled `duplicates: firm_id` with the key
 columns and `copies`, one row per repeated value in key order (`NA` last), in the shape of
 Stata's `duplicates report`. A note says when no value is repeated. Values are compared by
 identity, so rows with `NA` keys count together. Before a `merge` that expects one row per
@@ -58,14 +58,14 @@ distinct, n_distinct, merge
 // A panel has one row for each worker and year: no pair is repeated.
 > let wages = dataset(wages)
 > wages.duplicates([worker, year])
-duplicates · worker, year
+duplicates: worker, year
 
   worker   year   copies
 note: no repeated values of worker, year (line 2)
 
 // The values that repeat, with the number of rows of each.
 > wages.where(worker <= 3).duplicates(worker)
-duplicates · worker
+duplicates: worker
 
   worker   copies
   1             7
@@ -80,7 +80,7 @@ duplicates · worker
 >     .sort(copies, desc: true)
 >     .head(3)
 397
-frame · 3 rows × 2 variables
+frame: 3 rows × 2 variables
 
       firm   copies
   1     26      206

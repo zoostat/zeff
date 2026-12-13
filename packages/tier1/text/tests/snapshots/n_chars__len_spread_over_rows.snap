@@ -2,21 +2,21 @@
 source: packages/tier1/text/tests/n_chars.rs
 expression: "format!(\"{stdout}---\\n{stderr}\")"
 ---
-frame · 4 rows × 4 variables
+frame: 4 rows × 4 variables
 
       job       site   pay   l
   1   clerk        1   1.5   4
   2   manager      1   2.5   4
   3   NA           2   3.5   4
   4   cook         2   4.5   4
-frame · 4 rows × 4 variables
+frame: 4 rows × 4 variables
 
       job       site   pay   l
   1   clerk        1   1.5   2
   2   manager      1   2.5   2
   3   NA           2   3.5   2
   4   cook         2   4.5   2
-frame · 4 rows × 5 variables
+frame: 4 rows × 5 variables
 
       job       site   pay    l   rows
   1   clerk        1   1.5    5      4

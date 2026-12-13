@@ -259,7 +259,7 @@ pub fn shapiro_test(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail
         follow_up: None,
         terms: Vec::new(),
         method: "shapiro_test".to_string(),
-        title: format!("shapiro_test · {var}"),
+        title: format!("shapiro_test: {var}"),
         hypotheses: Some(Hypotheses {
             h0: format!("{var} was drawn from a normally distributed population"),
             h1: format!("{var} was not drawn from a normally distributed population"),

@@ -31,7 +31,7 @@ fn welch() -> TestResult {
         follow_up: None,
         terms: Vec::new(),
         method: "t_test".to_string(),
-        title: "t_test · Welch two-sample · lwage by female".to_string(),
+        title: "t_test: Welch two-sample, lwage by female".to_string(),
         hypotheses: Some(Hypotheses {
             h0: "the population means of lwage are equal in male and female".to_string(),
             h1: "the population means of lwage differ between male and female".to_string(),
@@ -107,7 +107,7 @@ fn signed_rank() -> TestResult {
         follow_up: None,
         terms: Vec::new(),
         method: "wilcoxon_test".to_string(),
-        title: "wilcoxon_test · signed rank · gain".to_string(),
+        title: "wilcoxon_test: signed rank, gain".to_string(),
         hypotheses: Some(Hypotheses {
             h0: "the distribution of gain is symmetric about 0".to_string(),
             h1: "values of gain tend to lie above 0".to_string(),
@@ -140,7 +140,7 @@ fn a_hand_built_result_prints_as_section_10_2_shows() {
     let text = test_result_text(&welch(), 100);
     insta::assert_snapshot!("welch_printed", text);
     let expected = "\
-t_test · Welch two-sample · lwage by female
+t_test: Welch two-sample, lwage by female
   H0: the population means of lwage are equal in male and female        μ(male) − μ(female) = 0
   H1: the population means of lwage differ between male and female      μ(male) − μ(female) ≠ 0
 
@@ -288,7 +288,7 @@ fn the_result_interface_answers_for_a_hand_built_result() {
         let Value::Table(table) = table else {
             panic!("a table")
         };
-        assert_eq!(table.title, "t_test · Welch two-sample · lwage by female");
+        assert_eq!(table.title, "t_test: Welch two-sample, lwage by female");
         assert_eq!(table.before.len(), 2, "{:?}", table.before);
         assert_eq!(table.after.len(), 4, "{:?}", table.after);
         assert_eq!(
@@ -333,7 +333,7 @@ fn the_result_interface_answers_for_a_hand_built_result() {
         else {
             panic!("a table")
         };
-        assert_eq!(intervals.title, "ci · 95%");
+        assert_eq!(intervals.title, "ci: 95%");
         assert_eq!(intervals.rows.len(), 2);
         assert_eq!(intervals.rows[1], vec!["Hedges' g", "0.27", "0.33"]);
         let other = ci(

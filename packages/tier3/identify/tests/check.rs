@@ -314,7 +314,7 @@ fn the_example_of_section_7_3_word_for_word() {
     );
     assert_eq!(
         stdout,
-        "check · m · the effect of training on productivity\nthe regressors are not a sufficient adjustment set for the effect of training on productivity\n\n  regressor   in the graph\n  training    the exposure\n  tenure      a mediator: removes part of the effect\n  age         harmless: closes no path and opens none\n  region      harmless: closes no path and opens none\n"
+        "check: m, the effect of training on productivity\nthe regressors are not a sufficient adjustment set for the effect of training on productivity\n\n  regressor   in the graph\n  training    the exposure\n  tenure      a mediator: removes part of the effect\n  age         harmless: closes no path and opens none\n  region      harmless: closes no path and opens none\n"
     );
     // The validation record has no reference file of this function's own, and names the one
     // of the package.

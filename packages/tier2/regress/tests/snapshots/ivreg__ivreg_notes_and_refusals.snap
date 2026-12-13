@@ -59,7 +59,7 @@ let staff = dataset(staff).add(one = 1.0, twice = distance * 2, by_site = site *
 staff.ivreg(productivity ~ age + training, instruments: training ~ age + offer)
 
 ---
-ivreg · productivity ~ age + training
+ivreg: productivity ~ age + training
 N = 2,400
 standard errors: classical
 
@@ -68,7 +68,8 @@ standard errors: classical
   age            -0.0007      0.0110     -0.06     0.949   [-0.0222, 0.0208]
   training        4.3185      0.4955      8.72    <0.001   [3.3468, 5.2902]
 
-instrumented: training · instruments: offer
+instrumented: training
+instruments: offer
 Cragg–Donald F 754.29
 note: `age` is already in the formula, so it is an included instrument and not an excluded one (line 2)
 
@@ -91,7 +92,7 @@ let staff = dataset(staff).add(one = 1.0, twice = distance * 2, by_site = site *
 staff.ivreg(productivity ~ training, instruments: training ~ one + distance + twice + offer)
 
 ---
-ivreg · productivity ~ training
+ivreg: productivity ~ training
 N = 2,400
 standard errors: classical
 
@@ -99,7 +100,8 @@ standard errors: classical
   (intercept)    51.0781      0.2718    187.92    <0.001   [50.5451, 51.6111]
   training        4.2622      0.4918      8.67    <0.001   [3.2978, 5.2266]
 
-instrumented: training · instruments: distance, offer
+instrumented: training
+instruments: distance, offer
 Cragg–Donald F 382.02
 note: `one`, `twice` are collinear with the regressors and instruments before them and were dropped from the instruments (line 2)
 
@@ -108,7 +110,7 @@ let staff = dataset(staff).add(one = 1.0, twice = distance * 2, by_site = site *
 staff.ivreg(productivity ~ training, fe: site, instruments: training ~ by_site + offer)
 
 ---
-ivreg · productivity ~ training · fe: site
+ivreg: productivity ~ training, fe: site
 N = 2,400 (no singletons)
 fixed effects: site (12)
 standard errors: classical
@@ -116,7 +118,8 @@ standard errors: classical
   term       estimate   std.error   t value   p value   95% CI
   training     4.6027      0.4295     10.72    <0.001   [3.7605, 5.4448]
 
-instrumented: training · instruments: offer
+instrumented: training
+instruments: offer
 Cragg–Donald F 737.98
 note: `by_site` is absorbed by fe: site and was dropped from the instruments (line 2)
 
@@ -165,7 +168,7 @@ let staff = dataset(staff).add(one = 1.0, twice = distance * 2, by_site = site *
 staff.ivreg(productivity ~ training, fe: site, instruments: training ~ offer, se: hc2)
 
 ---
-ivreg · productivity ~ training · fe: site
+ivreg: productivity ~ training, fe: site
 N = 2,400 (no singletons)
 fixed effects: site (12)
 standard errors: hc2
@@ -173,8 +176,9 @@ standard errors: hc2
   term       estimate   std.error   t value   p value   95% CI
   training     4.6027      0.4298     10.71    <0.001   [3.7599, 5.4454]
 
-instrumented: training · instruments: offer
-Kleibergen–Paap F 730.53 · effective F 730.53 (critical value 23.11)
+instrumented: training
+instruments: offer
+Kleibergen–Paap F 730.53, effective F 730.53 (critical value 23.11)
 
 ## hc3 with several fixed effects
 let staff = dataset(staff).add(one = 1.0, twice = distance * 2, by_site = site * 10.0)
@@ -259,7 +263,7 @@ let staff = dataset(staff).add(one = 1.0, twice = distance * 2, by_site = site *
 staff.ivreg(productivity ~ age + training + training:age, instruments: training + training:age ~ offer + offer:age)
 
 ---
-ivreg · productivity ~ age + training + training:age
+ivreg: productivity ~ age + training + training:age
 N = 2,400
 standard errors: classical
 
@@ -269,7 +273,8 @@ standard errors: classical
   training         6.4493      1.9580      3.29     0.001   [2.6097, 10.2888]
   training:age    -0.0524      0.0469     -1.12     0.264   [-0.1444, 0.0396]
 
-instrumented: training, training:age · instruments: offer, offer:age
+instrumented: training, training:age
+instruments: offer, offer:age
 Cragg–Donald F 316.97
 
 ## a weak instrument, classical errors
@@ -277,7 +282,7 @@ let staff = dataset(staff).add(one = 1.0, twice = distance * 2, by_site = site *
 staff.where(employee <= 300).ivreg(productivity ~ training, instruments: training ~ distance)
 
 ---
-ivreg · productivity ~ training
+ivreg: productivity ~ training
 N = 300
 standard errors: classical
 
@@ -285,7 +290,8 @@ standard errors: classical
   (intercept)    75.4834     52.7490      1.43     0.153   [-28.3243, 179.2912]
   training      -42.9098    101.4015     -0.42     0.672   [-242.4635, 156.6439]
 
-instrumented: training · instruments: distance
+instrumented: training
+instruments: distance
 Cragg–Donald F 0.25
 warning[W1007]: weak instruments: the Cragg–Donald F is 0.25, under 10 (line 2)
   = help: with weak instruments the estimate leans towards the least-squares one and its confidence interval is too narrow; `ar_test()` gives a test and a confidence set that hold however weak the instruments are
@@ -295,7 +301,7 @@ let staff = dataset(staff).add(one = 1.0, twice = distance * 2, by_site = site *
 staff.ivreg(productivity ~ distance + twice + training, instruments: training ~ offer)
 
 ---
-ivreg · productivity ~ distance + twice + training
+ivreg: productivity ~ distance + twice + training
 N = 2,400
 standard errors: classical
 
@@ -305,7 +311,8 @@ standard errors: classical
   twice         (omitted)
   training         4.3135      0.4967      8.68    <0.001   [3.3394, 5.2876]
 
-instrumented: training · instruments: offer
+instrumented: training
+instruments: offer
 Cragg–Donald F 748.46
 note: `twice` is collinear with the columns before it and was dropped (line 2)
 
@@ -314,7 +321,7 @@ let staff = dataset(staff).add(one = 1.0, twice = distance * 2, by_site = site *
 staff.add(both = age + distance).ivreg(productivity ~ age + distance + both, instruments: both ~ offer)
 
 ---
-ivreg · productivity ~ age + distance + both
+ivreg: productivity ~ age + distance + both
 N = 2,400
 standard errors: classical
 
@@ -324,6 +331,7 @@ standard errors: classical
   distance        -0.0094      0.0223     -0.42     0.674   [-0.0531, 0.0343]
   both          (omitted)
 
-instrumented: nothing · instruments: offer
+instrumented: nothing
+instruments: offer
 note: `both` is collinear with the columns before it and was dropped (line 2)
 note: `both` was dropped, so nothing is instrumented and the estimates are those of least squares (line 2)

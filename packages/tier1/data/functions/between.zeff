@@ -27,7 +27,7 @@
 /// >     .add(mid = between(educ, 12, 16))
 /// >     .select([worker, year, educ, mid])
 /// >     .head(3)
-/// frame · 3 rows × 4 variables · panel worker × year
+/// frame: 3 rows × 4 variables, panel worker × year
 ///
 ///       worker   year   educ   mid
 ///   1        1   2015     17   false

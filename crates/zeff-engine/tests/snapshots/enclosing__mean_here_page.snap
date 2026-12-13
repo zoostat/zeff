@@ -33,7 +33,7 @@ SEE ALSO
 EXAMPLES
     > let d = frame(x = [1, 2, 6], g = ["a", "a", "b"])
     > d.aggregate(m = fixture_mean_here(x), by: g)
-    frame · 2 rows × 2 variables
+    frame: 2 rows × 2 variables
 
           g     m
       1   a   1.5

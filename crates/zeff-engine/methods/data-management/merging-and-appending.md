@@ -25,7 +25,7 @@ dropped or given a suffix. `append` stacks frames, filling a variable that one l
 >     .select([worker, year, firm, wage])
 >     .merge(firms, on: firm, relation: many_to_one)
 >     .head(3)
-frame · 3 rows × 6 variables · panel worker × year
+frame: 3 rows × 6 variables, panel worker × year
 
       worker   year   firm    wage   size   founded
   1        1   2015     99   18.08      3   1993-12-14

@@ -391,9 +391,9 @@ fn independence(
         terms: Vec::new(),
         method: "chi2_test".to_string(),
         title: format!(
-            "chi2_test · independence · {a} × {b}{}",
+            "chi2_test: independence, {a} × {b}{}",
             if yates > 0.0 {
-                " · continuity-corrected"
+                ", continuity-corrected"
             } else {
                 ""
             }
@@ -587,7 +587,7 @@ fn goodness_of_fit(
         follow_up: None,
         terms: Vec::new(),
         method: "chi2_test".to_string(),
-        title: format!("chi2_test · goodness of fit · {var}"),
+        title: format!("chi2_test: goodness of fit, {var}"),
         hypotheses: Some(Hypotheses {
             h0: format!("the population proportions of {var} equal the given p"),
             h1: format!("at least one population proportion of {var} differs from the given p"),

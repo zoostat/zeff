@@ -253,7 +253,7 @@ fn the_wages_subset_prints_and_the_whole_dataset_is_refused() {
         "let wages = dataset(wages).where(year == 2010).add(lwage = log(wage))\nwages.shapiro_test(lwage)\nwages.shapiro_test(lwage).df()\n",
     );
     assert_eq!(exit, 0, "{stderr}");
-    assert!(stdout.contains("shapiro_test · lwage"), "{stdout}");
+    assert!(stdout.contains("shapiro_test: lwage"), "{stdout}");
     assert!(stdout.contains("W = 0."), "{stdout}");
     assert!(stdout.ends_with("NA\n"), "{stdout}");
     assert!(stderr.contains("rows with NA in lwage dropped"), "{stderr}");

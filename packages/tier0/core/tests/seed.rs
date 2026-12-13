@@ -191,7 +191,7 @@ fn only_a_statement_that_draws_moves_the_draws_after_it() {
     let (code, base, stderr) = go(plain);
     assert_eq!(code, 0, "{stderr}");
     let columns = |text: &str| -> Vec<String> {
-        text.split("Column<Float> · 3 values\n")
+        text.split("Column<Float>: 3 values\n")
             .skip(1)
             .map(str::to_string)
             .collect()
@@ -236,7 +236,7 @@ fn the_passes_of_a_loop_still_draw_apart() {
     let looped = "seed(11)\nlet draws = [for s in 1..3 { dist.normal().draw(3) }]\ndraws[1]\ndraws[2]\ndraws[3]\nlet after = dist.normal().draw(3)\nafter\n";
     let (code, out, stderr) = go(looped);
     assert_eq!(code, 0, "{stderr}");
-    let columns: Vec<&str> = out.split("Column<Float> · 3 values\n").skip(1).collect();
+    let columns: Vec<&str> = out.split("Column<Float>: 3 values\n").skip(1).collect();
     assert_eq!(columns.len(), 4, "{out}");
     for (i, a) in columns.iter().enumerate() {
         for b in &columns[i + 1..] {
@@ -252,7 +252,7 @@ fn the_passes_of_a_loop_still_draw_apart() {
         go("seed(11)\nlet a = dist.normal().draw(3)\nlet after = dist.normal().draw(3)\nafter\n");
     assert_eq!(
         columns[3],
-        two.trim_start_matches("Column<Float> · 3 values\n")
+        two.trim_start_matches("Column<Float>: 3 values\n")
     );
     // A statement between the passes' draws that draws nothing changes none of them.
     let (_, padded, _) = go(

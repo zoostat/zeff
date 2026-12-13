@@ -334,7 +334,7 @@ pub fn instruments_of(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fa
     Ok(Value::TestResult(Rc::new(TestResult {
         method: "instruments".to_string(),
         title: format!(
-            "instruments · {} for the effect of {xn} on {yn}",
+            "instruments: {} for the effect of {xn} on {yn}",
             count(found.list.len() as u64)
         ),
         hypotheses: None,

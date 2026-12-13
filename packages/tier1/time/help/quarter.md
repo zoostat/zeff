@@ -55,7 +55,7 @@ month, year, week, date
 // Row by row on a column; the missing day stays missing.
 > let sales = frame(sold = [date("2026-01-05"), date("2024-02-29"), NA])
 > sales.add(q = quarter(sold))
-frame · 3 rows × 2 variables
+frame: 3 rows × 2 variables
 
       sold          q
   1   2026-01-05    1
@@ -64,7 +64,7 @@ frame · 3 rows × 2 variables
 
 // The shipped firms by the quarter they were founded in.
 > dataset(firms).add(q = quarter(founded)).aggregate(firms = n(), by: q)
-frame · 4 rows × 2 variables
+frame: 4 rows × 2 variables
 
       q   firms
   1   1      92

@@ -354,7 +354,7 @@ fn one_sample(
         follow_up: None,
         terms: Vec::new(),
         method: "t_test".to_string(),
-        title: format!("t_test · one-sample · {var}"),
+        title: format!("t_test: one-sample, {var}"),
         hypotheses: Some(Hypotheses {
             h0: format!("the population mean of {var} equals {m}"),
             h1: format!("the population mean of {var} {h1}"),
@@ -439,7 +439,7 @@ fn paired_form(
         follow_up: None,
         terms: Vec::new(),
         method: "t_test".to_string(),
-        title: format!("t_test · paired · {a} and {b}"),
+        title: format!("t_test: paired, {a} and {b}"),
         hypotheses: Some(Hypotheses {
             h0: format!("the population mean of the paired differences {a} − {b} is 0"),
             h1: format!("the population mean of the paired differences {a} − {b} {h1}"),
@@ -577,7 +577,7 @@ fn two_groups(
         follow_up: None,
         terms: Vec::new(),
         method: "t_test".to_string(),
-        title: format!("t_test · {variant} two-sample · {var} by {group_name}"),
+        title: format!("t_test: {variant} two-sample, {var} by {group_name}"),
         hypotheses: Some(Hypotheses {
             h0: format!("the population means of {var} are equal in {g1} and {g2}"),
             h1,

@@ -48,7 +48,7 @@ let d = frame(y = [1.0, 2.0, 4.0, 3.0, 6.0, 5.0, 8.0, 9.5], rank = ["Prof", "Ass
 let m = d.reg(y ~ x + rank, se: classical)
 m.test(`rank=Associate` == 0)
 ---- exit code 0
-test · m · `rank=Associate` == 0
+test: m, `rank=Associate` == 0
 F(1, 4) = 13.18   p = 0.022
 note: `rank` replaced the variable of that name (line 1)
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 8) (line 2)

@@ -100,7 +100,7 @@ shapiro_test, ks_test, histogram, density, plot
 // Wages against the normal: the upper tail leaves the line.
 > let w = dataset(wages).where(year == 2019)
 > w.qq_plot(wage)
-plot · w · wage against theoretical
+plot: w, wage against theoretical
 
   axis   title                                 scale    limits                breaks
   x      Quantiles of normal(mean: 0, sd: 1)   linear   -3.74162 to 3.74162   -2, 0, 2
@@ -113,7 +113,7 @@ note: 26 rows with NA in wage dropped (line 2)
 
 // Their logarithms lie close to it.
 > w.qq_plot(log(wage))
-plot · w · log(wage) against theoretical
+plot: w, log(wage) against theoretical
 
   axis   title                                 scale    limits                breaks
   x      Quantiles of normal(mean: 0, sd: 1)   linear   -3.74162 to 3.74162   -2, 0, 2
@@ -126,7 +126,7 @@ note: 26 rows with NA in log(wage) dropped (line 3)
 
 // Against a t distribution, in a panel for each sex.
 > w.qq_plot(log(wage), distribution: dist.t(df: 5), by: female)
-plot · w · log(wage) against theoretical
+plot: w, log(wage) against theoretical
 
   axis   title                   scale    limits                 breaks
   x      Quantiles of t(df: 5)   linear   -7.14957 to 7.14957    -6, -4, -2, 0, 2, 4, 6

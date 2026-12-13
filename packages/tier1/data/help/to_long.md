@@ -70,13 +70,13 @@ to_wide, merge, append, rename
 > wide.to_long("wage_", id: worker, names_to: "year", values_to: "wage", names_type: Int)
 note: to_wide: 3 columns of `wage` by `year`, 3 rows of `worker` (line 4)
 note: the panel declaration `worker × year` dropped: `to_wide` reshaped the rows (line 4)
-wide · 3 rows × 4 variables
+wide: 3 rows × 4 variables
 
       worker   wage_2019   wage_2020   wage_2021
   1        1       26.39       33.07       26.65
   2       15       20.14       26.73       28.21
   3       17       49.23       20.96          NA
-frame · 9 rows × 3 variables
+frame: 9 rows × 3 variables
 
       worker   year    wage
   1        1   2019   26.39
@@ -92,7 +92,7 @@ note: to_long: 3 columns of `wage_` into 9 rows as `year` and `wage` (line 6)
 
 // The rest of the name kept as text, which is the default.
 > wide.to_long("wage_", id: worker, names_to: "period", values_to: "wage").head(2)
-frame · 2 rows × 3 variables
+frame: 2 rows × 3 variables
 
       worker   period    wage
   1        1   2019     26.39

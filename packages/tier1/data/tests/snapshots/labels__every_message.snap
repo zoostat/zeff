@@ -225,7 +225,7 @@ error[Z0401]: `mapping` of `recode` must be a Mapping, but this is an Int
 [exit 1]
 
 > a date column
-d · 2 rows × 2 variables
+d: 2 rows × 2 variables
 
   variable   type   non-missing   missing   example
   day        Date             2         0   2024-01-05

@@ -47,7 +47,7 @@ fn fifty_seeds_sample_every_position_uniformly() {
         let out = run(&script);
         assert_eq!(out.exit_code, 0, "{}", out.output.stderr);
         let stdout = out.output.stdout;
-        let second = stdout.rfind("sum · one by slot").expect("two tables");
+        let second = stdout.rfind("sum: one by slot").expect("two tables");
         let (first_table, rest) = stdout.split_at(second);
         for (block, c) in counts_of(first_table).into_iter().enumerate() {
             without[block] += c;

@@ -3,13 +3,13 @@ source: packages/tier1/data/tests/look.rs
 expression: all
 ---
 ## dates_and_large_numbers
-d · 3 rows × 3 variables
+d: 3 rows × 3 variables
 
   variable   type    non-missing   missing   example
   sold       Date              2         1   2026-10-16
   big        Float             3         0   1000000
   flag       Bool              2         1   true
-d · 3 rows × 3 variables
+d: 3 rows × 3 variables
 
       sold             big   flag
   1   2026-10-16   1000000   true
@@ -17,7 +17,7 @@ d · 3 rows × 3 variables
   3   2026-01-01     3e-05   false
 
 ## wages
-frame · 3 rows × 4 variables
+frame: 3 rows × 4 variables
 
   variable   type    non-missing   missing   example
   id         Int               3         0   1
@@ -26,7 +26,7 @@ frame · 3 rows × 4 variables
   name       Str               3         0   Ann
 
 ## all_na
-frame · 3 rows × 3 variables
+frame: 3 rows × 3 variables
 
   variable   type   non-missing   missing   example
   x          Str              0         3   NA
@@ -34,14 +34,14 @@ frame · 3 rows × 3 variables
   z          Str              0         3   NA
 
 ## empty
-frame · 0 rows × 2 variables
+frame: 0 rows × 2 variables
 
   variable   type   non-missing   missing   example
   x          Str              0         0   NA
   y          Str              0         0   NA
 
 ## one_row
-frame · 1 row × 3 variables
+frame: 1 row × 3 variables
 
   variable   type    non-missing   missing   example
   x          Int               1         0   42
@@ -49,7 +49,7 @@ frame · 1 row × 3 variables
   flag       Bool              1         0   true
 
 ## bools_and_text
-frame · 4 rows × 3 variables
+frame: 4 rows × 3 variables
 
   variable   type   non-missing   missing   example
   city       Str              4         0   café
@@ -57,7 +57,7 @@ frame · 4 rows × 3 variables
   n          Int              4         0   1
 
 ## infinities
-frame · 3 rows × 5 variables
+frame: 3 rows × 5 variables
 
   variable    type    non-missing   missing   example
   plus        Float             3         0   1
@@ -67,7 +67,7 @@ frame · 3 rows × 5 variables
   finite      Int               3         0   1
 
 ## awkward_names
-frame · 3 rows × 7 variables
+frame: 3 rows × 7 variables
 
   variable              type    non-missing   missing   example
   Gross Sales (total)   Float             3         0   1200.5
@@ -79,7 +79,7 @@ frame · 3 rows × 7 variables
   wage_2                Int               3         0   11
 
 ## large
-frame · 1,200 rows × 6 variables
+frame: 1,200 rows × 6 variables
 
   variable   type    non-missing   missing   example
   id         Int           1,200         0   1
@@ -90,7 +90,7 @@ frame · 1,200 rows × 6 variables
   educ       Int           1,200         0   20
 
 ## printed_wages
-frame · 3 rows × 4 variables
+frame: 3 rows × 4 variables
 
       id   wage   hours   name
   1    1   23.4      40   Ann
@@ -98,7 +98,7 @@ frame · 3 rows × 4 variables
   3    3   31.2      NA   Cy
 
 ## printed_large
-w · 1,200 rows × 6 variables
+w: 1,200 rows × 6 variables
 
        id    wage   hours   female   region      educ
    1    1   29.46      49   false    Québec        20
@@ -114,18 +114,18 @@ w · 1,200 rows × 6 variables
   … and 1,190 more rows
 
 ## printed_empty
-e · 0 rows × 2 variables
+e: 0 rows × 2 variables
 
      x   y
 
 ## printed_one_row
-frame · 1 row × 3 variables
+frame: 1 row × 3 variables
 
        x     y   flag
   1   42   3.5   true
 
 ## printed_awkward
-frame · 3 rows × 7 variables
+frame: 3 rows × 7 variables
 
       Gross Sales (total)   x y   `case`   日本語   1st   Wage   wage_2
   1                1200.5     1        2     3     4     10       11
@@ -133,7 +133,7 @@ frame · 3 rows × 7 variables
   3                  1500     3        4     5     6     30       31
 
 ## printed_magnitudes
-frame · 500 rows × 3 variables
+frame: 500 rows × 3 variables
 
            offset           wide           tiny
    1   1000000000        -899860   4.94066e-324
@@ -149,7 +149,7 @@ frame · 500 rows × 3 variables
   … and 490 more rows
 
 ## printed_wide
-frame · 2 rows × 30 variables
+frame: 2 rows × 30 variables
 
   variable             type   non-missing   missing   example
   variable_number_01   Int              2         0   1
@@ -182,7 +182,7 @@ frame · 2 rows × 30 variables
   variable_number_28   Int              2         0   28
   variable_number_29   Int              2         0   29
   variable_number_30   Int              2         0   30
-frame · 2 rows × 30 variables
+frame: 2 rows × 30 variables
 
       variable_number_01   variable_number_02   variable_number_03   variable_number_04   variable_number_05
   1                    1                    2                    3                    4                    5
@@ -209,14 +209,14 @@ frame · 2 rows × 30 variables
   2                26000                27000                28000                29000                30000
 
 ## printed_through_print
-d · 3 rows × 4 variables
+d: 3 rows × 4 variables
 
   variable   type    non-missing   missing   example
   id         Int               3         0   1
   wage       Float             3         0   23.4
   hours      Int               2         1   40
   name       Str               3         0   Ann
-d · 3 rows × 4 variables
+d: 3 rows × 4 variables
 
       id   wage   hours   name
   1    1   23.4      40   Ann

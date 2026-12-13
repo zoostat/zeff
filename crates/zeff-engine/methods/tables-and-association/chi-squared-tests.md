@@ -19,7 +19,7 @@ not how strong it is: with many rows a weak one is significant.
 ## Example
 > let staff = dataset(staff)
 > staff.chi2_test(region, training)
-chi2_test · independence · region × training
+chi2_test: independence, region × training
   H0: region and training are independent in the population
   H1: region and training are associated in the population
 

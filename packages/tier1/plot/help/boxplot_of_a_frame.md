@@ -98,7 +98,7 @@ plot, histogram, density, facet, coord
 // One box of the hourly wages of a year.
 > let w = dataset(wages).where(year == 2019)
 > w.boxplot(wage)
-plot · w · wage
+plot: w, wage
 
   axis   title         scale      limits              breaks
   x                    category   0.4 to 1.6
@@ -110,7 +110,7 @@ note: 26 rows with NA in wage dropped (line 2)
 
 // A box for each industry.
 > w.boxplot(wage, group: industry)
-plot · w · wage against industry
+plot: w, wage against industry
 
   axis   title         scale      limits
   x      Industry      category   0.4 to 12.6
@@ -126,7 +126,7 @@ note: 26 rows with NA in wage dropped (line 3)
 
 // An expression, a box for each value of union membership, and a panel for each sex.
 > w.boxplot(log(wage), group: union, by: female)
-plot · w · log(wage) against union
+plot: w, log(wage) against union
 
   axis   title          scale    limits              breaks
   x      Union member   linear   -0.4625 to 1.4625   no, yes
@@ -140,7 +140,7 @@ note: 26 rows with NA in log(wage) dropped (line 4)
 
 // What a plot takes may follow it: here the boxes are laid along the page.
 > w.boxplot(wage, group: industry).coord(flip)
-plot · w · wage against industry
+plot: w, wage against industry
 
   axis   title         scale      limits
   x      Industry      category   0.4 to 12.6

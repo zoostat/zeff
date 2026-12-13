@@ -101,7 +101,7 @@ chi2_test, fisher_test, t_test
 // One proportion against a value: is the share of union members 0.3?
 > let wages = dataset(wages)
 > wages.proportion_test(union, p: 0.3)
-proportion_test · one-sample · union
+proportion_test: one-sample, union
   H0: the population proportion of union equals 0.3            π = 0.3
   H1: the population proportion of union differs from 0.3      π ≠ 0.3
 
@@ -112,7 +112,7 @@ decision at α = 0.05: reject H0 (p < 0.001)
 
 // Two groups: the share of union members among men and among women.
 > wages.proportion_test(union, group: female)
-proportion_test · two-sample · union by female
+proportion_test: two-sample, union by female
   H0: the population proportions of union are equal in male and female        π(male) − π(female) = 0
   H1: the population proportions of union differ between male and female      π(male) − π(female) ≠ 0
 
@@ -127,7 +127,7 @@ decision at α = 0.05: fail to reject H0 (p = 0.167)
 // Ten tosses of a coin, with the exact Clopper–Pearson interval.
 > let coin = frame(heads = [true, true, false, true, true, true, false, true, true, false])
 > coin.proportion_test(heads, p: 0.5, ci: exact)
-proportion_test · one-sample · heads
+proportion_test: one-sample, heads
   H0: the population proportion of heads equals 0.5            π = 0.5
   H1: the population proportion of heads differs from 0.5      π ≠ 0.5
 
@@ -139,7 +139,7 @@ p-value of the score test (z); only the interval is exact
 
 // With Yates's correction, which R applies unless told not to.
 > wages.proportion_test(union, p: 0.3, correct: true)
-proportion_test · one-sample · union · continuity-corrected
+proportion_test: one-sample, union, continuity-corrected
   H0: the population proportion of union equals 0.3            π = 0.3
   H1: the population proportion of union differs from 0.3      π ≠ 0.3
 
@@ -150,7 +150,7 @@ decision at α = 0.05: reject H0 (p < 0.001)
 
 // One-sided, with a 90% Wald interval: is the share lower among men than among women?
 > wages.proportion_test(union, group: female, alternative: less, level: 0.9, ci: wald)
-proportion_test · two-sample · union by female
+proportion_test: two-sample, union by female
   H0: the population proportions of union are equal in male and female       π(male) − π(female) = 0
   H1: the population proportion of union is less in male than in female      π(male) − π(female) < 0
 
@@ -169,7 +169,7 @@ decision at α = 0.1: reject H0 (p = 0.083)
 >     count = [18, 7, 9, 16],
 > )
 > trial.proportion_test(improved, group: treated, weights: count, weight_type: frequency)
-proportion_test · two-sample · improved by treated
+proportion_test: two-sample, improved by treated
   H0: the population proportions of improved are equal in no and yes        π(no) − π(yes) = 0
   H1: the population proportions of improved differ between no and yes      π(no) − π(yes) ≠ 0
 

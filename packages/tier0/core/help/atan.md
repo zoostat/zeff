@@ -47,7 +47,7 @@ atan2, tan, asin
 
 // Row by row, the angle of each slope in degrees.
 > frame(slope = [-1, 0, 0.5, 1, NA]).add(angle = atan(slope) * 180 / PI)
-frame · 5 rows × 2 variables
+frame: 5 rows × 2 variables
 
       slope     angle
   1      -1       -45

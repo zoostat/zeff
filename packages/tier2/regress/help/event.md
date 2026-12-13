@@ -92,7 +92,7 @@ reg, interact, category, report
 > )
 > let m = d.reg(y ~ event(year, treat), fe: unit + year)
 > m
-reg · y ~ event(year, treat) · fe: unit + year
+reg: y ~ event(year, treat), fe: unit + year
 N = 16 (no singletons)
 fixed effects: unit (4), year (4)
 standard errors: classical
@@ -104,7 +104,7 @@ standard errors: classical
   event=1      1.3119      0.1738      7.55     0.002   [0.8293, 1.7944]
   event=2      1.4502      0.2510      5.78     0.004   [0.7534, 2.1470]
 
-R² within 0.953 · R² overall 0.990
+R² within 0.953, R² overall 0.990
 
 // The effect in the period of treatment.
 > m.coef("event=0")

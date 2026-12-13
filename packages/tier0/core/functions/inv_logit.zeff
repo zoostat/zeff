@@ -26,7 +26,7 @@
 /// 0
 /// example: Row by row, a score turned into a probability; the missing score stays missing.
 /// > frame(score = [-2, 0, 2, NA]).add(p = inv_logit(score))
-/// frame · 4 rows × 2 variables
+/// frame: 4 rows × 2 variables
 ///
 ///       score          p
 ///   1      -2   0.119203

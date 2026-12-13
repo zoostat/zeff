@@ -105,7 +105,7 @@ points, hline, vline, plot
 >     .plot(x: wage)
 >     .density()
 >     .rug(alpha: 0.2)
-plot · w · wage
+plot: w, wage
 
   axis   title         scale    limits                     breaks
   x      Hourly wage   linear   -8.33557 to 118.346        0, 20, 40, 60, 80, 100
@@ -118,7 +118,7 @@ note: 26 rows with NA in wage dropped (line 2)
 
 // A rug by itself: `x` alone is mapped.
 > w.plot(x: wage).rug(alpha: 0.2)
-plot · w · wage
+plot: w, wage
 
   axis   title         scale    limits              breaks
   x      Hourly wage   linear   0.4615 to 109.549   20, 40, 60, 80, 100
@@ -132,7 +132,7 @@ note: 26 rows with NA in wage dropped (line 6)
 >     .plot(x: educ, y: wage)
 >     .points(alpha: 0.3)
 >     .rug(sides: both, alpha: 0.2)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -148,7 +148,7 @@ note: 26 rows with NA in wage dropped (line 7)
 >     .plot(x: educ, y: wage)
 >     .points()
 >     .rug(sides: y, color: union)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -167,7 +167,7 @@ note: 26 rows with NA in wage dropped (line 11)
 >     .plot(x: educ, y: wage)
 >     .points()
 >     .rug(sides: x, color: "firebrick")
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -185,7 +185,7 @@ note: 26 rows with NA in wage dropped (line 15)
 >     .points(alpha: 0.2)
 >     .rug(data: top, x: educ, y: wage, sides: both)
 note: 26 rows dropped where `wage > 80` was NA; `w.where(is_missing(wage))` lists them (line 19)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20

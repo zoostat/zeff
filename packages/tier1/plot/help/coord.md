@@ -171,7 +171,7 @@ plot, bars, scale_x, scale_y, labels, legend, export
 >     .plot(x: industry, y: wage)
 >     .boxplot()
 >     .coord(flip)
-plot · w · wage against industry
+plot: w, wage against industry
 
   axis   title         scale      limits
   x      Industry      category   0.4 to 12.6
@@ -194,7 +194,7 @@ note: 26 rows with NA in wage dropped (line 2)
 >     .hline(at: 30)
 >     .coord(flip)
 >     .labels(y: "Hourly wage in 2019")
-plot · w · wage against industry
+plot: w, wage against industry
 
   axis   title                 scale      limits
   x      Industry              category   0.4 to 12.6
@@ -217,7 +217,7 @@ note: 26 rows with NA in wage dropped (line 6)
 >     .plot(x: x, y: y)
 >     .lines()
 >     .coord(fixed)
-plot · s · y against x
+plot: s, y against x
 
   axis   title   scale    limits          breaks
   x      x       linear   -0.15 to 3.15   0, 0.5, 1, 1.5, 2, 2.5, 3
@@ -233,7 +233,7 @@ coordinates: fixed, one unit of `y` as long as one of `x`
 >     .plot(x: x, y: y)
 >     .lines()
 >     .coord(fixed, ratio: 1.5)
-plot · s · y against x
+plot: s, y against x
 
   axis   title   scale    limits          breaks
   x      x       linear   -0.15 to 3.15   0, 0.5, 1, 1.5, 2, 2.5, 3
@@ -250,7 +250,7 @@ coordinates: fixed, one unit of `y` as long as 1.5 of `x`
 >     .plot(x: hour, y: calls)
 >     .lines()
 >     .coord(polar)
-plot · h · calls against hour
+plot: h, calls against hour
 
   axis   title   scale    limits    breaks
   x      hour    linear   0 to 24   0, 5, 10, 15, 20
@@ -266,7 +266,7 @@ coordinates: polar, `x` as the angle and `y` as the distance from the centre
 >     .plot(x: industry)
 >     .bars()
 >     .coord(polar)
-plot · w · industry
+plot: w, industry
 
   axis   title      scale      limits        breaks
   x      Industry   category   0.5 to 12.5   Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
@@ -282,7 +282,7 @@ coordinates: polar, `x` as the angle and `y` as the distance from the centre
 >     .plot(x: industry, y: wage)
 >     .boxplot()
 >     .coord(type: cartesian)
-plot · w · wage against industry
+plot: w, wage against industry
 
   axis   title         scale      limits
   x      Industry      category   0.4 to 12.6

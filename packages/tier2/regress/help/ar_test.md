@@ -106,7 +106,7 @@ ivreg, first_stage, test, ci
 > let staff = dataset(staff)
 > let iv = staff.ivreg(productivity ~ training, fe: site, instruments: training ~ offer)
 > iv.ar_test()
-ar_test · iv · training
+ar_test: iv, training
   H0: the coefficient of training is zero          β = 0
   H1: the coefficient of training is not zero      β ≠ 0
 F(1, 2,387) = 90.24   p < 0.001
@@ -119,7 +119,7 @@ Anderson–Rubin test on the instrument offer; valid however weak the instrument
 >     .where(employee <= 300)
 >     .ivreg(productivity ~ training, instruments: training ~ distance)
 >     .ar_test(level: 0.99)
-ar_test · productivity ~ training · training
+ar_test: productivity ~ training, training
   H0: the coefficient of training is zero          β = 0
   H1: the coefficient of training is not zero      β ≠ 0
 F(1, 298) = 2.65   p = 0.105

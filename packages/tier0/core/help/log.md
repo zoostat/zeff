@@ -72,7 +72,7 @@ exp, log2, log10, log1p
 // Row by row on the shipped wages: the log wage of one worker; the missing wage stays missing.
 > let w = dataset(wages).where(worker == 19).select([worker, year, wage, hours, exper])
 > w.add(lwage = log(wage))
-frame · 5 rows × 6 variables · panel worker × year
+frame: 5 rows × 6 variables, panel worker × year
 
       worker   year    wage   hours   exper     lwage
   1       19   2012   12.64    29.2       0   2.53687
@@ -83,7 +83,7 @@ frame · 5 rows × 6 variables · panel worker × year
 
 // A variable with zeros: two rows give `-Inf`, and one warning counts them.
 > w.add(lexper = log(exper))
-frame · 5 rows × 6 variables · panel worker × year
+frame: 5 rows × 6 variables, panel worker × year
 
       worker   year    wage   hours   exper     lexper
   1       19   2012   12.64    29.2       0       -Inf

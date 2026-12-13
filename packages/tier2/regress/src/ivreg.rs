@@ -363,26 +363,32 @@ pub fn ivreg(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             .map(|&i| designs.name(designs.instruments[i]).to_string())
             .collect()
     });
-    let mut after = vec![format!(
-        "instrumented: {} · instruments: {}",
-        if instrumented_columns.is_empty() {
-            "nothing".to_string()
-        } else {
-            instrumented_columns.join(", ")
-        },
-        if instruments_kept.is_empty() {
-            "none".to_string()
-        } else {
-            instruments_kept.join(", ")
-        }
-    )];
+    // A line each, since each is a list with commas of its own (open decision #386, point C).
+    let mut after = vec![
+        format!(
+            "instrumented: {}",
+            if instrumented_columns.is_empty() {
+                "nothing".to_string()
+            } else {
+                instrumented_columns.join(", ")
+            }
+        ),
+        format!(
+            "instruments: {}",
+            if instruments_kept.is_empty() {
+                "none".to_string()
+            } else {
+                instruments_kept.join(", ")
+            }
+        ),
+    ];
     let mut strength_line = format!(
         "{strength_name} {}",
         strength.map_or("not available".to_string(), two_decimals)
     );
     if let Some(e) = weak.effective {
         strength_line.push_str(&format!(
-            " · effective F {} (critical value {})",
+            ", effective F {} (critical value {})",
             two_decimals(e.f),
             two_decimals(e.critical)
         ));
@@ -660,7 +666,7 @@ fn stage_tables(
             };
             let mut line = format!("partial R² {}", measure(d.partial[q]));
             if designs.endogenous.len() > 1 {
-                line.push_str(&format!(" · Shea's partial R² {}", measure(d.shea[q])));
+                line.push_str(&format!(", Shea's partial R² {}", measure(d.shea[q])));
             }
             after.push(line);
         }
@@ -792,7 +798,7 @@ pub fn first_stage(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail>
     );
     if let Some(e) = weak.effective {
         strength_line.push_str(&format!(
-            " · effective F {} (critical value {})",
+            ", effective F {} (critical value {})",
             two_decimals(e.f),
             two_decimals(e.critical)
         ));
@@ -855,7 +861,7 @@ pub fn first_stage(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail>
     };
     if tables.is_empty() {
         return Ok(Value::Table(Table {
-            title: format!("first stage · {}", fit.formula),
+            title: format!("first stage: {}", fit.formula),
             before: vec![
                 "nothing is instrumented: the fit dropped every instrumented regressor".to_string(),
             ],
@@ -1026,7 +1032,7 @@ pub fn ar_test(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     let name = fit.name.clone().unwrap_or_else(|| fit.formula.clone());
     Ok(Value::TestResult(Rc::new(zeff_core::value::TestResult {
         method: "ar_test".to_string(),
-        title: format!("ar_test · {name} · {listed}"),
+        title: format!("ar_test: {name}, {listed}"),
         hypotheses: Some(hypotheses),
         alternative: zeff_core::value::Alternative::TwoSided,
         header: Vec::new(),

@@ -42,36 +42,36 @@ pub const EXPECTED: [(usize, [&str; 7]); 3] = [
         10_000,
         [
             "44b7ea3010016f5ece9cdd3a89a0093ee7aaf64b766111ac1f2225259a3154d6",
-            "ef58e38466880f6c96ed61eab75749762355e10c8f69cdff2dc1c022d5891eb3",
-            "ed059cfde3a39b386db357bc600800f2de1d99ee46a49649e12519bc04ecabc5",
+            "829767cf7a247c076832b3f9e37b443d4c1cb5c3d35e8bca08a19685fd322ba7",
+            "deebef2bf07edd4b62e330503e3baafef097bb49de1ef5afa9080f8168c46135",
             "de47012f336a00bf39b32e23fa616cfc48ae06ac68c2c694096bbd6b0851ea3c",
-            "d8f793f96173036ce3691a1bbd5b77ba3d939b89fd7e5009a4a83cbcb8403a23",
-            "b8f5339b1768b5a23cf51ca29842cbd75b5bad46588f27c90227c980910d7c0c",
-            "cbbf990199f49a0f783191b4fa72dbe588d3be8feba92eeffa311562702d8bf5",
+            "fcb4b4068657a22a7edc77f25b5bc5ce627271b664df479140a5c189283ab2ba",
+            "06d4653ef7c397835f3e808fb0ed382e612df774a2aea5c47c52785876f41736",
+            "0ccf91d19b4da1c8179d34942fc72603c8ba176c72f0b60ac156ad48d4d7d98f",
         ],
     ),
     (
         1_000_000,
         [
             "7267845516803c790acdc3f4e15cfdaa3fd7799f6fef01ee7637cda3ad19bd63",
-            "1eaef8dd7909f4e8dd8d4a7db3c9f8c9bddca62285001314ba83530e94a3ee84",
-            "3dc5ea7f0b2ea396d45c2191b571a1e49c4cae7db6ded2a2e98cc6cc75e10455",
+            "cb168c3f06d2f40f5a2dd8ee6c84b55d00385926c0506f68e5ba83ce135c80aa",
+            "66619a51a5b147070dd27f6cd07d074680ddac8da9edaa99cdbf587afdecc51f",
             "a5740194bcb312b3c094f6a951c1f7ac67397d313197625460f428b2ebd8bbac",
-            "b179916facbd103b31392271fb8af0bacf54ddd6b7c87d2175c478b9446bcd10",
-            "88888a096fa97607edc44431893dd53c03fac0fe5a99c231526b5ff5731ccc64",
-            "b30a472b4dde92683eca808d211ad2fe8459efb478ecffcd1f6f7d652ed27147",
+            "70211617a5e87931e94f47d918ce2b5ad6a8f4e4b72d8c90aced45a96f312814",
+            "a2d17a9d250d8255cfabbc6a1c46c9aeef7b77edbd332627348b7bc4c1296005",
+            "22cdabd6059c19fb08f1f754dfeb4b1e64117236a6a9ab2d456dec748e54bbe6",
         ],
     ),
     (
         10_000_000,
         [
             "f2834478e2e9cc92416d24e493de33ae3b0a4b46202da1abe1dc7a40836437c6",
-            "fd4a1d1d05d7a8cc0c2e250fa2e6f387e585be9a79b136008354296e152016f5",
-            "c9593065a7854bc5a8423b0f9c0e7b3906a0a37b0e0ef89f63e455be1ddd4b73",
+            "a59b34dcae4d4b4a39c2a80026589b4bd71f4e9d81ae8ace5b90825547c83f56",
+            "bc82ba5bfcf3a09be08dde4d27b47f96e94125924765684b0546e95db1ad6ec0",
             "6cda06a226386c614ddee3246776e1e0a9cc607ed5ef817cf61fa87451e31b71",
-            "988766ff988357938c819ed0d286dd42ac3bf2a2a5c8804a4119271376af129b",
-            "253b8caa45dcd3a3c6cc9b76528ebf2a2d08c29787831d4eb740969e714e4ffa",
-            "e4b9642a2cede9b6fcab38e8a3163ce688a7078936ce5c20792588e32aa9e478",
+            "c0a082ce05a3a03a7c9963ae26b5ccecf7e506fd18602e2630f4a30a394e1360",
+            "307bf39719a62fc7ffb616a268ea301d257dbf1f07bf678c8bcd22ba5325d3a1",
+            "4f4b2948e3e5ce32972e8f8d581457c0b96566278a39dedcb65b243315a0ccbd",
         ],
     ),
 ];
@@ -317,7 +317,7 @@ pub const RANK_SUM_SCRIPT: &str =
 
 /// The digest of what the rank-sum test prints at [`RANK_SUM_ROWS`] rows.
 pub const RANK_SUM_EXPECTED: &str =
-    "6ec874f3e762843f9e03579b5479587ef17d056961f6d1835cc362557946f977";
+    "5eb5e40fd4fe3739f3abe14861747d2260ea838eea449f0efd979b79a6d2066f";
 
 /// The rank-sum test: the script above run in a project whose `data/bench.csv` is the
 /// generated file, giving what the run printed and reported.

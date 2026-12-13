@@ -45,7 +45,7 @@ fn the_section_runs_whole_on_the_shipped_survey() {
     assert!(!stderr.contains("error["), "{stderr}");
     assert!(!stderr.contains("W0213"), "{stderr}");
     assert!(
-        stdout.contains("reliability · Cronbach's alpha · 6 items"),
+        stdout.contains("reliability: Cronbach's alpha, 6 items"),
         "{stdout}"
     );
     assert!(stdout.contains("N = 986 rows with every item"), "{stdout}");

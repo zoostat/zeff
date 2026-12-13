@@ -78,7 +78,7 @@ fn levels_and_codes_agree_with_r_in_the_c_locale() {
     // it, as it is asserted. The codes are those `category` gave the rows, read with `to`.
     record("levels", "unicode_labels").agreed("the levels of city, in code-point order", 1);
     let mut at = city_levels.len();
-    assert_eq!(out[at], "Column<Int> · 4 values");
+    assert_eq!(out[at], "Column<Int>: 4 values");
     at += 1;
     assert_eq!(
         &out[at..at + 4],
@@ -95,7 +95,7 @@ fn levels_and_codes_agree_with_r_in_the_c_locale() {
     );
     record("levels", "wages_large").agreed("the levels of region, in code-point order", 1);
     at += region_levels.len();
-    assert_eq!(out[at], "Column<Int> · 1,200 values");
+    assert_eq!(out[at], "Column<Int>: 1,200 values");
     at += 1;
     assert_eq!(
         &out[at..at + 20],
@@ -196,7 +196,7 @@ fn base_puts_the_chosen_level_first_and_leaves_the_rest_in_their_order() {
     assert_eq!(stderr, "");
     assert_eq!(
         stdout,
-        "a\nb\nc\nc\na\nb\nColumn<Int> · 4 values\n3\n2\n1\n2\na\nb\nc\n"
+        "a\nb\nc\nc\na\nb\nColumn<Int>: 4 values\n3\n2\n1\n2\na\nb\nc\n"
     );
     let stored = zeff_validation::check("base", zeff_validation::STORED, "the texts b, a, c, a");
     stored.agreed(
@@ -246,7 +246,7 @@ proptest! {
         let n = expected.len();
         prop_assert_eq!(&out[..n], &expected[..]);
         let mut at = n;
-        let header = if texts.len() == 1 { "Column<Bool> · 1 value".to_string() } else { format!("Column<Bool> · {} values", texts.len()) };
+        let header = if texts.len() == 1 { "Column<Bool>: 1 value".to_string() } else { format!("Column<Bool>: {} values", texts.len()) };
         prop_assert_eq!(&out[at], &header);
         at += 1;
         for row in &out[at..at + texts.len()] {

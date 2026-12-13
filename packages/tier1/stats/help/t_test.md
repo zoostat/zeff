@@ -109,7 +109,7 @@ wilcoxon_test, anova, proportion_test, reg
 // Two groups by Welch's test, the default: the log wages of men and women.
 > let wages = dataset(wages).add(lwage = log(wage))
 > wages.t_test(lwage, group: female)
-t_test · Welch two-sample · lwage by female
+t_test: Welch two-sample, lwage by female
   H0: the population means of lwage are equal in male and female        μ(male) − μ(female) = 0
   H1: the population means of lwage differ between male and female      μ(male) − μ(female) ≠ 0
 
@@ -125,7 +125,7 @@ note: 211 rows with NA in lwage dropped (line 2)
 
 // One mean against a value, one-sided: is the mean log wage above 3?
 > wages.t_test(lwage, mu: 3, alternative: greater)
-t_test · one-sample · lwage
+t_test: one-sample, lwage
   H0: the population mean of lwage equals 3               μ = 3
   H1: the population mean of lwage is greater than 3      μ > 3
 
@@ -141,7 +141,7 @@ note: 211 rows with NA in lwage dropped (line 3)
 >     after = [1.9, 0.8, 1.1, 0.1, -0.1, 4.4, 5.5, 1.6, 4.6, 3.4],
 > )
 > sleep.t_test(before, after, paired: true)
-t_test · paired · before and after
+t_test: paired, before and after
   H0: the population mean of the paired differences before − after is 0          μ_d = 0
   H1: the population mean of the paired differences before − after is not 0      μ_d ≠ 0
 
@@ -152,7 +152,7 @@ decision at α = 0.05: reject H0 (p = 0.003)
 
 // The pooled test, with Cohen's d for the effect and a 90% interval; the decision is then at α = 0.1.
 > wages.t_test(lwage, group: female, equal_var: true, effect: d, level: 0.9)
-t_test · pooled two-sample · lwage by female
+t_test: pooled two-sample, lwage by female
   H0: the population means of lwage are equal in male and female        μ(male) − μ(female) = 0
   H1: the population means of lwage differ between male and female      μ(male) − μ(female) ≠ 0
 
@@ -176,7 +176,7 @@ note: 211 rows with NA in lwage dropped (line 9)
 >     alternative: two_sided,
 >     level: 0.95,
 > )
-t_test · Welch two-sample · lwage by female
+t_test: Welch two-sample, lwage by female
   H0: the population means of lwage are equal in male and female        μ(male) − μ(female) = 0
   H1: the population means of lwage differ between male and female      μ(male) − μ(female) ≠ 0
 
@@ -197,7 +197,7 @@ note: 211 rows with NA in lwage dropped (line 10)
 >     count = [3, 8, 14, 9, 4, 6, 11, 12, 5, 2],
 > )
 > scores.t_test(score, group: arm, weights: count, weight_type: frequency)
-t_test · Welch two-sample · score by arm
+t_test: Welch two-sample, score by arm
   H0: the population means of score are equal in a and b        μ(a) − μ(b) = 0
   H1: the population means of score differ between a and b      μ(a) − μ(b) ≠ 0
 

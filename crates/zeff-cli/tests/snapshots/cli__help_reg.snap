@@ -199,7 +199,7 @@ EXAMPLES
     // A wage regression with a square of experience.
     > let wages = dataset(wages)
     > wages.reg(log(wage) ~ educ + exper + exper^2 + female)
-    reg · log(wage) ~ educ + exper + exper^2 + female
+    reg: log(wage) ~ educ + exper + exper^2 + female
     N = 18,179 (233 rows dropped for NA in model variables)
     standard errors: classical
 
@@ -210,11 +210,11 @@ EXAMPLES
       exper^2        -0.0007      0.0001    -13.09    <0.001   [-0.0008, -0.0006]
       female         -0.1319      0.0064    -20.63    <0.001   [-0.1445, -0.1194]
 
-    R² 0.210 · adjusted R² 0.210
+    R² 0.210, adjusted R² 0.210
 
     // The same with robust standard errors: the estimates stay, the errors change.
     > wages.reg(log(wage) ~ educ + exper + exper^2 + female, se: robust)
-    reg · log(wage) ~ educ + exper + exper^2 + female
+    reg: log(wage) ~ educ + exper + exper^2 + female
     N = 18,179 (233 rows dropped for NA in model variables)
     standard errors: robust (HC1)
 
@@ -225,11 +225,11 @@ EXAMPLES
       exper^2        -0.0007      0.0000    -13.37    <0.001   [-0.0008, -0.0006]
       female         -0.1319      0.0064    -20.63    <0.001   [-0.1445, -0.1194]
 
-    R² 0.210 · adjusted R² 0.210
+    R² 0.210, adjusted R² 0.210
 
     // Errors clustered by worker, since each worker has several rows.
     > wages.reg(log(wage) ~ educ + female, cluster: worker)
-    reg · log(wage) ~ educ + female
+    reg: log(wage) ~ educ + female
     N = 18,201 (211 rows dropped for NA in model variables)
     standard errors: clustered by worker (3,911 clusters, CR1)
 
@@ -238,13 +238,13 @@ EXAMPLES
       educ            0.0545      0.0027     20.17    <0.001   [0.0492, 0.0598]
       female         -0.1402      0.0132    -10.58    <0.001   [-0.1661, -0.1142]
 
-    R² 0.098 · adjusted R² 0.098
+    R² 0.098, adjusted R² 0.098
     note: 30 of the 3,911 clusters hold one observation (line 4)
 
     // Fixed effects of the firm absorbed, with errors clustered by firm.
     > let m = wages.reg(log(wage) ~ educ + exper + exper^2 + female, fe: firm, cluster: firm)
     > m
-    reg · log(wage) ~ educ + exper + exper^2 + female · fe: firm
+    reg: log(wage) ~ educ + exper + exper^2 + female, fe: firm
     N = 18,179 (233 rows dropped for NA in model variables; no singletons)
     fixed effects: firm (397)
     standard errors: clustered by firm (397 clusters, CR1)
@@ -255,7 +255,7 @@ EXAMPLES
       exper^2    -0.0007      0.0001     -8.79    <0.001   [-0.0009, -0.0005]
       female     -0.1294      0.0133     -9.70    <0.001   [-0.1556, -0.1032]
 
-    R² within 0.211 · R² overall 0.288
+    R² within 0.211, R² overall 0.288
 
     // One coefficient and its standard error, as numbers.
     > m.coef(educ)
@@ -265,7 +265,7 @@ EXAMPLES
 
     // Sampling weights, and intervals at the 90% level.
     > wages.reg(log(wage) ~ educ + exper, weights: hours, weight_type: sampling, level: 0.9)
-    reg · log(wage) ~ educ + exper
+    reg: log(wage) ~ educ + exper
     N = 18,145 (267 rows dropped for NA in model variables)
     weights: hours (sampling)
     standard errors: robust (HC1)
@@ -275,4 +275,4 @@ EXAMPLES
       educ            0.0759      0.0014     54.26    <0.001   [0.0736, 0.0782]
       exper           0.0221      0.0005     47.14    <0.001   [0.0213, 0.0228]
 
-    R² 0.183 · adjusted R² 0.183
+    R² 0.183, adjusted R² 0.183

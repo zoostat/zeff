@@ -19,7 +19,7 @@ table: each variable's type, with an example of its values.
 ## Example
 > let wages = dataset(wages)
 > wages.summary([wage, educ, hours])
-summary · wages
+summary: wages
 
   variable        N   missing     mean       sd     min       max
   wage       18,201       211   27.370   14.027   3.530   152.390

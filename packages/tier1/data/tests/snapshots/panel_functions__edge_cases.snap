@@ -2,7 +2,7 @@
 source: packages/tier1/data/tests/panel_functions.rs
 expression: "format!(\"{stdout}---\\n{stderr}\")"
 ---
-frame · 6 rows × 11 variables · panel firm × year
+frame: 6 rows × 11 variables, panel firm × year
 
       firm   year   revenue   tag   prev   next    two   three   change   filled   ptag
   1      2   2021      12.5   a       11     NA     NA      NA      1.5     12.5   c
@@ -11,35 +11,35 @@ frame · 6 rows × 11 variables · panel firm × year
   4      1   2021        NA   d        8     NA     NA      NA       NA        8   b
   5      3   2020         7   e       NA     NA     NA      NA       NA        7   NA
   6      2   2023        15   f       NA     NA   12.5      11       NA       15   NA
-frame · 4 rows × 6 variables · panel firm × day
+frame: 4 rows × 6 variables, panel firm × day
 
       firm   day          v   prev   next   change
   1   a      2026-01-01   1     NA      2       NA
   2   a      2026-01-02   2      1     NA        1
   3   a      2026-01-04   3     NA     NA       NA
   4   b      2026-01-01   4     NA     NA       NA
-frame · 4 rows × 3 variables
+frame: 4 rows × 3 variables
 
       g    v    f
   1   1   NA   NA
   2   1    3    3
   3   2   NA    3
   4   2   NA    3
-frame · 4 rows × 3 variables
+frame: 4 rows × 3 variables
 
       g    v   f
   1   1    5   5
   2   1   NA   5
   3   2    7   7
   4   2   NA   7
-frame · 4 rows × 3 variables
+frame: 4 rows × 3 variables
 
       g    v    f
   1   1    5    5
   2   2   NA   NA
   3   1   NA    5
   4   2    9    9
-frame · 6 rows × 5 variables · panel firm × year
+frame: 6 rows × 5 variables, panel firm × year
 
       firm   year   revenue   tag   prev
   1      2   2021      12.5   a       11
@@ -48,7 +48,7 @@ frame · 6 rows × 5 variables · panel firm × year
   4      1   2021        NA   d        8
   5      3   2020         7   e       NA
   6      2   2023        15   f       NA
-frame · 6 rows × 6 variables · panel firm × year
+frame: 6 rows × 6 variables, panel firm × year
 
       firm   year   revenue   tag   prev   change
   1      3   2020         7   e       NA       NA
@@ -57,19 +57,19 @@ frame · 6 rows × 6 variables · panel firm × year
   4      2   2021      12.5   a       11      1.5
   5      2   2023        15   f       NA       NA
   6      1   2021        NA   d        8       NA
-frame · 3 rows × 5 variables · panel firm × year
+frame: 3 rows × 5 variables, panel firm × year
 
       firm   year   revenue   tag   prev
   1      2   2021      12.5   a       11
   2      2   2020        11   c       NA
   3      2   2023        15   f       NA
-frame · 3 rows × 5 variables · panel u × t
+frame: 3 rows × 5 variables, panel u × t
 
       u   t    n    d   d2
   1   1   1   10   NA   NA
   2   1   2   25   15   NA
   3   1   3   20   -5   10
-frame · 6 rows × 8 variables · panel firm × year
+frame: 6 rows × 8 variables, panel firm × year
 
       firm   year   revenue   tag   next   zero   both   ptag
   1      2   2021      12.5   a     12.5   12.5   12.5   c
@@ -78,14 +78,14 @@ frame · 6 rows × 8 variables · panel firm × year
   4      1   2021        NA   d       NA      0      8   b
   5      3   2020         7   e        7      7      7   NA
   6      2   2023        15   f       15     15     15   NA
-frame · 4 rows × 3 variables
+frame: 4 rows × 3 variables
 
       g    v    b
   1   1   NA    3
   2   1    3    3
   3   2   NA   NA
   4   2   NA   NA
-frame · 5 rows × 4 variables
+frame: 5 rows × 4 variables
 
       g    v    f    b
   1   1   NA   NA    5
@@ -93,23 +93,23 @@ frame · 5 rows × 4 variables
   3   2   NA   NA   NA
   4   2   NA   NA   NA
   5   3    7    7    7
-frame · 4 rows × 3 variables
+frame: 4 rows × 3 variables
 
       g    v    b
   1   1    5    5
   2   2   NA    9
   3   1   NA   NA
   4   2    9    9
-frame · 3 rows × 8 variables
+frame: 3 rows × 8 variables
 
       day          s    t       df           db           sf   tb      sv
   1   NA           a    true    NA           2026-01-02   a    true    a
   2   2026-01-02   NA   NA      2026-01-02   2026-01-02   a    false   none
   3   NA           NA   false   2026-01-02   NA           a    false   none
-frame · 0 rows × 2 variables
+frame: 0 rows × 2 variables
 
      v   f
-frame · 4 rows × 1 variable
+frame: 4 rows × 1 variable
 
       v
   1   2

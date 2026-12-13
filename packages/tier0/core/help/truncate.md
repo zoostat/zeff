@@ -44,7 +44,7 @@ floor, ceil, round
 // Row by row on the shipped wages: the tens of each wage.
 > let w = dataset(wages).where(worker == 19).select([worker, year, wage, hours, exper])
 > w.add(tens = truncate(wage / 10))
-frame · 5 rows × 6 variables · panel worker × year
+frame: 5 rows × 6 variables, panel worker × year
 
       worker   year    wage   hours   exper   tens
   1       19   2012   12.64    29.2       0      1

@@ -2,7 +2,7 @@
 source: packages/tier1/plot/tests/printing.rs
 expression: text
 ---
-plot · g · year against month
+plot: g, year against month
 
   axis   title   scale      limits         breaks
   x      month   linear     0.35 to 3.65   0.5, 1, 1.5, 2, 2.5, 3, 3.5
@@ -13,7 +13,7 @@ plot · g · year against month
 
   layer   mark   data   marks   settings
       1   tile   g          5   alpha 1
-plot · g · year against month
+plot: g, year against month
 
   axis   title   scale      limits         breaks
   x      month   linear     0.35 to 3.65   0.5, 1, 1.5, 2, 2.5, 3, 3.5
@@ -24,7 +24,7 @@ plot · g · year against month
 
   layer   mark   data   marks   settings
       1   tile   g          6   alpha 0.8
-plot · g · year against month
+plot: g, year against month
 
   axis   title   scale      limits         breaks
   x      month   linear     0.35 to 3.65   0.5, 1, 1.5, 2, 2.5, 3, 3.5
@@ -32,7 +32,7 @@ plot · g · year against month
 
   layer   mark   data   marks   settings
       1   tile   g          6   fill steelblue, alpha 1
-plot · g · year against month
+plot: g, year against month
 
   axis   title   scale      limits         breaks
   x      month   linear     0.35 to 3.65   0.5, 1, 1.5, 2, 2.5, 3, 3.5
@@ -44,7 +44,7 @@ plot · g · year against month
 
   layer   mark   data   marks   settings
       1   tile   g          6   alpha 1
-plot · g · sales against month
+plot: g, sales against month
 
   axis   title   scale    limits         breaks
   x      month   linear   0.35 to 3.65   0.5, 1, 1.5, 2, 2.5, 3, 3.5
@@ -52,7 +52,7 @@ plot · g · sales against month
 
   layer   mark   data   marks   settings
       1   tile   g          5   alpha 1
-plot · m · industry against year
+plot: m, industry against year
 
   axis   title           scale      limits
   x      Calendar year   linear     2008.9 to 2022.1

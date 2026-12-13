@@ -116,7 +116,7 @@ area, lines, plot
 >     .lines()
 warning[W0201]: 211 rows with NA in wage were skipped (line 2)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 2)
-plot · t · mean against year
+plot: t, mean against year
 
   axis   title           scale    limits               breaks
   x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
@@ -131,7 +131,7 @@ plot · t · mean against year
 >     .plot(x: year, y: mean)
 >     .ribbon(low: mean - se, high: mean + se, fill: "steelblue", alpha: 0.5)
 >     .points()
-plot · t · mean against year
+plot: t, mean against year
 
   axis   title           scale    limits               breaks
   x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
@@ -153,7 +153,7 @@ plot · t · mean against year
 >     .lines()
 warning[W0201]: 211 rows with NA in wage were skipped (line 11)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 11)
-plot · tu · mean against year
+plot: tu, mean against year
 
   axis   title           scale    limits               breaks
   x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
@@ -172,7 +172,7 @@ plot · tu · mean against year
 >     .plot(x: year, y: mean)
 >     .ribbon(low: mean - 1.96 * se, high: mean + 1.96 * se, group: union)
 >     .lines(group: union)
-plot · tu · mean against year
+plot: tu, mean against year
 
   axis   title           scale    limits               breaks
   x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
@@ -188,7 +188,7 @@ plot · tu · mean against year
 >     .plot(x: year, y: mean)
 >     .lines()
 >     .ribbon(data: members, x: year, low: mean - se, high: mean + se)
-plot · t · mean against year
+plot: t, mean against year
 
   axis   title           scale    limits               breaks
   x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020

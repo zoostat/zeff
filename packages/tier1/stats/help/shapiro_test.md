@@ -70,7 +70,7 @@ ks_test, qq_plot, t_test
 // Fourteen values: could they come from a normal population?
 > let g = frame(s = [2.9, 3.0, 2.5, 2.6, 3.2, 3.8, 2.7, 4.0, 2.4, 2.8, 3.4, 3.7, 2.2, 2.0])
 > g.shapiro_test(s)
-shapiro_test · s
+shapiro_test: s
   H0: s was drawn from a normally distributed population
   H1: s was not drawn from a normally distributed population
 
@@ -82,7 +82,7 @@ p-value from Royston's (1995) normal approximation of W
 // The log wages of one year: 531 values, which the test does not tell from a normal sample.
 > let wages = dataset(wages).where(year == 2010).add(lwage = log(wage))
 > wages.shapiro_test(lwage)
-shapiro_test · lwage
+shapiro_test: lwage
   H0: lwage was drawn from a normally distributed population
   H1: lwage was not drawn from a normally distributed population
 

@@ -21,7 +21,7 @@ placing matters. The figure is a plot like any other: `export` writes it to a fi
 >     age -> productivity
 > }
 > study.plot(exposure: training, outcome: productivity)
-plot · causal graph · 3 nodes, 3 edges
+plot: causal graph, 3 nodes, 3 edges
 
   node           kind       part
   age            observed

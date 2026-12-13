@@ -2,7 +2,7 @@
 source: packages/tier1/stats/tests/test_result.rs
 expression: text
 ---
-t_test · Welch two-sample · lwage by female
+t_test: Welch two-sample, lwage by female
   H0: the population means of lwage are equal in male and female        μ(male) − μ(female) = 0
   H1: the population means of lwage differ between male and female      μ(male) − μ(female) ≠ 0
 

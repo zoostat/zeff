@@ -73,7 +73,7 @@ anova, wilcoxon_test, p_adjust
 >     site = [1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3],
 > )
 > g.kruskal_test(s, group: site)
-kruskal_test · s by site
+kruskal_test: s by site
   H0: the distribution of s is the same in every group of site
   H1: values of s in at least one group of site tend to be larger or smaller than in another
 
@@ -88,7 +88,7 @@ chi-squared approximation over 3 groups, no ties
 
 // On the shipped wages: the wage across the twelve industries in one year.
 > dataset(wages).where(year == 2019).kruskal_test(wage, group: industry)
-kruskal_test · wage by industry
+kruskal_test: wage by industry
   H0: the distribution of wage is the same in every group of industry
   H1: values of wage in at least one group of industry tend to be larger or smaller than in another
 
@@ -118,7 +118,7 @@ note: 26 rows with NA in wage dropped (line 6)
 >     count = [3, 8, 14, 9, 4, 6, 11, 12, 5, 2],
 > )
 > scores.kruskal_test(score, group: arm, weights: count, weight_type: frequency)
-kruskal_test · score by arm
+kruskal_test: score by arm
   H0: the distribution of score is the same in every group of arm
   H1: values of score in at least one group of arm tend to be larger or smaller than in another
 

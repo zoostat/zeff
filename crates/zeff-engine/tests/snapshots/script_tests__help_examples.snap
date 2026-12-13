@@ -7,13 +7,13 @@ expression: text
 0.0768816
 0.00235105
 14
-failed · Z0604 at line 14: columns `industry`, `size`, `founded` exist in both frames and are not a key
+failed: Z0604 at line 14, columns `industry`, `size`, `founded` exist in both frames and are not a key
 8921
 12815
 0.975002
 1.95996
 4.90671e-198
-Column<Float> · 5 values
+Column<Float>: 5 values
 104.306
 78.2179
 133.723

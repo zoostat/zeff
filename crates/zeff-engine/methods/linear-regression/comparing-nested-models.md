@@ -21,7 +21,7 @@ fit both on the rows the larger one uses.
 > let small = wages.reg(log(wage) ~ educ + exper)
 > let large = wages.reg(log(wage) ~ educ + exper + female + union)
 > large.compare(small)
-compare · large against small
+compare: large against small
 
   model        N       RSS      R²
   large   18,179   3371.39   0.210

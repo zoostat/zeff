@@ -90,7 +90,7 @@ coalesce, drop_missing, n_missing, lag, panel
 // A value in the place of every `NA`.
 > let d = frame(x = [1, NA, 3])
 > d.add(y = fill_missing(x, 0))
-frame · 3 rows × 2 variables
+frame: 3 rows × 2 variables
 
        x   y
   1    1   1
@@ -103,7 +103,7 @@ frame · 3 rows × 2 variables
 
 // The types join: whole numbers filled with 0.5 become Floats.
 > d.add(y = fill_missing(x, 0.5))
-frame · 3 rows × 2 variables
+frame: 3 rows × 2 variables
 
        x     y
   1    1     1
@@ -118,7 +118,7 @@ frame · 3 rows × 2 variables
 > )
 >     .panel(unit: firm, time: year)
 > p.add(carried = fill_missing(price, method: forward))
-frame · 5 rows × 4 variables · panel firm × year
+frame: 5 rows × 4 variables, panel firm × year
 
       firm   year   price   carried
   1      1   2020      NA        NA
@@ -129,7 +129,7 @@ frame · 5 rows × 4 variables · panel firm × year
 
 // Backward takes the next price present instead.
 > p.add(next = fill_missing(price, method: backward))
-frame · 5 rows × 4 variables · panel firm × year
+frame: 5 rows × 4 variables, panel firm × year
 
       firm   year   price   next
   1      1   2020      NA     10
@@ -140,7 +140,7 @@ frame · 5 rows × 4 variables · panel firm × year
 
 // Without a panel, `by:` keeps the filling inside each group: the first row of group 2 has nothing above it in its group and stays `NA`.
 > frame(g = [1, 1, 1, 2, 2], v = [5, NA, NA, NA, 7]).add(f = fill_missing(v, method: forward), by: g)
-frame · 5 rows × 3 variables
+frame: 5 rows × 3 variables
 
       g    v    f
   1   1    5    5
@@ -151,7 +151,7 @@ frame · 5 rows × 3 variables
 
 // Carried down first, then 0 where there was nothing to carry.
 > p.add(carried = fill_missing(fill_missing(price, method: forward), 0))
-frame · 5 rows × 4 variables · panel firm × year
+frame: 5 rows × 4 variables, panel firm × year
 
       firm   year   price   carried
   1      1   2020      NA         0

@@ -49,7 +49,7 @@ dataset, datasets, wages, reg
 ## Examples
 > let staff = dataset(staff)
 > staff.describe()
-staff · 2,400 rows × 9 variables
+staff: 2,400 rows × 9 variables
 
   variable       type        non-missing   missing   example
   employee       Int               2,400         0   1
@@ -62,20 +62,20 @@ staff · 2,400 rows × 9 variables
   tenure         Float             2,400         0   5.5
   productivity   Float             2,400         0   61.9
 > staff.head(3)
-frame · 3 rows × 9 variables
+frame: 3 rows × 9 variables
 
       employee   site   region   age   offer   distance   training   tenure   productivity
   1          1      9   South     37   yes          9.5   yes           5.5           61.9
   2          2      7   South     51   no          14.5   no            4.3           46.3
   3          3      1   North     22   no           9.8   yes           2.6           57.8
 > staff.aggregate(by: offer, n = n(), took_course = mean(training))
-frame · 2 rows × 3 variables
+frame: 2 rows × 3 variables
 
       offer      n   took_course
   1   no      1221      0.256347
   2   yes     1179      0.742154
 > staff.reg(productivity ~ training, fe: site)
-reg · productivity ~ training · fe: site
+reg: productivity ~ training, fe: site
 N = 2,400 (no singletons)
 fixed effects: site (12)
 standard errors: classical
@@ -83,4 +83,4 @@ standard errors: classical
   term       estimate   std.error   t value   p value   95% CI
   training     5.9265      0.2069     28.64    <0.001   [5.5207, 6.3323]
 
-R² within 0.256 · R² overall 0.407
+R² within 0.256, R² overall 0.407

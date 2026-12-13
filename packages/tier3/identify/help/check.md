@@ -107,7 +107,7 @@ adjustment_sets, dag, implied_independencies, reg, ivreg, glm
 > let staff = dataset(staff)
 > let m = staff.reg(productivity ~ training + tenure + age + region)
 > m.check(g, exposure: training)
-check · m · the effect of training on productivity
+check: m, the effect of training on productivity
 the regressors are not a sufficient adjustment set for the effect of training on productivity
 
   regressor   in the graph
@@ -122,7 +122,7 @@ warning[W0511]: no sufficient adjustment set exists: ability is latent and confo
 
 // The same graph asked about tenure: training is held fixed, and that is enough.
 > staff.reg(productivity ~ tenure + training).check(g, exposure: tenure)
-check · the effect of tenure on productivity
+check: the effect of tenure on productivity
 the regressors are a sufficient adjustment set for the effect of tenure on productivity
 
   regressor   in the graph
@@ -135,7 +135,7 @@ the regressors are a sufficient adjustment set for the effect of tenure on produ
 >     age -> productivity
 > }
 > staff.reg(productivity ~ training).check(simple, exposure: training)
-check · the effect of training on productivity
+check: the effect of training on productivity
 the regressors are not a sufficient adjustment set for the effect of training on productivity
 
   regressor   in the graph
@@ -150,7 +150,7 @@ warning[W0511]: the regressors leave the back-door path training ← age → pro
 >     region -> [tenure, productivity]
 > }
 > staff.reg(productivity ~ training + tenure).check(m_graph, exposure: training)
-check · the effect of training on productivity
+check: the effect of training on productivity
 the regressors are not a sufficient adjustment set for the effect of training on productivity
 
   regressor   in the graph

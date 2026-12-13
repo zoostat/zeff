@@ -18,7 +18,7 @@ many, on the line under its title or in a note.
 ## Example
 > let wages = dataset(wages)
 > wages.aggregate(no_wage = n_missing(wage), no_hours = n_missing(hours), by: year).head(3)
-frame · 3 rows × 3 variables
+frame: 3 rows × 3 variables
 
       year   no_wage   no_hours
   1   2010         6          1

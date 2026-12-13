@@ -58,7 +58,7 @@ fn ids(json: &Json) -> Vec<i64> {
 fn take_column<'a>(lines: &mut impl Iterator<Item = &'a str>) -> Vec<i64> {
     let header = lines.next().expect("a column header");
     let n: usize = header
-        .strip_prefix("Column<Int> · ")
+        .strip_prefix("Column<Int>: ")
         .and_then(|h| h.split(' ').next())
         .and_then(|n| n.parse().ok())
         .unwrap_or_else(|| panic!("not a column header: {header}"));
@@ -257,9 +257,9 @@ fn head_and_tail_take_counts_from_zero_to_everything() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "frame · 2 rows × 4 variables\n\n      id   wage   hours   name\n  1    1   23.4      40   Ann\n  2    2     19      35   Bob\n\
-         frame · 2 rows × 4 variables\n\n      id   wage   hours   name\n  1    2     19      35   Bob\n  2    3   31.2      NA   Cy\n\
-         0\n3\nColumn<Int> · 1 value\n3\n3\n"
+        "frame: 2 rows × 4 variables\n\n      id   wage   hours   name\n  1    1   23.4      40   Ann\n  2    2     19      35   Bob\n\
+         frame: 2 rows × 4 variables\n\n      id   wage   hours   name\n  1    2     19      35   Bob\n  2    3   31.2      NA   Cy\n\
+         0\n3\nColumn<Int>: 1 value\n3\n3\n"
     );
     let head = zeff_validation::check("head", REFERENCE, "edge cases");
     head.edge("head(0)", "a frame of no rows");
@@ -291,7 +291,7 @@ fn where_keeps_true_rows_drops_na_rows_with_a_note_and_carries_metadata() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "kept · 1 row × 4 variables\n\n      id   wage   hours   name\n  1    1   23.4      40   Ann\n1\n0\n1\n1\n1\nColumn<Int> · 1 value\n1\n"
+        "kept: 1 row × 4 variables\n\n      id   wage   hours   name\n  1    1   23.4      40   Ann\n1\n0\n1\n1\n1\nColumn<Int>: 1 value\n1\n"
     );
     zeff_validation::check("where", REFERENCE, "edge cases").edge(
         "a condition no row meets (wage > 100)",
@@ -304,7 +304,7 @@ fn where_keeps_true_rows_drops_na_rows_with_a_note_and_carries_metadata() {
     );
     assert_eq!(code, 0, "{stderr}");
     assert!(
-        stdout.starts_with("frame · 2 rows × 5 variables\n"),
+        stdout.starts_with("frame: 2 rows × 5 variables\n"),
         "{stdout}"
     );
     assert!(
@@ -388,7 +388,7 @@ fn select_drop_and_rename_choose_and_name_variables() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "hours\nid\nwage\nwage\nhours\nid\nwage\nid\nwage\nname\nwage\nname\n1\nworker\npay\nhours\nname\n24.5333\nframe · 1 row × 1 variable\n\n      hours\n  1      40\n"
+        "hours\nid\nwage\nwage\nhours\nid\nwage\nid\nwage\nname\nwage\nname\n1\nworker\npay\nhours\nname\n24.5333\nframe: 1 row × 1 variable\n\n      hours\n  1      40\n"
     );
     let mut all = String::new();
     for script in [
@@ -418,7 +418,7 @@ fn the_edge_case_datasets() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "0\n0\ny\n0\n3\nframe · 1 row × 3 variables\n\n       x     y   flag\n  1   42   3.5   true\n1\n"
+        "0\n0\ny\n0\n3\nframe: 1 row × 3 variables\n\n       x     y   flag\n  1   42   3.5   true\n1\n"
     );
     let on = |function: &str, dataset: &str| zeff_validation::check(function, REFERENCE, dataset);
     on("where", "empty").edge("a frame of no rows", "a frame of no rows");

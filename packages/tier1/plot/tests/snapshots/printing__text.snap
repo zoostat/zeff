@@ -2,7 +2,7 @@
 source: packages/tier1/plot/tests/printing.rs
 expression: text
 ---
-plot · c · life against income
+plot: c, life against income
 
   axis   title    scale    limits           breaks
   x      income   linear   10.35 to 46.65   20, 30, 40
@@ -11,7 +11,7 @@ plot · c · life against income
   layer   mark     data   marks   settings
       1   points   c          4   size 4.5, alpha 1
       2   text     c          3   label name, size 8, nudge 0, 7
-plot · c · life against income
+plot: c, life against income
 
   axis   title    scale    limits           breaks
   x      income   linear   10.35 to 46.65   20, 30, 40
@@ -23,7 +23,7 @@ plot · c · life against income
 
   layer   mark   data   marks   settings
       1   text   c          3   label name, size 10
-plot · c · life against income
+plot: c, life against income
 
   axis   title    scale    limits           breaks
   x      income   linear   10.35 to 46.65   20, 30, 40
@@ -31,7 +31,7 @@ plot · c · life against income
 
   layer   mark   data   marks   settings
       1   text   c          4   color firebrick, label life, size 8, nudge -4, 0.5
-plot · c · life against rich
+plot: c, life against rich
 
   axis   title   scale      limits           breaks
   x      rich    category   0.4 to 2.6       no, yes
@@ -40,7 +40,7 @@ plot · c · life against rich
   layer   mark     data   marks   settings
       1   points   c          4   size 4.5, alpha 1
       2   text     c          3   label name, size 8
-plot · c · life against income
+plot: c, life against income
 
   axis   title    scale    limits           breaks
   x      income   linear   10.35 to 46.65   20, 30, 40
@@ -52,7 +52,7 @@ plot · c · life against income
   layer   mark     data            marks   settings
       1   points   c                   4   size 4.5, alpha 1
       2   text     its own frame       2   color by rich, label name, size 8
-plot · m · wage against industry
+plot: m, wage against industry
 
   axis   title      scale      limits
   x      Industry   category   0.4 to 12.6

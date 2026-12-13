@@ -20,11 +20,11 @@ test. `bins:` sets the number of groups.
 > let staff = dataset(staff)
 > let g = staff.glm(training ~ offer + age + distance, family: binomial)
 > g.calibration()
-calibration · g · Hosmer–Lemeshow
+calibration: g, Hosmer–Lemeshow
   H0: in every group of fitted probability, `training` is 1 as often in the population as the model says
   H1: in some group, `training` is 1 more or less often in the population than the model says
 
-glm · training ~ offer + age + distance · binomial, logit
+glm: training ~ offer + age + distance, binomial, logit
 N = 2,400: 1,188 with `training` 1 and 1,212 with 0
 
   group   fitted probability     N   training 1   expected   training 0   expected

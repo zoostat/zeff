@@ -80,17 +80,17 @@ fn is_missing_and_coalesce_on_columns() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "Column<Bool> · 3 values\nfalse\nfalse\ntrue\n\
-         Column<Bool> · 3 values\nfalse\nfalse\nfalse\n\
-         Column<Int> · 3 values\n40\n35\n0\n\
-         Column<Float> · 3 values\n40\n35\n31.2\n\
-         Column<Float> · 3 values\n40\n35\n0.5\n\
-         Column<Bool> · 3 values\ntrue\ntrue\ntrue\n\
-         Column<Float> · 3 values\nNA\nNA\nNA\n\
-         Column<Str> · 3 values\nnone\nnone\nnone\n\
-         Column<Float> · 3 values\n7\n7\n7\n\
-         Column<Bool> · 0 values\n[]\n\
-         Column<Float> · 0 values\n[]\n"
+        "Column<Bool>: 3 values\nfalse\nfalse\ntrue\n\
+         Column<Bool>: 3 values\nfalse\nfalse\nfalse\n\
+         Column<Int>: 3 values\n40\n35\n0\n\
+         Column<Float>: 3 values\n40\n35\n31.2\n\
+         Column<Float>: 3 values\n40\n35\n0.5\n\
+         Column<Bool>: 3 values\ntrue\ntrue\ntrue\n\
+         Column<Float>: 3 values\nNA\nNA\nNA\n\
+         Column<Str>: 3 values\nnone\nnone\nnone\n\
+         Column<Float>: 3 values\n7\n7\n7\n\
+         Column<Bool>: 0 values\n[]\n\
+         Column<Float>: 0 values\n[]\n"
     );
     stored("is_missing", "wages").agreed("hours, which has one NA, and wage, which has none", 2);
     stored("is_missing", "all_na").agreed("a variable of NA only: true in every row", 1);
@@ -266,7 +266,7 @@ fn print_writes_its_values_on_a_line_and_whole_values_as_they_show() {
     assert_eq!((code, stderr.as_str()), (0, ""));
     assert_eq!(
         stdout,
-        "frame · 2 rows × 1 variable\n\n      x\n  1   1\n  2   2\na: 1\nb: two\n1\n2\n1 => one\n"
+        "frame: 2 rows × 1 variable\n\n      x\n  1   1\n  2   2\na: 1\nb: two\n1\n2\n1 => one\n"
     );
     stored("print", "a frame, a record, a list and a mapping").agreed(
         "each value as it shows by itself, over as many lines as it takes",

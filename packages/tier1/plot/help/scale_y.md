@@ -134,7 +134,7 @@ scale_x, plot, points, where, date, format
 >     .plot(x: educ, y: wage)
 >     .points(alpha: 0.3)
 >     .scale_y(log)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits               breaks
   x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
@@ -149,7 +149,7 @@ note: 26 rows with NA in wage dropped (line 2)
 >     .plot(x: educ, y: wage)
 >     .points(alpha: 0.3)
 >     .scale_y(type: sqrt)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits               breaks
   x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
@@ -164,7 +164,7 @@ note: 26 rows with NA in wage dropped (line 6)
 >     .plot(x: educ, y: wage)
 >     .points(alpha: 0.3)
 >     .scale_y(limits: [0, 60])
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits        breaks
   x      Years of schooling   linear   7.4 to 20.6   8, 10, 12, 14, 16, 18, 20
@@ -180,7 +180,7 @@ note: 71 marks beyond the limits of the `y` axis are cut off at the edge of the 
 >     .plot(x: educ, y: wage)
 >     .points(alpha: 0.3)
 >     .scale_y(log, breaks: [5, 10, 20, 50, 100], labels: ["5", "10", "20", "50", "100 an hour"])
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits               breaks
   x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
@@ -195,7 +195,7 @@ note: 26 rows with NA in wage dropped (line 14)
 >     .plot(x: industry, y: wage)
 >     .boxplot()
 >     .scale_y(type: linear, limits: [0, NA])
-plot · w · wage against industry
+plot: w, wage against industry
 
   axis   title         scale      limits
   x      Industry      category   0.4 to 12.6
@@ -216,7 +216,7 @@ note: 26 rows with NA in wage dropped (line 18)
 >     .plot(x: level, y: day)
 >     .points()
 >     .scale_y(date, labels: "%d %B")
-plot · visits · day against level
+plot: visits, day against level
 
   axis   title   scale    limits                     breaks
   x      level   linear   2.85 to 6.15               3, 3.5, 4, 4.5, 5, 5.5, 6

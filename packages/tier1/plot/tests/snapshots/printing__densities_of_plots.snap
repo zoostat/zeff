@@ -2,7 +2,7 @@
 source: packages/tier1/plot/tests/printing.rs
 expression: text
 ---
-plot · d · score
+plot: d, score
 
   axis   title     scale    limits                   breaks
   x      score     linear   -1.84731 to 11.8473      0, 2, 4, 6, 8, 10
@@ -10,7 +10,7 @@ plot · d · score
 
   layer   mark      data   marks   settings
       1   density   d        512   gaussian kernel, Silverman's bandwidth, width 1, 1 line
-plot · d · score
+plot: d, score
 
   axis   title     scale    limits                   breaks
   x      score     linear   -1.84731 to 11.8473      0, 2, 4, 6, 8, 10
@@ -18,7 +18,7 @@ plot · d · score
 
   layer   mark      data   marks   settings
       1   density   d        512   epanechnikov kernel, Silverman's bandwidth, width 1, 1 line
-plot · d · score
+plot: d, score
 
   axis   title     scale    limits                   breaks
   x      score     linear   -6 to 16                 -5, 0, 5, 10, 15
@@ -26,7 +26,7 @@ plot · d · score
 
   layer   mark      data   marks   settings
       1   density   d        512   gaussian kernel, bandwidth 2, width 1, 1 line
-plot · d · score
+plot: d, score
 
   axis   title     scale    limits                   breaks
   x      score     linear   -0.623657 to 10.6237     0, 2, 4, 6, 8, 10
@@ -34,7 +34,7 @@ plot · d · score
 
   layer   mark      data   marks   settings
       1   density   d        512   gaussian kernel, Silverman's bandwidth times 0.5, width 1, 1 line
-plot · d · score
+plot: d, score
 
   axis   title     scale    limits                    breaks
   x      score     linear   -9.3 to 19.3              -5, 0, 5, 10, 15
@@ -42,7 +42,7 @@ plot · d · score
 
   layer   mark      data   marks   settings
       1   density   d        512   cosine kernel, bandwidth 2 times 1.5, width 1, 1 line
-plot · d · score
+plot: d, score
 
   axis   title     scale    limits                   breaks
   x      score     linear   -2.53981 to 11.0794      -2, 0, 2, 4, 6, 8, 10
@@ -53,7 +53,7 @@ plot · d · score
 
   layer   mark      data   marks   settings
       1   density   d      1,024   gaussian kernel, Silverman's bandwidth, width 1, 2 lines
-plot · d · score
+plot: d, score
 
   axis   title     scale    limits                  breaks
   x      score     linear   -1.84731 to 11.8473     0, 2, 4, 6, 8, 10
@@ -62,7 +62,7 @@ plot · d · score
   layer   mark        data   marks   settings
       1   histogram   d          5   5 bins of 1.6 from 1
       2   density     d        512   gaussian kernel, Silverman's bandwidth, width 1, 1 line
-plot · d · score
+plot: d, score
 
   axis   title     scale    limits                   breaks
   x      score     linear   -2.53981 to 11.0794      -2, 0, 2, 4, 6, 8, 10

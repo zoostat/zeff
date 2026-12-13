@@ -45,7 +45,7 @@ dataset, datasets, sleep, firms, merge
 ## Examples
 > let wages = dataset(wages)
 > wages.describe()
-wages · 18,412 rows × 11 variables · panel worker × year
+wages: 18,412 rows × 11 variables, panel worker × year
 
   variable   type        non-missing   missing   example
   worker     Int              18,412         0   1
@@ -60,7 +60,7 @@ wages · 18,412 rows × 11 variables · panel worker × year
   industry   Category         18,412         0   Retail (12 levels)
   firm       Int              18,412         0   99
 > wages.summary([wage, educ, exper], by: female)
-summary · by female
+summary: by female
 
   female   variable       N   missing     mean       sd     min       max
   male     wage       9,375       116   29.189   14.787   4.740   152.390
@@ -71,7 +71,7 @@ summary · by female
   female   exper      8,913         8   14.866    7.564   0.000    36.000
 warning[W0201]: 211 rows with NA in wage and 22 with NA in exper were skipped (line 3)
 > wages.head(3)
-frame · 3 rows × 11 variables · panel worker × year
+frame: 3 rows × 11 variables, panel worker × year
 
       worker   year    wage   educ   exper   age   hours   union   female   industry   firm
   1        1   2015   18.08     17       9    32    45.1   no      male     Retail       99

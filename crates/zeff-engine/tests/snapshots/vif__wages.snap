@@ -2,14 +2,14 @@
 source: crates/zeff-engine/tests/vif.rs
 expression: out
 ---
-vif · m1
+vif: m1
 
   term         vif
   educ       1.118
   exper     14.101
   exper^2   14.008
   female     1.001
-vif · m2
+vif: m2
 
   term                               vif
   educ                             1.005
@@ -24,7 +24,7 @@ vif · m2
   industry=Education               3.780
   industry=Health                  4.371
   industry=Public administration   3.383
-vif · log(wage) ~ educ + exper - 1
+vif: log(wage) ~ educ + exper - 1
 
   term      vif
   educ    3.688

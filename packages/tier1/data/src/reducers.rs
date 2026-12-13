@@ -607,7 +607,7 @@ fn statistic_method(
             columns.push((name.to_string(), Align::Right));
             Ok(Value::Table(Table {
                 behind: None,
-                title: format!("{name} · {var} by {}", keys.join(", ")),
+                title: format!("{name}: {var} by {}", keys.join(", ")),
                 columns,
                 rows: rows_out,
                 more: Vec::new(),
@@ -701,7 +701,7 @@ fn extreme_of_times(
             columns.push((name.to_string(), Align::Right));
             Ok(Value::Table(Table {
                 behind: None,
-                title: format!("{name} · {var} by {}", keys.join(", ")),
+                title: format!("{name}: {var} by {}", keys.join(", ")),
                 columns,
                 rows: rows_out,
                 more: Vec::new(),
@@ -859,7 +859,7 @@ pub fn quantile(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                     }
                 }
             }
-            let title = first.title.replace("quantile ·", "quantiles ·");
+            let title = first.title.replacen("quantile:", "quantiles:", 1);
             Ok(Value::Table(Table {
                 behind: None,
                 title,
@@ -1137,8 +1137,8 @@ pub fn summary(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         columns.push((heading.to_string(), Align::Right));
     }
     let title = match &grouped {
-        Some((keys, _)) => format!("summary · by {}", keys.join(", ")),
-        None => format!("summary · {}", frame.name.as_deref().unwrap_or("frame")),
+        Some((keys, _)) => format!("summary: by {}", keys.join(", ")),
+        None => format!("summary: {}", frame.name.as_deref().unwrap_or("frame")),
     };
     Ok(Value::Table(Table {
         behind: None,

@@ -18,7 +18,7 @@ in fact equal. The table has a column of degrees of freedom, since each pair has
 ## Example
 > let staff = dataset(staff)
 > staff.anova(productivity, group: region).posthoc(method: games_howell)
-posthoc · Games–Howell · productivity by region
+posthoc: Games–Howell, productivity by region
 each row tests H0: the two population means are equal, against H1: they differ
 
   comparison      difference   std.error   t value        df   p value   95% CI

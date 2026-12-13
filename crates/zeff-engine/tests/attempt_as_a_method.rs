@@ -26,7 +26,7 @@ fn the_method_form_gives_the_value_when_the_receiver_succeeds() {
     // A frame comes back a frame, and a method follows it.
     let (code, stdout, stderr) = go("frame(x = [1, 2, 3]).attempt().head(1)\n");
     assert_eq!((code, stderr.as_str()), (0, ""), "{stdout}");
-    assert!(stdout.contains("frame · 1 row × 1 variable"), "{stdout}");
+    assert!(stdout.contains("frame: 1 row × 1 variable"), "{stdout}");
 }
 
 #[test]
@@ -37,7 +37,7 @@ fn the_method_form_keeps_the_failure_of_its_receiver() {
     ));
     assert_eq!(code, 0, "{stderr}");
     assert!(
-        stdout.contains("failed · Z0803 at line 2: glm: `x` perfectly predicts `y` (separation)"),
+        stdout.contains("failed: Z0803 at line 2, glm: `x` perfectly predicts `y` (separation)"),
         "{stdout}"
     );
     assert!(stdout.contains("true\nthe script went on\n"), "{stdout}");

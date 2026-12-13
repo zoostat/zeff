@@ -109,7 +109,7 @@ warning[W0203]: "2026-02-30" could not be converted to Date and became NA (line 
 // Row by row on the shipped wages, in the method form: wages as text and experience as Floats; the missing wage stays missing.
 > let w = dataset(wages).where(worker == 19).select([worker, year, wage, hours, exper])
 > w.add(wage_text = wage.to(Str), years = exper.to(Float))
-frame · 5 rows × 7 variables · panel worker × year
+frame: 5 rows × 7 variables, panel worker × year
 
       worker   year    wage   hours   exper   wage_text   years
   1       19   2012   12.64    29.2       0   12.64           0

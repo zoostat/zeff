@@ -50,7 +50,7 @@ let f = productivity ~ age + training
 staff.ivreg(f, instruments: training ~ age + offer)
 
 ---
-ivreg · productivity ~ age + training
+ivreg: productivity ~ age + training
 N = 2,400
 standard errors: classical
 
@@ -59,7 +59,8 @@ standard errors: classical
   age            -0.0007      0.0110     -0.06     0.949   [-0.0222, 0.0208]
   training        4.3185      0.4955      8.72    <0.001   [3.3468, 5.2902]
 
-instrumented: training · instruments: offer
+instrumented: training
+instruments: offer
 Cragg–Donald F 754.29
 note: `age` is already in the formula, so it is an included instrument and not an excluded one (line 3)
 
@@ -84,7 +85,7 @@ let staff = dataset(staff)
 staff.ivreg(productivity ~ training, instruments: training ~ offer..distance)
 
 ---
-ivreg · productivity ~ training
+ivreg: productivity ~ training
 N = 2,400
 standard errors: classical
 
@@ -92,7 +93,8 @@ standard errors: classical
   (intercept)    51.0781      0.2718    187.92    <0.001   [50.5451, 51.6111]
   training        4.2622      0.4918      8.67    <0.001   [3.2978, 5.2266]
 
-instrumented: training · instruments: offer, distance
+instrumented: training
+instruments: offer, distance
 Cragg–Donald F 382.02
 
 ## a range of instruments that holds the instrumented regressor

@@ -386,15 +386,15 @@ fn floats_dates_bools_and_labels_tabulate_by_their_printed_values() {
         "let f = frame(x = [1.5, 2.5, 1.5, NA], d = [to(\"2026-01-02\", Date), to(\"2026-01-01\", Date), to(\"2026-01-02\", Date), NA], b = [true, false, true, true])\nf.tabulate(x)\nf.tabulate([d, b])\nlet w = dataset(wages).where(worker <= 3)\nw.tabulate(female)\n",
     );
     assert_eq!(code, 0, "{stderr}");
-    let x = Printed::of(stdout.split("tabulate · f · d").next().unwrap());
+    let x = Printed::of(stdout.split("tabulate: f, d").next().unwrap());
     assert_eq!(x.cells("1.5"), vec!["2", "50.0"]);
     assert_eq!(x.cells("NA"), vec!["1", "25.0"]);
-    let two = Printed::of(stdout.split("tabulate · f · d × b").nth(1).unwrap());
+    let two = Printed::of(stdout.split("tabulate: f, d × b").nth(1).unwrap());
     assert_eq!(two.heading(), vec!["d", "false", "true", "Total"]);
     assert_eq!(two.cells("2026-01-01"), vec!["1", "0", "1"]);
     assert_eq!(two.cells("NA"), vec!["0", "1", "1"]);
     // The wages' `female` prints its labels, as the frame does.
-    let female = Printed::of(stdout.split("tabulate · w · female").nth(1).unwrap());
+    let female = Printed::of(stdout.split("tabulate: w, female").nth(1).unwrap());
     assert_eq!(female.heading(), vec!["female", "N", "%"]);
     assert_eq!(female.cells("male"), vec!["7", "53.8"]);
     assert_eq!(female.cells("female"), vec!["6", "46.2"]);
@@ -467,7 +467,7 @@ proptest! {
             text(&a), text(&b)
         ));
         prop_assert_eq!(code, 0, "{}", stderr);
-        let mut parts = stdout.split("tabulate · f · a × b");
+        let mut parts = stdout.split("tabulate: f, a × b");
         let one = Printed::of(parts.next().unwrap());
         let two = Printed::of(parts.next().unwrap());
         // One way: every level present once, in order, the counts summing to the rows and the

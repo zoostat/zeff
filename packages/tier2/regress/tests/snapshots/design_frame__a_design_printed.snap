@@ -2,7 +2,7 @@
 source: packages/tier2/regress/tests/design_frame.rs
 expression: "format!(\"{}---\\n{}\", outcome.output.stdout, outcome.output.stderr)"
 ---
-dm · 5 rows × 3 variables
+dm: 5 rows × 3 variables
 
       (intercept)    x   arm=b
   1             1    1       0

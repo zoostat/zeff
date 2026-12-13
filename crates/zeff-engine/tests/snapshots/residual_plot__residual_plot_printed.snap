@@ -2,7 +2,7 @@
 source: crates/zeff-engine/tests/residual_plot.rs
 expression: outcome.output.stdout
 ---
-plot · y against x
+plot: y against x
 
   axis   title   scale    limits                breaks
   x              linear   -3.12881 to 4.02148   -2, 0, 2, 4
@@ -14,7 +14,7 @@ plot · y against x
       3   lines    its own frame       4   width 1, 2 lines
 
 panels: 3 by panel: residuals against fitted, normal Q–Q, scale–location; each with its own `x` and `y` axes
-plot · residual against fitted
+plot: residual against fitted
 
   axis   title           scale    limits                breaks
   x      fitted values   linear   2.66441 to 3.74561    2.8, 3, 3.2, 3.4, 3.6
@@ -23,7 +23,7 @@ plot · residual against fitted
   layer   mark     data        marks   settings
       1   points   the frame     198   size 4.5, alpha 1
       2   hline    the frame       1   at 0, width 0.5, style dashed
-plot · root against fitted
+plot: root against fitted
 
   axis   title                       scale    limits                 breaks
   x      fitted values               linear   2.66441 to 3.74561     2.8, 3, 3.2, 3.4, 3.6
@@ -33,7 +33,7 @@ plot · root against fitted
       1   points   the frame     198   size 4.5, alpha 1
 
 title: Spread along the fit
-plot · residual against fitted
+plot: residual against fitted
 
   axis   title                                scale    limits                  breaks
   x      mean fitted probability of the bin   linear   0.154534 to 0.477756    0.2, 0.25, 0.3, 0.35, 0.4, 0.45
@@ -43,7 +43,7 @@ plot · residual against fitted
       1   ribbon   the frame      14   low low, high high, alpha 0.3, 1 band
       2   hline    the frame       1   at 0, width 0.5, style dashed
       3   points   the frame      14   size 4.5, alpha 1
-plot · residual against fitted
+plot: residual against fitted
 
   axis   title                                scale    limits                  breaks
   x      mean fitted probability of the bin   linear   0.175082 to 0.445068    0.2, 0.25, 0.3, 0.35, 0.4
@@ -53,7 +53,7 @@ plot · residual against fitted
       1   ribbon   the frame       5   low low, high high, alpha 0.3, 1 band
       2   hline    the frame       1   at 0, width 0.5, style dashed
       3   points   the frame       5   size 4.5, alpha 1
-plot · residual
+plot: residual
 
   axis   title               scale    limits                breaks
   x      working residuals   linear   -1.43351 to 3.86989   -1, 0, 1, 2, 3
@@ -61,7 +61,7 @@ plot · residual
 
   layer   mark        data        marks   settings
       1   histogram   the frame       7   7 bins of 0.688753 from -1.19244
-plot · y against x
+plot: y against x
 
   axis   title   scale    limits                breaks
   x              linear   -3.08774 to 3.08774   -3, -2, -1, 0, 1, 2, 3

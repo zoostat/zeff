@@ -58,7 +58,7 @@ add, where, is_missing
 >     .update(size = 1, where: size == 0)
 >     .sort(size)
 >     .head(3)
-frame · 3 rows × 4 variables
+frame: 3 rows × 4 variables
 
       firm   industry        size   founded
   1    398   Construction       1   1965-11-27
@@ -67,7 +67,7 @@ frame · 3 rows × 4 variables
 
 // Every row, from the variable's own values.
 > firms.update(size = size * 2).head(3)
-frame · 3 rows × 4 variables
+frame: 3 rows × 4 variables
 
       firm   industry      size   founded
   1      1   Agriculture      6   1990-11-06

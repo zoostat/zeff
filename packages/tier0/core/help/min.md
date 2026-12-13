@@ -59,7 +59,7 @@ NA
 // Row by row on the shipped wages: hours capped at 38.
 > let w = dataset(wages).where(worker == 19).select([worker, year, wage, hours, exper])
 > w.add(capped = min(hours, 38))
-frame · 5 rows × 6 variables · panel worker × year
+frame: 5 rows × 6 variables, panel worker × year
 
       worker   year    wage   hours   exper   capped
   1       19   2012   12.64    29.2       0     29.2

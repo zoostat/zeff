@@ -512,11 +512,11 @@ fn the_wages_print_both_forms() {
     );
     assert_eq!(exit, 0, "{stderr}");
     assert!(
-        stdout.contains("ks_test · lwage · normal distribution · mean: 3, sd: 0.5"),
+        stdout.contains("ks_test: lwage, normal distribution: mean = 3, sd = 0.5"),
         "{stdout}"
     );
     assert!(
-        stdout.contains("ks_test · lwage · normal family, parameters estimated"),
+        stdout.contains("ks_test: lwage, normal family, parameters estimated"),
         "{stdout}"
     );
     assert!(stdout.contains("D = 0."), "{stdout}");

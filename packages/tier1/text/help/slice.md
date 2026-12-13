@@ -66,7 +66,7 @@ bc
 // Row by row: the letter each code begins with.
 > let people = frame(name = ["  Ann Lee", "bob STONE ", NA], code = ["A-12", "b-7", "C-103"])
 > people.add(letter = slice(code, start: 1, len: 1))
-frame · 3 rows × 3 variables
+frame: 3 rows × 3 variables
 
       name         code    letter
   1     Ann Lee    A-12    A

@@ -289,7 +289,7 @@ anova, p_adjust, t_test, dist.tukey, estimates, ci
 >     diet = ["a", "a", "a", "a", "a", "b", "b", "b", "b", "b", "c", "c", "c", "c"],
 > )
 > d.anova(gain, group: diet, equal_var: true).posthoc()
-posthoc · Tukey HSD · gain by diet
+posthoc: Tukey HSD, gain by diet
 each row tests H0: the two population means are equal, against H1: they differ
 
   comparison   difference   std.error   t value   p value   95% CI
@@ -302,7 +302,7 @@ pooled within-group variance on 11 degrees of freedom; N = 14
 
 // After Welch's F, each pair by Welch's t-test with Holm's adjustment; a step-wise method has no intervals.
 > d.anova(gain, group: diet).posthoc(method: holm)
-posthoc · Holm · gain by diet
+posthoc: Holm, gain by diet
 each row tests H0: the two population means are equal, against H1: they differ
 
   comparison   difference   std.error   t value    df   p value
@@ -315,7 +315,7 @@ Welch's t-test of each pair, the variances not assumed equal; N = 14
 
 // Tukey's method after Welch's F: a note says that it pools the variance all the same.
 > d.anova(gain, group: diet).posthoc()
-posthoc · Tukey HSD · gain by diet
+posthoc: Tukey HSD, gain by diet
 each row tests H0: the two population means are equal, against H1: they differ
 
   comparison   difference   std.error   t value   p value   95% CI
@@ -329,7 +329,7 @@ note: `tukey` pools the variances of the groups, which the `anova` did not assum
 
 // Games and Howell's method, on each pair's own variances.
 > d.anova(gain, group: diet).posthoc(method: games_howell)
-posthoc · Games–Howell · gain by diet
+posthoc: Games–Howell, gain by diet
 each row tests H0: the two population means are equal, against H1: they differ
 
   comparison   difference   std.error   t value    df   p value   95% CI
@@ -344,13 +344,13 @@ each pair on its two groups' own variances and Welch's degrees of freedom; N = 1
 > let b = d.anova(gain, group: diet, equal_var: true).posthoc(method: bonferroni)
 > b.estimates()
 > b.ci()
-frame · 3 rows × 9 variables
+frame: 3 rows × 9 variables
 
       term    estimate   std_error   statistic   df   df2       p_value    ci_lower    ci_upper
   1   a − b      -1.12    0.205736    -5.44387   11    NA   0.000608127    -1.70018   -0.539818
   2   a − c      -0.16    0.218216   -0.733219   11    NA             1   -0.775376    0.455376
   3   b − c       0.96    0.218216     4.39931   11    NA    0.00319324    0.344624     1.57538
-ci · 95%
+ci: 95%
 
   term     lower    upper
   a − b   -1.700   -0.540
@@ -373,7 +373,7 @@ ci · 95%
 > )
 > let m = f.anova(gain ~ category(dose) * category(diet) + age)
 > m.posthoc(term: dose)
-posthoc · Tukey HSD · dose · gain ~ category(dose) * category(diet) + age
+posthoc: Tukey HSD, dose, gain ~ category(dose) * category(diet) + age
 each row tests H0: the two marginal means of the population are equal, against H1: they differ
 
   comparison   difference   std.error   t value   p value   95% CI
@@ -388,7 +388,7 @@ note: `dose` is also part of `dose:diet`: its differences are averages over the 
 
 // Every pair of cells of the interaction, by Holm's method.
 > m.posthoc(term: "dose:diet", method: holm)
-posthoc · Holm · dose:diet · gain ~ category(dose) * category(diet) + age
+posthoc: Holm, dose:diet, gain ~ category(dose) * category(diet) + age
 each row tests H0: the two marginal means of the population are equal, against H1: they differ
 
   comparison      difference   std.error   t value   p value
@@ -414,7 +414,7 @@ residual variance of the model on 11 degrees of freedom; N = 18
 
 // A formula with one term of categories needs no `term:`.
 > f.anova(gain ~ category(dose) + age).posthoc(method: bonferroni)
-posthoc · Bonferroni · dose · gain ~ category(dose) + age
+posthoc: Bonferroni, dose, gain ~ category(dose) + age
 each row tests H0: the two marginal means of the population are equal, against H1: they differ
 
   comparison   difference   std.error   t value   p value   95% CI
@@ -440,7 +440,7 @@ residual variance of the model on 14 degrees of freedom; N = 18
 
 // Intervals at 99%.
 > d.anova(gain, group: diet, equal_var: true).posthoc(level: 0.99)
-posthoc · Tukey HSD · gain by diet
+posthoc: Tukey HSD, gain by diet
 each row tests H0: the two population means are equal, against H1: they differ
 
   comparison   difference   std.error   t value   p value   99% CI
@@ -456,7 +456,7 @@ pooled within-group variance on 11 degrees of freedom; N = 14
 >     .anova(gain, group: diet, equal_var: true)
 >     .posthoc(method: sidak, level: 0.9)
 >     .ci()
-ci · 90%
+ci: 90%
 
   term     lower    upper
   a − b   -1.616   -0.624
@@ -465,7 +465,7 @@ ci · 90%
 
 // Scheffé's method, the most cautious for pairs, with the default level written out.
 > d.anova(gain, group: diet, equal_var: true).posthoc(method: scheffe, level: 0.95)
-posthoc · Scheffé · gain by diet
+posthoc: Scheffé, gain by diet
 each row tests H0: the two population means are equal, against H1: they differ
 
   comparison   difference   std.error   t value   p value   95% CI

@@ -63,7 +63,7 @@ dist.t, dist.chi2, dist.beta
 // An F with 3 and 20 degrees of freedom.
 > let f = dist.f(df1: 3, df2: 20)
 > f
-f distribution · df1: 3, df2: 20
+f distribution: df1 = 3, df2 = 20
 
 // The critical value at five per cent.
 > f.quantile(0.95)

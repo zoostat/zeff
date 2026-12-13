@@ -15,21 +15,21 @@ type_of(t)
 let educ = 3
 m.test(educ == exper)
 wages.reg(log(wage) ~ educ + exper + female).test(educ == 0)
-test · m · educ == exper
+test: m, educ == exper
 F(1, 18,175) = 1748.67   p < 0.001
-test · m · educ + exper == 0.1, female == -0.1
+test: m, educ + exper == 0.1, female == -0.1
 F(2, 18,175) = 13.88   p < 0.001
-test · m · educ == exper, female == 0, educ + female == exper
+test: m, educ == exper, female == 0, educ + female == exper
 F(3, 18,175) = 720.43   p < 0.001
-test · m · `(intercept)` == 1
+test: m, `(intercept)` == 1
 F(1, 18,175) = 1661.13   p < 0.001
-test · m · educ == 0.1 ^ 2
+test: m, educ == 0.1 ^ 2
 F(1, 18,175) = 2339.24   p < 0.001
 0
 TestResult
-test · m · educ == exper
+test: m, educ == exper
 F(1, 18,175) = 1748.67   p < 0.001
-test · log(wage) ~ educ + exper + female · educ == 0
+test: log(wage) ~ educ + exper + female, educ == 0
 F(1, 18,175) = 3101.70   p < 0.001
 --- messages ---
 [exit 0]
@@ -44,14 +44,14 @@ c.p_values()
 c.summary()
 type_of(c)
 wages.reg(log(wage) ~ educ + exper + female).compare(m1)
-compare · m2 against m1
+compare: m2 against m1
 
   model        N       RSS      R²
   m2      18,179   3402.75   0.203
   m1      18,179   3482.91   0.184
 
 F(1, 18,175) = 428.19   p < 0.001
-compare · m1 against m2
+compare: m1 against m2
 
   model        N       RSS      R²
   m1      18,179   3482.91   0.184
@@ -59,7 +59,7 @@ compare · m1 against m2
 
 F(1, 18,175) = 428.19   p < 0.001
 4.86824e-94
-compare · m2 against m1
+compare: m2 against m1
 
   model        N       RSS      R²
   m2      18,179   3402.75   0.203
@@ -67,7 +67,7 @@ compare · m2 against m1
 
 F(1, 18,175) = 428.19   p < 0.001
 TestResult
-compare · log(wage) ~ educ + exper + female against m1
+compare: log(wage) ~ educ + exper + female against m1
 
   model                                    N       RSS      R²
   log(wage) ~ educ + exper + female   18,179   3402.75   0.203
@@ -87,26 +87,26 @@ let c = wages.reg(log(wage) ~ educ + exper + female, cluster: worker)
 c.test(educ == exper, female == 0)
 c.derive(ratio = educ / exper)
 c.compare(wages.reg(log(wage) ~ educ + exper, cluster: worker))
-test · r · educ == exper
+test: r, educ == exper
 F(1, 18,175) = 1768.92   p < 0.001
-compare · r against r1
+compare: r against r1
 
   model        N       RSS      R²
   r       18,179   3402.75   0.203
   r1      18,179   3482.91   0.184
 
 F(1, 18,175) = 428.39   p < 0.001
-derive · r
+derive: r
 
   term    estimate   std.error   t value   p value   95% CI
   ratio     3.4518      0.0775     44.57    <0.001   [3.3000, 3.6036]
-test · c · educ == exper, female == 0
+test: c, educ == exper, female == 0
 F(2, 3,910) = 306.77   p < 0.001
-derive · c
+derive: c
 
   term    estimate   std.error   t value   p value   95% CI
   ratio     3.4518      0.1473     23.44    <0.001   [3.1630, 3.7405]
-compare · c against log(wage) ~ educ + exper
+compare: c against log(wage) ~ educ + exper
 
   model                           N       RSS      R²
   c                          18,179   3402.75   0.203
@@ -125,12 +125,12 @@ m.derive(a = abs(female), b = -educ, c = educ ^ exper, d = (educ + exper) ^ 1.5,
 m.derive(s = educ / 0, l = log(female))
 m.derive(r = educ / exper).export("output/derive.tex")
 wages.reg(log(wage) ~ educ + exper + female).derive(r = educ / exper)
-derive · m
+derive: m
 
   term    estimate   std.error   t value   p value   95% CI
   ratio     3.4518      0.0775     44.55    <0.001   [3.2999, 3.6037]
   gain      0.3553      0.0074     48.02    <0.001   [0.3408, 0.3698]
-derive · m
+derive: m
 
   term   estimate   std.error   t value   p value   95% CI
   a        0.1329      0.0064     20.69    <0.001   [0.1203, 0.1455]
@@ -138,12 +138,12 @@ derive · m
   c        0.9448      0.0010    908.70    <0.001   [0.9428, 0.9469]
   d        0.0307      0.0007     41.62    <0.001   [0.0292, 0.0321]
   k        2.0000      0.0000       Inf    <0.001   [2.0000, 2.0000]
-derive · m
+derive: m
 
   term   estimate   std.error   t value   p value   95% CI
   s           Inf          NA        NA        NA   NA
   l            NA          NA        NA        NA   NA
-derive · log(wage) ~ educ + exper + female
+derive: log(wage) ~ educ + exper + female
 
   term   estimate   std.error   t value   p value   95% CI
   r        3.4518      0.0775     44.55    <0.001   [3.2999, 3.6037]
@@ -157,15 +157,15 @@ m.derive(r = educ / female)
 let f = dataset(wages).reg(log(wage) ~ educ + exper + female, weights: hours)
 f.test(educ == exper)
 f.derive(r = educ / exper)
-test · m · educ == 0
+test: m, educ == 0
 F(1, 18,198) = 1576.79   p < 0.001
-derive · m
+derive: m
 
   term   estimate   std.error   t value   p value   95% CI
   r       -0.3889      0.0213    -18.30    <0.001   [-0.4306, -0.3473]
-test · f · educ == exper
+test: f, educ == exper
 F(1, 18,141) = 1697.96   p < 0.001
-derive · f
+derive: f
 
   term   estimate   std.error   t value   p value   95% CI
   r        3.4806      0.0808     43.05    <0.001   [3.3221, 3.6390]

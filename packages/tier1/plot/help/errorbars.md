@@ -116,7 +116,7 @@ plot, points, bars, ribbon, boxplot, coord
 >     .errorbars(low: mean - 1.96 * se, high: mean + 1.96 * se)
 warning[W0201]: 26 rows with NA in wage were skipped (line 2)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 2)
-plot · s · mean against industry
+plot: s, mean against industry
 
   axis   title      scale      limits
   x      Industry   category   0.4 to 12.6
@@ -135,7 +135,7 @@ plot · s · mean against industry
 >     .plot(x: industry, y: mean)
 >     .points()
 >     .errorbars(low: mean - 1.96 * se, high: mean + 1.96 * se, width: 0)
-plot · s · mean against industry
+plot: s, mean against industry
 
   axis   title      scale      limits
   x      Industry   category   0.4 to 12.6
@@ -156,7 +156,7 @@ plot · s · mean against industry
 >     .errorbars(low: mean - 1.96 * se, high: mean + 1.96 * se)
 >     .coord(flip)
 >     .labels(caption: "Bars: 95% confidence intervals")
-plot · s · mean against industry
+plot: s, mean against industry
 
   axis   title      scale      limits
   x      Industry   category   0.4 to 12.6
@@ -185,7 +185,7 @@ coordinates: flipped, `x` up the side and `y` along the foot
 >     .errorbars(low: mean - 1.96 * se, high: mean + 1.96 * se, width: 0.2)
 warning[W0201]: 26 rows with NA in wage were skipped (line 17)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 17)
-plot · g · mean against female
+plot: g, mean against female
 
   axis   title   scale    limits               breaks
   x      Sex     linear   -0.545 to 1.545      male, female
@@ -204,7 +204,7 @@ plot · g · mean against female
 >     .plot(x: industry, y: mean)
 >     .points()
 >     .errorbars(data: unsure, low: mean - 1.96 * se, high: mean + 1.96 * se, width: 0.5)
-plot · s · mean against industry
+plot: s, mean against industry
 
   axis   title      scale      limits
   x      Industry   category   0.4 to 12.6

@@ -92,7 +92,7 @@ fn merged_levels_and_codes_agree_with_r() {
         let out = lines(&stdout);
         assert_eq!(&out[..levels.len()], &levels[..], "{case}: the levels");
         let mut at = levels.len();
-        assert_eq!(out[at], "Column<Int> · 20 values", "{case}");
+        assert_eq!(out[at], "Column<Int>: 20 values", "{case}");
         at += 1;
         assert_eq!(
             &out[at..at + 20],
@@ -122,13 +122,13 @@ fn values_recoded_agree_with_r() {
     let (code, stdout, stderr) = go(script);
     assert_eq!(code, 0, "{stderr}");
     let out = lines(&stdout);
-    assert_eq!(out[0], "Column<Int> · 20 values");
+    assert_eq!(out[0], "Column<Int>: 20 values");
     assert_eq!(
         &out[1..21],
         &strings(&recode["educ_20_to_19_12_to_10"]["first_20"])[..]
     );
     assert_eq!(
-        out[21], "Column<Int> · 20 values",
+        out[21], "Column<Int>: 20 values",
         "hours holds whole numbers and NA"
     );
     assert_eq!(
@@ -363,7 +363,7 @@ fn the_boundaries_say_their_code_and_their_reason() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "Column<Int> · 3 values\n0\n0\n0\nColumn<Float> · 1 value\n4\n0\n2\n"
+        "Column<Int>: 3 values\n0\n0\n0\nColumn<Float>: 1 value\n4\n0\n2\n"
     );
     let notes = without_format_notes(&stderr);
     assert!(
@@ -557,7 +557,7 @@ proptest! {
         prop_assert_eq!(code, 0, "{}", stderr);
         let out = lines(&stdout);
         let n = values.len();
-        let header = if n == 1 { "Column<Int> · 1 value".to_string() } else { format!("Column<Int> · {n} values") };
+        let header = if n == 1 { "Column<Int>: 1 value".to_string() } else { format!("Column<Int>: {n} values") };
         prop_assert_eq!(&out[0], &header);
         let moved: Vec<String> = values.iter().map(|v| v.map_or("NA".to_string(), |v| (v + 10 * shift).to_string())).collect();
         prop_assert_eq!(&out[1..1 + n], &moved[..]);

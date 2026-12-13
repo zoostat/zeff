@@ -308,7 +308,7 @@ points, export, describe, label
 // The mappings alone: the plot says what it would draw, and has no layer yet.
 > let w = dataset(wages)
 > w.plot(x: educ, y: wage)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -320,7 +320,7 @@ no layer yet: a mark such as `.points()` adds one
 > let p = w.plot(x: educ, y: wage).points(alpha: 0.3)
 > p
 note: 211 rows with NA in wage dropped (line 3)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -331,7 +331,7 @@ plot · w · wage against educ
 
 // One variable alone: only `x` is mapped.
 > w.plot(x: hours)
-plot · w · hours
+plot: w, hours
 
   axis   title          scale    limits          breaks
   x      Hours worked   linear   3.89 to 72.31   10, 20, 30, 40, 50, 60, 70
@@ -340,7 +340,7 @@ no layer yet: a mark such as `.points()` adds one
 
 // An expression in a mapping.
 > w.plot(x: educ, y: log(wage)).points()
-plot · w · log(wage) against educ
+plot: w, log(wage) against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -353,7 +353,7 @@ note: 211 rows with NA in log(wage) dropped (line 6)
 // A value of the script inside an expression.
 > let weekly = 40
 > w.plot(x: exper^2, y: wage * weekly)
-plot · w · wage * weekly against exper^2
+plot: w, wage * weekly against exper^2
 
   axis   title           scale    limits               breaks
   x      exper^2         linear   -64.8 to 1360.8      0, 200, 400, 600, 800, 1000, 1200
@@ -363,7 +363,7 @@ no layer yet: a mark such as `.points()` adds one
 
 // Colour by a 0/1 variable: a colour for each of its values.
 > w.plot(x: educ, y: wage, color: female).points(alpha: 0.3)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -378,7 +378,7 @@ note: 211 rows with NA in wage dropped (line 9)
 
 // Colour by a number: a continuous scale.
 > w.plot(x: educ, y: wage, color: hours).points()
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -393,7 +393,7 @@ note: 245 rows with NA in wage or hours dropped (line 10)
 
 // One colour for every mark, given as text.
 > w.plot(x: educ, y: wage, color: "steelblue").points()
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -408,7 +408,7 @@ note: 211 rows with NA in wage dropped (line 11)
 
 // Size by a variable.
 > w.plot(x: educ, y: wage, size: hours).points(alpha: 0.3)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -423,7 +423,7 @@ note: 245 rows with NA in wage or hours dropped (line 12)
 
 // Colour and shape by one variable, so that the groups are told apart without colour too.
 > w.plot(x: educ, y: wage, color: union, shape: union).points()
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -439,7 +439,7 @@ note: 211 rows with NA in wage dropped (line 13)
 
 // A size and a shape for every mark.
 > w.plot(x: educ, y: wage, size: 3, shape: "cross").points()
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -455,7 +455,7 @@ note: 211 rows with NA in wage dropped (line 14)
 
 // `group:` and `label:`, kept for the layers that use them.
 > w.plot(x: educ, y: wage, group: worker, label: firm)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -469,7 +469,7 @@ no layer yet: a mark such as `.points()` adds one
 
 // `fill:` colours the inside of bars.
 > w.plot(x: industry, fill: union).bars()
-plot · w · industry
+plot: w, industry
 
   axis   title      scale      limits
   x      Industry   category   0.4 to 12.6
@@ -488,7 +488,7 @@ plot · w · industry
 // Categories along the foot.
 > let sales = frame(shop = ["north", "south", "east", "north"], units = [12, 18, 15, 7])
 > sales.plot(x: shop, y: units).points()
-plot · sales · units against shop
+plot: sales, units against shop
 
   axis   title   scale      limits          breaks
   x      shop    category   0.4 to 3.6      east, north, south
@@ -504,7 +504,7 @@ plot · sales · units against shop
 >     .plot(x: day, y: level)
 >     .lines()
 >     .points()
-plot · visits · level against day
+plot: visits, level against day
 
   axis   title   scale    limits                     breaks
   x      day     date     2024-01-07 to 2024-06-27   2024-02, 2024-03, 2024-04, 2024-05, 2024-06
@@ -517,7 +517,7 @@ plot · visits · level against day
 // A function of a date in a mapping.
 > let f = dataset(firms)
 > f.plot(x: year(founded), y: size).points(alpha: 0.4)
-plot · f · size against year(founded)
+plot: f, size against year(founded)
 
   axis   title                       scale    limits               breaks
   x      year(founded)               linear   1947.05 to 2011.95   1950, 1960, 1970, 1980, 1990, 2000, 2010

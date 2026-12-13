@@ -7,7 +7,7 @@ m.summary()
 m.summary(standardized: true)
 m.summary(fit_measures: true)
 m.summary(standardized: true, fit_measures: true)
-reg · log(wage) ~ educ + exper + female
+reg: log(wage) ~ educ + exper + female
 N = 18,179 (233 rows dropped for NA in model variables)
 standard errors: classical
 
@@ -17,8 +17,8 @@ standard errors: classical
   exper           0.0220      0.0005     48.78    <0.001   [0.0211, 0.0229]
   female         -0.1329      0.0064    -20.69    <0.001   [-0.1455, -0.1203]
 
-R² 0.203 · adjusted R² 0.203
-reg · log(wage) ~ educ + exper + female
+R² 0.203, adjusted R² 0.203
+reg: log(wage) ~ educ + exper + female
 N = 18,179 (233 rows dropped for NA in model variables)
 standard errors: classical
 
@@ -28,8 +28,8 @@ standard errors: classical
   exper           0.0220    0.3417      0.0005     48.78    <0.001   [0.0211, 0.0229]
   female         -0.1329   -0.1371      0.0064    -20.69    <0.001   [-0.1455, -0.1203]
 
-R² 0.203 · adjusted R² 0.203
-reg · log(wage) ~ educ + exper + female
+R² 0.203, adjusted R² 0.203
+reg: log(wage) ~ educ + exper + female
 N = 18,179 (233 rows dropped for NA in model variables)
 standard errors: classical
 
@@ -39,9 +39,9 @@ standard errors: classical
   exper           0.0220      0.0005     48.78    <0.001   [0.0211, 0.0229]
   female         -0.1329      0.0064    -20.69    <0.001   [-0.1455, -0.1203]
 
-R² 0.203 · adjusted R² 0.203
-log-likelihood -10,563.8 · AIC 21,137.5 · BIC 21,176.5
-reg · log(wage) ~ educ + exper + female
+R² 0.203, adjusted R² 0.203
+log-likelihood -10,563.8, AIC 21,137.5, BIC 21,176.5
+reg: log(wage) ~ educ + exper + female
 N = 18,179 (233 rows dropped for NA in model variables)
 standard errors: classical
 
@@ -51,8 +51,8 @@ standard errors: classical
   exper           0.0220    0.3417      0.0005     48.78    <0.001   [0.0211, 0.0229]
   female         -0.1329   -0.1371      0.0064    -20.69    <0.001   [-0.1455, -0.1203]
 
-R² 0.203 · adjusted R² 0.203
-log-likelihood -10,563.8 · AIC 21,137.5 · BIC 21,176.5
+R² 0.203, adjusted R² 0.203
+log-likelihood -10,563.8, AIC 21,137.5, BIC 21,176.5
 --- messages ---
 [exit 0]
 
@@ -62,12 +62,12 @@ let m = wages.reg(log(wage) ~ educ + female)
 m.summary()
 type_of(m.summary())
 type_of(wages.summary([wage]))
-summary · wages
+summary: wages
 
   variable        N   missing     mean       sd     min       max
   wage       18,201       211   27.370   14.027   3.530   152.390
   educ       18,412         0   13.491    2.485   8.000    20.000
-reg · log(wage) ~ educ + female
+reg: log(wage) ~ educ + female
 N = 18,201 (211 rows dropped for NA in model variables)
 standard errors: classical
 
@@ -76,7 +76,7 @@ standard errors: classical
   educ            0.0545      0.0014     39.71    <0.001   [0.0518, 0.0572]
   female         -0.1402      0.0068    -20.52    <0.001   [-0.1535, -0.1268]
 
-R² 0.098 · adjusted R² 0.098
+R² 0.098, adjusted R² 0.098
 Table
 Table
 --- messages ---
@@ -88,14 +88,14 @@ warning[W0201]: 211 rows with NA in wage were skipped (line 6)
 m.estimates()
 m.estimates().where(p_value < 0.05)
 m.estimates().n_rows()
-frame · 4 rows × 9 variables
+frame: 4 rows × 9 variables
 
       term           estimate     std_error   statistic      df   df2       p_value    ci_lower    ci_upper
   1   (intercept)     1.89982     0.0220778     86.0514   18175    NA             0     1.85655      1.9431
   2   educ          0.0760082    0.00136477     55.6929   18175    NA             0   0.0733332   0.0786833
   3   exper           0.02202   0.000451384     48.7833   18175    NA             0   0.0211352   0.0229048
   4   female        -0.132924    0.00642367    -20.6929   18175    NA   4.86824e-94   -0.145515   -0.120333
-frame · 4 rows × 9 variables
+frame: 4 rows × 9 variables
 
       term           estimate     std_error   statistic      df   df2       p_value    ci_lower    ci_upper
   1   (intercept)     1.89982     0.0220778     86.0514   18175    NA             0     1.85655      1.9431
@@ -143,7 +143,7 @@ m.ci(educ)
 m.ci(educ, level: 0.9)
 m.ci(level: 0.999)
 m.ci().export("output/ci.tex")
-ci · 95%
+ci: 95%
 
   term            lower     upper
   (intercept)    1.8565    1.9431
@@ -154,7 +154,7 @@ ci · 95%
 0.0786833
 0.0737633
 0.0782532
-ci · 99.9%
+ci: 99.9%
 
   term            lower     upper
   (intercept)    1.8272    1.9725
@@ -185,7 +185,7 @@ female => 0.00682868
 NA
 NA
 NA
-reg · log(wage) ~ educ + twice + female
+reg: log(wage) ~ educ + twice + female
 N = 18,201 (211 rows dropped for NA in model variables)
 standard errors: classical
 
@@ -195,7 +195,7 @@ standard errors: classical
   twice         (omitted)
   female          -0.1402   -0.1445      0.0068    -20.52    <0.001   [-0.1535, -0.1268]
 
-R² 0.098 · adjusted R² 0.098
+R² 0.098, adjusted R² 0.098
 --- messages ---
 note: `twice` is collinear with the columns before it and was dropped (line 1)
 [exit 0]
@@ -213,7 +213,7 @@ female => 0.013248
 0.049214
 0.059813
 0.00140885
-reg · log(wage) ~ educ + female
+reg: log(wage) ~ educ + female
 N = 18,167 (245 rows dropped for NA in model variables)
 weights: hours (sampling)
 standard errors: robust (HC1)
@@ -223,8 +223,8 @@ standard errors: robust (HC1)
   educ            0.0545    0.2797      0.0014     38.70    <0.001   [0.0518, 0.0573]
   female         -0.1390   -0.1433      0.0070    -19.91    <0.001   [-0.1527, -0.1253]
 
-R² 0.098 · adjusted R² 0.098
-log-likelihood -11,903.0 · AIC 23,814.1 · BIC 23,845.3
+R² 0.098, adjusted R² 0.098
+log-likelihood -11,903.0, AIC 23,814.1, BIC 23,845.3
 --- messages ---
 note: 30 of the 3,911 clusters hold one observation (line 2)
 [exit 0]

@@ -62,7 +62,7 @@ correlation, variance, sd
 // The covariances of wage, schooling and hours in one year; the diagonal holds the variances.
 > let w = dataset(wages).where(year == 2019)
 > w.covariance([wage, educ, hours])
-covariance · w
+covariance: w
 
              wage     educ    hours
   wage    210.498   11.246    0.726
@@ -78,7 +78,7 @@ N per pair
 
 // On the rows complete in all three, with `missing: listwise`.
 > w.covariance([wage, educ, hours], missing: listwise)
-covariance · w
+covariance: w
 N = 1,489
 
              wage     educ    hours
@@ -89,7 +89,7 @@ N = 1,489
 // Two short variables, with the default named.
 > let f = frame(x = [1, 2, 3, 4, 5, 6, 7, 8], y = [2, 1, 4, 3, 7, 5, 8, 6])
 > f.covariance([x, y], missing: pairwise)
-covariance · f
+covariance: f
 N = 8
 
           x       y

@@ -94,7 +94,7 @@ chi2_test, proportion_test, tabulate
 // A small 2 × 2 table: the p-value, the odds ratio and its interval.
 > let t = frame(a = ["x", "x", "x", "x", "y", "y", "y", "y"], b = [1, 1, 1, 2, 1, 2, 2, 2])
 > t.fisher_test(a, b)
-fisher_test · exact · a × b
+fisher_test: exact, a × b
   H0: a and b are independent in the population      OR = 1
   H1: a and b are associated in the population       OR ≠ 1
 
@@ -112,7 +112,7 @@ exact p-value from the distribution of the first cell given the margins, 5 outco
 // One side on the shipped wages: are the odds greater than 1?
 > let wages = dataset(wages)
 > wages.fisher_test(union, female, alternative: greater)
-fisher_test · exact · union × female
+fisher_test: exact, union × female
   H0: union and female are independent in the population                                OR = 1
   H1: the odds of female = male are higher among union = no than among union = yes      OR > 1
 
@@ -133,7 +133,7 @@ exact p-value from the distribution of the first cell given the margins, 5,857 o
 >     c = [1, 1, 2, 2, 2, 2, 1, 1, 1, 2, 1, 2, 2, 2, 2, 2],
 > )
 > m.fisher_test(r, c)
-fisher_test · exact · r × c
+fisher_test: exact, r × c
   H0: r and c are independent in the population
   H1: r and c are associated in the population
 
@@ -155,7 +155,7 @@ exact p-value over the 25 tables with these margins
 >     count = [18, 7, 9, 16],
 > )
 > tab.fisher_test(treated, improved, alternative: two_sided, weights: count, weight_type: frequency)
-fisher_test · exact · treated × improved
+fisher_test: exact, treated × improved
   H0: treated and improved are independent in the population      OR = 1
   H1: treated and improved are associated in the population       OR ≠ 1
 

@@ -93,7 +93,7 @@ reg, residuals, fitted, influence, vif, predict
 > let w = dataset(wages)
 > let m = w.reg(log(wage) ~ educ + exper^2 + union)
 > m.design().head(4)
-frame · 4 rows × 4 variables
+frame: 4 rows × 4 variables
 
       (intercept)   educ   exper^2   union
   1             1     17        81       0
@@ -111,7 +111,7 @@ frame · 4 rows × 4 variables
 > let iv = dataset(staff)
 >     .ivreg(productivity ~ age + training, instruments: training ~ offer + distance)
 > iv.design().head(3)
-frame · 3 rows × 5 variables
+frame: 3 rows × 5 variables
 
       (intercept)   age   training   offer   distance
   1             1    37          1       1        9.5

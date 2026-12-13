@@ -8,8 +8,8 @@ m.margins([exper, female, educ], at: {exper: 10, educ: 12})
 m.margins([educ, female], at: {industry: "Mining"})
 m.margins([educ, exper, female, industry], type: mem)
 m.margins([exper, female], type: mem, at: {exper: 10.5, industry: "Finance"}) ===
-margins · m · average marginal effects
-reg · log(wage) ~ educ * female + exper + exper^2 + industry + industry:exper
+margins: m, average marginal effects
+reg: log(wage) ~ educ * female + exper + exper^2 + industry + industry:exper
 averaged over the 18,179 observations the fit used
 at: exper = 10, educ = 12
 standard errors: robust (HC1), by the delta method
@@ -21,8 +21,8 @@ standard errors: robust (HC1), by the delta method
 
 the slope of `exper` is taken through `exper`, `exper^2` and `industry:exper`
 the slope of `educ` is taken through `educ` and `educ:female`
-margins · m · average marginal effects
-reg · log(wage) ~ educ * female + exper + exper^2 + industry + industry:exper
+margins: m, average marginal effects
+reg: log(wage) ~ educ * female + exper + exper^2 + industry + industry:exper
 averaged over the 18,179 observations the fit used
 at: industry = Mining
 standard errors: robust (HC1), by the delta method
@@ -32,8 +32,8 @@ standard errors: robust (HC1), by the delta method
   female     female − male    -0.1328      0.0064    -20.86    <0.001   [-0.1453, -0.1204]
 
 the slope of `educ` is taken through `educ` and `educ:female`
-margins · m · marginal effects at the means
-reg · log(wage) ~ educ * female + exper + exper^2 + industry + industry:exper
+margins: m, marginal effects at the means
+reg: log(wage) ~ educ * female + exper + exper^2 + industry + industry:exper
 at the means over the 18,179 observations the fit used
 standard errors: robust (HC1), by the delta method
 
@@ -55,8 +55,8 @@ standard errors: robust (HC1), by the delta method
 
 the slope of `educ` is taken through `educ` and `educ:female`
 the slope of `exper` is taken through `exper`, `exper^2` and `industry:exper`
-margins · m · marginal effects at the means
-reg · log(wage) ~ educ * female + exper + exper^2 + industry + industry:exper
+margins: m, marginal effects at the means
+reg: log(wage) ~ educ * female + exper + exper^2 + industry + industry:exper
 at the means over the 18,179 observations the fit used
 at: exper = 10.5, industry = Finance
 standard errors: robust (HC1), by the delta method
@@ -79,41 +79,41 @@ let p = m.margins(at: {educ: 16})
 p.estimates()
 p.ci()
 p.p_values(prediction) ===
-margins · m · average adjusted prediction
-reg · log(wage) ~ educ * female + exper + exper^2 + industry + industry:exper
+margins: m, average adjusted prediction
+reg: log(wage) ~ educ * female + exper + exper^2 + industry + industry:exper
 averaged over the 18,179 observations the fit used
 standard errors: robust (HC1), by the delta method
 
   quantity     estimate   std.error   t value   p value   95% CI
   prediction     3.1923      0.0032   1010.37    <0.001   [3.1861, 3.1985]
-margins · m · average adjusted prediction
-reg · log(wage) ~ educ * female + exper + exper^2 + industry + industry:exper
+margins: m, average adjusted prediction
+reg: log(wage) ~ educ * female + exper + exper^2 + industry + industry:exper
 averaged over the 18,179 observations the fit used
 at: exper = 10, industry = Mining, female = 1
 standard errors: robust (HC1), by the delta method
 
   quantity     estimate   std.error   t value   p value   95% CI
   prediction     3.0278      0.0336     90.08    <0.001   [2.9619, 3.0937]
-margins · m · adjusted prediction at the means
-reg · log(wage) ~ educ * female + exper + exper^2 + industry + industry:exper
+margins: m, adjusted prediction at the means
+reg: log(wage) ~ educ * female + exper + exper^2 + industry + industry:exper
 at the means over the 18,179 observations the fit used
 standard errors: robust (HC1), by the delta method
 
   quantity     estimate   std.error   t value   p value   95% CI
   prediction     3.2304      0.0042    763.27    <0.001   [3.2221, 3.2387]
-margins · m · adjusted prediction at the means
-reg · log(wage) ~ educ * female + exper + exper^2 + industry + industry:exper
+margins: m, adjusted prediction at the means
+reg: log(wage) ~ educ * female + exper + exper^2 + industry + industry:exper
 at the means over the 18,179 observations the fit used
 at: educ = 16
 standard errors: robust (HC1), by the delta method
 
   quantity     estimate   std.error   t value   p value   95% CI
   prediction     3.4201      0.0053    641.26    <0.001   [3.4097, 3.4306]
-frame · 1 row × 9 variables
+frame: 1 row × 9 variables
 
       term         estimate   std_error   statistic      df   df2   p_value   ci_lower   ci_upper
   1   prediction    3.38206   0.0045735      739.49   18151    NA         0    3.37309    3.39102
-ci · 95%
+ci: 95%
 
   term          lower    upper
   prediction   3.3731   3.3910
@@ -133,8 +133,8 @@ let w = wages.add(long = hours > 40)
 w.reg(log(wage) ~ educ * long).margins(educ, at: {long: true})
 w.reg(log(wage) ~ educ * long).margins(educ, type: mem)
 wages.reg(log(wage) ~ category(educ) * female).margins(female, at: {educ: 12}) ===
-margins · h · average marginal effects
-reg · log(wage) ~ log(hours) + educ
+margins: h, average marginal effects
+reg: log(wage) ~ log(hours) + educ
 averaged over the 18,167 observations the fit used
 standard errors: classical, by the delta method
 
@@ -142,8 +142,8 @@ standard errors: classical, by the delta method
   hours      dy/dx        0.0015      0.0004      3.70    <0.001   [0.0007, 0.0023]
 
 the slope of `hours` is taken through `log(hours)`
-margins · h · marginal effects at the means
-reg · log(wage) ~ log(hours) + educ
+margins: h, marginal effects at the means
+reg: log(wage) ~ log(hours) + educ
 at the means over the 18,167 observations the fit used
 standard errors: classical, by the delta method
 
@@ -151,8 +151,8 @@ standard errors: classical, by the delta method
   hours      dy/dx        0.0015      0.0004      3.70    <0.001   [0.0007, 0.0022]
 
 the slope of `hours` is taken through `log(hours)`
-margins · h · average marginal effects
-reg · log(wage) ~ log(hours) + educ
+margins: h, average marginal effects
+reg: log(wage) ~ log(hours) + educ
 averaged over the 18,167 observations the fit used
 at: hours = 40
 standard errors: classical, by the delta method
@@ -161,7 +161,7 @@ standard errors: classical, by the delta method
   hours      dy/dx        0.0014      0.0004      3.70    <0.001   [0.0006, 0.0021]
 
 the slope of `hours` is taken through `log(hours)`
-margins · log(wage) ~ educ + hours + max(hours - 40, 0) · marginal effects at the means
+margins: log(wage) ~ educ + hours + max(hours - 40, 0), marginal effects at the means
 at the means over the 18,167 observations the fit used
 standard errors: classical, by the delta method
 
@@ -170,7 +170,7 @@ standard errors: classical, by the delta method
 
 the slope of `hours` is taken through `hours` and `max(hours - 40, 0)`
 the slope of `hours` through `max(hours - 40, 0)` is a central difference with a step of 0.00023, right where the term is smooth
-margins · log(wage) ~ educ * female + exper + exper^2 · marginal effects at the means
+margins: log(wage) ~ educ * female + exper + exper^2, marginal effects at the means
 at the means over the 18,145 observations the fit used, weighted by `hours`
 standard errors: robust (HC1), by the delta method
 
@@ -180,14 +180,14 @@ standard errors: robust (HC1), by the delta method
 
 the slope of `educ` is taken through `educ` and `educ:female`
 the slope of `exper` is taken through `exper` and `exper^2`
-margins · log(wage) ~ exper + exper^2 + female + female:exper · average adjusted prediction
+margins: log(wage) ~ exper + exper^2 + female + female:exper, average adjusted prediction
 averaged over the 245,191 observations the fit used, the rows counted by `educ`
 at: female = 0
 standard errors: classical, by the delta method
 
   quantity     estimate   std.error   t value   p value   95% CI
   prediction     3.2816      0.0013   2506.11    <0.001   [3.2790, 3.2841]
-margins · log(wage) ~ educ * long · average marginal effects
+margins: log(wage) ~ educ * long, average marginal effects
 averaged over the 18,167 observations the fit used
 at: long = true
 standard errors: classical, by the delta method
@@ -196,7 +196,7 @@ standard errors: classical, by the delta method
   educ       dy/dx        0.0548      0.0022     24.75    <0.001   [0.0505, 0.0591]
 
 the slope of `educ` is taken through `educ` and `educ:long`
-margins · log(wage) ~ educ * long · marginal effects at the means
+margins: log(wage) ~ educ * long, marginal effects at the means
 at the means over the 18,167 observations the fit used
 standard errors: classical, by the delta method
 
@@ -204,7 +204,7 @@ standard errors: classical, by the delta method
   educ       dy/dx        0.0543      0.0014     39.11    <0.001   [0.0516, 0.0570]
 
 the slope of `educ` is taken through `educ` and `educ:long`
-margins · log(wage) ~ category(educ) * female · average marginal effects
+margins: log(wage) ~ category(educ) * female, average marginal effects
 averaged over the 18,201 observations the fit used
 at: educ = 12
 standard errors: classical, by the delta method
@@ -220,8 +220,8 @@ f.margins([exper, female], at: {educ: 12})
 f.margins([exper, female], type: mem)
 let c = wages.add(twice = educ * 2).reg(log(wage) ~ educ + twice + female)
 c.margins() ===
-margins · f · average marginal effects
-reg · log(wage) ~ educ * female + exper + exper^2
+margins: f, average marginal effects
+reg: log(wage) ~ educ * female + exper + exper^2
 averaged over the 18,179 observations the fit used
 at: educ = 12
 standard errors: classical, by the delta method
@@ -231,8 +231,8 @@ standard errors: classical, by the delta method
   female     female − male    -0.1195      0.0076    -15.62    <0.001   [-0.1345, -0.1045]
 
 the slope of `exper` is taken through `exper` and `exper^2`
-margins · f · marginal effects at the means
-reg · log(wage) ~ educ * female + exper + exper^2
+margins: f, marginal effects at the means
+reg: log(wage) ~ educ * female + exper + exper^2
 at the means over the 18,179 observations the fit used
 standard errors: classical, by the delta method
 
@@ -241,8 +241,8 @@ standard errors: classical, by the delta method
   female     female − male    -0.1295      0.0066    -19.66    <0.001   [-0.1424, -0.1166]
 
 the slope of `exper` is taken through `exper` and `exper^2`
-margins · c · average adjusted prediction
-reg · log(wage) ~ educ + twice + female
+margins: c, average adjusted prediction
+reg: log(wage) ~ educ + twice + female
 averaged over the 18,201 observations the fit used
 standard errors: classical, by the delta method
 
@@ -327,8 +327,8 @@ let e = m.margins(at: {exper: [5, 20]})
 e.estimates()
 e.p_values("prediction @ exper=20")
 e.ci() ===
-margins · m · average marginal effects
-reg · log(wage) ~ educ * female + exper + exper^2 + industry + industry:exper
+margins: m, average marginal effects
+reg: log(wage) ~ educ * female + exper + exper^2 + industry + industry:exper
 averaged over the 18,179 observations the fit used
 at: exper = 5, 10
 standard errors: robust (HC1), by the delta method
@@ -336,8 +336,8 @@ standard errors: robust (HC1), by the delta method
   exper   variable   contrast        estimate   std.error   t value   p value   95% CI
       5   female     female − male    -0.1328      0.0064    -20.86    <0.001   [-0.1453, -0.1204]
      10   female     female − male    -0.1328      0.0064    -20.86    <0.001   [-0.1453, -0.1204]
-margins · m · average marginal effects
-reg · log(wage) ~ educ * female + exper + exper^2 + industry + industry:exper
+margins: m, average marginal effects
+reg: log(wage) ~ educ * female + exper + exper^2 + industry + industry:exper
 averaged over the 18,179 observations the fit used
 at: exper = 5, 20; industry = Mining, Finance; educ = 12
 standard errors: robust (HC1), by the delta method
@@ -353,8 +353,8 @@ standard errors: robust (HC1), by the delta method
      20   Finance    female     female − male    -0.1272      0.0075    -16.97    <0.001   [-0.1419, -0.1125]
 
 the slope of `exper` is taken through `exper`, `exper^2` and `industry:exper`
-margins · m · average adjusted prediction
-reg · log(wage) ~ educ * female + exper + exper^2 + industry + industry:exper
+margins: m, average adjusted prediction
+reg: log(wage) ~ educ * female + exper + exper^2 + industry + industry:exper
 averaged over the 18,179 observations the fit used
 at: exper = 5, 10.5, 20
 standard errors: robust (HC1), by the delta method
@@ -363,8 +363,8 @@ standard errors: robust (HC1), by the delta method
       5   prediction     2.9386      0.0058    503.74    <0.001   [2.9272, 2.9500]
    10.5   prediction     3.1152      0.0042    748.43    <0.001   [3.1070, 3.1233]
      20   prediction     3.3227      0.0042    797.24    <0.001   [3.3145, 3.3309]
-margins · m · marginal effects at the means
-reg · log(wage) ~ educ * female + exper + exper^2 + industry + industry:exper
+margins: m, marginal effects at the means
+reg: log(wage) ~ educ * female + exper + exper^2 + industry + industry:exper
 at the means over the 18,179 observations the fit used
 at: female = 0, 1
 standard errors: robust (HC1), by the delta method
@@ -374,13 +374,13 @@ standard errors: robust (HC1), by the delta method
        1   educ       dy/dx        0.0735      0.0019     39.43    <0.001   [0.0699, 0.0772]
 
 the slope of `educ` is taken through `educ` and `educ:female`
-frame · 2 rows × 9 variables
+frame: 2 rows × 9 variables
 
       term                    estimate    std_error   statistic      df   df2   p_value   ci_lower   ci_upper
   1   prediction @ exper=5     2.93859   0.00583357     503.738   18151    NA         0    2.92716    2.95003
   2   prediction @ exper=20    3.32269   0.00416772     797.244   18151    NA         0    3.31452    3.33086
 0
-ci · 95%
+ci: 95%
 
   term                     lower    upper
   prediction @ exper=5    2.9272   2.9500

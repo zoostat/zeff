@@ -1,4 +1,4 @@
-wages · 18,412 rows × 13 variables
+wages: 18,412 rows × 13 variables
 
   variable   type        non-missing   missing   example
   worker     Int              18,412         0   1
@@ -14,7 +14,7 @@ wages · 18,412 rows × 13 variables
   firm       Int              18,412         0   99
   lwage      Float            18,201       211   2.89481
   exper2     Float            18,390        22   81
-summary · by female
+summary: by female
 
   female   variable       N   missing     mean      sd     min      max
   male     lwage      9,375       116    3.259   0.480   1.556    5.026
@@ -25,7 +25,7 @@ summary · by female
   female   exper      8,913         8   14.866   7.564   0.000   36.000
   male     hours      9,469        22   39.344   8.049   8.900   69.200
   female   hours      8,908        13   36.457   8.010   7.000   65.300
-reg · lwage ~ educ + exper + exper2 + female
+reg: lwage ~ educ + exper + exper2 + female
 N = 18,179 (233 rows dropped for NA in model variables)
 standard errors: clustered by worker (3,911 clusters, CR1)
 
@@ -36,8 +36,8 @@ standard errors: clustered by worker (3,911 clusters, CR1)
   exper2         -0.0007      0.0001     -7.87    <0.001   [-0.0008, -0.0005]
   female         -0.1319      0.0122    -10.82    <0.001   [-0.1558, -0.1080]
 
-R² 0.210 · adjusted R² 0.210
-reg · lwage ~ educ + exper + exper2 + female
+R² 0.210, adjusted R² 0.210
+reg: lwage ~ educ + exper + exper2 + female
 N = 18,179 (233 rows dropped for NA in model variables)
 standard errors: clustered by worker (3,911 clusters, CR1)
 
@@ -48,9 +48,9 @@ standard errors: clustered by worker (3,911 clusters, CR1)
   exper2         -0.0007   -0.3230      0.0001     -7.87    <0.001   [-0.0008, -0.0005]
   female         -0.1319   -0.1361      0.0122    -10.82    <0.001   [-0.1558, -0.1080]
 
-R² 0.210 · adjusted R² 0.210
-log-likelihood -10,478.4 · AIC 20,968.9 · BIC 21,015.7
-frame · 5 rows × 9 variables
+R² 0.210, adjusted R² 0.210
+log-likelihood -10,478.4, AIC 20,968.9, BIC 21,015.7
+frame: 5 rows × 9 variables
 
       term              estimate     std_error   statistic     df   df2        p_value      ci_lower       ci_upper
   1   (intercept)        1.78729     0.0428674     41.6935   3910    NA   1.15061e-314       1.70325        1.87134
@@ -68,29 +68,29 @@ aic: 20968.9
 bic: 21015.7
 r_squared: 0.210238
 adjusted: 0.210065
-test · m3 · educ == exper
+test: m3, educ == exper
 F(1, 3,910) = 92.46   p < 0.001
-test · m3 · exper == 0, exper2 == 0
+test: m3, exper == 0, exper2 == 0
 F(2, 3,910) = 413.82   p < 0.001
-compare · m5 against m3
+compare: m5 against m3
 
   model        N       RSS      R²
   m5      18,179   3270.66   0.234
   m3      18,179   3370.96   0.210
 
 F(11, 3,910) = 14.46   p < 0.001
-derive · m5
+derive: m5
 
   term            estimate   std.error   t value   p value   95% CI
   peak_exper       30.6589      1.9820     15.47    <0.001   [26.7730, 34.5448]
   return_decade     1.1314      0.0535     21.16    <0.001   [1.0266, 1.2362]
-frame · 3 rows × 3 variables
+frame: 3 rows × 3 variables
 
          leverage   cooks_distance   studentized
   1   0.000743976       0.00167201      -3.35186
   2    0.00100062       0.00157446      -2.80402
   3    0.00146848       0.00155498      -2.29956
-Column<Float> · 3 values
+Column<Float>: 3 values
 2.89081
 3.06212
 3.4454

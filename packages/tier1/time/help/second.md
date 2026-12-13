@@ -67,7 +67,7 @@ hour, minute, datetime, time_between, format
 // Row by row on a column, NA where the time is missing.
 > let events = frame(at = [datetime("2026-03-02T09:15:42"), datetime("2026-03-02T17:40:05"), NA])
 > events.add(s = second(at))
-frame · 3 rows × 2 variables
+frame: 3 rows × 2 variables
 
       at                     s
   1   2026-03-02T09:15:42   42

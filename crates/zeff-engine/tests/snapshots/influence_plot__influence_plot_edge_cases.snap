@@ -4,7 +4,7 @@ expression: all
 ---
 > let d = frame(x = [1.0, 2.0, 3.0, 4.0, 5.0], y = [3.0, 5.0, 7.0, 9.0, 11.0])
 d.reg(y ~ x).influence_plot()
-plot · studentized against leverage
+plot: studentized against leverage
 
   axis   title                   scale    limits                breaks
   x      leverage                linear   0.184 to 0.648        0.2, 0.3, 0.4, 0.5, 0.6
@@ -38,7 +38,7 @@ error[Z0401]: no row of this fit has a studentized residual: its residuals are a
 [exit 1]
 
 > import("data/extreme_regressor.csv").glm(y ~ x + z, family: binomial).influence_plot()
-plot · studentized against leverage
+plot: studentized against leverage
 
   axis   title                            scale    limits                      breaks
   x      leverage                         linear   -0.000964731 to 0.0270125   0, 0.005, 0.01, 0.015, 0.02, 0.025
@@ -59,7 +59,7 @@ warning[W1008]: 3 fitted probabilities are numerically 0 or 1 (line 1)
 [exit 0]
 
 > import("data/magnitudes.csv").reg(offset ~ wide).influence_plot()
-plot · studentized against leverage
+plot: studentized against leverage
 
   axis   title                   scale    limits                    breaks
   x      leverage                linear   -0.00172317 to 0.106253   0, 0.02, 0.04, 0.06, 0.08, 0.1
@@ -80,7 +80,7 @@ note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; C
 [exit 0]
 
 > dataset(wages).reg(log(wage) ~ educ, fe: industry).influence_plot()
-plot · studentized against leverage
+plot: studentized against leverage
 
   axis   title                   scale    limits                     breaks
   x      leverage                linear   0.000148946 to 0.0060872   0.001, 0.002, 0.003, 0.004, 0.005, 0.006
@@ -100,7 +100,7 @@ plot · studentized against leverage
 [exit 0]
 
 > dataset(wages).reg(log(wage) ~ exper, weights: educ, weight_type: frequency).influence_plot()
-plot · studentized against leverage
+plot: studentized against leverage
 
   axis   title                   scale    limits                       breaks
   x      leverage                linear   2.75998e-06 to 4.13015e-05   1e-05, 2e-05, 3e-05, 4e-05

@@ -102,7 +102,7 @@ plot, density, boxplot, facet, summary
 // The hourly wages of one year.
 > let w = dataset(wages).where(year == 2019)
 > w.histogram(wage)
-plot · w · wage
+plot: w, wage
 
   axis   title         scale    limits              breaks
   x      Hourly wage   linear   0.4615 to 109.549   20, 40, 60, 80, 100
@@ -114,7 +114,7 @@ note: 26 rows with NA in wage dropped (line 2)
 
 // More bins.
 > w.histogram(wage, bins: 40)
-plot · w · wage
+plot: w, wage
 
   axis   title         scale    limits              breaks
   x      Hourly wage   linear   0.4615 to 109.549   20, 40, 60, 80, 100
@@ -126,7 +126,7 @@ note: 26 rows with NA in wage dropped (line 3)
 
 // An expression, in bins a quarter wide from 1, scaled as a density.
 > w.histogram(log(wage), binwidth: 0.25, start: 1, scale: density)
-plot · w · log(wage)
+plot: w, log(wage)
 
   axis   title       scale    limits                   breaks
   x      log(wage)   linear   0.8125 to 4.9375         1, 2, 3, 4
@@ -138,7 +138,7 @@ note: 26 rows with NA in log(wage) dropped (line 4)
 
 // A panel for each sex with the same bins, each bar the percentage of the rows of its panel.
 > w.histogram(wage, bins: sturges, scale: percent, by: female)
-plot · w · wage
+plot: w, wage
 
   axis   title         scale    limits                breaks
   x      Hourly wage   linear   0.4615 to 109.548     20, 40, 60, 80, 100
@@ -152,7 +152,7 @@ note: 26 rows with NA in wage dropped (line 5)
 
 // What a plot takes may follow it: here a title.
 > w.histogram(wage).labels(title: "Hourly wages in 2019")
-plot · w · wage
+plot: w, wage
 
   axis   title         scale    limits              breaks
   x      Hourly wage   linear   0.4615 to 109.549   20, 40, 60, 80, 100

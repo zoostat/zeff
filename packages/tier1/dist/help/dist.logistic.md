@@ -75,7 +75,7 @@ dist.normal, dist.t, logit, inv_logit, glm
 // The standard logistic: centre 0 and scale 1.
 > let d = dist.logistic()
 > d
-logistic distribution · location: 0, scale: 1
+logistic distribution: location = 0, scale = 1
 
 // The density at the centre, the probability below 2 and the upper quartile.
 > d.pdf(0)

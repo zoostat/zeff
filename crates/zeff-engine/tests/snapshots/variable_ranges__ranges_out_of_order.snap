@@ -92,7 +92,7 @@ error[Z0101]: no variable `nope` in `w`
   |
   = help: the variables of `w` are: worker, year, wage, educ, exper, age, hours, union and 3 more
 
-summary · w
+summary: w
 
   variable       N   missing     mean      sd      min      max
   educ       1,518         0   13.509   2.551    8.000   20.000

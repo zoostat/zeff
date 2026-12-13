@@ -61,7 +61,7 @@ draw, dist.normal
 // A seed at the top: these five draws are the same on every run and on every machine.
 > seed(20261019)
 > dist.normal().draw(5)
-Column<Float> · 5 values
+Column<Float>: 5 values
 1.28259
 1.27044
 1.50841
@@ -70,6 +70,6 @@ Column<Float> · 5 values
 
 // The next statement that draws has its own part of the stream, and other numbers.
 > dist.normal().draw(2)
-Column<Float> · 2 values
+Column<Float>: 2 values
 -0.317525
 0.708477

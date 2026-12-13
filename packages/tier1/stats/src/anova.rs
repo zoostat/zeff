@@ -595,7 +595,7 @@ pub fn anova(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         })),
         terms: Vec::new(),
         method: "anova".to_string(),
-        title: format!("anova · {variant} one-way · {var} by {group_name}"),
+        title: format!("anova: {variant} one-way, {var} by {group_name}"),
         hypotheses: Some(Hypotheses {
             h0: format!(
                 "the population means of {var} are equal in all {} groups of {group_name}",

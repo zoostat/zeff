@@ -2,19 +2,19 @@
 source: crates/zeff-engine/tests/smaller_refusals.rs
 expression: "format!(\"{stdout}---\\n{stderr}\")"
 ---
-duplicates · firm
+duplicates: firm
 
   firm   copies
   1           2
   2           2
 Table 2
-f · 2 rows × 2 variables
+f: 2 rows × 2 variables
 
       firm   copies
   1      1        2
   2      2        2
 Column<Int> 4 2
-frame · 1 row × 3 variables
+frame: 1 row × 3 variables
 
       firm   year   copies
   1      1   2020        2

@@ -67,7 +67,7 @@ dist.lognormal, dist.t
 ## Examples
 // The standard normal, when no parameter is given.
 > dist.normal()
-normal distribution · mean: 0, sd: 1
+normal distribution: mean = 0, sd = 1
 
 // A mean and a standard deviation: the score that nine tenths lie below, and the share below 130.
 > let iq = dist.normal(mean: 100, sd: 15)
@@ -86,7 +86,7 @@ normal distribution · mean: 0, sd: 1
 
 // Three draws, the same under the same seed.
 > dist.normal().draw(3, seed: 1)
-Column<Float> · 3 values
+Column<Float>: 3 values
 1.22791
 0.216564
 0.445438

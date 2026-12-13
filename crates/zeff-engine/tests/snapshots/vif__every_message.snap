@@ -21,7 +21,7 @@ error[Z0401]: `vif` cannot be called on a TestResult
   = help: `vif` takes a RegFit first; `x.vif(...)` is `vif(x, ...)`
 
 ## intercept_only (exit 0)
-vif · y ~ 1
+vif: y ~ 1
 
   term   vif
 

@@ -29,7 +29,7 @@ dataset, import
 ## Examples
 // The datasets that ship, with their size, kind, licence and source.
 > datasets()
-datasets · 5 shipped with this release
+datasets: 5 shipped with this release
 
   name         rows × columns   kind        licence
   engagement        1,200 × 9   synthetic   CC0-1.0

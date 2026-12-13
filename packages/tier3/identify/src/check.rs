@@ -700,8 +700,8 @@ pub fn check(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         );
     }
     let title = match &fit.name {
-        Some(fit_name) => format!("check · {fit_name} · the effect of {xn} on {yn}"),
-        None => format!("check · the effect of {xn} on {yn}"),
+        Some(fit_name) => format!("check: {fit_name}, the effect of {xn} on {yn}"),
+        None => format!("check: the effect of {xn} on {yn}"),
     };
     Ok(Value::TestResult(Rc::new(TestResult {
         method: "check".to_string(),

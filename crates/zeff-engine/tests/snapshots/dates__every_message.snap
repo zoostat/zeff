@@ -190,7 +190,7 @@ warning[W0702]: 1 value carried a time-zone offset and was converted to UTC (lin
 let f = frame(s = ["2026-10-16", "no", "2026-13-01", "2026-02-30", "x"])
 f.add(d = to(s, Date))
 ---
-frame · 5 rows × 2 variables
+frame: 5 rows × 2 variables
 
       s            d
   1   2026-10-16   2026-10-16
@@ -204,7 +204,7 @@ warning[W0203]: 4 values could not be converted to Date and became NA: "no", "20
 let f = frame(s = ["2026-10-16T09:30:00Z", "2026-10-16T09:30:00+02:00", "2026-10-16T09:30:00"])
 f.add(t = to(s, DateTime))
 ---
-frame · 3 rows × 2 variables
+frame: 3 rows × 2 variables
 
       s                           t
   1   2026-10-16T09:30:00Z        2026-10-16T09:30:00
@@ -238,7 +238,7 @@ error[Z0401]: `d` is a Date variable, but the new values are Ints
 let f = frame(d = [to("2026-10-16", Date)])
 f.recode(d, [to("2020-01-01", Date) => to("2021-01-01", Date)])
 ---
-frame · 1 row × 1 variable
+frame: 1 row × 1 variable
 
       d
   1   2026-10-16

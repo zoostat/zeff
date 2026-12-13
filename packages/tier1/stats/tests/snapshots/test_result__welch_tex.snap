@@ -3,7 +3,7 @@ source: packages/tier1/stats/tests/test_result.rs
 expression: latex
 ---
 % requires \usepackage{booktabs}
-% t_test · Welch two-sample · lwage by female
+% t_test: Welch two-sample, lwage by female
 \begin{tabular}{lrrr}
 \toprule
 group & N & mean & sd \\

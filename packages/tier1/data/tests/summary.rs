@@ -73,7 +73,7 @@ fn summary_matches_the_reference_on_every_dataset() {
         let outcome = run(&script);
         assert_eq!(outcome.exit_code, 0, "{name}:\n{}", outcome.output.stderr);
         let text = &outcome.output.statements[1].stdout;
-        assert_eq!(text.lines().next(), Some("summary · d"), "{name}");
+        assert_eq!(text.lines().next(), Some("summary: d"), "{name}");
         assert_eq!(
             text.lines()
                 .nth(2)
@@ -488,7 +488,7 @@ fn every_message_summary_can_give() {
     );
     assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
     assert!(
-        outcome.output.stdout.starts_with("summary · w\n"),
+        outcome.output.stdout.starts_with("summary: w\n"),
         "{}",
         outcome.output.stdout
     );

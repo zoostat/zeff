@@ -99,7 +99,7 @@ fn the_tests_that_read_ranks_or_counts_take_any_size() {
         "{DATA}beyond.correlation([y, z], method: spearman)\nsmall.correlation([y, z], method: spearman)\n"
     ));
     assert_eq!(exit, 0, "{stderr}");
-    let tables: Vec<&str> = stdout.split("correlation · ").collect();
+    let tables: Vec<&str> = stdout.split("correlation: ").collect();
     assert_eq!(tables.len(), 3, "{stdout}");
     assert_eq!(
         tables[1].lines().skip(1).collect::<Vec<_>>(),

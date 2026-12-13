@@ -69,7 +69,7 @@ pub fn key(form: &GraphForm) -> Option<String> {
     {
         parts.push("dashed arrow: a common cause not observed".to_string());
     }
-    (!parts.is_empty()).then(|| parts.join(" · "))
+    (!parts.is_empty()).then(|| parts.join(", "))
 }
 
 /// The outline of a node of `width` by `height` about `centre`.

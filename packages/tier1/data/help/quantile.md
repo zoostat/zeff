@@ -80,7 +80,7 @@ warning[W0201]: 211 rows with NA in wage were skipped (line 3)
 
 // One row for each group with `by:`, one column for each probability.
 > wages.quantile(wage, p: [0.1, 0.9], by: female)
-quantiles · wage by female
+quantiles: wage by female
 
   female     p0.1     p0.9
   male     14.094   48.116
@@ -101,7 +101,7 @@ warning[W0201]: 211 rows with NA in wage were skipped (line 5)
 >         by: year,
 >     )
 >     .head(3)
-frame · 3 rows × 4 variables
+frame: 3 rows × 4 variables
 
       year      p90      p10     gap
   1   2010    36.68    10.21   26.47

@@ -24,7 +24,7 @@ stands out is a row to look at, not a row to delete.
 >     .influence()
 >     .sort(cooks_distance, desc: true)
 >     .head(3)
-frame · 3 rows × 3 variables
+frame: 3 rows × 3 variables
 
         leverage   cooks_distance   studentized
   1   0.00507137        0.0124735      -3.13795

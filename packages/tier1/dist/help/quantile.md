@@ -83,7 +83,7 @@ pdf, cdf, draw
 
 // Row by row on a column of probabilities.
 > frame(p = [0.025, 0.5, 0.975]).add(z = dist.normal().quantile(p))
-frame · 3 rows × 2 variables
+frame: 3 rows × 2 variables
 
           p          z
   1   0.025   -1.95996

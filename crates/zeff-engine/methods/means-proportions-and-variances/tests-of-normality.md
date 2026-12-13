@@ -21,7 +21,7 @@ mean and a standard deviation taken from the sample.
 ## Example
 > let staff = dataset(staff)
 > staff.shapiro_test(productivity)
-shapiro_test · productivity
+shapiro_test: productivity
   H0: productivity was drawn from a normally distributed population
   H1: productivity was not drawn from a normally distributed population
 

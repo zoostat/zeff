@@ -151,7 +151,7 @@ pub fn duplicates(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> 
     columns.push(("copies".to_string(), Align::Right));
     Ok(Value::Table(Table {
         behind,
-        title: format!("duplicates · {}", keys.names.join(", ")),
+        title: format!("duplicates: {}", keys.names.join(", ")),
         columns,
         rows: rows_out,
         more: Vec::new(),

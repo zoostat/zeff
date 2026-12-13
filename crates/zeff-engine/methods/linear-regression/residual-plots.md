@@ -19,7 +19,7 @@ probability, and `kind: binned` draws their means in groups instead.
 ## Example
 > let wages = dataset(wages).where(year == 2019)
 > wages.reg(log(wage) ~ educ + exper + female).residual_plot()
-plot · y against x
+plot: y against x
 
   axis   title   scale    limits                breaks
   x              linear   -3.76584 to 4.25836   -2, 0, 2, 4

@@ -809,7 +809,7 @@ fn one_way(
         Report {
             labels: &labels,
             result: &result,
-            title: format!("posthoc · {} · {outcome} by {factor}", method.name()),
+            title: format!("posthoc: {}, {outcome} by {factor}", method.name()),
             header: "each row tests H0: the two population means are equal, against H1: they differ",
             after: vec![
                 method_line(method, k, m, result.pooled_df, "groups", level),
@@ -1103,7 +1103,7 @@ fn factorial(
         Report {
             labels: &labels,
             result: &result,
-            title: format!("posthoc · {} · {shown} · {formula}", method.name()),
+            title: format!("posthoc: {}, {shown}, {formula}", method.name()),
             header: "each row tests H0: the two marginal means of the population are equal, against H1: they differ",
             after: vec![
                 method_line(method, k, m, result.pooled_df, "marginal means", level),

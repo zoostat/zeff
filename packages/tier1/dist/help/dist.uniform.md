@@ -62,7 +62,7 @@ dist.normal, dist.exponential
 // Every value between 2 and 5 equally likely.
 > let u = dist.uniform(min: 2, max: 5)
 > u
-uniform distribution · min: 2, max: 5
+uniform distribution: min = 2, max = 5
 
 // The density is one over the width.
 > u.pdf(3)
@@ -78,11 +78,11 @@ uniform distribution · min: 2, max: 5
 
 // Three draws.
 > u.draw(3, seed: 7)
-Column<Float> · 3 values
+Column<Float>: 3 values
 4.86379
 2.34253
 3.22088
 
 // The standard uniform on 0 to 1, when no end is given.
 > dist.uniform()
-uniform distribution · min: 0, max: 1
+uniform distribution: min = 0, max = 1

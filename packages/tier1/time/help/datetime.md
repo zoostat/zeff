@@ -121,7 +121,7 @@ warning[W0203]: text that is not a date and time in ISO 8601 became NA (line 6)
 // Row by row on a column: one warning counts the rows that could not be read.
 > let visits = frame(stamp = ["2026-03-02 09:15", "2026-03-02T17:40:10", "yesterday"])
 > visits.add(at = datetime(stamp))
-frame · 3 rows × 2 variables
+frame: 3 rows × 2 variables
 
       stamp                 at
   1   2026-03-02 09:15      2026-03-02T09:15:00
@@ -133,7 +133,7 @@ warning[W0203]: text that is not a date and time in ISO 8601 became NA in 1 row 
 // A column of Unix time.
 > let hits = frame(ts = [1763200800, 1763204400, NA])
 > hits.add(at = datetime(ts, epoch: seconds))
-frame · 3 rows × 2 variables
+frame: 3 rows × 2 variables
 
               ts   at
   1   1763200800   2025-11-15T10:00:00

@@ -60,34 +60,34 @@ fn the_edge_cases() {
         prints(
             "let d = frame(x = [2.5, NA, 7])\nd.add(m = row([x], stat: mean), s = row([x], stat: sum))[\"s\"]\n"
         ),
-        "Column<Float> · 3 values\n2.5\nNA\n7\n"
+        "Column<Float>: 3 values\n2.5\nNA\n7\n"
     );
     // A row with every value missing: NA for both, never 0.
     assert_eq!(
         prints(&format!(
             "{D}d.add(s = row([q1, q2, q3], stat: sum))[\"s\"]\n"
         )),
-        "Column<Float> · 4 values\n12\n8\nNA\n8\n"
+        "Column<Float>: 4 values\n12\n8\nNA\n8\n"
     );
     // min_valid: above the number of variables: every row NA.
     assert_eq!(
         prints(&format!(
             "{D}d.add(m = row([q1, q2], stat: mean, min_valid: 3))[\"m\"]\n"
         )),
-        "Column<Float> · 4 values\nNA\nNA\nNA\nNA\n"
+        "Column<Float>: 4 values\nNA\nNA\nNA\nNA\n"
     );
     // Int variables are exact; a Float among them makes no difference to the rule.
     assert_eq!(
         prints(
             "let d = frame(a = [1, 2], b = [10, 20])\nd.add(s = row([a, b], stat: sum), m = row([a, b], stat: mean))\n"
         ),
-        "frame · 2 rows × 4 variables\n\n      a    b    s     m\n  1   1   10   11   5.5\n  2   2   20   22    11\n"
+        "frame: 2 rows × 4 variables\n\n      a    b    s     m\n  1   1   10   11   5.5\n  2   2   20   22    11\n"
     );
     // Under by:, each group's rows are the frame the function sees.
     let out = prints(
         "let d = frame(g = [1, 1, 2], a = [1, 2, 3], b = [4, 5, 6])\nd.add(s = row([a, b], stat: sum), by: g)[\"s\"]\n",
     );
-    assert_eq!(out, "Column<Float> · 3 values\n5\n7\n9\n");
+    assert_eq!(out, "Column<Float>: 3 values\n5\n7\n9\n");
     // A Bool variable is refused with the conversion; so is text; so is a call outside a frame method.
     assert_eq!(
         error_code(

@@ -24,7 +24,7 @@ terms and Stata's `estat vif`.
 - fit: A regression fit.
 
 ## Value
-A table titled `vif · fit` with the columns `term` and `vif`, to three decimals; a note under it
+A table titled `vif: fit` with the columns `term` and `vif`, to three decimals; a note under it
 names the terms dropped as collinear, which have no factor.
 
 ## Missing values
@@ -62,7 +62,7 @@ reg, r_squared, influence, summary
 > let w = dataset(wages)
 > let m = w.reg(log(wage) ~ educ + exper + exper^2 + female)
 > m.vif()
-vif · m
+vif: m
 
   term         vif
   educ       1.118
@@ -72,7 +72,7 @@ vif · m
 
 // Without the square, every factor is near 1.
 > w.reg(log(wage) ~ educ + exper + female).vif()
-vif · log(wage) ~ educ + exper + female
+vif: log(wage) ~ educ + exper + female
 
   term       vif
   educ     1.118

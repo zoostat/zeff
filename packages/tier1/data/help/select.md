@@ -49,7 +49,7 @@ drop, rename, where
 // Some variables, in the order named.
 > let firms = dataset(firms)
 > firms.select([size, firm]).head(3)
-frame · 3 rows × 2 variables
+frame: 3 rows × 2 variables
 
       size   firm
   1      3      1
@@ -58,7 +58,7 @@ frame · 3 rows × 2 variables
 
 // One variable, by its bare name.
 > firms.select(industry).head(2)
-frame · 2 rows × 1 variable
+frame: 2 rows × 1 variable
 
       industry
   1   Agriculture
@@ -72,7 +72,7 @@ founded
 
 // The variables of an analysis, taken from a wider frame.
 > dataset(wages).select([worker, year, wage, educ]).head(3)
-frame · 3 rows × 4 variables · panel worker × year
+frame: 3 rows × 4 variables, panel worker × year
 
       worker   year    wage   educ
   1        1   2015   18.08     17

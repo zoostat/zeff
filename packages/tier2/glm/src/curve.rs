@@ -186,7 +186,7 @@ pub fn curve(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     let mut header = Vec::new();
     if fit.name.is_some() {
         header.push(format!(
-            "{} \u{b7} {} \u{b7} {}, {}",
+            "{}: {}, {}, {}",
             fit.method, fit.formula, likelihood.family, likelihood.link
         ));
     }
@@ -264,7 +264,7 @@ pub fn curve(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     Ok(Value::TestResult(Rc::new(TestResult {
         method: "curve".to_string(),
         title: format!(
-            "curve \u{b7} {} \u{b7} {title}",
+            "curve: {}, {title}",
             fit.name.clone().unwrap_or_else(|| fit.formula.clone())
         ),
         hypotheses: None,

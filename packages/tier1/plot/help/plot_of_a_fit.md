@@ -86,7 +86,7 @@ coef_plot, reg, event, estimates, test
 > let w = dataset(wages)
 > let m = w.reg(log(wage) ~ educ + exper + union)
 > m.plot()
-plot · m · estimate against term
+plot: m, estimate against term
 
   axis   title      scale      limits                    breaks
   x                 category   0.4 to 3.6                union, exper, educ
@@ -105,7 +105,7 @@ coordinates: flipped, `x` up the side and `y` along the foot
 >     .glm(union ~ educ + exper, family: binomial)
 >     .curve(type: roc)
 >     .plot()
-plot · sensitivity against false_positive_rate
+plot: sensitivity against false_positive_rate
 
   axis   title             scale    limits          breaks
   x      1 − specificity   linear   -0.05 to 1.05   0, 0.2, 0.4, 0.6, 0.8, 1

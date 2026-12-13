@@ -68,7 +68,7 @@ dist.exponential, dist.gamma, dist.lognormal, dist.truncated
 // A shape of 1.5 and a scale of 2: a hazard that rises with time.
 > let w = dist.weibull(shape: 1.5, scale: 2)
 > w
-weibull distribution · shape: 1.5, scale: 2
+weibull distribution: shape = 1.5, scale = 2
 
 // The density, the probability below and the median.
 > w.pdf(1)

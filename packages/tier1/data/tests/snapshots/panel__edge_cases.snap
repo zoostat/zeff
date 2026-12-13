@@ -3,24 +3,24 @@ source: packages/tier1/data/tests/panel.rs
 assertion_line: 76
 expression: "format!(\"{stdout}---\\n{stderr}\")"
 ---
-frame · 1 row × 2 variables · panel firm × year
+frame: 1 row × 2 variables, panel firm × year
 
       firm   year
   1      1   2020
-frame · 3 rows × 2 variables · panel firm × year
+frame: 3 rows × 2 variables, panel firm × year
 
       firm   year
   1      1   2020
   2      2   2020
   3      3   2020
-frame · 3 rows × 2 variables · panel firm × day
+frame: 3 rows × 2 variables, panel firm × day
 
       firm   day
   1   a      2026-01-02
   2   a      2026-01-01
   3   b      2026-01-01
 18412
-one · 2,179 rows × 11 variables · panel worker × year
+one: 2,179 rows × 11 variables, panel worker × year
 
   variable   type        non-missing   missing   example
   worker     Int               2,179         0   1

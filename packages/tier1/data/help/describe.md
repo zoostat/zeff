@@ -41,7 +41,7 @@ summary, n_rows, n_cols, variables
 ## Examples
 // The shipped firms: a date and a category beside numbers.
 > dataset(firms).describe()
-firms · 400 rows × 4 variables
+firms: 400 rows × 4 variables
 
   variable   type       non-missing   missing   example
   firm       Int                400         0   1
@@ -51,7 +51,7 @@ firms · 400 rows × 4 variables
 
 // The shipped wages, where some values are missing.
 > dataset(wages).describe()
-wages · 18,412 rows × 11 variables · panel worker × year
+wages: 18,412 rows × 11 variables, panel worker × year
 
   variable   type        non-missing   missing   example
   worker     Int              18,412         0   1
@@ -68,7 +68,7 @@ wages · 18,412 rows × 11 variables · panel worker × year
 
 // Group by group with `by:`.
 > dataset(sleep).describe(by: group)
-sleep · 20 rows × 3 variables · by group
+sleep: 20 rows × 3 variables, by group
 
   group                variable   type        non-missing   missing   example
   dextro-hyoscyamine   extra      Float                10         0   0.7

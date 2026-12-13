@@ -19,7 +19,7 @@ m.influence()
 m.influence().summary([leverage, cooks_distance, studentized])
 m.influence().where(cooks_distance > 0.001).n_rows()
 wages.add(h = m.influence()["leverage"]).where(is_missing(h)).n_rows()
-frame · 18,412 rows × 3 variables
+frame: 18,412 rows × 3 variables
 
           leverage   cooks_distance   studentized
    1   0.000226575      7.42663e-05      -1.14492
@@ -33,7 +33,7 @@ frame · 18,412 rows × 3 variables
    9   0.000133558      1.59344e-06      0.218436
   10   0.000135965      2.06578e-05      0.779513
   … and 18,402 more rows
-summary · frame
+summary: frame
 
   variable              N   missing    mean      sd      min     max
   leverage         18,179       233   0.000   0.000    0.000   0.001
@@ -49,13 +49,13 @@ note: 233 rows dropped where `cooks_distance > 0.001` was NA; `where(is_missing(
 > let w = dataset(wages)
 w.reg(log(wage) ~ educ + female, weights: hours).influence().summary([leverage, cooks_distance, studentized])
 w.reg(log(wage) ~ educ + female, weights: exper, weight_type: frequency).influence().summary([leverage, cooks_distance, studentized])
-summary · frame
+summary: frame
 
   variable              N   missing    mean      sd      min     max
   leverage         18,167       245   0.000   0.000    0.000   0.001
   cooks_distance   18,167       245   0.000   0.000    0.000   0.003
   studentized      18,167       245   0.000   1.000   -4.365   3.870
-summary · frame
+summary: frame
 
   variable              N   missing     mean      sd      min     max
   leverage         17,839       573    0.000   0.000    0.000   0.000
@@ -76,7 +76,7 @@ note: the fit is essentially perfect, so the standard errors and t values say no
 [exit 0]
 
 > dataset(wages).add(y2 = 3 * educ + 1).reg(y2 ~ educ).influence().summary([leverage, cooks_distance, studentized])
-summary · frame
+summary: frame
 
   variable              N   missing     mean      sd      min     max
   leverage         18,412         0    0.000   0.000    0.000   0.000

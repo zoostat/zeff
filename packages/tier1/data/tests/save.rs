@@ -162,11 +162,11 @@ fn the_boundaries_say_their_code_and_their_reason() {
     assert_eq!(files[0].1, "x,s\n");
     assert_eq!(files[1].1, "x,s\n1.5,\n");
     assert!(
-        stderr.contains("note: saved output/none.csv · 0 rows × 2 variables"),
+        stderr.contains("note: saved output/none.csv, 0 rows × 2 variables"),
         "{stderr}"
     );
     assert!(
-        stderr.contains("note: saved output/one.csv · 1 row × 2 variables"),
+        stderr.contains("note: saved output/one.csv, 1 row × 2 variables"),
         "{stderr}"
     );
     edge.edge(

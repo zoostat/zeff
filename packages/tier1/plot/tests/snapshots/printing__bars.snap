@@ -2,7 +2,7 @@
 source: packages/tier1/plot/tests/printing.rs
 expression: text
 ---
-plot · d · shop
+plot: d, shop
 
   axis   title   scale      limits        breaks
   x      shop    category   0.4 to 3.6    east, north, south
@@ -10,7 +10,7 @@ plot · d · shop
 
   layer   mark   data   marks   settings
       1   bars   d          3   width 0.9, alpha 1
-plot · d · units against shop
+plot: d, units against shop
 
   axis   title   scale      limits           breaks
   x      shop    category   0.4 to 3.6       east, north, south
@@ -18,7 +18,7 @@ plot · d · units against shop
 
   layer   mark   data   marks   settings
       1   bars   d          5   width 0.9, alpha 1
-plot · d · units against shop
+plot: d, units against shop
 
   axis   title   scale      limits         breaks
   x      shop    category   0.4 to 3.6     east, north, south
@@ -29,7 +29,7 @@ plot · d · units against shop
 
   layer   mark   data   marks   settings
       1   bars   d          5   width 0.9, position dodge, alpha 1
-plot · d · units against shop
+plot: d, units against shop
 
   axis   title   scale      limits          breaks
   x      shop    category   0.4 to 3.6      east, north, south
@@ -40,7 +40,7 @@ plot · d · units against shop
 
   layer   mark   data   marks   settings
       1   bars   d          5   width 0.9, position fill, alpha 0.8
-plot · d · units
+plot: d, units
 
   axis   title   scale    limits          breaks
   x      units   linear   1.7 to 19.3     5, 10, 15
@@ -48,7 +48,7 @@ plot · d · units
 
   layer   mark   data   marks   settings
       1   bars   d          6   fill steelblue, width 0.5, alpha 1
-plot · d · shop
+plot: d, shop
 
   axis   title   scale      limits          breaks
   x      shop    category   0.4 to 3.6      east, north, south
@@ -56,7 +56,7 @@ plot · d · shop
 
   layer   mark   data   marks   settings
       1   bars   d          5   width 0.9, position dodge, alpha 1, group by kind
-plot · d · units against shop
+plot: d, units against shop
 
   axis   title   scale      limits          breaks
   x      shop    category   0.4 to 3.6      east, north, south
@@ -64,7 +64,7 @@ plot · d · units against shop
 
   layer   mark   data   marks   settings
       1   bars   d          5   y units - 10, width 0.9, alpha 1
-plot · d · shop
+plot: d, shop
 
   axis   title   scale      limits        breaks
   x      shop    category   0.4 to 3.6    east, north, south
@@ -73,7 +73,7 @@ plot · d · shop
   layer   mark    data   marks   settings
       1   bars    d          3   width 0.9, alpha 1
       2   hline   d          1   at 1, width 0.5, style dashed
-plot · w · industry
+plot: w, industry
 
   axis   title      scale      limits
   x      Industry   category   0.4 to 12.6
@@ -85,7 +85,7 @@ plot · w · industry
 
   layer   mark   data   marks   settings
       1   bars   w         12   width 0.9, alpha 1
-plot · w · industry
+plot: w, industry
 
   axis   title      scale      limits
   x      Industry   category   0.4 to 12.6
@@ -100,7 +100,7 @@ plot · w · industry
 
   layer   mark   data   marks   settings
       1   bars   w         24   width 0.9, alpha 1
-plot · wage against union
+plot: wage against union
 
   axis   title          scale    limits                breaks
   x      Union member   linear   -0.545 to 1.545       no, yes

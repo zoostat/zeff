@@ -468,7 +468,7 @@ pub fn ks_test(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                 h1: format!("{var} was not drawn from any normal distribution"),
                 symbols: None,
             },
-            format!("ks_test · {var} · normal family, parameters estimated"),
+            format!("ks_test: {var}, normal family, parameters estimated"),
         )
     } else {
         let d = statistic(&values, |x| cdf(&dist, x).lower);
@@ -493,7 +493,7 @@ pub fn ks_test(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                 h1: format!("{var} was not drawn from the {named}"),
                 symbols: None,
             },
-            format!("ks_test · {var} · {}", distribution_text(&dist)),
+            format!("ks_test: {var}, {}", distribution_text(&dist)),
         )
     };
     Ok(Value::TestResult(Rc::new(TestResult {

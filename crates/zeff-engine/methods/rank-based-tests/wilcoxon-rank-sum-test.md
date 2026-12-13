@@ -20,7 +20,7 @@ last line says so.
 ## Example
 > let staff = dataset(staff)
 > staff.wilcoxon_test(tenure, group: training)
-wilcoxon_test · rank sum · tenure by training
+wilcoxon_test: rank sum, tenure by training
   H0: the distribution of tenure is the same in no and yes
   H1: values of tenure in no tend to be larger or smaller than in yes
 

@@ -41,7 +41,7 @@ error[Z0401]: `n_missing` counts the missing values of one variable or of a list
 let d = frame(x1 = [1.0, NA, 3.0], x2 = [NA, NA, 1.0], x3 = [1.0, 2.0, 3.0])
 d.add(k = to(is_missing(x1), Int) + to(is_missing(x2), Int) + to(is_missing(x3), Int))
 ---- exit code 0
-frame · 3 rows × 4 variables
+frame: 3 rows × 4 variables
 
       x1   x2   x3   k
   1    1   NA    1   1
@@ -56,7 +56,7 @@ d.aggregate(k = n_missing(x1))
 ---- exit code 0
 1
 1
-frame · 1 row × 1 variable
+frame: 1 row × 1 variable
 
       k
   1   1

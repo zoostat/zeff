@@ -67,7 +67,7 @@ hour, second, datetime, time_between, format
 // Row by row on a column, here as minutes since midnight.
 > let visits = frame(arrived = [datetime("2026-03-02T09:15"), datetime("2026-03-02T17:40"), NA])
 > visits.add(since_midnight = hour(arrived) * 60 + minute(arrived))
-frame · 3 rows × 2 variables
+frame: 3 rows × 2 variables
 
       arrived               since_midnight
   1   2026-03-02T09:15:00              555

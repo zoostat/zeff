@@ -74,7 +74,7 @@ seed, draw, distinct, head
 // Five rows; the note gives the count and the seed.
 > let w = dataset(wages)
 > w.sample(n: 5, seed: 20261015).select([worker, year, wage])
-frame · 5 rows × 3 variables · panel worker × year
+frame: 5 rows × 3 variables, panel worker × year
 
       worker   year    wage
   1       89   2015   24.42
@@ -102,7 +102,7 @@ note: 145 rows dropped as repeats of firm; 255 rows distinct (line 5)
 // Without a seed of its own, the run's seed decides.
 > seed(2026)
 > firms.sample(n: 3)
-frame · 3 rows × 4 variables
+frame: 3 rows × 4 variables
 
       firm   industry    size   founded
   1    228   Services       5   1954-04-14

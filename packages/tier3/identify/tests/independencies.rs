@@ -268,7 +268,7 @@ fn the_graph_of_section_7_3_and_the_example_of_dagittys_manual() {
     // holding training fixed opens the way through ability, which is latent.
     assert_eq!(
         printed(&format!("{TRAINING}.implied_independencies()\n")),
-        "implied_independencies · 3 among 5 observed variables\n\n  variable   independent of   given\n  age        region\n  age        tenure           training\n  region     tenure           training\n\nlatent, in no statement: ability\n"
+        "implied_independencies: 3 among 5 observed variables\n\n  variable   independent of   given\n  age        region\n  age        tenure           training\n  region     tenure           training\n\nlatent, in no statement: ability\n"
     );
     // The validation record has no reference file of the list's own, and names the one of
     // the package.
@@ -281,11 +281,11 @@ fn the_graph_of_section_7_3_and_the_example_of_dagittys_manual() {
     // (`x -> m -> y`: its one statement is "x _||_ y | m", and none once `m` is latent).
     assert_eq!(
         printed("dag { x -> m -> y }.implied_independencies()\n"),
-        "implied_independencies · 1 among 3 observed variables\n\n  variable   independent of   given\n  x          y                m\n"
+        "implied_independencies: 1 among 3 observed variables\n\n  variable   independent of   given\n  x          y                m\n"
     );
     let hidden = printed("dag {\n    x -> m -> y\n    latent m\n}.implied_independencies()\n");
     assert!(
-        hidden.starts_with("implied_independencies · 0 among 2 observed variables\n"),
+        hidden.starts_with("implied_independencies: 0 among 2 observed variables\n"),
         "{hidden}"
     );
     edge.edge(
@@ -321,11 +321,11 @@ fn an_undirected_edge_is_refused_and_a_graph_of_one_node_or_none_implies_nothing
     for (script, phrase) in [
         (
             "dag { }.implied_independencies()",
-            "implied_independencies · 0 among 0 observed variables\nthe graph has no observed variable, so it implies no independence between two of them\n",
+            "implied_independencies: 0 among 0 observed variables\nthe graph has no observed variable, so it implies no independence between two of them\n",
         ),
         (
             "dag { a }.implied_independencies()",
-            "implied_independencies · 0 among 1 observed variable\nthe graph has one observed variable, so it implies no independence between two of them\n",
+            "implied_independencies: 0 among 1 observed variable\nthe graph has one observed variable, so it implies no independence between two of them\n",
         ),
     ] {
         assert_eq!(printed(&format!("{script}\n")), phrase);
@@ -335,7 +335,7 @@ fn an_undirected_edge_is_refused_and_a_graph_of_one_node_or_none_implies_nothing
     let script = "dag { a -> b }.implied_independencies()";
     let out = printed(&format!("{script}\n"));
     assert!(
-        out.starts_with("implied_independencies · 0 among 2 observed variables\nthe graph implies no independence among its observed variables"),
+        out.starts_with("implied_independencies: 0 among 2 observed variables\nthe graph implies no independence among its observed variables"),
         "{out}"
     );
     edge.edge(

@@ -104,7 +104,7 @@ t_test, anova, kruskal_test, shapiro_test, variance
 // Levene's test centred on the median, the default: do union and other wages vary alike?
 > let w = dataset(wages).where(year == 2019)
 > w.variance_test(wage, group: union)
-variance_test · wage by union
+variance_test: wage by union
   H0: the variance of wage is the same in both groups of union
   H1: the variance of wage differs between the two groups of union
 
@@ -119,7 +119,7 @@ note: 26 rows with NA in wage dropped (line 2)
 
 // Centred on the mean, as Levene first wrote it.
 > w.variance_test(wage, group: union, center: mean)
-variance_test · wage by union
+variance_test: wage by union
   H0: the variance of wage is the same in both groups of union
   H1: the variance of wage differs between the two groups of union
 
@@ -134,7 +134,7 @@ note: 26 rows with NA in wage dropped (line 3)
 
 // Bartlett's test over the twelve industries.
 > w.variance_test(wage, group: industry, method: bartlett)
-variance_test · wage by industry
+variance_test: wage by industry
   H0: the variance of wage is the same in every group of industry
   H1: the variance of wage in at least one group of industry differs from that in another
 
@@ -159,7 +159,7 @@ note: 26 rows with NA in wage dropped (line 4)
 
 // The ratio of two variances, with its 95% interval.
 > w.variance_test(wage, group: female, method: f)
-variance_test · wage by female
+variance_test: wage by female
   H0: the variance of wage is the same in both groups of female
   H1: the variance of wage differs between the two groups of female
 

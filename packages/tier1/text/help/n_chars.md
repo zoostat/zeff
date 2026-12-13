@@ -60,7 +60,7 @@ NA
 // Row by row: the length of each name, the missing one staying missing.
 > let people = frame(name = ["  Ann Lee", "bob STONE ", NA], code = ["A-12", "b-7", "C-103"])
 > people.add(length = n_chars(name), trimmed = n_chars(trim(name)))
-frame · 3 rows × 4 variables
+frame: 3 rows × 4 variables
 
       name         code    length   trimmed
   1     Ann Lee    A-12         9         7
@@ -69,7 +69,7 @@ frame · 3 rows × 4 variables
 
 // `len` of a variable is the number of its rows, the same on every row, and a note says so.
 > people.add(rows = len(name))
-frame · 3 rows × 3 variables
+frame: 3 rows × 3 variables
 
       name         code    rows
   1     Ann Lee    A-12       3
@@ -79,7 +79,7 @@ note: `len(name)` is the number of rows of `name`, the same on every row; `n_cha
 
 // Rows chosen by the length of a text.
 > people.where(n_chars(code) > 3)
-frame · 2 rows × 2 variables
+frame: 2 rows × 2 variables
 
       name        code
   1     Ann Lee   A-12

@@ -47,7 +47,7 @@ tail, describe, where
 ## Examples
 // The first three rows.
 > dataset(firms).head(3)
-frame · 3 rows × 4 variables
+frame: 3 rows × 4 variables
 
       firm   industry      size   founded
   1      1   Agriculture      3   1990-11-06
@@ -56,7 +56,7 @@ frame · 3 rows × 4 variables
 
 // Ten rows unless told.
 > dataset(sleep).head()
-frame · 10 rows × 3 variables
+frame: 10 rows × 3 variables
 
        extra   group                id
    1     0.7   dextro-hyoscyamine    1
@@ -72,7 +72,7 @@ frame · 10 rows × 3 variables
 
 // After a sort: the three largest firms.
 > dataset(firms).sort(size, desc: true).head(n: 3)
-frame · 3 rows × 4 variables
+frame: 3 rows × 4 variables
 
       firm   industry        size   founded
   1     95   Manufacturing     39   1959-06-10

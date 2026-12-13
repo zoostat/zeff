@@ -1331,7 +1331,7 @@ fn two_groups_and_groups_of_unequal_sizes_print_their_comparisons() {
         "let d = frame(x = [1, 2, 3, 4, 5, 6, 7, 8.5, 2, 3.5, 9, 4], g = [1, 1, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3])\nd.anova(x, group: g, equal_var: true).posthoc(method: bonferroni).estimates()\n",
     );
     assert_eq!(exit, 0, "{stderr}");
-    assert!(stdout.contains("frame · 3 rows × 9 variables"), "{stdout}");
+    assert!(stdout.contains("frame: 3 rows × 9 variables"), "{stdout}");
 }
 
 #[test]
@@ -1440,7 +1440,7 @@ fn the_level_is_named_in_the_table_and_a_method_without_intervals_says_so() {
         "p value   90% CI\n",
         "each interval at the level 1 − 0.1/3",
         "each interval at the level 0.99^(1/3)",
-        "ci · 90%\n",
+        "ci: 90%\n",
     ] {
         assert!(stdout.contains(said), "{said}\n{stdout}");
     }
@@ -1879,7 +1879,7 @@ fn games_howell_in_every_form_and_every_message() {
     // The table has the degrees of freedom of each pair, and the lines under it say what the
     // comparison rests on.
     for said in [
-        "posthoc · Games–Howell · s by site\n",
+        "posthoc: Games–Howell, s by site\n",
         "t value    df   p value   95% CI\n",
         "p value   99% CI\n",
         "Games–Howell over 3 comparisons of 3 groups: p-values and intervals from the studentized range on each pair's own degrees of freedom, family-wise\n",

@@ -2,7 +2,7 @@
 source: crates/zeff-engine/tests/coef_plot_of_several.rs
 expression: outcome.output.stdout
 ---
-plot · m1, m2 · estimate against place
+plot: m1, m2, estimate against place
 
   axis   title      scale    limits                  breaks
   x                 linear   0.4 to 4.6              union, female, exper, educ
@@ -18,7 +18,7 @@ plot · m1, m2 · estimate against place
 
 caption: Bars: 95% confidence intervals
 coordinates: flipped, `x` up the side and `y` along the foot
-plot · m1, m2 · estimate against place
+plot: m1, m2, estimate against place
 
   axis   title      scale    limits                    breaks
   x                 linear   0.4 to 2.6                Years of schooling, union
@@ -34,7 +34,7 @@ plot · m1, m2 · estimate against place
 
 caption: Bars: 95% confidence intervals
 coordinates: flipped, `x` up the side and `y` along the foot
-plot · g1, g2 · estimate against place
+plot: g1, g2, estimate against place
 
   axis   title        scale    limits                breaks
   x                   linear   0.4 to 3.6            female, exper, educ
@@ -51,7 +51,7 @@ plot · g1, g2 · estimate against place
 title: Odds of union membership
 caption: Bars: 95% confidence intervals
 coordinates: flipped, `x` up the side and `y` along the foot
-plot · g2 · estimate against term
+plot: g2, estimate against term
 
   axis   title        scale      limits                breaks
   x                   category   0.4 to 2.6            educ, female
@@ -64,7 +64,7 @@ plot · g2 · estimate against term
 
 caption: Bars: 95% confidence intervals
 coordinates: flipped, `x` up the side and `y` along the foot
-plot · m2 · estimate against term
+plot: m2, estimate against term
 
   axis   title      scale      limits                  breaks
   x                 category   0.4 to 2.6              Schooling, (intercept)
@@ -77,7 +77,7 @@ plot · m2 · estimate against term
 
 caption: Bars: 95% confidence intervals
 coordinates: flipped, `x` up the side and `y` along the foot
-plot · m1 · estimate against place
+plot: m1, estimate against place
 
   axis   title      scale    limits                     breaks
   x                 linear   0.4 to 2.6                 exper, educ
@@ -93,7 +93,7 @@ plot · m1 · estimate against place
 
 caption: Bars: 95% confidence intervals
 coordinates: flipped, `x` up the side and `y` along the foot
-plot · (1), (2) · estimate against place
+plot: (1), (2), estimate against place
 
   axis   title      scale    limits                     breaks
   x                 linear   0.4 to 2.6                 exper, educ

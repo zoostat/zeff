@@ -148,7 +148,7 @@ warning[W0208]: no arm of the `case` matched, so its value is NA (line 2)
   = help: add a last arm for the rest, `_ => value`
 
 ## case_rows_no_match (exit 0)
-frame · 4 rows × 2 variables
+frame: 4 rows × 2 variables
 
        x    y
   1    1    0
@@ -197,7 +197,7 @@ error[Z0214]: a `case` arm gives a Category column, which does not combine row b
   = help: write `to(x, Str)` to use its labels, or `to(x, Int)` for its level positions (section 3.7, "Conversions")
 
 ## case_date (exit 0)
-frame · 2 rows × 4 variables
+frame: 2 rows × 4 variables
 
       id   sold         amount   d
   1    1   2026-01-05       10   NA

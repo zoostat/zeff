@@ -258,7 +258,7 @@ fn the_graph_of_section_7_3_is_a_figure_in_the_three_formats() {
     // The line at the foot says what the marks mean, and names only what the diagram has.
     assert_eq!(
         diagram::key(&form).as_deref(),
-        Some("exposure training · outcome productivity · dashed outline: latent")
+        Some("exposure training, outcome productivity, dashed outline: latent")
     );
     let key: Vec<&Primitive> = drawing
         .items
@@ -322,7 +322,7 @@ fn every_mark_of_a_diagram() {
     assert_eq!(
         diagram::key(&form).as_deref(),
         Some(
-            "dashed outline: latent · double outline: selected on · dashed arrow: a common cause not observed"
+            "dashed outline: latent, double outline: selected on, dashed arrow: a common cause not observed"
         )
     );
     zeff_validation::check(
@@ -898,6 +898,6 @@ fn every_mark_and_the_scale_are_refused_on_a_diagram() {
         outcome
             .output
             .stdout
-            .starts_with("plot · causal graph · 2 nodes, 1 edge\n")
+            .starts_with("plot: causal graph, 2 nodes, 1 edge\n")
     );
 }

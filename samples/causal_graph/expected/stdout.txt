@@ -13,7 +13,7 @@ dag {
     latent ability
 }
 []
-instruments · 4 for the effect of training on productivity
+instruments: 4 for the effect of training on productivity
 
   instrument   given
   age
@@ -23,7 +23,7 @@ instruments · 4 for the effect of training on productivity
 
 an instrument with variables under `given` is valid only with those held fixed in the model
 latent, so no instrument and in no set: ability
-implied_independencies · 15 statements, 11 tested on staff
+implied_independencies: 15 statements, 11 tested on staff
 
   variable   independent of   given               r   95% CI                p   p (holm)       N
   age        distance                         0.043   [0.003, 0.083]    0.034      0.345   2,400
@@ -49,7 +49,7 @@ not tested: offer and region: region is a category of 4 levels, and a correlatio
 not tested: region and tenure given training: region is a category of 4 levels, and a correlation is of numbers
 latent, in no statement: ability
 5.39207
-check · naive · the effect of training on productivity
+check: naive, the effect of training on productivity
 the regressors are not a sufficient adjustment set for the effect of training on productivity
 
   regressor   in the graph
@@ -58,7 +58,7 @@ the regressors are not a sufficient adjustment set for the effect of training on
   age         harmless: closes no path and opens none
   distance    harmless: closes no path and opens none
   site        closes a path that is no effect
-ivreg · productivity ~ age + training · fe: site
+ivreg: productivity ~ age + training, fe: site
 N = 2,400 (no singletons)
 fixed effects: site (12)
 standard errors: robust (HC1)
@@ -67,9 +67,10 @@ standard errors: robust (HC1)
   age         -0.0004      0.0095     -0.04     0.966   [-0.0190, 0.0182]
   training     4.6031      0.4279     10.76    <0.001   [3.7641, 5.4421]
 
-instrumented: training · instruments: offer
-Kleibergen–Paap F 747.81 · effective F 747.81 (critical value 23.11)
-exclusion_check · iv · offer as an instrument for training
+instrumented: training
+instruments: offer
+Kleibergen–Paap F 747.81, effective F 747.81 (critical value 23.11)
+exclusion_check: iv, offer as an instrument for training
 offer satisfies the exclusion restriction in the graph
 
   the instrument                                in the graph
@@ -79,7 +80,7 @@ offer satisfies the exclusion restriction in the graph
   related to training                           yes
 
 held fixed, as the fit holds them: age and site
-reliability · Cronbach's alpha · 6 items
+reliability: Cronbach's alpha, 6 items
 N = 986 rows with every item
 alpha = 0.851   95% CI [0.836, 0.865] (Feldt)
 alpha of the standardized items = 0.851   average correlation between items = 0.487
@@ -91,7 +92,7 @@ alpha of the standardized items = 0.851   average correlation between items = 0.
   eng4 (reversed)   2.966   1.027                   0.656                    0.822
   eng5              3.024   0.976                   0.575                    0.837
   eng6              3.055   1.032                   0.607                    0.831
-mcnemar_test · recommend_before × recommend_after · continuity-corrected
+mcnemar_test: recommend_before × recommend_after, continuity-corrected
   H0: the population proportions of yes are equal in recommend_before and recommend_after
       π(recommend_before) − π(recommend_after) = 0
   H1: the population proportions of yes differ between recommend_before and recommend_after

@@ -654,7 +654,7 @@ fn a_variable_too_large_or_too_small_to_scale_is_named_so() {
         assert!(!instrument.contains("zero in every row"), "{instrument}");
         // The fit is the fit without that instrument.
         assert!(
-            instrument.contains("instrumented: training · instruments: offer\n"),
+            instrument.contains("instrumented: training\ninstruments: offer\n"),
             "{instrument}"
         );
         edge(
@@ -687,7 +687,7 @@ fn a_variable_too_large_or_too_small_to_scale_is_named_so() {
     assert!(!second.contains("nothing is instrumented"), "{second}");
     assert!(
         second.contains(
-            "instrumented: training · instruments: offer, distance\nCragg–Donald F 387.89\n"
+            "instrumented: training\ninstruments: offer, distance\nCragg–Donald F 387.89\n"
         ),
         "{second}"
     );
@@ -727,7 +727,7 @@ fn a_range_of_variables_in_the_instruments_is_the_variables_written_out() {
         "{frame}staff.ivreg(productivity ~ e1 + e2 + e3, instruments: e1 + e2 + e3 ~ z1 + z2 + z3 + employee)\n"
     ));
     assert!(
-        ranged.contains("instrumented: e1, e2, e3 · instruments: z1, z2, z3, employee"),
+        ranged.contains("instrumented: e1, e2, e3\ninstruments: z1, z2, z3, employee"),
         "{ranged}"
     );
     assert_eq!(from_the_table(&ranged), from_the_table(&written));
@@ -777,7 +777,7 @@ fn a_dropped_instrumented_regressor_leaves_the_statistics_of_those_that_remain()
     let lines = |text: &str| -> Vec<String> {
         text.lines()
             .filter(|l| {
-                !l.starts_with("ivreg ·")
+                !l.starts_with("ivreg:")
                     && !l.starts_with("note:")
                     && !l.contains("(omitted)")
                     && !l.trim_start().starts_with("term")
@@ -787,7 +787,7 @@ fn a_dropped_instrumented_regressor_leaves_the_statistics_of_those_that_remain()
     };
     assert_eq!(lines(&with), lines(&without));
     for wanted in [
-        "Kleibergen–Paap F 402.49 · effective F 384.91 (critical value 19.66)",
+        "Kleibergen–Paap F 402.49, effective F 384.91 (critical value 19.66)",
         "95% confidence set for the coefficient of training: from 3.1017 to 5.4058",
     ] {
         assert!(with.contains(wanted), "{with}");

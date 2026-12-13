@@ -393,7 +393,7 @@ fn a_module_function_fails_under_its_own_file() {
     assert!(
         kept.output
             .stdout
-            .starts_with("failed · Z0801 at functions/fit.zeff:7:"),
+            .starts_with("failed: Z0801 at functions/fit.zeff:7,"),
         "{}",
         kept.output.stdout
     );

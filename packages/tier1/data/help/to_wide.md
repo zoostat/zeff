@@ -63,7 +63,7 @@ to_long, merge, aggregate
 >     .where((worker == 1 || worker == 15 || worker == 17) && year >= 2019)
 >     .select([worker, year, wage, educ])
 > w.to_wide(values_from: wage, id: worker, names_from: year)
-frame · 3 rows × 4 variables
+frame: 3 rows × 4 variables
 
       worker   wage_2019   wage_2020   wage_2021
   1        1       26.39       33.07       26.65
@@ -74,7 +74,7 @@ note: the panel declaration `worker × year` dropped: `to_wide` reshaped the row
 
 // A variable that is neither an id, the names nor the values is left out, and the note says so; named in `id:` it is kept.
 > w.to_wide(values_from: wage, id: [worker, educ], names_from: year)
-frame · 3 rows × 5 variables
+frame: 3 rows × 5 variables
 
       worker   educ   wage_2019   wage_2020   wage_2021
   1        1     17       26.39       33.07       26.65

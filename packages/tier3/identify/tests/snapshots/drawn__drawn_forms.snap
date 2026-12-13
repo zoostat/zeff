@@ -2,7 +2,7 @@
 source: packages/tier3/identify/tests/drawn.rs
 expression: "format!(\"{stdout}---\\n{stderr}\")"
 ---
-plot · causal graph · 6 nodes, 7 edges
+plot: causal graph, 6 nodes, 7 edges
 
   node           kind
   ability        latent
@@ -13,7 +13,7 @@ plot · causal graph · 6 nodes, 7 edges
   region         observed
 
 placed in layers, down the page
-plot · causal graph · 6 nodes, 7 edges
+plot: causal graph, 6 nodes, 7 edges
 
   node           kind       part
   ability        latent
@@ -24,7 +24,7 @@ plot · causal graph · 6 nodes, 7 edges
   region         observed
 
 placed in layers, down the page
-plot · causal graph · 6 nodes, 7 edges
+plot: causal graph, 6 nodes, 7 edges
 
   node           kind       part
   ability        latent
@@ -35,7 +35,7 @@ plot · causal graph · 6 nodes, 7 edges
   region         observed
 
 placed in layers, to the right
-plot · causal graph · 6 nodes, 7 edges
+plot: causal graph, 6 nodes, 7 edges
 
   node           kind
   ability        latent
@@ -47,7 +47,7 @@ plot · causal graph · 6 nodes, 7 edges
 
 placed in layers, down the page
 on one layer: ability, age, region
-plot · causal graph · 6 nodes, 7 edges
+plot: causal graph, 6 nodes, 7 edges
 
   node           kind
   ability        latent
@@ -59,7 +59,7 @@ plot · causal graph · 6 nodes, 7 edges
 
 placed in layers, down the page
 12 mm between layers, 6.5 mm between neighbours
-plot · causal graph · 4 nodes, 4 edges
+plot: causal graph, 4 nodes, 4 edges
 
   node   kind       part
   x      observed   exposure
@@ -68,7 +68,7 @@ plot · causal graph · 4 nodes, 4 edges
   u      latent
 
 placed by the script, each node on its place of a grid
-plot · causal graph · 4 nodes, 4 edges
+plot: causal graph, 4 nodes, 4 edges
 
   node   kind
   x      observed
@@ -78,20 +78,20 @@ plot · causal graph · 4 nodes, 4 edges
 
 placed by the script, each node on its place of a grid
 10 mm between layers, 4 mm between neighbours
-plot · causal graph · 2 nodes, 1 edge
+plot: causal graph, 2 nodes, 1 edge
 
   node          kind
   gross sales   observed
   profit        observed
 
 placed by the script, each node on its place of a grid
-plot · causal graph · 1 node, 0 edges
+plot: causal graph, 1 node, 0 edges
 
   node   kind
   a      observed
 
 placed in layers, down the page
-plot · causal graph · 0 nodes, 0 edges
+plot: causal graph, 0 nodes, 0 edges
 
   node   kind
 

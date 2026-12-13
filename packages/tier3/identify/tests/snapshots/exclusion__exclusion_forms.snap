@@ -2,7 +2,7 @@
 source: packages/tier3/identify/tests/exclusion.rs
 expression: "format!(\"{stdout}---\\n{stderr}\")"
 ---
-exclusion_check · m · offer as an instrument for training
+exclusion_check: m, offer as an instrument for training
 offer satisfies the exclusion restriction in the graph
 
   the instrument                                in the graph
@@ -12,7 +12,7 @@ offer satisfies the exclusion restriction in the graph
   related to training                           yes
 
 held fixed, as the fit holds them: region
-exclusion_check · m · distance as an instrument for training
+exclusion_check: m, distance as an instrument for training
 distance satisfies the exclusion restriction in the graph
 
   the instrument                                in the graph
@@ -22,7 +22,7 @@ distance satisfies the exclusion restriction in the graph
   related to training                           yes
 
 held fixed, as the fit holds them: region
-exclusion_check · bare · offer as an instrument for training
+exclusion_check: bare, offer as an instrument for training
 offer does not satisfy the exclusion restriction in the graph
 
   the instrument                                in the graph
@@ -32,7 +32,7 @@ offer does not satisfy the exclusion restriction in the graph
   related to training                           yes
 
 no regressor is held fixed: the fit has none but the instrumented
-exclusion_check · offer as an instrument for training
+exclusion_check: offer as an instrument for training
 offer satisfies the exclusion restriction in the graph
 
   the instrument                                in the graph
@@ -43,7 +43,7 @@ offer satisfies the exclusion restriction in the graph
 
 held fixed, as the fit holds them: region
 not in the graph, so the check says nothing of it: age
-exclusion_check · offer as an instrument for training and tenure
+exclusion_check: offer as an instrument for training and tenure
 offer does not satisfy the exclusion restriction in the graph
 
   the instrument                                           in the graph
@@ -53,7 +53,7 @@ offer does not satisfy the exclusion restriction in the graph
   related to training and tenure                           yes
 
 no regressor is held fixed: the fit has none but the instrumented
-exclusion_check · tenure as an instrument for training
+exclusion_check: tenure as an instrument for training
 tenure does not satisfy the exclusion restriction in the graph
 
   the instrument                                in the graph
@@ -63,7 +63,7 @@ tenure does not satisfy the exclusion restriction in the graph
   related to training                           yes
 
 no regressor is held fixed: the fit has none but the instrumented
-exclusion_check · site as an instrument for training
+exclusion_check: site as an instrument for training
 site does not satisfy the exclusion restriction in the graph
 
   the instrument                                in the graph
@@ -73,7 +73,7 @@ site does not satisfy the exclusion restriction in the graph
   related to training                           yes
 
 no regressor is held fixed: the fit has none but the instrumented
-exclusion_check · bare · offer as an instrument for training
+exclusion_check: bare, offer as an instrument for training
 offer does not satisfy the exclusion restriction in the graph
 
   the instrument                                in the graph
@@ -85,7 +85,7 @@ offer does not satisfy the exclusion restriction in the graph
 
 no regressor is held fixed: the fit has none but the instrumented
 held fixed by the selection of the data: region and tenure
-exclusion_check · bare · offer as an instrument for training
+exclusion_check: bare, offer as an instrument for training
 offer satisfies the exclusion restriction in the graph
 
   the instrument                                in the graph

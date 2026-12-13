@@ -3,7 +3,7 @@ source: packages/tier1/data/tests/summary.rs
 expression: all
 ---
 ## rows_skipped (exit 0)
-summary · w
+summary: w
 
   variable   N   missing     mean      sd      min      max
   id         3         0    2.000   1.000    1.000    3.000
@@ -12,14 +12,14 @@ summary · w
 warning[W0201]: 1 row with NA in hours was skipped (line 2)
 
 ## all_missing (exit 0)
-summary · d
+summary: d
 
   variable   N   missing   mean   sd   min   max
   x          0         3     NA   NA    NA    NA
 warning[W0201]: all 3 rows have NA in x: its statistics are NA (line 2)
 
 ## one_value (exit 0)
-summary · frame
+summary: frame
 
   variable   N   missing    mean   sd     min     max
   b          1         1   1.000   NA   1.000   1.000
@@ -27,14 +27,14 @@ warning[W0201]: 1 row with NA in b was skipped (line 1)
 warning[W0205]: sd needs at least two values, but b has one: its sd is NA (line 1)
 
 ## no_values (exit 0)
-summary · e
+summary: e
 
   variable   N   missing   mean   sd   min   max
   x          0         0     NA   NA    NA    NA
 warning[W0201]: x has no values: its statistics are NA (line 2)
 
 ## infinities (exit 0)
-summary · d
+summary: d
 
   variable   N   missing   mean   sd     min   max
   plus       3         0    Inf   NA   1.000   Inf
@@ -126,7 +126,7 @@ error[Z0401]: `summary` cannot be called on an Int
   = help: usage: `data.summary(vars: Vars, stats: List<n | missing | mean | sd | min | max>, by: Vars, weights: Var, weight_type: frequency | analytic | sampling = sampling)`
 
 ## unknown_option (exit 0)
-summary · by id
+summary: by id
 
   id   variable   N   missing     mean   sd      min      max
   1    id         1         0    1.000   NA    1.000    1.000

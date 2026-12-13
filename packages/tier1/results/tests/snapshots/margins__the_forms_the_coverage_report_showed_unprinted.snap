@@ -57,7 +57,7 @@ error[Z0401]: `at:` holds the category `industry` at one of its levels, but this
 === let wages = dataset(wages)
 let w = wages.add(twice = educ * 2, thrice = exper * 3)
 w.reg(log(wage) ~ educ + exper + twice + thrice).margins([twice, thrice]) ===
-margins · log(wage) ~ educ + exper + twice + thrice · average marginal effects
+margins: log(wage) ~ educ + exper + twice + thrice, average marginal effects
 averaged over the 18,179 observations the fit used
 standard errors: classical, by the delta method
 
@@ -78,7 +78,7 @@ print(e.std_errors(twice))
 wages.reg(log(wage) ~ educ + abs(exper - exper)).margins(exper) ===
 NA
 NA
-margins · log(wage) ~ educ + abs(exper - exper) · average marginal effects
+margins: log(wage) ~ educ + abs(exper - exper), average marginal effects
 averaged over the 18,179 observations the fit used
 standard errors: classical, by the delta method
 
@@ -105,7 +105,7 @@ error[Z0417]: `margins` cannot take the effect of `exper`: it enters the model t
 
 === let wages = dataset(wages)
 wages.reg(log(wage) ~ educ + exper + abs(exper)).margins(exper) ===
-margins · log(wage) ~ educ + exper + abs(exper) · average marginal effects
+margins: log(wage) ~ educ + exper + abs(exper), average marginal effects
 averaged over the 18,179 observations the fit used
 standard errors: classical, by the delta method
 
@@ -123,24 +123,24 @@ let m = wages.add(long = hours > 40).reg(log(wage) ~ educ + long)
 m.margins(at: {long: 0.5})
 m.margins(at: {long: true})
 m.margins(at: {long: false}) ===
-margins · m · average adjusted prediction
-reg · log(wage) ~ educ + long
+margins: m, average adjusted prediction
+reg: log(wage) ~ educ + long
 averaged over the 18,167 observations the fit used
 at: long = 0.5
 standard errors: classical, by the delta method
 
   quantity     estimate   std.error   t value   p value   95% CI
   prediction     3.1941      0.0035    906.42    <0.001   [3.1872, 3.2010]
-margins · m · average adjusted prediction
-reg · log(wage) ~ educ + long
+margins: m, average adjusted prediction
+reg: log(wage) ~ educ + long
 averaged over the 18,167 observations the fit used
 at: long = true
 standard errors: classical, by the delta method
 
   quantity     estimate   std.error   t value   p value   95% CI
   prediction     3.2054      0.0055    587.52    <0.001   [3.1947, 3.2161]
-margins · m · average adjusted prediction
-reg · log(wage) ~ educ + long
+margins: m, average adjusted prediction
+reg: log(wage) ~ educ + long
 averaged over the 18,167 observations the fit used
 at: long = false
 standard errors: classical, by the delta method
@@ -153,7 +153,7 @@ standard errors: classical, by the delta method
 === let wages = dataset(wages)
 let w = wages.add(one = to(union, Int) + 0).label(one, [1 => "member"])
 w.reg(log(wage) ~ educ + one).margins(one) ===
-margins · log(wage) ~ educ + one · average marginal effects
+margins: log(wage) ~ educ + one, average marginal effects
 averaged over the 18,201 observations the fit used
 standard errors: classical, by the delta method
 
@@ -167,7 +167,7 @@ wages.reg(log(wage) ~ educ + exp(-exper / 10)).margins(exper)
 wages.reg(log(wage) ~ educ + (-exper)^2).margins(exper)
 wages.reg(log(wage) ~ educ + min(exper, 20)).margins(exper)
 wages.reg(log(wage) ~ educ + log(exper + 1, 10)).margins(exper) ===
-margins · log(wage) ~ educ + exp(-exper / 10) · average marginal effects
+margins: log(wage) ~ educ + exp(-exper / 10), average marginal effects
 averaged over the 18,179 observations the fit used
 standard errors: classical, by the delta method
 
@@ -175,7 +175,7 @@ standard errors: classical, by the delta method
   exper      dy/dx        0.0227      0.0005     50.08    <0.001   [0.0218, 0.0236]
 
 the slope of `exper` is taken through `exp(-exper / 10)`
-margins · log(wage) ~ educ + (-exper)^2 · average marginal effects
+margins: log(wage) ~ educ + (-exper)^2, average marginal effects
 averaged over the 18,179 observations the fit used
 standard errors: classical, by the delta method
 
@@ -183,7 +183,7 @@ standard errors: classical, by the delta method
   exper      dy/dx        0.0188      0.0004     42.50    <0.001   [0.0179, 0.0196]
 
 the slope of `exper` is taken through `(-exper)^2`
-margins · log(wage) ~ educ + min(exper, 20) · average marginal effects
+margins: log(wage) ~ educ + min(exper, 20), average marginal effects
 averaged over the 18,179 observations the fit used
 standard errors: classical, by the delta method
 
@@ -192,7 +192,7 @@ standard errors: classical, by the delta method
 
 the slope of `exper` is taken through `min(exper, 20)`
 the slope of `exper` through `min(exper, 20)` is a central difference with a step of 0.00022, right where the term is smooth
-margins · log(wage) ~ educ + log(exper + 1, 10) · average marginal effects
+margins: log(wage) ~ educ + log(exper + 1, 10), average marginal effects
 averaged over the 18,179 observations the fit used
 standard errors: classical, by the delta method
 

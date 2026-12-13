@@ -56,7 +56,7 @@ fn ids(json: &Json) -> Vec<i64> {
 fn take_column<'a>(lines: &mut impl Iterator<Item = &'a str>) -> Vec<i64> {
     let header = lines.next().expect("a column header");
     let n: usize = header
-        .strip_prefix("Column<Int> · ")
+        .strip_prefix("Column<Int>: ")
         .and_then(|h| h.split(' ').next())
         .and_then(|n| n.parse().ok())
         .unwrap_or_else(|| panic!("not a column header: {header}"));
@@ -152,10 +152,10 @@ fn add_defines_variables_left_to_right_and_replaces_with_a_note() {
     assert_eq!(
         stdout,
         "id\nwage\nhours\nname\npay\ndouble\nyear\nflag\nwho\n\
-         Column<Float> · 3 values\n936\n665\nNA\n\
-         Column<Float> · 3 values\n2.34\n1.9\n3.12\n\
-         Column<Int> · 3 values\n45\n40\nNA\n\
-         Column<Bool> · 3 values\ntrue\nfalse\ntrue\n"
+         Column<Float>: 3 values\n936\n665\nNA\n\
+         Column<Float>: 3 values\n2.34\n1.9\n3.12\n\
+         Column<Int>: 3 values\n45\n40\nNA\n\
+         Column<Bool>: 3 values\ntrue\nfalse\ntrue\n"
     );
     insta::assert_snapshot!("add_notes", without_format_notes(&stderr));
     // Metadata of the untouched variables survives, and the frame's source does too.
@@ -197,12 +197,12 @@ fn update_changes_values_where_asked_and_keeps_the_type() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "Column<Int> · 3 values\n40\n35\n38\n\
-         Column<Float> · 3 values\n46.8\n19\n31.2\n\
-         Column<Float> · 3 values\n1\n1\n1\n\
-         Column<Str> · 3 values\nAnn\nn\nCy\n\
-         Column<Float> · 3 values\n80\n70\nNA\n\
-         Column<Float> · 3 values\n23.4\n19\n31.2\n"
+        "Column<Int>: 3 values\n40\n35\n38\n\
+         Column<Float>: 3 values\n46.8\n19\n31.2\n\
+         Column<Float>: 3 values\n1\n1\n1\n\
+         Column<Str>: 3 values\nAnn\nn\nCy\n\
+         Column<Float>: 3 values\n80\n70\nNA\n\
+         Column<Float>: 3 values\n23.4\n19\n31.2\n"
     );
     insta::assert_snapshot!("update_notes", without_format_notes(&stderr));
     // The variable keeps its metadata and position.
@@ -243,12 +243,12 @@ fn sort_is_stable_puts_na_last_and_orders_text_by_code_point() {
     assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
     assert_eq!(
         outcome.output.stdout,
-        "Column<Int> · 6 values\n2\n4\n1\n3\n6\n5\n\
-         Column<Int> · 6 values\n1\n3\n6\n2\n4\n5\n\
-         Column<Int> · 6 values\n4\n6\n2\n1\n5\n3\n\
-         Column<Int> · 6 values\n5\n1\n2\n6\n4\n3\n\
-         Column<Int> · 6 values\n2\n5\n1\n3\n6\n4\n\
-         Column<Int> · 6 values\n4\n2\n6\n1\n3\n5\n\
+        "Column<Int>: 6 values\n2\n4\n1\n3\n6\n5\n\
+         Column<Int>: 6 values\n1\n3\n6\n2\n4\n5\n\
+         Column<Int>: 6 values\n4\n6\n2\n1\n5\n3\n\
+         Column<Int>: 6 values\n5\n1\n2\n6\n4\n3\n\
+         Column<Int>: 6 values\n2\n5\n1\n3\n6\n4\n\
+         Column<Int>: 6 values\n4\n2\n6\n1\n3\n5\n\
          6\n"
     );
     let mut all = String::new();
@@ -373,7 +373,7 @@ fn the_boundaries_say_their_code_and_their_reason() {
         "{wages}w.update(wage = 0, where: hours > 100)[\"wage\"]\n"
     ));
     assert_eq!(code, 0, "{stderr}");
-    assert_eq!(stdout, "Column<Float> · 3 values\n23.4\n19\n31.2\n");
+    assert_eq!(stdout, "Column<Float>: 3 values\n23.4\n19\n31.2\n");
     assert!(
         stderr.contains("note: 1 row where `hours > 100` was NA was left unchanged"),
         "{stderr}"
@@ -390,7 +390,7 @@ fn the_boundaries_say_their_code_and_their_reason() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "Column<Int> · 1 value\n42\nColumn<Int> · 1 value\n84\nColumn<Int> · 1 value\n1\n0\n"
+        "Column<Int>: 1 value\n42\nColumn<Int>: 1 value\n84\nColumn<Int>: 1 value\n1\n0\n"
     );
     let on = |function: &str, dataset: &str| zeff_validation::check(function, REFERENCE, dataset);
     on("sort", "one_row").edge("one row", "the row");

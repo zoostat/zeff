@@ -20,8 +20,8 @@ reports it.
 > let staff = dataset(staff)
 > let g = staff.glm(training ~ offer + age + distance, family: binomial)
 > g.margins(offer, type: mem)
-margins · g · marginal effects at the means
-glm · training ~ offer + age + distance · binomial, logit
+margins: g, marginal effects at the means
+glm: training ~ offer + age + distance, binomial, logit
 on the scale of the probability, at the means over the 2,400 observations the fit used
 standard errors: classical, by the delta method
 

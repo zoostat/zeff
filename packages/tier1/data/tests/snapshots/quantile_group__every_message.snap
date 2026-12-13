@@ -20,7 +20,7 @@ error[Z0401]: `at:` of `winsorize` is a share between 0 and 0.5; above 0.5 the c
 
 frame(x = [1.0, NA, 3]).add(w = winsorize(x))
 ---
-frame · 3 rows × 2 variables
+frame: 3 rows × 2 variables
 
        x      w
   1    1   1.02
@@ -180,7 +180,7 @@ error[Z0401]: `n` of `bin` must be an Int, but this is a List<Int>
 
 frame(x = [-Inf, Inf]).add(q = bin(x, n: 2))
 ---
-frame · 2 rows × 2 variables
+frame: 2 rows × 2 variables
 
          x   q
   1   -Inf   NA

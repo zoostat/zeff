@@ -54,7 +54,7 @@ fn items(values: &Json, text: bool) -> String {
 fn column(values: &Json) -> Vec<String> {
     let values = values.as_array().unwrap();
     let mut lines = vec![format!(
-        "Column<Int> · {} {}",
+        "Column<Int>: {} {}",
         values.len(),
         if values.len() == 1 { "value" } else { "values" }
     )];
@@ -114,7 +114,7 @@ fn the_rows_and_the_rows_of_each_group_agree_with_r() {
         "let e = frame(g = [1, 2], x = [1.5, 2.5]).where(g > 2)\ne.add(k = row_number()).n_rows()\ne.add(k = row_number(), by: g).n_rows()\ne.add(k = row_number())[\"k\"]\n",
     );
     assert_eq!(code, 0, "{stderr}");
-    assert_eq!(stdout, "0\n0\nColumn<Int> · 0 values\n[]\n");
+    assert_eq!(stdout, "0\n0\nColumn<Int>: 0 values\n[]\n");
     assert_eq!(stderr, "note: no row kept: the result is empty (line 1)\n");
     zeff_validation::check("row_number", REFERENCE, "groups: empty").edge(
         "an empty frame",
@@ -153,7 +153,7 @@ fn two_grouping_variables_and_rows_sorted_first_agree_with_r() {
     ));
     let mut expected = column(&sorted["day_sorted"]);
     expected.extend(column(&sorted["by"]));
-    expected.push("Column<Str> · 5 values".to_string());
+    expected.push("Column<Str>: 5 values".to_string());
     expected.extend(
         sorted["patient_sorted"]
             .as_array()
@@ -239,27 +239,27 @@ fn it_stands_in_add_update_where_and_in_an_expression() {
             // The last row of the frame.
             "5",
             // Counted from the end of each group.
-            "Column<Int> · 5 values",
+            "Column<Int>: 5 values",
             "3",
             "2",
             "2",
             "1",
             "1",
             // `update` keeps the variable's type, Float.
-            "Column<Float> · 5 values",
+            "Column<Float>: 5 values",
             "1",
             "2",
             "3",
             "4",
             "5",
             // The first row of each group.
-            "Column<Float> · 2 values",
+            "Column<Float>: 2 values",
             "3",
             "2",
             // The fourth row of the frame is the third of its group.
-            "Column<Int> · 1 value",
+            "Column<Int>: 1 value",
             "3",
-            "Column<Int> · 5 values",
+            "Column<Int>: 5 values",
             "10",
             "20",
             "30",

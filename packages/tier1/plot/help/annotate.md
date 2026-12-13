@@ -96,7 +96,7 @@ text, labels, hline, vline, plot
 >     .annotate(text: "others", x: 2017, y: 26.2)
 warning[W0201]: 211 rows with NA in wage were skipped (line 1)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 1)
-plot · u · wage against year
+plot: u, wage against year
 
   axis   title           scale    limits               breaks
   x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
@@ -118,7 +118,7 @@ legend: not drawn
 >     .lines()
 >     .legend(none)
 >     .annotate(text: "union members", x: 2012, y: 29, size: 11)
-plot · u · wage against year
+plot: u, wage against year
 
   axis   title           scale    limits               breaks
   x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
@@ -142,7 +142,7 @@ legend: not drawn
 >     .annotate(text: "highest", x: "Finance", y: 36.5)
 warning[W0201]: 26 rows with NA in wage were skipped (line 14)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 14)
-plot · s · wage against industry
+plot: s, wage against industry
 
   axis   title      scale      limits
   x      Industry   category   0.4 to 12.6
@@ -164,7 +164,7 @@ plot · s · wage against industry
 >     .lines()
 >     .points()
 >     .annotate(text: "second visit", x: date("2024-02-29"), y: 5.3)
-plot · visits · level against day
+plot: visits, level against day
 
   axis   title   scale    limits                     breaks
   x      day     date     2024-01-07 to 2024-06-27   2024-02, 2024-03, 2024-04, 2024-05, 2024-06

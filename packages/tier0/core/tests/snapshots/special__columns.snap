@@ -3,31 +3,31 @@ source: packages/tier0/core/tests/special.rs
 assertion_line: 133
 expression: "format!(\"{stdout}---\\n{}\", without_format_notes(&stderr))"
 ---
-Column<Float> · 5 values
+Column<Float>: 5 values
 1.77245
 NA
 24
 NA
 NA
-Column<Float> · 5 values
+Column<Float>: 5 values
 6
 NA
 Inf
 2.4329e+18
 NA
-Column<Float> · 5 values
+Column<Float>: 5 values
 3
 NA
 14535
 190
 NA
-Column<Float> · 5 values
+Column<Float>: 5 values
 1.33333
 NA
 0.0333333
 NA
 NA
-Column<Float> · 5 values
+Column<Float>: 5 values
 0.572365
 Inf
 3.17805

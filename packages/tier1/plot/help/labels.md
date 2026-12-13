@@ -116,7 +116,7 @@ plot, legend, scale, export
 >     caption: "Source: the wages data shipped with Zeff.",
 > )
 note: 26 rows with NA in wage dropped (line 2)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -134,7 +134,7 @@ caption: Source: the wages data shipped with Zeff.
 
 // The titles of the two axes and of the legend of colour, in the place of the labels of the variables.
 > p.labels(x: "Years of schooling completed", y: "Wage for an hour", color: "Member of a union")
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                          scale    limits              breaks
   x      Years of schooling completed   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -148,7 +148,7 @@ plot · w · wage against educ
 
 // An empty text leaves a title out.
 > p.labels(x: "", y: "")
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title   scale    limits              breaks
   x              linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -165,7 +165,7 @@ plot · w · wage against educ
 >     .plot(x: educ, y: wage, size: hours, shape: female)
 >     .points(alpha: 0.3)
 >     .labels(size: "Hours in a week", shape: "Sex of the worker")
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -184,7 +184,7 @@ note: 29 rows with NA in wage or hours dropped (line 10)
 >     .plot(x: industry, fill: union)
 >     .bars()
 >     .labels(fill: "Member of a union", y: "Workers")
-plot · w · industry
+plot: w, industry
 
   axis   title      scale      limits           breaks
   x      Industry   category   0.4 to 12.6      Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more

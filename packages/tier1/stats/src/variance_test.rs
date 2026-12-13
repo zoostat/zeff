@@ -503,7 +503,7 @@ pub fn variance_test(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fai
         follow_up: None,
         terms: Vec::new(),
         method: "variance_test".to_string(),
-        title: format!("variance_test · {var} by {group_name}"),
+        title: format!("variance_test: {var} by {group_name}"),
         hypotheses: Some(hypotheses),
         alternative: Alternative::TwoSided,
         header: Vec::new(),

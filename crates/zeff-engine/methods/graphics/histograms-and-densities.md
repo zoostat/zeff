@@ -20,7 +20,7 @@ lines over one another.
 ## Example
 > let w = dataset(wages).where(year == 2019)
 > w.histogram(wage)
-plot · w · wage
+plot: w, wage
 
   axis   title         scale    limits              breaks
   x      Hourly wage   linear   0.4615 to 109.549   20, 40, 60, 80, 100

@@ -19,7 +19,7 @@ with any item missing are left out and counted.
 
 ## Example
 > dataset(engagement).reliability([eng1..eng6], reverse: [eng4])
-reliability · Cronbach's alpha · 6 items
+reliability: Cronbach's alpha, 6 items
 N = 986 rows with every item
 alpha = 0.851   95% CI [0.836, 0.865] (Feldt)
 alpha of the standardized items = 0.851   average correlation between items = 0.487

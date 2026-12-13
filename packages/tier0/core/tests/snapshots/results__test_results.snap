@@ -2,10 +2,10 @@
 source: packages/tier0/core/tests/results.rs
 expression: text
 ---
-test · m3 · educ == exper
+test: m3, educ == exper
 F(1, 18,179) = 4.21   p = 0.040
 
-compare · m2 against m1
+compare: m2 against m1
 
   model        N        RSS      R²
   m1      18,179   4,121.33   0.210
@@ -13,10 +13,10 @@ compare · m2 against m1
 
 F(11, 18,167) = 30.71   p < 0.001
 
-t_test · Welch two-sample · lwage by female
+t_test: Welch two-sample, lwage by female
 difference (male − female) = 0.153   95% CI [0.138, 0.168]
 t = 20.42   df = 18,074.2   p < 0.001
 Hedges' g = 0.30   95% CI [0.27, 0.33]
 
-test · z
+test: z
 z = 1.96   p = 0.050

@@ -3,7 +3,7 @@ source: packages/tier1/plot/tests/printing.rs
 expression: all
 ---
 == repeats_the_plot
-plot · d · wage against educ
+plot: d, wage against educ
 
   axis   title                scale    limits            breaks
   x      Years of schooling   linear   7.4 to 20.6       8, 10, 12, 14, 16, 18, 20
@@ -15,7 +15,7 @@ plot · d · wage against educ
 note: 6 rows with NA in wage dropped (line 3)
 
 == each_its_own_y
-plot · d · wage against educ
+plot: d, wage against educ
 
   axis   title                scale    limits            breaks
   x      Years of schooling   linear   7.4 to 20.6       8, 10, 12, 14, 16, 18, 20
@@ -29,7 +29,7 @@ note: 6 rows with NA in wage dropped (line 3)
 note: 1 row with NA in hours dropped (line 3)
 
 == a_colour_of_its_own
-plot · d · wage against educ
+plot: d, wage against educ
 
   axis   title                scale    limits            breaks
   x      Years of schooling   linear   7.4 to 20.6       8, 10, 12, 14, 16, 18, 20
@@ -46,7 +46,7 @@ no layer draws `color`: every layer has a `color:` of its own
 note: 6 rows with NA in wage dropped (line 3)
 
 == a_size_of_its_own
-plot · d · wage against educ
+plot: d, wage against educ
 
   axis   title                scale    limits            breaks
   x      Years of schooling   linear   7.4 to 20.6       8, 10, 12, 14, 16, 18, 20
@@ -63,7 +63,7 @@ no layer draws `size`: every layer sets a `size:` of its own
 note: 6 rows with NA in wage dropped (line 3)
 
 == a_size_by_a_variable
-plot · d · wage against educ
+plot: d, wage against educ
 
   axis   title                scale    limits            breaks
   x      Years of schooling   linear   7.4 to 20.6       8, 10, 12, 14, 16, 18, 20
@@ -78,7 +78,7 @@ plot · d · wage against educ
 note: 7 rows with NA in wage or hours dropped (line 3)
 
 == a_shape_by_a_variable
-plot · d · wage against educ
+plot: d, wage against educ
 
   axis   title                scale    limits            breaks
   x      Years of schooling   linear   7.4 to 20.6       8, 10, 12, 14, 16, 18, 20
@@ -93,7 +93,7 @@ plot · d · wage against educ
 note: 6 rows with NA in wage dropped (line 3)
 
 == its_own_missing_rows
-plot · d · wage against educ
+plot: d, wage against educ
 
   axis   title                scale    limits          breaks
   x      Years of schooling   linear   7.4 to 20.6     8, 10, 12, 14, 16, 18, 20
@@ -105,7 +105,7 @@ plot · d · wage against educ
 note: 1 row with NA in hours dropped (line 3)
 
 == a_ramp_of_its_own
-plot · d · wage against educ
+plot: d, wage against educ
 
   axis   title                scale    limits            breaks
   x      Years of schooling   linear   7.4 to 20.6       8, 10, 12, 14, 16, 18, 20
@@ -120,7 +120,7 @@ plot · d · wage against educ
 note: 7 rows with NA in wage or hours dropped (line 3)
 
 == a_name_twice
-plot · d · wage against educ
+plot: d, wage against educ
 
   axis   title                scale    limits               breaks
   x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
@@ -134,7 +134,7 @@ warning[W0102]: `educ` is both a variable of d and a binding; the variable was u
 note: 6 rows with NA in wage / educ dropped (line 4)
 
 == its_frame_written_last
-plot · d · wage against educ
+plot: d, wage against educ
 
   axis   title                scale    limits            breaks
   x      Years of schooling   linear   9.65 to 17.35     10, 12, 14, 16

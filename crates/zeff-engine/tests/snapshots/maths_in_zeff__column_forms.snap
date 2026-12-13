@@ -2,7 +2,7 @@
 source: crates/zeff-engine/tests/maths_in_zeff.rs
 expression: out.output.stdout
 ---
-frame · 4 rows × 5 variables
+frame: 4 rows × 5 variables
 
         p    x          l          q    c
   1   0.1   -2   -2.19722   0.119203   -1

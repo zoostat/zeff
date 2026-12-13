@@ -61,7 +61,7 @@ sign, sqrt, max
 // Row by row on the shipped wages: how far each of one worker's wages is from 25; the missing wage stays missing.
 > let w = dataset(wages).where(worker == 19).select([worker, year, wage, hours, exper])
 > w.add(gap = abs(wage - 25))
-frame · 5 rows × 6 variables · panel worker × year
+frame: 5 rows × 6 variables, panel worker × year
 
       worker   year    wage   hours   exper     gap
   1       19   2012   12.64    29.2       0   12.36

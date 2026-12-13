@@ -18,7 +18,7 @@ checked the same way, with `residual_plot(kind: qq)`.
 ## Example
 > let w = dataset(wages).where(year == 2019)
 > w.qq_plot(log(wage))
-plot · w · log(wage) against theoretical
+plot: w, log(wage) against theoretical
 
   axis   title                                 scale    limits                breaks
   x      Quantiles of normal(mean: 0, sd: 1)   linear   -3.74162 to 3.74162   -2, 0, 2

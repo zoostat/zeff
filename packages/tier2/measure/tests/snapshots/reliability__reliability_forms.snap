@@ -2,7 +2,7 @@
 source: packages/tier2/measure/tests/reliability.rs
 expression: "format!(\"{stdout}---\\n{stderr}\")"
 ---
-reliability · Cronbach's alpha · 6 items
+reliability: Cronbach's alpha, 6 items
 N = 986 rows with every item
 alpha = 0.851   95% CI [0.836, 0.865] (Feldt)
 alpha of the standardized items = 0.851   average correlation between items = 0.487
@@ -14,7 +14,7 @@ alpha of the standardized items = 0.851   average correlation between items = 0.
   eng4 (reversed)   2.966   1.027                   0.656                    0.822
   eng5              3.024   0.976                   0.575                    0.837
   eng6              3.055   1.032                   0.607                    0.831
-reliability · Cronbach's alpha · 6 items
+reliability: Cronbach's alpha, 6 items
 N = 986 rows with every item
 alpha = 0.508   95% CI [0.459, 0.554] (Feldt)
 alpha of the standardized items = 0.520   average correlation between items = 0.153
@@ -26,7 +26,7 @@ alpha of the standardized items = 0.520   average correlation between items = 0.
   eng4   2.966   1.027                  -0.656                    0.822
   eng5   3.024   0.976                   0.479                    0.347
   eng6   3.055   1.032                   0.524                    0.312
-reliability · Cronbach's alpha · 6 items · standardized
+reliability: Cronbach's alpha, 6 items, standardized
 N = 986 rows with every item
 alpha of the standardized items = 0.851   90% CI [0.839, 0.863] (Duhachek)
 alpha of the items as scored = 0.851   average correlation between items = 0.487
@@ -38,18 +38,18 @@ alpha of the items as scored = 0.851   average correlation between items = 0.487
   eng4 (reversed)   2.966   1.027                   0.656                    0.822
   eng5              3.024   0.976                   0.575                    0.837
   eng6              3.055   1.032                   0.607                    0.831
-frame · 3 rows × 9 variables
+frame: 3 rows × 9 variables
 
       term                  estimate    std_error   statistic   df   df2   p_value   ci_lower   ci_upper
   1   alpha                 0.850752           NA    0.850752   NA    NA        NA         NA         NA
   2   standardized alpha    0.850752   0.00736346    0.850752   NA    NA        NA    0.83864   0.862863
   3   average correlation    0.48719           NA     0.48719   NA    NA        NA         NA         NA
-ci · 90%
+ci: 90%
 
   term                 lower   upper
   standardized alpha   0.839   0.863
 0.850752 0.850752 986
-reliability · Cronbach's alpha · 3 items
+reliability: Cronbach's alpha, 3 items
 N = 1,091 rows with every item
 alpha = 0.781   95% CI [0.758, 0.803] (Duhachek)
 alpha of the standardized items = 0.781   average correlation between items = 0.543
@@ -58,7 +58,7 @@ alpha of the standardized items = 0.781   average correlation between items = 0.
   eng1   3.027   1.011                   0.634                    0.687
   eng2   3.053   0.995                   0.615                    0.707
   eng3   3.046   1.022                   0.606                    0.717
-reliability · Cronbach's alpha · 4 items
+reliability: Cronbach's alpha, 4 items
 N = 16 rows with every item
 alpha = 0.748   95% CI [0.460, 0.902] (Feldt)
 alpha of the standardized items = 0.750   average correlation between items = 0.428
@@ -70,7 +70,7 @@ alpha of the standardized items = 0.750   average correlation between items = 0.
   q4     0.562   0.512                   0.447                    0.742
 
 every item is 0 or 1: this alpha is Kuder and Richardson's coefficient KR-20
-reliability · Cronbach's alpha · 2 items
+reliability: Cronbach's alpha, 2 items
 N = 16 rows with every item
 alpha = 0.764   95% CI [0.324, 0.917] (Feldt)
 alpha of the standardized items = 0.764   average correlation between items = 0.618
@@ -81,7 +81,7 @@ alpha of the standardized items = 0.764   average correlation between items = 0.
 
 every item is 0 or 1: this alpha is Kuder and Richardson's coefficient KR-20
 with two items there is no alpha without one of them
-reliability · Cronbach's alpha · 3 items
+reliability: Cronbach's alpha, 3 items
 N = 10 rows with every item
 alpha = -1.965   95% CI [-7.685, 0.199] (Feldt)
 alpha of the standardized items = -2.413   average correlation between items = -0.308
@@ -90,7 +90,7 @@ alpha of the standardized items = -2.413   average correlation between items = -
   u      3.000   1.491                  -0.170                   -7.536
   v      3.000   1.333                  -0.917                    0.897
   w      3.100   1.370                   0.344                  -34.000
-reliability · Cronbach's alpha · 3 items
+reliability: Cronbach's alpha, 3 items
 N = 10 rows with every item
 alpha = 0.945   95% CI [0.838, 0.985] (Feldt)
 alpha of the standardized items = 0.945   average correlation between items = 0.852
@@ -99,7 +99,7 @@ alpha of the standardized items = 0.945   average correlation between items = 0.
   u              3.000   1.491                   0.932                    0.883
   v (reversed)   3.000   1.333                   0.917                    0.897
   w              3.100   1.370                   0.814                    0.971
-reliability · Cronbach's alpha · 3 items
+reliability: Cronbach's alpha, 3 items
 N = 10 rows with every item
 alpha = 0.673   95% CI [0.041, 0.912] (Feldt)
 alpha of the standardized items = NA   average correlation between items = NA
@@ -108,7 +108,7 @@ alpha of the standardized items = NA   average correlation between items = NA
   u      3.000   1.491                   0.816                    0.000
   w      3.100   1.370                   0.816                    0.000
   same   3.000   0.000                      NA                    0.897
-reliability · Cronbach's alpha · 3 items
+reliability: Cronbach's alpha, 3 items
 N = 8 rows with every item
 alpha = 0.962   95% CI [0.870, 0.992] (Feldt)
 alpha of the standardized items = 0.964   average correlation between items = 0.898

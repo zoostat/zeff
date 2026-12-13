@@ -70,7 +70,7 @@ error[Z0416]: `compare` needs two regressions with the same weights, but these a
 [exit 1]
 
 > small.compare(early.reg(log(wage) ~ educ + exper))
-compare · small against log(wage) ~ educ + exper
+compare: small against log(wage) ~ educ + exper
 
   model                          N       RSS      R²
   small                      9,000   1931.75   0.072
@@ -81,7 +81,7 @@ F(1, 8,997) = 1238.34   p < 0.001
 [exit 0]
 
 > small.compare(early.add(twice = exper * 2).reg(log(wage) ~ educ + twice))
-compare · small against log(wage) ~ educ + twice
+compare: small against log(wage) ~ educ + twice
 
   model                          N       RSS      R²
   small                      9,000   1931.75   0.072
@@ -92,7 +92,7 @@ F(1, 8,997) = 1238.34   p < 0.001
 [exit 0]
 
 > small.compare(early.add(lw = log(wage)).reg(lw ~ educ + exper))
-compare · small against lw ~ educ + exper
+compare: small against lw ~ educ + exper
 
   model                   N       RSS      R²
   small               9,000   1931.75   0.072
@@ -103,7 +103,7 @@ F(1, 8,997) = 1238.34   p < 0.001
 [exit 0]
 
 > early.reg(log(wage) ~ educ, weights: age).compare(early.reg(log(wage) ~ educ + exper, weights: age))
-compare · log(wage) ~ educ against log(wage) ~ educ + exper
+compare: log(wage) ~ educ against log(wage) ~ educ + exper
 
   model                          N       RSS      R²
   log(wage) ~ educ           9,000   1908.46   0.076
@@ -114,7 +114,7 @@ F(1, 8,997) = 1099.29   p < 0.001
 [exit 0]
 
 > early.reg(log(wage) ~ educ, fe: industry).compare(early.reg(log(wage) ~ educ + exper, fe: industry))
-compare · log(wage) ~ educ against log(wage) ~ educ + exper
+compare: log(wage) ~ educ against log(wage) ~ educ + exper
 
   model                          N       RSS      R²
   log(wage) ~ educ           9,000   1883.06   0.095

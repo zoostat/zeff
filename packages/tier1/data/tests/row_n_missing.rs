@@ -47,7 +47,7 @@ fn strings(value: &Json) -> Vec<String> {
 /// A column of whole numbers as it prints: its heading, then a value to a line.
 fn column(values: &Json) -> Vec<String> {
     let values = values.as_array().unwrap();
-    let mut lines = vec![format!("Column<Int> · {} values", values.len())];
+    let mut lines = vec![format!("Column<Int>: {} values", values.len())];
     lines.extend(values.iter().map(|v| v.as_i64().unwrap().to_string()));
     lines
 }
@@ -206,33 +206,33 @@ fn the_edges_and_the_statistics_that_were_there() {
     assert_eq!(
         lines,
         vec![
-            "Column<Int> · 3 values",
+            "Column<Int>: 3 values",
             "0",
             "3",
             // The empty text is a value.
             "1",
-            "Column<Int> · 3 values",
+            "Column<Int>: 3 values",
             "0",
             "1",
             "0",
             // A variable named twice is one variable, as everywhere a list of variables
             // is taken.
-            "Column<Int> · 3 values",
+            "Column<Int>: 3 values",
             "0",
             "1",
             "1",
             // `update` keeps the variable's type.
-            "Column<Int> · 3 values",
+            "Column<Int>: 3 values",
             "0",
             "2",
             "1",
             // `mean` is as it was: over the values present, `NA` where there is none.
-            "Column<Float> · 3 values",
+            "Column<Float>: 3 values",
             "1.75",
             "NA",
             "4",
             // The number of values present, from the count of those missing.
-            "Column<Int> · 3 values",
+            "Column<Int>: 3 values",
             "3",
             "0",
             "2",
@@ -243,7 +243,7 @@ fn the_edges_and_the_statistics_that_were_there() {
         "let d = frame(a = [1.5, 2.5], b = [2, 4])\nd.where(a > 99).add(g = row([a, b], stat: n_missing))[\"g\"]\n",
     );
     assert_eq!(code, 0, "{stderr}");
-    assert_eq!(stdout, "Column<Int> · 0 values\n[]\n");
+    assert_eq!(stdout, "Column<Int>: 0 values\n[]\n");
     assert_eq!(stderr, "note: no row kept: the result is empty (line 2)\n");
     let check = zeff_validation::check("row", "r/rows.json", "edge cases");
     check.edge(

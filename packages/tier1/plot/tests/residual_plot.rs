@@ -259,7 +259,7 @@ fn printed(script: &str) -> String {
 
 /// The plots a script printed, one text for each.
 fn plots(printed: &str) -> Vec<&str> {
-    let starts: Vec<usize> = printed.match_indices("plot · ").map(|(at, _)| at).collect();
+    let starts: Vec<usize> = printed.match_indices("plot: ").map(|(at, _)| at).collect();
     starts
         .iter()
         .enumerate()
@@ -286,7 +286,7 @@ fn one_standardized_residual_is_one_point_with_no_line_and_no_band() {
     // one value reaches half a unit to either side of it.
     let qq = drawn[0];
     for line in [
-        "plot · standardized against theoretical\n",
+        "plot: standardized against theoretical\n",
         "  x      quantiles of the standard normal   linear   -0.5 to 0.5   -0.4, -0.2, 0, 0.2, 0.4\n",
         "  y      standardized residuals             linear   0.5 to 1.5    0.6, 0.8, 1, 1.2, 1.4\n",
         "      1   points   the frame       1   size 4.5, alpha 1\n",

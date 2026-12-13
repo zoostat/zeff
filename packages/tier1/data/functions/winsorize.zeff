@@ -39,7 +39,7 @@
 /// >     high_capped = max(capped),
 /// > )
 /// warning[W0201]: 26 rows with NA in wage were skipped (line 1)
-/// frame · 1 row × 4 variables
+/// frame: 1 row × 4 variables
 ///
 ///       lowest   highest   low_capped   high_capped
 ///   1     5.42    104.59       13.084       59.3785
@@ -48,7 +48,7 @@
 /// note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 5)
 /// example: One per cent at each end unless told.
 /// > w.add(c1 = winsorize(wage)).aggregate(lowest = min(c1), highest = max(c1))
-/// frame · 1 row × 2 variables
+/// frame: 1 row × 2 variables
 ///
 ///       lowest   highest
 ///   1   9.1646   75.1261
@@ -60,7 +60,7 @@
 /// >     .add(capped = winsorize(wage, at: 0.05), by: year)
 /// >     .aggregate(highest = max(capped), by: year)
 /// >     .head(3)
-/// frame · 3 rows × 2 variables
+/// frame: 3 rows × 2 variables
 ///
 ///       year   highest
 ///   1   2010     43.14

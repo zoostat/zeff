@@ -68,7 +68,7 @@ factorial, gamma, log_gamma
 
 // Row by row: the row of Pascal's triangle for five.
 > frame(k = [0, 1, 2, 3, 4, 5]).add(ways = choose(5, k))
-frame · 6 rows × 2 variables
+frame: 6 rows × 2 variables
 
       k   ways
   1   0      1

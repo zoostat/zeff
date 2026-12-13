@@ -47,7 +47,7 @@ mixed case 1
 // Row by row, to make codes typed two ways the same.
 > let people = frame(name = ["  Ann Lee", "bob STONE ", NA], code = ["A-12", "b-7", "C-103"])
 > people.add(code = lower(code))
-frame · 3 rows × 2 variables
+frame: 3 rows × 2 variables
 
       name         code
   1     Ann Lee    a-12

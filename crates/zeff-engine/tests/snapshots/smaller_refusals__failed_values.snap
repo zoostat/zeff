@@ -3,7 +3,7 @@ source: crates/zeff-engine/tests/smaller_refusals.rs
 expression: "format!(\"{stdout}---\\n{stderr}\")"
 ---
 true Failed
-failed · Z0001 at line 1: the fit did not converge
+failed: Z0001 at line 1, the fit did not converge
 false
 true
 false

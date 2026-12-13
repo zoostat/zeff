@@ -3,7 +3,7 @@ source: packages/tier1/data/tests/summary.rs
 expression: all
 ---
 ## one_row (exit 0)
-summary · frame
+summary: frame
 
   variable   N   missing     mean   sd      min      max
   x          1         0   42.000   NA   42.000   42.000
@@ -14,7 +14,7 @@ warning[W0205]: sd needs at least two values, but y has one: its sd is NA (line 
 warning[W0205]: sd needs at least two values, but flag has one: its sd is NA (line 1)
 
 ## all_na (exit 0)
-summary · frame
+summary: frame
 
   variable   N   missing   mean   sd   min   max
   x          0         3     NA   NA    NA    NA
@@ -25,14 +25,14 @@ warning[W0201]: all 3 rows have NA in y: its statistics are NA (line 1)
 warning[W0201]: all 3 rows have NA in z: its statistics are NA (line 1)
 
 ## empty (exit 0)
-summary · frame
+summary: frame
 
   variable   N   missing   mean   sd   min   max
   x          0         0     NA   NA    NA    NA
 warning[W0201]: x has no values: its statistics are NA (line 1)
 
 ## zero_variance (exit 0)
-summary · frame
+summary: frame
 
   variable           N   missing             mean      sd              min              max
   constant           4         0            3.250   0.000            3.250            3.250
@@ -41,7 +41,7 @@ summary · frame
 warning[W0201]: 1 row with NA in constant_with_na was skipped (line 1)
 
 ## infinities (exit 0)
-summary · frame
+summary: frame
 
   variable    N   missing    mean      sd     min     max
   plus        3         0     Inf      NA   1.000     Inf
@@ -58,7 +58,7 @@ warning[W0205]: both holds an infinite value, so its sd is NA (line 1)
 warning[W0205]: sd needs at least two values, but nan_mixed has one: its sd is NA (line 1)
 
 ## bools (exit 0)
-summary · frame
+summary: frame
 
   variable     N   missing    mean      sd     min     max
   treated      4         0   0.750   0.500   0.000   1.000
@@ -67,7 +67,7 @@ summary · frame
 warning[W0201]: 2 rows with NA in with_na were skipped (line 1)
 
 ## wages_large (exit 0)
-summary · frame
+summary: frame
 
   variable       N   missing      mean        sd      min        max
   id         1,200         0   600.500   346.554    1.000   1200.000
@@ -78,7 +78,7 @@ summary · frame
 warning[W0201]: 61 rows with NA in hours were skipped (line 1)
 
 ## magnitudes (exit 0)
-summary · frame
+summary: frame
 
   variable             mean             sd              min              max
   offset     1000000000.497          0.287   1000000000.001   1000000001.000

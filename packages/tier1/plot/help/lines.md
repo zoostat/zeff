@@ -121,7 +121,7 @@ plot, points, export
 > m.plot(x: year, y: wage).lines()
 warning[W0201]: 211 rows with NA in wage were skipped (line 2)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 2)
-plot · m · wage against year
+plot: m, wage against year
 
   axis   title           scale    limits               breaks
   x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
@@ -136,7 +136,7 @@ plot · m · wage against year
 warning[W0201]: 211 rows with NA in wage were skipped (line 4)
 warning[W0201]: 35 rows with NA in hours were skipped (line 4)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 4)
-plot · u · wage against year
+plot: u, wage against year
 
   axis   title           scale    limits               breaks
   x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
@@ -153,7 +153,7 @@ plot · u · wage against year
 >     .plot(x: year, y: wage, color: union)
 >     .points()
 >     .lines(linetype: union)
-plot · u · wage against year
+plot: u, wage against year
 
   axis   title           scale    limits               breaks
   x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
@@ -169,7 +169,7 @@ plot · u · wage against year
 
 // Parted by `group:` without a colour, every line dashed and wider.
 > u.plot(x: year, y: wage).lines(group: union, linetype: "dashed", width: 1.5)
-plot · u · wage against year
+plot: u, wage against year
 
   axis   title           scale    limits               breaks
   x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
@@ -181,7 +181,7 @@ plot · u · wage against year
 // A line for each of a few workers.
 > let few = d.where(worker <= 6)
 > few.plot(x: year, y: wage, group: worker).lines(width: 0.5)
-plot · few · wage against year
+plot: few, wage against year
 
   axis   title           scale    limits               breaks
   x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
@@ -198,7 +198,7 @@ plot · few · wage against year
 >     .plot(x: year, y: wage)
 >     .points()
 >     .lines(data: u, color: union)
-plot · m · wage against year
+plot: m, wage against year
 
   axis   title           scale    limits               breaks
   x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
@@ -213,7 +213,7 @@ plot · m · wage against year
 
 // A layer's own `y:`, on a plot that maps `x` alone.
 > u.plot(x: year).lines(y: hours, group: union)
-plot · u · hours against year
+plot: u, hours against year
 
   axis   title           scale    limits               breaks
   x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
@@ -224,7 +224,7 @@ plot · u · hours against year
 
 // A layer's own `x:`, an expression.
 > m.plot(y: wage).lines(x: year - 2000)
-plot · m · wage against year - 2000
+plot: m, wage against year - 2000
 
   axis   title         scale    limits               breaks
   x      year - 2000   linear   9.45 to 21.55        10, 12, 14, 16, 18, 20
@@ -236,7 +236,7 @@ plot · m · wage against year - 2000
 // A row with no value of `y` breaks the line, and two notes say so.
 > let gap = frame(t = [1, 2, 3, 4, 5], v = [1.0, 2.0, NA, 4.0, 3.0])
 > gap.plot(x: t, y: v).lines()
-plot · gap · v against t
+plot: gap, v against t
 
   axis   title   scale    limits         breaks
   x      t       linear   0.8 to 5.2     1, 2, 3, 4, 5

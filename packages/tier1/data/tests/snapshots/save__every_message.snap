@@ -115,4 +115,4 @@ error[Z0110]: `save` is allowed only in a script, not inside the function `keep`
 
 frame(x = [1]).save("output/x.csv")
 ---
-note: saved output/x.csv · 1 row × 1 variable (line 1)
+note: saved output/x.csv, 1 row × 1 variable (line 1)

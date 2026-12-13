@@ -116,8 +116,8 @@ fn inline(value: &Value) -> String {
             crate::value::terms_text(endogenous),
             crate::value::terms_text(excluded)
         ),
-        Value::Fit(fit) => format!("{} · {}", fit.kind, fit.summary.title),
-        Value::TestResult(result) => format!("TestResult · {}", result.title),
+        Value::Fit(fit) => format!("{}: {}", fit.kind, as_a_fact(&fit.summary.title)),
+        Value::TestResult(result) => format!("TestResult: {}", as_a_fact(&result.title)),
         Value::Plot(plot) => plot.summary.title.clone(),
         Value::Failed(failure) => failure.text(),
         Value::Function(function) => function.signature.clone(),
@@ -154,26 +154,34 @@ fn inline(value: &Value) -> String {
     }
 }
 
-/// The first line of a printed column: `Column<Float> · 5 values` (section 3.8).
+/// A heading set after another name: its own name becomes the first of the facts, so that the
+/// line keeps one colon (`RegFit: reg, wage ~ educ`, from the fit's `reg: wage ~ educ`).
+fn as_a_fact(title: &str) -> String {
+    title.replacen(": ", ", ", 1)
+}
+
+/// The first line of a printed column: `Column<Float>: 5 values` (section 3.8).
 pub fn column_header(column: &zeff_columns::Column) -> String {
     format!(
-        "Column<{}> · {} {}",
+        "Column<{}>: {} {}",
         column.ty().name(),
         count(column.len() as u64),
         if column.len() == 1 { "value" } else { "values" }
     )
 }
 
-/// The header line of a frame: `wages · 18,412 rows × 13 variables`.
+/// The header line of a frame: `wages: 18,412 rows × 13 variables`, and after it
+/// `, panel worker × year` for a panel (open decision #386: a colon after the name, commas
+/// between the facts).
 pub fn frame_header(frame: &Frame) -> String {
     let rows = frame.table.rows();
     let cols = frame.table.n_cols();
     let panel = match &frame.table.metadata().panel {
-        Some((unit, time)) => format!(" · panel {unit} × {time}"),
+        Some((unit, time)) => format!(", panel {unit} × {time}"),
         None => String::new(),
     };
     format!(
-        "{} · {} {} × {} {}{panel}",
+        "{}: {} {} × {} {}{panel}",
         frame.name.as_deref().unwrap_or("frame"),
         count(rows as u64),
         if rows == 1 { "row" } else { "rows" },
@@ -905,21 +913,23 @@ fn lines(items: impl Iterator<Item = String>, total: usize, what: &str) -> Strin
     out
 }
 
-/// A distribution on one line, in the form of the call that made it, the defaults filled in
-/// (the owner's decision of 19 October 2026 on question 1 of 0.3.0): `t distribution · df: 24`,
-/// `normal distribution · mean: 0, sd: 1`; a truncated distribution adds its bounds and a
-/// mixture its components.
+/// A distribution on one line, with the parameters of the call that made it, the defaults
+/// filled in (the owner's decision of 19 October 2026 on question 1 of 0.3.0, in the marks of
+/// open decision #386): `t distribution: df = 24`, `normal distribution: mean = 0, sd = 1`; a
+/// truncated distribution adds its bounds and a mixture its components. A parameter is written
+/// with `=`, as a test's line writes `df = 24`, so that the line keeps one colon (#386,
+/// point A).
 pub fn distribution_text(d: &Distribution) -> String {
     match d {
         Distribution::Family { name, params } => {
             let listed: Vec<String> = params
                 .iter()
-                .map(|(k, v)| format!("{k}: {}", format_float(*v)))
+                .map(|(k, v)| format!("{k} = {}", format_float(*v)))
                 .collect();
             if listed.is_empty() {
                 format!("{name} distribution")
             } else {
-                format!("{name} distribution · {}", listed.join(", "))
+                format!("{name} distribution: {}", listed.join(", "))
             }
         }
         Distribution::Truncated {
@@ -927,7 +937,7 @@ pub fn distribution_text(d: &Distribution) -> String {
             lower,
             upper,
         } => format!(
-            "{} · truncated to [{}, {}]",
+            "{}, truncated to [{}, {}]",
             distribution_text(inner),
             format_float(*lower),
             format_float(*upper)
@@ -937,7 +947,7 @@ pub fn distribution_text(d: &Distribution) -> String {
                 .iter()
                 .map(|(d, p)| format!("{} × ({})", format_float(*p), distribution_text(d)))
                 .collect();
-            format!("mixture · {}", listed.join(" + "))
+            format!("mixture: {}", listed.join(" + "))
         }
     }
 }
@@ -1175,14 +1185,14 @@ mod tests {
         let mut frame = Frame::new(table);
         assert_eq!(
             show(&Value::Frame(frame.clone())),
-            "frame · 2 rows × 2 variables\n\n      a    b\n  1   1   NA\n  2   2   NA\n"
+            "frame: 2 rows × 2 variables\n\n      a    b\n  1   1   NA\n  2   2   NA\n"
         );
         frame.name = Some("wages".into());
-        assert_eq!(frame_header(&frame), "wages · 2 rows × 2 variables");
+        assert_eq!(frame_header(&frame), "wages: 2 rows × 2 variables");
         let one = Frame::new(
             Table::new(vec![("a".into(), zeff_columns::Column::ints([Some(1)]))]).unwrap(),
         );
-        assert_eq!(frame_header(&one), "frame · 1 row × 1 variable");
+        assert_eq!(frame_header(&one), "frame: 1 row × 1 variable");
     }
 
     #[test]
@@ -1208,7 +1218,7 @@ mod tests {
         .unwrap();
         let text = show(&Value::Frame(Frame::new(table)));
         let lines: Vec<&str> = text.lines().collect();
-        assert_eq!(lines[0], "frame · 12 rows × 4 variables");
+        assert_eq!(lines[0], "frame: 12 rows × 4 variables");
         assert_eq!(lines[1], "");
         assert_eq!(lines[2], "          n   label       x   when");
         assert_eq!(lines[3], "   1    100   row 1    0.25   2024-10-05");
@@ -1229,7 +1239,7 @@ mod tests {
             .collect();
         let text = show(&Value::Frame(Frame::new(Table::new(columns).unwrap())));
         let blocks: Vec<&str> = text.split("\n\n").collect();
-        assert_eq!(blocks[0], "frame · 2 rows × 30 variables");
+        assert_eq!(blocks[0], "frame: 2 rows × 30 variables");
         assert!(blocks.len() > 2, "more than one block:\n{text}");
         for block in &blocks[1..] {
             for line in block.lines() {
@@ -1258,7 +1268,7 @@ mod tests {
     fn a_table_prints_its_title_and_aligned_columns() {
         let table = crate::value::Table {
             behind: None,
-            title: "wages · 3 rows × 3 variables".into(),
+            title: "wages: 3 rows × 3 variables".into(),
             columns: vec![
                 ("variable".into(), Align::Left),
                 ("non-missing".into(), Align::Right),
@@ -1275,9 +1285,9 @@ mod tests {
         };
         assert_eq!(
             show(&Value::Table(table.clone())),
-            "wages · 3 rows × 3 variables\n\n  variable   non-missing   example\n  id                   3   1\n  hours                2   40\n"
+            "wages: 3 rows × 3 variables\n\n  variable   non-missing   example\n  id                   3   1\n  hours                2   40\n"
         );
-        assert_eq!(inline(&Value::Table(table)), "wages · 3 rows × 3 variables");
+        assert_eq!(inline(&Value::Table(table)), "wages: 3 rows × 3 variables");
     }
 
     #[test]
@@ -1314,7 +1324,7 @@ mod tests {
         let text = show(&Value::Frame(Frame::new(table)));
         assert_eq!(
             text,
-            "frame · 2 rows × 5 variables\n\n      id   scan                    blob             shape       q\n  1    1   <file scans/0142.jpg>   <bytes 2.1 kB>   <polygon>   2019Q4\n  2    2   NA                      <bytes 3 B>      <point>     2020Q1\n"
+            "frame: 2 rows × 5 variables\n\n      id   scan                    blob             shape       q\n  1    1   <file scans/0142.jpg>   <bytes 2.1 kB>   <polygon>   2019Q4\n  2    2   NA                      <bytes 3 B>      <point>     2020Q1\n"
         );
     }
 

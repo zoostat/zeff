@@ -173,7 +173,7 @@ fn a_test_result_exports_as_a_table() {
         follow_up: None,
         terms: Vec::new(),
         method: "test".to_string(),
-        title: "test · m · educ == exper".to_string(),
+        title: "test: m, educ == exper".to_string(),
         header: Vec::new(),
         table: None,
         statistic: statistic.clone(),
@@ -221,7 +221,7 @@ fn a_test_result_exports_as_a_table() {
         follow_up: None,
         terms: Vec::new(),
         method: "compare".to_string(),
-        title: "compare · m2 against m1".to_string(),
+        title: "compare: m2 against m1".to_string(),
         table: Some(models),
         ..plain.clone()
     };
@@ -243,7 +243,7 @@ fn a_test_result_exports_as_a_table() {
     );
     assert_eq!(
         result_table(&Value::TestResult(Rc::new(compared))).map(|t| t.title),
-        Some("compare · m2 against m1".to_string())
+        Some("compare: m2 against m1".to_string())
     );
     assert_eq!(result_table(&Value::Int(1)), None);
 }

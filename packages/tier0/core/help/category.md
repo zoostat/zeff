@@ -49,7 +49,7 @@ level, and a value outside `levels:` is never added silently.
 Naming some of the levels and forgetting one. A value that is none of them is not added silently: it becomes `NA`, and the warning names it:
 
 > category(staff["dept"], levels: ["Sales", "IT"])
-Column<Category> · 4 values
+Column<Category>: 4 values
 Sales
 IT
 Sales
@@ -100,7 +100,7 @@ note: `grade` replaced the variable of that name (line 7)
 
 // On the shipped wages, coded as deviations from the mean in a model: the indicator is named by the variable and its level.
 > dataset(wages).add(female = category(female, contrast: sum)).reg(log(wage) ~ female)
-reg · log(wage) ~ female
+reg: log(wage) ~ female
 N = 18,201 (211 rows dropped for NA in model variables)
 standard errors: classical
 
@@ -108,5 +108,5 @@ standard errors: classical
   (intercept)       3.1899      0.0036    896.31    <0.001   [3.1829, 3.1969]
   female=female    -0.0689      0.0036    -19.35    <0.001   [-0.0758, -0.0619]
 
-R² 0.020 · adjusted R² 0.020
+R² 0.020, adjusted R² 0.020
 note: `female` replaced the variable of that name (line 9)

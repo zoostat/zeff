@@ -1378,7 +1378,7 @@ fn width_and_ascii_change_how_a_frame_prints() {
     assert_eq!(code(&plain), 0, "{}", err(&plain));
     assert_eq!(err(&plain), "", "quiet hides the note");
     assert!(
-        out(&plain).contains("wide · 2 rows × 4 variables"),
+        out(&plain).contains("wide: 2 rows × 4 variables"),
         "{}",
         out(&plain)
     );
@@ -1386,7 +1386,7 @@ fn width_and_ascii_change_how_a_frame_prints() {
     let narrow = zeff(&project, &["run", "--width", "60", "--ascii", "--quiet"]);
     assert_eq!(code(&narrow), 0, "{}", err(&narrow));
     let text = out(&narrow);
-    assert!(text.starts_with("wide | 2 rows x 4 variables\n"), "{text}");
+    assert!(text.starts_with("wide: 2 rows x 4 variables\n"), "{text}");
     assert!(text.lines().all(|l| l.chars().count() <= 60), "{text}");
     assert!(text.lines().count() > 5, "blocks of columns:\n{text}");
     insta::assert_snapshot!("run_width_60_ascii", text);
@@ -1611,7 +1611,7 @@ let never = 1
     );
     assert!(text.starts_with("42\nx  Int\n2\n"), "{text}");
     assert!(
-        text.contains("w · 3 rows × 3 variables\n\n      id   wage   hours\n"),
+        text.contains("w: 3 rows × 3 variables\n\n      id   wage   hours\n"),
         "{text}"
     );
     assert!(

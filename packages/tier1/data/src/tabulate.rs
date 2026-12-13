@@ -177,7 +177,7 @@ fn one_way(name: &str, key: &Column, groups: &Groups, n_rows: usize, shown: &str
         count(n_rows as u64),
         percent_text(n_rows, n_rows),
     ]);
-    (columns, rows, rules, format!("tabulate · {shown} · {name}"))
+    (columns, rows, rules, format!("tabulate: {shown}, {name}"))
 }
 
 /// The two-way table: the first variable's values down the side, the second's across the top,
@@ -246,14 +246,14 @@ fn two_way(
     }
     let form = match percent {
         None => String::new(),
-        Some(Percent::Row) => " · row %".to_string(),
-        Some(Percent::Col) => " · column %".to_string(),
-        Some(Percent::Total) => " · % of total".to_string(),
+        Some(Percent::Row) => ", row %".to_string(),
+        Some(Percent::Col) => ", column %".to_string(),
+        Some(Percent::Total) => ", % of total".to_string(),
     };
     (
         columns,
         rows,
         rules,
-        format!("tabulate · {shown} · {} × {}{form}", names[0], names[1]),
+        format!("tabulate: {shown}, {} × {}{form}", names[0], names[1]),
     )
 }

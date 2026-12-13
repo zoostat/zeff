@@ -494,7 +494,7 @@ fn the_studentized_range_prints_computes_and_draws() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "tukey distribution · groups: 3, df: 20\n3.57793\n0.0848265\n0.944108\n0.347812\n4.71352e-06\n0.5\n3.63316\n0\n1\n0\n0\n0\nInf\nNA\nColumn<Float> · 3 values\n3.00704\n1.83126\n2.07279\n"
+        "tukey distribution: groups = 3, df = 20\n3.57793\n0.0848265\n0.944108\n0.347812\n4.71352e-06\n0.5\n3.63316\n0\n1\n0\n0\n0\nInf\nNA\nColumn<Float>: 3 values\n3.00704\n1.83126\n2.07279\n"
     );
     // The edges, for the validation record: the ends of the support, the probabilities 0 and
     // 1, NA, and degrees of freedom so many that the standard deviation is as good as known.
@@ -522,7 +522,7 @@ fn the_discrete_families_at_their_edges_and_their_int_draws() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "0\n0\n0\n1\n0.649611\n0\n10\n3\nInf\n0.135335\n1\n0\n0.13824\n0.13824\nColumn<Int> · 4 values\n3\n6\n1\n6\nColumn<Int> · 3 values\n3\n8\n1\n"
+        "0\n0\n0\n1\n0.649611\n0\n10\n3\nInf\n0.135335\n1\n0\n0.13824\n0.13824\nColumn<Int>: 4 values\n3\n6\n1\n6\nColumn<Int>: 3 values\n3\n8\n1\n"
     );
     // The edges, for the validation record: between two whole numbers, outside the range, the
     // probabilities 0 and 1, and a negative binomial that succeeds every time.
@@ -578,13 +578,13 @@ fn draws_are_reproducible_under_a_seed_and_differ_between_statements() {
     assert_eq!(blocks.len(), 5, "{stdout}");
     assert_eq!(blocks[0], blocks[1], "the same seed gives the same draws");
     assert_ne!(blocks[0], blocks[2], "another seed gives other draws");
-    assert!(blocks[3].starts_with(" · 0 values\n"), "{}", blocks[3]);
+    assert!(blocks[3].starts_with(": 0 values\n"), "{}", blocks[3]);
     edge(
         &["draw"],
         "dist.normal().draw(0)",
         "an empty column, of 0 values",
     );
-    assert!(blocks[4].starts_with(" · 1 value\n"), "{}", blocks[4]);
+    assert!(blocks[4].starts_with(": 1 value\n"), "{}", blocks[4]);
     // Without a seed, one is chosen at the first draw and noted once; the second statement draws
     // other numbers from the same seed.
     let (code, stdout, stderr) = go("dist.normal().draw(2)\ndist.normal().draw(2)\n");
@@ -673,7 +673,7 @@ fn a_quantile_where_the_distribution_function_is_na_answers_instead_of_searching
         "let a = dist.negbinomial(size: 13827.029, p: 1.2e-321)\nprint(a.quantile(0.9))\nprint(a.draw(2, seed: 1))\nprint(dist.negbinomial(size: 4.291379375431708e232, p: 2.3e-322).draw(2, seed: 0))\nprint(dist.poisson(lambda: 1e300).draw(2, seed: 1))\n",
     );
     assert_eq!(code, 0, "{stderr}");
-    let na_draws = "Column<Int> · 2 values\nNA\nNA\n";
+    let na_draws = "Column<Int>: 2 values\nNA\nNA\n";
     assert_eq!(out, format!("NA\n{na_draws}{na_draws}{na_draws}"));
     edge(
         &["dist.negbinomial", "quantile of values"],
@@ -703,7 +703,7 @@ fn a_count_distribution_truncated_beside_a_whole_number_answers_instead_of_faili
         "let d = dist.truncated(dist.poisson(lambda: 3), lower: 1e-10, upper: 0.5)\nprint([d.quantile(0), d.quantile(0.5), d.quantile(1), d.pdf(0), d.cdf(0)])\nprint(d.draw(2, seed: 1))\nlet f = dist.truncated(dist.poisson(lambda: 7.1e-304), lower: 4e-323, upper: 2.1e-314)\nprint(f.quantile(0.5))\nprint(f.draw(2, seed: 1))\nlet b = dist.truncated(dist.binomial(n: 10, p: 0.5), lower: 1e-10, upper: 0.5)\nprint(b.draw(2, seed: 1))\n",
     );
     assert_eq!(code, 0, "{stderr}");
-    let zeros = "Column<Int> · 2 values\n0\n0\n";
+    let zeros = "Column<Int>: 2 values\n0\n0\n";
     assert_eq!(out, format!("0\n0\n0\n1\n1\n{zeros}0\n{zeros}{zeros}"));
     edge(
         &["dist.truncated"],

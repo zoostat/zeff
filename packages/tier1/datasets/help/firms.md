@@ -30,7 +30,7 @@ dataset, datasets, wages, merge
 ## Examples
 > let firms = dataset(firms)
 > firms.describe()
-firms · 400 rows × 4 variables
+firms: 400 rows × 4 variables
 
   variable   type       non-missing   missing   example
   firm       Int                400         0   1
@@ -38,7 +38,7 @@ firms · 400 rows × 4 variables
   size       Int                400         0   3
   founded    Date               400         0   1990-11-06
 > firms.head(3)
-frame · 3 rows × 4 variables
+frame: 3 rows × 4 variables
 
       firm   industry      size   founded
   1      1   Agriculture      3   1990-11-06

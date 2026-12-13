@@ -107,7 +107,7 @@ residuals, qq_plot, histogram, coef_plot, influence
 // The three panels of a regression.
 > let m = dataset(wages).reg(log(wage) ~ educ + exper)
 > m.residual_plot()
-plot · y against x
+plot: y against x
 
   axis   title   scale    limits                breaks
   x              linear   -4.43659 to 4.43659   -4, -2, 0, 2, 4
@@ -122,7 +122,7 @@ panels: 3 by panel: residuals against fitted, normal Q–Q, scale–location; ea
 
 // The normal Q–Q plot alone, with its band.
 > m.residual_plot(kind: qq)
-plot · standardized against theoretical
+plot: standardized against theoretical
 
   axis   title                              scale    limits                breaks
   x      quantiles of the standard normal   linear   -4.43659 to 4.43659   -4, -2, 0, 2, 4
@@ -135,7 +135,7 @@ plot · standardized against theoretical
 
 // The histogram of the residuals in forty bins.
 > m.residual_plot(kind: histogram, bins: 40)
-plot · residual
+plot: residual
 
   axis   title       scale    limits                breaks
   x      residuals   linear   -2.25312 to 1.72915   -2, -1, 0, 1
@@ -147,7 +147,7 @@ plot · residual
 // The binned residuals of a model of union membership.
 > let g = dataset(wages).glm(union ~ educ + exper, family: binomial)
 > g.residual_plot(kind: binned)
-plot · residual against fitted
+plot: residual against fitted
 
   axis   title                                scale    limits                  breaks
   x      mean fitted probability of the bin   linear   0.224411 to 0.439348    0.25, 0.3, 0.35, 0.4
@@ -160,7 +160,7 @@ plot · residual against fitted
 
 // The Pearson residuals of the same model against its linear predictor.
 > g.residual_plot(kind: fitted, type: pearson)
-plot · residual against fitted
+plot: residual against fitted
 
   axis   title               scale    limits                  breaks
   x      linear predictor    linear   -1.23731 to -0.147392   -1.2, -1, -0.8, -0.6, -0.4, -0.2

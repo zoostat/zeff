@@ -138,7 +138,7 @@ error[Z0803]: glm: `union` is 0 in every row used, so maximum likelihood does no
 ====
 dataset(wages).add(one = 1).glm(union ~ educ + one, family: binomial)
 ---
-glm · union ~ educ + one · binomial, logit
+glm: union ~ educ + one, binomial, logit
 N = 18,412
 standard errors: classical
 
@@ -147,15 +147,15 @@ standard errors: classical
   educ            -0.0262      0.0064     -4.11    <0.001   [-0.0387, -0.0137]
   one           (omitted)
 
-log-likelihood -11,506.29 · AIC 23,016.58 · McFadden R² 0.001
-deviance 23,012.58 on 18,410 df · null deviance 23,029.49 on 18,411 df
+log-likelihood -11,506.29, AIC 23,016.58, McFadden R² 0.001
+deviance 23,012.58 on 18,410 df, null deviance 23,029.49 on 18,411 df
 converged in 5 iterations of Fisher scoring
 note: `one` is collinear with the columns before it and was dropped (line 1)
 
 ====
 dataset(wages).add(member = union == 1).glm(member ~ educ, family: binomial)
 ---
-glm · member ~ educ · binomial, logit
+glm: member ~ educ, binomial, logit
 N = 18,412
 standard errors: classical
 
@@ -163,8 +163,8 @@ standard errors: classical
   (intercept)    -0.4097      0.0872     -4.70    <0.001   [-0.5806, -0.2389]
   educ           -0.0262      0.0064     -4.11    <0.001   [-0.0387, -0.0137]
 
-log-likelihood -11,506.29 · AIC 23,016.58 · McFadden R² 0.001
-deviance 23,012.58 on 18,410 df · null deviance 23,029.49 on 18,411 df
+log-likelihood -11,506.29, AIC 23,016.58, McFadden R² 0.001
+deviance 23,012.58 on 18,410 df, null deviance 23,029.49 on 18,411 df
 converged in 5 iterations of Fisher scoring
 
 ====

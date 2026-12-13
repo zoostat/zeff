@@ -61,7 +61,7 @@ select, drop, is_missing, head
 >     .where(wage > 100)
 >     .select([worker, year, wage])
 >     .head(3)
-frame · 3 rows × 3 variables · panel worker × year
+frame: 3 rows × 3 variables, panel worker × year
 
       worker   year     wage
   1       56   2013   105.87

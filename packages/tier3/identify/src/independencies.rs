@@ -324,7 +324,7 @@ pub fn implied_independencies(ctx: &mut CallContext<'_>, args: Args) -> Result<V
     Ok(Value::TestResult(Rc::new(TestResult {
         method: "implied_independencies".to_string(),
         title: format!(
-            "implied_independencies · {} among {}",
+            "implied_independencies: {} among {}",
             count(found.list.len() as u64),
             variables(observed)
         ),

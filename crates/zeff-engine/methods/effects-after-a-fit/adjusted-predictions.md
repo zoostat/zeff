@@ -20,8 +20,8 @@ a frame, with no averaging.
 > let staff = dataset(staff)
 > let g = staff.glm(training ~ offer + age + distance, family: binomial)
 > g.margins(at: {offer: [0, 1]})
-margins · g · average adjusted prediction
-glm · training ~ offer + age + distance · binomial, logit
+margins: g, average adjusted prediction
+glm: training ~ offer + age + distance, binomial, logit
 on the scale of the probability, averaged over the 2,400 observations the fit used
 at: offer = 0, 1
 standard errors: classical, by the delta method

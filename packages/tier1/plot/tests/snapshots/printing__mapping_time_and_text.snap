@@ -2,7 +2,7 @@
 source: packages/tier1/plot/tests/printing.rs
 expression: text
 ---
-plot · f · size against year(founded)
+plot: f, size against year(founded)
 
   axis   title                       scale    limits               breaks
   x      year(founded)               linear   1947.05 to 2011.95   1950, 1960, 1970, 1980, 1990, 2000, 2010
@@ -10,7 +10,7 @@ plot · f · size against year(founded)
 
   layer   mark     data   marks   settings
       1   points   f        400   size 4.5, alpha 0.4
-plot · size against y
+plot: size against y
 
   axis   title                       scale    limits               breaks
   x      y                           linear   1947.05 to 2011.95   1950, 1960, 1970, 1980, 1990, 2000, 2010
@@ -18,7 +18,7 @@ plot · size against y
 
   layer   mark     data        marks   settings
       1   points   the frame     400   size 4.5, alpha 0.4
-plot · f · size against upper(industry)
+plot: f, size against upper(industry)
 
   axis   title                       scale      limits
   x      upper(industry)             category   0.4 to 12.6
@@ -30,7 +30,7 @@ plot · f · size against upper(industry)
 
   layer   mark     data   marks   settings
       1   points   f        400   size 4.5, alpha 1
-plot · f · size against add_time(founded, 365)
+plot: f, size against add_time(founded, 365)
 
   axis   title                       scale    limits                     breaks
   x      add_time(founded, 365)      date     1948-01-17 to 2013-11-23   1950, 1960, 1970, 1980, 1990, 2000, 2010
@@ -38,7 +38,7 @@ plot · f · size against add_time(founded, 365)
 
   layer   mark     data   marks   settings
       1   points   f        400   size 4.5, alpha 1
-plot · f · quarter(founded)
+plot: f, quarter(founded)
 
   axis   title              scale    limits           breaks
   x      quarter(founded)   linear   0.355 to 4.645   1, 2, 3, 4
@@ -46,7 +46,7 @@ plot · f · quarter(founded)
 
   layer   mark   data   marks   settings
       1   bars   f          4   width 0.9, alpha 1
-plot · f · slice(industry, 1, 3) against size
+plot: f, slice(industry, 1, 3) against size
 
   axis   title                       scale      limits           breaks
   x      Workers observed in wages   linear     -1.95 to 40.95   0, 10, 20, 30, 40
@@ -54,7 +54,7 @@ plot · f · slice(industry, 1, 3) against size
 
   layer   mark     data   marks   settings
       1   points   f        400   size 4.5, alpha 1
-plot · f · size against founded
+plot: f, size against founded
 
   axis   title                       scale    limits                     breaks
   x      Date founded                date     1947-01-08 to 2013-06-01   1950, 1960, 1970, 1980, 1990, 2000, 2010
@@ -63,7 +63,7 @@ plot · f · size against founded
   layer   mark     data   marks   settings
       1   points   f        400   size 4.5, alpha 1
       2   points   f        400   x add_time(founded, 6, unit: month), size 4.5, alpha 1
-plot · f · contains(industry, "a") against size
+plot: f, contains(industry, "a") against size
 
   axis   title                       scale    limits           breaks
   x      Workers observed in wages   linear   -1.95 to 40.95   0, 10, 20, 30, 40
@@ -71,7 +71,7 @@ plot · f · contains(industry, "a") against size
 
   layer   mark     data   marks   settings
       1   points   f        400   size 4.5, alpha 1
-plot · f · size against category(size)
+plot: f, size against category(size)
 
   axis   title                       scale      limits           breaks
   x      category(size)              category   0.4 to 36.6      0, 3, 4, 5, 6 and 31 more
@@ -79,7 +79,7 @@ plot · f · size against category(size)
 
   layer   mark     data   marks   settings
       1   points   f        400   size 4.5, alpha 1
-plot · f · size against "all"
+plot: f, size against "all"
 
   axis   title                       scale      limits           breaks
   x      "all"                       category   0.4 to 1.6       all
@@ -87,7 +87,7 @@ plot · f · size against "all"
 
   layer   mark     data   marks   settings
       1   points   f        400   size 4.5, alpha 1
-plot · f · size against date("2020-01-01")
+plot: f, size against date("2020-01-01")
 
   axis   title                       scale    limits                     breaks
   x      date("2020-01-01")          date     2019-12-31 to 2020-01-02   2019-12-31, 2020-01-01, 2020-01-02
@@ -95,7 +95,7 @@ plot · f · size against date("2020-01-01")
 
   layer   mark     data   marks   settings
       1   points   f        400   size 4.5, alpha 1
-plot · d · size against upper(u)
+plot: d, size against upper(u)
 
   axis   title      scale      limits       breaks
   x      upper(u)   category   0.4 to 3.6   A, B, C

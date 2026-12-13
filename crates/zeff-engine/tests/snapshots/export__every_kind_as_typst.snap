@@ -41,7 +41,7 @@ expression: all
 })
 ==== fit.typ
 // a Zeff export: place it in a document with `#include`
-// reg · log(wage) ~ educ + exper
+// reg: log(wage) ~ educ + exper
 #layout(size => {
   let body = table(
     columns: 6,
@@ -58,7 +58,7 @@ expression: all
   let notes = (
     text(size: 0.85em, "N = 18,179 (233 rows dropped for NA in model variables)"),
     text(size: 0.85em, "standard errors: classical"),
-    text(size: 0.85em, "R² 0.184 · adjusted R² 0.184"),
+    text(size: 0.85em, "R² 0.184, adjusted R² 0.184"),
   )
   let widest = calc.max(measure(body).width, ..notes.map(note => measure(note).width + 10pt))
   block(width: calc.min(size.width, widest), {
@@ -72,7 +72,7 @@ expression: all
 })
 ==== wald.typ
 // a Zeff export: place it in a document with `#include`
-// test · m1 · educ == exper
+// test: m1, educ == exper
 #table(
   columns: 4,
   align: (left, right, right, right,),
@@ -85,7 +85,7 @@ expression: all
 )
 ==== one.typ
 // a Zeff export: place it in a document with `#include`
-// t_test · one-sample · x
+// t_test: one-sample, x
 #table(
   columns: 1,
   align: left,
@@ -101,7 +101,7 @@ expression: all
 )
 ==== two.typ
 // a Zeff export: place it in a document with `#include`
-// t_test · Welch two-sample · x by g
+// t_test: Welch two-sample, x by g
 #layout(size => {
   let body = table(
     columns: 4,
@@ -133,7 +133,7 @@ expression: all
 })
 ==== correlation.typ
 // a Zeff export: place it in a document with `#include`
-// correlation · w · pearson
+// correlation: w, pearson
 #table(
   columns: 4,
   align: (left, right, right, right,),
@@ -162,7 +162,7 @@ expression: all
 )
 ==== describe.TYP
 // a Zeff export: place it in a document with `#include`
-// d · 6 rows × 4 variables
+// d: 6 rows × 4 variables
 #table(
   columns: 5,
   align: (left, left, right, right, left,),

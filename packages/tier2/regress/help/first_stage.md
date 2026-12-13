@@ -126,7 +126,7 @@ ivreg, ar_test, report, design, export
 >     se: robust,
 > )
 > iv.first_stage()
-first stage · training ~ age + offer + distance · fe: site
+first stage: training ~ age + offer + distance, fe: site
 
   term       estimate   std.error   t value   p value   95% CI
   age         -0.0039      0.0008     -4.87    <0.001   [-0.0054, -0.0023]
@@ -137,13 +137,13 @@ partial R² 0.2446
 F of the excluded instruments 396.58 on 2 and 2,385 degrees of freedom (robust)
 
 standard errors: robust (HC1)
-weak instruments: Kleibergen–Paap F 396.58 · effective F 383.11 (critical value 19.66)
+weak instruments: Kleibergen–Paap F 396.58, effective F 383.11 (critical value 19.66)
 over-identification: Hansen's J, chi2(1) = 0.13   p = 0.723 (robust)
 endogeneity: Durbin–Wu–Hausman F(1, 2,385) = 13.74   p < 0.001 (robust)
 
 // One instrument for one regressor: exactly identified, so there is no over-identification test.
 > staff.ivreg(productivity ~ training, instruments: training ~ offer).first_stage()
-first stage · training ~ offer
+first stage: training ~ offer
 
   term          estimate   std.error   t value   p value   95% CI
   (intercept)     0.2563      0.0125     20.49    <0.001   [0.2318, 0.2809]

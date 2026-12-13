@@ -17,9 +17,9 @@ attempt(beyond.t_test(y, mu: 0.5))
 attempt(beyond.anova(y, group: g, equal_var: true))
 attempt(beyond.correlation([y, z]))
 ---- regressions/values_above_1e150/stdout
-failed · Z0803 at line 11: `y` has values too large to compute with (above 1e150 in size)
-failed · Z0803 at line 12: `y` has values too large to compute with (above 1e150 in size)
-failed · Z0803 at line 13: `y` has values too large to compute with (above 1e150 in size)
+failed: Z0803 at line 11, `y` has values too large to compute with (above 1e150 in size)
+failed: Z0803 at line 12, `y` has values too large to compute with (above 1e150 in size)
+failed: Z0803 at line 13, `y` has values too large to compute with (above 1e150 in size)
 ---- regressions/values_above_1e150/stderr
 ==== test_result_as_latex (corrected at 0.7.0)
 // Corrected at the close of release 0.7.0 (step 40a). A test's result exported as LaTeX did
@@ -34,7 +34,7 @@ d.t_test(x, group: g).export("output/two_groups.tex")
 ---- regressions/test_result_as_latex/stderr
 ---- regressions/test_result_as_latex/output/one_mean.tex
 % requires \usepackage{booktabs}
-% t_test · one-sample · x
+% t_test: one-sample, x
 \begin{tabular}{@{}l@{}}
 \toprule
   H0: the population mean of x equals 0            $\mu$ = 0 \\
@@ -48,7 +48,7 @@ decision at $\alpha$ = 0.05: reject H0 (p = 0.009) \\
 \end{tabular}
 ---- regressions/test_result_as_latex/output/two_groups.tex
 % requires \usepackage{booktabs}
-% t_test · Welch two-sample · x by g
+% t_test: Welch two-sample, x by g
 \begin{tabular}{lrrr}
 \toprule
 group & N & mean & sd \\
@@ -150,11 +150,11 @@ b.pdf(3)
 0
 0
 1
-Column<Int> · 3 values
+Column<Int>: 3 values
 0
 0
 0
-Column<Int> · 2 values
+Column<Int>: 2 values
 0
 0
 3
@@ -176,7 +176,7 @@ d.t_test(x, group: g).export("output/two_groups.typ")
 ---- regressions/test_result_as_typst/stderr
 ---- regressions/test_result_as_typst/output/one_mean.typ
 // a Zeff export: place it in a document with `#include`
-// t_test · one-sample · x
+// t_test: one-sample, x
 #table(
   columns: 1,
   align: left,
@@ -192,7 +192,7 @@ d.t_test(x, group: g).export("output/two_groups.typ")
 )
 ---- regressions/test_result_as_typst/output/two_groups.typ
 // a Zeff export: place it in a document with `#include`
-// t_test · Welch two-sample · x by g
+// t_test: Welch two-sample, x by g
 #layout(size => {
   let body = table(
     columns: 4,
@@ -238,7 +238,7 @@ g
 g.fit_measures().deviance
 g.test(a == 0)
 ---- regressions/likelihood_flat_in_one_direction/stdout
-glm · u ~ a · binomial, logit
+glm: u ~ a, binomial, logit
 N = 6
 standard errors: classical
 
@@ -246,11 +246,11 @@ standard errors: classical
   (intercept)     0.4055      0.9139      0.44     0.657   [-1.3857, 2.1966]
   a              -3.1e-7      0.0427      0.00     1.000   [-0.0836, 0.0836]
 
-log-likelihood -3.37 · AIC 10.73 · McFadden R² 0.191
-deviance 6.73 on 4 df · null deviance 8.32 on 5 df
+log-likelihood -3.37, AIC 10.73, McFadden R² 0.191
+deviance 6.73 on 4 df, null deviance 8.32 on 5 df
 converged in 29 iterations of Fisher scoring
 6.73012
-test · g · a == 0
+test: g, a == 0
 chi2(1) = 0.00   p = 1.000
 ---- regressions/likelihood_flat_in_one_direction/stderr
 ==== quantile_far_in_a_lower_tail (corrected at 0.10.0)
@@ -317,11 +317,11 @@ let years = empty.to_long("sales_", id: firm, names_to: "year", values_to: "sale
 years.n_rows()
 years.describe()
 ---- regressions/to_long_of_a_frame_with_no_rows/stdout
-long · 0 rows × 3 variables
+long: 0 rows × 3 variables
 
      firm   year   sales
 0
-years · 0 rows × 3 variables
+years: 0 rows × 3 variables
 
   variable   type    non-missing   missing   example
   firm       Int               0         0   NA
@@ -371,10 +371,10 @@ attempt(firms.add(after = lead(NA)))
 attempt(firms.add(change = diff(NA)))
 firms.add(before = lag(sales), change = diff(sales))
 ---- regressions/lag_of_a_bare_na/stdout
-failed · Z0401 at line 7: `lag` takes a variable of the frame, but this is one value
-failed · Z0401 at line 8: `lead` takes a variable of the frame, but this is one value
-failed · Z0401 at line 9: `diff` takes a variable of the frame, but this is one value
-frame · 4 rows × 5 variables · panel firm × year
+failed: Z0401 at line 7, `lag` takes a variable of the frame, but this is one value
+failed: Z0401 at line 8, `lead` takes a variable of the frame, but this is one value
+failed: Z0401 at line 9, `diff` takes a variable of the frame, but this is one value
+frame: 4 rows × 5 variables, panel firm × year
 
       firm   year   sales   before   change
   1      1      1       5       NA       NA
@@ -408,14 +408,14 @@ attempt(d.kruskal_test(y, group: arm, weights: many, weight_type: frequency))
 d.t_test(y, group: arm, weights: many, weight_type: frequency)
 d.wilcoxon_test(y, group: arm, weights: count, weight_type: frequency)
 ---- regressions/counts_too_large_for_a_test/stdout
-failed · Z0401 at line 16: `uncountable` holds frequency weights that sum to 1.4e+301, more observations than can be counted exactly (above 9,007,199,254,740,992)
-failed · Z0401 at line 17: `uncountable` holds frequency weights that sum to 1.4e+301, more observations than can be counted exactly (above 9,007,199,254,740,992)
-failed · Z0401 at line 18: `uncountable` holds frequency weights that sum to 1.4e+301, more observations than can be counted exactly (above 9,007,199,254,740,992)
-failed · Z0401 at line 19: `uncountable` holds frequency weights that sum to 1.4e+301, more observations than can be counted exactly (above 9,007,199,254,740,992)
-failed · Z0401 at line 20: `fisher_test` would have to enumerate more than 1,000,000 tables with the margins of `passed` × `arm`
-failed · Z0401 at line 21: `wilcoxon_test` ranks every observation, and the frequency weights in `many` stand for 126,000,000,000 of them, more than the 10,000,000 it takes
-failed · Z0401 at line 22: `kruskal_test` ranks every observation, and the frequency weights in `many` stand for 126,000,000,000 of them, more than the 10,000,000 it takes
-t_test · Welch two-sample · y by arm
+failed: Z0401 at line 16, `uncountable` holds frequency weights that sum to 1.4e+301, more observations than can be counted exactly (above 9,007,199,254,740,992)
+failed: Z0401 at line 17, `uncountable` holds frequency weights that sum to 1.4e+301, more observations than can be counted exactly (above 9,007,199,254,740,992)
+failed: Z0401 at line 18, `uncountable` holds frequency weights that sum to 1.4e+301, more observations than can be counted exactly (above 9,007,199,254,740,992)
+failed: Z0401 at line 19, `uncountable` holds frequency weights that sum to 1.4e+301, more observations than can be counted exactly (above 9,007,199,254,740,992)
+failed: Z0401 at line 20, `fisher_test` would have to enumerate more than 1,000,000 tables with the margins of `passed` × `arm`
+failed: Z0401 at line 21, `wilcoxon_test` ranks every observation, and the frequency weights in `many` stand for 126,000,000,000 of them, more than the 10,000,000 it takes
+failed: Z0401 at line 22, `kruskal_test` ranks every observation, and the frequency weights in `many` stand for 126,000,000,000 of them, more than the 10,000,000 it takes
+t_test: Welch two-sample, y by arm
   H0: the population means of y are equal in a and b        μ(a) − μ(b) = 0
   H1: the population means of y differ between a and b      μ(a) − μ(b) ≠ 0
 
@@ -427,7 +427,7 @@ difference (a − b) = -2.958   95% CI [-2.958, -2.958]
 t = -514024.62   df = 93,840,756,200.7   p < 0.001
 Hedges' g = -3.06   95% CI [-3.06, -3.06]
 decision at α = 0.05: reject H0 (p < 0.001)
-wilcoxon_test · rank sum · y by arm
+wilcoxon_test: rank sum, y by arm
   H0: the distribution of y is the same in a and b
   H1: values of y in a tend to be larger or smaller than in b
 

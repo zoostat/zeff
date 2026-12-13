@@ -20,7 +20,7 @@ experience was computed from age and schooling, and the factors show it.
 ## Example
 > let wages = dataset(wages)
 > wages.reg(log(wage) ~ educ + exper + age).vif()
-vif · log(wage) ~ educ + exper + age
+vif: log(wage) ~ educ + exper + age
 
   term         vif
   educ     112.924

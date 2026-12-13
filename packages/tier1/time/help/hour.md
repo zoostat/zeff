@@ -71,7 +71,7 @@ minute, second, datetime, time_between, format
 // Row by row on a column: arrivals by hour of the day, NA where the time is missing.
 > let visits = frame(arrived = [datetime("2026-03-02T09:15"), datetime("2026-03-02T17:40"), NA])
 > visits.add(h = hour(arrived))
-frame · 3 rows × 2 variables
+frame: 3 rows × 2 variables
 
       arrived                h
   1   2026-03-02T09:15:00    9

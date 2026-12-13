@@ -137,8 +137,8 @@ glm, confusion, margins, fitted, predict, plot, estimates, statistic
 > let g = wages.glm(union ~ educ + exper + exper^2 + female + industry, family: binomial)
 > let c = g.curve(type: roc)
 > c
-curve · g · ROC
-glm · union ~ educ + exper + exper^2 + female + industry · binomial, logit
+curve: g, ROC
+glm: union ~ educ + exper + exper^2 + female + industry, binomial, logit
 N = 18,390: 5,849 with `union` 1 and 12,541 with 0
 area under the curve = 0.6523   95% CI [0.6439, 0.6607]
 the curve has 5,721 points, one for each distinct fitted probability; `estimates()` gives them and `plot()` draws the curve
@@ -150,14 +150,14 @@ the interval is DeLong's, from the placements of the ones among the noughts and 
 
 // DeLong's interval for the area.
 > c.ci()
-ci · 95%
+ci: 95%
 
   term                    lower    upper
   area under the curve   0.6439   0.6607
 
 // The first points of the curve: the highest thresholds, where almost nothing is taken for a 1.
 > c.estimates().head(4)
-frame · 4 rows × 3 variables
+frame: 4 rows × 3 variables
 
       threshold   sensitivity   specificity
   1    0.737079   0.000170969             1
@@ -171,7 +171,7 @@ frame · 4 rows × 3 variables
 >     .where(year <= 2017)
 >     .glm(union ~ educ + exper + exper^2 + female + industry, family: binomial)
 >     .curve(newdata: later, type: roc)
-curve · union ~ educ + exper + exper^2 + female + industry · ROC
+curve: union ~ educ + exper + exper^2 + female + industry, ROC
 N = 4,995: 1,562 with `union` 1 and 3,433 with 0 among the rows of `newdata` (5 left out for NA in a variable of the model)
 area under the curve = 0.6586   95% CI [0.6426, 0.6747]
 the curve has 3,046 points, one for each distinct fitted probability; `estimates()` gives them and `plot()` draws the curve
@@ -179,7 +179,7 @@ the interval is DeLong's, from the placements of the ones among the noughts and 
 
 // The curve as a figure: sensitivity against one less the specificity, over the diagonal.
 > c.plot()
-plot · sensitivity against false_positive_rate
+plot: sensitivity against false_positive_rate
 
   axis   title             scale    limits          breaks
   x      1 − specificity   linear   -0.05 to 1.05   0, 0.2, 0.4, 0.6, 0.8, 1
@@ -199,8 +199,8 @@ coordinates: fixed, one unit of `y` as long as one of `x`
 // The precision–recall curve of the same fit.
 > let p = g.curve(type: pr)
 > p
-curve · g · precision–recall
-glm · union ~ educ + exper + exper^2 + female + industry · binomial, logit
+curve: g, precision–recall
+glm: union ~ educ + exper + exper^2 + female + industry, binomial, logit
 N = 18,390: 5,849 with `union` 1 and 12,541 with 0
 average precision = 0.4571
 the curve has 5,721 points, one for each distinct fitted probability; `estimates()` gives them and `plot()` draws the curve
@@ -208,7 +208,7 @@ a ranking at random has a precision of 0.3181, the share of ones among the rows
 
 // Its figure: precision against recall, over the level a ranking at random keeps.
 > p.plot()
-plot · precision against recall
+plot: precision against recall
 
   axis   title       scale    limits   breaks
   x      recall      linear   0 to 1   0, 0.2, 0.4, 0.6, 0.8, 1

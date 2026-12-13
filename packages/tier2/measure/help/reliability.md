@@ -106,7 +106,7 @@ correlation, row, summary
 // The six statements of the survey, the fourth scored the other way round.
 > let survey = dataset(engagement)
 > survey.reliability([eng1..eng6], reverse: [eng4])
-reliability · Cronbach's alpha · 6 items
+reliability: Cronbach's alpha, 6 items
 N = 986 rows with every item
 alpha = 0.851   95% CI [0.836, 0.865] (Feldt)
 alpha of the standardized items = 0.851   average correlation between items = 0.487
@@ -122,7 +122,7 @@ note: 214 rows with NA in eng1, eng2, eng3, eng4, eng5 or eng6 dropped (line 2)
 
 // Items on one scale first, with the interval from the standard error of alpha at 90%.
 > survey.reliability([eng1..eng6], reverse: [eng4], standardize: true, ci: duhachek, level: 0.9)
-reliability · Cronbach's alpha · 6 items · standardized
+reliability: Cronbach's alpha, 6 items, standardized
 N = 986 rows with every item
 alpha of the standardized items = 0.851   90% CI [0.839, 0.863] (Duhachek)
 alpha of the items as scored = 0.851   average correlation between items = 0.487
@@ -144,7 +144,7 @@ note: 214 rows with NA in eng1, eng2, eng3, eng4, eng5 or eng6 dropped (line 3)
 >     q4 = [0, 0, 1, 1, 0, 1, 1, 1, 1, 0, 0, 1, 0, 0, 1, 1],
 > )
 > quiz.reliability([q1, q2, q3, q4], standardize: false, ci: feldt)
-reliability · Cronbach's alpha · 4 items
+reliability: Cronbach's alpha, 4 items
 N = 16 rows with every item
 alpha = 0.748   95% CI [0.460, 0.902] (Feldt)
 alpha of the standardized items = 0.750   average correlation between items = 0.428
@@ -162,7 +162,7 @@ every item is 0 or 1: this alpha is Kuder and Richardson's coefficient KR-20
 > print(r.statistic(), r.n_obs())
 > r.estimates()
 0.747795 16
-frame · 3 rows × 9 variables
+frame: 3 rows × 9 variables
 
       term                  estimate   std_error   statistic   df   df2   p_value   ci_lower   ci_upper
   1   alpha                 0.747795          NA    0.747795   NA    NA        NA   0.459978   0.901674

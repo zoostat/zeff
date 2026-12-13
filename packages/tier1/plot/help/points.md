@@ -157,7 +157,7 @@ plot, seed
 // A point for each row: the wage against the years of schooling.
 > let w = dataset(wages)
 > w.plot(x: educ, y: wage).points()
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -170,7 +170,7 @@ note: 211 rows with NA in wage dropped (line 2)
 // Translucent and jittered, so that the many rows at one number of years are told apart. The seed makes the moves the same in every run.
 > seed(20261111)
 > w.plot(x: educ, y: wage).points(alpha: 0.3, jitter: 0.4)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits                breaks
   x      Years of schooling   linear   6.9615 to 21.0396     8, 10, 12, 14, 16, 18, 20
@@ -187,7 +187,7 @@ note: 211 rows with NA in wage dropped (line 4)
 >     .points(alpha: 0.3)
 >     .points(data: top, size: 8)
 note: 211 rows dropped where `wage > 100` was NA; `w.where(is_missing(wage))` lists them (line 5)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -201,7 +201,7 @@ note: 211 rows with NA in wage dropped (line 6)
 // A row with `NA` in `x` or in `y` is not drawn, and a note counts it.
 > let d = frame(dose = [1, 2, 3, 4, NA], response = [2.1, 3.9, 6.2, 7.8, 9.0])
 > d.plot(x: dose, y: response).points()
-plot · d · response against dose
+plot: d, response against dose
 
   axis   title      scale    limits           breaks
   x      dose       linear   0.85 to 4.15     1, 1.5, 2, 2.5, 3, 3.5, 4
@@ -216,7 +216,7 @@ note: 1 row with NA in dose dropped (line 11)
 >     .plot(x: educ, y: log(wage))
 >     .points(alpha: 0.3)
 >     .points(data: top, size: 8)
-plot · w · log(wage) against educ
+plot: w, log(wage) against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -232,7 +232,7 @@ note: 211 rows with NA in log(wage) dropped (line 12)
 >     .plot(x: educ, y: wage, color: union)
 >     .points(alpha: 0.3)
 >     .points(data: top, size: 8)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -248,7 +248,7 @@ note: 211 rows with NA in wage dropped (line 16)
 
 // A layer with a frame of its own and no other layer: the axes are those of its rows.
 > w.plot(x: educ, y: wage, color: female).points(data: top)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   10.6 to 19.4        12, 14, 16, 18
@@ -265,7 +265,7 @@ plot · w · wage against educ
 >     .plot(x: educ, y: wage, size: hours, shape: union)
 >     .points(alpha: 0.2)
 >     .points(data: top, size: 8)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -282,7 +282,7 @@ note: 245 rows with NA in wage or hours dropped (line 21)
 
 // Size by a variable, read in the layer's own frame.
 > w.plot(x: educ, y: wage, size: hours).points(data: top)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   10.6 to 19.4        12, 14, 16, 18
@@ -300,7 +300,7 @@ plot · w · wage against educ
 >     .plot(x: educ, y: wage)
 >     .points(alpha: 0.4)
 >     .points(y: fitted, color: "firebrick", size: 3)
-plot · f · wage against educ
+plot: f, wage against educ
 
   axis   title                scale    limits            breaks
   x      Years of schooling   linear   7.4 to 20.6       8, 10, 12, 14, 16, 18, 20
@@ -313,7 +313,7 @@ note: 6 rows with NA in wage dropped (line 27)
 
 // A layer's own `x:`, and one shape for every point of the layer.
 > w.plot(y: wage).points(x: educ, shape: "square_open", alpha: 0.3)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -325,7 +325,7 @@ note: 211 rows with NA in wage dropped (line 31)
 
 // Colour by a variable for this layer alone.
 > w.plot(x: educ, y: wage).points(color: union, alpha: 0.5)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20

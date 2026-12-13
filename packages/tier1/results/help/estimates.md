@@ -60,7 +60,7 @@ summary, std_errors, p_values, ci
 // The estimates of a regression as a frame.
 > let m = dataset(wages).reg(log(wage) ~ educ + exper + female)
 > m.estimates()
-frame · 4 rows × 9 variables
+frame: 4 rows × 9 variables
 
       term           estimate     std_error   statistic      df   df2       p_value    ci_lower    ci_upper
   1   (intercept)     1.89982     0.0220778     86.0514   18175    NA             0     1.85655      1.9431
@@ -73,7 +73,7 @@ frame · 4 rows × 9 variables
 >     .estimates()
 >     .where(ci_lower > 0)
 >     .select([term, estimate, ci_lower, ci_upper])
-frame · 3 rows × 4 variables
+frame: 3 rows × 4 variables
 
       term           estimate    ci_lower    ci_upper
   1   (intercept)     1.89982     1.85655      1.9431
@@ -82,7 +82,7 @@ frame · 3 rows × 4 variables
 
 // The estimate a t test rests on, with its interval.
 > dataset(wages).t_test(educ, group: female).estimates()
-frame · 2 rows × 9 variables
+frame: 2 rows × 9 variables
 
       term                           estimate   std_error   statistic      df   df2    p_value     ci_lower
   1   difference (male − female)   -0.0431739   0.0366564     -1.1778   18304    NA   0.238892    -0.115024

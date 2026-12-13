@@ -19,7 +19,7 @@ changes in place of the approximation.
 ## Example
 > let survey = dataset(engagement)
 > survey.mcnemar_test(recommend_before, recommend_after)
-mcnemar_test · recommend_before × recommend_after · continuity-corrected
+mcnemar_test: recommend_before × recommend_after, continuity-corrected
   H0: the population proportions of yes are equal in recommend_before and recommend_after
       π(recommend_before) − π(recommend_after) = 0
   H1: the population proportions of yes differ between recommend_before and recommend_after

@@ -24,10 +24,10 @@ predictions are logarithms too.
 >     .add(fit = m.fitted(), res = m.residuals())
 >     .select([wage, educ, fit, res])
 >     .head(3)
-Column<Float> · 2 values
+Column<Float>: 2 values
 2.8992
 3.20323
-frame · 3 rows × 4 variables
+frame: 3 rows × 4 variables
 
        wage   educ       fit         res
   1   18.08     17   3.39014   -0.495336

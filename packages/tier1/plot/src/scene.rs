@@ -5482,7 +5482,7 @@ fn diagram_summary(form: &crate::graph::GraphForm) -> Table {
     }
     Table {
         behind: None,
-        title: format!("plot · causal graph · {}", form.summary()),
+        title: format!("plot: causal graph, {}", form.summary()),
         before: Vec::new(),
         columns,
         rows: rows
@@ -5510,15 +5510,18 @@ pub fn summary(plot: &Plot, scene: &Scene) -> Table {
     // The frame is named when the script named it; a frame written in place has no name to give.
     let shown = plot.frame.shown_name();
     let named = match &plot.frame.name {
-        Some(name) => format!("plot · {name}"),
+        Some(name) => format!("plot: {name}"),
         None => "plot".to_string(),
     };
+    // A colon after the name of the print and commas between its facts (open decision #386):
+    // `plot: w, wage against educ`, and `plot: wage against educ` for a frame without a name.
+    let mark = if plot.frame.name.is_some() { "," } else { ":" };
     let mapped = |aesthetic: Aesthetic| {
         first_mapping(plot, aesthetic).map(|(mapping, _, _)| mapping.variable.as_str())
     };
     let title = match (mapped(Aesthetic::X), mapped(Aesthetic::Y)) {
-        (Some(x), Some(y)) => format!("{named} · {y} against {x}"),
-        (Some(one), None) | (None, Some(one)) => format!("{named} · {one}"),
+        (Some(x), Some(y)) => format!("{named}{mark} {y} against {x}"),
+        (Some(one), None) | (None, Some(one)) => format!("{named}{mark} {one}"),
         (None, None) => named,
     };
     let left = |name: &str| (name.to_string(), Align::Left);

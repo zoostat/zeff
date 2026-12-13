@@ -2,7 +2,7 @@
 source: packages/tier1/plot/tests/printing.rs
 expression: text
 ---
-plot · d · change against dose
+plot: d, change against dose
 
   axis   title    scale    limits           breaks
   x      dose     linear   0.85 to 4.15     1, 1.5, 2, 2.5, 3, 3.5, 4
@@ -14,7 +14,7 @@ plot · d · change against dose
 
   layer   mark     data   marks   settings
       1   points   d          4   size by weight, shape by arm, alpha 1
-plot · d · change against arm
+plot: d, change against arm
 
   axis   title    scale      limits        breaks
   x      arm      category   0.4 to 2.6    a, b
@@ -25,7 +25,7 @@ plot · d · change against arm
 
   layer   mark   data   marks   settings
       1   bars   d          4   width 0.9, alpha 1
-plot · d · change against arm
+plot: d, change against arm
 
   axis   title    scale      limits        breaks
   x      arm      category   0.4 to 2.6    a, b
@@ -36,7 +36,7 @@ plot · d · change against arm
 
   layer   mark   data   marks   settings
       1   bars   d          4   width 0.9, alpha 1
-plot · d · change against arm
+plot: d, change against arm
 
   axis   title    scale      limits        breaks
   x      arm      category   0.4 to 2.6    a, b
@@ -47,7 +47,7 @@ plot · d · change against arm
 
   layer   mark   data   marks   settings
       1   bars   d          4   width 0.9, alpha 1
-plot · d · change against dose
+plot: d, change against dose
 
   axis   title    scale    limits           breaks
   x      dose     linear   0.85 to 4.15     1, 1.5, 2, 2.5, 3, 3.5, 4
@@ -59,7 +59,7 @@ plot · d · change against dose
 
   layer   mark     data   marks   settings
       1   points   d          4   size by weight, shape by arm, alpha 1
-plot · d · change against dose
+plot: d, change against dose
 
   axis   title    scale    limits           breaks
   x      dose     linear   0.85 to 4.15     1, 1.5, 2, 2.5, 3, 3.5, 4

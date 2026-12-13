@@ -110,7 +110,7 @@ EXAMPLES
     > let d = frame(x = [1, 2], y = ["a", "b"])
     > print("Rows:", d.n_rows(), d)
     Rows: 2
-    d · 2 rows × 2 variables
+    d: 2 rows × 2 variables
 
           x   y
       1   1   a

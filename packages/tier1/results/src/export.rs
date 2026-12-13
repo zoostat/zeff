@@ -555,7 +555,7 @@ pub fn sample() -> Table {
     let row = |cells: [&str; 6]| -> Vec<String> { cells.iter().map(|c| c.to_string()).collect() };
     Table {
         behind: None,
-        title: "reg · log(wage) ~ educ + exper + exper^2 + female".to_string(),
+        title: "reg: log(wage) ~ educ + exper + exper^2 + female".to_string(),
         before: vec![
             "N = 18,179 (233 rows dropped for NA in model variables)".to_string(),
             "standard errors: classical".to_string(),
@@ -610,7 +610,7 @@ pub fn sample() -> Table {
                 "[-0.1445, -0.1194]",
             ]),
         ],
-        after: vec!["R² 0.210 · adjusted R² 0.210".to_string()],
+        after: vec!["R² 0.210, adjusted R² 0.210".to_string()],
         more: Vec::new(),
         rules: Vec::new(),
     }

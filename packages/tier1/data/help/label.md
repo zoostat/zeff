@@ -63,7 +63,7 @@ category, recode, describe, rename
 > let s = staff.label(offer, [0 => "no", 1 => "yes"])
 > s.head(3)
 note: zeff:staff.csv read as CSV: 2,400 rows × 9 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
-frame · 3 rows × 4 variables
+frame: 3 rows × 4 variables
 
       employee   region   offer   training
   1          1   South    yes            1
@@ -72,7 +72,7 @@ frame · 3 rows × 4 variables
 
 // `describe` marks the variable `Int (lab)`.
 > s.describe()
-s · 2,400 rows × 4 variables
+s: 2,400 rows × 4 variables
 
   variable   type        non-missing   missing   example
   employee   Int               2,400         0   1
@@ -87,7 +87,7 @@ yes
 
 // A variable label: the values print as before.
 > staff.label(training, "Took the course").head(2)
-frame · 2 rows × 4 variables
+frame: 2 rows × 4 variables
 
       employee   region   offer   training
   1          1   South        1          1

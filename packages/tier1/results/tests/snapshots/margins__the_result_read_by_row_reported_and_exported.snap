@@ -75,7 +75,7 @@ report([t, t.margins([educ, twice, female])]) ===
   R²                                   0.227
 
 * p < 0.05, ** p < 0.01, *** p < 0.001
-(2) margins · m · average marginal effects
+(2) margins: m, average marginal effects
 Average effects on log wages
 
                     (1)              (2)
@@ -90,8 +90,8 @@ Average effects on log wages
   N                18,179           18,179
 
 * p < 0.05, ** p < 0.01, *** p < 0.001
-(1) margins · m · average marginal effects
-(2) margins · c · average marginal effects
+(1) margins: m, average marginal effects
+(2) margins: c, average marginal effects
                           (1)
   exper @ exper=5      0.036
                       (0.001)
@@ -105,7 +105,7 @@ Average effects on log wages
   SEs                  robust
   N                    18,179
 
-(1) margins · m · average marginal effects; at: industry = Mining; exper = 5, 20
+(1) margins: m, average marginal effects; at: industry = Mining; exper = 5, 20
                    (1)
   prediction    3.192***
                (0.003)
@@ -114,7 +114,7 @@ Average effects on log wages
   N               18,179
 
 * p < 0.05, ** p < 0.01, *** p < 0.001
-(1) margins · m · average adjusted prediction
+(1) margins: m, average adjusted prediction
                       (1)         (2)
   (intercept)      2.525***
                   (0.019)
@@ -130,7 +130,7 @@ Average effects on log wages
 
 * p < 0.05, ** p < 0.01, *** p < 0.001
 (1) note: `twice` is collinear with the columns before it and was dropped
-(2) margins · t · average marginal effects
+(2) margins: t, average marginal effects
 --- messages ---
 note: 33 of the 3,911 clusters hold one observation (line 5)
 note: `twice` is collinear with the columns before it and was dropped (line 9)

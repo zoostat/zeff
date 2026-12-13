@@ -53,11 +53,11 @@ fn a_table_is_written_as_word_and_latex_under_the_project() {
     assert!(docx.starts_with(b"PK\x03\x04"));
     let inside = String::from_utf8_lossy(&docx);
     assert!(inside.contains("word/document.xml"), "{inside}");
-    assert!(inside.contains("wages · 3 rows × 3 variables"), "{inside}");
+    assert!(inside.contains("wages: 3 rows × 3 variables"), "{inside}");
     assert!(inside.contains("<w:jc w:val=\"right\"/>"));
     let tex = fs.read_to_string(Path::new("/p/output/wages.tex")).unwrap();
     assert!(
-        tex.starts_with("% requires \\usepackage{booktabs}\n% wages · 3 rows"),
+        tex.starts_with("% requires \\usepackage{booktabs}\n% wages: 3 rows"),
         "{tex}"
     );
     assert!(
@@ -98,7 +98,7 @@ fn a_tests_result_is_written_as_latex_that_compiles() {
     let one = read("one");
     assert!(
         one.starts_with(
-            "% requires \\usepackage{booktabs}\n% t_test · one-sample · x\n\\begin{tabular}{@{}l@{}}\n\\toprule\n  H0: the population mean of x equals 0            $\\mu$ = 0 \\\\\n  H1: the population mean of x differs from 0      $\\mu$ $\\neq$ 0 \\\\\n"
+            "% requires \\usepackage{booktabs}\n% t_test: one-sample, x\n\\begin{tabular}{@{}l@{}}\n\\toprule\n  H0: the population mean of x equals 0            $\\mu$ = 0 \\\\\n  H1: the population mean of x differs from 0      $\\mu$ $\\neq$ 0 \\\\\n"
         ),
         "{one}"
     );
@@ -634,7 +634,7 @@ fn a_typst_string_holds_any_text() {
         typ_string("#let $x$ *b* _i_ [c] <l> @r ~ = - `raw` //"),
         "\"#let $x$ *b* _i_ [c] <l> @r ~ = - `raw` //\""
     );
-    assert_eq!(typ_string("R² · μ ≠ 0 − 5 × 2"), "\"R² · μ ≠ 0 − 5 × 2\"");
+    assert_eq!(typ_string("R², μ ≠ 0 − 5 × 2"), "\"R², μ ≠ 0 − 5 × 2\"");
     let installed = std::process::Command::new("typst")
         .arg("--version")
         .output()
@@ -652,7 +652,7 @@ fn a_typst_string_holds_any_text() {
         "say \"x\"",
         "two\nlines\tand\ra tab",
         "#let $x$ *b* _i_ [c] <l> @r ~ = - `raw` //",
-        "R² · μ ≠ 0 − 5 × 2",
+        "R², μ ≠ 0 − 5 × 2",
         "\\u{41} \\n \\\\ \\\"",
     ] {
         document.push_str(&format!(

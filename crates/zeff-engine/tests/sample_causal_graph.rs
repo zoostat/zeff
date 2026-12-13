@@ -571,7 +571,7 @@ fn every_figure_of_the_sample_agrees_with_r() {
         sample
             .output
             .stdout
-            .contains(&format!("Kleibergen–Paap F {f:.2} · effective F {f:.2}")),
+            .contains(&format!("Kleibergen–Paap F {f:.2}, effective F {f:.2}")),
         "{}",
         sample.output.stdout
     );
@@ -593,7 +593,7 @@ fn the_sample_says_what_the_graph_allows_and_warns_of_the_naive_model() {
     assert!(stderr.contains("note: no adjustment set among observed variables: ability is latent and confounds training -> productivity"), "{stderr}");
     // Four instruments, the region only with the site held fixed.
     assert!(
-        stdout.contains("instruments · 4 for the effect of training on productivity"),
+        stdout.contains("instruments: 4 for the effect of training on productivity"),
         "{stdout}"
     );
     assert!(stdout.contains("  region       site"), "{stdout}");

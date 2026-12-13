@@ -29,7 +29,7 @@ fn the_four_expressions_of_the_review_check_and_run() {
     assert_eq!(stderr, "");
     assert_eq!(
         stdout,
-        "Column<Float> · 4 values\n1\n0.25\n0.625\n0.625\nColumn<Bool> · 4 values\ntrue\nfalse\ntrue\ntrue\nColumn<Float> · 4 values\n6\n8\n12\n16\nColumn<Int> · 4 values\n5\n2\n3\n3\n"
+        "Column<Float>: 4 values\n1\n0.25\n0.625\n0.625\nColumn<Bool>: 4 values\ntrue\nfalse\ntrue\ntrue\nColumn<Float>: 4 values\n6\n8\n12\n16\nColumn<Int>: 4 values\n5\n2\n3\n3\n"
     );
 }
 

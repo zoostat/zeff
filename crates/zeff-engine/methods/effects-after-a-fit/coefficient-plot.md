@@ -19,7 +19,7 @@ logarithmic axis, for a logit model. The intercept is left out unless it is aske
 > let staff = dataset(staff)
 > let g = staff.glm(training ~ offer + age + distance, family: binomial)
 > g.coef_plot(exponentiate: true)
-plot · g · estimate against term
+plot: g, estimate against term
 
   axis   title        scale      limits                breaks
   x                   category   0.4 to 3.6            distance, age, offer

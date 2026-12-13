@@ -18,7 +18,7 @@ plot into panels. With many rows the points hide one another: the grammar form,
 ## Example
 > let w = dataset(wages).where(year == 2019)
 > w.scatter(educ, wage, fit: linear)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20

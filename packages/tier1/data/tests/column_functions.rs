@@ -447,7 +447,7 @@ fn a_definition_under_by_keeps_its_type_when_every_row_is_na_or_there_is_no_row(
         assert_eq!(code, 0, "{stderr}");
         assert!(stdout.starts_with(&format!("{kept}\n")), "{stdout}");
         // The two descriptions, with and without `by:`, are the same text.
-        let described: Vec<&str> = stdout.split("frame · ").skip(1).collect();
+        let described: Vec<&str> = stdout.split("frame: ").skip(1).collect();
         assert_eq!(described.len(), 2, "{stdout}");
         assert_eq!(described[0], described[1], "{stdout}");
         for variable in ["r", "d"] {

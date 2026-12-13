@@ -54,7 +54,7 @@ cos, asin, atan
 
 // Row by row; the value outside the range gives `NA`, and one warning counts it.
 > frame(x = [-1, 0, 0.5, 2, NA]).add(angle = acos(x))
-frame · 5 rows × 2 variables
+frame: 5 rows × 2 variables
 
         x     angle
   1    -1   3.14159

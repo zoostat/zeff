@@ -1,5 +1,5 @@
 % requires \usepackage{booktabs}
-% reg · log(wage) ~ educ + exper + exper^2 + female
+% reg: log(wage) ~ educ + exper + exper^2 + female
 \begin{tabular}{lrrrrl}
 \toprule
 term & estimate & std.error & t value & p value & 95\% CI \\
@@ -12,5 +12,5 @@ female & -0.1319 & 0.0064 & -20.63 & $<$0.001 & [-0.1445, -0.1194] \\
 \bottomrule
 \multicolumn{6}{@{}l@{}}{\footnotesize N = 18,179 (233 rows dropped for NA in model variables)} \\
 \multicolumn{6}{@{}l@{}}{\footnotesize standard errors: classical} \\
-\multicolumn{6}{@{}l@{}}{\footnotesize R\textsuperscript{2} 0.210 $\cdot$ adjusted R\textsuperscript{2} 0.210} \\
+\multicolumn{6}{@{}l@{}}{\footnotesize R\textsuperscript{2} 0.210, adjusted R\textsuperscript{2} 0.210} \\
 \end{tabular}

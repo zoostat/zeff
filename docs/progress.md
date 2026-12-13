@@ -110,3 +110,15 @@ The language server indents a line as it is typed (#376, rule 10): after Enter, 
 
 **Next.** Step 7, `[engine]` (model 1 · high): the headings of printed results (#386, point 1).
 
+
+## 14 December 2026, step 7: the headings of printed results
+
+Every heading the engine prints takes a colon after its name and commas between its facts (#386, point 1): `w: 18,412 rows × 11 variables, panel worker × year`, `t_test: Welch two-sample, wage by union`, `reg: log(wage) ~ educ + exper` with `R² 0.184, adjusted R² 0.184` on its last line, `plot: w, wage against educ`, the four lines of the owner's mockup, now held by a test. The help pages' own head lines, the lists of `zeff help` and the diagnostic titles keep their marks until step 9.
+
+No figure changed, and that was shown three ways. The stored texts (676 files) were written again from the commit before by fixed rules, and the engine then printed exactly that. The conformance report's 153 digests that moved were traced to their texts, by building the earlier engine beside this one: each is the old text with its heading changed, the three files of figures differing only in the line of a diagram's key. The benchmark's old digests were reproduced, at up to ten million rows, by turning the headings back.
+
+**Green.** The routine. The four new tests of `headings.rs`. The rule check over every stored file. The exported sample files rebuilt and checked.
+
+**For the owner.** Nothing must be decided. Eight forms the rule leaves open are recorded under #386 as points A to H, taken as recommended and his to overturn: among them a distribution's parameters written with `=` (`normal distribution: mean = 0, sd = 1`), a failed value (`failed: Z0001 at line 1, the fit did not converge`), and the instruments of `ivreg` on two lines.
+
+**Next.** Step 8, `[engine]` (model 2 · high): the style check `xtask check-style` (#386).

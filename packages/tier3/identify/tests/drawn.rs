@@ -47,14 +47,14 @@ fn the_graph_of_section_7_3_prints_and_is_written_in_three_formats() {
         printed(&format!(
             "{TRAINING}g.plot(exposure: training, outcome: productivity)\n"
         )),
-        "plot · causal graph · 6 nodes, 7 edges\n\n  node           kind       part\n  ability        latent\n  training       observed   exposure\n  productivity   observed   outcome\n  tenure         observed\n  age            observed\n  region         observed\n\nplaced in layers, down the page\n"
+        "plot: causal graph, 6 nodes, 7 edges\n\n  node           kind       part\n  ability        latent\n  training       observed   exposure\n  productivity   observed   outcome\n  tenure         observed\n  age            observed\n  region         observed\n\nplaced in layers, down the page\n"
     );
     // Without a part marked, the table has no column for one; the value is a plot.
     assert_eq!(
         printed(&format!(
             "{TRAINING}let p = g.plot()\np\nprint(type_of(p))\n"
         )),
-        "plot · causal graph · 6 nodes, 7 edges\n\n  node           kind\n  ability        latent\n  training       observed\n  productivity   observed\n  tenure         observed\n  age            observed\n  region         observed\n\nplaced in layers, down the page\nPlot\n"
+        "plot: causal graph, 6 nodes, 7 edges\n\n  node           kind\n  ability        latent\n  training       observed\n  productivity   observed\n  tenure         observed\n  age            observed\n  region         observed\n\nplaced in layers, down the page\nPlot\n"
     );
     // For the validation record: what the plot prints is written out above, character for
     // character.
@@ -170,7 +170,7 @@ fn the_script_places_the_nodes_and_each_option_changes_the_figure() {
     // What the placing prints.
     assert_eq!(
         printed(&format!("{FRONT}f.plot(layout: [\". u .\", \"x m y\"])\n")),
-        "plot · causal graph · 4 nodes, 4 edges\n\n  node   kind\n  x      observed\n  m      observed\n  y      observed\n  u      latent\n\nplaced by the script, each node on its place of a grid\n"
+        "plot: causal graph, 4 nodes, 4 edges\n\n  node   kind\n  x      observed\n  m      observed\n  y      observed\n  u      latent\n\nplaced by the script, each node on its place of a grid\n"
     );
     zeff_validation::check(
         "plot of a causal graph",
@@ -213,7 +213,7 @@ fn a_diagram_takes_titles_and_a_theme_and_no_marks() {
     assert_ne!(slide, plain);
     assert!(
         printed(&format!("{TRAINING}g.plot().labels(title: \"A title\")\n"))
-            .starts_with("plot · causal graph · 6 nodes, 7 edges\n")
+            .starts_with("plot: causal graph, 6 nodes, 7 edges\n")
     );
     // A graph with every kind of edge and a selected node is drawn too: undirected links
     // are for drawing.
@@ -222,7 +222,7 @@ fn a_diagram_takes_titles_and_a_theme_and_no_marks() {
     );
     assert_eq!(
         out,
-        "plot · causal graph · 6 nodes, 4 edges\n\n  node       kind                    part\n  price      observed\n  demand     observed                outcome\n  season     observed\n  ad spend   observed\n  listed     observed, selected on\n  taste      latent\n\nplaced in layers, down the page\n"
+        "plot: causal graph, 6 nodes, 4 edges\n\n  node       kind                    part\n  price      observed\n  demand     observed                outcome\n  season     observed\n  ad spend   observed\n  listed     observed, selected on\n  taste      latent\n\nplaced in layers, down the page\n"
     );
     // The validation record holds the drawing to what is stored with these tests, since no
     // other program writes it.
@@ -236,7 +236,7 @@ fn a_diagram_takes_titles_and_a_theme_and_no_marks() {
         "drawn: every node and every edge counted, the selected and the latent node said to be so",
     );
     // An empty graph is an empty figure.
-    assert!(printed("dag { }.plot()\n").starts_with("plot · causal graph · 0 nodes, 0 edges\n"));
+    assert!(printed("dag { }.plot()\n").starts_with("plot: causal graph, 0 nodes, 0 edges\n"));
     edge.edge("dag { }.plot()", "an empty figure: 0 nodes, 0 edges");
 }
 
@@ -368,9 +368,8 @@ fn every_form_and_every_message() {
         "edge cases",
     );
     assert!(
-        stdout.contains(
-            "plot · causal graph · 1 node, 0 edges\n\n  node   kind\n  a      observed\n"
-        ),
+        stdout
+            .contains("plot: causal graph, 1 node, 0 edges\n\n  node   kind\n  a      observed\n"),
         "{stdout}"
     );
     edge.edge("dag { a }.plot()", "a figure of one node: 1 node, 0 edges");

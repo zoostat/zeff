@@ -115,7 +115,7 @@ fn a_plot_is_a_value_that_adding_a_layer_does_not_change() {
         "{DOSES}let p = d.plot(x: dose, y: response)\nlet q = p.points()\nlet r = q.points(size: 2)\np\nq\nr\n"
     ));
     assert_eq!(code, 0, "{stderr}");
-    let plots: Vec<&str> = stdout.split("plot · d · response against dose\n").collect();
+    let plots: Vec<&str> = stdout.split("plot: d, response against dose\n").collect();
     assert_eq!(plots.len(), 4, "{stdout}");
     assert!(plots[1].contains("no layer yet"), "{stdout}");
     assert!(
@@ -227,7 +227,7 @@ fn a_position_mapped_from_an_expression_reads_sensibly_as_text() {
     // 5.02644 over the 18,201 rows complete in educ and wage; wage / hours has 18,167 complete
     // rows and exper^2 18,390; the 26 wages above 100 are all complete.
     for line in [
-        "plot · w · log(wage) against educ\n",
+        "plot: w, log(wage) against educ\n",
         "  y      log(wage)            linear   1.07304 to 5.2147   2, 3, 4, 5\n",
         "      1   points   w      18,201   size 4.5, alpha 1\n",
         "note: 211 rows with NA in log(wage) dropped (line 2)\n",
@@ -238,9 +238,9 @@ fn a_position_mapped_from_an_expression_reads_sensibly_as_text() {
         "      1   points   w      18,390   size 4.5, alpha 1\n",
         "note: 22 rows with NA in exper^2 dropped (line 4)\n",
         "      2   points   top        26   size 8, alpha 1\n",
-        "plot · w · log(wage, base: 10) against log(wage)\n",
+        "plot: w, log(wage, base: 10) against log(wage)\n",
         "note: 211 rows with NA in log(wage) or log(wage, base: 10) dropped (line 7)\n",
-        "plot · w · wage > 20 against -educ\n",
+        "plot: w, wage > 20 against -educ\n",
     ] {
         assert!(text.contains(line), "{line}\n{text}");
     }
@@ -323,7 +323,7 @@ fn a_name_in_an_expression_is_read_where_plot_stands() {
         "{stdout}"
     );
     assert!(
-        stdout.contains("plot · d · log(b, base: 2) + rate against a\n"),
+        stdout.contains("plot: d, log(b, base: 2) + rate against a\n"),
         "{stdout}"
     );
     assert!(
@@ -337,9 +337,9 @@ fn a_name_in_an_expression_is_read_where_plot_stands() {
     );
     assert_eq!(code, 0, "{stderr}");
     for title in [
-        "plot · d · \"digits\" == \"digits\" against round(`Gross Sales (total)` / 2, digits: 1)\n",
-        "plot · d · \"digits\" == \"digits\" against round(`日本語` / 2, digits: 1)\n",
-        "plot · d · sqrt(`日本語`) against `日本語` / 2\n",
+        "plot: d, \"digits\" == \"digits\" against round(`Gross Sales (total)` / 2, digits: 1)\n",
+        "plot: d, \"digits\" == \"digits\" against round(`日本語` / 2, digits: 1)\n",
+        "plot: d, sqrt(`日本語`) against `日本語` / 2\n",
     ] {
         assert!(stdout.contains(title), "{title}\n{stdout}");
     }
@@ -910,7 +910,7 @@ fn no_aesthetic_answers_an_expression_with_a_message_about_bindings() {
     ] {
         let (code, stdout, stderr) = go(&format!("{W}{statement}\n"));
         assert_eq!(code, 0, "{statement}\n{stderr}");
-        assert!(stdout.starts_with("plot · w · "), "{statement}\n{stdout}");
+        assert!(stdout.starts_with("plot: w, "), "{statement}\n{stdout}");
     }
 }
 
@@ -988,7 +988,7 @@ fn a_layer_that_names_its_own_variables_reads_sensibly_as_text() {
         "  y      Hourly wage          linear   -4.989 to 205.529   0, 50, 100, 150, 200\n",
         "      2   points   d        531   y wage * 2, size 4.5, alpha 1\n",
         // A plot that maps nothing: the layers name everything, and the first gives the titles.
-        "plot · d · wage against educ\n",
+        "plot: d, wage against educ\n",
         "      1   points   d        531   x educ, y wage, color by union, size 4.5, alpha 1\n",
         "      2   points   d        531   x educ, y log(wage) * 20, size 4.5, shape cross, alpha 1\n",
         // Two variables on one scale of colours: the categories of the second follow.

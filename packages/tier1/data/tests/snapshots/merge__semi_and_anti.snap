@@ -2,98 +2,98 @@
 source: packages/tier1/data/tests/merge.rs
 expression: out
 ---
-frame · 3 rows × 3 variables
+frame: 3 rows × 3 variables
 
       firm   year   revenue
   1      2   2021      12.5
   2      1   2020         8
   3      1   2021         9
-frame · 2 rows × 3 variables
+frame: 2 rows × 3 variables
 
       firm   year   revenue
   1      3   2021         7
   2     NA   2020         1
-frame · 2 rows × 3 variables
+frame: 2 rows × 3 variables
 
       firm   name   revenue
   1      1   Acme         0
   2      2   Bolt         0
-frame · 2 rows × 3 variables
+frame: 2 rows × 3 variables
 
       firm   name   revenue
   1      4   Dyne         0
   2     NA   None         0
-frame · 3 rows × 3 variables
+frame: 3 rows × 3 variables
 
       firm   year   revenue
   1      2   2021      12.5
   2      1   2020         8
   3      1   2021         9
-frame · 2 rows × 3 variables
+frame: 2 rows × 3 variables
 
       firm   year   revenue
   1      3   2021         7
   2     NA   2020         1
-frame · 0 rows × 2 variables
+frame: 0 rows × 2 variables
 
      k   v
-frame · 2 rows × 2 variables
+frame: 2 rows × 2 variables
 
       k   v
   1   1   1
   2   2   2
-frame · 0 rows × 2 variables
+frame: 0 rows × 2 variables
 
      k   v
-frame · 0 rows × 2 variables
+frame: 0 rows × 2 variables
 
      k   v
-frame · 1 row × 2 variables
+frame: 1 row × 2 variables
 
       k   v
   1   0   2
-frame · 3 rows × 2 variables
+frame: 3 rows × 2 variables
 
       k   v
   1   2   3
   2   2   4
   3   3   5
-frame · 2 rows × 2 variables
+frame: 2 rows × 2 variables
 
       k   v
   1   1   1
   2   1   2
-frame · 2 rows × 3 variables · panel firm × year
+frame: 2 rows × 3 variables, panel firm × year
 
       firm   year   v
   1      1   2020   1
   2      3   2020   3
-frame · 1 row × 3 variables · panel firm × year
+frame: 1 row × 3 variables, panel firm × year
 
       firm   year   v
   1      2   2020   2
-frame · 2 rows × 2 variables
+frame: 2 rows × 2 variables
 
       ind   v
   1   b     2
   2   c     3
-frame · 1 row × 2 variables
+frame: 1 row × 2 variables
 
   variable   type       non-missing   missing   example
   ind        Category             1         0   a (3 levels)
   v          Int                  1         0   1
-frame · 1 row × 2 variables
+frame: 1 row × 2 variables
 
   variable   type   non-missing   missing   example
   firm       Int              1         0   2
   v          Int              1         0   2
-frame · 3 rows × 4 variables
+frame: 3 rows × 4 variables
 
       firm   industry        size   founded
   1    398   Construction       0   1965-11-27
   2    399   Manufacturing      0   1952-08-10
   3    400   Education          0   1979-12-12
-frame · 4 rows × 4 variables · panel worker × year
+frame: 4 rows × 4 variables, panel worker × year
 
       worker   year   firm   industry
   1        2   2014     57   Manufacturing

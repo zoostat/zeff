@@ -230,12 +230,12 @@ fn columns_apply_row_by_row_and_count_their_warnings() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "Column<Float> · 3 values\n3.68888\n3.55535\nNA\n\
-         Column<Float> · 3 values\n1\n2.71828\n7.38906\n\
-         Column<Float> · 3 values\n0.529317\n0.497343\nNA\n\
-         Column<Float> · 3 values\n1.60944\n-Inf\nNA\n\
-         Column<Float> · 3 values\n-Inf\nNA\n0.892095\n\
-         Column<Float> · 3 values\n-1.5708\n0\n1.5708\n"
+        "Column<Float>: 3 values\n3.68888\n3.55535\nNA\n\
+         Column<Float>: 3 values\n1\n2.71828\n7.38906\n\
+         Column<Float>: 3 values\n0.529317\n0.497343\nNA\n\
+         Column<Float>: 3 values\n1.60944\n-Inf\nNA\n\
+         Column<Float>: 3 values\n-Inf\nNA\n0.892095\n\
+         Column<Float>: 3 values\n-1.5708\n0\n1.5708\n"
     );
     insta::assert_snapshot!("column_warnings", without_format_notes(&stderr));
     let (code, stdout, stderr) = go(
@@ -246,13 +246,13 @@ fn columns_apply_row_by_row_and_count_their_warnings() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "Column<Float> · 3 values\n0.841471\nNA\n0.909297\n\
-         Column<Float> · 3 values\n2.71828\n0\n7.38906\n\
-         Column<Float> · 3 values\n0.785398\n1.5708\n-1.5708\n\
-         Column<Float> · 3 values\n0.405465\nNA\nNA\n\
-         Column<Float> · 0 values\n[]\n\
-         Column<Float> · 0 values\n[]\n\
-         Column<Float> · 3 values\nNA\nNA\nNA\n"
+        "Column<Float>: 3 values\n0.841471\nNA\n0.909297\n\
+         Column<Float>: 3 values\n2.71828\n0\n7.38906\n\
+         Column<Float>: 3 values\n0.785398\n1.5708\n-1.5708\n\
+         Column<Float>: 3 values\n0.405465\nNA\nNA\n\
+         Column<Float>: 0 values\n[]\n\
+         Column<Float>: 0 values\n[]\n\
+         Column<Float>: 3 values\nNA\nNA\nNA\n"
     );
     assert_eq!(
         without_format_notes(&stderr),

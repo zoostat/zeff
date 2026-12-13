@@ -109,7 +109,7 @@ plot, histogram, density, points, coord
 // A box of the hourly wage for each industry.
 > let w = dataset(wages).where(year == 2019)
 > w.plot(x: industry, y: wage).boxplot()
-plot · w · wage against industry
+plot: w, wage against industry
 
   axis   title         scale      limits
   x      Industry      category   0.4 to 12.6
@@ -125,7 +125,7 @@ note: 26 rows with NA in wage dropped (line 2)
 
 // One box of all the rows: nothing is mapped to `x`.
 > w.plot(y: wage).boxplot()
-plot · w · wage
+plot: w, wage
 
   axis   title         scale      limits              breaks
   x                    category   0.4 to 1.6
@@ -137,7 +137,7 @@ note: 26 rows with NA in wage dropped (line 3)
 
 // Without the values beyond the whiskers: a note counts them, and the axis is that of the box and its whiskers.
 > w.plot(y: wage).boxplot(outliers: false)
-plot · w · wage
+plot: w, wage
 
   axis   title         scale      limits            breaks
   x                    category   0.4 to 1.6
@@ -150,7 +150,7 @@ note: 64 values beyond the whiskers are not drawn (line 4)
 
 // Filled by a second variable: two boxes side by side for each sex.
 > w.plot(x: female, y: wage, fill: union).boxplot()
-plot · w · wage against female
+plot: w, wage against female
 
   axis   title         scale    limits              breaks
   x      Sex           linear   -0.4625 to 1.4625   male, female
@@ -168,7 +168,7 @@ note: 26 rows with NA in wage dropped (line 5)
 >     .plot(x: industry, y: wage)
 >     .boxplot()
 >     .coord(flip)
-plot · w · wage against industry
+plot: w, wage against industry
 
   axis   title         scale      limits
   x      Industry      category   0.4 to 12.6
@@ -187,7 +187,7 @@ note: 26 rows with NA in wage dropped (line 6)
 // A frame for the layer alone, and the default of `outliers:` written out.
 > let earlier = dataset(wages).where(year == 2011)
 > w.plot(x: union, y: wage).boxplot(data: earlier, outliers: true)
-plot · w · wage against union
+plot: w, wage against union
 
   axis   title          scale    limits              breaks
   x      Union member   linear   -0.4625 to 1.4625   no, yes

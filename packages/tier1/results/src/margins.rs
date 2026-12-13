@@ -1367,10 +1367,10 @@ pub fn margins(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     if fit.name.is_some() {
         header.push(match fit.likelihood.as_deref() {
             Some(likelihood) => format!(
-                "{} \u{b7} {} \u{b7} {}, {}",
+                "{}: {}, {}, {}",
                 fit.method, fit.formula, likelihood.family, likelihood.link
             ),
-            None => format!("{} \u{b7} {}", fit.method, fit.formula),
+            None => format!("{}: {}", fit.method, fit.formula),
         });
     }
     let observations = fixed_grouped(fit.n as f64, 0);
@@ -1418,7 +1418,7 @@ pub fn margins(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         fit.se_kind
     ));
     let title = format!(
-        "margins \u{b7} {} \u{b7} {}",
+        "margins: {}, {}",
         fit.name.clone().unwrap_or_else(|| fit.formula.clone()),
         match (predicting, at_means) {
             (false, false) => "average marginal effects",

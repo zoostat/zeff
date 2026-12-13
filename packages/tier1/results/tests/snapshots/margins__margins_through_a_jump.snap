@@ -3,7 +3,7 @@ source: packages/tier1/results/tests/margins.rs
 expression: all
 ---
 > the entry's example
-margins · wage ~ educ + floor(exper / 10) · average marginal effects
+margins: wage ~ educ + floor(exper / 10), average marginal effects
 averaged over the 1,490 observations the fit used
 standard errors: classical, by the delta method
 
@@ -18,7 +18,7 @@ warning[W1009]: the slope of `exper` through `floor(exper / 10)` has no meaning 
 [exit 0]
 
 > a corner
-margins · wage ~ educ + min(exper, 20) · average marginal effects
+margins: wage ~ educ + min(exper, 20), average marginal effects
 averaged over the 1,490 observations the fit used
 standard errors: classical, by the delta method
 
@@ -32,7 +32,7 @@ the slope of `exper` through `min(exper, 20)` is a central difference with a ste
 
 > let w = dataset(wages).where(year == 2019)
 w.reg(wage ~ educ + exper + floor(exper / 20)).margins(exper)
-margins · wage ~ educ + exper + floor(exper / 20) · average marginal effects
+margins: wage ~ educ + exper + floor(exper / 20), average marginal effects
 averaged over the 1,490 observations the fit used
 standard errors: classical, by the delta method
 
@@ -48,7 +48,7 @@ warning[W1009]: the slope of `exper` through `floor(exper / 20)` has no meaning 
 
 > let w = dataset(wages).where(year == 2019)
 w.reg(wage ~ educ + max(floor(exper / 10), 1)).margins(exper)
-margins · wage ~ educ + max(floor(exper / 10), 1) · average marginal effects
+margins: wage ~ educ + max(floor(exper / 10), 1), average marginal effects
 averaged over the 1,490 observations the fit used
 standard errors: classical, by the delta method
 
@@ -64,7 +64,7 @@ warning[W1009]: the slope of `exper` through `max(floor(exper / 10), 1)` has no 
 
 > let w = dataset(wages).where(year == 2019)
 w.glm(union ~ educ + floor(exper / 10), family: binomial).margins(exper)
-margins · union ~ educ + floor(exper / 10) · average marginal effects
+margins: union ~ educ + floor(exper / 10), average marginal effects
 on the scale of the probability, averaged over the 1,516 observations the fit used
 standard errors: classical, by the delta method
 
@@ -80,7 +80,7 @@ warning[W1009]: the slope of `exper` through `floor(exper / 10)` has no meaning 
 
 > let d = frame(y = [1.0, 2.1, 2.9, 4.2, 5.1, 5.8, 7.2], x = [0.5, 1.5, 2.0, 2.5, 3.5, 4.5, 5.5])
 d.reg(y ~ floor(x)).margins(x)
-margins · y ~ floor(x) · average marginal effects
+margins: y ~ floor(x), average marginal effects
 averaged over the 7 observations the fit used
 standard errors: classical, by the delta method
 

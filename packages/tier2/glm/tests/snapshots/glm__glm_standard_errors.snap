@@ -4,7 +4,7 @@ expression: all
 ---
 dataset(wages).glm(union ~ educ + exper + female, family: binomial, se: robust)
 ---
-glm · union ~ educ + exper + female · binomial, logit
+glm: union ~ educ + exper + female, binomial, logit
 N = 18,390 (22 rows dropped for NA in model variables)
 standard errors: robust (HC1)
 
@@ -14,14 +14,14 @@ standard errors: robust (HC1)
   exper           0.0277      0.0023     12.17    <0.001   [0.0232, 0.0322]
   female          0.0556      0.0318      1.75     0.081   [-0.0068, 0.1180]
 
-log-likelihood -11,415.06 · AIC 22,838.13 · McFadden R² 0.007
-deviance 22,830.13 on 18,386 df · null deviance 23,001.97 on 18,389 df
+log-likelihood -11,415.06, AIC 22,838.13, McFadden R² 0.007
+deviance 22,830.13 on 18,386 df, null deviance 23,001.97 on 18,389 df
 converged in 5 iterations of Fisher scoring
 
 ====
 dataset(wages).glm(union ~ educ + exper + female, family: binomial, link: probit, se: hc3)
 ---
-glm · union ~ educ + exper + female · binomial, probit
+glm: union ~ educ + exper + female, binomial, probit
 N = 18,390 (22 rows dropped for NA in model variables)
 standard errors: hc3
 
@@ -31,14 +31,14 @@ standard errors: hc3
   exper           0.0167      0.0014     12.14    <0.001   [0.0140, 0.0194]
   female          0.0342      0.0193      1.77     0.077   [-0.0036, 0.0721]
 
-log-likelihood -11,415.43 · AIC 22,838.86 · McFadden R² 0.007
-deviance 22,830.86 on 18,386 df · null deviance 23,001.97 on 18,389 df
+log-likelihood -11,415.43, AIC 22,838.86, McFadden R² 0.007
+deviance 22,830.86 on 18,386 df, null deviance 23,001.97 on 18,389 df
 converged in 8 iterations of Fisher scoring
 
 ====
 dataset(wages).glm(union ~ educ + exper + female, family: binomial, se: hc2, level: 0.9)
 ---
-glm · union ~ educ + exper + female · binomial, logit
+glm: union ~ educ + exper + female, binomial, logit
 N = 18,390 (22 rows dropped for NA in model variables)
 standard errors: hc2
 
@@ -48,8 +48,8 @@ standard errors: hc2
   exper           0.0277      0.0023     12.17    <0.001   [0.0240, 0.0314]
   female          0.0556      0.0318      1.75     0.081   [0.0032, 0.1079]
 
-log-likelihood -11,415.06 · AIC 22,838.13 · McFadden R² 0.007
-deviance 22,830.13 on 18,386 df · null deviance 23,001.97 on 18,389 df
+log-likelihood -11,415.06, AIC 22,838.13, McFadden R² 0.007
+deviance 22,830.13 on 18,386 df, null deviance 23,001.97 on 18,389 df
 converged in 5 iterations of Fisher scoring
 
 ====
@@ -59,7 +59,7 @@ lg
 lg.std_errors(female)
 lg.ci(female)
 ---
-glm · union ~ educ + exper + female + industry · binomial, logit
+glm: union ~ educ + exper + female + industry, binomial, logit
 N = 18,390 (22 rows dropped for NA in model variables)
 standard errors: clustered by worker (3,911 clusters, CR1)
 
@@ -80,8 +80,8 @@ standard errors: clustered by worker (3,911 clusters, CR1)
   industry=Health                   -0.4032      0.2511     -1.61     0.108   [-0.8955, 0.0890]
   industry=Public administration     0.4412      0.2556      1.73     0.084   [-0.0597, 0.9421]
 
-log-likelihood -10,930.42 · AIC 21,890.84 · McFadden R² 0.050
-deviance 21,860.84 on 18,375 df · null deviance 23,001.97 on 18,389 df
+log-likelihood -10,930.42, AIC 21,890.84, McFadden R² 0.050
+deviance 21,860.84 on 18,375 df, null deviance 23,001.97 on 18,389 df
 converged in 5 iterations of Fisher scoring
 0.081758
 -0.0835924
@@ -133,7 +133,7 @@ error[Z0802]: clustered errors need at least two clusters, and `one` has one
 ====
 dataset(wages).glm(union ~ educ + exper, family: binomial, cluster: industry)
 ---
-glm · union ~ educ + exper · binomial, logit
+glm: union ~ educ + exper, binomial, logit
 N = 18,390 (22 rows dropped for NA in model variables)
 standard errors: clustered by industry (12 clusters, CR1)
 
@@ -142,8 +142,8 @@ standard errors: clustered by industry (12 clusters, CR1)
   educ            0.0009      0.0152      0.06     0.952   [-0.0289, 0.0307]
   exper           0.0276      0.0056      4.95    <0.001   [0.0167, 0.0385]
 
-log-likelihood -11,416.59 · AIC 22,839.17 · McFadden R² 0.007
-deviance 22,833.17 on 18,387 df · null deviance 23,001.97 on 18,389 df
+log-likelihood -11,416.59, AIC 22,839.17, McFadden R² 0.007
+deviance 22,833.17 on 18,387 df, null deviance 23,001.97 on 18,389 df
 converged in 5 iterations of Fisher scoring
 warning[W1002]: few clusters: 12 clusters give clustered errors little to rest on (line 1)
   = help: the wild cluster bootstrap (`se: bootstrap`, release 1.1) is the usual remedy below 30 clusters

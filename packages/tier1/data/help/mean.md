@@ -72,7 +72,7 @@ warning[W0201]: 211 rows with NA in wage were skipped (line 2)
 
 // One row for each group with `by:`.
 > wages.mean(wage, by: female)
-mean · wage by female
+mean: wage by female
 
   female     mean
   male     29.189
@@ -94,7 +94,7 @@ warning[W0201]: 210 rows with NA in wage were skipped (line 4)
 >     .add(dev = wage - mean(wage), by: year)
 >     .select([worker, year, wage, dev])
 >     .head(3)
-frame · 3 rows × 4 variables · panel worker × year
+frame: 3 rows × 4 variables, panel worker × year
 
       worker   year    wage        dev
   1        1   2015   18.08   -8.93159

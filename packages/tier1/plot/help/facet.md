@@ -144,7 +144,7 @@ plot, coord, scale_x, scale_y, legend, export
 >     .plot(x: educ, y: wage)
 >     .points(alpha: 0.3)
 >     .facet(by: union)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -161,7 +161,7 @@ note: 26 rows with NA in wage dropped (line 2)
 >     .plot(x: educ, y: wage)
 >     .points(alpha: 0.3)
 >     .facet(by: [female, union])
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -178,7 +178,7 @@ note: 26 rows with NA in wage dropped (line 6)
 >     .plot(x: educ, y: wage)
 >     .points(alpha: 0.3)
 >     .facet(rows: female, cols: union)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -195,7 +195,7 @@ note: 26 rows with NA in wage dropped (line 10)
 >     .plot(x: educ, y: wage)
 >     .points(alpha: 0.3)
 >     .facet(cols: union, scales: fixed)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -212,7 +212,7 @@ note: 26 rows with NA in wage dropped (line 14)
 >     .plot(x: wage)
 >     .histogram()
 >     .facet(rows: female, scales: free_y)
-plot · w · wage
+plot: w, wage
 
   axis   title         scale    limits              breaks
   x      Hourly wage   linear   0.4615 to 109.549   20, 40, 60, 80, 100
@@ -229,7 +229,7 @@ note: 26 rows with NA in wage dropped (line 18)
 >     .plot(x: wage)
 >     .density()
 >     .facet(by: union, scales: free_x)
-plot · w · wage
+plot: w, wage
 
   axis   title         scale    limits                     breaks
   x      Hourly wage   linear   -9.21002 to 119.22         0, 20, 40, 60, 80, 100
@@ -246,7 +246,7 @@ note: 26 rows with NA in wage dropped (line 22)
 >     .plot(x: educ, y: wage)
 >     .points(alpha: 0.3)
 >     .facet(by: industry, scales: free)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20

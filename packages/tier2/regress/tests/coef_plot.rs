@@ -266,7 +266,7 @@ fn the_default_plot_of_a_regression_is_its_coefficient_plot() {
     let both = default_plot(
         "let w = dataset(wages)\nlet m = w.reg(log(wage) ~ educ + exper + union)\nm.plot()\nm.coef_plot()\n",
     );
-    let printed: Vec<&str> = both.split("plot · m · estimate against term").collect();
+    let printed: Vec<&str> = both.split("plot: m, estimate against term").collect();
     assert_eq!(printed.len(), 3, "{both}");
     assert_eq!(
         printed[1].trim_end(),

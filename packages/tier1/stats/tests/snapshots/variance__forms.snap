@@ -2,7 +2,7 @@
 source: packages/tier1/stats/tests/variance.rs
 expression: "format!(\"{stdout}---\\n{stderr}\")"
 ---
-variance_test · s by site
+variance_test: s by site
   H0: the variance of s is the same in every group of site
   H1: the variance of s in at least one group of site differs from that in another
 
@@ -14,7 +14,7 @@ variance_test · s by site
 F(2, 11) = 4.48   p = 0.038
 decision at α = 0.05: reject H0 (p = 0.038)
 Levene's test over 3 groups, distances taken from each group's median (Brown–Forsythe)
-variance_test · s by site
+variance_test: s by site
   H0: the variance of s is the same in every group of site
   H1: the variance of s in at least one group of site differs from that in another
 
@@ -26,7 +26,7 @@ variance_test · s by site
 F(2, 11) = 4.78   p = 0.032
 decision at α = 0.05: reject H0 (p = 0.032)
 Levene's test over 3 groups, distances taken from each group's mean
-variance_test · s by site
+variance_test: s by site
   H0: the variance of s is the same in every group of site
   H1: the variance of s in at least one group of site differs from that in another
 
@@ -38,7 +38,7 @@ variance_test · s by site
 F(2, 11) = 4.48   p = 0.038
 decision at α = 0.05: reject H0 (p = 0.038)
 Levene's test over 3 groups, distances taken from each group's median (Brown–Forsythe)
-variance_test · s by site
+variance_test: s by site
   H0: the variance of s is the same in every group of site
   H1: the variance of s in at least one group of site differs from that in another
 
@@ -50,7 +50,7 @@ variance_test · s by site
 K2(2) = 3.28   p = 0.194
 decision at α = 0.05: fail to reject H0 (p = 0.194)
 Bartlett's test over 3 groups, chi-squared approximation; it assumes normal data and is sensitive to departures from it
-variance_test · s by site
+variance_test: s by site
   H0: the variance of s is the same in both groups of site
   H1: the variance of s differs between the two groups of site
 
@@ -61,7 +61,7 @@ variance_test · s by site
 F(1, 7) = 18.35   p = 0.004
 decision at α = 0.05: reject H0 (p = 0.004)
 Levene's test over 2 groups, distances taken from each group's median (Brown–Forsythe)
-variance_test · s by site
+variance_test: s by site
   H0: the variance of s is the same in both groups of site
   H1: the variance of s differs between the two groups of site
 
@@ -77,7 +77,7 @@ F test of the ratio of two variances, two-sided; it assumes normal data and is s
 4
 3
 0.0795982
-ci · 95%
+ci: 95%
 
   term                                   lower   upper
   ratio of variances (site=1 / site=2)   0.009   1.316
@@ -85,7 +85,7 @@ ci · 95%
 the variance of s is the same in both groups of site
 the variance of s differs between the two groups of site
 two_sided
-variance_test · v by k
+variance_test: v by k
   H0: the variance of v is the same in every group of k
   H1: the variance of v in at least one group of k differs from that in another
 
@@ -97,7 +97,7 @@ variance_test · v by k
 F(2, 12) = 0.07   p = 0.934
 decision at α = 0.05: fail to reject H0 (p = 0.934)
 Levene's test over 3 groups, distances taken from each group's median (Brown–Forsythe)
-variance_test · v by k
+variance_test: v by k
   H0: the variance of v is the same in every group of k
   H1: the variance of v in at least one group of k differs from that in another
 
@@ -109,7 +109,7 @@ variance_test · v by k
 K2(2) = 0.47   p = 0.792
 decision at α = 0.05: fail to reject H0 (p = 0.792)
 Bartlett's test over 3 groups, chi-squared approximation; it assumes normal data and is sensitive to departures from it
-variance_test · x by g
+variance_test: x by g
   H0: the variance of x is the same in every group of g
   H1: the variance of x in at least one group of g differs from that in another
 
@@ -121,7 +121,7 @@ variance_test · x by g
 F(2, 5) = 15.00   p = 0.008
 decision at α = 0.05: reject H0 (p = 0.008)
 Levene's test over 3 groups, distances taken from each group's median (Brown–Forsythe)
-variance_test · x by g
+variance_test: x by g
   H0: the variance of x is the same in every group of g
   H1: the variance of x in at least one group of g differs from that in another
 
@@ -133,7 +133,7 @@ variance_test · x by g
 F(2, 4) = 0.43   p = 0.678
 decision at α = 0.05: fail to reject H0 (p = 0.678)
 Levene's test over 3 groups, distances taken from each group's median (Brown–Forsythe)
-variance_test · x by g
+variance_test: x by g
   H0: the variance of x is the same in both groups of g
   H1: the variance of x differs between the two groups of g
 
@@ -144,7 +144,7 @@ variance_test · x by g
 F(1, 4) = 4.00   p = 0.116
 decision at α = 0.05: fail to reject H0 (p = 0.116)
 Levene's test over 2 groups, distances taken from each group's median (Brown–Forsythe)
-variance_test · wage by industry
+variance_test: wage by industry
   H0: the variance of wage is the same in every group of industry
   H1: the variance of wage in at least one group of industry differs from that in another
 
@@ -165,7 +165,7 @@ variance_test · wage by industry
 F(11, 1,480) = 1.00   p = 0.447
 decision at α = 0.05: fail to reject H0 (p = 0.447)
 Levene's test over 12 groups, distances taken from each group's median (Brown–Forsythe)
-variance_test · wage by female
+variance_test: wage by female
   H0: the variance of wage is the same in both groups of female
   H1: the variance of wage differs between the two groups of female
 

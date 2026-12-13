@@ -30,7 +30,7 @@ example is a made-up panel of four units over four years, three of them treated 
 >     y = [1.0, 2.1, 2.4, 2.6, 1.5, 1.4, 2.6, 2.9, 0.8, 0.9, 1.1, 2.0, 1.2, 1.3, 1.1, 1.4],
 > )
 > d.reg(y ~ event(year, treat), fe: unit + year)
-reg · y ~ event(year, treat) · fe: unit + year
+reg: y ~ event(year, treat), fe: unit + year
 N = 16 (no singletons)
 fixed effects: unit (4), year (4)
 standard errors: classical
@@ -42,7 +42,7 @@ standard errors: classical
   event=1      1.3119      0.1738      7.55     0.002   [0.8293, 1.7944]
   event=2      1.4502      0.2510      5.78     0.004   [0.7534, 2.1470]
 
-R² within 0.953 · R² overall 0.990
+R² within 0.953, R² overall 0.990
 
 ## What it uses
 event ref:

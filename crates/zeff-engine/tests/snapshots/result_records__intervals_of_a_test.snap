@@ -53,13 +53,13 @@ true true
 Table Table List<Float> Float
 
 ==== t.ci()
-ci · 95%
+ci: 95%
 
   term                         lower   upper
   difference (male − female)   3.349   4.154
   Hedges' g                     0.24    0.30
 
 ==== t.estimates()["ci_lower"]
-Column<Float> · 2 values
+Column<Float>: 2 values
 3.34947
 0.240686

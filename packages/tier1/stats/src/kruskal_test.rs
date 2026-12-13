@@ -227,7 +227,7 @@ pub fn kruskal_test(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail
         follow_up: None,
         terms: Vec::new(),
         method: "kruskal_test".to_string(),
-        title: format!("kruskal_test · {var} by {group_name}"),
+        title: format!("kruskal_test: {var} by {group_name}"),
         hypotheses: Some(Hypotheses {
             h0: format!("the distribution of {var} is the same in every group of {group_name}"),
             h1: format!(

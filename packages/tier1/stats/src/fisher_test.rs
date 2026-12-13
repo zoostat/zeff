@@ -582,7 +582,7 @@ pub fn fisher_test(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail>
         follow_up: None,
         terms: Vec::new(),
         method: "fisher_test".to_string(),
-        title: format!("fisher_test · exact · {a} × {b}"),
+        title: format!("fisher_test: exact, {a} × {b}"),
         hypotheses: Some(Hypotheses {
             h0: format!("{a} and {b} are independent in the population"),
             h1,

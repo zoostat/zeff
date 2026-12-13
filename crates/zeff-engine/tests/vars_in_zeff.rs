@@ -35,7 +35,7 @@ const NAMES_HERE: &str = "/// How many variables a list holds on the frame aroun
 /// returns: The count, an Int.\n\
 /// see also: variables, vars\n\
 /// > frame(a = [1], b = [2], c = [3]).add(k = fixture_count_here([a..c]))\n\
-/// frame · 1 row × 4 variables\n\
+/// frame: 1 row × 4 variables\n\
 ///\n\
 ///       a   b   c   k\n\
 ///   1   1   2   3   3\n\

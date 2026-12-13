@@ -1,4 +1,4 @@
-wages · 1,200 rows × 6 variables
+wages: 1,200 rows × 6 variables
 
        id    wage   hours   female   region      educ
    1    1   29.46      49   false    Québec        20
@@ -20,7 +20,7 @@ hours
 female
 region
 educ
-wages · 1,200 rows × 6 variables
+wages: 1,200 rows × 6 variables
 
   variable   type    non-missing   missing   example
   id         Int           1,200         0   1
@@ -34,13 +34,13 @@ wages · 1,200 rows × 6 variables
 39.669
 11.8626
 0.4825
-summary · wages
+summary: wages
 
   variable       N   missing     mean       sd      min       max
   wage       1,200         0   22.847   11.892    4.720   100.060
   hours      1,139        61   39.669   11.863   20.000    60.000
   educ       1,200         0   14.087    3.834    8.000    20.000
-summary · wages
+summary: wages
 
   variable       N      mean        sd
   id         1,200   600.500   346.554
@@ -48,20 +48,20 @@ summary · wages
   hours      1,139    39.669    11.863
   female     1,200     0.483     0.500
   educ       1,200    14.087     3.834
-scores · 4 rows × 3 variables
+scores: 4 rows × 3 variables
 
       group   score   passed
   1   a         1.5   true
   2   b          NA   false
   3   c           3   true
   4   d        4.25   true
-scores · 4 rows × 3 variables
+scores: 4 rows × 3 variables
 
   variable   type    non-missing   missing   example
   group      Str               4         0   a
   score      Float             3         1   1.5
   passed     Bool              4         0   true
-summary · scores
+summary: scores
 
   variable   N   missing    mean      sd     min     max
   score      3         1   2.917   1.377   1.500   4.250

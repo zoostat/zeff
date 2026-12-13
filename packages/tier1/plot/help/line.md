@@ -92,7 +92,7 @@ plot, lines, step, facet, scatter, aggregate
 > yearly.line(year, wage)
 warning[W0201]: 211 rows with NA in wage were skipped (line 1)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 1)
-plot · yearly · wage against year
+plot: yearly, wage against year
 
   axis   title           scale    limits               breaks
   x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
@@ -106,7 +106,7 @@ plot · yearly · wage against year
 > by_sex.line(year, wage, color: female)
 warning[W0201]: 211 rows with NA in wage were skipped (line 3)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 3)
-plot · by_sex · wage against year
+plot: by_sex, wage against year
 
   axis   title           scale    limits               breaks
   x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
@@ -120,7 +120,7 @@ plot · by_sex · wage against year
 
 // The same in two panels.
 > by_sex.line(year, wage, by: female)
-plot · by_sex · wage against year
+plot: by_sex, wage against year
 
   axis   title           scale    limits               breaks
   x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020

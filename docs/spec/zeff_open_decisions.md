@@ -8387,6 +8387,21 @@ Stock words were nearly absent (fewer than 30 cases); "robust" and "leverage" ap
 
 *Specification.* Under the freeze (#40), nothing is changed now. The examples of printed headings in the Language Reference and in section 5 of the Zemp Specification (`m3 RegFit · N 15,366`) are amended at the step of 0.11.0 that changes the printing, and logged in `docs/spec_changes.md`. The help contract is unchanged.
 
+*Found while building (14 December 2026, step 7 of Zeff 0.11.0).* The rule of point 1 is two marks, and the mockup showed four headings. The engine prints some sixty kinds. Eight forms the rule does not settle were taken as recommended under the owner's standing instruction, and are his to overturn:
+
+| | Where | Before | Now |
+| --- | --- | --- | --- |
+| A | A distribution, whose parameters had colons of their own | `normal distribution · mean: 0, sd: 1` | `normal distribution: mean = 0, sd = 1`; truncated, `normal distribution: mean = 0, sd = 1, truncated to [-1, 2]`; a mixture, `mixture: 0.3 × (normal distribution: mean = 0, sd = 1) + …` |
+| B | A failed value (`attempt`) | `failed · Z0001 at line 1: the fit did not converge` | `failed: Z0001 at line 1, the fit did not converge` |
+| C | The instruments under an `ivreg` fit, each with its own colon | one line, `instrumented: training · instruments: offer, distance` | two lines, `instrumented: training` and `instruments: offer, distance` |
+| D | A fit or a test printed on one line, inside a list or a record | `RegFit · reg · wage ~ hours + educ` | `RegFit: reg, wage ~ hours + educ` |
+| E | The note of a file saved | `note: saved output/x.csv · 20 rows × 3 variables` | `note: saved output/x.csv, 20 rows × 3 variables` |
+| F | A plot of a frame that has no name, and a causal graph | `plot · wage against educ`; `plot · causal graph · 6 nodes, 7 edges` | `plot: wage against educ`; `plot: causal graph, 6 nodes, 7 edges` |
+| G | The key under a causal diagram, in the figure itself | `exposure training · outcome productivity · dashed outline: latent` | `exposure training, outcome productivity, dashed outline: latent` |
+| H | A second colon left in a heading | | Where an option is shown as it is typed (`reg: y ~ x, fe: firm + year`; `margins: m, average marginal effects; at: industry = Mining`) and where a heading names a distribution (`ks_test: lwage, normal distribution: mean = 3, sd = 0.5`). The limit of one colon in a line is stated for messages and help pages, and these are printed results |
+
+The other forms follow the rule without a choice: a column (`Column<Float>: 5 values`), a frame described by groups (`sleep: 20 rows × 3 variables, by group`), a reducer's table (`mean: wage by female`), every test, table and fit, and the lines of facts under a fit (`R² within 0.007, R² overall 0.692`; `log-likelihood -10,563.8, AIC 21,137.5, BIC 21,176.5`; `sensitivity 0.0000, specificity 1.0000, accuracy 0.6819`). With `--ascii` a heading needs no conversion any more, since a colon and a comma are plain characters. An exported LaTeX, Typst or Word table carries the same heading and the same line of facts. The head line of a help page, the lists of `zeff help` and the titles of the diagnostic pages keep their marks until the step that takes them.
+
 ### 387. Zemp Lite's Help place redesigned: the page, with a column beside the script
 
 Raised on 12 December 2026 by the owner: "Revisit the Help place and revamp the place design. study other modern language IDE help pages and get best out of all. Note that I want minimalistic but aesthetically made designs." Four designs were drawn inside Zemp Lite's frame, each at its start and on the page of `glm`, after what the help of other tools does well (RStudio and Positron, VS Code and JetBrains editors, Xcode and Swift's documentation, Rust's documentation, MDN, Python and Julia, Mathematica and MATLAB, Stata's viewer, Dash and Raycast):

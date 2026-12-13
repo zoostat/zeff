@@ -22,7 +22,7 @@ all the rows or for those that meet a condition.
 >     .add(lwage = log(wage), full_time = hours >= 35, share = wage / mean(wage), by: year)
 >     .select([worker, year, wage, lwage, full_time, share])
 >     .head(3)
-frame · 3 rows × 6 variables · panel worker × year
+frame: 3 rows × 6 variables, panel worker × year
 
       worker   year    wage     lwage   full_time      share
   1        1   2015   18.08   2.89481   true        0.669342

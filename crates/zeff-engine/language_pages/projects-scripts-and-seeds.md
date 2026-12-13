@@ -16,11 +16,11 @@ script. The same seed and the same script give the same draws on every machine.
 > seed(42)
 > draw(dist.normal(), 3)
 > draw(dist.normal(), 3)
-Column<Float> · 3 values
+Column<Float>: 3 values
 -2.32415
 -0.732059
 -1.13161
-Column<Float> · 3 values
+Column<Float>: 3 values
 -0.257455
 -0.197758
 0.156306

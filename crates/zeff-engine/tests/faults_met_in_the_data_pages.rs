@@ -120,7 +120,7 @@ fn merge_drops_a_declaration_whose_variable_took_a_suffix() {
     assert_eq!(code, 0, "{stderr}");
     // The header names no panel, and the note says why.
     assert!(
-        stdout.starts_with("frame · 2 rows × 5 variables\n"),
+        stdout.starts_with("frame: 2 rows × 5 variables\n"),
         "{stdout}"
     );
     assert!(
@@ -138,14 +138,14 @@ fn merge_drops_a_declaration_whose_variable_took_a_suffix() {
         "let firms = dataset(firms)\ndataset(wages).merge(firms, on: [firm, industry], relation: many_to_one).head(1)\n",
     );
     assert_eq!(code, 0, "{stderr}");
-    assert!(stdout.contains("· panel worker × year\n"), "{stdout}");
+    assert!(stdout.contains(", panel worker × year\n"), "{stdout}");
     assert!(!stderr.contains("dropped"), "{stderr}");
     // So does one whose suffixes go to other columns.
     let (code, stdout, stderr) = go(
         "let w = dataset(wages).where(year == 2019).select([worker, year, wage])\nlet h = dataset(wages).where(year == 2019).select([worker, wage]).rename(id = worker)\nw.merge(h.rename(worker = id), on: worker, suffixes: [\"_left\", \"_right\"]).head(1)\n",
     );
     assert_eq!(code, 0, "{stderr}");
-    assert!(stdout.contains("· panel worker × year\n"), "{stdout}");
+    assert!(stdout.contains(", panel worker × year\n"), "{stdout}");
     assert!(
         stdout.contains("wage_left") && stdout.contains("wage_right"),
         "{stdout}"

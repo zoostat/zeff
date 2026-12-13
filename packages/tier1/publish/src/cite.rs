@@ -267,13 +267,13 @@ pub fn cite(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     };
     let n = works.len();
     let title = format!(
-        "references of {of} · {} {}{}",
+        "references of {of}: {} {}{}",
         count(n as u64),
         if n == 1 { "work" } else { "works" },
         match form {
             Form::Text => "",
-            Form::Bibtex => " · BibTeX",
-            Form::Ris => " · RIS",
+            Form::Bibtex => ", BibTeX",
+            Form::Ris => ", RIS",
         }
     );
     Ok(Value::Table(Table {

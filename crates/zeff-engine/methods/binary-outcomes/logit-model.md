@@ -20,7 +20,7 @@ give the log-likelihood, the deviance and how the fit converged.
 ## Example
 > let staff = dataset(staff)
 > staff.glm(training ~ offer + age + distance, family: binomial)
-glm · training ~ offer + age + distance · binomial, logit
+glm: training ~ offer + age + distance, binomial, logit
 N = 2,400
 standard errors: classical
 
@@ -30,8 +30,8 @@ standard errors: classical
   age            -0.0203      0.0043     -4.77    <0.001   [-0.0286, -0.0120]
   distance       -0.0324      0.0080     -4.05    <0.001   [-0.0480, -0.0167]
 
-log-likelihood -1,347.38 · AIC 2,702.76 · McFadden R² 0.190
-deviance 2,694.76 on 2,396 df · null deviance 3,326.87 on 2,399 df
+log-likelihood -1,347.38, AIC 2,702.76, McFadden R² 0.190
+deviance 2,694.76 on 2,396 df, null deviance 3,326.87 on 2,399 df
 converged in 5 iterations of Fisher scoring
 
 ## What it uses

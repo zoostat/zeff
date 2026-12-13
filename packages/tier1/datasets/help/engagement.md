@@ -52,7 +52,7 @@ dataset, datasets, staff, merge, tabulate
 ## Examples
 > let survey = dataset(engagement)
 > survey.describe()
-survey · 1,200 rows × 9 variables
+survey: 1,200 rows × 9 variables
 
   variable           type        non-missing   missing   example
   employee           Int               1,200         0   1
@@ -65,14 +65,14 @@ survey · 1,200 rows × 9 variables
   recommend_before   Int (lab)         1,200         0   yes
   recommend_after    Int (lab)         1,177        23   yes
 > survey.head(3)
-frame · 3 rows × 9 variables
+frame: 3 rows × 9 variables
 
       employee   eng1   eng2   eng3   eng4   eng5   eng6   recommend_before   recommend_after
   1          1      4      3      3      1      5      4   yes                yes
   2          2      4      3      4      2      3      2   yes                yes
   3          3      2      3      2      3      3      4   yes                yes
 > survey.tabulate([recommend_before, recommend_after])
-tabulate · survey · recommend_before × recommend_after
+tabulate: survey, recommend_before × recommend_after
 
   recommend_before    no   yes   NA   Total
   no                 465   183   15     663
@@ -80,7 +80,7 @@ tabulate · survey · recommend_before × recommend_after
   ─────────────────────────────────────────
   Total              579   598   23   1,200
 > survey.correlation([eng1, eng4])
-correlation · survey · pearson
+correlation: survey, pearson
 
            eng1     eng4
   eng1    1.000   -0.577
@@ -94,7 +94,7 @@ N per pair
 > survey
 >     .merge(dataset(staff), on: employee, join: inner, relation: one_to_one)
 >     .aggregate(by: training, n = n(), recommends = mean(recommend_after))
-frame · 2 rows × 3 variables
+frame: 2 rows × 3 variables
 
       training     n   recommends
   1   no         607     0.445378
@@ -102,7 +102,7 @@ frame · 2 rows × 3 variables
 note: merge: 1,200 rows matched; 0 left rows unmatched; 1,200 right rows unmatched (line 6)
 warning[W0201]: 23 rows with NA in recommend_after were skipped (line 6)
 > survey.reliability([eng1..eng6], reverse: [eng4])
-reliability · Cronbach's alpha · 6 items
+reliability: Cronbach's alpha, 6 items
 N = 986 rows with every item
 alpha = 0.851   95% CI [0.836, 0.865] (Feldt)
 alpha of the standardized items = 0.851   average correlation between items = 0.487

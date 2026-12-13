@@ -15,14 +15,14 @@ type_of(c)
 c.plot()
 c.export("output/curve.tex")
 export(c.plot(), "output/roc.svg") ===
-curve · g · ROC
-glm · union ~ educ + exper + female · binomial, logit
+curve: g, ROC
+glm: union ~ educ + exper + female, binomial, logit
 N = 18,390: 5,849 with `union` 1 and 12,541 with 0
 area under the curve = 0.5600   95% CI [0.5511, 0.5690]
 the curve has 769 points, one for each distinct fitted probability; `estimates()` gives them and `plot()` draws the curve
 the interval is DeLong's, from the placements of the ones among the noughts and of the noughts among the ones
 0.560022
-frame · 769 rows × 3 variables
+frame: 769 rows × 3 variables
 
        threshold   sensitivity   specificity
    1    0.458499             0       0.99992
@@ -38,12 +38,12 @@ frame · 769 rows × 3 variables
   … and 759 more rows
 18390
 NA
-ci · 95%
+ci: 95%
 
   term                    lower    upper
   area under the curve   0.5511   0.5690
 TestResult
-plot · sensitivity against false_positive_rate
+plot: sensitivity against false_positive_rate
 
   axis   title             scale    limits          breaks
   x      1 − specificity   linear   -0.05 to 1.05   0, 0.2, 0.4, 0.6, 0.8, 1
@@ -71,32 +71,32 @@ wages.glm(union ~ exper + female, family: binomial, weights: educ, weight_type: 
 let f = wages.glm(union ~ female, family: binomial).curve(type: roc)
 f
 f.estimates() ===
-curve · union ~ educ + exper + exper^2 + female + industry · ROC
+curve: union ~ educ + exper + exper^2 + female + industry, ROC
 N = 18,390: 5,849 with `union` 1 and 12,541 with 0
 area under the curve = 0.6522   95% CI [0.6438, 0.6606]
 the curve has 5,721 points, one for each distinct fitted probability; `estimates()` gives them and `plot()` draws the curve
 the interval is DeLong's, from the placements of the ones among the noughts and of the noughts among the ones
-curve · union ~ educ + exper + female + industry · ROC
+curve: union ~ educ + exper + female + industry, ROC
 N = 4,995: 1,562 with `union` 1 and 3,433 with 0 among the rows of `newdata` (5 left out for NA in a variable of the model)
 area under the curve = 0.6591   95% CI [0.6431, 0.6751]
 the curve has 3,046 points, one for each distinct fitted probability; `estimates()` gives them and `plot()` draws the curve
 the interval is DeLong's, from the placements of the ones among the noughts and of the noughts among the ones
-curve · union ~ educ + exper + female · ROC
+curve: union ~ educ + exper + female, ROC
 N = 18,355, weighted by `hours`
 area under the curve = 0.5594
 the curve has 769 points, one for each distinct fitted probability; `estimates()` gives them and `plot()` draws the curve
 no interval under sampling weights: DeLong's variance takes each row as one observation
-curve · union ~ exper + female · ROC
+curve: union ~ exper + female, ROC
 N = 248,108: 78,272 with `union` 1 and 169,836 with 0
 area under the curve = 0.5587   95% CI [0.5562, 0.5611]
 the curve has 74 points, one for each distinct fitted probability; `estimates()` gives them and `plot()` draws the curve
 the interval is DeLong's, from the placements of the ones among the noughts and of the noughts among the ones
-curve · union ~ female · ROC
+curve: union ~ female, ROC
 N = 18,412: 5,856 with `union` 1 and 12,556 with 0
 area under the curve = 0.5055   95% CI [0.4977, 0.5132]
 the curve has 2 points, one for each distinct fitted probability; `estimates()` gives them and `plot()` draws the curve
 the interval is DeLong's, from the placements of the ones among the noughts and of the noughts among the ones
-frame · 2 rows × 3 variables
+frame: 2 rows × 3 variables
 
       threshold   sensitivity   specificity
   1    0.322946      0.491974      0.518955
@@ -114,14 +114,14 @@ p.ci()
 p.plot()
 g.curve(newdata: wages.where(year > 2017), type: pr)
 wages.glm(union ~ exper + female, family: binomial, weights: educ, weight_type: frequency).curve(type: pr) ===
-curve · g · precision–recall
-glm · union ~ educ + exper + female · binomial, logit
+curve: g, precision–recall
+glm: union ~ educ + exper + female, binomial, logit
 N = 18,390: 5,849 with `union` 1 and 12,541 with 0
 average precision = 0.3668
 the curve has 769 points, one for each distinct fitted probability; `estimates()` gives them and `plot()` draws the curve
 a ranking at random has a precision of 0.3181, the share of ones among the rows
 0.366762
-frame · 4 rows × 3 variables
+frame: 4 rows × 3 variables
 
       threshold        recall   precision
   1    0.458499             0           0
@@ -129,7 +129,7 @@ frame · 4 rows × 3 variables
   3    0.451858   0.000170969    0.333333
   4     0.45163   0.000170969        0.25
 NA
-plot · precision against recall
+plot: precision against recall
 
   axis   title       scale    limits   breaks
   x      recall      linear   0 to 1   0, 0.2, 0.4, 0.6, 0.8, 1
@@ -141,13 +141,13 @@ plot · precision against recall
 
 caption: average precision 0.3668; a ranking at random keeps 0.3181
 coordinates: fixed, one unit of `y` as long as one of `x`
-curve · g · precision–recall
-glm · union ~ educ + exper + female · binomial, logit
+curve: g, precision–recall
+glm: union ~ educ + exper + female, binomial, logit
 N = 4,995: 1,562 with `union` 1 and 3,433 with 0 among the rows of `newdata` (5 left out for NA in a variable of the model)
 average precision = 0.3631
 the curve has 610 points, one for each distinct fitted probability; `estimates()` gives them and `plot()` draws the curve
 a ranking at random has a precision of 0.3127, the share of ones among the rows
-curve · union ~ exper + female · precision–recall
+curve: union ~ exper + female, precision–recall
 N = 248,108: 78,272 with `union` 1 and 169,836 with 0
 average precision = 0.3613
 the curve has 74 points, one for each distinct fitted probability; `estimates()` gives them and `plot()` draws the curve

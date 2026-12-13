@@ -5,7 +5,7 @@ expression: text
 ==== correlation · a variable near 1e-301
 m.correlation([offset, wide, tiny])
 ---- exit 0
-correlation · m · pearson
+correlation: m, pearson
 N = 500
 
            offset    wide    tiny
@@ -18,7 +18,7 @@ note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; C
 ==== correlation · a variable near 1e-301, with p-values
 m.correlation([wide, tiny], p_values: true)
 ---- exit 0
-correlation · m · pearson
+correlation: m, pearson
 N = 500
 
           wide    tiny
@@ -36,7 +36,7 @@ note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; C
 ==== correlation · a variable near 1e-301, by ranks
 m.correlation([wide, tiny], method: spearman)
 ---- exit 0
-correlation · m · spearman
+correlation: m, spearman
 N = 500
 
           wide    tiny
@@ -48,7 +48,7 @@ note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; C
 ==== covariance · a variable near 1e-301
 m.covariance([wide, tiny])
 ---- exit 0
-covariance · m
+covariance: m
 N = 500
 
                         wide    tiny
@@ -88,7 +88,7 @@ note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; C
 ==== standardize · values near 1e-301
 m.add(z = standardize(tiny)).summary([z])
 ---- exit 0
-summary · frame
+summary: frame
 
   variable     N   missing    mean      sd      min     max
   z          500         0   0.000   1.000   -1.769   1.787
@@ -163,7 +163,7 @@ error[Z0803]: `tiny` has values too small to compute with (below 1e-150 in size)
 ==== wilcoxon_test · values near 1e-301, by ranks
 m.wilcoxon_test(tiny, group: half)
 ---- exit 0
-wilcoxon_test · rank sum · tiny by half
+wilcoxon_test: rank sum, tiny by half
   H0: the distribution of tiny is the same in half=false and half=true
   H1: values of tiny in half=false tend to be larger or smaller than in half=true
 
@@ -181,7 +181,7 @@ note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; C
 ==== kruskal_test · values near 1e-301, by ranks
 m.kruskal_test(tiny, group: half)
 ---- exit 0
-kruskal_test · tiny by half
+kruskal_test: tiny by half
   H0: the distribution of tiny is the same in every group of half
   H1: values of tiny in at least one group of half tend to be larger or smaller than in another
 
@@ -198,7 +198,7 @@ note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; C
 ==== shapiro_test · values near 1e-301
 m.shapiro_test(tiny)
 ---- exit 0
-shapiro_test · tiny
+shapiro_test: tiny
   H0: tiny was drawn from a normally distributed population
   H1: tiny was not drawn from a normally distributed population
 
@@ -238,7 +238,7 @@ error[Z0803]: `tiny` has values too small to compute with (its residuals, below 
 ==== reg · a regressor near 1e-301
 m.reg(x ~ tiny)
 ---- exit 0
-reg · x ~ tiny
+reg: x ~ tiny
 N = 500
 standard errors: classical
 
@@ -246,7 +246,7 @@ standard errors: classical
   (intercept)     -0.1059      0.0640     -1.65     0.099   [-0.2317, 0.0199]
   tiny          (omitted)
 
-R² 0.000 · adjusted R² 0.000
+R² 0.000, adjusted R² 0.000
 ---- said
 note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
 note: `tiny` has values too small to be scaled (below 1e-150 in size) and was dropped (line 2)
@@ -254,7 +254,7 @@ note: `tiny` has values too small to be scaled (below 1e-150 in size) and was dr
 ==== reg · the outcome near 1e-301 in a unit that can be squared
 m.add(t = tiny * 1e300).reg(t ~ x)
 ---- exit 0
-reg · t ~ x
+reg: t ~ x
 N = 500
 standard errors: classical
 
@@ -262,6 +262,6 @@ standard errors: classical
   (intercept)     0.4986      0.0126     39.65    <0.001   [0.4739, 0.5233]
   x               0.0153      0.0088      1.74     0.082   [-0.0019, 0.0325]
 
-R² 0.006 · adjusted R² 0.004
+R² 0.006, adjusted R² 0.004
 ---- said
 note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)

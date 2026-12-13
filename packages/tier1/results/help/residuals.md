@@ -81,7 +81,7 @@ fitted, predict, influence, glm
 > let wages = dataset(wages)
 > let m = wages.reg(log(wage) ~ educ + exper + female)
 > wages.add(res = m.residuals()).summary([res])
-summary · frame
+summary: frame
 
   variable        N   missing    mean      sd      min     max
   res        18,179       233   0.000   0.433   -2.006   1.530
@@ -90,7 +90,7 @@ warning[W0201]: 233 rows with NA in res were skipped (line 3)
 // The deviance residuals of a logit.
 > let g = wages.glm(union ~ educ + exper + female, family: binomial)
 > wages.add(dev = g.residuals(type: deviance)).summary([dev])
-summary · frame
+summary: frame
 
   variable        N   missing     mean      sd      min     max
   dev        18,390        22   -0.114   1.108   -1.108   1.718
@@ -104,7 +104,7 @@ warning[W0201]: 22 rows with NA in dev were skipped (line 5)
 >         working = g.residuals(type: working),
 >     )
 >     .summary([response, pearson, working])
-summary · frame
+summary: frame
 
   variable        N   missing    mean      sd      min     max
   response   18,390        22   0.000   0.464   -0.458   0.771

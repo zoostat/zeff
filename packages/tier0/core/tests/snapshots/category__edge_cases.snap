@@ -31,7 +31,7 @@ a
 … and 480 more items
 male
 female
-Column<Int> · 12 values
+Column<Int>: 12 values
 1
 1
 1
@@ -46,7 +46,7 @@ Column<Int> · 12 values
 2
 no
 yes
-i · 12 rows × 12 variables · panel worker × year
+i: 12 rows × 12 variables, panel worker × year
 
   variable   type        non-missing   missing   example
   worker     Int                  12         0   1
@@ -75,7 +75,7 @@ Services
 Education
 Health
 Public administration
-Column<Bool> · 12 values
+Column<Bool>: 12 values
 true
 true
 true
@@ -88,7 +88,7 @@ true
 true
 true
 true
-Column<Category> · 12 values
+Column<Category>: 12 values
 17
 17
 17

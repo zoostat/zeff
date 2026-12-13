@@ -19,7 +19,7 @@ the two groups' slopes. `category(x)` makes categories of a number inside a form
 ## Example
 > let wages = dataset(wages)
 > wages.reg(log(wage) ~ educ * female + industry)
-reg · log(wage) ~ educ * female + industry
+reg: log(wage) ~ educ * female + industry
 N = 18,201 (211 rows dropped for NA in model variables)
 standard errors: classical
 
@@ -40,7 +40,7 @@ standard errors: classical
   industry=Health                    0.2032      0.0222      9.14    <0.001   [0.1596, 0.2467]
   industry=Public administration     0.2697      0.0233     11.59    <0.001   [0.2241, 0.3153]
 
-R² 0.117 · adjusted R² 0.116
+R² 0.117, adjusted R² 0.116
 
 ## What it uses
 reg

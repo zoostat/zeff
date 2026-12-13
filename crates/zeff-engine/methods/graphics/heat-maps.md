@@ -18,7 +18,7 @@ with any vision.
 ## Example
 > let w = dataset(wages).where(year == 2019)
 > w.heatmap([wage, educ, exper, hours])
-plot · row against column
+plot: row against column
 
   axis   title   scale      limits       breaks
   x              category   0.4 to 4.6   wage, educ, exper, hours

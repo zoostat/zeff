@@ -70,7 +70,7 @@ note[W0703]: today() read the clock: 2026-11-01 (line 3)
 
 // The age of the shipped firms in whole years, as of today.
 > dataset(firms).head(3).add(age = time_between(founded, today(), unit: year))
-frame · 3 rows × 5 variables
+frame: 3 rows × 5 variables
 
       firm   industry      size   founded      age
   1      1   Agriculture      3   1990-11-06    35

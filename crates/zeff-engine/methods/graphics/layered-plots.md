@@ -27,7 +27,7 @@ name, added to, and written to a file with `export`.
 >     .labels(y: "Hourly wage, and its mean at each level of schooling")
 warning[W0201]: 26 rows with NA in wage were skipped (line 2)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 2)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                                                  scale    limits              breaks
   x      Years of schooling                                     linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20

@@ -28,15 +28,15 @@ const VALUES: &[(&str, &str)] = &[
     ("{a: 1, b: \"x\"}", "a: 1\nb: x\n"),
     (
         "frame(x = [1, 2], y = [\"a\", \"b\"])",
-        "frame · 2 rows × 2 variables\n\n      x   y\n  1   1   a\n  2   2   b\n",
+        "frame: 2 rows × 2 variables\n\n      x   y\n  1   1   a\n  2   2   b\n",
     ),
     (
         "frame(x = [1, 2], y = [\"a\", \"b\"]).describe()",
-        "frame · 2 rows × 2 variables\n\n  variable   type   non-missing   missing   example\n  x          Int              2         0   1\n  y          Str              2         0   a\n",
+        "frame: 2 rows × 2 variables\n\n  variable   type   non-missing   missing   example\n  x          Int              2         0   1\n  y          Str              2         0   a\n",
     ),
     (
         "frame(x = [1, 2]).summary(stats: [n, mean])",
-        "summary · frame\n\n  variable   N    mean\n  x          2   1.500\n",
+        "summary: frame\n\n  variable   N    mean\n  x          2   1.500\n",
     ),
 ];
 
@@ -73,7 +73,7 @@ fn plain_values_share_a_line_a_block_stands_apart_and_a_let_prints_nothing() {
     assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
     assert_eq!(
         outcome.output.stdout,
-        "1 rows\nd · 1 row × 1 variable\n\n      x\n  1   1\n1\n"
+        "1 rows\nd: 1 row × 1 variable\n\n      x\n  1   1\n1\n"
     );
     assert_eq!(outcome.output.stderr, "");
 }

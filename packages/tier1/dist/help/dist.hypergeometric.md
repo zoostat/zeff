@@ -88,7 +88,7 @@ dist.binomial, fisher_test, sample, choose
 // Eight items taken from ten of one kind and seven of the other.
 > let h = dist.hypergeometric(successes: 10, failures: 7, draws: 8)
 > h
-hypergeometric distribution · successes: 10, failures: 7, draws: 8
+hypergeometric distribution: successes = 10, failures = 7, draws = 8
 
 // The probability of exactly five successes.
 > h.pdf(5)

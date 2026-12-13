@@ -20,7 +20,7 @@ which.
 ## Example
 > let staff = dataset(staff)
 > staff.anova(productivity, group: region)
-anova · Welch one-way · productivity by region
+anova: Welch one-way, productivity by region
   H0: the population means of productivity are equal in all 4 groups of region          μ₁ = μ₂ = … = μ₄
   H1: at least one group of region has a different population mean of productivity      not all equal
 

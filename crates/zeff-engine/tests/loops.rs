@@ -171,7 +171,7 @@ fn a_loop_over_variables_fits_the_formulas_as_written() {
         looped
             .output
             .stdout
-            .contains("reg · log(hours) ~ educ + hours:female"),
+            .contains("reg: log(hours) ~ educ + hours:female"),
         "{}",
         looped.output.stdout
     );
@@ -286,7 +286,7 @@ fn each_pass_draws_its_own_numbers_and_a_rerun_repeats_them() {
     let first = prints(script);
     let second = prints(script);
     assert_eq!(first, second);
-    let columns: Vec<&str> = first.split("Column<Float> · 2 values\n").collect();
+    let columns: Vec<&str> = first.split("Column<Float>: 2 values\n").collect();
     assert_eq!(columns.len(), 4, "{first}");
     assert_ne!(columns[1], columns[2]);
     assert_ne!(columns[2], columns[3]);
@@ -294,7 +294,7 @@ fn each_pass_draws_its_own_numbers_and_a_rerun_repeats_them() {
     let outside = prints("seed(42)\nlet d = dist.normal().draw(2)\nd\n");
     assert_ne!(
         columns[1],
-        outside.trim_start_matches("Column<Float> · 2 values\n")
+        outside.trim_start_matches("Column<Float>: 2 values\n")
     );
 }
 

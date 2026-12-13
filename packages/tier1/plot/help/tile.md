@@ -102,7 +102,7 @@ plot, bars, points, aggregate
 > c.plot(x: year, y: industry, fill: wage).tile()
 warning[W0201]: 211 rows with NA in wage were skipped (line 1)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 1)
-plot · c · industry against year
+plot: c, industry against year
 
   axis   title           scale      limits
   x      Calendar year   linear     2008.9 to 2022.1
@@ -120,7 +120,7 @@ plot · c · industry against year
 
 // `fill:` named in the layer, and the tiles a little translucent.
 > c.plot(x: year, y: industry).tile(fill: wage, alpha: 0.8)
-plot · c · industry against year
+plot: c, industry against year
 
   axis   title           scale      limits
   x      Calendar year   linear     2008.9 to 2022.1
@@ -139,7 +139,7 @@ plot · c · industry against year
 // Filled by categories: the cells where the mean wage is above 30.
 > let marked = c.add(high = wage > 30)
 > marked.plot(x: year, y: industry, fill: high).tile()
-plot · marked · industry against year
+plot: marked, industry against year
 
   axis   title           scale      limits
   x      Calendar year   linear     2008.9 to 2022.1
@@ -158,7 +158,7 @@ plot · marked · industry against year
 // A frame and variables for the layer alone: the years from 2015 on.
 > let late = c.where(year >= 2015)
 > c.plot(x: year, y: industry).tile(data: late, x: year, y: industry, fill: wage)
-plot · c · industry against year
+plot: c, industry against year
 
   axis   title           scale      limits
   x      Calendar year   linear     2014.15 to 2021.85
@@ -176,7 +176,7 @@ plot · c · industry against year
 
 // One colour for every tile: where the grid has a row.
 > c.plot(x: year, y: industry).tile(fill: "steelblue")
-plot · c · industry against year
+plot: c, industry against year
 
   axis   title           scale      limits
   x      Calendar year   linear     2008.9 to 2022.1

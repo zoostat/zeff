@@ -834,7 +834,7 @@ fn category_groups_and_labelled_groups_are_named_in_the_table() {
     );
     assert_eq!(exit, 0, "{stderr}");
     assert!(
-        stdout.contains("anova · Welch one-way · lwage by industry"),
+        stdout.contains("anova: Welch one-way, lwage by industry"),
         "{stdout}"
     );
     assert!(stdout.contains("μ₁ = μ₂ = … = μ₁₂"), "{stdout}");

@@ -17,7 +17,7 @@ fn ci_defaults_to_the_fits_level_and_level_overrides_it() {
     assert_eq!(lines[5], "true", "{stdout}");
     // The table of `ci()` is titled with the fit's level and its educ row agrees with the
     // summary's interval at four decimals.
-    assert!(lines.contains(&"ci · 90%"), "{stdout}");
+    assert!(lines.contains(&"ci: 90%"), "{stdout}");
     let ci_educ = lines
         .iter()
         .find(|l| l.trim_start().starts_with("educ ") && l.split_whitespace().count() == 3)

@@ -19,7 +19,7 @@ axes, its mappings and its layers.
 >     .points(alpha: 0.3)
 >     .scale_y(log)
 >     .labels(title: "Pay and schooling, 2019", y: "Hourly wage, log scale")
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                    scale    limits               breaks
   x      Years of schooling       linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20

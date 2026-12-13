@@ -419,7 +419,7 @@ fn count_text(n: f64) -> String {
 
 fn variant(correct: bool) -> &'static str {
     if correct {
-        " · continuity-corrected"
+        ", continuity-corrected"
     } else {
         ""
     }
@@ -469,7 +469,7 @@ fn one_sample(
         follow_up: None,
         terms: Vec::new(),
         method: "proportion_test".to_string(),
-        title: format!("proportion_test · one-sample · {var}{}", variant(o.correct)),
+        title: format!("proportion_test: one-sample, {var}{}", variant(o.correct)),
         hypotheses: Some(Hypotheses {
             h0: format!("the population proportion of {var} equals {p_text}"),
             h1: format!("the population proportion of {var} {h1}"),
@@ -642,7 +642,7 @@ fn two_groups(
         terms: Vec::new(),
         method: "proportion_test".to_string(),
         title: format!(
-            "proportion_test · two-sample · {var} by {group_name}{}",
+            "proportion_test: two-sample, {var} by {group_name}{}",
             variant(o.correct)
         ),
         hypotheses: Some(Hypotheses {

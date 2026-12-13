@@ -20,7 +20,7 @@ without bound, which is the honest answer when the data cannot bound the effect.
 > let staff = dataset(staff)
 > let iv = staff.ivreg(productivity ~ age + training, instruments: training ~ offer + distance)
 > iv.ar_test()
-ar_test · iv · training
+ar_test: iv, training
   H0: the coefficient of training is zero          β = 0
   H1: the coefficient of training is not zero      β ≠ 0
 F(2, 2,396) = 32.60   p < 0.001

@@ -73,7 +73,7 @@ add, summary, mean, n, n_distinct, distinct
 // One row for each year of the shipped wages. The warning counts the rows whose wage is missing.
 > let wages = dataset(wages)
 > wages.aggregate(mean_wage = mean(wage), workers = n_distinct(worker), rows = n(), by: year).head(4)
-frame · 4 rows × 4 variables
+frame: 4 rows × 4 variables
 
       year   mean_wage   workers   rows
   1   2010     22.4203       537    537
@@ -90,7 +90,7 @@ note: the panel declaration `worker × year` dropped: `aggregate` summarised the
 >     se = spread / sqrt(n() - n_missing(wage)),
 >     by: female,
 > )
-frame · 2 rows × 4 variables
+frame: 2 rows × 4 variables
 
       female       avg    spread         se
   1   male     29.1889   14.7867   0.152716
@@ -100,7 +100,7 @@ note: the panel declaration `worker × year` dropped: `aggregate` summarised the
 
 // Groups of two variables.
 > wages.aggregate(avg = mean(wage), by: [female, union])
-frame · 4 rows × 3 variables
+frame: 4 rows × 3 variables
 
       female   union       avg
   1   male     no      28.1946
@@ -112,7 +112,7 @@ note: the panel declaration `worker × year` dropped: `aggregate` summarised the
 
 // Without `by:`, one row.
 > wages.aggregate(total_hours = sum(hours), rows = n())
-frame · 1 row × 2 variables
+frame: 1 row × 2 variables
 
       total_hours    rows
   1        697309   18412

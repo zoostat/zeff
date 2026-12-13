@@ -20,7 +20,7 @@ beside the test.
 ## Example
 > let staff = dataset(staff)
 > staff.variance_test(productivity, group: training)
-variance_test · productivity by training
+variance_test: productivity by training
   H0: the variance of productivity is the same in both groups of training
   H1: the variance of productivity differs between the two groups of training
 

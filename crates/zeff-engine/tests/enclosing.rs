@@ -22,14 +22,14 @@ const ROWS: &str = "/// The row count of the frame around the call, as a fixture
 /// see also: n, n_rows\n\
 /// > let d = frame(x = [1, 2, 3], g = [\"a\", \"a\", \"b\"])\n\
 /// > d.add(k = fixture_rows())\n\
-/// frame · 3 rows × 3 variables\n\
+/// frame: 3 rows × 3 variables\n\
 ///\n\
 ///       x   g   k\n\
 ///   1   1   a   3\n\
 ///   2   2   a   3\n\
 ///   3   3   b   3\n\
 /// > d.aggregate(k = fixture_rows(), by: g)\n\
-/// frame · 2 rows × 2 variables\n\
+/// frame: 2 rows × 2 variables\n\
 ///\n\
 ///       g   k\n\
 ///   1   a   2\n\
@@ -44,7 +44,7 @@ const MEAN: &str = "/// The mean of a variable of the frame around the call, as 
 /// see also: mean, n\n\
 /// > let d = frame(x = [1, 2, 6], g = [\"a\", \"a\", \"b\"])\n\
 /// > d.aggregate(m = fixture_mean_here(x), by: g)\n\
-/// frame · 2 rows × 2 variables\n\
+/// frame: 2 rows × 2 variables\n\
 ///\n\
 ///       g     m\n\
 ///   1   a   1.5\n\

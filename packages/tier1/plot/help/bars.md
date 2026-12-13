@@ -130,7 +130,7 @@ plot, area, points, aggregate
 // Counts: nothing is mapped to `y`, so a bar is as high as the number of rows of its industry.
 > let w = dataset(wages).where(year == 2019)
 > w.plot(x: industry).bars()
-plot · w · industry
+plot: w, industry
 
   axis   title      scale      limits           breaks
   x      Industry   category   0.4 to 12.6      Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
@@ -144,7 +144,7 @@ plot · w · industry
 > m.plot(x: industry, y: wage).bars()
 warning[W0201]: 26 rows with NA in wage were skipped (line 3)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 3)
-plot · m · wage against industry
+plot: m, wage against industry
 
   axis   title      scale      limits
   x      Industry   category   0.4 to 12.6
@@ -162,7 +162,7 @@ plot · m · wage against industry
 >     .plot(x: industry, y: wage)
 >     .bars()
 >     .coord(flip)
-plot · m · wage against industry
+plot: m, wage against industry
 
   axis   title      scale      limits
   x      Industry   category   0.4 to 12.6
@@ -179,7 +179,7 @@ coordinates: flipped, `x` up the side and `y` along the foot
 
 // Filled by a variable of the layer: the bars of one industry are stacked, which is the default written out.
 > w.plot(x: industry).bars(fill: union, position: stack)
-plot · w · industry
+plot: w, industry
 
   axis   title      scale      limits           breaks
   x      Industry   category   0.4 to 12.6      Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
@@ -193,7 +193,7 @@ plot · w · industry
 
 // Side by side.
 > w.plot(x: industry, fill: union).bars(position: dodge)
-plot · w · industry
+plot: w, industry
 
   axis   title      scale      limits
   x      Industry   category   0.4 to 12.6
@@ -211,7 +211,7 @@ plot · w · industry
 
 // As shares of the rows of each industry.
 > w.plot(x: industry, fill: union).bars(position: fill)
-plot · w · industry
+plot: w, industry
 
   axis   title      scale      limits          breaks
   x      Industry   category   0.4 to 12.6     Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
@@ -225,7 +225,7 @@ plot · w · industry
 
 // One colour for every bar, narrower and translucent.
 > w.plot(x: industry).bars(fill: "steelblue", width: 0.6, alpha: 0.7)
-plot · w · industry
+plot: w, industry
 
   axis   title      scale      limits           breaks
   x      Industry   category   0.4 to 12.6      Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
@@ -236,7 +236,7 @@ plot · w · industry
 
 // Parted by `group:` without a colour.
 > w.plot(x: industry).bars(group: union, position: dodge)
-plot · w · industry
+plot: w, industry
 
   axis   title      scale      limits
   x      Industry   category   0.4 to 12.6
@@ -252,7 +252,7 @@ plot · w · industry
 // A frame and an `x:` for the layer alone: the rows of the women.
 > let women = w.where(female == 1)
 > w.plot(x: industry).bars(data: women, x: industry)
-plot · w · industry
+plot: w, industry
 
   axis   title      scale      limits          breaks
   x      Industry   category   0.4 to 12.6     Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
@@ -263,7 +263,7 @@ plot · w · industry
 
 // A layer's own `y:`, on a plot that maps `x` alone.
 > m.plot(x: industry).bars(y: wage)
-plot · m · wage against industry
+plot: m, wage against industry
 
   axis   title      scale      limits
   x      Industry   category   0.4 to 12.6

@@ -69,7 +69,7 @@ warning[W0201]: 211 rows with NA in wage were skipped (line 2)
 
 // One row for each group with `by:`.
 > wages.sum(wage, by: female)
-sum · wage by female
+sum: wage by female
 
   female          sum
   male     273646.150
@@ -91,7 +91,7 @@ warning[W0201]: 210 rows with NA in wage were skipped (line 4)
 >     .add(share = hours / sum(hours), by: year)
 >     .select([worker, year, hours, share])
 >     .head(3)
-frame · 3 rows × 4 variables · panel worker × year
+frame: 3 rows × 4 variables, panel worker × year
 
       worker   year   hours         share
   1        1   2015    45.1   0.000543856

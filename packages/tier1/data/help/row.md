@@ -110,7 +110,7 @@ mean, sum, n_missing, drop_missing, fill_missing, standardize
 // A scale score: the mean of the items answered in each row.
 > let d = frame(q1 = [5, 4, NA], q2 = [3, NA, NA], q3 = [4, 4, 2])
 > d.add(score = row([q1, q2, q3], stat: mean))
-frame · 3 rows × 4 variables
+frame: 3 rows × 4 variables
 
       q1   q2   q3   score
   1    5    3    4       4
@@ -119,7 +119,7 @@ frame · 3 rows × 4 variables
 
 // The variables as a range, and no score for a row with fewer than two answers.
 > d.add(score = row([q1..q3], stat: mean, min_valid: 2))
-frame · 3 rows × 4 variables
+frame: 3 rows × 4 variables
 
       q1   q2   q3   score
   1    5    3    4       4
@@ -129,7 +129,7 @@ frame · 3 rows × 4 variables
 // The total across the variables; a row with no value is `NA`, not 0.
 > let e = frame(q1 = [5, 4, NA], q2 = [3, NA, NA], q3 = [4, 4, NA])
 > e.add(total = row([q1, q2, q3], stat: sum))
-frame · 3 rows × 4 variables
+frame: 3 rows × 4 variables
 
       q1   q2   q3   total
   1    5    3    4      12
@@ -138,7 +138,7 @@ frame · 3 rows × 4 variables
 
 // How many of the items are missing in each row.
 > d.add(gaps = row([q1, q2, q3], stat: n_missing))
-frame · 3 rows × 4 variables
+frame: 3 rows × 4 variables
 
       q1   q2   q3   gaps
   1    5    3    4      0
@@ -147,7 +147,7 @@ frame · 3 rows × 4 variables
 
 // The rows with no item missing.
 > d.where(row([q1..q3], stat: n_missing) == 0)
-frame · 1 row × 3 variables
+frame: 1 row × 3 variables
 
       q1   q2   q3
   1    5    3    4
@@ -159,7 +159,7 @@ frame · 1 row × 3 variables
 >     seen = [date("2026-03-01"), NA, NA],
 > )
 > people.add(gaps = row([age, name, seen], stat: n_missing))
-frame · 3 rows × 4 variables
+frame: 3 rows × 4 variables
 
       age   name   seen         gaps
   1    34   Ann    2026-03-01      0

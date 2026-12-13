@@ -27,7 +27,7 @@ month, quarter or year, for counting by period.
 >     )
 >     .head(3)
 2026-10-16
-frame · 3 rows × 7 variables
+frame: 3 rows × 7 variables
 
       firm   industry      size   founded      day                year   month
   1      1   Agriculture      3   1990-11-06   06 November 1990   1990   1990-11-01

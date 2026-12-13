@@ -2,7 +2,7 @@
 source: packages/tier2/regress/tests/reg.rs
 expression: outcome.output.stdout
 ---
-reg · y ~ d + a * b
+reg: y ~ d + a * b
 N = 4
 standard errors: robust (HC1)
 
@@ -13,4 +13,4 @@ standard errors: robust (HC1)
   b              -5.9e-17     1.4e-16     -0.42     0.749   [-1.9e-15, 1.7e-15]
   a:b           (omitted)
 
-R² 0.333 · adjusted R² -1.000
+R² 0.333, adjusted R² -1.000

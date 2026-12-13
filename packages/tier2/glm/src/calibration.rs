@@ -232,7 +232,7 @@ pub fn calibration(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail>
     let mut header = Vec::new();
     if fit.name.is_some() {
         header.push(format!(
-            "{} \u{b7} {} \u{b7} {}, {}",
+            "{}: {}, {}, {}",
             fit.method, fit.formula, likelihood.family, likelihood.link
         ));
     }
@@ -306,7 +306,7 @@ pub fn calibration(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail>
     Ok(Value::TestResult(Rc::new(TestResult {
         method: "calibration".to_string(),
         title: format!(
-            "calibration \u{b7} {} \u{b7} Hosmer\u{2013}Lemeshow",
+            "calibration: {}, Hosmer\u{2013}Lemeshow",
             fit.name.clone().unwrap_or_else(|| fit.formula.clone())
         ),
         hypotheses: Some(Hypotheses {

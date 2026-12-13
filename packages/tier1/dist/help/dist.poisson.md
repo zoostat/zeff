@@ -61,7 +61,7 @@ dist.binomial, dist.negbinomial, dist.gamma
 // The number of events when two are expected.
 > let arrivals = dist.poisson(lambda: 2)
 > arrivals
-poisson distribution · lambda: 2
+poisson distribution: lambda = 2
 
 // The probability of exactly three.
 > arrivals.pdf(3)
@@ -77,7 +77,7 @@ poisson distribution · lambda: 2
 
 // Draws are whole numbers.
 > dist.poisson(lambda: 4).draw(5, seed: 2)
-Column<Int> · 5 values
+Column<Int>: 5 values
 3
 8
 1

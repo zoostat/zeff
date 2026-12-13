@@ -67,7 +67,7 @@ abc#def#
 // Row by row.
 > let people = frame(name = ["  Ann Lee", "bob STONE ", NA], code = ["A-12", "b-7", "C-103"])
 > people.add(code = replace(code, "-", "/"))
-frame · 3 rows × 2 variables
+frame: 3 rows × 2 variables
 
       name         code
   1     Ann Lee    A/12

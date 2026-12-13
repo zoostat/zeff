@@ -154,7 +154,7 @@ fn an_example_that_draws_a_warning_of_the_check_is_reported() {
         }
         let statements = spec.help.lines().filter(|l| l.starts_with("> ")).count();
         let page = format!(
-            "{}\n// The name bound to a number, and the function then called.\n> let n = 5\n> dataset(wages).aggregate(rows = n())\nframe · 1 row × 1 variable\n\n       rows\n  1   18412\nnote: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line {})\n",
+            "{}\n// The name bound to a number, and the function then called.\n> let n = 5\n> dataset(wages).aggregate(rows = n())\nframe: 1 row × 1 variable\n\n       rows\n  1   18412\nnote: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line {})\n",
             spec.help.trim_end(),
             // The page's statements, less the one of its common mistake, and the two added.
             statements - 1 + 2

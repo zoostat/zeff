@@ -19,8 +19,8 @@ same people, with one thing changed.
 > let staff = dataset(staff)
 > let g = staff.glm(training ~ offer + age + distance, family: binomial)
 > g.margins(offer, at: {age: [25, 55]})
-margins · g · average marginal effects
-glm · training ~ offer + age + distance · binomial, logit
+margins: g, average marginal effects
+glm: training ~ offer + age + distance, binomial, logit
 on the scale of the probability, averaged over the 2,400 observations the fit used
 at: age = 25, 55
 standard errors: classical, by the delta method

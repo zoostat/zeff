@@ -2,7 +2,7 @@
 source: packages/tier1/stats/tests/kruskal.rs
 expression: "format!(\"{stdout}---\\n{stderr}\")"
 ---
-kruskal_test · s by site
+kruskal_test: s by site
   H0: the distribution of s is the same in every group of site
   H1: values of s in at least one group of site tend to be larger or smaller than in another
 
@@ -14,7 +14,7 @@ kruskal_test · s by site
 H(2) = 0.77   p = 0.680
 decision at α = 0.05: fail to reject H0 (p = 0.680)
 chi-squared approximation over 3 groups, no ties
-kruskal_test · s by site
+kruskal_test: s by site
   H0: the distribution of s is the same in every group of site
   H1: values of s in at least one group of site tend to be larger or smaller than in another
 
@@ -25,7 +25,7 @@ kruskal_test · s by site
 H(1) = 0.24   p = 0.624
 decision at α = 0.05: fail to reject H0 (p = 0.624)
 chi-squared approximation over 2 groups, no ties
-kruskal_test · v by k
+kruskal_test: v by k
   H0: the distribution of v is the same in every group of k
   H1: values of v in at least one group of k tend to be larger or smaller than in another
 
@@ -37,7 +37,7 @@ kruskal_test · v by k
 H(2) = 3.61   p = 0.165
 decision at α = 0.05: fail to reject H0 (p = 0.165)
 chi-squared approximation over 3 groups, ranks averaged over ties and the tie correction applied
-kruskal_test · v by k
+kruskal_test: v by k
   H0: the distribution of v is the same in every group of k
   H1: values of v in at least one group of k tend to be larger or smaller than in another
 
@@ -49,7 +49,7 @@ kruskal_test · v by k
 H(2) = 6.79   p = 0.034
 decision at α = 0.05: reject H0 (p = 0.034)
 chi-squared approximation over 3 groups, ranks averaged over ties and the tie correction applied
-kruskal_test · x by g
+kruskal_test: x by g
   H0: the distribution of x is the same in every group of g
   H1: values of x in at least one group of g tend to be larger or smaller than in another
 
@@ -61,7 +61,7 @@ kruskal_test · x by g
 H(2) = 3.60   p = 0.165
 decision at α = 0.05: fail to reject H0 (p = 0.165)
 chi-squared approximation over 3 groups, no ties
-kruskal_test · lwage by industry
+kruskal_test: lwage by industry
   H0: the distribution of lwage is the same in every group of industry
   H1: values of lwage in at least one group of industry tend to be larger or smaller than in another
 

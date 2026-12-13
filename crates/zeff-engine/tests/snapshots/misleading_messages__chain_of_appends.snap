@@ -4,7 +4,7 @@ expression: "[format!(\"{data}a.append(b).append(c).append(b)\\n\"),\nformat!(\"
 ---
 a.append(b).append(c).append(b)
 ---- exit code 0
-frame · 5 rows × 4 variables
+frame: 5 rows × 4 variables
 
       k   v      w   u
   1   1   a     NA   NA

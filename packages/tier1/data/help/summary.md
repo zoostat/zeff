@@ -74,7 +74,7 @@ mean, sd, describe
 // Three variables of the shipped wages. The warning counts the rows skipped, variable by variable.
 > let wages = dataset(wages)
 > wages.summary([wage, hours, educ])
-summary · wages
+summary: wages
 
   variable        N   missing     mean       sd     min       max
   wage       18,201       211   27.370   14.027   3.530   152.390
@@ -84,7 +84,7 @@ warning[W0201]: 211 rows with NA in wage and 35 with NA in hours were skipped (l
 
 // Every variable of numbers when none is named.
 > dataset(firms).summary()
-summary · firms
+summary: firms
 
   variable     N   missing      mean        sd     min       max
   firm       400         0   200.500   115.614   1.000   400.000
@@ -92,7 +92,7 @@ summary · firms
 
 // The statistics chosen, in the order wanted.
 > wages.summary([wage, hours], stats: [mean, sd, n])
-summary · wages
+summary: wages
 
   variable     mean       sd        N
   wage       27.370   14.027   18,201
@@ -101,7 +101,7 @@ warning[W0201]: 211 rows with NA in wage and 35 with NA in hours were skipped (l
 
 // Group by group with `by:`.
 > wages.summary([wage], by: female)
-summary · by female
+summary: by female
 
   female   variable       N   missing     mean       sd     min       max
   male     wage       9,375       116   29.189   14.787   4.740   152.390
@@ -110,7 +110,7 @@ warning[W0201]: 211 rows with NA in wage were skipped (line 5)
 
 // The variables by the name of the argument, and the counts alone.
 > wages.summary(vars: [wage, exper], stats: [n, missing])
-summary · wages
+summary: wages
 
   variable        N   missing
   wage       18,201       211

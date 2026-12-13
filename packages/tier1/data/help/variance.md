@@ -67,7 +67,7 @@ warning[W0201]: 211 rows with NA in wage were skipped (line 2)
 
 // One row for each group with `by:`.
 > wages.variance(wage, by: female)
-variance · wage by female
+variance: wage by female
 
   female   variance
   male      218.646

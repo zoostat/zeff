@@ -61,7 +61,7 @@ sin, cos, atan
 
 // Row by row, on angles given in degrees; the missing angle stays missing.
 > frame(degrees = [0, 30, 90, 180, NA]).add(tangent = tan(degrees * PI / 180))
-frame · 5 rows × 2 variables
+frame: 5 rows × 2 variables
 
       degrees        tangent
   1         0              0

@@ -97,7 +97,7 @@ fisher_test, proportion_test, tabulate
 // Independence of two variables: is union membership the same among men and women?
 > let wages = dataset(wages)
 > wages.chi2_test(union, female)
-chi2_test · independence · union × female
+chi2_test: independence, union × female
   H0: union and female are independent in the population
   H1: union and female are associated in the population
 
@@ -112,7 +112,7 @@ decision at α = 0.05: fail to reject H0 (p = 0.167)
 
 // The fit of one variable to given proportions: are men and women equally many?
 > wages.chi2_test(female, p: [0.5, 0.5])
-chi2_test · goodness of fit · female
+chi2_test: goodness of fit, female
   H0: the population proportions of female equal the given p                     π = p
   H1: at least one population proportion of female differs from the given p      π ≠ p
 
@@ -128,7 +128,7 @@ decision at α = 0.05: reject H0 (p < 0.001)
 // A category that no row holds, named with `levels:`: three parties, of which one got no vote.
 > let votes = frame(party = ["a", "a", "b", "a", "b", "a", "a", "b", "a", "a"])
 > votes.chi2_test(party, p: [0.5, 0.3, 0.2], levels: ["a", "b", "c"])
-chi2_test · goodness of fit · party
+chi2_test: goodness of fit, party
   H0: the population proportions of party equal the given p                     π = p
   H1: at least one population proportion of party differs from the given p      π ≠ p
 
@@ -151,7 +151,7 @@ warning[W0211]: 2 of 3 expected counts are below 5, so the chi-squared approxima
 >     count = [18, 7, 9, 16],
 > )
 > tab.chi2_test(treated, improved, weights: count, weight_type: frequency)
-chi2_test · independence · treated × improved
+chi2_test: independence, treated × improved
   H0: treated and improved are independent in the population
   H1: treated and improved are associated in the population
 
@@ -166,7 +166,7 @@ decision at α = 0.05: reject H0 (p = 0.011)
 
 // The same with Yates's correction, as R applies it to a 2 × 2 table unless told not to.
 > tab.chi2_test(treated, improved, correct: true, weights: count, weight_type: frequency)
-chi2_test · independence · treated × improved · continuity-corrected
+chi2_test: independence, treated × improved, continuity-corrected
   H0: treated and improved are independent in the population
   H1: treated and improved are associated in the population
 

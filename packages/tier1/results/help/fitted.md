@@ -57,7 +57,7 @@ residuals, predict, coef
 > let wages = dataset(wages)
 > let m = wages.reg(log(wage) ~ educ + exper + female)
 > wages.add(yhat = m.fitted()).summary([yhat])
-summary · frame
+summary: frame
 
   variable        N   missing    mean      sd     min     max
   yhat       18,179       233   3.192   0.218   2.529   3.926
@@ -66,7 +66,7 @@ warning[W0201]: 233 rows with NA in yhat were skipped (line 3)
 // The fitted probabilities of a logit.
 > let g = wages.glm(union ~ educ + exper + female, family: binomial)
 > wages.add(p = g.fitted()).summary([p])
-summary · frame
+summary: frame
 
   variable        N   missing    mean      sd     min     max
   p          18,390        22   0.318   0.045   0.229   0.458

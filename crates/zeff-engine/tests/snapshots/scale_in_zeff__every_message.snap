@@ -30,19 +30,19 @@ error[Z0401]: `x` of `center` must be a Column<Float>, but this is a Float
   = help: usage: `center(x)`
 
 ## standardize_no_spread (exit 0)
-Column<Float> · 3 values
+Column<Float>: 3 values
 NA
 NA
 NA
 warning[W0205]: 0 / 0 gave NA in 3 rows (line 1)
 
 ## standardize_one_value (exit 0)
-Column<Float> · 1 value
+Column<Float>: 1 value
 NA
 warning[W0205]: sd needs at least two values, but value has one: the result is NA (line 1)
 
 ## standardize_with_na (exit 0)
-Column<Float> · 3 values
+Column<Float>: 3 values
 -0.707107
 NA
 0.707107

@@ -74,25 +74,25 @@ fitted, residuals, coef
 > let m = dataset(wages).reg(log(wage) ~ educ + exper + female)
 > let new = frame(educ = [12, 16], exper = [5, 10], female = [0, 1])
 > m.predict(newdata: new)
-Column<Float> · 2 values
+Column<Float>: 2 values
 2.92202
 3.20323
 
 // The predicted probability of union membership for the same two.
 > let g = dataset(wages).glm(union ~ educ + exper + female, family: binomial)
 > g.predict(newdata: new)
-Column<Float> · 2 values
+Column<Float>: 2 values
 0.253911
 0.293154
 
 // Their log-odds, with `type: link`.
 > g.predict(newdata: new, type: link)
-Column<Float> · 2 values
+Column<Float>: 2 values
 -1.07786
 -0.880114
 
 // The default written out: the mean of the outcome.
 > m.predict(newdata: new, type: response)
-Column<Float> · 2 values
+Column<Float>: 2 values
 2.92202
 3.20323

@@ -47,7 +47,7 @@ select, drop, variables
 // The new name is on the left.
 > let firms = dataset(firms)
 > firms.rename(employees = size).head(3)
-frame · 3 rows × 4 variables
+frame: 3 rows × 4 variables
 
       firm   industry      employees   founded
   1      1   Agriculture           3   1990-11-06

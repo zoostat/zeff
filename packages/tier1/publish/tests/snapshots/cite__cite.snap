@@ -3,7 +3,7 @@ source: packages/tier1/publish/tests/cite.rs
 expression: all
 ---
 > cite(t_test)
-references of `t_test` · 3 works
+references of `t_test`: 3 works
 Welch (1947), The generalization of "Student's" problem when several different population variances are involved, Biometrika 34, 28–35.
 Hedges (1981), Distribution theory for Glass's estimator of effect size and related estimators, Journal of Educational Statistics 6, 107–128.
 Hedges and Olkin (1985), Statistical Methods for Meta-Analysis, Academic Press, chapter 5.
@@ -11,7 +11,7 @@ Hedges and Olkin (1985), Statistical Methods for Meta-Analysis, Academic Press, 
 [exit 0]
 
 > cite(t_test, format: bibtex)
-references of `t_test` · 3 works · BibTeX
+references of `t_test`: 3 works, BibTeX
 @article{welch1947,
   author = {Welch},
   title = {{The generalization of "Student's" problem when several different population variances are involved}},
@@ -40,7 +40,7 @@ references of `t_test` · 3 works · BibTeX
 [exit 0]
 
 > cite(t_test, format: ris)
-references of `t_test` · 3 works · RIS
+references of `t_test`: 3 works, RIS
 TY  - JOUR
 AU  - Welch
 PY  - 1947
@@ -75,14 +75,14 @@ ER  -
 [exit 0]
 
 > cite(sleep)
-references of the dataset `sleep` · 2 works
+references of the dataset `sleep`: 2 works
 Student (1908), The probable error of a mean, Biometrika 6, 1–25.
 Cushny, A. R. and Peebles, A. R. (1905), The action of optical isomers II: hyoscines, Journal of Physiology 32, 501–510.
 --- messages ---
 [exit 0]
 
 > cite(sleep, format: ris)
-references of the dataset `sleep` · 2 works · RIS
+references of the dataset `sleep`: 2 works, RIS
 TY  - JOUR
 AU  - Student
 PY  - 1908
@@ -110,9 +110,9 @@ ER  -
 
 > cite(wages)
 cite(wages, format: bibtex)
-references of the dataset `wages` · 1 work
+references of the dataset `wages`: 1 work
 Zeff synthetic wages panel, version 0.2.0, a dataset shipped with Zeff, https://github.com/zoostat/zeff.
-references of the dataset `wages` · 1 work · BibTeX
+references of the dataset `wages`: 1 work, BibTeX
 @misc{wages,
   title = {{Zeff synthetic wages panel, version 0.2.0}},
   note = {a dataset shipped with Zeff},
@@ -122,7 +122,7 @@ references of the dataset `wages` · 1 work · BibTeX
 [exit 0]
 
 > cite(first_stage, format: bibtex)
-references of `first_stage` · 7 works · BibTeX
+references of `first_stage`: 7 works, BibTeX
 @article{shea1997,
   author = {Shea, J.},
   title = {{Instrument relevance in multivariate linear models: a simple measure}},
@@ -196,7 +196,7 @@ references of `first_stage` · 7 works · BibTeX
 [exit 0]
 
 > cite(first_stage, format: ris)
-references of `first_stage` · 7 works · RIS
+references of `first_stage`: 7 works, RIS
 TY  - JOUR
 AU  - Shea, J.
 PY  - 1997
@@ -288,7 +288,7 @@ ER  -
 [exit 0]
 
 > cite(adjustment_sets, format: bibtex)
-references of `adjustment_sets` · 4 works · BibTeX
+references of `adjustment_sets`: 4 works, BibTeX
 @inproceedings{shpitser2010,
   author = {Shpitser and VanderWeele and Robins},
   title = {{On the validity of covariate adjustment for estimating causal effects}},
@@ -327,20 +327,20 @@ references of `adjustment_sets` · 4 works · BibTeX
 [exit 0]
 
 > cite(n_rows)
-references of `n_rows` · 0 works
+references of `n_rows`: 0 works
 --- messages ---
 note: the page of `n_rows` names no work: it rests on a definition, and `cite()` gives Zeff itself (line 1)
 [exit 0]
 
 > cite(name: sleep)
-references of the dataset `sleep` · 2 works
+references of the dataset `sleep`: 2 works
 Student (1908), The probable error of a mean, Biometrika 6, 1–25.
 Cushny, A. R. and Peebles, A. R. (1905), The action of optical isomers II: hyoscines, Journal of Physiology 32, 501–510.
 --- messages ---
 [exit 0]
 
 > cite(sleep).to(Frame)
-frame · 2 rows × 17 variables
+frame: 2 rows × 17 variables
 
       key           authors                         editors   year   title
   1   student1908   Student                         NA        1908   The probable error of a mean

@@ -55,7 +55,7 @@ lead, diff, fill_missing, panel
 // Last year's wage of the same worker; the first year of each worker has none.
 > let w = dataset(wages).where(worker <= 2).select([worker, year, wage])
 > w.add(prev = lag(wage))
-frame · 11 rows × 4 variables · panel worker × year
+frame: 11 rows × 4 variables, panel worker × year
 
        worker   year    wage    prev
    1        1   2015   18.08      NA
@@ -72,7 +72,7 @@ frame · 11 rows × 4 variables · panel worker × year
 
 // Two periods back with `n:`, and a growth rate.
 > w.add(two = lag(wage, n: 2), growth = wage / lag(wage) - 1).head(4)
-frame · 4 rows × 5 variables · panel worker × year
+frame: 4 rows × 5 variables, panel worker × year
 
       worker   year    wage     two       growth
   1        1   2015   18.08      NA           NA
@@ -85,7 +85,7 @@ frame · 4 rows × 5 variables · panel worker × year
 >     .where(year != 2017)
 >     .add(prev = lag(wage))
 >     .head(4)
-frame · 4 rows × 4 variables · panel worker × year
+frame: 4 rows × 4 variables, panel worker × year
 
       worker   year    wage    prev
   1        1   2015   18.08      NA

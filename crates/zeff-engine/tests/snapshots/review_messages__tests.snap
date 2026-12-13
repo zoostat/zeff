@@ -5,7 +5,7 @@ expression: all
 ==== signed_rank_of_four_equal_values
 frame(x = [3.25, 3.25, 3.25, 3.25]).wilcoxon_test(x, mu: 0)
 ---- exit 0
-wilcoxon_test · signed rank · x
+wilcoxon_test: signed rank, x
   H0: the distribution of x is symmetric about 0
   H1: the distribution of x is not symmetric about 0; values tend to lie on one side of it
 
@@ -20,7 +20,7 @@ note: no interval with two finite limits reaches 95% with 4 values; the interval
 ==== signed_rank_of_four_equal_values_one_sided
 frame(x = [3.25, 3.25, 3.25, 3.25]).wilcoxon_test(x, mu: 0, alternative: greater)
 ---- exit 0
-wilcoxon_test · signed rank · x
+wilcoxon_test: signed rank, x
   H0: the distribution of x is symmetric about 0
   H1: values of x tend to lie above 0
 
@@ -34,7 +34,7 @@ exact p-value, over the tied ranks
 ==== signed_rank_of_four_values
 frame(x = [1.1, 2.3, 0.7, 3.9]).wilcoxon_test(x, mu: 0)
 ---- exit 0
-wilcoxon_test · signed rank · x
+wilcoxon_test: signed rank, x
   H0: the distribution of x is symmetric about 0
   H1: the distribution of x is not symmetric about 0; values tend to lie on one side of it
 
@@ -49,7 +49,7 @@ note: no interval with two finite limits reaches 95% with 4 values; the interval
 ==== rank_sum_of_three_against_three
 frame(x = [1.0, 2, 4, 3, 5, 9], g = ["a", "a", "a", "b", "b", "b"]).wilcoxon_test(x, group: g)
 ---- exit 0
-wilcoxon_test · rank sum · x by g
+wilcoxon_test: rank sum, x by g
   H0: the distribution of x is the same in a and b
   H1: values of x in a tend to be larger or smaller than in b
 
@@ -67,7 +67,7 @@ note: no interval with two finite limits reaches 95% with 3 and 3 values; the in
 ==== signed_rank_of_ten_values
 frame(x = [1.1, 2.3, 0.7, 3.9, -0.4, 2.8, 1.9, 4.2, 0.2, 3.1]).wilcoxon_test(x, mu: 0)
 ---- exit 0
-wilcoxon_test · signed rank · x
+wilcoxon_test: signed rank, x
   H0: the distribution of x is symmetric about 0
   H1: the distribution of x is not symmetric about 0; values tend to lie on one side of it
 
@@ -81,7 +81,7 @@ exact p-value, no ties
 ==== proportion_with_an_exact_interval
 dataset(wages).proportion_test(union, p: 0.3, ci: exact)
 ---- exit 0
-proportion_test · one-sample · union
+proportion_test: one-sample, union
   H0: the population proportion of union equals 0.3            π = 0.3
   H1: the population proportion of union differs from 0.3      π ≠ 0.3
 
@@ -95,7 +95,7 @@ p-value of the score test (z); only the interval is exact
 ==== proportion_with_the_score_interval
 dataset(wages).proportion_test(union, p: 0.3)
 ---- exit 0
-proportion_test · one-sample · union
+proportion_test: one-sample, union
   H0: the population proportion of union equals 0.3            π = 0.3
   H1: the population proportion of union differs from 0.3      π ≠ 0.3
 
@@ -115,7 +115,7 @@ w.correlation([lwage, educ, hours], missing: listwise)
 19.3458
 31.6012
 18201
-correlation · w · pearson
+correlation: w, pearson
 N = 18,167
 
           lwage     educ    hours

@@ -2,7 +2,7 @@
 source: packages/tier1/plot/tests/printing.rs
 expression: text
 ---
-plot · d · change against dose
+plot: d, change against dose
 
   axis   title             scale    limits           breaks
   x      dose              linear   0.85 to 4.15     1, 1.5, 2, 2.5, 3, 3.5, 4
@@ -15,7 +15,7 @@ plot · d · change against dose
       1   points   d          4   size 4.5, alpha 1
 
 title: Change by dose
-plot · d · change against dose
+plot: d, change against dose
 
   axis   title    scale    limits           breaks
   x      dose     linear   0.85 to 4.15     1, 1.5, 2, 2.5, 3, 3.5, 4
@@ -29,7 +29,7 @@ plot · d · change against dose
 
 subtitle: Four patients
 caption: Source: the trial.
-plot · d · change against dose
+plot: d, change against dose
 
   axis   title    scale    limits           breaks
   x               linear   0.85 to 4.15     1, 1.5, 2, 2.5, 3, 3.5, 4
@@ -40,7 +40,7 @@ plot · d · change against dose
 
   layer   mark     data   marks   settings
       1   points   d          4   size 4.5, alpha 1
-plot · d · change against dose
+plot: d, change against dose
 
   axis   title    scale    limits           breaks
   x      Dose     linear   0.85 to 4.15     1, 1.5, 2, 2.5, 3, 3.5, 4
@@ -53,7 +53,7 @@ plot · d · change against dose
       1   points   d          4   size 4.5, alpha 1
 
 title: Second
-plot · d · change against dose
+plot: d, change against dose
 
   axis   title    scale    limits           breaks
   x      dose     linear   0.85 to 4.15     1, 1.5, 2, 2.5, 3, 3.5, 4
@@ -64,7 +64,7 @@ plot · d · change against dose
 
   layer   mark     data   marks   settings
       1   points   d          4   size 4.5, alpha 1
-plot · d · change against dose
+plot: d, change against dose
 
   axis   title    scale    limits           breaks
   x      Dose     linear   0.85 to 4.15     1, 1.5, 2, 2.5, 3, 3.5, 4
@@ -75,7 +75,7 @@ plot · d · change against dose
 
   layer   mark     data   marks   settings
       1   points   d          4   color by arm, size 4.5, alpha 1
-plot · d · arm
+plot: d, arm
 
   axis   title      scale      limits        breaks
   x      arm        category   0.4 to 2.6    a, b
@@ -86,7 +86,7 @@ plot · d · arm
 
   layer   mark   data   marks   settings
       1   bars   d          2   width 0.9, alpha 1
-plot · d · log(change) against dose
+plot: d, log(change) against dose
 
   axis   title        scale    limits                breaks
   x      dose         linear   0.85 to 4.15          1, 1.5, 2, 2.5, 3, 3.5, 4
@@ -94,7 +94,7 @@ plot · d · log(change) against dose
 
   layer   mark     data   marks   settings
       1   points   d          4   size 4.5, alpha 1
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20

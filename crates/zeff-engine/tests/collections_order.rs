@@ -103,7 +103,7 @@ fn is_in_uses_identity_and_lifts_over_a_column() {
     );
     assert_eq!(
         out,
-        "Column<Int> · 3 values\n2\n7\n11\nColumn<Bool> · 5 values\nfalse\ntrue\nfalse\nfalse\nfalse\n"
+        "Column<Int>: 3 values\n2\n7\n11\nColumn<Bool>: 5 values\nfalse\ntrue\nfalse\nfalse\nfalse\n"
     );
     // A category column matches by label, as its rows are its labels.
     let out = run(

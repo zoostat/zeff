@@ -62,7 +62,7 @@ dist.truncated, dist.normal
 // Three in ten from a standard normal, seven in ten from a narrower one centred at 3.
 > let m = dist.mixture([dist.normal(), dist.normal(mean: 3, sd: 0.5)], probs: [0.3, 0.7])
 > m
-mixture · 0.3 × (normal distribution · mean: 0, sd: 1) + 0.7 × (normal distribution · mean: 3, sd: 0.5)
+mixture: 0.3 × (normal distribution: mean = 0, sd = 1) + 0.7 × (normal distribution: mean = 3, sd = 0.5)
 
 // The density at the second centre, the probability below 1.5, and the quantile at 0.3.
 > m.pdf(3)
@@ -74,7 +74,7 @@ mixture · 0.3 × (normal distribution · mean: 0, sd: 1) + 0.7 × (normal distr
 
 // Three draws.
 > m.draw(3, seed: 5)
-Column<Float> · 3 values
+Column<Float>: 3 values
 4.06894
 3.09384
 2.71414

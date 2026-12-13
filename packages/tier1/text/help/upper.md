@@ -52,7 +52,7 @@ MIXED CASE 1
 // Row by row; the missing name stays missing.
 > let people = frame(name = ["  Ann Lee", "bob STONE ", NA], code = ["A-12", "b-7", "C-103"])
 > people.add(big = upper(name))
-frame · 3 rows × 3 variables
+frame: 3 rows × 3 variables
 
       name         code    big
   1     Ann Lee    A-12      ANN LEE
@@ -61,6 +61,6 @@ frame · 3 rows × 3 variables
 
 // A category of the shipped firms gives the text of its labels.
 > upper(dataset(firms).head(2)["industry"])
-Column<Str> · 2 values
+Column<Str>: 2 values
 AGRICULTURE
 AGRICULTURE

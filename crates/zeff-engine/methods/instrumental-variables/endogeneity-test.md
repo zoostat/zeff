@@ -20,7 +20,7 @@ supposes that the instruments themselves are valid.
 > let staff = dataset(staff)
 > let iv = staff.ivreg(productivity ~ age + training, instruments: training ~ offer + distance)
 > iv.first_stage()
-first stage · training ~ age + offer + distance
+first stage: training ~ age + offer + distance
 
   term          estimate   std.error   t value   p value   95% CI
   (intercept)     0.4835      0.0382     12.65    <0.001   [0.4085, 0.5585]

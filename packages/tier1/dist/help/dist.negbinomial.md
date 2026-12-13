@@ -72,7 +72,7 @@ dist.poisson, dist.binomial, dist.gamma
 > failures
 > failures.pdf(2)
 > failures.cdf(2)
-negbinomial distribution · size: 3, p: 0.4
+negbinomial distribution: size = 3, p = 0.4
 0.13824
 0.31744
 
@@ -80,12 +80,12 @@ negbinomial distribution · size: 3, p: 0.4
 > let counts = dist.negbinomial(mu: 4.5, size: 3)
 > counts
 > counts.pdf(2)
-negbinomial distribution · mu: 4.5, size: 3
+negbinomial distribution: mu = 4.5, size = 3
 0.13824
 
 // Draws are whole numbers, more spread than a Poisson's of the same mean.
 > counts.draw(5, seed: 2)
-Column<Int> · 5 values
+Column<Int>: 5 values
 3
 13
 1

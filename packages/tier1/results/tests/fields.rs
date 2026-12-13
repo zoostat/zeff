@@ -82,7 +82,7 @@ fn welch() -> Rc<TestResult> {
         follow_up: None,
         terms: Vec::new(),
         method: "t_test".to_string(),
-        title: "t_test · Welch · lwage by female".to_string(),
+        title: "t_test: Welch, lwage by female".to_string(),
         hypotheses: Some(Hypotheses {
             h0: "the population means of lwage are equal in male and female".to_string(),
             h1: "the population means of lwage differ between male and female".to_string(),
@@ -128,7 +128,7 @@ fn wald() -> Rc<TestResult> {
         follow_up: None,
         terms: Vec::new(),
         method: "test".to_string(),
-        title: "test · m · educ == 0".to_string(),
+        title: "test: m, educ == 0".to_string(),
         hypotheses: None,
         alternative: Alternative::TwoSided,
         header: Vec::new(),
@@ -156,7 +156,7 @@ fn exact() -> Rc<TestResult> {
         follow_up: None,
         terms: Vec::new(),
         method: "fisher_test".to_string(),
-        title: "fisher_test · exact · union × female".to_string(),
+        title: "fisher_test: exact, union × female".to_string(),
         hypotheses: Some(Hypotheses {
             h0: "union and female are independent in the population".to_string(),
             h1: "the odds of female = male are higher among union = no than among union = yes"
@@ -365,7 +365,7 @@ fn comparisons(intervals: bool) -> Rc<TestResult> {
             row("b − c", 1.75, 0.5, 0.02),
         ],
         method: "posthoc".to_string(),
-        title: "posthoc · Bonferroni · v by k".to_string(),
+        title: "posthoc: Bonferroni, v by k".to_string(),
         hypotheses: None,
         alternative: Alternative::TwoSided,
         header: Vec::new(),
@@ -423,7 +423,7 @@ fn a_result_of_several_rows_gives_each_row_its_estimate_and_its_interval() {
         match method(ci, &result) {
             Value::Table(table) => {
                 assert!(intervals);
-                assert_eq!(table.title, "ci · 95%");
+                assert_eq!(table.title, "ci: 95%");
                 assert_eq!(
                     table.rows,
                     vec![

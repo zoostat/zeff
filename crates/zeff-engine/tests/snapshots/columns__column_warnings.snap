@@ -2,12 +2,12 @@
 source: crates/zeff-engine/tests/columns.rs
 expression: "format!(\"{}\\n{}\", outcome.output.stdout,\nwithout_format_notes(&outcome.output.stderr))"
 ---
-Column<Float> · 4 values
+Column<Float>: 4 values
 Inf
 NA
 -Inf
 2
-Column<Float> · 4 values
+Column<Float>: 4 values
 1
 0
 NA

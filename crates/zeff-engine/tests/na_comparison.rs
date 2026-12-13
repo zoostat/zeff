@@ -70,6 +70,6 @@ fn a_value_that_is_na_still_compares_as_na() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "NA\nNA\n0\n1\n2\nframe · 3 rows × 3 variables\n\n      score   name   same\n  1    72.5   Ann    true\n  2      NA   NA     NA\n  3      60   Cy     true\nNA\ntrue\n"
+        "NA\nNA\n0\n1\n2\nframe: 3 rows × 3 variables\n\n      score   name   same\n  1    72.5   Ann    true\n  2      NA   NA     NA\n  3      60   Cy     true\nNA\ntrue\n"
     );
 }

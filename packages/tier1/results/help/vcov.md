@@ -58,7 +58,7 @@ std_errors, coef, export
 // The variance matrix of a regression.
 > let m = dataset(wages).reg(log(wage) ~ educ + exper + female)
 > m.vcov()
-vcov · classical
+vcov: classical
 
   term           (intercept)           educ          exper         female
   (intercept)    0.000487427   -2.81326e-05   -5.80141e-06   -2.11689e-05
@@ -68,7 +68,7 @@ vcov · classical
 
 // The same model with robust errors has another matrix.
 > dataset(wages).reg(log(wage) ~ educ + exper + female, se: robust).vcov()
-vcov · robust (HC1)
+vcov: robust (HC1)
 
   term           (intercept)           educ          exper         female
   (intercept)    0.000484403   -2.78593e-05   -5.75392e-06   -2.18671e-05

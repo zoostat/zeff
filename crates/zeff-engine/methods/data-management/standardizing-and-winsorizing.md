@@ -22,7 +22,7 @@ dropping their rows; it changes the data, and a paper that does it says so. With
 > w
 >     .add(z = standardize(wage), capped = winsorize(wage, at: 0.01), centred = center(wage))
 >     .summary([wage, z, capped, centred])
-summary · frame
+summary: frame
 
   variable        N   missing     mean       sd       min       max
   wage       18,201       211   27.370   14.027     3.530   152.390

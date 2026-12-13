@@ -68,7 +68,7 @@ describe, sort, where
 ## Examples
 // The shipped wages come declared, and the header says so.
 > dataset(wages).head(2)
-frame · 2 rows × 11 variables · panel worker × year
+frame: 2 rows × 11 variables, panel worker × year
 
       worker   year    wage   educ   exper   age   hours   union   female   industry   firm
   1        1   2015   18.08     17       9    32    45.1   no      male     Retail       99
@@ -80,7 +80,7 @@ frame · 2 rows × 11 variables · panel worker × year
 > p.head(3)
 warning[W0201]: 211 rows with NA in wage were skipped (line 2)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 2)
-frame · 3 rows × 4 variables · panel firm × year
+frame: 3 rows × 4 variables, panel firm × year
 
       firm   year   mean_wage   workers
   1      1   2013       26.28         1
@@ -89,7 +89,7 @@ frame · 3 rows × 4 variables · panel firm × year
 
 // After it, `lag` follows each firm's years.
 > p.add(prev = lag(mean_wage)).head(4)
-frame · 4 rows × 5 variables · panel firm × year
+frame: 4 rows × 5 variables, panel firm × year
 
       firm   year   mean_wage   workers    prev
   1      1   2013       26.28         1      NA
@@ -102,7 +102,7 @@ frame · 4 rows × 5 variables · panel firm × year
 >     .where(year > 2015)
 >     .rename(company = firm)
 >     .head(2)
-frame · 2 rows × 4 variables · panel company × year
+frame: 2 rows × 4 variables, panel company × year
 
       company   year   mean_wage   workers
   1         1   2016        27.4         2
@@ -110,7 +110,7 @@ frame · 2 rows × 4 variables · panel company × year
 
 // A verb that leaves one of them out drops it, with a note.
 > p.drop(year).head(2)
-frame · 2 rows × 3 variables
+frame: 2 rows × 3 variables
 
       firm   mean_wage   workers
   1      1       26.28         1

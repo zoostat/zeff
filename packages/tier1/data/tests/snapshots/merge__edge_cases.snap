@@ -3,7 +3,7 @@ source: packages/tier1/data/tests/merge.rs
 assertion_line: 154
 expression: "format!(\"{stdout}---\\n{stderr}\")"
 ---
-frame · 5 rows × 4 variables
+frame: 5 rows × 4 variables
 
       firm   year   revenue   name
   1      2   2021      12.5   Bolt
@@ -11,13 +11,13 @@ frame · 5 rows × 4 variables
   3      3   2021         7   NA
   4      1   2021         9   Acme
   5     NA   2020         1   NA
-frame · 3 rows × 4 variables
+frame: 3 rows × 4 variables
 
       firm   year   revenue   name
   1      2   2021      12.5   Bolt
   2      1   2020         8   Acme
   3      1   2021         9   Acme
-frame · 7 rows × 4 variables
+frame: 7 rows × 4 variables
 
       firm   year   revenue   name
   1      2   2021      12.5   Bolt
@@ -27,7 +27,7 @@ frame · 7 rows × 4 variables
   5     NA   2020         1   NA
   6      4     NA        NA   Dyne
   7     NA     NA        NA   None
-frame · 7 rows × 5 variables
+frame: 7 rows × 5 variables
 
       firm   year   revenue_s   name   revenue_n
   1      2   2021        12.5   Bolt           0
@@ -37,7 +37,7 @@ frame · 7 rows × 5 variables
   5     NA   2020           1   NA            NA
   6      4     NA          NA   Dyne           0
   7     NA     NA          NA   None           0
-frame · 5 rows × 4 variables
+frame: 5 rows × 4 variables
 
       firm   year   revenue   target
   1      2   2021      12.5       12
@@ -45,7 +45,7 @@ frame · 5 rows × 4 variables
   3      3   2021         7       NA
   4      1   2021         9       11
   5     NA   2020         1       NA
-frame · 5 rows × 3 variables
+frame: 5 rows × 3 variables
 
       firm   name   revenue
   1      1   Acme         8
@@ -53,68 +53,68 @@ frame · 5 rows × 3 variables
   3      2   Bolt      12.5
   4      4   Dyne        NA
   5     NA   None        NA
-frame · 2 rows × 3 variables
+frame: 2 rows × 3 variables
 
       k   v    w
   1   1   1   NA
   2   2   2   NA
-frame · 0 rows × 3 variables
+frame: 0 rows × 3 variables
 
      k   v   w
-frame · 4 rows × 3 variables
+frame: 4 rows × 3 variables
 
       k    v    w
   1   1    1   NA
   2   2    2   NA
   3   3   NA    5
   4   4   NA    6
-frame · 2 rows × 3 variables
+frame: 2 rows × 3 variables
 
       k   v    w
   1   1   1   NA
   2   2   2   NA
-frame · 3 rows × 3 variables
+frame: 3 rows × 3 variables
 
        k   v    w
   1    1   1    6
   2    0   2    5
   3   NA   3   NA
-frame · 2 rows × 4 variables · panel firm × year
+frame: 2 rows × 4 variables, panel firm × year
 
       firm   year   v   w
   1      1   2020   1   5
   2      2   2020   2   6
-frame · 3 rows × 4 variables
+frame: 3 rows × 4 variables
 
       firm   year   v    w
   1      1   2020   1    5
   2      1   2020   1    6
   3      2   2020   2   NA
-frame · 3 rows × 4 variables
+frame: 3 rows × 4 variables
 
       firm   year    v    w
   1      1   2020    1    5
   2      2   2020    2   NA
   3      3     NA   NA    6
-frame · 3 rows × 3 variables
+frame: 3 rows × 3 variables
 
       ind    v    w
   1   a      1   NA
   2   b      2    3
   3   c     NA    4
-frame · 3 rows × 3 variables
+frame: 3 rows × 3 variables
 
   variable   type       non-missing   missing   example
   ind        Category             3         0   a (3 levels)
   v          Int                  2         1   1
   w          Int                  2         1   3
-frame · 2 rows × 3 variables
+frame: 2 rows × 3 variables
 
   variable   type   non-missing   missing   example
   firm       Int              2         0   1
   v          Int              2         0   1
   w          Int              2         0   5
-frame · 13 rows × 5 variables · panel worker × year
+frame: 13 rows × 5 variables, panel worker × year
 
        worker   year   firm   size   founded
    1        1   2015     99      3   1993-12-14
@@ -128,7 +128,7 @@ frame · 13 rows × 5 variables · panel worker × year
    9        2   2015     57     37   1999-08-24
   10        2   2016     57     37   1999-08-24
   … and 3 more rows
-w · 13 rows × 13 variables · panel worker × year
+w: 13 rows × 13 variables, panel worker × year
 
   variable   type        non-missing   missing   example
   worker     Int                  13         0   1

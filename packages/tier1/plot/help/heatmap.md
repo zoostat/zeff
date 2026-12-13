@@ -89,7 +89,7 @@ correlation, scatter, tile, scale, plot
 // The correlations of four variables of the wages.
 > let w = dataset(wages).where(year == 2019)
 > w.heatmap([wage, educ, exper, hours])
-plot · row against column
+plot: row against column
 
   axis   title   scale      limits       breaks
   x              category   0.4 to 4.6   wage, educ, exper, hours
@@ -103,7 +103,7 @@ plot · row against column
 
 // `vars:` written by name, in another order.
 > w.heatmap(vars: [hours, wage, educ])
-plot · row against column
+plot: row against column
 
   axis   title   scale      limits       breaks
   x              category   0.4 to 3.6   hours, wage, educ

@@ -39,7 +39,7 @@ let wages = dataset(wages)
 let m = wages.glm(union ~ educ + exper + female, family: binomial)
 wages.add(response = m.residuals(), pearson = m.residuals(type: pearson), deviance = m.residuals(type: deviance), working = m.residuals(type: working), fitted = m.fitted()).summary([response, pearson, deviance, working, fitted])
 ---
-summary · frame
+summary: frame
 
   variable        N   missing     mean      sd      min     max
   response   18,390        22    0.000   0.464   -0.458   0.771
@@ -54,7 +54,7 @@ let m = dataset(wages).glm(union ~ educ + exper + female, family: binomial, link
 let new = frame(educ = [12, 16], exper = [5, 20], female = [0, 1])
 new.add(p = m.predict(newdata: new), score = m.predict(newdata: new, type: link))
 ---
-frame · 2 rows × 5 variables
+frame: 2 rows × 5 variables
 
       educ   exper   female          p       score
   1     12       5        0   0.253697   -0.662901
@@ -71,7 +71,7 @@ aic: 21558.8
 bic: 21590.1
 r_squared: 0.18401
 adjusted: 0.18392
-Column<Float> · 1 value
+Column<Float>: 1 value
 2.85508
 error[Z0401]: `type:` chooses among the residuals of a model fitted by maximum likelihood, and this fit is least squares
  --> scripts/main.zeff:4:19

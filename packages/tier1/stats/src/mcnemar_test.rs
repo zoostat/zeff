@@ -245,7 +245,7 @@ pub fn mcnemar_test(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail
                 df: Vec::new(),
             },
             exact(n12, n21),
-            format!("mcnemar_test · exact · {a} × {b}"),
+            format!("mcnemar_test: exact, {a} × {b}"),
             vec![if apart == 0 {
                 "exact p-value: with no pair that differs it is 1".to_string()
             } else {
@@ -278,9 +278,9 @@ pub fn mcnemar_test(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail
             },
             p,
             format!(
-                "mcnemar_test · {a} × {b}{}",
+                "mcnemar_test: {a} × {b}{}",
                 if correct {
-                    " · continuity-corrected"
+                    ", continuity-corrected"
                 } else {
                     ""
                 }

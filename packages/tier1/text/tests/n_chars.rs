@@ -130,7 +130,7 @@ fn a_variable_agrees_with_r_value_by_value() {
         items.join(", ")
     ));
     // The variable inside `add`, and the column given to the function: the same lengths.
-    let mut expected = vec![format!("Column<Int> · {} values", values.len())];
+    let mut expected = vec![format!("Column<Int>: {} values", values.len())];
     expected.extend(short["chars"].as_array().unwrap().iter().map(count_text));
     let twice: Vec<String> = expected.iter().chain(&expected).cloned().collect();
     assert_eq!(lines, twice);
@@ -236,17 +236,17 @@ fn row_by_row_under_where_and_by() {
             "2",
             "1",
             // The longest of each site.
-            "Column<Int> · 5 values",
+            "Column<Int>: 5 values",
             "7",
             "7",
             "4",
             "4",
             "4",
-            "Column<Int> · 2 values",
+            "Column<Int>: 2 values",
             "12",
             "8",
             // Sorted by length, the empty text first.
-            "Column<Str> · 5 values",
+            "Column<Str>: 5 values",
             "",
             "chef",
             "cook",
@@ -363,7 +363,7 @@ proptest! {
             "let d = frame(s = [{}, \"end\"])\nd.add(n = n_chars(s))[\"n\"]\n",
             items.join(", ")
         ));
-        let mut expected = vec![format!("Column<Int> · {} values", values.len() + 1)];
+        let mut expected = vec![format!("Column<Int>: {} values", values.len() + 1)];
         expected.extend(
             values
                 .iter()

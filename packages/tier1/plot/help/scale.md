@@ -136,7 +136,7 @@ scale_x, scale_y, plot, points, bars
 >     .plot(x: educ, y: wage, color: union)
 >     .points(alpha: 0.5)
 >     .scale(color: ["grey", "firebrick"])
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -154,7 +154,7 @@ note: 26 rows with NA in wage dropped (line 2)
 >     .plot(x: educ, y: wage, color: hours)
 >     .points()
 >     .scale(color: ["white", "steelblue"])
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -172,7 +172,7 @@ note: 29 rows with NA in wage or hours dropped (line 6)
 >     .plot(x: educ, y: wage, color: industry)
 >     .points()
 >     .scale(color: viridis)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -193,7 +193,7 @@ note: 26 rows with NA in wage dropped (line 10)
 >     .plot(x: educ, y: wage, color: union)
 >     .points()
 >     .scale(color: okabe_ito)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -211,7 +211,7 @@ note: 26 rows with NA in wage dropped (line 14)
 >     .plot(x: industry, fill: union)
 >     .bars()
 >     .scale(fill: ["grey", "steelblue"])
-plot · w · industry
+plot: w, industry
 
   axis   title      scale      limits           breaks
   x      Industry   category   0.4 to 12.6      Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
@@ -228,7 +228,7 @@ plot · w · industry
 >     .plot(x: educ, y: wage, size: hours)
 >     .points(alpha: 0.3)
 >     .scale(size: [1, 8])
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -246,7 +246,7 @@ note: 29 rows with NA in wage or hours dropped (line 22)
 >     .plot(x: educ, y: wage, size: hours)
 >     .points(alpha: 0.3)
 >     .scale(size: [10])
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -264,7 +264,7 @@ note: 29 rows with NA in wage or hours dropped (line 26)
 >     .plot(x: educ, y: wage, color: union, shape: union)
 >     .points()
 >     .scale(color: ["black", "firebrick"], shape: ["circle_open", "cross"])
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20

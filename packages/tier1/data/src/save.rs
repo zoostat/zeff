@@ -240,7 +240,7 @@ pub fn save(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     };
     ctx.files.write(&written, &bytes, span, ctx.script)?;
     ctx.message(Diagnostic::plain_note(format!(
-        "saved {written} · {} × {}",
+        "saved {written}, {} × {}",
         match frame.table.rows() {
             1 => "1 row".to_string(),
             n => format!("{} rows", count(n as u64)),

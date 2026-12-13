@@ -68,7 +68,7 @@ note: 14,340 rows dropped as repeats of firm, year; 4,072 rows distinct (line 3)
 >     .distinct(worker)
 >     .select([worker, year, wage])
 >     .head(3)
-frame · 3 rows × 3 variables · panel worker × year
+frame: 3 rows × 3 variables, panel worker × year
 
       worker   year    wage
   1        1   2021   26.65
@@ -78,7 +78,7 @@ note: 14,501 rows dropped as repeats of worker; 3,911 rows distinct (line 4)
 
 // Rows with `NA` in the variable are repeats of one another.
 > frame(id = [1, 2, 3, 4], region = ["North", NA, "North", NA]).distinct(region)
-frame · 2 rows × 2 variables
+frame: 2 rows × 2 variables
 
       id   region
   1    1   North

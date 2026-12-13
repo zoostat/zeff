@@ -23,7 +23,7 @@ question for the data.
 >     latent ability
 > }
 > study.instruments(exposure: training, outcome: productivity)
-instruments · 2 for the effect of training on productivity
+instruments: 2 for the effect of training on productivity
 
   instrument   given
   distance

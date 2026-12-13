@@ -61,7 +61,7 @@ cos, tan, asin
 
 // Row by row, on angles given in degrees; the missing angle stays missing.
 > frame(degrees = [0, 30, 90, 180, NA]).add(sine = sin(degrees * PI / 180))
-frame · 5 rows × 2 variables
+frame: 5 rows × 2 variables
 
       degrees          sine
   1         0             0

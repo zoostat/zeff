@@ -26,7 +26,7 @@ or the outcome brings about, in which no instrument is valid.
 > }
 > let iv = staff.ivreg(productivity ~ training, instruments: training ~ offer)
 > iv.exclusion_check(study, instrument: offer)
-exclusion_check · iv · offer as an instrument for training
+exclusion_check: iv, offer as an instrument for training
 offer does not satisfy the exclusion restriction in the graph
 
   the instrument                                in the graph

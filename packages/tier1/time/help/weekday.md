@@ -61,7 +61,7 @@ true
 // Row by row on a column; the missing day stays missing.
 > let sales = frame(sold = [date("2026-01-05"), date("2024-02-29"), NA])
 > sales.add(wd = weekday(sold))
-frame · 3 rows × 2 variables
+frame: 3 rows × 2 variables
 
       sold         wd
   1   2026-01-05    1
@@ -70,7 +70,7 @@ frame · 3 rows × 2 variables
 
 // The shipped firms by the day of the week they were founded on.
 > dataset(firms).add(wd = weekday(founded)).aggregate(firms = n(), by: wd)
-frame · 7 rows × 2 variables
+frame: 7 rows × 2 variables
 
       wd   firms
   1    1      65

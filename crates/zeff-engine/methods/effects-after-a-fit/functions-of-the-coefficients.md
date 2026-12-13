@@ -21,7 +21,7 @@ the range the estimates could take; a ratio whose denominator is near nought is 
 > let w = dataset(wages)
 > let m = w.reg(wage ~ educ + exper)
 > m.derive(ratio = educ / exper)
-derive · m
+derive: m
 
   term    estimate   std.error   t value   p value   95% CI
   ratio     3.4867      0.0853     40.87    <0.001   [3.3194, 3.6539]

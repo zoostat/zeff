@@ -1040,7 +1040,7 @@ fn signed_rank_form(
     let m = format_float(o.mu);
     let (title, h0, h1, label, header) = match second {
         None => (
-            format!("wilcoxon_test · signed rank · {var}"),
+            format!("wilcoxon_test: signed rank, {var}"),
             format!("the distribution of {var} is symmetric about {m}"),
             match o.alternative {
                 Alternative::TwoSided => format!(
@@ -1053,7 +1053,7 @@ fn signed_rank_form(
             format!("N = {}", count(test.n as u64)),
         ),
         Some((b, _)) => (
-            format!("wilcoxon_test · signed rank · paired · {var} and {b}"),
+            format!("wilcoxon_test: signed rank, paired, {var} and {b}"),
             format!(
                 "the distribution of the paired differences {var} − {b} is symmetric about {m}"
             ),
@@ -1175,7 +1175,7 @@ fn rank_sum_form(
         follow_up: None,
         terms: Vec::new(),
         method: "wilcoxon_test".to_string(),
-        title: format!("wilcoxon_test · rank sum · {var} by {group_name}"),
+        title: format!("wilcoxon_test: rank sum, {var} by {group_name}"),
         hypotheses: Some(Hypotheses {
             h0: if o.mu == 0.0 {
                 format!("the distribution of {var} is the same in {g1} and {g2}")

@@ -19,7 +19,7 @@ p-values are then adjusted with `p_adjust`.
 ## Example
 > let staff = dataset(staff)
 > staff.kruskal_test(productivity, group: region)
-kruskal_test · productivity by region
+kruskal_test: productivity by region
   H0: the distribution of productivity is the same in every group of region
   H1: values of productivity in at least one group of region tend to be larger or smaller than in another
 

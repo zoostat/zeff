@@ -39,8 +39,8 @@ fn the_section_runs_whole_on_the_shipped_wages() {
     assert!(!stderr.contains("warning["), "{stderr}");
     // The likelihood-ratio test of the two nested fits, on the same rows, and the Wald test
     // on the clustered errors.
-    assert!(stdout.contains("compare · lr1 against lr0"), "{stdout}");
+    assert!(stdout.contains("compare: lr1 against lr0"), "{stdout}");
     assert!(stdout.contains("chi2(12) = 972.33   p < 0.001"), "{stdout}");
-    assert!(stdout.contains("test · lg · female == 0"), "{stdout}");
+    assert!(stdout.contains("test: lg, female == 0"), "{stdout}");
     assert!(stdout.contains("chi2(1) = 0.88   p = 0.348"), "{stdout}");
 }

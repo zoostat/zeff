@@ -599,9 +599,9 @@ pub fn reliability(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail>
     Ok(Value::TestResult(Rc::new(TestResult {
         method: "reliability".to_string(),
         title: format!(
-            "reliability · Cronbach's alpha · {} items{}",
+            "reliability: Cronbach's alpha, {} items{}",
             count(k as u64),
-            if standardize { " · standardized" } else { "" }
+            if standardize { ", standardized" } else { "" }
         ),
         hypotheses: None,
         alternative: Alternative::TwoSided,

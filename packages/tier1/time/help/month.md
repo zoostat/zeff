@@ -56,7 +56,7 @@ year, day, quarter, week, date
 // Row by row on a column; the missing day stays missing.
 > let sales = frame(sold = [date("2026-01-05"), date("2024-02-29"), NA])
 > sales.add(m = month(sold))
-frame · 3 rows × 2 variables
+frame: 3 rows × 2 variables
 
       sold          m
   1   2026-01-05    1
@@ -68,7 +68,7 @@ frame · 3 rows × 2 variables
 >     .add(m = month(founded))
 >     .aggregate(firms = n(), by: m)
 >     .head(3)
-frame · 3 rows × 2 variables
+frame: 3 rows × 2 variables
 
       m   firms
   1   1      35

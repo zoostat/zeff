@@ -8,7 +8,7 @@ let iv = staff.ivreg(productivity ~ age + training, fe: site, instruments: train
 iv.first_stage()
 
 ---
-first stage · training ~ age + offer + distance · fe: site
+first stage: training ~ age + offer + distance, fe: site
 
   term       estimate   std.error   t value   p value   95% CI
   age         -0.0039      0.0008     -4.87    <0.001   [-0.0054, -0.0023]
@@ -19,7 +19,7 @@ partial R² 0.2446
 F of the excluded instruments 396.58 on 2 and 2,385 degrees of freedom (robust)
 
 standard errors: robust (HC1)
-weak instruments: Kleibergen–Paap F 396.58 · effective F 383.11 (critical value 19.66)
+weak instruments: Kleibergen–Paap F 396.58, effective F 383.11 (critical value 19.66)
 over-identification: Hansen's J, chi2(1) = 0.13   p = 0.723 (robust)
 endogeneity: Durbin–Wu–Hausman F(1, 2,385) = 13.74   p < 0.001 (robust)
 
@@ -28,7 +28,7 @@ let staff = dataset(staff)
 staff.ivreg(productivity ~ age + training, instruments: training ~ offer + distance).first_stage()
 
 ---
-first stage · training ~ age + offer + distance
+first stage: training ~ age + offer + distance
 
   term          estimate   std.error   t value   p value   95% CI
   (intercept)     0.4835      0.0382     12.65    <0.001   [0.4085, 0.5585]
@@ -49,7 +49,7 @@ let staff = dataset(staff)
 staff.ivreg(productivity ~ age + training, instruments: training ~ offer + distance, cluster: site).first_stage()
 
 ---
-first stage · training ~ age + offer + distance
+first stage: training ~ age + offer + distance
 
   term          estimate   std.error   t value   p value   95% CI
   (intercept)     0.4835      0.0318     15.20    <0.001   [0.4135, 0.5535]
@@ -61,7 +61,7 @@ partial R² 0.2446
 F of the excluded instruments 319.12 on 2 and 11 degrees of freedom (clustered by site)
 
 standard errors: clustered by site (12 clusters, CR1)
-weak instruments: Kleibergen–Paap F 319.12 · effective F 378.11 (critical value 20.10)
+weak instruments: Kleibergen–Paap F 319.12, effective F 378.11 (critical value 20.10)
 over-identification: Hansen's J, chi2(1) = 0.65   p = 0.419 (clustered by site)
 endogeneity: Durbin–Wu–Hausman F(1, 11) = 15.55   p = 0.002 (clustered by site)
 warning[W1002]: few clusters: 12 clusters give clustered errors little to rest on (line 2)
@@ -72,7 +72,7 @@ let staff = dataset(staff)
 staff.ivreg(productivity ~ training, instruments: training ~ offer).first_stage()
 
 ---
-first stage · training ~ offer
+first stage: training ~ offer
 
   term          estimate   std.error   t value   p value   95% CI
   (intercept)     0.2563      0.0125     20.49    <0.001   [0.2318, 0.2809]
@@ -91,7 +91,7 @@ let staff = dataset(staff)
 staff.ivreg(productivity ~ training + tenure, instruments: training + tenure ~ offer + distance + age).first_stage()
 
 ---
-first stage · training ~ offer + distance + age
+first stage: training ~ offer + distance + age
 
   term          estimate   std.error   t value   p value   95% CI
   (intercept)     0.4835      0.0382     12.65    <0.001   [0.4085, 0.5585]
@@ -99,10 +99,10 @@ first stage · training ~ offer + distance + age
   distance       -0.0061      0.0015     -4.07    <0.001   [-0.0090, -0.0031]
   age            -0.0038      0.0008     -4.80    <0.001   [-0.0054, -0.0023]
 
-partial R² 0.2489 · Shea's partial R² 0.0045
+partial R² 0.2489, Shea's partial R² 0.0045
 F of the excluded instruments 264.72 on 3 and 2,396 degrees of freedom
 
-first stage · tenure ~ offer + distance + age
+first stage: tenure ~ offer + distance + age
 
   term          estimate   std.error   t value   p value   95% CI
   (intercept)     3.6428      0.1078     33.78    <0.001   [3.4313, 3.8543]
@@ -110,7 +110,7 @@ first stage · tenure ~ offer + distance + age
   distance       -0.0091      0.0042     -2.17     0.030   [-0.0174, -0.0009]
   age            -0.0053      0.0022     -2.36     0.018   [-0.0097, -0.0009]
 
-partial R² 0.0358 · Shea's partial R² 0.0007
+partial R² 0.0358, Shea's partial R² 0.0007
 F of the excluded instruments 29.69 on 3 and 2,396 degrees of freedom
 
 standard errors: classical
@@ -125,7 +125,7 @@ let staff = dataset(staff)
 staff.ivreg(productivity ~ training, instruments: training ~ offer + distance, weights: tenure, weight_type: analytic).first_stage()
 
 ---
-first stage · training ~ offer + distance
+first stage: training ~ offer + distance
 
   term          estimate   std.error   t value   p value   95% CI
   (intercept)     0.3838      0.0217     17.72    <0.001   [0.3413, 0.4262]
@@ -145,7 +145,7 @@ let staff = dataset(staff).add(one = 1.0)
 staff.ivreg(productivity ~ training, instruments: training ~ one + offer + distance).first_stage()
 
 ---
-first stage · training ~ offer + distance
+first stage: training ~ offer + distance
 
   term          estimate   std.error   t value   p value   95% CI
   (intercept)     0.3318      0.0216     15.33    <0.001   [0.2893, 0.3742]
@@ -166,7 +166,7 @@ let staff = dataset(staff).add(both = age + distance)
 staff.ivreg(productivity ~ age + distance + both, instruments: both ~ offer).first_stage()
 
 ---
-first stage · productivity ~ age + distance + both
+first stage: productivity ~ age + distance + both
 nothing is instrumented: the fit dropped every instrumented regressor
 note: `both` is collinear with the columns before it and was dropped (line 2)
 note: `both` was dropped, so nothing is instrumented and the estimates are those of least squares (line 2)

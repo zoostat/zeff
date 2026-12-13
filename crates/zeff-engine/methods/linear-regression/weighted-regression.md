@@ -21,7 +21,7 @@ must be computed.
 ## Example
 > let wages = dataset(wages)
 > wages.reg(log(wage) ~ educ + exper + female, weights: hours, weight_type: analytic)
-reg · log(wage) ~ educ + exper + female
+reg: log(wage) ~ educ + exper + female
 N = 18,145 (267 rows dropped for NA in model variables)
 weights: hours (analytic)
 standard errors: classical
@@ -32,7 +32,7 @@ standard errors: classical
   exper           0.0218      0.0005     48.35    <0.001   [0.0209, 0.0227]
   female         -0.1316      0.0064    -20.43    <0.001   [-0.1443, -0.1190]
 
-R² 0.201 · adjusted R² 0.201
+R² 0.201, adjusted R² 0.201
 
 ## What it uses
 reg weights: weight_type:

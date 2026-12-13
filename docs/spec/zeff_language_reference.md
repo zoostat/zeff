@@ -482,7 +482,7 @@ The rules of this section settle what language specifications usually settle and
 | `Int`, `Float` | An Int in full; a Float to six significant digits with trailing zeros dropped, in exponent form below 1e-4 and from 1e15 (`0.975002`, `4.90671e-198`), as R and Stata print; `to(x, Str)` and CSV writing keep the shortest text that reads back to the same value; `-0.0` prints as `0`; `NA`, `Inf` and `-Inf` as written; no locale, no thousands separator unless `format(x, big_mark:)` asks |
 | `Str`, `Bool`, `Date`, `DateTime` | The value itself; dates in ISO 8601 |
 | Frame | Its `describe` header and first ten rows (section 3.1) |
-| `Column<T>` | Its type and length on one line (`Column<Float> · 5 values`), then its values as a list prints them: one per line, up to 20, then the count of the rest; the values of an opaque column print as the opaque row below says |
+| `Column<T>` | Its type and length on one line (`Column<Float>: 5 values`), then its values as a list prints them: one per line, up to 20, then the count of the rest; the values of an opaque column print as the opaque row below says |
 | List, Record, Mapping | One line per item or field, up to 20, then the count of the rest |
 | Result | Its `summary`; tables round half to even: estimates, standard errors and confidence limits to 4 decimals, test statistics to 2, descriptive statistics to 3, p-values to 3 with `<0.001` below, and counts and degrees of freedom with thousands separators, as section 10.2 shows; a `report` table, which sets models side by side, rounds estimates and standard errors to 3 decimals; `report(digits:)` changes a table's precision; an estimate that is not zero and would print as zeros at a table's decimals is written to two significant digits with its sign, `-0.00048`, its standard error and the limits of its interval to the same decimals, and below one in a million with an exponent, `2.4e-9`; this holds in every table of estimates, a fit's own, `ci`, `margins`, a test's estimate and `report` alike, and the decimal points of a column stay one under another (zeff_open_decisions.md, #171 and #212) |
 | Table, Plot | Shown in the viewer or the console; `.export()` writes them |
@@ -1210,7 +1210,7 @@ Printed output is plain text with aligned columns, so it reads the same in Zemp,
 `wages.describe()`
 
 ```
-wages · 18,412 rows × 13 variables · panel worker × year
+wages: 18,412 rows × 13 variables, panel worker × year
 
   variable    type       non-missing   missing   example
   worker      Int             18,412         0   1042
@@ -1231,7 +1231,7 @@ wages · 18,412 rows × 13 variables · panel worker × year
 `wages.summary([lwage, educ, exper], by: female)`
 
 ```
-summary · by female
+summary: by female
 
   female   variable        N   missing     mean       sd      min      max
   male     lwage       9,604       118    3.214    0.512    0.693    5.991
@@ -1247,7 +1247,7 @@ warning[W0201]: 211 rows with NA in lwage and 22 with NA in exper were skipped (
 `m2` (a statement that is not a `let` prints its value)
 
 ```
-reg · lwage ~ educ + exper + exper2 + female · fe: industry + year
+reg: lwage ~ educ + exper + exper2 + female, fe: industry + year
 N = 18,184 (228 rows dropped for NA in model variables; no singletons)
 fixed effects: industry (12), year (12)
 standard errors: clustered by worker (3,911 clusters, CR1)
@@ -1258,13 +1258,13 @@ standard errors: clustered by worker (3,911 clusters, CR1)
   exper2       -0.0007      0.0001     -7.00    <0.001   [-0.0009, -0.0005]
   female       -0.1120      0.0215     -5.21    <0.001   [-0.1541, -0.0699]
 
-R² within 0.262 · R² overall 0.301
+R² within 0.262, R² overall 0.301
 ```
 
 `wages.t_test(lwage, group: female)`
 
 ```
-t_test · Welch two-sample · lwage by female
+t_test: Welch two-sample, lwage by female
   H0: the population means of lwage are equal in male and female        μ(male) − μ(female) = 0
   H1: the population means of lwage differ between male and female      μ(male) − μ(female) ≠ 0
 

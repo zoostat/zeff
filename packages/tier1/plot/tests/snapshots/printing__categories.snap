@@ -2,7 +2,7 @@
 source: packages/tier1/plot/tests/printing.rs
 expression: text
 ---
-plot · d · units against shop
+plot: d, units against shop
 
   axis   title   scale      limits          breaks
   x      shop    category   0.4 to 3.6      east, north, south
@@ -10,7 +10,7 @@ plot · d · units against shop
 
   layer   mark     data   marks   settings
       1   points   d          5   size 4.5, alpha 1
-plot · d · shop against units
+plot: d, shop against units
 
   axis   title   scale      limits          breaks
   x      units   linear     6.45 to 18.55   8, 10, 12, 14, 16, 18
@@ -18,7 +18,7 @@ plot · d · shop against units
 
   layer   mark     data   marks   settings
       1   points   d          5   size 4.5, alpha 1
-plot · d · units against shop
+plot: d, units against shop
 
   axis   title   scale      limits          breaks
   x      shop    category   0.4 to 3.6      east, north, south
@@ -30,7 +30,7 @@ plot · d · units against shop
   layer   mark     data   marks   settings
       1   points   d          5   size 4.5, alpha 1
       2   lines    d          5   width 1, 2 lines
-plot · d · kind against shop
+plot: d, kind against shop
 
   axis   title   scale      limits       breaks
   x      shop    category   0.4 to 3.6   east, north, south
@@ -38,7 +38,7 @@ plot · d · kind against shop
 
   layer   mark     data   marks   settings
       1   points   d          5   size 4.5, alpha 1, jitter 0.2
-plot · d · units against shop
+plot: d, units against shop
 
   axis   title   scale      limits          breaks
   x      shop    category   0.4 to 4.6      east, north, south, west
@@ -47,21 +47,21 @@ plot · d · units against shop
   layer   mark     data            marks   settings
       1   points   d                   5   size 4.5, alpha 1
       2   points   its own frame       2   color firebrick, size 4.5, alpha 1
-plot · d · shop
+plot: d, shop
 
   axis   title   scale      limits       breaks
   x      shop    category   0.4 to 3.6   east, north, south
 
   layer   mark   data   marks   settings
       1   rug    d          5   sides x, alpha 1
-plot · d · units against shop
+plot: d, units against shop
 
   axis   title   scale      limits          breaks
   x      shop    category   0.4 to 3.6      east, north, south
   y      units   linear     2.25 to 18.75   5, 10, 15
 
 no layer yet: a mark such as `.points()` adds one
-plot · w · wage against industry
+plot: w, wage against industry
 
   axis   title         scale      limits
   x      Industry      category   0.4 to 12.6
@@ -73,7 +73,7 @@ plot · w · wage against industry
 
   layer   mark     data    marks   settings
       1   points   w      18,201   size 4.5, alpha 0.1, jitter 0.3
-plot · wage against industry
+plot: wage against industry
 
   axis   title      scale      limits
   x      Industry   category   0.4 to 12.6

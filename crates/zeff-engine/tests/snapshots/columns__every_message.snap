@@ -93,13 +93,13 @@ error[Z0221]: `..` needs two Ints, not a column
   = help: a range runs from one whole number to another: `2..5`
 
 ## date_column (exit 0)
-Column<Bool> · 2 values
+Column<Bool>: 2 values
 true
 true
 
 ## column_in_a_list (exit 0)
-Column<Int> · 3 values
-Column<Int> · 3 values
+Column<Int>: 3 values
+Column<Int>: 3 values
 
 ## column_as_a_frame_definition_of_another_length (exit 1)
 error[Z0217]: `frame` needs lists of one length: `a` has 2 values and `b` has 3

@@ -117,7 +117,7 @@ plot, histogram, lines, facet
 // The density of the hourly wages of one year.
 > let w = dataset(wages).where(year == 2019)
 > w.plot(x: wage).density()
-plot · w · wage
+plot: w, wage
 
   axis   title         scale    limits                     breaks
   x      Hourly wage   linear   -8.33557 to 118.346        0, 20, 40, 60, 80, 100
@@ -129,7 +129,7 @@ note: 26 rows with NA in wage dropped (line 2)
 
 // A line for each category of the colour, each with a bandwidth of its own.
 > w.plot(x: wage, color: union).density()
-plot · w · wage
+plot: w, wage
 
   axis   title         scale    limits                     breaks
   x      Hourly wage   linear   -9.21002 to 119.22         0, 20, 40, 60, 80, 100
@@ -147,7 +147,7 @@ note: 26 rows with NA in wage dropped (line 3)
 >     .plot(x: wage)
 >     .density(adjust: 0.5)
 >     .density(adjust: 2)
-plot · w · wage
+plot: w, wage
 
   axis   title         scale    limits                     breaks
   x      Hourly wage   linear   -17.1326 to 127.143        0, 20, 40, 60, 80, 100, 120
@@ -160,7 +160,7 @@ note: 26 rows with NA in wage dropped (line 4)
 
 // A bandwidth in the units of `x`, and another kernel.
 > w.plot(x: wage).density(bandwidth: 2, kernel: epanechnikov)
-plot · w · wage
+plot: w, wage
 
   axis   title         scale    limits                     breaks
   x      Hourly wage   linear   -6.1385 to 116.148         0, 20, 40, 60, 80, 100
@@ -175,7 +175,7 @@ note: 26 rows with NA in wage dropped (line 8)
 >     .plot(x: wage)
 >     .histogram(scale: density)
 >     .density(bandwidth: 3)
-plot · w · wage
+plot: w, wage
 
   axis   title         scale    limits                     breaks
   x      Hourly wage   linear   -9.4385 to 119.449         0, 20, 40, 60, 80, 100
@@ -189,7 +189,7 @@ note: 26 rows with NA in wage dropped (line 9)
 // A frame for the layer alone: the line is of the rows of 2011.
 > let earlier = dataset(wages).where(year == 2011)
 > w.plot(x: wage).density(data: earlier)
-plot · w · wage
+plot: w, wage
 
   axis   title         scale    limits                    breaks
   x      Hourly wage   linear   -6.97186 to 95.9019       0, 20, 40, 60, 80
@@ -201,7 +201,7 @@ note: 5 rows with NA in wage dropped (line 14)
 
 // The defaults of `adjust:` and `kernel:` written out.
 > w.plot(x: wage).density(adjust: 1, kernel: gaussian)
-plot · w · wage
+plot: w, wage
 
   axis   title         scale    limits                     breaks
   x      Hourly wage   linear   -8.33557 to 118.346        0, 20, 40, 60, 80, 100

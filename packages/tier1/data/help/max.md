@@ -72,7 +72,7 @@ warning[W0201]: 211 rows with NA in wage were skipped (line 2)
 
 // One row for each group with `by:`.
 > wages.max(wage, by: female)
-max · wage by female
+max: wage by female
 
   female       max
   male     152.390
@@ -85,7 +85,7 @@ warning[W0201]: 211 rows with NA in wage were skipped (line 3)
 
 // Inside `aggregate`: each worker's last year in the data.
 > wages.aggregate(last = max(year), by: worker).head(3)
-frame · 3 rows × 2 variables
+frame: 3 rows × 2 variables
 
       worker   last
   1        1   2021

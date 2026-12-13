@@ -181,7 +181,7 @@ pub fn ci(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         Receiver::Fit(fit) => given.unwrap_or(fit.level),
         Receiver::Test(test) => given.unwrap_or(test.level),
     };
-    let title = format!("ci · {}", level_text(level));
+    let title = format!("ci: {}", level_text(level));
     let columns = vec![
         ("term".to_string(), Align::Left),
         ("lower".to_string(), Align::Right),
@@ -574,7 +574,7 @@ fn insert_betas(fit: &Fit, table: &mut Table) {
     }
 }
 
-/// The line of question 3 (d): `log-likelihood -12,034.2 · AIC 24,078.4 · BIC 24,117.5`.
+/// The line of question 3 (d): `log-likelihood -12,034.2, AIC 24,078.4, BIC 24,117.5`.
 fn fit_measures_line(fit: &Fit) -> String {
     let (aic, bic) = information_criteria(fit);
     // The summary of a fit by maximum likelihood gives its log-likelihood and AIC already: the
@@ -583,7 +583,7 @@ fn fit_measures_line(fit: &Fit) -> String {
         return format!("BIC {}", fixed_grouped(bic, 2));
     }
     format!(
-        "log-likelihood {} · AIC {} · BIC {}",
+        "log-likelihood {}, AIC {}, BIC {}",
         fixed_grouped(fit.log_likelihood, 1),
         fixed_grouped(aic, 1),
         fixed_grouped(bic, 1)
@@ -768,7 +768,7 @@ pub fn vcov(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                 .collect();
             Ok(Value::Table(Table {
                 behind: None,
-                title: format!("vcov · {}", fit.se_kind),
+                title: format!("vcov: {}", fit.se_kind),
                 before: Vec::new(),
                 columns,
                 rows,

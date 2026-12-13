@@ -26,7 +26,7 @@ column of true and false, and `wage * 2` a column of numbers.
 -4
 3.5
 true
-frame · 3 rows × 3 variables
+frame: 3 rows × 3 variables
 
        wage   high    double
   1   12.64   false    25.28

@@ -108,7 +108,7 @@ frame, describe, n_rows, variables
 > let sleep = import("zeff:sleep.csv")
 > sleep.head(3)
 note: zeff:sleep.csv read as CSV: 20 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
-frame · 3 rows × 3 variables
+frame: 3 rows × 3 variables
 
       extra   group   id
   1     0.7       1    1
@@ -117,7 +117,7 @@ frame · 3 rows × 3 variables
 
 // What each variable was read as: a date written as ISO 8601 is a Date.
 > import("zeff:firms.csv").describe()
-frame · 400 rows × 4 variables
+frame: 400 rows × 4 variables
 
   variable   type   non-missing   missing   example
   firm       Int            400         0   1
@@ -128,7 +128,7 @@ note: zeff:firms.csv read as CSV: 400 rows × 4 variables, types guessed; CSV ca
 
 // A type declared where the guess is not the one wanted: the group is a code, kept as text.
 > import("zeff:sleep.csv", types: {group: Str}).describe()
-frame · 20 rows × 3 variables
+frame: 20 rows × 3 variables
 
   variable   type    non-missing   missing   example
   extra      Float            20         0   0.7
@@ -138,7 +138,7 @@ note: zeff:sleep.csv read as CSV: 20 rows × 3 variables, types guessed; CSV car
 
 // A code that a file uses for a missing value. Were 0 the code for a night not measured, the note would count what it turned into `NA`.
 > import("zeff:sleep.csv", na_values: [0]).describe()
-frame · 20 rows × 3 variables
+frame: 20 rows × 3 variables
 
   variable   type    non-missing   missing   example
   extra      Float            19         1   0.7
@@ -149,7 +149,7 @@ note: 1 value of extra read as NA from na_values 0 (line 5)
 
 // A file whose first line is not a header: the columns are `v1`, `v2`, …. Here the header is skipped as a line of its own.
 > import("zeff:sleep.csv", header: false, skip: 1).head(2)
-frame · 2 rows × 3 variables
+frame: 2 rows × 3 variables
 
         v1   v2   v3
   1    0.7    1    1
@@ -158,7 +158,7 @@ note: zeff:sleep.csv read as CSV: 20 rows × 3 variables, types guessed; CSV car
 
 // The delimiter named. A wrong one shows at once: a single variable holding whole lines.
 > import("zeff:sleep.csv", delim: ";").head(2)
-frame · 2 rows × 1 variable
+frame: 2 rows × 1 variable
 
       extra,group,id
   1   0.7,1,1
@@ -167,7 +167,7 @@ note: zeff:sleep.csv read as text delimited by `;`: 20 rows × 1 variable, types
 
 // `names: snake` turns each name into a snake_case one and reports the changes; these names are that already, so nothing is reported. `quote: ""` reads a file that never quotes, every character as it stands.
 > import("zeff:firms.csv", names: snake, quote: "").head(2)
-frame · 2 rows × 4 variables
+frame: 2 rows × 4 variables
 
       firm   industry      size   founded
   1      1   Agriculture      3   1990-11-06
@@ -176,7 +176,7 @@ note: zeff:firms.csv read as CSV: 400 rows × 4 variables, types guessed; CSV ca
 
 // The options for a file from a German spreadsheet: a decimal comma, which makes `;` the delimiter, a point between groups of digits, and Windows-1252. The shipped file is not written so, and the result says it at once.
 > import("zeff:sleep.csv", decimal: ",", thousands: ".", encoding: "windows-1252").head(2)
-frame · 2 rows × 1 variable
+frame: 2 rows × 1 variable
 
       extra,group,id
   1   0.7,1,1

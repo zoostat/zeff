@@ -20,7 +20,7 @@ and `sort`, and is dropped, with a note, by what makes it untrue, such as `aggre
 > firms.panel(unit: firm, time: year)
 warning[W0201]: 211 rows with NA in wage were skipped (line 1)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 1)
-frame · 4,072 rows × 4 variables · panel firm × year
+frame: 4,072 rows × 4 variables, panel firm × year
 
        firm   year     wage   workers
    1      1   2013    26.28         1

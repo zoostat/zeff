@@ -4,14 +4,14 @@ expression: all
 ---
 lg.test(female == 0)
 ---
-test · lg · female == 0
+test: lg, female == 0
 chi2(1) = 0.88   p = 0.348
 note: 3 of the 3,911 clusters hold one observation (line 2)
 
 ====
 lr1.compare(lr0)
 ---
-compare · lr1 against lr0
+compare: lr1 against lr0
 
   model        N   log-likelihood    deviance
   lr1     18,390       -10,930.42   21,860.84
@@ -29,14 +29,14 @@ note: 3 of the 3,911 clusters hold one observation (line 2)
 ====
 lr1.test(educ == exper, female == 0)
 ---
-test · lr1 · educ == exper, female == 0
+test: lr1, educ == exper, female == 0
 chi2(2) = 27.49   p < 0.001
 note: 3 of the 3,911 clusters hold one observation (line 2)
 
 ====
 lr1.derive(ratio = educ / exper, odds = exp(female))
 ---
-derive · lr1
+derive: lr1
 
   term    estimate   std.error   z value   p value   95% CI
   ratio    -0.0387      0.2326     -0.17     0.868   [-0.4946, 0.4172]

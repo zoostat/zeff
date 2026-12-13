@@ -7,7 +7,7 @@ expression: "format!(\"{stdout}---\\n{stderr}\")"
 70.6005
 0.398942
 0.949894
-Column<Int> · 4 values
+Column<Int>: 4 values
 5
 8
 3
@@ -16,7 +16,7 @@ Column<Int> · 4 values
 27.585
 27.585
 27.585
-frame · 1 row × 2 variables
+frame: 1 row × 2 variables
 
           q       cut
   1   49.13   1.28155

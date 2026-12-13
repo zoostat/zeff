@@ -10,7 +10,7 @@ error[Z0801]: no row remains to fit the model: every row is a singleton of fe: i
   |
   = help: an effect whose every level has one row absorbs every row; use a coarser effect, or leave it out
 ----
-reg · y ~ x · fe: g
+reg: y ~ x, fe: g
 N = 5 (no singletons)
 fixed effects: g (1)
 standard errors: classical
@@ -18,8 +18,8 @@ standard errors: classical
   term   estimate   std.error   t value   p value   95% CI
   x        0.8000      0.3464      2.31     0.104   [-0.3024, 1.9024]
 
-R² within 0.640 · R² overall 0.640
-reg · y ~ x
+R² within 0.640, R² overall 0.640
+reg: y ~ x
 N = 5
 standard errors: classical
 
@@ -27,9 +27,9 @@ standard errors: classical
   (intercept)     0.6000      1.1489      0.52     0.638   [-3.0564, 4.2564]
   x               0.8000      0.3464      2.31     0.104   [-0.3024, 1.9024]
 
-R² 0.640 · adjusted R² 0.520
+R² 0.640, adjusted R² 0.520
 ----
-reg · y ~ x · fe: g
+reg: y ~ x, fe: g
 N = 9 (no singletons)
 fixed effects: g (3)
 weights: w (analytic)
@@ -38,8 +38,8 @@ standard errors: classical
   term   estimate   std.error   t value   p value   95% CI
   x       12.1616      4.3060      2.82     0.037   [1.0925, 23.2306]
 
-R² within 0.615 · R² overall 0.944
-reg · y ~ x · fe: g
+R² within 0.615, R² overall 0.944
+reg: y ~ x, fe: g
 N = 9 (no singletons)
 fixed effects: g (3)
 standard errors: classical
@@ -47,7 +47,7 @@ standard errors: classical
   term   estimate   std.error   t value   p value   95% CI
   x        6.5385      6.4976      1.01     0.360   [-10.1642, 23.2411]
 
-R² within 0.168 · R² overall 0.887
+R² within 0.168, R² overall 0.887
 warning[W1004]: little variation left after fe: g: `x` keeps 0.16% of its variation (line 2)
   = help: the regressor barely varies within the effects' groups, so its estimate is poorly determined; a coarser effect, or the regressor's group mean as a control, keeps the variation
 warning[W1004]: little variation left after fe: g: `x` keeps 0.23% of its variation (line 3)
@@ -55,7 +55,7 @@ warning[W1004]: little variation left after fe: g: `x` keeps 0.23% of its variat
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 4) (line 3)
   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
 ----
-reg · y ~ x · fe: g
+reg: y ~ x, fe: g
 N = 6 (no singletons)
 fixed effects: g (2)
 standard errors: classical
@@ -63,10 +63,10 @@ standard errors: classical
   term   estimate   std.error   t value   p value   95% CI
   x        0.0000      0.0000        NA        NA   [0.0000, 0.0000]
 
-R² within NA · R² overall 1.000
+R² within NA, R² overall 1.000
 note: the fit is essentially perfect, so the standard errors and t values say nothing (line 2)
 ----
-reg · y ~ x · fe: `my var`
+reg: y ~ x, fe: `my var`
 N = 6 (no singletons)
 fixed effects: `my var` (2)
 standard errors: classical
@@ -74,8 +74,8 @@ standard errors: classical
   term   estimate   std.error   t value   p value   95% CI
   x        0.2929      0.1825      1.60     0.207   [-0.2880, 0.8737]
 
-R² within 0.462 · R² overall 0.813
-reg · y ~ x · fe: `my var`:g
+R² within 0.462, R² overall 0.813
+reg: y ~ x, fe: `my var`:g
 N = 4 (2 rows dropped as singletons)
 fixed effects: `my var`:g (2)
 standard errors: classical
@@ -83,7 +83,7 @@ standard errors: classical
   term   estimate   std.error   t value   p value   95% CI
   x        0.2667      0.0333      8.00     0.079   [-0.1569, 0.6902]
 
-R² within 0.985 · R² overall 0.998
+R² within 0.985, R² overall 0.998
 warning[W1006]: 2 observations drive a coefficient: removing one moves an estimate by more than its standard error (rows 4, 6) (line 2)
   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
 ----
@@ -143,7 +143,7 @@ error[Z0401]: `x2` is a fixed effect of `fe:` and a variable of the formula too
   |
   = help: an absorbed effect cannot be a regressor or the outcome as well; drop it from `fe:` or from the formula
 ----
-reg · y ~ x1..x3 · fe: g
+reg: y ~ x1..x3, fe: g
 N = 8 (no singletons)
 fixed effects: g (2)
 standard errors: classical
@@ -153,8 +153,8 @@ standard errors: classical
   x2      -0.8750      1.8042     -0.48     0.661   [-6.6168, 4.8668]
   x3       1.0000      0.6455      1.55     0.219   [-1.0543, 3.0543]
 
-R² within 0.959 · R² overall 0.982
-reg · y ~ x1..x3 · fe: h
+R² within 0.959, R² overall 0.982
+reg: y ~ x1..x3, fe: h
 N = 8 (no singletons)
 fixed effects: h (2)
 standard errors: classical
@@ -164,7 +164,7 @@ standard errors: classical
   x2      -1.5625      2.0107     -0.78     0.494   [-7.9615, 4.8365]
   x3       1.2500      0.7217      1.73     0.182   [-1.0467, 3.5467]
 
-R² within 0.982 · R² overall 0.982
+R² within 0.982, R² overall 0.982
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 2) (line 2)
   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
 warning[W1006]: 2 observations drive a coefficient: removing one moves an estimate by more than its standard error (rows 5, 6) (line 3)
@@ -186,7 +186,7 @@ error[Z0802]: no regressor remains: every column of the design is zero
   |
   = help: a model needs at least one regressor that varies, or an intercept
 ----
-reg · y ~ x + z · fe: g
+reg: y ~ x + z, fe: g
 N = 6 (no singletons)
 fixed effects: g (3)
 standard errors: classical
@@ -195,8 +195,8 @@ standard errors: classical
   x         0.8824      0.1500      5.88     0.028   [0.2371, 1.5276]
   z      (omitted)
 
-R² within 0.945 · R² overall 0.984
-reg · y ~ x - 1 · fe: g
+R² within 0.945, R² overall 0.984
+reg: y ~ x - 1, fe: g
 N = 6 (no singletons)
 fixed effects: g (3)
 standard errors: classical
@@ -204,10 +204,10 @@ standard errors: classical
   term   estimate   std.error   t value   p value   95% CI
   x        0.8824      0.1500      5.88     0.028   [0.2371, 1.5276]
 
-R² within 0.945 · R² overall 0.984
+R² within 0.945, R² overall 0.984
 note: `z` is absorbed by fe: g and was dropped (line 2)
 ----
-reg · y ~ x · fe: day
+reg: y ~ x, fe: day
 N = 6 (no singletons)
 fixed effects: day (3)
 standard errors: classical
@@ -215,8 +215,8 @@ standard errors: classical
   term   estimate   std.error   t value   p value   95% CI
   x        1.0294      0.1195      8.62     0.013   [0.5154, 1.5435]
 
-R² within 0.974 · R² overall 0.990
-reg · y ~ x · fe: shop + day
+R² within 0.974, R² overall 0.990
+reg: y ~ x, fe: shop + day
 N = 6 (no singletons)
 fixed effects: shop (2), day (3)
 standard errors: classical
@@ -224,11 +224,11 @@ standard errors: classical
   term   estimate   std.error   t value   p value   95% CI
   x        1.7500      0.4330      4.04     0.154   [-3.7519, 7.2519]
 
-R² within 0.942 · R² overall 0.998
+R² within 0.942, R² overall 0.998
 warning[W1006]: 4 observations drive a coefficient: removing one moves an estimate by more than its standard error (rows 1, 2, 5, 6) (line 2)
   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
 ----
-reg · y ~ x · fe: g
+reg: y ~ x, fe: g
 N = 5 (1 row with zero weight left out; 1 row dropped as a singleton)
 fixed effects: g (2)
 weights: w (analytic)
@@ -237,8 +237,8 @@ standard errors: classical
   term   estimate   std.error   t value   p value   95% CI
   x        1.0909      0.0850     12.83     0.006   [0.7250, 1.4568]
 
-R² within 0.988 · R² overall 0.991
-reg · y ~ x · fe: g
+R² within 0.988, R² overall 0.991
+reg: y ~ x, fe: g
 N = 6 (1 row dropped for NA in model variables; no singletons)
 fixed effects: g (3)
 standard errors: classical
@@ -246,12 +246,12 @@ standard errors: classical
   term   estimate   std.error   t value   p value   95% CI
   x        1.0294      0.1195      8.62     0.013   [0.5154, 1.5435]
 
-R² within 0.974 · R² overall 0.990
+R² within 0.974, R² overall 0.990
 note: 1 row with a zero weight left out of the estimate and the observation count (line 2)
 warning[W1006]: 4 observations drive a coefficient: removing one moves an estimate by more than its standard error (rows 1, 2, 5, 6) (line 4)
   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
 ----
-reg · log(wage) ~ educ + female · fe: firm
+reg: log(wage) ~ educ + female, fe: firm
 N = 18,201 (211 rows dropped for NA in model variables; no singletons)
 fixed effects: firm (397)
 standard errors: clustered by worker (3,911 clusters, CR1)
@@ -260,8 +260,8 @@ standard errors: clustered by worker (3,911 clusters, CR1)
   educ       0.0561      0.0026     21.82    <0.001   [0.0511, 0.0612]
   female    -0.1389      0.0130    -10.72    <0.001   [-0.1643, -0.1135]
 
-R² within 0.099 · R² overall 0.187
-reg · log(wage) ~ educ + female · fe: firm
+R² within 0.099, R² overall 0.187
+reg: log(wage) ~ educ + female, fe: firm
 N = 18,201 (211 rows dropped for NA in model variables; no singletons)
 fixed effects: firm (397)
 standard errors: clustered by industry (12 clusters, CR1)
@@ -270,7 +270,7 @@ standard errors: clustered by industry (12 clusters, CR1)
   educ       0.0561      0.0031     18.28    <0.001   [0.0494, 0.0629]
   female    -0.1389      0.0142     -9.79    <0.001   [-0.1701, -0.1076]
 
-R² within 0.099 · R² overall 0.187
+R² within 0.099, R² overall 0.187
 note: 30 of the 3,911 clusters hold one observation (line 2)
 warning[W1002]: few clusters: 12 clusters give clustered errors little to rest on (line 3)
   = help: the wild cluster bootstrap (`se: bootstrap`, release 1.1) is the usual remedy below 30 clusters
@@ -323,7 +323,7 @@ error[Z0401]: `firm` is a fixed effect of `fe:` and a variable of the formula to
   |
   = help: an absorbed effect cannot be a regressor or the outcome as well; drop it from `fe:` or from the formula
 ----
-reg · log(wage) ~ educ · fe: firm:year
+reg: log(wage) ~ educ, fe: firm:year
 N = 17,090 (211 rows dropped for NA in model variables; 1,111 rows dropped as singletons)
 fixed effects: firm:year (2,946)
 standard errors: hc3
@@ -331,9 +331,9 @@ standard errors: hc3
   term   estimate   std.error   t value   p value   95% CI
   educ     0.0556      0.0016     33.76    <0.001   [0.0524, 0.0588]
 
-R² within 0.087 · R² overall 0.287
+R² within 0.087, R² overall 0.287
 ----
-reg · log(wage) ~ educ · fe: firm
+reg: log(wage) ~ educ, fe: firm
 N = 18,201 (211 rows dropped for NA in model variables; no singletons)
 fixed effects: firm (397)
 standard errors: hc2
@@ -341,9 +341,9 @@ standard errors: hc2
   term   estimate   std.error   t value   p value   95% CI
   educ     0.0559      0.0014     39.22    <0.001   [0.0531, 0.0587]
 
-R² within 0.080 · R² overall 0.169
+R² within 0.080, R² overall 0.169
 ----
-frame · 18,412 rows × 3 variables
+frame: 18,412 rows × 3 variables
 
          leverage   cooks_distance   studentized
    1    0.0909574      0.000114838     -0.675852
@@ -390,7 +390,7 @@ error[Z0101]: no variable `nowhere` in `w`
   |
   = help: the variables of `w` are: worker, year, wage, educ, exper, age, hours, union and 3 more
 ----
-reg · log(wage) ~ educ + exper + exper^2 + female · fe: industry + year
+reg: log(wage) ~ educ + exper + exper^2 + female, fe: industry + year
 N = 18,179 (233 rows dropped for NA in model variables; no singletons)
 fixed effects: industry (12), year (12)
 standard errors: clustered by worker (3,911 clusters, CR1)
@@ -401,7 +401,7 @@ standard errors: clustered by worker (3,911 clusters, CR1)
   exper^2    -0.0007      0.0001     -8.16    <0.001   [-0.0008, -0.0005]
   female     -0.1320      0.0119    -11.06    <0.001   [-0.1554, -0.1086]
 
-R² within 0.186 · R² overall 0.234
+R² within 0.186, R² overall 0.234
 r_squared: 0.23352
 adjusted: 0.232422
 within: 0.186446
@@ -445,11 +445,11 @@ adjusted_within: 0.186267
 
 * p < 0.05, ** p < 0.01, *** p < 0.001
 (2) note: 33 of the 3,911 clusters hold one observation
-Column<Float> · 3 values
+Column<Float>: 3 values
 3.36972
 3.40695
 3.42813
-Column<Float> · 18,412 values
+Column<Float>: 18,412 values
 3.36972
 3.40695
 3.42813
@@ -471,7 +471,7 @@ Column<Float> · 18,412 values
 3.33246
 3.39407
 … and 18,392 more values
-Column<Float> · 18,412 values
+Column<Float>: 18,412 values
 -0.474914
 -0.557405
 -0.386946
@@ -495,7 +495,7 @@ Column<Float> · 18,412 values
 … and 18,392 more values
 note: 33 of the 3,911 clusters hold one observation (line 3)
 ----
-reg · log(wage) ~ exper + exper^2 · fe: worker + year
+reg: log(wage) ~ exper + exper^2, fe: worker + year
 N = 18,146 (233 rows dropped for NA in model variables; 33 rows dropped as singletons)
 fixed effects: worker (3,878), year (12)
 standard errors: clustered by worker (3,878 clusters, CR1)
@@ -504,7 +504,7 @@ standard errors: clustered by worker (3,878 clusters, CR1)
   exper       0.0367      0.0134      2.74     0.006   [0.0105, 0.0629]
   exper^2    -0.0009      0.0001    -10.16    <0.001   [-0.0010, -0.0007]
 
-R² within 0.007 · R² overall 0.692
+R² within 0.007, R² overall 0.692
 warning[W1004]: little variation left after fe: worker + year: `exper` keeps 0.89% of its variation (line 2)
   = help: the regressor barely varies within the effects' groups, so its estimate is poorly determined; a coarser effect, or the regressor's group mean as a control, keeps the variation
 ----

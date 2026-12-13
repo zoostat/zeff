@@ -61,7 +61,7 @@ log, expm1, exp
 // Row by row on the shipped wages: years of experience, which begin at zero.
 > let w = dataset(wages).where(worker == 19).select([worker, year, wage, hours, exper])
 > w.add(lexper = log1p(exper))
-frame · 5 rows × 6 variables · panel worker × year
+frame: 5 rows × 6 variables, panel worker × year
 
       worker   year    wage   hours   exper     lexper
   1       19   2012   12.64    29.2       0          0

@@ -371,7 +371,7 @@ pub fn test(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         follow_up: None,
         terms: Vec::new(),
         method: "test".to_string(),
-        title: format!("test · {} · {}", fit_name(&fit), texts.join(", ")),
+        title: format!("test: {}, {}", fit_name(&fit), texts.join(", ")),
         hypotheses: None,
         alternative: Alternative::TwoSided,
         header: Vec::new(),
@@ -656,7 +656,7 @@ fn compare_likelihood(ctx: &CallContext<'_>, a: &Rc<Fit>, b: &Rc<Fit>) -> Result
         follow_up: None,
         terms: Vec::new(),
         method: "compare".to_string(),
-        title: format!("compare · {} against {}", fit_name(a), fit_name(b)),
+        title: format!("compare: {} against {}", fit_name(a), fit_name(b)),
         hypotheses: None,
         alternative: Alternative::TwoSided,
         header: Vec::new(),
@@ -765,7 +765,7 @@ pub fn compare(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         follow_up: None,
         terms: Vec::new(),
         method: "compare".to_string(),
-        title: format!("compare · {} against {}", fit_name(&a), fit_name(&b)),
+        title: format!("compare: {} against {}", fit_name(&a), fit_name(&b)),
         hypotheses: None,
         alternative: Alternative::TwoSided,
         header: Vec::new(),
@@ -1054,7 +1054,7 @@ pub fn derive(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     }
     Ok(Value::Table(Table {
         behind: None,
-        title: format!("derive · {}", fit_name(&fit)),
+        title: format!("derive: {}", fit_name(&fit)),
         before: Vec::new(),
         columns: vec![
             ("term".to_string(), Align::Left),

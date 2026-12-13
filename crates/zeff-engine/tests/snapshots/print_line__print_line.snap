@@ -3,7 +3,7 @@ source: crates/zeff-engine/tests/print_line.rs
 expression: all
 ---
 Rows: 1518
-frame · 3 rows × 11 variables · panel worker × year
+frame: 3 rows × 11 variables, panel worker × year
 
       worker   year    wage   educ   exper   age   hours   union   female   industry      firm
   1        1   2019   26.39     17      13    36    32.3   no      male     Retail          99

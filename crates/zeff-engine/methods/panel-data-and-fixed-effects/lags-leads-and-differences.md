@@ -18,7 +18,7 @@ takes the new variable by its name, since a term of a formula computes no lag.
 ## Example
 > let w = dataset(wages).where(worker <= 2).select([worker, year, wage])
 > w.add(before = lag(wage), after = lead(wage), change = diff(wage)).head(5)
-frame · 5 rows × 6 variables · panel worker × year
+frame: 5 rows × 6 variables, panel worker × year
 
       worker   year    wage   before   after   change
   1        1   2015   18.08       NA   17.28       NA

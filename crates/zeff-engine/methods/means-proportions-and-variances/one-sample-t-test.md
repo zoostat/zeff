@@ -18,7 +18,7 @@ a sample that is roughly normal or large; `alternative:` makes it one-sided.
 ## Example
 > let staff = dataset(staff)
 > staff.t_test(productivity, mu: 50)
-t_test · one-sample · productivity
+t_test: one-sample, productivity
   H0: the population mean of productivity equals 50            μ = 50
   H1: the population mean of productivity differs from 50      μ ≠ 50
 

@@ -27,8 +27,8 @@ failure kept as a value rather than a flag.
 - expr: Any expression, evaluated once: a model fit, a chain, a function call.
 
 ## Value
-The value of `expr`, with its type, or a `Failed` value, which prints as `failed · Z0801 at line
-3: ...`.
+The value of `expr`, with its type, or a `Failed` value, which prints as `failed: Z0801 at line
+3, ...`.
 
 ## A common mistake
 Using the result as if the expression had succeeded. A failed value is refused wherever a value is needed, and the error names the failure it holds:
@@ -65,7 +65,7 @@ note: no row kept: the result is empty (line 2)
 
 // The third is a failed value, with the error it would have stopped the script with.
 > fits[3]
-failed · Z0801 at line 3: no row remains to fit the model: the frame has no rows
+failed: Z0801 at line 3, no row remains to fit the model: the frame has no rows
 
 // The test for one.
 > fits[3].is(Failed)

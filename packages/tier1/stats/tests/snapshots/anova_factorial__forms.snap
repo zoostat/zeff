@@ -2,7 +2,7 @@
 source: packages/tier1/stats/tests/anova_factorial.rs
 expression: "format!(\"{stdout}---\\n{stderr}\")"
 ---
-anova · factorial, type 2 · y ~ a * b
+anova: factorial, type 2, y ~ a * b
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
   source     df       SS      MS      F   p value   partial eta squared
@@ -16,7 +16,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
 
 type 2 sums of squares: each term adjusted for every other term that does not contain it
 partial eta squared = SS / (SS + SS residual); N = 12
-anova · factorial, type 1 · y ~ a * b + x
+anova: factorial, type 1, y ~ a * b + x
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
   source     df       SS      MS      F   p value   partial eta squared
@@ -31,7 +31,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
 
 type 1 sums of squares: each term adjusted for the terms above it, so the order of the terms matters
 partial eta squared = SS / (SS + SS residual); N = 12
-anova · factorial, type 1 · y ~ x + a * b
+anova: factorial, type 1, y ~ x + a * b
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
   source     df       SS      MS      F   p value   partial eta squared
@@ -46,7 +46,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
 
 type 1 sums of squares: each term adjusted for the terms above it, so the order of the terms matters
 partial eta squared = SS / (SS + SS residual); N = 12
-anova · factorial, type 3 · y ~ a * b + x
+anova: factorial, type 3, y ~ a * b + x
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
   source     df       SS      MS      F   p value   partial eta squared
@@ -61,7 +61,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
 
 type 3 sums of squares: each term adjusted for every other term, the categories coded by deviations from the mean
 partial eta squared = SS / (SS + SS residual); N = 12
-anova · factorial, type 2 · y ~ a + category(s)
+anova: factorial, type 2, y ~ a + category(s)
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
   source     df       SS      MS      F   p value   partial eta squared
@@ -74,7 +74,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
 
 type 2 sums of squares: each term adjusted for every other term that does not contain it
 partial eta squared = SS / (SS + SS residual); N = 12
-anova · factorial, type 2 · y ~ a + x
+anova: factorial, type 2, y ~ a + x
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
   source     df       SS      MS      F   p value   partial eta squared
@@ -87,7 +87,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
 
 type 2 sums of squares: each term adjusted for every other term that does not contain it
 partial eta squared = SS / (SS + SS residual); N = 15, frequency weights w
-anova · factorial, type 2 · y ~ a + x
+anova: factorial, type 2, y ~ a + x
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
   source     df       SS      MS      F   p value   partial eta squared
@@ -100,7 +100,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
 
 type 2 sums of squares: each term adjusted for every other term that does not contain it
 partial eta squared = SS / (SS + SS residual); N = 11, analytic weights w
-anova · factorial, type 2 · y ~ a * b
+anova: factorial, type 2, y ~ a * b
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
   source     df       SS      MS      F   p value   partial eta squared
@@ -114,7 +114,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
 
 type 2 sums of squares: each term adjusted for every other term that does not contain it
 partial eta squared = SS / (SS + SS residual); N = 10
-anova · factorial, type 2 · y ~ x + x2
+anova: factorial, type 2, y ~ x + x2
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
   source     df       SS      MS      F   p value   partial eta squared
@@ -127,7 +127,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
 
 type 2 sums of squares: each term adjusted for every other term that does not contain it
 partial eta squared = SS / (SS + SS residual); N = 12
-anova · factorial, type 2 · y ~ x
+anova: factorial, type 2, y ~ x
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
   source     df       SS      MS      F   p value   partial eta squared
@@ -139,7 +139,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
 
 type 2 sums of squares: each term adjusted for every other term that does not contain it
 partial eta squared = SS / (SS + SS residual); N = 12
-anova · factorial, type 2 · lwage ~ industry * category(female) + educ
+anova: factorial, type 2, lwage ~ industry * category(female) + educ
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
   source                df         SS        MS         F   p value   partial eta squared
@@ -154,7 +154,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
 
 type 2 sums of squares: each term adjusted for every other term that does not contain it
 partial eta squared = SS / (SS + SS residual); N = 18,201
-anova · factorial, type 3 · lwage ~ industry * category(female) + educ
+anova: factorial, type 3, lwage ~ industry * category(female) + educ
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
   source                df         SS        MS         F   p value   partial eta squared
@@ -169,7 +169,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
 
 type 3 sums of squares: each term adjusted for every other term, the categories coded by deviations from the mean
 partial eta squared = SS / (SS + SS residual); N = 18,201
-anova · factorial, type 1 · lwage ~ industry + category(union) + educ * exper
+anova: factorial, type 1, lwage ~ industry + category(union) + educ * exper
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
   source        df        SS       MS        F   p value   partial eta squared
@@ -191,7 +191,7 @@ partial eta squared = SS / (SS + SS residual); N = 530
 0.651082
 12
 NA
-frame · 8 rows × 9 variables
+frame: 8 rows × 9 variables
 
       term                        estimate   std_error   statistic   df   df2    p_value   ci_lower   ci_upper
   1   a                                 NA          NA     0.28427    2     5   0.763962         NA         NA
@@ -203,7 +203,7 @@ frame · 8 rows × 9 variables
   7   partial eta squared (x)     0.044767          NA          NA   NA    NA         NA         NA         NA
   8   partial eta squared (a:b)   0.287654          NA          NA   NA    NA         NA         NA         NA
 NA
-anova · factorial, type 2 · y ~ a * b + x
+anova: factorial, type 2, y ~ a * b + x
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
   source     df       SS      MS      F   p value   partial eta squared
@@ -218,7 +218,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
 
 type 2 sums of squares: each term adjusted for every other term that does not contain it
 partial eta squared = SS / (SS + SS residual); N = 12
-anova · factorial, type 2 · y ~ a * b
+anova: factorial, type 2, y ~ a * b
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
   source     df       SS      MS      F   p value   partial omega squared
@@ -232,7 +232,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
 
 type 2 sums of squares: each term adjusted for every other term that does not contain it
 partial omega squared = (SS − df × MS residual) / (SS + (N − df) × MS residual); N = 12
-anova · factorial, type 2 · y ~ a * b
+anova: factorial, type 2, y ~ a * b
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
   source     df       SS      MS      F   p value   partial omega squared from F
@@ -246,7 +246,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
 
 type 2 sums of squares: each term adjusted for every other term that does not contain it
 partial omega squared from F = (F − 1) / (F + (df residual + 1) / df); N = 12
-anova · factorial, type 3 · y ~ a * b + x
+anova: factorial, type 3, y ~ a * b + x
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
   source     df       SS      MS      F   p value   partial epsilon squared
@@ -261,7 +261,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
 
 type 3 sums of squares: each term adjusted for every other term, the categories coded by deviations from the mean
 partial epsilon squared = (SS − df × MS residual) / (SS + SS residual); N = 12
-anova · factorial, type 2 · y ~ a + x
+anova: factorial, type 2, y ~ a + x
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
   source     df       SS      MS      F   p value   partial omega squared
@@ -274,7 +274,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
 
 type 2 sums of squares: each term adjusted for every other term that does not contain it
 partial omega squared = (SS − df × MS residual) / (SS + (N − df) × MS residual); N = 15, frequency weights w
-anova · factorial, type 2 · y ~ b
+anova: factorial, type 2, y ~ b
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
   source     df       SS      MS      F   p value   partial epsilon squared
@@ -286,7 +286,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
 
 type 2 sums of squares: each term adjusted for every other term that does not contain it
 partial epsilon squared = (SS − df × MS residual) / (SS + SS residual); N = 12
-anova · factorial, type 2 · lwage ~ industry * category(female) + educ
+anova: factorial, type 2, lwage ~ industry * category(female) + educ
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
   source                df         SS        MS         F   p value   partial omega squared
@@ -301,7 +301,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
 
 type 2 sums of squares: each term adjusted for every other term that does not contain it
 partial omega squared = (SS − df × MS residual) / (SS + (N − df) × MS residual); N = 18,201
-anova · factorial, type 3 · lwage ~ industry * category(female) + educ
+anova: factorial, type 3, lwage ~ industry * category(female) + educ
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
   source                df         SS        MS         F   p value   partial epsilon squared
@@ -316,7 +316,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
 
 type 3 sums of squares: each term adjusted for every other term, the categories coded by deviations from the mean
 partial epsilon squared = (SS − df × MS residual) / (SS + SS residual); N = 18,201
-frame · 8 rows × 9 variables
+frame: 8 rows × 9 variables
 
       term                              estimate   std_error   statistic   df   df2    p_value   ci_lower   ci_upper
   1   a                                       NA          NA     0.28427    2     5   0.763962         NA         NA
@@ -327,7 +327,7 @@ frame · 8 rows × 9 variables
   6   partial epsilon squared (b)      0.0314667          NA          NA   NA    NA         NA         NA         NA
   7   partial epsilon squared (x)       -0.14628          NA          NA   NA    NA         NA         NA         NA
   8   partial epsilon squared (a:b)   0.00271611          NA          NA   NA    NA         NA         NA         NA
-anova · factorial, type 2 · y ~ a * b + x
+anova: factorial, type 2, y ~ a * b + x
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
   source     df       SS      MS      F   p value   partial epsilon squared

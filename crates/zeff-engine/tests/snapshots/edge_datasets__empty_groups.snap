@@ -5,7 +5,7 @@ expression: text
 ==== mean · a group with no value and a group of one
 g.mean(y, by: place)
 ---- exit 0
-mean · y by place
+mean: y by place
 
   place    mean
   a       4.489
@@ -19,7 +19,7 @@ warning[W0201]: 11 rows with NA in y were skipped (line 3)
 ==== mean · a group whose name is missing
 g.mean(y, by: ward)
 ---- exit 0
-mean · y by ward
+mean: y by ward
 
   ward     mean
   north   4.200
@@ -32,7 +32,7 @@ warning[W0201]: 11 rows with NA in y were skipped (line 3)
 ==== mean · levels with no row at all
 k.mean(y, by: place)
 ---- exit 0
-mean · y by place
+mean: y by place
 
   place    mean
   a       4.489
@@ -51,7 +51,7 @@ warning[W0201]: all 6 rows have NA in y: the result is NA (line 3)
 ==== mean · a frame with no row, by groups
 g.where(id > 99).mean(y, by: place)
 ---- exit 0
-mean · y by place
+mean: y by place
 
   place   mean
 ---- said
@@ -62,7 +62,7 @@ warning[W0201]: y has no values: the result is NA (line 3)
 ==== sd · a group with no value and a group of one
 g.sd(y, by: place)
 ---- exit 0
-sd · y by place
+sd: y by place
 
   place      sd
   a       1.487
@@ -77,7 +77,7 @@ warning[W0205]: sd needs at least two values, but y has one: the result is NA (l
 ==== variance · a group with no value and a group of one
 g.variance(y, by: place)
 ---- exit 0
-variance · y by place
+variance: y by place
 
   place   variance
   a          2.211
@@ -92,7 +92,7 @@ warning[W0205]: variance needs at least two values, but y has one: the result is
 ==== median · a group with no value
 g.median(y, by: place)
 ---- exit 0
-median · y by place
+median: y by place
 
   place   median
   a        4.400
@@ -106,7 +106,7 @@ warning[W0201]: 11 rows with NA in y were skipped (line 3)
 ==== quantile of a frame · a group with no value
 g.quantile(y, 0.5, by: place)
 ---- exit 0
-quantile · y by place
+quantile: y by place
 
   place   quantile
   a          4.400
@@ -120,7 +120,7 @@ warning[W0201]: 11 rows with NA in y were skipped (line 3)
 ==== min of a frame · a group with no value
 g.min(y, by: place)
 ---- exit 0
-min · y by place
+min: y by place
 
   place     min
   a       2.200
@@ -134,7 +134,7 @@ warning[W0201]: 11 rows with NA in y were skipped (line 3)
 ==== max of a frame · a group with no value
 g.max(y, by: place)
 ---- exit 0
-max · y by place
+max: y by place
 
   place     max
   a       6.400
@@ -148,7 +148,7 @@ warning[W0201]: 11 rows with NA in y were skipped (line 3)
 ==== sum · a group with no value
 g.sum(y, by: place)
 ---- exit 0
-sum · y by place
+sum: y by place
 
   place      sum
   a       40.400
@@ -162,7 +162,7 @@ warning[W0201]: 11 rows with NA in y were skipped (line 3)
 ==== summary of a frame · a group with no value
 g.summary(y, by: place)
 ---- exit 0
-summary · by place
+summary: by place
 
   place   variable   N   missing    mean      sd     min     max
   a       y          9         0   4.489   1.487   2.200   6.400
@@ -177,7 +177,7 @@ warning[W0205]: sd needs at least two values, but y has one: its sd is NA (line 
 ==== describe · a group with no value
 g.describe(by: place)
 ---- exit 0
-g · 30 rows × 9 variables · by place
+g: 30 rows × 9 variables, by place
 
   place   variable   type       non-missing   missing   example
   a       id         Int                  9         0   4
@@ -222,7 +222,7 @@ note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; 
 ==== aggregate · a group with no value
 g.aggregate(m = mean(y), s = sd(y), n = n(), by: place)
 ---- exit 0
-frame · 4 rows × 4 variables
+frame: 4 rows × 4 variables
 
       place         m         s   n
   1   a       4.48889   1.48698   9
@@ -237,7 +237,7 @@ warning[W0205]: sd needs at least two values, but y has one: the result is NA (l
 ==== aggregate · levels with no row at all
 k.aggregate(m = mean(y), n = n(), by: place)
 ---- exit 0
-frame · 2 rows × 3 variables
+frame: 2 rows × 3 variables
 
       place         m   n
   1   a       4.48889   9
@@ -248,7 +248,7 @@ note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; 
 ==== tabulate · levels with no row at all
 k.tabulate(place)
 ---- exit 0
-tabulate · k · place
+tabulate: k, place
 
   place    N       %
   a        9    50.0
@@ -261,7 +261,7 @@ note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; 
 ==== tabulate · a group whose name is missing
 g.tabulate(ward)
 ---- exit 0
-tabulate · g · ward
+tabulate: g, ward
 
   ward     N       %
   north   12    40.0
@@ -275,7 +275,7 @@ note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; 
 ==== t_test · a group whose name is missing beside two others
 g.t_test(y, group: ward)
 ---- exit 0
-t_test · Welch two-sample · y by ward
+t_test: Welch two-sample, y by ward
   H0: the population means of y are equal in north and south        μ(north) − μ(south) = 0
   H1: the population means of y differ between north and south      μ(north) − μ(south) ≠ 0
 
@@ -308,7 +308,7 @@ error[Z0401]: `t_test` needs at least two values of y in c, but there is one
 ==== t_test · two levels with no row
 k.t_test(y, group: place)
 ---- exit 0
-t_test · Welch two-sample · y by place
+t_test: Welch two-sample, y by place
   H0: the population means of y are equal in a and b        μ(a) − μ(b) = 0
   H1: the population means of y differ between a and b      μ(a) − μ(b) ≠ 0
 
@@ -340,7 +340,7 @@ error[Z0412]: `group:` of `t_test` has no value, but a two-group test compares t
 ==== wilcoxon_test · two levels with no row
 k.wilcoxon_test(y, group: place)
 ---- exit 0
-wilcoxon_test · rank sum · y by place
+wilcoxon_test: rank sum, y by place
   H0: the distribution of y is the same in a and b
   H1: values of y in a tend to be larger or smaller than in b
 
@@ -358,7 +358,7 @@ note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; 
 ==== variance_test · a group with no value and a group of one
 g.variance_test(y, group: place)
 ---- exit 0
-variance_test · y by place
+variance_test: y by place
   H0: the variance of y is the same in every group of place
   H1: the variance of y in at least one group of place differs from that in another
 
@@ -377,7 +377,7 @@ note: 11 rows with NA in y dropped (line 3)
 ==== proportion_test · two levels with no row
 k.proportion_test(passed, group: place)
 ---- exit 0
-proportion_test · two-sample · passed by place
+proportion_test: two-sample, passed by place
   H0: the population proportions of passed are equal in a and b        π(a) − π(b) = 0
   H1: the population proportions of passed differ between a and b      π(a) − π(b) ≠ 0
 
@@ -408,7 +408,7 @@ error[Z0401]: Welch's `anova` needs at least two values of `y` in every group, b
 ==== anova · the variances pooled, a group with no value
 g.anova(y, group: place, equal_var: true)
 ---- exit 0
-anova · classical one-way · y by place
+anova: classical one-way, y by place
   H0: the population means of y are equal in all 3 groups of place          μ₁ = μ₂ = μ₃
   H1: at least one group of place has a different population mean of y      not all equal
 
@@ -434,7 +434,7 @@ note: 11 rows with NA in y dropped (line 3)
 ==== anova · two levels with no row
 k.anova(y, group: place)
 ---- exit 0
-anova · Welch one-way · y by place
+anova: Welch one-way, y by place
   H0: the population means of y are equal in all 2 groups of place          μ₁ = μ₂
   H1: at least one group of place has a different population mean of y      not all equal
 
@@ -452,7 +452,7 @@ note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; 
 ==== kruskal_test · a group with no value and a group of one
 g.kruskal_test(y, group: place)
 ---- exit 0
-kruskal_test · y by place
+kruskal_test: y by place
   H0: the distribution of y is the same in every group of place
   H1: values of y in at least one group of place tend to be larger or smaller than in another
 
@@ -471,7 +471,7 @@ note: 11 rows with NA in y dropped (line 3)
 ==== chi2_test · a level with no row in a table
 k.chi2_test(passed, place)
 ---- exit 0
-chi2_test · independence · passed × place
+chi2_test: independence, passed × place
   H0: passed and place are independent in the population
   H1: passed and place are associated in the population
 
@@ -491,7 +491,7 @@ warning[W0211]: 2 of 4 expected counts are below 5, so the chi-squared approxima
 ==== fisher_test · a level with no row in a table
 k.fisher_test(passed, place)
 ---- exit 0
-fisher_test · exact · passed × place
+fisher_test: exact, passed × place
   H0: passed and place are independent in the population      OR = 1
   H1: passed and place are associated in the population       OR ≠ 1
 
@@ -511,7 +511,7 @@ note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; 
 ==== reg · a level with no value among the regressors
 g.reg(y ~ x + place)
 ---- exit 0
-reg · y ~ x + place
+reg: y ~ x + place
 N = 19 (11 rows dropped for NA in model variables)
 standard errors: classical
 
@@ -522,7 +522,7 @@ standard errors: classical
   place=c         -1.3185      1.3694     -0.96     0.351   [-4.2373, 1.6003]
   place=d       (omitted)
 
-R² 0.313 · adjusted R² 0.176
+R² 0.313, adjusted R² 0.176
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
 note: `place=d` has no observations among the rows used and was dropped (line 3)
@@ -532,7 +532,7 @@ warning[W1006]: 1 observation drives a coefficient: removing it moves an estimat
 ==== reg · two levels with no row among the regressors
 k.reg(y ~ x + place)
 ---- exit 0
-reg · y ~ x + place
+reg: y ~ x + place
 N = 18
 standard errors: classical
 
@@ -543,7 +543,7 @@ standard errors: classical
   place=c       (omitted)
   place=d       (omitted)
 
-R² 0.262 · adjusted R² 0.164
+R² 0.262, adjusted R² 0.164
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
 note: `place=c`, `place=d` have no observations among the rows used and were dropped (line 3)
@@ -551,7 +551,7 @@ note: `place=c`, `place=d` have no observations among the rows used and were dro
 ==== reg · a fixed-effect group with no value and one of one
 g.reg(y ~ x, fe: site)
 ---- exit 0
-reg · y ~ x · fe: site
+reg: y ~ x, fe: site
 N = 18 (11 rows dropped for NA in model variables; 1 row dropped as a singleton)
 fixed effects: site (2)
 standard errors: classical
@@ -559,14 +559,14 @@ standard errors: classical
   term   estimate   std.error   t value   p value   95% CI
   x        0.1590      0.1090      1.46     0.165   [-0.0733, 0.3912]
 
-R² within 0.124 · R² overall 0.262
+R² within 0.124, R² overall 0.262
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
 
 ==== reg · two clusters
 k.reg(y ~ x, cluster: site)
 ---- exit 0
-reg · y ~ x
+reg: y ~ x
 N = 18
 standard errors: clustered by site (2 clusters, CR1)
 
@@ -574,7 +574,7 @@ standard errors: clustered by site (2 clusters, CR1)
   (intercept)     4.4820      0.9768      4.59     0.137   [-7.9301, 16.8940]
   x               0.0834      0.0506      1.65     0.347   [-0.5594, 0.7262]
 
-R² 0.032 · adjusted R² -0.028
+R² 0.032, adjusted R² -0.028
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
 warning[W1002]: few clusters: 2 clusters give clustered errors little to rest on (line 3)
@@ -610,7 +610,7 @@ error[Z0801]: no row remains to fit the model: the frame has no rows
 ==== glm · every level with rows
 g.glm(passed ~ x + place, family: binomial)
 ---- exit 0
-glm · passed ~ x + place · binomial, logit
+glm: passed ~ x + place, binomial, logit
 N = 30
 standard errors: classical
 
@@ -621,8 +621,8 @@ standard errors: classical
   place=c        -0.0962      1.0826     -0.09     0.929   [-2.2181, 2.0257]
   place=d        -0.0547      1.0939     -0.05     0.960   [-2.1987, 2.0894]
 
-log-likelihood -20.46 · AIC 50.92 · McFadden R² 0.013
-deviance 40.92 on 25 df · null deviance 41.46 on 29 df
+log-likelihood -20.46, AIC 50.92, McFadden R² 0.013
+deviance 40.92 on 25 df, null deviance 41.46 on 29 df
 converged in 5 iterations of Fisher scoring
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
@@ -630,7 +630,7 @@ note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; 
 ==== glm · two levels with no row among the regressors
 k.glm(passed ~ x + place, family: binomial)
 ---- exit 0
-glm · passed ~ x + place · binomial, logit
+glm: passed ~ x + place, binomial, logit
 N = 18
 standard errors: classical
 
@@ -641,8 +641,8 @@ standard errors: classical
   place=c       (omitted)
   place=d       (omitted)
 
-log-likelihood -12.31 · AIC 30.63 · McFadden R² 0.004
-deviance 24.63 on 15 df · null deviance 24.73 on 17 df
+log-likelihood -12.31, AIC 30.63, McFadden R² 0.004
+deviance 24.63 on 15 df, null deviance 24.73 on 17 df
 converged in 5 iterations of Fisher scoring
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
@@ -665,7 +665,7 @@ error[Z0801]: no row remains to fit the model: the frame has no rows
 ==== ivreg · two levels with no row among the regressors
 k.ivreg(y ~ x + place, instruments: x ~ id)
 ---- exit 0
-ivreg · y ~ x + place
+ivreg: y ~ x + place
 N = 18
 standard errors: classical
 
@@ -676,7 +676,8 @@ standard errors: classical
   place=c       (omitted)
   place=d       (omitted)
 
-instrumented: x · instruments: id
+instrumented: x
+instruments: id
 Cragg–Donald F 0.00
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
@@ -687,7 +688,7 @@ warning[W1007]: weak instruments: the Cragg–Donald F is 0.00, under 10 (line 3
 ==== boxplot of a frame · a group with no value
 g.boxplot(y, group: place)
 ---- exit 0
-plot · g · y against place
+plot: g, y against place
 
   axis   title   scale      limits         breaks
   x      place   category   0.4 to 4.6     a, b, c, d
@@ -702,7 +703,7 @@ note: 11 rows with NA in y dropped (line 3)
 ==== histogram of a frame · a group with no value
 g.histogram(y, by: place)
 ---- exit 0
-plot · g · y
+plot: g, y
 
   axis   title   scale    limits          breaks
   x      y       linear   1.97 to 7.03    2, 3, 4, 5, 6, 7
@@ -719,7 +720,7 @@ note: 11 rows with NA in y dropped (line 3)
 ==== bar · a group with no value
 g.bar(place, y)
 ---- exit 0
-plot · g · place
+plot: g, place
 
   axis   title   scale      limits          breaks
   x      place   category   0.4 to 4.6      a, b, c, d

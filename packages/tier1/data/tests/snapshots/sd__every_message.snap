@@ -69,7 +69,7 @@ error[Z0401]: `var` of `sd` must be a Var, but this is a Str
   = help: name a variable of the frame, without quotes
 
 ## two_variables (exit 0)
-sd · wage by hours
+sd: wage by hours
 
   hours   sd
   35      NA

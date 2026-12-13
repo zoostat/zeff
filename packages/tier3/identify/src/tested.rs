@@ -602,17 +602,17 @@ pub fn on_frame(
         // (until step 49 of release 0.10.0 it called every statement tested).
         title: if tested == found.list.len() {
             format!(
-                "implied_independencies · {} tested on {frame_name}",
+                "implied_independencies: {} tested on {frame_name}",
                 statements(found.list.len())
             )
         } else if tested == 0 {
             format!(
-                "implied_independencies · {}, none tested on {frame_name}",
+                "implied_independencies: {}, none tested on {frame_name}",
                 statements(found.list.len())
             )
         } else {
             format!(
-                "implied_independencies · {}, {} tested on {frame_name}",
+                "implied_independencies: {}, {} tested on {frame_name}",
                 statements(found.list.len()),
                 count(tested as u64)
             )

@@ -60,7 +60,7 @@ dist.chi2, dist.exponential, dist.beta, gamma
 // A shape of 2 and a rate of 3: the mean is shape / rate.
 > let g = dist.gamma(shape: 2, rate: 3)
 > g
-gamma distribution · shape: 2, rate: 3
+gamma distribution: shape = 2, rate = 3
 
 // The density, the probability below and the median.
 > g.pdf(0.5)

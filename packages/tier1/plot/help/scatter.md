@@ -117,7 +117,7 @@ plot, points, reg, line, facet, correlation
 // Wage against schooling in one year.
 > let w = dataset(wages).where(year == 2019)
 > w.scatter(educ, wage)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -129,7 +129,7 @@ note: 26 rows with NA in wage dropped (line 2)
 
 // With the least-squares line and its band.
 > w.scatter(educ, wage, fit: linear)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -145,7 +145,7 @@ note: 26 rows with NA in wage dropped (line 3)
 
 // Coloured by sex, and parted into panels by union membership.
 > w.scatter(educ, wage, fit: linear, color: female, by: union)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -166,7 +166,7 @@ note: 26 rows with NA in wage dropped (line 4)
 
 // An expression on an axis, and the default of `fit:` written out.
 > w.scatter(exper, log(wage), fit: none)
-plot · w · log(wage) against exper
+plot: w, log(wage) against exper
 
   axis   title                                                             scale    limits
   x      Potential labour-market experience: age less schooling less six   linear   0.35 to 36.65

@@ -69,7 +69,7 @@ gamma, log_gamma, choose, dist.beta
 
 // Row by row.
 > frame(a = [0.5, 1, 2, NA], b = [0.5, 1, 3, 2]).add(value = beta(a, b))
-frame · 4 rows × 3 variables
+frame: 4 rows × 3 variables
 
         a     b       value
   1   0.5   0.5     3.14159

@@ -57,7 +57,7 @@ abs, exp, log
 // Row by row on the shipped wages: the root of each year's hours.
 > let w = dataset(wages).where(worker == 19).select([worker, year, wage, hours, exper])
 > w.add(root = sqrt(hours))
-frame · 5 rows × 6 variables · panel worker × year
+frame: 5 rows × 6 variables, panel worker × year
 
       worker   year    wage   hours   exper      root
   1       19   2012   12.64    29.2       0    5.4037

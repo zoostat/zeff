@@ -52,7 +52,7 @@ lag, diff, panel
 // Next year's wage of the same worker; the last year of each worker has none.
 > let w = dataset(wages).where(worker <= 2).select([worker, year, wage])
 > w.add(next = lead(wage))
-frame · 11 rows × 4 variables · panel worker × year
+frame: 11 rows × 4 variables, panel worker × year
 
        worker   year    wage    next
    1        1   2015   18.08   17.28
@@ -69,7 +69,7 @@ frame · 11 rows × 4 variables · panel worker × year
 
 // Two periods ahead with `n:`, and whether the wage rises next year.
 > w.add(two = lead(wage, n: 2), rises = lead(wage) > wage).head(4)
-frame · 4 rows × 5 variables · panel worker × year
+frame: 4 rows × 5 variables, panel worker × year
 
       worker   year    wage     two   rises
   1        1   2015   18.08   20.93   false

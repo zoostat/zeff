@@ -153,7 +153,7 @@ reg, first_stage, ar_test, report, coef, ci, test, predict, design
 // The effect of a training course on productivity: the offer of the course was drawn by lot, so it is an instrument for taking it.
 > let staff = dataset(staff)
 > staff.ivreg(productivity ~ training, instruments: training ~ offer)
-ivreg · productivity ~ training
+ivreg: productivity ~ training
 N = 2,400
 standard errors: classical
 
@@ -161,12 +161,13 @@ standard errors: classical
   (intercept)    51.0507      0.2743    186.10    <0.001   [50.5127, 51.5886]
   training        4.3177      0.4975      8.68    <0.001   [3.3420, 5.2933]
 
-instrumented: training · instruments: offer
+instrumented: training
+instruments: offer
 Cragg–Donald F 740.58
 
 // Least squares on the same equation overstates the effect: the able take the course more often.
 > staff.reg(productivity ~ training)
-reg · productivity ~ training
+reg: productivity ~ training
 N = 2,400
 standard errors: classical
 
@@ -174,7 +175,7 @@ standard errors: classical
   (intercept)    50.4989      0.1693    298.32    <0.001   [50.1670, 50.8309]
   training        5.4323      0.2406     22.58    <0.001   [4.9605, 5.9041]
 
-R² 0.175 · adjusted R² 0.175
+R² 0.175, adjusted R² 0.175
 
 // The sites absorbed, a second instrument, robust errors, and the first stage printed above.
 > staff.ivreg(
@@ -184,7 +185,7 @@ R² 0.175 · adjusted R² 0.175
 >     se: robust,
 >     first: true,
 > )
-first stage · training ~ age + offer + distance · fe: site
+first stage: training ~ age + offer + distance, fe: site
 
   term       estimate   std.error   t value   p value   95% CI
   age         -0.0039      0.0008     -4.87    <0.001   [-0.0054, -0.0023]
@@ -193,7 +194,7 @@ first stage · training ~ age + offer + distance · fe: site
 
 F of the excluded instruments 396.58 on 2 and 2,385 degrees of freedom (robust)
 
-ivreg · productivity ~ age + training · fe: site
+ivreg: productivity ~ age + training, fe: site
 N = 2,400 (no singletons)
 fixed effects: site (12)
 standard errors: robust (HC1)
@@ -202,12 +203,13 @@ standard errors: robust (HC1)
   age         -0.0005      0.0095     -0.05     0.959   [-0.0190, 0.0181]
   training     4.5816      0.4231     10.83    <0.001   [3.7519, 5.4113]
 
-instrumented: training · instruments: offer, distance
-Kleibergen–Paap F 396.58 · effective F 383.11 (critical value 19.66)
+instrumented: training
+instruments: offer, distance
+Kleibergen–Paap F 396.58, effective F 383.11 (critical value 19.66)
 
 // Standard errors clustered by site; twelve clusters are few, and the warning says so.
 > staff.ivreg(productivity ~ age + training, instruments: training ~ offer, cluster: site)
-ivreg · productivity ~ age + training
+ivreg: productivity ~ age + training
 N = 2,400
 standard errors: clustered by site (12 clusters, CR1)
 
@@ -216,8 +218,9 @@ standard errors: clustered by site (12 clusters, CR1)
   age            -0.0007      0.0073     -0.10     0.925   [-0.0167, 0.0153]
   training        4.3185      0.4085     10.57    <0.001   [3.4193, 5.2177]
 
-instrumented: training · instruments: offer
-Kleibergen–Paap F 630.53 · effective F 630.53 (critical value 23.11)
+instrumented: training
+instruments: offer
+Kleibergen–Paap F 630.53, effective F 630.53 (critical value 23.11)
 warning[W1002]: few clusters: 12 clusters give clustered errors little to rest on (line 11)
   = help: the wild cluster bootstrap (`se: bootstrap`, release 1.1) is the usual remedy below 30 clusters
 
@@ -229,7 +232,7 @@ warning[W1002]: few clusters: 12 clusters give clustered errors little to rest o
 >     weight_type: analytic,
 >     level: 0.99,
 > )
-ivreg · productivity ~ training
+ivreg: productivity ~ training
 N = 2,400
 weights: tenure (analytic)
 standard errors: classical
@@ -238,12 +241,13 @@ standard errors: classical
   (intercept)    51.3391      0.3105    165.36    <0.001   [50.5387, 52.1394]
   training        4.3191      0.5076      8.51    <0.001   [3.0106, 5.6275]
 
-instrumented: training · instruments: offer
+instrumented: training
+instruments: offer
 Cragg–Donald F 731.67
 
 // A weak instrument: the distance alone moves the take-up little, and the warning follows.
 > staff.ivreg(productivity ~ training, instruments: training ~ distance, se: robust)
-ivreg · productivity ~ training
+ivreg: productivity ~ training
 N = 2,400
 standard errors: robust (HC1)
 
@@ -251,8 +255,9 @@ standard errors: robust (HC1)
   (intercept)    52.2978      1.7541     29.82    <0.001   [48.8582, 55.7375]
   training        1.7981      3.5424      0.51     0.612   [-5.1484, 8.7446]
 
-instrumented: training · instruments: distance
-Kleibergen–Paap F 12.05 · effective F 12.05 (critical value 23.11)
+instrumented: training
+instruments: distance
+Kleibergen–Paap F 12.05, effective F 12.05 (critical value 23.11)
 warning[W1007]: weak instruments: the effective F is 12.05, under its critical value of 23.11 (line 19)
   = help: with weak instruments the estimate leans towards the least-squares one and its confidence interval is too narrow; `ar_test()` gives a test and a confidence set that hold however weak the instruments are
 

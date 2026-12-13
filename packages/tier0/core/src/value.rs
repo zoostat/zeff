@@ -1346,7 +1346,7 @@ pub struct Statistic {
 pub struct TestResult {
     /// The method that made it: `test`, `compare`, `t_test`.
     pub method: String,
-    /// The title line, `test · m3 · educ == exper`.
+    /// The title line, `test: m3, educ == exper`.
     pub title: String,
     /// The hypotheses the test prints under its title (open decision #91), `None` for a result
     /// that prints none (`test` and `compare`, and a table of several p-values).
@@ -1739,10 +1739,11 @@ impl Failure {
         }
     }
 
-    /// The one-line form a failed value prints as: `failed · Z0801 at line 12: message`.
+    /// The one-line form a failed value prints as: `failed: Z0801 at line 12, message` (open
+    /// decision #386, point B: the code and the place are one fact and the message another).
     pub fn text(&self) -> String {
         format!(
-            "failed · {} at {}: {}",
+            "failed: {} at {}, {}",
             self.code,
             self.place(),
             self.message

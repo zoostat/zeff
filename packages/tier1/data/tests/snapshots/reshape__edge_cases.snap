@@ -3,122 +3,122 @@ source: packages/tier1/data/tests/reshape.rs
 assertion_line: 195
 expression: "format!(\"{stdout}---\\n{stderr}\")"
 ---
-frame · 4 rows × 4 variables
+frame: 4 rows × 4 variables
 
       firm   revenue   region   founded
   1      1      12.5   North    NA
   2      2         8   South    NA
   3      1        11   NA       1990-01-05
   4      3         7   NA       2001-11-30
-frame · 2 rows × 3 variables
+frame: 2 rows × 3 variables
 
       firm   revenue   region
   1      1      12.5   North
   2      2         8   South
-frame · 2 rows × 4 variables
+frame: 2 rows × 4 variables
 
       firm   revenue   region   founded
   1      1        11   NA       1990-01-05
   2      3         7   NA       2001-11-30
-frame · 4 rows × 2 variables
+frame: 4 rows × 2 variables
 
       g     v
   1   a     1
   2   b     2
   3   b   3.5
   4   c     4
-frame · 4 rows × 2 variables
+frame: 4 rows × 2 variables
 
   variable   type       non-missing   missing   example
   g          Category             4         0   a (3 levels)
   v          Float                4         0   1
-frame · 2 rows × 3 variables
+frame: 2 rows × 3 variables
 
   variable   type   non-missing   missing   example
   firm       Int              2         0   1
   v          Int              1         1   1
   w          Int              1         1   2
-frame · 3 rows × 3 variables · panel firm × year
+frame: 3 rows × 3 variables, panel firm × year
 
       firm   year   v
   1      1   2020   1
   2      2   2020   2
   3      3   2020   3
-frame · 3 rows × 3 variables
+frame: 3 rows × 3 variables
 
       firm   year   v
   1      1   2020   1
   2      2   2020   2
   3      3   2020   3
-frame · 4 rows × 4 variables
+frame: 4 rows × 4 variables
 
       firm   region   year   sales
   1      1   North    2010     120
   2      1   North    2011     130
   3      2   South    2010      80
   4      2   South    2011      NA
-frame · 4 rows × 4 variables
+frame: 4 rows × 4 variables
 
       firm   region   year   sales
   1      1   North    2010     120
   2      1   North    2011     130
   3      2   South    2010      80
   4      2   South    2011      NA
-frame · 4 rows × 4 variables
+frame: 4 rows × 4 variables
 
       firm   region   year   sales
   1      1   North    2010     120
   2      1   North    2011     130
   3      2   South    2010      80
   4      2   South    2011      NA
-frame · 2 rows × 3 variables
+frame: 2 rows × 3 variables
 
       firm   year   sales
   1      1   2010     120
   2      2   2010      80
-frame · 4 rows × 3 variables
+frame: 4 rows × 3 variables
 
       firm   day            v
   1      1   2010-01-31   1.5
   2      1   2010-02-28     3
   3      2   2010-01-31     2
   4      2   2010-02-28     4
-frame · 4 rows × 3 variables
+frame: 4 rows × 3 variables
 
       firm   which     x
   1      1   a         1
   2      1   b       3.5
   3      2   a         2
   4      2   b        NA
-frame · 3 rows × 3 variables
+frame: 3 rows × 3 variables
 
       firm   sales_2010   sales_2011
   1      1          120          130
   2      2           80           NA
   3      3           NA           95
-frame · 3 rows × 4 variables
+frame: 3 rows × 4 variables
 
       firm   region   sales_2010   sales_2011
   1      1   N               120          130
   2      2   S                80           NA
   3      3   E                NA           95
-frame · 3 rows × 3 variables
+frame: 3 rows × 3 variables
 
       firm   region_2010   region_2011
   1      1   N             N
   2      2   S             S
   3      3   NA            E
-frame · 2 rows × 3 variables
+frame: 2 rows × 3 variables
 
       firm   v_North East   v_South
   1      1              1        NA
   2      2             NA         2
-frame · 2 rows × 3 variables
+frame: 2 rows × 3 variables
 
       firm   v_2010   v_NA
   1      1        1     NA
   2      2       NA      2
-wide · 2 rows × 9 variables
+wide: 2 rows × 9 variables
 
       worker   wage_2014   wage_2015   wage_2016   wage_2017   wage_2018   wage_2019   wage_2020   wage_2021
   1        1          NA       18.08       17.28       20.93       15.68       26.39       33.07       26.65

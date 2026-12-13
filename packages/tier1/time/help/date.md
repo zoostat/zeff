@@ -102,7 +102,7 @@ warning[W0203]: text that is not a date in ISO 8601 became NA (line 5)
 // Row by row on a column: one warning counts the rows that could not be read.
 > let sales = frame(sold = ["2026-01-05", "5/2/2026", "2026-03-01"])
 > sales.add(d = date(sold))
-frame · 3 rows × 2 variables
+frame: 3 rows × 2 variables
 
       sold         d
   1   2026-01-05   2026-01-05
@@ -130,7 +130,7 @@ warning[W0203]: a year, a month and a day that name no date became NA (line 10)
 >     .head(3)
 >     .select([worker, year, wage])
 >     .add(period = date(year, 1))
-frame · 3 rows × 4 variables · panel worker × year
+frame: 3 rows × 4 variables, panel worker × year
 
       worker   year    wage   period
   1        1   2015   18.08   2015-01-01
@@ -140,7 +140,7 @@ frame · 3 rows × 4 variables · panel worker × year
 // A year and a quarter, as numbers, to the first day of the quarter.
 > let quarters = frame(year = [2025, 2025, 2026], qtr = [3, 4, 1], sales = [10, 12, 9])
 > quarters.add(period = date(year, qtr * 3 - 2))
-frame · 3 rows × 4 variables
+frame: 3 rows × 4 variables
 
       year   qtr   sales   period
   1   2025     3      10   2025-07-01

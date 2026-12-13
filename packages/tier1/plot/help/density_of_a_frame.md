@@ -104,7 +104,7 @@ plot, histogram, boxplot, facet, summary
 // The density of the hourly wages of one year.
 > let w = dataset(wages).where(year == 2019)
 > w.density(wage)
-plot · w · wage
+plot: w, wage
 
   axis   title         scale    limits                     breaks
   x      Hourly wage   linear   -8.33557 to 118.346        0, 20, 40, 60, 80, 100
@@ -116,7 +116,7 @@ note: 26 rows with NA in wage dropped (line 2)
 
 // An expression, with a line for each sex.
 > w.density(log(wage), color: female)
-plot · w · log(wage)
+plot: w, log(wage)
 
   axis   title       scale    limits                  breaks
   x      log(wage)   linear   1.17596 to 5.15032      2, 3, 4, 5
@@ -131,7 +131,7 @@ note: 26 rows with NA in log(wage) dropped (line 3)
 
 // A bandwidth in the units of the variable, and another kernel.
 > w.density(wage, bandwidth: 2, kernel: epanechnikov)
-plot · w · wage
+plot: w, wage
 
   axis   title         scale    limits                     breaks
   x      Hourly wage   linear   -6.1385 to 116.148         0, 20, 40, 60, 80, 100
@@ -143,7 +143,7 @@ note: 26 rows with NA in wage dropped (line 4)
 
 // Half the bandwidth of the rule of thumb, and a panel for each value of union membership.
 > w.density(wage, adjust: 0.5, by: union)
-plot · w · wage
+plot: w, wage
 
   axis   title         scale    limits                     breaks
   x      Hourly wage   linear   -4.37426 to 114.384        0, 20, 40, 60, 80, 100

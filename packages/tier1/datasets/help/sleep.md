@@ -28,14 +28,14 @@ dataset, datasets, wages
 ## Examples
 > let sleep = dataset(sleep)
 > sleep.head(3)
-frame · 3 rows × 3 variables
+frame: 3 rows × 3 variables
 
       extra   group                id
   1     0.7   dextro-hyoscyamine    1
   2    -1.6   dextro-hyoscyamine    2
   3    -0.2   dextro-hyoscyamine    3
 > sleep.mean(extra, by: group)
-mean · extra by group
+mean: extra by group
 
   group                 mean
   dextro-hyoscyamine   0.750

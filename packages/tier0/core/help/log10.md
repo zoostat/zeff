@@ -54,7 +54,7 @@ log, log2, exp
 // Row by row on the shipped wages: the order of magnitude of each wage.
 > let w = dataset(wages).where(worker == 19).select([worker, year, wage, hours, exper])
 > w.add(magnitude = log10(wage))
-frame · 5 rows × 6 variables · panel worker × year
+frame: 5 rows × 6 variables, panel worker × year
 
       worker   year    wage   hours   exper   magnitude
   1       19   2012   12.64    29.2       0     1.10175

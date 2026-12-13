@@ -2,7 +2,7 @@
 source: packages/tier1/data/tests/import.rs
 expression: stdout
 ---
-frame · 3 rows × 4 variables
+frame: 3 rows × 4 variables
 
       id   wage   hours   name
   1    1   23.4      40   Ann

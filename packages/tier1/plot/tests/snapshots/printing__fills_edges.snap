@@ -2,7 +2,7 @@
 source: packages/tier1/plot/tests/printing.rs
 expression: printed(&script)
 ---
-plot · d · v against t
+plot: d, v against t
 
   axis   title   scale    limits          breaks
   x      t       linear   0.75 to 6.25    1, 2, 3, 4, 5, 6
@@ -10,7 +10,7 @@ plot · d · v against t
 
   layer   mark   data   marks   settings
       1   area   d          6   alpha 0.6, 2 areas
-plot · d · v against t
+plot: d, v against t
 
   axis   title   scale    limits          breaks
   x      t       linear   0.75 to 6.25    1, 2, 3, 4, 5, 6
@@ -18,7 +18,7 @@ plot · d · v against t
 
   layer   mark   data   marks   settings
       1   area   d          5   alpha 0.6, group by g, 2 areas
-plot · d · v against t
+plot: d, v against t
 
   axis   title   scale    limits           breaks
   x      t       linear   0.75 to 6.25     1, 2, 3, 4, 5, 6
@@ -29,7 +29,7 @@ plot · d · v against t
 
   layer   mark     data   marks   settings
       1   ribbon   d          7   low lo, high hi, alpha 0.3, 3 bands
-plot · d · v against t
+plot: d, v against t
 
   axis   title   scale    limits         breaks
   x      t       linear   0.75 to 6.25   1, 2, 3, 4, 5, 6
@@ -38,7 +38,7 @@ plot · d · v against t
   layer   mark     data            marks   settings
       1   points   d                   6   size 4.5, alpha 1
       2   ribbon   its own frame       2   low a, high b, alpha 0.3, 1 band
-plot · d · v against t
+plot: d, v against t
 
   axis   title   scale    limits         breaks
   x      t       linear   0.75 to 6.25   1, 2, 3, 4, 5, 6
@@ -46,7 +46,7 @@ plot · d · v against t
 
   layer   mark   data            marks   settings
       1   area   its own frame       0   alpha 0.6, 0 areas
-plot · lo against t
+plot: lo against t
 
   axis   title   scale    limits       breaks
   x      t       linear   2.5 to 3.5   2.6, 2.8, 3, 3.2, 3.4
@@ -54,7 +54,7 @@ plot · lo against t
 
   layer   mark   data        marks   settings
       1   area   the frame       0   alpha 0.6, 0 areas
-plot · d · v against t
+plot: d, v against t
 
   axis   title   scale    limits           breaks
   x      t       linear   0.75 to 6.25     1, 2, 3, 4, 5, 6
@@ -62,7 +62,7 @@ plot · d · v against t
 
   layer   mark     data   marks   settings
       1   ribbon   d          7   low hi, high lo, alpha 1, 2 bands
-plot · d · v against t
+plot: d, v against t
 
   axis   title   scale    limits          breaks
   x      t       linear   0.75 to 6.25    1, 2, 3, 4, 5, 6
@@ -70,7 +70,7 @@ plot · d · v against t
 
   layer   mark   data   marks   settings
       1   area   d          6   alpha 0, 2 areas
-plot · d · lo against t
+plot: d, lo against t
 
   axis   title   scale    limits           breaks
   x      t       linear   1.5 to 12.5      2, 4, 6, 8, 10, 12
@@ -78,7 +78,7 @@ plot · d · lo against t
 
   layer   mark     data   marks   settings
       1   ribbon   d          7   x t * 2, low lo, high hi, alpha 0.3, group by g, 3 bands
-plot · d · lo against t
+plot: d, lo against t
 
   axis   title   scale    limits         breaks
   x      t       linear   0.75 to 6.25   1, 2, 3, 4, 5, 6

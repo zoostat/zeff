@@ -17,7 +17,7 @@ that its p-value is never too small; with small counts it is somewhat conservati
 ## Example
 > let staff = dataset(staff)
 > staff.where(site <= 3).fisher_test(training, offer)
-fisher_test · exact · training × offer
+fisher_test: exact, training × offer
   H0: training and offer are independent in the population      OR = 1
   H1: training and offer are associated in the population       OR ≠ 1
 

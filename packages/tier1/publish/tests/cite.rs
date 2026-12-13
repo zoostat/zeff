@@ -26,7 +26,7 @@ fn zeff_itself_at_the_version_of_the_engine() {
         "Patra, S. (2026), Zeff: a statistics language for empirical and causal research, version {VERSION}, https://github.com/zoostat/zeff."
     );
     assert!(
-        out.starts_with(&format!("references of Zeff · 1 work\n{line}\n")),
+        out.starts_with(&format!("references of Zeff: 1 work\n{line}\n")),
         "{out}"
     );
     assert!(
@@ -184,7 +184,7 @@ fn a_fit_cites_its_method_and_the_options_it_used() {
         "{FIT}w.reg(log(wage) ~ educ, se: robust).cite()\n"
     ));
     let out = outcome.output.stdout;
-    assert!(out.starts_with("references of the fit, by `reg` · 3 works\nDavidson, R. and MacKinnon, J. G. (2004), Econometric Theory and Methods, Oxford University Press, chapters 2 and 3.\nMacKinnon, J. G. and White, H. (1985), "), "{out}");
+    assert!(out.starts_with("references of the fit, by `reg`: 3 works\nDavidson, R. and MacKinnon, J. G. (2004), Econometric Theory and Methods, Oxford University Press, chapters 2 and 3.\nMacKinnon, J. G. and White, H. (1985), "), "{out}");
     record.agreed(
         "the heading and the first works of the text form, with the places the page gives",
         1,
@@ -343,7 +343,7 @@ fn the_boundaries_say_their_code_and_their_reason() {
     // A page that names no work is no error: an empty list, and a note that says where to look.
     let outcome = run("cite(n_rows)\n");
     assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
-    assert_eq!(outcome.output.stdout, "references of `n_rows` · 0 works\n");
+    assert_eq!(outcome.output.stdout, "references of `n_rows`: 0 works\n");
     assert!(
         outcome
             .output

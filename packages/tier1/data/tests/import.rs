@@ -593,7 +593,7 @@ fn quote_decimal_thousands_and_encoding_read_a_german_file() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "d · 2 rows × 4 variables\n\n      id   name      wage   hours\n  1    1   Jörg    1234.5      40\n  2    2   Aimée   987.25      35\n1110.88\n"
+        "d: 2 rows × 4 variables\n\n      id   name      wage   hours\n  1    1   Jörg    1234.5      40\n  2    2   Aimée   987.25      35\n1110.88\n"
     );
     assert_eq!(
         without_format_notes(&stderr),

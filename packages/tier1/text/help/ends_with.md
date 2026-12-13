@@ -44,7 +44,7 @@ false
 // Row by row.
 > let people = frame(name = ["  Ann Lee", "bob STONE ", NA], code = ["A-12", "b-7", "C-103"])
 > people.add(three = ends_with(code, "3"))
-frame · 3 rows × 3 variables
+frame: 3 rows × 3 variables
 
       name         code    three
   1     Ann Lee    A-12    false

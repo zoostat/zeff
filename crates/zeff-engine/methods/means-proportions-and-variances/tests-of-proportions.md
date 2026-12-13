@@ -19,7 +19,7 @@ interval does not; for a difference it is Newcombe's. `ci:` chooses another, and
 ## Example
 > let staff = dataset(staff)
 > staff.proportion_test(training, group: offer)
-proportion_test · two-sample · training by offer
+proportion_test: two-sample, training by offer
   H0: the population proportions of training are equal in no and yes        π(no) − π(yes) = 0
   H1: the population proportions of training differ between no and yes      π(no) − π(yes) ≠ 0
 

@@ -92,7 +92,7 @@ dist.mixture, dist.normal, dist.poisson
 // A standard normal kept between −1 and 2.
 > let tn = dist.truncated(dist.normal(), lower: -1, upper: 2)
 > tn
-normal distribution · mean: 0, sd: 1 · truncated to [-1, 2]
+normal distribution: mean = 0, sd = 1, truncated to [-1, 2]
 
 // Its probability below 0.5, and its upper end at probability one.
 > tn.cdf(0.5)
@@ -105,9 +105,9 @@ normal distribution · mean: 0, sd: 1 · truncated to [-1, 2]
 > tp
 > tp.pdf(1)
 > tp.draw(4, seed: 3)
-poisson distribution · lambda: 3 · truncated to [1, 6]
+poisson distribution: lambda = 3, truncated to [1, 6]
 0.162933
-Column<Int> · 4 values
+Column<Int>: 4 values
 4
 4
 2

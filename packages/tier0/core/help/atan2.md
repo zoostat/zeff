@@ -54,7 +54,7 @@ atan, sin, cos
 
 // Row by row, one point in each quadrant, in degrees.
 > frame(y = [1, 1, -1, -1], x = [1, -1, -1, 1]).add(angle = atan2(y, x) * 180 / PI)
-frame · 4 rows × 3 variables
+frame: 4 rows × 3 variables
 
        y    x   angle
   1    1    1      45

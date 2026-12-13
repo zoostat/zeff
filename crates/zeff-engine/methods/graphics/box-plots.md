@@ -18,7 +18,7 @@ groups have their room when the boxes lie along the page, with `coord(flip)`.
 ## Example
 > let w = dataset(wages).where(year == 2019)
 > w.boxplot(wage, group: industry)
-plot · w · wage against industry
+plot: w, wage against industry
 
   axis   title         scale      limits
   x      Industry      category   0.4 to 12.6

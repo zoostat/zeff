@@ -66,7 +66,7 @@ choose, gamma, log_gamma
 
 // Row by row; nothing to order is one order.
 > frame(n = [0, 1, 5, 10, NA]).add(orders = factorial(n))
-frame · 5 rows × 2 variables
+frame: 5 rows × 2 variables
 
        n    orders
   1    0         1

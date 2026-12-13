@@ -22,7 +22,7 @@
 /// >     .select([worker, year, educ])
 /// >     .add(educ_c = center(educ))
 /// > w.head(3)
-/// frame · 3 rows × 4 variables · panel worker × year
+/// frame: 3 rows × 4 variables, panel worker × year
 ///
 ///       worker   year   educ      educ_c
 ///   1        1   2019     17     3.49078
@@ -44,7 +44,7 @@
 /// >     .where(worker == 1)
 /// >     .select([worker, year, educ, educ_c])
 /// >     .head(2)
-/// frame · 2 rows × 4 variables · panel worker × year
+/// frame: 2 rows × 4 variables, panel worker × year
 ///
 ///       worker   year   educ    educ_c
 ///   1        1   2015     17   3.55071

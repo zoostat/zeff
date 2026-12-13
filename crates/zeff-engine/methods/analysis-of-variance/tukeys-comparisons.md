@@ -20,7 +20,7 @@ points at the Games–Howell comparisons.
 ## Example
 > let staff = dataset(staff)
 > staff.anova(productivity, group: region).posthoc()
-posthoc · Tukey HSD · productivity by region
+posthoc: Tukey HSD, productivity by region
 each row tests H0: the two population means are equal, against H1: they differ
 
   comparison      difference   std.error   t value   p value   95% CI

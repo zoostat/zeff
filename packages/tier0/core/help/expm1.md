@@ -53,7 +53,7 @@ exp, log1p
 // Row by row on the shipped wages: `log1p` undone, so `back` equals `exper`.
 > let w = dataset(wages).where(worker == 19).select([worker, year, wage, hours, exper])
 > w.add(lexper = log1p(exper), back = expm1(lexper))
-frame · 5 rows × 7 variables · panel worker × year
+frame: 5 rows × 7 variables, panel worker × year
 
       worker   year    wage   hours   exper     lexper   back
   1       19   2012   12.64    29.2       0          0      0

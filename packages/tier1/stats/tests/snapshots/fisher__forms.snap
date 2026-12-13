@@ -2,7 +2,7 @@
 source: packages/tier1/stats/tests/fisher.rs
 expression: "format!(\"{stdout}---\\n{stderr}\")"
 ---
-fisher_test · exact · union × female
+fisher_test: exact, union × female
   H0: union and female are independent in the population      OR = 1
   H1: union and female are associated in the population       OR ≠ 1
 
@@ -16,7 +16,7 @@ odds ratio (conditional MLE) = 1.045   95% CI [0.981, 1.112]
 p = 0.168
 decision at α = 0.05: fail to reject H0 (p = 0.168)
 exact p-value from the distribution of the first cell given the margins, 5,857 outcomes
-fisher_test · exact · union × female
+fisher_test: exact, union × female
   H0: union and female are independent in the population                                OR = 1
   H1: the odds of female = male are higher among union = no than among union = yes      OR > 1
 
@@ -30,7 +30,7 @@ odds ratio (conditional MLE) = 1.045   95% CI [0.991, Inf)
 p = 0.086
 decision at α = 0.05: fail to reject H0 (p = 0.086)
 exact p-value from the distribution of the first cell given the margins, 5,857 outcomes
-fisher_test · exact · a × b
+fisher_test: exact, a × b
   H0: a and b are independent in the population      OR = 1
   H1: a and b are associated in the population       OR ≠ 1
 
@@ -44,7 +44,7 @@ odds ratio (conditional MLE) = 6.408   95% CI [0.212, 626.244]
 p = 0.486
 decision at α = 0.05: fail to reject H0 (p = 0.486)
 exact p-value from the distribution of the first cell given the margins, 5 outcomes
-fisher_test · exact · a × b
+fisher_test: exact, a × b
   H0: a and b are independent in the population                     OR = 1
   H1: the odds of b = 1 are lower among a = x than among a = y      OR < 1
 
@@ -58,7 +58,7 @@ odds ratio (conditional MLE) = 6.408   95% CI [0.000, 306.237]
 p = 0.986
 decision at α = 0.05: fail to reject H0 (p = 0.986)
 exact p-value from the distribution of the first cell given the margins, 5 outcomes
-fisher_test · exact · a × b
+fisher_test: exact, a × b
   H0: a and b are independent in the population      OR = 1
   H1: a and b are associated in the population       OR ≠ 1
 
@@ -72,7 +72,7 @@ odds ratio (conditional MLE) = Inf   95% CI [0.573, Inf)
 p = 0.081
 decision at α = 0.05: fail to reject H0 (p = 0.081)
 exact p-value from the distribution of the first cell given the margins, 5 outcomes
-fisher_test · exact · a × b
+fisher_test: exact, a × b
   H0: a and b are independent in the population                      OR = 1
   H1: the odds of b = 1 are higher among a = x than among a = y      OR > 1
 
@@ -86,7 +86,7 @@ odds ratio (conditional MLE) = Inf   95% CI [0.819, Inf)
 p = 0.071
 decision at α = 0.05: fail to reject H0 (p = 0.071)
 exact p-value from the distribution of the first cell given the margins, 5 outcomes
-fisher_test · exact · r × c
+fisher_test: exact, r × c
   H0: r and c are independent in the population
   H1: r and c are associated in the population
 
@@ -100,7 +100,7 @@ fisher_test · exact · r × c
 p = 0.302
 decision at α = 0.05: fail to reject H0 (p = 0.302)
 exact p-value over the 25 tables with these margins
-fisher_test · exact · r × c
+fisher_test: exact, r × c
   H0: r and c are independent in the population      OR = 1
   H1: r and c are associated in the population       OR ≠ 1
 
@@ -115,7 +115,7 @@ p = 0.486
 decision at α = 0.05: fail to reject H0 (p = 0.486)
 exact p-value from the distribution of the first cell given the margins, 5 outcomes
 left out, having no rows: r = c
-fisher_test · exact · a × b
+fisher_test: exact, a × b
   H0: a and b are independent in the population      OR = 1
   H1: a and b are associated in the population       OR ≠ 1
 

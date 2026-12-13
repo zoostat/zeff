@@ -60,7 +60,7 @@ dist.gamma, dist.f, dist.normal
 // The chi-square distribution with five degrees of freedom.
 > let chi5 = dist.chi2(df: 5)
 > chi5
-chi2 distribution · df: 5
+chi2 distribution: df = 5
 
 // The critical value at five per cent.
 > chi5.quantile(0.95)

@@ -1197,7 +1197,7 @@ fn the_rows_whose_estimate_is_negative_are_named_in_one_note() {
         "d.anova(y ~ a * b, effect: omega).estimates().where(term == \"partial omega squared (a)\")",
     );
     assert_eq!(exit, 0, "{stderr}");
-    assert!(stdout.contains("frame · 1 row × 9 variables"), "{stdout}");
+    assert!(stdout.contains("frame: 1 row × 9 variables"), "{stdout}");
     assert!(stdout.contains("-0.121451"), "{stdout}");
 }
 

@@ -2,7 +2,7 @@
 source: packages/tier1/plot/tests/printing.rs
 expression: text
 ---
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -12,7 +12,7 @@ plot · w · wage against educ
   color       Sex     category   male, female   orange, sky blue
 
 no layer yet: a mark such as `.points()` adds one
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -23,7 +23,7 @@ plot · w · wage against educ
 
   layer   mark     data    marks   settings
       1   points   w      18,201   size 4.5, alpha 1
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -34,7 +34,7 @@ plot · w · wage against educ
 
   layer   mark     data    marks   settings
       1   points   w      18,201   size 4.5, alpha 1
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -52,7 +52,7 @@ no layer draws `fill`: `points` takes its colour from `color`
 
   layer   mark     data    marks   settings
       1   points   w      18,179   size 4.5, alpha 0.3
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -66,7 +66,7 @@ plot · w · wage against educ
 
   layer   mark     data    marks   settings
       1   points   w      18,201   size 4.5, alpha 1
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   10.6 to 19.4        12, 14, 16, 18
@@ -80,7 +80,7 @@ plot · w · wage against educ
 
   layer   mark     data   marks   settings
       1   points   top       26   size 4.5, alpha 1
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   10.6 to 19.4        12, 14, 16, 18
@@ -94,7 +94,7 @@ plot · w · wage against educ
 
   layer   mark     data   marks   settings
       1   points   top       26   size 4.5, alpha 1
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20

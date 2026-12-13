@@ -83,7 +83,7 @@ pdf, quantile, draw
 
 // Row by row on a column.
 > frame(z = [-1.96, 0, 1.96]).add(below = dist.normal().cdf(z))
-frame · 3 rows × 2 variables
+frame: 3 rows × 2 variables
 
           z       below
   1   -1.96   0.0249979

@@ -21,7 +21,7 @@ partial eta squared.
 ## Example
 > let staff = dataset(staff)
 > staff.anova(productivity ~ region * training)
-anova · factorial, type 2 · productivity ~ region * training
+anova: factorial, type 2, productivity ~ region * training
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
   source               df           SS          MS        F   p value   partial eta squared

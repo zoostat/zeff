@@ -20,7 +20,7 @@ instruments' strength.
 ## Example
 > let staff = dataset(staff)
 > staff.ivreg(productivity ~ age + training, instruments: training ~ offer + distance)
-ivreg · productivity ~ age + training
+ivreg: productivity ~ age + training
 N = 2,400
 standard errors: classical
 
@@ -29,7 +29,8 @@ standard errors: classical
   age            -0.0009      0.0110     -0.08     0.936   [-0.0224, 0.0206]
   training        4.2658      0.4904      8.70    <0.001   [3.3041, 5.2274]
 
-instrumented: training · instruments: offer, distance
+instrumented: training
+instruments: offer, distance
 Cragg–Donald F 387.89
 
 ## What it uses

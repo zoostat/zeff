@@ -20,7 +20,7 @@ have a value, unless `missing: listwise` keeps only the rows complete in all.
 ## Example
 > let staff = dataset(staff)
 > staff.correlation([age, tenure, productivity], method: spearman, p_values: true)
-correlation · staff · spearman
+correlation: staff, spearman
 N = 2,400
 
                     age   tenure   productivity

@@ -63,7 +63,7 @@ dist.normal, dist.exponential, log
 // The parameters are those of the logarithm.
 > let w = dist.lognormal(meanlog: 3, sdlog: 0.5)
 > w
-lognormal distribution · meanlog: 3, sdlog: 0.5
+lognormal distribution: meanlog = 3, sdlog = 0.5
 
 // The median is exp(meanlog).
 > w.quantile(0.5)
@@ -79,7 +79,7 @@ lognormal distribution · meanlog: 3, sdlog: 0.5
 
 // Five draws, all positive.
 > w.draw(5, seed: 3)
-Column<Float> · 5 values
+Column<Float>: 5 values
 31.5428
 24.5535
 14.745

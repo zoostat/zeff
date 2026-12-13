@@ -88,7 +88,7 @@ plot, bars, facet, histogram, tabulate, coord
 // The rows of each industry in one year.
 > let w = dataset(wages).where(year == 2019)
 > w.bar(industry)
-plot · w · industry
+plot: w, industry
 
   axis   title      scale      limits           breaks
   x      Industry   category   0.4 to 12.6      Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
@@ -99,7 +99,7 @@ plot · w · industry
 
 // Each bar parted by union membership.
 > w.bar(industry, color: union)
-plot · w · industry
+plot: w, industry
 
   axis   title      scale      limits           breaks
   x      Industry   category   0.4 to 12.6      Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
@@ -114,7 +114,7 @@ plot · w · industry
 
 // A panel for each sex.
 > w.bar(industry, by: female)
-plot · w · industry
+plot: w, industry
 
   axis   title      scale      limits          breaks
   x      Industry   category   0.4 to 12.6     Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more

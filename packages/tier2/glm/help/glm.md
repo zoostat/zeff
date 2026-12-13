@@ -169,7 +169,7 @@ reg, coef, ci, estimates, vcov, fit_measures, predict, residuals, test, compare,
 // A logistic regression of union membership on schooling, experience and sex.
 > let wages = dataset(wages)
 > wages.glm(union ~ educ + exper + female, family: binomial)
-glm · union ~ educ + exper + female · binomial, logit
+glm: union ~ educ + exper + female, binomial, logit
 N = 18,390 (22 rows dropped for NA in model variables)
 standard errors: classical
 
@@ -179,13 +179,13 @@ standard errors: classical
   exper           0.0277      0.0022     12.32    <0.001   [0.0233, 0.0321]
   female          0.0556      0.0318      1.75     0.081   [-0.0068, 0.1180]
 
-log-likelihood -11,415.06 · AIC 22,838.13 · McFadden R² 0.007
-deviance 22,830.13 on 18,386 df · null deviance 23,001.97 on 18,389 df
+log-likelihood -11,415.06, AIC 22,838.13, McFadden R² 0.007
+deviance 22,830.13 on 18,386 df, null deviance 23,001.97 on 18,389 df
 converged in 5 iterations of Fisher scoring
 
 // The probit link, with 99% intervals.
 > wages.glm(union ~ educ + exper + female, family: binomial, link: probit, level: 0.99)
-glm · union ~ educ + exper + female · binomial, probit
+glm: union ~ educ + exper + female, binomial, probit
 N = 18,390 (22 rows dropped for NA in model variables)
 standard errors: classical
 
@@ -195,13 +195,13 @@ standard errors: classical
   exper           0.0167      0.0014     12.29    <0.001   [0.0132, 0.0203]
   female          0.0342      0.0193      1.77     0.077   [-0.0156, 0.0840]
 
-log-likelihood -11,415.43 · AIC 22,838.86 · McFadden R² 0.007
-deviance 22,830.86 on 18,386 df · null deviance 23,001.97 on 18,389 df
+log-likelihood -11,415.43, AIC 22,838.86, McFadden R² 0.007
+deviance 22,830.86 on 18,386 df, null deviance 23,001.97 on 18,389 df
 converged in 8 iterations of Fisher scoring
 
 // Robust standard errors (HC1).
 > wages.glm(union ~ educ + exper + female, family: binomial, se: robust)
-glm · union ~ educ + exper + female · binomial, logit
+glm: union ~ educ + exper + female, binomial, logit
 N = 18,390 (22 rows dropped for NA in model variables)
 standard errors: robust (HC1)
 
@@ -211,13 +211,13 @@ standard errors: robust (HC1)
   exper           0.0277      0.0023     12.17    <0.001   [0.0232, 0.0322]
   female          0.0556      0.0318      1.75     0.081   [-0.0068, 0.1180]
 
-log-likelihood -11,415.06 · AIC 22,838.13 · McFadden R² 0.007
-deviance 22,830.13 on 18,386 df · null deviance 23,001.97 on 18,389 df
+log-likelihood -11,415.06, AIC 22,838.13, McFadden R² 0.007
+deviance 22,830.13 on 18,386 df, null deviance 23,001.97 on 18,389 df
 converged in 5 iterations of Fisher scoring
 
 // Errors clustered by worker: the same estimates, standard errors more than twice as large.
 > wages.glm(union ~ educ + exper + female, family: binomial, cluster: worker)
-glm · union ~ educ + exper + female · binomial, logit
+glm: union ~ educ + exper + female, binomial, logit
 N = 18,390 (22 rows dropped for NA in model variables)
 standard errors: clustered by worker (3,911 clusters, CR1)
 
@@ -227,14 +227,14 @@ standard errors: clustered by worker (3,911 clusters, CR1)
   exper           0.0277      0.0054      5.13    <0.001   [0.0171, 0.0383]
   female          0.0556      0.0796      0.70     0.485   [-0.1005, 0.2116]
 
-log-likelihood -11,415.06 · AIC 22,838.13 · McFadden R² 0.007
-deviance 22,830.13 on 18,386 df · null deviance 23,001.97 on 18,389 df
+log-likelihood -11,415.06, AIC 22,838.13, McFadden R² 0.007
+deviance 22,830.13 on 18,386 df, null deviance 23,001.97 on 18,389 df
 converged in 5 iterations of Fisher scoring
 note: 3 of the 3,911 clusters hold one observation (line 5)
 
 // Survey weights: the hours worked as sampling weights, with the robust errors they bring.
 > wages.glm(union ~ educ + exper + female, family: binomial, weights: hours)
-glm · union ~ educ + exper + female · binomial, logit
+glm: union ~ educ + exper + female, binomial, logit
 N = 18,355 (57 rows dropped for NA in model variables)
 weights: hours (sampling)
 standard errors: robust (HC1)
@@ -245,15 +245,15 @@ standard errors: robust (HC1)
   exper           0.0273      0.0023     11.73    <0.001   [0.0227, 0.0318]
   female          0.0597      0.0326      1.83     0.067   [-0.0041, 0.1235]
 
-log pseudo-likelihood -11,478.76 · AIC 22,965.51 · McFadden R² 0.007
-deviance 22,957.51 on 18,351 df · null deviance 23,126.63 on 18,354 df
+log pseudo-likelihood -11,478.76, AIC 22,965.51, McFadden R² 0.007
+deviance 22,957.51 on 18,351 df, null deviance 23,126.63 on 18,354 df
 converged in 6 iterations of Fisher scoring
 
 // Frequency weights: each woman's row counted twice.
 > wages
 >     .add(copies = 1 + female)
 >     .glm(union ~ educ + exper, family: binomial, weights: copies, weight_type: frequency)
-glm · union ~ educ + exper · binomial, logit
+glm: union ~ educ + exper, binomial, logit
 N = 27,303 (the sum of the frequency weights over 18,390 rows; 22 rows dropped for NA in model variables)
 weights: copies (frequency)
 standard errors: classical
@@ -263,6 +263,6 @@ standard errors: classical
   educ           -0.0072      0.0055     -1.30     0.192   [-0.0181, 0.0036]
   exper           0.0258      0.0018     14.04    <0.001   [0.0222, 0.0294]
 
-log-likelihood -16,989.73 · AIC 33,985.46 · McFadden R² 0.007
-deviance 33,979.46 on 27,300 df · null deviance 34,217.31 on 27,302 df
+log-likelihood -16,989.73, AIC 33,985.46, McFadden R² 0.007
+deviance 33,979.46 on 27,300 df, null deviance 34,217.31 on 27,302 df
 converged in 6 iterations of Fisher scoring

@@ -1,4 +1,4 @@
-plot · wages · wage against educ
+plot: wages, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -6,7 +6,7 @@ plot · wages · wage against educ
 
   layer   mark     data     marks   settings
       1   points   wages   18,201   size 4.5, alpha 0.2
-plot · w2010 · wage against exper
+plot: w2010, wage against exper
 
   axis   title                                                             scale    limits
   x      Potential labour-market experience: age less schooling less six   linear   -1.25 to 26.25
@@ -23,7 +23,7 @@ plot · w2010 · wage against exper
 
   layer   mark     data    marks   settings
       1   points   w2010     529   size by hours, shape by female, alpha 0.5
-plot · yearly · mean against year
+plot: yearly, mean against year
 
   axis   title              scale    limits               breaks
   x      Year               linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
@@ -40,7 +40,7 @@ plot · yearly · mean against year
 
 title: Mean hourly wage by year
 legend: under the panel
-plot · industry_means · mean against industry
+plot: industry_means, mean against industry
 
   axis   title              scale      limits
   x                         category   0.4 to 12.6
@@ -55,7 +55,7 @@ plot · industry_means · mean against industry
       2   errorbars   industry_means      12   low low, high high, interval given, width 0.3
 
 coordinates: flipped, `x` up the side and `y` along the foot
-plot · counts · workers against year
+plot: counts, workers against year
 
   axis   title           scale    limits               breaks
   x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
@@ -71,7 +71,7 @@ plot · counts · workers against year
       4   text    annotation       1   "two thousand" at 2019.8, 2080, size 8
 
 legend: above the panel
-plot · wage against exper
+plot: wage against exper
 
   axis   title                                                             scale    limits
   x      Potential labour-market experience: age less schooling less six   linear   -1.25 to 26.25

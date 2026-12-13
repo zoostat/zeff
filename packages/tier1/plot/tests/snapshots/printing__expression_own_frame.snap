@@ -2,7 +2,7 @@
 source: packages/tier1/plot/tests/printing.rs
 expression: "format!(\"{stdout}---\\n{stderr}\")"
 ---
-plot · d · log10(b) against a
+plot: d, log10(b) against a
 
   axis   title      scale    limits       breaks
   x      a          linear   2.5 to 3.5   2.6, 2.8, 3, 3.2, 3.4
@@ -10,7 +10,7 @@ plot · d · log10(b) against a
 
   layer   mark     data   marks   settings
       1   points   e          1   size 4.5, alpha 1
-plot · d · log10(b) against a
+plot: d, log10(b) against a
 
   axis   title      scale    limits          breaks
   x      a          linear   0.9 to 3.1      1, 1.5, 2, 2.5, 3

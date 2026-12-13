@@ -2,7 +2,7 @@
 source: packages/tier1/plot/tests/printing.rs
 expression: text
 ---
-plot · r · level against day
+plot: r, level against day
 
   axis   title   scale    limits                     breaks
   x      day     date     2024-01-07 to 2024-06-27   2024-02, 2024-03, 2024-04, 2024-05, 2024-06
@@ -11,7 +11,7 @@ plot · r · level against day
   layer   mark     data   marks   settings
       1   points   r          4   size 4.5, alpha 1
       2   vline    r          1   at 2024-03-10, width 0.5, style dashed
-plot · r · level against day
+plot: r, level against day
 
   axis   title   scale    limits                     breaks
   x      day     date     2024-01-07 to 2024-06-27   2024-02, 2024-03, 2024-04, 2024-05, 2024-06

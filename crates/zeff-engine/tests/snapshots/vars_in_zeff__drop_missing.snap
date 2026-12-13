@@ -2,25 +2,25 @@
 source: crates/zeff-engine/tests/vars_in_zeff.rs
 expression: "format!(\"{}--- messages\\n{}\", out.output.stdout, out.output.stderr)"
 ---
-frame · 0 rows × 4 variables
+frame: 0 rows × 4 variables
 
      id   x   y   z
-frame · 1 row × 4 variables
+frame: 1 row × 4 variables
 
       id   x    y   z
   1    1   1   NA   1
-frame · 2 rows × 4 variables
+frame: 2 rows × 4 variables
 
       id    x    y   z
   1    1    1   NA   1
   2    2   NA    2   1
-frame · 0 rows × 4 variables
+frame: 0 rows × 4 variables
 
      id   x   y   z
-frame · 0 rows × 4 variables
+frame: 0 rows × 4 variables
 
      id   x   y   z
-frame · 0 rows × 4 variables
+frame: 0 rows × 4 variables
 
      id   x   y   z
 --- messages

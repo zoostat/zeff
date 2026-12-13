@@ -64,7 +64,7 @@ std_errors, p_values, estimates, summary
 // The intervals of a regression, at the fit's level.
 > let m = dataset(wages).reg(log(wage) ~ educ + exper + female)
 > m.ci()
-ci · 95%
+ci: 95%
 
   term            lower     upper
   (intercept)    1.8565    1.9431
@@ -80,7 +80,7 @@ ci · 95%
 // DeLong's interval for the area under an ROC curve.
 > let g = dataset(wages).glm(union ~ educ + exper + female, family: binomial)
 > g.curve(type: roc).ci()
-ci · 95%
+ci: 95%
 
   term                    lower    upper
   area under the curve   0.5511   0.5690

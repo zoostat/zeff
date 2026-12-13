@@ -90,7 +90,7 @@ influence, residual_plot, coef_plot, vif
 // The influence of the rows of a wage regression.
 > let m = dataset(wages).reg(log(wage) ~ educ + exper)
 > m.influence_plot()
-plot · studentized against leverage
+plot: studentized against leverage
 
   axis   title                   scale    limits
   x      leverage                linear   3.34186e-05 to 0.000727372
@@ -115,7 +115,7 @@ plot · studentized against leverage
 // The same for a model of union membership.
 > let g = dataset(wages).glm(union ~ educ + exper, family: binomial)
 > g.influence_plot()
-plot · studentized against leverage
+plot: studentized against leverage
 
   axis   title                            scale    limits                       breaks
   x      leverage                         linear   3.15365e-05 to 0.000767598   0.0002, 0.0004, 0.0006
@@ -135,7 +135,7 @@ plot · studentized against leverage
 
 // With a title, as any plot takes one.
 > m.influence_plot().labels(title: "Rows that could move the fit")
-plot · studentized against leverage
+plot: studentized against leverage
 
   axis   title                   scale    limits
   x      leverage                linear   3.34186e-05 to 0.000727372

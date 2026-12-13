@@ -68,7 +68,7 @@ a
 
 // Inside `aggregate`, the last value of each group, in the order the rows stand.
 > prices.aggregate(close = last(price), by: firm)
-frame · 2 rows × 2 variables
+frame: 2 rows × 2 variables
 
       firm   close
   1   a       12.5

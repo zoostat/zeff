@@ -52,7 +52,7 @@ false
 // Row by row on the shipped wages: the logarithm of experience is `-Inf` in the two years of none, and the test finds them.
 > let w = dataset(wages).where(worker == 19).select([worker, year, wage, hours, exper])
 > w.add(lexper = log(exper), usable = is_finite(lexper))
-frame · 5 rows × 7 variables · panel worker × year
+frame: 5 rows × 7 variables, panel worker × year
 
       worker   year    wage   hours   exper     lexper   usable
   1       19   2012   12.64    29.2       0       -Inf   false

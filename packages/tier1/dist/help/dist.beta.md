@@ -60,7 +60,7 @@ dist.f, dist.gamma, dist.uniform, beta
 // A proportion with mean a / (a + b), here 0.4.
 > let share = dist.beta(a: 2, b: 3)
 > share
-beta distribution · a: 2, b: 3
+beta distribution: a = 2, b = 3
 
 // The density, the probability below and the ninth decile.
 > share.pdf(0.4)
@@ -72,7 +72,7 @@ beta distribution · a: 2, b: 3
 
 // Three draws, each between 0 and 1.
 > share.draw(3, seed: 5)
-Column<Float> · 3 values
+Column<Float>: 3 values
 0.555626
 0.833119
 0.299388

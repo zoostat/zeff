@@ -24,11 +24,11 @@ unit.
 > wide.to_long("wage_", id: worker, names_to: "year", values_to: "wage", names_type: Int)
 note: to_wide: 3 columns of `wage` by `year`, 1 row of `worker`; `educ`, `exper`, `age`, `hours`, `union`, `female`, `industry`, `firm` left out: name them in `id:` to keep them (line 1)
 note: the panel declaration `worker × year` dropped: `to_wide` reshaped the rows (line 1)
-wide · 1 row × 4 variables
+wide: 1 row × 4 variables
 
       worker   wage_2019   wage_2020   wage_2021
   1        1       26.39       33.07       26.65
-frame · 3 rows × 3 variables
+frame: 3 rows × 3 variables
 
       worker   year    wage
   1        1   2019   26.39

@@ -5,16 +5,16 @@ expression: shown
 ---
 ---
 note: `level` replaced the variable of that name (line 1)
-note: saved output/sample.csv · 6 rows × 7 variables (line 2)
-note: saved output/sample.tsv · 6 rows × 7 variables (line 3)
-note: saved output/codes.csv · 6 rows × 7 variables (line 4)
-note: saved output/bom.csv · 6 rows × 7 variables (line 5)
-note: saved output/empty.csv · 0 rows × 7 variables (line 6)
-note: saved output/padded.tsv · 2 rows × 1 variable (line 7)
-note: saved output/at.csv · 2 rows × 1 variable (line 8)
-note: saved output/wages.csv · 2 rows × 11 variables (line 10)
-note: saved output/wages_codes.csv · 2 rows × 11 variables (line 11)
-note: saved output/wages_tab.txt · 2 rows × 11 variables (line 12)
+note: saved output/sample.csv, 6 rows × 7 variables (line 2)
+note: saved output/sample.tsv, 6 rows × 7 variables (line 3)
+note: saved output/codes.csv, 6 rows × 7 variables (line 4)
+note: saved output/bom.csv, 6 rows × 7 variables (line 5)
+note: saved output/empty.csv, 0 rows × 7 variables (line 6)
+note: saved output/padded.tsv, 2 rows × 1 variable (line 7)
+note: saved output/at.csv, 2 rows × 1 variable (line 8)
+note: saved output/wages.csv, 2 rows × 11 variables (line 10)
+note: saved output/wages_codes.csv, 2 rows × 11 variables (line 11)
+note: saved output/wages_tab.txt, 2 rows × 11 variables (line 12)
 === sample.csv
 id,x,big,flag,note,day,level
 1,1.5,120.0,true,plain,1970-01-01,low

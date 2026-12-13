@@ -24,7 +24,7 @@ unknown.
 >     .select([worker, year, wage])
 >     .add(filled = fill_missing(wage, method: forward))
 > w.drop_missing(wage).n_rows()
-frame · 5 rows × 4 variables · panel worker × year
+frame: 5 rows × 4 variables, panel worker × year
 
       worker   year    wage   filled
   1       19   2012   12.64    12.64

@@ -62,7 +62,7 @@ error[Z0401]: every value of `x` is the same, so no normal distribution can be f
   |
   = help: a test needs values that differ between rows
 
-error[Z0422]: `estimated: true` of `ks_test` is defined for the normal distribution alone, but the distribution is the exponential distribution · rate: 1
+error[Z0422]: `estimated: true` of `ks_test` is defined for the normal distribution alone, but the distribution is the exponential distribution: rate = 1
  --> scripts/main.zeff:1:70
   |
 1 | frame(x = [1, 2, 3, 4, 5]).ks_test(x, dist.exponential(), estimated: true)
@@ -70,7 +70,7 @@ error[Z0422]: `estimated: true` of `ks_test` is defined for the normal distribut
   |
   = help: give the distribution with its parameters and drop `estimated:`; a test of normality with the parameters estimated is also `shapiro_test`
 
-error[Z0422]: `estimated: true` of `ks_test` is defined for the normal distribution alone, but the distribution is the normal distribution · mean: 0, sd: 1 · truncated to [0, 10]
+error[Z0422]: `estimated: true` of `ks_test` is defined for the normal distribution alone, but the distribution is the normal distribution: mean = 0, sd = 1, truncated to [0, 10]
  --> scripts/main.zeff:1:102
   |
 1 | frame(x = [1, 2, 3, 4, 5]).ks_test(x, dist.truncated(dist.normal(), lower: 0, upper: 10), estimated: true)

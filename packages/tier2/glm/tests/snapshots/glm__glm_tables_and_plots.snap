@@ -75,7 +75,7 @@ warning[W1008]: 3 fitted probabilities are numerically 0 or 1 (line 5)
 ====
 lg.summary(fit_measures: true)
 ---
-glm · union ~ educ + exper + female · binomial, logit
+glm: union ~ educ + exper + female, binomial, logit
 N = 18,390 (22 rows dropped for NA in model variables)
 standard errors: clustered by worker (3,911 clusters, CR1)
 
@@ -85,8 +85,8 @@ standard errors: clustered by worker (3,911 clusters, CR1)
   exper           0.0277      0.0054      5.13    <0.001   [0.0171, 0.0383]
   female          0.0556      0.0796      0.70     0.485   [-0.1005, 0.2116]
 
-log-likelihood -11,415.06 · AIC 22,838.13 · McFadden R² 0.007
-deviance 22,830.13 on 18,386 df · null deviance 23,001.97 on 18,389 df
+log-likelihood -11,415.06, AIC 22,838.13, McFadden R² 0.007
+deviance 22,830.13 on 18,386 df, null deviance 23,001.97 on 18,389 df
 converged in 5 iterations of Fisher scoring
 BIC 22,869.41
 note: 3 of the 3,911 clusters hold one observation (line 2)
@@ -108,7 +108,7 @@ error[Z0401]: `standardized:` is for a regression: a `glm` fit has no standardiz
 ====
 lg.design().head(3)
 ---
-frame · 3 rows × 4 variables
+frame: 3 rows × 4 variables
 
       (intercept)   educ   exper   female
   1             1     17       9        0
@@ -120,7 +120,7 @@ note: 3 of the 3,911 clusters hold one observation (line 3)
 ====
 wages.glm(union ~ educ + industry, family: binomial, weights: hours).design().summary()
 ---
-summary · frame
+summary: frame
 
   variable                              N   missing     mean      sd     min      max
   (intercept)                      18,377        35    1.000   0.000   1.000    1.000
@@ -144,7 +144,7 @@ warning[W0201]: 35 rows with NA in (intercept), 35 with NA in educ, 35 with NA i
 ====
 lg.coef_plot()
 ---
-plot · lg · estimate against term
+plot: lg, estimate against term
 
   axis   title      scale      limits                breaks
   x                 category   0.4 to 3.6            female, exper, educ

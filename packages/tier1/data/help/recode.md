@@ -90,7 +90,7 @@ note: `female` recoded: 9,491 rows changed; the value labels follow their codes 
 > let staff = import("zeff:staff.csv").select([employee, site, region])
 > staff.recode(site, [1 => 10, 2 => 10]).head(3)
 note: zeff:staff.csv read as CSV: 2,400 rows × 9 variables, types guessed; CSV carries no labels, value labels or categories (line 5)
-frame · 3 rows × 3 variables
+frame: 3 rows × 3 variables
 
       employee   site   region
   1          1      9   South
@@ -100,7 +100,7 @@ note: `site` recoded: 405 rows changed (line 6)
 
 // A key that is no value of the variable is a warning, and the other keys are applied.
 > staff.recode(region, ["South" => "S", "Sout" => "S"]).head(2)
-frame · 2 rows × 3 variables
+frame: 2 rows × 3 variables
 
       employee   site   region
   1          1      9   S

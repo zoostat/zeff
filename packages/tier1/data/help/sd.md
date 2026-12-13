@@ -72,7 +72,7 @@ warning[W0201]: 211 rows with NA in wage were skipped (line 2)
 
 // One row for each group with `by:`.
 > wages.sd(wage, by: female)
-sd · wage by female
+sd: wage by female
 
   female       sd
   male     14.787
@@ -87,7 +87,7 @@ warning[W0201]: 210 rows with NA in wage were skipped (line 4)
 
 // Inside `aggregate`, beside other statistics of each group.
 > wages.aggregate(mean = mean(wage), sd = sd(wage), by: union)
-frame · 2 rows × 3 variables
+frame: 2 rows × 3 variables
 
       union      mean        sd
   1   no       26.463   13.6062

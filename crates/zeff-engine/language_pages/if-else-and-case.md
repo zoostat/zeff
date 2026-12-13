@@ -25,7 +25,7 @@ so R's trap of `if` against `ifelse` cannot be fallen into.
 >     })
 >     .tabulate(band)
 1000
-tabulate · the frame · band
+tabulate: the frame, band
 
   band          N       %
   high      2,795    15.2

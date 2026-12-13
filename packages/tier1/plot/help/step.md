@@ -94,7 +94,7 @@ lines, plot, points
 >     .plot(x: month, y: percent)
 >     .points()
 >     .step()
-plot · rate · percent against month
+plot: rate, percent against month
 
   axis   title     scale    limits             breaks
   x      month     linear   0.6 to 9.4         2, 4, 6, 8
@@ -109,7 +109,7 @@ plot · rate · percent against month
 >     .plot(x: month, y: percent)
 >     .points()
 >     .step(direction: vh)
-plot · rate · percent against month
+plot: rate, percent against month
 
   axis   title     scale    limits             breaks
   x      month     linear   0.6 to 9.4         2, 4, 6, 8
@@ -121,7 +121,7 @@ plot · rate · percent against month
 
 // The step halfway between two rows, dotted and wider.
 > rate.plot(x: month, y: percent).step(direction: mid, linetype: "dotted", width: 1.5)
-plot · rate · percent against month
+plot: rate, percent against month
 
   axis   title     scale    limits             breaks
   x      month     linear   0.6 to 9.4         2, 4, 6, 8
@@ -135,7 +135,7 @@ plot · rate · percent against month
 > u.plot(x: year, y: wage).step(color: union)
 warning[W0201]: 211 rows with NA in wage were skipped (line 11)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 11)
-plot · u · wage against year
+plot: u, wage against year
 
   axis   title           scale    limits               breaks
   x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
@@ -155,7 +155,7 @@ plot · u · wage against year
 >     .step(data: u, x: year, y: wage, group: union, direction: hv)
 warning[W0201]: 211 rows with NA in wage were skipped (line 13)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 13)
-plot · m · wage against year
+plot: m, wage against year
 
   axis   title           scale    limits               breaks
   x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020

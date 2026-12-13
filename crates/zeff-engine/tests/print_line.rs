@@ -92,7 +92,7 @@ fn any_other_value_ends_the_line_and_prints_as_its_own_block() {
         printed("print(\"a\", frame(x = [5])[\"x\"], \"b\")\n"),
         format!("a\n{column}b\n")
     );
-    assert!(column.starts_with("Column<Int> · 1 value"), "{column}");
+    assert!(column.starts_with("Column<Int>: 1 value"), "{column}");
     let record = printed("print({name: \"Ann\", age: 30})\n");
     assert_eq!(
         printed("print(1, {name: \"Ann\", age: 30}, 2)\n"),

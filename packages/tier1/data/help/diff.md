@@ -57,7 +57,7 @@ lag, lead, panel
 // The change in a worker's wage from the year before.
 > let w = dataset(wages).where(worker <= 2).select([worker, year, wage])
 > w.add(change = diff(wage))
-frame · 11 rows × 4 variables · panel worker × year
+frame: 11 rows × 4 variables, panel worker × year
 
        worker   year    wage   change
    1        1   2015   18.08       NA
@@ -74,7 +74,7 @@ frame · 11 rows × 4 variables · panel worker × year
 
 // Over two periods with `n:`.
 > w.add(change2 = diff(wage, n: 2)).head(4)
-frame · 4 rows × 4 variables · panel worker × year
+frame: 4 rows × 4 variables, panel worker × year
 
       worker   year    wage   change2
   1        1   2015   18.08        NA
@@ -87,7 +87,7 @@ frame · 4 rows × 4 variables · panel worker × year
 >     .where(year != 2017)
 >     .add(change = diff(wage))
 >     .head(4)
-frame · 4 rows × 4 variables · panel worker × year
+frame: 4 rows × 4 variables, panel worker × year
 
       worker   year    wage   change
   1        1   2015   18.08       NA

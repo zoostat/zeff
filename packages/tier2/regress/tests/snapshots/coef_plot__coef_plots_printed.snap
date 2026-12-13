@@ -2,7 +2,7 @@
 source: packages/tier2/regress/tests/coef_plot.rs
 expression: "format!(\"{text}---\\n{}\", outcome.output.stderr)"
 ---
-plot · m · estimate against term
+plot: m, estimate against term
 
   axis   title      scale      limits                    breaks
   x                 category   0.4 to 3.6                union, exper, educ
@@ -15,7 +15,7 @@ plot · m · estimate against term
 
 caption: Bars: 95% confidence intervals
 coordinates: flipped, `x` up the side and `y` along the foot
-plot · m · estimate against term
+plot: m, estimate against term
 
   axis   title      scale      limits                    breaks
   x                 category   0.4 to 3.6                union, exper, educ
@@ -29,7 +29,7 @@ plot · m · estimate against term
 title: Returns
 caption: Wages of 2010 to 2021
 coordinates: flipped, `x` up the side and `y` along the foot
-plot · estimate against term
+plot: estimate against term
 
   axis   title      scale      limits
   x                 category   0.4 to 12.6

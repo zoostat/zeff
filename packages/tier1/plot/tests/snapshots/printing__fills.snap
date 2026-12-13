@@ -2,7 +2,7 @@
 source: packages/tier1/plot/tests/printing.rs
 expression: text
 ---
-plot · m · wage against year
+plot: m, wage against year
 
   axis   title           scale    limits               breaks
   x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
@@ -11,7 +11,7 @@ plot · m · wage against year
   layer   mark     data   marks   settings
       1   ribbon   m         12   low wage - 2 * se, high wage + 2 * se, alpha 0.3, 1 band
       2   lines    m         12   width 1, 1 line
-plot · m · wage against year
+plot: m, wage against year
 
   axis   title           scale    limits                breaks
   x      Calendar year   linear   2009.45 to 2021.55    2010, 2012, 2014, 2016, 2018, 2020
@@ -19,7 +19,7 @@ plot · m · wage against year
 
   layer   mark   data   marks   settings
       1   area   m         12   alpha 0.6, 1 area
-plot · u · wage against year
+plot: u, wage against year
 
   axis   title           scale    limits                breaks
   x      Calendar year   linear   2009.45 to 2021.55    2010, 2012, 2014, 2016, 2018, 2020
@@ -32,7 +32,7 @@ plot · u · wage against year
   layer   mark    data   marks   settings
       1   area    u         24   alpha 0.6, 2 areas
       2   lines   u         24   color by union, width 1, 2 lines
-plot · u · wage against year
+plot: u, wage against year
 
   axis   title           scale    limits                breaks
   x      Calendar year   linear   2009.45 to 2021.55    2010, 2012, 2014, 2016, 2018, 2020
@@ -44,7 +44,7 @@ plot · u · wage against year
   layer   mark    data   marks   settings
       1   area    u         24   fill grey, alpha 0.2, 2 areas
       2   lines   u         24   width 1, 2 lines
-plot · m · wage - se against year
+plot: m, wage - se against year
 
   axis   title           scale    limits               breaks
   x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020

@@ -4,7 +4,7 @@ expression: all
 ---
 > let d = frame(x = [1.0, 2.0, 3.0, 4.0, 5.0], y = [3.0, 5.0, 7.0, 9.0, 11.0])
 d.reg(y ~ x).residual_plot()
-plot · y against x
+plot: y against x
 
   axis   title   scale    limits                breaks
   x              linear   -1.78875 to 11.609    0, 2, 4, 6, 8, 10
@@ -24,7 +24,7 @@ note: the fit is essentially perfect, so the standard errors and t values say no
 > let d = frame(x = [1.0, 2.0, 3.0, 4.0], y = [0.0, 0.0, 0.0, 0.0])
 d.reg(y ~ x).residual_plot(kind: fitted)
 d.reg(y ~ x).residual_plot(kind: histogram)
-plot · residual against fitted
+plot: residual against fitted
 
   axis   title           scale    limits        breaks
   x      fitted values   linear   -0.5 to 0.5   -0.4, -0.2, 0, 0.2, 0.4
@@ -33,7 +33,7 @@ plot · residual against fitted
   layer   mark     data        marks   settings
       1   points   the frame       4   size 4.5, alpha 1
       2   hline    the frame       1   at 0, width 0.5, style dashed
-plot · residual
+plot: residual
 
   axis   title       scale    limits          breaks
   x      residuals   linear   -0.55 to 0.55   -0.4, -0.2, 0, 0.2, 0.4
@@ -46,7 +46,7 @@ note: `y` has no variation, so R² is undefined (line 3)
 [exit 0]
 
 > import("data/zero_variance.csv").reg(constant ~ big_constant).residual_plot(kind: fitted)
-plot · residual against fitted
+plot: residual against fitted
 
   axis   title           scale    limits                        breaks
   x      fitted values   linear   2.75 to 3.75                  2.8, 3, 3.2, 3.4, 3.6
@@ -65,7 +65,7 @@ note: the fit is essentially perfect, so the standard errors and t values say no
 e.residual_plot(kind: binned)
 e.residual_plot(kind: qq)
 e.residual_plot(type: working)
-plot · residual against fitted
+plot: residual against fitted
 
   axis   title                                scale    limits                  breaks
   x      mean fitted probability of the bin   linear   0.159705 to 0.773689    0.2, 0.3, 0.4, 0.5, 0.6, 0.7
@@ -75,7 +75,7 @@ plot · residual against fitted
       1   ribbon   the frame      15   low low, high high, alpha 0.3, 1 band
       2   hline    the frame       1   at 0, width 0.5, style dashed
       3   points   the frame      15   size 4.5, alpha 1
-plot · standardized against theoretical
+plot: standardized against theoretical
 
   axis   title                              scale    limits                breaks
   x      quantiles of the standard normal   linear   -3.15611 to 3.15611   -3, -2, -1, 0, 1, 2, 3
@@ -85,7 +85,7 @@ plot · standardized against theoretical
       1   ribbon   its own frame     243   low low, high high, alpha 0.3, 1 band
       2   points   the frame         243   size 4.5, alpha 1
       3   lines    its own frame       2   width 1, 1 line
-plot · y against x
+plot: y against x
 
   axis   title   scale    limits                breaks
   x              linear   -42.2895 to 47.6551   -40, -20, 0, 20, 40
@@ -103,7 +103,7 @@ warning[W1008]: 3 fitted probabilities are numerically 0 or 1 (line 1)
 [exit 0]
 
 > import("data/magnitudes.csv").reg(offset ~ wide).residual_plot(kind: scale_location)
-plot · root against fitted
+plot: root against fitted
 
   axis   title                       scale    limits
   x      fitted values               linear   1000000000 to 1000000001
@@ -121,7 +121,7 @@ note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; C
 > let a = dataset(wages).reg(log(wage) ~ educ, fe: industry + year)
 a.residual_plot(kind: fitted)
 a.residual_plot(kind: histogram, bins: 30)
-plot · residual against fitted
+plot: residual against fitted
 
   axis   title           scale    limits               breaks
   x      fitted values   linear   2.44779 to 3.86097   2.6, 2.8, 3, 3.2, 3.4, 3.6, 3.8
@@ -130,7 +130,7 @@ plot · residual against fitted
   layer   mark     data         marks   settings
       1   points   the frame   18,201   size 2, alpha 0.2
       2   hline    the frame        1   at 0, width 0.5, style dashed
-plot · residual
+plot: residual
 
   axis   title       scale    limits               breaks
   x      residuals   linear   -2.21679 to 1.8234   -2, -1, 0, 1

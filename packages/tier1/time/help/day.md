@@ -55,7 +55,7 @@ year, month, weekday, date
 // Row by row on a column; the missing day stays missing.
 > let sales = frame(sold = [date("2026-01-05"), date("2024-02-29"), NA])
 > sales.add(d = day(sold))
-frame · 3 rows × 2 variables
+frame: 3 rows × 2 variables
 
       sold          d
   1   2026-01-05    5
@@ -64,7 +64,7 @@ frame · 3 rows × 2 variables
 
 // The one shipped firm founded on a 29 February.
 > dataset(firms).where(month(founded) == 2 && day(founded) == 29)
-frame · 1 row × 4 variables
+frame: 1 row × 4 variables
 
       firm   industry   size   founded
   1    246   Services     19   1992-02-29

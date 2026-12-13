@@ -3,14 +3,14 @@ source: packages/tier1/data/tests/distinct.rs
 assertion_line: 139
 expression: "format!(\"{stdout}---\\n{stderr}\")"
 ---
-frame · 4 rows × 3 variables
+frame: 4 rows × 3 variables
 
       firm   year   revenue
   1      2   2021      12.5
   2      1   2020         8
   3      3   2021         7
   4     NA   2020         1
-frame · 5 rows × 3 variables
+frame: 5 rows × 3 variables
 
       firm   year   revenue
   1      2   2021      12.5
@@ -18,7 +18,7 @@ frame · 5 rows × 3 variables
   3      2   2020        11
   4      3   2021         7
   5     NA   2020         1
-frame · 6 rows × 3 variables
+frame: 6 rows × 3 variables
 
       firm   year   revenue
   1      2   2021      12.5
@@ -27,80 +27,80 @@ frame · 6 rows × 3 variables
   4      1   2020         9
   5      3   2021         7
   6     NA   2020         1
-duplicates · firm
+duplicates: firm
 
   firm   copies
   1           2
   2           2
   NA          2
-duplicates · firm, year
+duplicates: firm, year
 
   firm   year   copies
   1      2020        2
   NA     2020        2
-duplicates · revenue
+duplicates: revenue
 
   revenue   copies
   1              2
-duplicates · firm, year, revenue
+duplicates: firm, year, revenue
 
   firm   year   revenue   copies
   NA     2020   1              2
-frame · 1 row × 1 variable
+frame: 1 row × 1 variable
 
       x
   1   4
-duplicates · x
+duplicates: x
 
   x   copies
   4        3
-frame · 3 rows × 1 variable
+frame: 3 rows × 1 variable
 
       x
   1   1
   2   2
   3   3
-duplicates · x
+duplicates: x
 
   x   copies
-frame · 3 rows × 1 variable
+frame: 3 rows × 1 variable
 
        x
   1    1
   2    0
   3   NA
-frame · 2 rows × 3 variables · panel firm × year
+frame: 2 rows × 3 variables, panel firm × year
 
       firm   year   v
   1      1   2020   1
   2      2   2020   3
-frame · 2 rows × 3 variables · panel firm × year
+frame: 2 rows × 3 variables, panel firm × year
 
       firm   year   v
   1      1   2020   1
   2      2   2021   4
-frame · 3 rows × 3 variables
+frame: 3 rows × 3 variables
 
       firm   year   v
   1      1   2021   2
   2      2   2021   4
   3      2   2021   4
-frame · 4 rows × 3 variables · panel firm × year
+frame: 4 rows × 3 variables, panel firm × year
 
       firm   year   v
   1      1   2020   1
   2      1   2021   2
   3      2   2020   3
   4      2   2021   4
-frame · 0 rows × 3 variables · panel firm × year
+frame: 0 rows × 3 variables, panel firm × year
 
      firm   year   v
 2
 2
-frame · 0 rows × 1 variable
+frame: 0 rows × 1 variable
 
      x
-frame · 5 rows × 3 variables · panel worker × year
+frame: 5 rows × 3 variables, panel worker × year
 
       worker   year    wage
   1       89   2015   24.42
@@ -108,7 +108,7 @@ frame · 5 rows × 3 variables · panel worker × year
   3     1575   2017   72.92
   4     2691   2018   40.57
   5     3566   2020   33.95
-frame · 5 rows × 3 variables · panel worker × year
+frame: 5 rows × 3 variables, panel worker × year
 
       worker   year    wage
   1       89   2015   24.42

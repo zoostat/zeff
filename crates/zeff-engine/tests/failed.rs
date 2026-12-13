@@ -84,7 +84,7 @@ fn a_failure_becomes_a_failed_value_that_prints_its_cause() {
     assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
     assert_eq!(
         outcome.output.stdout,
-        "failed · Z0801 at line 2: no row remains to fit the model: the frame has no rows\ntrue\nFailed\n"
+        "failed: Z0801 at line 2, no row remains to fit the model: the frame has no rows\ntrue\nFailed\n"
     );
     let dataset = "a regression on a frame of no rows";
     stored("attempt", dataset).agreed(
@@ -109,7 +109,7 @@ fn a_failure_becomes_a_failed_value_that_prints_its_cause() {
     assert_eq!(looped.exit_code, 0, "{}", looped.output.stderr);
     assert_eq!(
         looped.output.stdout,
-        "true\nfalse\nfailed · Z0801 at line 3: no row remains to fit the model: the frame has no rows\n"
+        "true\nfalse\nfailed: Z0801 at line 3, no row remains to fit the model: the frame has no rows\n"
     );
     let dataset = "a loop of two fits, the second on no rows";
     stored("attempt", dataset).agreed(
@@ -174,7 +174,7 @@ fn a_failed_value_may_stand_in_a_list_and_nowhere_else() {
     // The functions that look at a failed value take it.
     assert_eq!(
         prints(&format!("{int}print(k)\nk.is(Failed)\ntype_of(k)\n")),
-        "failed · Z0207 at line 1: index 5 is outside 1..2\ntrue\nFailed\n"
+        "failed: Z0207 at line 1, index 5 is outside 1..2\ntrue\nFailed\n"
     );
     let dataset = "an index outside a list, kept by attempt";
     stored("attempt", dataset).agreed(
@@ -206,7 +206,7 @@ fn a_failed_value_may_stand_in_a_list_and_nowhere_else() {
     );
     stored("print", "edge cases").edge(
         "a failed value",
-        "its code, its line and its cause: failed · Z0207 at line 1: index 5 is outside 1..2",
+        "its code, its line and its cause: failed: Z0207 at line 1, index 5 is outside 1..2",
     );
 }
 

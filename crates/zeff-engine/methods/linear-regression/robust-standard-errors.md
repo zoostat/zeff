@@ -20,7 +20,7 @@ option follows `glm` and `ivreg`.
 ## Example
 > let wages = dataset(wages)
 > wages.reg(log(wage) ~ educ + exper + female, se: robust)
-reg · log(wage) ~ educ + exper + female
+reg: log(wage) ~ educ + exper + female
 N = 18,179 (233 rows dropped for NA in model variables)
 standard errors: robust (HC1)
 
@@ -30,7 +30,7 @@ standard errors: robust (HC1)
   exper           0.0220      0.0005     48.76    <0.001   [0.0211, 0.0229]
   female         -0.1329      0.0064    -20.70    <0.001   [-0.1455, -0.1203]
 
-R² 0.203 · adjusted R² 0.203
+R² 0.203, adjusted R² 0.203
 
 ## What it uses
 reg se:

@@ -380,7 +380,7 @@ pub fn correlation(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail>
     }
     // The N: one line when every pair has the same, a table otherwise.
     let all_same = ns.iter().flatten().all(|&n| n == ns[0][0]);
-    let mut title = format!("correlation · {} · {}", frame.shown_name(), method.name());
+    let mut title = format!("correlation: {}, {}", frame.shown_name(), method.name());
     if missing == Missing::Listwise || all_same {
         title.push_str(&format!("\nN = {}", count(ns[0][0] as u64)));
     }
@@ -427,7 +427,7 @@ pub fn covariance(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> 
         }
     }
     let all_same = ns.iter().flatten().all(|&n| n == ns[0][0]);
-    let mut title = format!("covariance · {}", frame.shown_name());
+    let mut title = format!("covariance: {}", frame.shown_name());
     if missing == Missing::Listwise || all_same {
         title.push_str(&format!("\nN = {}", count(ns[0][0] as u64)));
     }

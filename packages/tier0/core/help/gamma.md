@@ -68,7 +68,7 @@ log_gamma, factorial, beta, dist.gamma
 
 // Row by row.
 > frame(x = [0.5, 1, 2.5, 5, NA]).add(g = gamma(x))
-frame · 5 rows × 2 variables
+frame: 5 rows × 2 variables
 
         x         g
   1   0.5   1.77245

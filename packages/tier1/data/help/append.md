@@ -66,7 +66,7 @@ note: append: 1,102 rows added below 1,518 rows (line 4)
 > let this_year = frame(firm = [1, 2], revenue = [12.5, 8], region = ["North", "South"])
 > let last_year = frame(firm = [1, 3], revenue = [11, 7])
 > this_year.append(last_year)
-frame · 4 rows × 3 variables
+frame: 4 rows × 3 variables
 
       firm   revenue   region
   1      1      12.5   North

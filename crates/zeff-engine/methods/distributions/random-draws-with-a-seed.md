@@ -18,7 +18,7 @@ repeated. The generator and the draws are the same on every machine the engine r
 ## Example
 > seed(42)
 > dist.normal().draw(5)
-Column<Float> · 5 values
+Column<Float>: 5 values
 -2.32415
 -0.732059
 -1.13161

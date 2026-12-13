@@ -827,7 +827,7 @@ pub fn anova(
             })
             .collect(),
         method: "anova".to_string(),
-        title: format!("anova · factorial, type {} · {formula}", kind.number()),
+        title: format!("anova: factorial, type {}, {formula}", kind.number()),
         hypotheses: None,
         alternative: Alternative::TwoSided,
         header: vec![

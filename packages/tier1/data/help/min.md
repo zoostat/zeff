@@ -72,7 +72,7 @@ warning[W0201]: 211 rows with NA in wage were skipped (line 2)
 
 // One row for each group with `by:`.
 > wages.min(wage, by: female)
-min · wage by female
+min: wage by female
 
   female     min
   male     4.740
@@ -85,7 +85,7 @@ warning[W0201]: 211 rows with NA in wage were skipped (line 3)
 
 // Inside `aggregate`: each worker's first year in the data.
 > wages.aggregate(first = min(year), by: worker).head(3)
-frame · 3 rows × 2 variables
+frame: 3 rows × 2 variables
 
       worker   first
   1        1    2015

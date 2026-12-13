@@ -107,7 +107,7 @@ time_between, start_of, date, today
 // Row by row on columns: each contract's renewal date, the term held in months.
 > let contracts = frame(signed = [date("2026-01-31"), date("2024-02-29"), NA], term = [12, 6, 12])
 > contracts.add(renewal = add_time(signed, term, unit: month))
-frame · 3 rows × 3 variables
+frame: 3 rows × 3 variables
 
       signed       term   renewal
   1   2026-01-31     12   2027-01-31

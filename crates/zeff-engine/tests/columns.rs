@@ -58,23 +58,23 @@ fn prints(rest: &str) -> String {
 fn a_frames_column_is_a_value_that_prints_as_section_3_8_says() {
     assert_eq!(
         prints("w[\"wage\"]\n"),
-        "Column<Float> · 3 values\n23.4\n19\n31.2\n"
+        "Column<Float>: 3 values\n23.4\n19\n31.2\n"
     );
     assert_eq!(
         prints("w[\"hours\"]\n"),
-        "Column<Int> · 3 values\n40\n35\nNA\n"
+        "Column<Int>: 3 values\n40\n35\nNA\n"
     );
     assert_eq!(
         prints("w[\"name\"]\n"),
-        "Column<Str> · 3 values\nAnn\nBob\nCy\n"
+        "Column<Str>: 3 values\nAnn\nBob\nCy\n"
     );
     assert_eq!(
         prints("print(w[\"flag\"], w[\"id\"])\n"),
-        "Column<Bool> · 3 values\ntrue\nfalse\ntrue\nColumn<Int> · 3 values\n1\n2\n3\n"
+        "Column<Bool>: 3 values\ntrue\nfalse\ntrue\nColumn<Int>: 3 values\n1\n2\n3\n"
     );
     assert_eq!(
         prints("let c = w[\"wage\"]\nc\n"),
-        "Column<Float> · 3 values\n23.4\n19\n31.2\n"
+        "Column<Float>: 3 values\n23.4\n19\n31.2\n"
     );
 }
 
@@ -83,52 +83,52 @@ fn operators_apply_row_by_row_with_a_scalar_in_every_row() {
     let cases = [
         (
             "w[\"wage\"] * 2",
-            "Column<Float> · 3 values\n46.8\n38\n62.4\n",
+            "Column<Float>: 3 values\n46.8\n38\n62.4\n",
         ),
-        ("w[\"id\"] + 10", "Column<Int> · 3 values\n11\n12\n13\n"),
-        ("100 - w[\"hours\"]", "Column<Int> · 3 values\n60\n65\nNA\n"),
+        ("w[\"id\"] + 10", "Column<Int>: 3 values\n11\n12\n13\n"),
+        ("100 - w[\"hours\"]", "Column<Int>: 3 values\n60\n65\nNA\n"),
         (
             "w[\"wage\"] / w[\"hours\"]",
-            "Column<Float> · 3 values\n0.585\n0.542857\nNA\n",
+            "Column<Float>: 3 values\n0.585\n0.542857\nNA\n",
         ),
-        ("w[\"id\"] ^ 2", "Column<Float> · 3 values\n1\n4\n9\n"),
+        ("w[\"id\"] ^ 2", "Column<Float>: 3 values\n1\n4\n9\n"),
         (
             "w[\"wage\"] > 20",
-            "Column<Bool> · 3 values\ntrue\nfalse\ntrue\n",
+            "Column<Bool>: 3 values\ntrue\nfalse\ntrue\n",
         ),
         (
             "w[\"hours\"] >= 40",
-            "Column<Bool> · 3 values\ntrue\nfalse\nNA\n",
+            "Column<Bool>: 3 values\ntrue\nfalse\nNA\n",
         ),
         (
             "w[\"name\"] == \"Bob\"",
-            "Column<Bool> · 3 values\nfalse\ntrue\nfalse\n",
+            "Column<Bool>: 3 values\nfalse\ntrue\nfalse\n",
         ),
         (
             "w[\"name\"] < \"B\"",
-            "Column<Bool> · 3 values\ntrue\nfalse\nfalse\n",
+            "Column<Bool>: 3 values\ntrue\nfalse\nfalse\n",
         ),
         (
             "w[\"wage\"] > 20 && w[\"flag\"]",
-            "Column<Bool> · 3 values\ntrue\nfalse\ntrue\n",
+            "Column<Bool>: 3 values\ntrue\nfalse\ntrue\n",
         ),
         (
             "w[\"hours\"] > 36 || w[\"flag\"]",
-            "Column<Bool> · 3 values\ntrue\nfalse\ntrue\n",
+            "Column<Bool>: 3 values\ntrue\nfalse\ntrue\n",
         ),
         (
             "!w[\"flag\"]",
-            "Column<Bool> · 3 values\nfalse\ntrue\nfalse\n",
+            "Column<Bool>: 3 values\nfalse\ntrue\nfalse\n",
         ),
-        ("-w[\"id\"]", "Column<Int> · 3 values\n-1\n-2\n-3\n"),
+        ("-w[\"id\"]", "Column<Int>: 3 values\n-1\n-2\n-3\n"),
         (
             "w[\"id\"] == w[\"id\"]",
-            "Column<Bool> · 3 values\ntrue\ntrue\ntrue\n",
+            "Column<Bool>: 3 values\ntrue\ntrue\ntrue\n",
         ),
-        ("w[\"hours\"] + NA", "Column<Int> · 3 values\nNA\nNA\nNA\n"),
+        ("w[\"hours\"] + NA", "Column<Int>: 3 values\nNA\nNA\nNA\n"),
         (
             "(w[\"wage\"] - 19) * (w[\"id\"] + 1)",
-            "Column<Float> · 3 values\n8.8\n0\n48.8\n",
+            "Column<Float>: 3 values\n8.8\n0\n48.8\n",
         ),
     ];
     for (expression, printed) in cases {

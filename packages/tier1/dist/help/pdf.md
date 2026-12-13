@@ -71,7 +71,7 @@ cdf, quantile, draw
 
 // Row by row on a column; a row with `NA` stays `NA`.
 > frame(z = [-1.96, 0, NA, 1.96]).add(density = dist.normal().pdf(z))
-frame · 4 rows × 2 variables
+frame: 4 rows × 2 variables
 
           z     density
   1   -1.96   0.0584409

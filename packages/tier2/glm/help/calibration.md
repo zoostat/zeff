@@ -97,11 +97,11 @@ glm, curve, confusion, residual_plot, fitted
 > let g = wages.glm(union ~ educ + exper + exper^2 + female + industry, family: binomial)
 > let c = g.calibration()
 > c
-calibration · g · Hosmer–Lemeshow
+calibration: g, Hosmer–Lemeshow
   H0: in every group of fitted probability, `union` is 1 as often in the population as the model says
   H1: in some group, `union` is 1 more or less often in the population than the model says
 
-glm · union ~ educ + exper + exper^2 + female + industry · binomial, logit
+glm: union ~ educ + exper + exper^2 + female + industry, binomial, logit
 N = 18,390: 5,849 with `union` 1 and 12,541 with 0
 
   group   fitted probability       N   union 1   expected   union 0   expected
@@ -125,7 +125,7 @@ decision at α = 0.05: fail to reject H0 (p = 0.146)
 
 // Five groups, and what each adds to the statistic.
 > g.calibration(bins: 5).estimates()
-frame · 5 rows × 9 variables
+frame: 5 rows × 9 variables
 
       term      estimate   std_error   statistic   df   df2   p_value   ci_lower   ci_upper
   1   group 1    7.75038          NA    0.115876   NA    NA        NA         NA         NA

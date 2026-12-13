@@ -71,7 +71,7 @@ sort, bin, quantile
 >     .add(r = rank(wage))
 >     .sort(wage, desc: true)
 >     .head(3)
-frame · 3 rows × 5 variables · panel worker × year
+frame: 3 rows × 5 variables, panel worker × year
 
       worker   year     wage   educ      r
   1     1651   2019   104.59     18   1492
@@ -87,7 +87,7 @@ frame · 3 rows × 5 variables · panel worker × year
 >         first = rank(educ, ties: first),
 >     )
 >     .head(4)
-frame · 4 rows × 8 variables · panel worker × year
+frame: 4 rows × 8 variables, panel worker × year
 
       worker   year    wage   educ      avg    low   high   first
   1        1   2019   26.39     17   1377.5   1336   1419    1336
@@ -100,7 +100,7 @@ frame · 4 rows × 8 variables · panel worker × year
 >     .add(r = rank(-wage))
 >     .sort(r)
 >     .head(3)
-frame · 3 rows × 5 variables · panel worker × year
+frame: 3 rows × 5 variables, panel worker × year
 
       worker   year     wage   educ   r
   1     1651   2019   104.59     18   1
@@ -113,7 +113,7 @@ frame · 3 rows × 5 variables · panel worker × year
 >     .where(worker == 1)
 >     .select([worker, year, wage, r])
 >     .head(3)
-frame · 3 rows × 4 variables · panel worker × year
+frame: 3 rows × 4 variables, panel worker × year
 
       worker   year    wage     r
   1        1   2015   18.08   570

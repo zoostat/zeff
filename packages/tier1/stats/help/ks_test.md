@@ -55,7 +55,7 @@ exactly.
 Asking for estimated parameters with a family other than the normal. Lilliefors' correction is worked out for the normal alone:
 
 > dataset(staff).ks_test(tenure, dist.exponential(rate: 0.2), estimated: true)
-error[Z0422]: `estimated: true` of `ks_test` is defined for the normal distribution alone, but the distribution is the exponential distribution · rate: 0.2
+error[Z0422]: `estimated: true` of `ks_test` is defined for the normal distribution alone, but the distribution is the exponential distribution: rate = 0.2
   = help: give the distribution with its parameters and drop `estimated:`; a test of normality with the parameters estimated is also `shapiro_test`
 
 Give the distribution with its parameters and leave `estimated:` out. The p-value then supposes that the parameters were not chosen from the same data.
@@ -89,7 +89,7 @@ shapiro_test, qq_plot, chi2_test, dist.normal
 // Eight values against the uniform distribution on 0 to 1.
 > let g = frame(u = [0.11, 0.32, 0.45, 0.58, 0.63, 0.77, 0.84, 0.92])
 > g.ks_test(u, dist.uniform())
-ks_test · u · uniform distribution · min: 0, max: 1
+ks_test: u, uniform distribution: min = 0, max = 1
   H0: u was drawn from the uniform distribution with min 0 and max 1
   H1: u was not drawn from the uniform distribution with min 0 and max 1
 
@@ -101,7 +101,7 @@ exact p-value from the distribution of D
 // The log wages of one year against a normal distribution with its parameters given.
 > let wages = dataset(wages).where(year == 2010).add(lwage = log(wage))
 > wages.ks_test(lwage, dist.normal(mean: 3, sd: 0.5))
-ks_test · lwage · normal distribution · mean: 3, sd: 0.5
+ks_test: lwage, normal distribution: mean = 3, sd = 0.5
   H0: lwage was drawn from the normal distribution with mean 3 and sd 0.5
   H1: lwage was not drawn from the normal distribution with mean 3 and sd 0.5
 
@@ -115,7 +115,7 @@ warning[W0212]: 64 of the 531 values of `lwage` tie with another; the Kolmogorov
 
 // The same with the mean and standard deviation taken from the data: Lilliefors' test.
 > wages.ks_test(lwage, dist.normal(), estimated: true)
-ks_test · lwage · normal family, parameters estimated
+ks_test: lwage, normal family, parameters estimated
   H0: lwage was drawn from a normal distribution with unspecified parameters
   H1: lwage was not drawn from any normal distribution
 
@@ -130,7 +130,7 @@ warning[W0212]: 64 of the 531 values of `lwage` tie with another; the Kolmogorov
 // Against another family, with the default of `estimated:` written out: ten waiting times and an exponential distribution.
 > let q = frame(wait = [0.3, 1.2, 0.7, 2.9, 0.1, 1.8, 4.4, 0.5, 2.2, 0.9])
 > q.ks_test(wait, dist.exponential(rate: 0.7), estimated: false)
-ks_test · wait · exponential distribution · rate: 0.7
+ks_test: wait, exponential distribution: rate = 0.7
   H0: wait was drawn from the exponential distribution with rate 0.7
   H1: wait was not drawn from the exponential distribution with rate 0.7
 

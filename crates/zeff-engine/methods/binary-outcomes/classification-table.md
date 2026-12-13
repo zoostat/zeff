@@ -20,8 +20,8 @@ are rare, accuracy is high for a model that predicts 0 for everyone.
 > let staff = dataset(staff)
 > let g = staff.glm(training ~ offer + age + distance, family: binomial)
 > g.confusion()
-confusion · g · cutoff 0.5
-glm · training ~ offer + age + distance · binomial, logit
+confusion: g, cutoff 0.5
+glm: training ~ offer + age + distance, binomial, logit
 N = 2,400: 1,188 with `training` 1 and 1,212 with 0
 a row is predicted 1 when its fitted probability is at least 0.5
 
@@ -31,8 +31,8 @@ a row is predicted 1 when its fitted probability is at least 0.5
   ──────────────────────────────────────────────
   total              1,179         1,221   2,400
 
-sensitivity 0.7365 · specificity 0.7492 · accuracy 0.7429
-positive predictive value 0.7422 · negative predictive value 0.7437
+sensitivity 0.7365, specificity 0.7492, accuracy 0.7429
+positive predictive value 0.7422, negative predictive value 0.7437
 
 ## What it uses
 confusion cutoff: newdata:

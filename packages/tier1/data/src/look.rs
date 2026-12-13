@@ -98,7 +98,7 @@ pub fn describe(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         ("example".to_string(), Align::Left),
     ]);
     let title = match &grouped {
-        Some((keys, _)) => format!("{} · by {}", frame_header(&frame), keys.join(", ")),
+        Some((keys, _)) => format!("{}, by {}", frame_header(&frame), keys.join(", ")),
         None => frame_header(&frame),
     };
     Ok(Value::Table(Table {

@@ -50,7 +50,7 @@ datasets, import, describe
 
 // It carries its labels, categories and panel declaration: the header and the labelled values show them.
 > dataset(wages).head(2)
-frame · 2 rows × 11 variables · panel worker × year
+frame: 2 rows × 11 variables, panel worker × year
 
       worker   year    wage   educ   exper   age   hours   union   female   industry   firm
   1        1   2015   18.08     17       9    32    45.1   no      male     Retail       99
@@ -58,7 +58,7 @@ frame · 2 rows × 11 variables · panel worker × year
 
 // Used at once, with no binding.
 > dataset(wages).mean(wage, by: union)
-mean · wage by union
+mean: wage by union
 
   union     mean
   no      26.463
@@ -67,7 +67,7 @@ warning[W0201]: 211 rows with NA in wage were skipped (line 3)
 
 // The same values read as a plain file have no labels: the group is a code.
 > import("zeff:sleep.csv").head(2)
-frame · 2 rows × 3 variables
+frame: 2 rows × 3 variables
 
       extra   group   id
   1     0.7       1    1

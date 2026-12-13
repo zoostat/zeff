@@ -23,7 +23,7 @@ silently as false. Each step gives a new frame; the one it started from is uncha
 >     .select([worker, wage, educ, industry])
 >     .sort(wage, desc: true)
 >     .head(3)
-frame · 3 rows × 4 variables
+frame: 3 rows × 4 variables
 
       worker     wage   educ   industry
   1     1651   104.59     18   Services

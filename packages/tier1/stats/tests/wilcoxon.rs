@@ -442,7 +442,7 @@ fn frequency_weights_repeat_rows_and_na_rows_are_dropped() {
     assert_eq!(exit, 0, "{stderr}");
     assert!(stderr.contains("1 row with NA in x dropped"), "{stderr}");
     let results: Vec<&str> = stdout
-        .split("wilcoxon_test · signed rank · x\n")
+        .split("wilcoxon_test: signed rank, x\n")
         .filter(|s| !s.is_empty())
         .collect();
     assert_eq!(results.len(), 2);

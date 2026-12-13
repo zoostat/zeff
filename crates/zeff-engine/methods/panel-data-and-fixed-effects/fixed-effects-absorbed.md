@@ -20,7 +20,7 @@ clustered by the unit.
 ## Example
 > let wages = dataset(wages)
 > wages.reg(log(wage) ~ educ + exper + female, fe: firm + year, cluster: firm)
-reg · log(wage) ~ educ + exper + female · fe: firm + year
+reg: log(wage) ~ educ + exper + female, fe: firm + year
 N = 18,179 (233 rows dropped for NA in model variables; no singletons)
 fixed effects: firm (397), year (12)
 standard errors: clustered by firm (397 clusters, CR1)
@@ -30,7 +30,7 @@ standard errors: clustered by firm (397 clusters, CR1)
   exper      0.0196      0.0009     21.48    <0.001   [0.0178, 0.0213]
   female    -0.1309      0.0137     -9.56    <0.001   [-0.1579, -0.1040]
 
-R² within 0.174 · R² overall 0.285
+R² within 0.174, R² overall 0.285
 
 ## What it uses
 reg fe: cluster:

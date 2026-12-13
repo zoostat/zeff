@@ -47,7 +47,7 @@ select, rename, where
 // One variable removed.
 > let firms = dataset(firms)
 > firms.drop(founded).head(3)
-frame · 3 rows × 3 variables
+frame: 3 rows × 3 variables
 
       firm   industry      size
   1      1   Agriculture      3

@@ -68,7 +68,7 @@ warning[W0201]: 211 rows with NA in wage were skipped (line 2)
 
 // One row for each group with `by:`.
 > wages.median(wage, by: female)
-median · wage by female
+median: wage by female
 
   female   median
   male     25.900
@@ -83,7 +83,7 @@ warning[W0201]: 210 rows with NA in wage were skipped (line 4)
 
 // The median is below the mean where a few values are large, as with wages.
 > wages.aggregate(median = median(wage), mean = mean(wage))
-frame · 1 row × 2 variables
+frame: 1 row × 2 variables
 
       median      mean
   1    24.35   27.3695

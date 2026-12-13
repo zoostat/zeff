@@ -354,7 +354,7 @@ fn the_interface_agrees_with_r_on_every_reference_fit() {
         match call(ci, &fit, vec![None, Some(Value::Float(level))]) {
             Value::Table(table) => {
                 assert_eq!(table.rows.len(), fit.terms.len(), "{name}");
-                assert!(table.title.starts_with("ci · "), "{name}: {}", table.title);
+                assert!(table.title.starts_with("ci: "), "{name}: {}", table.title);
             }
             other => panic!("{name}: ci() gave {other:?}"),
         }
@@ -572,11 +572,7 @@ fn the_estimator_interface_agrees_with_r_on_every_reference_fit() {
             Value::Table(table) => {
                 assert_eq!(table.rows.len(), k, "{name}");
                 assert_eq!(table.columns.len(), k + 1, "{name}");
-                assert!(
-                    table.title.starts_with("vcov · "),
-                    "{name}: {}",
-                    table.title
-                );
+                assert!(table.title.starts_with("vcov: "), "{name}: {}", table.title);
                 // The method gives the matrix as a table of printed cells, which holds no
                 // number to measure. Each cell is first held to be the printed form of the
                 // fit's value, and that value is then held to R's: the two together say that
@@ -895,7 +891,7 @@ fn the_plain_boundaries_of_each_method() {
     let outcome = run(&format!("{T}m.vcov()\n"));
     assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
     let matrix = &outcome.output.stdout;
-    assert!(matrix.contains("vcov · classical"), "{matrix}");
+    assert!(matrix.contains("vcov: classical"), "{matrix}");
     assert!(
         matrix.contains("female") && !matrix.contains("twice"),
         "{matrix}"

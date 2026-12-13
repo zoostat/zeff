@@ -1,18 +1,18 @@
-tabulate · wages · union
+tabulate: wages, union
 
   union        N       %
   no      12,556    68.2
   yes      5,856    31.8
   ──────────────────────
   Total   18,412   100.0
-summary · by union
+summary: by union
 
   union   variable        N   missing     mean      sd     min      max
   no      educ       12,556         0   13.543   2.491   8.000   20.000
   yes     educ        5,856         0   13.381   2.467   8.000   20.000
   no      exper      12,541        15   14.580   7.411   0.000   36.000
   yes     exper       5,849         7   16.124   7.634   0.000   36.000
-glm · union ~ educ + exper + female + industry · binomial, logit
+glm: union ~ educ + exper + female + industry, binomial, logit
 N = 18,390 (22 rows dropped for NA in model variables)
 standard errors: clustered by worker (3,911 clusters, CR1)
 
@@ -33,10 +33,10 @@ standard errors: clustered by worker (3,911 clusters, CR1)
   industry=Health                   -0.4032      0.2511     -1.61     0.108   [-0.8955, 0.0890]
   industry=Public administration     0.4412      0.2556      1.73     0.084   [-0.0597, 0.9421]
 
-log-likelihood -10,930.42 · AIC 21,890.84 · McFadden R² 0.050
-deviance 21,860.84 on 18,375 df · null deviance 23,001.97 on 18,389 df
+log-likelihood -10,930.42, AIC 21,890.84, McFadden R² 0.050
+deviance 21,860.84 on 18,375 df, null deviance 23,001.97 on 18,389 df
 converged in 5 iterations of Fisher scoring
-glm · union ~ educ + exper + female + industry · binomial, logit
+glm: union ~ educ + exper + female + industry, binomial, logit
 N = 18,390 (22 rows dropped for NA in model variables)
 standard errors: clustered by worker (3,911 clusters, CR1)
 odds ratios: exp of the coefficients, standard errors by the delta method; z and p are those of the coefficients
@@ -58,10 +58,10 @@ odds ratios: exp of the coefficients, standard errors by the delta method; z and
   industry=Health                      0.6682      0.1678     -1.61     0.108   [0.4084, 1.0931]
   industry=Public administration       1.5545      0.3973      1.73     0.084   [0.9420, 2.5653]
 
-log-likelihood -10,930.42 · AIC 21,890.84 · McFadden R² 0.050
-deviance 21,860.84 on 18,375 df · null deviance 23,001.97 on 18,389 df
+log-likelihood -10,930.42, AIC 21,890.84, McFadden R² 0.050
+deviance 21,860.84 on 18,375 df, null deviance 23,001.97 on 18,389 df
 converged in 5 iterations of Fisher scoring
-glm · union ~ educ + exper + female + industry · binomial, probit
+glm: union ~ educ + exper + female + industry, binomial, probit
 N = 18,390 (22 rows dropped for NA in model variables)
 standard errors: clustered by worker (3,911 clusters, CR1)
 
@@ -82,11 +82,11 @@ standard errors: clustered by worker (3,911 clusters, CR1)
   industry=Health                   -0.2445      0.1531     -1.60     0.110   [-0.5447, 0.0556]
   industry=Public administration     0.2730      0.1575      1.73     0.083   [-0.0358, 0.5817]
 
-log-likelihood -10,931.66 · AIC 21,893.33 · McFadden R² 0.050
-deviance 21,863.33 on 18,375 df · null deviance 23,001.97 on 18,389 df
+log-likelihood -10,931.66, AIC 21,893.33, McFadden R² 0.050
+deviance 21,863.33 on 18,375 df, null deviance 23,001.97 on 18,389 df
 converged in 8 iterations of Fisher scoring
-margins · lg · average marginal effects
-glm · union ~ educ + exper + female + industry · binomial, logit
+margins: lg, average marginal effects
+glm: union ~ educ + exper + female + industry, binomial, logit
 on the scale of the probability, averaged over the 18,390 observations the fit used
 standard errors: clustered by worker (3,911 clusters, CR1), by the delta method
 
@@ -94,8 +94,8 @@ standard errors: clustered by worker (3,911 clusters, CR1), by the delta method
   educ       dy/dx            -0.0002      0.0035     -0.07     0.945   [-0.0071, 0.0066]
   exper      dy/dx             0.0061      0.0011      5.51    <0.001   [0.0040, 0.0083]
   female     female − male     0.0156      0.0167      0.94     0.349   [-0.0170, 0.0483]
-margins · pr · average marginal effects
-glm · union ~ educ + exper + female + industry · binomial, probit
+margins: pr, average marginal effects
+glm: union ~ educ + exper + female + industry, binomial, probit
 on the scale of the probability, averaged over the 18,390 observations the fit used
 standard errors: clustered by worker (3,911 clusters, CR1), by the delta method
 
@@ -103,8 +103,8 @@ standard errors: clustered by worker (3,911 clusters, CR1), by the delta method
   educ       dy/dx            -0.0004      0.0035     -0.12     0.902   [-0.0072, 0.0064]
   exper      dy/dx             0.0061      0.0011      5.43    <0.001   [0.0039, 0.0082]
   female     female − male     0.0158      0.0167      0.95     0.344   [-0.0169, 0.0484]
-margins · lg · average adjusted prediction
-glm · union ~ educ + exper + female + industry · binomial, logit
+margins: lg, average adjusted prediction
+glm: union ~ educ + exper + female + industry, binomial, logit
 on the scale of the probability, averaged over the 18,390 observations the fit used
 at: exper = 5, 15, 25
 standard errors: clustered by worker (3,911 clusters, CR1), by the delta method
@@ -113,24 +113,24 @@ standard errors: clustered by worker (3,911 clusters, CR1), by the delta method
       5   prediction     0.2575      0.0131     19.67    <0.001   [0.2319, 0.2832]
      15   prediction     0.3160      0.0084     37.59    <0.001   [0.2995, 0.3325]
      25   prediction     0.3806      0.0147     25.86    <0.001   [0.3517, 0.4094]
-compare · with_industry against without
+compare: with_industry against without
 
   model                N   log-likelihood    deviance
   with_industry   18,390       -10,930.42   21,860.84
   without         18,390       -11,415.06   22,830.13
 
 chi2(11) = 969.28   p < 0.001
-test · lg · female == 0
+test: lg, female == 0
 chi2(1) = 0.88   p = 0.348
-curve · lg · ROC
-glm · union ~ educ + exper + female + industry · binomial, logit
+curve: lg, ROC
+glm: union ~ educ + exper + female + industry, binomial, logit
 N = 18,390: 5,849 with `union` 1 and 12,541 with 0
 area under the curve = 0.6515   95% CI [0.6430, 0.6599]
 the curve has 5,721 points, one for each distinct fitted probability; `estimates()` gives them and `plot()` draws the curve
 the interval is DeLong's, from the placements of the ones among the noughts and of the noughts among the ones
 area under the curve: 0.651453
-confusion · lg · cutoff 0.5
-glm · union ~ educ + exper + female + industry · binomial, logit
+confusion: lg, cutoff 0.5
+glm: union ~ educ + exper + female + industry, binomial, logit
 N = 18,390: 5,849 with `union` 1 and 12,541 with 0
 a row is predicted 1 when its fitted probability is at least 0.5
 
@@ -140,10 +140,10 @@ a row is predicted 1 when its fitted probability is at least 0.5
   ────────────────────────────────────────────
   total           1,183        17,207   18,390
 
-sensitivity 0.1185 · specificity 0.9609 · accuracy 0.6930
-positive predictive value 0.5858 · negative predictive value 0.7004
-confusion · lg · cutoff 0.35
-glm · union ~ educ + exper + female + industry · binomial, logit
+sensitivity 0.1185, specificity 0.9609, accuracy 0.6930
+positive predictive value 0.5858, negative predictive value 0.7004
+confusion: lg, cutoff 0.35
+glm: union ~ educ + exper + female + industry, binomial, logit
 N = 18,390: 5,849 with `union` 1 and 12,541 with 0
 a row is predicted 1 when its fitted probability is at least 0.35
 
@@ -153,16 +153,16 @@ a row is predicted 1 when its fitted probability is at least 0.35
   ────────────────────────────────────────────
   total           7,429        10,961   18,390
 
-sensitivity 0.5474 · specificity 0.6629 · accuracy 0.6262
-positive predictive value 0.4310 · negative predictive value 0.7585
-curve · early · ROC
-glm · union ~ educ + exper + female + industry · binomial, logit
+sensitivity 0.5474, specificity 0.6629, accuracy 0.6262
+positive predictive value 0.4310, negative predictive value 0.7585
+curve: early, ROC
+glm: union ~ educ + exper + female + industry, binomial, logit
 N = 4,995: 1,562 with `union` 1 and 3,433 with 0 among the rows of `newdata` (5 left out for NA in a variable of the model)
 area under the curve = 0.6591   95% CI [0.6431, 0.6751]
 the curve has 3,046 points, one for each distinct fitted probability; `estimates()` gives them and `plot()` draws the curve
 the interval is DeLong's, from the placements of the ones among the noughts and of the noughts among the ones
-confusion · early · cutoff 0.35
-glm · union ~ educ + exper + female + industry · binomial, logit
+confusion: early, cutoff 0.35
+glm: union ~ educ + exper + female + industry, binomial, logit
 N = 4,995: 1,562 with `union` 1 and 3,433 with 0 among the rows of `newdata` (5 left out for NA in a variable of the model)
 a row is predicted 1 when its fitted probability is at least 0.35
 
@@ -172,9 +172,9 @@ a row is predicted 1 when its fitted probability is at least 0.35
   ───────────────────────────────────────────
   total           2,428         2,567   4,995
 
-sensitivity 0.6479 · specificity 0.5875 · accuracy 0.6064
-positive predictive value 0.4168 · negative predictive value 0.7857
-failed · Z0803 at line 67: glm: `dose` perfectly predicts `cured` (separation)
+sensitivity 0.6479, specificity 0.5875, accuracy 0.6064
+positive predictive value 0.4168, negative predictive value 0.7857
+failed: Z0803 at line 67, glm: `dose` perfectly predicts `cured` (separation)
 the fit failed: true
 Table 1. Union membership: logit and probit
 

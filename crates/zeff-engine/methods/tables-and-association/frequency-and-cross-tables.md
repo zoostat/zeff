@@ -18,7 +18,7 @@ the groups. Rows with a missing value are counted on a line of their own.
 ## Example
 > let staff = dataset(staff)
 > staff.tabulate([region, training], percent: row)
-tabulate · staff · region × training · row %
+tabulate: staff, region × training, row %
 
   region      no     yes   Total
   North      337     273     610

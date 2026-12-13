@@ -206,7 +206,7 @@ fn a_valid_instrument_and_each_way_one_fails() {
     let edge = zeff_validation::check("exclusion_check", "r/partial.json", "edge cases");
     assert_eq!(
         stdout,
-        "exclusion_check · m · offer as an instrument for training\noffer satisfies the exclusion restriction in the graph\n\n  the instrument                                in the graph\n  no descendant of training                     yes\n  reaches productivity through training alone   yes\n  no regressor below training                   yes\n  related to training                           yes\n\nno regressor is held fixed: the fit has none but the instrumented\n"
+        "exclusion_check: m, offer as an instrument for training\noffer satisfies the exclusion restriction in the graph\n\n  the instrument                                in the graph\n  no descendant of training                     yes\n  reaches productivity through training alone   yes\n  no regressor below training                   yes\n  related to training                           yes\n\nno regressor is held fixed: the fit has none but the instrumented\n"
     );
     // A direct effect on the outcome.
     let direct = "dag {\n    offer -> training -> productivity\n    offer -> productivity\n}";
@@ -614,7 +614,7 @@ fn data_selected_on_what_the_exposure_or_the_outcome_brings_about() {
     let (stdout, stderr) = checked(below, BY_OFFER, "offer");
     assert_eq!(
         stdout,
-        "exclusion_check · m · offer as an instrument for training\n\
+        "exclusion_check: m, offer as an instrument for training\n\
          offer does not satisfy the exclusion restriction in the graph\n\
          \n  \
          the instrument                                in the graph\n  \

@@ -48,7 +48,7 @@ fn result(
 #[test]
 fn a_test_result_prints_in_the_shape_of_section_10_2() {
     let test = result(
-        "test · m3 · educ == exper",
+        "test: m3, educ == exper",
         &[],
         None,
         stat("F", 4.213, &[1.0, 18_179.0]),
@@ -84,7 +84,7 @@ fn a_test_result_prints_in_the_shape_of_section_10_2() {
         after: Vec::new(),
     };
     let compare = result(
-        "compare · m2 against m1",
+        "compare: m2 against m1",
         &[],
         Some(models),
         stat("F", 30.714_9, &[11.0, 18_167.0]),
@@ -92,14 +92,14 @@ fn a_test_result_prints_in_the_shape_of_section_10_2() {
         &[],
     );
     let welch = result(
-        "t_test · Welch two-sample · lwage by female",
+        "t_test: Welch two-sample, lwage by female",
         &["difference (male − female) = 0.153   95% CI [0.138, 0.168]"],
         None,
         stat("t", 20.42, &[18_074.2]),
         1e-90,
         &["Hedges' g = 0.30   95% CI [0.27, 0.33]"],
     );
-    let z = result("test · z", &[], None, stat("z", 1.96, &[]), 0.05, &[]);
+    let z = result("test: z", &[], None, stat("z", 1.96, &[]), 0.05, &[]);
     let text = [test, compare, welch, z]
         .iter()
         .map(show)
@@ -147,7 +147,7 @@ fn the_statistic_line_rounds_as_section_3_8_says() {
 
 #[test]
 fn type_names_and_tests_of_results_and_terms() {
-    let test = result("test · m", &[], None, stat("F", 1.0, &[1.0, 2.0]), 0.5, &[]);
+    let test = result("test: m", &[], None, stat("F", 1.0, &[1.0, 2.0]), 0.5, &[]);
     let ty = |name: &str| TypeValue {
         name: name.to_string(),
         format: None,
@@ -168,5 +168,5 @@ fn type_names_and_tests_of_results_and_terms() {
     assert_eq!(show(&term), "educ\n");
     assert_eq!(term.type_word(), "a Term");
     assert_eq!(test.type_word(), "a TestResult");
-    assert!(show(&Value::List(vec![test])).starts_with("TestResult · test · m\n"));
+    assert!(show(&Value::List(vec![test])).starts_with("TestResult: test, m\n"));
 }

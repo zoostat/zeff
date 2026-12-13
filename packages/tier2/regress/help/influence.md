@@ -72,7 +72,7 @@ residuals, fitted, r_squared
 > let wages = dataset(wages)
 > let m = wages.reg(log(wage) ~ educ + exper + female)
 > m.influence().summary([leverage, cooks_distance, studentized])
-summary · frame
+summary: frame
 
   variable              N   missing    mean      sd      min     max
   leverage         18,179       233   0.000   0.000    0.000   0.001
@@ -86,7 +86,7 @@ warning[W0201]: 233 rows with NA in leverage, 233 with NA in cooks_distance and 
 >     .sort(d, desc: true)
 >     .select([worker, year, wage, educ, exper, d])
 >     .head(5)
-frame · 5 rows × 6 variables · panel worker × year
+frame: 5 rows × 6 variables, panel worker × year
 
       worker   year   wage   educ   exper             d
   1      164   2013   3.53     18       6    0.00169034

@@ -67,7 +67,7 @@ test, compare, coef, vcov
 // The ratio of two coefficients, and the wage gain of four years of schooling.
 > let m = dataset(wages).reg(log(wage) ~ educ + exper + female)
 > m.derive(ratio = educ / exper, gain = exp(educ * 4) - 1)
-derive · m
+derive: m
 
   term    estimate   std.error   t value   p value   95% CI
   ratio     3.4518      0.0775     44.55    <0.001   [3.2999, 3.6037]
@@ -76,7 +76,7 @@ derive · m
 // An odds ratio of a logit, with its delta-method standard error.
 > let g = dataset(wages).glm(union ~ educ + exper + female, family: binomial)
 > g.derive(odds = exp(female))
-derive · g
+derive: g
 
   term   estimate   std.error   z value   p value   95% CI
   odds     1.0571      0.0337     31.41    <0.001   [0.9912, 1.1231]

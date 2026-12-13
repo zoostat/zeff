@@ -2,7 +2,7 @@
 source: packages/tier1/plot/tests/printing.rs
 expression: text
 ---
-plot · rate · percent against month
+plot: rate, percent against month
 
   axis   title     scale    limits             breaks
   x      month     linear   0.6 to 9.4         2, 4, 6, 8
@@ -11,7 +11,7 @@ plot · rate · percent against month
   layer   mark     data   marks   settings
       1   points   rate       4   size 4.5, alpha 1
       2   step     rate       4   width 1, 1 line
-plot · rate · percent against month
+plot: rate, percent against month
 
   axis   title     scale    limits             breaks
   x      month     linear   0.6 to 9.4         2, 4, 6, 8
@@ -20,7 +20,7 @@ plot · rate · percent against month
   layer   mark   data   marks   settings
       1   step   rate       4   color firebrick, width 1, direction vh, 1 line
       2   step   rate       4   width 0.5, direction mid, linetype dashed, 1 line
-plot · w · wage against year
+plot: w, wage against year
 
   axis   title           scale    limits               breaks
   x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020

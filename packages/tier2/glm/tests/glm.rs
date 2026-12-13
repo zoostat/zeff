@@ -1794,7 +1794,7 @@ fn a_model_without_a_constant_agrees_with_r() {
     }
     let table = printed(&format!("{SMALL}d.glm(y ~ a - 1, family: binomial)\n"));
     assert!(
-        table.contains("deviance 10.41 on 7 df · null deviance 11.09 on 8 df"),
+        table.contains("deviance 10.41 on 7 df, null deviance 11.09 on 8 df"),
         "{table}"
     );
     glm_on("edge cases").edge(

@@ -72,7 +72,7 @@ report, export, datasets
 ## Examples
 // How to cite a dataset that ships with Zeff.
 > cite(sleep)
-references of the dataset `sleep` · 2 works
+references of the dataset `sleep`: 2 works
 Student (1908), The probable error of a mean, Biometrika 6, 1–25.
 Cushny, A. R. and Peebles, A. R. (1905), The action of optical isomers II: hyoscines, Journal of Physiology 32, 501–510.
 
@@ -82,7 +82,7 @@ Cushny, A. R. and Peebles, A. R. (1905), The action of optical isomers II: hyosc
 >     .cite()
 >     .to(Frame)
 >     .select([key, year])
-frame · 5 rows × 2 variables
+frame: 5 rows × 2 variables
 
       key             year
   1   davidson2004    2004
@@ -93,7 +93,7 @@ frame · 5 rows × 2 variables
 
 // The works behind a test as BibTeX, the name written as an option.
 > cite(name: t_test, format: bibtex)
-references of `t_test` · 3 works · BibTeX
+references of `t_test`: 3 works, BibTeX
 @article{welch1947,
   author = {Welch},
   title = {{The generalization of "Student's" problem when several different population variances are involved}},

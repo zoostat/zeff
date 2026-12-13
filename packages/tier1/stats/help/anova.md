@@ -217,7 +217,7 @@ t_test, kruskal_test, reg, tabulate, posthoc, p_adjust
 >     site = [1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3],
 > )
 > g.anova(s, group: site)
-anova · Welch one-way · s by site
+anova: Welch one-way, s by site
   H0: the population means of s are equal in all 3 groups of site          μ₁ = μ₂ = μ₃
   H1: at least one group of site has a different population mean of s      not all equal
 
@@ -233,7 +233,7 @@ Welch's F over 3 groups, the variances not assumed equal; eta squared = SS betwe
 
 // The classical F on the pooled variance, with its table of sums of squares.
 > g.anova(s, group: site, equal_var: true)
-anova · classical one-way · s by site
+anova: classical one-way, s by site
   H0: the population means of s are equal in all 3 groups of site          μ₁ = μ₂ = μ₃
   H1: at least one group of site has a different population mean of s      not all equal
 
@@ -256,7 +256,7 @@ classical F over 3 groups on the pooled within-group variance; eta squared = SS 
 // On the shipped wages: the log wage across the twelve industries.
 > let wages = dataset(wages).add(lwage = log(wage))
 > wages.anova(lwage, group: industry)
-anova · Welch one-way · lwage by industry
+anova: Welch one-way, lwage by industry
   H0: the population means of lwage are equal in all 12 groups of industry         μ₁ = μ₂ = … = μ₁₂
   H1: at least one group of industry has a different population mean of lwage      not all equal
 
@@ -299,7 +299,7 @@ note: 211 rows with NA in lwage dropped (line 9)
 > trial.anova(gain ~ dose * diet)
 note: `dose` replaced the variable of that name (line 10)
 note: `diet` replaced the variable of that name (line 10)
-anova · factorial, type 2 · gain ~ dose * diet
+anova: factorial, type 2, gain ~ dose * diet
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
   source      df       SS       MS       F   p value   partial eta squared
@@ -316,7 +316,7 @@ partial eta squared = SS / (SS + SS residual); N = 16
 
 // Type 3: each term adjusted for every other, the interaction included.
 > trial.anova(gain ~ dose * diet, type: 3)
-anova · factorial, type 3 · gain ~ dose * diet
+anova: factorial, type 3, gain ~ dose * diet
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
   source      df       SS       MS       F   p value   partial eta squared
@@ -333,7 +333,7 @@ partial eta squared = SS / (SS + SS residual); N = 16
 
 // Type 1: each term adjusted for those written before it, here with a covariate last.
 > trial.anova(gain ~ dose + diet + age, type: 1)
-anova · factorial, type 1 · gain ~ dose + diet + age
+anova: factorial, type 1, gain ~ dose + diet + age
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
   source     df       SS       MS       F   p value   partial eta squared
@@ -353,7 +353,7 @@ partial eta squared = SS / (SS + SS residual); N = 16
 >     .anova(gain ~ dose * diet)
 >     .estimates()
 >     .select([term, estimate, statistic, df, df2, p_value])
-frame · 6 rows × 6 variables
+frame: 6 rows × 6 variables
 
       term                               estimate   statistic   df   df2       p_value
   1   dose                                     NA     31.6028    1    10   0.000220956
@@ -365,7 +365,7 @@ frame · 6 rows × 6 variables
 
 // Categories and a covariate on the wages; a number is made a category in the formula.
 > wages.anova(lwage ~ industry * category(female) + educ)
-anova · factorial, type 2 · lwage ~ industry * category(female) + educ
+anova: factorial, type 2, lwage ~ industry * category(female) + educ
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
   source                df         SS        MS         F   p value   partial eta squared
@@ -384,7 +384,7 @@ note: 211 rows with NA in a model variable dropped (line 27)
 
 // Omega squared in place of eta squared, in the one-way form.
 > g.anova(s, group: site, effect: omega)
-anova · Welch one-way · s by site
+anova: Welch one-way, s by site
   H0: the population means of s are equal in all 3 groups of site          μ₁ = μ₂ = μ₃
   H1: at least one group of site has a different population mean of s      not all equal
 
@@ -406,7 +406,7 @@ note: 211 rows with NA in lwage dropped (line 29)
 
 // The partial omega squared of each term of a formula.
 > trial.anova(gain ~ dose * diet, effect: omega)
-anova · factorial, type 2 · gain ~ dose * diet
+anova: factorial, type 2, gain ~ dose * diet
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
   source      df       SS       MS       F   p value   partial omega squared
@@ -424,7 +424,7 @@ note: F is below 1 for `dose:diet`, so its partial omega squared is negative; re
 
 // The omega squared that Stata computes, from the F of each term.
 > trial.anova(gain ~ dose * diet, effect: omega_f)
-anova · factorial, type 2 · gain ~ dose * diet
+anova: factorial, type 2, gain ~ dose * diet
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
   source      df       SS       MS       F   p value   partial omega squared from F
@@ -466,7 +466,7 @@ note: F is below 1 for `dose:diet`, so its partial omega squared from F is negat
 >     weights: count,
 >     weight_type: frequency,
 > )
-anova · Welch one-way · score by arm
+anova: Welch one-way, score by arm
   H0: the population means of score are equal in all 2 groups of arm          μ₁ = μ₂
   H1: at least one group of arm has a different population mean of score      not all equal
 

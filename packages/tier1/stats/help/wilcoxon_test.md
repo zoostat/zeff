@@ -120,7 +120,7 @@ t_test, kruskal_test, anova
 >     y = [0.878, 0.647, 0.598, 2.05, 1.06, 1.29, 1.06, 3.14, 1.29],
 > )
 > d.wilcoxon_test(x, mu: 1)
-wilcoxon_test · signed rank · x
+wilcoxon_test: signed rank, x
   H0: the distribution of x is symmetric about 1
   H1: the distribution of x is not symmetric about 1; values tend to lie on one side of it
 
@@ -132,7 +132,7 @@ exact p-value, no ties
 
 // Paired measurements, one-sided: do the values of x tend to exceed those of y on the same rows?
 > d.wilcoxon_test(x, y, paired: true, alternative: greater)
-wilcoxon_test · signed rank · paired · x and y
+wilcoxon_test: signed rank, paired, x and y
   H0: the distribution of the paired differences x − y is symmetric about 0
   H1: the paired differences x − y tend to lie above 0
 
@@ -148,7 +148,7 @@ exact p-value, no ties
 >     grp = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2],
 > )
 > g.wilcoxon_test(s, group: grp)
-wilcoxon_test · rank sum · s by grp
+wilcoxon_test: rank sum, s by grp
   H0: the distribution of s is the same in grp=1 and grp=2
   H1: values of s in grp=1 tend to be larger or smaller than in grp=2
 
@@ -163,7 +163,7 @@ exact p-value, no ties
 
 // The normal approximation asked for by name, without the continuity correction.
 > g.wilcoxon_test(s, group: grp, exact: false, correct: false)
-wilcoxon_test · rank sum · s by grp
+wilcoxon_test: rank sum, s by grp
   H0: the distribution of s is the same in grp=1 and grp=2
   H1: values of s in grp=1 tend to be larger or smaller than in grp=2
 
@@ -186,7 +186,7 @@ normal approximation
 >     alternative: two_sided,
 >     level: 0.9,
 > )
-wilcoxon_test · rank sum · s by grp
+wilcoxon_test: rank sum, s by grp
   H0: the distribution of s is the same in grp=1 and grp=2
   H1: values of s in grp=1 tend to be larger or smaller than in grp=2
 
@@ -206,7 +206,7 @@ exact p-value, no ties
 >     count = [3, 8, 14, 9, 4, 6, 11, 12, 5, 2],
 > )
 > scores.wilcoxon_test(score, group: arm, exact: false, weights: count, weight_type: frequency)
-wilcoxon_test · rank sum · score by arm
+wilcoxon_test: rank sum, score by arm
   H0: the distribution of score is the same in a and b
   H1: values of score in a tend to be larger or smaller than in b
 

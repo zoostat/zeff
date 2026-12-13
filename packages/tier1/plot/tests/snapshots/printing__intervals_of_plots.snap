@@ -2,7 +2,7 @@
 source: packages/tier1/plot/tests/printing.rs
 expression: text
 ---
-plot · m · mean against arm
+plot: m, mean against arm
 
   axis   title   scale      limits         breaks
   x      arm     category   0.4 to 2.6     a, b
@@ -11,7 +11,7 @@ plot · m · mean against arm
   layer   mark        data   marks   settings
       1   points      m          4   size 4.5, alpha 1
       2   errorbars   m          4   low lower, high upper, interval given, width 0.3
-plot · m · mean against arm
+plot: m, mean against arm
 
   axis   title   scale      limits             breaks
   x      arm     category   0.4 to 2.6         a, b
@@ -19,7 +19,7 @@ plot · m · mean against arm
 
   layer   mark        data   marks   settings
       1   errorbars   m          4   low mean - 1.96 * se, high mean + 1.96 * se, interval given, width 0
-plot · m · mean against arm
+plot: m, mean against arm
 
   axis   title   scale      limits            breaks
   x      arm     category   0.4 to 2.6        a, b
@@ -31,7 +31,7 @@ plot · m · mean against arm
   layer   mark        data   marks   settings
       1   bars        m          4   width 0.9, position dodge, alpha 1
       2   errorbars   m          4   low lower, high upper, interval given, width 0.3
-plot · m · lower against arm
+plot: m, lower against arm
 
   axis   title   scale      limits         breaks
   x      arm     category   0.4 to 2.6     a, b
@@ -39,7 +39,7 @@ plot · m · lower against arm
 
   layer   mark        data   marks   settings
       1   errorbars   m          4   low lower, high upper, interval given, width 0.3
-plot · m · mean against dose
+plot: m, mean against dose
 
   axis   title   scale    limits           breaks
   x      dose    linear   0.785 to 2.215   0.8, 1, 1.2, 1.4, 1.6, 1.8, 2, 2.2
@@ -50,7 +50,7 @@ plot · m · mean against dose
       2   errorbars   m          4   low lower, high upper, interval given, width 0.3
 
 coordinates: flipped, `x` up the side and `y` along the foot
-plot · m · mean against arm
+plot: m, mean against arm
 
   axis   title   scale      limits         breaks
   x      arm     category   0.4 to 2.6     a, b
@@ -60,7 +60,7 @@ plot · m · mean against arm
       1   errorbars   m          4   low lower, high upper, interval given, width 0.3
 
 panels: 2 by sex: f, m
-plot · m · mean against arm
+plot: m, mean against arm
 
   axis   title   scale      limits         breaks
   x      arm     category   0.4 to 2.6     a, b
@@ -68,7 +68,7 @@ plot · m · mean against arm
 
   layer   mark        data   marks   settings
       1   errorbars   m          4   low upper, high lower, interval given, width 0.3
-plot · m · mean against arm
+plot: m, mean against arm
 
   axis   title   scale      limits       breaks
   x      arm     category   0.4 to 2.6   a, b

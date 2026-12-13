@@ -104,7 +104,7 @@ dag, export, labels, theme, adjustment_sets, check
 >     latent ability
 > }
 > g.plot(exposure: training, outcome: productivity)
-plot · causal graph · 6 nodes, 7 edges
+plot: causal graph, 6 nodes, 7 edges
 
   node           kind       part
   ability        latent
@@ -118,7 +118,7 @@ placed in layers, down the page
 
 // The layers from left to right, with more room between them.
 > g.plot(direction: right, spacing: [14, 5])
-plot · causal graph · 6 nodes, 7 edges
+plot: causal graph, 6 nodes, 7 edges
 
   node           kind
   ability        latent
@@ -133,7 +133,7 @@ placed in layers, to the right
 
 // Age and region kept on the layer of ability.
 > g.plot(same_rank: [[ability, age, region]])
-plot · causal graph · 6 nodes, 7 edges
+plot: causal graph, 6 nodes, 7 edges
 
   node           kind
   ability        latent
@@ -153,7 +153,7 @@ on one layer: ability, age, region
 >     latent u
 > }
 > f.plot(layout: [". u .", "x m y"])
-plot · causal graph · 4 nodes, 4 edges
+plot: causal graph, 4 nodes, 4 edges
 
   node   kind
   x      observed
@@ -165,7 +165,7 @@ placed by the script, each node on its place of a grid
 
 // The same places by name, as a column and a row.
 > f.plot(at: {u: [1, 0], x: [0, 1], m: [1, 1], y: [2, 1]})
-plot · causal graph · 4 nodes, 4 edges
+plot: causal graph, 4 nodes, 4 edges
 
   node   kind
   x      observed

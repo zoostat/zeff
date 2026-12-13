@@ -27,7 +27,7 @@
 /// >     .add(z = standardize(wage))
 /// > w.head(3)
 /// warning[W0201]: 26 rows with NA in wage were skipped (line 1)
-/// frame · 3 rows × 4 variables · panel worker × year
+/// frame: 3 rows × 4 variables, panel worker × year
 ///
 ///       worker   year    wage           z
 ///   1        1   2019   26.39   -0.286874
@@ -43,7 +43,7 @@
 /// >     .where(worker == 1)
 /// >     .select([worker, year, wage, z])
 /// >     .head(3)
-/// frame · 3 rows × 4 variables · panel worker × year
+/// frame: 3 rows × 4 variables, panel worker × year
 ///
 ///       worker   year    wage           z
 ///   1        1   2015   18.08   -0.659662
@@ -52,7 +52,7 @@
 /// warning[W0201]: 211 rows with NA in wage were skipped (line 7)
 /// example: A column with no spread has no z-scores: every row is `NA`, with a warning.
 /// > frame(x = [5, 5, 5]).add(z = standardize(x))
-/// frame · 3 rows × 2 variables
+/// frame: 3 rows × 2 variables
 ///
 ///       x    z
 ///   1   5   NA

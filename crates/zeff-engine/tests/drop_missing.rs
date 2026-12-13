@@ -154,7 +154,7 @@ proptest! {
         prop_assert_eq!(out.exit_code, 0, "{}", out.output.stderr);
         let mut expected = format!("0\n{}\n", ids.len());
         if !ids.is_empty() {
-            expected.push_str(&format!("Column<Int> · {} value{}\n", ids.len(), if ids.len() == 1 { "" } else { "s" }));
+            expected.push_str(&format!("Column<Int>: {} value{}\n", ids.len(), if ids.len() == 1 { "" } else { "s" }));
             for id in &ids {
                 expected.push_str(&format!("{id}\n"));
             }

@@ -50,7 +50,7 @@ inner  space
 // Row by row, the first step after reading names typed by hand.
 > let people = frame(name = ["  Ann Lee", "bob STONE ", NA], code = ["A-12", "b-7", "C-103"])
 > people.add(clean = trim(name))
-frame · 3 rows × 3 variables
+frame: 3 rows × 3 variables
 
       name         code    clean
   1     Ann Lee    A-12    Ann Lee

@@ -21,7 +21,7 @@ line under the title says how many clusters there are. The same option follows `
 ## Example
 > let wages = dataset(wages)
 > wages.reg(log(wage) ~ educ + exper + female, cluster: worker)
-reg · log(wage) ~ educ + exper + female
+reg: log(wage) ~ educ + exper + female
 N = 18,179 (233 rows dropped for NA in model variables)
 standard errors: clustered by worker (3,911 clusters, CR1)
 
@@ -31,7 +31,7 @@ standard errors: clustered by worker (3,911 clusters, CR1)
   exper           0.0220      0.0008     26.63    <0.001   [0.0204, 0.0236]
   female         -0.1329      0.0122    -10.86    <0.001   [-0.1569, -0.1089]
 
-R² 0.203 · adjusted R² 0.203
+R² 0.203, adjusted R² 0.203
 note: 33 of the 3,911 clusters hold one observation (line 2)
 
 ## What it uses

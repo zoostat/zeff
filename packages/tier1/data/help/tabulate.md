@@ -81,7 +81,7 @@ summary, describe, aggregate, n_distinct, chi2_test
 // A labelled variable: its labels, its counts and each one's share of all rows.
 > let wages = dataset(wages)
 > wages.tabulate(union)
-tabulate · wages · union
+tabulate: wages, union
 
   union        N       %
   no      12,556    68.2
@@ -91,7 +91,7 @@ tabulate · wages · union
 
 // A category with twelve levels, in the order of its levels.
 > wages.tabulate(industry)
-tabulate · wages · industry
+tabulate: wages, industry
 
   industry                     N       %
   Agriculture                535     2.9
@@ -111,7 +111,7 @@ tabulate · wages · industry
 
 // A cross-table with the percentage of each row under its counts.
 > wages.tabulate([female, union], percent: row)
-tabulate · wages · female × union · row %
+tabulate: wages, female × union, row %
 
   female       no     yes    Total
   male      6,516   2,975    9,491
@@ -128,7 +128,7 @@ tabulate · wages · female × union · row %
 >     smoker = [true, false, true, NA, false, false],
 > )
 > small.tabulate([sex, smoker])
-tabulate · small · sex × smoker
+tabulate: small, sex × smoker
 
   sex     false   true   NA   Total
   f           1      1    1       3

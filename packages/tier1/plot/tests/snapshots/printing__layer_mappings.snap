@@ -2,7 +2,7 @@
 source: packages/tier1/plot/tests/printing.rs
 expression: text
 ---
-plot · d · wage against educ
+plot: d, wage against educ
 
   axis   title                scale    limits            breaks
   x      Years of schooling   linear   7.4 to 20.6       8, 10, 12, 14, 16, 18, 20
@@ -11,7 +11,7 @@ plot · d · wage against educ
   layer   mark     data   marks   settings
       1   points   d        531   size 4.5, alpha 0.4
       2   points   d        537   y fitted, color firebrick, size 3, alpha 1
-plot · d · wage against educ
+plot: d, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -20,7 +20,7 @@ plot · d · wage against educ
   layer   mark     data   marks   settings
       1   points   d        531   size 4.5, alpha 1
       2   points   d        531   y wage * 2, size 4.5, alpha 1
-plot · d · wage against educ
+plot: d, wage against educ
 
   axis   title                scale    limits            breaks
   x      Years of schooling   linear   7.4 to 20.6       8, 10, 12, 14, 16, 18, 20
@@ -32,7 +32,7 @@ plot · d · wage against educ
   layer   mark     data   marks   settings
       1   points   d        531   x educ, y wage, color by union, size 4.5, alpha 1
       2   points   d        531   x educ, y log(wage) * 20, size 4.5, shape cross, alpha 1
-plot · d · wage against educ
+plot: d, wage against educ
 
   axis   title                scale    limits            breaks
   x      Years of schooling   linear   7.4 to 20.6       8, 10, 12, 14, 16, 18, 20
@@ -44,7 +44,7 @@ plot · d · wage against educ
   layer   mark     data   marks   settings
       1   points   d        531   size 4.5, alpha 1
       2   points   d        537   y fitted, color by female, size 4.5, alpha 1
-plot · d · wage against educ
+plot: d, wage against educ
 
   axis   title                scale    limits            breaks
   x      Years of schooling   linear   -1.25 to 26.25    0, 5, 10, 15, 20, 25
@@ -57,7 +57,7 @@ plot · d · wage against educ
   layer   mark     data   marks   settings
       1   points   d        530   size by hours, alpha 1
       2   points   d        530   x exper, size 6, shape by female, alpha 1
-plot · d · wage against educ
+plot: d, wage against educ
 
   axis   title                scale    limits            breaks
   x      Years of schooling   linear   7.4 to 20.6       8, 10, 12, 14, 16, 18, 20

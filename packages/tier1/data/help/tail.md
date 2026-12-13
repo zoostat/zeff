@@ -45,7 +45,7 @@ head, describe, where
 ## Examples
 // The last three rows; the rows of the frame given back are numbered from 1.
 > dataset(firms).tail(3)
-frame · 3 rows × 4 variables
+frame: 3 rows × 4 variables
 
       firm   industry        size   founded
   1    398   Construction       0   1965-11-27
@@ -54,7 +54,7 @@ frame · 3 rows × 4 variables
 
 // `n:` by its name.
 > dataset(sleep).tail(n: 2)
-frame · 2 rows × 3 variables
+frame: 2 rows × 3 variables
 
       extra   group               id
   1     4.6   laevo-hyoscyamine    9
@@ -62,7 +62,7 @@ frame · 2 rows × 3 variables
 
 // After a sort: the three longest gains in sleep.
 > dataset(sleep).sort(extra).tail(n: 3)
-frame · 3 rows × 3 variables
+frame: 3 rows × 3 variables
 
       extra   group               id
   1     4.4   laevo-hyoscyamine    6

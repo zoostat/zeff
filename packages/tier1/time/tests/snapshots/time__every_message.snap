@@ -95,7 +95,7 @@ error[Z0401]: `d` of `year` must be a Date or DateTime, but this is an Int
 let f = frame(s = ["2026-10-16", "no", "x"])
 f.add(d = date(s))
 ---
-frame · 3 rows × 2 variables
+frame: 3 rows × 2 variables
 
       s            d
   1   2026-10-16   2026-10-16
@@ -107,7 +107,7 @@ warning[W0203]: text that is not a date in ISO 8601 became NA in 2 rows (line 2)
 let f = frame(s = ["2026-10-16T09:30:00Z", "2026-10-16T09:30:00+02:00", "no"])
 f.add(t = datetime(s))
 ---
-frame · 3 rows × 2 variables
+frame: 3 rows × 2 variables
 
       s                           t
   1   2026-10-16T09:30:00Z        2026-10-16T09:30:00
@@ -121,7 +121,7 @@ warning[W0203]: text that is not a date and time in ISO 8601 became NA in 1 row 
 let f = frame(s = ["16/10/2026", "no"])
 f.add(d = date(s, format: "%d/%m/%Y"))
 ---
-frame · 2 rows × 2 variables
+frame: 2 rows × 2 variables
 
       s            d
   1   16/10/2026   2026-10-16
@@ -144,7 +144,7 @@ warning[W0203]: a date outside years 1 to 9999 became NA (line 1)
 let f = frame(d = [date("9999-12-31"), date("2026-10-16")])
 f.add(e = add_time(d, 1))
 ---
-frame · 2 rows × 2 variables
+frame: 2 rows × 2 variables
 
       d            e
   1   9999-12-31   NA

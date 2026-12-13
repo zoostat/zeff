@@ -2,7 +2,7 @@
 source: packages/tier1/plot/tests/printing.rs
 expression: text
 ---
-plot · d · score against theoretical
+plot: d, score against theoretical
 
   axis   title                                 scale    limits              breaks
   x      Quantiles of normal(mean: 0, sd: 1)   linear   -1.7013 to 1.7013   -1.5, -1, -0.5, 0, 0.5, 1, 1.5
@@ -11,7 +11,7 @@ plot · d · score against theoretical
   layer   mark     data            marks   settings
       1   points   d                  10   size 4.5, alpha 1
       2   lines    its own frame       2   y line, width 1, 1 line
-plot · d · score against theoretical
+plot: d, score against theoretical
 
   axis   title                   scale    limits                breaks
   x      Quantiles of t(df: 3)   linear   -2.35306 to 2.35306   -2, -1, 0, 1, 2
@@ -20,7 +20,7 @@ plot · d · score against theoretical
   layer   mark     data            marks   settings
       1   points   d                  10   size 4.5, alpha 1
       2   lines    its own frame       2   y line, width 1, 1 line
-plot · d · log(score) against theoretical
+plot: d, log(score) against theoretical
 
   axis   title                                   scale    limits                 breaks
   x      Quantiles of normal(mean: 1, sd: 0.5)   linear   0.351131 to 1.64887    0.4, 0.6, 0.8, 1, 1.2, 1.4, 1.6
@@ -31,7 +31,7 @@ plot · d · log(score) against theoretical
       2   lines    its own frame       4   y line, width 1, 2 lines
 
 panels: 2 by arm: a, b
-plot · d · score against theoretical
+plot: d, score against theoretical
 
   axis   title      scale    limits                breaks
   x      expected   linear   -1.29774 to 1.29774   -1, -0.5, 0, 0.5, 1
@@ -43,7 +43,7 @@ plot · d · score against theoretical
 
 title: Scores against the normal
 panels: 2 by arm: a, b
-plot · d · score against theoretical
+plot: d, score against theoretical
 
   axis   title                                 scale    limits              breaks
   x      Quantiles of normal(mean: 0, sd: 1)   linear   -1.7013 to 1.7013   -1.5, -1, -0.5, 0, 0.5, 1, 1.5

@@ -2,7 +2,7 @@
 source: packages/tier1/stats/tests/association.rs
 expression: "format!(\"{stdout}---\\n{stderr}\")"
 ---
-correlation · f · pearson
+correlation: f, pearson
 N = 8
 
           x       y
@@ -14,14 +14,14 @@ p-values
           x       y
   x           0.010
   y   0.010
-correlation · f · pearson
+correlation: f, pearson
 N = 8
 
           x       y       c
   x   1.000   0.833      NA
   y   0.833   1.000      NA
   c      NA      NA   1.000
-correlation · f · pearson
+correlation: f, pearson
 
           x       y       g
   x   1.000   0.833   1.000
@@ -34,19 +34,19 @@ N per pair
   x   8   8   7
   y   8   8   7
   g   7   7   7
-correlation · f · pearson
+correlation: f, pearson
 N = 7
 
           x       g
   x   1.000   1.000
   g   1.000   1.000
-covariance · f
+covariance: f
 N = 8
 
           x       y
   x   6.000   5.000
   y   5.000   6.000
-covariance · f
+covariance: f
 
           x       g       y
   x   6.000   4.667   5.000

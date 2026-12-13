@@ -65,7 +65,7 @@ abcdef
 // Row by row: the number of each code, to four digits.
 > let people = frame(name = ["  Ann Lee", "bob STONE ", NA], code = ["A-12", "b-7", "C-103"])
 > people.add(number = pad(extract(code, "[0-9]+"), width: 4, fill: "0"))
-frame · 3 rows × 3 variables
+frame: 3 rows × 3 variables
 
       name         code    number
   1     Ann Lee    A-12    0012

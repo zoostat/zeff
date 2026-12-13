@@ -278,7 +278,7 @@ fn test_agrees_with_the_wald_f_written_out_in_r() {
                 &vec![number(&case["q"]), number(&case["df"])],
             );
         }
-        assert_eq!(result.title, format!("test · {key} · {}", texts.join(", ")));
+        assert_eq!(result.title, format!("test: {key}, {}", texts.join(", ")));
         assert_eq!(result.method, "test");
         assert_eq!(result.n, fit.n, "{what}");
     }
@@ -337,7 +337,7 @@ fn compare_agrees_with_anova_and_the_wald_f_of_the_extra_terms() {
             assert_eq!(
                 result.title,
                 format!(
-                    "compare · {} against {}",
+                    "compare: {} against {}",
                     a.name.as_deref().unwrap(),
                     b.name.as_deref().unwrap()
                 )
@@ -397,7 +397,7 @@ fn derive_agrees_with_the_delta_method_through_deriv() {
             Value::Table(t) => t,
             other => panic!("{what}: not a table: {other:?}"),
         };
-        assert_eq!(table.title, format!("derive · {key}"));
+        assert_eq!(table.title, format!("derive: {key}"));
         let headings: Vec<&str> = table.columns.iter().map(|(h, _)| h.as_str()).collect();
         assert_eq!(
             headings,

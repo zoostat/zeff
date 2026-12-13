@@ -2,7 +2,7 @@
 source: crates/zeff-cli/tests/cli.rs
 expression: text
 ---
-wide | 2 rows x 4 variables
+wide: 2 rows x 4 variables
 
       a_long_variable_name_01   a_long_variable_name_02
   1                         1                         2

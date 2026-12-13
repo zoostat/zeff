@@ -5,7 +5,7 @@ expression: "all(&[&format!(\"{data}d.aggregate(by: g, spend = mean(spend), shar
 let d = frame(g = ["a", "a", "b", "b"], spend = [10.0, 20.0, 30.0, 50.0], n = [1, 2, 3, 4])
 d.aggregate(by: g, spend = mean(spend), share = sum(spend) / sum(spend), sd_spend = sd(spend))
 ---- exit code 0
-frame · 2 rows × 4 variables
+frame: 2 rows × 4 variables
 
       g   spend   share   sd_spend
   1   a      15       1          0
@@ -19,7 +19,7 @@ note: `sd_spend` reads `spend` as this call has just defined it, one value for e
 let d = frame(g = ["a", "a", "b", "b"], spend = [10.0, 20.0, 30.0, 50.0], n = [1, 2, 3, 4])
 d.aggregate(spend = mean(spend), n = sum(n), ratio = sum(spend) / sum(n))
 ---- exit code 0
-frame · 1 row × 3 variables
+frame: 1 row × 3 variables
 
       spend    n   ratio
   1    27.5   10    2.75
@@ -30,7 +30,7 @@ note: `ratio` reads `spend` and `n` as this call has just defined them, a single
 let d = frame(g = ["a", "a", "b", "b"], spend = [10.0, 20.0, 30.0, 50.0], n = [1, 2, 3, 4])
 d.aggregate(by: g, spend = mean(spend), twice = spend * 2)
 ---- exit code 0
-frame · 2 rows × 3 variables
+frame: 2 rows × 3 variables
 
       g   spend   twice
   1   a      15      30
@@ -42,7 +42,7 @@ note: `twice` reads `spend` as this call has just defined it, one value for each
 let d = frame(g = ["a", "a", "b", "b"], spend = [10.0, 20.0, 30.0, 50.0], n = [1, 2, 3, 4])
 d.aggregate(by: g, sd_spend = sd(spend), spend = mean(spend))
 ---- exit code 0
-frame · 2 rows × 3 variables
+frame: 2 rows × 3 variables
 
       g   sd_spend   spend
   1   a    7.07107      15
@@ -52,7 +52,7 @@ frame · 2 rows × 3 variables
 let d = frame(g = ["a", "a", "b", "b"], spend = [10.0, 20.0, 30.0, 50.0], n = [1, 2, 3, 4])
 d.aggregate(by: g, mean_spend = mean(spend), top = max(spend) - mean_spend)
 ---- exit code 0
-frame · 2 rows × 3 variables
+frame: 2 rows × 3 variables
 
       g   mean_spend   top
   1   a           15     5
@@ -62,7 +62,7 @@ frame · 2 rows × 3 variables
 let d = frame(g = ["a", "a", "b", "b"], spend = [10.0, 20.0, 30.0, 50.0], n = [1, 2, 3, 4])
 d.add(spend = spend * 2, more = spend + 1)
 ---- exit code 0
-frame · 4 rows × 4 variables
+frame: 4 rows × 4 variables
 
       g   spend   n   more
   1   a      20   1     21

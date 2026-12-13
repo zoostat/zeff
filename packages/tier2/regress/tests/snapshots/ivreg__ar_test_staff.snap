@@ -9,7 +9,7 @@ iv.ar_test()
 iv.ci(training)
 
 ---
-ar_test · iv · training
+ar_test: iv, training
   H0: the coefficient of training is zero          β = 0
   H1: the coefficient of training is not zero      β ≠ 0
 F(1, 2,387) = 90.24   p < 0.001

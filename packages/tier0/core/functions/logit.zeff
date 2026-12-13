@@ -29,7 +29,7 @@
 ///   = help: `log1p(x)` is log(1 + x) and is finite at zero; or keep the rows with `where(x > 0)`
 /// example: Row by row, on shares; the missing share stays missing.
 /// > frame(share = [0.1, 0.5, 0.9, NA]).add(log_odds = logit(share))
-/// frame · 4 rows × 2 variables
+/// frame: 4 rows × 2 variables
 ///
 ///       share   log_odds
 ///   1     0.1   -2.19722

@@ -73,27 +73,27 @@ import, export, select, describe
 // A bare name goes to `output/`; the note says what was written.
 > let sleep = dataset(sleep)
 > sleep.save("sleep.csv")
-note: saved output/sleep.csv · 20 rows × 3 variables (line 2)
+note: saved output/sleep.csv, 20 rows × 3 variables (line 2)
 
 // A path with its folder, tab-separated by its extension.
 > sleep.save("output/sleep.tsv")
-note: saved output/sleep.tsv · 20 rows × 3 variables (line 3)
+note: saved output/sleep.tsv, 20 rows × 3 variables (line 3)
 
 // `format:` when the extension does not say.
 > sleep.save("sleep.txt", format: "tsv")
-note: saved output/sleep.txt · 20 rows × 3 variables (line 4)
+note: saved output/sleep.txt, 20 rows × 3 variables (line 4)
 
 // A category written as the position of its level, and a byte-order mark for a spreadsheet that expects one.
 > dataset(firms).save("firms_codes.csv", codes: true, bom: true)
-note: saved output/firms_codes.csv · 400 rows × 4 variables (line 5)
+note: saved output/firms_codes.csv, 400 rows × 4 variables (line 5)
 
 // `version:` is for Stata files, which arrive with release 0.11.0; on a CSV file it changes nothing.
 > sleep.save("sleep_v.csv", version: 118)
-note: saved output/sleep_v.csv · 20 rows × 3 variables (line 6)
+note: saved output/sleep_v.csv, 20 rows × 3 variables (line 6)
 
 // Some rows and some variables of the shipped wages.
 > dataset(wages)
 >     .where(year == 2019)
 >     .select([worker, year, wage])
 >     .save("wages_2019.csv")
-note: saved output/wages_2019.csv · 1,518 rows × 3 variables (line 7)
+note: saved output/wages_2019.csv, 1,518 rows × 3 variables (line 7)

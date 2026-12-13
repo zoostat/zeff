@@ -2,7 +2,7 @@
 source: packages/tier1/plot/tests/printing.rs
 expression: text
 ---
-plot · d · change against dose
+plot: d, change against dose
 
   axis   title    scale    limits       breaks
   x      dose     linear   1 to 4       1, 1.5, 2, 2.5, 3, 3.5, 4
@@ -15,7 +15,7 @@ plot · d · change against dose
       1   points   d          4   size 4.5, alpha 1
 
 coordinates: polar, `x` as the angle and `y` as the distance from the centre
-plot · d · change against arm
+plot: d, change against arm
 
   axis   title    scale      limits       breaks
   x      arm      category   0.5 to 2.5   a, b
@@ -25,7 +25,7 @@ plot · d · change against arm
       1   bars   d          4   width 0.9, alpha 1
 
 coordinates: polar, `x` as the angle and `y` as the distance from the centre
-plot · d · change against dose
+plot: d, change against dose
 
   axis   title    scale    limits           breaks
   x      dose     linear   0.85 to 4.15     1, 1.5, 2, 2.5, 3, 3.5, 4
@@ -38,7 +38,7 @@ plot · d · change against dose
       1   points   d          4   size 4.5, alpha 1
 
 coordinates: flipped, `x` up the side and `y` along the foot
-plot · d · change against dose
+plot: d, change against dose
 
   axis   title    scale    limits       breaks
   x      dose     linear   1 to 4       1, 1.5, 2, 2.5, 3, 3.5, 4
@@ -51,7 +51,7 @@ plot · d · change against dose
       1   points   d          4   size 4.5, alpha 1
 
 coordinates: polar, `x` as the angle and `y` as the distance from the centre
-plot · d · change against dose
+plot: d, change against dose
 
   axis   title    scale    limits       breaks
   x      dose     linear   0 to 8       0, 2, 4, 6, 8
@@ -62,7 +62,7 @@ plot · d · change against dose
 
 coordinates: polar, `x` as the angle and `y` as the distance from the centre
 theme: minimal
-plot · d · change against dose
+plot: d, change against dose
 
   axis   title    scale    limits       breaks
   x      dose     linear   1 to 4       1, 1.5, 2, 2.5, 3, 3.5, 4

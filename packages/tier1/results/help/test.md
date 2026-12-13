@@ -76,16 +76,16 @@ compare, derive, coef, vcov
 // Is a year of schooling worth a year of experience?
 > let m = dataset(wages).reg(log(wage) ~ educ + exper + female)
 > m.test(educ == exper)
-test · m · educ == exper
+test: m, educ == exper
 F(1, 18,175) = 1748.67   p < 0.001
 
 // Two restrictions together, one of them on a sum.
 > m.test(educ + exper == 0.1, female == -0.1)
-test · m · educ + exper == 0.1, female == -0.1
+test: m, educ + exper == 0.1, female == -0.1
 F(2, 18,175) = 13.88   p < 0.001
 
 // After a `glm` the statistic is a chi-squared.
 > let g = dataset(wages).glm(union ~ educ + exper + female, family: binomial)
 > g.test(educ == exper, female == 0)
-test · g · educ == exper, female == 0
+test: g, educ == exper, female == 0
 chi2(2) = 20.39   p < 0.001

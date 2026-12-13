@@ -4,11 +4,11 @@ assertion_line: 198
 expression: "format!(\"{stdout}--- messages ---\\n{}\", without_format_notes(&stderr))"
 ---
 0
-Column<Int> · 3 values
+Column<Int>: 3 values
 0
 0
 0
-frame · 1 row × 3 variables
+frame: 1 row × 3 variables
 
        x   y   flag
   1   42   4   true
@@ -16,13 +16,13 @@ Zurich
 café
 café
 東京
-Column<Bool> · 5 values
+Column<Bool>: 5 values
 false
 false
 false
 false
 false
-Column<Float> · 3 values
+Column<Float>: 3 values
 9
 9
 1.5
@@ -40,7 +40,7 @@ Health
 Public administration
 Retail
 Other
-frame · 12 rows × 12 variables · panel worker × year
+frame: 12 rows × 12 variables, panel worker × year
 
   variable   type        non-missing   missing   example
   worker     Int                  12         0   1
@@ -55,7 +55,7 @@ frame · 12 rows × 12 variables · panel worker × year
   industry   Category             12         0   Retail (12 levels)
   firm       Int                  12         0   99
   i          Category              0        12   NA
-frame · 12 rows × 11 variables · panel worker × year
+frame: 12 rows × 11 variables, panel worker × year
 
   variable   type        non-missing   missing   example
   worker     Int                  12         0   1
@@ -69,7 +69,7 @@ frame · 12 rows × 11 variables · panel worker × year
   female     Int (lab)            12         0   male
   industry   Category             12         0   Retail (12 levels)
   firm       Int                  12         0   99
-Column<Int> · 8 values
+Column<Int>: 8 values
 1
 1
 1

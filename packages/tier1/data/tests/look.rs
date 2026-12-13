@@ -265,7 +265,7 @@ fn describe_counts_every_dataset_as_the_reference_does() {
         let text = &outcome.output.statements[1].stdout;
         let mut lines = text.lines();
         assert!(
-            lines.next().unwrap().starts_with("d · "),
+            lines.next().unwrap().starts_with("d: "),
             "{name}: the title is the frame's header:\n{text}"
         );
         assert_eq!(

@@ -5,7 +5,7 @@ expression: all
 let wages = dataset(wages)
 wages.glm(union ~ educ + exper + female, family: binomial)
 ---
-glm · union ~ educ + exper + female · binomial, logit
+glm: union ~ educ + exper + female, binomial, logit
 N = 18,390 (22 rows dropped for NA in model variables)
 standard errors: classical
 
@@ -15,15 +15,15 @@ standard errors: classical
   exper           0.0277      0.0022     12.32    <0.001   [0.0233, 0.0321]
   female          0.0556      0.0318      1.75     0.081   [-0.0068, 0.1180]
 
-log-likelihood -11,415.06 · AIC 22,838.13 · McFadden R² 0.007
-deviance 22,830.13 on 18,386 df · null deviance 23,001.97 on 18,389 df
+log-likelihood -11,415.06, AIC 22,838.13, McFadden R² 0.007
+deviance 22,830.13 on 18,386 df, null deviance 23,001.97 on 18,389 df
 converged in 5 iterations of Fisher scoring
 
 ====
 let wages = dataset(wages)
 wages.glm(union ~ educ + exper + female, family: binomial, link: probit, level: 0.99)
 ---
-glm · union ~ educ + exper + female · binomial, probit
+glm: union ~ educ + exper + female, binomial, probit
 N = 18,390 (22 rows dropped for NA in model variables)
 standard errors: classical
 
@@ -33,15 +33,15 @@ standard errors: classical
   exper           0.0167      0.0014     12.29    <0.001   [0.0132, 0.0203]
   female          0.0342      0.0193      1.77     0.077   [-0.0156, 0.0840]
 
-log-likelihood -11,415.43 · AIC 22,838.86 · McFadden R² 0.007
-deviance 22,830.86 on 18,386 df · null deviance 23,001.97 on 18,389 df
+log-likelihood -11,415.43, AIC 22,838.86, McFadden R² 0.007
+deviance 22,830.86 on 18,386 df, null deviance 23,001.97 on 18,389 df
 converged in 8 iterations of Fisher scoring
 
 ====
 let wages = dataset(wages).add(twice = 2 * educ)
 wages.glm(union ~ educ + twice + industry, family: binomial)
 ---
-glm · union ~ educ + twice + industry · binomial, logit
+glm: union ~ educ + twice + industry, binomial, logit
 N = 18,412
 standard errors: classical
 
@@ -61,8 +61,8 @@ standard errors: classical
   industry=Health                    -0.3538      0.1023     -3.46     0.001   [-0.5542, -0.1533]
   industry=Public administration      0.4673      0.1046      4.47    <0.001   [0.2623, 0.6723]
 
-log-likelihood -11,031.09 · AIC 22,088.18 · McFadden R² 0.042
-deviance 22,062.18 on 18,399 df · null deviance 23,029.49 on 18,411 df
+log-likelihood -11,031.09, AIC 22,088.18, McFadden R² 0.042
+deviance 22,062.18 on 18,399 df, null deviance 23,029.49 on 18,411 df
 converged in 5 iterations of Fisher scoring
 note: `twice` is collinear with the columns before it and was dropped (line 2)
 
@@ -86,13 +86,13 @@ exper => 0.00224808
 0.0239012
 0.0312967
 18390
-frame · 3 rows × 9 variables
+frame: 3 rows × 9 variables
 
       term             estimate    std_error   statistic   df   df2       p_value     ci_lower    ci_upper
   1   (intercept)      -1.19869      0.10869    -11.0285   NA    NA   2.78392e-28     -1.41172    -0.98566
   2   educ          0.000910196   0.00676834    0.134478   NA    NA      0.893024   -0.0123555   0.0141759
   3   exper            0.027599   0.00224808     12.2767   NA    NA   1.20832e-34    0.0231928   0.0320051
-vcov · classical
+vcov: classical
 
   term           (intercept)           educ          exper
   (intercept)      0.0118135   -0.000692027   -0.000144834
@@ -105,14 +105,14 @@ false
 let m = dataset(wages).glm(union ~ educ + exper, family: binomial)
 m.test(exper == 0)
 ---
-test · m · exper == 0
+test: m, exper == 0
 chi2(1) = 150.72   p < 0.001
 
 ====
 let m = dataset(wages).glm(union ~ educ + exper, family: binomial)
 m.residuals()
 ---
-Column<Float> · 18,412 values
+Column<Float>: 18,412 values
 -0.281947
 -0.287568
 -0.293255

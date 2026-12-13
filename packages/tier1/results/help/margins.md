@@ -211,8 +211,8 @@ reg, glm, coef, derive, test, predict, estimates, std_errors, ci, report, export
 > let wages = dataset(wages)
 > let m = wages.reg(log(wage) ~ educ + exper + exper^2 + female, se: robust)
 > m.margins([educ, exper, female])
-margins · m · average marginal effects
-reg · log(wage) ~ educ + exper + exper^2 + female
+margins: m, average marginal effects
+reg: log(wage) ~ educ + exper + exper^2 + female
 averaged over the 18,179 observations the fit used
 standard errors: robust (HC1), by the delta method
 
@@ -230,8 +230,8 @@ the slope of `exper` is taken through `exper` and `exper^2`
 // A category: each industry against the first, Agriculture.
 > let c = wages.reg(log(wage) ~ educ * female + industry)
 > c.margins(industry)
-margins · c · average marginal effects
-reg · log(wage) ~ educ * female + industry
+margins: c, average marginal effects
+reg: log(wage) ~ educ * female + industry
 averaged over the 18,201 observations the fit used
 standard errors: classical, by the delta method
 
@@ -250,15 +250,15 @@ standard errors: classical, by the delta method
 
 // The effect of educ through its interaction with female, as a frame at full precision.
 > c.margins(educ).estimates()
-frame · 1 row × 9 variables
+frame: 1 row × 9 variables
 
       term    estimate    std_error   statistic      df   df2   p_value    ci_lower   ci_upper
   1   educ   0.0545994   0.00136249     40.0731   18186    NA         0   0.0519288    0.05727
 
 // The slope in exper at ten years of experience, the other variables as they are.
 > m.margins(exper, at: {exper: 10})
-margins · m · average marginal effects
-reg · log(wage) ~ educ + exper + exper^2 + female
+margins: m, average marginal effects
+reg: log(wage) ~ educ + exper + exper^2 + female
 averaged over the 18,179 observations the fit used
 at: exper = 10
 standard errors: robust (HC1), by the delta method
@@ -270,8 +270,8 @@ the slope of `exper` is taken through `exper` and `exper^2`
 
 // The same effects at the means of the variables.
 > m.margins([educ, exper, female], type: mem)
-margins · m · marginal effects at the means
-reg · log(wage) ~ educ + exper + exper^2 + female
+margins: m, marginal effects at the means
+reg: log(wage) ~ educ + exper + exper^2 + female
 at the means over the 18,179 observations the fit used
 standard errors: robust (HC1), by the delta method
 
@@ -284,8 +284,8 @@ the slope of `exper` is taken through `exper` and `exper^2`
 
 // With no variable named, the adjusted prediction: here for a woman with 16 years of schooling.
 > m.margins(at: {educ: 16, female: 1})
-margins · m · average adjusted prediction
-reg · log(wage) ~ educ + exper + exper^2 + female
+margins: m, average adjusted prediction
+reg: log(wage) ~ educ + exper + exper^2 + female
 averaged over the 18,179 observations the fit used
 at: educ = 16, female = 1
 standard errors: robust (HC1), by the delta method
@@ -296,8 +296,8 @@ standard errors: robust (HC1), by the delta method
 // After a logit: a year of experience raises the probability of union membership by 0.6 points.
 > let g = wages.glm(union ~ educ + exper + exper^2 + female, family: binomial)
 > g.margins([exper, female])
-margins · g · average marginal effects
-glm · union ~ educ + exper + exper^2 + female · binomial, logit
+margins: g, average marginal effects
+glm: union ~ educ + exper + exper^2 + female, binomial, logit
 on the scale of the probability, averaged over the 18,390 observations the fit used
 standard errors: classical, by the delta method
 
@@ -309,8 +309,8 @@ the slope of `exper` is taken through `exper` and `exper^2`
 
 // The probability of union membership along experience: the prediction at each of four values.
 > g.margins(at: {exper: [0, 10, 20, 30]})
-margins · g · average adjusted prediction
-glm · union ~ educ + exper + exper^2 + female · binomial, logit
+margins: g, average adjusted prediction
+glm: union ~ educ + exper + exper^2 + female, binomial, logit
 on the scale of the probability, averaged over the 18,390 observations the fit used
 at: exper = 0, 10, 20, 30
 standard errors: classical, by the delta method

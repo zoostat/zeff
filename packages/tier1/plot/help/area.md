@@ -134,7 +134,7 @@ ribbon, lines, step, plot
 >     .area()
 >     .lines()
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 2)
-plot · counts · rows against year
+plot: counts, rows against year
 
   axis   title           scale    limits               breaks
   x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
@@ -146,7 +146,7 @@ plot · counts · rows against year
 
 // One colour, more translucent.
 > counts.plot(x: year, y: rows).area(fill: "steelblue", alpha: 0.3)
-plot · counts · rows against year
+plot: counts, rows against year
 
   axis   title           scale    limits               breaks
   x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
@@ -159,7 +159,7 @@ plot · counts · rows against year
 > let parts = d.aggregate(rows = n(), by: [year, union])
 > parts.plot(x: year, y: rows, fill: union).area(position: overlay, alpha: 0.4)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 8)
-plot · parts · rows against year
+plot: parts, rows against year
 
   axis   title           scale    limits               breaks
   x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
@@ -173,7 +173,7 @@ plot · parts · rows against year
 
 // Stacked: the upper edge of the whole is the total of the year.
 > parts.plot(x: year, y: rows, fill: union).area(position: stack)
-plot · parts · rows against year
+plot: parts, rows against year
 
   axis   title           scale    limits               breaks
   x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
@@ -187,7 +187,7 @@ plot · parts · rows against year
 
 // As shares of the total of each year, filled by a variable of the layer.
 > parts.plot(x: year, y: rows).area(fill: union, position: fill)
-plot · parts · rows against year
+plot: parts, rows against year
 
   axis   title           scale    limits               breaks
   x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
@@ -201,7 +201,7 @@ plot · parts · rows against year
 
 // Parted by `group:` without a colour.
 > parts.plot(x: year, y: rows).area(group: union, alpha: 0.3)
-plot · parts · rows against year
+plot: parts, rows against year
 
   axis   title           scale    limits               breaks
   x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
@@ -216,7 +216,7 @@ plot · parts · rows against year
 >     .plot(x: year, y: rows)
 >     .lines()
 >     .area(data: members, x: year, y: rows)
-plot · counts · rows against year
+plot: counts, rows against year
 
   axis   title           scale    limits               breaks
   x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020

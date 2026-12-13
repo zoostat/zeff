@@ -2,7 +2,7 @@
 source: packages/tier1/plot/tests/printing.rs
 expression: text
 ---
-plot · d · count against week
+plot: d, count against week
 
   axis   title   scale    limits         breaks
   x      week    linear   0.95 to 2.05   1, 1.2, 1.4, 1.6, 1.8, 2
@@ -12,7 +12,7 @@ plot · d · count against week
       1   points   d          6   size 4.5, alpha 1
 
 panels: 6, 3 rows by site (east, north, south) and 2 columns by arm (a, b)
-plot · d · count against week
+plot: d, count against week
 
   axis   title   scale    limits         breaks
   x      week    linear   0.95 to 2.05   1, 1.2, 1.4, 1.6, 1.8, 2
@@ -22,7 +22,7 @@ plot · d · count against week
       1   points   d          6   size 4.5, alpha 1
 
 panels: 3, 3 rows by site (east, north, south)
-plot · d · count against week
+plot: d, count against week
 
   axis   title   scale    limits         breaks
   x      week    linear   0.95 to 2.05   1, 1.2, 1.4, 1.6, 1.8, 2
@@ -32,7 +32,7 @@ plot · d · count against week
       1   points   d          6   size 4.5, alpha 1
 
 panels: 2, 2 columns by arm (a, b)
-plot · d · count against week
+plot: d, count against week
 
   axis   title   scale    limits         breaks
   x      week    linear   0.95 to 2.05   1, 1.2, 1.4, 1.6, 1.8, 2
@@ -42,7 +42,7 @@ plot · d · count against week
       1   points   d          6   size 4.5, alpha 1
 
 panels: 2, 2 rows by arm (a, b)
-plot · d · count against week
+plot: d, count against week
 
   axis   title   scale    limits         breaks
   x      week    linear   0.95 to 2.05   1, 1.2, 1.4, 1.6, 1.8, 2
@@ -52,7 +52,7 @@ plot · d · count against week
       1   points   d          6   size 4.5, alpha 1
 
 panels: 3 by site: east, north, south
-plot · d · count against week
+plot: d, count against week
 
   axis   title   scale    limits           breaks
   x      week    linear   0.455 to 2.545   0.5, 1, 1.5, 2, 2.5

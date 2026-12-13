@@ -77,7 +77,7 @@ pub fn vifs(fit: &Fit) -> Vec<(String, f64)> {
         .collect()
 }
 
-/// `fit.vif()`: the table of question 3 (b), `vif · m1` with the columns `term` and `vif` to
+/// `fit.vif()`: the table of question 3 (b), `vif: m1` with the columns `term` and `vif` to
 /// three decimals, one row per regressor column, the intercept left out as `car::vif` leaves it
 /// out and a categorical regressor's columns each on their own row.
 pub fn vif(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
@@ -100,7 +100,7 @@ pub fn vif(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     Ok(Value::Table(PrintedTable {
         behind: None,
         title: format!(
-            "vif · {}",
+            "vif: {}",
             fit.name.clone().unwrap_or_else(|| fit.formula.clone())
         ),
         before: Vec::new(),

@@ -116,7 +116,7 @@ vline, lines, plot
 >     .points(alpha: 0.3)
 >     .hline(at: typical)
 warning[W0201]: 26 rows with NA in wage were skipped (line 2)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -132,7 +132,7 @@ note: 26 rows with NA in wage dropped (line 3)
 >     .plot(x: educ, y: wage)
 >     .points(alpha: 0.3)
 >     .hline(at: 30, color: "firebrick", style: solid, width: 1.5)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -149,7 +149,7 @@ note: 26 rows with NA in wage dropped (line 7)
 >     .plot(x: educ, y: wage)
 >     .points(alpha: 0.3)
 >     .hline(data: limits, at: level, color: kind, style: dotted)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -168,7 +168,7 @@ note: 26 rows with NA in wage dropped (line 12)
 >     .plot(x: educ, y: wage)
 >     .points(alpha: 0.3)
 >     .hline(at: typical, style: dashed)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20

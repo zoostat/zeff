@@ -64,11 +64,11 @@ fn every_function_may_be_called_as_a_method_on_its_first_argument() {
     // A scalar function of `core` on a column applies row by row through the method form too.
     assert_eq!(
         prints("let d = frame(x = [1, 4, NA])\nd[\"x\"].sqrt()\n"),
-        "Column<Float> · 3 values\n1\n2\nNA\n"
+        "Column<Float>: 3 values\n1\n2\nNA\n"
     );
     assert_eq!(
         prints("let d = frame(x = [1, NA])\nd[\"x\"].is_missing()\n"),
-        "Column<Bool> · 2 values\nfalse\ntrue\n"
+        "Column<Bool>: 2 values\nfalse\ntrue\n"
     );
     // A frame method written as a plain call, and a script function as a method (step 6).
     assert_eq!(prints("let d = frame(x = [1, 4])\nn_rows(d)\n"), "2\n");

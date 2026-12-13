@@ -45,7 +45,7 @@ NA
 
 > let w = import("data/wages_large.csv")
 to(w["region"], Int)
-Column<Int> · 1,200 values
+Column<Int>: 1,200 values
 NA
 NA
 NA
@@ -73,7 +73,7 @@ warning[W0203]: 1,200 values could not be converted to Int and became NA: "Québ
 
 > let w = import("data/wages_large.csv")
 to(w["wage"], Int)
-Column<Int> · 1,200 values
+Column<Int>: 1,200 values
 NA
 NA
 NA

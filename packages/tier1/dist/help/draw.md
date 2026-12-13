@@ -69,14 +69,14 @@ pdf, cdf, quantile, seed
 ## Examples
 // Three draws from a seed of their own: the same numbers on every machine.
 > dist.normal().draw(3, seed: 1)
-Column<Float> · 3 values
+Column<Float>: 3 values
 1.22791
 0.216564
 0.445438
 
 // From any distribution.
 > dist.exponential(rate: 0.1).draw(4, seed: 3)
-Column<Float> · 4 values
+Column<Float>: 4 values
 16.9639
 10.6726
 3.12281
@@ -84,7 +84,7 @@ Column<Float> · 4 values
 
 // A count distribution gives whole numbers.
 > dist.poisson(lambda: 4).draw(4, seed: 3)
-Column<Int> · 4 values
+Column<Int>: 4 values
 6
 5
 3
@@ -97,6 +97,6 @@ Column<Int> · 4 values
 // Under the run's seed, with no seed of its own.
 > seed(2026)
 > dist.uniform().draw(2)
-Column<Float> · 2 values
+Column<Float>: 2 values
 0.705195
 0.568896

@@ -61,7 +61,7 @@ is_missing, fill_missing, len, coalesce
 // Across variables in each row, as a sum of tests.
 > let e = frame(x1 = [1, NA, 3], x2 = [NA, NA, 1])
 > e.add(k = to(is_missing(x1), Int) + to(is_missing(x2), Int))
-frame · 3 rows × 3 variables
+frame: 3 rows × 3 variables
 
       x1   x2   k
   1    1   NA   1

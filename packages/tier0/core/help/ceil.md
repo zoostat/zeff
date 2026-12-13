@@ -43,7 +43,7 @@ floor, truncate, round
 // Row by row on the shipped wages: each wage raised to a whole unit.
 > let w = dataset(wages).where(worker == 19).select([worker, year, wage, hours, exper])
 > w.add(whole = ceil(wage))
-frame · 5 rows × 6 variables · panel worker × year
+frame: 5 rows × 6 variables, panel worker × year
 
       worker   year    wage   hours   exper   whole
   1       19   2012   12.64    29.2       0      13

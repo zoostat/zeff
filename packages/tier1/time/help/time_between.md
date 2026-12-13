@@ -126,7 +126,7 @@ add_time, date, datetime, today
 >     ],
 > )
 > visits.add(wait = time_between(arrived, served, unit: minute))
-frame · 3 rows × 3 variables
+frame: 3 rows × 3 variables
 
       arrived               served                wait
   1   2026-03-02T09:15:00   2026-03-02T09:41:00     26
@@ -139,7 +139,7 @@ frame · 3 rows × 3 variables
 >     repaid = [date("2026-03-01"), date("2026-02-20")],
 > )
 > loans.add(weeks = time_between(issued, repaid, unit: week))
-frame · 2 rows × 3 variables
+frame: 2 rows × 3 variables
 
       issued       repaid       weeks
   1   2026-01-05   2026-03-01       7

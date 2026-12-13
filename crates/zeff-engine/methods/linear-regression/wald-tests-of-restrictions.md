@@ -21,7 +21,7 @@ a chi-squared.
 > let wages = dataset(wages)
 > let m = wages.reg(log(wage) ~ educ + exper + female)
 > m.test(educ == 2 * exper)
-test · m · educ == 2 * exper
+test: m, educ == 2 * exper
 F(1, 18,175) = 544.02   p < 0.001
 
 ## What it uses

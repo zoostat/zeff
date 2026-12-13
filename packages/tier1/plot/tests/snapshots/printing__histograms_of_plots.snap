@@ -2,7 +2,7 @@
 source: packages/tier1/plot/tests/printing.rs
 expression: text
 ---
-plot · d · score
+plot: d, score
 
   axis   title   scale    limits          breaks
   x      score   linear   0.6 to 9.4      2, 4, 6, 8
@@ -10,7 +10,7 @@ plot · d · score
 
   layer   mark        data   marks   settings
       1   histogram   d          5   5 bins of 1.6 from 1
-plot · d · score
+plot: d, score
 
   axis   title   scale    limits          breaks
   x      score   linear   0.6 to 9.4      2, 4, 6, 8
@@ -18,7 +18,7 @@ plot · d · score
 
   layer   mark        data   marks   settings
       1   histogram   d          4   4 bins of 2 from 1
-plot · d · score
+plot: d, score
 
   axis   title   scale    limits          breaks
   x      score   linear   0.6 to 9.4      2, 4, 6, 8
@@ -26,7 +26,7 @@ plot · d · score
 
   layer   mark        data   marks   settings
       1   histogram   d          5   5 bins of 1.6 from 1
-plot · d · score
+plot: d, score
 
   axis   title     scale    limits                breaks
   x      score     linear   0.6 to 9.4            2, 4, 6, 8
@@ -34,7 +34,7 @@ plot · d · score
 
   layer   mark        data   marks   settings
       1   histogram   d          3   3 bins of 2.66667 from 1
-plot · d · score
+plot: d, score
 
   axis   title   scale    limits          breaks
   x      score   linear   0.6 to 9.4      2, 4, 6, 8
@@ -42,7 +42,7 @@ plot · d · score
 
   layer   mark        data   marks   settings
       1   histogram   d          4   4 bins of 2 from 1
-plot · d · score
+plot: d, score
 
   axis   title     scale    limits         breaks
   x      score     linear   -0.5 to 10.5   0, 2, 4, 6, 8, 10
@@ -50,7 +50,7 @@ plot · d · score
 
   layer   mark        data   marks   settings
       1   histogram   d          5   5 bins of 2 from 0
-plot · d · score
+plot: d, score
 
   axis   title      scale    limits            breaks
   x      score      linear   0.6 to 9.4        2, 4, 6, 8
@@ -58,7 +58,7 @@ plot · d · score
 
   layer   mark        data   marks   settings
       1   histogram   d          4   4 bins of 2 from 1
-plot · d · score
+plot: d, score
 
   axis   title   scale    limits          breaks
   x      score   linear   -0.5 to 10.5    0, 2, 4, 6, 8, 10
@@ -69,7 +69,7 @@ plot · d · score
 
   layer   mark        data   marks   settings
       1   histogram   d         10   5 bins of 2 from 0
-plot · d · score
+plot: d, score
 
   axis   title   scale    limits          breaks
   x      score   linear   0.6 to 9.4      2, 4, 6, 8
@@ -79,7 +79,7 @@ plot · d · score
       1   histogram   d          8   4 bins of 2 from 1
 
 panels: 2 by arm: a, b
-plot · d · score
+plot: d, score
 
   axis   title   scale    limits          breaks
   x      score   linear   0.6 to 9.4      2, 4, 6, 8

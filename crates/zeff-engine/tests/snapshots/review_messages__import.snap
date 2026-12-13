@@ -70,7 +70,7 @@ error[Z0607]: line 3 of `data/q.csv` opens a quote that is never closed
 ==== the_escaped_value_given_as_a_missing_code
 print(import("data/n.csv", types: {v: Int}, na_values: ["11249\n11249"]))
 ---- exit 0
-frame · 3 rows × 2 variables
+frame: 3 rows × 2 variables
 
       id    v
   1    1    2

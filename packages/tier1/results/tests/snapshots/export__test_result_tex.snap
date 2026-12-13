@@ -3,7 +3,7 @@ source: packages/tier1/results/tests/export.rs
 expression: tex(&of_compared)
 ---
 % requires \usepackage{booktabs}
-% compare · m2 against m1
+% compare: m2 against m1
 \begin{tabular}{lr}
 \toprule
 model & N \\

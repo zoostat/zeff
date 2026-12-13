@@ -16,7 +16,7 @@ text that could not be converted, the levels of a group): read those lines too.
 The statement at line 6 ran without an error, and its result is believed to be
 wrong. Zeff printed:
 
-    reg · wage ~ hours
+    reg: wage ~ hours
     N = 4 (1 row dropped for NA in model variables)
     standard errors: robust (HC1)
 
@@ -24,7 +24,7 @@ wrong. Zeff printed:
       (intercept)     9.6822     36.6140      0.26     0.816   [-147.8553, 167.2197]
       hours           0.4195      0.9106      0.46     0.690   [-3.4985, 4.3375]
 
-    R² 0.051 · adjusted R² -0.423
+    R² 0.051, adjusted R² -0.423
 
 The reference it should agree with, as given in `r_output.txt`:
 

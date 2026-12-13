@@ -1,4 +1,4 @@
-tabulate · wages · industry
+tabulate: wages, industry
 
   industry                     N       %
   Agriculture                535     2.9
@@ -15,7 +15,7 @@ tabulate · wages · industry
   Public administration    1,421     7.7
   ──────────────────────────────────────
   Total                   18,412   100.0
-tabulate · wages · female × union · row %
+tabulate: wages, female × union, row %
 
   female       no     yes    Total
   male      6,516   2,975    9,491
@@ -25,7 +25,7 @@ tabulate · wages · female × union · row %
   ────────────────────────────────
   Total    12,556   5,856   18,412
              68.2    31.8    100.0
-t_test · one-sample · educ
+t_test: one-sample, educ
   H0: the population mean of educ equals 13            μ = 13
   H1: the population mean of educ differs from 13      μ ≠ 13
 
@@ -33,7 +33,7 @@ N = 18,412   mean = 13.491   sd = 2.485
 difference (mean − 13) = 0.491   95% CI [0.455, 0.527]
 t = 26.83   df = 18,411   p < 0.001
 decision at α = 0.05: reject H0 (p < 0.001)
-t_test · Welch two-sample · lwage by female
+t_test: Welch two-sample, lwage by female
   H0: the population means of lwage are equal in male and female        μ(male) − μ(female) = 0
   H1: the population means of lwage differ between male and female      μ(male) − μ(female) ≠ 0
 
@@ -46,7 +46,7 @@ t = 19.35   df = 18,130.3   p < 0.001
 Hedges' g = 0.29   95% CI [0.26, 0.32]
 decision at α = 0.05: reject H0 (p < 0.001)
 difference in log wage, Hedges' g: 0.286923
-wilcoxon_test · rank sum · lwage by female
+wilcoxon_test: rank sum, lwage by female
   H0: the distribution of lwage is the same in male and female
   H1: values of lwage in male tend to be larger or smaller than in female
 
@@ -58,7 +58,7 @@ location shift (male − female) = 0.137   95% CI [0.123, 0.151]
 W = 47980562.50   p < 0.001
 decision at α = 0.05: reject H0 (p < 0.001)
 normal approximation with continuity correction, ties
-proportion_test · one-sample · union
+proportion_test: one-sample, union
   H0: the population proportion of union equals 0.2            π = 0.2
   H1: the population proportion of union differs from 0.2      π ≠ 0.2
 
@@ -66,7 +66,7 @@ N = 18,412   successes = 5,856
 proportion (Wilson) = 0.318   95% CI [0.311, 0.325]
 z = 40.05   p < 0.001
 decision at α = 0.05: reject H0 (p < 0.001)
-proportion_test · two-sample · union by female
+proportion_test: two-sample, union by female
   H0: the population proportions of union are equal in male and female        π(male) − π(female) = 0
   H1: the population proportions of union differ between male and female      π(male) − π(female) ≠ 0
 
@@ -77,7 +77,7 @@ proportion_test · two-sample · union by female
 difference (male − female, Newcombe) = -0.009   95% CI [-0.023, 0.004]
 z = -1.38   p = 0.167
 decision at α = 0.05: fail to reject H0 (p = 0.167)
-chi2_test · independence · union × female
+chi2_test: independence, union × female
   H0: union and female are independent in the population
   H1: union and female are associated in the population
 
@@ -89,7 +89,7 @@ chi2_test · independence · union × female
 
 chi2(1) = 1.91   p = 0.167
 decision at α = 0.05: fail to reject H0 (p = 0.167)
-fisher_test · exact · union × female
+fisher_test: exact, union × female
   H0: union and female are independent in the population      OR = 1
   H1: union and female are associated in the population       OR ≠ 1
 
@@ -103,7 +103,7 @@ odds ratio (conditional MLE) = 1.000   95% CI [0.009, 117.332]
 p = 1.000
 decision at α = 0.05: fail to reject H0 (p = 1.000)
 exact p-value from the distribution of the first cell given the margins, 3 outcomes
-shapiro_test · lwage
+shapiro_test: lwage
   H0: lwage was drawn from a normally distributed population
   H1: lwage was not drawn from a normally distributed population
 
@@ -111,7 +111,7 @@ N = 75
 W = 0.9769   p = 0.186
 decision at α = 0.05: fail to reject H0 (p = 0.186)
 p-value from Royston's (1995) normal approximation of W
-ks_test · lwage · normal family, parameters estimated
+ks_test: lwage, normal family, parameters estimated
   H0: lwage was drawn from a normal distribution with unspecified parameters
   H1: lwage was not drawn from any normal distribution
 
@@ -119,7 +119,7 @@ N = 75   mean = 2.914   sd = 0.465   (estimated from the data)
 D = 0.0721   p = 0.436
 decision at α = 0.05: fail to reject H0 (p = 0.436)
 p-value by Stephens' (1974) approximation of Lilliefors' distribution, used where Dallal and Wilkinson's (1986) gives more than 0.1
-anova · Welch one-way · lwage by industry
+anova: Welch one-way, lwage by industry
   H0: the population means of lwage are equal in all 12 groups of industry         μ₁ = μ₂ = … = μ₁₂
   H1: at least one group of industry has a different population mean of lwage      not all equal
 
@@ -141,7 +141,7 @@ F(11, 3,489.4) = 31.60   p < 0.001
 omega squared = 0.018
 decision at α = 0.05: reject H0 (p < 0.001)
 Welch's F over 12 groups, the variances not assumed equal; omega squared = (SS between − (k − 1) MS within) / (SS total + MS within)
-kruskal_test · lwage by industry
+kruskal_test: lwage by industry
   H0: the distribution of lwage is the same in every group of industry
   H1: values of lwage in at least one group of industry tend to be larger or smaller than in another
 
@@ -162,7 +162,7 @@ kruskal_test · lwage by industry
 H(11) = 316.05   p < 0.001
 decision at α = 0.05: reject H0 (p < 0.001)
 chi-squared approximation over 12 groups, ranks averaged over ties and the tie correction applied
-posthoc · Tukey HSD · lwage by industry
+posthoc: Tukey HSD, lwage by industry
 each row tests H0: the two population means are equal, against H1: they differ
 
   comparison                 difference   std.error   t value   p value   99% CI
@@ -176,7 +176,7 @@ each row tests H0: the two population means are equal, against H1: they differ
 Tukey's HSD over 6 comparisons of 4 groups: p-values and intervals from the studentized range, family-wise
 pooled within-group variance on 7,502 degrees of freedom; N = 7,506
 Finance against Education, p: 1.18303e-05
-posthoc · Holm · lwage by industry
+posthoc: Holm, lwage by industry
 each row tests H0: the two population means are equal, against H1: they differ
 
   comparison                 difference   std.error   t value        df   p value
@@ -189,7 +189,7 @@ each row tests H0: the two population means are equal, against H1: they differ
 
 Holm over 6 comparisons of 4 groups: p-values adjusted family-wise; step-wise, so no intervals
 Welch's t-test of each pair, the variances not assumed equal; N = 7,506
-anova · factorial, type 2 · lwage ~ industry * category(female) + educ
+anova: factorial, type 2, lwage ~ industry * category(female) + educ
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
   source                df         SS        MS         F   p value   partial omega squared from F
@@ -206,7 +206,7 @@ type 2 sums of squares: each term adjusted for every other term that does not co
 partial omega squared from F = (F − 1) / (F + (df residual + 1) / df); N = 18,201
 interaction, F: 3.1262 p: 0.00031527
 schooling, partial omega squared from F: 0.0802642
-posthoc · unadjusted · female · lwage ~ industry * category(female) + educ
+posthoc: unadjusted, female, lwage ~ industry * category(female) + educ
 each row tests H0: the two marginal means of the population are equal, against H1: they differ
 
   comparison      difference   std.error   t value   p value   95% CI
@@ -227,7 +227,7 @@ residual variance of the model on 18,176 degrees of freedom; N = 18,201
 2.13218e-128
 0.238892
 0.000450873
-correlation · wages · pearson
+correlation: wages, pearson
 
           lwage     educ    exper    hours
   lwage   1.000    0.278    0.219    0.025
@@ -250,7 +250,7 @@ N per pair
   educ    18,201   18,412   18,390   18,377
   exper   18,179   18,390   18,390   18,355
   hours   18,167   18,377   18,355   18,377
-correlation · wages · spearman
+correlation: wages, spearman
 
           lwage     educ    exper    hours
   lwage   1.000    0.269    0.221    0.024

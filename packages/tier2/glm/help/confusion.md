@@ -98,8 +98,8 @@ glm, curve, margins, fitted, predict, estimates, statistic
 > let wages = dataset(wages)
 > let g = wages.glm(union ~ educ + exper + exper^2 + female + industry, family: binomial)
 > g.confusion()
-confusion · g · cutoff 0.5
-glm · union ~ educ + exper + exper^2 + female + industry · binomial, logit
+confusion: g, cutoff 0.5
+glm: union ~ educ + exper + exper^2 + female + industry, binomial, logit
 N = 18,390: 5,849 with `union` 1 and 12,541 with 0
 a row is predicted 1 when its fitted probability is at least 0.5
 
@@ -109,14 +109,14 @@ a row is predicted 1 when its fitted probability is at least 0.5
   ────────────────────────────────────────────
   total           1,149        17,241   18,390
 
-sensitivity 0.1144 · specificity 0.9617 · accuracy 0.6922
-positive predictive value 0.5822 · negative predictive value 0.6996
+sensitivity 0.1144, specificity 0.9617, accuracy 0.6922
+positive predictive value 0.5822, negative predictive value 0.6996
 
 // A lower cutoff finds more of the ones, and takes more noughts with them.
 > let c = g.confusion(cutoff: 0.3)
 > c
-confusion · g · cutoff 0.3
-glm · union ~ educ + exper + exper^2 + female + industry · binomial, logit
+confusion: g, cutoff 0.3
+glm: union ~ educ + exper + exper^2 + female + industry, binomial, logit
 N = 18,390: 5,849 with `union` 1 and 12,541 with 0
 a row is predicted 1 when its fitted probability is at least 0.3
 
@@ -126,8 +126,8 @@ a row is predicted 1 when its fitted probability is at least 0.3
   ────────────────────────────────────────────
   total           9,774         8,616   18,390
 
-sensitivity 0.6811 · specificity 0.5383 · accuracy 0.5837
-positive predictive value 0.4076 · negative predictive value 0.7835
+sensitivity 0.6811, specificity 0.5383, accuracy 0.5837
+positive predictive value 0.4076, negative predictive value 0.7835
 
 // One share as a number.
 > c.statistic("sensitivity")
@@ -138,7 +138,7 @@ positive predictive value 0.4076 · negative predictive value 0.7835
 >     .where(year <= 2017)
 >     .glm(union ~ educ + exper + exper^2 + female + industry, family: binomial)
 >     .confusion(newdata: wages.where(year > 2017), cutoff: 0.3)
-confusion · union ~ educ + exper + exper^2 + female + industry · cutoff 0.3
+confusion: union ~ educ + exper + exper^2 + female + industry, cutoff 0.3
 N = 4,995: 1,562 with `union` 1 and 3,433 with 0 among the rows of `newdata` (5 left out for NA in a variable of the model)
 a row is predicted 1 when its fitted probability is at least 0.3
 
@@ -148,5 +148,5 @@ a row is predicted 1 when its fitted probability is at least 0.3
   ───────────────────────────────────────────
   total           3,187         1,808   4,995
 
-sensitivity 0.7785 · specificity 0.4259 · accuracy 0.5361
-positive predictive value 0.3816 · negative predictive value 0.8086
+sensitivity 0.7785, specificity 0.4259, accuracy 0.5361
+positive predictive value 0.3816, negative predictive value 0.8086

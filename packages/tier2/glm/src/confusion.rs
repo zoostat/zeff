@@ -146,7 +146,7 @@ pub fn confusion(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     let mut header = Vec::new();
     if fit.name.is_some() {
         header.push(format!(
-            "{} \u{b7} {} \u{b7} {}, {}",
+            "{}: {}, {}, {}",
             fit.method, fit.formula, likelihood.family, likelihood.link
         ));
     }
@@ -220,13 +220,13 @@ pub fn confusion(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     };
     let after = vec![
         format!(
-            "sensitivity {} \u{b7} specificity {} \u{b7} accuracy {}",
+            "sensitivity {}, specificity {}, accuracy {}",
             shown(measures[0].1),
             shown(measures[1].1),
             shown(measures[2].1)
         ),
         format!(
-            "positive predictive value {} \u{b7} negative predictive value {}",
+            "positive predictive value {}, negative predictive value {}",
             shown(measures[3].1),
             shown(measures[4].1)
         ),
@@ -256,7 +256,7 @@ pub fn confusion(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     Ok(Value::TestResult(Rc::new(TestResult {
         method: "confusion".to_string(),
         title: format!(
-            "confusion \u{b7} {} \u{b7} cutoff {}",
+            "confusion: {}, cutoff {}",
             fit.name.clone().unwrap_or_else(|| fit.formula.clone()),
             format_float(cutoff)
         ),

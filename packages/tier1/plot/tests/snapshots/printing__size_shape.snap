@@ -2,7 +2,7 @@
 source: packages/tier1/plot/tests/printing.rs
 expression: text
 ---
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -12,7 +12,7 @@ plot · w · wage against educ
   size        Hours worked   sqrt    0 to 69.2   by area, up to 18 across
 
 no layer yet: a mark such as `.points()` adds one
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -23,7 +23,7 @@ plot · w · wage against educ
 
   layer   mark     data    marks   settings
       1   points   w      18,167   size by hours, alpha 1
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -37,7 +37,7 @@ plot · w · wage against educ
 
   layer   mark     data    marks   settings
       1   points   w      18,179   size by exper, alpha 0.3
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -49,7 +49,7 @@ plot · w · wage against educ
 
   layer   mark     data    marks   settings
       1   points   w      18,201   size 3, shape cross, alpha 1
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -60,7 +60,7 @@ plot · w · wage against educ
 
   layer   mark     data    marks   settings
       1   points   w      18,201   size 4.5, shape by union, alpha 1
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -73,7 +73,7 @@ plot · w · wage against educ
 
   layer   mark     data    marks   settings
       1   points   w      18,167   size by hours, shape by union, alpha 0.5
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -87,7 +87,7 @@ plot · w · wage against educ
 
   layer   mark     data    marks   settings
       1   points   w      18,201   size 4.5, shape by industry, alpha 1
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -100,7 +100,7 @@ plot · w · wage against educ
   layer   mark     data    marks   settings
       1   points   w      18,167   size by hours, shape by union, alpha 0.2
       2   points   top        26   size 8, shape by union, alpha 1
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   10.6 to 19.4        12, 14, 16, 18
@@ -112,7 +112,7 @@ plot · w · wage against educ
 
   layer   mark     data   marks   settings
       1   points   top       26   size by hours, shape by union, alpha 1
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20

@@ -86,13 +86,13 @@ fn the_edge_cases_of_panel() {
     for (frame, header, case, outcome) in [
         (
             "frame(firm = [1], year = [2020])",
-            "1\np · 1 row × 2 variables · panel firm × year\n",
+            "1\np: 1 row × 2 variables, panel firm × year\n",
             "one row",
             "declared: a panel of one unit at one time",
         ),
         (
             "frame(firm = [1, 2], year = [2020, 2021]).where(firm > 5)",
-            "0\np · 0 rows × 2 variables · panel firm × year\n",
+            "0\np: 0 rows × 2 variables, panel firm × year\n",
             "an empty frame",
             "declared: a panel of no rows",
         ),

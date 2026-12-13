@@ -93,7 +93,7 @@ covariance, mean, sd, describe
 // Pearson's correlations of wage, schooling and hours in one year. The variables have different rows missing, so the table of N follows.
 > let w = dataset(wages).where(year == 2019)
 > w.correlation([wage, educ, hours])
-correlation · w · pearson
+correlation: w, pearson
 
            wage     educ    hours
   wage    1.000    0.304    0.006
@@ -109,7 +109,7 @@ N per pair
 
 // The same on the rows complete in all three, with `missing: listwise`: one N for the table.
 > w.correlation([wage, educ, hours], missing: listwise)
-correlation · w · pearson
+correlation: w, pearson
 N = 1,489
 
            wage     educ    hours
@@ -119,7 +119,7 @@ N = 1,489
 
 // Spearman's rank correlations, with the p-value of each pair.
 > w.correlation([wage, educ, exper], method: spearman, p_values: true)
-correlation · w · spearman
+correlation: w, spearman
 
            wage     educ    exper
   wage    1.000    0.298    0.075
@@ -147,7 +147,7 @@ N per pair
 >     z = [8, 7, 6, 5, 4, 3, 2, 1],
 > )
 > f.correlation([x, y], method: kendall, p_values: true)
-correlation · f · kendall
+correlation: f, kendall
 N = 8
 
           x       y
@@ -162,7 +162,7 @@ p-values
 
 // Pearson's coefficient written out, with the two defaults named.
 > f.correlation([x, y, z], method: pearson, missing: pairwise, p_values: false)
-correlation · f · pearson
+correlation: f, pearson
 N = 8
 
            x        y        z

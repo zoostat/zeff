@@ -97,7 +97,7 @@ append, to_long, to_wide, aggregate, rename, duplicates, where, is_in
 > let wages = dataset(wages).merge(firms, on: [firm, industry], relation: many_to_one)
 > wages.select([worker, year, firm, size, founded]).head(3)
 note: merge: 18,412 rows matched; 0 left rows unmatched; 3 right rows unmatched (line 2)
-frame · 3 rows × 5 variables · panel worker × year
+frame: 3 rows × 5 variables, panel worker × year
 
       worker   year   firm   size   founded
   1        1   2015     99      3   1993-12-14
@@ -108,7 +108,7 @@ frame · 3 rows × 5 variables · panel worker × year
 > let sales = frame(firm = [2, 1, 3, 1], revenue = [12.5, 8, 7, 9])
 > let names = frame(firm = [1, 2, 4], name = ["Acme", "Bolt", "Dyne"])
 > sales.merge(names, on: firm, join: full)
-frame · 5 rows × 3 variables
+frame: 5 rows × 3 variables
 
       firm   revenue   name
   1      2      12.5   Bolt
@@ -120,7 +120,7 @@ note: merge: 3 rows matched; 1 left row unmatched; 1 right row unmatched (line 6
 
 // `join: inner` keeps the matched rows alone.
 > sales.merge(names, on: firm, join: inner)
-frame · 3 rows × 3 variables
+frame: 3 rows × 3 variables
 
       firm   revenue   name
   1      2      12.5   Bolt
@@ -136,7 +136,7 @@ note: merge: 3 rows matched; 1 left row unmatched; 1 right row unmatched (line 7
 >     .head(3)
 note: the panel declaration `worker × year` dropped: `select` left out `year` (line 8)
 note: the panel declaration `worker × year` dropped: `select` left out `year` (line 9)
-frame · 3 rows × 5 variables
+frame: 3 rows × 5 variables
 
       worker   wage_2019   hours_2019   wage_2020   hours_2020
   1        1       26.39         32.3       33.07         31.3
@@ -146,7 +146,7 @@ note: merge: 973 rows matched; 545 left rows unmatched; 129 right rows unmatched
 
 // `join: anti` keeps the left rows without a match and adds no column: the shipped firms that have no worker in the wages.
 > firms.merge(dataset(wages), on: firm, join: anti)
-frame · 3 rows × 4 variables
+frame: 3 rows × 4 variables
 
       firm   industry        size   founded
   1    398   Construction       0   1965-11-27

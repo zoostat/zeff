@@ -81,7 +81,7 @@ sum, lag, sort, fill_missing, rank
 // The running total; the missing month ends it.
 > let s = frame(month = [1, 2, 3, 4, 5], sales = [120, 80, NA, 150, 90])
 > s.add(to_date = running(sales, stat: sum))
-frame · 5 rows × 3 variables
+frame: 5 rows × 3 variables
 
       month   sales   to_date
   1       1     120       120
@@ -93,7 +93,7 @@ frame · 5 rows × 3 variables
 // Under `by:` the total starts again in each shop.
 > let t = frame(shop = ["a", "a", "b", "b", "b"], sales = [120, 80, 150, 90, 60])
 > t.add(so_far = running(sales, stat: sum), by: shop)
-frame · 5 rows × 3 variables
+frame: 5 rows × 3 variables
 
       shop   sales   so_far
   1   a        120      120
@@ -105,7 +105,7 @@ frame · 5 rows × 3 variables
 // The running product turns yearly growth factors into an index.
 > let g = frame(year = [2021, 2022, 2023, 2024], growth = [1.1, 0.9, 1.25, 1.0])
 > g.add(index = running(growth, stat: product))
-frame · 4 rows × 3 variables
+frame: 4 rows × 3 variables
 
       year   growth    index
   1   2021      1.1      1.1
@@ -115,7 +115,7 @@ frame · 4 rows × 3 variables
 
 // A missing value filled with 0 first, so that the total carries on.
 > s.add(to_date = running(fill_missing(sales, 0), stat: sum))
-frame · 5 rows × 3 variables
+frame: 5 rows × 3 variables
 
       month   sales   to_date
   1       1     120       120

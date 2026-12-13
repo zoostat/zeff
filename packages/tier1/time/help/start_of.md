@@ -106,7 +106,7 @@ date, month, quarter, week, weekday, time_between
 >     cost = [40, 55, 30, 20],
 > )
 > visits.add(month = start_of(day, month)).aggregate(visits = n(), cost = sum(cost), by: month)
-frame · 3 rows × 3 variables
+frame: 3 rows × 3 variables
 
       month        visits   cost
   1   2026-01-01        2     95

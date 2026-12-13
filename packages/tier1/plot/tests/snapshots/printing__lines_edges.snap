@@ -3,7 +3,7 @@ source: packages/tier1/plot/tests/printing.rs
 expression: all
 ---
 == a_gap
-plot · gap · v against t
+plot: gap, v against t
 
   axis   title   scale    limits         breaks
   x      t       linear   0.8 to 5.2     1, 2, 3, 4, 5
@@ -17,7 +17,7 @@ note: 2 breaks in the lines where v is NA (line 2)
 note: 1 row with no neighbour to be joined to draws no line (line 2)
 
 == a_gap_in_each_group
-plot · gap · v against t
+plot: gap, v against t
 
   axis   title   scale    limits         breaks
   x      t       linear   0.95 to 2.05   1, 1.2, 1.4, 1.6, 1.8, 2
@@ -31,7 +31,7 @@ note: 2 breaks in the lines where v is NA (line 2)
 note: 3 rows with no neighbour to be joined to draw no line (line 2)
 
 == one_point
-plot · b against a
+plot: b against a
 
   axis   title   scale    limits       breaks
   x      a       linear   0.5 to 1.5   0.6, 0.8, 1, 1.2, 1.4
@@ -43,7 +43,7 @@ plot · b against a
 note: 1 row with no neighbour to be joined to draws no line (line 2)
 
 == a_group_of_one
-plot · b against a
+plot: b against a
 
   axis   title   scale    limits         breaks
   x      a       linear   0.95 to 2.05   1, 1.2, 1.4, 1.6, 1.8, 2
@@ -58,7 +58,7 @@ plot · b against a
 note: 1 row with no neighbour to be joined to draws no line (line 2)
 
 == no_rows
-plot · b against a
+plot: b against a
 
   axis   title   scale    limits   breaks
   x      a       linear   0 to 1   0, 0.2, 0.4, 0.6, 0.8, 1
@@ -70,7 +70,7 @@ plot · b against a
 note: no row kept: the result is empty (line 2)
 
 == nothing_to_draw
-plot · b against a
+plot: b against a
 
   axis   title   scale    limits       breaks
   x      a       linear   0.5 to 1.5   0.6, 0.8, 1, 1.2, 1.4
@@ -82,7 +82,7 @@ plot · b against a
 note: 2 rows with NA in a or b dropped (line 2)
 
 == ties
-plot · b against a
+plot: b against a
 
   axis   title   scale    limits          breaks
   x      a       linear   0.95 to 2.05    1, 1.2, 1.4, 1.6, 1.8, 2
@@ -93,7 +93,7 @@ plot · b against a
 ---
 
 == infinite
-plot · b against a
+plot: b against a
 
   axis   title   scale    limits         breaks
   x      a       linear   0.95 to 2.05   1, 1.2, 1.4, 1.6, 1.8, 2
@@ -111,7 +111,7 @@ note: 1 break in a line where b is NA or infinite (line 2)
 note: 1 row with no neighbour to be joined to draws no line (line 2)
 
 == a_group_without_a_name
-plot · b against a
+plot: b against a
 
   axis   title   scale    limits         breaks
   x      a       linear   0.85 to 4.15   1, 1.5, 2, 2.5, 3, 3.5, 4
@@ -122,7 +122,7 @@ plot · b against a
 ---
 
 == seven_types
-plot · b against a
+plot: b against a
 
   axis   title   scale    limits         breaks
   x      a       linear   0.95 to 2.05   1, 1.2, 1.4, 1.6, 1.8, 2
@@ -137,7 +137,7 @@ plot · b against a
 note: `g` has 7 categories and there are 6 types of line, so the types repeat from the seventh category (line 2)
 
 == its_own_frame
-plot · gap · v against t
+plot: gap, v against t
 
   axis   title   scale    limits       breaks
   x      t       linear   0.7 to 7.3   1, 2, 3, 4, 5, 6, 7
@@ -156,7 +156,7 @@ note: 1 break in a line where v is NA (line 3)
 note: 3 rows with no neighbour to be joined to draw no line (line 3)
 
 == one_colour
-plot · gap · v against t
+plot: gap, v against t
 
   axis   title   scale    limits         breaks
   x      t       linear   0.8 to 5.2     1, 2, 3, 4, 5
@@ -174,7 +174,7 @@ note: 2 breaks in the lines where v is NA (line 2)
 note: 1 row with no neighbour to be joined to draws no line (line 2)
 
 == what_a_line_does_not_read
-plot · gap · v against t
+plot: gap, v against t
 
   axis   title   scale    limits         breaks
   x      t       linear   0.8 to 5.2     1, 2, 3, 4, 5

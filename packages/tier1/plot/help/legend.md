@@ -113,7 +113,7 @@ scale, plot, points, lines, export
 > let p = w.plot(x: educ, y: wage, color: union).points(alpha: 0.4)
 > p.legend(top)
 note: 26 rows with NA in wage dropped (line 2)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -129,7 +129,7 @@ legend: above the panel
 
 // Under the panel, with the option written by its name.
 > p.legend(position: bottom)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -145,7 +145,7 @@ legend: under the panel
 
 // No legend.
 > p.legend(none)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -161,7 +161,7 @@ legend: not drawn
 
 // The default written out.
 > p.legend(right)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -181,7 +181,7 @@ plot · w · wage against educ
 >     .legend(direct)
 warning[W0201]: 211 rows with NA in wage were skipped (line 7)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 7)
-plot · u · wage against year
+plot: u, wage against year
 
   axis   title           scale    limits               breaks
   x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
@@ -197,7 +197,7 @@ legend: the name of each line at its end
 
 // `direct` is for lines: on a plot of points the legend stays at the right, and the plot says so.
 > p.legend(direct)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20

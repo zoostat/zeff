@@ -122,7 +122,7 @@ plot, bars, facet, scale
 // The hourly wages of one year, in the bins the rule of Freedman and Diaconis gives.
 > let w = dataset(wages).where(year == 2019)
 > w.plot(x: wage).histogram()
-plot · w · wage
+plot: w, wage
 
   axis   title         scale    limits              breaks
   x      Hourly wage   linear   0.4615 to 109.549   20, 40, 60, 80, 100
@@ -134,7 +134,7 @@ note: 26 rows with NA in wage dropped (line 2)
 
 // A number of bins.
 > w.plot(x: wage).histogram(bins: 20)
-plot · w · wage
+plot: w, wage
 
   axis   title         scale    limits              breaks
   x      Hourly wage   linear   0.4615 to 109.548   20, 40, 60, 80, 100
@@ -146,7 +146,7 @@ note: 26 rows with NA in wage dropped (line 3)
 
 // Another rule: Scott's gives fewer and wider bins here.
 > w.plot(x: wage).histogram(bins: scott)
-plot · w · wage
+plot: w, wage
 
   axis   title         scale    limits              breaks
   x      Hourly wage   linear   0.4615 to 109.548   20, 40, 60, 80, 100
@@ -158,7 +158,7 @@ note: 26 rows with NA in wage dropped (line 4)
 
 // Bins five wide from nought, so that their edges are round numbers, as percentages of the rows.
 > w.plot(x: wage).histogram(binwidth: 5, start: 0, scale: percent)
-plot · w · wage
+plot: w, wage
 
   axis   title         scale    limits                 breaks
   x      Hourly wage   linear   -5.25 to 110.25        0, 20, 40, 60, 80, 100
@@ -173,7 +173,7 @@ note: 26 rows with NA in wage dropped (line 5)
 >     .plot(x: wage)
 >     .histogram(scale: density)
 >     .density()
-plot · w · wage
+plot: w, wage
 
   axis   title         scale    limits                     breaks
   x      Hourly wage   linear   -8.33557 to 118.346        0, 20, 40, 60, 80, 100
@@ -186,7 +186,7 @@ note: 26 rows with NA in wage dropped (line 6)
 
 // Filled by a category: the bar of a bin is a stack, and the heights are shares of all the rows.
 > w.plot(x: wage, fill: union).histogram(binwidth: 5, start: 0, scale: fraction)
-plot · w · wage
+plot: w, wage
 
   axis   title         scale    limits                    breaks
   x      Hourly wage   linear   -5.25 to 110.25           0, 20, 40, 60, 80, 100
@@ -202,7 +202,7 @@ note: 26 rows with NA in wage dropped (line 10)
 // A frame for the layer alone: the bars are of the rows of 2011.
 > let earlier = dataset(wages).where(year == 2011)
 > w.plot(x: wage).histogram(data: earlier, bins: 30)
-plot · w · wage
+plot: w, wage
 
   axis   title         scale    limits              breaks
   x      Hourly wage   linear   0.6575 to 88.2725   20, 40, 60, 80
@@ -214,7 +214,7 @@ note: 5 rows with NA in wage dropped (line 12)
 
 // The defaults of `bins:` and `scale:` written out.
 > w.plot(x: wage).histogram(bins: fd, scale: count)
-plot · w · wage
+plot: w, wage
 
   axis   title         scale    limits              breaks
   x      Hourly wage   linear   0.4615 to 109.549   20, 40, 60, 80, 100

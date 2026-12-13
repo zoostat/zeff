@@ -3,12 +3,12 @@ source: packages/tier1/data/tests/panel.rs
 assertion_line: 65
 expression: "format!(\"{stdout}---\\n{stderr}\")"
 ---
-frame · 2 rows × 3 variables · panel firm × year
+frame: 2 rows × 3 variables, panel firm × year
 
       firm   year   revenue
   1      2   2021      12.5
   2      1   2021         9
-frame · 5 rows × 3 variables · panel firm × year
+frame: 5 rows × 3 variables, panel firm × year
 
       firm   year   revenue
   1      1   2020         8
@@ -16,19 +16,19 @@ frame · 5 rows × 3 variables · panel firm × year
   3      2   2020        11
   4      2   2021      12.5
   5      3   2020        NA
-frame · 2 rows × 3 variables · panel firm × year
+frame: 2 rows × 3 variables, panel firm × year
 
       firm   year   revenue
   1      2   2021      12.5
   2      1   2020         8
-frame · 4 rows × 3 variables · panel firm × year
+frame: 4 rows × 3 variables, panel firm × year
 
       firm   year   revenue
   1      2   2021      12.5
   2      1   2020         8
   3      2   2020        11
   4      1   2021         9
-frame · 5 rows × 2 variables · panel firm × year
+frame: 5 rows × 2 variables, panel firm × year
 
       year   firm
   1   2021      2
@@ -36,7 +36,7 @@ frame · 5 rows × 2 variables · panel firm × year
   3   2020      2
   4   2021      1
   5   2020      3
-frame · 5 rows × 3 variables · panel company × period
+frame: 5 rows × 3 variables, panel company × period
 
       company   period   revenue
   1         2     2021      12.5
@@ -44,7 +44,7 @@ frame · 5 rows × 3 variables · panel company × period
   3         2     2020        11
   4         1     2021         9
   5         3     2020        NA
-frame · 5 rows × 4 variables · panel firm × year
+frame: 5 rows × 4 variables, panel firm × year
 
       firm   year   revenue   sales
   1      2   2021      12.5      25
@@ -52,7 +52,7 @@ frame · 5 rows × 4 variables · panel firm × year
   3      2   2020        11      22
   4      1   2021         9      18
   5      3   2020        NA      NA
-frame · 5 rows × 3 variables · panel firm × year
+frame: 5 rows × 3 variables, panel firm × year
 
       firm   year   revenue
   1      2   2021         0
@@ -60,7 +60,7 @@ frame · 5 rows × 3 variables · panel firm × year
   3      2   2020         0
   4      1   2021         9
   5      3   2020        NA
-frame · 5 rows × 3 variables · panel firm × year
+frame: 5 rows × 3 variables, panel firm × year
 
       firm   year   revenue
   1      2   2021      12.5
@@ -68,7 +68,7 @@ frame · 5 rows × 3 variables · panel firm × year
   3      2   2020        11
   4      1   2021         9
   5      3   2020        NA
-frame · 5 rows × 2 variables
+frame: 5 rows × 2 variables
 
       firm   revenue
   1      2      12.5
@@ -76,7 +76,7 @@ frame · 5 rows × 2 variables
   3      2        11
   4      1         9
   5      3        NA
-frame · 5 rows × 2 variables
+frame: 5 rows × 2 variables
 
       firm   revenue
   1      2      12.5
@@ -84,7 +84,7 @@ frame · 5 rows × 2 variables
   3      2        11
   4      1         9
   5      3        NA
-frame · 5 rows × 3 variables
+frame: 5 rows × 3 variables
 
       firm   year   revenue
   1      1   2021      12.5
@@ -92,7 +92,7 @@ frame · 5 rows × 3 variables
   3      1   2020        11
   4      1   2021         9
   5      1   2020        NA
-frame · 5 rows × 3 variables
+frame: 5 rows × 3 variables
 
       firm   year   revenue
   1      2   2021      12.5
@@ -100,7 +100,7 @@ frame · 5 rows × 3 variables
   3      2   2020        11
   4      1   2021         9
   5      3   2000        NA
-frame · 5 rows × 3 variables
+frame: 5 rows × 3 variables
 
       firm   year   revenue
   1      2   2021      12.5

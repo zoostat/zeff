@@ -103,7 +103,7 @@ proportion_test, chi2_test, fisher_test, tabulate
 // The same question put twice: did the share who would recommend the firm change?
 > let survey = dataset(engagement)
 > survey.mcnemar_test(recommend_before, recommend_after)
-mcnemar_test · recommend_before × recommend_after · continuity-corrected
+mcnemar_test: recommend_before × recommend_after, continuity-corrected
   H0: the population proportions of yes are equal in recommend_before and recommend_after
       π(recommend_before) − π(recommend_after) = 0
   H1: the population proportions of yes differ between recommend_before and recommend_after
@@ -128,7 +128,7 @@ note: 23 rows with NA in recommend_after dropped (line 2)
 >     patients = [8, 1, 9, 12],
 > )
 > scans.mcnemar_test(first, second, method: exact, weights: patients, weight_type: frequency)
-mcnemar_test · exact · first × second
+mcnemar_test: exact, first × second
   H0: the population proportions of pos are equal in first and second        π(first) − π(second) = 0
   H1: the population proportions of pos differ between first and second      π(first) − π(second) ≠ 0
 
@@ -153,7 +153,7 @@ exact p-value from the binomial distribution of the 10 pairs that differ
 >     weights: patients,
 >     weight_type: frequency,
 > )
-mcnemar_test · first × second
+mcnemar_test: first × second
   H0: the population proportions of pos are equal in first and second        π(first) − π(second) = 0
   H1: the population proportions of pos differ between first and second      π(first) − π(second) ≠ 0
 
@@ -176,7 +176,7 @@ note: 23 rows with NA in recommend_after dropped (line 17)
 
 // The interval of the difference of the two proportions.
 > r.ci()
-ci · 95%
+ci: 95%
 
   term                                                     lower    upper
   difference (recommend_before − recommend_after, Wald)   -0.087   -0.030

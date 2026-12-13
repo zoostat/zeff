@@ -134,7 +134,7 @@ scale_y, plot, points, where, date, format
 >     .plot(x: wage, y: hours)
 >     .points(alpha: 0.3)
 >     .scale_x(log)
-plot · w · hours against wage
+plot: w, hours against wage
 
   axis   title          scale    limits               breaks
   x      Hourly wage    log      4.67439 to 121.273   5, 10, 20, 50, 100
@@ -149,7 +149,7 @@ note: 29 rows with NA in wage or hours dropped (line 2)
 >     .plot(x: wage, y: hours)
 >     .points(alpha: 0.3)
 >     .scale_x(type: sqrt)
-plot · w · hours against wage
+plot: w, hours against wage
 
   axis   title          scale    limits               breaks
   x      Hourly wage    sqrt     3.73706 to 112.824   20, 40, 60, 80, 100
@@ -164,7 +164,7 @@ note: 29 rows with NA in wage or hours dropped (line 6)
 >     .plot(x: wage, y: hours)
 >     .points(alpha: 0.3)
 >     .scale_x(limits: [0, NA])
-plot · w · hours against wage
+plot: w, hours against wage
 
   axis   title          scale    limits          breaks
   x      Hourly wage    linear   0 to 109.549    0, 20, 40, 60, 80, 100
@@ -179,7 +179,7 @@ note: 29 rows with NA in wage or hours dropped (line 10)
 >     .plot(x: wage, y: hours)
 >     .points(alpha: 0.3)
 >     .scale_x(limits: [0, 60])
-plot · w · hours against wage
+plot: w, hours against wage
 
   axis   title          scale    limits          breaks
   x      Hourly wage    linear   0 to 60         0, 10, 20, 30, 40, 50, 60
@@ -195,7 +195,7 @@ note: 71 marks beyond the limits of the `x` axis are cut off at the edge of the 
 >     .plot(x: educ, y: wage)
 >     .points(alpha: 0.3)
 >     .scale_x(type: linear, limits: [8, 20], breaks: [12, 16], labels: ["school", "degree"])
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   8 to 20             school, degree
@@ -212,7 +212,7 @@ note: 26 rows with NA in wage dropped (line 18)
 >     .plot(x: day, y: level)
 >     .lines()
 >     .scale_x(limits: [date("2024-01-01"), NA], labels: "%b %Y")
-plot · visits · level against day
+plot: visits, level against day
 
   axis   title   scale    limits                     breaks
   x      day     date     2024-01-01 to 2024-06-27   Jan 2024, Feb 2024, Mar 2024, Apr 2024, May 2024, Jun 2024
@@ -231,7 +231,7 @@ plot · visits · level against day
 >         breaks: [date("2024-01-01"), date("2024-04-01"), date("2024-07-01")],
 >         labels: "%d %b",
 >     )
-plot · visits · level against day
+plot: visits, level against day
 
   axis   title   scale    limits                     breaks
   x      day     date     2024-01-01 to 2024-07-01   01 Jan, 01 Apr, 01 Jul

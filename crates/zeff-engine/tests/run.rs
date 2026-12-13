@@ -12,7 +12,7 @@ const WAGES: &str = "id,wage,hours,name\n1,23.4,40,Ann\n2,19.0,35,Bob\n3,31.2,,C
 /// What `WAGES` prints as a frame called `name` (section 3.1): the header and its rows.
 fn wages_printed(name: &str) -> String {
     format!(
-        "{name} · 3 rows × 4 variables\n\n      id   wage   hours   name\n  1    1   23.4      40   Ann\n  2    2     19      35   Bob\n  3    3   31.2      NA   Cy\n"
+        "{name}: 3 rows × 4 variables\n\n      id   wage   hours   name\n  1    1   23.4      40   Ann\n  2    2     19      35   Bob\n  3    3   31.2      NA   Cy\n"
     )
 }
 
@@ -215,7 +215,7 @@ fn import_with_every_option_of_this_release() {
         outcome
             .output
             .stdout
-            .starts_with("d · 3 rows × 4 variables\n\n")
+            .starts_with("d: 3 rows × 4 variables\n\n")
             && outcome.output.stdout.ends_with("\n2\n"),
         "{}",
         outcome.output.stdout

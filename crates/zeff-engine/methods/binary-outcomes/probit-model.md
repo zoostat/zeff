@@ -18,7 +18,7 @@ the two fits are compared by their marginal effects and not by their coefficient
 ## Example
 > let staff = dataset(staff)
 > staff.glm(training ~ offer + age + distance, family: binomial, link: probit)
-glm · training ~ offer + age + distance · binomial, probit
+glm: training ~ offer + age + distance, binomial, probit
 N = 2,400
 standard errors: classical
 
@@ -28,8 +28,8 @@ standard errors: classical
   age            -0.0119      0.0025     -4.76    <0.001   [-0.0168, -0.0070]
   distance       -0.0190      0.0047     -4.03    <0.001   [-0.0282, -0.0098]
 
-log-likelihood -1,347.50 · AIC 2,702.99 · McFadden R² 0.190
-deviance 2,694.99 on 2,396 df · null deviance 3,326.87 on 2,399 df
+log-likelihood -1,347.50, AIC 2,702.99, McFadden R² 0.190
+deviance 2,694.99 on 2,396 df, null deviance 3,326.87 on 2,399 df
 converged in 8 iterations of Fisher scoring
 
 ## What it uses

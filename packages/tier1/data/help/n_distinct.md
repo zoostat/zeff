@@ -65,7 +65,7 @@ n, summary
 
 // Inside `aggregate`: the firms and the workers seen in each year.
 > wages.aggregate(firms = n_distinct(firm), workers = n_distinct(worker), by: year).head(3)
-frame · 3 rows × 3 variables
+frame: 3 rows × 3 variables
 
       year   firms   workers
   1   2010     240       537
@@ -78,7 +78,7 @@ note: the panel declaration `worker × year` dropped: `aggregate` summarised the
 >     .add(years = n_distinct(year), by: worker)
 >     .select([worker, year, years])
 >     .head(3)
-frame · 3 rows × 3 variables · panel worker × year
+frame: 3 rows × 3 variables, panel worker × year
 
       worker   year   years
   1        1   2015       7

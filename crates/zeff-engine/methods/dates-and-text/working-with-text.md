@@ -25,7 +25,7 @@ is written unless `regex: true` makes it a regular expression. Missing text stay
 >     .distinct(industry)
 >     .head(4)
 > split("north, south, east", ", ")
-frame · 4 rows × 4 variables
+frame: 4 rows × 4 variables
 
       industry       short          has_ing   letters
   1   Agriculture    AGRICULTURE    false          11

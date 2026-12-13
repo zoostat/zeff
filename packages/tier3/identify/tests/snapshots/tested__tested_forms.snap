@@ -2,7 +2,7 @@
 source: packages/tier3/identify/tests/tested.rs
 expression: "format!(\"{stdout}---\\n{stderr}\")"
 ---
-implied_independencies · 7 statements, 6 tested on w
+implied_independencies: 7 statements, 6 tested on w
 
   variable   independent of   given                  r   95% CI                p   p (holm)       N
   age        educ                               -0.005   [-0.056, 0.045]   0.837      1.000   1,518
@@ -16,7 +16,7 @@ implied_independencies · 7 statements, 6 tested on w
 the data contradict 2 of the 6 statements tested, at the 5% level, the p values adjusted for 6 tests by `holm`: age and union; exper and union given educ
 not tested: age and lwage given educ, exper: educ and exper determine age in these rows, so nothing of it is left to test
 latent, in no statement: ability
-implied_independencies · 7 statements, 6 tested on w
+implied_independencies: 7 statements, 6 tested on w
 
   variable   independent of   given                  r   95% CI                p       N
   age        educ                               -0.005   [-0.056, 0.045]   0.837   1,518
@@ -30,7 +30,7 @@ implied_independencies · 7 statements, 6 tested on w
 the data contradict 2 of the 6 statements tested, at the 5% level, the p values not adjusted: age and union; exper and union given educ
 not tested: age and lwage given educ, exper: educ and exper determine age in these rows, so nothing of it is left to test
 latent, in no statement: ability
-implied_independencies · 7 statements, 6 tested on w
+implied_independencies: 7 statements, 6 tested on w
 
   variable   independent of   given                  r   90% CI                p   p (bh)       N
   age        educ                               -0.005   [-0.048, 0.037]   0.837    0.837   1,518
@@ -44,7 +44,7 @@ implied_independencies · 7 statements, 6 tested on w
 the data contradict 2 of the 6 statements tested, at the 10% level, the p values adjusted for 6 tests by `bh`: age and union; exper and union given educ
 not tested: age and lwage given educ, exper: educ and exper determine age in these rows, so nothing of it is left to test
 latent, in no statement: ability
-frame · 6 rows × 9 variables
+frame: 6 rows × 9 variables
 
       term                             estimate   std_error   statistic     df   df2      p_value     ci_lower
   1   age and educ                  -0.00529008          NA   -0.205977   1516    NA            1   -0.0555877
@@ -61,7 +61,7 @@ frame · 6 rows × 9 variables
   4   0.0123916
   5   0.0361009
   6    0.134542
-implied_independencies · 3 statements, 1 tested on staff
+implied_independencies: 3 statements, 1 tested on staff
 
   variable   independent of   given               r   95% CI                p   p (holm)       N
   age        region                      not tested
@@ -72,13 +72,13 @@ the data do not contradict the one statement tested, at the 5% level, the p valu
 not tested: age and region: region is a category of 4 levels, and a correlation is of numbers
 not tested: region and tenure given training: region is a category of 4 levels, and a correlation is of numbers
 latent, in no statement: ability
-implied_independencies · 1 statement tested on small
+implied_independencies: 1 statement tested on small
 
   variable   independent of   given        r   95% CI                 p   p (holm)    N
   a          c                b       -0.819   [-0.951, -0.431]   0.002      0.002   12
 
 the data contradict the one statement tested, at the 5% level, the p values adjusted for one test by `holm`: a and c given b
-implied_independencies · 7 statements, 5 tested on small
+implied_independencies: 7 statements, 5 tested on small
 
   variable   independent of   given            r   95% CI                  p   p (holm)    N
   a          b                             0.981   [0.933, 0.995]     <0.001     <0.001   12
@@ -92,7 +92,7 @@ implied_independencies · 7 statements, 5 tested on small
 the data contradict 5 of the 5 statements tested, at the 5% level, the p values adjusted for 5 tests by `holm`: a and b; a and d; b and c; c and d; a and c given g
 not tested: b and g: g is a category of 3 levels, and a correlation is of numbers
 not tested: d and g: g is a category of 3 levels, and a correlation is of numbers
-implied_independencies · 16 statements, 7 tested on small
+implied_independencies: 16 statements, 7 tested on small
 
   variable   independent of   given            r   95% CI                  p   p (holm)    N
   a          b                             0.981   [0.933, 0.995]     <0.001     <0.001   12
@@ -122,9 +122,9 @@ not tested: flat and word: word is text, and a correlation is of numbers
 not tested: sum and word: word is text, and a correlation is of numbers
 not tested: c and flat given a: flat has one value in the rows that have every variable
 not tested: flat and sum given a: flat has one value in the rows that have every variable
-implied_independencies · 0 statements tested on small
+implied_independencies: 0 statements tested on small
 the graph implies no independence among its observed variables, so the data have nothing of it to test
-implied_independencies · 2 statements tested on the frame
+implied_independencies: 2 statements tested on the frame
 
   variable   independent of   given        r   95% CI                  p   p (holm)   N
   a          c                        -0.989   [-0.999, -0.899]   <0.001     <0.001   6
@@ -132,7 +132,7 @@ implied_independencies · 2 statements tested on the frame
 
 the data contradict 2 of the 2 statements tested, at the 5% level, the p values adjusted for 2 tests by `holm`: a and c; b and c
 the data are selected on d: every statement is of data so selected
-implied_independencies · 1 statement, none tested on the frame
+implied_independencies: 1 statement, none tested on the frame
 
   variable   independent of   given            r   95% CI   p   p (holm)   N
   a          c                b       not tested

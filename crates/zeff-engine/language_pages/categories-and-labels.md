@@ -20,7 +20,7 @@ compared as one.
 > levels(v["place"])
 > v.where(answer == 2).n_rows()
 > v.where(place == "Leeds").n_rows()
-v · 5 rows × 3 variables
+v: 5 rows × 3 variables
 
   variable   type        non-missing   missing   example
   answer     Int (lab)             5         0   no

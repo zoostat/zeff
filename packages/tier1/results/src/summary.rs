@@ -304,7 +304,7 @@ pub fn likelihood_fit(
     };
     let after = vec![
         format!(
-            "{} {} · AIC {} · McFadden R² {}",
+            "{} {}, AIC {}, McFadden R² {}",
             if likelihood.pseudo {
                 "log pseudo-likelihood"
             } else {
@@ -315,7 +315,7 @@ pub fn likelihood_fit(
             fixed(mcfadden, 3)
         ),
         format!(
-            "deviance {} on {} df · null deviance {} on {} df",
+            "deviance {} on {} df, null deviance {} on {} df",
             fixed_grouped(likelihood.deviance, 2),
             count(likelihood.df_deviance as u64),
             fixed_grouped(likelihood.null_deviance, 2),
@@ -338,7 +338,7 @@ pub fn likelihood_fit(
         ),
     ];
     let title = format!(
-        "{} · {} · {}, {}",
+        "{}: {}, {}, {}",
         setting.method, setting.formula, likelihood.family, likelihood.link
     );
     let summary = summary_of(
@@ -557,7 +557,7 @@ struct Lines {
     after: Vec<String>,
 }
 
-/// The title of a least-squares fit, `reg · formula` (with `· fe: ...` under fixed effects),
+/// The title of a least-squares fit, `reg: formula` (with `, fe: ...` under fixed effects),
 /// and the line of its fit measures under the table.
 fn linear_title_and_measures(
     setting: &Setting<'_>,
@@ -568,9 +568,9 @@ fn linear_title_and_measures(
     let measure = |x: Option<f64>| x.map_or("NA".to_string(), |v| fixed(v, 3));
     if setting.effects.is_empty() {
         (
-            format!("{} · {}", setting.method, setting.formula),
+            format!("{}: {}", setting.method, setting.formula),
             format!(
-                "R² {} · adjusted R² {}",
+                "R² {}, adjusted R² {}",
                 measure(r_squared),
                 measure(adjusted)
             ),
@@ -578,7 +578,7 @@ fn linear_title_and_measures(
     } else {
         (
             format!(
-                "{} · {} · fe: {}",
+                "{}: {}, fe: {}",
                 setting.method,
                 setting.formula,
                 setting
@@ -589,7 +589,7 @@ fn linear_title_and_measures(
                     .join(" + ")
             ),
             format!(
-                "R² within {} · R² overall {}",
+                "R² within {}, R² overall {}",
                 measure(r_squared_within),
                 measure(r_squared)
             ),

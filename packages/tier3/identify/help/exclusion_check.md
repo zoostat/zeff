@@ -127,7 +127,7 @@ ivreg, check, first_stage, dag, adjustment_sets
 > let staff = dataset(staff)
 > let m = staff.ivreg(productivity ~ training, instruments: training ~ offer)
 > m.exclusion_check(g, instrument: offer)
-exclusion_check · m · offer as an instrument for training
+exclusion_check: m, offer as an instrument for training
 offer satisfies the exclusion restriction in the graph
 
   the instrument                                in the graph
@@ -146,7 +146,7 @@ no regressor is held fixed: the fit has none but the instrumented
 >     latent ability
 > }
 > m.exclusion_check(by_region, instrument: offer)
-exclusion_check · m · offer as an instrument for training
+exclusion_check: m, offer as an instrument for training
 offer does not satisfy the exclusion restriction in the graph
 
   the instrument                                in the graph
@@ -163,7 +163,7 @@ warning[W0512]: offer does not satisfy the exclusion restriction: the path offer
 > staff
 >     .ivreg(productivity ~ training + region, instruments: training ~ offer)
 >     .exclusion_check(by_region, instrument: offer)
-exclusion_check · offer as an instrument for training
+exclusion_check: offer as an instrument for training
 offer satisfies the exclusion restriction in the graph
 
   the instrument                                in the graph
@@ -183,7 +183,7 @@ held fixed, as the fit holds them: region
 > staff
 >     .ivreg(productivity ~ training + tenure, instruments: training ~ offer)
 >     .exclusion_check(later, instrument: offer)
-exclusion_check · offer as an instrument for training
+exclusion_check: offer as an instrument for training
 offer does not satisfy the exclusion restriction in the graph
 
   the instrument                                in the graph
@@ -205,7 +205,7 @@ warning[W0512]: offer is no valid instrument with tenure held fixed: tenure is a
 >     selected tenure
 > }
 > m.exclusion_check(stayed, instrument: offer)
-exclusion_check · m · offer as an instrument for training
+exclusion_check: m, offer as an instrument for training
 offer does not satisfy the exclusion restriction in the graph
 
   the instrument                                in the graph

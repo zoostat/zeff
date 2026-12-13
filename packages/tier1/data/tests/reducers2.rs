@@ -208,7 +208,7 @@ fn the_statistics_agree_with_r_on_the_large_file() {
     assert_eq!(code, 0, "{stderr}");
     assert!(stdout.starts_with("5\n"), "{stdout}");
     assert!(
-        stdout.contains("\nColumn<Int> · 1,200 values\n1200\n"),
+        stdout.contains("\nColumn<Int>: 1,200 values\n1200\n"),
         "{stdout}"
     );
 }
@@ -546,11 +546,11 @@ fn reducers_inside_add_work_per_group() {
     assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
     assert_eq!(
         outcome.output.stdout,
-        "Column<Float> · 5 values\n-1\n-5\n1\n5\n0\n\
-         frame · 5 rows × 5 variables\n\n      g    x      share   rows   kinds\n  1   a    1   0.166667      3       1\n  2   b   10   0.333333      2       1\n  3   a    3        0.5      3       1\n  4   b   20   0.666667      2       1\n  5   a    2   0.333333      3       1\n\
-         Column<Bool> · 5 values\nfalse\ntrue\nfalse\ntrue\nfalse\n\
-         Column<Float> · 5 values\n-1\n-5\n1\n5\n0\n\
-         Column<Int> · 5 values\n3\n20\n3\n20\n3\n"
+        "Column<Float>: 5 values\n-1\n-5\n1\n5\n0\n\
+         frame: 5 rows × 5 variables\n\n      g    x      share   rows   kinds\n  1   a    1   0.166667      3       1\n  2   b   10   0.333333      2       1\n  3   a    3        0.5      3       1\n  4   b   20   0.666667      2       1\n  5   a    2   0.333333      3       1\n\
+         Column<Bool>: 5 values\nfalse\ntrue\nfalse\ntrue\nfalse\n\
+         Column<Float>: 5 values\n-1\n-5\n1\n5\n0\n\
+         Column<Int>: 5 values\n3\n20\n3\n20\n3\n"
     );
     assert_eq!(
         without_format_notes(&outcome.output.stderr),
@@ -568,7 +568,7 @@ fn describe_by_group_lists_each_group_s_variables() {
     assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
     assert_eq!(
         outcome.output.stdout,
-        "d · 3 rows × 2 variables · by g\n\n  g   variable   type   non-missing   missing   example\n  a   g          Str              2         0   a\n  a   x          Int              2         0   1\n  b   g          Str              1         0   b\n  b   x          Int              0         1   NA\n"
+        "d: 3 rows × 2 variables, by g\n\n  g   variable   type   non-missing   missing   example\n  a   g          Str              2         0   a\n  a   x          Int              2         0   1\n  b   g          Str              1         0   b\n  b   x          Int              0         1   NA\n"
     );
 }
 

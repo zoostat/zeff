@@ -2,7 +2,7 @@
 source: packages/tier3/identify/tests/check.rs
 expression: "format!(\"{stdout}---\\n{stderr}\")"
 ---
-check · m · the effect of training on productivity
+check: m, the effect of training on productivity
 the regressors are not a sufficient adjustment set for the effect of training on productivity
 
   regressor   in the graph
@@ -10,48 +10,48 @@ the regressors are not a sufficient adjustment set for the effect of training on
   tenure      a mediator: removes part of the effect
   age         harmless: closes no path and opens none
   region      harmless: closes no path and opens none
-check · the effect of tenure on productivity
+check: the effect of tenure on productivity
 the regressors are a sufficient adjustment set for the effect of tenure on productivity
 
   regressor   in the graph
   tenure      the exposure
   training    closes a path that is no effect
-check · the effect of tenure on productivity
+check: the effect of tenure on productivity
 the regressors are not a sufficient adjustment set for the effect of tenure on productivity
 
   regressor   in the graph
   tenure      the exposure
-check · the effect of age on productivity
+check: the effect of age on productivity
 the regressors are a sufficient adjustment set for the effect of age on productivity
 
   regressor   in the graph
   age         the exposure
   region      harmless: closes no path and opens none
-check · the effect of training on productivity
+check: the effect of training on productivity
 the regressors are not a sufficient adjustment set for the effect of training on productivity
 
   regressor   in the graph
   training    the exposure
-check · the effect of training on productivity
+check: the effect of training on productivity
 the regressors are not a sufficient adjustment set for the effect of training on productivity
 
   regressor   in the graph
   training    the exposure
   tenure      closes one path and opens another
-check · the effect of training on productivity
+check: the effect of training on productivity
 the regressors are a sufficient adjustment set for the effect of training on productivity
 
   regressor   in the graph
   training    the exposure
   tenure      closes a path that is no effect
   region      closes a path that is no effect
-check · the effect of training on productivity
+check: the effect of training on productivity
 training is instrumented: the paths into it are for its instruments to answer, and are not held against the regressors
 
   regressor   in the graph
   training    the exposure
   age         harmless: closes no path and opens none
-check · the effect of training on productivity
+check: the effect of training on productivity
 the regressors are not a sufficient adjustment set for the effect of training on productivity
 
   regressor   in the graph

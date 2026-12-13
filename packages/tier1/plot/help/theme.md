@@ -155,7 +155,7 @@ plot, labels, legend, export
 > let p = w.plot(x: educ, y: wage, color: union).points(alpha: 0.4)
 > p.theme(minimal)
 note: 26 rows with NA in wage dropped (line 2)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -171,7 +171,7 @@ theme: minimal
 
 // For a screen: everything twice as large.
 > p.theme(slide)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -189,7 +189,7 @@ theme: slide
 > let q = w.plot(x: educ, y: wage).points(alpha: 0.4)
 > q.theme(screen)
 note: 26 rows with NA in wage dropped (line 5)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -202,7 +202,7 @@ theme: screen
 
 // The same on a dark ground.
 > q.theme(screen, mode: dark)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -215,7 +215,7 @@ theme: screen, dark
 
 // Larger still.
 > p.theme(slide, base_size: 24)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -231,7 +231,7 @@ theme: slide, base size 24
 
 // The default theme written out by its name, with larger type.
 > p.theme(name: journal, base_size: 11)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
@@ -247,7 +247,7 @@ theme: journal, base size 11
 
 // The size alone: the theme stays `journal`.
 > p.theme(base_size: 12)
-plot · w · wage against educ
+plot: w, wage against educ
 
   axis   title                scale    limits              breaks
   x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20

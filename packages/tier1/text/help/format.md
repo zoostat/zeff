@@ -92,7 +92,7 @@ to, round, date, print
 
 // Row by row on the shipped firms: the month each was founded.
 > dataset(firms).head(3).add(since = format(founded, pattern: "%B %Y"))
-frame · 3 rows × 5 variables
+frame: 3 rows × 5 variables
 
       firm   industry      size   founded      since
   1      1   Agriculture      3   1990-11-06   November 1990
@@ -102,7 +102,7 @@ frame · 3 rows × 5 variables
 // Row by row on the shipped wages: each wage to one decimal; the missing one stays missing.
 > let w = dataset(wages).where(worker == 19).select([worker, year, wage, hours, exper])
 > w.add(shown = format(wage, digits: 1))
-frame · 5 rows × 6 variables · panel worker × year
+frame: 5 rows × 6 variables, panel worker × year
 
       worker   year    wage   hours   exper   shown
   1       19   2012   12.64    29.2       0   12.6

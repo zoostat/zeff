@@ -52,7 +52,7 @@ import, describe, mean
 ## Examples
 // One column for each definition, in the order written.
 > frame(id = [1, 2, 3], wage = [23.4, 19.0, 31.2], female = [true, false, true])
-frame · 3 rows × 3 variables
+frame: 3 rows × 3 variables
 
       id   wage   female
   1    1   23.4   true
@@ -61,7 +61,7 @@ frame · 3 rows × 3 variables
 
 // `NA` is a missing value of the column's type; whole numbers beside decimals make a Float column.
 > frame(hours = [40, NA, 35.5], union = ["yes", NA, "no"])
-frame · 3 rows × 2 variables
+frame: 3 rows × 2 variables
 
       hours   union
   1      40   yes
@@ -70,7 +70,7 @@ frame · 3 rows × 2 variables
 
 // A name that is not a plain Zeff name goes in backticks.
 > frame(`hourly wage` = [23.4, 19.0])
-frame · 2 rows × 1 variable
+frame: 2 rows × 1 variable
 
       hourly wage
   1          23.4
@@ -79,6 +79,6 @@ frame · 2 rows × 1 variable
 // Rows typed in for a model fitted on the shipped wages: the predicted log wage at 12 and at 16 years of schooling.
 > let m = dataset(wages).reg(log(wage) ~ educ + exper)
 > m.predict(newdata: frame(educ = [12, 16], exper = [10, 10]))
-Column<Float> · 2 values
+Column<Float>: 2 values
 2.9664
 3.27044

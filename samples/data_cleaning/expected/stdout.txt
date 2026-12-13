@@ -1,4 +1,4 @@
-raw · 360 rows × 7 variables
+raw: 360 rows × 7 variables
 
   variable             type    non-missing   missing   example
   staff_id             Int             360         0   1
@@ -8,7 +8,7 @@ raw · 360 rows × 7 variables
   age                  Int             360         0   46
   years_of_education   Int             360         0   13
   female               Int             360         0   1
-frame · 5 rows × 7 variables
+frame: 5 rows × 7 variables
 
       staff_id   region       monthly_wage   weekly_hours   age   years_of_education   female
   1          1   Düsseldorf        5408.46             NA    46                   13        1
@@ -16,7 +16,7 @@ frame · 5 rows × 7 variables
   3          3   Málaga            6036.34           27.8    70                   16        1
   4          4   Málaga            11719.5           44.9    52                   18        0
   5          5   Genève            3489.56           24.2    36                   12        1
-staff · 319 rows × 11 variables
+staff: 319 rows × 11 variables
 
   variable   type    non-missing   missing   example
   staff_id   Int             319         0   1
@@ -30,7 +30,7 @@ staff · 319 rows × 11 variables
   hourly     Float           308        11   60.7092
   exper      Int             319         0   27
   wage_gap   Float           319         0   -0.166133
-frame · 5 rows × 5 variables
+frame: 5 rows × 5 variables
 
       staff_id   region          wage   hours   educ
   1        107   Zürich       15546.7    26.2     17
@@ -38,7 +38,7 @@ frame · 5 rows × 5 variables
   3        251   Düsseldorf   14036.8    41.2     16
   4        148   Zürich       13789.4    39.6     17
   5         17   Málaga       13387.7    42.3     19
-frame · 5 rows × 4 variables
+frame: 5 rows × 4 variables
 
       region        hourly   hours      wage
   1   Düsseldorf   12.1196    44.1   2314.27
@@ -46,7 +46,7 @@ frame · 5 rows × 4 variables
   3   Düsseldorf   21.6709    44.4   4166.28
   4   Düsseldorf   25.2565    31.1   3401.11
   5   Düsseldorf   25.8836    48.8   5469.31
-summary · by female
+summary: by female
 
   female   variable     N   missing       mean         sd        min         max
   0        wage       173         0   6695.859   2405.559   2314.270   15546.680
@@ -57,7 +57,7 @@ summary · by female
   1        hours      139         7     35.837      6.509     19.400      52.100
   0        educ       173         0     13.399      2.461      8.000      19.000
   1        educ       146         0     13.740      2.571      8.000      20.000
-mean · wage by region
+mean: wage by region
 
   region           mean
   Düsseldorf   6786.886
@@ -69,7 +69,7 @@ mean · wage by region
 40.3326
 65.9933
 workers: 319 regions: 5 median hourly wage: 40.3326
-sleep · 20 rows × 3 variables
+sleep: 20 rows × 3 variables
 
        extra   group                id
    1     0.7   dextro-hyoscyamine    1
@@ -83,12 +83,12 @@ sleep · 20 rows × 3 variables
    9       0   dextro-hyoscyamine    9
   10       2   dextro-hyoscyamine   10
   … and 10 more rows
-mean · extra by group
+mean: extra by group
 
   group                 mean
   dextro-hyoscyamine   0.750
   laevo-hyoscyamine    2.330
-summary · by union
+summary: by union
 
   union   variable        N   missing     mean       sd     min       max
   no      wage       12,413       143   26.463   13.606   3.530   152.390

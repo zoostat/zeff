@@ -29,7 +29,7 @@ offer => 2.10759
 (intercept) => 52.8816
 age => -0.0177648
 offer => 2.10759
-reg · productivity ~ age..tenure - distance
+reg: productivity ~ age..tenure - distance
 N = 2,400
 standard errors: classical
 
@@ -40,7 +40,7 @@ standard errors: classical
   training        5.2369      0.2926     17.90    <0.001   [4.6631, 5.8107]
   tenure          0.5707      0.1040      5.49    <0.001   [0.3667, 0.7747]
 
-R² 0.188 · adjusted R² 0.187
+R² 0.188, adjusted R² 0.187
 --- messages ---
 note: `- tenure` removed nothing: the range `age..offer` does not hold `tenure` (line 8)
 note: `- tenure` removed nothing: the formula has no term `tenure` (line 9)

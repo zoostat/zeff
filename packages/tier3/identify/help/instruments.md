@@ -98,7 +98,7 @@ ivreg, exclusion_check, adjustment_sets, dag, first_stage
 >     latent ability
 > }
 > g.instruments(exposure: training, outcome: productivity)
-instruments · 2 for the effect of training on productivity
+instruments: 2 for the effect of training on productivity
 
   instrument   given
   distance
@@ -114,7 +114,7 @@ latent, so no instrument and in no set: ability
 >     latent ability
 > }
 >     .instruments(exposure: training, outcome: productivity)
-instruments · 1 for the effect of training on productivity
+instruments: 1 for the effect of training on productivity
 
   instrument   given
   offer        region
@@ -128,7 +128,7 @@ latent, so no instrument and in no set: ability
 >     age -> productivity
 > }
 >     .instruments(exposure: training, outcome: productivity)
-instruments · 0 for the effect of training on productivity
+instruments: 0 for the effect of training on productivity
 the graph allows no instrument among its observed variables for the effect of training on productivity
 
 // The number of instruments as a value.

@@ -19,7 +19,7 @@ Hedges' g with its interval, since a large sample makes a trivial difference sig
 ## Example
 > let staff = dataset(staff)
 > staff.t_test(productivity, group: training)
-t_test · Welch two-sample · productivity by training
+t_test: Welch two-sample, productivity by training
   H0: the population means of productivity are equal in no and yes        μ(no) − μ(yes) = 0
   H1: the population means of productivity differ between no and yes      μ(no) − μ(yes) ≠ 0
 

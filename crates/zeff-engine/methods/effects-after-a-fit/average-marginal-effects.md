@@ -20,8 +20,8 @@ the fit, robust or clustered where it is.
 > let staff = dataset(staff)
 > let g = staff.glm(training ~ offer + age + distance, family: binomial)
 > g.margins([offer, age, distance])
-margins · g · average marginal effects
-glm · training ~ offer + age + distance · binomial, logit
+margins: g, average marginal effects
+glm: training ~ offer + age + distance, binomial, logit
 on the scale of the probability, averaged over the 2,400 observations the fit used
 standard errors: classical, by the delta method
 

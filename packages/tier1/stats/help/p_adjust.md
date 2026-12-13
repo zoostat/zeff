@@ -186,7 +186,7 @@ NA
 >     p_value = [0.01, 0.04, 0.03, 0.2, 0.001, 0.02],
 > )
 > tests.add(p_holm = p_adjust(p_value))
-frame · 6 rows × 4 variables
+frame: 6 rows × 4 variables
 
       outcome   arm   p_value   p_holm
   1   wage        1      0.01     0.05
@@ -198,7 +198,7 @@ frame · 6 rows × 4 variables
 
 // Each outcome as a family of its own, with `by:`.
 > tests.add(p_holm = p_adjust(p_value), by: outcome)
-frame · 6 rows × 4 variables
+frame: 6 rows × 4 variables
 
       outcome   arm   p_value   p_holm
   1   wage        1      0.01     0.03
@@ -210,7 +210,7 @@ frame · 6 rows × 4 variables
 
 // The rows that stay below 0.05 at a false discovery rate controlled within each outcome.
 > tests.add(p_bh = p_adjust(p_value, method: bh), by: outcome).where(p_bh < 0.05)
-frame · 5 rows × 4 variables
+frame: 5 rows × 4 variables
 
       outcome   arm   p_value    p_bh
   1   wage        1      0.01    0.03
