@@ -80,4 +80,12 @@ The owner's "go, as recommended" is recorded in the register (a status paragraph
 
 Seventeen of the 38 pinned outside packages had newer versions (the five Arrow packages counted as one). Fifteen were upgraded, each in its own commit with the whole routine and GitHub's four-target check; no stored output, digest or figure moved, and every licence is as it was. Two of them needed a line of their tests changed (`lopdf`, `minisign`). Arrow went back to 60.0.0 the same day: its newer writer pads data blocks differently, which GitHub's job that rebuilds the shipped datasets caught and the local routine cannot, so the datasets' bytes and checksums would move; the choice comes at steps 18 to 20. `rustls` and `ureq` are also held back: the newer `rustls` deprecates the `ring` provider the launcher is built with, and the other provider is C code; the choice waits for `rustls` 0.24. Green: the routine on every upgrade; the browser build's worker and browser tests on `wasm-bindgen` 0.2.130.
 
-**Next.** Step 4, `[engine]` (model 1 · high): the formatter's ten rules (#376).
+## 13 December 2026, step 4: the formatter's ten rules
+
+`zeff fmt` writes the layout decided in #376: it decides every break, with the three signals; arguments one to a line, four spaces in, a comma after the last; lists of plain items filled; a pipeline of three methods one to a line; nothing lined up under a bracket. The review's seven examples come out exactly as drawn. Nine points the rules leave open are in the register under #376 (A to I), taken as recommended and the owner's to overturn, and section 3.5 says them. Two new properties hold: a script typed with other line breaks has the same layout, and scripts grown from the grammar are formatted, stay so and have one layout. Fourteen of the repository's 27 scripts changed and are formatted in this step, because the tests hold them formatted at every commit; in their stored messages only line numbers moved, and nine digests of texts that carry a line number with them. No result changed.
+
+**Green.** The routine; the formatter's tests at 100 times the usual count; five minutes of the fuzz target here.
+
+**For the owner.** Nothing must be decided. The nine points A to I of #376 are his to overturn, the two most visible being: one method on a name keeps its line (`let m = staff.reg(`), and the three-method rule is for a statement's own chain, not for a chain inside a call.
+
+**Next.** Step 5, `[engine]` (model 2 · high): the conformance scripts, the help examples and the passages of sections 3 and 6 formatted again; `zeff fmt --check` in the routine.

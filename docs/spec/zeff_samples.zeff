@@ -21,21 +21,25 @@ seed(20261015)
 
 // # 1. Import and clean
 
-let wages = import("data/wages.csv",
-                   na_values: [-99, -98],
-                   types: {hours: Str},
-                   names: snake)                      // "Gross Wage" becomes gross_wage
+let wages = import(
+    "data/wages.csv",
+    na_values: [-99, -98],
+    types: {hours: Str},
+    names: snake,                                     // "Gross Wage" becomes gross_wage
+)
     .where(year >= 2010 && age >= 18)
-    .add(lwage = log(gross_wage),
-         exper2 = exper^2,
-         hours = to(hours, Float),                    // "varies" becomes NA, with a warning
-         industry = category(industry),
-         edu = category(edu, levels: ["school", "college", "postgrad"], ordered: true),
-         age_group = case {
-             age < 25 => "young",
-             age < 55 => "prime",
-             _        => "older",
-         })
+    .add(
+        lwage = log(gross_wage),
+        exper2 = exper^2,
+        hours = to(hours, Float),                     // "varies" becomes NA, with a warning
+        industry = category(industry),
+        edu = category(edu, levels: ["school", "college", "postgrad"], ordered: true),
+        age_group = case {
+            age < 25 => "young",
+            age < 55 => "prime",
+            _        => "older",
+        },
+    )
     .label(female, [0 => "male", 1 => "female"])
     .recode(industry, ["Mining" => "Other", "Utilities" => "Other"])
     .panel(unit: worker, time: year)
@@ -65,18 +69,22 @@ let firm_sales = import("data/sales_wide.csv")
     .merge(firms, on: firm_id, relation: many_to_one)  // reports unmatched rows
     .add(log_sales = log1p(sales))
 
-let by_industry = firm_sales.aggregate(avg_sales = mean(sales),
-                                       med_sales = median(sales),
-                                       firms = n(),
-                                       by: [industry, year])
+let by_industry = firm_sales.aggregate(
+    avg_sales = mean(sales),
+    med_sales = median(sales),
+    firms = n(),
+    by: [industry, year],
+)
 by_industry.sort([industry, year]).save("output/industry_year.csv")
 
 
 // # 4. Panel variables
 
-let wages = wages.add(wage_growth = diff(lwage),      // within each worker, in year order
-                      lag_hours = lag(hours),
-                      lwage_w = winsorize(lwage, at: 0.01))
+let wages = wages.add(
+    wage_growth = diff(lwage),                        // within each worker, in year order
+    lag_hours = lag(hours),
+    lwage_w = winsorize(lwage, at: 0.01),
+)
 let wages = wages.add(dev_firm = lwage - mean(lwage), by: firm)  // deviation from firm mean
 
 
@@ -94,9 +102,11 @@ m3.test(educ == exper)                                // Wald test, in coefficie
 m1.vif()
 m1.influence()                                        // leverage and Cook's distance per row
 
-report([m1, m2, m3, m4],
-       stats: [n_obs, r_squared],
-       labels: {educ: "Years of schooling", exper: "Experience"})
+report(
+    [m1, m2, m3, m4],
+    stats: [n_obs, r_squared],
+    labels: {educ: "Years of schooling", exper: "Experience"},
+)
     .export("output/table1.docx")
 
 m3.coef_plot().export("output/fig_coef.pdf", size: one_column)
@@ -138,11 +148,13 @@ report(wages.robustness(f, cluster: worker)).export("output/table3.docx")
 // # 7. Instrumental variables
 
 let card = import("data/card.csv")
-let iv = card.ivreg(lwage ~ exper + exper^2 + black + educ,
-                    fe: region,
-                    instruments: educ ~ nearc4,
-                    se: robust,
-                    first: true)
+let iv = card.ivreg(
+    lwage ~ exper + exper^2 + black + educ,
+    fe: region,
+    instruments: educ ~ nearc4,
+    se: robust,
+    first: true,
+)
 iv.first_stage()                                      // effective F and Kleibergen–Paap F
 report([card.reg(lwage ~ exper + exper^2 + black + educ, fe: region, se: robust), iv])
     .export("output/table_iv.tex")
@@ -174,10 +186,12 @@ p_adjust(p, method: holm)
 // # 10. Binary outcomes
 
 let lg = wages.glm(union ~ educ + exper + female + industry, family: binomial, cluster: worker)
-let pr = wages.glm(union ~ educ + exper + female + industry,
-                   family: binomial,
-                   link: probit,
-                   cluster: worker)
+let pr = wages.glm(
+    union ~ educ + exper + female + industry,
+    family: binomial,
+    link: probit,
+    cluster: worker,
+)
 report([lg, pr]).export("output/table_union.docx")
 let lr1 = wages.glm(union ~ educ + exper + female + industry, family: binomial)
 let lr0 = wages.glm(union ~ educ + exper, family: binomial)
@@ -189,8 +203,10 @@ lg.test(female == 0)                                  // Wald test with clustere
 
 let size = 200
 let sims = [for s in 1..500 {
-    let d = frame(x = dist.normal().draw(n: size, seed: s),
-                  u = dist.uniform().draw(n: size, seed: s + 10000))
+    let d = frame(
+        x = dist.normal().draw(n: size, seed: s),
+        u = dist.uniform().draw(n: size, seed: s + 10000),
+    )
         .add(y = case { inv_logit(0.5 * x) > u => 1, _ => 0 })
     attempt(d.glm(y ~ x, family: binomial))           // separation gives a Failed value
 }]
@@ -232,8 +248,10 @@ mt.check(g, exposure: training)                       // warns: tenure is a medi
 
 let wages = wages.add(industry = category(industry, contrast: sum))
 let m5 = wages.reg(lwage ~ educ + exper + exper2 + industry, se: robust)
-m5.derive(peak_exper = -exper / (2 * exper2),         // experience at peak earnings
-          educ_vs_exper = educ / exper)               // delta-method SEs
+m5.derive(
+    peak_exper = -exper / (2 * exper2),               // experience at peak earnings
+    educ_vs_exper = educ / exper,                     // delta-method SEs
+)
 
 
 // # 15. Layered plots: the grammar behind the quick plots
@@ -247,9 +265,11 @@ plot(wages, x: educ, y: lwage, color: female)         // a bare name maps a vari
     .theme(journal)
     .export("output/fig_wages.pdf", size: two_column)
 
-let means = wages.aggregate(mean_lwage = mean(lwage),
-                            se = sd(lwage) / sqrt(n()),
-                            by: [industry, female])
+let means = wages.aggregate(
+    mean_lwage = mean(lwage),
+    se = sd(lwage) / sqrt(n()),
+    by: [industry, female],
+)
 plot(means, x: industry, y: mean_lwage, color: female)
     .bars(position: dodge)                            // values, since y is mapped; the baseline is zero
     .errorbars(low: mean_lwage - 1.96 * se, high: mean_lwage + 1.96 * se)
@@ -262,7 +282,10 @@ plot(means, x: industry, y: mean_lwage, color: female)
 //
 // From 1.19: staggered difference-in-differences
 //     let cs = counties.did(emp, cohort: first_treat, method: cs, control: not_yet)
-//     cs.combine(type: event).plot().export("output/fig_event.pdf")
+//     cs
+//         .combine(type: event)
+//         .plot()
+//         .export("output/fig_event.pdf")
 //     cs.pre_trends()
 //
 // From 1.7: Poisson with fixed effects
@@ -281,8 +304,7 @@ plot(means, x: industry, y: mean_lwage, color: female)
 //     fit.effects()
 //
 // From 1.11: multilevel models
-//     let ml = pupils.mixed(score ~ ses + female,
-//                           re: [school => 1 + ses, school:class => 1])
+//     let ml = pupils.mixed(score ~ ses + female, re: [school => 1 + ses, school:class => 1])
 //     let cr = ratings.mixed(rating ~ tenure, re: [employee => 1, rater => 1])
 //
 // From 1.4 and 1.14: leakage-safe prediction (splits are roles, recipes are re-estimated inside every fold)
@@ -293,6 +315,13 @@ plot(means, x: industry, y: mean_lwage, color: female)
 //         .standardize([lincome, age, x1..x9])
 //         .one_hot(industry, other: 0.01)
 //     let cv = d.training().folds(k: 10, strata: default)
-//     let tuned = cv.tune(default ~ . - id, recipe: rec, model: spec.penalized(penalty: grid(20)), metric: auc)
-//     let fit = d.training().learn(default ~ . - id, recipe: rec, model: spec.penalized(penalty: tuned.best()))
+//     let tuned = cv.tune(
+//         default ~ . - id,
+//         recipe: rec,
+//         model: spec.penalized(penalty: grid(20)),
+//         metric: auc,
+//     )
+//     let fit = d
+//         .training()
+//         .learn(default ~ . - id, recipe: rec, model: spec.penalized(penalty: tuned.best()))
 //     fit.score(d.testing())                                // the one permitted look at the test rows

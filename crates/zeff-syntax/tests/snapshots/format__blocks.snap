@@ -60,11 +60,13 @@ fn robustness(data: Frame, f: Formula, cluster: Var = firm) -> List<RegFit> {
     ]
 }
 
-fn with_many_parameters(first_parameter: Column<Float>,
-                        second_parameter: Fn(Float, ..) -> Float,
-                        third: {a: Int, b: Str},
-                        fourth: classical | robust = classical,
-                        fifth: Float? = NA) -> Nothing {
+fn with_many_parameters(
+    first_parameter: Column<Float>,
+    second_parameter: Fn(Float, ..) -> Float,
+    third: {a: Int, b: Str},
+    fourth: classical | robust = classical,
+    fifth: Float? = NA,
+) -> Nothing {
     if first { return }
     for x in xs {
         if x > 1 {

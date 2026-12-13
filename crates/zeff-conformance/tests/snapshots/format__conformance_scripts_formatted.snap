@@ -30,40 +30,17 @@ m2.r_squared()
 report([m1, m2, m3], stats: [n_obs, r_squared, r_squared_within])
 m1.predict(newdata: w.head(5))
 ==== script 7
-let d = frame(unit = [1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4],
-              year = [2010,
-                      2011,
-                      2012,
-                      2013,
-                      2010,
-                      2011,
-                      2012,
-                      2013,
-                      2010,
-                      2011,
-                      2012,
-                      2013,
-                      2010,
-                      2011,
-                      2012,
-                      2013],
-              treat = [2011,
-                       2011,
-                       2011,
-                       2011,
-                       2012,
-                       2012,
-                       2012,
-                       2012,
-                       2013,
-                       2013,
-                       2013,
-                       2013,
-                       NA,
-                       NA,
-                       NA,
-                       NA],
-              y = [1.0, 2.1, 2.4, 2.6, 1.5, 1.4, 2.6, 2.9, 0.8, 0.9, 1.1, 2.0, 1.2, 1.3, 1.1, 1.4])
+let d = frame(
+    unit = [1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4],
+    year = [
+        2010, 2011, 2012, 2013, 2010, 2011, 2012, 2013, 2010, 2011, 2012, 2013, 2010, 2011, 2012,
+        2013,
+    ],
+    treat = [
+        2011, 2011, 2011, 2011, 2012, 2012, 2012, 2012, 2013, 2013, 2013, 2013, NA, NA, NA, NA,
+    ],
+    y = [1.0, 2.1, 2.4, 2.6, 1.5, 1.4, 2.6, 2.9, 0.8, 0.9, 1.1, 2.0, 1.2, 1.3, 1.1, 1.4],
+)
 let m = d.reg(y ~ event(year, treat), fe: unit + year)
 m
 report([m])
@@ -100,16 +77,20 @@ staff
 ==== script 13
 let staff = dataset(staff)
 staff
-    .ivreg(productivity ~ training + tenure,
-           instruments: training + tenure ~ offer + distance + age)
+    .ivreg(
+        productivity ~ training + tenure,
+        instruments: training + tenure ~ offer + distance + age,
+    )
     .ar_test()
 ==== script 14
 let staff = dataset(staff)
 staff
-    .ivreg(productivity ~ age + training,
-           fe: site,
-           instruments: training ~ offer + distance,
-           se: robust)
+    .ivreg(
+        productivity ~ age + training,
+        fe: site,
+        instruments: training ~ offer + distance,
+        se: robust,
+    )
     .first_stage()
 ==== script 15
 let staff = dataset(staff)
@@ -125,39 +106,47 @@ staff.ivreg(productivity ~ training, instruments: training ~ offer).first_stage(
 ==== script 18
 let staff = dataset(staff)
 staff
-    .ivreg(productivity ~ training + tenure,
-           instruments: training + tenure ~ offer + distance + age)
+    .ivreg(
+        productivity ~ training + tenure,
+        instruments: training + tenure ~ offer + distance + age,
+    )
     .first_stage()
 ==== script 19
 let staff = dataset(staff)
 staff.ivreg(productivity ~ training, instruments: training ~ offer)
 ==== script 20
 let staff = dataset(staff)
-staff.ivreg(productivity ~ age + training,
-            fe: site,
-            instruments: training ~ offer + distance,
-            se: robust,
-            first: true)
+staff.ivreg(
+    productivity ~ age + training,
+    fe: site,
+    instruments: training ~ offer + distance,
+    se: robust,
+    first: true,
+)
 ==== script 21
 let staff = dataset(staff)
 staff.ivreg(productivity ~ age + training, instruments: training ~ offer, cluster: site)
 ==== script 22
 let staff = dataset(staff)
-staff.ivreg(productivity ~ training,
-            instruments: training ~ offer,
-            weights: tenure,
-            weight_type: analytic,
-            level: 0.99)
+staff.ivreg(
+    productivity ~ training,
+    instruments: training ~ offer,
+    weights: tenure,
+    weight_type: analytic,
+    level: 0.99,
+)
 ==== script 23
 let staff = dataset(staff)
 staff.ivreg(productivity ~ training, instruments: training ~ distance, se: robust)
 ==== script 24
 let staff = dataset(staff)
 let ols = staff.reg(productivity ~ age + training, fe: site)
-let iv = staff.ivreg(productivity ~ age + training,
-                     fe: site,
-                     instruments: training ~ offer + distance,
-                     se: robust)
+let iv = staff.ivreg(
+    productivity ~ age + training,
+    fe: site,
+    instruments: training ~ offer + distance,
+    se: robust,
+)
 iv.coef()
 iv.ci(training)
 iv.predict(staff.head(3))
@@ -232,11 +221,13 @@ lr1.predict(newdata: wages.head(3))
 lr1.predict(newdata: wages.head(3), type: link)
 lr1.design().head(3)
 wages
-    .add(response = lr0.residuals(),
-         pearson = lr0.residuals(type: pearson),
-         deviance = lr0.residuals(type: deviance),
-         working = lr0.residuals(type: working),
-         fitted = lr0.fitted())
+    .add(
+        response = lr0.residuals(),
+        pearson = lr0.residuals(type: pearson),
+        deviance = lr0.residuals(type: deviance),
+        working = lr0.residuals(type: working),
+        fitted = lr0.fitted(),
+    )
     .summary([response, pearson, deviance, working, fitted])
 report([lr0, lr1, wages.reg(union ~ educ + exper)], stats: [n_obs, r_squared, aic, bic])
 ==== script 43
@@ -384,29 +375,40 @@ w.reg(log(wage) ~ educ + expr, fe: firm)
 ==== script 63
 let w = dataset(wages)
 w.mean(wage)
-let s = w.where(year > 2015).add(lw = log(wage)).rename(pay = wage).select([worker, year, pay, lw])
+let s = w
+    .where(year > 2015)
+    .add(lw = log(wage))
+    .rename(pay = wage)
+    .select([worker, year, pay, lw])
 s.aggregate(m = mean(lw), by: year).mean(m)
 s.merge(dataset(firms).select([firm, size]), on: firm)
 ==== script 64
 let w = dataset(wages)
 let reps = if w.n_rows() < 500 { 5000 } else { 1000 }
 reps
-let b = w.add(band = case { wage < 15 => "low", wage < 25 => "mid", _ => "high" },
-              k = case { hours > 45 => wage * 1.5, hours > 35 => wage, educ > 12 => 2.5 })
+let b = w.add(
+    band = case { wage < 15 => "low", wage < 25 => "mid", _ => "high" },
+    k = case { hours > 45 => wage * 1.5, hours > 35 => wage, educ > 12 => 2.5 },
+)
 b.summary([k])
 b.where(case { hours > 40 => true, _ => false }).mean(wage)
 case { w.n_rows() > 5 => "big", _ => "small" }
 ==== script 65
 use functions::clean
 let w = dataset(wages)
-[w.share_missing(wage),
- w.share_missing(hours),
- quadruple(3),
- clean::quadruple(1.5),
- functions::share_missing(w, exper)]
+[
+    w.share_missing(wage),
+    w.share_missing(hours),
+    quadruple(3),
+    clean::quadruple(1.5),
+    functions::share_missing(w, exper),
+]
 ==== script 66
 let w = dataset(wages)
-w["wage"].log().is_missing().print()
+w["wage"]
+    .log()
+    .is_missing()
+    .print()
 (-2.5).abs()
 16.sqrt()
 2.max(7, 3)
@@ -423,9 +425,11 @@ fn share_missing(data: Frame, var: Var) -> Float {
 }
 /// Three standard robustness checks for one specification.
 fn robustness(data: Frame, f: Formula, cluster: Var = worker) -> List<RegFit> {
-    [data.reg(f, se: robust),
-     data.reg(f, cluster: cluster),
-     data.where(year >= 2015).reg(f, se: robust)]
+    [
+        data.reg(f, se: robust),
+        data.reg(f, cluster: cluster),
+        data.where(year >= 2015).reg(f, se: robust),
+    ]
 }
 /// Winsorised share.
 fn band(x: Float, top: Float = x * 2) -> Str {
@@ -464,19 +468,27 @@ let d = frame(x = [1, 2, 3, 4, 5], y = [2, 4, 7, 8, 11])
 let fits = [for cut in [0, 2, 10] { attempt(d.where(x > cut).reg(y ~ x)) }]
 len(fits)
 ==== script 70
-table(title: "sales by year",
-      columns: {year: [2010, 2011, 2012],
-                sales: [120.5, 130, NA],
-                region: ["North", "South", "West"],
-                flag: [true, false, true],
-                day: [date("2024-01-01"), NA, date("1999-12-31")]})
+table(
+    title: "sales by year",
+    columns: {
+        year: [2010, 2011, 2012],
+        sales: [120.5, 130, NA],
+        region: ["North", "South", "West"],
+        flag: [true, false, true],
+        day: [date("2024-01-01"), NA, date("1999-12-31")],
+    },
+)
 let w = dataset(wages).where(worker <= 2)
-table(title: "two workers",
-      columns: {worker: w["worker"],
-                year: w["year"],
-                wage: w["wage"],
-                female: w["female"],
-                industry: w["industry"]})
+table(
+    title: "two workers",
+    columns: {
+        worker: w["worker"],
+        year: w["year"],
+        wage: w["wage"],
+        female: w["female"],
+        industry: w["industry"],
+    },
+)
 table(title: "one row", columns: {k: [1]})
 let m90 = dataset(wages).reg(log(wage) ~ educ + exper + female, level: 0.9)
 m90.ci()
@@ -531,13 +543,17 @@ let w = dataset(wages)
 w.drop_missing([wage, hours]).n_rows()
 ==== script 75
 let d = frame(q1 = [5, 4, NA, 1.5], q2 = [3, NA, NA, 2.5], q3 = [4, 4, NA, 1e12])
-d.add(m = row([q1, q2, q3], stat: mean),
-      m2 = row([q1..q3], stat: mean, min_valid: 2),
-      s = row([q1, q2, q3], stat: sum))
+d.add(
+    m = row([q1, q2, q3], stat: mean),
+    m2 = row([q1..q3], stat: mean, min_valid: 2),
+    s = row([q1, q2, q3], stat: sum),
+)
 let w = dataset(wages)
 w
-    .add(hw = row([hours, wage], stat: sum),
-         pay = row([wage, educ, exper], stat: mean, min_valid: 3))
+    .add(
+        hw = row([hours, wage], stat: sum),
+        pay = row([wage, educ, exper], stat: mean, min_valid: 3),
+    )
     .summary([hw, pay])
 ==== script 76
 let d = frame(x = [2, 4, 9, NA])
@@ -647,8 +663,10 @@ to(d, DateTime)
 to(to("2026-10-16T23:59:59", DateTime), Date)
 let f = frame(id = [1, 2, 3], sold = [d, to("2024-02-29", Date), to("1999-12-31", Date)])
 f.where(sold > to("2000-01-01", Date)).add(days = sold - to("2000-01-01", Date))
-f.add(era = case { sold < to("2000-01-01", Date) => "old", _ => "new" },
-      d2 = case { id == 1 => to("1970-01-01", Date), _ => sold })
+f.add(
+    era = case { sold < to("2000-01-01", Date) => "old", _ => "new" },
+    d2 = case { id == 1 => to("1970-01-01", Date), _ => sold },
+)
 f
     .recode(sold, [to("1999-12-31", Date) => to("2000-01-01", Date)])
     .update(sold = to("2030-01-01", Date), where: id == 2)
@@ -694,11 +712,13 @@ fn looked_at(f: Frame, v: Var) -> Int {
 }
 w.looked_at(educ)
 ==== script 86
-let d = frame(q1 = [5, 4, NA, 2],
-              q2 = [3, NA, NA, 2],
-              q3 = [4, 4, 2, NA],
-              s = [1.5, 2.5, NA, 4.5],
-              g = ["a", "a", "b", "b"])
+let d = frame(
+    q1 = [5, 4, NA, 2],
+    q2 = [3, NA, NA, 2],
+    q3 = [4, 4, 2, NA],
+    s = [1.5, 2.5, NA, 4.5],
+    g = ["a", "a", "b", "b"],
+)
 d.add(rows = n(), score = row([q1, q2, q3], stat: mean), total = row([q1, q2, q3], stat: sum))
 d.add(rows = n(), score = row([q1, q2, q3], stat: mean, min_valid: 2), by: g)
 d.aggregate(rows = n(), by: g)
@@ -792,10 +812,12 @@ for v in vars(educ) {
     print(m.coef(v))
 }
 ==== script 91
-let d = frame(s = ["a", "b"],
-              n = [1, 2],
-              b = [true, false],
-              t = [to("2026-01-01", Date), to("2026-02-01", Date)])
+let d = frame(
+    s = ["a", "b"],
+    n = [1, 2],
+    b = [true, false],
+    t = [to("2026-01-01", Date), to("2026-02-01", Date)],
+)
 print(attempt(d.add(a = log(s))).is(Failed))
 print(attempt(d.add(a = year(n))).is(Failed))
 print(attempt(d.add(a = upper(n))).is(Failed))
@@ -834,9 +856,11 @@ f
 ==== script 94
 let t = datetime("2026-10-16T09:30:07.9")
 [hour(t), minute(t), second(t)]
-[hour(datetime("2026-10-16")),
- hour(datetime("1999-12-31T23:59:59")),
- second(datetime("1999-12-31T23:59:59"))]
+[
+    hour(datetime("2026-10-16")),
+    hour(datetime("1999-12-31T23:59:59")),
+    second(datetime("1999-12-31T23:59:59")),
+]
 datetime(1763200800, epoch: seconds)
 datetime(1763200800250, epoch: milliseconds)
 datetime(-1.5, epoch: seconds)
@@ -846,17 +870,17 @@ let raw = frame(ts = [1763200800, 0, NA, -62135596800])
 raw
     .add(t = datetime(ts, epoch: seconds))
     .add(h = hour(t), m = minute(t), s = second(t), y = year(t))
-let v = frame(clinic = ["a", "a", "b", "b", "b"],
-              arrived = [datetime("2026-03-02T09:15"),
-                         datetime("2026-03-02T17:40"),
-                         NA,
-                         datetime("2026-03-03T08:00"),
-                         datetime("2026-03-01T23:59:59")],
-              opened = [date("2026-03-02"),
-                        date("2026-03-02"),
-                        date("2026-03-04"),
-                        NA,
-                        date("2026-03-01")])
+let v = frame(
+    clinic = ["a", "a", "b", "b", "b"],
+    arrived = [
+        datetime("2026-03-02T09:15"),
+        datetime("2026-03-02T17:40"),
+        NA,
+        datetime("2026-03-03T08:00"),
+        datetime("2026-03-01T23:59:59"),
+    ],
+    opened = [date("2026-03-02"), date("2026-03-02"), date("2026-03-04"), NA, date("2026-03-01")],
+)
 [v.min(opened), v.max(opened)]
 [v.min(arrived), v.max(arrived)]
 v.max(arrived, by: clinic)
@@ -873,15 +897,19 @@ q.add(period = date(year, qtr * 3 - 2))
 let d = date("2026-10-16")
 [start_of(d, day), start_of(d, week), start_of(d, month), start_of(d, quarter), start_of(d, year)]
 let t = datetime("2026-10-16T09:30:07.25")
-[start_of(t, hour),
- start_of(t, day),
- start_of(t, week),
- start_of(t, month),
- start_of(t, quarter),
- start_of(t, year)]
+[
+    start_of(t, hour),
+    start_of(t, day),
+    start_of(t, week),
+    start_of(t, month),
+    start_of(t, quarter),
+    start_of(t, year),
+]
 start_of(date("2026-01-01"), week)
-let v = frame(day = [date("2026-01-05"), date("2026-01-28"), date("2026-02-03"), NA],
-              cost = [40, 55, 30, 20])
+let v = frame(
+    day = [date("2026-01-05"), date("2026-01-28"), date("2026-02-03"), NA],
+    cost = [40, 55, 30, 20],
+)
 v.add(month = start_of(day, month), week = start_of(day, week))
 v.add(month = start_of(day, month)).aggregate(visits = n(), cost = sum(cost), by: month)
 start_of(d, hour)
@@ -899,9 +927,11 @@ time_between(d, date("2026-02-28"), unit: month)
 time_between(date("2026-03-31"), d, unit: month)
 add_time(datetime("2026-01-31T09:30"), 1)
 let f = frame(d = [d, date("2024-02-29"), date("0001-01-01")])
-f.add(later = add_time(d, 12, unit: month),
-      gap = time_between(d, date("2026-11-01")),
-      back = add_time(d, -1))
+f.add(
+    later = add_time(d, 12, unit: month),
+    gap = time_between(d, date("2026-11-01")),
+    back = add_time(d, -1),
+)
 today()
 now()
 time_between(today(), date("2027-01-01"))
@@ -918,25 +948,35 @@ time_between(date("2020-02-29"), date("2026-02-28"), unit: year)
 time_between(date("2026-02-28"), date("2020-02-29"), unit: year)
 let s = datetime("2026-03-02T09:15:00")
 let e = datetime("2026-03-03T08:45:30")
-[time_between(s, e, unit: second),
- time_between(s, e, unit: minute),
- time_between(s, e, unit: hour),
- time_between(s, e),
- time_between(s, e, unit: week)]
-[time_between(e, s, unit: second),
- time_between(e, s, unit: minute),
- time_between(e, s, unit: hour),
- time_between(e, s, unit: day)]
+[
+    time_between(s, e, unit: second),
+    time_between(s, e, unit: minute),
+    time_between(s, e, unit: hour),
+    time_between(s, e),
+    time_between(s, e, unit: week),
+]
+[
+    time_between(e, s, unit: second),
+    time_between(e, s, unit: minute),
+    time_between(e, s, unit: hour),
+    time_between(e, s, unit: day),
+]
 time_between(datetime("2026-01-15T12:00"), datetime("2026-02-15T06:00"), unit: month)
 time_between(datetime("2026-01-15T12:00"), datetime("2026-02-15T12:00"), unit: month)
 time_between(datetime("2020-06-01T12:00"), datetime("2026-06-01T11:59:59"), unit: year)
 time_between(a, NA)
-let v = frame(arrived = [datetime("2026-03-02T09:15"), datetime("2026-03-02T10:02"), NA],
-              served = [datetime("2026-03-02T09:41"),
-                        datetime("2026-03-02T11:30"),
-                        datetime("2026-03-02T12:00")])
-v.add(wait = time_between(arrived, served, unit: minute),
-      hours = time_between(arrived, served, unit: hour))
+let v = frame(
+    arrived = [datetime("2026-03-02T09:15"), datetime("2026-03-02T10:02"), NA],
+    served = [
+        datetime("2026-03-02T09:41"),
+        datetime("2026-03-02T11:30"),
+        datetime("2026-03-02T12:00"),
+    ],
+)
+v.add(
+    wait = time_between(arrived, served, unit: minute),
+    hours = time_between(arrived, served, unit: hour),
+)
 v.where(time_between(arrived, served, unit: minute) > 30)
 time_between(a, b, unit: hour)
 ==== script 98
@@ -955,8 +995,10 @@ format(42, digits: 3)
 format(date("2026-10-16"), pattern: "%A %d %B %Y, day %j")
 format(datetime("2026-10-16T09:05:07.5"), pattern: "%y%m%d %H:%M:%S")
 format(date("0001-01-01"))
-let f = frame(x = [1250.5, 980, -3.14159],
-              d = [date("2026-01-05"), date("2024-02-29"), date("9999-12-31")])
+let f = frame(
+    x = [1250.5, 980, -3.14159],
+    d = [date("2026-01-05"), date("2024-02-29"), date("9999-12-31")],
+)
 f.add(t = format(x, digits: 2, big_mark: ","), m = format(d, pattern: "%b %Y"), p = format(x))
 ==== script 101
 upper("café Straße ﬁsh")
@@ -972,10 +1014,12 @@ pad("abcdef", width: 3)
 join(["a", NA, "c"], sep: "/")
 join(map([1.5, 2], fn(x) format(x, digits: 1)), sep: " and ")
 let d = frame(name = ["  Ada ", "grace", NA], code = ["ab-1", "cd-22", "ef-3"])
-d.add(clean = upper(trim(name)),
-      prefix = slice(code, start: 1, len: 2),
-      two = ends_with(code, "2"),
-      padded = pad(code, width: 6, fill: "."))
+d.add(
+    clean = upper(trim(name)),
+    prefix = slice(code, start: 1, len: 2),
+    two = ends_with(code, "2"),
+    padded = pad(code, width: 6, fill: "."),
+)
 d.where(starts_with(code, "c"))
 slice("abc", start: 0, len: 1)
 ==== script 102
@@ -992,16 +1036,20 @@ extract("Hello", "xyz")
 split("a,b,", ",")
 split("abc", "")
 let d = frame(code = ["ab-1", "CD-22", NA, "ef-333"])
-d.add(digits = extract(code, "[0-9]+"),
-      letters = replace(code, "[^a-z]", "", regex: true),
-      has_two = contains(code, "2"),
-      cd = contains(code, "cd", ignore_case: true))
+d.add(
+    digits = extract(code, "[0-9]+"),
+    letters = replace(code, "[^a-z]", "", regex: true),
+    has_two = contains(code, "2"),
+    cd = contains(code, "cd", ignore_case: true),
+)
 d.where(contains(code, "^[a-z]+-\\d$", regex: true))
 contains("abc", "(ab", regex: true)
 ==== script 103
-let sales = frame(firm = [2, 1, 2, 1, 3],
-                  year = [2021, 2020, 2020, 2021, 2020],
-                  revenue = [12.5, 8, 11, 9, NA])
+let sales = frame(
+    firm = [2, 1, 2, 1, 3],
+    year = [2021, 2020, 2020, 2021, 2020],
+    revenue = [12.5, 8, 11, 9, NA],
+)
 let p = sales.panel(unit: firm, time: year)
 p
 p.where(year > 2020).rename(company = firm)
@@ -1011,21 +1059,27 @@ p.add(firm = 1)
 let w = dataset(wages).where(year >= 2019).panel(unit: worker, time: year)
 w.describe()
 w.select([worker, wage]).n_rows()
-let d = frame(firm = ["a", "a", "b"],
-              day = [to("2026-01-02", Date), to("2026-01-01", Date), to("2026-01-01", Date)])
+let d = frame(
+    firm = ["a", "a", "b"],
+    day = [to("2026-01-02", Date), to("2026-01-01", Date), to("2026-01-01", Date)],
+)
     .panel(unit: firm, time: day)
 d.sort(day)
 frame(firm = [1, 1], year = [2020, 2020]).panel(unit: firm, time: year)
 ==== script 104
-let p = frame(firm = [2, 1, 2, 1, 3, 2],
-              year = [2021, 2020, 2020, 2021, 2020, 2023],
-              revenue = [12.5, 8, 11, NA, 7, 15])
+let p = frame(
+    firm = [2, 1, 2, 1, 3, 2],
+    year = [2021, 2020, 2020, 2021, 2020, 2023],
+    revenue = [12.5, 8, 11, NA, 7, 15],
+)
     .panel(unit: firm, time: year)
-p.add(prev = lag(revenue),
-      next = lead(revenue),
-      two = lag(revenue, n: 2),
-      change = diff(revenue),
-      filled = fill_missing(revenue, method: forward))
+p.add(
+    prev = lag(revenue),
+    next = lead(revenue),
+    two = lag(revenue, n: 2),
+    change = diff(revenue),
+    filled = fill_missing(revenue, method: forward),
+)
 let d = frame(
     firm = ["a", "a", "a", "b"],
     day = [date("2026-01-01"), date("2026-01-02"), date("2026-01-04"), date("2026-01-01")],
@@ -1039,40 +1093,52 @@ let w = dataset(wages).where(worker <= 3)
 w.add(prev = lag(wage), growth = diff(wage)).select([worker, year, wage, prev, growth])
 frame(x = [1, 2]).add(y = lag(x))
 ==== script 105
-let s = frame(shop = ["a", "a", "b", "b", "b"],
-              sales = [120, 80, NA, 150, 90],
-              growth = [1.1, 0.9, 1.25, 1.0, 0.8])
+let s = frame(
+    shop = ["a", "a", "b", "b", "b"],
+    sales = [120, 80, NA, 150, 90],
+    growth = [1.1, 0.9, 1.25, 1.0, 0.8],
+)
 s.add(to_date = running(sales, stat: sum), index = running(growth, stat: product))
 s.add(so_far = running(sales, stat: sum), by: shop)
 let r = frame(name = ["Ann", "Bo", "Cy", "Di", "Ed"], score = [72.5, 90, 72.5, NA, 60])
-r.add(avg = rank(score),
-      low = rank(score, ties: min),
-      high = rank(score, ties: max),
-      first = rank(score, ties: first))
+r.add(
+    avg = rank(score),
+    low = rank(score, ties: min),
+    high = rank(score, ties: max),
+    first = rank(score, ties: first),
+)
 let pay = frame(wage = [18.08, 8.5, 20.93, 15.68, 26.39, 33.07, NA])
-pay.add(band = bin(wage, breaks: [-Inf, 10, 20, Inf]),
-        left = bin(wage, breaks: [0, 10, 20], labels: ["low", "high"], closed: left),
-        narrow = bin(wage, breaks: [10, 20]),
-        fine = bin(wage, breaks: [0, 2.5, 1000, 123456, Inf]))
+pay.add(
+    band = bin(wage, breaks: [-Inf, 10, 20, Inf]),
+    left = bin(wage, breaks: [0, 10, 20], labels: ["low", "high"], closed: left),
+    narrow = bin(wage, breaks: [10, 20]),
+    fine = bin(wage, breaks: [0, 2.5, 1000, 123456, Inf]),
+)
 frame(x = [9223372036854775800, 10]).add(s = running(x, stat: sum))
 ==== script 106
 let d = frame(g = [1, 1, 1, 1, 2, 2, 2, 2], x = [5, 1, 9, 3, 7, NA, 2, 8])
-d.add(quartile = to(bin(x, n: 4), Int),
-      third = to(bin(x, n: 3, type: 1), Int),
-      within = to(bin(x, n: 2), Int),
-      by: g)
+d.add(
+    quartile = to(bin(x, n: 4), Int),
+    third = to(bin(x, n: 3, type: 1), Int),
+    within = to(bin(x, n: 2), Int),
+    by: g,
+)
 frame(x = [1, 1, 1, 1, 2]).add(q = to(bin(x, n: 4), Int))
 let w = dataset(wages).head(12)
 w
-    .add(decile = to(bin(wage, n: 10), Int),
-         capped = winsorize(wage, at: 0.1),
-         one = winsorize(wage))
+    .add(
+        decile = to(bin(wage, n: 10), Int),
+        capped = winsorize(wage, at: 0.1),
+        one = winsorize(wage),
+    )
     .select([worker, year, wage, decile, capped, one])
 frame(x = [1.0, 2]).add(w = winsorize(x, at: 0.6))
 ==== script 107
-let sales = frame(firm = [2, 1, 2, 1, 3, NA, NA],
-                  year = [2021, 2020, 2020, 2020, 2021, 2020, 2020],
-                  revenue = [12.5, 8, 11, 9, 7, 1, 1])
+let sales = frame(
+    firm = [2, 1, 2, 1, 3, NA, NA],
+    year = [2021, 2020, 2020, 2020, 2021, 2020, 2020],
+    revenue = [12.5, 8, 11, 9, 7, 1, 1],
+)
 sales.distinct(firm)
 sales.distinct([firm, year])
 sales.distinct([firm, year, revenue])
@@ -1087,30 +1153,41 @@ let w = dataset(wages)
 w.sample(n: 8, seed: 20261015).select([worker, year, wage])
 w.sample(frac: 0.0005, seed: 7).select([worker, year, wage])
 w.sample(n: 6, with_replacement: true, seed: 3).select([worker, year, wage])
-w.head(5).sample(n: 7, with_replacement: true, seed: 11).select([worker, year])
+w
+    .head(5)
+    .sample(n: 7, with_replacement: true, seed: 11)
+    .select([worker, year])
 w.sample(n: 0, seed: 1).n_rows()
 ==== script 109
-let sales = frame(firm = [2, 1, 2, 1, 3, 1, NA],
-                  year = [2021, 2020, 2020, 2020, 2021, 2021, 2021],
-                  revenue = [12.5, 8, 11, 9, NA, 10, 4])
+let sales = frame(
+    firm = [2, 1, 2, 1, 3, 1, NA],
+    year = [2021, 2020, 2020, 2020, 2021, 2021, 2021],
+    revenue = [12.5, 8, 11, 9, NA, 10, 4],
+)
 sales.aggregate(total = sum(revenue), firms = n_distinct(firm), rows = n(), by: year)
 sales.aggregate(avg = mean(revenue), spread = sd(revenue), se = spread / sqrt(n()), by: firm)
 sales.aggregate(avg = mean(revenue), rows = n(), by: [firm, year])
 sales.aggregate(total = sum(revenue), rows = n())
 let w = dataset(wages).where(worker <= 30)
-w.aggregate(mean_wage = mean(wage),
-            median_hours = median(hours),
-            top = quantile(wage, p: 0.9),
-            workers = n_distinct(worker),
-            by: industry)
+w.aggregate(
+    mean_wage = mean(wage),
+    median_hours = median(hours),
+    top = quantile(wage, p: 0.9),
+    workers = n_distinct(worker),
+    by: industry,
+)
 w.aggregate(mean_wage = mean(wage), rows = n(), by: year)
 ==== script 110
-let sales = frame(firm = [2, 1, 3, 1, NA],
-                  year = [2021, 2020, 2021, 2021, 2020],
-                  revenue = [12.5, 8, 7, 9, 1])
-let names = frame(firm = [1, 2, 4, NA],
-                  name = ["Acme", "Bolt", "Dyne", "None"],
-                  revenue = [0, 0, 0, 0])
+let sales = frame(
+    firm = [2, 1, 3, 1, NA],
+    year = [2021, 2020, 2021, 2021, 2020],
+    revenue = [12.5, 8, 7, 9, 1],
+)
+let names = frame(
+    firm = [1, 2, 4, NA],
+    name = ["Acme", "Bolt", "Dyne", "None"],
+    revenue = [0, 0, 0, 0],
+)
 sales.merge(names.drop(revenue), on: firm)
 sales.merge(names.drop(revenue), on: firm, join: inner)
 sales.merge(names.drop(revenue), on: firm, join: full)
@@ -1125,12 +1202,16 @@ sales.merge(names, on: firm)
 sales.merge(by_year, on: firm)
 sales.merge(names.drop(revenue), on: firm, relation: one_to_one)
 ==== script 111
-let sales = frame(firm = [2, 1, 3, 1, NA],
-                  year = [2021, 2020, 2021, 2021, 2020],
-                  revenue = [12.5, 8, 7, 9, 1])
-let names = frame(firm = [1, 2, 4, NA],
-                  name = ["Acme", "Bolt", "Dyne", "None"],
-                  revenue = [0, 0, 0, 0])
+let sales = frame(
+    firm = [2, 1, 3, 1, NA],
+    year = [2021, 2020, 2021, 2021, 2020],
+    revenue = [12.5, 8, 7, 9, 1],
+)
+let names = frame(
+    firm = [1, 2, 4, NA],
+    name = ["Acme", "Bolt", "Dyne", "None"],
+    revenue = [0, 0, 0, 0],
+)
 sales.merge(names, on: firm, join: semi)
 sales.merge(names, on: firm, join: anti)
 frame(k = [1, 1, 2, 2, 3], v = [1, 2, 3, 4, 5])
@@ -1143,14 +1224,18 @@ p.merge(frame(firm = [1, 1, 3], w = [5, 6, 7]), on: firm, join: anti)
 attempt(sales.merge(names, on: firm, join: semi, suffixes: ["_a", "_b"]))
 ==== script 112
 let this_year = frame(firm = [1, 2], revenue = [12.5, 8], region = ["North", "South"])
-let last_year = frame(firm = [1, 3],
-                      revenue = [11, 7],
-                      founded = [date("1990-01-05"), date("2001-11-30")])
+let last_year = frame(
+    firm = [1, 3],
+    revenue = [11, 7],
+    founded = [date("1990-01-05"), date("2001-11-30")],
+)
 this_year.append(last_year)
-let sales = frame(firm = [1, 2],
-                  region = ["North", "South"],
-                  sales_2010 = [120, 80],
-                  sales_2011 = [130, NA])
+let sales = frame(
+    firm = [1, 2],
+    region = ["North", "South"],
+    sales_2010 = [120, 80],
+    sales_2011 = [130, NA],
+)
 let long = sales.to_long("sales_", id: firm, names_to: "year", values_to: "sales", names_type: Int)
 long
 long.to_wide(values_from: sales, id: [firm, region], names_from: year)
@@ -1164,14 +1249,18 @@ frame(firm = [1, 1], year = [2010, 2010], sales = [1, 2])
 let wages = dataset(wages)
 wages.tabulate(industry)
 wages.tabulate([female, union], percent: row)
-let small = frame(sex = ["f", "m", NA, "f", "m", "f"],
-                  smoker = [true, false, true, NA, false, false],
-                  day = [to("2026-01-02", Date),
-                         to("2026-01-01", Date),
-                         to("2026-01-02", Date),
-                         NA,
-                         to("2026-01-01", Date),
-                         to("2026-01-02", Date)])
+let small = frame(
+    sex = ["f", "m", NA, "f", "m", "f"],
+    smoker = [true, false, true, NA, false, false],
+    day = [
+        to("2026-01-02", Date),
+        to("2026-01-01", Date),
+        to("2026-01-02", Date),
+        NA,
+        to("2026-01-01", Date),
+        to("2026-01-02", Date),
+    ],
+)
 small.tabulate(sex)
 small.tabulate([sex, smoker])
 small.tabulate([sex, smoker], percent: col)
@@ -1182,8 +1271,10 @@ let wages = dataset(wages).add(lwage = log(wage))
 wages.t_test(lwage, group: female)
 wages.t_test(lwage, mu: 3, alternative: greater)
 wages.t_test(lwage, group: union, equal_var: true, effect: d, level: 0.99)
-let pairs = frame(before = [0.7, -1.6, -0.2, -1.2, -0.1, 3.4, 3.7, 0.8, 0.0, 2.0],
-                  after = [1.9, 0.8, 1.1, 0.1, -0.1, 4.4, 5.5, 1.6, 4.6, 3.4])
+let pairs = frame(
+    before = [0.7, -1.6, -0.2, -1.2, -0.1, 3.4, 3.7, 0.8, 0.0, 2.0],
+    after = [1.9, 0.8, 1.1, 0.1, -0.1, 4.4, 5.5, 1.6, 4.6, 3.4],
+)
 pairs.t_test(before, after, paired: true)
 pairs.t_test(before, after, paired: true, alternative: less, level: 0.9)
 let w = frame(x = [1.0, 2.0, 4.0, NA], f = [2, 1, 3, 1], s = ["a", "a", "b", "b"])
@@ -1204,42 +1295,36 @@ small.chi2_test(a, b, weights: w, weight_type: frequency)
 let coin = frame(heads = [true, true, false, true, true, true, false, true, true, false])
 coin.proportion_test(heads, p: 0.5, ci: wald, alternative: less)
 ==== script 116
-let d = frame(x = [1.83, 0.50, 1.62, 2.48, 1.68, 1.88, 1.55, 3.06, 1.30],
-              y = [0.878, 0.647, 0.598, 2.05, 1.06, 1.29, 1.06, 3.14, 1.29])
+let d = frame(
+    x = [1.83, 0.50, 1.62, 2.48, 1.68, 1.88, 1.55, 3.06, 1.30],
+    y = [0.878, 0.647, 0.598, 2.05, 1.06, 1.29, 1.06, 3.14, 1.29],
+)
 d.wilcoxon_test(x, mu: 1)
 d.wilcoxon_test(x, mu: 1, exact: false, level: 0.99)
 d.wilcoxon_test(x, y, paired: true, alternative: greater)
 let t = frame(v = [3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8, 9, 7, 9])
 t.wilcoxon_test(v, mu: 5)
 t.wilcoxon_test(v, mu: 5, exact: false, alternative: less)
-let g = frame(s = [0.80,
-                   0.83,
-                   1.89,
-                   1.04,
-                   1.45,
-                   1.38,
-                   1.91,
-                   1.64,
-                   0.73,
-                   1.46,
-                   1.15,
-                   0.88,
-                   0.90,
-                   0.74,
-                   1.21],
-              grp = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2])
+let g = frame(
+    s = [0.80, 0.83, 1.89, 1.04, 1.45, 1.38, 1.91, 1.64, 0.73, 1.46, 1.15, 0.88, 0.90, 0.74, 1.21],
+    grp = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2],
+)
 g.wilcoxon_test(s, group: grp)
 g.wilcoxon_test(s, group: grp, alternative: greater, level: 0.9, exact: false)
 let w = dataset(wages).where(worker <= 400).add(lwage = log(wage))
 w.wilcoxon_test(lwage, group: female)
 ==== script 117
-let g = frame(s = [2.9, 3.0, 2.5, 2.6, 3.2, 3.8, 2.7, 4.0, 2.4, 2.8, 3.4, 3.7, 2.2, 2.0],
-              site = [1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3])
+let g = frame(
+    s = [2.9, 3.0, 2.5, 2.6, 3.2, 3.8, 2.7, 4.0, 2.4, 2.8, 3.4, 3.7, 2.2, 2.0],
+    site = [1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3],
+)
 g.kruskal_test(s, group: site)
 g.where(site < 3).kruskal_test(s, group: site)
-let t = frame(v = [3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8, 9, 7, 9],
-              k = ["a", "b", "c", "a", "b", "c", "a", "b", "c", "a", "b", "c", "a", "b", "c"],
-              w = [1, 2, 1, 1, 1, 3, 1, 1, 1, 2, 1, 1, 1, 1, 1])
+let t = frame(
+    v = [3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8, 9, 7, 9],
+    k = ["a", "b", "c", "a", "b", "c", "a", "b", "c", "a", "b", "c", "a", "b", "c"],
+    w = [1, 2, 1, 1, 1, 3, 1, 1, 1, 2, 1, 1, 1, 1, 1],
+)
 t.kruskal_test(v, group: k)
 t.kruskal_test(v, group: k, weights: w, weight_type: frequency)
 let wages = dataset(wages).add(lwage = log(wage))
@@ -1253,9 +1338,11 @@ p_adjust([0.01, 0.04, 0.03, 0.005, 0.2], method: hommel)
 p_adjust([0.01, 0.04, 0.03, 0.005, 0.2], method: sidak)
 p_adjust([0.011, 0.012, 0.013, 0.014, 0.6, 0.6], method: hommel)
 p_adjust([0.01, NA, 0.03, 0.005, 0.2], method: none)
-let tests = frame(outcome = ["wage", "wage", "wage", "hours", "hours", "hours", "hours"],
-                  arm = [1, 2, 3, 1, 2, 3, 4],
-                  p = [0.01, 0.04, 0.03, 0.2, NA, 0.001, 0.02])
+let tests = frame(
+    outcome = ["wage", "wage", "wage", "hours", "hours", "hours", "hours"],
+    arm = [1, 2, 3, 1, 2, 3, 4],
+    p = [0.01, 0.04, 0.03, 0.2, NA, 0.001, 0.02],
+)
 tests.add(holm = p_adjust(p), bh = p_adjust(p, method: bh))
 tests.add(holm = p_adjust(p), hommel = p_adjust(p, method: hommel), by: outcome)
 tests
@@ -1263,8 +1350,10 @@ tests
     .add(sidak = p_adjust(p, method: sidak), fdr = p_adjust(p, method: by), by: outcome)
 p_adjust(tests["p"], method: hochberg)
 ==== script 118
-let g = frame(s = [2.9, 3.0, 2.5, 2.6, 3.2, 3.8, 2.7, 4.0, 2.4, 2.8, 3.4, 3.7, 2.2, 2.0],
-              site = [1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3])
+let g = frame(
+    s = [2.9, 3.0, 2.5, 2.6, 3.2, 3.8, 2.7, 4.0, 2.4, 2.8, 3.4, 3.7, 2.2, 2.0],
+    site = [1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3],
+)
 g.variance_test(s, group: site)
 g.variance_test(s, group: site, center: mean)
 g.variance_test(s, group: site, method: bartlett)
@@ -1274,11 +1363,15 @@ f.statistic()
 f.df()
 f.p_values()
 f.ci()
-let t = frame(v = [3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8, 9, 7, 9],
-              k = ["a", "b", "c", "a", "b", "c", "a", "b", "c", "a", "b", "c", "a", "b", "c"])
+let t = frame(
+    v = [3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8, 9, 7, 9],
+    k = ["a", "b", "c", "a", "b", "c", "a", "b", "c", "a", "b", "c", "a", "b", "c"],
+)
 t.variance_test(v, group: k)
-let m = frame(x = [1.5, 2.5, NA, 4.5, 5.5, 6.5, 7.5, 9.5, 3.0, 8.0],
-              g = [1, 1, 2, 2, NA, 3, 3, 2, 1, 3])
+let m = frame(
+    x = [1.5, 2.5, NA, 4.5, 5.5, 6.5, 7.5, 9.5, 3.0, 8.0],
+    g = [1, 1, 2, 2, NA, 3, 3, 2, 1, 3],
+)
 m.variance_test(x, group: g)
 let w = dataset(wages).where(year == 2019)
 w.variance_test(wage, group: industry, method: bartlett)
@@ -1305,11 +1398,15 @@ wages.fisher_test(union, female, alternative: greater)
 let t = frame(a = ["x", "x", "x", "x", "y", "y", "y", "y"], b = [1, 1, 1, 2, 1, 2, 2, 2])
 t.fisher_test(a, b)
 t.fisher_test(a, b, alternative: less)
-let z = frame(a = ["x", "x", "x", "x", "x", "y", "y", "y", "y", "y", "y", "y"],
-              b = [1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2])
+let z = frame(
+    a = ["x", "x", "x", "x", "x", "y", "y", "y", "y", "y", "y", "y"],
+    b = [1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2],
+)
 z.fisher_test(a, b)
-let m = frame(r = ["a", "a", "a", "a", "a", "a", "b", "b", "b", "b", "c", "c", "c", "c", "c", "c"],
-              c = [1, 1, 2, 2, 2, 2, 1, 1, 1, 2, 1, 2, 2, 2, 2, 2])
+let m = frame(
+    r = ["a", "a", "a", "a", "a", "a", "b", "b", "b", "b", "c", "c", "c", "c", "c", "c"],
+    c = [1, 1, 2, 2, 2, 2, 1, 1, 1, 2, 1, 2, 2, 2, 2, 2],
+)
 m.fisher_test(r, c)
 let w = frame(r = ["a", "a", "b", "b", "c", "c"], c = [1, 2, 1, 2, 1, 2], w = [3, 1, 1, 3, 0, 0])
 w.fisher_test(r, c, weights: w, weight_type: frequency)
@@ -1322,70 +1419,74 @@ survey.mcnemar_test(recommend_before, recommend_after, correct: false)
 let e = survey.mcnemar_test(recommend_before, recommend_after, method: exact)
 e
 print(format(e.p_values(), digits: 17))
-let t = frame(first = ["pos", "pos", "neg", "neg"],
-              second = ["pos", "neg", "pos", "neg"],
-              pairs = [8, 1, 9, 12])
+let t = frame(
+    first = ["pos", "pos", "neg", "neg"],
+    second = ["pos", "neg", "pos", "neg"],
+    pairs = [8, 1, 9, 12],
+)
 let r = t.mcnemar_test(first, second, weights: pairs, weight_type: frequency)
 r
 print(format(r.statistic(), digits: 17), r.df(), format(r.p_values(), digits: 17), r.n_obs())
 r.estimates()
 r.ci()
 t.mcnemar_test(first, second, method: exact, weights: pairs, weight_type: frequency)
-let same = frame(a = [true, true, false, false, true, false],
-                 b = [true, false, false, true, true, false])
+let same = frame(
+    a = [true, true, false, false, true, false],
+    b = [true, false, false, true, true, false],
+)
 same.mcnemar_test(a, b)
 let agreed = frame(a = [1, 1, 0, 0, 1], b = [1, 1, 0, 0, 1])
 agreed.mcnemar_test(a, b, method: exact)
 let big = frame(a = [0, 0, 1, 1], b = [0, 1, 0, 1], k = [41000, 2250, 1980, 39500])
-print(format(big.mcnemar_test(a, b, method: exact, weights: k, weight_type: frequency).p_values(),
-             digits: 17))
+print(
+    format(
+        big.mcnemar_test(a, b, method: exact, weights: k, weight_type: frequency).p_values(),
+        digits: 17,
+    ),
+)
 let gaps = frame(a = [1, 0, NA, 1, 0, 1, 0, 0], b = [0, 0, 1, NA, 1, 1, 1, 1])
 gaps.mcnemar_test(a, b, correct: false)
 ==== script 122
 let survey = dataset(engagement)
 let a = survey.reliability([eng1..eng6], reverse: [eng4])
 a
-print(format(a.statistic(), digits: 15),
-      format(a.statistic("standardized alpha"), digits: 15),
-      format(a.statistic("average correlation"), digits: 15),
-      a.n_obs())
+print(
+    format(a.statistic(), digits: 15),
+    format(a.statistic("standardized alpha"), digits: 15),
+    format(a.statistic("average correlation"), digits: 15),
+    a.n_obs(),
+)
 a.estimates()
 a.ci()
 survey.reliability([eng1..eng6])
-let s = survey.reliability([eng1..eng6],
-                           reverse: [eng4],
-                           standardize: true,
-                           ci: duhachek,
-                           level: 0.9)
+let s = survey.reliability(
+    [eng1..eng6],
+    reverse: [eng4],
+    standardize: true,
+    ci: duhachek,
+    level: 0.9,
+)
 s
 s.estimates()
 survey.reliability([eng1, eng2, eng3], ci: duhachek)
-let quiz = frame(q1 = [1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 0, 1, 1],
-                 q2 = [1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0],
-                 q3 = [true,
-                       true,
-                       true,
-                       true,
-                       false,
-                       true,
-                       false,
-                       false,
-                       true,
-                       false,
-                       true,
-                       false,
-                       false,
-                       false,
-                       true,
-                       true],
-                 q4 = [0, 0, 1, 1, 0, 1, 1, 1, 1, 0, 0, 1, 0, 0, 1, 1])
+let quiz = frame(
+    q1 = [1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 0, 1, 1],
+    q2 = [1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0],
+    q3 = [
+        true, true, true, true, false, true, false, false, true, false, true, false, false, false,
+        true, true,
+    ],
+    q4 = [0, 0, 1, 1, 0, 1, 1, 1, 1, 0, 0, 1, 0, 0, 1, 1],
+)
 quiz.reliability([q1, q2, q3, q4])
 quiz.reliability([q1, q2])
-let odd = frame(u = [1, 2, 3, 4, 5, 2, 4, 3, 5, 1],
-                v = [5, 4, 3, 2, 1, 4, 3, 3, 1, 4],
-                w = [2, 3, 3, 5, 4, 1, 4, 2, 5, 2],
-                same = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
-                gap = [1.5, NA, 2.5, 4.0, 4.5, NA, 3.5, 3.0, 5.0, 1.0])
+let odd = frame(
+    u = [1, 2, 3, 4, 5, 2, 4, 3, 5, 1],
+    v = [5, 4, 3, 2, 1, 4, 3, 3, 1, 4],
+    w = [2, 3, 3, 5, 4, 1, 4, 2, 5, 2],
+    same = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+    gap = [1.5, NA, 2.5, 4.0, 4.5, NA, 3.5, 3.0, 5.0, 1.0],
+)
 odd.reliability([u, v, w])
 odd.reliability([u, v, w], reverse: [v])
 odd.reliability([u, w, same])
@@ -1644,24 +1745,33 @@ staff
     .check(iv, exposure: training)
 staff
     .glm(training ~ age + region, family: binomial)
-    .check(dag {
-        region -> [age, training]
-        age -> training
-    }, exposure: age)
+    .check(
+        dag {
+            region -> [age, training]
+            age -> training
+        },
+        exposure: age,
+    )
 staff
     .reg(log(productivity) ~ training + age^2 + distance, fe: region)
-    .check(dag {
-        [age, region] -> training -> productivity
-        [age, region] -> productivity
-        latent age
-    }, exposure: training)
+    .check(
+        dag {
+            [age, region] -> training -> productivity
+            [age, region] -> productivity
+            latent age
+        },
+        exposure: training,
+    )
 let c = m.check(g, exposure: training)
 print(c.statistic(), type_of(c))
 ==== script 134
 let m = dataset(staff).reg(productivity ~ training)
-m.check(dag {
-    training -- productivity
-}, exposure: training)
+m.check(
+    dag {
+        training -- productivity
+    },
+    exposure: training,
+)
 ==== script 135
 let m = dataset(staff).reg(productivity ~ training)
 m.check(dag { training -> output }, exposure: training)
@@ -1689,30 +1799,42 @@ m.exclusion_check(g, instrument: offer)
 m.exclusion_check(g, instrument: distance)
 let bare = staff.ivreg(productivity ~ training, instruments: training ~ offer)
 bare.exclusion_check(g, instrument: offer)
-bare.exclusion_check(dag {
-    offer -> training -> productivity
-    offer -> tenure -> productivity
-}, instrument: offer)
+bare.exclusion_check(
+    dag {
+        offer -> training -> productivity
+        offer -> tenure -> productivity
+    },
+    instrument: offer,
+)
 staff
     .ivreg(productivity ~ training + tenure, instruments: training ~ offer)
-    .exclusion_check(dag {
-        offer -> training -> productivity
-        [offer, age] -> tenure
-        age -> productivity
-    }, instrument: offer)
+    .exclusion_check(
+        dag {
+            offer -> training -> productivity
+            [offer, age] -> tenure
+            age -> productivity
+        },
+        instrument: offer,
+    )
 staff
     .ivreg(productivity ~ training, instruments: training ~ tenure)
     .exclusion_check(g, instrument: tenure)
 staff
     .ivreg(productivity ~ training, instruments: training ~ offer + distance)
-    .exclusion_check(dag {
+    .exclusion_check(
+        dag {
+            offer -> training -> productivity
+            distance
+        },
+        instrument: distance,
+    )
+bare.exclusion_check(
+    dag {
         offer -> training -> productivity
-        distance
-    }, instrument: distance)
-bare.exclusion_check(dag {
-    offer -> training -> productivity
-    offer <-> productivity
-}, instrument: offer)
+        offer <-> productivity
+    },
+    instrument: offer,
+)
 staff
     .ivreg(productivity ~ training + age, fe: region, instruments: training ~ offer)
     .exclusion_check(g, instrument: offer)
@@ -1721,12 +1843,15 @@ staff
     .exclusion_check(g, instrument: offer)
 staff
     .ivreg(productivity ~ training + site, instruments: training ~ offer)
-    .check(dag {
-        ability -> [training, productivity]
-        offer -> training -> productivity
-        training -> site
-        latent ability
-    }, exposure: training)
+    .check(
+        dag {
+            ability -> [training, productivity]
+            offer -> training -> productivity
+            training -> site
+            latent ability
+        },
+        exposure: training,
+    )
 let c = bare.exclusion_check(g, instrument: offer)
 print(c.statistic(), type_of(c))
 ==== script 140
@@ -1865,7 +1990,10 @@ cite(t_test, format: bibtex)
 cite(sleep, format: ris)
 cite(wages)
 let m = dataset(wages).reg(log(wage) ~ educ, fe: industry, se: robust)
-m.cite().to(Frame).select([key])
+m
+    .cite()
+    .to(Frame)
+    .select([key])
 cite(first_stage).export("output/iv.bib")
 cite(first_stage).export("output/iv.ris")
 ==== script 154
@@ -1967,12 +2095,16 @@ let m = wages.reg(lwage ~ educ + female)
 m.estimates()
 m.test(educ == 0).df()
 wages.fisher_test(union, female).statistic()
-join(["t(",
-      format(t.df()[1], digits: 1),
-      ") = ",
-      format(t.statistic(), digits: 2),
-      ", g = ",
-      format(t.effect_size(), digits: 3)])
+join(
+    [
+        "t(",
+        format(t.df()[1], digits: 1),
+        ") = ",
+        format(t.statistic(), digits: 2),
+        ", g = ",
+        format(t.effect_size(), digits: 3),
+    ],
+)
 m.df()
 ==== script 169
 let g = frame(s = [2.9, 3.0, 2.5, 2.6, 3.2, 3.8, 2.7, 4.0, 2.4, 2.8, 3.4, 3.7, 2.2, 2.0])
@@ -2005,14 +2137,18 @@ wages.ks_test(lwage, dist.normal(mean: 3, sd: 0.5)).statistic()
 wages.ks_test(lwage, dist.normal(mean: 3, sd: 0.5)).p_values()
 wages.ks_test(lwage, dist.exponential(), estimated: true)
 ==== script 171
-let g = frame(s = [2.9, 3.0, 2.5, 2.6, 3.2, 3.8, 2.7, 4.0, 2.4, 2.8, 3.4, 3.7, 2.2, 2.0],
-              site = [1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3])
+let g = frame(
+    s = [2.9, 3.0, 2.5, 2.6, 3.2, 3.8, 2.7, 4.0, 2.4, 2.8, 3.4, 3.7, 2.2, 2.0],
+    site = [1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3],
+)
 g.anova(s, group: site)
 g.anova(s, group: site, equal_var: true)
 g.where(site < 3).anova(s, group: site)
-let t = frame(v = [3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8, 9, 7, 9],
-              k = ["a", "b", "c", "a", "b", "c", "a", "b", "c", "a", "b", "c", "a", "b", "c"],
-              w = [1, 2, 1, 1, 1, 3, 1, 1, 1, 2, 1, 1, 1, 1, 1])
+let t = frame(
+    v = [3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8, 9, 7, 9],
+    k = ["a", "b", "c", "a", "b", "c", "a", "b", "c", "a", "b", "c", "a", "b", "c"],
+    w = [1, 2, 1, 1, 1, 3, 1, 1, 1, 2, 1, 1, 1, 1, 1],
+)
 t.anova(v, group: k, weights: w, weight_type: frequency)
 t.anova(v, group: k, weights: w, weight_type: analytic, equal_var: true)
 let m = frame(x = [1.5, 2.5, NA, 4.5, 5.5, 6.5, 7.5, 3.5], g = [1, 1, 2, 2, NA, 3, 3, 2])
@@ -2031,11 +2167,13 @@ wages.anova(lwage, group: industry, effect: epsilon)
 wages.anova(lwage, group: industry, effect: omega).effect_size()
 frame(x = [1.5, 2.5, 3.5, 4.5, 9.0], g = [1, 1, 2, 2, 3]).anova(x, group: g)
 ==== script 172
-let d = frame(y = [3.1, 4.2, 5.0, 6.3, 2.2, 7.9, 4.4, 5.1, 6.6, 3.8, 4.9, 7.2],
-              a = ["p", "p", "p", "p", "q", "q", "q", "q", "r", "r", "r", "r"],
-              b = ["u", "v", "u", "v", "u", "v", "u", "v", "u", "v", "u", "v"],
-              x = [1.0, 2.5, 0.3, 4.1, 2.2, 3.3, 1.9, 0.7, 2.8, 3.9, 1.1, 2.0],
-              w = [1, 2, 1, 0, 1, 3, 1, 1, 2, 1, 1, 1])
+let d = frame(
+    y = [3.1, 4.2, 5.0, 6.3, 2.2, 7.9, 4.4, 5.1, 6.6, 3.8, 4.9, 7.2],
+    a = ["p", "p", "p", "p", "q", "q", "q", "q", "r", "r", "r", "r"],
+    b = ["u", "v", "u", "v", "u", "v", "u", "v", "u", "v", "u", "v"],
+    x = [1.0, 2.5, 0.3, 4.1, 2.2, 3.3, 1.9, 0.7, 2.8, 3.9, 1.1, 2.0],
+    w = [1, 2, 1, 0, 1, 3, 1, 1, 2, 1, 1, 1],
+)
     .add(a = category(a), b = category(b))
 d.anova(y ~ a * b)
 d.anova(y ~ a * b + x, type: 1)
@@ -2060,18 +2198,25 @@ wages.anova(lwage ~ industry * category(female) + educ, effect: omega)
 d.anova(y ~ a * b + x, effect: epsilon).estimates()
 d.where(!(a == "r" && b == "v")).anova(y ~ a * b, type: 3)
 ==== script 173
-let g = frame(s = [2.9, 3.0, 2.5, 2.6, 3.2, 3.8, 2.7, 4.0, 2.4, 2.8, 3.4, 3.7, 2.2, 2.0],
-              site = [1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3])
+let g = frame(
+    s = [2.9, 3.0, 2.5, 2.6, 3.2, 3.8, 2.7, 4.0, 2.4, 2.8, 3.4, 3.7, 2.2, 2.0],
+    site = [1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3],
+)
 g.anova(s, group: site).posthoc()
 g.anova(s, group: site, equal_var: true).posthoc(method: scheffe)
 g.anova(s, group: site).posthoc(method: holm)
 g.anova(s, group: site).posthoc(method: sidak)
 g.anova(s, group: site, equal_var: true).posthoc(method: hommel)
 g.anova(s, group: site).posthoc(method: by)
-g.where(site < 3).anova(s, group: site).posthoc(method: none)
-let t = frame(v = [3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8, 9, 7, 9],
-              k = ["a", "b", "c", "a", "b", "c", "a", "b", "c", "a", "b", "c", "a", "b", "c"],
-              w = [1, 2, 1, 1, 1, 3, 1, 1, 1, 2, 1, 1, 1, 1, 1])
+g
+    .where(site < 3)
+    .anova(s, group: site)
+    .posthoc(method: none)
+let t = frame(
+    v = [3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8, 9, 7, 9],
+    k = ["a", "b", "c", "a", "b", "c", "a", "b", "c", "a", "b", "c", "a", "b", "c"],
+    w = [1, 2, 1, 1, 1, 3, 1, 1, 1, 2, 1, 1, 1, 1, 1],
+)
 t.anova(v, group: k, weights: w, weight_type: frequency).posthoc(method: hochberg)
 t.anova(v, group: k, weights: w, weight_type: analytic, equal_var: true).posthoc(method: bonferroni)
 frame(x = [1.5, 2.5, 3.5, 4.5, 9.0], g = [1, 1, 2, 2, 3])
@@ -2086,55 +2231,15 @@ p.ci()
 p.statistic()
 p.df()
 p.p_values()
-let f = frame(gain = [4.2,
-                      3.9,
-                      4.6,
-                      4.1,
-                      4.4,
-                      5.1,
-                      5.6,
-                      4.9,
-                      5.4,
-                      5.8,
-                      4.5,
-                      4.0,
-                      4.8,
-                      4.3,
-                      5.0,
-                      4.7],
-              dose = ["low",
-                      "low",
-                      "low",
-                      "low",
-                      "mid",
-                      "mid",
-                      "mid",
-                      "mid",
-                      "mid",
-                      "high",
-                      "high",
-                      "high",
-                      "high",
-                      "high",
-                      "low",
-                      "mid"],
-              diet = ["a",
-                      "b",
-                      "a",
-                      "b",
-                      "a",
-                      "b",
-                      "a",
-                      "b",
-                      "a",
-                      "b",
-                      "a",
-                      "b",
-                      "a",
-                      "b",
-                      "b",
-                      "b"],
-              age = [3, 5, 4, 6, 5, 7, 6, 4, 5, 3, 6, 4, 7, 5, 4, 6])
+let f = frame(
+    gain = [4.2, 3.9, 4.6, 4.1, 4.4, 5.1, 5.6, 4.9, 5.4, 5.8, 4.5, 4.0, 4.8, 4.3, 5.0, 4.7],
+    dose = [
+        "low", "low", "low", "low", "mid", "mid", "mid", "mid", "mid", "high", "high", "high",
+        "high", "high", "low", "mid",
+    ],
+    diet = ["a", "b", "a", "b", "a", "b", "a", "b", "a", "b", "a", "b", "a", "b", "b", "b"],
+    age = [3, 5, 4, 6, 5, 7, 6, 4, 5, 3, 6, 4, 7, 5, 4, 6],
+)
     .add(dose = category(dose, levels: ["low", "mid", "high"]), diet = category(diet))
 let m = f.anova(gain ~ dose * diet + age)
 m.posthoc(term: dose)
@@ -2149,14 +2254,21 @@ wages.anova(lwage ~ industry * category(union) + exper).posthoc(term: industry)
 wages.anova(lwage ~ industry * exper).posthoc(method: by)
 g.kruskal_test(s, group: site).posthoc()
 ==== script 174
-let g = frame(s = [2.9, 3.0, 2.5, 2.6, 3.2, 3.8, 2.7, 4.0, 2.4, 2.8, 3.4, 3.7, 2.2, 2.0],
-              site = [1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3])
+let g = frame(
+    s = [2.9, 3.0, 2.5, 2.6, 3.2, 3.8, 2.7, 4.0, 2.4, 2.8, 3.4, 3.7, 2.2, 2.0],
+    site = [1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3],
+)
 g.anova(s, group: site).posthoc(method: games_howell)
 g.anova(s, group: site, equal_var: true).posthoc(method: games_howell, level: 0.99)
-g.where(site < 3).anova(s, group: site).posthoc(method: games_howell)
-let t = frame(v = [3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8, 9, 7, 9],
-              k = ["a", "b", "c", "a", "b", "c", "a", "b", "c", "a", "b", "c", "a", "b", "c"],
-              w = [1, 2, 1, 1, 1, 3, 1, 1, 1, 2, 1, 1, 1, 1, 1])
+g
+    .where(site < 3)
+    .anova(s, group: site)
+    .posthoc(method: games_howell)
+let t = frame(
+    v = [3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8, 9, 7, 9],
+    k = ["a", "b", "c", "a", "b", "c", "a", "b", "c", "a", "b", "c", "a", "b", "c"],
+    w = [1, 2, 1, 1, 1, 3, 1, 1, 1, 2, 1, 1, 1, 1, 1],
+)
 t.anova(v, group: k, weights: w, weight_type: frequency).posthoc(method: games_howell)
 let wages = dataset(wages).add(lwage = log(wage))
 let by_industry = wages.anova(lwage, group: industry).posthoc(method: games_howell)
@@ -2166,12 +2278,14 @@ let p = g.anova(s, group: site).posthoc(method: games_howell)
 p.estimates()
 p.ci()
 ==== script 175
-let s = frame(id = [1, 2, 3],
-              x = [1.5, -0.0, NA],
-              flag = [true, false, NA],
-              note = ["plain", "with, comma", "two\nlines"],
-              day = [date("2024-01-01"), date("1970-01-01"), NA],
-              level = ["low", "high", "mid"])
+let s = frame(
+    id = [1, 2, 3],
+    x = [1.5, -0.0, NA],
+    flag = [true, false, NA],
+    note = ["plain", "with, comma", "two\nlines"],
+    day = [date("2024-01-01"), date("1970-01-01"), NA],
+    level = ["low", "high", "mid"],
+)
     .add(level = category(level, levels: ["low", "mid", "high"]))
 s.save("sample.csv")
 s.save("output/sample.tsv")
@@ -2184,9 +2298,11 @@ s.save("output/sample")
 // `Inf`, t = 0.00 and p = 1.000 for such a variable, the classical one-way `anova` printed
 // F = `Inf`, and Pearson's `correlation` printed 0: wrong figures without an error. Each
 // now refuses the variable (Z0803), as `reg` does. Nine rows, of which one is beyond.
-let beyond = frame(y = [0.2, 0.4, 1.1e150, 1.0, 0.1, 0.3, 0.9, 0.5, 0.7],
-                   z = [1.0, 2, 3, 4, 5, 6, 7, 8, 10],
-                   g = [1, 1, 1, 2, 2, 2, 3, 3, 3])
+let beyond = frame(
+    y = [0.2, 0.4, 1.1e150, 1.0, 0.1, 0.3, 0.9, 0.5, 0.7],
+    z = [1.0, 2, 3, 4, 5, 6, 7, 8, 10],
+    g = [1, 1, 1, 2, 2, 2, 3, 3, 3],
+)
 attempt(beyond.t_test(y, mu: 0.5))
 attempt(beyond.anova(y, group: g, equal_var: true))
 attempt(beyond.correlation([y, z]))
@@ -2361,10 +2477,12 @@ firms.add(before = lag(sales), change = diff(sales))
 // without an end and the rank tests writing every row out until the memory was gone; each now
 // refuses beyond its bound and names the test to use. The edge-case dataset of extreme weights
 // met all three. A test of means takes the same counts and gives its answer.
-let d = frame(y = [3.0, 5.5, 4.0, 7.5, 6.0, 8.0],
-              passed = [0, 1, 0, 1, 1, 0],
-              arm = ["a", "a", "a", "b", "b", "b"],
-              count = [2, 3, 1, 2, 2, 4])
+let d = frame(
+    y = [3.0, 5.5, 4.0, 7.5, 6.0, 8.0],
+    passed = [0, 1, 0, 1, 1, 0],
+    arm = ["a", "a", "a", "b", "b", "b"],
+    count = [2, 3, 1, 2, 2, 4],
+)
     .add(uncountable = count * 1e300, many = count * 9e9)
 attempt(d.t_test(y, group: arm, weights: uncountable, weight_type: frequency))
 attempt(d.anova(y, group: arm, weights: uncountable, weight_type: frequency))
@@ -2382,7 +2500,10 @@ w.plot(x: educ, y: wage)
 w.plot(x: educ, y: wage).points()
 w.plot(x: educ, y: wage).points(alpha: 0.3, jitter: 0.4)
 let top = w.where(wage > 100)
-w.plot(x: exper, y: hours).points(jitter: 0.25).points(data: top, size: 8)
+w
+    .plot(x: exper, y: hours)
+    .points(jitter: 0.25)
+    .points(data: top, size: 8)
 w.plot(x: hours)
 frame(a = [1000000, 3000000], b = [0.00001, 0.00003]).plot(x: a, y: b).points()
 w.plot(x: industry, y: wage)
@@ -2393,7 +2514,10 @@ w.plot(x: educ, y: log(wage)).points()
 w.plot(x: exper^2, y: wage / hours).points()
 w.plot(x: sqrt(exper), y: exp(educ / 10)).points(jitter: 0.3)
 let top = w.where(wage > 100)
-w.plot(x: log10(hours), y: log(wage, base: 2)).points(alpha: 0.3).points(data: top, size: 8)
+w
+    .plot(x: log10(hours), y: log(wage, base: 2))
+    .points(alpha: 0.3)
+    .points(data: top, size: 8)
 w.plot(x: educ, y: log(wage - 20)).points()
 w.plot(x: category(educ), y: log(wage))
 ==== script 192
@@ -2402,7 +2526,10 @@ w.plot(x: educ, y: wage, color: female).points()
 w.plot(x: educ, y: wage, color: exper, fill: "#48b").points(alpha: 0.3)
 w.plot(x: educ, y: wage, color: industry).points()
 let top = w.where(wage > 100)
-w.plot(x: educ, y: wage, color: union, fill: female).points().points(data: top, size: 8)
+w
+    .plot(x: educ, y: wage, color: union, fill: female)
+    .points()
+    .points(data: top, size: 8)
 w.plot(x: educ, y: wage, color: "steelblue").points()
 w.plot(x: educ, y: wage, color: "steel blue")
 ==== script 193
@@ -2419,7 +2546,10 @@ w.plot(x: educ, y: wage, shape: "circle open")
 ==== script 194
 let w = dataset(wages)
 let u = w.aggregate(wage = mean(wage), by: [year, union])
-u.plot(x: year, y: wage, color: union).points().lines(linetype: union)
+u
+    .plot(x: year, y: wage, color: union)
+    .points()
+    .lines(linetype: union)
 let few = w.where(worker <= 40)
 few.plot(x: year, y: log(wage), group: worker).lines(width: 0.5)
 few.plot(x: exper, y: wage).lines(group: worker, color: female)
@@ -2428,13 +2558,22 @@ few.plot(x: year, y: wage, group: worker).step(direction: mid, linetype: "dotted
 let w = dataset(wages).drop_missing([wage])
 let m = w.aggregate(se = sd(wage) / sqrt(n()), wage = mean(wage), by: year)
 let u = w.aggregate(wage = mean(wage), by: [year, union])
-let band = m.plot(x: year, y: wage).ribbon(low: wage - 2 * se, high: wage + 2 * se).lines()
+let band = m
+    .plot(x: year, y: wage)
+    .ribbon(low: wage - 2 * se, high: wage + 2 * se)
+    .lines()
 band
-let areas = u.plot(x: year, y: wage, color: union, fill: union).area().lines()
+let areas = u
+    .plot(x: year, y: wage, color: union, fill: union)
+    .area()
+    .lines()
 areas
 u.plot(x: year).ribbon(low: wage * 0.9, high: wage * 1.1, group: union, fill: "steelblue")
 u.plot(x: year, y: wage, fill: union).area(position: stack)
-u.where(year != 2015 || union == 1).plot(x: year, y: wage, fill: union).area(position: fill)
+u
+    .where(year != 2015 || union == 1)
+    .plot(x: year, y: wage, fill: union)
+    .area(position: fill)
 export(band, "band.svg")
 export(band, "band.pdf")
 export(band, "band.png")
@@ -2459,7 +2598,10 @@ export(p, "rules.png")
 export(p, "rules.typ")
 ==== script 197
 let w = dataset(wages).where(worker <= 60)
-let p = w.plot(x: educ, y: wage, color: union).points(alpha: 0.5).rug(sides: both, alpha: 0.4)
+let p = w
+    .plot(x: educ, y: wage, color: union)
+    .points(alpha: 0.5)
+    .rug(sides: both, alpha: 0.4)
 p
 w.plot(x: wage).rug(alpha: 0.3)
 w.plot(x: educ, y: wage).rug(sides: y, color: "firebrick")
@@ -2471,9 +2613,11 @@ let w = dataset(wages).where(worker <= 60)
 let p = w
     .plot(x: educ, y: wage)
     .points(alpha: 0.5)
-    .labels(title: "Wage and schooling: β, σ² and x‾",
-            x: "Years of schooling → ␀",
-            y: "Hourly wage (χ², 中)")
+    .labels(
+        title: "Wage and schooling: β, σ² and x‾",
+        x: "Years of schooling → ␀",
+        y: "Hourly wage (χ², 中)",
+    )
 p
 p.export("output/two_faces.svg")
 p.export("output/two_faces.pdf")
@@ -2483,9 +2627,11 @@ let w = dataset(wages).where(worker <= 60)
 let p = w
     .plot(x: educ, y: wage)
     .points(alpha: 0.5)
-    .labels(title: "Means x̄ and ȳ, estimates β̂, μ̂ and σ̂²",
-            x: "X̄ = 13.4, p̂ = 0.21, θ̂ and ỹ",
-            y: "ȳ and β̂̄ with λ̂, T̄o")
+    .labels(
+        title: "Means x̄ and ȳ, estimates β̂, μ̂ and σ̂²",
+        x: "X̄ = 13.4, p̂ = 0.21, θ̂ and ỹ",
+        y: "ȳ and β̂̄ with λ̂, T̄o",
+    )
 p
 p.export("output/marks.svg")
 p.export("output/marks.pdf")
@@ -2504,9 +2650,11 @@ q.labels(color: "By colour", fill: "By fill")
 p.labels(size: "")
 p.export("output/labels.svg")
 ==== script 201
-let s = frame(year = [2025, 2025, 2025, 2026, 2026, 2026],
-              month = [10, 11, 12, 1, 2, 3],
-              sales = [12.0, 15, 21, 9, 11, 14])
+let s = frame(
+    year = [2025, 2025, 2025, 2026, 2026, 2026],
+    month = [10, 11, 12, 1, 2, 3],
+    sales = [12.0, 15, 21, 9, 11, 14],
+)
 let p = s.add(period = date(year, month)).line(period, sales)
 p
 export(p, "date_axis.svg")
@@ -2516,7 +2664,10 @@ let w = dataset(wages).where(worker <= 200)
 let p = w.plot(x: industry, y: wage, color: union).points(alpha: 0.5, jitter: 0.25)
 p
 let m = w.aggregate(wage = mean(wage), by: industry)
-m.plot(x: industry, y: wage).points().lines()
+m
+    .plot(x: industry, y: wage)
+    .points()
+    .lines()
 w.plot(x: wage, y: industry).rug()
 export(p, "categories.svg")
 export(p, "categories.pdf")
@@ -2540,7 +2691,10 @@ let w = dataset(wages)
 let m = w.aggregate(wage = mean(wage), by: [year, industry])
 let p = m.plot(x: year, y: industry, fill: wage).tile()
 p
-m.add(high = wage > 28).plot(x: year, y: industry, fill: high).tile(alpha: 0.8)
+m
+    .add(high = wage > 28)
+    .plot(x: year, y: industry, fill: high)
+    .tile(alpha: 0.8)
 m.plot(x: year, y: wage).tile()
 export(p, "tiles.svg")
 export(p, "tiles.pdf")
@@ -2554,15 +2708,25 @@ let p = m
     .text(label: shown, nudge: [0, 5], size: 7)
 p
 let few = w.where(worker <= 3 && year == 2015)
-few.plot(x: educ, y: wage, color: union).points().text(label: worker, nudge: [6, 0])
+few
+    .plot(x: educ, y: wage, color: union)
+    .points()
+    .text(label: worker, nudge: [6, 0])
 export(p, "text.svg")
 export(p, "text.pdf")
 export(p, "text.png")
 ==== script 206
 let w = dataset(wages)
-let p = w.plot(x: educ, y: wage, color: union).points(alpha: 0.3).scale_y(log)
+let p = w
+    .plot(x: educ, y: wage, color: union)
+    .points(alpha: 0.3)
+    .scale_y(log)
 p
-w.plot(x: educ, y: wage).points(alpha: 0.3).scale_y(sqrt).scale_x(sqrt)
+w
+    .plot(x: educ, y: wage)
+    .points(alpha: 0.3)
+    .scale_y(sqrt)
+    .scale_x(sqrt)
 w
     .plot(x: educ, y: wage)
     .points(alpha: 0.3)
@@ -2581,12 +2745,20 @@ let c = f
     .aggregate(by: y, firms = n())
     .add(start = add_time(date("1970-01-01"), (y - 1970) * 12, unit: month))
 c.plot(x: start, y: firms).bars()
-let t = frame(read = ["2024-03-05 09:30:00", "2024-03-05 12:00:00", "2024-03-05 16:45:00"],
-              level = [1, 4, 2])
+let t = frame(
+    read = ["2024-03-05 09:30:00", "2024-03-05 12:00:00", "2024-03-05 16:45:00"],
+    level = [1, 4, 2],
+)
     .add(when = datetime(read))
-t.plot(x: when, y: level).step().points()
+t
+    .plot(x: when, y: level)
+    .step()
+    .points()
 let e = frame(read = ["1973-10-17", "2008-09-15"]).add(day = date(read))
-f.plot(x: founded, y: size).points(alpha: 0.4).vline(data: e, at: day)
+f
+    .plot(x: founded, y: size)
+    .points(alpha: 0.4)
+    .vline(data: e, at: day)
 export(p, "dates.svg")
 export(p, "dates.pdf")
 export(p, "dates.png")
@@ -2623,10 +2795,12 @@ export(p, "mapped.svg")
 export(p, "mapped.pdf")
 export(p, "mapped.png")
 ==== script 210
-let d = frame(share = [0.1, 0.5, 0.9, 0, NA],
-              x = [-2, 0.5, 7, 1, 2],
-              k = [1, NA, 3, 4, 5],
-              s = ["a", NA, "b", "a", "b"])
+let d = frame(
+    share = [0.1, 0.5, 0.9, 0, NA],
+    x = [-2, 0.5, 7, 1, 2],
+    k = [1, NA, 3, 4, 5],
+    s = ["a", NA, "b", "a", "b"],
+)
 d.plot(x: x, y: logit(share)).points()
 d.plot(x: x, y: inv_logit(x)).lines()
 d.plot(x: clamp(x, 0, 3), y: x).points()
@@ -2635,8 +2809,10 @@ d.plot(x: x, y: fill_missing(s, "none")).points()
 ==== script 211
 let w = dataset(wages)
 let p = w
-    .plot(x: case { educ < 12 => "less", educ == 12 => "school", educ > 12 => "more" },
-          y: case { wage > 100 => 100, _ => wage })
+    .plot(
+        x: case { educ < 12 => "less", educ == 12 => "school", educ > 12 => "more" },
+        y: case { wage > 100 => 100, _ => wage },
+    )
     .points(alpha: 0.2)
 p
 w.plot(x: educ, y: case { wage > 20 => 1 }).points()
@@ -2645,25 +2821,49 @@ export(p, "case.pdf")
 export(p, "case.png")
 ==== script 212
 let w = dataset(wages).where(year == 2015)
-w.plot(x: educ, y: wage, color: union).scale(color: ["grey", "firebrick"]).points(alpha: 0.5)
-let p = w.plot(x: educ, y: wage, color: hours).scale(color: ["white", "steelblue", "navy"]).points()
+w
+    .plot(x: educ, y: wage, color: union)
+    .scale(color: ["grey", "firebrick"])
+    .points(alpha: 0.5)
+let p = w
+    .plot(x: educ, y: wage, color: hours)
+    .scale(color: ["white", "steelblue", "navy"])
+    .points()
 p
-w.plot(x: educ, y: wage, color: industry).scale(color: viridis).points()
+w
+    .plot(x: educ, y: wage, color: industry)
+    .scale(color: viridis)
+    .points()
 w
     .plot(x: educ, y: wage, size: hours, shape: union)
     .scale(size: [2, 12], shape: ["circle_open", "cross"])
     .points(alpha: 0.4)
-w.plot(x: industry, color: union).scale(color: ["grey", "black"]).bars(position: dodge)
+w
+    .plot(x: industry, color: union)
+    .scale(color: ["grey", "black"])
+    .bars(position: dodge)
 export(p, "palette.svg")
 export(p, "palette.pdf")
 export(p, "palette.png")
 ==== script 213
 let w = dataset(wages).where(year == 2015)
-let p = w.plot(x: educ, y: wage, color: union).points(alpha: 0.5).legend(top)
+let p = w
+    .plot(x: educ, y: wage, color: union)
+    .points(alpha: 0.5)
+    .legend(top)
 p
-w.plot(x: educ, y: wage, color: union).points(alpha: 0.5).legend(bottom)
-w.plot(x: educ, y: wage, color: union).points(alpha: 0.5).legend(none)
-let q = w.plot(x: educ, y: wage, color: hours).points().legend(top)
+w
+    .plot(x: educ, y: wage, color: union)
+    .points(alpha: 0.5)
+    .legend(bottom)
+w
+    .plot(x: educ, y: wage, color: union)
+    .points(alpha: 0.5)
+    .legend(none)
+let q = w
+    .plot(x: educ, y: wage, color: hours)
+    .points()
+    .legend(top)
 export(p, "legend.svg")
 export(p, "legend.pdf")
 export(p, "legend.png")
@@ -2671,11 +2871,22 @@ export(q, "legend_ramp.svg")
 ==== script 214
 let w = dataset(wages)
 let m = w.aggregate(wage = mean(wage), by: [year, industry])
-let p = m.plot(x: year, y: wage, color: industry).scale(color: viridis).lines().legend(direct)
+let p = m
+    .plot(x: year, y: wage, color: industry)
+    .scale(color: viridis)
+    .lines()
+    .legend(direct)
 p
 let u = w.aggregate(wage = mean(wage), by: [year, union])
-u.plot(x: year, y: wage, color: union).lines().points().legend(direct)
-u.plot(x: year, y: wage, color: union).points().legend(direct)
+u
+    .plot(x: year, y: wage, color: union)
+    .lines()
+    .points()
+    .legend(direct)
+u
+    .plot(x: year, y: wage, color: union)
+    .points()
+    .legend(direct)
 export(p, "direct.svg")
 export(p, "direct.pdf")
 export(p, "direct.png")
@@ -2684,11 +2895,13 @@ let w = dataset(wages).where(year == 2015)
 let p = w
     .plot(x: educ, y: log(wage), color: union)
     .points(alpha: 0.5)
-    .labels(title: "Schooling and wages in 2015",
-            subtitle: "Hourly wages of 2,152 workers",
-            y: "log wage",
-            color: "In a union",
-            caption: "Source: the wages data shipped with the engine.")
+    .labels(
+        title: "Schooling and wages in 2015",
+        subtitle: "Hourly wages of 2,152 workers",
+        y: "log wage",
+        color: "In a union",
+        caption: "Source: the wages data shipped with the engine.",
+    )
 p
 p.labels(x: "", title: "")
 p.legend(top)
@@ -2740,11 +2953,17 @@ let scatter_dark = w.scatter(educ, wage, color: union).theme(screen, mode: dark)
 export(scatter_dark, "screen_scatter_dark.svg")
 export(scatter_dark, "screen_scatter_dark.pdf")
 export(scatter_dark, "screen_scatter_dark.png")
-let bars_light = w.bar(industry).coord(flip).theme(screen)
+let bars_light = w
+    .bar(industry)
+    .coord(flip)
+    .theme(screen)
 export(bars_light, "screen_bars_light.svg")
 export(bars_light, "screen_bars_light.pdf")
 export(bars_light, "screen_bars_light.png")
-let bars_dark = w.bar(industry).coord(flip).theme(screen, mode: dark)
+let bars_dark = w
+    .bar(industry)
+    .coord(flip)
+    .theme(screen, mode: dark)
 export(bars_dark, "screen_bars_dark.svg")
 export(bars_dark, "screen_bars_dark.pdf")
 export(bars_dark, "screen_bars_dark.png")
@@ -2785,13 +3004,16 @@ f
     .plot(x: founded, y: size)
     .points(alpha: 0.3)
     .annotate(text: "oil crisis", x: date("1973-10-17"), y: 38)
-let s = frame(group = ["New south region",
-                       "Old north region",
-                       "Far east region",
-                       "Mid west region",
-                       "The islands"],
-              n = [12, 30, 22, 8, 15])
-let q = s.plot(x: group, y: n).bars().annotate(text: "largest", x: "Old north region", y: 31)
+let s = frame(
+    group = [
+        "New south region", "Old north region", "Far east region", "Mid west region", "The islands",
+    ],
+    n = [12, 30, 22, 8, 15],
+)
+let q = s
+    .plot(x: group, y: n)
+    .bars()
+    .annotate(text: "largest", x: "Old north region", y: 31)
 q
 export(p, "annotated.svg")
 export(p, "annotated.pdf")
@@ -2800,7 +3022,10 @@ export(q, "wrapped.svg")
 ==== script 219
 let w = dataset(wages)
 let m = w.where(year == 2015).aggregate(wage = mean(wage), by: [industry])
-let p = m.plot(x: industry, y: wage).bars().coord(flip)
+let p = m
+    .plot(x: industry, y: wage)
+    .bars()
+    .coord(flip)
 p
 let u = w.aggregate(wage = mean(wage), by: [year, union])
 let q = u
@@ -2817,11 +3042,18 @@ export(p, "flipped.png")
 export(q, "turned.svg")
 ==== script 220
 let w = dataset(wages).where(year == 2015)
-let p = w.plot(x: age, y: hours, color: union).points(alpha: 0.4).coord(fixed)
+let p = w
+    .plot(x: age, y: hours, color: union)
+    .points(alpha: 0.4)
+    .coord(fixed)
 p
 let q = p.coord(fixed, ratio: 2).legend(top)
 q
-w.plot(x: wage, y: educ).points().scale_x(log).coord(fixed, ratio: 0.1)
+w
+    .plot(x: wage, y: educ)
+    .points()
+    .scale_x(log)
+    .coord(fixed, ratio: 0.1)
 export(p, "fixed.svg")
 export(p, "fixed.pdf")
 export(p, "fixed.png")
@@ -2829,7 +3061,10 @@ export(q, "fixed_wide.svg", size: two_column)
 ==== script 221
 let w = dataset(wages)
 let m = w.where(year == 2015).aggregate(wage = mean(wage), by: [industry])
-let p = m.plot(x: industry, y: wage).bars().coord(polar)
+let p = m
+    .plot(x: industry, y: wage)
+    .bars()
+    .coord(polar)
 p
 let h = frame(hour = [0, 3, 6, 9, 12, 15, 18, 21, 24], calls = [2, 1, 4, 12, 15, 11, 9, 5, 2])
 let q = h
@@ -2840,7 +3075,11 @@ let q = h
     .coord(polar)
 q
 let u = w.aggregate(wage = mean(wage), by: [year, union])
-let r = u.plot(x: year, y: union, fill: wage).tile().coord(polar).theme(minimal)
+let r = u
+    .plot(x: year, y: union, fill: wage)
+    .tile()
+    .coord(polar)
+    .theme(minimal)
 r
 export(p, "polar.svg")
 export(p, "polar.pdf")
@@ -2850,12 +3089,23 @@ export(r, "rings.svg", size: two_column)
 ==== script 222
 let w = dataset(wages)
 let y = w.where(year == 2015)
-let p = y.plot(x: educ, y: wage, color: female).points(alpha: 0.4).facet(by: union)
+let p = y
+    .plot(x: educ, y: wage, color: female)
+    .points(alpha: 0.4)
+    .facet(by: union)
 p
-let q = y.plot(x: educ, y: wage).points(alpha: 0.3).facet(by: industry)
+let q = y
+    .plot(x: educ, y: wage)
+    .points(alpha: 0.3)
+    .facet(by: industry)
 q
 let m = w.aggregate(wage = mean(wage), by: [year, union, female])
-let r = m.plot(x: year, y: wage, fill: female).bars().facet(by: union).coord(flip).legend(top)
+let r = m
+    .plot(x: year, y: wage, fill: female)
+    .bars()
+    .facet(by: union)
+    .coord(flip)
+    .legend(top)
 r
 export(p, "panels.svg")
 export(p, "panels.pdf")
@@ -2864,9 +3114,15 @@ export(q, "twelve.svg", size: two_column)
 export(r, "lying.svg", size: two_column)
 ==== script 223
 let y = dataset(wages).where(year == 2015)
-let p = y.plot(x: educ, y: wage).points(alpha: 0.3).facet(rows: union, cols: female)
+let p = y
+    .plot(x: educ, y: wage)
+    .points(alpha: 0.3)
+    .facet(rows: union, cols: female)
 p
-let q = y.plot(x: educ, y: wage, color: female).points(alpha: 0.3).facet(rows: union)
+let q = y
+    .plot(x: educ, y: wage, color: female)
+    .points(alpha: 0.3)
+    .facet(rows: union)
 q
 export(p, "grid.svg", size: two_column)
 export(p, "grid.pdf", size: two_column)
@@ -2874,9 +3130,15 @@ export(p, "grid.png", size: two_column)
 export(q, "rows.svg")
 ==== script 224
 let y = dataset(wages).where(year == 2015)
-let p = y.plot(x: educ, y: wage).points(alpha: 0.3).facet(by: industry, scales: free_y)
+let p = y
+    .plot(x: educ, y: wage)
+    .points(alpha: 0.3)
+    .facet(by: industry, scales: free_y)
 p
-let q = y.plot(x: educ, y: wage).points(alpha: 0.3).facet(rows: union, cols: female, scales: free)
+let q = y
+    .plot(x: educ, y: wage)
+    .points(alpha: 0.3)
+    .facet(rows: union, cols: female, scales: free)
 q
 export(p, "free.svg", size: two_column)
 export(p, "free.pdf", size: two_column)
@@ -2889,7 +3151,10 @@ p
 w.plot(x: wage).histogram(bins: sturges, scale: density)
 let q = w.plot(x: wage, fill: union).histogram(binwidth: 10, start: 0)
 q
-let r = w.plot(x: wage).histogram(bins: 30, scale: percent).facet(by: union)
+let r = w
+    .plot(x: wage)
+    .histogram(bins: 30, scale: percent)
+    .facet(by: union)
 r
 export(p, "histogram.svg")
 export(p, "histogram.pdf")
@@ -2902,7 +3167,10 @@ let p = w.plot(x: wage).density()
 p
 let q = w.plot(x: wage, color: union).density(adjust: 0.5, kernel: epanechnikov)
 q
-let r = w.plot(x: wage).histogram(scale: density).density(bandwidth: 3)
+let r = w
+    .plot(x: wage)
+    .histogram(scale: density)
+    .density(bandwidth: 3)
 r
 export(p, "density.svg")
 export(p, "density.pdf")
@@ -2913,7 +3181,10 @@ export(r, "over.svg")
 let w = dataset(wages).where(year == 2015)
 let p = w.plot(x: union, y: wage).boxplot()
 p
-let q = w.plot(x: industry, y: wage).boxplot().coord(flip)
+let q = w
+    .plot(x: industry, y: wage)
+    .boxplot()
+    .coord(flip)
 q
 let r = w.plot(x: union, y: wage, fill: female).boxplot()
 r
@@ -2960,40 +3231,17 @@ let m = w.reg(log(wage) ~ educ + female + industry, se: robust, level: 0.9)
 let c = m.coef_plot()
 c
 w.reg(log(wage) ~ educ + exper + union).plot()
-let d = frame(unit = [1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4],
-              year = [2010,
-                      2011,
-                      2012,
-                      2013,
-                      2010,
-                      2011,
-                      2012,
-                      2013,
-                      2010,
-                      2011,
-                      2012,
-                      2013,
-                      2010,
-                      2011,
-                      2012,
-                      2013],
-              treat = [2011,
-                       2011,
-                       2011,
-                       2011,
-                       2012,
-                       2012,
-                       2012,
-                       2012,
-                       2013,
-                       2013,
-                       2013,
-                       2013,
-                       NA,
-                       NA,
-                       NA,
-                       NA],
-              y = [1.0, 2.1, 2.4, 2.6, 1.5, 1.4, 2.6, 2.9, 0.8, 0.9, 1.1, 2.0, 1.2, 1.3, 1.1, 1.4])
+let d = frame(
+    unit = [1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4],
+    year = [
+        2010, 2011, 2012, 2013, 2010, 2011, 2012, 2013, 2010, 2011, 2012, 2013, 2010, 2011, 2012,
+        2013,
+    ],
+    treat = [
+        2011, 2011, 2011, 2011, 2012, 2012, 2012, 2012, 2013, 2013, 2013, 2013, NA, NA, NA, NA,
+    ],
+    y = [1.0, 2.1, 2.4, 2.6, 1.5, 1.4, 2.6, 2.9, 0.8, 0.9, 1.1, 2.0, 1.2, 1.3, 1.1, 1.4],
+)
 let e = d.reg(y ~ event(year, treat), fe: unit + year).plot()
 e
 export(c, "coef.svg")
@@ -3048,14 +3296,18 @@ export(b, "odds_ratios.svg")
 ==== script 234
 let w = dataset(wages).where(year == 2015)
 let m = w.reg(log(wage) ~ educ + exper)
-export({mean_wage: round(w.mean(wage), 2),
+export(
+    {
+        mean_wage: round(w.mean(wage), 2),
         rows: w.n_rows(),
         return_to_schooling: m.coef(educ),
         small: 0.00000015,
         source: "wages of 2015",
         significant: m.p_values(educ) < 0.05,
-        missing: NA},
-       "numbers.typ")
+        missing: NA,
+    },
+    "numbers.typ",
+)
 ==== script 235
 let w = dataset(wages).where(year == 2015)
 let h = w.histogram(log(wage), bins: 40, by: female)
@@ -3135,7 +3387,10 @@ levels(category(built["name"], levels: ["c", "b", "a"], ordered: true))
 to(base(category(built["name"]), "c"), Int)
 wages.label(id, [1 => "first", 2 => "second"]).describe()
 wages.recode(hours, [NA => 0, 99 => 98])
-built.add(name = category(name)).recode(name, ["a" => "b"]).describe()
+built
+    .add(name = category(name))
+    .recode(name, ["a" => "b"])
+    .describe()
 let f = wage ~ hours + hours^2 + id:hours - 1
 f
 f + log(hours) - hours^2
@@ -3166,9 +3421,11 @@ wages.summary([wage, hours, educ])
 wages.summary(stats: [n, mean, sd])
 
 // A frame built in the script, and values printed together.
-let scores = frame(group = ["a", "b", "c", "d"],
-                   score = [1.5, NA, 3, 4.25],
-                   passed = [true, false, true, true])
+let scores = frame(
+    group = ["a", "b", "c", "d"],
+    score = [1.5, NA, 3, 4.25],
+    passed = [true, false, true, true],
+)
 scores
 scores.describe()
 scores.summary()
@@ -3183,12 +3440,14 @@ print(scores.variables(), 1e-7, 1234567.891, NA)
 // 1. Import. The file has `;` between fields, a decimal comma, a point between groups of digits,
 //    Windows-1252 letters, -99 for a missing value, and headers with spaces, which `names: snake`
 //    turns into names a script can write.
-let raw = import("data/staff_de.csv",
-                 decimal: ",",
-                 thousands: ".",
-                 encoding: "windows-1252",
-                 na_values: [-99],
-                 names: snake)
+let raw = import(
+    "data/staff_de.csv",
+    decimal: ",",
+    thousands: ".",
+    encoding: "windows-1252",
+    na_values: [-99],
+    names: snake,
+)
 raw.describe()
 raw.head(5)
 
@@ -3203,17 +3462,25 @@ let staff = raw
 staff.describe()
 
 // 3. Look. The highest wages, the cheapest hours of the first region, the statistics by group.
-staff.sort(wage, desc: true).select([staff_id, region, wage, hours, educ]).head(5)
-staff.sort([region, hourly]).select([region, hourly, hours, wage]).head(5)
+staff
+    .sort(wage, desc: true)
+    .select([staff_id, region, wage, hours, educ])
+    .head(5)
+staff
+    .sort([region, hourly])
+    .select([region, hourly, hours, wage])
+    .head(5)
 staff.summary([wage, hourly, hours, educ], by: female)
 staff.mean(wage, by: region)
 staff.quantile(hourly, p: [0.1, 0.5, 0.9])
-print("workers:",
-      staff.n_rows(),
-      "regions:",
-      n_distinct(staff["region"]),
-      "median hourly wage:",
-      staff.median(hourly))
+print(
+    "workers:",
+    staff.n_rows(),
+    "regions:",
+    n_distinct(staff["region"]),
+    "median hourly wage:",
+    staff.median(hourly),
+)
 
 // 4. A shipped dataset, loaded with its labels and categories, and the same statistics on it.
 let sleep = dataset(sleep)
@@ -3231,13 +3498,16 @@ seed(2026)
 // 2. Draws from several families into a frame. The scores follow a normal distribution, the
 //    waiting times an exponential one, the visits a Poisson one, and the wage index is a mixture
 //    of two kinds of worker.
-let wage_mix = dist.mixture([dist.lognormal(meanlog: 2.5, sdlog: 0.3),
-                             dist.lognormal(meanlog: 3.1, sdlog: 0.4)],
-                            probs: [0.6, 0.4])
-let sim = frame(score = dist.normal(mean: 100, sd: 15).draw(400),
-                wait = dist.exponential(rate: 0.5).draw(400),
-                visits = dist.poisson(lambda: 3).draw(400),
-                wage = wage_mix.draw(400))
+let wage_mix = dist.mixture(
+    [dist.lognormal(meanlog: 2.5, sdlog: 0.3), dist.lognormal(meanlog: 3.1, sdlog: 0.4)],
+    probs: [0.6, 0.4],
+)
+let sim = frame(
+    score = dist.normal(mean: 100, sd: 15).draw(400),
+    wait = dist.exponential(rate: 0.5).draw(400),
+    visits = dist.poisson(lambda: 3).draw(400),
+    wage = wage_mix.draw(400),
+)
 sim.describe()
 sim.summary([score, wait, visits, wage])
 
@@ -3314,20 +3584,27 @@ m5.derive(peak_exper = -exper / (2 * exper2), return_decade = exp(educ * 10) - 1
 
 // 6. Influence and prediction: the three most influential rows, and predictions for new
 //    workers.
-m3.influence().sort(cooks_distance, desc: true).head(3)
-m3.predict(newdata: frame(educ = [12, 16, 16],
-                          exper = [5, 5, 20],
-                          exper2 = [25, 25, 400],
-                          female = [0, 1, 1]))
+m3
+    .influence()
+    .sort(cooks_distance, desc: true)
+    .head(3)
+m3.predict(
+    newdata: frame(
+        educ = [12, 16, 16],
+        exper = [5, 5, 20],
+        exper2 = [25, 25, 400],
+        female = [0, 1, 1],
+    ),
+)
 
 // 7. The publication table, printed and exported to Word and LaTeX, and one model's summary
 //    exported on its own.
-let table1 = report([m1, m2, m3, m4],
-                    stats: [n_obs, r_squared],
-                    labels: {educ: "Years of schooling",
-                             exper: "Experience",
-                             exper2: "Experience squared"},
-                    title: "Table 1. Log hourly wage")
+let table1 = report(
+    [m1, m2, m3, m4],
+    stats: [n_obs, r_squared],
+    labels: {educ: "Years of schooling", exper: "Experience", exper2: "Experience squared"},
+    title: "Table 1. Log hourly wage",
+)
 table1
 table1.export("output/table1.docx")
 table1.export("output/table1.tex")
@@ -3402,11 +3679,13 @@ fn settled(old: Record, new: Record) -> Bool {
     abs(new.mu - old.mu) < 1e-10
 }
 let k = 1.345 * complete.mad(lwage)
-let huber = iterate(start: {mu: complete.median(lwage)},
-                    step: huber_step,
-                    args: {data: complete, k: k},
-                    done: settled,
-                    max: 100)
+let huber = iterate(
+    start: {mu: complete.median(lwage)},
+    step: huber_step,
+    args: {data: complete, k: k},
+    done: settled,
+    max: 100,
+)
 print("median:", complete.median(lwage))
 print("mean:", complete.mean(lwage))
 print("Huber location:", huber.mu)
@@ -3438,10 +3717,12 @@ let firm_sales = import("data/sales_wide.csv")
     .to_long("sales_", id: firm, names_to: "year", values_to: "sales", names_type: Int)
     .merge(firms, on: firm, relation: many_to_one)
     .add(log_sales = log1p(sales))
-let by_industry = firm_sales.aggregate(avg_sales = mean(sales),
-                                       med_sales = median(sales),
-                                       firms = n(),
-                                       by: [industry, year])
+let by_industry = firm_sales.aggregate(
+    avg_sales = mean(sales),
+    med_sales = median(sales),
+    firms = n(),
+    by: [industry, year],
+)
 by_industry.sort([industry, year]).save("output/industry_year.csv")
 by_industry.where(industry == "Retail")
 
@@ -3450,17 +3731,21 @@ by_industry.where(industry == "Retail")
 //    did not report are carried forward from the last year that reported them; the log wage
 //    is winsorized at the first and last percentile; and the deviation from the firm's mean
 //    log wage is computed firm by firm with `by:`.
-let wages = wages.add(wage_growth = diff(lwage),
-                      lag_hours = lag(hours),
-                      hours_filled = fill_missing(hours, method: forward),
-                      lwage_w = winsorize(lwage, at: 0.01))
+let wages = wages.add(
+    wage_growth = diff(lwage),
+    lag_hours = lag(hours),
+    hours_filled = fill_missing(hours, method: forward),
+    lwage_w = winsorize(lwage, at: 0.01),
+)
 let wages = wages.add(dev_firm = lwage - mean(lwage), by: firm)
 wages.summary([wage_growth, lag_hours, hours_filled, lwage_w, dev_firm])
 
 // 4. Dates: the founding date of each firm, as a year, as the firm's age, and written as text.
-let firms = firms.add(founded_year = year(founded),
-                      firm_age = 2026 - year(founded),
-                      founded_text = format(founded, pattern: "%b %Y"))
+let firms = firms.add(
+    founded_year = year(founded),
+    firm_age = 2026 - year(founded),
+    founded_text = format(founded, pattern: "%b %Y"),
+)
 firms.head(5)
 firms.summary([firm_age], by: industry)
 
@@ -3473,9 +3758,11 @@ let m2 = wages.reg(f, fe: industry + year, cluster: worker)
 let m3 = wages.reg(f + educ:female, fe: firm + year, cluster: firm)
 m2
 m3.r_squared()
-report([m1, m2, m3],
-       stats: [n_obs, r_squared, r_squared_within],
-       title: "Table 1. The wage equation with and without fixed effects")
+report(
+    [m1, m2, m3],
+    stats: [n_obs, r_squared, r_squared_within],
+    title: "Table 1. The wage equation with and without fixed effects",
+)
 
 // 6. An event study on a staggered policy: 60 units over ten years, adopting in 2013, 2015 or
 //    2017 or never; `event` makes an indicator for each year relative to adoption, the year
@@ -3623,12 +3910,16 @@ let cells = wages
     .drop_missing([wage, exper])
     .add(
         lwage = log(wage),
-        school = bin(educ,
-                     breaks: [-Inf, 11, 12, 15, 16, Inf],
-                     labels: ["under 12", "12", "13 to 15", "16", "over 16"]),
-        years = bin(exper,
-                    breaks: [-Inf, 5, 10, 15, 20, Inf],
-                    labels: ["0 to 5", "6 to 10", "11 to 15", "16 to 20", "over 20"]),
+        school = bin(
+            educ,
+            breaks: [-Inf, 11, 12, 15, 16, Inf],
+            labels: ["under 12", "12", "13 to 15", "16", "over 16"],
+        ),
+        years = bin(
+            exper,
+            breaks: [-Inf, 5, 10, 15, 20, Inf],
+            labels: ["0 to 5", "6 to 10", "11 to 15", "16 to 20", "over 20"],
+        ),
     )
     .aggregate(lwage = mean(lwage), by: [school, years])
     .add(shown = format(lwage, digits: 2))
@@ -3638,9 +3929,11 @@ let grid = cells
     .tile()
     .text(label: shown, color: "white")
     .scale(fill: viridis)
-    .labels(x: "Years of experience",
-            y: "Years of schooling",
-            caption: "shipped wages, 2010 to 2021")
+    .labels(
+        x: "Years of experience",
+        y: "Years of schooling",
+        caption: "shipped wages, 2010 to 2021",
+    )
 grid.export("output/fig12_grid.svg")
 grid.export("output/fig12_grid.pdf")
 grid.export("output/fig12_grid.png")
@@ -3717,10 +4010,12 @@ four.anova(lwage, group: industry).posthoc(method: holm)
 //    squared computed from F; one term read by its name; and the marginal means of sex compared.
 let two_way = wages.anova(lwage ~ industry * category(female) + educ, effect: omega_f)
 two_way
-print("interaction, F:",
-      two_way.statistic("industry:female"),
-      "p:",
-      two_way.p_values("industry:female"))
+print(
+    "interaction, F:",
+    two_way.statistic("industry:female"),
+    "p:",
+    two_way.p_values("industry:female"),
+)
 print("schooling, partial omega squared from F:", two_way.effect_size(educ))
 two_way.posthoc(term: female, method: none)
 
@@ -3759,11 +4054,13 @@ ols
 // 3. The offer as an instrument. It was drawn by lot and moves productivity only through the
 //    course, so two-stage least squares recovers the effect; `first: true` prints the first
 //    stage above the estimates.
-let iv = staff.ivreg(productivity ~ age + training,
-                     fe: site,
-                     instruments: training ~ offer,
-                     se: robust,
-                     first: true)
+let iv = staff.ivreg(
+    productivity ~ age + training,
+    fe: site,
+    instruments: training ~ offer,
+    se: robust,
+    first: true,
+)
 iv
 print("effect of the course:", iv.coef(training))
 iv.ci(training, level: 0.9)
@@ -3775,10 +4072,12 @@ iv.first_stage()
 // 5. Two instruments for one regressor. The distance to the training centre is a second and
 //    weaker instrument; with more instruments than instrumented regressors the first stage
 //    carries a test of the over-identifying restrictions.
-let two = staff.ivreg(productivity ~ age + training,
-                      fe: site,
-                      instruments: training ~ offer + distance,
-                      se: robust)
+let two = staff.ivreg(
+    productivity ~ age + training,
+    fe: site,
+    instruments: training ~ offer + distance,
+    se: robust,
+)
 two.first_stage()
 
 // 6. A weak instrument. On three hundred employees the distance alone barely moves the
@@ -3798,10 +4097,12 @@ staff
 
 // 8. The publication table: the regression beside the two instrumented fits, printed and
 //    exported to LaTeX.
-let table_iv = report([ols, iv, two],
-                      stats: [n_obs],
-                      labels: {training: "Took the course", age: "Age in years"},
-                      title: "Table 1. Productivity and the training course")
+let table_iv = report(
+    [ols, iv, two],
+    stats: [n_obs],
+    labels: {training: "Took the course", age: "Age in years"},
+    title: "Table 1. Productivity and the training course",
+)
 table_iv
 table_iv.export("output/table_iv.tex")
 ==== script 246
@@ -3827,10 +4128,12 @@ lg.summary(exponentiate: true)
 
 // 4. A probit regression of the same model. Its coefficients are on another scale, that of a
 //    normal score, so most are smaller than the logit's without the fits disagreeing.
-let pr = wages.glm(union ~ educ + exper + female + industry,
-                   family: binomial,
-                   link: probit,
-                   cluster: worker)
+let pr = wages.glm(
+    union ~ educ + exper + female + industry,
+    family: binomial,
+    link: probit,
+    cluster: worker,
+)
 pr
 
 // 5. What the two links agree on: the effect of each variable on the probability itself,
@@ -3874,13 +4177,17 @@ tried
 print("the fit failed:", tried.is(Failed))
 
 // 10. The publication table: the logit beside the probit, printed and exported to LaTeX.
-let table_union = report([lg, pr],
-                         stats: [n_obs, aic],
-                         labels: {educ: "Years of schooling",
-                                  exper: "Years of experience",
-                                  female: "Female",
-                                  industry: "Industry"},
-                         title: "Table 1. Union membership: logit and probit")
+let table_union = report(
+    [lg, pr],
+    stats: [n_obs, aic],
+    labels: {
+        educ: "Years of schooling",
+        exper: "Years of experience",
+        female: "Female",
+        industry: "Industry",
+    },
+    title: "Table 1. Union membership: logit and probit",
+)
 table_union
 table_union.export("output/table_union.tex")
 ==== script 247
@@ -3930,10 +4237,12 @@ naive.check(g, exposure: training)
 // 5. The offer as the instrument the graph allows. Two-stage least squares, with age and the
 //    site held fixed, recovers the total effect; the check confirms the offer reaches
 //    productivity through training alone.
-let iv = staff.ivreg(productivity ~ age + training,
-                     fe: site,
-                     instruments: training ~ offer,
-                     se: robust)
+let iv = staff.ivreg(
+    productivity ~ age + training,
+    fe: site,
+    instruments: training ~ offer,
+    se: robust,
+)
 iv
 iv.exclusion_check(g, instrument: offer)
 

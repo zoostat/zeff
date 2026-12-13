@@ -12,6 +12,4 @@ lines 8 to 10 become:
     |    print(i * 2)
 lines 12 to 15 become:
     |fn half(x: Float) -> Float { x / 2 }
-    |let last = [1,
-    |            2,
-    |            3]
+    |let last = [1, 2, 3]

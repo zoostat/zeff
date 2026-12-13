@@ -20,10 +20,12 @@ lg.summary(exponentiate: true)
 
 // 4. A probit regression of the same model. Its coefficients are on another scale, that of a
 //    normal score, so most are smaller than the logit's without the fits disagreeing.
-let pr = wages.glm(union ~ educ + exper + female + industry,
-                   family: binomial,
-                   link: probit,
-                   cluster: worker)
+let pr = wages.glm(
+    union ~ educ + exper + female + industry,
+    family: binomial,
+    link: probit,
+    cluster: worker,
+)
 pr
 
 // 5. What the two links agree on: the effect of each variable on the probability itself,
@@ -67,12 +69,16 @@ tried
 print("the fit failed:", tried.is(Failed))
 
 // 10. The publication table: the logit beside the probit, printed and exported to LaTeX.
-let table_union = report([lg, pr],
-                         stats: [n_obs, aic],
-                         labels: {educ: "Years of schooling",
-                                  exper: "Years of experience",
-                                  female: "Female",
-                                  industry: "Industry"},
-                         title: "Table 1. Union membership: logit and probit")
+let table_union = report(
+    [lg, pr],
+    stats: [n_obs, aic],
+    labels: {
+        educ: "Years of schooling",
+        exper: "Years of experience",
+        female: "Female",
+        industry: "Industry",
+    },
+    title: "Table 1. Union membership: logit and probit",
+)
 table_union
 table_union.export("output/table_union.tex")

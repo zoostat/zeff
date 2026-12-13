@@ -130,12 +130,16 @@ let cells = wages
     .drop_missing([wage, exper])
     .add(
         lwage = log(wage),
-        school = bin(educ,
-                     breaks: [-Inf, 11, 12, 15, 16, Inf],
-                     labels: ["under 12", "12", "13 to 15", "16", "over 16"]),
-        years = bin(exper,
-                    breaks: [-Inf, 5, 10, 15, 20, Inf],
-                    labels: ["0 to 5", "6 to 10", "11 to 15", "16 to 20", "over 20"]),
+        school = bin(
+            educ,
+            breaks: [-Inf, 11, 12, 15, 16, Inf],
+            labels: ["under 12", "12", "13 to 15", "16", "over 16"],
+        ),
+        years = bin(
+            exper,
+            breaks: [-Inf, 5, 10, 15, 20, Inf],
+            labels: ["0 to 5", "6 to 10", "11 to 15", "16 to 20", "over 20"],
+        ),
     )
     .aggregate(lwage = mean(lwage), by: [school, years])
     .add(shown = format(lwage, digits: 2))
@@ -145,9 +149,11 @@ let grid = cells
     .tile()
     .text(label: shown, color: "white")
     .scale(fill: viridis)
-    .labels(x: "Years of experience",
-            y: "Years of schooling",
-            caption: "shipped wages, 2010 to 2021")
+    .labels(
+        x: "Years of experience",
+        y: "Years of schooling",
+        caption: "shipped wages, 2010 to 2021",
+    )
 grid.export("output/fig12_grid.svg")
 grid.export("output/fig12_grid.pdf")
 grid.export("output/fig12_grid.png")

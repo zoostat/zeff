@@ -51,10 +51,12 @@ four.anova(lwage, group: industry).posthoc(method: holm)
 //    squared computed from F; one term read by its name; and the marginal means of sex compared.
 let two_way = wages.anova(lwage ~ industry * category(female) + educ, effect: omega_f)
 two_way
-print("interaction, F:",
-      two_way.statistic("industry:female"),
-      "p:",
-      two_way.p_values("industry:female"))
+print(
+    "interaction, F:",
+    two_way.statistic("industry:female"),
+    "p:",
+    two_way.p_values("industry:female"),
+)
 print("schooling, partial omega squared from F:", two_way.effect_size(educ))
 two_way.posthoc(term: female, method: none)
 

@@ -49,8 +49,10 @@ fn kurtosis(data: Frame, var: Var, excess: Bool = true, adjusted: Bool = true) -
     let clean = data.where(!is_missing(var))
     let count = clean.n_rows()
     if adjusted && count < 4 {
-        warn("kurtosis needs at least four values for the adjusted form: the result is NA",
-             code: W0205)
+        warn(
+            "kurtosis needs at least four values for the adjusted form: the result is NA",
+            code: W0205,
+        )
         return to(NA, Float)
     }
     if count < 2 {

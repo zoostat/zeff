@@ -5,27 +5,27 @@ expression: all
 ==== first_engine/scripts
 lines 20 to 21 become:
     |wages.summary([wage, hours, educ])
-lines 33 to 36 become:
+lines 35 to 38 become:
     |print(scores.variables(), 1e-7, 1234567.891, NA)
 ==== data_cleaning/scripts
-lines 21 to 22 become:
+lines 23 to 24 become:
     |    .rename(wage = monthly_wage, hours = weekly_hours, educ = years_of_education)
-lines 46 to 49 become:
+lines 56 to 59 become:
     |dataset(wages).summary([wage, educ], by: union)
 ==== regression/scripts
 lines 11 to 12 become:
     |    .add(lwage = log(wage), exper2 = exper^2, industry = category(industry, contrast: sum))
-lines 67 to 70 become:
+lines 74 to 77 become:
     |m5.export("output/model5.tex")
 ==== simulation/scripts
-lines 10 to 11 become:
-    |let wage_mix = dist.mixture([dist.lognormal(meanlog: 2.5, sdlog: 0.3),
-lines 45 to 48 become:
+lines 11 to 12 become:
+    |    [dist.lognormal(meanlog: 2.5, sdlog: 0.3), dist.lognormal(meanlog: 3.1, sdlog: 0.4)],
+lines 48 to 51 become:
     |print("mixture P(wage > 40):", wage_mix.cdf(40, upper: true))
 ==== user_functions/scripts
 lines 12 to 13 become:
     |let wages = dataset(wages).add(lwage = log(wage), exper2 = exper^2)
-lines 79 to 82 become:
+lines 81 to 84 become:
     |assert(abs(huber.mu - complete.median(lwage)) < 0.05, "the Huber location lies near the median")
 ==== user_functions/functions
 lines 14 to 15 become:
@@ -36,30 +36,30 @@ lines 12 to 13 become:
 ==== panel/scripts
 lines 13 to 14 become:
     |    .merge(firms.select([firm, size, founded]), on: firm, relation: many_to_one)
-lines 79 to 82 become:
+lines 87 to 90 become:
     |dd
 ==== plots/scripts
 lines 17 to 18 become:
     |let schooling = wages.plot(x: educ, y: wage).points(alpha: 0.2)
-lines 173 to 176 become:
+lines 179 to 182 become:
     |fit.coef_plot().export("output/fig15_coefficients.svg")
 ==== tests/scripts
 lines 8 to 9 become:
     |    .label(female, [0 => "male", 1 => "female"])
-lines 73 to 76 become:
+lines 75 to 78 become:
     |wages.correlation([lwage, educ, exper, hours], method: spearman)
 ==== instruments/scripts
 lines 11 to 12 become:
     |staff.summary([productivity, age, distance], by: training)
-lines 68 to 71 become:
+lines 74 to 77 become:
     |table_iv.export("output/table_iv.tex")
 ==== binary/scripts
 lines 10 to 11 become:
     |wages.summary([educ, exper], by: union)
-lines 79 to 82 become:
+lines 85 to 88 become:
     |table_union.export("output/table_union.tex")
 ==== causal_graph/scripts
 lines 17 to 18 become:
     |    [offer, distance, age] -> training
-lines 62 to 65 become:
+lines 64 to 67 become:
     |survey.mcnemar_test(recommend_before, recommend_after)

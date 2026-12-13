@@ -174,7 +174,7 @@ a row is predicted 1 when its fitted probability is at least 0.35
 
 sensitivity 0.6479 · specificity 0.5875 · accuracy 0.6064
 positive predictive value 0.4168 · negative predictive value 0.7857
-failed · Z0803 at line 65: glm: `dose` perfectly predicts `cured` (separation)
+failed · Z0803 at line 67: glm: `dose` perfectly predicts `cured` (separation)
 the fit failed: true
 Table 1. Union membership: logit and probit
 

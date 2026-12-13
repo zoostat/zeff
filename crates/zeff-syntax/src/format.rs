@@ -1,22 +1,31 @@
-//! The formatter behind `zeff fmt` (Language Reference, section 3.5; release 0.7.0, step 31a):
-//! one style, with no settings. A script is parsed and written again from its tree, so the
-//! spacing is the style's whatever was typed; the literals, the names and the comments are
-//! taken from the text as they were written.
+//! The formatter behind `zeff fmt` (Language Reference, section 3.5; release 0.7.0, step 31a;
+//! the ten rules of open decision #376 from release 0.11.0, step 4): one style, with no
+//! settings. A script is parsed and written again from its tree, so the spacing is the
+//! style's whatever was typed; the literals, the names and the comments are taken from the
+//! text as they were written.
 //!
-//! The layout (section 3.5, and open decision #137 where the section is silent):
+//! The layout:
 //!
 //! - Four spaces a level, lines of at most 100 characters where the code allows it.
-//! - What was written on one line stays on one line while it fits. What the author spread
-//!   over several lines stays spread, in the layout below: the formatter never joins lines,
-//!   it sets them out.
-//! - A chain that does not fit has one `.method()` to a line, the dot first, four spaces in.
-//! - A call that does not fit keeps its first argument beside the parenthesis and gives each
-//!   of the others a line of its own under the first; where that does not fit either, the
-//!   arguments start on the next line, four spaces in, the closing parenthesis on its own
-//!   line. Lists, mappings and records follow the same rule.
-//! - A long expression breaks after an operator, never before one.
-//! - A block is `{`, its statements four spaces in, and `}`; a block written on one line
-//!   stays on it while it fits.
+//! - The formatter decides where a statement breaks: a line break typed inside a statement
+//!   is not kept, so the same code has one layout however it was typed. Three signals keep a
+//!   layout open: a line break right after an opening bracket keeps the members one to a
+//!   line; a line begun with `.` keeps the chain one step to a line; a comment inside a
+//!   construct keeps it open.
+//! - A call too long for its line has its arguments on the following lines, one to a line,
+//!   four spaces in, a comma after the last and the closing bracket on a line of its own.
+//!   Mappings, records and the parameters of a function follow the same rule. Nothing is
+//!   lined up under a bracket.
+//! - A list of plain names, numbers or strings too long for its line is filled: as many to
+//!   a line as fit, four spaces in.
+//! - A chain has one `.method()` to a line, the dot first, four spaces in, when it does not
+//!   fit, when it is the value of a statement and has three methods or more, or when the
+//!   author began a line with a dot. One method on a name keeps to the line of the name,
+//!   and its call is broken.
+//! - A long expression breaks after an operator, never before one, the rest one level
+//!   deeper than its first line.
+//! - A block is `{`, its statements four spaces in, and `}`; a block of one statement that
+//!   the author did not open stays on its line while it fits.
 //! - The arms of a `case` written one to a line have their arrows aligned; the lines of a
 //!   model block have their operators aligned.
 //! - A comment on a line of its own keeps its line, at the indentation of what follows it.
@@ -49,6 +58,10 @@ pub const COMMENT_COLUMN: usize = 54;
 
 /// The most blank lines kept between two statements.
 pub const BLANK_LINES: usize = 2;
+
+/// The methods from which the chain that is the value of a statement is a pipeline, written
+/// one method to a line even where it would fit.
+pub const PIPELINE: usize = 3;
 
 /// Why a script was not formatted.
 #[derive(Debug, Clone)]
@@ -258,6 +271,9 @@ struct Printer<'a> {
     comment_line: bool,
     /// The widest line of code written, comments at the ends of lines left out.
     widest: usize,
+    /// The characters that follow, on its last line, what is being written: a comma, a
+    /// closing bracket, an operator. What is written on one line leaves room for them.
+    reserve: usize,
 }
 
 impl<'a> Printer<'a> {
@@ -274,6 +290,7 @@ impl<'a> Printer<'a> {
             trailing: None,
             comment_line: false,
             widest: 0,
+            reserve: 0,
         }
     }
 
@@ -372,9 +389,22 @@ impl<'a> Printer<'a> {
         self.widest = self.widest.max(tried.widest);
     }
 
-    /// Whether everything written on this copy fits the page.
+    /// Whether everything written on this copy fits the page, with what follows it on
+    /// its last line.
     fn fits(&self) -> bool {
-        self.widest.max(self.col) <= WIDTH
+        self.widest.max(self.col + self.reserve) <= WIDTH
+    }
+
+    /// Whether a piece written on one line fits what is left of the line being written.
+    fn room(&self, piece: &str) -> bool {
+        self.col + width(piece) + self.reserve <= WIDTH
+    }
+
+    /// Write something that `reserve` characters follow on its last line.
+    fn reserving(&mut self, reserve: usize, write: impl FnOnce(&mut Printer<'a>)) {
+        let outer = std::mem::replace(&mut self.reserve, reserve);
+        write(self);
+        self.reserve = outer;
     }
 
     // ----- the source -----
@@ -407,10 +437,12 @@ impl<'a> Printer<'a> {
             .any(|comment| comment.start >= from && comment.start < to)
     }
 
-    /// Whether the author spread a piece of the script over several lines, or wrote a
-    /// comment inside it: it is then not written on one line.
-    fn spread(&self, span: Span) -> bool {
-        self.broken(span.start, span.end) || self.commented(span.start, span.end)
+    /// Where the first opening brace within a piece of the source ends: `case {`, `model {`
+    /// and `dag {` have theirs after the word.
+    fn brace(&self, span: Span) -> usize {
+        self.text[span.start..span.end]
+            .find('{')
+            .map_or(span.start, |at| span.start + at + 1)
     }
 
     // ----- comments -----
@@ -432,6 +464,13 @@ impl<'a> Printer<'a> {
     /// Take the comment that follows `place` on its line of the source, if there is one, to
     /// the end of the line being written.
     fn comment_after(&mut self, place: usize) {
+        self.comment_within(place, usize::MAX);
+    }
+
+    /// As [`Printer::comment_after`], for a comment that starts before `limit`: a member of
+    /// a bracket does not take the comment written after the closing bracket, which is of
+    /// the line the bracket closes on.
+    fn comment_within(&mut self, place: usize, limit: usize) {
         if self.trailing.is_some() {
             return;
         }
@@ -445,10 +484,26 @@ impl<'a> Printer<'a> {
         };
         if let Some(comment) = self.comments.get(self.next)
             && comment.start >= place
+            && comment.start < limit
             && !apart(&self.text[place..comment.start])
         {
             self.trailing = Some(comment.text.clone());
             self.next += 1;
+        }
+    }
+
+    /// Write the comments that stand before `limit` and have found no place, each on a
+    /// line of its own at `indent`: those before a closing bracket.
+    fn comments_left(&mut self, limit: usize, indent: usize) {
+        while let Some(comment) = self.comments.get(self.next) {
+            if comment.start >= limit {
+                break;
+            }
+            let text = comment.text.clone();
+            self.next += 1;
+            self.line(indent);
+            self.put(&text);
+            self.comment_line = true;
         }
     }
 
@@ -589,21 +644,33 @@ impl<'a> Printer<'a> {
             .collect();
         let one_line = format!("({})", params.join(", "));
         let after = format!(" -> {} {{", self.ty(&def.ret));
-        if self.col + width(&one_line) + width(&after) <= WIDTH || params.len() < 2 {
+        // The parameters lie between the name and the type of the result.
+        let (from, to) = (def.name.span.end, def.ret.span.start);
+        let open = def
+            .params
+            .first()
+            .is_some_and(|first| self.broken(from, first.name.span.start))
+            || self.commented(from, to);
+        if params.is_empty() || (!open && self.col + width(&one_line) + width(&after) <= WIDTH) {
             self.put(&one_line);
         } else {
-            // One parameter to a line, under the first.
+            // One parameter to a line, four spaces in, as the arguments of a call.
             self.put("(");
-            let under = self.col;
-            for (at, param) in params.iter().enumerate() {
-                if at > 0 {
-                    self.put(",");
-                    self.line(under);
-                }
-                self.put(param);
+            for (param, written) in def.params.iter().zip(&params) {
+                self.line(indent + INDENT);
+                self.comments_before(param.name.span.start, indent + INDENT);
+                self.put(written);
+                self.put(",");
+                let end = param
+                    .default
+                    .as_ref()
+                    .map_or(param.ty.span.end, |default| default.span.end);
+                self.comment_within(end, to);
             }
+            let close = self.text[from..to].rfind(')').map_or(to, |at| from + at);
+            self.comments_left(close, indent + INDENT);
+            self.line(indent);
             self.put(")");
-            self.indent = indent;
         }
         self.put(" -> ");
         let ret = self.ty(&def.ret);
@@ -663,13 +730,13 @@ impl<'a> Printer<'a> {
                 self.put("let ");
                 self.put(self.ident(name));
                 self.put(" = ");
-                self.expr(value);
+                self.value(value);
             }
             StmtKind::For(looped) => {
                 self.put("for ");
                 self.put(self.ident(&looped.var));
                 self.put(" in ");
-                self.expr(&looped.iter);
+                self.reserving(2, |printer| printer.expr(&looped.iter));
                 self.put(" ");
                 self.block(&looped.body);
             }
@@ -677,16 +744,34 @@ impl<'a> Printer<'a> {
                 self.put("return");
                 if let Some(value) = value {
                     self.put(" ");
-                    self.expr(value);
+                    self.value(value);
                 }
             }
             StmtKind::Break => self.put("break"),
             StmtKind::Continue => self.put("continue"),
-            StmtKind::Expr(value) => self.expr(value),
+            StmtKind::Expr(value) => self.value(value),
+        }
+    }
+
+    /// The value of a statement. A chain of three methods or more is a pipeline there, and
+    /// is written one method to a line even where it would fit on one, so that it reads
+    /// from top to bottom (rule 6 of open decision #376).
+    fn value(&mut self, e: &Expr) {
+        if methods(e) >= PIPELINE {
+            self.chain(e, true);
+        } else {
+            self.expr(e);
         }
     }
 
     fn flat_statement(&self, stmt: &Stmt) -> Option<String> {
+        // A pipeline is never written on one line.
+        if let StmtKind::Let { value, .. } | StmtKind::Return(Some(value)) | StmtKind::Expr(value) =
+            &stmt.kind
+            && methods(value) >= PIPELINE
+        {
+            return None;
+        }
         Some(match &stmt.kind {
             StmtKind::Let { name, value } => {
                 format!("let {} = {}", self.ident(name), self.flat(value)?)
@@ -705,9 +790,15 @@ impl<'a> Printer<'a> {
         })
     }
 
-    /// A block on one line, where the author wrote it on one: `{}` or `{ statement }`.
+    /// A block on one line, `{}` or `{ statement }`, unless the author opened it with a line
+    /// break right after its brace or wrote a comment inside it.
     fn flat_block(&self, block: &Block) -> Option<String> {
-        if self.spread(block.span) {
+        if self.commented(block.span.start, block.span.end)
+            || block
+                .statements
+                .first()
+                .is_some_and(|first| self.broken(block.span.start, first.span.start))
+        {
             return None;
         }
         match block.statements.as_slice() {
@@ -719,7 +810,7 @@ impl<'a> Printer<'a> {
 
     fn block(&mut self, block: &Block) {
         if let Some(flat) = self.flat_block(block)
-            && self.col + width(&flat) <= WIDTH
+            && self.room(&flat)
         {
             self.put(&flat);
             return;
@@ -766,10 +857,12 @@ impl<'a> Printer<'a> {
 
     // ----- expressions on one line -----
 
-    /// An expression on one line, with the spacing of the style; `None` where the author
-    /// spread it over several lines or wrote a comment inside it.
+    /// An expression on one line, with the spacing of the style; `None` where one of the
+    /// three signals keeps it open: a line break right after an opening bracket, a line
+    /// begun with a dot, a comment inside it. Any other line break the author typed counts
+    /// for nothing.
     fn flat(&self, e: &Expr) -> Option<String> {
-        if self.spread(e.span) {
+        if self.commented(e.span.start, e.span.end) {
             return None;
         }
         Some(match &e.kind {
@@ -782,18 +875,30 @@ impl<'a> Printer<'a> {
             | ExprKind::Dot => self.source(e.span).to_string(),
             ExprKind::Name(path) => self.path(path),
             ExprKind::Call { callee, args } => {
-                format!("{}({})", self.path(callee), self.flat_args(args)?)
+                format!(
+                    "{}({})",
+                    self.path(callee),
+                    self.flat_args(args, callee.span.end)?
+                )
             }
             ExprKind::Method {
                 receiver,
                 name,
                 args,
-            } => format!(
-                "{}({})",
-                beside(&self.flat(receiver)?, &format!(".{}", self.path(name))),
-                self.flat_args(args)?
-            ),
+            } => {
+                if self.broken(receiver.span.end, name.span.start) {
+                    return None;
+                }
+                format!(
+                    "{}({})",
+                    beside(&self.flat(receiver)?, &format!(".{}", self.path(name))),
+                    self.flat_args(args, name.span.end)?
+                )
+            }
             ExprKind::Field { receiver, name } => {
+                if self.broken(receiver.span.end, name.span.start) {
+                    return None;
+                }
                 beside(&self.flat(receiver)?, &format!(".{}", self.ident(name)))
             }
             ExprKind::Index { receiver, index } => {
@@ -823,34 +928,63 @@ impl<'a> Printer<'a> {
                 None => format!("{} {}", op.symbol(), self.flat(rhs)?),
             },
             ExprKind::Paren(inner) => format!("({})", self.flat(inner)?),
-            ExprKind::List(items) => format!(
-                "[{}]",
-                items
-                    .iter()
-                    .map(|item| self.flat(item))
-                    .collect::<Option<Vec<_>>>()?
-                    .join(", ")
-            ),
-            ExprKind::Mapping(pairs) => format!(
-                "[{}]",
-                pairs
-                    .iter()
-                    .map(|(key, value)| Some(format!(
-                        "{} => {}",
-                        self.flat(key)?,
-                        self.flat(value)?
-                    )))
-                    .collect::<Option<Vec<_>>>()?
-                    .join(", ")
-            ),
-            ExprKind::Record(fields) => format!(
-                "{{{}}}",
-                fields
-                    .iter()
-                    .map(|field| self.flat_field(field))
-                    .collect::<Option<Vec<_>>>()?
-                    .join(", ")
-            ),
+            ExprKind::List(items) => {
+                // A list of plain items has no open form to keep: it is on one line or filled.
+                if !items.iter().all(plain)
+                    && items
+                        .first()
+                        .is_some_and(|first| self.broken(e.span.start, first.span.start))
+                {
+                    return None;
+                }
+                format!(
+                    "[{}]",
+                    items
+                        .iter()
+                        .map(|item| self.flat(item))
+                        .collect::<Option<Vec<_>>>()?
+                        .join(", ")
+                )
+            }
+            ExprKind::Mapping(pairs) => {
+                if pairs
+                    .first()
+                    .is_some_and(|(key, _)| self.broken(e.span.start, key.span.start))
+                {
+                    return None;
+                }
+                format!(
+                    "[{}]",
+                    pairs
+                        .iter()
+                        .map(|(key, value)| Some(format!(
+                            "{} => {}",
+                            self.flat(key)?,
+                            self.flat(value)?
+                        )))
+                        .collect::<Option<Vec<_>>>()?
+                        .join(", ")
+                )
+            }
+            ExprKind::Record(fields) => {
+                if fields.first().is_some_and(|first| {
+                    let start = match first {
+                        RecordField::Named { name, .. } => name.span.start,
+                        RecordField::Spread(value) => value.span.start,
+                    };
+                    self.broken(e.span.start, start)
+                }) {
+                    return None;
+                }
+                format!(
+                    "{{{}}}",
+                    fields
+                        .iter()
+                        .map(|field| self.flat_field(field))
+                        .collect::<Option<Vec<_>>>()?
+                        .join(", ")
+                )
+            }
             ExprKind::ListFor(looped) => format!(
                 "[for {} in {} {}]",
                 self.ident(&looped.var),
@@ -876,6 +1010,13 @@ impl<'a> Printer<'a> {
                 }
                 written
             }
+            ExprKind::Case { arms }
+                if arms
+                    .first()
+                    .is_some_and(|first| self.broken(self.brace(e.span), first.span.start)) =>
+            {
+                return None;
+            }
             ExprKind::Case { arms } => format!(
                 "case {{ {} }}",
                 arms.iter()
@@ -895,12 +1036,28 @@ impl<'a> Printer<'a> {
             ),
             ExprKind::Model(lines) => match lines.as_slice() {
                 [] => "model {}".to_string(),
-                [only] => format!("model {{ {} }}", self.flat_model_line(only)?),
+                [only] => {
+                    let start = match only {
+                        ModelLine::Formula(formula) => formula.span.start,
+                        ModelLine::Define { name, .. } => name.span.start,
+                    };
+                    if self.broken(self.brace(e.span), start) {
+                        return None;
+                    }
+                    format!("model {{ {} }}", self.flat_model_line(only)?)
+                }
                 _ => return None,
             },
             ExprKind::Dag(lines) => match lines.as_slice() {
                 [] => "dag {}".to_string(),
-                [only] => format!("dag {{ {} }}", self.dag_line(only)),
+                [only] => {
+                    let open = self.brace(e.span);
+                    let start = dag_names(only).first().map_or(open, |name| name.span.start);
+                    if self.broken(open, start) {
+                        return None;
+                    }
+                    format!("dag {{ {} }}", self.dag_line(only))
+                }
                 _ => return None,
             },
             ExprKind::FnLiteral { params, body } => format!(
@@ -918,7 +1075,18 @@ impl<'a> Printer<'a> {
         })
     }
 
-    fn flat_args(&self, args: &[Arg]) -> Option<String> {
+    /// The arguments of a call on one line; `open` is where their bracket is looked for.
+    fn flat_args(&self, args: &[Arg], open: usize) -> Option<String> {
+        if args.first().is_some_and(|first| {
+            let start = match first {
+                Arg::Positional(value) => value.span.start,
+                Arg::Named { name, .. } | Arg::Define { name, .. } => name.span.start,
+                Arg::Spread(value) => value.span.start.saturating_sub(2),
+            };
+            self.broken(open, start)
+        }) {
+            return None;
+        }
         Some(
             args.iter()
                 .map(|arg| self.flat_arg(arg))
@@ -1002,14 +1170,14 @@ impl<'a> Printer<'a> {
 
     fn expr(&mut self, e: &Expr) {
         if let Some(flat) = self.flat(e)
-            && self.col + width(&flat) <= WIDTH
+            && self.room(&flat)
         {
             self.put(&flat);
             return;
         }
         match &e.kind {
             ExprKind::Method { .. } | ExprKind::Field { .. } | ExprKind::Index { .. } => {
-                self.chain(e);
+                self.chain(e, false);
             }
             ExprKind::Call { callee, args } => {
                 let name = self.path(callee);
@@ -1026,13 +1194,14 @@ impl<'a> Printer<'a> {
             }
             ExprKind::Binary { .. } => self.binary(e),
             ExprKind::As { operand, label } => {
-                self.expr(operand);
+                let after = self.reserve + 4 + width(self.ident(label));
+                self.reserving(after, |printer| printer.expr(operand));
                 self.put(" as ");
                 self.put(self.ident(label));
             }
             ExprKind::Formula { op, lhs, rhs } => {
                 if let Some(lhs) = lhs {
-                    self.expr(lhs);
+                    self.reserving(1 + width(op.symbol()), |printer| printer.expr(lhs));
                     self.put(" ");
                 }
                 self.put(op.symbol());
@@ -1041,19 +1210,19 @@ impl<'a> Printer<'a> {
             }
             ExprKind::Paren(inner) => {
                 self.put("(");
-                self.expr(inner);
+                self.reserving(self.reserve + 1, |printer| printer.expr(inner));
                 self.put(")");
             }
             ExprKind::List(items) => {
                 let members: Vec<Member<'_>> = items.iter().map(Member::Value).collect();
-                self.members(("[", "]"), &members, e.span);
+                self.members(("[", "]"), &members, e.span, items.iter().all(plain));
             }
             ExprKind::Mapping(pairs) => {
                 let members: Vec<Member<'_>> = pairs
                     .iter()
                     .map(|(key, value)| Member::Pair(key, value))
                     .collect();
-                self.members(("[", "]"), &members, e.span);
+                self.members(("[", "]"), &members, e.span, false);
             }
             ExprKind::Record(fields) => {
                 let members: Vec<Member<'_>> = fields
@@ -1063,15 +1232,15 @@ impl<'a> Printer<'a> {
                         RecordField::Spread(value) => Member::Spread(value),
                     })
                     .collect();
-                self.members(("{", "}"), &members, e.span);
+                self.members(("{", "}"), &members, e.span, false);
             }
             ExprKind::ListFor(looped) => {
                 self.put("[for ");
                 self.put(self.ident(&looped.var));
                 self.put(" in ");
-                self.expr(&looped.iter);
+                self.reserving(2, |printer| printer.expr(&looped.iter));
                 self.put(" ");
-                self.block(&looped.body);
+                self.reserving(self.reserve + 1, |printer| printer.block(&looped.body));
                 self.put("]");
             }
             ExprKind::If { .. } => self.branches(e),
@@ -1110,11 +1279,12 @@ impl<'a> Printer<'a> {
         }
     }
 
-    /// A chain: what it starts from, and each step applied to it. A chain the author broke,
-    /// or one too long for its line that has two methods or more or that starts from a call,
-    /// has each `.method()` on its own line; one method on a name keeps to the line of the
-    /// name, and its call is broken.
-    fn chain(&mut self, e: &Expr) {
+    /// A chain: what it starts from, and each step applied to it (rules 6 and 9 of open
+    /// decision #376). It has each `.method()` on its own line, four spaces in, when the
+    /// author began a line with a dot, when it is a pipeline (the value of a statement, with
+    /// three methods or more), or when it does not fit on one line. One method on a name is
+    /// the exception to the last: it keeps to the line of the name, and its call is broken.
+    fn chain(&mut self, e: &Expr, pipeline: bool) {
         let mut steps: Vec<&Expr> = Vec::new();
         let mut root = e;
         while let ExprKind::Method { receiver, .. }
@@ -1134,35 +1304,48 @@ impl<'a> Printer<'a> {
                 _ => (step.span.start, step.span.start),
             }
         };
-        let methods = steps
-            .iter()
-            .filter(|step| matches!(step.kind, ExprKind::Method { .. }))
-            .count();
-        let split_by_author = steps.iter().any(|step| {
+        let count = methods(e);
+        let by_author = steps.iter().any(|step| {
             let (from, to) = place(step);
             !matches!(step.kind, ExprKind::Index { .. })
                 && (self.broken(from, to) || self.commented(from, to))
         });
+        let forced = by_author || (pipeline && count >= PIPELINE);
+        if !forced
+            && let Some(flat) = self.flat(e)
+            && self.room(&flat)
+        {
+            self.put(&flat);
+            return;
+        }
+        let lone = count <= 1
+            && matches!(
+                root.kind,
+                ExprKind::Name(_)
+                    | ExprKind::Int(_)
+                    | ExprKind::Float(_)
+                    | ExprKind::Str(_)
+                    | ExprKind::Bool(_)
+                    | ExprKind::Na
+                    | ExprKind::Inf
+                    | ExprKind::Dot
+            );
+        let outer = self.reserve;
         let base = self.indent + INDENT;
         let before = self.out.len();
-        // Too long, and not spread by the author: it could be written on one line.
-        let too_long = self.flat(e).is_some();
-        self.expr(root);
-        // A chain too long for its line is split at its steps when it has two methods or
-        // more, and when it starts from a call, a list or anything else that is not a name:
-        // one method on a name stays on the line of the name, and its arguments are broken.
-        // A step is never hung on the last line of what took several lines to write.
-        let split = split_by_author
-            || methods >= 2
-            || (methods == 1 && too_long && !matches!(root.kind, ExprKind::Name(_)))
-            || self.out[before..].contains('\n');
+        self.reserving(0, |printer| printer.expr(root));
+        // A step is never hung on the last line of what took several lines to write: a call
+        // broken before the chain begins closes at the start of the statement, and the chain
+        // goes on four spaces in.
+        let split = forced || !lone || self.out[before..].contains('\n');
         self.comment_after(root.span.end);
-        for step in steps {
+        for (at, step) in steps.iter().enumerate() {
             let (_, name_at) = place(step);
             // A line may not end with a dot (Z0312): a step that follows the lone `.` of a
             // formula stays on the line of that dot, as `. .name`, and the chain is split from
             // the step after it.
             let split = split && !self.out.ends_with('.');
+            let after = self.tail(&steps[at + 1..], split, outer);
             match &step.kind {
                 ExprKind::Method { name, args, .. } => {
                     if split {
@@ -1172,7 +1355,9 @@ impl<'a> Printer<'a> {
                     let written = self.path(name);
                     self.put(".");
                     self.put(&written);
-                    self.arguments(args, name.span.end, step.span.end);
+                    self.reserving(after, |printer| {
+                        printer.arguments(args, name.span.end, step.span.end);
+                    });
                 }
                 ExprKind::Field { name, .. } => {
                     if split {
@@ -1184,13 +1369,30 @@ impl<'a> Printer<'a> {
                 }
                 ExprKind::Index { index, .. } => {
                     self.put("[");
-                    self.expr(index);
+                    self.reserving(after + 1, |printer| printer.expr(index));
                     self.put("]");
                 }
                 _ => {}
             }
             self.comment_after(step.span.end);
         }
+    }
+
+    /// The characters that follow a step of a chain on its line: the steps written on the
+    /// same line after it and, where the chain ends on that line, what follows the chain.
+    fn tail(&self, rest: &[&Expr], split: bool, outer: usize) -> usize {
+        let mut reserve = 0;
+        for step in rest {
+            match &step.kind {
+                ExprKind::Index { index, .. } => match self.flat(index) {
+                    Some(index) => reserve += width(&index) + 2,
+                    None => return reserve,
+                },
+                ExprKind::Field { name, .. } if !split => reserve += 1 + width(self.ident(name)),
+                _ => return reserve,
+            }
+        }
+        reserve + outer
     }
 
     /// The arguments of a call, with their parentheses: `open` is where the opening one is
@@ -1205,110 +1407,122 @@ impl<'a> Printer<'a> {
                 Arg::Spread(value) => Member::Spread(value),
             })
             .collect();
-        self.members(("(", ")"), &members, Span::new(open, close));
+        self.members(("(", ")"), &members, Span::new(open, close), false);
     }
 
     /// The members of a call, a list, a mapping or a record, between their brackets, which
-    /// lie within `span` of the source. On one line where the author wrote them on one and
-    /// they fit; otherwise the first beside the opening bracket and each of the others on a
-    /// line of its own under it; and where that does not fit, each on a line of its own
-    /// four spaces in, the closing bracket on its own line.
-    fn members(&mut self, (open, close): (&str, &str), members: &[Member<'_>], span: Span) {
+    /// lie within `span` of the source (rules 3 to 5 of open decision #376). On one line
+    /// where they fit and the author did not keep them open; otherwise each on a line of its
+    /// own four spaces in, a comma after the last, the closing bracket on its own line.
+    /// `fill` is a list of plain names, numbers or strings: too long for its line it is
+    /// filled, as many to a line as fit, and a line break after its bracket keeps nothing.
+    fn members(
+        &mut self,
+        (open, close): (&str, &str),
+        members: &[Member<'_>],
+        span: Span,
+        fill: bool,
+    ) {
         if members.is_empty() {
             self.put(open);
             self.put(close);
             return;
         }
         let first = members[0].start();
-        let last = members[members.len() - 1].end();
-        // The author's own line breaks between the members, and the comments among them.
-        let mut split = self.broken(span.start, first)
-            || self.commented(span.start, first)
-            || self.broken(last, span.end)
-            || self.commented(last, span.end);
-        for pair in members.windows(2) {
-            let (from, to) = (pair[0].end(), pair[1].start());
-            split |= self.broken(from, to) || self.commented(from, to);
-        }
-        // Members that can all be written on one line are written on one line together, or
-        // each on its own: a member is not broken inside while the members can be parted.
-        let flats: Option<Vec<String>> = members
-            .iter()
-            .map(|member| self.flat_member(member))
-            .collect();
-        let each_on_a_line = flats.is_some();
-        if !split && let Some(flats) = &flats {
-            let one_line = format!("{open}{}{close}", flats.join(", "));
-            if self.col + width(&one_line) <= WIDTH {
-                self.put(&one_line);
-                return;
-            }
-        }
-        if !split && !each_on_a_line {
-            // A member opens a block that runs over several lines: the others stay beside it.
-            let mut tried = self.apart();
-            tried.put(open);
-            for (at, member) in members.iter().enumerate() {
-                if at > 0 {
-                    tried.put(", ");
+        // Where the closing bracket stands.
+        let end = span.end.saturating_sub(close.len());
+        // The signals: a line break right after the opening bracket, a comment inside.
+        let commented = self.commented(span.start, span.end);
+        let kept_open = !fill && self.broken(span.start, first);
+        if !commented && !kept_open {
+            let flats: Option<Vec<String>> = members
+                .iter()
+                .map(|member| self.flat_member(member))
+                .collect();
+            if let Some(flats) = &flats {
+                let one_line = format!("{open}{}{close}", flats.join(", "));
+                if self.room(&one_line) {
+                    self.put(&one_line);
+                    return;
                 }
-                tried.member(member);
-            }
-            tried.put(close);
-            if tried.fits() {
-                self.take(tried);
-                return;
-            }
-        }
-        // Under the first member; a comment before the first has no place there, and where
-        // the author began the members on a line of their own they keep to that form.
-        let comment_first = self.commented(span.start, first) || self.broken(span.start, first);
-        let mut under = self.apart();
-        if !comment_first {
-            under.put(open);
-            let column = under.col;
-            for (at, member) in members.iter().enumerate() {
-                if at > 0 {
-                    under.put(",");
-                    under.line(column);
-                    under.comments_before(member.start(), column);
+                if fill {
+                    self.filled((open, close), flats);
+                    return;
                 }
-                under.member(member);
-                under.comment_after(member.end());
-            }
-            under.put(close);
-            under.indent = self.indent;
-            if under.fits() {
-                self.take(under);
+            } else if let Some(hugged) = self.hugged((open, close), members) {
+                self.take(hugged);
                 return;
             }
         }
-        // Four spaces in, the closing bracket on its own line.
+        // One to a line, four spaces in, the closing bracket on its own line.
         let base = self.indent;
-        let mut inside = self.apart();
-        inside.put(open);
+        self.put(open);
         // A comment on the line of the opening bracket stays there.
         let before = &self.text[span.start..first];
         if let Some(at) = before.find(open)
             && before[..at].trim().is_empty()
         {
-            inside.comment_after(span.start + at + open.len());
+            self.comment_within(span.start + at + open.len(), end);
         }
         for member in members {
-            inside.line(base + INDENT);
-            inside.comments_before(member.start(), base + INDENT);
-            inside.member(member);
-            inside.put(",");
-            inside.comment_after(member.end());
+            self.line(base + INDENT);
+            self.comments_before(member.start(), base + INDENT);
+            self.reserving(1, |printer| printer.member(member));
+            self.put(",");
+            self.comment_within(member.end(), end);
         }
-        inside.line(base);
-        inside.comments_before(span.end, base);
-        inside.put(close);
-        if comment_first || inside.widest <= under.widest {
-            self.take(inside);
-        } else {
-            self.take(under);
+        self.comments_left(end, base + INDENT);
+        self.line(base);
+        self.put(close);
+    }
+
+    /// A list of plain items too long for its line: as many to a line as fit, four spaces
+    /// in, a comma after the last and the closing bracket on its own line.
+    fn filled(&mut self, (open, close): (&str, &str), items: &[String]) {
+        let base = self.indent;
+        self.put(open);
+        self.line(base + INDENT);
+        for item in items {
+            if !self.fresh {
+                // The item and its comma after a space.
+                if self.col + width(item) + 2 > WIDTH {
+                    self.line(base + INDENT);
+                } else {
+                    self.put(" ");
+                }
+            }
+            self.put(item);
+            self.put(",");
         }
+        self.line(base);
+        self.put(close);
+    }
+
+    /// Members whose last opens a block that runs over several lines, the others beside it
+    /// on the line of the opening bracket: `wages.add(age_group = case {`, the arms, `})`.
+    /// `None` where the last member is no such thing, where another member cannot be
+    /// written on one line, or where the line of the opening bracket would be too long.
+    fn hugged(&self, (open, close): (&str, &str), members: &[Member<'_>]) -> Option<Printer<'a>> {
+        let (last, others) = members.split_last()?;
+        if !hugs(last.value()) {
+            return None;
+        }
+        let flats: Vec<String> = others
+            .iter()
+            .map(|member| self.flat_member(member))
+            .collect::<Option<_>>()?;
+        let mut tried = self.apart();
+        tried.put(open);
+        for flat in &flats {
+            tried.put(flat);
+            tried.put(", ");
+        }
+        let lines = tried.out.matches('\n').count();
+        tried.reserving(self.reserve + width(close), |printer| printer.member(last));
+        tried.put(close);
+        // The block opens on the line of the bracket and closes at its indentation.
+        let opened = tried.out.matches('\n').count() > lines;
+        (opened && tried.indent == self.indent && tried.fits()).then_some(tried)
     }
 
     fn flat_member(&self, member: &Member<'_>) -> Option<String> {
@@ -1359,7 +1573,7 @@ impl<'a> Printer<'a> {
             let ExprKind::Binary { lhs, rhs, .. } = &e.kind else {
                 return;
             };
-            self.expr(lhs);
+            self.reserving(width(op.symbol()), |printer| printer.expr(lhs));
             self.put(op.symbol());
             self.expr(rhs);
             return;
@@ -1378,26 +1592,38 @@ impl<'a> Printer<'a> {
         operands.push((None, left));
         operands.reverse();
         let base = self.indent + INDENT;
+        let outer = self.reserve;
+        // What follows an operand on its line: the operator of the next, or what follows
+        // the whole expression.
+        let after = |at: usize| -> usize {
+            operands
+                .get(at + 1)
+                .and_then(|(op, _)| *op)
+                .map_or(outer, |op| 1 + width(op.symbol()))
+        };
         let mut before = operands[0].1.span.end;
-        self.expr(operands[0].1);
-        // Each operand after the first carries the operator written before it.
-        for (op, operand) in operands.iter().skip(1) {
+        self.reserving(after(0), |printer| printer.expr(operands[0].1));
+        // Each operand after the first carries the operator written before it. A line break
+        // the author typed is not kept: an operand goes to the next line when it does not
+        // fit, and when a comment stands before it.
+        for (at, (op, operand)) in operands.iter().enumerate().skip(1) {
             let symbol = op.map_or("", BinaryOp::symbol);
             self.comment_after(before);
             self.put(" ");
             self.put(symbol);
-            let split = self.broken(before, operand.span.start)
-                || self.trailing.is_some()
+            let reserve = after(at);
+            let split = self.trailing.is_some()
+                || self.commented(before, operand.span.start)
                 || self
                     .flat(operand)
-                    .is_none_or(|flat| self.col + 1 + width(&flat) > WIDTH);
+                    .is_none_or(|flat| self.col + 1 + width(&flat) + reserve > WIDTH);
             if split {
                 self.line(base);
                 self.comments_before(operand.span.start, base);
             } else {
                 self.put(" ");
             }
-            self.expr(operand);
+            self.reserving(reserve, |printer| printer.expr(operand));
             before = operand.span.end;
         }
     }
@@ -1415,7 +1641,7 @@ impl<'a> Printer<'a> {
             return;
         };
         self.put("if ");
-        self.expr(cond);
+        self.reserving(2, |printer| printer.expr(cond));
         self.put(" ");
         self.open_block(then);
         match otherwise.as_deref() {
@@ -1452,10 +1678,7 @@ impl<'a> Printer<'a> {
             .iter()
             .map(|arm| (arm.span.start, arm.span.end))
             .collect();
-        let open = self.text[span.start..span.end]
-            .find('{')
-            .map_or(span.start, |at| span.start + at + 1);
-        let inside = (open, span.end.saturating_sub(1));
+        let inside = (self.brace(span), span.end.saturating_sub(1));
         self.sequence(&things, inside, base + INDENT, false, |printer, at| {
             let arm = &arms[at];
             match (&patterns[at], &arm.pattern) {
@@ -1469,10 +1692,10 @@ impl<'a> Printer<'a> {
                 (None, None) => printer.put("_"),
             }
             printer.put(" => ");
-            match &arm.body {
+            printer.reserving(1, |printer| match &arm.body {
                 ArmBody::Expr(body) => printer.expr(body),
                 ArmBody::Block(block) => printer.block(block),
-            }
+            });
             printer.put(",");
         });
         self.close(base);
@@ -1507,10 +1730,7 @@ impl<'a> Printer<'a> {
                 ModelLine::Define { name, value } => (name.span.start, value.span.end),
             })
             .collect();
-        let open = self.text[span.start..span.end]
-            .find('{')
-            .map_or(span.start, |at| span.start + at + 1);
-        let inside = (open, span.end.saturating_sub(1));
+        let inside = (self.brace(span), span.end.saturating_sub(1));
         self.sequence(&things, inside, base + INDENT, false, |printer, at| {
             let pad = |printer: &mut Printer<'a>, left: &str| {
                 printer.put(left);
@@ -1552,23 +1772,12 @@ impl<'a> Printer<'a> {
     fn dag(&mut self, lines: &[DagLine], span: Span) {
         let base = self.indent;
         self.put("dag {");
-        let open = self.text[span.start..span.end]
-            .find('{')
-            .map_or(span.start, |at| span.start + at + 1);
+        let open = self.brace(span);
         // A line starts at its first name; a declaration's word stands just before it.
         let things: Vec<(usize, usize)> = lines
             .iter()
             .map(|line| {
-                let names: Vec<&Ident> = match line {
-                    DagLine::Edges { nodes, .. } => nodes
-                        .iter()
-                        .flat_map(|node| match node {
-                            DagNode::Single(name) => vec![name],
-                            DagNode::Group(names) => names.iter().collect(),
-                        })
-                        .collect(),
-                    DagLine::Declare { names, .. } => names.iter().collect(),
-                };
+                let names = dag_names(line);
                 let start = names.first().map_or(open, |name| name.span.start);
                 let end = names.last().map_or(start, |name| name.span.end);
                 // A group closes with its bracket, which is of the line too.
@@ -1603,7 +1812,17 @@ enum Member<'e> {
     Pair(&'e Expr, &'e Expr),
 }
 
-impl Member<'_> {
+impl<'e> Member<'e> {
+    fn value(&self) -> &'e Expr {
+        match self {
+            Member::Value(value)
+            | Member::Named(_, value)
+            | Member::Define(_, value)
+            | Member::Spread(value)
+            | Member::Pair(_, value) => value,
+        }
+    }
+
     fn start(&self) -> usize {
         match self {
             Member::Value(value) => value.span.start,
@@ -1622,6 +1841,91 @@ impl Member<'_> {
             | Member::Spread(value)
             | Member::Pair(_, value) => value.span.end,
         }
+    }
+}
+
+/// The names of a line of a graph, in the order they are written.
+fn dag_names(line: &DagLine) -> Vec<&Ident> {
+    match line {
+        DagLine::Edges { nodes, .. } => nodes
+            .iter()
+            .flat_map(|node| match node {
+                DagNode::Single(name) => vec![name],
+                DagNode::Group(names) => names.iter().collect(),
+            })
+            .collect(),
+        DagLine::Declare { names, .. } => names.iter().collect(),
+    }
+}
+
+/// How many methods the chain that an expression is has: `a.b().c.d()[1]` has two.
+fn methods(e: &Expr) -> usize {
+    let mut count = 0;
+    let mut at = e;
+    loop {
+        match &at.kind {
+            ExprKind::Method { receiver, .. } => {
+                count += 1;
+                at = receiver;
+            }
+            ExprKind::Field { receiver, .. } | ExprKind::Index { receiver, .. } => at = receiver,
+            _ => return count,
+        }
+    }
+}
+
+/// Whether an item of a list is plain: a name, a number, a string, `NA`, `Inf`, `true` or
+/// `false`, a number with its sign, or a range of two of these (`eng1..eng6`). A list of
+/// plain items is filled where it is too long for its line (rule 5 of open decision #376).
+fn plain(e: &Expr) -> bool {
+    match &e.kind {
+        ExprKind::Name(_)
+        | ExprKind::Int(_)
+        | ExprKind::Float(_)
+        | ExprKind::Str(_)
+        | ExprKind::Bool(_)
+        | ExprKind::Na
+        | ExprKind::Inf => true,
+        ExprKind::Unary {
+            op: UnaryOp::Neg,
+            operand,
+        } => matches!(
+            operand.kind,
+            ExprKind::Int(_) | ExprKind::Float(_) | ExprKind::Inf
+        ),
+        ExprKind::Binary {
+            op: BinaryOp::Range,
+            lhs,
+            rhs,
+        } => {
+            let atom = |e: &Expr| {
+                matches!(
+                    e.kind,
+                    ExprKind::Name(_) | ExprKind::Int(_) | ExprKind::Float(_) | ExprKind::Str(_)
+                )
+            };
+            atom(lhs) && atom(rhs)
+        }
+        _ => false,
+    }
+}
+
+/// Whether a member that cannot be written on one line opens on the line of its bracket
+/// and closes at that line's indentation, so that the members before it may stay beside
+/// it: a `case`, a model, a graph, an `if`, a list built by a loop, a list, a mapping, a
+/// record, and a function literal whose body is one of these.
+fn hugs(e: &Expr) -> bool {
+    match &e.kind {
+        ExprKind::Case { .. }
+        | ExprKind::Model(_)
+        | ExprKind::Dag(_)
+        | ExprKind::If { .. }
+        | ExprKind::ListFor(_)
+        | ExprKind::List(_)
+        | ExprKind::Mapping(_)
+        | ExprKind::Record(_) => true,
+        ExprKind::FnLiteral { body, .. } => hugs(body),
+        _ => false,
     }
 }
 

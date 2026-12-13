@@ -24,10 +24,12 @@ let firm_sales = import("data/sales_wide.csv")
     .to_long("sales_", id: firm, names_to: "year", values_to: "sales", names_type: Int)
     .merge(firms, on: firm, relation: many_to_one)
     .add(log_sales = log1p(sales))
-let by_industry = firm_sales.aggregate(avg_sales = mean(sales),
-                                       med_sales = median(sales),
-                                       firms = n(),
-                                       by: [industry, year])
+let by_industry = firm_sales.aggregate(
+    avg_sales = mean(sales),
+    med_sales = median(sales),
+    firms = n(),
+    by: [industry, year],
+)
 by_industry.sort([industry, year]).save("output/industry_year.csv")
 by_industry.where(industry == "Retail")
 
@@ -36,17 +38,21 @@ by_industry.where(industry == "Retail")
 //    did not report are carried forward from the last year that reported them; the log wage
 //    is winsorized at the first and last percentile; and the deviation from the firm's mean
 //    log wage is computed firm by firm with `by:`.
-let wages = wages.add(wage_growth = diff(lwage),
-                      lag_hours = lag(hours),
-                      hours_filled = fill_missing(hours, method: forward),
-                      lwage_w = winsorize(lwage, at: 0.01))
+let wages = wages.add(
+    wage_growth = diff(lwage),
+    lag_hours = lag(hours),
+    hours_filled = fill_missing(hours, method: forward),
+    lwage_w = winsorize(lwage, at: 0.01),
+)
 let wages = wages.add(dev_firm = lwage - mean(lwage), by: firm)
 wages.summary([wage_growth, lag_hours, hours_filled, lwage_w, dev_firm])
 
 // 4. Dates: the founding date of each firm, as a year, as the firm's age, and written as text.
-let firms = firms.add(founded_year = year(founded),
-                      firm_age = 2026 - year(founded),
-                      founded_text = format(founded, pattern: "%b %Y"))
+let firms = firms.add(
+    founded_year = year(founded),
+    firm_age = 2026 - year(founded),
+    founded_text = format(founded, pattern: "%b %Y"),
+)
 firms.head(5)
 firms.summary([firm_age], by: industry)
 
@@ -59,9 +65,11 @@ let m2 = wages.reg(f, fe: industry + year, cluster: worker)
 let m3 = wages.reg(f + educ:female, fe: firm + year, cluster: firm)
 m2
 m3.r_squared()
-report([m1, m2, m3],
-       stats: [n_obs, r_squared, r_squared_within],
-       title: "Table 1. The wage equation with and without fixed effects")
+report(
+    [m1, m2, m3],
+    stats: [n_obs, r_squared, r_squared_within],
+    title: "Table 1. The wage equation with and without fixed effects",
+)
 
 // 6. An event study on a staggered policy: 60 units over ten years, adopting in 2013, 2015 or
 //    2017 or never; `event` makes an indicator for each year relative to adoption, the year

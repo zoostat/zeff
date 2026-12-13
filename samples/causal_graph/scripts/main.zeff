@@ -44,10 +44,12 @@ naive.check(g, exposure: training)
 // 5. The offer as the instrument the graph allows. Two-stage least squares, with age and the
 //    site held fixed, recovers the total effect; the check confirms the offer reaches
 //    productivity through training alone.
-let iv = staff.ivreg(productivity ~ age + training,
-                     fe: site,
-                     instruments: training ~ offer,
-                     se: robust)
+let iv = staff.ivreg(
+    productivity ~ age + training,
+    fe: site,
+    instruments: training ~ offer,
+    se: robust,
+)
 iv
 iv.exclusion_check(g, instrument: offer)
 

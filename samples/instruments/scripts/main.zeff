@@ -20,11 +20,13 @@ ols
 // 3. The offer as an instrument. It was drawn by lot and moves productivity only through the
 //    course, so two-stage least squares recovers the effect; `first: true` prints the first
 //    stage above the estimates.
-let iv = staff.ivreg(productivity ~ age + training,
-                     fe: site,
-                     instruments: training ~ offer,
-                     se: robust,
-                     first: true)
+let iv = staff.ivreg(
+    productivity ~ age + training,
+    fe: site,
+    instruments: training ~ offer,
+    se: robust,
+    first: true,
+)
 iv
 print("effect of the course:", iv.coef(training))
 iv.ci(training, level: 0.9)
@@ -36,10 +38,12 @@ iv.first_stage()
 // 5. Two instruments for one regressor. The distance to the training centre is a second and
 //    weaker instrument; with more instruments than instrumented regressors the first stage
 //    carries a test of the over-identifying restrictions.
-let two = staff.ivreg(productivity ~ age + training,
-                      fe: site,
-                      instruments: training ~ offer + distance,
-                      se: robust)
+let two = staff.ivreg(
+    productivity ~ age + training,
+    fe: site,
+    instruments: training ~ offer + distance,
+    se: robust,
+)
 two.first_stage()
 
 // 6. A weak instrument. On three hundred employees the distance alone barely moves the
@@ -59,9 +63,11 @@ staff
 
 // 8. The publication table: the regression beside the two instrumented fits, printed and
 //    exported to LaTeX.
-let table_iv = report([ols, iv, two],
-                      stats: [n_obs],
-                      labels: {training: "Took the course", age: "Age in years"},
-                      title: "Table 1. Productivity and the training course")
+let table_iv = report(
+    [ols, iv, two],
+    stats: [n_obs],
+    labels: {training: "Took the course", age: "Age in years"},
+    title: "Table 1. Productivity and the training course",
+)
 table_iv
 table_iv.export("output/table_iv.tex")

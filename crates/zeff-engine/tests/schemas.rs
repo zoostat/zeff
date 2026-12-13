@@ -202,7 +202,11 @@ fn the_samples_check_the_same_cold_and_warm() {
             .read_to_string(Path::new("/s/scripts/main.zeff"))
             .expect("the sample's script");
         let cold = check(&fs, &project, &script);
-        let imports_a_file = script.contains("import(\"data/");
+        // The formatter may put the path on the line after the bracket.
+        let imports_a_file = script
+            .split_whitespace()
+            .collect::<String>()
+            .contains("import(\"data/");
         assert_eq!(
             fs.is_file(&Path::new("/s").join(CACHE_FILE)),
             imports_a_file,

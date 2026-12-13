@@ -75,7 +75,7 @@ expression: editor.told
   "params": {
     "textDocument": {
       "languageId": "zeff",
-      "text": "(32 lines, the last: print(scores.variables(), 1e-7, 1234567.891, NA))",
+      "text": "(34 lines, the last: print(scores.variables(), 1e-7, 1234567.891, NA))",
       "uri": "file:///s/first_engine/scripts/main.zeff",
       "version": 1
     }
@@ -96,7 +96,7 @@ expression: editor.told
   "params": {
     "textDocument": {
       "languageId": "zeff",
-      "text": "(45 lines, the last: dataset(wages).summary([wage, educ], by: union))",
+      "text": "(55 lines, the last: dataset(wages).summary([wage, educ], by: union))",
       "uri": "file:///s/data_cleaning/scripts/main.zeff",
       "version": 1
     }
@@ -117,7 +117,7 @@ expression: editor.told
   "params": {
     "textDocument": {
       "languageId": "zeff",
-      "text": "(66 lines, the last: m5.export(\"output/model5.tex\"))",
+      "text": "(73 lines, the last: m5.export(\"output/model5.tex\"))",
       "uri": "file:///s/regression/scripts/main.zeff",
       "version": 1
     }
@@ -138,7 +138,7 @@ expression: editor.told
   "params": {
     "textDocument": {
       "languageId": "zeff",
-      "text": "(44 lines, the last: print(\"mixture P(wage > 40):\", wage_mix.cdf(40, upper: true)))",
+      "text": "(47 lines, the last: print(\"mixture P(wage > 40):\", wage_mix.cdf(40, upper: true)))",
       "uri": "file:///s/simulation/scripts/main.zeff",
       "version": 1
     }
@@ -159,7 +159,7 @@ expression: editor.told
   "params": {
     "textDocument": {
       "languageId": "zeff",
-      "text": "(78 lines, the last: assert(abs(huber.mu - complete.median(lwage)) < 0.05, \"the Huber location lies near the median\"))",
+      "text": "(80 lines, the last: assert(abs(huber.mu - complete.median(lwage)) < 0.05, \"the Huber location lies near the median\"))",
       "uri": "file:///s/user_functions/scripts/main.zeff",
       "version": 1
     }
@@ -222,7 +222,7 @@ expression: editor.told
   "params": {
     "textDocument": {
       "languageId": "zeff",
-      "text": "(78 lines, the last: dd)",
+      "text": "(86 lines, the last: dd)",
       "uri": "file:///s/panel/scripts/main.zeff",
       "version": 1
     }
@@ -243,7 +243,7 @@ expression: editor.told
   "params": {
     "textDocument": {
       "languageId": "zeff",
-      "text": "(172 lines, the last: fit.coef_plot().export(\"output/fig15_coefficients.svg\"))",
+      "text": "(178 lines, the last: fit.coef_plot().export(\"output/fig15_coefficients.svg\"))",
       "uri": "file:///s/plots/scripts/main.zeff",
       "version": 1
     }
@@ -264,7 +264,7 @@ expression: editor.told
   "params": {
     "textDocument": {
       "languageId": "zeff",
-      "text": "(72 lines, the last: wages.correlation([lwage, educ, exper, hours], method: spearman))",
+      "text": "(74 lines, the last: wages.correlation([lwage, educ, exper, hours], method: spearman))",
       "uri": "file:///s/tests/scripts/main.zeff",
       "version": 1
     }
@@ -285,7 +285,7 @@ expression: editor.told
   "params": {
     "textDocument": {
       "languageId": "zeff",
-      "text": "(67 lines, the last: table_iv.export(\"output/table_iv.tex\"))",
+      "text": "(73 lines, the last: table_iv.export(\"output/table_iv.tex\"))",
       "uri": "file:///s/instruments/scripts/main.zeff",
       "version": 1
     }
@@ -306,7 +306,7 @@ expression: editor.told
   "params": {
     "textDocument": {
       "languageId": "zeff",
-      "text": "(78 lines, the last: table_union.export(\"output/table_union.tex\"))",
+      "text": "(84 lines, the last: table_union.export(\"output/table_union.tex\"))",
       "uri": "file:///s/binary/scripts/main.zeff",
       "version": 1
     }
@@ -327,7 +327,7 @@ expression: editor.told
   "params": {
     "textDocument": {
       "languageId": "zeff",
-      "text": "(61 lines, the last: survey.mcnemar_test(recommend_before, recommend_after))",
+      "text": "(63 lines, the last: survey.mcnemar_test(recommend_before, recommend_after))",
       "uri": "file:///s/causal_graph/scripts/main.zeff",
       "version": 1
     }
@@ -348,7 +348,7 @@ expression: editor.told
   "params": {
     "contentChanges": [
       {
-        "text": "(79 lines, the last: wages.mean(wagee))"
+        "text": "(81 lines, the last: wages.mean(wagee))"
       }
     ],
     "textDocument": {
@@ -371,11 +371,11 @@ expression: editor.told
         "range": {
           "end": {
             "character": 16,
-            "line": 78
+            "line": 80
           },
           "start": {
             "character": 11,
-            "line": 78
+            "line": 80
           }
         },
         "severity": 1,
@@ -392,7 +392,7 @@ expression: editor.told
   "params": {
     "contentChanges": [
       {
-        "text": "(80 lines, the last: let half = wages.summary([lwage, exper)"
+        "text": "(82 lines, the last: let half = wages.summary([lwage, exper)"
       }
     ],
     "textDocument": {
@@ -415,11 +415,11 @@ expression: editor.told
         "range": {
           "end": {
             "character": 16,
-            "line": 78
+            "line": 80
           },
           "start": {
             "character": 11,
-            "line": 78
+            "line": 80
           }
         },
         "severity": 1,
@@ -434,11 +434,11 @@ expression: editor.told
         "range": {
           "end": {
             "character": 25,
-            "line": 79
+            "line": 81
           },
           "start": {
             "character": 24,
-            "line": 79
+            "line": 81
           }
         },
         "severity": 1,
@@ -453,11 +453,11 @@ expression: editor.told
         "range": {
           "end": {
             "character": 26,
-            "line": 79
+            "line": 81
           },
           "start": {
             "character": 25,
-            "line": 79
+            "line": 81
           }
         },
         "severity": 1,
@@ -474,7 +474,7 @@ expression: editor.told
   "params": {
     "contentChanges": [
       {
-        "text": "(79 lines, the last: wages.reg(lwage ~ )"
+        "text": "(81 lines, the last: wages.reg(lwage ~ )"
       }
     ],
     "textDocument": {
@@ -497,11 +497,11 @@ expression: editor.told
         "range": {
           "end": {
             "character": 10,
-            "line": 78
+            "line": 80
           },
           "start": {
             "character": 9,
-            "line": 78
+            "line": 80
           }
         },
         "severity": 1,
@@ -519,7 +519,7 @@ expression: editor.told
   "params": {
     "position": {
       "character": 18,
-      "line": 78
+      "line": 80
     },
     "textDocument": {
       "uri": "file:///s/user_functions/scripts/main.zeff"
@@ -543,11 +543,11 @@ expression: editor.told
           "range": {
             "end": {
               "character": 18,
-              "line": 78
+              "line": 80
             },
             "start": {
               "character": 18,
-              "line": 78
+              "line": 80
             }
           }
         }
@@ -563,11 +563,11 @@ expression: editor.told
           "range": {
             "end": {
               "character": 18,
-              "line": 78
+              "line": 80
             },
             "start": {
               "character": 18,
-              "line": 78
+              "line": 80
             }
           }
         }
@@ -583,11 +583,11 @@ expression: editor.told
           "range": {
             "end": {
               "character": 18,
-              "line": 78
+              "line": 80
             },
             "start": {
               "character": 18,
-              "line": 78
+              "line": 80
             }
           }
         }
@@ -603,11 +603,11 @@ expression: editor.told
           "range": {
             "end": {
               "character": 18,
-              "line": 78
+              "line": 80
             },
             "start": {
               "character": 18,
-              "line": 78
+              "line": 80
             }
           }
         }
@@ -623,7 +623,7 @@ expression: editor.told
   "params": {
     "position": {
       "character": 18,
-      "line": 78
+      "line": 80
     },
     "textDocument": {
       "uri": "file:///s/user_functions/scripts/main.zeff"
@@ -709,7 +709,7 @@ expression: editor.told
   "params": {
     "contentChanges": [
       {
-        "text": "(79 lines, the last: wages.reg(lwage ~ educ, se: )"
+        "text": "(81 lines, the last: wages.reg(lwage ~ educ, se: )"
       }
     ],
     "textDocument": {
@@ -732,11 +732,11 @@ expression: editor.told
         "range": {
           "end": {
             "character": 10,
-            "line": 78
+            "line": 80
           },
           "start": {
             "character": 9,
-            "line": 78
+            "line": 80
           }
         },
         "severity": 1,
@@ -754,7 +754,7 @@ expression: editor.told
   "params": {
     "position": {
       "character": 28,
-      "line": 78
+      "line": 80
     },
     "textDocument": {
       "uri": "file:///s/user_functions/scripts/main.zeff"
@@ -778,11 +778,11 @@ expression: editor.told
           "range": {
             "end": {
               "character": 28,
-              "line": 78
+              "line": 80
             },
             "start": {
               "character": 28,
-              "line": 78
+              "line": 80
             }
           }
         }
@@ -798,11 +798,11 @@ expression: editor.told
           "range": {
             "end": {
               "character": 28,
-              "line": 78
+              "line": 80
             },
             "start": {
               "character": 28,
-              "line": 78
+              "line": 80
             }
           }
         }
@@ -818,11 +818,11 @@ expression: editor.told
           "range": {
             "end": {
               "character": 28,
-              "line": 78
+              "line": 80
             },
             "start": {
               "character": 28,
-              "line": 78
+              "line": 80
             }
           }
         }
@@ -838,11 +838,11 @@ expression: editor.told
           "range": {
             "end": {
               "character": 28,
-              "line": 78
+              "line": 80
             },
             "start": {
               "character": 28,
-              "line": 78
+              "line": 80
             }
           }
         }
@@ -856,7 +856,7 @@ expression: editor.told
   "params": {
     "contentChanges": [
       {
-        "text": "(79 lines, the last: wages.sha)"
+        "text": "(81 lines, the last: wages.sha)"
       }
     ],
     "textDocument": {
@@ -879,11 +879,11 @@ expression: editor.told
         "range": {
           "end": {
             "character": 9,
-            "line": 78
+            "line": 80
           },
           "start": {
             "character": 0,
-            "line": 78
+            "line": 80
           }
         },
         "severity": 1,
@@ -901,7 +901,7 @@ expression: editor.told
   "params": {
     "position": {
       "character": 9,
-      "line": 78
+      "line": 80
     },
     "textDocument": {
       "uri": "file:///s/user_functions/scripts/main.zeff"
@@ -925,11 +925,11 @@ expression: editor.told
           "range": {
             "end": {
               "character": 9,
-              "line": 78
+              "line": 80
             },
             "start": {
               "character": 6,
-              "line": 78
+              "line": 80
             }
           }
         }
@@ -945,11 +945,11 @@ expression: editor.told
           "range": {
             "end": {
               "character": 9,
-              "line": 78
+              "line": 80
             },
             "start": {
               "character": 6,
-              "line": 78
+              "line": 80
             }
           }
         }
@@ -963,7 +963,7 @@ expression: editor.told
   "params": {
     "contentChanges": [
       {
-        "text": "(79 lines, the last: wages.where(wage > 20).share_missing(hours))"
+        "text": "(81 lines, the last: wages.where(wage > 20).share_missing(hours))"
       }
     ],
     "textDocument": {
@@ -988,7 +988,7 @@ expression: editor.told
   "params": {
     "position": {
       "character": 2,
-      "line": 78
+      "line": 80
     },
     "textDocument": {
       "uri": "file:///s/user_functions/scripts/main.zeff"
@@ -1006,11 +1006,11 @@ expression: editor.told
     "range": {
       "end": {
         "character": 5,
-        "line": 78
+        "line": 80
       },
       "start": {
         "character": 0,
-        "line": 78
+        "line": 80
       }
     }
   }
@@ -1022,7 +1022,7 @@ expression: editor.told
   "params": {
     "position": {
       "character": 14,
-      "line": 78
+      "line": 80
     },
     "textDocument": {
       "uri": "file:///s/user_functions/scripts/main.zeff"
@@ -1040,11 +1040,11 @@ expression: editor.told
     "range": {
       "end": {
         "character": 16,
-        "line": 78
+        "line": 80
       },
       "start": {
         "character": 12,
-        "line": 78
+        "line": 80
       }
     }
   }
@@ -1056,7 +1056,7 @@ expression: editor.told
   "params": {
     "position": {
       "character": 28,
-      "line": 78
+      "line": 80
     },
     "textDocument": {
       "uri": "file:///s/user_functions/scripts/main.zeff"
@@ -1074,11 +1074,11 @@ expression: editor.told
     "range": {
       "end": {
         "character": 36,
-        "line": 78
+        "line": 80
       },
       "start": {
         "character": 23,
-        "line": 78
+        "line": 80
       }
     }
   }
@@ -1089,7 +1089,7 @@ expression: editor.told
   "params": {
     "contentChanges": [
       {
-        "text": "(79 lines, the last: wages.where( wage>20 ).share_missing( hours ))"
+        "text": "(81 lines, the last: wages.where( wage>20 ).share_missing( hours ))"
       }
     ],
     "textDocument": {
@@ -1119,11 +1119,11 @@ expression: editor.told
     "range": {
       "end": {
         "character": 3,
-        "line": 78
+        "line": 80
       },
       "start": {
         "character": 3,
-        "line": 78
+        "line": 80
       }
     },
     "textDocument": {
@@ -1140,11 +1140,11 @@ expression: editor.told
       "range": {
         "end": {
           "character": 0,
-          "line": 79
+          "line": 81
         },
         "start": {
           "character": 0,
-          "line": 78
+          "line": 80
         }
       }
     }
@@ -1173,11 +1173,11 @@ expression: editor.told
       "range": {
         "end": {
           "character": 0,
-          "line": 79
+          "line": 81
         },
         "start": {
           "character": 0,
-          "line": 78
+          "line": 80
         }
       }
     }
@@ -1189,7 +1189,7 @@ expression: editor.told
   "params": {
     "contentChanges": [
       {
-        "text": "(79 lines, the last: wages.where(wage > 20)"
+        "text": "(81 lines, the last: wages.where(wage > 20)"
       }
     ],
     "textDocument": {
@@ -1212,11 +1212,11 @@ expression: editor.told
         "range": {
           "end": {
             "character": 12,
-            "line": 78
+            "line": 80
           },
           "start": {
             "character": 11,
-            "line": 78
+            "line": 80
           }
         },
         "severity": 1,
@@ -1250,7 +1250,7 @@ expression: editor.told
   "jsonrpc": "2.0",
   "method": "window/logMessage",
   "params": {
-    "message": "file:///s/user_functions/scripts/main.zeff was not formatted: it does not parse (line 79: this `(` is never closed)",
+    "message": "file:///s/user_functions/scripts/main.zeff was not formatted: it does not parse (line 81: this `(` is never closed)",
     "type": 2
   }
 }
@@ -1311,11 +1311,11 @@ expression: editor.told
         "range": {
           "end": {
             "character": 12,
-            "line": 78
+            "line": 80
           },
           "start": {
             "character": 11,
-            "line": 78
+            "line": 80
           }
         },
         "severity": 1,
@@ -1364,11 +1364,11 @@ expression: editor.told
         "range": {
           "end": {
             "character": 12,
-            "line": 78
+            "line": 80
           },
           "start": {
             "character": 11,
-            "line": 78
+            "line": 80
           }
         },
         "severity": 1,
@@ -1385,7 +1385,7 @@ expression: editor.told
   "params": {
     "contentChanges": [
       {
-        "text": "(78 lines, the last: assert(abs(huber.mu - complete.median(lwage)) < 0.05, \"the Huber location lies near the median\"))"
+        "text": "(80 lines, the last: assert(abs(huber.mu - complete.median(lwage)) < 0.05, \"the Huber location lies near the median\"))"
       }
     ],
     "textDocument": {
@@ -1454,7 +1454,7 @@ expression: editor.told
       "startLine": 65
     },
     {
-      "endLine": 73,
+      "endLine": 75,
       "startLine": 69
     }
   ]

@@ -666,11 +666,11 @@ milestone/stderr b9c8b38efbf6aca6
 milestone/exit_code a8c7f832281a39c5
 # milestone/exit_code bits 0000000000000000
 sample/stdout 6c6461201501c1f1
-sample/stderr 2a0b42a40dea3602
+sample/stderr e11ae37ed4faad12
 sample/exit_code a8c7f832281a39c5
 # sample/exit_code bits 0000000000000000
 data_cleaning/stdout ebdc8af55694e70b
-data_cleaning/stderr d389bfb40f43bef9
+data_cleaning/stderr 45e7212ee36db6ca
 data_cleaning/exit_code a8c7f832281a39c5
 # data_cleaning/exit_code bits 0000000000000000
 simulation/stdout de27996085650ee9
@@ -689,12 +689,12 @@ user_functions/stderr e520ab3d7c59acaf
 user_functions/exit_code a8c7f832281a39c5
 # user_functions/exit_code bits 0000000000000000
 panel/stdout 8f9eeec8e717e2a4
-panel/stderr 7f60bf5a4dcd77d6
+panel/stderr e6c926115d6e758b
 panel/exit_code a8c7f832281a39c5
 # panel/exit_code bits 0000000000000000
 panel/output/industry_year.csv 4a627b56e0a02c82
 plots/stdout fa5e62a74da6c550
-plots/stderr 4687ce9f6e87cf41
+plots/stderr 2938742938bd87f3
 plots/exit_code a8c7f832281a39c5
 # plots/exit_code bits 0000000000000000
 plots/output/fig10_boxes.svg 0d6d397263d3fb1b
@@ -729,22 +729,22 @@ plots/output/fig7_trend.svg 00f4d10f2497a203
 plots/output/fig8_industries.svg 2c08e08236ded13e
 plots/output/fig9_shape.svg b9083e4ff92d5935
 tests/stdout 858afe60197e071c
-tests/stderr e210809f9bb7fb0d
+tests/stderr 4c8eeb4c30f2291c
 tests/exit_code a8c7f832281a39c5
 # tests/exit_code bits 0000000000000000
 instruments/stdout 1c6d6073c3c37373
-instruments/stderr 6459536a561f2944
+instruments/stderr 774b93291c77df21
 instruments/exit_code a8c7f832281a39c5
 # instruments/exit_code bits 0000000000000000
 instruments/output/table_iv.tex 63b49f63950010d9
-binary/stdout 1fb666534a3a8ee3
-binary/stderr 706e1f7218f17a54
+binary/stdout 72a0aa796e89c1f9
+binary/stderr 0ebbb3ee296121a6
 binary/exit_code a8c7f832281a39c5
 # binary/exit_code bits 0000000000000000
 binary/output/fig_roc.svg fab4a504bb4edde8
 binary/output/table_union.tex 68e2f183478ae2f3
 causal_graph/stdout c356d51310ea5667
-causal_graph/stderr c4ba35f2c38f49ba
+causal_graph/stderr 0755d503e1b368a6
 causal_graph/exit_code a8c7f832281a39c5
 # causal_graph/exit_code bits 0000000000000000
 causal_graph/output/fig_dag.svg 773cb457d39c63d5

@@ -524,9 +524,10 @@ fn every_figure_of_the_sample_agrees_with_r() {
         "survey.reliability([eng1..eng6], reverse: [eng4])",
         "survey.mcnemar_test(recommend_before, recommend_after)",
     ] {
-        // Compared with the lines of the sample joined, as the formatter may break a call.
+        // Compared with the lines of the sample joined, as the formatter may break a call,
+        // and without the comma it then writes after the last argument.
         let joined = SAMPLE.split_whitespace().collect::<Vec<_>>().join(" ");
-        let joined = joined.replace("( ", "(").replace(" )", ")");
+        let joined = joined.replace("( ", "(").replace(", )", ")");
         assert!(joined.contains(call), "the sample no longer calls `{call}`");
     }
     let mut script = format!(

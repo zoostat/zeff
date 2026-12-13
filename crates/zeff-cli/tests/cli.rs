@@ -2139,7 +2139,7 @@ fn deny_warnings_and_pragmas_through_the_program() {
 
 const UNTIDY: &str = "// Wages and schooling\nlet w=dataset(wages).where(year>=2010&&age>=18).add(lwage=log(wage),exper2=exper^2)   // the sample\n\n\n\nlet m=w.reg(lwage~educ+exper+exper2,fe:firm+year,cluster:firm,se:robust)\nlet means = w.aggregate(mean_lwage=mean(lwage),se=sd(lwage)/sqrt(n()),by:[industry,female])\n";
 
-const TIDY: &str = "// Wages and schooling\nlet w = dataset(wages).where(year >= 2010 && age >= 18).add(lwage = log(wage), exper2 = exper^2)  // the sample\n\n\nlet m = w.reg(lwage ~ educ + exper + exper2, fe: firm + year, cluster: firm, se: robust)\nlet means = w.aggregate(mean_lwage = mean(lwage),\n                        se = sd(lwage) / sqrt(n()),\n                        by: [industry, female])\n";
+const TIDY: &str = "// Wages and schooling\nlet w = dataset(wages).where(year >= 2010 && age >= 18).add(lwage = log(wage), exper2 = exper^2)  // the sample\n\n\nlet m = w.reg(lwage ~ educ + exper + exper2, fe: firm + year, cluster: firm, se: robust)\nlet means = w.aggregate(\n    mean_lwage = mean(lwage),\n    se = sd(lwage) / sqrt(n()),\n    by: [industry, female],\n)\n";
 
 /// A project with an untidy script, an untidy function, a script in a folder of `scripts/`
 /// written with carriage returns, and the script of `zeff new`, which is tidy.

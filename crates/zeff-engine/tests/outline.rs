@@ -531,9 +531,9 @@ fn the_formatter_keeps_the_sections() {
             "{heading}\n{formatted}"
         );
     }
-    // The one inside the call is still inside it, further in.
+    // The one inside the call is still inside it, one level in with the arguments.
     assert!(
-        formatted.contains("\n                // # Not a section\n"),
+        formatted.contains("\n    // # Not a section\n"),
         "{formatted}"
     );
     // The specification's sample script, as it is and formatted, has the same sections.
