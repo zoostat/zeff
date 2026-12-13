@@ -11,8 +11,13 @@ use zeff_launcher::trust::sums_of;
 pub struct Signer(minisign::KeyPair);
 
 impl Signer {
+    /// An Ed25519 key, the kind the launcher trusts (Engine Specification, section 2.1); since
+    /// minisign 0.11 the kind is named, its default being a post-quantum one.
     pub fn new() -> Signer {
-        Signer(minisign::KeyPair::generate_unencrypted_keypair().expect("a key pair"))
+        Signer(
+            minisign::KeyPair::generate_unencrypted_keypair(minisign::KeyAlgorithm::Ed25519)
+                .expect("a key pair"),
+        )
     }
 
     pub fn public(&self) -> String {
