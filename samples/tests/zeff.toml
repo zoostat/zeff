@@ -1,4 +1,4 @@
 [project]
 name = "tests"
-zeff = "0.10.0"
+zeff = "0.11.0-dev"
 edition = "preview"

@@ -9937,3 +9937,15 @@ fn f() -> Int {
 **What it costs.** The later releases grow by what moved: 0.12.0 by ten steps and 0.13.0 by four. The stored outputs touched by the wordings and by the plain zero on axes are renewed at 0.12.0 and not with those of 0.11.0.
 
 **Reason.** The owner's word; testing handbook, section 3 (what is mended at the next release); the register's plan of releases (#252, #357).
+
+## 13 December 2026: release 0.11.0, step 1, the release opened
+
+**The choice.** The version is `0.11.0-dev` in the workspace, the lock files of the workspace, the fuzz targets and the Typst trial, and the pins of the eleven sample projects; `CITATION.cff` keeps 0.10.0, the release it cites, until the release commit of 0.11.0, as at the opening of 0.10.0. The lock files were brought to the version with `cargo update --workspace --offline` in each of the three places, which touches only the workspace's own packages: 59 lines changed, each a version of a Zeff package.
+
+**The build folder.** `cargo clean --profile dev` removed 44,541 files (12.8 GB) before the version changed, so that no build of 0.10.0 is linked into a test of 0.11.0-dev and the routine's times start from a clean count.
+
+**The stored outputs.** Four print the version: the three messages of a project file without its keys, its table or a known edition, and the file `zeff new` writes, whose comment column follows the version's length before the test masks it. Each was written again and read; nothing else changed.
+
+**The validation record.** The report is named by its release, so the routine asked for `docs/validation/0.11.0.json` and `0.11.0.md`; `xtask validation` wrote them, the same as those of 0.10.0 but for the version (282 functions, none with a gap). The files of 0.10.0 are kept as the record of that release; `record.json` and `accuracy.txt` did not change.
+
+**Reason.** Release 0.11.0, step 1; the standing procedure for opening a release.

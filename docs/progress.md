@@ -68,4 +68,8 @@ Causal graphs and validation: sixteen functions in three new packages (`identify
 
 **The owner's "go" (13 December).** "go, as recommended and check if anything can be postponed as number of steps is still above 60". Every step was read for what binds it to this release, and fourteen were moved: ten to 0.12.0 (44, 46, 47, 56 to 62: `result`, completion after a dot, reducers of an expression, the layouts of long output, tables and figures out, the smaller gaps of #337, the wordings of #369 and #374) and four to 0.13.0 (48, 49, 51, 53: `y ~ .`, `digamma` and its kin, rank tests from counts, `glm`'s separation and sampling weights). Step 26 keeps its measurements and loses the examination of the kernels. 53 steps are left to build. The register, the change log and `docs/decisions.md` carry the moves and the test applied; the other answers are recorded at step 2. If the release is to be shorter still, the next to move are step 10, step 50 and steps 63 and 64.
 
-**Next.** Step 1, `[engine]` (model 2 · medium): the release opened at `0.11.0-dev`.
+## 13 December 2026, step 1: the release opened
+
+The debug build folder was cleaned first (44,541 files, 12.8 GB). The version is `0.11.0-dev` in the workspace, in the three lock files (only the versions of Zeff's own packages changed, no outside package), in the eleven sample projects' pins, and in the four stored outputs that print it; the comment of a new project's file moved with the length of the version, as it did at the opening of 0.10.0. The session ran this step on model 2 at medium effort, switched with the owner's approval. Green: the routine at the new version; CI on the four targets and the browser build.
+
+**Next.** Step 2, `[engine]` (model 1 · medium): the opening's decisions and amendments, recording the owner's answers of the planning.

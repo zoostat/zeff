@@ -1,4 +1,4 @@
 [project]
 name = "causal_graph"
-zeff = "0.10.0"
+zeff = "0.11.0-dev"
 edition = "preview"
