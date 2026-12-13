@@ -9917,3 +9917,23 @@ fn f() -> Int {
 **What it costs, said to the owner.** The reader test was skipped at 0.8.0 and moved at 0.9.0; this is its third move. Every release built before readers have seen the language adds to what a misreading found at 0.14.0 would change. Until `readODS` is on this machine, a disagreement between it and the `.ods` reader would be seen on GitHub and not here.
 
 **Reason.** The owner's word; #31, #151, #155, #230, #252 and #156 of the register; testing handbook, section 2.4.
+
+## 13 December 2026: the owner's "go" for 0.11.0, and fourteen steps moved to later releases
+
+**The owner's word.** "go, as recommended and check if anything can be postponed as number of steps is still above 60". The recommendations of the other questions are taken and are recorded at step 2; this entry is the check he asked for.
+
+**The test applied to each step.** A step stays if it is one of these: the row of section 14; something Zemp Lite 0.5 waits for; something that fixes a format, the run record, the cache or every stored output, which costs less done once; a departure from the specification, a fault or a misleading figure, which the testing handbook mends at the next release; a reserved word or a change of meaning, which costs less early. Anything else is an addition or a convenience with a way round today, and moves to the release whose subject it shares.
+
+**Moved to 0.12.0 (Data and lists), ten steps.** 44, `result(...)` (#268); 46, completion after a dot (#299); 47, reducers of an expression and values out of a matrix result (#291, #294); 56, the layouts of long and wide output (#334, items 4 to 7); 57, tables and figures out (#82, #335, #336); 58 and 59, the seven smaller gaps (#337); 60 to 62, the thirty-nine wordings (#369, #374).
+
+**Moved to 0.13.0 (Everyday models, diagnostics and time series), four steps.** 48, `y ~ .` (#292), which reads lineage to leave out columns derived from the outcome and which the new models of that release must take too; 49, `digamma`, `trigamma` and the hyperbolic functions (#283, #295), the first two being what the negative binomial and gamma families of `glm` need in their fitting; 51, rank tests from the counts (#318), whose refusal beyond ten million rows names the test to use until then; 53, `glm`'s separation and its likelihood under sampling weights (#328, #333), with `glm`'s families.
+
+**Trimmed.** Step 26 keeps the measurements of #339 and their targets. The examination of the join and grouping kernels, which the planning had added to it, is made only if the figures break a target (the handbook's rule for a slow result), and is then entered in the register.
+
+**Kept, though each was weighed.** Step 10 (the prose of the pages already written): #386, decided the day before, has the style apply to help pages from 0.11.0, and Zemp Lite 0.5 shows them. Step 50 (#317): a stated limit of accuracy on four distributions. Steps 52 and 54: figures that are rounding printed as figures, a warning that names the wrong item, and `running` crossing the units of a panel. Step 55: `print` at seven digits renews every stored output, once, with step 7. Steps 63 and 64: small, and #367 was placed here by the owner's own word. Steps 42, 43 and 45 are for the most part departures from the specification.
+
+**In the checklist.** Each moved step is ticked with a note and nothing built, as step 67 was, so that "Continue" never takes it. 53 steps are left to build: 29 at model 1 and 24 at model 2. Two functions are left beside the row's two (`suggest_kinds`, `with_outcome`); ten moved with their steps.
+
+**What it costs.** The later releases grow by what moved: 0.12.0 by ten steps and 0.13.0 by four. The stored outputs touched by the wordings and by the plain zero on axes are renewed at 0.12.0 and not with those of 0.11.0.
+
+**Reason.** The owner's word; testing handbook, section 3 (what is mended at the next release); the register's plan of releases (#252, #357).

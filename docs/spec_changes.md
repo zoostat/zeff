@@ -1819,3 +1819,9 @@ No normative text is changed now: the Zemp Specification's description of Help i
 Shown the questions of the opening of release 0.11.0, the owner answered the five that ask something of him alone with "Postpone to later releases if possible". The register records it with his words: a status paragraph, the four summary rows and a dated paragraph in each of the entries #31, #151 and #155 (#230 has its row alone). The licence (#151) and the GitHub organisation (#31) move from 0.11.0 to the opening of 0.15.0; the article's case study (#155) from 0.11.0 to the opening of 0.15.0; the reader test (#230) from 0.11.0 to 0.14.0. The fifth question, the installs of R packages, is no entry of the register.
 
 No normative text of the two volumes, the catalogue or the testing handbook is changed: item 4 of the handbook's section 2.4 stands as written (the freeze, #40), as at the first move of #230, and the notes of each release that does not run the test say so. The plan of releases is as it was.
+
+## 13 December 2026 — zeff_open_decisions.md, status, summary rows and entries of seventeen decisions moved from 0.11.0
+
+With his "go" for release 0.11.0 the owner asked: "check if anything can be postponed as number of steps is still above 60". Fourteen steps of the checklist were moved, and the register records it with his words: a status paragraph, the summary rows, and a dated paragraph in each entry that has one. To 0.12.0: #82, #268, #291, #294, #299, items 4 to 7 of #334, the open items of #335, #336, #337, #369 and #374. To 0.13.0: #283, #292, #295, the rank tests from the counts of #318, #328 and #333. In each the option is as recommended and only the release changes.
+
+No normative text of the two volumes, the catalogue or the testing handbook is changed. Section 14 and the release column of the catalogue are brought to the register's plan when 0.12.0 is opened.
