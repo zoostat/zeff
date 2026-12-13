@@ -44,7 +44,7 @@ serde_json = "=1.0.157"
 # An independent reader of the fonts, for the tests of `font` alone (decisions.md, step 21a).
 ttf-parser = "=0.25.1"
 # An independent reader of XML, for the tests of `svg` alone (decisions.md, step 21c).
-roxmltree = "=0.21.2"
+roxmltree = "=0.21.3"
 # An independent reader of PDF, for the tests of `pdf` alone (decisions.md, step 22b1).
 lopdf = { version = "=0.47.0", default-features = false }
 # An independent reader of PNG, for the tests of `png` alone (decisions.md, step 22b2).
