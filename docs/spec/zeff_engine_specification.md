@@ -131,7 +131,6 @@ survival = "^1.2"
 | `zeff app install \| list \| update \| remove` | Install and manage the desktop apps, Zemp Lite (`lite`) and Zemp Studio (`studio`), from the command line; `--from <file>` installs from the offline bundle (Zemp Specification, section 9) |
 | `zeff self update \| uninstall \| install \| path` | Update or remove the launcher; register an unpacked archive; print the PATH line (section 2.1) |
 | `zeff completions <shell>` | Completions for bash, zsh, fish and PowerShell: commands, flags, function names, diagnostic codes and engine versions |
-| `zeff dataset fetch <name> \| --all` | Pre-fetch datasets larger than a megabyte for a machine without network (section 8.5) |
 | `zeff add <package>` | Not before 2.0: add a third-party package to `zeff.toml` and record the version and hash resolved in `zeff.lock` (section 8.1, rule 9) |
 | `zeff update [package]` | Not before 2.0: move third-party packages to the newest versions their requirements allow, rewrite `zeff.lock` and show what changed |
 | `zeff remove <package>` | After 1.0: remove a package from `zeff.toml` and the lock; `zeff check` then reports every call that used it |
@@ -164,22 +163,21 @@ A system-wide install (`/opt/zeff`, `C:\Program Files\Zeff`) holds `bin/`, `engi
 | --- | --- | --- |
 | Installer script | `curl -fsSL https://zeff-lang.dev/install.sh \| sh`; `irm https://zeff-lang.dev/install.ps1 \| iex` | Prints every step before taking it (`--dry-run` takes none); installs the launcher and the newest engine into `~/.zeff`, verifies checksums and signatures, adds one line to the shell's start-up file or the user's PATH on Windows, shown first and removed by `zeff self uninstall`; never asks for administrator rights; `--system` with `ZEFF_HOME` for a shared install |
 | Homebrew | `brew install zeff-lang/tap/zeff` | macOS and Linux; launcher only, engines on demand; completions and man page installed |
-| winget, Scoop | `winget install Zeff.Zeff`; `scoop install zeff` | Windows, per user |
+| winget | `winget install Zeff.Zeff` | Windows, per user |
 | Archive | `zeff-<version>-<target>.tar.zst` or `.zip`, with `SHA256SUMS` and its signature | Launcher and engine together; unpack anywhere and run `zeff self install` |
 | Offline bundle | `zeff-offline-<version>-<target>` | Launcher, engine, help and datasets for machines without network; `zeff engine install --from <file>` |
 | Container image | `ghcr.io/zeff-lang/zeff:<version>` | A static binary on a minimal image, for continuous integration and clusters; `--frozen` by default |
-| GitHub Action | `uses: zeff-lang/setup-zeff@v1` | Reads the pin from `zeff.toml` and caches engines |
 | From source | `cargo install zeff --locked` | An unofficial build: `zeff version` and every run record say so, and `zeff selftest` says whether it is conformant |
 | Desktop apps | `zeff app install lite \| studio`, `zeff app list \| update \| remove` | The launcher installs Zemp Lite or Zemp Studio beside its engines, verified against the same built-in key; setup files for Zeff and the apps are deferred (Zemp Specification, section 17) |
 | Zemp desktop | Settings → Install command-line tool | Puts `~/.zeff/bin` on PATH; the app and the command share one engine store |
-| After 1.0, on request | PyPI wheel, conda-forge, Nix, Debian | Community packaging is safe because the launcher verifies every engine it installs |
+| After 1.0 | A GitHub Action that reads the pin from `zeff.toml` and caches engines; on request, PyPI wheel, conda-forge, Nix, Debian | Community packaging is safe because the launcher verifies every engine it installs |
 
 | Target | Minimum | Build |
 | --- | --- | --- |
 | Linux x86-64 and ARM64 | Any distribution of the last ten years (kernel 3.2) | Static (musl), no system libraries |
 | macOS x86-64 and Apple silicon | macOS 12 | Separate binaries |
 | Windows x86-64 and ARM64 | Windows 10 | The console is switched to UTF-8 for the run; `--ascii` for fonts without box drawing (section 3.8 of the Language Reference) |
-| WebAssembly | — | Zemp web only, not a command-line target |
+| WebAssembly | — | Zemp web only, not a command-line target. The engine's file for the browser holds the messages, each function's one line and usage, and the names; the full help pages and the sample datasets are files of the same build, each named with the engine's version and digest, fetched after the start and refused when the digest is not that of the engine |
 
 Results are bit-identical across these targets by the determinism contract (section 8.3, point 3). The x86-64 build targets the baseline instruction set (SSE2): the kernels use 128-bit SIMD with no run-time dispatch, so a wider build would gain little and run on fewer machines.
 
@@ -479,7 +477,7 @@ datasets()                                 // name · rows × columns · kind ·
 | Rule | Detail |
 | --- | --- |
 | Immutability | A dataset never changes within an engine version; a corrected one gets a new name (`wages_v2`), because a replication package depends on the old |
-| Size | Datasets under a megabyte, the ones examples and tests use, ship inside the engine; larger ones are fetched on first use from the registry, hash-checked and cached in `~/.zeff/datasets/` or the browser's private storage; `zeff vendor` copies the ones a project used into its replication package, and `zeff dataset fetch` pre-fetches them for a machine without network (section 2.1) |
+| Size | Datasets under a megabyte, the ones examples and tests use, ship inside the engine; larger ones are fetched on first use from the registry, hash-checked and cached in `~/.zeff/datasets/` or the browser's private storage; `zeff vendor` copies the ones a project used into its replication package, and the offline bundle carries them for a machine without network (section 2.1) |
 | Formats | Each dataset is stored as Parquet with labels and categories, and as CSV; `dataset(name)` reads the Parquet |
 | The 1.0 set | Synthetic: `wages`, `firms`, `staff`, `counties`, `loans`, `engagement`, `pupils`, `sims`; public: `sleep` (Student 1908) and others as their licences are verified; candidates from applied work enter with their cleaning scripts once their licences are confirmed |
 
@@ -792,7 +790,7 @@ Zeff ships a language server (`zeff lsp`, the Language Server Protocol), a forma
 | Hover | A function's help page (section 9.1), a binding's type and size, a variable's type and missing count |
 | Live diagnostics | The checks of section 11 of the Language Reference run as you type, with the same codes and suggestions, before anything runs; steps checked only at run time are marked |
 | Quick fixes (1.1) | One-click fixes for suggestions: misspelt names, `if` → `case`, a missing `relation:`, an instrumented variable missing from the formula, pasted lme4 terms to `re:` |
-| Formatting | `zeff fmt` on save; format selection |
+| Formatting | Each line indented as it is typed; the whole script or a selection formatted only when asked (`zeff fmt`); never on save |
 | Navigation (1.1) | Go to definition and find references for bindings and project functions; document outline of bindings, functions and model blocks |
 | Rename (1.1) | Rename a binding or project function across the project |
 | Syntax highlighting | A tree-sitter grammar: keywords, formulas, model-block operators and bare option words each styled distinctly |
@@ -898,7 +896,7 @@ The 284 functions of 1.0 arrive over eleven minor releases, 0.1.0 to 0.11.0; a t
 | 0.8.0 | Instrumental variables | 3: `ivreg`, `first_stage`, `ar_test` | Two-stage least squares with `instruments:`; Kleibergen–Paap, Cragg–Donald and effective F; the Anderson–Rubin test and confidence set, valid when instruments are weak; `zeff report-bug` with shrinking; `zeff explain` | IV studies |
 | 0.9.0 | Binary outcomes | 5: `glm` (logistic and probit regression, zeff_open_decisions.md, #112), `margins`, `curve`, `confusion`, `timer` | The likelihood trait and shared optimiser; IRLS and Newton fitting; separation checks; robust and clustered SEs from the variance layer; marginal effects with delta-method standard errors for `reg` and `glm`; patch releases begin, with the launcher and engine split, `zeff engine`, `zeff doctor` and signed engine downloads (section 2.1); the known-issues list and `zeff audit`, which patch releases need from their first day | Binary outcomes |
 | 0.10.0 | Causal graphs and validation | 16: `reliability`; `dag`, `adjustment_sets`, `implied_independencies`, `instruments`, `check`, `exclusion_check`, `g.plot`; `dist.weibull`, `dist.logistic`, `dist.hypergeometric`; `mcnemar_test`; `cite`; `residual_plot`, `influence_plot`, `calibration` (the last five by zeff_open_decisions.md, #135, #159 and #218) | `merge` gains `join: semi \| anti`; `dag { }` parser; cycle detection, d-separation and back-door adjustment sets; the engine's own layered layout for `g.plot()`, on one graph form under every diagram (#121, #190, #191); the package `publish`, with `report` moved into it (#141); the validation suite run in full for every function and published | Scale reliability; causal graphs; public validation results |
-| 0.11.0 | Help and formats | 2: `version`, `help` | Help built from `///`; the reader interface (section 6.1 of the Language Reference) and, through it, Excel, OpenDocument, Parquet, Arrow, Stata, JSON, fixed-width and compressed files in `import` and `save`, with opaque columns carried (section 4.3 of the Language Reference); versioned result and run-record schemas; the content-addressed result cache and the import cache, both Arrow IPC, deterministic Parquet writing and the Zeff Parquet profile (section 8.7); `zeff runs`, `zeff export replication`, `zeff verify` and `zeff dataset fetch`; `zeff app` for the desktop apps and the offline bundle (section 2.1), which Zemp's desktop beta installs through | Replication packages; a stable engine for Zemp's desktop beta |
+| 0.11.0 | Help and formats | 2: `version`, `help` | Help built from `///`; the reader interface (section 6.1 of the Language Reference) and, through it, Excel, OpenDocument, Parquet, Arrow, Stata, JSON, fixed-width and compressed files in `import`, and CSV, Parquet, Arrow, Stata and Excel in `save`, with opaque columns carried (section 4.3 of the Language Reference); versioned result and run-record schemas; the content-addressed result cache and the import cache, both Arrow IPC, deterministic Parquet writing and the Zeff Parquet profile (section 8.7); `zeff runs`, `zeff export replication` and `zeff verify` | Replication packages |
 | 0.12.0 | Bridges | None | An R package on CRAN and a Python wheel on PyPI, each running a script or a project and returning frames and results (zeff_open_decisions.md, #152 and #162); the browser playground with the article's examples and the page translating Zeff to R and Stata (#161); any change of name or layout that the bridges show to be needed, made before the names freeze | Zeff run from R and from Python |
 | 1.0.0 | Names frozen | None | Names frozen; edition 2027 declared; extension interfaces and the package manifest published; public benchmark suite; documentation; the installer script, signed archives, Homebrew, winget, Scoop, the container image, the GitHub Action, `zeff self update` and reproducible official builds (section 2.1) | Public release of the language, installable from a package manager |
 

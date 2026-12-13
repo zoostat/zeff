@@ -227,17 +227,21 @@ DOC         = "///" to the end of the line, directly above the fn it describes (
 
 ### 3.5 Style
 
-One style, enforced by `zeff fmt`, which has no settings; Zemp runs it on save and on all code it writes.
+One style, enforced by `zeff fmt`, which has no settings. Zemp indents each line as it is typed and writes its own code in the style; it formats a whole script or a selection only when asked, never on save.
 
 | Rule | Zeff style | Example |
 | --- | --- | --- |
 | Names | snake_case for bindings, variables and functions; PascalCase for types; built-in constants in capitals | `avg_sales`, `RegFit`, `PI` |
 | Indentation | 4 spaces, never tabs | |
 | Line length | At most 100 characters | |
-| Chains | A chain that does not fit on one line puts one `.method()` per line, the dot starting the line | see above |
-| Arguments | `name: value`, a space after the colon and none before; long calls break after a comma | `se: robust` |
+| Line breaks | The formatter decides where a statement breaks, so the same code has one layout however it was typed. Three signals keep a layout open: a break right after an opening bracket keeps the members one to a line; a line begun with `.` keeps the chain one step to a line; a comment inside a construct keeps it open | |
+| Chains | One `.method()` per line, the dot starting the line, four spaces in, when the chain does not fit on one line, when it has three methods or more, or when the author began a line with a dot; one or two methods that fit stay on the line | see above |
+| Arguments | `name: value`, a space after the colon and none before. A call too long for its line has its arguments on the following lines, one to a line, four spaces in, a comma after the last and the closing bracket on its own line; nothing is lined up under a bracket. Inside a chain the arguments stand one level deeper than the call's dot and the bracket closes under the dot | `se: robust` |
+| Lists | A list of plain names, numbers or strings too long for its line is filled, as many to a line as fit, four spaces in | |
+| Formulas | A formula too long for its line breaks after an operator, the rest one level deeper than its first line | |
 | Spacing | Spaces around binary operators, `~`, `=~`, `~~` and `=>`; none around `^`, `:` and `..`, and none just inside brackets | `y ~ x + exper^2` |
 | Model blocks | One formula per line, operators aligned | section 7 |
+| Alignment | Columns are lined up only in the arrows of `case` arms, the operators of a model block and comments at the end of a line | |
 | Comments | Explain why, not what | `// cluster at firm: treatment assigned by firm` |
 
 Before and after `zeff fmt`:
@@ -853,7 +857,7 @@ Every reader is pure Rust or permissively licensed (for example `calamine` for s
 
 **Readers.** `import` dispatches to readers behind one interface in the engine: `sniff` recognises a file from its extension and first bytes; `schema` gives column names, types and metadata (section 4.3) without reading the data, which is what `zeff check` caches in `.zeff/schemas/`; `read` reads with the column projection of `columns:` and, where the format allows, a row filter pushed down; `options` declares the reader's options as a typed signature, from which its help page and Zemp's import pane are generated. Every format in the table is one reader, and a format not in it is one reader away. From 2.0.0 (zeff_open_decisions.md, #123) a third-party package may ship a reader as a component: it receives the file's bytes and returns Arrow with metadata, and never opens a file itself, so the sandbox of section 8.3 of the Engine and Project Specification, point 6 holds. A reader that would need a C library (GDAL for ArcGIS geodatabases, for example) is not written; such a format is converted in its own tool to GeoParquet, or reached through `external()`.
 
-**Saving.** `save(path)` mirrors `import`: CSV and TSV; Parquet and Arrow, lossless, the formats R, Python and Stata all read; Stata `.dta` version 118 with labels; Excel `.xlsx`; JSON records; SPSS `.sav` from 1.1. R users are served through Parquet (`arrow::read_parquet`) rather than `.rds`, whose format is R's internal serialisation. Parquet is written with fixed settings (zstd, row groups of 1,048,576 rows, statistics and a page index), so a file is byte-identical on every machine, and a panel is written sorted by unit and time so that a later `where` on unit or time skips whole row groups; the labels, categories and panel declaration travel under the Zeff Parquet profile (section 8.7 of the Engine and Project Specification). There is no file format of Zeff's own.
+**Saving.** `save(path)` mirrors `import`: CSV and TSV; Parquet and Arrow, lossless, the formats R, Python and Stata all read; Stata `.dta` version 118 with labels; Excel `.xlsx`; SPSS `.sav` from 1.1. OpenDocument, JSON and fixed-width files are read by `import` and not written. R users are served through Parquet (`arrow::read_parquet`) rather than `.rds`, whose format is R's internal serialisation. Parquet is written with fixed settings (zstd, row groups of 1,048,576 rows, statistics and a page index), so a file is byte-identical on every machine, and a panel is written sorted by unit and time so that a later `where` on unit or time skips whole row groups; the labels, categories and panel declaration travel under the Zeff Parquet profile (section 8.7 of the Engine and Project Specification). There is no file format of Zeff's own.
 
 ---
 

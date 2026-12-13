@@ -9949,3 +9949,19 @@ fn f() -> Int {
 **The validation record.** The report is named by its release, so the routine asked for `docs/validation/0.11.0.json` and `0.11.0.md`; `xtask validation` wrote them, the same as those of 0.10.0 but for the version (282 functions, none with a gap). The files of 0.10.0 are kept as the record of that release; `record.json` and `accuracy.txt` did not change.
 
 **Reason.** Release 0.11.0, step 1; the standing procedure for opening a release.
+
+## 13 December 2026: release 0.11.0, step 2, the opening's decisions and amendments
+
+**The answers.** The owner's "go, as recommended" takes each recommendation of the nine questions he had not answered: the standing instruction carries over; the four verdicts as worded; writes into `output/` and declared folders alone, and an earlier run's output read with a warning; `sample_flow`'s table at 0.13.0 (#389, new); `peek` not reserved; the rulings on prints and definitions as their entries recommend; a help page as data (#388, new). The register carries each: a status paragraph, a clause in thirty-two summary rows, a paragraph in five entries.
+
+**The amendments, and the choices made in applying them.**
+
+1. *Section 14, row 0.11.0.* `zeff app`, the offline bundle and `zeff dataset fetch` leave it; `save`'s five formats are named. No row of 0.14.0 is written for what #366 moved: section 14 is brought to the register's plan when 0.12.0 is opened, and the rows of the commands in section 2.1 stay, since the commands are still planned.
+2. *Section 2.1.* The GitHub Action is not deleted but moved to the row of what comes after 1.0, since #370 moves it and does not drop it. Scoop and `zeff dataset fetch` are dropped. Section 8.5's sentence that named `zeff dataset fetch` is corrected with them, so that no text names a command that will not exist.
+3. *Section 3.5 of the Language Reference.* The ten rules of #376 are written as rows of the existing table, not as a second list: line breaks with the three signals, chains, arguments, lists, formulas, alignment. Rule 1 was already there, and rule 10 (indenting as one types) is Zemp's and is said in the opening sentence. The example below the table is unchanged: a chain of two methods that does not fit goes one to a line under the new rules as under the old.
+4. *Section 2.1, the browser build (#384).* Said in the row WebAssembly of the targets, the one place of the section that describes the browser's build.
+5. *The specification is ahead of the engine until steps 4, 5 and 13*, as each decision asks: the formatter and the browser's files follow at those steps.
+
+**Not amended here.** Row 1.0.0 of section 14, the releases of the SPSS, SAS, R and HTML readers in section 6.1, and section 15 of the Zemp Specification wait for the openings that #366, #370 and #384 name.
+
+**Reason.** Release 0.11.0, step 2; #366, #370, #376, #384; the freeze (#40), under which each change applies a decision and is logged.

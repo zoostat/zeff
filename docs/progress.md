@@ -72,4 +72,8 @@ Causal graphs and validation: sixteen functions in three new packages (`identify
 
 The debug build folder was cleaned first (44,541 files, 12.8 GB). The version is `0.11.0-dev` in the workspace, in the three lock files (only the versions of Zeff's own packages changed, no outside package), in the eleven sample projects' pins, and in the four stored outputs that print it; the comment of a new project's file moved with the length of the version, as it did at the opening of 0.10.0. The session ran this step on model 2 at medium effort, switched with the owner's approval. Green: the routine at the new version; CI on the four targets and the browser build.
 
-**Next.** Step 2, `[engine]` (model 1 · medium): the opening's decisions and amendments, recording the owner's answers of the planning.
+## 13 December 2026, step 2: the opening's decisions and amendments
+
+The owner's "go, as recommended" is recorded in the register (a status paragraph, thirty-two summary rows, five entries) with two new entries: #388, a help page given as data, and #389, `sample_flow`'s printed table at 0.13.0. The amendments placed at this opening are made and logged: section 14's row and sections 2.1, 8.5 and 12 of the Engine Specification, sections 3.5 and 6.1 of the Language Reference, and the handbook's line on `zeff app install` (#366, #370, #376, #384). The specification is ahead of the engine on the formatter and the browser's files until steps 4, 5 and 13. Green: the routine.
+
+**Next.** Step 3, `[engine]` (model 2 · high): the outside packages upgraded, one at a time.
