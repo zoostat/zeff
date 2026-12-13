@@ -1813,3 +1813,9 @@ No normative text is changed now: the examples of printed headings in the Langua
 At the owner's word ("Revisit the Help place and revamp the place design…", then "A with C's column" and "Yes, record it"), a new entry, #387: Zemp Lite's Help place redesigned at Zemp Lite 0.5. A page is one readable column with "On this page" at the right; the front of Help is a search field and plain lists; search opens as results with kinds and a preview. Beside the script, F1 opens a column that follows the cursor, shows an error on the cursor's line first, marks the options of the reader's own call and opens the whole page, which keeps the line it came from. It settles the Home and search left open by #223; the order of a page's parts stays open there. The button that writes a fix rests on #377.
 
 No normative text is changed now: the Zemp Specification's description of Help is amended when Zemp Lite 0.5 is planned.
+
+## 13 December 2026 — zeff_open_decisions.md, status, summary rows and entries #31, #151, #155 and #230
+
+Shown the questions of the opening of release 0.11.0, the owner answered the five that ask something of him alone with "Postpone to later releases if possible". The register records it with his words: a status paragraph, the four summary rows and a dated paragraph in each of the entries #31, #151 and #155 (#230 has its row alone). The licence (#151) and the GitHub organisation (#31) move from 0.11.0 to the opening of 0.15.0; the article's case study (#155) from 0.11.0 to the opening of 0.15.0; the reader test (#230) from 0.11.0 to 0.14.0. The fifth question, the installs of R packages, is no entry of the register.
+
+No normative text of the two volumes, the catalogue or the testing handbook is changed: item 4 of the handbook's section 2.4 stands as written (the freeze, #40), as at the first move of #230, and the notes of each release that does not run the test say so. The plan of releases is as it was.

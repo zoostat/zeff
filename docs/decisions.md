@@ -9899,3 +9899,21 @@ fn f() -> Int {
 **Checked on this machine for the questions.** R 4.6.0 gives `round(1.45, 1)` as 1.4, `round(0.15, 1)` as 0.1 and `round(2.675, 2)` as 2.67: R, like Zeff, decides a tie on the stored value. The owner's library holds `arrow` 24.0.0, `haven` 2.5.5, `readxl` 1.5.0, `writexl` 1.5.4, `openxlsx` 4.2.8.1, `jsonlite` 2.0.0 and `data.table` 1.18.4; `readODS` is not installed, and Python here has no `pyarrow`, which the test job installs.
 
 **Reason.** The standing procedure for starting a release; Engine and Project Specification, section 14; the owner's rule of 10 December 2026 on the model and effort of each step.
+
+## 13 December 2026: five of the opening's questions of 0.11.0 postponed by the owner
+
+**The owner's word.** Shown the plan of release 0.11.0 and its fourteen questions, he answered the five that ask something of him alone (the licence, the GitHub organisation, the article's case study, the readers of the reader test, the installs of R packages) with "Postpone to later releases if possible". He has not yet said "go", and no code is written.
+
+**What was looked at.** For each of the five, the first thing that needs it and what a later answer would break; the release chosen is the latest that takes it without harm.
+
+**The choices.**
+
+1. *The licence (#151): the opening of 0.15.0.* The first thing that needs it settled is the R package of that release, whose description states a licence when it is sent to CRAN (#152, #162, #252); the article follows at 1.0.0 at the earliest (#156). The licence stays Apache 2.0, and an outside contribution offered before then brings the question to the owner before it is merged, as #151 already says.
+2. *The GitHub organisation (#31): the opening of 0.15.0.* No address an installed launcher trusts names an organisation (the ruling of 20 November 2026), GitHub forwards the old address of a repository that has moved, and nothing published outside GitHub names the organisation before the R package of 0.15.0 and the website of 1.0.0. Both repositories stay under `zoostat`.
+3. *The article's case study (#155): the opening of 0.15.0.* Nothing the engine builds waits for it; 0.11.0 proves `zeff verify` and the packages on the sample project of step 65. Named by then, the replication is built in the last release in which its findings can still change a name.
+4. *The reader test (#230): 0.14.0.* One sheet then covers every model 1.0 will carry, and 0.15.0 is left to mend what the readers misread; it goes no later. In `docs/releases/0.11.0.md` step 67 is ticked with a note and nothing built, in the form step 45 of 0.9.0 took on 26 November 2026, so that "Continue" never takes it; 67 steps are left to build; step 68 accounts for item 4 of the handbook's section 2.4 by #230. The handbook is not changed (the freeze, #40).
+5. *The installs: waited for at no release.* `readODS`, the R reader of OpenDocument sheets, is not in the owner's library. At step 21 the `.ods` reference is the sheet's own XML read with `xml2` 1.5.2, which is in the library, beside the same table read from `.xlsx` by `readxl`; `readODS` joins the installing script, and the reference script checks itself against it wherever it is installed, stopping if the two readings differ and writing the same file either way. GitHub's Linux job runs the installing script on every push, so that second reading is made there from step 21 on, and on this machine once the owner runs the script. `dagitty`, `pROC`, `psych` 2.6.9 and `emmeans` 2.0.4 stay owed as carried from 0.10.0.
+
+**What it costs, said to the owner.** The reader test was skipped at 0.8.0 and moved at 0.9.0; this is its third move. Every release built before readers have seen the language adds to what a misreading found at 0.14.0 would change. Until `readODS` is on this machine, a disagreement between it and the `.ods` reader would be seen on GitHub and not here.
+
+**Reason.** The owner's word; #31, #151, #155, #230, #252 and #156 of the register; testing handbook, section 2.4.
