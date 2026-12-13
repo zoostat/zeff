@@ -25,7 +25,7 @@ zeff-diagnostics.workspace = true
 zeff-ir.workspace = true
 zeff-syntax.workspace = true
 zeff-registry.workspace = true
-chrono = { version = "=0.4.45", default-features = false, features = ["clock"] }
+chrono = { version = "=0.4.46", default-features = false, features = ["clock"] }
 ctrlc = "=3.5.2"
 
 [dev-dependencies]
