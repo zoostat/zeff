@@ -46,6 +46,6 @@ ttf-parser = "=0.25.1"
 # An independent reader of XML, for the tests of `svg` alone (decisions.md, step 21c).
 roxmltree = "=0.21.3"
 # An independent reader of PDF, for the tests of `pdf` alone (decisions.md, step 22b1).
-lopdf = { version = "=0.47.0", default-features = false }
+lopdf = { version = "=0.48.0", default-features = false }
 # An independent reader of PNG, for the tests of `png` alone (decisions.md, step 22b2).
 png = "=0.18.1"

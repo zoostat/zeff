@@ -152,7 +152,7 @@ fn under<'a>(document: &'a Document, dictionary: &'a Dictionary, key: &[u8]) -> 
 fn number(object: &Object) -> f64 {
     match object {
         Object::Integer(n) => *n as f64,
-        Object::Real(x) => f64::from(*x),
+        Object::Real(x) => *x,
         other => panic!("{other:?} is not a number"),
     }
 }
