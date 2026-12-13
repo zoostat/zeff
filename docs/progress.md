@@ -76,4 +76,8 @@ The debug build folder was cleaned first (44,541 files, 12.8 GB). The version is
 
 The owner's "go, as recommended" is recorded in the register (a status paragraph, thirty-two summary rows, five entries) with two new entries: #388, a help page given as data, and #389, `sample_flow`'s printed table at 0.13.0. The amendments placed at this opening are made and logged: section 14's row and sections 2.1, 8.5 and 12 of the Engine Specification, sections 3.5 and 6.1 of the Language Reference, and the handbook's line on `zeff app install` (#366, #370, #376, #384). The specification is ahead of the engine on the formatter and the browser's files until steps 4, 5 and 13. Green: the routine.
 
-**Next.** Step 3, `[engine]` (model 2 · high): the outside packages upgraded, one at a time.
+## 13 December 2026, step 3: the outside packages upgraded
+
+Seventeen of the 38 pinned outside packages had newer versions (the five Arrow packages counted as one). Fifteen were upgraded, each in its own commit with the whole routine and GitHub's four-target check; no stored output, digest or figure moved, and every licence is as it was. Two of them needed a line of their tests changed (`lopdf`, `minisign`). `rustls` and `ureq` are held back: the newer `rustls` deprecates the `ring` provider the launcher is built with, and the other provider is C code; the choice waits for `rustls` 0.24. Green: the routine on every upgrade; the browser build's worker and browser tests on `wasm-bindgen` 0.2.130.
+
+**Next.** Step 4, `[engine]` (model 1 · high): the formatter's ten rules (#376).
