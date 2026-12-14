@@ -93,7 +93,7 @@ no layer draws `color`
       1   area   d          7   alpha 0.6, 2 areas
 ---
 warning[W0204]: division by zero gave Inf (line 1)
-  = help: test the divisor first, as in `b != 0 && a / b > 1`; on a frame, `where(b != 0)`
+  = help: test the divisor first, as in `b != 0 && a / b > 1`, or on a frame with `where(b != 0)`
 note: 1 row with NA in v dropped (line 2)
 note: 1 row with an infinite value in v dropped (line 2)
 note: 1 break in an area where v is NA or infinite (line 2)

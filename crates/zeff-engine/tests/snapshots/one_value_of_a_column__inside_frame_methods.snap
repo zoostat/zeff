@@ -30,4 +30,4 @@ frame: 2 rows × 2 variables
   2   b        2022
 1
 ---
-note: 1 row dropped where `price > first(price)` was NA; `d.where(is_missing(price))` lists them (line 6)
+note: 1 row dropped where `price > first(price)` was NA. `d.where(is_missing(price))` lists them (line 6)

@@ -36,7 +36,7 @@ error[Z0217]: columns of 3 and 2 rows cannot be combined
 3 | w["id"] + d["x"]
   | ^^^^^^^^^^^^^^^^ two lengths
   |
-  = help: combine columns of one frame, or of frames with the same rows; `merge` joins frames
+  = help: combine columns of one frame, or of frames with the same rows. `merge` joins frames
 
 ## int_overflow_in_a_row (exit 1)
 error[Z0211]: Int overflow in row 2: 9223372036854775807 + 1 does not fit in 64 bits
@@ -45,7 +45,7 @@ error[Z0211]: Int overflow in row 2: 9223372036854775807 + 1 does not fit in 64 
 2 | d["x"] + 1
   | ^^^^^^^^^^ the operation
   |
-  = help: Ints are 64-bit; a Float column (`1.0 * x`) holds larger magnitudes with 53 bits of precision
+  = help: Ints are 64-bit. A Float column (`1.0 * x`) holds larger magnitudes with 53 bits of precision
 
 ## text_column_in_arithmetic (exit 1)
 error[Z0215]: `+` does not apply to text
@@ -54,7 +54,7 @@ error[Z0215]: `+` does not apply to text
 2 | w["name"] + 1
   | ^^^^^^^^^^^^^ the operation, row by row
   |
-  = help: `join` puts texts together and `format` builds text from values; a number in text converts with `to(x, Float)`
+  = help: `join` puts texts together and `format` builds text from values. A number in text converts with `to(x, Float)`
 
 ## bool_column_in_arithmetic (exit 1)
 error[Z0221]: `*` needs numbers, but one side is a Bool
@@ -63,7 +63,7 @@ error[Z0221]: `*` needs numbers, but one side is a Bool
 2 | w["flag"] * 2
   | ^^^^^^^^^^^^^ the operation, row by row
   |
-  = help: Bool is not a number; `to(x, Int)` turns true and false into 1 and 0
+  = help: Bool is not a number. `to(x, Int)` turns true and false into 1 and 0
 
 ## comparing_column_types (exit 1)
 error[Z0221]: `==` compares values of one type, but these are text and a number
@@ -72,7 +72,7 @@ error[Z0221]: `==` compares values of one type, but these are text and a number
 2 | w["name"] == 1
   | ^^^^^^^^^^^^^^ the operation, row by row
   |
-  = help: Int and Float compare as numbers; text compares with text and Bool with Bool
+  = help: Int and Float compare as numbers. Text compares with text and Bool with Bool
 
 ## logic_on_a_number_column (exit 1)
 error[Z0221]: `&&` needs two Bools, but one side is a number
@@ -109,4 +109,4 @@ error[Z0217]: `frame` needs lists of one length: `a` has 2 values and `b` has 3
   |           ------ 2 here
   |                       ^^^^^^^ 3 here
   |
-  = help: give every column the same number of values; write `NA` for a value that is missing
+  = help: give every column the same number of values. Write `NA` for a value that is missing

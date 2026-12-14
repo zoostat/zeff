@@ -261,7 +261,7 @@ fn row_by_row_under_where_and_by() {
     assert_eq!((code, stdout.as_str()), (0, "1\n"), "{stderr}");
     assert_eq!(
         stderr,
-        "note: 1 row dropped where `n_chars(job) > 0` was NA; `where(is_missing(job))` lists them (line 1)\n"
+        "note: 1 row dropped where `n_chars(job) > 0` was NA. `where(is_missing(job))` lists them (line 1)\n"
     );
     record("edge cases").edge(
         "a condition of `where` on the length of a missing text",

@@ -43,7 +43,7 @@ fn code_of(ctx: &CallContext<'_>, args: &Args, name: &str) -> Result<Option<Stri
         )
         .in_file(ctx.script)
         .primary(ctx.span_of(1), label)
-        .help("a warning's code is `W` and four digits, as in `code: W0205`; `zeff help W0205` explains a code"),
+        .help("a warning's code is `W` and four digits, as in `code: W0205`. `zeff help W0205` explains a code"),
     ))
 }
 
@@ -111,7 +111,7 @@ fn error(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(1), "not an error's code")
-            .help("an error's code is `Z` and four digits, as in `code: Z0401`; `zeff help Z0401` explains a code"),
+            .help("an error's code is `Z` and four digits, as in `code: Z0401`. `zeff help Z0401` explains a code"),
         ));
     }
     let label = match args.get(2) {
@@ -197,7 +197,7 @@ fn seed(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             .in_file(ctx.script)
             .primary(ctx.callee_span, "too late to set the seed")
             .help(format!(
-                "put `seed({n})` at the top of the script, before the first draw; the draws so far used the seed {chosen}"
+                "put `seed({n})` at the top of the script, before the first draw. The draws so far used the seed {chosen}"
             )),
         ));
     }
@@ -206,7 +206,7 @@ fn seed(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             Diagnostic::error("Z0111", "`seed` is set once per script, and it is set already")
                 .in_file(ctx.script)
                 .primary(ctx.callee_span, "a second seed")
-                .help("one seed makes the whole run repeatable; a `seed:` given to one `draw` has a stream of its own"),
+                .help("one seed makes the whole run repeatable. A `seed:` given to one `draw` has a stream of its own"),
         ));
     }
     ctx.random.seed = Some(n);
@@ -372,7 +372,7 @@ pub fn functions() -> Vec<Function> {
                     DiagnosticDecl::new("Z0111", "a second seed, or one after a draw"),
                     DiagnosticDecl::new(
                         "Z0206",
-                        "the result of seed is bound or passed; it has none",
+                        "the result of seed is bound or passed. It has none",
                     ),
                 ],
                 help: include_str!("../help/seed.md"),
@@ -401,7 +401,7 @@ pub fn functions() -> Vec<Function> {
                     ),
                     DiagnosticDecl::new(
                         "Z0206",
-                        "the result of warn is bound or passed; it has none",
+                        "the result of warn is bound or passed. It has none",
                     ),
                 ],
                 help: include_str!("../help/warn.md"),
@@ -430,7 +430,7 @@ pub fn functions() -> Vec<Function> {
                     ),
                     DiagnosticDecl::new(
                         "Z0206",
-                        "the result of note is bound or passed; it has none",
+                        "the result of note is bound or passed. It has none",
                     ),
                 ],
                 help: include_str!("../help/note.md"),

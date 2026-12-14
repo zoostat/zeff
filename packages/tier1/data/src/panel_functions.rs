@@ -151,7 +151,7 @@ fn periods(ctx: &CallContext<'_>, name: &str, args: &Args) -> Result<i64, Fail> 
             .in_file(ctx.script)
             .primary(ctx.span_of(1), "not a count of periods")
             .help(format!(
-                "`{name}(x)` looks one period {}; `{name}(x, n: 2)` two",
+                "`{name}(x)` looks one period {}, and `{name}(x, n: 2)` two",
                 if name == "lead" { "ahead" } else { "back" }
             )),
         )),
@@ -255,7 +255,7 @@ pub fn fill_missing(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, 
             Diagnostic::error("Z0410", "`fill_missing` takes a value or `method:`, not both")
                 .in_file(ctx.script)
                 .primary(ctx.span_of(2), "given beside a value")
-                .help("`fill_missing(x, 0)` puts 0 where `x` is NA; `fill_missing(x, method: forward)` carries the last value down"),
+                .help("`fill_missing(x, 0)` puts 0 where `x` is NA. `fill_missing(x, method: forward)` carries the last value down"),
         ));
     }
     if !value_given && !method_given {
@@ -304,7 +304,7 @@ pub fn fill_missing(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, 
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(0), "one value, with no row before or after it")
-            .help("write it inside `add` or `update`, as in `d.add(filled = fill_missing(x, method: forward))`; `fill_missing(x, 0)` fills one value"),
+            .help("write it inside `add` or `update`, as in `d.add(filled = fill_missing(x, method: forward))`. `fill_missing(x, 0)` fills one value"),
         ));
     }
     let Some(frame) = ctx.frame.clone() else {

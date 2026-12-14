@@ -20,7 +20,7 @@
 /// missing values: The two cut points are taken over the values present, with a warning for the rows skipped, and a row that is `NA` stays `NA`.
 /// common mistake: Writing the share as a percentage. `at:` is the share of the values at each end, so one per cent is 0.01, and five per cent is `winsorize(wage, at: 0.05)`.
 /// mistake call: dataset(wages).add(w = winsorize(wage, at: 5))
-/// mistake prints: error[Z0401]: `at:` of `winsorize` is a share between 0 and 0.5; above 0.5 the cut points would cross
+/// mistake prints: error[Z0401]: `at:` of `winsorize` is a share between 0 and 0.5. Above 0.5 the cut points would cross
 /// coming from: d.add(w = winsorize(wage, at: 0.01)) | pmin(pmax(d$wage, quantile(d$wage, 0.01, na.rm = TRUE)), quantile(d$wage, 0.99, na.rm = TRUE)) | winsor2 wage, cuts(1 99)
 /// coming from: Stata's `winsor2`, a command from outside Stata's own, takes the two cut points as percentiles, 1 and 99, and makes a new variable `wage_w`; here `at:` is a share and the result is named in `add`.
 /// related: To pull values into bounds that you give, use `clamp`.
@@ -72,7 +72,7 @@
 fn winsorize(x: Column<Float>, at: Float = 0.01) -> Column<Float> {
     if at < 0 || at > 0.5 {
         error(
-            "`at:` of `winsorize` is a share between 0 and 0.5; above 0.5 the cut points would cross",
+            "`at:` of `winsorize` is a share between 0 and 0.5. Above 0.5 the cut points would cross",
             code: Z0401,
             argument: "at",
         )

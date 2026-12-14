@@ -58,7 +58,7 @@ fn overflow(ctx: &CallContext<'_>, at: usize, operation: &str) -> Fail {
         )
         .in_file(ctx.script)
         .primary(ctx.span_of(at), "the operation")
-        .help("Ints are 64-bit; a Float (`1.0 * x`) holds larger magnitudes with 53 bits of precision"),
+        .help("Ints are 64-bit. A Float (`1.0 * x`) holds larger magnitudes with 53 bits of precision"),
     )
 }
 
@@ -96,7 +96,7 @@ fn sqrt(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         gave_na(
             ctx,
             "sqrt of a negative number",
-            "a negative number has no real square root; `where(x >= 0)` keeps the rows that have one",
+            "a negative number has no real square root. `where(x >= 0)` keeps the rows that have one",
         );
         return Ok(Value::Na);
     }
@@ -127,7 +127,7 @@ fn round(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(2), "`sig:` beside `digits:`")
-            .help("`digits:` counts decimal places and `sig:` significant digits; keep the one you mean"),
+            .help("`digits:` counts decimal places and `sig:` significant digits. Keep the one you mean"),
         ));
     }
     let mode = match args.get(3) {
@@ -234,7 +234,7 @@ fn zero_divisor(ctx: &CallContext<'_>, name: &str, a: i64) -> Fail {
         )
         .in_file(ctx.script)
         .primary(ctx.span_of(1), "a divisor of zero")
-        .help("test the divisor first, as in `b != 0 && div(a, b) > 1`; with Floats, `div` and `mod` follow `/` and give Inf or NA with a warning"),
+        .help("test the divisor first, as in `b != 0 && div(a, b) > 1`. With Floats, `div` and `mod` follow `/` and give Inf or NA with a warning"),
     )
 }
 
@@ -273,7 +273,7 @@ fn division(ctx: &mut CallContext<'_>, args: &Args, remainder: bool) -> Result<V
                     gave_na(
                         ctx,
                         cause,
-                        "the remainder has no value here; `where(b != 0)` keeps the rows with a divisor",
+                        "the remainder has no value here. `where(b != 0)` keeps the rows with a divisor",
                     );
                 }
                 Ok(float(r))
@@ -283,12 +283,12 @@ fn division(ctx: &mut CallContext<'_>, args: &Args, remainder: bool) -> Result<V
                     gave_na(
                         ctx,
                         "div(0, 0)",
-                        "the quotient has no value here; `where(b != 0)` keeps the rows with a divisor",
+                        "the quotient has no value here. `where(b != 0)` keeps the rows with a divisor",
                     );
                 } else if q.is_infinite() && a.is_finite() {
                     ctx.message(
                         Diagnostic::warning("W0204", "division by zero gave Inf or -Inf")
-                            .help("`where(b != 0)` keeps the rows with a divisor; the infinities stay otherwise"),
+                            .help("`where(b != 0)` keeps the rows with a divisor. The infinities stay otherwise"),
                     );
                 }
                 Ok(float(q))
@@ -327,8 +327,7 @@ pub(crate) fn gave_inf(ctx: &mut CallContext<'_>, cause: &str, sign_negative: bo
     ctx.message(Diagnostic::warning("W0204", format!("{cause} gave {inf}")).help(help));
 }
 
-const LOG_HELP: &str =
-    "`log1p(x)` is log(1 + x) and is finite at zero; or keep the rows with `where(x > 0)`";
+const LOG_HELP: &str = "`log1p(x)` is log(1 + x) and is finite at zero, and `where(x > 0)` keeps the rows that have a logarithm";
 
 /// The logarithm rules of section 4.1 for `x` under `name`: zero gives an infinity with W0204 and a
 /// negative number gives `NA` with W0205. `value` is the logarithm already computed.
@@ -346,7 +345,7 @@ fn logarithm(ctx: &mut CallContext<'_>, name: &str, x: f64, value: f64) -> Value
         gave_na(
             ctx,
             &format!("{name} of a negative number"),
-            "a negative number has no real logarithm; `where(x > 0)` keeps the rows that have one",
+            "a negative number has no real logarithm. `where(x > 0)` keeps the rows that have one",
         );
         return Value::Na;
     }
@@ -377,7 +376,7 @@ fn log(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             gave_na(
                 ctx,
                 "log to a base that is not positive or is 1",
-                "a logarithm needs a positive base other than 1; `base: 2`, `base: 10` and `E` are the usual ones",
+                "a logarithm needs a positive base other than 1. `base: 2`, `base: 10` and `E` are the usual ones",
             );
             Ok(Value::Na)
         }
@@ -404,7 +403,7 @@ fn log1p(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             ctx,
             "log1p of -1",
             true,
-            "log1p(x) is log(1 + x), which has no value at -1; `where(x > -1)` keeps the rows that have one",
+            "log1p(x) is log(1 + x), which has no value at -1. `where(x > -1)` keeps the rows that have one",
         );
         return Ok(Value::Float(f64::NEG_INFINITY));
     }
@@ -412,7 +411,7 @@ fn log1p(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         gave_na(
             ctx,
             "log1p below -1",
-            "log1p(x) is log(1 + x), which has no real value below -1; `where(x > -1)` keeps the rows that have one",
+            "log1p(x) is log(1 + x), which has no real value below -1. `where(x > -1)` keeps the rows that have one",
         );
         return Ok(Value::Na);
     }
@@ -428,7 +427,7 @@ fn trigonometric(ctx: &mut CallContext<'_>, name: &str, args: &Args, f: fn(f64) 
         gave_na(
             ctx,
             &format!("{name} of an infinite value"),
-            "an angle must be finite; `where(is_finite(x))` keeps the rows that are",
+            "an angle must be finite. `where(is_finite(x))` keeps the rows that are",
         );
         return Value::Na;
     }
@@ -456,7 +455,7 @@ fn inverse(ctx: &mut CallContext<'_>, name: &str, args: &Args, f: fn(f64) -> f64
         gave_na(
             ctx,
             &format!("{name} outside [-1, 1]"),
-            "a sine or cosine lies between -1 and 1, so its inverse has no value elsewhere; `where(abs(x) <= 1)` keeps the rows that have one",
+            "a sine or cosine lies between -1 and 1, so its inverse has no value elsewhere. `where(abs(x) <= 1)` keeps the rows that have one",
         );
         return Value::Na;
     }

@@ -3,5 +3,5 @@ source: crates/zeff-cli/tests/cli.rs
 expression: err(&o)
 ---
 error[W0204]: log of zero gave -Inf (line 2)
-  = help: `log1p(x)` is log(1 + x) and is finite at zero; or keep the rows with `where(x > 0)`
+  = help: `log1p(x)` is log(1 + x) and is finite at zero, and `where(x > 0)` keeps the rows that have a logarithm
   = help: `--deny-warnings` makes every warning an error. To keep this one deliberately, write `// zeff: allow(W0204) reason` above the statement

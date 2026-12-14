@@ -52,24 +52,24 @@ today, datetime, time_between
 > now()
 2026-11-01T09:30:00
 note[W0703]: now() read the clock: 2026-11-01T09:30:00 (line 1)
-  = help: the value depends on when the script runs; `zeff run --replay` will reuse it (release 0.11.0)
+  = help: the value depends on when the script runs. `zeff run --replay` will reuse it (release 0.11.0)
 
 // The day it falls on.
 > to(now(), Date)
 2026-11-01
 note[W0703]: now() read the clock: 2026-11-01T09:30:00 (line 2)
-  = help: the value depends on when the script runs; `zeff run --replay` will reuse it (release 0.11.0)
+  = help: the value depends on when the script runs. `zeff run --replay` will reuse it (release 0.11.0)
 
 // Whole minutes since a time this morning.
 > time_between(datetime("2026-11-01T08:00"), now(), unit: minute)
 90
 note[W0703]: now() read the clock: 2026-11-01T09:30:00 (line 3)
-  = help: the value depends on when the script runs; `zeff run --replay` will reuse it (release 0.11.0)
+  = help: the value depends on when the script runs. `zeff run --replay` will reuse it (release 0.11.0)
 
 // Bound to a name, the clock is read once and the time used twice.
 > let at = now()
 > [hour(at), minute(at)]
 note[W0703]: now() read the clock: 2026-11-01T09:30:00 (line 4)
-  = help: the value depends on when the script runs; `zeff run --replay` will reuse it (release 0.11.0)
+  = help: the value depends on when the script runs. `zeff run --replay` will reuse it (release 0.11.0)
 9
 30

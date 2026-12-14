@@ -149,9 +149,9 @@ control/methods/stderr cbf29ce484222325
 control/share_missing/stdout 2ac0ba7d1ed18e32
 control/share_missing/stderr 513c7a42967c934b
 control/attempt/stdout 188c3de8e986cb8d
-control/attempt/stderr b0e64f3c7b95ae74
+control/attempt/stderr 5b102b75b11b942d
 control/collections_basics/stdout 0b15b0ef80f5deb9
-control/collections_basics/stderr 6d3ebf477210de48
+control/collections_basics/stderr 6c7dea0d503aca69
 control/table/stdout 9400f921db48a2c9
 control/table/stderr cbf29ce484222325
 control/vif/stdout 07a02e743eed9b7a
@@ -169,7 +169,7 @@ control/scale/stderr 1efe4c43cc7af439
 control/missing/stdout fd57cf9546a6877f
 control/missing/stderr cbf29ce484222325
 control/logit/stdout 4c51f34b4598a697
-control/logit/stderr 4c18ed2eb8c55b5e
+control/logit/stderr bb8c756ab19f17c7
 control/collections_seq/stdout 0004a4e7de00c74a
 control/collections_seq/stderr cbf29ce484222325
 control/collections_order/stdout 1966de83f4ac272c
@@ -179,9 +179,9 @@ control/iterate/stderr 2d27bb0cfcdfb59e
 control/for_draws/stdout b97664aa762d1efa
 control/for_draws/stderr cbf29ce484222325
 control/dates/stdout 069dbe5d1f38ea95
-control/dates/stderr fba4ee72ee6b4829
+control/dates/stderr af5689ab6de31eb3
 control/pragma/stdout 3d490701c241aa3b
-control/pragma/stderr be7c0ee72fc0221c
+control/pragma/stderr abbd1258feac5279
 control/notes/stdout 38946dfb9d240014
 control/notes/stderr f611ae5ba2d75eda
 control/enclosing/stdout cb35d319d9e1cf4b
@@ -195,21 +195,21 @@ control/option_records/stderr a92007181433ddf4
 control/term_parameters/stdout 033ac071d5be5418
 control/term_parameters/stderr eca750af14e0ae39
 control/column_types/stdout c422b78890673309
-control/column_types/stderr f8674ca60ee2cc93
+control/column_types/stderr 691cbe1284930cd0
 control/coded_errors/stdout 8934bc80bc0e6842
 control/coded_errors/stderr d7f001a4af6d5cbc
 control/pragma_denied/stdout ae0bf7a7f7b630b0
 control/pragma_denied/stderr 8258ce4016fb0b48
 time/parts/stdout dd41a295b102ae3b
-time/parts/stderr 15a3e2786c01882e
+time/parts/stderr c00c887c13919de7
 time/clock/stdout 386c65c1e1109d0c
 time/clock/stderr 228d6d22c9e1db7a
 time/start_of/stdout 34686184be62b5a3
-time/start_of/stderr bde03fc41a63f4de
+time/start_of/stderr ffed33600efe9f6a
 time/arithmetic/stdout d9868e72c59516ec
-time/arithmetic/stderr 636f6dc63c49aca3
+time/arithmetic/stderr 4479ed4284cbb794
 time/between/stdout 4f81603a0d16c8ec
-time/between/stderr 38f896d3a52bd33c
+time/between/stderr 2221ac36e2f199df
 time/between/mixed fe9f49cf21315836
 time/between/old_name e7b27e3cd32f49fe
 text/format/stdout 5a0d36d79701fc48
@@ -217,29 +217,29 @@ text/format/stderr cbf29ce484222325
 text/basics/stdout 32375a674f448e78
 text/basics/stderr c5e9fc8a7363330f
 text/patterns/stdout 42eb90774c0b892d
-text/patterns/stderr 9b187cd4a0f280a3
+text/patterns/stderr 19c4bf3053bcce29
 panel/declare/stdout 73417d508cfcf00f
-panel/declare/stderr 58e936f4915a6b6c
+panel/declare/stderr e3250ae747a58395
 panel/lags/stdout 7fae90b7fe295b35
 panel/lags/stderr 4ab71cb823a2f7ac
 panel/running/stdout b1f765301f33100a
-panel/running/stderr ca7190ffd820ec71
+panel/running/stderr fae3fe9b5a5d00c8
 functions/quantile_group/stdout fd4c849caa251150
-functions/quantile_group/stderr 6aeeaad18b2deb22
+functions/quantile_group/stderr b1e8d7be4f419afd
 verbs/distinct/stdout 9353a9f06adaa833
-verbs/distinct/stderr 5de4178e6e530d36
+verbs/distinct/stderr 150a9c8a64556cc2
 verbs/sample/stdout 3bac36693a2e9fbf
 verbs/sample/stderr af1d53f1de4d9149
 verbs/aggregate/stdout b344a4a0b05ce469
 verbs/aggregate/stderr a093e2636269969f
 verbs/merge/stdout e4c5400906e5819e
-verbs/merge/stderr cb9189a2747b2f9d
+verbs/merge/stderr 6cec97e70aeb0399
 verbs/merge_filter/stdout 203533390a93ecd6
-verbs/merge_filter/stderr eba3dbb9213b6f38
+verbs/merge_filter/stderr f0f27e809ca366b6
 verbs/reshape/stdout 3292a60f91ec814d
-verbs/reshape/stderr 59442dd2f5d6ff84
+verbs/reshape/stderr 20020d96084b831f
 verbs/tabulate/stdout ab154fce4f6d6c17
-verbs/tabulate/stderr 368bc6793773976a
+verbs/tabulate/stderr 84ac2ca202086235
 tests/t_test/stdout 5f04b51c2bb4ac87
 tests/t_test/stderr 97f056d918a7f541
 tests/counts/stdout 2c86bee3d63d19fa
@@ -308,7 +308,7 @@ tests/posthoc/stderr 0de4bd12b002557f
 tests/posthoc_games_howell/stdout f194261d2cecced8
 tests/posthoc_games_howell/stderr 4acf68b1af72a7ae
 verbs/save/stdout cbf29ce484222325
-verbs/save/stderr 8bf1881eb35a6d96
+verbs/save/stderr 4914b4d29aa02646
 verbs/save/sample.csv 3ad16a99ddfbc0aa
 verbs/save/sample.tsv 181a45db85c8e690
 verbs/save/sample_bom.csv 69ae5a6dccde39d3
@@ -318,8 +318,8 @@ export/sample.docx ad1de2be3c3ae8b1
 export/sample.tex 1dd662d7c0f0214b
 export/sample.typ 13ca6e4c7c801fbd
 tools/report_bug/name aefa96929dfcff0d
-tools/report_bug/report 019aa21ec0a2bc47
-tools/report_bug/shrunk/report 7a2de7f4036c20d1
+tools/report_bug/report 28e371e1a031a2c6
+tools/report_bug/shrunk/report cf8c5c3dc876f2f2
 tools/report_bug/shrunk/data/cases.csv b6bd3f928a180133
 tools/report_bug/shrunk/trials 5bb26eaa977ae0a8
 regressions/values_above_1e150/stdout c2846914cf2831d3
@@ -360,16 +360,16 @@ plot/lines/stderr 645db37e428b9165
 plot/lines/scene a6f24ad949319a8f
 plot/axes/scene 8833de75e80cf5fe
 plot/points/stdout 416ce1ec0ae7599f
-plot/points/stderr f4ff17aa0cb369b4
+plot/points/stderr 413b6bfec9c659c9
 plot/points/scene.json bfa5d5fe4e677d23
 plot/expression/stdout ec92c87afdd2c22b
-plot/expression/stderr d199d373eeb2c6b3
+plot/expression/stderr fd58f572c1823b56
 plot/expression/scene.json a6c479f60f8721e8
 plot/colour/stdout 0dc31107417a86b0
-plot/colour/stderr 3dddd18561feb065
+plot/colour/stderr b57085bec4518030
 plot/colour/scene.json 370cb568d207daf6
 plot/size_shape/stdout 74a194df84be916a
-plot/size_shape/stderr 03f424b74e963e18
+plot/size_shape/stderr 3148bc63322b0913
 plot/size_shape/scene.json 723d921d4ccb3b9b
 plot/layout/drawings e07c9ab621e722c4
 plot/svg/figures 714d36d4bf65cd50
@@ -462,7 +462,7 @@ plot/mapped/mapped.svg 99f68505806abb50
 plot/mapped/mapped.pdf bf6bdbd22861a75c
 plot/mapped/mapped.png 4f0db43529013703
 plot/zeffmapped/stdout 5b0d4bba2083c962
-plot/zeffmapped/stderr d6c5ef447604af47
+plot/zeffmapped/stderr 99cbc6c445b0227a
 plot/case/stdout 7abe629a65f062ea
 plot/case/stderr cf1e243016a28190
 plot/case/case.svg a86cf1cbc12bf9d9
@@ -662,15 +662,15 @@ kernels/singular_values 196e8a08c4421003
 kernels/symmetric_eigen f2bc0956a6e01ad9
 kernels/irls 9e0eee1065f9e35a
 milestone/stdout 370af46e8d49b53f
-milestone/stderr b9c8b38efbf6aca6
+milestone/stderr 5541573def734b2d
 milestone/exit_code a8c7f832281a39c5
 # milestone/exit_code bits 0000000000000000
 sample/stdout 0146c5f6f22e485a
-sample/stderr e11ae37ed4faad12
+sample/stderr 2cd54f7c84d131bb
 sample/exit_code a8c7f832281a39c5
 # sample/exit_code bits 0000000000000000
 data_cleaning/stdout 222ce1cf9b185859
-data_cleaning/stderr 45e7212ee36db6ca
+data_cleaning/stderr d560091560ab3c15
 data_cleaning/exit_code a8c7f832281a39c5
 # data_cleaning/exit_code bits 0000000000000000
 simulation/stdout 6811b2a753c35964
@@ -678,7 +678,7 @@ simulation/stderr cbf29ce484222325
 simulation/exit_code a8c7f832281a39c5
 # simulation/exit_code bits 0000000000000000
 regression/stdout 36f0c95bce07954a
-regression/stderr 4900cc247de814c8
+regression/stderr f400edfa86edf392
 regression/exit_code a8c7f832281a39c5
 # regression/exit_code bits 0000000000000000
 regression/output/model5.tex aea927aa4ccfeeb7
@@ -689,7 +689,7 @@ user_functions/stderr e520ab3d7c59acaf
 user_functions/exit_code a8c7f832281a39c5
 # user_functions/exit_code bits 0000000000000000
 panel/stdout 38f70b5f2f33ac93
-panel/stderr cfdb68e6fc9ad40a
+panel/stderr 21647c2e0137599e
 panel/exit_code a8c7f832281a39c5
 # panel/exit_code bits 0000000000000000
 panel/output/industry_year.csv 4a627b56e0a02c82

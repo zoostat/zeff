@@ -137,7 +137,7 @@ pub fn functions() -> Vec<Function> {
             returns: "Nothing",
             diagnostics: vec![DiagnosticDecl::new(
                 "Z0206",
-                "the result of print is bound or passed; it has none",
+                "the result of print is bound or passed. It has none",
             )],
             help: include_str!("../help/print.md"),
             accuracy: None,

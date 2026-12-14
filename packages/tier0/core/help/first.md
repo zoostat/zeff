@@ -28,7 +28,7 @@ Taking the first item of a list that turned out empty, such as the rows a condit
 
 > first([])
 error[Z0207]: `first` of an empty list
-  = help: a list must have an item for `first` to give one; test `len(xs) > 0` first, or build the list so that it is never empty
+  = help: a list must have an item for `first` to give one. Test `len(xs) > 0` first, or build the list so that it is never empty
 
 Test the list first, `len(xs) > 0`, or build it so that it cannot be empty.
 

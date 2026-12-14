@@ -5,7 +5,7 @@ expression: all
 > let d = import("data/huge.csv")
 d.reg(y ~ a)
 --- messages ---
-note: data/huge.csv read as CSV: 4 rows × 2 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/huge.csv read as CSV: 4 rows × 2 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 error[Z0803]: `y` has values too large to compute with (above 1e150 in size)
  --> scripts/main.zeff:2:3
   |
@@ -28,14 +28,14 @@ standard errors: classical
 
 R² 0.011, adjusted R² -0.484
 --- messages ---
-note: data/huge.csv read as CSV: 4 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/huge.csv read as CSV: 4 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: `a` has values too large to be scaled (above 1e150 in size) and was dropped (line 2)
 [exit 0]
 
 > let d = import("data/huge.csv")
 d.reg(y ~ a, se: robust)
 --- messages ---
-note: data/huge.csv read as CSV: 4 rows × 2 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/huge.csv read as CSV: 4 rows × 2 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 error[Z0803]: `y` has values too large to compute with (above 1e150 in size)
  --> scripts/main.zeff:2:3
   |
@@ -48,7 +48,7 @@ error[Z0803]: `y` has values too large to compute with (above 1e150 in size)
 > let d = import("data/huge.csv")
 d.reg(y ~ a * b, se: robust)
 --- messages ---
-note: data/huge.csv read as CSV: 4 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/huge.csv read as CSV: 4 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 error[Z0223]: `a:b` holds an infinite value in row 3: the product of its factors overflows
  --> scripts/main.zeff:2:3
   |

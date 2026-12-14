@@ -49,7 +49,7 @@ Asking for row percentages of one variable. A one-way table already shows each v
 all rows, so `percent: row` and `percent: col` are refused there, and the message gives the two ways out:
 
 > wages.tabulate(industry, percent: row)
-error[Z0401]: `percent: row` and `percent: col` need two variables; one variable's table always shows the percentage of all rows
+error[Z0401]: `percent: row` and `percent: col` need two variables. One variable's table always shows the percentage of all rows
   = help: give two variables, `tabulate([industry, female], percent: row)`, or leave `percent:` out
 
 Leave `percent:` out for one variable, or give two: `wages.tabulate([industry, female], percent:

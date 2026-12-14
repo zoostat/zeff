@@ -66,7 +66,7 @@ pub fn aggregate(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                 )
                 .in_file(ctx.script)
                 .primary(span, "defined again")
-                .help("the `by:` variables are the first columns of the result; give the definition another name"),
+                .help("the `by:` variables are the first columns of the result. Give the definition another name"),
             ));
         }
         let column = match (value, &groups) {
@@ -121,6 +121,6 @@ fn column_valued(ctx: &CallContext<'_>, name: &str, span: zeff_diagnostics::Span
         )
         .in_file(ctx.script)
         .primary(span, "a value for every row")
-        .help("a definition of `aggregate` reduces the group to one value, as `mean(wage)` or `sd(wage) / sqrt(n())` do; `add` keeps a value per row"),
+        .help("a definition of `aggregate` reduces the group to one value, as `mean(wage)` or `sd(wage) / sqrt(n())` do. `add` keeps a value per row"),
     )
 }

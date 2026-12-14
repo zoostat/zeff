@@ -68,7 +68,7 @@ report([edge, edge], digits: 2)
 (1), (2) warning[W1008]: 3 fitted probabilities are numerically 0 or 1
 note: 3 of the 3,911 clusters hold one observation (line 2)
 note: 3 of the 3,911 clusters hold one observation (line 3)
-note: data/extreme_regressor.csv read as CSV: 243 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 5)
+note: data/extreme_regressor.csv read as CSV: 243 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 5)
 warning[W1008]: 3 fitted probabilities are numerically 0 or 1 (line 5)
   = help: in these rows the regressors all but decide `y`; the estimates exist, but look at the largest and smallest values of each regressor
 

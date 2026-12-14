@@ -61,4 +61,4 @@ frame: 5 rows × 7 variables, panel worker × year
   4       19   2015   26.07    58.2       2   0.693147   true
   5       19   2016      NA      30       3    1.09861   true
 warning[W0204]: log of zero gave -Inf in 2 rows (line 5)
-  = help: `log1p(x)` is log(1 + x) and is finite at zero; or keep the rows with `where(x > 0)`
+  = help: `log1p(x)` is log(1 + x) and is finite at zero, and `where(x > 0)` keeps the rows that have a logarithm

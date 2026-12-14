@@ -43,8 +43,8 @@ rows the same way.
 Naming a unit that has several rows at one time. In the shipped wages a firm has many workers in a year, so a firm is not the unit of these rows:
 
 > dataset(wages).panel(unit: firm, time: year)
-error[Z0601]: `firm` 1 is observed twice at `year` 2014; 2,970 other pairs repeat
-  = help: a unit has one row per time: `duplicates([firm, year])` lists the repeated pairs; drop or aggregate them first
+error[Z0601]: `firm` 1 is observed twice at `year` 2014, and 2,970 other pairs repeat
+  = help: a unit has one row per time: `duplicates([firm, year])` lists the repeated pairs. Drop or aggregate them first
 
 Name the variable that has one row at each time, `unit: worker`, or summarise first: `aggregate(wage = mean(wage), by: [firm, year])` has one row for each firm and year.
 

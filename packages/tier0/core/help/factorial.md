@@ -31,7 +31,7 @@ Asking for a factorial that no Float holds. Above 170 the result is `Inf`, and t
 > factorial(171)
 Inf
 warning[W0204]: factorial above 170 gave Inf (line 5)
-  = help: 171! exceeds the largest Float; `log_gamma(n + 1)` gives the logarithm, which stays finite
+  = help: 171! exceeds the largest Float. `log_gamma(n + 1)` gives the logarithm, which stays finite
 
 Work with the logarithm, which stays finite: `log_gamma(171 + 1)` is the logarithm of 171!.
 

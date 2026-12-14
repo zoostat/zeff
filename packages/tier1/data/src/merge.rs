@@ -85,7 +85,7 @@ pub fn merge(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                 .in_file(ctx.script)
                 .primary(ctx.callee_span, "`on:` is missing")
                 .help(
-                    "usage: `data.merge(frame, on: firm)`; the key variables exist in both frames",
+                    "usage: `data.merge(frame, on: firm)`. The key variables exist in both frames",
                 ),
         ));
     }
@@ -342,14 +342,14 @@ pub fn merge(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         let right_unmatched = right_matched.iter().filter(|m| !**m).count();
         ctx.message(Diagnostic::plain_note(if wanted {
             format!(
-                "merge: {} matched and kept; {} unmatched and dropped; {} unmatched",
+                "merge: {} matched and kept, {} unmatched and dropped, {} unmatched",
                 left_rows_text(with_match),
                 left_rows_text(without_match),
                 right_rows_text(right_unmatched)
             )
         } else {
             format!(
-                "merge: {} unmatched and kept; {} matched and dropped; {} unmatched",
+                "merge: {} unmatched and kept, {} matched and dropped, {} unmatched",
                 left_rows_text(without_match),
                 left_rows_text(with_match),
                 right_rows_text(right_unmatched)
@@ -429,7 +429,7 @@ pub fn merge(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         columns.push((out_name, column.take_optional(&right_idx)));
     }
     ctx.message(Diagnostic::plain_note(format!(
-        "merge: {} matched; {} unmatched; {} unmatched",
+        "merge: {} matched, {} unmatched, {} unmatched",
         rows(matched),
         left_rows_text(left_unmatched),
         right_rows_text(right_unmatched)

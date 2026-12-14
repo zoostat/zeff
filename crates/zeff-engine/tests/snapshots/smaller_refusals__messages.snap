@@ -115,7 +115,7 @@ error[Z0401]: this table is printed only: there is no frame behind it to convert
 1 | frame(x = [1.5, 2.5]).describe().to(Frame)
   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ a table without a frame
   |
-  = help: the table of `duplicates` converts to a frame; `aggregate` computes counts and statistics by group as a frame, and a result's `estimates()` gives its estimates as one
+  = help: the table of `duplicates` converts to a frame. `aggregate` computes counts and statistics by group as a frame, and a result's `estimates()` gives its estimates as one
 
 to(3, Frame)
 ---
@@ -125,7 +125,7 @@ error[Z0401]: to(Frame) converts a table that has a frame behind it, but this is
 1 | to(3, Frame)
   |    ^ not a table
   |
-  = help: `frame(x = [1, 2])` builds a frame from values; `d.duplicates(vars).to(Frame)` is the frame of the repeated values
+  = help: `frame(x = [1, 2])` builds a frame from values. `d.duplicates(vars).to(Frame)` is the frame of the repeated values
 
 frame(x = [1.5, 2.5]).describe().n_cols()
 ---

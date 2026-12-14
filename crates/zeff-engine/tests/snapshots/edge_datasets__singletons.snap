@@ -15,7 +15,7 @@ standard errors: clustered by firm (10 clusters, CR1)
 
 R² 0.474, adjusted R² 0.460
 ---- said
-note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: 3 of the 10 clusters hold one observation (line 2)
 warning[W1002]: few clusters: 10 clusters give clustered errors little to rest on (line 2)
   = help: the wild cluster bootstrap (`se: bootstrap`, release 1.1) is the usual remedy below 30 clusters
@@ -33,7 +33,7 @@ standard errors: clustered by pair (39 clusters, CR1)
 
 R² 0.474, adjusted R² 0.460
 ---- said
-note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: 38 of the 39 clusters hold one observation (line 2)
 
 ==== reg · every cluster of one row
@@ -49,7 +49,7 @@ standard errors: clustered by id (40 clusters, CR1)
 
 R² 0.474, adjusted R² 0.460
 ---- said
-note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: 40 of the 40 clusters hold one observation (line 2)
 
 ==== reg · three of ten fixed-effect groups of one row
@@ -65,7 +65,7 @@ standard errors: classical
 
 R² within 0.559, R² overall 0.727
 ---- said
-note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
 ==== reg · singletons under fixed effects and clusters of the same variable
 s.reg(y ~ x, fe: firm, cluster: firm)
@@ -80,7 +80,7 @@ standard errors: clustered by firm (7 clusters, CR1)
 
 R² within 0.559, R² overall 0.727
 ---- said
-note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 warning[W1002]: few clusters: 7 clusters give clustered errors little to rest on (line 2)
   = help: the wild cluster bootstrap (`se: bootstrap`, release 1.1) is the usual remedy below 30 clusters
 
@@ -88,7 +88,7 @@ warning[W1002]: few clusters: 7 clusters give clustered errors little to rest on
 s.reg(y ~ x, fe: pair)
 ---- exit 1
 ---- said
-note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 error[Z0802]: no residual degrees of freedom: 2 rows, 1 regressor and 1 parameter of fe: pair
  --> scripts/main.zeff:2:3
   |
@@ -101,7 +101,7 @@ error[Z0802]: no residual degrees of freedom: 2 rows, 1 regressor and 1 paramete
 s.reg(y ~ x, fe: id)
 ---- exit 1
 ---- said
-note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 error[Z0801]: no row remains to fit the model: every row is a singleton of fe: id
  --> scripts/main.zeff:2:3
   |
@@ -125,7 +125,7 @@ instrumented: x
 instruments: id
 Kleibergen–Paap F 10.20, effective F 10.20 (critical value 23.11)
 ---- said
-note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: 3 of the 10 clusters hold one observation (line 2)
 warning[W1002]: few clusters: 10 clusters give clustered errors little to rest on (line 2)
   = help: the wild cluster bootstrap (`se: bootstrap`, release 1.1) is the usual remedy below 30 clusters
@@ -147,7 +147,7 @@ instrumented: x
 instruments: id
 Cragg–Donald F 0.33
 ---- said
-note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 warning[W1007]: weak instruments: the Cragg–Donald F is 0.33, under 10 (line 2)
   = help: with weak instruments the estimate leans towards the least-squares one and its confidence interval is too narrow; `ar_test()` gives a test and a confidence set that hold however weak the instruments are
 
@@ -155,7 +155,7 @@ warning[W1007]: weak instruments: the Cragg–Donald F is 0.33, under 10 (line 2
 s.ivreg(y ~ x, instruments: x ~ treated, fe: id)
 ---- exit 1
 ---- said
-note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 error[Z0801]: no row remains to fit the model: every row is a singleton of fe: id
  --> scripts/main.zeff:2:3
   |
@@ -179,7 +179,7 @@ log-likelihood -24.84, AIC 53.69, McFadden R² 0.015
 deviance 49.69 on 38 df, null deviance 50.45 on 39 df
 converged in 5 iterations of Fisher scoring
 ---- said
-note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: 3 of the 10 clusters hold one observation (line 2)
 warning[W1002]: few clusters: 10 clusters give clustered errors little to rest on (line 2)
   = help: the wild cluster bootstrap (`se: bootstrap`, release 1.1) is the usual remedy below 30 clusters
@@ -199,14 +199,14 @@ log-likelihood -24.84, AIC 53.69, McFadden R² 0.015
 deviance 49.69 on 38 df, null deviance 50.45 on 39 df
 converged in 5 iterations of Fisher scoring
 ---- said
-note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: 40 of the 40 clusters hold one observation (line 2)
 
 ==== glm · fixed effects, not of this release
 s.glm(treated ~ x, family: binomial, fe: firm)
 ---- exit 1
 ---- said
-note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 error[Z0304]: `fe:` on `glm` is not available in this release
  --> scripts/main.zeff:2:42
   |
@@ -219,7 +219,7 @@ error[Z0304]: `fe:` on `glm` is not available in this release
 s.t_test(y, group: arm)
 ---- exit 1
 ---- said
-note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 error[Z0412]: `group:` of `t_test` has 3 levels, but a two-group test compares two
  --> scripts/main.zeff:2:20
   |
@@ -232,7 +232,7 @@ error[Z0412]: `group:` of `t_test` has 3 levels, but a two-group test compares t
 s.where(arm != "a").t_test(y, group: arm)
 ---- exit 1
 ---- said
-note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 error[Z0401]: `t_test` needs at least two values of y in c, but there is one
  --> scripts/main.zeff:2:28
   |
@@ -245,7 +245,7 @@ error[Z0401]: `t_test` needs at least two values of y in c, but there is one
 s.where(arm != "a").t_test(y, group: arm, equal_var: true)
 ---- exit 1
 ---- said
-note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 error[Z0401]: `t_test` needs at least two values of y in c, but there is one
  --> scripts/main.zeff:2:28
   |
@@ -270,7 +270,7 @@ W = 15.00   p = 0.500
 decision at α = 0.05: fail to reject H0 (p = 0.500)
 exact p-value, over the tied ranks
 ---- said
-note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: no interval with two finite limits reaches 95% with 19 and 1 values; the interval printed is the 100% one (line 2)
 
 ==== variance_test · two groups, one of one row
@@ -288,7 +288,7 @@ F(1, 18) = 0.75   p = 0.397
 decision at α = 0.05: fail to reject H0 (p = 0.397)
 Levene's test over 2 groups, distances taken from each group's median (Brown–Forsythe)
 ---- said
-note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
 ==== variance_test · three groups, one of one row
 s.variance_test(y, group: arm)
@@ -306,7 +306,7 @@ F(2, 37) = 0.45   p = 0.638
 decision at α = 0.05: fail to reject H0 (p = 0.638)
 Levene's test over 3 groups, distances taken from each group's median (Brown–Forsythe)
 ---- said
-note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
 ==== proportion_test · two groups, one of one row
 s.where(arm != "a").proportion_test(treated, group: arm)
@@ -323,13 +323,13 @@ difference (b − c, Newcombe) = 0.368   95% CI [-0.445, 0.590]
 z = 0.75   p = 0.452
 decision at α = 0.05: fail to reject H0 (p = 0.452)
 ---- said
-note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
 ==== anova · Welch's, a group of one row
 s.anova(y, group: arm)
 ---- exit 1
 ---- said
-note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 error[Z0401]: Welch's `anova` needs at least two values of `y` in every group, but c has one
  --> scripts/main.zeff:2:9
   |
@@ -361,7 +361,7 @@ eta squared = 0.038
 decision at α = 0.05: fail to reject H0 (p = 0.484)
 classical F over 3 groups on the pooled within-group variance; eta squared = SS between / SS total
 ---- said
-note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
 ==== anova · three of ten groups of one row
 s.anova(y, group: firm, equal_var: true)
@@ -393,7 +393,7 @@ eta squared = 0.476
 decision at α = 0.05: reject H0 (p = 0.011)
 classical F over 10 groups on the pooled within-group variance; eta squared = SS between / SS total
 ---- said
-note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
 ==== kruskal_test · a group of one row
 s.kruskal_test(y, group: arm)
@@ -411,7 +411,7 @@ H(2) = 1.73   p = 0.421
 decision at α = 0.05: fail to reject H0 (p = 0.421)
 chi-squared approximation over 3 groups, ranks averaged over ties and the tie correction applied
 ---- said
-note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
 ==== mean · groups of one row
 s.mean(y, by: firm)
@@ -430,7 +430,7 @@ mean: y by firm
   f09    13.167
   f10    13.943
 ---- said
-note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
 ==== sd · groups of one row
 s.sd(y, by: firm)
@@ -449,7 +449,7 @@ sd: y by firm
   f09    1.967
   f10    3.402
 ---- said
-note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 warning[W0205]: sd needs at least two values, but y has one: the result is NA (line 2)
 
 ==== variance · groups of one row
@@ -462,7 +462,7 @@ variance: y by arm
   b       13.997
   c           NA
 ---- said
-note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 warning[W0205]: variance needs at least two values, but y has one: the result is NA (line 2)
 
 ==== median · groups of one row
@@ -475,7 +475,7 @@ median: y by arm
   b     13.200
   c      6.800
 ---- said
-note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
 ==== quantile of a frame · groups of one row
 s.quantile(y, 0.9, by: arm)
@@ -487,7 +487,7 @@ quantile: y by arm
   b       14.760
   c        6.800
 ---- said
-note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
 ==== min of a frame · groups of one row
 s.min(y, by: arm)
@@ -499,7 +499,7 @@ min: y by arm
   b     3.300
   c     6.800
 ---- said
-note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
 ==== max of a frame · groups of one row
 s.max(y, by: arm)
@@ -511,7 +511,7 @@ max: y by arm
   b     15.800
   c      6.800
 ---- said
-note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
 ==== sum · groups of one row
 s.sum(y, by: arm)
@@ -523,7 +523,7 @@ sum: y by arm
   b     221.200
   c       6.800
 ---- said
-note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
 ==== summary of a frame · a group of one row
 s.summary(y, by: arm)
@@ -535,7 +535,7 @@ summary: by arm
   b     y          19         0   11.642   3.741   3.300   15.800
   c     y           1         0    6.800      NA   6.800    6.800
 ---- said
-note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 warning[W0205]: sd needs at least two values, but y has one: its sd is NA (line 2)
 
 ==== describe · a group of one row
@@ -566,7 +566,7 @@ s: 40 rows × 7 variables, by arm
   c     treated    Int               1         0   0
   c     pair       Int               1         0   18
 ---- said
-note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
 ==== aggregate · a group of one row
 s.aggregate(m = mean(y), s = sd(y), n = n(), by: arm)
@@ -578,5 +578,5 @@ frame: 3 rows × 4 variables
   2   b     11.6421   3.74126   19
   3   c         6.8        NA    1
 ---- said
-note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 warning[W0205]: sd needs at least two values, but y has one: the result is NA (line 2)

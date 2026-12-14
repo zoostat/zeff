@@ -63,7 +63,7 @@ fn groups_of(ctx: &CallContext<'_>, verb: &str, keys: &Keys<'_>) -> Result<Group
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(1), "no identity to compare")
-            .help("name the computable variables; the opaque column is kept through the rows"),
+            .help("name the computable variables. The opaque column is kept through the rows"),
         ),
         other => fail(
             Diagnostic::error(
@@ -87,7 +87,7 @@ pub fn distinct(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     let dropped = frame.table.rows() - kept.len();
     if dropped > 0 {
         ctx.message(Diagnostic::plain_note(format!(
-            "{} dropped as {} of {}; {} distinct",
+            "{} dropped as {} of {}, {} distinct",
             rows(dropped),
             if dropped == 1 { "a repeat" } else { "repeats" },
             keys.listed,
@@ -183,7 +183,7 @@ pub fn sample(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                 Diagnostic::error("Z0410", "`sample` takes `n:` or `frac:`, not both")
                     .in_file(ctx.script)
                     .primary(ctx.span_of(2), "`frac:` beside `n:`")
-                    .help("`n:` counts rows and `frac:` is a share of them; keep the one you mean"),
+                    .help("`n:` counts rows and `frac:` is a share of them. Keep the one you mean"),
             ));
         }
         (None, None) => {
@@ -248,7 +248,7 @@ pub fn sample(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                 rows(total)
             ),
             "more rows than the frame has",
-            "a sample without replacement is at most the frame; `with_replacement: true` allows repeats",
+            "a sample without replacement is at most the frame. `with_replacement: true` allows repeats",
         ));
     }
     let seed = match args.get(4) {

@@ -87,5 +87,5 @@ note: 1 row with NA in dose dropped (line 5)
 note: 1 row with NA in dose dropped (line 9)
 note: 1 row with NA in b dropped (line 12)
 warning[W0204]: division by zero gave Inf (line 13)
-  = help: test the divisor first, as in `b != 0 && a / b > 1`; on a frame, `where(b != 0)`
+  = help: test the divisor first, as in `b != 0 && a / b > 1`, or on a frame with `where(b != 0)`
 note: 1 row with an infinite value in b dropped (line 13)

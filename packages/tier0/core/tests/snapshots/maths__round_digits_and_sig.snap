@@ -8,4 +8,4 @@ error[Z0410]: `round` takes `digits:` or `sig:`, not both
 1 | round(123.456, digits: 2, sig: 3)
   |                                ^ `sig:` beside `digits:`
   |
-  = help: `digits:` counts decimal places and `sig:` significant digits; keep the one you mean
+  = help: `digits:` counts decimal places and `sig:` significant digits. Keep the one you mean

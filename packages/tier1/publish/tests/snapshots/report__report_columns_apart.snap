@@ -117,7 +117,7 @@ report([d.reg(y ~ a), d.reg(y ~ b), d.reg(y ~ a + b)])
 (2) note: 5 rows as in (1), but not the same rows: 1 row has NA in b, which only (2) holds; 1 row has NA in a, which only (1) holds
 (3) note: 4 rows, against 5 in (2): 1 row has NA in a, which only (3) holds
 --- messages ---
-note: data/holes.csv read as CSV: 6 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/holes.csv read as CSV: 6 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 5) (line 2)
   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 4) (line 2)

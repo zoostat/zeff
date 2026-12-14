@@ -99,7 +99,7 @@ frame: 2 rows × 3 variables
       training     n   recommends
   1   no         607     0.445378
   2   yes        593     0.572165
-note: merge: 1,200 rows matched; 0 left rows unmatched; 1,200 right rows unmatched (line 6)
+note: merge: 1,200 rows matched, 0 left rows unmatched, 1,200 right rows unmatched (line 6)
 warning[W0201]: 23 rows with NA in recommend_after were skipped (line 6)
 > survey.reliability([eng1..eng6], reverse: [eng4])
 reliability: Cronbach's alpha, 6 items

@@ -27,7 +27,7 @@ Taking the last item of a list that turned out empty. There is no item to give, 
 
 > last([])
 error[Z0207]: `last` of an empty list
-  = help: a list must have an item for `last` to give one; test `len(xs) > 0` first, or build the list so that it is never empty
+  = help: a list must have an item for `last` to give one. Test `len(xs) > 0` first, or build the list so that it is never empty
 
 Test the list first, `len(xs) > 0`, or build it so that it cannot be empty.
 

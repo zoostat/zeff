@@ -14,7 +14,7 @@ plot: d, y against x
   layer   mark     data   marks   settings
       1   points   d          1   size 4.5, alpha 1
 ---
-note: data/one_row.csv read as CSV: 1 row × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/one_row.csv read as CSV: 1 row × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
 seed(5)
 let d = import("data/zero_variance.csv")
@@ -38,7 +38,7 @@ plot: d, constant against constant_with_na
   layer   mark     data   marks   settings
       1   points   d          3   size 4.5, alpha 1, jitter 0.3
 ---
-note: data/zero_variance.csv read as CSV: 4 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 2)
+note: data/zero_variance.csv read as CSV: 4 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 2)
 note: 1 row with NA in constant_with_na dropped (line 4)
 
 let d = import("data/infinities.csv")
@@ -62,7 +62,7 @@ plot: d, nan_mixed against both
   layer   mark     data   marks   settings
       1   points   d          1   size 4.5, alpha 1
 ---
-note: data/infinities.csv read as CSV: 3 rows × 5 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/infinities.csv read as CSV: 3 rows × 5 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: 2 values of nan_mixed read as NA from NaN (line 1)
 note: 1 row with an infinite value in plus dropped (line 2)
 note: 2 rows with NA in nan_mixed dropped (line 3)
@@ -92,7 +92,7 @@ plot: d, wide against tiny
   layer   mark     data   marks   settings
       1   points   d        500   size 4.5, alpha 1
 ---
-note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
 let d = import("data/bools.csv")
 d.plot(x: treated, y: with_na).points()
@@ -106,7 +106,7 @@ plot: d, with_na against treated
   layer   mark     data   marks   settings
       1   points   d          2   size 4.5, alpha 1
 ---
-note: data/bools.csv read as CSV: 4 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/bools.csv read as CSV: 4 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: 2 rows with NA in with_na dropped (line 2)
 
 let d = import("data/empty.csv")
@@ -121,7 +121,7 @@ plot: d, y against x
   layer   mark     data   marks   settings
       1   points   d          0   size 4.5, alpha 1
 ---
-note: data/empty.csv read as CSV: 0 rows × 2 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/empty.csv read as CSV: 0 rows × 2 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
 let d = import("data/all_na.csv")
 d.plot(x: x, y: y).points()
@@ -135,7 +135,7 @@ plot: d, y against x
   layer   mark     data   marks   settings
       1   points   d          0   size 4.5, alpha 1
 ---
-note: data/all_na.csv read as CSV: 3 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/all_na.csv read as CSV: 3 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: 3 rows with NA in x or y dropped (line 2)
 
 let d = import("data/awkward_names.csv")
@@ -150,7 +150,7 @@ plot: d, 日本語 against Gross Sales (total)
   layer   mark     data   marks   settings
       1   points   d          3   size 4.5, alpha 1
 ---
-note: data/awkward_names.csv read as CSV: 3 rows × 7 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/awkward_names.csv read as CSV: 3 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
 let d = import("data/unicode_labels.csv")
 d.plot(x: n, y: n).points()
@@ -173,9 +173,9 @@ plot: d, city against n
   layer   mark     data   marks   settings
       1   points   d          4   size 4.5, alpha 1
 ---
-note: data/unicode_labels.csv read as CSV: 4 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/unicode_labels.csv read as CSV: 4 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 warning[W0601]: city holds values that differ only in their Unicode normalisation form, such as "café" and "café" (line 1)
-  = help: Zeff treats them as different values; normalise the text in the file so that `==` and grouping treat them as one
+  = help: Zeff treats them as different values. Normalise the text in the file so that `==` and grouping treat them as one
 
 let d = import("data/guess_boundary.csv")
 d.plot(x: id, y: hours).points()
@@ -185,7 +185,7 @@ error[Z0606]: data row 1,001 (line 1,002) of `data/guess_boundary.csv` has text 
  --> scripts/main.zeff:1:9
   |
 1 | let d = import("data/guess_boundary.csv")
-  |         ^^^^^^ column `hours` read as Int from the first 1,000 rows; data row 1,001 holds "varies"
+  |         ^^^^^^ column `hours` read as Int from the first 1,000 rows, and data row 1,001 holds "varies"
   |
   = help: declare it with `types: {hours: Str}`, add "varies" to `na_values:`, or fix the file
 
@@ -210,7 +210,7 @@ plot: d, y against grp
   layer   mark     data   marks   settings
       1   points   d          5   size 4.5, alpha 1
 ---
-note: data/level_symbols.csv read as CSV: 5 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/level_symbols.csv read as CSV: 5 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
 let d = import("data/wages.csv")
 d.plot(x: hours, y: wage).points()
@@ -224,7 +224,7 @@ plot: d, wage against hours
   layer   mark     data   marks   settings
       1   points   d          2   size 4.5, alpha 1
 ---
-note: data/wages.csv read as CSV: 3 rows × 4 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/wages.csv read as CSV: 3 rows × 4 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: 1 row with NA in hours dropped (line 2)
 
 seed(5)
@@ -249,5 +249,5 @@ plot: d, hours against female
   layer   mark     data   marks   settings
       1   points   d      1,139   size 4.5, alpha 1, jitter 0.2
 ---
-note: data/wages_large.csv read as CSV: 1,200 rows × 6 variables, types guessed; CSV carries no labels, value labels or categories (line 2)
+note: data/wages_large.csv read as CSV: 1,200 rows × 6 variables, types guessed. CSV carries no labels, value labels or categories (line 2)
 note: 61 rows with NA in hours dropped (line 4)

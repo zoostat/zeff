@@ -1,6 +1,5 @@
 ---
 source: packages/tier0/core/tests/table.rs
-assertion_line: 54
 expression: out
 ---
 table(columns: {k: [1]})
@@ -65,7 +64,7 @@ error[Z0401]: `a` of `columns:` holds a List<Int>, which a cell cannot show
 
 table(title: "t", columns: {a: [attempt(frame(x = [1, 2]).reg(x ~ x))]})
 ---
-error[Z0220]: a failed value cannot be a cell of `a`: it failed with Z0802 at line 1: no residual degrees of freedom: 2 rows and 2 regressors
+error[Z0220]: a failed value cannot be a cell of `a`. It failed with Z0802 at line 1: no residual degrees of freedom: 2 rows and 2 regressors
  --> scripts/main.zeff:1:28
   |
 1 | table(title: "t", columns: {a: [attempt(frame(x = [1, 2]).reg(x ~ x))]})

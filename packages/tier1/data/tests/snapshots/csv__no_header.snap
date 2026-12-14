@@ -8,4 +8,4 @@ error[Z0605]: `data/wages.csv` has no header line
 1 | let d = import("data/wages.csv")
   |         ^^^^^^ the file is empty
   |
-  = help: the first row names the columns; a file without one is read with `header: false`
+  = help: the first row names the columns. A file without one is read with `header: false`

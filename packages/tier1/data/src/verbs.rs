@@ -236,13 +236,13 @@ pub fn where_(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         Some(Value::Bool(_)) => {
             return Err(refused(
                 "a single Bool".to_string(),
-                "a condition is an expression over the frame's variables, such as `hours > 40`; `where(true)` would keep every row and `where(false)` none",
+                "a condition is an expression over the frame's variables, such as `hours > 40`. `where(true)` would keep every row and `where(false)` none",
             ));
         }
         Some(Value::Na) => {
             return Err(refused(
                 "NA".to_string(),
-                "`x == NA` is always NA (section 4.1); `is_missing(x)` tests for a missing value",
+                "`x == NA` is always NA (section 4.1). `is_missing(x)` tests for a missing value",
             ));
         }
         Some(other) => {
@@ -270,7 +270,7 @@ pub fn where_(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(1), "a column of another frame")
-            .help("a condition is built from the frame's own variables; `merge` joins frames"),
+            .help("a condition is built from the frame's own variables. `merge` joins frames"),
         ));
     }
     let mut kept: Vec<usize> = Vec::new();
@@ -293,8 +293,8 @@ pub fn where_(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             .find(|name| frame.table.column(name).is_some_and(|c| c.n_missing() > 0))
             .cloned();
         let listing = match (&frame.name, culprit) {
-            (Some(name), Some(var)) => format!("; `{name}.where(is_missing({var}))` lists them"),
-            (None, Some(var)) => format!("; `where(is_missing({var}))` lists them"),
+            (Some(name), Some(var)) => format!(". `{name}.where(is_missing({var}))` lists them"),
+            (None, Some(var)) => format!(". `where(is_missing({var}))` lists them"),
             _ => String::new(),
         };
         ctx.message(Diagnostic::plain_note(format!(
@@ -394,7 +394,7 @@ fn definition_column(
             )
             .in_file(ctx.script)
             .primary(span, "a column of another length")
-            .help("build the new variable from the frame's own variables; `merge` joins frames"),
+            .help("build the new variable from the frame's own variables. `merge` joins frames"),
         )),
         Value::Na => Err(fail(
             Diagnostic::error("Z0219", format!("`{name} = NA` has no type"))
@@ -526,7 +526,7 @@ pub fn update(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         let columns: Vec<&str> = table.names().iter().map(String::as_str).collect();
         let Some(position) = table.position(name) else {
             let mut d = no_variable(ctx.script, span, &shown, name, &columns);
-            d = d.help("`update` changes a variable the frame has; `add` creates a new one");
+            d = d.help("`update` changes a variable the frame has. `add` creates a new one");
             return Err(fail(d));
         };
         let old = table
@@ -551,7 +551,7 @@ pub fn update(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                 )
                 .in_file(ctx.script)
                 .primary(span, "values of another type")
-                .help(format!("`update` keeps a variable's type; `add({name} = ...)` replaces the variable with one of the new type")),
+                .help(format!("`update` keeps a variable's type. `add({name} = ...)` replaces the variable with one of the new type")),
             )
         };
         let merged = match (old.ty(), new.ty()) {
@@ -625,7 +625,7 @@ pub fn update(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                     .in_file(ctx.script)
                     .primary(span, "a variable `update` does not change")
                     .help(if other == ColumnType::Category {
-                        "`recode` merges or renames a category's levels; `add` replaces the variable"
+                        "`recode` merges or renames a category's levels. `add` replaces the variable"
                     } else {
                         "an opaque column is carried, not computed on (section 4.3 of the Language Reference)"
                     }),

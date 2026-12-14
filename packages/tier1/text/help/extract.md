@@ -27,7 +27,7 @@ Using look-ahead, as a pattern written for R with `perl = TRUE` may. The express
 
 > extract("price: 12 EUR", r"\d+(?= EUR)")
 error[Z0419]: `\d+(?= EUR)` is not a regular expression: it uses look-around, which Zeff's regular expressions do not have
-  = help: the syntax is Rust's `regex` crate's: Unicode classes, no back-references or look-around (section 3.8); for a literal text, leave `regex:` off
+  = help: the syntax is Rust's `regex` crate's: Unicode classes, no back-references or look-around (section 3.8). For a literal text, leave `regex:` off
 
 Match what is wanted directly, or in two steps: `extract(extract("price: 12 EUR", r"\d+ EUR"), r"\d+")` is `12`.
 

@@ -26,7 +26,7 @@ fn factorial(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         gave_na(
             ctx,
             "factorial of a negative number",
-            "n! is defined for whole numbers from 0; `gamma(x + 1)` extends it to other numbers",
+            "n! is defined for whole numbers from 0. `gamma(x + 1)` extends it to other numbers",
         );
         return Ok(Value::Na);
     }
@@ -35,7 +35,7 @@ fn factorial(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             ctx,
             "factorial above 170",
             false,
-            "171! exceeds the largest Float; `log_gamma(n + 1)` gives the logarithm, which stays finite",
+            "171! exceeds the largest Float. `log_gamma(n + 1)` gives the logarithm, which stays finite",
         );
         return Ok(Value::Float(f64::INFINITY));
     }
@@ -79,7 +79,7 @@ fn gamma(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         gave_na(
             ctx,
             "gamma at a pole",
-            "Γ has poles at zero and the negative whole numbers; between them it is finite",
+            "Γ has poles at zero and the negative whole numbers. Between them it is finite",
         );
         return Ok(Value::Na);
     }
@@ -89,7 +89,7 @@ fn gamma(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             ctx,
             "gamma above 171.6",
             false,
-            "Γ(x) exceeds the largest Float; `log_gamma(x)` gives the logarithm, which stays finite",
+            "Γ(x) exceeds the largest Float. `log_gamma(x)` gives the logarithm, which stays finite",
         );
     }
     Ok(float(value))
@@ -129,7 +129,7 @@ fn beta(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             ctx,
             "beta of tiny arguments",
             false,
-            "B(a, b) exceeds the largest Float; `log_gamma(a) + log_gamma(b) - log_gamma(a + b)` gives the logarithm",
+            "B(a, b) exceeds the largest Float. `log_gamma(a) + log_gamma(b) - log_gamma(a + b)` gives the logarithm",
         );
     }
     Ok(float(value))

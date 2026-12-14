@@ -6,19 +6,19 @@ date("2026-02-30")
 ---
 NA
 warning[W0203]: text that is not a date in ISO 8601 became NA (line 1)
-  = help: `to(s, Date)` and `to(s, DateTime)` name the failing values; a format is written as `strftime` writes it, `format: "%d/%m/%Y"`
+  = help: `to(s, Date)` and `to(s, DateTime)` name the failing values. A format is written as `strftime` writes it, `format: "%d/%m/%Y"`
 
 date("16/10/2026")
 ---
 NA
 warning[W0203]: text that is not a date in ISO 8601 became NA (line 1)
-  = help: `to(s, Date)` and `to(s, DateTime)` name the failing values; a format is written as `strftime` writes it, `format: "%d/%m/%Y"`
+  = help: `to(s, Date)` and `to(s, DateTime)` name the failing values. A format is written as `strftime` writes it, `format: "%d/%m/%Y"`
 
 date("2026-10-16", format: "%d/%m/%Y")
 ---
 NA
 warning[W0203]: text that does not match the format `%d/%m/%Y` became NA (line 1)
-  = help: `to(s, Date)` and `to(s, DateTime)` name the failing values; a format is written as `strftime` writes it, `format: "%d/%m/%Y"`
+  = help: `to(s, Date)` and `to(s, DateTime)` name the failing values. A format is written as `strftime` writes it, `format: "%d/%m/%Y"`
 
 date("2026-10-16", format: "%Q")
 ---
@@ -44,13 +44,13 @@ datetime("2026-10-16T09:30:00Z")
 ---
 2026-10-16T09:30:00
 warning[W0702]: a time-zone offset was applied to reach UTC (line 1)
-  = help: a DateTime has no zone in 1.0; the instant is kept, written in UTC
+  = help: a DateTime has no zone in 1.0. The instant is kept, written in UTC
 
 datetime("2026-10-16T25:00")
 ---
 NA
 warning[W0203]: text that is not a date and time in ISO 8601 became NA (line 1)
-  = help: `to(s, Date)` and `to(s, DateTime)` name the failing values; a format is written as `strftime` writes it, `format: "%d/%m/%Y"`
+  = help: `to(s, Date)` and `to(s, DateTime)` name the failing values. A format is written as `strftime` writes it, `format: "%d/%m/%Y"`
 
 datetime("16/10/2026 09:30", format: "%d/%m/%Y %M")
 ---
@@ -70,7 +70,7 @@ error[Z0401]: `date` from numbers needs a month: `date(year, month)`
 1 | date(20261016)
   |      ^^^^^^^^ a year alone
   |
-  = help: `date(2026, 3)` is 1 March 2026 and `date(2026, 3, 15)` the 15th; a number such as 20260315 is first made text, `date(to(n, Str), format: "%Y%m%d")`
+  = help: `date(2026, 3)` is 1 March 2026 and `date(2026, 3, 15)` the 15th. A number such as 20260315 is first made text, `date(to(n, Str), format: "%Y%m%d")`
 
 year("2026-10-16")
 ---
@@ -102,7 +102,7 @@ frame: 3 rows × 2 variables
   2   no           NA
   3   x            NA
 warning[W0203]: text that is not a date in ISO 8601 became NA in 2 rows (line 2)
-  = help: `to(s, Date)` and `to(s, DateTime)` name the failing values; a format is written as `strftime` writes it, `format: "%d/%m/%Y"`
+  = help: `to(s, Date)` and `to(s, DateTime)` name the failing values. A format is written as `strftime` writes it, `format: "%d/%m/%Y"`
 
 let f = frame(s = ["2026-10-16T09:30:00Z", "2026-10-16T09:30:00+02:00", "no"])
 f.add(t = datetime(s))
@@ -114,9 +114,9 @@ frame: 3 rows × 2 variables
   2   2026-10-16T09:30:00+02:00   2026-10-16T07:30:00
   3   no                          NA
 warning[W0702]: a time-zone offset was applied to reach UTC in 2 rows (line 2)
-  = help: a DateTime has no zone in 1.0; the instant is kept, written in UTC
+  = help: a DateTime has no zone in 1.0. The instant is kept, written in UTC
 warning[W0203]: text that is not a date and time in ISO 8601 became NA in 1 row (line 2)
-  = help: `to(s, Date)` and `to(s, DateTime)` name the failing values; a format is written as `strftime` writes it, `format: "%d/%m/%Y"`
+  = help: `to(s, Date)` and `to(s, DateTime)` name the failing values. A format is written as `strftime` writes it, `format: "%d/%m/%Y"`
 
 let f = frame(s = ["16/10/2026", "no"])
 f.add(d = date(s, format: "%d/%m/%Y"))
@@ -127,7 +127,7 @@ frame: 2 rows × 2 variables
   1   16/10/2026   2026-10-16
   2   no           NA
 warning[W0203]: text that does not match the format `%d/%m/%Y` became NA in 1 row (line 2)
-  = help: `to(s, Date)` and `to(s, DateTime)` name the failing values; a format is written as `strftime` writes it, `format: "%d/%m/%Y"`
+  = help: `to(s, Date)` and `to(s, DateTime)` name the failing values. A format is written as `strftime` writes it, `format: "%d/%m/%Y"`
 
 add_time(date("9999-12-31"), 1)
 ---
@@ -329,7 +329,7 @@ error[Z0401]: `dt` of `minute` must be a DateTime, but this is a column of Date
 2 | f.add(m = minute(d))
   |                  ^ a column of Date
   |
-  = help: a function given a column applies to every row, and the rows must be of a type it takes; a Date holds no time of day; `datetime` reads a date and time from text or from Unix time
+  = help: a function given a column applies to every row, and the rows must be of a type it takes. a Date holds no time of day. `datetime` reads a date and time from text or from Unix time
 
 let f = frame(n = [1700000000, 1700003600])
 f.add(h = hour(n))
@@ -340,7 +340,7 @@ error[Z0401]: `dt` of `hour` must be a DateTime, but this is a column of Int
 2 | f.add(h = hour(n))
   |                ^ a column of Int
   |
-  = help: a function given a column applies to every row, and the rows must be of a type it takes; `datetime(x, epoch: seconds)` reads a number of seconds since 1970 as a date and time
+  = help: a function given a column applies to every row, and the rows must be of a type it takes. `datetime(x, epoch: seconds)` reads a number of seconds since 1970 as a date and time
 
 let f = frame(t = ["2026-10-16 09:30:00"])
 f.add(h = hour(t))
@@ -351,7 +351,7 @@ error[Z0401]: `dt` of `hour` must be a DateTime, but this is a column of Str
 2 | f.add(h = hour(t))
   |                ^ a column of Str
   |
-  = help: a function given a column applies to every row, and the rows must be of a type it takes; `datetime(x)` reads a date and time written as text
+  = help: a function given a column applies to every row, and the rows must be of a type it takes. `datetime(x)` reads a date and time written as text
 
 let f = frame(n = [20261016, 20261017])
 f.add(y = year(n))
@@ -362,7 +362,7 @@ error[Z0401]: `d` of `year` must be a Date or a DateTime, but this is a column o
 2 | f.add(y = year(n))
   |                ^ a column of Int
   |
-  = help: a function given a column applies to every row, and the rows must be of a type it takes; `date(year, month, day)` makes a date of three numbers, and `datetime(x, epoch: seconds)` reads a number of seconds since 1970
+  = help: a function given a column applies to every row, and the rows must be of a type it takes. `date(year, month, day)` makes a date of three numbers, and `datetime(x, epoch: seconds)` reads a number of seconds since 1970
 
 let f = frame(t = ["2026-10-16"])
 f.add(y = year(t))
@@ -373,7 +373,7 @@ error[Z0401]: `d` of `year` must be a Date or a DateTime, but this is a column o
 2 | f.add(y = year(t))
   |                ^ a column of Str
   |
-  = help: a function given a column applies to every row, and the rows must be of a type it takes; `date(x)` reads a date written as text, and `datetime(x)` a date and time
+  = help: a function given a column applies to every row, and the rows must be of a type it takes. `date(x)` reads a date written as text, and `datetime(x)` a date and time
 
 second("09:30:07")
 ---
@@ -445,7 +445,7 @@ error[Z0410]: `datetime` takes `format:` or `epoch:`, not both
 1 | datetime(1763200800, format: "%Y-%m-%d", epoch: seconds)
   |                                                 ^^^^^^^ `epoch:` beside `format:`
   |
-  = help: `format:` says how text is written and `epoch:` what a number counts; keep the one that fits `s`
+  = help: `format:` says how text is written and `epoch:` what a number counts. Keep the one that fits `s`
 
 datetime(1763200800, epoch: minutes)
 ---
@@ -517,7 +517,7 @@ error[Z0401]: `date` from numbers needs a month: `date(year, month)`
 1 | date(2026)
   |      ^^^^ a year alone
   |
-  = help: `date(2026, 3)` is 1 March 2026 and `date(2026, 3, 15)` the 15th; a number such as 20260315 is first made text, `date(to(n, Str), format: "%Y%m%d")`
+  = help: `date(2026, 3)` is 1 March 2026 and `date(2026, 3, 15)` the 15th. A number such as 20260315 is first made text, `date(to(n, Str), format: "%Y%m%d")`
 
 date("2026-10-16", 3)
 ---
@@ -527,7 +527,7 @@ error[Z0401]: `date` reads text whole, but a month or a day is given beside it
 1 | date("2026-10-16", 3)
   |                    ^ goes with a year
   |
-  = help: text is read as `date(s)` or `date(s, format: "%d/%m/%Y")`; numbers as `date(year, month, day)`
+  = help: text is read as `date(s)` or `date(s, format: "%d/%m/%Y")`, and numbers as `date(year, month, day)`
 
 date("2026-10-16", day: 3)
 ---
@@ -537,7 +537,7 @@ error[Z0401]: `date` reads text whole, but a month or a day is given beside it
 1 | date("2026-10-16", day: 3)
   |                         ^ goes with a year
   |
-  = help: text is read as `date(s)` or `date(s, format: "%d/%m/%Y")`; numbers as `date(year, month, day)`
+  = help: text is read as `date(s)` or `date(s, format: "%d/%m/%Y")`, and numbers as `date(year, month, day)`
 
 date(2026, 3, format: "%Y-%m-%d")
 ---
@@ -547,7 +547,7 @@ error[Z0410]: `date` takes text with `format:`, or numbers without it
 1 | date(2026, 3, format: "%Y-%m-%d")
   |                       ^^^^^^^^^^ `format:` beside a year
   |
-  = help: `format:` says how text is written; a year, a month and a day need none: `date(year, month, day)`
+  = help: `format:` says how text is written. A year, a month and a day need none: `date(year, month, day)`
 
 date(2026.5, 3)
 ---
@@ -578,7 +578,7 @@ error[Z0401]: `date` from numbers needs a month: `date(year, month)` (row 1)
 2 | f.add(d = date(y))
   |                ^ a year alone
   |
-  = help: `date(2026, 3)` is 1 March 2026 and `date(2026, 3, 15)` the 15th; a number such as 20260315 is first made text, `date(to(n, Str), format: "%Y%m%d")`
+  = help: `date(2026, 3)` is 1 March 2026 and `date(2026, 3, 15)` the 15th. A number such as 20260315 is first made text, `date(to(n, Str), format: "%Y%m%d")`
 
 let f = frame(y = [2026.0, 2027.0], m = [1, 2])
 f.add(d = date(y, m))
@@ -589,7 +589,7 @@ error[Z0401]: `s` of `date` must be a Str or an Int, but this is a column of Flo
 2 | f.add(d = date(y, m))
   |                ^ a column of Float
   |
-  = help: a function given a column applies to every row, and the rows must be of a type it takes; `to(x, Int)` reads a Float column of whole numbers as an Int
+  = help: a function given a column applies to every row, and the rows must be of a type it takes. `to(x, Int)` reads a Float column of whole numbers as an Int
 
 start_of(date("2026-10-16"), "month")
 ---

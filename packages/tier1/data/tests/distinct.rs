@@ -303,7 +303,7 @@ fn the_boundaries_say_their_code_and_their_reason() {
         "{stdout}"
     );
     for note in [
-        "note: 2 rows dropped as repeats of x; 1 row distinct",
+        "note: 2 rows dropped as repeats of x, 1 row distinct",
         "note: no repeated values of a",
         "note: 0 of 2 rows sampled with seed 3",
         "note: 0 of 0 rows sampled with seed 1",

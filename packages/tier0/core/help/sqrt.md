@@ -29,7 +29,7 @@ Taking the root of a number that can be negative, such as a difference. There is
 > sqrt(-4)
 NA
 warning[W0205]: sqrt of a negative number gave NA (line 5)
-  = help: a negative number has no real square root; `where(x >= 0)` keeps the rows that have one
+  = help: a negative number has no real square root. `where(x >= 0)` keeps the rows that have one
 
 Take the root of the size of the number, `sqrt(abs(-4))`, or keep the rows that have a root with `where(x >= 0)`.
 

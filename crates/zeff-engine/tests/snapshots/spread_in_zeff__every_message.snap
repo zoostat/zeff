@@ -15,7 +15,7 @@ error[Z0401]: `type:` of `quantile` must be one of the nine definitions, 1 to 9,
 1 | frame(x = [1, 2]).iqr(x, type: 10)
   |                   ^^^ in this call
   |
-  = help: `type: 7` is R's default; Hyndman and Fan (1996) number the nine definitions
+  = help: `type: 7` is R's default. Hyndman and Fan (1996) number the nine definitions
 
 ## no_variable (exit 1)
 error[Z0406]: `iqr` needs `var`

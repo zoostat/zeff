@@ -10,7 +10,7 @@ error[Z0401]: tabulate takes one or two variables, not 3
   |
   = help: write one variable, `tabulate(industry)`, or two in a list, `tabulate([industry, female])`
 
-error[Z0401]: `percent: row` and `percent: col` need two variables; one variable's table always shows the percentage of all rows
+error[Z0401]: `percent: row` and `percent: col` need two variables. One variable's table always shows the percentage of all rows
  --> scripts/main.zeff:2:24
   |
 2 | f.tabulate(a, percent: row)
@@ -18,7 +18,7 @@ error[Z0401]: `percent: row` and `percent: col` need two variables; one variable
   |
   = help: give two variables, `tabulate([industry, female], percent: row)`, or leave `percent:` out
 
-error[Z0401]: `percent: row` and `percent: col` need two variables; one variable's table always shows the percentage of all rows
+error[Z0401]: `percent: row` and `percent: col` need two variables. One variable's table always shows the percentage of all rows
  --> scripts/main.zeff:2:24
   |
 2 | f.tabulate(a, percent: col)

@@ -24,7 +24,7 @@ error[Z0203]: `where` needs a condition that is true or false in every row, but 
 2 | w.where(NA)
   |         ^^ not a condition over the rows
   |
-  = help: `x == NA` is always NA (section 4.1); `is_missing(x)` tests for a missing value
+  = help: `x == NA` is always NA (section 4.1). `is_missing(x)` tests for a missing value
 
 error[Z0101]: no variable `hour` in `w`
  --> scripts/main.zeff:2:9
@@ -40,7 +40,7 @@ error[Z0217]: the condition has 1 row and w has 3 rows
 3 | w.where(o["x"] > 1)
   |         ^^^^^^^^^^ a column of another frame
   |
-  = help: a condition is built from the frame's own variables; `merge` joins frames
+  = help: a condition is built from the frame's own variables. `merge` joins frames
 
-note: 3 rows dropped where `hours == to(NA, Float)` was NA; `w.where(is_missing(hours))` lists them (line 2)
+note: 3 rows dropped where `hours == to(NA, Float)` was NA. `w.where(is_missing(hours))` lists them (line 2)
 note: no row kept: the result is empty (line 2)

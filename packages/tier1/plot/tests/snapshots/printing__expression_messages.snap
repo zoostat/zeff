@@ -112,7 +112,7 @@ error[Z0221]: `!` needs a Bool, but this is a number
 2 | w.plot(x: educ, y: !wage)
   |                    ^^^^^ the operation, row by row
   |
-  = help: `!` negates true, false and NA; compare a number first, as in `!(x > 0)`
+  = help: `!` negates true, false and NA. Compare a number first, as in `!(x > 0)`
 
 let w = dataset(wages)
 w.plot(x: educ, y: wage == "a")
@@ -122,7 +122,7 @@ error[Z0221]: `==` compares values of one type, but these are a number and text
 2 | w.plot(x: educ, y: wage == "a")
   |                    ^^^^^^^^^^^ the operation, row by row
   |
-  = help: Int and Float compare as numbers; text compares with text and Bool with Bool
+  = help: Int and Float compare as numbers. Text compares with text and Bool with Bool
 
 let w = dataset(wages)
 w.plot(x: educ, y: log(wages))
@@ -213,7 +213,7 @@ error[Z0401]: `x` of `abs` must be a Float, but this is a column of Str
   |                               ------ this layer draws `abs(wage)`, which the plot maps to `y`
   |                                            ^ `abs(wage)` cannot be computed on this frame
   |
-  = help: a function given a column applies to every row, and the rows must be of a type it takes; `to(x, Float)` or `to(x, Int)` reads numbers written as text
+  = help: a function given a column applies to every row, and the rows must be of a type it takes. `to(x, Float)` or `to(x, Int)` reads numbers written as text
 
 let w = dataset(wages)
 let d = frame(educ = [1, 2], wage = ["a", "b"])
@@ -225,7 +225,7 @@ error[Z0215]: `*` does not apply to text
   |                              ------ this layer draws `wage * 2`, which the plot maps to `y`
   |                                           ^ `wage * 2` cannot be computed on this frame
   |
-  = help: `join` puts texts together and `format` builds text from values; a number in text converts with `to(x, Float)`
+  = help: `join` puts texts together and `format` builds text from values. A number in text converts with `to(x, Float)`
 
 let w = dataset(wages)
 w.plot(x: educ, y: wage * 2).points(data: frame(educ = ["a"], wage = [1.0]))

@@ -194,7 +194,7 @@ pub fn kinds_fit(op: Op, a: Kind, b: Kind) -> Result<(), Trouble> {
                     x.with_article(),
                     y.with_article()
                 ),
-                help: "Int and Float compare as numbers; text compares with text and Bool with Bool",
+                help: "Int and Float compare as numbers. Text compares with text and Bool with Bool",
             });
         }
         if a == Kind::Other || b == Kind::Other {
@@ -217,7 +217,7 @@ pub fn kinds_fit(op: Op, a: Kind, b: Kind) -> Result<(), Trouble> {
             | (Op::Sub, Kind::Na, Kind::DateTime) => Err(Trouble::Types {
                 code: "Z0221",
                 message: "`-` between two DateTimes is not defined in 1.0".to_string(),
-                help: "`time_between(start, end, unit: hour)` counts the whole hours between two times, and `unit:` takes seconds to years; a Duration type comes after 1.0",
+                help: "`time_between(start, end, unit: hour)` counts the whole hours between two times, and `unit:` takes seconds to years. A Duration type comes after 1.0",
             }),
             (Op::Add | Op::Sub, x, y)
                 if (x.is_time() && y == Kind::Number) || (y.is_time() && x == Kind::Number) =>
@@ -228,7 +228,7 @@ pub fn kinds_fit(op: Op, a: Kind, b: Kind) -> Result<(), Trouble> {
                         "`{symbol}` does not apply to {} and a number",
                         if x.is_time() { x } else { y }.with_article()
                     ),
-                    help: "`add_time(d, n)` moves a date by n days, and by weeks, months or years with `unit:`; `Date - Date` gives the days between two dates",
+                    help: "`add_time(d, n)` moves a date by n days, and by weeks, months or years with `unit:`. `Date - Date` gives the days between two dates",
                 })
             }
             (_, x, y) => Err(Trouble::Types {
@@ -248,14 +248,14 @@ pub fn kinds_fit(op: Op, a: Kind, b: Kind) -> Result<(), Trouble> {
                 return Err(Trouble::Types {
                     code: "Z0215",
                     message: format!("`{symbol}` does not apply to text"),
-                    help: "`join` puts texts together and `format` builds text from values; a number in text converts with `to(x, Float)`",
+                    help: "`join` puts texts together and `format` builds text from values. A number in text converts with `to(x, Float)`",
                 });
             }
             Kind::Bool => {
                 return Err(Trouble::Types {
                     code: "Z0221",
                     message: format!("`{symbol}` needs numbers, but one side is a Bool"),
-                    help: "Bool is not a number; `to(x, Int)` turns true and false into 1 and 0",
+                    help: "Bool is not a number. `to(x, Int)` turns true and false into 1 and 0",
                 });
             }
             Kind::Other => {
@@ -417,7 +417,7 @@ pub fn not(a: &Value) -> Result<Value, Trouble> {
                 "`!` needs a Bool, but this is {}",
                 Kind::of(other).with_article()
             ),
-            help: "`!` negates true, false and NA; compare a number first, as in `!(x > 0)`",
+            help: "`!` negates true, false and NA. Compare a number first, as in `!(x > 0)`",
         }),
     }
 }
@@ -997,7 +997,7 @@ pub fn trouble_diagnostic(trouble: Trouble, script: &str, span: Span) -> Diagnos
             )
             .in_file(script)
             .primary(span, "the operation")
-            .help("Ints are 64-bit; a Float (`1.0 * x`) holds larger magnitudes with 53 bits of precision")
+            .help("Ints are 64-bit. A Float (`1.0 * x`) holds larger magnitudes with 53 bits of precision")
         ,
     }
 }
@@ -1014,7 +1014,7 @@ pub fn column_trouble_diagnostic(trouble: ColumnTrouble, script: &str, span: Spa
             )
             .in_file(script)
             .primary(span, "two lengths")
-            .help("combine columns of one frame, or of frames with the same rows; `merge` joins frames")
+            .help("combine columns of one frame, or of frames with the same rows. `merge` joins frames")
         ,
         ColumnTrouble::Overflow { row, operation } =>
             Diagnostic::error(
@@ -1023,7 +1023,7 @@ pub fn column_trouble_diagnostic(trouble: ColumnTrouble, script: &str, span: Spa
             )
             .in_file(script)
             .primary(span, "the operation")
-            .help("Ints are 64-bit; a Float column (`1.0 * x`) holds larger magnitudes with 53 bits of precision")
+            .help("Ints are 64-bit. A Float column (`1.0 * x`) holds larger magnitudes with 53 bits of precision")
         ,
         ColumnTrouble::Types {
             code,
@@ -1051,7 +1051,7 @@ pub fn column_trouble_diagnostic(trouble: ColumnTrouble, script: &str, span: Spa
                     Diagnostic::error("Z0216", format!("\"{text}\" is not a level of the category"))
                         .in_file(script)
                         .primary(span, format!("the levels are {listed}"))
-                        .help("write one of the levels, in quotes; a category compares with text by its levels")
+                        .help("write one of the levels, in quotes. A category compares with text by its levels")
                 ,
                 Some(row) =>
                     Diagnostic::error(
@@ -1068,7 +1068,7 @@ pub fn column_trouble_diagnostic(trouble: ColumnTrouble, script: &str, span: Spa
             let help = match code {
                 Some(code) => format!("write `{symbol} {code}`: {code} is the code labelled \"{text}\""),
                 None => format!(
-                    "the labels are {}; compare with a code",
+                    "the labels are {}. Compare with a code",
                     labels.iter().map(|(code, label)| format!("{code} {label}")).collect::<Vec<_>>().join(", ")
                 ),
             };
@@ -1081,13 +1081,13 @@ pub fn column_trouble_diagnostic(trouble: ColumnTrouble, script: &str, span: Spa
             Diagnostic::error("Z0221", format!("`{symbol}` needs an ordered category, and this one has no order"))
                 .in_file(script)
                 .primary(span, "a category without an order")
-                .help("`==` and `!=` work on any category; `category(x, levels: [...], ordered: true)` gives it an order")
+                .help("`==` and `!=` work on any category. `category(x, levels: [...], ordered: true)` gives it an order")
         ,
         ColumnTrouble::DifferentLevels { symbol } =>
             Diagnostic::error("Z0221", format!("`{symbol}` compares two categories with different levels"))
                 .in_file(script)
                 .primary(span, "the levels differ")
-                .help("two categories compare by order only with the same levels in the same order; `levels(x)` shows them")
+                .help("two categories compare by order only with the same levels in the same order. `levels(x)` shows them")
         ,
     }
 }
@@ -1106,7 +1106,7 @@ pub fn warning_of(note: Note, value: &Value) -> Diagnostic {
                 }
             ),
         )
-        .help("test the divisor first, as in `b != 0 && a / b > 1`; on a frame, `where(b != 0)`"),
+        .help("test the divisor first, as in `b != 0 && a / b > 1`, or on a frame with `where(b != 0)`"),
         Note::Invalid(cause) => Diagnostic::warning("W0205", format!("{cause} gave NA")),
     }
 }
@@ -1130,7 +1130,7 @@ pub fn warnings_of(notes: Notes, messages: &mut Vec<Diagnostic>) {
                     rows(notes.division_by_zero)
                 ),
             )
-            .help("`where(b != 0)` keeps the rows with a divisor; the infinities stay otherwise"),
+            .help("`where(b != 0)` keeps the rows with a divisor. The infinities stay otherwise"),
         );
     }
     for (cause, n) in notes.invalid {

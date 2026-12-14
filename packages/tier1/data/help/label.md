@@ -36,7 +36,7 @@ Giving value labels to a category. A category's levels are its labels already; v
 
 > dataset(firms).label(industry, [1 => "Farming"])
 error[Z0401]: value labels name the codes of an Int variable, but `industry` is a Category variable
-  = help: a category's levels are its labels; `recode(industry, ["old" => "new"])` renames them
+  = help: a category's levels are its labels. `recode(industry, ["old" => "new"])` renames them
 
 Rename the level: `dataset(firms).recode(industry, ["Agriculture" => "Farming"])`.
 
@@ -62,7 +62,7 @@ category, recode, describe, rename
 > let staff = import("zeff:staff.csv").select([employee, region, offer, training])
 > let s = staff.label(offer, [0 => "no", 1 => "yes"])
 > s.head(3)
-note: zeff:staff.csv read as CSV: 2,400 rows × 9 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: zeff:staff.csv read as CSV: 2,400 rows × 9 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 frame: 3 rows × 4 variables
 
       employee   region   offer   training

@@ -1,6 +1,5 @@
 ---
 source: packages/tier1/data/tests/reshape.rs
-assertion_line: 195
 expression: "format!(\"{stdout}---\\n{stderr}\")"
 ---
 frame: 4 rows × 4 variables
@@ -125,14 +124,14 @@ wide: 2 rows × 9 variables
   2        2       40.67       27.38       35.68        22.2          NA          NA          NA          NA
 11
 ---
-note: append: 2 rows added below 2 rows; `region` only in this_year, filled with NA below; `founded` only in last_year, filled with NA above (line 3)
+note: append: 2 rows added below 2 rows. `region` only in this_year, filled with NA below. `founded` only in last_year, filled with NA above (line 3)
 note: append: 0 rows added below 2 rows (line 4)
-note: append: 2 rows added below 0 rows; `region` only in the frame, filled with NA below; `founded` only in last_year, filled with NA above (line 5)
+note: append: 2 rows added below 0 rows. `region` only in the frame, filled with NA below. `founded` only in last_year, filled with NA above (line 5)
 note: `g` replaced the variable of that name (line 6)
 note: `g` replaced the variable of that name (line 7)
 note: append: 2 rows added below 2 rows (line 8)
 note: append: 2 rows added below 2 rows (line 9)
-note: append: 1 row added below 1 row; `v` only in labelled, filled with NA below; `w` only in the frame, filled with NA above (line 11)
+note: append: 1 row added below 1 row. `v` only in labelled, filled with NA below. `w` only in the frame, filled with NA above (line 11)
 note: append: 1 row added below 2 rows (line 13)
 note: append: 1 row added below 2 rows (line 14)
 note: the panel declaration `firm × year` dropped: the frame has no such declaration (line 14)
@@ -142,9 +141,9 @@ note: to_long: 2 columns of `sales_` into 4 rows as `year` and `sales` (line 18)
 note: to_long: 1 column of `sales_` into 2 rows as `year` and `sales` (line 19)
 note: to_long: 2 columns of `on_` into 4 rows as `day` and `v` (line 20)
 note: to_long: 2 columns of `x_` into 4 rows as `which` and `x` (line 21)
-note: to_wide: 2 columns of `sales` by `year`, 3 rows of `firm`; `region` left out: name it in `id:` to keep it (line 23)
+note: to_wide: 2 columns of `sales` by `year`, 3 rows of `firm`. `region` left out: name it in `id:` to keep it (line 23)
 note: to_wide: 2 columns of `sales` by `year`, 3 rows of `firm, region` (line 24)
-note: to_wide: 2 columns of `region` by `year`, 3 rows of `firm`; `sales` left out: name it in `id:` to keep it (line 25)
+note: to_wide: 2 columns of `region` by `year`, 3 rows of `firm`. `sales` left out: name it in `id:` to keep it (line 25)
 note: to_wide: 2 columns of `v` by `region`, 2 rows of `firm` (line 26)
 note: to_wide: 2 columns of `v` by `year`, 2 rows of `firm` (line 27)
 note: to_wide: 8 columns of `wage` by `year`, 2 rows of `worker` (line 29)

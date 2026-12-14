@@ -51,19 +51,19 @@ now, date, time_between
 > today()
 2026-11-01
 note[W0703]: today() read the clock: 2026-11-01 (line 1)
-  = help: the value depends on when the script runs; `zeff run --replay` will reuse it (release 0.11.0)
+  = help: the value depends on when the script runs. `zeff run --replay` will reuse it (release 0.11.0)
 
 // Whole days from today to a date.
 > time_between(today(), date("2027-01-01"))
 61
 note[W0703]: today() read the clock: 2026-11-01 (line 2)
-  = help: the value depends on when the script runs; `zeff run --replay` will reuse it (release 0.11.0)
+  = help: the value depends on when the script runs. `zeff run --replay` will reuse it (release 0.11.0)
 
 // Bound to a name, the clock is read once and the day used three times.
 > let on = today()
 > [year(on), month(on), day(on)]
 note[W0703]: today() read the clock: 2026-11-01 (line 3)
-  = help: the value depends on when the script runs; `zeff run --replay` will reuse it (release 0.11.0)
+  = help: the value depends on when the script runs. `zeff run --replay` will reuse it (release 0.11.0)
 2026
 11
 1
@@ -77,4 +77,4 @@ frame: 3 rows × 5 variables
   2      2   Agriculture      5   1957-07-02    69
   3      3   Agriculture      3   1998-11-07    27
 note[W0703]: today() read the clock: 2026-11-01 (line 5)
-  = help: the value depends on when the script runs; `zeff run --replay` will reuse it (release 0.11.0)
+  = help: the value depends on when the script runs. `zeff run --replay` will reuse it (release 0.11.0)

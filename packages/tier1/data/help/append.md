@@ -34,7 +34,7 @@ Stacking frames in which one column has two types, as when an identifier was rea
 
 > this_year.append(frame(firm = ["3"], revenue = [5.5]))
 error[Z0609]: `firm` is a column of Int in this_year and of Str in the frame
-  = help: the rows of one column have one type; convert one side first with `to`, or `drop` the column from one frame
+  = help: the rows of one column have one type. Convert one side first with `to`, or `drop` the column from one frame
 
 Convert one side first with `to`, so that the column has one type in both.
 
@@ -73,7 +73,7 @@ frame: 4 rows × 3 variables
   2      2         8   South
   3      1        11   NA
   4      3         7   NA
-note: append: 2 rows added below 2 rows; `region` only in this_year, filled with NA below (line 7)
+note: append: 2 rows added below 2 rows. `region` only in this_year, filled with NA below (line 7)
 
 // A chain of appends has one note.
 > y2019

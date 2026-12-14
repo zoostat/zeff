@@ -44,7 +44,7 @@ fn go_with(files: &[(&str, &[u8])], script: &str) -> (i32, String, String) {
 fn without_format_notes(stderr: &str) -> String {
     stderr
         .lines()
-        .filter(|l| !(l.contains(" read as ") && l.contains(", types guessed; ")))
+        .filter(|l| !(l.contains(" read as ") && l.contains(", types guessed. ")))
         .map(|l| format!("{l}\n"))
         .collect()
 }
@@ -56,7 +56,7 @@ fn plural(n: usize, one: &str, many: &str) -> String {
 /// The note of section 6.1 for a CSV file of `rows` rows and `cols` variables.
 fn format_note(path: &str, rows: usize, cols: usize, line: usize) -> String {
     format!(
-        "note: {path} read as CSV: {} × {}, types guessed; CSV carries no labels, value labels or categories (line {line})\n",
+        "note: {path} read as CSV: {} × {}, types guessed. CSV carries no labels, value labels or categories (line {line})\n",
         plural(rows, "row", "rows"),
         plural(cols, "variable", "variables")
     )

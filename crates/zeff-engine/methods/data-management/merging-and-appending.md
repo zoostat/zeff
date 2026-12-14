@@ -31,7 +31,7 @@ frame: 3 rows × 6 variables, panel worker × year
   1        1   2015     99   18.08      3   1993-12-14
   2        1   2016     99   17.28      3   1993-12-14
   3        1   2017     99   20.93      3   1993-12-14
-note: merge: 18,412 rows matched; 0 left rows unmatched; 3 right rows unmatched (line 3)
+note: merge: 18,412 rows matched, 0 left rows unmatched, 3 right rows unmatched (line 3)
 
 ## What it uses
 merge on: join: relation: suffixes:

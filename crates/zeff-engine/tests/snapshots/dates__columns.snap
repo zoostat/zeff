@@ -1,6 +1,5 @@
 ---
 source: crates/zeff-engine/tests/dates.rs
-assertion_line: 321
 expression: "format!(\"{stdout}---\\n{stderr}\")"
 ---
 f: 4 rows × 2 variables
@@ -91,8 +90,8 @@ frame: 2 rows × 1 variable
   2   2026-10-16T09:30:00
 ---
 warning[W0203]: "2026-02-30" could not be converted to Date and became NA (line 1)
-  = help: the page of `to` lists what converts; `is_missing` finds the NA afterwards
-note: 1 row dropped where `sold > to("2000-01-01", Date)` was NA; `f.where(is_missing(sold))` lists them (line 4)
+  = help: the page of `to` lists what converts. `is_missing` finds the NA afterwards
+note: 1 row dropped where `sold > to("2000-01-01", Date)` was NA. `f.where(is_missing(sold))` lists them (line 4)
 warning[W0206]: `recode`: 1950-01-01 is not a value of `sold` (line 9)
-  = help: check the spelling or the type of the key; the other keys were applied
+  = help: check the spelling or the type of the key. The other keys were applied
 note: `sold` recoded: 1 row changed (line 9)

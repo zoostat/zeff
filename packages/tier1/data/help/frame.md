@@ -27,7 +27,7 @@ Giving lists of different lengths, as when a value that is not known is left out
 
 > frame(id = [1, 2, 3], wage = [23.4, 19.0])
 error[Z0217]: `frame` needs lists of one length: `id` has 3 values and `wage` has 2
-  = help: give every column the same number of values; write `NA` for a value that is missing
+  = help: give every column the same number of values. Write `NA` for a value that is missing
 
 Write `NA` where a value is missing: `frame(id = [1, 2, 3], wage = [23.4, 19.0, NA])` has three rows.
 

@@ -1,6 +1,5 @@
 ---
 source: packages/tier1/text/tests/format.rs
-assertion_line: 201
 expression: out
 ---
 format(date("2026-10-16"), digits: 2)
@@ -11,7 +10,7 @@ error[Z0401]: `digits:` of `format` does not apply to a Date
 1 | format(date("2026-10-16"), digits: 2)
   |                                    ^ an option for numbers
   |
-  = help: `digits:` and `big_mark:` shape a number; a date prints by its `pattern:`
+  = help: `digits:` and `big_mark:` shape a number. A date prints by its `pattern:`
 
 format(date("2026-10-16"), big_mark: ",")
 ---
@@ -21,7 +20,7 @@ error[Z0401]: `big_mark:` of `format` does not apply to a Date
 1 | format(date("2026-10-16"), big_mark: ",")
   |                                      ^^^ an option for numbers
   |
-  = help: `digits:` and `big_mark:` shape a number; a date prints by its `pattern:`
+  = help: `digits:` and `big_mark:` shape a number. A date prints by its `pattern:`
 
 format(3.14, pattern: "%Y")
 ---
@@ -31,7 +30,7 @@ error[Z0401]: `pattern:` of `format` does not apply to a Float
 1 | format(3.14, pattern: "%Y")
   |                       ^^^^ an option for dates
   |
-  = help: `pattern:` prints a date or a time, as `pattern: "%d/%m/%Y"`; a number is shaped by `digits:` and `big_mark:`
+  = help: `pattern:` prints a date or a time, as `pattern: "%d/%m/%Y"`. A number is shaped by `digits:` and `big_mark:`
 
 format(date("2026-10-16"), pattern: "%Q")
 ---
@@ -71,7 +70,7 @@ error[Z0410]: `format` takes `pattern:` for a date or `digits:` for a number, no
 1 | format(3.14, digits: 2, pattern: "%Y")
   |                                  ^^^^ `pattern:` beside an option for numbers
   |
-  = help: a date prints by its `pattern:`; a number by its `digits:` and `big_mark:`
+  = help: a date prints by its `pattern:`, a number by its `digits:` and `big_mark:`
 
 format(date("2026-10-16"), big_mark: ",", pattern: "%Y")
 ---
@@ -81,7 +80,7 @@ error[Z0410]: `format` takes `pattern:` for a date or `big_mark:` for a number, 
 1 | format(date("2026-10-16"), big_mark: ",", pattern: "%Y")
   |                                                    ^^^^ `pattern:` beside an option for numbers
   |
-  = help: a date prints by its `pattern:`; a number by its `digits:` and `big_mark:`
+  = help: a date prints by its `pattern:`, a number by its `digits:` and `big_mark:`
 
 format(3.14, digits: -1)
 ---
@@ -152,4 +151,4 @@ error[Z0401]: `digits:` of `format` does not apply to a Date (row 1)
 2 | f.add(t = format(d, digits: 1))
   |                             ^ an option for numbers
   |
-  = help: `digits:` and `big_mark:` shape a number; a date prints by its `pattern:`
+  = help: `digits:` and `big_mark:` shape a number. A date prints by its `pattern:`

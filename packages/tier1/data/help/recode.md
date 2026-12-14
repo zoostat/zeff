@@ -40,7 +40,7 @@ Giving a new value of another type. `recode` keeps the type of the variable:
 
 > dataset(firms).recode(size, [0 => "none"])
 error[Z0401]: `size` is an Int variable, but a value of the mapping is a Str
-  = help: `recode` keeps a variable's type, so the keys and values are whole numbers or `NA`; `add(size = ...)` makes a variable of another type
+  = help: `recode` keeps a variable's type, so the keys and values are whole numbers or `NA`. `add(size = ...)` makes a variable of another type
 
 Keep to the type, `recode(size, [0 => NA])`, or make a text variable with `add`.
 
@@ -67,7 +67,7 @@ category, levels, base, label, update
 > let wages = dataset(wages)
 > let w = wages.recode(industry, ["Mining" => "Other", "Utilities" => "Other"])
 > levels(w["industry"])
-note: `industry` recoded: 570 rows changed; 11 levels, from 12 (line 2)
+note: `industry` recoded: 570 rows changed, 11 levels, from 12 (line 2)
 Agriculture
 Other
 Construction
@@ -84,12 +84,12 @@ Public administration
 > levels(category(wages.recode(female, [0 => 2])["female"]))
 female
 male
-note: `female` recoded: 9,491 rows changed; the value labels follow their codes (line 4)
+note: `female` recoded: 9,491 rows changed, and the value labels follow their codes (line 4)
 
 // Values of a number.
 > let staff = import("zeff:staff.csv").select([employee, site, region])
 > staff.recode(site, [1 => 10, 2 => 10]).head(3)
-note: zeff:staff.csv read as CSV: 2,400 rows × 9 variables, types guessed; CSV carries no labels, value labels or categories (line 5)
+note: zeff:staff.csv read as CSV: 2,400 rows × 9 variables, types guessed. CSV carries no labels, value labels or categories (line 5)
 frame: 3 rows × 3 variables
 
       employee   site   region
@@ -106,7 +106,7 @@ frame: 2 rows × 3 variables
   1          1      9   S
   2          2      7   S
 warning[W0206]: `recode`: "Sout" is not a value of `region` (line 7)
-  = help: check the spelling or the type of the key; the other keys were applied
+  = help: check the spelling or the type of the key. The other keys were applied
 note: `region` recoded: 599 rows changed (line 7)
 
 // `NA` as a value makes rows missing.

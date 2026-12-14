@@ -8,4 +8,4 @@ error[Z0607]: data row 14,206 (line 14,207) of `data/wages.csv` has 3 fields, bu
 1 | let d = import("data/wages.csv")
   |         ^^^^^^ every row must have the same number of fields
   |
-  = help: a delimiter inside a value must be in quotes, as in "Smith, John"; otherwise fix the row
+  = help: a delimiter inside a value must be in quotes, as in "Smith, John". Otherwise fix the row

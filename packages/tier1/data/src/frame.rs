@@ -37,7 +37,7 @@ pub fn frame(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                         .in_file(ctx.script)
                         .primary(span, format!("{} here", count(n as u64)))
                         .secondary(*first_span, format!("{} here", count(*m as u64)))
-                        .help("give every column the same number of values; write `NA` for a value that is missing"),
+                        .help("give every column the same number of values. Write `NA` for a value that is missing"),
                     ));
                 }
                 Some(_) => {}
@@ -78,7 +78,7 @@ pub fn frame(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                     .in_file(ctx.script)
                     .primary(span, format!("{} here", count(items.len() as u64)))
                     .secondary(*first_span, format!("{} here", count(*n as u64)))
-                    .help("give every column the same number of values; write `NA` for a value that is missing"),
+                    .help("give every column the same number of values. Write `NA` for a value that is missing"),
                 ));
             }
             Some(_) => {}
@@ -114,10 +114,10 @@ fn column_from(items: &[Value], name: &str, span: Span, script: &str) -> Result<
             Value::Na => nas += 1,
             other => {
                 return Err(fail(
-                    Diagnostic::error("Z0401", format!("`{name}` holds {}; a column holds Bool, Int, Float, Str, Date or DateTime values", article(other.type_name())))
+                    Diagnostic::error("Z0401", format!("`{name}` holds {}. A column holds Bool, Int, Float, Str, Date or DateTime values", article(other.type_name())))
                         .in_file(script)
                         .primary(span, "not a value a column can hold")
-                        .help("a frame's columns are flat lists of values; nested lists and records arrive with the opaque column types after 1.0"),
+                        .help("a frame's columns are flat lists of values. Nested lists and records arrive with the opaque column types after 1.0"),
                 ));
             }
         }
@@ -172,7 +172,7 @@ fn column_from(items: &[Value], name: &str, span: Span, script: &str) -> Result<
             )
             .in_file(script)
             .primary(span, "a column holds one type")
-            .help("put values of one type in each column; Int and Float join as Float"),
+            .help("put values of one type in each column. Int and Float join as Float"),
         ));
     }
     Ok(if bools > 0 {

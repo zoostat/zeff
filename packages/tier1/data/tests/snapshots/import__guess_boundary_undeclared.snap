@@ -6,6 +6,6 @@ error[Z0606]: data row 1,001 (line 1,002) of `data/guess_boundary.csv` has text 
  --> scripts/main.zeff:1:9
   |
 1 | let d = import("data/guess_boundary.csv")
-  |         ^^^^^^ column `hours` read as Int from the first 1,000 rows; data row 1,001 holds "varies"
+  |         ^^^^^^ column `hours` read as Int from the first 1,000 rows, and data row 1,001 holds "varies"
   |
   = help: declare it with `types: {hours: Str}`, add "varies" to `na_values:`, or fix the file

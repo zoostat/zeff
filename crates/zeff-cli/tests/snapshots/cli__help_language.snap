@@ -30,7 +30,7 @@ EXAMPLE
     27.3695
     warning[W0201]: 211 rows with NA in wage were skipped (line 6)
     26
-    note: 211 rows dropped where `wage > 100` was NA; `w.where(is_missing(wage))` lists them (line 7)
+    note: 211 rows dropped where `wage > 100` was NA. `w.where(is_missing(wage))` lists them (line 7)
 
 RULES WORTH KNOWING
     - A comparison with `NA` is `NA`, not false: `x == NA` is always `NA`, so test with

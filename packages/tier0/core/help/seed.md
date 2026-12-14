@@ -36,7 +36,7 @@ Setting the seed after something has drawn, or a second time. The draws already 
 
 > seed(5)
 error[Z0111]: `seed` comes after a statement that has already drawn random numbers
-  = help: put `seed(5)` at the top of the script, before the first draw; the draws so far used the seed 20261019
+  = help: put `seed(5)` at the top of the script, before the first draw. The draws so far used the seed 20261019
 
 Put `seed(n)` once, at the top of the script, before the first statement that draws.
 

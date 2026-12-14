@@ -41,7 +41,7 @@ Saying that the rest of each name is a date when it is a year. The names must re
 
 > wide.to_long("wage_", id: worker, names_to: "year", values_to: "wage", names_type: Date)
 error[Z0610]: `wage_2019` does not end in a date written as 2010-01-31: `2019` after `wage_`
-  = help: `names_type: Str` keeps the rest of each name as text; `rename` a column whose name is wrong
+  = help: `names_type: Str` keeps the rest of each name as text. `rename` a column whose name is wrong
 
 A year is a whole number: `names_type: Int`.
 

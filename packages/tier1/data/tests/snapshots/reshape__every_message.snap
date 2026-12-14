@@ -1,6 +1,5 @@
 ---
 source: packages/tier1/data/tests/reshape.rs
-assertion_line: 221
 expression: out
 ---
 let a = frame(id = [1, 2], year = [2010, 2011])
@@ -13,7 +12,7 @@ error[Z0609]: `year` is a column of Int in a and of Str in b
 3 | a.append(b)
   |          ^ a column of another type
   |
-  = help: the rows of one column have one type; convert one side first with `to`, or `drop` the column from one frame
+  = help: the rows of one column have one type. Convert one side first with `to`, or `drop` the column from one frame
 
 frame(id = [1], d = [date("2020-01-01")]).append(frame(id = [2], d = ["2020-01-02"]))
 ---
@@ -23,7 +22,7 @@ error[Z0609]: `d` is a column of Date in the frame and of Str in the frame
 1 | frame(id = [1], d = [date("2020-01-01")]).append(frame(id = [2], d = ["2020-01-02"]))
   |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ a column of another type
   |
-  = help: the rows of one column have one type; convert one side first with `to`, or `drop` the column from one frame
+  = help: the rows of one column have one type. Convert one side first with `to`, or `drop` the column from one frame
 
 let sales = frame(firm = [1, 2], sales_2010 = [120, 80], sales_total = [250, 160])
 sales.to_long("sales_", id: firm, names_to: "year", values_to: "sales", names_type: Int)
@@ -34,7 +33,7 @@ error[Z0610]: `sales_total` does not end in a whole number: `total` after `sales
 2 | sales.to_long("sales_", id: firm, names_to: "year", values_to: "sales", names_type: Int)
   |                                                                                     ^^^ the type the names do not fit
   |
-  = help: `names_type: Str` keeps the rest of each name as text; `rename` a column whose name is wrong
+  = help: `names_type: Str` keeps the rest of each name as text. `rename` a column whose name is wrong
 
 frame(firm = [1, 2], sales_2010 = [120, 80]).to_long("revenue_", id: firm, names_to: "year", values_to: "sales")
 ---
@@ -44,7 +43,7 @@ error[Z0610]: no variable of the frame begins with `revenue_`
 1 | frame(firm = [1, 2], sales_2010 = [120, 80]).to_long("revenue_", id: firm, names_to: "year", values_to: "sales")
   |                                                      ^^^^^^^^^^ a stub no name begins with
   |
-  = help: the variables are: firm, sales_2010; the stub is the start the repeated names share, such as `sales_` for `sales_2010`
+  = help: the variables are: firm, sales_2010. The stub is the start the repeated names share, such as `sales_` for `sales_2010`
 
 frame(firm = [1, 2], sales_2010 = [120, 80], sales_2011 = ["x", "y"]).to_long("sales_", id: firm, names_to: "year", values_to: "sales")
 ---
@@ -84,7 +83,7 @@ error[Z0610]: `sales_2010` does not end in a date written as 2010-01-31: `2010` 
 1 | frame(firm = [1, 2], sales_2010 = [120, 80]).to_long("sales_", id: firm, names_to: "year", values_to: "sales", names_type: Date)
   |                                                                                                                            ^^^^ the type the names do not fit
   |
-  = help: `names_type: Str` keeps the rest of each name as text; `rename` a column whose name is wrong
+  = help: `names_type: Str` keeps the rest of each name as text. `rename` a column whose name is wrong
 
 frame(firm = [1, 2], sales_2010 = [120, 80]).to_long("sales_", id: company, names_to: "year", values_to: "sales")
 ---
@@ -105,7 +104,7 @@ error[Z0611]: `firm` 1 appears twice at `year` 2010
 2 | long.to_wide(values_from: sales, id: firm, names_from: year)
   |                                      ^^^^ an id with two rows for one name
   |
-  = help: `duplicates([firm, year])` lists the repeated pairs; `aggregate` them or add the variable that tells them apart to `id:`
+  = help: `duplicates([firm, year])` lists the repeated pairs. `aggregate` them or add the variable that tells them apart to `id:`
 
 frame(firm = [1, 2], year = [2010, 2011], sales = [1, 2]).to_wide(values_from: sales, names_from: year)
 ---

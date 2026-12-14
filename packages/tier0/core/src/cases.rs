@@ -281,7 +281,7 @@ pub fn diagnostic(
                         with_article(column.ty().name())
                     ),
                     "not a condition",
-                    "write a comparison, `x > 0`, or a Bool variable; the catch-all is `_`",
+                    "write a comparison, `x > 0`, or a Bool variable. The catch-all is `_`",
                 ),
                 other => (
                     format!(
@@ -307,7 +307,7 @@ pub fn diagnostic(
         )
         .in_file(script)
         .primary(at(*part), "a column of another length")
-        .help("two columns combine only when they belong to the same frame or have the same length; `merge` joins frames first"),
+        .help("two columns combine only when they belong to the same frame or have the same length. `merge` joins frames first"),
         Trouble::Category { arm } => Diagnostic::error(
             "Z0214",
             "a `case` arm gives a Category column, which does not combine row by row with the other arms",

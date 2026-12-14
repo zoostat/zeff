@@ -119,10 +119,10 @@ pub fn label(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             if column.ty() != ColumnType::Int {
                 let help = match column.ty() {
                     ColumnType::Category => format!(
-                        "a category's levels are its labels; `recode({name}, [\"old\" => \"new\"])` renames them"
+                        "a category's levels are its labels. `recode({name}, [\"old\" => \"new\"])` renames them"
                     ),
                     ColumnType::Str => format!(
-                        "`category({name})` makes a category whose levels are the texts; `to({name}, Int)` gives codes to label"
+                        "`category({name})` makes a category whose levels are the texts. `to({name}, Int)` gives codes to label"
                     ),
                     _ => format!(
                         "`to({name}, Int)` gives whole numbers to label when the values are whole"
@@ -241,9 +241,9 @@ pub fn recode(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             )
         };
         let help = if column.ty() == ColumnType::Category {
-            format!("`levels({name})` lists the levels; the other keys were applied")
+            format!("`levels({name})` lists the levels. The other keys were applied")
         } else {
-            "check the spelling or the type of the key; the other keys were applied".to_string()
+            "check the spelling or the type of the key. The other keys were applied".to_string()
         };
         ctx.message(Diagnostic::warning("W0206", message).help(help));
     }
@@ -254,10 +254,10 @@ pub fn recode(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     };
     let mut note = format!("`{name}` recoded: {rows}");
     if let Some(levels) = &outcome.levels {
-        note.push_str(&format!("; {levels}"));
+        note.push_str(&format!(", {levels}"));
     }
     if outcome.labels_followed {
-        note.push_str("; the value labels follow their codes");
+        note.push_str(", and the value labels follow their codes");
     }
     ctx.message(Diagnostic::plain_note(note));
     // A recoded unit or time variable drops the panel declaration (section 6, "Panels").
@@ -280,14 +280,14 @@ fn wrong_kind(
     let ty = column.ty();
     let help = if ty == ColumnType::Category {
         format!(
-            "the keys are levels and the values new names, both in quotes, or `NA`; `levels({name})` lists the levels"
+            "the keys are levels and the values new names, both in quotes, or `NA`. `levels({name})` lists the levels"
         )
     } else if ty == ColumnType::Int
         && matches!(found, Value::Str(_))
         && column.metadata().value_labels().is_some()
     {
         format!(
-            "write the code a label stands for, `[0 => 2]`; `category({name})` makes a category whose levels are the labels, which `recode` merges by name"
+            "write the code a label stands for, `[0 => 2]`. `category({name})` makes a category whose levels are the labels, which `recode` merges by name"
         )
     } else {
         let kind = match ty {
@@ -299,7 +299,7 @@ fn wrong_kind(
             _ => "`true` or `false`",
         };
         format!(
-            "`recode` keeps a variable's type, so the keys and values are {kind} or `NA`; `add({name} = ...)` makes a variable of another type"
+            "`recode` keeps a variable's type, so the keys and values are {kind} or `NA`. `add({name} = ...)` makes a variable of another type"
         )
     };
     fail(

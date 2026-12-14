@@ -135,7 +135,7 @@ fn weights_of(
                 format!("`weights:` has {} in {}: {}", plural(n, "negative value", "negative values"), if n == 1 { "row" } else { "rows" }, list(&rows, n)),
             )
             .primary(span, "a weight is never negative")
-            .help(format!("`where({name} >= 0)` keeps the rows with a usable weight; a zero weight leaves its row out")),
+            .help(format!("`where({name} >= 0)` keeps the rows with a usable weight. A zero weight leaves its row out")),
             WeightError::Infinite { rows, count: n } => Diagnostic::error(
                 "Z0401",
                 format!("`weights:` has {} in {}: {}", plural(n, "infinite value", "infinite values"), if n == 1 { "row" } else { "rows" }, list(&rows, n)),
@@ -156,7 +156,7 @@ fn weights_of(
                 ),
             )
             .primary(span, "more observations than a count can hold")
-            .help("frequency weights count the observations each row stands for; check that `weights:` names the count and not a measurement"),
+            .help("frequency weights count the observations each row stands for. Check that `weights:` names the count and not a measurement"),
         };
         fail(d.in_file(ctx.script))
     })?;
@@ -553,7 +553,7 @@ fn statistic_method(
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(1), "the operation")
-            .help("Ints are 64-bit; `1.0 * x` makes a Float variable with 53 bits of precision"),
+            .help("Ints are 64-bit. `1.0 * x` makes a Float variable with 53 bits of precision"),
         )
     };
     match grouped {
@@ -815,7 +815,7 @@ pub fn quantile(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                 .in_file(ctx.script)
                 .primary(ctx.span_of(3), "not a quantile definition")
                 .help(
-                    "`type: 7` is R's default; Hyndman and Fan (1996) number the nine definitions",
+                    "`type: 7` is R's default. Hyndman and Fan (1996) number the nine definitions",
                 ),
             ));
         }

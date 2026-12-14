@@ -57,4 +57,4 @@ EXAMPLES
     // The note counts the rows where the condition was `NA`.
     > wages.where(exper > 10).n_rows()
     7902
-    note: 13 rows dropped where `exper > 10` was NA; `wages.where(is_missing(exper))` lists them
+    note: 13 rows dropped where `exper > 10` was NA. `wages.where(is_missing(exper))` lists them

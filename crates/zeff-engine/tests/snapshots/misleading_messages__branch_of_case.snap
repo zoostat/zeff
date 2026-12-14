@@ -30,7 +30,7 @@ frame: 7 rows × 5 variables
   6   12          b   6   1      12
   7   none        b   0   3      NA
 warning[W0203]: 2 values could not be converted to Int and became NA: "x7", "none" (line 2)
-  = help: the page of `to` lists what converts; `is_missing` finds the NA afterwards
+  = help: the page of `to` lists what converts. `is_missing` finds the NA afterwards
 
 ====
 let d = frame(floor_txt = ["Ground", "3", "Upper", "x7", "Lower", "12", "none"], g = ["a", "a", "a", "b", "b", "b", "b"], x = [1.0, 0.0, 3.0, 0.0, 5.0, 6.0, 0.0], y = [0.0, 0.0, 1.0, 0.0, 2.0, 1.0, 3.0])
@@ -62,7 +62,7 @@ frame: 7 rows × 5 variables
   6   12          b   6   1     6
   7   none        b   0   3     0
 warning[W0204]: division by zero gave Inf or -Inf in 1 row (line 2)
-  = help: `where(b != 0)` keeps the rows with a divisor; the infinities stay otherwise
+  = help: `where(b != 0)` keeps the rows with a divisor. The infinities stay otherwise
 warning[W0205]: 0 / 0 gave NA in 2 rows (line 2)
 
 ====
@@ -80,7 +80,7 @@ frame: 7 rows × 5 variables
   6   12          b   6   1     6
   7   none        b   0   3     0
 warning[W0204]: division by zero gave Inf or -Inf in 1 row (line 2)
-  = help: `where(b != 0)` keeps the rows with a divisor; the infinities stay otherwise
+  = help: `where(b != 0)` keeps the rows with a divisor. The infinities stay otherwise
 warning[W0205]: 0 / 0 gave NA in 2 rows (line 2)
 
 ====
@@ -108,7 +108,7 @@ frame: 2 rows × 4 variables
   1   Ground      a   1   0
   2   12          b   6   1
 warning[W0203]: 2 values could not be converted to Int and became NA: "x7", "none" (line 2)
-  = help: the page of `to` lists what converts; `is_missing` finds the NA afterwards
+  = help: the page of `to` lists what converts. `is_missing` finds the NA afterwards
 note: 2 rows dropped where `case { floor_txt == "Ground" => true, floor_txt == "Upper" => false, floor_txt == "Lower" => false, _ => to(floor_txt, Int) > 5 }` was NA (line 2)
 
 ====
@@ -126,9 +126,9 @@ frame: 7 rows × 5 variables
   6   12          b   6   1   12
   7   none        b   0   3   NA
 warning[W0203]: 1 value could not be converted to Int and became NA: "Upper" (line 2)
-  = help: the page of `to` lists what converts; `is_missing` finds the NA afterwards
+  = help: the page of `to` lists what converts. `is_missing` finds the NA afterwards
 warning[W0203]: 3 values could not be converted to Int and became NA: "x7", "Lower", "none" (line 2)
-  = help: the page of `to` lists what converts; `is_missing` finds the NA afterwards
+  = help: the page of `to` lists what converts. `is_missing` finds the NA afterwards
 
 ====
 let d = frame(floor_txt = ["Ground", "3", "Upper", "x7", "Lower", "12", "none"], g = ["a", "a", "a", "b", "b", "b", "b"], x = [1.0, 0.0, 3.0, 0.0, 5.0, 6.0, 0.0], y = [0.0, 0.0, 1.0, 0.0, 2.0, 1.0, 3.0])
@@ -145,4 +145,4 @@ frame: 7 rows × 5 variables
   6   12          b   6   1     6
   7   none        b   0   3     0
 warning[W0203]: 1 value could not be converted to Float and became NA: "x7" (line 2)
-  = help: the page of `to` lists what converts; `is_missing` finds the NA afterwards
+  = help: the page of `to` lists what converts. `is_missing` finds the NA afterwards

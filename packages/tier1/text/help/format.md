@@ -47,7 +47,7 @@ Giving a number a pattern, as `sprintf` takes one in R. `pattern:` is for dates 
 
 > format(3.14159, pattern: "%.2f")
 error[Z0401]: `pattern:` of `format` does not apply to a Float
-  = help: `pattern:` prints a date or a time, as `pattern: "%d/%m/%Y"`; a number is shaped by `digits:` and `big_mark:`
+  = help: `pattern:` prints a date or a time, as `pattern: "%d/%m/%Y"`. A number is shaped by `digits:` and `big_mark:`
 
 Say the decimals by name: `format(3.14159, digits: 2)` is `3.14`.
 

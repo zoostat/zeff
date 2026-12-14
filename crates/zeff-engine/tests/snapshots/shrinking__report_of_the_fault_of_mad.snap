@@ -47,7 +47,7 @@ persists without it.
 - seed: none is set by these statements
 - warnings and notes before the failure:
 
-    note: data/measures.csv read as CSV: 1 row × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+    note: data/measures.csv read as CSV: 1 row × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
 ## The data
 

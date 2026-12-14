@@ -29,7 +29,7 @@ frame: 3 rows × 4 variables
   1     1651   104.59     18   Services
   2      997    95.49     15   Manufacturing
   3     3540    93.81     13   Retail
-note: 26 rows dropped where `year == 2019 && wage > 60` was NA; `w.where(is_missing(wage))` lists them (line 2)
+note: 26 rows dropped where `year == 2019 && wage > 60` was NA. `w.where(is_missing(wage))` lists them (line 2)
 note: the panel declaration `worker × year` dropped: `select` left out `year` (line 2)
 
 ## What it uses

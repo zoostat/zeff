@@ -1,6 +1,5 @@
 ---
 source: packages/tier0/core/tests/types.rs
-assertion_line: 291
 expression: all
 ---
 > to(2.5, Int)
@@ -18,25 +17,25 @@ warning[W0202]: Inf has a fraction, so to(Int) gave NA (line 1)
 > to("1,000", Float)
 NA
 warning[W0203]: "1,000" could not be converted to Float and became NA (line 1)
-  = help: the page of `to` lists what converts; `is_missing` finds the NA afterwards
+  = help: the page of `to` lists what converts. `is_missing` finds the NA afterwards
 [exit 0]
 
 > to(7, Bool)
 NA
 warning[W0203]: 7 could not be converted to Bool and became NA (line 1)
-  = help: the page of `to` lists what converts; `is_missing` finds the NA afterwards
+  = help: the page of `to` lists what converts. `is_missing` finds the NA afterwards
 [exit 0]
 
 > to("yes", Bool)
 NA
 warning[W0203]: "yes" could not be converted to Bool and became NA (line 1)
-  = help: the page of `to` lists what converts; `is_missing` finds the NA afterwards
+  = help: the page of `to` lists what converts. `is_missing` finds the NA afterwards
 [exit 0]
 
 > to("99999999999999999999", Int)
 NA
 warning[W0203]: "99999999999999999999" could not be converted to Int and became NA (line 1)
-  = help: the page of `to` lists what converts; `is_missing` finds the NA afterwards
+  = help: the page of `to` lists what converts. `is_missing` finds the NA afterwards
 [exit 0]
 
 > to(NA, Int)
@@ -68,7 +67,7 @@ NA
 NA
 … and 1,180 more values
 warning[W0203]: 1,200 values could not be converted to Int and became NA: "Québec", "Zürich", "São Paulo" (line 2)
-  = help: the page of `to` lists what converts; `is_missing` finds the NA afterwards
+  = help: the page of `to` lists what converts. `is_missing` finds the NA afterwards
 [exit 0]
 
 > let w = import("data/wages_large.csv")
@@ -107,7 +106,7 @@ error[Z0401]: to(Bool) is not defined for a Float
 2 | to(w["wage"], Bool)
   |               ^^^^ no conversion from Float
   |
-  = help: a Float converts to Int or Str; the table of conversions is in section 3.7 of the Language Reference
+  = help: a Float converts to Int or Str. The table of conversions is in section 3.7 of the Language Reference
 [exit 1]
 
 > let w = import("data/wages.csv")
@@ -128,7 +127,7 @@ error[Z0401]: to(Date) is not defined for an Int
 1 | to(3, Date)
   |       ^^^^ no conversion from Int
   |
-  = help: an Int converts to Float, Bool or Str; the table of conversions is in section 3.7 of the Language Reference
+  = help: an Int converts to Float, Bool or Str. The table of conversions is in section 3.7 of the Language Reference
 [exit 1]
 
 > to("2026-10-23", DateTime)

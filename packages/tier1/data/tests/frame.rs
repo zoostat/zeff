@@ -256,7 +256,7 @@ fn the_errors_of_frame_through_the_language() {
     let nested = stderr("frame(x = [[1], [2]])\n");
     assert!(
         nested.starts_with(
-            "error[Z0401]: `x` holds a List; a column holds Bool, Int, Float, Str, Date or DateTime values"
+            "error[Z0401]: `x` holds a List. A column holds Bool, Int, Float, Str, Date or DateTime values"
         ),
         "{nested}"
     );
@@ -286,7 +286,7 @@ fn the_errors_of_frame_through_the_language() {
         ("a list of NA alone", "refused, Z0219: `x` holds only `NA`"),
         (
             "a list of lists",
-            "refused, Z0401: `x` holds a List; a column holds Bool, Int, Float, Str, Date or DateTime values",
+            "refused, Z0401: `x` holds a List. A column holds Bool, Int, Float, Str, Date or DateTime values",
         ),
         (
             "a value that is no list (x = NA)",

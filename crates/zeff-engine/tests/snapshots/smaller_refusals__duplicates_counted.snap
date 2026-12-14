@@ -25,4 +25,4 @@ true
 ---
 note: no repeated values of revenue (line 9)
 note: no repeated values of revenue (line 9)
-note: merge: 4 rows matched; 1 left row unmatched; 0 right rows unmatched (line 10)
+note: merge: 4 rows matched, 1 left row unmatched, 0 right rows unmatched (line 10)

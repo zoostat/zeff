@@ -63,7 +63,7 @@ Asking for both at once, to carry values down and put 0 where there is nothing t
 
 > frame(v = [NA, 3, NA]).add(f = fill_missing(v, 0, method: forward))
 error[Z0410]: `fill_missing` takes a value or `method:`, not both
-  = help: `fill_missing(x, 0)` puts 0 where `x` is NA; `fill_missing(x, method: forward)` carries the last value down
+  = help: `fill_missing(x, 0)` puts 0 where `x` is NA. `fill_missing(x, method: forward)` carries the last value down
 
 Write one inside the other: `fill_missing(fill_missing(v, method: forward), 0)`.
 

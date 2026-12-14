@@ -30,7 +30,7 @@ Splitting at a character that means something in a regular expression. A square 
 
 > split("a[1]", "[")
 error[Z0419]: `[` is not a regular expression: unclosed character class
-  = help: the syntax is Rust's `regex` crate's: Unicode classes, no back-references or look-around (section 3.8); for a literal text, leave `regex:` off
+  = help: the syntax is Rust's `regex` crate's: Unicode classes, no back-references or look-around (section 3.8). For a literal text, leave `regex:` off
 
 Escape the character in a raw string: `split("a[1]", r"\[")` gives `a` and `1]`.
 

@@ -6,6 +6,6 @@ error[Z0606]: data row 2 (line 3) of `data/wages.csv` has text in a numeric colu
  --> scripts/main.zeff:1:9
   |
 1 | let d = import("data/wages.csv")
-  |         ^^^^^^ column `Gross Sales` declared as Int by `types:`; data row 2 holds "x"
+  |         ^^^^^^ column `Gross Sales` declared as Int by `types:`, and data row 2 holds "x"
   |
   = help: add "x" to `na_values:`, or fix the file

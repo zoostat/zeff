@@ -95,7 +95,7 @@ fn compile(
                 )
                 .in_file(ctx.script)
                 .primary(ctx.span_of(at), format!("the pattern of `{name}`"))
-                .help("the syntax is Rust's `regex` crate's: Unicode classes, no back-references or look-around (section 3.8); for a literal text, leave `regex:` off"),
+                .help("the syntax is Rust's `regex` crate's: Unicode classes, no back-references or look-around (section 3.8). For a literal text, leave `regex:` off"),
             ))
         }
     }
@@ -135,7 +135,7 @@ fn replace(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             Diagnostic::error("Z0401", "`from` of `replace` is empty")
                 .in_file(ctx.script)
                 .primary(ctx.span_of(1), "nothing to replace")
-                .help("give the text to replace; with `regex: true`, an expression that matches the empty text inserts `to` between the characters"),
+                .help("give the text to replace. With `regex: true`, an expression that matches the empty text inserts `to` between the characters"),
         ));
     }
     let (Some(s), Some(from), Some(to)) = (text_at(ctx, &args, 0)?, from, text_at(ctx, &args, 2)?)

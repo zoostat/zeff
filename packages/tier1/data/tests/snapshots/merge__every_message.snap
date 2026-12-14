@@ -145,7 +145,7 @@ error[Z0406]: `merge` needs `on:`
 1 | frame(k = [1, 2], v = [1, 2]).merge(frame(k = [1, 2], w = [3, 4]))
   |                               ^^^^^ `on:` is missing
   |
-  = help: usage: `data.merge(frame, on: firm)`; the key variables exist in both frames
+  = help: usage: `data.merge(frame, on: firm)`. The key variables exist in both frames
 
 frame(k = [1, 2], v = [1, 2]).merge(frame(k = [1, 2], w = [3, 4]), on: k, join: outer)
 ---

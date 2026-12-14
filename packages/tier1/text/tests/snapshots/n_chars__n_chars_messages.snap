@@ -51,7 +51,7 @@ error[Z0401]: `s` of `n_chars` must be a Str, but this is a column of Float
 2 | d.add(n = n_chars(x))
   |                   ^ a column of Float
   |
-  = help: a function given a column applies to every row, and the rows must be of a type it takes; `to(x, Str)` writes a value as text
+  = help: a function given a column applies to every row, and the rows must be of a type it takes. `to(x, Str)` writes a value as text
 
 let d = frame(x = [1.5, 2.5])
 n_chars(d)

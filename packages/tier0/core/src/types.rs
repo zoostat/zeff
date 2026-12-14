@@ -268,7 +268,7 @@ fn no_conversion(ctx: &CallContext<'_>, from: ColumnType, target: Target) -> Fai
         .in_file(ctx.script)
         .primary(ctx.span_of(1), format!("no conversion from {}", from.name()))
         .help(format!(
-            "{} converts to {conversions}; the table of conversions is in section 3.7 of the Language Reference",
+            "{} converts to {conversions}. The table of conversions is in section 3.7 of the Language Reference",
             with_article(from)
         )),
     )
@@ -284,7 +284,7 @@ fn unreadable_warning(ctx: &mut CallContext<'_>, shown: &str, target: Target) {
                 target.name()
             ),
         )
-        .help("the page of `to` lists what converts; `is_missing` finds the NA afterwards"),
+        .help("the page of `to` lists what converts. `is_missing` finds the NA afterwards"),
     );
 }
 
@@ -305,7 +305,7 @@ fn offset_warning(ctx: &mut CallContext<'_>, offsets: usize) {
                 if offsets == 1 { "was" } else { "were" }
             ),
         )
-        .help("a DateTime has no zone in 1.0; the instant is kept, written in UTC"),
+        .help("a DateTime has no zone in 1.0. The instant is kept, written in UTC"),
     );
 }
 
@@ -357,7 +357,7 @@ fn to(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> {
                     )
                     .in_file(ctx.script)
                     .primary(ctx.span_of(0), "a table without a frame")
-                    .help("the table of `duplicates` converts to a frame; `aggregate` computes counts and statistics by group as a frame, and a result's `estimates()` gives its estimates as one"),
+                    .help("the table of `duplicates` converts to a frame. `aggregate` computes counts and statistics by group as a frame, and a result's `estimates()` gives its estimates as one"),
                 )),
             },
             Value::Frame(frame) => Ok(Value::Frame(frame)),
@@ -371,7 +371,7 @@ fn to(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> {
                 )
                 .in_file(ctx.script)
                 .primary(ctx.span_of(0), "not a table")
-                .help("`frame(x = [1, 2])` builds a frame from values; `d.duplicates(vars).to(Frame)` is the frame of the repeated values"),
+                .help("`frame(x = [1, 2])` builds a frame from values. `d.duplicates(vars).to(Frame)` is the frame of the repeated values"),
             )),
         };
     }
@@ -381,7 +381,7 @@ fn to(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> {
     if ty.name == "List" {
         if ty.format.is_some() {
             return Err(fail(
-                Diagnostic::error("Z0401", "`List` takes no format; only Date and DateTime do")
+                Diagnostic::error("Z0401", "`List` takes no format. Only Date and DateTime do")
                     .in_file(ctx.script)
                     .primary(ctx.span_of(1), "a format on a type that reads none")
                     .help("write the type name alone: `to(x, List)`"),
@@ -404,7 +404,7 @@ fn to(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> {
                 )
                 .in_file(ctx.script)
                 .primary(ctx.span_of(0), "not a column")
-                .help("`to(d[\"x\"], List)` is the list of the values of `x`; one value in brackets, `[v]`, is a list of one item"),
+                .help("`to(d[\"x\"], List)` is the list of the values of `x`. One value in brackets, `[v]`, is a list of one item"),
             )),
         };
     }
@@ -442,7 +442,7 @@ fn to(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> {
                 Diagnostic::error(
                     "Z0401",
                     format!(
-                        "`{}` takes no format; only Date and DateTime do",
+                        "`{}` takes no format. Only Date and DateTime do",
                         other.name()
                     ),
                 )
@@ -606,7 +606,7 @@ fn convert_column(
                     failing.join(", ")
                 ),
             )
-            .help("the page of `to` lists what converts; `is_missing` finds the NA afterwards"),
+            .help("the page of `to` lists what converts. `is_missing` finds the NA afterwards"),
         );
     }
     let result = match target {
@@ -758,7 +758,7 @@ fn needs_a_column(ctx: &CallContext<'_>, function: &str, what: &str, given: &Val
         Diagnostic::error("Z0401", format!("`{function}` needs {what}, but this is {}", given.type_word()))
             .in_file(ctx.script)
             .primary(ctx.span_of(0), format!("not {what}"))
-            .help("inside `add`, write the variable's name; outside, index the frame: `wages[\"industry\"]`"),
+            .help("inside `add`, write the variable's name. Outside, index the frame: `wages[\"industry\"]`"),
     )
 }
 
@@ -948,7 +948,7 @@ fn category(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                     failing.join(", ")
                 ),
             )
-            .help("add the value to `levels:`, or recode it first; `is_missing` finds the NA afterwards"),
+            .help("add the value to `levels:`, or recode it first. `is_missing` finds the NA afterwards"),
         );
     }
     if levels.len() > MANY_LEVELS {
@@ -961,7 +961,7 @@ fn category(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                     count(MANY_LEVELS as u64)
                 ),
             )
-            .help("a category stands for a few groups; keep an identifier as a number or text"),
+            .help("a category stands for a few groups. Keep an identifier as a number or text"),
         );
     }
     let result = Column::categories(levels, codes)
@@ -991,7 +991,7 @@ fn levels_of(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                 )
                 .in_file(ctx.script)
                 .primary(ctx.span_of(0), "not a category")
-                .help("`category(x)` makes one; `describe` shows each variable's type"),
+                .help("`category(x)` makes one. `describe` shows each variable's type"),
             )),
         },
         other => Err(needs_a_column(
@@ -1019,7 +1019,7 @@ fn base(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                 )
                 .in_file(ctx.script)
                 .primary(ctx.span_of(0), "not a category")
-                .help("`category(x)` makes one; `base` then chooses its first level"),
+                .help("`category(x)` makes one. `base` then chooses its first level"),
             ));
         }
         other => {
@@ -1055,7 +1055,7 @@ fn base(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             Some(near) => d.help(format!(
                 "did you mean \"{near}\"? `levels(x)` lists the levels"
             )),
-            None => d.help("write one of the levels, in quotes; `levels(x)` lists them"),
+            None => d.help("write one of the levels, in quotes. `levels(x)` lists them"),
         };
         return Err(fail(d));
     };

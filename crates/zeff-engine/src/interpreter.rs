@@ -5321,7 +5321,7 @@ fn once_for_the_statement(messages: &mut Vec<Diagnostic>) {
                 rows(below)
             );
             for part in filled {
-                note.push_str("; ");
+                note.push_str(". ");
                 // A step after the first appends to what the steps before it made.
                 note.push_str(&part.replace(" only in the frame,", " only in the frames above,"));
             }
@@ -5339,8 +5339,8 @@ fn append_note(message: &Diagnostic) -> Option<(u64, u64, Vec<String>)> {
     }
     let said = message.message.strip_prefix("append: ")?;
     let (added, rest) = said.split_once(" added below ")?;
-    let (below, filled) = match rest.split_once("; ") {
-        Some((below, filled)) => (below, filled.split("; ").map(str::to_string).collect()),
+    let (below, filled) = match rest.split_once(". ") {
+        Some((below, filled)) => (below, filled.split(". ").map(str::to_string).collect()),
         None => (rest, Vec::new()),
     };
     let rows = |text: &str| -> Option<u64> {

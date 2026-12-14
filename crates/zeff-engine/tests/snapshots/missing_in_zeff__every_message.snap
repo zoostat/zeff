@@ -70,4 +70,4 @@ error[Z0214]: `fill_missing` needs values of one type, but these are an Int and 
 2 | fill_missing(d["x"], "none")
   | ^^^^^^^^^^^^ values of two types
   |
-  = help: Int and Float join as Float, and NA fits any type; convert with `to` where a mixture is meant
+  = help: Int and Float join as Float, and NA fits any type. Convert with `to` where a mixture is meant

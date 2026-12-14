@@ -24,7 +24,7 @@ error[Z0217]: `z` has 1 row and the frame has 3 rows
 3 | w.add(z = o["x"])
   |           ^^^^^^ a column of another length
   |
-  = help: build the new variable from the frame's own variables; `merge` joins frames
+  = help: build the new variable from the frame's own variables. `merge` joins frames
 
 error[Z0101]: no variable `wge` in `w`
  --> scripts/main.zeff:2:11

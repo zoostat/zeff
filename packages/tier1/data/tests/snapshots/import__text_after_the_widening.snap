@@ -6,6 +6,6 @@ error[Z0606]: data row 7,765 (line 7,766) of `data/bank.csv` has text in a numer
  --> scripts/main.zeff:1:9
   |
 1 | let b = import("data/bank.csv")
-  |         ^^^^^^ column `nr.employed` read as Int from the first 1,000 rows; data row 7,765 holds "varies"
+  |         ^^^^^^ column `nr.employed` read as Int from the first 1,000 rows, and data row 7,765 holds "varies"
   |
   = help: declare it with `types: {`nr.employed`: Str}`, add "varies" to `na_values:`, or fix the file

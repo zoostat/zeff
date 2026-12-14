@@ -24,7 +24,7 @@ error[Z0401]: `type:` of `quantile` must be one of the nine definitions, 1 to 9,
 2 | w.quantile(wage, p: 0.5, type: 10)
   |                                ^^ not a quantile definition
   |
-  = help: `type: 7` is R's default; Hyndman and Fan (1996) number the nine definitions
+  = help: `type: 7` is R's default. Hyndman and Fan (1996) number the nine definitions
 
 error[Z0401]: `p` of `quantile` must be a Float or List, but this is a Str
  --> scripts/main.zeff:2:21

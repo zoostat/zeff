@@ -20,7 +20,7 @@ error[Z0401]: `len:` of `slice` is a number of characters, but this is -1
 1 | slice("abc", start: 1, len: -1)
   |                             ^^ a negative length
   |
-  = help: `len: 0` gives the empty text; a length past the end gives what is there
+  = help: `len: 0` gives the empty text. A length past the end gives what is there
 
 slice("abc", start: 1)
 ---

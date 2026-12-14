@@ -52,7 +52,7 @@ DETAILS
     printed on lines of its own, so `print(1, 2)` gave two lines where it now gives `1 2`.
 
 WARNINGS AND NOTES
-    Z0206   the result of print is bound or passed; it has none
+    Z0206   the result of print is bound or passed. It has none
 
 A COMMON MISTAKE
     Naming the separator `separator:` or giving it as the last value. The option is `sep:`, and a text given

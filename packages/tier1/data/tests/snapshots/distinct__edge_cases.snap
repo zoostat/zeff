@@ -1,6 +1,5 @@
 ---
 source: packages/tier1/data/tests/distinct.rs
-assertion_line: 139
 expression: "format!(\"{stdout}---\\n{stderr}\")"
 ---
 frame: 4 rows × 3 variables
@@ -118,13 +117,13 @@ frame: 5 rows × 3 variables, panel worker × year
   5     3566   2020   33.95
 18
 ---
-note: 3 rows dropped as repeats of firm; 4 rows distinct (line 2)
-note: 2 rows dropped as repeats of firm, year; 5 rows distinct (line 3)
-note: 1 row dropped as a repeat of firm, year, revenue; 6 rows distinct (line 4)
-note: 2 rows dropped as repeats of x; 1 row distinct (line 9)
+note: 3 rows dropped as repeats of firm, 4 rows distinct (line 2)
+note: 2 rows dropped as repeats of firm, year, 5 rows distinct (line 3)
+note: 1 row dropped as a repeat of firm, year, revenue, 6 rows distinct (line 4)
+note: 2 rows dropped as repeats of x, 1 row distinct (line 9)
 note: no repeated values of x (line 12)
-note: 1 row dropped as a repeat of x; 3 rows distinct (line 13)
-note: 2 rows dropped as repeats of firm; 2 rows distinct (line 15)
+note: 1 row dropped as a repeat of x, 3 rows distinct (line 13)
+note: 2 rows dropped as repeats of firm, 2 rows distinct (line 15)
 note: 2 of 4 rows sampled with seed 5 (line 16)
 note: 3 of 4 rows sampled with replacement with seed 5 (line 17)
 note: the panel declaration `firm × year` dropped: `sample` with replacement repeated rows (line 17)

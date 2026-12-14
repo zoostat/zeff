@@ -34,7 +34,7 @@ error[Z0401]: `ks_test` compares a numeric variable with a distribution, so `s` 
   |
   = help: a test of a text or category variable's frequencies is `chi2_test`
 
-note: 1 row dropped where `x > 1` was NA; `where(is_missing(x))` lists them (line 1)
+note: 1 row dropped where `x > 1` was NA. `where(is_missing(x))` lists them (line 1)
 note: no row kept: the result is empty (line 1)
 error[Z0401]: `x` has no value to test
  --> scripts/main.zeff:1:41

@@ -156,3 +156,15 @@ GitHub's check of step 9a had failed in the web host's own tests, which the loca
 **For the owner.** Nothing to decide. The forms I to L are his to overturn.
 
 **Next.** Step 9c, `[function]` (model 2 · high): the messages of `core`, `data`, `text` and `time`.
+
+## 14 December 2026, step 9c: the messages of `core`, `data`, `text` and `time`
+
+GitHub's check of 9b failed once, before any test, on a package server's refusal (403) while installing Graphviz. It passed when run again.
+
+At 9c the messages of the four packages follow #386 in the form of 9b: `merge: 25 rows matched, 0 left rows unmatched, 2 right rows unmatched`; `61 rows dropped where `hours > 40` was NA. `d.where(is_missing(hours))` lists them`. The benchmark's digests changed with the import note's words alone; a trial build with the old words gave the old digests. The style check counts 292 messages, all in the packages of 9d and 9e.
+
+**Green.** The routine; the web host's tests by hand.
+
+**For the owner.** Nothing to decide.
+
+**Next.** Step 9d, `[function]` (model 2 · high): the messages of `stats`, `dist`, `results` and `publish`.

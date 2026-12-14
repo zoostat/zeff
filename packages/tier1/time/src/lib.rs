@@ -66,7 +66,7 @@ fn unreadable(ctx: &mut CallContext<'_>, what: &str, format: Option<&DateFormat>
     };
     ctx.message(
         Diagnostic::warning("W0203", message)
-            .help("`to(s, Date)` and `to(s, DateTime)` name the failing values; a format is written as `strftime` writes it, `format: \"%d/%m/%Y\"`"),
+            .help("`to(s, Date)` and `to(s, DateTime)` name the failing values. A format is written as `strftime` writes it, `format: \"%d/%m/%Y\"`"),
     );
 }
 
@@ -74,7 +74,7 @@ fn unreadable(ctx: &mut CallContext<'_>, what: &str, format: Option<&DateFormat>
 fn offset_applied(ctx: &mut CallContext<'_>) {
     ctx.message(
         Diagnostic::warning("W0702", "a time-zone offset was applied to reach UTC")
-            .help("a DateTime has no zone in 1.0; the instant is kept, written in UTC"),
+            .help("a DateTime has no zone in 1.0. The instant is kept, written in UTC"),
     );
 }
 
@@ -99,7 +99,7 @@ fn date(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                     )
                     .in_file(ctx.script)
                     .primary(ctx.span_of(at), "goes with a year")
-                    .help("text is read as `date(s)` or `date(s, format: \"%d/%m/%Y\")`; numbers as `date(year, month, day)`"),
+                    .help("text is read as `date(s)` or `date(s, format: \"%d/%m/%Y\")`, and numbers as `date(year, month, day)`"),
                 ));
             }
             let text = s.trim();
@@ -122,7 +122,7 @@ fn date(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             Diagnostic::error("Z0410", "`date` takes text with `format:`, or numbers without it")
                 .in_file(ctx.script)
                 .primary(ctx.span_of(3), "`format:` beside a year")
-                .help("`format:` says how text is written; a year, a month and a day need none: `date(year, month, day)`"),
+                .help("`format:` says how text is written. A year, a month and a day need none: `date(year, month, day)`"),
         ));
     }
     if !month_given {
@@ -133,7 +133,7 @@ fn date(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(0), "a year alone")
-            .help("`date(2026, 3)` is 1 March 2026 and `date(2026, 3, 15)` the 15th; a number such as 20260315 is first made text, `date(to(n, Str), format: \"%Y%m%d\")`"),
+            .help("`date(2026, 3)` is 1 March 2026 and `date(2026, 3, 15)` the 15th. A number such as 20260315 is first made text, `date(to(n, Str), format: \"%Y%m%d\")`"),
         ));
     }
     let part = |at: usize, unless_given: Option<i64>| -> Result<Option<i64>, Fail> {
@@ -157,7 +157,7 @@ fn date(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             None => {
                 ctx.message(
                 Diagnostic::warning("W0203", "a year, a month and a day that name no date became NA")
-                    .help("a month runs from 1 to 12 and a day to the length of its month; the calendar runs from year 1 to 9999"),
+                    .help("a month runs from 1 to 12 and a day to the length of its month. The calendar runs from year 1 to 9999"),
             );
                 Value::Na
             }
@@ -183,7 +183,7 @@ fn datetime(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                 Diagnostic::error("Z0410", "`datetime` takes `format:` or `epoch:`, not both")
                     .in_file(ctx.script)
                     .primary(ctx.span_of(2), "`epoch:` beside `format:`")
-                    .help("`format:` says how text is written and `epoch:` what a number counts; keep the one that fits `s`"),
+                    .help("`format:` says how text is written and `epoch:` what a number counts. Keep the one that fits `s`"),
             ));
         }
         let micros = match args.get(0) {
@@ -567,7 +567,7 @@ fn today(ctx: &mut CallContext<'_>, _args: Args) -> Result<Value, Fail> {
     let days = days_of_micros(clock(ctx, "today")?);
     ctx.message(
         Diagnostic::note("W0703", format!("today() read the clock: {}", format_iso_date(days)))
-            .help("the value depends on when the script runs; `zeff run --replay` will reuse it (release 0.11.0)"),
+            .help("the value depends on when the script runs. `zeff run --replay` will reuse it (release 0.11.0)"),
     );
     Ok(Value::Date(days))
 }
@@ -577,7 +577,7 @@ fn now(ctx: &mut CallContext<'_>, _args: Args) -> Result<Value, Fail> {
     let micros = clock(ctx, "now")?;
     ctx.message(
         Diagnostic::note("W0703", format!("now() read the clock: {}", format_iso_datetime(micros)))
-            .help("the value depends on when the script runs; `zeff run --replay` will reuse it (release 0.11.0)"),
+            .help("the value depends on when the script runs. `zeff run --replay` will reuse it (release 0.11.0)"),
     );
     Ok(Value::DateTime(micros))
 }

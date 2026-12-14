@@ -34,7 +34,7 @@ Dividing whole numbers by zero. There is no whole-number quotient, and the state
 
 > div(7, 0)
 error[Z0212]: division by zero: `div(7, 0)` has no value
-  = help: test the divisor first, as in `b != 0 && div(a, b) > 1`; with Floats, `div` and `mod` follow `/` and give Inf or NA with a warning
+  = help: test the divisor first, as in `b != 0 && div(a, b) > 1`. With Floats, `div` and `mod` follow `/` and give Inf or NA with a warning
 
 Keep the rows with a divisor first, `where(b != 0)`; with a Float, `div(7.0, 0)` follows `/` and gives `Inf` with a warning.
 

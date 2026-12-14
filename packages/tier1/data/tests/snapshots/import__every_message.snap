@@ -4,40 +4,40 @@ expression: all
 ---
 ## bom_removed (exit 0)
 1
-note: data/f.csv read as CSV: 1 row × 2 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/f.csv read as CSV: 1 row × 2 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: a byte-order mark at the start of the file was removed (line 1)
 
 ## blank_lines_skipped (exit 0)
 2
 2
-note: data/f.csv read as CSV: 2 rows × 2 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/f.csv read as CSV: 2 rows × 2 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: 2 blank lines skipped (line 1)
 
 ## nan_becomes_na (exit 0)
 1
-note: data/f.csv read as CSV: 3 rows × 1 variable, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/f.csv read as CSV: 3 rows × 1 variable, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: 2 values of x read as NA from NaN (line 1)
 warning[W0201]: 2 rows with NA in x were skipped (line 2)
 
 ## date_like_text_proposes_types (exit 0)
 3
 1
-note: data/f.csv read as CSV: 3 rows × 1 variable, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/f.csv read as CSV: 3 rows × 1 variable, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: sold looks like dates (16/10/2026, 04/05/2026, 01/01/2026) and was read as text (line 1)
   = help: declare `types: {sold: Date("%d/%m/%Y")}`
 
 ## datetime_offsets_to_utc (exit 0)
 2
 1
-note: data/f.csv read as CSV: 2 rows × 1 variable, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/f.csv read as CSV: 2 rows × 1 variable, types guessed. CSV carries no labels, value labels or categories (line 1)
 warning[W0702]: 2 values of at carried a time-zone offset and were converted to UTC (line 1)
 
 ## normalisation_differs (exit 0)
 2
 1
-note: data/f.csv read as CSV: 2 rows × 1 variable, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/f.csv read as CSV: 2 rows × 1 variable, types guessed. CSV carries no labels, value labels or categories (line 1)
 warning[W0601]: x holds values that differ only in their Unicode normalisation form, such as "café" and "café" (line 1)
-  = help: Zeff treats them as different values; normalise the text in the file so that `==` and grouping treat them as one
+  = help: Zeff treats them as different values. Normalise the text in the file so that `==` and grouping treat them as one
 
 ## no_header (exit 1)
 error[Z0605]: `data/f.csv` has no header line
@@ -46,7 +46,7 @@ error[Z0605]: `data/f.csv` has no header line
 1 | let d = import("data/f.csv")
   |                ^^^^^^^^^^^^ the file is empty
   |
-  = help: the first row names the columns; a file without one is read with `header: false`
+  = help: the first row names the columns. A file without one is read with `header: false`
 
 ## empty_name (exit 1)
 error[Z0605]: `data/f.csv` has an empty column name at position 2
@@ -91,7 +91,7 @@ error[Z0607]: data row 2 (line 3) of `data/f.csv` has 1 field, but the header ha
 1 | let d = import("data/f.csv")
   |                ^^^^^^^^^^^^ every row must have the same number of fields
   |
-  = help: a delimiter inside a value must be in quotes, as in "Smith, John"; otherwise fix the row
+  = help: a delimiter inside a value must be in quotes, as in "Smith, John". Otherwise fix the row
 
 ## unclosed_quote (exit 1)
 error[Z0607]: line 2 of `data/f.csv` opens a quote that is never closed
@@ -116,7 +116,7 @@ error[Z0606]: data row 2 (line 3) of `data/f.csv` has text in a numeric column
  --> scripts/main.zeff:1:9
   |
 1 | let d = import("data/f.csv", types: {x: Int})
-  |         ^^^^^^ column `x` declared as Int by `types:`; data row 2 holds "two"
+  |         ^^^^^^ column `x` declared as Int by `types:`, and data row 2 holds "two"
   |
   = help: add "two" to `na_values:`, or fix the file
 

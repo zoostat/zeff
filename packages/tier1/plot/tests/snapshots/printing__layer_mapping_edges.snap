@@ -143,4 +143,4 @@ plot: d, wage against educ
   layer   mark     data   marks   settings
       1   points   top       14   y hours * 2, size 4.5, alpha 1
 ---
-note: 6 rows dropped where `wage > 50` was NA; `d.where(is_missing(wage))` lists them (line 3)
+note: 6 rows dropped where `wage > 50` was NA. `d.where(is_missing(wage))` lists them (line 3)

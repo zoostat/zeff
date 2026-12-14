@@ -38,7 +38,7 @@ Giving an id that does not identify a row for each name: two rows would go into 
 
 > dataset(wages).to_wide(values_from: wage, id: firm, names_from: year)
 error[Z0611]: `firm` 57 appears twice at `year` 2014
-  = help: `duplicates([firm, year])` lists the repeated pairs; `aggregate` them or add the variable that tells them apart to `id:`
+  = help: `duplicates([firm, year])` lists the repeated pairs. `aggregate` them or add the variable that tells them apart to `id:`
 
 Give the id that has one row for each name, `id: worker`, or summarise first: `aggregate(wage = mean(wage), by: [firm, year])`.
 
@@ -69,7 +69,7 @@ frame: 3 rows × 4 variables
   1        1       26.39       33.07       26.65
   2       15       20.14       26.73       28.21
   3       17       49.23       20.96          NA
-note: to_wide: 3 columns of `wage` by `year`, 3 rows of `worker`; `educ` left out: name it in `id:` to keep it (line 4)
+note: to_wide: 3 columns of `wage` by `year`, 3 rows of `worker`. `educ` left out: name it in `id:` to keep it (line 4)
 note: the panel declaration `worker × year` dropped: `to_wide` reshaped the rows (line 4)
 
 // A variable that is neither an id, the names nor the values is left out, and the note says so; named in `id:` it is kept.

@@ -9,4 +9,4 @@ error[Z0217]: `frame` needs lists of one length: `x` has 3 values and `y` has 2
   |                   --------- 3 here
   |                                  ^^^^^^ 2 here
   |
-  = help: give every column the same number of values; write `NA` for a value that is missing
+  = help: give every column the same number of values. Write `NA` for a value that is missing

@@ -30,7 +30,7 @@ error[Z0405]: `g` is both a `by:` variable and a definition of `aggregate`
 1 | frame(g = [1, 2], x = [1.0, 2]).aggregate(g = mean(x), by: g)
   |                                               ^^^^^^^ defined again
   |
-  = help: the `by:` variables are the first columns of the result; give the definition another name
+  = help: the `by:` variables are the first columns of the result. Give the definition another name
 
 frame(g = [1, 2], x = [1.0, 2]).aggregate(m = mean(x), m = n(), by: g)
 ---

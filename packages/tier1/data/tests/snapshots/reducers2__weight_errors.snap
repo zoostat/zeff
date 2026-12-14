@@ -8,7 +8,7 @@ error[Z0401]: `weights:` has 1 negative value in row: 2
 2 | d.mean(x, weights: neg)
   |                    ^^^ a weight is never negative
   |
-  = help: `where(neg >= 0)` keeps the rows with a usable weight; a zero weight leaves its row out
+  = help: `where(neg >= 0)` keeps the rows with a usable weight. A zero weight leaves its row out
 
 error[Z0401]: frequency weights are whole numbers, but `frac` has 1 fraction in row: 2
  --> scripts/main.zeff:2:20

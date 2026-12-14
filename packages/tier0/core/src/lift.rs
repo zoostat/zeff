@@ -236,7 +236,7 @@ fn conversion_for(wanted: &str, column: ColumnType) -> &'static str {
         return "`datetime(x)` reads a date and time written as text";
     }
     if wants("DateTime") && !wants("Date") && column == ColumnType::Date {
-        return "a Date holds no time of day; `datetime` reads a date and time from text or from Unix time";
+        return "a Date holds no time of day. `datetime` reads a date and time from text or from Unix time";
     }
     if wants("Date") && numeric {
         return "`date(year, month, day)` makes a date of three numbers";
@@ -295,7 +295,7 @@ fn wrong_column(ctx: &CallContext<'_>, params: Params<'_>, i: usize, column: Col
         .in_file(ctx.script)
         .primary(span, format!("a column of {}", column.name()))
         .help(format!(
-            "a function given a column applies to every row, and the rows must be of a type it takes; {conversion}"
+            "a function given a column applies to every row, and the rows must be of a type it takes. {conversion}"
         )),
     )
 }
@@ -327,7 +327,7 @@ pub fn call_rowwise(
             )
             .in_file(ctx.script)
             .primary(ctx.callee_span, "two lengths")
-            .help("combine columns of one frame, or of frames with the same rows; `merge` joins frames"),
+            .help("combine columns of one frame, or of frames with the same rows. `merge` joins frames"),
         )
     })?;
     let inputs = inputs_of(&args);

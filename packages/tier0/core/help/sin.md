@@ -29,7 +29,7 @@ Giving the angle in degrees is the likeliest mistake, and it prints nothing: `si
 > sin(Inf)
 NA
 warning[W0205]: sin of an infinite value gave NA (line 5)
-  = help: an angle must be finite; `where(is_finite(x))` keeps the rows that are
+  = help: an angle must be finite. `where(is_finite(x))` keeps the rows that are
 
 Test the angle first with `is_finite`, or keep the rows that have one with `where(is_finite(x))`.
 

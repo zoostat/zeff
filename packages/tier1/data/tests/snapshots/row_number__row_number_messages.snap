@@ -10,7 +10,7 @@ error[Z0401]: `row_number()` numbers the rows of a frame and stands inside `add`
 1 | row_number()
   | ^^^^^^^^^^ no frame here
   |
-  = help: write `wages.add(id = row_number())` for a row number, or `wages.add(k = row_number(), by: worker)` to number the rows of each worker; `seq(1, 5)` is a list of numbers
+  = help: write `wages.add(id = row_number())` for a row number, or `wages.add(k = row_number(), by: worker)` to number the rows of each worker. `seq(1, 5)` is a list of numbers
 
 let k = row_number()
 ---
@@ -20,7 +20,7 @@ error[Z0401]: `row_number()` numbers the rows of a frame and stands inside `add`
 1 | let k = row_number()
   |         ^^^^^^^^^^ no frame here
   |
-  = help: write `wages.add(id = row_number())` for a row number, or `wages.add(k = row_number(), by: worker)` to number the rows of each worker; `seq(1, 5)` is a list of numbers
+  = help: write `wages.add(id = row_number())` for a row number, or `wages.add(k = row_number(), by: worker)` to number the rows of each worker. `seq(1, 5)` is a list of numbers
 
 print(row_number() + 1)
 ---
@@ -30,7 +30,7 @@ error[Z0401]: `row_number()` numbers the rows of a frame and stands inside `add`
 1 | print(row_number() + 1)
   |       ^^^^^^^^^^ no frame here
   |
-  = help: write `wages.add(id = row_number())` for a row number, or `wages.add(k = row_number(), by: worker)` to number the rows of each worker; `seq(1, 5)` is a list of numbers
+  = help: write `wages.add(id = row_number())` for a row number, or `wages.add(k = row_number(), by: worker)` to number the rows of each worker. `seq(1, 5)` is a list of numbers
 
 let d = frame(x = [1.5, 2.5])
 d.add(k = row_number(x))

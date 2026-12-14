@@ -121,7 +121,7 @@ fn the_boundaries_say_their_code_and_their_reason() {
             "a format of a later release",
             "frame(x = [1]).save(\"output/x.parquet\")",
             "Z0716",
-            "this release writes CSV and TSV",
+            "This release writes CSV and TSV",
         ),
         (
             "a path outside the project",

@@ -55,12 +55,12 @@ duplicates, unique, n_distinct, sort, drop_missing
 > let wages = dataset(wages)
 > wages.distinct(worker).n_rows()
 3911
-note: 14,501 rows dropped as repeats of worker; 3,911 rows distinct (line 2)
+note: 14,501 rows dropped as repeats of worker, 3,911 rows distinct (line 2)
 
 // Distinct pairs of two variables.
 > wages.distinct([firm, year]).n_rows()
 4072
-note: 14,340 rows dropped as repeats of firm, year; 4,072 rows distinct (line 3)
+note: 14,340 rows dropped as repeats of firm, year, 4,072 rows distinct (line 3)
 
 // Sort first when the row to keep matters: each worker's latest year.
 > wages
@@ -74,7 +74,7 @@ frame: 3 rows × 3 variables, panel worker × year
   1        1   2021   26.65
   2       15   2021   28.21
   3       23   2021   37.79
-note: 14,501 rows dropped as repeats of worker; 3,911 rows distinct (line 4)
+note: 14,501 rows dropped as repeats of worker, 3,911 rows distinct (line 4)
 
 // Rows with `NA` in the variable are repeats of one another.
 > frame(id = [1, 2, 3, 4], region = ["North", NA, "North", NA]).distinct(region)
@@ -83,4 +83,4 @@ frame: 2 rows × 2 variables
       id   region
   1    1   North
   2    2   NA
-note: 2 rows dropped as repeats of region; 2 rows distinct (line 9)
+note: 2 rows dropped as repeats of region, 2 rows distinct (line 9)

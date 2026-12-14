@@ -4,13 +4,13 @@ expression: out
 ---
 frame(x = [1]).save("output/x.parquet")
 ---
-error[Z0716]: `save` writes Parquet files from release 0.11.0; this release writes CSV and TSV
+error[Z0716]: `save` writes Parquet files from release 0.11.0. This release writes CSV and TSV
  --> scripts/main.zeff:1:21
   |
 1 | frame(x = [1]).save("output/x.parquet")
   |                     ^^^^^^^^^^^^^^^^^^ Parquet arrives with release 0.11.0
   |
-  = help: write `.csv` or `.tsv` for now; Parquet, Arrow, Stata, Excel and JSON come with the reader interface of 0.11.0
+  = help: write `.csv` or `.tsv` for now. Parquet, Arrow, Stata, Excel and JSON come with the reader interface of 0.11.0
 
 frame(x = [1]).save("output/x")
 ---
@@ -30,27 +30,27 @@ error[Z0716]: `.docx` is not a format `save` writes
 1 | frame(x = [1]).save("output/x.docx")
   |                     ^^^^^^^^^^^^^^^ not a format of `save`
   |
-  = help: this release writes `.csv` and `.tsv`; Parquet, Arrow, Stata, Excel and JSON come with release 0.11.0
+  = help: this release writes `.csv` and `.tsv`. Parquet, Arrow, Stata, Excel and JSON come with release 0.11.0
 
 frame(x = [1]).save("x.csv", format: "xlsx")
 ---
-error[Z0716]: `save` writes Excel files from release 0.11.0; this release writes CSV and TSV
+error[Z0716]: `save` writes Excel files from release 0.11.0. This release writes CSV and TSV
  --> scripts/main.zeff:1:38
   |
 1 | frame(x = [1]).save("x.csv", format: "xlsx")
   |                                      ^^^^^^ Excel arrives with release 0.11.0
   |
-  = help: write `.csv` or `.tsv` for now; Parquet, Arrow, Stata, Excel and JSON come with the reader interface of 0.11.0
+  = help: write `.csv` or `.tsv` for now. Parquet, Arrow, Stata, Excel and JSON come with the reader interface of 0.11.0
 
 frame(x = [1]).save("output/x.csv", format: "sav")
 ---
-error[Z0716]: `save` writes SPSS files from release 1.1; this release writes CSV and TSV
+error[Z0716]: `save` writes SPSS files from release 1.1. This release writes CSV and TSV
  --> scripts/main.zeff:1:45
   |
 1 | frame(x = [1]).save("output/x.csv", format: "sav")
   |                                             ^^^^^ SPSS arrives with release 1.1
   |
-  = help: write `.csv` or `.tsv` for now; Parquet, Arrow, Stata, Excel and JSON come with the reader interface of 0.11.0
+  = help: write `.csv` or `.tsv` for now. Parquet, Arrow, Stata, Excel and JSON come with the reader interface of 0.11.0
 
 frame(x = [1]).save("output/.csv")
 ---

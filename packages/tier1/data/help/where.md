@@ -67,7 +67,7 @@ frame: 3 rows × 3 variables, panel worker × year
   1       56   2013   105.87
   2       56   2015   140.24
   3      311   2020   119.48
-note: 211 rows dropped where `wage > 100` was NA; `wages.where(is_missing(wage))` lists them (line 2)
+note: 211 rows dropped where `wage > 100` was NA. `wages.where(is_missing(wage))` lists them (line 2)
 
 // Two conditions that must both hold, and either of two.
 > wages.where(year == 2019 && educ >= 18).n_rows()
@@ -83,9 +83,9 @@ note: 211 rows dropped where `wage > 100` was NA; `wages.where(is_missing(wage))
 > wages.where(wage > 20).n_rows()
 > wages.where(!(wage > 20)).n_rows()
 11961
-note: 211 rows dropped where `wage > 20` was NA; `wages.where(is_missing(wage))` lists them (line 9)
+note: 211 rows dropped where `wage > 20` was NA. `wages.where(is_missing(wage))` lists them (line 9)
 6240
-note: 211 rows dropped where `!(wage > 20)` was NA; `wages.where(is_missing(wage))` lists them (line 10)
+note: 211 rows dropped where `!(wage > 20)` was NA. `wages.where(is_missing(wage))` lists them (line 10)
 
 // To keep the rows with a missing value on purpose, say so.
 > wages.where(is_missing(wage) || wage > 100).n_rows()

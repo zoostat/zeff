@@ -51,7 +51,7 @@ fn numeric_column(ctx: &CallContext<'_>, name: &str, args: &Args) -> Result<Colu
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(0), "not numbers")
-            .help("`to(x, Float)` converts text that holds numbers; a date is not a number"),
+            .help("`to(x, Float)` converts text that holds numbers. A date is not a number"),
         )),
         Some(other) => Err(fail(
             Diagnostic::error(
@@ -78,7 +78,7 @@ fn overflow(ctx: &CallContext<'_>, row: usize) -> Fail {
         )
         .in_file(ctx.script)
         .primary(ctx.span_of(0), "the column summed")
-        .help("Ints are 64-bit; a Float (`1.0 * x`) holds larger magnitudes with 53 bits of precision"),
+        .help("Ints are 64-bit. A Float (`1.0 * x`) holds larger magnitudes with 53 bits of precision"),
     )
 }
 
@@ -97,7 +97,7 @@ fn float_column(
                 "W0205",
                 format!("`{name}`: {cause} gave NA in {}", rows(invalid)),
             )
-            .help("an `NA` makes the rest of the running values `NA`; filter the infinite values first"),
+            .help("an `NA` makes the rest of the running values `NA`. Filter the infinite values first"),
         );
     }
     column
@@ -120,7 +120,7 @@ pub fn row_number(ctx: &mut CallContext<'_>, _args: Args) -> Result<Value, Fail>
             )
             .in_file(ctx.script)
             .primary(ctx.callee_span, "no frame here")
-            .help("write `wages.add(id = row_number())` for a row number, or `wages.add(k = row_number(), by: worker)` to number the rows of each worker; `seq(1, 5)` is a list of numbers"),
+            .help("write `wages.add(id = row_number())` for a row number, or `wages.add(k = row_number(), by: worker)` to number the rows of each worker. `seq(1, 5)` is a list of numbers"),
         )),
     }
 }
@@ -318,7 +318,7 @@ fn breaks_arg(ctx: &CallContext<'_>, args: &Args) -> Result<Vec<f64>, Fail> {
             Diagnostic::error("Z0401", message)
                 .in_file(ctx.script)
                 .primary(ctx.span_of(2), label)
-                .help("usage: `bin(x, breaks: [-Inf, 0, 10, Inf])`, the breaks in any order; `-Inf` and `Inf` are open ends"),
+                .help("usage: `bin(x, breaks: [-Inf, 0, 10, Inf])`, the breaks in any order. `-Inf` and `Inf` are open ends"),
         )
     };
     let items = match args.get(2) {
@@ -517,7 +517,7 @@ fn binned(
         ColumnError::DuplicateLevel(label) => fail(
             Diagnostic::error(
                 "Z0401",
-                format!("`labels:` of `bin` repeats \"{label}\"; a category's levels are distinct"),
+                format!("`labels:` of `bin` repeats \"{label}\". A category's levels are distinct"),
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(3), "a label repeated")
@@ -585,7 +585,7 @@ fn quantile_groups(
                 )
                 .in_file(ctx.script)
                 .primary(ctx.span_of(5), "not a quantile definition")
-                .help("`type: 7` is R's default; Hyndman and Fan (1996) number the nine definitions"),
+                .help("`type: 7` is R's default. Hyndman and Fan (1996) number the nine definitions"),
             ));
         }
     };
@@ -626,7 +626,7 @@ fn quantile_groups(
                 "W0205",
                 "`bin`: a cut point falls between Inf and -Inf, so every group is NA",
             )
-            .help("the sample quantile there is the mean of `-Inf` and `Inf`, which is undefined; `breaks:` cuts at numbers you give"),
+            .help("the sample quantile there is the mean of `-Inf` and `Inf`, which is undefined. `breaks:` cuts at numbers you give"),
         );
         return binned(ctx, levels, vec![None; values.len()]);
     }
@@ -664,7 +664,7 @@ pub fn bin(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                 Diagnostic::error("Z0410", "`bin` takes `n:` or `breaks:`, not both")
                     .in_file(ctx.script)
                     .primary(ctx.span_of(2), "given beside `n:`")
-                    .help("`n:` cuts at the sample quantiles into that many groups; `breaks:` cuts at the numbers listed"),
+                    .help("`n:` cuts at the sample quantiles into that many groups. `breaks:` cuts at the numbers listed"),
             ));
         }
         (false, false) => {
@@ -683,7 +683,7 @@ pub fn bin(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             Diagnostic::error("Z0410", "`type:` of `bin` goes with `n:`, not with `breaks:`")
                 .in_file(ctx.script)
                 .primary(ctx.span_of(5), "a quantile definition, which `breaks:` does not use")
-                .help("`type:` chooses how the sample quantiles of `n:` are computed; leave it out with `breaks:`"),
+                .help("`type:` chooses how the sample quantiles of `n:` are computed. Leave it out with `breaks:`"),
         ));
     }
     let breaks = breaks_arg(ctx, &args)?;
@@ -735,7 +735,7 @@ pub fn bin(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                 ),
             )
             .help(format!(
-                "the intervals run from {} to {}; `-Inf` and `Inf` as the first and last breaks keep every value",
+                "the intervals run from {} to {}. `-Inf` and `Inf` as the first and last breaks keep every value",
                 format_float(breaks[0]),
                 format_float(breaks[intervals])
             )),

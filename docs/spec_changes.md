@@ -1890,3 +1890,12 @@ At the same step, which rewords the messages of the language under point 1 of #3
 
 - Language Reference, the printed example of Z0102: `no variable `Wage` in `wages`. Names are case-sensitive`, where a semicolon joined the two clauses.
 - The help examples, the page of `attempt`: Z0220 reads `a failed value cannot be used as an argument. It failed with Z0801 at line 1: …`. The words after the last colon are those of `reg`, which step 9e rewords.
+
+## 14 December 2026 — zeff_help_examples.md, the pages of `where`, `merge` and `tabulate`; zeff_language_reference.md, the example of Z0606: messages of the `data` package
+
+At step 9c of release 0.11.0, which rewords the messages of `core`, `data`, `text` and `time` under point 1 of open decision #386, by forms I to L of the entry. No rule is changed, and no figure.
+
+- The note of `where` on rows whose condition was NA: `… was NA. `wages.where(is_missing(exper))` lists them`.
+- The two notes of `merge`: the counts are joined by commas, `18,201 rows matched, 0 left rows unmatched, 3 right rows unmatched`.
+- Z0401 of `tabulate`: `… need two variables. One variable's table always shows the percentage of all rows`.
+- Z0606, the label under the call: `column `hours` read as Float from the first 1,000 rows, and data row 14,206 holds "varies"`.

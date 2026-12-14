@@ -2,7 +2,7 @@
 source: crates/zeff-engine/tests/budget.rs
 expression: out.output.stderr
 ---
-note: data/one.csv read as CSV: 10,000 rows × 1 variable, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/one.csv read as CSV: 10,000 rows × 1 variable, types guessed. CSV carries no labels, value labels or categories (line 1)
 error[Z0704]: this statement may need 320192 bytes of memory, more than the budget of 320191 bytes
  --> scripts/main.zeff:2:1
   |

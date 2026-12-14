@@ -7,6 +7,6 @@ Column<Float>: 3 values
 0
 Inf
 warning[W0204]: division by zero gave Inf or -Inf in 1 row (line 2)
-  = help: `where(b != 0)` keeps the rows with a divisor; the infinities stay otherwise
+  = help: `where(b != 0)` keeps the rows with a divisor. The infinities stay otherwise
 warning[W0204]: log of zero gave -Inf in 1 row (line 2)
-  = help: `log1p(x)` is log(1 + x) and is finite at zero; or keep the rows with `where(x > 0)`
+  = help: `log1p(x)` is log(1 + x) and is finite at zero, and `where(x > 0)` keeps the rows that have a logarithm

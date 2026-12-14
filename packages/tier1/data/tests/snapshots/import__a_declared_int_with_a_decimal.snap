@@ -6,6 +6,6 @@ error[Z0606]: data row 7,764 (line 7,765) of `data/bank.csv` has a decimal in a 
  --> scripts/main.zeff:1:9
   |
 1 | let b = import("data/bank.csv", types: {`nr.employed`: Int})
-  |         ^^^^^^ column `nr.employed` declared as Int by `types:`; data row 7,764 holds "5228.1"
+  |         ^^^^^^ column `nr.employed` declared as Int by `types:`, and data row 7,764 holds "5228.1"
   |
   = help: declare it with `types: {`nr.employed`: Float}`, or fix the file

@@ -29,7 +29,7 @@ Giving a number below -1, where `1 + x` is negative and has no logarithm. The re
 > log1p(-2)
 NA
 warning[W0205]: log1p below -1 gave NA (line 5)
-  = help: log1p(x) is log(1 + x), which has no real value below -1; `where(x > -1)` keeps the rows that have one
+  = help: log1p(x) is log(1 + x), which has no real value below -1. `where(x > -1)` keeps the rows that have one
 
 `log1p` is for numbers from -1 upwards: counts, incomes, years.
 

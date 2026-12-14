@@ -30,4 +30,4 @@ NA
 true
 ---
 warning[W0203]: 1 value is none of the levels given and became NA: "b" (line 8)
-  = help: add the value to `levels:`, or recode it first; `is_missing` finds the NA afterwards
+  = help: add the value to `levels:`, or recode it first. `is_missing` finds the NA afterwards

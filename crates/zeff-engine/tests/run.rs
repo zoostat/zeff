@@ -39,7 +39,7 @@ fn run(script: &str) -> Outcome {
 fn without_format_notes(stderr: &str) -> String {
     stderr
         .lines()
-        .filter(|l| !(l.contains(" read as ") && l.contains(", types guessed; ")))
+        .filter(|l| !(l.contains(" read as ") && l.contains(", types guessed. ")))
         .map(|l| format!("{l}\n"))
         .collect()
 }
@@ -64,7 +64,7 @@ fn the_first_milestone_prints_the_mean_of_a_csv_column() {
     assert_eq!(outcome.output.stdout, "24.5333\n");
     assert_eq!(
         outcome.output.stderr,
-        "note: data/wages.csv read as CSV: 3 rows × 4 variables, types guessed; CSV carries no labels, value labels or categories (line 1)\n",
+        "note: data/wages.csv read as CSV: 3 rows × 4 variables, types guessed. CSV carries no labels, value labels or categories (line 1)\n",
         "the one note of every import"
     );
 }

@@ -96,7 +96,7 @@ append, to_long, to_wide, aggregate, rename, duplicates, where, is_in
 > let firms = dataset(firms)
 > let wages = dataset(wages).merge(firms, on: [firm, industry], relation: many_to_one)
 > wages.select([worker, year, firm, size, founded]).head(3)
-note: merge: 18,412 rows matched; 0 left rows unmatched; 3 right rows unmatched (line 2)
+note: merge: 18,412 rows matched, 0 left rows unmatched, 3 right rows unmatched (line 2)
 frame: 3 rows × 5 variables, panel worker × year
 
       worker   year   firm   size   founded
@@ -116,7 +116,7 @@ frame: 5 rows × 3 variables
   3      3         7   NA
   4      1         9   Acme
   5      4        NA   Dyne
-note: merge: 3 rows matched; 1 left row unmatched; 1 right row unmatched (line 6)
+note: merge: 3 rows matched, 1 left row unmatched, 1 right row unmatched (line 6)
 
 // `join: inner` keeps the matched rows alone.
 > sales.merge(names, on: firm, join: inner)
@@ -126,7 +126,7 @@ frame: 3 rows × 3 variables
   1      2      12.5   Bolt
   2      1         8   Acme
   3      1         9   Acme
-note: merge: 3 rows matched; 1 left row unmatched; 1 right row unmatched (line 7)
+note: merge: 3 rows matched, 1 left row unmatched, 1 right row unmatched (line 7)
 
 // Two years of wages side by side: the columns the frames share beside the key are told apart by `suffixes:`.
 > let y2019 = dataset(wages).where(year == 2019).select([worker, wage, hours])
@@ -142,7 +142,7 @@ frame: 3 rows × 5 variables
   1        1       26.39         32.3       33.07         31.3
   2       15       20.14         40.3       26.73         46.2
   3       17       49.23         43.7       20.96         33.4
-note: merge: 973 rows matched; 545 left rows unmatched; 129 right rows unmatched (line 10)
+note: merge: 973 rows matched, 545 left rows unmatched, 129 right rows unmatched (line 10)
 
 // `join: anti` keeps the left rows without a match and adds no column: the shipped firms that have no worker in the wages.
 > firms.merge(dataset(wages), on: firm, join: anti)
@@ -152,10 +152,10 @@ frame: 3 rows × 4 variables
   1    398   Construction       0   1965-11-27
   2    399   Manufacturing      0   1952-08-10
   3    400   Education          0   1979-12-12
-note: merge: 3 left rows unmatched and kept; 397 left rows matched and dropped; 0 right rows unmatched (line 13)
+note: merge: 3 left rows unmatched and kept, 397 left rows matched and dropped, 0 right rows unmatched (line 13)
 
 // `join: semi` keeps the left rows with a match: the wages paid by the firms of thirty workers or more, whatever else the two frames share.
 > let large = firms.where(size >= 30)
 > dataset(wages).merge(large, on: firm, join: semi).n_rows()
 4460
-note: merge: 4,460 left rows matched and kept; 13,952 left rows unmatched and dropped; 0 right rows unmatched (line 15)
+note: merge: 4,460 left rows matched and kept, 13,952 left rows unmatched and dropped, 0 right rows unmatched (line 15)

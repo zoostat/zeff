@@ -103,9 +103,9 @@ plot: b against a
       1   lines   the frame       2   width 1, 1 line
 ---
 warning[W0204]: division by zero gave Inf (line 2)
-  = help: test the divisor first, as in `b != 0 && a / b > 1`; on a frame, `where(b != 0)`
+  = help: test the divisor first, as in `b != 0 && a / b > 1`, or on a frame with `where(b != 0)`
 warning[W0204]: division by zero gave Inf (line 2)
-  = help: test the divisor first, as in `b != 0 && a / b > 1`; on a frame, `where(b != 0)`
+  = help: test the divisor first, as in `b != 0 && a / b > 1`, or on a frame with `where(b != 0)`
 note: 2 rows with an infinite value in a or b dropped (line 2)
 note: 1 break in a line where b is NA or infinite (line 2)
 note: 1 row with no neighbour to be joined to draws no line (line 2)

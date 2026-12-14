@@ -17,7 +17,7 @@ standard errors: classical
 
 R² 0.888, adjusted R² 0.880
 ---- said
-note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: `x3` is collinear with the columns before it and was dropped (line 2)
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24) (line 2)
   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
@@ -37,7 +37,7 @@ standard errors: classical
 
 R² 0.888, adjusted R² 0.880
 ---- said
-note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: `x2` is collinear with the columns before it and was dropped (line 2)
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24) (line 2)
   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
@@ -56,7 +56,7 @@ standard errors: classical
 
 R² 0.816, adjusted R² 0.810
 ---- said
-note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: `x4` is collinear with the columns before it and was dropped (line 2)
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24) (line 2)
   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
@@ -75,7 +75,7 @@ standard errors: classical
 
 R² 0.816, adjusted R² 0.810
 ---- said
-note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: `one` is collinear with the columns before it and was dropped (line 2)
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24) (line 2)
   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
@@ -96,7 +96,7 @@ standard errors: classical
 
 R² 0.844, adjusted R² 0.826
 ---- said
-note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: `d_night` is collinear with the columns before it and was dropped (line 2)
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24) (line 2)
   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
@@ -117,7 +117,7 @@ standard errors: classical
 
 R² 0.844, adjusted R² 0.826
 ---- said
-note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: `d_day` is collinear with the columns before it and was dropped (line 2)
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24) (line 2)
   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
@@ -139,7 +139,7 @@ standard errors: classical
 
 R² 0.888, adjusted R² 0.880
 ---- said
-note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: `x3`, `x4`, `one` are collinear with the columns before them and were dropped (line 2)
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24) (line 2)
   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
@@ -159,7 +159,7 @@ standard errors: classical
 
 R² within 0.917, R² overall 0.918
 ---- said
-note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: `x3` is collinear with the columns before it and was dropped (line 2)
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24) (line 2)
   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
@@ -178,7 +178,7 @@ standard errors: classical
 
 R² within 0.841, R² overall 0.844
 ---- said
-note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: `d_day` is absorbed by fe: shift and was dropped (line 2)
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24) (line 2)
   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
@@ -198,7 +198,7 @@ standard errors: robust (HC1)
 
 R² 0.888, adjusted R² 0.880
 ---- said
-note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: `x3` is collinear with the columns before it and was dropped (line 2)
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24) (line 2)
   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
@@ -218,7 +218,7 @@ standard errors: clustered by shift (3 clusters, CR1)
 
 R² 0.888, adjusted R² 0.880
 ---- said
-note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: `x3` is collinear with the columns before it and was dropped (line 2)
 warning[W1002]: few clusters: 3 clusters give clustered errors little to rest on (line 2)
   = help: the wild cluster bootstrap (`se: bootstrap`, release 1.1) is the usual remedy below 30 clusters
@@ -238,7 +238,7 @@ standard errors: classical
 
 R² 0.000, adjusted R² 0.000
 ---- said
-note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: `one` is collinear with the columns before it and was dropped (line 2)
 
 ==== glm · a regressor the sum of two others
@@ -258,7 +258,7 @@ log-likelihood -19.01, AIC 44.02, McFadden R² 0.074
 deviance 38.02 on 27 df, null deviance 41.05 on 29 df
 converged in 5 iterations of Fisher scoring
 ---- said
-note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: `x3` is collinear with the columns before it and was dropped (line 2)
 
 ==== glm · a regressor twice another
@@ -277,7 +277,7 @@ log-likelihood -19.15, AIC 42.29, McFadden R² 0.067
 deviance 38.29 on 28 df, null deviance 41.05 on 29 df
 converged in 5 iterations of Fisher scoring
 ---- said
-note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: `x4` is collinear with the columns before it and was dropped (line 2)
 
 ==== glm · indicators that sum to one
@@ -298,7 +298,7 @@ log-likelihood -18.70, AIC 45.40, McFadden R² 0.089
 deviance 37.40 on 26 df, null deviance 41.05 on 29 df
 converged in 5 iterations of Fisher scoring
 ---- said
-note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: `d_night` is collinear with the columns before it and was dropped (line 2)
 
 ==== ivreg · an instrument three times another
@@ -317,7 +317,7 @@ instrumented: x1
 instruments: z1
 Cragg–Donald F 29.89
 ---- said
-note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: `z2` is collinear with the regressors and instruments before it and was dropped from the instruments (line 2)
 
 ==== ivreg · a regressor twice the instrumented one
@@ -336,7 +336,7 @@ instrumented: x1
 instruments: z1
 Cragg–Donald F 0.90
 ---- said
-note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: `x4` is collinear with the columns before it and was dropped (line 2)
 warning[W1007]: weak instruments: the Cragg–Donald F is 0.90, under 10 (line 2)
   = help: with weak instruments the estimate leans towards the least-squares one and its confidence interval is too narrow; `ar_test()` gives a test and a confidence set that hold however weak the instruments are
@@ -357,7 +357,7 @@ standard errors: classical
 instrumented: nothing
 instruments: z1
 ---- said
-note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: `x1` is collinear with the columns before it and was dropped (line 2)
 note: `x1` was dropped, so nothing is instrumented and the estimates are those of least squares (line 2)
 
@@ -365,7 +365,7 @@ note: `x1` was dropped, so nothing is instrumented and the estimates are those o
 c.ivreg(y ~ x1, instruments: x1 ~ one)
 ---- exit 1
 ---- said
-note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 error[Z0804]: the model is under-identified: 0 excluded instruments remain for 1 instrumented regressor
  --> scripts/main.zeff:2:3
   |
@@ -381,7 +381,7 @@ c.ivreg(y ~ x2 + x3 + x1, instruments: x1 ~ z1).first_stage()
 first stage: y ~ x2 + x3 + x1
 nothing is instrumented: the fit dropped every instrumented regressor
 ---- said
-note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: `x1` is collinear with the columns before it and was dropped (line 2)
 note: `x1` was dropped, so nothing is instrumented and the estimates are those of least squares (line 2)
 
@@ -396,7 +396,7 @@ vif: y ~ x1 + x2 + x3
 
 omitted as collinear, with no factor: x3
 ---- said
-note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: `x3` is collinear with the columns before it and was dropped (line 2)
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24) (line 2)
   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
@@ -407,7 +407,7 @@ c.reg(y ~ x1 + x2 + x3).test(x1 == x2)
 test: y ~ x1 + x2 + x3, x1 == x2
 F(1, 27) = 196.31   p < 0.001
 ---- said
-note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: `x3` is collinear with the columns before it and was dropped (line 2)
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24) (line 2)
   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
@@ -416,7 +416,7 @@ warning[W1006]: 1 observation drives a coefficient: removing it moves an estimat
 c.reg(y ~ x1 + x2 + x3).test(x3 == 0)
 ---- exit 1
 ---- said
-note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: `x3` is collinear with the columns before it and was dropped (line 2)
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24) (line 2)
   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
@@ -438,7 +438,7 @@ standard errors: classical, by the delta method
   variable   contrast   estimate   std.error   t value   p value   95% CI
   x1         dy/dx        1.8037      0.3537      5.10    <0.001   [1.0780, 2.5293]
 ---- said
-note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: `x3` is collinear with the columns before it and was dropped (line 2)
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24) (line 2)
   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
@@ -455,7 +455,7 @@ standard errors: classical, by the delta method
 
 `x3` rests on a term the fit omitted as collinear, so it is not estimable
 ---- said
-note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: `x3` is collinear with the columns before it and was dropped (line 2)
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24) (line 2)
   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
@@ -470,7 +470,7 @@ frame: 3 rows × 15 variables
   2    2   -4.8    2   12   14    4     1   night         0           0         1    8   24      0   -3.47591
   3    3   14.8    9    6   15   18     1   day           1           0         0   11   33      0     19.711
 ---- said
-note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: `x3` is collinear with the columns before it and was dropped (line 2)
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24) (line 2)
   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
@@ -479,7 +479,7 @@ warning[W1006]: 1 observation drives a coefficient: removing it moves an estimat
 compare(c.reg(y ~ x1 + x2), c.reg(y ~ x1 + x2 + x3))
 ---- exit 1
 ---- said
-note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24), the same for 2 fits (line 2)
   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
 note: `x3` is collinear with the columns before it and was dropped (line 2)
@@ -498,7 +498,7 @@ c.reg(y ~ x1 + x2 + x3).coef()
 x1 => 1.80367
 x2 => -1.7602
 ---- said
-note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: `x3` is collinear with the columns before it and was dropped (line 2)
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24) (line 2)
   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
@@ -513,7 +513,7 @@ vcov: classical
   x1               -1.71983   0.125081   0.119626
   x2               -2.11325   0.119626    0.17887
 ---- said
-note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: `x3` is collinear with the columns before it and was dropped (line 2)
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24) (line 2)
   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
@@ -528,7 +528,7 @@ frame: 3 rows × 3 variables
   2    0.112213       0.00451523     -0.321885
   3   0.0455795        0.0218297      -1.17949
 ---- said
-note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: `x3` is collinear with the columns before it and was dropped (line 2)
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24) (line 2)
   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
@@ -545,4 +545,4 @@ N = 30
   x3    0.551    0.061   1.000    0.551
   x4    1.000   -0.800   0.551    1.000
 ---- said
-note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed. CSV carries no labels, value labels or categories (line 1)

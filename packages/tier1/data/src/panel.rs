@@ -27,7 +27,7 @@ fn one_var(ctx: &CallContext<'_>, args: &Args, at: usize, option: &str) -> Resul
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(at), "several variables")
-            .help("a composite unit (store and product) is an addition for later; `add(unit = ...)` builds one variable for now"),
+            .help("a composite unit (store and product) is an addition for later. `add(unit = ...)` builds one variable for now"),
         )),
     }
 }
@@ -64,7 +64,7 @@ pub fn panel(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             .in_file(ctx.script)
             .primary(ctx.span_of(2), "not a period")
             .help(format!(
-                "a panel's time is a whole-number period or a calendar day; `to({time}, Int)` if the values are whole"
+                "a panel's time is a whole-number period or a calendar day. `to({time}, Int)` makes one if the values are whole"
             )),
         ));
     }
@@ -113,15 +113,15 @@ pub fn panel(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                     times(groups.rows(first).len()),
                     match others {
                         0 => String::new(),
-                        1 => "; 1 other pair repeats".to_string(),
-                        n => format!("; {} other pairs repeat", count(n as u64)),
+                        1 => ", and 1 other pair repeats".to_string(),
+                        n => format!(", and {} other pairs repeat", count(n as u64)),
                     }
                 ),
             )
             .in_file(ctx.script)
             .primary(ctx.callee_span, "a unit with two rows at one time")
             .help(format!(
-                "a unit has one row per time: `duplicates([{unit}, {time}])` lists the repeated pairs; drop or aggregate them first"
+                "a unit has one row per time: `duplicates([{unit}, {time}])` lists the repeated pairs. Drop or aggregate them first"
             )),
         ));
     }

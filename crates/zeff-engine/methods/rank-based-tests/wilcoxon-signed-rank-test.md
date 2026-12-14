@@ -22,7 +22,7 @@ dropped and counted. With `mu:` and one variable it tests a sample against a val
 >     .where(year == 2018 || year == 2019)
 >     .to_wide(values_from: wage, id: worker, names_from: year)
 > two.wilcoxon_test(wage_2019, wage_2018, paired: true)
-note: to_wide: 2 columns of `wage` by `year`, 1,968 rows of `worker`; `educ`, `exper`, `age`, `hours`, `union`, `female`, `industry`, `firm` left out: name them in `id:` to keep them (line 1)
+note: to_wide: 2 columns of `wage` by `year`, 1,968 rows of `worker`. `educ`, `exper`, `age`, `hours`, `union`, `female`, `industry`, `firm` left out: name them in `id:` to keep them (line 1)
 note: the panel declaration `worker × year` dropped: `to_wide` reshaped the rows (line 1)
 wilcoxon_test: signed rank, paired, wage_2019 and wage_2018
   H0: the distribution of the paired differences wage_2019 − wage_2018 is symmetric about 0

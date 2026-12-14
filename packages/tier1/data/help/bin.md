@@ -156,7 +156,7 @@ frame: 7 rows × 3 variables
   6        6   33.07   NA
   7        7      NA   NA
 warning[W0210]: `bin`: 3 rows outside every interval became NA (line 5)
-  = help: the intervals run from 0 to 20; `-Inf` and `Inf` as the first and last breaks keep every value
+  = help: the intervals run from 0 to 20. `-Inf` and `Inf` as the first and last breaks keep every value
 
 // Thirds under another quantile definition, and the group as a number.
 > pay.add(third = bin(wage, n: 3, type: 6), number = to(bin(wage, n: 3, type: 6), Int))

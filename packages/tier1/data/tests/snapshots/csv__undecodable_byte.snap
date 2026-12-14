@@ -8,4 +8,4 @@ error[Z0608]: line 3 of `data/f.csv` cannot be decoded as ISO-8859-15
 1 | let d = import("data/f.csv")
   |         ^^^^^^ a byte the encoding does not have
   |
-  = help: check the file's encoding in the program that made it; the names of the WHATWG list are accepted, such as `windows-1252`, `iso-8859-15` or `utf-16le`
+  = help: check the file's encoding in the program that made it. The names of the WHATWG list are accepted, such as `windows-1252`, `iso-8859-15` or `utf-16le`

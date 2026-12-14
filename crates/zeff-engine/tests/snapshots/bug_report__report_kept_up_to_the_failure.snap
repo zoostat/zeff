@@ -1,6 +1,6 @@
 ---
 source: crates/zeff-engine/tests/bug_report.rs
-expression: report.text
+expression: masked(&report.text)
 ---
 # Zeff bug report: an error, Z0001
 
@@ -46,7 +46,7 @@ without were left out: 4 of the 7 statements of `scripts/main.zeff` are kept
 - warnings and notes before the failure:
 
     note: saved output/t.csv, 2 rows × 1 variable (line 2)
-    note: output/t.csv read as CSV: 2 rows × 1 variable, types guessed; CSV carries no labels, value labels or categories (line 3)
+    note: output/t.csv read as CSV: 2 rows × 1 variable, types guessed. CSV carries no labels, value labels or categories (line 3)
 
 ## The data
 

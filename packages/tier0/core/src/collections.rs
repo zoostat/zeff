@@ -66,7 +66,7 @@ fn len(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> {
                             if failed.len() == 1 { "was" } else { "were" }
                         ),
                     )
-                    .help("the count is of the items that succeeded; `x.is(Failed)` tells which failed"),
+                    .help("the count is of the items that succeeded. `x.is(Failed)` tells which failed"),
                 );
             }
             items.len() - failed.len()
@@ -99,7 +99,7 @@ fn empty(ctx: &CallContext<'_>, name: &str) -> Fail {
             .in_file(ctx.script)
             .primary(ctx.span_of(0), "the list has 0 items")
             .help(format!(
-                "a list must have an item for `{name}` to give one; test `len(xs) > 0` first, or build the list so that it is never empty"
+                "a list must have an item for `{name}` to give one. Test `len(xs) > 0` first, or build the list so that it is never empty"
             )),
     )
 }
@@ -111,7 +111,7 @@ fn empty_column(ctx: &CallContext<'_>, name: &str) -> Fail {
             .in_file(ctx.script)
             .primary(ctx.span_of(0), "the column has 0 values")
             .help(format!(
-                "a column must have a row for `{name}` to give its value; `n_rows` of the frame says whether there is one"
+                "a column must have a row for `{name}` to give its value. `n_rows` of the frame says whether there is one"
             )),
     )
 }
@@ -478,7 +478,7 @@ fn seq(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             SeqError::Na(name) => (
                 format!("`{name}` of `seq` is NA"),
                 "NA has no value to count from".to_string(),
-                "a sequence needs a first value, a last value and a step; test with `is_missing` first".to_string(),
+                "a sequence needs a first value, a last value and a step. Test with `is_missing` first".to_string(),
                 match *name { "from" => 0, "to" => 1, _ => 2 },
             ),
             SeqError::NotFinite(name) => (

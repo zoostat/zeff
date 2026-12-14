@@ -25,7 +25,7 @@ Naming a level the category does not have, often a slip of spelling or of capita
 
 > base(category(staff["dept"]), "Finance")
 error[Z0216]: "Finance" is not a level of the category
-  = help: write one of the levels, in quotes; `levels(x)` lists them
+  = help: write one of the levels, in quotes. `levels(x)` lists them
 
 Write one of the levels as `levels` lists them: `base(category(staff["dept"]), "Sales")`.
 

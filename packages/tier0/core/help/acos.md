@@ -26,7 +26,7 @@ Giving a value outside -1 to 1, such as a percentage written as 50 where 0.5 is 
 > acos(2)
 NA
 warning[W0205]: acos outside [-1, 1] gave NA (line 4)
-  = help: a sine or cosine lies between -1 and 1, so its inverse has no value elsewhere; `where(abs(x) <= 1)` keeps the rows that have one
+  = help: a sine or cosine lies between -1 and 1, so its inverse has no value elsewhere. `where(abs(x) <= 1)` keeps the rows that have one
 
 Bring the value into the range first: a percentage divided by 100, or a ratio held with `clamp(x, -1, 1)` when rounding has pushed it just past 1.
 
@@ -63,4 +63,4 @@ frame: 5 rows × 2 variables
   4     2        NA
   5    NA        NA
 warning[W0205]: acos outside [-1, 1] gave NA in 1 row (line 3)
-  = help: a sine or cosine lies between -1 and 1, so its inverse has no value elsewhere; `where(abs(x) <= 1)` keeps the rows that have one
+  = help: a sine or cosine lies between -1 and 1, so its inverse has no value elsewhere. `where(abs(x) <= 1)` keeps the rows that have one

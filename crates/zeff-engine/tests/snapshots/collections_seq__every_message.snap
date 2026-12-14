@@ -36,7 +36,7 @@ error[Z0418]: `from` of `seq` is NA
 1 | seq(NA, 5)
   |     ^^ NA has no value to count from
   |
-  = help: a sequence needs a first value, a last value and a step; test with `is_missing` first
+  = help: a sequence needs a first value, a last value and a step. Test with `is_missing` first
 
 ## na_step (exit 1)
 error[Z0418]: `step` of `seq` is NA
@@ -45,7 +45,7 @@ error[Z0418]: `step` of `seq` is NA
 1 | seq(1, 5, step: to(NA, Float))
   |                 ^^^^^^^^^^^^^ NA has no value to count from
   |
-  = help: a sequence needs a first value, a last value and a step; test with `is_missing` first
+  = help: a sequence needs a first value, a last value and a step. Test with `is_missing` first
 
 ## infinite_to (exit 1)
 error[Z0418]: `to` of `seq` is not finite

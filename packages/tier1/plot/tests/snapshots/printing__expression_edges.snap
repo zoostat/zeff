@@ -76,7 +76,7 @@ plot: d, sqrt(-a) against a
 note: 3 rows with NA in NA + 1 dropped (line 2)
 note: 3 rows with NA in b * NA dropped (line 3)
 warning[W0205]: sqrt of a negative number gave NA in 3 rows (line 4)
-  = help: a negative number has no real square root; `where(x >= 0)` keeps the rows that have one
+  = help: a negative number has no real square root. `where(x >= 0)` keeps the rows that have one
 note: 3 rows with NA in sqrt(-a) dropped (line 4)
 
 let d = frame(a = [1, 2, 3, 4], b = [0.0, -1.0, 5.0, NA])
@@ -110,13 +110,13 @@ plot: d, b against a / (a - 2)
       1   points   d          2   size 4.5, alpha 1
 ---
 warning[W0204]: log of zero gave -Inf in 1 row (line 2)
-  = help: `log1p(x)` is log(1 + x) and is finite at zero; or keep the rows with `where(x > 0)`
+  = help: `log1p(x)` is log(1 + x) and is finite at zero, and `where(x > 0)` keeps the rows that have a logarithm
 warning[W0205]: log of a negative number gave NA in 1 row (line 2)
-  = help: a negative number has no real logarithm; `where(x > 0)` keeps the rows that have one
+  = help: a negative number has no real logarithm. `where(x > 0)` keeps the rows that have one
 note: 2 rows with NA in log(b) dropped (line 4)
 note: 1 row with an infinite value in log(b) dropped (line 4)
 warning[W0204]: division by zero gave Inf or -Inf in 1 row (line 5)
-  = help: `where(b != 0)` keeps the rows with a divisor; the infinities stay otherwise
+  = help: `where(b != 0)` keeps the rows with a divisor. The infinities stay otherwise
 note: 1 row with NA in a / (a - 2) or b dropped (line 5)
 note: 1 row with an infinite value in a / (a - 2) dropped (line 5)
 
@@ -178,7 +178,7 @@ plot: d, -y against x * 2
   layer   mark     data   marks   settings
       1   points   d          1   size 4.5, alpha 1
 ---
-note: data/one_row.csv read as CSV: 1 row × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/one_row.csv read as CSV: 1 row × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
 seed(5)
 let d = import("data/zero_variance.csv")
@@ -202,7 +202,7 @@ plot: d, constant against constant_with_na / constant
   layer   mark     data   marks   settings
       1   points   d          3   size 4.5, alpha 1, jitter 0.3
 ---
-note: data/zero_variance.csv read as CSV: 4 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 2)
+note: data/zero_variance.csv read as CSV: 4 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 2)
 note: 1 row with NA in constant_with_na / constant dropped (line 4)
 
 let d = import("data/infinities.csv")
@@ -226,7 +226,7 @@ plot: d, nan_mixed * 0 against abs(both)
   layer   mark     data   marks   settings
       1   points   d          1   size 4.5, alpha 1
 ---
-note: data/infinities.csv read as CSV: 3 rows × 5 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/infinities.csv read as CSV: 3 rows × 5 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: 2 values of nan_mixed read as NA from NaN (line 1)
 warning[W0205]: Inf - Inf gave NA in 1 row (line 2)
 note: 1 row with NA in plus - plus dropped (line 2)
@@ -253,9 +253,9 @@ plot: d, wide * wide against tiny * tiny
   layer   mark     data   marks   settings
       1   points   d        500   size 4.5, alpha 1
 ---
-note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 warning[W0205]: log10 of a negative number gave NA in 249 rows (line 2)
-  = help: a negative number has no real logarithm; `where(x > 0)` keeps the rows that have one
+  = help: a negative number has no real logarithm. `where(x > 0)` keeps the rows that have one
 note: 249 rows with NA in offset - 1e9 or log10(wide) dropped (line 2)
 
 let d = import("data/bools.csv")
@@ -270,34 +270,34 @@ plot: d, !treated against treated && with_na
   layer   mark     data   marks   settings
       1   points   d          3   size 4.5, alpha 1
 ---
-note: data/bools.csv read as CSV: 4 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/bools.csv read as CSV: 4 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: 1 row with NA in treated && with_na or !treated dropped (line 2)
 
 let d = import("data/empty.csv")
 d.plot(x: x + 1, y: log(y)).points()
 exit code 1
 ---
-note: data/empty.csv read as CSV: 0 rows × 2 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/empty.csv read as CSV: 0 rows × 2 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 error[Z0215]: `+` does not apply to text
  --> scripts/main.zeff:2:11
   |
 2 | d.plot(x: x + 1, y: log(y)).points()
   |           ^^^^^ the operation, row by row
   |
-  = help: `join` puts texts together and `format` builds text from values; a number in text converts with `to(x, Float)`
+  = help: `join` puts texts together and `format` builds text from values. A number in text converts with `to(x, Float)`
 
 let d = import("data/all_na.csv")
 d.plot(x: x + 1, y: log(y)).points()
 exit code 1
 ---
-note: data/all_na.csv read as CSV: 3 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/all_na.csv read as CSV: 3 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 error[Z0215]: `+` does not apply to text
  --> scripts/main.zeff:2:11
   |
 2 | d.plot(x: x + 1, y: log(y)).points()
   |           ^^^^^ the operation, row by row
   |
-  = help: `join` puts texts together and `format` builds text from values; a number in text converts with `to(x, Float)`
+  = help: `join` puts texts together and `format` builds text from values. A number in text converts with `to(x, Float)`
 
 let d = import("data/awkward_names.csv")
 d.plot(x: `Gross Sales (total)` / 1000, y: sqrt(`日本語`)).points()
@@ -311,7 +311,7 @@ plot: d, sqrt(`日本語`) against `Gross Sales (total)` / 1000
   layer   mark     data   marks   settings
       1   points   d          3   size 4.5, alpha 1
 ---
-note: data/awkward_names.csv read as CSV: 3 rows × 7 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/awkward_names.csv read as CSV: 3 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
 let d = import("data/wages_large.csv")
 d.plot(x: educ + hours / 10, y: log(wage)).points()
@@ -325,5 +325,5 @@ plot: d, log(wage) against educ + hours / 10
   layer   mark     data   marks   settings
       1   points   d      1,139   size 4.5, alpha 1
 ---
-note: data/wages_large.csv read as CSV: 1,200 rows × 6 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/wages_large.csv read as CSV: 1,200 rows × 6 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: 61 rows with NA in educ + hours / 10 or log(wage) dropped (line 2)

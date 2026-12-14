@@ -31,7 +31,7 @@ error[Z0410]: `fill_missing` takes a value or `method:`, not both
 1 | frame(v = [NA, 3, NA]).add(f = fill_missing(v, 0, method: forward))
   |                                                           ^^^^^^^ given beside a value
   |
-  = help: `fill_missing(x, 0)` puts 0 where `x` is NA; `fill_missing(x, method: forward)` carries the last value down
+  = help: `fill_missing(x, 0)` puts 0 where `x` is NA. `fill_missing(x, method: forward)` carries the last value down
 
 frame(v = [NA, 3, NA]).add(f = fill_missing(v))
 ---
@@ -62,7 +62,7 @@ error[Z0401]: `method:` of `fill_missing` fills down a column, but `x` is an Int
 1 | fill_missing(3, method: backward)
   |              ^ one value, with no row before or after it
   |
-  = help: write it inside `add` or `update`, as in `d.add(filled = fill_missing(x, method: forward))`; `fill_missing(x, 0)` fills one value
+  = help: write it inside `add` or `update`, as in `d.add(filled = fill_missing(x, method: forward))`. `fill_missing(x, 0)` fills one value
 
 frame(v = [NA, 3, NA]).add(f = fill_missing(v, method: sideways))
 ---
@@ -101,7 +101,7 @@ error[Z0214]: `fill_missing` needs values of one type, but these are an Int and 
 1 | frame(v = [NA, 3, NA]).add(f = fill_missing(v, "none"))
   |                                ^^^^^^^^^^^^ values of two types
   |
-  = help: Int and Float join as Float, and NA fits any type; convert with `to` where a mixture is meant
+  = help: Int and Float join as Float, and NA fits any type. Convert with `to` where a mixture is meant
 
 frame(v = [NA, 3, NA]).add(f = fill_forward(v))
 ---
@@ -143,7 +143,7 @@ error[Z0401]: `n:` of `lag` is a count of periods of at least 1, but this is 0
 2 | p.add(y = lag(x, n: 0))
   |                     ^ not a count of periods
   |
-  = help: `lag(x)` looks one period back; `lag(x, n: 2)` two
+  = help: `lag(x)` looks one period back, and `lag(x, n: 2)` two
 
 let p = frame(u = [1, 1], t = [1, 2], x = [1, 2]).panel(unit: u, time: t)
 p.add(y = lead(x, n: -1))
@@ -154,7 +154,7 @@ error[Z0401]: `n:` of `lead` is a count of periods of at least 1, but this is -1
 2 | p.add(y = lead(x, n: -1))
   |                      ^^ not a count of periods
   |
-  = help: `lead(x)` looks one period ahead; `lead(x, n: 2)` two
+  = help: `lead(x)` looks one period ahead, and `lead(x, n: 2)` two
 
 let p = frame(u = [1, 1], t = [1, 2], x = [1, 2]).panel(unit: u, time: t)
 p.add(y = diff(x, n: 1.5))
@@ -176,7 +176,7 @@ error[Z0215]: `-` does not apply to text
 2 | p.add(y = diff(s))
   |                ^ the operation, row by row
   |
-  = help: `join` puts texts together and `format` builds text from values; a number in text converts with `to(x, Float)`
+  = help: `join` puts texts together and `format` builds text from values. A number in text converts with `to(x, Float)`
 
 let p = frame(u = [1, 1], t = [1, 2], x = [1, 2]).panel(unit: u, time: t)
 let q = frame(z = [1, 2, 3])

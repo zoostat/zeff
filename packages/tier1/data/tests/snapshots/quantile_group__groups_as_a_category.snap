@@ -89,6 +89,6 @@ frame: 3 rows × 3 variables
   2   1   1     1
   3   2   1     2
 ---
-note: 1 row dropped where `quartile >= "3"` was NA; `q.where(is_missing(quartile))` lists them (line 7)
+note: 1 row dropped where `quartile >= "3"` was NA. `q.where(is_missing(quartile))` lists them (line 7)
 warning[W0201]: all 1 rows have NA in x: the result is NA (line 9)
 note: no row kept: the result is empty (line 14)

@@ -1118,7 +1118,7 @@ fn date_like_note<'a>(
         format!("declare `types: {{{column}: Date(\"%m{sep}%d{sep}%Y\")}}`")
     } else {
         format!(
-            "if the day comes first, declare `types: {{{column}: Date(\"%d{sep}%m{sep}%Y\")}}`; if the month does, `\"%m{sep}%d{sep}%Y\"`"
+            "if the day comes first, declare `types: {{{column}: Date(\"%d{sep}%m{sep}%Y\")}}`. If the month does, declare `\"%m{sep}%d{sep}%Y\"`"
         )
     };
     messages.push(
@@ -1149,7 +1149,7 @@ fn normalisation_warning<'a>(
                             shown(name)
                         ),
                     )
-                    .help("Zeff treats them as different values; normalise the text in the file so that `==` and grouping treat them as one"),
+                    .help("Zeff treats them as different values. Normalise the text in the file so that `==` and grouping treat them as one"),
                 );
                 return;
             }
@@ -1188,10 +1188,10 @@ impl CsvError {
                 .help("name the file's encoding, as in `encoding: \"windows-1252\"` (the names of the WHATWG list), or save it as UTF-8 from the program that made it"),
             CsvError::Undecodable { line, encoding } => Diagnostic::error("Z0608", format!("line {} of `{path}` cannot be decoded as {encoding}", count(*line as u64)))
                 .primary(span, "a byte the encoding does not have")
-                .help("check the file's encoding in the program that made it; the names of the WHATWG list are accepted, such as `windows-1252`, `iso-8859-15` or `utf-16le`"),
+                .help("check the file's encoding in the program that made it. The names of the WHATWG list are accepted, such as `windows-1252`, `iso-8859-15` or `utf-16le`"),
             CsvError::NoHeader => Diagnostic::error("Z0605", format!("`{path}` has no header line"))
                 .primary(span, "the file is empty")
-                .help("the first row names the columns; a file without one is read with `header: false`"),
+                .help("the first row names the columns. A file without one is read with `header: false`"),
             CsvError::EmptyName { position } => Diagnostic::error("Z0605", format!("`{path}` has an empty column name at position {position}"))
                 .primary(span, "every column needs a name")
                 .help("name the column in the first row of the file, or read without names: `header: false`"),
@@ -1206,7 +1206,7 @@ impl CsvError {
                 .help("rename one of them in the file, or keep the original names with `names: keep`"),
             CsvError::FieldCount { row, line, found, expected } => Diagnostic::error("Z0607", format!("{} of `{path}` has {found} {}, but the header has {expected}", row_and_line(*row, *line), if *found == 1 { "field" } else { "fields" }))
                 .primary(span, "every row must have the same number of fields")
-                .help("a delimiter inside a value must be in quotes, as in \"Smith, John\"; otherwise fix the row"),
+                .help("a delimiter inside a value must be in quotes, as in \"Smith, John\". Otherwise fix the row"),
             CsvError::UnclosedQuote { line } => Diagnostic::error("Z0607", format!("line {} of `{path}` opens a quote that is never closed", count(*line as u64)))
                 .primary(span, "the rest of the file was read as one value")
                 .help("a quotation mark inside a quoted value is written twice: \"5\"\" tall\""),
@@ -1291,12 +1291,12 @@ fn does_not_fit(
     };
     let label = if declared {
         format!(
-            "column `{column}` declared as {} by `types:`; {row_text} holds \"{value}\"",
+            "column `{column}` declared as {} by `types:`, and {row_text} holds \"{value}\"",
             ty.name()
         )
     } else {
         format!(
-            "column `{column}` read as {} from the first {} rows; {row_text} holds \"{value}\"",
+            "column `{column}` read as {} from the first {} rows, and {row_text} holds \"{value}\"",
             ty.name(),
             count(GUESS_ROWS as u64)
         )

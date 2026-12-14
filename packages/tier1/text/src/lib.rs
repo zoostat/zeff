@@ -64,7 +64,7 @@ fn options<'a>(ctx: &CallContext<'_>, args: &'a Args) -> Result<Options<'a>, Fai
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(3), "`pattern:` beside an option for numbers")
-            .help("a date prints by its `pattern:`; a number by its `digits:` and `big_mark:`"),
+            .help("a date prints by its `pattern:`, a number by its `digits:` and `big_mark:`"),
         ));
     }
     if let Some(d) = digits
@@ -170,8 +170,8 @@ fn fixed(x: f64, decimals: usize) -> String {
 fn format(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     let options = options(ctx, &args)?;
     let x = args.get(0).cloned().unwrap_or(Value::Na);
-    let number_help = "`digits:` and `big_mark:` shape a number; a date prints by its `pattern:`";
-    let date_help = "`pattern:` prints a date or a time, as `pattern: \"%d/%m/%Y\"`; a number is shaped by `digits:` and `big_mark:`";
+    let number_help = "`digits:` and `big_mark:` shape a number. A date prints by its `pattern:`";
+    let date_help = "`pattern:` prints a date or a time, as `pattern: \"%d/%m/%Y\"`. A number is shaped by `digits:` and `big_mark:`";
     let text = match &x {
         Value::Na => return Ok(Value::Na),
         Value::Int(_) | Value::Float(_) => {

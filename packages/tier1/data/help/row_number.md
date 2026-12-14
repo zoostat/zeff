@@ -43,7 +43,7 @@ Calling it where there is no frame. The rows it numbers are those of the frame a
 
 > row_number()
 error[Z0401]: `row_number()` numbers the rows of a frame and stands inside `add`, `update` or `where`
-  = help: write `wages.add(id = row_number())` for a row number, or `wages.add(k = row_number(), by: worker)` to number the rows of each worker; `seq(1, 5)` is a list of numbers
+  = help: write `wages.add(id = row_number())` for a row number, or `wages.add(k = row_number(), by: worker)` to number the rows of each worker. `seq(1, 5)` is a list of numbers
 
 Inside a frame write `d.add(id = row_number())`; for a list of numbers by itself write `seq(1, 5)`.
 

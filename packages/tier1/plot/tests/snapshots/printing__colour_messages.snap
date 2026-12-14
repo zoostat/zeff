@@ -223,7 +223,7 @@ let p = w.plot(x: educ, y: wage, color: exper)
 let q = w.plot(x: educ, y: wage, fill: female)
 let o = w.where(wage > 100).select(vars(educ, wage, female)).rename(exper = female)
 p.points(data: o)
-note: 211 rows dropped where `wage > 100` was NA; `w.where(is_missing(wage))` lists them (line 4)
+note: 211 rows dropped where `wage > 100` was NA. `w.where(is_missing(wage))` lists them (line 4)
 note: the panel declaration `worker × year` dropped: `select` left out `worker` (line 4)
 error[Z0401]: the plot shows `exper` on a continuous scale for `color`, but `exper` of `o` is an Int with value labels, which is shown as categories
  --> scripts/main.zeff:5:16

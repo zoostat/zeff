@@ -235,7 +235,7 @@ EXAMPLES
     // The note counts the rows where the condition was `NA`.
     > wages.where(exper > 10).n_rows()
     7902
-    note: 13 rows dropped where `exper > 10` was NA; `wages.where(is_missing(exper))` lists them
+    note: 13 rows dropped where `exper > 10` was NA. `wages.where(is_missing(exper))` lists them
 ```
 
 ## `zeff help merge`
@@ -317,7 +317,7 @@ EXAMPLES
     // Many rows of wages to one firm; the note counts the rows matched and unmatched.
     > let firms = import("zeff:firms.csv")
     > let wages = import("zeff:wages.csv").merge(firms, on: firm, relation: many_to_one)
-    merge: 18,201 rows matched; 0 left rows unmatched; 3 right rows unmatched (firms with no workers)
+    merge: 18,201 rows matched, 0 left rows unmatched, 3 right rows unmatched (firms with no workers)
 
     // The matched rows alone, with a column that both frames have told apart by its suffixes.
     > wages.merge(firms, on: firm, join: inner, suffixes: ["_w", "_f"]).n_rows()
@@ -325,7 +325,7 @@ EXAMPLES
 
     // The firms that have no worker in the wages: the left rows without a match, and no column added.
     > firms.merge(wages, on: firm, join: anti).n_rows()
-    merge: 3 left rows unmatched and kept; 397 left rows matched and dropped; 0 right rows unmatched
+    merge: 3 left rows unmatched and kept, 397 left rows matched and dropped, 0 right rows unmatched
     3
 ```
 
@@ -588,7 +588,7 @@ A COMMON MISTAKE
     rows, so `percent:` is refused there, and the message gives the two ways out:
 
     > wages.tabulate(industry, percent: row)
-    error[Z0401]: `percent: row` and `percent: col` need two variables; one variable's table always shows the percentage of all rows
+    error[Z0401]: `percent: row` and `percent: col` need two variables. One variable's table always shows the percentage of all rows
       = help: give two variables, `tabulate([industry, female], percent: row)`, or leave `percent:` out
 
     Leave `percent:` out for one variable, or give two: `wages.tabulate([industry, female], percent: row)`.

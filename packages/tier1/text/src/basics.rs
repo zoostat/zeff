@@ -147,7 +147,7 @@ fn slice(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(2), "a negative length")
-            .help("`len: 0` gives the empty text; a length past the end gives what is there"),
+            .help("`len: 0` gives the empty text. A length past the end gives what is there"),
         ));
     }
     Ok(match (text, start, len) {

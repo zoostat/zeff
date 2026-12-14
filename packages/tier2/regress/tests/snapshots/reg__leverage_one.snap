@@ -5,7 +5,7 @@ expression: all
 > let d = import("data/one.csv")
 d.reg(y ~ category(d) - 1, se: hc2)
 --- messages ---
-note: data/one.csv read as CSV: 4 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/one.csv read as CSV: 4 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 error[Z0802]: `se: hc2` needs every observation's leverage below one, but 1 row has leverage one: each is alone in a cell of the design
  --> scripts/main.zeff:2:3
   |
@@ -18,7 +18,7 @@ error[Z0802]: `se: hc2` needs every observation's leverage below one, but 1 row 
 > let d = import("data/one.csv")
 d.reg(y ~ category(d) - 1, se: hc3)
 --- messages ---
-note: data/one.csv read as CSV: 4 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/one.csv read as CSV: 4 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 error[Z0802]: `se: hc3` needs every observation's leverage below one, but 1 row has leverage one: each is alone in a cell of the design
  --> scripts/main.zeff:2:3
   |
@@ -40,7 +40,7 @@ standard errors: robust (HC1)
 
 R² 0.667, adjusted R² 0.333
 --- messages ---
-note: data/one.csv read as CSV: 4 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/one.csv read as CSV: 4 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 3) (line 2)
   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
 [exit 0]
@@ -57,7 +57,7 @@ standard errors: classical
 
 R² 0.667, adjusted R² 0.333
 --- messages ---
-note: data/one.csv read as CSV: 4 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/one.csv read as CSV: 4 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 3) (line 2)
   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
 [exit 0]

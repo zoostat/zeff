@@ -55,7 +55,7 @@ IT
 Sales
 NA
 warning[W0203]: 1 value is none of the levels given and became NA: "HR" (line 10)
-  = help: add the value to `levels:`, or recode it first; `is_missing` finds the NA afterwards
+  = help: add the value to `levels:`, or recode it first. `is_missing` finds the NA afterwards
 
 Name every level, `levels: ["Sales", "IT", "HR"]`, or leave `levels:` out to take them all.
 

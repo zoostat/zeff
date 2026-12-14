@@ -99,7 +99,7 @@ pub fn tabulate(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         return Err(fail(
             Diagnostic::error(
                 "Z0401",
-                "`percent: row` and `percent: col` need two variables; one variable's table always shows the percentage of all rows",
+                "`percent: row` and `percent: col` need two variables. One variable's table always shows the percentage of all rows",
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(2), "row or column percentages of a one-way table")

@@ -19,7 +19,7 @@ back as CSV or TSV, by the ending of the name it is given. The shipped datasets,
 ## Example
 > let wages = import("zeff:wages.csv")
 > wages.head(3)
-note: zeff:wages.csv read as CSV: 18,412 rows × 11 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: zeff:wages.csv read as CSV: 18,412 rows × 11 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 frame: 3 rows × 11 variables
 
       worker   year    wage   educ   exper   age   hours   union   female   industry   firm

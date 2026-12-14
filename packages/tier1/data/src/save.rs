@@ -172,13 +172,13 @@ pub fn save(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             let d = if let Some((what, release)) = later(other) {
                 Diagnostic::error(
                     "Z0716",
-                    format!("`save` writes {what} files from release {release}; this release writes CSV and TSV"),
+                    format!("`save` writes {what} files from release {release}. This release writes CSV and TSV"),
                 )
                 .primary(
                     if format_option.is_some() { ctx.span_of(2) } else { span },
                     format!("{what} arrives with release {release}"),
                 )
-                .help("write `.csv` or `.tsv` for now; Parquet, Arrow, Stata, Excel and JSON come with the reader interface of 0.11.0")
+                .help("write `.csv` or `.tsv` for now. Parquet, Arrow, Stata, Excel and JSON come with the reader interface of 0.11.0")
             } else if other.is_empty() {
                 Diagnostic::error(
                     "Z0716",
@@ -202,7 +202,7 @@ pub fn save(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                     if format_option.is_some() { ctx.span_of(2) } else { span },
                     "not a format of `save`",
                 )
-                .help("this release writes `.csv` and `.tsv`; Parquet, Arrow, Stata, Excel and JSON come with release 0.11.0")
+                .help("this release writes `.csv` and `.tsv`. Parquet, Arrow, Stata, Excel and JSON come with release 0.11.0")
             };
             return Err(fail(d.in_file(ctx.script)));
         }
@@ -228,7 +228,7 @@ pub fn save(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(0), "a frame with an opaque column")
-            .help(format!("`drop({column})` before saving; Parquet and Arrow, which keep every type, arrive with release 0.11.0")),
+            .help(format!("`drop({column})` before saving. Parquet and Arrow, which keep every type, arrive with release 0.11.0")),
         )
     })?;
     // `output/` by default (section 2, "Writes"): a bare name is written there; a path with a

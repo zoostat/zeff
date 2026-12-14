@@ -54,11 +54,11 @@ fn columns_of<'a>(
             let ty = column.ty();
             let hint = match ty {
                 ColumnType::Bool => {
-                    "Bool is not a number; `to(x, Int)` turns true and false into 1 and 0"
+                    "Bool is not a number. `to(x, Int)` turns true and false into 1 and 0"
                         .to_string()
                 }
                 _ => format!(
-                    "the mean and the sum of `{name}` are of numbers; convert the variable first, or leave it out (`stat: n_missing` counts the missing values of variables of any type)"
+                    "the mean and the sum of `{name}` are of numbers. Convert the variable first, or leave it out (`stat: n_missing` counts the missing values of variables of any type)"
                 ),
             };
             return Err(fail(
@@ -137,7 +137,7 @@ pub fn row(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                 Diagnostic::error("Z0401", "`min_valid:` of `row` cannot be NA")
                     .in_file(ctx.script)
                     .primary(ctx.span_of(2), "NA")
-                    .help("`min_valid:` is the number of values a row needs for a result; 1 unless given"),
+                    .help("`min_valid:` is the number of values a row needs for a result, and 1 unless given"),
             ));
         }
         _ => 1,
@@ -150,7 +150,7 @@ pub fn row(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(2), "fewer than one value")
-            .help("a row needs at least one value for a result; `min_valid:` is 1 unless given"),
+            .help("a row needs at least one value for a result. `min_valid:` is 1 unless given"),
         ));
     }
     if stat == Stat::Missing {

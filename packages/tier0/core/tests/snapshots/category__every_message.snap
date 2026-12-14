@@ -84,7 +84,7 @@ error[Z0401]: `levels` needs a category, but this is a Float column
 2 | levels(w["wage"])
   |        ^^^^^^^^^ not a category
   |
-  = help: `category(x)` makes one; `describe` shows each variable's type
+  = help: `category(x)` makes one. `describe` shows each variable's type
 [exit 1]
 
 > levels(3)
@@ -105,7 +105,7 @@ error[Z0401]: `base` needs a category, but this is a Float column
 2 | base(w["wage"], "Retail")
   |      ^^^^^^^^^ not a category
   |
-  = help: `category(x)` makes one; `base` then chooses its first level
+  = help: `category(x)` makes one. `base` then chooses its first level
 [exit 1]
 
 > let w = dataset(wages).head(3)
@@ -127,7 +127,7 @@ error[Z0216]: "Farming" is not a level of the category
 2 | base(w["industry"], "Farming")
   |                     ^^^^^^^^^ the levels are "Agriculture", "Mining", "Utilities", "Construction", "Manufacturing", "Retail", "Transport", "Finance", "Services", "Education", "Health", "Public administration"
   |
-  = help: write one of the levels, in quotes; `levels(x)` lists them
+  = help: write one of the levels, in quotes. `levels(x)` lists them
 [exit 1]
 
 > let w = dataset(wages).head(3)
@@ -146,7 +146,7 @@ levels(category(w["industry"], levels: ["Retail", "Mining"]))
 Retail
 Mining
 warning[W0203]: 5 values are none of the levels given and became NA: "Manufacturing", "Public administration" (line 2)
-  = help: add the value to `levels:`, or recode it first; `is_missing` finds the NA afterwards
+  = help: add the value to `levels:`, or recode it first. `is_missing` finds the NA afterwards
 [exit 0]
 
 > let w = dataset(wages).head(12)

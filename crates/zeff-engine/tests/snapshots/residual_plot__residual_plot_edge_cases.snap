@@ -55,7 +55,7 @@ plot: residual against fitted
   layer   mark     data        marks   settings
       1   points   the frame       4   size 4.5, alpha 1
       2   hline    the frame       1   at 0, width 0.5, style dashed
-note: data/zero_variance.csv read as CSV: 4 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/zero_variance.csv read as CSV: 4 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: `big_constant` is collinear with the columns before it and was dropped (line 1)
 note: `constant` has no variation, so R² is undefined (line 1)
 note: the fit is essentially perfect, so the standard errors and t values say nothing (line 1)
@@ -97,7 +97,7 @@ plot: y against x
       3   lines    its own frame       4   width 1, 2 lines
 
 panels: 3 by panel: residuals against fitted, normal Q–Q, scale–location; each with its own `x` and `y` axes
-note: data/extreme_regressor.csv read as CSV: 243 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/extreme_regressor.csv read as CSV: 243 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 warning[W1008]: 3 fitted probabilities are numerically 0 or 1 (line 1)
   = help: in these rows the regressors all but decide `y`; the estimates exist, but look at the largest and smallest values of each regressor
 [exit 0]
@@ -115,7 +115,7 @@ plot: root against fitted
 
   layer   mark     data        marks   settings
       1   points   the frame     500   size 3, alpha 0.5
-note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 [exit 0]
 
 > let a = dataset(wages).reg(log(wage) ~ educ, fe: industry + year)

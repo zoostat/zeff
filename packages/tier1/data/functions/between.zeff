@@ -21,7 +21,7 @@
 /// > let wages = dataset(wages)
 /// > wages.where(between(wage, 10, 20)).n_rows()
 /// 5595
-/// note: 211 rows dropped where `between(wage, 10, 20)` was NA; `wages.where(is_missing(wage))` lists them (line 2)
+/// note: 211 rows dropped where `between(wage, 10, 20)` was NA. `wages.where(is_missing(wage))` lists them (line 2)
 /// example: As a variable: true, false, or `NA` where the value is missing.
 /// > wages
 /// >     .add(mid = between(educ, 12, 16))

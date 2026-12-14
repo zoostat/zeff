@@ -22,7 +22,7 @@ which is the order tables and plots then use.
 >     .label(offer, [0 => "no", 1 => "yes"])
 >     .recode(region, ["North" => "N and E", "East" => "N and E"])
 > s.tabulate([region, offer])
-note: zeff:staff.csv read as CSV: 2,400 rows × 9 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: zeff:staff.csv read as CSV: 2,400 rows × 9 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: `region` recoded: 1,212 rows changed (line 2)
 tabulate: s, region × offer
 

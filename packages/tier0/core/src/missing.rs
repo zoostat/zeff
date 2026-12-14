@@ -70,7 +70,7 @@ pub fn coalesce_as(name: &str, ctx: &mut CallContext<'_>, args: Args) -> Result<
                         )
                         .in_file(ctx.script)
                         .primary(ctx.callee_span, "values of two types")
-                        .help("Int and Float join as Float, and NA fits any type; convert with `to` where a mixture is meant"),
+                        .help("Int and Float join as Float, and NA fits any type. Convert with `to` where a mixture is meant"),
                     ));
                 }
                 _ => {}
@@ -110,7 +110,7 @@ fn n_missing(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> {
                     )
                     .in_file(ctx.script)
                     .primary(ctx.span_of(0), "a list of variables")
-                    .help("for the count across variables in each row, add the tests up: `to(is_missing(x1), Int) + to(is_missing(x2), Int)`; for one variable, `n_missing(x1)`"),
+                    .help("for the count across variables in each row, add the tests up: `to(is_missing(x1), Int) + to(is_missing(x2), Int)`. For one variable, `n_missing(x1)`"),
                 ));
             }
             let failed = items.iter().filter(|v| matches!(v, Value::Failed(_))).count();
@@ -140,7 +140,7 @@ fn n_missing(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> {
                             if failed == 1 { "was" } else { "were" }
                         ),
                     )
-                    .help("the count is of the items that succeeded; `x.is(Failed)` tells which failed"),
+                    .help("the count is of the items that succeeded. `x.is(Failed)` tells which failed"),
                 );
             }
             Ok(Value::Int(

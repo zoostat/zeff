@@ -49,7 +49,7 @@ Giving text written day first, as much of the world writes a date, with no forma
 > date("16/10/2026")
 NA
 warning[W0203]: text that is not a date in ISO 8601 became NA (line 17)
-  = help: `to(s, Date)` and `to(s, DateTime)` name the failing values; a format is written as `strftime` writes it, `format: "%d/%m/%Y"`
+  = help: `to(s, Date)` and `to(s, DateTime)` name the failing values. A format is written as `strftime` writes it, `format: "%d/%m/%Y"`
 
 Say how the text is written: `date("16/10/2026", format: "%d/%m/%Y")` is 2026-10-16.
 
@@ -97,7 +97,7 @@ datetime, to, year, month, day
 > date("2026-02-30")
 NA
 warning[W0203]: text that is not a date in ISO 8601 became NA (line 5)
-  = help: `to(s, Date)` and `to(s, DateTime)` name the failing values; a format is written as `strftime` writes it, `format: "%d/%m/%Y"`
+  = help: `to(s, Date)` and `to(s, DateTime)` name the failing values. A format is written as `strftime` writes it, `format: "%d/%m/%Y"`
 
 // Row by row on a column: one warning counts the rows that could not be read.
 > let sales = frame(sold = ["2026-01-05", "5/2/2026", "2026-03-01"])
@@ -109,7 +109,7 @@ frame: 3 rows × 2 variables
   2   5/2/2026     NA
   3   2026-03-01   2026-03-01
 warning[W0203]: text that is not a date in ISO 8601 became NA in 1 row (line 7)
-  = help: `to(s, Date)` and `to(s, DateTime)` name the failing values; a format is written as `strftime` writes it, `format: "%d/%m/%Y"`
+  = help: `to(s, Date)` and `to(s, DateTime)` name the failing values. A format is written as `strftime` writes it, `format: "%d/%m/%Y"`
 
 // From numbers: a year, a month and a day.
 > date(2026, 3, 15)
@@ -123,7 +123,7 @@ warning[W0203]: text that is not a date in ISO 8601 became NA in 1 row (line 7)
 > date(2026, 2, 30)
 NA
 warning[W0203]: a year, a month and a day that name no date became NA (line 10)
-  = help: a month runs from 1 to 12 and a day to the length of its month; the calendar runs from year 1 to 9999
+  = help: a month runs from 1 to 12 and a day to the length of its month. The calendar runs from year 1 to 9999
 
 // The shipped wages carry the year as a number; as a date it can be the time of a panel or the axis of a plot.
 > dataset(wages)

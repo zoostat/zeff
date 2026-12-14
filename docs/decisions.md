@@ -10108,3 +10108,19 @@ fn f() -> Int {
 **What is left.** The check still counts 526 messages: those written in the packages (steps 9c to 9e), and the arrows of the causal paths in `identify` (9e decides between an exception and new words).
 
 **Reason.** Release 0.11.0, step 9b; open decision #386, point 1.
+
+## 14 December 2026: release 0.11.0, step 9c, the messages of `core`, `data`, `text` and `time`
+
+**What changed.** About 160 messages of the four packages follow #386 by the forms of step 9b (points I to L of the entry): two clauses joined by a semicolon became two sentences, and the notes that list facts take commas. `merge: 25 rows matched, 0 left rows unmatched, 2 right rows unmatched`; `2 rows dropped as repeats of x, 1 row distinct`; ``industry` recoded: 570 rows changed, 11 levels, from 12`. A remark that follows a note is a sentence of its own: `61 rows dropped where `hours > 40` was NA. `d.where(is_missing(hours))` lists them`, and the notes of `append` and `to_wide` likewise. The import note's second sentence opens with the format's name in a capital (`CSV carries no labels …`, `Delimited text carries no labels …`). Where a full stop would have left a fragment the clause was joined by a word instead (`a date prints by its `pattern:`, a number by its `digits:` and `big_mark:``), and the help of W0204 now reads "`log1p(x)` is log(1 + x) and is finite at zero, and `where(x > 0)` keeps the rows that have a logarithm". The messages of `table` (Z0220) and `winsorize` (written in Zeff) lose their second colon and their semicolon.
+
+**Left as they are.** The refusal conditions that a function's entry lists for its help page (`DiagnosticDecl`, as "a variable that is not Bool, Int or Float; stats: with an empty list …") are lists, not sentences, and are read with the help pages at step 10. So is the note on weighted formulas that six help pages carry.
+
+**The interpreter reads the note of `append`.** It splits the note at the boundary between the count and the columns filled with NA, to say them again at the line of the call; the boundary is now ". " where it was "; ", in the same change.
+
+**The benchmark's digests.** The digests of the column chain at 10,000, one million and ten million rows and of the rank-sum test at 200,000 rows cover what the run reports, the import note among it, so they changed. With the note's old wording put back in a trial build, the four old digests held exactly; the new ones are stored. The rank-sum test now names the digest it got when it fails, so that a deliberate change can be stored without a second tool.
+
+**The stored outputs.** The conformance record changed in the cases of printed messages alone (31 error streams and the bug report's words), never in a result; the sample projects' stored error streams, the snapshots and the pages that quote a message follow. The validation record changed in its boundary texts only.
+
+**What is left.** The check counts 292 messages, those of `stats`, `dist`, `results`, `publish` (9d) and of `plot`, `regress`, `glm`, `measure`, `identify` (9e).
+
+**Reason.** Release 0.11.0, step 9c; open decision #386, point 1.

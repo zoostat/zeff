@@ -116,7 +116,7 @@ fn head_tail_and_where_agree_with_r_on_the_large_file() {
     assert_eq!(
         without_format_notes(&stderr),
         format!(
-            "note: {na_dropped} rows dropped where `hours > 40` was NA; `d.where(is_missing(hours))` lists them (line 8)\n"
+            "note: {na_dropped} rows dropped where `hours > 40` was NA. `d.where(is_missing(hours))` lists them (line 8)\n"
         )
     );
     record("where").agreed(

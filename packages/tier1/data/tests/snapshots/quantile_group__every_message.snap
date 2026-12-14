@@ -4,7 +4,7 @@ expression: out
 ---
 frame(x = [1.0, 2]).add(w = winsorize(x, at: 0.6))
 ---
-error[Z0401]: `at:` of `winsorize` is a share between 0 and 0.5; above 0.5 the cut points would cross
+error[Z0401]: `at:` of `winsorize` is a share between 0 and 0.5. Above 0.5 the cut points would cross
  --> scripts/main.zeff:1:46
   |
 1 | frame(x = [1.0, 2]).add(w = winsorize(x, at: 0.6))
@@ -12,7 +12,7 @@ error[Z0401]: `at:` of `winsorize` is a share between 0 and 0.5; above 0.5 the c
 
 frame(x = [1.0, 2]).add(w = winsorize(x, at: -0.1))
 ---
-error[Z0401]: `at:` of `winsorize` is a share between 0 and 0.5; above 0.5 the cut points would cross
+error[Z0401]: `at:` of `winsorize` is a share between 0 and 0.5. Above 0.5 the cut points would cross
  --> scripts/main.zeff:1:46
   |
 1 | frame(x = [1.0, 2]).add(w = winsorize(x, at: -0.1))
@@ -56,7 +56,7 @@ error[Z0401]: `type:` of `bin` must be one of the nine definitions, 1 to 9, but 
 1 | frame(x = [1.0, 2]).add(q = bin(x, n: 2, type: 10))
   |                                                ^^ not a quantile definition
   |
-  = help: `type: 7` is R's default; Hyndman and Fan (1996) number the nine definitions
+  = help: `type: 7` is R's default. Hyndman and Fan (1996) number the nine definitions
 
 frame(x = ["a", "b"]).add(q = bin(x, n: 2))
 ---
@@ -66,7 +66,7 @@ error[Z0401]: `bin` takes a column of numbers, but this is a Column<Str>
 1 | frame(x = ["a", "b"]).add(q = bin(x, n: 2))
   |                                   ^ not numbers
   |
-  = help: `to(x, Float)` converts text that holds numbers; a date is not a number
+  = help: `to(x, Float)` converts text that holds numbers. A date is not a number
 
 bin(3, n: 2)
 ---
@@ -86,7 +86,7 @@ error[Z0410]: `bin` takes `n:` or `breaks:`, not both
 1 | frame(x = [1.0, 2]).add(q = bin(x, n: 2, breaks: [0, 5]))
   |                                                  ^^^^^^ given beside `n:`
   |
-  = help: `n:` cuts at the sample quantiles into that many groups; `breaks:` cuts at the numbers listed
+  = help: `n:` cuts at the sample quantiles into that many groups. `breaks:` cuts at the numbers listed
 
 frame(x = [1.0, 2]).add(q = bin(x, breaks: [0, 5], type: 6))
 ---
@@ -96,7 +96,7 @@ error[Z0410]: `type:` of `bin` goes with `n:`, not with `breaks:`
 1 | frame(x = [1.0, 2]).add(q = bin(x, breaks: [0, 5], type: 6))
   |                                                          ^ a quantile definition, which `breaks:` does not use
   |
-  = help: `type:` chooses how the sample quantiles of `n:` are computed; leave it out with `breaks:`
+  = help: `type:` chooses how the sample quantiles of `n:` are computed. Leave it out with `breaks:`
 
 frame(x = [1.0, 2]).add(q = bin(x, n: 2, type: NA))
 ---
@@ -106,7 +106,7 @@ error[Z0401]: `type:` of `bin` must be one of the nine definitions, 1 to 9, but 
 1 | frame(x = [1.0, 2]).add(q = bin(x, n: 2, type: NA))
   |                                                ^^ not a quantile definition
   |
-  = help: `type: 7` is R's default; Hyndman and Fan (1996) number the nine definitions
+  = help: `type: 7` is R's default. Hyndman and Fan (1996) number the nine definitions
 
 frame(x = [1.0, 2]).add(q = bin(x, n: NA))
 ---
@@ -150,7 +150,7 @@ error[Z0401]: `labels:` of `bin` names one label per group: `n: 2` makes 2 group
 
 frame(x = [1.0, 2]).add(q = bin(x, n: 2, labels: ["same", "same"]))
 ---
-error[Z0401]: `labels:` of `bin` repeats "same"; a category's levels are distinct
+error[Z0401]: `labels:` of `bin` repeats "same". A category's levels are distinct
  --> scripts/main.zeff:1:50
   |
 1 | frame(x = [1.0, 2]).add(q = bin(x, n: 2, labels: ["same", "same"]))
@@ -186,7 +186,7 @@ frame: 2 rows × 2 variables
   1   -Inf   NA
   2    Inf   NA
 warning[W0205]: `bin`: a cut point falls between Inf and -Inf, so every group is NA (line 1)
-  = help: the sample quantile there is the mean of `-Inf` and `Inf`, which is undefined; `breaks:` cuts at numbers you give
+  = help: the sample quantile there is the mean of `-Inf` and `Inf`, which is undefined. `breaks:` cuts at numbers you give
 
 frame(x = [1.0, 2]).add(q = bin(x, n: 2) + 1)
 ---

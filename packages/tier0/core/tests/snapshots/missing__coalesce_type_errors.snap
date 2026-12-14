@@ -24,7 +24,7 @@ error[Z0214]: `coalesce` needs values of one type, but these are an Int and a St
 2 | coalesce(w["hours"], "none")
   | ^^^^^^^^ values of two types
   |
-  = help: Int and Float join as Float, and NA fits any type; convert with `to` where a mixture is meant
+  = help: Int and Float join as Float, and NA fits any type. Convert with `to` where a mixture is meant
 
 error[Z0406]: `coalesce` needs `b`
  --> scripts/main.zeff:1:1

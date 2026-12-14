@@ -184,7 +184,7 @@ note: 26 rows with NA in wage dropped (line 15)
 >     .plot(x: educ, y: wage)
 >     .points(alpha: 0.2)
 >     .rug(data: top, x: educ, y: wage, sides: both)
-note: 26 rows dropped where `wage > 80` was NA; `w.where(is_missing(wage))` lists them (line 19)
+note: 26 rows dropped where `wage > 80` was NA. `w.where(is_missing(wage))` lists them (line 19)
 plot: w, wage against educ
 
   axis   title                scale    limits              breaks

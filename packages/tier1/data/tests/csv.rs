@@ -499,7 +499,7 @@ fn dates_in_iso_form_are_read_and_others_are_text_with_a_note() {
     assert_eq!(
         ambiguous.messages[0].help,
         [
-            "if the day comes first, declare `types: {sold: Date(\"%d/%m/%Y\")}`; if the month does, `\"%m/%d/%Y\"`"
+            "if the day comes first, declare `types: {sold: Date(\"%d/%m/%Y\")}`. If the month does, declare `\"%m/%d/%Y\"`"
         ]
     );
     let mdy = read("sold\n10/16/2026\n");

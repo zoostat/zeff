@@ -59,7 +59,7 @@ error[Z0801]: no row remains to fit the model: every row has NA in a model varia
 ====
 dataset(wages).where(wage > 1e9).glm(union ~ educ, family: binomial)
 ---
-note: 211 rows dropped where `wage > 1e9` was NA; `wages.where(is_missing(wage))` lists them (line 1)
+note: 211 rows dropped where `wage > 1e9` was NA. `wages.where(is_missing(wage))` lists them (line 1)
 note: no row kept: the result is empty (line 1)
 error[Z0801]: no row remains to fit the model: the frame has no rows
  --> scripts/main.zeff:1:34

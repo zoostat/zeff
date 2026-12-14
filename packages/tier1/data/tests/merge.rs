@@ -92,7 +92,7 @@ fn check_pairs(
         3,
     );
     let note = format!(
-        "merge: {} matched; {} unmatched; {} unmatched",
+        "merge: {} matched, {} unmatched, {} unmatched",
         rows(case["matched"].as_u64().unwrap()),
         left_rows(case["left_unmatched"].as_u64().unwrap()),
         right_rows(case["right_unmatched"].as_u64().unwrap())
@@ -284,11 +284,11 @@ fn check_kept(dataset: &str, left: &str, right: &str, keys: &str, case: &Json) {
     let right_unmatched = right_rows(case["right_unmatched"].as_u64().unwrap());
     let note = if join == "semi" {
         format!(
-            "merge: {with} matched and kept; {without} unmatched and dropped; {right_unmatched} unmatched"
+            "merge: {with} matched and kept, {without} unmatched and dropped, {right_unmatched} unmatched"
         )
     } else {
         format!(
-            "merge: {without} unmatched and kept; {with} matched and dropped; {right_unmatched} unmatched"
+            "merge: {without} unmatched and kept, {with} matched and dropped, {right_unmatched} unmatched"
         )
     };
     assert!(
@@ -428,7 +428,7 @@ fn the_boundaries_say_their_code_and_their_reason() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(stdout, "2\n1\n");
     assert!(
-        stderr.contains("merge: 1 row matched; 1 left row unmatched; 1 right row unmatched"),
+        stderr.contains("merge: 1 row matched, 1 left row unmatched, 1 right row unmatched"),
         "{stderr}"
     );
     edge.edge(
@@ -447,7 +447,7 @@ fn the_boundaries_say_their_code_and_their_reason() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(stdout, "2\n0\n4\n0\n2\n2\n0\n2\nk\nv_l\nv_r\n");
     assert!(
-        stderr.contains("merge: 0 rows matched; 2 left rows unmatched; 2 right rows unmatched"),
+        stderr.contains("merge: 0 rows matched, 2 left rows unmatched, 2 right rows unmatched"),
         "{stderr}"
     );
     edge.edge(

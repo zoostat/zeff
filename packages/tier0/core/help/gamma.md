@@ -32,7 +32,7 @@ Asking for a value that no Float holds. Above 171.6 the result is `Inf`, and the
 > gamma(200)
 Inf
 warning[W0204]: gamma above 171.6 gave Inf (line 5)
-  = help: Γ(x) exceeds the largest Float; `log_gamma(x)` gives the logarithm, which stays finite
+  = help: Γ(x) exceeds the largest Float. `log_gamma(x)` gives the logarithm, which stays finite
 
 Work with the logarithm, which stays finite: `log_gamma(200)`.
 

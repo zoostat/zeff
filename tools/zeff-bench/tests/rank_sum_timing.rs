@@ -12,10 +12,10 @@ fn the_rank_sum_test_at_two_hundred_thousand_rows_holds_to_its_digest() {
     // The estimate and its interval are there: the pairs were not needed in store.
     assert!(printed.contains("location shift ("), "{printed}");
     assert!(printed.contains("normal approximation"), "{printed}");
+    let digest = zeff_hash::hash_hex(printed.as_bytes());
     assert_eq!(
-        zeff_hash::hash_hex(printed.as_bytes()),
-        RANK_SUM_EXPECTED,
-        "what the test prints changed:\n{printed}"
+        digest, RANK_SUM_EXPECTED,
+        "what the test prints changed, to the digest {digest}:\n{printed}"
     );
 }
 

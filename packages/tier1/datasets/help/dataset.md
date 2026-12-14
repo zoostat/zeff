@@ -72,4 +72,4 @@ frame: 2 rows × 3 variables
       extra   group   id
   1     0.7       1    1
   2    -1.6       1    2
-note: zeff:sleep.csv read as CSV: 20 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 4)
+note: zeff:sleep.csv read as CSV: 20 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 4)

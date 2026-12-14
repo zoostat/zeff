@@ -117,5 +117,5 @@ frame: 4 rows × 1 variable
   3   4
   4   4
 ---
-note: 1 row dropped where `v > 9` was NA; `where(is_missing(v))` lists them (line 18)
+note: 1 row dropped where `v > 9` was NA. `where(is_missing(v))` lists them (line 18)
 note: no row kept: the result is empty (line 18)

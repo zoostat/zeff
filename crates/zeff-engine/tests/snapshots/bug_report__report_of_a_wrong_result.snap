@@ -1,6 +1,6 @@
 ---
 source: crates/zeff-engine/tests/bug_report.rs
-expression: report.text
+expression: masked(&report.text)
 ---
 # Zeff bug report: a result believed wrong
 
@@ -53,7 +53,7 @@ The statement and the statements it depends on: 3 of the 5 statements of
 - seed: none is set by these statements
 - warnings and notes of these statements:
 
-    note: data/pay.csv read as CSV: 5 rows × 5 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+    note: data/pay.csv read as CSV: 5 rows × 5 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
     warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 5) (line 4)
       = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
 

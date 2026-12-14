@@ -17,7 +17,7 @@ standard errors: robust (HC1)
 weak instruments: Kleibergen–Paap F 33.30, effective F 33.30 (critical value 23.11)
 over-identification: exactly identified, no over-identification test
 endogeneity: Durbin–Wu–Hausman F(1, 2,996) = 18.79   p < 0.001 (robust)
-note: data/card.csv read as CSV: 3,010 rows × 35 variables, types guessed; CSV carries no labels, value labels or categories (line 3)
+note: data/card.csv read as CSV: 3,010 rows × 35 variables, types guessed. CSV carries no labels, value labels or categories (line 3)
 ---- output/table_iv.tex
 % requires \usepackage{booktabs}
 % 

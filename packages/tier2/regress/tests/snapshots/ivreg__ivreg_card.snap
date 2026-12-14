@@ -40,7 +40,7 @@ instruments: nearc4
 Kleibergen–Paap F 33.30, effective F 33.30 (critical value 23.11)
 0.225208
 0.0425616
-note: data/card.csv read as CSV: 3,010 rows × 35 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/card.csv read as CSV: 3,010 rows × 35 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
 ## both proximity indicators: weak instruments
 let card = import("data/card.csv")
@@ -63,7 +63,7 @@ standard errors: robust (HC1)
 instrumented: educ
 instruments: nearc4, nearc2
 Kleibergen–Paap F 9.72, effective F 9.64 (critical value 19.44)
-note: data/card.csv read as CSV: 3,010 rows × 35 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/card.csv read as CSV: 3,010 rows × 35 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 warning[W1007]: weak instruments: the Kleibergen–Paap F is 9.72, under 10, and the effective F is 9.64, under its critical value of 19.44 (line 2)
   = help: with weak instruments the estimate leans towards the least-squares one and its confidence interval is too narrow; `ar_test()` gives a test and a confidence set that hold however weak the instruments are
 
@@ -87,4 +87,4 @@ standard errors: classical
 instrumented: educ, exper
 instruments: nearc4, nearc2, age
 Cragg–Donald F not available
-note: data/card.csv read as CSV: 3,010 rows × 35 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/card.csv read as CSV: 3,010 rows × 35 variables, types guessed. CSV carries no labels, value labels or categories (line 1)

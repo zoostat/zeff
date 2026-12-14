@@ -22,7 +22,7 @@ Asking for the levels of a text variable. Text has distinct values, not levels, 
 
 > levels(staff["dept"])
 error[Z0401]: `levels` needs a category, but this is a Str column
-  = help: `category(x)` makes one; `describe` shows each variable's type
+  = help: `category(x)` makes one. `describe` shows each variable's type
 
 Make the category first: `levels(category(staff["dept"]))`.
 

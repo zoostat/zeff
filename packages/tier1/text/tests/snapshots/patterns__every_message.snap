@@ -10,7 +10,7 @@ error[Z0419]: `(ab` is not a regular expression: unclosed group
 1 | contains("abc", "(ab", regex: true)
   |                 ^^^^^ the pattern of `contains`
   |
-  = help: the syntax is Rust's `regex` crate's: Unicode classes, no back-references or look-around (section 3.8); for a literal text, leave `regex:` off
+  = help: the syntax is Rust's `regex` crate's: Unicode classes, no back-references or look-around (section 3.8). For a literal text, leave `regex:` off
 
 contains("abc", "a(?=b)", regex: true)
 ---
@@ -20,7 +20,7 @@ error[Z0419]: `a(?=b)` is not a regular expression: it uses look-around, which Z
 1 | contains("abc", "a(?=b)", regex: true)
   |                 ^^^^^^^^ the pattern of `contains`
   |
-  = help: the syntax is Rust's `regex` crate's: Unicode classes, no back-references or look-around (section 3.8); for a literal text, leave `regex:` off
+  = help: the syntax is Rust's `regex` crate's: Unicode classes, no back-references or look-around (section 3.8). For a literal text, leave `regex:` off
 
 replace("abab", "(a)\\1", "x", regex: true)
 ---
@@ -30,7 +30,7 @@ error[Z0419]: `(a)\1` is not a regular expression: it uses a back-reference, whi
 1 | replace("abab", "(a)\\1", "x", regex: true)
   |                 ^^^^^^^^ the pattern of `replace`
   |
-  = help: the syntax is Rust's `regex` crate's: Unicode classes, no back-references or look-around (section 3.8); for a literal text, leave `regex:` off
+  = help: the syntax is Rust's `regex` crate's: Unicode classes, no back-references or look-around (section 3.8). For a literal text, leave `regex:` off
 
 extract("abc", "*a")
 ---
@@ -40,7 +40,7 @@ error[Z0419]: `*a` is not a regular expression: repetition operator missing expr
 1 | extract("abc", "*a")
   |                ^^^^ the pattern of `extract`
   |
-  = help: the syntax is Rust's `regex` crate's: Unicode classes, no back-references or look-around (section 3.8); for a literal text, leave `regex:` off
+  = help: the syntax is Rust's `regex` crate's: Unicode classes, no back-references or look-around (section 3.8). For a literal text, leave `regex:` off
 
 split("abc", "[a")
 ---
@@ -50,7 +50,7 @@ error[Z0419]: `[a` is not a regular expression: unclosed character class
 1 | split("abc", "[a")
   |              ^^^^ the pattern of `split`
   |
-  = help: the syntax is Rust's `regex` crate's: Unicode classes, no back-references or look-around (section 3.8); for a literal text, leave `regex:` off
+  = help: the syntax is Rust's `regex` crate's: Unicode classes, no back-references or look-around (section 3.8). For a literal text, leave `regex:` off
 
 replace("abc", "", "-")
 ---
@@ -60,7 +60,7 @@ error[Z0401]: `from` of `replace` is empty
 1 | replace("abc", "", "-")
   |                ^^ nothing to replace
   |
-  = help: give the text to replace; with `regex: true`, an expression that matches the empty text inserts `to` between the characters
+  = help: give the text to replace. With `regex: true`, an expression that matches the empty text inserts `to` between the characters
 
 contains("abc")
 ---

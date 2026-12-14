@@ -9,7 +9,7 @@ error[Z0401]: `row` with `stat: mean` or `stat: sum` takes Int and Float variabl
 2 | d.add(s = row([f, x], stat: sum))
   |               ^^^^^^ `f` is not a number
   |
-  = help: Bool is not a number; `to(x, Int)` turns true and false into 1 and 0
+  = help: Bool is not a number. `to(x, Int)` turns true and false into 1 and 0
 
 ## text_variable (exit 1)
 error[Z0401]: `row` with `stat: mean` or `stat: sum` takes Int and Float variables, but `s` is a Str
@@ -18,7 +18,7 @@ error[Z0401]: `row` with `stat: mean` or `stat: sum` takes Int and Float variabl
 2 | d.add(m = row([s, x], stat: mean))
   |               ^^^^^^ `s` is not a number
   |
-  = help: the mean and the sum of `row` are of numbers; convert the variable first, or leave it out (`stat: n_missing` counts the missing values of variables of any type)
+  = help: the mean and the sum of `row` are of numbers. Convert the variable first, or leave it out (`stat: n_missing` counts the missing values of variables of any type)
 
 ## no_statistic (exit 1)
 error[Z0406]: `row` needs `stat:`
@@ -72,7 +72,7 @@ error[Z0401]: `min_valid:` of `row` cannot be 0
 2 | d.add(m = row([q1, q2], stat: mean, min_valid: 0))
   |                                                ^ fewer than one value
   |
-  = help: a row needs at least one value for a result; `min_valid:` is 1 unless given
+  = help: a row needs at least one value for a result. `min_valid:` is 1 unless given
 
 ## min_valid_na (exit 1)
 error[Z0401]: `min_valid:` of `row` cannot be NA
@@ -81,7 +81,7 @@ error[Z0401]: `min_valid:` of `row` cannot be NA
 2 | d.add(m = row([q1, q2], stat: mean, min_valid: to(NA, Int)))
   |                                                ^^^^^^^^^^^ NA
   |
-  = help: `min_valid:` is the number of values a row needs for a result; 1 unless given
+  = help: `min_valid:` is the number of values a row needs for a result, and 1 unless given
 
 ## unknown_variable (exit 1)
 error[Z0101]: no variable `nope` in `d`

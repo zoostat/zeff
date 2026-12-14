@@ -47,7 +47,7 @@ pub const EXPECTED: [(usize, [&str; 7]); 3] = [
             "de47012f336a00bf39b32e23fa616cfc48ae06ac68c2c694096bbd6b0851ea3c",
             "fcb4b4068657a22a7edc77f25b5bc5ce627271b664df479140a5c189283ab2ba",
             "06d4653ef7c397835f3e808fb0ed382e612df774a2aea5c47c52785876f41736",
-            "0ccf91d19b4da1c8179d34942fc72603c8ba176c72f0b60ac156ad48d4d7d98f",
+            "c529348303e3a60d601eb786de630c9a91e9fdf3b938d3582814b514a771d427",
         ],
     ),
     (
@@ -59,7 +59,7 @@ pub const EXPECTED: [(usize, [&str; 7]); 3] = [
             "a5740194bcb312b3c094f6a951c1f7ac67397d313197625460f428b2ebd8bbac",
             "70211617a5e87931e94f47d918ce2b5ad6a8f4e4b72d8c90aced45a96f312814",
             "a2d17a9d250d8255cfabbc6a1c46c9aeef7b77edbd332627348b7bc4c1296005",
-            "22cdabd6059c19fb08f1f754dfeb4b1e64117236a6a9ab2d456dec748e54bbe6",
+            "88208637fb227f099932c4139dc4b6675793cedb12ef818dc60090385b0f9fb1",
         ],
     ),
     (
@@ -71,7 +71,7 @@ pub const EXPECTED: [(usize, [&str; 7]); 3] = [
             "6cda06a226386c614ddee3246776e1e0a9cc607ed5ef817cf61fa87451e31b71",
             "c0a082ce05a3a03a7c9963ae26b5ccecf7e506fd18602e2630f4a30a394e1360",
             "307bf39719a62fc7ffb616a268ea301d257dbf1f07bf678c8bcd22ba5325d3a1",
-            "4f4b2948e3e5ce32972e8f8d581457c0b96566278a39dedcb65b243315a0ccbd",
+            "efc8c771e4aaae2581f3b55e8496a057e837c32c4cdec01d4912f9e04143eb50",
         ],
     ),
 ];
@@ -317,7 +317,7 @@ pub const RANK_SUM_SCRIPT: &str =
 
 /// The digest of what the rank-sum test prints at [`RANK_SUM_ROWS`] rows.
 pub const RANK_SUM_EXPECTED: &str =
-    "5eb5e40fd4fe3739f3abe14861747d2260ea838eea449f0efd979b79a6d2066f";
+    "ef264f10df29bbb9c2d0c14441ffc765f342469429478c3231faf71f845923b4";
 
 /// The rank-sum test: the script above run in a project whose `data/bench.csv` is the
 /// generated file, giving what the run printed and reported.

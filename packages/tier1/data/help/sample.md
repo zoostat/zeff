@@ -43,7 +43,7 @@ Asking for more rows than the frame has. Without replacement a sample is at most
 
 > dataset(firms).sample(n: 500)
 error[Z0401]: `n:` of `sample` is 500, but firms has 400 rows
-  = help: a sample without replacement is at most the frame; `with_replacement: true` allows repeats
+  = help: a sample without replacement is at most the frame. `with_replacement: true` allows repeats
 
 Ask for at most the 400 rows, or allow repeats: `dataset(firms).sample(n: 500, with_replacement: true)`.
 
@@ -97,7 +97,7 @@ note: 18 of 18,412 rows sampled with seed 7 (line 3)
 >     .n_rows()
 255
 note: 400 of 400 rows sampled with replacement with seed 1 (line 5)
-note: 145 rows dropped as repeats of firm; 255 rows distinct (line 5)
+note: 145 rows dropped as repeats of firm, 255 rows distinct (line 5)
 
 // Without a seed of its own, the run's seed decides.
 > seed(2026)

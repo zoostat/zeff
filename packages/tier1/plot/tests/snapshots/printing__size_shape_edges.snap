@@ -64,7 +64,7 @@ plot: d, b against a
       1   points   d          3   size by n, alpha 1
 ---
 warning[W0204]: division by zero gave Inf (line 1)
-  = help: test the divisor first, as in `b != 0 && a / b > 1`; on a frame, `where(b != 0)`
+  = help: test the divisor first, as in `b != 0 && a / b > 1`, or on a frame with `where(b != 0)`
 note: 1 row with NA in z dropped (line 3)
 note: 1 row with an infinite value in z dropped (line 3)
 note: 1 row with n below 0 dropped: `size` shows amounts of 0 or more (line 6)
@@ -152,7 +152,7 @@ plot: d, b against a
       1   points   d          4   size 4.5, shape by t, alpha 1
 ---
 warning[W0204]: division by zero gave Inf (line 1)
-  = help: test the divisor first, as in `b != 0 && a / b > 1`; on a frame, `where(b != 0)`
+  = help: test the divisor first, as in `b != 0 && a / b > 1`, or on a frame with `where(b != 0)`
 
 let d = frame(a = [1, 2, 3, 4], b = [1.0, 2.0, 3.0, 4.0], g = ["b", NA, "a", "b"], t = [true, false, NA, true], z = [0.5, NA, 1 / 0, 2.5], k = [3, 3, 3, 3], n = [0, -1, 2, 0])
 let e = d.where(a > 9)
@@ -205,7 +205,7 @@ warning[W0101]: `n` hides the function `data::n`
   |
   = help: the function is still reachable as `data::n`. A different name avoids the confusion
 warning[W0204]: division by zero gave Inf (line 1)
-  = help: test the divisor first, as in `b != 0 && a / b > 1`; on a frame, `where(b != 0)`
+  = help: test the divisor first, as in `b != 0 && a / b > 1`, or on a frame with `where(b != 0)`
 note: no row kept: the result is empty (line 2)
 note: 1 row with NA in z dropped (line 6)
 
@@ -238,8 +238,8 @@ plot: b against a
       1   points   the frame       2   size 4.5, shape by c, alpha 1
 ---
 warning[W0204]: division by zero gave Inf (line 1)
-  = help: test the divisor first, as in `b != 0 && a / b > 1`; on a frame, `where(b != 0)`
-note: 1 row dropped where `g != "a"` was NA; `c.where(is_missing(g))` lists them (line 4)
+  = help: test the divisor first, as in `b != 0 && a / b > 1`, or on a frame with `where(b != 0)`
+note: 1 row dropped where `g != "a"` was NA. `c.where(is_missing(g))` lists them (line 4)
 
 let d = frame(a = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], g = ["a", "b", "c", "d", "e", "f", "g", "h", "i", NA])
 d.where(a < 9).plot(x: a, y: a, shape: g).points()
@@ -371,7 +371,7 @@ no layer draws `size`: every layer sets a `size:` of its own
       1   points   bare       2   size 2, alpha 1
 ---
 warning[W0204]: division by zero gave Inf (line 1)
-  = help: test the divisor first, as in `b != 0 && a / b > 1`; on a frame, `where(b != 0)`
+  = help: test the divisor first, as in `b != 0 && a / b > 1`, or on a frame with `where(b != 0)`
 note: 1 row with z of 0 is drawn with no size (line 3)
 note: 1 row with NA in z dropped (line 4)
 note: 1 row with an infinite value in z dropped (line 4)
@@ -474,7 +474,7 @@ plot: d, b against a
 no layer yet: a mark such as `.points()` adds one
 ---
 warning[W0204]: division by zero gave Inf (line 1)
-  = help: test the divisor first, as in `b != 0 && a / b > 1`; on a frame, `where(b != 0)`
+  = help: test the divisor first, as in `b != 0 && a / b > 1`, or on a frame with `where(b != 0)`
 note: 1 row with NA in z dropped (line 3)
 note: 1 row with an infinite value in z dropped (line 3)
 note: 1 row with NA in z dropped (line 6)
@@ -493,7 +493,7 @@ plot: d, b against a
       1   points   d          4   size 4.5, alpha 1
 ---
 warning[W0204]: division by zero gave Inf (line 1)
-  = help: test the divisor first, as in `b != 0 && a / b > 1`; on a frame, `where(b != 0)`
+  = help: test the divisor first, as in `b != 0 && a / b > 1`, or on a frame with `where(b != 0)`
 
 let d = frame(a = [1, 2, 3, 4], b = [1.0, 2.0, 3.0, 4.0], g = ["b", NA, "a", "b"], t = [true, false, NA, true], z = [0.5, NA, 1 / 0, 2.5], k = [3, 3, 3, 3], n = [0, -1, 2, 0])
 d.plot(x: a, y: b, color: g, shape: g).points()
@@ -561,7 +561,7 @@ no layer draws `label`: `points` writes no text
       1   points   d          3   size by n, shape by g, alpha 1
 ---
 warning[W0204]: division by zero gave Inf (line 1)
-  = help: test the divisor first, as in `b != 0 && a / b > 1`; on a frame, `where(b != 0)`
+  = help: test the divisor first, as in `b != 0 && a / b > 1`, or on a frame with `where(b != 0)`
 note: 1 row with n below 0 dropped: `size` shows amounts of 0 or more (line 5)
 note: 2 rows with n of 0 are drawn with no size (line 5)
 
@@ -621,7 +621,7 @@ no variable is mapped to `x` or `y`
 no layer yet: a mark such as `.points()` adds one
 ---
 warning[W0204]: division by zero gave Inf (line 1)
-  = help: test the divisor first, as in `b != 0 && a / b > 1`; on a frame, `where(b != 0)`
+  = help: test the divisor first, as in `b != 0 && a / b > 1`, or on a frame with `where(b != 0)`
 
 let d = frame(a = [1, 2, 3], b = [3, 0, 12]).label(a, [1 => "low", 2 => "middle", 3 => "high"])
 d.plot(x: a, y: b, size: b, shape: a).points()
@@ -656,7 +656,7 @@ plot: d, y against x
   layer   mark     data   marks   settings
       1   points   d          1   size by x, alpha 1
 ---
-note: data/one_row.csv read as CSV: 1 row × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/one_row.csv read as CSV: 1 row × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
 let d = import("data/zero_variance.csv")
 d.plot(x: constant, y: big_constant, size: constant_with_na).points()
@@ -685,7 +685,7 @@ plot: d, constant against constant
   layer   mark     data   marks   settings
       1   points   d          4   size by big_constant, alpha 1
 ---
-note: data/zero_variance.csv read as CSV: 4 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/zero_variance.csv read as CSV: 4 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: 1 row with NA in constant_with_na dropped (line 2)
 
 let d = import("data/infinities.csv")
@@ -727,7 +727,7 @@ plot: d, finite against finite
   layer   mark     data   marks   settings
       1   points   d          1   size by nan_mixed, alpha 1
 ---
-note: data/infinities.csv read as CSV: 3 rows × 5 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/infinities.csv read as CSV: 3 rows × 5 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: 2 values of nan_mixed read as NA from NaN (line 1)
 note: 1 row with an infinite value in plus dropped (line 2)
 note: 2 rows with an infinite value in both dropped (line 3)
@@ -768,7 +768,7 @@ plot: d, wide against offset
   layer   mark     data   marks   settings
       1   points   d        500   size by tiny, alpha 1
 ---
-note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: 249 rows with wide below 0 dropped: `size` shows amounts of 0 or more (line 2)
 
 let d = import("data/bools.csv")
@@ -786,7 +786,7 @@ plot: d, treated against treated
   layer   mark     data   marks   settings
       1   points   d          4   size 4.5, shape by with_na, alpha 1
 ---
-note: data/bools.csv read as CSV: 4 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/bools.csv read as CSV: 4 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
 let d = import("data/empty.csv")
 d.plot(shape: x)
@@ -809,7 +809,7 @@ no variable is mapped to `x` or `y`
 
 no layer yet: a mark such as `.points()` adds one
 ---
-note: data/empty.csv read as CSV: 0 rows × 2 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/empty.csv read as CSV: 0 rows × 2 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 error[Z0401]: `plot` shows `size` by area, so `x` must be an Int or Float variable without value labels, but it is a Str
  --> scripts/main.zeff:4:14
   |
@@ -839,7 +839,7 @@ no variable is mapped to `x` or `y`
 
 no layer yet: a mark such as `.points()` adds one
 ---
-note: data/all_na.csv read as CSV: 3 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/all_na.csv read as CSV: 3 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 error[Z0401]: `plot` shows `size` by area, so `x` must be an Int or Float variable without value labels, but it is a Str
  --> scripts/main.zeff:4:14
   |
@@ -866,7 +866,7 @@ no layer draws `label`: `points` writes no text
   layer   mark     data   marks   settings
       1   points   d          3   size by Gross Sales (total), alpha 1
 ---
-note: data/awkward_names.csv read as CSV: 3 rows × 7 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/awkward_names.csv read as CSV: 3 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
 let d = import("data/unicode_labels.csv")
 d.plot(x: n, y: n, size: n, shape: city, label: city).points()
@@ -887,9 +887,9 @@ no layer draws `label`: `points` writes no text
   layer   mark     data   marks   settings
       1   points   d          4   size by n, shape by city, alpha 1
 ---
-note: data/unicode_labels.csv read as CSV: 4 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/unicode_labels.csv read as CSV: 4 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 warning[W0601]: city holds values that differ only in their Unicode normalisation form, such as "café" and "café" (line 1)
-  = help: Zeff treats them as different values; normalise the text in the file so that `==` and grouping treat them as one
+  = help: Zeff treats them as different values. Normalise the text in the file so that `==` and grouping treat them as one
 
 let d = import("data/level_symbols.csv")
 d.plot(x: n, y: y, shape: grp, group: grp).points()
@@ -909,7 +909,7 @@ no layer draws `group`: `points` draws each row by itself
   layer   mark     data   marks   settings
       1   points   d          5   size 4.5, shape by grp, alpha 1
 ---
-note: data/level_symbols.csv read as CSV: 5 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/level_symbols.csv read as CSV: 5 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
 let d = import("data/wages_large.csv")
 d.plot(x: educ, y: wage, size: hours, shape: region).points()
@@ -927,5 +927,5 @@ plot: d, wage against educ
   layer   mark     data   marks   settings
       1   points   d      1,139   size by hours, shape by region, alpha 1
 ---
-note: data/wages_large.csv read as CSV: 1,200 rows × 6 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/wages_large.csv read as CSV: 1,200 rows × 6 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: 61 rows with NA in hours dropped (line 2)

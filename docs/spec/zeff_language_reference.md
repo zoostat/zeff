@@ -1477,7 +1477,7 @@ error[Z0606]: data row 14,206 (line 14,207) of `data/wages.csv` has text in a nu
  --> scripts/main.zeff:5:13
   |
 5 | let wages = import("data/wages.csv", na_values: [-99])
-  |             ^^^^^^ column `hours` read as Float from the first 1,000 rows; data row 14,206 holds "varies"
+  |             ^^^^^^ column `hours` read as Float from the first 1,000 rows, and data row 14,206 holds "varies"
   |
   = help: declare it with `types: {hours: Str}`, add "varies" to `na_values:`, or fix the file
 ```

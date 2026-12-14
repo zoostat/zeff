@@ -9,7 +9,7 @@ error[Z0214]: `coalesce` needs values of one type, but these are an Int and a St
 2 | d.plot(x: x, y: fill_missing(k, "a")).points()
   |                 ^^^^^^^^^^^^^^^^^^^^ values of two types
   |
-  = help: Int and Float join as Float, and NA fits any type; convert with `to` where a mixture is meant
+  = help: Int and Float join as Float, and NA fits any type. Convert with `to` where a mixture is meant
 
 == an_argument_left_out
 error[Z0406]: `clamp` needs `high`

@@ -26,7 +26,7 @@ Taking the logarithm of zero. It is `-Inf`, and the warning says so:
 > log2(0)
 -Inf
 warning[W0204]: log2 of zero gave -Inf (line 5)
-  = help: `log1p(x)` is log(1 + x) and is finite at zero; or keep the rows with `where(x > 0)`
+  = help: `log1p(x)` is log(1 + x) and is finite at zero, and `where(x > 0)` keeps the rows that have a logarithm
 
 Keep the positive rows with `where(x > 0)` before taking the logarithm.
 

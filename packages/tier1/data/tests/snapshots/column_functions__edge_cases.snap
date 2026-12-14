@@ -1,6 +1,5 @@
 ---
 source: packages/tier1/data/tests/column_functions.rs
-assertion_line: 181
 expression: "format!(\"{stdout}---\\n{stderr}\")"
 ---
 frame: 3 rows × 4 variables
@@ -95,6 +94,6 @@ frame: 3 rows × 4 variables
 ---
 note: `e` replaced the variable of that name (line 12)
 warning[W0210]: `bin`: 1 row outside every interval became NA (line 13)
-  = help: the intervals run from 0 to 30; `-Inf` and `Inf` as the first and last breaks keep every value
+  = help: the intervals run from 0 to 30. `-Inf` and `Inf` as the first and last breaks keep every value
 warning[W0210]: `bin`: 1 row outside every interval became NA (line 13)
-  = help: the intervals run from 0 to 30; `-Inf` and `Inf` as the first and last breaks keep every value
+  = help: the intervals run from 0 to 30. `-Inf` and `Inf` as the first and last breaks keep every value

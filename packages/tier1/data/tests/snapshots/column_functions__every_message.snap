@@ -10,7 +10,7 @@ error[Z0211]: Int overflow: the running sum does not fit in 64 bits at row 2
 1 | frame(x = [9223372036854775800, 10]).add(s = running(x, stat: sum))
   |                                                      ^ the column summed
   |
-  = help: Ints are 64-bit; a Float (`1.0 * x`) holds larger magnitudes with 53 bits of precision
+  = help: Ints are 64-bit. A Float (`1.0 * x`) holds larger magnitudes with 53 bits of precision
 
 frame(x = [1.0, Inf, -Inf, 2]).add(s = running(x, stat: sum))
 ---
@@ -22,7 +22,7 @@ frame: 4 rows × 2 variables
   3   -Inf    NA
   4      2    NA
 warning[W0205]: `running`: Inf and -Inf together gave NA in 2 rows (line 1)
-  = help: an `NA` makes the rest of the running values `NA`; filter the infinite values first
+  = help: an `NA` makes the rest of the running values `NA`. Filter the infinite values first
 
 frame(x = [0.0, Inf, 2]).add(p = running(x, stat: product))
 ---
@@ -33,7 +33,7 @@ frame: 3 rows × 2 variables
   2   Inf   NA
   3     2   NA
 warning[W0205]: `running`: 0 and Inf together gave NA in 2 rows (line 1)
-  = help: an `NA` makes the rest of the running values `NA`; filter the infinite values first
+  = help: an `NA` makes the rest of the running values `NA`. Filter the infinite values first
 
 frame(x = [1.0, 2]).add(s = running(x))
 ---
@@ -71,7 +71,7 @@ error[Z0401]: `running` takes a column of numbers, but this is a Column<Str>
 1 | frame(x = ["a", "b"]).add(s = running(x, stat: sum))
   |                                       ^ not numbers
   |
-  = help: `to(x, Float)` converts text that holds numbers; a date is not a number
+  = help: `to(x, Float)` converts text that holds numbers. A date is not a number
 
 frame(x = [1.0, 2]).add(s = running_sum(x))
 ---
@@ -111,7 +111,7 @@ error[Z0401]: `breaks:` of `bin` needs at least two breaks to make an interval, 
 1 | frame(x = [1.0, 2]).add(b = bin(x, breaks: [1]))
   |                                            ^^^ fewer than two breaks
   |
-  = help: usage: `bin(x, breaks: [-Inf, 0, 10, Inf])`, the breaks in any order; `-Inf` and `Inf` are open ends
+  = help: usage: `bin(x, breaks: [-Inf, 0, 10, Inf])`, the breaks in any order. `-Inf` and `Inf` are open ends
 
 frame(x = [1.0, 2]).add(b = bin(x, breaks: [0, 1, 1, 2]))
 ---
@@ -121,7 +121,7 @@ error[Z0401]: `breaks:` of `bin` repeats 1, which would make an empty interval
 1 | frame(x = [1.0, 2]).add(b = bin(x, breaks: [0, 1, 1, 2]))
   |                                            ^^^^^^^^^^^^ a break repeated
   |
-  = help: usage: `bin(x, breaks: [-Inf, 0, 10, Inf])`, the breaks in any order; `-Inf` and `Inf` are open ends
+  = help: usage: `bin(x, breaks: [-Inf, 0, 10, Inf])`, the breaks in any order. `-Inf` and `Inf` are open ends
 
 frame(x = [1.0, 2]).add(b = bin(x, breaks: [0, NA, 2]))
 ---
@@ -131,7 +131,7 @@ error[Z0401]: `breaks:` of `bin` holds NA, which is no break
 1 | frame(x = [1.0, 2]).add(b = bin(x, breaks: [0, NA, 2]))
   |                                            ^^^^^^^^^^ NA among the breaks
   |
-  = help: usage: `bin(x, breaks: [-Inf, 0, 10, Inf])`, the breaks in any order; `-Inf` and `Inf` are open ends
+  = help: usage: `bin(x, breaks: [-Inf, 0, 10, Inf])`, the breaks in any order. `-Inf` and `Inf` are open ends
 
 frame(x = [1.0, 2]).add(b = bin(x, breaks: [0, 1, 2], labels: ["a"]))
 ---
@@ -145,7 +145,7 @@ error[Z0401]: `labels:` of `bin` names one label per interval: 3 breaks make 2 i
 
 frame(x = [1.0, 2]).add(b = bin(x, breaks: [0, 1, 2], labels: ["a", "a"]))
 ---
-error[Z0401]: `labels:` of `bin` repeats "a"; a category's levels are distinct
+error[Z0401]: `labels:` of `bin` repeats "a". A category's levels are distinct
  --> scripts/main.zeff:1:63
   |
 1 | frame(x = [1.0, 2]).add(b = bin(x, breaks: [0, 1, 2], labels: ["a", "a"]))
@@ -171,7 +171,7 @@ error[Z0401]: `bin` takes a column of numbers, but this is a Column<Str>
 1 | frame(x = ["p", "q"]).add(b = bin(x, breaks: [0, 1]))
   |                                   ^ not numbers
   |
-  = help: `to(x, Float)` converts text that holds numbers; a date is not a number
+  = help: `to(x, Float)` converts text that holds numbers. A date is not a number
 
 frame(x = ["p", "q"]).add(r = rank(category(x)))
 ---
@@ -202,4 +202,4 @@ frame: 3 rows × 2 variables
   2   18.08   (10,20]
   3   26.39   NA
 warning[W0210]: `bin`: 2 rows outside every interval became NA (line 1)
-  = help: the intervals run from 10 to 20; `-Inf` and `Inf` as the first and last breaks keep every value
+  = help: the intervals run from 10 to 20. `-Inf` and `Inf` as the first and last breaks keep every value

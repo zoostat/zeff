@@ -58,7 +58,7 @@ The functions they call in `functions/clean.zeff` of the project:
 - seed: set at line 6, `seed(11)`
 - warnings and notes before the failure:
 
-    note: data/pay.csv read as CSV: 5 rows × 5 variables, types guessed; CSV carries no labels, value labels or categories (line 4)
+    note: data/pay.csv read as CSV: 5 rows × 5 variables, types guessed. CSV carries no labels, value labels or categories (line 4)
 
 ## The data
 

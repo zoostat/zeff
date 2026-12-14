@@ -49,7 +49,7 @@ Converting a number written with a thousands separator. `to` reads the text of a
 > to("1,000", Float)
 NA
 warning[W0203]: "1,000" could not be converted to Float and became NA (line 11)
-  = help: the page of `to` lists what converts; `is_missing` finds the NA afterwards
+  = help: the page of `to` lists what converts. `is_missing` finds the NA afterwards
 
 Take the separators out first: `to(replace("1,000", ",", ""), Float)` is `1000`.
 
@@ -104,7 +104,7 @@ warning[W0202]: 2.5 has a fraction, so to(Int) gave NA (line 2)
 > to("2026-02-30", Date)
 NA
 warning[W0203]: "2026-02-30" could not be converted to Date and became NA (line 7)
-  = help: the page of `to` lists what converts; `is_missing` finds the NA afterwards
+  = help: the page of `to` lists what converts. `is_missing` finds the NA afterwards
 
 // Row by row on the shipped wages, in the method form: wages as text and experience as Floats; the missing wage stays missing.
 > let w = dataset(wages).where(worker == 19).select([worker, year, wage, hours, exper])

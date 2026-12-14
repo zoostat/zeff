@@ -8,4 +8,4 @@ error[Z0212]: division by zero: `div(7, 0)` has no value
 2 | div(7, 0)
   |        ^ a divisor of zero
   |
-  = help: test the divisor first, as in `b != 0 && div(a, b) > 1`; with Floats, `div` and `mod` follow `/` and give Inf or NA with a warning
+  = help: test the divisor first, as in `b != 0 && div(a, b) > 1`. With Floats, `div` and `mod` follow `/` and give Inf or NA with a warning

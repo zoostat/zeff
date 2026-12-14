@@ -18,7 +18,7 @@ error[Z0401]: `code` of `warn` must be a warning's code, but this is `Z0101`
 1 | warn("x", code: Z0101)
   |                 ^^^^^ an error's code
   |
-  = help: a warning's code is `W` and four digits, as in `code: W0205`; `zeff help W0205` explains a code
+  = help: a warning's code is `W` and four digits, as in `code: W0205`. `zeff help W0205` explains a code
 
 ## not_a_code
 error[Z0401]: `code` of `note` must be a warning's code, but this is `skipped`
@@ -27,7 +27,7 @@ error[Z0401]: `code` of `note` must be a warning's code, but this is `skipped`
 1 | note("x", code: "skipped")
   |                 ^^^^^^^^^ not a warning's code
   |
-  = help: a warning's code is `W` and four digits, as in `code: W0205`; `zeff help W0205` explains a code
+  = help: a warning's code is `W` and four digits, as in `code: W0205`. `zeff help W0205` explains a code
 
 ## bare_name
 error[Z0101]: nothing is called `skipped` here

@@ -98,13 +98,13 @@ date, to, year, day
 > datetime("2026-10-16T09:30:00+02:00")
 2026-10-16T07:30:00
 warning[W0702]: a time-zone offset was applied to reach UTC (line 5)
-  = help: a DateTime has no zone in 1.0; the instant is kept, written in UTC
+  = help: a DateTime has no zone in 1.0. The instant is kept, written in UTC
 
 // An hour that does not exist becomes `NA`, with a warning.
 > datetime("2026-10-16T25:00")
 NA
 warning[W0203]: text that is not a date and time in ISO 8601 became NA (line 6)
-  = help: `to(s, Date)` and `to(s, DateTime)` name the failing values; a format is written as `strftime` writes it, `format: "%d/%m/%Y"`
+  = help: `to(s, Date)` and `to(s, DateTime)` name the failing values. A format is written as `strftime` writes it, `format: "%d/%m/%Y"`
 
 // Unix time in seconds.
 > datetime(1763200800, epoch: seconds)
@@ -128,7 +128,7 @@ frame: 3 rows × 2 variables
   2   2026-03-02T17:40:10   2026-03-02T17:40:10
   3   yesterday             NA
 warning[W0203]: text that is not a date and time in ISO 8601 became NA in 1 row (line 11)
-  = help: `to(s, Date)` and `to(s, DateTime)` name the failing values; a format is written as `strftime` writes it, `format: "%d/%m/%Y"`
+  = help: `to(s, Date)` and `to(s, DateTime)` name the failing values. A format is written as `strftime` writes it, `format: "%d/%m/%Y"`
 
 // A column of Unix time.
 > let hits = frame(ts = [1763200800, 1763204400, NA])

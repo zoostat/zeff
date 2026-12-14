@@ -13,7 +13,7 @@ N = 500
   wide      0.024   1.000   0.078
   tiny      0.036   0.078   1.000
 ---- said
-note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
 ==== correlation · a variable near 1e-301, with p-values
 m.correlation([wide, tiny], p_values: true)
@@ -31,7 +31,7 @@ p-values
   wide           0.082
   tiny   0.082
 ---- said
-note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
 ==== correlation · a variable near 1e-301, by ranks
 m.correlation([wide, tiny], method: spearman)
@@ -43,7 +43,7 @@ N = 500
   wide   1.000   0.081
   tiny   0.081   1.000
 ---- said
-note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
 ==== covariance · a variable near 1e-301
 m.covariance([wide, tiny])
@@ -55,35 +55,35 @@ N = 500
   wide   204974526009013.688   0.000
   tiny                 0.000   0.000
 ---- said
-note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
 ==== skewness · values near 1e-301
 m.skewness(tiny)
 ---- exit 0
 -0.0216207
 ---- said
-note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
 ==== kurtosis · values near 1e-301
 m.kurtosis(tiny)
 ---- exit 0
 -1.17755
 ---- said
-note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
 ==== sd · values near 1e-301
 m.sd(tiny)
 ---- exit 0
 2.81017e-301
 ---- said
-note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
 ==== variance · values near 1e-301, whose variance no number holds
 m.variance(tiny)
 ---- exit 0
 0
 ---- said
-note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
 ==== standardize · values near 1e-301
 m.add(z = standardize(tiny)).summary([z])
@@ -93,13 +93,13 @@ summary: frame
   variable     N   missing    mean      sd      min     max
   z          500         0   0.000   1.000   -1.769   1.787
 ---- said
-note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
 ==== t_test · values near 1e-301, one sample
 m.t_test(tiny, mu: 0)
 ---- exit 1
 ---- said
-note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 error[Z0803]: `tiny` has values too small to compute with (below 1e-150 in size)
  --> scripts/main.zeff:2:10
   |
@@ -112,7 +112,7 @@ error[Z0803]: `tiny` has values too small to compute with (below 1e-150 in size)
 m.t_test(tiny, group: half)
 ---- exit 1
 ---- said
-note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 error[Z0803]: `tiny` has values too small to compute with (below 1e-150 in size)
  --> scripts/main.zeff:2:10
   |
@@ -125,7 +125,7 @@ error[Z0803]: `tiny` has values too small to compute with (below 1e-150 in size)
 m.anova(tiny, group: half)
 ---- exit 1
 ---- said
-note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 error[Z0803]: `tiny` has values too small to compute with (below 1e-150 in size)
  --> scripts/main.zeff:2:9
   |
@@ -138,7 +138,7 @@ error[Z0803]: `tiny` has values too small to compute with (below 1e-150 in size)
 m.anova(tiny ~ half)
 ---- exit 1
 ---- said
-note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 error[Z0803]: `tiny` has values too small to compute with (below 1e-150 in size)
  --> scripts/main.zeff:2:9
   |
@@ -151,7 +151,7 @@ error[Z0803]: `tiny` has values too small to compute with (below 1e-150 in size)
 m.variance_test(tiny, group: half)
 ---- exit 1
 ---- said
-note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 error[Z0803]: `tiny` has values too small to compute with (below 1e-150 in size)
  --> scripts/main.zeff:2:17
   |
@@ -176,7 +176,7 @@ W = 30013.00   p = 0.445
 decision at α = 0.05: fail to reject H0 (p = 0.445)
 normal approximation with continuity correction
 ---- said
-note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
 ==== kruskal_test · values near 1e-301, by ranks
 m.kruskal_test(tiny, group: half)
@@ -193,7 +193,7 @@ H(1) = 0.58   p = 0.445
 decision at α = 0.05: fail to reject H0 (p = 0.445)
 chi-squared approximation over 2 groups, no ties
 ---- said
-note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
 ==== shapiro_test · values near 1e-301
 m.shapiro_test(tiny)
@@ -207,13 +207,13 @@ W = 0.9575   p < 0.001
 decision at α = 0.05: reject H0 (p < 0.001)
 p-value from Royston's (1995) normal approximation of W
 ---- said
-note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
 ==== reliability · an item near 1e-301
 m.reliability([tiny, x])
 ---- exit 1
 ---- said
-note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 error[Z0803]: `tiny` has values too small to compute with (below 1e-150 in size)
  --> scripts/main.zeff:2:15
   |
@@ -226,7 +226,7 @@ error[Z0803]: `tiny` has values too small to compute with (below 1e-150 in size)
 m.reg(tiny ~ x)
 ---- exit 1
 ---- said
-note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 error[Z0803]: `tiny` has values too small to compute with (its residuals, below 1e-154 in size, cannot be squared)
  --> scripts/main.zeff:2:3
   |
@@ -248,7 +248,7 @@ standard errors: classical
 
 R² 0.000, adjusted R² 0.000
 ---- said
-note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: `tiny` has values too small to be scaled (below 1e-150 in size) and was dropped (line 2)
 
 ==== reg · the outcome near 1e-301 in a unit that can be squared
@@ -264,4 +264,4 @@ standard errors: classical
 
 R² 0.006, adjusted R² 0.004
 ---- said
-note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)

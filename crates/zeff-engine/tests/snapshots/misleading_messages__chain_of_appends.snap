@@ -12,7 +12,7 @@ frame: 5 rows × 4 variables
   3   3   NA   1.5   NA
   4   4   c     NA   true
   5   3   NA   1.5   NA
-note: append, 3 times: 3 rows added below 2 rows; `v` only in a, filled with NA below; `w` only in b, filled with NA above; `w` only in the frames above, filled with NA below; `u` only in c, filled with NA above; `v`, `u` only in the frames above, filled with NA below (line 5)
+note: append, 3 times: 3 rows added below 2 rows. `v` only in a, filled with NA below. `w` only in b, filled with NA above. `w` only in the frames above, filled with NA below. `u` only in c, filled with NA above. `v`, `u` only in the frames above, filled with NA below (line 5)
 
 ====
 let whole = a.append(e).append(a).append(e).append(e)
@@ -38,4 +38,4 @@ note: append: 2 rows added below 2 rows (line 5)
 ====
 let one = a.append(b)
 ---- exit code 0
-note: append: 1 row added below 2 rows; `v` only in a, filled with NA below; `w` only in b, filled with NA above (line 5)
+note: append: 1 row added below 2 rows. `v` only in a, filled with NA below. `w` only in b, filled with NA above (line 5)

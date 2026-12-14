@@ -33,7 +33,7 @@ error[Z0401]: `row` with `stat: mean` or `stat: sum` takes Int and Float variabl
 2 | d.add(g = row([a, b], stat: mean))
   |               ^^^^^^ `b` is not a number
   |
-  = help: the mean and the sum of `row` are of numbers; convert the variable first, or leave it out (`stat: n_missing` counts the missing values of variables of any type)
+  = help: the mean and the sum of `row` are of numbers. Convert the variable first, or leave it out (`stat: n_missing` counts the missing values of variables of any type)
 
 let d = frame(a = [1.5, NA], b = ["x", NA])
 d.add(g = row([a, b], stat: sum))
@@ -44,7 +44,7 @@ error[Z0401]: `row` with `stat: mean` or `stat: sum` takes Int and Float variabl
 2 | d.add(g = row([a, b], stat: sum))
   |               ^^^^^^ `b` is not a number
   |
-  = help: the mean and the sum of `row` are of numbers; convert the variable first, or leave it out (`stat: n_missing` counts the missing values of variables of any type)
+  = help: the mean and the sum of `row` are of numbers. Convert the variable first, or leave it out (`stat: n_missing` counts the missing values of variables of any type)
 
 let d = frame(a = [1.5, NA], b = [true, NA])
 d.add(g = row([a, b], stat: sum))
@@ -55,7 +55,7 @@ error[Z0401]: `row` with `stat: mean` or `stat: sum` takes Int and Float variabl
 2 | d.add(g = row([a, b], stat: sum))
   |               ^^^^^^ `b` is not a number
   |
-  = help: Bool is not a number; `to(x, Int)` turns true and false into 1 and 0
+  = help: Bool is not a number. `to(x, Int)` turns true and false into 1 and 0
 
 let d = frame(a = [1.5, NA], b = ["x", NA])
 d.add(g = row([a, zz], stat: n_missing))
@@ -77,7 +77,7 @@ error[Z0401]: `min_valid:` of `row` cannot be 0
 2 | d.add(g = row([a, b], stat: n_missing, min_valid: 0))
   |                                                   ^ fewer than one value
   |
-  = help: a row needs at least one value for a result; `min_valid:` is 1 unless given
+  = help: a row needs at least one value for a result. `min_valid:` is 1 unless given
 
 row([1, 2], stat: n_missing)
 ---

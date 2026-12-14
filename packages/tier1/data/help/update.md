@@ -29,7 +29,7 @@ Naming a variable the frame does not have. `update` changes a variable that is t
 > dataset(firms).update(staff = size * 2)
 error[Z0101]: no variable `staff` in `firms`
   = help: the variables of `firms` are: firm, industry, size, founded
-  = help: `update` changes a variable the frame has; `add` creates a new one
+  = help: `update` changes a variable the frame has. `add` creates a new one
 
 For a new variable write `dataset(firms).add(staff = size * 2)`.
 

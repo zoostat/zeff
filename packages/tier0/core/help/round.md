@@ -45,7 +45,7 @@ Giving both `digits:` and `sig:`. They are two ways of saying where to round, an
 
 > round(2.567, digits: 1, sig: 2)
 error[Z0410]: `round` takes `digits:` or `sig:`, not both
-  = help: `digits:` counts decimal places and `sig:` significant digits; keep the one you mean
+  = help: `digits:` counts decimal places and `sig:` significant digits. Keep the one you mean
 
 Give one of them: `round(2.567, digits: 1)` is `2.6`, and `round(2.567, sig: 2)` is `2.6` as well.
 

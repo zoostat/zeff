@@ -101,28 +101,28 @@ frame: 4 rows × 4 variables, panel worker × year
   3        2   2016     57   Manufacturing
   4        2   2017     57   Manufacturing
 ---
-note: merge: 3 left rows matched and kept; 2 left rows unmatched and dropped; 2 right rows unmatched (line 3)
-note: merge: 2 left rows unmatched and kept; 3 left rows matched and dropped; 2 right rows unmatched (line 4)
-note: merge: 2 left rows matched and kept; 2 left rows unmatched and dropped; 2 right rows unmatched (line 5)
-note: merge: 2 left rows unmatched and kept; 2 left rows matched and dropped; 2 right rows unmatched (line 6)
-note: merge: 3 left rows matched and kept; 2 left rows unmatched and dropped; 0 right rows unmatched (line 8)
-note: merge: 2 left rows unmatched and kept; 3 left rows matched and dropped; 0 right rows unmatched (line 9)
-note: merge: 0 left rows matched and kept; 2 left rows unmatched and dropped; 2 right rows unmatched (line 10)
-note: merge: 2 left rows unmatched and kept; 0 left rows matched and dropped; 2 right rows unmatched (line 11)
-note: merge: 0 left rows matched and kept; 2 left rows unmatched and dropped; 0 right rows unmatched (line 12)
-note: merge: 0 left rows unmatched and kept; 0 left rows matched and dropped; 2 right rows unmatched (line 13)
-note: merge: 1 left row matched and kept; 2 left rows unmatched and dropped; 2 right rows unmatched (line 14)
-note: merge: 3 left rows matched and kept; 2 left rows unmatched and dropped; 0 right rows unmatched (line 15)
-note: merge: 2 left rows unmatched and kept; 3 left rows matched and dropped; 0 right rows unmatched (line 16)
-note: merge: 2 left rows matched and kept; 1 left row unmatched and dropped; 0 right rows unmatched (line 18)
-note: merge: 1 left row unmatched and kept; 2 left rows matched and dropped; 0 right rows unmatched (line 19)
+note: merge: 3 left rows matched and kept, 2 left rows unmatched and dropped, 2 right rows unmatched (line 3)
+note: merge: 2 left rows unmatched and kept, 3 left rows matched and dropped, 2 right rows unmatched (line 4)
+note: merge: 2 left rows matched and kept, 2 left rows unmatched and dropped, 2 right rows unmatched (line 5)
+note: merge: 2 left rows unmatched and kept, 2 left rows matched and dropped, 2 right rows unmatched (line 6)
+note: merge: 3 left rows matched and kept, 2 left rows unmatched and dropped, 0 right rows unmatched (line 8)
+note: merge: 2 left rows unmatched and kept, 3 left rows matched and dropped, 0 right rows unmatched (line 9)
+note: merge: 0 left rows matched and kept, 2 left rows unmatched and dropped, 2 right rows unmatched (line 10)
+note: merge: 2 left rows unmatched and kept, 0 left rows matched and dropped, 2 right rows unmatched (line 11)
+note: merge: 0 left rows matched and kept, 2 left rows unmatched and dropped, 0 right rows unmatched (line 12)
+note: merge: 0 left rows unmatched and kept, 0 left rows matched and dropped, 2 right rows unmatched (line 13)
+note: merge: 1 left row matched and kept, 2 left rows unmatched and dropped, 2 right rows unmatched (line 14)
+note: merge: 3 left rows matched and kept, 2 left rows unmatched and dropped, 0 right rows unmatched (line 15)
+note: merge: 2 left rows unmatched and kept, 3 left rows matched and dropped, 0 right rows unmatched (line 16)
+note: merge: 2 left rows matched and kept, 1 left row unmatched and dropped, 0 right rows unmatched (line 18)
+note: merge: 1 left row unmatched and kept, 2 left rows matched and dropped, 0 right rows unmatched (line 19)
 note: `ind` replaced the variable of that name (line 20)
 note: `ind` replaced the variable of that name (line 21)
-note: merge: 2 left rows matched and kept; 1 left row unmatched and dropped; 1 right row unmatched (line 22)
-note: merge: 1 left row unmatched and kept; 2 left rows matched and dropped; 1 right row unmatched (line 23)
-note: merge: 1 left row matched and kept; 1 left row unmatched and dropped; 1 right row unmatched (line 25)
-note: merge: 3 left rows unmatched and kept; 397 left rows matched and dropped; 0 right rows unmatched (line 26)
-note: merge: 4 left rows matched and kept; 7 left rows unmatched and dropped; 60 right rows unmatched (line 27)
+note: merge: 2 left rows matched and kept, 1 left row unmatched and dropped, 1 right row unmatched (line 22)
+note: merge: 1 left row unmatched and kept, 2 left rows matched and dropped, 1 right row unmatched (line 23)
+note: merge: 1 left row matched and kept, 1 left row unmatched and dropped, 1 right row unmatched (line 25)
+note: merge: 3 left rows unmatched and kept, 397 left rows matched and dropped, 0 right rows unmatched (line 26)
+note: merge: 4 left rows matched and kept, 7 left rows unmatched and dropped, 60 right rows unmatched (line 27)
 
 frame(k = [1, 2], v = [1, 2]).merge(frame(k = [1, 2], v = [3, 4]), on: k, join: semi, suffixes: ["_a", "_b"])
 ---
@@ -193,7 +193,7 @@ error[Z0406]: `merge` needs `on:`
 1 | frame(k = [1, 2], v = [1, 2]).merge(frame(k = [1, 2], w = [3, 4]), join: semi)
   |                               ^^^^^ `on:` is missing
   |
-  = help: usage: `data.merge(frame, on: firm)`; the key variables exist in both frames
+  = help: usage: `data.merge(frame, on: firm)`. The key variables exist in both frames
 
 frame(k = [1, 2], v = [1, 2]).merge(frame(k = [1, 2], w = [3, 4]), on: k, join: semi).mean(w)
 ---

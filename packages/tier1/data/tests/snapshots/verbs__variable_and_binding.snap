@@ -4,4 +4,4 @@ expression: without_format_notes(&stderr)
 ---
 warning[W0102]: `hours` is both a variable of w and a binding. The variable was used (line 3)
   = help: rename the binding, or write `w["hours"]` and the binding apart. Inside a frame method a bare name is the frame's variable first
-note: 1 row dropped where `hours > 36` was NA; `w.where(is_missing(hours))` lists them (line 3)
+note: 1 row dropped where `hours > 36` was NA. `w.where(is_missing(hours))` lists them (line 3)

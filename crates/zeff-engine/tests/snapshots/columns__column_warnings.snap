@@ -14,6 +14,6 @@ NA
 2
 
 warning[W0204]: division by zero gave Inf or -Inf in 2 rows (line 2)
-  = help: `where(b != 0)` keeps the rows with a divisor; the infinities stay otherwise
+  = help: `where(b != 0)` keeps the rows with a divisor. The infinities stay otherwise
 warning[W0205]: 0 / 0 gave NA in 1 row (line 2)
 warning[W0205]: -2 ^ 0.5 (no real value) gave NA in 1 row (line 3)

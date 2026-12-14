@@ -9,7 +9,7 @@ error[Z0203]: a `case` arm's condition must be a Bool or a Bool column, but `wag
 2 | w.plot(x: educ, y: case { wage => 1, _ => 0 }).points()
   |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^ not a condition
   |
-  = help: write a comparison, `x > 0`, or a Bool variable; the catch-all is `_`
+  = help: write a comparison, `x > 0`, or a Bool variable. The catch-all is `_`
 
 == arms_of_two_types
 error[Z0214]: the arms of a `case` must give one type: this one has a Str after an Int
@@ -55,7 +55,7 @@ error[Z0221]: `>` compares values of one type, but these are text and a number
   |                                                     ------ this layer draws `case { … }`, which the plot maps to `y`
   |                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `case { … }` cannot be computed on this frame
   |
-  = help: Int and Float compare as numbers; text compares with text and Bool with Bool
+  = help: Int and Float compare as numbers. Text compares with text and Bool with Bool
 
 == an_if_in_a_mapping
 error[Z0401]: an expression mapped to an aesthetic cannot use `if`

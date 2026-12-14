@@ -121,7 +121,7 @@ impl Randomness {
                 self.seed = Some(seed);
                 self.chosen = true;
                 note = Some(Diagnostic::plain_note(format!(
-                    "no seed was set, so {seed} was chosen for this run; `seed({seed})` at the top of the script repeats it"
+                    "no seed was set, so {seed} was chosen for this run. `seed({seed})` at the top of the script repeats it"
                 )));
                 seed
             }

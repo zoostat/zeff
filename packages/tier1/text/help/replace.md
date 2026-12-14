@@ -30,7 +30,7 @@ Replacing a character that means something in a regular expression, with `regex:
 
 > replace("1+1", "+", " plus ", regex: true)
 error[Z0419]: `+` is not a regular expression: repetition operator missing expression
-  = help: the syntax is Rust's `regex` crate's: Unicode classes, no back-references or look-around (section 3.8); for a literal text, leave `regex:` off
+  = help: the syntax is Rust's `regex` crate's: Unicode classes, no back-references or look-around (section 3.8). For a literal text, leave `regex:` off
 
 Leave `regex:` off for a text that is meant as it stands: `replace("1+1", "+", " plus ")` is `1 plus 1`.
 

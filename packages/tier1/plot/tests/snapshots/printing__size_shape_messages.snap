@@ -105,7 +105,7 @@ error[Z0401]: `size:` of `plot` is the diameter of every mark in points of 1/72 
 let w = dataset(wages)
 w.plot(x: educ, y: wage, size: 1 / 0)
 warning[W0204]: division by zero gave Inf (line 2)
-  = help: test the divisor first, as in `b != 0 && a / b > 1`; on a frame, `where(b != 0)`
+  = help: test the divisor first, as in `b != 0 && a / b > 1`, or on a frame with `where(b != 0)`
 error[Z0401]: `size:` of `plot` is the diameter of every mark in points of 1/72 inch, above 0, but this is Inf
  --> scripts/main.zeff:2:32
   |
@@ -362,7 +362,7 @@ let p = w.plot(x: educ, y: wage, size: hours)
 let q = w.plot(x: educ, y: wage, shape: union)
 let o = w.where(wage > 100).select(vars(educ, wage, female)).rename(hours = female)
 p.points(data: o)
-note: 211 rows dropped where `wage > 100` was NA; `w.where(is_missing(wage))` lists them (line 4)
+note: 211 rows dropped where `wage > 100` was NA. `w.where(is_missing(wage))` lists them (line 4)
 note: the panel declaration `worker × year` dropped: `select` left out `worker` (line 4)
 error[Z0401]: the plot shows `hours` by area for `size`, but `hours` of `o` is an Int with value labels, which is categories and not an amount
  --> scripts/main.zeff:5:16

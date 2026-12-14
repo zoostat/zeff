@@ -16,7 +16,7 @@ standard errors: classical
 log-likelihood -152.05, AIC 310.11, McFadden R² 0.091
 deviance 304.11 on 240 df, null deviance 334.69 on 242 df
 converged in 7 iterations of Fisher scoring
-note: data/extreme_regressor.csv read as CSV: 243 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/extreme_regressor.csv read as CSV: 243 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 warning[W1008]: 3 fitted probabilities are numerically 0 or 1 (line 1)
   = help: in these rows the regressors all but decide `y`; the estimates exist, but look at the largest and smallest values of each regressor
 
@@ -35,6 +35,6 @@ standard errors: classical
 log-likelihood -152.17, AIC 310.34, McFadden R² 0.083
 deviance 304.34 on 238 df, null deviance 331.90 on 240 df
 converged in 10 iterations of Fisher scoring
-note: data/extreme_regressor.csv read as CSV: 243 rows × 3 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
+note: data/extreme_regressor.csv read as CSV: 243 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 warning[W1008]: 1 fitted probability is numerically 0 or 1 (line 1)
   = help: in this row the regressors all but decide `y`; the estimates exist, but look at the largest and smallest values of each regressor

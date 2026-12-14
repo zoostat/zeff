@@ -86,7 +86,7 @@ pub fn table(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                             Diagnostic::error(
                                 "Z0220",
                                 format!(
-                                    "a failed value cannot be a cell of `{name}`: it failed with {} at {}: {}",
+                                    "a failed value cannot be a cell of `{name}`. It failed with {} at {}: {}",
                                     failure.code,
                                     failure.place(),
                                     failure.message

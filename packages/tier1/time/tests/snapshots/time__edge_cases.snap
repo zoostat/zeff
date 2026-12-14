@@ -178,15 +178,15 @@ frame: 1 row × 2 variables
 NA
 ---
 warning[W0203]: text that is not a date in ISO 8601 became NA (line 2)
-  = help: `to(s, Date)` and `to(s, DateTime)` name the failing values; a format is written as `strftime` writes it, `format: "%d/%m/%Y"`
+  = help: `to(s, Date)` and `to(s, DateTime)` name the failing values. A format is written as `strftime` writes it, `format: "%d/%m/%Y"`
 warning[W0203]: text that does not match the format `%d/%m/%Y` became NA (line 4)
-  = help: `to(s, Date)` and `to(s, DateTime)` name the failing values; a format is written as `strftime` writes it, `format: "%d/%m/%Y"`
+  = help: `to(s, Date)` and `to(s, DateTime)` name the failing values. A format is written as `strftime` writes it, `format: "%d/%m/%Y"`
 warning[W0203]: text that is not a date in ISO 8601 became NA in 2 rows (line 20)
-  = help: `to(s, Date)` and `to(s, DateTime)` name the failing values; a format is written as `strftime` writes it, `format: "%d/%m/%Y"`
+  = help: `to(s, Date)` and `to(s, DateTime)` name the failing values. A format is written as `strftime` writes it, `format: "%d/%m/%Y"`
 warning[W0203]: text that is not a date and time in ISO 8601 became NA in 2 rows (line 22)
-  = help: `to(s, Date)` and `to(s, DateTime)` name the failing values; a format is written as `strftime` writes it, `format: "%d/%m/%Y"`
+  = help: `to(s, Date)` and `to(s, DateTime)` name the failing values. A format is written as `strftime` writes it, `format: "%d/%m/%Y"`
 warning[W0702]: a time-zone offset was applied to reach UTC (line 52)
-  = help: a DateTime has no zone in 1.0; the instant is kept, written in UTC
+  = help: a DateTime has no zone in 1.0. The instant is kept, written in UTC
 warning[W0203]: a date outside years 1 to 9999 became NA (line 54)
   = help: the calendar runs from 0001-01-01 to 9999-12-31 (section 3.8 of the Language Reference)
 warning[W0203]: a date outside years 1 to 9999 became NA (line 55)
@@ -196,15 +196,15 @@ warning[W0203]: a date outside years 1 to 9999 became NA (line 56)
 warning[W0203]: a date outside years 1 to 9999 became NA in 1 row (line 60)
   = help: the calendar runs from 0001-01-01 to 9999-12-31 (section 3.8 of the Language Reference)
 warning[W0203]: a year, a month and a day that name no date became NA (line 65)
-  = help: a month runs from 1 to 12 and a day to the length of its month; the calendar runs from year 1 to 9999
+  = help: a month runs from 1 to 12 and a day to the length of its month. The calendar runs from year 1 to 9999
 warning[W0203]: a year, a month and a day that name no date became NA (line 66)
-  = help: a month runs from 1 to 12 and a day to the length of its month; the calendar runs from year 1 to 9999
+  = help: a month runs from 1 to 12 and a day to the length of its month. The calendar runs from year 1 to 9999
 warning[W0203]: a year, a month and a day that name no date became NA (line 67)
-  = help: a month runs from 1 to 12 and a day to the length of its month; the calendar runs from year 1 to 9999
+  = help: a month runs from 1 to 12 and a day to the length of its month. The calendar runs from year 1 to 9999
 warning[W0203]: a year, a month and a day that name no date became NA in 1 row (line 73)
-  = help: a month runs from 1 to 12 and a day to the length of its month; the calendar runs from year 1 to 9999
+  = help: a month runs from 1 to 12 and a day to the length of its month. The calendar runs from year 1 to 9999
 warning[W0203]: a year, a month and a day that name no date became NA in 2 rows (line 73)
-  = help: a month runs from 1 to 12 and a day to the length of its month; the calendar runs from year 1 to 9999
+  = help: a month runs from 1 to 12 and a day to the length of its month. The calendar runs from year 1 to 9999
 warning[W0201]: 1 row with NA in opened was skipped (line 86)
 warning[W0201]: 1 row with NA in arrived was skipped (line 87)
 warning[W0201]: 1 row with NA in arrived was skipped (line 88)
@@ -220,7 +220,7 @@ warning[W0201]: 1 row with NA in arrived was skipped (line 94)
 warning[W0201]: 1 row with NA in opened was skipped (line 94)
 warning[W0201]: 1 row with NA in opened was skipped (line 95)
 warning[W0201]: 1 row with NA in arrived was skipped (line 96)
-note: 1 row dropped where `arrived == max(arrived)` was NA; `v.where(is_missing(arrived))` lists them (line 96)
+note: 1 row dropped where `arrived == max(arrived)` was NA. `v.where(is_missing(arrived))` lists them (line 96)
 warning[W0201]: all 1 rows have NA in d: the result is NA (line 97)
 warning[W0201]: 1 row with NA in h was skipped (line 102)
 warning[W0203]: a date outside years 1 to 9999 became NA (line 103)

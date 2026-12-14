@@ -102,7 +102,7 @@ fn a_late_or_second_seed_is_refused() {
     assert_eq!(code, 1);
     assert!(stderr.contains("error[Z0111]"), "{stderr}");
     assert!(
-        stderr.contains("the draws so far used the seed "),
+        stderr.contains("The draws so far used the seed "),
         "{stderr}"
     );
     stored("edge cases").edge(

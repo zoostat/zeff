@@ -1,6 +1,5 @@
 ---
 source: packages/tier1/data/tests/merge.rs
-assertion_line: 154
 expression: "format!(\"{stdout}---\\n{stderr}\")"
 ---
 frame: 5 rows × 4 variables
@@ -146,26 +145,26 @@ w: 13 rows × 13 variables, panel worker × year
   founded    Date                 13         0   1993-12-14
 18412
 ---
-note: merge: 3 rows matched; 2 left rows unmatched; 2 right rows unmatched (line 3)
-note: merge: 3 rows matched; 2 left rows unmatched; 2 right rows unmatched (line 4)
-note: merge: 3 rows matched; 2 left rows unmatched; 2 right rows unmatched (line 5)
-note: merge: 3 rows matched; 2 left rows unmatched; 2 right rows unmatched (line 6)
-note: merge: 3 rows matched; 2 left rows unmatched; 0 right rows unmatched (line 8)
-note: merge: 3 rows matched; 2 left rows unmatched; 2 right rows unmatched (line 9)
-note: merge: 0 rows matched; 2 left rows unmatched; 2 right rows unmatched (line 10)
-note: merge: 0 rows matched; 2 left rows unmatched; 2 right rows unmatched (line 11)
-note: merge: 0 rows matched; 2 left rows unmatched; 2 right rows unmatched (line 12)
-note: merge: 0 rows matched; 2 left rows unmatched; 0 right rows unmatched (line 13)
-note: merge: 2 rows matched; 1 left row unmatched; 1 right row unmatched (line 14)
-note: merge: 2 rows matched; 0 left rows unmatched; 0 right rows unmatched (line 16)
-note: merge: 2 rows matched; 1 left row unmatched; 0 right rows unmatched (line 17)
+note: merge: 3 rows matched, 2 left rows unmatched, 2 right rows unmatched (line 3)
+note: merge: 3 rows matched, 2 left rows unmatched, 2 right rows unmatched (line 4)
+note: merge: 3 rows matched, 2 left rows unmatched, 2 right rows unmatched (line 5)
+note: merge: 3 rows matched, 2 left rows unmatched, 2 right rows unmatched (line 6)
+note: merge: 3 rows matched, 2 left rows unmatched, 0 right rows unmatched (line 8)
+note: merge: 3 rows matched, 2 left rows unmatched, 2 right rows unmatched (line 9)
+note: merge: 0 rows matched, 2 left rows unmatched, 2 right rows unmatched (line 10)
+note: merge: 0 rows matched, 2 left rows unmatched, 2 right rows unmatched (line 11)
+note: merge: 0 rows matched, 2 left rows unmatched, 2 right rows unmatched (line 12)
+note: merge: 0 rows matched, 2 left rows unmatched, 0 right rows unmatched (line 13)
+note: merge: 2 rows matched, 1 left row unmatched, 1 right row unmatched (line 14)
+note: merge: 2 rows matched, 0 left rows unmatched, 0 right rows unmatched (line 16)
+note: merge: 2 rows matched, 1 left row unmatched, 0 right rows unmatched (line 17)
 note: the panel declaration `firm × year` dropped: `merge` repeated rows (line 17)
-note: merge: 1 row matched; 1 left row unmatched; 1 right row unmatched (line 18)
+note: merge: 1 row matched, 1 left row unmatched, 1 right row unmatched (line 18)
 note: the panel declaration `firm × year` dropped: `merge` added rows (line 18)
 note: `ind` replaced the variable of that name (line 19)
 note: `ind` replaced the variable of that name (line 20)
-note: merge: 1 row matched; 1 left row unmatched; 1 right row unmatched (line 21)
-note: merge: 1 row matched; 1 left row unmatched; 1 right row unmatched (line 22)
-note: merge: 2 rows matched; 0 left rows unmatched; 0 right rows unmatched (line 25)
-note: merge: 13 rows matched; 0 left rows unmatched; 397 right rows unmatched (line 26)
-note: merge: 18,412 rows matched; 0 left rows unmatched; 3 right rows unmatched (line 29)
+note: merge: 1 row matched, 1 left row unmatched, 1 right row unmatched (line 21)
+note: merge: 1 row matched, 1 left row unmatched, 1 right row unmatched (line 22)
+note: merge: 2 rows matched, 0 left rows unmatched, 0 right rows unmatched (line 25)
+note: merge: 13 rows matched, 0 left rows unmatched, 397 right rows unmatched (line 26)
+note: merge: 18,412 rows matched, 0 left rows unmatched, 3 right rows unmatched (line 29)

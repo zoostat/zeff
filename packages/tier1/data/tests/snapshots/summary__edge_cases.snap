@@ -87,7 +87,7 @@ summary: frame
 
 ## no_numeric_variable (exit 1)
 warning[W0601]: city holds values that differ only in their Unicode normalisation form, such as "café" and "café" (line 1)
-  = help: Zeff treats them as different values; normalise the text in the file so that `==` and grouping treat them as one
+  = help: Zeff treats them as different values. Normalise the text in the file so that `==` and grouping treat them as one
 error[Z0401]: `summary` needs a Bool, Int or Float, but `city` is Str
  --> scripts/main.zeff:1:43
   |

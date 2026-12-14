@@ -113,7 +113,7 @@ error[Z0221]: `+` does not apply to a Date and a number
 2 | f.add(e = d + 7)
   |           ^^^^^ the operation, row by row
   |
-  = help: `add_time(d, n)` moves a date by n days, and by weeks, months or years with `unit:`; `Date - Date` gives the days between two dates
+  = help: `add_time(d, n)` moves a date by n days, and by weeks, months or years with `unit:`. `Date - Date` gives the days between two dates
 
 [1, to("2026-10-16", Date)]
 ---
@@ -143,7 +143,7 @@ error[Z0401]: to(Date) is not defined for an Int
 1 | to(5, Date)
   |       ^^^^ no conversion from Int
   |
-  = help: an Int converts to Float, Bool or Str; the table of conversions is in section 3.7 of the Language Reference
+  = help: an Int converts to Float, Bool or Str. The table of conversions is in section 3.7 of the Language Reference
 
 to(to("2026-10-16", Date), Int)
 ---
@@ -153,7 +153,7 @@ error[Z0401]: to(Int) is not defined for a Date
 1 | to(to("2026-10-16", Date), Int)
   |                            ^^^ no conversion from Date
   |
-  = help: a Date converts to DateTime or Str; the table of conversions is in section 3.7 of the Language Reference
+  = help: a Date converts to DateTime or Str. The table of conversions is in section 3.7 of the Language Reference
 
 to(true, DateTime)
 ---
@@ -163,7 +163,7 @@ error[Z0401]: to(DateTime) is not defined for a Bool
 1 | to(true, DateTime)
   |          ^^^^^^^^ no conversion from Bool
   |
-  = help: a Bool converts to Int, Float or Str; the table of conversions is in section 3.7 of the Language Reference
+  = help: a Bool converts to Int, Float or Str. The table of conversions is in section 3.7 of the Language Reference
 
 to("x", Date("%Q"))
 ---
@@ -179,13 +179,13 @@ to("2026-02-30", Date)
 ---
 NA
 warning[W0203]: "2026-02-30" could not be converted to Date and became NA (line 1)
-  = help: the page of `to` lists what converts; `is_missing` finds the NA afterwards
+  = help: the page of `to` lists what converts. `is_missing` finds the NA afterwards
 
 to("2026-10-16T09:30:00+02:00", DateTime)
 ---
 2026-10-16T07:30:00
 warning[W0702]: 1 value carried a time-zone offset and was converted to UTC (line 1)
-  = help: a DateTime has no zone in 1.0; the instant is kept, written in UTC
+  = help: a DateTime has no zone in 1.0. The instant is kept, written in UTC
 
 let f = frame(s = ["2026-10-16", "no", "2026-13-01", "2026-02-30", "x"])
 f.add(d = to(s, Date))
@@ -199,7 +199,7 @@ frame: 5 rows × 2 variables
   4   2026-02-30   NA
   5   x            NA
 warning[W0203]: 4 values could not be converted to Date and became NA: "no", "2026-13-01", "2026-02-30" (line 2)
-  = help: the page of `to` lists what converts; `is_missing` finds the NA afterwards
+  = help: the page of `to` lists what converts. `is_missing` finds the NA afterwards
 
 let f = frame(s = ["2026-10-16T09:30:00Z", "2026-10-16T09:30:00+02:00", "2026-10-16T09:30:00"])
 f.add(t = to(s, DateTime))
@@ -211,7 +211,7 @@ frame: 3 rows × 2 variables
   2   2026-10-16T09:30:00+02:00   2026-10-16T07:30:00
   3   2026-10-16T09:30:00         2026-10-16T09:30:00
 warning[W0702]: 2 values carried a time-zone offset and were converted to UTC (line 2)
-  = help: a DateTime has no zone in 1.0; the instant is kept, written in UTC
+  = help: a DateTime has no zone in 1.0. The instant is kept, written in UTC
 
 let f = frame(d = [to("2026-10-16", Date)])
 f.recode(d, ["2026-10-16" => "2026-10-17"])
@@ -222,7 +222,7 @@ error[Z0401]: `d` is a Date variable, but a key of the mapping is a Str
 2 | f.recode(d, ["2026-10-16" => "2026-10-17"])
   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ a key or value of another kind
   |
-  = help: `recode` keeps a variable's type, so the keys and values are dates, as `to("2020-01-01", Date)` gives them or `NA`; `add(d = ...)` makes a variable of another type
+  = help: `recode` keeps a variable's type, so the keys and values are dates, as `to("2020-01-01", Date)` gives them or `NA`. `add(d = ...)` makes a variable of another type
 
 let f = frame(d = [to("2026-10-16", Date)])
 f.update(d = 7, where: d > to("2000-01-01", Date))
@@ -233,7 +233,7 @@ error[Z0401]: `d` is a Date variable, but the new values are Ints
 2 | f.update(d = 7, where: d > to("2000-01-01", Date))
   |              ^ values of another type
   |
-  = help: `update` keeps a variable's type; `add(d = ...)` replaces the variable with one of the new type
+  = help: `update` keeps a variable's type. `add(d = ...)` replaces the variable with one of the new type
 
 let f = frame(d = [to("2026-10-16", Date)])
 f.recode(d, [to("2020-01-01", Date) => to("2021-01-01", Date)])
@@ -243,5 +243,5 @@ frame: 1 row × 1 variable
       d
   1   2026-10-16
 warning[W0206]: `recode`: 2020-01-01 is not a value of `d` (line 2)
-  = help: check the spelling or the type of the key; the other keys were applied
+  = help: check the spelling or the type of the key. The other keys were applied
 note: `d` recoded: no row changed (line 2)

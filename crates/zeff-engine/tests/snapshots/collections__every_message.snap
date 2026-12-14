@@ -9,7 +9,7 @@ error[Z0207]: `first` of an empty list
 1 | first([])
   |       ^^ the list has 0 items
   |
-  = help: a list must have an item for `first` to give one; test `len(xs) > 0` first, or build the list so that it is never empty
+  = help: a list must have an item for `first` to give one. Test `len(xs) > 0` first, or build the list so that it is never empty
 
 ## last_empty (exit 1)
 error[Z0207]: `last` of an empty list
@@ -18,7 +18,7 @@ error[Z0207]: `last` of an empty list
 1 | last([])
   |      ^^ the list has 0 items
   |
-  = help: a list must have an item for `last` to give one; test `len(xs) > 0` first, or build the list so that it is never empty
+  = help: a list must have an item for `last` to give one. Test `len(xs) > 0` first, or build the list so that it is never empty
 
 ## append_no_join (exit 1)
 error[Z0214]: `append` adds a Str to a list of an Int, which have no one type
@@ -51,13 +51,13 @@ error[Z0401]: `list` of `first` must be a List or Column, but this is a Str
 2
 note: no row kept: the result is empty (line 2)
 warning[W0801]: 1 of 3 items failed (Z0801 at line 2) and was skipped (line 3)
-  = help: the count is of the items that succeeded; `x.is(Failed)` tells which failed
+  = help: the count is of the items that succeeded. `x.is(Failed)` tells which failed
 
 ## len_all_failed (exit 0)
 0
 note: no row kept: the result is empty, the same for each of 2 passes (line 2)
 warning[W0801]: 2 of 2 items failed (Z0801 at line 2) and were skipped (line 3)
-  = help: the count is of the items that succeeded; `x.is(Failed)` tells which failed
+  = help: the count is of the items that succeeded. `x.is(Failed)` tells which failed
 
 ## first_of_failed (exit 1)
 note: no row kept: the result is empty (line 2)

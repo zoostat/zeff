@@ -237,11 +237,18 @@ pub fn format_note(path: &str, rows: usize, cols: usize, delim: u8) -> String {
         ),
     };
     format!(
-        "{path} read as {read_as}: {} {} × {} {}, types guessed; {format} carries no labels, value labels or categories",
+        "{path} read as {read_as}: {} {} × {} {}, types guessed. {} carries no labels, value labels or categories",
         count(rows as u64),
         if rows == 1 { "row" } else { "rows" },
         count(cols as u64),
-        if cols == 1 { "variable" } else { "variables" }
+        if cols == 1 { "variable" } else { "variables" },
+        // The second sentence opens with the format's name: `CSV`, or `Delimited text`.
+        {
+            let mut chars = format.chars();
+            chars.next().map_or(String::new(), |first| {
+                first.to_uppercase().chain(chars).collect()
+            })
+        }
     )
 }
 

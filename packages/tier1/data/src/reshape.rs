@@ -140,7 +140,7 @@ pub fn append(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                         )
                         .in_file(ctx.script)
                         .primary(ctx.span_of(1), "a column of another type")
-                        .help("the rows of one column have one type; convert one side first with `to`, or `drop` the column from one frame"),
+                        .help("the rows of one column have one type. Convert one side first with `to`, or `drop` the column from one frame"),
                     ));
                 }
                 if l.ty() == ColumnType::Float || r.ty() == ColumnType::Float {
@@ -182,14 +182,14 @@ pub fn append(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     );
     if !left_only.is_empty() {
         note.push_str(&format!(
-            "; {} only in {}, filled with NA below",
+            ". {} only in {}, filled with NA below",
             listed(&left_only),
             left.shown_name()
         ));
     }
     if !right_only.is_empty() {
         note.push_str(&format!(
-            "; {} only in {}, filled with NA above",
+            ". {} only in {}, filled with NA above",
             listed(&right_only),
             right.shown_name()
         ));
@@ -271,7 +271,7 @@ pub fn to_long(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             .in_file(ctx.script)
             .primary(ctx.span_of(1), "a stub no name begins with")
             .help(format!(
-                "the variables are: {}; the stub is the start the repeated names share, such as `sales_` for `sales_2010`",
+                "the variables are: {}. The stub is the start the repeated names share, such as `sales_` for `sales_2010`",
                 names.join(", ")
             )),
         ));
@@ -351,7 +351,7 @@ pub fn to_long(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                     )
                     .in_file(ctx.script)
                     .primary(ctx.span_of(5), "the type the names do not fit")
-                    .help("`names_type: Str` keeps the rest of each name as text; `rename` a column whose name is wrong"),
+                    .help("`names_type: Str` keeps the rest of each name as text. `rename` a column whose name is wrong"),
                 ));
             }
         }
@@ -513,7 +513,7 @@ pub fn to_wide(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                 .in_file(ctx.script)
                 .primary(ctx.span_of(2), "an id with two rows for one name")
                 .help(format!(
-                    "`duplicates([{}, {names_from}])` lists the repeated pairs; `aggregate` them or add the variable that tells them apart to `id:`",
+                    "`duplicates([{}, {names_from}])` lists the repeated pairs. `aggregate` them or add the variable that tells them apart to `id:`",
                     ids.join(", ")
                 )),
             ));
@@ -551,7 +551,7 @@ pub fn to_wide(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     );
     if !left_out.is_empty() {
         note.push_str(&format!(
-            "; {} left out: name {} in `id:` to keep {}",
+            ". {} left out: name {} in `id:` to keep {}",
             left_out
                 .iter()
                 .map(|n| format!("`{n}`"))
@@ -570,7 +570,7 @@ pub fn to_wide(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(3), "values that print alike")
-            .help("the new columns are named `<values_from>_<value>`; make the values distinct as text first"),
+            .help("the new columns are named `<values_from>_<value>`. Make the values distinct as text first"),
         )
     })?;
     let mut metadata = frame.table.metadata().clone();
