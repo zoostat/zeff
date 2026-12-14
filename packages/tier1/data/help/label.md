@@ -10,12 +10,10 @@ Set a variable's label, or the labels its codes stand for
 
 ## Description
 With text, sets the variable label: the description a variable carries beside its name, which
-readers of Stata, SPSS and SAS files fill, Arrow files keep and Zemp's variable view shows; an
+readers of Stata, SPSS and SAS files fill, Arrow files keep and Zemp's variable view shows. An
 empty text removes it. With a mapping of whole numbers to text, sets the value labels of an Int
-variable, as Stata's `label define` and `label values` do: the variable keeps its codes, and
-frames, tables, `describe` and `category` show the labels instead, `describe` marking the variable
-`Int (lab)`, as the shipped `wages` shows `female` as `male` and `female`. The mapping replaces any
-value labels the variable had and is stored in code order; a code without a label prints as its
+variable, as Stata's `label define` and `label values` do. The variable keeps its codes, and frames, tables, `describe` and `category` show the labels instead. `describe` marks the variable `Int (lab)`, as the built-in `wages` shows `female` as `male` and `female`. The mapping replaces any
+value labels the variable had and is stored in code order. A code without a label prints as its
 number, and a label may name a code no row holds. Value labels on a text, Float, Bool or category
 variable are an error whose help names the way round: `category` for text, `recode` for a
 category's levels.
@@ -32,7 +30,7 @@ A `Frame` with the same rows and variables, the variable's metadata changed.
 A label is said of a variable or of a code, never of `NA`: a missing value stays `NA` and prints as `NA`.
 
 ## A common mistake
-Giving value labels to a category. A category's levels are its labels already; value labels are for the codes of an Int variable:
+Giving value labels to a category. A category's levels are its labels already. Value labels are for the codes of an Int variable:
 
 > dataset(firms).label(industry, [1 => "Farming"])
 error[Z0401]: value labels name the codes of an Int variable, but `industry` is a Category variable
@@ -44,9 +42,9 @@ Rename the level: `dataset(firms).recode(industry, ["Agriculture" => "Farming"])
 | d.label(wage, "Hourly wage") | attr(d$wage, "label") <- "Hourly wage" | label variable wage "Hourly wage" |
 | d.label(sex, [0 => "male", 1 => "female"]) | d$sex <- factor(d$sex, levels = c(0, 1), labels = c("male", "female")) | label define sexl 0 "male" 1 "female", then label values sex sexl |
 
-In R a labelled code is usually made a factor, which no longer holds the numbers; here, as in
+In R a labelled code is usually made a factor, which no longer holds the numbers. Here, as in
 Stata, the variable keeps its codes and shows the labels. Stata names a set of labels and
-attaches it to the variable in a second step; here the mapping is given with the variable.
+attaches it to the variable in a second step. Here the mapping is given with the variable.
 
 ## Related tasks
 - To make a category of a variable, use `category`.

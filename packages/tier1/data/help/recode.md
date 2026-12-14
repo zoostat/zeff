@@ -7,18 +7,15 @@ Map a variable's values, merge a category's levels, or move labelled codes
 - `d.recode(industry, ["Mining" => "Other", "Utilities" => "Other"])`: levels of a category merged or renamed.
 - `d.recode(grade, [1 => 2, 3 => 4])`: values of a number, a text or a Bool variable given other values.
 - `d.recode(sex, [0 => 2])`: on an Int with value labels, the codes moved and their labels with them.
-- `d.recode(hours, [NA => 0])`: `NA` as a key fills the gaps; as a value it makes rows missing.
+- `d.recode(hours, [NA => 0])`: `NA` as a key fills the gaps. As a value it makes rows missing.
 
 ## Description
 A frame with one variable recoded by a mapping of old to new in every row that holds an old
-value; the other rows, the variable's type and its metadata are kept. On a category the keys are
-levels: a merged level stands where the first of its old levels stood and the other old levels
-vanish, a new name is a new level in that place, and `NA` as a value removes a level and makes its
+value. The other rows, the variable's type and its metadata are kept. On a category the keys are levels. A merged level stands where the first of its old levels stood and the other old levels vanish. A new name is a new level in that place, and `NA` as a value removes a level and makes its
 rows `NA`, as forcats' `fct_collapse` and `fct_recode` do. On an Int, Float, text or Bool variable
 the values are mapped by identity (section 3.7 of the Language Reference), so `NA` may be a key,
-`[NA => 0]` fills the gaps, and `-0.0` and `0.0` are one value; the new values must be of the
-variable's type, or `NA`. On an Int with value labels the codes are mapped and their labels follow
-them: `[0 => 2]` moves the label of 0 to 2, and a code merged into another takes the label of the
+`[NA => 0]` fills the gaps, and `-0.0` and `0.0` are one value. The new values must be of the
+variable's type, or `NA`. On an Int with value labels the codes are mapped and their labels follow them. `[0 => 2]` moves the label of 0 to 2, and a code merged into another takes the label of the
 first of its old codes, as Stata's `recode` keeps the labels. A key that is no level or value of
 the variable is a warning naming it (W0206), as forcats warns, and the other keys are applied. A
 note says how many rows changed and, for a category, how many levels remain.
@@ -26,14 +23,14 @@ note says how many rows changed and, for a category, how many levels remain.
 ## Arguments
 - data: The frame.
 - var: The variable, by name.
-- mapping: `[old => new, ...]`, each old value or level once; `NA` as a key matches the missing
+- mapping: `[old => new, ...]`, each old value or level once. `NA` as a key matches the missing
   rows, and as a value makes the rows missing.
 
 ## Value
 A `Frame` with the same rows and variables, the variable recoded.
 
 ## Missing values
-`NA` may be a key, `[NA => 0]`, which gives the missing rows a value, and a value, `[99 => NA]`, which makes rows missing; a row that is `NA` and is not named as a key stays `NA`. On a category, `NA` as a value removes the level.
+`NA` may be a key, `[NA => 0]`, which gives the missing rows a value, and a value, `[99 => NA]`, which makes rows missing. A row that is `NA` and is not named as a key stays `NA`. On a category, `NA` as a value removes the level.
 
 ## A common mistake
 Giving a new value of another type. `recode` keeps the type of the variable:
@@ -49,9 +46,9 @@ Keep to the type, `recode(size, [0 => NA])`, or make a text variable with `add`.
 | d.recode(industry, ["Mining" => "Other", "Utilities" => "Other"]) | forcats::fct_collapse(d$industry, Other = c("Mining", "Utilities")) | recode industry (2 3 = 13), on its codes |
 | d.recode(hours, [NA => 0]) | d$hours[is.na(d$hours)] <- 0 | replace hours = 0 if missing(hours) |
 
-forcats writes the new level first, `Other = c(...)`; here, as in Stata, the old value is on the
+forcats writes the new level first, `Other = c(...)`. Here, as in Stata, the old value is on the
 left of the arrow. Stata's `recode` works on numbers alone, so a labelled variable is recoded by
-its codes; here a category is recoded by its levels.
+its codes. Here a category is recoded by its levels.
 
 ## Related tasks
 - To change values by a condition and not by a list of values, use `update`.

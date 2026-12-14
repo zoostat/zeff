@@ -13,10 +13,10 @@ Sample standard deviation
 The sample standard deviation of the non-missing values of `var`: the square root of the sum of
 squared deviations from the mean divided by n − 1. Missing values are skipped with a warning that
 gives their count. One value alone has no spread, so a column with one value left gives `NA` with
-a warning, as does a column holding `Inf` or `-Inf`; a constant column gives `0`. On a Bool column
+a warning, as does a column holding `Inf` or `-Inf`. A constant column gives `0`. On a Bool column
 the values are 1 for `true` and 0 for `false`.
 
-Like R's `sd` and Stata's `summarize`, which divide by n − 1; unlike R, missing values never make
+Like R's `sd` and Stata's `summarize`, which divide by n − 1. Unlike R, missing values never make
 the result `NA` silently.
 
 ## Arguments
@@ -24,7 +24,7 @@ the result `NA` silently.
 - var: The variable, which must be Bool, Int or Float.
 
 ## Value
-A `Float`; a `Table` with `by:`.
+A `Float`. A `Table` with `by:`.
 
 ## Missing values
 Missing values are skipped, and a warning counts the rows skipped. One value alone has no spread: a variable with fewer than two values left gives `NA`, with a warning.
@@ -42,13 +42,13 @@ Asking it of a variable that is not a number. A category or a text has no such s
 error[Z0401]: `sd` needs a Bool, Int or Float, but `industry` is Category
   = help: choose a Bool, Int or Float variable. `firms.describe()` lists the types
 
-Name a variable of numbers, `dataset(firms).sd(size)`; for the counts of a category's levels, use `tabulate`.
+Name a variable of numbers, `dataset(firms).sd(size)`. For the counts of a category's levels, use `tabulate`.
 
 ## Coming from R or Stata
 | d.sd(wage) | sd(d$wage, na.rm = TRUE) | summarize wage, then display r(sd) |
 | d.sd(wage, by: year) | tapply(d$wage, d$year, sd, na.rm = TRUE) | tabstat wage, by(year) statistics(sd) |
 
-R's `sd` gives `NA` when a value is missing unless `na.rm = TRUE`; Stata skips missing values and says nothing; here they are skipped and the warning counts them. All three divide by n − 1.
+R's `sd` gives `NA` when a value is missing unless `na.rm = TRUE`. Stata skips missing values and says nothing. Here they are skipped and the warning counts them. All three divide by n − 1.
 
 ## Related tasks
 - For the variance, its square, use `variance`.

@@ -10190,3 +10190,14 @@ Semicolons inside brackets, lists with gaps and long sentences are written by ha
 **The private words in help.** "Shipped" (a built-in dataset) becomes "built-in". "Held" and "carried" become "kept", "stored" or "running", as the sentence needs.
 
 **Reason.** Release 0.11.0, step 10; open decision #386, point 1.
+
+## 14 December 2026: release 0.11.0, step 10b, the prose of `data`
+
+About 370 places in `data`'s help pages and function files, by the method of 10a, every change read. Three further forms:
+- a default after a semicolon joins with a comma, as in "1 to 9, 7 unless given";
+- a semicolon that ends a wrapped line becomes a full stop, and the next line opens a sentence;
+- a sentence that would open with a package written in small letters, such as dplyr, is joined with a comma instead.
+
+"Carried down" in `fill_missing` (the last value present, repeated over the gap) becomes "copied down", which says the same thing without the private word. Two function files had their wrapped comment lines rewrapped at 96 columns, never inside a code span. The language server's test that holds the `merge` page's text of `join:` follows the page.
+
+**Reason.** Release 0.11.0, step 10; open decision #386, point 1.

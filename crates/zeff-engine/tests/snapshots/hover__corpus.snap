@@ -35,7 +35,7 @@ expression: all
     summary: Table of N, missing, mean, SD, min and max                        data, tier 1, since 0.1.0, 1.0, closed form
     
     IN BRIEF
-        - `d.summary()`: every variable of numbers, one row each: N, missing, mean, sd, min and max.
+        - `d.summary()`: every variable of numbers, one row each, with N, missing, mean, sd, min and max.
     (and 146 lines more)
 ----
 > let d = import("data/small.csv")

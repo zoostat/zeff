@@ -4,7 +4,7 @@
 Rows with distinct values of the variables, the first occurrence kept
 
 ## Description
-The rows whose values of the named variables are distinct: of the rows that share a value, the first in the current row order is kept, with every column
+The rows whose values of the named variables are distinct. Of the rows that share a value, the first in the current row order is kept, with every column
 of the frame, and the rest are dropped, with a note of how many. Values are compared by
 identity (section 3.7 of the Language Reference), so `NA` matches `NA` and rows with `NA` keys
 keep one of their number. Sort first when the row to keep matters: `data.sort(year).distinct(firm)`
@@ -22,7 +22,7 @@ A frame of the kept rows, in their original order, with every column and the pan
 
 ## Details
 Exact: the rows are grouped by the kernel's identity on the key values and the first row of each
-group is kept; nothing is computed.
+group is kept. Nothing is computed.
 
 ## A common mistake
 Calling it with no variable, as dplyr's `distinct()` does for rows alike in everything. The variables whose values must differ are named:
@@ -31,15 +31,15 @@ Calling it with no variable, as dplyr's `distinct()` does for rows alike in ever
 error[Z0406]: `distinct` needs `vars`
   = help: usage: `data.distinct(vars)`
 
-Name them: `dataset(firms).distinct(industry)`; for rows alike in every variable, name them all with a range, `distinct(firm..founded)`.
+Name them: `dataset(firms).distinct(industry)`. For rows alike in every variable, name them all with a range, `distinct(firm..founded)`.
 
 ## Coming from R or Stata
 | d.distinct(firm) | d[!duplicated(d$firm), ], or dplyr::distinct(d, firm, .keep_all = TRUE) | duplicates drop firm, force |
 | d.distinct([firm, year]) | dplyr::distinct(d, firm, year, .keep_all = TRUE) | duplicates drop firm year, force |
 
 dplyr's `distinct(d, firm)` keeps the variable named and drops the others unless
-`.keep_all = TRUE`; here every column is kept. Stata's `duplicates drop` with variables asks for
-`force`, since rows alike on them may differ elsewhere; here the note counts the rows that went.
+`.keep_all = TRUE`. Here every column is kept. Stata's `duplicates drop` with variables asks for
+`force`, since rows alike on them may differ elsewhere. Here the note counts the rows that went.
 
 ## Related tasks
 - To see which values repeat before dropping any, use `duplicates`.
@@ -51,7 +51,7 @@ dplyr's `distinct(d, firm)` keeps the variable named and drops the others unless
 duplicates, unique, n_distinct, sort, drop_missing
 
 ## Examples
-// One row for each worker of the shipped wages: 3,911 of them.
+// One row for each worker of the built-in wages: 3,911 of them.
 > let wages = dataset(wages)
 > wages.distinct(worker).n_rows()
 3911

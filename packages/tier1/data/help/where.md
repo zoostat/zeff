@@ -6,11 +6,11 @@ Keep the rows where a condition is true
 ## Description
 Returns the rows for which `condition` is `true`. Rows where it is `NA` are dropped and counted, so
 `where(age > 30)` and `where(!(age > 30))` both drop rows with missing age, and the note of each says
-so; the two never partition a frame silently.
+so. The two never partition a frame silently.
 
-Inside the condition a bare name is a variable of the frame; a script binding of the same name is
+Inside the condition a bare name is a variable of the frame. A script binding of the same name is
 used only when the frame has no such variable, and both at once is a warning (W0102). Row order is
-kept, and every variable's metadata and the frame's are carried.
+kept, and every variable's metadata and the frame's are kept.
 
 ## Arguments
 - data: The frame to filter.
@@ -38,10 +38,10 @@ Write `dataset(wages).where(wage > 20 && hours > 40)`.
 | d.where(wage > 20 && union == 1) | subset(d, wage > 20 & union == 1) | keep if wage > 20 & union == 1 & !missing(wage) |
 | d.where(is_missing(wage)) | subset(d, is.na(wage)) | keep if missing(wage) |
 
-In R, `d[d$wage > 20, ]` gives a row of `NA`s for every row with a missing wage; R's `subset` and
+In R, `d[d$wage > 20, ]` gives a row of `NA`s for every row with a missing wage. R's `subset` and
 dplyr's `filter` leave those rows out, as `where` does, and say nothing, where the note here counts
 them. In Stata a missing value is larger than any number, so `keep if wage > 20` keeps the rows
-with no wage. Stata's `keep if` changes the dataset in memory; `where` gives a new frame, and
+with no wage. Stata's `keep if` changes the dataset in memory. `where` gives a new frame, and
 the frame it was given is as it was.
 
 ## Related tasks
@@ -91,7 +91,7 @@ note: 211 rows dropped where `!(wage > 20)` was NA. `wages.where(is_missing(wage
 > wages.where(is_missing(wage) || wage > 100).n_rows()
 237
 
-// No row may meet the condition; the note says so.
+// No row may meet the condition. The note says so.
 > wages.where(year == 1900).n_rows()
 0
 note: no row kept: the result is empty (line 12)

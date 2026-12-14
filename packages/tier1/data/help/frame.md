@@ -6,7 +6,7 @@ Create a frame from named lists of values
 ## Description
 Builds a frame in the script itself, one column per definition: `frame(wage = [23.4, 19.0], female
 = [true, false])`. Each list holds values of one type, Bool, Int, Float or Str, with `NA` for a
-missing value; a list of Int and Float values is a Float column, as section 3.7 of the Language
+missing value, or a list of Int and Float values is a Float column, as section 3.7 of the Language
 Reference joins the two. Every list has the same number of values, so the frame is rectangular
 (Z0217 otherwise), and a list with no value, or none but `NA`, has no type and is refused (Z0219).
 
@@ -35,9 +35,9 @@ Write `NA` where a value is missing: `frame(id = [1, 2, 3], wage = [23.4, 19.0, 
 | frame(id = [1, 2], wage = [23.4, 19.0]) | data.frame(id = c(1, 2), wage = c(23.4, 19.0)) | input id wage, a line for each row, end |
 
 R's `data.frame` repeats a value given once down the column, so `data.frame(id = 1:3, year = 2026)`
-has three rows; here every list is written out in full. Before R 4.0 `data.frame` turned text into
-a factor unless told not to; here text is text, and `category` makes a category when one is
-wanted. Stata holds one dataset in memory and `input` types rows into it; here a frame is a
+has three rows. Here every list is written out in full. Before R 4.0 `data.frame` turned text into
+a factor unless told not to. Here text is text, and `category` makes a category when one is
+wanted. Stata holds one dataset in memory and `input` types rows into it. Here a frame is a
 value with a name, and a script may hold as many as it needs.
 
 ## Related tasks
@@ -59,7 +59,7 @@ frame: 3 rows × 3 variables
   2    2     19   false
   3    3   31.2   true
 
-// `NA` is a missing value of the column's type; whole numbers beside decimals make a Float column.
+// `NA` is a missing value of the column's type. Whole numbers beside decimals make a Float column.
 > frame(hours = [40, NA, 35.5], union = ["yes", NA, "no"])
 frame: 3 rows × 2 variables
 
@@ -76,7 +76,7 @@ frame: 2 rows × 1 variable
   1          23.4
   2            19
 
-// Rows typed in for a model fitted on the shipped wages: the predicted log wage at 12 and at 16 years of schooling.
+// Rows typed in for a model fitted on the built-in wages: the predicted log wage at 12 and at 16 years of schooling.
 > let m = dataset(wages).reg(log(wage) ~ educ + exper)
 > m.predict(newdata: frame(educ = [12, 16], exper = [10, 10]))
 Column<Float>: 2 values

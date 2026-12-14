@@ -4,16 +4,16 @@
 First n rows
 
 ## Description
-The first `n` rows of a frame, 10 by default, as a new frame with the same variables; every row
+The first `n` rows of a frame, 10 by default, as a new frame with the same variables. Every row
 when the frame has fewer. Nothing is copied: the new frame shares its parent's columns. It is the
 quick look at a file after `import`, beside `describe`.
 
 ## Arguments
 - data: The frame.
-- n: How many rows, an Int of 0 or more; 10 by default.
+- n: How many rows, an Int of 0 or more, 10 by default.
 
 ## Value
-A `Frame` with the same variables and at most `n` rows; the metadata of every variable and of the
+A `Frame` with the same variables and at most `n` rows. The metadata of every variable and of the
 frame is kept.
 
 ## Missing values
@@ -32,8 +32,8 @@ Count the rows instead: `d.head(n: d.n_rows() - 1)` is all but the last.
 | d.head() | head(d, 10) | list in 1/10 |
 | d.head(n: 5) | head(d, 5) | list in 1/5 |
 
-R's `head` shows 6 rows unless told; here 10, the rows a frame prints. Stata's `list in` prints
-the rows; `head` gives them as a frame, which prints and can be used further.
+R's `head` shows 6 rows unless told. Here 10, the rows a frame prints. Stata's `list in` prints
+the rows. `head` gives them as a frame, which prints and can be used further.
 
 ## Related tasks
 - For the last rows, use `tail`.

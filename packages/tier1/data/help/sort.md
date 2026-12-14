@@ -1,7 +1,7 @@
 # sort
 
 ## Summary
-Sort rows; stable, NA last
+Sort rows. Stable, NA last
 
 ## Description
 The rows in the order of the variables named: by the first, then by the second within equal values
@@ -14,7 +14,7 @@ copied but the order: every variable keeps its metadata.
 ## Arguments
 - data: The frame.
 - vars: The variables to sort by, in order of precedence: `wage`, `[region, wage]` or a range.
-- desc: `true` sorts every key from largest to smallest; `NA` stays last.
+- desc: `true` sorts every key from largest to smallest. `NA` stays last.
 
 ## Value
 A `Frame` with the same variables and the rows reordered.
@@ -37,8 +37,8 @@ Write `dataset(firms).sort(size, desc: true)`.
 | d.sort([region, wage]) | d[order(d$region, d$wage), ] | sort region wage |
 
 R's `order` and dplyr's `arrange` put `NA` last, as here. Stata takes a missing value as the largest,
-so `sort` puts it last and `gsort -wage` puts it first; here it is last both ways. Stata's
-`sort` may reorder rows that are equal on the keys unless `stable` is given; this sort always
+so `sort` puts it last and `gsort -wage` puts it first. Here it is last both ways. Stata's
+`sort` may reorder rows that are equal on the keys unless `stable` is given. This sort always
 keeps them as they stood.
 
 ## Related tasks

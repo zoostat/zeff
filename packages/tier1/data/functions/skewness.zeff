@@ -1,27 +1,27 @@
 /// Sample skewness.
 ///
-/// The third standardised moment of the values present: with m₂ and m₃ the second and third
+/// The third standardised moment of the values present. With m₂ and m₃ the second and third
 /// moments about the mean, the plain estimate is g1 = m₃ / m₂^(3/2), and the adjusted estimate
 /// G1 = g1 √(n(n − 1)) / (n − 2) corrects it for the sample size. The adjusted form is what SPSS
-/// and Excel's SKEW report and is the default; `adjusted: false` gives g1, what Stata's
+/// and Excel's SKEW report and is the default. `adjusted: false` gives g1, what Stata's
 /// `summarize, detail` and R's `moments::skewness` report. Positive for a long right tail, zero
 /// for a symmetric sample. The moments are taken over the values present, with the reducers'
 /// warning for the rows with `NA` skipped (section 4.1 of the Language Reference). The adjusted
-/// form needs three values and the plain one two: fewer give `NA` with a warning, and so does a
+/// form needs three values and the plain one two. Fewer give `NA` with a warning, and so does a
 /// sample with no spread, where the ratio is 0 / 0, so that a grouped summary over small groups
 /// still prints.
 ///
 /// data: The frame.
 /// var: The variable.
-/// adjusted: The sample-size correction G1 (SPSS, Excel); `false` for g1 (Stata, moments).
+/// adjusted: The sample-size correction G1 (SPSS, Excel). `false` for g1 (Stata, moments).
 /// returns: The skewness, a Float, printed as `mean` prints.
-/// details: Joanes and Gill's g1 and G1 (their b1 is not offered); the moments are the means of the squared and cubed deviations from the mean, each a compensated sum, and n is the count of values present. Deviations whose powers would leave the range of the arithmetic (below 1e-70 or above 1e70 in size) are divided by their mean size first, which changes nothing in a figure that has no unit.
+/// details: Joanes and Gill's g1 and G1 (their b1 is not offered). The moments are the means of the squared and cubed deviations from the mean, each a compensated sum, and n is the count of values present. Deviations whose powers would leave the range of the arithmetic (below 1e-70 or above 1e70 in size) are divided by their mean size first, which changes nothing in a figure that has no unit.
 /// reference: joanes1998
 /// reference: note: Stata, `summarize` with the `detail` option; IBM SPSS Statistics, `DESCRIPTIVES` and `FREQUENCIES`; Microsoft Excel, SKEW.
 /// missing values: The moments are taken over the values present, with a warning for the rows skipped. Fewer than three values for the adjusted form, or two for the plain one, give `NA` with a warning.
 /// coming from: d.skewness(wage) | e1071::skewness(d$wage, na.rm = TRUE, type = 2) | no command of its own
 /// coming from: d.skewness(wage, adjusted: false) | moments::skewness(d$wage, na.rm = TRUE) | summarize wage, detail, then display r(skewness)
-/// coming from: The default here is the form adjusted for the size of the sample, which SPSS and Excel report; Stata and the R package `moments` report the plain one, which `adjusted: false` gives.
+/// coming from: The default here is the form adjusted for the size of the sample, which SPSS and Excel report. Stata and the R package `moments` report the plain one, which `adjusted: false` gives.
 /// related: For the weight of the tails, use `kurtosis`.
 /// related: For a test of normality, which looks at both, use `shapiro_test`.
 /// related: To compare the mean with the middle value, use `median`.

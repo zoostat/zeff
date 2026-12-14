@@ -15,36 +15,37 @@ frame's variables (`pay = wage * hours`), a reducer over the frame or over each 
 (`dev = wage - mean(wage)`), or a single value written into every row (`year = 2026`).
 Definitions are evaluated left to right, and a later one may use an earlier one in the same call:
 `add(lwage = log(wage), high = lwage > 3)`. A definition whose name the frame already has replaces
-that variable, and a note says so; `update` changes an existing variable's values without changing
+that variable, and a note says so. `update` changes an existing variable's values without changing
 its type. Unchanged columns are shared with the parent, not copied, and every variable keeps its
 metadata.
 
 ## Arguments
 - data: The frame.
-- ...: Definitions `name = expr`: an expression over the frame's variables, a reducer over them,
-  or a Bool, Int, Float, Str, Date or DateTime value for every row.
+- ...: Definitions `name = expr`, each an expression over the frame's variables, a reducer over
+  them, or a Bool, Int, Float, Str, Date or DateTime value for every row.
 
 ## Value
 A `Frame` with the same rows and the variables added or replaced.
 
 ## Missing values
 An expression gives `NA` in a row where a value it reads is `NA`, by the rules of section 4.1 of
-the Language Reference, and a reducer skips `NA` with the reducers' own warning; no row is
+the Language Reference, and a reducer skips `NA` with the reducers' own warning. No row is
 dropped. A definition that is `NA` alone is refused (Z0219), since the type of the new variable
 would be unknown: write `to(NA, Float)`.
 
 ## Details
 ### What a definition may contain
-Arithmetic, comparisons and the functions of `core` over the frame's variables, row by row; a
-reducer of `data` (`mean`, `sd`, `sum`, `n`, `min`, `max` and the rest), which gives one value
-for the frame, or one for each group under `by:`, written into every row of it; a column of the
-same length, such as `lag(wage)` on a panel; a single value. A list, a record or a frame is not a
+A definition may hold arithmetic, comparisons and the functions of `core` over the frame's
+variables, row by row. It may hold a reducer of `data` (`mean`, `sd`, `sum`, `n`, `min`, `max` and
+the rest), which gives one value for the frame, or one for each group under `by:`, written into
+every row of it. It may also be a column of the same length, such as `lag(wage)` on a panel, or a
+single value. A list, a record or a frame is not a
 variable and is refused (Z0401). `len` of a text variable is one number too, the count of its
 rows, and not the length of each value: a note says so and names `n_chars`, which gives that.
 
 ### Replacing a variable
 A definition named after an existing variable replaces it, whatever its type, and a note says
-so; `update` is the verb for changing values without changing the type, and it refuses a value
+so. `update` is the verb for changing values without changing the type, and it refuses a value
 of another type. Replacing a variable of a panel declaration drops the declaration, with a note.
 
 ## A common mistake

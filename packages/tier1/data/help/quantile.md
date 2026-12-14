@@ -7,31 +7,31 @@ Sample quantiles
 - `d.quantile(wage, p: 0.9)`: the value below which nine tenths of the wages lie.
 - `d.quantile(wage, p: [0.25, 0.5, 0.75])`: several at once, as a list.
 - `d.quantile(wage, p: 0.9, by: year)`: a table with the quantile of each group.
-- `d.quantile(wage, p: 0.5, type: 1)`: another of the nine definitions; 7, R's default, unless given.
+- `d.quantile(wage, p: 0.5, type: 1)`: another of the nine definitions. Type 7, R's default, is used unless one is given.
 - `d.aggregate(p90 = quantile(wage, p: 0.9), by: year)`: inside a definition.
 
 ## Description
 The quantile of `var` at probability `p:`, or one per probability for a list, under one of the nine
-definitions of Hyndman and Fan numbered as R's `quantile(type =)`; type 7, R's default, interpolates
+definitions of Hyndman and Fan numbered as R's `quantile(type =)`. Type 7, R's default, interpolates
 between order statistics. Missing values are skipped with a warning giving their count. With `by:`
-the result is a table with one row per group and one column per probability; with `weights:` the
+the result is a table with one row per group and one column per probability. With `weights:` the
 quantile is the smallest value whose cumulative weight reaches `p` of the total, whatever the type.
 
 ## Arguments
 - data: The frame.
 - var: The variable, which must be Bool, Int or Float.
 - p: A probability between 0 and 1, or a list of them: `p: 0.9`, `p: [0.25, 0.5, 0.75]`.
-- type: The definition, 1 to 9; 7 by default.
+- type: The definition, 1 to 9, 7 by default.
 
 ## Value
-A `Float`, or a `List<Float>` for a list of probabilities; a `Table` with `by:`.
+A `Float`, or a `List<Float>` for a list of probabilities. A `Table` with `by:`.
 
 ## Missing values
 Missing values are skipped, and a warning counts the rows skipped. A variable with no value left gives `NA`, with a warning.
 
 ## Details
 R's own arithmetic for each type, including its guard against rounding in the index, so the values
-agree with R to the last bit; compared with R on every type at nine probabilities in the test suite.
+agree with R to the last bit. Compared with R on every type at nine probabilities in the test suite.
 
 ## A common mistake
 Writing the probability as a percentage. `p:` is a share between 0 and 1:

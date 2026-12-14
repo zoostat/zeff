@@ -11,11 +11,10 @@ The position of each row, from 1
 ## Description
 A whole number for each row, counting from 1 in the frame's current row order: the first row
 gets 1, the next 2, and so on to the number of rows. It takes no argument. Inside `add`,
-`update` or `where` it numbers the whole frame; under `by:` it numbers each group on its own,
+`update` or `where` it numbers the whole frame. Under `by:` it numbers each group on its own,
 so the first row of every group gets 1. It is dplyr's `row_number()` and Stata's `_n`.
 
-It is used to give each observation an identifier, to number the visits of a person or the
-years of a firm, and, with `where`, to keep the first row, or the first few, of the frame or
+It gives each observation an identifier, or numbers the visits of a person or the years of a firm. With `where`, it keeps the first row, or the first few, of the frame or
 of each group. It can stand in an expression: `row_number() / n()` is how far down the frame
 a row is.
 
@@ -45,15 +44,15 @@ Calling it where there is no frame. The rows it numbers are those of the frame a
 error[Z0401]: `row_number()` numbers the rows of a frame and stands inside `add`, `update` or `where`
   = help: write `wages.add(id = row_number())` for a row number, or `wages.add(k = row_number(), by: worker)` to number the rows of each worker. `seq(1, 5)` is a list of numbers
 
-Inside a frame write `d.add(id = row_number())`; for a list of numbers by itself write `seq(1, 5)`.
+Inside a frame write `d.add(id = row_number())`. For a list of numbers by itself write `seq(1, 5)`.
 
 ## Coming from R or Stata
 | d.add(id = row_number()) | mutate(d, id = row_number()), or d$id <- seq_len(nrow(d)) | generate id = _n |
 | d.add(k = row_number(), by: g) | mutate(group_by(d, g), k = row_number()), or ave(seq_along(g), g, FUN = seq_along) | bysort g: generate k = _n |
 
-dplyr's `row_number(x)` with an argument is a rank of `x`; here that is `rank` with
-`ties: first`. Stata's `bysort g (year): generate k = _n` sorts within the group as it numbers;
-here the frame is sorted first, in a step of its own.
+dplyr's `row_number(x)` with an argument is a rank of `x`. Here that is `rank` with
+`ties: first`. Stata's `bysort g (year): generate k = _n` sorts within the group as it numbers.
+Here the frame is sorted first, in a step of its own.
 
 ## Related tasks
 - For the number of rows, the same on every row, use `n`.
@@ -81,7 +80,7 @@ frame: 5 rows × 4 variables
   4   a           9       6    4
   5   b           5     2.5    5
 
-// Within each patient the count starts again; the rows stay where they are.
+// Within each patient the count starts again. The rows stay where they are.
 > visits.add(visit = row_number(), by: patient)
 frame: 5 rows × 4 variables
 

@@ -14,12 +14,12 @@ One variable gives a table of its values with their counts (`N`) and the percent
 (`%`), then a `Total` row. Two variables give a cross-table: the first variable's values down the
 side, the second's across the top, a `Total` column and a `Total` row. With `percent:`, each row
 of counts is followed by a row of percentages: of its row (`row`), of its column (`col`) or of
-every row of the frame (`total`); the `Total` row and column show the matching marginal
+every row of the frame (`total`). The `Total` row and column show the matching marginal
 percentages.
 
 Only the values present appear, in the order of section 3.7 of the Language Reference (`false`
 before `true`, numbers numerically, text by code point, dates in time order, categories by
-level); a labelled variable prints its labels. Counts print with thousands separators and
+level). A labelled variable prints its labels. Counts print with thousands separators and
 percentages with one decimal.
 
 ## Arguments
@@ -34,13 +34,13 @@ A `Table`, which prints as shown and can be passed to `print`.
 
 ## Missing values
 `NA` is shown as a value of its own, in the last row or column, so that the counts always add up
-to the rows of the frame; no row is dropped and no note is printed. R's `table` and Stata's
+to the rows of the frame. No row is dropped and no note is printed. R's `table` and Stata's
 `tabulate` show it only when asked, with `useNA = "ifany"` and `missing`.
 
 ## Details
 ### What can be tabulated
 Any variable that can group rows can be tabulated: Bool, Int, Float, Str, Date, DateTime or
-Category; an opaque value cannot. A percentage with nothing to divide by (a frame with no rows)
+Category. An opaque value cannot. A percentage with nothing to divide by (a frame with no rows)
 prints `NA`. The table has no `weights:` in 1.0 (open decision #53 places frequency weights
 at 1.1).
 
@@ -62,7 +62,7 @@ row)`.
 | percent: total | prop.table(table(d$female, d$union)) | tabulate female union, cell |
 
 Missing values are counted without asking, as the section above says. A labelled variable prints
-its labels, as Stata does; R prints the codes unless the variable is a factor. Percentages print
+its labels, as Stata does. R prints the codes unless the variable is a factor. Percentages print
 with one decimal, and the `Total` row and column carry the marginal percentages.
 
 ## Related tasks

@@ -151,3 +151,13 @@ Step 10 is split into 10a to 10g by package: the check counted about 2,440 place
 **For the owner.** Nothing to decide.
 
 **Next.** Step 10b, `[function]` (model 2 · high): the prose of `data`.
+
+## 14 December 2026, step 10b: the prose of `data`
+
+About 370 places in `data`'s pages were rewritten by 10a's method, and every change was read. Defaults join with a comma ("1 to 9, 7 unless given"). A semicolon at the end of a wrapped line becomes a full stop. `fill_missing` says "copied down" where it said "carried down". Nine snapshots of the help, the completions and the hover text changed, in wording alone. One language-server test that quotes the `merge` page was updated.
+
+**Green.** The routine; every test.
+
+**For the owner.** Nothing to decide.
+
+**Next.** Step 10c, `[function]` (model 2 · high): the prose of `plot`, `publish` and `datasets`.

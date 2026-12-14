@@ -11,9 +11,9 @@ Sample variance (n − 1)
 
 ## Description
 The sample variance of the non-missing values of `var`, with divisor n − 1, as R's `var`. Missing
-values are skipped with a warning that gives their count; fewer than two values, or an infinite one,
-make it undefined, which is `NA` with a warning (W0205); a constant variable gives 0. With `by:` the
-result is a table with one row per group, in key order; with `weights:` the variance is weighted as
+values are skipped with a warning that gives their count. Fewer than two values, or an infinite one,
+make it undefined, which is `NA` with a warning (W0205). A constant variable gives 0. With `by:` the
+result is a table with one row per group, in key order. With `weights:` the variance is weighted as
 `weight_type:` says: frequency weights replicate rows, analytic and sampling weights are scaled to
 sum to n with divisor n − 1, as Stata's `summarize [aweight]`.
 
@@ -22,7 +22,7 @@ sum to n with divisor n − 1, as Stata's `summarize [aweight]`.
 - var: The variable, which must be Bool, Int or Float.
 
 ## Value
-A `Float`; a `Table` with `by:`.
+A `Float`. A `Table` with `by:`.
 
 ## Missing values
 Missing values are skipped, and a warning counts the rows skipped. A variable with fewer than two values left gives `NA`, with a warning.
@@ -44,7 +44,7 @@ Write `dataset(wages).variance(wage)`.
 | d.variance(wage) | var(d$wage, na.rm = TRUE) | summarize wage, then display r(Var) |
 | d.variance(wage, by: year) | tapply(d$wage, d$year, var, na.rm = TRUE) | tabstat wage, by(year) statistics(variance) |
 
-R's `var` gives `NA` when a value is missing unless `na.rm = TRUE`; Stata skips missing values and says nothing; here they are skipped and the warning counts them. All three divide by n − 1.
+R's `var` gives `NA` when a value is missing unless `na.rm = TRUE`. Stata skips missing values and says nothing. Here they are skipped and the warning counts them. All three divide by n − 1.
 
 ## Related tasks
 - For its square root, in the units of the variable, use `sd`.

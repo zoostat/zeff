@@ -4,11 +4,11 @@
 Table of repeated key values
 
 ## Description
-The values of the named variables that more than one row holds, with the number of copies of each: a table titled `duplicates: firm_id` with the key
+The values of the named variables that more than one row holds, with the number of copies of each. It is a table titled `duplicates: firm_id` with the key
 columns and `copies`, one row per repeated value in key order (`NA` last), in the shape of
 Stata's `duplicates report`. A note says when no value is repeated. Values are compared by
 identity, so rows with `NA` keys count together. Before a `merge` that expects one row per
-key, `duplicates` shows which keys would break it; `distinct` then keeps the first of each.
+key, `duplicates` shows which keys would break it. `distinct` then keeps the first of each.
 
 The table is also data: `n_rows()` of it is the number of repeated values, 0 when there is
 none, and `to(Frame)` gives it as a frame, the key variables with their own types and
@@ -19,7 +19,7 @@ none, and `to(Frame)` gives it as a frame, the key variables with their own type
 - vars: The variable, or list of variables, whose repeated values are counted.
 
 ## Value
-A table with the key columns and `copies`; empty, with a note, when nothing is repeated.
+A table with the key columns and `copies`. Empty, with a note, when nothing is repeated.
 `n_rows()` counts its rows and `to(Frame)` gives it as a frame.
 
 ## Missing values
@@ -41,7 +41,7 @@ Name the key: `dataset(wages).duplicates([worker, year])` shows whether any work
 ## Coming from R or Stata
 | d.duplicates(firm) | subset(as.data.frame(table(firm = d$firm)), Freq > 1) | duplicates report firm |
 
-Stata's `duplicates report` counts how many observations have each number of copies; this table
+Stata's `duplicates report` counts how many observations have each number of copies. This table
 lists the repeated values themselves, as its `duplicates examples` does. R's `duplicated` marks the
 second and later copies of each value and not the first.
 

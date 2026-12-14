@@ -7,7 +7,7 @@ Type, non-missing and missing count of each variable
 One row per variable of the frame, in the frame's order: the variable's name, its type, how many
 of its values are present, how many are missing, and an example. The example is the first value
 that is not missing, printed as the value prints anywhere in Zeff (a Float to six significant
-digits, a date in ISO form), so that the same file always shows the same example; a variable whose
+digits, a date in ISO form), so that the same file always shows the same example. A variable whose
 values are all missing shows `NA`. A category's example adds its number of levels. The title line
 is the frame's header, the same line that prints before a frame's first ten rows.
 
@@ -26,7 +26,7 @@ Missing values are what the table counts: for each variable, the values present 
 ## Coming from R or Stata
 | d.describe() | str(d), with colSums(is.na(d)) for the missing values | describe, with misstable summarize for the missing values |
 
-R's `str` and Stata's `describe` say how each variable is stored; this table says what a reader
+R's `str` and Stata's `describe` say how each variable is stored. This table says what a reader
 of the data asks first: the type, how many values are there, and what one looks like.
 
 ## Related tasks
@@ -39,7 +39,7 @@ of the data asks first: the type, how many values are there, and what one looks 
 summary, n_rows, n_cols, variables
 
 ## Examples
-// The shipped firms: a date and a category beside numbers.
+// The built-in firms: a date and a category beside numbers.
 > dataset(firms).describe()
 firms: 400 rows × 4 variables
 
@@ -49,7 +49,7 @@ firms: 400 rows × 4 variables
   size       Int                400         0   3
   founded    Date               400         0   1990-11-06
 
-// The shipped wages, where some values are missing.
+// The built-in wages, where some values are missing.
 > dataset(wages).describe()
 wages: 18,412 rows × 11 variables, panel worker × year
 

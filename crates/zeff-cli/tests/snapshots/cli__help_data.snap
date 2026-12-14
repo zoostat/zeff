@@ -14,13 +14,13 @@ data: tier 1, 57 of 57 functions in this release
   where          Keep the rows where a condition is true
   select         Keep only the named variables
   drop           Remove the named variables
-  rename         Rename variables; the new name is on the left
+  rename         Rename variables. The new name is on the left
   add            Add variables computed from the frame
   update         Change the values of a variable, everywhere or where a condition holds
   label          Set a variable's label, or the labels its codes stand for
   recode         Map a variable's values, merge a category's levels, or move labelled codes
   panel          Declare unit and time variables
-  sort           Sort rows; stable, NA last
+  sort           Sort rows. Stable, NA last
   describe       Type, non-missing and missing count of each variable
   mean           Mean of a variable
   sd             Sample standard deviation
@@ -40,11 +40,11 @@ data: tier 1, 57 of 57 functions in this release
   fill_missing   Replace NA with a value, or with the last or the next value present
   row_number     The position of each row, from 1
   running        Running sum or product down the rows
-  rank           Rank of each value, smallest first; NA stays NA
+  rank           Rank of each value, smallest first. NA stays NA
   bin            Ordered category from a number, by quantile groups or by intervals
   distinct       Rows with distinct values of the variables, the first occurrence kept
   duplicates     Table of repeated key values
-  sample         Random sample of rows; the seed is recorded
+  sample         Random sample of rows. The seed is recorded
   aggregate      One row per group with reducers such as mean(x), sd(x), n() or n_distinct(x)
   merge          Join two frames on key variables
   append         Stack another frame's rows below

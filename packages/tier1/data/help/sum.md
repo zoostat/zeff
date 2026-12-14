@@ -11,10 +11,10 @@ Compensated sum of non-missing values
 
 ## Description
 The sum of the non-missing values of a variable, with the variable's type: an Int for an Int
-variable (an overflow is an error, Z0211, never a wrong number), a Float otherwise; on a Bool
+variable (an overflow is an error, Z0211, never a wrong number), a Float otherwise. On a Bool
 variable, the count of `true` values. Missing values are skipped with a warning giving their count,
 and a variable with nothing left gives `NA` with a warning, where R and Stata give 0. With `by:` the
-result is a table with one row per group; with `weights:` it is the weighted total Σwx under
+result is a table with one row per group. With `weights:` it is the weighted total Σwx under
 frequency and sampling weights and, under analytic weights, that total scaled by n / Σw.
 
 ## Arguments
@@ -22,7 +22,7 @@ frequency and sampling weights and, under analytic weights, that total scaled by
 - var: The variable, which must be Bool, Int or Float.
 
 ## Value
-An `Int` for an Int variable, a `Float` otherwise; a `Table` with `by:`.
+An `Int` for an Int variable, a `Float` otherwise. A `Table` with `by:`.
 
 ## Missing values
 Missing values are skipped, and a warning counts the rows skipped. A variable with no value left gives `NA`, with a warning, where R and Stata give 0.
@@ -38,13 +38,13 @@ Asking it of a variable that is not a number. A category or a text has no such s
 error[Z0401]: `sum` needs a Bool, Int or Float, but `industry` is Category
   = help: choose a Bool, Int or Float variable. `firms.describe()` lists the types
 
-Name a variable of numbers, `dataset(firms).sum(size)`; for the counts of a category's levels, use `tabulate`.
+Name a variable of numbers, `dataset(firms).sum(size)`. For the counts of a category's levels, use `tabulate`.
 
 ## Coming from R or Stata
 | d.sum(wage) | sum(d$wage, na.rm = TRUE) | summarize wage, then display r(sum) |
 | d.sum(wage, by: year) | tapply(d$wage, d$year, sum, na.rm = TRUE) | tabstat wage, by(year) statistics(sum) |
 
-R's `sum` gives `NA` when a value is missing unless `na.rm = TRUE`; Stata skips missing values and says nothing; here they are skipped and the warning counts them. Of no values at all R and Stata give 0; here the sum of nothing is `NA`, so that an empty group is not taken for a group whose total is nought.
+R's `sum` gives `NA` when a value is missing unless `na.rm = TRUE`. Stata skips missing values and says nothing. Here they are skipped and the warning counts them. Of no values at all R and Stata give 0. Here the sum of nothing is `NA`, so that an empty group is not taken for a group whose total is nought.
 
 ## Related tasks
 - For the sum divided by the count, use `mean`.

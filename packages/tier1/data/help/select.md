@@ -17,7 +17,7 @@ its metadata. A name the frame does not have is an error with a suggestion (Z010
 A `Frame` with the same rows and the variables named.
 
 ## Missing values
-A variable is kept whatever it holds; no row is dropped.
+A variable is kept whatever it holds. No row is dropped.
 
 ## A common mistake
 Writing a name in quotation marks, as R's `d[, "size"]` does. A variable is named bare, and text in quotation marks is text:
@@ -32,8 +32,8 @@ Write `dataset(firms).select(size)`, or `select([firm, size])` for several.
 | d.select([id, wage]) | d[, c("id", "wage")], or dplyr::select(d, id, wage) | keep id wage |
 | d.select(wage..hours) | dplyr::select(d, wage:hours) | keep wage-hours |
 
-R's `d[, "wage"]` with one name gives a vector and not a data frame; `select` always gives a
-frame. Stata's `keep` changes the dataset in memory; `select` gives a new frame, and the frame
+R's `d[, "wage"]` with one name gives a vector and not a data frame. `select` always gives a
+frame. Stata's `keep` changes the dataset in memory. `select` gives a new frame, and the frame
 it was given is as it was.
 
 ## Related tasks

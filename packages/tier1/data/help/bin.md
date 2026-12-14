@@ -4,9 +4,9 @@
 Ordered category from a number, by quantile groups or by intervals
 
 ## In brief
-- `bin(wage, n: 4)`: the quartile groups, levels `1` to `4`; `n: 10` gives deciles.
+- `bin(wage, n: 4)`: the quartile groups, levels `1` to `4`. `n: 10` gives deciles.
 - `bin(age, breaks: [0, 18, 65, Inf])`: the intervals `(0,18]`, `(18,65]` and `(65, Inf]`.
-- `labels: ["child", "adult", "senior"]` names the levels; `to(g, Int)` gives their numbers.
+- `labels: ["child", "adult", "senior"]` names the levels. `to(g, Int)` gives their numbers.
 
 ## Description
 Cuts a column of numbers into an ordered category, in one of two ways. Exactly one of `n:` and
@@ -25,15 +25,15 @@ default, and to the upper side under `closed: left`.
 
 ## Arguments
 - x: A variable of Ints or Floats.
-- n: The number of quantile groups, a whole number of at least 1; given in the place of `breaks:`.
-- breaks: A list of at least two numbers, in any order; `-Inf` and `Inf` are open ends; given in the place of `n:`.
+- n: The number of quantile groups, a whole number of at least 1. Given in the place of `breaks:`.
+- breaks: A list of at least two numbers, in any order. `-Inf` and `Inf` are open ends. Given in the place of `n:`.
 - labels: A list of texts, one per level, from the lowest level to the highest.
-- closed: `right` for `(a, b]` or `left` for `[a, b)`; `right` unless given.
-- type: The quantile definition used with `n:`, 1 to 9; 7 unless given, as in R.
+- closed: `right` for `(a, b]` or `left` for `[a, b)`, `right` unless given.
+- type: The quantile definition used with `n:`, 1 to 9, 7 unless given, as in R.
 
 ## Value
 A column of an ordered category, one row per row of `x`. Its levels are `1` to `n`, or the
-intervals, or the labels given; a level with no row is still a level.
+intervals, or the labels given. A level with no row is still a level.
 
 ## Missing values
 `NA` in `x` gives `NA`, without a note, and the quantiles of `n:` are taken over the values
@@ -50,12 +50,12 @@ points below its value. This is R's `cut(x, quantile(x, probs), include.lowest =
 ### Ties and empty groups
 Tied values always share a group, so the groups are not always of equal size. When the column
 has fewer distinct values than groups, two cut points coincide and the groups between them are
-empty; the numbering is kept, as Stata's `xtile` keeps it, where R's `cut` refuses repeated
+empty. The numbering is kept, as Stata's `xtile` keeps it, where R's `cut` refuses repeated
 breaks. `dplyr::ntile` is a different rule: it splits the rows by rank into groups of equal
 size, so tied values can land in different groups.
 
 ### Which end is closed
-With `closed: right` a value `v` falls in `(a, b]` when `a < v <= b`; with `closed: left` in
+With `closed: right` a value `v` falls in `(a, b]` when `a < v <= b`. With `closed: left` in
 `[a, b)` when `a <= v < b`. With `breaks:` the lowest break itself is therefore outside under
 `closed: right`, and the highest under `closed: left`. With `n:` no value is ever outside.
 
@@ -130,7 +130,7 @@ frame: 7 rows × 3 variables
   6        6   33.07   upper
   7        7      NA   NA
 
-// Intervals at numbers you choose; `-Inf` and `Inf` keep every value.
+// Intervals at numbers you choose. `-Inf` and `Inf` keep every value.
 > pay.add(band = bin(wage, breaks: [-Inf, 10, 20, Inf]))
 frame: 7 rows × 3 variables
 
@@ -143,7 +143,7 @@ frame: 7 rows × 3 variables
   6        6   33.07   (20, Inf]
   7        7      NA   NA
 
-// Closed on the left, with labels; a wage outside every interval is `NA`, with a warning.
+// Closed on the left, with labels. A wage outside every interval is `NA`, with a warning.
 > pay.add(band = bin(wage, breaks: [0, 10, 20], labels: ["low", "high"], closed: left))
 frame: 7 rows × 3 variables
 
@@ -180,7 +180,7 @@ frame: 3 rows × 3 variables
   2      20   1       2
   3      30   2       2
 
-// Tied values share a group, so groups 2 and 3 are empty here; the numbering is kept.
+// Tied values share a group, so groups 2 and 3 are empty here. The numbering is kept.
 > frame(score = [1, 1, 1, 1, 2]).add(q = bin(score, n: 4)).tabulate(q)
 tabulate: the frame, q
 

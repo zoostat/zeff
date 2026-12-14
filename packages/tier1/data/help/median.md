@@ -12,8 +12,8 @@ Median
 ## Description
 The median of the non-missing values of `var`: the middle value, or the mean of the two middle values
 for an even count (R's `median`, the type-7 quantile at one half). Missing values are skipped with a
-warning giving their count; nothing left gives `NA`. With `by:` the result is a table with one row
-per group; with `weights:` it is the weighted median, the smallest value whose cumulative weight
+warning giving their count. Nothing left gives `NA`. With `by:` the result is a table with one row
+per group. With `weights:` it is the weighted median, the smallest value whose cumulative weight
 reaches half the total (for frequency weights, the median of the replicated rows under the
 type-1 definition).
 
@@ -22,13 +22,13 @@ type-1 definition).
 - var: The variable, which must be Bool, Int or Float.
 
 ## Value
-A `Float`; a `Table` with `by:`.
+A `Float`. A `Table` with `by:`.
 
 ## Missing values
 Missing values are skipped, and a warning counts the rows skipped. A variable with no value left gives `NA`, with a warning.
 
 ## Details
-Exact: the values are sorted and the middle taken; the mean of two middle values is one addition
+Exact: the values are sorted and the middle taken. The mean of two middle values is one addition
 and one halving.
 
 ## A common mistake
@@ -44,7 +44,7 @@ Make the variable, then name it: `dataset(wages).add(lwage = log(wage)).median(l
 | d.median(wage) | median(d$wage, na.rm = TRUE) | summarize wage, detail, then display r(p50) |
 | d.median(wage, by: year) | tapply(d$wage, d$year, median, na.rm = TRUE) | tabstat wage, by(year) statistics(median) |
 
-R's `median` gives `NA` when a value is missing unless `na.rm = TRUE`; Stata skips missing values and says nothing; here they are skipped and the warning counts them. For an even count all three take the mean of the two middle values.
+R's `median` gives `NA` when a value is missing unless `na.rm = TRUE`. Stata skips missing values and says nothing. Here they are skipped and the warning counts them. For an even count all three take the mean of the two middle values.
 
 ## Related tasks
 - For any other quantile, use `quantile`.

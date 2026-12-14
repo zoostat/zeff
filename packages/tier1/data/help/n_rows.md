@@ -5,7 +5,7 @@ Number of rows
 
 ## Description
 The number of rows of a frame, as an `Int`: every row, whether or not it holds missing values. A
-frame read from a file has one row per data line of the file; a frame built with `frame` has as
+frame read from a file has one row per data line of the file. A frame built with `frame` has as
 many rows as each of its lists has values. Of a printed table, such as the one `duplicates`
 gives, it is the number of rows of the table: `d.duplicates(firm).n_rows()` is the number of
 repeated values.
@@ -24,7 +24,7 @@ Every row is counted, whatever it holds: a row whose values are all `NA` is a ro
 | d.where(wage > 20).n_rows() | sum(d$wage > 20, na.rm = TRUE), or nrow(subset(d, wage > 20)) | count if wage > 20 & !missing(wage) |
 
 Stata's `count if` counts the rows that meet a condition, and a missing value counts as larger
-than any number there, so `count if wage > 20` includes the rows with no wage; here `where`
+than any number there, so `count if wage > 20` includes the rows with no wage. Here `where`
 keeps a row only when the condition is true.
 
 ## Related tasks
@@ -37,7 +37,7 @@ keeps a row only when the condition is true.
 n_cols, variables, describe
 
 ## Examples
-// The rows of the shipped wages.
+// The rows of the built-in wages.
 > let wages = dataset(wages)
 > wages.n_rows()
 18412

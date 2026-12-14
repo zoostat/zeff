@@ -1,39 +1,39 @@
 # sample
 
 ## Summary
-Random sample of rows; the seed is recorded
+Random sample of rows. The seed is recorded
 
 ## In brief
 - `d.sample(n: 500)`: 500 of the rows, none twice.
 - `d.sample(frac: 0.1)`: a tenth of the rows.
 - `d.sample(n: d.n_rows(), with_replacement: true)`: a bootstrap sample, the rows drawn with replacement.
-- `seed:` gives the call a seed of its own; without it the run's `seed` decides.
+- `seed:` gives the call a seed of its own. Without it the run's `seed` decides.
 
 ## Description
 A random sample of the rows, `n:` of them or the share `frac:`, without replacement unless
 `with_replacement: true`, the kept rows returned in their original order with every column and
 the panel declaration. The draws come from the run's random stream, keyed to the statement, so
-a script repeats itself under `seed(n)` at its top; `seed:` given to the call starts a stream of
+a script repeats itself under `seed(n)` at its top. `seed:` given to the call starts a stream of
 its own from that seed, the same wherever the call stands. A note gives the count and the seed,
 `note: 500 of 18,412 rows sampled with seed 20261015`, so that a run can be repeated.
 
 ## Arguments
 - data: The frame.
-- n: The number of rows to keep; at most the frame's rows unless `with_replacement: true`.
+- n: The number of rows to keep. At most the frame's rows unless `with_replacement: true`.
 - frac: The share of rows to keep, between 0 and 1, rounded to a whole number of rows.
-- with_replacement: Whether a row may be drawn more than once; false unless given.
-- seed: A seed for this call alone; the run's seed unless given.
+- with_replacement: Whether a row may be drawn more than once, false unless given.
+- seed: A seed for this call alone. The run's seed unless given.
 
 ## Value
 A frame of the kept rows, in their original order.
 
 ## Missing values
-Rows are drawn whatever they hold; a row with missing values is as likely as any other.
+Rows are drawn whatever they hold. A row with missing values is as likely as any other.
 
 ## Details
 Stochastic: without replacement the kept rows are the first `n` positions of a partial
 Fisher–Yates shuffle over the row positions, each drawn uniformly from the positions not yet
-chosen with one uniform number from the Philox stream; with replacement, `n` positions each
+chosen with one uniform number from the Philox stream. With replacement, `n` positions each
 drawn uniformly from all rows. The same seed gives the same rows on every target. A sample with
 replacement that repeats a row of a panel drops the declaration, with a note. `n:` and `frac:`
 together are refused (Z0410).
@@ -52,9 +52,9 @@ Ask for at most the 400 rows, or allow repeats: `dataset(firms).sample(n: 500, w
 | d.sample(frac: 0.1) | dplyr::slice_sample(d, prop = 0.1) | sample 10 |
 | d.sample(n: d.n_rows(), with_replacement: true) | d[sample(nrow(d), replace = TRUE), ] | bsample |
 
-R gives the rows in the order drawn; here the kept rows stay in the order they had. Stata's
+R gives the rows in the order drawn. Here the kept rows stay in the order they had. Stata's
 `sample` takes a percentage unless `count` is given, and changes the dataset in memory. In R
-and Stata the rows drawn depend on a seed set somewhere earlier, `set.seed` or `set seed`; here
+and Stata the rows drawn depend on a seed set somewhere earlier, `set.seed` or `set seed`. Here
 the note of every sample prints its seed, so the same rows can be drawn again.
 
 ## Related tasks
@@ -71,7 +71,7 @@ salmon2011, the Philox generator
 seed, draw, distinct, head
 
 ## Examples
-// Five rows; the note gives the count and the seed.
+// Five rows. The note gives the count and the seed.
 > let w = dataset(wages)
 > w.sample(n: 5, seed: 20261015).select([worker, year, wage])
 frame: 5 rows × 3 variables, panel worker × year

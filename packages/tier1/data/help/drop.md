@@ -16,7 +16,7 @@ variable keeps its metadata. A name the frame does not have is an error with a s
 A `Frame` with the same rows and the variables that were not named.
 
 ## Missing values
-A variable is removed whatever it holds; no row is dropped. To remove rows with missing values, use `drop_missing`.
+A variable is removed whatever it holds. No row is dropped. To remove rows with missing values, use `drop_missing`.
 
 ## A common mistake
 Misspelling a name. Nothing is removed, and the message offers the nearest name:
@@ -31,8 +31,8 @@ Write `dataset(firms).drop(size)`.
 | d.drop(hours) | d$hours <- NULL, or dplyr::select(d, -hours) | drop hours |
 | d.drop([id, hours]) | dplyr::select(d, -c(id, hours)) | drop id hours |
 
-Stata's `drop if` removes rows; here rows are chosen with `where`, and `drop` is for variables
-alone. R's `d$hours <- NULL` and Stata's `drop` change the data they are given; `drop` gives a
+Stata's `drop if` removes rows. Here rows are chosen with `where`, and `drop` is for variables
+alone. R's `d$hours <- NULL` and Stata's `drop` change the data they are given. `drop` gives a
 new frame.
 
 ## Related tasks

@@ -26,7 +26,7 @@ MISSING VALUES
     skipped, and a row that is `NA` stays `NA`.
 
 DETAILS
-    The sample standard deviation with divisor n − 1, as R's `scale` and `sd` use; standardising by the
+    The sample standard deviation with divisor n − 1, as R's `scale` and `sd` use. Standardising by the
     population deviation is `center(x) / sqrt(mean(center(x)^2))`, not offered.
 
 WARNINGS AND NOTES
@@ -42,7 +42,7 @@ COMING FROM R OR STATA
     d.add(z = standardize(wage))   d$z <- as.numeric(scale(d$wage))   egen z = std(wage)
 
     R's `scale` gives a matrix of one column, with the mean and the deviation as attributes, which
-    `as.numeric` takes away; both skip missing values, as here. Under `by:` the mean and the deviation are
+    `as.numeric` takes away. Both skip missing values, as here. Under `by:` the mean and the deviation are
     those of each group, as with `bysort year: egen z = std(wage)` in Stata.
 
 RELATED TASKS

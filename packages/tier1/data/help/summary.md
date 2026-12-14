@@ -4,27 +4,26 @@
 Table of N, missing, mean, SD, min and max
 
 ## In brief
-- `d.summary()`: every variable of numbers, one row each: N, missing, mean, sd, min and max.
+- `d.summary()`: every variable of numbers, one row each, with N, missing, mean, sd, min and max.
 - `d.summary([wage, hours])`: the variables named.
 - `d.summary([wage], stats: [n, mean, sd])`: the statistics chosen, in the order wanted.
 - `d.summary([wage], by: year)`: group by group.
 
 ## Description
 One row per variable with its count of non-missing values (`N`), its count of missing values, and
-its mean, sample standard deviation (n − 1), minimum and maximum, computed as `mean` and `sd`
-compute them: missing values are skipped and the rows skipped are counted in one warning under the
-table. Without `vars`, every Bool, Int or Float variable is summarised, in the frame's order; a
+its mean, sample standard deviation (n − 1), minimum and maximum, computed as `mean` and `sd` compute them. Missing values are skipped and the rows skipped are counted in one warning under the
+table. Without `vars`, every Bool, Int or Float variable is summarised, in the frame's order. A
 Bool variable counts `true` as 1. `stats:` chooses the statistics and their order from the six
-words `n`, `missing`, `mean`, `sd`, `min` and `max`; any other word is refused.
+words `n`, `missing`, `mean`, `sd`, `min` and `max`. Any other word is refused.
 
-Statistics print with three decimals, as section 10.2 of the Language Reference prints tables;
+Statistics print with three decimals, as section 10.2 of the Language Reference prints tables.
 `mean` and `sd` on their own print six significant digits. A variable whose values are all missing
-shows `NA` throughout, with a warning; one value alone has an `NA` standard deviation, and so has
+shows `NA` throughout, with a warning. One value alone has an `NA` standard deviation, and so has
 a variable holding `Inf`.
 
 ## Arguments
 - data: The frame.
-- vars: The variables to summarise, in a list, as in `[wage, hours]`; one may be written alone.
+- vars: The variables to summarise, in a list, as in `[wage, hours]`. One may be written alone.
   Omitted, every Bool, Int or Float variable.
 - stats: The statistics to show, as words in a list, in the order wanted: `stats: [mean, sd]`.
   Omitted, all six in the order N, missing, mean, sd, min, max.
@@ -36,8 +35,8 @@ A `Table`, with the `by:` variables as its first columns when groups are asked f
 Each statistic is taken over the values present. The table counts the missing values of each variable in a column of its own, and one warning under it counts the rows skipped. A variable whose values are all missing shows `NA` throughout.
 
 ## Details
-The mean is a compensated sum corrected once; the standard deviation is the corrected two-pass
-algorithm with the deviations scaled before squaring; see `mean` and `sd`. Minimum and maximum are
+The mean is a compensated sum corrected once. The standard deviation is the corrected two-pass
+algorithm with the deviations scaled before squaring. See `mean` and `sd`. Minimum and maximum are
 taken over the non-missing values, so `Inf` and `-Inf` appear as themselves.
 
 ## A common mistake
@@ -71,7 +70,7 @@ chan1983
 mean, sd, describe
 
 ## Examples
-// Three variables of the shipped wages. The warning counts the rows skipped, variable by variable.
+// Three variables of the built-in wages. The warning counts the rows skipped, variable by variable.
 > let wages = dataset(wages)
 > wages.summary([wage, hours, educ])
 summary: wages

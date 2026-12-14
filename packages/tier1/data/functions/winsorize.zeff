@@ -7,14 +7,14 @@
 /// unchanged. The quantiles are taken over the values present, with the reducers' warning for
 /// the rows with `NA` skipped (section 4.1 of the Language Reference), once for each quantile,
 /// and those rows stay `NA`. `at: 0` changes nothing, since the cut points are then the smallest
-/// and largest values; `at: 0.5` makes every value the median; a share outside 0 to 0.5 is
+/// and largest values. `at: 0.5` makes every value the median. A share outside 0 to 0.5 is
 /// refused (Z0401). Under `by:` the cut points are taken within each group. Like
 /// DescTools' `Winsorize(x, probs = c(at, 1 - at))` and Stata's `winsor2 x, cuts(1 99)`.
 ///
 /// x: The column to winsorise.
-/// at: The share cut at each end, between 0 and 0.5; 0.01 unless given, so that the lowest and the highest one per cent are capped.
+/// at: The share cut at each end, between 0 and 0.5, 0.01 unless given, so that the lowest and the highest one per cent are capped.
 /// returns: A `Column<Float>` of the same length, `NA` where `x` is.
-/// details: Closed form: the two quantiles come from `quantile` under definition 7 and each value is then `min(max(x, low), high)`, exactly R's `pmin(pmax(x, quantile(x, at)), quantile(x, 1 - at))`; nothing else is computed.
+/// details: Closed form: the two quantiles come from `quantile` under definition 7 and each value is then `min(max(x, low), high)`, exactly R's `pmin(pmax(x, quantile(x, at)), quantile(x, 1 - at))`. Nothing else is computed.
 /// reference: hyndman1996
 /// reference: note: Signorell, A., the `Winsorize` function of the DescTools package; Stata's `winsor2` command.
 /// missing values: The two cut points are taken over the values present, with a warning for the rows skipped, and a row that is `NA` stays `NA`.
@@ -22,7 +22,7 @@
 /// mistake call: dataset(wages).add(w = winsorize(wage, at: 5))
 /// mistake prints: error[Z0401]: `at:` of `winsorize` is a share between 0 and 0.5. Above 0.5 the cut points would cross
 /// coming from: d.add(w = winsorize(wage, at: 0.01)) | pmin(pmax(d$wage, quantile(d$wage, 0.01, na.rm = TRUE)), quantile(d$wage, 0.99, na.rm = TRUE)) | winsor2 wage, cuts(1 99)
-/// coming from: Stata's `winsor2`, a command from outside Stata's own, takes the two cut points as percentiles, 1 and 99, and makes a new variable `wage_w`; here `at:` is a share and the result is named in `add`.
+/// coming from: Stata's `winsor2`, a command from outside Stata's own, takes the two cut points as percentiles, 1 and 99, and makes a new variable `wage_w`. Here `at:` is a share and the result is named in `add`.
 /// related: To pull values into bounds that you give, use `clamp`.
 /// related: For the quantiles themselves, use `quantile`.
 /// related: To leave the extreme rows out instead, keep the others with `where`.

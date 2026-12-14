@@ -5,17 +5,17 @@ Join two frames on key variables
 
 ## In brief
 - `a.merge(b, on: id)`: every row of `a`, with the columns of `b` where the key matches.
-- `a.merge(b, on: [firm, year], join: inner)`: the matched rows alone; `join: full` keeps every row of both.
+- `a.merge(b, on: [firm, year], join: inner)`: the matched rows alone. `join: full` keeps every row of both.
 - `a.merge(b, on: firm, relation: many_to_one)`: the key structure stated, and checked before joining.
 - `a.merge(b, on: id, suffixes: ["_a", "_b"])`: for columns the two frames share beside the key.
-- `a.merge(b, on: id, join: semi)`: the rows of `a` that have a match in `b`, with no column of `b`; `join: anti` keeps the rows that have none.
+- `a.merge(b, on: id, join: semi)`: the rows of `a` that have a match in `b`, with no column of `b`. `join: anti` keeps the rows that have none.
 
 ## Description
 Joins `data` (the left frame) with `frame` (the right) on the key variables in `on:`, which must
 exist in both with the same type. Every merge prints how many rows matched and how many did not
 on each side, as Stata's `_merge` table does. `NA` keys never match and are reported as
 unmatched. The result keeps the left frame's row order, and within one left
-row the right frame's order; `join: full` adds the unmatched right rows at the end, in the
+row the right frame's order. `join: full` adds the unmatched right rows at the end, in the
 right frame's order.
 
 `relation:` states the key structure you expect and refuses the data when it differs:
@@ -24,21 +24,20 @@ always refused (Z0603), since it is nearly always a mistake. A non-key column pr
 frames is an error (Z0604) that lists the columns, unless `suffixes:` gives the two suffixes
 that tell them apart.
 
-`join: semi` and `join: anti` filter the left frame by the keys of the right one and take
-nothing from it: `semi` keeps the left rows that have a match, `anti` those that have none, each
+`join: semi` and `join: anti` filter the left frame by the keys of the right one and take nothing from it. `semi` keeps the left rows that have a match, `anti` those that have none, each
 row once however many right rows it meets. Since no row is repeated and no column is added, keys
 may repeat in both frames and a shared column needs no suffix.
 
 ## Arguments
 - data: The left frame.
 - frame: The right frame.
-- on: The key variables, present in both frames with the same type; when the names differ, `rename` one frame first.
-- join: Which rows to keep: `left` (all left rows), `inner` (matched rows only), `full` (all rows of both frames), `semi` (the left rows with a match, and no column of the right frame) or `anti` (the left rows without a match, likewise); `left` unless given.
+- on: The key variables, present in both frames with the same type. When the names differ, `rename` one frame first.
+- join: Which rows to keep: `left` (all left rows), `inner` (matched rows only) or `full` (all rows of both frames). `semi` keeps the left rows with a match, and no column of the right frame, and `anti` the left rows without one, likewise. `left` is used unless another is given.
 - relation: The expected key structure, `one_to_one`, `many_to_one` or `one_to_many`, checked before joining.
 - suffixes: A list of two texts, such as `["_l", "_r"]`, added to the non-key columns that both frames share. Refused with `join: semi` or `anti`, which add no column (Z0410).
 
 ## Value
-A frame with the left frame's columns, then the right frame's non-key columns; labels, value
+A frame with the left frame's columns, then the right frame's non-key columns. Labels, value
 labels and categories are kept on both sides, and a panel declaration on other keys is kept
 unless the merge repeated or added rows, or gave one of its two variables a suffix. Under
 `join: semi` or `anti` the result has the left frame's columns alone, with its labels and its
@@ -49,11 +48,11 @@ A key that is `NA` matches nothing, on either side: its row is counted as unmatc
 
 ## Details
 Exact: the right rows are indexed by their key values, compared by value (a category by its
-label) with `NA` matching nothing, and the pairs are listed in the order stated above; nothing is
+label) with `NA` matching nothing, and the pairs are listed in the order stated above. Nothing is
 computed. `relation:` is checked on the whole of each frame before joining: `many_to_one` needs
 distinct keys on the right, `one_to_many` on the left, `one_to_one` on both. Without `relation:`
 the merge is refused only when a key repeats on both sides, and not at all under `join: semi`
-or `anti`, which repeat no row; a `relation:` stated with them is still checked.
+or `anti`, which repeat no row. A `relation:` stated with them is still checked.
 
 ## A common mistake
 Joining on one variable when the frames share another. A column that both have and that is not a key cannot be one column of the result:
@@ -73,11 +72,11 @@ Make it a key when it means the same in both, `on: [firm, industry]`, or keep bo
 | a.merge(b, on: id, join: anti) | a[!(a$id %in% b$id), ], or dplyr::anti_join(a, b, by = "id", na_matches = "never") | merge m:1 id using b, keep(master) keepusing(id) nogenerate |
 
 R's `merge` keeps the matched rows alone unless `all.x` or `all` is given, and sorts the result
-by the key; here, as in dplyr's `left_join`, every left row is kept in its order unless `join:` says
-otherwise. dplyr matches a key that is `NA` with another that is `NA`; here `NA` matches nothing.
-Stata's `merge` asks for the relation (`1:1`, `m:1`, `1:m`) and adds the variable `_merge`;
-here the relation is checked when given, and the note counts the matched and unmatched rows.
-Stata's `merge m:m` pairs rows by their position within a key; here a many-to-many merge is
+by the key. Here, as in dplyr's `left_join`, every left row is kept in its order unless `join:` says
+otherwise. dplyr matches a key that is `NA` with another that is `NA`. Here `NA` matches nothing.
+Stata's `merge` asks for the relation (`1:1`, `m:1`, `1:m`) and adds the variable `_merge`.
+Here the relation is checked when given, and the note counts the matched and unmatched rows.
+Stata's `merge m:m` pairs rows by their position within a key. Here a many-to-many merge is
 refused. Stata has no join that only filters: `keep()` chooses the rows and `keepusing()` holds
 back the other file's variables, and the using file's keys must then be distinct.
 
@@ -92,7 +91,7 @@ back the other file's variables, and the using file's keys must then be distinct
 append, to_long, to_wide, aggregate, rename, duplicates, where, is_in
 
 ## Examples
-// Each row of the shipped wages with the size and the founding date of its firm: many rows of wages to one firm.
+// Each row of the built-in wages with the size and the founding date of its firm: many rows of wages to one firm.
 > let firms = dataset(firms)
 > let wages = dataset(wages).merge(firms, on: [firm, industry], relation: many_to_one)
 > wages.select([worker, year, firm, size, founded]).head(3)
@@ -104,7 +103,7 @@ frame: 3 rows × 5 variables, panel worker × year
   2        1   2016     99      3   1993-12-14
   3        1   2017     99      3   1993-12-14
 
-// `join: full` keeps the rows of both frames; a row with no match has `NA` on the other side.
+// `join: full` keeps the rows of both frames. A row with no match has `NA` on the other side.
 > let sales = frame(firm = [2, 1, 3, 1], revenue = [12.5, 8, 7, 9])
 > let names = frame(firm = [1, 2, 4], name = ["Acme", "Bolt", "Dyne"])
 > sales.merge(names, on: firm, join: full)
@@ -144,7 +143,7 @@ frame: 3 rows × 5 variables
   3       17       49.23         43.7       20.96         33.4
 note: merge: 973 rows matched, 545 left rows unmatched, 129 right rows unmatched (line 10)
 
-// `join: anti` keeps the left rows without a match and adds no column: the shipped firms that have no worker in the wages.
+// `join: anti` keeps the left rows without a match and adds no column: the built-in firms that have no worker in the wages.
 > firms.merge(dataset(wages), on: firm, join: anti)
 frame: 3 rows × 4 variables
 

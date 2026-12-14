@@ -5,15 +5,15 @@ Previous values in the panel's time order
 
 ## Description
 Inside `add` or `update` of a declared panel, the value of `x` one period earlier for the same
-unit, or `n:` periods earlier; `NA` where that period is missing, so a gap in time gives `NA` as
+unit, or `n:` periods earlier. `NA` where that period is missing, so a gap in time gives `NA` as
 Stata's `L.` does and unlike dplyr's `lag`, which takes the previous row. A period is a step of
-one for an Int time and one calendar day for a `Date`; the frame's row order plays no part. The
+one for an Int time and one calendar day for a `Date`. The frame's row order plays no part. The
 result keeps the type and metadata of `x`. Under `by:` the panel is read within each group. A
 frame with no declaration, or a call outside `add` or `update`, is refused (Z0602).
 
 ## Arguments
 - x: A variable of the frame, of any type.
-- n: The periods to look back, a whole number of at least 1; 1 unless given.
+- n: The periods to look back, a whole number of at least 1, 1 unless given.
 
 ## Value
 A column of the type of `x`, one value per row.
@@ -32,7 +32,7 @@ Calling it on a frame that is not a declared panel. Without a unit and a time th
 error[Z0602]: `lag` needs a panel, but firms has no declaration
   = help: declare the panel first: `data.panel(unit: firm, time: year)` (section 6 of the Language Reference)
 
-Declare the panel first, `d.panel(unit: firm, time: year)`; the shipped firms have one row each and no time, so they have no lag.
+Declare the panel first, `d.panel(unit: firm, time: year)`. The built-in firms have one row each and no time, so they have no lag.
 
 ## Coming from R or Stata
 | d.add(prev = lag(wage)) | dplyr::mutate(dplyr::group_by(dplyr::arrange(d, worker, year), worker), prev = dplyr::lag(wage)) | generate prev = L.wage |
@@ -52,7 +52,7 @@ first and a missing year gives the value of two years before. Here, as with Stat
 lead, diff, fill_missing, panel
 
 ## Examples
-// Last year's wage of the same worker; the first year of each worker has none.
+// Last year's wage of the same worker. The first year of each worker has none.
 > let w = dataset(wages).where(worker <= 2).select([worker, year, wage])
 > w.add(prev = lag(wage))
 frame: 11 rows × 4 variables, panel worker × year

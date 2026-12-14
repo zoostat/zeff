@@ -13,9 +13,8 @@ Read a data file into a frame
 ## Description
 Reads a file in the project (`import("data/wages.csv")`) or in a declared data root
 (`import("lfs:wages.parquet")`) and chooses the reader from the extension. This release reads
-delimited text: CSV, TSV and text files, following RFC 4180, with the delimiter detected from the
-first line when it is `;` or a tab, and with every option of a delimited file: another quote
-character or none (`quote:`), a decimal comma (`decimal: ","`, which makes `;` the usual
+delimited text, CSV, TSV and text files, following RFC 4180. The delimiter is detected from the
+first line when it is `;` or a tab, and every option of a delimited file is offered. They are another quote character or none (`quote:`), a decimal comma (`decimal: ","`, which makes `;` the usual
 delimiter), grouped digits (`thousands: "."`), and a file that is not UTF-8 (`encoding:
 "windows-1252"`, any name of the WHATWG list). The other formats of section 6.1 arrive with release
 0.11.0, and their options (`format:`, `sheet:` and the rest) with them. The note of every import
@@ -23,17 +22,15 @@ names what was read by its delimiter: CSV for commas, TSV for tabs, and text del
 another character, with the character.
 
 The type of each column is guessed from its first 1,000 rows: Bool, Int, Float, Date (ISO 8601),
-DateTime or Str. A later value that does not fit stops the run naming the row, the column and the
-value (Z0606): the row of the data, as the frame would number it, with the line of the file
-beside it, `data row 1,001 (line 1,002)`, since the two come apart where a value spans lines; nothing is ever coerced to `NA` silently. One later value is taken in: a decimal
+DateTime or Str. A later value that does not fit stops the run naming the row, the column and the value (Z0606). The row is that of the data, as the frame would number it, with the line of the file beside it, `data row 1,001 (line 1,002)`, since the two come apart where a value spans lines. Nothing is ever coerced to `NA` silently. One later value is taken in: a decimal
 in a column guessed as whole numbers. The column is then read as Float, which keeps every whole
-number as it was, and a note names the first row that holds a decimal; `types: {col: Int}` keeps
+number as it was, and a note names the first row that holds a decimal. `types: {col: Int}` keeps
 the column to whole numbers, and there the decimal stops the run. Empty cells, `NA` and `.` are missing, and
-`na_values:` adds codes; `Inf` and `-Inf` are infinity; `NaN` becomes `NA` with a note. Dates are read
-only in the ISO form, or with the format `types:` gives; a column that looks like dates in another
+`na_values:` adds codes. `Inf` and `-Inf` are infinity. `NaN` becomes `NA` with a note. Dates are read
+only in the ISO form, or with the format `types:` gives. A column that looks like dates in another
 form is read as text, with a note that proposes the `types:` entry. Variable names are kept as the
 file has them unless `names: snake` turns them into valid snake_case names. Every import prints one
-note saying what was read and what the format carries; further notes report what the reader
+note saying what was read and what the format carries. Further notes report what the reader
 changed or could not keep.
 
 ## Arguments
@@ -50,10 +47,10 @@ changed or could not keep.
   date format, `types: {sold: Date("%d/%m/%Y")}`. A column may be named as the file writes it or
   by the name `names: snake` gives it.
 - names: Keep the names of the file, or turn each into a snake_case name and print the changes.
-- quote: The quote character, one character; `"` by default. A quoted value may hold the
+- quote: The quote character, one character, `"` by default. A quoted value may hold the
   delimiter and line breaks, and the quote itself written twice. `quote: ""` reads every character
   literally, for a file that never quotes.
-- decimal: The decimal mark, one character; `.` by default. With `decimal: ","` the delimiter is
+- decimal: The decimal mark, one character, `.` by default. With `decimal: ","` the delimiter is
   `;` unless the first line shows a tab or `delim:` says otherwise, and `1,5` reads as a number
   while `1.5` is text.
 - thousands: The character between groups of three digits, which a number may carry: `"."` in a
@@ -68,7 +65,7 @@ changed or could not keep.
 A `Frame` with one column per variable of the file.
 
 ## Missing values
-An empty cell, `NA` and `.` are read as missing in a column of any type. `na_values:` adds the codes a file uses for a missing value, such as `-99`, and a note counts the values each code turned into `NA`. `NaN` in a column of numbers becomes `NA` with a note. Nothing else becomes `NA`: a value that does not fit the type of its column stops the import and names the row (Z0606); a line break inside the value is written `\n`, as `na_values:` takes it.
+An empty cell, `NA` and `.` are read as missing in a column of any type. `na_values:` adds the codes a file uses for a missing value, such as `-99`, and a note counts the values each code turned into `NA`. `NaN` in a column of numbers becomes `NA` with a note. Nothing else becomes `NA`: a value that does not fit the type of its column stops the import and names the row (Z0606). A line break inside the value is written `\n`, as `na_values:` takes it.
 
 ## A common mistake
 Misspelling the name of the file. Nothing is read in its place, and the message offers the nearest name:
@@ -77,7 +74,7 @@ Misspelling the name of the file. Nothing is read in its place, and the message 
 error[Z0715]: no file `zeff:wage.csv` ships with Zeff
   = help: did you mean `zeff:wages.csv`?
 
-Write the name as it is: `import("zeff:wages.csv")`. A file of the project is written from the project folder, as in `data/wages.csv`; a place on the computer outside the project is refused (Z0701), so that a project runs the same on any machine.
+Write the name as it is: `import("zeff:wages.csv")`. A file of the project is written from the project folder, as in `data/wages.csv`. A place on the computer outside the project is refused (Z0701), so that a project runs the same on any machine.
 
 ## Coming from R or Stata
 | import("data/wages.csv") | read.csv("data/wages.csv") | import delimited "data/wages.csv", clear |
@@ -86,12 +83,12 @@ Write the name as it is: `import("zeff:wages.csv")`. A file of the project is wr
 | import("f.csv", na_values: [-99]) | read.csv("f.csv", na.strings = c("", "NA", "-99")) | import delimited "f.csv", clear, then mvdecode _all, mv(-99) |
 
 R's `read.csv` reads a column of numbers that holds one stray word as text, the whole column,
-and says nothing; Stata's `import delimited` makes it a string variable. Here the type guessed
+and says nothing. Stata's `import delimited` makes it a string variable. Here the type guessed
 from the first 1,000 rows is kept to, and a later value that does not fit stops the import and
 names the row, so a stray code is found on the day the file is read. In R, `read.csv` starts from the
-working directory, which `setwd` moves; here a path always starts at the project folder, so a
+working directory, which `setwd` moves. Here a path always starts at the project folder, so a
 script reads the same file from wherever it is run. Stata replaces the dataset in memory, which
-is why it asks for `clear`; here the frame is a value, bound to a name with `let`.
+is why it asks for `clear`. Here the frame is a value, bound to a name with `let`.
 
 ## Related tasks
 - To write a frame to a file, use `save`.
@@ -104,7 +101,7 @@ is why it asks for `clear`; here the frame is a value, bound to a name with `let
 frame, describe, n_rows, variables
 
 ## Examples
-// A file that ships with Zeff is read like any other; the note says what was read. The file carries the group as a code, where `dataset(sleep)` carries its label.
+// A file that ships with Zeff is read like any other. The note says what was read. The file carries the group as a code, where `dataset(sleep)` carries its label.
 > let sleep = import("zeff:sleep.csv")
 > sleep.head(3)
 note: zeff:sleep.csv read as CSV: 20 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
@@ -165,7 +162,7 @@ frame: 2 rows × 1 variable
   2   -1.6,1,2
 note: zeff:sleep.csv read as text delimited by `;`: 20 rows × 1 variable, types guessed. Delimited text carries no labels, value labels or categories (line 7)
 
-// `names: snake` turns each name into a snake_case one and reports the changes; these names are that already, so nothing is reported. `quote: ""` reads a file that never quotes, every character as it stands.
+// `names: snake` turns each name into a snake_case one and reports the changes. These names are that already, so nothing is reported. `quote: ""` reads a file that never quotes, every character as it stands.
 > import("zeff:firms.csv", names: snake, quote: "").head(2)
 frame: 2 rows × 4 variables
 
@@ -174,7 +171,7 @@ frame: 2 rows × 4 variables
   2      2   Agriculture      5   1957-07-02
 note: zeff:firms.csv read as CSV: 400 rows × 4 variables, types guessed. CSV carries no labels, value labels or categories (line 8)
 
-// The options for a file from a German spreadsheet: a decimal comma, which makes `;` the delimiter, a point between groups of digits, and Windows-1252. The shipped file is not written so, and the result says it at once.
+// The options for a file from a German spreadsheet: a decimal comma, which makes `;` the delimiter, a point between groups of digits, and Windows-1252. The built-in file is not written so, and the result says it at once.
 > import("zeff:sleep.csv", decimal: ",", thousands: ".", encoding: "windows-1252").head(2)
 frame: 2 rows × 1 variable
 

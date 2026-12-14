@@ -1,37 +1,36 @@
 # rank
 
 ## Summary
-Rank of each value, smallest first; NA stays NA
+Rank of each value, smallest first. NA stays NA
 
 ## In brief
-- `d.add(r = rank(wage))`: 1 for the smallest; equal values share the mean of their positions.
-- `rank(wage, ties: min)`: equal values share the first of their positions; `max` the last; `first` numbers them in row order.
+- `d.add(r = rank(wage))`: 1 for the smallest. Equal values share the mean of their positions.
+- `rank(wage, ties: min)`: equal values share the first of their positions, `max` the last, and `first` numbers them in row order.
 - `d.add(r = rank(wage), by: year)`: the ranks start again in each group.
 - `rank(-wage)`: 1 for the largest.
 
 ## Description
 The position of each value when the column is sorted, 1 for the smallest. Equal values are
 ties, and `ties:` says what they receive: `average` (the default) gives each the mean of the
-positions they span, as R's `rank` and Stata's `egen rank` do; `min` gives each the first of
+positions they span, as R's `rank` and Stata's `egen rank` do. `min` gives each the first of
 those positions, `max` the last, and `first` numbers them in row order so that every rank is
-distinct. An `NA` has no rank and stays `NA`, as R's `na.last = "keep"`; the values present
+distinct. An `NA` has no rank and stays `NA`, as R's `na.last = "keep"`. The values present
 are ranked among themselves. Under `by:` the ranks restart in each group.
 
 ## Arguments
 - x: A variable of numbers, dates, text, Bools or an ordered category.
-- ties: `average`, `min`, `max` or `first`; `average` unless given.
+- ties: `average`, `min`, `max` or `first`, `average` unless given.
 
 ## Value
 A column of Floats under `ties: average`, since a tied rank may end in a half, and of Ints under
 the other three.
 
 ## Missing values
-`NA` has no rank and stays `NA`; the values present are ranked among themselves.
+`NA` has no rank and stays `NA`. The values present are ranked among themselves.
 
 ## Details
 Closed form: the rows are sorted once in the order of section 3.7 of the Language Reference
-(numbers numerically, text by code point, dates chronologically, an ordered category by its
-levels), stably, and each run of equal values is given its ranks. A category whose levels are
+(numbers numerically, text by code point, dates chronologically, an ordered category by its levels), stably. Each run of equal values is then given its ranks. A category whose levels are
 not ordered has no order to rank by and is refused (Z0221).
 
 ## A common mistake
@@ -49,7 +48,7 @@ Give the levels an order with `category(x, levels: [...], ordered: true)`, or ra
 | d.add(r = rank(-wage)) | rank(-d$wage, na.last = "keep") | egen r = rank(-wage) |
 | d.add(r = rank(wage), by: year) | ave(d$wage, d$year, FUN = function(x) rank(x, na.last = "keep")) | bysort year: egen r = rank(wage) |
 
-R's `rank` puts `NA` last and gives it a rank unless `na.last = "keep"`; here, as in Stata,
+R's `rank` puts `NA` last and gives it a rank unless `na.last = "keep"`. Here, as in Stata,
 a missing value has no rank.
 
 ## Related tasks
@@ -65,7 +64,7 @@ r_core2026, `rank`
 sort, bin, quantile
 
 ## Examples
-// The rank of each wage of one year, 1 for the smallest; shown from the top.
+// The rank of each wage of one year, 1 for the smallest. Shown from the top.
 > let w = dataset(wages).where(year == 2019).select([worker, year, wage, educ])
 > w
 >     .add(r = rank(wage))

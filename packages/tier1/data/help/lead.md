@@ -5,14 +5,14 @@ Next values
 
 ## Description
 Inside `add` or `update` of a declared panel, the value of `x` one period later for the same
-unit, or `n:` periods later; `NA` where that period is missing, so a gap in time gives `NA` as
+unit, or `n:` periods later. `NA` where that period is missing, so a gap in time gives `NA` as
 Stata's `F.` does. A period is a step of one for an Int time and one calendar day for a `Date`.
-The result keeps the type and metadata of `x`; under `by:` the panel is read within each group.
+The result keeps the type and metadata of `x`. Under `by:` the panel is read within each group.
 A frame with no declaration, or a call outside `add` or `update`, is refused (Z0602).
 
 ## Arguments
 - x: A variable of the frame, of any type.
-- n: The periods to look ahead, a whole number of at least 1; 1 unless given.
+- n: The periods to look ahead, a whole number of at least 1, 1 unless given.
 
 ## Value
 A column of the type of `x`, one value per row.
@@ -31,13 +31,13 @@ Calling it on a frame that is not a declared panel. Without a unit and a time th
 error[Z0602]: `lead` needs a panel, but firms has no declaration
   = help: declare the panel first: `data.panel(unit: firm, time: year)` (section 6 of the Language Reference)
 
-Declare the panel first, `d.panel(unit: firm, time: year)`; the shipped firms have one row each and no time, so they have no lead.
+Declare the panel first, `d.panel(unit: firm, time: year)`. The built-in firms have one row each and no time, so they have no lead.
 
 ## Coming from R or Stata
 | d.add(next = lead(wage)) | dplyr::mutate(dplyr::group_by(dplyr::arrange(d, worker, year), worker), next = dplyr::lead(wage)) | generate next = F.wage |
 | d.add(two = lead(wage, n: 2)) | dplyr::lead(wage, 2), in the same `mutate` | generate two = F2.wage |
 
-dplyr's `lead` takes the next row whatever its time; here, as with Stata's `F.` after `xtset`,
+dplyr's `lead` takes the next row whatever its time. Here, as with Stata's `F.` after `xtset`,
 the lead is the value one period later, and `NA` where that period is absent.
 
 ## Related tasks
@@ -49,7 +49,7 @@ the lead is the value one period later, and `NA` where that period is absent.
 lag, diff, panel
 
 ## Examples
-// Next year's wage of the same worker; the last year of each worker has none.
+// Next year's wage of the same worker. The last year of each worker has none.
 > let w = dataset(wages).where(worker <= 2).select([worker, year, wage])
 > w.add(next = lead(wage))
 frame: 11 rows × 4 variables, panel worker × year

@@ -4,15 +4,15 @@
 Last n rows
 
 ## Description
-The last `n` rows of a frame, 10 by default, as a new frame with the same variables; every row when
+The last `n` rows of a frame, 10 by default, as a new frame with the same variables. Every row when
 the frame has fewer. Nothing is copied: the new frame shares its parent's columns.
 
 ## Arguments
 - data: The frame.
-- n: How many rows, an Int of 0 or more; 10 by default.
+- n: How many rows, an Int of 0 or more, 10 by default.
 
 ## Value
-A `Frame` with the same variables and at most `n` rows; the metadata of every variable and of the
+A `Frame` with the same variables and at most `n` rows. The metadata of every variable and of the
 frame is kept.
 
 ## Missing values
@@ -31,7 +31,7 @@ Count the rows instead: `d.tail(n: d.n_rows() - 1)` is all but the first.
 | d.tail() | tail(d, 10) | list in -10/l |
 | d.tail(n: 5) | tail(d, 5) | list in -5/l |
 
-R's `tail` shows 6 rows unless told; here 10. In Stata's `list in -5/l` the `l` stands for the
+R's `tail` shows 6 rows unless told. Here 10. In Stata's `list in -5/l` the `l` stands for the
 last row.
 
 ## Related tasks
@@ -43,7 +43,7 @@ last row.
 head, describe, where
 
 ## Examples
-// The last three rows; the rows of the frame given back are numbered from 1.
+// The last three rows. The rows of the frame given back are numbered from 1.
 > dataset(firms).tail(3)
 frame: 3 rows × 4 variables
 

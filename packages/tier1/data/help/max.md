@@ -10,15 +10,14 @@ Largest non-missing value
 
 ## Description
 The max of the non-missing values of a variable, with the variable's type: an Int for an Int
-variable, a Float otherwise. Missing values are skipped with a warning giving their count; nothing
-left gives `NA`; an infinite value is a value. With `by:` the result is a table with one row per
-group; with `weights:` the rows with a zero weight are left out, as section 4.1 of the Language
+variable, a Float otherwise. Missing values are skipped with a warning giving their count. Nothing
+left gives `NA`. An infinite value is a value. With `by:` the result is a table with one row per
+group. With `weights:` the rows with a zero weight are left out, as section 4.1 of the Language
 Reference says, and the weights change nothing else. The max of two or more values row by row is
 the `core` function of the same name.
 
-A variable of dates, or of dates and times, gives its latest value, a `Date` or a `DateTime`:
-the last day of a file, or of each group with `by:`, and inside `aggregate` the latest of
-each group as a variable of that type; `min` gives the first day. The values are compared exactly, as days or
+A variable of dates, or of dates and times, gives its latest value, a `Date` or a `DateTime`. That is the last day of a file, or of each group with `by:`, and inside `aggregate` the latest of
+each group as a variable of that type. `min` gives the first day. The values are compared exactly, as days or
 as microseconds.
 
 ## Arguments
@@ -27,7 +26,7 @@ as microseconds.
 
 ## Value
 An `Int` for an Int variable, a `Date` or a `DateTime` for a variable of dates or times, a
-`Float` otherwise; a `Table` with `by:`.
+`Float` otherwise. A `Table` with `by:`.
 
 ## Missing values
 Missing values are skipped, and a warning counts the rows skipped. A variable with no value left gives `NA`, with a warning.
@@ -48,7 +47,7 @@ Write `dataset(wages).max(wage)`.
 | d.max(wage) | max(d$wage, na.rm = TRUE) | summarize wage, then display r(max) |
 | d.max(wage, by: year) | tapply(d$wage, d$year, max, na.rm = TRUE) | tabstat wage, by(year) statistics(max) |
 
-R's `max` gives `NA` when a value is missing unless `na.rm = TRUE`; Stata skips missing values and says nothing; here they are skipped and the warning counts them. R's `max` of no values is `-Inf` with a warning; here it is `NA`. Stata takes a missing value as larger than any number in a comparison, but `summarize` leaves it out, as here.
+R's `max` gives `NA` when a value is missing unless `na.rm = TRUE`. Stata skips missing values and says nothing. Here they are skipped and the warning counts them. R's `max` of no values is `-Inf` with a warning. Here it is `NA`. Stata takes a missing value as larger than any number in a comparison, but `summarize` leaves it out, as here.
 
 ## Related tasks
 - For the smallest value, use `min`.

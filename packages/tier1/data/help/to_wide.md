@@ -9,11 +9,10 @@ Turn rows into repeated columns
 
 ## Description
 The inverse of `to_long`: one row per value of the `id:` variables, in order of first
-appearance, and one new column per value of `names_from:`, named `<values_from>_<value>`
-(`sales_2010`), in the order the values sort, holding the value of `values_from:` for that id
-and name; a combination that no row holds is `NA`, and two rows with one id and one name are
+appearance, and one new column per value of `names_from:`, named `<values_from>_<value>` (`sales_2010`), in the order the values sort. Each holds the value of `values_from:` for that id
+and name. A combination that no row holds is `NA`, and two rows with one id and one name are
 refused (Z0611), since one cell cannot hold both. A column that is neither an id, the names nor
-the values is left out, and the note says so; name it in `id:` to keep it. A new column whose
+the values is left out, and the note says so. Name it in `id:` to keep it. A new column whose
 name is not a valid name, `sales_North East`, is written in backticks in a script. The panel
 declaration is dropped, with a note.
 
@@ -30,7 +29,7 @@ A frame with the `id:` variables, then one column per value of `names_from:`.
 A combination of an id and a name that no row holds is `NA` in the new column. A value that is `NA` stays `NA`. An id that is `NA` is an id like any other, and a name that is `NA` gives a column of its own, the last.
 
 ## Details
-Exact: values are moved; the ids are grouped by identity (section 3.7 of the Language
+Exact: values are moved. The ids are grouped by identity (section 3.7 of the Language
 Reference), so `NA` is an id like any other, and the names sort as `sort` sorts them, `NA` last.
 
 ## A common mistake
@@ -45,9 +44,9 @@ Give the id that has one row for each name, `id: worker`, or summarise first: `a
 ## Coming from R or Stata
 | d.to_wide(values_from: sales, id: firm, names_from: year) | tidyr::pivot_wider(d, id_cols = firm, names_from = year, values_from = sales, names_prefix = "sales_") | reshape wide sales, i(firm) j(year) |
 
-Stata names the new variables `sales2010`; here, and in tidyr with the prefix, they are
+Stata names the new variables `sales2010`. Here, and in tidyr with the prefix, they are
 `sales_2010`. Where two rows share an id and a name, tidyr's `pivot_wider` puts both values into
-one cell as a list and warns; here that is refused, and the message names the first such pair.
+one cell as a list and warns. Here that is refused, and the message names the first such pair.
 
 ## Related tasks
 - For the other direction, columns into rows, use `to_long`.
@@ -58,7 +57,7 @@ one cell as a list and warns; here that is refused, and the message names the fi
 to_long, merge, aggregate
 
 ## Examples
-// One row for each worker, one column for each year; a year a worker has no row for is `NA`.
+// One row for each worker, one column for each year. A year a worker has no row for is `NA`.
 > let w = dataset(wages)
 >     .where((worker == 1 || worker == 15 || worker == 17) && year >= 2019)
 >     .select([worker, year, wage, educ])
@@ -72,7 +71,7 @@ frame: 3 rows × 4 variables
 note: to_wide: 3 columns of `wage` by `year`, 3 rows of `worker`. `educ` left out: name it in `id:` to keep it (line 4)
 note: the panel declaration `worker × year` dropped: `to_wide` reshaped the rows (line 4)
 
-// A variable that is neither an id, the names nor the values is left out, and the note says so; named in `id:` it is kept.
+// A variable that is neither an id, the names nor the values is left out, and the note says so. Named in `id:` it is kept.
 > w.to_wide(values_from: wage, id: [worker, educ], names_from: year)
 frame: 3 rows × 5 variables
 

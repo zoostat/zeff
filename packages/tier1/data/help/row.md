@@ -11,7 +11,7 @@ Mean, sum or count of missing values across variables in each row
 
 ## Description
 A mean or a sum of several variables within each row, such as a scale score from its items.
-For each row the values present among the variables named are averaged or added; `stat:` says
+For each row the values present among the variables named are averaged or added. `stat:` says
 which, and has no default. A row with fewer than `min_valid:` values present is `NA`.
 
 `stat: n_missing` counts instead: the number of the variables named whose value is missing in
@@ -21,26 +21,26 @@ and the count itself can be tabulated or used as a rule of its own.
 
 It stands inside `add`, `update` or `where`, where the frame's variables are in scope, and takes
 them as a list, `[q1, q2, q3]`, or a range by position, `[eng1..eng6]`. For a mean or a sum the
-variables must be Ints or Floats; a Bool is refused with the conversion that turns it into 0 and
+variables must be Ints or Floats. A Bool is refused with the conversion that turns it into 0 and
 1. A count of missing values takes variables of any type, text, dates and categories among
 them.
 
 ## Arguments
 - vars: The variables to combine: a list of names, or a range by position.
-- stat: `mean`, `sum` or `n_missing`; always given.
-- min_valid: The number of values a row needs for a mean or a sum; 1 unless given. A count of
+- stat: `mean`, `sum` or `n_missing`, always given.
+- min_valid: The number of values a row needs for a mean or a sum, 1 unless given. A count of
   missing values needs none, and `min_valid:` written with `stat: n_missing` changes nothing,
   which a note says (W0401).
 
 ## Value
-A column of Floats, one value per row, for `mean` and `sum`; a column of Ints for `n_missing`,
+A column of Floats, one value per row, for `mean` and `sum`. A column of Ints for `n_missing`,
 with a number in every row.
 
 ## Missing values
 An `NA` among a row's values is left out: the mean is over the values present and the sum adds
 them, as R's `rowMeans` and `rowSums` with `na.rm = TRUE`. A row with fewer than `min_valid:`
 values present is `NA`, so with the default a row with no value at all is `NA`, not 0. Nothing
-is printed about the rows; `n_missing` counts the `NA` in the result. Under
+is printed about the rows. `n_missing` counts the `NA` in the result. Under
 `stat: n_missing` the missing values are what is counted: the result is never `NA`, and a row
 with every variable missing has the number of variables. An empty text is a value, not a
 missing one.
@@ -49,11 +49,11 @@ missing one.
 ### The rule for a scale with missing items
 `min_valid:` is the rule psychometrics applies to a scale score: so many of the items
 answered, or no score. R's and Stata's functions leave that rule to the user. It applies to
-the sum as well, though a sum over fewer items is not comparable with one over all of them; a
+the sum as well, though a sum over fewer items is not comparable with one over all of them. A
 mean is the usual score when items may be missing.
 
 ### A sum of nothing
-Stata's `egen rowtotal()` gives 0 for a row with no value; here it is `NA`, since no value was
+Stata's `egen rowtotal()` gives 0 for a row with no value. Here it is `NA`, since no value was
 added. `fill_missing(row(vars, stat: sum), 0)` gives Stata's answer.
 
 ### Counting missing values
@@ -86,7 +86,7 @@ Write `row([q1, q2], stat: mean)`.
 R's `rowSums(na.rm = TRUE)` and Stata's `rowtotal()` without `missing` give 0 for a row with no
 value.
 Stata's `egen rownonmiss()`, the number of values present, is the number of variables less
-`row(vars, stat: n_missing)`; Stata counts an empty text as missing, and here, as in R, it is
+`row(vars, stat: n_missing)`. Stata counts an empty text as missing, and here, as in R, it is
 a value.
 `row_mean(vars)` and `row_sum(vars)` of releases 0.5.0 to 0.7.0 are `row(vars, stat: mean)`
 and `row(vars, stat: sum)`.
@@ -126,7 +126,7 @@ frame: 3 rows × 4 variables
   2    4   NA    4       4
   3   NA   NA    2      NA
 
-// The total across the variables; a row with no value is `NA`, not 0.
+// The total across the variables. A row with no value is `NA`, not 0.
 > let e = frame(q1 = [5, 4, NA], q2 = [3, NA, NA], q3 = [4, 4, NA])
 > e.add(total = row([q1, q2, q3], stat: sum))
 frame: 3 rows × 4 variables

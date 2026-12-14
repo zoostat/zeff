@@ -6,8 +6,8 @@ Stack another frame's rows below
 ## Description
 The rows of `frame` placed below the rows of `data`, the columns matched by name: a column that
 one frame lacks is filled with `NA` on the other's rows, and the note names it. A column of Int
-in one frame and Float in the other becomes Float; a category's levels are the union of the two,
-in the order first seen; any other difference of type is an error (Z0609), since the rows of one
+in one frame and Float in the other becomes Float. A category's levels are the union of the two,
+in the order first seen. Any other difference of type is an error (Z0609), since the rows of one
 column have one type. The left frame's rows come first, in their order, then the right's. Labels
 and value labels are kept where the left frame has the column, and taken from the right for a
 column only it has. A panel declaration survives when both frames carry the same one.
@@ -27,7 +27,7 @@ every row of both.
 A column that one frame lacks is `NA` on the rows of that frame, and the note names it. Values that are missing stay missing.
 
 ## Details
-Exact: values are moved, not computed; an Int beside a Float is the same number as a Float.
+Exact: values are moved, not computed. An Int beside a Float is the same number as a Float.
 
 ## A common mistake
 Stacking frames in which one column has two types, as when an identifier was read as a number in one file and as text in the other:
@@ -41,7 +41,7 @@ Convert one side first with `to`, so that the column has one type in both.
 ## Coming from R or Stata
 | a.append(b) | rbind(a, b), or dplyr::bind_rows(a, b) | append using b |
 
-R's `rbind` refuses two data frames whose columns differ; dplyr's `bind_rows` fills the missing column
+R's `rbind` refuses two data frames whose columns differ, and dplyr's `bind_rows` fills the missing column
 with `NA`, as here. Stata's `append using` reads the second dataset from a file and fills in
 the same way.
 
@@ -54,7 +54,7 @@ the same way.
 merge, to_long, to_wide, frame
 
 ## Examples
-// Two years of the shipped wages, one under the other.
+// Two years of the built-in wages, one under the other.
 > let wages = dataset(wages)
 > let y2019 = wages.where(year == 2019)
 > let y2020 = wages.where(year == 2020)

@@ -11,13 +11,13 @@ Mean of a variable
 
 ## Description
 The arithmetic mean of the non-missing values of `var`. Missing values are skipped with a warning
-that gives their count; a column with no value left, or none at all, gives `NA` with a warning. On a Bool
+that gives their count, or a column with no value left, or none at all, gives `NA` with a warning. On a Bool
 column the mean is the share of `true` values, the commonest summary of a treatment indicator. An
-infinite value gives `Inf` or `-Inf`; `Inf` and `-Inf` together give `NA` with a warning.
+infinite value gives `Inf` or `-Inf`. `Inf` and `-Inf` together give `NA` with a warning.
 
 Unlike R's `mean`, which needs `na.rm = TRUE`, missing values never make the result `NA` silently:
 they are skipped and counted. With `by:` the result is a table with one row per group, in key
-order with `NA` last; with `weights:` the mean is Σwx / Σw, whatever `weight_type:` says. Inside
+order with `NA` last. With `weights:` the mean is Σwx / Σw, whatever `weight_type:` says. Inside
 `add` the same function is a reducer: `add(dev = wage - mean(wage), by: region)` takes group means.
 
 ## Arguments
@@ -25,14 +25,13 @@ order with `NA` last; with `weights:` the mean is Σwx / Σw, whatever `weight_t
 - var: The variable, which must be Bool, Int or Float.
 
 ## Value
-A `Float`; a `Table` with `by:`.
+A `Float`. A `Table` with `by:`.
 
 ## Missing values
 Missing values are skipped, and a warning counts the rows skipped. A variable with no value left gives `NA`, with a warning.
 
 ## Details
-The sum is a compensated (Neumaier) sum taken in row order, divided by the count and corrected once
-by the mean of the deviations, so the result is within a rounding of the exact mean whatever the
+The sum is a compensated (Neumaier) sum taken in row order, divided by the count and corrected once by the mean of the deviations. So the result is within a rounding of the exact mean whatever the
 magnitude of the values, and the same bits on every target.
 
 ## A common mistake
@@ -48,7 +47,7 @@ Make the variable, then name it: `dataset(wages).add(lwage = log(wage)).mean(lwa
 | d.mean(wage) | mean(d$wage, na.rm = TRUE) | summarize wage, then display r(mean) |
 | d.mean(wage, by: year) | tapply(d$wage, d$year, mean, na.rm = TRUE) | tabstat wage, by(year) statistics(mean) |
 
-R's `mean` gives `NA` when a value is missing unless `na.rm = TRUE`; Stata skips missing values and says nothing; here they are skipped and the warning counts them. With `weights:` R's form is `weighted.mean(d$wage, d$hours, na.rm = TRUE)` and Stata's `summarize wage [aweight = hours]`.
+R's `mean` gives `NA` when a value is missing unless `na.rm = TRUE`. Stata skips missing values and says nothing. Here they are skipped and the warning counts them. With `weights:` R's form is `weighted.mean(d$wage, d$hours, na.rm = TRUE)` and Stata's `summarize wage [aweight = hours]`.
 
 ## Related tasks
 - For the spread about the mean, use `sd`.

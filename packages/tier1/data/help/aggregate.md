@@ -9,12 +9,11 @@ One row per group with reducers such as mean(x), sd(x), n() or n_distinct(x)
 - `d.aggregate(m = mean(wage))`: without `by:`, one row for the whole frame.
 
 ## Description
-A new frame with one row per group of the `by:` variables and one column per definition, each
-definition a statistic of the group: a reducer of the data package (`mean`, `median`, `sd`,
+A new frame with one row per group of the `by:` variables and one column per definition. Each definition is a statistic of the group, a reducer of the data package (`mean`, `median`, `sd`,
 `variance`, `sum`, `min`, `max`, `n`, `n_distinct`, `quantile`, `iqr`, `mad`, `skewness`,
 `kurtosis`) or arithmetic over reducers, `sd(wage) / sqrt(n())`. The definitions are
 evaluated left to right and a later one may use an earlier one by name. The groups come in key
-order, `NA` last and forming its own group; the `by:` variables are the first columns of the
+order, `NA` last and forming its own group. The `by:` variables are the first columns of the
 result and keep their labels, while a definition starts with no metadata. Without `by:` the
 result has one row. A definition that gives a value per row rather than one value per group is
 refused (Z0401): `add` is for those. The panel declaration is dropped, with a note, since the
@@ -22,19 +21,19 @@ rows are summarised.
 
 ## Arguments
 - data: The frame.
-- ...: The definitions, `name = expr`, each a statistic of the group: a reducer or arithmetic over reducers.
-- by: The variable, or list of variables, that defines the groups; one group without it.
+- ...: The definitions, `name = expr`, each a statistic of the group, a reducer or arithmetic over reducers.
+- by: The variable, or list of variables, that defines the groups. One group without it.
 
 ## Value
 A frame: the `by:` variables, then the definitions, one row per group.
 
 ## Missing values
-Each reducer skips the `NA` of its variable, and one warning counts the rows skipped over all the groups; a group whose values are all `NA` has `NA`. `n()` counts every row of the group. A `by:` variable that is `NA` forms a group of its own, the last.
+Each reducer skips the `NA` of its variable, and one warning counts the rows skipped over all the groups. A group whose values are all `NA` has `NA`. `n()` counts every row of the group. A `by:` variable that is `NA` forms a group of its own, the last.
 
 ## Details
 Exact: the rows are grouped by the kernel's identity on the key values (section 3.7 of the
 Language Reference), each definition is evaluated on each group's rows as the reducer defines it,
-and the values are placed in key order; nothing else is computed. The reducers' warnings for the
+and the values are placed in key order. Nothing else is computed. The reducers' warnings for the
 rows with `NA` skipped are counted once over the groups, as `summary` counts them.
 A definition that takes the name of a variable of the frame, `spend = mean(spend)`, is that
 variable for the definitions after it, one value for each group: `sd(spend)` written after it is
@@ -49,16 +48,16 @@ Writing a definition that has a value for each row. A definition here is one val
 error[Z0401]: `double` of `aggregate` gives a Column, not one value per group
   = help: a definition reduces the group to one value, as `mean(wage)` or `sd(wage) / sqrt(n())` do. `add` keeps a value per row
 
-Reduce the group, `aggregate(double = mean(wage) * 2, by: industry)`; for a value in each row, use `add`.
+Reduce the group, `aggregate(double = mean(wage) * 2, by: industry)`. For a value in each row, use `add`.
 
 ## Coming from R or Stata
 | d.aggregate(m = mean(wage), by: year) | aggregate(wage ~ year, d, mean), or dplyr::summarise(dplyr::group_by(d, year), m = mean(wage, na.rm = TRUE)) | collapse (mean) m = wage, by(year) |
 | d.aggregate(m = mean(wage), rows = n(), by: year) | dplyr::summarise(dplyr::group_by(d, year), m = mean(wage, na.rm = TRUE), rows = dplyr::n()) | collapse (mean) m = wage (count) rows = wage, by(year) |
 
-In dplyr a mean over a group with a missing value is `NA` unless `na.rm = TRUE`; here the
+In dplyr a mean over a group with a missing value is `NA` unless `na.rm = TRUE`. Here the
 reducers skip `NA` and a warning counts the rows skipped. Stata's `collapse` skips them and
 says nothing, its `(count)` counts the values present where `n()` counts the rows, and it
-replaces the dataset in memory; `aggregate` gives a new frame.
+replaces the dataset in memory. `aggregate` gives a new frame.
 
 ## Related tasks
 - For a statistic of each group written on every row of the group, use `add` with `by:`.
@@ -70,7 +69,7 @@ replaces the dataset in memory; `aggregate` gives a new frame.
 add, summary, mean, n, n_distinct, distinct
 
 ## Examples
-// One row for each year of the shipped wages. The warning counts the rows whose wage is missing.
+// One row for each year of the built-in wages. The warning counts the rows whose wage is missing.
 > let wages = dataset(wages)
 > wages.aggregate(mean_wage = mean(wage), workers = n_distinct(worker), rows = n(), by: year).head(4)
 frame: 4 rows × 4 variables

@@ -1,7 +1,7 @@
 # rename
 
 ## Summary
-Rename variables; the new name is on the left
+Rename variables. The new name is on the left
 
 ## Description
 A frame with the variables renamed as the definitions say, the new name on the left and the old
@@ -17,7 +17,7 @@ name must not be another variable's (Z0401).
 A `Frame` with the same rows and the variables renamed.
 
 ## Missing values
-Only the names change; the values, missing ones among them, are as they were.
+Only the names change. The values, missing ones among them, are as they were.
 
 ## A common mistake
 Writing the old name first, as Stata's `rename old new` does. The new name is on the left, as in every definition:

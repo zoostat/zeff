@@ -7,7 +7,7 @@ Change the values of a variable, everywhere or where a condition holds
 A frame with the values of existing variables changed as the definitions say, in every row or,
 with `where:`, only in the rows where the condition is true: `update(hours = 38, where:
 is_missing(hours))` fills the gaps and leaves the other rows as they were. A variable keeps its type
-and its metadata, so new values must be of that type (an Int may go into a Float variable); to
+and its metadata, so new values must be of that type (an Int may go into a Float variable). To
 change a variable's type, `add` replaces it. Rows where the condition is `NA` are left unchanged
 and counted in a note. A name the frame does not have is an error that points to `add`.
 
@@ -38,8 +38,8 @@ For a new variable write `dataset(firms).add(staff = size * 2)`.
 | d.update(wage = wage * 2) | d$wage <- d$wage * 2 | replace wage = wage * 2 |
 
 In Stata a missing value is larger than any number, so `replace wage = 0 if hours > 36` also
-changes the rows with no hours; here a row where the condition cannot be decided is left as it
-was and counted. Stata's `replace` and R's assignment change the data they are given; `update`
+changes the rows with no hours. Here a row where the condition cannot be decided is left as it
+was and counted. Stata's `replace` and R's assignment change the data they are given. `update`
 gives a new frame.
 
 ## Related tasks

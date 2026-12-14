@@ -17,7 +17,7 @@ Sort first when the order matters: `data.sort(year).add(to_date = running(sales,
 
 ## Arguments
 - x: A variable of Ints or Floats.
-- stat: `sum` for the running total or `product` for the running product; always given.
+- stat: `sum` for the running total or `product` for the running product, always given.
 
 ## Value
 With `stat: sum`, a column of the type of `x`: Int stays Int and Float stays Float. With
@@ -35,7 +35,7 @@ frame is sorted first. Under `by:` each group is taken in its own row order.
 
 ### Whole numbers and overflow
 A running sum of Ints is kept exact. One that no longer fits in 64 bits is an error naming the
-row (Z0211); `running(1.0 * x, stat: sum)` sums as Float instead. A product is always a
+row (Z0211). `running(1.0 * x, stat: sum)` sums as Float instead. A product is always a
 Float, as R's `cumprod`, so a long product of large Ints rounds.
 
 ### Infinite values
@@ -60,7 +60,7 @@ Write `running(sales, stat: sum)`.
 | running(x, stat: product) | cumprod(x) | gen p = exp(sum(ln(x))) |
 | d.add(s = running(x, stat: sum), by: g) | ave(x, g, FUN = cumsum) | bysort g: gen s = sum(x) |
 
-Stata's `sum()` skips missing values; here, as in R, a missing value ends the running value.
+Stata's `sum()` skips missing values. Here, as in R, a missing value ends the running value.
 `running_sum(x)` and `running_product(x)` of releases 0.6.0 and 0.7.0 are
 `running(x, stat: sum)` and `running(x, stat: product)`.
 
@@ -78,7 +78,7 @@ r_core2026, `cumsum` and `cumprod`
 sum, lag, sort, fill_missing, rank
 
 ## Examples
-// The running total; the missing month ends it.
+// The running total. The missing month ends it.
 > let s = frame(month = [1, 2, 3, 4, 5], sales = [120, 80, NA, 150, 90])
 > s.add(to_date = running(sales, stat: sum))
 frame: 5 rows × 3 variables

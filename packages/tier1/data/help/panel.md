@@ -11,17 +11,16 @@ Declare unit and time variables
 Declares the frame a panel: `unit:` names the variable that identifies a unit (a worker, a firm,
 a county) and `time:` the variable that orders its observations, an Int or a `Date`. After it,
 `lag`, `lead`, `diff` and `fill_missing` with `method:` follow each unit's time order and `did` takes its unit and
-time from the panel, so none of them repeats `unit:` and `time:`; the declaration prints in the
+time from the panel, so none of them repeats `unit:` and `time:`. The declaration prints in the
 frame's header, `panel worker × year`, and is kept in Parquet and Arrow files under the Zeff
 Parquet profile. The frame is checked as Stata's `xtset` checks it: a unit observed twice at one
 time, or `NA` in either variable, is refused (Z0601) with the rows named, since a panel's lags
-would be ambiguous. The rows keep their order; the sorted index the panel functions use is built
+would be ambiguous. The rows keep their order. The sorted index the panel functions use is built
 once and kept with the frame. The declaration survives a verb that keeps both variables unchanged
-(`where`, `sort`, `add`, `select` with both among them, `rename` of either, which renames the
-declaration too) and is dropped with a note by one that does not (`aggregate`, `to_wide`, a `drop`
+(`where`, `sort`, `add`, `select` with both among them, `rename` of either, which renames the declaration too). It is dropped with a note by one that does not (`aggregate`, `to_wide`, a `drop`
 or `select` that leaves one out, an `add`, `update` or `recode` that changes either). A gap in
 time gives `NA` from the panel functions: consecutive integers for an Int, consecutive days for a
-`Date`; a monthly or quarterly panel uses an Int index such as `year * 12 + month` until the
+`Date`. A monthly or quarterly panel uses an Int index such as `year * 12 + month` until the
 `Period` type arrives (section 6 of the Language Reference). `unit:` takes one variable in 1.0.
 
 ## Arguments
@@ -40,7 +39,7 @@ Exact: the index is the stable sort of section 6 by unit then time, so every tar
 rows the same way.
 
 ## A common mistake
-Naming a unit that has several rows at one time. In the shipped wages a firm has many workers in a year, so a firm is not the unit of these rows:
+Naming a unit that has several rows at one time. In the built-in wages a firm has many workers in a year, so a firm is not the unit of these rows:
 
 > dataset(wages).panel(unit: firm, time: year)
 error[Z0601]: `firm` 1 is observed twice at `year` 2014, and 2,970 other pairs repeat
@@ -52,8 +51,8 @@ Name the variable that has one row at each time, `unit: worker`, or summarise fi
 | d.panel(unit: firm, time: year) | plm::pdata.frame(d, index = c("firm", "year")), or tsibble::as_tsibble(d, key = firm, index = year) | xtset firm year |
 
 Base R and dplyr have no declaration: `dplyr::lag` takes the previous row, so the data are
-sorted and grouped by hand before each lag. Stata's `xtset` asks for a unit that is a number;
-here the unit may be text or a category.
+sorted and grouped by hand before each lag. Stata's `xtset` asks for a unit that is a number.
+Here the unit may be text or a category.
 
 ## Related tasks
 - For the value one period earlier, use `lag`.
@@ -66,7 +65,7 @@ here the unit may be text or a category.
 describe, sort, where
 
 ## Examples
-// The shipped wages come declared, and the header says so.
+// The built-in wages come declared, and the header says so.
 > dataset(wages).head(2)
 frame: 2 rows × 11 variables, panel worker × year
 

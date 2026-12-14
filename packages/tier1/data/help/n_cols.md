@@ -30,7 +30,7 @@ Stata keeps the number of variables in memory as `c(k)`, and its `describe` prin
 n_rows, variables, describe
 
 ## Examples
-// The variables of the shipped wages.
+// The variables of the built-in wages.
 > let wages = dataset(wages)
 > wages.n_cols()
 11

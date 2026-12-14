@@ -12,12 +12,12 @@
 /// returns: A `Column<Bool>`, `NA` where `x` is.
 /// missing values: A row whose value is `NA` is `NA`, neither inside nor outside, and `where` drops it with a note that counts it.
 /// coming from: d.where(between(wage, 10, 20)) | subset(d, wage >= 10 & wage <= 20), or dplyr::filter(d, dplyr::between(wage, 10, 20)) | keep if inrange(wage, 10, 20)
-/// coming from: All three include both ends. Stata's `inrange` is false for a missing value, so `keep if !inrange(wage, 10, 20)` keeps the rows with no wage; here a missing value is neither inside nor outside, and the note counts it.
+/// coming from: All three include both ends. Stata's `inrange` is false for a missing value, so `keep if !inrange(wage, 10, 20)` keeps the rows with no wage. Here a missing value is neither inside nor outside, and the note counts it.
 /// related: To test whether a value is one of a list, use `is_in`.
 /// related: To pull values into a range and not only test them, use `clamp`.
 /// related: To keep the rows a test picks, use `where`.
 /// see also: is_in, clamp, where
-/// example: The rows with a wage from 10 to 20, both ends included; the note counts the rows with no wage.
+/// example: The rows with a wage from 10 to 20, both ends included. The note counts the rows with no wage.
 /// > let wages = dataset(wages)
 /// > wages.where(between(wage, 10, 20)).n_rows()
 /// 5595

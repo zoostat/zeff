@@ -76,7 +76,7 @@ data.add(by: Vars, [[name = Column | Bool | Int | Float | Str | Date | DateTime,
 > let d = import("data/small.csv")
 > d.aggregate(m = mean(b), by: |
 data.aggregate([[by: Vars]], name = Bool | Int | Float | Str | Date | DateTime, ...)
-    by: The variable, or list of variables, that defines the groups; one group without it.
+    by: The variable, or list of variables, that defines the groups. One group without it.
     (One row per group with reducers such as mean(x), sd(x), n() or n_distinct(x))
 ----
 > let d = import("data/small.csv")
@@ -100,7 +100,7 @@ round(x, [[digits: Int = 0]], sig: Int, mode: even | away = even)
 > let d = import("data/small.csv")
 > d.summary([a, |
 data.summary([[vars: Vars]], stats: List<n | missing | mean | sd | min | max>, by: Vars, weights: Var, weight_type: frequency | analytic | sampling = sampling)
-    vars: The variables to summarise, in a list, as in `[wage, hours]`; one may be written alone. Omitted, every Bool, Int or Float variable.
+    vars: The variables to summarise, in a list, as in `[wage, hours]`. One may be written alone. Omitted, every Bool, Int or Float variable.
     (Table of N, missing, mean, SD, min and max)
 ----
 > let d = import("data/sm|

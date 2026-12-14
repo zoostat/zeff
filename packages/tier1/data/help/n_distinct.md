@@ -11,7 +11,7 @@ Number of distinct values
 ## Description
 The number of distinct values of a variable, by identity (section 3.7 of the Language Reference):
 `NA` counts as one value, and `-0.0` is `0`. As a reducer inside `add` or `update`, it counts within
-the frame or, under `by:`, within the group; on a column written `wages["region"]` it counts the
+the frame or, under `by:`, within the group. On a column written `wages["region"]` it counts the
 whole column.
 
 ## Arguments
@@ -56,7 +56,7 @@ language_reference, section 3.7 ("Identity")
 n, summary
 
 ## Examples
-// Of a whole column: the workers and the firms of the shipped wages.
+// Of a whole column: the workers and the firms of the built-in wages.
 > let wages = dataset(wages)
 > n_distinct(wages["worker"])
 > n_distinct(wages["firm"])

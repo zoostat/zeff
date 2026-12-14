@@ -5,35 +5,33 @@ Turn repeated columns into rows
 
 ## In brief
 - `d.to_long("sales_", id: firm, names_to: "year", values_to: "sales")`: the columns `sales_2010`, `sales_2011`, … become rows, the rest of each name in `year` as text.
-- `names_type: Int` reads the rest of each name as a whole number; `names_type: Date` reads it as a date.
+- `names_type: Int` reads the rest of each name as a whole number. `names_type: Date` reads it as a date.
 
 ## Description
-The columns whose names begin with `stub` become rows: one row per original row and stub column,
-each original row's stub columns in column order, with the rest of each column's name in the
-column `names_to:` and its value in `values_to:`. `names_type:` says how the rest of the name
+The columns whose names begin with `stub` become rows, one row per original row and stub column, each original row's stub columns in column order. The rest of each column's name goes in the column `names_to:`, and its value in `values_to:`. `names_type:` says how the rest of the name
 reads: as text (`Str`, the default), as a whole number (`Int`, so `sales_2010` gives the year
 2010) or as a date written `2010-01-31` (`Date`). The `id:` variables and every other column
 that is not a stub column are kept as they are, repeated on each new row, as tidyr's
-`pivot_longer` keeps them. The stub columns share one type, Int joining Float; otherwise, or when
+`pivot_longer` keeps them. The stub columns share one type, Int joining Float. Otherwise, or when
 a name does not parse as `names_type:` says, the call is refused (Z0610).
 
 ## Arguments
 - data: The frame.
 - stub: The start the repeated names share, `"sales_"` for `sales_2010`, `sales_2011`, ...
-- id: The variable, or list of variables, that identifies a row; kept, like every other column that is not a stub column.
+- id: The variable, or list of variables, that identifies a row. Kept, like every other column that is not a stub column.
 - names_to: The name of the new column holding the rest of each old name.
 - values_to: The name of the new column holding the values.
-- names_type: `Str`, `Int` or `Date`, how the rest of each name reads; `Str` unless given.
+- names_type: `Str`, `Int` or `Date`, how the rest of each name reads, `Str` unless given.
 
 ## Value
 A frame with the kept columns, then `names_to:` and `values_to:`, one row per original row and
 stub column.
 
 ## Missing values
-A value that is `NA` in a stub column is a row with `NA` in `values_to:`; no row is dropped.
+A value that is `NA` in a stub column is a row with `NA` in `values_to:`. No row is dropped.
 
 ## Details
-Exact: values are moved; the names are parsed once. A panel declaration is dropped, with a note,
+Exact: values are moved. The names are parsed once. A panel declaration is dropped, with a note,
 since the rows are reshaped.
 
 ## A common mistake
@@ -48,9 +46,9 @@ A year is a whole number: `names_type: Int`.
 ## Coming from R or Stata
 | d.to_long("sales_", id: firm, names_to: "year", values_to: "sales", names_type: Int) | tidyr::pivot_longer(d, starts_with("sales_"), names_to = "year", names_prefix = "sales_", values_to = "sales", names_transform = as.integer) | reshape long sales_, i(firm) j(year) |
 
-In Stata the stub is written without quotation marks and `j()` names the new variable; a rest
+In Stata the stub is written without quotation marks and `j()` names the new variable. A rest
 of the name that is not a number needs the option `string`. tidyr leaves the rest of the name
-as text unless `names_transform` is given; here `names_type:` says how it reads.
+as text unless `names_transform` is given. Here `names_type:` says how it reads.
 
 ## Related tasks
 - For the other direction, rows into columns, use `to_wide`.
@@ -61,7 +59,7 @@ as text unless `names_transform` is given; here `names_type:` says how it reads.
 to_wide, merge, append, rename
 
 ## Examples
-// A wide frame made from the shipped wages, one column for each year, and back to one row for each worker and year.
+// A wide frame made from the built-in wages, one column for each year, and back to one row for each worker and year.
 > let some = dataset(wages)
 >     .where((worker == 1 || worker == 15 || worker == 17) && year >= 2019)
 >     .select([worker, year, wage])

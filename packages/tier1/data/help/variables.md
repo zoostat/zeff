@@ -19,12 +19,12 @@ it directly, as in `wages.mean(wage)`.
 A `List<Str>`, empty for a frame with no variables.
 
 ## Missing values
-The names are given whatever the variables hold; a name is never missing.
+The names are given whatever the variables hold. A name is never missing.
 
 ## Coming from R or Stata
 | d.variables() | names(d) | ds |
 
-In R the names can be assigned to, `names(d)[2] <- "pay"`; here a frame is not changed in place,
+In R the names can be assigned to, `names(d)[2] <- "pay"`. Here a frame is not changed in place,
 and `rename` gives a frame with the new name.
 
 ## Related tasks
@@ -37,7 +37,7 @@ and `rename` gives a frame with the new name.
 n_cols, n_rows, describe
 
 ## Examples
-// The names of the shipped firms, in the frame's order.
+// The names of the built-in firms, in the frame's order.
 > dataset(firms).variables()
 firm
 industry

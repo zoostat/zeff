@@ -12,7 +12,7 @@ is refused (Z0602).
 
 ## Arguments
 - x: An Int or a Float variable of the frame.
-- n: The periods to look back, a whole number of at least 1; 1 unless given.
+- n: The periods to look back, a whole number of at least 1, 1 unless given.
 
 ## Value
 A column of the type of `x`, one value per row.
@@ -33,15 +33,15 @@ Calling it on a frame that is not a declared panel. Without a unit and a time th
 error[Z0602]: `diff` needs a panel, but firms has no declaration
   = help: declare the panel first: `data.panel(unit: firm, time: year)` (section 6 of the Language Reference)
 
-Declare the panel first, `d.panel(unit: firm, time: year)`; the shipped firms have one row each and no time, so nothing changes from one period to the next.
+Declare the panel first, `d.panel(unit: firm, time: year)`. The built-in firms have one row each and no time, so nothing changes from one period to the next.
 
 ## Coming from R or Stata
 | d.add(change = diff(wage)) | dplyr::mutate(dplyr::group_by(dplyr::arrange(d, worker, year), worker), change = wage - dplyr::lag(wage)) | generate change = D.wage |
 | d.add(change = diff(wage, n: 2)) | wage - dplyr::lag(wage, 2), in the same `mutate` | generate change = S2.wage |
 
 R's own `diff(x)` gives the differences of neighbouring values as a vector one shorter than
-`x`; here every row has a value, `NA` where there is no earlier period. In Stata `D2.wage` is
-the difference of the difference; the change over two periods, which `n: 2` gives here, is
+`x`. Here every row has a value, `NA` where there is no earlier period. In Stata `D2.wage` is
+the difference of the difference. The change over two periods, which `n: 2` gives here, is
 `S2.wage`.
 
 ## Related tasks

@@ -32,14 +32,14 @@ Calling it where there is no frame. The rows it counts are those of the frame a 
 error[Z0401]: `n()` counts the rows of a frame and stands inside `add` or `aggregate`
   = help: write `wages.n_rows()` for a frame's row count, or `wages.add(share = x / n())` for a count inside a definition
 
-For the rows of a frame write `d.n_rows()`; inside `add` or `aggregate` write `n()`.
+For the rows of a frame write `d.n_rows()`. Inside `add` or `aggregate` write `n()`.
 
 ## Coming from R or Stata
 | d.add(rows = n(), by: year) | dplyr::add_count(d, year, name = "rows") | bysort year: generate rows = _N |
 | d.aggregate(rows = n(), by: year) | dplyr::count(d, year, name = "rows") | contract year, freq(rows) |
 | d.add(share = hours / n()) | dplyr::mutate(d, share = hours / dplyr::n()) | generate share = hours / _N |
 
-Stata's `_N` is the number of observations of the dataset, or of the group under `by`; `n()` is
+Stata's `_N` is the number of observations of the dataset, or of the group under `by`. `n()` is
 the same count, of the frame or of the group under `by:`.
 
 ## Related tasks

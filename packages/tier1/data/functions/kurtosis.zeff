@@ -1,23 +1,22 @@
 /// Sample kurtosis.
 ///
-/// The fourth standardised moment of the values present, as excess over the normal
-/// distribution's 3 unless `excess: false`: with m₂ and m₄ the second and fourth moments about
-/// the mean, the plain estimate is g2 = m₄ / m₂² − 3, and the adjusted estimate
-/// G2 = ((n + 1) g2 + 6)(n − 1) / ((n − 2)(n − 3)) corrects it for the sample size. The
-/// adjusted excess form is what SPSS and Excel's KURT report and is the default;
-/// `excess: false, adjusted: false` gives g2 + 3, what Stata's `summarize, detail` and R's
-/// `moments::kurtosis` report. Positive excess means heavier tails than the normal. The moments
-/// are taken over the values present, with the reducers' warning for the rows with `NA`
-/// skipped (section 4.1 of the Language Reference). The adjusted form needs four values and the
-/// plain one two: fewer give `NA` with a warning, and so does a sample with no spread, where the
-/// ratio is 0 / 0, so that a grouped summary over small groups still prints.
+/// The fourth standardised moment of the values present, as excess over the normal distribution's 3
+/// unless `excess: false`. With m₂ and m₄ the second and fourth moments about the mean, the plain
+/// estimate is g2 = m₄ / m₂² − 3, and the adjusted estimate G2 = ((n + 1) g2 + 6)(n − 1) / ((n −
+/// 2)(n − 3)) corrects it for the sample size. The adjusted excess form is what SPSS and Excel's
+/// KURT report and is the default. `excess: false, adjusted: false` gives g2 + 3, what Stata's
+/// `summarize, detail` and R's `moments::kurtosis` report. Positive excess means heavier tails than
+/// the normal. The moments are taken over the values present, with the reducers' warning for the
+/// rows with `NA` skipped (section 4.1 of the Language Reference). The adjusted form needs four
+/// values and the plain one two. Fewer give `NA` with a warning, and so does a sample with no
+/// spread, where the ratio is 0 / 0, so that a grouped summary over small groups still prints.
 ///
 /// data: The frame.
 /// var: The variable.
-/// excess: Report kurtosis less 3, the normal distribution's value; `false` adds the 3 back.
-/// adjusted: The sample-size correction G2 (SPSS, Excel); `false` for g2 (Stata, moments).
+/// excess: Report kurtosis less 3, the normal distribution's value. `false` adds the 3 back.
+/// adjusted: The sample-size correction G2 (SPSS, Excel). `false` for g2 (Stata, moments).
 /// returns: The kurtosis, a Float, printed as `mean` prints.
-/// details: Joanes and Gill's g2 and G2 (their b2 is not offered); `excess: false` adds 3 to either form; the moments are the means of the squared and fourth-power deviations from the mean, each a compensated sum, and n is the count of values present. Deviations whose powers would leave the range of the arithmetic (below 1e-70 or above 1e70 in size) are divided by their mean size first, which changes nothing in a figure that has no unit.
+/// details: Joanes and Gill's g2 and G2 (their b2 is not offered). `excess: false` adds 3 to either form. The moments are the means of the squared and fourth-power deviations from the mean, each a compensated sum, and n is the count of values present. Deviations whose powers would leave the range of the arithmetic (below 1e-70 or above 1e70 in size) are divided by their mean size first, which changes nothing in a figure that has no unit.
 /// reference: joanes1998
 /// reference: note: Stata, `summarize` with the `detail` option; IBM SPSS Statistics, `DESCRIPTIVES` and `FREQUENCIES`; Microsoft Excel, KURT.
 /// in brief: `d.kurtosis(wage)`: the excess over the normal distribution's 3, adjusted for the size of the sample.

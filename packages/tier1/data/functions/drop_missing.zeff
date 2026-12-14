@@ -1,29 +1,29 @@
 /// Remove rows with NA in the variables and report how many.
 ///
-/// The rows with a value in every one of the variables named, in their order; a row with `NA` in
+/// The rows with a value in every one of the variables named, in their order. A row with `NA` in
 /// any of them is dropped. One note says how many rows went and which variables were looked at,
 /// `228 rows with NA in educ or exper dropped`, or that no row had `NA` in them, so that a cleaning
-/// step is never silent (section 4.1 of the Language Reference): `where(cond)` drops the rows where
+/// step is never silent (section 4.1 of the Language Reference). `where(cond)` drops the rows where
 /// its condition is `NA` with the same kind of note, and `drop_missing` is that filter written for
-/// missingness itself. The variables are a list or a range by position; the whole frame is
+/// missingness itself. The variables are a list or a range by position. The whole frame is
 /// `drop_missing([first..last])` with its first and last variable. Metadata and the frame's
 /// declaration travel with the rows.
 ///
-/// Dropping rows is a modelling decision as much as filling them (see `fill_missing`): the
-/// reducers and the regressions skip `NA` on their own and say how many rows they skipped, so
-/// `drop_missing` is for the cases where one sample should serve several analyses.
+/// Dropping rows is a modelling decision as much as filling them (see `fill_missing`). The reducers
+/// and the regressions skip `NA` on their own and say how many rows they skipped, so `drop_missing`
+/// is for the cases where one sample should serve several analyses.
 ///
 /// data: The frame.
 /// vars: The variables that must be present, a list of names or a range.
 /// returns: A frame with the rows kept, in their order.
-/// missing values: A row with `NA` in any of the variables named is dropped; `NA` in a variable that is not named does not matter. The note counts the rows dropped, or says that none had `NA`.
+/// missing values: A row with `NA` in any of the variables named is dropped. `NA` in a variable that is not named does not matter. The note counts the rows dropped, or says that none had `NA`.
 /// coming from: d.drop_missing([x, y]) | d[complete.cases(d[, c("x", "y")]), ], or tidyr::drop_na(d, x, y) | drop if missing(x, y)
-/// coming from: R's `na.omit(d)` looks at every variable; here the variables are named, and a range names them all. Stata's `missing(x, y)` is true when either is missing, so `drop if missing(x, y)` is the same filter, and Stata prints how many observations it deleted, as the note does here.
+/// coming from: R's `na.omit(d)` looks at every variable. Here the variables are named, and a range names them all. Stata's `missing(x, y)` is true when either is missing, so `drop if missing(x, y)` is the same filter, and Stata prints how many observations it deleted, as the note does here.
 /// related: To keep rows by any condition, use `where`.
 /// related: To count the missing values of a variable, use `n_missing`.
 /// related: To fill missing values and keep the rows, use `fill_missing`.
 /// see also: where, n_missing, fill_missing, is_missing, select
-/// example: The rows of the shipped wages with a wage, an education and an experience; the note counts the rows dropped.
+/// example: The rows of the built-in wages with a wage, an education and an experience. The note counts the rows dropped.
 /// > let wages = dataset(wages)
 /// > wages.drop_missing([wage, educ, exper]).n_rows()
 /// 18179
