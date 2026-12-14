@@ -320,8 +320,8 @@ test("a code is explained and the codes are listed, with no project open", async
   assert.equal(explained.page.link, "zeff://explain/Z0101");
   assert.ok(explained.page.causes.length > 0);
   assert.match(explained.page.example[0], /^> /);
-  assert.match(explained.page.text, /^Z0101 — no such name\n\nMEANING\n/);
-  assert.match(explained.page.markdown, /^# Z0101 — no such name\n/);
+  assert.match(explained.page.text, /^Z0101: no such name\n\nMEANING\n/);
+  assert.match(explained.page.markdown, /^# Z0101: no such name\n/);
   // By the link a diagnostic carries: the same page.
   worker.postMessage({ type: "explain", code: "zeff://explain/Z0101" });
   assert.deepEqual((await next("explained")).page, explained.page);
