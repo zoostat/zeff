@@ -14,21 +14,21 @@ The language: Zeff VERSION, 18 pages
                                    single values and on whole columns.
     Text and dates                 Text in double quotes, calendar days as a type of their own, and
                                    the functions for both.
-    Lists, records and mappings    Several values held together: in order, by name, or as pairs of
+    Lists, records and mappings    Several values kept together: in order, by name, or as pairs of
                                    a key and a value.
-    Frames and variables           A dataset is a frame, a value like any other; its functions give
+    Frames and variables           A dataset is a frame, a value like any other. Its functions give
                                    new frames and never change it.
     Categories and labels          Variables whose values are groups: categories with levels, and
                                    numbers shown under labels.
-    `if`, `else` and `case`        `if` chooses what a script does, on one true or false; `case`
+    `if`, `else` and `case`        `if` chooses what a script does, on one true or false. `case`
                                    chooses a value, row by row.
-    `for` loops                    One loop, over a list, a range or a list of variables; in
+    `for` loops                    One loop, over a list, a range or a list of variables. In
                                    brackets it collects its results.
     Functions with `fn`            A function of your own: typed parameters, a result, and no reach
                                    beyond its arguments.
     `map`, `filter` and `reduce`   Three functions that take a function: a result for each item,
                                    the items kept, or one value.
-    Errors and `attempt`           A script stops at its first error; `attempt` keeps one failure
+    Errors and `attempt`           A script stops at its first error. `attempt` keeps one failure
                                    from ending repeated work.
     Repeating to convergence       `iterate` repeats a step on a state until a test says it has
                                    settled, changing no value.
@@ -38,7 +38,7 @@ The language: Zeff VERSION, 18 pages
                                    each a function in a chain.
     Comments and sections          `//` begins a comment, `// # Title` a section of the script, and
                                    `///` a function's help.
-    Projects, scripts and seeds    A script runs inside a project, a folder that fixes the engine;
-                                   a seed makes its draws repeat.
+    Projects, scripts and seeds    A script runs inside a project, a folder that fixes the engine.
+                                   A seed makes its draws repeat.
 
 `zeff help language "<name>"` opens a page: its example and what the engine printed.

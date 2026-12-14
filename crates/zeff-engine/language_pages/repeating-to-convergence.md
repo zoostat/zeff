@@ -28,8 +28,8 @@ note: 6 passes until done (line 9)
 1.41421
 
 ## Rules worth knowing
-- `step:` is a named function of the state that returns the next state; `done:` is a named function of the old and the new state that is true when the passes may stop.
-- Every pass keeps the fields of `start:`; a step that adds a field or leaves one out is an error that names the field.
+- `step:` is a named function of the state that returns the next state. `done:` is a named function of the old and the new state that is true when the passes may stop.
+- Every pass keeps the fields of `start:`. A step that adds a field or leaves one out is an error that names the field.
 - The passes stop at `max:`, 1,000 unless given, with a warning that `done:` never became true, so every script finishes.
 - `args:` hands the step what it needs besides the state, by name: `args: {data: w}` for a step declared `fn step(s: Record, data: Frame)`.
 - `keep: true` gives the list of every state, for a path to look at or to plot.

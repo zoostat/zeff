@@ -8,13 +8,13 @@ Whether a value is missing: `true` for `NA` and `false` for anything else, inclu
 the empty text. It is the test to write where `x == NA` would not do: a comparison with `NA` is
 always `NA` (section 4.1 of the Language Reference), so it never selects anything. Given a column,
 `is_missing` applies row by row and returns a column of Bools with no `NA` in it, which is what
-`where` needs to keep or drop the rows with gaps. R has `is.na`; Stata has `missing`.
+`where` needs to keep or drop the rows with gaps. R has `is.na`. Stata has `missing`.
 
 ## Arguments
 - x: A value of any computable type (Bool, Int, Float or Str), or a column of one.
 
 ## Value
-A Bool; a column of Bools when `x` is a column.
+A Bool, or a column of Bools when `x` is a column.
 
 ## Missing values
 It is the test for them: `true` for `NA` and `false` for everything else, so the result has no `NA` in it.
@@ -34,9 +34,9 @@ Ask the question the function answers: `dataset(wages).where(is_missing(wage))` 
 ## Coming from R or Stata
 | is_missing(x) | is.na(x) | missing(x) |
 
-Stata's `missing` is also true of the empty text; here `""` is a text of no characters and not a
+Stata's `missing` is also true of the empty text. Here `""` is a text of no characters and not a
 missing value. In Stata a missing number counts as larger than every number, so `x > 100` is
-true of it; here and in R the comparison is `NA`.
+true of it. Here and in R the comparison is `NA`.
 
 ## Related tasks
 - To put a value in place of the missing ones, use `coalesce`.
@@ -62,7 +62,7 @@ false
 > is_missing("")
 false
 
-// Row by row on the shipped wages: the year with no wage.
+// Row by row on the built-in wages: the year with no wage.
 > let w = dataset(wages).where(worker == 19).select([worker, year, wage, hours, exper])
 > w.add(no_wage = is_missing(wage))
 frame: 5 rows × 6 variables, panel worker × year

@@ -7,11 +7,11 @@ The reference level of a category
 Moves one level of a category to the front and keeps the others in their order, so that it is the
 base level: the level the indicators of a model are measured against, as R's `relevel` and Stata's
 `ib#.` do. Inside a formula, `base(industry, "Retail")` names the base level of that term (section
-7.1 of the Language Reference); on its own it returns the relevelled category, its order, contrast
+7.1 of the Language Reference). On its own it returns the relevelled category, its order, contrast
 and labels kept. A level the category does not have is an error that lists the levels and names the nearest one.
 
 ## Arguments
-- var: A category column; inside a frame method or a formula, the variable's name.
+- var: A category column. Inside a frame method or a formula, the variable's name.
 - level: The level to put first, in quotes.
 
 ## Value
@@ -32,7 +32,7 @@ Write one of the levels as `levels` lists them: `base(category(staff["dept"]), "
 ## Coming from R or Stata
 | base(x, "Retail") | relevel(x, ref = "Retail") | ib#.x, with # the code of the level |
 
-In Stata the base is named by its number inside the model; here and in R by its label. Inside a
+In Stata the base is named by its number inside the model. Here, as in R, it is named by its label. Inside a
 formula `base` is written where the variable stands, so the frame need not be changed first.
 
 ## Related tasks
@@ -42,7 +42,7 @@ formula `base` is written where the variable stands, so the frame need not be ch
 category, levels
 
 ## Examples
-// One level moved to the front; the others keep their order.
+// One level moved to the front. The others keep their order.
 > let staff = frame(
 >     name = ["Ann", "Bob", "Cy", "Dee"],
 >     dept = ["Sales", "IT", "Sales", "HR"],
@@ -60,7 +60,7 @@ HR
 IT
 Sales
 
-// Inside a formula, on the shipped wages: every industry measured against retail.
+// Inside a formula, on the built-in wages: every industry measured against retail.
 > dataset(wages).reg(log(wage) ~ base(industry, "Retail"))
 reg: log(wage) ~ base(industry, "Retail")
 N = 18,201 (211 rows dropped for NA in model variables)

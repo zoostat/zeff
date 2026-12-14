@@ -1,7 +1,7 @@
 # seed
 
 ## Summary
-Script-wide seed; per-method seeds derive from it
+Script-wide seed. Per-method seeds derive from it
 
 ## Description
 Sets the seed of the run's random stream, so that every draw in the script (`draw`, and later the
@@ -22,13 +22,12 @@ Nothing.
 
 ## Details
 The stream is Philox4x32-10 keyed by the seed, with the ordinal of the statement among those that
-draw, the pass of a loop and each draw's number as its counter (Engine and Project Specification,
-section 8.3, point 3), so the draws are a pure function of the seed and the script, identical on
+draw, the pass of a loop and each draw's number as its counter (Engine and Project Specification, section 8.3, point 3). So the draws are a pure function of the seed and the script, identical on
 every machine and in the browser, and never depend on threads. The first statement that draws from
-the run's stream has ordinal 1, the next 2, and so on: `seed(n)` itself and every statement that
+the run's stream has ordinal 1, the next 2, and so on. `seed(n)` itself and every statement that
 draws nothing are not counted, which is why the seed noted for a run, written at the top of the
 script, repeats it. A loop is one statement whose passes draw apart. A `seed:` given to one `draw`
-is a stream of its own, the same wherever the call stands; it leaves the run's seed untouched and is
+is a stream of its own, the same wherever the call stands. It leaves the run's seed untouched and is
 not counted either.
 
 ## A common mistake
@@ -45,7 +44,7 @@ Put `seed(n)` once, at the top of the script, before the first statement that dr
 | draw(n, seed: 7) | withr::with_seed(7, ...) | no single function |
 
 The same seed does not give the numbers R or Stata gives: each has a generator of its own. R and
-Stata let the seed be set again in the middle of a script; here it is set once, so that the seed
+Stata let the seed be set again in the middle of a script. Here it is set once, so that the seed
 written at the top repeats the whole run. Without one, the engine picks a seed and prints it.
 
 ## Related tasks

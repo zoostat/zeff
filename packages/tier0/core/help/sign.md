@@ -4,27 +4,27 @@
 -1, 0 or 1
 
 ## Description
-The sign of a number as an Int: `-1` for a negative number, `0` for zero and `1` for a positive one;
+The sign of a number as an Int: `-1` for a negative number, `0` for zero and `1` for a positive one.
 `NA` gives `NA`. Given a column, `sign` applies row by row and returns a column of Ints.
 
-R's `sign` returns a double; Zeff's returns an Int, since the three values are whole numbers.
+R's `sign` returns a double. Zeff's returns an Int, since the three values are whole numbers.
 
 ## Arguments
 - x: An Int or a Float, or a column of either.
 
 ## Value
-An Int; a column of Ints when `x` is a column.
+An Int, or a column of Ints when `x` is a column.
 
 ## Missing values
 `NA` gives `NA`. In a column each row is taken by itself: a row with `NA` stays `NA`, no row is dropped and nothing is printed for it.
 
 ## Details
-Exact. Both zeros (`0` and `-0.0`) give `0`; `Inf` gives `1` and `-Inf` gives `-1`.
+Exact. Both zeros (`0` and `-0.0`) give `0`. `Inf` gives `1` and `-Inf` gives `-1`.
 
 ## Coming from R or Stata
 | sign(x) | sign(x) | sign(x) |
 
-The three agree on -1, 0 and 1, and a missing value stays missing. R returns a double; Zeff
+The three agree on -1, 0 and 1, and a missing value stays missing. R returns a double. Zeff
 returns an Int, so the result can be compared with `==` and used as a count without conversion.
 
 ## References
@@ -42,7 +42,7 @@ abs, is_finite
 > sign(0)
 0
 
-// Row by row on the shipped wages: whether each wage is below or above 25.
+// Row by row on the built-in wages: whether each wage is below or above 25.
 > let w = dataset(wages).where(worker == 19).select([worker, year, wage, hours, exper])
 > w.add(side = sign(wage - 25))
 frame: 5 rows × 6 variables, panel worker × year

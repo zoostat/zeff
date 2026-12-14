@@ -4,8 +4,8 @@
 Three functions that take a function: a result for each item, the items kept, or one value.
 
 ## What it is
-`map(xs, f)` applies a function to every item of a list and gives the list of results;
-`filter(xs, f)` keeps the items for which the function is true; `reduce(xs, f, start)` goes
+`map(xs, f)` applies a function to every item of a list and gives the list of results.
+`filter(xs, f)` keeps the items for which the function is true. `reduce(xs, f, start)` goes
 through the list carrying one value, which is how a total or a running state is built
 without a loop that changes anything.
 
@@ -36,8 +36,8 @@ it, and takes their values with it.
 - A function written in place is one expression, with no braces and no types: its parameters take their types from the list.
 - It stands only as an argument that takes a function: `let f = fn(x) ...` is an error, and a function to call by name is defined with `fn name(...)` at the top level.
 - A named function is passed by its name, `map(xs, twice)`, when its parameter has the type of the list's items.
-- `reduce` calls its function with the value carried so far and the next item, in the order of the list, starting from `start`.
-- `[for x in xs { ... }]` and `map(xs, fn(x) ...)` give the same list; `for` reads better when the body is several statements.
+- `reduce` calls its function with the running value and the next item, in the order of the list, starting from `start`.
+- `[for x in xs { ... }]` and `map(xs, fn(x) ...)` give the same list. `for` reads better when the body is several statements.
 - `filter(fits, fn(f) !f.is(Failed))` drops the failures that `attempt` kept in a list.
 
 ## Coming from R or Stata

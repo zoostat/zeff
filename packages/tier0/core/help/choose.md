@@ -5,8 +5,8 @@ Number of ways to choose k of n, as a Float
 
 ## Description
 The binomial coefficient, the number of ways to choose `k` items of `n` without regard to order,
-n! / (k! (n − k)!), as a Float. `k` below 0 or above `n` gives 0, as R does; a negative `n` gives
-`NA` with a warning (W0205); a result beyond the largest Float gives `Inf` with a warning (W0204).
+n! / (k! (n − k)!), as a Float. `k` below 0 or above `n` gives 0, as R does. A negative `n` gives
+`NA` with a warning (W0205). A result beyond the largest Float gives `Inf` with a warning (W0204).
 `NA` gives `NA`. Given columns, `choose` applies row by row and counts the rows that warned in one
 line. Like R's `choose()` and Stata's `comb()`.
 
@@ -15,14 +15,14 @@ line. Like R's `choose()` and Stata's `comb()`.
 - k: A whole number, or a column of Ints.
 
 ## Value
-A Float; a column of Floats when either argument is a column.
+A Float, or a column of Floats when either argument is a column.
 
 ## Missing values
-`NA` in either argument gives `NA`. A negative `n` also gives `NA`, with warning W0205, and a result beyond the largest Float gives `Inf`, with warning W0204; in columns the rows of each are counted in one warning.
+`NA` in either argument gives `NA`. A negative `n` also gives `NA`, with warning W0205, and a result beyond the largest Float gives `Inf`, with warning W0204. In columns the rows of each are counted in one warning.
 
 ## Details
 The coefficient is computed as a product of exact integers, C(n − k + i, i) at each step, in
-128-bit arithmetic while it fits, so every value below 2^53 is exact; beyond that each step
+128-bit arithmetic while it fits, so every value below 2^53 is exact. Beyond that each step
 rounds once, and the result is within a few units in the last place of the exact value on every
 target. Once `k` exceeds 600 (so `n` exceeds 1,200) the result exceeds the largest Float whatever
 `n` is, and is `Inf` at once.
@@ -40,7 +40,7 @@ Work with the logarithm: `log_gamma(1101) - 2 * log_gamma(551)` is the logarithm
 ## Coming from R or Stata
 | choose(n, k) | choose(n, k) | comb(n, k) |
 
-For `k` below 0 or above `n` Zeff and R give 0, the number of ways there are; Stata's `comb` takes
+For `k` below 0 or above `n` Zeff and R give 0, the number of ways there are. Stata's `comb` takes
 `k` from 0 to `n` only.
 
 ## Related tasks

@@ -27,9 +27,9 @@ female => -0.0780232
 educ:female => -0.00460638
 
 ## Rules worth knowing
-- `a * b` is `a`, `b` and their interaction; `a:b` is the interaction alone.
+- `a * b` is `a`, `b` and their interaction. `a:b` is the interaction alone.
 - Arithmetic is worked out before the fit. `(a + b)^2` squares the sum, with a warning, because R reads it as the interactions of `a` and `b`.
-- A category becomes an indicator for each level but the first; `base(industry, "Retail")` names another base.
+- A category becomes an indicator for each level but the first. `base(industry, "Retail")` names another base.
 - An intercept is included: `- 1` takes it out, and `y ~ 1` is the model with nothing else.
 - A bar never stands in a formula: `reg(y ~ x, fe: firm)` where fixest and lme4 write one.
 - With `let f = y ~ x`, `f + z` and `f - x` are new formulas.
@@ -41,7 +41,7 @@ educ:female => -0.00460638
 | reg(y ~ x, fe: firm) | fixest's feols, with firm after a bar | reghdfe y x, absorb(firm) |
 | y ~ base(g, "Retail") | y ~ relevel(g, ref = "Retail") | ib3.g, where 3 is the code of Retail |
 
-Stata lists variables after the command and marks categories with `i.`; here, as in R, the formula says what each term is.
+Stata lists variables after the command and marks categories with `i.`. Here, as in R, the formula says what each term is.
 
 ## Functions
 reg, ivreg, glm, base, category, interact, coef

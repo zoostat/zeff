@@ -10,11 +10,10 @@ End the script with an error
   error under one of the engine's codes, marked on one argument.
 
 ## Description
-Stops the script at once with `message` as the error's text, under the code Z0001: the way for a
-script to refuse to continue when the data or the run is not what its author requires, such as a
-sample with no treated units. The statements before it have run and their output stands; nothing
-after it runs; the exit code is 1. There is no `try`/`catch` in Zeff: an analysis that fails at the
-top level stops where it fails (section 5.4 of the Language Reference). R has `stop`; Stata has
+Stops the script at once with `message` as the error's text, under the code Z0001. It is the way for a script to refuse to continue when the data or the run is not what its author requires, such as a
+sample with no treated units. The statements before it have run and their output stands. Nothing
+after it runs. The exit code is 1. There is no `try`/`catch` in Zeff: an analysis that fails at the
+top level stops where it fails (section 5.4 of the Language Reference). R has `stop`. Stata has
 `error`.
 
 ## Arguments
@@ -34,7 +33,7 @@ Nothing: the script ends.
 Exact: the text is printed as given, after `error[Z0001]:`, with the line and the call marked.
 
 ## A common mistake
-Giving `code:` or `argument:` in a script. They belong to the engine's own functions; a script's error is always Z0001:
+Giving `code:` or `argument:` in a script. They belong to the engine's own functions. A script's error is always Z0001:
 
 > error("the sample has no treated units", code: Z0401, argument: "x")
 error[Z0404]: `code:` of `error` is for the engine's own functions. A script's error is Z0001
@@ -45,9 +44,9 @@ Write the message alone: `error("the sample has no treated units")`.
 ## Coming from R or Stata
 | error("text") | stop("text") | display as error "text", then exit 198 |
 
-Stata's `error` takes a number and prints the message that number has; a message of the
+Stata's `error` takes a number and prints the message that number has. A message of the
 do-file's own is printed first and the do-file is left with `exit`. R's `stop` can be caught with
-`tryCatch`; here an error is kept from ending the script only by `attempt`, around the one
+`tryCatch`. Here an error is kept from ending the script only by `attempt`, around the one
 expression that may fail.
 
 ## Related tasks

@@ -13,7 +13,7 @@ returns a column of Bools with no `NA` in it.
 - x: An Int or a Float, or a column of either.
 
 ## Value
-A Bool; a column of Bools when `x` is a column.
+A Bool, or a column of Bools when `x` is a column.
 
 ## Missing values
 `NA` gives `false`: a missing number is not a finite one. The result therefore has no `NA` in it, and nothing is printed.
@@ -49,7 +49,7 @@ false
 > is_finite(-Inf)
 false
 
-// Row by row on the shipped wages: the logarithm of experience is `-Inf` in the two years of none, and the test finds them.
+// Row by row on the built-in wages: the logarithm of experience is `-Inf` in the two years of none, and the test finds them.
 > let w = dataset(wages).where(worker == 19).select([worker, year, wage, hours, exper])
 > w.add(lexper = log(exper), usable = is_finite(lexper))
 frame: 5 rows × 7 variables, panel worker × year

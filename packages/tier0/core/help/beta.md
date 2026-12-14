@@ -4,12 +4,12 @@
 Beta function (the distribution is dist.beta)
 
 ## Description
-B(a, b) = Γ(a) Γ(b) / Γ(a + b), the beta function, for positive `a` and `b`; it is the
+B(a, b) = Γ(a) Γ(b) / Γ(a + b), the beta function, for positive `a` and `b`. It is the
 normalising constant of the beta distribution and of the binomial coefficient's continuous
 extension, 1 / (n + 1) C(n, k) = B(k + 1, n − k + 1). An argument that is not positive gives
-`NA` with a warning (W0205); a result beyond the largest Float gives `Inf` with a warning (W0204).
+`NA` with a warning (W0205). A result beyond the largest Float gives `Inf` with a warning (W0204).
 `NA` gives `NA`. Given columns, `beta` applies row by row and counts the rows that warned in one
-line. Like R's `beta()`; in Stata it is built from `lngamma()`, as the table below shows. The
+line. Like R's `beta()`. In Stata it is built from `lngamma()`, as the table below shows. The
 distribution of that name is `dist.beta`.
 
 ## Arguments
@@ -17,15 +17,14 @@ distribution of that name is `dist.beta`.
 - b: A positive number, or a column.
 
 ## Value
-A Float; a column of Floats when either argument is a column.
+A Float, or a column of Floats when either argument is a column.
 
 ## Missing values
-`NA` in either argument gives `NA`. An argument that is not positive also gives `NA`, with warning W0205; in columns the rows that did so are counted in one warning.
+`NA` in either argument gives `NA`. An argument that is not positive also gives `NA`, with warning W0205. In columns the rows that did so are counted in one warning.
 
 ## Details
 Computed as the exponential of ln B(a, b), which is formed from `log_gamma` of the smaller argument
-and the Stirling series of the larger, so that large arguments lose no digits to cancellation;
-the value is within 5e-13 relative of the exact one and the same on every target. B(a, b) = B(b, a),
+and the Stirling series of the larger, so that large arguments lose no digits to cancellation. The value is within 5e-13 relative of the exact one and the same on every target. B(a, b) = B(b, a),
 and B(1, 1) = 1.
 
 ## A common mistake

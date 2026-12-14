@@ -15,10 +15,10 @@ each group. A column with no row has no first value and is an error (Z0207), as 
 Like R's `x[1]`.
 
 ## Arguments
-- list: The list, or a column; it needs at least one item, or one row.
+- list: The list, or a column. It needs at least one item, or one row.
 
 ## Value
-The first item, with the type of the list's items; of a column, the value of its first row, with the type of the column's values (a category gives its label, as text).
+The first item, with the type of the list's items. Of a column, the value of its first row, with the type of the column's values (a category gives its label, as text).
 
 ## Missing values
 An `NA` that stands first is the first item: `first([NA, 1])` is `NA`. Nothing is skipped. The same holds for a column: where its first row is missing the result is `NA`, and no warning is given, since one value was asked for and it is that one.
@@ -36,7 +36,7 @@ Test the list first, `len(xs) > 0`, or build it so that it cannot be empty.
 | first(xs) | xs[[1]] | local a : word 1 of `xs' |
 | first(d["x"]) | d$x[1] | x[1] |
 
-R's `xs[[1]]` on an empty list is an error too; `xs[1]` there gives an empty list without a word,
+R's `xs[[1]]` on an empty list is an error too. `xs[1]` there gives an empty list without a word,
 and `head(xs, 1)` likewise.
 
 ## Related tasks

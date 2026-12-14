@@ -4,30 +4,30 @@
 Convert a value or a column to another type
 
 ## Description
-Converts `x` to the type named, by the table of section 3.7 of the Language Reference: numbers to
-text as the shortest text that reads back to the same number; text to numbers when it is a whole
-decimal or a Float literal, spaces around it ignored (`"42"`, `"-7"`, `"4.2e1"`; never `"1,000"`,
-`"1_000"` or `"0x10"`); text to Bool from `true` and `false` in any case; Int to Bool from 0 and 1;
-Bool to Int or Float as 0 and 1; a Float to Int only when it is whole; text to Category with the
-distinct values in code-point order as levels; a category to text as its labels and to Int as its
-level positions, counted from 1; text to Date or DateTime from ISO 8601 (`"2026-10-16"`,
-`"2026-10-16 09:30"`) or from the format written with the type, `Date("%d/%m/%Y")`, an impossible
-date such as `"2026-02-30"` converting to nothing; a Date to DateTime as midnight and a DateTime
-to Date by dropping the time; a date or time to text in ISO 8601. A value that cannot convert
-becomes `NA` with a warning giving the count and up to three failing values (W0203); a number
-with a fraction given to Int becomes `NA` with W0202; date-and-time text that carries `Z` or an
+Converts `x` to the type named, by the table of section 3.7 of the Language Reference. A number
+becomes text as the shortest text that reads back to the same number. Text becomes a number when
+it is a whole decimal or a Float literal, spaces around it ignored (`"42"`, `"-7"`, `"4.2e1"`, but
+never `"1,000"`, `"1_000"` or `"0x10"`). Text becomes a Bool from `true` and `false` in any case,
+and an Int becomes one from 0 and 1. A Bool becomes an Int or a Float as 0 and 1, and a Float
+becomes an Int only when it is whole. Text becomes a category with its distinct values in
+code-point order as levels. A category becomes text as its labels and an Int as its level
+positions, counted from 1. Text becomes a Date or a DateTime from ISO 8601 (`"2026-10-16"`,
+`"2026-10-16 09:30"`) or from the format written with the type, `Date("%d/%m/%Y")`, and an
+impossible date such as `"2026-02-30"` converts to nothing. A Date becomes a DateTime at midnight,
+and a DateTime a Date by dropping the time. A date or time becomes text in ISO 8601. A value that cannot convert
+becomes `NA` with a warning giving the count and up to three failing values (W0203). A number
+with a fraction given to Int becomes `NA` with W0202. Date-and-time text that carries `Z` or an
 offset is converted to UTC and counted (W0702). Given a column, `to` converts row by row and
-returns a column of the type; `Category` needs a column. `to(x, List)` is of another kind: it
-takes a column and gives the list of its values, each as a value of the column's type, so that
-a column can be handed to a function of lists or walked in a loop; one value out of a column is
+returns a column of the type. `Category` needs a column. `to(x, List)` is of another kind. It takes a column and gives the list of its values, each as a value of the column's type, so that
+a column can be handed to a function of lists or walked in a loop. One value out of a column is
 `x[i]`, `first(x)` or `last(x)`, and needs no list. `to(t, Frame)` gives the frame behind a
 printed table that has one: the table of `duplicates`, as its key variables and `copies`. R converts with `as.integer`,
 `as.numeric`, `as.character`, `as.logical` and `as.Date`, which also read `"2.5"` as 2, `"+5"`
-and `"0x10"`; Zeff refuses those.
+and `"0x10"`. Zeff refuses those.
 
 ## Arguments
 - x: The value, or a column.
-- type: The type to convert to: `Int`, `Float`, `Str`, `Bool`, `Date`, `DateTime` or `Category`; a
+- type: The type to convert to: `Int`, `Float`, `Str`, `Bool`, `Date`, `DateTime` or `Category`. A
   date or time type may carry a format, `Date("%d/%m/%Y")`, written in the codes of the C
   library's `strftime`.
   `List`, for a column, gives the list of its values, and `Frame`, for the table of
@@ -38,13 +38,13 @@ A value of the type named, or a column of it when `x` is a column. With `List`, 
 item for each row of the column, a missing value as `NA` and a category as its label.
 
 ## Missing values
-`NA` converts to `NA` of the new type. A value that cannot convert becomes `NA`, and warning W0203 gives the count and up to three of the values; a number with a fraction given to `Int` becomes `NA` with warning W0202. No row is dropped.
+`NA` converts to `NA` of the new type. A value that cannot convert becomes `NA`, and warning W0203 gives the count and up to three of the values. A number with a fraction given to `Int` becomes `NA` with warning W0202. No row is dropped.
 
 ## Details
 Exact: every conversion follows the rules written above, with no rounding and no guess.
 
 ## A common mistake
-Converting a number written with a thousands separator. `to` reads the text of a number as a script writes one, so the comma stops it; the value becomes `NA`, and the warning shows it:
+Converting a number written with a thousands separator. `to` reads the text of a number as a script writes one, so the comma stops it. The value becomes `NA`, and the warning shows it:
 
 > to("1,000", Float)
 NA
@@ -60,10 +60,10 @@ Take the separators out first: `to(replace("1,000", ",", ""), Float)` is `1000`.
 | to(x, Date) | as.Date(x) | date(x, "YMD") |
 | to(x, Category) | factor(x) | encode x, generate(x2) |
 
-R's `as.integer("2.5")` is 2: the fraction is cut off without a word; here it is `NA` with a
+R's `as.integer("2.5")` is 2: the fraction is cut off without a word. Here it is `NA` with a
 warning, and `round`, `floor` or `truncate` says which whole number is meant. For text that is not
 a number R warns without saying which values or how many, and Stata's `real` returns missing
-without a word; here the warning counts them and shows up to three.
+without a word. Here the warning counts them and shows up to three.
 
 ## Related tasks
 - To test a value's type before converting, use `is`.
@@ -106,7 +106,7 @@ NA
 warning[W0203]: "2026-02-30" could not be converted to Date and became NA (line 7)
   = help: the page of `to` lists what converts. `is_missing` finds the NA afterwards
 
-// Row by row on the shipped wages, in the method form: wages as text and experience as Floats; the missing wage stays missing.
+// Row by row on the built-in wages, in the method form: wages as text and experience as Floats. The missing wage stays missing.
 > let w = dataset(wages).where(worker == 19).select([worker, year, wage, hours, exper])
 > w.add(wage_text = wage.to(Str), years = exper.to(Float))
 frame: 5 rows × 7 variables, panel worker × year

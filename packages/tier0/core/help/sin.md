@@ -4,18 +4,18 @@
 Sine, x in radians
 
 ## Description
-The sin of an angle given in radians, as a Float; degrees are converted with `x * PI / 180`. An
-infinite angle has no sin and gives `NA` with a warning (W0205); `NA` gives `NA`. Given a column,
+The sin of an angle given in radians, as a Float. Degrees are converted with `x * PI / 180`. An
+infinite angle has no sin and gives `NA` with a warning (W0205). `NA` gives `NA`. Given a column,
 `sin` applies row by row and returns a column of Floats.
 
 ## Arguments
 - x: The angle in radians, an Int or a Float, or a column of either.
 
 ## Value
-A Float; a column of Floats when `x` is a column.
+A Float, or a column of Floats when `x` is a column.
 
 ## Missing values
-`NA` gives `NA`. An infinite angle also gives `NA`, with warning W0205; in a column the rows that did so are counted in one warning, and no row is dropped.
+`NA` gives `NA`. An infinite angle also gives `NA`, with warning W0205. In a column the rows that did so are counted in one warning, and no row is dropped.
 
 ## Details
 Within two units in the last place of the exact value on every target, after an exact reduction of
@@ -38,7 +38,7 @@ Test the angle first with `is_finite`, or keep the rows that have one with `wher
 | sin(x * PI / 180) | sin(x * pi / 180) | sin(x * _pi / 180) |
 
 All three take radians, and none has a form for degrees. For an infinite angle R returns `NaN`
-with a warning and Stata missing without a word; Zeff returns `NA` and counts the rows.
+with a warning and Stata missing without a word. Zeff returns `NA` and counts the rows.
 
 ## References
 ieee754, section 9.2 (recommended correctly rounded functions); the implementation is the pure-Rust port of the musl C library (the `libm` crate), compared with R and with exact decimal arithmetic in the test suite
@@ -59,7 +59,7 @@ cos, tan, asin
 > sin(30 * PI / 180)
 0.5
 
-// Row by row, on angles given in degrees; the missing angle stays missing.
+// Row by row, on angles given in degrees. The missing angle stays missing.
 > frame(degrees = [0, 30, 90, 180, NA]).add(sine = sin(degrees * PI / 180))
 frame: 5 rows × 2 variables
 

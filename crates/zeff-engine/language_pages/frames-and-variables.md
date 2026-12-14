@@ -1,7 +1,7 @@
 # Frames and variables
 
 ## Summary
-A dataset is a frame, a value like any other; its functions give new frames and never change it.
+A dataset is a frame, a value like any other. Its functions give new frames and never change it.
 
 ## What it is
 A frame is a dataset: rows, and variables each of one type. It is a value bound to a name, so
@@ -32,12 +32,12 @@ note: the panel declaration `worker × year` dropped: `aggregate` summarised the
 
 ## Rules worth knowing
 - A frame is never changed in place: after `let recent = w.where(...)`, `w` is as it was.
-- A chain is read from the left, each function taking the frame before it; a line that begins with `.` continues the line above.
-- A statistic is a function of a frame, `w.mean(wage)`; inside `add` and `aggregate` it is written bare, `mean(wage)`, and with `by:` it is worked out within each group.
+- A chain is read from the left, each function taking the frame before it. A line that begins with `.` continues the line above.
+- A statistic is a function of a frame, `w.mean(wage)`. Inside `add` and `aggregate` it is written bare, `mean(wage)`, and with `by:` it is worked out within each group.
 - Outside a frame's function one column is `w["wage"]`, and a list of variables is `vars(wage, hours)`.
-- `add` under the name of a variable the frame has replaces it and says so; `update` changes values only where a condition holds.
+- `add` under the name of a variable the frame has replaces it and says so. `update` changes values only where a condition holds.
 - Rows left out are counted: `where` says how many rows it dropped because its condition was `NA`, and a statistic how many it skipped.
-- `sort` leaves rows with equal keys in the order they had and puts `NA` last; `aggregate` and `tabulate` give the groups in the order of their keys.
+- `sort` leaves rows with equal keys in the order they had and puts `NA` last. `aggregate` and `tabulate` give the groups in the order of their keys.
 
 ## Coming from R or Stata
 | w.where(year >= 2016) | subset(w, year >= 2016), or dplyr's filter | keep if year >= 2016 |

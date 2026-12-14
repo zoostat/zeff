@@ -34,11 +34,11 @@ York
 
 ## Rules worth knowing
 - Text is never made a category unasked: a file's text is read as text, and `category` is called where a category is wanted.
-- Without `levels:` the levels are the distinct values in the order of their characters; `levels:` gives another order, and the first level is the base in a formula.
-- A category compares with text by its levels, `place == "Leeds"`; a text that is no level is an error that lists the levels, so a misspelling is caught.
-- `<` and `>` need `ordered: true`; on a category without an order they are an error.
-- A labelled number compares as a number, `answer == 2`; `answer == "unsure"` is an error whose help names the code.
-- `base(industry, "Retail")` in a formula changes the level the others are compared with; `recode` joins levels and says how many rows changed.
+- Without `levels:` the levels are the distinct values in the order of their characters. `levels:` gives another order, and the first level is the base in a formula.
+- A category compares with text by its levels, `place == "Leeds"`. A text that is no level is an error that lists the levels, so a misspelling is caught.
+- `<` and `>` need `ordered: true`. On a category without an order they are an error.
+- A labelled number compares as a number, `answer == 2`. `answer == "unsure"` is an error whose help names the code.
+- `base(industry, "Retail")` in a formula changes the level the others are compared with. `recode` joins levels and says how many rows changed.
 
 ## Coming from R or Stata
 | category(x) | factor(x) | encode x, generate(x2) |
@@ -47,7 +47,7 @@ York
 | levels(d["x"]) | levels(d$x) | label list |
 | y ~ base(x, "Retail") | relevel(x, ref = "Retail") | ib3.x, where 3 is the code of Retail |
 
-Stata writes a category in a model as `i.x`; here, as in R, a formula expands a category without a mark.
+Stata writes a category in a model as `i.x`. Here, as in R, a formula expands a category without a mark.
 
 ## Functions
 category, levels, label, recode, base, bin, tabulate

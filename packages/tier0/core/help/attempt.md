@@ -6,13 +6,12 @@ Run an expression and carry on if it fails
 ## Description
 Evaluates `expr`. If it succeeds, its value is returned unchanged. If it stops with an error,
 `attempt` returns a `Failed` value holding the error's code, message and line instead of ending
-the script. It is the one way to continue after an error: Zeff has no try/catch, because an
-analysis that fails at the top level should stop where it fails, and it is repeated work that
-needs protection: one fit out of hundreds that cannot be estimated should not throw the rest
+the script. It is the one way to continue after an error. Zeff has no try/catch, because an
+analysis that fails at the top level should stop where it fails. It is repeated work that needs protection: one fit out of hundreds that cannot be estimated should not throw the rest
 away.
 
 A `Failed` value may sit in any list, so `[for ...]` with `attempt` gives a list in which some
-entries failed; `report` and `len` skip them and say how many (W0801). Using a `Failed` value
+entries failed. `report` and `len` skip them and say how many (W0801). Using a `Failed` value
 anywhere else, as an argument, in arithmetic, in a record or as a model input, is an error that
 reports the original failure (Z0220). `x.is(Failed)` tells which values failed, and after
 `if x.is(Failed) { continue }` the checker knows that `x` succeeded for the rest of the block
@@ -44,7 +43,7 @@ Test it first, `if f.is(Failed) { ... }`, or keep the results in a list, which `
 | attempt(expr) | tryCatch(expr, error = function(e) e) | capture noisily command |
 | x.is(Failed) | inherits(x, "error") | _rc != 0 |
 
-R's `try` and Stata's `capture` leave a flag to be remembered and tested; here the failure is a
+R's `try` and Stata's `capture` leave a flag to be remembered and tested. Here the failure is a
 value that stands where the result would, and using it untested is itself an error. There is no
 handler: what to do instead is written after the test.
 

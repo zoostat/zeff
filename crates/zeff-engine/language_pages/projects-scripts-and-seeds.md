@@ -1,7 +1,7 @@
 # Projects, scripts and seeds
 
 ## Summary
-A script runs inside a project, a folder that fixes the engine; a seed makes its draws repeat.
+A script runs inside a project, a folder that fixes the engine. A seed makes its draws repeat.
 
 ## What it is
 Zeff code runs inside a project: a folder whose file `zeff.toml` names the version of the
@@ -26,12 +26,12 @@ Column<Float>: 3 values
 0.156306
 
 ## Rules worth knowing
-- `zeff run` runs `scripts/main.zeff`, or the script named; each script is a program of its own, and scripts do not include one another.
+- `zeff run` runs `scripts/main.zeff`, or the script named. Each script is a program of its own, and scripts do not include one another.
 - Paths are written from the project's folder, with `/` on every system: `import("data/wages.csv")`. A file outside the project is refused unless its folder is declared in `zeff.toml`.
 - `save` and `export` write only inside the project.
-- `seed(n)` stands once, before anything draws; a second one, or one after a draw, is an error.
+- `seed(n)` stands once, before anything draws. A second one, or one after a draw, is an error.
 - Without `seed` the engine chooses one at the first draw and prints it, so that the run can be repeated.
-- Two statements that are the same draw different numbers, as the example shows; a statement added that draws changes the draws after it, and one that draws nothing changes none.
+- Two statements that are the same draw different numbers, as the example shows. A statement added that draws changes the draws after it, and one that draws nothing changes none.
 
 ## Coming from R or Stata
 | a folder with zeff.toml | an RStudio project, with renv for the versions | a folder with a master do-file, and version at its head |

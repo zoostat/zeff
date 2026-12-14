@@ -9,24 +9,21 @@ Print values
 - `sep: "\t"` puts a tab between the values of a line in the place of the space.
 
 ## Description
-Prints each value through the display interface that `core` declares and every type
-implements, so a value prints the way it prints when a statement that is not a `let` stands
-on its own: an Int in full, a Float to six significant digits, text and Bool as they are, `NA`
+Prints each value through the display interface that `core` declares and every type implements. A value then prints as it does in a statement of its own, other than `let`: an Int in full, a Float to six significant digits, text and Bool as they are, `NA`
 as written.
 
 Plain values given side by side, a number, a text, a Bool, a date, a time or `NA`, share one
 line, with `sep:` between them, a space unless given. Any other value, a frame, a list, a
-record, a column, a result, a table or a plot, ends the line and prints as its own block, as it
-does alone, and the plain values after it begin a new line. Every line ends, so a script never
+record, a column, a result, a table or a plot, ends the line and prints as its own block, as it does alone. The plain values after it begin a new line. Every line ends, so a script never
 writes `"\n"`.
 
 `print` returns nothing: it is a statement, and its result cannot be bound or passed on
 (Z0206).
 
 ## Arguments
-- x: The value to print; any type.
-- ...: Further values, printed after it: on the same line when both are plain values.
-- sep: The text between the plain values of one line; a space unless given.
+- x: The value to print. Any type.
+- ...: Further values, printed after it, on the same line when both are plain values.
+- sep: The text between the plain values of one line. A space unless given.
 
 ## Value
 Nothing.
@@ -65,7 +62,7 @@ Write `print("n", "mean", sep: "\t")`.
 | print("a", "b", sep: "\t") | cat("a", "b", sep = "\t"); cat("\n") | display "a" _tab "b" |
 | print(d) | print(d) | list |
 
-R's `print` takes one value and `cat` several; here one function does both, and every line
+R's `print` takes one value and `cat` several. Here one function does both, and every line
 ends without `"\n"`. R's `paste` builds the text without printing it, as `format` and `+` on
 texts do here.
 

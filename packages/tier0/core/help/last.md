@@ -14,10 +14,10 @@ each group. A column with no row has no last value and is an error (Z0207), as a
 Like R's `x[length(x)]`.
 
 ## Arguments
-- list: The list, or a column; it needs at least one item, or one row.
+- list: The list, or a column. It needs at least one item, or one row.
 
 ## Value
-The last item, with the type of the list's items; of a column, the value of its last row, with the type of the column's values (a category gives its label, as text).
+The last item, with the type of the list's items. Of a column, the value of its last row, with the type of the column's values (a category gives its label, as text).
 
 ## Missing values
 An `NA` that stands last is the last item: `last([1, NA])` is `NA`. Nothing is skipped. The same holds for a column: where its last row is missing the result is `NA`, and no warning is given, since one value was asked for and it is that one.
@@ -35,7 +35,7 @@ Test the list first, `len(xs) > 0`, or build it so that it cannot be empty.
 | last(xs) | tail(xs, 1) | no single function |
 | last(d["x"]) | d$x[nrow(d)], or tail(d$x, 1) | x[_N] |
 
-R's `tail(xs, 1)` on an empty vector gives an empty vector without a word; Zeff stops.
+R's `tail(xs, 1)` on an empty vector gives an empty vector without a word. Zeff stops.
 
 ## Related tasks
 - For the first item, use `first`.

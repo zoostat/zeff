@@ -60,56 +60,9 @@ Causal graphs and validation: sixteen functions in three new packages (`identify
 
 **For the owner, carried from release 0.10.0 and before, none blocking.** (1) `Rscript tests/reference/r/install.R`, run by you, installs what the references want and this machine lacks: `dagitty`, `pROC`, `psych` 2.6.9 and `emmeans` 2.0.4; `brew install graphviz` would let the comparison with `dot` run here too. (2) If you or a colleague have Stata 18, `stata -b do tests/reference/stata/all.do` writes the files of `tests/reference/stata/out/`; four statements of the help pages about Stata wait on it (the ties of `round`, the sign of `mod`, `egen std()` under `by`, a missing time under `xtset`). No Stata output stands behind any page (#154). (3) The eleven example graphs of the layout's test are facts read from dagitty's list, with none of its code or coordinates; dagitty is GPL, and whether that reading is acceptable is yours to overturn. (4) Left as they were at step 48b, each yours to change: the table of `.ci()` of a rank test names the level asked for; R prints no warning where Zeff notes the level reached. A `screen` figure exported as PNG is written at 300 dots to the inch (#364). (5) Yours to overturn before 1.0, from 0.9.0: #198 to #200, the first part of #201, #202 and #204 to #207, the name `exponentiate:`, the readings taken with the six layouts of #171; open and yours, the second part of #201. (6) The link of the repository to an archive gives each release its identifier (#116, #161); the citation file names you as Patra, Sabyasachi, with no affiliation and no ORCID; the folder `~/dev/zeff-signing` and its password are to be kept safe and apart, with a second copy of the key (R14). (7) The untracked file `docs/releases/0.10.0.html` in the working folder is not of a session's making and is left as it is. Not in any entry of the register, and kept here so that they are not lost: a message of `packages/tier1/results/src/interface.rs` that no script reaches; test helpers that let a printed figure differ from its reference by 2e-5 (`reducers2.rs` and two of `core`); the wording of the internal error of `today()` without a clock.
 
-## 13 December 2026, release 0.11.0 opened (the planning)
+## 13 December 2026, release 0.11.0 opened and steps 1 to 6 (folded)
 
-"Start release 0.11.0", the owner's word. Release 0.10.0 was tagged, no tracked file was changed and the branch was in step with GitHub. The row of section 14, the sections it names in both volumes, the two catalogue rows, the testing handbook, the risk register and the register of open decisions were read, with the draft plan of 10 December. The checklist is written: `docs/releases/0.11.0.md`, 68 steps in ten blocks with fourteen questions for the owner. The row itself is small (`version`, `help`, the readers, the caches, the run record, the replication packages); nearly eighty entries of the register place work beside it, so this is the largest release so far. Its order: the style of what users read first (the formatter of #376, the headings and wordings of #386); the project folder's refusals (#231); room in the browser's file (#384); the formats; the records, caches and packages; Help; what Zemp Lite 0.5 asks; the language; results and prints; the close, with the reader test (#230). Every step carries its tag and its level of model and effort. No code is written: the release waits for the owner's "go". The planning is recorded in `docs/decisions.md` under this date.
-
-**For the owner, from the planning.** The fourteen questions at the head of the checklist. Five asked something of you alone, and the same day you answered them with "Postpone to later releases if possible". All five could move: the licence (#151), the GitHub organisation (#31) and the article's case study (#155) to the opening of 0.15.0; the reader test (#230) to 0.14.0, step 67 ticked with nothing built, which leaves 67 steps to build; and no install is waited for (the `.ods` reference of step 21 is held with `xml2` and `readxl`, and `readODS` joins the installing script, which GitHub's Linux job runs). The register, the change log and `docs/decisions.md` carry it. The other nine questions are settled by your "go" as recommended, or by your own answers.
-
-**The owner's "go" (13 December).** "go, as recommended and check if anything can be postponed as number of steps is still above 60". Every step was read for what binds it to this release, and fourteen were moved: ten to 0.12.0 (44, 46, 47, 56 to 62: `result`, completion after a dot, reducers of an expression, the layouts of long output, tables and figures out, the smaller gaps of #337, the wordings of #369 and #374) and four to 0.13.0 (48, 49, 51, 53: `y ~ .`, `digamma` and its kin, rank tests from counts, `glm`'s separation and sampling weights). Step 26 keeps its measurements and loses the examination of the kernels. 53 steps are left to build. The register, the change log and `docs/decisions.md` carry the moves and the test applied; the other answers are recorded at step 2. If the release is to be shorter still, the next to move are step 10, step 50 and steps 63 and 64.
-
-## 13 December 2026, step 1: the release opened
-
-The debug build folder was cleaned first (44,541 files, 12.8 GB). The version is `0.11.0-dev` in the workspace, in the three lock files (only the versions of Zeff's own packages changed, no outside package), in the eleven sample projects' pins, and in the four stored outputs that print it; the comment of a new project's file moved with the length of the version, as it did at the opening of 0.10.0. The session ran this step on model 2 at medium effort, switched with the owner's approval. Green: the routine at the new version; CI on the four targets and the browser build.
-
-## 13 December 2026, step 2: the opening's decisions and amendments
-
-The owner's "go, as recommended" is recorded in the register (a status paragraph, thirty-two summary rows, five entries) with two new entries: #388, a help page given as data, and #389, `sample_flow`'s printed table at 0.13.0. The amendments placed at this opening are made and logged: section 14's row and sections 2.1, 8.5 and 12 of the Engine Specification, sections 3.5 and 6.1 of the Language Reference, and the handbook's line on `zeff app install` (#366, #370, #376, #384). The specification is ahead of the engine on the formatter and the browser's files until steps 4, 5 and 13. Green: the routine.
-
-## 13 December 2026, step 3: the outside packages upgraded
-
-Seventeen of the 38 pinned outside packages had newer versions (the five Arrow packages counted as one). Fifteen were upgraded, each in its own commit with the whole routine and GitHub's four-target check; no stored output, digest or figure moved, and every licence is as it was. Two of them needed a line of their tests changed (`lopdf`, `minisign`). Arrow went back to 60.0.0 the same day: its newer writer pads data blocks differently, which GitHub's job that rebuilds the shipped datasets caught and the local routine cannot, so the datasets' bytes and checksums would move; the choice comes at steps 18 to 20. `rustls` and `ureq` are also held back: the newer `rustls` deprecates the `ring` provider the launcher is built with, and the other provider is C code; the choice waits for `rustls` 0.24. Green: the routine on every upgrade; the browser build's worker and browser tests on `wasm-bindgen` 0.2.130.
-
-## 13 December 2026, step 4: the formatter's ten rules
-
-`zeff fmt` writes the layout decided in #376: it decides every break, with the three signals; arguments one to a line, four spaces in, a comma after the last; lists of plain items filled; a pipeline of three methods one to a line; nothing lined up under a bracket. The review's seven examples come out exactly as drawn. Nine points the rules leave open are in the register under #376 (A to I), taken as recommended and the owner's to overturn, and section 3.5 says them. Two new properties hold: a script typed with other line breaks has the same layout, and scripts grown from the grammar are formatted, stay so and have one layout. Fourteen of the repository's 27 scripts changed and are formatted in this step, because the tests hold them formatted at every commit; in their stored messages only line numbers moved, and nine digests of texts that carry a line number with them. No result changed.
-
-**Green.** The routine; the formatter's tests at 100 times the usual count; five minutes of the fuzz target here.
-
-**For the owner.** Nothing must be decided. The nine points A to I of #376 are his to overturn, the two most visible being: one method on a name keeps its line (`let m = staff.reg(`), and the three-method rule is for a statement's own chain, not for a chain inside a call.
-
-**Next.** Step 5, `[engine]` (model 2 · high): the conformance scripts, the help examples and the passages of sections 3 and 6 formatted again; `zeff fmt --check` in the routine.
-
-## 13 December 2026, step 5: every script formatted again
-
-The rest of the repository is in the new layout: the conformance suite's regressions, every example of the help (223 example runs in 122 pages, the common mistakes among them) and the code of the two volumes of the specification. Where an example took more lines, the line numbers printed under it and under the later examples of its page moved: 113 outputs renewed, each checked to differ from its page in the numbers of lines and nothing else. Three digests of the conformance report moved, all of messages that name a line; no result moved. A fault was found and mended: a page written in Zeff lost the indent of an example over several lines. Left as written on purpose: one regression that is a text given to the formatter, the highlighter's tests, and the scripts written inside the tests' Rust code (`docs/decisions.md`). Three tests now hold everything formatted, run by the routine and by GitHub.
-
-**Green.** The routine.
-
-**For the owner.** Nothing must be decided.
-
-**Next.** Step 6, `[engine]` (model 2 · high): indentation as one types, in the language server, for Zemp Lite's editor (#376, rule 10).
-
-## 13 December 2026, step 6: indentation as one types
-
-The language server indents a line as it is typed (#376, rule 10): after Enter, one level deeper than its statement after an opening bracket, a comma, an operator or `=`; a closing bracket typed at the start of a line goes back to the line that opened it; a dot typed there puts the line under the chain, which is the owner's `.add(` under `import(`. Nothing else in the script is changed. Zemp Lite carries this server, so its editor has only to ask, in its next release. One point the rule leaves open, J, is taken as recommended: after a pipeline or a broken formula ends, the next line starts where its block's statements start, not under the line above.
-
-**Green.** The routine; the property at 200 times its usual count; every script of the repository and every help example typed without its indentation comes back as `zeff fmt` writes it (6,701 lines); three minutes of the language server's fuzz target.
-
-**For the owner.** Nothing must be decided. Point J of #376 is his to overturn.
-
-**Next.** Step 7, `[engine]` (model 1 · high): the headings of printed results (#386, point 1).
-
+The owner's "Start release 0.11.0" opened a checklist of 68 steps in ten blocks. His "Postpone to later releases if possible" moved five owner-only items: #151, #31 and #155 to 0.15.0, the reader test to 0.14.0, and no install is waited for. "go, as recommended" moved fourteen steps more: ten to 0.12.0 and four to 0.13.0, which left 53 to build. Step 1 set the version to `0.11.0-dev`. Step 2 recorded the opening's decisions (#388, #389) and made its amendments. Step 3 upgraded fifteen of seventeen outside packages, each with the routine. Arrow, `rustls` and `ureq` are held back, with reasons. Step 4 made `zeff fmt` write #376's layout, with points A to I taken as recommended. Step 5 formatted every script, help example and specification passage again, and 113 outputs moved by line numbers alone. Step 6 indents a line as it is typed in the language server, with point J taken as recommended. No result changed. Points A to J of #376 are the owner's to overturn.
 
 ## 14 December 2026, step 7: the headings of printed results
 
@@ -188,3 +141,13 @@ The messages of `plot`, `regress`, `glm`, `measure` and `identify` follow #386, 
 **For the owner.** Nothing to decide.
 
 **Next.** Step 10, `[function]` (model 2 · high): the prose of the help pages, the README and the sample script's comments, package by package.
+
+## 14 December 2026, step 10a: the prose of `core` and the language pages
+
+Step 10 is split into 10a to 10g by package: the check counted about 2,440 places in the help pages, too many for one green commit. In 10a, about 430 places in `core`'s pages and the language pages were read and rewritten. A semicolon between sentences became a full stop, or a comma before "and", "but" or "or". A return value takes ", or a column…". Lists with gaps were written out ("Text becomes a Bool…", "Two causal graphs are equal…"). The 27 long sentences were parted by hand. "Shipped" became "built-in", and "held" or "carried" became "kept", "stored" or "running". No example code, printed output or table row changed. Seven snapshots of the help moved, in wording alone.
+
+**Green.** The routine; every test.
+
+**For the owner.** Nothing to decide.
+
+**Next.** Step 10b, `[function]` (model 2 · high): the prose of `data`.

@@ -6,9 +6,9 @@
 /// limit is the right answer. Given a column, it applies to every row in one pass.
 ///
 /// x: The log odds, or a column of them.
-/// returns: The probability, a Float; a column when `x` is one.
+/// returns: The probability, a Float, or a column when `x` is one.
 /// missing values: `NA` gives `NA`. In a column each row is taken by itself: a row with `NA` stays `NA`, no row is dropped and nothing is printed for it.
-/// details: Computed as `1 / (1 + exp(-x))`, as R's `plogis` does, so it agrees with R to the last digit or so; Stata's `invlogit` is the same function.
+/// details: Computed as `1 / (1 + exp(-x))`, as R's `plogis` does, so it agrees with R to the last digit or so. Stata's `invlogit` is the same function.
 /// reference: johnson1995, chapter 23 (the logistic distribution)
 /// reference: r_core2026, the `plogis` function of the stats package
 /// coming from: inv_logit(x) | plogis(x) | invlogit(x)
@@ -24,7 +24,7 @@
 /// example: Far out, the limit itself, without a warning.
 /// > inv_logit(-800)
 /// 0
-/// example: Row by row, a score turned into a probability; the missing score stays missing.
+/// example: Row by row, a score turned into a probability. The missing score stays missing.
 /// > frame(score = [-2, 0, 2, NA]).add(p = inv_logit(score))
 /// frame: 4 rows × 2 variables
 ///

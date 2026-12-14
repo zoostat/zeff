@@ -47,12 +47,12 @@ Time the call from the script instead: `timer(slow(wages))`.
 | timer(expr) | system.time(expr) | timer on 1, the command, timer off 1, timer list 1 |
 
 R's `system.time` gives the times and throws the value away unless it is assigned inside the
-call; here the value comes back and the time is a note. Stata's `timer` is switched on and off
+call. Here the value comes back and the time is a note. Stata's `timer` is switched on and off
 around the commands and read afterwards.
 
 ## Related tasks
 - To carry on after an expression that fails, use `attempt`.
-- To read the time on the clock itself, use `now`; for the date, `today`.
+- To read the time on the clock itself, use `now`. For the date, `today`.
 
 ## See also
 attempt, now, today

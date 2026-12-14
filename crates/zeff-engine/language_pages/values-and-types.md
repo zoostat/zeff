@@ -32,10 +32,10 @@ Str
 4.5
 
 ## Rules worth knowing
-- A number with a decimal point or an exponent is a `Float`, so `1e6` is one; without either it is an `Int`.
-- `/` always gives a `Float`, so `7 / 2` is 3.5; division in whole numbers is `div(7, 2)`, and its remainder `mod(7, 2)`.
-- Text stands in double quotes, never single ones; `true` and `false` are written in small letters.
-- A conversion that cannot be made gives `NA` with a warning that says what failed; nothing becomes nought silently.
+- A number with a decimal point or an exponent is a `Float`, so `1e6` is one. Without either it is an `Int`.
+- `/` always gives a `Float`, so `7 / 2` is 3.5. Division in whole numbers is `div(7, 2)`, and its remainder `mod(7, 2)`.
+- Text stands in double quotes, never single ones. `true` and `false` are written in small letters.
+- A conversion that cannot be made gives `NA` with a warning that says what failed. Nothing becomes nought silently.
 - A column of a frame has one type for all its rows, and text is never turned into categories unasked.
 - An `Int` that overflows 64 bits is an error, not a wrong number.
 
@@ -45,7 +45,7 @@ Str
 | div(7, 2) | 7 %/% 2 | floor(7 / 2) |
 | true | TRUE | 1 |
 
-R writes `TRUE` and `FALSE` in capitals; Stata has no type of true and false, and uses 1 and 0.
+R writes `TRUE` and `FALSE` in capitals. Stata has no type of true and false, and uses 1 and 0.
 
 ## Functions
 type_of, to, is, div, mod

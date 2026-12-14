@@ -1,11 +1,11 @@
 # Lists, records and mappings
 
 ## Summary
-Several values held together: in order, by name, or as pairs of a key and a value.
+Several values kept together: in order, by name, or as pairs of a key and a value.
 
 ## What it is
 A list holds values of one type in order, written in square brackets: `[3, 5, 8]`. A record
-holds values under names, written in braces: `{slope: 0.076, rows: 18179}`; a field is read
+holds values under names, written in braces: `{slope: 0.076, rows: 18179}`. A field is read
 with a dot. A mapping holds pairs of a key and a value, written with `=>`, and is what
 `label` and `recode` take.
 
@@ -37,8 +37,8 @@ yes
 
 ## Rules worth knowing
 - Places in a list are counted from 1: `sizes[1]` is the first value.
-- A list holds one type; a list of fitted models, of frames or of plots is a list like any other.
-- A record has the fields its braces give it and no others; asking for a field it has not is an error that lists those it has.
+- A list holds one type. A list of fitted models, of frames or of plots is a list like any other.
+- A record has the fields its braces give it and no others. Asking for a field it has not is an error that lists those it has.
 - A mapping is read by its key, `codes[1]`, and keeps its pairs in the order written.
 - Both ends of a range are included, and a range that runs backwards, `5..2`, is empty.
 - Inside a frame's function, `[age, educ]` is a list of variables, and `x1..x9` the variables from `x1` to `x9` as they stand in the frame.

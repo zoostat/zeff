@@ -4,12 +4,11 @@
 One value, `NA`, for what is not known, and what every operation does when it meets it.
 
 ## What it is
-`NA` means that a value is not known. It is not nought and not an empty text, and it is the
-only missing value: a result that has no meaning, such as 0/0, becomes `NA` with a warning,
+`NA` means that a value is not known. It is not nought and not an empty text, and it is the only missing value. A result that has no meaning, such as 0/0, becomes `NA` with a warning,
 so a column never holds a not-a-number beside its missing values.
 
 What is not known stays not known: `NA + 1` is `NA`, and so is `NA > 5`. Functions that
-summarise skip the rows with `NA` and say how many they skipped; functions that keep rows by
+summarise skip the rows with `NA` and say how many they skipped. Functions that keep rows by
 a condition drop the rows where the condition is `NA` and say how many. Nothing leaves a row
 out without counting it.
 
@@ -34,7 +33,7 @@ note: 211 rows dropped where `wage > 100` was NA. `w.where(is_missing(wage))` li
 - A comparison with `NA` is `NA`, not false: `x == NA` is always `NA`, so test with `is_missing(x)`.
 - `&&` and `||` know three values: `NA && false` is `false` and `NA || true` is `true`, since the answer does not depend on what is unknown.
 - `where(cond)` drops the rows where `cond` is `NA`, so `where(age > 30)` and `where(!(age > 30))` both drop the rows without an age, and each says so.
-- A mean, a sum or a model skips the rows with `NA` in what it uses and prints the count; a row is never dropped silently.
+- A mean, a sum or a model skips the rows with `NA` in what it uses and prints the count. A row is never dropped silently.
 - `NA` forms a group of its own in a table or `by:`, sorts last, and never matches in a merge.
 - When a file is read, an empty cell, `NA` and `.` are missing, and `na_values:` of `import` adds codes such as -99.
 

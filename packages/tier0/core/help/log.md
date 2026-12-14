@@ -6,28 +6,28 @@ Logarithm
 ## Description
 The natural logarithm of `x`, or the logarithm to `base:` when one is given: `log(8, base: 2)` is
 `3`. The logarithm of zero is `-Inf` with a warning (W0204) that points to `log1p` for a variable
-with zeros; the logarithm of a negative number has no real value and is `NA` with a warning (W0205),
+with zeros. The logarithm of a negative number has no real value and is `NA` with a warning (W0205),
 never a silent `NaN`. `NA` gives `NA`. Given a column, `log` applies row by row, returns a column
 of Floats, and counts the rows of each warning once. It is the transformation behind every log-wage
 equation.
 
-R's `log(0)` is `-Inf` silently and its `log(-1)` is `NaN` with a warning; Stata's `ln` turns both
+R's `log(0)` is `-Inf` silently and its `log(-1)` is `NaN` with a warning. Stata's `ln` turns both
 into missing silently.
 
 ## Arguments
 - x: An Int or a Float, or a column of either.
-- base: The base, a positive Float other than 1; e by default. `base: 2` and `base: 10` give the
+- base: The base, a positive Float other than 1, e by default. `base: 2` and `base: 10` give the
   same values as `log2` and `log10`.
 
 ## Value
-A Float; a column of Floats when `x` is a column.
+A Float, or a column of Floats when `x` is a column.
 
 ## Missing values
-`NA` gives `NA`. Zero gives `-Inf` with warning W0204 and a negative number gives `NA` with warning W0205; in a column the rows of each are counted in one warning, and no row is dropped.
+`NA` gives `NA`. Zero gives `-Inf` with warning W0204 and a negative number gives `NA` with warning W0205. In a column the rows of each are counted in one warning, and no row is dropped.
 
 ## Details
 Within two units in the last place of the exact value on every target, from one implementation
-compiled into the engine. A base of 2 or 10 uses the dedicated `log2` and `log10`; any other base
+compiled into the engine. A base of 2 or 10 uses the dedicated `log2` and `log10`. Any other base
 is `log(x) / log(base)`. A base that is not positive, or is 1, gives `NA` with a warning. A base
 below 1 makes the logarithm of zero `Inf` rather than `-Inf`.
 
@@ -47,7 +47,7 @@ Use `log1p(x)`, which is `log(1 + x)` and is `0` at zero, or keep the positive r
 | log(x, base: 10) | log10(x) | log10(x) |
 
 In all three `log` is the natural logarithm. R gives `-Inf` for zero without a word and `NaN` for a
-negative number with a warning; Stata turns both into missing without a word, so the rows vanish
+negative number with a warning. Stata turns both into missing without a word, so the rows vanish
 from a regression unnoticed. Zeff warns for both and counts the rows.
 
 ## Related tasks
@@ -69,7 +69,7 @@ exp, log2, log10, log1p
 > log(8, base: 2)
 3
 
-// Row by row on the shipped wages: the log wage of one worker; the missing wage stays missing.
+// Row by row on the built-in wages: the log wage of one worker. The missing wage stays missing.
 > let w = dataset(wages).where(worker == 19).select([worker, year, wage, hours, exper])
 > w.add(lwage = log(wage))
 frame: 5 rows × 6 variables, panel worker × year

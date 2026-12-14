@@ -1,7 +1,7 @@
 # Errors and `attempt`
 
 ## Summary
-A script stops at its first error; `attempt` keeps one failure from ending repeated work.
+A script stops at its first error. `attempt` keeps one failure from ending repeated work.
 
 ## What it is
 An error stops the script where it arises, with its code, its line and what to do about it.
@@ -10,7 +10,7 @@ prints a note with `note`, and checks what it relies on with `assert`.
 
 There is no `try` and `catch`: an analysis that fails should stop where it fails. Repeated
 work is another matter, since one failure among two hundred fits should not lose the rest.
-`attempt(expr)` gives the value of `expr`, or a failed value that records the error; a list
+`attempt(expr)` gives the value of `expr`, or a failed value that records the error. A list
 may hold failed values, and whatever collects a list skips them and says how many.
 
 ## Example
@@ -32,8 +32,8 @@ warning: the fit of 2030 is missing (line 8)
 ## Rules worth knowing
 - Every error and warning has a code, `Z0203` or `W0201`, and `zeff explain Z0203` says what it means, what causes it and how it is put right.
 - Many mistakes are found before anything runs: a misspelt name, a wrong type or an unknown option stops the script at the start, not an hour in.
-- `assert(condition, message)` stops the script when the condition is false; a condition that is `NA` is an error too, never a pass.
-- A failed value lives only in a list. Using one anywhere else is an error that reports the first failure, its code and its line; test with `x.is(Failed)` first.
+- `assert(condition, message)` stops the script when the condition is false. A condition that is `NA` is an error too, never a pass.
+- A failed value lives only in a list. Using one anywhere else is an error that reports the first failure, its code and its line. Test with `x.is(Failed)` first.
 - `len` and `report` skip the failed values of a list and warn with the count, so a failure is never lost from sight.
 - A warning that is expected is allowed for one statement by a comment above it, with the reason: `// zeff: allow(W0201) wages are missing by design`.
 

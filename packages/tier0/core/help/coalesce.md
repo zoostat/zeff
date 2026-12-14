@@ -17,7 +17,7 @@ every row, and returns a column: `coalesce(wages["hours"], 0)` fills the gaps in
 - ...: Further values or columns of the same type.
 
 ## Value
-A value of the arguments' joined type; a column of it when any argument is a column.
+A value of the arguments' joined type, or a column of it when any argument is a column.
 
 ## Missing values
 It is the function for them: each `NA` of the first argument is replaced by the value of the next that has one, and the result is `NA` only where every argument is.
@@ -59,7 +59,7 @@ is_missing, min, max
 > coalesce(NA, NA, "none")
 none
 
-// Row by row on the shipped wages: the missing wage filled with zero.
+// Row by row on the built-in wages: the missing wage filled with zero.
 > let w = dataset(wages).where(worker == 19).select([worker, year, wage, hours, exper])
 > w.add(filled = coalesce(wage, 0))
 frame: 5 rows × 6 variables, panel worker × year

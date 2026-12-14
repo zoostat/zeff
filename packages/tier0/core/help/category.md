@@ -10,28 +10,28 @@ Make a categorical variable, with its levels in order
 - `category(x, contrast: sum)`: the same category, coded in a model as deviations from the mean.
 
 ## Description
-Turns a column into a category: text gets its distinct values as levels in code-point order; a
-numeric variable its distinct values, written as they print, in numeric order; an Int with value
-labels its labels, in the order of the codes; and a category keeps its levels. `levels:` names the
-levels and their order instead, as text or as the numbers a numeric variable holds, and a value
-that is none of them becomes `NA` with a warning giving the count and up to three of the distinct
-values (W0203). `ordered: true` gives the levels an order, so that `<` compares them by position and the
-variable's `measure` is `ordinal`; `contrast:` sets how a model codes the indicators (section 4.2
-of the Language Reference): `treatment` against the first level, `sum` as deviations from the
-mean, `helmert` as each level against the mean of those before it, `poly` as polynomial trends over
-ordered levels. In a model the indicator columns are named by the variable and the level each
-codes, `industry=Retail`: under `treatment` and `sum` every level but the base (R names them
-`industryRetail` and `industry1`), under `helmert` the level compared with the mean of those before
-it (R: `industry1`), and under `poly` the trend, `industry=linear`, `industry=quadratic`,
-`industry=cubic`, `industry=degree4` and on (R: `.L`, `.Q`, `.C`, `^4`). A category of more than
-10,000 levels is warned about (W0602), since an identifier was probably categorised. R's `factor`
-sorts levels by the locale's collation; Zeff by code point, the same on every machine. Stata's
-`encode` orders labels alphabetically as well.
+Turns a column into a category. Text gets its distinct values as levels in code-point order, and a
+numeric variable its distinct values, written as they print, in numeric order. An Int with value
+labels gets its labels, in the order of the codes, and a category keeps its levels. `levels:` names
+the levels and their order instead, as text or as the numbers a numeric variable holds. A value that is none of them becomes `NA` with a warning giving the count and up to three of the distinct
+values (W0203). `ordered: true` gives the levels an order, so that `<` compares them by position and
+the variable's `measure` is `ordinal`.
+
+`contrast:` sets how a model codes the indicators (section 4.2 of the Language Reference). `treatment` codes each level against the first, `sum` as deviations from the mean, `helmert` against the mean of the levels before it, and `poly` as polynomial trends over ordered levels. In a model
+the indicator columns are named by the variable and the level each codes, `industry=Retail`. Under
+`treatment` and `sum` that is every level but the base (R names them `industryRetail` and
+`industry1`). Under `helmert` it is the level compared with the mean of those before it (R
+`industry1`), and under `poly` the trend, `industry=linear`, `industry=quadratic`,
+`industry=cubic`, `industry=degree4` and on (R `.L`, `.Q`, `.C`, `^4`).
+
+A category of more than 10,000 levels is warned about (W0602), since an identifier was probably
+categorised. R's `factor` sorts levels by the locale's collation, and Zeff by code point, the same
+on every machine. Stata's `encode` orders labels alphabetically as well.
 
 ## Arguments
-- var: A text, Int, Float or category column; inside `add`, the variable's name. A list of
+- var: A text, Int, Float or category column. Inside `add`, the variable's name. A list of
   values of one type, written in the script, is taken as the column it would be in a frame.
-- levels: The levels in the order they should have; omitted, the distinct values in their sorted order.
+- levels: The levels in the order they should have. Omitted, the distinct values in their sorted order.
 - ordered: Whether the levels are ordered.
 - contrast: How a model codes the indicators.
 
@@ -39,14 +39,14 @@ sorts levels by the locale's collation; Zeff by code point, the same on every ma
 A category column, with no metadata but the order and the contrast.
 
 ## Missing values
-`NA` stays `NA` and is not a level. A value that is none of the `levels:` given becomes `NA`, and warning W0203 gives the count and up to three of the values; no row is dropped.
+`NA` stays `NA` and is not a level. A value that is none of the `levels:` given becomes `NA`, and warning W0203 gives the count and up to three of the values. No row is dropped.
 
 ## Details
 Exact: the levels and codes follow the rules above, with no guess. A level with no rows is still a
 level, and a value outside `levels:` is never added silently.
 
 ## A common mistake
-Naming some of the levels and forgetting one. A value that is none of them is not added silently: it becomes `NA`, and the warning names it:
+Naming some of the levels and forgetting one. A value that is none of them is not added silently. It becomes `NA`, and the warning names it:
 
 > category(staff["dept"], levels: ["Sales", "IT"])
 Column<Category>: 4 values
@@ -65,8 +65,8 @@ Name every level, `levels: ["Sales", "IT", "HR"]`, or leave `levels:` out to tak
 | category(x, ordered: true) | factor(x, ordered = TRUE) | no ordered type |
 | category(x, contrast: sum) | contrasts(x) <- contr.sum(k) | no single function |
 
-R's `factor` turns a value outside `levels` into `NA` without a word; here that is counted and
-shown. R sorts the levels by the computer's language setting; here by code point, the same on
+R's `factor` turns a value outside `levels` into `NA` without a word. Here that is counted and
+shown. R sorts the levels by the computer's language setting. Here they are sorted by code point, the same on
 every machine. In a model the indicator of a level is named `industry=Retail`, where R writes
 `industryRetail`.
 
@@ -98,7 +98,7 @@ note: `grade` replaced the variable of that name (line 7)
 > s.where(grade >= "2").n_rows()
 3
 
-// On the shipped wages, coded as deviations from the mean in a model: the indicator is named by the variable and its level.
+// On the built-in wages, coded as deviations from the mean in a model: the indicator is named by the variable and its level.
 > dataset(wages).add(female = category(female, contrast: sum)).reg(log(wage) ~ female)
 reg: log(wage) ~ female
 N = 18,201 (211 rows dropped for NA in model variables)

@@ -5,7 +5,7 @@ The constant pi
 
 ## Description
 The ratio of a circle's circumference to its diameter, 3.141592653589793, as the nearest Float. It is
-a constant of `core`: written bare, without parentheses, and it cannot be rebound (Z0105). R has `pi`;
+a constant of `core`: written bare, without parentheses, and it cannot be rebound (Z0105). R has `pi`, and
 Stata has `_pi`.
 
 ## Arguments
@@ -15,12 +15,12 @@ Stata has `_pi`.
 A Float, 3.141592653589793.
 
 ## Details
-The Float nearest to pi; it prints to six significant digits as `3.14159`.
+The Float nearest to pi. It prints to six significant digits as `3.14159`.
 
 ## Coming from R or Stata
 | PI | pi | _pi or c(pi) |
 
-In R `pi` is an ordinary name and can be given another value; here `PI` cannot be rebound.
+In R `pi` is an ordinary name and can be given another value. Here `PI` cannot be rebound.
 
 ## References
 ieee754

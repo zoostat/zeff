@@ -8,17 +8,17 @@ The natural logarithm of `1 + x`, computed accurately when `x` is small, where `
 lose its leading digits to rounding: `log1p(1e-10)` is `1e-10` to full precision. It is the
 transformation for a variable with zeros, such as income with non-earners: `log1p(0)` is `0` where
 `log(0)` is `-Inf`. `x = -1` gives `-Inf` with a warning (W0204) and `x` below `-1` gives `NA` with
-a warning (W0205); `NA` gives `NA`. Given a column, `log1p` applies row by row and returns a column
+a warning (W0205). `NA` gives `NA`. Given a column, `log1p` applies row by row and returns a column
 of Floats.
 
 ## Arguments
 - x: An Int or a Float, or a column of either.
 
 ## Value
-A Float; a column of Floats when `x` is a column.
+A Float, or a column of Floats when `x` is a column.
 
 ## Missing values
-`NA` gives `NA`. `-1` gives `-Inf` with warning W0204 and a number below `-1` gives `NA` with warning W0205; in a column the rows of each are counted in one warning.
+`NA` gives `NA`. `-1` gives `-Inf` with warning W0204 and a number below `-1` gives `NA` with warning W0205. In a column the rows of each are counted in one warning.
 
 ## Details
 Within two units in the last place of the exact value on every target. `expm1` is its inverse.
@@ -37,7 +37,7 @@ warning[W0205]: log1p below -1 gave NA (line 5)
 | log1p(x) | log1p(x) | ln1p(x) or log1p(x) |
 
 Stata has the function in its recent releases only, under both names. Below -1 R returns `NaN`
-with a warning and Stata missing without a word; Zeff returns `NA` and counts the rows.
+with a warning and Stata missing without a word. Zeff returns `NA` and counts the rows.
 
 ## Related tasks
 - To undo it, use `expm1`.
@@ -58,7 +58,7 @@ log, expm1, exp
 > log1p(1e-10)
 1e-10
 
-// Row by row on the shipped wages: years of experience, which begin at zero.
+// Row by row on the built-in wages: years of experience, which begin at zero.
 > let w = dataset(wages).where(worker == 19).select([worker, year, wage, hours, exper])
 > w.add(lexper = log1p(exper))
 frame: 5 rows × 6 variables, panel worker × year

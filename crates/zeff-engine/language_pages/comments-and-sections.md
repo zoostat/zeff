@@ -19,9 +19,9 @@ the script's outline and folds. `///` above a function is that function's help. 
 
 ## Rules worth knowing
 - There is no comment over several lines: each line begins with `//`. `/* */` is not Zeff.
-- A section's title stands on a line of its own, between two statements; to the engine it is a comment like any other.
-- `///` stands directly above a `fn`, with no blank line between; anywhere else it is an error.
-- `// zeff: allow(W0201)` followed by a reason allows one warning on the statement under it; without the reason it is an error.
+- A section's title stands on a line of its own, between two statements. To the engine it is a comment like any other.
+- `///` stands directly above a `fn`, with no blank line between. Anywhere else it is an error.
+- `// zeff: allow(W0201)` followed by a reason allows one warning on the statement under it. Without the reason it is an error.
 - Blank lines and indentation never change what a script means: only the ends of lines do.
 - `zeff fmt` writes every script in the one layout of the language and leaves the comments in their places.
 

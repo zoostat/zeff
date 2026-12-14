@@ -4,7 +4,7 @@
 Largest of two or more values, row by row
 
 ## Description
-The largest of the values given. With Ints the result is an Int; with any Float it is a Float. Any
+The largest of the values given. With Ints the result is an Int. With any Float it is a Float. Any
 `NA` among the values gives `NA`, as section 4.1 of the Language Reference has it and as R's `pmax`
 does (Stata's `max` skips missing values instead). Given columns, `max` applies row by row, a scalar
 standing for its value in every row, and returns a column: `max(wages["hours"], 38)` raises every
@@ -17,7 +17,7 @@ value below 38 to 38. The largest value of one column is the frame method `data.
 - ...: Further values or columns.
 
 ## Value
-An Int when every value is an Int, a Float otherwise; a column of the same when any argument is a
+An Int when every value is an Int, a Float otherwise. A column of the same when any argument is a
 column.
 
 ## Missing values
@@ -30,8 +30,8 @@ Exact. Columns must have the same number of rows (Z0217).
 | max(a, b) | pmax(a, b) | max(a, b) |
 | data.max(var) | max(x, na.rm = TRUE) | summarize x, then r(max) |
 
-In R `max(a, b)` on two vectors is one number, the largest of all their values; the row-by-row
-function there is `pmax`. Stata's `max` skips a missing value and returns the other; Zeff, like
+In R `max(a, b)` on two vectors is one number, the largest of all their values. The row-by-row
+function there is `pmax`. Stata's `max` skips a missing value and returns the other. Zeff, like
 R's `pmax`, returns `NA`.
 
 ## Related tasks
@@ -57,7 +57,7 @@ min, abs
 > max(1, NA)
 NA
 
-// Row by row on the shipped wages: hours raised to at least 38.
+// Row by row on the built-in wages: hours raised to at least 38.
 > let w = dataset(wages).where(worker == 19).select([worker, year, wage, hours, exper])
 > w.add(raised = max(hours, 38))
 frame: 5 rows × 6 variables, panel worker × year

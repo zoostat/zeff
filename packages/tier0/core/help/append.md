@@ -6,8 +6,7 @@ A new list with an item added
 ## Description
 A new list holding the items of `list` and then `x`. The list given is not changed: a binding
 never changes in Zeff, so `let ys = append(xs, 4)` leaves `xs` as it was. The item joins the
-type of the list's items by the rules of section 3.7 of the Language Reference ("Joining types"):
-an Int added to a list of Floats gives a list of Floats, `NA` fits any list, and an item of a
+type of the list's items by the rules of section 3.7 of the Language Reference ("Joining types"). An Int added to a list of Floats gives a list of Floats, `NA` fits any list, and an item of a
 type that does not join is an error naming both types (Z0214). Appending to a frame is
 `data.append` in the `data` package. Like R's `c(x, value)`.
 
@@ -33,7 +32,7 @@ Add a value of the list's type, `append([1, 2], 3)`, or convert first with `to`.
 ## Coming from R or Stata
 | append(xs, 4) | c(xs, 4) | local xs `xs' 4 |
 
-R's `c` turns the whole vector into text when a text is added, without a word; here that is
+R's `c` turns the whole vector into text when a text is added, without a word. Here that is
 refused. For the rows of one frame under another the function is the frame method `append`, as
 `rbind` in R and `append` in Stata.
 
@@ -44,7 +43,7 @@ refused. For the rows of one frame under another the function is the frame metho
 len, first, last, reversed
 
 ## Examples
-// A new list; the old one is as it was.
+// A new list. The old one is as it was.
 > let xs = [1, 2]
 > append(xs, 3)
 1

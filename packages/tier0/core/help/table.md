@@ -7,10 +7,10 @@ A table from named lists or columns
 Builds a `Table` value, the kind every statistic and `summary` return, from a record whose
 fields are its columns: each field a list of values or a column of a frame, all of one length,
 in the order written. Numbers are right-aligned and printed by the display rules of section 3.8
-(a Float to six significant digits); text, Bools and dates are left-aligned, and a frame's column
+(a Float to six significant digits). Text, Bools and dates are left-aligned, and a frame's column
 with value labels shows its labels. To print numbers with a chosen number of decimals, format
 them first with `format` and pass the texts. The table prints with its title, exports as Word or
-LaTeX with `export`, and gives a function written in Zeff a table of its own; `aggregate` gives a
+LaTeX with `export`, and gives a function written in Zeff a table of its own. `aggregate` gives a
 frame, not a table, when the rows are data to compute with.
 
 ## Arguments
@@ -21,10 +21,10 @@ frame, not a table, when the rows are data to compute with.
 A `Table` with one column per field of `columns:`.
 
 ## Missing values
-A missing value is shown as `NA` in its cell; no row is dropped.
+A missing value is shown as `NA` in its cell. No row is dropped.
 
 ## Details
-Exact: the cells are the values' printed forms; nothing is computed.
+Exact: the cells are the values' printed forms. Nothing is computed.
 
 ## A common mistake
 Giving columns of different lengths. Every column has one value for each row, and the message says which differ:
@@ -39,7 +39,7 @@ Give every column the same number of values, with `NA` where one is not known.
 | table(title: "t", columns: {a: xs, b: ys}) | data.frame(a = xs, b = ys), printed | list a b |
 
 R's `table` is another thing, a count of values: that is `tabulate` here. Stata lists variables
-of the data in memory; it has no table built from loose values.
+of the data in memory. It has no table built from loose values.
 
 ## Related tasks
 - For counts of a variable's values, use `tabulate`.
@@ -49,7 +49,7 @@ of the data in memory; it has no table built from loose values.
 export, summary, aggregate, frame
 
 ## Examples
-// A table from lists; numbers to the right, text to the left, a missing value shown.
+// A table from lists. Numbers to the right, text to the left, a missing value shown.
 > table(
 >     title: "sales by year",
 >     columns: {
@@ -65,7 +65,7 @@ sales by year
   2011     130   South
   2012      NA   West
 
-// A table from columns of the shipped wages; the labelled variable shows its labels.
+// A table from columns of the built-in wages. The labelled variable shows its labels.
 > let w = dataset(wages).where(worker == 19)
 > table(title: "one worker", columns: {year: w["year"], wage: w["wage"], female: w["female"]})
 one worker

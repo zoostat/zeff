@@ -19,7 +19,7 @@ ARGUMENTS
     high        Float. The largest value the result may have.
 
 VALUE
-    `x` within the range, a Float, or an Int when all three are Ints; a column when `x` is one.
+    `x` within the range, a Float, or an Int when all three are Ints. A column when `x` is one.
 
 MISSING VALUES
     `NA` in any of the three gives `NA`. In a column each row is taken by itself: a row with `NA` stays
@@ -57,7 +57,7 @@ EXAMPLES
     > clamp(5, 0, 3)
     3
 
-    // Below the range, the lower limit; a Float among the three gives a Float.
+    // Below the range, the lower limit. A Float among the three gives a Float.
     > clamp(-1.5, 0, 3)
     0
 
@@ -65,7 +65,7 @@ EXAMPLES
     > clamp(1.5, 0, 3)
     1.5
 
-    // Row by row on the shipped wages: one worker's hours held between 30 and 40.
+    // Row by row on the built-in wages: one worker's hours kept between 30 and 40.
     > let w = dataset(wages).where(worker == 19).select([worker, year, wage, hours, exper])
     > w.add(held = clamp(hours, 30, 40))
     frame: 5 rows × 6 variables, panel worker × year

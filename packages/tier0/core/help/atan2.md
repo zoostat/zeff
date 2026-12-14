@@ -6,7 +6,7 @@ Angle of the point (x, y)
 ## Description
 The angle in radians, between -pi and pi, from the positive x axis to the point `(x, y)`, as a Float:
 `atan2(1, 1)` is pi/4 and `atan2(0, -1)` is pi. Unlike `atan(y / x)` it uses the signs of both
-coordinates, so every quadrant is told apart and `x = 0` is no division by zero; `atan2(0, 0)` is
+coordinates, so every quadrant is told apart and `x = 0` is no division by zero. `atan2(0, 0)` is
 `0`. Note the order of the arguments, `y` first, as in R, C and Python. `NA` in either gives `NA`.
 Given columns, `atan2` applies row by row and returns a column of Floats.
 
@@ -15,7 +15,7 @@ Given columns, `atan2` applies row by row and returns a column of Floats.
 - x: The horizontal coordinate, likewise.
 
 ## Value
-A Float; a column of Floats when an argument is a column.
+A Float, or a column of Floats when an argument is a column.
 
 ## Missing values
 `NA` in either coordinate gives `NA`. In columns each row is taken by itself, and nothing is printed.

@@ -38,7 +38,7 @@ note: 26 rows with NA in wage dropped (line 2)
 - In `color:` a bare name is a variable, mapped to colours, and a text in quotes is one colour for every mark: `color: union`, `color: "steelblue"`.
 - A plot is a value: it is bound to a name, added to, and written with `export("output/fig.pdf")`, as PDF, SVG or PNG by the ending of the file's name.
 - Rows with `NA` in a variable that is drawn are left out and counted in a note.
-- `scale_x(limits:)` sets what is seen and says how many marks fell outside; rows are removed with `where`.
+- `scale_x(limits:)` sets what is seen and says how many marks fell outside. Rows are removed with `where`.
 - `facet(by: industry)` draws a panel for each group, on shared scales unless `scales:` says otherwise.
 - The colours are fixed and safe for colour-blind readers, and a figure comes out the same on every machine.
 
@@ -48,7 +48,7 @@ note: 26 rows with NA in wage dropped (line 2)
 | .scale_y(log) | + scale_y_log10() | the option yscale(log) |
 | .export("output/fig.pdf") | ggsave("output/fig.pdf") | graph export fig.pdf |
 
-ggplot2 joins the parts of a plot with `+`; here each part is a function called on the plot before it.
+ggplot2 joins the parts of a plot with `+`. Here each part is a function called on the plot before it.
 
 ## Functions
 plot of a frame, points, lines, bars, histogram of a plot, facet, scale_x, scale_y, labels, theme, export, scatter, line, step, area, ribbon, rug, hline, vline, errorbars, text, annotate, legend, scale

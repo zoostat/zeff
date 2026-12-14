@@ -7,7 +7,7 @@ Variable list outside a frame method, for loops and functions that build lists
 Names one or more variables where there is no frame to look them up in: in a `for` loop that runs
 over variables, and in a function that builds a list of them. Inside a frame method a list of bare
 names, `[lwage, hours]`, is already a list of variables, so `vars` is not needed there. A range,
-`x1..x9`, may stand among the names; it is kept as written and expanded, by position, against the
+`x1..x9`, may stand among the names. It is kept as written and expanded, by position, against the
 frame the list meets, so `vars(age, x1..x50)` names fifty-one variables of whichever frame it is
 used with. Each variable is checked against that frame when the statement runs.
 
@@ -15,7 +15,7 @@ A loop variable over `vars(...)` stands for the variable it holds: in `for y in 
 { wages.reg(y ~ educ) }` the formula is `lwage ~ educ` in the first pass and `hours ~ educ` in the
 second, and each fit keeps its variable's name. A list of exactly one variable is accepted
 wherever a function takes one variable, directly or through an option record, so
-`{ se: robust, cluster: vars(firm) }` can be named once and spread into every call; a list of
+`{ se: robust, cluster: vars(firm) }` can be named once and spread into every call. A list of
 two or more there is an error (Z0401). Like Stata's global macros holding a varlist, with the
 names checked rather than pasted.
 
@@ -34,8 +34,8 @@ A `Vars`, the list of names in the order written, which prints as the names sepa
 | vars(x1..x9) | paste0("x", 1:9) | local xs x1-x9 |
 
 In R the names are text, or are picked by the selection helpers of `dplyr`. In Stata a macro is
-pasted into the command as it stands, so a misspelt name is found only where the command fails;
-here each name is checked against the frame the list meets, and the message names the frame.
+pasted into the command as it stands, so a misspelt name is found only where the command fails.
+Here each name is checked against the frame the list meets, and the message names the frame.
 
 ## Related tasks
 - For the names of a frame's variables, use `variables`.
@@ -49,7 +49,7 @@ variables, select, is
 > vars(wage, hours)
 wage, hours
 
-// A loop over variables of the shipped wages: the loop variable stands for the variable it holds.
+// A loop over variables of the built-in wages: the loop variable stands for the variable it holds.
 > let w = dataset(wages)
 > for y in vars(wage, hours) {
 >     print(w.mean(y))

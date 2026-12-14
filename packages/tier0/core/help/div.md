@@ -6,27 +6,25 @@ Floored division
 ## Description
 The quotient of `a` by `b` rounded towards negative infinity, as Python's `//` and R's `%/%`
 compute it: `div(7, 2)` is `3` and `div(-7, 2)` is `-4`, so that `a == b * div(a, b) + mod(a, b)`
-always holds. With two Ints the result is an Int, and a divisor of zero is an error (Z0212); with a
+always holds. With two Ints the result is an Int, and a divisor of zero is an error (Z0212). With a
 Float the result is a Float and follows `/`: a division by zero gives `Inf` or `-Inf` with a warning
 and `0 / 0` gives `NA` with a warning. `NA` gives `NA`. Given columns, `div` applies row by row and
 returns a column.
 
-The operator `/` always gives a Float; `div` is the way to a whole-number quotient.
+The operator `/` always gives a Float. `div` is the way to a whole-number quotient.
 
 ## Arguments
 - a: The dividend, an Int or a Float, or a column of either.
 - b: The divisor, likewise.
 
 ## Value
-An Int when both are Ints, a Float otherwise; a column of the same when an argument is a column.
+An Int when both are Ints, a Float otherwise, or a column of the same when an argument is a column.
 
 ## Missing values
 `NA` in either argument gives `NA`. In columns each row is taken by itself, and no row is dropped.
 
 ## Details
-With Floats the quotient is taken from the exact remainder, never from `floor(a / b)`, which would
-round `7.5 / 0.1` up to 75 although 0.1 is a little more than a tenth as the machine holds it:
-`div(7.5, 0.1)` is `74`, as in Python and R. The one Int quotient that does not fit in 64 bits,
+With Floats the quotient is taken from the exact remainder, never from `floor(a / b)`, which would round `7.5 / 0.1` up to 75 although 0.1 is a little more than a tenth as the machine stores it. So `div(7.5, 0.1)` is `74`, as in Python and R. The one Int quotient that does not fit in 64 bits,
 `div(-9223372036854775808, -1)`, is an error (Z0211).
 
 ## A common mistake
@@ -36,14 +34,14 @@ Dividing whole numbers by zero. There is no whole-number quotient, and the state
 error[Z0212]: division by zero: `div(7, 0)` has no value
   = help: test the divisor first, as in `b != 0 && div(a, b) > 1`. With Floats, `div` and `mod` follow `/` and give Inf or NA with a warning
 
-Keep the rows with a divisor first, `where(b != 0)`; with a Float, `div(7.0, 0)` follows `/` and gives `Inf` with a warning.
+Keep the rows with a divisor first, `where(b != 0)`. With a Float, `div(7.0, 0)` follows `/` and gives `Inf` with a warning.
 
 ## Coming from R or Stata
 | div(a, b) | a %/% b | floor(a / b) |
 
 Stata has no operator for it, and `int(a / b)` there rounds towards zero, so it differs for a
 negative quotient: `div(-7, 2)` is `-4`, `int(-7 / 2)` is `-3`. R's `%/%` on integers gives `NA`
-for a divisor of zero; Zeff stops with an error.
+for a divisor of zero. Zeff stops with an error.
 
 ## Related tasks
 - For the remainder, use `mod`.
@@ -67,7 +65,7 @@ mod, floor
 > div(7.5, 2)
 3
 
-// Row by row on the shipped wages: the decade of each year.
+// Row by row on the built-in wages: the decade of each year.
 > let w = dataset(wages).where(worker == 19).select([worker, year, wage, hours, exper])
 > w.add(decade = div(year, 10) * 10)
 frame: 5 rows × 6 variables, panel worker × year

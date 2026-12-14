@@ -6,7 +6,7 @@ Items in a list, or code points in a string
 ## Description
 The number of items in a list, of Unicode scalar values (code points) in a string, of rows in a
 column, or of entries in a mapping. The length of a column is the number of its rows, so inside
-`add` it is one number on every row; `n_chars` gives the length of each text of a column. A
+`add` it is one number on every row. `n_chars` gives the length of each text of a column. A
 string is counted in code points, never in bytes or in
 grapheme clusters (section 3.8 of the Language Reference): `len("café")` is 4, and an accent
 written as a combining mark is its own code point, so `len("e\u{301}")` is 2. `NA` gives `NA`.
@@ -22,7 +22,7 @@ use. Like R's `length` and `nchar(type = "chars")`.
 An Int.
 
 ## Missing values
-`NA` in place of the list or the text gives `NA`. An `NA` inside a list is an item like any other and is counted: `len([1, NA])` is `2`; `n_missing` counts the missing ones. A `Failed` item is not counted, and warning W0801 says how many there were.
+`NA` in place of the list or the text gives `NA`. An `NA` inside a list is an item like any other and is counted: `len([1, NA])` is `2`. `n_missing` counts the missing ones. A `Failed` item is not counted, and warning W0801 says how many there were.
 
 ## A common mistake
 Asking for the length of a frame, as R's `nrow` or `length` would be asked. A frame has rows and variables, and `len` counts neither:
@@ -38,8 +38,8 @@ Ask for the one meant: `dataset(wages).n_rows()` is `18412`, and `n_cols()` coun
 | len("café") | nchar("café") | ustrlen("café") |
 | len(d["x"]) | length(d$x) | _N |
 
-Stata has no list of values; a local macro of words is the nearest thing. Stata's `strlen` counts
-bytes, so an accented letter counts twice there; its `ustrlen` counts as `len` does.
+Stata has no list of values. A local macro of words is the nearest thing. Stata's `strlen` counts
+bytes, so an accented letter counts twice there. Its `ustrlen` counts as `len` does.
 
 ## Related tasks
 - For the rows of a frame, use `n_rows`.
@@ -62,7 +62,7 @@ first, last, append, reversed, attempt
 > len([1, NA])
 2
 
-// The rows of a column of the shipped wages.
+// The rows of a column of the built-in wages.
 > len(dataset(wages)["wage"])
 18412
 

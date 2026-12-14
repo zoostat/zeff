@@ -21,10 +21,10 @@ Stata's `misstable`.
 An Int, 0 when nothing is missing.
 
 ## Missing values
-It counts them. In a list, an `NA` item is counted; a `Failed` item is neither missing nor present and is skipped with warning W0801.
+It counts them. In a list, an `NA` item is counted. A `Failed` item is neither missing nor present and is skipped with warning W0801.
 
 ## A common mistake
-Giving a list of variables inside `add`, to count the missing values across each row. The list has two items, both variables and neither `NA`, so the count would be 0 in every row; the call is refused, and the help says how to count across a row:
+Giving a list of variables inside `add`, to count the missing values across each row. The list has two items, both variables and neither `NA`, so the count would be 0 in every row. The call is refused, and the help says how to count across a row:
 
 > frame(x1 = [1, NA], x2 = [NA, 2]).add(k = n_missing([x1, x2]))
 error[Z0401]: `n_missing` counts the missing values of one variable or of a list of values, but this is a list of 2 variables
@@ -54,7 +54,7 @@ is_missing, fill_missing, len, coalesce
 > n_missing([1, 2, 3])
 0
 
-// A column of the shipped wages: 211 rows have no wage.
+// A column of the built-in wages: 211 rows have no wage.
 > n_missing(dataset(wages)["wage"])
 211
 

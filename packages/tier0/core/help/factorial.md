@@ -7,21 +7,21 @@ n! as a Float, so factorial(25) is finite
 The factorial of a whole number, n × (n − 1) × … × 1, as a Float, so that it does not stop at the
 20! that fits a 64-bit Int: `factorial(25)` is 1.55112e+25 and `factorial(170)` is the largest
 finite one. A negative `n` gives `NA` with a warning (W0205), as section 4.1 of the Language
-Reference has it; `n` above 170 gives `Inf` with a warning (W0204). `NA` gives `NA`. Given a
+Reference has it. `n` above 170 gives `Inf` with a warning (W0204). `NA` gives `NA`. Given a
 column, `factorial` applies row by row, returns a column, and counts the rows that warned in one
-line. Like R's `factorial()`; Stata has no factorial function and uses `exp(lnfactorial())`.
+line. Like R's `factorial()`. Stata has no factorial function and uses `exp(lnfactorial())`.
 
 ## Arguments
 - n: A whole number from 0, or a column of Ints.
 
 ## Value
-A Float; a column of Floats when `n` is a column.
+A Float, or a column of Floats when `n` is a column.
 
 ## Missing values
-`NA` gives `NA`. A negative number also gives `NA`, with warning W0205, and a number above 170 gives `Inf`, with warning W0204; in a column the rows of each are counted in one warning.
+`NA` gives `NA`. A negative number also gives `NA`, with warning W0205, and a number above 170 gives `Inf`, with warning W0204. In a column the rows of each are counted in one warning.
 
 ## Details
-Each value from 0! to 170! is the double nearest the exact integer, held in a table, so every
+Each value from 0! to 170! is the double nearest the exact integer, kept in a table, so every
 factorial is correctly rounded on every target. For other arguments see `gamma`: Γ(n + 1) = n!,
 and `log_gamma(n + 1)` gives log n! without overflow.
 
@@ -38,7 +38,7 @@ Work with the logarithm, which stays finite: `log_gamma(171 + 1)` is the logarit
 ## Coming from R or Stata
 | factorial(n) | factorial(n) | exp(lnfactorial(n)) |
 
-Stata has the logarithm only. R returns `NaN` with a warning for a negative number; Zeff returns
+Stata has the logarithm only. R returns `NaN` with a warning for a negative number. Zeff returns
 `NA` and counts the rows.
 
 ## Related tasks
@@ -64,7 +64,7 @@ choose, gamma, log_gamma
 > factorial(170)
 7.25742e+306
 
-// Row by row; nothing to order is one order.
+// Row by row. Nothing to order is one order.
 > frame(n = [0, 1, 5, 10, NA]).add(orders = factorial(n))
 frame: 5 rows × 2 variables
 

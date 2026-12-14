@@ -4,7 +4,7 @@
 Inverse tangent
 
 ## Description
-The angle in radians, between -pi/2 and pi/2, whose tangent is `x`, as a Float; it is defined for
+The angle in radians, between -pi/2 and pi/2, whose tangent is `x`, as a Float. It is defined for
 every number, and `atan(Inf)` is pi/2. `NA` gives `NA`. Given a column, `atan` applies row by row
 and returns a column of Floats. For the angle of a point, which needs the signs of both coordinates,
 use `atan2`.
@@ -13,7 +13,7 @@ use `atan2`.
 - x: An Int or a Float, or a column of either.
 
 ## Value
-A Float; a column of Floats when `x` is a column.
+A Float, or a column of Floats when `x` is a column.
 
 ## Missing values
 `NA` gives `NA`. In a column each row is taken by itself: a row with `NA` stays `NA`, no row is dropped and nothing is printed for it.

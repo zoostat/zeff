@@ -6,23 +6,22 @@ Gamma function (the distribution is dist.gamma)
 ## Description
 Γ(x), the gamma function, which extends the factorial to every real number: Γ(n) = (n − 1)! at
 the whole numbers, and Γ(½) = √π. It has poles at zero and the negative whole numbers, where the
-result is `NA` with a warning (W0205), as section 4.1 of the Language Reference has it; above
+result is `NA` with a warning (W0205), as section 4.1 of the Language Reference has it. Above
 171.6 it exceeds the largest Float and gives `Inf` with a warning (W0204). `NA` gives `NA`. Given a
 column, `gamma` applies row by row, returns a column, and counts the rows that warned in one line.
-Like R's `gamma()` and Stata's `exp(lngamma())`; the distribution of that name is `dist.gamma`.
+Like R's `gamma()` and Stata's `exp(lngamma())`. The distribution of that name is `dist.gamma`.
 
 ## Arguments
 - x: An Int or a Float, or a column of either.
 
 ## Value
-A Float; a column of Floats when `x` is a column.
+A Float, or a column of Floats when `x` is a column.
 
 ## Missing values
-`NA` gives `NA`. A pole also gives `NA`, with warning W0205, and a number above 171.6 gives `Inf`, with warning W0204; in a column the rows of each are counted in one warning.
+`NA` gives `NA`. A pole also gives `NA`, with warning W0205, and a number above 171.6 gives `Inf`, with warning W0204. In a column the rows of each are counted in one warning.
 
 ## Details
-At the whole numbers 1 to 171 the value is the exact factorial from the table `factorial` uses;
-elsewhere it is the `tgamma` of the engine's one pure-Rust maths library (a port of musl's),
+At the whole numbers 1 to 171 the value is the exact factorial from the table `factorial` uses. Elsewhere it is the `tgamma` of the engine's one pure-Rust maths library (a port of musl's),
 within two units in the last place of the exact value, the same bits on every target. The
 reflection formula Γ(x) Γ(1 − x) = π / sin(πx) serves negative arguments.
 
@@ -39,7 +38,7 @@ Work with the logarithm, which stays finite: `log_gamma(200)`.
 ## Coming from R or Stata
 | gamma(x) | gamma(x) | exp(lngamma(x)) |
 
-Stata has the logarithm only. At a pole R returns `NaN` with a warning; Zeff returns `NA` and says
+Stata has the logarithm only. At a pole R returns `NaN` with a warning. Zeff returns `NA` and says
 that it is a pole. The gamma distribution is `dist.gamma` here, `dgamma` and its family in R.
 
 ## Related tasks

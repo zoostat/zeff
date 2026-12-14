@@ -14,7 +14,7 @@ Floats.
 - x: An Int or a Float, or a column of either.
 
 ## Value
-A Float; a column of Floats when `x` is a column.
+A Float, or a column of Floats when `x` is a column.
 
 ## Missing values
 `NA` gives `NA`. In a column each row is taken by itself: a row with `NA` stays `NA`, no row is dropped and nothing is printed for it.
@@ -25,7 +25,7 @@ Within two units in the last place of the exact value on every target. `log1p` i
 ## Coming from R or Stata
 | expm1(x) | expm1(x) | expm1(x) |
 
-Stata has the function in its recent releases only; before them `exp(x) - 1` was the only form
+Stata has the function in its recent releases only. Before them `exp(x) - 1` was the only form
 there, and it loses its digits near zero.
 
 ## Related tasks
@@ -50,7 +50,7 @@ exp, log1p
 > expm1(0.05)
 0.0512711
 
-// Row by row on the shipped wages: `log1p` undone, so `back` equals `exper`.
+// Row by row on the built-in wages: `log1p` undone, so `back` equals `exper`.
 > let w = dataset(wages).where(worker == 19).select([worker, year, wage, hours, exper])
 > w.add(lexper = log1p(exper), back = expm1(lexper))
 frame: 5 rows × 7 variables, panel worker × year

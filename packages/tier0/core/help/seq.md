@@ -5,9 +5,9 @@ Numeric sequence with any step
 
 ## Description
 The numbers from `from` towards `to` in steps of `step` (1 unless given). Whole-number steps are
-also written `2..5`, which is `seq(2, 5)`. With Ints throughout the values are Ints and exact;
-with any Float they are Floats. The count is fixed first, from the arithmetic: the number of
-values is `truncate((to - from) / step + 1e-10) + 1`, and each value is `from + i × step` computed
+also written `2..5`, which is `seq(2, 5)`. With Ints throughout the values are Ints and exact.
+With any Float they are Floats. The count is fixed first, from the arithmetic: the number of
+values is `truncate((to - from) / step + 1e-10) + 1`. Each value is `from + i × step` computed
 afresh, never by adding the step to the previous value, so that `seq(0, 1, step: 0.1)` has 11
 values and no error builds up along it. A value that the tolerance lets past `to` is brought
 back to `to`. A step of 0, a step that points away from `to`, an argument that is `NA` or
@@ -17,8 +17,8 @@ error: count down with `step: -1`. Like R's `seq(from, to, by)`, to the bit.
 
 ## Arguments
 - from: The first value.
-- to: The value to reach; the last value does not pass it.
-- step: The distance between values, with the sign of `to - from`; 1 unless given.
+- to: The value to reach. The last value does not pass it.
+- step: The distance between values, with the sign of `to - from`. 1 unless given.
 
 ## Value
 A list of Ints when `from`, `to` and `step` are all Ints, otherwise a list of Floats.
@@ -37,7 +37,7 @@ Give the step its sign: `seq(5, 1, step: -1)`.
 | seq(0, 1, step: 0.25) | seq(0, 1, by = 0.25) | numlist "0(0.25)1" |
 | seq(5, 1, step: -1) | seq(5, 1) or 5:1 | numlist "5(-1)1" |
 
-R counts down by itself when `to` is below `from`; here that is an error, since a loop over
+R counts down by itself when `to` is below `from`. Here that is an error, since a loop over
 `seq(1, n)` with `n` at 0 would otherwise run twice, over 1 and 0. The values agree with R's to
 the last bit.
 

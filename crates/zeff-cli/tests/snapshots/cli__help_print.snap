@@ -13,21 +13,21 @@ USAGE
     print(x, ..., sep: Str = " ")
 
 DESCRIPTION
-    Prints each value through the display interface that `core` declares and every type implements, so a
-    value prints the way it prints when a statement that is not a `let` stands on its own: an Int in full, a
-    Float to six significant digits, text and Bool as they are, `NA` as written.
+    Prints each value through the display interface that `core` declares and every type implements. A value
+    then prints as it does in a statement of its own, other than `let`: an Int in full, a Float to six
+    significant digits, text and Bool as they are, `NA` as written.
 
     Plain values given side by side, a number, a text, a Bool, a date, a time or `NA`, share one line, with
     `sep:` between them, a space unless given. Any other value, a frame, a list, a record, a column, a
-    result, a table or a plot, ends the line and prints as its own block, as it does alone, and the plain
-    values after it begin a new line. Every line ends, so a script never writes `"\n"`.
+    result, a table or a plot, ends the line and prints as its own block, as it does alone. The plain values
+    after it begin a new line. Every line ends, so a script never writes `"\n"`.
 
     `print` returns nothing: it is a statement, and its result cannot be bound or passed on (Z0206).
 
 ARGUMENTS
-    x           Any. The value to print; any type.
-    sep:        Str = " ". The text between the plain values of one line; a space unless given.
-    ...         Any. Further values, printed after it: on the same line when both are plain values.
+    x           Any. The value to print. Any type.
+    sep:        Str = " ". The text between the plain values of one line. A space unless given.
+    ...         Any. Further values, printed after it, on the same line when both are plain values.
 
 VALUE
     Nothing.
@@ -72,7 +72,7 @@ COMING FROM R OR STATA
     print("a", "b", sep: "\t")   cat("a", "b", sep = "\t"); cat("\n")   display "a" _tab "b"
     print(d)                     print(d)                               list
 
-    R's `print` takes one value and `cat` several; here one function does both, and every line ends without
+    R's `print` takes one value and `cat` several. Here one function does both, and every line ends without
     `"\n"`. R's `paste` builds the text without printing it, as `format` and `+` on texts do here.
 
 RELATED TASKS

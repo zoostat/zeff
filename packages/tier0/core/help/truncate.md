@@ -13,7 +13,7 @@ by row and returns a column of Floats. R calls this function `trunc`.
 - x: An Int or a Float, or a column of either.
 
 ## Value
-A Float; a column of Floats when `x` is a column.
+A Float, or a column of Floats when `x` is a column.
 
 ## Missing values
 `NA` gives `NA`. In a column each row is taken by itself: a row with `NA` stays `NA`, no row is dropped and nothing is printed for it.
@@ -41,7 +41,7 @@ floor, ceil, round
 > truncate(-2.7)
 -2
 
-// Row by row on the shipped wages: the tens of each wage.
+// Row by row on the built-in wages: the tens of each wage.
 > let w = dataset(wages).where(worker == 19).select([worker, year, wage, hours, exper])
 > w.add(tens = truncate(wage / 10))
 frame: 5 rows × 6 variables, panel worker × year

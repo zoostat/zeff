@@ -4,7 +4,7 @@
 Smallest of two or more values, row by row
 
 ## Description
-The smallest of the values given. With Ints the result is an Int; with any Float it is a Float. Any
+The smallest of the values given. With Ints the result is an Int. With any Float it is a Float. Any
 `NA` among the values gives `NA`, as section 4.1 of the Language Reference has it and as R's `pmin`
 does (Stata's `min` skips missing values instead). Given columns, `min` applies row by row, a scalar
 standing for its value in every row, and returns a column: `min(wages["hours"], 38)` caps the hours at
@@ -16,7 +16,7 @@ standing for its value in every row, and returns a column: `min(wages["hours"], 
 - ...: Further values or columns.
 
 ## Value
-An Int when every value is an Int, a Float otherwise; a column of the same when any argument is a
+An Int when every value is an Int, a Float otherwise. A column of the same when any argument is a
 column.
 
 ## Missing values
@@ -29,8 +29,8 @@ Exact. Columns must have the same number of rows (Z0217).
 | min(a, b) | pmin(a, b) | min(a, b) |
 | data.min(var) | min(x, na.rm = TRUE) | summarize x, then r(min) |
 
-In R `min(a, b)` on two vectors is one number, the smallest of all their values; the row-by-row
-function there is `pmin`. Stata's `min` skips a missing value and returns the other; Zeff, like
+In R `min(a, b)` on two vectors is one number, the smallest of all their values. The row-by-row
+function there is `pmin`. Stata's `min` skips a missing value and returns the other. Zeff, like
 R's `pmin`, returns `NA`.
 
 ## Related tasks
@@ -56,7 +56,7 @@ max, abs
 > min(1, NA)
 NA
 
-// Row by row on the shipped wages: hours capped at 38.
+// Row by row on the built-in wages: hours capped at 38.
 > let w = dataset(wages).where(worker == 19).select([worker, year, wage, hours, exper])
 > w.add(capped = min(hours, 38))
 frame: 5 rows × 6 variables, panel worker × year

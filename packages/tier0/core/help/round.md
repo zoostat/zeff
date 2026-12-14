@@ -12,24 +12,24 @@ Round to decimal places or significant digits
 `x` rounded to `digits:` decimal places (none by default; a negative count rounds to tens, hundreds
 and so on) or, with `sig:`, to that many significant digits, as a Float. A value exactly halfway
 between two candidates goes to the even one, as R rounds (`round(2.5)` is `2`, `round(3.5)` is
-`4`); `mode: away` sends it away from zero instead, as Stata and Excel round (`round(2.5, mode:
+`4`). `mode: away` sends it away from zero instead, as Stata and Excel round (`round(2.5, mode:
 away)` is `3`). `NA` gives `NA`. Given a column, `round` applies row by row and returns a column of
 Floats.
 
 Whether a value is halfway is decided on the number as the machine holds it: `2.675` is a little
 below 2.675 in binary, so `round(2.675, digits: 2)` is `2.67` under both modes, as in Python and
-Stata; R 4 rounds a few such numbers the other way.
+Stata. R 4 rounds a few such numbers the other way.
 
 ## Arguments
 - x: An Int or a Float, or a column of either.
-- digits: The number of decimal places, an Int; 0 by default. Negative counts round to the left of
+- digits: The number of decimal places, an Int. 0 by default. Negative counts round to the left of
   the decimal point: `digits: -2` rounds to hundreds.
-- sig: The number of significant digits, an Int of at least 1, instead of `digits:`; the two
+- sig: The number of significant digits, an Int of at least 1, instead of `digits:`. The two
   cannot be given together (Z0410).
-- mode: `even` (the default) rounds a tie to the even candidate; `away` rounds it away from zero.
+- mode: `even` (the default) rounds a tie to the even candidate. `away` rounds it away from zero.
 
 ## Value
-A Float; a column of Floats when `x` is a column.
+A Float, or a column of Floats when `x` is a column.
 
 ## Missing values
 `NA` gives `NA`. In a column each row is taken by itself: a row with `NA` stays `NA`, no row is dropped and nothing is printed for it.
@@ -55,7 +55,7 @@ Give one of them: `round(2.567, digits: 1)` is `2.6`, and `round(2.567, sig: 2)`
 | round(x, mode: away) | no single function | round(x) |
 
 Stata's second argument is the unit to round to, not a number of digits: `round(x, 0.01)` there is
-`round(x, digits: 2)` here. A tie goes to the even number by default, as in R; `mode: away` gives
+`round(x, digits: 2)` here. A tie goes to the even number by default, as in R. `mode: away` gives
 the rounding of Stata and of a spreadsheet.
 
 ## Related tasks
@@ -89,7 +89,7 @@ floor, ceil, truncate
 > round(123456.789, sig: 3)
 123000
 
-// Row by row on the shipped wages: each wage to the nearest whole number.
+// Row by row on the built-in wages: each wage to the nearest whole number.
 > let w = dataset(wages).where(worker == 19).select([worker, year, wage, hours, exper])
 > w.add(whole = round(wage))
 frame: 5 rows × 6 variables, panel worker × year

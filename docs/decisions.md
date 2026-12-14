@@ -10175,3 +10175,18 @@ Then every message the check still listed:
 **How it was checked.** The conformance record changed in eleven printed outputs besides the error streams. For each, the text this build prints, with the old wording put back by rule, gives exactly the digest the record held before.
 
 **Reason.** Release 0.11.0, step 9e; open decision #386, point 1.
+
+## 14 December 2026: release 0.11.0, step 10 split, and step 10a, the prose of `core` and the language pages
+
+**Split.** The style check counted about 2,440 places in the help pages: 1,750 semicolons, 490 long sentences, 175 private words and 30 second colons. Each must be read, so step 10 is split by package into 10a to 10g, of about 350 places each. Steps 10d and 10e, the prose of the statistical packages, are at extra-high effort, since a formula reworded is where a wrong digit hides. The last part refuses help pages and front pages.
+
+**How a semicolon is rewritten.** A script proposes the change for each sentence the check lists, including its wrapped lines, and every change is read before it is kept:
+- a full stop and a capital;
+- a comma before "and", "but", "or" or "so";
+- in a return value, ", or" before "a column…", as in "A Float, or a column of Floats when `x` is a column".
+
+Semicolons inside brackets, lists with gaps and long sentences are written by hand. Code spans, maths, example code, printed output and the rows of the R and Stata tables are never touched, and a diff of those lines is checked empty.
+
+**The private words in help.** "Shipped" (a built-in dataset) becomes "built-in". "Held" and "carried" become "kept", "stored" or "running", as the sentence needs.
+
+**Reason.** Release 0.11.0, step 10; open decision #386, point 1.

@@ -1,12 +1,12 @@
 # `if`, `else` and `case`
 
 ## Summary
-`if` chooses what a script does, on one true or false; `case` chooses a value, row by row.
+`if` chooses what a script does, on one true or false. `case` chooses a value, row by row.
 
 ## What it is
 `if` takes one true or false and runs its block, or the block after `else`. It is a value
 too: `let reps = if small { 5000 } else { 1000 }`. `case` gives a value that depends on
-conditions checked in order; on the variables of a frame it works row by row, which is how
+conditions checked in order. On the variables of a frame it works row by row, which is how
 a variable is cut into bands.
 
 The two are kept apart on purpose. `if` on a column is an error whose help names `case`,
@@ -38,10 +38,10 @@ tabulate: the frame, band
 ## Rules worth knowing
 - `if` takes one `Bool`: a column or an `NA` is an error, never a guess.
 - An `else` stands on the line of the `}` before it, and an `if` used as a value must have one.
-- `case` checks its arms in order and the first true one wins; `_` catches the rest, and stands last.
-- An arm whose condition is `NA` does not match, so `_` catches a row with a missing value too. Give such rows an arm of their own first, as the example does; without it the 211 rows with no wage would be counted as high.
+- `case` checks its arms in order and the first true one wins. `_` catches the rest, and stands last.
+- An arm whose condition is `NA` does not match, so `_` catches a row with a missing value too. Give such rows an arm of their own first, as the example does. Without it the 211 rows with no wage would be counted as high.
 - Without `_`, a row that matches no arm is `NA`, and a warning gives the count.
-- Every arm gives the same type; a whole number and a decimal one join to a `Float`, and `NA` fits any type.
+- Every arm gives the same type. A whole number and a decimal one join to a `Float`, and `NA` fits any type.
 
 ## Coming from R or Stata
 | if a { x } else { y } | if (a) x else y | if a { ... } else { ... } |
@@ -49,7 +49,7 @@ tabulate: the frame, band
 | case with several arms | dplyr's case_when, or cut for bands | generate, then replace ... if for each arm |
 | w.where(year > 2010) | subset(w, year > 2010) | the if after a command: summarize x if year > 2010 |
 
-Stata's `if` after a command chooses rows, which is `where` here; its `if` at the start of a line is this page's `if`.
+Stata's `if` after a command chooses rows, which is `where` here. Its `if` at the start of a line is this page's `if`.
 
 ## Functions
 is_missing, coalesce, bin, where

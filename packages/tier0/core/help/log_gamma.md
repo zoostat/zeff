@@ -14,10 +14,10 @@ counts the rows that warned in one line. Like R's `lgamma()` and Stata's `lngamm
 - x: An Int or a Float, or a column of either.
 
 ## Value
-A Float; a column of Floats when `x` is a column.
+A Float, or a column of Floats when `x` is a column.
 
 ## Missing values
-`NA` gives `NA`. A pole gives `Inf`, with warning W0204; in a column the rows that did so are counted in one warning.
+`NA` gives `NA`. A pole gives `Inf`, with warning W0204. In a column the rows that did so are counted in one warning.
 
 ## Details
 The `lgamma` of the engine's one pure-Rust maths library (a port of musl's), within a few units
@@ -40,7 +40,7 @@ Between the poles the function is finite: `log_gamma(-1.5)` is `0.860047`.
 | log_gamma(x) | lgamma(x) | lngamma(x) |
 | log_gamma(n + 1) | lfactorial(n) | lnfactorial(n) |
 
-The three agree wherever the gamma function is finite; each gives the logarithm of its size, so
+The three agree wherever the gamma function is finite. Each gives the logarithm of its size, so
 the sign of a negative value is lost in all three.
 
 ## Related tasks

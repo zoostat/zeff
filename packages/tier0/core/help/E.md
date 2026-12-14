@@ -15,7 +15,7 @@ and writes `exp(1)`.
 A Float, 2.718281828459045.
 
 ## Details
-The Float nearest to e; it prints to six significant digits as `2.71828`.
+The Float nearest to e. It prints to six significant digits as `2.71828`.
 
 ## Coming from R or Stata
 | E | exp(1) | exp(1) |

@@ -10,13 +10,13 @@ as a small sample. The warning is printed as the engine's own are (section 10.2 
 Reference) and is kept in the run record when that exists (release 0.11.0). With `code:` the
 warning carries a warning's code, `warning[W0205]: ...`, so that a function written in Zeff can
 raise the warning of section 11 that its page declares and a pragma `// zeff: allow(CODE) reason`
-can silence it; a code no warning has is an error (Z0401).
+can silence it. A code no warning has is an error (Z0401).
 `warn` returns nothing: it is a statement, and its result cannot be bound or passed on (Z0206).
 R has `warning`.
 
 ## Arguments
 - message: The text to print, a Str.
-- code: A warning's code to print the warning under, `W` and four digits, written bare (`code: W0205`) or as text; without it the warning carries no code.
+- code: A warning's code to print the warning under, `W` and four digits, written bare (`code: W0205`) or as text. Without it the warning carries no code.
 
 ## Value
 Nothing.
@@ -39,7 +39,7 @@ Leave `code:` out for a warning of your own, `warn("small sample")`, or copy the
 | warn("text") | warning("text") | display as error "text" |
 
 R collects its warnings and prints them when the top-level call ends, so they stand apart from
-the output that caused them; here a warning is printed under the output of its statement, with
+the output that caused them. Here a warning is printed under the output of its statement, with
 the line. Stata has no warnings of a script's own: red text printed with `display as error` is
 the nearest thing, and the do-file carries on.
 

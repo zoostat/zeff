@@ -4,7 +4,7 @@
 Reversed copy of a list
 
 ## Description
-A new list with the items of `list` in the opposite order; the list given is not changed.
+A new list with the items of `list` in the opposite order. The list given is not changed.
 `first(reversed(xs))` is `last(xs)`, and reversing twice gives the list back. Like R's `rev`.
 
 ## Arguments

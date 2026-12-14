@@ -5,7 +5,7 @@ e raised to x
 
 ## Description
 The exponential function, e to the power `x`, as a Float: `exp(0)` is `1` and `exp(1)` is `E`. A
-large `x` overflows to `Inf` and a very negative one underflows to `0`, as in R, without a warning;
+large `x` overflows to `Inf` and a very negative one underflows to `0`, as in R, without a warning.
 `NA` gives `NA`. Given a column, `exp` applies row by row and returns a column of Floats. It undoes
 `log`: `exp(log(x))` is `x`, so a coefficient on a log-wage equation turns back into a wage ratio
 with `exp`.
@@ -14,7 +14,7 @@ with `exp`.
 - x: An Int or a Float, or a column of either.
 
 ## Value
-A Float; a column of Floats when `x` is a column.
+A Float, or a column of Floats when `x` is a column.
 
 ## Missing values
 `NA` gives `NA`. In a column each row is taken by itself: a row with `NA` stays `NA`, no row is dropped and nothing is printed for it.
@@ -27,7 +27,7 @@ accurate form of `exp(x) - 1` near zero.
 ## Coming from R or Stata
 | exp(x) | exp(x) | exp(x) |
 
-A value too large for a Float is `Inf` in Zeff and in R; Stata returns missing. None of the three
+A value too large for a Float is `Inf` in Zeff and in R. Stata returns missing. None of the three
 warns.
 
 ## Related tasks
@@ -53,7 +53,7 @@ log, expm1, E
 > exp(0.08)
 1.08329
 
-// Row by row on the shipped wages: the logarithm undone, so `back` equals `wage`.
+// Row by row on the built-in wages: the logarithm undone, so `back` equals `wage`.
 > let w = dataset(wages).where(worker == 19).select([worker, year, wage, hours, exper])
 > w.add(lwage = log(wage), back = exp(lwage))
 frame: 5 rows × 7 variables, panel worker × year

@@ -24,15 +24,15 @@ bound to a name, the same one or another.
 ## Rules worth knowing
 - Names are case-sensitive: `Rate` and `rate` are two names, and writing one where only the other is bound is an error that suggests the right spelling.
 - A name starts with a letter or `_`, and holds letters, digits and `_`.
-- The names of the functions of `core`, such as `log` and `table`, cannot be bound to something else; a name of another package's function can, with a warning that the function is hidden.
-- The words of the language itself, such as `if`, `for`, `let` and `in`, are never names; a column with such a name is written in backticks.
-- `=` names an argument or a new variable, as in `add(double = wage * 2)`; a comparison is `==`.
+- The names of the functions of `core`, such as `log` and `table`, cannot be bound to something else. A name of another package's function can, with a warning that the function is hidden.
+- The words of the language itself, such as `if`, `for`, `let` and `in`, are never names. A column with such a name is written in backticks.
+- `=` names an argument or a new variable, as in `add(double = wage * 2)`. A comparison is `==`.
 
 ## Coming from R or Stata
 | let x = 5 | x <- 5 | scalar x = 5, or local x = 5 |
 | let w2 = w.add(v = a + b) | w2 <- transform(w, v = a + b) | generate v = a + b, which changes the data in memory |
 
-Stata holds one dataset in memory and commands change it; here, as in R, a frame is a value, and a changed frame is a new one.
+Stata holds one dataset in memory and commands change it. Here, as in R, a frame is a value, and a changed frame is a new one.
 
 ## Words
 let

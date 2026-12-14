@@ -8,14 +8,14 @@ The largest whole number that is not above `x`, as a Float: `floor(2.7)` is `2` 
 `-3`. An Int is returned unchanged, as a Float, and `NA` gives `NA`. Given a column, `floor` applies
 row by row and returns a column of Floats.
 
-The result is a Float, as in R, so that `floor(x)` on a Float column keeps the column's type; `to(x,
+The result is a Float, as in R, so that `floor(x)` on a Float column keeps the column's type. `to(x,
 Int)` makes an Int of it.
 
 ## Arguments
 - x: An Int or a Float, or a column of either.
 
 ## Value
-A Float; a column of Floats when `x` is a column.
+A Float, or a column of Floats when `x` is a column.
 
 ## Missing values
 `NA` gives `NA`. In a column each row is taken by itself: a row with `NA` stays `NA`, no row is dropped and nothing is printed for it.
@@ -48,7 +48,7 @@ ceil, truncate, round
 > floor(-2.7)
 -3
 
-// Row by row on the shipped wages: each wage in whole units.
+// Row by row on the built-in wages: each wage in whole units.
 > let w = dataset(wages).where(worker == 19).select([worker, year, wage, hours, exper])
 > w.add(whole = floor(wage))
 frame: 5 rows × 6 variables, panel worker × year

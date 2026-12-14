@@ -13,10 +13,10 @@ counts the rows that gave `NA` in one warning.
 - x: An Int or a Float, or a column of either.
 
 ## Value
-A Float; a column of Floats when `x` is a column.
+A Float, or a column of Floats when `x` is a column.
 
 ## Missing values
-`NA` gives `NA`. A negative number also gives `NA`, with warning W0205; in a column the rows that did so are counted in one warning, and no row is dropped.
+`NA` gives `NA`. A negative number also gives `NA`, with warning W0205. In a column the rows that did so are counted in one warning, and no row is dropped.
 
 ## Details
 Correctly rounded: the square root is the one operation beyond the four of arithmetic that IEEE 754
@@ -50,11 +50,11 @@ abs, exp, log
 > sqrt(16)
 4
 
-// Six digits are printed; the value is correct to the last bit.
+// Six digits are printed. The value is correct to the last bit.
 > sqrt(2)
 1.41421
 
-// Row by row on the shipped wages: the root of each year's hours.
+// Row by row on the built-in wages: the root of each year's hours.
 > let w = dataset(wages).where(worker == 19).select([worker, year, wage, hours, exper])
 > w.add(root = sqrt(hours))
 frame: 5 rows × 6 variables, panel worker × year

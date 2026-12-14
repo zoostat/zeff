@@ -4,18 +4,17 @@
 A category's levels, in order
 
 ## Description
-The levels of a category column as a list of text, in the order the category has them: the order
-`category` gave or `levels:` named, which is the order of the indicators in a model, with the
+The levels of a category column as a list of text, in the order the category has them, the order `category` gave or `levels:` named. It is the order of the indicators in a model, with the
 first level the base unless `base` chooses another. R has `levels`.
 
 ## Arguments
-- var: A category column; inside a frame method, the variable's name.
+- var: A category column. Inside a frame method, the variable's name.
 
 ## Value
 A `List<Str>`.
 
 ## Missing values
-`NA` is not a level and is not listed; a level with no rows is still a level and is listed.
+`NA` is not a level and is not listed. A level with no rows is still a level and is listed.
 
 ## A common mistake
 Asking for the levels of a text variable. Text has distinct values, not levels, until it is made a category:
@@ -29,8 +28,8 @@ Make the category first: `levels(category(staff["dept"]))`.
 ## Coming from R or Stata
 | levels(x) | levels(x) | levelsof x |
 
-R's `levels` of a character vector is `NULL`, without a word; here that is an error. Stata's
-`levelsof` lists the distinct values present; `levels` lists the levels the category has, with
+R's `levels` of a character vector is `NULL`, without a word. Here that is an error. Stata's
+`levelsof` lists the distinct values present. `levels` lists the levels the category has, with
 or without rows.
 
 ## Related tasks
@@ -52,7 +51,7 @@ HR
 IT
 Sales
 
-// The levels of a category of the shipped wages, in the order the data gives them.
+// The levels of a category of the built-in wages, in the order the data gives them.
 > levels(dataset(wages)["industry"])
 Agriculture
 Mining
