@@ -1908,3 +1908,7 @@ At step 9e of release 0.11.0, which rewords the last messages under point 1 of o
 - Section 7.3, the help of W0510: "adjusting for a mediator removes part of the effect of training. Drop tenure to estimate the total effect".
 - Section 11, the example of Z0803: "estimates diverge. Maximum likelihood does not exist".
 - The help examples, the page of `attempt`: the failure a failed value holds is a sentence of its own, "It failed with Z0801 at line 1. No row remains to fit the model: the frame has no rows".
+
+## 14 December 2026 — zeff_open_decisions.md, #391 new
+
+At the owner's word ("Add the estimates columns as an open decision"), a new open entry, #391. `estimates()` of a `margins` result with `at:` keeps the held values only inside the text of `term`, so the adjusted predictions cannot be plotted or read elsewhere without taking that text apart. It offers three options: columns named as the held variables (recommended), the same columns prefixed `at_`, or no change. Deadline 0.13.0, before `prediction_plot`. No normative text is changed.

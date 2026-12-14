@@ -8472,3 +8472,19 @@ Raised on 13 December 2026 by the owner: "default data view freezes column 1. Us
 *Release.* Zemp Lite 0.4, a step after step 10 of its checklist, while the Data grid is new and before step 27 makes the pages and pictures of the Data place again. Recommended model and effort: model 2 · medium.
 
 *What it revises.* #75 (frozen columns: the user now chooses them) and the Data viewer of section 5 of the Zemp Specification. *Specification.* Under the freeze (#40) nothing is changed now: section 5's "frozen first column" is amended at the step that builds it, and logged.
+
+### 391. The held values of `margins(at:)` as columns of `estimates()`
+
+Raised on 14 December 2026 by the owner, from a Zemp Studio drawing of a logistic regression on `staff`. After `let pr = m1.margins(at: {offer: [0, 1], distance: [1, 8, 16, 24, 32]})`, `pr.estimates()` gives ten rows whose held values appear only inside the text of `term` (`prediction @ offer=0, distance=1`), as the page of `margins` says. The frame has no column for `offer` or `distance`, so the predictions cannot be drawn by hand (`pe.plot(x: distance, y: estimate, color: offer)`) without taking the text apart. Section 8.7 of the Engine and Project Specification says that `fit.estimates()` saves what a table or a plot needs. The same frame goes to R, Python and Stata through Arrow and Parquet (section 8.3, point 8), where each would also have to take the text apart.
+
+| Option | What it gives | What it costs |
+| --- | --- | --- |
+| A. When `at:` is given, `estimates()` of a `margins` result has one column for each variable of `at:`, after `term` and before `estimate`, holding that row's value with the variable's own type, labels and levels. `term` is unchanged. A variable whose name is one of the nine standard columns takes the prefix `at_`. With `type: mem`, the columns hold only what `at:` holds, not the means | The plot by hand works at once, and the frame reads in R and Python as R's `marginaleffects` gives its grid, with the held variables as columns. `prediction_plot` (0.13.0, #252) can read the same frame | The columns of `estimates()` then depend on the result; the page of `estimates` says so. One step, with its R reference |
+| B. As A, with every such column named `at_<name>` | No name can clash, and a reader sees at once which columns were held | `at_offer` where the script says `offer`, so `color: at_offer` |
+| C. No change: the held values stay in `term`; a user takes them apart with the text functions, and `prediction_plot` reads the result itself | The nine columns of `estimates()` stay the same for every result | The plot by hand stays awkward, and every reader of the Arrow file repeats the parsing |
+
+*Recommendation.* A. Deadline: 0.13.0, before the step that builds `prediction_plot`, so that the plot and the frame show the predictions the same way. Recommended model and effort for the step that builds it: model 2 · high.
+
+*Related.* The same drawing found that `pr.plot()` on a `margins` result is refused under Z0401 with a message that calls the result a test and suggests `reg`. Correcting that message is a step of the current release, outside this entry.
+
+*Specification.* Under the freeze (#40) nothing is changed now. If A or B is chosen, the pages of `estimates` and `margins` gain the columns at the step that builds them, and the change is logged.
