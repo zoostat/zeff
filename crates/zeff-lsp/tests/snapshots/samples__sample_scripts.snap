@@ -1259,7 +1259,7 @@ expression: editor.told
   "jsonrpc": "2.0",
   "method": "window/logMessage",
   "params": {
-    "message": "file:///s/user_functions/scripts/main.zeff was not formatted: it does not parse (line 81: this `(` is never closed)",
+    "message": "file:///s/user_functions/scripts/main.zeff was not formatted, since it does not parse (line 81, this `(` is never closed)",
     "type": 2
   }
 }

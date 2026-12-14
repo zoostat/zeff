@@ -45,7 +45,7 @@ error[Z0214]: a list holds one type: this one has a RegFit and a Frame
 7 | coef_plot([m1, w])
   |                ^ a Frame
   |
-  = help: put values of one type in a list; Int and Float join as Float
+  = help: put values of one type in a list. Int and Float join as Float
 
 > coef_plot([w.t_test(wage, mu: 20), w.t_test(wage, mu: 25)])
 note: 211 rows with NA in wage dropped (line 7)

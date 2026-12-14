@@ -31,7 +31,7 @@ Giving a code that no warning has, often a slip of one digit. A warning's code i
 
 > warn("small sample", code: W9999)
 error[Z0401]: no warning has the code `W9999`
-  = help: copy the code from the warning itself; `zeff help W0203` explains a code
+  = help: copy the code from the warning itself. `zeff help W0203` explains a code
 
 Leave `code:` out for a warning of your own, `warn("small sample")`, or copy the code from the warning meant.
 

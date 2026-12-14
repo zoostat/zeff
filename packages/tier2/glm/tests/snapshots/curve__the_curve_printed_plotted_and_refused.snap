@@ -186,7 +186,7 @@ error[Z0401]: `curve` cannot be called on a RegFit
 2 | wages.reg(union ~ educ).curve(type: roc)
   | ^^^^^^^^^^^^^^^^^^^^^^^ this is a RegFit
   |
-  = help: `curve` takes a GlmFit first; `x.curve(...)` is `curve(x, ...)`
+  = help: `curve` takes a GlmFit first. `x.curve(...)` is `curve(x, ...)`
 [exit 1]
 
 === let wages = dataset(wages)

@@ -284,7 +284,7 @@ fn add_notes_len_of_a_text_variable_spread_over_its_rows() {
     insta::assert_snapshot!("len_spread_over_rows", format!("{stdout}---\n{stderr}"));
     assert_eq!(
         stderr,
-        "note: `len(job)` is the number of rows of `job`, the same on every row; `n_chars(job)` gives the length of each value (line 2)\nnote: `len(job)` is the number of rows of `job` in each group, the same on every row of the group; `n_chars(job)` gives the length of each value (line 3)\nnote: `len(job)` is the number of rows of `job`, the same on every row; `n_chars(job)` gives the length of each value (line 4)\n"
+        "note: `len(job)` is the number of rows of `job`, the same on every row. `n_chars(job)` gives the length of each value (line 2)\nnote: `len(job)` is the number of rows of `job` in each group, the same on every row of the group. `n_chars(job)` gives the length of each value (line 3)\nnote: `len(job)` is the number of rows of `job`, the same on every row. `n_chars(job)` gives the length of each value (line 4)\n"
     );
     // Not for a number, not inside a larger expression, not outside `add`, not in `update`.
     for quiet in [

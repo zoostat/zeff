@@ -25,7 +25,7 @@ error[Z0401]: `coord` cannot be called on a Frame
 3 | d.coord(flip)
   | ^ this is a Frame
   |
-  = help: `coord` takes a Plot first; `x.coord(...)` is `coord(x, ...)`
+  = help: `coord` takes a Plot first. `x.coord(...)` is `coord(x, ...)`
 
 == a_ratio_with_polar
 error[Z0401]: `ratio:` of `coord` goes with `fixed`, but the coordinates are `polar`

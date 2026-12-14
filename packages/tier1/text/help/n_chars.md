@@ -75,7 +75,7 @@ frame: 3 rows × 3 variables
   1     Ann Lee    A-12       3
   2   bob STONE    b-7        3
   3   NA           C-103      3
-note: `len(name)` is the number of rows of `name`, the same on every row; `n_chars(name)` gives the length of each value (line 7)
+note: `len(name)` is the number of rows of `name`, the same on every row. `n_chars(name)` gives the length of each value (line 7)
 
 // Rows chosen by the length of a text.
 > people.where(n_chars(code) > 3)

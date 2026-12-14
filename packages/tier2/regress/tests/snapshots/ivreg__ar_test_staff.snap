@@ -30,7 +30,7 @@ error[Z0401]: `ar_test` cannot be called on a RegFit
 2 | staff.reg(productivity ~ training).ar_test()
   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ this is a RegFit
   |
-  = help: `ar_test` takes an IvFit first; `x.ar_test(...)` is `ar_test(x, ...)`
+  = help: `ar_test` takes an IvFit first. `x.ar_test(...)` is `ar_test(x, ...)`
 
 ## a level that is not a probability
 let staff = dataset(staff)

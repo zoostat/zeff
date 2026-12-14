@@ -38,7 +38,7 @@ Calling it on a `glm` fit. The factors are defined for a regression by least squ
 
 > dataset(wages).glm(union ~ educ, family: binomial).vif()
 error[Z0401]: `vif` cannot be called on a GlmFit
-  = help: `vif` takes a RegFit first; `x.vif(...)` is `vif(x, ...)`
+  = help: `vif` takes a RegFit first. `x.vif(...)` is `vif(x, ...)`
 
 Fit the same regressors with `reg` to see how they are related: the factors depend on the regressors alone.
 

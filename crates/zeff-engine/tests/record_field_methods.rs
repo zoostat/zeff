@@ -76,7 +76,7 @@ fn a_dot_on_a_frame_taken_from_a_list_says_how_a_variable_and_a_method_are_writt
     );
     assert!(
         stderr.contains("a variable is named inside a function of its frame, as in `.mean(wage)`")
-            && stderr.contains("a method call has parentheses: `.wage()`"),
+            && stderr.contains("A method call has parentheses: `.wage()`"),
         "{stderr}"
     );
 }

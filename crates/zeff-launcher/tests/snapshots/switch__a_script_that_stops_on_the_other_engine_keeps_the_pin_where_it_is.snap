@@ -10,7 +10,7 @@ scripts/main.zeff
 scripts/old.zeff
   runs on Zeff 0.9.0 and stops on Zeff 0.9.1:
     error[Z0103]: no function `only_before_0_9_1`
-  prints 1 line on Zeff 0.9.0 and 0 lines on Zeff 0.9.1; the first that differs is line 1:
+  prints 1 line on Zeff 0.9.0 and 0 lines on Zeff 0.9.1. The first that differs is line 1:
     on Zeff 0.9.0: 1
     on Zeff 0.9.1: (nothing)
 

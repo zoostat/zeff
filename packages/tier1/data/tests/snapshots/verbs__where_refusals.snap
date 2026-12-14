@@ -16,7 +16,7 @@ error[Z0203]: `where` needs a condition that is true or false in every row, but 
 2 | w.where(true)
   |         ^^^^ not a condition over the rows
   |
-  = help: a condition is an expression over the frame's variables, such as `hours > 40`; `is_missing(x)` tests for a missing value
+  = help: a condition is an expression over the frame's variables, such as `hours > 40`. `is_missing(x)` tests for a missing value
 
 error[Z0203]: `where` needs a condition that is true or false in every row, but this is NA
  --> scripts/main.zeff:2:9

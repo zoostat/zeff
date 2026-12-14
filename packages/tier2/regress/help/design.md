@@ -70,7 +70,7 @@ Calling it on the data. The design belongs to a fit, which decides the columns:
 
 > dataset(wages).design()
 error[Z0401]: `design` cannot be called on a Frame
-  = help: `design` takes a RegFit, IvFit or GlmFit first; `x.design(...)` is `design(x, ...)`
+  = help: `design` takes a RegFit, IvFit or GlmFit first. `x.design(...)` is `design(x, ...)`
 
 Fit first: `dataset(wages).reg(log(wage) ~ educ + industry).design()`.
 

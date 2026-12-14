@@ -1,6 +1,6 @@
 ---
 source: crates/zeff-engine/tests/bug_report.rs
-expression: report.text
+expression: masked(&report.text)
 ---
 # Zeff bug report: an internal error
 
@@ -21,7 +21,7 @@ Zeff stopped with an internal error. This is a bug in Zeff, not in the script:
     10 | let dear = pay.add(wage2 = wage * factor)
        | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the statement that failed inside the engine
        |
-       = help: the statements before it ran; please report the script and the data that led here
+       = help: the statements before it ran. Please report the script and the data that led here
 
 ## Zeff
 

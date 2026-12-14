@@ -24,7 +24,7 @@ error[Z0206]: this gives no value, so it cannot be bound
 1 | let s = seed(1)
   |         ^^^^^^^ its type is Nothing
   |
-  = help: `print` and the other statements that print or warn return nothing; use the value they were given
+  = help: `print` and the other statements that print or warn return nothing. Use the value they were given
 
 error[Z0401]: `n` of `seed` must be an Int, but this is a Float
  --> scripts/main.zeff:1:6

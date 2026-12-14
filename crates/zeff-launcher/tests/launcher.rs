@@ -480,7 +480,7 @@ mod handed_over {
             said.contains("`zeff engine install 0.9.1` installs it"),
             "{said}"
         );
-        assert!(said.contains("the engine installed is 0.9.0"), "{said}");
+        assert!(said.contains("The engine installed is 0.9.0"), "{said}");
         // No engine at all, outside a project.
         let empty = dir.path().join("empty");
         let o = launch(&empty, dir.path(), &["help"], "");

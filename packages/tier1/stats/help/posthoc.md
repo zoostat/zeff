@@ -238,7 +238,7 @@ Calling it on the frame, as a test of its own. The comparisons follow an `anova`
 
 > dataset(firms).posthoc(size, group: industry)
 error[Z0401]: `posthoc` cannot be called on a Frame
-  = help: `posthoc` takes a TestResult first; `x.posthoc(...)` is `posthoc(x, ...)`
+  = help: `posthoc` takes a TestResult first. `x.posthoc(...)` is `posthoc(x, ...)`
 
 Write `dataset(firms).anova(size, group: industry).posthoc()`.
 

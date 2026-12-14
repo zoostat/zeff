@@ -181,7 +181,7 @@ fn a_pragma_in_a_loop_silences_each_pass() {
         outcome
             .output
             .stderr
-            .contains("; the same for each of 3 passes (line 2)"),
+            .contains(", the same for each of 3 passes (line 2)"),
         "{}",
         outcome.output.stderr
     );
@@ -200,7 +200,7 @@ fn a_warning_said_once_for_the_passes_is_allowed_or_refused_once() {
     assert_eq!(refused.output.stdout, "", "the run stops after the loop");
     assert_eq!(
         refused.output.stderr,
-        "error[W0201]: 1 row with NA in x was skipped; the same for each of 50 passes (line 2)\n  = help: `--deny-warnings` makes every warning an error; to keep this one deliberately, write `// zeff: allow(W0201) reason` above the statement\n"
+        "error[W0201]: 1 row with NA in x was skipped, the same for each of 50 passes (line 2)\n  = help: `--deny-warnings` makes every warning an error. To keep this one deliberately, write `// zeff: allow(W0201) reason` above the statement\n"
     );
     let allowed = deny(
         "let d = frame(x = [1.0, NA, 3.0])\n// zeff: allow(W0201) the gap is known\nfor i in 1..50 { let m = d.mean(x) }\nprint(\"after\")\n",
@@ -213,7 +213,7 @@ fn a_warning_said_once_for_the_passes_is_allowed_or_refused_once() {
     assert!(
         allowed.output.allowed[0]
             .message
-            .contains("1 row with NA in x was skipped; the same for each of 50 passes"),
+            .contains("1 row with NA in x was skipped, the same for each of 50 passes"),
         "{}",
         allowed.output.allowed[0].message
     );

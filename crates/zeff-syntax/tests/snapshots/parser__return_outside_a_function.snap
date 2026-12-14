@@ -8,4 +8,4 @@ error[Z0313]: `return` is only allowed inside a function
 1 | return 1
   | ^^^^^^ outside a function
   |
-  = help: a script's value is its last statement; use `return` only in a `fn`
+  = help: a script's value is its last statement. Use `return` only in a `fn`

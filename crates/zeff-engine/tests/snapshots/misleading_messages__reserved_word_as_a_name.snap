@@ -11,7 +11,7 @@ error[Z0301]: `as` is a reserved word and cannot be a name
 2 | d.add(as = asin(x))
   |       ^^ reserved word
   |
-  = help: a variable with this name is written in backticks: `` `as` ``; any other name needs none
+  = help: a variable with this name is written in backticks, as `` `as` ``. Any other name needs none
 
 ====
 let d = frame(x = [0.1, 0.2])
@@ -23,7 +23,7 @@ error[Z0301]: `in` is a reserved word and cannot be a name
 2 | d.where(in > 0.1)
   |         ^^ reserved word
   |
-  = help: a variable with this name is written in backticks: `` `in` ``; any other name needs none
+  = help: a variable with this name is written in backticks, as `` `in` ``. Any other name needs none
 
 ====
 let d = frame(x = [0.1, 0.2])
@@ -35,7 +35,7 @@ error[Z0301]: `use` is a reserved word and cannot be a name
 2 | let y = 1 + use
   |             ^^^ reserved word
   |
-  = help: a variable with this name is written in backticks: `` `use` ``; any other name needs none
+  = help: a variable with this name is written in backticks, as `` `use` ``. Any other name needs none
 
 ====
 let d = frame(x = [0.1, 0.2])
@@ -47,7 +47,7 @@ error[Z0301]: `model` is a reserved word and cannot be a name
 2 | d.add(model = x * 2, dag = x)
   |       ^^^^^ reserved word
   |
-  = help: a variable with this name is written in backticks: `` `model` ``; any other name needs none
+  = help: a variable with this name is written in backticks, as `` `model` ``. Any other name needs none
 
 ====
 let d = frame(x = [0.1, 0.2])
@@ -71,7 +71,7 @@ error[Z0301]: `while` is reserved for later use
 2 | d.add(while = x)
   |       ^^^^^ reserved word
   |
-  = help: Zeff has no `while`; loops are `for` over a known length, and `iterate` repeats until convergence
+  = help: Zeff has no `while`. Loops are `for` over a known length, and `iterate` repeats until convergence
 
 ====
 let d = frame(x = [0.1, 0.2])

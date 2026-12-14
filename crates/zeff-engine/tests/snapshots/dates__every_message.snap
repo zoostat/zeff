@@ -31,7 +31,7 @@ error[Z0221]: `+` does not apply to a Date and a number
 1 | to("2026-10-16", Date) + 1
   | ^^^^^^^^^^^^^^^^^^^^^^^^^^ a date beside a number
   |
-  = help: `add_time(d, n)` moves a date by n days, and by weeks, months or years with `unit:`; `Date - Date` gives the days between two dates
+  = help: `add_time(d, n)` moves a date by n days, and by weeks, months or years with `unit:`. `Date - Date` gives the days between two dates
 
 1 - to("2026-10-16", Date)
 ---
@@ -41,7 +41,7 @@ error[Z0221]: `-` does not apply to a Date and a number
 1 | 1 - to("2026-10-16", Date)
   | ^^^^^^^^^^^^^^^^^^^^^^^^^^ a date beside a number
   |
-  = help: `add_time(d, n)` moves a date by n days, and by weeks, months or years with `unit:`; `Date - Date` gives the days between two dates
+  = help: `add_time(d, n)` moves a date by n days, and by weeks, months or years with `unit:`. `Date - Date` gives the days between two dates
 
 to("2026-10-16", Date) * 2
 ---
@@ -61,7 +61,7 @@ error[Z0221]: `-` between two DateTimes is not defined in 1.0
 1 | to("2026-10-16T09:30", DateTime) - to("2026-10-16T08:30", DateTime)
   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ two DateTimes
   |
-  = help: `time_between(start, end, unit: hour)` counts the whole hours between two times, and `unit:` takes seconds to years; a Duration type comes after 1.0
+  = help: `time_between(start, end, unit: hour)` counts the whole hours between two times, and `unit:` takes seconds to years. A Duration type comes after 1.0
 
 let d = to("2026-10-16", Date)
 let m = -d
@@ -82,7 +82,7 @@ error[Z0221]: `!` needs a Bool, but this is a Date
 1 | !to("2026-10-16", Date)
   | ^^^^^^^^^^^^^^^^^^^^^^^ a Date
   |
-  = help: `!` negates true, false and NA; compare a number first, as in `!(x > 0)`
+  = help: `!` negates true, false and NA. Compare a number first, as in `!(x > 0)`
 
 to("2026-10-16", Date) + to("2026-10-16", Date)
 ---
@@ -123,7 +123,7 @@ error[Z0214]: a list holds one type: this one has an Int and a Date
 1 | [1, to("2026-10-16", Date)]
   |     ^^^^^^^^^^^^^^^^^^^^^^ a Date
   |
-  = help: put values of one type in a list; Int and Float join as Float
+  = help: put values of one type in a list. Int and Float join as Float
 
 frame(d = [to("2026-10-16", Date), "2026-10-17"])
 ---
@@ -133,7 +133,7 @@ error[Z0214]: a list holds one type: this one has a Date and a Str
 1 | frame(d = [to("2026-10-16", Date), "2026-10-17"])
   |                                    ^^^^^^^^^^^^ a Str
   |
-  = help: put values of one type in a list; Int and Float join as Float
+  = help: put values of one type in a list. Int and Float join as Float
 
 to(5, Date)
 ---

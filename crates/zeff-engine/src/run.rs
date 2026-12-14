@@ -68,7 +68,7 @@ impl Files for ProjectFiles<'_> {
                     {
                         Some(near) => d.help(format!("did you mean `zeff:{near}`?")),
                         None => d.help(format!(
-                            "the `zeff:` root holds: {}; `datasets()` lists the datasets",
+                            "the `zeff:` root holds: {}. `datasets()` lists the datasets",
                             files.join(", ")
                         )),
                     };
@@ -131,7 +131,7 @@ impl Files for ProjectFiles<'_> {
                     )
                     .in_file(script)
                     .primary(span, "not the file the last run read")
-                    .help("the results may differ from the last run's; the run records of release 0.11.0 will show how"),
+                    .help("the results may differ from the last run's. The run records of release 0.11.0 will show how"),
                 );
             }
         }
@@ -158,7 +158,7 @@ impl Files for ProjectFiles<'_> {
             } else {
                 let name = written.rsplit_once('/').map_or("", |(f, _)| f);
                 return Err(unwritable(format!(
-                    "the folder `{name}/` does not exist; `output/` is created as needed, another folder you create first"
+                    "the folder `{name}/` does not exist. `output/` is created as needed, another folder you create first"
                 )));
             }
         }

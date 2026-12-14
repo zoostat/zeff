@@ -11,7 +11,7 @@ error[Z0103]: no function is called `did`
 2 | w.did(wage, treat: union)
   |   ^^^ not a function of Zeff
   |
-  = help: `did` arrives with a release after 1.0, in the `quasi` package; `zeff help did` says what it will do
+  = help: `did` arrives with a release after 1.0, in the `quasi` package. `zeff help did` says what it will do
 
 ====
 let w = dataset(wages).where(year == 2019)
@@ -23,7 +23,7 @@ error[Z0103]: no function is called `poisson`
 2 | w.poisson(union ~ educ)
   |   ^^^^^^^ not a function of Zeff
   |
-  = help: `poisson` arrives with a release after 1.0, in the `glm` package, as an option and not a function of its own; `zeff help poisson` says what it will do
+  = help: `poisson` arrives with a release after 1.0, in the `glm` package, as an option and not a function of its own. `zeff help poisson` says what it will do
 
 ====
 let w = dataset(wages).where(year == 2019)
@@ -35,7 +35,7 @@ error[Z0103]: no function is called `contrasts`
 2 | let c = w.reg(wage ~ educ).contrasts("educ = 0")
   |                            ^^^^^^^^^ not a function of Zeff
   |
-  = help: `contrasts` arrives with a release after 1.0, in the `results` package; `zeff help contrasts` says what it will do
+  = help: `contrasts` arrives with a release after 1.0, in the `results` package. `zeff help contrasts` says what it will do
 
 ====
 let f = map([1, 2], did)
@@ -46,7 +46,7 @@ error[Z0103]: no function is called `did`
 1 | let f = map([1, 2], did)
   |                     ^^^ not a function
   |
-  = help: `did` arrives with a release after 1.0, in the `quasi` package; `zeff help did` says what it will do
+  = help: `did` arrives with a release after 1.0, in the `quasi` package. `zeff help did` says what it will do
   = help: a parameter of type `Fn(Int) -> ?` takes the bare name of a function with that signature
 
 ====

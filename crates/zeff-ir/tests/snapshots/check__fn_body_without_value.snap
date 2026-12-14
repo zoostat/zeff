@@ -8,4 +8,4 @@ error[Z0225]: `f` is declared to return an Int, but its body ends without a valu
 2 | fn f(n: Int) -> Int {
   |                 ^^^ the declared type
   |
-  = help: end the body with the expression that is the result, or `return` it; a body ending in a `let`, a `for` or an `if` without `else` gives nothing
+  = help: end the body with the expression that is the result, or `return` it. A body ending in a `let`, a `for` or an `if` without `else` gives nothing

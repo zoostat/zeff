@@ -231,11 +231,11 @@ fn help_opens_the_list_a_page_and_the_page_of_a_word() {
     }
     assert_eq!(
         help_text(registry, "language missing value").unwrap_err(),
-        "no page of the language is called `missing value`; did you mean `Missing values`?"
+        "no page of the language is called `missing value`. Did you mean `Missing values`?"
     );
     assert_eq!(
         help_text(registry, "language zzz").unwrap_err(),
-        "no page of the language is called `zzz`; `zeff help language` lists the pages"
+        "no page of the language is called `zzz`. `zeff help language` lists the pages"
     );
     // A function keeps its own page: a word of the language is looked for last.
     assert!(help_text(registry, "format").unwrap().starts_with("format"));

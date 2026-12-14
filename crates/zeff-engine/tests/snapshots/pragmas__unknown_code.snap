@@ -8,4 +8,4 @@ error[Z0317]: no warning has the code `W9999`
 1 | // zeff: allow(W9999) no such warning
   |                ^^^^^ not a code Zeff raises
   |
-  = help: copy the code from the warning itself; `zeff help W0203` explains a code
+  = help: copy the code from the warning itself. `zeff help W0203` explains a code

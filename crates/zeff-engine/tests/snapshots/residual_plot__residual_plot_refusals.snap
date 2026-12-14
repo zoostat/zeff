@@ -9,7 +9,7 @@ error[Z0401]: `residual_plot` cannot be called on a Frame
 1 | dataset(wages).residual_plot()
   | ^^^^^^^^^^^^^^ this is a Frame
   |
-  = help: `residual_plot` takes a RegFit or GlmFit first; `x.residual_plot(...)` is `residual_plot(x, ...)`
+  = help: `residual_plot` takes a RegFit or GlmFit first. `x.residual_plot(...)` is `residual_plot(x, ...)`
 
 > dataset(wages).summary(wage).residual_plot()
 error[Z0401]: `residual_plot` cannot be called on a Table
@@ -18,7 +18,7 @@ error[Z0401]: `residual_plot` cannot be called on a Table
 1 | dataset(wages).summary(wage).residual_plot()
   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ this is a Table
   |
-  = help: `residual_plot` takes a RegFit or GlmFit first; `x.residual_plot(...)` is `residual_plot(x, ...)`
+  = help: `residual_plot` takes a RegFit or GlmFit first. `x.residual_plot(...)` is `residual_plot(x, ...)`
 
 > dataset(wages).ivreg(log(wage) ~ educ + exper, instruments: educ ~ age).residual_plot()
 error[Z0401]: `residual_plot` cannot be called on an IvFit
@@ -27,7 +27,7 @@ error[Z0401]: `residual_plot` cannot be called on an IvFit
 1 | dataset(wages).ivreg(log(wage) ~ educ + exper, instruments: educ ~ age).residual_plot()
   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ this is an IvFit
   |
-  = help: `residual_plot` takes a RegFit or GlmFit first; `x.residual_plot(...)` is `residual_plot(x, ...)`
+  = help: `residual_plot` takes a RegFit or GlmFit first. `x.residual_plot(...)` is `residual_plot(x, ...)`
 
 > dataset(wages).reg(wage ~ educ).residual_plot(kind: histogram, bins: 1)
 error[Z0401]: `bins:` is a whole number of 2 or more, but this is 1

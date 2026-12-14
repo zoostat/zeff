@@ -567,7 +567,7 @@ impl<'a> Lexer<'a> {
         self.report(
             Diagnostic::error("Z0311", format!("this {what} is never closed"))
                 .primary(Span::new(start, end.max(start + 1)), "opened here")
-                .help("a string must end on the line it starts on; build longer text with `join` or `format`"),
+                .help("a string must end on the line it starts on. Build longer text with `join` or `format`"),
         );
     }
 
@@ -699,12 +699,12 @@ impl<'a> Lexer<'a> {
                     .other_language(
                         start,
                         "an edge of a graph is not written backwards with `<-`",
-                        "write each edge from its cause, as in `b -> m`: `a -> m <- b` is the two edges `a -> m` and `b -> m`, or `[a, b] -> m`; `a <-> b` is an unobserved common cause",
+                        "write each edge from its cause, as in `b -> m`. So `a -> m <- b` is the two edges `a -> m` and `b -> m`, or `[a, b] -> m`, and `a <-> b` is an unobserved common cause",
                     ),
                 "<-" => self.other_language(
                     start,
                     "`<-` is not used in Zeff",
-                    "bind a name with `let name = value`; to compare with a negative number write `a < -1`",
+                    "bind a name with `let name = value`. To compare with a negative number, write `a < -1`",
                 ),
                 "**" => self.other_language(start, "`**` is not used in Zeff", "write `^` for powers"),
                 _ => self.push(kind, start),
@@ -738,7 +738,7 @@ impl<'a> Lexer<'a> {
                 self.other_language(
                     start,
                     "`;` is not used in Zeff",
-                    "end a statement with a line break; there are no semicolons",
+                    "end a statement with a line break, since Zeff has no semicolons",
                 );
             }
             '&' => {
@@ -792,11 +792,11 @@ impl<'a> Lexer<'a> {
             Some("comments start with `//`".to_string())
         } else if first.is_whitespace() {
             Some(
-                "this is a space character that Zeff does not accept; use an ordinary space"
+                "this is a space character that Zeff does not accept. Use an ordinary space"
                     .to_string(),
             )
         } else if first.is_alphabetic() {
-            Some("names use ASCII letters, digits and `_`; a column named otherwise is written in backticks".to_string())
+            Some("names use ASCII letters, digits and `_`. A column named otherwise is written in backticks".to_string())
         } else {
             None
         };
@@ -1030,7 +1030,7 @@ impl Problem {
                     || lexeme.starts_with("0b")
                     || lexeme.ends_with('L')
                 {
-                    "numbers are decimal or scientific only (`1e-6`); there are no hexadecimal or octal forms and no `L` suffix".to_string()
+                    "numbers are decimal or scientific only (`1e-6`), with no hexadecimal or octal forms and no `L` suffix".to_string()
                 } else {
                     "put a space or an operator between the number and the name, as in `2 * x`"
                         .to_string()
@@ -1039,7 +1039,7 @@ impl Problem {
             Problem::IntTooLarge => (
                 "this integer does not fit in 64 bits".to_string(),
                 "too large for an Int".to_string(),
-                "Int values are 64-bit; write a Float for larger numbers, as in `1e30`".to_string(),
+                "Int values are 64-bit. Write a Float for larger numbers, as in `1e30`".to_string(),
             ),
             Problem::FloatTooLarge => (
                 "this number is too large for a Float".to_string(),
@@ -1065,7 +1065,7 @@ impl StringProblem {
         match self {
             StringProblem::UnknownEscape => Diagnostic::error("Z0311", format!("unknown escape `{text}` in a string"))
                 .primary(span, "not an escape")
-                .help("a string has the escapes `\\n`, `\\t`, `\\r`, `\\\"`, `\\\\` and `\\u{XXXX}`; a raw string has none, and is the form for regular expressions and Windows paths: `r\"\\d+\"`"),
+                .help("a string has the escapes `\\n`, `\\t`, `\\r`, `\\\"`, `\\\\` and `\\u{XXXX}`. A raw string has none, and is the form for regular expressions and Windows paths, as in `r\"\\d+\"`"),
             StringProblem::BadUnicodeEscape => Diagnostic::error("Z0311", format!("malformed escape `{text}` in a string"))
                 .primary(span, "expected `\\u{...}`")
                 .help("write one to six hexadecimal digits in braces that name a Unicode scalar value, as in `\\u{00e9}`"),

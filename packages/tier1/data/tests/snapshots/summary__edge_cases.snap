@@ -94,4 +94,4 @@ error[Z0401]: `summary` needs a Bool, Int or Float, but `city` is Str
 1 | import("data/unicode_labels.csv").summary([city])
   |                                           ^^^^^^ a Str variable of the frame
   |
-  = help: choose a Bool, Int or Float variable; `the frame.describe()` lists the types
+  = help: choose a Bool, Int or Float variable. `the frame.describe()` lists the types

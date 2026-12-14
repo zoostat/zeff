@@ -35,7 +35,7 @@ Naming a row the table does not have:
 > a.df("education")
 note: 211 rows with NA in a model variable dropped (line 7)
 error[Z0414]: `education` is not a row of this table
-  = help: the rows are `industry`, `female`, `educ`, `industry:female`; without a name the method gives the figure of the whole test
+  = help: the rows are `industry`, `female`, `educ`, `industry:female`. Without a name the method gives the figure of the whole test
 
 The rows are named as the table prints them; the error lists them.
 

@@ -19,7 +19,7 @@ pub fn no_variable(
     {
         return Diagnostic::error(
             "Z0102",
-            format!("no variable `{name}` in `{frame}`; names are case-sensitive"),
+            format!("no variable `{name}` in `{frame}`. Names are case-sensitive"),
         )
         .in_file(file)
         .primary(span, format!("differs only in case from `{real}`"))
@@ -66,6 +66,6 @@ pub fn wrong_column_type(
     .in_file(file)
     .primary(span, format!("a {found} variable of {frame}"))
     .help(format!(
-        "choose {wanted} variable; `{frame}.describe()` lists the types"
+        "choose {wanted} variable. `{frame}.describe()` lists the types"
     ))
 }

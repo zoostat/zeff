@@ -31,7 +31,7 @@ Calling it as a method of the frame, as `mean` is called. It takes a column, so 
 
 > dataset(wages).n_distinct(firm)
 error[Z0401]: `n_distinct` cannot be called on a Frame
-  = help: `n_distinct` takes a Column first; `x.n_distinct(...)` is `n_distinct(x, ...)`
+  = help: `n_distinct` takes a Column first. `x.n_distinct(...)` is `n_distinct(x, ...)`
 
 Write `n_distinct(dataset(wages)["firm"])`, or inside a definition `dataset(wages).aggregate(firms = n_distinct(firm))`.
 

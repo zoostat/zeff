@@ -63,4 +63,4 @@ error[Z0401]: `tile` cannot be called on a Frame
 2 | g.tile()
   | ^ this is a Frame
   |
-  = help: `tile` takes a Plot first; `x.tile(...)` is `tile(x, ...)`
+  = help: `tile` takes a Plot first. `x.tile(...)` is `tile(x, ...)`

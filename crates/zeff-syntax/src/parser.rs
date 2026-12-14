@@ -333,8 +333,8 @@ impl<'a> Parser<'a> {
                 .primary(span, "not a Zeff token")
                 .help("write `||` for or, and `&&` for and"),
             K::Assign if self.previous_ends_an_expression() => Diagnostic::error("Z0315", format!("expected {expected}, found `=`"))
-                .primary(span, "`=` binds a name; it does not compare")
-                .help("write `==` to compare; `=` is for `let name = value` and for defining a column, as in `add(x = ...)`"),
+                .primary(span, "`=` binds a name and does not compare")
+                .help("write `==` to compare. `=` is for `let name = value` and for defining a column, as in `add(x = ...)`"),
             // A reserved word where a value is read or a variable defined is meant as a name:
             // `add(as = asin(x))`, `where(in > 0)`. At the start of a line it is a statement
             // out of place (`else` with no `if`), which the plain message says better.
@@ -347,14 +347,14 @@ impl<'a> Parser<'a> {
                 Diagnostic::error("Z0301", format!("`{}` is a reserved word and cannot be a name", keyword.as_str()))
                     .primary(span, "reserved word")
                     .help(format!(
-                        "a variable with this name is written in backticks: `` `{}` ``; any other name needs none",
+                        "a variable with this name is written in backticks, as `` `{}` ``. Any other name needs none",
                         keyword.as_str()
                     ))
             }
             K::Keyword(keyword) if keyword.is_reserved_for_later() => {
                 Diagnostic::error("Z0301", format!("`{}` is reserved for later use", keyword.as_str()))
                     .primary(span, "reserved word")
-                    .help("Zeff has no `while`; loops are `for` over a known length, and `iterate` repeats until convergence")
+                    .help("Zeff has no `while`. Loops are `for` over a known length, and `iterate` repeats until convergence")
             }
             _ => {
                 let mut d = Diagnostic::error("Z0301", format!("expected {expected}, found {found}"))
@@ -548,7 +548,7 @@ impl<'a> Parser<'a> {
             self.report(
                 Diagnostic::error("Z0318", "a `///` line must be directly above a `fn`")
                     .primary(span, "not above a function")
-                    .help("doc lines become the help of the function below them, with no blank or `//` line between; use `//` for an ordinary comment"),
+                    .help("doc lines become the help of the function below them, with no blank or `//` line between. Use `//` for an ordinary comment"),
             );
         }
     }
@@ -724,7 +724,7 @@ impl<'a> Parser<'a> {
                 "return",
                 span,
                 "outside a function",
-                "a script's value is its last statement; use `return` only in a `fn`",
+                "a script's value is its last statement. Use `return` only in a `fn`",
             );
         }
         let value = if matches!(self.kind(), K::Newline | K::RBrace | K::Eof) {
@@ -1070,7 +1070,7 @@ impl<'a> Parser<'a> {
         self.report(
             Diagnostic::error(
                 "Z0314",
-                "a formula has one `~`; formula operators do not chain",
+                "a formula has one `~`, and formula operators do not chain",
             )
             .primary(span, "a second formula operator")
             .help("put each relation on its own line of a `model { }` block"),
@@ -1401,7 +1401,7 @@ impl<'a> Parser<'a> {
             } else {
                 Diagnostic::error("Z0301", "the body of a function written where it is used takes no braces")
                     .primary(span, "one expression, without braces")
-                    .help("write the expression itself, as in `fn(t) t + 1`; a function of several statements is defined with a name, `fn f(t: Float) -> Float { ... }`, and passed by that name")
+                    .help("write the expression itself, as in `fn(t) t + 1`. A function of several statements is defined with a name, as `fn f(t: Float) -> Float { ... }`, and passed by that name")
             });
             return Err(Abort);
         }
@@ -1435,7 +1435,7 @@ impl<'a> Parser<'a> {
         self.report(
             Diagnostic::error("Z0310", "this integer does not fit in 64 bits")
                 .primary(span, "too large for an Int")
-                .help("the largest Int is 9223372036854775807 and the smallest, written with its minus sign, -9223372036854775808; write a Float for larger numbers, as in `1e30`"),
+                .help("the largest Int is 9223372036854775807 and the smallest, written with its minus sign, -9223372036854775808. Write a Float for larger numbers, as in `1e30`"),
         );
         Abort
     }

@@ -12,7 +12,7 @@ error[Z0221]: `==` compares values of one type, but these are a Str and an Int
 3 | m.test("rank=Associate" == 0)
   |        ^^^^^^^^^^^^^^^^ text, not a term of the fit
   |
-  = help: a term is written in backticks, not in quotes: `` `rank=Associate` ``; `coef()` lists the names
+  = help: a term is written in backticks, not in quotes: `` `rank=Associate` ``. `coef()` lists the names
 
 ====
 let d = frame(y = [1.0, 2.0, 4.0, 3.0, 6.0, 5.0, 8.0, 9.5], rank = ["Prof", "Associate", "Prof", "Assistant", "Associate", "Assistant", "Prof", "Associate"], x = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 9.0]).add(rank = category(rank))
@@ -25,7 +25,7 @@ error[Z0221]: `==` compares values of one type, but these are an Int and a Str
 3 | m.test(0 == "x")
   |             ^^^ text, not a term of the fit
   |
-  = help: a term is written bare, not in quotes: `x`; `coef()` lists the names
+  = help: a term is written bare, not in quotes: `x`. `coef()` lists the names
 
 ====
 let d = frame(y = [1.0, 2.0, 4.0, 3.0, 6.0, 5.0, 8.0, 9.5], rank = ["Prof", "Associate", "Prof", "Assistant", "Associate", "Assistant", "Prof", "Associate"], x = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 9.0]).add(rank = category(rank))
@@ -65,4 +65,4 @@ error[Z0221]: `==` compares values of one type, but these are a Str and an Int
 3 | "a" == 1
   | ^^^^^^^^ different types
   |
-  = help: Int and Float compare as numbers; text compares with text and Bool with Bool
+  = help: Int and Float compare as numbers. Text compares with text and Bool with Bool

@@ -52,7 +52,7 @@ the engine asks which:
 
 > date("2026-01-31") + 30
 error[Z0221]: `+` does not apply to a Date and a number
-  = help: `add_time(d, n)` moves a date by n days, and by weeks, months or years with `unit:`; `Date - Date` gives the days between two dates
+  = help: `add_time(d, n)` moves a date by n days, and by weeks, months or years with `unit:`. `Date - Date` gives the days between two dates
 
 Write `add_time(date("2026-01-31"), 30)`.
 

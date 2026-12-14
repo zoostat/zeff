@@ -30,7 +30,7 @@ error[Z0401]: `implied_independencies` cannot be called on a Frame
 1 | dataset(wages).implied_independencies()
   | ^^^^^^^^^^^^^^ this is a Frame
   |
-  = help: `implied_independencies` takes a Dag first; `x.implied_independencies(...)` is `implied_independencies(x, ...)`
+  = help: `implied_independencies` takes a Dag first. `x.implied_independencies(...)` is `implied_independencies(x, ...)`
 
 error[Z0406]: `implied_independencies` needs `g`
  --> scripts/main.zeff:1:1

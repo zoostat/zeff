@@ -55,7 +55,7 @@ pub const REPLACED: &[(&str, &str)] = &[
     ),
     (
         "row_mean",
-        "`row_mean(vars)` is `row(vars, stat: mean)` since release 0.8.0; `min_valid:` is as it was",
+        "`row_mean(vars)` is `row(vars, stat: mean)` since release 0.8.0. `min_valid:` is as it was",
     ),
     (
         "row_sum",

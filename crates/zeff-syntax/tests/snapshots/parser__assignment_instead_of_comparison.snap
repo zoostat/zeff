@@ -6,6 +6,6 @@ error[Z0315]: expected `{` and a block, found `=`
  --> scripts/main.zeff:1:6
   |
 1 | if x = 1 {
-  |      ^ `=` binds a name; it does not compare
+  |      ^ `=` binds a name and does not compare
   |
-  = help: write `==` to compare; `=` is for `let name = value` and for defining a column, as in `add(x = ...)`
+  = help: write `==` to compare. `=` is for `let name = value` and for defining a column, as in `add(x = ...)`

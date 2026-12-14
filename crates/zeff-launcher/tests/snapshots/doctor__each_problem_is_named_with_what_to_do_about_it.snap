@@ -32,17 +32,17 @@ no problem found
 
 ----- a mirror that does not answer
 ! release host    `https://mirror.univ.example/zeff/engines/index.toml`: the server did not answer: no route to host
-                  fix: check the network, the mirror and the proxy above; `--offline` works without it, and `zeff engine install --from <file>` installs an archive already on this machine
+                  fix: check the network, the mirror and the proxy above. `--offline` works without it, and `zeff engine install --from <file>` installs an archive already on this machine
 1 problem, marked `!`, with what to do about it
 
 ----- a mirror that fails
 ! release host    `https://mirror.univ.example/zeff/engines/index.toml`: the server answered 503
-                  fix: check the network, the mirror and the proxy above; `--offline` works without it, and `zeff engine install --from <file>` installs an archive already on this machine
+                  fix: check the network, the mirror and the proxy above. `--offline` works without it, and `zeff engine install --from <file>` installs an archive already on this machine
 1 problem, marked `!`, with what to do about it
 
 ----- a mirror without an index
 ! release host    `https://mirror.univ.example/zeff/engines/index.toml`: the server answers and has no engine index
-                  fix: check the network, the mirror and the proxy above; `--offline` works without it, and `zeff engine install --from <file>` installs an archive already on this machine
+                  fix: check the network, the mirror and the proxy above. `--offline` works without it, and `zeff engine install --from <file>` installs an archive already on this machine
 1 problem, marked `!`, with what to do about it
 
 ----- a full disk
@@ -52,7 +52,7 @@ no problem found
 
 ----- an engine that is not conformant here
 ! selftest        Zeff 0.9.1: not conformant, 3 of 558 cases differ, on 2026-11-22
-                  fix: this engine does not reproduce the published results on this machine; run `zeff selftest` again for the cases, and report it with `zeff version --verbose`
+                  fix: this engine does not reproduce the published results on this machine. Run `zeff selftest` again for the cases, and report it with `zeff version --verbose`
 1 problem, marked `!`, with what to do about it
 
 ----- a store that cannot be written

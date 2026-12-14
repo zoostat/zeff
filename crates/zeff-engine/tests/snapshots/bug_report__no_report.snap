@@ -6,7 +6,7 @@ error: the script ran without an error: there is nothing to report
   = help: for a result you believe is wrong, name its statement and what it should give: `zeff report-bug --line <n> --reference <file>`
 
 error: the script stopped with an error, so the result of line 3 cannot be reported as wrong
-  = help: `zeff report-bug` without `--line` reports the error; correct it first if the wrong result is the matter
+  = help: `zeff report-bug` without `--line` reports the error. Correct it first if the wrong result is the matter
 
 error: no statement of the script is written at line 40
   = help: `--line` takes a line of the statement whose result is wrong

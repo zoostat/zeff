@@ -198,7 +198,7 @@ error[Z0401]: `lines` cannot be called on a Frame
 4 | u.lines()
   | ^ this is a Frame
   |
-  = help: `lines` takes a Plot first; `x.lines(...)` is `lines(x, ...)`
+  = help: `lines` takes a Plot first. `x.lines(...)` is `lines(x, ...)`
 
 == its_frame_lacks_the_group
 error[Z0101]: no variable `union` in `m`

@@ -8,4 +8,4 @@ error[Z0101]: nothing is called `mean` here
 1 | let m = mean
   |         ^^^^ not a binding
   |
-  = help: `mean` is a function; call it with parentheses: `mean(...)`
+  = help: `mean` is a function. Call it with parentheses: `mean(...)`

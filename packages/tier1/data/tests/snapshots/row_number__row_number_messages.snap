@@ -74,7 +74,7 @@ error[Z0401]: `k` of `aggregate` gives a Column<Int>, not one value per group
 2 | d.aggregate(k = row_number())
   |                 ^^^^^^^^^^^^ a Column<Int>
   |
-  = help: a definition reduces the group to one value, as `mean(wage)` or `sd(wage) / sqrt(n())` do; `add` keeps a value per row
+  = help: a definition reduces the group to one value, as `mean(wage)` or `sd(wage) / sqrt(n())` do. `add` keeps a value per row
 
 let d = frame(x = [1.5, 2.5])
 d.sort(row_number())

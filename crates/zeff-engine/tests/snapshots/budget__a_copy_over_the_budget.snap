@@ -9,5 +9,5 @@ error[Z0704]: this statement may need 320192 bytes of memory, more than the budg
 2 | let e = d.add(y = x * 2)
   | ^^^^^^^^^^^^^^^^^^^^^^^^ not run
   |
-  = help: the estimate, an upper bound: 160.1 kB the run holds; 160.1 kB for a copy of the frames it reads
+  = help: the estimate is an upper bound, of 160.1 kB the run keeps and 160.1 kB for a copy of the frames it reads
   = help: keep fewer variables with `select`, or raise the budget with `--memory` or `memory` in zeff.toml

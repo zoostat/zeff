@@ -8,7 +8,7 @@ error[Z0304]: `use stats` is not available in this release
 1 | use stats
   | ^^^^^^^^^ arrives with Zeff 2.0
   |
-  = help: third-party packages arrive with Zeff 2.0; the project's own modules are brought in as `use functions::stats`
+  = help: third-party packages arrive with Zeff 2.0. The project's own modules are brought in as `use functions::stats`
 
 note: `data/wages.csv` is checked at run time: the file does not exist yet, so the variables of this frame are checked when the script runs
  --> scripts/main.zeff:2:20
@@ -46,7 +46,7 @@ warning[W0101]: `mean` hides the function `data::mean`
 4 | let mean = 3
   |     ^^^^ a binding with a built-in name
   |
-  = help: the function is still reachable as `data::mean`; a different name avoids the confusion
+  = help: the function is still reachable as `data::mean`. A different name avoids the confusion
 
 error[Z0401]: `var` of `mean` must be a Var, but this is a Str
  --> scripts/main.zeff:5:12

@@ -205,7 +205,7 @@ fn commands_that_need_a_project_say_so_outside_one() {
         assert_eq!(out(&o), "");
         assert!(
             err(&o).starts_with(
-                "error[Z0709]: not inside a Zeff project; `zeff new <name>` creates one"
+                "error[Z0709]: not inside a Zeff project. `zeff new <name>` creates one"
             ),
             "{}",
             err(&o)
@@ -750,7 +750,7 @@ fn zeff_explain_prints_a_codes_page_and_lists_the_codes() {
     let codes = zeff_engine::explain::codes();
     assert!(
         list.starts_with(&format!(
-            "{} codes are explained; `zeff explain <code>` prints a code's page.\n",
+            "{} codes are explained. `zeff explain <code>` prints a code's page.\n",
             codes.len()
         )),
         "{list}"
@@ -1101,7 +1101,7 @@ fn zeff_help_lists_the_pages_of_the_language_and_opens_one() {
     assert_eq!(code(&none), 1);
     assert_eq!(
         err(&none),
-        "error: no page of the language is called `zzz`; `zeff help language` lists the pages\n"
+        "error: no page of the language is called `zzz`. `zeff help language` lists the pages\n"
     );
 }
 
@@ -1140,12 +1140,12 @@ fn zeff_help_lists_the_methods_and_opens_one() {
     assert_eq!(code(&near), 1);
     assert_eq!(
         err(&near),
-        "error: no method is called `clustered standard error`; did you mean `Clustered standard errors`?\n"
+        "error: no method is called `clustered standard error`. Did you mean `Clustered standard errors`?\n"
     );
     let none = zeff(dir.path(), &["help", "method", "zzz"]);
     assert_eq!(
         err(&none),
-        "error: no method is called `zzz`; `zeff help methods` lists the methods\n"
+        "error: no method is called `zzz`. `zeff help methods` lists the methods\n"
     );
 }
 
@@ -1218,7 +1218,7 @@ fn zeff_help_lists_a_package_and_says_when_a_function_arrives() {
     assert_eq!(code(&none), 1);
     assert_eq!(
         err(&none),
-        "error: `append` is not called on a plot; ask for `zeff help append of a list` or `zeff help append of a frame`\n"
+        "error: `append` is not called on a plot. Ask for `zeff help append of a list` or `zeff help append of a frame`\n"
     );
     // A name with one function is its page, whatever is asked of it.
     let single = zeff(dir.path(), &["help", "mean"]);
@@ -1278,7 +1278,7 @@ fn zeff_help_lists_a_package_and_says_when_a_function_arrives() {
     assert_eq!(code(&near), 1);
     assert_eq!(
         err(&near),
-        "error: no package is called `plott`; did you mean `plot`?\n"
+        "error: no package is called `plott`. Did you mean `plot`?\n"
     );
     assert_eq!(
         out(&zeff(dir.path(), &["help", "reg of a frame"])),
@@ -1305,7 +1305,7 @@ fn zeff_help_lists_a_package_and_says_when_a_function_arrives() {
     let package_later = zeff(dir.path(), &["help", "web"]);
     assert_eq!(
         out(&package_later),
-        "the `web` package has no function in this release; it is on the roadmap after 1.0\n"
+        "the `web` package has no function in this release. It is on the roadmap after 1.0\n"
     );
 }
 
@@ -1316,7 +1316,7 @@ fn zeff_help_refuses_an_unknown_name_with_a_hint() {
     assert_eq!(code(&o), 1);
     assert_eq!(
         err(&o),
-        "error: no function or package is called `maen`; did you mean `mean`?\n"
+        "error: no function or package is called `maen`. Did you mean `mean`?\n"
     );
     assert_eq!(out(&o), "");
     let o = zeff(dir.path(), &["help", "zzzz"]);
@@ -1800,7 +1800,7 @@ fn selftest_names_a_case_that_differs_and_fails() {
         "{text}"
     );
     assert!(
-        text.contains("please report it with `zeff version --verbose`"),
+        text.contains("Please report it with `zeff version --verbose`"),
         "{text}"
     );
     let o = zeff_env(
@@ -1984,7 +1984,7 @@ fn zeff_check_carries_schemas_through_verbs_and_the_last_run() {
         "{text}"
     );
     assert!(
-        text.contains("the columns of the last run are used, marked from last run"),
+        text.contains("The columns of the last run are used, marked from last run"),
         "{text}"
     );
     assert!(

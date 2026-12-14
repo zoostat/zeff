@@ -126,4 +126,4 @@ error[Z0401]: `bars` cannot be called on a Frame
 2 | d.bars()
   | ^ this is a Frame
   |
-  = help: `bars` takes a Plot first; `x.bars(...)` is `bars(x, ...)`
+  = help: `bars` takes a Plot first. `x.bars(...)` is `bars(x, ...)`

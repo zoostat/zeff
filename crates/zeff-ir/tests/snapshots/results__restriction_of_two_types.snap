@@ -8,4 +8,4 @@ error[Z0221]: `==` compares values of one type, but these are a Float and a Str
 4 | m.test(hours == "a")
   |                 ^^^ text, not a term of the fit
   |
-  = help: a term is written bare, not in quotes: `a`; `coef()` lists the names
+  = help: a term is written bare, not in quotes: `a`. `coef()` lists the names

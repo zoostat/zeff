@@ -1129,7 +1129,7 @@ fn the_partial_omega_squared_from_f_is_named_and_is_the_larger_in_size() {
     assert!(stderr.contains("did you mean `omega_f`?"), "{stderr}");
     edge(
         "d.anova(y ~ a * b, effect: omega_g)",
-        "refused, Z0402: eta, omega, omega_f, epsilon; did you mean `omega_f`?",
+        "refused, Z0402: eta, omega, omega_f, epsilon. Did you mean `omega_f`?",
     );
 }
 
@@ -1261,11 +1261,11 @@ fn a_term_of_the_table_is_read_by_its_name() {
         ),
         (
             "d.anova(y ~ a * b).statistic(\"a:c\")",
-            "did you mean `a:b`? the rows are `a`, `b`, `a:b`",
+            "did you mean `a:b`? The rows are `a`, `b`, `a:b`",
         ),
         (
             "d.anova(y ~ a * b).df(\"model\")",
-            "without a name the method gives the figure of the whole test",
+            "Without a name the method gives the figure of the whole test",
         ),
         (
             "d.anova(y ~ a * b).effect_size(\"residual\")",

@@ -107,4 +107,4 @@ error[Z0401]: `rug` cannot be called on a Frame
 3 | d.rug()
   | ^ this is a Frame
   |
-  = help: `rug` takes a Plot first; `x.rug(...)` is `rug(x, ...)`
+  = help: `rug` takes a Plot first. `x.rug(...)` is `rug(x, ...)`

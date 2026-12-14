@@ -214,7 +214,7 @@ error[Z0401]: `n_obs` must be written in a list here
 3 | report([m1], stats: n_obs)
   |                     ^^^^^ a word where a list of words is expected
   |
-  = help: write `[n_obs]`; several words go in one list
+  = help: write `[n_obs]`. Several words go in one list
 [exit 1]
 
 > let wages = dataset(wages)
@@ -240,7 +240,7 @@ error[Z0401]: `export` cannot be called on a Frame
 3 | wages.export("output/x.docx")
   | ^^^^^ this is a Frame
   |
-  = help: `export` takes a Table, Result, Plot or Record first; `x.export(...)` is `export(x, ...)`
+  = help: `export` takes a Table, Result, Plot or Record first. `x.export(...)` is `export(x, ...)`
 [exit 1]
 
 > let wages = dataset(wages)

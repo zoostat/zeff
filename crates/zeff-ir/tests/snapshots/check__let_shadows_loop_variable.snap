@@ -8,4 +8,4 @@ warning[W0302]: `i` shadows the loop variable of the same name
 2 |     let i = 2
   |         ^ a `let` with a loop variable's name
   |
-  = help: the loop variable is hidden until the block ends; a different name keeps both readable
+  = help: the loop variable is hidden until the block ends. A different name keeps both readable

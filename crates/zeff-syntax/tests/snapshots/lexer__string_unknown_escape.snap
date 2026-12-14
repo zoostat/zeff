@@ -8,4 +8,4 @@ error[Z0311]: unknown escape `\d` in a string
 1 | let p = "\d+"
   |          ^^ not an escape
   |
-  = help: a string has the escapes `\n`, `\t`, `\r`, `\"`, `\\` and `\u{XXXX}`; a raw string has none, and is the form for regular expressions and Windows paths: `r"\d+"`
+  = help: a string has the escapes `\n`, `\t`, `\r`, `\"`, `\\` and `\u{XXXX}`. A raw string has none, and is the form for regular expressions and Windows paths, as in `r"\d+"`

@@ -214,4 +214,4 @@ error[Z0401]: `scale` cannot be called on a Frame
 4 | w.scale(color: viridis)
   | ^ this is a Frame
   |
-  = help: `scale` takes a Plot first; `x.scale(...)` is `scale(x, ...)`
+  = help: `scale` takes a Plot first. `x.scale(...)` is `scale(x, ...)`

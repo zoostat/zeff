@@ -45,7 +45,7 @@ error[Z0103]: no public function `_twice` in `functions/clean.zeff`
 1 | clean::_twice(2)
   | ^^^^^^^^^^^^^ not a function of the module
   |
-  = help: a name starting with `_` is private to its file; a public function of the module has a page at `zeff help clean::name`
+  = help: a name starting with `_` is private to its file. A public function of the module has a page at `zeff help clean::name`
 
 ## third_party_package (exit 1)
 error[Z0304]: `use stats` is not available in this release
@@ -54,7 +54,7 @@ error[Z0304]: `use stats` is not available in this release
 1 | use stats
   | ^^^^^^^^^ arrives with Zeff 2.0
   |
-  = help: third-party packages arrive with Zeff 2.0; the project's own modules are brought in as `use functions::stats`
+  = help: third-party packages arrive with Zeff 2.0. The project's own modules are brought in as `use functions::stats`
 
 ## not_brought_in (exit 1)
 error[Z0103]: no function is called `quadruple`
@@ -148,7 +148,7 @@ error[Z0323]: a module file holds `///` text, `fn` definitions and `use` lines o
 7 | let k = 2
   | ^^^^^^^^^ a statement in a module
   |
-  = help: move the statement to a script in `scripts/`; a module's functions take what they need as arguments
+  = help: move the statement to a script in `scripts/`. A module's functions take what they need as arguments
 
 ## module_named_like_a_package (exit 1)
 error[Z0323]: a module may not be named `data`, the name of a package
@@ -157,7 +157,7 @@ error[Z0323]: a module may not be named `data`, the name of a package
 1 | /// Share of rows where a variable is missing.
   | ^ the file's name
   |
-  = help: rename the file; `data::f` names the package's function
+  = help: rename the file. `data::f` names the package's function
 
 ## module_name_not_a_name (exit 1)
 error[Z0323]: `functions/bad name.zeff` is not a name a module can have
@@ -169,7 +169,7 @@ error[Z0323]: `functions/bad name.zeff` is not a name a module can have
   = help: name the file in snake_case, as `clean_wages.zeff`, since `use functions::clean_wages` names it (section 3.6)
 
 ## incomplete_page (exit 1)
-error[Z0319]: the page of `half` in functions/bare.zeff is incomplete: it lacks `x:` and its meaning, `returns:` and what the value holds, one example, a line `> statement` with its output under it
+error[Z0319]: the page of `half` in functions/bare.zeff is incomplete. It lacks `x:` and its meaning, `returns:` and what the value holds, one example, a line `> statement` with its output under it
  --> functions/bare.zeff:2:4
   |
 2 | fn half(x: Float) -> Float { x / 2 }
@@ -178,7 +178,7 @@ error[Z0319]: the page of `half` in functions/bare.zeff is incomplete: it lacks 
   = help: a function in `functions/` carries its page in `///` lines: the summary, a description, `name: text` for each parameter, `returns:`, and `> statement` examples with their output (section 9.1 of the Engine and Project Specification)
 
 ## example_does_not_parse (exit 1)
-error[Z0319]: the page of `half` in functions/bare.zeff is incomplete: it lacks an example that parses (this one does not: expected an expression, found `)`)
+error[Z0319]: the page of `half` in functions/bare.zeff is incomplete. It lacks an example that parses (this one does not, expected an expression, found `)`)
  --> functions/bare.zeff:6:4
   |
 6 | fn half(x: Float) -> Float { x / 2 }

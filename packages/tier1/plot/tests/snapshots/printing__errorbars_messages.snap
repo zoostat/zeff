@@ -84,7 +84,7 @@ error[Z0101]: no variable `lowest` in `m`
   = help: did you mean `lower`? If you meant a category level, write it in quotes: `"lower"`
 
 == a_low_in_another_case
-error[Z0102]: no variable `Lower` in `m`; names are case-sensitive
+error[Z0102]: no variable `Lower` in `m`. Names are case-sensitive
  --> scripts/main.zeff:3:18
   |
 3 | p.errorbars(low: Lower, high: upper)
@@ -133,7 +133,7 @@ error[Z0401]: `errorbars` cannot be called on a Frame
 3 | m.errorbars(low: lower, high: upper)
   | ^ this is a Frame
   |
-  = help: `errorbars` takes a Plot first; `x.errorbars(...)` is `errorbars(x, ...)`
+  = help: `errorbars` takes a Plot first. `x.errorbars(...)` is `errorbars(x, ...)`
 
 == a_frame_without_the_variable
 error[Z0101]: no variable `arm` in `the frame`

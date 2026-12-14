@@ -60,7 +60,7 @@ causes:
 >     demand -> price
 > }
 error[Z0508]: the `dag { }` block has a directed cycle: price -> demand -> price
-  = help: a causal graph has no cycle: a variable cannot be a cause of itself. For two variables that move together write `a <-> b`; for feedback over time write one variable for each period
+  = help: a causal graph has no cycle: a variable cannot be a cause of itself. For two variables that move together write `a <-> b`. For feedback over time write one variable for each period
 
 If the two move together because of something not in the graph, write `price <-> demand`. If
 each acts on the other later, write a node for each period, `price_1 -> demand_2`.

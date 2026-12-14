@@ -10,7 +10,7 @@ error[Z0225]: `word` is declared to return a Str, but its body gives an Int
   |                    --- the declared type
   |                          ^ an Int
   |
-  = help: the body's last expression gives the declared type; Int is accepted for Float
+  = help: the body's last expression gives the declared type. Int is accepted for Float
 
 ## body_without_value (exit 1)
 error[Z0225]: `share` is declared to return a Float, but its body ends without a value
@@ -19,7 +19,7 @@ error[Z0225]: `share` is declared to return a Float, but its body ends without a
 2 | fn share(data: Frame) -> Float {
   |                          ^^^^^ the declared type
   |
-  = help: end the body with the expression that is the result, or `return` it; a body ending in a `let`, a `for` or an `if` without `else` gives nothing
+  = help: end the body with the expression that is the result, or `return` it. A body ending in a `let`, a `for` or an `if` without `else` gives nothing
 
 ## return_wrong_type (exit 1)
 error[Z0225]: `early` is declared to return an Int, but this `return` gives a Str
@@ -28,7 +28,7 @@ error[Z0225]: `early` is declared to return an Int, but this `return` gives a St
 3 |     if n > 1 { return "no" }
   |                       ^^^^ a Str
   |
-  = help: every `return` and the body's last expression give the declared type; Int is accepted for Float
+  = help: every `return` and the body's last expression give the declared type. Int is accepted for Float
 
 ## return_without_value (exit 1)
 error[Z0225]: `early` is declared to return an Int, but this `return` gives nothing
@@ -73,7 +73,7 @@ error[Z0110]: `import` is allowed only in a script, not inside the function `loa
 2 | fn load() -> Frame { import("data/small.csv") }
   |                      ^^^^^^ reads or writes outside the arguments
   |
-  = help: a function's result depends on its arguments alone, so it may be cached; import the data in the script and pass the frame in
+  = help: a function's result depends on its arguments alone, so it may be cached. Import the data in the script and pass the frame in
 
 ## column_for_a_scalar (exit 1)
 error[Z0218]: `x` of `double` takes one value, a Float, but this is a Column
@@ -82,7 +82,7 @@ error[Z0218]: `x` of `double` takes one value, a Float, but this is a Column
 4 | double(d["x"])
   |        ^^^^^^ a column
   |
-  = help: declare `x: Column<Float>`, or write the expression inside `add`; a project function is not applied row by row
+  = help: declare `x: Column<Float>`, or write the expression inside `add`. A project function is not applied row by row
 
 ## column_for_a_scalar_at_run_time (exit 1)
 error[Z0218]: `x` of `double` takes one value, a Float, but this is a Column
@@ -91,7 +91,7 @@ error[Z0218]: `x` of `double` takes one value, a Float, but this is a Column
 4 | d.add(y = double(x))
   |                  ^ a column
   |
-  = help: declare `x: Column<Float>`, or write the expression inside `add`; a project function is not applied row by row
+  = help: declare `x: Column<Float>`, or write the expression inside `add`. A project function is not applied row by row
 
 ## too_many (exit 1)
 error[Z0407]: `double` takes 1 argument, but more were given
@@ -148,7 +148,7 @@ error[Z0107]: `twice` is defined twice in this file
 4 | fn twice(x: Float) -> Float { x }
   |    ^^^^^ the second definition
   |
-  = help: give each function its own name; a file's functions share one namespace
+  = help: give each function its own name. A file's functions share one namespace
 
 ## reserved_name (exit 1)
 error[Z0105]: `Float` is a name of `core` and cannot be rebound
@@ -157,7 +157,7 @@ error[Z0105]: `Float` is a name of `core` and cannot be rebound
 2 | fn Float(x: Int) -> Int { x }
   |    ^^^^^ a reserved name
   |
-  = help: type names and the names reserved for later values belong to `core` (sections 3.7 and 4.3); choose another name
+  = help: type names and the names reserved for later values belong to `core` (sections 3.7 and 4.3). Choose another name
 
 ## unknown_type (exit 1)
 error[Z0101]: no type is called `Flaot`
@@ -185,7 +185,7 @@ warning[W0303]: `double` has no summary line
 1 | fn double(x: Float) -> Float { x * 2 }
   |    ^^^^^^ a function without `///` text
   |
-  = help: write one line above it, `/// What the function gives.`; the line is its help, its hover text and the title of its dialog
+  = help: write one line above it, such as `/// What the function gives.`, which is its help, its hover text and the title of its dialog
 
 ## help_names_no_parameter (exit 1)
 error[Z0320]: the help of `triple` describes `value`, which is not one of its parameters
@@ -194,7 +194,7 @@ error[Z0320]: the help of `triple` describes `value`, which is not one of its pa
 2 | /// value: The value.
   | ^^^^^^^^^^^^^^^^^^^^^ no such parameter
   |
-  = help: a `name: text` line documents a parameter; prose that needs a colon can start with a capital or a backtick
+  = help: a `name: text` line documents a parameter. Prose that needs a colon can start with a capital or a backtick
 
 ## parameter_twice (exit 1)
 error[Z0405]: `x` is declared twice in `f`
@@ -212,7 +212,7 @@ error[Z0401]: the default of `x` must be an Int, but this is a Str
 2 | fn f(x: Int = "a") -> Int { x }
   |               ^^^ a Str
   |
-  = help: a default has the parameter's type; a `Var` default names a column of the frame passed
+  = help: a default has the parameter's type. A `Var` default names a column of the frame passed
 
 ## script_binding_in_body (exit 1)
 error[Z0101]: nothing is called `k` here
@@ -221,4 +221,4 @@ error[Z0101]: nothing is called `k` here
 3 | fn f(x: Int) -> Int { x * k }
   |                           ^ a binding of the script, hidden from the function
   |
-  = help: a function sees only its parameters and other functions (section 5.3); pass `k` in as an argument
+  = help: a function sees only its parameters and other functions (section 5.3). Pass `k` in as an argument

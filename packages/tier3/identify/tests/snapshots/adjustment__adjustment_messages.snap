@@ -110,7 +110,7 @@ error[Z0401]: `adjustment_sets` cannot be called on a Frame
 1 | dataset(wages).adjustment_sets(exposure: educ, outcome: wage)
   | ^^^^^^^^^^^^^^ this is a Frame
   |
-  = help: `adjustment_sets` takes a Dag first; `x.adjustment_sets(...)` is `adjustment_sets(x, ...)`
+  = help: `adjustment_sets` takes a Dag first. `x.adjustment_sets(...)` is `adjustment_sets(x, ...)`
 
 error[Z0406]: `adjustment_sets` needs `g`
  --> scripts/main.zeff:1:1

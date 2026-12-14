@@ -29,7 +29,7 @@ error[Z0401]: `skewness` needs a Bool, Int or Float, but `s` is Str
 1 | frame(s = ["a", "b", "c"]).skewness(s)
   |                            ^^^^^^^^ in this call
   |
-  = help: choose a Bool, Int or Float variable; `data.describe()` lists the types
+  = help: choose a Bool, Int or Float variable. `data.describe()` lists the types
 
 ## excess_not_bool (exit 1)
 error[Z0401]: `excess` of `kurtosis` must be a Bool, but this is an Int

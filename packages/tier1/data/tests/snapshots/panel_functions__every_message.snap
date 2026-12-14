@@ -121,7 +121,7 @@ error[Z0401]: an expression mapped to an aesthetic cannot use `fill_missing` wit
 1 | frame(v = [NA, 3, NA]).plot(x: fill_missing(v, method: forward), y: v).points()
   |                                ^^^^^^^^^^^^ not kept in a mapping
   |
-  = help: a mapping is computed from variables, numbers, the operators, `case` and the functions of `core`, `time` and `text`, as in `log(wage)`, `wage / hours` or `year(hired)`; compute anything else with `add` first and map the new variable
+  = help: a mapping is computed from variables, numbers, the operators, `case` and the functions of `core`, `time` and `text`, as in `log(wage)`, `wage / hours` or `year(hired)`. Compute anything else with `add` first and map the new variable
 
 let p = frame(u = [1, 1], t = [1, 2], x = [1, 2]).panel(unit: u, time: t)
 lag(p["x"])

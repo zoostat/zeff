@@ -112,7 +112,7 @@ error[Z0401]: `exclusion_check` cannot be called on a RegFit
 1 | dataset(staff).reg(productivity ~ training).exclusion_check(dag { offer -> training -> productivity }, instrument: offer)
   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ this is a RegFit
   |
-  = help: `exclusion_check` takes an IvFit first; `x.exclusion_check(...)` is `exclusion_check(x, ...)`
+  = help: `exclusion_check` takes an IvFit first. `x.exclusion_check(...)` is `exclusion_check(x, ...)`
 
 error[Z0401]: `exclusion_check` cannot be called on a Frame
  --> scripts/main.zeff:1:1
@@ -120,4 +120,4 @@ error[Z0401]: `exclusion_check` cannot be called on a Frame
 1 | dataset(staff).exclusion_check(dag { offer -> training -> productivity }, instrument: offer)
   | ^^^^^^^^^^^^^^ this is a Frame
   |
-  = help: `exclusion_check` takes an IvFit first; `x.exclusion_check(...)` is `exclusion_check(x, ...)`
+  = help: `exclusion_check` takes an IvFit first. `x.exclusion_check(...)` is `exclusion_check(x, ...)`

@@ -8,5 +8,5 @@ error[Z0704]: this statement may need 4.4 MB of memory, more than the budget of 
 2 | let w = import("zeff:wages.csv")
   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ not run
   |
-  = help: the estimate, an upper bound: 0 B the run holds; 4.4 MB to read `zeff:wages.csv`, a file of 875.1 kB held as text while its columns are built
+  = help: the estimate is an upper bound, of 0 B the run keeps and 4.4 MB to read `zeff:wages.csv`, a file of 875.1 kB kept as text while its columns are built
   = help: read fewer columns with `columns:`, or raise the budget with `--memory` or `memory` in zeff.toml

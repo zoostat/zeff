@@ -9,7 +9,7 @@ error[Z0215]: `+` does not apply to text
 1 | "a" + "b"
   | ^^^^^^^^^ text in arithmetic
   |
-  = help: `join` puts texts together and `format` builds text from values; a number in text converts with `to(x, Float)`
+  = help: `join` puts texts together and `format` builds text from values. A number in text converts with `to(x, Float)`
 
 ## bool_in_arithmetic (exit 1)
 error[Z0221]: `+` needs numbers, but one side is a Bool
@@ -18,7 +18,7 @@ error[Z0221]: `+` needs numbers, but one side is a Bool
 1 | true + 1
   | ^^^^^^^^ a Bool
   |
-  = help: Bool is not a number; `to(x, Int)` turns true and false into 1 and 0
+  = help: Bool is not a number. `to(x, Int)` turns true and false into 1 and 0
 
 ## negating_text (exit 1)
 error[Z0221]: `-` needs a number, but this is a Str
@@ -36,7 +36,7 @@ error[Z0221]: `!` needs a Bool, but this is an Int
 1 | !3
   | ^^ an Int
   |
-  = help: `!` negates true, false and NA; compare a number first, as in `!(x > 0)`
+  = help: `!` negates true, false and NA. Compare a number first, as in `!(x > 0)`
 
 ## logic_on_numbers (exit 1)
 error[Z0221]: `&&` needs two Bools, but one side is an Int
@@ -54,7 +54,7 @@ error[Z0221]: `==` compares values of one type, but these are an Int and a Str
 1 | 1 == "1"
   | ^^^^^^^^ different types
   |
-  = help: Int and Float compare as numbers; text compares with text and Bool with Bool
+  = help: Int and Float compare as numbers. Text compares with text and Bool with Bool
 
 ## ordering_a_bool_with_a_number (exit 1)
 error[Z0221]: `<` compares values of one type, but these are a Bool and an Int
@@ -63,7 +63,7 @@ error[Z0221]: `<` compares values of one type, but these are a Bool and an Int
 1 | true < 2
   | ^^^^^^^^ different types
   |
-  = help: Int and Float compare as numbers; text compares with text and Bool with Bool
+  = help: Int and Float compare as numbers. Text compares with text and Bool with Bool
 
 ## comparing_lists (exit 1)
 error[Z0208]: `==` is not defined for a List<Int>
@@ -72,7 +72,7 @@ error[Z0208]: `==` is not defined for a List<Int>
 1 | [1] == [1]
   | ^^^^^^^^^^ compared here
   |
-  = help: comparison is for single values: numbers, text, Bool, dates and NA; compare the items of a list one by one
+  = help: comparison is for single values: numbers, text, Bool, dates and NA. Compare the items of a list one by one
 
 ## interaction_outside_a_formula (exit 1)
 error[Z0306]: `:` is an interaction and belongs in a formula
@@ -81,7 +81,7 @@ error[Z0306]: `:` is an interaction and belongs in a formula
 1 | 2 : 3
   | ^^^^^ not in a formula
   |
-  = help: write `a:b` inside a formula or a `fe:` argument; multiplication is `*`
+  = help: write `a:b` inside a formula or a `fe:` argument. Multiplication is `*`
 
 ## range_of_floats (exit 1)
 error[Z0221]: `..` needs two Ints, but one end is a Float
@@ -99,7 +99,7 @@ error[Z0221]: `[ ]` indexes a list or a mapping, not an Int
 1 | 3[1]
   | ^^^^ an Int
   |
-  = help: `xs[2]` takes the second item of a list; `m[k]` looks a key up in a mapping
+  = help: `xs[2]` takes the second item of a list. `m[k]` looks a key up in a mapping
 
 ## indexing_a_list_with_text (exit 1)
 error[Z0221]: a list is indexed by an Int, but this is a Str
@@ -170,7 +170,7 @@ warning[W0101]: `n` hides the function `data::n`
 1 | let n = 3
   |     ^ a binding with a built-in name
   |
-  = help: the function is still reachable as `data::n`; a different name avoids the confusion
+  = help: the function is still reachable as `data::n`. A different name avoids the confusion
 error[Z0213]: `.a` reads a record field, but this is an Int
  --> scripts/main.zeff:2:1
   |
@@ -186,7 +186,7 @@ error[Z0206]: this gives no value, so it cannot be used in an expression
 1 | print(1) + 1
   | ^^^^^^^^ its type is Nothing
   |
-  = help: `print` and the other statements that print or warn return nothing; use the value they were given
+  = help: `print` and the other statements that print or warn return nothing. Use the value they were given
 
 ## int_overflow (exit 1)
 error[Z0211]: Int overflow: 9223372036854775807 + 1 does not fit in 64 bits
@@ -240,7 +240,7 @@ error[Z0204]: no key `2` in the mapping
 1 | [1 => "a"][2]
   |            ^ not a key
   |
-  = help: `is_in(k, keys(m))` tests for a key first; the keys are those written in the mapping
+  = help: `is_in(k, keys(m))` tests for a key first. The keys are those written in the mapping
 
 ## division_by_zero (exit 0)
 Inf

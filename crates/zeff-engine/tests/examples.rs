@@ -171,7 +171,7 @@ fn an_example_that_draws_a_warning_of_the_check_is_reported() {
         failures[0].found[..2],
         [
             "warning[W0101]: `n` hides the function `data::n`",
-            "  = help: the function is still reachable as `data::n`; a different name avoids the confusion"
+            "  = help: the function is still reachable as `data::n`. A different name avoids the confusion"
         ],
         "{:?}",
         failures[0].found

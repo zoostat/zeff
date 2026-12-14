@@ -160,7 +160,7 @@ error[Z0401]: `calibration` cannot be called on a RegFit
 2 | wages.reg(union ~ educ).calibration()
   | ^^^^^^^^^^^^^^^^^^^^^^^ this is a RegFit
   |
-  = help: `calibration` takes a GlmFit first; `x.calibration(...)` is `calibration(x, ...)`
+  = help: `calibration` takes a GlmFit first. `x.calibration(...)` is `calibration(x, ...)`
 [exit 1]
 
 === let wages = dataset(wages)
@@ -172,7 +172,7 @@ error[Z0401]: `calibration` cannot be called on a Frame
 2 | wages.calibration()
   | ^^^^^ this is a Frame
   |
-  = help: `calibration` takes a GlmFit first; `x.calibration(...)` is `calibration(x, ...)`
+  = help: `calibration` takes a GlmFit first. `x.calibration(...)` is `calibration(x, ...)`
 [exit 1]
 
 === let wages = dataset(wages)

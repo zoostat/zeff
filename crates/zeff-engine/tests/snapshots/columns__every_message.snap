@@ -18,7 +18,7 @@ error[Z0221]: a frame's column is named in quotes: `["wage"]`
 2 | w[wage]
   |   ^^^^ a bare name
   |
-  = help: inside a frame method the bare name names the column; between brackets it is text
+  = help: inside a frame method the bare name names the column. Between brackets it is text
 
 ## column_named_by_a_number (exit 1)
 error[Z0221]: a frame's column is named in quotes, but this is an Int
@@ -27,7 +27,7 @@ error[Z0221]: a frame's column is named in quotes, but this is an Int
 2 | w[2]
   |   ^ an Int
   |
-  = help: write `wages["lwage"]`; inside a frame method, the bare name `lwage` names the column
+  = help: write `wages["lwage"]`. Inside a frame method, the bare name `lwage` names the column
 
 ## different_lengths (exit 1)
 error[Z0217]: columns of 3 and 2 rows cannot be combined

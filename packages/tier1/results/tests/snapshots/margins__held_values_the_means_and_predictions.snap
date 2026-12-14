@@ -411,7 +411,7 @@ error[Z0219]: `[]` alone has no type
 3 | m.margins(female, at: {exper: []})
   |                               ^^ an empty list of what?
   |
-  = help: where a parameter takes the list, its type is known; elsewhere give one value
+  = help: where a parameter takes the list, its type is known. Elsewhere give one value
 [exit 1]
 
 === let wages = dataset(wages)

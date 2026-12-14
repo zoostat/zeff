@@ -8,4 +8,4 @@ warning[W0101]: `mean` hides the function `data::mean`
 1 | let mean = 3
   |     ^^^^ a binding with a built-in name
   |
-  = help: the function is still reachable as `data::mean`; a different name avoids the confusion
+  = help: the function is still reachable as `data::mean`. A different name avoids the confusion

@@ -48,7 +48,7 @@ error[Z0401]: `mean` needs a Bool, Int or Float, but `name` is Str
 2 | w.mean(name)
   |        ^^^^ a Str variable of w
   |
-  = help: choose a Bool, Int or Float variable; `w.describe()` lists the types
+  = help: choose a Bool, Int or Float variable. `w.describe()` lists the types
 
 error[Z0101]: no variable `nope` in `w`
  --> scripts/main.zeff:2:18

@@ -21,7 +21,7 @@ error[Z0101]: no variable `years` in `m`
   = help: did you mean `year`? If you meant a category level, write it in quotes: `"year"`
 
 == a_line_in_another_case
-error[Z0102]: no variable `Rate` in `m`; names are case-sensitive
+error[Z0102]: no variable `Rate` in `m`. Names are case-sensitive
  --> scripts/main.zeff:2:14
   |
 2 | m.line(year, Rate)
@@ -75,7 +75,7 @@ error[Z0401]: `line` cannot be called on a Plot
 2 | m.plot(x: year).line(year, rate)
   | ^^^^^^^^^^^^^^^ this is a Plot
   |
-  = help: `line` takes a Frame first; `x.line(...)` is `line(x, ...)`
+  = help: `line` takes a Frame first. `x.line(...)` is `line(x, ...)`
 
 == a_bar_without_a_variable
 error[Z0406]: `bar` needs `var`

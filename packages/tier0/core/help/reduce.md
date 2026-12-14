@@ -28,7 +28,7 @@ Starting from a whole number when the items are Floats. The running value keeps 
 
 > reduce([1.5, 2.5], fn(acc, x) acc + x, 0)
 error[Z0205]: the body of `fn(acc, x)` gives a Float, but `Fn(Int, Float) -> Int` needs an Int
-  = help: a function passed as a value matches the parameter types and the return type exactly; write a body of that type
+  = help: a function passed as a value matches the parameter types and the return type exactly. Write a body of that type
 
 Start from a Float: `reduce([1.5, 2.5], fn(acc, x) acc + x, 0.0)` is `4`.
 

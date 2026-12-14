@@ -125,7 +125,7 @@ fn the_boundaries_say_their_code_and_their_reason() {
             "a name that differs only in case",
             "frame(x = [1, NA], id = [1, 2]).drop_missing([x, X])",
             "Z0102",
-            "names are case-sensitive",
+            "Names are case-sensitive",
         ),
         (
             "no variable named",

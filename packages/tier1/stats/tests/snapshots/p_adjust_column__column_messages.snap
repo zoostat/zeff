@@ -78,7 +78,7 @@ error[Z0401]: `h` of `aggregate` gives a Column<Float>, not one value per group
 2 | t.aggregate(h = p_adjust(p), by: outcome)
   |                 ^^^^^^^^^^^ a Column<Float>
   |
-  = help: a definition reduces the group to one value, as `mean(wage)` or `sd(wage) / sqrt(n())` do; `add` keeps a value per row
+  = help: a definition reduces the group to one value, as `mean(wage)` or `sd(wage) / sqrt(n())` do. `add` keeps a value per row
 
 error[Z0401]: `p` of `p_adjust` must be a List<Float> or Column<Float>, but this is a Frame
  --> scripts/main.zeff:2:10

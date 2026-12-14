@@ -65,7 +65,7 @@ fn diagnostic(code: &str, s: &Source) -> Diagnostic {
         "Z0101" => d("no variable `incme` in `poll`")
             .primary(at(s, 4, "incme"), "not a variable of poll")
             .help("did you mean `income`? If you meant a category level, write it in quotes: `\"income\"`"),
-        "Z0102" => d("no variable `Wage` in `wages`; names are case-sensitive")
+        "Z0102" => d("no variable `Wage` in `wages`. Names are case-sensitive")
             .primary(at(s, 6, "Wage"), "differs only in case from `wage`")
             .help("write `wage`"),
         "Z0203" => d("`if` needs one Bool, but `wage > 20` is a Bool column")

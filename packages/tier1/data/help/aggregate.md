@@ -47,7 +47,7 @@ Writing a definition that has a value for each row. A definition here is one val
 
 > dataset(wages).aggregate(double = wage * 2, by: industry)
 error[Z0401]: `double` of `aggregate` gives a Column, not one value per group
-  = help: a definition reduces the group to one value, as `mean(wage)` or `sd(wage) / sqrt(n())` do; `add` keeps a value per row
+  = help: a definition reduces the group to one value, as `mean(wage)` or `sd(wage) / sqrt(n())` do. `add` keeps a value per row
 
 Reduce the group, `aggregate(double = mean(wage) * 2, by: industry)`; for a value in each row, use `add`.
 

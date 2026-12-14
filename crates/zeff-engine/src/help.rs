@@ -82,8 +82,8 @@ pub fn help_text(registry: &Registry, name: &str) -> Result<String, String> {
                     .collect();
                 let mut message = format!("no method is called `{asked}`");
                 match did_you_mean(asked, names) {
-                    Some(near) => message.push_str(&format!("; did you mean `{near}`?")),
-                    None => message.push_str("; `zeff help methods` lists the methods"),
+                    Some(near) => message.push_str(&format!(". Did you mean `{near}`?")),
+                    None => message.push_str(". `zeff help methods` lists the methods"),
                 }
                 Err(message)
             }
@@ -104,8 +104,8 @@ pub fn help_text(registry: &Registry, name: &str) -> Result<String, String> {
                 let names: Vec<&str> = pages.iter().map(|p| p.name.as_str()).collect();
                 let mut message = format!("no page of the language is called `{asked}`");
                 match did_you_mean(asked, names) {
-                    Some(near) => message.push_str(&format!("; did you mean `{near}`?")),
-                    None => message.push_str("; `zeff help language` lists the pages"),
+                    Some(near) => message.push_str(&format!(". Did you mean `{near}`?")),
+                    None => message.push_str(". `zeff help language` lists the pages"),
                 }
                 Err(message)
             }
@@ -120,8 +120,8 @@ pub fn help_text(registry: &Registry, name: &str) -> Result<String, String> {
                 .collect();
             let mut message = format!("no package is called `{}`", package.trim());
             match did_you_mean(package.trim(), packages) {
-                Some(near) => message.push_str(&format!("; did you mean `{near}`?")),
-                None => message.push_str("; `zeff help` lists the commands"),
+                Some(near) => message.push_str(&format!(". Did you mean `{near}`?")),
+                None => message.push_str(". `zeff help` lists the commands"),
             }
             message
         });
@@ -156,7 +156,7 @@ pub fn help_text(registry: &Registry, name: &str) -> Result<String, String> {
                     .map(|f| format!("`zeff help {of_name} {}`", called_on(&f.spec)))
                     .collect();
                 Err(format!(
-                    "`{of_name}` is not called on {on}; ask for {}",
+                    "`{of_name}` is not called on {on}. Ask for {}",
                     forms.join(" or ")
                 ))
             }
@@ -256,9 +256,9 @@ pub fn help_text(registry: &Registry, name: &str) -> Result<String, String> {
     candidates.extend(packages.iter().copied());
     let mut message = format!("no function or package is called `{name}`");
     match did_you_mean(name, candidates) {
-        Some(near) => message.push_str(&format!("; did you mean `{near}`?")),
+        Some(near) => message.push_str(&format!(". Did you mean `{near}`?")),
         None => message.push_str(
-            "; `zeff help` lists the commands, and `zeff help data` the functions of a package",
+            ". `zeff help` lists the commands, and `zeff help data` the functions of a package",
         ),
     }
     Err(message)
@@ -319,7 +319,7 @@ pub fn package_text(registry: &Registry, name: &str) -> Option<String> {
             .filter(|r| r.package == package)
             .count();
         if in_all > functions.len() {
-            text.push_str("\nthe rest arrive with later releases; `zeff help <name>` says when\n");
+            text.push_str("\nthe rest arrive with later releases. `zeff help <name>` says when\n");
         }
         return Some(text);
     }
@@ -335,10 +335,10 @@ pub fn package_text(registry: &Registry, name: &str) -> Option<String> {
         .min();
     Some(match first {
         Some(release) => format!(
-            "the `{name}` package has no function in this release; its first arrives with release {release}\n"
+            "the `{name}` package has no function in this release. Its first arrives with release {release}\n"
         ),
         None => format!(
-            "the `{name}` package has no function in this release; it is on the roadmap after 1.0\n"
+            "the `{name}` package has no function in this release. It is on the roadmap after 1.0\n"
         ),
     })
 }

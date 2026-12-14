@@ -26,7 +26,7 @@ Adding an item of another type, such as a text to a list of numbers. A list hold
 
 > append([1, 2], "three")
 error[Z0214]: `append` adds a Str to a list of an Int, which have no one type
-  = help: a list holds values of one type; Int and Float join as Float, and NA fits any list; convert with `to` where a mixture is meant
+  = help: a list holds values of one type. Int and Float join as Float, and NA fits any list. Convert with `to` where a mixture is meant
 
 Add a value of the list's type, `append([1, 2], 3)`, or convert first with `to`.
 

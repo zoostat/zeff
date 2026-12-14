@@ -8,4 +8,4 @@ error[Z0713]: `zeff = "^0.1"` is not an exact version
 3 | zeff = "^0.1"
   |        ^^^^^^ pin one exact engine version
   |
-  = help: write three numbers, as in `zeff = "0.1.0"`; a project never takes a range
+  = help: write three numbers, as in `zeff = "0.1.0"`. A project never takes a range

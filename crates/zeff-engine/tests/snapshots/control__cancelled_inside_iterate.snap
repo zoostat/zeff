@@ -8,4 +8,4 @@ error[Z0705]: the run was cancelled before pass 5 of this loop
 9 | let end = iterate(start: {x: 1.0}, step: halve, done: small, max: 100)
   |           ^^^^^^^ stopped here
   |
-  = help: the passes before it ran, and what they printed is above; nothing after this point ran
+  = help: the passes before it ran, and what they printed is above. Nothing after this point ran

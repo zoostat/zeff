@@ -2,7 +2,7 @@
 source: crates/zeff-cli/tests/cli.rs
 expression: text
 ---
-error[Z0319]: the page of `half` in functions/bare.zeff is incomplete: it lacks `x:` and its meaning, `returns:` and what the value holds, one example, a line `> statement` with its output under it
+error[Z0319]: the page of `half` in functions/bare.zeff is incomplete. It lacks `x:` and its meaning, `returns:` and what the value holds, one example, a line `> statement` with its output under it
  --> functions/bare.zeff:2:4
   |
 2 | fn half(x: Float) -> Float { x / 2 }

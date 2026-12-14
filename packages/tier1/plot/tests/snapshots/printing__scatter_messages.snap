@@ -101,4 +101,4 @@ error[Z0401]: `scatter` cannot be called on a Plot
 2 | d.plot(x: dose).scatter(dose, response)
   | ^^^^^^^^^^^^^^^ this is a Plot
   |
-  = help: `scatter` takes a Frame first; `x.scatter(...)` is `scatter(x, ...)`
+  = help: `scatter` takes a Frame first. `x.scatter(...)` is `scatter(x, ...)`

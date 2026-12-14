@@ -127,7 +127,7 @@ fn a_planted_failure_on_a_million_rows_shrinks_to_under_a_hundred() {
         report.shrunk.trials
     );
     assert!(report.text.contains(
-        "- `data/big.csv`: 2 of its 1,000,001 lines are kept, 17 bytes; the failure persists without the others"
+        "- `data/big.csv`: 2 of its 1,000,001 lines are kept, 17 bytes. The failure persists without the others"
     ));
     assert_eq!((report.kept, report.of), (2, 3));
     assert_eq!(

@@ -226,7 +226,7 @@ error[Z0401]: `plot` gives each category a shape, so `when` must be a Bool, Str 
 
 let w = dataset(wages)
 w.plot(x: educ, y: wage, size: Hours)
-error[Z0102]: no variable `Hours` in `w`; names are case-sensitive
+error[Z0102]: no variable `Hours` in `w`. Names are case-sensitive
  --> scripts/main.zeff:2:32
   |
 2 | w.plot(x: educ, y: wage, size: Hours)
@@ -256,7 +256,7 @@ error[Z0101]: no variable `person` in `w`
 
 let w = dataset(wages)
 w.plot(x: educ, y: wage, label: Firm)
-error[Z0102]: no variable `Firm` in `w`; names are case-sensitive
+error[Z0102]: no variable `Firm` in `w`. Names are case-sensitive
  --> scripts/main.zeff:2:33
   |
 2 | w.plot(x: educ, y: wage, label: Firm)
@@ -334,7 +334,7 @@ let p = w.plot(x: educ, y: wage, size: hours)
 let q = w.plot(x: educ, y: wage, shape: union)
 let o = frame(educ = [1, 2], wage = [3.0, 4.0], Hours = [1, 2])
 p.points(data: o)
-error[Z0102]: no variable `hours` in `o`; names are case-sensitive
+error[Z0102]: no variable `hours` in `o`. Names are case-sensitive
  --> scripts/main.zeff:5:16
   |
 5 | p.points(data: o)

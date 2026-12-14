@@ -29,7 +29,7 @@ error[Z0505]: `educ` is on both sides of `~` in `instruments:`
 2 | card.ivreg(lwage ~ exper + educ, instruments: educ ~ nearc4 + educ)
   |                                                               ^^^^ an instrument for itself
   |
-  = help: the left of `~` holds the regressors that are instrumented and the right the variables that instrument them; `educ` belongs on one side
+  = help: the left of `~` holds the regressors that are instrumented and the right the variables that instrument them. `educ` belongs on one side
 
 
 == under_identified
@@ -60,7 +60,7 @@ error[Z0401]: `lwage` is the outcome of the formula and cannot be an instrument
 2 | card.ivreg(lwage ~ exper + educ, instruments: educ ~ lwage)
   |                                                      ^^^^^ the outcome
   |
-  = help: `instruments:` names regressors of the formula on the left of `~` and variables outside it on the right; the outcome is neither
+  = help: `instruments:` names regressors of the formula on the left of `~` and variables outside it on the right. The outcome is neither
 
 
 == the_outcome_instrumented
@@ -70,7 +70,7 @@ error[Z0401]: `lwage` is the outcome of the formula and cannot be instrumented
 2 | card.ivreg(lwage ~ exper + educ, instruments: lwage ~ nearc4)
   |                                               ^^^^^ the outcome
   |
-  = help: `instruments:` names regressors of the formula on the left of `~` and variables outside it on the right; the outcome is neither
+  = help: `instruments:` names regressors of the formula on the left of `~` and variables outside it on the right. The outcome is neither
 
 
 == no_tilde
@@ -80,7 +80,7 @@ error[Z0401]: `instruments:` takes the instrumented regressors, `~`, and their i
 2 | card.ivreg(lwage ~ exper + educ, instruments: nearc4)
   |                                               ^^^^^^ not `endog ~ instr`
   |
-  = help: write `instruments: educ ~ nearc4`; several of either are joined with `+`: `instruments: educ + exper ~ nearc4 + nearc2 + age2`
+  = help: write `instruments: educ ~ nearc4`. Several of either are joined with `+`: `instruments: educ + exper ~ nearc4 + nearc2 + age2`
 
 
 == nothing_on_the_left
@@ -90,7 +90,7 @@ error[Z0401]: `instruments:` takes the instrumented regressors, `~`, and their i
 2 | card.ivreg(lwage ~ exper + educ, instruments: ~ nearc4)
   |                                               ^^^^^^^^ no instrumented regressor
   |
-  = help: write `instruments: educ ~ nearc4`; several of either are joined with `+`: `instruments: educ + exper ~ nearc4 + nearc2 + age2`
+  = help: write `instruments: educ ~ nearc4`. Several of either are joined with `+`: `instruments: educ + exper ~ nearc4 + nearc2 + age2`
 
 
 == a_term_removed
@@ -100,7 +100,7 @@ error[Z0401]: `instruments:` takes the instrumented regressors, `~`, and their i
 2 | card.ivreg(lwage ~ exper + educ, instruments: educ ~ nearc4 - nearc2)
   |                                                               ^^^^^^ a term removed
   |
-  = help: write `instruments: educ ~ nearc4`; several of either are joined with `+`: `instruments: educ + exper ~ nearc4 + nearc2 + age2`
+  = help: write `instruments: educ ~ nearc4`. Several of either are joined with `+`: `instruments: educ + exper ~ nearc4 + nearc2 + age2`
 
 
 == an_intercept
@@ -110,7 +110,7 @@ error[Z0401]: `instruments:` takes the instrumented regressors, `~`, and their i
 2 | card.ivreg(lwage ~ exper + educ, instruments: educ ~ nearc4 + 1)
   |                                               ^^^^^^^^^^^^^^^^^ an intercept
   |
-  = help: write `instruments: educ ~ nearc4`; several of either are joined with `+`: `instruments: educ + exper ~ nearc4 + nearc2 + age2`
+  = help: write `instruments: educ ~ nearc4`. Several of either are joined with `+`: `instruments: educ + exper ~ nearc4 + nearc2 + age2`
 
 
 == a_product_instrumented
@@ -120,7 +120,7 @@ error[Z0401]: `instruments:` takes the instrumented regressors, `~`, and their i
 2 | card.ivreg(lwage ~ exper + educ * black, instruments: educ * black ~ nearc4)
   |                                                       ^^^^^^^^^^^^ name each instrumented term: `a + b + a:b`
   |
-  = help: write `instruments: educ ~ nearc4`; several of either are joined with `+`: `instruments: educ + exper ~ nearc4 + nearc2 + age2`
+  = help: write `instruments: educ ~ nearc4`. Several of either are joined with `+`: `instruments: educ + exper ~ nearc4 + nearc2 + age2`
 
 
 == a_text
@@ -130,4 +130,4 @@ error[Z0401]: `instruments:` takes the instrumented regressors, `~`, and their i
 2 | card.ivreg(lwage ~ exper + educ, instruments: "nearc4")
   |                                               ^^^^^^^^ not `endog ~ instr`
   |
-  = help: write `instruments: educ ~ nearc4`; several of either are joined with `+`: `instruments: educ + exper ~ nearc4 + nearc2 + age2`
+  = help: write `instruments: educ ~ nearc4`. Several of either are joined with `+`: `instruments: educ + exper ~ nearc4 + nearc2 + age2`

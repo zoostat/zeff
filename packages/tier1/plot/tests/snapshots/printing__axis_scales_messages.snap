@@ -205,4 +205,4 @@ error[Z0401]: `scale_y` cannot be called on a Frame
 3 | d.scale_y(log)
   | ^ this is a Frame
   |
-  = help: `scale_y` takes a Plot first; `x.scale_y(...)` is `scale_y(x, ...)`
+  = help: `scale_y` takes a Plot first. `x.scale_y(...)` is `scale_y(x, ...)`

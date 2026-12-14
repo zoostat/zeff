@@ -40,7 +40,7 @@ error[Z0414]: `hours` names a term, but a test's result has no terms
 4 | t.std_errors(hours)
   |              ^^^^^ a TestResult has no terms
   |
-  = help: a test's result holds one statistic and one p-value; ask for them without naming a term
+  = help: a test's result holds one statistic and one p-value. Ask for them without naming a term
 
 error[Z0401]: `r_squared` cannot be called on a TestResult
  --> scripts/main.zeff:4:1
@@ -48,7 +48,7 @@ error[Z0401]: `r_squared` cannot be called on a TestResult
 4 | t.r_squared()
   | ^ this is a TestResult
   |
-  = help: `r_squared` takes a RegFit first; `x.r_squared(...)` is `r_squared(x, ...)`
+  = help: `r_squared` takes a RegFit first. `x.r_squared(...)` is `r_squared(x, ...)`
 
 error[Z0401]: `r_squared` cannot be called on a Result
  --> scripts/main.zeff:4:1
@@ -56,7 +56,7 @@ error[Z0401]: `r_squared` cannot be called on a Result
 4 | [m, t][1].r_squared()
   | ^^^^^^^^^ this is a Result
   |
-  = help: `r_squared` is a method of a RegFit; this value may be any kind of result, so bind the fit under its own name and call `r_squared` on that
+  = help: `r_squared` is a method of a RegFit. This value may be any kind of result, so bind the fit under its own name and call `r_squared` on that
 
 error[Z0401]: `term` of `std_errors` must be a Term, but this is an Int
  --> scripts/main.zeff:3:14
@@ -72,7 +72,7 @@ error[Z0401]: `r_squared` cannot be called on a Frame
 3 | wages.r_squared()
   | ^^^^^ this is a Frame
   |
-  = help: `r_squared` takes a RegFit first; `x.r_squared(...)` is `r_squared(x, ...)`
+  = help: `r_squared` takes a RegFit first. `x.r_squared(...)` is `r_squared(x, ...)`
 
 error[Z0401]: this must be a Bool over the terms of the fit, but it is a Float
  --> scripts/main.zeff:3:8

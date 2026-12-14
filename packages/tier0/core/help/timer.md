@@ -39,7 +39,7 @@ Timing inside a function:
 >     timer(d.reg(log(wage) ~ educ))
 > }
 error[Z0110]: `timer` is allowed only in a script, not inside the function `slow`
-  = help: a function's result depends on its arguments alone, so it may be cached; time the call of the function in the script: `timer(f(x))`
+  = help: a function's result depends on its arguments alone, so it may be cached. Time the call of the function in the script: `timer(f(x))`
 
 Time the call from the script instead: `timer(slow(wages))`.
 

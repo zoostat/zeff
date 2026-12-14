@@ -44,7 +44,7 @@ impl PathProblem {
                 .help("write a path from the project folder, such as `data/wages.csv`"),
             PathProblem::Backslash => Diagnostic::error("Z0701", format!("path `{written}` uses `\\`"))
                 .primary(span, "paths are written with `/` on every system")
-                .help("write `/` between folders; `\\` is neither a separator nor a valid escape in a string"),
+                .help("write `/` between folders. `\\` is neither a separator nor a valid escape in a string"),
             PathProblem::Outside => Diagnostic::error("Z0701", format!("path `{written}` is outside the project"))
                 .primary(span, "projects read only their own files and declared data roots")
                 .help(format!(

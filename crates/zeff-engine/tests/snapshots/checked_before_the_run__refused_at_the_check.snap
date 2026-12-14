@@ -35,7 +35,7 @@ error[Z0401]: `notes:` belongs to the export of a plot, and this is a Table
 3 | w.summary([wage]).export("output/s.tex", notes: true)
   |                                                 ^^^^ not used for a table or a result
   |
-  = help: leave `notes:` out; the notes of a table are the lines under it, and they are always written
+  = help: leave `notes:` out. The notes of a table are the lines under it, and they are always written
 
 ==== size_on_a_table
 w.summary([wage]).export("output/s.tex", size: one_column)
@@ -46,7 +46,7 @@ error[Z0401]: `size:` belongs to the export of a plot, and this is a Table
 3 | w.summary([wage]).export("output/s.tex", size: one_column)
   |                                                ^^^^^^^^^^ not used for a table or a result
   |
-  = help: leave `size:` out; a table takes the width of the page of the document it is put in
+  = help: leave `size:` out. A table takes the width of the page of the document it is put in
 
 ==== notes_on_a_fit
 w.reg(wage ~ educ).export("output/r.tex", notes: true)
@@ -57,7 +57,7 @@ error[Z0401]: `notes:` belongs to the export of a plot, and this is a RegFit
 3 | w.reg(wage ~ educ).export("output/r.tex", notes: true)
   |                                                  ^^^^ not used for a table or a result
   |
-  = help: leave `notes:` out; the notes of a table are the lines under it, and they are always written
+  = help: leave `notes:` out. The notes of a table are the lines under it, and they are always written
 
 ==== notes_on_a_test
 w.t_test(wage, mu: 20).export("output/t.tex", notes: true)
@@ -68,7 +68,7 @@ error[Z0401]: `notes:` belongs to the export of a plot, and this is a TestResult
 3 | w.t_test(wage, mu: 20).export("output/t.tex", notes: true)
   |                                                      ^^^^ not used for a table or a result
   |
-  = help: leave `notes:` out; the notes of a table are the lines under it, and they are always written
+  = help: leave `notes:` out. The notes of a table are the lines under it, and they are always written
 
 ==== notes_on_named_values
 export({mean_wage: 1.5}, "output/v.typ", notes: true)
@@ -79,4 +79,4 @@ error[Z0401]: `notes:` belongs to the export of a plot, and this is a Record
 3 | export({mean_wage: 1.5}, "output/v.typ", notes: true)
   |                                                 ^^^^ not used for a table or a result
   |
-  = help: leave `notes:` out; the notes of a table are the lines under it, and they are always written
+  = help: leave `notes:` out. The notes of a table are the lines under it, and they are always written

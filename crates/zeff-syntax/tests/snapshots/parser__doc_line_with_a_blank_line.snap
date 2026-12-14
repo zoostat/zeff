@@ -8,4 +8,4 @@ error[Z0318]: a `///` line must be directly above a `fn`
 1 | /// note
   | ^^^^^^^^ not above a function
   |
-  = help: doc lines become the help of the function below them, with no blank or `//` line between; use `//` for an ordinary comment
+  = help: doc lines become the help of the function below them, with no blank or `//` line between. Use `//` for an ordinary comment

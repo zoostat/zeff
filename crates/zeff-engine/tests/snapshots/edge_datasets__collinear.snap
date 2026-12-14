@@ -480,7 +480,7 @@ compare(c.reg(y ~ x1 + x2), c.reg(y ~ x1 + x2 + x3))
 ---- exit 1
 ---- said
 note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed; CSV carries no labels, value labels or categories (line 1)
-warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24); the same for 2 fits (line 2)
+warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24), the same for 2 fits (line 2)
   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
 note: `x3` is collinear with the columns before it and was dropped (line 2)
 error[Z0416]: the two regressions have the same terms, so neither is nested in the other

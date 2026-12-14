@@ -182,7 +182,7 @@ error[Z0401]: `first_stage` cannot be called on a RegFit
 2 | staff.reg(productivity ~ training).first_stage()
   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ this is a RegFit
   |
-  = help: `first_stage` takes an IvFit first; `x.first_stage(...)` is `first_stage(x, ...)`
+  = help: `first_stage` takes an IvFit first. `x.first_stage(...)` is `first_stage(x, ...)`
 
 ## kept under a name and exported
 let staff = dataset(staff)

@@ -72,7 +72,7 @@ error[Z0214]: a list holds one type: this one has a Float and a Str
 1 | p_adjust([0.01, "a"])
   |                 ^^^ a Str
   |
-  = help: put values of one type in a list; Int and Float join as Float
+  = help: put values of one type in a list. Int and Float join as Float
 
 error[Z0401]: a p-value lies between 0 and 1, but item 2 of `p_adjust` is 1.2
  --> scripts/main.zeff:1:10

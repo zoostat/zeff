@@ -40,7 +40,7 @@ Asking it of a variable that is not a number. A category or a text has no such s
 
 > dataset(firms).sd(industry)
 error[Z0401]: `sd` needs a Bool, Int or Float, but `industry` is Category
-  = help: choose a Bool, Int or Float variable; `firms.describe()` lists the types
+  = help: choose a Bool, Int or Float variable. `firms.describe()` lists the types
 
 Name a variable of numbers, `dataset(firms).sd(size)`; for the counts of a category's levels, use `tabulate`.
 

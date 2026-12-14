@@ -52,7 +52,7 @@ pub fn find_root(fs: &dyn FileSystem, start: &Path) -> Option<PathBuf> {
 pub fn not_in_project() -> Diagnostic {
     Diagnostic::error(
         "Z0709",
-        "not inside a Zeff project; `zeff new <name>` creates one",
+        "not inside a Zeff project. `zeff new <name>` creates one",
     )
 }
 

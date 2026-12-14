@@ -128,7 +128,7 @@ fn read(text: &str, pragma: &Pragma) -> Result<Said, Box<Diagnostic>> {
             format!("`{code}` is an error, and a pragma allows warnings only"),
             code_span,
             "an error's code",
-            &format!("an error has to be put right; `zeff help {code}` explains it"),
+            &format!("an error has to be put right, and `zeff help {code}` explains it"),
         ));
     }
     if !code.strip_prefix('W').is_some_and(digits) {

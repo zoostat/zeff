@@ -18,7 +18,7 @@ error[Z0214]: the arms of a `case` must give one type: this one has a Str after 
 2 | w.plot(x: educ, y: case { wage > 10 => 1, _ => "a" }).points()
   |                                                ^^^ a Str
   |
-  = help: Int and Float join as Float and NA fits any type; other types need a conversion, `to(x, Str)`
+  = help: Int and Float join as Float and NA fits any type. Other types need a conversion, `to(x, Str)`
 
 == arms_of_two_types_across_the_rows
 error[Z0214]: the arms of a `case` give values of more than one type across the rows
@@ -45,7 +45,7 @@ error[Z0401]: an expression mapped to an aesthetic cannot use `mean`, a function
 2 | w.plot(x: educ, y: case { wage > 10 => mean(wage), _ => 0 }).points()
   |                                        ^^^^ not kept in a mapping
   |
-  = help: a mapping is computed from variables, numbers, the operators, `case` and the functions of `core`, `time` and `text`, as in `log(wage)`, `wage / hours` or `year(hired)`; compute anything else with `add` first and map the new variable
+  = help: a mapping is computed from variables, numbers, the operators, `case` and the functions of `core`, `time` and `text`, as in `log(wage)`, `wage / hours` or `year(hired)`. Compute anything else with `add` first and map the new variable
 
 == a_frame_that_cannot_give_the_condition
 error[Z0221]: `>` compares values of one type, but these are text and a number
@@ -64,4 +64,4 @@ error[Z0401]: an expression mapped to an aesthetic cannot use `if`
 2 | w.plot(x: educ, y: if true { wage } else { educ }).points()
   |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ not kept in a mapping
   |
-  = help: a mapping is computed from variables, numbers, the operators, `case` and the functions of `core`, `time` and `text`, as in `log(wage)`, `wage / hours` or `year(hired)`; compute anything else with `add` first and map the new variable
+  = help: a mapping is computed from variables, numbers, the operators, `case` and the functions of `core`, `time` and `text`, as in `log(wage)`, `wage / hours` or `year(hired)`. Compute anything else with `add` first and map the new variable

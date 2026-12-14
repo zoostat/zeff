@@ -27,11 +27,11 @@ installed Zeff 0.10.0-rc.1 in `<tmp>/home/engines/0.10.0-rc.1`
 ----- list [exit 0]
 Zeff engines in `<tmp>/home/engines`
   0.9.0             46 B
-  0.9.1             46 B   the default: the newest, none is set
+  0.9.1             46 B   the default as the newest, since none is set
   0.10.0-rc.1       52 B
 
 ----- the default, none set [exit 0]
-the default engine is Zeff 0.9.1, the newest installed; none is set
+the default engine is Zeff 0.9.1, the newest installed. None is set
 
 ----- make one the default [exit 0]
 the default engine is now Zeff 0.9.0: it runs outside a project, and `zeff new` pins it
@@ -55,11 +55,11 @@ note: a project that pins Zeff 0.10.0-rc.1 will ask to install it again
 ----- remove the default [exit 0]
 removed Zeff 0.9.0 from `<tmp>/home/engines/0.9.0`
 note: a project that pins Zeff 0.9.0 will ask to install it again
-note: Zeff 0.9.0 was the default engine; the default is now the newest installed, Zeff 0.9.1
+note: Zeff 0.9.0 was the default engine. The default is now the newest installed, Zeff 0.9.1
 
 ----- list after the removals [exit 0]
 Zeff engines in `<tmp>/home/engines`
-  0.9.1       46 B   the default: the newest, none is set
+  0.9.1       46 B   the default as the newest, since none is set
 
 ----- remove the last [exit 0]
 removed Zeff 0.9.1 from `<tmp>/home/engines/0.9.1`

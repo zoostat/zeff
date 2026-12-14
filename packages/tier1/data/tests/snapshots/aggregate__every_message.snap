@@ -10,7 +10,7 @@ error[Z0401]: `y` of `aggregate` gives a Column, not one value per group
 1 | frame(g = [1, 2], x = [1.0, 2]).aggregate(y = x + 1, by: g)
   |                                               ^^^^^ a Column
   |
-  = help: a definition reduces the group to one value, as `mean(wage)` or `sd(wage) / sqrt(n())` do; `add` keeps a value per row
+  = help: a definition reduces the group to one value, as `mean(wage)` or `sd(wage) / sqrt(n())` do. `add` keeps a value per row
 
 frame(g = [1, 2], x = [1.0, 2]).aggregate(y = x)
 ---
@@ -20,7 +20,7 @@ error[Z0401]: `y` of `aggregate` gives a Column, not one value per group
 1 | frame(g = [1, 2], x = [1.0, 2]).aggregate(y = x)
   |                                               ^ a Column
   |
-  = help: a definition reduces the group to one value, as `mean(wage)` or `sd(wage) / sqrt(n())` do; `add` keeps a value per row
+  = help: a definition reduces the group to one value, as `mean(wage)` or `sd(wage) / sqrt(n())` do. `add` keeps a value per row
 
 frame(g = [1, 2], x = [1.0, 2]).aggregate(g = mean(x), by: g)
 ---
@@ -81,7 +81,7 @@ error[Z0401]: `y` of `aggregate` gives a Column, not one value per group
 2 | w.aggregate(y = wage, by: industry)
   |                 ^^^^ a Column
   |
-  = help: a definition reduces the group to one value, as `mean(wage)` or `sd(wage) / sqrt(n())` do; `add` keeps a value per row
+  = help: a definition reduces the group to one value, as `mean(wage)` or `sd(wage) / sqrt(n())` do. `add` keeps a value per row
 
 let w = dataset(wages)
 w.aggregate(m = mean(wage), d = m - wage, by: industry)
@@ -92,4 +92,4 @@ error[Z0401]: `d` of `aggregate` gives a Column, not one value per group
 2 | w.aggregate(m = mean(wage), d = m - wage, by: industry)
   |                                 ^^^^^^^^ a Column
   |
-  = help: a definition reduces the group to one value, as `mean(wage)` or `sd(wage) / sqrt(n())` do; `add` keeps a value per row
+  = help: a definition reduces the group to one value, as `mean(wage)` or `sd(wage) / sqrt(n())` do. `add` keeps a value per row

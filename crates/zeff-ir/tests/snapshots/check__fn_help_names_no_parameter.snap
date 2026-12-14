@@ -8,4 +8,4 @@ error[Z0320]: the help of `triple` describes `value`, which is not one of its pa
 2 | /// value: The value.
   | ^^^^^^^^^^^^^^^^^^^^^ no such parameter
   |
-  = help: a `name: text` line documents a parameter; prose that needs a colon can start with a capital or a backtick
+  = help: a `name: text` line documents a parameter. Prose that needs a colon can start with a capital or a backtick

@@ -33,7 +33,7 @@ error[Z0401]: `mad` needs a Bool, Int or Float, but `s` is Str
 1 | frame(s = ["a", "b"]).mad(s)
   |                       ^^^ in this call
   |
-  = help: choose a Bool, Int or Float variable; `data.describe()` lists the types
+  = help: choose a Bool, Int or Float variable. `data.describe()` lists the types
 
 ## unknown_variable (exit 1)
 error[Z0101]: no variable `y` in `the frame`

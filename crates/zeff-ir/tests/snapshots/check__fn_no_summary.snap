@@ -8,4 +8,4 @@ warning[W0303]: `f` has no summary line
 1 | fn f(x: Int) -> Int { x }
   |    ^ a function without `///` text
   |
-  = help: write one line above it, `/// What the function gives.`; the line is its help, its hover text and the title of its dialog
+  = help: write one line above it, such as `/// What the function gives.`, which is its help, its hover text and the title of its dialog

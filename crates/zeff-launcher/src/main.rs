@@ -56,7 +56,7 @@ fn hand_over_as(
         format!("the engine Zeff {version} could not be started: {failure}"),
     )
     .help(format!(
-        "its file is `{}`; `zeff engine install {version}` installs it afresh",
+        "its file is `{}`. `zeff engine install {version}` installs it afresh",
         engine.display()
     )));
     ExitCode::from(EXIT_ENGINE)

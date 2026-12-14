@@ -40,7 +40,7 @@ fn run(script: &str, memory: Option<u64>, manifest_memory: Option<&str>) -> Outc
 
 const READ: &str = "print(\"start\")\nlet d = import(\"data/one.csv\")\nprint(d.n_rows())\n";
 
-/// The bytes of the file, and what the run holds once the frame is bound.
+/// The bytes of the file, and what the run keeps once the frame is bound.
 fn sizes() -> (u64, u64) {
     let file = one_column().len() as u64;
     let out = run(READ, None, None);
@@ -112,7 +112,7 @@ fn an_estimate_that_meets_the_budget_exactly_runs_and_one_byte_less_does_not() {
 #[test]
 fn a_statement_that_builds_a_frame_from_another_counts_it_once_more() {
     let (file, held) = sizes();
-    // Rule 3: `add` reads `d`, so the estimate is what the run holds and `d` once more.
+    // Rule 3: `add` reads `d`, so the estimate is what the run keeps and `d` once more.
     let script = "let d = import(\"data/one.csv\")\nlet e = d.add(y = x * 2)\nprint(e.n_cols())\n";
     let roomy = (file * 5).max(held * 2);
     let out = run(script, Some(roomy), None);
@@ -146,7 +146,7 @@ fn frames_that_share_their_columns_are_counted_once() {
         .collect();
     assert_eq!(sizes.len(), 3);
     let (one, naive) = (sizes[0], sizes.iter().sum::<u64>());
-    // The fourth statement reads the three frames: what the run holds is three columns, and
+    // The fourth statement reads the three frames: what the run keeps is three columns, and
     // a copy of what it reads is three more. Six columns fit; the naive count would be twelve.
     let budget = one * 6 + one / 2;
     assert!(budget < naive * 2);
@@ -206,7 +206,7 @@ fn a_loop_over_a_range_holds_one_item_and_a_list_it_builds_is_counted() {
     assert!(
         out.output
             .stderr
-            .contains("184 B for the one item its loop holds at a time"),
+            .contains("184 B for the one item its loop keeps at a time"),
         "{}",
         out.output.stderr
     );

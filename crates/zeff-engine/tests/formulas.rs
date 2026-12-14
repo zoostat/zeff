@@ -152,7 +152,7 @@ fn a_value_of_the_script_inside_a_formula_is_refused_at_the_check() {
             "{line}\n{stderr}"
         );
         assert!(
-            stderr.contains("= help: name the variable itself, as in `y ~ age`; to fit a model for each variable of a set, loop over it: `for x in xs { d.reg(y ~ x) }`"),
+            stderr.contains("= help: name the variable itself, as in `y ~ age`. To fit a model for each variable of a set, loop over it: `for x in xs { d.reg(y ~ x) }`"),
             "{line}\n{stderr}"
         );
         assert_eq!(stderr.matches("error[").count(), 1, "{line}\n{stderr}");
@@ -214,7 +214,7 @@ fn a_value_of_the_script_inside_a_formula_is_refused_at_the_check() {
     assert!(
         stderr.starts_with(
             "error[Z0221]: `fe:` takes no `[ ]`: `xs[1]` cannot be a fixed effect\n"
-        ) && stderr.contains("= help: name the variable itself, as in `fe: firm`; to fit a model for each variable of a set, loop over it: `for x in xs { d.reg(y ~ z, fe: x) }`")
+        ) && stderr.contains("= help: name the variable itself, as in `fe: firm`. To fit a model for each variable of a set, loop over it: `for x in xs { d.reg(y ~ z, fe: x) }`")
             && stderr.matches("error[").count() == 1,
         "{stderr}"
     );
@@ -259,7 +259,7 @@ fn a_value_of_the_script_inside_a_formula_is_refused_at_the_check() {
             stderr.starts_with(&format!(
                 "error[Z0401]: {what} cannot be part of an expression over the terms of a fit\n"
             )) && stderr.contains(&format!("= help: {help}, such as "))
-                && stderr.contains("; a name in it is read as a term of the fit, so a number is written as a number\n"),
+                && stderr.contains(". A name in it is read as a term of the fit, so a number is written as a number\n"),
             "{line}\n{stderr}"
         );
     }

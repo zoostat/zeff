@@ -8,4 +8,4 @@ error[Z0705]: the run was cancelled before this statement
 2 | let a = 2
   | ^^^^^^^^^ not run
   |
-  = help: the statements before it ran, and what they printed is above; this one and those after it did not run
+  = help: the statements before it ran, and what they printed is above. This one and those after it did not run

@@ -45,7 +45,7 @@ error[Z0221]: `[ ]` indexes a list or a mapping, not a Table
   |     ^^^^^^^^^ a Table
   |
   = in: `first_end(r: TestResult)`, called at scripts/main.zeff:9:1
-  = help: `xs[2]` takes the second item of a list; `m[k]` looks a key up in a mapping; a result's numbers are read by its methods, such as `.estimates()`
+  = help: `xs[2]` takes the second item of a list. `m[k]` looks a key up in a mapping. A result's numbers are read by its methods, such as `.estimates()`
 ==== print(m.ci(educ)[1] < m.coef(educ), m.ci(educ)[2] > m.coef(educ))
 true true
 

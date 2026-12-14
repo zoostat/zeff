@@ -8,7 +8,7 @@ error[Z0206]: this gives no value, so it cannot be bound
 1 | let x = warn("a")
   |         ^^^^^^^^^ its type is Nothing
   |
-  = help: `print` and the other statements that print or warn return nothing; use the value they were given
+  = help: `print` and the other statements that print or warn return nothing. Use the value they were given
 
 error[Z0206]: this gives no value, so it cannot be passed
  --> scripts/main.zeff:1:7

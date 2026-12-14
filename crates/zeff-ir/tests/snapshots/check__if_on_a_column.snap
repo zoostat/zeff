@@ -8,4 +8,4 @@ error[Z0203]: `if` needs one Bool, but `wages["wage"] > 20` is a Bool column
 2 | if wages["wage"] > 20 {
   |    ^^^^^^^^^^^^^^^^^^ a column, not one value
   |
-  = help: `if` decides what the script does and takes one Bool; a value chosen row by row is a `case`: `case { condition => a, _ => b }` (section 5.1)
+  = help: `if` decides what the script does and takes one Bool. A value chosen row by row is a `case`: `case { condition => a, _ => b }` (section 5.1)

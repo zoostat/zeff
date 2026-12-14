@@ -9,7 +9,7 @@ note: 6 passes until done (line 5)
 ## w0805_at_max (exit 0)
 x: 1.41667
 warning[W0805]: iterate stopped at max: 2 passes without done becoming true (line 5)
-  = help: the state returned is the last one; raise `max:` or loosen `done:`, and `keep: true` shows the path
+  = help: the state returned is the last one. Raise `max:` or loosen `done:`, and `keep: true` shows the path
 
 ## args_missing (exit 1)
 error[Z0406]: `newton` needs `a`, which `args:` does not supply
@@ -18,7 +18,7 @@ error[Z0406]: `newton` needs `a`, which `args:` does not supply
 5 | iterate(start: {x: 1.0}, step: newton, done: close)
   | ^^^^^^^ no `a` here
   |
-  = help: write `args: {a: ...}`; `iterate` passes the fields of `args:` to `newton` by name after the state
+  = help: write `args: {a: ...}`. `iterate` passes the fields of `args:` to `newton` by name after the state
 
 ## args_unknown (exit 1)
 error[Z0404]: `newton` has no parameter `b`
@@ -48,7 +48,7 @@ error[Z0209]: `newton` reads `s.x`, which `start:` does not have
 5 | iterate(start: {y: 1.0}, step: newton, args: {a: 2.0}, done: close)
   |                ^^^^^^^^ its fields are y
   |
-  = help: every pass keeps the fields of `start:`; add `x` to it
+  = help: every pass keeps the fields of `start:`. Add `x` to it
 
 ## max_below_one (exit 1)
 error[Z0401]: `max:` of `iterate` cannot be 0
@@ -57,7 +57,7 @@ error[Z0401]: `max:` of `iterate` cannot be 0
 5 | iterate(start: {x: 1.0}, step: newton, args: {a: 2.0}, done: close, max: 0)
   |                                                                          ^ fewer than one pass
   |
-  = help: `max:` is the most passes to make, at least 1; 1,000 unless given
+  = help: `max:` is the most passes to make, at least 1, and 1,000 unless given
 
 ## options_missing (exit 1)
 error[Z0406]: `iterate` needs `step:`
@@ -75,7 +75,7 @@ error[Z0401]: `step` of `iterate` returned a record with a field `extra` the sta
 5 | iterate(start: {x: 1.0}, step: grow, done: never, max: 3)
   |                                ^^^^ pass 1 added `extra`
   |
-  = help: every pass keeps the fields of `start:` (x); add `extra` to `start:` or leave it out of the record `step` returns
+  = help: every pass keeps the fields of `start:` (x). Add `extra` to `start:` or leave it out of the record `step` returns
 
 ## step_drops_field (exit 1)
 error[Z0401]: `step` of `iterate` returned a record without the field `k` of the state
@@ -84,7 +84,7 @@ error[Z0401]: `step` of `iterate` returned a record without the field `k` of the
 5 | iterate(start: {x: 1.0, k: 2}, step: shrink, done: never, max: 3)
   |                                      ^^^^^^ pass 1 dropped `k`
   |
-  = help: every pass keeps the fields of `start:` (x, k); return `k` as well, unchanged if need be
+  = help: every pass keeps the fields of `start:` (x, k). Return `k` as well, unchanged if need be
 
 ## done_na (exit 1)
 error[Z0203]: `done` of `iterate` gave NA where true or false was needed
@@ -93,7 +93,7 @@ error[Z0203]: `done` of `iterate` gave NA where true or false was needed
 5 | iterate(start: {x: 1.0}, step: blanked, done: cmp)
   |                                               ^^^ NA at pass 1
   |
-  = help: a comparison with NA is NA; test the fields with `is_missing` first, or stop on a quantity that is never missing
+  = help: a comparison with NA is NA. Test the fields with `is_missing` first, or stop on a quantity that is never missing
 
 ## max_from_a_binding (exit 1)
 error[Z0401]: `max:` of `iterate` cannot be 0
@@ -102,4 +102,4 @@ error[Z0401]: `max:` of `iterate` cannot be 0
 6 | iterate(start: {x: 1.0}, step: newton, args: {a: 2.0}, done: close, max: m)
   |                                                                          ^ fewer than one pass
   |
-  = help: `max:` is the most passes to make, at least 1; 1,000 unless given
+  = help: `max:` is the most passes to make, at least 1, and 1,000 unless given

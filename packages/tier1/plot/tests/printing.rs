@@ -354,7 +354,7 @@ fn a_name_in_an_expression_is_read_where_plot_stands() {
     );
     assert!(
         stderr.starts_with(
-            "warning[W0102]: `b` is both a variable of d and a binding; the variable was used (line 3)\n"
+            "warning[W0102]: `b` is both a variable of d and a binding. The variable was used (line 3)\n"
         ),
         "{stderr}"
     );
@@ -805,7 +805,7 @@ fn a_bare_name_for_a_size_is_a_variable_whatever_is_bound_to_it() {
     );
     assert!(
         stderr.contains(
-            "warning[W0102]: `s` is both a variable of d and a binding; the variable was used"
+            "warning[W0102]: `s` is both a variable of d and a binding. The variable was used"
         ),
         "{stderr}"
     );
@@ -3085,7 +3085,7 @@ fn the_notes_of_a_statement_are_those_of_the_plot_it_ends_with() {
         notes(&format!(
             "{head}for i in [1, 2] {{\n    let p = w.plot(x: educ, y: wage, color: industry).points().scale(color: viridis)\n}}\n"
         )),
-        [format!("{na}; the same for each of 2 passes (line 2)")],
+        [format!("{na}, the same for each of 2 passes (line 2)")],
         "the note of the rows dropped, said once for the passes (release 0.8.0, step 8o), and no other"
     );
     assert_eq!(
@@ -4801,7 +4801,7 @@ fn the_boundaries_say_their_code_and_their_reason() {
             ARMS,
             "d.plot(x: Dose, y: change)",
             "Z0102",
-            "no variable `Dose` in `d`; names are case-sensitive",
+            "no variable `Dose` in `d`. Names are case-sensitive",
         ),
         (
             "points",

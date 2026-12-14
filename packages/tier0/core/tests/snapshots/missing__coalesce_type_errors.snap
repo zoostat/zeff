@@ -1,6 +1,5 @@
 ---
 source: packages/tier0/core/tests/missing.rs
-assertion_line: 90
 expression: all
 ---
 error[Z0214]: `coalesce` needs values of one type, but these are an Int and a Str
@@ -9,7 +8,7 @@ error[Z0214]: `coalesce` needs values of one type, but these are an Int and a St
 1 | coalesce(1, "a")
   |             ^^^ a Str
   |
-  = help: Int and Float join as Float, and NA fits any type; convert with `to` where a mixture is meant
+  = help: Int and Float join as Float, and NA fits any type. Convert with `to` where a mixture is meant
 
 error[Z0214]: `coalesce` needs values of one type, but these are a Bool and an Int
  --> scripts/main.zeff:1:20
@@ -17,7 +16,7 @@ error[Z0214]: `coalesce` needs values of one type, but these are a Bool and an I
 1 | coalesce(NA, true, 2)
   |                    ^ an Int
   |
-  = help: Int and Float join as Float, and NA fits any type; convert with `to` where a mixture is meant
+  = help: Int and Float join as Float, and NA fits any type. Convert with `to` where a mixture is meant
 
 error[Z0214]: `coalesce` needs values of one type, but these are an Int and a Str (row 1)
  --> scripts/main.zeff:2:1

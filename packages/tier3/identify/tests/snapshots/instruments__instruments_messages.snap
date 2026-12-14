@@ -88,7 +88,7 @@ error[Z0401]: `instruments` cannot be called on a Frame
 1 | dataset(wages).instruments(exposure: educ, outcome: wage)
   | ^^^^^^^^^^^^^^ this is a Frame
   |
-  = help: `instruments` takes a Dag first; `x.instruments(...)` is `instruments(x, ...)`
+  = help: `instruments` takes a Dag first. `x.instruments(...)` is `instruments(x, ...)`
 
 error[Z0406]: `instruments` needs `g`
  --> scripts/main.zeff:1:1

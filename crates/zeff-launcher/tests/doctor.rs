@@ -468,7 +468,7 @@ fn a_store_not_made_yet_and_a_user_folder_the_environment_does_not_name() {
     let report = report_of(&pairs, Platform::Unix, None, &up(), None);
     let store = found(&report, "store");
     assert!(
-        store.ends_with("not made yet, the first install makes it"),
+        store.ends_with("Not made yet, the first install makes it"),
         "{store}"
     );
     assert_eq!(

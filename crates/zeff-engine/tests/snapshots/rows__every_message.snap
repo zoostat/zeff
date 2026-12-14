@@ -45,7 +45,7 @@ error[Z0103]: no function is called `row_mean`
 2 | d.add(m = row_mean([q1, q2], min_valid: 2))
   |           ^^^^^^^^ not a function of Zeff
   |
-  = help: `row_mean(vars)` is `row(vars, stat: mean)` since release 0.8.0; `min_valid:` is as it was
+  = help: `row_mean(vars)` is `row(vars, stat: mean)` since release 0.8.0. `min_valid:` is as it was
 
 ## the_old_name_of_the_sum (exit 1)
 error[Z0103]: no function is called `row_sum`

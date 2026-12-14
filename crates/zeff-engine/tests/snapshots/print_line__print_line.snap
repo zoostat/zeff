@@ -66,4 +66,4 @@ error[Z0206]: this gives no value, so it cannot be bound
 1 | let x = print(1, 2)
   |         ^^^^^^^^^^^ its type is Nothing
   |
-  = help: `print` and the other statements that print or warn return nothing; use the value they were given
+  = help: `print` and the other statements that print or warn return nothing. Use the value they were given

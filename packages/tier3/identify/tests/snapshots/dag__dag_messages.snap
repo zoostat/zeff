@@ -8,7 +8,7 @@ error[Z0508]: the `dag { }` block has a directed cycle: price -> demand -> price
 3 |     demand -> price
   |     ^^^^^^^^^^^^^^^ this edge closes the cycle
   |
-  = help: a causal graph has no cycle: a variable cannot be a cause of itself. For two variables that move together write `a <-> b`; for feedback over time write one variable for each period
+  = help: a causal graph has no cycle: a variable cannot be a cause of itself. For two variables that move together write `a <-> b`. For feedback over time write one variable for each period
 
 error[Z0508]: the `dag { }` block has a directed cycle: a -> b -> c -> a
  --> scripts/main.zeff:1:25
@@ -16,7 +16,7 @@ error[Z0508]: the `dag { }` block has a directed cycle: a -> b -> c -> a
 1 | let g = dag { a -> b -> c -> a }
   |                         ^^^^^^ this edge closes the cycle
   |
-  = help: a causal graph has no cycle: a variable cannot be a cause of itself. For two variables that move together write `a <-> b`; for feedback over time write one variable for each period
+  = help: a causal graph has no cycle: a variable cannot be a cause of itself. For two variables that move together write `a <-> b`. For feedback over time write one variable for each period
 
 error[Z0508]: the `dag { }` block has a directed cycle: a -> b -> c -> d -> a
  --> scripts/main.zeff:6:5
@@ -24,7 +24,7 @@ error[Z0508]: the `dag { }` block has a directed cycle: a -> b -> c -> d -> a
 6 |     d -> a
   |     ^^^^^^ this edge closes the cycle
   |
-  = help: a causal graph has no cycle: a variable cannot be a cause of itself. For two variables that move together write `a <-> b`; for feedback over time write one variable for each period
+  = help: a causal graph has no cycle: a variable cannot be a cause of itself. For two variables that move together write `a <-> b`. For feedback over time write one variable for each period
 
 error[Z0508]: the `dag { }` block has a directed cycle: a -> c -> a
  --> scripts/main.zeff:1:25
@@ -32,7 +32,7 @@ error[Z0508]: the `dag { }` block has a directed cycle: a -> c -> a
 1 | let g = dag { [a, b] -> c -> [a, d] }
   |                         ^^^^^^^ this edge closes the cycle
   |
-  = help: a causal graph has no cycle: a variable cannot be a cause of itself. For two variables that move together write `a <-> b`; for feedback over time write one variable for each period
+  = help: a causal graph has no cycle: a variable cannot be a cause of itself. For two variables that move together write `a <-> b`. For feedback over time write one variable for each period
 
 error[Z0508]: `a` is joined to itself in a `dag { }` block
  --> scripts/main.zeff:1:20
@@ -40,7 +40,7 @@ error[Z0508]: `a` is joined to itself in a `dag { }` block
 1 | let g = dag { a -> a }
   |                    ^ the same node on both sides
   |
-  = help: an edge joins two different variables; a variable that depends on its own past is two variables, one for each time
+  = help: an edge joins two different variables. A variable that depends on its own past is two variables, one for each time
 
 error[Z0508]: `a` is joined to itself in a `dag { }` block
  --> scripts/main.zeff:1:21
@@ -48,7 +48,7 @@ error[Z0508]: `a` is joined to itself in a `dag { }` block
 1 | let g = dag { a <-> a }
   |                     ^ the same node on both sides
   |
-  = help: an edge joins two different variables; a variable that depends on its own past is two variables, one for each time
+  = help: an edge joins two different variables. A variable that depends on its own past is two variables, one for each time
 
 error[Z0508]: `a` is joined to itself in a `dag { }` block
  --> scripts/main.zeff:1:20
@@ -56,7 +56,7 @@ error[Z0508]: `a` is joined to itself in a `dag { }` block
 1 | let g = dag { a -- a }
   |                    ^ the same node on both sides
   |
-  = help: an edge joins two different variables; a variable that depends on its own past is two variables, one for each time
+  = help: an edge joins two different variables. A variable that depends on its own past is two variables, one for each time
 
 error[Z0508]: `b` is joined to itself in a `dag { }` block
  --> scripts/main.zeff:1:26
@@ -64,7 +64,7 @@ error[Z0508]: `b` is joined to itself in a `dag { }` block
 1 | let g = dag { [a, b] -> [b, c] }
   |                          ^ the same node on both sides
   |
-  = help: an edge joins two different variables; a variable that depends on its own past is two variables, one for each time
+  = help: an edge joins two different variables. A variable that depends on its own past is two variables, one for each time
 
 error[Z0508]: `a` is declared both `latent` and `selected` in a `dag { }` block
  --> scripts/main.zeff:4:14
@@ -142,7 +142,7 @@ error[Z0208]: `==` is not defined for a Dag
 2 | g == g
   | ^^^^^^ compared here
   |
-  = help: comparison is for single values: numbers, text, Bool, dates and NA; `equal(g, h)` says whether two graphs are the same graph
+  = help: comparison is for single values: numbers, text, Bool, dates and NA. `equal(g, h)` says whether two graphs are the same graph
 
 error[Z0221]: `+` needs numbers, but one side is a Dag
  --> scripts/main.zeff:2:1
@@ -174,7 +174,7 @@ warning[W0303]: `f` has no summary line
 1 | fn f(a: Dag) -> Dag {
   |    ^ a function without `///` text
   |
-  = help: write one line above it, `/// What the function gives.`; the line is its help, its hover text and the title of its dialog
+  = help: write one line above it, such as `/// What the function gives.`, which is its help, its hover text and the title of its dialog
 error[Z0401]: `a` of `f` must be a Dag, but this is an Int
  --> scripts/main.zeff:4:3
   |

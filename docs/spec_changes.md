@@ -1879,3 +1879,14 @@ At the same step. The rule of point 1 is two marks, and the engine prints some s
 ## 14 December 2026 — zeff_help_examples.md: the head lines of the help pages
 
 At step 9a of release 0.11.0, which applies point 1 of open decision #386 (decided by the owner on 12 December 2026) to the help headings. The head lines of the eight example pages take a colon after the name and commas between the facts at the right: `reg: Linear regression by least squares, with fixed effects` and `regress, tier 2, since 0.4.0, 1.0, closed form`. The right edge of each line is kept where it was. No rule of the help contract is changed: the head line holds the same facts in the same order.
+
+## 14 December 2026 — zeff_open_decisions.md, #386: the form of a message of two sentences
+
+At step 9b of release 0.11.0. Point 1 asks for two sentences in place of clauses joined by a semicolon, and messages are written in small letters with no full stop at the end. Four forms (I to L: a full stop and a capital between the sentences, commas between facts, a joining word where a full stop would leave a fragment, and "since" or a new sentence for a colon that stood for "because") are added to the entry as found while building, taken as recommended under the owner's standing instruction.
+
+## 14 December 2026 — zeff_language_reference.md, section 3.6; zeff_help_examples.md, the page of `attempt`: two messages
+
+At the same step, which rewords the messages of the language under point 1 of #386. No rule is changed, and no figure.
+
+- Language Reference, the printed example of Z0102: `no variable `Wage` in `wages`. Names are case-sensitive`, where a semicolon joined the two clauses.
+- The help examples, the page of `attempt`: Z0220 reads `a failed value cannot be used as an argument. It failed with Z0801 at line 1: …`. The words after the last colon are those of `reg`, which step 9e rewords.

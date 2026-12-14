@@ -261,7 +261,7 @@ let m = wages
 **Case sensitivity.** Zeff is case-sensitive everywhere: keywords, bindings, functions, argument names, types and variables. `Wage` and `wage` are different names, and `TRUE`, `True` and `NULL` are not Zeff words. Because survey and Stata files often differ from the code only in case, a name that matches only when case is ignored is an error with the exact spelling suggested, never a silent match.
 
 ```
-error[Z0102]: no variable `Wage` in `wages`; names are case-sensitive
+error[Z0102]: no variable `Wage` in `wages`. Names are case-sensitive
  --> scripts/main.zeff:6:12
   |
 6 | wages.mean(Wage)

@@ -47,7 +47,7 @@ error[Z0401]: `posthoc` cannot be called on a Frame
 2 | d.posthoc()
   | ^ this is a Frame
   |
-  = help: `posthoc` takes a TestResult first; `x.posthoc(...)` is `posthoc(x, ...)`
+  = help: `posthoc` takes a TestResult first. `x.posthoc(...)` is `posthoc(x, ...)`
 
 error[Z0401]: `posthoc` cannot be called on a RegFit
  --> scripts/main.zeff:2:1
@@ -55,7 +55,7 @@ error[Z0401]: `posthoc` cannot be called on a RegFit
 2 | d.reg(x ~ g).posthoc()
   | ^^^^^^^^^^^^ this is a RegFit
   |
-  = help: `posthoc` takes a TestResult first; `x.posthoc(...)` is `posthoc(x, ...)`
+  = help: `posthoc` takes a TestResult first. `x.posthoc(...)` is `posthoc(x, ...)`
 
 note: `tukey` pools the variances of the groups, which the `anova` did not assume equal; `method: games_howell` compares the pairs without that assumption (line 2)
 error[Z0401]: `posthoc` compares the group means of an `anova`, but this is the result of `posthoc`

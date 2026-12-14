@@ -8,5 +8,5 @@ error[Z0704]: this statement may need 552.0 MB of memory, more than the budget o
 1 | let squares = [for i in 1..1000000 { i * i }]
   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ not run
   |
-  = help: the estimate, an upper bound: 0 B the run holds; 552.0 MB for the list its loop builds: 1000000 values, and up to twice as much again while the list grows
+  = help: the estimate is an upper bound, of 0 B the run keeps and 552.0 MB for the list of 1000000 values its loop builds, and up to twice as much again while the list grows
   = help: loop over a shorter range, or raise the budget with `--memory` or `memory` in zeff.toml

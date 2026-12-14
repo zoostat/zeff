@@ -10,7 +10,7 @@ error[Z0101]: no variable `wages` in `w`
   |
   = help: did you mean `wage`? If you meant a category level, write it in quotes: `"wage"`
 
-error[Z0102]: no variable `Educ` in `w`; names are case-sensitive
+error[Z0102]: no variable `Educ` in `w`. Names are case-sensitive
  --> scripts/main.zeff:2:11
   |
 2 | w.plot(x: Educ, y: wage)
@@ -103,7 +103,7 @@ error[Z0101]: no variable `wage` in `d`
   |
   = help: the variables of `d` are: educ, pay
 
-error[Z0102]: no variable `wage` in `d`; names are case-sensitive
+error[Z0102]: no variable `wage` in `d`. Names are case-sensitive
  --> scripts/main.zeff:3:39
   |
 3 | w.plot(x: educ, y: wage).points(data: d)

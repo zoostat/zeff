@@ -33,7 +33,7 @@ error[Z0209]: the record has no field `within`
 6 | m.r_squared().within
   | ^^^^^^^^^^^^^^^^^^^^ its fields are r_squared, adjusted
   |
-  = help: `keys(r)` lists the fields a record has; a field that depends on the fit, such as `within` of `r_squared()`, is there only when the fit has what it measures
+  = help: `keys(r)` lists the fields a record has. A field that depends on the fit, such as `within` of `r_squared()`, is there only when the fit has what it measures
 ==== fn field(r: Record) -> Float {
     r.nowhere
 }
@@ -45,7 +45,7 @@ error[Z0209]: the record has no field `nowhere`
   |     ^^^^^^^^^ its fields are log_likelihood, aic, bic, r_squared, adjusted
   |
   = in: `field(r: Record)`, called at scripts/main.zeff:9:1
-  = help: `keys(r)` lists the fields a record has; a field that depends on the fit, such as `within` of `r_squared()`, is there only when the fit has what it measures
+  = help: `keys(r)` lists the fields a record has. A field that depends on the fit, such as `within` of `r_squared()`, is there only when the fit has what it measures
 ==== print(m.r_squared().r_squared, m.r_squared().adjusted)
 0.0774089 0.0773583
 

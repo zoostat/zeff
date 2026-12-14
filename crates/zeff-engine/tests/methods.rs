@@ -83,7 +83,7 @@ fn a_method_on_a_value_its_first_parameter_does_not_take_is_refused() {
         outcome
             .output
             .stderr
-            .contains("`abs` takes a Float first; `x.abs(...)` is `abs(x, ...)`"),
+            .contains("`abs` takes a Float first. `x.abs(...)` is `abs(x, ...)`"),
         "{}",
         outcome.output.stderr
     );

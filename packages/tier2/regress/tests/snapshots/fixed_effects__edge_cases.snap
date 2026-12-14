@@ -297,7 +297,7 @@ error[Z0401]: `fe:` takes fixed effects joined by `+`, and `log(firm)` is an exp
 2 | w.reg(log(wage) ~ educ, fe: log(firm))
   |                             ^^^^^^^^^ not a fixed effect
   |
-  = help: a fixed effect is a variable of the frame, or an interaction `a:b` of two; compute a new variable with `add` first
+  = help: a fixed effect is a variable of the frame, or an interaction `a:b` of two. Compute a new variable with `add` first
 ----
 error[Z0401]: `fe:` takes fixed effects joined by `+`, and `1` is not one: the intercept is absorbed by the effects
  --> scripts/main.zeff:2:29

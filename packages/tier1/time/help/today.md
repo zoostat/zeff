@@ -27,7 +27,7 @@ Reading the clock inside a function. A function's result must follow from its ar
 > /// Whole years from a birthday to today.
 > fn age_today(born: Date) -> Int { time_between(born, today(), unit: year) }
 error[Z0110]: `today` is allowed only in a script, not inside the function `age_today`
-  = help: a function's result depends on its arguments alone, so it may be cached; import the data in the script and pass the frame in
+  = help: a function's result depends on its arguments alone, so it may be cached. Import the data in the script and pass the frame in
 
 Read the clock in the script and pass the day in: write the function as `fn age_on(born: Date, on: Date) -> Int { time_between(born, on, unit: year) }` and call it as `age_on(born, today())`.
 

@@ -8,4 +8,4 @@ error[Z0315]: `;` is not used in Zeff
 1 | let a = 1; let b = 2
   |          ^ not a Zeff token
   |
-  = help: end a statement with a line break; there are no semicolons
+  = help: end a statement with a line break, since Zeff has no semicolons

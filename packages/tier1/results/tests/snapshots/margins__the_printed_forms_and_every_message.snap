@@ -260,7 +260,7 @@ error[Z0219]: `[]` alone has no type
 3 | m.margins([])
   |           ^^ an empty list of what?
   |
-  = help: where a parameter takes the list, its type is known; elsewhere give one value
+  = help: where a parameter takes the list, its type is known. Elsewhere give one value
 [exit 1]
 
 === let wages = dataset(wages)
@@ -300,7 +300,7 @@ error[Z0401]: `margins` cannot be called on a TestResult
 3 | m.test(educ == 0).margins(educ)
   | ^^^^^^^^^^^^^^^^^ this is a TestResult
   |
-  = help: `margins` takes a RegFit or GlmFit first; `x.margins(...)` is `margins(x, ...)`
+  = help: `margins` takes a RegFit or GlmFit first. `x.margins(...)` is `margins(x, ...)`
 [exit 1]
 
 === let wages = dataset(wages)
@@ -313,7 +313,7 @@ error[Z0401]: `margins` cannot be called on an IvFit
 3 | v.margins(exper)
   | ^ this is an IvFit
   |
-  = help: `margins` takes a RegFit or GlmFit first; `x.margins(...)` is `margins(x, ...)`
+  = help: `margins` takes a RegFit or GlmFit first. `x.margins(...)` is `margins(x, ...)`
 [exit 1]
 
 === let wages = dataset(wages)
@@ -326,5 +326,5 @@ error[Z0414]: `exper` is not a row of this table
 3 | m.margins(educ).p_values(exper)
   |                          ^^^^^ unknown row
   |
-  = help: the rows are `educ`; without a name the method gives the figure of the whole test
+  = help: the rows are `educ`. Without a name the method gives the figure of the whole test
 [exit 1]

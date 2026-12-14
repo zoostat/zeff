@@ -8,4 +8,4 @@ error[Z0301]: unexpected character `\u{a0}`
 1 | let a = 1
   |        ^ not part of the Zeff grammar
   |
-  = help: this is a space character that Zeff does not accept; use an ordinary space
+  = help: this is a space character that Zeff does not accept. Use an ordinary space

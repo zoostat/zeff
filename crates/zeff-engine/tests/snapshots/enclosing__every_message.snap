@@ -28,7 +28,7 @@ error[Z0101]: nothing is called `enclosing` here
 2 | fn rows(data: Frame = enclosing) -> Int {
   |                       ^^^^^^^^^ not a binding
   |
-  = help: the enclosing frame belongs to a built-in's file (Engine and Project Specification, section 9.1); a project function takes the frame as an argument, `data: Frame`, and is called as a method on it
+  = help: the enclosing frame belongs to a built-in's file (Engine and Project Specification, section 9.1). A project function takes the frame as an argument, `data: Frame`, and is called as a method on it
 
 ## the_mark_on_a_helper
 the Zeff source of data::bad_fixture does not build:
@@ -58,7 +58,7 @@ the Zeff source of data::bad_fixture does not build:
   7 | fn bad_fixture(data: Frame? = enclosing) -> Int {
     |                               ^^^^^^^^^ `= enclosing`
     |
-    = help: write `data: Frame = enclosing`; the frame method the call stands in supplies a frame, never `NA`
+    = help: write `data: Frame = enclosing`. The frame method the call stands in supplies a frame, never `NA`
 
 ## a_page_entry_for_the_enclosing_frame
 the Zeff source of data::bad_fixture does not build:
@@ -68,4 +68,4 @@ the Zeff source of data::bad_fixture does not build:
   3 | /// data: The frame around the call.
     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ no entry for the enclosing frame
     |
-    = help: the page lists the arguments of the usage line; say in the description that the function stands inside a frame method
+    = help: the page lists the arguments of the usage line. Say in the description that the function stands inside a frame method

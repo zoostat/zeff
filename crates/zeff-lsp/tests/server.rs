@@ -282,7 +282,7 @@ fn a_document_opened_changed_and_closed_is_told_its_diagnostics_each_time() {
     assert_eq!(seen, [(2, "W0101"), (3, ""), (1, "Z0101")]);
     assert_eq!(
         list[0]["message"],
-        "`mean` hides the function `data::mean`\nhelp: the function is still reachable as `data::mean`; a different name avoids the confusion"
+        "`mean` hides the function `data::mean`\nhelp: the function is still reachable as `data::mean`. A different name avoids the confusion"
     );
     assert!(list[1].get("code").is_none());
     assert!(
@@ -1030,7 +1030,7 @@ fn formatting_is_answered_with_the_lines_to_replace() {
                     "method": "window/logMessage",
                     "params": {
                         "type": 2,
-                        "message": format!("{MAIN} was not formatted: it does not parse (line 2: this `(` is never closed)"),
+                        "message": format!("{MAIN} was not formatted, since it does not parse (line 2, this `(` is never closed)"),
                     },
                 }),
             ],
@@ -1048,7 +1048,7 @@ fn formatting_is_answered_with_the_lines_to_replace() {
     );
     assert_eq!(
         answers[1]["params"]["message"],
-        "file:///work/demo/scripts/none.zeff was not formatted: it cannot be read"
+        "file:///work/demo/scripts/none.zeff was not formatted, since it cannot be read"
     );
 }
 

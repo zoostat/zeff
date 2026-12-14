@@ -432,7 +432,7 @@ A COMMON MISTAKE
     needed, and the error names the failure it holds:
 
     > attempt(sims.where(rep == 0).glm(y ~ treat + x, family: binomial)).coef()
-    error[Z0220]: a failed value cannot be used as an argument: it failed with Z0801 at line 1: no row remains to fit the model: the frame has no rows
+    error[Z0220]: a failed value cannot be used as an argument. It failed with Z0801 at line 1: no row remains to fit the model: the frame has no rows
       = help: test it first with `x.is(Failed)`, or keep it in a list for `report` and `len` to skip with a count (section 5.4)
 
     Test it first, `if f.is(Failed) { ... }`, or keep the results in a list.

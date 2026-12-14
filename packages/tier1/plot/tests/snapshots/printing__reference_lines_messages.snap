@@ -152,4 +152,4 @@ error[Z0401]: `hline` cannot be called on a Frame
 3 | d.hline(at: 0)
   | ^ this is a Frame
   |
-  = help: `hline` takes a Plot first; `x.hline(...)` is `hline(x, ...)`
+  = help: `hline` takes a Plot first. `x.hline(...)` is `hline(x, ...)`

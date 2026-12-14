@@ -4,14 +4,14 @@ expression: digest(&said)
 ---
 $ zeff report-bug
 report written: .zeff/reports/main-Z0604-<digest>.md
-  an error, Z0604; 3 of the 6 statements of scripts/main.zeff are kept
-  data: not included; 2 files are named in the report (`--include-data` writes them beside it, `--synthetic` with made-up values)
+  an error, Z0604. 3 of the 6 statements of scripts/main.zeff are kept
+  data: not included. 2 files are named in the report (`--include-data` writes them beside it, `--synthetic` with made-up values)
 Read it before you attach it anywhere: nothing has been sent.
 exit code 0
 
 $ zeff report-bug --include-data
 report written: .zeff/reports/main-Z0604-<digest>.md
-  an error, Z0604; 3 of the 6 statements of scripts/main.zeff are kept
+  an error, Z0604. 3 of the 6 statements of scripts/main.zeff are kept
   data: written beside it, shrunk to the lines the failure needs:
     .zeff/reports/main-Z0604-<digest>-data/data/firms.csv (2 of 3 lines)
     .zeff/reports/main-Z0604-<digest>-data/data/pay.csv (2 of 4 lines)
@@ -20,7 +20,7 @@ exit code 0
 
 $ zeff report-bug --synthetic
 report written: .zeff/reports/main-Z0604-<digest>.md
-  an error, Z0604; 3 of the 6 statements of scripts/main.zeff are kept
+  an error, Z0604. 3 of the 6 statements of scripts/main.zeff are kept
   data: written beside it, shrunk to the lines the failure needs, with made-up values where it allows:
     .zeff/reports/main-Z0604-<digest>-data/data/firms.csv (2 of 3 lines; the values of 3 of its 3 variables made up)
     .zeff/reports/main-Z0604-<digest>-data/data/pay.csv (2 of 4 lines; the values of 3 of its 3 variables made up)
@@ -29,8 +29,8 @@ exit code 0
 
 $ zeff report-bug scripts/mean.zeff --line 3 --reference r.txt
 report written: .zeff/reports/mean-wrong-result-<digest>.md
-  a result believed wrong; 2 of the 3 statements of scripts/mean.zeff are kept
-  data: not included; 1 file is named in the report (`--include-data` writes it beside it)
+  a result believed wrong. 2 of the 3 statements of scripts/mean.zeff are kept
+  data: not included. 1 file is named in the report (`--include-data` writes it beside it)
 Read it before you attach it anywhere: nothing has been sent.
 exit code 0
 
@@ -61,7 +61,7 @@ exit code 1
 
 $ zeff report-bug --line 5 --reference r.txt
 error: the script stopped with an error, so the result of line 5 cannot be reported as wrong
-  = help: `zeff report-bug` without `--line` reports the error; correct it first if the wrong result is the matter
+  = help: `zeff report-bug` without `--line` reports the error. Correct it first if the wrong result is the matter
 exit code 1
 
 $ zeff report-bug --line 0
@@ -72,7 +72,7 @@ exit code 1
 
 $ zeff report-bug scripts/nowhere.zeff
 error[Z0714]: no script `scripts/nowhere.zeff` in the project
-  = help: scripts live in `scripts/`; `zeff run` and `zeff check` alone use `scripts/main.zeff`
+  = help: scripts live in `scripts/`. `zeff run` and `zeff check` alone use `scripts/main.zeff`
 exit code 1
 
 $ zeff report-bug scripts/main.zeff scripts/mean.zeff

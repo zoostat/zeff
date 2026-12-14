@@ -4771,7 +4771,7 @@ mod tests {
             );
             assert_eq!(
                 outcome.output.stdout, sample.stdout,
-                "the output of samples/{} changed; regenerate expected/ with `zeff run` there when the change is intended",
+                "the output of samples/{} changed. Regenerate expected/ with `zeff run` there when the change is intended",
                 sample.name
             );
             assert_eq!(outcome.output.stderr, sample.stderr, "{}", sample.name);

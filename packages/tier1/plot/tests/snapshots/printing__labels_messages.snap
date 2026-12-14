@@ -43,7 +43,7 @@ error[Z0401]: `labels` cannot be called on a Frame
 3 | d.labels(title: "A frame")
   | ^ this is a Frame
   |
-  = help: `labels` takes a Plot first; `x.labels(...)` is `labels(x, ...)`
+  = help: `labels` takes a Plot first. `x.labels(...)` is `labels(x, ...)`
 
 == a_title_that_leaves_no_room
 error[Z0401]: a page of 89 by 66 mm is too small for this plot: its labels, never set below 8 points, leave 65.2 by 6.3 mm for the panel

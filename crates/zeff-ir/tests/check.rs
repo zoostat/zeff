@@ -361,7 +361,7 @@ fn unknown_names_and_functions() {
     assert!(
         render("let wages = import(\"d.csv\")\nwges.mean(x)\n").contains("did you mean `wages`?")
     );
-    assert!(render("mean\n").contains("`mean` is a function; call it with parentheses"));
+    assert!(render("mean\n").contains("`mean` is a function. Call it with parentheses"));
     assert_eq!(
         codes("let wages = import(\"d.csv\")\nwages.maen(wage)\n"),
         ["Z0103"]
@@ -372,7 +372,7 @@ fn unknown_names_and_functions() {
     );
     assert_eq!(codes("nope::import(\"d.csv\")\n"), ["Z0103"]);
     assert_eq!(codes("let x = 1\nx(2)\n"), ["Z0103"]);
-    assert!(render("let x = 1\nx(2)\n").contains("`x` is a binding; a binding is not called"));
+    assert!(render("let x = 1\nx(2)\n").contains("`x` is a binding. A binding is not called"));
     assert_eq!(codes("data::mean\n"), ["Z0101"]);
 }
 

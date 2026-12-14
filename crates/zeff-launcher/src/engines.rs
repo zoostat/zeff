@@ -351,6 +351,15 @@ fn write_config(home: &Path, text: &str) -> std::io::Result<()> {
     })
 }
 
+/// `text` as the start of a sentence after another: its first letter a capital.
+pub(crate) fn capitalised(text: String) -> String {
+    let mut chars = text.chars();
+    match chars.next() {
+        Some(first) => first.to_uppercase().chain(chars).collect(),
+        None => text,
+    }
+}
+
 fn installed_help(versions: &[Version]) -> String {
     match versions {
         [] => "no engine is installed".to_string(),
@@ -367,7 +376,7 @@ fn installed_help(versions: &[Version]) -> String {
 
 fn not_installed(version: &str, versions: &[Version]) -> Diagnostic {
     Diagnostic::error("Z0710", format!("Zeff {version} is not installed")).help(format!(
-        "{}; `zeff engine install {version}` installs it",
+        "{}. `zeff engine install {version}` installs it",
         installed_help(versions)
     ))
 }
@@ -510,7 +519,7 @@ fn list(asked: &Asked, store: &Store, platform: Platform, out: &mut dyn Write) -
             if runs == Some(version.text.as_str()) {
                 remarks.push(match default {
                     Default::Set { .. } => "the default, set in `config.toml`".to_string(),
-                    _ => "the default: the newest, none is set".to_string(),
+                    _ => "the default as the newest, since none is set".to_string(),
                 });
             }
             if !in_user && let Some(system) = &store.system {
@@ -520,7 +529,7 @@ fn list(asked: &Asked, store: &Store, platform: Platform, out: &mut dyn Write) -
                 "  {:<width$}  {:>9}   {}",
                 version.text,
                 size_text(size_of(folder)),
-                remarks.join("; ")
+                remarks.join(", ")
             );
             let _ = writeln!(out, "{}", line.trim_end());
         }
@@ -663,7 +672,7 @@ fn remove(
                     in_words(&e)
                 ),
             )
-            .help("an engine that is running cannot be removed on every system; close what runs on it and remove it again"),
+            .help("an engine that is running cannot be removed on every system. Close what runs on it and remove it again"),
         );
         return EXIT_REFUSED;
     }
@@ -683,15 +692,17 @@ fn remove(
             .is_some_and(|config| write_config(&store.user, &config).is_ok());
         let now = match default_of(store, platform) {
             Default::Newest(newest) if cleared => {
-                format!("the default is now the newest installed, Zeff {newest}")
+                format!("The default is now the newest installed, Zeff {newest}")
             }
-            _ if cleared => "no engine is installed now".to_string(),
-            _ => "`config.toml` still names it: `zeff engine default <version>` chooses another"
-                .to_string(),
+            _ if cleared => "No engine is installed now".to_string(),
+            _ => {
+                "`config.toml` still names it, and `zeff engine default <version>` chooses another"
+                    .to_string()
+            }
         };
         say(
             err,
-            &Diagnostic::plain_note(format!("Zeff {version} was the default engine; {now}")),
+            &Diagnostic::plain_note(format!("Zeff {version} was the default engine. {now}")),
         );
     }
     0
@@ -712,7 +723,7 @@ fn say_default(store: &Store, platform: Platform, out: &mut dyn Write, err: &mut
         Default::Newest(version) => {
             let _ = writeln!(
                 out,
-                "the default engine is Zeff {version}, the newest installed; none is set"
+                "the default engine is Zeff {version}, the newest installed. None is set"
             );
             0
         }
@@ -727,8 +738,8 @@ fn say_default(store: &Store, platform: Platform, out: &mut dyn Write, err: &mut
                     format!("the default engine, Zeff {version}, is not installed"),
                 )
                 .help(format!(
-                    "`zeff engine install {version}` installs it, and `zeff engine default <version>` chooses another; {}",
-                    installed_help(&installed(store, platform))
+                    "`zeff engine install {version}` installs it, and `zeff engine default <version>` chooses another. {}",
+                    capitalised(installed_help(&installed(store, platform)))
                 )),
             );
             EXIT_ENGINE
@@ -777,7 +788,7 @@ fn set_default(
         return usage(
             err,
             &format!(
-                "`{}` is not valid TOML, or sets the default engine in a form this command does not rewrite; write `default = \"{version}\"` under `[engine]` there by hand",
+                "`{}` is not valid TOML, or sets the default engine in a form this command does not rewrite. Write `default = \"{version}\"` under `[engine]` there by hand",
                 path.display()
             ),
         );
@@ -835,7 +846,7 @@ pub fn not_fetched(refused: &NotFetched, source: &Source) -> (Diagnostic, u8) {
                 )
             } else {
                 format!(
-                    "the launcher fetches from `{}`; `ZEFF_MIRROR` names a mirror of it",
+                    "the launcher fetches from `{}`. `ZEFF_MIRROR` names a mirror of it",
                     source.base
                 )
             };
@@ -844,7 +855,7 @@ pub fn not_fetched(refused: &NotFetched, source: &Source) -> (Diagnostic, u8) {
                     "Z0708",
                     format!("{what} could not be fetched from `{url}`: {why}"),
                 )
-                .help(format!("{from}; {FROM_A_FILE}")),
+                .help(format!("{from}. {FROM_A_FILE}")),
                 EXIT_REFUSED,
             )
         }
@@ -852,10 +863,10 @@ pub fn not_fetched(refused: &NotFetched, source: &Source) -> (Diagnostic, u8) {
         NotFetched::Index { reason } => (
             Diagnostic::error(
                 "Z0717",
-                format!("the engine index cannot be read: {reason}; the store is as it was"),
+                format!("the engine index cannot be read: {reason}. The store is as it was"),
             )
             .help(format!(
-                "the index is the publisher's and is faulty as published; `zeff report-bug` writes a report, and {FROM_A_FILE}"
+                "the index is the publisher's and is faulty as published. `zeff report-bug` writes a report, and {FROM_A_FILE}"
             )),
             EXIT_REFUSED,
         ),
@@ -881,7 +892,7 @@ pub fn not_fetched(refused: &NotFetched, source: &Source) -> (Diagnostic, u8) {
                 "nothing is published for this kind of machine yet".to_string()
             } else {
                 format!(
-                    "published for it: {}; a version before its release is installed only when it is named in full",
+                    "published for it: {}. A version before its release is installed only when it is named in full",
                     published.join(", ")
                 )
             };
@@ -892,11 +903,11 @@ pub fn not_fetched(refused: &NotFetched, source: &Source) -> (Diagnostic, u8) {
             Diagnostic::error(
                 "Z0717",
                 format!(
-                    "the engine store cannot be written at `{}`: {reason}; the store is as it was",
+                    "the engine store cannot be written at `{}`: {reason}. The store is as it was",
                     path.display()
                 ),
             )
-            .help("the store is the folder `ZEFF_HOME` names, by default `.zeff` in the home folder; it must be writable and have room for the engine"),
+            .help("the store is the folder `ZEFF_HOME` names, by default `.zeff` in the home folder. It must be writable and have room for the engine"),
             EXIT_REFUSED,
         ),
     }
@@ -950,7 +961,7 @@ pub fn fetch_into_store(
             return Err(usage(
                 err,
                 &format!(
-                    "the mirror is set to `{written}`, which is not an address: it begins with `https://` or `http://`; it is set by `ZEFF_MIRROR` or by `[network] mirror` of `config.toml`"
+                    "the mirror is set to `{written}`, which is not an address: it begins with `https://` or `http://`. It is set by `ZEFF_MIRROR` or by `[network] mirror` of `config.toml`"
                 ),
             ));
         }

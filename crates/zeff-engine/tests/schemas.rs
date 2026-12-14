@@ -268,7 +268,7 @@ fn a_run_records_the_columns_of_to_wide_for_the_next_check() {
     let after = check(&fs, &project, script);
     assert_eq!(after.len(), 2, "{after:?}");
     assert!(
-        after[0].contains("the columns of the last run are used, marked from last run"),
+        after[0].contains("The columns of the last run are used, marked from last run"),
         "{}",
         after[0]
     );

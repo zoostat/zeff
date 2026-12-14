@@ -33,7 +33,7 @@ error[Z0101]: no variable `wge` in `wages`
   = help: did you mean `wage`? If you meant a category level, write it in quotes: `"wage"`
 
 ## case_differs (exit 1)
-error[Z0102]: no variable `Wage` in `wages`; names are case-sensitive
+error[Z0102]: no variable `Wage` in `wages`. Names are case-sensitive
  --> scripts/main.zeff:2:10
   |
 2 | wages.sd(Wage)
@@ -48,7 +48,7 @@ error[Z0401]: `sd` needs a Bool, Int or Float, but `name` is Str
 2 | wages.sd(name)
   |          ^^^^ a Str variable of wages
   |
-  = help: choose a Bool, Int or Float variable; `wages.describe()` lists the types
+  = help: choose a Bool, Int or Float variable. `wages.describe()` lists the types
 
 ## no_variable (exit 1)
 error[Z0406]: `sd` needs `var`

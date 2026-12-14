@@ -80,11 +80,11 @@ fn the_variable_of_the_frame_comes_first_and_a_warning_says_so() {
         assert!(printed.contains(line), "{line}\n{printed}");
     }
     assert!(
-        said.contains("warning[W0102]: `arm` is both a variable of d and a binding; the variable was used (line 4)"),
+        said.contains("warning[W0102]: `arm` is both a variable of d and a binding. The variable was used (line 4)"),
         "{said}"
     );
     assert!(
-        said.contains("warning[W0102]: `dose` is both a variable of d and a binding; the variable was used (line 4)"),
+        said.contains("warning[W0102]: `dose` is both a variable of d and a binding. The variable was used (line 4)"),
         "{said}"
     );
     // The frame the layer draws decides: `level` is a variable of `limits` and not of `d`,

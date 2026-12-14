@@ -116,7 +116,7 @@ pub fn check_project_with(
                         "a module file holds `///` text, `fn` definitions and `use` lines only",
                     )
                     .primary(s.span, "a statement in a module")
-                    .help("move the statement to a script in `scripts/`; a module's functions take what they need as arguments"),
+                    .help("move the statement to a script in `scripts/`. A module's functions take what they need as arguments"),
                 ),
             }
         }
@@ -555,7 +555,7 @@ pub fn check_builtin(
                 )
                 .in_file(file)
                 .primary(u.span, "a `use` line in a built-in's file")
-                .help("a built-in calls the functions of its own package and of the packages below it by their names; nothing is brought in"),
+                .help("a built-in calls the functions of its own package and of the packages below it by their names. Nothing is brought in"),
             )),
             ast::Item::Statement(s) => problems.push(plain(
                 Diagnostic::error(
@@ -625,7 +625,7 @@ pub fn check_builtin(
                 Some((
                     "the enclosing frame is typed `Frame`",
                     format!(
-                        "write `{}: Frame = enclosing`; the frame method the call stands in supplies a frame, never `NA`",
+                        "write `{}: Frame = enclosing`. The frame method the call stands in supplies a frame, never `NA`",
                         p.name.text
                     ),
                 ))
@@ -664,7 +664,7 @@ pub fn check_builtin(
                     )
                     .in_file(file)
                     .primary(line.span, "no entry for the enclosing frame")
-                    .help("the page lists the arguments of the usage line; say in the description that the function stands inside a frame method"),
+                    .help("the page lists the arguments of the usage line. Say in the description that the function stands inside a frame method"),
                 ));
             }
         }
@@ -734,7 +734,7 @@ pub fn check_builtin(
                 Diagnostic::error(
                     "Z0323",
                     format!(
-                        "`{name}` has {} scalar parameters; a lifted built-in may have at most 8",
+                        "`{name}` has {} scalar parameters. A lifted built-in may have at most 8",
                         scalar_positions.len()
                     ),
                 )
@@ -751,7 +751,7 @@ pub fn check_builtin(
         problems.push(plain(
             Diagnostic::error(
                 "Z0323",
-                format!("`{name}` has {total} forms to check; a built-in may have at most 256"),
+                format!("`{name}` has {total} forms to check. A built-in may have at most 256"),
             )
             .in_file(file)
             .primary(definitions[main].name.span, "too many forms to check")
@@ -972,7 +972,7 @@ impl Checker<'_> {
                                             ),
                                         )
                                         .primary(right.span, "the same node on both sides")
-                                        .help("an edge joins two different variables; a variable that depends on its own past is two variables, one for each time"),
+                                        .help("an edge joins two different variables. A variable that depends on its own past is two variables, one for each time"),
                                     );
                                     continue;
                                 }
@@ -1043,7 +1043,7 @@ impl Checker<'_> {
                     ),
                 )
                 .primary(written_at[closing], "this edge closes the cycle")
-                .help("a causal graph has no cycle: a variable cannot be a cause of itself. For two variables that move together write `a <-> b`; for feedback over time write one variable for each period"),
+                .help("a causal graph has no cycle: a variable cannot be a cause of itself. For two variables that move together write `a <-> b`. For feedback over time write one variable for each period"),
             );
         }
         if !sound {
@@ -1107,7 +1107,7 @@ impl Checker<'_> {
                             format!("`{}` shadows the loop variable of the same name", name.text),
                         )
                         .primary(name.span, "a `let` with a loop variable's name")
-                        .help("the loop variable is hidden until the block ends; a different name keeps both readable"),
+                        .help("the loop variable is hidden until the block ends. A different name keeps both readable"),
                     );
                 }
                 let id = self.bind(name, value.ty.clone(), BindingKind::Let);
@@ -1212,7 +1212,7 @@ impl Checker<'_> {
                                     ),
                                 )
                                 .primary(lowered.span, lowered.ty.with_article())
-                                .help("every `return` and the body's last expression give the declared type; Int is accepted for Float"),
+                                .help("every `return` and the body's last expression give the declared type. Int is accepted for Float"),
                             );
                         }
                         Some(lowered)
@@ -1279,7 +1279,7 @@ impl Checker<'_> {
                         ),
                     )
                     .primary(iter.span, "not something to loop over")
-                    .help("write a list, `[1, 2, 3]`, a range, `1..200`, or `vars(lwage, hours)` for variables; a frame's rows are not looped over, its verbs work on them at once"),
+                    .help("write a list, `[1, 2, 3]`, a range, `1..200`, or `vars(lwage, hours)` for variables. A frame's rows are not looped over, its verbs work on them at once"),
                 );
                 Ty::Unknown
             }
@@ -1304,7 +1304,7 @@ impl Checker<'_> {
                     format!("`{}` is a name of `core` and cannot be rebound", name.text),
                 )
                 .primary(name.span, "a reserved name")
-                .help("type names and the names reserved for later values belong to `core` (sections 3.7 and 4.3); choose another name"),
+                .help("type names and the names reserved for later values belong to `core` (sections 3.7 and 4.3). Choose another name"),
             );
             return;
         }
@@ -1319,14 +1319,14 @@ impl Checker<'_> {
                     format!("`{}` is a name of `core` and cannot be rebound", name.text),
                 )
                 .primary(name.span, "a built-in name")
-                .help("choose another name; the names of `core` are fixed"),
+                .help("choose another name. The names of `core` are fixed"),
             );
         } else {
             let package = homes[0].spec.package;
             self.report(
                 Diagnostic::warning("W0101", format!("`{}` hides the function `{package}::{}`", name.text, name.text))
                     .primary(name.span, "a binding with a built-in name")
-                    .help(format!("the function is still reachable as `{package}::{}`; a different name avoids the confusion", name.text)),
+                    .help(format!("the function is still reachable as `{package}::{}`. A different name avoids the confusion", name.text)),
             );
         }
     }
@@ -1341,11 +1341,11 @@ impl Checker<'_> {
                     ..
                 }
             ) {
-                "an `if` without `else` is a statement and gives nothing; add an `else` branch to use it as a value (section 3.7)"
+                "an `if` without `else` is a statement and gives nothing. Add an `else` branch to use it as a value (section 3.7)"
             } else if matches!(expr.kind, ExprKind::If { .. }) {
-                "an `if` is a value only when every branch ends in a value, the last `else` included; one of these gives nothing (section 3.1, \"Value of a block\")"
+                "an `if` is a value only when every branch ends in a value, the last `else` included. One of these gives nothing (section 3.1, \"Value of a block\")"
             } else {
-                "`print` and the other statements that print or warn return nothing; use the value they were given"
+                "`print` and the other statements that print or warn return nothing. Use the value they were given"
             };
             self.report(
                 Diagnostic::error(
@@ -1465,7 +1465,7 @@ impl Checker<'_> {
                                     "not a function of Zeff",
                                 )
                                 .help(format!(
-                                    "{from}'s `{dotted}` is `{function}` in Zeff; `zeff help {function}` shows how it is called"
+                                    "{from}'s `{dotted}` is `{function}` in Zeff. `zeff help {function}` shows how it is called"
                                 )),
                         );
                         return Expr::error(span);
@@ -1488,7 +1488,7 @@ impl Checker<'_> {
                             "this gives no value, so it cannot be put in a list",
                         )
                         .primary(body.span, "the body ends without a value")
-                        .help("`[for ...]` collects the value of its body's last expression in every pass; end the body with the value to collect, or drop the brackets"),
+                        .help("`[for ...]` collects the value of its body's last expression in every pass. End the body with the value to collect, or drop the brackets"),
                     );
                 }
                 Expr {
@@ -1640,7 +1640,7 @@ impl Checker<'_> {
                         self.report(
                             Diagnostic::error("Z0101", format!("no type is called `{written}`"))
                                 .primary(ty.span, "several types")
-                                .help("a parameter of several types belongs to a built-in's file (Engine and Project Specification, section 9.1); a project function declares one type, or takes a List"),
+                                .help("a parameter of several types belongs to a built-in's file (Engine and Project Specification, section 9.1). A project function declares one type, or takes a List"),
                         );
                         return (Ty::Unknown, false);
                     }
@@ -1719,7 +1719,7 @@ impl Checker<'_> {
                     format!("`{name}` is a name of `core` and cannot be rebound"),
                 )
                 .primary(f.name.span, "a reserved name")
-                .help("type names and the names reserved for later values belong to `core` (sections 3.7 and 4.3); choose another name"),
+                .help("type names and the names reserved for later values belong to `core` (sections 3.7 and 4.3). Choose another name"),
             );
         }
         if let Some(earlier) = self
@@ -1732,7 +1732,7 @@ impl Checker<'_> {
                     .primary(f.name.span, "the second definition")
                     .secondary(earlier.name_span, "the first")
                     .help(
-                        "give each function its own name; a file's functions share one namespace",
+                        "give each function its own name. A file's functions share one namespace",
                     ),
             );
         }
@@ -1855,7 +1855,7 @@ impl Checker<'_> {
                 self.report(
                     Diagnostic::error("Z0101", "nothing is called `enclosing` here")
                         .primary(d.span, "not a binding")
-                        .help("the enclosing frame belongs to a built-in's file (Engine and Project Specification, section 9.1); a project function takes the frame as an argument, `data: Frame`, and is called as a method on it"),
+                        .help("the enclosing frame belongs to a built-in's file (Engine and Project Specification, section 9.1). A project function takes the frame as an argument, `data: Frame`, and is called as a method on it"),
                 );
             }
             let default = p.default.as_ref().filter(|_| !marker).map(|d| {
@@ -1872,7 +1872,7 @@ impl Checker<'_> {
                             ),
                         )
                         .primary(lowered.span, lowered.ty.with_article())
-                        .help("a default has the parameter's type; a `Var` default names a column of the frame passed"),
+                        .help("a default has the parameter's type. A `Var` default names a column of the frame passed"),
                     );
                 }
                 lowered
@@ -1905,7 +1905,7 @@ impl Checker<'_> {
                             ),
                         )
                         .primary(f.ret.span, "the declared type")
-                        .help("end the body with the expression that is the result, or `return` it; a body ending in a `let`, a `for` or an `if` without `else` gives nothing"),
+                        .help("end the body with the expression that is the result, or `return` it. A body ending in a `let`, a `for` or an `if` without `else` gives nothing"),
                     );
                 }
             } else if !sig.returns.accepts(&body_ty) {
@@ -1920,7 +1920,7 @@ impl Checker<'_> {
                     )
                     .primary(body.tail.as_ref().map_or(f.body.span, |t| t.span), body_ty.with_article())
                     .secondary(f.ret.span, "the declared type")
-                    .help("the body's last expression gives the declared type; Int is accepted for Float"),
+                    .help("the body's last expression gives the declared type. Int is accepted for Float"),
                 );
             }
         }
@@ -1962,7 +1962,7 @@ impl Checker<'_> {
                     format!("`{}` has no summary line", sig.name),
                 )
                 .primary(f.name.span, "a function without `///` text")
-                .help("write one line above it, `/// What the function gives.`; the line is its help, its hover text and the title of its dialog"),
+                .help("write one line above it, such as `/// What the function gives.`, which is its help, its hover text and the title of its dialog"),
             );
             return;
         }
@@ -1998,7 +1998,7 @@ impl Checker<'_> {
             let names: Vec<&str> = sig.params.iter().map(|(n, _, _, _)| n.as_str()).collect();
             d = match did_you_mean(key, names.iter().copied()) {
                 Some(near) => d.help(format!("did you mean `{near}:`?")),
-                None => d.help("a `name: text` line documents a parameter; prose that needs a colon can start with a capital or a backtick"),
+                None => d.help("a `name: text` line documents a parameter. Prose that needs a colon can start with a capital or a backtick"),
             };
             self.report(d);
         }
@@ -2056,7 +2056,7 @@ impl Checker<'_> {
             let parsed = zeff_syntax::parse(&self.file, &example.join("\n"));
             if let Some(problem) = parsed.diagnostics.iter().next() {
                 missing.push(format!(
-                    "an example that parses (this one does not: {})",
+                    "an example that parses (this one does not, {})",
                     problem.message
                 ));
             }
@@ -2068,7 +2068,7 @@ impl Checker<'_> {
             Diagnostic::error(
                 "Z0319",
                 format!(
-                    "the page of `{}` in {} is incomplete: it lacks {}",
+                    "the page of `{}` in {} is incomplete. It lacks {}",
                     sig.name,
                     sig.file,
                     missing.join(", ")
@@ -2110,7 +2110,7 @@ impl Checker<'_> {
                 )
                 .primary(Span::new(0, 0), "the file's name")
                 .help(format!(
-                    "rename the file; `{name}::f` names the package's function"
+                    "rename the file. `{name}::f` names the package's function"
                 )),
             );
         }
@@ -2137,7 +2137,7 @@ impl Checker<'_> {
                     .primary(u.span, "not a module of the project");
                     d = match did_you_mean(module, self.modules.iter().map(String::as_str)) {
                         Some(near) => d.help(format!("did you mean `functions::{near}`?")),
-                        None if self.modules.is_empty() => d.help("the project has no `functions/` folder yet; a module is one file in it"),
+                        None if self.modules.is_empty() => d.help("the project has no `functions/` folder yet. A module is one file in it"),
                         None => d.help(format!("the modules are: {}", self.modules.join(", "))),
                     };
                     self.report(d);
@@ -2164,7 +2164,7 @@ impl Checker<'_> {
                                 .primary(u.span, "not a function of the module");
                                 d = match did_you_mean(function, public.iter().copied()) {
                                     Some(near) => d.help(format!("did you mean `{near}`?")),
-                                    None if public.is_empty() => d.help("the module defines no public function; a name starting with `_` is private to its file"),
+                                    None if public.is_empty() => d.help("the module defines no public function. A name starting with `_` is private to its file"),
                                     None => d.help(format!("the module's public functions are: {}", public.join(", "))),
                                 };
                                 self.report(d);
@@ -2190,7 +2190,7 @@ impl Checker<'_> {
                 u.span,
                 &format!("`use {package}`"),
                 "2.0",
-                &format!("third-party packages arrive with Zeff 2.0; the project's own modules are brought in as `use functions::{package}`"),
+                &format!("third-party packages arrive with Zeff 2.0. The project's own modules are brought in as `use functions::{package}`"),
             ),
             [] => {}
         }
@@ -2546,12 +2546,12 @@ impl Checker<'_> {
                         Diagnostic::error(
                             "Z0404",
                             format!(
-                                "`{fname}` takes no definitions; `{} = ...` defines a column",
+                                "`{fname}` takes no definitions. `{} = ...` defines a column",
                                 def_name.text
                             ),
                         )
                         .primary(def_name.span, "`=` defines, `:` sets an option")
-                        .help(format!("write `{}: ...`; usage: `{usage}`", def_name.text)),
+                        .help(format!("write `{}: ...`. Usage: `{usage}`", def_name.text)),
                     );
                 }
                 ast::Arg::Spread(e) => {
@@ -2647,7 +2647,7 @@ impl Checker<'_> {
                             format!("`{pname}` of `{fname}` takes one value, {}, but this is {}", ty.with_article(), given.ty.with_article()),
                         )
                         .primary(given.span, "a column")
-                        .help(format!("declare `{pname}: Column<{ty}>`, or write the expression inside `add`; a project function is not applied row by row")),
+                        .help(format!("declare `{pname}: Column<{ty}>`, or write the expression inside `add`. A project function is not applied row by row")),
                     );
                 }
                 // A list of variables where one is taken (open decision #87): a literal of
@@ -2714,7 +2714,7 @@ impl Checker<'_> {
                         format!("`if` needs one Bool, but `{}` is {what}", written(expr)),
                     )
                     .primary(lowered.span, "a column, not one value")
-                    .help("`if` decides what the script does and takes one Bool; a value chosen row by row is a `case`: `case { condition => a, _ => b }` (section 5.1)"),
+                    .help("`if` decides what the script does and takes one Bool. A value chosen row by row is a `case`: `case { condition => a, _ => b }` (section 5.1)"),
                 );
                 Expr::error(lowered.span)
             }
@@ -2823,7 +2823,7 @@ impl Checker<'_> {
                     )
                     .primary(b_span, b.with_article())
                     .secondary(a_span, a.with_article())
-                    .help("Int and Float join as Float and NA fits any type; other types need a conversion, `to(x, Str)`"),
+                    .help("Int and Float join as Float and NA fits any type. Other types need a conversion, `to(x, Str)`"),
                 );
                 Ty::Unknown
             }
@@ -2869,7 +2869,7 @@ impl Checker<'_> {
                                     ),
                                 )
                                 .primary(e.span, "not a condition")
-                                .help("write a comparison, `age < 25`, or a Bool variable; the catch-all is `_`"),
+                                .help("write a comparison, `age < 25`, or a Bool variable. The catch-all is `_`"),
                             );
                         }
                     }
@@ -2915,7 +2915,7 @@ impl Checker<'_> {
                                 ),
                             )
                             .primary(value.span, inner.with_article())
-                            .help("Int and Float join as Float and NA fits any type; other types need a conversion, `to(x, Str)`"),
+                            .help("Int and Float join as Float and NA fits any type. Other types need a conversion, `to(x, Str)`"),
                         );
                         Ty::Unknown
                     }
@@ -3112,9 +3112,9 @@ impl Checker<'_> {
                         )
                         .primary(part.span, "not arithmetic over the terms")
                         .help(if **inner == Ty::Bool {
-                            "a restriction is an equality over the terms, such as `educ == exper` or `educ + exper == 1`; a name in it is read as a term of the fit, so a number is written as a number"
+                            "a restriction is an equality over the terms, such as `educ == exper` or `educ + exper == 1`. A name in it is read as a term of the fit, so a number is written as a number"
                         } else {
-                            "a definition is an expression over the terms, such as `educ / exper` or `exp(educ * 10)`; a name in it is read as a term of the fit, so a number is written as a number"
+                            "a definition is an expression over the terms, such as `educ / exper` or `exp(educ * 10)`. A name in it is read as a term of the fit, so a number is written as a number"
                         }),
                     );
                 }
@@ -3155,7 +3155,7 @@ impl Checker<'_> {
                         format!("an expression mapped to an aesthetic cannot use {what}"),
                     )
                     .primary(span, "not kept in a mapping")
-                    .help("a mapping is computed from variables, numbers, the operators, `case` and the functions of `core`, `time` and `text`, as in `log(wage)`, `wage / hours` or `year(hired)`; compute anything else with `add` first and map the new variable"),
+                    .help("a mapping is computed from variables, numbers, the operators, `case` and the functions of `core`, `time` and `text`, as in `log(wage)`, `wage / hours` or `year(hired)`. Compute anything else with `add` first and map the new variable"),
                 );
                 return Expr::error(lowered.span);
             }
@@ -3257,7 +3257,7 @@ impl Checker<'_> {
                 ),
                 TermKind::Expr(_) => (
                     format!("`{}` is an expression, not a variable", term.text),
-                    "a fixed effect is a variable of the frame, or an interaction `a:b` of two; compute a new variable with `add` first",
+                    "a fixed effect is a variable of the frame, or an interaction `a:b` of two. Compute a new variable with `add` first",
                 ),
                 TermKind::Var(_) | TermKind::Bound(_) => {
                     unreachable!("a variable is a fixed effect")
@@ -3286,7 +3286,7 @@ impl Checker<'_> {
     /// sides owe the formula of the same call is checked once that is lowered too.
     fn instruments_argument(&mut self, value: &ast::Expr) -> Expr {
         let span = value.span;
-        let usage = "write `instruments: educ ~ nearc4`; several of either are joined with `+`: `instruments: educ + exper ~ nearc4 + nearc2 + age2`";
+        let usage = "write `instruments: educ ~ nearc4`. Several of either are joined with `+`: `instruments: educ + exper ~ nearc4 + nearc2 + age2`";
         fn bare(e: &ast::Expr) -> &ast::Expr {
             match &e.kind {
                 ast::ExprKind::Paren(inner) => bare(inner),
@@ -3397,7 +3397,7 @@ impl Checker<'_> {
                 )
                 .primary(both.span, "an instrument for itself")
                 .help(format!(
-                    "the left of `~` holds the regressors that are instrumented and the right the variables that instrument them; `{}` belongs on one side",
+                    "the left of `~` holds the regressors that are instrumented and the right the variables that instrument them. `{}` belongs on one side",
                     both.text
                 )),
             );
@@ -3478,7 +3478,7 @@ impl Checker<'_> {
                         ),
                     )
                     .primary(term.span, "the outcome")
-                    .help("`instruments:` names regressors of the formula on the left of `~` and variables outside it on the right; the outcome is neither"),
+                    .help("`instruments:` names regressors of the formula on the left of `~` and variables outside it on the right. The outcome is neither"),
                 );
             }
         }
@@ -3691,7 +3691,7 @@ impl Checker<'_> {
                             format!("`{text}` must be written in a list here"),
                         )
                         .primary(span, "a word where a list of words is expected")
-                        .help(format!("write `[{text}]`; several words go in one list")),
+                        .help(format!("write `[{text}]`. Several words go in one list")),
                     );
                     return Expr::error(span);
                 }
@@ -3923,7 +3923,7 @@ impl Checker<'_> {
                 Diagnostic::error("Z0101", format!("nothing is called `{text}` here"))
                     .primary(span, "a binding of the script, hidden from the function")
                     .help(format!(
-                        "a function sees only its parameters and other functions (section 5.3); pass `{text}` in as an argument"
+                        "a function sees only its parameters and other functions (section 5.3). Pass `{text}` in as an argument"
                     )),
             );
             return Expr::error(span);
@@ -3939,10 +3939,10 @@ impl Checker<'_> {
             ));
         } else if !self.registry.named(&text).is_empty() {
             d = d.help(format!(
-                "`{text}` is a function; call it with parentheses: `{text}(...)`"
+                "`{text}` is a function. Call it with parentheses: `{text}(...)`"
             ));
         } else if expected.is_none() {
-            d = d.help("a bare name is a binding made with `let`; text is written in quotes, and a variable is named inside a frame's method, as in `wages.mean(wage)`");
+            d = d.help("a bare name is a binding made with `let`. Text is written in quotes, and a variable is named inside a frame's method, as in `wages.mean(wage)`");
         }
         self.report(d);
         Expr::error(span)
@@ -4005,7 +4005,7 @@ impl Checker<'_> {
                                 ),
                             )
                             .primary(e.span, e.ty.with_article())
-                            .help("put values of one type in a list; Int and Float join as Float"),
+                            .help("put values of one type in a list. Int and Float join as Float"),
                         );
                         Some(Ty::Unknown)
                     }
@@ -4020,7 +4020,7 @@ impl Checker<'_> {
                     self.report(
                         Diagnostic::error("Z0219", "`[]` alone has no type")
                             .primary(span, "an empty list of what?")
-                            .help("where a parameter takes the list, its type is known; elsewhere give one value"),
+                            .help("where a parameter takes the list, its type is known. Elsewhere give one value"),
                     );
                     Ty::Unknown
                 }
@@ -4069,7 +4069,7 @@ impl Checker<'_> {
                     "a one-sided formula `~ x` is allowed only where a parameter takes one",
                 )
                 .primary(span, "no outcome on the left of `~`")
-                .help("write the outcome on the left: `y ~ x`; no function of this release takes a one-sided formula"),
+                .help("write the outcome on the left: `y ~ x`. No function of this release takes a one-sided formula"),
             );
             return Expr::error(span);
         };
@@ -4108,7 +4108,7 @@ impl Checker<'_> {
                     format!("`{}` is not defined for a formula", op.symbol()),
                 )
                 .primary(span, "an operator a formula does not take")
-                .help("`f + x` adds a term to the formula `f` and `f - x` removes one; `f - 1` removes the intercept"),
+                .help("`f + x` adds a term to the formula `f` and `f - x` removes one. `f - 1` removes the intercept"),
             );
             return Expr::error(span);
         }
@@ -4192,7 +4192,7 @@ impl Checker<'_> {
                             "a range of variables runs from one name to another: `x1..x9`",
                         )
                         .primary(span, "not a range of variables")
-                        .help("name the first and the last variable of the range; `..` binds more loosely than `+`, `*` and `:`, so a range stands on its own as a term"),
+                        .help("name the first and the last variable of the range. `..` binds more loosely than `+`, `*` and `:`, so a range stands on its own as a term"),
                     );
                     return;
                 }
@@ -4344,7 +4344,7 @@ impl Checker<'_> {
                 self.report(
                     Diagnostic::error("Z0401", format!("`{}` is not {what}", written(expr)))
                         .primary(expr.span, "a number")
-                        .help("`- 1` removes the intercept and `y ~ 1` is the intercept-only model; inside brackets and calls a number is arithmetic, as in `(x * 2)`"),
+                        .help("`- 1` removes the intercept and `y ~ 1` is the intercept-only model. Inside brackets and calls a number is arithmetic, as in `(x * 2)`"),
                 );
                 None
             }
@@ -4411,7 +4411,7 @@ impl Checker<'_> {
                     format!("`{name}` is a formula, and a formula is not a term of another"),
                 )
                 .primary(expr.span, "a formula inside a formula")
-                .help("`f + x` adds the term `x` to the formula `f`; to join two formulas, write the terms of one after the other"),
+                .help("`f + x` adds the term `x` to the formula `f`. To join two formulas, write the terms of one after the other"),
             );
             return None;
         }
@@ -4469,7 +4469,7 @@ impl Checker<'_> {
                         format!("{what} cannot be part of a term: a term is computed from the variables of the frame"),
                     )
                     .primary(part.span, "not arithmetic over variables")
-                    .help("a term is a variable, a range `x1..x9`, an interaction `a:b`, a product `a * b`, or an expression over variables such as `log(x)` or `x^2`; compute anything else as a variable first, with `add`"),
+                    .help("a term is a variable, a range `x1..x9`, an interaction `a:b`, a product `a * b`, or an expression over variables such as `log(x)` or `x^2`. Compute anything else as a variable first, with `add`"),
                 );
             }
             return None;
@@ -4507,13 +4507,13 @@ impl Checker<'_> {
         let (message, help) = if powered {
             (
                 format!(
-                    "`{}` is a power of the sum `{}`; R reads it as the interactions of its terms",
+                    "`{}` is a power of the sum `{}`. R reads it as the interactions of its terms",
                     written(expr),
                     written(inner)
                 ),
                 if all_names && names.len() >= 2 {
                     format!(
-                        "`interact([{}], order: 2)` gives every two-way interaction; `{}` writes them out",
+                        "`interact([{}], order: 2)` gives every two-way interaction. `{}` writes them out",
                         names.join(", "),
                         {
                             let mut terms = names.clone();
@@ -4526,13 +4526,13 @@ impl Checker<'_> {
                         }
                     )
                 } else {
-                    "`interact([a, b], order: 2)` gives every two-way interaction; `a + b + a:b` writes them out".to_string()
+                    "`interact([a, b], order: 2)` gives every two-way interaction. `a + b + a:b` writes them out".to_string()
                 },
             )
         } else {
             (
                 format!(
-                    "`{}` is one column, the sum `{}`; R reads brackets as grouping terms",
+                    "`{}` is one column, the sum `{}`. R reads brackets as grouping terms",
                     written(expr),
                     written(inner)
                 ),
@@ -4555,7 +4555,7 @@ impl Checker<'_> {
                 "`.` alone stands for every other column only in the formulas of `learn` and `tune`",
             )
             .primary(span, "`.` outside those formulas")
-            .help("name the terms: `y ~ x1..x9`; the formulas of `learn` arrive with release 1.14"),
+            .help("name the terms: `y ~ x1..x9`. The formulas of `learn` arrive with release 1.14"),
         );
     }
 
@@ -4578,7 +4578,7 @@ impl Checker<'_> {
                     format!("`-` needs a number, but this is {}", other.with_article()),
                     other.with_article(),
                     if other == Ty::Bool {
-                        "Bool is not a number; `to(x, Int)` turns true and false into 1 and 0"
+                        "Bool is not a number. `to(x, Int)` turns true and false into 1 and 0"
                     } else {
                         "only an Int or a Float can be negated"
                     },
@@ -4590,7 +4590,7 @@ impl Checker<'_> {
                     span,
                     format!("`!` needs a Bool, but this is {}", other.with_article()),
                     other.with_article(),
-                    "`!` negates true, false and NA; compare a number first, as in `!(x > 0)`",
+                    "`!` negates true, false and NA. Compare a number first, as in `!(x > 0)`",
                 );
             }
         };
@@ -4678,12 +4678,12 @@ impl Checker<'_> {
             let (label, help) = if self.formula_depth > 0 {
                 (
                     "inside brackets or a call, where operators are arithmetic",
-                    "inside brackets and function calls a formula's operators compute columns; write the interaction as a term of its own: `y ~ a:b`",
+                    "inside brackets and function calls a formula's operators compute columns. Write the interaction as a term of its own: `y ~ a:b`",
                 )
             } else {
                 (
                     "not in a formula",
-                    "write `a:b` inside a formula or a `fe:` argument; multiplication is `*`",
+                    "write `a:b` inside a formula or a `fe:` argument. Multiplication is `*`",
                 )
             };
             self.report(
@@ -4731,10 +4731,10 @@ impl Checker<'_> {
                 }
                 let sign = if op == B::Eq { "==" } else { "!=" };
                 let help = if literal_na(other) {
-                    "both sides are the literal `NA`; `is_missing(x)` tests whether a value is missing".to_string()
+                    "both sides are the literal `NA`. `is_missing(x)` tests whether a value is missing".to_string()
                 } else {
                     format!(
-                        "write `{}is_missing({})`; `NA` stands for a value that is not known, so nothing is known to equal it",
+                        "write `{}is_missing({})`. `NA` stands for a value that is not known, so nothing is known to equal it",
                         if op == B::Eq { "" } else { "!" },
                         written(bare(other))
                     )
@@ -4803,7 +4803,7 @@ impl Checker<'_> {
                     format!("`{}` with a formula puts the formula first: `f + terms`", op.symbol()),
                 )
                 .primary(right.span, "a formula on the right")
-                .help("`f + x` adds a term to the formula `f` and `f - x` removes one; nothing else combines with a formula"),
+                .help("`f + x` adds a term to the formula `f` and `f - x` removes one. Nothing else combines with a formula"),
             );
             return Expr::error(span);
         }
@@ -4912,9 +4912,9 @@ impl Checker<'_> {
                         Diagnostic::error("Z0208", format!("`{symbol}` is not defined for {}", found.with_article()))
                             .primary(span, "compared here")
                             .help(if found == Ty::Dag {
-                                "comparison is for single values: numbers, text, Bool, dates and NA; `equal(g, h)` says whether two graphs are the same graph"
+                                "comparison is for single values: numbers, text, Bool, dates and NA. `equal(g, h)` says whether two graphs are the same graph"
                             } else {
-                                "comparison is for single values: numbers, text, Bool, dates and NA; compare the items of a list one by one"
+                                "comparison is for single values: numbers, text, Bool, dates and NA. Compare the items of a list one by one"
                             }),
                     );
                     return Expr::error(span);
@@ -4973,9 +4973,9 @@ impl Checker<'_> {
                             )
                             .primary(at, "text, not a term of the fit")
                             .help(if is_plain_name(&text) {
-                                format!("a term is written bare, not in quotes: `{text}`; `coef()` lists the names")
+                                format!("a term is written bare, not in quotes: `{text}`. `coef()` lists the names")
                             } else {
-                                format!("a term is written in backticks, not in quotes: `` `{text}` ``; `coef()` lists the names")
+                                format!("a term is written in backticks, not in quotes: `` `{text}` ``. `coef()` lists the names")
                             }),
                         );
                         return Expr::error(span);
@@ -4984,7 +4984,7 @@ impl Checker<'_> {
                         span,
                         format!("`{symbol}` compares values of one type, but these are {} and {}", l.with_article(), r.with_article()),
                         "different types".to_string(),
-                        "Int and Float compare as numbers; text compares with text and Bool with Bool",
+                        "Int and Float compare as numbers. Text compares with text and Bool with Bool",
                     );
                 }
                 if matches!(op, B::Lt | B::Le | B::Gt | B::Ge)
@@ -4995,7 +4995,7 @@ impl Checker<'_> {
                         span,
                         format!("`{symbol}` compares a Bool only with a Bool"),
                         "a Bool beside a number".to_string(),
-                        "false sorts before true; to count, `to(x, Int)` turns true into 1",
+                        "false sorts before true. To count, `to(x, Int)` turns true into 1",
                     );
                 }
                 Ty::Bool
@@ -5032,13 +5032,13 @@ impl Checker<'_> {
                             span,
                             "`-` between two DateTimes is not defined in 1.0".to_string(),
                             "two DateTimes".to_string(),
-                            "`time_between(start, end, unit: hour)` counts the whole hours between two times, and `unit:` takes seconds to years; a Duration type comes after 1.0",
+                            "`time_between(start, end, unit: hour)` counts the whole hours between two times, and `unit:` takes seconds to years. A Duration type comes after 1.0",
                         ),
                         (B::Add | B::Sub, _, o) if is_number(o) && *o != Ty::Na => self.wrong_operands(
                             span,
                             format!("`{symbol}` does not apply to {} and a number", dated.with_article()),
                             "a date beside a number".to_string(),
-                            "`add_time(d, n)` moves a date by n days, and by weeks, months or years with `unit:`; `Date - Date` gives the days between two dates",
+                            "`add_time(d, n)` moves a date by n days, and by weeks, months or years with `unit:`. `Date - Date` gives the days between two dates",
                         ),
                         _ => self.wrong_operands(
                             span,
@@ -5052,7 +5052,7 @@ impl Checker<'_> {
                     self.report(
                         Diagnostic::error("Z0215", format!("`{symbol}` does not apply to text"))
                             .primary(span, "text in arithmetic")
-                            .help("`join` puts texts together and `format` builds text from values; a number in text converts with `to(x, Float)`"),
+                            .help("`join` puts texts together and `format` builds text from values. A number in text converts with `to(x, Float)`"),
                     );
                     return Expr::error(span);
                 }
@@ -5064,7 +5064,7 @@ impl Checker<'_> {
                     }
                     .clone();
                     let help = if found == Ty::Bool {
-                        "Bool is not a number; `to(x, Int)` turns true and false into 1 and 0"
+                        "Bool is not a number. `to(x, Int)` turns true and false into 1 and 0"
                     } else {
                         "arithmetic takes Ints and Floats"
                     };
@@ -5148,13 +5148,13 @@ impl Checker<'_> {
                 (
                     format!("`fe:` takes no `[ ]`: `{term}` cannot be a fixed effect"),
                     "an index inside `fe:`",
-                    "name the variable itself, as in `fe: firm`; to fit a model for each variable of a set, loop over it: `for x in xs { d.reg(y ~ z, fe: x) }`",
+                    "name the variable itself, as in `fe: firm`. To fit a model for each variable of a set, loop over it: `for x in xs { d.reg(y ~ z, fe: x) }`",
                 )
             } else {
                 (
                     format!("a formula takes no `[ ]`: `{term}` cannot be a term or a part of one"),
                     "an index inside a formula",
-                    "name the variable itself, as in `y ~ age`; to fit a model for each variable of a set, loop over it: `for x in xs { d.reg(y ~ x) }`",
+                    "name the variable itself, as in `y ~ age`. To fit a model for each variable of a set, loop over it: `for x in xs { d.reg(y ~ x) }`",
                 )
             };
             self.report(
@@ -5244,10 +5244,10 @@ impl Checker<'_> {
                 {
                     return self.wrong_operands(
                         index.span,
-                        "a column is indexed by one position; a range of rows is not taken from it"
+                        "a column is indexed by one position. A range of rows is not taken from it"
                             .to_string(),
                         "a range".to_string(),
-                        "`x[1]` is the value of the first row; `to(x, List)[2..4]` is the list of the values of rows 2 to 4, and `head` and `where` keep rows of the frame",
+                        "`x[1]` is the value of the first row. `to(x, List)[2..4]` is the list of the values of rows 2 to 4, and `head` and `where` keep rows of the frame",
                     );
                 }
                 let i = self.expr(index, Some(&Ty::Int));
@@ -5308,7 +5308,7 @@ impl Checker<'_> {
                         index.span,
                         format!("a frame's column is named in quotes: `[\"{written}\"]`"),
                         "a bare name".to_string(),
-                        "inside a frame method the bare name names the column; between brackets it is text",
+                        "inside a frame method the bare name names the column. Between brackets it is text",
                     );
                 }
                 let name = self.expr(index, Some(&Ty::Str));
@@ -5318,7 +5318,7 @@ impl Checker<'_> {
                         name.span,
                         format!("a frame's column is named in quotes, but this is {}", found.with_article()),
                         found.with_article(),
-                        "write `wages[\"lwage\"]`; inside a frame method, the bare name `lwage` names the column",
+                        "write `wages[\"lwage\"]`. Inside a frame method, the bare name `lwage` names the column",
                     );
                 }
                 Expr {
@@ -5344,7 +5344,7 @@ impl Checker<'_> {
                     other.with_article()
                 ),
                 other.with_article(),
-                "`xs[2]` takes the second item of a list; `m[k]` looks a key up in a mapping",
+                "`xs[2]` takes the second item of a list. `m[k]` looks a key up in a mapping",
             ),
         }
     }
@@ -5665,7 +5665,7 @@ impl Checker<'_> {
                     format!("`timer` is allowed only in a script, not inside the function `{function}`"),
                 )
                 .primary(callee_span, "reads or writes outside the arguments")
-                .help("a function's result depends on its arguments alone, so it may be cached; time the call of the function in the script: `timer(f(x))`"),
+                .help("a function's result depends on its arguments alone, so it may be cached. Time the call of the function in the script: `timer(f(x))`"),
             );
             return Expr::error(span);
         }
@@ -5713,7 +5713,7 @@ impl Checker<'_> {
                         format!("`{name}` is both a built-in function and a function of this script"),
                     )
                     .primary(span, "which one is meant?")
-                    .help("rename the script's function; a function passed as a value is written by its bare name"),
+                    .help("rename the script's function. A function passed as a value is written by its bare name"),
                 );
                 let _ = index;
                 return Expr::error(span);
@@ -5809,7 +5809,7 @@ impl Checker<'_> {
                     format!("`{name}` has the signature `{actual}`, but `{expected}` is needed here"),
                 )
                 .primary(span, format!("`{actual}`"))
-                .help("a function passed as a value matches the parameter types and the return type exactly, defaults ignored; write a function with that signature"),
+                .help("a function passed as a value matches the parameter types and the return type exactly, defaults ignored. Write a function with that signature"),
             );
             return Expr::error(span);
         }
@@ -5849,7 +5849,7 @@ impl Checker<'_> {
                     format!("`{written_form}` stands where no parameter takes a function"),
                 )
                 .primary(span, "a function literal")
-                .help("a function literal is the argument of a parameter typed `Fn(...)`, as `map(xs, fn(i) i / n)`; a function to call by name is defined at the top level, `fn name(i: Int) -> Float { ... }`"),
+                .help("a function literal is the argument of a parameter typed `Fn(...)`, as `map(xs, fn(i) i / n)`. A function to call by name is defined at the top level, `fn name(i: Int) -> Float { ... }`"),
             );
             return Expr::error(span);
         };
@@ -5928,7 +5928,7 @@ impl Checker<'_> {
                         )
                         .primary(p.name.span, "no type")
                         .help(format!(
-                            "`{}` says nothing of the parameters after the first {}; write `{}: Float`, or the type it has",
+                            "`{}` says nothing of the parameters after the first {}. Write `{}: Float`, or the type it has",
                             expected.unwrap(),
                             want.len(),
                             p.name.text
@@ -5995,7 +5995,7 @@ impl Checker<'_> {
                         ),
                     )
                     .primary(lowered.span, lowered.ty.with_article())
-                    .help("a function passed as a value matches the parameter types and the return type exactly; write a body of that type"),
+                    .help("a function passed as a value matches the parameter types and the return type exactly. Write a body of that type"),
                 );
                 return Expr::error(span);
             }
@@ -6184,7 +6184,7 @@ impl Checker<'_> {
                         format!("`list` of `{fname}` must be a List, but this is {}", other.with_article()),
                     )
                     .primary(list.span, other.with_article())
-                    .help(format!("`{fname}` goes over the items of a list; `[for ...]` and `seq` make one, and `wages[\"wage\"]` is a column, which `add` goes over")),
+                    .help(format!("`{fname}` goes over the items of a list. `[for ...]` and `seq` make one, and `wages[\"wage\"]` is a column, which `add` goes over")),
                 );
                 return Expr::error(span);
             }
@@ -6498,7 +6498,7 @@ impl Checker<'_> {
                             format!("no public function `{name}` in `functions/{module}.zeff`"),
                         )
                         .primary(callee_span, "not a function of the module")
-                        .help(format!("a name starting with `_` is private to its file; a public function of the module has a page at `zeff help {module}::name`")),
+                        .help(format!("a name starting with `_` is private to its file. A public function of the module has a page at `zeff help {module}::name`")),
                     );
                     Expr::error(span)
                 }
@@ -6639,13 +6639,13 @@ impl Checker<'_> {
             // R's `c(1, 2, 3)`, the commonest line of all: a list has its own brackets.
             if bare && receiver.is_none() && name == "c" {
                 self.report(d.help(
-                    "a list is written in square brackets in Zeff: `[1, 2, 3]`; to add an item to a list, use `append`",
+                    "a list is written in square brackets in Zeff: `[1, 2, 3]`. To add an item to a list, use `append`",
                 ));
                 return Expr::error(span);
             }
             if let Some((from, function)) = self.foreign_name(&name) {
                 self.report(d.help(format!(
-                    "{from}'s `{name}` is `{function}` in Zeff; `zeff help {function}` shows how it is called"
+                    "{from}'s `{name}` is `{function}` in Zeff. `zeff help {function}` shows how it is called"
                 )));
                 return Expr::error(span);
             }
@@ -6667,7 +6667,7 @@ impl Checker<'_> {
                     "`zeff help {namespace}` lists the functions of the `{namespace}` namespace"
                 ));
             } else if self.lookup(&name).is_some() {
-                d = d.help(format!("`{name}` is a binding; a binding is not called"));
+                d = d.help(format!("`{name}` is a binding. A binding is not called"));
             } else {
                 d = d.help("`zeff help` lists the functions of this release");
             }
@@ -6709,12 +6709,12 @@ impl Checker<'_> {
                             // offers only the methods every result has (section 3.7, "Joining
                             // types").
                             format!(
-                                "`{name}` is a method of {takes}; this value may be any kind of result, so bind the fit under its own name and call `{name}` on that"
+                                "`{name}` is a method of {takes}. This value may be any kind of result, so bind the fit under its own name and call `{name}` on that"
                             )
                         } else if name == "logit" && r.ty == Ty::Frame {
                             // `d.logit(y ~ x)` means a model (open decision #112): the maths
                             // function keeps its name, and the help names the model's.
-                            "`logit(p)` is the log-odds of a number; a logistic regression is `data.glm(y ~ x, family: binomial)`".to_string()
+                            "`logit(p)` is the log-odds of a number. A logistic regression is `data.glm(y ~ x, family: binomial)`".to_string()
                         } else if takes.is_empty() {
                             // A function of no argument (`n`, `row_number`) has nothing to
                             // take a receiver: the help said "takes  first", naming nothing.
@@ -6723,7 +6723,7 @@ impl Checker<'_> {
                             )
                         } else {
                             format!(
-                                "`{name}` takes {takes} first; `x.{name}(...)` is `{name}(x, ...)`"
+                                "`{name}` takes {takes} first. `x.{name}(...)` is `{name}(x, ...)`"
                             )
                         };
                         self.report(
@@ -6801,7 +6801,7 @@ impl Checker<'_> {
                     format!("`{fname}` is allowed only in a script, not inside the function `{function}`"),
                 )
                 .primary(callee_span, "reads or writes outside the arguments")
-                .help("a function's result depends on its arguments alone, so it may be cached; import the data in the script and pass the frame in"),
+                .help("a function's result depends on its arguments alone, so it may be cached. Import the data in the script and pass the frame in"),
             );
             return Expr::error(span);
         }
@@ -6957,10 +6957,10 @@ impl Checker<'_> {
                             self.report(
                                 Diagnostic::error(
                                     "Z0404",
-                                    format!("`{fname}` takes definitions, not options; `{}:` sets an option", arg_name.text),
+                                    format!("`{fname}` takes definitions, not options. `{}:` sets an option", arg_name.text),
                                 )
                                 .primary(arg_name.span, "`:` sets an option, `=` defines")
-                                .help(format!("write `{} = ...` to define the column; usage: `{}`", arg_name.text, spec.usage())),
+                                .help(format!("write `{} = ...` to define the column. Usage: `{}`", arg_name.text, spec.usage())),
                             );
                             continue;
                         }
@@ -7091,7 +7091,7 @@ impl Checker<'_> {
                                     )
                                 };
                                 let help = if reduces {
-                                    "a definition reduces the group to one value, as `mean(wage)` or `sd(wage) / sqrt(n())` do; `add` keeps a value per row".to_string()
+                                    "a definition reduces the group to one value, as `mean(wage)` or `sd(wage) / sqrt(n())` do. `add` keeps a value per row".to_string()
                                 } else {
                                     format!("usage: `{}`", spec.usage())
                                 };
@@ -7112,9 +7112,9 @@ impl Checker<'_> {
                         _ => {
                             argument_error = true;
                             self.report(
-                            Diagnostic::error("Z0404", format!("`{fname}` takes no definitions; `{} = ...` defines a column", def_name.text))
+                            Diagnostic::error("Z0404", format!("`{fname}` takes no definitions. `{} = ...` defines a column", def_name.text))
                                 .primary(def_name.span, "`=` defines, `:` sets an option")
-                                .help(format!("write `{}: ...` for an option; usage: `{}`", def_name.text, spec.usage())),
+                                .help(format!("write `{}: ...` for an option. Usage: `{}`", def_name.text, spec.usage())),
                         );
                         }
                     }
@@ -7148,7 +7148,7 @@ impl Checker<'_> {
                                 .map(|(n, _, _)| n.as_str())
                                 .collect();
                             d = match did_you_mean(field, names.iter().copied()) {
-                                Some(near) => d.help(format!("did you mean `{near}`? Only the fields that name arguments can be spread; usage: `{}`", spec.usage())),
+                                Some(near) => d.help(format!("did you mean `{near}`? Only the fields that name arguments can be spread. Usage: `{}`", spec.usage())),
                                 None => d.help(format!("usage: `{}`", spec.usage())),
                             };
                             self.report(d);
@@ -7318,9 +7318,9 @@ impl Checker<'_> {
                             )
                             .primary(given.span, "not used for a table or a result")
                             .help(if option == "size" {
-                                "leave `size:` out; a table takes the width of the page of the document it is put in"
+                                "leave `size:` out. A table takes the width of the page of the document it is put in"
                             } else {
-                                "leave `notes:` out; the notes of a table are the lines under it, and they are always written"
+                                "leave `notes:` out. The notes of a table are the lines under it, and they are always written"
                             }),
                         );
                     }
@@ -7376,7 +7376,7 @@ impl Checker<'_> {
                             ),
                         )
                         .primary(given.span, "not a condition over the rows")
-                        .help("a condition is an expression over the frame's variables, such as `hours > 40`; `is_missing(x)` tests for a missing value"),
+                        .help("a condition is an expression over the frame's variables, such as `hours > 40`. `is_missing(x)` tests for a missing value"),
                     );
                 }
                 // `assert` on a column (Z0203, section 5.6): one Bool is wanted, and a column of
@@ -7422,7 +7422,7 @@ impl Checker<'_> {
                         // `dataset` takes a name that is no variable of any frame: the name
                         // of a shipped dataset (release 0.9.0, step 38e).
                         Ty::Var if fname == "dataset" => {
-                            "name the dataset without quotes, as in `dataset(wages)`; `datasets()` lists them".to_string()
+                            "name the dataset without quotes, as in `dataset(wages)`. `datasets()` lists them".to_string()
                         }
                         // A function that takes a causal graph names a node of the graph
                         // (release 0.10.0, steps 14 and 15).
@@ -7500,7 +7500,7 @@ impl Checker<'_> {
                                     ),
                                 )
                                 .primary(given.span, row_ty.with_article())
-                                .help("Int and Float join as Float, and NA fits any type; convert with `to` where a mixture is meant"),
+                                .help("Int and Float join as Float, and NA fits any type. Convert with `to` where a mixture is meant"),
                             );
                             break;
                         }
@@ -7636,7 +7636,7 @@ impl Checker<'_> {
                                 ),
                             )
                             .primary(added.span, added.ty.with_article())
-                            .help("a list holds values of one type; Int and Float join as Float, and NA fits any list; convert with `to` where a mixture is meant"),
+                            .help("a list holds values of one type. Int and Float join as Float, and NA fits any list. Convert with `to` where a mixture is meant"),
                         );
                         Ty::Unknown
                     }
@@ -7762,10 +7762,10 @@ impl Checker<'_> {
                 self.report(
                     Diagnostic::error(
                         "Z0404",
-                        format!("`{name}:` of `error` is for the engine's own functions; a script's error is Z0001"),
+                        format!("`{name}:` of `error` is for the engine's own functions. A script's error is Z0001"),
                     )
                     .primary(at, "not taken in a script")
-                    .help("write `error(message)`; only a warning takes a code in a script, one of the engine's warning codes, as in `warn(message, code: W0205)`"),
+                    .help("write `error(message)`. Only a warning takes a code in a script, one of the engine's warning codes, as in `warn(message, code: W0205)`"),
                 );
             }
             if let Some(code) = code
@@ -8185,7 +8185,7 @@ impl Checker<'_> {
         let (message, label) = match &last_run {
             Some(_) => (
                 format!(
-                    "{what} is checked at run time: {why}; the columns of the last run are used, marked from last run"
+                    "{what} is checked at run time: {why}. The columns of the last run are used, marked from last run"
                 ),
                 "the columns of the last run",
             ),
@@ -8652,7 +8652,7 @@ impl Checker<'_> {
                 format!("`{name}` is both a loop variable or parameter and a variable of {shown}"),
             )
             .primary(span, "which one is meant?")
-            .help("rename the loop variable, or the column with `rename`; inside a frame method a loop variable wins over a column, so a clash is never resolved silently");
+            .help("rename the loop variable, or the column with `rename`. Inside a frame method a loop variable wins over a column, so a clash is never resolved silently");
             self.report(from_last_run_if(diagnostic, schema));
         }
     }
@@ -9085,7 +9085,7 @@ impl Checker<'_> {
                                     ),
                                 )
                                 .primary(args_span, format!("no `{pname}` here"))
-                                .help(format!("write `args: {{{pname}: ...}}`; `iterate` passes the fields of `args:` to `{}` by name after the state", sig.name)),
+                                .help(format!("write `args: {{{pname}: ...}}`. `iterate` passes the fields of `args:` to `{}` by name after the state", sig.name)),
                             );
                         }
                         None => {}
@@ -9107,7 +9107,7 @@ impl Checker<'_> {
                         d = match did_you_mean(n, further.iter().copied()) {
                             Some(near) => d.help(format!("did you mean `{near}`?")),
                             None if further.is_empty() => d.help(format!(
-                                "`{}` takes the state alone; leave `args:` out",
+                                "`{}` takes the state alone. Leave `args:` out",
                                 sig.name
                             )),
                             None => d.help(format!(
@@ -9165,7 +9165,7 @@ impl Checker<'_> {
                             d = d.help(format!("did you mean `{near}`?"));
                         } else {
                             d = d.help(format!(
-                                "every pass keeps the fields of `start:`; add `{field}` to it"
+                                "every pass keeps the fields of `start:`. Add `{field}` to it"
                             ));
                         }
                         self.report(d);
@@ -9181,7 +9181,7 @@ impl Checker<'_> {
             self.report(
                 Diagnostic::error("Z0401", format!("`max:` of `iterate` cannot be {n}"))
                     .primary(m.span, "fewer than one pass")
-                    .help("`max:` is the most passes to make, at least 1; 1,000 unless given"),
+                    .help("`max:` is the most passes to make, at least 1, and 1,000 unless given"),
             );
         }
         // The result: the state's type, a list of it under `keep: true`; unknown when `keep:` is
@@ -9903,7 +9903,7 @@ fn arrives_later(name: &str) -> Option<String> {
     let functions = places(true);
     if !functions.is_empty() {
         return Some(format!(
-            "`{name}` arrives {}; `zeff help {name}` says what it will do",
+            "`{name}` arrives {}. `zeff help {name}` says what it will do",
             functions.join(", and ")
         ));
     }
@@ -9912,7 +9912,7 @@ fn arrives_later(name: &str) -> Option<String> {
         return None;
     }
     Some(format!(
-        "`{name}` arrives {}, as an option and not a function of its own; `zeff help {name}` says what it will do",
+        "`{name}` arrives {}, as an option and not a function of its own. `zeff help {name}` says what it will do",
         options.join(", and ")
     ))
 }
@@ -10013,7 +10013,7 @@ fn r_formula_idiom(name: &str, args: &[ast::Arg]) -> Option<Vec<String>> {
             };
             Some(vec![
                 format!(
-                    "write the powers out: {powers}; in a model with an intercept the fitted values are those of R's `poly`, and the coefficients those of `raw = TRUE`"
+                    "write the powers out: {powers}. In a model with an intercept the fitted values are those of R's `poly`, and the coefficients those of `raw = TRUE`"
                 ),
                 "for an ordered category, `category(x, contrast: poly)` gives the polynomial contrasts".to_string(),
             ])
@@ -10105,14 +10105,14 @@ fn returns_in<'e>(block: &'e Block, out: &mut Vec<&'e Expr>) {
 pub(crate) fn result_field_help(ty: &Ty, name: &str) -> String {
     match ty {
         Ty::Result(Some(ResultKind::TestResult)) | Ty::Result(None) => format!(
-            "a test's result is read by its methods: `.statistic()`, `.df()`, `.p_values()`, `.estimates()`, `.ci()`, `.effect_size()`, `.n_obs()`, `.h0()`, `.h1()` and `.alternative()`; a method call has parentheses: `.{name}()`"
+            "a test's result is read by its methods: `.statistic()`, `.df()`, `.p_values()`, `.estimates()`, `.ci()`, `.effect_size()`, `.n_obs()`, `.h0()`, `.h1()` and `.alternative()`. A method call has parentheses: `.{name}()`"
         ),
         Ty::Result(Some(_)) => format!(
-            "a fit is read by its methods, by term: `.coef(term)`, `.std_errors(term)`, `.p_values(term)` and `.ci(term)`, or `.estimates()` for them all; a method call has parentheses: `.{name}()`"
+            "a fit is read by its methods, by term: `.coef(term)`, `.std_errors(term)`, `.p_values(term)` and `.ci(term)`, or `.estimates()` for them all. A method call has parentheses: `.{name}()`"
         ),
         // A frame whose variables are not known here: the name may be a variable or a method.
         Ty::Frame => format!(
-            "{}; a method call has parentheses: `.{name}()`",
+            "{}. A method call has parentheses: `.{name}()`",
             variable_help(name)
         ),
         _ => format!("a method call has parentheses: `.{name}()`"),
@@ -10123,7 +10123,7 @@ pub(crate) fn result_field_help(ty: &Ty, name: &str) -> String {
 /// is read in Zeff (open decision #338).
 pub fn variable_help(name: &str) -> String {
     format!(
-        "a variable is named inside a function of its frame, as in `.mean({name})`; its values as a list are `[\"{name}\"]`"
+        "a variable is named inside a function of its frame, as in `.mean({name})`. Its values as a list are `[\"{name}\"]`"
     )
 }
 

@@ -729,7 +729,7 @@ impl Server {
                     Some(log(
                         2,
                         &format!(
-                            "{uri} was not formatted: it does not parse (line {}: {message})",
+                            "{uri} was not formatted, since it does not parse (line {}, {message})",
                             at.line + 1
                         ),
                     )),
@@ -738,7 +738,7 @@ impl Server {
                     Value::Null,
                     Some(log(
                         2,
-                        &format!("{uri} was not formatted: it cannot be read"),
+                        &format!("{uri} was not formatted, since it cannot be read"),
                     )),
                 ),
                 Err(NotFormatted::Internal(what)) => (
@@ -746,7 +746,7 @@ impl Server {
                     Some(log(
                         1,
                         &format!(
-                            "{uri} was not formatted: {what}; this is a bug in Zeff, not in your script (Z9001)"
+                            "{uri} was not formatted, since {what}. This is a bug in Zeff, not in your script (Z9001)"
                         ),
                     )),
                 ),

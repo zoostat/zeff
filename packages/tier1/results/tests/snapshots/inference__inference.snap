@@ -393,7 +393,7 @@ error[Z0221]: `==` compares values of one type, but these are a Str and an Int
 3 | m.test("educ" == 1)
   |        ^^^^^^ text, not a term of the fit
   |
-  = help: a term is written bare, not in quotes: `educ`; `coef()` lists the names
+  = help: a term is written bare, not in quotes: `educ`. `coef()` lists the names
 [exit 1]
 
 > let wages = dataset(wages)
@@ -556,7 +556,7 @@ error[Z0401]: `test` cannot be called on a Frame
 1 | dataset(wages).test(educ == 0)
   | ^^^^^^^^^^^^^^ this is a Frame
   |
-  = help: `test` takes a Result first; `x.test(...)` is `test(x, ...)`
+  = help: `test` takes a Result first. `x.test(...)` is `test(x, ...)`
 [exit 1]
 
 > dataset(wages).derive(r = educ)
@@ -567,5 +567,5 @@ error[Z0401]: `derive` cannot be called on a Frame
 1 | dataset(wages).derive(r = educ)
   | ^^^^^^^^^^^^^^ this is a Frame
   |
-  = help: `derive` takes a Result first; `x.derive(...)` is `derive(x, ...)`
+  = help: `derive` takes a Result first. `x.derive(...)` is `derive(x, ...)`
 [exit 1]

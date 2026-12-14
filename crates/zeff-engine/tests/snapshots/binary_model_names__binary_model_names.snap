@@ -32,7 +32,7 @@ error[Z0401]: `logit` cannot be called on a Frame
 1 | dataset(wages).logit(union ~ educ)
   | ^^^^^^^^^^^^^^ this is a Frame
   |
-  = help: `logit(p)` is the log-odds of a number; a logistic regression is `data.glm(y ~ x, family: binomial)`
+  = help: `logit(p)` is the log-odds of a number. A logistic regression is `data.glm(y ~ x, family: binomial)`
 
 ====
 dataset(wages).reg(log(wage) ~ educ).roc()

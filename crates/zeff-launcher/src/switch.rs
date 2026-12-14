@@ -256,7 +256,7 @@ pub fn compared(
             differs = true;
             writeln!(
                 out,
-                "  stops on Zeff {old} and runs on Zeff {new}; on Zeff {old}:"
+                "  stops on Zeff {old} and runs on Zeff {new}. On Zeff {old}:"
             )?;
             writeln!(
                 out,
@@ -307,7 +307,7 @@ pub fn compared(
         if before.len() == after.len() {
             writeln!(
                 out,
-                "  prints {} of {} differently; the first is line {}:",
+                "  prints {} of {} differently. The first is line {}:",
                 plural(unlike, "line", "lines"),
                 before.len(),
                 first + 1
@@ -315,7 +315,7 @@ pub fn compared(
         } else {
             writeln!(
                 out,
-                "  prints {} on Zeff {old} and {} on Zeff {new}; the first that differs is line {}:",
+                "  prints {} on Zeff {old} and {} on Zeff {new}. The first that differs is line {}:",
                 plural(before.len(), "line", "lines"),
                 plural(after.len(), "line", "lines"),
                 first + 1
@@ -402,7 +402,7 @@ pub fn use_engine(
         return usage(
             err,
             &format!(
-                "`{}` pins no engine that can be read; `zeff check` says what is wrong with it",
+                "`{}` pins no engine that can be read. `zeff check` says what is wrong with it",
                 manifest.display()
             ),
         );
@@ -414,7 +414,7 @@ pub fn use_engine(
             say(
                 err,
                 &Diagnostic::error("Z0710", format!("Zeff {version} is not installed")).help(format!(
-                    "`zeff engine use` runs the project on both engines; `zeff engine install {version}` installs it; installed: {}",
+                    "`zeff engine use` runs the project on both engines. `zeff engine install {version}` installs it. Installed: {}",
                     if versions.is_empty() {
                         "none".to_string()
                     } else {
@@ -478,14 +478,14 @@ pub fn use_engine(
         for call in &captured {
             let _ = writeln!(
                 out,
-                "  {}:{}:{}: {}; in full, `{}`",
+                "  {}:{}:{}: {}. In full, `{}`",
                 call.file, call.line, call.column, call.message, call.replacement
             );
         }
         if !asked.write {
             let _ = writeln!(
                 out,
-                "\nnothing is compared until these are written in full, and nothing was changed; `zeff engine use {other} --write` rewrites them, compares, and moves the pin"
+                "\nnothing is compared until these are written in full, and nothing was changed. `zeff engine use {other} --write` rewrites them, compares, and moves the pin"
             );
             return EXIT_REFUSED;
         }
@@ -503,7 +503,7 @@ pub fn use_engine(
                 return usage(
                     err,
                     &format!(
-                        "`{}` could not be rewritten; nothing else was changed",
+                        "`{}` could not be rewritten. Nothing else was changed",
                         path.display()
                     ),
                 );
@@ -553,7 +553,7 @@ pub fn use_engine(
     if !asked.write {
         let _ = writeln!(
             out,
-            "the pin is not moved; `zeff engine use {other} --write` moves it to Zeff {other}"
+            "the pin is not moved. `zeff engine use {other} --write` moves it to Zeff {other}"
         );
         return if differing == 0 { 0 } else { EXIT_REFUSED };
     }
@@ -587,7 +587,7 @@ pub fn use_engine(
         return usage(
             err,
             &format!(
-                "the pin could not be rewritten in `{}`; write `zeff = \"{other}\"` under `[project]` there by hand",
+                "the pin could not be rewritten in `{}`. Write `zeff = \"{other}\"` under `[project]` there by hand",
                 manifest.display()
             ),
         );

@@ -10,7 +10,7 @@ error[Z0401]: an expression mapped to an aesthetic cannot use `mean`, a function
 2 | w.plot(x: educ, y: mean(wage))
   |                    ^^^^ not kept in a mapping
   |
-  = help: a mapping is computed from variables, numbers, the operators, `case` and the functions of `core`, `time` and `text`, as in `log(wage)`, `wage / hours` or `year(hired)`; compute anything else with `add` first and map the new variable
+  = help: a mapping is computed from variables, numbers, the operators, `case` and the functions of `core`, `time` and `text`, as in `log(wage)`, `wage / hours` or `year(hired)`. Compute anything else with `add` first and map the new variable
 
 let w = dataset(wages)
 w.plot(x: educ, y: wage - w.mean(wage))
@@ -20,7 +20,7 @@ error[Z0401]: an expression mapped to an aesthetic cannot use `mean`, a function
 2 | w.plot(x: educ, y: wage - w.mean(wage))
   |                             ^^^^ not kept in a mapping
   |
-  = help: a mapping is computed from variables, numbers, the operators, `case` and the functions of `core`, `time` and `text`, as in `log(wage)`, `wage / hours` or `year(hired)`; compute anything else with `add` first and map the new variable
+  = help: a mapping is computed from variables, numbers, the operators, `case` and the functions of `core`, `time` and `text`, as in `log(wage)`, `wage / hours` or `year(hired)`. Compute anything else with `add` first and map the new variable
 
 let w = dataset(wages)
 w.plot(x: educ, y: if true { wage } else { educ })
@@ -30,7 +30,7 @@ error[Z0401]: an expression mapped to an aesthetic cannot use `if`
 2 | w.plot(x: educ, y: if true { wage } else { educ })
   |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ not kept in a mapping
   |
-  = help: a mapping is computed from variables, numbers, the operators, `case` and the functions of `core`, `time` and `text`, as in `log(wage)`, `wage / hours` or `year(hired)`; compute anything else with `add` first and map the new variable
+  = help: a mapping is computed from variables, numbers, the operators, `case` and the functions of `core`, `time` and `text`, as in `log(wage)`, `wage / hours` or `year(hired)`. Compute anything else with `add` first and map the new variable
 
 let w = dataset(wages)
 w.plot(x: educ, y: w["wage"])
@@ -40,7 +40,7 @@ error[Z0401]: an expression mapped to an aesthetic cannot use a part taken from 
 2 | w.plot(x: educ, y: w["wage"])
   |                    ^^^^^^^^^ not kept in a mapping
   |
-  = help: a mapping is computed from variables, numbers, the operators, `case` and the functions of `core`, `time` and `text`, as in `log(wage)`, `wage / hours` or `year(hired)`; compute anything else with `add` first and map the new variable
+  = help: a mapping is computed from variables, numbers, the operators, `case` and the functions of `core`, `time` and `text`, as in `log(wage)`, `wage / hours` or `year(hired)`. Compute anything else with `add` first and map the new variable
 
 let w = dataset(wages)
 w.plot(x: educ, y: wage..hours)
@@ -60,7 +60,7 @@ error[Z0401]: an expression mapped to an aesthetic cannot use `seed`, which give
 2 | w.plot(x: educ, y: seed(3))
   |                    ^^^^ not kept in a mapping
   |
-  = help: a mapping is computed from variables, numbers, the operators, `case` and the functions of `core`, `time` and `text`, as in `log(wage)`, `wage / hours` or `year(hired)`; compute anything else with `add` first and map the new variable
+  = help: a mapping is computed from variables, numbers, the operators, `case` and the functions of `core`, `time` and `text`, as in `log(wage)`, `wage / hours` or `year(hired)`. Compute anything else with `add` first and map the new variable
 
 let w = dataset(wages)
 /// Twice a number.
@@ -72,7 +72,7 @@ error[Z0401]: an expression mapped to an aesthetic cannot use a function of the 
 4 | w.plot(x: educ, y: twice(wage))
   |                    ^^^^^^^^^^^ not kept in a mapping
   |
-  = help: a mapping is computed from variables, numbers, the operators, `case` and the functions of `core`, `time` and `text`, as in `log(wage)`, `wage / hours` or `year(hired)`; compute anything else with `add` first and map the new variable
+  = help: a mapping is computed from variables, numbers, the operators, `case` and the functions of `core`, `time` and `text`, as in `log(wage)`, `wage / hours` or `year(hired)`. Compute anything else with `add` first and map the new variable
 
 let w = dataset(wages)
 w.plot(x: educ).ribbon(low: upper(industry), high: wage)
@@ -136,7 +136,7 @@ error[Z0101]: no variable `wages` in `w`
 
 let w = dataset(wages)
 w.plot(x: educ, y: log(Wage))
-error[Z0102]: no variable `Wage` in `w`; names are case-sensitive
+error[Z0102]: no variable `Wage` in `w`. Names are case-sensitive
  --> scripts/main.zeff:2:24
   |
 2 | w.plot(x: educ, y: log(Wage))
@@ -154,7 +154,7 @@ error[Z0106]: `wage` is both a loop variable or parameter and a variable of w
 3 |     w.plot(x: educ, y: wage * 2)
   |                        ^^^^ which one is meant?
   |
-  = help: rename the loop variable, or the column with `rename`; inside a frame method a loop variable wins over a column, so a clash is never resolved silently
+  = help: rename the loop variable, or the column with `rename`. Inside a frame method a loop variable wins over a column, so a clash is never resolved silently
 
 let w = dataset(wages)
 let other = frame(a = [1, 2])
@@ -165,7 +165,7 @@ error[Z0401]: `other` holds a Frame, which an expression mapped to an aesthetic 
 3 | w.plot(x: educ, y: wage * other)
   |                           ^^^^^ not a variable of the frame or a constant
   |
-  = help: a mapping is computed from the frame's variables and from numbers, logical values and text; put anything else into the frame with `add` first and map the new variable
+  = help: a mapping is computed from the frame's variables and from numbers, logical values and text. Put anything else into the frame with `add` first and map the new variable
 
 let w = dataset(wages)
 for v in vars(pay) {
@@ -194,7 +194,7 @@ error[Z0101]: no variable `wage` in `d`
 let w = dataset(wages)
 let d = frame(educ = [1, 2], Wage = [3.0, 4.0])
 w.plot(x: educ, y: log(wage)).points(data: d)
-error[Z0102]: no variable `wage` in `d`; names are case-sensitive
+error[Z0102]: no variable `wage` in `d`. Names are case-sensitive
  --> scripts/main.zeff:3:44
   |
 3 | w.plot(x: educ, y: log(wage)).points(data: d)

@@ -8,4 +8,4 @@ error[Z0401]: `import` cannot be called on an Int
 2 | n.import()
   | ^ this is an Int
   |
-  = help: `import` takes a Str first; `x.import(...)` is `import(x, ...)`
+  = help: `import` takes a Str first. `x.import(...)` is `import(x, ...)`

@@ -30,7 +30,7 @@ Giving a column of a frame, as `lapply` would be given one in R. A column is gon
 
 > map(dataset(wages)["wage"], fn(v) v * 2)
 error[Z0401]: `list` of `map` must be a List, but this is a Column
-  = help: `map` goes over the items of a list; `[for ...]` and `seq` make one, and `wages["wage"]` is a column, which `add` goes over
+  = help: `map` goes over the items of a list. `[for ...]` and `seq` make one, and `wages["wage"]` is a column, which `add` goes over
 
 Inside a frame write the expression itself: `dataset(wages).add(double = wage * 2)`.
 

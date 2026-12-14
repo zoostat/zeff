@@ -129,7 +129,7 @@ models/first_stage/stderr 92ef2fd5b0f41429
 models/ivreg/stdout f1bd8dac59bdbc97
 models/ivreg/stderr 01ec1ac5c3294ea7
 models/instruments_checked/stdout 5540232b24a3a712
-models/instruments_checked/stderr ba06c4edfe4c3af9
+models/instruments_checked/stderr d98ac575748a7eab
 models/glm/stdout bbe646c162a64a9e
 models/glm/stderr 4323efeb84564aa8
 models/glm_checked/stdout cbf29ce484222325
@@ -149,7 +149,7 @@ control/methods/stderr cbf29ce484222325
 control/share_missing/stdout 2ac0ba7d1ed18e32
 control/share_missing/stderr 513c7a42967c934b
 control/attempt/stdout 188c3de8e986cb8d
-control/attempt/stderr 41d21b3d81ae9ae7
+control/attempt/stderr b0e64f3c7b95ae74
 control/collections_basics/stdout 0b15b0ef80f5deb9
 control/collections_basics/stderr 6d3ebf477210de48
 control/table/stdout 9400f921db48a2c9
@@ -175,7 +175,7 @@ control/collections_seq/stderr cbf29ce484222325
 control/collections_order/stdout 1966de83f4ac272c
 control/collections_order/stderr cbf29ce484222325
 control/iterate/stdout 1e578ed47248b4af
-control/iterate/stderr ba2978ce8030cb6b
+control/iterate/stderr 2d27bb0cfcdfb59e
 control/for_draws/stdout b97664aa762d1efa
 control/for_draws/stderr cbf29ce484222325
 control/dates/stdout 069dbe5d1f38ea95
@@ -199,15 +199,15 @@ control/column_types/stderr f8674ca60ee2cc93
 control/coded_errors/stdout 8934bc80bc0e6842
 control/coded_errors/stderr d7f001a4af6d5cbc
 control/pragma_denied/stdout ae0bf7a7f7b630b0
-control/pragma_denied/stderr 4cd8ad2c725305c0
+control/pragma_denied/stderr 8258ce4016fb0b48
 time/parts/stdout dd41a295b102ae3b
-time/parts/stderr cb2442f2589bec96
+time/parts/stderr 15a3e2786c01882e
 time/clock/stdout 386c65c1e1109d0c
-time/clock/stderr 11ae083e3b74119a
+time/clock/stderr 228d6d22c9e1db7a
 time/start_of/stdout 34686184be62b5a3
 time/start_of/stderr bde03fc41a63f4de
 time/arithmetic/stdout d9868e72c59516ec
-time/arithmetic/stderr 6a11d8fbcfd0c419
+time/arithmetic/stderr 636f6dc63c49aca3
 time/between/stdout 4f81603a0d16c8ec
 time/between/stderr 38f896d3a52bd33c
 time/between/mixed fe9f49cf21315836
@@ -259,8 +259,8 @@ tests/mcnemar/stderr 502da2f1787c49b1
 measure/reliability/stdout f6a232930cf7c47a
 measure/reliability/stderr d14deeac2e873e82
 identify/dag/stdout 0fc50280fd577ac4
-identify/dag/stderr 1793d1f91b201b85
-identify/dag_refused/stderr a4ae850708680357
+identify/dag/stderr afa555e1787721d3
+identify/dag_refused/stderr b20b76f4f4c1cd5c
 plot/graph_form ebdcf355a339cf63
 plot/layers 93507a35b578ece1
 plot/placed 95d08efd49a7be12
@@ -279,7 +279,7 @@ identify/check/stderr c2baf7e97773fcdb
 identify/check_refused/stderr 638b1cefcdc786bd
 identify/exclusion/stdout 4ce25b241003e9b8
 identify/exclusion/stderr 20ac403406b3154f
-identify/exclusion_refused/stderr 8abbc59dc10973b4
+identify/exclusion_refused/stderr 2a399a5997578cd3
 identify/instruments/stdout 96dbd7f60507c0eb
 identify/instruments/stderr cbf29ce484222325
 identify/instruments_refused/stderr e7ab217b05985ab8
@@ -294,7 +294,7 @@ publish/cite/stdout e85f137e72086b5d
 publish/cite/stderr cbf29ce484222325
 publish/cite/files cfc6208068db425c
 tests/fields/stdout cbf29ce484222325
-tests/fields/stderr 066add1139daf971
+tests/fields/stderr 91e641fba347f4cc
 tests/shapiro/stdout 9690ef38f8515541
 tests/shapiro/stderr 7e808d36f5cbf368
 tests/ks/stdout b7ae74a35226b99d
@@ -319,7 +319,7 @@ export/sample.tex 1dd662d7c0f0214b
 export/sample.typ 13ca6e4c7c801fbd
 tools/report_bug/name aefa96929dfcff0d
 tools/report_bug/report 019aa21ec0a2bc47
-tools/report_bug/shrunk/report 4147a0d576830e95
+tools/report_bug/shrunk/report 7a2de7f4036c20d1
 tools/report_bug/shrunk/data/cases.csv b6bd3f928a180133
 tools/report_bug/shrunk/trials 5bb26eaa977ae0a8
 regressions/values_above_1e150/stdout c2846914cf2831d3

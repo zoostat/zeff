@@ -11,4 +11,4 @@ error[Z0401]: `mean` needs a Bool, Int or Float, but `gross_wage` is Str
 5 | d.mean(gross_wage)
   |        ^^^^^^^^^^ a Str variable of d
   |
-  = help: choose a Bool, Int or Float variable; `d.describe()` lists the types
+  = help: choose a Bool, Int or Float variable. `d.describe()` lists the types

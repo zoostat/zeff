@@ -36,7 +36,7 @@ Calling it on a frame. The estimates belong to a fit or to a test's result:
 
 > dataset(wages).estimates()
 error[Z0401]: `estimates` cannot be called on a Frame
-  = help: `estimates` takes a Result first; `x.estimates(...)` is `estimates(x, ...)`
+  = help: `estimates` takes a Result first. `x.estimates(...)` is `estimates(x, ...)`
 
 Fit the model first: `dataset(wages).reg(log(wage) ~ educ).estimates()`.
 

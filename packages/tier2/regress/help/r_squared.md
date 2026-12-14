@@ -42,7 +42,7 @@ Calling it on a `glm` fit. A model of a 0/1 outcome has no R² of this kind:
 
 > dataset(wages).glm(union ~ educ, family: binomial).r_squared()
 error[Z0401]: `r_squared` cannot be called on a GlmFit
-  = help: `r_squared` takes a RegFit first; `x.r_squared(...)` is `r_squared(x, ...)`
+  = help: `r_squared` takes a RegFit first. `x.r_squared(...)` is `r_squared(x, ...)`
 
 McFadden's R² of a `glm` is in `g.fit_measures()`.
 

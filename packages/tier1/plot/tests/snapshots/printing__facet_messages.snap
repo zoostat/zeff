@@ -18,7 +18,7 @@ error[Z0219]: `[]` alone has no type
 3 | p.facet(by: [])
   |             ^^ an empty list of what?
   |
-  = help: where a parameter takes the list, its type is known; elsewhere give one value
+  = help: where a parameter takes the list, its type is known. Elsewhere give one value
 
 == a_variable_the_frame_lacks
 error[Z0101]: no variable `region` in `d`
@@ -72,7 +72,7 @@ error[Z0401]: `facet` cannot be called on a Frame
 3 | d.facet(by: site)
   | ^ this is a Frame
   |
-  = help: `facet` takes a Plot first; `x.facet(...)` is `facet(x, ...)`
+  = help: `facet` takes a Plot first. `x.facet(...)` is `facet(x, ...)`
 
 == a_grid_with_by
 error[Z0401]: `by:` of `facet` lays the panels one after another, and `rows:` and `cols:` lay them in a grid: a plot has one or the other

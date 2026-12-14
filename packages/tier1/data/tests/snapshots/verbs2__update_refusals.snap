@@ -41,7 +41,7 @@ error[Z0203]: `update` needs a condition that is true or false in every row, but
 2 | w.update(wage = 1, where: true)
   |                           ^^^^ not a condition over the rows
   |
-  = help: a condition is an expression over the frame's variables, such as `hours > 40`; `is_missing(x)` tests for a missing value
+  = help: a condition is an expression over the frame's variables, such as `hours > 40`. `is_missing(x)` tests for a missing value
 
 error[Z0217]: `where:` has 1 row and w has 3 rows
  --> scripts/main.zeff:3:27

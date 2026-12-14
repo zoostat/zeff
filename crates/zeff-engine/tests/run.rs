@@ -166,7 +166,7 @@ fn a_variable_that_is_not_there_stops_the_run_with_the_frames_name() {
     let case = run("let wages = import(\"data/wages.csv\")\nwages.mean(Wage)\n");
     assert!(
         without_format_notes(&case.output.stderr)
-            .starts_with("error[Z0102]: no variable `Wage` in `wages`; names are case-sensitive"),
+            .starts_with("error[Z0102]: no variable `Wage` in `wages`. Names are case-sensitive"),
         "{}",
         case.output.stderr
     );

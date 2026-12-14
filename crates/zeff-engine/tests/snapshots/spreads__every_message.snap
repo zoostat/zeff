@@ -1,6 +1,5 @@
 ---
 source: crates/zeff-engine/tests/spreads.rs
-assertion_line: 211
 expression: all
 ---
 ## spread_of_a_number (exit 1)
@@ -28,7 +27,7 @@ error[Z0404]: `reg` has no argument called `leval`, which the spread supplies
 3 | w.reg(log(wage) ~ educ, ..o)
   |                           ^ supplies `leval`
   |
-  = help: did you mean `level`? Only the fields that name arguments can be spread; usage: `data.reg(formula, fe: Terms, se: classical | robust | hc2 | hc3, cluster: Var, weights: Var, weight_type: frequency | analytic | sampling = sampling, level: Float = 0.95)`
+  = help: did you mean `level`? Only the fields that name arguments can be spread. Usage: `data.reg(formula, fe: Terms, se: classical | robust | hc2 | hc3, cluster: Var, weights: Var, weight_type: frequency | analytic | sampling = sampling, level: Float = 0.95)`
 
 ## spread_supplies_the_receiver (exit 1)
 error[Z0404]: `data` is the receiver of `reg`, written before the dot, and cannot come from a spread

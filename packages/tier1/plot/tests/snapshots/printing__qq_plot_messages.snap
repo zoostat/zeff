@@ -88,4 +88,4 @@ error[Z0401]: `qq_plot` cannot be called on a Plot
 3 | p.qq_plot(score)
   | ^ this is a Plot
   |
-  = help: `qq_plot` takes a Frame first; `x.qq_plot(...)` is `qq_plot(x, ...)`
+  = help: `qq_plot` takes a Frame first. `x.qq_plot(...)` is `qq_plot(x, ...)`

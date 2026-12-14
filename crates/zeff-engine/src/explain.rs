@@ -271,7 +271,7 @@ pub fn render_list() -> String {
     let families = families();
     let count: usize = families.iter().map(|f| f.codes.len()).sum();
     let mut out =
-        format!("{count} codes are explained; `zeff explain <code>` prints a code's page.\n");
+        format!("{count} codes are explained. `zeff explain <code>` prints a code's page.\n");
     for family in &families {
         out.push_str(&format!("\n{}  {}\n", family.name, family.area));
         for (code, title) in &family.codes {

@@ -34,7 +34,7 @@ Calling it on a fitted model. A fit has a statistic for each term, not one:
 
 > dataset(wages).reg(wage ~ educ).statistic()
 error[Z0401]: `statistic` cannot be called on a RegFit
-  = help: `statistic` takes a TestResult first; `x.statistic(...)` is `statistic(x, ...)`
+  = help: `statistic` takes a TestResult first. `x.statistic(...)` is `statistic(x, ...)`
 
 The statistics of a fit's terms are a column of `estimates()`; the F of a restriction is `m.test(educ == 0).statistic()`.
 

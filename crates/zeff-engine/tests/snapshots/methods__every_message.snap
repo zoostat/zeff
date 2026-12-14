@@ -9,7 +9,7 @@ error[Z0401]: `n_rows` cannot be called on an Int
 1 | 5.n_rows()
   | ^ this is an Int
   |
-  = help: `n_rows` takes a Frame or Table first; `x.n_rows(...)` is `n_rows(x, ...)`
+  = help: `n_rows` takes a Frame or Table first. `x.n_rows(...)` is `n_rows(x, ...)`
 
 ## method_of_core_on_text (exit 1)
 error[Z0401]: `abs` cannot be called on a Str
@@ -18,7 +18,7 @@ error[Z0401]: `abs` cannot be called on a Str
 1 | "a".abs()
   | ^^^ this is a Str
   |
-  = help: `abs` takes a Float first; `x.abs(...)` is `abs(x, ...)`
+  = help: `abs` takes a Float first. `x.abs(...)` is `abs(x, ...)`
 
 ## signature_differs (exit 1)
 error[Z0205]: `sqrt` has the signature `Fn(Int) -> Float`, but `Fn(Int) -> Int` is needed here
@@ -27,7 +27,7 @@ error[Z0205]: `sqrt` has the signature `Fn(Int) -> Float`, but `Fn(Int) -> Int` 
 7 | apply(sqrt, 4)
   |       ^^^^ `Fn(Int) -> Float`
   |
-  = help: a function passed as a value matches the parameter types and the return type exactly, defaults ignored; write a function with that signature
+  = help: a function passed as a value matches the parameter types and the return type exactly, defaults ignored. Write a function with that signature
 
 ## signature_differs_script_function (exit 1)
 error[Z0205]: `double` has the signature `Fn(Int) -> Int`, but `Fn(Float) -> Float` is needed here
@@ -36,7 +36,7 @@ error[Z0205]: `double` has the signature `Fn(Int) -> Int`, but `Fn(Float) -> Flo
 7 | applyf(double, 3)
   |        ^^^^^^ `Fn(Int) -> Int`
   |
-  = help: a function passed as a value matches the parameter types and the return type exactly, defaults ignored; write a function with that signature
+  = help: a function passed as a value matches the parameter types and the return type exactly, defaults ignored. Write a function with that signature
 
 ## not_a_function (exit 1)
 error[Z0401]: `f` of `apply` must be a Fn(Int) -> Int, but this is an Int
@@ -100,4 +100,4 @@ error[Z0101]: nothing is called `abs` here
 1 | let f = abs
   |         ^^^ not a binding
   |
-  = help: `abs` is a function; call it with parentheses: `abs(...)`
+  = help: `abs` is a function. Call it with parentheses: `abs(...)`

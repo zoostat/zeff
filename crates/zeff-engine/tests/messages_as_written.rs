@@ -70,7 +70,7 @@ fn a_thousand_passes_print_one_note() {
     assert_eq!(stdout, "done\n");
     assert_eq!(
         stderr,
-        "note: 5 of 18,412 rows sampled with a seed of its own, derived from 7; the same for each of 1,000 passes (line 3)\n"
+        "note: 5 of 18,412 rows sampled with a seed of its own, derived from 7, the same for each of 1,000 passes (line 3)\n"
     );
 }
 
@@ -109,7 +109,7 @@ fn a_thousand_passes_print_one_warning_with_its_count() {
     assert_eq!(stdout, "done\n");
     assert_eq!(
         stderr,
-        "warning[W0201]: 1 row with NA in x was skipped; the same for each of 1,000 passes (line 2)\n"
+        "warning[W0201]: 1 row with NA in x was skipped, the same for each of 1,000 passes (line 2)\n"
     );
     // One pass is one warning, as it was, with nothing added.
     let (_, _, stderr) =
@@ -130,7 +130,7 @@ fn two_statements_that_warn_alike_keep_a_warning_each() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stderr,
-        "warning[W0201]: 1 row with NA in x was skipped (line 2)\nwarning[W0201]: 1 row with NA in x was skipped (line 3)\nwarning[W0201]: 1 row with NA in x was skipped; the same for each of 3 passes (line 4)\nwarning[W0201]: 1 row with NA in x was skipped; the same for each of 3 passes (line 5)\nwarning[W0201]: 1 row with NA in x was skipped (line 6)\n"
+        "warning[W0201]: 1 row with NA in x was skipped (line 2)\nwarning[W0201]: 1 row with NA in x was skipped (line 3)\nwarning[W0201]: 1 row with NA in x was skipped, the same for each of 3 passes (line 4)\nwarning[W0201]: 1 row with NA in x was skipped, the same for each of 3 passes (line 5)\nwarning[W0201]: 1 row with NA in x was skipped (line 6)\n"
     );
 }
 
@@ -145,7 +145,7 @@ fn the_passes_print_what_they_printed_and_the_values_are_what_they_were() {
     // one: each is said once, where it was first raised, with how many passes it came in.
     assert_eq!(
         stderr,
-        "warning[W0201]: 1 row with NA in x was skipped; the same for 2 of 3 passes (line 2)\nwarning[W0201]: 2 rows with NA in y were skipped (line 2)\nwarning[W0201]: 1 row with NA in x was skipped; the same for each of 3 passes (line 4)\n"
+        "warning[W0201]: 1 row with NA in x was skipped, the same for 2 of 3 passes (line 2)\nwarning[W0201]: 2 rows with NA in y were skipped (line 2)\nwarning[W0201]: 1 row with NA in x was skipped, the same for each of 3 passes (line 4)\n"
     );
 }
 

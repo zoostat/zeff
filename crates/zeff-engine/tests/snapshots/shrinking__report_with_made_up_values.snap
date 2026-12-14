@@ -7,8 +7,8 @@ expression: masked(&report.text)
 This file was written by `zeff report-bug` on your computer. Nothing has been sent
 anywhere. Read it before you attach it to an issue: it holds statements of your script,
 the names and types of your variables and the names of the files they were read from.
-It holds no rows of your data itself; the files named at its end were written beside it
-because `--synthetic` asked for them, with made-up values where the failure allows; the
+It holds no rows of your data itself. The files named at its end were written beside it
+because `--synthetic` asked for them, with made-up values where the failure allows. The
 section on the data says which values are still yours.
 A message is quoted as it was printed, and a message may name a value where it must (a
 text that could not be converted, the levels of a group): read those lines too.
@@ -59,7 +59,7 @@ their variables and how many values are missing. No value is written here.
 
 The files the statements read:
 
-- `data/staff.csv`: 2 of its 8 lines are kept, 52 bytes; the failure persists without the others. The values of `worker`, `site`, `joined` and `grade` are made up; those of `wage` are your own, since the failure does not persist without them
+- `data/staff.csv`: 2 of its 8 lines are kept, 52 bytes. The failure persists without the others. The values of `worker`, `site`, `joined` and `grade` are made up. Those of `wage` are your own, since the failure does not persist without them
 
 They were written beside this report as said above, because `--synthetic` asked for them.
 A made-up value stands for one of yours, the same value by the same made-up one within its

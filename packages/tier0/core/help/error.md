@@ -37,8 +37,8 @@ Exact: the text is printed as given, after `error[Z0001]:`, with the line and th
 Giving `code:` or `argument:` in a script. They belong to the engine's own functions; a script's error is always Z0001:
 
 > error("the sample has no treated units", code: Z0401, argument: "x")
-error[Z0404]: `code:` of `error` is for the engine's own functions; a script's error is Z0001
-  = help: write `error(message)`; only a warning takes a code in a script, one of the engine's warning codes, as in `warn(message, code: W0205)`
+error[Z0404]: `code:` of `error` is for the engine's own functions. A script's error is Z0001
+  = help: write `error(message)`. Only a warning takes a code in a script, one of the engine's warning codes, as in `warn(message, code: W0205)`
 
 Write the message alone: `error("the sample has no treated units")`.
 

@@ -27,7 +27,7 @@ Calling it on a frame, for the number of its rows:
 
 > dataset(wages).n_obs()
 error[Z0401]: `n_obs` cannot be called on a Frame
-  = help: `n_obs` takes a Result first; `x.n_obs(...)` is `n_obs(x, ...)`
+  = help: `n_obs` takes a Result first. `x.n_obs(...)` is `n_obs(x, ...)`
 
 The rows of a frame are counted by `n_rows`; `n_obs` belongs to a fit or a test.
 

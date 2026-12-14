@@ -363,12 +363,13 @@ fn listed(versions: &[String]) -> String {
 /// What is said of a command that has no engine to run on (Z0710, exit code 4); `None` for a
 /// command that runs.
 pub fn refusal(choice: &Choice) -> Option<Diagnostic> {
+    // A sentence after the first of the help: it begins with a capital.
     let installed_help = |installed: &[String]| {
         if installed.is_empty() {
-            "no engine is installed".to_string()
+            "No engine is installed".to_string()
         } else {
             format!(
-                "the {} installed {} {}",
+                "The {} installed {} {}",
                 if installed.len() == 1 {
                     "engine"
                 } else {
@@ -391,7 +392,7 @@ pub fn refusal(choice: &Choice) -> Option<Diagnostic> {
                 format!("this project needs Zeff {version}, which is not installed"),
             )
             .help(format!(
-                "`zeff engine install {version}` installs it; {}; the pin is in `{}`",
+                "`zeff engine install {version}` installs it. {}. The pin is in `{}`",
                 installed_help(installed),
                 manifest.display()
             )),
@@ -402,7 +403,7 @@ pub fn refusal(choice: &Choice) -> Option<Diagnostic> {
                 format!("the default engine, Zeff {version}, is not installed"),
             )
             .help(format!(
-                "`zeff engine install {version}` installs it, and `zeff engine default <version>` chooses another; {}",
+                "`zeff engine install {version}` installs it, and `zeff engine default <version>` chooses another. {}",
                 installed_help(installed)
             )),
         ),

@@ -16,13 +16,13 @@ error[Z0717]: no engine is published for this kind of machine
 
 ----- a default named when nothing is installed [exit 4]
 error[Z0710]: Zeff 0.9.1 is not installed
-  = help: no engine is installed; `zeff engine install 0.9.1` installs it
+  = help: no engine is installed. `zeff engine install 0.9.1` installs it
 
 ----- a default that is not among the two installed [exit 4]
 error[Z0710]: Zeff 0.7.0 is not installed
-  = help: the engines installed are 0.9.0, 0.9.1; `zeff engine install 0.7.0` installs it
+  = help: the engines installed are 0.9.0, 0.9.1. `zeff engine install 0.7.0` installs it
 
 ----- the only engine removed while it is the default [exit 0]
 removed Zeff 0.9.1 from `<tmp>/home/engines/0.9.1`
 note: a project that pins Zeff 0.9.1 will ask to install it again
-note: Zeff 0.9.1 was the default engine; no engine is installed now
+note: Zeff 0.9.1 was the default engine. No engine is installed now

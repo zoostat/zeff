@@ -161,7 +161,7 @@ impl std::fmt::Display for NoReport {
             ),
             NoReport::FailedInstead { line } => write!(
                 f,
-                "the script stopped with an error, so the result of line {line} cannot be reported as wrong\n  = help: `zeff report-bug` without `--line` reports the error; correct it first if the wrong result is the matter"
+                "the script stopped with an error, so the result of line {line} cannot be reported as wrong\n  = help: `zeff report-bug` without `--line` reports the error. Correct it first if the wrong result is the matter"
             ),
             NoReport::NoStatementAt { line } => write!(
                 f,
@@ -770,10 +770,10 @@ pub fn build(
     text.push_str(match (with_files, asked.synthetic && with_data) {
         (false, _) => "It holds no rows of your data.\n",
         (true, false) => {
-            "It holds no rows of your data itself; the files named at its end were written beside it\nbecause `--include-data` asked for them, and they hold rows of your data.\n"
+            "It holds no rows of your data itself. The files named at its end were written beside it\nbecause `--include-data` asked for them, and they hold rows of your data.\n"
         }
         (true, true) => {
-            "It holds no rows of your data itself; the files named at its end were written beside it\nbecause `--synthetic` asked for them, with made-up values where the failure allows; the\nsection on the data says which values are still yours.\n"
+            "It holds no rows of your data itself. The files named at its end were written beside it\nbecause `--synthetic` asked for them, with made-up values where the failure allows. The\nsection on the data says which values are still yours.\n"
         }
     });
     text.push_str(
@@ -1099,13 +1099,13 @@ pub fn build(
             let shrunk = account.files.iter().find(|file| file.path == *path);
             let mut line = match shrunk {
                 Some(file) if file.kept < file.lines => format!(
-                    "- `{shown}`: {} of its {} lines are kept, {} bytes; the failure persists without the others",
+                    "- `{shown}`: {} of its {} lines are kept, {} bytes. The failure persists without the others",
                     count(file.kept),
                     count(file.lines),
                     count(size)
                 ),
                 Some(file) if with_data => format!(
-                    "- `{shown}`: every one of its {} lines is kept, {} bytes; the failure does not persist without them",
+                    "- `{shown}`: every one of its {} lines is kept, {} bytes. The failure does not persist without them",
                     count(file.lines),
                     count(size)
                 ),
@@ -1122,7 +1122,7 @@ pub fn build(
                             .to_string()
                     }
                     (false, false) => format!(
-                        ". The values of {} are made up; those of {} are your own, since the failure does not persist without them",
+                        ". The values of {} are made up. Those of {} are your own, since the failure does not persist without them",
                         listed(&file.made_up),
                         listed(&file.real)
                     ),

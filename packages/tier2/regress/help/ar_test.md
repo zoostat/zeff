@@ -74,7 +74,7 @@ Asking for the test of a model fitted by `reg`, which has no instruments:
 
 > dataset(staff).reg(productivity ~ training).ar_test()
 error[Z0401]: `ar_test` cannot be called on a RegFit
-  = help: `ar_test` takes an IvFit first; `x.ar_test(...)` is `ar_test(x, ...)`
+  = help: `ar_test` takes an IvFit first. `x.ar_test(...)` is `ar_test(x, ...)`
 
 Fit the model with `ivreg` and its `instruments:` first.
 

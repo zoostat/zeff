@@ -8,4 +8,4 @@ error[Z0103]: no module is called `clean`: there is no `functions/clean.zeff`
 1 | use functions::clean
   | ^^^^^^^^^^^^^^^^^^^^ not a module of the project
   |
-  = help: the project has no `functions/` folder yet; a module is one file in it
+  = help: the project has no `functions/` folder yet. A module is one file in it

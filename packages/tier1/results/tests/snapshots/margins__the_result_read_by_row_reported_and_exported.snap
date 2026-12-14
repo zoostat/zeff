@@ -157,7 +157,7 @@ error[Z0414]: `hours` is not a row of this table
 4 | a.std_errors(hours)
   |              ^^^^^ unknown row
   |
-  = help: the rows are `educ`, `exper`, `female`; without a name the method gives the figure of the whole test
+  = help: the rows are `educ`, `exper`, `female`. Without a name the method gives the figure of the whole test
 [exit 1]
 
 === let wages = dataset(wages)
@@ -199,5 +199,5 @@ error[Z0414]: `exper` names a row, but `coef` reads no row of a test's result
 4 | a.coef(exper)
   |        ^^^^^ no row is taken here
   |
-  = help: `p_values`, `std_errors`, `ci`, `statistic`, `df` and `effect_size` read one row by its name; `estimates()` gives every row of the table as a frame
+  = help: `p_values`, `std_errors`, `ci`, `statistic`, `df` and `effect_size` read one row by its name. `estimates()` gives every row of the table as a frame
 [exit 1]

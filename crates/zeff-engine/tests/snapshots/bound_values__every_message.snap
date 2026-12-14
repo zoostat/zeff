@@ -9,7 +9,7 @@ error[Z0106]: `dose` is both a loop variable or parameter and a variable of d
 2 | for dose in [1, 2] { print(d.plot(x: change, y: change).vline(at: dose)) }
   |                                                                   ^^^^ which one is meant?
   |
-  = help: rename the loop variable, or the column with `rename`; inside a frame method a loop variable wins over a column, so a clash is never resolved silently
+  = help: rename the loop variable, or the column with `rename`. Inside a frame method a loop variable wins over a column, so a clash is never resolved silently
 
 == a_binding_of_another_type
 error[Z0101]: no variable `places` in `d`

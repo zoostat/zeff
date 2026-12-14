@@ -11,7 +11,7 @@ warning[W0209]: `m` may hold a failed value, so `coef` may stop the script
   |
   = help: guard the call: `if m.is(Failed) { ... }` with a `continue`, `break` or `error` inside, or `if !m.is(Failed) { m.coef(...) }`
 note: no row kept: the result is empty (line 2)
-error[Z0220]: a failed value cannot be used as an argument: it failed with Z0801 at line 2: no row remains to fit the model: the frame has no rows
+error[Z0220]: a failed value cannot be used as an argument. It failed with Z0801 at line 2: no row remains to fit the model: the frame has no rows
  --> scripts/main.zeff:3:1
   |
 3 | m.coef(x)
@@ -20,7 +20,7 @@ error[Z0220]: a failed value cannot be used as an argument: it failed with Z0801
   = help: test it first with `x.is(Failed)`, or keep it in a list for `report` and `len` to skip with a count (section 5.4)
 
 ## failed_in_arithmetic (exit 1)
-error[Z0220]: a failed value cannot be used in an expression: it failed with Z0207 at line 1: index 5 is outside 1..2
+error[Z0220]: a failed value cannot be used in an expression. It failed with Z0207 at line 1: index 5 is outside 1..2
  --> scripts/main.zeff:2:1
   |
 2 | k + 1
@@ -29,7 +29,7 @@ error[Z0220]: a failed value cannot be used in an expression: it failed with Z02
   = help: test it first with `x.is(Failed)`, or keep it in a list for `report` and `len` to skip with a count (section 5.4)
 
 ## failed_in_a_record (exit 1)
-error[Z0220]: a failed value cannot be used in a record: it failed with Z0207 at line 1: index 5 is outside 1..2
+error[Z0220]: a failed value cannot be used in a record. It failed with Z0207 at line 1: index 5 is outside 1..2
  --> scripts/main.zeff:2:13
   |
 2 | let r = {a: k}
@@ -38,7 +38,7 @@ error[Z0220]: a failed value cannot be used in a record: it failed with Z0207 at
   = help: test it first with `x.is(Failed)`, or keep it in a list for `report` and `len` to skip with a count (section 5.4)
 
 ## failed_in_a_mapping (exit 1)
-error[Z0220]: a failed value cannot be used in a mapping: it failed with Z0207 at line 1: index 5 is outside 1..2
+error[Z0220]: a failed value cannot be used in a mapping. It failed with Z0207 at line 1: index 5 is outside 1..2
  --> scripts/main.zeff:2:15
   |
 2 | let g = [1 => k]
@@ -47,7 +47,7 @@ error[Z0220]: a failed value cannot be used in a mapping: it failed with Z0207 a
   = help: test it first with `x.is(Failed)`, or keep it in a list for `report` and `len` to skip with a count (section 5.4)
 
 ## failed_in_a_list_argument (exit 1)
-error[Z0220]: a failed value cannot be used in a list given as an argument: it failed with Z0207 at line 1: index 5 is outside 1..2
+error[Z0220]: a failed value cannot be used in a list given as an argument. It failed with Z0207 at line 1: index 5 is outside 1..2
  --> scripts/main.zeff:2:11
   |
 2 | frame(a = [k])
@@ -89,7 +89,7 @@ error[Z0206]: this gives no value, so it cannot be run by `attempt`
 1 | attempt(print(1))
   |         ^^^^^^^^ its type is Nothing
   |
-  = help: `print` and the other statements that print or warn return nothing; use the value they were given
+  = help: `print` and the other statements that print or warn return nothing. Use the value they were given
 
 ## unguarded_method (exit 0)
 2.2
@@ -102,7 +102,7 @@ warning[W0209]: `m` may hold a failed value, so `coef` may stop the script
   = help: guard the call: `if m.is(Failed) { ... }` with a `continue`, `break` or `error` inside, or `if !m.is(Failed) { m.coef(...) }`
 
 ## report_all_failed (exit 1)
-note: no row kept: the result is empty; the same for each of 2 passes (line 2)
+note: no row kept: the result is empty, the same for each of 2 passes (line 2)
 error[Z0406]: `report` needs at least one fit, but all 2 failed (Z0801 at line 2)
  --> scripts/main.zeff:2:8
   |

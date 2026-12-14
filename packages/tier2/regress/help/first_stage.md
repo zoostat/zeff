@@ -82,7 +82,7 @@ Asking for the first stage of a model fitted by `reg`, which has none:
 
 > dataset(staff).reg(productivity ~ training).first_stage()
 error[Z0401]: `first_stage` cannot be called on a RegFit
-  = help: `first_stage` takes an IvFit first; `x.first_stage(...)` is `first_stage(x, ...)`
+  = help: `first_stage` takes an IvFit first. `x.first_stage(...)` is `first_stage(x, ...)`
 
 Fit the model with `ivreg` and its `instruments:` first.
 

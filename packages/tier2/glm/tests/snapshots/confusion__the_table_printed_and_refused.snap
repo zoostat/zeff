@@ -170,7 +170,7 @@ error[Z0401]: `confusion` cannot be called on a RegFit
 2 | wages.reg(union ~ educ).confusion()
   | ^^^^^^^^^^^^^^^^^^^^^^^ this is a RegFit
   |
-  = help: `confusion` takes a GlmFit first; `x.confusion(...)` is `confusion(x, ...)`
+  = help: `confusion` takes a GlmFit first. `x.confusion(...)` is `confusion(x, ...)`
 [exit 1]
 
 === let wages = dataset(wages)
@@ -208,5 +208,5 @@ error[Z0414]: `precision` is not a row of this table
 2 | wages.glm(union ~ educ, family: binomial).confusion().statistic("precision")
   |                                                                 ^^^^^^^^^^^ unknown row
   |
-  = help: the rows are `sensitivity`, `specificity`, `accuracy`, `positive predictive value`, `negative predictive value`; without a name the method gives the figure of the whole test
+  = help: the rows are `sensitivity`, `specificity`, `accuracy`, `positive predictive value`, `negative predictive value`. Without a name the method gives the figure of the whole test
 [exit 1]

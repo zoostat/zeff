@@ -8,4 +8,4 @@ error[Z0404]: `import` has no argument called `heade`, which the spread supplies
 1 | import("d.csv", ..{heade: false})
   |                   ^^^^^^^^^^^^^^ supplies `heade`
   |
-  = help: did you mean `header`? Only the fields that name arguments can be spread; usage: `import(path, delim: Str, header: Bool = true, skip: Int = 0, na_values: List, types: Record, names: keep | snake = keep)`
+  = help: did you mean `header`? Only the fields that name arguments can be spread. Usage: `import(path, delim: Str, header: Bool = true, skip: Int = 0, na_values: List, types: Record, names: keep | snake = keep)`

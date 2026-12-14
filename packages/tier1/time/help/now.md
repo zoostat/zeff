@@ -27,7 +27,7 @@ Reading the clock inside a function. A function's result must follow from its ar
 > /// Whole seconds from a time to now.
 > fn seconds_since(start: DateTime) -> Int { time_between(start, now(), unit: second) }
 error[Z0110]: `now` is allowed only in a script, not inside the function `seconds_since`
-  = help: a function's result depends on its arguments alone, so it may be cached; import the data in the script and pass the frame in
+  = help: a function's result depends on its arguments alone, so it may be cached. Import the data in the script and pass the frame in
 
 Read the clock in the script and pass the time in: write the function as `fn seconds_from(start: DateTime, end: DateTime) -> Int { time_between(start, end, unit: second) }` and call it as `seconds_from(start, now())`.
 

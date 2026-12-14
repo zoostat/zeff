@@ -11,4 +11,4 @@ error[Z0214]: the branches of an `if` must give one type: this one has an Int an
 3 | } else {
   |        ^ a Str
   |
-  = help: Int and Float join as Float and NA fits any type; other types need a conversion, `to(x, Str)`
+  = help: Int and Float join as Float and NA fits any type. Other types need a conversion, `to(x, Str)`

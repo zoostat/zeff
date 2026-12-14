@@ -681,7 +681,7 @@ pub fn run(
         [word @ ("engine" | "doctor"), ..] => usage_error(
             &mut err,
             &format!(
-                "`zeff {word}` is answered by the launcher, and this is an engine run on its own; run the `zeff` that was installed with it"
+                "`zeff {word}` is answered by the launcher, and this is an engine run on its own. Run the `zeff` that was installed with it"
             ),
         ),
         [word, ..] if LATER.contains(word) => usage_error(
@@ -847,7 +847,7 @@ fn selftest_command(command: &Command<'_, '_>, out: &mut dyn Write) -> i32 {
                 }
                 let _ = writeln!(
                     out,
-                    "  this installation does not reproduce the published results; please report it with `zeff version --verbose`"
+                    "  this installation does not reproduce the published results. Please report it with `zeff version --verbose`"
                 );
             }
         }
@@ -895,7 +895,7 @@ fn new_project(
         Err(NewError::Exists(path)) => {
             let _ = writeln!(
                 err,
-                "error: {} already exists; `zeff new` does not change an existing folder",
+                "error: {} already exists. `zeff new` does not change an existing folder",
                 path.display()
             );
             1
@@ -995,7 +995,7 @@ fn script_of(
     };
     if !fs.is_file(&path) {
         let d = Diagnostic::error("Z0714", format!("no script `{shown}` in the project")).help(
-            "scripts live in `scripts/`; `zeff run` and `zeff check` alone use `scripts/main.zeff`",
+            "scripts live in `scripts/`. `zeff run` and `zeff check` alone use `scripts/main.zeff`",
         );
         command.messages.show(err, &d, &Sources::new());
         return Err(1);
@@ -1165,8 +1165,8 @@ fn run_command(
                         "memory: `{name}` freed after line {line}{}",
                         match gathered {
                             0 => String::new(),
-                            1 => "; 1 column gathered from it".to_string(),
-                            n => format!("; {n} columns gathered from it"),
+                            1 => ", 1 column gathered from it".to_string(),
+                            n => format!(", {n} columns gathered from it"),
                         }
                     );
                 }
@@ -1704,7 +1704,7 @@ fn report_bug_command(
     let _ = writeln!(out, "report written: {}", written[0]);
     let _ = writeln!(
         out,
-        "  {what}; {} of the {} statements of {shown} are kept{}",
+        "  {what}. {} of the {} statements of {shown} are kept{}",
         report.kept,
         report.of,
         if report.reduced || report.of == 0 {
@@ -1756,7 +1756,7 @@ fn report_bug_command(
     } else {
         let _ = writeln!(
             out,
-            "  data: not included; {named} {} named in the report (`--include-data` writes {} beside it{})",
+            "  data: not included. {named} {} named in the report (`--include-data` writes {} beside it{})",
             if named == 1 { "file is" } else { "files are" },
             if named == 1 { "it" } else { "them" },
             if report.kind == Kind::WrongResult {
@@ -1806,7 +1806,7 @@ fn explain_command(
     if !explain::is_code(&code) {
         let _ = writeln!(
             err,
-            "error: `{asked}` is not a code: a code is Z or W and four digits, such as Z0402\n  = help: `zeff explain` lists the codes; `zeff help {asked}` prints the page of a function"
+            "error: `{asked}` is not a code: a code is Z or W and four digits, such as Z0402\n  = help: `zeff explain` lists the codes. `zeff help {asked}` prints the page of a function"
         );
         return 1;
     }
@@ -1855,7 +1855,7 @@ fn scratch(command: &Command<'_, '_>, err: &mut dyn Write) -> Result<Project, i3
     let Some(home) = &command.env.zeff_home else {
         let _ = writeln!(
             err,
-            "error: cannot find your home folder for the scratch project; set ZEFF_HOME to a folder Zeff may use"
+            "error: cannot find your home folder for the scratch project. Set ZEFF_HOME to a folder Zeff may use"
         );
         return Err(1);
     };
@@ -1929,21 +1929,21 @@ fn repl_command(
     };
     let _ = writeln!(
         err,
-        "Zeff {VERSION} console in {place}; :help lists the commands, :quit leaves"
+        "Zeff {VERSION} console in {place}. :help lists the commands, :quit leaves"
     );
     match opened {
         Opened::Fresh => {}
         Opened::Resumed(n) => {
             let _ = writeln!(
                 err,
-                "resumed {n} {} from {SESSION_FILE}; :vars lists the bindings",
+                "resumed {n} {} from {SESSION_FILE}. :vars lists the bindings",
                 if n == 1 { "statement" } else { "statements" }
             );
         }
         Opened::SetAside(problem) => {
             let _ = writeln!(
                 err,
-                "the session in {SESSION_FILE} could not be read ({problem}); it is kept as {} and the console starts afresh",
+                "the session in {SESSION_FILE} could not be read ({problem}). It is kept as {} and the console starts afresh",
                 zeff_engine::session::PREVIOUS_FILE
             );
         }
@@ -2124,7 +2124,7 @@ impl Console<'_, '_, '_> {
                     err,
                     "`:save` needs a path, as in `:save scripts/explore.zeff`{}",
                     if self.in_scratch {
-                        "; outside a project, a name, as in `:save schooling`, creates the project"
+                        ". Outside a project, a name, as in `:save schooling`, creates the project"
                     } else {
                         ""
                     }
@@ -2141,7 +2141,7 @@ impl Console<'_, '_, '_> {
             (other, _) => {
                 let _ = writeln!(
                     err,
-                    "unknown console command `:{other}`; :help lists the commands"
+                    "unknown console command `:{other}`. :help lists the commands"
                 );
             }
         }
@@ -2212,7 +2212,7 @@ impl Console<'_, '_, '_> {
                 Err(NewError::Exists(existing)) => {
                     let _ = writeln!(
                         err,
-                        "error: {} already exists; `:save` makes a new project and never changes an existing folder",
+                        "error: {} already exists. `:save` makes a new project and never changes an existing folder",
                         existing.display()
                     );
                 }
@@ -2233,7 +2233,7 @@ impl Console<'_, '_, '_> {
         if fs.is_file(&target) && !self.saved.contains(&target) {
             let _ = writeln!(
                 err,
-                "error: `{path}` already exists; `:save` writes only a new file, or one it wrote in this session"
+                "error: `{path}` already exists. `:save` writes only a new file, or one it wrote in this session"
             );
             return;
         }
@@ -2242,7 +2242,7 @@ impl Console<'_, '_, '_> {
         {
             let _ = writeln!(
                 err,
-                "error: the folder of `{path}` does not exist; `:save scripts/<name>.zeff` writes beside the other scripts"
+                "error: the folder of `{path}` does not exist. `:save scripts/<name>.zeff` writes beside the other scripts"
             );
             return;
         }

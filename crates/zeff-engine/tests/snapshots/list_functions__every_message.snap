@@ -9,7 +9,7 @@ error[Z0205]: `fn(x)` stands where no parameter takes a function
 1 | let f = fn(x) x + 1
   |         ^^^^^^^^^^^ a function literal
   |
-  = help: a function literal is the argument of a parameter typed `Fn(...)`, as `map(xs, fn(i) i / n)`; a function to call by name is defined at the top level, `fn name(i: Int) -> Float { ... }`
+  = help: a function literal is the argument of a parameter typed `Fn(...)`, as `map(xs, fn(i) i / n)`. A function to call by name is defined at the top level, `fn name(i: Int) -> Float { ... }`
 
 ## too_many_parameters
 error[Z0205]: `fn(i, j)` has 2 parameters, but `Fn(Int) -> ?` takes 1
@@ -45,7 +45,7 @@ error[Z0205]: the body of `fn(i)` gives an Int, but `Fn(Int) -> Bool` needs a Bo
 1 | filter([1, 2], fn(i) i + 1)
   |                      ^^^^^ an Int
   |
-  = help: a function passed as a value matches the parameter types and the return type exactly; write a body of that type
+  = help: a function passed as a value matches the parameter types and the return type exactly. Write a body of that type
 
 ## a_body_of_the_wrong_type_for_reduce
 error[Z0205]: the body of `fn(acc, x)` gives a Float, but `Fn(Int, Float) -> Int` needs an Int
@@ -54,7 +54,7 @@ error[Z0205]: the body of `fn(acc, x)` gives a Float, but `Fn(Int, Float) -> Int
 1 | reduce([1.5, 2.5], fn(acc, x) acc * x, 1)
   |                               ^^^^^^^ a Float
   |
-  = help: a function passed as a value matches the parameter types and the return type exactly; write a body of that type
+  = help: a function passed as a value matches the parameter types and the return type exactly. Write a body of that type
 
 ## a_parameter_declared_twice
 error[Z0405]: `i` is declared twice in `fn(i, i)`
@@ -72,7 +72,7 @@ error[Z0205]: `two` has the signature `Fn(Int, Int) -> Int`, but `Fn(Int) -> ?` 
 3 | map([1, 2], two)
   |             ^^^ `Fn(Int, Int) -> Int`
   |
-  = help: a function passed as a value matches the parameter types and the return type exactly, defaults ignored; write a function with that signature
+  = help: a function passed as a value matches the parameter types and the return type exactly, defaults ignored. Write a function with that signature
 
 ## not_a_list
 error[Z0401]: `list` of `map` must be a List, but this is an Int
@@ -81,7 +81,7 @@ error[Z0401]: `list` of `map` must be a List, but this is an Int
 1 | map(3, fn(i) i)
   |     ^ an Int
   |
-  = help: `map` goes over the items of a list; `[for ...]` and `seq` make one, and `wages["wage"]` is a column, which `add` goes over
+  = help: `map` goes over the items of a list. `[for ...]` and `seq` make one, and `wages["wage"]` is a column, which `add` goes over
 
 ## a_column_is_not_a_list
 error[Z0401]: `list` of `map` must be a List, but this is a Column
@@ -90,7 +90,7 @@ error[Z0401]: `list` of `map` must be a List, but this is a Column
 2 | map(d["x"], fn(i) i)
   |     ^^^^^^ a Column
   |
-  = help: `map` goes over the items of a list; `[for ...]` and `seq` make one, and `wages["wage"]` is a column, which `add` goes over
+  = help: `map` goes over the items of a list. `[for ...]` and `seq` make one, and `wages["wage"]` is a column, which `add` goes over
 
 ## an_unknown_argument
 error[Z0404]: `map` has no argument `by:`
@@ -120,7 +120,7 @@ error[Z0407]: `map` takes 2 arguments, but more were given
   = help: usage: `map(list, f)`
 
 ## a_failed_item
-error[Z0220]: a failed value cannot be used in a list given as an argument: it failed with Z0207 at line 1: index 5 is outside 1..2
+error[Z0220]: a failed value cannot be used in a list given as an argument. It failed with Z0207 at line 1: index 5 is outside 1..2
  --> scripts/main.zeff:2:5
   |
 2 | map([1, k], fn(i) i)
@@ -144,7 +144,7 @@ error[Z0215]: `+` does not apply to text
 1 | map([1, 2], fn(i) i + "a")
   |                   ^^^^^^^ text in arithmetic
   |
-  = help: `join` puts texts together and `format` builds text from values; a number in text converts with `to(x, Float)`
+  = help: `join` puts texts together and `format` builds text from values. A number in text converts with `to(x, Float)`
 
 ## a_literal_as_a_statement_in_a_block
 error[Z0309]: `fn` is only allowed at the top level of a file

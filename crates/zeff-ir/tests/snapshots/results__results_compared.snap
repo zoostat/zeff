@@ -8,4 +8,4 @@ error[Z0208]: `==` is not defined for a RegFit
 4 | m == m
   | ^^^^^^ compared here
   |
-  = help: comparison is for single values: numbers, text, Bool, dates and NA; compare the items of a list one by one
+  = help: comparison is for single values: numbers, text, Bool, dates and NA. Compare the items of a list one by one

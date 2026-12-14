@@ -8,7 +8,7 @@ expression: out
   store           `<tmp>/ada/.zeff`, the default, `.zeff` in the user's folder
   user folder     `<tmp>/ada`
   PATH            `<tmp>/ada/.zeff/bin` is on PATH
-  completions     none found for zsh in the usual place; `zeff completions zsh` writes the file
+  completions     none found for zsh in the usual place. `zeff completions zsh` writes the file
   default engine  Zeff 0.9.1, the newest installed: the default
   fetching        forbidden by `--offline`, on the command line
   mirror          none: the default
@@ -16,7 +16,7 @@ expression: out
   colour          on a terminal: the default
   release host    not asked: fetching is forbidden
   disk            100.0 GB free where the store is
-  selftest        Zeff 0.9.1: never run here; `zeff selftest` proves the engine on this machine
+  selftest        Zeff 0.9.1: never run here. `zeff selftest` proves the engine on this machine
   signing key     none is built into this launcher, a source build: it can prove no archive and installs no engine
 
 no problem found
@@ -27,7 +27,7 @@ no problem found
   store           `<tmp>/ada/.zeff`, the default, `.zeff` in the user's folder
   user folder     `<tmp>/ada`
   PATH            `<tmp>/ada/.zeff/bin` is on PATH
-  completions     none found for fish in the usual place; `zeff completions fish` writes the file
+  completions     none found for fish in the usual place. `zeff completions fish` writes the file
   default engine  Zeff 0.9.1, the newest installed: the default
   fetching        forbidden by `ZEFF_FROZEN`, from the environment
   mirror          `http://10.0.0.7:8080/`, from `ZEFF_MIRROR`
@@ -35,7 +35,7 @@ no problem found
   colour          never, from `NO_COLOR`
   release host    not asked: fetching is forbidden
   disk            100.0 GB free where the store is
-  selftest        Zeff 0.9.1: never run here; `zeff selftest` proves the engine on this machine
+  selftest        Zeff 0.9.1: never run here. `zeff selftest` proves the engine on this machine
   signing key     none is built into this launcher, a source build: it can prove no archive and installs no engine
 
 no problem found
@@ -52,9 +52,9 @@ no problem found
   mirror          none: the default
   proxy           none: the default
   colour          on a terminal: the default
-  release host    not asked: nothing is published at `https://zeff-lang.dev/` before Zeff 1.0; an engine comes from a mirror (`ZEFF_MIRROR`) or from an archive (`zeff engine install --from <file>`)
+  release host    not asked: nothing is published at `https://zeff-lang.dev/` before Zeff 1.0. An engine comes from a mirror (`ZEFF_MIRROR`) or from an archive (`zeff engine install --from <file>`)
   disk            100.0 GB free where the store is
-  selftest        Zeff 0.9.1: never run here; `zeff selftest` proves the engine on this machine
+  selftest        Zeff 0.9.1: never run here. `zeff selftest` proves the engine on this machine
   signing key     none is built into this launcher, a source build: it can prove no archive and installs no engine
 
 no problem found

@@ -129,8 +129,8 @@ plot: d, wage against educ
   layer   mark     data   marks   settings
       1   points   d        531   y wage / educ, size 4.5, alpha 1
 ---
-warning[W0102]: `educ` is both a variable of d and a binding; the variable was used (line 4)
-  = help: rename the binding, or write `d["educ"]` and the binding apart; inside a frame method a bare name is the frame's variable first
+warning[W0102]: `educ` is both a variable of d and a binding. The variable was used (line 4)
+  = help: rename the binding, or write `d["educ"]` and the binding apart. Inside a frame method a bare name is the frame's variable first
 note: 6 rows with NA in wage / educ dropped (line 4)
 
 == its_frame_written_last

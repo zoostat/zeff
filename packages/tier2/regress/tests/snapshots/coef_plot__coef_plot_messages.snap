@@ -18,7 +18,7 @@ error[Z0401]: `coef_plot` cannot be called on a Frame
 2 | d.coef_plot()
   | ^ this is a Frame
   |
-  = help: `coef_plot` takes a Result or List<Result> first; `x.coef_plot(...)` is `coef_plot(x, ...)`
+  = help: `coef_plot` takes a Result or List<Result> first. `x.coef_plot(...)` is `coef_plot(x, ...)`
 
 == of_the_intercept_alone
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 4) (line 2)

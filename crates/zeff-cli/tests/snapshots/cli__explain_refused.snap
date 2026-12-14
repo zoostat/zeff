@@ -8,7 +8,7 @@ error: no code `Z9999`
 
 $ zeff explain mean
 error: `mean` is not a code: a code is Z or W and four digits, such as Z0402
-  = help: `zeff explain` lists the codes; `zeff help mean` prints the page of a function
+  = help: `zeff explain` lists the codes. `zeff help mean` prints the page of a function
 
 $ zeff explain Z0101 Z0102
 error: `zeff explain` takes one code, such as `zeff explain Z0402`, or none to list them

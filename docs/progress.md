@@ -144,3 +144,15 @@ Step 9 was split into five (9a to 9e), since the messages it rewords are about 8
 **For the owner.** Nothing to decide. Zemp Lite's Help reads the old head lines and follows when it takes Zeff 0.11.0.
 
 **Next.** Step 9b, `[function]` (model 2 · high): the messages of the language.
+
+## 14 December 2026, step 9b: the messages of the language
+
+The messages of the parser, checker, interpreter, command line, launcher and language server are reworded under #386. A semicolon between two clauses became two sentences (`= help: give each function its own name. A file's functions share one namespace`); facts said one after another take commas. The form is recorded in the register as points I to L. The tests and help pages that quote these messages follow. The conformance record changed only in printed messages, never in a result. The style check now counts 526 messages, all written in the packages.
+
+GitHub's check of step 9a had failed in the web host's own tests, which the local routine does not run. They are mended (a9779c4f) and now run by hand when messages change.
+
+**Green.** The routine; the web host's tests by hand.
+
+**For the owner.** Nothing to decide. The forms I to L are his to overturn.
+
+**Next.** Step 9c, `[function]` (model 2 · high): the messages of `core`, `data`, `text` and `time`.

@@ -66,7 +66,7 @@ of a 0/1 outcome has:
 
 > dataset(wages).reg(union ~ educ).calibration()
 error[Z0401]: `calibration` cannot be called on a RegFit
-  = help: `calibration` takes a GlmFit first; `x.calibration(...)` is `calibration(x, ...)`
+  = help: `calibration` takes a GlmFit first. `x.calibration(...)` is `calibration(x, ...)`
 
 Fit the model of the 0/1 outcome with `glm`: `dataset(wages).glm(union ~ educ, family: binomial).calibration()`.
 

@@ -336,7 +336,7 @@ fn a_module_is_checked_and_the_script_sees_it_as_it_is_typed() {
     assert_eq!(
         found[0].help,
         [
-            "a bare name is a binding made with `let`; text is written in quotes, and a variable is named inside a frame's method, as in `wages.mean(wage)`"
+            "a bare name is a binding made with `let`. Text is written in quotes, and a variable is named inside a frame's method, as in `wages.mean(wage)`"
         ]
     );
     assert_eq!(

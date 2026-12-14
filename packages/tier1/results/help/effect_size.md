@@ -33,7 +33,7 @@ Calling it on a fitted model, for the size of a coefficient:
 
 > dataset(wages).reg(wage ~ educ).effect_size()
 error[Z0401]: `effect_size` cannot be called on a RegFit
-  = help: `effect_size` takes a TestResult first; `x.effect_size(...)` is `effect_size(x, ...)`
+  = help: `effect_size` takes a TestResult first. `x.effect_size(...)` is `effect_size(x, ...)`
 
 The coefficients of a fit are its effects, in the units of the outcome: `m.coef(educ)`; standardized, `m.summary(standardized: true)`.
 

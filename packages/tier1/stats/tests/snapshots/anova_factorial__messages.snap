@@ -189,7 +189,7 @@ error[Z0414]: `c` is not a row of this table
 2 | d.anova(y ~ a * b).p_values("c")
   |                             ^^^ unknown row
   |
-  = help: the rows are `a`, `b`, `a:b`; without a name the method gives the figure of the whole test
+  = help: the rows are `a`, `b`, `a:b`. Without a name the method gives the figure of the whole test
 
 note: `a` replaced the variable of that name (line 1)
 note: `b` replaced the variable of that name (line 1)
@@ -199,7 +199,7 @@ error[Z0414]: `a:c` is not a row of this table
 2 | d.anova(y ~ a * b).statistic("a:c")
   |                              ^^^^^ unknown row
   |
-  = help: did you mean `a:b`? the rows are `a`, `b`, `a:b`; without a name the method gives the figure of the whole test
+  = help: did you mean `a:b`? The rows are `a`, `b`, `a:b`. Without a name the method gives the figure of the whole test
 
 note: `a` replaced the variable of that name (line 1)
 note: `b` replaced the variable of that name (line 1)
@@ -209,7 +209,7 @@ error[Z0414]: `a` names a term, but a test's result has no terms
 2 | d.anova(y, group: a).df("a")
   |                         ^^^ a TestResult has no terms
   |
-  = help: a test's result holds one statistic and one p-value; ask for them without naming a term
+  = help: a test's result holds one statistic and one p-value. Ask for them without naming a term
 
 note: `a` replaced the variable of that name (line 1)
 note: `b` replaced the variable of that name (line 1)
@@ -219,7 +219,7 @@ error[Z0414]: `a` names a row, but `std_errors` reads no row of a test's result
 2 | d.anova(y ~ a * b).std_errors("a")
   |                               ^^^ no row is taken here
   |
-  = help: `p_values`, `statistic`, `df` and `effect_size` read one row by its name; `estimates()` gives every row of the table as a frame
+  = help: `p_values`, `statistic`, `df` and `effect_size` read one row by its name. `estimates()` gives every row of the table as a frame
 
 error[Z0402]: `cohen` is not one of the allowed words
  --> scripts/main.zeff:2:28

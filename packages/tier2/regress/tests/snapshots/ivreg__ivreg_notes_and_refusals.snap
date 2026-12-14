@@ -39,7 +39,7 @@ error[Z0505]: `training` is on both sides of `~` in `instruments:`
 2 | staff.ivreg(productivity ~ training, instruments: training ~ training + offer)
   |                                                              ^^^^^^^^ an instrument for itself
   |
-  = help: the left of `~` holds the regressors that are instrumented and the right the variables that instrument them; `training` belongs on one side
+  = help: the left of `~` holds the regressors that are instrumented and the right the variables that instrument them. `training` belongs on one side
 
 ## fewer instruments than instrumented regressors
 let staff = dataset(staff).add(one = 1.0, twice = distance * 2, by_site = site * 10.0)
@@ -256,7 +256,7 @@ error[Z0401]: `instruments:` takes the instrumented regressors, `~`, and their i
 2 | staff.ivreg(productivity ~ training * age, instruments: training * age ~ offer + distance)
   |                                                         ^^^^^^^^^^^^^^ name each instrumented term: `a + b + a:b`
   |
-  = help: write `instruments: educ ~ nearc4`; several of either are joined with `+`: `instruments: educ + exper ~ nearc4 + nearc2 + age2`
+  = help: write `instruments: educ ~ nearc4`. Several of either are joined with `+`: `instruments: educ + exper ~ nearc4 + nearc2 + age2`
 
 ## an interaction instrumented by name
 let staff = dataset(staff).add(one = 1.0, twice = distance * 2, by_site = site * 10.0)

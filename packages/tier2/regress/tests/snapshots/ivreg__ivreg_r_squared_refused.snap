@@ -8,4 +8,4 @@ error[Z0401]: `r_squared` cannot be called on an IvFit
 3 | iv.r_squared()
   | ^^ this is an IvFit
   |
-  = help: `r_squared` takes a RegFit first; `x.r_squared(...)` is `r_squared(x, ...)`
+  = help: `r_squared` takes a RegFit first. `x.r_squared(...)` is `r_squared(x, ...)`

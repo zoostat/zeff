@@ -31,7 +31,7 @@ Giving a code that no warning has. A note's code is one of the engine's own:
 
 > note("three rows were re-tests", code: W9999)
 error[Z0401]: no warning has the code `W9999`
-  = help: copy the code from the warning itself; `zeff help W0203` explains a code
+  = help: copy the code from the warning itself. `zeff help W0203` explains a code
 
 Leave `code:` out for a note of your own, `note("three rows were re-tests")`.
 

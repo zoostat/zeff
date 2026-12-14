@@ -70,7 +70,7 @@ error[Z0401]: `step` cannot be called on a Frame
 2 | rate.step()
   | ^^^^ this is a Frame
   |
-  = help: `step` takes a Plot first; `x.step(...)` is `step(x, ...)`
+  = help: `step` takes a Plot first. `x.step(...)` is `step(x, ...)`
 
 == no_alpha_on_step
 error[Z0404]: `step` has no argument called `alpha`

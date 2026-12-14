@@ -372,7 +372,7 @@ fn a_name_that_is_both_a_variable_and_a_binding_is_the_variable_with_a_warning()
     assert_eq!(stdout, "1\n");
     assert!(
         stderr.contains(
-            "warning[W0102]: `hours` is both a variable of w and a binding; the variable was used (line 3)"
+            "warning[W0102]: `hours` is both a variable of w and a binding. The variable was used (line 3)"
         ),
         "{stderr}"
     );
@@ -464,7 +464,7 @@ fn the_boundaries_say_their_code_and_their_reason() {
             "select",
             "w.select(Wage)",
             "Z0102",
-            "no variable `Wage` in `w`; names are case-sensitive",
+            "no variable `Wage` in `w`. Names are case-sensitive",
         ),
         (
             "select",
@@ -477,7 +477,7 @@ fn the_boundaries_say_their_code_and_their_reason() {
             "drop",
             "w.drop([id, Hours])",
             "Z0102",
-            "no variable `Hours` in `w`; names are case-sensitive",
+            "no variable `Hours` in `w`. Names are case-sensitive",
         ),
         (
             "rename",

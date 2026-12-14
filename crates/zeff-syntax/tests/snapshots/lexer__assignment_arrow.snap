@@ -8,4 +8,4 @@ error[Z0315]: `<-` is not used in Zeff
 1 | x <- 1
   |   ^^ not a Zeff token
   |
-  = help: bind a name with `let name = value`; to compare with a negative number write `a < -1`
+  = help: bind a name with `let name = value`. To compare with a negative number, write `a < -1`

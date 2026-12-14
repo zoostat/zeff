@@ -54,7 +54,7 @@ error[Z0101]: no variable `hour` in `w`
   = help: did you mean `hours`? If you meant a category level, write it in quotes: `"hours"`
 
 ## case_differs (exit 1)
-error[Z0102]: no variable `Wage` in `w`; names are case-sensitive
+error[Z0102]: no variable `Wage` in `w`. Names are case-sensitive
  --> scripts/main.zeff:2:11
   |
 2 | w.summary(Wage)
@@ -69,7 +69,7 @@ error[Z0401]: `summary` needs a Bool, Int or Float, but `name` is Str
 2 | w.summary([name])
   |           ^^^^^^ a Str variable of w
   |
-  = help: choose a Bool, Int or Float variable; `w.describe()` lists the types
+  = help: choose a Bool, Int or Float variable. `w.describe()` lists the types
 
 ## unknown_statistic (exit 1)
 error[Z0402]: `median` is not one of the allowed words
@@ -105,7 +105,7 @@ error[Z0401]: `mean` must be written in a list here
 2 | w.summary(stats: mean)
   |                  ^^^^ a word where a list of words is expected
   |
-  = help: write `[mean]`; several words go in one list
+  = help: write `[mean]`. Several words go in one list
 
 ## vars_not_variables (exit 1)
 error[Z0401]: `vars` of `summary` must be a Vars, but this is a List<Int>

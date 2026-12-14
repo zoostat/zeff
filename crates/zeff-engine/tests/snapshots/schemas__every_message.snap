@@ -52,7 +52,7 @@ error[Z0101]: no variable `q` in `d`
   |               ^ not a variable of d
   |
   = help: the variables of `d` are: a, b, c
-error[Z0102]: no variable `A` in `d`; names are case-sensitive
+error[Z0102]: no variable `A` in `d`. Names are case-sensitive
  --> scripts/main.zeff:8:8
   |
 8 | d.mean(A)
@@ -139,7 +139,7 @@ error[Z0106]: `a` is both a loop variable or parameter and a variable of d
 2 | for a in [1, 2] { d.add(k = a + b) }
   |                             ^ which one is meant?
   |
-  = help: rename the loop variable, or the column with `rename`; inside a frame method a loop variable wins over a column, so a clash is never resolved silently
+  = help: rename the loop variable, or the column with `rename`. Inside a frame method a loop variable wins over a column, so a clash is never resolved silently
 ----
 > use functions::clean
 let d = import("data/small.csv")

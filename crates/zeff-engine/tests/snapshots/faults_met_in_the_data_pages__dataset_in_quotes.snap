@@ -8,4 +8,4 @@ error[Z0401]: `name` of `dataset` must be a Var, but this is a Str
 1 | dataset("wages")
   |         ^^^^^^^ a Str
   |
-  = help: name the dataset without quotes, as in `dataset(wages)`; `datasets()` lists them
+  = help: name the dataset without quotes, as in `dataset(wages)`. `datasets()` lists them

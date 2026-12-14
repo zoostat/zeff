@@ -63,7 +63,7 @@ error[Z0214]: a list holds one type: this one has a Str and an Int
 2 | c.plot(x: income, y: life).text(label: name, nudge: ["up", 3])
   |                                                            ^ an Int
   |
-  = help: put values of one type in a list; Int and Float join as Float
+  = help: put values of one type in a list. Int and Float join as Float
 
 == a_nudge_that_is_a_number
 error[Z0401]: `nudge` of `text` must be a List, but this is an Int
@@ -99,4 +99,4 @@ error[Z0401]: `text` cannot be called on a Frame
 2 | c.text(label: name)
   | ^ this is a Frame
   |
-  = help: `text` takes a Plot first; `x.text(...)` is `text(x, ...)`
+  = help: `text` takes a Plot first. `x.text(...)` is `text(x, ...)`

@@ -62,4 +62,4 @@ data: tier 1, 57 of 57 functions in this release
   kurtosis       Sample kurtosis
   winsorize      Cap values below the at quantile and above the 1 − at quantile
 
-the rest arrive with later releases; `zeff help <name>` says when
+the rest arrive with later releases. `zeff help <name>` says when

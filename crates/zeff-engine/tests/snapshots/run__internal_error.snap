@@ -8,4 +8,4 @@ error[Z9001]: internal error: this is a bug in Zeff, not in your script (a test 
 2 | let w = import("data/wages.csv")
   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the statement that failed inside the engine
   |
-  = help: the statements before it ran; please report the script and the data that led here
+  = help: the statements before it ran. Please report the script and the data that led here

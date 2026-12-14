@@ -136,7 +136,7 @@ error[Z0401]: `df` cannot be called on a RegFit
 2 | m.df()
   | ^ this is a RegFit
   |
-  = help: `df` takes a TestResult first; `x.df(...)` is `df(x, ...)`
+  = help: `df` takes a TestResult first. `x.df(...)` is `df(x, ...)`
 [exit 1]
 
 > let m = dataset(wages).reg(log(wage) ~ educ)
@@ -160,7 +160,7 @@ error[Z0213]: `.statistic` reads a record field, but this is a TestResult
 2 | t.statistic
   | ^^^^^^^^^^^ a TestResult
   |
-  = help: a test's result is read by its methods: `.statistic()`, `.df()`, `.p_values()`, `.estimates()`, `.ci()`, `.effect_size()`, `.n_obs()`, `.h0()`, `.h1()` and `.alternative()`; a method call has parentheses: `.statistic()`
+  = help: a test's result is read by its methods: `.statistic()`, `.df()`, `.p_values()`, `.estimates()`, `.ci()`, `.effect_size()`, `.n_obs()`, `.h0()`, `.h1()` and `.alternative()`. A method call has parentheses: `.statistic()`
 [exit 1]
 
 > let m = dataset(wages).reg(log(wage) ~ educ)
@@ -172,7 +172,7 @@ error[Z0213]: `.coef` reads a record field, but this is a RegFit
 2 | m.coef
   | ^^^^^^ a RegFit
   |
-  = help: a fit is read by its methods, by term: `.coef(term)`, `.std_errors(term)`, `.p_values(term)` and `.ci(term)`, or `.estimates()` for them all; a method call has parentheses: `.coef()`
+  = help: a fit is read by its methods, by term: `.coef(term)`, `.std_errors(term)`, `.p_values(term)` and `.ci(term)`, or `.estimates()` for them all. A method call has parentheses: `.coef()`
 [exit 1]
 
 > statistic(3)

@@ -10090,3 +10090,21 @@ fn f() -> Int {
 **For Zemp Lite.** Its Help reader takes a function's head line apart by the old marks (`src/help/read.ts`, the pattern `ENTRY`, and the facts split at ` · `), and its margin notes split the first printed line of a value at ` · ` (`src/margin/notes.ts`), which step 7 changed. The release of Zemp Lite that uses Zeff 0.11.0 reads the new forms; this session does not edit Zemp Lite.
 
 **Reason.** Release 0.11.0, steps 9 and 9a; open decision #386, point 1.
+
+## 14 December 2026: release 0.11.0, step 9b, the messages of the language
+
+**What changed.** The messages written in the parser, the checker, the interpreter, the command line, the console, help, the launcher, the language server, the conformance suite and the kernel's shared messages follow #386: about 265 semicolons between clauses became two sentences, by the form recorded in the register as points I to L (a full stop and a capital between the sentences, still no full stop at the end; commas between facts said one after another; a joining word where a full stop would leave a fragment; "since" for a colon that stood for "because"). A few were reworded by hand: the memory estimate of Z0704 (`the estimate is an upper bound, of 0 B the run keeps and 4.4 MB to read …`, which also drops "held"), the language server's note when a script is not formatted, the failed value of Z0220 and the incomplete page of Z0319 (a second colon each), and the list of engines of `zeff engine list` and `zeff doctor` (commas).
+
+**Phrases put after a full stop.** Where a message ends with words made elsewhere, those words now open a sentence: the launcher's list of installed engines and its note on the default engine begin with a capital at their source, and the rows of a table after "did you mean …?" do too.
+
+**How it was done, and checked.** A script rewrote the semicolons inside the string literals of these crates only (not inside code in backticks, not inside brackets, not a literal that is only a joiner); every changed line was then read, and the awkward ones mended by hand. The renewed snapshots were compared with the old: each changed stored line differs by the rules alone. The tests and pages that quote a message were carried by the same changes: the fragments of each changed message, found in the source's diff, were replaced where they are quoted. The conformance record changed in twelve cases, all in what a case prints to the error stream or in the words of the bug report, none in a result.
+
+**A slip, put right.** The rewriting script ran a second time, over the whole repository, when another script imported it; 628 files outside the step were changed. The whole difference was saved, the 628 files were written back to their committed text, and the comparison of the files changed with those meant showed only the step's own. Nothing of it remains.
+
+**Three stored outputs no test used.** `control__every_message.snap`, `control__section_5_1.snap` (crates/zeff-engine) and `check__not_yet_for.snap` (crates/zeff-ir) belong to tests since renamed; no test renews them, so they kept the old wording and the style check read them as messages. They are removed.
+
+**The web host's tests.** Step 9a's new titles broke the JavaScript tests of `crates/zeff-web`, which the local routine does not run; GitHub's job `identity (wasm)` failed at d5df4870 and was mended in a9779c4f. From this step those tests are run by hand before a push that changes messages.
+
+**What is left.** The check still counts 526 messages: those written in the packages (steps 9c to 9e), and the arrows of the causal paths in `identify` (9e decides between an exception and new words).
+
+**Reason.** Release 0.11.0, step 9b; open decision #386, point 1.

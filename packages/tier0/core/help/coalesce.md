@@ -30,7 +30,7 @@ Filling the gaps of a number with a text, such as the word "unknown". The result
 
 > coalesce(1, "a")
 error[Z0214]: `coalesce` needs values of one type, but these are an Int and a Str
-  = help: Int and Float join as Float, and NA fits any type; convert with `to` where a mixture is meant
+  = help: Int and Float join as Float, and NA fits any type. Convert with `to` where a mixture is meant
 
 Fill with a value of the same type, `coalesce(x, 0)`, or convert first, `coalesce(to(x, Str), "unknown")`.
 

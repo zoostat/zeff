@@ -209,9 +209,9 @@ impl Parser<'_> {
                 *span,
                 "pin one exact engine version",
                 Some(if is_exact_version(exact) {
-                    format!("write `zeff = \"{exact}\"`; a project never takes a range, so that it re-runs unchanged")
+                    format!("write `zeff = \"{exact}\"`. A project never takes a range, so that it re-runs unchanged")
                 } else {
-                    "write three numbers, as in `zeff = \"0.1.0\"`; a project never takes a range".to_string()
+                    "write three numbers, as in `zeff = \"0.1.0\"`. A project never takes a range".to_string()
                 }),
             );
         }
@@ -281,7 +281,7 @@ impl Parser<'_> {
                     "edition 2027 needs a newer Zeff",
                     span,
                     format!("this is Zeff {}", crate::VERSION),
-                    Some("edition 2027 is declared by Zeff 1.0.0; until then the only edition is `\"preview\"`".into()),
+                    Some("edition 2027 is declared by Zeff 1.0.0. Until then the only edition is `\"preview\"`".into()),
                 );
                 None
             }
@@ -452,7 +452,7 @@ pub fn parse_manifest(file: &str, text: &str) -> Result<Manifest, Diagnostics> {
                 "third-party packages are not available yet",
                 span_of(key),
                 "[packages] must be empty",
-                Some("third-party packages arrive with Zeff 2.0; every function of this release is built in".into()),
+                Some("third-party packages arrive with Zeff 2.0. Every function of this release is built in".into()),
             );
         }
     }

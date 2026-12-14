@@ -16,7 +16,7 @@ error[Z0203]: `assert` needs one Bool, but the condition is NA
 1 | assert(to(NA, Bool), "missing")
   | ^^^^^^ in this call
   |
-  = help: `assert` takes one Bool; test a value that may be missing with `is_missing` first, and reduce a column with `all` or `any`
+  = help: `assert` takes one Bool. Test a value that may be missing with `is_missing` first, and reduce a column with `all` or `any`
 
 ## assert_column (exit 1)
 error[Z0203]: `assert` needs one Bool, but this is a Column<Bool>
@@ -61,7 +61,7 @@ error[Z0214]: `fill_missing` needs values of one type, but these are a Float and
 1 | fill_missing(2.5, "none")
   |                   ^^^^^^ a Str
   |
-  = help: Int and Float join as Float, and NA fits any type; convert with `to` where a mixture is meant
+  = help: Int and Float join as Float, and NA fits any type. Convert with `to` where a mixture is meant
 
 ## fill_missing_column_no_join (exit 1)
 error[Z0214]: `fill_missing` needs values of one type, but these are an Int and a Str (row 1)

@@ -72,11 +72,11 @@ fn poly_in_a_formula_is_answered_with_its_powers() {
     ]);
     insta::assert_snapshot!("poly_in_a_formula", text);
     assert!(
-        text.contains("write the powers out: `exper + exper^2`;"),
+        text.contains("write the powers out: `exper + exper^2`."),
         "{text}"
     );
     assert!(
-        text.contains("write the powers out: `exper + exper^2 + exper^3`;"),
+        text.contains("write the powers out: `exper + exper^2 + exper^3`."),
         "{text}"
     );
     assert!(
@@ -143,7 +143,7 @@ fn a_function_of_a_later_release_is_named_with_its_release() {
     ]);
     insta::assert_snapshot!("later_release", text);
     assert!(
-        text.contains("`did` arrives with a release after 1.0, in the `quasi` package; `zeff help did` says what it will do"),
+        text.contains("`did` arrives with a release after 1.0, in the `quasi` package. `zeff help did` says what it will do"),
         "{text}"
     );
     assert!(!text.contains("did you mean `div`"), "{text}");

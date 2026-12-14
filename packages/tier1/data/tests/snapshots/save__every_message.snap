@@ -1,6 +1,5 @@
 ---
 source: packages/tier1/data/tests/save.rs
-assertion_line: 98
 expression: out
 ---
 frame(x = [1]).save("output/x.parquet")
@@ -85,7 +84,7 @@ error[Z0707]: cannot write `../x.csv`: it is outside the project
 
 frame(x = [1]).save("nowhere/x.csv")
 ---
-error[Z0707]: cannot write `nowhere/x.csv`: the folder `nowhere/` does not exist; `output/` is created as needed, another folder you create first
+error[Z0707]: cannot write `nowhere/x.csv`: the folder `nowhere/` does not exist. `output/` is created as needed, another folder you create first
  --> scripts/main.zeff:1:21
   |
 1 | frame(x = [1]).save("nowhere/x.csv")
@@ -104,14 +103,14 @@ warning[W0303]: `keep` has no summary line
 1 | fn keep(d: Frame) -> Nothing {
   |    ^^^^ a function without `///` text
   |
-  = help: write one line above it, `/// What the function gives.`; the line is its help, its hover text and the title of its dialog
+  = help: write one line above it, such as `/// What the function gives.`, which is its help, its hover text and the title of its dialog
 error[Z0110]: `save` is allowed only in a script, not inside the function `keep`
  --> scripts/main.zeff:2:7
   |
 2 |     d.save("output/x.csv")
   |       ^^^^ reads or writes outside the arguments
   |
-  = help: a function's result depends on its arguments alone, so it may be cached; import the data in the script and pass the frame in
+  = help: a function's result depends on its arguments alone, so it may be cached. Import the data in the script and pass the frame in
 
 frame(x = [1]).save("output/x.csv")
 ---

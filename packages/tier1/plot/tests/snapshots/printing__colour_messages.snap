@@ -124,7 +124,7 @@ error[Z0101]: no variable `sex` in `w`
 
 let w = dataset(wages)
 w.plot(x: educ, y: wage, fill: Female)
-error[Z0102]: no variable `Female` in `w`; names are case-sensitive
+error[Z0102]: no variable `Female` in `w`. Names are case-sensitive
  --> scripts/main.zeff:2:32
   |
 2 | w.plot(x: educ, y: wage, fill: Female)
@@ -181,7 +181,7 @@ let p = w.plot(x: educ, y: wage, color: exper)
 let q = w.plot(x: educ, y: wage, fill: female)
 let o = frame(educ = [1, 2], wage = [3.0, 4.0], Exper = [1, 2])
 p.points(data: o)
-error[Z0102]: no variable `exper` in `o`; names are case-sensitive
+error[Z0102]: no variable `exper` in `o`. Names are case-sensitive
  --> scripts/main.zeff:5:16
   |
 5 | p.points(data: o)

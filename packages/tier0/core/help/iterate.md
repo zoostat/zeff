@@ -47,7 +47,7 @@ Leaving out `args:` when `step` takes more than the state. The call is checked b
 
 > iterate(start: {x: 1.0}, step: newton, done: close)
 error[Z0406]: `newton` needs `a`, which `args:` does not supply
-  = help: write `args: {a: ...}`; `iterate` passes the fields of `args:` to `newton` by name after the state
+  = help: write `args: {a: ...}`. `iterate` passes the fields of `args:` to `newton` by name after the state
 
 Give the further arguments by name: `iterate(start: {x: 1.0}, step: newton, args: {a: 2.0}, done: close)`.
 
@@ -89,4 +89,4 @@ note: 6 passes until done (line 6)
 > iterate(start: {x: 1.0}, step: newton, args: {a: 2.0}, done: close, max: 2)
 x: 1.41667
 warning[W0805]: iterate stopped at max: 2 passes without done becoming true (line 7)
-  = help: the state returned is the last one; raise `max:` or loosen `done:`, and `keep: true` shows the path
+  = help: the state returned is the last one. Raise `max:` or loosen `done:`, and `keep: true` shows the path

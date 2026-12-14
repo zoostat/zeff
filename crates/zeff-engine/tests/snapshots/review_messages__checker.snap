@@ -13,7 +13,7 @@ error[Z0213]: `.wage` reads a record field, but this is a Frame
 2 | w.wage
   | ^^^^^^ a Frame
   |
-  = help: a variable is named inside a function of its frame, as in `.mean(wage)`; its values as a list are `["wage"]`
+  = help: a variable is named inside a function of its frame, as in `.mean(wage)`. Its values as a list are `["wage"]`
 
 ==== a_column_read_with_a_dot_in_an_expression
 let w = dataset(wages)
@@ -26,7 +26,7 @@ error[Z0213]: `.wage` reads a record field, but this is a Frame
 2 | let top = w.wage + 1
   |           ^^^^^^ a Frame
   |
-  = help: a variable is named inside a function of its frame, as in `.mean(wage)`; its values as a list are `["wage"]`
+  = help: a variable is named inside a function of its frame, as in `.mean(wage)`. Its values as a list are `["wage"]`
 
 ==== braces_round_a_function_body
 let xs = [1, 2, 3]
@@ -39,7 +39,7 @@ error[Z0301]: the body of a function written where it is used takes no braces
 2 | xs.map(fn(t) { t + 1 })
   |              ^ one expression, without braces
   |
-  = help: write the expression itself, as in `fn(t) t + 1`; a function of several statements is defined with a name, `fn f(t: Float) -> Float { ... }`, and passed by that name
+  = help: write the expression itself, as in `fn(t) t + 1`. A function of several statements is defined with a name, as `fn f(t: Float) -> Float { ... }`, and passed by that name
 
 ==== a_record_in_braces_as_a_function_body
 let xs = [1, 2, 3]
@@ -72,7 +72,7 @@ error[Z0315]: an edge of a graph is not written backwards with `<-`
 1 | let g = dag { a -> m <- b }
   |                      ^^ not a Zeff token
   |
-  = help: write each edge from its cause, as in `b -> m`: `a -> m <- b` is the two edges `a -> m` and `b -> m`, or `[a, b] -> m`; `a <-> b` is an unobserved common cause
+  = help: write each edge from its cause, as in `b -> m`. So `a -> m <- b` is the two edges `a -> m` and `b -> m`, or `[a, b] -> m`, and `a <-> b` is an unobserved common cause
 
 ==== a_backward_arrow_outside_a_dag
 let a = 1
@@ -85,7 +85,7 @@ error[Z0315]: `<-` is not used in Zeff
 2 | a <- 2
   |   ^^ not a Zeff token
   |
-  = help: bind a name with `let name = value`; to compare with a negative number write `a < -1`
+  = help: bind a name with `let name = value`. To compare with a negative number, write `a < -1`
 
 ==== a_method_without_parentheses
 let w = dataset(wages)
@@ -104,10 +104,10 @@ error[Z0213]: `.summary` reads a record field, but this is a Frame
 error("no treated units", code: Z0401)
 ---- exit 1
 ---- said
-error[Z0404]: `code:` of `error` is for the engine's own functions; a script's error is Z0001
+error[Z0404]: `code:` of `error` is for the engine's own functions. A script's error is Z0001
  --> scripts/main.zeff:1:33
   |
 1 | error("no treated units", code: Z0401)
   |                                 ^^^^^ not taken in a script
   |
-  = help: write `error(message)`; only a warning takes a code in a script, one of the engine's warning codes, as in `warn(message, code: W0205)`
+  = help: write `error(message)`. Only a warning takes a code in a script, one of the engine's warning codes, as in `warn(message, code: W0205)`

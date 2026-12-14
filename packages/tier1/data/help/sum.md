@@ -36,7 +36,7 @@ Asking it of a variable that is not a number. A category or a text has no such s
 
 > dataset(firms).sum(industry)
 error[Z0401]: `sum` needs a Bool, Int or Float, but `industry` is Category
-  = help: choose a Bool, Int or Float variable; `firms.describe()` lists the types
+  = help: choose a Bool, Int or Float variable. `firms.describe()` lists the types
 
 Name a variable of numbers, `dataset(firms).sum(size)`; for the counts of a category's levels, use `tabulate`.
 

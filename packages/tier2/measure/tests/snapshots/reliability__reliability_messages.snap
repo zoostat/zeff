@@ -16,7 +16,7 @@ error[Z0219]: `[]` alone has no type
 1 | dataset(engagement).reliability([])
   |                                 ^^ an empty list of what?
   |
-  = help: where a parameter takes the list, its type is known; elsewhere give one value
+  = help: where a parameter takes the list, its type is known. Elsewhere give one value
 
 error[Z0401]: `eng1` is written twice among the items of `reliability`
  --> scripts/main.zeff:1:33

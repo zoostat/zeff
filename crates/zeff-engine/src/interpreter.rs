@@ -421,7 +421,7 @@ impl<'a> Interpreter<'a> {
                 let bytes = size.saturating_mul(IMPORT_FACTOR);
                 step = step.saturating_add(bytes);
                 parts.push(format!(
-                    "{} to read `{path}`, a file of {} held as text while its columns are built",
+                    "{} to read `{path}`, a file of {} kept as text while its columns are built",
                     size_text(bytes),
                     size_text(size)
                 ));
@@ -438,7 +438,7 @@ impl<'a> Interpreter<'a> {
                     .saturating_mul(LIST_GROWTH);
                 step = step.saturating_add(bytes);
                 parts.push(format!(
-                    "{} for the list its loop builds: {items} values, and up to twice as much again while the list grows",
+                    "{} for the list of {items} values its loop builds, and up to twice as much again while the list grows",
                     size_text(bytes)
                 ));
                 ways.push("loop over a shorter range");
@@ -446,7 +446,7 @@ impl<'a> Interpreter<'a> {
             Some((_, false)) => {
                 step = step.saturating_add(BYTES_OF_AN_ITEM);
                 parts.push(format!(
-                    "{} for the one item its loop holds at a time",
+                    "{} for the one item its loop keeps at a time",
                     size_text(BYTES_OF_AN_ITEM)
                 ));
             }
@@ -496,11 +496,11 @@ impl<'a> Interpreter<'a> {
         .in_file(self.script)
         .primary(span, "not run")
         .help(format!(
-            "the estimate, an upper bound: {} the run holds{}",
+            "the estimate is an upper bound, of {} the run keeps{}",
             size_text(held),
             parts
                 .iter()
-                .map(|part| format!("; {part}"))
+                .map(|part| format!(" and {part}"))
                 .collect::<String>()
         ));
         ways.push("raise the budget with `--memory` or `memory` in zeff.toml");
@@ -531,7 +531,7 @@ impl<'a> Interpreter<'a> {
                 )
                 .in_file(self.script)
                 .primary(span, "stopped here")
-                .help("the passes before it ran, and what they printed is above; nothing after this point ran"),
+                .help("the passes before it ran, and what they printed is above. Nothing after this point ran"),
             ));
         }
         // A loop of millions of passes is looked at for a cancellation before each, but tells
@@ -687,7 +687,7 @@ impl<'a> Interpreter<'a> {
                         Diagnostic::error("Z0705", "the run was cancelled before this statement")
                             .in_file(self.script)
                             .primary(span, "not run")
-                            .help("the statements before it ran, and what they printed is above; this one and those after it did not run"),
+                            .help("the statements before it ran, and what they printed is above. This one and those after it did not run"),
                     ));
                 }
                 if self.panic_at_line == Some(line) {
@@ -748,7 +748,7 @@ impl<'a> Interpreter<'a> {
                     )
                     .in_file(self.script)
                     .primary(span, "the statement that failed inside the engine")
-                    .help("the statements before it ran; please report the script and the data that led here"),
+                    .help("the statements before it ran. Please report the script and the data that led here"),
                 )),
             };
             // The messages the statement's reads left behind (a data root's file that
@@ -1107,7 +1107,7 @@ impl<'a> Interpreter<'a> {
                         )
                         .in_file(self.script)
                         .primary(iter.span, "a range of variables")
-                        .help("a range is expanded against the frame it meets; name the variables one by one, `vars(x1, x2, x3)`"),
+                        .help("a range is expanded against the frame it meets. Name the variables one by one, `vars(x1, x2, x3)`"),
                     ));
                 }
                 Ok(names.into_iter().map(Value::Var).collect())
@@ -1374,7 +1374,7 @@ impl<'a> Interpreter<'a> {
             Value::Na => (
                 format!("{of} needs one Bool, but the condition is NA"),
                 "NA decides nothing".to_string(),
-                "an `NA` condition is neither true nor false; test it first with `is_missing`, or give the comparison a value with `coalesce`",
+                "an `NA` condition is neither true nor false. Test it first with `is_missing`, or give the comparison a value with `coalesce`",
             ),
             Value::Column(column) if of == "`if`" => (
                 format!(
@@ -1382,7 +1382,7 @@ impl<'a> Interpreter<'a> {
                     with_article(column.ty().name())
                 ),
                 "a column, not one value".to_string(),
-                "`if` decides what the script does and takes one Bool; a value chosen row by row is a `case`: `case { condition => a, _ => b }` (section 5.1)",
+                "`if` decides what the script does and takes one Bool. A value chosen row by row is a `case`: `case { condition => a, _ => b }` (section 5.1)",
             ),
             other => (
                 format!("{of} needs one Bool, but `{text}` is {}", other.type_word()),
@@ -1915,7 +1915,7 @@ impl<'a> Interpreter<'a> {
                 Diagnostic::error("Z0401", format!("`max:` of `iterate` cannot be {max}"))
                     .in_file(self.script)
                     .primary(span_of(4), "fewer than one pass")
-                    .help("`max:` is the most passes to make, at least 1; 1,000 unless given"),
+                    .help("`max:` is the most passes to make, at least 1, and 1,000 unless given"),
             ));
         }
         let keep = matches!(take(5), Some(Value::Bool(true)));
@@ -1973,7 +1973,7 @@ impl<'a> Interpreter<'a> {
                         Diagnostic::error("Z0401", format!("`step` of `iterate` returned a record with a field `{n}` the state lacks"))
                             .in_file(self.script)
                             .primary(step_span, format!("pass {pass} added `{n}`"))
-                            .help(format!("every pass keeps the fields of `start:` ({}); add `{n}` to `start:` or leave it out of the record `step` returns", names.join(", "))),
+                            .help(format!("every pass keeps the fields of `start:` ({}). Add `{n}` to `start:` or leave it out of the record `step` returns", names.join(", "))),
                     ));
                 }
             }
@@ -1983,7 +1983,7 @@ impl<'a> Interpreter<'a> {
                         Diagnostic::error("Z0401", format!("`step` of `iterate` returned a record without the field `{n}` of the state"))
                             .in_file(self.script)
                             .primary(step_span, format!("pass {pass} dropped `{n}`"))
-                            .help(format!("every pass keeps the fields of `start:` ({}); return `{n}` as well, unchanged if need be", names.join(", "))),
+                            .help(format!("every pass keeps the fields of `start:` ({}). Return `{n}` as well, unchanged if need be", names.join(", "))),
                     ));
                 }
             }
@@ -2003,7 +2003,7 @@ impl<'a> Interpreter<'a> {
                         Diagnostic::error("Z0203", "`done` of `iterate` gave NA where true or false was needed")
                             .in_file(self.script)
                             .primary(done_span, format!("NA at pass {pass}"))
-                            .help("a comparison with NA is NA; test the fields with `is_missing` first, or stop on a quantity that is never missing"),
+                            .help("a comparison with NA is NA. Test the fields with `is_missing` first, or stop on a quantity that is never missing"),
                     ));
                 }
                 other => {
@@ -2040,7 +2040,7 @@ impl<'a> Interpreter<'a> {
                     "W0805",
                     format!("iterate stopped at max: {} without done becoming true", passes_text(max)),
                 )
-                .help("the state returned is the last one; raise `max:` or loosen `done:`, and `keep: true` shows the path"),
+                .help("the state returned is the last one. Raise `max:` or loosen `done:`, and `keep: true` shows the path"),
             );
         }
         Ok(if keep {
@@ -2092,7 +2092,7 @@ impl<'a> Interpreter<'a> {
                     .in_file(self.script)
                     .primary(span, "a column")
                     .help(format!(
-                        "declare `{}: Column<{}>`, or write the expression inside `add`; a project function is not applied row by row",
+                        "declare `{}: Column<{}>`, or write the expression inside `add`. A project function is not applied row by row",
                         param.name, param.ty
                     )),
                 ));
@@ -2388,7 +2388,7 @@ impl<'a> Interpreter<'a> {
                             )
                             .in_file(self.script)
                             .primary(call.callee_span, "values of two types")
-                            .help("Int and Float join as Float, and NA fits any type; convert with `to` where a mixture is meant"),
+                            .help("Int and Float join as Float, and NA fits any type. Convert with `to` where a mixture is meant"),
                         );
                     }
                 },
@@ -2481,7 +2481,7 @@ impl<'a> Interpreter<'a> {
             Diagnostic::error(
                 "Z0220",
                 format!(
-                    "a failed value cannot be used {how}: it failed with {} at {}: {}",
+                    "a failed value cannot be used {how}. It failed with {} at {}: {}",
                     failure.code,
                     failure.place(),
                     failure.message
@@ -2531,7 +2531,7 @@ impl<'a> Interpreter<'a> {
                         )
                         .in_file(self.script)
                         .primary(expr.span, "which one is meant?")
-                        .help("rename the loop variable, or the column with `rename`; inside a frame method a loop variable wins over a column, so a clash is never resolved silently"),
+                        .help("rename the loop variable, or the column with `rename`. Inside a frame method a loop variable wins over a column, so a clash is never resolved silently"),
                     ));
                 }
                 match self.env.get(id) {
@@ -2637,9 +2637,9 @@ impl<'a> Interpreter<'a> {
                         messages.push(
                             Diagnostic::warning(
                                 "W0102",
-                                format!("`{name}` is both a variable of {frame_name} and a binding; the variable was used"),
+                                format!("`{name}` is both a variable of {frame_name} and a binding. The variable was used"),
                             )
-                            .help("rename the binding, or the variable with `rename`; where an option takes a variable or a value, a bare name is the frame's variable first"),
+                            .help("rename the binding, or the variable with `rename`. Where an option takes a variable or a value, a bare name is the frame's variable first"),
                         );
                         Value::Var(name.clone())
                     }
@@ -2870,7 +2870,7 @@ impl<'a> Interpreter<'a> {
                                 Diagnostic::error("Z0204", format!("no key `{}` in the mapping", shown(&key)))
                                     .in_file(self.script)
                                     .primary(index.span, "not a key")
-                                    .help("`is_in(k, keys(m))` tests for a key first; the keys are those written in the mapping"),
+                                    .help("`is_in(k, keys(m))` tests for a key first. The keys are those written in the mapping"),
                             ));
                             }
                         }
@@ -2893,7 +2893,7 @@ impl<'a> Interpreter<'a> {
                             )
                             .in_file(self.script)
                             .primary(expr.span, format!("{a} {found}"))
-                            .help("`xs[2]` takes the second item of a list; `m[k]` looks a key up in a mapping; a result's numbers are read by its methods, such as `.estimates()`"),
+                            .help("`xs[2]` takes the second item of a list. `m[k]` looks a key up in a mapping. A result's numbers are read by its methods, such as `.estimates()`"),
                         ));
                     }
                 }
@@ -2948,7 +2948,7 @@ impl<'a> Interpreter<'a> {
                                         expr.span,
                                         format!("its fields are {}", names.join(", ")),
                                     )
-                                    .help("`keys(r)` lists the fields a record has; a field that depends on the fit, such as `within` of `r_squared()`, is there only when the fit has what it measures"),
+                                    .help("`keys(r)` lists the fields a record has. A field that depends on the fit, such as `within` of `r_squared()`, is there only when the fit has what it measures"),
                                 ));
                             }
                         }
@@ -2966,10 +2966,10 @@ impl<'a> Interpreter<'a> {
                         // them, as the checker's does.
                         let help = match &other {
                             Value::TestResult(_) => format!(
-                                "a test's result is read by its methods: `.statistic()`, `.df()`, `.p_values()`, `.estimates()`, `.ci()`, `.effect_size()`, `.n_obs()`, `.h0()`, `.h1()` and `.alternative()`; a method call has parentheses: `.{name}()`"
+                                "a test's result is read by its methods: `.statistic()`, `.df()`, `.p_values()`, `.estimates()`, `.ci()`, `.effect_size()`, `.n_obs()`, `.h0()`, `.h1()` and `.alternative()`. A method call has parentheses: `.{name}()`"
                             ),
                             Value::Fit(_) => format!(
-                                "a fit is read by its methods, by term: `.coef(term)`, `.std_errors(term)`, `.p_values(term)` and `.ci(term)`, or `.estimates()` for them all; a method call has parentheses: `.{name}()`"
+                                "a fit is read by its methods, by term: `.coef(term)`, `.std_errors(term)`, `.p_values(term)` and `.ci(term)`, or `.estimates()` for them all. A method call has parentheses: `.{name}()`"
                             ),
                             // A variable of the frame, read with a dot: how a variable
                             // is read, as the checker says it (open decision #338).
@@ -3195,7 +3195,7 @@ impl<'a> Interpreter<'a> {
                     )
                     .in_file(self.script)
                     .primary(expr.span, "which one is meant?")
-                    .help("rename the loop variable, or the column with `rename`; inside a frame method a loop variable wins over a column, so a clash is never resolved silently"),
+                    .help("rename the loop variable, or the column with `rename`. Inside a frame method a loop variable wins over a column, so a clash is never resolved silently"),
                 ));
             }
             return Ok(Named::Binding(id, frame));
@@ -3214,9 +3214,9 @@ impl<'a> Interpreter<'a> {
                 messages.push(
                     Diagnostic::warning(
                         "W0102",
-                        format!("`{bound}` is both a variable of {frame_name} and a binding; the variable was used"),
+                        format!("`{bound}` is both a variable of {frame_name} and a binding. The variable was used"),
                     )
-                    .help(format!("rename the binding, or write `{frame_name}[\"{bound}\"]` and the binding apart; inside a frame method a bare name is the frame's variable first")),
+                    .help(format!("rename the binding, or write `{frame_name}[\"{bound}\"]` and the binding apart. Inside a frame method a bare name is the frame's variable first")),
                 );
             }
             return Ok(Named::Column(column));
@@ -3363,7 +3363,7 @@ impl<'a> Interpreter<'a> {
             )
             .in_file(self.script)
             .primary(call.callee_span, "a call a mapping cannot make")
-            .help("a mapping computes a function written in Zeff when its body is one expression of its arguments; compute the value with `add` first and map the new variable"),
+            .help("a mapping computes a function written in Zeff when its body is one expression of its arguments. Compute the value with `add` first and map the new variable"),
         )
     }
 
@@ -3524,7 +3524,7 @@ impl<'a> Interpreter<'a> {
                     )
                     .in_file(self.script)
                     .primary(expr.span, "not a variable of the frame or a constant")
-                    .help("a mapping is computed from the frame's variables and from numbers, logical values and text; put anything else into the frame with `add` first and map the new variable"),
+                    .help("a mapping is computed from the frame's variables and from numbers, logical values and text. Put anything else into the frame with `add` first and map the new variable"),
                 )
             }),
             None => Err(self.internal(expr, "a binding was read before it was made")),
@@ -3721,7 +3721,7 @@ impl<'a> Interpreter<'a> {
                 )
                 .in_file(self.script)
                 .primary(expr.span, "types that do not join")
-                .help("a variable holds one type; make every group's value the same type"),
+                .help("a variable holds one type. Make every group's value the same type"),
             )),
         }
     }
@@ -4089,7 +4089,7 @@ impl<'a> Interpreter<'a> {
                                 })
                             {
                                 messages.push(Diagnostic::plain_note(format!(
-                                    "`len({written})` is the number of rows of `{written}`{}; `n_chars({written})` gives the length of each value",
+                                    "`len({written})` is the number of rows of `{written}`{}. `n_chars({written})` gives the length of each value",
                                     if groups.is_some() {
                                         " in each group, the same on every row of the group"
                                     } else {
@@ -4452,7 +4452,7 @@ impl<'a> Interpreter<'a> {
             )
             .in_file(self.script)
             .primary(callee_span, "not a code Zeff raises")
-            .help("copy the code from the warning itself; `zeff help W0203` explains a code"),
+            .help("copy the code from the warning itself. `zeff help W0203` explains a code"),
         ))
     }
 
@@ -4901,16 +4901,19 @@ impl<'a> Interpreter<'a> {
                     (
                         format!("`{name}` names a term, but a test's result has no terms"),
                         "a TestResult has no terms",
-                        "a test's result holds one statistic and one p-value; ask for them without naming a term".to_string(),
+                        "a test's result holds one statistic and one p-value. Ask for them without naming a term".to_string(),
                     )
                 } else if by_row {
-                    let near = did_you_mean(name, rows.iter().copied())
-                        .map_or(String::new(), |near| format!("did you mean `{near}`? "));
+                    // After a question the list of rows is a sentence of its own.
+                    let (near, the) = did_you_mean(name, rows.iter().copied())
+                        .map_or((String::new(), "the"), |near| {
+                            (format!("did you mean `{near}`? "), "The")
+                        });
                     (
                         format!("`{name}` is not a row of this table"),
                         "unknown row",
                         format!(
-                            "{near}the rows are {listed}; without a name the method gives the figure of the whole test"
+                            "{near}{the} rows are {listed}. Without a name the method gives the figure of the whole test"
                         ),
                     )
                 } else {
@@ -4921,9 +4924,9 @@ impl<'a> Interpreter<'a> {
                         ),
                         "no row is taken here",
                         if estimated {
-                            "`p_values`, `std_errors`, `ci`, `statistic`, `df` and `effect_size` read one row by its name; `estimates()` gives every row of the table as a frame".to_string()
+                            "`p_values`, `std_errors`, `ci`, `statistic`, `df` and `effect_size` read one row by its name. `estimates()` gives every row of the table as a frame".to_string()
                         } else {
-                            "`p_values`, `statistic`, `df` and `effect_size` read one row by its name; `estimates()` gives every row of the table as a frame".to_string()
+                            "`p_values`, `statistic`, `df` and `effect_size` read one row by its name. `estimates()` gives every row of the table as a frame".to_string()
                         },
                     )
                 };
@@ -4993,7 +4996,7 @@ impl<'a> Interpreter<'a> {
                         if len == 1 { "row" } else { "rows" }
                     ),
                 )
-                .help("positions count from 1 to the number of rows; `last(x)` is the value of the last row"),
+                .help("positions count from 1 to the number of rows. `last(x)` is the value of the last row"),
         )
     }
 
@@ -5272,7 +5275,7 @@ fn once_for_the_statement(messages: &mut Vec<Diagnostic>) {
         }
         if times > 1 {
             messages[at].message.push_str(&format!(
-                "; the same for {} fits",
+                ", the same for {} fits",
                 zeff_diagnostics::count(times)
             ));
         }
@@ -5385,7 +5388,7 @@ fn once_for_the_passes(messages: &mut Vec<Diagnostic>, from: usize, made: usize,
         }
         // A note an inner loop already said once for each of its passes is, in an outer loop,
         // the same for each pass of both: the counts multiply.
-        let inner = "; the same for each of ";
+        let inner = ", the same for each of ";
         if times > 1
             && times == made
             && let Some(cut) = messages[at].message.rfind(inner)
@@ -5400,15 +5403,15 @@ fn once_for_the_passes(messages: &mut Vec<Diagnostic>, from: usize, made: usize,
             ));
         } else if times > 1 {
             let said = if made == 0 {
-                format!("; the same {} times", zeff_diagnostics::count(times as u64))
+                format!(", the same {} times", zeff_diagnostics::count(times as u64))
             } else if times == made {
                 format!(
-                    "; the same for each of {} {what}",
+                    ", the same for each of {} {what}",
                     zeff_diagnostics::count(made as u64)
                 )
             } else {
                 format!(
-                    "; the same for {} of {} {what}",
+                    ", the same for {} of {} {what}",
                     zeff_diagnostics::count(times as u64),
                     zeff_diagnostics::count(made as u64)
                 )
@@ -5606,7 +5609,7 @@ fn named_after(mut d: Diagnostic, name: &str, written: &[&str]) -> Diagnostic {
         let what = rest.rsplit_once(" is ").map_or(rest, |(_, what)| what);
         d.message = format!("`{name}` needs one Bool, but the condition is {what}");
         d.help = vec![format!(
-            "`{name}` takes one Bool; test a value that may be missing with `is_missing` first, and reduce a column with `all` or `any`"
+            "`{name}` takes one Bool. Test a value that may be missing with `is_missing` first, and reduce a column with `all` or `any`"
         )];
     }
     d

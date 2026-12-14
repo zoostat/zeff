@@ -226,7 +226,7 @@ error[Z0707]: cannot write `../wage.svg`: it is outside the project
 
 == missing_folder
 note: 6 rows with NA in wage dropped (line 2)
-error[Z0707]: cannot write `figures/wage.svg`: the folder `figures/` does not exist; `output/` is created as needed, another folder you create first
+error[Z0707]: cannot write `figures/wage.svg`: the folder `figures/` does not exist. `output/` is created as needed, another folder you create first
  --> scripts/main.zeff:3:10
   |
 3 | p.export("figures/wage.svg")
@@ -241,7 +241,7 @@ error[Z0401]: `size:` belongs to the export of a plot, and this is a Table
 3 | w.describe().export("w.docx", size: slide)
   |                                     ^^^^^ not used for a table or a result
   |
-  = help: leave `size:` out; a table takes the width of the page of the document it is put in
+  = help: leave `size:` out. A table takes the width of the page of the document it is put in
 
 == notes_for_a_table
 error[Z0401]: `notes:` belongs to the export of a plot, and this is a Table
@@ -250,7 +250,7 @@ error[Z0401]: `notes:` belongs to the export of a plot, and this is a Table
 3 | w.describe().export("w.docx", notes: true)
   |                                      ^^^^ not used for a table or a result
   |
-  = help: leave `notes:` out; the notes of a table are the lines under it, and they are always written
+  = help: leave `notes:` out. The notes of a table are the lines under it, and they are always written
 
 == a_figure_format_for_a_table
 note: 6 rows with NA in wage dropped (line 2)
@@ -279,4 +279,4 @@ error[Z0401]: `export` cannot be called on a Frame
 3 | w.export("w.svg")
   | ^ this is a Frame
   |
-  = help: `export` takes a Table, Result, Plot or Record first; `x.export(...)` is `export(x, ...)`
+  = help: `export` takes a Table, Result, Plot or Record first. `x.export(...)` is `export(x, ...)`

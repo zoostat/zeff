@@ -27,7 +27,7 @@ Comparing with `NA` to find the missing values. A comparison with a value that i
 
 > dataset(wages).where(wage == NA)
 error[Z0226]: `== NA` is never true: a comparison with `NA` gives `NA`, not true or false
-  = help: write `is_missing(wage)`; `NA` stands for a value that is not known, so nothing is known to equal it
+  = help: write `is_missing(wage)`. `NA` stands for a value that is not known, so nothing is known to equal it
 
 Ask the question the function answers: `dataset(wages).where(is_missing(wage))` keeps the 211 rows with no wage.
 

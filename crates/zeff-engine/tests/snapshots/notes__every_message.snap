@@ -9,7 +9,7 @@ error[Z0401]: no warning has the code `W9999`
 1 | warn("x", code: W9999)
   | ^^^^ not a code Zeff raises
   |
-  = help: copy the code from the warning itself; `zeff help W0203` explains a code
+  = help: copy the code from the warning itself. `zeff help W0203` explains a code
 
 ## error_code
 error[Z0401]: `code` of `warn` must be a warning's code, but this is `Z0101`
@@ -43,14 +43,14 @@ warning[W0101]: `n` hides the function `data::n`
 1 | let n = note("x")
   |     ^ a binding with a built-in name
   |
-  = help: the function is still reachable as `data::n`; a different name avoids the confusion
+  = help: the function is still reachable as `data::n`. A different name avoids the confusion
 error[Z0206]: this gives no value, so it cannot be bound
  --> scripts/main.zeff:1:9
   |
 1 | let n = note("x")
   |         ^^^^^^^^^ its type is Nothing
   |
-  = help: `print` and the other statements that print or warn return nothing; use the value they were given
+  = help: `print` and the other statements that print or warn return nothing. Use the value they were given
 
 ## name_of_text
 error[Z0401]: `v` of `name_of` must be a Var, but this is a Str

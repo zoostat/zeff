@@ -227,7 +227,7 @@ pub fn build(
                     own_codes.push(own_decl(code, page.title));
                 }
                 _ => unknown.push(format!(
-                    "`{}` of `{}` gives `warn` or `note` the code `{code}`, which no warning of the engine has; `code:` takes a warning's code",
+                    "`{}` of `{}` gives `warn` or `note` the code `{code}`, which no warning of the engine has. `code:` takes a warning's code",
                     source.name, source.package
                 )),
             }
@@ -241,7 +241,7 @@ pub fn build(
                     own_codes.push(own_decl(code, page.title));
                 }
                 _ => unknown.push(format!(
-                    "`{}` of `{}` gives `error` the code `{code}`, which no error of the engine has; `code:` takes an error's code with an explained page",
+                    "`{}` of `{}` gives `error` the code `{code}`, which no error of the engine has. `code:` takes an error's code with an explained page",
                     source.name, source.package
                 )),
             }
@@ -447,7 +447,7 @@ fn derive_spec(
         _ => None,
     }) else {
         return Err(vec![format!(
-            "`{}` defines no function called `{}`; a built-in's file is named after the one public function it defines",
+            "`{}` defines no function called `{}`. A built-in's file is named after the one public function it defines",
             source.file, source.name
         )]);
     };

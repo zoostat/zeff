@@ -8,4 +8,4 @@ error[Z0301]: unexpected character `é`
 1 | let café = 1
   |        ^ not part of the Zeff grammar
   |
-  = help: names use ASCII letters, digits and `_`; a column named otherwise is written in backticks
+  = help: names use ASCII letters, digits and `_`. A column named otherwise is written in backticks

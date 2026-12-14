@@ -52,7 +52,7 @@ error[Z0401]: `theme` cannot be called on a Frame
 3 | d.theme(slide)
   | ^ this is a Frame
   |
-  = help: `theme` takes a Plot first; `x.theme(...)` is `theme(x, ...)`
+  = help: `theme` takes a Plot first. `x.theme(...)` is `theme(x, ...)`
 
 == a_dark_form_of_journal
 error[Z0401]: `mode: dark` of `theme` is the dark form of `screen`, and `journal` has none

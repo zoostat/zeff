@@ -10,7 +10,7 @@ error[Z0103]: no function is called `factor`
 2 | w.reg(log(wage) ~ educ + factor(industry))
   |                          ^^^^^^ not a function of Zeff
   |
-  = help: R's `factor` is `category` in Zeff; `zeff help category` shows how it is called
+  = help: R's `factor` is `category` in Zeff. `zeff help category` shows how it is called
 [exit 1]
 
 > let w = dataset(wages)
@@ -21,7 +21,7 @@ error[Z0103]: no function is called `mutate`
 2 | w.mutate(twice = wage * 2)
   |   ^^^^^^ not a function of Zeff
   |
-  = help: R's `mutate` is `add` in Zeff; `zeff help add` shows how it is called
+  = help: R's `mutate` is `add` in Zeff. `zeff help add` shows how it is called
 [exit 1]
 
 > let w = dataset(wages)
@@ -32,7 +32,7 @@ error[Z0103]: no function is called `lm`
 2 | lm(wage ~ educ, w)
   | ^^ not a function of Zeff
   |
-  = help: R's `lm` is `reg` in Zeff; `zeff help reg` shows how it is called
+  = help: R's `lm` is `reg` in Zeff. `zeff help reg` shows how it is called
 [exit 1]
 
 > let w = dataset(wages)
@@ -43,7 +43,7 @@ error[Z0103]: no function is called `regress`
 2 | w.regress(wage ~ educ)
   |   ^^^^^^^ not a function of Zeff
   |
-  = help: Stata's `regress` is `reg` in Zeff; `zeff help reg` shows how it is called
+  = help: Stata's `regress` is `reg` in Zeff. `zeff help reg` shows how it is called
 [exit 1]
 
 > let w = dataset(wages)
@@ -65,7 +65,7 @@ error[Z0103]: no function is called `t.test`
 2 | t.test(w.wage)
   | ^^^^^^ not a function of Zeff
   |
-  = help: R's `t.test` is `t_test` in Zeff; `zeff help t_test` shows how it is called
+  = help: R's `t.test` is `t_test` in Zeff. `zeff help t_test` shows how it is called
 [exit 1]
 
 > let x = c(1, 2, 3)
@@ -75,7 +75,7 @@ error[Z0103]: no function is called `c`
 1 | let x = c(1, 2, 3)
   |         ^ not a function of Zeff
   |
-  = help: a list is written in square brackets in Zeff: `[1, 2, 3]`; to add an item to a list, use `append`
+  = help: a list is written in square brackets in Zeff: `[1, 2, 3]`. To add an item to a list, use `append`
 [exit 1]
 
 > let w = dataset(wages)

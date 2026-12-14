@@ -8402,6 +8402,17 @@ Stock words were nearly absent (fewer than 30 cases); "robust" and "leverage" ap
 
 The other forms follow the rule without a choice: a column (`Column<Float>: 5 values`), a frame described by groups (`sleep: 20 rows × 3 variables, by group`), a reducer's table (`mean: wage by female`), every test, table and fit, and the lines of facts under a fit (`R² within 0.007, R² overall 0.692`; `log-likelihood -10,563.8, AIC 21,137.5, BIC 21,176.5`; `sensitivity 0.0000, specificity 1.0000, accuracy 0.6819`). With `--ascii` a heading needs no conversion any more, since a colon and a comma are plain characters. An exported LaTeX, Typst or Word table carries the same heading and the same line of facts. The head line of a help page, the lists of `zeff help` and the titles of the diagnostic pages keep their marks until the step that takes them.
 
+*Found while building (14 December 2026, step 9b of Zeff 0.11.0).* Point 1 asks for two sentences in place of clauses joined by a semicolon; a message is written in small letters with no full stop at its end, and the point does not say how its second sentence is written. Taken as recommended under the owner's standing instruction, and his to overturn:
+
+| | Where | Before | Now |
+| --- | --- | --- | --- |
+| I | A message of two clauses | `= help: give each function its own name; a file's functions share one namespace` | `= help: give each function its own name. A file's functions share one namespace`: a full stop and a capital between the sentences, and still no full stop at the end |
+| J | Facts said one after another | `note: 211 rows with NA in wage dropped; the same for each of 2 passes`; `` memory: `d` freed after line 4; 2 columns gathered from it `` | `note: 211 rows with NA in wage dropped, the same for each of 2 passes`; `` memory: `d` freed after line 4, 2 columns gathered from it ``: commas, as in a heading |
+| K | Where a full stop would leave a fragment or a doubled mark | `` `max:` is the most passes to make, at least 1; 1,000 unless given ``; `` `=` binds a name; it does not compare `` | `` `max:` is the most passes to make, at least 1, and 1,000 unless given ``; `` `=` binds a name and does not compare ``: one sentence joined by a word |
+| L | A second colon that stood for "because" | `was not formatted: it cannot be read`; `` the page of `half` … is incomplete: it lacks … `` | `was not formatted, since it cannot be read`; `… is incomplete. It lacks …` |
+
+A sentence that begins with code stays as the code is written (`` `NA` stands for a value that is not known ``); a sentence that begins after a question (`` did you mean `a:b`? The rows are … ``) takes its capital.
+
 ### 387. Zemp Lite's Help place redesigned: the page, with a column beside the script
 
 Raised on 12 December 2026 by the owner: "Revisit the Help place and revamp the place design. study other modern language IDE help pages and get best out of all. Note that I want minimalistic but aesthetically made designs." Four designs were drawn inside Zemp Lite's frame, each at its start and on the page of `glm`, after what the help of other tools does well (RStudio and Positron, VS Code and JetBrains editors, Xcode and Swift's documentation, Rust's documentation, MDN, Python and Julia, Mathematica and MATLAB, Stata's viewer, Dash and Raycast):

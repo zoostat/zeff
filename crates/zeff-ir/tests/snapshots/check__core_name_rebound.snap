@@ -8,4 +8,4 @@ error[Z0105]: `print` is a name of `core` and cannot be rebound
 1 | let print = 1
   |     ^^^^^ a built-in name
   |
-  = help: choose another name; the names of `core` are fixed
+  = help: choose another name. The names of `core` are fixed

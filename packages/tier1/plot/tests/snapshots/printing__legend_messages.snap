@@ -34,7 +34,7 @@ error[Z0401]: `legend` cannot be called on a Frame
 3 | d.legend(top)
   | ^ this is a Frame
   |
-  = help: `legend` takes a Plot first; `x.legend(...)` is `legend(x, ...)`
+  = help: `legend` takes a Plot first. `x.legend(...)` is `legend(x, ...)`
 
 == a_legend_with_no_room_for_the_panel
 note: 245 rows with NA in wage or hours dropped (line 4)

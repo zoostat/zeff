@@ -133,4 +133,4 @@ error[Z0401]: `annotate` cannot be called on a Frame
 4 | d.annotate(text: "here", x: 2, y: 1)
   | ^ this is a Frame
   |
-  = help: `annotate` takes a Plot first; `x.annotate(...)` is `annotate(x, ...)`
+  = help: `annotate` takes a Plot first. `x.annotate(...)` is `annotate(x, ...)`

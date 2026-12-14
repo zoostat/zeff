@@ -27,7 +27,7 @@ error[Z0707]: cannot write `zeff:wages.docx`: it is outside the project
   |
   = help: write under the project, as in `output/wages.docx`
 --- missing_folder
-error[Z0707]: cannot write `results/wages.docx`: the folder `results/` does not exist; `output/` is created as needed, another folder you create first
+error[Z0707]: cannot write `results/wages.docx`: the folder `results/` does not exist. `output/` is created as needed, another folder you create first
  --> scripts/main.zeff:2:25
   |
 2 | wages.describe().export("results/wages.docx")
@@ -35,7 +35,7 @@ error[Z0707]: cannot write `results/wages.docx`: the folder `results/` does not 
   |
   = help: write under the project, as in `output/wages.docx`
 --- missing_folder_under_output
-error[Z0707]: cannot write `output/tables/wages.docx`: the folder `output/tables/` does not exist; `output/` is created as needed, another folder you create first
+error[Z0707]: cannot write `output/tables/wages.docx`: the folder `output/tables/` does not exist. `output/` is created as needed, another folder you create first
  --> scripts/main.zeff:2:25
   |
 2 | wages.describe().export("output/tables/wages.docx")
@@ -73,7 +73,7 @@ error[Z0401]: `export` cannot be called on a Frame
 2 | wages.export("wages.docx")
   | ^^^^^ this is a Frame
   |
-  = help: `export` takes a Table, Result, Plot or Record first; `x.export(...)` is `export(x, ...)`
+  = help: `export` takes a Table, Result, Plot or Record first. `x.export(...)` is `export(x, ...)`
 --- path_not_text
 error[Z0401]: `path` of `export` must be a Str, but this is an Int
  --> scripts/main.zeff:2:25

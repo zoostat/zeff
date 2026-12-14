@@ -191,7 +191,7 @@ pub fn lines(asked: &Asked, machine: &Machine<'_>, around: &Around<'_>) -> Vec<L
                 }
             })
             .collect();
-        report.push(fine("engines", listed.join("; ")));
+        report.push(fine("engines", listed.join(", ")));
     }
     if let Default::Set {
         version,
@@ -222,7 +222,7 @@ pub fn lines(asked: &Asked, machine: &Machine<'_>, around: &Around<'_>) -> Vec<L
         report.push(fine(
             "store",
             format!(
-                "`{}`, {named}; not made yet, the first install makes it",
+                "`{}`, {named}. Not made yet, the first install makes it",
                 home.display()
             ),
         ));
@@ -301,7 +301,7 @@ pub fn lines(asked: &Asked, machine: &Machine<'_>, around: &Around<'_>) -> Vec<L
                 None => report.push(fine(
                     "completions",
                     format!(
-                        "none found for {shell} in the usual place; `zeff completions {shell}` writes the file"
+                        "none found for {shell} in the usual place. `zeff completions {shell}` writes the file"
                     ),
                 )),
             }
@@ -408,7 +408,7 @@ pub fn lines(asked: &Asked, machine: &Machine<'_>, around: &Around<'_>) -> Vec<L
         (Ok(source), None) if !source.mirror && before_one => report.push(fine(
             "release host",
             format!(
-                "not asked: nothing is published at `{}` before Zeff 1.0; an engine comes from a mirror (`ZEFF_MIRROR`) or from an archive (`zeff engine install --from <file>`)",
+                "not asked: nothing is published at `{}` before Zeff 1.0. An engine comes from a mirror (`ZEFF_MIRROR`) or from an archive (`zeff engine install --from <file>`)",
                 source.base
             ),
         )),
@@ -434,7 +434,7 @@ pub fn lines(asked: &Asked, machine: &Machine<'_>, around: &Around<'_>) -> Vec<L
                     report.push(problem(
                         "release host",
                         format!("`{address}`: the server {why}"),
-                        "check the network, the mirror and the proxy above; `--offline` works without it, and `zeff engine install --from <file>` installs an archive already on this machine",
+                        "check the network, the mirror and the proxy above. `--offline` works without it, and `zeff engine install --from <file>` installs an archive already on this machine",
                     ));
                 }
             }
@@ -465,12 +465,12 @@ pub fn lines(asked: &Asked, machine: &Machine<'_>, around: &Around<'_>) -> Vec<L
                     "Zeff {}: not conformant, {} of {} cases differ, on {}",
                     version.text, proved.differing, proved.cases, proved.on
                 ),
-                "this engine does not reproduce the published results on this machine; run `zeff selftest` again for the cases, and report it with `zeff version --verbose`",
+                "this engine does not reproduce the published results on this machine. Run `zeff selftest` again for the cases, and report it with `zeff version --verbose`",
             )),
             None => report.push(fine(
                 "selftest",
                 format!(
-                    "Zeff {}: never run here; `zeff selftest` proves the engine on this machine",
+                    "Zeff {}: never run here. `zeff selftest` proves the engine on this machine",
                     version.text
                 ),
             )),

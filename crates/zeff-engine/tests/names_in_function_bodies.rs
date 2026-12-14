@@ -167,7 +167,7 @@ fn an_option_that_takes_a_variable_or_a_value_takes_the_function_s_binding() {
     assert_eq!(outside.exit_code, 0, "{}", outside.output.stderr);
     assert!(
         outside.output.stderr.contains(
-            "warning[W0102]: `dose` is both a variable of d and a binding; the variable was used"
+            "warning[W0102]: `dose` is both a variable of d and a binding. The variable was used"
         ),
         "{}",
         outside.output.stderr
@@ -216,7 +216,7 @@ fn a_script_is_unchanged() {
     assert_eq!(out.output.stdout, "2\n");
     assert!(
         out.output.stderr.starts_with(
-            "warning[W0102]: `x` is both a variable of d and a binding; the variable was used"
+            "warning[W0102]: `x` is both a variable of d and a binding. The variable was used"
         ),
         "{}",
         out.output.stderr

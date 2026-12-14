@@ -418,7 +418,7 @@ fn two_engines_that_agree_say_so() {
         "{said}"
     );
     assert!(
-        said.contains("the pin is not moved; `zeff engine use 0.9.1 --write` moves it"),
+        said.contains("the pin is not moved. `zeff engine use 0.9.1 --write` moves it"),
         "{said}"
     );
     let (code, said) = world.zeff_in(
@@ -631,7 +631,7 @@ fn two_stops_with_different_errors_and_a_stop_without_a_word() {
     assert!(differs);
     assert!(
         text.starts_with(
-            "  stops on Zeff 0.9.0 and runs on Zeff 0.9.1; on Zeff 0.9.0:\n    with no message\n"
+            "  stops on Zeff 0.9.0 and runs on Zeff 0.9.1. On Zeff 0.9.0:\n    with no message\n"
         ),
         "{text}"
     );

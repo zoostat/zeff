@@ -8,4 +8,4 @@ error[Z0214]: a list holds one type: this one has a RegFit and an Int
 4 | [m, 1]
   |     ^ an Int
   |
-  = help: put values of one type in a list; Int and Float join as Float
+  = help: put values of one type in a list. Int and Float join as Float

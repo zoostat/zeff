@@ -100,7 +100,7 @@ pub fn denied(message: &Diagnostic) -> Diagnostic {
         "`--deny-warnings` makes every warning an error".to_string()
     } else {
         format!(
-            "`--deny-warnings` makes every warning an error; to keep this one deliberately, write `// zeff: allow({}) reason` above the statement",
+            "`--deny-warnings` makes every warning an error. To keep this one deliberately, write `// zeff: allow({}) reason` above the statement",
             message.code
         )
     });
@@ -117,7 +117,7 @@ pub fn unknown_codes(file: &str, allows: &[Allow]) -> Vec<Diagnostic> {
             Diagnostic::error("Z0317", format!("no warning has the code `{}`", a.code))
                 .in_file(file)
                 .primary(a.code_span, "not a code Zeff raises")
-                .help("copy the code from the warning itself; `zeff help W0203` explains a code")
+                .help("copy the code from the warning itself. `zeff help W0203` explains a code")
         })
         .collect()
 }
