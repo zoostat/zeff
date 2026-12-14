@@ -1,7 +1,7 @@
 //! `cargo run -p xtask -- routine`: the routine of a step, whole and in one command (testing
 //! handbook, section 2.1; release 0.10.0, step 2). Format, lint, every test of the workspace,
 //! the validation record against what those tests measured, the format of the sample
-//! projects' scripts, and the tier, message and grammar checks, one
+//! projects' scripts, and the tier, message, grammar and house-style checks, one
 //! after another, each timed. Every part runs even when an earlier one fails, every failing
 //! test program is named at the end, and the tests are counted, so that a routine cut short at
 //! its first failure, a check left out or a test that went missing shows in what is printed.
@@ -287,6 +287,8 @@ pub fn routine() -> ExitCode {
             "check-grammar",
             "grammar.log",
         ),
+        // A report while the texts are rewritten (#386): it fails only for an area it refuses.
+        ("the house style", "check-style", "style.log"),
     ] {
         timed(name, &mut parts, || {
             let log = logs.join(file);

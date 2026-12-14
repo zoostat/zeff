@@ -1,6 +1,7 @@
 //! Build tooling. `cargo run -p xtask -- check-tiers` enforces the tier rules of section 8.1;
 //! `cargo run -p xtask -- routine` is the whole routine of a step (testing handbook, 2.1);
-//! `cargo run -p xtask -- validation` writes the validation record from its tests (section 13).
+//! `cargo run -p xtask -- validation` writes the validation record from its tests (section 13);
+//! `cargo run -p xtask -- check-style` lists the places that break the house style (#386).
 
 mod datasets;
 mod grammar;
@@ -8,6 +9,7 @@ mod identity;
 mod messages;
 mod report;
 mod routine;
+mod style;
 mod tiers;
 mod validation;
 
@@ -20,6 +22,7 @@ fn main() -> ExitCode {
         Some("compare-identity") => compare_identity(),
         Some("check-messages") => check_messages(),
         Some("check-grammar") => grammar::check(),
+        Some("check-style") => style::check(),
         Some("grammar-words") => grammar::write_words(),
         Some("build-datasets") => datasets::build(),
         Some("export-samples") => export_samples(),
@@ -33,6 +36,7 @@ fn main() -> ExitCode {
                  cargo run -p xtask -- check-tiers\n       \
                  cargo run -p xtask -- check-messages\n       \
                  cargo run -p xtask -- check-grammar\n       \
+                 cargo run -p xtask -- check-style\n       \
                  cargo run -p xtask -- grammar-words\n       \
                  cargo run -p xtask -- build-datasets\n       \
                  cargo run -p xtask -- export-samples\n       \

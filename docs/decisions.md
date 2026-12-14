@@ -10040,3 +10040,27 @@ fn f() -> Int {
 **The specification.** The examples of section 3.8 and section 10.2 of the Language Reference, of section 5 of the Zemp Specification and of the help examples are amended and logged in `docs/spec_changes.md`, as #386 said they would be.
 
 **Reason.** Release 0.11.0, step 7; open decision #386, point 1; the testing handbook's kinds of test (snapshot, conformance); Engine and Project Specification, section 8.3 (no figure changes).
+
+## 14 December 2026: release 0.11.0, step 8, the house-style check
+
+**What it is.** `cargo run -p xtask -- check-style` (`tools/xtask/src/style.rs`) lists the places that break the house style of #386 in three areas: the messages, the prose of the help pages (of the functions in Markdown and in Zeff, of the methods, of the language and of the 154 diagnostic codes), and the front pages (the README, the comments of the specification's sample script, and the release notes from 0.11.0 on). The rules are the step's five (a long dash in a title, a semicolon between clauses, a second colon, a sentence over 40 words, the four private words "carried", "held", "shipped" and "mended") and the two marks of the plan's list, a raised dot and an arrow in running text. It is a part of the routine and a step of GitHub's checks, and at this step it reports and refuses nothing: step 9 adds the messages to its list of refused areas (`REFUSED`), step 10 the rest.
+
+**Messages are read as users see them.** A message is assembled from several pieces of code (a `format!`, a helper's words, a help line added later), so its source cannot be read whole. The check reads the lines that start with a message's kind (`error[Z0203]:`, `warning:`, `note:`, `= help:`) in the outputs the tests store (947 files) and in the examples of the help pages. Copies that differ only in their numbers and in the code they quote are one place, shown with the first file that stores it and the number of copies. A wording no test stores is not seen; `check-messages` keeps at least one stored for every code.
+
+**What is prose.** Code in backticks, examples and their output, fenced blocks, tables (the R and Stata rows), lists of names (See also, Functions, Words, What it uses, Call) and bibliographies (References) are not read. The captions of examples are. A page in Zeff is read as the registry reads it (`kernel/zeff-registry/src/source.rs`): the first `///` line is the summary, a line with a field's label is one unit, and from the first example on only captions are prose.
+
+**How a colon is counted.** Only where it is punctuation: followed by a space or ending the sentence, outside code, so never in `zeff:sleep.csv`, a time or an address. A label that opens a line in a fixed layout is not counted: a message's kind, an argument's name in a list of arguments, and a field of a page in Zeff. So `note: data/x.csv read as CSV: 20 rows` has one colon. The rule is applied per sentence: a paragraph's line breaks are where the text wraps, not where a writer chose to stop.
+
+**Sentences.** A full stop, question or exclamation mark followed by a space ends a sentence, but not after an initial (`D. R. Cox`) or an abbreviation (`e.g.`, `i.e.`, `cf.`, `vs.`, `et al.`). A word is a piece between spaces that holds a letter or a digit; a span of code is one word. A semicolon inside brackets, as in a list of citations, is not between clauses and is not counted.
+
+**The four words are found, not judged.** "held" is often in its ordinary or statistical sense (a covariate held fixed); the check cannot tell, so it lists every use, and the step that reads them keeps the ordinary ones by an exception.
+
+**The exceptions.** `tools/xtask/style-exceptions.txt`, one to a line: the path (or `messages`), the rule, a part of the sentence that marks the place, and the reason. It starts with the three products in the formula of Stata's adjustment (G/(G − 1) · (N − 1)/(N − k)) in the pages of `reg`, `ivreg` and `glm`. An exception that no place needs is listed, and refused once the check refuses.
+
+**It cannot read less quietly.** It counts the files of each kind and stops if fewer than a floor are found (800 stored outputs, 500 help pages, 2 front pages), so a moved folder cannot pass for a clean report.
+
+**Left to other checks.** The head line of a help page and the lists of `zeff help` are printed by the engine, not written in a page; the test `crates/zeff-engine/tests/headings.rs` of step 7 holds their raised dots until step 9.
+
+**First count.** 3,405 places: 806 messages (742 semicolons, 29 second colons, 19 arrows, 10 private words, 6 long sentences), 2,595 in help pages (1,745 semicolons, 488 long sentences, 177 private words, 154 long dashes in the titles of the diagnostic pages, 31 second colons), and 4 in the front pages.
+
+**Reason.** Release 0.11.0, step 8; open decision #386; the testing handbook's kinds of test (unit tests on fixtures).

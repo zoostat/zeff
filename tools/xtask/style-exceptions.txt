@@ -1,0 +1,12 @@
+# The places the house-style check (`cargo run -p xtask -- check-style`, open decision #386)
+# leaves in their form on purpose, one to a line:
+#
+#   path, or `messages` for a message | rule | a part of the sentence that marks it | reason
+#
+# The rules are named as the check names them: long dash in a title, raised dot, arrow,
+# semicolon, second colon, long sentence, private word. An exception that no place needs any
+# more is reported, and refused once the check refuses.
+
+packages/tier2/regress/help/reg.md | raised dot | G/(G − 1) · (n − 1) | a product in the formula of Stata's adjustment
+packages/tier2/regress/help/ivreg.md | raised dot | G / (G − 1) · (N − 1) | a product in the formula of Stata's adjustment
+packages/tier2/glm/help/glm.md | raised dot | G/(G − 1) · (N − 1) | a product in the formula of Stata's adjustment

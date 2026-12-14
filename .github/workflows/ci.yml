@@ -151,6 +151,11 @@ jobs:
       - name: Every diagnostic code has a snapshot of its wording (section 11)
         run: cargo run --locked -p xtask -- check-messages
 
+      - name: The house style of messages, help pages and front pages (open decision 386)
+        run: |
+          set -o pipefail
+          cargo run --locked -p xtask -- check-style | tail -5
+
   # The tree-sitter grammar of editors/tree-sitter-zeff (Engine and Project Specification,
   # section 12): the parser kept in the repository is the one the grammar gives, the grammar's
   # own corpus passes, and on every script the repository holds the grammar finds no error and

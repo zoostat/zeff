@@ -122,3 +122,15 @@ No figure changed, and that was shown three ways. The stored texts (676 files) w
 **For the owner.** Nothing must be decided. Eight forms the rule leaves open are recorded under #386 as points A to H, taken as recommended and his to overturn: among them a distribution's parameters written with `=` (`normal distribution: mean = 0, sd = 1`), a failed value (`failed: Z0001 at line 1, the fit did not converge`), and the instruments of `ivreg` on two lines.
 
 **Next.** Step 8, `[engine]` (model 2 · high): the style check `xtask check-style` (#386).
+
+## 14 December 2026, step 8: the house-style check
+
+`cargo run -p xtask -- check-style` lists every place that breaks the house style (#386) in the messages, the help pages and the front pages: a long dash in a title, a semicolon between clauses, a second colon in a sentence, a sentence over 40 words, the four private words, and a raised dot or an arrow in running text. It reads messages as users see them, from the 947 stored outputs and the help examples. It is part of the routine and of GitHub's checks, as a report: it refuses nothing until steps 9 and 10 have cleared the texts. Places kept on purpose go in `tools/xtask/style-exceptions.txt` with their reason.
+
+The first count is 3,405 places: 806 messages, 2,595 in help pages and 4 in the front pages. Most are semicolons (2,490), then long sentences (494), private words (187, most of them "held" and "shipped") and the 154 titles of the diagnostic pages.
+
+**Green.** The routine, with the new part; 14 unit tests of the check on fixtures.
+
+**For the owner.** Nothing must be decided. One reading is mine and his to overturn: a label at the start of a line (`note:`, `= help:`, an argument's name) is not counted as a colon, so `note: data/x.csv read as CSV: 20 rows` has one.
+
+**Next.** Step 9, `[function]` (model 2 · high): the titles of the diagnostic pages and every message the check lists.
