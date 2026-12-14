@@ -431,6 +431,12 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 392 | No buttons in the examples of Zemp Lite's Help | Decided: **Run**, **Reset**, **Copy to script** and **Try in the console** removed from every example Help shows; an example shows its code, selectable, with its output and plots beneath | decided 14 December 2026 (the owner: "I dont want following buttons inside examples in Help places"); Zemp Lite 0.5; revises #211, item 11, and #245's button |
 | 393 | Files and folders from a script | Decided: `files(path, pattern:, recursive:, layout: list \| tree)`, `exists(path)`, `move(from, to)`, `copy(from, to)`, `remove(path, recursive:)` and `make_folder(path)`; listing anywhere in the project but `.zeff/` and `.zemp/`; changes only where a script may write (#231), never to a file a run has read, each change in the run record | decided 14 December 2026 (the owner: "I want to do it from script using functions. also list, tree etc.", then "record"); Zeff 0.12.0 |
 | 394 | Files and folders in Zemp Lite's Project pane | Decided: a right-click menu, **Open** first, **New paper** and **New text file** beside **New script** and **New folder**, dragging to move and to add, keys (Return, F2, Delete, ⌘D, ⌘C and ⌘V), several selected at once, **Undo** after a delete and **Recently deleted** for 30 days, and **Change these lines too** after a rename or move | decided 14 December 2026 (the owner: "Rename delete open move create etc files and folders inside project", then "record"); Zemp Lite 0.5; extends #208 |
+| 395 | Several scripts run in a set order | Decided: the order listed once in `zeff.toml`; `zeff run` with no script named runs them in turn, each a complete program; the run record keeps the order and `verify` follows it | decided 14 December 2026 (the owner, asked for other gaps after #393: "Yes, record all six"); Zeff 0.12.0 |
+| 396 | Plain text files read and written | Decided: `import(path, format: text)` gives the file's text; a `Str` or a list of `Str` is written by `export` as UTF-8 lines, where a script may write | decided 14 December 2026 (the owner, asked for other gaps after #393: "Yes, record all six"); Zeff 0.12.0 |
+| 397 | The differences between two frames | Decided: `a.differences(b)`, a frame of the variables and rows that differ with both values, and the variables and rows found in one only | decided 14 December 2026 (the owner, asked for other gaps after #393: "Yes, record all six"); Zeff 0.12.0 |
+| 398 | A file downloaded into the project | Decided: with `fetch` at 1.1; the address and the file's hash recorded, saved only into a folder declared writable | decided 14 December 2026 (the owner, asked for other gaps after #393: "Yes, record all six"); Zeff 1.1 |
+| 399 | Find and replace across a Zemp Lite project | Decided: **Find in project** (⇧⌘F), results grouped by file, a click jumps to the line, **Replace all** undone in one step | decided 14 December 2026 (the owner, asked for other gaps after #393: "Yes, record all six"); Zemp Lite 0.6 |
+| 400 | Earlier versions of a file in Zemp Lite | Decided: each file's earlier versions kept for 30 days, with **Compare** and **Restore**, beside **Recently deleted** (#394) | decided 14 December 2026 (the owner, asked for other gaps after #393: "Yes, record all six"); Zemp Lite 0.5 |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -8554,3 +8560,63 @@ Raised on 14 December 2026 by the owner: "Rename delete open move create etc fil
 9. What the engine and Zemp open by name keeps its protection: `zeff.toml` and their own folders are not renamed, moved or deleted.
 
 *Release.* Zemp Lite 0.5, beside the Help work: about three steps, model 2 · high. *What it extends.* #208. *Specification.* Under the freeze (#40) nothing is changed now: the Project pane of section 5 of the Zemp Specification is amended at the step that builds it, and logged.
+
+### 395. Several scripts run in a set order
+
+Raised on 14 December 2026, when the owner asked, after #393: "Today we discovered a gap (above). Any other gaps can you identify". About twenty-five habits of R, Stata and an editor were checked against the catalogue and this register; six were found missing and neither built nor planned. Shown them with a recommendation each, he said: "Yes, record all six". This entry is the first.
+
+A replication package often has a master script that runs the others in order (Stata's `do`, R's `source()`). `zeff run` starts from `scripts/main.zeff`, and a script cannot run another; #231 (L10) notes scripts joined through files but leaves their order to be inferred.
+
+*Decided.* The order is listed once in `zeff.toml`. `zeff run` with no script named runs the listed scripts in turn, each still a complete program with its own bindings, and stops at the first that fails. The run record keeps the order, `verify` and `zeff export replication` follow it, and Zemp Lite runs the project the same way from one command. A project with no list keeps today's behaviour. The key's name and the command's wording are engineering, settled at the step.
+
+*Release.* Zeff 0.12.0, an `[engine]` step, model 1 · high. *Specification.* Under the freeze (#40) nothing is changed now: section 2.1 of the Engine and Project Specification gains the key at the step, logged.
+
+### 396. Plain text files read and written
+
+Raised on 14 December 2026, when the owner asked, after #393: "Today we discovered a gap (above). Any other gaps can you identify". About twenty-five habits of R, Stata and an editor were checked against the catalogue and this register; six were found missing and neither built nor planned. Shown them with a recommendation each, he said: "Yes, record all six". This entry is the second.
+
+No function reads a text file as text or writes a few lines into `output/` (R's `readLines` and `writeLines`, Stata's `file read` and `file write`), for a sentence or a number to go into a paper, or notes kept beside the data.
+
+*Decided.* No new name, under #97. `import(path, format: text)` gives the file's text as a `Str`, and `lines: true` gives a list of `Str`, one for each line. A `.txt` file without `format: text` is still read as a delimited file, as now. A `Str` or a list of `Str` is written by `export` to a `.txt` or `.md` file as UTF-8 lines, only where a script may write (#231).
+
+*Release.* Zeff 0.12.0, a `[function]` step, model 2 · high. *Specification.* Under the freeze nothing is changed now: section 6.1 of the Language Reference and the rows of `import` and `export` are amended at the step, logged.
+
+### 397. The differences between two frames
+
+Raised on 14 December 2026, when the owner asked, after #393: "Today we discovered a gap (above). Any other gaps can you identify". About twenty-five habits of R, Stata and an editor were checked against the catalogue and this register; six were found missing and neither built nor planned. Shown them with a recommendation each, he said: "Yes, record all six". This entry is the third.
+
+`equal(a, b)` answers only true or false. Checking a replication needs to know where two frames differ (Stata's `cf` with `verbose`, R's `all.equal` and `waldo::compare`).
+
+*Decided.* A frame method, `a.differences(b, by: Var)`, gives a frame of the cells that differ: the row (by position, or by the key named in `by:`), the variable, and the value in each frame. Printed above it: the variables found in one frame only, the rows found in one only when `by:` is given, the variables whose type or labels differ, and a count of the cells that differ. A tolerance, `tolerance: Float = 0`, lets numbers that differ by less be counted as equal. Two equal frames give no rows and say so.
+
+*Release.* Zeff 0.12.0, a `[function]` step, model 2 · high. *Specification.* Under the freeze nothing is changed now: section 6 of the Language Reference and the catalogue gain the row at the step, logged.
+
+### 398. A file downloaded into the project
+
+Raised on 14 December 2026, when the owner asked, after #393: "Today we discovered a gap (above). Any other gaps can you identify". About twenty-five habits of R, Stata and an editor were checked against the catalogue and this register; six were found missing and neither built nor planned. Shown them with a recommendation each, he said: "Yes, record all six". This entry is the fourth.
+
+`fetch` (1.1) reads web data into a frame, but nothing saves a file from an address into the project, such as a CSV or a zip from a statistics office.
+
+*Decided.* With `fetch`, at 1.1: a file downloaded from an address is saved only into a folder declared writable (#231, L1), never into `data/` by default; its address, the time and its hash go into the run record, and a later run that finds a different file says so. The form (an option of `fetch` or a function of its own) is settled when 1.1 is planned.
+
+*Release.* Zeff 1.1. *Specification.* Nothing changed now.
+
+### 399. Find and replace across a Zemp Lite project
+
+Raised on 14 December 2026, when the owner asked, after #393: "Today we discovered a gap (above). Any other gaps can you identify". About twenty-five habits of R, Stata and an editor were checked against the catalogue and this register; six were found missing and neither built nor planned. Shown them with a recommendation each, he said: "Yes, record all six". This entry is the fifth.
+
+Zemp Lite finds and replaces within one script. A variable renamed across five scripts means opening each.
+
+*Decided.* **Find in project** (⇧⌘F) searches every script, paper and text file of the project, as words, with case or as a regular expression; the results are grouped by file with each line shown; a click opens the file at the line. **Replace all** changes every match, or those ticked, and is undone in one step. The engine's and Zemp's own folders are not searched.
+
+*Release.* Zemp Lite 0.6, a `[function]` step, model 2 · high. *Specification.* Under the freeze nothing is changed now: section 5 of the Zemp Specification is amended at the step, logged.
+
+### 400. Earlier versions of a file in Zemp Lite
+
+Raised on 14 December 2026, when the owner asked, after #393: "Today we discovered a gap (above). Any other gaps can you identify". About twenty-five habits of R, Stata and an editor were checked against the catalogue and this register; six were found missing and neither built nor planned. Shown them with a recommendation each, he said: "Yes, record all six". This entry is the sixth.
+
+In the browser the project is the only copy. A file overwritten or spoilt by an edit cannot be got back once the page is closed, except from an exported zip.
+
+*Decided.* Zemp Lite keeps each file's earlier versions for 30 days: a version is kept when a file is saved with changes, at most one every five minutes while one types, and before any change by a script (#393) or by **Replace all** (#399). **Versions** in a file's menu lists them by time; **Compare** shows one beside the file as it is, with the lines changed marked; **Restore** puts it back, itself kept as a version so it can be undone. The versions sit in the same store as **Recently deleted** (#394), and the space they take is shown in Settings, with **Clear versions**.
+
+*Release.* Zemp Lite 0.5, with #394, an `[engine]` step, model 1 · high. *Specification.* Under the freeze nothing is changed now: section 5 of the Zemp Specification is amended at the step, logged.
