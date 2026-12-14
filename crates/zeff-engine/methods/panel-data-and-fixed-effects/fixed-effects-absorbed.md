@@ -9,7 +9,7 @@ reg(fe:)
 ## What it is
 A fixed effect gives each unit its own intercept, and so compares each unit only with itself:
 whatever is constant about a firm, measured or not, can no longer bias the coefficients. With
-thousands of units the indicators are not written into the model; they are swept out of the
+thousands of units the indicators are not written into the model. They are swept out of the
 outcome and the regressors, which gives the same coefficients.
 
 Name the variables after `fe:`, joined by `+` for several. A regressor that does not vary
@@ -38,4 +38,4 @@ reg fe: cluster:
 ## Coming from R or Stata
 | d.reg(y ~ a, fe: id + t, cluster: id) | fixest::feols, with id + t after a bar in its formula and cluster = ~id | reghdfe y a, absorb(id t) vce(cluster id) |
 
-`reghdfe` is a command of Stata's user community; Stata's own `xtreg, fe` absorbs one effect.
+`reghdfe` is a command of Stata's user community. Stata's own `xtreg, fe` absorbs one effect.

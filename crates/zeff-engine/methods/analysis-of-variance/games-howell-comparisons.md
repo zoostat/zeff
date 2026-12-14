@@ -8,8 +8,7 @@ fit.posthoc(method: games_howell)
 
 ## What it is
 Tukey's comparisons rest on one pooled variance. Where the groups spread differently, or
-are of very unequal size, the Games–Howell method is the counterpart of Welch's test: each
-pair is compared on its own two variances, with its own degrees of freedom, and the p-values
+are of very unequal size, the Games–Howell method is the counterpart of Welch's test. Each pair is compared on its own two variances, with its own degrees of freedom, and the p-values
 and intervals still hold over all the pairs together.
 
 It follows a Welch analysis of variance naturally, and costs little when the variances are

@@ -10243,3 +10243,13 @@ The planning session, drawing a Studio box for a logistic regression, found that
 No example's code, output or table row changed, and the conformance record did not move. Four snapshots changed in the words of `reg`'s help alone.
 
 **Reason.** Release 0.11.0, step 10; open decision #386, point 1.
+
+## 14 December 2026: release 0.11.0, step 10f, the prose of `time`, `text`, `identify` and the method pages
+
+**The pages.** About 365 places, by the method of 10a and the choices of 10d and 10e. Two more need saying.
+- "Held fixed", the causal pages' word for conditioning on a variable, is now "kept fixed", the word the messages of `identify` took at 9e. "Held against a causal graph" in the summaries of `check` and `exclusion_check` is now "checked against".
+- A list of four questions in the method page on checking an instrument was written as four "that" clauses joined by semicolons. It is now four questions.
+
+No example's code, output or table row changed, and no stored output moved.
+
+**Reason.** Release 0.11.0, step 10; open decision #386, point 1.

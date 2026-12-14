@@ -31,4 +31,4 @@ export
 ## Coming from R or Stata
 | export({mean_wage: m}, "numbers.typ") | writeLines(sprintf("#let mean_wage = %s", m), "numbers.typ") | file write, a line for each number |
 
-R and Stata have no one function for it; the lines are written by hand, or the paper is written in a notebook that runs the code.
+R and Stata have no one function for it. The lines are written by hand, or the paper is written in a notebook that runs the code.

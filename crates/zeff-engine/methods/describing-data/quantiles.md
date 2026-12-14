@@ -9,11 +9,11 @@ quantile(x, p: [0.1, 0.5, 0.9])
 ## What it is
 A quantile is the value that a given share of the data lies below: the median for one half,
 the ninth decile for nine tenths. In a sample the share asked for seldom falls on a value,
-and there is more than one sensible way to place it between two; the literature has nine,
+and there is more than one sensible way to place it between two. The literature has nine,
 which differ a little in small samples and not at all in the limit.
 
 `type:` chooses among them by the numbers that Hyndman and Fan gave them. Type 7 is the
-default, as in R; type 6 is common in textbooks, and Stata's own default is type 2. `p:` takes one share or a
+default, as in R. Type 6 is common in textbooks, and Stata's own default is type 2. `p:` takes one share or a
 list of them.
 
 ## Example

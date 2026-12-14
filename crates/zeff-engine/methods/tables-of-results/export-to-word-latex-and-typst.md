@@ -8,7 +8,7 @@ x.export("table1.docx")
 
 ## What it is
 What a script prints, it can write to a file. `export` takes a table, a fitted model, a
-test's result or a plot, and writes it by the ending of the file's name: `.docx` for Word,
+test's result or a plot, and writes it by the ending of the file's name. It writes `.docx` for Word,
 `.tex` for LaTeX, `.typ` for Typst, and for a plot `.pdf`, `.svg` or `.png` as well.
 
 The file is written into the project's output folder and holds the table as it was printed,

@@ -9,11 +9,11 @@ fit.margins(vars, type: mem)
 ## What it is
 In place of averaging the effect over the rows, it can be computed once, for a row whose
 regressors are all at their means. In a model that is linear in its regressors the two are
-the same; in a logit or a probit model they differ, since the slope of the probability
+the same. In a logit or a probit model they differ, since the slope of the probability
 depends on where a row stands.
 
 The average effect answers for the people in the data. The effect at the means answers for a
-person who may not exist, half a member of each group; it is offered because older work
+person who may not exist, half a member of each group. It is offered because older work
 reports it.
 
 ## Example

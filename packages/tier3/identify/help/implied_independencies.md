@@ -4,26 +4,25 @@
 The independencies a causal graph implies, which data can contradict
 
 ## In brief
-- `g.implied_independencies()` lists the pairs of variables the graph says are independent, each with the variables that must be held fixed.
+- `g.implied_independencies()` lists the pairs of variables the graph says are independent, each with the variables that must be kept fixed.
 - Every line is a prediction: if the data show the two related after all, the graph is wrong somewhere.
 - With `data:`, each line is tested on a frame by a partial correlation, and the lines the data contradict are named.
 - Latent variables are in no line.
 
 ## Description
 A causal graph says more than which variable acts on which. Wherever two variables have no
-edge between them, it says that they are independent once the right other variables are held
-fixed. These statements are what the graph risks: each can be compared with data, and a graph
+edge between them, it says that they are independent once the right other variables are kept fixed. These statements are what the graph risks: each can be compared with data, and a graph
 that survives none of them is not a description of those data.
 
 The function lists one statement for each pair of observed variables that have no edge between
 them and that some set of observed variables separates. Each line names the two variables and
-a smallest set of variables given which they are independent; an empty set means that they are
+a smallest set of variables given which they are independent. An empty set means that they are
 independent as they stand. The lines are in one order whatever order the graph was written in:
 those with nothing given first, then by the names.
 
 A variable declared `latent` is not observed, so it is in no line, neither as one of the two
-nor among those given; a pair that only a latent variable could separate is left out. A
-variable the data are `selected` on is held fixed in every line, since the data hold it fixed,
+nor among those given. A pair that only a latent variable could separate is left out. A
+variable the data are `selected` on is kept fixed in every line, since the data hold it fixed,
 and is named once under the list.
 
 Given a frame as `data:`, the function tests each statement on it. Two variables that are
@@ -34,9 +33,9 @@ which arrow is missing is not for the data to choose, and the function proposes 
 
 ## Arguments
 - g: The causal graph, a `dag { }` block or a name it is kept under.
-- data: A frame to test the statements on. Every variable of a statement must be a variable of the frame; a variable that was not measured is declared `latent` in the graph.
+- data: A frame to test the statements on. Every variable of a statement must be a variable of the frame. A variable that was not measured is declared `latent` in the graph.
 - adjust: With `data:`, how the p values are adjusted for the number of statements tested: the methods of `p_adjust`. `none` leaves them as they are.
-- level: With `data:`, the confidence level of the intervals; a statement is contradicted when its adjusted p value is below one minus the level.
+- level: With `data:`, the confidence level of the intervals. A statement is contradicted when its adjusted p value is below one minus the level.
 
 ## Value
 A `TestResult` that prints the list as a table of three columns: a variable, the variable it
@@ -44,17 +43,16 @@ is independent of, and the variables given. `n_obs` is the number of lines. With
 nothing is tested, and the result has no estimate and no p-value.
 
 With `data:` the table has, for each statement, the partial correlation `r`, its interval,
-its p value, the p value adjusted, and the number of rows used; under it, the statements the
+its p value, the p value adjusted, and the number of rows used. Under it, the statements the
 data contradict and those that could not be tested, each with the reason. `statistic()` is
 then the number of statements contradicted, `n_obs` the number tested, and `estimates()`
 gives the correlations as a table.
 
 ## Missing values
-Without `data:` the function reads the graph alone. With `data:`, each statement is tested on the rows that have every one of its variables, the two and those given, so different statements may use different rows; the column `N` gives the number for each. A variable that is not observed at all is declared `latent` in the graph, and is then in no line.
+Without `data:` the function reads the graph alone. With `data:`, each statement is tested on the rows that have every one of its variables, the two and those given, so different statements may use different rows. The column `N` gives the number for each. A variable that is not observed at all is declared `latent` in the graph, and is then in no line.
 
 ## Details
-Two variables are independent given a set when the set d-separates them in the graph: every
-path between them is blocked, a path being blocked by a variable of the set that is not a
+Two variables are independent given a set when the set d-separates them in the graph, so that every path between them is blocked. A path is blocked by a variable of the set that is not a
 collider on it, or by a collider that is not in the set and has no descendant in it. A
 bidirected edge, `a <-> b`, stands for a common cause that is not observed, and the two
 variables it joins have an edge between them.
@@ -65,16 +63,16 @@ the two variables, and a smallest set is then looked for among those ancestors.
 
 The partial correlation of two variables given a set is the correlation of what is left of
 each after a regression on the set. Its p value is that of the t test, t = r √(ν / (1 − r²))
-on ν = n − 2 − k degrees of freedom, k being the number of columns given; it is the test of
+on ν = n − 2 − k degrees of freedom, k being the number of columns given. It is the test of
 the coefficient of one of the two in a regression of the other on it and the set. The
 interval is Fisher's, tanh(atanh r ± z / √(n − 3 − k)). With nothing given these are the test
 and the interval of an ordinary correlation. A yes or no counts as 1 and 0, and so does a
-category of two levels; a category among those given is held fixed level by level. The test
+category of two levels. A category among those given is kept fixed level by level. The test
 is of a straight-line relation: two variables related in some other way may pass it.
 
 A statement is not tested, and is given no number, when the variables given determine one of
-the two, so that nothing of it is left; when one of the two has one value in every row; when
-one of the two is a category of more than two levels, text or a date; or when the rows are too
+the two, so that nothing of it is left. When one of the two has one value in every row. When
+one of the two is a category of more than two levels, text or a date, or when the rows are too
 few.
 
 A graph with an undirected edge, `a -- b`, is refused: such an edge is for drawing and says
@@ -115,7 +113,7 @@ textor2016
 dag, equal, p_adjust, correlation, adjustment_sets
 
 ## Examples
-// A chain: the two ends are independent once the middle is held fixed.
+// A chain: the two ends are independent once the middle is kept fixed.
 > dag { x -> m -> y }.implied_independencies()
 implied_independencies: 1 among 3 observed variables
 
@@ -161,7 +159,7 @@ the data are selected on employed: every statement is of data so selected
 > print(g.implied_independencies().statistic())
 3
 
-// The graph met with data: the staff of the training study. The one statement that can be tested holds; the two with region, a category of four levels, are not tested.
+// The graph met with data: the staff of the training study. The one statement that can be tested holds. The two with region, a category of four levels, are not tested.
 > g.implied_independencies(data: dataset(staff))
 implied_independencies: 3 statements, 1 tested on staff
 

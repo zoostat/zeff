@@ -13,7 +13,7 @@ variable with `color:`.
 
 For bars that show a mean or a total, compute it first with `aggregate` and draw it with the
 layer `bars`, which takes its height from `y`. Bars start at nought, since the eye compares
-their lengths; for values far from nought, points say the same without the ink.
+their lengths. For values far from nought, points say the same without the ink.
 
 ## Example
 > let w = dataset(wages).where(year == 2019)

@@ -47,4 +47,4 @@ report
 ## Coming from R or Stata
 | report([m1, m2, m3]) | modelsummary::modelsummary(list(m1, m2, m3), stars = TRUE) | esttab m1 m2 m3, se |
 
-`esttab` is a command of Stata's user community; in Stata each model is kept with `estimates store` first.
+`esttab` is a command of Stata's user community. In Stata each model is kept with `estimates store` first.

@@ -8,9 +8,9 @@ cite(), cite(name), fit.cite()
 
 ## What it is
 A method has authors, and a paper that uses it should name them. `cite(name)` gives the
-works behind a function or a shipped dataset; `fit.cite()` those behind a fitted model as it
+works behind a function or a built-in dataset. `fit.cite()` those behind a fitted model as it
 was fitted, so that a regression with fixed effects and robust errors cites the papers of
-both; `cite()` alone is how to cite Zeff.
+both. `cite()` alone is how to cite Zeff.
 
 `format: bibtex` or `ris` writes the entries for a reference manager. The result is also a
 table, so the keys can be listed or filtered.
@@ -41,4 +41,4 @@ cite format:
 | cite(t_test) | citation("stats") | no command of its own |
 | cite() | citation() | no command of its own |
 
-R's `citation` cites a package as a whole; here a function, an option and a dataset each have their works.
+R's `citation` cites a package as a whole. Here a function, an option and a dataset each have their works.

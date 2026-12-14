@@ -52,4 +52,4 @@ interact
 | d.reg(y ~ a * b + g) | lm(y ~ a * b + g, data = d) | regress y c.a##i.b i.g |
 | d.reg(y ~ category(k)) | lm(y ~ factor(k), data = d) | regress y i.k |
 
-In R a category is a factor and enters as here; in Stata a variable is marked as a category in the formula itself, with `i.`, and a number in an interaction with `c.`.
+In R a category is a factor and enters as here. In Stata a variable is marked as a category in the formula itself, with `i.`, and a number in an interaction with `c.`.

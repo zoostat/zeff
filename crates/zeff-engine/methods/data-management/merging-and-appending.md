@@ -41,4 +41,4 @@ append of a frame
 | d.merge(f, on: k, relation: many_to_one) | merge(d, f, by = "k", all.x = TRUE) | merge m:1 k using f |
 | d.append(e) | dplyr::bind_rows(d, e) | append using e |
 
-R's `merge` keeps the matched rows alone unless `all.x` is given, and sorts the result by the key; here every left row is kept, in its order.
+R's `merge` keeps the matched rows alone unless `all.x` is given, and sorts the result by the key. Here every left row is kept, in its order.

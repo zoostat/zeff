@@ -9,11 +9,11 @@ shapiro_test(x), ks_test(x, dist.normal(), estimated: true)
 ## What it is
 Many methods suppose normal errors, and a test can say whether a sample departs from that
 shape. The Shapiro–Wilk test compares the ordered values with what a normal sample of that
-size would give; W is 1 for a perfect match. It is the most powerful of the usual tests
+size would give. W is 1 for a perfect match. It is the most powerful of the usual tests
 against the departures that matter.
 
 A test of normality answers a narrow question. With thousands of rows it rejects for
-departures too small to harm anything; with twenty it misses large ones. A normal Q–Q plot
+departures too small to harm anything. With twenty it misses large ones. A normal Q–Q plot
 shows what kind of departure there is, which the p-value does not. The Kolmogorov–Smirnov
 test, `ks_test`, compares with any distribution, and with `estimated: true` allows for a
 mean and a standard deviation taken from the sample.

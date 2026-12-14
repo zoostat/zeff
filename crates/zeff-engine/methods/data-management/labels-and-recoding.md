@@ -42,4 +42,4 @@ category levels:
 | d.label(x, [0 => "no", 1 => "yes"]) | d$x <- factor(d$x, levels = c(0, 1), labels = c("no", "yes")) | label define yn 0 "no" 1 "yes", then label values x yn |
 | d.recode(x, ["a" => "c", "b" => "c"]) | d$x[d$x %in% c("a", "b")] <- "c" | replace x = "c" if inlist(x, "a", "b") |
 
-R's `factor` replaces the codes by the labels; here, as in Stata, the codes stay and the labels are shown.
+R's `factor` replaces the codes by the labels. Here, as in Stata, the codes stay and the labels are shown.

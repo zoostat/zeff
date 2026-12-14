@@ -7,7 +7,7 @@ Whether a variable leans to one side, and how heavy its tails are.
 skewness(x), kurtosis(x)
 
 ## What it is
-The mean and the standard deviation say where a variable lies and how far it spreads; they
+The mean and the standard deviation say where a variable lies and how far it spreads. They
 say nothing of its shape. Skewness is nought for a symmetric variable and positive when the
 long tail is to the right, as for wages. Kurtosis measures the weight of the tails against
 the normal distribution's.

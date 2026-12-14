@@ -12,29 +12,28 @@ Sufficient adjustment sets from a causal graph
 The relation seen in data between an exposure and an outcome mixes the effect of the one on
 the other with everything else that ties the two together: a common cause, or a selection of
 the sample. A causal graph says which is which. A set of variables is sufficient when, with
-its variables held fixed (as regressors, or by matching or weighting), what remains of the
-relation is the total effect of the exposure, the effect through every path that leads from it
+its variables kept fixed (as regressors, or by matching or weighting), what remains of the
+relation is the total effect of the exposure. That is the effect through every path that leads from it
 to the outcome.
 
-The function lists the sufficient sets among the observed variables, by the generalized
-adjustment criterion: a set must close every path between the two that is not a causal path,
+The function lists the sufficient sets among the observed variables, by the generalized adjustment criterion. A set must close every path between the two that is not a causal path,
 and must hold no variable that lies on a causal path from the exposure to the outcome or
-comes after one. A variable declared `latent` is in no set, since it cannot be held fixed. A
-variable the data are `selected` on is held fixed already, in every set, and is not listed.
+comes after one. A variable declared `latent` is in no set, since it cannot be kept fixed. A
+variable the data are `selected` on is kept fixed already, in every set, and is not listed.
 
 When no set of observed variables is sufficient the list is empty, and a note says what
-stands in the way and what kind of design may still give the effect: an instrument (a cause
+stands in the way and what kind of design may still give the effect. That is an instrument (a cause
 of the exposure with no other way to the outcome) or a front-door variable (one through which
 the whole effect passes).
 
 ## Arguments
 - g: The causal graph, a `dag { }` block or a name it is kept under.
-- exposure: The cause whose effect is wanted; a node of `g`.
-- outcome: The effect; a node of `g`.
-- type: `minimal` lists the sufficient sets that have no sufficient set inside them; `all` lists every sufficient set.
+- exposure: The cause whose effect is wanted, a node of `g`.
+- outcome: The effect, a node of `g`.
+- type: `minimal` lists the sufficient sets that have no sufficient set inside them. `all` lists every sufficient set.
 
 ## Value
-A `List<Vars>`, one set of variables to an item, printed one set to a line in braces; `{}` is
+A `List<Vars>`, one set of variables to an item, printed one set to a line in braces. `{}` is
 the set of no variables, "adjust for nothing". The list is empty when no set of observed
 variables is sufficient, and a note then says why. The sets are in one order whatever order
 the graph was written in: by size, then by the names.
@@ -43,7 +42,7 @@ the graph was written in: by size, then by the names.
 The function reads the graph alone, and a graph holds no values that could be missing. A variable that is not observed at all is declared `latent` in the graph, and is then in no set.
 
 ## Details
-The exposure's arrows that begin a causal path to the outcome are taken out of the graph; a
+The exposure's arrows that begin a causal path to the outcome are taken out of the graph. A
 set is then sufficient when it d-separates the exposure from the outcome in what is left and
 holds none of the variables that are on those causal paths or below them. A bidirected edge,
 `a <-> b`, stands for a common cause that is not observed.

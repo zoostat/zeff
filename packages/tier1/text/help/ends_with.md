@@ -14,7 +14,7 @@ column, the usual condition for `where`. Like R's `endsWith`.
 - suffix: The text it may end with.
 
 ## Value
-A Bool; a column of Bools when `s` is a column.
+A Bool, or a column of Bools when `s` is a column.
 
 ## Missing values
 `NA` in the text or in the suffix gives `NA`. In a column each row is taken by itself, and no row is dropped.
@@ -37,7 +37,7 @@ starts_with, slice, lower
 > ends_with("report.csv", ".csv")
 true
 
-// Capitals matter; put the text through `lower` first when they should not.
+// Capitals matter. Put the text through `lower` first when they should not.
 > ends_with("report.CSV", ".csv")
 false
 

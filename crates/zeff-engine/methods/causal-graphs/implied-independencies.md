@@ -8,11 +8,11 @@ g.implied_independencies(data:)
 
 ## What it is
 A graph is an assumption, and it has consequences that data can contradict. Two variables
-with no arrow between them must be independent once certain others are held fixed; the graph
+with no arrow between them must be independent once certain others are kept fixed. The graph
 says which. If the data show them related, some arrow is missing from the graph.
 
 `implied_independencies` lists the statements. With `data:` it tests each on a frame, by the
-correlation of the two variables once the others are held fixed, with its interval and its
+correlation of the two variables once the others are kept fixed, with its interval and its
 p-value, adjusted for the number of tests. A statement with a variable of several categories
 is listed and not tested. Data can refute a graph and cannot confirm one: graphs that differ
 may imply the same statements.

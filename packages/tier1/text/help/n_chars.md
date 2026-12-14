@@ -12,14 +12,14 @@ empty text gives 0.
 
 Given a column, it applies row by row and gives the length of each value: this is what
 `n_chars` is for. `len` counts the same way for one text, but `len` of a column is the number
-of its rows, so inside `add` it puts that one number on every row; `add` says so in a note
+of its rows, so inside `add` it puts that one number on every row. `add` says so in a note
 when that happens with a text variable.
 
 ## Arguments
 - s: The text, or a column of texts.
 
 ## Value
-An Int; a column of Ints when `s` is a column.
+An Int, or a column of Ints when `s` is a column.
 
 ## Missing values
 `NA` gives `NA`. In a column each row is taken by itself: a row with `NA` stays `NA`, no row is dropped and nothing is printed for it. The empty text is not missing: its length is 0.
@@ -29,12 +29,12 @@ An Int; a column of Ints when `s` is a column.
 | n_chars(d["s"]) | nchar(d$s) | generate n = ustrlen(s) |
 
 R's `nchar` counts characters unless asked for bytes, and gives `NA` for a missing value, as
-here. Stata's `strlen` counts bytes, so an accented letter counts twice there; its `ustrlen`
+here. Stata's `strlen` counts bytes, so an accented letter counts twice there. Its `ustrlen`
 counts as `n_chars` does.
 
 ## Related tasks
-- For the number of rows of a frame, use `n_rows`; for the items of a list, `len`.
-- To cut a text to a number of characters, use `slice`; to bring it to a width, `pad`.
+- For the number of rows of a frame, use `n_rows`. For the items of a list, `len`.
+- To cut a text to a number of characters, use `slice`. To bring it to a width, `pad`.
 - To keep the rows whose text is longer than some length, use `where`.
 
 ## See also
@@ -85,6 +85,6 @@ frame: 2 rows × 2 variables
   1     Ann Lee   A-12
   2   NA          C-103
 
-// The length of the longest label among the industries of the shipped firms.
+// The length of the longest label among the industries of the built-in firms.
 > dataset(firms).add(letters = n_chars(industry)).max(letters)
 21

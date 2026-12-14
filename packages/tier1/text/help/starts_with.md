@@ -15,7 +15,7 @@ Like R's `startsWith`.
 - prefix: The text it may start with.
 
 ## Value
-A Bool; a column of Bools when `s` is a column.
+A Bool, or a column of Bools when `s` is a column.
 
 ## Missing values
 `NA` in the text or in the prefix gives `NA`. In a column each row is taken by itself, and no row is dropped.
@@ -46,6 +46,6 @@ false
 > starts_with("日本語", "日")
 true
 
-// On the labels of a category of the shipped firms.
+// On the labels of a category of the built-in firms.
 > dataset(firms).where(starts_with(industry, "Pub")).n_rows()
 34

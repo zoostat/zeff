@@ -9,10 +9,10 @@ reg(y ~ x1 + x2)
 ## What it is
 Least squares chooses the coefficients that make the sum of the squared residuals smallest.
 Each coefficient is the difference in the mean of the outcome that goes with one more unit of
-its regressor, the other regressors held fixed. It is the model to begin with for an outcome
+its regressor, the other regressors kept fixed. It is the model to begin with for an outcome
 measured on a scale.
 
-Write the outcome, a tilde and the regressors joined by `+`; the intercept is included. The
+Write the outcome, a tilde and the regressors joined by `+`. The intercept is included. The
 table gives each estimate with its standard error, its t value, its p-value and its 95%
 confidence interval. A row with a missing value in a variable of the model is left out, and
 the line under the title says how many were.

@@ -9,13 +9,12 @@ m.derive(name = expression)
 ## What it is
 Often the quantity wanted is not a coefficient but a function of several: the ratio of two
 effects, the turning point of a quadratic, a long-run multiplier. `derive` computes it from
-the estimates and gives it a standard error by the delta method: the function is made
-linear at the estimates, and the variance matrix of the fit is carried through it, robust
+the estimates and gives it a standard error by the delta method. The function is made linear at the estimates, and the variance matrix of the fit is passed through it, robust
 or clustered if the fit was.
 
 Inside `derive` a bare name is a term of the model, not a variable of the frame. The
 interval is symmetric about the estimate, which suits a function that is nearly linear over
-the range the estimates could take; a ratio whose denominator is near nought is not one.
+the range the estimates could take. A ratio whose denominator is near nought is not one.
 
 ## Example
 > let w = dataset(wages)

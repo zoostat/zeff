@@ -8,7 +8,7 @@ The machine's local wall-clock time, the date and time a clock on the wall shows
 runs, as a `DateTime` with no zone (section 3.8 of the Language Reference). With `today`, it is
 the only function whose value depends on when a script runs, so each use is noted (W0703) with
 the value, and `zeff run --replay` reuses the recorded value once run records arrive with release
-0.11.0; a statement that depends on it is never served from the result cache. It may be called
+0.11.0. A statement that depends on it is never served from the result cache. It may be called
 in a script only (Z0110), never inside a function.
 
 ## Arguments
@@ -22,7 +22,7 @@ Exact: the clock, read once at each call, to the microsecond where the machine g
 help pages' examples and the conformance cases run under a fixed clock, 2026-11-01 09:30:00.
 
 ## A common mistake
-Reading the clock inside a function. A function's result must follow from its arguments alone, so that it can be kept and reused; one that read the clock would give another answer a second later:
+Reading the clock inside a function. A function's result must follow from its arguments alone, so that it can be kept and reused. One that read the clock would give another answer a second later:
 
 > /// Whole seconds from a time to now.
 > fn seconds_since(start: DateTime) -> Int { time_between(start, now(), unit: second) }
@@ -34,9 +34,9 @@ Read the clock in the script and pass the time in: write the function as `fn sec
 ## Coming from R or Stata
 | now() | Sys.time() | clock(c(current_date) + " " + c(current_time), "DMYhms") |
 
-R's `Sys.time()` is an instant that prints in the time zone of the session; here the value is
+R's `Sys.time()` is an instant that prints in the time zone of the session. Here the value is
 the time the wall clock shows, with no zone, so it prints the same wherever it is read later.
-R and Stata read the clock without a word; here each reading is noted with the value read.
+R and Stata read the clock without a word. Here each reading is noted with the value read.
 
 ## Related tasks
 - For the day alone, use `today`.
@@ -48,7 +48,7 @@ R and Stata read the clock without a word; here each reading is noted with the v
 today, datetime, time_between
 
 ## Examples
-// The time of the clock; the note records the value read.
+// The time of the clock. The note records the value read.
 > now()
 2026-11-01T09:30:00
 note[W0703]: now() read the clock: 2026-11-01T09:30:00 (line 1)

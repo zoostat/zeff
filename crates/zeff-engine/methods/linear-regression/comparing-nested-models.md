@@ -13,8 +13,8 @@ the fall in the residual sum of squares, for a `glm` the likelihood-ratio test o
 the deviance.
 
 Both must be fitted on the same rows. A regressor with missing values takes rows out of the
-larger model alone, and the comparison is then refused, with the number of rows each fit used;
-fit both on the rows the larger one uses.
+larger model alone, and the comparison is then refused, with the number of rows each fit used.
+Fit both on the rows the larger one uses.
 
 ## Example
 > let wages = dataset(wages)

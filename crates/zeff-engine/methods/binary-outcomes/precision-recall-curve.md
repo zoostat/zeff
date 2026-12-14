@@ -13,7 +13,7 @@ at a cut-off, the share that are ones (precision), against the share of all the 
 were flagged (recall).
 
 Its summary is the average precision, to be read against the share of ones among the rows,
-which is what a ranking at random would give; the printout gives both.
+which is what a ranking at random would give. The printout gives both.
 
 ## Example
 > let staff = dataset(staff)

@@ -10,7 +10,7 @@ reg(y ~ event(time, treat), fe: unit + time)
 Where units take up a treatment in different years, an event study lines them up by the time
 since each began: a coefficient for each period before and after, measured against one period
 left out as the base. The coefficients before the start should be near nought, if treated and
-untreated units were moving alike; those after trace the effect as it builds.
+untreated units were moving alike. Those after trace the effect as it builds.
 
 `event(time, treat)` makes the terms, with `treat` the period in which a unit's treatment
 began and `NA` for a unit never treated. The period before the start is the base unless
@@ -52,5 +52,5 @@ reg fe:
 | d.reg(y ~ event(t, g), fe: id + t) | fixest::feols, with i(rel, ref = -1) and the two effects after a bar, rel = t - g | regress with an indicator for each relative period, made by hand |
 
 Under a treatment whose effect differs between the units that start early and those that
-start late, these coefficients mix the groups' effects; estimators made for that case come
+start late, these coefficients mix the groups' effects. Estimators made for that case come
 with a later release.

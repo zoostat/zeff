@@ -14,7 +14,7 @@ The second of the minute of a date and time, as a whole number from 0 to 59. A f
 - dt: A `DateTime`, or a column of them.
 
 ## Value
-An Int from 0 to 59; a column of Ints when `dt` is a column.
+An Int from 0 to 59, or a column of Ints when `dt` is a column.
 
 ## Missing values
 `NA` gives `NA` for that row, without a note. Nothing is dropped.
@@ -26,7 +26,7 @@ not put midnight in its place without being asked. `to(d, DateTime)` makes a dat
 that starts it.
 
 ### The clock read
-A `DateTime` carries no time zone in 1.0, so the second is read from the value as written; text
+A `DateTime` carries no time zone in 1.0, so the second is read from the value as written. Text
 that came with an offset was moved to UTC when it was read, with a warning (W0702). There is no leap second: every minute has 60 seconds.
 
 ### Exactness
@@ -44,7 +44,7 @@ Read the text with `datetime`, or write `to(d, DateTime)` where midnight is mean
 ## Coming from R or Stata
 | second(dt) | as.integer(lubridate::second(dt)) | floor(ss(dt)) |
 
-`lubridate::second` and Stata's `ss` keep the fraction of the second; `second` gives the whole second, an Int like `hour` and `minute`. For the fraction, `format(dt)` with no pattern writes the time in full, as `2026-10-16T09:30:07.900000`; `%S` in a pattern writes the whole second.
+`lubridate::second` and Stata's `ss` keep the fraction of the second. `second` gives the whole second, an Int like `hour` and `minute`. For the fraction, `format(dt)` with no pattern writes the time in full, as `2026-10-16T09:30:07.900000`. `%S` in a pattern writes the whole second.
 
 ## Related tasks
 - For the other parts of the clock, use `hour` and `minute`.

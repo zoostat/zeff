@@ -9,7 +9,7 @@ correlation([a, b, c], method: spearman)
 ## What it is
 A correlation runs from −1 to 1: how closely two variables follow a line, for Pearson's, or
 merely rise and fall together, for the two based on ranks. Spearman's is Pearson's computed
-on the ranks; Kendall's counts the pairs of rows that agree in order against those that
+on the ranks. Kendall's counts the pairs of rows that agree in order against those that
 disagree. The rank-based ones are not moved by a few extreme values and catch any relation
 that only rises or only falls.
 

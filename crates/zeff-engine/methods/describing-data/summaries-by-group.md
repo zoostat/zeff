@@ -8,8 +8,7 @@ aggregate(name = stat(x), by: g)
 
 ## What it is
 Most questions about data begin as comparisons of groups. `aggregate` gives one row for each
-group and one new variable for each summary asked for: a name, an equals sign, and a
-function that reduces a variable to one number, such as `mean`, `median`, `sd`, `min`,
+group and one new variable for each summary asked for. A summary is a name, an equals sign, and a function that reduces a variable to one number, such as `mean`, `median`, `sd`, `min`,
 `max`, or `n()` for the number of rows.
 
 `by:` names the grouping variable, or several in brackets for each combination. The result
@@ -46,4 +45,4 @@ n_distinct
 | d.aggregate(m = mean(x), by: g) | aggregate(x ~ g, data = d, FUN = mean) | collapse (mean) m = x, by(g) |
 | d.aggregate(m = mean(x), k = n(), by: g) | dplyr::summarise(dplyr::group_by(d, g), m = mean(x, na.rm = TRUE), k = dplyr::n()) | collapse (mean) m = x (count) k = x, by(g) |
 
-Stata's `collapse` replaces the data in memory; here the frame is untouched and the summary is a new one.
+Stata's `collapse` replaces the data in memory. Here the frame is untouched and the summary is a new one.

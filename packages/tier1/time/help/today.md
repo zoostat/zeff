@@ -7,7 +7,7 @@ Current date, read from the clock and noted
 The date of the machine's clock, the day a clock on the wall shows where the script runs, with no
 zone. With `now`, it is the only function whose value depends on when a script runs, so each use
 is noted (W0703) with the value, and `zeff run --replay` reuses the recorded value once run
-records arrive with release 0.11.0; a statement that depends on it is never served from the
+records arrive with release 0.11.0. A statement that depends on it is never served from the
 result cache. It may be called in a script only (Z0110), never inside a function, so that a
 function's result depends on its arguments alone.
 
@@ -22,7 +22,7 @@ Exact: the day of the clock, read once at each call. The help pages' examples an
 cases run under a fixed clock, 2026-11-01 09:30:00, so that they print one value everywhere.
 
 ## A common mistake
-Reading the clock inside a function. A function's result must follow from its arguments alone, so that it can be kept and reused; one that read the clock would give another answer tomorrow:
+Reading the clock inside a function. A function's result must follow from its arguments alone, so that it can be kept and reused. One that read the clock would give another answer tomorrow:
 
 > /// Whole years from a birthday to today.
 > fn age_today(born: Date) -> Int { time_between(born, today(), unit: year) }
@@ -47,7 +47,7 @@ read the clock at all.
 now, date, time_between
 
 ## Examples
-// The day of the clock; the note records the value read.
+// The day of the clock. The note records the value read.
 > today()
 2026-11-01
 note[W0703]: today() read the clock: 2026-11-01 (line 1)
@@ -68,7 +68,7 @@ note[W0703]: today() read the clock: 2026-11-01 (line 3)
 11
 1
 
-// The age of the shipped firms in whole years, as of today.
+// The age of the built-in firms in whole years, as of today.
 > dataset(firms).head(3).add(age = time_between(founded, today(), unit: year))
 frame: 3 rows × 5 variables
 

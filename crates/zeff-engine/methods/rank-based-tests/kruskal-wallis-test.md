@@ -9,7 +9,7 @@ kruskal_test(x, group: g)
 ## What it is
 With three groups or more and data that are far from normal, the Kruskal–Wallis test takes
 the place of the one-way analysis of variance. All the values are ranked together, and the
-statistic H measures how far the groups' mean ranks lie from one another; it is read on a
+statistic H measures how far the groups' mean ranks lie from one another. It is read on a
 chi-squared distribution with one degree of freedom fewer than there are groups.
 
 A small p-value says that some group tends to have larger values than some other, not which.

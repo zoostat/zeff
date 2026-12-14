@@ -12,7 +12,7 @@ alarm. The one-way analysis of variance asks one question first: are all the mea
 compares the spread of the group means with the spread within the groups, as an F statistic.
 
 The default is Welch's form, which does not suppose that the groups have one variance, for
-the reason the two-sample t-test is Welch's by default; `equal_var: true` gives the classical
+the reason the two-sample t-test is Welch's by default. `equal_var: true` gives the classical
 F. The printout gives each group's mean, the test, and eta squared, the share of the variation
 that lies between the groups. A small p-value says that some mean differs, and `posthoc` says
 which.

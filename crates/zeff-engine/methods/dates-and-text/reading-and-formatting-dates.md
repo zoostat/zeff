@@ -8,12 +8,12 @@ date(s, format:), format(d, pattern:)
 
 ## What it is
 A date read from a file is text until it is told to be a date. `date` reads ISO 8601,
-`2026-10-16`, without being told anything; any other form is given with `format:`, written
+`2026-10-16`, without being told anything. Any other form is given with `format:`, written
 in the usual codes, `%d` for the day, `%m` the month, `%Y` the year. A text that does not
 match becomes `NA`, with a warning that counts such rows.
 
-Once a date, it sorts and plots as one. `format` with `pattern:` writes it out in any form;
-`year`, `month`, `day` and `weekday` take its parts; `start_of` gives the first day of its
+Once a date, it sorts and plots as one. `format` with `pattern:` writes it out in any form.
+`year`, `month`, `day` and `weekday` take its parts. `start_of` gives the first day of its
 month, quarter or year, for counting by period.
 
 ## Example

@@ -13,7 +13,7 @@ from that number in standard errors, read on Student's t with n − 1 degrees of
 
 The printout states the two hypotheses, gives the mean with its confidence interval, the
 statistic and its p-value, and says in words what follows at the 5% level. The test supposes
-a sample that is roughly normal or large; `alternative:` makes it one-sided.
+a sample that is roughly normal or large. `alternative:` makes it one-sided.
 
 ## Example
 > let staff = dataset(staff)

@@ -12,7 +12,7 @@ one period later, and `diff(x)` the change since the period before. They follow 
 declaration of the panel: the first period of a unit has no lag, and where a unit's years
 have a gap the lag across it is `NA`, not the value from two years back.
 
-`n:` reaches further, as in `lag(x, n: 2)`. The three are written inside `add`; a formula
+`n:` reaches further, as in `lag(x, n: 2)`. The three are written inside `add`. A formula
 takes the new variable by its name, since a term of a formula computes no lag.
 
 ## Example
@@ -36,4 +36,4 @@ diff
 | d.add(l = lag(x)) | dplyr::mutate(dplyr::group_by(d, id), l = dplyr::lag(x, order_by = t)) | generate l = L.x |
 | d.add(c = diff(x)) | plm::diff(x) on a pdata.frame | generate c = D.x |
 
-Stata's `L.`, `F.` and `D.` follow `xtset` as these follow `panel`; dplyr's `lag` follows the order of the rows unless told the time.
+Stata's `L.`, `F.` and `D.` follow `xtset` as these follow `panel`, while dplyr's `lag` follows the order of the rows unless told the time.

@@ -10,7 +10,7 @@ The day of the week of a date, or of a date and time, numbered as ISO 8601 numbe
 - d: A `Date` or a `DateTime`, or a column of either.
 
 ## Value
-An Int from 1 to 7; a column of Ints when `d` is a column.
+An Int from 1 to 7, or a column of Ints when `d` is a column.
 
 ## Missing values
 `NA` gives `NA`. In a column each row is taken by itself: a row with `NA` stays `NA`, no row is dropped and nothing is printed for it.
@@ -58,7 +58,7 @@ week, day, date
 > weekday(date("2026-10-17")) >= 6
 true
 
-// Row by row on a column; the missing day stays missing.
+// Row by row on a column. The missing day stays missing.
 > let sales = frame(sold = [date("2026-01-05"), date("2024-02-29"), NA])
 > sales.add(wd = weekday(sold))
 frame: 3 rows × 2 variables
@@ -68,7 +68,7 @@ frame: 3 rows × 2 variables
   2   2024-02-29    4
   3   NA           NA
 
-// The shipped firms by the day of the week they were founded on.
+// The built-in firms by the day of the week they were founded on.
 > dataset(firms).add(wd = weekday(founded)).aggregate(firms = n(), by: wd)
 frame: 7 rows × 2 variables
 

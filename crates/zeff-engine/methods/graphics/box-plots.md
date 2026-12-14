@@ -8,7 +8,7 @@ boxplot(x, group: g)
 
 ## What it is
 A box plot puts many groups in little room. Each box holds the middle half of a group's
-values, with a line at the median; whiskers reach to the furthest values within one and a
+values, with a line at the median. Whiskers reach to the furthest values within one and a
 half boxes of it, and each value beyond is a point of its own.
 
 It shows at a glance where the groups' middles lie and how far each spreads. It hides the

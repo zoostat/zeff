@@ -14,7 +14,7 @@ intercept, and the lower terms of an interaction, speak of an average row.
 
 `winsorize` pulls the values beyond a chosen share at each end in to the value at that
 share, 1 per cent unless `at:` says otherwise. It tames a few extreme values without
-dropping their rows; it changes the data, and a paper that does it says so. With `by:` on
+dropping their rows. It changes the data, and a paper that does it says so. With `by:` on
 `add`, each is computed within groups.
 
 ## Example

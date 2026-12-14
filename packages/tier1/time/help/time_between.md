@@ -5,8 +5,8 @@ Whole units of time from start to end
 
 ## In brief
 - `time_between(hired, left)`: the days from one date to another.
-- `time_between(hired, left, unit: year)`: whole years of service; `month` and `week` likewise.
-- `time_between(arrived, served, unit: minute)`: whole minutes between two times; `second` and
+- `time_between(hired, left, unit: year)`: whole years of service. `month` and `week` likewise.
+- `time_between(arrived, served, unit: minute)`: whole minutes between two times. `second` and
   `hour` likewise.
 
 ## Description
@@ -23,11 +23,10 @@ row by row.
 ## Arguments
 - start: A `Date` or a `DateTime`, or a column of either.
 - end: A value of the same type as `start`, or a column of it.
-- unit: What to count: `second`, `minute`, `hour`, `day`, `week`, `month` or `year`; `day`
-  unless given. The unit is never chosen from the data.
+- unit: What to count: `second`, `minute`, `hour`, `day`, `week`, `month` or `year`, `day` unless given. The unit is never chosen from the data.
 
 ## Value
-An Int; a column of Ints when either argument is a column.
+An Int, or a column of Ints when either argument is a column.
 
 ## Missing values
 `NA` in `start` or in `end` gives `NA` for that row, without a note: a time that is not known
@@ -37,8 +36,8 @@ has no distance to another. Nothing is dropped.
 ### Months and years
 A month has no fixed length, so months are counted on the calendar: the count is the largest
 number of months that can be added to `start` without passing `end`. Adding a month keeps the
-day of the month and, where the month is too short, takes its last day, as `add_time` does;
-so 31 January to 28 February is 1 month, and 31 January to 27 February is 0. A year is twelve
+day of the month and, where the month is too short, takes its last day, as `add_time` does.
+So 31 January to 28 February is 1 month, and 31 January to 27 February is 0. A year is twelve
 such months, so 29 February 2024 to 28 February 2025 is 1 year. Counting backwards follows the
 same rule from `start`: 28 February back to 31 January is 0 months, since one month before
 28 February is 28 January.
@@ -48,7 +47,7 @@ A week is seven days, counted from `start`, not a calendar week: Friday to the n
 0 weeks. For the week of the year a date falls in, use `week`.
 
 ### Exactness
-Integer arithmetic on the day counts of two dates, or on the microseconds of two times; no
+Integer arithmetic on the day counts of two dates, or on the microseconds of two times. No
 result is rounded.
 
 ## A common mistake
@@ -67,8 +66,8 @@ Count days, or read the columns as times with `datetime`.
 | time_between(a, b, unit: month) | lubridate::interval(a, b) %/% months(1) | datediff(a, b, "month") |
 | time_between(a, b, unit: year) | lubridate::interval(a, b) %/% years(1) | datediff(a, b, "year") |
 
-R's `difftime` picks its unit from the data unless `units =` is given, and keeps the fraction;
-here the unit is `day` unless written and the result is whole. The month and year counts agree
+R's `difftime` picks its unit from the data unless `units =` is given, and keeps the fraction.
+Here the unit is `day` unless written and the result is whole. The month and year counts agree
 with `lubridate`'s, month-end clamping included. Stata's `mofd(b) - mofd(a)` counts calendar
 months crossed instead, 31 January to 1 February being one.
 

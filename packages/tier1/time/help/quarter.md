@@ -10,7 +10,7 @@ The quarter of the year a date, or a date and time, falls in: January to March 1
 - d: A `Date` or a `DateTime`, or a column of either.
 
 ## Value
-An Int from 1 to 4; a column of Ints when `d` is a column.
+An Int from 1 to 4, or a column of Ints when `d` is a column.
 
 ## Missing values
 `NA` gives `NA`. In a column each row is taken by itself: a row with `NA` stays `NA`, no row is dropped and nothing is printed for it.
@@ -31,8 +31,8 @@ Read the text first: `quarter(date("2026-10-16"))` is 4.
 | quarter(d) | lubridate::quarter(d) | quarter(d) |
 
 Base R's `quarters(d)` gives text, `"Q4"`. For the year and the quarter together Stata has
-`qofd(d)`, a count of quarters since 1960 that reads as a quarter only under a display format;
-here `start_of(d, quarter)` gives the first day of the quarter as a date, which sorts, plots and
+`qofd(d)`, a count of quarters since 1960 that reads as a quarter only under a display format.
+Here `start_of(d, quarter)` gives the first day of the quarter as a date, which sorts, plots and
 declares the time of a panel.
 
 ## Related tasks
@@ -52,7 +52,7 @@ month, year, week, date
 > quarter(date("2026-03-31"))
 1
 
-// Row by row on a column; the missing day stays missing.
+// Row by row on a column. The missing day stays missing.
 > let sales = frame(sold = [date("2026-01-05"), date("2024-02-29"), NA])
 > sales.add(q = quarter(sold))
 frame: 3 rows × 2 variables
@@ -62,7 +62,7 @@ frame: 3 rows × 2 variables
   2   2024-02-29    1
   3   NA           NA
 
-// The shipped firms by the quarter they were founded in.
+// The built-in firms by the quarter they were founded in.
 > dataset(firms).add(q = quarter(founded)).aggregate(firms = n(), by: q)
 frame: 4 rows × 2 variables
 

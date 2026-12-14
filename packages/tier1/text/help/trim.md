@@ -15,7 +15,7 @@ space, and Stata's `strtrim`.
 - s: The text, or a column of texts.
 
 ## Value
-A Str; a column of Strs when `s` is a column.
+A Str, or a column of Strs when `s` is a column.
 
 ## Missing values
 `NA` gives `NA`. In a column each row is taken by itself: a row with `NA` stays `NA`, no row is dropped and nothing is printed for it.
@@ -23,7 +23,7 @@ A Str; a column of Strs when `s` is a column.
 ## Coming from R or Stata
 | trim(s) | trimws(s) | strtrim(s), or ustrtrim(s) |
 
-R's `trimws` removes spaces, tabs and line breaks unless told more; Stata's `strtrim` removes
+R's `trimws` removes spaces, tabs and line breaks unless told more. Stata's `strtrim` removes
 blanks only. `trim` removes every kind of white space Unicode knows, the no-break space that a
 spreadsheet or a web page leaves behind among them.
 

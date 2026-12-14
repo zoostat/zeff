@@ -14,7 +14,7 @@ The hour of the day of a date and time, as a whole number on the 24-hour clock: 
 - dt: A `DateTime`, or a column of them.
 
 ## Value
-An Int from 0 to 23; a column of Ints when `dt` is a column.
+An Int from 0 to 23, or a column of Ints when `dt` is a column.
 
 ## Missing values
 `NA` gives `NA` for that row, without a note. Nothing is dropped.
@@ -26,7 +26,7 @@ not put midnight in its place without being asked. `to(d, DateTime)` makes a dat
 that starts it.
 
 ### The clock read
-A `DateTime` carries no time zone in 1.0, so the hour is read from the value as written; text
+A `DateTime` carries no time zone in 1.0, so the hour is read from the value as written. Text
 that came with an offset was moved to UTC when it was read, with a warning (W0702).
 
 ### Exactness
@@ -44,7 +44,7 @@ Read the text with `datetime`, or write `to(d, DateTime)` where midnight is mean
 ## Coming from R or Stata
 | hour(dt) | lubridate::hour(dt) | hh(dt) |
 
-R's base form is `as.integer(format(dt, "%H"))`. Both read the clock in the time zone the value carries; Zeff reads the value as it stands, which for text read with an offset is UTC.
+R's base form is `as.integer(format(dt, "%H"))`. Both read the clock in the time zone the value carries. Zeff reads the value as it stands, which for text read with an offset is UTC.
 
 ## Related tasks
 - For the other parts of the clock, use `minute` and `second`.

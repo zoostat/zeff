@@ -13,7 +13,7 @@ the share of ones caught against the share of noughts flagged. The area under it
 chance that a one taken at random has a higher fitted probability than a nought taken at
 random: 0.5 for a model that knows nothing, 1 for one that ranks perfectly.
 
-`curve(type: roc)` prints the area with DeLong's confidence interval; `estimates()` of it
+`curve(type: roc)` prints the area with DeLong's confidence interval. `estimates()` of it
 gives the points and `plot()` draws the curve. With `newdata:` the curve is of rows the model
 did not see.
 

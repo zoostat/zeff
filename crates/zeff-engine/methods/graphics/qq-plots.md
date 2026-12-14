@@ -9,7 +9,7 @@ qq_plot(x)
 ## What it is
 A normal Q–Q plot sets the ordered values of a variable against what a normal sample of that
 size would give. Points along the line mean a normal shape. Points that curve away at both
-ends mean heavier tails; a bow to one side means skewness; steps mean values that repeat.
+ends mean heavier tails. A bow to one side means skewness. Steps mean values that repeat.
 
 It shows what kind of departure there is, which a test of normality does not, and it stays
 readable with many rows, when a test rejects for nothing. The residuals of a model are

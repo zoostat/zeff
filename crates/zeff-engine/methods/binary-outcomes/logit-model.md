@@ -10,7 +10,7 @@ glm(y ~ x, family: binomial)
 For an outcome that is 0 or 1, a straight line for the probability would leave the range of 0
 to 1. The logit model makes the logarithm of the odds, p / (1 − p), a linear function of the
 regressors, and is fitted by maximum likelihood. A coefficient is the change in the log odds
-for one more unit of its regressor; its sign and its test read as in a regression, its size
+for one more unit of its regressor. Its sign and its test read as in a regression, its size
 does not.
 
 For sizes that can be read, `summary(exponentiate: true)` prints the coefficients as odds

@@ -201,3 +201,13 @@ About 365 places in these pages were rewritten, and the 60 long sentences were p
 **For the owner.** Nothing to decide.
 
 **Next.** Step 10f, `[function]` (model 2 · high): the prose of `time`, `text`, `identify` and the method pages.
+
+## 14 December 2026, step 10f: the prose of `time`, `text`, `identify` and the method pages
+
+About 365 places in these pages were rewritten, and the 28 long sentences were parted by hand. "Held fixed" became "kept fixed", as in the messages of `identify`. No example, output or stored output changed.
+
+**Green.** The routine; every test.
+
+**For the owner.** Nothing to decide.
+
+**Next.** Step 10g, `[function]` (model 2 · high): the diagnostic pages, the README and the sample script's comments; then the check refuses help pages and front pages.

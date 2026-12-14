@@ -5,7 +5,7 @@ First match of a regular expression (Rust regex syntax, section 3.8)
 
 ## Description
 The first part of the text that matches `pattern`, a regular expression in the syntax of
-section 3.8 of the Language Reference, or `NA` when nothing matches; a pattern that matches
+section 3.8 of the Language Reference, or `NA` when nothing matches. A pattern that matches
 the empty text gives the empty text where it first does. The whole match is returned, groups
 included, so the pattern is written for the part wanted: `extract(s, "[0-9]+")` is the first
 number. A pattern the engine cannot read is Z0419. `NA` in either argument gives `NA`. Given a
@@ -17,7 +17,7 @@ Stata's `regexs` after `regexm`.
 - pattern: A regular expression.
 
 ## Value
-A Str, `NA` when nothing matches; a column of Strs when `s` is a column.
+A Str, `NA` when nothing matches, or a column of Strs when `s` is a column.
 
 ## Missing values
 `NA` in the text or in the pattern gives `NA`, and so does a text with no match. In a column each row keeps its place, so the result lines up with the frame.
@@ -35,7 +35,7 @@ Match what is wanted directly, or in two steps: `extract(extract("price: 12 EUR"
 | extract(s, "[0-9]+") | regmatches(s, regexpr("[0-9]+", s, perl = TRUE)) | regexs(0) after regexm(s, "[0-9]+") |
 
 R's `regmatches` leaves out the texts with no match, so its result is shorter than its input and
-no longer lines up with the data; here a text with no match gives `NA` in its own row.
+no longer lines up with the data. Here a text with no match gives `NA` in its own row.
 `stringr::str_extract` in R behaves as `extract` does.
 
 ## Related tasks

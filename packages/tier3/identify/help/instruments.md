@@ -16,7 +16,7 @@ way. Whether a variable is one cannot be read from the data. It is a matter of w
 assumed of the causes, which the graph writes down.
 
 The function goes through the observed variables of the graph and lists each one that
-would do, with the smallest set of other observed variables that must be held fixed for it to
+would do, with the smallest set of other observed variables that must be kept fixed for it to
 do. A variable listed with nothing given is an instrument as it stands. One listed with a set
 is a conditional instrument: it is related to the outcome by some other way too, and the set
 closes that way.
@@ -27,8 +27,8 @@ regressors of the model. How strong the instrument is in the data is another que
 
 ## Arguments
 - g: The causal graph, a `dag { }` block or a name it is kept under.
-- exposure: The cause whose effect is wanted; a node of `g`.
-- outcome: The effect; a node of `g`.
+- exposure: The cause whose effect is wanted, a node of `g`.
+- outcome: The effect, a node of `g`.
 
 ## Value
 A `TestResult` that prints the list as a table of two columns: the instrument, and the
@@ -48,8 +48,8 @@ the whole graph the set does not d-separate it from the exposure. These are the 
 `exclusion_check` asks of an instrument in a fitted model, with the last made a condition.
 
 The sets are tried from the smallest, and of one size in the order of the names, so each
-instrument is listed with one set, the first of the smallest; other sets may do as well. A
-variable the data are `selected` on is held fixed in every question; when the data are
+instrument is listed with one set, the first of the smallest. Other sets may do as well. A
+variable the data are `selected` on is kept fixed in every question. When the data are
 selected on something the exposure or the outcome brings about, nothing is an instrument. A
 bidirected edge, `a <-> b`, stands for a common cause that is not observed.
 
@@ -74,7 +74,7 @@ Write the variable into the graph with its arrows, or name a node the graph has.
 | g.instruments(exposure: x, outcome: y) | dagitty::instrumentalVariables(g, exposure = "x", outcome = "y") | no command |
 
 dagitty removes the arrow from the exposure to the outcome where Zeff removes every arrow
-that leaves the exposure, so the two can differ on a graph with a mediator; they have not been
+that leaves the exposure, so the two can differ on a graph with a mediator. They have not been
 run side by side. Stata has no command for causal graphs.
 
 ## Related tasks
@@ -91,7 +91,7 @@ pearl2009, section 7.4.5
 ivreg, exclusion_check, adjustment_sets, dag, first_stage
 
 ## Examples
-// Ability is not observed, so no controls give the effect of training; the offer of a place and the distance to the course are instruments.
+// Ability is not observed, so no controls give the effect of training. The offer of a place and the distance to the course are instruments.
 > let g = dag {
 >     [offer, distance] -> training -> productivity
 >     ability -> [training, productivity]
@@ -106,7 +106,7 @@ instruments: 2 for the effect of training on productivity
 
 latent, so no instrument and in no set: ability
 
-// An instrument that needs a variable held fixed: region moves both the offers and productivity.
+// An instrument that needs a variable kept fixed: region moves both the offers and productivity.
 > dag {
 >     offer -> training -> productivity
 >     region -> [offer, productivity]

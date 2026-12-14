@@ -13,7 +13,7 @@ for three identical rows. `analytic` weights are precisions, for a row that is i
 of several observations. `sampling` weights are the number of people a surveyed person stands
 for, and bring robust standard errors with them.
 
-The coefficients are the same for the three kinds; the standard errors, and the number of
+The coefficients are the same for the three kinds. The standard errors, and the number of
 observations printed, are not. A row with a missing weight is left out and counted, and a
 weight below nought is refused. The weight is a variable of the frame, computed first where it
 must be computed.
@@ -42,4 +42,4 @@ reg weights: weight_type:
 | d.reg(y ~ a, weights: w, weight_type: frequency) | lm(y ~ a, data = d[rep(seq_len(nrow(d)), d$w), ]) | regress y a [fweight = w] |
 | d.reg(y ~ a, weights: w, weight_type: sampling) | survey::svyglm(y ~ a, design = survey::svydesign(~1, weights = ~w, data = d)) | regress y a [pweight = w] |
 
-R's `lm` has one kind of weight, the analytic; Stata names the kind in the brackets, as here.
+R's `lm` has one kind of weight, the analytic. Stata names the kind in the brackets, as here.

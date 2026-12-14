@@ -7,10 +7,10 @@ Split text into a list
 The pieces of the text between the matches of `sep`, a regular expression in the syntax of
 section 3.8 of the Language Reference, in order, as a list of texts: `split("a,b,c", ",")` is
 `["a", "b", "c"]`. Every piece is kept, the empty one before a leading separator or after a
-trailing one included, so that `join(split(s, ","), sep: ",")` gives `s` back; R's `strsplit`
+trailing one included, so that `join(split(s, ","), sep: ",")` gives `s` back. R's `strsplit`
 drops a trailing empty piece. A pattern that matches the empty text splits between the scalar
 values, `split("abc", "")` giving the three characters. A literal separator that is special in
-a pattern is escaped, `split("a.b", r"\.")` or `split("a|b", r"\|")`; a raw string, `r"..."`, has no escapes of its own and is the form for patterns (section 3.1). A pattern the engine cannot
+a pattern is escaped, `split("a.b", r"\.")` or `split("a|b", r"\|")`. A raw string, `r"..."`, has no escapes of its own and is the form for patterns (section 3.1). A pattern the engine cannot
 read is Z0419. `NA` in either argument gives `NA`. `split` works on one text, not on a column
 (Z0401), since a column holds one value per row and never a list. Like R's
 `strsplit(s, sep, perl = TRUE)`.
@@ -37,9 +37,9 @@ Escape the character in a raw string: `split("a[1]", r"\[")` gives `a` and `1]`.
 ## Coming from R or Stata
 | split(s, ",") | strsplit(s, ",", perl = TRUE)[[1]] | tokenize "`s'", parse(",") |
 
-R's `strsplit` drops an empty piece after a trailing separator; here every piece is kept, so the
+R's `strsplit` drops an empty piece after a trailing separator. Here every piece is kept, so the
 pieces joined again give the text back. Stata's `split` is a command that makes new variables
-from one variable of the data; `split` here works on one text and gives a list. Stata's
+from one variable of the data. `split` here works on one text and gives a list. Stata's
 `tokenize` with `parse(",")` keeps each comma as a piece of its own.
 
 ## Related tasks

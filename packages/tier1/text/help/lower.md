@@ -7,8 +7,8 @@ Lower case by Unicode simple case mapping, one scalar value to one
 The text in lower case: each Unicode scalar value is replaced by its simple lower-case mapping,
 one value to one, so that the text's length never changes (section 3.8 of the Language
 Reference). A Greek capital sigma becomes `σ` wherever it stands, since the final form is a
-rule of words that the mapping does not apply; accented capitals, Greek and Cyrillic map as
-expected; digits, punctuation, CJK and emoji are unchanged. No locale is consulted, so the
+rule of words that the mapping does not apply. Accented capitals, Greek and Cyrillic map as
+expected. Digits, punctuation, CJK and emoji are unchanged. No locale is consulted, so the
 result is the same on every machine. `NA` gives `NA`. Given a column, it applies row by row.
 Like R's `tolower`.
 
@@ -16,7 +16,7 @@ Like R's `tolower`.
 - s: The text, or a column of texts.
 
 ## Value
-A Str of the same length; a column of Strs when `s` is a column.
+A Str of the same length, or a column of Strs when `s` is a column.
 
 ## Missing values
 `NA` gives `NA`. In a column each row is taken by itself: a row with `NA` stays `NA`, no row is dropped and nothing is printed for it.
@@ -24,8 +24,8 @@ A Str of the same length; a column of Strs when `s` is a column.
 ## Coming from R or Stata
 | lower(s) | tolower(s) | strlower(s), or ustrlower(s) |
 
-Stata's `strlower` changes the letters A to Z only; `ustrlower` knows the accented ones. R's
-`tolower` follows the computer's language setting; here the mapping is Unicode's and the same on
+Stata's `strlower` changes the letters A to Z only. `ustrlower` knows the accented ones. R's
+`tolower` follows the computer's language setting. Here the mapping is Unicode's and the same on
 every machine.
 
 ## Related tasks

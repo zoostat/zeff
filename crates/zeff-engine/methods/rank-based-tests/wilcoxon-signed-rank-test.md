@@ -9,7 +9,7 @@ wilcoxon_test(a, b, paired: true)
 ## What it is
 Where the differences within pairs have heavy tails or a few wild values, the mean is a poor
 summary and the t test loses its power. The signed-rank test ranks the differences by size
-and asks whether the positive ones and the negative ones have ranks alike; it supposes the
+and asks whether the positive ones and the negative ones have ranks alike. It supposes the
 differences symmetric and nothing more.
 
 The printout gives the pseudomedian of the differences with its interval, an estimate of

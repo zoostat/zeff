@@ -39,4 +39,4 @@ t_test group: equal_var: effect:
 | d.t_test(x, group: g) | t.test(x ~ g, data = d) | ttest x, by(g) unequal welch |
 | d.t_test(x, group: g, equal_var: true) | t.test(x ~ g, data = d, var.equal = TRUE) | ttest x, by(g) |
 
-R's `t.test` is Welch's unless told otherwise, as here; Stata's `ttest` pools the variances unless told otherwise.
+R's `t.test` is Welch's unless told otherwise, as here. Stata's `ttest` pools the variances unless told otherwise.

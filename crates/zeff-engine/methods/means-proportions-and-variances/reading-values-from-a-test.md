@@ -9,10 +9,9 @@ t.statistic(), t.p_values(), t.ci()
 ## What it is
 A test prints its hypotheses, its statistic and its conclusion, and each part can be had as
 a value: to report in a sentence, to collect over many tests, or to check against a figure
-published elsewhere. `statistic`, `df` and `p_values` give the three numbers of the test;
-`estimates` and `ci` what was estimated, such as the difference of two means, with its
-interval; `effect_size` the standardised effect; `h0`, `h1` and `alternative` the
-hypotheses as the test stated them.
+published elsewhere. `statistic`, `df` and `p_values` give the three numbers of the test. `estimates` and `ci` give what was estimated, such as the
+difference of two means, with its interval, and `effect_size` the standardised effect. `h0`, `h1`
+and `alternative` give the hypotheses as the test stated them.
 
 Every test gives these by the same names, so a script reads a t test, a chi-square test and
 a rank test in one way.

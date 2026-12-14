@@ -8,7 +8,7 @@ facet(by: g)
 
 ## What it is
 Small panels on shared axes are the surest way to compare groups: the eye moves from one to
-the next and sees what differs. `facet(by:)` gives a panel to each value of a variable;
+the next and sees what differs. `facet(by:)` gives a panel to each value of a variable.
 `rows:` and `cols:` lay two variables out as a grid.
 
 The panels share their axes unless `scales:` frees them, which helps when the groups differ

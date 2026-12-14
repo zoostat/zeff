@@ -8,9 +8,9 @@ fit.margins(at: {x: [a, b]})
 
 ## What it is
 An adjusted prediction is the mean of the model's predictions over the rows after a variable
-has been set to a value in every one of them: the share that would take the training if
+has been set to a value in every one of them. An example is the share that would take the training if
 everyone were offered it, and if no one were. The difference between two of them is an
-effect; each by itself is a level, which a reader often wants as well.
+effect. Each by itself is a level, which a reader often wants as well.
 
 `margins` with no variable named gives it, at the values of `at:`. For a `glm` the
 predictions are probabilities. `predict`, by contrast, gives the prediction for each row of

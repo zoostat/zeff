@@ -11,9 +11,8 @@ Where a latent variable acts on both the exposure and the outcome, no adjustment
 exists. An instrument can still give the effect: a variable that is related to the exposure
 and joined to the outcome by no path but through it.
 
-`instruments` lists the variables the graph allows, each with the variables that must be held
-fixed for it to serve, if any. A latent variable is no instrument and is in no set. The
-list says what the assumptions permit; whether an instrument is strong enough is a
+`instruments` lists the variables the graph allows, each with the variables that must be kept fixed for it to serve, if any. A latent variable is no instrument and is in no set. The
+list says what the assumptions permit. Whether an instrument is strong enough is a
 question for the data.
 
 ## Example

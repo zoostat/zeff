@@ -12,8 +12,8 @@ column's total. Pearson's chi-squared statistic adds up, over the cells, how far
 lie from those expected ones, and is read on a chi-squared distribution.
 
 With one variable and `p:`, the test is of goodness of fit: whether the counts of its values
-agree with stated shares. The approximation serves when the expected counts are not small;
-for a small table, Fisher's exact test needs none. The statistic says that a relation exists,
+agree with stated shares. The approximation serves when the expected counts are not small.
+For a small table, Fisher's exact test needs none. The statistic says that a relation exists,
 not how strong it is: with many rows a weak one is significant.
 
 ## Example

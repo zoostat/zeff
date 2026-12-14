@@ -14,7 +14,7 @@ what is left, and tests each against what is left.
 
 Written with a formula, `a * b` standing for both factors and their interaction. Where the
 groups are of unequal size the sums of squares depend on the order of adjustment: type 2, the
-default, adjusts each term for every other that does not contain it; `type: 1` takes the
+default, adjusts each term for every other that does not contain it. `type: 1` takes the
 terms in the order written and `type: 3` adjusts each for all the others. Each term has its
 partial eta squared.
 
@@ -42,4 +42,4 @@ anova type: effect:
 ## Coming from R or Stata
 | d.anova(y ~ a * b) | car::Anova(lm(y ~ a * b, data = d), type = 2) | anova y a##b, after which the sums of squares are partial (type 3) |
 
-R's `anova` of an `lm` gives type 1, in the order written; Stata's `anova` gives type 3.
+R's `anova` of an `lm` gives type 1, in the order written. Stata's `anova` gives type 3.

@@ -12,7 +12,7 @@ regression with a squared term or an interaction is half the story. The marginal
 regressor is the change in the predicted outcome, here the probability, for one more unit of
 it, computed for each row at that row's own values and then averaged.
 
-For a number the effect is a slope, written dy/dx; for a 0/1 variable or a category it is the
+For a number the effect is a slope, written dy/dx. For a 0/1 variable or a category it is the
 difference between the levels. Standard errors are by the delta method and follow those of
 the fit, robust or clustered where it is.
 

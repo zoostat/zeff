@@ -8,13 +8,12 @@ import(path), data.save(path)
 
 ## What it is
 An analysis begins with a file. `import` reads delimited text, CSV and TSV, and gives a
-frame, with the type of each column guessed from its values and a note saying what was read:
-how many rows, how many variables, and what the format cannot carry, such as labels.
+frame, with the type of each column guessed from its values and a note saying what was read. It says how many rows, how many variables, and what the format cannot carry, such as labels.
 
 A path starts at the project's folder, so a script reads the same file wherever it is run
-from; `zeff:` in front names a file that ships with Zeff. Options name the separator, a
+from. `zeff:` in front names a file that ships with Zeff. Options name the separator, a
 decimal comma, the type of a column or the codes that mean missing. `save` writes a frame
-back as CSV or TSV, by the ending of the name it is given. The shipped datasets, with their labels, come from `dataset`.
+back as CSV or TSV, by the ending of the name it is given. The built-in datasets, with their labels, come from `dataset`.
 
 ## Example
 > let wages = import("zeff:wages.csv")

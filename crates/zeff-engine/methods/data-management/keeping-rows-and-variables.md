@@ -8,13 +8,13 @@ where(condition), select([a, b]), sort(x)
 
 ## What it is
 Three steps cut a frame to what an analysis needs. `where` keeps the rows for which a
-condition is true; conditions are joined with `&&` for and, `||` for or. `select` keeps the
+condition is true. Conditions are joined with `&&` for and, `||` for or. `select` keeps the
 variables named, and `drop` leaves the named ones out. `sort` puts the rows in the order of
 a variable, largest first with `desc: true`.
 
 A row for which the condition cannot be decided, because a value in it is missing, is
 dropped, and a note counts such rows, so a comparison with a missing wage never passes
-silently as false. Each step gives a new frame; the one it started from is unchanged.
+silently as false. Each step gives a new frame. The one it started from is unchanged.
 
 ## Example
 > let w = dataset(wages)
@@ -49,4 +49,4 @@ between
 | d.select([a, b]) | d[, c("a", "b")] | keep a b |
 | d.sort(a, desc: true) | d[order(-d$a), ] | gsort -a |
 
-In Stata a missing value is larger than any number, so `keep if a > 1` keeps the rows with no value of `a`; here they are dropped and counted.
+In Stata a missing value is larger than any number, so `keep if a > 1` keeps the rows with no value of `a`. Here they are dropped and counted.

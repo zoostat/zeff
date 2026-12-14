@@ -11,7 +11,7 @@ Classical standard errors suppose that the errors have one variance. Where their
 changes with a regressor, as wages spread out with schooling, the classical errors are too
 small or too large, and so are the tests and intervals built on them. Robust errors estimate
 the variance of each coefficient from the squared residuals themselves. The coefficients do
-not change; only their standard errors do.
+not change. Only their standard errors do.
 
 Write `se: robust` for the correction called HC1, which is the one Stata's `robust` applies.
 `se: hc2` and `se: hc3` weigh each residual by its leverage and suit small samples. The same

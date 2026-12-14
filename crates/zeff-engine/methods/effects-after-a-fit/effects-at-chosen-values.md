@@ -1,7 +1,7 @@
 # Effects at chosen values
 
 ## Summary
-The effect of one regressor with another held at a value, or at several in turn.
+The effect of one regressor with another fixed at a value, or at several in turn.
 
 ## Call
 fit.margins(vars, at: {x: [a, b]})
@@ -9,7 +9,7 @@ fit.margins(vars, at: {x: [a, b]})
 ## What it is
 An effect may differ along another variable: of an offer among the young and among the old,
 of schooling early and late in a career. `at:` sets a variable to a value in every row
-before the effect is computed and averaged; a list of values gives a row of the table for
+before the effect is computed and averaged, or a list of values gives a row of the table for
 each.
 
 Every variable not named in `at:` stays as it is in the data, so the comparison is of the

@@ -8,11 +8,11 @@ fisher_test(a, b)
 
 ## What it is
 The chi-squared test leans on an approximation that fails when a cell is expected to hold
-few rows. Fisher's test needs none: with the margins of the table held fixed, it computes the
+few rows. Fisher's test needs none: with the margins of the table kept fixed, it computes the
 probability of every table as far from independence as the one observed, or further.
 
 For a table of two by two it also gives the odds ratio with its interval. It is exact in
-that its p-value is never too small; with small counts it is somewhat conservative.
+that its p-value is never too small. With small counts it is somewhat conservative.
 
 ## Example
 > let staff = dataset(staff)

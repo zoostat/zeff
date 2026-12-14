@@ -8,7 +8,7 @@ histogram(x), density(x)
 
 ## What it is
 The first picture of a measured variable shows its distribution. A histogram counts the
-values in bins of one width and draws a bar for each; a density draws the same shape as a
+values in bins of one width and draws a bar for each. A density draws the same shape as a
 smooth line. Either shows what a mean and a standard deviation cannot: a long tail, two
 peaks, values far from the rest.
 

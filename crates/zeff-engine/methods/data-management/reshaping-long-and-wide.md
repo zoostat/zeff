@@ -11,7 +11,7 @@ Repeated measurements come in two shapes. Long: a row for each unit in each peri
 what a model wants. Wide: a row for each unit and a column for each period, which is what a
 paired test wants and how many spreadsheets arrive.
 
-`to_wide` spreads one variable into columns, named by the values of another; `to_long`
+`to_wide` spreads one variable into columns, named by the values of another. `to_long`
 gathers columns that share the start of their name back into rows. Each prints a note of
 what it did, and of the variables it left out because they were not named as identifying the
 unit.

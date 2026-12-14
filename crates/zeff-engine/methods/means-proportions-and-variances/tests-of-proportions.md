@@ -8,12 +8,11 @@ proportion_test(x, p: 0.5), proportion_test(x, group: g)
 
 ## What it is
 For a variable of yes and no, the quantity of interest is the share of yes. With `p:` the
-test asks whether the population's share is a stated value; with `group:` whether two groups
-have the same share. Both are z tests on the normal approximation, which serves when each
+test asks whether the population's share is a stated value, and with `group:` whether two groups have the same share. Both are z tests on the normal approximation, which serves when each
 group has more than a handful of each answer.
 
 The interval for one share is Wilson's, which behaves well near 0 and 1 where the textbook
-interval does not; for a difference it is Newcombe's. `ci:` chooses another, and
+interval does not. For a difference it is Newcombe's. `ci:` chooses another, and
 `correct: true` applies the continuity correction.
 
 ## Example

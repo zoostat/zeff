@@ -8,8 +8,8 @@ fit.influence(), fit.influence_plot()
 
 ## What it is
 A few rows can decide a coefficient. A row has leverage when its regressors lie far from the
-others'; it has a large studentized residual when the model, fitted without it, misses it
-badly; and Cook's distance joins the two, measuring how far all the fitted values move when
+others'. It has a large studentized residual when the model, fitted without it, misses it
+badly, and Cook's distance joins the two, measuring how far all the fitted values move when
 the row is left out.
 
 `influence` gives the three for every row the fit used, as a frame that can be sorted and

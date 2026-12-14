@@ -4,7 +4,7 @@
 A causal graph, written as a block of arrows
 
 ## In brief
-- `dag { a -> b }` states that `a` is a cause of `b`; each line of the block is an edge or a chain of edges.
+- `dag { a -> b }` states that `a` is a cause of `b`. Each line of the block is an edge or a chain of edges.
 - `a <-> b` is an unobserved common cause, `[a, b] -> c` several causes at once, and `latent u` a variable that is not observed.
 - The block is a value: keep it with `let`, print it, compare two with `equal`.
 
@@ -37,7 +37,7 @@ once, and the two declarations.
 
 ## Details
 There are three links. `a -> b` is a direct causal effect of `a` on `b`. `a <-> b` says that
-the two share a cause that is not in the graph; it is the same link whichever side is written
+the two share a cause that is not in the graph. It is the same link whichever side is written
 first. `a -- b` is a link without direction, for drawing only. An edge written twice is one
 edge.
 
@@ -46,7 +46,7 @@ it. A block that has one is refused, and the message names the cycle from its fi
 to it again. An edge from a node to itself is refused, and so is a node declared both `latent`
 and `selected`, since data cannot be selected on what is not observed (Z0508).
 
-The lines of a block end at the end of the line; there is no comma between them. A name that
+The lines of a block end at the end of the line. There is no comma between them. A name that
 is not letters, digits and `_`, or that is a reserved word, is written in backticks,
 `` `gross sales` -> profit ``, as anywhere else. `latent` and `selected` are ordinary names
 where an edge follows them.
@@ -69,9 +69,9 @@ each acts on the other later, write a node for each period, `price_1 -> demand_2
 | dag { a -> b } | dagitty::dagitty("dag { a -> b }") | no command |
 | dag { a <-> b } | dagitty::dagitty("dag { a <-> b }") | no command |
 
-In R the graph is text given to `dagitty`, read when the script runs; here it is code, checked
+In R the graph is text given to `dagitty`, read when the script runs. Here it is code, checked
 with the rest of the script before anything runs. dagitty marks a variable as latent or
-adjusted inside square brackets after its name; here `latent` and `selected` are lines of the
+adjusted inside square brackets after its name. Here `latent` and `selected` are lines of the
 block. Stata has no command for causal graphs.
 
 ## Related tasks

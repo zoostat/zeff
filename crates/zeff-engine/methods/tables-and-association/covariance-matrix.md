@@ -12,7 +12,7 @@ the units of the variables, and the diagonal of the matrix holds their variances
 methods that work from second moments take as their input.
 
 Each pair uses the rows where both variables have a value. A matrix built that way need not
-be one that any complete data could give; `missing: listwise` keeps only the rows complete in
+be one that any complete data could give. `missing: listwise` keeps only the rows complete in
 every variable, and gives a matrix that is.
 
 ## Example

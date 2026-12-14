@@ -1,7 +1,7 @@
 # Tukey's comparisons
 
 ## Summary
-Every pair of group means compared, with the error rate held over all the pairs together.
+Every pair of group means compared, with the error rate controlled over all the pairs together.
 
 ## Call
 fit.posthoc()
@@ -14,7 +14,7 @@ level chosen.
 
 `posthoc` follows an `anova` and gives a row for each pair: the difference, its standard
 error, the adjusted p-value and the simultaneous interval. Tukey's method pools the variance
-over the groups; where the analysis did not suppose equal variances, a note says so and
+over the groups. Where the analysis did not suppose equal variances, a note says so and
 points at the Games–Howell comparisons.
 
 ## Example

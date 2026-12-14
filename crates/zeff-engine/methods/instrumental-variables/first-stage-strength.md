@@ -10,7 +10,7 @@ iv.first_stage()
 An instrument that barely moves the regressor leaves two-stage least squares with almost
 nothing to work on: the estimate is then biased towards the least-squares one and its
 standard error misleads. The first stage is the regression of the instrumented regressor on
-the instruments and the other regressors, and its strength is read from the F statistic of
+the instruments and the other regressors. Its strength is read from the F statistic of
 the instruments alone and from the partial R², the share of the regressor they explain once
 the others are accounted for.
 

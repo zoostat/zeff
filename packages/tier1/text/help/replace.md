@@ -8,7 +8,7 @@ The text with every occurrence of `from` replaced by `to`: `from` is the text it
 `regex: true`, when it is a regular expression in the syntax of section 3.8 of the Language
 Reference. The replacement is plain text in both modes, so a `$` or a backslash in `to` stands
 for itself and no group is referred to. An empty literal `from` is refused (Z0401), as R refuses
-it; under `regex: true` an expression that matches the empty text inserts `to` between the
+it. Under `regex: true` an expression that matches the empty text inserts `to` between the
 characters and at both ends. A pattern the engine cannot read is Z0419. `NA` in any argument
 gives `NA`. Given a column, it applies row by row. Like R's `gsub(fixed = TRUE)` and
 `gsub(perl = TRUE)` with a plain replacement, and Stata's `subinstr`.
@@ -20,7 +20,7 @@ gives `NA`. Given a column, it applies row by row. Like R's `gsub(fixed = TRUE)`
 - regex: Read `from` as a regular expression.
 
 ## Value
-A Str; a column of Strs when `s` is a column.
+A Str, or a column of Strs when `s` is a column.
 
 ## Missing values
 `NA` in any of the three gives `NA`. In a column each row is taken by itself, and no row is dropped.
@@ -38,9 +38,9 @@ Leave `regex:` off for a text that is meant as it stands: `replace("1+1", "+", "
 | replace(s, "a", "b") | gsub("a", "b", s, fixed = TRUE) | subinstr(s, "a", "b", .) |
 | replace(s, "[0-9]+", "#", regex: true) | gsub("[0-9]+", "#", s, perl = TRUE) | ustrregexra(s, "[0-9]+", "#") |
 
-Every occurrence is replaced, as R's `gsub` does; R's `sub` and Stata's `regexr` replace the
+Every occurrence is replaced, as R's `gsub` does. R's `sub` and Stata's `regexr` replace the
 first only, and Stata's `subinstr` needs the full stop as its last argument to replace them all.
-In R the replacement may refer to a group, `\\1`; here the replacement is plain text. Stata's
+In R the replacement may refer to a group, `\\1`. Here the replacement is plain text. Stata's
 `replace` is another thing, the command that changes a variable: that is `update` here.
 
 ## Related tasks

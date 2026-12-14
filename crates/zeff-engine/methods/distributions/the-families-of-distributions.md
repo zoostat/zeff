@@ -15,7 +15,7 @@ table of names to learn family by family.
 
 The continuous families are the normal, log-normal, uniform, exponential, Student's t,
 chi-square, F, gamma, beta, Weibull and logistic, with the studentized range for Tukey's
-comparisons; the discrete ones are the binomial, Poisson, negative binomial and
+comparisons. The discrete ones are the binomial, Poisson, negative binomial and
 hypergeometric.
 
 ## Example
@@ -56,7 +56,7 @@ dist.hypergeometric
 | cdf(dist.poisson(4), 2) | ppois(2, 4) | poisson(4, 2) |
 | quantile(dist.tukey(groups: 3, df: 20), 0.95) | qtukey(0.95, 3, 20) | invtukeyprob(3, 20, 0.95) |
 
-R and Stata have a function for each family and each question, `qchisq` and `ppois`, `invchi2` and `poisson`; here the family is the value and the question is the function.
+R and Stata have a function for each family and each question, `qchisq` and `ppois`, `invchi2` and `poisson`. Here the family is the value and the question is the function.
 
 ## See also
 Densities and probabilities, Quantiles of a distribution, Random draws with a seed

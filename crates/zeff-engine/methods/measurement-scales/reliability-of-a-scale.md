@@ -13,8 +13,8 @@ Cronbach's alpha puts a number on that, from the correlations among the items: 0
 usual floor for research, and a scale above 0.9 may hold items that repeat one another.
 
 The table shows what each item contributes: its correlation with the sum of the others, and
-what alpha would be without it. An item worded the other way round is named in `reverse:`;
-left as it is, it runs against the rest and drags alpha down, and a warning says so. Rows
+what alpha would be without it. An item worded the other way round is named in `reverse:`.
+Left as it is, it runs against the rest and drags alpha down, and a warning says so. Rows
 with any item missing are left out and counted.
 
 ## Example

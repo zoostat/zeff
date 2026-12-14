@@ -39,4 +39,4 @@ date
 | time_between(a, b, unit: year) | lubridate::time_length(lubridate::interval(a, b), "years"), rounded down | age(a, b) |
 | add_time(d, 1, unit: month) | lubridate::add_with_rollback(d, months(1)) | no function of its own |
 
-Base R's `seq(d, by = "month", length.out = 2)` runs past the end of a short month into the next; `add_time` stops at the month's last day.
+Base R's `seq(d, by = "month", length.out = 2)` runs past the end of a short month into the next. `add_time` stops at the month's last day.

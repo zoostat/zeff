@@ -13,33 +13,33 @@ Parse text into a date and time
 ## Description
 Reads `s` as a date and time to the microsecond. Without `format:` the text must be ISO 8601:
 `2026-10-16T09:30`, `2026-10-16 09:30:00` or `2026-10-16T09:30:00.25`, with `T` or a space
-between the date and the time, seconds and a fraction optional, and a date alone read as midnight;
-a trailing `Z` or an offset such as `+02:00` is applied to reach UTC and counted in a warning
+between the date and the time, seconds and a fraction optional, and a date alone read as midnight.
+A trailing `Z` or an offset such as `+02:00` is applied to reach UTC and counted in a warning
 (W0702), since a `DateTime` carries no zone in 1.0 (section 3.8 of the Language Reference). With
 `format:` the text must match the format, written as the C library's `strftime` writes it, with `%H`, `%M` and
-`%S` for the time beside the date directives of `date`; a format with no hour reads midnight.
-Text that does not read, or an impossible date or time, becomes `NA` with a warning (W0203);
+`%S` for the time beside the date directives of `date`. A format with no hour reads midnight.
+Text that does not read, or an impossible date or time, becomes `NA` with a warning (W0203).
 `NA` gives `NA`. Given a column, `datetime` applies row by row and counts the rows in one
 warning. Every value is read as UTC and never shifted afterwards.
 
 With `epoch:` the first argument is a number of Unix time instead of text: `seconds` or
 `milliseconds` since 1970-01-01 00:00:00 UTC, negative before it, as logs and web data carry
-it. A whole number is exact; a number with a fraction is read to the nearest microsecond. A
+it. A whole number is exact. A number with a fraction is read to the nearest microsecond. A
 number outside years 1 to 9999 becomes `NA` with a warning (W0203). Text is refused with
 `epoch:`, and a number without it, so that a number such as 20261016 is never taken for a count
 of seconds.
 
 ## Arguments
-- s: The text, or a column of text; with `epoch:`, a number or a column of numbers.
+- s: The text, or a column of text. With `epoch:`, a number or a column of numbers.
 - format: The format the text is written in, when it is not ISO 8601.
 - epoch: What a number in `s` counts since 1970-01-01 00:00:00 UTC: `seconds` or `milliseconds`.
   Not given with `format:`.
 
 ## Value
-A `DateTime`; a column of them when `s` is a column.
+A `DateTime`, or a column of them when `s` is a column.
 
 ## Missing values
-`NA` gives `NA`, in the text or in the number, and nothing is printed for it. Text that cannot be read and a number outside the years 1 to 9999 become `NA` as well, and those are counted in a warning (W0203), so that a value missing in the data is told from one that the reading lost. No row is dropped.
+`NA` gives `NA`, in the text or in the number, and nothing is printed for it. Text that cannot be read and a number outside the years 1 to 9999 become `NA` as well. Those are counted in a warning (W0203), so that a value missing in the data is told from one that the reading lost. No row is dropped.
 
 ## Details
 Exact: seconds are kept to the microsecond and the calendar is that of `date`, so every target
@@ -62,10 +62,10 @@ Say what the number counts: `datetime(1763200800, epoch: seconds)`. A day writte
 | datetime(x, epoch: milliseconds) | as.POSIXct(x / 1000, origin = "1970-01-01", tz = "UTC") | x + tc(01jan1970 00:00:00) |
 
 R's `as.POSIXct` reads text in the time zone of the session unless `tz =` is given, so one
-script can give two instants on two machines; here text is read as it stands, and an offset
+script can give two instants on two machines. Here text is read as it stands, and an offset
 written in the text is applied to reach UTC, with a warning. Stata keeps a date and time as
 milliseconds since 1 January 1960 and the variable must be stored as a `double`, or the seconds
-are lost to rounding; here a `DateTime` is a type of its own, exact to the microsecond.
+are lost to rounding. Here a `DateTime` is a type of its own, exact to the microsecond.
 
 ## Related tasks
 - For a day with no time, use `date`.
@@ -78,7 +78,7 @@ are lost to rounding; here a `DateTime` is a type of its own, exact to the micro
 date, to, year, day
 
 ## Examples
-// ISO 8601 needs no format; seconds may be left out.
+// ISO 8601 needs no format. Seconds may be left out.
 > datetime("2026-10-16T09:30")
 2026-10-16T09:30:00
 

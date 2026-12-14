@@ -8,12 +8,12 @@ iv.exclusion_check(g, instrument:)
 
 ## What it is
 An instrument must reach the outcome through the instrumented regressor and in no other way.
-No test on the data can show that; it is an assumption, and the graph is where it is
+No test on the data can show that. It is an assumption, and the graph is where it is
 written. `exclusion_check` reads it there for a model fitted by `ivreg`.
 
-It answers four questions of the instrument: that it is no effect of the exposure; that every
-path from it to the outcome passes through the exposure; that no regressor of the fit lies
-below the exposure; and that it is related to the exposure at all. A path that breaks the
+It answers four questions of the instrument. Is it no effect of the exposure? Does every path
+from it to the outcome pass through the exposure? Does no regressor of the fit lie below the
+exposure? And is it related to the exposure at all? A path that breaks the
 restriction is printed, with a warning. Of a graph that declares variables the data are
 `selected` on it answers a fifth: that the data are not selected on something the exposure
 or the outcome brings about, in which no instrument is valid.

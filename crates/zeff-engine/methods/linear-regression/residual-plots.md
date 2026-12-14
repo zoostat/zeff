@@ -12,7 +12,7 @@ The residuals against the fitted values: is there a curve or a fan the model mis
 normal Q–Q plot of the standardized residuals: do they have the shape the tests assume, or
 heavier tails? The scale–location plot: does their spread change along the fitted values?
 
-`residual_plot` draws the three in panels; `kind:` draws one alone, or a histogram of the
+`residual_plot` draws the three in panels. `kind:` draws one alone, or a histogram of the
 residuals. For a model of a 0/1 outcome the residuals take two values at each fitted
 probability, and `kind: binned` draws their means in groups instead.
 

@@ -9,10 +9,10 @@ True where text contains a text or, with regex: true, a regular expression
 - `contains(s, "abc", ignore_case: true)`: either of them, capitals and small letters alike.
 
 ## Description
-Whether the text holds `pattern`: the text itself unless `regex: true`, when the pattern is a
-regular expression in the syntax of section 3.8 of the Language Reference (Unicode classes,
-anchors, alternation, groups and repetition; no back-references or look-around, so every match
-runs in linear time and reads the same on every machine). `ignore_case: true` folds case by
+Whether the text holds `pattern`, taken as text unless `regex: true`. With it the pattern is a
+regular expression in the syntax of section 3.8 of the Language Reference. That syntax has Unicode classes, anchors, alternation, groups and
+repetition, but no back-references or look-around, so every match runs in linear time and reads
+the same on every machine. `ignore_case: true` folds case by
 Unicode simple case folding in either mode. Every text contains the empty text. A pattern the
 engine cannot read is an error (Z0419) that names look-around and back-references when they are
 the cause. `NA` in the text or the pattern gives `NA`. Given a column, it applies row by row and
@@ -26,7 +26,7 @@ items, see `is_in`. Like R's `grepl(fixed = TRUE)` and `grepl(perl = TRUE)`.
 - ignore_case: Fold case before matching.
 
 ## Value
-A Bool; a column of Bools when `s` is a column.
+A Bool, or a column of Bools when `s` is a column.
 
 ## Missing values
 `NA` in the text or in the pattern gives `NA`. In a column each row is taken by itself, and no row is dropped.
@@ -46,8 +46,8 @@ Leave `regex:` off for a text that is meant as it stands, `contains("f(x)", "(")
 | contains(s, "abc", ignore_case: true) | grepl("abc", s, ignore.case = TRUE) | strpos(strlower(s), "abc") > 0 |
 
 R's `grepl` reads its pattern as a regular expression unless `fixed = TRUE` is given, so a full
-stop there matches any character; here the pattern is the text itself unless `regex: true`. For
-a missing text R's `grepl` gives `FALSE`; here the answer is `NA`.
+stop there matches any character. Here the pattern is the text itself unless `regex: true`. For
+a missing text R's `grepl` gives `FALSE`. Here the answer is `NA`.
 
 ## Related tasks
 - For the start or the end of a text only, use `starts_with` or `ends_with`.
@@ -79,6 +79,6 @@ frame: 2 rows × 2 variables
   1     Ann Lee   A-12
   2   NA          C-103
 
-// On the labels of a category of the shipped firms.
+// On the labels of a category of the built-in firms.
 > dataset(firms).where(contains(industry, "ing")).n_rows()
 47

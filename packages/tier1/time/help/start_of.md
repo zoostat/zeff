@@ -4,13 +4,12 @@
 Start of the hour, day, week, month, quarter or year a date falls in
 
 ## In brief
-- `start_of(d, month)`: the first day of the month of `d`; `quarter` and `year` likewise.
+- `start_of(d, month)`: the first day of the month of `d`. `quarter` and `year` likewise.
 - `start_of(d, week)`: the Monday of the week of `d`.
-- `start_of(t, hour)`: a time with its minutes and seconds set to zero; `day` gives midnight.
+- `start_of(t, hour)`: a time with its minutes and seconds set to zero. `day` gives midnight.
 
 ## Description
-Moves a date, or a date and time, back to the start of the period it lies in, and gives a value
-of the same type: a `Date` stays a `Date`, and a `DateTime` becomes the first instant of the
+Moves a date, or a date and time, back to the start of the period it lies in, and gives a value of the same type. A `Date` stays a `Date`, and a `DateTime` becomes the first instant of the
 period, at 00:00:00 for every unit but `hour`. A value already at the start is unchanged.
 
 It is the way to group days into months, quarters or weeks and keep a date that sorts, plots on
@@ -22,7 +21,7 @@ a date axis and can be counted from: `visits.add(month = start_of(day, month))` 
 - unit: The period, as a bare word: `hour`, `day`, `week`, `month`, `quarter` or `year`.
 
 ## Value
-A value of the type of `d`; a column of them when `d` is a column.
+A value of the type of `d`, or a column of them when `d` is a column.
 
 ## Missing values
 `NA` gives `NA` for that row, without a note. Nothing is dropped.
@@ -42,7 +41,7 @@ as `quarter` numbers them.
 rather than taken to be midnight. On a `Date`, `day` gives the date itself.
 
 ### Exactness
-Computed on the calendar in integer arithmetic; a `DateTime` carries no time zone in 1.0, so
+Computed on the calendar in integer arithmetic. A `DateTime` carries no time zone in 1.0, so
 no hour is ever skipped or repeated.
 
 ## A common mistake
@@ -62,13 +61,13 @@ Write `start_of(d, month)`.
 | start_of(d, week) | lubridate::floor_date(d, "week", week_start = 1) | d - mod(dow(d) + 6, 7) |
 | start_of(t, hour) | lubridate::floor_date(t, "hour") | dhms(dofc(t), hh(t), 0, 0) |
 
-lubridate's `floor_date` starts a week on Sunday unless `week_start = 1` is given; here a week always starts
-on Monday. Stata's `mofd` gives a month number, not a date, which is why `dofm` turns it back;
+lubridate's `floor_date` starts a week on Sunday unless `week_start = 1` is given. Here a week always starts
+on Monday. Stata's `mofd` gives a month number, not a date, which is why `dofm` turns it back.
 `start_of` gives the date at once. Base R's `cut(d, "month")` gives a factor of labels, not dates.
 
 ## Related tasks
 - For the month, quarter or week as a number instead of a date, use `month`, `quarter` or `week`.
-- To build a date from a year and a month held as numbers, use `date`.
+- To build a date from a year and a month stored as numbers, use `date`.
 - To count whole months or weeks between two dates, use `time_between`.
 - For the first and the last date of a variable, use `min` and `max`.
 

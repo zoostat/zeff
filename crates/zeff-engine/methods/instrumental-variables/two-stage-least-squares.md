@@ -13,7 +13,7 @@ regressor and reaches the outcome in no other way: an offer of training made at 
 stage least squares uses only the part of the regressor that the instruments move.
 
 The formula is written as for `reg`. `instruments:` names the regressor that is instrumented,
-a tilde, and its instruments; the other regressors of the formula serve as their own. The
+a tilde, and its instruments. The other regressors of the formula serve as their own. The
 line under the table says what was instrumented and by what, with a statistic of the
 instruments' strength.
 
@@ -39,4 +39,4 @@ ivreg instruments:
 ## Coming from R or Stata
 | d.ivreg(y ~ a + x, instruments: x ~ z) | AER::ivreg, with y ~ a + x and then a + z after a bar | ivregress 2sls y a (x = z) |
 
-R's `AER::ivreg` lists every instrument after a bar, the regressors that serve as their own among them; here and in Stata only the instrumented regressor and its instruments are named.
+R's `AER::ivreg` lists every instrument after a bar, the regressors that serve as their own among them. Here and in Stata only the instrumented regressor and its instruments are named.

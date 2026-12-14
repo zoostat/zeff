@@ -8,7 +8,7 @@ g.plot(exposure:, outcome:)
 
 ## What it is
 A graph of more than a few arrows is read more easily as a picture. `plot` lays the
-variables out in layers, causes above their effects, and draws the arrows between them; a
+variables out in layers, causes above their effects, and draws the arrows between them. A
 latent variable is drawn as a dashed ellipse.
 
 `exposure:` and `outcome:` mark the two variables the study is about. `direction: right`

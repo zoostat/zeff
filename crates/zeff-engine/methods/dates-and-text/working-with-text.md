@@ -10,7 +10,7 @@ trim(s), lower(s), contains(s, pattern), replace(s, from, to), split(s, sep)
 Text typed by people comes with stray spaces, mixed case and several spellings of one thing.
 `trim` takes the spaces off the ends, `lower` and `upper` settle the case, and `replace`
 swaps one piece of text for another. `contains` asks whether a text holds a pattern, for
-picking rows; `split` cuts a text at a separator into a list; `n_chars` counts its
+picking rows. `split` cuts a text at a separator into a list. `n_chars` counts its
 characters.
 
 Each works on one text or, inside `add`, on every row of a column. A pattern is read as it

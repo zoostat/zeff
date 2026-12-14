@@ -9,8 +9,7 @@ fit.vif()
 ## What it is
 When one regressor is nearly a combination of the others, the data cannot tell their effects
 apart, and the standard errors of their coefficients grow. The variance inflation factor of
-a regressor is 1 / (1 − R²), with R² from the regression of that regressor on all the others:
-1 means no relation, and a factor of 10 means a standard error about three times what it
+a regressor is 1 / (1 − R²), with R² from the regression of that regressor on all the others. A factor of 1 means no relation, and a factor of 10 means a standard error about three times what it
 would be without the others.
 
 A large factor says the coefficients are poorly determined one by one, not that the model is

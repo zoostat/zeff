@@ -10,7 +10,7 @@ The month of a date, or of a date and time, as a whole number: January 1 to Dece
 - d: A `Date` or a `DateTime`, or a column of either.
 
 ## Value
-An Int; a column of Ints when `d` is a column.
+An Int, or a column of Ints when `d` is a column.
 
 ## Missing values
 `NA` gives `NA`. In a column each row is taken by itself: a row with `NA` stays `NA`, no row is dropped and nothing is printed for it.
@@ -30,7 +30,7 @@ Read the text first: `month(date("2026-10-16"))` is 10.
 ## Coming from R or Stata
 | month(d) | lubridate::month(d) | month(d) |
 
-Base R has `as.integer(format(d, "%m"))`; its `months(d)` gives the name of the month as text,
+Base R has `as.integer(format(d, "%m"))`. Its `months(d)` gives the name of the month as text,
 in the language of the computer. Stata's `month()` takes a date only, and a date and time needs
 `month(dofc(t))`. Here the number is always given, and the name is a matter of writing the
 date: `format(d, pattern: "%B")`.
@@ -53,7 +53,7 @@ year, day, quarter, week, date
 > month(datetime("2026-02-01T00:00"))
 2
 
-// Row by row on a column; the missing day stays missing.
+// Row by row on a column. The missing day stays missing.
 > let sales = frame(sold = [date("2026-01-05"), date("2024-02-29"), NA])
 > sales.add(m = month(sold))
 frame: 3 rows × 2 variables
@@ -63,7 +63,7 @@ frame: 3 rows × 2 variables
   2   2024-02-29    2
   3   NA           NA
 
-// The shipped firms founded in each of the first three months.
+// The built-in firms founded in each of the first three months.
 > dataset(firms)
 >     .add(m = month(founded))
 >     .aggregate(firms = n(), by: m)

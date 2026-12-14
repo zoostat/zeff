@@ -7,8 +7,7 @@ A plot built from parts: what is mapped to what, then layers of marks, scales an
 plot(x:, y:).points().lines()
 
 ## What it is
-The one-call plots cover the common figures. Every other figure is built from a grammar:
-`plot` says which variable is shown by which property, position, colour, size or shape, and
+The one-call plots cover the common figures. Every other figure is built from a grammar. `plot` says which variable is shown by which property, position, colour, size or shape, and
 each layer after it adds marks, joined by a dot: points, lines, bars, bands, text, reference
 lines.
 
@@ -48,4 +47,4 @@ export
 ## Coming from R or Stata
 | d.plot(x: a, y: b).points().lines(data: m) | ggplot(d, aes(a, b)) + geom_point() + geom_line(data = m) | twoway (scatter b a) (line mb a) |
 
-As in ggplot2, a plot is mappings and layers; the layers are joined with a dot and not with `+`.
+As in ggplot2, a plot is mappings and layers. The layers are joined with a dot and not with `+`.

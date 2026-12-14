@@ -7,7 +7,7 @@ The estimates of a fit, or of several fits, as points with their confidence inte
 fit.coef_plot(), coef_plot([m1, m2])
 
 ## What it is
-A table of coefficients is read number by number; a plot of them shows at a glance which are
+A table of coefficients is read number by number. A plot of them shows at a glance which are
 far from nought, which are estimated closely, and which intervals reach across the line of no
 effect. Each term has a line, with a point at the estimate and a bar for its interval.
 

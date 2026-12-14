@@ -8,9 +8,9 @@ fit.confusion(cutoff: 0.5)
 
 ## What it is
 At a cut-off, each row is predicted 1 or 0 and is in truth 1 or 0, which makes a table of
-four cells. From it come the sensitivity, the share of ones predicted 1; the specificity, the
-share of noughts predicted 0; the accuracy; and the predictive values, the share of each
-prediction that is right.
+four cells. From it come the sensitivity (the share of ones predicted 1), the specificity (the share of
+noughts predicted 0), the accuracy, and the predictive values (the share of each prediction that
+is right).
 
 The table depends on the cut-off, 0.5 unless `cutoff:` gives another, and a cut-off is a
 decision about costs, not a property of the model: the ROC curve shows them all. Where ones

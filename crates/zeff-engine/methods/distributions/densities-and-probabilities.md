@@ -9,7 +9,7 @@ dist.normal(mean:, sd:).cdf(x), .pdf(x)
 ## What it is
 A distribution is a value: `dist.normal(mean: 100, sd: 15)` is the normal with that mean and
 standard deviation, and the questions are asked of it. `cdf(x)` is the probability of a value
-at or below `x`; `pdf(x)` the density there, or for a discrete distribution the probability
+at or below `x`, and `pdf(x)` the density there, or for a discrete distribution the probability
 of exactly `x`.
 
 `upper: true` gives the probability above `x`, computed as itself and not as one minus the

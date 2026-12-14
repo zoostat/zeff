@@ -8,9 +8,8 @@ g.adjustment_sets(exposure:, outcome:)
 
 ## What it is
 A regressor other than the one of interest can remove bias or add it. A variable that acts on
-both the exposure and the outcome must be held fixed. A variable on the way from the exposure
-to the outcome must not be, since it carries part of the effect; nor one that both of them
-act on. The graph decides which is which.
+both the exposure and the outcome must be kept fixed. A variable on the way from the exposure
+to the outcome must not be, since it carries part of the effect, and nor must one that both of them act on. The graph decides which is which.
 
 `adjustment_sets` lists the smallest sets of observed variables that close every path
 between the exposure and the outcome that is no effect, and open none. `type: all` lists

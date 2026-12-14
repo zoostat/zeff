@@ -7,12 +7,12 @@ The count, the mean, the spread and the range of each variable, in one table.
 summary([a, b, c])
 
 ## What it is
-Before any model, look at each variable: how many values it has and how many are missing,
-where its centre lies, how far it spreads, and its smallest and largest value, which is where
+Before any model, look at each variable: how many values it has and how many are missing, where
+its centre lies, how far it spreads, and its smallest and largest value. The last two are where
 a wrong code or a slip of the keyboard shows.
 
 `summary` gives a row for each variable named. `stats:` chooses which of the six columns are
-printed; the median and the quartiles come from `quantile`. A warning says how many rows were skipped for each variable with
+printed. The median and the quartiles come from `quantile`. A warning says how many rows were skipped for each variable with
 missing values, so that the N of each row is not a surprise. `describe` gives the companion
 table: each variable's type, with an example of its values.
 

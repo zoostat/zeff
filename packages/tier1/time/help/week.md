@@ -4,13 +4,14 @@
 ISO week number
 
 ## Description
-The week of the year a date, or a date and time, falls in, as ISO 8601 numbers weeks: a week runs from Monday to Sunday and belongs to the year that holds its Thursday, so week 1 is the week of 4 January, the first days of January may fall in week 52 or 53 of the year before, and the last days of December in week 1 of the year after. Given a column, `week` applies row by row.
+The week of the year a date, or a date and time, falls in, as ISO 8601 numbers weeks. A week runs from Monday to Sunday and belongs to the year that holds
+its Thursday, so week 1 is the week of 4 January. The first days of January may fall in week 52 or 53 of the year before, and the last days of December in week 1 of the year after. Given a column, `week` applies row by row.
 
 ## Arguments
 - d: A `Date` or a `DateTime`, or a column of either.
 
 ## Value
-An Int from 1 to 53; a column of Ints when `d` is a column.
+An Int from 1 to 53, or a column of Ints when `d` is a column.
 
 ## Missing values
 `NA` gives `NA`. In a column each row is taken by itself: a row with `NA` stays `NA`, no row is dropped and nothing is printed for it.
@@ -33,7 +34,7 @@ Read the text first: `week(date("2026-10-16"))` is 42.
 
 Base R has `as.integer(format(d, "%V"))`. `lubridate::week()` and Stata's `week()` count blocks
 of seven days from 1 January instead, so that 1 January is always in week 1 and the numbers
-differ from these in most years: for 1 January 2021 they give 1, and the ISO week is 53. The
+differ from these in most years. For 1 January 2021 they give 1, and the ISO week is 53. The
 year an ISO week belongs to, `lubridate::isoyear(d)` in R, is the year of the week's Thursday:
 `year(add_time(start_of(d, week), 3))`.
 
@@ -75,7 +76,7 @@ frame: 3 rows × 2 variables
   2   2024-12-29   52
   3   NA           NA
 
-// The one shipped firm founded in a week 53.
+// The one built-in firm founded in a week 53.
 > dataset(firms).where(week(founded) == 53)
 frame: 1 row × 4 variables
 
