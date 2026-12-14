@@ -8485,6 +8485,8 @@ Raised on 14 December 2026 by the owner, from a Zemp Studio drawing of a logisti
 
 *Recommendation.* A. Deadline: 0.13.0, before the step that builds `prediction_plot`, so that the plot and the frame show the predictions the same way. Recommended model and effort for the step that builds it: model 2 · high.
 
+*Decided (14 December 2026).* The owner: "A, as recommended". When `at:` is given, `estimates()` of a `margins` result has a column for each variable of `at:`, named as the variable, after `term` and before `estimate`. Each column holds that row's value, with the variable's type, labels and levels. `term` is unchanged. A variable named as one of the nine standard columns takes the prefix `at_`. With `type: mem`, the columns hold only what `at:` holds. Built at 0.13.0, in a step before the one that builds `prediction_plot`, with its R reference from `marginaleffects`; model 2 · high.
+
 *Related.* The same drawing found that `pr.plot()` on a `margins` result is refused under Z0401 with a message that calls the result a test and suggests `reg`. Correcting that message is a step of the current release, outside this entry.
 
 *Specification.* Under the freeze (#40) nothing is changed now. If A or B is chosen, the pages of `estimates` and `margins` gain the columns at the step that builds them, and the change is logged.

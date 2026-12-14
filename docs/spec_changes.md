@@ -1912,3 +1912,7 @@ At step 9e of release 0.11.0, which rewords the last messages under point 1 of o
 ## 14 December 2026 — zeff_open_decisions.md, #391 new
 
 At the owner's word ("Add the estimates columns as an open decision"), a new open entry, #391. `estimates()` of a `margins` result with `at:` keeps the held values only inside the text of `term`, so the adjusted predictions cannot be plotted or read elsewhere without taking that text apart. It offers three options: columns named as the held variables (recommended), the same columns prefixed `at_`, or no change. Deadline 0.13.0, before `prediction_plot`. No normative text is changed.
+
+## 14 December 2026 — zeff_open_decisions.md, #391 decided
+
+At the owner's word ("A, as recommended"), #391 is decided for option A. When `at:` is given, `estimates()` of a `margins` result gains a column for each held variable, named as the variable (with the prefix `at_` only on a clash with the nine standard columns) and keeping its type and labels. It is built at 0.13.0, before `prediction_plot`. No normative text is changed now: the pages of `estimates` and `margins` gain the columns at the step that builds them, and that change is logged then.
