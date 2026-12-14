@@ -429,6 +429,8 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 390 | Frozen columns in Zemp Lite's Data grid chosen by the user | Decided: the row numbers and the first column frozen by default, a panel frame's unit and time columns in its place; any column frozen or unfrozen from its head's right-click menu, a pin in **Columns ▾** and ⌘K; frozen columns gathered at the left in the frame's order, at most half the grid's width; view state kept per frame and project, never written to the script | decided 13 December 2026 (the owner: "default data view freezes column 1. User can set choose columns to freeze. plan", then "Yes, as recommended"); Zemp Lite 0.4, a step after step 10; amends #75 and the Data viewer of section 5 |
 | 391 | The held values of `margins(at:)` as columns of `estimates()` | Decided A: when `at:` is given, `estimates()` of a `margins` result has a column for each held variable, named as the variable (the prefix `at_` only on a clash with the nine standard columns), after `term`, with the variable's type and labels; `term` unchanged | decided 14 December 2026 (the owner: "A, as recommended"); Zeff 0.13.0, before `prediction_plot` |
 | 392 | No buttons in the examples of Zemp Lite's Help | Decided: **Run**, **Reset**, **Copy to script** and **Try in the console** removed from every example Help shows; an example shows its code, selectable, with its output and plots beneath | decided 14 December 2026 (the owner: "I dont want following buttons inside examples in Help places"); Zemp Lite 0.5; revises #211, item 11, and #245's button |
+| 393 | Files and folders from a script | Decided: `files(path, pattern:, recursive:, layout: list \| tree)`, `exists(path)`, `move(from, to)`, `copy(from, to)`, `remove(path, recursive:)` and `make_folder(path)`; listing anywhere in the project but `.zeff/` and `.zemp/`; changes only where a script may write (#231), never to a file a run has read, each change in the run record | decided 14 December 2026 (the owner: "I want to do it from script using functions. also list, tree etc.", then "record"); Zeff 0.12.0 |
+| 394 | Files and folders in Zemp Lite's Project pane | Decided: a right-click menu, **Open** first, **New paper** and **New text file** beside **New script** and **New folder**, dragging to move and to add, keys (Return, F2, Delete, ⌘D, ⌘C and ⌘V), several selected at once, **Undo** after a delete and **Recently deleted** for 30 days, and **Change these lines too** after a rename or move | decided 14 December 2026 (the owner: "Rename delete open move create etc files and folders inside project", then "record"); Zemp Lite 0.5; extends #208 |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -8509,3 +8511,46 @@ Since Zemp Lite 0.3 (#211, item 11) each example on a Help page has a **Run** bu
 *Release.* Zemp Lite 0.5, with the Help place redesigned (#387), so the new page is drawn once. Recommended model and effort: model 2 · medium.
 
 *What it revises.* #211, item 11 (the **Run** button, the change and the run again, **Copy to script**), and the **Try in the console** button that #245 added at Zemp Lite 0.3.1. *Specification.* Under the freeze (#40) nothing is changed now. The Help rows of section 5 of the Zemp Specification and the row of 0.3 in section 15 that describes the button stay as history. The description of Help is amended when Zemp Lite 0.5 is planned, with #387's, and logged.
+
+### 393. Files and folders from a script
+
+Raised on 14 December 2026 by the owner, after Zemp Lite's Project pane was described to him: "I want to do it from script using functions. also list, tree etc." Shown six functions with their R and Stata counterparts, he said: "record". Zeff has no function that lists, tests, moves, copies or deletes a file. The names `tree` (a decision tree, a frame method) and `rename` (variables) are taken, so listing and the tree are one function with an option, under #97.
+
+*Decided.*
+
+| Zeff | What it does | R | Stata |
+| --- | --- | --- | --- |
+| `files(path: Str = "", pattern: Str, recursive: Bool = false, layout: list \| tree = list)` | The files and folders under `path` (the project's root when left out). With `layout: list`, a `Frame` with one row each and the variables `path`, `name`, `folder`, `kind` and `size`. With `layout: tree`, the same printed as a tree, folders first, each level in name order | `list.files()`, `file.info()`, `fs::dir_tree()` | `dir`, `ls` |
+| `exists(path: Str)` | Whether a file or folder is there, as a `Bool` | `file.exists()`, `dir.exists()` | `confirm file` |
+| `move(from: Str, to: Str, replace: Bool = false)` | Rename or move a file or folder | `file.rename()` | none built in; `shell mv` |
+| `copy(from: Str, to: Str, replace: Bool = false)` | Copy a file or folder | `file.copy()` | `copy` |
+| `remove(path: Str, recursive: Bool = false)` | Delete a file, or a folder with what it holds when `recursive: true`; an empty folder without it | `file.remove()`, `unlink()` | `erase`, `rmdir` |
+| `make_folder(path: Str)` | Make a folder, and the folders above it that are missing | `dir.create(recursive = TRUE)` | `mkdir` |
+
+1. **What may be read.** `files` and `exists` see the whole project except `.zeff/` and `.zemp/`, which they leave out without a word, as section 2 and #231 (L3) keep them from scripts. A path outside the project is refused as `import` refuses it (Z0702).
+2. **What may be changed.** `move`, `copy`, `remove` and `make_folder` act only where a script may write: `output/`, and any folder `zeff.toml` declares writable (#231, L1). Never in `scripts/`, `functions/`, `.zeff/` or `.zemp/`, nor on `zeff.toml` or `zeff.lock` (L2). Never on a file that this run or a recorded run has read: the error names the run that read it (L1). `move` and `copy` refuse to replace a file that is there, unless `replace: true`.
+3. **Recorded.** Each change is a line of the run record, with the file's hash before and after, so `verify` and `zeff export replication` know what the script did.
+4. **The same on every computer.** The table holds no time of change and no owner, which differ between machines; sizes are in bytes, printed in kB and MB with the usual rounding. Names are sorted by the rule of the language's sorting of text, so the order is the same on every system.
+5. **In Zemp Lite.** The functions act on the browser's project as on a folder, and the Project pane shows a change when the line that made it has run.
+
+*Release.* Zeff 0.12.0 "Data and lists": an `[engine]` step for the rules of points 1 to 3 (model 1 · high), then a `[function]` step for `files` and `exists` and one for the four that change (model 2 · high). Zemp Lite 0.6 carries them.
+
+*Specification.* Under the freeze (#40) nothing is changed now. Section 6 of the Language Reference and the catalogue gain the six rows, and section 2 of the Engine and Project Specification the rule of point 2, at the steps that build them, logged.
+
+### 394. Files and folders in Zemp Lite's Project pane
+
+Raised on 14 December 2026 by the owner: "Rename delete open move create etc files and folders inside project". Since 0.2.2 (#208) the **⋯** at a row's end has **Rename**, **Move to**, **Duplicate**, **Delete** and **Save a copy** for a file, and **New script**, **New folder**, **Add files**, **Duplicate**, **Rename**, **Move to**, **Delete** and **Save as a zip** for a folder; a click opens a file; after a rename, move or delete a note lists the lines of the scripts that name the old path. Shown what exists and what is missing, he said: "record".
+
+*Decided.*
+
+1. **Right-click** on a row, or on the empty part of the pane, opens the same menu as **⋯**.
+2. **Open** is the first item of a file's menu: data in Data, a paper in Paper, a picture in Plots, a script in Script. A double-click or Return opens it too.
+3. **New** gives **New script**, **New paper** (its `.typ` with its settings file), **New text file** (a README, for instance) and **New folder**.
+4. **Dragging.** A file or folder dragged onto a folder moves there. Files dragged from the computer into a folder are added there.
+5. **Keys.** Return opens; F2 renames; Delete deletes, after the confirmation it asks today; ⌘D duplicates; ⌘C and ⌘V copy into another folder.
+6. **Several at once.** ⇧-click and ⌘-click select several rows, to move or delete together.
+7. **A delete can be undone.** The note after it has **Undo**, and a deleted file or folder is kept in **Recently deleted**, at the foot of the pane, for 30 days, from where it is put back or deleted for good.
+8. **Scripts that name a moved file.** After a rename or a move, the note offers **Change these lines too**, so that `import("data/x.csv")` follows the file.
+9. What the engine and Zemp open by name keeps its protection: `zeff.toml` and their own folders are not renamed, moved or deleted.
+
+*Release.* Zemp Lite 0.5, beside the Help work: about three steps, model 2 · high. *What it extends.* #208. *Specification.* Under the freeze (#40) nothing is changed now: the Project pane of section 5 of the Zemp Specification is amended at the step that builds it, and logged.
