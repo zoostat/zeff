@@ -9,33 +9,31 @@ Event-study leads and lags inside a formula
 - `ref:` names the relative period left out as the base, −1 unless given.
 
 ## Description
-A term of a formula that stands for the indicators of an event study: `event(year, treated_in)`
-expands to one column per relative period `year − treated_in` present among the treated rows,
-except the reference period `ref:` (the period before treatment, −1, unless given), each 1 in
-the rows at that period and 0 elsewhere. `treat` holds the period in which a row's unit was
-first treated, in the time variable's own type, and `NA` for a unit never treated; such rows are
+A term of a formula that stands for the indicators of an event study. `event(year, treated_in)` expands to one column per relative period `year − treated_in` present among the treated rows,
+except the reference period `ref:` (the period before treatment, −1, unless given). Each column is 1 in the rows at that period and 0 elsewhere. `treat` holds the period in which a row's unit was
+first treated, in the time variable's own type, and `NA` for a unit never treated. Such rows are
 0 in every column, so the never-treated units are the controls, as fixest's
 `i(rel, ref = c(-1, -1000))` arranges. The columns are named like a category's levels,
 `event=-3`, `event=0`, `event=2`, in period order, so that `m.coef("event=0")`, `report` and
-`test` read them; combined with `fe: unit + year` and `cluster: unit` the term gives the
+`test` read them. Combined with `fe: unit + year` and `cluster: unit` the term gives the
 two-way fixed-effects event study. `event` has no value of its own, so outside a formula it is
 an error that says where it belongs.
 
 ## Arguments
 - time: The time variable: an Int such as a year, or a Date, whose relative periods are days.
-- treat: The period each row's unit was first treated in, of the time variable's type; `NA`
+- treat: The period each row's unit was first treated in, of the time variable's type. `NA`
   for a unit never treated.
-- ref: The relative period left out as the base; −1, the period before treatment, unless given.
+- ref: The relative period left out as the base, −1 (the period before treatment) unless given.
   A period absent from the data is an error listing the periods present (Z0507).
 
 ## Value
-A term of a formula, read by the model matrix; no value outside one.
+A term of a formula, read by the model matrix, with no value outside one.
 
 ## Missing values
 A unit whose `treat` is `NA` was never treated: its rows are in the regression and have nought in every term. A row with `NA` in the time variable is dropped with the rows the fit drops.
 
 ## Details
-A row whose time is `NA` is `NA` in every column and is dropped with the model variables'; a
+A row whose time is `NA` is `NA` in every column and is dropped with the model variables'. A
 unit treated in a period outside the data's time span contributes its relative periods like any
 other. When every unit is treated, or all at once, the indicators of some periods are collinear
 with the time effects, and the fit drops them as collinear with a note naming each, which is the

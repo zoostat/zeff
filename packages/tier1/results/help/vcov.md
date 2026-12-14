@@ -11,7 +11,7 @@ The variance matrix of the estimates
 ## Description
 Gives the variance–covariance matrix of a fitted model's coefficients, under the kind of standard
 error the fit was asked for (classical, robust, HC2, HC3 or clustered), as a table over the terms
-with an estimate; its diagonal is the squared standard errors. A test's result has none and gives
+with an estimate. Its diagonal is the squared standard errors. A test's result has none and gives
 `NA`. Like `vcov` in R and `e(V)` in Stata.
 
 ## Arguments
@@ -26,11 +26,11 @@ A term omitted as collinear has neither row nor column.
 ## Details
 The matrix is the one the fit's standard errors are the square roots of: σ²(XᵀX)⁻¹ under
 classical errors, the sandwich of the scores and the bread under robust, HC2, HC3 and clustered
-errors, as `reg` describes; it is symmetric by construction and printed with six significant
+errors, as `reg` describes. It is symmetric by construction and printed with six significant
 digits.
 
 ## A common mistake
-Asking for one term. The matrix is whole; a single variance is a squared standard error:
+Asking for one term. The matrix is whole. A single variance is a squared standard error:
 
 > let m = dataset(wages).reg(log(wage) ~ educ + exper + female)
 > m.vcov(educ)

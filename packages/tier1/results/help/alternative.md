@@ -4,12 +4,12 @@
 The alternative a test was computed for
 
 ## In brief
-- `t.alternative()`: the alternative a test's p-value was computed for, as a word: `"two_sided"`, `"less"` or `"greater"`.
+- `t.alternative()`: the alternative a test's p-value was computed for, as a word (`"two_sided"`, `"less"` or `"greater"`).
 - A test that takes no `alternative:` gives `"two_sided"`.
 
 ## Description
 Gives the alternative the p-value of a test's result was computed for, as the word of the
-argument `alternative:`: `"two_sided"`, `"less"` or `"greater"`; a test that takes no
+argument `alternative:`: `"two_sided"`, `"less"` or `"greater"`. A test that takes no
 `alternative:` gives `"two_sided"`. Like `t$alternative` in R.
 
 ## Arguments
@@ -33,7 +33,7 @@ Write `dataset(wages).t_test(educ, group: female, alternative: greater)`.
 ## Coming from R or Stata
 | t.alternative() | t$alternative | no command; ttest prints all three |
 
-R writes the two-sided alternative `"two.sided"`; here it is `"two_sided"`. Stata's `ttest`
+R writes the two-sided alternative `"two.sided"`. Here it is `"two_sided"`. Stata's `ttest`
 prints the p-values of all three alternatives and leaves the choice to the reader.
 
 ## Related tasks

@@ -5,20 +5,20 @@ Every interaction of some variables up to an order, inside a formula
 
 ## In brief
 - `y ~ interact([a, b, c], order: 2)`: the variables and every interaction of them up to the order given, in a formula.
-- `order: 2`, the default, gives the pairs; `order: 3` adds the triples.
+- `order: 2`, the default, gives the pairs. `order: 3` adds the triples.
 - It saves writing `a + b + c + a:b + a:c + b:c` by hand.
 
 ## Description
 A term of a formula that stands for the variables listed and every interaction between them up
 to `order:`: `interact([a, b, c], order: 2)` is `a + b + c + a:b + a:c + b:c`, which R writes
-`(a + b + c)^2` and Stata writes out with `#`, pair by pair; with `order: 3` the three-way
+`(a + b + c)^2` and Stata writes out with `#`, pair by pair. With `order: 3` the three-way
 interaction `a:b:c` joins, which Stata writes `a##b##c`, and the order may run up to the number
 of variables. The variables are written as in any term: a
 name, or `category(x, ...)` and the other expressions of section 7.2 of the Language Reference. A
 category among them is coded by its contrast in each interaction, as section 7.2 says, and a term
 the formula already has, or a variable listed twice, is kept once with a note. The model matrix
 reads this term when a model is fitted (fewer than two variables, or an order below 2 or above
-their number, is an error then); `interact` has no value of its own, so outside a formula it is an
+their number, is an error then). `interact` has no value of its own, so outside a formula it is an
 error that says where it belongs.
 
 ## Arguments
@@ -26,7 +26,7 @@ error that says where it belongs.
 - order: The highest order of interaction, from 2 to the number of variables.
 
 ## Value
-A term of a formula, read by the model matrix; no value outside one.
+A term of a formula, read by the model matrix, with no value outside one.
 
 ## Missing values
 It writes terms and reads no data. The rows with `NA` in a variable it names are dropped by the fit that uses the formula.

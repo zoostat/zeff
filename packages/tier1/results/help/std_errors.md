@@ -9,9 +9,8 @@ Standard errors of the estimates
 - They are the fit's own: classical, robust or clustered, as `se:` and `cluster:` of the fit asked.
 
 ## Description
-Gives the standard errors of a fitted model, under the kind of standard error the fit was asked
-for: every term with an estimate as a mapping from term name to value, in the model's order, or
-one value when a term is named. A term omitted as collinear has none and gives `NA`; a test's
+Gives the standard errors of a fitted model, under the kind of standard error the fit was asked for. Every term with an estimate is given as a mapping from term name to value, in the model's order, or
+one value when a term is named. A term omitted as collinear has none and gives `NA`. A test's
 result has no standard error of its own and gives `NA`. Where a result prints a table of rows
 that rest on estimates, the standard error of one row is read by naming it: an effect of
 `margins`, `std_errors(exper)`, or a comparison of `posthoc`. Like `sqrt(diag(vcov(fit)))` in R.
@@ -34,14 +33,14 @@ Naming a variable that is not a term of the model:
 error[Z0414]: `tenure` is not a term of this fit
   = help: the terms are `(intercept)`, `educ`, `exper`, `female`
 
-The terms are those the fit prints; a level of a category is named with its level, `industry=Retail`.
+The terms are those the fit prints. A level of a category is named with its level, `industry=Retail`.
 
 ## Coming from R or Stata
 | m.std_errors() | sqrt(diag(vcov(m))) | matrix list r(table), the row se |
 | m.std_errors(educ) | sqrt(vcov(m)["educ", "educ"]) | display _se[educ] |
 
-In R the robust standard errors of a fit are computed afterwards, from `sandwich::vcovHC(m)`;
-here and in Stata they are the fit's, chosen when it is fitted.
+In R the robust standard errors of a fit are computed afterwards, from `sandwich::vcovHC(m)`.
+Here and in Stata they are the fit's, chosen when it is fitted.
 
 ## Related tasks
 - To get every number of the table as a frame, use `estimates`.

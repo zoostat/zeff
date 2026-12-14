@@ -6,12 +6,12 @@ The Anderson–Rubin test and confidence set, valid with weak instruments
 ## In brief
 - `iv.ar_test()`: tests that the coefficient of the instrumented regressor is zero, and gives its 95% confidence set.
 - The test and the set hold however weak the instruments are, where the usual interval does not.
-- `level: 0.99` asks for another level; the set may be an interval, two rays, every value or empty.
+- `level: 0.99` asks for another level. The set may be an interval, two rays, every value or empty.
 
 ## Description
 Tests the coefficient of the instrumented regressor of a model fitted by `ivreg`, in a way that
 does not lean on the strength of the instruments. The usual t test and confidence interval of a
-two-stage fit are too optimistic when the instruments are weak; this test keeps its level
+two-stage fit are too optimistic when the instruments are weak. This test keeps its level
 whatever their strength, at the price of a wider answer when they are weak.
 
 It also gives the confidence set: every value of the coefficient that the test would not
@@ -25,7 +25,7 @@ set is given.
 
 ## Arguments
 - iv: A fit by `ivreg`.
-- level: The confidence level of the set, and one less the level of the decision; 0.95 unless given.
+- level: The confidence level of the set, and one less the level of the decision, 0.95 unless given.
 
 ## Value
 A test result: the hypotheses, the F statistic with its degrees of freedom, the p-value, the
@@ -40,20 +40,18 @@ instruments among them, was left out when the model was fitted.
 ### The statistic
 If the coefficient is b, the outcome less b times the regressor is unrelated to the
 instruments. The statistic at b is therefore the test of the instruments outside the equation
-in the regression of that difference on all the instruments: an F under classical errors, the
-Wald statistic over the number of those instruments under robust or clustered errors. It is
+in the regression of that difference on all the instruments. It is an F under classical errors, and the Wald statistic over the number of those instruments under robust or clustered errors. It is
 referred to F on the number of instruments outside the equation and N less all the
 instruments, or the number of clusters less one. The test printed is the statistic at zero.
 
 ### The confidence set
 The set holds the values b at which the statistic is not above its critical value. Under
 classical errors, and with one instrument under any errors, its ends are the roots of a
-quadratic, found exactly; otherwise they are found by a search over the statistic.
+quadratic, found exactly. Otherwise they are found by a search over the statistic.
 
 ### Reading the shapes
 An interval is the usual case. Two rays, every value below one number and every value above
-another, or every value at all, arise exactly when the first-stage F is under the critical
-value: the instruments are then too weak to rule out large effects of either sign. An empty
+another, or every value at all, arise exactly when the first-stage F is under the critical value. The instruments are then too weak to rule out large effects of either sign. An empty
 set arises when no value agrees with all the instruments at once, so it is evidence against
 the instruments, not for a precise estimate. Under robust or clustered errors with several
 instruments the set can have more than two ends, and each piece is printed.
@@ -61,11 +59,11 @@ instruments the set can have more than two ends, and each piece is printed.
 ### Fixed effects, weights and clusters
 They are the fit's: the effects are taken out of the outcome, the regressor and the
 instruments, and the variance is of the kind the fit was given. With clustered errors the test
-needs more clusters than instruments outside the equation; with as many or fewer its variance
+needs more clusters than instruments outside the equation. With as many or fewer its variance
 cannot be inverted and the test is refused (Z0802).
 
 ### Exactness
-Closed form in double precision where the set is a quadratic; otherwise the ends are found to
+Closed form in double precision where the set is a quadratic. Otherwise the ends are found to
 a relative 1e-13 of their size. The sets agree with R to a relative 1e-6 on the reference
 models.
 
@@ -82,7 +80,7 @@ Fit the model with `ivreg` and its `instruments:` first.
 | iv.ar_test() | ivmodel::AR.test(ivmodel(Y, D, Z, X)) | weakiv after ivregress or ivreg2 |
 | iv.ar_test(level: 0.99) | AR.test(m, alpha = 0.01) | weakiv, level(99) |
 
-The R package `ivmodel` and Stata's `weakiv` print the same test and set under classical errors; under robust or
+The R package `ivmodel` and Stata's `weakiv` print the same test and set under classical errors. Under robust or
 clustered errors their statistics use their own small-sample factors and can differ in the
 third digit. Both also offer the conditional likelihood ratio test, which is not offered here
 before release 1.18.

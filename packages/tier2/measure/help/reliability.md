@@ -5,7 +5,7 @@ Cronbach's alpha of a scale, with a look at each item
 
 ## In brief
 - `d.reliability([q1, q2, q3])`: the internal consistency of the scale that is the sum of the items.
-- `reverse: [q2]` scores an item worded the other way round; `standardize: true` puts the items on one scale first.
+- `reverse: [q2]` scores an item worded the other way round. `standardize: true` puts the items on one scale first.
 - For each item it prints the correlation with the rest of the scale and the alpha of the scale without it.
 
 ## Description
@@ -14,14 +14,12 @@ measure one thing go together. Alpha is near 1 when people who score high on one
 high on the others, near 0 when the items have little to do with one another, and below 0 when
 they run against one another.
 
-The result prints the number of rows used; alpha with its confidence interval; the alpha of
-the standardized items and the average correlation between items; and a table with a line for
-each item: its mean and standard deviation, its correlation with the sum of the other items,
+The result prints the number of rows used, alpha with its confidence interval, the alpha of the standardized items and the average correlation between items. A table under them has a line for each item: its mean and standard deviation, its correlation with the sum of the other items,
 and the alpha of the scale without it. An item whose correlation with the rest is low, or
 whose removal raises alpha, is one to read again.
 
 An item worded the other way round is named in `reverse:`. An item that runs against the rest
-of the scale and is not named there is warned of (W0213); it is never reversed for you. When
+of the scale and is not named there is warned of (W0213). It is never reversed for you. When
 every item is 0 or 1, alpha is Kuder and Richardson's KR-20, and the result says so.
 
 ## Arguments
@@ -29,19 +27,18 @@ every item is 0 or 1, alpha is Kuder and Richardson's KR-20, and the result says
 - items: The items of the scale, at least two, each a number or a Bool: a list of variables,
   `[q1, q2, q3]`, or a range, `[q1..q6]`.
 - standardize: Whether the figures are taken from the correlations of the items, each item
-  put on a scale of mean 0 and standard deviation 1 first; `false` by default. Use it when the
+  put on a scale of mean 0 and standard deviation 1 first, `false` by default. Use it when the
   items are answered on different scales.
 - reverse: The items worded the other way round, a list of some of `items:`. They are scored
-  the other way before anything is computed; their means in the table are those of the
+  the other way before anything is computed. Their means in the table are those of the
   answers as given.
 - ci: The interval of alpha: `feldt`, the default, from the F distribution, or `duhachek`,
   from the standard error of alpha, which the result then carries.
-- level: The confidence level of the interval; 0.95 by default.
+- level: The confidence level of the interval, 0.95 by default.
 
 ## Value
 A `TestResult`, with the result interface (`summary`, `estimates`, `ci`, `n_obs`, `export`,
-`report`): `estimates` gives alpha, the alpha of the standardized items and the average
-correlation as a frame, and `statistic` one of them by its name, `statistic("standardized alpha")`,
+`report`): `estimates` gives alpha, the alpha of the standardized items and the average correlation as a frame. `statistic` gives one of them by its name, `statistic("standardized alpha")`,
 or alpha when no name is given. The result is no test: it has no p-value and no hypotheses.
 
 ## Missing values
@@ -62,11 +59,11 @@ them, is another matter: write it yourself, as `6 - q` for an item from 1 to 5.
 Feldt's interval takes (1 − alpha) / (1 − the true alpha) to have the F distribution on n − 1
 and (n − 1)(k − 1) degrees of freedom, n being the number of rows. Duhachek and Iacobucci's
 takes alpha to be nearly normal, with the standard error of van Zyl, Neudecker and Nel, which
-does not ask the items to be equally related; it suits large samples. With `standardize: true`
+does not ask the items to be equally related. It suits large samples. With `standardize: true`
 either interval treats the standardized items as the items given.
 
 A scale of two items has no alpha without one of them. An item with one value in every row has
-no correlation with the rest, and is warned of; under `standardize: true` it is refused.
+no correlation with the rest, and is warned of. Under `standardize: true` it is refused.
 
 ## A common mistake
 Leaving an item that is worded the other way round as it is. In the survey `engagement` the
@@ -84,8 +81,8 @@ Alpha comes out as 0.508 where it should be 0.851. Name the item in `reverse:`.
 | d.reliability([q1..q6], reverse: [q4]) | psych::alpha(d[, paste0("q", 1:6)], keys = "q4") | alpha q1-q6, item reverse(q4) |
 | d.reliability([q1..q6], standardize: true) | the `std.alpha` of psych::alpha | alpha q1-q6, item std |
 
-`psych::alpha` prints both intervals; here `ci:` chooses one. Stata's `alpha` gives no
-interval, and reverses an item that runs against the scale by itself unless told `asis`;
+`psych::alpha` prints both intervals. Here `ci:` chooses one. Stata's `alpha` gives no
+interval, and reverses an item that runs against the scale by itself unless told `asis`.
 `psych::alpha` does so when asked with `check.keys = TRUE`. Here an item is reversed only when
 you name it.
 

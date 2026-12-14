@@ -4,18 +4,18 @@
 The estimates of a result as a frame
 
 ## In brief
-- `m.estimates()`: a frame with a row for each term: its estimate, standard error, statistic, p-value and interval.
+- `m.estimates()`: a frame with a row for each term, giving its estimate, standard error, statistic, p-value and interval.
 - On a test's result, the estimate the test rests on, or a row for each row of its table.
 - The frame is computed with like any other: filtered, sorted, plotted.
 
 ## Description
 Gives the terms of a result with their estimate, standard error, statistic, degrees of freedom,
 p-value and confidence interval at the result's level as a frame, one row per term with an
-estimate, for tables and plots of one's own; a term omitted as collinear has no row. A test's
+estimate, for tables and plots of one's own. A term omitted as collinear has no row. A test's
 result gives a row for its estimate, with the statistic, its degrees of freedom and the p-value,
-and a row for its effect size with its interval where it has one; `df2` holds the second degrees
+and a row for its effect size with its interval where it has one. `df2` holds the second degrees
 of freedom of an F and is `NA` otherwise. A t-test gives the standard error of its mean or of
-its difference, the one its statistic divides by, and that of its effect size; the other tests
+its difference, the one its statistic divides by, and that of its effect size. The other tests
 of one row leave `std_error` as `NA`. A test of several rows gives a row for each: a term of
 a factorial `anova` with its F, a comparison of `posthoc` with its difference in `estimate`, its
 standard error and its interval where the method has one. Like `broom::tidy` in R and `r(table)`

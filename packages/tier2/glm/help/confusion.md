@@ -27,7 +27,7 @@ the price of more false alarms.
 ## Arguments
 - fit: The fit of a binary model, from `glm` with `family: binomial`.
 - newdata: A frame with the model's variables and its outcome, to classify in the place of the rows the fit used.
-- cutoff: The fitted probability at or above which a row is predicted 1; 0.5 unless given.
+- cutoff: The fitted probability at or above which a row is predicted 1, 0.5 unless given.
 
 ## Value
 A `TestResult` that prints the table of counts with its totals and, under it, the five shares.
@@ -53,7 +53,7 @@ when no row is predicted 1, the sensitivity when the rows hold no one.
 ### Weights
 After frequency weights each row counts as the number of observations it stands for. After
 sampling weights each row counts as its weight, the weights scaled so that they sum to the
-rows used; the cells are then not whole numbers and are printed to one decimal. The rows of
+rows used. The cells are then not whole numbers and are printed to one decimal. The rows of
 `newdata` count once each.
 
 ### On the rows of the fit, or on new rows
@@ -74,16 +74,16 @@ The cutoff is on the scale of the fitted probabilities: one half is `0.5`.
 | g.confusion(cutoff: 0.3) | table(d$y, fitted(g) >= 0.3) | estat classification, cutoff(0.3) |
 | g.confusion(newdata: test) | table(test$y, predict(g, test, type = "response") >= 0.5) | predict p, then tabulate y (p >= 0.5) |
 
-R has no one function for it in base; `caret::confusionMatrix` takes the two columns of
+R has no one function for it in base. `caret::confusionMatrix` takes the two columns of
 predictions and outcomes and gives the same counts and shares. Stata's `estat classification`
 prints the same table with the observed outcome in the columns, and the same shares under it
-as percentages; here the observed outcome is in the rows and the shares are proportions.
+as percentages. Here the observed outcome is in the rows and the shares are proportions.
 Stata, like this function, predicts 1 at a fitted probability of the cutoff or more.
 
 ## Related tasks
 - To fit the model whose predictions these are, use `glm`.
 - To see the sensitivity and the specificity at every cutoff, use `curve` for the ROC curve.
-- To get each row's fitted probability, use `fitted`; for new rows, `predict`.
+- To get each row's fitted probability, use `fitted`. For new rows, use `predict`.
 - To see the effect of each regressor on the probability, use `margins`.
 
 ## References

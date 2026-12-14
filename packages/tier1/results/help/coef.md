@@ -11,7 +11,7 @@ The estimated coefficients
 ## Description
 Gives the coefficients of a fitted model: every term with an estimate as a mapping from term
 name to value, in the model's order, or one value when a term is named. A term omitted as
-collinear has no coefficient and gives `NA`; a test's result has none and gives `NA`. Like
+collinear has no coefficient and gives `NA`. A test's result has none and gives `NA`. Like
 `coef` in R and `e(b)` in Stata.
 
 ## Arguments
@@ -44,7 +44,7 @@ Name the level: `m.coef("industry=Retail")`.
 | m.coef(educ) | coef(m)["educ"] | display _b[educ] |
 | m.coef("industry=Retail") | coef(m)["industryRetail"] | display _b[#.industry], # the number of the level |
 
-R joins the name of a category and its level without a sign between them; Stata numbers
+R joins the name of a category and its level without a sign between them. Stata numbers
 the levels. Here a level is written `industry=Retail`, as the table prints it.
 
 ## Related tasks

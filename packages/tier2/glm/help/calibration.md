@@ -17,7 +17,7 @@ The table answers by groups. The rows are put in order of their fitted probabili
 parted into groups of about the same size, the tenths of the rows by default. In each group
 the number of ones observed stands beside the number expected, which is the sum of the fitted
 probabilities of the group, and the noughts likewise. Where the two columns keep close in
-every group, the model is well calibrated; a run of groups with more ones than expected, or
+every group, the model is well calibrated. A run of groups with more ones than expected, or
 fewer, shows where it is not.
 
 The Hosmer–Lemeshow statistic sums the squared differences over the groups, each over what
@@ -44,7 +44,7 @@ The groups are parted at the quantiles of the fitted probabilities, at one tenth
 tenths and so on for ten groups. A row whose fitted probability equals a quantile belongs to
 the group below it. Rows with the same fitted probability are never parted, so where many
 rows share one the groups are of unequal size, and where two quantiles are the same there
-are fewer groups than asked for; a line under the table then says how many. A model whose
+are fewer groups than asked for. A line under the table then says how many. A model whose
 regressors take few values has few distinct fitted probabilities and may have too few groups
 to test.
 
@@ -75,7 +75,7 @@ Fit the model of the 0/1 outcome with `glm`: `dataset(wages).glm(union ~ educ, f
 | g.calibration(bins: 8) | hoslem.test(d$y, fitted(g), g = 8) | estat gof, group(8) |
 | g.calibration().p_values() | hoslem.test(d$y, fitted(g))$p.value | estat gof, group(10), then r(p) |
 
-R's `hoslem.test` stops with an error where two quantiles are equal; here there are then
+R's `hoslem.test` stops with an error where two quantiles are equal. Here there are then
 fewer groups. Stata forms its groups by the order of the rows and may part them a little
 differently where fitted probabilities tie, so its statistic can differ in such data.
 

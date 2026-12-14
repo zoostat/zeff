@@ -12,15 +12,15 @@ The printed summary of a result as a table
 ## Description
 Gives the summary a result prints, as a `Table` that can be exported: for a fitted model the
 title, the lines on the rows used and the standard errors, the table of estimates and the fit
-measures; for a test's result its title, its table if it has one, and its statistic line.
+measures. For a test's result its title, its table if it has one, and its statistic line.
 `standardized: true` adds a column `beta` after the estimates, each estimate times the standard
 deviation of its regressor over that of the outcome, blank for the intercept and for an omitted
-term; `fit_measures: true` adds a line with the log-likelihood, AIC and BIC under the fit
+term. `fit_measures: true` adds a line with the log-likelihood, AIC and BIC under the fit
 measures, which count the variance as a parameter as R's `AIC` and `BIC` do. Like R's `summary`
 on a fit and Stata's `regress, beta`.
 
 The summary of a `glm` fit gives its log-likelihood and AIC already, so `fit_measures: true`
-adds the BIC alone; `standardized: true` is for a regression and is refused on a `glm` fit
+adds the BIC alone. `standardized: true` is for a regression and is refused on a `glm` fit
 (Z0401), whose coefficients have no one standardization.
 
 `exponentiate: true` gives the odds ratios of a `glm` fit with a logit link in the place of its
@@ -43,7 +43,7 @@ Like Stata's `logit, or`, and R's `exp(coef(m))` with `exp(confint.default(m))`.
 A `Table`.
 
 ## Missing values
-The table is of the rows the fit used; the line under its title says how many rows were dropped for `NA` in a variable of the model.
+The table is of the rows the fit used. The line under its title says how many rows were dropped for `NA` in a variable of the model.
 
 ## A common mistake
 Asking for odds ratios of a regression by least squares. Its coefficients are differences in the outcome, not logarithms of a ratio:
@@ -60,8 +60,8 @@ Where the outcome is in logs, one coefficient is exponentiated by hand: `exp(m.c
 | m.summary(fit_measures: true) | AIC(m), BIC(m), logLik(m) | estat ic |
 | g.summary(exponentiate: true) | exp(coef(g)), exp(confint.default(g)) | logit y x, or |
 
-R's `summary` of an `lm` prints the residual quantiles and the F statistic with the table;
-here the table has the estimates and their intervals, and the measures come when asked for.
+R's `summary` of an `lm` prints the residual quantiles and the F statistic with the table.
+Here the table has the estimates and their intervals, and the measures come when asked for.
 
 ## Related tasks
 - To get the estimates as a frame, to compute with them, use `estimates`.

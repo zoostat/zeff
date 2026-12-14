@@ -19,11 +19,11 @@ probability, the kind every model has, and the one given unless another is asked
 `pearson` divides it by the standard deviation the model gives the outcome, `deviance` is the
 signed square root of the row's part of the deviance, and `working` is the residual of the last
 weighted least-squares step. R's `residuals` gives the deviance residuals of a `glm` fit unless
-told otherwise; here they are `type: deviance`.
+told otherwise. Here they are `type: deviance`.
 
 ## Arguments
 - fit: The result.
-- type: The kind of residual of a model fitted by maximum likelihood: `response`, `pearson`, `deviance` or `working`; `response` unless given. A regression has the first alone, and another word is refused (Z0401).
+- type: The kind of residual of a model fitted by maximum likelihood: `response`, `pearson`, `deviance` or `working`, `response` unless given. A regression has the first alone, and another word is refused (Z0401).
 
 ## Value
 A `Column<Float>` of the fitted frame's length.
@@ -33,13 +33,13 @@ A row the fit dropped for `NA` has no residual: the column has `NA` there, so th
 
 ## Details
 The residuals are y − x′β computed row by row in a second pass over the data after the fit,
-in the data's units under any weighting; the fit checks them orthogonal to the regressors
+in the data's units under any weighting. The fit checks them orthogonal to the regressors
 before it returns.
 
 For a fit by maximum likelihood with mean μ, variance function V and weight w in each row:
-`response` is y − μ; `pearson` is (y − μ)√w/√V(μ), whose squares sum to Pearson's chi-squared;
+`response` is y − μ. `pearson` is (y − μ)√w/√V(μ), whose squares sum to Pearson's chi-squared.
 `deviance` is the square root of the row's part of the deviance with the sign of y − μ, whose
-squares sum to the deviance; `working` is (y − μ)/(dμ/dη). For a binary outcome V(μ) = μ(1 − μ).
+squares sum to the deviance. `working` is (y − μ)/(dμ/dη). For a binary outcome V(μ) = μ(1 − μ).
 The weights are those the fit used: frequency weights as given, sampling weights scaled to sum
 to the rows.
 
@@ -59,7 +59,7 @@ Leave `type:` out: the residuals of a regression are the outcome less the fitted
 | g.residuals(type: deviance) | residuals(g) | predict d, deviance |
 | g.residuals(type: pearson) | residuals(g, type = "pearson") | predict r, residuals |
 
-R's `residuals` of a `glm` gives the deviance residuals unless told otherwise; here the
+R's `residuals` of a `glm` gives the deviance residuals unless told otherwise. Here the
 default is the response residual for every model, the outcome less its fitted mean. Stata
 computes the Pearson and deviance residuals of a logit for each pattern of the regressors,
 not for each row, so its numbers differ from these where rows share a pattern.

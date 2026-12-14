@@ -6,19 +6,18 @@ Marginal effects and adjusted predictions, with delta-method standard errors
 ## In brief
 - `m.margins(educ)`: the average effect of `educ` on the outcome, through every term it enters.
 - `m.margins([educ, exper, female])`: several variables in one table.
-- A number gives a slope; a Bool, a 0/1 variable or a category a difference between its values.
-- `at: {exper: 10}` holds a variable at a value, `at: {exper: [5, 10, 20]}` at each in turn; `type: mem` takes the effects at the means.
+- A number gives a slope. A Bool, a 0/1 variable or a category a difference between its values.
+- `at: {exper: 10}` holds a variable at a value, `at: {exper: [5, 10, 20]}` at each in turn. `type: mem` takes the effects at the means.
 - `m.margins()`, with no variable, gives the adjusted prediction, at the values of `at:` if given.
-- After `glm` the effects are changes in the probability; the standard errors follow the fit's own.
+- After `glm` the effects are changes in the probability. The standard errors follow the fit's own.
 
 ## Description
 Answers the question a table of coefficients answers only for the simplest model: by how much
 does the outcome change when one variable changes, the others staying as they are? Where a
 variable enters one term, as it stands, the answer is its coefficient. Where it enters several,
 a square beside the variable or an interaction with another, no single coefficient is the
-answer, and `margins` puts them together: after `log(wage) ~ exper + exper^2` the slope in
-`exper` is the first coefficient plus twice the second times `exper`, which differs from row to
-row, and `margins` reports its average over the rows the fit used.
+answer, and `margins` puts them together. After `log(wage) ~ exper + exper^2` the slope in
+`exper` is the first coefficient plus twice the second times `exper`, which differs from row to row. `margins` reports its average over the rows the fit used.
 
 For a number the effect is a slope, the derivative of the prediction. For a Bool or a variable
 whose values are 0 and 1 it is a difference: the prediction with the variable at 1 less the
@@ -30,28 +29,27 @@ experience, its other variables left as they are, and the effects are averaged o
 `type: mem` asks it at one point, the means of the variables, in the place of the average over
 the rows. With no variable named, the answer is not an effect but the adjusted prediction: the
 average of the model's predictions for the rows, or the prediction at the means, with the
-variables of `at:` held at its values.
+variables of `at:` fixed at its values.
 
 `margins` reads a fit of `reg` or of `glm`. After `glm` the coefficients are on the scale of the
-link, log-odds under the logit, and say little by themselves; `margins` gives every effect and
+link, log-odds under the logit, and say little by themselves. `margins` gives every effect and
 every prediction on the scale of the probability.
 
 ## Arguments
 - fit: The fit, from `reg` or `glm`.
 - vars: The variable whose effect is wanted, or a list of several, named without quotes. A variable is named, not a term: `exper`, not `exper^2`. Left out, the result is the adjusted prediction.
-- at: The values to hold variables at, as a record: `{exper: 10, industry: "Mining"}`. A number is held at a number and a category at one of its levels; every other variable stays as it is. A list of values, `{exper: [5, 10, 20]}`, gives the result at each.
-- type: `ame`, the average over the rows the fit used, or `mem`, at the means of the variables; `ame` unless given.
+- at: The values to hold variables at, as a record: `{exper: 10, industry: "Mining"}`. A number is fixed at a number and a category at one of its levels. Every other variable stays as it is. A list of values, `{exper: [5, 10, 20]}`, gives the result at each.
+- type: `ame`, the average over the rows the fit used, or `mem`, at the means of the variables, `ame` unless given.
 
 ## Value
-A `TestResult` whose table has a row for each effect: the variable, what is compared (`dy/dx`
-for a slope, the two values or the two levels for a difference), the estimate, its standard
-error, the t value on the fit's degrees of freedom (the z value, after `glm`), the p-value and
+A `TestResult` whose table has a row for each effect. A row gives the variable and what is compared (`dy/dx`
+for a slope, the two values or the two levels for a difference). Then come the estimate, its standard error, the t value on the fit's degrees of freedom (the z value, after `glm`), the p-value and
 the interval at the fit's level. The lines above the table say what the effects are averaged over, or that they are at
-the means, and what `at:` holds; lines under it say which terms a slope was taken through. With
+the means, and what `at:` holds. Lines under it say which terms a slope was taken through. With
 no variable named the table has the one row `prediction`. `std_errors` and `ci` read one row by
 its name as `p_values` does, and `report` sets the result beside its fit, or beside other
 results of `margins`, in the layout of a journal table. `estimates` gives the
-rows as a frame at full precision and `ci` the intervals; a row is named as the fit names the
+rows as a frame at full precision and `ci` the intervals. A row is named as the fit names the
 term, `exper` for a number and `industry=Mining` for a level, so that `p_values` reads one
 row's p-value by that name.
 
@@ -65,15 +63,14 @@ The slope in a variable is taken through every term that is a function of it: th
 itself, a power, a logarithm or another function of it, and each interaction it enters. The
 derivative of each term is exact where the term is arithmetic (`+`, `-`, `*`, `/`, `^`) or one
 of `log`, `exp`, `sqrt`, `log1p`, `expm1`, `log10`, `log2` and `abs`. Through any other
-function it is a central difference, and a line under the table says so; that is right
+function it is a central difference, and a line under the table says so. That is right
 wherever the term is smooth, as a hinge `max(hours - 40, 0)` is everywhere but at 40. At a
 corner such as that one the difference gives the mean of the slopes on the two sides. At a
-jump a term has no slope: where rows sit on a jump of a term, as experience in whole years
-sits on the jumps of `floor(exper / 10)`, the estimate is still printed and a warning
-(W1009) names the term and counts those rows.
+jump a term has no slope. Where rows sit on a jump of a term, as experience in whole years
+sits on the jumps of `floor(exper / 10)`, the estimate is still printed, and a warning (W1009) names the term and counts those rows.
 
 A power computed beforehand into a variable of its own, `add(exper2 = exper^2)`, is a regressor
-like any other: the model no longer says that it is a function of `exper`, and the slope in
+like any other. The model no longer says that it is a function of `exper`, and the slope in
 `exper` is then the coefficient of `exper` alone. Write the power in the formula.
 
 ### Differences
@@ -81,30 +78,29 @@ A Bool, or a number whose values in the rows used are all 0 or 1, is compared at
 values, and the table names them by their value labels where the variable carries them. The
 levels of a category are each compared with the first, whatever contrast the category is
 coded by. Each difference is computed for every row, the other variables as that row has them,
-and averaged: where the variable is interacted with another, the difference varies from row to
+and averaged. Where the variable is interacted with another, the difference varies from row to
 row, and the average is over the rows as they are.
 
 ### Held values
-A variable named in `at:` is set to the value given in every row before anything is computed;
-every other variable keeps what the row has. A number is held at a number, and a category at
+A variable named in `at:` is set to the value given in every row before anything is computed.
+Every other variable keeps what the row has. A number is fixed at a number, and a category at
 one of the levels it has in the model, written as text. The slope in a variable may be asked
-where the variable itself is held, `m.margins(exper, at: {exper: 10})`, the slope at ten years.
-A 0/1 variable or a category cannot be both asked for and held, since its effect is the
+where the variable itself is fixed, `m.margins(exper, at: {exper: 10})`, the slope at ten years.
+A 0/1 variable or a category cannot be both asked for and fixed, since its effect is the
 difference between its values (Z0401).
 
-A variable given a list of values is held at each in turn, and the table has a row for each,
+A variable given a list of values is fixed at each in turn, and the table has a row for each,
 with the value in a column of its own. Several variables with lists give every combination of
 their values, the first variable changing slowest. Such a row is named with its values,
 `exper @ exper=5` or `prediction @ exper=5, industry=Mining`, for `p_values` and `estimates`.
-The rows are separate statements, each with its own interval; they are not tested against one
+The rows are separate statements, each with its own interval. They are not tested against one
 another.
 
 ### At the means
-`type: mem` takes every effect at one point in the place of an average over the rows: each
-number at its mean over the rows the fit used, and each category at the shares of its levels,
+`type: mem` takes every effect at one point in the place of an average over the rows. Each number stands at its mean over the rows the fit used, and each category at the shares of its levels,
 so that the indicator of a level stands at its mean too. A Bool or a 0/1 variable is a number
 here, at its mean, the share of ones. The point need not look like any row: 46 per cent
-female. A variable of `at:` is held at its value and not at its mean. Under weights the means
+female. A variable of `at:` is fixed at its value and not at its mean. Under weights the means
 and the shares are weighted.
 
 Where every effect is linear in the other variables, as with a square or an interaction of two
@@ -114,31 +110,28 @@ another way: the slope through `log(hours)` at the means is the coefficient over
 
 ### Adjusted predictions
 With no variable named, the result is the prediction of the model: averaged over the rows
-(`type: ame`), or at the means (`type: mem`), with the variables of `at:` held. With nothing
-held, the average prediction is the mean of the fitted values. After `fe:` a prediction would
-need the level of each fixed effect and is refused (Z0401); the effects of variables are given
+(`type: ame`), or at the means (`type: mem`), with the variables of `at:` fixed. With nothing fixed, the average prediction is the mean of the fitted values. After `fe:` a prediction would
+need the level of each fixed effect and is refused (Z0401). The effects of variables are given
 as before.
 
 ### After glm
-With p the probability the model gives a row, a function of the row's linear combination of the
-regressors, the slope in a number is the slope of p: the slope of that combination, through
-every term the variable enters, times how fast the probability rises with it at the row, which
-is p(1 − p) under the logit and the normal density under the probit. The effect of a 0/1
+Let p be the probability the model gives a row, a function of the row's linear combination of
+the regressors. The slope of p in a number is the slope of that combination, through every term
+the variable enters, times how fast the probability rises with it at the row. That rate is
+p(1 − p) under the logit and the normal density under the probit. The effect of a 0/1
 variable or of a level is the difference between the probabilities at the two values, and the
 adjusted prediction is the probability itself. Each differs from row to row even in a model
-without interactions, so here the average over the rows and the value at the means are not the
-same thing: `type: mem` gives the effect for the one point of the means, the average of
-nothing. With nothing held, the average prediction of a logit is the share of ones.
+without interactions, so here the average over the rows and the value at the means are not the same thing. `type: mem` gives the effect for the one point of the means, the average of
+nothing. With nothing fixed, the average prediction of a logit is the share of ones.
 
 ### Standard errors
 In a linear model every effect is a weighted sum of the coefficients, the weights being the
 average over the rows of the derivative (or of the difference) of each column of the model
 matrix. Its variance is that sum's variance under the fit's own variance matrix, so a fit with
-robust or clustered errors gives effects with robust or clustered errors. The regressors are
-held as they are in the sample: the standard error does not allow for another sample having
+robust or clustered errors gives effects with robust or clustered errors. The regressors are taken as they are in the sample: the standard error does not allow for another sample having
 other values of them. The t value and the interval use the fit's degrees of freedom. After
 `glm` an effect is not a weighted sum of the coefficients but a smooth function of them, and its
-variance is taken through the function's gradient at the estimates; the z value and the
+variance is taken through the function's gradient at the estimates. The z value and the
 interval are the normal distribution's, as the fit's own table has them.
 
 ### Weights and fixed effects
@@ -147,9 +140,8 @@ says. After `fe:` the effects are the same as with the fixed effects written as 
 since a slope and a difference do not depend on the level of an effect.
 
 ### When there is no effect
-A variable that enters the model both as a number and as a category has no one effect and is
-refused (Z0417), as is a slope that is not finite in some row, such as that of `sqrt(x)` where
-`x` is 0, and a term with no value at the values asked for, such as `log(x)` with `x` held at 0. An effect that rests on a term the fit omitted as collinear is shown as `NA`, with a
+A variable that enters the model both as a number and as a category has no one effect and is refused (Z0417). So are a slope that is not finite in some row, such as that of `sqrt(x)` where
+`x` is 0, and a term with no value at the values asked for, such as `log(x)` with `x` fixed at 0. An effect that rests on a term the fit omitted as collinear is shown as `NA`, with a
 line saying so.
 
 ## A common mistake
@@ -177,16 +169,16 @@ After a logit or a probit the same calls give effects on the probability in all 
 `glm` with marginaleffects, Stata's `logit` or `probit` with `margins`.
 
 Stata takes the slope through a square only when the model is written with its factor
-notation, `c.exper##c.exper`; here, as in R with `I(exper^2)`, the formula's own `exper^2` is
+notation, `c.exper##c.exper`. Here, as in R with `I(exper^2)`, the formula's own `exper^2` is
 enough. Stata treats a 0/1 variable as a number unless it is written `i.d`, and then gives the
-difference; here, as in marginaleffects, a 0/1 variable always gives the difference. The
+difference. Here, as in marginaleffects, a 0/1 variable always gives the difference. The
 estimates agree with both. The standard errors agree with Stata's, and with marginaleffects'
-when it is given the same variance matrix (`vcov =`); the p-values and intervals are from
+when it is given the same variance matrix (`vcov =`). The p-values and intervals are from
 Student's t, as Stata's are after `regress`, where marginaleffects uses the normal distribution
-unless `df =` is set. After `glm` all three use the normal distribution; clustered errors carry
-the factor the page of `glm` describes. Under weights Stata weights the average as here; marginaleffects does so
+unless `df =` is set. After `glm` all three use the normal distribution. Clustered errors carry
+the factor the page of `glm` describes. Under weights Stata weights the average as here, and marginaleffects does so
 when `wts = TRUE`. At the means, a category stands at the shares of its levels, as under
-Stata's `atmeans`; marginaleffects' `newdata = "mean"` puts a category at its commonest level,
+Stata's `atmeans`, while marginaleffects' `newdata = "mean"` puts a category at its commonest level,
 so the two agree only for a model without categories. In R the data must be the rows the fit
 used.
 
@@ -194,7 +186,7 @@ used.
 - To read a coefficient itself, use `coef`.
 - To get a ratio or another function of the coefficients with its standard error, use `derive`.
 - To test a restriction on the coefficients, use `test`.
-- To get each row's own prediction, use `fitted`; for new rows, `predict`.
+- To get each row's own prediction, use `fitted`. For new rows, use `predict`.
 - To see every effect as a frame at full precision, use `estimates`.
 - To set the effects beside the coefficients in one table, use `report`.
 - To write the table to Word or LaTeX, use `export`.

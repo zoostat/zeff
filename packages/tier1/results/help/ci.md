@@ -10,21 +10,21 @@ Confidence intervals of the estimates
 
 ## Description
 Gives the confidence intervals of a fitted model's terms, computed from the estimates, their
-standard errors and the fit's t table: every term with an estimate as a table of lower and upper
-limits, or `[lower, upper]` when a term is named; a term omitted as collinear gives `NA`. The
+standard errors and the fit's t table. Every term with an estimate is given as a table of lower and upper
+limits, or `[lower, upper]` when a term is named. A term omitted as collinear gives `NA`. The
 level is the one the fit was made at, so `ci()` agrees with the summary, and `level:` written
-out overrides it, so that any level is available after the fit; `predict`'s intervals follow the
+out overrides it, so that any level is available after the fit. `predict`'s intervals follow the
 same rule when they arrive. Like `confint` in R, which always uses 95% unless told otherwise.
 
-A test's result gives the intervals it was made with: those of its estimate and its effect size,
-and of each comparison of `posthoc` and each effect of `margins`, at the level of the test, or
-`NA` when it has none; one row's interval is read by naming the row, `ci(exper)`. Another level
+A test's result gives the intervals it was made with, at the level of the test, or `NA` when it
+has none. They are those of its estimate and its effect size, and of each comparison of
+`posthoc` and each effect of `margins`. One row's interval is read by naming the row, `ci(exper)`. Another level
 is asked of the test itself, as `t_test(level: 0.9)`, and for `margins` of the fit.
 
 ## Arguments
 - fit: The result.
 - term: A term of the model, a bare name or text: `educ`, `industry=Retail`, `educ:female`. On the result of `margins` or `posthoc`, a row of its table.
-- level: The confidence level; the fit's level unless given.
+- level: The confidence level, the fit's level unless given.
 
 ## Value
 A `Table` of `term`, `lower` and `upper`, titled with the level, or a list of the two limits when
@@ -48,7 +48,7 @@ Write `level: 0.95`.
 | m.ci(educ) | confint(m, "educ") | lincom educ |
 | m.ci(educ, level: 0.9) | confint(m, "educ", level = 0.9) | lincom educ, level(90) |
 
-For a `glm`, R's `confint` profiles the likelihood; the intervals here are the estimate plus
+For a `glm`, R's `confint` profiles the likelihood. The intervals here are the estimate plus
 or minus a multiple of its standard error, as `confint.default` and Stata give.
 
 ## Related tasks

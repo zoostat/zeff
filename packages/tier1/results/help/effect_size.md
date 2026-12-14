@@ -4,18 +4,18 @@
 The effect size of a test
 
 ## In brief
-- `t.effect_size()`: the effect size a test printed, as a number: Hedges' g of a two-group t test.
+- `t.effect_size()`: the effect size a test printed, as a number (Hedges' g for a two-group t test).
 - `a.effect_size("educ")`: that of one row of a factorial `anova`, its partial eta squared.
 - A test without an effect size gives `NA`.
 
 ## Description
 Gives the effect size a test's result printed, as a number: Hedges' g of a two-group
-`t_test`. A test without an effect size gives `NA`; its interval, where it has one, is a row of
+`t_test`. A test without an effect size gives `NA`. Its interval, where it has one, is a row of
 `ci()`. Where the result prints a table of several rows, the effect size of one row is read by
 naming it: the partial eta squared of a term of a factorial `anova`, `effect_size("educ")`, or
-the measure its `effect:` asked for; without a name such a table has no single effect size and
+the measure its `effect:` asked for. Without a name such a table has no single effect size and
 the value is `NA`, as it is for a comparison of `posthoc`. Like
-`effectsize::hedges_g()$Hedges_g` in R; one row is `effectsize::eta_squared(partial = TRUE)`.
+`effectsize::hedges_g()$Hedges_g` in R. One row is `effectsize::eta_squared(partial = TRUE)`.
 
 ## Arguments
 - t: A test's result.
@@ -35,13 +35,13 @@ Calling it on a fitted model, for the size of a coefficient:
 error[Z0401]: `effect_size` cannot be called on a RegFit
   = help: `effect_size` takes a TestResult first. `x.effect_size(...)` is `effect_size(x, ...)`
 
-The coefficients of a fit are its effects, in the units of the outcome: `m.coef(educ)`; standardized, `m.summary(standardized: true)`.
+The coefficients of a fit are its effects, in the units of the outcome, `m.coef(educ)`, or standardized, `m.summary(standardized: true)`.
 
 ## Coming from R or Stata
 | t.effect_size() | effectsize::hedges_g(y ~ g, data = d) | esize twosample y, by(g) |
 | a.effect_size("educ") | effectsize::eta_squared(a, partial = TRUE) | estat esize |
 
-Base R's tests print no effect size; the functions named are of the package `effectsize`.
+Base R's tests print no effect size. The functions named are of the package `effectsize`.
 
 ## Related tasks
 - To get the interval of an effect size, where it has one, use `ci`.

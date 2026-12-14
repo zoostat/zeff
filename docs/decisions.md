@@ -10232,3 +10232,14 @@ Every formula, symbol and figure was copied unchanged. No example's code, output
 The planning session, drawing a Studio box for a logistic regression, found that `pr.plot()` on a `margins` result is refused under Z0401 as if `pr` were a test, with a help line that sends the user to `reg`. The fix is a message, and this release rewrites messages (#386), so it is placed here as step 64b, beside step 64, the other refusal of `plot`. It adds one step, which leaves 54 to build. The columns of `estimates()` the same drawing found missing are #391, decided for 0.13.0 and recorded by that session. `prediction_plot` stays at 0.13.0 (#252), and the message names no release.
 
 **Reason.** The rule of releases: a correction that fits the current release goes into it, and nothing of a later release is pulled forward.
+
+## 14 December 2026: release 0.11.0, step 10e, the prose of `results`, `regress`, `glm` and `measure`
+
+**The pages.** About 365 places, by the method of 10a, with the four choices of 10d. Three more need saying.
+- In `margins`, a variable of `at:` is now "fixed at" its value, not "held at" it. "Fixed" is the word the pages of `posthoc` took at 10d, and the option keeps its own word, "the values to hold variables at".
+- A usage line such as "`t.df()`: … as a list: one number for a t …" had two colons. The second list now stands in brackets or after "with".
+- The names of R packages written in small letters (`marginaleffects`, `effectsize`, `caret` and others) keep their small letter at the start of a sentence. Such a sentence was joined to the one before with a comma rather than begin with a capital the package does not have.
+
+No example's code, output or table row changed, and the conformance record did not move. Four snapshots changed in the words of `reg`'s help alone.
+
+**Reason.** Release 0.11.0, step 10; open decision #386, point 1.

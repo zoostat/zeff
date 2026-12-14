@@ -4,7 +4,7 @@
 The statistic of a test
 
 ## In brief
-- `t.statistic()`: the statistic of a test, as a number: the t, z, chi-squared, F or H its printout shows.
+- `t.statistic()`: the statistic of a test, as a number (the t, z, chi-squared, F or H its printout shows).
 - `a.statistic("industry")`: the statistic of one row, where the result prints a table of several.
 - A test without a statistic of its own, such as an exact test, gives `NA`.
 
@@ -12,11 +12,11 @@ The statistic of a test
 Gives the test statistic of a test's result as a number: the t, z, chi-squared or H the
 printout shows before its p-value. A test without a statistic of its own, such as the exact
 `fisher_test`, gives `NA`. Where the result prints a table of several rows, the statistic of one
-row is read by naming it: the F of a term of a factorial `anova`, `statistic("industry")`, or
-the t of a comparison of `posthoc`, named as its table prints it, `statistic("a − b")`, where
-the minus sign may be typed as a hyphen; without a name the statistic is that of the whole
+row is read by naming it. It is the F of a term of a factorial `anova`, `statistic("industry")`, or the t
+of a comparison of `posthoc` as its table prints it, `statistic("a − b")`. The minus sign may be
+typed as a hyphen. Without a name the statistic is that of the whole
 test, the F of the whole model for a factorial `anova`. Like `t$statistic` in R and `r(t)` or
-`r(chi2)` in Stata; one row is the `F value` column of `car::Anova()` in R.
+`r(chi2)` in Stata. One row is the `F value` column of `car::Anova()` in R.
 
 ## Arguments
 - t: A test's result.
@@ -36,13 +36,13 @@ Calling it on a fitted model. A fit has a statistic for each term, not one:
 error[Z0401]: `statistic` cannot be called on a RegFit
   = help: `statistic` takes a TestResult first. `x.statistic(...)` is `statistic(x, ...)`
 
-The statistics of a fit's terms are a column of `estimates()`; the F of a restriction is `m.test(educ == 0).statistic()`.
+The statistics of a fit's terms are a column of `estimates()`. The F of a restriction is `m.test(educ == 0).statistic()`.
 
 ## Coming from R or Stata
 | t.statistic() | t$statistic | display r(t) |
 | chi.statistic() | chi$statistic | display r(chi2) |
 
-In R the result of a test is a list whose parts are read by name; in Stata each command
+In R the result of a test is a list whose parts are read by name. In Stata each command
 leaves its own numbers, `r(t)`, `r(F)`, `r(chi2)`. Here one function reads the statistic of
 any test.
 

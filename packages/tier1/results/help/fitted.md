@@ -10,8 +10,8 @@ The fitted values of a model
 
 ## Description
 Gives the fitted values, the model's predictions for the rows it used, as a column of the fitted
-frame's full length with `NA` in the rows the fit dropped, so that `wages.add(yhat = m.fitted())`
-lines up, as R's `na.exclude` and Stata's `predict` do. `predict(newdata:)` gives the predictions
+frame's full length with `NA` in the rows the fit dropped. Then `wages.add(yhat = m.fitted())` lines up, as R's `na.exclude` and
+Stata's `predict` do. `predict(newdata:)` gives the predictions
 for other rows. A test's result has none and gives `NA`.
 
 ## Arguments

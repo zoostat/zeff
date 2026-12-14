@@ -4,7 +4,7 @@
 The degrees of freedom of a test
 
 ## In brief
-- `t.df()`: the degrees of freedom of a test's statistic, as a list: one number for a t or a chi-squared, two for an F.
+- `t.df()`: the degrees of freedom of a test's statistic, as a list, with one number for a t or a chi-squared and two for an F statistic.
 - `a.df("industry:female")`: those of one row, where the result prints a table of several.
 - A statistic without degrees of freedom, such as a z, gives `NA`.
 
@@ -12,9 +12,8 @@ The degrees of freedom of a test
 Gives the degrees of freedom of a test's statistic as a list of numbers in the order the
 statistic writes them: one for a t, a chi-squared or an H, two for an F, `F(1, 18,179)`. A
 statistic without degrees of freedom, such as a z, or a test without a statistic gives `NA`.
-Where the result prints a table of several rows, the degrees of freedom of one row are read by
-naming it: the two of the F of a term of a factorial `anova`, `df("industry")`, or the one of
-the t of a comparison of `posthoc`, named as its table prints it; without a name they are those
+Where the result prints a table of several rows, the degrees of freedom of one row are read by naming it. A term of a factorial `anova` gives the two of its F, `df("industry")`, and a
+comparison of `posthoc`, named as its table prints it, gives the one of its t statistic. Without a name they are those
 of the whole test. Like `t$parameter` in R and `r(df)` or `r(df_r)` in Stata.
 
 ## Arguments
@@ -37,7 +36,7 @@ note: 211 rows with NA in a model variable dropped (line 7)
 error[Z0414]: `education` is not a row of this table
   = help: the rows are `industry`, `female`, `educ`, `industry:female`. Without a name the method gives the figure of the whole test
 
-The rows are named as the table prints them; the error lists them.
+The rows are named as the table prints them. The error lists them.
 
 ## Coming from R or Stata
 | t.df() | t$parameter | display r(df_t) |

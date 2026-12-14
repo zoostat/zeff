@@ -5,15 +5,15 @@ A generalized linear model: logistic and probit regression of a binary outcome
 
 ## In brief
 - `wages.glm(union ~ educ + exper, family: binomial)`: a logistic regression of union membership.
-- `family:` is required; `link: probit` gives a probit regression in the place of the logit.
+- `family:` is required. `link: probit` gives a probit regression in the place of the logit.
 - `se: robust` gives robust standard errors and `cluster: worker` errors clustered by worker.
 - `weights: w` weights the rows: survey weights unless `weight_type: frequency` says counts.
-- The table gives z values, as maximum likelihood does; under it, the log-likelihood and the deviance.
+- The table gives z values, as maximum likelihood does. Under it, the log-likelihood and the deviance.
 
 ## Description
 Fits a model of an outcome that is 0 or 1 (or false or true) by maximum likelihood. The
 probability that the outcome is 1 is a function of a linear combination of the regressors:
-under the logit link, the log of the odds is that combination; under the probit link, it is the
+under the logit link, the log of the odds is that combination. Under the probit link, it is the
 point of the standard normal distribution below which the probability lies.
 
 The formula is written as for `reg`. `family: binomial` says that the outcome is a binary one
@@ -27,22 +27,21 @@ the log of the odds for one unit of its regressor, and its exponential the ratio
 - data: A frame.
 - formula: The model: the outcome, 0 and 1 or a Bool, on the left of `~`, the regressors on the right, written as for `reg`.
 - family: The family of the outcome's distribution: `binomial`, for an outcome of 0 and 1. Required.
-- link: The link: `logit` (logistic regression) or `probit` (probit regression); `logit` unless given.
-- fe: Fixed effects to absorb, as `reg` takes them; on `glm` from release 1.7, and refused until then (Z0304). A category among the regressors does the same for a few groups.
-- se: The kind of standard error: `classical`, `robust` (HC1), `hc2` or `hc3`; `classical` unless sampling weights are given, when `robust`.
+- link: The link: `logit` (logistic regression) or `probit` (probit regression), `logit` unless given.
+- fe: Fixed effects to absorb, as `reg` takes them. On `glm` from release 1.7, and refused until then (Z0304). A category among the regressors does the same for a few groups.
+- se: The kind of standard error: `classical`, `robust` (HC1), `hc2` or `hc3`, `classical` unless sampling weights are given, when `robust`.
 - cluster: The variable whose values group the observations for clustered errors (CR1): a number, text, a category, a date or a time, each cluster the rows that share a value.
-- weights: One weight for each row, zero or positive; `weight_type:` says what the weights are.
-- weight_type: What the weights are: `frequency` counts or `sampling` probability weights; `sampling` unless given. `analytic` precision weights are refused (Z0410): a binary outcome has no error variance for them to scale.
-- level: The confidence level of the intervals; 0.95 unless given.
+- weights: One weight for each row, zero or positive. `weight_type:` says what the weights are.
+- weight_type: What the weights are: `frequency` counts or `sampling` probability weights, `sampling` unless given. `analytic` precision weights are refused (Z0410): a binary outcome has no error variance for them to scale.
+- level: The confidence level of the intervals, 0.95 unless given.
 
 ## Value
 A `GlmFit`: the table of estimates with their standard errors, z values, p-values and
 confidence intervals, and under it the log-likelihood, AIC, McFadden's R², the deviance and the
-null deviance, and the iterations the fit took. It is read as any fit is: `coef`, `std_errors`,
-`p_values`, `ci` and `estimates` by term, `vcov` for the variance of the estimates, `summary`
-for the table; `fit_measures` for the log-likelihood, AIC, BIC and the deviances as numbers;
-`fitted` for the fitted probabilities, `residuals` for the residuals of each kind, and `predict`
-for the probabilities on new data.
+null deviance, and the iterations the fit took. It is read as any fit is. `coef`, `std_errors`, `p_values`, `ci` and `estimates` give its figures
+by term, `vcov` the variance of the estimates and `summary` the table. `fit_measures` gives the
+log-likelihood, AIC, BIC and the deviances as numbers, `fitted` the fitted probabilities,
+`residuals` the residuals of each kind, and `predict` the probabilities on new data.
 
 ## Missing values
 A row with `NA` in the outcome, a regressor, the weight or the cluster variable is left out, and
@@ -54,7 +53,7 @@ with a note.
 The maximum of the likelihood is found by Fisher scoring, iteratively reweighted least squares,
 from R's start, each row's mean moved halfway towards one half. A step that lowers the
 likelihood is halved. The iterations stop when the log-likelihood and the estimates have both
-stopped changing, at a relative 1e-13 and 1e-11; the count is printed under the table. Where
+stopped changing, at a relative 1e-13 and 1e-11. The count is printed under the table. Where
 regressors are nearly collinear the estimates cannot settle so far, and the iterations stop
 when the fitted values no longer change beyond rounding: the fit has then converged to the
 precision the design allows.
@@ -65,11 +64,11 @@ a z table: the statistic is the estimate over its standard error, and the p-valu
 interval are those of the standard normal distribution, whatever the kind of error.
 
 `se: robust` is the sandwich of the observations' scores between the inverse information, times
-N/(N − k), HC1; `hc2` and `hc3` scale each observation's score by 1/(1 − h) and 1/(1 − h)², with
+N/(N − k), HC1. `hc2` and `hc3` scale each observation's score by 1/(1 − h) and 1/(1 − h)², with
 h its leverage in the weighted fit. `cluster:` sums the scores within each cluster first, times
 G/(G − 1) · (N − 1)/(N − k) for G clusters, CR1: the factors `reg` uses, since every model takes
 its errors from one computation. `hc2` or `hc3` with `cluster:` is refused (Z0410), and so is
-one cluster (Z0802); fewer than 30 clusters are warned of (W1002). A row with `NA` in the
+one cluster (Z0802). Fewer than 30 clusters are warned of (W1002). A row with `NA` in the
 cluster variable is left out.
 
 ### Weights
@@ -78,36 +77,36 @@ many identical observations as its weight, a whole number: the fit is the one on
 written out, N is the sum of the weights and the classical errors hold. With `weight_type:
 sampling`, the default, the weights are probability weights, as a survey gives: what is
 maximised is a pseudo-likelihood, so the line under the table says log pseudo-likelihood, which
-compares no models; the errors are robust unless `cluster:` is given, and classical errors are
+compares no models. The errors are robust unless `cluster:` is given, and classical errors are
 refused (Z0410). Sampling weights are scaled to sum to the rows used, which changes neither the
 estimates nor their errors. Analytic weights, which say how precisely each outcome was measured,
 are refused (Z0410): the variance of a 0 or 1 is fixed by its mean. A negative weight is an
-error (Z0224); a few rows carrying most of the weight are warned of (W1003).
+error (Z0224). A few rows carrying most of the weight are warned of (W1003).
 
 ### Collinearity
 A regressor that is a combination of the regressors before it is dropped with a note, as in
 `reg`, and so is a column that is zero in every row used. Regressors that are nearly, not
 exactly, a combination are kept, and the fit is warned of when the condition number of the
-scaled, weighted design passes 1e8 (W1001): their estimates are then large, of opposite signs
+scaled, weighted design passes 1e8 (W1001). Their estimates are then large, of opposite signs
 and poorly determined, though the fitted probabilities and the log-likelihood are not.
 
 ### When there is no estimate
 The maximum of the likelihood does not always exist, and the fit then stops with an error
 rather than print estimates that mean nothing. An outcome that is 0 in every row used, or 1 in
-every row, has its probability estimated at 0 or 1 whatever the regressors (Z0803); so does a
+every row, has its probability estimated at 0 or 1 whatever the regressors (Z0803). So does a
 regressor that separates the 0s from the 1s, whose estimate runs off to infinity (Z0803). The
 separation is found before the first iteration, by a linear program (Konis's), and the message
-names the regressor that separates the outcome alone, or the regressors that do it together; a
+names the regressor that separates the outcome alone, or the regressors that do it together. A
 level of a category with only 0s or only 1s is named as its column, `industry=Mining`. A
 model with as many regressors as rows, or more, is refused as `reg` refuses it (Z0802). A fit
 that has not converged in 100 iterations is refused with the change of the log-likelihood at the
-last (Z0803), and so, rarely, is one in which the weighted design can no longer tell a
+last (Z0803). So, rarely, is one in which the weighted design can no longer tell a
 regressor from the others, or whose log-likelihood is not a finite number.
 
 ### Probabilities at 0 or 1
 A fit may converge and still put a row's probability at 0 or 1 to the machine's precision: an
 observation far out on a regressor, on the side its estimate points to. The outcomes are not
-separated, so the estimates exist, but they lean on the rows near that observation; the fit is
+separated, so the estimates exist, but they lean on the rows near that observation. The fit is
 printed with a warning that counts such rows (W1008), by R's rule, a probability within ten
 machine epsilons of 0 or 1.
 
@@ -134,23 +133,23 @@ error[Z0406]: `glm` needs `family:`
 | d.glm(y ~ x, family: binomial, weights: w) | glm(y ~ x, family = quasibinomial, data = d, weights = w) with sandwich::vcovHC(m, type = "HC1") | logit y x [pweight = w] |
 | d.glm(y ~ x, family: binomial, weights: n, weight_type: frequency) | glm(y ~ x, family = binomial, data = d, weights = n) | logit y x [fweight = n] |
 
-R writes the family as a function, `binomial(link = "probit")`; here the family and the link are
+R writes the family as a function, `binomial(link = "probit")`. Here the family and the link are
 two words. In R the robust and clustered errors come from the package sandwich, and are these
-when its `type` is "HC1"; left to itself, `vcovCL` gives a `glm` fit G/(G − 1) alone, which is
+when its `type` is "HC1". Left to itself, `vcovCL` gives a `glm` fit G/(G − 1) alone, which is
 also Stata's factor after `vce(cluster id)`, so those errors are smaller by the factor
 √((N − k)/(N − 1)), a hair in any sample of size. Stata's `vce(robust)` uses N/(N − 1) where
-HC1 has N/(N − k). R's `weights =` are counts of trials, the frequency weights here; for
+HC1 has N/(N − k). R's `weights =` are counts of trials, the frequency weights here. For
 survey weights R's package survey fits the same estimates. Stata's `logit` takes no analytic
-weights either. Stata's `logit` and `probit` give the same estimates; its `probit` takes its standard
+weights either. Stata's `logit` and `probit` give the same estimates. Its `probit` takes its standard
 errors from the observed information, where R and this function take the expected, so the two
-differ slightly; under the logit link they are one.
+differ slightly. Under the logit link they are one.
 
 ## Related tasks
 - To fit a linear probability model of the same outcome, use `reg`.
 - To read one coefficient or its interval from the fit, use `coef` and `ci`.
 - To allow for observations of one worker being alike, add `cluster: worker`.
-- To get each row's fitted probability, use `fitted`; for new rows, `predict`.
-- To test whether terms can be left out, fit both models and use `compare`; for one restriction, `test`.
+- To get each row's fitted probability, use `fitted`. For new rows, use `predict`.
+- To test whether terms can be left out, fit both models and use `compare`. For one restriction, `test`.
 - To get the effect of a regressor on the probability, averaged over the rows or at the means, use `margins`.
 - To see how well the fitted probabilities tell the ones from the noughts, use `curve` for the ROC curve and its area.
 - To count the rows predicted rightly and wrongly at a cutoff, use `confusion`.

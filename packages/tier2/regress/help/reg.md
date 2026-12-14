@@ -5,44 +5,37 @@ Linear regression by least squares, with fixed effects
 
 ## In brief
 - `d.reg(y ~ x1 + x2)`: a linear regression by least squares, printed as a table of estimates.
-- `se: robust` and `cluster: g` choose the standard errors; the estimates do not change.
+- `se: robust` and `cluster: g` choose the standard errors. The estimates do not change.
 - `fe: g` absorbs fixed effects: a constant for each value of `g`, estimated without a column for each.
-- `weights:` with `weight_type:` weights the rows; `level:` sets the level of the intervals.
+- `weights:` with `weight_type:` weights the rows. `level:` sets the level of the intervals.
 
 ## Description
 Fits the formula by ordinary least squares on the rows of the frame without `NA` in a model
-variable, which are dropped and counted, and prints the summary of section 10.2 of the Language
-Reference: the formula, the rows used, the kind of standard error, a table with each term's
-estimate, standard error, t value, p-value and confidence interval, and R² with its adjusted
-value. The formula's terms follow section 7.2: `a * b` expands, a category gets its indicator
-columns by its contrast with the first level as the base unless `base()` names another, `exper^2`
-and `log(wage)` are computed before the fit, and a term written twice is kept once with a note. A
+variable, which are dropped and counted. It prints the summary of section 10.2 of the Language
+Reference: the formula, the rows used and the kind of standard error. A table follows with each term's estimate, standard error, t value, p-value and confidence interval, and then R² with its adjusted value. The formula's terms follow section 7.2. `a * b` expands, and a category gets its indicator
+columns by its contrast with the first level as the base unless `base()` names another. `exper^2` and `log(wage)` are computed before the fit, and a term written twice is kept once with a note. A
 regressor collinear with the columns before it is dropped and named in a note, as is a level
-with no observations among the rows used; a design whose scaled condition number passes 1e8 is
+with no observations among the rows used. A design whose scaled condition number passes 1e8 is
 warned about (W1001). `se:` chooses classical, robust (HC1), HC2 or HC3 standard errors,
 `cluster:` errors clustered by a variable (CR1), and `weights:` with `weight_type:` frequency,
 analytic or sampling weights. `fe:` absorbs fixed effects by alternating projections before the
-fit, as fixest and reghdfe do, so a model with a thousand firm effects never builds a thousand
-indicator columns: rows with `NA` in an effect are dropped with the model variables', then the
-singletons of the effects (a level with one row, repeated until none remains) are dropped and
-counted, the outcome and the regressors are demeaned within the effects' levels, and the fit
+fit, as fixest and reghdfe do, so a model with a thousand firm effects never builds a thousand indicator columns. Rows with `NA` in an effect are dropped with the model variables'.
+Then the singletons of the effects (a level with one row, repeated until none remains) are dropped and counted. The outcome and the regressors are demeaned within the effects' levels, and the fit
 runs on what remains, the intercept absorbed. Like R's `lm` with `sandwich` and `fixest::feols`,
 and Stata's `regress` and `reghdfe`.
 
 ## Arguments
 - data: The frame.
 - formula: `y ~ terms`, written in the call or bound with `let`.
-- fe: The fixed effects to absorb: a variable, `firm`; several joined by `+`, `firm + year`; an
-  interacted effect joined by `:`, `industry:year`. Int, text, category and date variables all
-  serve; `*`, a range, an expression and the intercept are refused, and so is an effect that
+- fe: The fixed effects to absorb: a variable (`firm`), several joined by `+` (`firm + year`), or an interacted effect joined by `:` (`industry:year`). Int, text, category and date variables all
+  serve. `*`, a range, an expression and the intercept are refused, and so is an effect that
   is also a variable of the formula.
-- se: The kind of standard error: `classical`, `robust` (HC1), `hc2` or `hc3`; `classical` unless
-  sampling weights are given, when `robust`. With one effect in `fe:`, `hc2` and `hc3` count the
-  effect's levels in each leverage; with several effects they are refused (Z0410), since an
+- se: The kind of standard error: `classical`, `robust` (HC1), `hc2` or `hc3`, `classical` unless sampling weights are given, when `robust`. With one effect in `fe:`, `hc2` and `hc3` count the
+  effect's levels in each leverage. With several effects they are refused (Z0410), since an
   observation's leverage in the full design is then not available.
 - cluster: The variable whose values group the observations for clustered errors (CR1): a
   number, text, a category, a date or a time, each cluster the rows that share a value.
-- weights: One weight for each row, zero or positive; `weight_type:` says what the weights are.
+- weights: One weight for each row, zero or positive. `weight_type:` says what the weights are.
 - weight_type: What the weights are: `frequency` counts, `analytic` precision weights, `sampling`
   probability weights.
 - level: The confidence level of the intervals.
@@ -55,48 +48,46 @@ A row with `NA` in the outcome, in a regressor, in a fixed effect, in the weight
 
 ## Details
 Each regressor is scaled to unit norm before a blocked Householder QR of the design and the
-outcome together, so that the fit of a column at 1e12 is as accurate as one at 1, and no n × k
-matrix is held; the k × k R factor is then factorised again with column pivoting, a column whose
+outcome together, so that the fit of a column at 1e12 is as accurate as one at 1. No n × k matrix is kept. The k × k R factor is then factorised again with column pivoting, a column whose
 remaining norm is below 1e-7 of its own being dropped as collinear with those before it, which is
-R's rule. The estimates come from back substitution and are unscaled; residuals, fitted values
+R's rule. The estimates come from back substitution and are unscaled. Residuals, fitted values
 and leverages come from a second pass over the rows. The classical variance is the residual sum
-of squares over n − k times (XᵀX)⁻¹, read from R; `robust` is HC1, the sandwich of the scores
-scaled by n/(n − k), as Stata's `robust` and R's `sandwich::vcovHC(type = "HC1")`; `hc2` and
-`hc3` scale each observation's score by 1/(1 − h) and 1/(1 − h)², with h its leverage; `cluster:`
+of squares over n − k times (XᵀX)⁻¹, read from R. `robust` is HC1, the sandwich of the scores
+scaled by n/(n − k), as Stata's `robust` and R's `sandwich::vcovHC(type = "HC1")`. `hc2` and
+`hc3` scale each observation's score by 1/(1 − h) and 1/(1 − h)², with h its leverage. `cluster:`
 sums the scores within each cluster (CR1) and applies Stata's adjustment G/(G − 1) · (n − 1)/(n −
 k), with the t table on G − 1 degrees of freedom, as Stata's `regress` and reghdfe do and as
-`sandwich::vcovCL(type = "HC1")` gives; the other kinds use n − k. Weights follow section 6:
-frequency weights count each row as many times as its weight, so N is their sum; analytic weights
-are precision weights, scaled to sum to the rows; sampling weights are probability weights, with
+`sandwich::vcovCL(type = "HC1")` gives. The other kinds use n − k. Weights follow section 6:
+frequency weights count each row as many times as its weight, so N is their sum. Analytic weights
+are precision weights, scaled to sum to the rows. Sampling weights are probability weights, with
 which `se:` defaults to `robust` and `classical` is refused. A row with `NA` in the weight or the
-cluster is dropped with the others; a zero weight leaves its row out, with a note; a negative
+cluster is dropped with the others. A zero weight leaves its row out, with a note. A negative
 weight is an error. A column that is zero in every row used, or whose values are too small to be scaled, is dropped
 with a note of its own. With `fe:` the effects are projected out by alternating projections with
-Irons–Tuck acceleration to a tolerance of 1e-8 on the largest change, in a scratch buffer of the
+Irons–Tuck acceleration to a tolerance of 1e-8 on the largest change. The work is done in a scratch buffer of the
 model's columns alone (section 7.2 of the Language Reference), the rows ordered once by the
-largest effect; under `weights:` the projections are weighted. A regressor whose remaining norm
-is below 1e-8 of its original is absorbed by the effects and dropped with a note; one keeping
+largest effect. Under `weights:` the projections are weighted. A regressor whose remaining norm
+is below 1e-8 of its original is absorbed by the effects and dropped with a note. One keeping
 less than one per cent of its norm is warned about (W1004). The degrees of freedom count the
-absorbed effects' levels, less one for each effect after the first; under `cluster:` an effect
+absorbed effects' levels, less one for each effect after the first. Under `cluster:` an effect
 nested within the clusters is not counted, which reproduces fixest's `fixef.K = "nested"` and
 reghdfe, and the t table uses G − 1 as without effects. A model whose regressors and effects
 together take as many parameters as it has rows fits them exactly and is refused (Z0802), as a
 model with as many regressors as rows is. The summary prints R² within, the R²
 of the regression on the demeaned columns, and R² overall, 1 − RSS/TSS of the outcome with the
-effects' fit included, as fixest's `wr2` and `r2`; `r_squared()` gives both with their adjusted
+effects' fit included, as fixest's `wr2` and `r2`. `r_squared()` gives both with their adjusted
 forms. `fitted()` includes the effects' part and `predict()` adds each row's effects by level,
-a level the fit never saw predicting `NA` with a warning (W0207); with one effect in `fe:` a row's
+a level the fit never saw predicting `NA` with a warning (W0207). With one effect in `fe:` a row's
 leverage is that in the demeaned columns plus its share of its level's weight (1/n of the level
-without weights), which is the leverage with the indicators written out, so `se: hc2`, `se: hc3`,
-`influence()` and the warning W1006 are as without `fe:`; with several effects they wait for
+without weights). That is the leverage with the indicators written out, so `se: hc2`, `se: hc3`,
+`influence()` and the warning W1006 are as without `fe:`. With several effects they wait for
 release 1.1 (Z0410, Z0304). A fit whose residual variance is below 1e-30 of the fitted values' scale
 is noted as essentially perfect, which is R's rule, since its standard errors are then rounding
 alone. After every fit the residuals are checked to be orthogonal to the regressors and the
 variance matrix to be symmetric with no negative variance, and the demeaning to have converged,
-a failure being an internal error rather than a result. The shipped `wages` recovers its generating model: the return to schooling
-of 0.074 lies inside the interval of the pooled regression with errors clustered by worker, which
-the test suite checks, and the textbook regressions on Wooldridge's `wage1` and `wage2` agree
-with R to ten decimal places, and the fixed-effects fits on `wages` and on Wooldridge's `wagepan`
+a failure being an internal error rather than a result. The built-in `wages` recovers its generating model: the return to schooling
+of 0.074 lies inside the interval of the pooled regression with errors clustered by worker, which the test suite checks. The textbook regressions on Wooldridge's `wage1` and `wage2` agree
+with R to ten decimal places. The fixed-effects fits on `wages` and on Wooldridge's `wagepan`
 agree with fixest within 1e-7 on the estimates, standard errors and both R² forms.
 
 ## A common mistake
@@ -115,7 +106,7 @@ Name the variable that groups the rows: `dataset(wages).reg(log(wage) ~ educ, cl
 | d.reg(y ~ x, weights: w, weight_type: analytic) | lm(y ~ x, data = d, weights = w) | regress y x [aweight = w] |
 | d.reg(y ~ x, weights: w, weight_type: frequency) | lm on the rows written out w times | regress y x [fweight = w] |
 
-In R the robust and clustered errors of an `lm` are computed afterwards, from the fit; here
+In R the robust and clustered errors of an `lm` are computed afterwards, from the fit. Here
 and in Stata they belong to the fit, and every reader of it (`summary`, `test`, `ci`) uses
 them. R's `lm` has one kind of weight, the precision weight.
 

@@ -7,18 +7,17 @@ The ROC or precision–recall curve of a binary model, with its area
 - `g.curve(type: roc)`: the ROC curve of the fit on the rows it used, with the area under it and an interval for the area.
 - `g.curve(type: pr)`: the precision–recall curve, with the average precision.
 - `g.curve(newdata: test, type: roc)`: the same on other rows, such as rows kept back from the fit.
-- `g.curve(type: roc).plot()` draws the curve; `estimates()` gives its points and `statistic()` the area.
+- `g.curve(type: roc).plot()` draws the curve. `estimates()` gives its points and `statistic()` the area.
 
 ## Description
 Says how well the fitted probabilities of a binary model tell the rows with a 1 from the rows
 with a 0. Call a row a predicted 1 when its fitted probability is at least some threshold. A low
-threshold finds nearly all the ones and wrongly takes many noughts with them; a high one does the
+threshold finds nearly all the ones and wrongly takes many noughts with them. A high one does the
 reverse. The ROC curve shows the whole trade: for every threshold, the sensitivity, the share of
 the ones found, against one less the specificity, the share of the noughts wrongly taken.
 
-The area under the curve sums it up in one number between 0 and 1: the probability that a row
-with a 1, taken at random, has a higher fitted probability than a row with a 0, a tie counting
-as half. One half is a model that tells nothing; 1 is a model that puts every one above every
+The area under the curve sums it up in one number between 0 and 1. It is the probability that a row with a 1, taken at random, has a higher fitted probability than a row with a 0, a tie counting
+as half. One half is a model that tells nothing. 1 is a model that puts every one above every
 nought.
 
 Where the ones are few, the ROC curve can look well while most rows taken for a 1 are
@@ -42,7 +41,7 @@ points as a frame, one row for each distinct fitted probability, from the highes
 the lowest: `threshold`, `sensitivity` and `specificity` for the ROC curve, `threshold`,
 `recall` and `precision` for the precision–recall curve. `plot` draws the curve over the line
 of a model that tells nothing. For the ROC curve `ci` gives DeLong's interval for the area,
-at the level of the fit; the average precision has no interval. The result has no p-value.
+at the level of the fit. The average precision has no interval. The result has no p-value.
 
 ## Missing values
 On the rows the fit used there is nothing missing. A row of `newdata` with `NA` in the outcome
@@ -67,10 +66,9 @@ same area, and so does any rising change of the scores.
 The interval is DeLong, DeLong and Clarke-Pearson's. Give each one its placement, the share
 of the noughts with a lower fitted probability, a tie counted half, and each nought the share
 of the ones above it. The area is the mean of either. Its variance is the variance of the
-ones' placements over the number of ones plus that of the noughts' over the number of
-noughts, and the interval is the area plus or minus the normal quantile times the square root
+ones' placements over the number of ones plus that of the noughts' over the number of noughts. The interval is the area plus or minus the normal quantile times the square root
 of that, kept within 0 and 1. It takes every row as one observation, so there is none after
-sampling weights; it needs two rows of each outcome.
+sampling weights. It needs two rows of each outcome.
 
 ### The precision–recall curve
 At a threshold the recall is the sensitivity, and the precision is the ones at or above the
@@ -106,20 +104,20 @@ error[Z0406]: `curve` needs `type:`
 | g.curve(type: roc).ci() | pROC::ci.auc(pROC::roc(d$y, fitted(g))) | roctab y p |
 | g.curve(type: pr) | PRROC::pr.curve(scores.class0 = p1, scores.class1 = p0, curve = TRUE) | no command |
 
-pROC draws the specificity along a reversed axis; here, as in Stata, the horizontal axis is one
+pROC draws the specificity along a reversed axis. Here, as in Stata, the horizontal axis is one
 less the specificity, and the curve is the same. pROC places its thresholds midway between
-neighbouring scores; here a threshold is a fitted probability itself, and a row at the
+neighbouring scores. Here a threshold is a fitted probability itself, and a row at the
 threshold is taken for a 1, so the points are the same and only their labels differ. Neither
-weights the rows unless asked; Stata's `lroc` takes frequency weights as here. The interval
+weights the rows unless asked. Stata's `lroc` takes frequency weights as here. The interval
 is the one `pROC::ci.auc` gives by default. A test between two curves, which pROC and Stata's
 `roccomp` give, is not in this release. For the precision–recall curve R's packages differ in
-how they join the points; the average precision here is the sum by steps.
+how they join the points. The average precision here is the sum by steps.
 
 ## Related tasks
 - To fit the model whose curve this is, use `glm`.
 - To see the effect of each regressor on the probability, use `margins`.
-- To get each row's fitted probability, use `fitted`; for new rows, `predict`.
-- To draw the curve, use `plot` on the result; to write the figure to a file, `export`.
+- To get each row's fitted probability, use `fitted`. For new rows, use `predict`.
+- To draw the curve, use `plot` on the result. To write the figure to a file, `export`.
 - To see the table of counts at one threshold, use `confusion`.
 
 ## References

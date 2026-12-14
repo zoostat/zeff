@@ -14,8 +14,7 @@ The rows of a fitted model by how far each can move it
 A fit can rest on a few rows. A row moves the estimates when two things meet in it: values
 of the regressors far from the others, which is its leverage, and an outcome the model does
 not expect, which is its residual. This plot sets the one against the other, so that the
-rows to look at are in its corners, at the right and far from the middle line, and it draws
-each row larger the further the estimates move when the row is left out, which is Cook's
+rows to look at are in its corners, at the right and far from the middle line. It draws each row larger the further the estimates move when the row is left out, which is Cook's
 distance.
 
 It is drawn for a regression by least squares and for a `glm`. The numbers of a regression
@@ -34,20 +33,20 @@ residual, its `cooks_distance` and its `row`, the number of the row in the fitte
 The rows the fit dropped for `NA` have no influence and are not drawn. A row whose leverage is one is fitted exactly, has no studentized residual and no distance, and is left out.
 
 ## Details
-The leverage is the diagonal of the hat matrix, h. For a regression by least squares the
+The leverage h is the diagonal of the hat matrix. For a regression by least squares the
 studentized residual is the external one, e / (σ₍ᵢ₎ √(1 − h)), with σ₍ᵢ₎ the residual
-standard error of the fit without the row, and Cook's distance is (e / (σ (1 − h)))² h / k,
+standard error of the fit without the row. Cook's distance is (e / (σ (1 − h)))² h / k,
 with k the number of parameters. For a `glm`, whose error has no variance to estimate
 without a row, the residual drawn is the standardized Pearson residual p / √(1 − h), with p
-the Pearson residual of the row, and the distance is (p / (1 − h))² h / k; the axis is named
+the Pearson residual of the row. The distance is then (p / (1 − h))² h / k, with k as before. The axis is named
 for what it shows. These are what R's `hatvalues`, `rstudent` and `cooks.distance` give for
 each kind of fit.
 
-The mean leverage is k / n, and the two upright lines stand at twice and at three times it;
-one that lies beyond the largest leverage of the fit is not drawn.
+The mean leverage is k / n, and the two upright lines stand at twice and at three times it.
+One that lies beyond the largest leverage of the fit is not drawn.
 The rows named are the two with the largest studentized residuals in size, the two with the
-largest distances and the two with the largest leverages, taken together, so at most six;
-of rows that tie, the one that comes first in the frame. Rows whose points fall on one another,
+largest distances and the two with the largest leverages, taken together, so at most six.
+Of rows that tie, the one that comes first in the frame. Rows whose points fall on one another,
 the same in their regressors and their outcome, share one name: `171, 172`.
 
 Under frequency weights a row stands for as many observations as its weight, and its point
@@ -69,7 +68,7 @@ With one effect the plot is drawn: `dataset(wages).reg(log(wage) ~ educ, fe: ind
 | fit.influence() | influence.measures(fit) | predict h, leverage; predict t, rstudent |
 
 R's `plot(fit, which = 5)` draws the standardized residuals against the leverage with
-contours of Cook's distance; this plot draws the studentized residuals, with the distance as
+contours of Cook's distance. This plot draws the studentized residuals, with the distance as
 the area of each point, as `car::influencePlot` does.
 
 ## Related tasks

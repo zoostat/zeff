@@ -51,13 +51,12 @@ Under classical errors it is the F test that the coefficients of the instruments
 equation are all zero. Under robust or clustered errors it is the Wald statistic of the same
 hypothesis on that variance, divided by the number of instruments, and the line says so.
 Clustered errors give the coefficients a variance of rank at most the clusters less one, so
-more instruments than that cannot be tested together: the line then says that the F is not
+more instruments than that cannot be tested together. The line then says that the F is not
 available, with the two counts, and so does the Kleibergen–Paap F under it.
 
 ### Weak instruments
-The line repeats the statistic under the fit: the Cragg–Donald F under classical errors; the
-Kleibergen–Paap F under robust or clustered ones, with the effective F of Montiel Olea and
-Pflueger and its critical value when one regressor is instrumented.
+The line repeats the statistic under the fit: the Cragg–Donald F under classical errors, and the Kleibergen–Paap F under robust or clustered ones. When one regressor is instrumented it adds the effective F of
+Montiel Olea and Pflueger and its critical value.
 
 ### Over-identification
 With as many outside instruments as instrumented regressors the model is exactly identified
@@ -65,7 +64,7 @@ and there is nothing to test, which the line says. With more, the test is Sargan
 classical errors, N times the share of the residuals that the instruments explain, and
 Hansen's J under robust or clustered errors. Both are chi-squared on the number of extra
 instruments. A small p-value says that some instrument is related to the error, without
-saying which; a large one does not prove that all are valid.
+saying which. A large one does not prove that all are valid.
 
 ### Endogeneity
 The Durbin–Wu–Hausman test adds the residuals of each first stage to the equation and tests
@@ -92,7 +91,7 @@ Fit the model with `ivreg` and its `instruments:` first.
 
 Stata's `estat firststage` prints Shea's partial R² and the minimum eigenvalue statistic, which
 is the Cragg–Donald F printed here. After robust errors Stata's `estat overid` and
-`estat endogenous` report score tests of the same two hypotheses; Hansen's J and the Wald form
+`estat endogenous` report score tests of the same two hypotheses. Hansen's J and the Wald form
 of the Durbin–Wu–Hausman test printed here are those of the user-written Stata command `ivreg2`,
 and the figures are close to those of `estat` without being equal. fixest's Wu–Hausman and Sargan statistics are the classical
 ones printed here.

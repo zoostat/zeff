@@ -191,3 +191,13 @@ About 370 places in these pages were rewritten. Lists of what a test prints now 
 **For the owner.** Nothing to decide.
 
 **Next.** Step 10e, `[function]` (model 2 · xhigh): the prose of `results`, `regress`, `glm` and `measure`.
+
+## 14 December 2026, step 10e: the prose of `results`, `regress`, `glm` and `measure`
+
+About 365 places in these pages were rewritten, and the 60 long sentences were parted by hand with every formula unchanged. In `margins` a variable of `at:` is "fixed at" a value. No example, output or conformance case changed; four snapshots that quote `reg`'s help were renewed.
+
+**Green.** The routine; every test.
+
+**For the owner.** Nothing to decide.
+
+**Next.** Step 10f, `[function]` (model 2 · high): the prose of `time`, `text`, `identify` and the method pages.

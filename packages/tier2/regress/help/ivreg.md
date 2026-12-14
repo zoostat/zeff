@@ -5,8 +5,8 @@ Two-stage least squares: a regression with instrumented regressors
 
 ## In brief
 - `staff.ivreg(productivity ~ training, instruments: training ~ offer)`: the effect of `training`, with `offer` as its instrument.
-- The instrumented regressor is written in the formula like any other; `instruments:` says what stands in for it.
-- `fe:`, `se:`, `cluster:` and `weights:` work as in `reg`; `first: true` prints the first stage above the table.
+- The instrumented regressor is written in the formula like any other. `instruments:` says what stands in for it.
+- `fe:`, `se:`, `cluster:` and `weights:` work as in `reg`. `first: true` prints the first stage above the table.
 
 ## Description
 Fits a linear model in which one or more regressors are instrumented: each is related to the
@@ -29,21 +29,20 @@ warning says so (W1007).
 - data: A frame.
 - formula: The equation of interest, the instrumented regressors written like any others: `y ~ w + x`.
 - fe: Fixed effects to absorb, as in `reg`: variables or interactions `a:b`, joined by `+`. They are taken out of the outcome, the regressors and the instruments alike.
-- instruments: What is instrumented, and by what: `x ~ z`, or `x1 + x2 ~ z1 + z2 + z3`. Each term on the left is a regressor of the formula; each on the right is a variable outside it.
-- se: The standard errors: `classical`, `robust` (HC1), `hc2` or `hc3`; `classical` unless given, and `robust` with sampling weights. With several effects in `fe:`, `hc2` and `hc3` are refused (Z0410); with one effect they are available.
-- cluster: A variable whose values are the clusters; the standard errors are then clustered (CR1). A number, text, a category, a date or a time serves, as in `reg`.
+- instruments: What is instrumented, and by what: `x ~ z`, or `x1 + x2 ~ z1 + z2 + z3`. Each term on the left is a regressor of the formula. Each on the right is a variable outside it.
+- se: The standard errors: `classical`, `robust` (HC1), `hc2` or `hc3`, `classical` unless given, and `robust` with sampling weights. With several effects in `fe:`, `hc2` and `hc3` are refused (Z0410). With one effect they are available.
+- cluster: A variable whose values are the clusters. The standard errors are then clustered (CR1). A number, text, a category, a date or a time serves, as in `reg`.
 - weights: A variable of weights, zero or positive.
-- weight_type: What the weights are: `frequency`, `analytic` or `sampling`; `sampling` unless given.
-- level: The confidence level of the intervals; 0.95 unless given.
-- first: Whether the first stage of each instrumented regressor is printed above the table; `false` unless given.
+- weight_type: What the weights are: `frequency`, `analytic` or `sampling`, `sampling` unless given.
+- level: The confidence level of the intervals, 0.95 unless given.
+- first: Whether the first stage of each instrumented regressor is printed above the table, `false` unless given.
 
 ## Value
 An `IvFit`: the table of estimates with their standard errors, t values, p-values and
-confidence intervals, and under it the instrumented regressors, the instruments used and the
-weak-instrument F. It is read as any fit is: `coef`, `std_errors`, `p_values` and `ci` by term,
+confidence intervals, and under it the instrumented regressors, the instruments used and the F statistic for weak instruments. It is read as any fit is: `coef`, `std_errors`, `p_values` and `ci` by term,
 `summary` for the table, `test` for hypotheses about the coefficients. `predict`, `fitted` and
-`residuals` are those of the equation as written, with the regressors as observed; `design`
-gives the columns, the instruments among them; `report` sets the fit beside others.
+`residuals` are those of the equation as written, with the regressors as observed. `design`
+gives the columns, the instruments among them. `report` sets the fit beside others.
 
 ## Missing values
 A row with `NA` in the outcome, a regressor, an instrument, a fixed effect, the weights or the
@@ -69,30 +68,29 @@ The model needs at least as many instruments outside the equation as it has inst
 regressors, and they must move those regressors apart from one another. An instrument that is
 already a regressor of the formula counts for nothing and is named in a note. An instrument
 that does not vary, or that is a combination of the regressors and the instruments before it,
-is dropped with a note; so is one that the fixed effects absorb. If too few remain the model
+is dropped with a note. So is one that the fixed effects absorb. If too few remain the model
 is refused (Z0804). An instrumented regressor that is itself a combination of the regressors
-before it is dropped with a note, as any regressor is; the model is then the model without it,
+before it is dropped with a note, as any regressor is. The model is then the model without it,
 and the statistics of the first stage, the weak-instrument line and the Anderson–Rubin test
 are those of the instrumented regressors that remain.
 
 ### Standard errors
 The variance is that of `reg`, with the fitted regressors in the place of the regressors and
-the residuals of the equation as written: the classical one divides the residual sum of
-squares by N − k, the robust one carries N / (N − k), the clustered one
-G / (G − 1) · (N − 1) / (N − k), and the table is a t table. Fixed effects count in k as they
+the residuals of the equation as written. The classical one divides the residual sum of
+squares by N − k, the robust one carries N / (N − k) and the clustered one G / (G − 1) · (N − 1) / (N − k). The table
+is a t table. Fixed effects count in k as they
 do for `reg`.
 
 ### How strong the instruments are
-Under classical errors the line under the table gives the Cragg–Donald F; under robust or
+Under classical errors the line under the table gives the Cragg–Donald F. Under robust or
 clustered errors the Kleibergen–Paap F, and beside it, when one regressor is instrumented, the
 effective F of Montiel Olea and Pflueger with its critical value. With one instrumented
 regressor the first two are the F of the instruments in its first stage. A value under 10, or
 an effective F under its critical value, raises the warning: the estimate then leans towards
 the least-squares one, and its interval is too narrow. Under clustered errors a statistic can
 join no more coefficients than there are clusters less one, since the clustered variance has
-no higher rank: with four clusters and four instruments outside the equation the
-Kleibergen–Paap F prints as "not available" (Stata prints such an F as missing), and the
-effective F, which inverts nothing, is still given.
+no higher rank. With four clusters and four instruments outside the equation the
+Kleibergen–Paap F prints as "not available" (Stata prints such an F as missing). The effective F, which inverts nothing, is still given.
 
 ### No R²
 The table prints no R². With a regressor replaced by its fitted values the residuals are not
@@ -100,8 +98,7 @@ those of a projection, the figure can be negative, and it says nothing of how we
 instruments work.
 
 ### Exactness
-Closed form in double precision, by QR factorisation of the instruments and of the fitted
-regressors: the estimates and standard errors agree with R to a relative 1e-8 on the reference
+Closed form in double precision, by QR factorisation of the instruments and of the fitted regressors. The estimates and standard errors agree with R to a relative 1e-8 on the reference
 models, and to 1e-7 with fixed effects, which are taken out by an iteration.
 
 ## A common mistake
@@ -111,7 +108,7 @@ Naming an instrumented variable in `instruments:` and leaving it out of the form
 error[Z0504]: `training` is instrumented but is not a regressor
   = help: add it to the regressors: `productivity ~ age + training`
 
-The instrumented regressor belongs in the formula; `instruments:` only says how it is
+The instrumented regressor belongs in the formula. `instruments:` only says how it is
 instrumented.
 
 ## Coming from R or Stata
@@ -121,11 +118,11 @@ instrumented.
 | d.ivreg(y ~ w + x, fe: f, instruments: x ~ z) | fixest::feols, with f and x ~ z as further parts of its formula | ivreghdfe y w (x = z), absorb(f) |
 
 R and Stata put the instruments inside the formula, after a bar or between brackets, and R's
-`ivreg` repeats there the regressors that are not instrumented; here the instruments have an
+`ivreg` repeats there the regressors that are not instrumented. Here the instruments have an
 argument of their own, and the instrumented regressor stays in the formula. Stata's
-`ivregress 2sls` without `small` divides by N where this function divides by N − k, and prints
-z statistics: its standard errors are these times the square root of (N − k) / N. fixest
-reports a Cragg–Donald statistic with other degrees of freedom; the one printed here is Stock
+`ivregress 2sls` without `small` divides by N where this function divides by N − k, and prints z statistics. Its standard errors are these times the square root of (N − k) / N, the
+ratio of the two divisors. fixest
+reports a Cragg–Donald statistic with other degrees of freedom. The one printed here is Stock
 and Yogo's, the minimum eigenvalue statistic of Stata's `estat firststage`.
 
 ## Related tasks
@@ -207,7 +204,7 @@ instrumented: training
 instruments: offer, distance
 Kleibergen–Paap F 396.58, effective F 383.11 (critical value 19.66)
 
-// Standard errors clustered by site; twelve clusters are few, and the warning says so.
+// Standard errors clustered by site. Twelve clusters are few, and the warning says so.
 > staff.ivreg(productivity ~ age + training, instruments: training ~ offer, cluster: site)
 ivreg: productivity ~ age + training
 N = 2,400

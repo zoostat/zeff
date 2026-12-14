@@ -18,7 +18,7 @@ fit's degrees of freedom. A restriction that is not linear in the coefficients i
 pointed to `derive`. Like Stata's `test` and `car::linearHypothesis` in R.
 
 On a `glm` fit the test is the Wald chi-squared, the same quadratic form referred to
-chi-squared on as many degrees of freedom as restrictions, as the fit's own table is a z table;
+chi-squared on as many degrees of freedom as restrictions, as the fit's own table is a z table.
 Stata's `test` after `logit` and `car::linearHypothesis` on a `glm` fit give the same.
 
 ## Arguments
@@ -30,21 +30,20 @@ A `TestResult`, which prints its title, the statistic line `F(q, df) = …   p =
 fit, `chi2(q) = …   p = …`), and answers `p_values()` with the p-value.
 
 ## Missing values
-The test is of the fit, and so of the rows the fit used; nothing more is dropped.
+The test is of the fit, and so of the rows the fit used. Nothing more is dropped.
 
 ## Details
 With R the q × k matrix of the restrictions and c their constants, the statistic is
-(Rβ − c)ᵀ (R V Rᵀ)⁻¹ (Rβ − c) / q, with V the fit's variance matrix, referred to F on (q, df),
-df the fit's residual degrees of freedom (G − 1 under clustered errors); a single restriction
-gives the square of the term's t statistic. The restrictions must be independent; ones that
+(Rβ − c)ᵀ (R V Rᵀ)⁻¹ (Rβ − c) / q, with V the fit's variance matrix. It is referred to F on (q, df), df being the fit's residual degrees of freedom (G − 1 under clustered errors). A single restriction
+gives the square of the term's t statistic. The restrictions must be independent. Ones that
 repeat another are refused.
 
 For a fit by maximum likelihood the statistic is the quadratic form itself, not divided by q,
-referred to chi-squared on q degrees of freedom; a single restriction gives the square of the
+referred to chi-squared on q degrees of freedom. A single restriction gives the square of the
 term's z statistic.
 
 ## A common mistake
-Writing an inequality. A restriction is an equality; a one-sided question is answered from the estimate and its interval:
+Writing an inequality. A restriction is an equality. A one-sided question is answered from the estimate and its interval:
 
 > let m = dataset(wages).reg(log(wage) ~ educ + exper + female)
 > m.test(educ > 0)
@@ -58,7 +57,7 @@ Write `m.test(educ == 0)`, and read the sign from `m.coef(educ)`.
 | m.test(educ == 0, exper == 0) | car::linearHypothesis(m, c("educ = 0", "exper = 0")) | test educ exper |
 | m.test(educ + exper == 0.1) | car::linearHypothesis(m, "educ + exper = 0.1") | test educ + exper = 0.1 |
 
-R and Stata write a restriction with one equals sign; here it is `==`, since `=` defines a
+R and Stata write a restriction with one equals sign. Here it is `==`, since `=` defines a
 value.
 
 ## Related tasks

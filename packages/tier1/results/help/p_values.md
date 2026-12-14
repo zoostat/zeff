@@ -9,13 +9,12 @@ p-values of the estimates
 - On a test's result, the p-value of the test, or of one row of its table.
 
 ## Description
-Gives the two-sided p-values of a fitted model's terms, from the t table of the fit: every term
-with an estimate as a mapping from term name to value, in the model's order, or one value when a
-term is named; a term omitted as collinear gives `NA`. A test's result gives its single p-value. Where a
-test's result prints a table of several rows, the p-value of one row is read by naming it: a
-term of a factorial `anova`, `p_values("industry")`, or a comparison of `posthoc`, named as
-its table prints it, `p_values("a − b")`, where the minus sign may be typed as a hyphen;
-without a name it is the p-value of the whole test. Like `coef(summary(fit))[, 4]` in R; one
+Gives the two-sided p-values of a fitted model's terms, from the t table of the fit. Every term with an estimate is given as a mapping from term name to value, in the model's order, or one value when a
+term is named. A term omitted as collinear gives `NA`. A test's result gives its single p-value. Where a
+test's result prints a table of several rows, the p-value of one row is read by naming it. The name is a term of a factorial `anova`, `p_values("industry")`, or a
+comparison of `posthoc` as its table prints it, `p_values("a − b")`. The minus sign may be typed
+as a hyphen.
+Without a name it is the p-value of the whole test. Like `coef(summary(fit))[, 4]` in R. One
 row of a table is the `Pr(>F)` column of `car::Anova()` or the `p adj` column of `TukeyHSD()`.
 
 ## Arguments

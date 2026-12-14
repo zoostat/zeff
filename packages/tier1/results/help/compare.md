@@ -5,15 +5,14 @@ Compare two nested regressions on the same rows
 
 ## In brief
 - `m2.compare(m1)`: the test that the terms `m2` has and `m1` lacks add nothing.
-- For two regressions it is an F test; for two `glm` fits, a likelihood-ratio test.
+- For two regressions it is an F test. For two `glm` fits, a likelihood-ratio test.
 - The two models must be nested, of one outcome, and fitted on the same rows.
 
 ## Description
 Tests the terms the larger of two regressions adds to the smaller, the two fitted on the same
-rows and either one nested in the other: the F test of the extra terms under classical errors,
-and the Wald F of the extra terms under robust or clustered ones, on the larger fit's degrees of
+rows and either one nested in the other. It is the F test of the extra terms under classical errors, and their Wald F under robust or clustered ones, on the larger fit's degrees of
 freedom. The receiver may be the larger or the smaller model. Models on different rows, with
-the same terms, or not nested are refused; so are two models of different outcomes, two fitted
+the same terms, or not nested are refused. So are two models of different outcomes, two fitted
 to different data that happen to have as many rows, and two under different weights. Like
 `anova` on two fits in R and Stata's `test` after the larger model.
 
@@ -29,7 +28,7 @@ the Wald test of the extra terms. Like `anova(m0, m1, test = "LRT")` in R and St
 
 ## Value
 A `TestResult`, which prints its title, a table of the two models (N, residual sum of squares,
-R²) and the statistic line `F(q, df) = …   p = …`; for two `glm` fits, the table gives N, the
+R²) and the statistic line `F(q, df) = …   p = …`. For two `glm` fits, the table gives N, the
 log-likelihood and the deviance of each, and the line is `chi2(q) = …   p = …`.
 
 ## Missing values
@@ -38,7 +37,7 @@ The two fits must rest on the same rows. Where a variable of the larger model ha
 ## Details
 Under classical errors F = ((RSS_s − RSS_l) / q) / (RSS_l / df), with RSS_s and RSS_l the
 residual sums of squares of the smaller and the larger model, q the terms added and df the
-larger model's residual degrees of freedom; under robust or clustered errors the Wald F of the
+larger model's residual degrees of freedom. Under robust or clustered errors the Wald F of the
 extra coefficients being zero under the larger model's variance matrix, as `test` computes it.
 
 For two fits by maximum likelihood the statistic is 2(ℓ_l − ℓ_s), the difference of the two

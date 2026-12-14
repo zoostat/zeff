@@ -5,17 +5,15 @@ Nonlinear combinations of the estimates with delta-method standard errors
 
 ## In brief
 - `m.derive(ratio = educ / exper)`: a function of the coefficients, with its standard error by the delta method.
-- Each definition is `name = expression` over the terms; several may be given.
+- Each definition is `name = expression` over the terms. Several may be given.
 - The result is a table of the values with their standard errors and intervals.
 
 ## Description
 Computes quantities defined from a regression's coefficients, such as a ratio of two
-coefficients or a transformation of one, with their standard errors by the delta method: each
-definition is written as `name = expression` over the model's terms, `m.derive(ratio = educ /
-exper)`, and inside the call a bare name is a term of the model, never a column or a binding.
+coefficients or a transformation of one, with their standard errors by the delta method. Each definition is written as `name = expression` over the model's terms, `m.derive(ratio = educ /
+exper)`. Inside the call a bare name is a term of the model, never a column or a binding.
 The expression may use `+`, `-`, `*`, `/`, `^` and `log`, `exp`, `sqrt`, `log1p`, `expm1`,
-`log10`, `log2` and `abs`; anything else is refused. Like Stata's `nlcom` after `regress` and
-`car::deltaMethod` in R. On a `glm` fit the table is a z table, with the p-value and the
+`log10`, `log2` and `abs`. Anything else is refused. Like `car::deltaMethod` in R and Stata's `nlcom` after `regress`. On a `glm` fit the table is a z table, with the p-value and the
 interval of the standard normal distribution, as the fit's own is: `m.derive(odds =
 exp(female))` gives an odds ratio with its standard error.
 
@@ -24,7 +22,7 @@ exp(female))` gives an odds ratio with its standard error.
 - ...: The definitions, `name = expression` over the terms.
 
 ## Value
-A `Table` with one row per definition in the coefficient table's columns: the estimate, its
+A `Table` with one row per definition, in the columns of the coefficient table. They are the estimate, its
 standard error, the t value on the fit's degrees of freedom (the z value, for a `glm` fit), the
 p-value and the interval at the fit's level.
 
@@ -33,7 +31,7 @@ The values are computed from the fit, and so from the rows the fit used. A funct
 
 ## Details
 Each definition is evaluated at the estimates with its gradient over the coefficients by
-forward-mode dual numbers; the standard error is √(gᵀ V g) with V the fit's variance matrix,
+forward-mode dual numbers. The standard error is √(gᵀ V g) with V the fit's variance matrix,
 so robust or clustered errors carry through. The t statistic and the interval use the fit's
 residual degrees of freedom, as Stata's `nlcom` does after `regress`.
 

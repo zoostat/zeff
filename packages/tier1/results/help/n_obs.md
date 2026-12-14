@@ -29,7 +29,7 @@ Calling it on a frame, for the number of its rows:
 error[Z0401]: `n_obs` cannot be called on a Frame
   = help: `n_obs` takes a Result first. `x.n_obs(...)` is `n_obs(x, ...)`
 
-The rows of a frame are counted by `n_rows`; `n_obs` belongs to a fit or a test.
+The rows of a frame are counted by `n_rows`. `n_obs` belongs to a fit or a test.
 
 ## Coming from R or Stata
 | m.n_obs() | nobs(m) | display e(N) |
