@@ -816,7 +816,7 @@ error[Z0401]: `plot` shows `size` by area, so `x` must be an Int or Float variab
 4 | d.plot(size: x)
   |              ^ not an amount
   |
-  = help: a size shows how much: the area of a mark is in proportion to the value; categories are shown by `color:` or `shape:`
+  = help: a size shows how much: the area of a mark is in proportion to the value. Categories are shown by `color:` or `shape:`
 
 let d = import("data/all_na.csv")
 d.plot(shape: x)
@@ -846,7 +846,7 @@ error[Z0401]: `plot` shows `size` by area, so `x` must be an Int or Float variab
 4 | d.plot(size: x)
   |              ^ not an amount
   |
-  = help: a size shows how much: the area of a mark is in proportion to the value; categories are shown by `color:` or `shape:`
+  = help: a size shows how much: the area of a mark is in proportion to the value. Categories are shown by `color:` or `shape:`
 
 let d = import("data/awkward_names.csv")
 d.plot(x: `Gross Sales (total)`, y: `日本語`, size: `Gross Sales (total)`, label: `日本語`).points()

@@ -77,7 +77,7 @@ Asking for ticks along an axis to which nothing is mapped:
 
 > dataset(wages).plot(x: wage).rug(sides: y)
 error[Z0401]: `rug` draws a tick for each value of `y`, but neither the plot nor this layer maps a variable to `y`
-  = help: map it where the plot starts, as in `plot(y: wage)`, or name it in the layer, as in `rug(y: wage)`; a rug along the other axis is `sides: x`
+  = help: map it where the plot starts, as in `plot(y: wage)`, or name it in the layer, as in `rug(y: wage)`. A rug along the other axis is `sides: x`
 
 Map the variable where the plot starts, or name it in the layer: `rug(y: educ, sides: y)`.
 

@@ -69,7 +69,7 @@ Giving it a variable of categories. A histogram counts numbers in bins along an 
 
 > dataset(wages).histogram(industry)
 error[Z0401]: `histogram` counts the rows in bins along `x`, but the `x` axis of this plot holds the categories of `industry`
-  = help: `points` and `lines` are placed on an axis of categories; `histogram` needs a number along `x`
+  = help: `points` and `lines` are placed on an axis of categories. `histogram` needs a number along `x`
 
 The rows of each category are counted by `bar`: `dataset(wages).bar(industry)`.
 

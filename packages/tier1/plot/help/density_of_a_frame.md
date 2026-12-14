@@ -72,7 +72,7 @@ Giving a bandwidth of nought for a line that follows the values closely. The ban
 
 > dataset(wages).density(wage, bandwidth: 0)
 error[Z0401]: `bandwidth:` of `density` is the standard deviation of the kernel in the units of `x`, above 0, but this is 0
-  = help: leave `bandwidth:` out for Silverman's rule of thumb; `adjust: 2` makes the estimate smoother and `adjust: 0.5` rougher
+  = help: leave `bandwidth:` out for Silverman's rule of thumb. `adjust: 2` makes the estimate smoother and `adjust: 0.5` rougher
 
 For a rougher line write `adjust: 0.5`, which halves the bandwidth the rule of thumb gives.
 

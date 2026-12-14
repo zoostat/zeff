@@ -57,7 +57,7 @@ error[Z0401]: `reliability` needs at least two rows with every item, but there i
 1 | frame(a = [1, NA, 3], b = [NA, 2, 4]).reliability([a, b])
   |                                                   ^^^^^^ too few rows
   |
-  = help: a row with `NA` in any item is left out; check the items and the rows kept
+  = help: a row with `NA` in any item is left out. Check the items and the rows kept
 
 error[Z0401]: the sum of the items is the same in every row, so `reliability` has no variation of the scale to divide by
  --> scripts/main.zeff:1:55
@@ -65,7 +65,7 @@ error[Z0401]: the sum of the items is the same in every row, so `reliability` ha
 1 | frame(a = [1, 2, 3, 4], b = [4, 3, 2, 1]).reliability([a, b])
   |                                                       ^^^^^^ a scale that does not vary
   |
-  = help: check the items and the rows kept; items that cancel one another exactly may need `reverse:`
+  = help: check the items and the rows kept. Items that cancel one another exactly may need `reverse:`
 
 error[Z0401]: `c` has the same value in every row kept, so it cannot be standardized
  --> scripts/main.zeff:1:97

@@ -178,3 +178,13 @@ These messages follow #386, the lines under a result among them: `N = 18,179 (23
 **For the owner.** Nothing to decide.
 
 **Next.** Step 9e, `[function]` (model 2 · high): the messages of `plot`, `regress`, `glm`, `measure` and `identify`. After it, the check refuses a message that breaks the style.
+
+## 14 December 2026, step 9e: the last messages; the check refuses a message
+
+The messages of `plot`, `regress`, `glm`, `measure` and `identify` follow #386, and so does every message the check still listed. For example: "It failed with Z0801 at line 2. No row remains …"; "absorbed by `fe: county + year`"; "kept fixed" in place of "held fixed". Causal paths keep their arrows, and the per-variable counts of W0201 may run long; both are exceptions with reasons. The style check now fails on any message that breaks the style. Eleven printed outputs of the conformance record changed, and with the old wording put back each gave its old digest.
+
+**Green.** The routine; the web host's tests by hand.
+
+**For the owner.** Nothing to decide.
+
+**Next.** Step 10, `[function]` (model 2 · high): the prose of the help pages, the README and the sample script's comments, package by package.

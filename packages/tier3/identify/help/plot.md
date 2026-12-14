@@ -71,7 +71,7 @@ nodes it places them all:
 > }
 > study.plot(layout: ["age .", "training ."])
 error[Z0401]: `layout:` leaves out a node of the graph: productivity
-  = help: where the script places the nodes it places them all; without the option the layout places every node
+  = help: where the script places the nodes it places them all. Without the option the layout places every node
 
 Give `productivity` a place too, or leave `layout:` out.
 

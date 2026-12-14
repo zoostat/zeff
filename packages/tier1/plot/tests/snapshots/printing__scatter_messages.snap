@@ -44,7 +44,7 @@ error[Z0401]: `fit: linear` of `scatter` fits a line of `y` on `x`, so `x` must 
   |           ^^^ categories
   |                               ------ a line is asked for here
   |
-  = help: a least-squares line needs a number along each axis; along `x` a date will do, and is counted in days. Leave `fit:` out for the points alone
+  = help: a least-squares line needs a number along each axis. Along `x` a date will do, and is counted in days. Leave `fit:` out for the points alone
 
 == a_line_through_categories_along_y
 error[Z0401]: `fit: linear` of `scatter` fits a line of `y` on `x`, so `y` must be numbers, but `arm` is placed as categories
@@ -54,7 +54,7 @@ error[Z0401]: `fit: linear` of `scatter` fits a line of `y` on `x`, so `y` must 
   |                 ^^^ categories
   |                           ------ a line is asked for here
   |
-  = help: a least-squares line needs a number along each axis; along `x` a date will do, and is counted in days. Leave `fit:` out for the points alone
+  = help: a least-squares line needs a number along each axis. Along `x` a date will do, and is counted in days. Leave `fit:` out for the points alone
 
 == a_line_through_dates_along_y
 error[Z0401]: `fit: linear` of `scatter` fits a line of `y` on `x`, so `y` must be numbers, but `day` is placed on a scale of dates
@@ -64,7 +64,7 @@ error[Z0401]: `fit: linear` of `scatter` fits a line of `y` on `x`, so `y` must 
   |                 ^^^ dates
   |                           ------ a line is asked for here
   |
-  = help: a least-squares line needs a number along each axis; along `x` a date will do, and is counted in days. Leave `fit:` out for the points alone
+  = help: a least-squares line needs a number along each axis. Along `x` a date will do, and is counted in days. Leave `fit:` out for the points alone
 
 == a_colour_that_is_a_string
 error[Z0401]: `color` of `scatter` must be a Var, but this is a Str
@@ -92,7 +92,7 @@ error[Z0401]: `response - 5` has 2 values at or below 0, which have no place on 
 2 | d.scatter(dose, response - 5, fit: linear).scale_y(log)
   |                                                    ^^^ the `y` axis is a log scale
   |
-  = help: keep the rows with a value above 0, as in `where(response - 5 > 0)`; a square-root scale, `sqrt`, holds 0
+  = help: keep the rows with a value above 0, as in `where(response - 5 > 0)`. A square-root scale, `sqrt`, holds 0
 
 == a_scatter_of_a_plot
 error[Z0401]: `scatter` cannot be called on a Plot

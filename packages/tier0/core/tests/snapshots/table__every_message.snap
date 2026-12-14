@@ -64,7 +64,7 @@ error[Z0401]: `a` of `columns:` holds a List<Int>, which a cell cannot show
 
 table(title: "t", columns: {a: [attempt(frame(x = [1, 2]).reg(x ~ x))]})
 ---
-error[Z0220]: a failed value cannot be a cell of `a`. It failed with Z0802 at line 1: no residual degrees of freedom: 2 rows and 2 regressors
+error[Z0220]: a failed value cannot be a cell of `a`. It failed with Z0802 at line 1. No residual degrees of freedom: 2 rows and 2 regressors
  --> scripts/main.zeff:1:28
   |
 1 | table(title: "t", columns: {a: [attempt(frame(x = [1, 2]).reg(x ~ x))]})
@@ -80,7 +80,7 @@ error[Z0802]: no residual degrees of freedom: 2 rows and 2 regressors
 1 | table(title: "t", columns: {a: [frame(x = [1, 2], y = [2, 5]).reg(y ~ x)]})
   |                                                               ^^^ as many regressors as rows, or more
   |
-  = help: a model needs more rows than regressors; drop terms or use more data
+  = help: a model needs more rows than regressors. Drop terms or use more data
 
 table(title: 3, columns: {a: [1]})
 ---

@@ -18,7 +18,7 @@ error[Z0401]: `histogram` has a `y` of its own, the count of each bin, but the p
 3 | d.plot(x: score, y: score).histogram()
   |                            ^^^^^^^^^ a histogram, with `y` mapped
   |
-  = help: start the plot with `x` alone, as in `plot(x: score).histogram()`; a bar as high as a variable is `bars`
+  = help: start the plot with `x` alone, as in `plot(x: score).histogram()`. A bar as high as a variable is `bars`
 
 == an_x_of_text
 error[Z0401]: `histogram` counts the rows in bins along `x`, but the `x` axis of this plot holds the categories of `name`
@@ -27,7 +27,7 @@ error[Z0401]: `histogram` counts the rows in bins along `x`, but the `x` axis of
 3 | d.plot(x: name).histogram()
   |                 ^^^^^^^^^ needs numbers along `x`
   |
-  = help: `points` and `lines` are placed on an axis of categories; `histogram` needs a number along `x`
+  = help: `points` and `lines` are placed on an axis of categories. `histogram` needs a number along `x`
 
 == an_x_of_dates
 error[Z0401]: `histogram` counts the rows in bins along `x`, but the `x` axis of this plot holds the dates of `day`
@@ -36,7 +36,7 @@ error[Z0401]: `histogram` counts the rows in bins along `x`, but the `x` axis of
 3 | d.plot(x: day).histogram()
   |                ^^^^^^^^^ needs numbers along `x`
   |
-  = help: `points`, `lines` and `step` are placed on a scale of dates; `histogram` needs a number along `x`, and may have dates along the other axis
+  = help: `points`, `lines` and `step` are placed on a scale of dates. `histogram` needs a number along `x`, and may have dates along the other axis
 
 == no_bins
 error[Z0401]: `bins:` of `histogram` is how many bins there are, 1 or more, but this is 0
@@ -54,7 +54,7 @@ error[Z0401]: `bins:` of `histogram` is at most 1,000, but this is 5,000
 3 | p.histogram(bins: 5000)
   |                   ^^^^ more bins than a page shows apart
   |
-  = help: a thousand bins are more than a figure shows apart; write fewer, or leave `bins:` out for the rule of Freedman and Diaconis
+  = help: a thousand bins are more than a figure shows apart. Write fewer, or leave `bins:` out for the rule of Freedman and Diaconis
 
 == bins_that_are_text
 error[Z0401]: `bins` of `histogram` must be an Int or sturges | scott | fd, but this is a Str
@@ -106,7 +106,7 @@ error[Z0401]: `start:` of `histogram` is where the first bin begins, at or below
 3 | p.histogram(start: 2)
   |                    ^ above the smallest value
   |
-  = help: the rows below it would be in no bin; write `start: 1` or less, or keep the rows you want with `where` before the plot
+  = help: the rows below it would be in no bin. Write `start: 1` or less, or keep the rows you want with `where` before the plot
 
 == a_start_that_is_text
 error[Z0401]: `start` of `histogram` must be a Float, but this is a Str

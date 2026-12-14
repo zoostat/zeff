@@ -627,7 +627,7 @@ pub fn update(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                     .help(if other == ColumnType::Category {
                         "`recode` merges or renames a category's levels. `add` replaces the variable"
                     } else {
-                        "an opaque column is carried, not computed on (section 4.3 of the Language Reference)"
+                        "an opaque column is kept, not computed on (section 4.3 of the Language Reference)"
                     }),
                 ));
             }

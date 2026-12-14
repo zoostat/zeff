@@ -18,7 +18,7 @@ error[Z0401]: `vline` draws a line at each value of `at:` on the `x` axis, so `a
 3 | d.plot(x: dose, y: change).vline(at: arm)
   |                                      ^^^ not a number or a date
   |
-  = help: a reference line stands at a number or at a date; `d.describe()` lists the types of the variables
+  = help: a reference line stands at a number or at a date. `d.describe()` lists the types of the variables
 
 == a_place_in_quotes
 error[Z0401]: `at` of `hline` must be a Float, Date, DateTime or Var, but this is a Str
@@ -63,7 +63,7 @@ error[Z0401]: `hline` draws a line at a place on the `y` axis, but nothing is ma
 3 | d.plot(x: dose).hline(at: 0)
   |                 ^^^^^ needs a `y` axis
   |
-  = help: map a variable to `y` where the plot starts, or add the layer that maps it before this one; a line at a place on the other axis is `vline`
+  = help: map a variable to `y` where the plot starts, or add the layer that maps it before this one. A line at a place on the other axis is `vline`
 
 == no_axis_for_the_upright_line
 error[Z0401]: `vline` draws a line at a place on the `x` axis, but nothing is mapped to `x` yet
@@ -72,7 +72,7 @@ error[Z0401]: `vline` draws a line at a place on the `x` axis, but nothing is ma
 3 | d.plot(y: change).vline(at: 0)
   |                   ^^^^^ needs an `x` axis
   |
-  = help: map a variable to `x` where the plot starts, or add the layer that maps it before this one; a line at a place on the other axis is `hline`
+  = help: map a variable to `x` where the plot starts, or add the layer that maps it before this one. A line at a place on the other axis is `hline`
 
 == a_colour_by_a_variable_for_one_line
 error[Z0401]: `color:` of `hline` names the variable `arm`, but `at:` is one number: there is one line, and no row to take its colour from
@@ -125,7 +125,7 @@ error[Z0401]: `width:` of `vline` is the width of a line in points of 1/72 inch,
 3 | d.plot(x: dose, y: change).vline(at: 2, width: 0)
   |                                                ^ not a width
   |
-  = help: write a width such as 0.25 or 1; without `width:` a reference line is 0.5 wide
+  = help: write a width such as 0.25 or 1. Without `width:` a reference line is 0.5 wide
 
 == no_linetype_on_a_reference_line
 error[Z0404]: `hline` has no argument called `linetype`

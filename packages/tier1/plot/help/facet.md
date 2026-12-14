@@ -115,7 +115,7 @@ Giving `by:` together with `rows:` or `cols:`. The panels come one after another
 >     .bars()
 >     .facet(by: union, rows: female)
 error[Z0401]: `by:` of `facet` lays the panels one after another, and `rows:` and `cols:` lay them in a grid: a plot has one or the other
-  = help: for a grid write `facet(rows: union, cols: female)`; for a panel for each pair of values, one after another, write `facet(by: [union, female])`
+  = help: for a grid write `facet(rows: union, cols: female)`. For a panel for each pair of values, one after another, write `facet(by: [union, female])`
 
 For a grid write `facet(rows: female, cols: union)`; for a panel for each pair, `facet(by: [union, female])`.
 
@@ -221,7 +221,7 @@ plot: w, wage
   layer   mark        data   marks   settings
       1   histogram   w         68   34 bins of 2.91676 from 5.42
 
-panels: 2, 2 rows by female (male, female); each row with its own `y` axis
+panels: 2, 2 rows by female (male, female), each row with its own `y` axis
 note: 26 rows with NA in wage dropped (line 18)
 
 // Each panel with an `x` axis of its own.
@@ -238,7 +238,7 @@ plot: w, wage
   layer   mark      data   marks   settings
       1   density   w      1,024   gaussian kernel, Silverman's bandwidth, width 1, 2 lines
 
-panels: 2 by union: no, yes; each with its own `x` axis
+panels: 2 by union: no, yes, each with its own `x` axis
 note: 26 rows with NA in wage dropped (line 22)
 
 // Twelve panels, each with both axes of its own.
@@ -255,5 +255,5 @@ plot: w, wage against educ
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 0.3
 
-panels: 12 by industry: Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more; each with its own `x` and `y` axes
+panels: 12 by industry: Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more, each with its own `x` and `y` axes
 note: 26 rows with NA in wage dropped (line 26)

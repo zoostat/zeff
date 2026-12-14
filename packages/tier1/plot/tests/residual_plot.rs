@@ -309,7 +309,7 @@ fn one_standardized_residual_is_one_point_with_no_line_and_no_band() {
     for line in [
         "      1   points   the frame           3   size 4.5, alpha 1\n",
         "      2   lines    its own frame       2   width 1, 1 line\n",
-        "panels: 3 by panel: residuals against fitted, normal Q–Q, scale–location; each with its own `x` and `y` axes\n",
+        "panels: 3 by panel: residuals against fitted, normal Q–Q, scale–location, each with its own `x` and `y` axes\n",
     ] {
         assert!(all.contains(line), "{line}\n{all}");
     }

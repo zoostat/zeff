@@ -27,7 +27,7 @@ R² within 0.975, R² overall 0.993
 warning[W1002]: few clusters: 4 clusters give clustered errors little to rest on (line 2)
   = help: the wild cluster bootstrap (`se: bootstrap`, release 1.1) is the usual remedy below 30 clusters
 warning[W1006]: 4 observations drive a coefficient: removing one moves an estimate by more than its standard error (rows 3, 4, 7, 8) (line 2)
-  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+  = help: check the row's values. `influence()` lists leverage, Cook's distance and studentized residuals by row
 ==== d.reg(y ~ x, cluster: gaps)
 reg: y ~ x
 N = 7 (1 row dropped for NA in model variables)

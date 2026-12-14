@@ -73,7 +73,7 @@ error[Z0505]: `x` is on both sides of `~` in `instruments:`
 1 | let m = d.ivreg(y ~ w + x, instruments: x ~ x + z1)
   |           ^^^^^ instrumented by itself
   |
-  = help: an instrument is a variable outside the model that moves the instrumented regressor; a regressor cannot instrument itself
+  = help: an instrument is a variable outside the model that moves the instrumented regressor. A regressor cannot instrument itself
 
 ## a product instrumented as one term
 y ~ w * x with instruments: w * x ~ z1 + z2
@@ -93,7 +93,7 @@ error[Z0802]: no residual degrees of freedom: 1 row and 1 regressor
 1 | let m = d.ivreg(y ~ w + x, instruments: x ~ z1)
   |           ^^^^^ as many regressors as rows, or more
   |
-  = help: a model needs more rows than regressors; drop terms or use more data
+  = help: a model needs more rows than regressors. Drop terms or use more data
 
 ## an instrument that is not a variable
 y ~ w + x with instruments: x ~ nowhere

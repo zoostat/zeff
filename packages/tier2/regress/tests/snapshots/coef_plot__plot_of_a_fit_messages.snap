@@ -9,7 +9,7 @@ error[Z0401]: `plot` draws the coefficients of a fitted model, and a test has no
 2 | d.t_test(y).plot()
   | ^^^^^^^^^^^ the result of a test
   |
-  = help: a test prints its statistic and its p-value; fit a model with `reg` to plot its coefficients
+  = help: a test prints its statistic and its p-value. Fit a model with `reg` to plot its coefficients
 
 == of_the_intercept_alone
 error[Z0401]: `plot` of a fit draws its coefficients beside the intercept, and this fit has none

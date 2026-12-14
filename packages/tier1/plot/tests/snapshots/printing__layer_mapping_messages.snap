@@ -27,7 +27,7 @@ error[Z0401]: the plot places `wage` on a linear scale along `y`, but `industry`
 3 | d.plot(x: educ, y: wage).points(y: industry)
   |                                    ^^^^^^^^ `industry` is of another kind
   |
-  = help: the layers of a plot share one axis, so what is mapped to `y` must all be categories (a Str or a Category), all be numbers or all be dates (a Date or a DateTime); `category(v)` makes categories of a number
+  = help: the layers of a plot share one axis, so what is mapped to `y` must all be categories (a Str or a Category), all be numbers or all be dates (a Date or a DateTime). `category(v)` makes categories of a number
 
 == no_such_variable_in_an_expression
 error[Z0101]: no variable `wagee` in `d`
@@ -100,7 +100,7 @@ error[Z0401]: `color:` of `points` is "union", which is not the name of a colour
 3 | d.plot(x: educ, y: wage).points(color: "union")
   |                                        ^^^^^^^ not a colour
   |
-  = help: a string sets one colour for every mark; to colour by the variable `union`, write it without quotation marks, `color: union`
+  = help: a string sets one colour for every mark. To colour by the variable `union`, write it without quotation marks, `color: union`
 
 == a_date_for_a_colour
 error[Z0401]: `points` shows `color` as categories or on a continuous scale, so `day` must be a Bool, Int, Float, Str or Category variable, but it is a Date
@@ -109,7 +109,7 @@ error[Z0401]: `points` shows `color` as categories or on a continuous scale, so 
 3 | frame(a = [1, 2], b = [3, 4], day = [date("2026-01-01"), date("2026-01-02")]).plot(x: a, y: b).points(color: day)
   |                                                                                                              ^^^ no colour scale for this type
   |
-  = help: a colour scale of dates is not in this release yet; `the frame.describe()` lists the types of the variables
+  = help: a colour scale of dates is not in this release yet. `the frame.describe()` lists the types of the variables
 
 == a_number_where_categories_are
 error[Z0401]: the plot shows `union` as categories for `color`, but `hours`, which `points` maps to `color`, is a Float without value labels, which is shown on a continuous scale
@@ -146,7 +146,7 @@ error[Z0401]: `points` shows `size` by area, so `union` must be an Int or Float 
 3 | d.plot(x: educ, y: wage).points(size: union)
   |                                       ^^^^^ not an amount
   |
-  = help: a size shows how much: the area of a mark is in proportion to the value; categories are shown by `color:` or `shape:`
+  = help: a size shows how much: the area of a mark is in proportion to the value. Categories are shown by `color:` or `shape:`
 
 == no_size
 error[Z0401]: `size:` of `points` is the diameter of every mark in points of 1/72 inch, above 0, but this is 0
@@ -155,7 +155,7 @@ error[Z0401]: `size:` of `points` is the diameter of every mark in points of 1/7
 3 | d.plot(x: educ, y: wage).points(size: 0)
   |                                       ^ not a size
   |
-  = help: write a size such as 3 or 6, or the name of a variable to size the marks by; without `size:` a point takes the size the plot gives, or is 4.5 across
+  = help: write a size such as 3 or 6, or the name of a variable to size the marks by. Without `size:` a point takes the size the plot gives, or is 4.5 across
 
 == a_number_for_a_shape
 error[Z0401]: `points` gives each category a shape, so `hours` must be a Bool, Str or Category variable, or a number with value labels, but it is a Float without value labels
@@ -164,7 +164,7 @@ error[Z0401]: `points` gives each category a shape, so `hours` must be a Bool, S
 3 | d.plot(x: educ, y: wage).points(shape: hours)
   |                                        ^^^^^ not categories
   |
-  = help: a shape shows a category; a number is shown by `color:` or `size:`, or made categories first, as in `d.add(hours = category(hours))`
+  = help: a shape shows a category. A number is shown by `color:` or `size:`, or made categories first, as in `d.add(hours = category(hours))`
 
 == not_a_shape
 error[Z0401]: `shape:` of `points` is "blob", which is not the name of a shape
@@ -209,7 +209,7 @@ error[Z0401]: the plot places `wage` on a linear scale along `y`, but `"fitted"`
 3 | d.plot(x: educ, y: wage).points(y: "fitted")
   |                                    ^^^^^^^^ `"fitted"` is of another kind
   |
-  = help: the layers of a plot share one axis, so what is mapped to `y` must all be categories (a Str or a Category), all be numbers or all be dates (a Date or a DateTime); `category(v)` makes categories of a number
+  = help: the layers of a plot share one axis, so what is mapped to `y` must all be categories (a Str or a Category), all be numbers or all be dates (a Date or a DateTime). `category(v)` makes categories of a number
 
 == no_group_on_a_mark_of_points
 error[Z0404]: `points` has no argument called `group`

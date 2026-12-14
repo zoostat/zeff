@@ -62,7 +62,7 @@ Calling it on the result of a test, which has no figure of its own:
 
 > dataset(wages).t_test(educ, mu: 12).plot()
 error[Z0401]: `plot` draws the coefficients of a fitted model, and a test has none
-  = help: a test prints its statistic and its p-value; fit a model with `reg` to plot its coefficients
+  = help: a test prints its statistic and its p-value. Fit a model with `reg` to plot its coefficients
 
 Draw the data the test is about: `dataset(wages).histogram(educ)`.
 

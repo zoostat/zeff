@@ -58,7 +58,7 @@ so its figures differ a little from R's and from these unless `type: 6` is given
 - For the quantile of a distribution and not of data, as in `dist.normal().quantile(0.9)`, use the distribution's own `quantile`.
 
 ## References
-note: The weighted formulas: frequency weights replicate rows; analytic and sampling weights give the mean Σwx / Σw and a variance with the weights scaled to sum to n and divisor n − 1, as Stata's `summarize [aweight]` (the owner's decision of 19 October 2026, docs/decisions.md).
+note: The weighted formulas: frequency weights replicate rows. Analytic and sampling weights give the mean Σwx / Σw and a variance with the weights scaled to sum to n and divisor n − 1, as Stata's `summarize [aweight]` (the owner's decision of 19 October 2026, docs/decisions.md).
 hyndman1996
 
 ## See also

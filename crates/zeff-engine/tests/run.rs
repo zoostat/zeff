@@ -222,7 +222,7 @@ fn import_with_every_option_of_this_release() {
     );
     assert_eq!(
         without_format_notes(&outcome.output.stderr),
-        "note: names: snake renamed 3 columns: `ID` → `id`, `Gross Wage` → `gross_wage`, `Sold` → `sold` (line 1)\nnote: 1 value of gross_wage read as NA from na_values -99 (line 1)\n"
+        "note: `names: snake` renamed 3 columns: `ID` to `id`, `Gross Wage` to `gross_wage`, `Sold` to `sold` (line 1)\nnote: 1 value of gross_wage read as NA from na_values -99 (line 1)\n"
     );
     assert!(
         outcome

@@ -342,7 +342,7 @@ pub fn reliability(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail>
             ),
             ITEMS,
             "too few rows",
-            "a row with `NA` in any item is left out; check the items and the rows kept",
+            "a row with `NA` in any item is left out. Check the items and the rows kept",
         ));
     }
     for (name, column) in &columns {
@@ -375,7 +375,7 @@ pub fn reliability(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail>
             "the sum of the items is the same in every row, so `reliability` has no variation of the scale to divide by".to_string(),
             ITEMS,
             "a scale that does not vary",
-            "check the items and the rows kept; items that cancel one another exactly may need `reverse:`",
+            "check the items and the rows kept. Items that cancel one another exactly may need `reverse:`",
         ));
     }
     let matrix = if standardize {
@@ -447,7 +447,7 @@ pub fn reliability(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail>
                 ),
             )
             .help(format!(
-                "an item worded the other way round is named in `reverse:`, as `reverse: [{worst}]`; the items are left as they are here"
+                "an item worded the other way round is named in `reverse:`, as `reverse: [{worst}]`. The items are left as they are here"
             )),
         );
     }

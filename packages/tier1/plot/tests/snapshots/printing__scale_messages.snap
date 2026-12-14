@@ -11,7 +11,7 @@ error[Z0406]: `scale` needs `color`, `fill`, `size` or `shape`
 4 | p.scale()
   |   ^^^^^ nothing is set
   |
-  = help: `scale` says what a scale shows its values as: `scale(color: ["grey", "firebrick"])`, `scale(color: viridis)`, `scale(size: [2, 12])`, `scale(shape: ["circle_open", "cross"])`; the axes are set with `scale_x` and `scale_y`
+  = help: `scale` says what a scale shows its values as: `scale(color: ["grey", "firebrick"])`, `scale(color: viridis)`, `scale(size: [2, 12])`, `scale(shape: ["circle_open", "cross"])`. The axes are set with `scale_x` and `scale_y`
 
 == no_colours
 note: 27 rows with NA in wage dropped (line 2)
@@ -44,7 +44,7 @@ error[Z0401]: `fill:` of `scale` is "#12", which is not a colour: after `#` come
 4 | p.scale(fill: ["grey", "#12"])
   |               ^^^^^^^^^^^^^^^ not six hexadecimal digits, or three
   |
-  = help: write the red, the green and the blue as two digits each, as in "#4682B4"; "#48B" is short for "#4488BB"
+  = help: write the red, the green and the blue as two digits each, as in "#4682B4". "#48B" is short for "#4488BB"
 
 == colours_that_are_numbers
 note: 27 rows with NA in wage dropped (line 2)
@@ -128,7 +128,7 @@ error[Z0401]: a size of `scale` is the diameter of a mark, in points, above 0, b
 4 | p.scale(size: [0, 4])
   |               ^^^^^^ not the sizes of a scale
   |
-  = help: write the diameter of the largest mark, in points, as in `scale(size: [24])`, where a size shows an amount by its area; or those of the marks of the smallest and of the largest value, as in `scale(size: [2, 12])`, where it shows a difference
+  = help: write the diameter of the largest mark, in points, as in `scale(size: [24])`, where a size shows an amount by its area. Or write those of the marks of the smallest and of the largest value, as in `scale(size: [2, 12])`, where it shows a difference
 
 == sizes_the_wrong_way
 note: 27 rows with NA in wage dropped (line 2)
@@ -139,7 +139,7 @@ error[Z0401]: the mark of the smallest value must be smaller than that of the la
 4 | p.scale(size: [4, 2])
   |               ^^^^^^ not the sizes of a scale
   |
-  = help: write the diameter of the largest mark, in points, as in `scale(size: [24])`, where a size shows an amount by its area; or those of the marks of the smallest and of the largest value, as in `scale(size: [2, 12])`, where it shows a difference
+  = help: write the diameter of the largest mark, in points, as in `scale(size: [24])`, where a size shows an amount by its area. Or write those of the marks of the smallest and of the largest value, as in `scale(size: [2, 12])`, where it shows a difference
 
 == three_sizes
 note: 27 rows with NA in wage dropped (line 2)
@@ -150,7 +150,7 @@ error[Z0401]: `size:` of `scale` is a list of one number or of two, but this lis
 4 | p.scale(size: [1, 2, 3])
   |               ^^^^^^^^^ not the sizes of a scale
   |
-  = help: write the diameter of the largest mark, in points, as in `scale(size: [24])`, where a size shows an amount by its area; or those of the marks of the smallest and of the largest value, as in `scale(size: [2, 12])`, where it shows a difference
+  = help: write the diameter of the largest mark, in points, as in `scale(size: [24])`, where a size shows an amount by its area. Or write those of the marks of the smallest and of the largest value, as in `scale(size: [2, 12])`, where it shows a difference
 
 == sizes_that_are_text
 note: 27 rows with NA in wage dropped (line 2)
@@ -161,7 +161,7 @@ error[Z0401]: `size:` of `scale` is a list of one number or of two, the diameter
 4 | p.scale(size: ["a"])
   |               ^^^^^ not the sizes of a scale
   |
-  = help: write the diameter of the largest mark, in points, as in `scale(size: [24])`, where a size shows an amount by its area; or those of the marks of the smallest and of the largest value, as in `scale(size: [2, 12])`, where it shows a difference
+  = help: write the diameter of the largest mark, in points, as in `scale(size: [24])`, where a size shows an amount by its area. Or write those of the marks of the smallest and of the largest value, as in `scale(size: [2, 12])`, where it shows a difference
 
 == no_sizes
 note: 27 rows with NA in wage dropped (line 2)
@@ -172,7 +172,7 @@ error[Z0401]: `size:` of `scale` is a list of one number or of two, but this lis
 4 | p.scale(size: [])
   |               ^^ not the sizes of a scale
   |
-  = help: write the diameter of the largest mark, in points, as in `scale(size: [24])`, where a size shows an amount by its area; or those of the marks of the smallest and of the largest value, as in `scale(size: [2, 12])`, where it shows a difference
+  = help: write the diameter of the largest mark, in points, as in `scale(size: [24])`, where a size shows an amount by its area. Or write those of the marks of the smallest and of the largest value, as in `scale(size: [2, 12])`, where it shows a difference
 
 == no_shapes
 note: 27 rows with NA in wage dropped (line 2)

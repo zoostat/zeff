@@ -11,4 +11,4 @@ warning[W0201]: 4,250 rows with NA in wage_growth, 3,941 with NA in lag_hours, 7
 note: 33 of the 3,911 clusters hold one observation (line 64)
 note: data/policy.csv read as CSV: 600 rows × 4 variables, types guessed. CSV carries no labels, value labels or categories (line 77)
 note: data/counties.csv read as CSV: 160 rows × 5 variables, types guessed. CSV carries no labels, value labels or categories (line 84)
-note: `treated`, `post` are absorbed by fe: county + year and were dropped (line 85)
+note: `treated`, `post` are absorbed by `fe: county + year` and were dropped (line 85)

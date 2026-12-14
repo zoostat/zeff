@@ -56,7 +56,7 @@ error[Z0401]: `exposure:` of `instruments` is `x`, which is latent
 5 | g.instruments(exposure: x, outcome: y)
   |                         ^ declared `latent` in the graph
   |
-  = help: a model by instrumental variables needs the exposure and the outcome in the data; if `x` is measured after all, take it out of the `latent` line
+  = help: a model by instrumental variables needs the exposure and the outcome in the data. If `x` is measured after all, take it out of the `latent` line
 
 error[Z0401]: `outcome:` of `instruments` is `y`, which is one the data are selected on
  --> scripts/main.zeff:5:37
@@ -64,7 +64,7 @@ error[Z0401]: `outcome:` of `instruments` is `y`, which is one the data are sele
 5 | g.instruments(exposure: x, outcome: y)
   |                                     ^ declared `selected` in the graph
   |
-  = help: the data hold `y` fixed, so they show no relation of it to anything; if `y` varies in the data, take it out of the `selected` line
+  = help: the data hold `y` fixed, so they show no relation of it to anything. If `y` varies in the data, take it out of the `selected` line
 
 error[Z0401]: `exposure` of `instruments` must be a Var, but this is a Str
  --> scripts/main.zeff:2:25

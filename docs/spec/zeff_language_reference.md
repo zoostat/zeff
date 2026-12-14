@@ -926,7 +926,7 @@ A formula becomes a design matrix through fixed rules, applied in this order. An
 | Intercept | Included unless `- 1` is written. With `- 1`, the first categorical variable gets all K indicators and later ones K − 1 |
 | Categories | K − 1 indicator columns, coded by the variable's contrast (section 4.2); the base level is the first or the one named by `base()`. A category in an interaction whose main effect is absent gets full coding, as R does |
 | Arithmetic | Inside brackets and function calls, operators are arithmetic: `log(a + b)` is one column and `(a + b)^2` squares the sum. Because R reads `(a + b)^2` as all two-way interactions, Zeff warns (W0503) and suggests `interact([a, b], order: 2)` |
-| Collinearity | After the fixed effects are projected out, each regressor is scaled to unit norm; a regressor whose remaining norm is below 1e-8 of its original norm is absorbed by the fixed effects and reported so ("absorbed by fe: firm"). Pivoted QR then runs on the scaled columns, each pivot tested relative to its own column's norm (tolerance 1e-7): a column that fails is dropped as collinear with the columns before it, named in a note, and shown as "(omitted)" by `report`. Coefficients and the variance matrix are unscaled afterwards. The condition number of the scaled R is reported, with warning W1001 above 1e8 |
+| Collinearity | After the fixed effects are projected out, each regressor is scaled to unit norm; a regressor whose remaining norm is below 1e-8 of its original norm is absorbed by the fixed effects and reported so ("absorbed by `fe: firm`"). Pivoted QR then runs on the scaled columns, each pivot tested relative to its own column's norm (tolerance 1e-7): a column that fails is dropped as collinear with the columns before it, named in a note, and shown as "(omitted)" by `report`. Coefficients and the variance matrix are unscaled afterwards. The condition number of the scaled R is reported, with warning W1001 above 1e8 |
 | Rows | Rows with `NA` in a model variable are dropped and counted; singletons in `fe:` groups are dropped and counted |
 | Fixed effects | Applied in this order: drop rows with `NA`, then singletons; project the fixed effects out of the outcome and regressors; then run pivoted QR on what remains. Projection uses alternating projections with acceleration, as fixest does, demeaning only the model's columns into a scratch buffer of about n × (k + 1) values, to a tolerance of 1e-8 recorded in the run. With `fe:` the intercept is absorbed, every category gets K − 1 indicators, and `- 1` has no effect |
 | Random effects (1.11) | `re:` builds a sparse Z matrix (compressed sparse column) beside the dense X |
@@ -974,7 +974,7 @@ A directed cycle is an error naming it (Z0508), as are an edge from a node to it
 
 ```
 warning[W0510]: tenure lies on the path training → tenure → productivity
-  = help: adjusting for a mediator removes part of the effect of training; drop tenure to estimate the total effect
+  = help: adjusting for a mediator removes part of the effect of training. Drop tenure to estimate the total effect
 warning[W0511]: no sufficient adjustment set exists: ability is latent and confounds training and productivity
   = help: consider an instrument for training, or a front-door design
 ```
@@ -1487,7 +1487,7 @@ error[Z0803]: glm: `female` perfectly predicts `union` (separation)
  --> scripts/main.zeff:49:16
    |
 49 | let lg = wages.glm(union ~ educ + exper + female, family: binomial, cluster: worker)
-   |                ^^^ estimates diverge; maximum likelihood does not exist
+   |                ^^^ estimates diverge. Maximum likelihood does not exist
    |
    = help: drop or combine the predictor, or check how `union` was coded
 ```

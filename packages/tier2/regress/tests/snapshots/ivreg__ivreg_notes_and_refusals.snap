@@ -13,7 +13,7 @@ error[Z0406]: `ivreg` needs `instruments:`: what is instrumented, and by what
 2 | staff.ivreg(productivity ~ training)
   |       ^^^^^ no `instruments:`
   |
-  = help: name the instrumented regressor on the left of `~` and its instruments on the right: `instruments: educ ~ nearc4`; without one, the model is `reg`
+  = help: name the instrumented regressor on the left of `~` and its instruments on the right: `instruments: educ ~ nearc4`. Without one, the model is `reg`
 
 ## an instrumented regressor missing from the formula
 let staff = dataset(staff).add(one = 1.0, twice = distance * 2, by_site = site * 10.0)
@@ -121,7 +121,7 @@ standard errors: classical
 instrumented: training
 instruments: offer
 Cragg–Donald F 737.98
-note: `by_site` is absorbed by fe: site and was dropped from the instruments (line 2)
+note: `by_site` is absorbed by `fe: site` and was dropped from the instruments (line 2)
 
 ## the only instrument absorbed
 let staff = dataset(staff).add(one = 1.0, twice = distance * 2, by_site = site * 10.0)
@@ -135,7 +135,7 @@ error[Z0804]: the model is under-identified: 0 excluded instruments remain for 1
   |       ^^^^^ fewer instruments than instrumented regressors
   |
   = help: each instrumented regressor needs at least one instrument that is not a regressor of the formula
-  = help: `by_site` is absorbed by fe: site and was dropped from the instruments
+  = help: `by_site` is absorbed by `fe: site` and was dropped from the instruments
 
 ## a fixed effect that is an instrument
 let staff = dataset(staff).add(one = 1.0, twice = distance * 2, by_site = site * 10.0)
@@ -148,7 +148,7 @@ error[Z0401]: `offer` is a fixed effect of `fe:` and an instrument too
 2 | staff.ivreg(productivity ~ training, fe: offer, instruments: training ~ offer)
   |       ^^^^^ absorbed and an instrument
   |
-  = help: an absorbed effect cannot be an instrument as well; drop it from `fe:` or from the instruments
+  = help: an absorbed effect cannot be an instrument as well. Drop it from `fe:` or from the instruments
 
 ## a fixed effect that is a regressor
 let staff = dataset(staff).add(one = 1.0, twice = distance * 2, by_site = site * 10.0)
@@ -161,7 +161,7 @@ error[Z0401]: `age` is a fixed effect of `fe:` and a variable of the formula too
 2 | staff.ivreg(productivity ~ age + training, fe: age, instruments: training ~ offer)
   |       ^^^^^ absorbed and in the model
   |
-  = help: an absorbed effect cannot be a regressor or the outcome as well; drop it from `fe:` or from the formula
+  = help: an absorbed effect cannot be a regressor or the outcome as well. Drop it from `fe:` or from the formula
 
 ## hc2 with one fixed effect
 let staff = dataset(staff).add(one = 1.0, twice = distance * 2, by_site = site * 10.0)
@@ -294,7 +294,7 @@ instrumented: training
 instruments: distance
 Cragg–Donald F 0.25
 warning[W1007]: weak instruments: the Cragg–Donald F is 0.25, under 10 (line 2)
-  = help: with weak instruments the estimate leans towards the least-squares one and its confidence interval is too narrow; `ar_test()` gives a test and a confidence set that hold however weak the instruments are
+  = help: with weak instruments the estimate leans towards the least-squares one and its confidence interval is too narrow. `ar_test()` gives a test and a confidence set that hold however weak the instruments are
 
 ## a regressor collinear with another, dropped as `reg` drops it
 let staff = dataset(staff).add(one = 1.0, twice = distance * 2, by_site = site * 10.0)

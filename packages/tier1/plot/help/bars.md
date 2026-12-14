@@ -101,7 +101,7 @@ Giving a width in the units of the page. The width of a bar is a share of the ga
 
 > dataset(wages).plot(x: industry).bars(width: 2)
 error[Z0401]: `width:` of `bars` is the width of a bar as a share of the gap between two values of `x`, above 0 and at most 1, but this is 2
-  = help: write 1 for bars that touch, or a share such as 0.5 for bars half as wide as the gap; without `width:` a bar is 0.9 of the gap
+  = help: write 1 for bars that touch, or a share such as 0.5 for bars half as wide as the gap. Without `width:` a bar is 0.9 of the gap
 
 Write a share, as in `width: 0.5`; bars that touch are `width: 1`.
 

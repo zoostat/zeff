@@ -105,7 +105,7 @@ fn laid_out(
                 ),
                 label: "too small a page".to_string(),
                 help: format!(
-                    "a panel needs {} mm each way; give a larger `size:`, as `one_column` (89 by 66 mm) or `two_column` (183 by 110 mm), or shorten the labels",
+                    "a panel needs {} mm each way. Give a larger `size:`, as `one_column` (89 by 66 mm) or `two_column` (183 by 110 mm), or shorten the labels",
                     mm(SMALLEST_PANEL)
                 ),
                 of_size: true,
@@ -124,7 +124,7 @@ fn laid_out(
                 ),
                 label: "too many panels for the page".to_string(),
                 help: format!(
-                    "a panel needs {} mm each way; give a larger `size:`, as `two_column` (183 by 110 mm) or a width and a height in millimetres, or part the plot by a variable with fewer values",
+                    "a panel needs {} mm each way. Give a larger `size:`, as `two_column` (183 by 110 mm) or a width and a height in millimetres, or part the plot by a variable with fewer values",
                     mm(SMALLEST_PANEL)
                 ),
                 of_size: true,
@@ -160,12 +160,12 @@ fn laid_out(
                 label: "too thin a panel".to_string(),
                 help: match rounded(filling) {
                     Some(ratio) => format!(
-                        "a panel needs {} mm each way; `coord(fixed, ratio: {})` fills this page, and a plot whose two axes do not share a unit needs no `coord(fixed)`",
+                        "a panel needs {} mm each way. `coord(fixed, ratio: {})` fills this page, and a plot whose two axes do not share a unit needs no `coord(fixed)`",
                         mm(SMALLEST_PANEL),
                         format_float(ratio)
                     ),
                     None => format!(
-                        "a panel needs {} mm each way; give another `ratio:`, or leave `coord(fixed)` out",
+                        "a panel needs {} mm each way. Give another `ratio:`, or leave `coord(fixed)` out",
                         mm(SMALLEST_PANEL)
                     ),
                 },
@@ -185,7 +185,7 @@ fn laid_out(
                 ),
                 label: "too small a page".to_string(),
                 help: format!(
-                    "give it the page it needs, `size: [{needed_wide}, {needed_high}]`; or turn the layers with `direction: right`; or bring the nodes closer with `spacing:`; or place them with `layout:`"
+                    "give it the page it needs, `size: [{needed_wide}, {needed_high}]`, or turn the layers with `direction: right`, or bring the nodes closer with `spacing:`, or place them with `layout:`"
                 ),
                 of_size: true,
             }

@@ -66,7 +66,7 @@ error[Z0401]: `by:` of `facet` names `region` twice
 2 | m.line(year, rate, by: [region, region])
   |                        ^^^^^^^^^^^^^^^^ one variable, twice
   |
-  = help: a plot is parted by each variable once; leave the second out
+  = help: a plot is parted by each variable once. Leave the second out
 
 == a_line_of_a_plot
 error[Z0401]: `line` cannot be called on a Plot

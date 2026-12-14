@@ -102,7 +102,7 @@ Putting a variable with a zero on a log scale. Zero has no logarithm and so no p
 >     .points()
 >     .scale_x(log)
 error[Z0401]: `dose` has 1 value at or below 0, which has no place on a log scale: row 1 of the frame
-  = help: keep the rows with a value above 0, as in `where(dose > 0)`; a square-root scale, `sqrt`, holds 0
+  = help: keep the rows with a value above 0, as in `where(dose > 0)`. A square-root scale, `sqrt`, holds 0
 
 Keep the rows above zero, with `where(dose > 0)`, or use `scale_x(sqrt)`, which holds zero.
 

@@ -228,7 +228,7 @@ note: the panel declaration `firm × year` dropped: `aggregate` summarised the r
 note: 1 row dropped as a repeat of k, 2 rows distinct (line 61)
 note: merge: 3 rows matched, 0 left rows unmatched, 0 right rows unmatched (line 62)
 note: data/messy.csv read as text delimited by `;`: 3 rows × 4 variables, types guessed. Delimited text carries no labels, value labels or categories (line 65)
-note: names: snake renamed 4 columns: `Staff Id` → `staff_id`, `Monthly Wage` → `monthly_wage`, `Weekly Hours` → `weekly_hours`, `Region` → `region` (line 65)
+note: `names: snake` renamed 4 columns: `Staff Id` to `staff_id`, `Monthly Wage` to `monthly_wage`, `Weekly Hours` to `weekly_hours`, `Region` to `region` (line 65)
 note: 1 value of monthly_wage read as NA from na_values -99 (line 65)
 note: 1 value of weekly_hours read as NA from na_values -99 (line 65)
 note: saved output/messy.csv, 3 rows × 4 variables (line 67)

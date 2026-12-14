@@ -81,7 +81,7 @@ error[Z0401]: `fill:` of `ribbon` is "g", which is not the name of a colour
 2 | d.plot(x: t, y: v).ribbon(low: lo, high: hi, fill: "g")
   |                                                    ^^^ not a colour
   |
-  = help: a string sets one colour for every mark; to colour by the variable `g`, write it without quotation marks, `fill: g`
+  = help: a string sets one colour for every mark. To colour by the variable `g`, write it without quotation marks, `fill: g`
 
 == an_edge_that_is_text
 error[Z0401]: `ribbon` draws `high` on a linear scale, so `g` must be a Bool, Int or Float variable, but it is a Str
@@ -90,7 +90,7 @@ error[Z0401]: `ribbon` draws `high` on a linear scale, so `g` must be a Bool, In
 2 | d.plot(x: t, y: v).ribbon(low: lo, high: g)
   |                                          ^ not a numeric variable
   |
-  = help: the edges of a band are numbers; `d.describe()` lists the types of the variables
+  = help: the edges of a band are numbers. `d.describe()` lists the types of the variables
 
 == no_such_edge
 error[Z0101]: no variable `hii` in `d`

@@ -1042,7 +1042,7 @@ pub fn column_trouble_diagnostic(trouble: ColumnTrouble, script: &str, span: Spa
             )
             .in_file(script)
             .primary(span, "arrives with the package that computes on it")
-            .help("an opaque column is carried through the row verbs and computed on by the package that brings its functions (section 4.3 of the Language Reference)")
+            .help("an opaque column is kept through the row verbs and computed on by the package that brings its functions (section 4.3 of the Language Reference)")
         ,
         ColumnTrouble::NotALevel { text, levels, row } => {
             let listed = list_levels(&levels);

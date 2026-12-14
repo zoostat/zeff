@@ -18,7 +18,7 @@ error[Z0401]: `boxplot` draws a box over the values of `y`, but the `y` axis of 
 3 | d.plot(x: arm, y: name).boxplot()
   |                         ^^^^^^^ needs numbers along `y`
   |
-  = help: `points` and `lines` are placed on an axis of categories; `boxplot` needs a number along `y`
+  = help: `points` and `lines` are placed on an axis of categories. `boxplot` needs a number along `y`
 
 == a_y_of_dates
 error[Z0401]: `boxplot` draws a box over the values of `y`, but the `y` axis of this plot holds the dates of `day`
@@ -27,7 +27,7 @@ error[Z0401]: `boxplot` draws a box over the values of `y`, but the `y` axis of 
 3 | d.plot(x: arm, y: day).boxplot()
   |                        ^^^^^^^ needs numbers along `y`
   |
-  = help: `points`, `lines` and `step` are placed on a scale of dates; `boxplot` needs a number along `y`, and may have dates along the other axis
+  = help: `points`, `lines` and `step` are placed on a scale of dates. `boxplot` needs a number along `y`, and may have dates along the other axis
 
 == outliers_that_are_a_number
 error[Z0401]: `outliers` of `boxplot` must be a Bool, but this is an Int

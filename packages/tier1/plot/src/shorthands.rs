@@ -192,7 +192,7 @@ pub fn scatter(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                 .in_file(ctx.script)
                 .primary(ctx.span_of(slot), label)
                 .secondary(ctx.span_of(S_FIT), "a line is asked for here")
-                .help("a least-squares line needs a number along each axis; along `x` a date will do, and is counted in days. Leave `fit:` out for the points alone"),
+                .help("a least-squares line needs a number along each axis. Along `x` a date will do, and is counted in days. Leave `fit:` out for the points alone"),
             ));
         }
         drawn = marks::finish(ctx, &started, fit_layer(Mark::Ribbon, BAND_ALPHA))?;
@@ -600,7 +600,7 @@ pub fn heatmap(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                 Diagnostic::error("Z0401", format!("`heatmap` is given `{name}` twice"))
                     .in_file(ctx.script)
                     .primary(at, "one variable, twice")
-                    .help("a variable stands once in a heat map; leave the second out"),
+                    .help("a variable stands once in a heat map. Leave the second out"),
             ));
         }
         let found = column(ctx, &frame, name, at)?;
@@ -616,7 +616,7 @@ pub fn heatmap(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                 .in_file(ctx.script)
                 .primary(at, format!("`{name}` is not numeric"))
                 .help(format!(
-                    "leave `{name}` out, or give a variable of numbers: a Float, an Int or a Bool; `{}.describe()` lists the types of the variables",
+                    "leave `{name}` out, or give a variable of numbers: a Float, an Int or a Bool. `{}.describe()` lists the types of the variables",
                     frame.shown_name()
                 )),
             ));

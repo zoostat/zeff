@@ -137,7 +137,7 @@ error[Z0802]: no residual degrees of freedom: 1 row and 1 regressor
 1 | dataset(wages).head(1).reg(wage ~ educ)
   |                        ^^^ as many regressors as rows, or more
   |
-  = help: a model needs more rows than regressors; drop terms or use more data
+  = help: a model needs more rows than regressors. Drop terms or use more data
 [exit 1]
 
 > dataset(wages).add(c = 5).reg(c ~ educ)
@@ -165,7 +165,7 @@ error[Z0801]: no row remains to fit the model: the frame has no rows
 1 | dataset(wages).where(wage > 1e9).reg(wage ~ educ)
   |                                  ^^^ nothing to estimate
   |
-  = help: a model needs rows; the frame's own steps left none
+  = help: a model needs rows. The frame's own steps left none
 [exit 1]
 
 > let w = import("data/wages_large.csv")
@@ -178,7 +178,7 @@ error[Z0801]: no row remains to fit the model: every row has NA in a model varia
 2 | w.where(is_missing(hours)).reg(wage ~ hours)
   |                            ^^^ nothing to estimate
   |
-  = help: `describe` shows each variable's missing count; `where(!is_missing(x))` or `recode` fills the gaps
+  = help: `describe` shows each variable's missing count. `where(!is_missing(x))` or `recode` fills the gaps
 [exit 1]
 
 > dataset(wages).reg(log(wage) ~ exper + exper^2 + exper^3 + exper^4 + exper^5)
@@ -485,7 +485,7 @@ R² 0.000, adjusted R² 0.000
 warning[W1003]: extreme weights: the effective sample size is 7 of 18,201 rows (line 1)
   = help: a few rows carry most of the weight. Check them, or trim the weights
 warning[W1006]: 2 observations drive a coefficient: removing one moves an estimate by more than its standard error (rows 4, 6) (line 1)
-  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+  = help: check the row's values. `influence()` lists leverage, Cook's distance and studentized residuals by row
 [exit 0]
 
 > dataset(wages).reg(log(wage) ~ educ, weights: industry)
@@ -551,9 +551,9 @@ standard errors: classical
 R² 0.547, adjusted R² 0.377
 --- messages ---
 warning[W1001]: near-singular regressors: the condition number of the scaled design is 3.847e10 (line 3)
-  = help: two regressors are almost the same column; drop one, or combine them
+  = help: two regressors are almost the same column. Drop one, or combine them
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 12) (line 3)
-  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+  = help: check the row's values. `influence()` lists leverage, Cook's distance and studentized residuals by row
 [exit 0]
 
 > import("data/all_na.csv", types: {x: Float, y: Float}).reg(y ~ x)
@@ -565,7 +565,7 @@ error[Z0801]: no row remains to fit the model: every row has NA in a model varia
 1 | import("data/all_na.csv", types: {x: Float, y: Float}).reg(y ~ x)
   |                                                        ^^^ nothing to estimate
   |
-  = help: `describe` shows each variable's missing count; `where(!is_missing(x))` or `recode` fills the gaps
+  = help: `describe` shows each variable's missing count. `where(!is_missing(x))` or `recode` fills the gaps
 [exit 1]
 
 > import("data/empty.csv", types: {x: Float, y: Float}).reg(y ~ x)
@@ -577,7 +577,7 @@ error[Z0801]: no row remains to fit the model: the frame has no rows
 1 | import("data/empty.csv", types: {x: Float, y: Float}).reg(y ~ x)
   |                                                       ^^^ nothing to estimate
   |
-  = help: a model needs rows; the frame's own steps left none
+  = help: a model needs rows. The frame's own steps left none
 [exit 1]
 
 > import("data/one_row.csv").reg(y ~ x)
@@ -589,7 +589,7 @@ error[Z0802]: no residual degrees of freedom: 1 row and 1 regressor
 1 | import("data/one_row.csv").reg(y ~ x)
   |                            ^^^ as many regressors as rows, or more
   |
-  = help: a model needs more rows than regressors; drop terms or use more data
+  = help: a model needs more rows than regressors. Drop terms or use more data
 [exit 1]
 
 > let b = import("data/bools.csv")
@@ -633,7 +633,7 @@ note: data/unicode_labels.csv read as CSV: 4 rows × 3 variables, types guessed.
 warning[W0601]: city holds values that differ only in their Unicode normalisation form, such as "café" and "café" (line 1)
   = help: Zeff treats them as different values. Normalise the text in the file so that `==` and grouping treat them as one
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 4) (line 1)
-  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+  = help: check the row's values. `influence()` lists leverage, Cook's distance and studentized residuals by row
 [exit 0]
 
 > let a = import("data/awkward_names.csv")

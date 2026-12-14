@@ -36,7 +36,7 @@ error[Z0304]: `influence_plot` on a fit with several fixed effects is not availa
 1 | dataset(wages).reg(log(wage) ~ educ, fe: industry + year).influence_plot()
   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ a fit with several effects in `fe:`
   |
-  = help: with one effect in `fe:` the plot is drawn; under several effects the leverage, Cook's distance and studentized residuals arrive with release 1.1
+  = help: with one effect in `fe:` the plot is drawn. Under several effects the leverage, Cook's distance and studentized residuals arrive with release 1.1
 
 > frame(x = [1.0, 2.0, 4.0], y = [1.0, 3.0, 4.0]).reg(y ~ x).influence_plot()
 error[Z0401]: no row of this fit has a studentized residual: the fit leaves no residual degrees of freedom to estimate the error without a row

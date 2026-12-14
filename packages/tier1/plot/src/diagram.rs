@@ -665,6 +665,6 @@ pub fn marks_refused(
         )
         .in_file(ctx.script)
         .primary(ctx.callee_span, "the plot draws a causal graph")
-        .help("a diagram has no marks, scales, axes or panels; it takes `labels`, `theme` and `export`, and its nodes are placed by the options of the `plot` that made it: `layout:`, `at:`, `direction:`, `same_rank:` and `spacing:`"),
+        .help("a diagram has no marks, scales, axes or panels. It takes `labels`, `theme` and `export`, and its nodes are placed by the options of the `plot` that made it: `layout:`, `at:`, `direction:`, `same_rank:` and `spacing:`"),
     ))
 }

@@ -189,7 +189,7 @@ pub fn exclusion_check(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, F
                 .in_file(ctx.script)
                 .primary(ctx.span_of(G), "the graph has no such node")
                 .help(format!(
-                    "{the_nodes}; write `{name}` into the graph with its arrows"
+                    "{the_nodes}. Write `{name}` into the graph with its arrows"
                 )),
             ));
         };
@@ -233,7 +233,7 @@ pub fn exclusion_check(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, F
         d = match did_you_mean(instrument, nodes.iter().copied()) {
             Some(near) => d.help(format!("did you mean `{near}`?")),
             None => d.help(format!(
-                "{the_nodes}; write the instrument into the graph with its arrows"
+                "{the_nodes}. Write the instrument into the graph with its arrows"
             )),
         };
         return Err(fail(d));
@@ -271,7 +271,7 @@ pub fn exclusion_check(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, F
                 .in_file(ctx.script)
                 .primary(ctx.span_of(slot), "declared `selected` in the graph")
                 .help(format!(
-                    "the data hold `{name}` fixed, so they show no relation of it to anything; if `{name}` varies in the data, take it out of the `selected` line"
+                    "the data hold `{name}` fixed, so they show no relation of it to anything. If `{name}` varies in the data, take it out of the `selected` line"
                 )),
             ));
         }
@@ -338,7 +338,7 @@ pub fn exclusion_check(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, F
         });
         let help = match opener {
             Some(by) if graph.is_selected(by) => format!(
-                "the selection of the data on {} opens the path; a regressor that stands on it, and is no common effect, would close it",
+                "the selection of the data on {} opens the path. A regressor that stands on it, and is no common effect, would close it",
                 name(by)
             ),
             Some(by) => format!(
@@ -356,13 +356,13 @@ pub fn exclusion_check(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, F
             Diagnostic::warning(
                 "W0512",
                 format!(
-                    "{zn} is no valid instrument with {} held fixed: {} is a descendant of {the_exposure}",
+                    "{zn} is no valid instrument with {} kept fixed: {} is a descendant of {the_exposure}",
                     name(v),
                     name(v)
                 ),
             )
             .help(format!(
-                "what the exposure brings about carries whatever confounds the exposure with {yn}, and cannot be held fixed as if it were given: drop {} from the model",
+                "what the exposure brings about carries whatever confounds the exposure with {yn}, and cannot be kept fixed as if it were given: drop {} from the model",
                 name(v)
             )),
         );
@@ -469,14 +469,14 @@ pub fn exclusion_check(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, F
         .filter_map(|name| graph.node(name))
         .any(|v| graph.is_selected(v));
     after.push(if held.is_empty() && unknown.is_empty() && by_selection {
-        "no regressor is held fixed beyond the selection of the data".to_string()
+        "no regressor is kept fixed beyond the selection of the data".to_string()
     } else if held.is_empty() && unknown.is_empty() {
-        "no regressor is held fixed: the fit has none but the instrumented".to_string()
+        "no regressor is kept fixed: the fit has none but the instrumented".to_string()
     } else if held.is_empty() {
         // The fit has regressors beside the instrumented, and the graph has none of them.
-        "no regressor is held fixed: the graph has none of the fit's".to_string()
+        "no regressor is kept fixed: the graph has none of the fit's".to_string()
     } else {
-        format!("held fixed, as the fit holds them: {}", listed(&held))
+        format!("kept fixed, as the fit keeps them: {}", listed(&held))
     });
     if !unknown.is_empty() {
         after.push(format!(
@@ -488,7 +488,7 @@ pub fn exclusion_check(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, F
     if !chosen.is_empty() {
         let names: Vec<&str> = chosen.iter().map(|&v| name(v)).collect();
         after.push(format!(
-            "held fixed by the selection of the data: {}",
+            "kept fixed by the selection of the data: {}",
             listed(&names)
         ));
     }

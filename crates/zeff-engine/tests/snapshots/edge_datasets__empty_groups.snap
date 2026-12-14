@@ -527,7 +527,7 @@ R² 0.313, adjusted R² 0.176
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: `place=d` has no observations among the rows used and was dropped (line 3)
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 6) (line 3)
-  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+  = help: check the row's values. `influence()` lists leverage, Cook's distance and studentized residuals by row
 
 ==== reg · two levels with no row among the regressors
 k.reg(y ~ x + place)
@@ -591,7 +591,7 @@ error[Z0801]: no row remains to fit the model: every row has NA in a model varia
 3 | g.where(site == "d").reg(y ~ x)
   |                      ^^^ nothing to estimate
   |
-  = help: `describe` shows each variable's missing count; `where(!is_missing(x))` or `recode` fills the gaps
+  = help: `describe` shows each variable's missing count. `where(!is_missing(x))` or `recode` fills the gaps
 
 ==== reg · a frame with no row
 g.where(id > 99).reg(y ~ x)
@@ -605,7 +605,7 @@ error[Z0801]: no row remains to fit the model: the frame has no rows
 3 | g.where(id > 99).reg(y ~ x)
   |                  ^^^ nothing to estimate
   |
-  = help: a model needs rows; the frame's own steps left none
+  = help: a model needs rows. The frame's own steps left none
 
 ==== glm · every level with rows
 g.glm(passed ~ x + place, family: binomial)
@@ -683,7 +683,7 @@ Cragg–Donald F 0.00
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: `place=c`, `place=d` have no observations among the rows used and were dropped (line 3)
 warning[W1007]: weak instruments: the Cragg–Donald F is 0.00, under 10 (line 3)
-  = help: with weak instruments the estimate leans towards the least-squares one and its confidence interval is too narrow; `ar_test()` gives a test and a confidence set that hold however weak the instruments are
+  = help: with weak instruments the estimate leans towards the least-squares one and its confidence interval is too narrow. `ar_test()` gives a test and a confidence set that hold however weak the instruments are
 
 ==== boxplot of a frame · a group with no value
 g.boxplot(y, group: place)

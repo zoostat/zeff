@@ -402,7 +402,7 @@ pub(crate) fn computed(
         diagnostic
             .primary(span, "not a value for each row")
             .help(format!(
-                "a scale places a number, and on an axis text or a date; `{}.describe()` lists the types of the variables",
+                "a scale places a number, and on an axis text or a date. `{}.describe()` lists the types of the variables",
                 frame.shown_name()
             ))
     }))

@@ -268,7 +268,7 @@ pub(crate) fn named(
                 .in_file(ctx.script)
                 .primary(ctx.span_of(G), "the graph has no such node")
                 .help(format!(
-                    "{the_nodes}; write the outcome into the graph with its arrows"
+                    "{the_nodes}. Write the outcome into the graph with its arrows"
                 )),
             ));
         }
@@ -369,7 +369,7 @@ pub fn check(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             .in_file(ctx.script)
             .primary(ctx.span_of(EXPOSURE), "not in the model")
             .help(format!(
-                "the regressors of the fit are: {}; the check is of a model that estimates the effect of the exposure",
+                "the regressors of the fit are: {}. The check is of a model that estimates the effect of the exposure",
                 regressors.join(", ")
             )),
         ));
@@ -407,7 +407,7 @@ pub fn check(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                 .in_file(ctx.script)
                 .primary(ctx.span_of(slot), "declared `selected` in the graph")
                 .help(format!(
-                    "the data hold `{name}` fixed, so they show no relation of it to anything; if `{name}` varies in the data, take it out of the `selected` line"
+                    "the data hold `{name}` fixed, so they show no relation of it to anything. If `{name}` varies in the data, take it out of the `selected` line"
                 )),
             ));
         }
@@ -467,7 +467,7 @@ pub fn check(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                 (
                     format!("{vn} lies on the path {}", arrows(&path)),
                     format!(
-                        "adjusting for a mediator removes part of the effect of {xn}; drop {vn} to estimate the total effect"
+                        "adjusting for a mediator removes part of the effect of {xn}. Drop {vn} to estimate the total effect"
                     ),
                 )
             }
@@ -481,14 +481,14 @@ pub fn check(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                         arrows(&path)
                     ),
                     format!(
-                        "adjusting for a descendant of a mediator removes part of the effect of {xn}; drop {vn} to estimate the total effect"
+                        "adjusting for a descendant of a mediator removes part of the effect of {xn}. Drop {vn} to estimate the total effect"
                     ),
                 )
             }
             Part::BelowOutcome => (
                 format!("{vn} is a descendant of the outcome {yn}"),
                 format!(
-                    "adjusting for a consequence of the outcome distorts the effect of {xn}; drop {vn}"
+                    "adjusting for a consequence of the outcome distorts the effect of {xn}. Drop {vn}"
                 ),
             ),
             _ => continue,
@@ -503,7 +503,7 @@ pub fn check(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             "adjusting for nothing is sufficient: {} is an adjustment set, and `adjustment_sets` lists every one".to_string()
         } else {
             format!(
-                "{} is a sufficient adjustment set; `adjustment_sets` lists every one",
+                "{} is a sufficient adjustment set. `adjustment_sets` lists every one",
                 braces(&graph, set)
             )
         }
@@ -579,7 +579,7 @@ pub fn check(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                                 name(*collider)
                             ),
                             Some(format!(
-                                "what is held fixed below a collider opens the path as the collider would: drop {by_name}"
+                                "what is kept fixed below a collider opens the path as the collider would: drop {by_name}"
                             )),
                         )
                     };
@@ -652,7 +652,7 @@ pub fn check(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             Part::Closes | Part::Opens(_) | Part::Both(_) | Part::Harmless
                 if effect_of_exposure =>
             {
-                "an effect of the exposure: not to be held fixed beside an instrument".to_string()
+                "an effect of the exposure: not to be kept fixed beside an instrument".to_string()
             }
             Part::Exposure => "the exposure".to_string(),
             Part::Unknown => "not in the graph".to_string(),

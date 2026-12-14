@@ -112,7 +112,7 @@ ar_test: iv, training
 F(1, 2,387) = 90.24   p < 0.001
 decision at α = 0.05: reject H0 (p < 0.001)
 95% confidence set for the coefficient of training: from 3.7492 to 5.4380
-Anderson–Rubin test on the instrument offer; valid however weak the instruments
+Anderson–Rubin test on the instrument offer, valid however weak the instruments
 
 // A weak instrument, the distance alone on the first 300 employees, at the 99% level: the set is every value.
 > staff
@@ -124,7 +124,7 @@ ar_test: productivity ~ training, training
   H1: the coefficient of training is not zero      β ≠ 0
 F(1, 298) = 2.65   p = 0.105
 decision at α = 0.01: fail to reject H0 (p = 0.105)
-99% confidence set for the coefficient of training: every value; the instruments are too weak to say anything about it
-Anderson–Rubin test on the instrument distance; valid however weak the instruments
+99% confidence set for the coefficient of training: every value. The instruments are too weak to say anything about it
+Anderson–Rubin test on the instrument distance, valid however weak the instruments
 warning[W1007]: weak instruments: the Cragg–Donald F is 0.25, under 10 (line 4)
-  = help: with weak instruments the estimate leans towards the least-squares one and its confidence interval is too narrow; `ar_test()` gives a test and a confidence set that hold however weak the instruments are
+  = help: with weak instruments the estimate leans towards the least-squares one and its confidence interval is too narrow. `ar_test()` gives a test and a confidence set that hold however weak the instruments are

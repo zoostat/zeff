@@ -63,4 +63,4 @@ error[Z0401]: `size:` of `points` is the diameter of every mark in points of 1/7
 3 | d.plot(x: dose, y: change).points(size: big)
   |                                         ^^^ not a size
   |
-  = help: write a size such as 3 or 6, or the name of a variable to size the marks by; without `size:` a point takes the size the plot gives, or is 4.5 across
+  = help: write a size such as 3 or 6, or the name of a variable to size the marks by. Without `size:` a point takes the size the plot gives, or is 4.5 across

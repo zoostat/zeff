@@ -142,7 +142,7 @@ Giving a ratio to coordinates that have no fixed shape. `ratio:` goes with `fixe
 >     .bars()
 >     .coord(flip, ratio: 2)
 error[Z0401]: `ratio:` of `coord` goes with `fixed`, but the coordinates are `flip`
-  = help: write `coord(fixed, ratio: 2)` for a panel in which a unit of `y` is as long as two units of `x`; the other coordinates take the shape of the page
+  = help: write `coord(fixed, ratio: 2)` for a panel in which a unit of `y` is as long as two units of `x`. The other coordinates take the shape of the page
 
 Write `coord(fixed, ratio: 2)`, or `coord(flip)` alone; the shape of a figure on the page is set where it is written, with `export`.
 

@@ -65,7 +65,7 @@ Writing the cutoff as a percentage:
 
 > dataset(wages).glm(union ~ educ, family: binomial).confusion(cutoff: 50)
 error[Z0401]: `cutoff:` is a probability strictly between 0 and 1, but this is 50
-  = help: a row is predicted 1 when its fitted probability is at least the cutoff; 0.5 unless given
+  = help: a row is predicted 1 when its fitted probability is at least the cutoff. 0.5 unless given
 
 The cutoff is on the scale of the fitted probabilities: one half is `0.5`.
 

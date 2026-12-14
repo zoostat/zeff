@@ -49,7 +49,7 @@ expression: record()
 
 ## lls · NoInt2
   | warning[W1006]: 2 observations drive a coefficient: removing one moves an estimate by more than its standard error (rows 2, 3) (line 2)
-  |   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+  |   = help: check the row's values. `influence()` lists leverage, Cook's distance and studentized residuals by row
   certified value                                       NIST                      Zeff   LRE
   B1 estimate                            7.27272727272727e-1      7.272727272727274e-1  15.0
   B1 standard deviation                  4.20827318078432e-2     4.2082731807843235e-2  15.0
@@ -65,9 +65,9 @@ expression: record()
 ## lls · Filip
   | note: `x^10` is collinear with the columns before it and was dropped (line 2)
   | warning[W1001]: near-singular regressors: the condition number of the scaled design is 5.402e8 (line 2)
-  |   = help: two regressors are almost the same column; drop one, or combine them
+  |   = help: two regressors are almost the same column. Drop one, or combine them
   | warning[W1006]: 2 observations drive a coefficient: removing one moves an estimate by more than its standard error (rows 40, 62) (line 2)
-  |   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+  |   = help: check the row's values. `influence()` lists leverage, Cook's distance and studentized residuals by row
   certified value                                       NIST                      Zeff   LRE
   B0 estimate                             -1.4674896142298e3     -1.7428044125776725e2   0.1
   B0 standard deviation                   2.98084530995537e2       8.756116252161821e1   0.2
@@ -102,7 +102,7 @@ expression: record()
 
 ## lls · Longley
   | warning[W1006]: 2 observations drive a coefficient: removing one moves an estimate by more than its standard error (rows 5, 10) (line 2)
-  |   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+  |   = help: check the row's values. `influence()` lists leverage, Cook's distance and studentized residuals by row
   certified value                                       NIST                      Zeff   LRE
   B0 estimate                            -3.48225863459582e6      -3.482258634596618e6  12.6
   B0 standard deviation                   8.90420383607373e5       8.904203836075126e5  12.8
@@ -129,7 +129,7 @@ expression: record()
 
 ## lls · Wampler1
   | warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 21) (line 2)
-  |   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+  |   = help: check the row's values. `influence()` lists leverage, Cook's distance and studentized residuals by row
   | note: the fit is essentially perfect, so the standard errors and t values say nothing (line 2)
   certified value                                       NIST                      Zeff   LRE
   B0 estimate                                            1e0      9.999999992236666e-1   9.1
@@ -179,7 +179,7 @@ expression: record()
 
 ## lls · Wampler3
   | warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 1) (line 2)
-  |   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+  |   = help: check the row's values. `influence()` lists leverage, Cook's distance and studentized residuals by row
   certified value                                       NIST                      Zeff   LRE
   B0 estimate                                            1e0      9.999999998333603e-1   9.8
   B0 standard deviation                    2.1523262467817e3       2.152326246781769e3  13.5
@@ -204,7 +204,7 @@ expression: record()
 
 ## lls · Wampler4
   | warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 1) (line 2)
-  |   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+  |   = help: check the row's values. `influence()` lists leverage, Cook's distance and studentized residuals by row
   certified value                                       NIST                      Zeff   LRE
   B0 estimate                                            1e0      9.999999913992635e-1   8.1
   B0 standard deviation                    2.1523262467817e5      2.1523262467817514e5  13.6
@@ -229,7 +229,7 @@ expression: record()
 
 ## lls · Wampler5
   | warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 1) (line 2)
-  |   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+  |   = help: check the row's values. `influence()` lists leverage, Cook's distance and studentized residuals by row
   certified value                                       NIST                      Zeff   LRE
   B0 estimate                                            1e0      9.999992089589612e-1   6.1
   B0 standard deviation                    2.1523262467817e7       2.152326246781751e7  13.6

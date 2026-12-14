@@ -75,7 +75,7 @@ error[Z0410]: `weight_type: analytic` and `family: binomial` exclude each other:
 1 | dataset(wages).glm(union ~ educ + exper, family: binomial, weights: hours, weight_type: analytic)
   |                                                                                         ^^^^^^^^ precision weights on a binary outcome
   |
-  = help: `weight_type: frequency` for a row that stands for several identical observations; `weight_type: sampling`, the default, for survey weights
+  = help: `weight_type: frequency` for a row that stands for several identical observations. `weight_type: sampling`, the default, for survey weights
 
 ====
 dataset(wages).add(part = hours / 7).glm(union ~ educ + exper, family: binomial, weights: part, weight_type: frequency)
@@ -119,7 +119,7 @@ error[Z0304]: `fe:` on `glm` is not available in this release
 1 | dataset(wages).glm(union ~ educ + exper, family: binomial, fe: industry)
   |                                                                ^^^^^^^^ arrives with release 1.7
   |
-  = help: a category among the regressors estimates one coefficient for each of its levels: `y ~ x + industry`; `reg` absorbs fixed effects in a linear model
+  = help: a category among the regressors estimates one coefficient for each of its levels: `y ~ x + industry`. `reg` absorbs fixed effects in a linear model
 
 ====
 dataset(wages).add(some = female).glm(union ~ educ + exper, family: binomial, weights: some, weight_type: frequency)

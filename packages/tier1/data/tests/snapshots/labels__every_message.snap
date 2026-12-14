@@ -114,7 +114,7 @@ note: `industry` recoded: 7 rows changed, 12 levels (line 2)
 > let w = dataset(wages).head(12)
 w.recode(industry, ["Farming" => "Shop", "Fishing" => "Shop"]).n_rows()
 12
-warning[W0206]: `recode`: 2 keys are none of the levels of `industry`: "Farming", "Fishing" (line 2)
+warning[W0206]: 2 keys of `recode` are none of the levels of `industry`: "Farming", "Fishing" (line 2)
   = help: `levels(industry)` lists the levels. The other keys were applied
 note: `industry` recoded: no row changed, 12 levels (line 2)
 [exit 0]
@@ -130,7 +130,7 @@ note: `educ` recoded: no row changed (line 2)
 > let w = dataset(wages).head(12)
 w.recode(educ, [99 => 1, NA => 1]).n_rows()
 12
-warning[W0206]: `recode`: 2 keys are none of the values of `educ`: 99, NA (line 2)
+warning[W0206]: 2 keys of `recode` are none of the values of `educ`: 99, NA (line 2)
   = help: check the spelling or the type of the key. The other keys were applied
 note: `educ` recoded: no row changed (line 2)
 [exit 0]

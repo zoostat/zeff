@@ -165,7 +165,7 @@ pub fn stop_words(
                 ),
                 "a regressor with no information left",
                 format!(
-                    "`{name}` is all but a combination of the regressors before it, or the rows that tell it apart have fitted probabilities at 0 or 1; drop it, or combine it with them"
+                    "`{name}` is all but a combination of the regressors before it, or the rows that tell it apart have fitted probabilities at 0 or 1. Drop it, or combine it with them"
                 ),
             )
         }
@@ -203,7 +203,7 @@ pub fn glm_with(ctx: &mut CallContext<'_>, args: Args, control: &Control) -> Res
                 Diagnostic::error("Z0406", "`glm` needs `family:`")
                     .in_file(ctx.script)
                     .primary(ctx.callee_span, "`family:` is missing")
-                    .help("a binary outcome is `family: binomial`; a linear model is `reg`"),
+                    .help("a binary outcome is `family: binomial`. A linear model is `reg`"),
             ));
         }
     };
@@ -219,7 +219,7 @@ pub fn glm_with(ctx: &mut CallContext<'_>, args: Args, control: &Control) -> Res
             Diagnostic::error("Z0304", "`fe:` on `glm` is not available in this release")
                 .in_file(ctx.script)
                 .primary(ctx.span_of(FE), "arrives with release 1.7")
-                .help("a category among the regressors estimates one coefficient for each of its levels: `y ~ x + industry`; `reg` absorbs fixed effects in a linear model"),
+                .help("a category among the regressors estimates one coefficient for each of its levels: `y ~ x + industry`. `reg` absorbs fixed effects in a linear model"),
         ));
     }
     let Choices {
@@ -240,7 +240,7 @@ pub fn glm_with(ctx: &mut CallContext<'_>, args: Args, control: &Control) -> Res
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(WEIGHT_TYPE), "precision weights on a binary outcome")
-            .help("`weight_type: frequency` for a row that stands for several identical observations; `weight_type: sampling`, the default, for survey weights"),
+            .help("`weight_type: frequency` for a row that stands for several identical observations. `weight_type: sampling`, the default, for survey weights"),
         ));
     }
 
@@ -307,7 +307,7 @@ pub fn glm_with(ctx: &mut CallContext<'_>, args: Args, control: &Control) -> Res
             .in_file(ctx.script)
             .primary(ctx.span_of(1), "not a binary outcome")
             .help(format!(
-                "a yes-or-no outcome is coded 0 and 1 or as a Bool: `add({outcome}_yes = {outcome} == ...)`; a numeric outcome is a linear model, `reg`"
+                "a yes-or-no outcome is coded 0 and 1 or as a Bool: `add({outcome}_yes = {outcome} == ...)`. A numeric outcome is a linear model, `reg`"
             )),
         ));
     }
@@ -351,7 +351,7 @@ pub fn glm_with(ctx: &mut CallContext<'_>, args: Args, control: &Control) -> Res
             )
             .in_file(ctx.script)
             .primary(ctx.callee_span, "as many regressors as rows, or more")
-            .help("a model needs more rows than regressors; drop terms or use more data"),
+            .help("a model needs more rows than regressors. Drop terms or use more data"),
         ));
     }
     // An outcome with one value in every row used has its probability estimated at 0 or 1
@@ -368,7 +368,7 @@ pub fn glm_with(ctx: &mut CallContext<'_>, args: Args, control: &Control) -> Res
             .in_file(ctx.script)
             .primary(ctx.callee_span, "an outcome that does not vary")
             .help(format!(
-                "the probability of a 1 would be {probability} whatever the regressors; check how `{outcome}` was coded and which rows were dropped for NA"
+                "the probability of a 1 would be {probability} whatever the regressors. Check how `{outcome}` was coded and which rows were dropped for NA"
             )),
         ));
     }
@@ -430,7 +430,7 @@ pub fn glm_with(ctx: &mut CallContext<'_>, args: Args, control: &Control) -> Res
                 .in_file(ctx.script)
                 .primary(
                     ctx.callee_span,
-                    "estimates diverge; maximum likelihood does not exist",
+                    "estimates diverge. Maximum likelihood does not exist",
                 )
                 .help(help),
         ));
@@ -543,7 +543,7 @@ pub fn glm_with(ctx: &mut CallContext<'_>, args: Args, control: &Control) -> Res
             Diagnostic::error(
                 "Z0803",
                 format!(
-                    "glm: the fit did not converge in {} iterations; the log-likelihood still changed by {} at the last",
+                    "glm: the fit did not converge in {} iterations. The log-likelihood still changed by {} at the last",
                     solution.iterations,
                     change_text(change)
                 ),
@@ -551,7 +551,7 @@ pub fn glm_with(ctx: &mut CallContext<'_>, args: Args, control: &Control) -> Res
             .in_file(ctx.script)
             .primary(ctx.callee_span, "no maximum found")
             .help(format!(
-                "a regressor may nearly separate the outcomes; look at `{outcome}` against each regressor, or drop or combine terms"
+                "a regressor may nearly separate the outcomes. Look at `{outcome}` against each regressor, or drop or combine terms"
             )),
         ));
     }
@@ -612,7 +612,7 @@ pub fn glm_with(ctx: &mut CallContext<'_>, args: Args, control: &Control) -> Res
         );
         warnings.push(format!("warning[W1001]: {text}"));
         ctx.message(Diagnostic::warning("W1001", text).help(
-            "two regressors are almost the same column, so their estimates are poorly determined; drop one, or combine them",
+            "two regressors are almost the same column, so their estimates are poorly determined. Drop one, or combine them",
         ));
     }
     cluster_and_weight_warnings(ctx, &mut notes, &mut warnings, clusters.as_ref(), &design);
@@ -633,7 +633,7 @@ pub fn glm_with(ctx: &mut CallContext<'_>, args: Args, control: &Control) -> Res
         };
         warnings.push(format!("warning[W1008]: {text}"));
         ctx.message(Diagnostic::warning("W1008", text).help(format!(
-            "in {rows} the regressors all but decide `{outcome}`; the estimates exist, but look at the largest and smallest values of each regressor"
+            "in {rows} the regressors all but decide `{outcome}`. The estimates exist, but look at the largest and smallest values of each regressor"
         )));
     }
     let formula_text = formula.to_string();

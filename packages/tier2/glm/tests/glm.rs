@@ -340,14 +340,14 @@ fn a_fit_that_has_not_converged_is_refused() {
         let message = fit_with(&wages, "union ~ educ + exper + female", link, &control)
             .expect_err("two iterations do not converge");
         assert!(
-            message.contains("error[Z0803]: glm: the fit did not converge in 2 iterations; the log-likelihood still changed by"),
+            message.contains("error[Z0803]: glm: the fit did not converge in 2 iterations. The log-likelihood still changed by"),
             "{message}"
         );
         glm_on("edge cases").edge(
             &format!(
                 "union ~ educ + exper + female on wages, link: {link}, the iterations capped at two"
             ),
-            "refused, Z0803: the fit did not converge in 2 iterations; the change of the log-likelihood is given",
+            "refused, Z0803: the fit did not converge in 2 iterations, and the change of the log-likelihood is given",
         );
         if link == "logit" {
             insta::assert_snapshot!("glm_not_converged", message);
@@ -1963,7 +1963,7 @@ fn the_change_said_of_a_fit_that_has_not_converged_is_the_last() {
         let message = fit_with(&wages, "union ~ educ + exper + female", "logit", &control)
             .expect_err("too few iterations to converge");
         let found = message
-            .split("the log-likelihood still changed by ")
+            .split("The log-likelihood still changed by ")
             .nth(1)
             .unwrap_or_else(|| panic!("{message}"));
         found

@@ -484,8 +484,8 @@ pub fn dropped_notes(
         ctx,
         notes,
         names(absorbed_columns),
-        &format!("is absorbed by fe: {effects_text} and was dropped"),
-        &format!("are absorbed by fe: {effects_text} and were dropped"),
+        &format!("is absorbed by `fe: {effects_text}` and was dropped"),
+        &format!("are absorbed by `fe: {effects_text}` and were dropped"),
     );
     let (levels, zeros): (Vec<usize>, Vec<usize>) = fitted
         .zero

@@ -20,7 +20,7 @@ plot: studentized against leverage
       4   points   the frame           4   size by cooks_distance, alpha 0.5
       5   text     its own frame       3   label row, size 8, nudge 0, 10
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 2) (line 2)
-  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+  = help: check the row's values. `influence()` lists leverage, Cook's distance and studentized residuals by row
 note: the fit is essentially perfect, so the standard errors and t values say nothing (line 2)
 note: 3 rows with cooks_distance of 0 are drawn with no size (line 2)
 [exit 0]
@@ -34,7 +34,7 @@ error[Z0401]: no row of this fit has a studentized residual: its residuals are a
 2 | d.reg(y ~ x).influence_plot()
   | ^^^^^^^^^^^^ a fit with nothing to weigh
   |
-  = help: a fit that passes through every row has no row that moves it; `fit.influence()` gives the leverages
+  = help: a fit that passes through every row has no row that moves it. `fit.influence()` gives the leverages
 [exit 1]
 
 > import("data/extreme_regressor.csv").glm(y ~ x + z, family: binomial).influence_plot()
@@ -55,7 +55,7 @@ plot: studentized against leverage
       5   text     its own frame       4   label row, size 8, nudge 0, 10
 note: data/extreme_regressor.csv read as CSV: 243 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 warning[W1008]: 3 fitted probabilities are numerically 0 or 1 (line 1)
-  = help: in these rows the regressors all but decide `y`; the estimates exist, but look at the largest and smallest values of each regressor
+  = help: in these rows the regressors all but decide `y`. The estimates exist, but look at the largest and smallest values of each regressor
 [exit 0]
 
 > import("data/magnitudes.csv").reg(offset ~ wide).influence_plot()
@@ -126,5 +126,5 @@ error[Z0802]: no residual degrees of freedom: 2 rows and 2 regressors
 1 | frame(x = [1.0, 2.0], y = [1.0, 3.0]).reg(y ~ x).influence_plot()
   |                                       ^^^ as many regressors as rows, or more
   |
-  = help: a model needs more rows than regressors; drop terms or use more data
+  = help: a model needs more rows than regressors. Drop terms or use more data
 [exit 1]

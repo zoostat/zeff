@@ -134,7 +134,7 @@ error[Z0401]: `cutoff:` is a probability strictly between 0 and 1, but this is 5
 2 | wages.glm(union ~ educ, family: binomial).confusion(cutoff: 50)
   |                                                             ^^ outside (0, 1)
   |
-  = help: a row is predicted 1 when its fitted probability is at least the cutoff; 0.5 unless given
+  = help: a row is predicted 1 when its fitted probability is at least the cutoff. 0.5 unless given
 [exit 1]
 
 === let wages = dataset(wages)
@@ -146,7 +146,7 @@ error[Z0401]: `cutoff:` is a probability strictly between 0 and 1, but this is 0
 2 | wages.glm(union ~ educ, family: binomial).confusion(cutoff: 0)
   |                                                             ^ outside (0, 1)
   |
-  = help: a row is predicted 1 when its fitted probability is at least the cutoff; 0.5 unless given
+  = help: a row is predicted 1 when its fitted probability is at least the cutoff. 0.5 unless given
 [exit 1]
 
 === let wages = dataset(wages)

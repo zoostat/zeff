@@ -5386,7 +5386,7 @@ impl Scene {
         };
         reserved.map(|(name, meaning)| {
             format!(
-                "this scene holds `{name}`, {meaning}, which this version of Zeff does not draw; it was made by a later version, which can draw it"
+                "this scene holds `{name}`, {meaning}, which this version of Zeff does not draw. It was made by a later version, which can draw it"
             )
         })
     }
@@ -6137,9 +6137,9 @@ pub fn summary(plot: &Plot, scene: &Scene) -> Table {
                 scene.panels.iter().any(|p| p.own_y.is_some()),
             ) {
                 (true, true) =>
-                    "; each column with its own `x` axis and each row with its own `y` axis",
-                (true, false) => "; each column with its own `x` axis",
-                (false, true) => "; each row with its own `y` axis",
+                    ", each column with its own `x` axis and each row with its own `y` axis",
+                (true, false) => ", each column with its own `x` axis",
+                (false, true) => ", each row with its own `y` axis",
                 (false, false) => "",
             }
         ));
@@ -6162,9 +6162,9 @@ pub fn summary(plot: &Plot, scene: &Scene) -> Table {
                 scene.panels.iter().any(|p| p.own_x.is_some()),
                 scene.panels.iter().any(|p| p.own_y.is_some()),
             ) {
-                (true, true) => "; each with its own `x` and `y` axes",
-                (true, false) => "; each with its own `x` axis",
-                (false, true) => "; each with its own `y` axis",
+                (true, true) => ", each with its own `x` and `y` axes",
+                (true, false) => ", each with its own `x` axis",
+                (false, true) => ", each with its own `y` axis",
                 (false, false) => "",
             }
         ));

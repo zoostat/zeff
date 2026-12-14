@@ -36,7 +36,7 @@ error[Z0401]: `heatmap` is given `a` twice
 2 | d.heatmap([a, b, a])
   |           ^^^^^^^^^ one variable, twice
   |
-  = help: a variable stands once in a heat map; leave the second out
+  = help: a variable stands once in a heat map. Leave the second out
 
 == a_variable_of_text
 error[Z0401]: `heatmap` shows correlations, which are of numbers, but `name` is a Str
@@ -45,7 +45,7 @@ error[Z0401]: `heatmap` shows correlations, which are of numbers, but `name` is 
 2 | d.heatmap([a, name])
   |           ^^^^^^^^^ `name` is not numeric
   |
-  = help: leave `name` out, or give a variable of numbers: a Float, an Int or a Bool; `d.describe()` lists the types of the variables
+  = help: leave `name` out, or give a variable of numbers: a Float, an Int or a Bool. `d.describe()` lists the types of the variables
 
 == a_variable_not_there
 error[Z0101]: no variable `bb` in `d`

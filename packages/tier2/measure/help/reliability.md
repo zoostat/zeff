@@ -75,7 +75,7 @@ fourth statement is "I often think of leaving":
 > let e = dataset(engagement).reliability([eng1..eng6])
 note: 214 rows with NA in eng1, eng2, eng3, eng4, eng5 or eng6 dropped (line 14)
 warning[W0213]: `eng4` runs against the rest of the scale: its correlation with the sum of the other items is negative (line 14)
-  = help: an item worded the other way round is named in `reverse:`, as `reverse: [eng4]`; the items are left as they are here
+  = help: an item worded the other way round is named in `reverse:`, as `reverse: [eng4]`. The items are left as they are here
 
 Alpha comes out as 0.508 where it should be 0.851. Name the item in `reverse:`.
 

@@ -103,23 +103,23 @@ data::mad (Frame)
   Hampel, F. R. (1974), The influence curve and its role in robust estimation, Journal of the American Statistical Association 69(346), 383–393.
   R Core Team (2026), R: A Language and Environment for Statistical Computing, the `mad` function of the stats package.
 data::max (Frame)
-  The weighted formulas: frequency weights replicate rows; analytic and sampling weights give the mean Σwx / Σw and a variance with the weights scaled to sum to n and divisor n − 1, as Stata's `summarize [aweight]` (the owner's decision of 19 October 2026, docs/decisions.md).
+  The weighted formulas: frequency weights replicate rows. Analytic and sampling weights give the mean Σwx / Σw and a variance with the weights scaled to sum to n and divisor n − 1, as Stata's `summarize [aweight]` (the owner's decision of 19 October 2026, docs/decisions.md).
   Hyndman, R. J. and Fan, Y. (1996), Sample quantiles in statistical packages, The American Statistician 50(4), 361–365.
 data::mean (Frame)
   Neumaier (1974), Rundungsfehleranalyse einiger Verfahren zur Summation endlicher Summen, ZAMM 54, 39–51.
   Higham (2002), Accuracy and Stability of Numerical Algorithms, second edition, chapter 4.
 data::median (Frame)
-  The weighted formulas: frequency weights replicate rows; analytic and sampling weights give the mean Σwx / Σw and a variance with the weights scaled to sum to n and divisor n − 1, as Stata's `summarize [aweight]` (the owner's decision of 19 October 2026, docs/decisions.md).
+  The weighted formulas: frequency weights replicate rows. Analytic and sampling weights give the mean Σwx / Σw and a variance with the weights scaled to sum to n and divisor n − 1, as Stata's `summarize [aweight]` (the owner's decision of 19 October 2026, docs/decisions.md).
   Hyndman, R. J. and Fan, Y. (1996), Sample quantiles in statistical packages, The American Statistician 50(4), 361–365.
 data::min (Frame)
-  The weighted formulas: frequency weights replicate rows; analytic and sampling weights give the mean Σwx / Σw and a variance with the weights scaled to sum to n and divisor n − 1, as Stata's `summarize [aweight]` (the owner's decision of 19 October 2026, docs/decisions.md).
+  The weighted formulas: frequency weights replicate rows. Analytic and sampling weights give the mean Σwx / Σw and a variance with the weights scaled to sum to n and divisor n − 1, as Stata's `summarize [aweight]` (the owner's decision of 19 October 2026, docs/decisions.md).
   Hyndman, R. J. and Fan, Y. (1996), Sample quantiles in statistical packages, The American Statistician 50(4), 361–365.
 data::n ()
   Language Reference, section 6 ("Statistics as methods and reducers").
 data::n_distinct ()
   Language Reference, section 3.7 ("Identity").
 data::quantile (Frame)
-  The weighted formulas: frequency weights replicate rows; analytic and sampling weights give the mean Σwx / Σw and a variance with the weights scaled to sum to n and divisor n − 1, as Stata's `summarize [aweight]` (the owner's decision of 19 October 2026, docs/decisions.md).
+  The weighted formulas: frequency weights replicate rows. Analytic and sampling weights give the mean Σwx / Σw and a variance with the weights scaled to sum to n and divisor n − 1, as Stata's `summarize [aweight]` (the owner's decision of 19 October 2026, docs/decisions.md).
   Hyndman, R. J. and Fan, Y. (1996), Sample quantiles in statistical packages, The American Statistician 50(4), 361–365.
 data::rank ()
   R Core Team (2026), R: A Language and Environment for Statistical Computing, `rank`.
@@ -142,14 +142,14 @@ data::standardize ()
   Stata, `egen` with the `std()` function.
 data::sum (Frame)
   Neumaier (1974), Rundungsfehleranalyse einiger Verfahren zur Summation endlicher Summen, ZAMM 54, 39–51.
-  The weighted formulas: frequency weights replicate rows; analytic and sampling weights give the mean Σwx / Σw and a variance with the weights scaled to sum to n and divisor n − 1, as Stata's `summarize [aweight]` (the owner's decision of 19 October 2026, docs/decisions.md).
+  The weighted formulas: frequency weights replicate rows. Analytic and sampling weights give the mean Σwx / Σw and a variance with the weights scaled to sum to n and divisor n − 1, as Stata's `summarize [aweight]` (the owner's decision of 19 October 2026, docs/decisions.md).
   Hyndman, R. J. and Fan, Y. (1996), Sample quantiles in statistical packages, The American Statistician 50(4), 361–365.
 data::summary (Frame)
   Chan, Golub and LeVeque (1983), Algorithms for computing the sample variance: analysis and recommendations, The American Statistician 37, 242–247.
 data::tabulate (Frame)
   Agresti, A. (2013), Categorical Data Analysis, 3rd edition, Wiley, chapter 2 (two-way contingency tables and their marginal and conditional distributions).
 data::variance (Frame)
-  The weighted formulas: frequency weights replicate rows; analytic and sampling weights give the mean Σwx / Σw and a variance with the weights scaled to sum to n and divisor n − 1, as Stata's `summarize [aweight]` (the owner's decision of 19 October 2026, docs/decisions.md).
+  The weighted formulas: frequency weights replicate rows. Analytic and sampling weights give the mean Σwx / Σw and a variance with the weights scaled to sum to n and divisor n − 1, as Stata's `summarize [aweight]` (the owner's decision of 19 October 2026, docs/decisions.md).
   Hyndman, R. J. and Fan, Y. (1996), Sample quantiles in statistical packages, The American Statistician 50(4), 361–365.
 data::winsorize ()
   Hyndman, R. J. and Fan, Y. (1996), Sample quantiles in statistical packages, The American Statistician 50(4), 361–365.

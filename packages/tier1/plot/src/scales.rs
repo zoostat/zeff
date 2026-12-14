@@ -176,7 +176,7 @@ fn axis(
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(slot), "dates on an axis of numbers")
-            .help(format!("an axis of dates is one a Date or a DateTime variable is mapped to; `{function}(date, ...)` says the kind outright")),
+            .help(format!("an axis of dates is one a Date or a DateTime variable is mapped to. `{function}(date, ...)` says the kind outright")),
         )
     };
     let holds = |v: f64| match kind {
@@ -199,7 +199,7 @@ fn axis(
                     Diagnostic::error("Z0401", why)
                         .in_file(ctx.script)
                         .primary(ctx.span_of(LIMITS), "not two limits")
-                        .help(format!("write the lower limit and the upper, as in `{sample_limits}`; {na_help}")),
+                        .help(format!("write the lower limit and the upper, as in `{sample_limits}`. {na_help}")),
                 )
             };
             if !dated && holds_dates(items) {
@@ -552,7 +552,7 @@ pub fn scale(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                     Diagnostic::error("Z0401", why)
                         .in_file(ctx.script)
                         .primary(ctx.span_of(S_SIZE), "not the sizes of a scale")
-                        .help("write the diameter of the largest mark, in points, as in `scale(size: [24])`, where a size shows an amount by its area; or those of the marks of the smallest and of the largest value, as in `scale(size: [2, 12])`, where it shows a difference"),
+                        .help("write the diameter of the largest mark, in points, as in `scale(size: [24])`, where a size shows an amount by its area. Or write those of the marks of the smallest and of the largest value, as in `scale(size: [2, 12])`, where it shows a difference"),
                 )
             };
             let mut sizes: Vec<f64> = Vec::new();
@@ -663,7 +663,7 @@ pub fn scale(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             Diagnostic::error("Z0406", "`scale` needs `color`, `fill`, `size` or `shape`")
                 .in_file(ctx.script)
                 .primary(ctx.callee_span, "nothing is set")
-                .help("`scale` says what a scale shows its values as: `scale(color: [\"grey\", \"firebrick\"])`, `scale(color: viridis)`, `scale(size: [2, 12])`, `scale(shape: [\"circle_open\", \"cross\"])`; the axes are set with `scale_x` and `scale_y`"),
+                .help("`scale` says what a scale shows its values as: `scale(color: [\"grey\", \"firebrick\"])`, `scale(color: viridis)`, `scale(size: [2, 12])`, `scale(shape: [\"circle_open\", \"cross\"])`. The axes are set with `scale_x` and `scale_y`"),
         ));
     }
     if let Some(fault) = palette_fault(&next) {
@@ -764,7 +764,7 @@ pub fn labels(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             )
             .in_file(ctx.script)
             .primary(ctx.callee_span, "nothing is said")
-            .help("`labels` gives a plot its words, as in `labels(title: \"Schooling and wages\", y: \"log wage\")`; an empty text, `x: \"\"`, takes a title away"),
+            .help("`labels` gives a plot its words, as in `labels(title: \"Schooling and wages\", y: \"log wage\")`. An empty text, `x: \"\"`, takes a title away"),
         ));
     }
     describe(&mut next);
@@ -815,7 +815,7 @@ pub fn theme(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(TH_MODE), "a dark form this theme does not have")
-            .help("write `theme(screen, mode: dark)`, or leave out `mode:`; `journal`, `minimal` and `slide` are drawn on a white page"),
+            .help("write `theme(screen, mode: dark)`, or leave out `mode:`. `journal`, `minimal` and `slide` are drawn on a white page"),
         ));
     }
     let base_size = match args.get(TH_BASE) {
@@ -838,7 +838,7 @@ pub fn theme(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                     )
                     .in_file(ctx.script)
                     .primary(ctx.span_of(TH_BASE), "too small a type")
-                    .help("the labels of the axes are eight ninths of the base size, and no text of a figure is set below 8 points; a figure for a slide takes `theme(slide)`, whose base size is 18"),
+                    .help("the labels of the axes are eight ninths of the base size, and no text of a figure is set below 8 points. A figure for a slide takes `theme(slide)`, whose base size is 18"),
                 ));
             }
             Some(size)
@@ -916,7 +916,7 @@ pub fn coord(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                     )
                     .in_file(ctx.script)
                     .primary(ctx.span_of(C_RATIO), "not a ratio")
-                    .help("`coord(fixed)` gives a unit of `y` the length of a unit of `x`; `coord(fixed, ratio: 2)` makes a unit of `y` twice as long, and `ratio: 0.5` half as long"),
+                    .help("`coord(fixed)` gives a unit of `y` the length of a unit of `x`. `coord(fixed, ratio: 2)` makes a unit of `y` twice as long, and `ratio: 0.5` half as long"),
                 ));
             }
             Some(ratio)
@@ -944,7 +944,7 @@ pub fn coord(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(C_RATIO), "a ratio without `fixed`")
-            .help("write `coord(fixed, ratio: 2)` for a panel in which a unit of `y` is as long as two units of `x`; the other coordinates take the shape of the page"),
+            .help("write `coord(fixed, ratio: 2)` for a panel in which a unit of `y` is as long as two units of `x`. The other coordinates take the shape of the page"),
         ));
     }
     let mut next = (**plot).clone();
@@ -1012,7 +1012,7 @@ pub fn facet(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                 Diagnostic::error("Z0406", "`facet` needs `by`, or `rows` or `cols`")
                     .in_file(ctx.script)
                     .primary(ctx.callee_span, "no variable to part the plot by")
-                    .help("a plot is parted into panels by a variable, one panel for each of its values, as in `facet(by: industry)`; `facet(rows: union, cols: female)` is a grid, a row of panels for each value of one variable and a column for each value of another"),
+                    .help("a plot is parted into panels by a variable, one panel for each of its values, as in `facet(by: industry)`. `facet(rows: union, cols: female)` is a grid, a row of panels for each value of one variable and a column for each value of another"),
             ));
         }
         Some(_) => return Err(internal(ctx, "a `by:` of facets that names no variable")),
@@ -1027,7 +1027,7 @@ pub fn facet(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(slot), "a grid, with `by:`")
-            .help("for a grid write `facet(rows: union, cols: female)`; for a panel for each pair of values, one after another, write `facet(by: [union, female])`"),
+            .help("for a grid write `facet(rows: union, cols: female)`. For a panel for each pair of values, one after another, write `facet(by: [union, female])`"),
         ));
     }
     if let (Some(down), Some(across)) = (&rows, &cols)
@@ -1040,7 +1040,7 @@ pub fn facet(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(FA_COLS), "the variable of the rows")
-            .help(format!("a grid has one variable down the page and another across it; for one panel for each value of `{down}` write `facet(by: {down})`")),
+            .help(format!("a grid has one variable down the page and another across it. For one panel for each value of `{down}` write `facet(by: {down})`")),
         ));
     }
     // Each variable is one of the plot's frame, and is named once.
@@ -1051,7 +1051,7 @@ pub fn facet(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                 Diagnostic::error("Z0401", format!("`by:` of `facet` names `{name}` twice"))
                     .in_file(ctx.script)
                     .primary(ctx.span_of(FA_BY), "one variable, twice")
-                    .help("a plot is parted by each variable once; leave the second out"),
+                    .help("a plot is parted by each variable once. Leave the second out"),
             ));
         }
     }

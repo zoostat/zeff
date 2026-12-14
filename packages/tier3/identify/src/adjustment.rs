@@ -184,7 +184,7 @@ pub(crate) fn reason(
         return (
             format!("the graph has {y} -> {x}, a path between the two that no variable closes"),
             format!(
-                "by this graph {x} does not act on {y}; if it does, the arrow is the other way, `{x} -> {y}`"
+                "by this graph {x} does not act on {y}. If it does, the arrow is the other way, `{x} -> {y}`"
             ),
         );
     }
@@ -357,7 +357,7 @@ pub fn adjustment_sets(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, F
                 "is latent",
                 "declared `latent` in the graph",
                 format!(
-                    "a variable that is not observed has no relation in the data to adjust; if `{name}` is measured after all, take it out of the `latent` line"
+                    "a variable that is not observed has no relation in the data to adjust. If `{name}` is measured after all, take it out of the `latent` line"
                 ),
             )
         } else if graph.is_selected(at) {
@@ -365,7 +365,7 @@ pub fn adjustment_sets(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, F
                 "is one the data are selected on",
                 "declared `selected` in the graph",
                 format!(
-                    "the data hold `{name}` fixed, so they show no relation of it to anything; if `{name}` varies in the data, take it out of the `selected` line"
+                    "the data hold `{name}` fixed, so they show no relation of it to anything. If `{name}` varies in the data, take it out of the `selected` line"
                 ),
             )
         } else {

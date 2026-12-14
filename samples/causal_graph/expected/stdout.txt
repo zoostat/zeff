@@ -21,7 +21,7 @@ instruments: 4 for the effect of training on productivity
   offer
   region       site
 
-an instrument with variables under `given` is valid only with those held fixed in the model
+an instrument with variables under `given` is valid only with those kept fixed in the model
 latent, so no instrument and in no set: ability
 implied_independencies: 15 statements, 11 tested on staff
 
@@ -79,7 +79,7 @@ offer satisfies the exclusion restriction in the graph
   no regressor below training                   yes
   related to training                           yes
 
-held fixed, as the fit holds them: age and site
+kept fixed, as the fit keeps them: age and site
 reliability: Cronbach's alpha, 6 items
 N = 986 rows with every item
 alpha = 0.851   95% CI [0.836, 0.865] (Feldt)

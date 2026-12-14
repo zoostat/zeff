@@ -122,7 +122,7 @@ Leaving out the family:
 
 > dataset(wages).glm(union ~ educ)
 error[Z0406]: `glm` needs `family:`
-  = help: a binary outcome is `family: binomial`; a linear model is `reg`
+  = help: a binary outcome is `family: binomial`. A linear model is `reg`
 
 `family:` has no default, so that a binary model is never fitted by mistake as another.
 

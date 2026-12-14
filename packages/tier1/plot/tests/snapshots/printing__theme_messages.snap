@@ -9,7 +9,7 @@ error[Z0401]: `base_size:` of `theme` is the size of the titles of the axes, in 
 3 | p.theme(base_size: 8)
   |                    ^ too small a type
   |
-  = help: the labels of the axes are eight ninths of the base size, and no text of a figure is set below 8 points; a figure for a slide takes `theme(slide)`, whose base size is 18
+  = help: the labels of the axes are eight ninths of the base size, and no text of a figure is set below 8 points. A figure for a slide takes `theme(slide)`, whose base size is 18
 
 == a_base_size_of_zero
 error[Z0401]: `base_size:` of `theme` is the size of the titles of the axes, in points, and must be 9 or more, but this is 0
@@ -18,7 +18,7 @@ error[Z0401]: `base_size:` of `theme` is the size of the titles of the axes, in 
 3 | p.theme(slide, base_size: 0)
   |                           ^ too small a type
   |
-  = help: the labels of the axes are eight ninths of the base size, and no text of a figure is set below 8 points; a figure for a slide takes `theme(slide)`, whose base size is 18
+  = help: the labels of the axes are eight ninths of the base size, and no text of a figure is set below 8 points. A figure for a slide takes `theme(slide)`, whose base size is 18
 
 == a_base_size_that_is_text
 error[Z0401]: `base_size` of `theme` must be a Float, but this is a Str
@@ -61,7 +61,7 @@ error[Z0401]: `mode: dark` of `theme` is the dark form of `screen`, and `journal
 3 | p.theme(mode: dark)
   |               ^^^^ a dark form this theme does not have
   |
-  = help: write `theme(screen, mode: dark)`, or leave out `mode:`; `journal`, `minimal` and `slide` are drawn on a white page
+  = help: write `theme(screen, mode: dark)`, or leave out `mode:`. `journal`, `minimal` and `slide` are drawn on a white page
 
 == a_dark_form_of_slide
 error[Z0401]: `mode: dark` of `theme` is the dark form of `screen`, and `slide` has none
@@ -70,7 +70,7 @@ error[Z0401]: `mode: dark` of `theme` is the dark form of `screen`, and `slide` 
 3 | p.theme(slide, mode: dark)
   |                      ^^^^ a dark form this theme does not have
   |
-  = help: write `theme(screen, mode: dark)`, or leave out `mode:`; `journal`, `minimal` and `slide` are drawn on a white page
+  = help: write `theme(screen, mode: dark)`, or leave out `mode:`. `journal`, `minimal` and `slide` are drawn on a white page
 
 == a_form_that_is_none
 error[Z0402]: `auto` is not one of the allowed words
@@ -86,4 +86,4 @@ error[Z0401]: a page of 89 by 66 mm is too small for this plot: its labels, neve
 3 | export(p.theme(base_size: 60), "large.svg")
   | ^^^^^^ too small a page
   |
-  = help: a panel needs 12.7 mm each way; give a larger `size:`, as `one_column` (89 by 66 mm) or `two_column` (183 by 110 mm), or shorten the labels
+  = help: a panel needs 12.7 mm each way. Give a larger `size:`, as `one_column` (89 by 66 mm) or `two_column` (183 by 110 mm), or shorten the labels

@@ -10,3 +10,6 @@
 packages/tier2/regress/help/reg.md | raised dot | G/(G − 1) · (n − 1) | a product in the formula of Stata's adjustment
 packages/tier2/regress/help/ivreg.md | raised dot | G / (G − 1) · (N − 1) | a product in the formula of Stata's adjustment
 packages/tier2/glm/help/glm.md | raised dot | G/(G − 1) · (N − 1) | a product in the formula of Stata's adjustment
+messages | arrow | the path | a causal path is written as the graph draws it, its arrows the graph's own (W0510 to W0512)
+messages | arrow | back-door path | a causal path is written as the graph draws it, its arrows the graph's own (W0511)
+messages | long sentence | rows with NA in | a count for each variable with NA, which a frame of many variables makes long (W0201)

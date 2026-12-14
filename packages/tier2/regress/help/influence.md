@@ -46,7 +46,7 @@ Asking for the measures of a fit with several fixed effects. Its leverage in the
 
 > dataset(wages).reg(log(wage) ~ educ, fe: industry + year).influence()
 error[Z0304]: `influence` on a fit with several fixed effects is not available in this release
-  = help: with one effect in `fe:` the leverage, Cook's distance and studentized residuals are available; under several effects they arrive with release 1.1; `residuals()` and `fitted()` are available now
+  = help: with one effect in `fe:` the leverage, Cook's distance and studentized residuals are available. Under several effects they arrive with release 1.1. `residuals()` and `fitted()` are available now
 
 With one effect in `fe:` the measures are given.
 

@@ -218,7 +218,7 @@ pub fn recode(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                 )
                 .in_file(ctx.script)
                 .primary(ctx.span_of(1), "an opaque variable")
-                .help("an opaque column is carried, not computed on (section 4.3 of the Language Reference)"),
+                .help("an opaque column is kept, not computed on (section 4.3 of the Language Reference)"),
             ));
         }
     };
@@ -235,7 +235,7 @@ pub fn recode(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             )
         } else {
             format!(
-                "`recode`: {} keys are none of the {what}s of `{name}`: {}",
+                "{} keys of `recode` are none of the {what}s of `{name}`: {}",
                 count(outcome.unknown.len() as u64),
                 outcome.unknown.join(", ")
             )

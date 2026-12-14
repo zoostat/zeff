@@ -170,7 +170,7 @@ pub fn influence(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(0), "a fit with several effects in `fe:`")
-            .help("with one effect in `fe:` the leverage, Cook's distance and studentized residuals are available; under several effects they arrive with release 1.1; `residuals()` and `fitted()` are available now"),
+            .help("with one effect in `fe:` the leverage, Cook's distance and studentized residuals are available. Under several effects they arrive with release 1.1. `residuals()` and `fitted()` are available now"),
         ));
     }
     let measured = measures(&fit);

@@ -121,7 +121,7 @@ pub(crate) fn not_a_colour(
                 "`{name}:` of `{function}` is \"{written}\", which is not a colour: after `#` come six hexadecimal digits, or three"
             ),
             "not six hexadecimal digits, or three",
-            "write the red, the green and the blue as two digits each, as in \"#4682B4\"; \"#48B\" is short for \"#4488BB\"".to_string(),
+            "write the red, the green and the blue as two digits each, as in \"#4682B4\". \"#48B\" is short for \"#4488BB\"".to_string(),
         ),
         NotAColour::Name(near) => (
             format!("`{name}:` of `{function}` is \"{written}\", which is not the name of a colour"),
@@ -129,7 +129,7 @@ pub(crate) fn not_a_colour(
             // The string may be the variable the script meant to colour by.
             if frame.table.column(written).is_some() {
                 format!(
-                    "a string sets one colour for every mark; to colour by the variable `{written}`, write it without quotation marks, `{name}: {written}`"
+                    "a string sets one colour for every mark. To colour by the variable `{written}`, write it without quotation marks, `{name}: {written}`"
                 )
             } else {
                 match near {
@@ -170,7 +170,7 @@ pub(crate) fn not_a_shape(
     // The string may be the variable the script meant to give shapes by.
     let help = if frame.table.column(written).is_some() {
         format!(
-            "a string sets one shape for every mark; to give each category of `{written}` a shape, write it without quotation marks, `shape: {written}`"
+            "a string sets one shape for every mark. To give each category of `{written}` a shape, write it without quotation marks, `shape: {written}`"
         )
     } else {
         match near {
@@ -303,7 +303,7 @@ pub(crate) fn aesthetics(
                 .in_file(ctx.script)
                 .primary(ctx.span_of(slot), "not a numeric variable")
                 .help(format!(
-                    "the {} are numbers; `{}.describe()` lists the types of the variables",
+                    "the {} are numbers. `{}.describe()` lists the types of the variables",
                     if function == "errorbars" {
                         "ends of an interval"
                     } else {
@@ -345,7 +345,7 @@ pub(crate) fn aesthetics(
                         .in_file(ctx.script)
                         .primary(ctx.span_of(slot), "no colour scale for this type")
                         .help(format!(
-                            "a colour scale of dates is not in this release yet; `{}.describe()` lists the types of the variables",
+                            "a colour scale of dates is not in this release yet. `{}.describe()` lists the types of the variables",
                             frame.shown_name()
                         )),
                     ));
@@ -401,7 +401,7 @@ pub(crate) fn aesthetics(
                         )
                         .in_file(ctx.script)
                         .primary(ctx.span_of(slot), "not an amount")
-                        .help("a size shows how much: the area of a mark is in proportion to the value; categories are shown by `color:` or `shape:`"),
+                        .help("a size shows how much: the area of a mark is in proportion to the value. Categories are shown by `color:` or `shape:`"),
                     ));
                 }
                 mappings.push(PlotMapping {
@@ -429,9 +429,9 @@ pub(crate) fn aesthetics(
                         .in_file(ctx.script)
                         .primary(ctx.span_of(slot), "not a size")
                         .help(if function == "plot" {
-                            "write a size such as 3 or 6, or the name of a variable to size the marks by; without `size:` a point is 4.5 across"
+                            "write a size such as 3 or 6, or the name of a variable to size the marks by. Without `size:` a point is 4.5 across"
                         } else {
-                            "write a size such as 3 or 6, or the name of a variable to size the marks by; without `size:` a point takes the size the plot gives, or is 4.5 across"
+                            "write a size such as 3 or 6, or the name of a variable to size the marks by. Without `size:` a point takes the size the plot gives, or is 4.5 across"
                         }),
                     ));
                 }
@@ -469,7 +469,7 @@ pub(crate) fn aesthetics(
                         .primary(ctx.span_of(slot), "not categories")
                         .help(if number {
                             format!(
-                                "a shape shows a category; a number is shown by `color:` or `size:`, or made categories first, as in `{}.add({name} = category({name}))`",
+                                "a shape shows a category. A number is shown by `color:` or `size:`, or made categories first, as in `{}.add({name} = category({name}))`",
                                 frame.shown_name()
                             )
                         } else {
@@ -569,7 +569,7 @@ pub(crate) fn aesthetics(
                         .primary(ctx.span_of(slot), "not categories")
                         .help(if number {
                             format!(
-                                "a type of line shows a category; make the number categories first, as in `{}.add({name} = category({name}))`",
+                                "a type of line shows a category. Make the number categories first, as in `{}.add({name} = category({name}))`",
                                 frame.shown_name()
                             )
                         } else {
@@ -595,7 +595,7 @@ pub(crate) fn aesthetics(
                     // The string may be the variable the script meant to give types by.
                     let help = if frame.table.column(written).is_some() {
                         format!(
-                            "a string sets one type for every line; to give each category of `{written}` a type, write it without quotation marks, `linetype: {written}`"
+                            "a string sets one type for every line. To give each category of `{written}` a type, write it without quotation marks, `linetype: {written}`"
                         )
                     } else {
                         let names: Vec<&str> =

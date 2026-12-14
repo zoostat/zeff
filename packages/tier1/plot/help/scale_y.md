@@ -102,7 +102,7 @@ Putting bars on a log scale. A bar reaches down to zero, and zero has no place o
 >     .bars()
 >     .scale_y(log)
 error[Z0401]: `bars` reaches down to zero, and zero has no place on a log scale
-  = help: a square-root scale, `sqrt`, holds zero; on a log scale `points` or `lines` show the values
+  = help: a square-root scale, `sqrt`, holds zero. On a log scale `points` or `lines` show the values
 
 Use `scale_y(sqrt)`, which holds zero, or show the values by `points`, which need no zero.
 

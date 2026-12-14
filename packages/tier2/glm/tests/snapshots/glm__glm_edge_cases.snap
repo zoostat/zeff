@@ -10,7 +10,7 @@ error[Z0406]: `glm` needs `family:`
 1 | dataset(wages).glm(union ~ educ)
   |                ^^^ `family:` is missing
   |
-  = help: a binary outcome is `family: binomial`; a linear model is `reg`
+  = help: a binary outcome is `family: binomial`. A linear model is `reg`
 
 ====
 frame(y = [0, 1, 2, 1], x = [1, 2, 3, 4]).glm(y ~ x, family: binomial)
@@ -21,7 +21,7 @@ error[Z0401]: `glm` with `family: binomial` needs an outcome of 0 and 1, or true
 1 | frame(y = [0, 1, 2, 1], x = [1, 2, 3, 4]).glm(y ~ x, family: binomial)
   |                                               ^^^^^ not a binary outcome
   |
-  = help: a yes-or-no outcome is coded 0 and 1 or as a Bool: `add(y_yes = y == ...)`; a numeric outcome is a linear model, `reg`
+  = help: a yes-or-no outcome is coded 0 and 1 or as a Bool: `add(y_yes = y == ...)`. A numeric outcome is a linear model, `reg`
 
 ====
 dataset(wages).glm(educ ~ exper, family: binomial)
@@ -32,7 +32,7 @@ error[Z0401]: `glm` with `family: binomial` needs an outcome of 0 and 1, or true
 1 | dataset(wages).glm(educ ~ exper, family: binomial)
   |                    ^^^^^^^^^^^^ not a binary outcome
   |
-  = help: a yes-or-no outcome is coded 0 and 1 or as a Bool: `add(educ_yes = educ == ...)`; a numeric outcome is a linear model, `reg`
+  = help: a yes-or-no outcome is coded 0 and 1 or as a Bool: `add(educ_yes = educ == ...)`. A numeric outcome is a linear model, `reg`
 
 ====
 dataset(wages).glm(industry ~ educ, family: binomial)
@@ -78,7 +78,7 @@ error[Z0802]: no residual degrees of freedom: 1 row and 1 regressor
 1 | dataset(wages).head(1).glm(union ~ educ, family: binomial)
   |                        ^^^ as many regressors as rows, or more
   |
-  = help: a model needs more rows than regressors; drop terms or use more data
+  = help: a model needs more rows than regressors. Drop terms or use more data
 
 ====
 frame(y = [0, 1, 0], a = [1, 2, 4], b = [3, 1, 2]).glm(y ~ a + b, family: binomial)
@@ -89,7 +89,7 @@ error[Z0802]: no residual degrees of freedom: 3 rows and 3 regressors
 1 | frame(y = [0, 1, 0], a = [1, 2, 4], b = [3, 1, 2]).glm(y ~ a + b, family: binomial)
   |                                                    ^^^ as many regressors as rows, or more
   |
-  = help: a model needs more rows than regressors; drop terms or use more data
+  = help: a model needs more rows than regressors. Drop terms or use more data
 
 ====
 frame(y = [0, 1, 0, 1], z = [0, 0, 0, 0]).glm(y ~ z - 1, family: binomial)
@@ -111,7 +111,7 @@ error[Z0803]: glm: `none` is 0 in every row used, so maximum likelihood does not
 1 | dataset(wages).add(none = 0 * union).glm(none ~ educ, family: binomial)
   |                                      ^^^ an outcome that does not vary
   |
-  = help: the probability of a 1 would be 0 whatever the regressors; check how `none` was coded and which rows were dropped for NA
+  = help: the probability of a 1 would be 0 whatever the regressors. Check how `none` was coded and which rows were dropped for NA
 
 ====
 dataset(wages).add(all = 1 + 0 * union).glm(all ~ educ + female, family: binomial, link: probit)
@@ -122,7 +122,7 @@ error[Z0803]: glm: `all` is 1 in every row used, so maximum likelihood does not 
 1 | dataset(wages).add(all = 1 + 0 * union).glm(all ~ educ + female, family: binomial, link: probit)
   |                                         ^^^ an outcome that does not vary
   |
-  = help: the probability of a 1 would be 1 whatever the regressors; check how `all` was coded and which rows were dropped for NA
+  = help: the probability of a 1 would be 1 whatever the regressors. Check how `all` was coded and which rows were dropped for NA
 
 ====
 dataset(wages).head(3).glm(union ~ educ + exper + female, family: binomial)
@@ -133,7 +133,7 @@ error[Z0803]: glm: `union` is 0 in every row used, so maximum likelihood does no
 1 | dataset(wages).head(3).glm(union ~ educ + exper + female, family: binomial)
   |                        ^^^ an outcome that does not vary
   |
-  = help: the probability of a 1 would be 0 whatever the regressors; check how `union` was coded and which rows were dropped for NA
+  = help: the probability of a 1 would be 0 whatever the regressors. Check how `union` was coded and which rows were dropped for NA
 
 ====
 dataset(wages).add(one = 1).glm(union ~ educ + one, family: binomial)

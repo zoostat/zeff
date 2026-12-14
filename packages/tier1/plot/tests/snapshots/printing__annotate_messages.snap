@@ -99,7 +99,7 @@ error[Z0401]: `size:` of `annotate` is the size of the type in points of 1/72 in
 4 | p.annotate(text: "here", x: 2, y: 1, size: 0)
   |                                            ^ not a size
   |
-  = help: write a size such as 8 or 10; without `size:` the text is 8 points, as the labels of the axes are
+  = help: write a size such as 8 or 10. Without `size:` the text is 8 points, as the labels of the axes are
 
 == zero_on_a_log_scale
 error[Z0401]: `y` has 1 value at or below 0, which has no place on a log scale: row 1 of annotation
@@ -108,7 +108,7 @@ error[Z0401]: `y` has 1 value at or below 0, which has no place on a log scale: 
 4 | p.scale_y(log).annotate(text: "here", x: 2, y: 0)
   |                ^^^^^^^^ the `y` axis is a log scale
   |
-  = help: keep the rows with a value above 0, as in `where(y > 0)`; a square-root scale, `sqrt`, holds 0
+  = help: keep the rows with a value above 0, as in `where(y > 0)`. A square-root scale, `sqrt`, holds 0
 
 == a_text_that_is_a_number
 error[Z0401]: `text` of `annotate` must be a Str, but this is an Int

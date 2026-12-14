@@ -31,13 +31,13 @@ impl Estimator for Ols {
             let (message, help) = if design.dropped == 0 {
                 (
                     "no row remains to fit the model: the frame has no rows".to_string(),
-                    "a model needs rows; the frame's own steps left none",
+                    "a model needs rows. The frame's own steps left none",
                 )
             } else {
                 (
                     "no row remains to fit the model: every row has NA in a model variable"
                         .to_string(),
-                    "`describe` shows each variable's missing count; `where(!is_missing(x))` or `recode` fills the gaps",
+                    "`describe` shows each variable's missing count. `where(!is_missing(x))` or `recode` fills the gaps",
                 )
             };
             return Err(fail(
@@ -145,7 +145,7 @@ impl Estimator for Ols {
                 )
                 .in_file(ctx.script)
                 .primary(ctx.callee_span, "as many regressors as rows, or more")
-                .help("a model needs more rows than regressors; drop terms or use more data"),
+                .help("a model needs more rows than regressors. Drop terms or use more data"),
             ));
         }
         let r11 = Matrix::from_fn(rank, rank, |i, j| pivoted.r.get(i, j));

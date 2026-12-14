@@ -8,7 +8,7 @@ error[Z0803]: glm: `a` and `b` each perfectly predict `y` (separation)
  --> scripts/main.zeff:1:83
   |
 1 | frame(y = [0, 0, 0, 1, 1, 1], a = [1.0, 2, 3, 4, 5, 6], b = [1.0, 1, 2, 5, 6, 6]).glm(y ~ a + b, family: binomial)
-  |                                                                                   ^^^ estimates diverge; maximum likelihood does not exist
+  |                                                                                   ^^^ estimates diverge. Maximum likelihood does not exist
   |
   = help: drop or combine the predictors, or check how `y` was coded
 
@@ -21,7 +21,7 @@ error[Z0803]: glm: `a`, `s` and `a:s` together perfectly predict `y` (separation
  --> scripts/main.zeff:2:3
   |
 2 | d.glm(y ~ a + s + a:s + s:a, family: binomial)
-  |   ^^^ estimates diverge; maximum likelihood does not exist
+  |   ^^^ estimates diverge. Maximum likelihood does not exist
   |
   = help: drop or combine the predictors, or check how `y` was coded
 
@@ -133,7 +133,7 @@ curve: m, ROC
 glm: y ~ a + s + twice, binomial, logit
 N = 3: 2 with `y` 1 and 1 with 0 among the rows of `newdata` (2 left out for NA in a variable of the model)
 area under the curve = 1.0000
-the curve has 3 points, one for each distinct fitted probability; `estimates()` gives them and `plot()` draws the curve
+the curve has 3 points, one for each distinct fitted probability. `estimates()` gives them and `plot()` draws the curve
 no interval: it needs at least two rows of each outcome
 confusion: m, cutoff 0.5
 glm: y ~ a + s + twice, binomial, logit
@@ -164,5 +164,5 @@ d.glm(y ~ 1, family: binomial).curve(type: roc)
 curve: y ~ 1, ROC
 N = 8: 4 with `y` 1 and 4 with 0
 area under the curve = 0.5000   95% CI [0.5000, 0.5000]
-the curve has 1 point, one for each distinct fitted probability; `estimates()` gives them and `plot()` draws the curve
+the curve has 1 point, one for each distinct fitted probability. `estimates()` gives them and `plot()` draws the curve
 the interval is DeLong's, from the placements of the ones among the noughts and of the noughts among the ones

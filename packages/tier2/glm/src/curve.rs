@@ -193,7 +193,7 @@ pub fn curve(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     header.push(rows_line(&fit, &rows, &outcome, curve.ones, curve.noughts));
     let points = curve.thresholds.len();
     let mut after = vec![format!(
-        "the curve has {} {}, one for each distinct fitted probability; `estimates()` gives them and `plot()` draws the curve",
+        "the curve has {} {}, one for each distinct fitted probability. `estimates()` gives them and `plot()` draws the curve",
         fixed_grouped(points as f64, 0),
         if points == 1 { "point" } else { "points" }
     )];

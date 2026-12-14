@@ -136,7 +136,7 @@ offer satisfies the exclusion restriction in the graph
   no regressor below training                   yes
   related to training                           yes
 
-no regressor is held fixed: the fit has none but the instrumented
+no regressor is kept fixed: the fit has none but the instrumented
 
 // An instrument that is valid only with a regressor held fixed: region moves both the offers and productivity.
 > let by_region = dag {
@@ -155,7 +155,7 @@ offer does not satisfy the exclusion restriction in the graph
   no regressor below training                   yes
   related to training                           yes
 
-no regressor is held fixed: the fit has none but the instrumented
+no regressor is kept fixed: the fit has none but the instrumented
 warning[W0512]: offer does not satisfy the exclusion restriction: the path offer ← region → productivity joins it to productivity without passing through training (line 15)
   = help: an instrument may be related to the outcome through the exposure alone: add a regressor that closes the path, or choose another instrument
 
@@ -172,7 +172,7 @@ offer satisfies the exclusion restriction in the graph
   no regressor below training                   yes
   related to training                           yes
 
-held fixed, as the fit holds them: region
+kept fixed, as the fit keeps them: region
 
 // A control measured after training and shaped by it: no instrument is valid beside it.
 > let later = dag {
@@ -192,9 +192,9 @@ offer does not satisfy the exclusion restriction in the graph
   no regressor below training                   no: tenure
   related to training                           yes
 
-held fixed, as the fit holds them: tenure
-warning[W0512]: offer is no valid instrument with tenure held fixed: tenure is a descendant of training (line 24)
-  = help: what the exposure brings about carries whatever confounds the exposure with productivity, and cannot be held fixed as if it were given: drop tenure from the model
+kept fixed, as the fit keeps them: tenure
+warning[W0512]: offer is no valid instrument with tenure kept fixed: tenure is a descendant of training (line 24)
+  = help: what the exposure brings about carries whatever confounds the exposure with productivity, and cannot be kept fixed as if it were given: drop tenure from the model
 
 // Only the staff who stayed are in the data, and training makes a person stay: the data are selected on what the exposure brings about, and no instrument is valid in them.
 > let stayed = dag {
@@ -215,8 +215,8 @@ offer does not satisfy the exclusion restriction in the graph
   no selection below training or productivity   no: tenure
   related to training                           yes
 
-no regressor is held fixed: the fit has none but the instrumented
-held fixed by the selection of the data: tenure
+no regressor is kept fixed: the fit has none but the instrumented
+kept fixed by the selection of the data: tenure
 warning[W0512]: offer is no valid instrument in data selected on tenure: tenure is a descendant of training (line 34)
   = help: what training brings about carries whatever confounds training with productivity, and data selected on it hold it fixed as a regressor would: by this graph the fit needs data that are not selected on tenure
 

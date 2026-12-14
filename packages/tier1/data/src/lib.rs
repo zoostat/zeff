@@ -82,7 +82,7 @@ pub fn functions() -> Vec<Function> {
                     ),
                     DiagnosticDecl::new(
                         "W0702",
-                        "date-and-time values carried an offset and were converted to UTC",
+                        "date-and-time values had an offset and were converted to UTC",
                     ),
                     DiagnosticDecl::new("Z0101", "types: names a column the file does not have"),
                     DiagnosticDecl::new(

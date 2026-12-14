@@ -10,7 +10,7 @@ error[Z0401]: the `x` axis holds the numbers of `level`, which a scale of dates 
 7 | r.plot(x: level, y: level).scale_x(date)
   |                                    ^^^^ a scale of dates is for dates
   |
-  = help: a scale of dates holds a Date or a DateTime variable; `date(v)` reads dates from text
+  = help: a scale of dates holds a Date or a DateTime variable. `date(v)` reads dates from text
 
 == a_scale_of_dates_on_categories
 note: 1 row with NA in day dropped (line 4)
@@ -30,7 +30,7 @@ error[Z0401]: the `x` axis holds the numbers of `level`, which a scale of dates 
 7 | r.plot().scale_x(date).points(x: level, y: level)
   |                        ^^^^^^ a scale of dates is for dates
   |
-  = help: a scale of dates holds a Date or a DateTime variable; `date(v)` reads dates from text
+  = help: a scale of dates holds a Date or a DateTime variable. `date(v)` reads dates from text
 
 == dates_added_to_limits_in_numbers
 note: 1 row with NA in day dropped (line 4)
@@ -60,7 +60,7 @@ error[Z0401]: `limits:` of `scale_x` holds dates, but the `x` axis is one of num
 7 | r.plot(x: level, y: level).scale_x(limits: [a, b])
   |                                            ^^^^^^ dates on an axis of numbers
   |
-  = help: an axis of dates is one a Date or a DateTime variable is mapped to; `scale_x(date, ...)` says the kind outright
+  = help: an axis of dates is one a Date or a DateTime variable is mapped to. `scale_x(date, ...)` says the kind outright
 
 == breaks_in_dates_on_a_log_scale
 note: 1 row with NA in day dropped (line 4)
@@ -70,7 +70,7 @@ error[Z0401]: `breaks:` of `scale_x` holds dates, but the `x` axis is on a log s
 7 | r.plot(x: level, y: level).scale_x(log, breaks: [a, b])
   |                                                 ^^^^^^ dates on an axis of numbers
   |
-  = help: an axis of dates is one a Date or a DateTime variable is mapped to; `scale_x(date, ...)` says the kind outright
+  = help: an axis of dates is one a Date or a DateTime variable is mapped to. `scale_x(date, ...)` says the kind outright
 
 == a_pattern_on_numbers
 note: 1 row with NA in day dropped (line 4)
@@ -90,7 +90,7 @@ error[Z0401]: `limits:` of `scale_x` on an axis of dates is a list of two dates,
 7 | p.scale_x(limits: [0, 1])
   |                   ^^^^^^ not two limits
   |
-  = help: write the lower limit and the upper, as in `scale_x(date, limits: [date("2024-01-01"), date("2024-12-31")])`; `NA` in the place of one leaves that end to the dates drawn
+  = help: write the lower limit and the upper, as in `scale_x(date, limits: [date("2024-01-01"), date("2024-12-31")])`. `NA` in the place of one leaves that end to the dates drawn
 
 == limits_the_wrong_way
 note: 1 row with NA in day dropped (line 4)
@@ -100,7 +100,7 @@ error[Z0401]: the first limit of `scale_x` must be before the last, but they are
 7 | p.scale_x(date, limits: [b, a])
   |                         ^^^^^^ not two limits
   |
-  = help: write the lower limit and the upper, as in `scale_x(date, limits: [date("2024-01-01"), date("2024-12-31")])`; `NA` in the place of one leaves that end to the dates drawn
+  = help: write the lower limit and the upper, as in `scale_x(date, limits: [date("2024-01-01"), date("2024-12-31")])`. `NA` in the place of one leaves that end to the dates drawn
 
 == one_limit
 note: 1 row with NA in day dropped (line 4)
@@ -110,7 +110,7 @@ error[Z0401]: `limits:` of `scale_x` is a list of two dates, the lower limit and
 7 | p.scale_x(limits: [a])
   |                   ^^^ not two limits
   |
-  = help: write the lower limit and the upper, as in `scale_x(date, limits: [date("2024-01-01"), date("2024-12-31")])`; `NA` in the place of one leaves that end to the dates drawn
+  = help: write the lower limit and the upper, as in `scale_x(date, limits: [date("2024-01-01"), date("2024-12-31")])`. `NA` in the place of one leaves that end to the dates drawn
 
 == breaks_in_numbers
 note: 1 row with NA in day dropped (line 4)
@@ -200,7 +200,7 @@ error[Z0401]: `at:` of `vline` is the date 2024-01-01, but the `x` axis of this 
 7 | r.plot(x: level, y: level).points().vline(at: a)
   |                                               ^ a date on an axis of numbers
   |
-  = help: a line at a date stands on an axis of dates; across the other axis the line is `hline`
+  = help: a line at a date stands on an axis of dates. Across the other axis the line is `hline`
 
 == a_line_across_at_a_date
 note: 1 row with NA in day dropped (line 4)
@@ -210,7 +210,7 @@ error[Z0401]: `at:` of `hline` is the date 2024-01-01, but the `y` axis of this 
 7 | p.hline(at: a)
   |             ^ a date on an axis of numbers
   |
-  = help: a line at a date stands on an axis of dates; across the other axis the line is `vline`
+  = help: a line at a date stands on an axis of dates. Across the other axis the line is `vline`
 
 == a_line_at_a_date_on_categories
 note: 1 row with NA in day dropped (line 4)
@@ -220,7 +220,7 @@ error[Z0401]: `vline` stands at a number on its axis, but the `x` axis of this p
 7 | r.plot(x: site, y: level).points().vline(at: a)
   |                                    ^^^^^ needs numbers along `x`
   |
-  = help: `points` and `lines` are placed on an axis of categories; `vline` needs a number along `x`
+  = help: `points` and `lines` are placed on an axis of categories. `vline` needs a number along `x`
 
 == a_colour_for_one_line_at_a_date
 note: 1 row with NA in day dropped (line 4)
@@ -241,7 +241,7 @@ error[Z0401]: `vline` draws a line at a place on the `x` axis, but nothing is ma
 7 | r.plot(y: level).vline(at: a)
   |                  ^^^^^ needs an `x` axis
   |
-  = help: map a variable to `x` where the plot starts, or add the layer that maps it before this one; a line at a place on the other axis is `hline`
+  = help: map a variable to `x` where the plot starts, or add the layer that maps it before this one. A line at a place on the other axis is `hline`
 
 == a_line_at_text
 error[Z0401]: `at` of `vline` must be a Float, Date, DateTime or Var, but this is a Str

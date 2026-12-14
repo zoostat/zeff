@@ -813,11 +813,11 @@ fn name_columns(
             .iter()
             .zip(&names)
             .filter(|(o, n)| o != n)
-            .map(|(o, n)| format!("`{o}` → `{n}`"))
+            .map(|(o, n)| format!("`{o}` to `{n}`"))
             .collect();
         if !changed.is_empty() {
             messages.push(Diagnostic::plain_note(format!(
-                "names: snake renamed {} {}: {}",
+                "`names: snake` renamed {} {}: {}",
                 count(changed.len() as u64),
                 if changed.len() == 1 {
                     "column"
@@ -1064,7 +1064,7 @@ fn build_column(
         messages.push(Diagnostic::warning(
             "W0702",
             format!(
-                "{} {} of {} carried a time-zone offset and {} converted to UTC",
+                "{} {} of {} had a time-zone offset and {} converted to UTC",
                 count(offsets as u64),
                 if offsets == 1 { "value" } else { "values" },
                 shown(name),

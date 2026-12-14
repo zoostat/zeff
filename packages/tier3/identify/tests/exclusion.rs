@@ -206,7 +206,7 @@ fn a_valid_instrument_and_each_way_one_fails() {
     let edge = zeff_validation::check("exclusion_check", "r/partial.json", "edge cases");
     assert_eq!(
         stdout,
-        "exclusion_check: m, offer as an instrument for training\noffer satisfies the exclusion restriction in the graph\n\n  the instrument                                in the graph\n  no descendant of training                     yes\n  reaches productivity through training alone   yes\n  no regressor below training                   yes\n  related to training                           yes\n\nno regressor is held fixed: the fit has none but the instrumented\n"
+        "exclusion_check: m, offer as an instrument for training\noffer satisfies the exclusion restriction in the graph\n\n  the instrument                                in the graph\n  no descendant of training                     yes\n  reaches productivity through training alone   yes\n  no regressor below training                   yes\n  related to training                           yes\n\nno regressor is kept fixed: the fit has none but the instrumented\n"
     );
     // A direct effect on the outcome.
     let direct = "dag {\n    offer -> training -> productivity\n    offer -> productivity\n}";
@@ -240,7 +240,7 @@ fn a_valid_instrument_and_each_way_one_fails() {
     );
     assert_eq!(stderr, "");
     assert!(
-        stdout.ends_with("held fixed, as the fit holds them: tenure\n"),
+        stdout.ends_with("kept fixed, as the fit keeps them: tenure\n"),
         "{stdout}"
     );
     // A common cause with the outcome, observed and not, and written as a bidirected edge.
@@ -322,7 +322,7 @@ fn a_valid_instrument_and_each_way_one_fails() {
         assert_eq!(
             stderr,
             format!(
-                "warning[W0512]: offer is no valid instrument with {held} held fixed: {held} is a descendant of training (line 8)\n  = help: what the exposure brings about carries whatever confounds the exposure with productivity, and cannot be held fixed as if it were given: drop {held} from the model\n"
+                "warning[W0512]: offer is no valid instrument with {held} kept fixed: {held} is a descendant of training (line 8)\n  = help: what the exposure brings about carries whatever confounds the exposure with productivity, and cannot be kept fixed as if it were given: drop {held} from the model\n"
             )
         );
         assert!(
@@ -381,8 +381,8 @@ fn a_valid_instrument_and_each_way_one_fails() {
             "ivreg(productivity ~ training + tenure + age, instruments: training ~ offer)",
             "2\n",
             vec![
-                "warning[W0512]: offer is no valid instrument with tenure held fixed: tenure is a descendant of training",
-                "warning[W0512]: offer is no valid instrument with age held fixed: age is a descendant of training",
+                "warning[W0512]: offer is no valid instrument with tenure kept fixed: tenure is a descendant of training",
+                "warning[W0512]: offer is no valid instrument with age kept fixed: age is a descendant of training",
             ],
         ),
         (
@@ -491,7 +491,7 @@ fn regressors_outside_the_graph_two_instruments_and_a_path_opened_by_selection()
     assert_eq!(stderr, "");
     assert!(
         stdout.ends_with(
-            "no regressor is held fixed: the graph has none of the fit's\nnot in the graph, so the check says nothing of them: age and tenure\n"
+            "no regressor is kept fixed: the graph has none of the fit's\nnot in the graph, so the check says nothing of them: age and tenure\n"
         ),
         "{stdout}"
     );
@@ -529,7 +529,7 @@ fn regressors_outside_the_graph_two_instruments_and_a_path_opened_by_selection()
     );
     assert!(
         stderr.contains("warning[W0512]: offer does not satisfy the exclusion restriction: the path offer → tenure ← age → productivity joins it to productivity without passing through training")
-            && stderr.contains("the selection of the data on tenure opens the path; a regressor that stands on it, and is no common effect, would close it"),
+            && stderr.contains("the selection of the data on tenure opens the path. A regressor that stands on it, and is no common effect, would close it"),
         "{stderr}"
     );
     edge.edge(
@@ -624,8 +624,8 @@ fn data_selected_on_what_the_exposure_or_the_outcome_brings_about() {
          no selection below training or productivity   no: age\n  \
          related to training                           yes\n\
          \n\
-         no regressor is held fixed: the fit has none but the instrumented\n\
-         held fixed by the selection of the data: age\n"
+         no regressor is kept fixed: the fit has none but the instrumented\n\
+         kept fixed by the selection of the data: age\n"
     );
     assert!(
         stderr.contains("warning[W0512]: offer is no valid instrument in data selected on age: age is a descendant of training")
@@ -654,7 +654,7 @@ fn data_selected_on_what_the_exposure_or_the_outcome_brings_about() {
         stdout.contains("  no regressor below training                   yes\n")
             && stdout.contains("  no selection below training or productivity   no: age\n")
             && stdout.ends_with(
-                "no regressor is held fixed beyond the selection of the data\nheld fixed by the selection of the data: age\n"
+                "no regressor is kept fixed beyond the selection of the data\nkept fixed by the selection of the data: age\n"
             ),
         "{stdout}"
     );
@@ -692,7 +692,7 @@ fn data_selected_on_what_the_exposure_or_the_outcome_brings_about() {
     );
     assert!(
         stdout.contains("  no selection below training or productivity   no: age and tenure\n")
-            && stdout.ends_with("held fixed by the selection of the data: age and tenure\n"),
+            && stdout.ends_with("kept fixed by the selection of the data: age and tenure\n"),
         "{stdout}"
     );
     assert_eq!(stderr.matches("warning[W0512]").count(), 2, "{stderr}");
@@ -708,7 +708,7 @@ fn data_selected_on_what_the_exposure_or_the_outcome_brings_about() {
         stdout.contains("offer satisfies the exclusion restriction in the graph")
             && stdout.contains("  no selection below training or productivity   yes\n")
             && stdout.ends_with(
-                "no regressor is held fixed: the fit has none but the instrumented\nheld fixed by the selection of the data: region\n"
+                "no regressor is kept fixed: the fit has none but the instrumented\nkept fixed by the selection of the data: region\n"
             ),
         "{stdout}"
     );

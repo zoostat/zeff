@@ -116,24 +116,24 @@ regress/clustered/stdout 2984be14fa5e3499
 regress/clustered/stderr 87dd24d632bfd4d4
 regress/weighted/stdout 8d65b5a8f8ed1c2c
 regress/weighted/stderr 0379ea182b39c370
-regress/fe/stdout 43c44124a48732c5
-regress/fe/stderr 3a1c5af0b433d571
+regress/fe/stdout c01895aeb28786f4
+regress/fe/stderr 78a97e49bae3d223
 regress/event/stdout 45d78d67aa748a09
 regress/event/stderr 193c97e59fc200c0
 regress/interface/stdout 1efb73fb01067d0f
 regress/interface/stderr cbf29ce484222325
-models/ar_test/stdout 50a5826bea19cfdd
-models/ar_test/stderr 0beceb45c8281a13
+models/ar_test/stdout 7051add6d1540b6f
+models/ar_test/stderr 8b9befae4ef27445
 models/first_stage/stdout 9d69d44f7a5bb3d1
-models/first_stage/stderr 92ef2fd5b0f41429
+models/first_stage/stderr a9de5563aed57a72
 models/ivreg/stdout f1bd8dac59bdbc97
-models/ivreg/stderr 01ec1ac5c3294ea7
+models/ivreg/stderr 5a7884a4310d86d2
 models/instruments_checked/stdout 5540232b24a3a712
-models/instruments_checked/stderr d98ac575748a7eab
-models/glm/stdout 93583573d53c1e7b
+models/instruments_checked/stderr 05604b5644852025
+models/glm/stdout e20e1d82de34b988
 models/glm/stderr 4323efeb84564aa8
 models/glm_checked/stdout cbf29ce484222325
-models/glm_checked/stderr ec3ad7be80ee444c
+models/glm_checked/stderr 871778f3121da7e5
 models/margins/stdout f0cce8a9a38c9d1a
 models/margins/stderr 0749b98df6b2b9fb
 control/check/stdout cbf29ce484222325
@@ -179,7 +179,7 @@ control/iterate/stderr 2d27bb0cfcdfb59e
 control/for_draws/stdout b97664aa762d1efa
 control/for_draws/stderr cbf29ce484222325
 control/dates/stdout 069dbe5d1f38ea95
-control/dates/stderr af5689ab6de31eb3
+control/dates/stderr d4f73f6b50cddcf6
 control/pragma/stdout 3d490701c241aa3b
 control/pragma/stderr abbd1258feac5279
 control/notes/stdout 38946dfb9d240014
@@ -257,7 +257,7 @@ tests/fisher/stderr 343d7cbe670930db
 tests/mcnemar/stdout 810d90ccc24f45b6
 tests/mcnemar/stderr 502da2f1787c49b1
 measure/reliability/stdout f6a232930cf7c47a
-measure/reliability/stderr d14deeac2e873e82
+measure/reliability/stderr f136f312306f3db2
 identify/dag/stdout 0fc50280fd577ac4
 identify/dag/stderr afa555e1787721d3
 identify/dag_refused/stderr b20b76f4f4c1cd5c
@@ -272,24 +272,24 @@ identify/independencies/stdout 14365d4f7115af9b
 identify/independencies/stderr cbf29ce484222325
 identify/independencies_refused/stderr 2f56f18e7b29f209
 identify/adjustment/stdout f0706e0203bb7513
-identify/adjustment/stderr a6e28f3f2ebb7f72
-identify/adjustment_refused/stderr 6596a1033313bd4f
+identify/adjustment/stderr 6aa6b833c757c9ff
+identify/adjustment_refused/stderr 488877c9cc8929e5
 identify/check/stdout c5da2f542a33f347
-identify/check/stderr c2baf7e97773fcdb
-identify/check_refused/stderr 638b1cefcdc786bd
-identify/exclusion/stdout 4ce25b241003e9b8
-identify/exclusion/stderr 20ac403406b3154f
-identify/exclusion_refused/stderr 2a399a5997578cd3
-identify/instruments/stdout 96dbd7f60507c0eb
+identify/check/stderr 749ea56f3fbc8550
+identify/check_refused/stderr 3d32cc806d320faf
+identify/exclusion/stdout cbb04389c069c107
+identify/exclusion/stderr 269a948dfe1984bd
+identify/exclusion_refused/stderr b8927ca604c4fd7b
+identify/instruments/stdout 268f0058aff41997
 identify/instruments/stderr cbf29ce484222325
-identify/instruments_refused/stderr e7ab217b05985ab8
+identify/instruments_refused/stderr 5f287559b659fc2d
 identify/independencies_tested/stdout a23adfdd0729f0bb
 identify/independencies_tested/stderr cbf29ce484222325
-identify/independencies_tested_refused/stderr b09c5adc26dffd27
+identify/independencies_tested_refused/stderr 11cda88bfc6ab58e
 identify/plot/stdout fbc6155e36a9a432
 identify/plot/stderr cbf29ce484222325
 identify/plot/figures 44b8b14a367587fd
-identify/plot_refused/stderr 12ea48e9f4007ee2
+identify/plot_refused/stderr 08fa19f302ad186a
 publish/cite/stdout e85f137e72086b5d
 publish/cite/stderr cbf29ce484222325
 publish/cite/files cfc6208068db425c
@@ -577,7 +577,7 @@ plot/grid/grid.svg 788eb2827e3f8029
 plot/grid/grid.pdf ba78fb12bfed7d24
 plot/grid/grid.png 61396e30c36c281d
 plot/grid/rows.svg 1565822d3ffd1821
-plot/free/stdout 589221817e2b8f1c
+plot/free/stdout e28bffb296f9cd78
 plot/free/stderr 34ba24d6c968c5a1
 plot/free/free.svg 445e4878db2682fc
 plot/free/free.pdf 7f4a8f9e7c0df6ee
@@ -618,7 +618,7 @@ plots/results/coef.svg 07659b3f1b0ab911
 plots/results/coef.pdf 961bb0b1d00efc83
 plots/results/coef.png 679c02a3b7d7ba33
 plots/results/event.svg 70506591522eb111
-plots/residuals/stdout 555b9ae1122b4b10
+plots/residuals/stdout f9125c90e77a86b7
 plots/residuals/stderr cbf29ce484222325
 plots/residuals/residuals.svg 90a2d723928d34ac
 plots/residuals/residuals.pdf 1bf9d0e6f9ec614c
@@ -670,7 +670,7 @@ sample/stderr 2cd54f7c84d131bb
 sample/exit_code a8c7f832281a39c5
 # sample/exit_code bits 0000000000000000
 data_cleaning/stdout 222ce1cf9b185859
-data_cleaning/stderr d560091560ab3c15
+data_cleaning/stderr e90c9fc0baf062f4
 data_cleaning/exit_code a8c7f832281a39c5
 # data_cleaning/exit_code bits 0000000000000000
 simulation/stdout 6811b2a753c35964
@@ -689,11 +689,11 @@ user_functions/stderr 0d31d5a23b0be9f4
 user_functions/exit_code a8c7f832281a39c5
 # user_functions/exit_code bits 0000000000000000
 panel/stdout 1423032b098d5fa2
-panel/stderr 21647c2e0137599e
+panel/stderr d98f400bba43e844
 panel/exit_code a8c7f832281a39c5
 # panel/exit_code bits 0000000000000000
 panel/output/industry_year.csv 4a627b56e0a02c82
-plots/stdout eaf8902df7b014c3
+plots/stdout 397a98eab06aad0e
 plots/stderr 2938742938bd87f3
 plots/exit_code a8c7f832281a39c5
 # plots/exit_code bits 0000000000000000
@@ -732,19 +732,19 @@ tests/stdout 5c4959ff167c74ff
 tests/stderr 4dd3ea97c22e1d4c
 tests/exit_code a8c7f832281a39c5
 # tests/exit_code bits 0000000000000000
-instruments/stdout 05d62e3c72b0e6f3
-instruments/stderr 774b93291c77df21
+instruments/stdout 369c00425c97b338
+instruments/stderr 0bc3fdbda90b341a
 instruments/exit_code a8c7f832281a39c5
 # instruments/exit_code bits 0000000000000000
 instruments/output/table_iv.tex 63b49f63950010d9
-binary/stdout 9410f125a4d8a788
+binary/stdout 03f4b06f2c7cdf94
 binary/stderr 0ebbb3ee296121a6
 binary/exit_code a8c7f832281a39c5
 # binary/exit_code bits 0000000000000000
 binary/output/fig_roc.svg fab4a504bb4edde8
 binary/output/table_union.tex 68e2f183478ae2f3
-causal_graph/stdout 549d16712273baa3
-causal_graph/stderr 0755d503e1b368a6
+causal_graph/stdout f790306a6334b8f3
+causal_graph/stderr 459e3da2aa1cfd4d
 causal_graph/exit_code a8c7f832281a39c5
 # causal_graph/exit_code bits 0000000000000000
 causal_graph/output/fig_dag.svg 1ae80995dd43e3a8

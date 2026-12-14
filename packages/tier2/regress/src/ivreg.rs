@@ -81,7 +81,7 @@ pub fn ivreg(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             )
             .in_file(ctx.script)
             .primary(ctx.callee_span, "no `instruments:`")
-            .help("name the instrumented regressor on the left of `~` and its instruments on the right: `instruments: educ ~ nearc4`; without one, the model is `reg`"),
+            .help("name the instrumented regressor on the left of `~` and its instruments on the right: `instruments: educ ~ nearc4`. Without one, the model is `reg`"),
         ));
     };
     let (endogenous, excluded, included) = (endogenous.clone(), excluded.clone(), included.clone());
@@ -236,7 +236,7 @@ pub fn ivreg(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         warnings.push(format!("warning[W1001]: {text}"));
         ctx.message(
             Diagnostic::warning("W1001", text)
-                .help("two regressors are almost the same column once the instrumented ones are replaced by their fitted values; drop one, or find an instrument that tells them apart"),
+                .help("two regressors are almost the same column once the instrumented ones are replaced by their fitted values. Drop one, or find an instrument that tells them apart"),
         );
     }
     let clusters = clusters_for(
@@ -553,15 +553,15 @@ fn set_in_words(start: &str, set: &crate::iv::ConfidenceSet) -> String {
             )
         }
         Shape::TwoRays => format!(
-            "{start} every value up to {} and every value from {} on; the instruments are too weak to bound it on both sides",
+            "{start} every value up to {} and every value from {} on. The instruments are too weak to bound it on both sides",
             four_decimals(set.pieces[0].1),
             four_decimals(set.pieces[1].0)
         ),
         Shape::WholeLine => {
-            format!("{start} every value; the instruments are too weak to say anything about it")
+            format!("{start} every value. The instruments are too weak to say anything about it")
         }
         Shape::Empty => format!(
-            "{start} empty; no value agrees with all the instruments at this level, which says the instruments disagree"
+            "{start} empty. No value agrees with all the instruments at this level, which says the instruments disagree"
         ),
         Shape::Other => {
             let pieces: Vec<String> = set
@@ -576,7 +576,7 @@ fn set_in_words(start: &str, set: &crate::iv::ConfidenceSet) -> String {
                     (false, false) => "every value".to_string(),
                 })
                 .collect();
-            format!("{start} {}", pieces.join("; and "))
+            format!("{start} {}", pieces.join(", and "))
         }
     }
 }
@@ -925,7 +925,7 @@ pub fn ar_test(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(0), "a fit whose instrumented regressors were all dropped")
-            .help("the fit dropped every instrumented regressor as collinear; its notes say which"),
+            .help("the fit dropped every instrumented regressor as collinear. Its notes say which"),
         ));
     }
     let kind = if fit.se_kind.starts_with("clustered") {
@@ -960,7 +960,7 @@ pub fn ar_test(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(0), "no test for this fit")
-            .help("with clustered errors the test needs more clusters than instruments outside the equation; otherwise more rows than instruments"),
+            .help("with clustered errors the test needs more clusters than instruments outside the equation, and otherwise more rows than instruments"),
         ));
     };
     let (d1, d2) = (found.df1 as f64, found.df2 as f64);
@@ -1014,7 +1014,7 @@ pub fn ar_test(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         ),
     }
     after.push(format!(
-        "Anderson–Rubin test on the {} {}{}; valid however weak the instruments",
+        "Anderson–Rubin test on the {} {}{}, valid however weak the instruments",
         if instrumented.instruments_kept.len() == 1 {
             "instrument"
         } else {
@@ -1081,15 +1081,15 @@ mod tests {
         );
         assert_eq!(
             said(&[(-inf, -1.0), (2.0, inf)]),
-            "95% confidence set for the coefficient of x: every value up to -1.0000 and every value from 2.0000 on; the instruments are too weak to bound it on both sides"
+            "95% confidence set for the coefficient of x: every value up to -1.0000 and every value from 2.0000 on. The instruments are too weak to bound it on both sides"
         );
         assert_eq!(
             said(&[(-inf, inf)]),
-            "95% confidence set for the coefficient of x: every value; the instruments are too weak to say anything about it"
+            "95% confidence set for the coefficient of x: every value. The instruments are too weak to say anything about it"
         );
         assert_eq!(
             said(&[]),
-            "95% confidence set for the coefficient of x: empty; no value agrees with all the instruments at this level, which says the instruments disagree"
+            "95% confidence set for the coefficient of x: empty. No value agrees with all the instruments at this level, which says the instruments disagree"
         );
         assert_eq!(
             said(&[(-inf, 3.0)]),
@@ -1101,7 +1101,7 @@ mod tests {
         );
         assert_eq!(
             said(&[(-inf, 0.0), (1.0, 2.0), (3.0, inf)]),
-            "95% confidence set for the coefficient of x: every value up to 0.0000; and from 1.0000 to 2.0000; and every value from 3.0000 on"
+            "95% confidence set for the coefficient of x: every value up to 0.0000, and from 1.0000 to 2.0000, and every value from 3.0000 on"
         );
     }
 }

@@ -531,7 +531,7 @@ fn effects_that_leave_no_residual_freedom_are_refused() {
     ] {
         let out = printed(&format!("{frame}{call}\n"));
         assert!(
-            out.contains("error[Z0802]: no residual degrees of freedom: 6 rows, 3 regressors and 3 parameters of fe: g"),
+            out.contains("error[Z0802]: no residual degrees of freedom: 6 rows, 3 regressors and 3 parameters of `fe: g`"),
             "{call}:\n{out}"
         );
         assert!(!out.contains("Z9001"), "{call}:\n{out}");
@@ -542,20 +542,20 @@ fn effects_that_leave_no_residual_freedom_are_refused() {
         };
         zeff_validation::check(function, reference, "edge cases").edge(
             &format!("{call}, on six rows in three groups of g"),
-            "refused, Z0802: no residual degrees of freedom: 6 rows, 3 regressors and 3 parameters of fe: g",
+            "refused, Z0802: no residual degrees of freedom: 6 rows, 3 regressors and 3 parameters of `fe: g`",
         );
     }
     let two = printed(&format!("{frame}d.reg(y ~ x1 + x2, fe: g + h)\n"));
     assert!(
         two.contains(
-            "no residual degrees of freedom: 6 rows, 2 regressors and 4 parameters of fe: g + h"
+            "no residual degrees of freedom: 6 rows, 2 regressors and 4 parameters of `fe: g + h`"
         ),
         "{two}"
     );
     let edges = zeff_validation::check("reg", REFERENCE, "edge cases");
     edges.edge(
         "d.reg(y ~ x1 + x2, fe: g + h), on six rows in three groups of g and two of h",
-        "refused: no residual degrees of freedom: 6 rows, 2 regressors and 4 parameters of fe: g + h",
+        "refused: no residual degrees of freedom: 6 rows, 2 regressors and 4 parameters of `fe: g + h`",
     );
     insta::assert_snapshot!("no_residual_freedom_with_effects", two);
     // One degree of freedom left: the fit, as R gives it.
@@ -652,7 +652,7 @@ proptest! {
         let table = panel(n, groups, seed);
         let (fit, messages) = fit_with(&table, "y ~ x + z", &Options { fe: Some("g"), ..Options::default() }).unwrap();
         prop_assert_eq!(fit.omitted.clone(), vec!["z".to_string()]);
-        prop_assert!(messages.iter().any(|m| m.contains("`z` is absorbed by fe: g and was dropped")), "{messages:?}");
+        prop_assert!(messages.iter().any(|m| m.contains("`z` is absorbed by `fe: g` and was dropped")), "{messages:?}");
     }
 }
 

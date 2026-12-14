@@ -52,7 +52,7 @@ error[Z0401]: `width:` of `step` is the width of a line in points of 1/72 inch, 
 2 | rate.plot(x: month, y: percent).step(width: 0)
   |                                             ^ not a width
   |
-  = help: write a width such as 0.5 or 2; without `width:` a line is 1 wide
+  = help: write a width such as 0.5 or 2. Without `width:` a line is 1 wide
 
 == no_such_variable
 error[Z0101]: no variable `percnt` in `rate`

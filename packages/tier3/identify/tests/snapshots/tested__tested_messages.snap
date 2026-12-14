@@ -8,7 +8,7 @@ error[Z0101]: the graph has nodes that are no variable of staff: m, x, y
 1 | dag { x -> m -> y }.implied_independencies(data: dataset(staff))
   |                                                  ^^^^^^^^^^^^^^ the frame the graph is tested on
   |
-  = help: a variable that was not measured is declared in the graph, `latent m, x, y`; one measured under another name is renamed in the frame or in the graph
+  = help: a variable that was not measured is declared in the graph, `latent m, x, y`. One measured under another name is renamed in the frame or in the graph
 
 error[Z0101]: the graph has a node that is no variable of staff: wage
  --> scripts/main.zeff:5:32
@@ -16,7 +16,7 @@ error[Z0101]: the graph has a node that is no variable of staff: wage
 5 | }.implied_independencies(data: dataset(staff))
   |                                ^^^^^^^^^^^^^^ the frame the graph is tested on
   |
-  = help: a variable that was not measured is declared in the graph, `latent wage`; one measured under another name is renamed in the frame or in the graph
+  = help: a variable that was not measured is declared in the graph, `latent wage`. One measured under another name is renamed in the frame or in the graph
 
 error[Z0401]: `level:` of `implied_independencies` is a confidence level between 0 and 1, but this is 1.5
  --> scripts/main.zeff:1:87

@@ -18,7 +18,7 @@ error[Z0401]: `histogram` counts the rows in bins along `x`, but the `x` axis of
 3 | d.histogram(name)
   |   ^^^^^^^^^ needs numbers along `x`
   |
-  = help: `points` and `lines` are placed on an axis of categories; `histogram` needs a number along `x`
+  = help: `points` and `lines` are placed on an axis of categories. `histogram` needs a number along `x`
 
 == a_histogram_of_a_variable_not_there
 error[Z0101]: no variable `scores` in `d`
@@ -70,7 +70,7 @@ error[Z0401]: `density` estimates a density along `x`, but the `x` axis of this 
 3 | d.density(day)
   |   ^^^^^^^ needs numbers along `x`
   |
-  = help: `points`, `lines` and `step` are placed on a scale of dates; `density` needs a number along `x`, and may have dates along the other axis
+  = help: `points`, `lines` and `step` are placed on a scale of dates. `density` needs a number along `x`, and may have dates along the other axis
 
 == a_density_with_a_bandwidth_of_nothing
 error[Z0401]: `bandwidth:` of `density` is the standard deviation of the kernel in the units of `x`, above 0, but this is 0
@@ -79,7 +79,7 @@ error[Z0401]: `bandwidth:` of `density` is the standard deviation of the kernel 
 3 | d.density(score, bandwidth: 0)
   |                             ^ not above 0
   |
-  = help: leave `bandwidth:` out for Silverman's rule of thumb; `adjust: 2` makes the estimate smoother and `adjust: 0.5` rougher
+  = help: leave `bandwidth:` out for Silverman's rule of thumb. `adjust: 2` makes the estimate smoother and `adjust: 0.5` rougher
 
 == a_density_coloured_by_a_number
 error[Z0401]: `density` draws each line in one colour, so `color` must show categories, but `score` is an Int without value labels, which is shown on a continuous scale
@@ -97,7 +97,7 @@ error[Z0401]: `boxplot` draws a box over the values of `y`, but the `y` axis of 
 3 | d.boxplot(name)
   |   ^^^^^^^ needs numbers along `y`
   |
-  = help: `points` and `lines` are placed on an axis of categories; `boxplot` needs a number along `y`
+  = help: `points` and `lines` are placed on an axis of categories. `boxplot` needs a number along `y`
 
 == a_boxplot_by_a_group_not_there
 error[Z0101]: no variable `site` in `d`

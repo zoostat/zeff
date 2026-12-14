@@ -9,7 +9,7 @@ error[Z0401]: `sales` has 1 value at or below 0, which has no place on a log sca
 3 | d.plot(x: year, y: sales).points().scale_y(log)
   |                                            ^^^ the `y` axis is a log scale
   |
-  = help: keep the rows with a value above 0, as in `where(sales > 0)`; a square-root scale, `sqrt`, holds 0
+  = help: keep the rows with a value above 0, as in `where(sales > 0)`. A square-root scale, `sqrt`, holds 0
 
 == a_zero_added_to_a_log_scale
 error[Z0401]: `sales` has 1 value at or below 0, which has no place on a log scale: row 5 of d
@@ -18,7 +18,7 @@ error[Z0401]: `sales` has 1 value at or below 0, which has no place on a log sca
 3 | d.plot(x: year, y: sales).scale_y(log).points()
   |                                        ^^^^^^ the `y` axis is a log scale
   |
-  = help: keep the rows with a value above 0, as in `where(sales > 0)`; a square-root scale, `sqrt`, holds 0
+  = help: keep the rows with a value above 0, as in `where(sales > 0)`. A square-root scale, `sqrt`, holds 0
 
 == values_below_zero_on_a_log_scale
 error[Z0401]: `loss` has 1 value at or below 0, which has no place on a log scale: row 2 of d
@@ -27,7 +27,7 @@ error[Z0401]: `loss` has 1 value at or below 0, which has no place on a log scal
 3 | d.plot(x: year, y: loss).lines().scale_y(log)
   |                                          ^^^ the `y` axis is a log scale
   |
-  = help: keep the rows with a value above 0, as in `where(loss > 0)`; a square-root scale, `sqrt`, holds 0
+  = help: keep the rows with a value above 0, as in `where(loss > 0)`. A square-root scale, `sqrt`, holds 0
 
 == a_value_below_zero_on_a_root_scale
 error[Z0401]: `loss` has 1 value below 0, which has no place on a square-root scale: row 2 of d
@@ -45,7 +45,7 @@ error[Z0401]: `bars` reaches down to zero, and zero has no place on a log scale
 3 | g.plot(x: year, y: sales).bars().scale_y(log)
   |                                          ^^^ the `y` axis is a log scale
   |
-  = help: a square-root scale, `sqrt`, holds zero; on a log scale `points` or `lines` show the values
+  = help: a square-root scale, `sqrt`, holds zero. On a log scale `points` or `lines` show the values
 
 == an_area_added_to_a_log_scale
 error[Z0401]: `area` reaches down to zero, and zero has no place on a log scale
@@ -54,7 +54,7 @@ error[Z0401]: `area` reaches down to zero, and zero has no place on a log scale
 3 | g.plot(x: year, y: sales).scale_y(log).area()
   |                                        ^^^^ the `y` axis is a log scale
   |
-  = help: a square-root scale, `sqrt`, holds zero; on a log scale `points` or `lines` show the values
+  = help: a square-root scale, `sqrt`, holds zero. On a log scale `points` or `lines` show the values
 
 == a_line_at_zero_on_a_log_scale
 error[Z0401]: a reference line at 0 has no place on a log scale, which holds the values above 0
@@ -106,7 +106,7 @@ error[Z0401]: the `x` axis holds the numbers of `year`, which a scale of dates h
 3 | d.plot(x: year, y: sales).scale_x(date)
   |                                   ^^^^ a scale of dates is for dates
   |
-  = help: a scale of dates holds a Date or a DateTime variable; `date(v)` reads dates from text
+  = help: a scale of dates holds a Date or a DateTime variable. `date(v)` reads dates from text
 
 == one_limit
 error[Z0401]: `limits:` of `scale_y` is a list of two numbers, the lower limit and the upper, but this list has 1
@@ -115,7 +115,7 @@ error[Z0401]: `limits:` of `scale_y` is a list of two numbers, the lower limit a
 3 | d.plot(x: year, y: sales).scale_y(limits: [0])
   |                                           ^^^ not two limits
   |
-  = help: write the lower limit and the upper, as in `scale_y(limits: [0, 100])`; `NA` leaves an end to the values drawn, as in `limits: [0, NA]`
+  = help: write the lower limit and the upper, as in `scale_y(limits: [0, 100])`. `NA` leaves an end to the values drawn, as in `limits: [0, NA]`
 
 == limits_the_wrong_way
 error[Z0401]: the lower limit of `scale_y` must be below the upper, but they are 10 and 2
@@ -124,7 +124,7 @@ error[Z0401]: the lower limit of `scale_y` must be below the upper, but they are
 3 | d.plot(x: year, y: sales).scale_y(limits: [10, 2])
   |                                           ^^^^^^^ not two limits
   |
-  = help: write the lower limit and the upper, as in `scale_y(limits: [0, 100])`; `NA` leaves an end to the values drawn, as in `limits: [0, NA]`
+  = help: write the lower limit and the upper, as in `scale_y(limits: [0, 100])`. `NA` leaves an end to the values drawn, as in `limits: [0, NA]`
 
 == limits_of_text
 error[Z0401]: `limits:` of `scale_y` is a list of two numbers, the lower limit and the upper
@@ -133,7 +133,7 @@ error[Z0401]: `limits:` of `scale_y` is a list of two numbers, the lower limit a
 3 | d.plot(x: year, y: sales).scale_y(limits: ["a", "b"])
   |                                           ^^^^^^^^^^ not two limits
   |
-  = help: write the lower limit and the upper, as in `scale_y(limits: [0, 100])`; `NA` leaves an end to the values drawn, as in `limits: [0, NA]`
+  = help: write the lower limit and the upper, as in `scale_y(limits: [0, 100])`. `NA` leaves an end to the values drawn, as in `limits: [0, NA]`
 
 == a_limit_off_the_scale
 error[Z0401]: a limit of 0 has no place on the `y` axis: a log scale holds the values above 0
@@ -142,7 +142,7 @@ error[Z0401]: a limit of 0 has no place on the `y` axis: a log scale holds the v
 3 | g.plot(x: year, y: sales).scale_y(log, limits: [0, 100])
   |                                                ^^^^^^^^ not two limits
   |
-  = help: write the lower limit and the upper, as in `scale_y(limits: [0, 100])`; `NA` leaves an end to the values drawn, as in `limits: [0, NA]`
+  = help: write the lower limit and the upper, as in `scale_y(limits: [0, 100])`. `NA` leaves an end to the values drawn, as in `limits: [0, NA]`
 
 == limits_that_are_a_number
 error[Z0401]: `limits` of `scale_y` must be a List, but this is an Int

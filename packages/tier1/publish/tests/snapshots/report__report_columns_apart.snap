@@ -119,7 +119,7 @@ report([d.reg(y ~ a), d.reg(y ~ b), d.reg(y ~ a + b)])
 --- messages ---
 note: data/holes.csv read as CSV: 6 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 5) (line 2)
-  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+  = help: check the row's values. `influence()` lists leverage, Cook's distance and studentized residuals by row
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 4) (line 2)
-  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+  = help: check the row's values. `influence()` lists leverage, Cook's distance and studentized residuals by row
 [exit 0]

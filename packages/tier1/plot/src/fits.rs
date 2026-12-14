@@ -39,7 +39,7 @@ fn fitted(ctx: &CallContext<'_>, args: &Args, name: &str) -> Result<Rc<Fit>, Fai
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(0), "the result of a test")
-            .help("a test prints its statistic and its p-value; fit a model with `reg` to plot its coefficients"),
+            .help("a test prints its statistic and its p-value. Fit a model with `reg` to plot its coefficients"),
         )),
         other => Err(fail(
             Diagnostic::error(
@@ -289,7 +289,7 @@ fn chosen_terms(ctx: &CallContext<'_>, args: &Args, all: &[String]) -> Result<Ve
                 Diagnostic::error("Z0414", format!("`{name}` is not a term of {}", if args.get(C_FIT).is_some_and(|v| matches!(v, Value::List(_))) { "any of these fits" } else { "this fit" }))
                     .in_file(ctx.script)
                     .primary(ctx.span_of(C_TERMS), "unknown term")
-                    .help(format!("the terms are {listed}; a part of an interaction, or the variable of a category, may be named too")),
+                    .help(format!("the terms are {listed}. A part of an interaction, or the variable of a category, may be named too")),
             ));
         }
         for term in found {
@@ -409,7 +409,7 @@ fn of_several(
                 )
                 .in_file(ctx.script)
                 .primary(ctx.span_of(C_FIT), "fits that cannot be read against each other")
-                .help("draw each with its own `coef_plot()`; `report` sets them side by side in a table and notes the difference"),
+                .help("draw each with its own `coef_plot()`. `report` sets them side by side in a table and notes the difference"),
             ));
         }
         if fits[k].level != fits[0].level {
@@ -873,7 +873,7 @@ fn pr_curve(
     )?;
     let area = test.estimate.as_ref().map_or(String::new(), |e| {
         format!(
-            "average precision {}; a ranking at random keeps {}",
+            "average precision {}. A ranking at random keeps {}",
             zeff_core::display::fixed(e.value, e.decimals),
             zeff_core::display::fixed(prevalence, e.decimals)
         )

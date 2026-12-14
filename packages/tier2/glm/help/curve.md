@@ -141,7 +141,7 @@ curve: g, ROC
 glm: union ~ educ + exper + exper^2 + female + industry, binomial, logit
 N = 18,390: 5,849 with `union` 1 and 12,541 with 0
 area under the curve = 0.6523   95% CI [0.6439, 0.6607]
-the curve has 5,721 points, one for each distinct fitted probability; `estimates()` gives them and `plot()` draws the curve
+the curve has 5,721 points, one for each distinct fitted probability. `estimates()` gives them and `plot()` draws the curve
 the interval is DeLong's, from the placements of the ones among the noughts and of the noughts among the ones
 
 // The area as a number.
@@ -174,7 +174,7 @@ frame: 4 rows × 3 variables
 curve: union ~ educ + exper + exper^2 + female + industry, ROC
 N = 4,995: 1,562 with `union` 1 and 3,433 with 0 among the rows of `newdata` (5 left out for NA in a variable of the model)
 area under the curve = 0.6586   95% CI [0.6426, 0.6747]
-the curve has 3,046 points, one for each distinct fitted probability; `estimates()` gives them and `plot()` draws the curve
+the curve has 3,046 points, one for each distinct fitted probability. `estimates()` gives them and `plot()` draws the curve
 the interval is DeLong's, from the placements of the ones among the noughts and of the noughts among the ones
 
 // The curve as a figure: sensitivity against one less the specificity, over the diagonal.
@@ -203,7 +203,7 @@ curve: g, precision–recall
 glm: union ~ educ + exper + exper^2 + female + industry, binomial, logit
 N = 18,390: 5,849 with `union` 1 and 12,541 with 0
 average precision = 0.4571
-the curve has 5,721 points, one for each distinct fitted probability; `estimates()` gives them and `plot()` draws the curve
+the curve has 5,721 points, one for each distinct fitted probability. `estimates()` gives them and `plot()` draws the curve
 a ranking at random has a precision of 0.3181, the share of ones among the rows
 
 // Its figure: precision against recall, over the level a ranking at random keeps.
@@ -218,5 +218,5 @@ plot: precision against recall
       1   lines   its own frame       2   x recall, y precision, color grey, width 0.5, linetype dashed, 1 line
       2   lines   the frame       5,721   width 1, 1 line
 
-caption: average precision 0.4571; a ranking at random keeps 0.3181
+caption: average precision 0.4571. A ranking at random keeps 0.3181
 coordinates: fixed, one unit of `y` as long as one of `x`

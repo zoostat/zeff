@@ -339,7 +339,7 @@ fn graphs_worked_by_hand() {
         printed(
             "dag {\n    offer -> training -> productivity\n    region -> [offer, productivity]\n    training <-> productivity\n}.instruments(exposure: training, outcome: productivity)\n"
         ),
-        "instruments: 1 for the effect of training on productivity\n\n  instrument   given\n  offer        region\n\nan instrument with variables under `given` is valid only with those held fixed in the model\n"
+        "instruments: 1 for the effect of training on productivity\n\n  instrument   given\n  offer        region\n\nan instrument with variables under `given` is valid only with those kept fixed in the model\n"
     );
     // A cause of the instrument is an instrument too; a variable that also acts on the
     // outcome, or that the exposure brings about, is none.

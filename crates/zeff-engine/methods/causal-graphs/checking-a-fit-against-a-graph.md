@@ -29,7 +29,7 @@ the regressors are not a sufficient adjustment set for the effect of training on
   training    the exposure
   tenure      a mediator: removes part of the effect
 warning[W0510]: tenure lies on the path training → tenure → productivity (line 5)
-  = help: adjusting for a mediator removes part of the effect of training; drop tenure to estimate the total effect
+  = help: adjusting for a mediator removes part of the effect of training. Drop tenure to estimate the total effect
 
 ## What it uses
 check exposure:

@@ -55,4 +55,4 @@ over-identification: Sargan's statistic, chi2(1) = 2.65   p = 0.103
 endogeneity: Durbin–Wu–Hausman F(1, 3,002) = 3.87   p = 0.049
 note: data/card.csv read as CSV: 3,010 rows × 35 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 warning[W1007]: weak instruments: the Cragg–Donald F is 9.45, under 10 (line 2)
-  = help: with weak instruments the estimate leans towards the least-squares one and its confidence interval is too narrow; `ar_test()` gives a test and a confidence set that hold however weak the instruments are
+  = help: with weak instruments the estimate leans towards the least-squares one and its confidence interval is too narrow. `ar_test()` gives a test and a confidence set that hold however weak the instruments are

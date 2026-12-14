@@ -2481,10 +2481,10 @@ impl<'a> Interpreter<'a> {
             Diagnostic::error(
                 "Z0220",
                 format!(
-                    "a failed value cannot be used {how}. It failed with {} at {}: {}",
+                    "a failed value cannot be used {how}. It failed with {} at {}. {}",
                     failure.code,
                     failure.place(),
-                    failure.message
+                    capitalised(&failure.message)
                 ),
             )
             .in_file(self.script)
@@ -5727,4 +5727,12 @@ fn types_match(form: &BuiltinForm, values: &[Option<Value>], exact: bool) -> boo
                 })
             }
         })
+}
+
+/// A sentence's first letter in a capital: the failure's own message opens a sentence.
+fn capitalised(text: &str) -> String {
+    let mut chars = text.chars();
+    chars.next().map_or(String::new(), |first| {
+        first.to_uppercase().chain(chars).collect()
+    })
 }

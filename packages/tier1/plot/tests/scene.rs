@@ -2874,7 +2874,7 @@ fn version_1_reserves_four_names_and_a_scene_that_holds_one_is_not_drawn() {
     assert_eq!(
         animated.undrawn().as_deref(),
         Some(
-            "this scene holds `frame`, the place of a scene in an animation, which this version of Zeff does not draw; it was made by a later version, which can draw it"
+            "this scene holds `frame`, the place of a scene in an animation, which this version of Zeff does not draw. It was made by a later version, which can draw it"
         )
     );
     let mut mapped = drawn.clone();

@@ -24,7 +24,7 @@ error[Z0803]: glm: `taken` perfectly predicts `training` (separation)
  --> examples.zeff:2:34
   |
 2 | staff.add(taken = training == 1).glm(training ~ taken, family: binomial)
-  |                                  ^^^ estimates diverge; maximum likelihood does not exist
+  |                                  ^^^ estimates diverge. Maximum likelihood does not exist
   |
   = help: drop or combine the predictor, or check how `training` was coded
 

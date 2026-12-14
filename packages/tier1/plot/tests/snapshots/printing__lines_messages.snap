@@ -36,7 +36,7 @@ error[Z0401]: the plot places `wage` on a linear scale along `y`, but `industry`
 4 | w.plot(x: year, y: wage).lines(y: industry)
   |                                   ^^^^^^^^ `industry` is of another kind
   |
-  = help: the layers of a plot share one axis, so what is mapped to `y` must all be categories (a Str or a Category), all be numbers or all be dates (a Date or a DateTime); `category(v)` makes categories of a number
+  = help: the layers of a plot share one axis, so what is mapped to `y` must all be categories (a Str or a Category), all be numbers or all be dates (a Date or a DateTime). `category(v)` makes categories of a number
 
 == no_such_group
 error[Z0101]: no variable `unionn` in `u`
@@ -99,7 +99,7 @@ error[Z0401]: `lines` gives each category a type of line, so `wage` must be a Bo
 4 | u.plot(x: year, y: wage).lines(linetype: wage)
   |                                          ^^^^ not categories
   |
-  = help: a type of line shows a category; make the number categories first, as in `u.add(wage = category(wage))`
+  = help: a type of line shows a category. Make the number categories first, as in `u.add(wage = category(wage))`
 
 == not_a_type
 error[Z0401]: `linetype:` of `lines` is "dash", which is not a type of line
@@ -126,7 +126,7 @@ error[Z0401]: `linetype:` of `lines` is "union", which is not a type of line
 4 | u.plot(x: year, y: wage).lines(linetype: "union")
   |                                          ^^^^^^^ not a type of line
   |
-  = help: a string sets one type for every line; to give each category of `union` a type, write it without quotation marks, `linetype: union`
+  = help: a string sets one type for every line. To give each category of `union` a type, write it without quotation marks, `linetype: union`
 
 == a_type_computed
 error[Z0401]: `linetype:` of `lines` takes a variable of the frame or a string, not an expression
@@ -144,7 +144,7 @@ error[Z0401]: `width:` of `lines` is the width of a line in points of 1/72 inch,
 4 | u.plot(x: year, y: wage).lines(width: 0)
   |                                       ^ not a width
   |
-  = help: write a width such as 0.5 or 2; without `width:` a line is 1 wide
+  = help: write a width such as 0.5 or 2. Without `width:` a line is 1 wide
 
 == a_negative_width
 error[Z0401]: `width:` of `lines` is the width of a line in points of 1/72 inch, above 0, but this is -1
@@ -153,7 +153,7 @@ error[Z0401]: `width:` of `lines` is the width of a line in points of 1/72 inch,
 4 | u.plot(x: year, y: wage).lines(width: -1)
   |                                       ^^ not a width
   |
-  = help: write a width such as 0.5 or 2; without `width:` a line is 1 wide
+  = help: write a width such as 0.5 or 2. Without `width:` a line is 1 wide
 
 == a_width_in_words
 error[Z0401]: `width` of `lines` must be a Float, but this is a Str

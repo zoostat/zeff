@@ -527,7 +527,7 @@ fn datetimes_with_offsets_are_converted_to_utc_with_a_warning() {
     assert_eq!(r.messages[0].severity, Severity::Warning);
     assert_eq!(
         notes(&r),
-        ["W0702 2 values of at carried a time-zone offset and were converted to UTC"]
+        ["W0702 2 values of at had a time-zone offset and were converted to UTC"]
     );
 }
 
@@ -1066,7 +1066,7 @@ fn names_snake_renames_awkward_headers_and_says_so() {
     assert_eq!(
         notes(&r),
         [
-            "names: snake renamed 4 columns: `Gross Sales (total)` → `gross_sales_total`, `café` → `cafe`, `2024` → `x2024`, `日本語` → `v5`"
+            "`names: snake` renamed 4 columns: `Gross Sales (total)` to `gross_sales_total`, `café` to `cafe`, `2024` to `x2024`, `日本語` to `v5`"
         ]
     );
     let unchanged = read_with(

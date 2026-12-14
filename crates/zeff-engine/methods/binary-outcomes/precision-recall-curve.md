@@ -23,7 +23,7 @@ curve: g, precision–recall
 glm: training ~ offer + age + distance, binomial, logit
 N = 2,400: 1,188 with `training` 1 and 1,212 with 0
 average precision = 0.7461
-the curve has 2,196 points, one for each distinct fitted probability; `estimates()` gives them and `plot()` draws the curve
+the curve has 2,196 points, one for each distinct fitted probability. `estimates()` gives them and `plot()` draws the curve
 a ranking at random has a precision of 0.4950, the share of ones among the rows
 
 ## What it uses

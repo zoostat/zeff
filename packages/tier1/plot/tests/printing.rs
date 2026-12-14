@@ -3843,29 +3843,29 @@ fn panels_with_axes_of_their_own_read_sensibly_as_text() {
     let text = printed(&script);
     let by = "panels: 3 by site: east, north, south";
     assert_eq!(
-        text.matches(&format!("{by}; each with its own `y` axis\n"))
+        text.matches(&format!("{by}, each with its own `y` axis\n"))
             .count(),
         3,
         "{text}"
     );
     assert_eq!(
-        text.matches(&format!("{by}; each with its own `x` axis\n"))
+        text.matches(&format!("{by}, each with its own `x` axis\n"))
             .count(),
         1
     );
     assert_eq!(
-        text.matches(&format!("{by}; each with its own `x` and `y` axes\n"))
+        text.matches(&format!("{by}, each with its own `x` and `y` axes\n"))
             .count(),
         1
     );
     assert_eq!(text.matches(&format!("{by}\n")).count(), 1);
     assert!(
-        text.contains("2 columns by arm (a, b); each column with its own `x` axis and each row with its own `y` axis\n"),
+        text.contains("2 columns by arm (a, b), each column with its own `x` axis and each row with its own `y` axis\n"),
         "{text}"
     );
     assert!(
         text.contains(
-            "panels: 3, 3 rows by site (east, north, south); each row with its own `y` axis\n"
+            "panels: 3, 3 rows by site (east, north, south), each row with its own `y` axis\n"
         ),
         "{text}"
     );
@@ -5248,15 +5248,15 @@ fn the_boundaries_say_their_code_and_their_reason() {
             "free scales with one panel",
             sites,
             "d.where(site == \"east\").plot(x: week, y: count).points().facet(by: site, scales: free)",
-            "panels: 1 by site: east; each with its own `x` and `y` axes\n",
-            "one panel with its own axes, said: panels: 1 by site: east; each with its own `x` and `y` axes",
+            "panels: 1 by site: east, each with its own `x` and `y` axes\n",
+            "one panel with its own axes, said: panels: 1 by site: east, each with its own `x` and `y` axes",
         ),
         (
             "facet",
             "free scales in flipped coordinates",
             sites,
             "p.facet(by: site, scales: free).coord(flip)",
-            "panels: 3 by site: east, north, south; each with its own `x` and `y` axes\ncoordinates: flipped, `x` up the side and `y` along the foot\n",
+            "panels: 3 by site: east, north, south, each with its own `x` and `y` axes\ncoordinates: flipped, `x` up the side and `y` along the foot\n",
             "drawn: flipped coordinates take panels with axes of their own",
         ),
     ] {

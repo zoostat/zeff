@@ -18,4 +18,4 @@ log-likelihood -11,415.06, AIC 22,838.13, McFadden R² 0.007
 deviance 22,830.13 on 18,386 df, null deviance 23,001.97 on 18,389 df
 converged in 7 iterations of Fisher scoring
 warning[W1001]: near-singular regressors: the condition number of the scaled, weighted design is 7.602e10 (line 1)
-  = help: two regressors are almost the same column, so their estimates are poorly determined; drop one, or combine them
+  = help: two regressors are almost the same column, so their estimates are poorly determined. Drop one, or combine them

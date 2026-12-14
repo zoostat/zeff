@@ -50,13 +50,13 @@ R² within 0.953, R² overall 0.990
 warning[W1002]: few clusters: 4 clusters give clustered errors little to rest on (line 6)
   = help: the wild cluster bootstrap (`se: bootstrap`, release 1.1) is the usual remedy below 30 clusters
 ----
-error[Z0802]: no regressor remains: every one is absorbed by fe: unit + year (`event=-2`, `event=0`, `event=1`)
+error[Z0802]: no regressor remains: every one is absorbed by `fe: unit + year` (`event=-2`, `event=0`, `event=1`)
  --> scripts/main.zeff:2:3
   |
 2 | d.reg(y ~ event(year, treat), fe: unit + year)
   |   ^^^ nothing varies within the effects' levels
   |
-  = help: a regressor must vary within the levels of every effect; the leads and lags of units all treated at once are the time effects themselves, so drop the time effect or add never-treated units
+  = help: a regressor must vary within the levels of every effect. The leads and lags of units all treated at once are the time effects themselves, so drop the time effect or add never-treated units
 ----
 reg: y ~ event(year, treat), fe: unit + year
 N = 16 (no singletons)

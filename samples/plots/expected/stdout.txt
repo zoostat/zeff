@@ -88,4 +88,4 @@ plot: wage against exper
       1   points   the frame     216   size 3, alpha 0.6
 
 legend: under the panel
-panels: 4 by industry: Construction, Retail, Finance, Education; each with its own `y` axis
+panels: 4 by industry: Construction, Retail, Finance, Education, each with its own `y` axis

@@ -508,7 +508,7 @@ pub fn residual_plot(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fai
             Diagnostic::error("Z0401", format!("`type:` does not apply: {why}"))
                 .in_file(ctx.script)
                 .primary(ctx.span_of(TYPE), "not a kind of residual of this fit")
-                .help("leave `type:` out; it chooses among the residuals of a `glm`: `deviance`, `pearson`, `response` or `working`"),
+                .help("leave `type:` out. It chooses among the residuals of a `glm`: `deviance`, `pearson`, `response` or `working`"),
         )
     })?;
     let unbuilt =
@@ -530,7 +530,7 @@ pub fn residual_plot(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fai
                 )
                 .in_file(ctx.script)
                 .primary(ctx.span_of(FIT), "too many observations to draw each")
-                .help("`fit.residuals()` gives the residuals as numbers, a row for each row of the frame; for a model of a 0/1 outcome, `kind: binned` draws bins and takes any number"),
+                .help("`fit.residuals()` gives the residuals as numbers, a row for each row of the frame. For a model of a 0/1 outcome, `kind: binned` draws bins and takes any number"),
             ));
         }
     }
@@ -559,7 +559,7 @@ pub fn residual_plot(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fai
                 )
                 .in_file(ctx.script)
                 .primary(ctx.span_of(FIT), "a fit with several effects in `fe:`")
-                .help("`kind: fitted` and `kind: histogram` draw its residuals as they are; with one effect in `fe:` every kind is drawn; under several effects the leverage, and with it the standardized residuals, arrive with release 1.1"),
+                .help("`kind: fitted` and `kind: histogram` draw its residuals as they are. With one effect in `fe:` every kind is drawn. Under several effects the leverage, and with it the standardized residuals, arrive with release 1.1"),
             );
         }
         fail(

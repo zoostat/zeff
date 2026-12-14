@@ -2,13 +2,13 @@
 source: packages/tier2/regress/tests/fixed_effects.rs
 expression: all
 ---
-error[Z0801]: no row remains to fit the model: every row is a singleton of fe: id
+error[Z0801]: no row remains to fit the model: every row is a singleton of `fe: id`
  --> scripts/main.zeff:2:3
   |
 2 | d.reg(y ~ x, fe: id)
   |   ^^^ nothing to estimate within the effects
   |
-  = help: an effect whose every level has one row absorbs every row; use a coarser effect, or leave it out
+  = help: an effect whose every level has one row absorbs every row. Use a coarser effect, or leave it out
 ----
 reg: y ~ x, fe: g
 N = 5 (no singletons)
@@ -48,12 +48,12 @@ standard errors: classical
   x        6.5385      6.4976      1.01     0.360   [-10.1642, 23.2411]
 
 R² within 0.168, R² overall 0.887
-warning[W1004]: little variation left after fe: g: `x` keeps 0.16% of its variation (line 2)
-  = help: the regressor barely varies within the effects' groups, so its estimate is poorly determined; a coarser effect, or the regressor's group mean as a control, keeps the variation
-warning[W1004]: little variation left after fe: g: `x` keeps 0.23% of its variation (line 3)
-  = help: the regressor barely varies within the effects' groups, so its estimate is poorly determined; a coarser effect, or the regressor's group mean as a control, keeps the variation
+warning[W1004]: little variation left after `fe: g`, where `x` keeps 0.16% of its variation (line 2)
+  = help: the regressor barely varies within the effects' groups, so its estimate is poorly determined. A coarser effect, or the regressor's group mean as a control, keeps the variation
+warning[W1004]: little variation left after `fe: g`, where `x` keeps 0.23% of its variation (line 3)
+  = help: the regressor barely varies within the effects' groups, so its estimate is poorly determined. A coarser effect, or the regressor's group mean as a control, keeps the variation
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 4) (line 3)
-  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+  = help: check the row's values. `influence()` lists leverage, Cook's distance and studentized residuals by row
 ----
 reg: y ~ x, fe: g
 N = 6 (no singletons)
@@ -85,7 +85,7 @@ standard errors: classical
 
 R² within 0.985, R² overall 0.998
 warning[W1006]: 2 observations drive a coefficient: removing one moves an estimate by more than its standard error (rows 4, 6) (line 2)
-  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+  = help: check the row's values. `influence()` lists leverage, Cook's distance and studentized residuals by row
 ----
 error[Z0401]: `firm` is a fixed effect of `fe:` and a variable of the formula too
  --> scripts/main.zeff:2:41
@@ -93,7 +93,7 @@ error[Z0401]: `firm` is a fixed effect of `fe:` and a variable of the formula to
 2 | w.reg(log(wage) ~ educ + log(firm), fe: firm)
   |                                         ^^^^ absorbed and in the model
   |
-  = help: an absorbed effect cannot be a regressor or the outcome as well; drop it from `fe:` or from the formula
+  = help: an absorbed effect cannot be a regressor or the outcome as well. Drop it from `fe:` or from the formula
 ----
 error[Z0401]: `firm` is a fixed effect of `fe:` and a variable of the formula too
  --> scripts/main.zeff:2:38
@@ -101,7 +101,7 @@ error[Z0401]: `firm` is a fixed effect of `fe:` and a variable of the formula to
 2 | w.reg(log(wage) ~ educ + firm^2, fe: firm)
   |                                      ^^^^ absorbed and in the model
   |
-  = help: an absorbed effect cannot be a regressor or the outcome as well; drop it from `fe:` or from the formula
+  = help: an absorbed effect cannot be a regressor or the outcome as well. Drop it from `fe:` or from the formula
 ----
 error[Z0401]: `firm` is a fixed effect of `fe:` and a variable of the formula too
  --> scripts/main.zeff:2:39
@@ -109,7 +109,7 @@ error[Z0401]: `firm` is a fixed effect of `fe:` and a variable of the formula to
 2 | w.reg(log(wage) ~ educ + (-firm), fe: firm)
   |                                       ^^^^ absorbed and in the model
   |
-  = help: an absorbed effect cannot be a regressor or the outcome as well; drop it from `fe:` or from the formula
+  = help: an absorbed effect cannot be a regressor or the outcome as well. Drop it from `fe:` or from the formula
 ----
 error[Z0401]: `firm` is a fixed effect of `fe:` and a variable of the formula too
  --> scripts/main.zeff:2:51
@@ -117,7 +117,7 @@ error[Z0401]: `firm` is a fixed effect of `fe:` and a variable of the formula to
 2 | w.reg(log(wage) ~ educ + is_in(educ, [firm]), fe: firm)
   |                                                   ^^^^ absorbed and in the model
   |
-  = help: an absorbed effect cannot be a regressor or the outcome as well; drop it from `fe:` or from the formula
+  = help: an absorbed effect cannot be a regressor or the outcome as well. Drop it from `fe:` or from the formula
 ----
 error[Z0401]: `firm` is a fixed effect of `fe:` and a variable of the formula too
  --> scripts/main.zeff:2:41
@@ -125,7 +125,7 @@ error[Z0401]: `firm` is a fixed effect of `fe:` and a variable of the formula to
 2 | w.reg(log(wage) ~ educ + educ:firm, fe: firm)
   |                                         ^^^^ absorbed and in the model
   |
-  = help: an absorbed effect cannot be a regressor or the outcome as well; drop it from `fe:` or from the formula
+  = help: an absorbed effect cannot be a regressor or the outcome as well. Drop it from `fe:` or from the formula
 ----
 error[Z0401]: `x1` is a fixed effect of `fe:` and a variable of the formula too
  --> scripts/main.zeff:2:23
@@ -133,7 +133,7 @@ error[Z0401]: `x1` is a fixed effect of `fe:` and a variable of the formula too
 2 | d.reg(y ~ x1..x3, fe: x1)
   |                       ^^ absorbed and in the model
   |
-  = help: an absorbed effect cannot be a regressor or the outcome as well; drop it from `fe:` or from the formula
+  = help: an absorbed effect cannot be a regressor or the outcome as well. Drop it from `fe:` or from the formula
 ----
 error[Z0401]: `x2` is a fixed effect of `fe:` and a variable of the formula too
  --> scripts/main.zeff:2:23
@@ -141,7 +141,7 @@ error[Z0401]: `x2` is a fixed effect of `fe:` and a variable of the formula too
 2 | d.reg(y ~ x1..x3, fe: x2)
   |                       ^^ absorbed and in the model
   |
-  = help: an absorbed effect cannot be a regressor or the outcome as well; drop it from `fe:` or from the formula
+  = help: an absorbed effect cannot be a regressor or the outcome as well. Drop it from `fe:` or from the formula
 ----
 reg: y ~ x1..x3, fe: g
 N = 8 (no singletons)
@@ -166,9 +166,9 @@ standard errors: classical
 
 R² within 0.982, R² overall 0.982
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 2) (line 2)
-  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+  = help: check the row's values. `influence()` lists leverage, Cook's distance and studentized residuals by row
 warning[W1006]: 2 observations drive a coefficient: removing one moves an estimate by more than its standard error (rows 5, 6) (line 3)
-  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+  = help: check the row's values. `influence()` lists leverage, Cook's distance and studentized residuals by row
 ----
 error[Z0401]: the range `x3..x1` runs backwards: `x1` comes before `x3` in the frame
  --> scripts/main.zeff:2:3
@@ -205,7 +205,7 @@ standard errors: classical
   x        0.8824      0.1500      5.88     0.028   [0.2371, 1.5276]
 
 R² within 0.945, R² overall 0.984
-note: `z` is absorbed by fe: g and was dropped (line 2)
+note: `z` is absorbed by `fe: g` and was dropped (line 2)
 ----
 reg: y ~ x, fe: day
 N = 6 (no singletons)
@@ -226,7 +226,7 @@ standard errors: classical
 
 R² within 0.942, R² overall 0.998
 warning[W1006]: 4 observations drive a coefficient: removing one moves an estimate by more than its standard error (rows 1, 2, 5, 6) (line 2)
-  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+  = help: check the row's values. `influence()` lists leverage, Cook's distance and studentized residuals by row
 ----
 reg: y ~ x, fe: g
 N = 5 (1 row with zero weight left out, 1 row dropped as a singleton)
@@ -249,7 +249,7 @@ standard errors: classical
 R² within 0.974, R² overall 0.990
 note: 1 row with a zero weight left out of the estimate and the observation count (line 2)
 warning[W1006]: 4 observations drive a coefficient: removing one moves an estimate by more than its standard error (rows 1, 2, 5, 6) (line 4)
-  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+  = help: check the row's values. `influence()` lists leverage, Cook's distance and studentized residuals by row
 ----
 reg: log(wage) ~ educ + female, fe: firm
 N = 18,201 (211 rows dropped for NA in model variables, no singletons)
@@ -321,7 +321,7 @@ error[Z0401]: `firm` is a fixed effect of `fe:` and a variable of the formula to
 2 | w.reg(log(wage) ~ educ + firm, fe: firm)
   |                                    ^^^^ absorbed and in the model
   |
-  = help: an absorbed effect cannot be a regressor or the outcome as well; drop it from `fe:` or from the formula
+  = help: an absorbed effect cannot be a regressor or the outcome as well. Drop it from `fe:` or from the formula
 ----
 reg: log(wage) ~ educ, fe: firm:year
 N = 17,090 (211 rows dropped for NA in model variables, 1,111 rows dropped as singletons)
@@ -380,7 +380,7 @@ error[Z0304]: `influence` on a fit with several fixed effects is not available i
 2 | w.reg(log(wage) ~ educ, fe: firm + year).influence()
   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ a fit with several effects in `fe:`
   |
-  = help: with one effect in `fe:` the leverage, Cook's distance and studentized residuals are available; under several effects they arrive with release 1.1; `residuals()` and `fitted()` are available now
+  = help: with one effect in `fe:` the leverage, Cook's distance and studentized residuals are available. Under several effects they arrive with release 1.1. `residuals()` and `fitted()` are available now
 ----
 error[Z0101]: no variable `nowhere` in `w`
  --> scripts/main.zeff:2:29
@@ -505,8 +505,8 @@ standard errors: clustered by worker (3,878 clusters, CR1)
   exper^2    -0.0009      0.0001    -10.16    <0.001   [-0.0010, -0.0007]
 
 R² within 0.007, R² overall 0.692
-warning[W1004]: little variation left after fe: worker + year: `exper` keeps 0.89% of its variation (line 2)
-  = help: the regressor barely varies within the effects' groups, so its estimate is poorly determined; a coarser effect, or the regressor's group mean as a control, keeps the variation
+warning[W1004]: little variation left after `fe: worker + year`, where `exper` keeps 0.89% of its variation (line 2)
+  = help: the regressor barely varies within the effects' groups, so its estimate is poorly determined. A coarser effect, or the regressor's group mean as a control, keeps the variation
 ----
                            (1)              (2)
   educ                  0.056***         0.054***

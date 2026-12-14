@@ -34,7 +34,7 @@ error[Z0401]: `ratio:` of `coord` goes with `fixed`, but the coordinates are `po
 3 | p.coord(polar, ratio: 2)
   |                       ^ a ratio without `fixed`
   |
-  = help: write `coord(fixed, ratio: 2)` for a panel in which a unit of `y` is as long as two units of `x`; the other coordinates take the shape of the page
+  = help: write `coord(fixed, ratio: 2)` for a panel in which a unit of `y` is as long as two units of `x`. The other coordinates take the shape of the page
 
 == a_rug_then_polar
 error[Z0401]: a rug has no place in polar coordinates: its ticks stand along the straight edges of a panel, and a circle has none
@@ -61,7 +61,7 @@ error[Z0401]: a page of 30 by 30 mm is too small for this plot: its labels, neve
 3 | export(p.coord(polar), "small.svg", size: [30, 30])
   |                                           ^^^^^^^^ too small a page
   |
-  = help: a panel needs 12.7 mm each way; give a larger `size:`, as `one_column` (89 by 66 mm) or `two_column` (183 by 110 mm), or shorten the labels
+  = help: a panel needs 12.7 mm each way. Give a larger `size:`, as `one_column` (89 by 66 mm) or `two_column` (183 by 110 mm), or shorten the labels
 
 == a_ratio_without_fixed
 error[Z0401]: `ratio:` of `coord` goes with `fixed`, but the coordinates are `cartesian`
@@ -70,7 +70,7 @@ error[Z0401]: `ratio:` of `coord` goes with `fixed`, but the coordinates are `ca
 3 | p.coord(ratio: 2)
   |                ^ a ratio without `fixed`
   |
-  = help: write `coord(fixed, ratio: 2)` for a panel in which a unit of `y` is as long as two units of `x`; the other coordinates take the shape of the page
+  = help: write `coord(fixed, ratio: 2)` for a panel in which a unit of `y` is as long as two units of `x`. The other coordinates take the shape of the page
 
 == a_ratio_with_flip
 error[Z0401]: `ratio:` of `coord` goes with `fixed`, but the coordinates are `flip`
@@ -79,7 +79,7 @@ error[Z0401]: `ratio:` of `coord` goes with `fixed`, but the coordinates are `fl
 3 | p.coord(flip, ratio: 2)
   |                      ^ a ratio without `fixed`
   |
-  = help: write `coord(fixed, ratio: 2)` for a panel in which a unit of `y` is as long as two units of `x`; the other coordinates take the shape of the page
+  = help: write `coord(fixed, ratio: 2)` for a panel in which a unit of `y` is as long as two units of `x`. The other coordinates take the shape of the page
 
 == a_ratio_of_zero
 error[Z0401]: `ratio:` of `coord` is how many units of `x` are as long as one unit of `y`, and must be above 0, but this is 0
@@ -88,7 +88,7 @@ error[Z0401]: `ratio:` of `coord` is how many units of `x` are as long as one un
 3 | p.coord(fixed, ratio: 0)
   |                       ^ not a ratio
   |
-  = help: `coord(fixed)` gives a unit of `y` the length of a unit of `x`; `coord(fixed, ratio: 2)` makes a unit of `y` twice as long, and `ratio: 0.5` half as long
+  = help: `coord(fixed)` gives a unit of `y` the length of a unit of `x`. `coord(fixed, ratio: 2)` makes a unit of `y` twice as long, and `ratio: 0.5` half as long
 
 == a_ratio_below_zero
 error[Z0401]: `ratio:` of `coord` is how many units of `x` are as long as one unit of `y`, and must be above 0, but this is -1
@@ -97,7 +97,7 @@ error[Z0401]: `ratio:` of `coord` is how many units of `x` are as long as one un
 3 | p.coord(fixed, ratio: -1)
   |                       ^^ not a ratio
   |
-  = help: `coord(fixed)` gives a unit of `y` the length of a unit of `x`; `coord(fixed, ratio: 2)` makes a unit of `y` twice as long, and `ratio: 0.5` half as long
+  = help: `coord(fixed)` gives a unit of `y` the length of a unit of `x`. `coord(fixed, ratio: 2)` makes a unit of `y` twice as long, and `ratio: 0.5` half as long
 
 == a_ratio_that_is_text
 error[Z0401]: `ratio` of `coord` must be a Float, but this is a Str
@@ -115,7 +115,7 @@ error[Z0401]: fixed coordinates make the panel of this plot 420 times as high as
 3 | export(d.plot(x: dose, y: change).points().coord(fixed, ratio: 500), "thin.svg")
   | ^^^^^^ too thin a panel
   |
-  = help: a panel needs 12.7 mm each way; `coord(fixed, ratio: 0.85)` fills this page, and a plot whose two axes do not share a unit needs no `coord(fixed)`
+  = help: a panel needs 12.7 mm each way. `coord(fixed, ratio: 0.85)` fills this page, and a plot whose two axes do not share a unit needs no `coord(fixed)`
 
 == a_panel_too_flat
 error[Z0401]: fixed coordinates make the panel of this plot 600 times as wide as it is high: on a page of 89 by 66 mm that is 73.4 by 0.1 mm
@@ -124,7 +124,7 @@ error[Z0401]: fixed coordinates make the panel of this plot 600 times as wide as
 3 | export(d.plot(x: dose, y: change).points().coord(fixed, ratio: 0.002), "flat.svg")
   | ^^^^^^ too thin a panel
   |
-  = help: a panel needs 12.7 mm each way; `coord(fixed, ratio: 0.85)` fills this page, and a plot whose two axes do not share a unit needs no `coord(fixed)`
+  = help: a panel needs 12.7 mm each way. `coord(fixed, ratio: 0.85)` fills this page, and a plot whose two axes do not share a unit needs no `coord(fixed)`
 
 == two_words
 error[Z0101]: nothing is called `polar` here

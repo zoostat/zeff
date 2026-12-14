@@ -9,7 +9,7 @@ error[Z0406]: `facet` needs `by`, or `rows` or `cols`
 3 | p.facet()
   |   ^^^^^ no variable to part the plot by
   |
-  = help: a plot is parted into panels by a variable, one panel for each of its values, as in `facet(by: industry)`; `facet(rows: union, cols: female)` is a grid, a row of panels for each value of one variable and a column for each value of another
+  = help: a plot is parted into panels by a variable, one panel for each of its values, as in `facet(by: industry)`. `facet(rows: union, cols: female)` is a grid, a row of panels for each value of one variable and a column for each value of another
 
 == an_empty_list
 error[Z0219]: `[]` alone has no type
@@ -45,7 +45,7 @@ error[Z0401]: `by:` of `facet` names `site` twice
 3 | p.facet(by: [site, site])
   |             ^^^^^^^^^^^^ one variable, twice
   |
-  = help: a plot is parted by each variable once; leave the second out
+  = help: a plot is parted by each variable once. Leave the second out
 
 == a_variable_in_quotation_marks
 error[Z0401]: `by` of `facet` must be a Var or Vars, but this is a Str
@@ -81,7 +81,7 @@ error[Z0401]: `by:` of `facet` lays the panels one after another, and `rows:` an
 3 | p.facet(by: site, cols: arm)
   |                         ^^^ a grid, with `by:`
   |
-  = help: for a grid write `facet(rows: union, cols: female)`; for a panel for each pair of values, one after another, write `facet(by: [union, female])`
+  = help: for a grid write `facet(rows: union, cols: female)`. For a panel for each pair of values, one after another, write `facet(by: [union, female])`
 
 == rows_with_by
 error[Z0401]: `by:` of `facet` lays the panels one after another, and `rows:` and `cols:` lay them in a grid: a plot has one or the other
@@ -90,7 +90,7 @@ error[Z0401]: `by:` of `facet` lays the panels one after another, and `rows:` an
 3 | p.facet(by: [site, arm], rows: week)
   |                                ^^^^ a grid, with `by:`
   |
-  = help: for a grid write `facet(rows: union, cols: female)`; for a panel for each pair of values, one after another, write `facet(by: [union, female])`
+  = help: for a grid write `facet(rows: union, cols: female)`. For a panel for each pair of values, one after another, write `facet(by: [union, female])`
 
 == one_variable_down_and_across
 error[Z0401]: `rows:` and `cols:` of `facet` both name `site`
@@ -99,7 +99,7 @@ error[Z0401]: `rows:` and `cols:` of `facet` both name `site`
 3 | p.facet(rows: site, cols: site)
   |                           ^^^^ the variable of the rows
   |
-  = help: a grid has one variable down the page and another across it; for one panel for each value of `site` write `facet(by: site)`
+  = help: a grid has one variable down the page and another across it. For one panel for each value of `site` write `facet(by: site)`
 
 == a_row_the_frame_lacks
 error[Z0101]: no variable `region` in `d`
@@ -135,7 +135,7 @@ error[Z0401]: a page of 50 by 50 mm is too small for the 6 panels of this plot: 
 3 | export(p.facet(rows: site, cols: arm), "grid.svg", size: [50, 50])
   |                                                          ^^^^^^^^ too many panels for the page
   |
-  = help: a panel needs 12.7 mm each way; give a larger `size:`, as `two_column` (183 by 110 mm) or a width and a height in millimetres, or part the plot by a variable with fewer values
+  = help: a panel needs 12.7 mm each way. Give a larger `size:`, as `two_column` (183 by 110 mm) or a width and a height in millimetres, or part the plot by a variable with fewer values
 
 == free_scales_in_fixed_coordinates
 error[Z0401]: panels with axes of their own are not drawn in `fixed` coordinates, where the scales of the plot give every panel one shape
@@ -187,4 +187,4 @@ error[Z0401]: a page of 40 by 40 mm is too small for the 6 panels of this plot: 
 3 | export(d.plot(x: week, y: count).points().facet(by: [site, arm, week, count]), "many.svg", size: [40, 40])
   |                                                                                                  ^^^^^^^^ too many panels for the page
   |
-  = help: a panel needs 12.7 mm each way; give a larger `size:`, as `two_column` (183 by 110 mm) or a width and a height in millimetres, or part the plot by a variable with fewer values
+  = help: a panel needs 12.7 mm each way. Give a larger `size:`, as `two_column` (183 by 110 mm) or a width and a height in millimetres, or part the plot by a variable with fewer values

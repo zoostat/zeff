@@ -57,7 +57,7 @@ R's `min` gives `NA` when a value is missing unless `na.rm = TRUE`; Stata skips 
 - For the smallest and largest together with other statistics, use `summary`.
 
 ## References
-note: The weighted formulas: frequency weights replicate rows; analytic and sampling weights give the mean Σwx / Σw and a variance with the weights scaled to sum to n and divisor n − 1, as Stata's `summarize [aweight]` (the owner's decision of 19 October 2026, docs/decisions.md).
+note: The weighted formulas: frequency weights replicate rows. Analytic and sampling weights give the mean Σwx / Σw and a variance with the weights scaled to sum to n and divisor n − 1, as Stata's `summarize [aweight]` (the owner's decision of 19 October 2026, docs/decisions.md).
 hyndman1996
 
 ## See also

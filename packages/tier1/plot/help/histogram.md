@@ -90,7 +90,7 @@ Mapping a variable to `y`. The height of a bar is the count of its bin, so the l
 
 > dataset(wages).plot(x: educ, y: wage).histogram()
 error[Z0401]: `histogram` has a `y` of its own, the count of each bin, but the plot maps `y` to `wage`
-  = help: start the plot with `x` alone, as in `plot(x: educ).histogram()`; a bar as high as a variable is `bars`
+  = help: start the plot with `x` alone, as in `plot(x: educ).histogram()`. A bar as high as a variable is `bars`
 
 Start the plot with `x` alone: `dataset(wages).plot(x: wage).histogram()`.
 

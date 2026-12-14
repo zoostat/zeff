@@ -271,7 +271,7 @@ fn times_agree_with_r() {
         assert_eq!(lines[i], o["utc"].as_str().unwrap(), "{}", o["text"]);
     }
     assert_eq!(
-        stderr.matches("carried a time-zone offset").count(),
+        stderr.matches("had a time-zone offset").count(),
         offsets.len(),
         "{stderr}"
     );
@@ -281,7 +281,7 @@ fn times_agree_with_r() {
     );
     record("to", "edge cases").edge(
         "a text that ends in Z or in an offset, to DateTime",
-        "the instant in UTC, and a warning that the text carried a time-zone offset",
+        "the instant in UTC, and a warning that the text had a time-zone offset",
     );
     // A date to a time is midnight; a fraction of a second is kept to the microsecond.
     let (lines, stderr) = printed(&[

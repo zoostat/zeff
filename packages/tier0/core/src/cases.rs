@@ -321,7 +321,7 @@ pub fn diagnostic(
         )
         .in_file(script)
         .primary(at(Part::Value(*arm)), "an opaque column")
-        .help("an opaque column is carried, not computed on, until the package that brings its functions (section 4.3 of the Language Reference)"),
+        .help("an opaque column is kept, not computed on, until the package that brings its functions (section 4.3 of the Language Reference)"),
         Trouble::Mixed { start } => Diagnostic::error(
             "Z0214",
             "the arms of a `case` give values of more than one type across the rows",

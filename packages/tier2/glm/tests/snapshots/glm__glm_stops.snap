@@ -4,7 +4,7 @@ expression: "format!(\"{}\\n  {}\\n  = help: {}\\n\\n{}\\n  {}\\n  = help: {}\",
 ---
 glm: `e2` cannot be told from the other regressors at iteration 4, so its estimate does not exist
   a regressor with no information left
-  = help: `e2` is all but a combination of the regressors before it, or the rows that tell it apart have fitted probabilities at 0 or 1; drop it, or combine it with them
+  = help: `e2` is all but a combination of the regressors before it, or the rows that tell it apart have fitted probabilities at 0 or 1. Drop it, or combine it with them
 
 glm: the log-likelihood is not a finite number at iteration 1
   the fit left the range of the arithmetic

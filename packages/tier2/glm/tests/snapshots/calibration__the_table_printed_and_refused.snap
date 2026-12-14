@@ -184,7 +184,7 @@ error[Z0401]: `bins:` is a whole number of 3 or more, but this is 2
 2 | wages.glm(union ~ educ, family: binomial).calibration(bins: 2)
   |                                                             ^ too few groups
   |
-  = help: the test has as many degrees of freedom as groups less two; ten groups is the usual number
+  = help: the test has as many degrees of freedom as groups less two. Ten groups is the usual number
 [exit 1]
 
 === let wages = dataset(wages)
@@ -208,7 +208,7 @@ error[Z0401]: the fitted probabilities of `union` fall into 2 groups, and the te
 2 | wages.glm(union ~ female, family: binomial).calibration()
   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ too few distinct fitted probabilities
   |
-  = help: rows with the same fitted probability stay in one group; a model with one regressor of two values has two groups and nothing to test
+  = help: rows with the same fitted probability stay in one group. A model with one regressor of two values has two groups and nothing to test
 [exit 1]
 
 === let wages = dataset(wages)
@@ -220,7 +220,7 @@ error[Z0401]: `calibration` takes each row as one observation, and this fit has 
 2 | wages.glm(union ~ educ + exper, family: binomial, weights: hours).calibration()
   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ a fit with sampling weights
   |
-  = help: the Hosmer–Lemeshow statistic has its chi-square distribution for rows that are observations; frequency weights count as such, `weight_type: frequency`
+  = help: the Hosmer–Lemeshow statistic has its chi-square distribution for rows that are observations. Frequency weights count as such, `weight_type: frequency`
 [exit 1]
 
 === let wages = dataset(wages)

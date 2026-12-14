@@ -259,7 +259,7 @@ instrumented: training
 instruments: distance
 Kleibergen–Paap F 12.05, effective F 12.05 (critical value 23.11)
 warning[W1007]: weak instruments: the effective F is 12.05, under its critical value of 23.11 (line 19)
-  = help: with weak instruments the estimate leans towards the least-squares one and its confidence interval is too narrow; `ar_test()` gives a test and a confidence set that hold however weak the instruments are
+  = help: with weak instruments the estimate leans towards the least-squares one and its confidence interval is too narrow. `ar_test()` gives a test and a confidence set that hold however weak the instruments are
 
 // Keep the fit under a name to read its parts.
 > let iv = staff.ivreg(productivity ~ training, fe: site, instruments: training ~ offer)

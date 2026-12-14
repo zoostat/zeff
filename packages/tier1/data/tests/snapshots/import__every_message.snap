@@ -30,7 +30,7 @@ note: sold looks like dates (16/10/2026, 04/05/2026, 01/01/2026) and was read as
 2
 1
 note: data/f.csv read as CSV: 2 rows × 1 variable, types guessed. CSV carries no labels, value labels or categories (line 1)
-warning[W0702]: 2 values of at carried a time-zone offset and were converted to UTC (line 1)
+warning[W0702]: 2 values of at had a time-zone offset and were converted to UTC (line 1)
 
 ## normalisation_differs (exit 0)
 2

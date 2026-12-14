@@ -72,7 +72,7 @@ well. The coefficient of the exposure is then what is left of the effect, not th
 > let fit = dataset(staff).reg(productivity ~ training + tenure)
 > let held = fit.check(study, exposure: training)
 warning[W0510]: tenure lies on the path training → tenure → productivity (line 29)
-  = help: adjusting for a mediator removes part of the effect of training; drop tenure to estimate the total effect
+  = help: adjusting for a mediator removes part of the effect of training. Drop tenure to estimate the total effect
 
 For the total effect of training, fit the model without tenure.
 
@@ -116,7 +116,7 @@ the regressors are not a sufficient adjustment set for the effect of training on
   age         harmless: closes no path and opens none
   region      harmless: closes no path and opens none
 warning[W0510]: tenure lies on the path training → tenure → productivity (line 10)
-  = help: adjusting for a mediator removes part of the effect of training; drop tenure to estimate the total effect
+  = help: adjusting for a mediator removes part of the effect of training. Drop tenure to estimate the total effect
 warning[W0511]: no sufficient adjustment set exists: ability is latent and confounds training and productivity (line 10)
   = help: consider an instrument for training, or a front-door design
 
@@ -141,7 +141,7 @@ the regressors are not a sufficient adjustment set for the effect of training on
   regressor   in the graph
   training    the exposure
 warning[W0511]: the regressors leave the back-door path training ← age → productivity open (line 16)
-  = help: { age } is a sufficient adjustment set; `adjustment_sets` lists every one
+  = help: { age } is a sufficient adjustment set. `adjustment_sets` lists every one
 
 // A collider among the controls: tenure is acted on from both sides, and holding it fixed opens a path that was closed.
 > let m_graph = dag {

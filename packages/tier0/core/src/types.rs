@@ -301,7 +301,7 @@ fn offset_warning(ctx: &mut CallContext<'_>, offsets: usize) {
                 } else {
                     format!("{} values", count(offsets as u64))
                 },
-                "carried",
+                "had",
                 if offsets == 1 { "was" } else { "were" }
             ),
         )
@@ -1124,7 +1124,7 @@ pub fn functions() -> Vec<Function> {
                     ),
                     DiagnosticDecl::new(
                         "W0702",
-                        "date-and-time text carried a zone offset, which was applied to reach UTC",
+                        "date-and-time text had a zone offset, which was applied to reach UTC",
                     ),
                 ],
                 help: include_str!("../help/to.md"),

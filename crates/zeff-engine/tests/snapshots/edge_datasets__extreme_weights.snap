@@ -255,7 +255,7 @@ note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guess
 warning[W1003]: extreme weights: the effective sample size is 2 of 30 rows (line 2)
   = help: a few rows carry most of the weight. Check them, or trim the weights
 warning[W1006]: 3 observations drive a coefficient: removing one moves an estimate by more than its standard error (rows 8, 16, 27) (line 2)
-  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+  = help: check the row's values. `influence()` lists leverage, Cook's distance and studentized residuals by row
 
 ==== reg · all the weight on one row
 e.reg(y ~ x, weights: w_one)
@@ -268,7 +268,7 @@ error[Z0802]: no residual degrees of freedom: 1 row and 1 regressor
 2 | e.reg(y ~ x, weights: w_one)
   |   ^^^ as many regressors as rows, or more
   |
-  = help: a model needs more rows than regressors; drop terms or use more data
+  = help: a model needs more rows than regressors. Drop terms or use more data
 
 ==== reg · a third of the weights zero
 e.reg(y ~ x, weights: w_zero)
@@ -337,7 +337,7 @@ note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guess
 warning[W1003]: extreme weights: the effective sample size is 1 of 30 rows (line 2)
   = help: a few rows carry most of the weight. Check them, or trim the weights
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 5) (line 2)
-  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+  = help: check the row's values. `influence()` lists leverage, Cook's distance and studentized residuals by row
 
 ==== reg · a negative weight
 e.reg(y ~ x, weights: w_negative)
@@ -386,7 +386,7 @@ note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guess
 warning[W1003]: extreme weights: the effective sample size is 2 of 30 rows (line 2)
   = help: a few rows carry most of the weight. Check them, or trim the weights
 warning[W1006]: 3 observations drive a coefficient: removing one moves an estimate by more than its standard error (rows 8, 16, 27) (line 2)
-  = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
+  = help: check the row's values. `influence()` lists leverage, Cook's distance and studentized residuals by row
 
 ==== ivreg · weights over eighteen powers of ten
 e.ivreg(y ~ x, instruments: x ~ id, weights: w_wide)
@@ -420,7 +420,7 @@ error[Z0802]: no residual degrees of freedom: 1 row and 1 regressor
 2 | e.ivreg(y ~ x, instruments: x ~ id, weights: w_one)
   |   ^^^^^ as many regressors as rows, or more
   |
-  = help: a model needs more rows than regressors; drop terms or use more data
+  = help: a model needs more rows than regressors. Drop terms or use more data
 
 ==== glm · weights over eighteen powers of ten
 e.glm(passed ~ x, family: binomial, weights: w_wide)
@@ -454,7 +454,7 @@ error[Z0802]: no residual degrees of freedom: 1 row and 1 regressor
 2 | e.glm(passed ~ x, family: binomial, weights: w_one)
   |   ^^^ as many regressors as rows, or more
   |
-  = help: a model needs more rows than regressors; drop terms or use more data
+  = help: a model needs more rows than regressors. Drop terms or use more data
 
 ==== glm · every weight 1e-300
 e.glm(passed ~ x, family: binomial, weights: w_tiny)

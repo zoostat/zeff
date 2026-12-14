@@ -180,7 +180,7 @@ pub fn calibration(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail>
                 )
                 .in_file(ctx.script)
                 .primary(ctx.span_of(BINS), "too few groups")
-                .help("the test has as many degrees of freedom as groups less two; ten groups is the usual number"),
+                .help("the test has as many degrees of freedom as groups less two. Ten groups is the usual number"),
             ));
         }
         Some(other) => {
@@ -205,7 +205,7 @@ pub fn calibration(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail>
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(0), "a fit with sampling weights")
-            .help("the Hosmer\u{2013}Lemeshow statistic has its chi-square distribution for rows that are observations; frequency weights count as such, `weight_type: frequency`"),
+            .help("the Hosmer\u{2013}Lemeshow statistic has its chi-square distribution for rows that are observations. Frequency weights count as such, `weight_type: frequency`"),
         ));
     }
     let rows = rows_of(ctx, &fit, link, None, BINS, "calibration")?;
@@ -222,7 +222,7 @@ pub fn calibration(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail>
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(0), "too few distinct fitted probabilities")
-            .help("rows with the same fitted probability stay in one group; a model with one regressor of two values has two groups and nothing to test"),
+            .help("rows with the same fitted probability stay in one group. A model with one regressor of two values has two groups and nothing to test"),
         ));
     }
     let (ones, total): (f64, f64) = found

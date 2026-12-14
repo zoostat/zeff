@@ -5,7 +5,7 @@ The instruments a causal graph allows for an effect
 
 ## In brief
 - `g.instruments(exposure: x, outcome: y)` lists the observed variables that the graph allows as instruments for the effect of `x` on `y`.
-- A variable with others under `given` is a conditional instrument: valid only with those held fixed in the model.
+- A variable with others under `given` is a conditional instrument: valid only with those kept fixed in the model.
 - A graph that allows none says so.
 
 ## Description
@@ -119,7 +119,7 @@ instruments: 1 for the effect of training on productivity
   instrument   given
   offer        region
 
-an instrument with variables under `given` is valid only with those held fixed in the model
+an instrument with variables under `given` is valid only with those kept fixed in the model
 latent, so no instrument and in no set: ability
 
 // A graph that allows none.

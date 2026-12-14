@@ -244,7 +244,7 @@ pub fn reg(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(FE), "absorbed and in the model")
-            .help("an absorbed effect cannot be a regressor or the outcome as well; drop it from `fe:` or from the formula"),
+            .help("an absorbed effect cannot be a regressor or the outcome as well. Drop it from `fe:` or from the formula"),
         ));
     }
     let Choices {
@@ -352,7 +352,7 @@ pub fn reg(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         warnings.push(format!("warning[W1001]: {text}"));
         ctx.message(
             Diagnostic::warning("W1001", text)
-                .help("two regressors are almost the same column; drop one, or combine them"),
+                .help("two regressors are almost the same column. Drop one, or combine them"),
         );
     }
     // W1004: a regressor that keeps less than one per cent of its norm after the fixed effects
@@ -375,13 +375,13 @@ pub fn reg(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             .collect::<Vec<_>>();
         if !listed.is_empty() {
             let text = format!(
-                "little variation left after fe: {effects_text}: {}",
+                "little variation left after `fe: {effects_text}`, where {}",
                 listed.join(", ")
             );
             warnings.push(format!("warning[W1004]: {text}"));
             ctx.message(
                 Diagnostic::warning("W1004", text)
-                    .help("the regressor barely varies within the effects' groups, so its estimate is poorly determined; a coarser effect, or the regressor's group mean as a control, keeps the variation"),
+                    .help("the regressor barely varies within the effects' groups, so its estimate is poorly determined. A coarser effect, or the regressor's group mean as a control, keeps the variation"),
             );
         }
     }
@@ -463,7 +463,7 @@ pub fn reg(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         warnings.push(format!("warning[W1006]: {text}"));
         ctx.message(
             Diagnostic::warning("W1006", text)
-                .help("check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row"),
+                .help("check the row's values. `influence()` lists leverage, Cook's distance and studentized residuals by row"),
         );
     }
     // The summary.
@@ -667,12 +667,12 @@ pub(crate) fn project(
             Diagnostic::error(
                 "Z0801",
                 format!(
-                    "no row remains to fit the model: every row is a singleton of fe: {effects_text}"
+                    "no row remains to fit the model: every row is a singleton of `fe: {effects_text}`"
                 ),
             )
             .in_file(ctx.script)
             .primary(ctx.callee_span, "nothing to estimate within the effects")
-            .help("an effect whose every level has one row absorbs every row; use a coarser effect, or leave it out"),
+            .help("an effect whose every level has one row absorbs every row. Use a coarser effect, or leave it out"),
         ));
     }
     Ok((absorbed_design, absorbed, groups))
@@ -697,11 +697,11 @@ pub(crate) fn refuse_all_absorbed(
         return Err(fail(
             Diagnostic::error(
                 "Z0802",
-                format!("no regressor remains: every one is absorbed by fe: {effects_text} ({listed})"),
+                format!("no regressor remains: every one is absorbed by `fe: {effects_text}` ({listed})"),
             )
             .in_file(ctx.script)
             .primary(ctx.callee_span, "nothing varies within the effects' levels")
-            .help("a regressor must vary within the levels of every effect; the leads and lags of units all treated at once are the time effects themselves, so drop the time effect or add never-treated units"),
+            .help("a regressor must vary within the levels of every effect. The leads and lags of units all treated at once are the time effects themselves, so drop the time effect or add never-treated units"),
         ));
     }
     Ok(())
@@ -726,7 +726,7 @@ pub(crate) fn refuse_no_residual_freedom(
         Diagnostic::error(
             "Z0802",
             format!(
-                "no residual degrees of freedom: {}, {} {} and {} {} of fe: {effects_text}",
+                "no residual degrees of freedom: {}, {} {} and {} {} of `fe: {effects_text}`",
                 rows(n),
                 count(regressors as u64),
                 if regressors == 1 { "regressor" } else { "regressors" },
@@ -736,7 +736,7 @@ pub(crate) fn refuse_no_residual_freedom(
         )
         .in_file(ctx.script)
         .primary(ctx.callee_span, "as many parameters as rows, or more")
-        .help("a model needs more rows than parameters, and the effects of `fe:` take one for each of their levels; drop terms, use coarser effects or more data"),
+        .help("a model needs more rows than parameters, and the effects of `fe:` take one for each of their levels. Drop terms, use coarser effects or more data"),
     ))
 }
 

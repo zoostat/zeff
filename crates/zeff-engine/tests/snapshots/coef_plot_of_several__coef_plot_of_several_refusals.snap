@@ -9,7 +9,7 @@ error[Z0401]: (1) and (2) cannot share the axis of a coefficient plot: (1) expla
 7 | coef_plot([m1, w.reg(wage ~ educ + exper)])
   |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ fits that cannot be read against each other
   |
-  = help: draw each with its own `coef_plot()`; `report` sets them side by side in a table and notes the difference
+  = help: draw each with its own `coef_plot()`. `report` sets them side by side in a table and notes the difference
 
 > coef_plot([m1, g1])
 error[Z0401]: m1 and g1 cannot share the axis of a coefficient plot: m1 explains log(wage), g1 explains union. m1 is least squares, g1 is logistic, so their coefficients are on different scales
@@ -18,7 +18,7 @@ error[Z0401]: m1 and g1 cannot share the axis of a coefficient plot: m1 explains
 7 | coef_plot([m1, g1])
   |           ^^^^^^^^ fits that cannot be read against each other
   |
-  = help: draw each with its own `coef_plot()`; `report` sets them side by side in a table and notes the difference
+  = help: draw each with its own `coef_plot()`. `report` sets them side by side in a table and notes the difference
 
 > coef_plot([g1, p1])
 error[Z0401]: g1 and p1 cannot share the axis of a coefficient plot: g1 is logistic, p1 is probit, so their coefficients are on different scales
@@ -27,7 +27,7 @@ error[Z0401]: g1 and p1 cannot share the axis of a coefficient plot: g1 is logis
 7 | coef_plot([g1, p1])
   |           ^^^^^^^^ fits that cannot be read against each other
   |
-  = help: draw each with its own `coef_plot()`; `report` sets them side by side in a table and notes the difference
+  = help: draw each with its own `coef_plot()`. `report` sets them side by side in a table and notes the difference
 
 > coef_plot([m1, w.reg(log(wage) ~ educ + exper + female, level: 0.9)])
 error[Z0401]: (1) has confidence intervals at 95% and (2) at 90%: bars of two levels on one axis cannot be read against each other
@@ -92,7 +92,7 @@ error[Z0401]: g1 and p1 cannot share the axis of a coefficient plot: g1 is logis
 7 | coef_plot([g1, g2, p1], exponentiate: true)
   |           ^^^^^^^^^^^^ fits that cannot be read against each other
   |
-  = help: draw each with its own `coef_plot()`; `report` sets them side by side in a table and notes the difference
+  = help: draw each with its own `coef_plot()`. `report` sets them side by side in a table and notes the difference
 
 > coef_plot([m1, m2], terms: ["educ", "tenure"])
 error[Z0414]: `tenure` is not a term of any of these fits
@@ -101,7 +101,7 @@ error[Z0414]: `tenure` is not a term of any of these fits
 7 | coef_plot([m1, m2], terms: ["educ", "tenure"])
   |                            ^^^^^^^^^^^^^^^^^^ unknown term
   |
-  = help: the terms are `educ`, `exper`, `female`, `union`; a part of an interaction, or the variable of a category, may be named too
+  = help: the terms are `educ`, `exper`, `female`, `union`. A part of an interaction, or the variable of a category, may be named too
 
 > m1.coef_plot(terms: ["tenure"])
 error[Z0414]: `tenure` is not a term of this fit
@@ -110,7 +110,7 @@ error[Z0414]: `tenure` is not a term of this fit
 7 | m1.coef_plot(terms: ["tenure"])
   |                     ^^^^^^^^^^ unknown term
   |
-  = help: the terms are `educ`, `exper`; a part of an interaction, or the variable of a category, may be named too
+  = help: the terms are `educ`, `exper`. A part of an interaction, or the variable of a category, may be named too
 
 > coef_plot([m1, m2], terms: [educ])
 error[Z0101]: nothing is called `educ` here

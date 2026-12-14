@@ -48,7 +48,7 @@ error[Z0401]: `layout:` leaves out a node of the graph: m
 6 | f.plot(layout: [". u .", "x . y"])
   |                ^^^^^^^^^^^^^^^^^^ not every node is placed
   |
-  = help: where the script places the nodes it places them all; without the option the layout places every node
+  = help: where the script places the nodes it places them all. Without the option the layout places every node
 
 error[Z0401]: `layout:` places `u` twice
  --> scripts/main.zeff:6:16
@@ -64,7 +64,7 @@ error[Z0401]: `at:` leaves out nodes of the graph: m and y
 6 | f.plot(at: {u: [1, 0], x: [0, 1]})
   |            ^^^^^^^^^^^^^^^^^^^^^^ not every node is placed
   |
-  = help: where the script places the nodes it places them all; without the option the layout places every node
+  = help: where the script places the nodes it places them all. Without the option the layout places every node
 
 error[Z0401]: `at:` puts `m` and `y` on one place
  --> scripts/main.zeff:6:12
@@ -72,7 +72,7 @@ error[Z0401]: `at:` puts `m` and `y` on one place
 6 | f.plot(at: {u: [1, 0], x: [0, 1], m: [1, 1], y: [1, 1]})
   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ two nodes on one place
   |
-  = help: give each node a place of its own; half a step is allowed, as in `[1, 0.5]`
+  = help: give each node a place of its own. Half a step is allowed, as in `[1, 0.5]`
 
 error[Z0401]: `at:` gives `u` a place that is not two numbers
  --> scripts/main.zeff:6:12
@@ -128,7 +128,7 @@ error[Z0401]: `same_rank:` asks for `x` and `m` on one layer, and an arrow, or a
 6 | f.plot(same_rank: [[x, m]])
   |                   ^^^^^^^^ cannot share a layer
   |
-  = help: a cause stands on a layer before its effect; keep on one layer only nodes that no chain of arrows joins
+  = help: a cause stands on a layer before its effect. Keep on one layer only nodes that no chain of arrows joins
 
 error[Z0401]: `same_rank:` asks for `x` and `y` on one layer, and an arrow, or a chain of arrows, leads from one to the other
  --> scripts/main.zeff:6:19
@@ -136,7 +136,7 @@ error[Z0401]: `same_rank:` asks for `x` and `y` on one layer, and an arrow, or a
 6 | f.plot(same_rank: [[x, y]])
   |                   ^^^^^^^^ cannot share a layer
   |
-  = help: a cause stands on a layer before its effect; keep on one layer only nodes that no chain of arrows joins
+  = help: a cause stands on a layer before its effect. Keep on one layer only nodes that no chain of arrows joins
 
 error[Z0401]: `same_rank:` names `m` in two of its sets
  --> scripts/main.zeff:6:19
@@ -198,7 +198,7 @@ error[Z0401]: a page of 89 by 66 mm is too small for this diagram: in type of 8 
 6 | f.plot(spacing: [40, 10]).export("output/f.svg")
   |                           ^^^^^^ too small a page
   |
-  = help: give it the page it needs, `size: [21, 154]`; or turn the layers with `direction: right`; or bring the nodes closer with `spacing:`; or place them with `layout:`
+  = help: give it the page it needs, `size: [21, 154]`, or turn the layers with `direction: right`, or bring the nodes closer with `spacing:`, or place them with `layout:`
 
 error[Z0401]: a page of 30 by 30 mm is too small for this diagram: in type of 8 points, below which no figure is set, it needs 21 by 154 mm
  --> scripts/main.zeff:6:56
@@ -206,7 +206,7 @@ error[Z0401]: a page of 30 by 30 mm is too small for this diagram: in type of 8 
 6 | f.plot(spacing: [40, 10]).export("output/f.pdf", size: [30, 30])
   |                                                        ^^^^^^^^ too small a page
   |
-  = help: give it the page it needs, `size: [21, 154]`; or turn the layers with `direction: right`; or bring the nodes closer with `spacing:`; or place them with `layout:`
+  = help: give it the page it needs, `size: [21, 154]`, or turn the layers with `direction: right`, or bring the nodes closer with `spacing:`, or place them with `layout:`
 
 error[Z0401]: `points` has no meaning for a diagram
  --> scripts/main.zeff:6:10
@@ -214,7 +214,7 @@ error[Z0401]: `points` has no meaning for a diagram
 6 | f.plot().points()
   |          ^^^^^^ the plot draws a causal graph
   |
-  = help: a diagram has no marks, scales, axes or panels; it takes `labels`, `theme` and `export`, and its nodes are placed by the options of the `plot` that made it: `layout:`, `at:`, `direction:`, `same_rank:` and `spacing:`
+  = help: a diagram has no marks, scales, axes or panels. It takes `labels`, `theme` and `export`, and its nodes are placed by the options of the `plot` that made it: `layout:`, `at:`, `direction:`, `same_rank:` and `spacing:`
 
 error[Z0401]: `facet` has no meaning for a diagram
  --> scripts/main.zeff:6:10
@@ -222,7 +222,7 @@ error[Z0401]: `facet` has no meaning for a diagram
 6 | f.plot().facet(by: x)
   |          ^^^^^ the plot draws a causal graph
   |
-  = help: a diagram has no marks, scales, axes or panels; it takes `labels`, `theme` and `export`, and its nodes are placed by the options of the `plot` that made it: `layout:`, `at:`, `direction:`, `same_rank:` and `spacing:`
+  = help: a diagram has no marks, scales, axes or panels. It takes `labels`, `theme` and `export`, and its nodes are placed by the options of the `plot` that made it: `layout:`, `at:`, `direction:`, `same_rank:` and `spacing:`
 
 error[Z0401]: `scale_x` has no meaning for a diagram
  --> scripts/main.zeff:6:10
@@ -230,7 +230,7 @@ error[Z0401]: `scale_x` has no meaning for a diagram
 6 | f.plot().scale_x(log)
   |          ^^^^^^^ the plot draws a causal graph
   |
-  = help: a diagram has no marks, scales, axes or panels; it takes `labels`, `theme` and `export`, and its nodes are placed by the options of the `plot` that made it: `layout:`, `at:`, `direction:`, `same_rank:` and `spacing:`
+  = help: a diagram has no marks, scales, axes or panels. It takes `labels`, `theme` and `export`, and its nodes are placed by the options of the `plot` that made it: `layout:`, `at:`, `direction:`, `same_rank:` and `spacing:`
 
 error[Z0401]: `coord` has no meaning for a diagram
  --> scripts/main.zeff:6:10
@@ -238,7 +238,7 @@ error[Z0401]: `coord` has no meaning for a diagram
 6 | f.plot().coord(flip)
   |          ^^^^^ the plot draws a causal graph
   |
-  = help: a diagram has no marks, scales, axes or panels; it takes `labels`, `theme` and `export`, and its nodes are placed by the options of the `plot` that made it: `layout:`, `at:`, `direction:`, `same_rank:` and `spacing:`
+  = help: a diagram has no marks, scales, axes or panels. It takes `labels`, `theme` and `export`, and its nodes are placed by the options of the `plot` that made it: `layout:`, `at:`, `direction:`, `same_rank:` and `spacing:`
 
 error[Z0401]: `legend` has no meaning for a diagram
  --> scripts/main.zeff:6:10
@@ -246,4 +246,4 @@ error[Z0401]: `legend` has no meaning for a diagram
 6 | f.plot().legend(top)
   |          ^^^^^^ the plot draws a causal graph
   |
-  = help: a diagram has no marks, scales, axes or panels; it takes `labels`, `theme` and `export`, and its nodes are placed by the options of the `plot` that made it: `layout:`, `at:`, `direction:`, `same_rank:` and `spacing:`
+  = help: a diagram has no marks, scales, axes or panels. It takes `labels`, `theme` and `export`, and its nodes are placed by the options of the `plot` that made it: `layout:`, `at:`, `direction:`, `same_rank:` and `spacing:`

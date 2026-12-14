@@ -45,7 +45,7 @@ error[Z0401]: `errorbars` draws `low` on a linear scale, so `name` must be a Boo
 3 | p.errorbars(low: name, high: upper)
   |                  ^^^^ not a numeric variable
   |
-  = help: the ends of an interval are numbers; `m.describe()` lists the types of the variables
+  = help: the ends of an interval are numbers. `m.describe()` lists the types of the variables
 
 == a_high_of_dates
 error[Z0401]: `errorbars` draws `high` on a linear scale, so `day` must be a Bool, Int or Float variable, but it is a Date
@@ -54,7 +54,7 @@ error[Z0401]: `errorbars` draws `high` on a linear scale, so `day` must be a Boo
 3 | p.errorbars(low: lower, high: day)
   |                               ^^^ not a numeric variable
   |
-  = help: the ends of an interval are numbers; `m.describe()` lists the types of the variables
+  = help: the ends of an interval are numbers. `m.describe()` lists the types of the variables
 
 == a_y_axis_of_categories
 error[Z0401]: `errorbars` places its two ends on a linear scale, but the `y` axis of this plot holds the categories of `name`
@@ -63,7 +63,7 @@ error[Z0401]: `errorbars` places its two ends on a linear scale, but the `y` axi
 3 | m.plot(x: arm, y: name).errorbars(low: lower, high: upper)
   |                         ^^^^^^^^^ needs numbers along `y`
   |
-  = help: `points` and `lines` are placed on an axis of categories; `errorbars` needs a number along `y`
+  = help: `points` and `lines` are placed on an axis of categories. `errorbars` needs a number along `y`
 
 == a_y_axis_of_dates
 error[Z0401]: `errorbars` places its two ends on a linear scale, but the `y` axis of this plot holds the dates of `day`
@@ -72,7 +72,7 @@ error[Z0401]: `errorbars` places its two ends on a linear scale, but the `y` axi
 3 | m.plot(x: arm, y: day).errorbars(low: lower, high: upper)
   |                        ^^^^^^^^^ needs numbers along `y`
   |
-  = help: `points`, `lines` and `step` are placed on a scale of dates; `errorbars` needs a number along `y`, and may have dates along the other axis
+  = help: `points`, `lines` and `step` are placed on a scale of dates. `errorbars` needs a number along `y`, and may have dates along the other axis
 
 == a_low_that_is_not_there
 error[Z0101]: no variable `lowest` in `m`
@@ -99,7 +99,7 @@ error[Z0401]: `width:` of `errorbars` is the width of a cap as a share of the ga
 3 | p.errorbars(low: lower, high: upper, width: -0.1)
   |                                             ^^^^ not a share
   |
-  = help: write 0 for intervals without caps, or a share such as 0.5 for caps half as wide as the gap; without `width:` a cap is 0.3 of the gap
+  = help: write 0 for intervals without caps, or a share such as 0.5 for caps half as wide as the gap. Without `width:` a cap is 0.3 of the gap
 
 == a_width_above_one
 error[Z0401]: `width:` of `errorbars` is the width of a cap as a share of the gap between two values of `x`, from 0 to 1, but this is 1.5
@@ -108,7 +108,7 @@ error[Z0401]: `width:` of `errorbars` is the width of a cap as a share of the ga
 3 | p.errorbars(low: lower, high: upper, width: 1.5)
   |                                             ^^^ not a share
   |
-  = help: write 0 for intervals without caps, or a share such as 0.5 for caps half as wide as the gap; without `width:` a cap is 0.3 of the gap
+  = help: write 0 for intervals without caps, or a share such as 0.5 for caps half as wide as the gap. Without `width:` a cap is 0.3 of the gap
 
 == a_width_that_is_a_word
 error[Z0101]: nothing is called `wide` here
@@ -124,7 +124,7 @@ error[Z0401]: `lower - 2` has 2 values at or below 0, which have no place on a l
 3 | p.scale_y(log).errorbars(low: lower - 2, high: upper)
   |                ^^^^^^^^^ the `y` axis is a log scale
   |
-  = help: keep the rows with a value above 0, as in `where(lower - 2 > 0)`; a square-root scale, `sqrt`, holds 0
+  = help: keep the rows with a value above 0, as in `where(lower - 2 > 0)`. A square-root scale, `sqrt`, holds 0
 
 == intervals_of_a_frame
 error[Z0401]: `errorbars` cannot be called on a Frame

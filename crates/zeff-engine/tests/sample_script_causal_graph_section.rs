@@ -56,7 +56,7 @@ fn the_section_runs_whole_to_its_figure_and_its_warning() {
         "{stderr}"
     );
     assert!(
-        stderr.contains("  = help: adjusting for a mediator removes part of the effect of training; drop tenure to estimate the total effect"),
+        stderr.contains("  = help: adjusting for a mediator removes part of the effect of training. Drop tenure to estimate the total effect"),
         "{stderr}"
     );
     assert!(

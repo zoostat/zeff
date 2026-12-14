@@ -30,7 +30,7 @@ plot: y against x
       2   points   the frame       4,470   size 3, alpha 0.5
       3   lines    its own frame       4   width 1, 2 lines
 
-panels: 3 by panel: residuals against fitted, normal Q–Q, scale–location; each with its own `x` and `y` axes
+panels: 3 by panel: residuals against fitted, normal Q–Q, scale–location, each with its own `x` and `y` axes
 
 ## What it uses
 residual_plot kind:

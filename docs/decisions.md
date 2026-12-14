@@ -10151,3 +10151,27 @@ The private word "held" leaves two messages of `margins` ("`female` is set to a 
 **What is left.** The check counts 169 messages: those of `plot`, `regress`, `glm`, `measure` and `identify` (step 9e), and a few shared ones.
 
 **Reason.** Release 0.11.0, step 9d; open decision #386, point 1.
+
+## 14 December 2026: release 0.11.0, step 9e, the last messages, and the check refuses a message
+
+**What changed.** About 370 semicolons in the messages of `plot`, `regress`, `glm`, `measure` and `identify` became sentences or commas, by the forms of step 9b. Lines printed under results follow as well:
+- the line of the panels takes a comma (`panels: 4 by industry: …, each with its own `y` axis`);
+- the Anderson–Rubin line reads "…, valid however weak the instruments";
+- a confidence set of several pieces is joined by ", and".
+
+Then every message the check still listed:
+- a failed value's own message is a sentence of its own after Z0220 ("It failed with Z0801 at line 2. No row remains …");
+- an option named as typed is code, "absorbed by `fe: county + year`" and "`names: snake` renamed 3 columns";
+- W1004 reads "little variation left after `fe: worker + year`, where `exper` keeps 0.89% of its variation";
+- W0206 reads "2 keys of `recode` are none of the levels of `industry`: …";
+- the rename note writes "`Staff Id` to `staff_id`" in place of an arrow;
+- "carried" became "had" (W0702) or "kept" (an opaque column);
+- in `identify`, "held fixed" became "kept fixed", the house words for what a model conditions on.
+
+**Three exceptions, with their reasons.** A causal path is written as the graph draws it (`training ← tenure → productivity`), its arrows the graph's own notation (W0510 to W0512). The warning W0201 counts the rows with NA for each variable, which a frame of many variables makes longer than forty words.
+
+**The check refuses messages.** From this step `xtask check-style` fails when a message breaks the house style, in the routine and on GitHub; help pages and front pages are still reported only, until step 10.
+
+**How it was checked.** The conformance record changed in eleven printed outputs besides the error streams. For each, the text this build prints, with the old wording put back by rule, gives exactly the digest the record held before.
+
+**Reason.** Release 0.11.0, step 9e; open decision #386, point 1.

@@ -132,7 +132,7 @@ pub fn confusion(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(CUTOFF), "outside (0, 1)")
-            .help("a row is predicted 1 when its fitted probability is at least the cutoff; 0.5 unless given"),
+            .help("a row is predicted 1 when its fitted probability is at least the cutoff. 0.5 unless given"),
         ));
     }
     let rows = rows_of(ctx, &fit, link, args.get(NEWDATA), NEWDATA, "confusion")?;

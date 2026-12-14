@@ -96,15 +96,15 @@ ar_test: weak, training
   H1: the coefficient of training is not zero      β ≠ 0
 F(1, 297) = 2.80   p = 0.095
 decision at α = 0.05: fail to reject H0 (p = 0.095)
-95% confidence set for the coefficient of training: every value up to 3.5345 and every value from 14.3298 on; the instruments are too weak to bound it on both sides
-Anderson–Rubin test on the instrument distance; valid however weak the instruments
+95% confidence set for the coefficient of training: every value up to 3.5345 and every value from 14.3298 on. The instruments are too weak to bound it on both sides
+Anderson–Rubin test on the instrument distance, valid however weak the instruments
 ar_test: iv, training
   H0: the coefficient of training is zero          β = 0
   H1: the coefficient of training is not zero      β ≠ 0
 F(1, 2,386) = 90.78   p < 0.001
 decision at α = 0.05: reject H0 (p < 0.001)
 95% confidence set for the coefficient of training: from 3.7526 to 5.4351
-Anderson–Rubin test on the instrument offer, with robust errors; valid however weak the instruments
+Anderson–Rubin test on the instrument offer, with robust errors, valid however weak the instruments
 frame: 2 rows × 9 variables
 
       term           estimate    std_error    statistic     df   df2       p_value     ci_lower    ci_upper

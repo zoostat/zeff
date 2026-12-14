@@ -226,7 +226,7 @@ pub fn instruments_of(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fa
                 "is latent",
                 "declared `latent` in the graph",
                 format!(
-                    "a model by instrumental variables needs the exposure and the outcome in the data; if `{name}` is measured after all, take it out of the `latent` line"
+                    "a model by instrumental variables needs the exposure and the outcome in the data. If `{name}` is measured after all, take it out of the `latent` line"
                 ),
             )
         } else if graph.is_selected(at) {
@@ -234,7 +234,7 @@ pub fn instruments_of(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fa
                 "is one the data are selected on",
                 "declared `selected` in the graph",
                 format!(
-                    "the data hold `{name}` fixed, so they show no relation of it to anything; if `{name}` varies in the data, take it out of the `selected` line"
+                    "the data hold `{name}` fixed, so they show no relation of it to anything. If `{name}` varies in the data, take it out of the `selected` line"
                 ),
             )
         } else {
@@ -299,7 +299,7 @@ pub fn instruments_of(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fa
     let conditional = found.list.iter().filter(|i| !i.given.is_empty()).count();
     if conditional > 0 {
         after.push(
-            "an instrument with variables under `given` is valid only with those held fixed in the model"
+            "an instrument with variables under `given` is valid only with those kept fixed in the model"
                 .to_string(),
         );
     }

@@ -86,10 +86,10 @@ pub fn table(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                             Diagnostic::error(
                                 "Z0220",
                                 format!(
-                                    "a failed value cannot be a cell of `{name}`. It failed with {} at {}: {}",
+                                    "a failed value cannot be a cell of `{name}`. It failed with {} at {}. {}",
                                     failure.code,
                                     failure.place(),
-                                    failure.message
+                                    capitalised(&failure.message)
                                 ),
                             )
                             .in_file(ctx.script)
@@ -211,4 +211,12 @@ pub fn functions() -> Vec<Function> {
         },
         body: table,
     }]
+}
+
+/// A sentence's first letter in a capital: the failure's own message opens a sentence.
+fn capitalised(text: &str) -> String {
+    let mut chars = text.chars();
+    chars.next().map_or(String::new(), |first| {
+        first.to_uppercase().chain(chars).collect()
+    })
 }

@@ -25,7 +25,7 @@ curve: g, ROC
 glm: training ~ offer + age + distance, binomial, logit
 N = 2,400: 1,188 with `training` 1 and 1,212 with 0
 area under the curve = 0.7762   95% CI [0.7574, 0.7950]
-the curve has 2,196 points, one for each distinct fitted probability; `estimates()` gives them and `plot()` draws the curve
+the curve has 2,196 points, one for each distinct fitted probability. `estimates()` gives them and `plot()` draws the curve
 the interval is DeLong's, from the placements of the ones among the noughts and of the noughts among the ones
 
 ## What it uses

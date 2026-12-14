@@ -310,7 +310,7 @@ fn the_example_of_section_7_3_word_for_word() {
     );
     assert_eq!(
         stderr,
-        "warning[W0510]: tenure lies on the path training → tenure → productivity (line 9)\n  = help: adjusting for a mediator removes part of the effect of training; drop tenure to estimate the total effect\nwarning[W0511]: no sufficient adjustment set exists: ability is latent and confounds training and productivity (line 9)\n  = help: consider an instrument for training, or a front-door design\n"
+        "warning[W0510]: tenure lies on the path training → tenure → productivity (line 9)\n  = help: adjusting for a mediator removes part of the effect of training. Drop tenure to estimate the total effect\nwarning[W0511]: no sufficient adjustment set exists: ability is latent and confounds training and productivity (line 9)\n  = help: consider an instrument for training, or a front-door design\n"
     );
     assert_eq!(
         stdout,
@@ -341,7 +341,7 @@ fn the_classic_graphs_each_with_its_words() {
     );
     assert_eq!(
         stderr,
-        "warning[W0511]: the regressors leave the back-door path training ← age → productivity open (line 6)\n  = help: { age } is a sufficient adjustment set; `adjustment_sets` lists every one\n"
+        "warning[W0511]: the regressors leave the back-door path training ← age → productivity open (line 6)\n  = help: { age } is a sufficient adjustment set. `adjustment_sets` lists every one\n"
     );
     edge.edge(
         "an observed confounder left out of the model",
@@ -365,7 +365,7 @@ fn the_classic_graphs_each_with_its_words() {
     );
     assert_eq!(
         stderr,
-        "warning[W0510]: tenure lies on the path training → tenure → productivity (line 10)\n  = help: adjusting for a mediator removes part of the effect of training; drop tenure to estimate the total effect\nwarning[W0510]: offer is a descendant of tenure, which lies on the path training → tenure → productivity (line 10)\n  = help: adjusting for a descendant of a mediator removes part of the effect of training; drop offer to estimate the total effect\nwarning[W0510]: site is a descendant of the outcome productivity (line 10)\n  = help: adjusting for a consequence of the outcome distorts the effect of training; drop site\n"
+        "warning[W0510]: tenure lies on the path training → tenure → productivity (line 10)\n  = help: adjusting for a mediator removes part of the effect of training. Drop tenure to estimate the total effect\nwarning[W0510]: offer is a descendant of tenure, which lies on the path training → tenure → productivity (line 10)\n  = help: adjusting for a descendant of a mediator removes part of the effect of training. Drop offer to estimate the total effect\nwarning[W0510]: site is a descendant of the outcome productivity (line 10)\n  = help: adjusting for a consequence of the outcome distorts the effect of training. Drop site\n"
     );
     edge.edge(
         "a descendant of a mediator, and a descendant of the outcome, among the regressors",
@@ -427,7 +427,7 @@ fn the_classic_graphs_each_with_its_words() {
     let below = "dag {\n    training -> productivity\n    age -> [training, tenure]\n    region -> [tenure, productivity]\n    tenure -> offer\n}";
     let (stdout, stderr) = checked(below, "reg(productivity ~ training + offer)", "training");
     assert!(
-        stderr.starts_with("warning[W0511]: adjusting for offer, a descendant of the collider tenure, opens the path training ← age → tenure ← region → productivity (line 8)\n  = help: what is held fixed below a collider opens the path as the collider would: drop offer\n"),
+        stderr.starts_with("warning[W0511]: adjusting for offer, a descendant of the collider tenure, opens the path training ← age → tenure ← region → productivity (line 8)\n  = help: what is kept fixed below a collider opens the path as the collider would: drop offer\n"),
         "{stderr}"
     );
     assert!(
@@ -455,7 +455,7 @@ fn the_classic_graphs_each_with_its_words() {
     let (_, stderr) = checked(&seen, "reg(productivity ~ training + tenure)", "training");
     assert_eq!(
         stderr,
-        "warning[W0511]: adjusting for tenure closes the path training ← tenure → productivity and opens the path training ← age → tenure ← region → productivity (line 8)\n  = help: { age, tenure } is a sufficient adjustment set; `adjustment_sets` lists every one\n"
+        "warning[W0511]: adjusting for tenure closes the path training ← tenure → productivity and opens the path training ← age → tenure ← region → productivity (line 8)\n  = help: { age, tenure } is a sufficient adjustment set. `adjustment_sets` lists every one\n"
     );
     assert_eq!(
         checked(
@@ -472,7 +472,7 @@ fn the_classic_graphs_each_with_its_words() {
     let (_, stderr) = checked(selection, "reg(productivity ~ training)", "training");
     assert_eq!(
         stderr,
-        "warning[W0511]: the selection of the data on tenure opens the path training → tenure ← age → productivity (line 8)\n  = help: { age } is a sufficient adjustment set; `adjustment_sets` lists every one\n"
+        "warning[W0511]: the selection of the data on tenure opens the path training → tenure ← age → productivity (line 8)\n  = help: { age } is a sufficient adjustment set. `adjustment_sets` lists every one\n"
     );
     edge.edge(
         "data selected on a common effect of the exposure and of a cause of the outcome",
@@ -515,7 +515,7 @@ fn every_kind_of_fit_and_what_a_fit_brings() {
     );
     assert_eq!(
         stderr,
-        "warning[W0510]: tenure lies on the path training → tenure → productivity (line 8)\n  = help: adjusting for a mediator removes part of the effect of training; drop tenure to estimate the total effect\n"
+        "warning[W0510]: tenure lies on the path training → tenure → productivity (line 8)\n  = help: adjusting for a mediator removes part of the effect of training. Drop tenure to estimate the total effect\n"
     );
     // Beside an instrument, a regressor that the exposure brings about is said to be one,
     // though for adjustment alone it would be harmless.
@@ -527,7 +527,7 @@ fn every_kind_of_fit_and_what_a_fit_brings() {
     assert_eq!(stderr, "");
     assert!(
         stdout.contains(
-            "site        an effect of the exposure: not to be held fixed beside an instrument"
+            "site        an effect of the exposure: not to be kept fixed beside an instrument"
         ),
         "{stdout}"
     );

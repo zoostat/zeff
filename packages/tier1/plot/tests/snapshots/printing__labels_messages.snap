@@ -9,7 +9,7 @@ error[Z0406]: `labels` needs `title`, `subtitle`, `x`, `y`, `color`, `fill`, `si
 3 | p.labels()
   |   ^^^^^^ nothing is said
   |
-  = help: `labels` gives a plot its words, as in `labels(title: "Schooling and wages", y: "log wage")`; an empty text, `x: ""`, takes a title away
+  = help: `labels` gives a plot its words, as in `labels(title: "Schooling and wages", y: "log wage")`. An empty text, `x: ""`, takes a title away
 
 == a_title_that_is_a_number
 error[Z0401]: `title` of `labels` must be a Str, but this is an Int
@@ -52,4 +52,4 @@ error[Z0401]: a page of 89 by 66 mm is too small for this plot: its labels, neve
 3 | export(p.labels(title: "A title of many words that runs on and on well past the right edge of a figure one column wide and then some more and more and more until the lines it takes fill the page from its top to its foot and leave nothing at all for the panel which is after all the point of a figure and should be given the room that these words take from it line after line after line after line after line after line after line after line after line after line after line after line after line after line after line"), "long.svg")
   | ^^^^^^ too small a page
   |
-  = help: a panel needs 12.7 mm each way; give a larger `size:`, as `one_column` (89 by 66 mm) or `two_column` (183 by 110 mm), or shorten the labels
+  = help: a panel needs 12.7 mm each way. Give a larger `size:`, as `one_column` (89 by 66 mm) or `two_column` (183 by 110 mm), or shorten the labels

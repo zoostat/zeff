@@ -35,7 +35,7 @@ offer does not satisfy the exclusion restriction in the graph
   no regressor below training                   yes
   related to training                           yes
 
-no regressor is held fixed: the fit has none but the instrumented
+no regressor is kept fixed: the fit has none but the instrumented
 warning[W0512]: offer does not satisfy the exclusion restriction: the path offer → productivity joins it to productivity without passing through training (line 7)
   = help: an instrument may be related to the outcome through the exposure alone: add a regressor that closes the path, or choose another instrument
 

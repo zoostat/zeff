@@ -234,7 +234,7 @@ pub fn influence_plot(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fa
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(0), "a fit with several effects in `fe:`")
-            .help("with one effect in `fe:` the plot is drawn; under several effects the leverage, Cook's distance and studentized residuals arrive with release 1.1"),
+            .help("with one effect in `fe:` the plot is drawn. Under several effects the leverage, Cook's distance and studentized residuals arrive with release 1.1"),
         ));
     }
     let internal = |ctx: &CallContext<'_>, why: &str| {
@@ -259,7 +259,7 @@ pub fn influence_plot(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fa
         } else {
             (
                 "no row of this fit has a studentized residual: its residuals are all nought, so there is no error to scale them by",
-                "a fit that passes through every row has no row that moves it; `fit.influence()` gives the leverages",
+                "a fit that passes through every row has no row that moves it. `fit.influence()` gives the leverages",
             )
         };
         return Err(fail(

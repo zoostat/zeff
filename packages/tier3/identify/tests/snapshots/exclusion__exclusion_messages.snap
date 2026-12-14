@@ -16,7 +16,7 @@ error[Z0101]: the outcome of the fit, `productivity`, is no node of the graph
 2 | m.exclusion_check(dag { offer -> training -> output }, instrument: offer)
   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the graph has no such node
   |
-  = help: the nodes of the graph are: offer, training, output; write the outcome into the graph with its arrows
+  = help: the nodes of the graph are: offer, training, output. Write the outcome into the graph with its arrows
 
 error[Z0101]: the instrumented regressor of the fit, `training`, is no node of the graph
  --> scripts/main.zeff:2:19
@@ -24,7 +24,7 @@ error[Z0101]: the instrumented regressor of the fit, `training`, is no node of t
 2 | m.exclusion_check(dag { offer -> course -> productivity }, instrument: offer)
   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the graph has no such node
   |
-  = help: the nodes of the graph are: offer, course, productivity; write `training` into the graph with its arrows
+  = help: the nodes of the graph are: offer, course, productivity. Write `training` into the graph with its arrows
 
 error[Z0101]: no node `offer` in the graph
  --> scripts/main.zeff:2:65
@@ -32,7 +32,7 @@ error[Z0101]: no node `offer` in the graph
 2 | m.exclusion_check(dag { training -> productivity }, instrument: offer)
   |                                                                 ^^^^^ not a node of the graph
   |
-  = help: the nodes of the graph are: training, productivity; write the instrument into the graph with its arrows
+  = help: the nodes of the graph are: training, productivity. Write the instrument into the graph with its arrows
 
 error[Z0101]: no node `offer` in the graph
  --> scripts/main.zeff:2:73
@@ -64,7 +64,7 @@ error[Z0401]: `instrument:` of `exclusion_check` is `offer`, which is one the da
 5 | }, instrument: offer)
   |                ^^^^^ declared `selected` in the graph
   |
-  = help: the data hold `offer` fixed, so they show no relation of it to anything; if `offer` varies in the data, take it out of the `selected` line
+  = help: the data hold `offer` fixed, so they show no relation of it to anything. If `offer` varies in the data, take it out of the `selected` line
 
 error[Z0401]: the instrumented regressor of the fit is `training`, which is one the data are selected on
  --> scripts/main.zeff:2:1
@@ -72,7 +72,7 @@ error[Z0401]: the instrumented regressor of the fit is `training`, which is one 
 2 | m.exclusion_check(dag {
   | ^ declared `selected` in the graph
   |
-  = help: the data hold `training` fixed, so they show no relation of it to anything; if `training` varies in the data, take it out of the `selected` line
+  = help: the data hold `training` fixed, so they show no relation of it to anything. If `training` varies in the data, take it out of the `selected` line
 
 error[Z0406]: `exclusion_check` needs `instrument:`
  --> scripts/main.zeff:2:3

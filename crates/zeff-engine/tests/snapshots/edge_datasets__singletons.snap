@@ -89,26 +89,26 @@ s.reg(y ~ x, fe: pair)
 ---- exit 1
 ---- said
 note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
-error[Z0802]: no residual degrees of freedom: 2 rows, 1 regressor and 1 parameter of fe: pair
+error[Z0802]: no residual degrees of freedom: 2 rows, 1 regressor and 1 parameter of `fe: pair`
  --> scripts/main.zeff:2:3
   |
 2 | s.reg(y ~ x, fe: pair)
   |   ^^^ as many parameters as rows, or more
   |
-  = help: a model needs more rows than parameters, and the effects of `fe:` take one for each of their levels; drop terms, use coarser effects or more data
+  = help: a model needs more rows than parameters, and the effects of `fe:` take one for each of their levels. Drop terms, use coarser effects or more data
 
 ==== reg · every fixed-effect group a singleton
 s.reg(y ~ x, fe: id)
 ---- exit 1
 ---- said
 note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
-error[Z0801]: no row remains to fit the model: every row is a singleton of fe: id
+error[Z0801]: no row remains to fit the model: every row is a singleton of `fe: id`
  --> scripts/main.zeff:2:3
   |
 2 | s.reg(y ~ x, fe: id)
   |   ^^^ nothing to estimate within the effects
   |
-  = help: an effect whose every level has one row absorbs every row; use a coarser effect, or leave it out
+  = help: an effect whose every level has one row absorbs every row. Use a coarser effect, or leave it out
 
 ==== ivreg · three of ten clusters of one row
 s.ivreg(y ~ x, instruments: x ~ id, cluster: firm)
@@ -130,7 +130,7 @@ note: 3 of the 10 clusters hold one observation (line 2)
 warning[W1002]: few clusters: 10 clusters give clustered errors little to rest on (line 2)
   = help: the wild cluster bootstrap (`se: bootstrap`, release 1.1) is the usual remedy below 30 clusters
 warning[W1007]: weak instruments: the effective F is 10.20, under its critical value of 23.11 (line 2)
-  = help: with weak instruments the estimate leans towards the least-squares one and its confidence interval is too narrow; `ar_test()` gives a test and a confidence set that hold however weak the instruments are
+  = help: with weak instruments the estimate leans towards the least-squares one and its confidence interval is too narrow. `ar_test()` gives a test and a confidence set that hold however weak the instruments are
 
 ==== ivreg · three of ten fixed-effect groups of one row
 s.ivreg(y ~ x, instruments: x ~ id, fe: firm)
@@ -149,20 +149,20 @@ Cragg–Donald F 0.33
 ---- said
 note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 warning[W1007]: weak instruments: the Cragg–Donald F is 0.33, under 10 (line 2)
-  = help: with weak instruments the estimate leans towards the least-squares one and its confidence interval is too narrow; `ar_test()` gives a test and a confidence set that hold however weak the instruments are
+  = help: with weak instruments the estimate leans towards the least-squares one and its confidence interval is too narrow. `ar_test()` gives a test and a confidence set that hold however weak the instruments are
 
 ==== ivreg · every fixed-effect group a singleton
 s.ivreg(y ~ x, instruments: x ~ treated, fe: id)
 ---- exit 1
 ---- said
 note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
-error[Z0801]: no row remains to fit the model: every row is a singleton of fe: id
+error[Z0801]: no row remains to fit the model: every row is a singleton of `fe: id`
  --> scripts/main.zeff:2:3
   |
 2 | s.ivreg(y ~ x, instruments: x ~ treated, fe: id)
   |   ^^^^^ nothing to estimate within the effects
   |
-  = help: an effect whose every level has one row absorbs every row; use a coarser effect, or leave it out
+  = help: an effect whose every level has one row absorbs every row. Use a coarser effect, or leave it out
 
 ==== glm · three of ten clusters of one row
 s.glm(treated ~ x, family: binomial, cluster: firm)
@@ -213,7 +213,7 @@ error[Z0304]: `fe:` on `glm` is not available in this release
 2 | s.glm(treated ~ x, family: binomial, fe: firm)
   |                                          ^^^^ arrives with release 1.7
   |
-  = help: a category among the regressors estimates one coefficient for each of its levels: `y ~ x + industry`; `reg` absorbs fixed effects in a linear model
+  = help: a category among the regressors estimates one coefficient for each of its levels: `y ~ x + industry`. `reg` absorbs fixed effects in a linear model
 
 ==== t_test · three groups, one of one row
 s.t_test(y, group: arm)

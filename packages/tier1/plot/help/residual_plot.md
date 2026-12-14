@@ -118,7 +118,7 @@ plot: y against x
       2   points   the frame       54,537   size 2, alpha 0.2
       3   lines    its own frame        4   width 1, 2 lines
 
-panels: 3 by panel: residuals against fitted, normal Q–Q, scale–location; each with its own `x` and `y` axes
+panels: 3 by panel: residuals against fitted, normal Q–Q, scale–location, each with its own `x` and `y` axes
 
 // The normal Q–Q plot alone, with its band.
 > m.residual_plot(kind: qq)

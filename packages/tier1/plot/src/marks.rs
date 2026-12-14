@@ -226,7 +226,7 @@ fn one_axis(
             .in_file(ctx.script)
             .primary(ctx.span_of(slot), format!("`{name}` is of another kind"))
             .help(format!(
-                "the layers of a plot share one axis, so what is mapped to `{axis}` must all be categories (a Str or a Category), all be numbers or all be dates (a Date or a DateTime); `category(v)` makes categories of a number"
+                "the layers of a plot share one axis, so what is mapped to `{axis}` must all be categories (a Str or a Category), all be numbers or all be dates (a Date or a DateTime). `category(v)` makes categories of a number"
             )),
         ));
     }
@@ -252,7 +252,7 @@ fn numbers_along(
             Diagnostic::error("Z0401", what)
                 .in_file(ctx.script)
                 .primary(slot.map_or(ctx.callee_span, |slot| ctx.span_of(slot)), label)
-                .help(format!("`points`, `lines` and `step` are placed on a scale of dates; `{function}` needs a number along `{axis}`, and may have dates along the other axis")),
+                .help(format!("`points`, `lines` and `step` are placed on a scale of dates. `{function}` needs a number along `{axis}`, and may have dates along the other axis")),
         )
     };
     // The layer's own variable for the axis, where it names one, or what its expression
@@ -290,7 +290,7 @@ fn numbers_along(
             )
             .in_file(ctx.script)
             .primary(slot.map_or(ctx.callee_span, |slot| ctx.span_of(slot)), "categories")
-            .help(format!("`points` and `lines` are placed on an axis of categories; `{function}` needs a number along `{axis}`")),
+            .help(format!("`points` and `lines` are placed on an axis of categories. `{function}` needs a number along `{axis}`")),
         ));
     }
     match placing_of(plot, aesthetic) {
@@ -303,7 +303,7 @@ fn numbers_along(
             )
             .in_file(ctx.script)
             .primary(ctx.callee_span, format!("needs numbers along `{axis}`"))
-            .help(format!("`points` and `lines` are placed on an axis of categories; `{function}` needs a number along `{axis}`")),
+            .help(format!("`points` and `lines` are placed on an axis of categories. `{function}` needs a number along `{axis}`")),
         )),
         Some((Placing::Dates, variable)) if !dates => Err(no_dates(
             ctx,
@@ -496,7 +496,7 @@ fn own_frame(
                 .in_file(ctx.script)
                 .primary(at, format!("its `{name}` is not categories"))
                 .help(format!(
-                    "the plot maps `{name}` to `{}` as categories, so the frame of every layer must hold it as categories; `category({name})` makes categories of a number",
+                    "the plot maps `{name}` to `{}` as categories, so the frame of every layer must hold it as categories. `category({name})` makes categories of a number",
                     aesthetic.name()
                 )),
             ));
@@ -514,7 +514,7 @@ fn own_frame(
                 .in_file(ctx.script)
                 .primary(at, format!("its `{name}` is not dates"))
                 .help(format!(
-                    "the plot maps `{name}` to `{}` as dates, so the frame of every layer must hold it as a Date or a DateTime; `date({name})` reads dates from text",
+                    "the plot maps `{name}` to `{}` as dates, so the frame of every layer must hold it as a Date or a DateTime. `date({name})` reads dates from text",
                     aesthetic.name()
                 )),
             ));
@@ -824,7 +824,7 @@ fn joined(
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(L_WIDTH), "not a width")
-            .help("write a width such as 0.5 or 2; without `width:` a line is 1 wide"),
+            .help("write a width such as 0.5 or 2. Without `width:` a line is 1 wide"),
         ));
     }
     finish(
@@ -1180,7 +1180,7 @@ fn spanning(
                     .in_file(ctx.script)
                     .primary(ctx.span_of(H_AT), "not a number or a date")
                     .help(format!(
-                        "a reference line stands at a number or at a date; `{}.describe()` lists the types of the variables",
+                        "a reference line stands at a number or at a date. `{}.describe()` lists the types of the variables",
                         frame.shown_name()
                     )),
                 ));
@@ -1264,7 +1264,7 @@ fn spanning(
                         .in_file(ctx.script)
                         .primary(ctx.span_of(H_AT), "a date on an axis of numbers")
                         .help(format!(
-                            "a line at a date stands on an axis of dates; across the other axis the line is `{other}`"
+                            "a line at a date stands on an axis of dates. Across the other axis the line is `{other}`"
                         )),
                     ));
                 }
@@ -1288,7 +1288,7 @@ fn spanning(
                         ),
                     )
                     .help(format!(
-                        "map a variable to `{axis}` where the plot starts, or add the layer that maps it before this one; a line at a place on the other axis is `{other}`"
+                        "map a variable to `{axis}` where the plot starts, or add the layer that maps it before this one. A line at a place on the other axis is `{other}`"
                     )),
                 ));
             }
@@ -1352,7 +1352,7 @@ fn spanning(
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(H_WIDTH), "not a width")
-            .help("write a width such as 0.25 or 1; without `width:` a reference line is 0.5 wide"),
+            .help("write a width such as 0.25 or 1. Without `width:` a reference line is 0.5 wide"),
         ));
     }
     finish(
@@ -1454,7 +1454,7 @@ pub fn rug(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             .in_file(ctx.script)
             .primary(at, format!("needs `{axis}`"))
             .help(format!(
-                "map it where the plot starts, as in `plot({axis}: wage)`, or name it in the layer, as in `rug({axis}: wage)`; a rug along the other axis is `sides: {other}`"
+                "map it where the plot starts, as in `plot({axis}: wage)`, or name it in the layer, as in `rug({axis}: wage)`. A rug along the other axis is `sides: {other}`"
             )),
         ));
     }
@@ -1624,7 +1624,7 @@ pub fn bars(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(B_WIDTH), "not a share")
-            .help("write 1 for bars that touch, or a share such as 0.5 for bars half as wide as the gap; without `width:` a bar is 0.9 of the gap"),
+            .help("write 1 for bars that touch, or a share such as 0.5 for bars half as wide as the gap. Without `width:` a bar is 0.9 of the gap"),
         ));
     }
     let alpha =
@@ -1707,7 +1707,7 @@ pub fn histogram(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             .in_file(ctx.script)
             .primary(ctx.callee_span, "a histogram, with `y` mapped")
             .help(format!(
-                "start the plot with `x` alone, as in `plot(x: {}).histogram()`; a bar as high as a variable is `bars`",
+                "start the plot with `x` alone, as in `plot(x: {}).histogram()`. A bar as high as a variable is `bars`",
                 of.variable
             )),
         ));
@@ -1738,7 +1738,7 @@ pub fn histogram(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                 )
                 .in_file(ctx.script)
                 .primary(ctx.span_of(HG_BINS), "more bins than a page shows apart")
-                .help("a thousand bins are more than a figure shows apart; write fewer, or leave `bins:` out for the rule of Freedman and Diaconis"),
+                .help("a thousand bins are more than a figure shows apart. Write fewer, or leave `bins:` out for the rule of Freedman and Diaconis"),
             ));
         }
         Some(Value::Int(n)) => {
@@ -1846,7 +1846,7 @@ pub fn histogram(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                 .in_file(ctx.script)
                 .primary(ctx.span_of(HG_START), "above the smallest value")
                 .help(format!(
-                    "the rows below it would be in no bin; write `start: {}` or less, or keep the rows you want with `where` before the plot",
+                    "the rows below it would be in no bin. Write `start: {}` or less, or keep the rows you want with `where` before the plot",
                     shown(smallest)
                 )),
             ));
@@ -1987,7 +1987,7 @@ pub fn density(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(slot), "not above 0")
-            .help("leave `bandwidth:` out for Silverman's rule of thumb; `adjust: 2` makes the estimate smoother and `adjust: 0.5` rougher"),
+            .help("leave `bandwidth:` out for Silverman's rule of thumb. `adjust: 2` makes the estimate smoother and `adjust: 0.5` rougher"),
         )
     };
     let bandwidth = number_option(
@@ -2229,7 +2229,7 @@ pub fn errorbars(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(EB_WIDTH), "not a share")
-            .help("write 0 for intervals without caps, or a share such as 0.5 for caps half as wide as the gap; without `width:` a cap is 0.3 of the gap"),
+            .help("write 0 for intervals without caps, or a share such as 0.5 for caps half as wide as the gap. Without `width:` a cap is 0.3 of the gap"),
         ));
     }
     finish(
@@ -2434,7 +2434,7 @@ pub fn text(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(X_SIZE), "not a size")
-            .help("write a size such as 8 or 10; without `size:` the text is 8 points, as the labels of the axes are"),
+            .help("write a size such as 8 or 10. Without `size:` the text is 8 points, as the labels of the axes are"),
         ));
     }
     // How far the labels are moved: to the right and up, in points.
@@ -2485,7 +2485,7 @@ fn not_a_nudge(ctx: &CallContext<'_>) -> Fail {
         )
         .in_file(ctx.script)
         .primary(ctx.span_of(X_NUDGE), "not two numbers")
-        .help("write `nudge: [0, 6]` to write each label 6 points above its place, clear of a point drawn there; a number below zero moves it left or down"),
+        .help("write `nudge: [0, 6]` to write each label 6 points above its place, clear of a point drawn there. A number below zero moves it left or down"),
     )
 }
 
@@ -2555,7 +2555,7 @@ pub(crate) fn misplaced(ctx: &CallContext<'_>, fault: &AxisFault, at: Span) -> F
         )
     };
     let other = match fault.kind {
-        AxisKind::Log => "; a square-root scale, `sqrt`, holds 0",
+        AxisKind::Log => ". A square-root scale, `sqrt`, holds 0",
         _ => "",
     };
     let diagnostic = match &fault.what {
@@ -2605,7 +2605,7 @@ pub(crate) fn misplaced(ctx: &CallContext<'_>, fault: &AxisFault, at: Span) -> F
             ),
         )
         .primary(at, format!("the `{axis}` axis is a log scale"))
-        .help("a square-root scale, `sqrt`, holds zero; on a log scale `points` or `lines` show the values"),
+        .help("a square-root scale, `sqrt`, holds zero. On a log scale `points` or `lines` show the values"),
         Misplaced::Categories(variable) => Diagnostic::error(
             "Z0401",
             format!(
@@ -2637,7 +2637,7 @@ pub(crate) fn misplaced(ctx: &CallContext<'_>, fault: &AxisFault, at: Span) -> F
             ),
         )
         .primary(at, "a scale of dates is for dates")
-        .help("a scale of dates holds a Date or a DateTime variable; `date(v)` reads dates from text"),
+        .help("a scale of dates holds a Date or a DateTime variable. `date(v)` reads dates from text"),
     };
     fail(diagnostic.in_file(ctx.script))
 }
@@ -2788,7 +2788,7 @@ pub fn annotate(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(A_SIZE), "not a size")
-            .help("write a size such as 8 or 10; without `size:` the text is 8 points, as the labels of the axes are"),
+            .help("write a size such as 8 or 10. Without `size:` the text is 8 points, as the labels of the axes are"),
         ));
     }
     columns.push(("text".to_string(), Column::strs([Some(words.as_str())])));

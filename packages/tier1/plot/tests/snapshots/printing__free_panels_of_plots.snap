@@ -11,7 +11,7 @@ plot: d, count against week
   layer   mark     data   marks   settings
       1   points   d          6   size 4.5, alpha 1
 
-panels: 3 by site: east, north, south; each with its own `y` axis
+panels: 3 by site: east, north, south, each with its own `y` axis
 plot: d, count against week
 
   axis   title   scale    limits         breaks
@@ -21,7 +21,7 @@ plot: d, count against week
   layer   mark     data   marks   settings
       1   points   d          6   size 4.5, alpha 1
 
-panels: 3 by site: east, north, south; each with its own `x` axis
+panels: 3 by site: east, north, south, each with its own `x` axis
 plot: d, count against week
 
   axis   title   scale    limits         breaks
@@ -31,7 +31,7 @@ plot: d, count against week
   layer   mark     data   marks   settings
       1   points   d          6   size 4.5, alpha 1
 
-panels: 3 by site: east, north, south; each with its own `x` and `y` axes
+panels: 3 by site: east, north, south, each with its own `x` and `y` axes
 plot: d, count against week
 
   axis   title   scale    limits         breaks
@@ -41,7 +41,7 @@ plot: d, count against week
   layer   mark     data   marks   settings
       1   points   d          6   size 4.5, alpha 1
 
-panels: 6, 3 rows by site (east, north, south) and 2 columns by arm (a, b); each column with its own `x` axis and each row with its own `y` axis
+panels: 6, 3 rows by site (east, north, south) and 2 columns by arm (a, b), each column with its own `x` axis and each row with its own `y` axis
 plot: d, count against week
 
   axis   title   scale    limits         breaks
@@ -51,7 +51,7 @@ plot: d, count against week
   layer   mark     data   marks   settings
       1   points   d          6   size 4.5, alpha 1
 
-panels: 3, 3 rows by site (east, north, south); each row with its own `y` axis
+panels: 3, 3 rows by site (east, north, south), each row with its own `y` axis
 plot: d, count against week
 
   axis   title   scale    limits         breaks
@@ -71,7 +71,7 @@ plot: d, count against arm
   layer   mark     data   marks   settings
       1   points   d          6   size 4.5, alpha 1
 
-panels: 3 by site: east, north, south; each with its own `y` axis
+panels: 3 by site: east, north, south, each with its own `y` axis
 plot: d, count against week
 
   axis   title   scale    limits           breaks
@@ -81,6 +81,6 @@ plot: d, count against week
   layer   mark   data   marks   settings
       1   bars   d          6   width 0.9, alpha 1
 
-panels: 3 by site: east, north, south; each with its own `y` axis
+panels: 3 by site: east, north, south, each with its own `y` axis
 coordinates: flipped, `x` up the side and `y` along the foot
 ---

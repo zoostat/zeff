@@ -65,7 +65,7 @@ instruments: nearc4, nearc2
 Kleibergen–Paap F 9.72, effective F 9.64 (critical value 19.44)
 note: data/card.csv read as CSV: 3,010 rows × 35 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 warning[W1007]: weak instruments: the Kleibergen–Paap F is 9.72, under 10, and the effective F is 9.64, under its critical value of 19.44 (line 2)
-  = help: with weak instruments the estimate leans towards the least-squares one and its confidence interval is too narrow; `ar_test()` gives a test and a confidence set that hold however weak the instruments are
+  = help: with weak instruments the estimate leans towards the least-squares one and its confidence interval is too narrow. `ar_test()` gives a test and a confidence set that hold however weak the instruments are
 
 ## a first stage whose residuals are collinear has no joint statistic
 let card = import("data/card.csv")

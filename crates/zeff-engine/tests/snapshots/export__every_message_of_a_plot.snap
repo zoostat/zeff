@@ -143,7 +143,7 @@ error[Z0401]: a page of 30 by 20 mm is too small for this plot: its labels, neve
 3 | p.export("wage.svg", size: [30, 20])
   |                            ^^^^^^^^ too small a page
   |
-  = help: a panel needs 12.7 mm each way; give a larger `size:`, as `one_column` (89 by 66 mm) or `two_column` (183 by 110 mm), or shorten the labels
+  = help: a panel needs 12.7 mm each way. Give a larger `size:`, as `one_column` (89 by 66 mm) or `two_column` (183 by 110 mm), or shorten the labels
 
 == too_small_for_a_pdf_too
 note: 6 rows with NA in wage dropped (line 2)
@@ -153,7 +153,7 @@ error[Z0401]: a page of 30 by 20 mm is too small for this plot: its labels, neve
 3 | p.export("wage.pdf", size: [30, 20])
   |                            ^^^^^^^^ too small a page
   |
-  = help: a panel needs 12.7 mm each way; give a larger `size:`, as `one_column` (89 by 66 mm) or `two_column` (183 by 110 mm), or shorten the labels
+  = help: a panel needs 12.7 mm each way. Give a larger `size:`, as `one_column` (89 by 66 mm) or `two_column` (183 by 110 mm), or shorten the labels
 
 == too_small_for_a_png_too
 note: 6 rows with NA in wage dropped (line 2)
@@ -163,7 +163,7 @@ error[Z0401]: a page of 30 by 20 mm is too small for this plot: its labels, neve
 3 | p.export("wage.png", size: [30, 20])
   |                            ^^^^^^^^ too small a page
   |
-  = help: a panel needs 12.7 mm each way; give a larger `size:`, as `one_column` (89 by 66 mm) or `two_column` (183 by 110 mm), or shorten the labels
+  = help: a panel needs 12.7 mm each way. Give a larger `size:`, as `one_column` (89 by 66 mm) or `two_column` (183 by 110 mm), or shorten the labels
 
 == too_large_for_a_pdf
 note: 6 rows with NA in wage dropped (line 2)
@@ -203,7 +203,7 @@ error[Z0401]: a page of 60 by 26 mm is too small for this plot: its labels, neve
 3 | p.export("wage.svg", size: [60, 26], notes: true)
   |                            ^^^^^^^^ too small a page
   |
-  = help: a panel needs 12.7 mm each way; give a larger `size:`, as `one_column` (89 by 66 mm) or `two_column` (183 by 110 mm), or shorten the labels
+  = help: a panel needs 12.7 mm each way. Give a larger `size:`, as `one_column` (89 by 66 mm) or `two_column` (183 by 110 mm), or shorten the labels
 
 == notes_not_a_truth_value
 error[Z0401]: `notes` of `export` must be a Bool, but this is an Int

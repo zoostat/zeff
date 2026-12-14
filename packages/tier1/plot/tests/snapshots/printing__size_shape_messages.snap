@@ -40,7 +40,7 @@ error[Z0401]: `shape:` of `plot` is "union", which is not the name of a shape
 2 | w.plot(x: educ, y: wage, shape: "union")
   |                                 ^^^^^^^ not a shape
   |
-  = help: a string sets one shape for every mark; to give each category of `union` a shape, write it without quotation marks, `shape: union`
+  = help: a string sets one shape for every mark. To give each category of `union` a shape, write it without quotation marks, `shape: union`
 
 let w = dataset(wages)
 w.plot(x: educ, y: wage, shape: "a shape of my own")
@@ -90,7 +90,7 @@ error[Z0401]: `size:` of `plot` is the diameter of every mark in points of 1/72 
 2 | w.plot(x: educ, y: wage, size: 0)
   |                                ^ not a size
   |
-  = help: write a size such as 3 or 6, or the name of a variable to size the marks by; without `size:` a point is 4.5 across
+  = help: write a size such as 3 or 6, or the name of a variable to size the marks by. Without `size:` a point is 4.5 across
 
 let w = dataset(wages)
 w.plot(x: educ, y: wage, size: -2.5)
@@ -100,7 +100,7 @@ error[Z0401]: `size:` of `plot` is the diameter of every mark in points of 1/72 
 2 | w.plot(x: educ, y: wage, size: -2.5)
   |                                ^^^^ not a size
   |
-  = help: write a size such as 3 or 6, or the name of a variable to size the marks by; without `size:` a point is 4.5 across
+  = help: write a size such as 3 or 6, or the name of a variable to size the marks by. Without `size:` a point is 4.5 across
 
 let w = dataset(wages)
 w.plot(x: educ, y: wage, size: 1 / 0)
@@ -112,7 +112,7 @@ error[Z0401]: `size:` of `plot` is the diameter of every mark in points of 1/72 
 2 | w.plot(x: educ, y: wage, size: 1 / 0)
   |                                ^^^^^ not a size
   |
-  = help: write a size such as 3 or 6, or the name of a variable to size the marks by; without `size:` a point is 4.5 across
+  = help: write a size such as 3 or 6, or the name of a variable to size the marks by. Without `size:` a point is 4.5 across
 
 let w = dataset(wages)
 w.plot(x: educ, y: wage, size: "large")
@@ -152,7 +152,7 @@ error[Z0401]: `plot` shows `size` by area, so `female` must be an Int or Float v
 2 | w.plot(x: educ, y: wage, size: female)
   |                                ^^^^^^ not an amount
   |
-  = help: a size shows how much: the area of a mark is in proportion to the value; categories are shown by `color:` or `shape:`
+  = help: a size shows how much: the area of a mark is in proportion to the value. Categories are shown by `color:` or `shape:`
 
 let w = dataset(wages)
 w.plot(x: educ, y: wage, size: industry)
@@ -162,7 +162,7 @@ error[Z0401]: `plot` shows `size` by area, so `industry` must be an Int or Float
 2 | w.plot(x: educ, y: wage, size: industry)
   |                                ^^^^^^^^ not an amount
   |
-  = help: a size shows how much: the area of a mark is in proportion to the value; categories are shown by `color:` or `shape:`
+  = help: a size shows how much: the area of a mark is in proportion to the value. Categories are shown by `color:` or `shape:`
 
 let d = frame(a = [1, 2], b = [1.0, 2.0], s = ["u", "v"], t = [true, false])
 d.plot(x: a, y: b, size: s)
@@ -172,7 +172,7 @@ error[Z0401]: `plot` shows `size` by area, so `s` must be an Int or Float variab
 2 | d.plot(x: a, y: b, size: s)
   |                          ^ not an amount
   |
-  = help: a size shows how much: the area of a mark is in proportion to the value; categories are shown by `color:` or `shape:`
+  = help: a size shows how much: the area of a mark is in proportion to the value. Categories are shown by `color:` or `shape:`
 
 let d = frame(a = [1, 2], b = [1.0, 2.0], s = ["u", "v"], t = [true, false])
 d.plot(x: a, y: b, size: t)
@@ -182,7 +182,7 @@ error[Z0401]: `plot` shows `size` by area, so `t` must be an Int or Float variab
 2 | d.plot(x: a, y: b, size: t)
   |                          ^ not an amount
   |
-  = help: a size shows how much: the area of a mark is in proportion to the value; categories are shown by `color:` or `shape:`
+  = help: a size shows how much: the area of a mark is in proportion to the value. Categories are shown by `color:` or `shape:`
 
 let d = frame(a = [1, 2], b = [1.0, 2.0], s = ["2026-01-01", "2026-06-01"]).add(when = date(s))
 d.plot(x: a, y: b, size: when)
@@ -192,7 +192,7 @@ error[Z0401]: `plot` shows `size` by area, so `when` must be an Int or Float var
 2 | d.plot(x: a, y: b, size: when)
   |                          ^^^^ not an amount
   |
-  = help: a size shows how much: the area of a mark is in proportion to the value; categories are shown by `color:` or `shape:`
+  = help: a size shows how much: the area of a mark is in proportion to the value. Categories are shown by `color:` or `shape:`
 
 let w = dataset(wages)
 w.plot(x: educ, y: wage, shape: hours)
@@ -202,7 +202,7 @@ error[Z0401]: `plot` gives each category a shape, so `hours` must be a Bool, Str
 2 | w.plot(x: educ, y: wage, shape: hours)
   |                                 ^^^^^ not categories
   |
-  = help: a shape shows a category; a number is shown by `color:` or `size:`, or made categories first, as in `w.add(hours = category(hours))`
+  = help: a shape shows a category. A number is shown by `color:` or `size:`, or made categories first, as in `w.add(hours = category(hours))`
 
 let w = dataset(wages)
 w.plot(x: educ, y: wage, shape: educ)
@@ -212,7 +212,7 @@ error[Z0401]: `plot` gives each category a shape, so `educ` must be a Bool, Str 
 2 | w.plot(x: educ, y: wage, shape: educ)
   |                                 ^^^^ not categories
   |
-  = help: a shape shows a category; a number is shown by `color:` or `size:`, or made categories first, as in `w.add(educ = category(educ))`
+  = help: a shape shows a category. A number is shown by `color:` or `size:`, or made categories first, as in `w.add(educ = category(educ))`
 
 let d = frame(a = [1, 2], b = [1.0, 2.0], s = ["2026-01-01", "2026-06-01"]).add(when = date(s))
 d.plot(x: a, y: b, shape: when)
@@ -438,4 +438,4 @@ error[Z0401]: `size:` of `points` is the diameter of every mark in points of 1/7
 4 | p.points(size: 0)
   |                ^ not a size
   |
-  = help: write a size such as 3 or 6, or the name of a variable to size the marks by; without `size:` a point takes the size the plot gives, or is 4.5 across
+  = help: write a size such as 3 or 6, or the name of a variable to size the marks by. Without `size:` a point takes the size the plot gives, or is 4.5 across

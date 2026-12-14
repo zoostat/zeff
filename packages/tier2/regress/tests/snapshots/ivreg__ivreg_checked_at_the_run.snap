@@ -28,7 +28,7 @@ error[Z0401]: `productivity` is the outcome of the formula and cannot be an inst
 3 | staff.ivreg(f, instruments: training ~ productivity + offer)
   |       ^^^^^ the outcome
   |
-  = help: `instruments:` names regressors of the formula on the left of `~` and variables outside it on the right; the outcome is neither
+  = help: `instruments:` names regressors of the formula on the left of `~` and variables outside it on the right. The outcome is neither
 
 ## a bound formula whose outcome is instrumented
 let staff = dataset(staff)
@@ -42,7 +42,7 @@ error[Z0401]: `productivity` is the outcome of the formula and cannot be instrum
 3 | staff.ivreg(f, instruments: productivity ~ offer)
   |       ^^^^^ the outcome
   |
-  = help: `instruments:` names regressors of the formula on the left of `~` and variables outside it on the right; the outcome is neither
+  = help: `instruments:` names regressors of the formula on the left of `~` and variables outside it on the right. The outcome is neither
 
 ## a bound formula that holds an instrument already
 let staff = dataset(staff)
@@ -108,7 +108,7 @@ error[Z0505]: `training` is on both sides of `~` in `instruments:`
 2 | staff.ivreg(productivity ~ training, instruments: training ~ offer..training)
   |       ^^^^^ instrumented by itself
   |
-  = help: an instrument is a variable outside the model that moves the instrumented regressor; a regressor cannot instrument itself
+  = help: an instrument is a variable outside the model that moves the instrumented regressor. A regressor cannot instrument itself
 
 ## a range of instrumented regressors with one instrument
 let staff = dataset(staff)

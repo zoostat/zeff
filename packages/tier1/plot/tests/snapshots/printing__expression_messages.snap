@@ -82,7 +82,7 @@ error[Z0401]: `ribbon` draws `low` on a linear scale, so `upper(industry)` must 
 2 | w.plot(x: educ).ribbon(low: upper(industry), high: wage)
   |                             ^^^^^^^^^^^^^^^ not a value for each row
   |
-  = help: a scale places a number, and on an axis text or a date; `w.describe()` lists the types of the variables
+  = help: a scale places a number, and on an axis text or a date. `w.describe()` lists the types of the variables
 
 let w = dataset(wages)
 w.plot(x: educ, y: [1, 2])
@@ -92,7 +92,7 @@ error[Z0401]: `plot` places `y` on a linear scale, on an axis of categories or o
 2 | w.plot(x: educ, y: [1, 2])
   |                    ^^^^^^ not a value for each row
   |
-  = help: a scale places a number, and on an axis text or a date; `w.describe()` lists the types of the variables
+  = help: a scale places a number, and on an axis text or a date. `w.describe()` lists the types of the variables
 
 let w = dataset(wages)
 w.plot(x: educ, y: industry + 1)

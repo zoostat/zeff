@@ -709,7 +709,7 @@ pub fn functions() -> Vec<Function> {
                     ),
                     DiagnosticDecl::new(
                         "W0702",
-                        "the text carried a zone offset, which was applied to reach UTC",
+                        "the text had a zone offset, which was applied to reach UTC",
                     ),
                     DiagnosticDecl::new("Z0409", "format: is not a date format"),
                     DiagnosticDecl::new("Z0401", "s is a number without epoch:, or text with it"),

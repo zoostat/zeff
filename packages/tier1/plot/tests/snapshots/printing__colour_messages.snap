@@ -30,7 +30,7 @@ error[Z0401]: `fill:` of `plot` is "female", which is not the name of a colour
 2 | w.plot(x: educ, y: wage, fill: "female")
   |                                ^^^^^^^^ not a colour
   |
-  = help: a string sets one colour for every mark; to colour by the variable `female`, write it without quotation marks, `fill: female`
+  = help: a string sets one colour for every mark. To colour by the variable `female`, write it without quotation marks, `fill: female`
 
 let w = dataset(wages)
 w.plot(x: educ, y: wage, fill: "a colour of my own")
@@ -60,7 +60,7 @@ error[Z0401]: `color:` of `plot` is "#12G", which is not a colour: after `#` com
 2 | w.plot(x: educ, y: wage, color: "#12G")
   |                                 ^^^^^^ not six hexadecimal digits, or three
   |
-  = help: write the red, the green and the blue as two digits each, as in "#4682B4"; "#48B" is short for "#4488BB"
+  = help: write the red, the green and the blue as two digits each, as in "#4682B4". "#48B" is short for "#4488BB"
 
 let w = dataset(wages)
 w.plot(x: educ, y: wage, fill: "#12345")
@@ -70,7 +70,7 @@ error[Z0401]: `fill:` of `plot` is "#12345", which is not a colour: after `#` co
 2 | w.plot(x: educ, y: wage, fill: "#12345")
   |                                ^^^^^^^^ not six hexadecimal digits, or three
   |
-  = help: write the red, the green and the blue as two digits each, as in "#4682B4"; "#48B" is short for "#4488BB"
+  = help: write the red, the green and the blue as two digits each, as in "#4682B4". "#48B" is short for "#4488BB"
 
 let w = dataset(wages)
 w.plot(x: educ, y: wage, color: "4682B4")
@@ -151,7 +151,7 @@ error[Z0401]: `plot` shows `color` as categories or on a continuous scale, so `w
 2 | d.plot(x: a, y: b, color: when)
   |                           ^^^^ no colour scale for this type
   |
-  = help: a colour scale of dates is not in this release yet; `d.describe()` lists the types of the variables
+  = help: a colour scale of dates is not in this release yet. `d.describe()` lists the types of the variables
 
 let d = frame(a = [1, 2], b = [1.0, 2.0], s = ["2026-01-01", "2026-06-01"]).add(when = date(s))
 d.plot(x: a, y: b, fill: when)
@@ -161,7 +161,7 @@ error[Z0401]: `plot` shows `fill` as categories or on a continuous scale, so `wh
 2 | d.plot(x: a, y: b, fill: when)
   |                          ^^^^ no colour scale for this type
   |
-  = help: a colour scale of dates is not in this release yet; `d.describe()` lists the types of the variables
+  = help: a colour scale of dates is not in this release yet. `d.describe()` lists the types of the variables
 
 let w = dataset(wages)
 let p = w.plot(x: educ, y: wage, color: exper)

@@ -61,7 +61,7 @@ warning[W0801]: 2 of 2 items failed (Z0801 at line 2) and were skipped (line 3)
 
 ## first_of_failed (exit 1)
 note: no row kept: the result is empty (line 2)
-error[Z0220]: a failed value cannot be used in a list given as an argument. It failed with Z0801 at line 2: no row remains to fit the model: the frame has no rows
+error[Z0220]: a failed value cannot be used in a list given as an argument. It failed with Z0801 at line 2. No row remains to fit the model: the frame has no rows
  --> scripts/main.zeff:3:7
   |
 3 | first(fits)

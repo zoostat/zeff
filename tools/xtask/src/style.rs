@@ -24,16 +24,16 @@
 //!
 //! A place that keeps its form on purpose is named in `style-exceptions.txt`, with the reason.
 //! An exception that no place needs any more is reported, so the list stays honest. Until the
-//! steps that rewrite the texts are done, the check reports and refuses nothing; an area is
-//! refused from the step that clears it, by adding it to [`REFUSED`].
+//! steps that rewrite the texts are done, the check refuses only the areas they have cleared; an
+//! area is refused from the step that clears it, by adding it to [`REFUSED`].
 
 use std::collections::BTreeMap;
 use std::path::Path;
 use std::process::ExitCode;
 
-/// The areas whose places fail the check. Empty while the texts are being rewritten: step 9 of
-/// release 0.11.0 adds the messages, step 10 the help pages and the front pages.
-const REFUSED: &[Area] = &[];
+/// The areas whose places fail the check: the messages from step 9e of release 0.11.0, which
+/// cleared them. Step 10 adds the help pages and the front pages.
+const REFUSED: &[Area] = &[Area::Messages];
 
 /// The longest sentence the style allows, in words.
 const LONGEST: usize = 40;

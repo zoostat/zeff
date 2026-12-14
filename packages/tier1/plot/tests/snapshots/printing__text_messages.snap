@@ -45,7 +45,7 @@ error[Z0401]: `size:` of `text` is the size of the type in points of 1/72 inch, 
 2 | c.plot(x: income, y: life).text(label: name, size: 0)
   |                                                    ^ not a size
   |
-  = help: write a size such as 8 or 10; without `size:` the text is 8 points, as the labels of the axes are
+  = help: write a size such as 8 or 10. Without `size:` the text is 8 points, as the labels of the axes are
 
 == a_nudge_of_one
 error[Z0401]: `nudge:` of `text` is a list of two numbers: how far the labels are moved to the right and up, in points of 1/72 inch
@@ -54,7 +54,7 @@ error[Z0401]: `nudge:` of `text` is a list of two numbers: how far the labels ar
 2 | c.plot(x: income, y: life).text(label: name, nudge: [3])
   |                                                     ^^^ not two numbers
   |
-  = help: write `nudge: [0, 6]` to write each label 6 points above its place, clear of a point drawn there; a number below zero moves it left or down
+  = help: write `nudge: [0, 6]` to write each label 6 points above its place, clear of a point drawn there. A number below zero moves it left or down
 
 == a_nudge_of_text
 error[Z0214]: a list holds one type: this one has a Str and an Int

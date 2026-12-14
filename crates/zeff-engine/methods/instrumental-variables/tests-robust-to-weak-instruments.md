@@ -26,7 +26,7 @@ ar_test: iv, training
 F(2, 2,396) = 32.60   p < 0.001
 decision at α = 0.05: reject H0 (p < 0.001)
 95% confidence set for the coefficient of training: from 3.1021 to 5.4052
-Anderson–Rubin test on the instruments offer, distance; valid however weak the instruments
+Anderson–Rubin test on the instruments offer, distance, valid however weak the instruments
 
 ## What it uses
 ar_test level:

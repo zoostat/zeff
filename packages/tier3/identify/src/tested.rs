@@ -310,7 +310,7 @@ pub fn on_frame(
             .in_file(ctx.script)
             .primary(ctx.span_of(data_slot), "the frame the graph is tested on")
             .help(format!(
-                "a variable that was not measured is declared in the graph, `latent {}`; one measured under another name is renamed in the frame or in the graph",
+                "a variable that was not measured is declared in the graph, `latent {}`. One measured under another name is renamed in the frame or in the graph",
                 absent.join(", ")
             )),
         ));

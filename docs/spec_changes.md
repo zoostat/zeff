@@ -1899,3 +1899,12 @@ At step 9c of release 0.11.0, which rewords the messages of `core`, `data`, `tex
 - The two notes of `merge`: the counts are joined by commas, `18,201 rows matched, 0 left rows unmatched, 3 right rows unmatched`.
 - Z0401 of `tabulate`: `… need two variables. One variable's table always shows the percentage of all rows`.
 - Z0606, the label under the call: `column `hours` read as Float from the first 1,000 rows, and data row 14,206 holds "varies"`.
+
+## 14 December 2026 — zeff_language_reference.md, sections 7.2, 7.3 and 11; zeff_help_examples.md, the page of `attempt`: messages of the models and graphs
+
+At step 9e of release 0.11.0, which rewords the last messages under point 1 of open decision #386. No rule is changed, and no figure.
+
+- Section 7.2, the note of a regressor absorbed by the fixed effects: the option is written as code, "absorbed by `fe: firm`". A message that names `fe:` as typed would otherwise hold a second colon.
+- Section 7.3, the help of W0510: "adjusting for a mediator removes part of the effect of training. Drop tenure to estimate the total effect".
+- Section 11, the example of Z0803: "estimates diverge. Maximum likelihood does not exist".
+- The help examples, the page of `attempt`: the failure a failed value holds is a sentence of its own, "It failed with Z0801 at line 1. No row remains to fit the model: the frame has no rows".

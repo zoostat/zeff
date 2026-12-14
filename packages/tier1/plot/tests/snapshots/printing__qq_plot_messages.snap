@@ -70,7 +70,7 @@ error[Z0401]: `by:` of `facet` names `arm` twice
 3 | d.qq_plot(score, by: [arm, arm])
   |                      ^^^^^^^^^^ one variable, twice
   |
-  = help: a plot is parted by each variable once; leave the second out
+  = help: a plot is parted by each variable once. Leave the second out
 
 == a_frame_that_has_the_variable_already
 error[Z0401]: `qq_plot` adds a variable called `theoretical` to the frame it draws, and this frame has one already

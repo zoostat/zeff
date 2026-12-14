@@ -60,7 +60,7 @@ not computed in this release:
 
 > dataset(wages).reg(log(wage) ~ educ, fe: industry + year).influence_plot()
 error[Z0304]: `influence_plot` on a fit with several fixed effects is not available in this release
-  = help: with one effect in `fe:` the plot is drawn; under several effects the leverage, Cook's distance and studentized residuals arrive with release 1.1
+  = help: with one effect in `fe:` the plot is drawn. Under several effects the leverage, Cook's distance and studentized residuals arrive with release 1.1
 
 With one effect the plot is drawn: `dataset(wages).reg(log(wage) ~ educ, fe: industry).influence_plot()`.
 

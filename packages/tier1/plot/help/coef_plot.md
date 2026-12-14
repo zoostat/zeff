@@ -75,7 +75,7 @@ and the axis would compare them:
 > let w = dataset(wages)
 > coef_plot([w.reg(log(wage) ~ educ), w.reg(wage ~ educ)])
 error[Z0401]: (1) and (2) cannot share the axis of a coefficient plot: (1) explains log(wage), (2) explains wage
-  = help: draw each with its own `coef_plot()`; `report` sets them side by side in a table and notes the difference
+  = help: draw each with its own `coef_plot()`. `report` sets them side by side in a table and notes the difference
 
 ## Coming from R or Stata
 | fit.coef_plot() | modelsummary::modelplot(fit) | coefplot |

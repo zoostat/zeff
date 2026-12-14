@@ -336,8 +336,8 @@ fn each_edge_case_and_what_event_does() {
     has(
         &out,
         &[
-            "error[Z0802]: no regressor remains: every one is absorbed by fe: unit + year (`event=-2`, `event=0`, `event=1`)",
-            "the leads and lags of units all treated at once are the time effects themselves, so drop the time effect or add never-treated units",
+            "error[Z0802]: no regressor remains: every one is absorbed by `fe: unit + year` (`event=-2`, `event=0`, `event=1`)",
+            "The leads and lags of units all treated at once are the time effects themselves, so drop the time effect or add never-treated units",
         ],
     );
     edge(

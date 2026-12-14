@@ -195,7 +195,7 @@ impl Designs {
                         )
                         .in_file(ctx.script)
                         .primary(ctx.callee_span, "the outcome")
-                        .help("`instruments:` names regressors of the formula on the left of `~` and variables outside it on the right; the outcome is neither"),
+                        .help("`instruments:` names regressors of the formula on the left of `~` and variables outside it on the right. The outcome is neither"),
                     ));
                 }
             }
@@ -256,7 +256,7 @@ impl Designs {
                             "absorbed and in the model"
                         },
                     )
-                    .help(format!("an absorbed effect cannot be {cannot} as well; drop it from `fe:` or from the {}", if what == "an instrument" { "instruments" } else { "formula" })),
+                    .help(format!("an absorbed effect cannot be {cannot} as well. Drop it from `fe:` or from the {}", if what == "an instrument" { "instruments" } else { "formula" })),
                 ));
             }
         }
@@ -362,7 +362,7 @@ impl Designs {
                         )
                         .in_file(ctx.script)
                         .primary(ctx.callee_span, "instrumented by itself")
-                        .help("an instrument is a variable outside the model that moves the instrumented regressor; a regressor cannot instrument itself"),
+                        .help("an instrument is a variable outside the model that moves the instrumented regressor. A regressor cannot instrument itself"),
                     ));
                 }
                 Some(_) => included.push(name.clone()),
@@ -962,7 +962,7 @@ impl Weak {
                 "W1007",
                 format!("weak instruments: {}", reasons.join(", and ")),
             )
-            .help("with weak instruments the estimate leans towards the least-squares one and its confidence interval is too narrow; `ar_test()` gives a test and a confidence set that hold however weak the instruments are"),
+            .help("with weak instruments the estimate leans towards the least-squares one and its confidence interval is too narrow. `ar_test()` gives a test and a confidence set that hold however weak the instruments are"),
         )
     }
 }
@@ -2279,8 +2279,8 @@ pub fn estimate(ctx: &mut CallContext<'_>, mut designs: Designs) -> Result<TwoSt
     if let Some((effects_text, _)) = &designs.effects {
         note(
             names_of(&absorbed),
-            &format!("is absorbed by fe: {effects_text} and was dropped from the instruments"),
-            &format!("are absorbed by fe: {effects_text} and were dropped from the instruments"),
+            &format!("is absorbed by `fe: {effects_text}` and was dropped from the instruments"),
+            &format!("are absorbed by `fe: {effects_text}` and were dropped from the instruments"),
         );
     }
     note(

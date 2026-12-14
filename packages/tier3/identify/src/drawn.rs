@@ -179,7 +179,7 @@ fn from_record(
                         dag.nodes()[b]
                     ),
                     "two nodes on one place",
-                    "give each node a place of its own; half a step is allowed, as in `[1, 0.5]`"
+                    "give each node a place of its own. Half a step is allowed, as in `[1, 0.5]`"
                         .to_string(),
                 ));
             }
@@ -212,7 +212,7 @@ fn all_placed(
                 listed(&left_out)
             ),
             "not every node is placed",
-            "where the script places the nodes it places them all; without the option the layout places every node".to_string(),
+            "where the script places the nodes it places them all. Without the option the layout places every node".to_string(),
         ));
     }
     Ok(at.into_iter().flatten().collect())
@@ -378,7 +378,7 @@ pub fn plot(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                         dag.nodes()[b]
                     ),
                     "cannot share a layer",
-                    "a cause stands on a layer before its effect; keep on one layer only nodes that no chain of arrows joins".to_string(),
+                    "a cause stands on a layer before its effect. Keep on one layer only nodes that no chain of arrows joins".to_string(),
                 ));
             }
             Err(Unlayered::InTwoSets(node)) => {
