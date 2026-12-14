@@ -1,7 +1,7 @@
 note: 211 rows with NA in lwage dropped (line 19)
 note: 211 rows with NA in lwage dropped (line 22)
-warning[W0212]: 2 of the 75 values of `lwage` tie with another; the Kolmogorov–Smirnov test assumes a continuous distribution, so its p-value is approximate (line 36)
-  = help: Lilliefors' approximation assumes distinct values, so read the p-value as a guide; for a discrete variable, `chi2_test` with `p:` compares the frequencies instead
+warning[W0212]: 2 of the 75 values of `lwage` tie with another. The Kolmogorov–Smirnov test assumes a continuous distribution, so its p-value is approximate (line 36)
+  = help: Lilliefors' approximation assumes distinct values, so read the p-value as a guide. For a discrete variable, `chi2_test` with `p:` compares the frequencies instead
 note: 211 rows with NA in lwage dropped (line 41)
 note: 211 rows with NA in lwage dropped (line 42)
 note: 95 rows with NA in lwage dropped (line 44)

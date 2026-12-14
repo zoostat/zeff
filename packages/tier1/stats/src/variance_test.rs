@@ -219,7 +219,7 @@ fn numeric(ctx: &CallContext<'_>, name: &str, column: &Column, slot: usize) -> R
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(slot), "not numbers")
-            .help("a text or category variable has no variance; its frequencies are compared by `chi2_test`"),
+            .help("a text or category variable has no variance. Its frequencies are compared by `chi2_test`"),
         )),
     }
 }
@@ -246,7 +246,7 @@ pub fn variance_test(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fai
             .in_file(ctx.script)
             .primary(ctx.callee_span, "no `group:`")
             .help(
-                "write `variance_test(var, group: g)`; the variance of one variable is `variance`",
+                "write `variance_test(var, group: g)`. The variance of one variable is `variance`",
             ),
         ));
     };
@@ -263,7 +263,7 @@ pub fn variance_test(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fai
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(CENTER), "a centre, which this method does not use")
-            .help("Levene's test measures each value's distance from the centre of its group; the other two methods compare the variances themselves"),
+            .help("Levene's test measures each value's distance from the centre of its group. The other two methods compare the variances themselves"),
         ));
     }
     let center = match args.get(CENTER) {
@@ -310,7 +310,7 @@ pub fn variance_test(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fai
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(GROUP), format!("`{group_name}`"))
-            .help("the groups are the values of the variable among the rows kept; `where` or `recode` may give more"),
+            .help("the groups are the values of the variable among the rows kept. `where` or `recode` may give more"),
         ));
     }
     let n: usize = samples.iter().map(Vec::len).sum();
@@ -410,7 +410,7 @@ pub fn variance_test(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fai
                 test.p,
                 None,
                 format!(
-                    "Bartlett's test over {groups_text}, chi-squared approximation; it assumes normal data and is sensitive to departures from it"
+                    "Bartlett's test over {groups_text}, chi-squared approximation. It assumes normal data and is sensitive to departures from it"
                 ),
             )
         }
@@ -436,7 +436,7 @@ pub fn variance_test(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fai
                     ci: Some(test.ci),
                     decimals: 3,
                 }),
-                "F test of the ratio of two variances, two-sided; it assumes normal data and is sensitive to departures from it".to_string(),
+                "F test of the ratio of two variances, two-sided. It assumes normal data and is sensitive to departures from it".to_string(),
             )
         }
         _ => {
@@ -462,7 +462,7 @@ pub fn variance_test(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fai
                         }
                     ),
                     "no variation within the groups",
-                    "this happens when every group holds one value repeated, or two distinct values; the test needs groups whose values differ in more than that",
+                    "this happens when every group holds one value repeated, or two distinct values. The test needs groups whose values differ in more than that",
                 ));
             };
             (

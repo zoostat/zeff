@@ -122,7 +122,7 @@ t_test, kruskal_test, anova
 > d.wilcoxon_test(x, mu: 1)
 wilcoxon_test: signed rank, x
   H0: the distribution of x is symmetric about 1
-  H1: the distribution of x is not symmetric about 1; values tend to lie on one side of it
+  H1: the distribution of x is not symmetric about 1, its values tending to lie on one side of it
 
 N = 9
 pseudomedian = 1.725   96.1% CI [1.165, 2.370]

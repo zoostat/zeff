@@ -307,7 +307,7 @@ pub fn proportion_test(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, F
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(VAR), "not a Bool or 0/1 variable")
-            .help("make the outcome a Bool first, `add(high = wage > 20)`; `chi2_test` compares the frequencies of a text or category variable"),
+            .help("make the outcome a Bool first, `add(high = wage > 20)`. `chi2_test` compares the frequencies of a text or category variable"),
         ));
     }
     let p0 = match args.get(P) {
@@ -502,7 +502,7 @@ fn one_sample(
         // With the exact interval the p-value is still the score test's, and the table says
         // so (open decision #325): the exact test of a proportion is #99's.
         after: if o.interval == Interval::Exact {
-            vec!["p-value of the score test (z); only the interval is exact".to_string()]
+            vec!["p-value of the score test (z). Only the interval is exact".to_string()]
         } else {
             Vec::new()
         },
@@ -531,11 +531,11 @@ fn two_groups(
         return Err(fail(
             Diagnostic::error(
                 "Z0401",
-                "`ci: exact` is the Clopper–Pearson interval of one proportion; a difference of two proportions has no exact interval",
+                "`ci: exact` is the Clopper–Pearson interval of one proportion. A difference of two proportions has no exact interval",
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(CI), "exact with `group:`")
-            .help("`ci: wilson` gives Newcombe's score interval for the difference, `ci: wald` the interval of R's `prop.test`; `fisher_test` is the exact test of the 2 × 2 table"),
+            .help("`ci: wilson` gives Newcombe's score interval for the difference, `ci: wald` the interval of R's `prop.test`. `fisher_test` is the exact test of the 2 × 2 table"),
         ));
     }
     let (rows, dropped) = testing::complete_rows(

@@ -135,7 +135,7 @@ N = 10   successes = 7
 proportion (exact) = 0.700   95% CI [0.348, 0.933]
 z = 1.26   p = 0.206
 decision at α = 0.05: fail to reject H0 (p = 0.206)
-p-value of the score test (z); only the interval is exact
+p-value of the score test (z). Only the interval is exact
 
 // With Yates's correction, which R applies unless told not to.
 > wages.proportion_test(union, p: 0.3, correct: true)

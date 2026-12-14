@@ -302,7 +302,7 @@ fn constant_warning(ctx: &mut CallContext<'_>, function: &str, name: &str) {
             "W0205",
             format!("{function} of {name}, which does not vary, gave NA"),
         )
-        .help("a constant has no correlation with anything; `describe()` shows each variable's spread"),
+        .help("a constant has no correlation with anything. `describe()` shows each variable's spread"),
     );
 }
 

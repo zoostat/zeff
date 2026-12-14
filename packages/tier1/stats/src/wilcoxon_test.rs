@@ -752,7 +752,7 @@ fn unreached(
         _ => return,
     };
     ctx.message(Diagnostic::plain_note(format!(
-        "no interval with {limits} reaches {} with {sample}; the interval printed is the {} one",
+        "no interval with {limits} reaches {} with {sample}. The interval printed is the {} one",
         level_text(level),
         reached_text(reached)
     )));
@@ -1044,7 +1044,7 @@ fn signed_rank_form(
             format!("the distribution of {var} is symmetric about {m}"),
             match o.alternative {
                 Alternative::TwoSided => format!(
-                    "the distribution of {var} is not symmetric about {m}; values tend to lie on one side of it"
+                    "the distribution of {var} is not symmetric about {m}, its values tending to lie on one side of it"
                 ),
                 Alternative::Greater => format!("values of {var} tend to lie above {m}"),
                 Alternative::Less => format!("values of {var} tend to lie below {m}"),

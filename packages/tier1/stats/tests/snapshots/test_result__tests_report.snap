@@ -13,5 +13,5 @@ report
   ──────────────────────────────────────────
   N                       18,201          12
 
-(1) H0: the population means of lwage are equal in male and female; H1: the population means of lwage differ between male and female
-(2) H0: the distribution of gain is symmetric about 0; H1: values of gain tend to lie above 0
+(1) H0: the population means of lwage are equal in male and female. H1: the population means of lwage differ between male and female
+(2) H0: the distribution of gain is symmetric about 0. H1: values of gain tend to lie above 0

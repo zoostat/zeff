@@ -14,7 +14,7 @@ anova: Welch one-way, s by site
 F(2, 5.5) = 0.39   p = 0.693
 eta squared = 0.092
 decision at α = 0.05: fail to reject H0 (p = 0.693)
-Welch's F over 3 groups, the variances not assumed equal; eta squared = SS between / SS total
+Welch's F over 3 groups, the variances not assumed equal. Eta squared = SS between / SS total
 anova: classical one-way, s by site
   H0: the population means of s are equal in all 3 groups of site          μ₁ = μ₂ = μ₃
   H1: at least one group of site has a different population mean of s      not all equal
@@ -33,7 +33,7 @@ anova: classical one-way, s by site
 F(2, 11) = 0.56   p = 0.587
 eta squared = 0.092
 decision at α = 0.05: fail to reject H0 (p = 0.587)
-classical F over 3 groups on the pooled within-group variance; eta squared = SS between / SS total
+classical F over 3 groups on the pooled within-group variance. Eta squared = SS between / SS total
 anova: Welch one-way, s by site
   H0: the population means of s are equal in all 2 groups of site          μ₁ = μ₂
   H1: at least one group of site has a different population mean of s      not all equal
@@ -45,7 +45,7 @@ anova: Welch one-way, s by site
 F(1, 3.6) = 0.85   p = 0.413
 eta squared = 0.129
 decision at α = 0.05: fail to reject H0 (p = 0.413)
-Welch's F over 2 groups, the variances not assumed equal; eta squared = SS between / SS total
+Welch's F over 2 groups, the variances not assumed equal. Eta squared = SS between / SS total
 anova: Welch one-way, v by k
   H0: the population means of v are equal in all 3 groups of k          μ₁ = μ₂ = μ₃
   H1: at least one group of k has a different population mean of v      not all equal
@@ -58,7 +58,7 @@ anova: Welch one-way, v by k
 F(2, 7.9) = 1.99   p = 0.199
 eta squared = 0.266
 decision at α = 0.05: fail to reject H0 (p = 0.199)
-Welch's F over 3 groups, the variances not assumed equal; eta squared = SS between / SS total
+Welch's F over 3 groups, the variances not assumed equal. Eta squared = SS between / SS total
 anova: Welch one-way, v by k
   H0: the population means of v are equal in all 3 groups of k          μ₁ = μ₂ = μ₃
   H1: at least one group of k has a different population mean of v      not all equal
@@ -71,7 +71,7 @@ anova: Welch one-way, v by k
 F(2, 10.1) = 5.21   p = 0.028
 eta squared = 0.387
 decision at α = 0.05: reject H0 (p = 0.028)
-Welch's F over 3 groups, the variances not assumed equal; eta squared = SS between / SS total
+Welch's F over 3 groups, the variances not assumed equal. Eta squared = SS between / SS total
 anova: classical one-way, v by k
   H0: the population means of v are equal in all 3 groups of k          μ₁ = μ₂ = μ₃
   H1: at least one group of k has a different population mean of v      not all equal
@@ -90,7 +90,7 @@ anova: classical one-way, v by k
 F(2, 12) = 3.57   p = 0.061
 eta squared = 0.373
 decision at α = 0.05: fail to reject H0 (p = 0.061)
-classical F over 3 groups on the pooled within-group variance; eta squared = SS between / SS total
+classical F over 3 groups on the pooled within-group variance. Eta squared = SS between / SS total
 anova: Welch one-way, x by g
   H0: the population means of x are equal in all 3 groups of g          μ₁ = μ₂ = μ₃
   H1: at least one group of g has a different population mean of x      not all equal
@@ -103,7 +103,7 @@ anova: Welch one-way, x by g
 F(2, 2) = 19.00   p = 0.050
 eta squared = 0.944
 decision at α = 0.05: fail to reject H0 (p = 0.050)
-Welch's F over 3 groups, the variances not assumed equal; eta squared = SS between / SS total
+Welch's F over 3 groups, the variances not assumed equal. Eta squared = SS between / SS total
 anova: classical one-way, x by g
   H0: the population means of x are equal in all 3 groups of g          μ₁ = μ₂ = μ₃
   H1: at least one group of g has a different population mean of x      not all equal
@@ -122,7 +122,7 @@ anova: classical one-way, x by g
 F(2, 2) = 32.80   p = 0.030
 eta squared = 0.970
 decision at α = 0.05: reject H0 (p = 0.030)
-classical F over 3 groups on the pooled within-group variance; eta squared = SS between / SS total
+classical F over 3 groups on the pooled within-group variance. Eta squared = SS between / SS total
 anova: Welch one-way, lwage by industry
   H0: the population means of lwage are equal in all 12 groups of industry         μ₁ = μ₂ = … = μ₁₂
   H1: at least one group of industry has a different population mean of lwage      not all equal
@@ -144,7 +144,7 @@ anova: Welch one-way, lwage by industry
 F(11, 3,489.4) = 31.60   p < 0.001
 eta squared = 0.019
 decision at α = 0.05: reject H0 (p < 0.001)
-Welch's F over 12 groups, the variances not assumed equal; eta squared = SS between / SS total
+Welch's F over 12 groups, the variances not assumed equal. Eta squared = SS between / SS total
 anova: classical one-way, lwage by industry
   H0: the population means of lwage are equal in all 12 groups of industry         μ₁ = μ₂ = … = μ₁₂
   H1: at least one group of industry has a different population mean of lwage      not all equal
@@ -172,7 +172,7 @@ anova: classical one-way, lwage by industry
 F(11, 519) = 1.60   p = 0.094
 eta squared = 0.033
 decision at α = 0.05: fail to reject H0 (p = 0.094)
-classical F over 12 groups on the pooled within-group variance; eta squared = SS between / SS total
+classical F over 12 groups on the pooled within-group variance. Eta squared = SS between / SS total
 31.6012
 11
 3489.38
@@ -203,7 +203,7 @@ anova: Welch one-way, lwage by industry
 F(11, 3,489.4) = 31.60   p < 0.001
 eta squared = 0.019
 decision at α = 0.05: reject H0 (p < 0.001)
-Welch's F over 12 groups, the variances not assumed equal; eta squared = SS between / SS total
+Welch's F over 12 groups, the variances not assumed equal. Eta squared = SS between / SS total
 anova: Welch one-way, s by site
   H0: the population means of s are equal in all 3 groups of site          μ₁ = μ₂ = μ₃
   H1: at least one group of site has a different population mean of s      not all equal
@@ -216,7 +216,7 @@ anova: Welch one-way, s by site
 F(2, 5.5) = 0.39   p = 0.693
 omega squared = -0.067
 decision at α = 0.05: fail to reject H0 (p = 0.693)
-Welch's F over 3 groups, the variances not assumed equal; omega squared = (SS between − (k − 1) MS within) / (SS total + MS within)
+Welch's F over 3 groups, the variances not assumed equal. Omega squared = (SS between − (k − 1) MS within) / (SS total + MS within)
 anova: classical one-way, s by site
   H0: the population means of s are equal in all 3 groups of site          μ₁ = μ₂ = μ₃
   H1: at least one group of site has a different population mean of s      not all equal
@@ -235,7 +235,7 @@ anova: classical one-way, s by site
 F(2, 11) = 0.56   p = 0.587
 epsilon squared = -0.073
 decision at α = 0.05: fail to reject H0 (p = 0.587)
-classical F over 3 groups on the pooled within-group variance; epsilon squared = (SS between − (k − 1) MS within) / SS total
+classical F over 3 groups on the pooled within-group variance. Epsilon squared = (SS between − (k − 1) MS within) / SS total
 anova: Welch one-way, v by k
   H0: the population means of v are equal in all 3 groups of k          μ₁ = μ₂ = μ₃
   H1: at least one group of k has a different population mean of v      not all equal
@@ -248,7 +248,7 @@ anova: Welch one-way, v by k
 F(2, 10.1) = 5.21   p = 0.028
 omega squared = 0.299
 decision at α = 0.05: reject H0 (p = 0.028)
-Welch's F over 3 groups, the variances not assumed equal; omega squared = (SS between − (k − 1) MS within) / (SS total + MS within)
+Welch's F over 3 groups, the variances not assumed equal. Omega squared = (SS between − (k − 1) MS within) / (SS total + MS within)
 anova: Welch one-way, x by g
   H0: the population means of x are equal in all 2 groups of g          μ₁ = μ₂
   H1: at least one group of g has a different population mean of x      not all equal
@@ -260,7 +260,7 @@ anova: Welch one-way, x by g
 F(1, 3.9) = 0.01   p = 0.915
 omega squared = -0.197
 decision at α = 0.05: fail to reject H0 (p = 0.915)
-Welch's F over 2 groups, the variances not assumed equal; omega squared = (SS between − (k − 1) MS within) / (SS total + MS within)
+Welch's F over 2 groups, the variances not assumed equal. Omega squared = (SS between − (k − 1) MS within) / (SS total + MS within)
 anova: classical one-way, x by g
   H0: the population means of x are equal in all 2 groups of g          μ₁ = μ₂
   H1: at least one group of g has a different population mean of x      not all equal
@@ -278,7 +278,7 @@ anova: classical one-way, x by g
 F(1, 4) = 0.01   p = 0.915
 epsilon squared = -0.246
 decision at α = 0.05: fail to reject H0 (p = 0.915)
-classical F over 2 groups on the pooled within-group variance; epsilon squared = (SS between − (k − 1) MS within) / SS total
+classical F over 2 groups on the pooled within-group variance. Epsilon squared = (SS between − (k − 1) MS within) / SS total
 -0.245989
 frame: 2 rows × 9 variables
 
@@ -296,14 +296,14 @@ anova: Welch one-way, x by g
 F(1, 3.9) = 0.01   p = 0.915
 epsilon squared = -0.246
 decision at α = 0.05: fail to reject H0 (p = 0.915)
-Welch's F over 2 groups, the variances not assumed equal; epsilon squared = (SS between − (k − 1) MS within) / SS total
+Welch's F over 2 groups, the variances not assumed equal. Epsilon squared = (SS between − (k − 1) MS within) / SS total
 ---
 note: 2 rows with NA in x or g dropped (line 10)
 note: 211 rows with NA in lwage dropped (line 13)
 note: 6 rows with NA in lwage dropped (line 14)
 note: 211 rows with NA in lwage dropped (line 15)
-note: the classical F of the same sums of squares is 0.560, below 1, so omega squared is negative; read it as no evidence of an effect (line 21)
-note: F is below 1, so epsilon squared is negative; read it as no evidence of an effect (line 22)
-note: the classical F of the same sums of squares is 0.013, below 1, so omega squared is negative; read it as no evidence of an effect (line 25)
-note: F is below 1, so epsilon squared is negative; read it as no evidence of an effect (line 26)
-note: the classical F of the same sums of squares is 0.013, below 1, so epsilon squared is negative; read it as no evidence of an effect (line 27)
+note: the classical F of the same sums of squares is 0.560, below 1, so omega squared is negative. Read it as no evidence of an effect (line 21)
+note: F is below 1, so epsilon squared is negative. Read it as no evidence of an effect (line 22)
+note: the classical F of the same sums of squares is 0.013, below 1, so omega squared is negative. Read it as no evidence of an effect (line 25)
+note: F is below 1, so epsilon squared is negative. Read it as no evidence of an effect (line 26)
+note: the classical F of the same sums of squares is 0.013, below 1, so epsilon squared is negative. Read it as no evidence of an effect (line 27)

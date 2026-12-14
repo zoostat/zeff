@@ -28,10 +28,10 @@ t
 * p < 0.05, ** p < 0.01, *** p < 0.001
 (2) note: 1,490 rows, against 1,492 in (1): 2 rows have NA in exper, which only (2) holds
 (3) note: not directly comparable with (2): (2) explains log(wage), (3) explains wage
-(4) note: not directly comparable with (3): (3) explains wage, (4) explains union; (3) is least squares, (4) is logistic, so their coefficients are on different scales
+(4) note: not directly comparable with (3): (3) explains wage, (4) explains union. (3) is least squares, (4) is logistic, so their coefficients are on different scales
 (4) note: 1,516 rows, against 1,490 in (3): 26 rows have NA in wage, which only (3) holds
 (5) note: not directly comparable with (4): (4) is logistic, (5) is probit, so their coefficients are on different scales
-(6) note: not directly comparable with (5): (5) explains union, (6) explains log(wage); (5) is probit, (6) is least squares, so their coefficients are on different scales
+(6) note: not directly comparable with (5): (5) explains union, (6) explains log(wage). (5) is probit, (6) is least squares, so their coefficients are on different scales
 (6) note: fitted on another frame than (5): 18,179 rows, against 1,516 in (5)
 --- messages ---
 [exit 0]

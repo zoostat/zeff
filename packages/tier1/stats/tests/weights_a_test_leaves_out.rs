@@ -95,7 +95,7 @@ fn a_missing_weight_is_counted_and_a_zero_weight_is_said() {
         let all = format!("{stdout}{stderr}");
         // Rows 5 and 9 have no weight: they are counted with row 2, and the weight is named.
         let note = format!(
-            "note: {} with NA in {} dropped; 1 row with zero weight left out",
+            "note: {} with NA in {} dropped, 1 row with zero weight left out",
             rows(na + 2),
             listed(names, Some("w"))
         );

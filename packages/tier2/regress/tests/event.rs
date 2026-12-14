@@ -443,7 +443,7 @@ fn each_edge_case_and_what_event_does() {
         &out,
         &[
             "error[Z0401]: `event(year, never)` finds no treated row: `never` is NA wherever `year` is not",
-            "an event study needs some of each",
+            "An event study needs some of each",
         ],
     );
     edge(

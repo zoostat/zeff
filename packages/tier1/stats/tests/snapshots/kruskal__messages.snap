@@ -8,7 +8,7 @@ error[Z0401]: `kruskal_test` compares the groups of `group:`, which is missing
 1 | frame(x = [1, 2, 3]).kruskal_test(x)
   |                      ^^^^^^^^^^^^ no `group:`
   |
-  = help: write `kruskal_test(var, group: g)`; a test of one variable against a centre is `wilcoxon_test`
+  = help: write `kruskal_test(var, group: g)`. A test of one variable against a centre is `wilcoxon_test`
 
 error[Z0401]: `group:` of `kruskal_test` has one level, but the test compares two or more
  --> scripts/main.zeff:1:60
@@ -16,7 +16,7 @@ error[Z0401]: `group:` of `kruskal_test` has one level, but the test compares tw
 1 | frame(x = [1, 2, 3], g = [1, 1, 1]).kruskal_test(x, group: g)
   |                                                            ^ `g`
   |
-  = help: the groups are the values of the variable among the rows kept; `where` or `recode` may give more
+  = help: the groups are the values of the variable among the rows kept. `where` or `recode` may give more
 
 error[Z0401]: every value of `x` is the same, so there is nothing to rank
  --> scripts/main.zeff:1:56
@@ -40,7 +40,7 @@ error[Z0401]: `group:` of `kruskal_test` must be a Bool, Int, Str or Category va
 1 | frame(x = [1, 2, 3], d = [date("2024-01-01"), date("2024-01-02"), date("2024-01-01")]).kruskal_test(x, group: d)
   |                                                                                                               ^ not a grouping variable
   |
-  = help: a group is a value shared by its rows; `bin` makes groups from a number, by breaks or by quantiles
+  = help: a group is a value shared by its rows. `bin` makes groups from a number, by breaks or by quantiles
 
 error[Z0411]: `weights:` of `kruskal_test` are sampling weights, which a test cannot use
  --> scripts/main.zeff:1:96
@@ -48,7 +48,7 @@ error[Z0411]: `weights:` of `kruskal_test` are sampling weights, which a test ca
 1 | frame(x = [1, 2, 3, 4], g = [1, 1, 2, 2], w = [1, 1, 2, 1]).kruskal_test(x, group: g, weights: w)
   |                                                                                                ^ sampling weights
   |
-  = help: a regression with robust standard errors gives design-based inference, `reg(y ~ 1, weights: w, se: robust)`; frequency or analytic weights are taken with `weight_type: frequency` or `weight_type: analytic`
+  = help: a regression with robust standard errors gives design-based inference, `reg(y ~ 1, weights: w, se: robust)`. Frequency or analytic weights are taken with `weight_type: frequency` or `weight_type: analytic`
 
 error[Z0401]: frequency weights are whole numbers, but `w` has 1 fraction in row 1
  --> scripts/main.zeff:1:98
@@ -80,7 +80,7 @@ error[Z0401]: a p-value lies between 0 and 1, but item 2 of `p_adjust` is 1.2
 1 | p_adjust([0.01, 1.2])
   |          ^^^^^^^^^^^ not a p-value
   |
-  = help: check the list; `NA` stands for a p-value that is missing
+  = help: check the list. `NA` stands for a p-value that is missing
 
 error[Z0402]: `tukey` is not one of the allowed words
  --> scripts/main.zeff:1:31

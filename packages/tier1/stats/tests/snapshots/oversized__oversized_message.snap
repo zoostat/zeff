@@ -10,4 +10,4 @@ error[Z0803]: `y` has values too large to compute with (above 1e150 in size)
 4 | beyond.anova(y, group: g, equal_var: true)
   |              ^ a variable too large to square
   |
-  = help: divide the variable by a power of ten first, `add(y_m = y / 1e6)`, and read the result in those units; no p-value changes
+  = help: divide the variable by a power of ten first, `add(y_m = y / 1e6)`, and read the result in those units. No p-value changes

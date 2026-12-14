@@ -303,7 +303,7 @@ error[Z0401]: `t_test` needs at least two values of y in c, but there is one
 3 | g.where(site == "c" || site == "d").t_test(y, group: place)
   |                                            ^ too few values
   |
-  = help: a mean needs values to vary around; check the rows kept and the `NA`s dropped
+  = help: a mean needs values to vary around. Check the rows kept and the `NA`s dropped
 
 ==== t_test · two levels with no row
 k.t_test(y, group: place)
@@ -335,7 +335,7 @@ error[Z0412]: `group:` of `t_test` has no value, but a two-group test compares t
 3 | g.where(id > 99).t_test(y, group: place)
   |                                   ^^^^^ `place`
   |
-  = help: a two-group test needs rows of two values of the variable; `where` or `recode` may give them
+  = help: a two-group test needs rows of two values of the variable. `where` or `recode` may give them
 
 ==== wilcoxon_test · two levels with no row
 k.wilcoxon_test(y, group: place)
@@ -403,7 +403,7 @@ error[Z0401]: Welch's `anova` needs at least two values of `y` in every group, b
 3 | g.anova(y, group: place)
   |         ^ a group of one
   |
-  = help: `equal_var: true` pools the variance across the groups and admits a group of one; or leave the group out with `where`
+  = help: `equal_var: true` pools the variance across the groups and admits a group of one, or leave the group out with `where`
 
 ==== anova · the variances pooled, a group with no value
 g.anova(y, group: place, equal_var: true)
@@ -426,7 +426,7 @@ anova: classical one-way, y by place
 F(2, 16) = 2.21   p = 0.143
 eta squared = 0.216
 decision at α = 0.05: fail to reject H0 (p = 0.143)
-classical F over 3 groups on the pooled within-group variance; eta squared = SS between / SS total
+classical F over 3 groups on the pooled within-group variance. Eta squared = SS between / SS total
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: 11 rows with NA in y dropped (line 3)
@@ -445,7 +445,7 @@ anova: Welch one-way, y by place
 F(1, 15.1) = 2.99   p = 0.104
 eta squared = 0.158
 decision at α = 0.05: fail to reject H0 (p = 0.104)
-Welch's F over 2 groups, the variances not assumed equal; eta squared = SS between / SS total
+Welch's F over 2 groups, the variances not assumed equal. Eta squared = SS between / SS total
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
@@ -486,7 +486,7 @@ decision at α = 0.05: fail to reject H0 (p = 1.000)
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 warning[W0211]: 2 of 4 expected counts are below 5, so the chi-squared approximation may be poor (line 3)
-  = help: `fisher_test` is exact for a small table; merging sparse values raises the expected counts
+  = help: `fisher_test` is exact for a small table. Merging sparse values raises the expected counts
 
 ==== fisher_test · a level with no row in a table
 k.fisher_test(passed, place)
@@ -552,7 +552,7 @@ note: `place=c`, `place=d` have no observations among the rows used and were dro
 g.reg(y ~ x, fe: site)
 ---- exit 0
 reg: y ~ x, fe: site
-N = 18 (11 rows dropped for NA in model variables; 1 row dropped as a singleton)
+N = 18 (11 rows dropped for NA in model variables, 1 row dropped as a singleton)
 fixed effects: site (2)
 standard errors: classical
 

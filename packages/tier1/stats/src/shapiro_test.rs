@@ -215,7 +215,7 @@ pub fn shapiro_test(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(VAR), format!("{} after dropping NA", count(n as u64)))
-            .help("the values are the non-missing rows of the variable; a test of normality says little below 20 or so"),
+            .help("the values are the non-missing rows of the variable. A test of normality says little below 20 or so"),
         ));
     }
     if n > LARGEST {
@@ -229,7 +229,7 @@ pub fn shapiro_test(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(VAR), "more than 5,000 values")
-            .help("Royston's approximation stops at 5,000, as R's `shapiro.test` does; with this many rows, judge normality from `qq_plot`, or test the distribution with `ks_test`"),
+            .help("Royston's approximation stops at 5,000, as R's `shapiro.test` does. With this many rows, judge normality from `qq_plot`, or test the distribution with `ks_test`"),
         ));
     }
     if let Some(bad) = values.iter().find(|v| !v.is_finite()) {

@@ -457,7 +457,7 @@ error[Z0401]: `at` of `margins` must be a Record, but this is an Int
 let m = wages.reg(log(wage) ~ educ * female + exper + exper^2 + industry + industry:exper, se: robust)
 m.margins(female, at: {female: 1}) ===
 --- messages ---
-error[Z0401]: `female` is held at a value by `at:`, and its effect is the difference between its values
+error[Z0401]: `female` is set to a value by `at:`, and its effect is the difference between its values
  --> scripts/main.zeff:3:23
   |
 3 | m.margins(female, at: {female: 1})
@@ -470,7 +470,7 @@ error[Z0401]: `female` is held at a value by `at:`, and its effect is the differ
 let m = wages.reg(log(wage) ~ educ * female + exper + exper^2 + industry + industry:exper, se: robust)
 m.margins(industry, at: {industry: "Mining"}) ===
 --- messages ---
-error[Z0401]: `industry` is held at a value by `at:`, and its effect is the difference between its values
+error[Z0401]: `industry` is set to a value by `at:`, and its effect is the difference between its values
  --> scripts/main.zeff:3:25
   |
 3 | m.margins(industry, at: {industry: "Mining"})
@@ -499,7 +499,7 @@ error[Z0401]: `margins` gives no adjusted prediction after `fe:`
 2 | wages.reg(log(wage) ~ educ + exper, fe: firm).margins()
   |                                               ^^^^^^^ no variable named
   |
-  = help: a prediction needs the level of each fixed effect; name the variables whose effects are wanted, which do not depend on the effects, or use `fitted` for each row's prediction
+  = help: a prediction needs the level of each fixed effect. Name the variables whose effects are wanted, which do not depend on the effects, or use `fitted` for each row's prediction
 [exit 1]
 
 === let wages = dataset(wages)
@@ -511,7 +511,7 @@ error[Z0401]: `margins` gives no adjusted prediction after `fe:`
 2 | wages.reg(log(wage) ~ educ + exper, fe: firm).margins(at: {educ: 12})
   |                                               ^^^^^^^ no variable named
   |
-  = help: a prediction needs the level of each fixed effect; name the variables whose effects are wanted, which do not depend on the effects, or use `fitted` for each row's prediction
+  = help: a prediction needs the level of each fixed effect. Name the variables whose effects are wanted, which do not depend on the effects, or use `fitted` for each row's prediction
 [exit 1]
 
 === let wages = dataset(wages)
@@ -523,7 +523,7 @@ error[Z0417]: `margins` cannot compute a term of the model at the values asked f
 2 | wages.reg(log(wage) ~ log(hours) + educ).margins(educ, at: {hours: 0})
   |                                          ^^^^^^^ a term with no value there
   |
-  = help: a term such as `log(x)` has no value where `x` is held at nought or below; `type: ame` without `at:` takes the rows as they are
+  = help: a term such as `log(x)` has no value where `x` is set to nought or below. `type: ame` without `at:` takes the rows as they are
 [exit 1]
 
 === let wages = dataset(wages)

@@ -9,7 +9,7 @@ error[Z0401]: `exponentiate:` needs a logit link: the coefficients of a probit l
 1 | dataset(wages).glm(union ~ educ, family: binomial, link: probit).summary(exponentiate: true)
   |                                                                                        ^^^^ the link is probit
   |
-  = help: odds ratios belong to `link: logit`; `margins` gives the effects of any binary fit as changes in the probability
+  = help: odds ratios belong to `link: logit`. `margins` gives the effects of any binary fit as changes in the probability
 
 ====
 dataset(wages).reg(log(wage) ~ educ).summary(exponentiate: true)

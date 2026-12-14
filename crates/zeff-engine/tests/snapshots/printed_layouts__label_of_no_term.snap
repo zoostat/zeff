@@ -9,4 +9,4 @@ error[Z0414]: `hours` is not a term of any of these fits
 2 | report([w.reg(wage ~ lsize:category(union))], labels: {hours: "Hours"})
   |                                                       ^^^^^^^^^^^^^^^^ unknown term
   |
-  = help: the terms are `(intercept)`, `lsize:union=no`, `lsize:union=yes`; a part of an interaction, or the variable of a level, may be named too
+  = help: the terms are `(intercept)`, `lsize:union=no`, `lsize:union=yes`. A part of an interaction, or the variable of a level, may be named too

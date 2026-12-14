@@ -229,7 +229,7 @@ warning[W1006]: 4 observations drive a coefficient: removing one moves an estima
   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
 ----
 reg: y ~ x, fe: g
-N = 5 (1 row with zero weight left out; 1 row dropped as a singleton)
+N = 5 (1 row with zero weight left out, 1 row dropped as a singleton)
 fixed effects: g (2)
 weights: w (analytic)
 standard errors: classical
@@ -239,7 +239,7 @@ standard errors: classical
 
 R² within 0.988, R² overall 0.991
 reg: y ~ x, fe: g
-N = 6 (1 row dropped for NA in model variables; no singletons)
+N = 6 (1 row dropped for NA in model variables, no singletons)
 fixed effects: g (3)
 standard errors: classical
 
@@ -252,7 +252,7 @@ warning[W1006]: 4 observations drive a coefficient: removing one moves an estima
   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
 ----
 reg: log(wage) ~ educ + female, fe: firm
-N = 18,201 (211 rows dropped for NA in model variables; no singletons)
+N = 18,201 (211 rows dropped for NA in model variables, no singletons)
 fixed effects: firm (397)
 standard errors: clustered by worker (3,911 clusters, CR1)
 
@@ -262,7 +262,7 @@ standard errors: clustered by worker (3,911 clusters, CR1)
 
 R² within 0.099, R² overall 0.187
 reg: log(wage) ~ educ + female, fe: firm
-N = 18,201 (211 rows dropped for NA in model variables; no singletons)
+N = 18,201 (211 rows dropped for NA in model variables, no singletons)
 fixed effects: firm (397)
 standard errors: clustered by industry (12 clusters, CR1)
 
@@ -324,7 +324,7 @@ error[Z0401]: `firm` is a fixed effect of `fe:` and a variable of the formula to
   = help: an absorbed effect cannot be a regressor or the outcome as well; drop it from `fe:` or from the formula
 ----
 reg: log(wage) ~ educ, fe: firm:year
-N = 17,090 (211 rows dropped for NA in model variables; 1,111 rows dropped as singletons)
+N = 17,090 (211 rows dropped for NA in model variables, 1,111 rows dropped as singletons)
 fixed effects: firm:year (2,946)
 standard errors: hc3
 
@@ -334,7 +334,7 @@ standard errors: hc3
 R² within 0.087, R² overall 0.287
 ----
 reg: log(wage) ~ educ, fe: firm
-N = 18,201 (211 rows dropped for NA in model variables; no singletons)
+N = 18,201 (211 rows dropped for NA in model variables, no singletons)
 fixed effects: firm (397)
 standard errors: hc2
 
@@ -364,7 +364,7 @@ error[Z0410]: `se: hc3` and several fixed effects exclude each other: with more 
 2 | w.reg(log(wage) ~ educ, fe: firm + year, se: hc3)
   |                                              ^^^ needs every observation's leverage
   |
-  = help: `se: robust` (HC1) or `cluster:` with several effects; with one effect in `fe:`, `se: hc3` is available; leverage under several effects arrives with release 1.1
+  = help: `se: robust` (HC1) or `cluster:` with several effects. With one effect in `fe:`, `se: hc3` is available. Leverage under several effects arrives with release 1.1
 ----
 error[Z0410]: `se: hc2` and several fixed effects exclude each other: with more than one absorbed effect an observation's leverage in the full design is not available
  --> scripts/main.zeff:2:46
@@ -372,7 +372,7 @@ error[Z0410]: `se: hc2` and several fixed effects exclude each other: with more 
 2 | w.reg(log(wage) ~ educ, fe: firm + year, se: hc2)
   |                                              ^^^ needs every observation's leverage
   |
-  = help: `se: robust` (HC1) or `cluster:` with several effects; with one effect in `fe:`, `se: hc2` is available; leverage under several effects arrives with release 1.1
+  = help: `se: robust` (HC1) or `cluster:` with several effects. With one effect in `fe:`, `se: hc2` is available. Leverage under several effects arrives with release 1.1
 ----
 error[Z0304]: `influence` on a fit with several fixed effects is not available in this release
  --> scripts/main.zeff:2:1
@@ -391,7 +391,7 @@ error[Z0101]: no variable `nowhere` in `w`
   = help: the variables of `w` are: worker, year, wage, educ, exper, age, hours, union and 3 more
 ----
 reg: log(wage) ~ educ + exper + exper^2 + female, fe: industry + year
-N = 18,179 (233 rows dropped for NA in model variables; no singletons)
+N = 18,179 (233 rows dropped for NA in model variables, no singletons)
 fixed effects: industry (12), year (12)
 standard errors: clustered by worker (3,911 clusters, CR1)
 
@@ -496,7 +496,7 @@ Column<Float>: 18,412 values
 note: 33 of the 3,911 clusters hold one observation (line 3)
 ----
 reg: log(wage) ~ exper + exper^2, fe: worker + year
-N = 18,146 (233 rows dropped for NA in model variables; 33 rows dropped as singletons)
+N = 18,146 (233 rows dropped for NA in model variables, 33 rows dropped as singletons)
 fixed effects: worker (3,878), year (12)
 standard errors: clustered by worker (3,878 clusters, CR1)
 

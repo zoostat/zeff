@@ -1306,7 +1306,7 @@ fn a_group_of_one_is_compared_on_the_pooled_variance() {
         assert!(stdout.contains("g=1 − g=3"), "{word}: {stdout}");
         assert!(stdout.contains("g=2 − g=3"), "{word}: {stdout}");
         assert!(
-            stdout.contains("pooled within-group variance on 2 degrees of freedom; N = 5"),
+            stdout.contains("pooled within-group variance on 2 degrees of freedom, N = 5"),
             "{word}: {stdout}"
         );
         assert!(!stdout.contains("   df   "), "{word}: {stdout}");
@@ -1883,7 +1883,7 @@ fn games_howell_in_every_form_and_every_message() {
         "t value    df   p value   95% CI\n",
         "p value   99% CI\n",
         "Games–Howell over 3 comparisons of 3 groups: p-values and intervals from the studentized range on each pair's own degrees of freedom, family-wise\n",
-        "each pair on its two groups' own variances and Welch's degrees of freedom; N = 14\n",
+        "each pair on its two groups' own variances and Welch's degrees of freedom, N = 14\n",
         "Games–Howell over 66 comparisons of 12 groups",
     ] {
         assert!(stdout.contains(said), "{said}\n{stdout}");
@@ -1895,8 +1895,8 @@ fn games_howell_in_every_form_and_every_message() {
     assert_eq!(
         notes[..2],
         [
-            "note: `tukey` pools the variances of the groups, which the `anova` did not assume equal; `method: games_howell` compares the pairs without that assumption (line 4)",
-            "note: `games_howell` takes each group's own variance, where the `anova` assumed them equal; `method: tukey` compares the pairs on the pooled variance (line 7)",
+            "note: `tukey` pools the variances of the groups, which the `anova` did not assume equal. `method: games_howell` compares the pairs without that assumption (line 4)",
+            "note: `games_howell` takes each group's own variance, where the `anova` assumed them equal. `method: tukey` compares the pairs on the pooled variance (line 7)",
         ]
     );
     assert_eq!(notes.len(), 4, "{stderr}");

@@ -292,7 +292,7 @@ pub fn ci(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                     .in_file(ctx.script)
                     .primary(ctx.span_of(2), "another level")
                     .help(if test.method == "posthoc" {
-                        "run `posthoc` with `level:` for intervals at another level; they come from the method's own distribution, which the result does not keep"
+                        "run `posthoc` with `level:` for intervals at another level. They come from the method's own distribution, which the result does not keep"
                     } else {
                         "run the test with `level:` for intervals at another level"
                     }),
@@ -681,7 +681,7 @@ pub fn on_a_log_scale(ctx: &CallContext<'_>, fit: &Fit, slot: usize) -> Result<(
             ),
         )
         .primary(ctx.span_of(slot), format!("the link is {}", likelihood.link))
-        .help("odds ratios belong to `link: logit`; `margins` gives the effects of any binary fit as changes in the probability"),
+        .help("odds ratios belong to `link: logit`. `margins` gives the effects of any binary fit as changes in the probability"),
         None => Diagnostic::error(
             "Z0401",
             format!(
@@ -735,7 +735,7 @@ fn exponentiated(fit: &Fit, table: &mut Table) {
         align_points(table.rows.iter_mut().filter_map(|row| row.get_mut(column)));
     }
     table.before.push(
-        "odds ratios: exp of the coefficients, standard errors by the delta method; z and p are those of the coefficients"
+        "odds ratios: exp of the coefficients, standard errors by the delta method, and z and p are those of the coefficients"
             .to_string(),
     );
 }
@@ -1074,7 +1074,7 @@ pub fn predict(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                     ),
                 )
                 .help(format!(
-                    "a fixed effect predicts only for the levels it was estimated on; the fit saw {} levels of `{}`",
+                    "a fixed effect predicts only for the levels it was estimated on. The fit saw {} levels of `{}`",
                     count(effect.keys.len() as u64),
                     effect.name
                 )),
@@ -1108,7 +1108,7 @@ fn test_receiver(ctx: &CallContext<'_>, args: &Args, name: &str) -> Result<Rc<Te
             .primary(ctx.span_of(0), "not a test's result");
             if matches!(other, Some(Value::Fit(_))) {
                 d = d.help(
-                    "a regression's values are read by term: `coef`, `std_errors`, `p_values` and `ci`; `estimates()` gives them all as a frame",
+                    "a regression's values are read by term: `coef`, `std_errors`, `p_values` and `ci`. `estimates()` gives them all as a frame",
                 );
             }
             Err(fail(d))

@@ -86,7 +86,7 @@ Giving a p-value as a percentage. A p-value lies between 0 and 1:
 
 > p_adjust([0.01, 4, 0.03])
 error[Z0401]: a p-value lies between 0 and 1, but item 2 of `p_adjust` is 4
-  = help: check the list; `NA` stands for a p-value that is missing
+  = help: check the list. `NA` stands for a p-value that is missing
 
 Write the share, `0.04`.
 

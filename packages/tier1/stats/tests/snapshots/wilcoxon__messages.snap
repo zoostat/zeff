@@ -56,7 +56,7 @@ error[Z0412]: `group:` of `wilcoxon_test` has 4 levels, but a two-group test com
 1 | frame(x = [1, 2, 3, 4], g = [0, 1, 2, 3]).wilcoxon_test(x, group: g)
   |                                                                   ^ `g`
   |
-  = help: `anova` compares several groups and `kruskal_test` ranks them; `where` keeps two of them for this test
+  = help: `anova` compares several groups and `kruskal_test` ranks them. `where` keeps two of them for this test
 
 error[Z0411]: `weights:` of `wilcoxon_test` are sampling weights, which a test cannot use
  --> scripts/main.zeff:1:63
@@ -64,7 +64,7 @@ error[Z0411]: `weights:` of `wilcoxon_test` are sampling weights, which a test c
 1 | frame(x = [1, 2, 3], w = [1, 1, 2]).wilcoxon_test(x, weights: w)
   |                                                               ^ sampling weights
   |
-  = help: a regression with robust standard errors gives design-based inference, `reg(y ~ 1, weights: w, se: robust)`; frequency or analytic weights are taken with `weight_type: frequency` or `weight_type: analytic`
+  = help: a regression with robust standard errors gives design-based inference, `reg(y ~ 1, weights: w, se: robust)`. Frequency or analytic weights are taken with `weight_type: frequency` or `weight_type: analytic`
 
 error[Z0401]: frequency weights are whole numbers, but `w` has 1 fraction in row 1
  --> scripts/main.zeff:1:65

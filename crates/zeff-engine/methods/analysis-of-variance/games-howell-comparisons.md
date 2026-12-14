@@ -30,7 +30,7 @@ each row tests H0: the two population means are equal, against H1: they differ
   South − West         4.240       0.358     11.84   1,183.6    <0.001   [3.319, 5.161]
 
 Games–Howell over 6 comparisons of 4 groups: p-values and intervals from the studentized range on each pair's own degrees of freedom, family-wise
-each pair on its two groups' own variances and Welch's degrees of freedom; N = 2,400
+each pair on its two groups' own variances and Welch's degrees of freedom, N = 2,400
 
 ## What it uses
 posthoc method: level:

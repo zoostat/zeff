@@ -654,7 +654,7 @@ fn f_below_one_gives_a_negative_estimate_that_is_printed_with_a_note() {
         assert!(!stdout.contains("eta squared"), "{stdout}");
         assert!(
             stderr.contains(&format!(
-                "note: F is below 1, so {named} is negative; read it as no evidence of an effect"
+                "note: F is below 1, so {named} is negative. Read it as no evidence of an effect"
             )),
             "{stderr}"
         );
@@ -670,7 +670,7 @@ fn f_below_one_gives_a_negative_estimate_that_is_printed_with_a_note() {
     assert_eq!(exit, 0, "{stderr}");
     assert!(stdout.starts_with("true\ntrue\n"), "{stdout}");
     assert!(
-        stdout.contains("with one term it is omega squared itself"),
+        stdout.contains("With one term it is omega squared itself"),
         "{stdout}"
     );
     // Welch's form prints another F, so the note gives the classical one.

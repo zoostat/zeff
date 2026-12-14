@@ -77,7 +77,7 @@ error[Z0416]: the two fits are not nested: one is binomial, probit and the other
 5 | wages.glm(union ~ educ + exper + female, family: binomial, link: probit).compare(lr0)
   |                                                                                  ^^^ another family or link
   |
-  = help: the likelihood-ratio test compares two models of one family and link; `fit_measures().aic` compares any two on the same rows
+  = help: the likelihood-ratio test compares two models of one family and link. `fit_measures().aic` compares any two on the same rows
 
 ====
 wages.where(year > 2016).glm(union ~ educ + exper + female, family: binomial).compare(lr0)
@@ -89,7 +89,7 @@ error[Z0416]: `compare` needs two fits on the same rows with the same weights, b
 5 | wages.where(year > 2016).glm(union ~ educ + exper + female, family: binomial).compare(lr0)
   |                                                                                       ^^^ fitted on other rows
   |
-  = help: fit both models on one frame with the same rows; `where(!is_missing(x))` first keeps the rows a variable of one model would drop
+  = help: fit both models on one frame with the same rows. `where(!is_missing(x))` first keeps the rows a variable of one model would drop
 
 ====
 lr0.compare(wages.glm(union ~ exper + educ, family: binomial))

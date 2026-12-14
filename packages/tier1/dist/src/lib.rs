@@ -468,7 +468,7 @@ pub fn negbinomial(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail>
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(2), "a second parameterisation")
-            .help("`size:` with `p:` counts failures before the size-th success; `mu:` with `size:` is the mean parameterisation (NB2)"),
+            .help("`size:` with `p:` counts failures before the size-th success. `mu:` with `size:` is the mean parameterisation (NB2)"),
         )),
         (false, false) => Err(fail(
             Diagnostic::error("Z0406", "`dist.negbinomial` needs `p:` or `mu:`")

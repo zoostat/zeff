@@ -453,18 +453,18 @@ pub fn anova(
         return Err(misplaced(
             ctx,
             GROUP,
-            "`group:` belongs to the one-way form of `anova`; with a formula the groups are its terms",
+            "`group:` belongs to the one-way form of `anova`. With a formula the groups are its terms",
             "not used with a formula",
-            "write the grouping variable as a term, `anova(y ~ g)`; or name the variable alone, `anova(y, group: g)`, for the one-way test",
+            "write the grouping variable as a term, `anova(y ~ g)`, or name the variable alone, `anova(y, group: g)`, for the one-way test",
         ));
     }
     if args.get(EQUAL_VAR).is_some() {
         return Err(misplaced(
             ctx,
             EQUAL_VAR,
-            "`equal_var:` belongs to the one-way form of `anova`; the table of a formula always pools the variance",
+            "`equal_var:` belongs to the one-way form of `anova`. The table of a formula always pools the variance",
             "not used with a formula",
-            "leave `equal_var:` out; Welch's F, which does not pool, is `anova(y, group: g)`",
+            "leave `equal_var:` out. Welch's F, which does not pool, is `anova(y, group: g)`",
         ));
     }
     let kind = kind(ctx, args)?;
@@ -492,7 +492,7 @@ pub fn anova(
             VAR,
             "`anova` adjusts every term for the grand mean, but the formula removes the intercept",
             "a model without an intercept",
-            "leave `- 1` out of the formula; `reg` fits a model without an intercept",
+            "leave `- 1` out of the formula. `reg` fits a model without an intercept",
         ));
     }
     if formula.terms.is_empty() {
@@ -501,7 +501,7 @@ pub fn anova(
             VAR,
             "the formula of `anova` has no term to test",
             "an intercept alone",
-            "write the terms on the right of `~`, `anova(y ~ a * b)`; a test of one mean against a value is `t_test` with `mu:`",
+            "write the terms on the right of `~`, `anova(y ~ a * b)`. A test of one mean against a value is `t_test` with `mu:`",
         ));
     }
     // The weights are checked as every test checks them (sampling weights refused, Z0411, and
@@ -540,18 +540,18 @@ pub fn anova(
         ));
     }
     if !dropped_parts.is_empty() {
-        ctx.message(Diagnostic::plain_note(dropped_parts.join("; ")));
+        ctx.message(Diagnostic::plain_note(dropped_parts.join(", ")));
     }
     if design.n() == 0 {
         let (message, help) = if design.dropped == 0 && design.zero_weights == 0 {
             (
                 "no row remains for `anova`: the frame has no rows",
-                "a model needs rows; the frame's own steps left none",
+                "a model needs rows. The frame's own steps left none",
             )
         } else {
             (
                 "no row remains for `anova`: every row has NA in a model variable or a zero weight",
-                "`describe` shows each variable's missing count; `where(!is_missing(x))` or `recode` fills the gaps",
+                "`describe` shows each variable's missing count. `where(!is_missing(x))` or `recode` fills the gaps",
             )
         };
         return Err(fail(
@@ -570,7 +570,7 @@ pub fn anova(
                 "`{var}` has one level among the rows used, so `anova` has no groups of it to compare"
             ),
             "a category of one level",
-            "a term needs two levels or more among the rows kept; leave the variable out of the formula, or keep more rows",
+            "a term needs two levels or more among the rows kept. Leave the variable out of the formula, or keep more rows",
         ));
     }
     let terms = design.terms();
@@ -625,7 +625,7 @@ pub fn anova(
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(VAR), "a term too large to square")
-            .help("divide the variable by a power of ten first; no test of the model changes"),
+            .help("divide the variable by a power of ten first. No test of the model changes"),
         ));
     }
     let n = observations(&design);
@@ -638,7 +638,7 @@ pub fn anova(
         "a term that repeats the others"
     };
     let instead = if cells {
-        "`type: 2` tests each term whatever cells are empty; `tabulate` shows the cells of two categories"
+        "`type: 2` tests each term whatever cells are empty. `tabulate` shows the cells of two categories"
     } else {
         "leave the term that repeats the others out of the formula"
     };
@@ -659,13 +659,13 @@ pub fn anova(
                 ),
             )
             .primary(ctx.span_of(VAR), "as many columns as observations, or more")
-            .help("F divides by the residual mean square, which needs more observations than the model has columns; an interaction of two categories needs a cell with two observations or more, or drop the interaction"),
+            .help("F divides by the residual mean square, which needs more observations than the model has columns. An interaction of two categories needs a cell with two observations or more, or drop the interaction"),
             Undefined::PerfectFit => Diagnostic::error(
                 "Z0802",
                 format!("the model reproduces `{outcome}` exactly, so the residual sum of squares is zero and no F is defined"),
             )
             .primary(ctx.span_of(VAR), "an essentially perfect fit")
-            .help("an analysis of variance needs variation the terms do not explain; check that no term is the outcome under another name"),
+            .help("an analysis of variance needs variation the terms do not explain. Check that no term is the outcome under another name"),
             Undefined::Aliased { rank, columns } => Diagnostic::error(
                 "Z0401",
                 format!(
@@ -698,7 +698,7 @@ pub fn anova(
     }
     if terms.iter().all(|t| t.categories == 0) {
         ctx.message(Diagnostic::plain_note(
-            "no term of the formula is a category, so each row tests a slope; `reg` gives the estimates",
+            "no term of the formula is a category, so each row tests a slope. `reg` gives the estimates",
         ));
     }
     // Partial omega and epsilon squared are negative on a row whose F is below 1: printed as
@@ -716,7 +716,7 @@ pub fn anova(
     );
     if !negative.is_empty() {
         ctx.message(Diagnostic::plain_note(format!(
-            "F is below 1 for {}, so {} {measure} is negative; read {} as no evidence of an effect",
+            "F is below 1 for {}, so {} {measure} is negative. Read {} as no evidence of an effect",
             listed(&negative),
             if negative.len() == 1 { "its" } else { "their" },
             if negative.len() == 1 { "it" } else { "each" }
@@ -860,7 +860,7 @@ pub fn anova(
         alpha: None,
         after: vec![
             how.to_string(),
-            format!("{measure} = {definition}; N = {}{weighting}", count_text(n)),
+            format!("{measure} = {definition}, N = {}{weighting}", count_text(n)),
         ],
         notes: Vec::new(),
         n: n.round() as usize,

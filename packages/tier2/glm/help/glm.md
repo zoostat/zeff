@@ -254,7 +254,7 @@ converged in 6 iterations of Fisher scoring
 >     .add(copies = 1 + female)
 >     .glm(union ~ educ + exper, family: binomial, weights: copies, weight_type: frequency)
 glm: union ~ educ + exper, binomial, logit
-N = 27,303 (the sum of the frequency weights over 18,390 rows; 22 rows dropped for NA in model variables)
+N = 27,303 (the sum of the frequency weights over 18,390 rows, 22 rows dropped for NA in model variables)
 weights: copies (frequency)
 standard errors: classical
 

@@ -161,7 +161,7 @@ fn too_few(ctx: &CallContext<'_>, what: &str, n: usize, slot: usize) -> Fail {
         )
         .in_file(ctx.script)
         .primary(ctx.span_of(slot), "too few values")
-        .help("a mean needs values to vary around; check the rows kept and the `NA`s dropped"),
+        .help("a mean needs values to vary around. Check the rows kept and the `NA`s dropped"),
     )
 }
 
@@ -173,7 +173,7 @@ fn constant(ctx: &CallContext<'_>, what: &str, slot: usize) -> Fail {
         )
         .in_file(ctx.script)
         .primary(ctx.span_of(slot), "no variation")
-        .help("a t test needs a standard error above zero; R refuses the same data as essentially constant"),
+        .help("a t test needs a standard error above zero. R refuses the same data as essentially constant"),
     )
 }
 

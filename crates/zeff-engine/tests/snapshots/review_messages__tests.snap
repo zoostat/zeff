@@ -7,7 +7,7 @@ frame(x = [3.25, 3.25, 3.25, 3.25]).wilcoxon_test(x, mu: 0)
 ---- exit 0
 wilcoxon_test: signed rank, x
   H0: the distribution of x is symmetric about 0
-  H1: the distribution of x is not symmetric about 0; values tend to lie on one side of it
+  H1: the distribution of x is not symmetric about 0, its values tending to lie on one side of it
 
 N = 4
 pseudomedian = 3.250   100% CI [3.250, Inf)
@@ -15,7 +15,7 @@ V = 10.00   p = 0.125
 decision at α = 0.05: fail to reject H0 (p = 0.125)
 exact p-value, over the tied ranks
 ---- said
-note: no interval with two finite limits reaches 95% with 4 values; the interval printed is the 100% one (line 1)
+note: no interval with two finite limits reaches 95% with 4 values. The interval printed is the 100% one (line 1)
 
 ==== signed_rank_of_four_equal_values_one_sided
 frame(x = [3.25, 3.25, 3.25, 3.25]).wilcoxon_test(x, mu: 0, alternative: greater)
@@ -36,7 +36,7 @@ frame(x = [1.1, 2.3, 0.7, 3.9]).wilcoxon_test(x, mu: 0)
 ---- exit 0
 wilcoxon_test: signed rank, x
   H0: the distribution of x is symmetric about 0
-  H1: the distribution of x is not symmetric about 0; values tend to lie on one side of it
+  H1: the distribution of x is not symmetric about 0, its values tending to lie on one side of it
 
 N = 4
 pseudomedian = 2.000   100% CI (-Inf, Inf)
@@ -44,7 +44,7 @@ V = 10.00   p = 0.125
 decision at α = 0.05: fail to reject H0 (p = 0.125)
 exact p-value, no ties
 ---- said
-note: no interval with two finite limits reaches 95% with 4 values; the interval printed is the 100% one (line 1)
+note: no interval with two finite limits reaches 95% with 4 values. The interval printed is the 100% one (line 1)
 
 ==== rank_sum_of_three_against_three
 frame(x = [1.0, 2, 4, 3, 5, 9], g = ["a", "a", "a", "b", "b", "b"]).wilcoxon_test(x, group: g)
@@ -62,14 +62,14 @@ W = 1.00   p = 0.200
 decision at α = 0.05: fail to reject H0 (p = 0.200)
 exact p-value, no ties
 ---- said
-note: no interval with two finite limits reaches 95% with 3 and 3 values; the interval printed is the 100% one (line 1)
+note: no interval with two finite limits reaches 95% with 3 and 3 values. The interval printed is the 100% one (line 1)
 
 ==== signed_rank_of_ten_values
 frame(x = [1.1, 2.3, 0.7, 3.9, -0.4, 2.8, 1.9, 4.2, 0.2, 3.1]).wilcoxon_test(x, mu: 0)
 ---- exit 0
 wilcoxon_test: signed rank, x
   H0: the distribution of x is symmetric about 0
-  H1: the distribution of x is not symmetric about 0; values tend to lie on one side of it
+  H1: the distribution of x is not symmetric about 0, its values tending to lie on one side of it
 
 N = 10
 pseudomedian = 1.950   95.1% CI [0.750, 3.100]
@@ -89,7 +89,7 @@ N = 18,412   successes = 5,856
 proportion (exact) = 0.318   95% CI [0.311, 0.325]
 z = 5.35   p < 0.001
 decision at α = 0.05: reject H0 (p < 0.001)
-p-value of the score test (z); only the interval is exact
+p-value of the score test (z). Only the interval is exact
 ---- said
 
 ==== proportion_with_the_score_interval
@@ -137,7 +137,7 @@ error[Z0401]: `t_test` needs at least two values of y in a, but there is one
 1 | frame(y = [1.0, NA, 3, 4, 5, 7], g = ["a", "a", NA, "b", "b", "b"]).t_test(y, group: g).statistic()
   |                                                                            ^ too few values
   |
-  = help: a mean needs values to vary around; check the rows kept and the `NA`s dropped
+  = help: a mean needs values to vary around. Check the rows kept and the `NA`s dropped
 
 ==== t_test_of_an_infinite_value
 frame(x = [1.0, Inf, 3.0, 2.0]).t_test(x, mu: 0)
@@ -149,7 +149,7 @@ error[Z0223]: `x` holds an infinite value in row 2
 1 | frame(x = [1.0, Inf, 3.0, 2.0]).t_test(x, mu: 0)
   |                                        ^ a variable with Inf
   |
-  = help: an infinite value cannot be computed with; `where(x != Inf && x != -Inf)` drops the rows, or recode them
+  = help: an infinite value cannot be computed with. `where(x != Inf && x != -Inf)` drops the rows, or recode them
 
 ==== t_test_of_two_groups_with_an_infinite_value
 frame(x = [1.0, 2, -Inf, 3.0, 2.0, 5], g = [0, 0, 0, 1, 1, 1]).t_test(x, group: g)
@@ -161,7 +161,7 @@ error[Z0223]: `x` holds an infinite value in row 3
 1 | frame(x = [1.0, 2, -Inf, 3.0, 2.0, 5], g = [0, 0, 0, 1, 1, 1]).t_test(x, group: g)
   |                                                                       ^ a variable with Inf
   |
-  = help: an infinite value cannot be computed with; `where(x != Inf && x != -Inf)` drops the rows, or recode them
+  = help: an infinite value cannot be computed with. `where(x != Inf && x != -Inf)` drops the rows, or recode them
 
 ==== anova_of_an_infinite_value
 frame(x = [1.0, 2, Inf, 3.0, 2.0, 5], g = [0, 0, 0, 1, 1, 1]).anova(x, group: g)
@@ -173,7 +173,7 @@ error[Z0223]: `x` holds an infinite value in row 3
 1 | frame(x = [1.0, 2, Inf, 3.0, 2.0, 5], g = [0, 0, 0, 1, 1, 1]).anova(x, group: g)
   |                                                                     ^ a variable with Inf
   |
-  = help: an infinite value cannot be computed with; `where(x != Inf && x != -Inf)` drops the rows, or recode them
+  = help: an infinite value cannot be computed with. `where(x != Inf && x != -Inf)` drops the rows, or recode them
 
 ==== reg_of_an_infinite_value
 frame(x = [1.0, Inf, 3.0, 2.0], y = [1.0, 2.0, 3.0, 4.0]).reg(x ~ y)
@@ -185,7 +185,7 @@ error[Z0223]: `x` holds an infinite value in row 2
 1 | frame(x = [1.0, Inf, 3.0, 2.0], y = [1.0, 2.0, 3.0, 4.0]).reg(x ~ y)
   |                                                           ^^^ a model variable with Inf
   |
-  = help: a model cannot use an infinite value; `where(x != Inf && x != -Inf)` drops the rows, or recode them
+  = help: a model cannot use an infinite value. `where(x != Inf && x != -Inf)` drops the rows, or recode them
 
 ==== chi2_test_with_a_share_of_nought
 frame(g = ["a", "b", "c", "d", "a", "b"]).chi2_test(g, p: [1 / 3, 1 / 3, 1 / 3, 0])
@@ -197,7 +197,7 @@ error[Z0401]: `p:` of `chi2_test` needs every proportion above 0, but the one fo
 1 | frame(g = ["a", "b", "c", "d", "a", "b"]).chi2_test(g, p: [1 / 3, 1 / 3, 1 / 3, 0])
   |                                                           ^^^^^^^^^^^^^^^^^^^^^^^^ a share that is not positive
   |
-  = help: give every value a share above 0; a value expected in no row is left out of the test, its rows dropped with `where` first
+  = help: give every value a share above 0. A value expected in no row is left out of the test, its rows dropped with `where` first
 
 ==== chi2_test_with_a_negative_share
 frame(g = ["a", "b", "c", "d", "a", "b"]).chi2_test(g, p: [0.5, 0.4, 0.2, -0.1])
@@ -209,7 +209,7 @@ error[Z0401]: `p:` of `chi2_test` needs every proportion above 0, but the one fo
 1 | frame(g = ["a", "b", "c", "d", "a", "b"]).chi2_test(g, p: [0.5, 0.4, 0.2, -0.1])
   |                                                           ^^^^^^^^^^^^^^^^^^^^^ a share that is not positive
   |
-  = help: give every value a share above 0; a value expected in no row is left out of the test, its rows dropped with `where` first
+  = help: give every value a share above 0. A value expected in no row is left out of the test, its rows dropped with `where` first
 
 ==== chi2_test_with_shares_that_do_not_sum_to_one
 frame(g = ["a", "b", "c", "d", "a", "b"]).chi2_test(g, p: [0.5, 0.4, 0.2, 0.1])

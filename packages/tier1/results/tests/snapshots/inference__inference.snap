@@ -211,7 +211,7 @@ error[Z0415]: `educ / exper == 1` is not a linear restriction on the coefficient
 3 | m.test(educ / exper == 1)
   |        ^^^^^^^^^^^^^^^^^ not linear in the coefficients
   |
-  = help: `test` takes equalities linear in the coefficients, `educ == exper` or `educ + exper == 1`; `derive` computes a nonlinear combination with its standard error
+  = help: `test` takes equalities linear in the coefficients, `educ == exper` or `educ + exper == 1`. `derive` computes a nonlinear combination with its standard error
 [exit 1]
 
 > let wages = dataset(wages)
@@ -257,13 +257,13 @@ error[Z0414]: `femal` is not a term of this fit
 let m = wages.reg(log(wage) ~ educ + exper + female)
 m.test(true)
 --- messages ---
-error[Z0415]: `true` is not a linear restriction on the coefficients: no `==`; a restriction is an equality
+error[Z0415]: `true` is not a linear restriction on the coefficients: no `==`. A restriction is an equality
  --> scripts/main.zeff:3:8
   |
 3 | m.test(true)
   |        ^^^^ not linear in the coefficients
   |
-  = help: `test` takes equalities linear in the coefficients, `educ == exper` or `educ + exper == 1`; `derive` computes a nonlinear combination with its standard error
+  = help: `test` takes equalities linear in the coefficients, `educ == exper` or `educ + exper == 1`. `derive` computes a nonlinear combination with its standard error
 [exit 1]
 
 > let wages = dataset(wages)
@@ -283,26 +283,26 @@ error[Z0406]: `test` needs at least one restriction
 let m = wages.reg(log(wage) ~ educ + exper + female)
 m.test(educ == exper && female == 0)
 --- messages ---
-error[Z0415]: `educ == exper && female == 0` is not a linear restriction on the coefficients: `&&`; write one restriction per argument
+error[Z0415]: `educ == exper && female == 0` is not a linear restriction on the coefficients: `&&`. Write one restriction per argument
  --> scripts/main.zeff:3:8
   |
 3 | m.test(educ == exper && female == 0)
   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ not linear in the coefficients
   |
-  = help: `test` takes equalities linear in the coefficients, `educ == exper` or `educ + exper == 1`; `derive` computes a nonlinear combination with its standard error
+  = help: `test` takes equalities linear in the coefficients, `educ == exper` or `educ + exper == 1`. `derive` computes a nonlinear combination with its standard error
 [exit 1]
 
 > let wages = dataset(wages)
 let m = wages.reg(log(wage) ~ educ + exper + female)
 m.test(educ != exper)
 --- messages ---
-error[Z0415]: `educ != exper` is not a linear restriction on the coefficients: `!=`; a restriction is an equality
+error[Z0415]: `educ != exper` is not a linear restriction on the coefficients: `!=`. A restriction is an equality
  --> scripts/main.zeff:3:8
   |
 3 | m.test(educ != exper)
   |        ^^^^^^^^^^^^^ not linear in the coefficients
   |
-  = help: `test` takes equalities linear in the coefficients, `educ == exper` or `educ + exper == 1`; `derive` computes a nonlinear combination with its standard error
+  = help: `test` takes equalities linear in the coefficients, `educ == exper` or `educ + exper == 1`. `derive` computes a nonlinear combination with its standard error
 [exit 1]
 
 > let wages = dataset(wages)
@@ -315,7 +315,7 @@ error[Z0415]: `educ * exper == 0` is not a linear restriction on the coefficient
 3 | m.test(educ * exper == 0)
   |        ^^^^^^^^^^^^^^^^^ not linear in the coefficients
   |
-  = help: `test` takes equalities linear in the coefficients, `educ == exper` or `educ + exper == 1`; `derive` computes a nonlinear combination with its standard error
+  = help: `test` takes equalities linear in the coefficients, `educ == exper` or `educ + exper == 1`. `derive` computes a nonlinear combination with its standard error
 [exit 1]
 
 > let wages = dataset(wages)
@@ -328,7 +328,7 @@ error[Z0415]: `1 == 1` is not a linear restriction on the coefficients: no coeff
 3 | m.test(1 == 1)
   |        ^^^^^^ not linear in the coefficients
   |
-  = help: `test` takes equalities linear in the coefficients, `educ == exper` or `educ + exper == 1`; `derive` computes a nonlinear combination with its standard error
+  = help: `test` takes equalities linear in the coefficients, `educ == exper` or `educ + exper == 1`. `derive` computes a nonlinear combination with its standard error
 [exit 1]
 
 > let wages = dataset(wages)
@@ -341,7 +341,7 @@ error[Z0415]: `educ / 0 == 1` is not a linear restriction on the coefficients: a
 3 | m.test(educ / 0 == 1)
   |        ^^^^^^^^^^^^^ not linear in the coefficients
   |
-  = help: `test` takes equalities linear in the coefficients, `educ == exper` or `educ + exper == 1`; `derive` computes a nonlinear combination with its standard error
+  = help: `test` takes equalities linear in the coefficients, `educ == exper` or `educ + exper == 1`. `derive` computes a nonlinear combination with its standard error
 [exit 1]
 
 > let wages = dataset(wages)
@@ -354,7 +354,7 @@ error[Z0415]: `educ ^ 2 == 1` is not a linear restriction on the coefficients: a
 3 | m.test(educ ^ 2 == 1)
   |        ^^^^^^^^^^^^^ not linear in the coefficients
   |
-  = help: `test` takes equalities linear in the coefficients, `educ == exper` or `educ + exper == 1`; `derive` computes a nonlinear combination with its standard error
+  = help: `test` takes equalities linear in the coefficients, `educ == exper` or `educ + exper == 1`. `derive` computes a nonlinear combination with its standard error
 [exit 1]
 
 > let wages = dataset(wages)
@@ -367,7 +367,7 @@ error[Z0415]: `exp(educ) == 1` is not a linear restriction on the coefficients: 
 3 | m.test(exp(educ) == 1)
   |        ^^^^^^^^^^^^^^ not linear in the coefficients
   |
-  = help: `test` takes equalities linear in the coefficients, `educ == exper` or `educ + exper == 1`; `derive` computes a nonlinear combination with its standard error
+  = help: `test` takes equalities linear in the coefficients, `educ == exper` or `educ + exper == 1`. `derive` computes a nonlinear combination with its standard error
 [exit 1]
 
 > let wages = dataset(wages)
@@ -441,7 +441,7 @@ error[Z0416]: `compare` needs two regressions on the same rows, but these used 1
 3 | wages.reg(log(wage) ~ educ + hours).compare(m)
   |                                             ^ fitted on other rows
   |
-  = help: fit both models on one frame with the same rows; `where(!is_missing(x))` first keeps the rows a variable of one model would drop
+  = help: fit both models on one frame with the same rows. `where(!is_missing(x))` first keeps the rows a variable of one model would drop
 [exit 1]
 
 > let wages = dataset(wages)
@@ -454,7 +454,7 @@ error[Z0416]: `compare` needs two regressions on the same rows, but these used 1
 3 | wages.where(educ > 10).reg(log(wage) ~ educ + exper + female).compare(m)
   |                                                                       ^ fitted on other rows
   |
-  = help: fit both models on one frame with the same rows; `where(!is_missing(x))` first keeps the rows a variable of one model would drop
+  = help: fit both models on one frame with the same rows. `where(!is_missing(x))` first keeps the rows a variable of one model would drop
 [exit 1]
 
 > let wages = dataset(wages)

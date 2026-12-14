@@ -444,7 +444,7 @@ pub fn fisher_test(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail>
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(slot), "too few values")
-            .help("a cross-table needs at least two rows and two columns; check the rows kept, the `NA`s dropped and the weights"),
+            .help("a cross-table needs at least two rows and two columns. Check the rows kept, the `NA`s dropped and the weights"),
         ));
     }
     let two = r == 2 && c == 2;
@@ -485,7 +485,7 @@ pub fn fisher_test(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail>
                 )
                 .in_file(ctx.script)
                 .primary(ctx.callee_span, "too large to enumerate")
-                .help("with counts this large `chi2_test` gives the same decision; its approximation is poor only where an expected count is small"),
+                .help("with counts this large `chi2_test` gives the same decision. Its approximation is poor only where an expected count is small"),
             ));
         }
         let result = two_by_two(
@@ -528,7 +528,7 @@ pub fn fisher_test(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail>
                     )
                     .in_file(ctx.script)
                     .primary(ctx.callee_span, "too large to enumerate")
-                    .help("`chi2_test` approximates the test of a large table; merging sparse values makes a smaller one"),
+                    .help("`chi2_test` approximates the test of a large table. Merging sparse values makes a smaller one"),
                 ));
             }
         }

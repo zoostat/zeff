@@ -15,7 +15,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
   total      11   31.369
 
 type 2 sums of squares: each term adjusted for every other term that does not contain it
-partial eta squared = SS / (SS + SS residual); N = 12
+partial eta squared = SS / (SS + SS residual), N = 12
 anova: factorial, type 1, y ~ a * b + x
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
@@ -30,7 +30,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
   total      11   31.369
 
 type 1 sums of squares: each term adjusted for the terms above it, so the order of the terms matters
-partial eta squared = SS / (SS + SS residual); N = 12
+partial eta squared = SS / (SS + SS residual), N = 12
 anova: factorial, type 1, y ~ x + a * b
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
@@ -45,7 +45,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
   total      11   31.369
 
 type 1 sums of squares: each term adjusted for the terms above it, so the order of the terms matters
-partial eta squared = SS / (SS + SS residual); N = 12
+partial eta squared = SS / (SS + SS residual), N = 12
 anova: factorial, type 3, y ~ a * b + x
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
@@ -60,7 +60,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
   total      11   31.369
 
 type 3 sums of squares: each term adjusted for every other term, the categories coded by deviations from the mean
-partial eta squared = SS / (SS + SS residual); N = 12
+partial eta squared = SS / (SS + SS residual), N = 12
 anova: factorial, type 2, y ~ a + category(s)
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
@@ -73,7 +73,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
   total      11   31.369
 
 type 2 sums of squares: each term adjusted for every other term that does not contain it
-partial eta squared = SS / (SS + SS residual); N = 12
+partial eta squared = SS / (SS + SS residual), N = 12
 anova: factorial, type 2, y ~ a + x
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
@@ -86,7 +86,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
   total      14   47.340
 
 type 2 sums of squares: each term adjusted for every other term that does not contain it
-partial eta squared = SS / (SS + SS residual); N = 15, frequency weights w
+partial eta squared = SS / (SS + SS residual), N = 15, frequency weights w
 anova: factorial, type 2, y ~ a + x
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
@@ -99,7 +99,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
   total      10   34.716
 
 type 2 sums of squares: each term adjusted for every other term that does not contain it
-partial eta squared = SS / (SS + SS residual); N = 11, analytic weights w
+partial eta squared = SS / (SS + SS residual), N = 11, analytic weights w
 anova: factorial, type 2, y ~ a * b
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
@@ -113,7 +113,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
   total       9   25.121
 
 type 2 sums of squares: each term adjusted for every other term that does not contain it
-partial eta squared = SS / (SS + SS residual); N = 10
+partial eta squared = SS / (SS + SS residual), N = 10
 anova: factorial, type 2, y ~ x + x2
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
@@ -126,7 +126,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
   total      11   31.369
 
 type 2 sums of squares: each term adjusted for every other term that does not contain it
-partial eta squared = SS / (SS + SS residual); N = 12
+partial eta squared = SS / (SS + SS residual), N = 12
 anova: factorial, type 2, y ~ x
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
@@ -138,7 +138,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
   total      11   31.369
 
 type 2 sums of squares: each term adjusted for every other term that does not contain it
-partial eta squared = SS / (SS + SS residual); N = 12
+partial eta squared = SS / (SS + SS residual), N = 12
 anova: factorial, type 2, lwage ~ industry * category(female) + educ
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
@@ -153,7 +153,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
   total             18,200   4277.906
 
 type 2 sums of squares: each term adjusted for every other term that does not contain it
-partial eta squared = SS / (SS + SS residual); N = 18,201
+partial eta squared = SS / (SS + SS residual), N = 18,201
 anova: factorial, type 3, lwage ~ industry * category(female) + educ
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
@@ -168,7 +168,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
   total             18,200   4277.906
 
 type 3 sums of squares: each term adjusted for every other term, the categories coded by deviations from the mean
-partial eta squared = SS / (SS + SS residual); N = 18,201
+partial eta squared = SS / (SS + SS residual), N = 18,201
 anova: factorial, type 1, lwage ~ industry + category(union) + educ * exper
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
@@ -184,7 +184,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
   total        529   131.107
 
 type 1 sums of squares: each term adjusted for the terms above it, so the order of the terms matters
-partial eta squared = SS / (SS + SS residual); N = 530
+partial eta squared = SS / (SS + SS residual), N = 530
 0.723769
 6
 5
@@ -217,7 +217,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
   total      11   31.369
 
 type 2 sums of squares: each term adjusted for every other term that does not contain it
-partial eta squared = SS / (SS + SS residual); N = 12
+partial eta squared = SS / (SS + SS residual), N = 12
 anova: factorial, type 2, y ~ a * b
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
@@ -231,7 +231,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
   total      11   31.369
 
 type 2 sums of squares: each term adjusted for every other term that does not contain it
-partial omega squared = (SS − df × MS residual) / (SS + (N − df) × MS residual); N = 12
+partial omega squared = (SS − df × MS residual) / (SS + (N − df) × MS residual), N = 12
 anova: factorial, type 2, y ~ a * b
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
@@ -245,7 +245,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
   total      11   31.369
 
 type 2 sums of squares: each term adjusted for every other term that does not contain it
-partial omega squared from F = (F − 1) / (F + (df residual + 1) / df); N = 12
+partial omega squared from F = (F − 1) / (F + (df residual + 1) / df), N = 12
 anova: factorial, type 3, y ~ a * b + x
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
@@ -260,7 +260,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
   total      11   31.369
 
 type 3 sums of squares: each term adjusted for every other term, the categories coded by deviations from the mean
-partial epsilon squared = (SS − df × MS residual) / (SS + SS residual); N = 12
+partial epsilon squared = (SS − df × MS residual) / (SS + SS residual), N = 12
 anova: factorial, type 2, y ~ a + x
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
@@ -273,7 +273,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
   total      14   47.340
 
 type 2 sums of squares: each term adjusted for every other term that does not contain it
-partial omega squared = (SS − df × MS residual) / (SS + (N − df) × MS residual); N = 15, frequency weights w
+partial omega squared = (SS − df × MS residual) / (SS + (N − df) × MS residual), N = 15, frequency weights w
 anova: factorial, type 2, y ~ b
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
@@ -285,7 +285,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
   total      11   31.369
 
 type 2 sums of squares: each term adjusted for every other term that does not contain it
-partial epsilon squared = (SS − df × MS residual) / (SS + SS residual); N = 12
+partial epsilon squared = (SS − df × MS residual) / (SS + SS residual), N = 12
 anova: factorial, type 2, lwage ~ industry * category(female) + educ
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
@@ -300,7 +300,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
   total             18,200   4277.906
 
 type 2 sums of squares: each term adjusted for every other term that does not contain it
-partial omega squared = (SS − df × MS residual) / (SS + (N − df) × MS residual); N = 18,201
+partial omega squared = (SS − df × MS residual) / (SS + (N − df) × MS residual), N = 18,201
 anova: factorial, type 3, lwage ~ industry * category(female) + educ
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
@@ -315,7 +315,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
   total             18,200   4277.906
 
 type 3 sums of squares: each term adjusted for every other term, the categories coded by deviations from the mean
-partial epsilon squared = (SS − df × MS residual) / (SS + SS residual); N = 18,201
+partial epsilon squared = (SS − df × MS residual) / (SS + SS residual), N = 18,201
 frame: 8 rows × 9 variables
 
       term                              estimate   std_error   statistic   df   df2    p_value   ci_lower   ci_upper
@@ -341,7 +341,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
   total      11   31.369
 
 type 2 sums of squares: each term adjusted for every other term that does not contain it
-partial epsilon squared = (SS − df × MS residual) / (SS + SS residual); N = 12
+partial epsilon squared = (SS − df × MS residual) / (SS + SS residual), N = 12
 ---
 note: `a` replaced the variable of that name (line 1)
 note: `b` replaced the variable of that name (line 1)
@@ -351,16 +351,16 @@ note: 1 of the model's 6 columns is determined by the others (a combination of l
 note: 1 of the model's 3 columns is determined by the others (a term that repeats the others) and carries no degree of freedom (line 10)
 note: `x` has no degrees of freedom once the other terms are in the model, so it has no test (line 10)
 note: `x2` has no degrees of freedom once the other terms are in the model, so it has no test (line 10)
-note: no term of the formula is a category, so each row tests a slope; `reg` gives the estimates (line 10)
-note: no term of the formula is a category, so each row tests a slope; `reg` gives the estimates (line 11)
+note: no term of the formula is a category, so each row tests a slope. `reg` gives the estimates (line 10)
+note: no term of the formula is a category, so each row tests a slope. `reg` gives the estimates (line 11)
 note: 211 rows with NA in a model variable dropped (line 13)
 note: 211 rows with NA in a model variable dropped (line 14)
 note: 7 rows with NA in a model variable dropped (line 15)
-note: F is below 1 for the model and `a`, so their partial omega squared is negative; read each as no evidence of an effect (line 25)
-note: F is below 1 for the model and `a`, so their partial omega squared from F is negative; read each as no evidence of an effect (line 26)
-note: F is below 1 for the model, `a`, `b` and `x`, so their partial epsilon squared is negative; read each as no evidence of an effect (line 27)
+note: F is below 1 for the model and `a`, so their partial omega squared is negative. Read each as no evidence of an effect (line 25)
+note: F is below 1 for the model and `a`, so their partial omega squared from F is negative. Read each as no evidence of an effect (line 26)
+note: F is below 1 for the model, `a`, `b` and `x`, so their partial epsilon squared is negative. Read each as no evidence of an effect (line 27)
 note: 1 row with zero weight left out (line 28)
-note: F is below 1 for `a` and `x`, so their partial omega squared is negative; read each as no evidence of an effect (line 28)
+note: F is below 1 for `a` and `x`, so their partial omega squared is negative. Read each as no evidence of an effect (line 28)
 note: 211 rows with NA in a model variable dropped (line 30)
 note: 211 rows with NA in a model variable dropped (line 31)
-note: F is below 1 for the model, `a` and `x`, so their partial epsilon squared is negative; read each as no evidence of an effect (line 32)
+note: F is below 1 for the model, `a` and `x`, so their partial epsilon squared is negative. Read each as no evidence of an effect (line 32)

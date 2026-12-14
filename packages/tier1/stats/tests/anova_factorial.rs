@@ -980,13 +980,13 @@ fn an_empty_cell_a_repeated_term_and_a_model_of_slopes_are_said_in_notes() {
     assert!(stdout.contains("N = 8, frequency weights w"), "{stdout}");
     assert!(
         stderr.contains(
-            "2 rows with NA in a model variable dropped; 1 row with zero weight left out"
+            "2 rows with NA in a model variable dropped, 1 row with zero weight left out"
         ),
         "{stderr}"
     );
     edge(
         "rows with NA and a row of zero weight under frequency weights",
-        "computed on N = 8, with a note: 2 rows with NA in a model variable dropped; 1 row with zero weight left out",
+        "computed on N = 8, with a note: 2 rows with NA in a model variable dropped, 1 row with zero weight left out",
     );
 }
 
@@ -1103,8 +1103,8 @@ fn the_partial_omega_squared_from_f_is_named_and_is_the_larger_in_size() {
     assert_eq!(
         notes_of(&stderr),
         vec![
-            "note: F is below 1 for the model and `a`, so their partial omega squared is negative; read each as no evidence of an effect (line 2)",
-            "note: F is below 1 for the model and `a`, so their partial omega squared from F is negative; read each as no evidence of an effect (line 3)",
+            "note: F is below 1 for the model and `a`, so their partial omega squared is negative. Read each as no evidence of an effect (line 2)",
+            "note: F is below 1 for the model and `a`, so their partial omega squared from F is negative. Read each as no evidence of an effect (line 3)",
         ],
         "{stderr}"
     );
@@ -1117,7 +1117,7 @@ fn the_partial_omega_squared_from_f_is_named_and_is_the_larger_in_size() {
     );
     assert!(
         stdout.contains(
-            "partial omega squared from F = (F − 1) / (F + (df residual + 1) / df); N = 12"
+            "partial omega squared from F = (F − 1) / (F + (df residual + 1) / df), N = 12"
         ),
         "{stdout}"
     );
@@ -1161,7 +1161,7 @@ fn the_rows_whose_estimate_is_negative_are_named_in_one_note() {
         assert_eq!(
             notes_of(&stderr),
             vec![format!(
-                "note: F is below 1 for the model and `a`, so their partial {word} squared is negative; read each as no evidence of an effect (line 2)"
+                "note: F is below 1 for the model and `a`, so their partial {word} squared is negative. Read each as no evidence of an effect (line 2)"
             )],
             "{stderr}"
         );
@@ -1188,7 +1188,7 @@ fn the_rows_whose_estimate_is_negative_are_named_in_one_note() {
     assert_eq!(
         notes_of(&stderr),
         vec![
-            "note: F is below 1 for `x`, so its partial omega squared is negative; read it as no evidence of an effect (line 2)"
+            "note: F is below 1 for `x`, so its partial omega squared is negative. Read it as no evidence of an effect (line 2)"
         ],
         "{stderr}"
     );

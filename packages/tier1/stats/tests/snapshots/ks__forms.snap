@@ -85,23 +85,23 @@ asymptotic p-value from the limiting Kolmogorov distribution, with ties present
 0.029581
 0.741529
 ---
-warning[W0212]: 2 of the 5 values of `x` tie with another; the Kolmogorov–Smirnov test assumes a continuous distribution, so its p-value is approximate (line 4)
-  = help: the asymptotic distribution is used; for a discrete variable, `chi2_test` with `p:` compares the frequencies instead
+warning[W0212]: 2 of the 5 values of `x` tie with another. The Kolmogorov–Smirnov test assumes a continuous distribution, so its p-value is approximate (line 4)
+  = help: the asymptotic distribution is used. For a discrete variable, `chi2_test` with `p:` compares the frequencies instead
 note: 1 row with NA in x dropped (line 7)
 note: 6 rows with NA in lwage dropped (line 9)
-warning[W0212]: 64 of the 531 values of `lwage` tie with another; the Kolmogorov–Smirnov test assumes a continuous distribution, so its p-value is approximate (line 9)
-  = help: the asymptotic distribution is used; for a discrete variable, `chi2_test` with `p:` compares the frequencies instead
+warning[W0212]: 64 of the 531 values of `lwage` tie with another. The Kolmogorov–Smirnov test assumes a continuous distribution, so its p-value is approximate (line 9)
+  = help: the asymptotic distribution is used. For a discrete variable, `chi2_test` with `p:` compares the frequencies instead
 note: 6 rows with NA in lwage dropped (line 10)
-warning[W0212]: 64 of the 531 values of `lwage` tie with another; the Kolmogorov–Smirnov test assumes a continuous distribution, so its p-value is approximate (line 10)
-  = help: Lilliefors' approximation assumes distinct values, so read the p-value as a guide; for a discrete variable, `chi2_test` with `p:` compares the frequencies instead
+warning[W0212]: 64 of the 531 values of `lwage` tie with another. The Kolmogorov–Smirnov test assumes a continuous distribution, so its p-value is approximate (line 10)
+  = help: Lilliefors' approximation assumes distinct values, so read the p-value as a guide. For a discrete variable, `chi2_test` with `p:` compares the frequencies instead
 note: 6 rows with NA in lwage dropped (line 11)
-warning[W0212]: 64 of the 531 values of `lwage` tie with another; the Kolmogorov–Smirnov test assumes a continuous distribution, so its p-value is approximate (line 11)
-  = help: the asymptotic distribution is used; for a discrete variable, `chi2_test` with `p:` compares the frequencies instead
-warning[W0212]: 537 of the 537 values of `educ` tie with another; the Kolmogorov–Smirnov test assumes a continuous distribution, so its p-value is approximate (line 12)
-  = help: the asymptotic distribution is used; for a discrete variable, `chi2_test` with `p:` compares the frequencies instead
+warning[W0212]: 64 of the 531 values of `lwage` tie with another. The Kolmogorov–Smirnov test assumes a continuous distribution, so its p-value is approximate (line 11)
+  = help: the asymptotic distribution is used. For a discrete variable, `chi2_test` with `p:` compares the frequencies instead
+warning[W0212]: 537 of the 537 values of `educ` tie with another. The Kolmogorov–Smirnov test assumes a continuous distribution, so its p-value is approximate (line 12)
+  = help: the asymptotic distribution is used. For a discrete variable, `chi2_test` with `p:` compares the frequencies instead
 note: 6 rows with NA in lwage dropped (line 13)
-warning[W0212]: 64 of the 531 values of `lwage` tie with another; the Kolmogorov–Smirnov test assumes a continuous distribution, so its p-value is approximate (line 13)
-  = help: the asymptotic distribution is used; for a discrete variable, `chi2_test` with `p:` compares the frequencies instead
+warning[W0212]: 64 of the 531 values of `lwage` tie with another. The Kolmogorov–Smirnov test assumes a continuous distribution, so its p-value is approximate (line 13)
+  = help: the asymptotic distribution is used. For a discrete variable, `chi2_test` with `p:` compares the frequencies instead
 note: 6 rows with NA in lwage dropped (line 14)
-warning[W0212]: 64 of the 531 values of `lwage` tie with another; the Kolmogorov–Smirnov test assumes a continuous distribution, so its p-value is approximate (line 14)
-  = help: the asymptotic distribution is used; for a discrete variable, `chi2_test` with `p:` compares the frequencies instead
+warning[W0212]: 64 of the 531 values of `lwage` tie with another. The Kolmogorov–Smirnov test assumes a continuous distribution, so its p-value is approximate (line 14)
+  = help: the asymptotic distribution is used. For a discrete variable, `chi2_test` with `p:` compares the frequencies instead

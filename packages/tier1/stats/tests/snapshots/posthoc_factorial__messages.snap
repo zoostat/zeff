@@ -10,7 +10,7 @@ error[Z0401]: `posthoc` needs `term:` here: `gain ~ dose * diet + age` has 3 ter
 2 | d.anova(gain ~ dose * diet + age).posthoc()
   |                                   ^^^^^^^ which term?
   |
-  = help: `term: dose` compares the marginal means of `dose`; `term: "dose:diet"` compares every pair of cells
+  = help: `term: dose` compares the marginal means of `dose`. `term: "dose:diet"` compares every pair of cells
 
 note: `dose` replaced the variable of that name (line 1)
 note: `diet` replaced the variable of that name (line 1)
@@ -30,7 +30,7 @@ error[Z0414]: `gain ~ dose * diet + age` has no term `lot`
 2 | d.anova(gain ~ dose * diet + age).posthoc(term: lot)
   |                                                 ^^^ not a term of the model
   |
-  = help: the terms whose levels `posthoc` compares: `dose`, `diet` and `dose:diet`; an interaction is written in quotes, `term: "a:b"`
+  = help: the terms whose levels `posthoc` compares: `dose`, `diet` and `dose:diet`. An interaction is written in quotes, `term: "a:b"`
 
 note: `dose` replaced the variable of that name (line 1)
 note: `diet` replaced the variable of that name (line 1)
@@ -40,7 +40,7 @@ error[Z0414]: `gain ~ dose * diet + age` has no term `dose:lot`
 2 | d.anova(gain ~ dose * diet + age).posthoc(term: "dose:lot")
   |                                                 ^^^^^^^^^^ not a term of the model
   |
-  = help: the terms whose levels `posthoc` compares: `dose`, `diet` and `dose:diet`; an interaction is written in quotes, `term: "a:b"`
+  = help: the terms whose levels `posthoc` compares: `dose`, `diet` and `dose:diet`. An interaction is written in quotes, `term: "a:b"`
 
 note: `dose` replaced the variable of that name (line 1)
 note: `diet` replaced the variable of that name (line 1)
@@ -64,25 +64,25 @@ error[Z0401]: `dose:age` has the numeric part `age`, so it has slopes and no lev
 
 note: `dose` replaced the variable of that name (line 1)
 note: `diet` replaced the variable of that name (line 1)
-note: no term of the formula is a category, so each row tests a slope; `reg` gives the estimates (line 2)
+note: no term of the formula is a category, so each row tests a slope. `reg` gives the estimates (line 2)
 error[Z0401]: `posthoc` compares the levels of a category, but no term of `gain ~ age + lot` is a category or an interaction of categories
  --> scripts/main.zeff:2:1
   |
 2 | d.anova(gain ~ age + lot).posthoc()
   | ^^^^^^^^^^^^^^^^^^^^^^^^^ no category among the terms
   |
-  = help: a numeric variable has a slope and no levels; `category(x)` in the formula treats its values as levels
+  = help: a numeric variable has a slope and no levels. `category(x)` in the formula treats its values as levels
 
 note: `dose` replaced the variable of that name (line 1)
 note: `diet` replaced the variable of that name (line 1)
-note: no term of the formula is a category, so each row tests a slope; `reg` gives the estimates (line 2)
+note: no term of the formula is a category, so each row tests a slope. `reg` gives the estimates (line 2)
 error[Z0401]: `posthoc` compares the levels of a category, but no term of `gain ~ age + lot` is a category or an interaction of categories
  --> scripts/main.zeff:2:1
   |
 2 | d.anova(gain ~ age + lot).posthoc(term: age)
   | ^^^^^^^^^^^^^^^^^^^^^^^^^ no category among the terms
   |
-  = help: a numeric variable has a slope and no levels; `category(x)` in the formula treats its values as levels
+  = help: a numeric variable has a slope and no levels. `category(x)` in the formula treats its values as levels
 
 note: `dose` replaced the variable of that name (line 1)
 note: `diet` replaced the variable of that name (line 1)
@@ -92,7 +92,7 @@ error[Z0401]: `term:` chooses among the terms of a formula, but this `anova` com
 2 | d.anova(gain, group: dose).posthoc(term: dose)
   |                                          ^^^^ not used after the one-way form
   |
-  = help: leave `term:` out; it is for `d.anova(y ~ a * b).posthoc(term: a)`
+  = help: leave `term:` out. It is for `d.anova(y ~ a * b).posthoc(term: a)`
 
 error[Z0402]: `dunnett` is not one of the allowed words
  --> scripts/main.zeff:2:57
@@ -124,7 +124,7 @@ error[Z0802]: fewer than two marginal means of `diet` can be estimated, so there
 2 | d.where(!(dose == "high" && diet == "a") && dose != "mid").anova(gain ~ dose * diet).posthoc(term: diet)
   |                                                                                                    ^^^^ nothing to compare
   |
-  = help: with an interaction in the model, a marginal mean needs a row in every combination of its level with the levels of the other category; `tabulate` shows the cells, and the model without the interaction can estimate every mean
+  = help: with an interaction in the model, a marginal mean needs a row in every combination of its level with the levels of the other category. `tabulate` shows the cells, and the model without the interaction can estimate every mean
 
 note: `dose` replaced the variable of that name (line 1)
 note: `diet` replaced the variable of that name (line 1)

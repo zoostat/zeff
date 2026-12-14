@@ -39,7 +39,7 @@ converged in 5 iterations of Fisher scoring
 glm: union ~ educ + exper + female + industry, binomial, logit
 N = 18,390 (22 rows dropped for NA in model variables)
 standard errors: clustered by worker (3,911 clusters, CR1)
-odds ratios: exp of the coefficients, standard errors by the delta method; z and p are those of the coefficients
+odds ratios: exp of the coefficients, standard errors by the delta method, and z and p are those of the coefficients
 
   term                             odds ratio   std.error   z value   p value   95% CI
   (intercept)                          0.3636      0.1258     -2.92     0.003   [0.1845, 0.7165]

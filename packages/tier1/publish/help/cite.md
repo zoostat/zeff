@@ -47,7 +47,7 @@ name is written as it is called:
 
 > cite(ttest)
 error[Z0101]: no function and no dataset is called `ttest`
-  = help: name a function, as `cite(t_test)`, or a dataset, as `cite(wages)`; `cite()` is Zeff itself, and `fit.cite()` the methods a fit used
+  = help: name a function, as `cite(t_test)`, or a dataset, as `cite(wages)`. `cite()` is Zeff itself, and `fit.cite()` the methods a fit used
 
 To cite what a particular model used, call it on the fit, `m.cite()`, and not on the name of
 the function that fitted it: `cite(reg)` lists every work the page of `reg` names, whatever

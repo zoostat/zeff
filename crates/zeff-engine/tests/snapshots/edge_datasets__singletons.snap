@@ -226,7 +226,7 @@ error[Z0412]: `group:` of `t_test` has 3 levels, but a two-group test compares t
 2 | s.t_test(y, group: arm)
   |                    ^^^ `arm`
   |
-  = help: `anova` compares several groups and `kruskal_test` ranks them; `where` keeps two of them for this test
+  = help: `anova` compares several groups and `kruskal_test` ranks them. `where` keeps two of them for this test
 
 ==== t_test · two groups, one of one row
 s.where(arm != "a").t_test(y, group: arm)
@@ -239,7 +239,7 @@ error[Z0401]: `t_test` needs at least two values of y in c, but there is one
 2 | s.where(arm != "a").t_test(y, group: arm)
   |                            ^ too few values
   |
-  = help: a mean needs values to vary around; check the rows kept and the `NA`s dropped
+  = help: a mean needs values to vary around. Check the rows kept and the `NA`s dropped
 
 ==== t_test · two groups, one of one row, variances pooled
 s.where(arm != "a").t_test(y, group: arm, equal_var: true)
@@ -252,7 +252,7 @@ error[Z0401]: `t_test` needs at least two values of y in c, but there is one
 2 | s.where(arm != "a").t_test(y, group: arm, equal_var: true)
   |                            ^ too few values
   |
-  = help: a mean needs values to vary around; check the rows kept and the `NA`s dropped
+  = help: a mean needs values to vary around. Check the rows kept and the `NA`s dropped
 
 ==== wilcoxon_test · two groups, one of one row
 s.where(arm != "a").wilcoxon_test(y, group: arm)
@@ -271,7 +271,7 @@ decision at α = 0.05: fail to reject H0 (p = 0.500)
 exact p-value, over the tied ranks
 ---- said
 note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
-note: no interval with two finite limits reaches 95% with 19 and 1 values; the interval printed is the 100% one (line 2)
+note: no interval with two finite limits reaches 95% with 19 and 1 values. The interval printed is the 100% one (line 2)
 
 ==== variance_test · two groups, one of one row
 s.where(arm != "a").variance_test(y, group: arm)
@@ -336,7 +336,7 @@ error[Z0401]: Welch's `anova` needs at least two values of `y` in every group, b
 2 | s.anova(y, group: arm)
   |         ^ a group of one
   |
-  = help: `equal_var: true` pools the variance across the groups and admits a group of one; or leave the group out with `where`
+  = help: `equal_var: true` pools the variance across the groups and admits a group of one, or leave the group out with `where`
 
 ==== anova · the variances pooled, a group of one row
 s.anova(y, group: arm, equal_var: true)
@@ -359,7 +359,7 @@ anova: classical one-way, y by arm
 F(2, 37) = 0.74   p = 0.484
 eta squared = 0.038
 decision at α = 0.05: fail to reject H0 (p = 0.484)
-classical F over 3 groups on the pooled within-group variance; eta squared = SS between / SS total
+classical F over 3 groups on the pooled within-group variance. Eta squared = SS between / SS total
 ---- said
 note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
@@ -391,7 +391,7 @@ anova: classical one-way, y by firm
 F(9, 30) = 3.03   p = 0.011
 eta squared = 0.476
 decision at α = 0.05: reject H0 (p = 0.011)
-classical F over 10 groups on the pooled within-group variance; eta squared = SS between / SS total
+classical F over 10 groups on the pooled within-group variance. Eta squared = SS between / SS total
 ---- said
 note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 

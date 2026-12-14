@@ -138,7 +138,7 @@ error[Z0401]: `report` sets regressions side by side, but the second fit is a Te
 3 | report([m1, m1.test(educ == 0)])
   |        ^^^^^^^^^^^^^^^^^^^^^^^^ not a regression fit
   |
-  = help: a test's result has no coefficients; report the fits it was made from
+  = help: a test's result has no coefficients. Report the fits it was made from
 [exit 1]
 
 > let wages = dataset(wages)
@@ -164,7 +164,7 @@ error[Z0414]: `nope` is not a term of any of these fits
 3 | report([m1], labels: {nope: "x"})
   |                      ^^^^^^^^^^^ unknown term
   |
-  = help: the terms are `(intercept)`, `educ`, `exper`, `female`; a part of an interaction, or the variable of a level, may be named too
+  = help: the terms are `(intercept)`, `educ`, `exper`, `female`. A part of an interaction, or the variable of a level, may be named too
 [exit 1]
 
 > let wages = dataset(wages)

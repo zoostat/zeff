@@ -9,7 +9,7 @@ error[Z0401]: `variance_test` compares the groups of `group:`, which is missing
 1 | frame(x = [1, 2, 3]).variance_test(x)
   |                      ^^^^^^^^^^^^^ no `group:`
   |
-  = help: write `variance_test(var, group: g)`; the variance of one variable is `variance`
+  = help: write `variance_test(var, group: g)`. The variance of one variable is `variance`
 
 frame(x = [1, 2, 3], g = [1, 1, 1]).variance_test(x, group: g)
 error[Z0401]: `group:` of `variance_test` has one level, but the test compares two or more
@@ -18,7 +18,7 @@ error[Z0401]: `group:` of `variance_test` has one level, but the test compares t
 1 | frame(x = [1, 2, 3], g = [1, 1, 1]).variance_test(x, group: g)
   |                                                             ^ `g`
   |
-  = help: the groups are the values of the variable among the rows kept; `where` or `recode` may give more
+  = help: the groups are the values of the variable among the rows kept. `where` or `recode` may give more
 
 frame(x = [1.0, NA, 3], g = [1, 1, NA]).variance_test(x, group: g)
 note: 2 rows with NA in x or g dropped (line 1)
@@ -28,7 +28,7 @@ error[Z0401]: `group:` of `variance_test` has one level, but the test compares t
 1 | frame(x = [1.0, NA, 3], g = [1, 1, NA]).variance_test(x, group: g)
   |                                                                 ^ `g`
   |
-  = help: the groups are the values of the variable among the rows kept; `where` or `recode` may give more
+  = help: the groups are the values of the variable among the rows kept. `where` or `recode` may give more
 
 frame(s = ["a", "b"], g = [1, 2]).variance_test(s, group: g)
 error[Z0401]: `variance_test` compares the spread of numbers, so `s` must be a Bool, Int or Float variable, but it is a Str
@@ -37,7 +37,7 @@ error[Z0401]: `variance_test` compares the spread of numbers, so `s` must be a B
 1 | frame(s = ["a", "b"], g = [1, 2]).variance_test(s, group: g)
   |                                                 ^ not numbers
   |
-  = help: a text or category variable has no variance; its frequencies are compared by `chi2_test`
+  = help: a text or category variable has no variance. Its frequencies are compared by `chi2_test`
 
 frame(x = [1, 2, 3], d = [date("2024-01-01"), date("2024-01-02"), date("2024-01-01")]).variance_test(x, group: d)
 error[Z0401]: `group:` of `variance_test` must be a Bool, Int, Str or Category variable, but `d` is a Date
@@ -46,7 +46,7 @@ error[Z0401]: `group:` of `variance_test` must be a Bool, Int, Str or Category v
 1 | frame(x = [1, 2, 3], d = [date("2024-01-01"), date("2024-01-02"), date("2024-01-01")]).variance_test(x, group: d)
   |                                                                                                                ^ not a grouping variable
   |
-  = help: a group is a value shared by its rows; `bin` makes groups from a number, by breaks or by quantiles
+  = help: a group is a value shared by its rows. `bin` makes groups from a number, by breaks or by quantiles
 
 frame(x = [1, 2, 3, 4, 5, 6], g = [1, 1, 2, 2, 3, 3]).variance_test(x, group: g, method: f)
 error[Z0401]: `method: f` of `variance_test` is the ratio of two variances, but `g` has 3 groups
@@ -110,7 +110,7 @@ error[Z0401]: `group:` of `variance_test` has no value, but the test compares tw
 1 | frame(x = [1.0, NA, NA, NA], g = [NA, "a", "b", "b"]).variance_test(x, group: g)
   |                                                                               ^ `g`
   |
-  = help: the groups are the values of the variable among the rows kept; `where` or `recode` may give more
+  = help: the groups are the values of the variable among the rows kept. `where` or `recode` may give more
 
 frame(x = [1.0, 2.0, 3.0, 5.0, 2.0, 2.5], g = [1, 1, 2, 2, 3, 3]).variance_test(x, group: g, center: mean)
 error[Z0401]: within every group of `g` the values of `x` lie at one distance from the group's mean, so Levene's test has no variation to compare with
@@ -119,7 +119,7 @@ error[Z0401]: within every group of `g` the values of `x` lie at one distance fr
 1 | frame(x = [1.0, 2.0, 3.0, 5.0, 2.0, 2.5], g = [1, 1, 2, 2, 3, 3]).variance_test(x, group: g, center: mean)
   |                                                                                 ^ no variation within the groups
   |
-  = help: this happens when every group holds one value repeated, or two distinct values; the test needs groups whose values differ in more than that
+  = help: this happens when every group holds one value repeated, or two distinct values. The test needs groups whose values differ in more than that
 
 frame(x = [2, 2, 2, 2], g = [1, 1, 2, 2]).variance_test(x, group: g)
 error[Z0401]: within every group of `g` the values of `x` lie at one distance from the group's median, so Levene's test has no variation to compare with
@@ -128,7 +128,7 @@ error[Z0401]: within every group of `g` the values of `x` lie at one distance fr
 1 | frame(x = [2, 2, 2, 2], g = [1, 1, 2, 2]).variance_test(x, group: g)
   |                                                         ^ no variation within the groups
   |
-  = help: this happens when every group holds one value repeated, or two distinct values; the test needs groups whose values differ in more than that
+  = help: this happens when every group holds one value repeated, or two distinct values. The test needs groups whose values differ in more than that
 
 frame(x = [1, 3, 2, 8], g = [1, 1, 2, 2]).variance_test(x, group: g)
 error[Z0401]: within every group of `g` the values of `x` lie at one distance from the group's median, so Levene's test has no variation to compare with
@@ -137,7 +137,7 @@ error[Z0401]: within every group of `g` the values of `x` lie at one distance fr
 1 | frame(x = [1, 3, 2, 8], g = [1, 1, 2, 2]).variance_test(x, group: g)
   |                                                         ^ no variation within the groups
   |
-  = help: this happens when every group holds one value repeated, or two distinct values; the test needs groups whose values differ in more than that
+  = help: this happens when every group holds one value repeated, or two distinct values. The test needs groups whose values differ in more than that
 
 frame(x = [1, 2, 3, 4], g = [1, 1, 2, 2]).variance_test(x, group: g, method: bartlett, center: mean)
 error[Z0410]: `center:` of `variance_test` goes with `method: levene`, not with `method: bartlett`
@@ -146,7 +146,7 @@ error[Z0410]: `center:` of `variance_test` goes with `method: levene`, not with 
 1 | frame(x = [1, 2, 3, 4], g = [1, 1, 2, 2]).variance_test(x, group: g, method: bartlett, center: mean)
   |                                                                                                ^^^^ a centre, which this method does not use
   |
-  = help: Levene's test measures each value's distance from the centre of its group; the other two methods compare the variances themselves
+  = help: Levene's test measures each value's distance from the centre of its group. The other two methods compare the variances themselves
 
 frame(x = [1, 2, 3, 4], g = [1, 1, 2, 2]).variance_test(x, group: g, method: f, center: median)
 error[Z0410]: `center:` of `variance_test` goes with `method: levene`, not with `method: f`
@@ -155,7 +155,7 @@ error[Z0410]: `center:` of `variance_test` goes with `method: levene`, not with 
 1 | frame(x = [1, 2, 3, 4], g = [1, 1, 2, 2]).variance_test(x, group: g, method: f, center: median)
   |                                                                                         ^^^^^^ a centre, which this method does not use
   |
-  = help: Levene's test measures each value's distance from the centre of its group; the other two methods compare the variances themselves
+  = help: Levene's test measures each value's distance from the centre of its group. The other two methods compare the variances themselves
 
 frame(x = [1, 2, 3, 4], g = [1, 1, 2, 2]).variance_test(x, group: g, method: fligner)
 error[Z0402]: `fligner` is not one of the allowed words

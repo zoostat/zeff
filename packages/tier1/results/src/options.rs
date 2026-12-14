@@ -58,7 +58,7 @@ pub fn checked_variance(
                     )
                     .in_file(ctx.script)
                     .primary(ctx.callee_span, "an observation that fits itself exactly")
-                    .help("`se: robust` (HC1) keeps these rows; or drop the regressor that singles each out, such as a category level with one observation"),
+                    .help("`se: robust` (HC1) keeps these rows, or drop the regressor that singles each out, such as a category level with one observation"),
                 ));
         }
         Err(VarianceError::OneCluster) => {
@@ -84,7 +84,7 @@ pub fn checked_variance(
             )
             .in_file(ctx.script)
             .primary(ctx.callee_span, "nothing left to estimate the error from")
-            .help("a model needs more observations than regressors; drop terms or use more data"),
+            .help("a model needs more observations than regressors. Drop terms or use more data"),
         ));
     }
     // Self-check (section 11.1): a symmetric variance matrix with no negative variance.
@@ -148,7 +148,7 @@ pub fn cluster_and_weight_warnings(
             warnings.push(format!("warning[W1003]: {text}"));
             ctx.message(
                 Diagnostic::warning("W1003", text)
-                    .help("a few rows carry most of the weight; check them, or trim the weights"),
+                    .help("a few rows carry most of the weight. Check them, or trim the weights"),
             );
         }
     }
@@ -184,7 +184,7 @@ pub fn observations(design: &Design, singletons: Option<usize>) -> (usize, Optio
     if design.weight_kind == Some(WeightKind::Frequency) {
         let sum_text = format!("the sum of the frequency weights over {}", rows(design.n()));
         note = Some(match note {
-            Some(rest) => format!("{sum_text}; {rest}"),
+            Some(rest) => format!("{sum_text}, {rest}"),
             None => sum_text,
         });
     }
@@ -195,7 +195,7 @@ pub fn observations(design: &Design, singletons: Option<usize>) -> (usize, Optio
             n => format!("{} dropped as singletons", rows(n)),
         };
         note = Some(match note {
-            Some(rest) => format!("{rest}; {singletons}"),
+            Some(rest) => format!("{rest}, {singletons}"),
             None => singletons,
         });
     }
@@ -274,7 +274,7 @@ pub fn choices(
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(at.se), "needs every observation's leverage")
-            .help(format!("`se: robust` (HC1) or `cluster:` with several effects; with one effect in `fe:`, `se: {word}` is available; leverage under several effects arrives with release 1.1")),
+            .help(format!("`se: robust` (HC1) or `cluster:` with several effects. With one effect in `fe:`, `se: {word}` is available. Leverage under several effects arrives with release 1.1")),
         ));
     }
     let kind = match (se_word.as_deref(), cluster.is_some()) {
@@ -286,7 +286,7 @@ pub fn choices(
                 )
                 .in_file(ctx.script)
                 .primary(ctx.span_of(at.se), "two kinds of standard error")
-                .help("clustered errors are CR1; leave `se:` out with `cluster:`"),
+                .help("clustered errors are CR1. Leave `se:` out with `cluster:`"),
             ));
         }
         (_, true) => Kind::Cluster,

@@ -495,7 +495,7 @@ fn tests_report(ctx: &mut CallContext<'_>, args: &Args) -> Result<Value, Fail> {
                     if failed == 1 { "was" } else { "were" }
                 ),
             )
-            .help("the table uses the results that succeeded; `x.is(Failed)` tells which failed"),
+            .help("the table uses the results that succeeded. `x.is(Failed)` tells which failed"),
         );
     }
     let title = match args.get(TITLE) {
@@ -537,7 +537,7 @@ fn tests_report(ctx: &mut CallContext<'_>, args: &Args) -> Result<Value, Fail> {
     let mut of_columns: Vec<(usize, String)> = Vec::new();
     for (k, test) in tests.iter().enumerate() {
         if let Some(h) = &test.hypotheses {
-            of_columns.push((k + 1, format!("H0: {}; H1: {}", h.h0, h.h1)));
+            of_columns.push((k + 1, format!("H0: {}. H1: {}", h.h0, h.h1)));
         }
         for note in &test.notes {
             of_columns.push((k + 1, format!("note: {note}")));
@@ -616,7 +616,7 @@ fn fits(ctx: &mut CallContext<'_>, args: &Args) -> Result<Vec<Shown>, Fail> {
                 .in_file(ctx.script)
                 .primary(ctx.span_of(FITS), "every fit failed")
                 .help(
-                    "`attempt` kept the failures; look at the first of them and fix what it names",
+                    "`attempt` kept the failures. Look at the first of them and fix what it names",
                 ),
             ));
         }
@@ -630,7 +630,7 @@ fn fits(ctx: &mut CallContext<'_>, args: &Args) -> Result<Vec<Shown>, Fail> {
                     if failed.len() == 1 { "was" } else { "were" }
                 ),
             )
-            .help("the table uses the fits that succeeded; `x.is(Failed)` tells which failed"),
+            .help("the table uses the fits that succeeded. `x.is(Failed)` tells which failed"),
         );
     }
     items
@@ -653,7 +653,7 @@ fn fits(ctx: &mut CallContext<'_>, args: &Args) -> Result<Vec<Shown>, Fail> {
                 )
                 .in_file(ctx.script)
                 .primary(ctx.span_of(FITS), "not a regression fit")
-                .help("a test's result has no coefficients; report the fits it was made from"),
+                .help("a test's result has no coefficients. Report the fits it was made from"),
             )),
         })
         .collect()

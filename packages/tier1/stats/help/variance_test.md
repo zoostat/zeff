@@ -154,7 +154,7 @@ variance_test: wage by industry
 
 K2(11) = 22.73   p = 0.019
 decision at α = 0.05: reject H0 (p = 0.019)
-Bartlett's test over 12 groups, chi-squared approximation; it assumes normal data and is sensitive to departures from it
+Bartlett's test over 12 groups, chi-squared approximation. It assumes normal data and is sensitive to departures from it
 note: 26 rows with NA in wage dropped (line 4)
 
 // The ratio of two variances, with its 95% interval.
@@ -170,7 +170,7 @@ variance_test: wage by female
 ratio of variances (male / female) = 1.256   95% CI [1.087, 1.450]
 F(776, 714) = 1.26   p = 0.002
 decision at α = 0.05: reject H0 (p = 0.002)
-F test of the ratio of two variances, two-sided; it assumes normal data and is sensitive to departures from it
+F test of the ratio of two variances, two-sided. It assumes normal data and is sensitive to departures from it
 note: 26 rows with NA in wage dropped (line 5)
 
 // Keep the result under a name to read its parts.

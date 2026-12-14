@@ -4,7 +4,7 @@ expression: "format!(\"{stdout}---\\n{stderr}\")"
 ---
 wilcoxon_test: signed rank, x
   H0: the distribution of x is symmetric about 1
-  H1: the distribution of x is not symmetric about 1; values tend to lie on one side of it
+  H1: the distribution of x is not symmetric about 1, its values tending to lie on one side of it
 
 N = 9
 pseudomedian = 1.725   96.1% CI [1.165, 2.370]
@@ -13,7 +13,7 @@ decision at α = 0.05: reject H0 (p = 0.012)
 exact p-value, no ties
 wilcoxon_test: signed rank, x
   H0: the distribution of x is symmetric about 1
-  H1: the distribution of x is not symmetric about 1; values tend to lie on one side of it
+  H1: the distribution of x is not symmetric about 1, its values tending to lie on one side of it
 
 N = 9
 pseudomedian = 1.725   99% CI [1.025, 2.480]
@@ -40,7 +40,7 @@ decision at α = 0.05: fail to reject H0 (p = 0.981)
 normal approximation
 wilcoxon_test: signed rank, v
   H0: the distribution of v is symmetric about 5
-  H1: the distribution of v is not symmetric about 5; values tend to lie on one side of it
+  H1: the distribution of v is not symmetric about 5, its values tending to lie on one side of it
 
 N = 15
 pseudomedian = 5.000   96.8% CI [3.500, 7.000]

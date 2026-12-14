@@ -73,7 +73,7 @@ Naming a grouping variable with more than two groups. A t-test compares two mean
 
 > dataset(firms).t_test(size, group: industry)
 error[Z0412]: `group:` of `t_test` has 12 levels, but a two-group test compares two
-  = help: `anova` compares several groups and `kruskal_test` ranks them; `where` keeps two of them for this test
+  = help: `anova` compares several groups and `kruskal_test` ranks them. `where` keeps two of them for this test
 
 Compare all the groups at once with `anova(size, group: industry)`, or keep two of them first with `where`.
 

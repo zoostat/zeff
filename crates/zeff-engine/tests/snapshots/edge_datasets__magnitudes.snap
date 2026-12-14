@@ -106,7 +106,7 @@ error[Z0803]: `tiny` has values too small to compute with (below 1e-150 in size)
 2 | m.t_test(tiny, mu: 0)
   |          ^^^^ a variable too small to square
   |
-  = help: multiply the variable by a power of ten first, `add(tiny_u = tiny * 1e150)`, and read the result in those units; no p-value changes
+  = help: multiply the variable by a power of ten first, `add(tiny_u = tiny * 1e150)`, and read the result in those units. No p-value changes
 
 ==== t_test · values near 1e-301, two groups
 m.t_test(tiny, group: half)
@@ -119,7 +119,7 @@ error[Z0803]: `tiny` has values too small to compute with (below 1e-150 in size)
 2 | m.t_test(tiny, group: half)
   |          ^^^^ a variable too small to square
   |
-  = help: multiply the variable by a power of ten first, `add(tiny_u = tiny * 1e150)`, and read the result in those units; no p-value changes
+  = help: multiply the variable by a power of ten first, `add(tiny_u = tiny * 1e150)`, and read the result in those units. No p-value changes
 
 ==== anova · values near 1e-301
 m.anova(tiny, group: half)
@@ -132,7 +132,7 @@ error[Z0803]: `tiny` has values too small to compute with (below 1e-150 in size)
 2 | m.anova(tiny, group: half)
   |         ^^^^ a variable too small to square
   |
-  = help: multiply the variable by a power of ten first, `add(tiny_u = tiny * 1e150)`, and read the result in those units; no p-value changes
+  = help: multiply the variable by a power of ten first, `add(tiny_u = tiny * 1e150)`, and read the result in those units. No p-value changes
 
 ==== anova · values near 1e-301, by a formula
 m.anova(tiny ~ half)
@@ -158,7 +158,7 @@ error[Z0803]: `tiny` has values too small to compute with (below 1e-150 in size)
 2 | m.variance_test(tiny, group: half)
   |                 ^^^^ a variable too small to square
   |
-  = help: multiply the variable by a power of ten first, `add(tiny_u = tiny * 1e150)`, and read the result in those units; no p-value changes
+  = help: multiply the variable by a power of ten first, `add(tiny_u = tiny * 1e150)`, and read the result in those units. No p-value changes
 
 ==== wilcoxon_test · values near 1e-301, by ranks
 m.wilcoxon_test(tiny, group: half)
@@ -220,7 +220,7 @@ error[Z0803]: `tiny` has values too small to compute with (below 1e-150 in size)
 2 | m.reliability([tiny, x])
   |               ^^^^^^^^^ a variable too small to square
   |
-  = help: multiply the variable by a power of ten first, `add(tiny_u = tiny * 1e150)`, and read the result in those units; no p-value changes
+  = help: multiply the variable by a power of ten first, `add(tiny_u = tiny * 1e150)`, and read the result in those units. No p-value changes
 
 ==== reg · an outcome near 1e-301
 m.reg(tiny ~ x)

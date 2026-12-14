@@ -32,7 +32,7 @@ error[Z0401]: `shapiro_test` needs at least 3 values of `x`, but only two are pr
 1 | frame(x = [1, 2]).shapiro_test(x)
   |                                ^ 2 after dropping NA
   |
-  = help: the values are the non-missing rows of the variable; a test of normality says little below 20 or so
+  = help: the values are the non-missing rows of the variable. A test of normality says little below 20 or so
 
 note: 2 rows with NA in x dropped (line 1)
 error[Z0401]: `shapiro_test` needs at least 3 values of `x`, but only one is present
@@ -41,7 +41,7 @@ error[Z0401]: `shapiro_test` needs at least 3 values of `x`, but only one is pre
 1 | frame(x = [1, NA, NA]).shapiro_test(x)
   |                                     ^ 1 after dropping NA
   |
-  = help: the values are the non-missing rows of the variable; a test of normality says little below 20 or so
+  = help: the values are the non-missing rows of the variable. A test of normality says little below 20 or so
 
 error[Z0401]: every value of `x` is the same, so there is no distribution to test
  --> scripts/main.zeff:1:38
@@ -57,7 +57,7 @@ error[Z0421]: `shapiro_test` takes 3 to 5,000 values, but `x` has 5,001
 1 | frame(x = seq(1, 5001)).shapiro_test(x)
   |                                      ^ more than 5,000 values
   |
-  = help: Royston's approximation stops at 5,000, as R's `shapiro.test` does; with this many rows, judge normality from `qq_plot`, or test the distribution with `ks_test`
+  = help: Royston's approximation stops at 5,000, as R's `shapiro.test` does. With this many rows, judge normality from `qq_plot`, or test the distribution with `ks_test`
 
 error[Z0421]: `shapiro_test` takes 3 to 5,000 values, but `educ` has 18,412
  --> scripts/main.zeff:1:29
@@ -65,4 +65,4 @@ error[Z0421]: `shapiro_test` takes 3 to 5,000 values, but `educ` has 18,412
 1 | dataset(wages).shapiro_test(educ)
   |                             ^^^^ more than 5,000 values
   |
-  = help: Royston's approximation stops at 5,000, as R's `shapiro.test` does; with this many rows, judge normality from `qq_plot`, or test the distribution with `ks_test`
+  = help: Royston's approximation stops at 5,000, as R's `shapiro.test` does. With this many rows, judge normality from `qq_plot`, or test the distribution with `ks_test`

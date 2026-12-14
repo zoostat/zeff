@@ -116,7 +116,7 @@ fn low_expected(ctx: &mut CallContext<'_>, expected: &[f64]) {
                     if low == 1 { "is" } else { "are" }
                 ),
             )
-            .help("`fisher_test` is exact for a small table; merging sparse values raises the expected counts"),
+            .help("`fisher_test` is exact for a small table. Merging sparse values raises the expected counts"),
         );
     }
 }
@@ -244,7 +244,7 @@ pub fn chi2_test(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(LEVELS), "`levels:` without `p:`")
-            .help("write `chi2_test(var, p: [0.5, 0.3, 0.2], levels: [\"a\", \"b\", \"c\"])`; a test of independence takes its values from the two variables"),
+            .help("write `chi2_test(var, p: [0.5, 0.3, 0.2], levels: [\"a\", \"b\", \"c\"])`. A test of independence takes its values from the two variables"),
         ));
     }
     match (second, proportions) {
@@ -315,7 +315,7 @@ fn independence(
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(if side.len() < 2 { A } else { B }), "too few values")
-            .help("a cross-table needs at least two rows and two columns; check the rows kept and the `NA`s dropped"),
+            .help("a cross-table needs at least two rows and two columns. Check the rows kept and the `NA`s dropped"),
         ));
     }
     let (r, c) = (side.len(), top.len());
@@ -467,7 +467,7 @@ fn goodness_of_fit(
                     .in_file(ctx.script)
                     .primary(ctx.span_of(LEVELS), "a value of the variable left out")
                     .help(format!(
-                        "name every value the variable holds, and those it could hold, in the order of `p:`; the rows hold: {}",
+                        "name every value the variable holds, and those it could hold, in the order of `p:`. The rows hold: {}",
                         observed_labels.join(", ")
                     )),
                 ));
@@ -499,7 +499,7 @@ fn goodness_of_fit(
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(P), "one proportion per value")
-            .help("write the proportions in the order the values are listed; a category that no row holds is named with `levels:`, as in `levels: [\"a\", \"b\", \"c\"]`, and counts 0"),
+            .help("write the proportions in the order the values are listed. A category that no row holds is named with `levels:`, as in `levels: [\"a\", \"b\", \"c\"]`, and counts 0"),
         }));
     }
     // A share that is not positive is named, with its value and its place: dividing by the
@@ -525,7 +525,7 @@ fn goodness_of_fit(
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(P), "a share that is not positive")
-            .help("give every value a share above 0; a value expected in no row is left out of the test, its rows dropped with `where` first"),
+            .help("give every value a share above 0. A value expected in no row is left out of the test, its rows dropped with `where` first"),
         ));
     }
     let sum: f64 = proportions.iter().sum();

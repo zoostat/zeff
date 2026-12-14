@@ -10,7 +10,7 @@ error[Z0101]: no function and no dataset is called `ttest`
 1 | cite(ttest)
   |      ^^^^^ nothing of this name to cite
   |
-  = help: name a function, as `cite(t_test)`, or a dataset, as `cite(wages)`; `cite()` is Zeff itself, and `fit.cite()` the methods a fit used
+  = help: name a function, as `cite(t_test)`, or a dataset, as `cite(wages)`. `cite()` is Zeff itself, and `fit.cite()` the methods a fit used
 [exit 1]
 
 > cite("t_test")
@@ -53,7 +53,7 @@ error[Z0101]: no function and no dataset is called `m`
 2 | cite(m)
   |      ^ nothing of this name to cite
   |
-  = help: name a function, as `cite(t_test)`, or a dataset, as `cite(wages)`; `cite()` is Zeff itself, and `fit.cite()` the methods a fit used
+  = help: name a function, as `cite(t_test)`, or a dataset, as `cite(wages)`. `cite()` is Zeff itself, and `fit.cite()` the methods a fit used
 [exit 1]
 
 > cite([1, 2])
@@ -76,7 +76,7 @@ error[Z0716]: `output/x.bib`: `.bib` is a file of references, and this table hol
 1 | dataset(wages).summary([wage]).export("output/x.bib")
   |                                       ^^^^^^^^^^^^^^ not a table of references
   |
-  = help: a `.bib` or a `.ris` file is written from what `cite` gives: `fit.cite().export("output/references.bib")`; any other table is written as `.docx`, `.tex` or `.typ`
+  = help: a `.bib` or a `.ris` file is written from what `cite` gives: `fit.cite().export("output/references.bib")`. Any other table is written as `.docx`, `.tex` or `.typ`
 [exit 1]
 
 > dataset(wages).summary([wage]).export("output/x.ris")
@@ -88,5 +88,5 @@ error[Z0716]: `output/x.ris`: `.ris` is a file of references, and this table hol
 1 | dataset(wages).summary([wage]).export("output/x.ris")
   |                                       ^^^^^^^^^^^^^^ not a table of references
   |
-  = help: a `.bib` or a `.ris` file is written from what `cite` gives: `fit.cite().export("output/references.bib")`; any other table is written as `.docx`, `.tex` or `.typ`
+  = help: a `.bib` or a `.ris` file is written from what `cite` gives: `fit.cite().export("output/references.bib")`. Any other table is written as `.docx`, `.tex` or `.typ`
 [exit 1]

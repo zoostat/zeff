@@ -21,7 +21,7 @@ clustered by the unit.
 > let wages = dataset(wages)
 > wages.reg(log(wage) ~ educ + exper + female, fe: firm + year, cluster: firm)
 reg: log(wage) ~ educ + exper + female, fe: firm + year
-N = 18,179 (233 rows dropped for NA in model variables; no singletons)
+N = 18,179 (233 rows dropped for NA in model variables, no singletons)
 fixed effects: firm (397), year (12)
 standard errors: clustered by firm (397 clusters, CR1)
 

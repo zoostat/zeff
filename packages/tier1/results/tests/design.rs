@@ -1195,7 +1195,7 @@ fn the_plain_boundaries_of_a_design() {
     ] {
         let refused = build(&large, formula, &[]).err().expect("refused");
         let said = format!(
-            "`interact` takes two or more variables and an order from 2 to their number; this has {has}"
+            "`interact` takes two or more variables and an order from 2 to their number. This has {has}"
         );
         assert!(
             refused.contains(&format!("error[Z0401]: {said}")),

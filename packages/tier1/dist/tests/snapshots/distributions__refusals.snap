@@ -170,7 +170,7 @@ error[Z0410]: `dist.negbinomial` takes `p:` or `mu:`, not both
 1 | dist.negbinomial(size: 3, p: 0.4, mu: 2)
   |                                       ^ a second parameterisation
   |
-  = help: `size:` with `p:` counts failures before the size-th success; `mu:` with `size:` is the mean parameterisation (NB2)
+  = help: `size:` with `p:` counts failures before the size-th success. `mu:` with `size:` is the mean parameterisation (NB2)
 
 error[Z0406]: `dist.negbinomial` needs `p:` or `mu:`
  --> scripts/main.zeff:1:6

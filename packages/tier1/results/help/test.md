@@ -48,8 +48,8 @@ Writing an inequality. A restriction is an equality; a one-sided question is ans
 
 > let m = dataset(wages).reg(log(wage) ~ educ + exper + female)
 > m.test(educ > 0)
-error[Z0415]: `educ > 0` is not a linear restriction on the coefficients: `>`; a restriction is an equality
-  = help: `test` takes equalities linear in the coefficients, `educ == exper` or `educ + exper == 1`; `derive` computes a nonlinear combination with its standard error
+error[Z0415]: `educ > 0` is not a linear restriction on the coefficients: `>`. A restriction is an equality
+  = help: `test` takes equalities linear in the coefficients, `educ == exper` or `educ + exper == 1`. `derive` computes a nonlinear combination with its standard error
 
 Write `m.test(educ == 0)`, and read the sign from `m.coef(educ)`.
 

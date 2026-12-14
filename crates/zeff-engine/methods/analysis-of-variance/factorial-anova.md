@@ -34,7 +34,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
   total             2,399   100987.710
 
 type 2 sums of squares: each term adjusted for every other term that does not contain it
-partial eta squared = SS / (SS + SS residual); N = 2,400
+partial eta squared = SS / (SS + SS residual), N = 2,400
 
 ## What it uses
 anova type: effect:

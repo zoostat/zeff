@@ -115,7 +115,7 @@ pub fn differences(p: &str, k: &str, before: &Fit, fit: &Fit) -> Option<String> 
             "{p} is {was}, {k} is {is}, so their coefficients are on different scales"
         ));
     }
-    (!parts.is_empty()).then(|| parts.join("; "))
+    (!parts.is_empty()).then(|| parts.join(". "))
 }
 
 /// What says that a fit cannot be read against the fit before it (open decision #188,
@@ -330,7 +330,7 @@ pub fn labels(
                 )
                 .in_file(ctx.script)
                 .primary(ctx.span_of(slot), "unknown term")
-                .help(format!("the terms are {listed}; a part of an interaction, or the variable of a level, may be named too")),
+                .help(format!("the terms are {listed}. A part of an interaction, or the variable of a level, may be named too")),
             ));
         }
         labels.push((name.clone(), label.clone()));

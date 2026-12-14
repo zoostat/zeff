@@ -16,7 +16,7 @@ error[Z0401]: `proportion_test` counts a Bool, or a variable of 0 and 1, but `s`
 1 | frame(s = ["a", "b"]).proportion_test(s, p: 0.5)
   |                                       ^ not a Bool or 0/1 variable
   |
-  = help: make the outcome a Bool first, `add(high = wage > 20)`; `chi2_test` compares the frequencies of a text or category variable
+  = help: make the outcome a Bool first, `add(high = wage > 20)`. `chi2_test` compares the frequencies of a text or category variable
 
 error[Z0401]: `p:` of `proportion_test` is a proportion strictly between 0 and 1, but this is 1.5
  --> scripts/main.zeff:1:48
@@ -42,13 +42,13 @@ error[Z0401]: `proportion_test` tests one proportion against `p:` or compares tw
   |
   = help: the two forms are `proportion_test(var, p: 0.5)` and `proportion_test(var, group: g)`
 
-error[Z0401]: `ci: exact` is the Clopper–Pearson interval of one proportion; a difference of two proportions has no exact interval
+error[Z0401]: `ci: exact` is the Clopper–Pearson interval of one proportion. A difference of two proportions has no exact interval
  --> scripts/main.zeff:1:90
   |
 1 | frame(y = [true, false, true, false], g = [0, 0, 1, 1]).proportion_test(y, group: g, ci: exact)
   |                                                                                          ^^^^^ exact with `group:`
   |
-  = help: `ci: wilson` gives Newcombe's score interval for the difference, `ci: wald` the interval of R's `prop.test`; `fisher_test` is the exact test of the 2 × 2 table
+  = help: `ci: wilson` gives Newcombe's score interval for the difference, `ci: wald` the interval of R's `prop.test`. `fisher_test` is the exact test of the 2 × 2 table
 
 error[Z0401]: `proportion_test` counts successes, so its weights are frequency weights, not analytic
  --> scripts/main.zeff:1:94
@@ -80,7 +80,7 @@ error[Z0401]: `chi2_test` needs at least two values of `a`, but there is one
 1 | frame(a = [1, 1], b = [1, 2]).chi2_test(a, b)
   |                                         ^ too few values
   |
-  = help: a cross-table needs at least two rows and two columns; check the rows kept and the `NA`s dropped
+  = help: a cross-table needs at least two rows and two columns. Check the rows kept and the `NA`s dropped
 
 error[Z0401]: `p:` of `chi2_test` has 2 proportions, but `a` has 3 values: 1, 2, 3
  --> scripts/main.zeff:1:38
@@ -88,7 +88,7 @@ error[Z0401]: `p:` of `chi2_test` has 2 proportions, but `a` has 3 values: 1, 2,
 1 | frame(a = [1, 2, 3]).chi2_test(a, p: [0.5, 0.5])
   |                                      ^^^^^^^^^^ one proportion per value
   |
-  = help: write the proportions in the order the values are listed; a category that no row holds is named with `levels:`, as in `levels: ["a", "b", "c"]`, and counts 0
+  = help: write the proportions in the order the values are listed. A category that no row holds is named with `levels:`, as in `levels: ["a", "b", "c"]`, and counts 0
 
 error[Z0401]: `p:` of `chi2_test` must be positive proportions that sum to 1, but these sum to 0.8
  --> scripts/main.zeff:1:35

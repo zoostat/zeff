@@ -81,7 +81,7 @@ error[Z0803]: `a` has values too large to compute with (above 1e150 in size)
 1 | frame(a = [1e200, 2, 3, 4], b = [2, 1, 4, 3]).reliability([a, b])
   |                                                           ^^^^^^ a variable too large to square
   |
-  = help: divide the variable by a power of ten first, `add(a_m = a / 1e6)`, and read the result in those units; no p-value changes
+  = help: divide the variable by a power of ten first, `add(a_m = a / 1e6)`, and read the result in those units. No p-value changes
 
 error[Z0401]: `level:` of `reliability` is a confidence level between 0 and 1, but this is 1.5
  --> scripts/main.zeff:1:54

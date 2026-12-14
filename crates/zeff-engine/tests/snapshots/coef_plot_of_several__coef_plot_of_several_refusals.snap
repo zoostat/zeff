@@ -12,7 +12,7 @@ error[Z0401]: (1) and (2) cannot share the axis of a coefficient plot: (1) expla
   = help: draw each with its own `coef_plot()`; `report` sets them side by side in a table and notes the difference
 
 > coef_plot([m1, g1])
-error[Z0401]: m1 and g1 cannot share the axis of a coefficient plot: m1 explains log(wage), g1 explains union; m1 is least squares, g1 is logistic, so their coefficients are on different scales
+error[Z0401]: m1 and g1 cannot share the axis of a coefficient plot: m1 explains log(wage), g1 explains union. m1 is least squares, g1 is logistic, so their coefficients are on different scales
  --> scripts/main.zeff:7:11
   |
 7 | coef_plot([m1, g1])
@@ -83,7 +83,7 @@ error[Z0401]: `exponentiate:` needs a logit link: the coefficients of a probit l
 7 | p1.coef_plot(exponentiate: true)
   |                            ^^^^ the link is probit
   |
-  = help: odds ratios belong to `link: logit`; `margins` gives the effects of any binary fit as changes in the probability
+  = help: odds ratios belong to `link: logit`. `margins` gives the effects of any binary fit as changes in the probability
 
 > coef_plot([g1, g2, p1], exponentiate: true)
 error[Z0401]: g1 and p1 cannot share the axis of a coefficient plot: g1 is logistic, p1 is probit, so their coefficients are on different scales
@@ -126,4 +126,4 @@ error[Z0414]: `tenure` is not a term of any of these fits
 7 | coef_plot([m1, m2], labels: {tenure: "Tenure"})
   |                             ^^^^^^^^^^^^^^^^^^ unknown term
   |
-  = help: the terms are `(intercept)`, `educ`, `exper`, `female`, `union`; a part of an interaction, or the variable of a level, may be named too
+  = help: the terms are `(intercept)`, `educ`, `exper`, `female`, `union`. A part of an interaction, or the variable of a level, may be named too

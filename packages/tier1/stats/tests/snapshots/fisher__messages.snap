@@ -16,7 +16,7 @@ error[Z0401]: `fisher_test` would have to enumerate more than 1,000,000 tables w
 1 | dataset(wages).fisher_test(industry, female)
   |                ^^^^^^^^^^^ too large to enumerate
   |
-  = help: `chi2_test` approximates the test of a large table; merging sparse values makes a smaller one
+  = help: `chi2_test` approximates the test of a large table. Merging sparse values makes a smaller one
 
 error[Z0401]: `fisher_test` needs at least two values of `a`, but there is one
  --> scripts/main.zeff:1:49
@@ -24,7 +24,7 @@ error[Z0401]: `fisher_test` needs at least two values of `a`, but there is one
 1 | frame(a = [1, 1, 1], b = [1, 2, 1]).fisher_test(a, b)
   |                                                 ^ too few values
   |
-  = help: a cross-table needs at least two rows and two columns; check the rows kept and the `NA`s dropped
+  = help: a cross-table needs at least two rows and two columns. Check the rows kept and the `NA`s dropped
 
 error[Z0401]: `fisher_test` needs at least two values of `b`, but there is one
  --> scripts/main.zeff:1:52
@@ -32,7 +32,7 @@ error[Z0401]: `fisher_test` needs at least two values of `b`, but there is one
 1 | frame(a = [1, 2, 1], b = [1, 1, 1]).fisher_test(a, b)
   |                                                    ^ too few values
   |
-  = help: a cross-table needs at least two rows and two columns; check the rows kept and the `NA`s dropped
+  = help: a cross-table needs at least two rows and two columns. Check the rows kept and the `NA`s dropped
 
 note: 2 rows with zero weight left out (line 1)
 error[Z0401]: `fisher_test` needs at least two values of `a` with rows, but there is one
@@ -41,7 +41,7 @@ error[Z0401]: `fisher_test` needs at least two values of `a` with rows, but ther
 1 | frame(a = [1, 1, 2, 2], b = [1, 2, 1, 2], w = [1, 1, 0, 0]).fisher_test(a, b, weights: w, weight_type: frequency)
   |                                                                         ^ too few values
   |
-  = help: a cross-table needs at least two rows and two columns; check the rows kept, the `NA`s dropped and the weights
+  = help: a cross-table needs at least two rows and two columns. Check the rows kept, the `NA`s dropped and the weights
 
 error[Z0401]: frequency weights are whole numbers, but `w` has 1 fraction in row 1
  --> scripts/main.zeff:1:90
@@ -57,7 +57,7 @@ error[Z0411]: `weights:` of `fisher_test` are sampling weights, which a test can
 1 | frame(a = [1, 2, 1, 2], b = [1, 2, 2, 1], w = [1, 1, 1, 1]).fisher_test(a, b, weights: w)
   |                                                                                        ^ sampling weights
   |
-  = help: a regression with robust standard errors gives design-based inference, `reg(y ~ 1, weights: w, se: robust)`; frequency or analytic weights are taken with `weight_type: frequency` or `weight_type: analytic`
+  = help: a regression with robust standard errors gives design-based inference, `reg(y ~ 1, weights: w, se: robust)`. Frequency or analytic weights are taken with `weight_type: frequency` or `weight_type: analytic`
 
 error[Z0401]: `fisher_test` counts rows, so its weights are frequency weights, not analytic
  --> scripts/main.zeff:1:104

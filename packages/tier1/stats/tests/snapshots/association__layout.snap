@@ -61,4 +61,4 @@ N per pair
   y   8   7   8
 ---
 warning[W0205]: correlation of c, which does not vary, gave NA (line 3)
-  = help: a constant has no correlation with anything; `describe()` shows each variable's spread
+  = help: a constant has no correlation with anything. `describe()` shows each variable's spread

@@ -289,7 +289,7 @@ impl Model<'_> {
         Err(fail(
             Diagnostic::error(
                 "Z0401",
-                format!("`{variable}` is held at a value by `at:`, and its effect is the difference between its values"),
+                format!("`{variable}` is set to a value by `at:`, and its effect is the difference between its values"),
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(2), "held here")
@@ -652,7 +652,7 @@ impl Model<'_> {
                 String::new()
             } else {
                 format!(
-                    "; at {} {} {} and has no slope",
+                    ". At {} {} {} and has no slope",
                     count(rows as u64),
                     if rows == 1 { "row" } else { "rows" },
                     if jumping.len() == 1 {
@@ -689,7 +689,7 @@ impl Model<'_> {
                         ),
                     )
                     .help(format!(
-                        "at a jump a term has no slope, and the central difference divides the jump by a step of {}; the estimate and its interval are printed, but they average those rows in. Read such a term from its coefficient, or compare the predictions at two values of `{variable}`",
+                        "at a jump a term has no slope, and the central difference divides the jump by a step of {}. The estimate and its interval are printed, but they average those rows in. Read such a term from its coefficient, or compare the predictions at two values of `{variable}`",
                         significant(*step)
                     )),
                 );
@@ -1025,7 +1025,7 @@ pub fn margins(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             )
             .in_file(ctx.script)
             .primary(ctx.callee_span, "no variable named")
-            .help("a prediction needs the level of each fixed effect; name the variables whose effects are wanted, which do not depend on the effects, or use `fitted` for each row's prediction"),
+            .help("a prediction needs the level of each fixed effect. Name the variables whose effects are wanted, which do not depend on the effects, or use `fitted` for each row's prediction"),
         ));
     }
     let observed = source.frame.table.take_rows(&fit.rows);
@@ -1152,7 +1152,7 @@ pub fn margins(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                         )
                         .in_file(ctx.script)
                         .primary(ctx.callee_span, "a term with no value there")
-                        .help("a term such as `log(x)` has no value where `x` is held at nought or below; `type: ame` without `at:` takes the rows as they are"),
+                        .help("a term such as `log(x)` has no value where `x` is set to nought or below. `type: ame` without `at:` takes the rows as they are"),
                     )
                 })?;
                 if built.source_keys() != source_keys.as_slice() {

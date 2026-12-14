@@ -52,8 +52,8 @@ error[Z0401]: `ks_test` with `estimated: true` needs at least 5 values of `x`, b
   |
   = help: the values are the non-missing rows of the variable
 
-warning[W0212]: 5 of the 5 values of `x` tie with another; the Kolmogorov–Smirnov test assumes a continuous distribution, so its p-value is approximate (line 1)
-  = help: Lilliefors' approximation assumes distinct values, so read the p-value as a guide; for a discrete variable, `chi2_test` with `p:` compares the frequencies instead
+warning[W0212]: 5 of the 5 values of `x` tie with another. The Kolmogorov–Smirnov test assumes a continuous distribution, so its p-value is approximate (line 1)
+  = help: Lilliefors' approximation assumes distinct values, so read the p-value as a guide. For a discrete variable, `chi2_test` with `p:` compares the frequencies instead
 error[Z0401]: every value of `x` is the same, so no normal distribution can be fitted to it
  --> scripts/main.zeff:1:36
   |
@@ -68,7 +68,7 @@ error[Z0422]: `estimated: true` of `ks_test` is defined for the normal distribut
 1 | frame(x = [1, 2, 3, 4, 5]).ks_test(x, dist.exponential(), estimated: true)
   |                                                                      ^^^^ Lilliefors' correction is for the normal family
   |
-  = help: give the distribution with its parameters and drop `estimated:`; a test of normality with the parameters estimated is also `shapiro_test`
+  = help: give the distribution with its parameters and drop `estimated:`. A test of normality with the parameters estimated is also `shapiro_test`
 
 error[Z0422]: `estimated: true` of `ks_test` is defined for the normal distribution alone, but the distribution is the normal distribution: mean = 0, sd = 1, truncated to [0, 10]
  --> scripts/main.zeff:1:102
@@ -76,4 +76,4 @@ error[Z0422]: `estimated: true` of `ks_test` is defined for the normal distribut
 1 | frame(x = [1, 2, 3, 4, 5]).ks_test(x, dist.truncated(dist.normal(), lower: 0, upper: 10), estimated: true)
   |                                                                                                      ^^^^ Lilliefors' correction is for the normal family
   |
-  = help: give the distribution with its parameters and drop `estimated:`; a test of normality with the parameters estimated is also `shapiro_test`
+  = help: give the distribution with its parameters and drop `estimated:`. A test of normality with the parameters estimated is also `shapiro_test`

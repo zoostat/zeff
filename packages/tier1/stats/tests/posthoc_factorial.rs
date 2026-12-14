@@ -1013,7 +1013,7 @@ fn an_empty_cell_leaves_its_means_out_and_says_so() {
     assert_eq!(notes.len(), 1);
     assert_eq!(
         notes[0].message,
-        "the marginal mean of `q:w` cannot be estimated (no row holds the combination) and is left out; the comparisons are among the other 5"
+        "the marginal mean of `q:w` cannot be estimated (no row holds the combination) and is left out. The comparisons are among the other 5"
     );
     edge(
         "an empty cell, the cells compared",
@@ -1029,7 +1029,7 @@ fn an_empty_cell_leaves_its_means_out_and_says_so() {
     assert_eq!(rows[0].term, "u − v");
     assert!(
         notes[0].message.starts_with(
-            "the marginal mean of `w` cannot be estimated (a combination with `a` holds no row, and the model has their interaction) and is left out; the comparisons are among the other 2"
+            "the marginal mean of `w` cannot be estimated (a combination with `a` holds no row, and the model has their interaction) and is left out. The comparisons are among the other 2"
         ),
         "{}",
         notes[0].message

@@ -11,7 +11,7 @@ each row tests H0: the two population means are equal, against H1: they differ
   site=2 − site=3        0.405       0.515      0.79   6.3     0.724   [-1.154, 1.964]
 
 Games–Howell over 3 comparisons of 3 groups: p-values and intervals from the studentized range on each pair's own degrees of freedom, family-wise
-each pair on its two groups' own variances and Welch's degrees of freedom; N = 14
+each pair on its two groups' own variances and Welch's degrees of freedom, N = 14
 posthoc: Tukey HSD, s by site
 each row tests H0: the two population means are equal, against H1: they differ
 
@@ -21,7 +21,7 @@ each row tests H0: the two population means are equal, against H1: they differ
   site=2 − site=3        0.405       0.424      0.96     0.618   [-0.739, 1.549]
 
 Tukey's HSD over 3 comparisons of 3 groups: p-values and intervals from the studentized range, family-wise
-pooled within-group variance on 11 degrees of freedom; N = 14
+pooled within-group variance on 11 degrees of freedom, N = 14
 posthoc: Games–Howell, s by site
 each row tests H0: the two population means are equal, against H1: they differ
 
@@ -31,7 +31,7 @@ each row tests H0: the two population means are equal, against H1: they differ
   site=2 − site=3        0.405       0.515      0.79   6.3     0.724   [-1.849, 2.659]
 
 Games–Howell over 3 comparisons of 3 groups: p-values and intervals from the studentized range on each pair's own degrees of freedom, family-wise
-each pair on its two groups' own variances and Welch's degrees of freedom; N = 14
+each pair on its two groups' own variances and Welch's degrees of freedom, N = 14
 posthoc: Games–Howell, s by site
 each row tests H0: the two population means are equal, against H1: they differ
 
@@ -41,7 +41,7 @@ each row tests H0: the two population means are equal, against H1: they differ
   site=2 − site=3        0.405       0.515      0.79   6.3     0.724   [-1.154, 1.964]
 
 Games–Howell over 3 comparisons of 3 groups: p-values and intervals from the studentized range on each pair's own degrees of freedom, family-wise
-each pair on its two groups' own variances and Welch's degrees of freedom; N = 14
+each pair on its two groups' own variances and Welch's degrees of freedom, N = 14
 posthoc: Games–Howell, s by site
 each row tests H0: the two population means are equal, against H1: they differ
 
@@ -49,7 +49,7 @@ each row tests H0: the two population means are equal, against H1: they differ
   site=1 − site=2       -0.385       0.417     -0.92   3.6     0.413   [-1.590, 0.820]
 
 Games–Howell over 1 comparison of 2 groups: p-values and intervals from the studentized range on each pair's own degrees of freedom, family-wise
-each pair on its two groups' own variances and Welch's degrees of freedom; N = 9
+each pair on its two groups' own variances and Welch's degrees of freedom, N = 9
 t_test: Welch two-sample, s by site
   H0: the population means of s are equal in site=1 and site=2        μ(site=1) − μ(site=2) = 0
   H1: the population means of s differ between site=1 and site=2      μ(site=1) − μ(site=2) ≠ 0
@@ -71,7 +71,7 @@ each row tests H0: the two population means are equal, against H1: they differ
   b − c            -3.405       1.325     -2.57   9.9     0.067   [-7.044, 0.235]
 
 Games–Howell over 3 comparisons of 3 groups: p-values and intervals from the studentized range on each pair's own degrees of freedom, family-wise
-each pair on its two groups' own variances and Welch's degrees of freedom; N = 19
+each pair on its two groups' own variances and Welch's degrees of freedom, N = 19
 posthoc: Games–Howell, x by g
 each row tests H0: the two population means are equal, against H1: they differ
 
@@ -81,7 +81,7 @@ each row tests H0: the two population means are equal, against H1: they differ
   g=2 − g=3        -1.000       2.082     -0.48   2.2     0.887   [-11.964, 9.964]
 
 Games–Howell over 3 comparisons of 3 groups: p-values and intervals from the studentized range on each pair's own degrees of freedom, family-wise
-each pair on its two groups' own variances and Welch's degrees of freedom; N = 7
+each pair on its two groups' own variances and Welch's degrees of freedom, N = 7
 posthoc: Games–Howell, hours by industry
 each row tests H0: the two population means are equal, against H1: they differ
 
@@ -154,7 +154,7 @@ each row tests H0: the two population means are equal, against H1: they differ
   Health − Public administration               0.213       0.284      0.75   3,086.8     1.000   [-0.716, 1.142]
 
 Games–Howell over 66 comparisons of 12 groups: p-values and intervals from the studentized range on each pair's own degrees of freedom, family-wise
-each pair on its two groups' own variances and Welch's degrees of freedom; N = 18,377
+each pair on its two groups' own variances and Welch's degrees of freedom, N = 18,377
 frame: 3 rows × 9 variables
 
       term              estimate   std_error   statistic        df   df2    p_value   ci_lower   ci_upper
@@ -182,9 +182,9 @@ each row tests H0: the two population means are equal, against H1: they differ
   site=2 − site=3        0.405       0.515      0.79   6.3     0.724   [-1.154, 1.964]
 
 Games–Howell over 3 comparisons of 3 groups: p-values and intervals from the studentized range on each pair's own degrees of freedom, family-wise
-each pair on its two groups' own variances and Welch's degrees of freedom; N = 14
+each pair on its two groups' own variances and Welch's degrees of freedom, N = 14
 ---
-note: `tukey` pools the variances of the groups, which the `anova` did not assume equal; `method: games_howell` compares the pairs without that assumption (line 4)
-note: `games_howell` takes each group's own variance, where the `anova` assumed them equal; `method: tukey` compares the pairs on the pooled variance (line 7)
+note: `tukey` pools the variances of the groups, which the `anova` did not assume equal. `method: games_howell` compares the pairs without that assumption (line 4)
+note: `games_howell` takes each group's own variance, where the `anova` assumed them equal. `method: tukey` compares the pairs on the pooled variance (line 7)
 note: 2 rows with NA in x or g dropped (line 13)
 note: 35 rows with NA in hours dropped (line 15)

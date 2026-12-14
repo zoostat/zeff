@@ -1,6 +1,5 @@
 ---
 source: packages/tier2/regress/tests/event.rs
-assertion_line: 187
 expression: all
 ---
 reg: y ~ event(year, treat), fe: unit + year
@@ -80,7 +79,7 @@ error[Z0507]: `ref: 5` of `event(year, treat, ref: 5)` is not a relative period 
 2 | d.reg(y ~ event(year, treat, ref: 5), fe: unit + year)
   |   ^^^ no row at this period
   |
-  = help: the relative periods present are -3, -2, -1, 0, 1, 2; `ref:` names the one left out as the base, −1 unless given
+  = help: the relative periods present are -3, -2, -1, 0, 1, 2. `ref:` names the one left out as the base, −1 unless given
 ----
 reg: y ~ event(year, treat, ref: 0), fe: unit + year
 N = 16 (no singletons)
@@ -116,7 +115,7 @@ error[Z0401]: `event(year, never)` finds no treated row: `never` is NA wherever 
 3 | e.reg(y ~ event(year, never))
   |   ^^^ no unit is ever treated
   |
-  = help: `treat` holds the period a unit was first treated in and `NA` for a unit never treated; an event study needs some of each
+  = help: `treat` holds the period a unit was first treated in and `NA` for a unit never treated. An event study needs some of each
 ----
 error[Z0401]: `event` needs `time` and `treat` of one type, both Int or both Date, but `year` is an Int and `t` is a Str
  --> scripts/main.zeff:3:3
@@ -124,7 +123,7 @@ error[Z0401]: `event` needs `time` and `treat` of one type, both Int or both Dat
 3 | e.reg(y ~ event(year, t))
   |   ^^^ two kinds of time
   |
-  = help: `treat` is the period a unit was first treated in, in the time variable's own type; `NA` marks a unit never treated
+  = help: `treat` is the period a unit was first treated in, in the time variable's own type. `NA` marks a unit never treated
 ----
 error[Z0401]: `event` is a term of a formula and has no value outside one
  --> scripts/main.zeff:2:1

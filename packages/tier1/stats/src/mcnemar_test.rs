@@ -267,7 +267,7 @@ pub fn mcnemar_test(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail
                 )
                 .in_file(ctx.script)
                 .primary(ctx.callee_span, "no pairs that differ")
-                .help("the two proportions are equal in these rows; `method: exact` gives the p-value of that, 1"),
+                .help("the two proportions are equal in these rows. `method: exact` gives the p-value of that, 1"),
             ));
         };
         (

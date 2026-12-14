@@ -298,7 +298,7 @@ each row tests H0: the two population means are equal, against H1: they differ
   b − c             0.960       0.218      4.40     0.003   [0.371, 1.549]
 
 Tukey's HSD over 3 comparisons of 3 groups: p-values and intervals from the studentized range, family-wise
-pooled within-group variance on 11 degrees of freedom; N = 14
+pooled within-group variance on 11 degrees of freedom, N = 14
 
 // After Welch's F, each pair by Welch's t-test with Holm's adjustment; a step-wise method has no intervals.
 > d.anova(gain, group: diet).posthoc(method: holm)
@@ -310,8 +310,8 @@ each row tests H0: the two population means are equal, against H1: they differ
   a − c            -0.160       0.207     -0.77   5.7     0.471
   b − c             0.960       0.234      4.10   6.8     0.010
 
-Holm over 3 comparisons of 3 groups: p-values adjusted family-wise; step-wise, so no intervals
-Welch's t-test of each pair, the variances not assumed equal; N = 14
+Holm over 3 comparisons of 3 groups: p-values adjusted family-wise, step-wise and so with no intervals
+Welch's t-test of each pair, the variances not assumed equal, N = 14
 
 // Tukey's method after Welch's F: a note says that it pools the variance all the same.
 > d.anova(gain, group: diet).posthoc()
@@ -324,8 +324,8 @@ each row tests H0: the two population means are equal, against H1: they differ
   b − c             0.960       0.218      4.40     0.003   [0.371, 1.549]
 
 Tukey's HSD over 3 comparisons of 3 groups: p-values and intervals from the studentized range, family-wise
-pooled within-group variance on 11 degrees of freedom; N = 14
-note: `tukey` pools the variances of the groups, which the `anova` did not assume equal; `method: games_howell` compares the pairs without that assumption (line 7)
+pooled within-group variance on 11 degrees of freedom, N = 14
+note: `tukey` pools the variances of the groups, which the `anova` did not assume equal. `method: games_howell` compares the pairs without that assumption (line 7)
 
 // Games and Howell's method, on each pair's own variances.
 > d.anova(gain, group: diet).posthoc(method: games_howell)
@@ -338,7 +338,7 @@ each row tests H0: the two population means are equal, against H1: they differ
   b − c             0.960       0.234      4.10   6.8     0.012   [0.264, 1.656]
 
 Games–Howell over 3 comparisons of 3 groups: p-values and intervals from the studentized range on each pair's own degrees of freedom, family-wise
-each pair on its two groups' own variances and Welch's degrees of freedom; N = 14
+each pair on its two groups' own variances and Welch's degrees of freedom, N = 14
 
 // Bonferroni's method kept under a name; its rows as a frame, and its intervals.
 > let b = d.anova(gain, group: diet, equal_var: true).posthoc(method: bonferroni)
@@ -383,7 +383,7 @@ each row tests H0: the two marginal means of the population are equal, against H
 
 Tukey's HSD over 3 comparisons of 3 marginal means: p-values and intervals from the studentized range, family-wise
 each mean is the model's prediction for a level of dose, averaged with equal weight over the levels of diet, with the numeric variables at their means (age = 5)
-residual variance of the model on 11 degrees of freedom; N = 18
+residual variance of the model on 11 degrees of freedom, N = 18
 note: `dose` is also part of `dose:diet`: its differences are averages over the levels of `diet` and may not be the same at each level (line 26)
 
 // Every pair of cells of the interaction, by Holm's method.
@@ -408,9 +408,9 @@ each row tests H0: the two marginal means of the population are equal, against H
   mid:b − top:b       -0.763       0.290     -2.63     0.165
   top:a − top:b       -1.398       0.279     -5.01     0.005
 
-Holm over 15 comparisons of 6 marginal means: p-values adjusted family-wise; step-wise, so no intervals
+Holm over 15 comparisons of 6 marginal means: p-values adjusted family-wise, step-wise and so with no intervals
 each mean is the model's prediction for a cell of dose:diet, with the numeric variables at their means (age = 5)
-residual variance of the model on 11 degrees of freedom; N = 18
+residual variance of the model on 11 degrees of freedom, N = 18
 
 // A formula with one term of categories needs no `term:`.
 > f.anova(gain ~ category(dose) + age).posthoc(method: bonferroni)
@@ -424,7 +424,7 @@ each row tests H0: the two marginal means of the population are equal, against H
 
 Bonferroni over 3 comparisons of 3 marginal means: each p-value multiplied by 3, each interval at the level 1 − 0.05/3
 each mean is the model's prediction for a level of dose, with the numeric variables at their means (age = 5)
-residual variance of the model on 14 degrees of freedom; N = 18
+residual variance of the model on 14 degrees of freedom, N = 18
 
 // One comparison read by its name; the minus sign may be typed as a hyphen.
 > b.p_values("a − b")
@@ -449,7 +449,7 @@ each row tests H0: the two population means are equal, against H1: they differ
   b − c             0.960       0.218      4.40     0.003   [0.166, 1.754]
 
 Tukey's HSD over 3 comparisons of 3 groups: p-values and intervals from the studentized range, family-wise
-pooled within-group variance on 11 degrees of freedom; N = 14
+pooled within-group variance on 11 degrees of freedom, N = 14
 
 // Šidák's intervals at 90%, as a table.
 > d
@@ -474,4 +474,4 @@ each row tests H0: the two population means are equal, against H1: they differ
   b − c             0.960       0.218      4.40     0.004   [0.344, 1.576]
 
 Scheffé over 3 comparisons of 3 groups: p-values and intervals from F(2, 11), family-wise over every contrast
-pooled within-group variance on 11 degrees of freedom; N = 14
+pooled within-group variance on 11 degrees of freedom, N = 14

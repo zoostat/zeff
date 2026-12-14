@@ -142,7 +142,7 @@ chi2_test: goodness of fit, party
 chi2(2) = 2.80   p = 0.247
 decision at α = 0.05: fail to reject H0 (p = 0.247)
 warning[W0211]: 2 of 3 expected counts are below 5, so the chi-squared approximation may be poor (line 5)
-  = help: `fisher_test` is exact for a small table; merging sparse values raises the expected counts
+  = help: `fisher_test` is exact for a small table. Merging sparse values raises the expected counts
 
 // A table given as counts, one row for each cell, with frequency weights.
 > let tab = frame(

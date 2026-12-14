@@ -49,7 +49,7 @@ variance_test: s by site
 
 K2(2) = 3.28   p = 0.194
 decision at α = 0.05: fail to reject H0 (p = 0.194)
-Bartlett's test over 3 groups, chi-squared approximation; it assumes normal data and is sensitive to departures from it
+Bartlett's test over 3 groups, chi-squared approximation. It assumes normal data and is sensitive to departures from it
 variance_test: s by site
   H0: the variance of s is the same in both groups of site
   H1: the variance of s differs between the two groups of site
@@ -72,7 +72,7 @@ variance_test: s by site
 ratio of variances (site=1 / site=2) = 0.132   95% CI [0.009, 1.316]
 F(4, 3) = 0.13   p = 0.080
 decision at α = 0.05: fail to reject H0 (p = 0.080)
-F test of the ratio of two variances, two-sided; it assumes normal data and is sensitive to departures from it
+F test of the ratio of two variances, two-sided. It assumes normal data and is sensitive to departures from it
 0.131921
 4
 3
@@ -108,7 +108,7 @@ variance_test: v by k
 
 K2(2) = 0.47   p = 0.792
 decision at α = 0.05: fail to reject H0 (p = 0.792)
-Bartlett's test over 3 groups, chi-squared approximation; it assumes normal data and is sensitive to departures from it
+Bartlett's test over 3 groups, chi-squared approximation. It assumes normal data and is sensitive to departures from it
 variance_test: x by g
   H0: the variance of x is the same in every group of g
   H1: the variance of x in at least one group of g differs from that in another
@@ -176,7 +176,7 @@ variance_test: wage by female
 ratio of variances (male / female) = 1.256   95% CI [1.087, 1.450]
 F(776, 714) = 1.26   p = 0.002
 decision at α = 0.05: reject H0 (p = 0.002)
-F test of the ratio of two variances, two-sided; it assumes normal data and is sensitive to departures from it
+F test of the ratio of two variances, two-sided. It assumes normal data and is sensitive to departures from it
 report
 
                      (1)         (2)          (3)
@@ -188,7 +188,7 @@ report
   ───────────────────────────────────────────────
   N                1,492       1,492        1,492
 
-(1) to (3) H0: the variance of wage is the same in both groups of union; H1: the variance of wage differs between the two groups of union
+(1) to (3) H0: the variance of wage is the same in both groups of union. H1: the variance of wage differs between the two groups of union
 ---
 note: 2 rows with NA in x or g dropped (line 22)
 note: 26 rows with NA in wage dropped (line 26)

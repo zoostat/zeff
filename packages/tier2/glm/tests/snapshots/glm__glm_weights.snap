@@ -42,7 +42,7 @@ note: 8 of the 3,911 clusters hold one observation (line 1)
 dataset(wages).add(copies = 1 + female).glm(union ~ educ + exper, family: binomial, weights: copies, weight_type: frequency)
 ---
 glm: union ~ educ + exper, binomial, logit
-N = 27,303 (the sum of the frequency weights over 18,390 rows; 22 rows dropped for NA in model variables)
+N = 27,303 (the sum of the frequency weights over 18,390 rows, 22 rows dropped for NA in model variables)
 weights: copies (frequency)
 standard errors: classical
 
@@ -86,7 +86,7 @@ error[Z0401]: frequency weights are whole numbers, but `part` holds a fraction i
 1 | dataset(wages).add(part = hours / 7).glm(union ~ educ + exper, family: binomial, weights: part, weight_type: frequency)
   |                                      ^^^ a frequency weight with a fraction
   |
-  = help: a frequency weight counts how many times a row stands; `weight_type: analytic` or `sampling` takes any positive weight
+  = help: a frequency weight counts how many times a row stands. `weight_type: analytic` or `sampling` takes any positive weight
 
 ====
 dataset(wages).add(below = educ - 12).glm(union ~ exper, family: binomial, weights: below)
@@ -97,7 +97,7 @@ error[Z0224]: `below` holds a negative weight in rows 37, 38, 45, 46, 49, 50, 51
 1 | dataset(wages).add(below = educ - 12).glm(union ~ exper, family: binomial, weights: below)
   |                                       ^^^ a weight below zero
   |
-  = help: weights are zero or positive; `where(w >= 0)` drops the rows, or recode them
+  = help: weights are zero or positive. `where(w >= 0)` drops the rows, or recode them
 
 ====
 dataset(wages).glm(union ~ educ + exper, family: binomial, weights: nobody)
@@ -125,7 +125,7 @@ error[Z0304]: `fe:` on `glm` is not available in this release
 dataset(wages).add(some = female).glm(union ~ educ + exper, family: binomial, weights: some, weight_type: frequency)
 ---
 glm: union ~ educ + exper, binomial, logit
-N = 8,913 (the sum of the frequency weights over 8,913 rows; 22 rows dropped for NA in model variables; 9,477 rows with zero weight left out)
+N = 8,913 (the sum of the frequency weights over 8,913 rows, 22 rows dropped for NA in model variables, 9,477 rows with zero weight left out)
 weights: some (frequency)
 standard errors: classical
 
@@ -156,4 +156,4 @@ log pseudo-likelihood -561.45, AIC 1,128.89, McFadden R² 0.354
 deviance 1,122.89 on 18,387 df, null deviance 1,738.84 on 18,389 df
 converged in 10 iterations of Fisher scoring
 warning[W1003]: extreme weights: the effective sample size is 7 of 18,390 rows (line 1)
-  = help: a few rows carry most of the weight; check them, or trim the weights
+  = help: a few rows carry most of the weight. Check them, or trim the weights

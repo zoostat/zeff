@@ -41,7 +41,7 @@ Testing more than 5,000 values. The approximation behind the p-value stops there
 
 > dataset(wages).shapiro_test(educ)
 error[Z0421]: `shapiro_test` takes 3 to 5,000 values, but `educ` has 18,412
-  = help: Royston's approximation stops at 5,000, as R's `shapiro.test` does; with this many rows, judge normality from `qq_plot`, or test the distribution with `ks_test`
+  = help: Royston's approximation stops at 5,000, as R's `shapiro.test` does. With this many rows, judge normality from `qq_plot`, or test the distribution with `ks_test`
 
 Look at the shape with `qq_plot`, or test against a distribution with `ks_test`. In a sample this large the test would reject normality for departures too small to matter.
 

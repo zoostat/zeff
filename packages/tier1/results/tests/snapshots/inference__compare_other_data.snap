@@ -10,7 +10,7 @@ error[Z0416]: `compare` needs two regressions on the same rows, but these were f
 5 | small.compare(late.reg(log(wage) ~ educ + exper))
   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ fitted to other data
   |
-  = help: fit both models on one frame; a frame cut with `head`, `tail`, `where` or `sample` holds other rows, though it may hold as many
+  = help: fit both models on one frame. A frame cut with `head`, `tail`, `where` or `sample` holds other rows, though it may hold as many
 [exit 1]
 
 > small.compare(early.reg(wage ~ educ + exper))
@@ -21,7 +21,7 @@ error[Z0416]: `compare` needs two regressions of one outcome, but these are of `
 5 | small.compare(early.reg(wage ~ educ + exper))
   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ another outcome
   |
-  = help: a test of nested models asks whether more terms explain the same outcome better; fit both models to one outcome
+  = help: a test of nested models asks whether more terms explain the same outcome better. Fit both models to one outcome
 [exit 1]
 
 > early.reg(log(wage) ~ educ, weights: age).compare(early.reg(log(wage) ~ educ + exper))

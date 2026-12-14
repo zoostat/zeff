@@ -56,7 +56,7 @@ summary: by industry
   Health                  firm_age   45         0   51.000   17.289   18.000   76.000
   Public administration   firm_age   34         0   46.735   15.938   20.000   72.000
 reg: lwage ~ educ + exper + exper2 + female, fe: industry + year
-N = 18,179 (233 rows dropped for NA in model variables; no singletons)
+N = 18,179 (233 rows dropped for NA in model variables, no singletons)
 fixed effects: industry (12), year (12)
 standard errors: clustered by worker (3,911 clusters, CR1)
 

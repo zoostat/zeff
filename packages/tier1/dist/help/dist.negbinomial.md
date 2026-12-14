@@ -39,7 +39,7 @@ Giving both forms at once, the success probability and the mean. The two say the
 
 > dist.negbinomial(size: 3, p: 0.4, mu: 4.5)
 error[Z0410]: `dist.negbinomial` takes `p:` or `mu:`, not both
-  = help: `size:` with `p:` counts failures before the size-th success; `mu:` with `size:` is the mean parameterisation (NB2)
+  = help: `size:` with `p:` counts failures before the size-th success. `mu:` with `size:` is the mean parameterisation (NB2)
 
 Give `size:` with `p:`, or `mu:` with `size:`: `dist.negbinomial(mu: 4.5, size: 3)`.
 

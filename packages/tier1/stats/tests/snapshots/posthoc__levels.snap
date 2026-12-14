@@ -11,7 +11,7 @@ each row tests H0: the two population means are equal, against H1: they differ
   site=2 − site=3        0.405       0.424      0.96     0.618   [-1.137, 1.947]
 
 Tukey's HSD over 3 comparisons of 3 groups: p-values and intervals from the studentized range, family-wise
-pooled within-group variance on 11 degrees of freedom; N = 14
+pooled within-group variance on 11 degrees of freedom, N = 14
 posthoc: Scheffé, s by site
 each row tests H0: the two population means are equal, against H1: they differ
 
@@ -21,7 +21,7 @@ each row tests H0: the two population means are equal, against H1: they differ
   site=2 − site=3        0.405       0.424      0.96     0.645   [-0.608, 1.418]
 
 Scheffé over 3 comparisons of 3 groups: p-values and intervals from F(2, 11), family-wise over every contrast
-pooled within-group variance on 11 degrees of freedom; N = 14
+pooled within-group variance on 11 degrees of freedom, N = 14
 posthoc: Bonferroni, s by site
 each row tests H0: the two population means are equal, against H1: they differ
 
@@ -31,7 +31,7 @@ each row tests H0: the two population means are equal, against H1: they differ
   site=2 − site=3        0.405       0.424      0.96     1.000   [-0.625, 1.435]
 
 Bonferroni over 3 comparisons of 3 groups: each p-value multiplied by 3, each interval at the level 1 − 0.1/3
-pooled within-group variance on 11 degrees of freedom; N = 14
+pooled within-group variance on 11 degrees of freedom, N = 14
 posthoc: Šidák, s by site
 each row tests H0: the two population means are equal, against H1: they differ
 
@@ -41,7 +41,7 @@ each row tests H0: the two population means are equal, against H1: they differ
   site=2 − site=3        0.405       0.424      0.96     0.737   [-1.174, 1.984]
 
 Šidák over 3 comparisons of 3 groups: each p-value 1 − (1 − p)^3, each interval at the level 0.99^(1/3)
-pooled within-group variance on 11 degrees of freedom; N = 14
+pooled within-group variance on 11 degrees of freedom, N = 14
 posthoc: unadjusted, s by site
 each row tests H0: the two population means are equal, against H1: they differ
 
@@ -51,7 +51,7 @@ each row tests H0: the two population means are equal, against H1: they differ
   site=2 − site=3        0.405       0.424      0.96     0.360   [-0.356, 1.166]
 
 3 comparisons of 3 groups, each on its own: p-values and intervals not adjusted for the number of comparisons
-pooled within-group variance on 11 degrees of freedom; N = 14
+pooled within-group variance on 11 degrees of freedom, N = 14
 ci: 90%
 
   term               lower   upper
@@ -67,7 +67,7 @@ each row tests H0: the two population means are equal, against H1: they differ
   site=2 − site=3        0.405       0.515      0.79   6.3     1.000   [-1.953, 2.763]
 
 Bonferroni over 3 comparisons of 3 groups: each p-value multiplied by 3, each interval at the level 1 − 0.01/3
-Welch's t-test of each pair, the variances not assumed equal; N = 14
+Welch's t-test of each pair, the variances not assumed equal, N = 14
 posthoc: Holm, s by site
 each row tests H0: the two population means are equal, against H1: they differ
 
@@ -76,8 +76,8 @@ each row tests H0: the two population means are equal, against H1: they differ
   site=1 − site=3        0.020       0.399      0.05     1.000
   site=2 − site=3        0.405       0.424      0.96     1.000
 
-Holm over 3 comparisons of 3 groups: p-values adjusted family-wise; step-wise, so no intervals
-pooled within-group variance on 11 degrees of freedom; N = 14
+Holm over 3 comparisons of 3 groups: p-values adjusted family-wise, step-wise and so with no intervals
+pooled within-group variance on 11 degrees of freedom, N = 14
 posthoc: Benjamini–Hochberg, s by site
 each row tests H0: the two population means are equal, against H1: they differ
 
@@ -86,8 +86,8 @@ each row tests H0: the two population means are equal, against H1: they differ
   site=1 − site=3        0.020       0.399      0.05     0.961
   site=2 − site=3        0.405       0.424      0.96     0.574
 
-Benjamini–Hochberg over 3 comparisons of 3 groups: p-values adjusted for the false discovery rate; step-wise, so no intervals
-pooled within-group variance on 11 degrees of freedom; N = 14
+Benjamini–Hochberg over 3 comparisons of 3 groups: p-values adjusted for the false discovery rate, step-wise and so with no intervals
+pooled within-group variance on 11 degrees of freedom, N = 14
 ---
 note[W0401]: `level:` changes nothing here: Holm adjusts the p-values step by step and has no intervals (line 10)
   = help: the methods with intervals at the level asked are tukey, games_howell, scheffe, bonferroni, sidak and none

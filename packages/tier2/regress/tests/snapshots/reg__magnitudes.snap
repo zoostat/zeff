@@ -55,5 +55,5 @@ error[Z0223]: `a:b` holds an infinite value in row 3: the product of its factors
 2 | d.reg(y ~ a * b, se: robust)
   |   ^^^ a model column with Inf
   |
-  = help: a model cannot use an infinite value; rescale a factor first, `add(a_m = a / 1e6)`, or drop the rows with `where`
+  = help: a model cannot use an infinite value. Rescale a factor first, `add(a_m = a / 1e6)`, or drop the rows with `where`
 [exit 1]

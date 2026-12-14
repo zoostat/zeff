@@ -229,7 +229,7 @@ anova: Welch one-way, s by site
 F(2, 5.5) = 0.39   p = 0.693
 eta squared = 0.092
 decision at α = 0.05: fail to reject H0 (p = 0.693)
-Welch's F over 3 groups, the variances not assumed equal; eta squared = SS between / SS total
+Welch's F over 3 groups, the variances not assumed equal. Eta squared = SS between / SS total
 
 // The classical F on the pooled variance, with its table of sums of squares.
 > g.anova(s, group: site, equal_var: true)
@@ -251,7 +251,7 @@ anova: classical one-way, s by site
 F(2, 11) = 0.56   p = 0.587
 eta squared = 0.092
 decision at α = 0.05: fail to reject H0 (p = 0.587)
-classical F over 3 groups on the pooled within-group variance; eta squared = SS between / SS total
+classical F over 3 groups on the pooled within-group variance. Eta squared = SS between / SS total
 
 // On the shipped wages: the log wage across the twelve industries.
 > let wages = dataset(wages).add(lwage = log(wage))
@@ -277,7 +277,7 @@ anova: Welch one-way, lwage by industry
 F(11, 3,489.4) = 31.60   p < 0.001
 eta squared = 0.019
 decision at α = 0.05: reject H0 (p < 0.001)
-Welch's F over 12 groups, the variances not assumed equal; eta squared = SS between / SS total
+Welch's F over 12 groups, the variances not assumed equal. Eta squared = SS between / SS total
 note: 211 rows with NA in lwage dropped (line 8)
 
 // The effect size of that test as a number.
@@ -312,7 +312,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
   total       15   54.040
 
 type 2 sums of squares: each term adjusted for every other term that does not contain it
-partial eta squared = SS / (SS + SS residual); N = 16
+partial eta squared = SS / (SS + SS residual), N = 16
 
 // Type 3: each term adjusted for every other, the interaction included.
 > trial.anova(gain ~ dose * diet, type: 3)
@@ -329,7 +329,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
   total       15   54.040
 
 type 3 sums of squares: each term adjusted for every other term, the categories coded by deviations from the mean
-partial eta squared = SS / (SS + SS residual); N = 16
+partial eta squared = SS / (SS + SS residual), N = 16
 
 // Type 1: each term adjusted for those written before it, here with a covariate last.
 > trial.anova(gain ~ dose + diet + age, type: 1)
@@ -346,7 +346,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
   total      15   54.040
 
 type 1 sums of squares: each term adjusted for the terms above it, so the order of the terms matters
-partial eta squared = SS / (SS + SS residual); N = 16
+partial eta squared = SS / (SS + SS residual), N = 16
 
 // The rows of the table as a frame.
 > trial
@@ -379,7 +379,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
   total             18,200   4277.906
 
 type 2 sums of squares: each term adjusted for every other term that does not contain it
-partial eta squared = SS / (SS + SS residual); N = 18,201
+partial eta squared = SS / (SS + SS residual), N = 18,201
 note: 211 rows with NA in a model variable dropped (line 27)
 
 // Omega squared in place of eta squared, in the one-way form.
@@ -396,8 +396,8 @@ anova: Welch one-way, s by site
 F(2, 5.5) = 0.39   p = 0.693
 omega squared = -0.067
 decision at α = 0.05: fail to reject H0 (p = 0.693)
-Welch's F over 3 groups, the variances not assumed equal; omega squared = (SS between − (k − 1) MS within) / (SS total + MS within)
-note: the classical F of the same sums of squares is 0.560, below 1, so omega squared is negative; read it as no evidence of an effect (line 28)
+Welch's F over 3 groups, the variances not assumed equal. Omega squared = (SS between − (k − 1) MS within) / (SS total + MS within)
+note: the classical F of the same sums of squares is 0.560, below 1, so omega squared is negative. Read it as no evidence of an effect (line 28)
 
 // Epsilon squared, as a number.
 > wages.anova(lwage, group: industry, effect: epsilon).effect_size()
@@ -419,8 +419,8 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
   total       15   54.040
 
 type 2 sums of squares: each term adjusted for every other term that does not contain it
-partial omega squared = (SS − df × MS residual) / (SS + (N − df) × MS residual); N = 16
-note: F is below 1 for `dose:diet`, so its partial omega squared is negative; read it as no evidence of an effect (line 30)
+partial omega squared = (SS − df × MS residual) / (SS + (N − df) × MS residual), N = 16
+note: F is below 1 for `dose:diet`, so its partial omega squared is negative. Read it as no evidence of an effect (line 30)
 
 // The omega squared that Stata computes, from the F of each term.
 > trial.anova(gain ~ dose * diet, effect: omega_f)
@@ -437,8 +437,8 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
   total       15   54.040
 
 type 2 sums of squares: each term adjusted for every other term that does not contain it
-partial omega squared from F = (F − 1) / (F + (df residual + 1) / df); N = 16
-note: F is below 1 for `dose:diet`, so its partial omega squared from F is negative; read it as no evidence of an effect (line 31)
+partial omega squared from F = (F − 1) / (F + (df residual + 1) / df), N = 16
+note: F is below 1 for `dose:diet`, so its partial omega squared from F is negative. Read it as no evidence of an effect (line 31)
 
 // A term read by its name: the p-value of diet, the F of dose, the degrees of freedom of the interaction and the effect size of diet.
 > let a = trial.anova(gain ~ dose * diet)
@@ -477,4 +477,4 @@ anova: Welch one-way, score by arm
 F(1, 71.8) = 3.34   p = 0.072
 eta squared = 0.044
 decision at α = 0.05: fail to reject H0 (p = 0.072)
-Welch's F over 2 groups, the variances not assumed equal; eta squared = SS between / SS total
+Welch's F over 2 groups, the variances not assumed equal. Eta squared = SS between / SS total

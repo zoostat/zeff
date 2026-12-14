@@ -295,7 +295,7 @@ fn export_values(
             )
             .in_file(ctx.script)
             .primary(span, "not a `.typ` file")
-            .help("write `export({mean_wage: m}, \"output/numbers.typ\")`; a paper imports the file and writes `#mean_wage`"),
+            .help("write `export({mean_wage: m}, \"output/numbers.typ\")`. A paper imports the file and writes `#mean_wage`"),
         ));
     }
     if fields.is_empty() {
@@ -316,7 +316,7 @@ fn export_values(
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(0), format!("`{field}` cannot be written as one value"))
-            .help("take the one number wanted from it first, as `d.mean(wage)` or `fit.coef(educ)`; a table or a figure is exported by itself"),
+            .help("take the one number wanted from it first, as `d.mean(wage)` or `fit.coef(educ)`. A table or a figure is exported by itself"),
         )
     })?;
     ctx.files
@@ -353,9 +353,9 @@ pub fn export(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
                 .in_file(ctx.script)
                 .primary(ctx.span_of(slot), "not used for a table or a result")
                 .help(if option == "size" {
-                    "leave `size:` out; a table takes the width of the page of the document it is put in"
+                    "leave `size:` out. A table takes the width of the page of the document it is put in"
                 } else {
-                    "leave `notes:` out; the notes of a table are the lines under it, and they are always written"
+                    "leave `notes:` out. The notes of a table are the lines under it, and they are always written"
                 }),
             ));
         }
@@ -407,7 +407,7 @@ pub fn export(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
                 )
                 .in_file(ctx.script)
                 .primary(span, "not a table of references")
-                .help("a `.bib` or a `.ris` file is written from what `cite` gives: `fit.cite().export(\"output/references.bib\")`; any other table is written as `.docx`, `.tex` or `.typ`"),
+                .help("a `.bib` or a `.ris` file is written from what `cite` gives: `fit.cite().export(\"output/references.bib\")`. Any other table is written as `.docx`, `.tex` or `.typ`"),
             ));
         };
         let text = crate::bibliography::file_text(&works, extension == "bib");

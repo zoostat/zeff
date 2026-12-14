@@ -41,7 +41,7 @@ error[Z0415]: `"rank=Prof" == "rank=Associate"` is not a linear restriction on t
 3 | m.test(x == 0, "rank=Prof" == "rank=Associate")
   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ not linear in the coefficients
   |
-  = help: a term is written in backticks, not in quotes: `` `rank=Prof` ``; `coef()` lists the names
+  = help: a term is written in backticks, not in quotes: `` `rank=Prof` ``. `coef()` lists the names
 
 ====
 let d = frame(y = [1.0, 2.0, 4.0, 3.0, 6.0, 5.0, 8.0, 9.5], rank = ["Prof", "Associate", "Prof", "Assistant", "Associate", "Assistant", "Prof", "Associate"], x = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 9.0]).add(rank = category(rank))

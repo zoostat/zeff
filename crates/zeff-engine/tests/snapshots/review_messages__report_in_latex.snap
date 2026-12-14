@@ -29,7 +29,7 @@ report([a, b, c])
 (1) note: `educ` is absorbed by fe: worker and was dropped
 (2) note: `educ`, `age` are absorbed by fe: worker + year and were dropped
 (2) warning[W1004]: little variation left after fe: worker + year: `exper` keeps 0.89% of its variation
-(3) note: not directly comparable with (2): (2) explains log(wage), (3) explains union; (2) is least squares, (3) is logistic, so their coefficients are on different scales
+(3) note: not directly comparable with (2): (2) explains log(wage), (3) explains union. (2) is least squares, (3) is logistic, so their coefficients are on different scales
 (3) note: 18,412 rows, against 18,146 in (2): 233 rows have NA in wage or exper, which only (2) holds; 33 more of (3) are not in (2)
 ---- said
 note: `educ` is absorbed by fe: worker and was dropped (line 2)
@@ -62,6 +62,6 @@ R\textsuperscript{2} & 0.053 (within) & 0.000 (within) & 0.001 (McFadden) \\
 \multicolumn{4}{@{}l@{}}{\footnotesize (1) educ is absorbed by fe: worker and was dropped.} \\
 \multicolumn{4}{@{}l@{}}{\footnotesize (2) educ, age are absorbed by fe: worker + year and were dropped.} \\
 \multicolumn{4}{@{}l@{}}{\footnotesize (2) Little variation left after fe: worker + year: exper keeps 0.89\% of its variation.} \\
-\multicolumn{4}{@{}l@{}}{\footnotesize (3) Not directly comparable with (2): (2) explains log(wage), (3) explains union; (2) is least squares, (3) is logistic, so their coefficients are on different scales.} \\
+\multicolumn{4}{@{}l@{}}{\footnotesize (3) Not directly comparable with (2): (2) explains log(wage), (3) explains union. (2) is least squares, (3) is logistic, so their coefficients are on different scales.} \\
 \multicolumn{4}{@{}l@{}}{\footnotesize (3) 18,412 rows, against 18,146 in (2): 233 rows have NA in wage or exper, which only (2) holds; 33 more of (3) are not in (2).} \\
 \end{tabular}

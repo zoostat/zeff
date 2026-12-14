@@ -253,7 +253,7 @@ R² 0.058, adjusted R² 0.024
 ---- said
 note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 warning[W1003]: extreme weights: the effective sample size is 2 of 30 rows (line 2)
-  = help: a few rows carry most of the weight; check them, or trim the weights
+  = help: a few rows carry most of the weight. Check them, or trim the weights
 warning[W1006]: 3 observations drive a coefficient: removing one moves an estimate by more than its standard error (rows 8, 16, 27) (line 2)
   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
 
@@ -335,7 +335,7 @@ R² 0.007, adjusted R² 0.007
 ---- said
 note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 warning[W1003]: extreme weights: the effective sample size is 1 of 30 rows (line 2)
-  = help: a few rows carry most of the weight; check them, or trim the weights
+  = help: a few rows carry most of the weight. Check them, or trim the weights
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 5) (line 2)
   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
 
@@ -350,7 +350,7 @@ error[Z0224]: `w_negative` holds a negative weight in row 9
 2 | e.reg(y ~ x, weights: w_negative)
   |   ^^^ a weight below zero
   |
-  = help: weights are zero or positive; `where(w >= 0)` drops the rows, or recode them
+  = help: weights are zero or positive. `where(w >= 0)` drops the rows, or recode them
 
 ==== reg · a missing weight
 e.reg(y ~ x, weights: w_missing)
@@ -384,7 +384,7 @@ R² 0.058, adjusted R² 0.024
 ---- said
 note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 warning[W1003]: extreme weights: the effective sample size is 2 of 30 rows (line 2)
-  = help: a few rows carry most of the weight; check them, or trim the weights
+  = help: a few rows carry most of the weight. Check them, or trim the weights
 warning[W1006]: 3 observations drive a coefficient: removing one moves an estimate by more than its standard error (rows 8, 16, 27) (line 2)
   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
 
@@ -406,7 +406,7 @@ Kleibergen–Paap F 113.00, effective F 113.00 (critical value 23.11)
 ---- said
 note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 warning[W1003]: extreme weights: the effective sample size is 2 of 30 rows (line 2)
-  = help: a few rows carry most of the weight; check them, or trim the weights
+  = help: a few rows carry most of the weight. Check them, or trim the weights
 
 ==== ivreg · all the weight on one row
 e.ivreg(y ~ x, instruments: x ~ id, weights: w_one)
@@ -440,7 +440,7 @@ converged in 8 iterations of Fisher scoring
 ---- said
 note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 warning[W1003]: extreme weights: the effective sample size is 2 of 30 rows (line 2)
-  = help: a few rows carry most of the weight; check them, or trim the weights
+  = help: a few rows carry most of the weight. Check them, or trim the weights
 
 ==== glm · all the weight on one row
 e.glm(passed ~ x, family: binomial, weights: w_one)
@@ -510,7 +510,7 @@ converged in 16 iterations of Fisher scoring
 ---- said
 note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 warning[W1003]: extreme weights: the effective sample size is 1 of 30 rows (line 2)
-  = help: a few rows carry most of the weight; check them, or trim the weights
+  = help: a few rows carry most of the weight. Check them, or trim the weights
 
 ==== glm · a negative weight
 e.glm(passed ~ x, family: binomial, weights: w_negative)
@@ -523,7 +523,7 @@ error[Z0224]: `w_negative` holds a negative weight in row 9
 2 | e.glm(passed ~ x, family: binomial, weights: w_negative)
   |   ^^^ a weight below zero
   |
-  = help: weights are zero or positive; `where(w >= 0)` drops the rows, or recode them
+  = help: weights are zero or positive. `where(w >= 0)` drops the rows, or recode them
 
 ==== t_test · sampling weights, which a test cannot use
 e.t_test(y, group: group, weights: w_wide)
@@ -536,7 +536,7 @@ error[Z0411]: `weights:` of `t_test` are sampling weights, which a test cannot u
 2 | e.t_test(y, group: group, weights: w_wide)
   |                                    ^^^^^^ sampling weights
   |
-  = help: a regression with robust standard errors gives design-based inference, `reg(y ~ 1, weights: w_wide, se: robust)`; frequency or analytic weights are taken with `weight_type: frequency` or `weight_type: analytic`
+  = help: a regression with robust standard errors gives design-based inference, `reg(y ~ 1, weights: w_wide, se: robust)`. Frequency or analytic weights are taken with `weight_type: frequency` or `weight_type: analytic`
 
 ==== t_test · a row of a million copies
 e.t_test(y, group: group, weights: w_count, weight_type: frequency)
@@ -568,7 +568,7 @@ error[Z0401]: `t_test` needs at least two values of y, but there is one
 2 | e.t_test(y, weights: w_one, weight_type: frequency)
   |          ^ too few values
   |
-  = help: a mean needs values to vary around; check the rows kept and the `NA`s dropped
+  = help: a mean needs values to vary around. Check the rows kept and the `NA`s dropped
 
 ==== t_test · counts of 1e300, more than can be counted
 e.t_test(y, group: group, weights: w_huge, weight_type: frequency)
@@ -581,7 +581,7 @@ error[Z0401]: `w_huge` holds frequency weights that sum to 3e+301, more observat
 2 | e.t_test(y, group: group, weights: w_huge, weight_type: frequency)
   |                                    ^^^^^^ more observations than a count can hold
   |
-  = help: frequency weights count the observations each row stands for; check that `weights:` names the count and not a measurement
+  = help: frequency weights count the observations each row stands for. Check that `weights:` names the count and not a measurement
 
 ==== t_test · counts in the thousands of millions
 e.add(many = w_count * 9e9).t_test(y, group: group, weights: many, weight_type: frequency)
@@ -612,7 +612,7 @@ error[Z0401]: `w_huge` holds frequency weights that sum to 3e+301, more observat
 2 | e.anova(y, group: group, weights: w_huge, weight_type: frequency)
   |                                   ^^^^^^ more observations than a count can hold
   |
-  = help: frequency weights count the observations each row stands for; check that `weights:` names the count and not a measurement
+  = help: frequency weights count the observations each row stands for. Check that `weights:` names the count and not a measurement
 
 ==== chi2_test · counts of 1e300, more than can be counted
 e.chi2_test(passed, group, weights: w_huge, weight_type: frequency)
@@ -625,7 +625,7 @@ error[Z0401]: `w_huge` holds frequency weights that sum to 3e+301, more observat
 2 | e.chi2_test(passed, group, weights: w_huge, weight_type: frequency)
   |                                     ^^^^^^ more observations than a count can hold
   |
-  = help: frequency weights count the observations each row stands for; check that `weights:` names the count and not a measurement
+  = help: frequency weights count the observations each row stands for. Check that `weights:` names the count and not a measurement
 
 ==== chi2_test · counts in the thousands of millions
 e.add(many = w_count * 9e9).chi2_test(passed, group, weights: many, weight_type: frequency)
@@ -656,7 +656,7 @@ error[Z0401]: `fisher_test` would have to enumerate more than 1,000,000 tables w
 2 | e.add(many = w_count * 9e9).fisher_test(passed, group, weights: many, weight_type: frequency)
   |                             ^^^^^^^^^^^ too large to enumerate
   |
-  = help: with counts this large `chi2_test` gives the same decision; its approximation is poor only where an expected count is small
+  = help: with counts this large `chi2_test` gives the same decision. Its approximation is poor only where an expected count is small
 
 ==== wilcoxon_test · counts in the thousands of millions, more rows than it ranks
 e.add(many = w_count * 9e9).wilcoxon_test(y, group: group, weights: many, weight_type: frequency)
@@ -669,7 +669,7 @@ error[Z0401]: `wilcoxon_test` ranks every observation, and the frequency weights
 2 | e.add(many = w_count * 9e9).wilcoxon_test(y, group: group, weights: many, weight_type: frequency)
   |                                                                     ^^^^ too many observations to rank
   |
-  = help: a test of means takes counts of any size (`t_test`, `anova`); or rank a sample of the rows
+  = help: a test of means takes counts of any size (`t_test`, `anova`), or rank a sample of the rows
 
 ==== wilcoxon_test · counts of 1e300, more than can be counted
 e.wilcoxon_test(y, group: group, weights: w_huge, weight_type: frequency)
@@ -682,7 +682,7 @@ error[Z0401]: `w_huge` holds frequency weights that sum to 3e+301, more observat
 2 | e.wilcoxon_test(y, group: group, weights: w_huge, weight_type: frequency)
   |                                           ^^^^^^ more observations than a count can hold
   |
-  = help: frequency weights count the observations each row stands for; check that `weights:` names the count and not a measurement
+  = help: frequency weights count the observations each row stands for. Check that `weights:` names the count and not a measurement
 
 ==== kruskal_test · counts in the thousands of millions, more rows than it ranks
 e.add(many = w_count * 9e9).kruskal_test(y, group: group, weights: many, weight_type: frequency)
@@ -695,7 +695,7 @@ error[Z0401]: `kruskal_test` ranks every observation, and the frequency weights 
 2 | e.add(many = w_count * 9e9).kruskal_test(y, group: group, weights: many, weight_type: frequency)
   |                                                                    ^^^^ too many observations to rank
   |
-  = help: a test of means takes counts of any size (`t_test`, `anova`); or rank a sample of the rows
+  = help: a test of means takes counts of any size (`t_test`, `anova`), or rank a sample of the rows
 
 ==== reg · counts of 1e300, more than can be counted
 e.reg(y ~ x, weights: w_huge, weight_type: frequency)
@@ -708,7 +708,7 @@ error[Z0224]: `w_huge` holds frequency weights that sum to 3e+301, more observat
 2 | e.reg(y ~ x, weights: w_huge, weight_type: frequency)
   |   ^^^ more observations than a count can hold
   |
-  = help: frequency weights count the observations each row stands for; check that `weights:` names the count and not a measurement
+  = help: frequency weights count the observations each row stands for. Check that `weights:` names the count and not a measurement
 
 ==== glm · counts of 1e300, more than can be counted
 e.glm(passed ~ x, family: binomial, weights: w_huge, weight_type: frequency)
@@ -721,7 +721,7 @@ error[Z0224]: `w_huge` holds frequency weights that sum to 3e+301, more observat
 2 | e.glm(passed ~ x, family: binomial, weights: w_huge, weight_type: frequency)
   |   ^^^ more observations than a count can hold
   |
-  = help: frequency weights count the observations each row stands for; check that `weights:` names the count and not a measurement
+  = help: frequency weights count the observations each row stands for. Check that `weights:` names the count and not a measurement
 
 ==== proportion_test · a row of a million copies
 e.proportion_test(passed, p: 0.5, weights: w_count, weight_type: frequency)
@@ -755,7 +755,7 @@ decision at α = 0.05: reject H0 (p < 0.001)
 ---- said
 note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 warning[W0211]: 1 of 4 expected counts is below 5, so the chi-squared approximation may be poor (line 2)
-  = help: `fisher_test` is exact for a small table; merging sparse values raises the expected counts
+  = help: `fisher_test` is exact for a small table. Merging sparse values raises the expected counts
 
 ==== fisher_test · a row of a million copies
 e.fisher_test(passed, group, weights: w_count, weight_type: frequency)
@@ -846,7 +846,7 @@ anova: Welch one-way, y by group
 F(1, 30.0) = 4.55   p = 0.041
 eta squared = 0.045
 decision at α = 0.05: reject H0 (p = 0.041)
-Welch's F over 2 groups, the variances not assumed equal; eta squared = SS between / SS total
+Welch's F over 2 groups, the variances not assumed equal. Eta squared = SS between / SS total
 ---- said
 note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
@@ -862,4 +862,4 @@ error[Z0401]: `group:` of `anova` has one level, but the test compares two or mo
 2 | e.anova(y, group: group, weights: w_one, weight_type: frequency)
   |                   ^^^^^ `group`
   |
-  = help: the groups are the values of the variable among the rows kept; `where` or `recode` may give more
+  = help: the groups are the values of the variable among the rows kept. `where` or `recode` may give more

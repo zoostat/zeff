@@ -140,7 +140,7 @@ anova: Welch one-way, lwage by industry
 F(11, 3,489.4) = 31.60   p < 0.001
 omega squared = 0.018
 decision at α = 0.05: reject H0 (p < 0.001)
-Welch's F over 12 groups, the variances not assumed equal; omega squared = (SS between − (k − 1) MS within) / (SS total + MS within)
+Welch's F over 12 groups, the variances not assumed equal. Omega squared = (SS between − (k − 1) MS within) / (SS total + MS within)
 kruskal_test: lwage by industry
   H0: the distribution of lwage is the same in every group of industry
   H1: values of lwage in at least one group of industry tend to be larger or smaller than in another
@@ -174,7 +174,7 @@ each row tests H0: the two population means are equal, against H1: they differ
   Finance − Education             0.081       0.017      4.76    <0.001   [0.028, 0.135]
 
 Tukey's HSD over 6 comparisons of 4 groups: p-values and intervals from the studentized range, family-wise
-pooled within-group variance on 7,502 degrees of freedom; N = 7,506
+pooled within-group variance on 7,502 degrees of freedom, N = 7,506
 Finance against Education, p: 1.18303e-05
 posthoc: Holm, lwage by industry
 each row tests H0: the two population means are equal, against H1: they differ
@@ -187,8 +187,8 @@ each row tests H0: the two population means are equal, against H1: they differ
   Retail − Education             -0.047       0.015     -3.15   3,475.2     0.005
   Finance − Education             0.081       0.017      4.67   3,164.9    <0.001
 
-Holm over 6 comparisons of 4 groups: p-values adjusted family-wise; step-wise, so no intervals
-Welch's t-test of each pair, the variances not assumed equal; N = 7,506
+Holm over 6 comparisons of 4 groups: p-values adjusted family-wise, step-wise and so with no intervals
+Welch's t-test of each pair, the variances not assumed equal, N = 7,506
 anova: factorial, type 2, lwage ~ industry * category(female) + educ
 each row tests H0: the population effect of the term is zero, against H1: it is not
 
@@ -203,7 +203,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
   total             18,200   4277.906
 
 type 2 sums of squares: each term adjusted for every other term that does not contain it
-partial omega squared from F = (F − 1) / (F + (df residual + 1) / df); N = 18,201
+partial omega squared from F = (F − 1) / (F + (df residual + 1) / df), N = 18,201
 interaction, F: 3.1262 p: 0.00031527
 schooling, partial omega squared from F: 0.0802642
 posthoc: unadjusted, female, lwage ~ industry * category(female) + educ
@@ -214,7 +214,7 @@ each row tests H0: the two marginal means of the population are equal, against H
 
 1 comparison of 2 marginal means, each on its own: p-values and intervals not adjusted for the number of comparisons
 each mean is the model's prediction for a level of female, averaged with equal weight over the levels of industry, with the numeric variables at their means (educ = 13.4875)
-residual variance of the model on 18,176 degrees of freedom; N = 18,201
+residual variance of the model on 18,176 degrees of freedom, N = 18,201
 1.50026e-82
 5.33046e-129
 0.238892

@@ -191,18 +191,18 @@ fn restriction(expr: &ColumnExpr, fit: &Fit) -> Result<Linear, NotLinear> {
             })
         }
         ColumnExpr::Binary { op: Op::And, .. } => Err(NotLinear::Shape(
-            "`&&`; write one restriction per argument".to_string(),
+            "`&&`. Write one restriction per argument".to_string(),
         )),
         ColumnExpr::Binary { op, .. }
             if matches!(op, Op::Ne | Op::Lt | Op::Le | Op::Gt | Op::Ge | Op::Or) =>
         {
             Err(NotLinear::Shape(format!(
-                "`{}`; a restriction is an equality",
+                "`{}`. A restriction is an equality",
                 op.symbol()
             )))
         }
         _ => Err(NotLinear::Shape(
-            "no `==`; a restriction is an equality".to_string(),
+            "no `==`. A restriction is an equality".to_string(),
         )),
     }
 }
@@ -336,12 +336,12 @@ pub fn test(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                 };
                 let help = match quoted {
                     Some(name) if plain(name) => format!(
-                        "a term is written bare, not in quotes: `{name}`; `coef()` lists the names"
+                        "a term is written bare, not in quotes: `{name}`. `coef()` lists the names"
                     ),
                     Some(name) => format!(
-                        "a term is written in backticks, not in quotes: `` `{name}` ``; `coef()` lists the names"
+                        "a term is written in backticks, not in quotes: `` `{name}` ``. `coef()` lists the names"
                     ),
-                    None => "`test` takes equalities linear in the coefficients, `educ == exper` or `educ + exper == 1`; `derive` computes a nonlinear combination with its standard error".to_string(),
+                    None => "`test` takes equalities linear in the coefficients, `educ == exper` or `educ + exper == 1`. `derive` computes a nonlinear combination with its standard error".to_string(),
                 };
                 return Err(fail(
                     Diagnostic::error(
@@ -505,7 +505,7 @@ fn same_outcome(ctx: &CallContext<'_>, a: &Fit, b: &Fit, noun: &str) -> Result<(
                 "`compare` needs two {noun} of one outcome, but these are of `{ya}` and of `{yb}`"
             ),
             "another outcome",
-            "a test of nested models asks whether more terms explain the same outcome better; fit both models to one outcome",
+            "a test of nested models asks whether more terms explain the same outcome better. Fit both models to one outcome",
         ));
     }
     let row = a.rows.get(at).map_or(at, |row| *row) + 1;
@@ -516,7 +516,7 @@ fn same_outcome(ctx: &CallContext<'_>, a: &Fit, b: &Fit, noun: &str) -> Result<(
             count(row as u64)
         ),
         "fitted to other data",
-        "fit both models on one frame; a frame cut with `head`, `tail`, `where` or `sample` holds other rows, though it may hold as many",
+        "fit both models on one frame. A frame cut with `head`, `tail`, `where` or `sample` holds other rows, though it may hold as many",
     ))
 }
 
@@ -579,7 +579,7 @@ fn compare_likelihood(ctx: &CallContext<'_>, a: &Rc<Fit>, b: &Rc<Fit>) -> Result
                 la.family, la.link, lb.family, lb.link
             ),
             "another family or link",
-            "the likelihood-ratio test compares two models of one family and link; `fit_measures().aic` compares any two on the same rows",
+            "the likelihood-ratio test compares two models of one family and link. `fit_measures().aic` compares any two on the same rows",
         ));
     }
     if a.frame_rows != b.frame_rows || a.rows != b.rows {
@@ -599,7 +599,7 @@ fn compare_likelihood(ctx: &CallContext<'_>, a: &Rc<Fit>, b: &Rc<Fit>) -> Result
                 "`compare` needs two fits on the same rows with the same weights, but these used {used}"
             ),
             "fitted on other rows",
-            "fit both models on one frame with the same rows; `where(!is_missing(x))` first keeps the rows a variable of one model would drop",
+            "fit both models on one frame with the same rows. `where(!is_missing(x))` first keeps the rows a variable of one model would drop",
         ));
     }
     same_weights(ctx, a, b, "fits")?;
@@ -697,7 +697,7 @@ pub fn compare(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                 count(b.rows.len() as u64)
             ),
             "fitted on other rows",
-            "fit both models on one frame with the same rows; `where(!is_missing(x))` first keeps the rows a variable of one model would drop",
+            "fit both models on one frame with the same rows. `where(!is_missing(x))` first keeps the rows a variable of one model would drop",
         ));
     }
     same_weights(ctx, &a, &b, "regressions")?;

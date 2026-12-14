@@ -8,7 +8,7 @@ error[Z0401]: a p-value lies between 0 and 1, but `p` is 1.2 in row 5
 2 | frame(g = ["a", "b", "a", "b", "b"], p = [0.01, 0.2, 0.5, 0.3, 1.2]).add(h = p_adjust(p))
   |                                                                                       ^ not a p-value
   |
-  = help: `NA` stands for a p-value that is missing; the row is counted in the frame as the verb receives it, after any `where` or `sort` before it
+  = help: `NA` stands for a p-value that is missing. The row is counted in the frame as the verb receives it, after any `where` or `sort` before it
 
 error[Z0401]: a p-value lies between 0 and 1, but `p` is 1.2 in row 5
  --> scripts/main.zeff:2:87
@@ -16,7 +16,7 @@ error[Z0401]: a p-value lies between 0 and 1, but `p` is 1.2 in row 5
 2 | frame(g = ["a", "b", "a", "b", "b"], p = [0.01, 0.2, 0.5, 0.3, 1.2]).add(h = p_adjust(p), by: g)
   |                                                                                       ^ not a p-value
   |
-  = help: `NA` stands for a p-value that is missing; the row is counted in the frame as the verb receives it, after any `where` or `sort` before it
+  = help: `NA` stands for a p-value that is missing. The row is counted in the frame as the verb receives it, after any `where` or `sort` before it
 
 error[Z0401]: a p-value lies between 0 and 1, but `p` is -0.5 in row 3
  --> scripts/main.zeff:2:89
@@ -24,7 +24,7 @@ error[Z0401]: a p-value lies between 0 and 1, but `p` is -0.5 in row 3
 2 | frame(g = ["a", "b", "a", "b", "b"], p = [0.01, 0.2, -0.5, 0.3, 0.02]).add(h = p_adjust(p), by: g)
   |                                                                                         ^ not a p-value
   |
-  = help: `NA` stands for a p-value that is missing; the row is counted in the frame as the verb receives it, after any `where` or `sort` before it
+  = help: `NA` stands for a p-value that is missing. The row is counted in the frame as the verb receives it, after any `where` or `sort` before it
 
 error[Z0401]: a p-value lies between 0 and 1, but `p` is 1.2 in row 4
  --> scripts/main.zeff:2:102
@@ -32,7 +32,7 @@ error[Z0401]: a p-value lies between 0 and 1, but `p` is 1.2 in row 4
 2 | frame(g = ["a", "b", "a", "b", "b"], p = [0.01, 0.2, 0.5, 0.3, 1.2]).where(p > 0.1).add(h = p_adjust(p))
   |                                                                                                      ^ not a p-value
   |
-  = help: `NA` stands for a p-value that is missing; the row is counted in the frame as the verb receives it, after any `where` or `sort` before it
+  = help: `NA` stands for a p-value that is missing. The row is counted in the frame as the verb receives it, after any `where` or `sort` before it
 
 error[Z0401]: a p-value lies between 0 and 1, but `p * 30` is 6 in row 4
  --> scripts/main.zeff:2:20
@@ -40,7 +40,7 @@ error[Z0401]: a p-value lies between 0 and 1, but `p * 30` is 6 in row 4
 2 | t.add(h = p_adjust(p * 30), by: outcome)
   |                    ^^^^^^ not a p-value
   |
-  = help: `NA` stands for a p-value that is missing; the row is counted in the frame as the verb receives it, after any `where` or `sort` before it
+  = help: `NA` stands for a p-value that is missing. The row is counted in the frame as the verb receives it, after any `where` or `sort` before it
 
 error[Z0401]: `p_adjust` adjusts numbers, but the column given is a Str
  --> scripts/main.zeff:2:20

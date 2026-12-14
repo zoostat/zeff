@@ -404,7 +404,7 @@ impl Design {
                 .in_file(ctx.script)
                 .primary(ctx.callee_span, "a weight below zero")
                 .help(
-                    "weights are zero or positive; `where(w >= 0)` drops the rows, or recode them",
+                    "weights are zero or positive. `where(w >= 0)` drops the rows, or recode them",
                 ),
             ));
         }
@@ -416,7 +416,7 @@ impl Design {
                 )
                 .in_file(ctx.script)
                 .primary(ctx.callee_span, "a frequency weight with a fraction")
-                .help("a frequency weight counts how many times a row stands; `weight_type: analytic` or `sampling` takes any positive weight"),
+                .help("a frequency weight counts how many times a row stands. `weight_type: analytic` or `sampling` takes any positive weight"),
             ));
         }
         let before = self.rows.len();
@@ -443,7 +443,7 @@ impl Design {
                 )
                 .in_file(ctx.script)
                 .primary(ctx.callee_span, "weights no fit can use together")
-                .help("a weight that small is a share of nothing; `where` the rows with such weights out, or trim the weights"),
+                .help("a weight that small is a share of nothing. `where` the rows with such weights out, or trim the weights"),
             ));
         }
         // A total of frequency weights beyond the largest exact count (a sibling of the formula
@@ -460,7 +460,7 @@ impl Design {
                 )
                 .in_file(ctx.script)
                 .primary(ctx.callee_span, "more observations than a count can hold")
-                .help("frequency weights count the observations each row stands for; check that `weights:` names the count and not a measurement"),
+                .help("frequency weights count the observations each row stands for. Check that `weights:` names the count and not a measurement"),
             ));
         }
         if matches!(kind, WeightKind::Analytic | WeightKind::Sampling) && !weights.is_empty() {
@@ -1244,7 +1244,7 @@ impl Builder<'_, '_> {
                     .in_file(self.ctx.script)
                     .primary(self.ctx.callee_span, "a date or time in the model")
                     .help(format!(
-                        "make a number or a category of it with `add` first: `add(days = time_between(start, {text}))` gives the time since a date, `add(yr = year({text}))` its year, and `add(each = category(to({text}, Str)))` each value as a level; as `fe:` or `cluster:` the variable serves as it is"
+                        "make a number or a category of it with `add` first: `add(days = time_between(start, {text}))` gives the time since a date, `add(yr = year({text}))` its year, and `add(each = category(to({text}, Str)))` each value as a level. As `fe:` or `cluster:` the variable serves as it is"
                     )),
                 ));
             }
@@ -1340,7 +1340,7 @@ impl Builder<'_, '_> {
                     Diagnostic::error("Z0401", "`case` cannot be computed inside a formula")
                         .in_file(self.ctx.script)
                         .primary(self.ctx.callee_span, "a term cannot choose by `case`")
-                        .help("a term calls the scalar functions of `core`, `category`, `base` and `interact`; compute anything else with `add` first"),
+                        .help("a term calls the scalar functions of `core`, `category`, `base` and `interact`. Compute anything else with `add` first"),
                 ));
             }
             ColumnExpr::Word(w) => Value::Word(w.clone()),
@@ -1473,7 +1473,7 @@ impl Builder<'_, '_> {
             )
             .in_file(self.ctx.script)
             .primary(self.ctx.callee_span, "a call a term cannot make")
-            .help("a term calls the scalar functions of `core`, `category`, `base` and `interact`; compute anything else with `add` first"),
+            .help("a term calls the scalar functions of `core`, `category`, `base` and `interact`. Compute anything else with `add` first"),
         ))
     }
 
@@ -1517,7 +1517,7 @@ impl Builder<'_, '_> {
                 )
                 .in_file(self.ctx.script)
                 .primary(self.ctx.callee_span, "a category on the left of `~`")
-                .help("`to(y, Int)` gives a category's codes; `glm` fits a yes-or-no outcome, `add(y_1 = y == \"level\")`; a model of several levels arrives with `multinomial` (release 1.7)"),
+                .help("`to(y, Int)` gives a category's codes. `glm` fits a yes-or-no outcome, `add(y_1 = y == \"level\")`. A model of several levels arrives with `multinomial` (release 1.7)"),
             ));
         }
         Ok(source)
@@ -1594,7 +1594,7 @@ impl Builder<'_, '_> {
                         Diagnostic::error(
                             "Z0401",
                             format!(
-                                "`interact` takes two or more variables and an order from 2 to their number; this has {} and order {order}",
+                                "`interact` takes two or more variables and an order from 2 to their number. This has {} and order {order}",
                                 count(variables.len() as u64)
                             ),
                         )
@@ -1686,7 +1686,7 @@ impl Builder<'_, '_> {
                         )
                         .in_file(self.ctx.script)
                         .primary(self.ctx.callee_span, "not a relative period")
-                        .help("`ref: -1` is the period before treatment; a Date's periods are days"),
+                        .help("`ref: -1` is the period before treatment. A Date's periods are days"),
                     ));
                     }
                 }
@@ -1713,7 +1713,7 @@ impl Builder<'_, '_> {
                 )
                 .in_file(self.ctx.script)
                 .primary(self.ctx.callee_span, "two kinds of time")
-                .help("`treat` is the period a unit was first treated in, in the time variable's own type; `NA` marks a unit never treated"),
+                .help("`treat` is the period a unit was first treated in, in the time variable's own type. `NA` marks a unit never treated"),
             ));
         }
         let rows = time.len();
@@ -1742,7 +1742,7 @@ impl Builder<'_, '_> {
                 )
                 .in_file(self.ctx.script)
                 .primary(self.ctx.callee_span, "no unit is ever treated")
-                .help("`treat` holds the period a unit was first treated in and `NA` for a unit never treated; an event study needs some of each"),
+                .help("`treat` holds the period a unit was first treated in and `NA` for a unit never treated. An event study needs some of each"),
             ));
         }
         if !periods.contains(&reference) {
@@ -1767,7 +1767,7 @@ impl Builder<'_, '_> {
                 )
                 .in_file(self.ctx.script)
                 .primary(self.ctx.callee_span, "no row at this period")
-                .help(format!("the relative periods present are {listed}; `ref:` names the one left out as the base, −1 unless given")),
+                .help(format!("the relative periods present are {listed}. `ref:` names the one left out as the base, −1 unless given")),
             ));
         }
         let mut sources = Vec::new();
@@ -1904,7 +1904,7 @@ impl Builder<'_, '_> {
                         )
                         .in_file(self.ctx.script)
                         .primary(self.ctx.callee_span, "a model variable with Inf")
-                        .help(format!("a model cannot use an infinite value; `where({name} != Inf && {name} != -Inf)` drops the rows, or recode them")),
+                        .help(format!("a model cannot use an infinite value. `where({name} != Inf && {name} != -Inf)` drops the rows, or recode them")),
                     ));
                 }
             }
@@ -1951,7 +1951,7 @@ impl Builder<'_, '_> {
                 )
                 .in_file(self.ctx.script)
                 .primary(self.ctx.callee_span, "a model column with Inf")
-                .help("a model cannot use an infinite value; rescale a factor first, `add(a_m = a / 1e6)`, or drop the rows with `where`"),
+                .help("a model cannot use an infinite value. Rescale a factor first, `add(a_m = a / 1e6)`, or drop the rows with `where`"),
             ));
         }
         Ok(())

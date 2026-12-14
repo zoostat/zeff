@@ -33,7 +33,7 @@ anova: Welch one-way, productivity by region
 F(3, 1,330.8) = 53.51   p < 0.001
 eta squared = 0.061
 decision at α = 0.05: reject H0 (p < 0.001)
-Welch's F over 4 groups, the variances not assumed equal; eta squared = SS between / SS total
+Welch's F over 4 groups, the variances not assumed equal. Eta squared = SS between / SS total
 
 ## What it uses
 anova group: equal_var: effect:

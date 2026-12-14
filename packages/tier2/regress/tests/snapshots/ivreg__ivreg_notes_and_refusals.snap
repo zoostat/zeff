@@ -191,7 +191,7 @@ error[Z0410]: `se: hc3` and several fixed effects exclude each other: with more 
 2 | staff.ivreg(productivity ~ training, fe: site + region, instruments: training ~ offer, se: hc3)
   |                                                                                            ^^^ needs every observation's leverage
   |
-  = help: `se: robust` (HC1) or `cluster:` with several effects; with one effect in `fe:`, `se: hc3` is available; leverage under several effects arrives with release 1.1
+  = help: `se: robust` (HC1) or `cluster:` with several effects. With one effect in `fe:`, `se: hc3` is available. Leverage under several effects arrives with release 1.1
 
 ## hc3 with clusters
 let staff = dataset(staff).add(one = 1.0, twice = distance * 2, by_site = site * 10.0)
@@ -204,7 +204,7 @@ error[Z0410]: `se: hc3` and `cluster:` exclude each other
 2 | staff.ivreg(productivity ~ training, instruments: training ~ offer, se: hc3, cluster: site)
   |                                                                         ^^^ two kinds of standard error
   |
-  = help: clustered errors are CR1; leave `se:` out with `cluster:`
+  = help: clustered errors are CR1. Leave `se:` out with `cluster:`
 
 ## classical errors with sampling weights
 let staff = dataset(staff).add(one = 1.0, twice = distance * 2, by_site = site * 10.0)

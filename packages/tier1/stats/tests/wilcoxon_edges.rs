@@ -330,7 +330,7 @@ fn an_exact_interval_at_a_level_the_sample_cannot_reach_is_the_whole_line() {
         };
         assert!(
             said.contains(&format!(
-                "note: no interval with {limits} reaches 99% with 3 values; the interval printed is the 100% one"
+                "note: no interval with {limits} reaches 99% with 3 values. The interval printed is the 100% one"
             )),
             "{said}"
         );
@@ -344,7 +344,7 @@ fn an_exact_interval_at_a_level_the_sample_cannot_reach_is_the_whole_line() {
         "{out}"
     );
     assert!(
-        said.contains("note: no interval with two finite limits reaches 99% with 3 and 3 values; the interval printed is the 100% one"),
+        said.contains("note: no interval with two finite limits reaches 99% with 3 and 3 values. The interval printed is the 100% one"),
         "{said}"
     );
     assert!(out.contains("W = 6.00   p = 0.700"), "{out}");
@@ -391,7 +391,7 @@ fn a_two_sided_exact_interval_with_one_limit_missing_says_so() {
     assert!(out.contains("V = 0.00   p = 0.250\n"), "{out}");
     assert!(
         outcome.output.stderr.contains(
-            "note: no interval with two finite limits reaches 80% with 3 values; the interval printed is the 100% one"
+            "note: no interval with two finite limits reaches 80% with 3 values. The interval printed is the 100% one"
         ),
         "{}",
         outcome.output.stderr
@@ -424,7 +424,7 @@ fn one_value_and_one_pair_are_said_in_the_singular() {
         assert!(out.contains("V = 1.00   p = 1.000\n"), "{out}");
         assert!(
             outcome.output.stderr.contains(&format!(
-                "note: no interval with two finite limits reaches 95% with {sample}; the interval printed is the 100% one"
+                "note: no interval with two finite limits reaches 95% with {sample}. The interval printed is the 100% one"
             )),
             "{}",
             outcome.output.stderr

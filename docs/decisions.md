@@ -10124,3 +10124,30 @@ fn f() -> Int {
 **What is left.** The check counts 292 messages, those of `stats`, `dist`, `results`, `publish` (9d) and of `plot`, `regress`, `glm`, `measure`, `identify` (9e).
 
 **Reason.** Release 0.11.0, step 9c; open decision #386, point 1.
+
+## 14 December 2026: release 0.11.0, step 9d, the messages of `stats`, `dist`, `results` and `publish`
+
+**What changed.** About 210 messages of the four packages follow #386 by the forms of step 9b. Among them are the lines printed under a result, which are part of its output:
+- the N line under a fit takes commas: `N = 18,179 (233 rows dropped for NA in model variables, no singletons)`;
+- so do the lines that name a method and its N: `pooled within-group variance on 7,502 degrees of freedom, N = 7,506`;
+- under a one-way `anova` the formula of the effect size is a sentence of its own: `Welch's F over 12 groups, the variances not assumed equal. Omega squared = …`;
+- a table's note on hypotheses reads `H0: …. H1: …`.
+
+Where a full stop would have made an odd sentence, the clause was joined instead:
+- "standard errors by the delta method, and z and p are those of the coefficients";
+- "p-values adjusted family-wise, step-wise and so with no intervals";
+- the H1 of the signed-rank test, "the distribution of x is not symmetric about 1, its values tending to lie on one side of it";
+- the sentences that began with "Or".
+
+The private word "held" leaves two messages of `margins` ("`female` is set to a value by `at:`").
+
+**Left as they are.**
+- The `at:` line of a margins heading keeps its semicolon between fields that vary, a form kept at step 7 (point H of #386).
+- A bibliography joins its authors with semicolons, as the formats it is read from do.
+- The refusal lists of the help pages wait for step 10.
+
+**How it was checked.** Fourteen printed outputs of the conformance record changed, besides the error streams. For each, the text this build prints was taken. The new wording was put back by rule, and the result gave exactly the digest the record held before, so no figure changed.
+
+**What is left.** The check counts 169 messages: those of `plot`, `regress`, `glm`, `measure` and `identify` (step 9e), and a few shared ones.
+
+**Reason.** Release 0.11.0, step 9d; open decision #386, point 1.

@@ -56,7 +56,7 @@ Asking for estimated parameters with a family other than the normal. Lilliefors'
 
 > dataset(staff).ks_test(tenure, dist.exponential(rate: 0.2), estimated: true)
 error[Z0422]: `estimated: true` of `ks_test` is defined for the normal distribution alone, but the distribution is the exponential distribution: rate = 0.2
-  = help: give the distribution with its parameters and drop `estimated:`; a test of normality with the parameters estimated is also `shapiro_test`
+  = help: give the distribution with its parameters and drop `estimated:`. A test of normality with the parameters estimated is also `shapiro_test`
 
 Give the distribution with its parameters and leave `estimated:` out. The p-value then supposes that the parameters were not chosen from the same data.
 
@@ -110,8 +110,8 @@ D = 0.0296   p = 0.742
 decision at α = 0.05: fail to reject H0 (p = 0.742)
 asymptotic p-value from the limiting Kolmogorov distribution, with ties present
 note: 6 rows with NA in lwage dropped (line 4)
-warning[W0212]: 64 of the 531 values of `lwage` tie with another; the Kolmogorov–Smirnov test assumes a continuous distribution, so its p-value is approximate (line 4)
-  = help: the asymptotic distribution is used; for a discrete variable, `chi2_test` with `p:` compares the frequencies instead
+warning[W0212]: 64 of the 531 values of `lwage` tie with another. The Kolmogorov–Smirnov test assumes a continuous distribution, so its p-value is approximate (line 4)
+  = help: the asymptotic distribution is used. For a discrete variable, `chi2_test` with `p:` compares the frequencies instead
 
 // The same with the mean and standard deviation taken from the data: Lilliefors' test.
 > wages.ks_test(lwage, dist.normal(), estimated: true)
@@ -124,8 +124,8 @@ D = 0.0259   p = 0.523
 decision at α = 0.05: fail to reject H0 (p = 0.523)
 p-value by Stephens' (1974) approximation of Lilliefors' distribution, used where Dallal and Wilkinson's (1986) gives more than 0.1
 note: 6 rows with NA in lwage dropped (line 5)
-warning[W0212]: 64 of the 531 values of `lwage` tie with another; the Kolmogorov–Smirnov test assumes a continuous distribution, so its p-value is approximate (line 5)
-  = help: Lilliefors' approximation assumes distinct values, so read the p-value as a guide; for a discrete variable, `chi2_test` with `p:` compares the frequencies instead
+warning[W0212]: 64 of the 531 values of `lwage` tie with another. The Kolmogorov–Smirnov test assumes a continuous distribution, so its p-value is approximate (line 5)
+  = help: Lilliefors' approximation assumes distinct values, so read the p-value as a guide. For a discrete variable, `chi2_test` with `p:` compares the frequencies instead
 
 // Against another family, with the default of `estimated:` written out: ten waiting times and an exponential distribution.
 > let q = frame(wait = [0.3, 1.2, 0.7, 2.9, 0.1, 1.8, 4.4, 0.5, 2.2, 0.9])

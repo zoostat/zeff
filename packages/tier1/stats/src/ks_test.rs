@@ -369,7 +369,7 @@ pub fn ks_test(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(ESTIMATED), "Lilliefors' correction is for the normal family")
-            .help("give the distribution with its parameters and drop `estimated:`; a test of normality with the parameters estimated is also `shapiro_test`"),
+            .help("give the distribution with its parameters and drop `estimated:`. A test of normality with the parameters estimated is also `shapiro_test`"),
         ));
     }
     let (rows, dropped) = testing::complete_rows(ctx, &frame, &[(&var, column)], None);
@@ -418,15 +418,15 @@ pub fn ks_test(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             Diagnostic::warning(
                 "W0212",
                 format!(
-                    "{} of the {} values of `{var}` tie with another; the Kolmogorov–Smirnov test assumes a continuous distribution, so its p-value is approximate",
+                    "{} of the {} values of `{var}` tie with another. The Kolmogorov–Smirnov test assumes a continuous distribution, so its p-value is approximate",
                     count(tied as u64),
                     count(n as u64)
                 ),
             )
             .help(if estimated {
-                "Lilliefors' approximation assumes distinct values, so read the p-value as a guide; for a discrete variable, `chi2_test` with `p:` compares the frequencies instead"
+                "Lilliefors' approximation assumes distinct values, so read the p-value as a guide. For a discrete variable, `chi2_test` with `p:` compares the frequencies instead"
             } else {
-                "the asymptotic distribution is used; for a discrete variable, `chi2_test` with `p:` compares the frequencies instead"
+                "the asymptotic distribution is used. For a discrete variable, `chi2_test` with `p:` compares the frequencies instead"
             }),
         );
     }

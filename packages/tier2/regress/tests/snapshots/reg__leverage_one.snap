@@ -12,7 +12,7 @@ error[Z0802]: `se: hc2` needs every observation's leverage below one, but 1 row 
 2 | d.reg(y ~ category(d) - 1, se: hc2)
   |   ^^^ an observation that fits itself exactly
   |
-  = help: `se: robust` (HC1) keeps these rows; or drop the regressor that singles each out, such as a category level with one observation
+  = help: `se: robust` (HC1) keeps these rows, or drop the regressor that singles each out, such as a category level with one observation
 [exit 1]
 
 > let d = import("data/one.csv")
@@ -25,7 +25,7 @@ error[Z0802]: `se: hc3` needs every observation's leverage below one, but 1 row 
 2 | d.reg(y ~ category(d) - 1, se: hc3)
   |   ^^^ an observation that fits itself exactly
   |
-  = help: `se: robust` (HC1) keeps these rows; or drop the regressor that singles each out, such as a category level with one observation
+  = help: `se: robust` (HC1) keeps these rows, or drop the regressor that singles each out, such as a category level with one observation
 [exit 1]
 
 > let d = import("data/one.csv")

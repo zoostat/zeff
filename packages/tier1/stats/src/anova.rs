@@ -336,7 +336,7 @@ fn undefined(
             ),
         )
         .primary(ctx.span_of(GROUP), format!("`{group_name}`"))
-        .help("the groups are the values of the variable among the rows kept; `where` or `recode` may give more"),
+        .help("the groups are the values of the variable among the rows kept. `where` or `recode` may give more"),
         Undefined::GroupOfOne(i) => Diagnostic::error(
             "Z0401",
             format!(
@@ -352,7 +352,7 @@ fn undefined(
             ),
         )
         .primary(ctx.span_of(VAR), "a group of one")
-        .help("`equal_var: true` pools the variance across the groups and admits a group of one; or leave the group out with `where`"),
+        .help("`equal_var: true` pools the variance across the groups and admits a group of one, or leave the group out with `where`"),
         Undefined::GroupWithoutSpread(i) => Diagnostic::error(
             "Z0401",
             format!(
@@ -361,7 +361,7 @@ fn undefined(
             ),
         )
         .primary(ctx.span_of(VAR), "no variation in one group")
-        .help("`equal_var: true` pools the variance across the groups; or leave the group out with `where`"),
+        .help("`equal_var: true` pools the variance across the groups, or leave the group out with `where`"),
         Undefined::NoResidualFreedom => Diagnostic::error(
             "Z0401",
             format!(
@@ -371,7 +371,7 @@ fn undefined(
             ),
         )
         .primary(ctx.span_of(VAR), "no degrees of freedom within the groups")
-        .help("a group of one carries no variance; the pooled variance needs at least one group of two or more"),
+        .help("a group of one carries no variance. The pooled variance needs at least one group of two or more"),
         Undefined::NoPooledVariance => Diagnostic::error(
             "Z0401",
             format!(
@@ -423,7 +423,7 @@ pub fn anova(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(TYPE), "not used with a variable and `group:`")
-            .help("write the model as a formula, `anova(y ~ a * b, type: 3)`; the one-way test of a variable has one term and no type of sums of squares"),
+            .help("write the model as a formula, `anova(y ~ a * b, type: 3)`. The one-way test of a variable has one term and no type of sums of squares"),
         ));
     }
     let Some((var, column)) = testing::variable(ctx, &frame, &args, VAR)? else {
@@ -438,7 +438,7 @@ pub fn anova(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             )
             .in_file(ctx.script)
             .primary(ctx.callee_span, "no `group:`")
-            .help("write `anova(var, group: g)`; a test of one mean against a value is `t_test` with `mu:`"),
+            .help("write `anova(var, group: g)`. A test of one mean against a value is `t_test` with `mu:`"),
         ));
     };
     let equal_var = matches!(args.get(EQUAL_VAR), Some(Value::Bool(true)));
@@ -554,12 +554,12 @@ pub fn anova(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     if size < 0.0 {
         ctx.message(Diagnostic::plain_note(if equal_var {
             format!(
-                "F is below 1, so {} is negative; read it as no evidence of an effect",
+                "F is below 1, so {} is negative. Read it as no evidence of an effect",
                 which.label()
             )
         } else {
             format!(
-                "the classical F of the same sums of squares is {}, below 1, so {} is negative; read it as no evidence of an effect",
+                "the classical F of the same sums of squares is {}, below 1, so {} is negative. Read it as no evidence of an effect",
                 fixed(test.classical_f, 3),
                 which.label()
             )
@@ -571,7 +571,7 @@ pub fn anova(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             "omega squared = (SS between − (k − 1) MS within) / (SS total + MS within)"
         }
         Effect::OmegaF => {
-            "omega squared from F = (F − 1) / (F + (df within + 1) / (k − 1)), F being the classical one; with one term it is omega squared itself"
+            "omega squared from F = (F − 1) / (F + (df within + 1) / (k − 1)), F being the classical one. With one term it is omega squared itself"
         }
         Effect::Epsilon => "epsilon squared = (SS between − (k − 1) MS within) / SS total",
     };
@@ -640,19 +640,30 @@ pub fn anova(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         }),
         level: LEVEL,
         alpha: Some(testing::alpha(LEVEL)),
+        // The formula is a sentence of its own, opening with a capital.
         after: vec![if equal_var {
             format!(
-                "classical F over {} groups on the pooled within-group variance; {formula}",
-                count(k as u64)
+                "classical F over {} groups on the pooled within-group variance. {}",
+                count(k as u64),
+                capitalised(formula)
             )
         } else {
             format!(
-                "Welch's F over {} groups, the variances not assumed equal; {formula}",
-                count(k as u64)
+                "Welch's F over {} groups, the variances not assumed equal. {}",
+                count(k as u64),
+                capitalised(formula)
             )
         }],
         notes: Vec::new(),
         n: n.round() as usize,
         dropped,
     })))
+}
+
+/// A sentence's first letter in a capital: the formula under the table opens a sentence.
+fn capitalised(text: &str) -> String {
+    let mut chars = text.chars();
+    chars.next().map_or(String::new(), |first| {
+        first.to_uppercase().chain(chars).collect()
+    })
 }

@@ -741,7 +741,7 @@ fn two_terms_that_jump_are_spoken_of_as_two() {
     );
     assert!(out.contains("1016.2102"), "{out}");
     assert!(
-        out.contains("the slope of `exper` through `floor(exper / 10)` and `floor(exper / 7)` is a central difference with a step of 0.00021, right where the terms are smooth; at 358 rows a term jumps and has no slope"),
+        out.contains("the slope of `exper` through `floor(exper / 10)` and `floor(exper / 7)` is a central difference with a step of 0.00021, right where the terms are smooth. At 358 rows a term jumps and has no slope"),
         "{out}"
     );
     assert!(
@@ -766,7 +766,7 @@ fn a_slope_through_a_jump_is_warned_of_and_a_corner_is_not() {
         "{jump}"
     );
     assert!(
-        jump.contains("at 144 rows the term jumps and has no slope"),
+        jump.contains("At 144 rows the term jumps and has no slope"),
         "{jump}"
     );
     edge(
@@ -843,7 +843,7 @@ fn a_jump_is_told_at_the_row_whatever_the_unit_and_the_terms_beside_it() {
         "{W}w.reg(wage ~ educ + floor(exper / 10) + min(exper, 20)).margins(exper)\n"
     ));
     assert!(
-        beside.contains("the slope of `exper` through `floor(exper / 10)` and `min(exper, 20)` is a central difference with a step of 0.00021, right where the terms are smooth; at 144 rows the term jumps and has no slope"),
+        beside.contains("the slope of `exper` through `floor(exper / 10)` and `min(exper, 20)` is a central difference with a step of 0.00021, right where the terms are smooth. At 144 rows the term jumps and has no slope"),
         "{beside}"
     );
     assert!(
@@ -860,7 +860,7 @@ fn a_jump_is_told_at_the_row_whatever_the_unit_and_the_terms_beside_it() {
     for near in ["1.99999", "2.00001"] {
         let out = printed(&frame(near));
         assert!(
-            out.contains("is a central difference with a step of 0.000033, right where the term is smooth; at 1 row the term jumps and has no slope"),
+            out.contains("is a central difference with a step of 0.000033, right where the term is smooth. At 1 row the term jumps and has no slope"),
             "{near}: {out}"
         );
         assert!(
@@ -897,7 +897,7 @@ fn the_plain_boundaries_of_margins() {
         (
             "m.margins(female, at: {female: 1})",
             "Z0401",
-            "`female` is held at a value by `at:`, and its effect is the difference between its values",
+            "`female` is set to a value by `at:`, and its effect is the difference between its values",
         ),
         (
             "wages.reg(log(wage) ~ educ + exper, fe: firm).margins()",

@@ -109,7 +109,7 @@ log-likelihood -10,563.8, AIC 21,137.5, BIC 21,176.5
 glm: union ~ educ + exper + female, binomial, logit
 N = 18,390 (22 rows dropped for NA in model variables)
 standard errors: classical
-odds ratios: exp of the coefficients, standard errors by the delta method; z and p are those of the coefficients
+odds ratios: exp of the coefficients, standard errors by the delta method, and z and p are those of the coefficients
 
   term          odds ratio   std.error   z value   p value   95% CI
   (intercept)       0.2931      0.0322    -11.16    <0.001   [0.2362, 0.3635]

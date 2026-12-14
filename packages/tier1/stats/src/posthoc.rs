@@ -448,11 +448,11 @@ fn method_line(
                 "{over}, each on its own: p-values and intervals not adjusted for the number of comparisons"
             ),
             p_adjust::Method::BenjaminiHochberg | p_adjust::Method::BenjaminiYekutieli => format!(
-                "{name} over {over}: p-values adjusted for the false discovery rate; step-wise, so no intervals"
+                "{name} over {over}: p-values adjusted for the false discovery rate, step-wise and so with no intervals"
             ),
             p_adjust::Method::Holm | p_adjust::Method::Hochberg | p_adjust::Method::Hommel => {
                 format!(
-                    "{name} over {over}: p-values adjusted family-wise; step-wise, so no intervals"
+                    "{name} over {over}: p-values adjusted family-wise, step-wise and so with no intervals"
                 )
             }
         },
@@ -494,7 +494,7 @@ pub fn posthoc(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                 test.method
             ),
             "not the result of an `anova`",
-            "write `d.anova(y, group: g).posthoc()`; the comparisons rest on the group means and variances of that test",
+            "write `d.anova(y, group: g).posthoc()`. The comparisons rest on the group means and variances of that test",
         ));
     }
     let method = match args.get(METHOD) {
@@ -511,7 +511,7 @@ pub fn posthoc(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                     )
                     .in_file(ctx.script)
                     .primary(ctx.span_of(METHOD), "not a method")
-                    .help("tukey compares every pair of means on the pooled variance and games_howell on each pair's own variances; holm adjusts the pairwise t-tests without assuming more"),
+                    .help("tukey compares every pair of means on the pooled variance and games_howell on each pair's own variances. Holm adjusts the pairwise t-tests without assuming more"),
                 ));
             }
         },
@@ -555,7 +555,7 @@ pub fn posthoc(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                     )
                     .in_file(ctx.script)
                     .primary(ctx.span_of(TERM), "not used after the one-way form")
-                    .help("leave `term:` out; it is for `d.anova(y ~ a * b).posthoc(term: a)`"),
+                    .help("leave `term:` out. It is for `d.anova(y ~ a * b).posthoc(term: a)`"),
                 ));
             }
             one_way(
@@ -577,7 +577,7 @@ pub fn posthoc(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                     )
                     .in_file(ctx.script)
                     .primary(ctx.span_of(METHOD), "not after the form with a formula")
-                    .help("after one category alone, the form `d.anova(y, group: g).posthoc(method: games_howell)` has each group's variance; here `tukey` and the other methods compare the marginal means"),
+                    .help("after one category alone, the form `d.anova(y, group: g).posthoc(method: games_howell)` has each group's variance. Here `tukey` and the other methods compare the marginal means"),
                 ));
             }
             factorial(ctx, &test, (method, level), fit, term.as_deref())
@@ -761,7 +761,7 @@ fn one_way(
                     ctx.span_of(METHOD),
                     if one { "a group of one" } else { "no variation in one group" },
                 )
-                .help("`method: tukey` compares the pairs on the variance pooled across the groups, which admits such a group; or leave the group out with `where`"),
+                .help("`method: tukey` compares the pairs on the variance pooled across the groups, which admits such a group, or leave the group out with `where`"),
             )
         }
         _ => testing::internal(
@@ -774,14 +774,14 @@ fn one_way(
     // `anova` did.
     if !pooled && method.pools() {
         ctx.message(Diagnostic::plain_note(if method == Method::Tukey {
-            "`tukey` pools the variances of the groups, which the `anova` did not assume equal; `method: games_howell` compares the pairs without that assumption".to_string()
+            "`tukey` pools the variances of the groups, which the `anova` did not assume equal. `method: games_howell` compares the pairs without that assumption".to_string()
         } else {
-            "`scheffe` pools the variances of the groups, which the `anova` did not assume equal; `method: holm` compares the pairs by Welch's t-tests".to_string()
+            "`scheffe` pools the variances of the groups, which the `anova` did not assume equal. `method: holm` compares the pairs by Welch's t-tests".to_string()
         }));
     }
     if pooled && method.own_variances() {
         ctx.message(Diagnostic::plain_note(
-            "`games_howell` takes each group's own variance, where the `anova` assumed them equal; `method: tukey` compares the pairs on the pooled variance".to_string(),
+            "`games_howell` takes each group's own variance, where the `anova` assumed them equal. `method: tukey` compares the pairs on the pooled variance".to_string(),
         ));
     }
     let k = summaries.len();
@@ -789,16 +789,16 @@ fn one_way(
     let n: f64 = summaries.iter().map(|g| g.n).sum();
     let variance_line = match result.pooled_df {
         Some(df) => format!(
-            "pooled within-group variance on {} degrees of freedom; N = {}",
+            "pooled within-group variance on {} degrees of freedom, N = {}",
             degrees_text(df),
             count_text(n)
         ),
         None if method.own_variances() => format!(
-            "each pair on its two groups' own variances and Welch's degrees of freedom; N = {}",
+            "each pair on its two groups' own variances and Welch's degrees of freedom, N = {}",
             count_text(n)
         ),
         None => format!(
-            "Welch's t-test of each pair, the variances not assumed equal; N = {}",
+            "Welch's t-test of each pair, the variances not assumed equal, N = {}",
             count_text(n)
         ),
     };
@@ -871,14 +871,14 @@ fn factorial(
                 "`posthoc` compares the levels of a category, but no term of `{formula}` is a category or an interaction of categories"
             ),
             "no category among the terms",
-            "a numeric variable has a slope and no levels; `category(x)` in the formula treats its values as levels",
+            "a numeric variable has a slope and no levels. `category(x)` in the formula treats its values as levels",
         ));
     }
     let example = || {
         let interaction = comparable.iter().find(|label| label.contains(':'));
         match interaction {
             Some(label) => format!(
-                "`term: {}` compares the marginal means of `{}`; `term: \"{label}\"` compares every pair of cells",
+                "`term: {}` compares the marginal means of `{}`. `term: \"{label}\"` compares every pair of cells",
                 comparable[0], comparable[0]
             ),
             None => format!(
@@ -930,7 +930,7 @@ fn factorial(
                     .in_file(ctx.script)
                     .primary(ctx.span_of(TERM), "not a term of the model")
                     .help(format!(
-                        "the terms whose levels `posthoc` compares: {}; an interaction is written in quotes, `term: \"a:b\"`",
+                        "the terms whose levels `posthoc` compares: {}. An interaction is written in quotes, `term: \"a:b\"`",
                         listed(&comparable)
                     )),
                 ));
@@ -999,7 +999,7 @@ fn factorial(
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(TERM), "nothing to compare")
-            .help("with an interaction in the model, a marginal mean needs a row in every combination of its level with the levels of the other category; `tabulate` shows the cells, and the model without the interaction can estimate every mean"),
+            .help("with an interaction in the model, a marginal mean needs a row in every combination of its level with the levels of the other category. `tabulate` shows the cells, and the model without the interaction can estimate every mean"),
         ));
     }
     if !undetermined.is_empty() {
@@ -1013,7 +1013,7 @@ fn factorial(
             )
         };
         ctx.message(Diagnostic::plain_note(format!(
-            "the marginal {} of {} cannot be estimated ({cause}) and {} left out; the comparisons are among the other {}",
+            "the marginal {} of {} cannot be estimated ({cause}) and {} left out. The comparisons are among the other {}",
             if labels.len() == 1 { "mean" } else { "means" },
             listed(&labels),
             if labels.len() == 1 { "is" } else { "are" },
@@ -1109,7 +1109,7 @@ fn factorial(
                 method_line(method, k, m, result.pooled_df, "marginal means", level),
                 definition,
                 format!(
-                    "residual variance of the model on {} degrees of freedom; N = {}",
+                    "residual variance of the model on {} degrees of freedom, N = {}",
                     degrees_text(fit.residual_df),
                     count_text(fit.n)
                 ),

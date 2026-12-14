@@ -226,7 +226,7 @@ pub fn p_adjust(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                     )
                     .in_file(ctx.script)
                     .primary(ctx.span_of(METHOD), "not a method")
-                    .help("holm controls the family-wise error rate without Bonferroni's loss of power; bh and by control the false discovery rate"),
+                    .help("holm controls the family-wise error rate without Bonferroni's loss of power, and bh and by control the false discovery rate"),
                 ));
             }
         },
@@ -267,7 +267,7 @@ fn list_of_p_values(ctx: &CallContext<'_>, items: &[Value]) -> Result<Vec<Option
                     )
                     .in_file(ctx.script)
                     .primary(ctx.span_of(P), "not a list of numbers")
-                    .help("a p-value is a number between 0 and 1; `NA` is kept in its place"),
+                    .help("a p-value is a number between 0 and 1. `NA` is kept in its place"),
                 ));
             }
         };
@@ -285,7 +285,7 @@ fn list_of_p_values(ctx: &CallContext<'_>, items: &[Value]) -> Result<Vec<Option
                 )
                 .in_file(ctx.script)
                 .primary(ctx.span_of(P), "not a p-value")
-                .help("check the list; `NA` stands for a p-value that is missing"),
+                .help("check the list. `NA` stands for a p-value that is missing"),
             ));
         }
         p.push(value);
@@ -340,7 +340,7 @@ fn column_of_p_values(
                 )
                 .in_file(ctx.script)
                 .primary(ctx.span_of(P), "not a p-value")
-                .help("`NA` stands for a p-value that is missing; the row is counted in the frame as the verb receives it, after any `where` or `sort` before it"),
+                .help("`NA` stands for a p-value that is missing. The row is counted in the frame as the verb receives it, after any `where` or `sort` before it"),
             ));
         }
         p.push(value);

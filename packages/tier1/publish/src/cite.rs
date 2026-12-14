@@ -199,7 +199,7 @@ pub fn cite(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                     )
                     .in_file(ctx.script)
                     .primary(ctx.span_of(WHAT), "nothing of this name to cite")
-                    .help("name a function, as `cite(t_test)`, or a dataset, as `cite(wages)`; `cite()` is Zeff itself, and `fit.cite()` the methods a fit used"),
+                    .help("name a function, as `cite(t_test)`, or a dataset, as `cite(wages)`. `cite()` is Zeff itself, and `fit.cite()` the methods a fit used"),
                 ));
             }
             let mut cited = Vec::new();

@@ -32,8 +32,8 @@ each row tests H0: the two population means are equal, against H1: they differ
   South − West         4.240       0.365     11.62    <0.001   [3.302, 5.178]
 
 Tukey's HSD over 6 comparisons of 4 groups: p-values and intervals from the studentized range, family-wise
-pooled within-group variance on 2,396 degrees of freedom; N = 2,400
-note: `tukey` pools the variances of the groups, which the `anova` did not assume equal; `method: games_howell` compares the pairs without that assumption (line 2)
+pooled within-group variance on 2,396 degrees of freedom, N = 2,400
+note: `tukey` pools the variances of the groups, which the `anova` did not assume equal. `method: games_howell` compares the pairs without that assumption (line 2)
 
 ## What it uses
 posthoc method: level:

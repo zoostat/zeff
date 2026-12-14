@@ -168,3 +168,13 @@ At 9c the messages of the four packages follow #386 in the form of 9b: `merge: 2
 **For the owner.** Nothing to decide.
 
 **Next.** Step 9d, `[function]` (model 2 · high): the messages of `stats`, `dist`, `results` and `publish`.
+
+## 14 December 2026, step 9d: the messages of `stats`, `dist`, `results` and `publish`
+
+These messages follow #386, the lines under a result among them: `N = 18,179 (233 rows dropped for NA in model variables, no singletons)`. Under a one-way `anova`, the formula of the effect size is a sentence of its own. Fourteen printed outputs of the conformance record changed. With the old wording put back, each gave its old digest, so no figure moved. The style check counts 169 messages.
+
+**Green.** The routine; the web host's tests by hand.
+
+**For the owner.** Nothing to decide.
+
+**Next.** Step 9e, `[function]` (model 2 · high): the messages of `plot`, `regress`, `glm`, `measure` and `identify`. After it, the check refuses a message that breaks the style.

@@ -146,7 +146,7 @@ error[Z0401]: `p:` of `chi2_test` has 3 proportions, but `x` has 2 values: a, b
 2 | d.chi2_test(x, p: [0.5, 0.3, 0.2])
   |                   ^^^^^^^^^^^^^^^ one proportion per value
   |
-  = help: write the proportions in the order the values are listed; a category that no row holds is named with `levels:`, as in `levels: ["a", "b", "c"]`, and counts 0
+  = help: write the proportions in the order the values are listed. A category that no row holds is named with `levels:`, as in `levels: ["a", "b", "c"]`, and counts 0
 
 let d = frame(x = ["a", "a", "b"])
 d.chi2_test(x, p: [0.5, 0.5], levels: ["a", "c"])
@@ -157,7 +157,7 @@ error[Z0401]: `x` holds the value b, which `levels:` of `chi2_test` does not nam
 2 | d.chi2_test(x, p: [0.5, 0.5], levels: ["a", "c"])
   |                                       ^^^^^^^^^^ a value of the variable left out
   |
-  = help: name every value the variable holds, and those it could hold, in the order of `p:`; the rows hold: a, b
+  = help: name every value the variable holds, and those it could hold, in the order of `p:`. The rows hold: a, b
 
 let d = frame(x = ["a", "a", "b"])
 d.chi2_test(x, p: [0.5, 0.5], levels: ["a", "b", "c"])
@@ -190,7 +190,7 @@ error[Z0401]: `levels:` of `chi2_test` names the categories of a fit to `p:`, an
 2 | d.chi2_test(x, y, levels: ["a", "b"])
   |                           ^^^^^^^^^^ `levels:` without `p:`
   |
-  = help: write `chi2_test(var, p: [0.5, 0.3, 0.2], levels: ["a", "b", "c"])`; a test of independence takes its values from the two variables
+  = help: write `chi2_test(var, p: [0.5, 0.3, 0.2], levels: ["a", "b", "c"])`. A test of independence takes its values from the two variables
 
 let d = frame(x = ["a", "a", "b"])
 d.chi2_test(x, p: [0.5, 0.5], levels: [[1], [2]])

@@ -52,7 +52,7 @@ Comparing models of different outcomes. The test asks whether more terms explain
 > let m2 = wages.reg(wage ~ educ + exper + female)
 > m2.compare(m1)
 error[Z0416]: `compare` needs two regressions of one outcome, but these are of `wage` and of `log(wage)`
-  = help: a test of nested models asks whether more terms explain the same outcome better; fit both models to one outcome
+  = help: a test of nested models asks whether more terms explain the same outcome better. Fit both models to one outcome
 
 Fit both models to one outcome.
 

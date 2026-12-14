@@ -151,7 +151,7 @@ pub fn kruskal_test(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail
             )
             .in_file(ctx.script)
             .primary(ctx.callee_span, "no `group:`")
-            .help("write `kruskal_test(var, group: g)`; a test of one variable against a centre is `wilcoxon_test`"),
+            .help("write `kruskal_test(var, group: g)`. A test of one variable against a centre is `wilcoxon_test`"),
         ));
     };
     let weights = frequency_weights(ctx, &frame, &args)?;
@@ -191,7 +191,7 @@ pub fn kruskal_test(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(GROUP), format!("`{group_name}`"))
-            .help("the groups are the values of the variable among the rows kept; `where` or `recode` may give more"),
+            .help("the groups are the values of the variable among the rows kept. `where` or `recode` may give more"),
         ));
     }
     let Some(test) = kruskal(&samples) else {

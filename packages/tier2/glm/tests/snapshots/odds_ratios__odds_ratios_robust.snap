@@ -5,7 +5,7 @@ expression: "parts[1]"
 glm: union ~ educ + exper + female, binomial, logit
 N = 18,390 (22 rows dropped for NA in model variables)
 standard errors: robust (HC1)
-odds ratios: exp of the coefficients, standard errors by the delta method; z and p are those of the coefficients
+odds ratios: exp of the coefficients, standard errors by the delta method, and z and p are those of the coefficients
 
   term          odds ratio   std.error   z value   p value   90% CI
   (intercept)       0.2931      0.0320    -11.24    <0.001   [0.2449, 0.3507]

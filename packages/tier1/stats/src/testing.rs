@@ -122,7 +122,7 @@ pub fn weights(
                 .in_file(ctx.script)
                 .primary(span, "sampling weights")
                 .help(format!(
-                    "a regression with robust standard errors gives design-based inference, `reg(y ~ 1, weights: {var}, se: robust)`; frequency or analytic weights are taken with `weight_type: frequency` or `weight_type: analytic`"
+                    "a regression with robust standard errors gives design-based inference, `reg(y ~ 1, weights: {var}, se: robust)`. Frequency or analytic weights are taken with `weight_type: frequency` or `weight_type: analytic`"
                 )),
             ));
         }
@@ -180,7 +180,7 @@ pub fn weights(
             )
             .primary(span, "a weight is never negative")
             .help(format!(
-                "`where({var} >= 0)` keeps the rows with a usable weight; a zero weight leaves its row out"
+                "`where({var} >= 0)` keeps the rows with a usable weight. A zero weight leaves its row out"
             )),
             WeightError::Infinite { rows, count: n } => Diagnostic::error(
                 "Z0401",
@@ -214,7 +214,7 @@ pub fn weights(
                 ),
             )
             .primary(span, "more observations than a count can hold")
-            .help("frequency weights count the observations each row stands for; check that `weights:` names the count and not a measurement"),
+            .help("frequency weights count the observations each row stands for. Check that `weights:` names the count and not a measurement"),
         };
         fail(diagnostic.in_file(ctx.script))
     })
@@ -246,7 +246,7 @@ pub fn groups(
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(slot), "not a grouping variable")
-            .help("a group is a value shared by its rows; `bin` makes groups from a number, by breaks or by quantiles"),
+            .help("a group is a value shared by its rows. `bin` makes groups from a number, by breaks or by quantiles"),
         )
     };
     if matches!(
@@ -319,9 +319,9 @@ pub fn two_groups(
             .in_file(ctx.script)
             .primary(ctx.span_of(slot), format!("`{var}`"))
             .help(if levels > 2 {
-                "`anova` compares several groups and `kruskal_test` ranks them; `where` keeps two of them for this test"
+                "`anova` compares several groups and `kruskal_test` ranks them. `where` keeps two of them for this test"
             } else {
-                "a two-group test needs rows of two values of the variable; `where` or `recode` may give them"
+                "a two-group test needs rows of two values of the variable. `where` or `recode` may give them"
             }),
         ));
     }
@@ -427,7 +427,7 @@ pub fn holds_infinity(ctx: &CallContext<'_>, name: &str, rows: &[usize], slot: u
         .in_file(ctx.script)
         .primary(ctx.span_of(slot), "a variable with Inf")
         .help(format!(
-            "an infinite value cannot be computed with; `where({name} != Inf && {name} != -Inf)` drops the rows, or recode them"
+            "an infinite value cannot be computed with. `where({name} != Inf && {name} != -Inf)` drops the rows, or recode them"
         )),
     )
 }
@@ -450,7 +450,7 @@ pub fn undersized(ctx: &CallContext<'_>, name: &str, slot: usize) -> Fail {
         .in_file(ctx.script)
         .primary(ctx.span_of(slot), "a variable too small to square")
         .help(format!(
-            "multiply the variable by a power of ten first, `add({name}_u = {name} * 1e150)`, and read the result in those units; no p-value changes"
+            "multiply the variable by a power of ten first, `add({name}_u = {name} * 1e150)`, and read the result in those units. No p-value changes"
         )),
     )
 }
@@ -465,7 +465,7 @@ pub fn oversized(ctx: &CallContext<'_>, name: &str, slot: usize) -> Fail {
         .in_file(ctx.script)
         .primary(ctx.span_of(slot), "a variable too large to square")
         .help(format!(
-            "divide the variable by a power of ten first, `add({name}_m = {name} / 1e6)`, and read the result in those units; no p-value changes"
+            "divide the variable by a power of ten first, `add({name}_m = {name} / 1e6)`, and read the result in those units. No p-value changes"
         )),
     )
 }
@@ -590,7 +590,7 @@ pub fn few_enough_to_repeat(
         )
         .in_file(ctx.script)
         .primary(ctx.span_of(slot), "too many observations to rank")
-        .help("a test of means takes counts of any size (`t_test`, `anova`); or rank a sample of the rows"),
+        .help("a test of means takes counts of any size (`t_test`, `anova`), or rank a sample of the rows"),
     ))
 }
 
@@ -671,7 +671,7 @@ pub fn complete_rows(
         parts.push(format!("{} with zero weight left out", rows(zero_weight)));
     }
     if !parts.is_empty() {
-        ctx.message(Diagnostic::plain_note(parts.join("; ")));
+        ctx.message(Diagnostic::plain_note(parts.join(", ")));
     }
     (kept, dropped)
 }
@@ -756,7 +756,7 @@ pub fn cross_table(
             )
             .in_file(ctx.script)
             .primary(ctx.span_of(slot), "too few values")
-            .help("a cross-table needs at least two rows and two columns; check the rows kept and the `NA`s dropped"),
+            .help("a cross-table needs at least two rows and two columns. Check the rows kept and the `NA`s dropped"),
         ));
     }
     let mut observed = vec![vec![0.0f64; top.len()]; side.len()];

@@ -765,7 +765,7 @@ pub fn n_note(design: &Design) -> Option<String> {
     if parts.is_empty() {
         None
     } else {
-        Some(parts.join("; "))
+        Some(parts.join(", "))
     }
 }
 

@@ -97,7 +97,7 @@ error[Z0410]: `se: hc2` and `cluster:` exclude each other
 1 | dataset(wages).glm(union ~ educ + exper, family: binomial, se: hc2, cluster: worker)
   |                                                                ^^^ two kinds of standard error
   |
-  = help: clustered errors are CR1; leave `se:` out with `cluster:`
+  = help: clustered errors are CR1. Leave `se:` out with `cluster:`
 
 ====
 dataset(wages).glm(union ~ educ + exper, family: binomial, se: bootstrap)

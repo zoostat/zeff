@@ -4,23 +4,23 @@ expression: all
 ---
 note: `a` replaced the variable of that name (line 1)
 note: `b` replaced the variable of that name (line 1)
-error[Z0401]: `group:` belongs to the one-way form of `anova`; with a formula the groups are its terms
+error[Z0401]: `group:` belongs to the one-way form of `anova`. With a formula the groups are its terms
  --> scripts/main.zeff:2:27
   |
 2 | d.anova(y ~ a * b, group: a)
   |                           ^ not used with a formula
   |
-  = help: write the grouping variable as a term, `anova(y ~ g)`; or name the variable alone, `anova(y, group: g)`, for the one-way test
+  = help: write the grouping variable as a term, `anova(y ~ g)`, or name the variable alone, `anova(y, group: g)`, for the one-way test
 
 note: `a` replaced the variable of that name (line 1)
 note: `b` replaced the variable of that name (line 1)
-error[Z0401]: `equal_var:` belongs to the one-way form of `anova`; the table of a formula always pools the variance
+error[Z0401]: `equal_var:` belongs to the one-way form of `anova`. The table of a formula always pools the variance
  --> scripts/main.zeff:2:31
   |
 2 | d.anova(y ~ a * b, equal_var: true)
   |                               ^^^^ not used with a formula
   |
-  = help: leave `equal_var:` out; Welch's F, which does not pool, is `anova(y, group: g)`
+  = help: leave `equal_var:` out. Welch's F, which does not pool, is `anova(y, group: g)`
 
 note: `a` replaced the variable of that name (line 1)
 note: `b` replaced the variable of that name (line 1)
@@ -30,7 +30,7 @@ error[Z0401]: `type:` belongs to the factorial form of `anova`, which takes a fo
 2 | d.anova(y, group: a, type: 3)
   |                            ^ not used with a variable and `group:`
   |
-  = help: write the model as a formula, `anova(y ~ a * b, type: 3)`; the one-way test of a variable has one term and no type of sums of squares
+  = help: write the model as a formula, `anova(y ~ a * b, type: 3)`. The one-way test of a variable has one term and no type of sums of squares
 
 note: `a` replaced the variable of that name (line 1)
 note: `b` replaced the variable of that name (line 1)
@@ -58,7 +58,7 @@ error[Z0401]: `anova` adjusts every term for the grand mean, but the formula rem
 2 | d.anova(y ~ a * b - 1)
   |         ^^^^^^^^^^^^^ a model without an intercept
   |
-  = help: leave `- 1` out of the formula; `reg` fits a model without an intercept
+  = help: leave `- 1` out of the formula. `reg` fits a model without an intercept
 
 note: `a` replaced the variable of that name (line 1)
 note: `b` replaced the variable of that name (line 1)
@@ -68,7 +68,7 @@ error[Z0401]: the formula of `anova` has no term to test
 2 | d.anova(y ~ 1)
   |         ^^^^^ an intercept alone
   |
-  = help: write the terms on the right of `~`, `anova(y ~ a * b)`; a test of one mean against a value is `t_test` with `mu:`
+  = help: write the terms on the right of `~`, `anova(y ~ a * b)`. A test of one mean against a value is `t_test` with `mu:`
 
 note: `a` replaced the variable of that name (line 1)
 note: `b` replaced the variable of that name (line 1)
@@ -78,7 +78,7 @@ error[Z0411]: `weights:` of `anova` are sampling weights, which a test cannot us
 2 | d.anova(y ~ a + x, weights: w)
   |                             ^ sampling weights
   |
-  = help: a regression with robust standard errors gives design-based inference, `reg(y ~ 1, weights: w, se: robust)`; frequency or analytic weights are taken with `weight_type: frequency` or `weight_type: analytic`
+  = help: a regression with robust standard errors gives design-based inference, `reg(y ~ 1, weights: w, se: robust)`. Frequency or analytic weights are taken with `weight_type: frequency` or `weight_type: analytic`
 
 note: `a` replaced the variable of that name (line 1)
 note: `b` replaced the variable of that name (line 1)
@@ -89,7 +89,7 @@ error[Z0801]: no row remains for `anova`: the frame has no rows
 2 | d.where(y > 100).anova(y ~ a)
   |                  ^^^^^ nothing to estimate
   |
-  = help: a model needs rows; the frame's own steps left none
+  = help: a model needs rows. The frame's own steps left none
 
 note: `a` replaced the variable of that name (line 1)
 note: `b` replaced the variable of that name (line 1)
@@ -99,7 +99,7 @@ error[Z0401]: `a` has one level among the rows used, so `anova` has no groups of
 2 | d.where(a == "p").anova(y ~ a + b)
   |                         ^^^^^^^^^ a category of one level
   |
-  = help: a term needs two levels or more among the rows kept; leave the variable out of the formula, or keep more rows
+  = help: a term needs two levels or more among the rows kept. Leave the variable out of the formula, or keep more rows
 
 note: `a` replaced the variable of that name (line 1)
 note: `b` replaced the variable of that name (line 1)
@@ -129,7 +129,7 @@ error[Z0803]: `big` has values too large to compute with (above 1e150 in size)
 2 | d.add(big = x * 1e160).anova(y ~ a + big)
   |                              ^^^^^^^^^^^ a term too large to square
   |
-  = help: divide the variable by a power of ten first; no test of the model changes
+  = help: divide the variable by a power of ten first. No test of the model changes
 
 note: `a` replaced the variable of that name (line 1)
 note: `b` replaced the variable of that name (line 1)
@@ -139,7 +139,7 @@ error[Z0802]: no residual degrees of freedom: 12 observations and 12 estimated c
 2 | d.anova(y ~ a * b * x)
   |         ^^^^^^^^^^^^^ as many columns as observations, or more
   |
-  = help: F divides by the residual mean square, which needs more observations than the model has columns; an interaction of two categories needs a cell with two observations or more, or drop the interaction
+  = help: F divides by the residual mean square, which needs more observations than the model has columns. An interaction of two categories needs a cell with two observations or more, or drop the interaction
 
 note: `a` replaced the variable of that name (line 1)
 note: `b` replaced the variable of that name (line 1)
@@ -149,7 +149,7 @@ error[Z0802]: the model reproduces `y` exactly, so the residual sum of squares i
 2 | d.add(z = 2 * y + 1).anova(y ~ z)
   |                            ^^^^^ an essentially perfect fit
   |
-  = help: an analysis of variance needs variation the terms do not explain; check that no term is the outcome under another name
+  = help: an analysis of variance needs variation the terms do not explain. Check that no term is the outcome under another name
 
 note: `a` replaced the variable of that name (line 1)
 note: `b` replaced the variable of that name (line 1)
@@ -159,7 +159,7 @@ error[Z0401]: `type: 3` cannot adjust each term for every other: 1 of the model'
 2 | d.where(!(a == "r" && b == "v")).anova(y ~ a * b, type: 3)
   |                                                         ^ a combination of levels with no observations, or a term that repeats the others
   |
-  = help: `type: 2` tests each term whatever cells are empty; `tabulate` shows the cells of two categories
+  = help: `type: 2` tests each term whatever cells are empty. `tabulate` shows the cells of two categories
 
 note: `a` replaced the variable of that name (line 1)
 note: `b` replaced the variable of that name (line 1)

@@ -186,7 +186,7 @@ note: 30 of the 3,911 clusters hold one observation (line 4)
 > let m = wages.reg(log(wage) ~ educ + exper + exper^2 + female, fe: firm, cluster: firm)
 > m
 reg: log(wage) ~ educ + exper + exper^2 + female, fe: firm
-N = 18,179 (233 rows dropped for NA in model variables; no singletons)
+N = 18,179 (233 rows dropped for NA in model variables, no singletons)
 fixed effects: firm (397)
 standard errors: clustered by firm (397 clusters, CR1)
 

@@ -254,7 +254,7 @@ error[Z0401]: the outcome `industry` is a category, and this model needs a numbe
 1 | dataset(wages).reg(industry ~ educ)
   |                ^^^ a category on the left of `~`
   |
-  = help: `to(y, Int)` gives a category's codes; `glm` fits a yes-or-no outcome, `add(y_1 = y == "level")`; a model of several levels arrives with `multinomial` (release 1.7)
+  = help: `to(y, Int)` gives a category's codes. `glm` fits a yes-or-no outcome, `add(y_1 = y == "level")`. A model of several levels arrives with `multinomial` (release 1.7)
 [exit 1]
 
 > let f = log(wage) ~ educ
@@ -376,7 +376,7 @@ R² 0.098, adjusted R² 0.098
 
 > dataset(wages).reg(log(wage) ~ educ + female, weights: exper, weight_type: frequency)
 reg: log(wage) ~ educ + female
-N = 273,933 (the sum of the frequency weights over 17,839 rows; 233 rows dropped for NA in model variables; 340 rows with zero weight left out)
+N = 273,933 (the sum of the frequency weights over 17,839 rows, 233 rows dropped for NA in model variables, 340 rows with zero weight left out)
 weights: exper (frequency)
 standard errors: classical
 
@@ -409,7 +409,7 @@ error[Z0410]: `se: hc2` and `cluster:` exclude each other
 1 | dataset(wages).reg(log(wage) ~ educ + female, cluster: worker, se: hc2)
   |                                                                    ^^^ two kinds of standard error
   |
-  = help: clustered errors are CR1; leave `se:` out with `cluster:`
+  = help: clustered errors are CR1. Leave `se:` out with `cluster:`
 [exit 1]
 
 > dataset(wages).reg(log(wage) ~ educ + female, se: bootstrap)
@@ -456,7 +456,7 @@ error[Z0224]: `w` holds a negative weight in rows 73, 75, 154, 168, 231, 233, 23
 1 | dataset(wages).add(w = wage - 10).reg(log(wage) ~ educ, weights: w)
   |                                   ^^^ a weight below zero
   |
-  = help: weights are zero or positive; `where(w >= 0)` drops the rows, or recode them
+  = help: weights are zero or positive. `where(w >= 0)` drops the rows, or recode them
 [exit 1]
 
 > dataset(wages).add(w = hours / 7).reg(log(wage) ~ educ, weights: w, weight_type: frequency)
@@ -467,7 +467,7 @@ error[Z0401]: frequency weights are whole numbers, but `w` holds a fraction in r
 1 | dataset(wages).add(w = hours / 7).reg(log(wage) ~ educ, weights: w, weight_type: frequency)
   |                                   ^^^ a frequency weight with a fraction
   |
-  = help: a frequency weight counts how many times a row stands; `weight_type: analytic` or `sampling` takes any positive weight
+  = help: a frequency weight counts how many times a row stands. `weight_type: analytic` or `sampling` takes any positive weight
 [exit 1]
 
 > dataset(wages).add(w = to(worker == 1, Int) * 1e6 + 1).reg(log(wage) ~ educ, weights: w)
@@ -483,7 +483,7 @@ standard errors: robust (HC1)
 R² 0.000, adjusted R² 0.000
 --- messages ---
 warning[W1003]: extreme weights: the effective sample size is 7 of 18,201 rows (line 1)
-  = help: a few rows carry most of the weight; check them, or trim the weights
+  = help: a few rows carry most of the weight. Check them, or trim the weights
 warning[W1006]: 2 observations drive a coefficient: removing one moves an estimate by more than its standard error (rows 4, 6) (line 1)
   = help: check the row's values; `influence()` lists leverage, Cook's distance and studentized residuals by row
 [exit 0]
