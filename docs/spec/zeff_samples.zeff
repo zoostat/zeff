@@ -14,7 +14,7 @@
 //     [data]
 //     lfs = { path = "D:/surveys/lfs" }          # data roots are always read-only
 
-use functions::robustness                             // functions/robustness.zeff, shown in section 6; use comes first
+use functions::robustness                             // functions/robustness.zeff, shown in section 6. Use comes first
 
 seed(20261015)
 
@@ -221,7 +221,7 @@ frame(b = slopes).summary([b])                        // sampling distribution o
 // # 12. Reliability of a survey scale
 
 let engage = import("data/engagement.csv")
-engage.reliability([eng1..eng6], reverse: [eng4])     // alpha and item statistics, the fourth statement worded in reverse; omega from 1.12
+engage.reliability([eng1..eng6], reverse: [eng4])     // alpha and item statistics, the fourth statement worded in reverse. Omega from 1.12
 let engage = engage.add(eng4r = 6 - eng4)             // the fourth item the right way round, on its scale of 1 to 5
 let engage = engage.add(engagement = row([eng1..eng3, eng4r, eng5, eng6], stat: mean, min_valid: 5))
 
@@ -271,13 +271,13 @@ let means = wages.aggregate(
     by: [industry, female],
 )
 plot(means, x: industry, y: mean_lwage, color: female)
-    .bars(position: dodge)                            // values, since y is mapped; the baseline is zero
+    .bars(position: dodge)                            // values, since y is mapped. The baseline is zero
     .errorbars(low: mean_lwage - 1.96 * se, high: mean_lwage + 1.96 * se)
     .legend(top)
 
 // # Previews: syntax fixed now, available from 1.x
 
-// From 1.1: bootstrap SEs that tolerate failed draws (the engine release: threads, bootstrap, lazy chains)
+// From 1.1: bootstrap SEs that tolerate failed draws (the engine release of threads, bootstrap, lazy chains)
 //     let b = wages.glm(union ~ educ, family: binomial, se: bootstrap, reps: 2000, on_fail: skip)
 //
 // From 1.19: staggered difference-in-differences

@@ -211,3 +211,13 @@ About 365 places in these pages were rewritten, and the 28 long sentences were p
 **For the owner.** Nothing to decide.
 
 **Next.** Step 10g, `[function]` (model 2 · high): the diagnostic pages, the README and the sample script's comments; then the check refuses help pages and front pages.
+
+## 14 December 2026, step 10g: the diagnostic pages, the README and the sample script; the style check refuses everything
+
+About 200 places in the pages of the error and warning codes were rewritten, with 41 long sentences parted by hand. Four comments of the sample script were reworded and logged as a change of the specification. The README had no place left. The house-style check now fails on any place in the messages, the help pages or the front pages. Only wording changed: two stored outputs were renewed, `explain W1007` and the bug report of the sample script.
+
+**Green.** The routine; every test.
+
+**For the owner.** Nothing to decide.
+
+**Next.** Step 11 of the checklist.

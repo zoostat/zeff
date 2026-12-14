@@ -34,7 +34,7 @@ The script stopped with an error:
 The failing statement and the statements it depends on: 2 of the 75 statements of
 `scripts/main.zeff` (lines 19 and 24). Run alone, they fail in the same way.
 
-    use functions::robustness                             // functions/robustness.zeff, shown in section 6; use comes first
+    use functions::robustness                             // functions/robustness.zeff, shown in section 6. Use comes first
     seed(20261015)
     let wages = import(
         "data/wages.csv",

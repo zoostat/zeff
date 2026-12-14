@@ -23,17 +23,17 @@
 //! Messages that differ only in their numbers and in the code they quote are one place.
 //!
 //! A place that keeps its form on purpose is named in `style-exceptions.txt`, with the reason.
-//! An exception that no place needs any more is reported, so the list stays honest. Until the
-//! steps that rewrite the texts are done, the check refuses only the areas they have cleared; an
-//! area is refused from the step that clears it, by adding it to [`REFUSED`].
+//! An exception that no place needs any more is reported, so the list stays honest. Each area
+//! was refused from the step that cleared it, by adding it to [`REFUSED`]. Since step 10g of
+//! release 0.11.0 every area is refused, and so is an exception that no place needs.
 
 use std::collections::BTreeMap;
 use std::path::Path;
 use std::process::ExitCode;
 
 /// The areas whose places fail the check: the messages from step 9e of release 0.11.0, which
-/// cleared them. Step 10 adds the help pages and the front pages.
-const REFUSED: &[Area] = &[Area::Messages];
+/// cleared them, and the help pages and the front pages from step 10g, which cleared the last.
+const REFUSED: &[Area] = &[Area::Messages, Area::HelpPages, Area::FrontPages];
 
 /// The longest sentence the style allows, in words.
 const LONGEST: usize = 40;
@@ -1084,7 +1084,12 @@ pub fn check() -> ExitCode {
             "reported, nothing refused yet".to_string()
         } else {
             let names: Vec<&str> = REFUSED.iter().map(|a| a.name()).collect();
-            format!("refused in {}", names.join(" and "))
+            match names.split_last() {
+                Some((last, rest)) if !rest.is_empty() => {
+                    format!("refused in {} and {last}", rest.join(", "))
+                }
+                _ => format!("refused in {}", names.join("")),
+            }
         }
     );
     if refusing {
@@ -1477,6 +1482,13 @@ let w = import(\"x.csv\")   // read it; once
         assert_eq!(stale[0].path, "old.md");
         assert!(exceptions("a.md | no such rule | x | y\n").is_err());
         assert!(exceptions("a.md | semicolon | x\n").is_err());
+    }
+
+    #[test]
+    fn every_area_is_refused() {
+        for area in [Area::Messages, Area::HelpPages, Area::FrontPages] {
+            assert!(REFUSED.contains(&area), "{} are not refused", area.name());
+        }
     }
 
     #[test]

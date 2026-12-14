@@ -10253,3 +10253,11 @@ No example's code, output or table row changed, and the conformance record did n
 No example's code, output or table row changed, and no stored output moved.
 
 **Reason.** Release 0.11.0, step 10; open decision #386, point 1.
+
+## 14 December 2026: release 0.11.0, step 10g, the diagnostic pages, the README and the sample script; the check refuses every area
+
+**The pages.** About 200 places in the pages of the codes (`zeff explain`), by the method of 10a, and 41 long sentences parted by hand. "Held" and "carried" give way as in 10e and 10f: `check` "checked" a model against a graph, a variable is "kept fixed" or "fixed at" a value, a formula is "brought over" from R, and a `zeff:` file is "built-in". Where a colon introduced a list of alternatives, the list now reads "It may be that …, or that …" or "Or …", so that the parted sentences still read as alternatives and not as facts that all hold. The README had no place left. Four comments of the sample script were reworded and logged in `docs/spec_changes.md`, since the script is a normative document under the freeze (#40). No statement of the script changed.
+
+**The check.** `REFUSED` now holds every area: messages, help pages and front pages. A place in any of them, or an exception that no place needs, fails `check-style`, and so the routine. A test of the check's own asserts that every area is refused. The summary line names the areas as "messages, help pages and front pages".
+
+**Reason.** Release 0.11.0, step 10; open decision #386, point 1. Step 10 is done.
