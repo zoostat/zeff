@@ -171,3 +171,13 @@ About 340 places in these pages were rewritten. Lists of options now give each m
 **For the owner.** Nothing to decide.
 
 **Next.** Step 10d, `[function]` (model 2 · xhigh): the prose of `stats` and `dist`.
+
+## 14 December 2026, beside the release: open decision #391
+
+A Studio drawing of a logistic regression on `staff`, drawn outside the repository, found two things in the engine. First, `margins(at:)` keeps its held values only in the text of `term`. #391 is decided for option A: `estimates()` gains a column for each held variable, built at 0.13.0 before `prediction_plot`. Second, `pr.plot()` on a `margins` result is refused under Z0401 with a message that calls it a test; that message was passed to this release's session to correct. Only the register and the change log were changed.
+
+**Green.** No code changed.
+
+**For the owner.** Nothing to decide.
+
+**Next.** Step 10d, `[function]` (model 2 · xhigh): the prose of `stats` and `dist`.
