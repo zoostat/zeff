@@ -2,7 +2,7 @@
 source: crates/zeff-engine/tests/spread_in_zeff.rs
 expression: "zeff_engine::help::help_text(registry, \"iqr\").unwrap()"
 ---
-iqr — Interquartile range                                              data · tier 1 · since 0.5.0 · 1.0 · closed form
+iqr: Interquartile range                                                   data, tier 1, since 0.5.0, 1.0, closed form
 
 USAGE
     data.iqr(var, type: Int = 7)

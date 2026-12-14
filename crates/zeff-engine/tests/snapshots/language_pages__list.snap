@@ -2,7 +2,7 @@
 source: crates/zeff-engine/tests/language_pages.rs
 expression: printed
 ---
-The language · Zeff VERSION · 18 pages
+The language: Zeff VERSION, 18 pages
 
     Values and types               What a script computes with: numbers, text, true and false,
                                    dates, and the types they have.

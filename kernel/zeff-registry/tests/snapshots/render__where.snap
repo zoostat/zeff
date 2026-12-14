@@ -2,7 +2,7 @@
 source: kernel/zeff-registry/tests/render.rs
 expression: ours
 ---
-where — Keep the rows where a condition is true                              data · tier 1 · since 0.2.0 · 1.0 · exact
+where: Keep the rows where a condition is true                                   data, tier 1, since 0.2.0, 1.0, exact
 
 USAGE
     data.where(condition)

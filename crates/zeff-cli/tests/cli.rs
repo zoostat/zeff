@@ -138,7 +138,7 @@ fn help_explains_a_code() {
     assert_eq!(code(&o), 0, "{}", err(&o));
     assert_eq!(err(&o), "");
     let text = out(&o);
-    assert!(text.starts_with("Z0101 — "), "{text}");
+    assert!(text.starts_with("Z0101: "), "{text}");
     for part in ["MEANING", "COMMON CAUSES", "EXAMPLE", "FIX"] {
         assert!(text.contains(&format!("\n{part}\n")), "{part} in\n{text}");
     }
@@ -644,7 +644,7 @@ fn zeff_help_prints_a_functions_page() {
     let o = zeff(dir.path(), &["help", "mean"]);
     assert_eq!(code(&o), 0, "{}", err(&o));
     let text = out(&o);
-    assert!(text.starts_with("mean — Mean of a variable"), "{text}");
+    assert!(text.starts_with("mean: Mean of a variable"), "{text}");
     assert!(
         text.contains("\nUSAGE\n    data.mean(var, by: Vars, weights: Var, weight_type: frequency | analytic | sampling = sampling)\n"),
         "{text}"
@@ -686,7 +686,7 @@ fn zeff_explain_prints_a_codes_page_and_lists_the_codes() {
         assert_eq!(code(&o), 0, "{}", err(&o));
         assert_eq!(err(&o), "");
         let text = out(&o);
-        assert!(text.starts_with(&format!("{name} — ")), "{text}");
+        assert!(text.starts_with(&format!("{name}: ")), "{text}");
         for part in ["\nMEANING\n", "\nCOMMON CAUSES\n", "\nEXAMPLE\n", "\nFIX\n"] {
             assert!(text.contains(part), "{name}: {part}");
         }
@@ -714,7 +714,7 @@ fn zeff_explain_prints_a_codes_page_and_lists_the_codes() {
         assert!(
             record["markdown"]
                 .as_str()
-                .is_some_and(|page| page.starts_with(&format!("# {name} — ")))
+                .is_some_and(|page| page.starts_with(&format!("# {name}: ")))
         );
         for part in ["title", "meaning", "fix"] {
             assert!(
@@ -1081,7 +1081,7 @@ fn zeff_help_lists_the_pages_of_the_language_and_opens_one() {
     let text = out(&list);
     assert!(
         text.starts_with(&format!(
-            "The language · Zeff {} · ",
+            "The language: Zeff {}, ",
             env!("CARGO_PKG_VERSION")
         )),
         "{text}"
@@ -1095,7 +1095,7 @@ fn zeff_help_lists_the_pages_of_the_language_and_opens_one() {
     // A word of the language: `zeff help NA`, and `zeff help let`.
     assert_eq!(out(&zeff(dir.path(), &["help", "NA"])), out(&page));
     assert!(
-        out(&zeff(dir.path(), &["help", "let"])).starts_with("Names and `let` — the language\n")
+        out(&zeff(dir.path(), &["help", "let"])).starts_with("Names and `let`: the language\n")
     );
     let none = zeff(dir.path(), &["help", "language", "zzz"]);
     assert_eq!(code(&none), 1);
@@ -1115,7 +1115,7 @@ fn zeff_help_lists_the_methods_and_opens_one() {
     let text = out(&index);
     assert!(
         text.starts_with(&format!(
-            "Index of methods · Zeff {} · ",
+            "Index of methods: Zeff {}, ",
             env!("CARGO_PKG_VERSION")
         )),
         "{text}"
@@ -1157,7 +1157,7 @@ fn zeff_help_lists_a_package_and_says_when_a_function_arrives() {
     insta::assert_snapshot!("help_data", out(&o));
     let core = zeff(dir.path(), &["help", "core"]);
     assert!(
-        out(&core).starts_with("core · tier 0 · 72 of 74 functions in this release"),
+        out(&core).starts_with("core: tier 0, 72 of 74 functions in this release"),
         "{}",
         out(&core)
     );
@@ -1173,7 +1173,7 @@ fn zeff_help_lists_a_package_and_says_when_a_function_arrives() {
     let two_homes = zeff(dir.path(), &["help", "aggregate"]);
     let text = out(&two_homes);
     assert!(
-        text.starts_with("aggregate — One row per group with reducers"),
+        text.starts_with("aggregate: One row per group with reducers"),
         "{text}"
     );
     assert!(
@@ -1192,20 +1192,20 @@ fn zeff_help_lists_a_package_and_says_when_a_function_arrives() {
     let two_tiers = zeff(dir.path(), &["help", "append"]);
     let text = out(&two_tiers);
     assert!(
-        text.starts_with("append is two functions. Choose one by what it is called on.\n\nappend · of a list — A new list with an item added\n"),
+        text.starts_with("append is two functions. Choose one by what it is called on.\n\nappend of a list: A new list with an item added\n"),
         "{text}"
     );
     assert!(
-        text.contains("\nappend · of a frame — Stack another frame's rows below")
-            && text.contains("    core package · its page: zeff help append of a list\n")
-            && text.contains("    data package · its page: zeff help append of a frame\n")
+        text.contains("\nappend of a frame: Stack another frame's rows below")
+            && text.contains("    core package, its page: zeff help append of a list\n")
+            && text.contains("    data package, its page: zeff help append of a frame\n")
             && !text.contains("arrives with"),
         "{text}"
     );
     let one = zeff(dir.path(), &["help", "append", "of", "a", "frame"]);
     assert_eq!(code(&one), 0);
     assert!(
-        out(&one).starts_with("append · of a frame — Stack another frame's rows below"),
+        out(&one).starts_with("append of a frame: Stack another frame's rows below"),
         "{}",
         out(&one)
     );
@@ -1222,17 +1222,17 @@ fn zeff_help_lists_a_package_and_says_when_a_function_arrives() {
     );
     // A name with one function is its page, whatever is asked of it.
     let single = zeff(dir.path(), &["help", "mean"]);
-    assert!(out(&single).starts_with("mean — "), "{}", out(&single));
+    assert!(out(&single).starts_with("mean: "), "{}", out(&single));
     // Frames in `data`, results in `results`: the same, by the same rule.
     let two_shipped = zeff(dir.path(), &["help", "summary"]);
     assert!(
-        out(&two_shipped).starts_with("summary is two functions. Choose one by what it is called on.\n\nsummary · of a frame — Table of N, missing, mean, SD, min and max\n"),
+        out(&two_shipped).starts_with("summary is two functions. Choose one by what it is called on.\n\nsummary of a frame: Table of N, missing, mean, SD, min and max\n"),
         "{}",
         out(&two_shipped)
     );
     assert!(
         out(&two_shipped)
-            .contains("\nsummary · of a result — The printed summary of a result as a table\n")
+            .contains("\nsummary of a result: The printed summary of a result as a table\n")
             && !out(&two_shipped).contains("arrives with"),
         "{}",
         out(&two_shipped)
@@ -1240,11 +1240,11 @@ fn zeff_help_lists_a_package_and_says_when_a_function_arrives() {
     // A package that shares its name with a function (open decision #216, part 1): the
     // function's page, or the chooser, says so, and `zeff help package <name>` lists it.
     for (name, first) in [
-        ("text", "text · tier 1 · "),
-        ("plot", "plot · tier 1 · "),
+        ("text", "text: tier 1, "),
+        ("plot", "plot: tier 1, "),
         (
             "datasets",
-            "datasets · tier 1 · 2 of 2 functions in this release\n\n  dataset ",
+            "datasets: tier 1, 2 of 2 functions in this release\n\n  dataset ",
         ),
     ] {
         let page = zeff(dir.path(), &["help", name]);
@@ -1300,7 +1300,7 @@ fn zeff_help_lists_a_package_and_says_when_a_function_arrives() {
     let package_part = zeff(dir.path(), &["help", "publish"]);
     assert_eq!(
         out(&package_part),
-        "publish · tier 1 · 2 of 2 functions in this release\n\n  cite     Citation details, as a table of references\n  report   Publication table of several regressions\n"
+        "publish: tier 1, 2 of 2 functions in this release\n\n  cite     Citation details, as a table of references\n  report   Publication table of several regressions\n"
     );
     let package_later = zeff(dir.path(), &["help", "web"]);
     assert_eq!(
@@ -1855,12 +1855,12 @@ fn zeff_help_prints_a_module_function_s_page_inside_the_project() {
     let o = zeff(&project, &["help", "share_missing"]);
     assert_eq!(code(&o), 0, "{}", err(&o));
     assert!(
-        out(&o).starts_with("share_missing — Share of rows where a variable is missing."),
+        out(&o).starts_with("share_missing: Share of rows where a variable is missing."),
         "{}",
         out(&o)
     );
     assert!(
-        out(&o).contains("functions/clean.zeff · a function of this project"),
+        out(&o).contains("functions/clean.zeff, a function of this project"),
         "{}",
         out(&o)
     );
@@ -1870,7 +1870,7 @@ fn zeff_help_prints_a_module_function_s_page_inside_the_project() {
     assert_eq!(code(&o), 0, "{}", err(&o));
     let o = zeff(&project, &["help", "mean"]);
     assert_eq!(code(&o), 0, "{}", err(&o));
-    assert!(out(&o).contains("data · tier 1"), "{}", out(&o));
+    assert!(out(&o).contains("data, tier 1"), "{}", out(&o));
 }
 
 #[test]
@@ -2120,7 +2120,7 @@ fn deny_warnings_and_pragmas_through_the_program() {
     let o = zeff(&project, &["help", "Z0317"]);
     assert_eq!(code(&o), 0, "{}", err(&o));
     assert!(
-        out(&o).starts_with("Z0317 — a pragma that cannot be applied"),
+        out(&o).starts_with("Z0317: a pragma that cannot be applied"),
         "{}",
         out(&o)
     );
@@ -2705,7 +2705,7 @@ fn zeff_run_under_a_memory_budget_refuses_a_statement_that_would_pass_it() {
     let o = zeff(&project, &["help", "Z0704"]);
     assert_eq!(code(&o), 0);
     assert!(
-        out(&o).starts_with("Z0704 — a step would pass the memory budget\n"),
+        out(&o).starts_with("Z0704: a step would pass the memory budget\n"),
         "{}",
         out(&o)
     );

@@ -2,7 +2,7 @@
 source: kernel/zeff-registry/tests/render.rs
 expression: page
 ---
-reg — Linear regression by least squares, with fixed effects        regress · tier 2 · since 0.4.0 · 1.0 · closed form
+reg: Linear regression by least squares, with fixed effects             regress, tier 2, since 0.4.0, 1.0, closed form
 
 USAGE
     data.reg(formula, fe: Terms, se: classical | robust | hc2 | hc3 = classical, level: Float = 0.95)

@@ -2,7 +2,7 @@
 source: crates/zeff-engine/tests/zeff_builtins.rs
 expression: page
 ---
-builtin_fixture — Scale the absolute value of a number                       core · tier 0 · since 0.5.0 · 1.0 · exact
+builtin_fixture: Scale the absolute value of a number                            core, tier 0, since 0.5.0, 1.0, exact
 
 USAGE
     builtin_fixture(x, scale: Float = _two())

@@ -2,7 +2,7 @@
 source: crates/zeff-cli/tests/cli.rs
 expression: text
 ---
-Z0101 — no such name
+Z0101: no such name
 
 MEANING
     A name is not a variable of the frame (inside a frame method), not a binding made with `let`,

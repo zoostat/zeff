@@ -5,7 +5,7 @@ expression: all
 > let d = import("data/small.csv")
 > d.|mean(a)
 1:2-1:6, a function
-    mean — Mean of a variable                                              data · tier 1 · since 0.1.0 · 1.0 · closed form
+    mean: Mean of a variable                                                   data, tier 1, since 0.1.0, 1.0, closed form
     
     IN BRIEF
         - `d.mean(wage)`: the mean of a variable, one value.
@@ -14,7 +14,7 @@ expression: all
 > let d = import("data/small.csv")
 > d.me|an(a)
 1:2-1:6, a function
-    mean — Mean of a variable                                              data · tier 1 · since 0.1.0 · 1.0 · closed form
+    mean: Mean of a variable                                                   data, tier 1, since 0.1.0, 1.0, closed form
     
     IN BRIEF
         - `d.mean(wage)`: the mean of a variable, one value.
@@ -23,7 +23,7 @@ expression: all
 > let d = import("data/small.csv")
 > d.mean|(a)
 1:2-1:6, a function
-    mean — Mean of a variable                                              data · tier 1 · since 0.1.0 · 1.0 · closed form
+    mean: Mean of a variable                                                   data, tier 1, since 0.1.0, 1.0, closed form
     
     IN BRIEF
         - `d.mean(wage)`: the mean of a variable, one value.
@@ -32,7 +32,7 @@ expression: all
 > let d = import("data/small.csv")
 > d.summ|ary
 1:2-1:9, a function
-    summary — Table of N, missing, mean, SD, min and max                   data · tier 1 · since 0.1.0 · 1.0 · closed form
+    summary: Table of N, missing, mean, SD, min and max                        data, tier 1, since 0.1.0, 1.0, closed form
     
     IN BRIEF
         - `d.summary()`: every variable of numbers, one row each: N, missing, mean, sd, min and max.
@@ -43,7 +43,7 @@ expression: all
 >     .where(a > 1)
 >     .re|g(b ~ a)
 3:5-3:8, a function
-    reg — Linear regression by least squares, with fixed effects        regress · tier 2 · since 0.4.0 · 1.0 · closed form
+    reg: Linear regression by least squares, with fixed effects             regress, tier 2, since 0.4.0, 1.0, closed form
     
     IN BRIEF
         - `d.reg(y ~ x1 + x2)`: a linear regression by least squares, printed as a table of estimates.
@@ -51,7 +51,7 @@ expression: all
 ----
 > let x = sq|rt(2.0)
 0:8-0:12, a function
-    sqrt — Square root                                                     core · tier 0 · since 0.2.0 · 1.0 · closed form
+    sqrt: Square root                                                          core, tier 0, since 0.2.0, 1.0, closed form
     
     USAGE
         sqrt(x)
@@ -59,7 +59,7 @@ expression: all
 ----
 > let z = dist.nor|mal(0, 1)
 0:8-0:19, a function
-    dist.normal — The normal distribution with a mean and a standard deviation  dist · tier 1 · since 0.3.0 · 1.0 · distribution
+    dist.normal: The normal distribution with a mean and a standard deviation  dist, tier 1, since 0.3.0, 1.0, distribution
     
     IN BRIEF
         - `dist.normal()`: the standard normal, with mean 0 and standard deviation 1.
@@ -68,7 +68,7 @@ expression: all
 > let d = import("data/small.csv")
 > data::s|d(d, a)
 1:6-1:8, a function
-    sd — Sample standard deviation                                         data · tier 1 · since 0.1.0 · 1.0 · closed form
+    sd: Sample standard deviation                                              data, tier 1, since 0.1.0, 1.0, closed form
     
     IN BRIEF
         - `d.sd(wage)`: the standard deviation of a variable, one value.
@@ -77,7 +77,7 @@ expression: all
 > let d = import("data/small.csv")
 > d.histo|gram(a)
 1:2-1:11, a function
-    histogram — A histogram of a variable of a frame: its values counted in bins  plot · tier 1 · since 0.7.0 · 1.0 · exact
+    histogram: A histogram of a variable of a frame: its values counted in bins      plot, tier 1, since 0.7.0, 1.0, exact
     
     IN BRIEF
         - `d.histogram(wage)`: the values of a variable counted in bins, a bar for each bin.
@@ -86,7 +86,7 @@ expression: all
 > let d = import("data/small.csv")
 > d.plot(x: a).histo|gram()
 1:13-1:22, a function
-    histogram — A histogram layer: the rows counted in bins along `x`      plot · tier 1 · since 0.7.0 · 1.0 · closed form
+    histogram: A histogram layer: the rows counted in bins along `x`           plot, tier 1, since 0.7.0, 1.0, closed form
     
     IN BRIEF
         - `p.histogram()`: a layer of bars, each as high as the number of rows whose `x` falls in its bin.
@@ -96,7 +96,7 @@ expression: all
 > let p = d.plot(x: a)
 > histo|gram(p, bins: 5)
 2:0-2:9, a function
-    histogram — A histogram layer: the rows counted in bins along `x`      plot · tier 1 · since 0.7.0 · 1.0 · closed form
+    histogram: A histogram layer: the rows counted in bins along `x`           plot, tier 1, since 0.7.0, 1.0, closed form
     
     IN BRIEF
         - `p.histogram()`: a layer of bars, each as high as the number of rows whose `x` falls in its bin.
@@ -104,7 +104,7 @@ expression: all
 ----
 > let roots = map([1.0, 4], sq|rt)
 0:26-0:30, a function
-    sqrt — Square root                                                     core · tier 0 · since 0.2.0 · 1.0 · closed form
+    sqrt: Square root                                                          core, tier 0, since 0.2.0, 1.0, closed form
     
     USAGE
         sqrt(x)
@@ -114,7 +114,7 @@ expression: all
 > let d = import("data/small.csv")
 > d.share_|gone(b)
 2:2-2:12, a function
-    share_gone — The share of rows a variable is missing.                functions/clean.zeff · a function of this project
+    share_gone: The share of rows a variable is missing.                  functions/clean.zeff, a function of this project
     
     USAGE
         share_gone(data: Frame, var: Var)
@@ -124,7 +124,7 @@ expression: all
 > let d = import("data/small.csv")
 > share_|gone(d, b)
 2:0-2:10, a function
-    share_gone — The share of rows a variable is missing.                functions/clean.zeff · a function of this project
+    share_gone: The share of rows a variable is missing.                  functions/clean.zeff, a function of this project
     
     USAGE
         share_gone(data: Frame, var: Var)
@@ -133,7 +133,7 @@ expression: all
 > let d = import("data/small.csv")
 > clean::share_|gone(d, b)
 1:7-1:17, a function
-    share_gone — The share of rows a variable is missing.                functions/clean.zeff · a function of this project
+    share_gone: The share of rows a variable is missing.                  functions/clean.zeff, a function of this project
     
     USAGE
         share_gone(data: Frame, var: Var)
@@ -154,7 +154,7 @@ in /work/demo/functions/clean.zeff
 >     n_missing(values) / data.n_rows()
 > }
 9:3-9:13, a function
-    share_gone — The share of rows a variable is missing.                functions/clean.zeff · a function of this project
+    share_gone: The share of rows a variable is missing.                  functions/clean.zeff, a function of this project
     
     USAGE
         share_gone(data: Frame, var: Var)
@@ -163,7 +163,7 @@ in /work/demo/functions/clean.zeff
 > let d = import("data/small.csv")
 > d.add(k = lo|g(b))
 1:10-1:13, a function
-    log — Logarithm                                                        core · tier 0 · since 0.2.0 · 1.0 · closed form
+    log: Logarithm                                                             core, tier 0, since 0.2.0, 1.0, closed form
     
     USAGE
         log(x, base: Float = E)

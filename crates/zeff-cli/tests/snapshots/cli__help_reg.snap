@@ -2,7 +2,7 @@
 source: crates/zeff-cli/tests/cli.rs
 expression: reg
 ---
-reg — Linear regression by least squares, with fixed effects        regress · tier 2 · since 0.4.0 · 1.0 · closed form
+reg: Linear regression by least squares, with fixed effects             regress, tier 2, since 0.4.0, 1.0, closed form
 
 IN BRIEF
     - `d.reg(y ~ x1 + x2)`: a linear regression by least squares, printed as a table of estimates.

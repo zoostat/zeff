@@ -2,7 +2,7 @@
 source: crates/zeff-cli/tests/cli.rs
 expression: out(&o)
 ---
-share_missing — Share of rows where a variable is missing.           functions/clean.zeff · a function of this project
+share_missing: Share of rows where a variable is missing.             functions/clean.zeff, a function of this project
 
 USAGE
     share_missing(data: Frame, var: Var)

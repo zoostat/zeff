@@ -1875,3 +1875,7 @@ At step 7 of release 0.11.0, which applies point 1 of open decision #386 (decide
 ## 14 December 2026 — zeff_open_decisions.md, #386: the forms found while building
 
 At the same step. The rule of point 1 is two marks, and the engine prints some sixty kinds of heading. Eight forms the rule does not settle (A to H: a distribution's parameters, a failed value, the instruments under an `ivreg` fit, a fit on one line, the note of a file saved, a plot without a frame's name, the key of a causal diagram, and the headings that keep a second colon) are added to the entry under "Found while building", taken on the recommendation under the owner's standing instruction and his to overturn. No normative text beyond the examples above is changed.
+
+## 14 December 2026 — zeff_help_examples.md: the head lines of the help pages
+
+At step 9a of release 0.11.0, which applies point 1 of open decision #386 (decided by the owner on 12 December 2026) to the help headings. The head lines of the eight example pages take a colon after the name and commas between the facts at the right: `reg: Linear regression by least squares, with fixed effects` and `regress, tier 2, since 0.4.0, 1.0, closed form`. The right edge of each line is kept where it was. No rule of the help contract is changed: the head line holds the same facts in the same order.

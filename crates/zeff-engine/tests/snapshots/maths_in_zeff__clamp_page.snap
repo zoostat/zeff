@@ -2,7 +2,7 @@
 source: crates/zeff-engine/tests/maths_in_zeff.rs
 expression: "zeff_engine::help::help_text(registry, \"clamp\").unwrap()"
 ---
-clamp — Limit x to a range                                             core · tier 0 · since 0.5.0 · 1.0 · closed form
+clamp: Limit x to a range                                                  core, tier 0, since 0.5.0, 1.0, closed form
 
 USAGE
     clamp(x, low, high)

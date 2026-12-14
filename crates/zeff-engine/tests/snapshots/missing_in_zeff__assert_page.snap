@@ -2,7 +2,7 @@
 source: crates/zeff-engine/tests/missing_in_zeff.rs
 expression: "zeff_engine::help::help_text(registry, \"assert\").unwrap()"
 ---
-assert — Stop if a condition is false                                        core · tier 0 · since 0.5.0 · 1.0 · exact
+assert: Stop if a condition is false                                             core, tier 0, since 0.5.0, 1.0, exact
 
 USAGE
     assert(condition, message)

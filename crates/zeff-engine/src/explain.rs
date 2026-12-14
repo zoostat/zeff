@@ -62,7 +62,7 @@ pub fn explain(code: &str) -> Result<Explained, PageError> {
     parse(code, text)
 }
 
-/// A page from its Markdown: `# CODE — title`, then `## Meaning`, `## Common causes` (a bullet
+/// A page from its Markdown: `# CODE: title`, then `## Meaning`, `## Common causes` (a bullet
 /// list), `## Example` (a fenced block) and `## Fix`, in that order.
 pub fn parse(code: &str, text: &str) -> Result<Explained, PageError> {
     let malformed = |problem: &str| PageError::Malformed {
@@ -72,8 +72,8 @@ pub fn parse(code: &str, text: &str) -> Result<Explained, PageError> {
     let mut lines = text.lines();
     let heading = lines.next().ok_or_else(|| malformed("the page is empty"))?;
     let title = heading
-        .strip_prefix(&format!("# {code} — "))
-        .ok_or_else(|| malformed("the first line must be `# CODE — title`"))?
+        .strip_prefix(&format!("# {code}: "))
+        .ok_or_else(|| malformed("the first line must be `# CODE: title`"))?
         .trim()
         .to_string();
     if title.is_empty() {
@@ -159,7 +159,7 @@ pub fn render(page: &Explained) -> String {
         out.push('\n');
         out
     };
-    let mut out = format!("{} — {}\n\n", page.code, page.title);
+    let mut out = format!("{}: {}\n\n", page.code, page.title);
     out.push_str("MEANING\n");
     out.push_str(&wrap(&page.meaning));
     out.push_str("\nCOMMON CAUSES\n");
@@ -254,7 +254,7 @@ pub fn families() -> Vec<Family> {
                     let title = text
                         .lines()
                         .next()
-                        .and_then(|line| line.split_once(" — "))
+                        .and_then(|line| line.split_once(": "))
                         .map_or(String::new(), |(_, title)| title.trim().to_string());
                     (*code, title)
                 })
@@ -345,7 +345,7 @@ mod tests {
                 "{code}: the example shows what prints"
             );
             let rendered = render(&page);
-            assert!(rendered.starts_with(&format!("{code} — ")));
+            assert!(rendered.starts_with(&format!("{code}: ")));
             assert!(rendered.contains("\nFIX\n"));
         }
     }
@@ -372,7 +372,7 @@ mod tests {
             Err(PageError::Malformed { .. })
         ));
         assert!(matches!(
-            parse("Z0101", "# Z0101 — t\n## Meaning\nm\n## Fix\nf\n"),
+            parse("Z0101", "# Z0101: t\n## Meaning\nm\n## Fix\nf\n"),
             Err(PageError::Malformed { problem, .. }) if problem.contains("in that order")
         ));
         assert_eq!(explain("Z0000"), Err(PageError::NoSuchCode("Z0000".into())));

@@ -1450,12 +1450,12 @@ fn a_diagnostic_links_to_its_page_and_the_page_is_answered() {
     assert!(
         page["text"]
             .as_str()
-            .is_some_and(|text| text.starts_with("Z0101 — no such name\n\nMEANING\n"))
+            .is_some_and(|text| text.starts_with("Z0101: no such name\n\nMEANING\n"))
     );
     assert!(
         page["markdown"]
             .as_str()
-            .is_some_and(|text| text.starts_with("# Z0101 — no such name\n"))
+            .is_some_and(|text| text.starts_with("# Z0101: no such name\n"))
     );
     // By the link a diagnostic carries, and in a small letter: the same page.
     assert_eq!(

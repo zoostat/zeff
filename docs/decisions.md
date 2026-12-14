@@ -10064,3 +10064,29 @@ fn f() -> Int {
 **First count.** 3,405 places: 806 messages (742 semicolons, 29 second colons, 19 arrows, 10 private words, 6 long sentences), 2,595 in help pages (1,745 semicolons, 488 long sentences, 177 private words, 154 long dashes in the titles of the diagnostic pages, 31 second colons), and 4 in the front pages.
 
 **Reason.** Release 0.11.0, step 8; open decision #386; the testing handbook's kinds of test (unit tests on fixtures).
+
+## 14 December 2026: release 0.11.0, step 9 split, and step 9a, the titles and the help head lines
+
+**The split.** The check of step 8 lists about 800 messages, written in some twenty parts of the engine. Rewording them all and reading every changed snapshot is more than one green commit, so step 9 became five: 9a the diagnostic titles and the help head lines; 9b the messages of the language (parser, checker, interpreter, command line, launcher, conformance); 9c those of `core`, `data`, `text` and `time`; 9d those of `stats`, `dist`, `results` and `publish`; 9e those of `plot`, `regress`, `glm`, `measure` and `identify`, after which the check refuses messages. Each names its model and effort as step 9 did (model 2 · high). The checklist now has 57 numbered steps and letters.
+
+**The diagnostic titles.** The 154 pages under `crates/zeff-engine/codes/` begin `# W0101: a binding hides a built-in function`; the reader of a page (`explain::parse`) takes `# CODE: ` and says so when a page is malformed, and `zeff explain` prints `W0101: …`, as do the language server's answer and its JSON.
+
+**The help head lines,** as the printed results at step 7: a colon after the subject and commas between the facts.
+
+| Where | Before | Now |
+| --- | --- | --- |
+| A function's page | `where — Keep the rows …    data · tier 1 · since 0.2.0 · 1.0 · exact` | `where: Keep the rows …    data, tier 1, since 0.2.0, 1.0, exact` |
+| One of two functions of a name | `histogram · of a frame — …` | `histogram of a frame: …` (the words a reader types to ask for it) |
+| The chooser's entries | `append · of a list — …` and `core package · its page: …` | `append of a list: …` and `core package, its page: …` |
+| A project's own function | `share_missing — …    functions/clean.zeff · a function of this project` | `share_missing: …    functions/clean.zeff, a function of this project` |
+| A package's list | `data · tier 1 · 57 of 57 functions in this release` | `data: tier 1, 57 of 57 functions in this release` |
+| A dataset's page | `wages — …    datasets · synthetic · 18,412 rows × 11 variables · panel worker × year · CC0-1.0` | `wages: …    datasets, synthetic, 18,412 rows × 11 variables, panel worker × year, CC0-1.0` |
+| The lists of methods and of the language | `Index of methods · Zeff 0.11.0 · 98 methods in 17 topics`; `The language · Zeff 0.11.0 · 18 pages` | `Index of methods: Zeff 0.11.0, 98 methods in 17 topics`; `The language: Zeff 0.11.0, 18 pages` |
+| A method's or a language page | `Ordinary least squares — Linear regression`; `Names and \`let\` — the language` | `Ordinary least squares: Linear regression`; `Names and \`let\`: the language` |
+| An entry of What it uses and Functions | `reg — …`, and an option as `cluster: — The variable …` | `reg: …`, and `cluster: The variable …` |
+
+**How it was checked.** A new test (`every_head_line_of_help_takes_a_colon_and_commas` in `crates/zeff-engine/tests/headings.rs`) reads the head line of every page help can print, 717 of them, and finds no long dash or raised dot; the four places that the list of kept marks held for this step are gone from it. Thirty stored outputs changed, and every changed line was compared with its old form under the rules: each differs by the marks alone (and the spaces that keep the right edge). The check of step 8 now finds no long dash in a title.
+
+**For Zemp Lite.** Its Help reader takes a function's head line apart by the old marks (`src/help/read.ts`, the pattern `ENTRY`, and the facts split at ` · `), and its margin notes split the first printed line of a value at ` · ` (`src/margin/notes.ts`), which step 7 changed. The release of Zemp Lite that uses Zeff 0.11.0 reads the new forms; this session does not edit Zemp Lite.
+
+**Reason.** Release 0.11.0, steps 9 and 9a; open decision #386, point 1.

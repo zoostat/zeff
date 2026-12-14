@@ -2,7 +2,7 @@
 source: kernel/zeff-registry/tests/render.rs
 expression: ours
 ---
-merge — Join two frames on key variables                                     data · tier 1 · since 0.6.0 · 1.0 · exact
+merge: Join two frames on key variables                                          data, tier 1, since 0.6.0, 1.0, exact
 
 IN BRIEF
     - `a.merge(b, on: id)`: every row of `a`, with the columns of `b` where the key matches.

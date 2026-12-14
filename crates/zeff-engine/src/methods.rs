@@ -598,7 +598,7 @@ pub(crate) fn wrapped(text: &str, indent: &str) -> String {
 /// methods and the call of each.
 pub fn render_index(topics: &[Topic]) -> String {
     let mut out = format!(
-        "Index of methods · Zeff {} · {} in {}\n",
+        "Index of methods: Zeff {}, {} in {}\n",
         crate::VERSION,
         counted(count(topics), "method", "methods"),
         counted(topics.len(), "topic", "topics")
@@ -664,7 +664,7 @@ fn described(registry: &Registry, used: &Use) -> (String, Vec<(String, String)>)
 
 /// A method's page as `zeff help method "<name>"` prints it: the shape of a help page.
 pub fn render(topic: &Topic, method: &Method, registry: &Registry) -> String {
-    let mut out = format!("{} — {}\n", method.name, topic.name);
+    let mut out = format!("{}: {}\n", method.name, topic.name);
     out.push_str(&wrapped(&method.summary, "    "));
     out.push_str("\nCALL\n");
     out.push_str(&format!("    {}\n", method.call));
@@ -691,12 +691,12 @@ pub fn render(topic: &Topic, method: &Method, registry: &Registry) -> String {
         let (summary, options) = described(registry, used);
         // Where two functions share the name, the one meant is said as its chooser says it.
         let name = match &used.on {
-            Some(on) => format!("{} · {on}", used.function),
+            Some(on) => format!("{} {on}", used.function),
             None => used.function.clone(),
         };
-        out.push_str(&wrapped(&format!("{name} — {summary}"), "    "));
+        out.push_str(&wrapped(&format!("{name}: {summary}"), "    "));
         for (option, text) in options {
-            out.push_str(&wrapped(&format!("{option}: — {text}"), "        "));
+            out.push_str(&wrapped(&format!("{option}: {text}"), "        "));
         }
     }
     out.push_str("\nCOMING FROM R OR STATA\n");

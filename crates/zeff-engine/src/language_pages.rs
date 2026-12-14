@@ -435,7 +435,7 @@ pub fn of_word<'a>(pages: &'a [LanguagePage], word: &str) -> Option<&'a Language
 /// The list as `zeff help language` prints it: each page with its one line.
 pub fn render_index(pages: &[LanguagePage]) -> String {
     let mut out = format!(
-        "The language · Zeff {} · {}\n\n",
+        "The language: Zeff {}, {}\n\n",
         crate::VERSION,
         counted(pages.len(), "page", "pages")
     );
@@ -464,7 +464,7 @@ pub fn render_index(pages: &[LanguagePage]) -> String {
 
 /// A page as `zeff help language "<name>"` prints it: the shape of a help page.
 pub fn render(page: &LanguagePage, registry: &Registry) -> String {
-    let mut out = format!("{} — the language\n", page.name);
+    let mut out = format!("{}: the language\n", page.name);
     out.push_str(&wrapped(&page.summary, "    "));
     out.push_str("\nWHAT IT IS\n");
     for (at, paragraph) in page.about.iter().enumerate() {
@@ -508,11 +508,11 @@ pub fn render(page: &LanguagePage, registry: &Registry) -> String {
         for named in &page.functions {
             // Where two functions share the name, the one meant is said as its chooser says it.
             let name = match name_and_on(named) {
-                (function, Some(on)) => format!("{function} · {on}"),
+                (function, Some(on)) => format!("{function} {on}"),
                 (function, None) => function.to_string(),
             };
             out.push_str(&wrapped(
-                &format!("{name} — {}", summary_of(registry, named)),
+                &format!("{name}: {}", summary_of(registry, named)),
                 "    ",
             ));
         }

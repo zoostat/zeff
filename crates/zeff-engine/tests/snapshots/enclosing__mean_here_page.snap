@@ -2,7 +2,7 @@
 source: crates/zeff-engine/tests/enclosing.rs
 expression: page
 ---
-fixture_mean_here — The mean of a variable of the frame around the call, as a fixture  data · tier 1 · since 0.7.0 · 1.0 · exact
+fixture_mean_here: The mean of a variable of the frame around the call, as a fixture  data, tier 1, since 0.7.0, 1.0, exact
 
 USAGE
     fixture_mean_here(var)

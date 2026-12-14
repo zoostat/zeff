@@ -2,7 +2,7 @@
 source: crates/zeff-cli/tests/cli.rs
 expression: "out(&zeff(dir.path(), &[\"help\", \"print\"]))"
 ---
-print — Print values                                                         core · tier 0 · since 0.1.0 · 1.0 · exact
+print: Print values                                                              core, tier 0, since 0.1.0, 1.0, exact
 
 IN BRIEF
     - `print("Mean wage:", 24.35)`: one line, `Mean wage: 24.35`.

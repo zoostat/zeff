@@ -2,7 +2,7 @@
 source: crates/zeff-cli/tests/cli.rs
 expression: text
 ---
-mean — Mean of a variable                                              data · tier 1 · since 0.1.0 · 1.0 · closed form
+mean: Mean of a variable                                                   data, tier 1, since 0.1.0, 1.0, closed form
 
 IN BRIEF
     - `d.mean(wage)`: the mean of a variable, one value.

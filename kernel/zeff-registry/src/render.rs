@@ -2,7 +2,7 @@
 //! `docs/spec/zeff_help_examples.md`).
 //!
 //! ```text
-//! where — Keep the rows where a condition is true                   data · tier 1 · since 0.2.0 · 1.0 · exact
+//! where: Keep the rows where a condition is true                   data, tier 1, since 0.2.0, 1.0, exact
 //!
 //! USAGE
 //!     data.where(condition)
@@ -160,7 +160,7 @@ fn heading(out: &mut String, title: &str) {
     out.push('\n');
 }
 
-/// The availability as the header prints it: `data · tier 1 · since 0.2.0 · 1.0 · exact`.
+/// The availability as the header prints it: `data, tier 1, since 0.2.0, 1.0, exact`.
 pub fn availability(row: &CatalogueRow) -> String {
     let status = match row.status.as_str() {
         // Planned for 1.0 or already implemented: the function is part of 1.0.
@@ -168,7 +168,7 @@ pub fn availability(row: &CatalogueRow) -> String {
         other => other,
     };
     format!(
-        "{} · tier {} · since {} · {status} · {}",
+        "{}, tier {}, since {}, {status}, {}",
         row.package,
         row.tier,
         row.release,
@@ -181,10 +181,10 @@ pub fn header(spec: &FunctionSpec, doc: &HelpDoc, row: &CatalogueRow) -> String 
     header_titled(spec.name, doc, row)
 }
 
-/// The first line under another title than the bare name: `histogram · of a frame`, for a
+/// The first line under another title than the bare name: `histogram of a frame`, for a
 /// name that two functions share (open decision #215).
 pub fn header_titled(title: &str, doc: &HelpDoc, row: &CatalogueRow) -> String {
-    let left = format!("{title} — {}", doc.summary);
+    let left = format!("{title}: {}", doc.summary);
     let right = availability(row);
     let gap = PAGE_WIDTH
         .saturating_sub(width(&left) + width(&right))

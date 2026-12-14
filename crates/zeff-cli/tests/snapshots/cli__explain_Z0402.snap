@@ -2,7 +2,7 @@
 source: crates/zeff-cli/tests/cli.rs
 expression: text
 ---
-Z0402 — not one of the allowed words
+Z0402: not one of the allowed words
 
 MEANING
     An argument takes a fixed list of bare words, and the word written is not one of them.

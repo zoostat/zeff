@@ -134,3 +134,13 @@ The first count is 3,405 places: 806 messages, 2,595 in help pages and 4 in the 
 **For the owner.** Nothing must be decided. One reading is mine and his to overturn: a label at the start of a line (`note:`, `= help:`, an argument's name) is not counted as a colon, so `note: data/x.csv read as CSV: 20 rows` has one.
 
 **Next.** Step 9, `[function]` (model 2 · high): the titles of the diagnostic pages and every message the check lists.
+
+## 14 December 2026, step 9a: the titles and the help head lines
+
+Step 9 was split into five (9a to 9e), since the messages it rewords are about 800 in some twenty parts of the engine. 9a is done: the 154 diagnostic pages are titled `W0101: a binding hides a built-in function`, and every head line of help takes a colon and commas, as the printed results did at step 7 (`where: Keep the rows where a condition is true`, with `data, tier 1, since 0.2.0, 1.0, exact` at the right; `Index of methods: Zeff 0.11.0, 98 methods in 17 topics`). A new test reads all 717 head lines; 30 stored outputs changed, each by the marks alone. The specification's eight example head lines follow, logged in the change log.
+
+**Green.** The routine.
+
+**For the owner.** Nothing to decide. Zemp Lite's Help reads the old head lines and follows when it takes Zeff 0.11.0.
+
+**Next.** Step 9b, `[function]` (model 2 · high): the messages of the language.

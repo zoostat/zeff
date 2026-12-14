@@ -2,7 +2,7 @@
 source: kernel/zeff-registry/tests/render.rs
 expression: ours
 ---
-attempt — Run an expression and carry on if it fails                         core · tier 0 · since 0.5.0 · 1.0 · exact
+attempt: Run an expression and carry on if it fails                              core, tier 0, since 0.5.0, 1.0, exact
 
 USAGE
     attempt(expr)

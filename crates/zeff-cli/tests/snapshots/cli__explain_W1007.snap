@@ -2,7 +2,7 @@
 source: crates/zeff-cli/tests/cli.rs
 expression: text
 ---
-W1007 — weak instruments
+W1007: weak instruments
 
 MEANING
     The excluded instruments explain little of the instrumented regressors once the other

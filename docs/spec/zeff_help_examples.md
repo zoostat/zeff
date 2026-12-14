@@ -9,7 +9,7 @@ Every function ships with a help page in the form of R's manual pages; Usage and
 a model with shared arguments, generated warnings, accuracy and references
 
 ```
-reg — Linear regression by least squares, with fixed effects        regress · tier 2 · since 0.4.0 · 1.0 · closed form
+reg: Linear regression by least squares, with fixed effects             regress, tier 2, since 0.4.0, 1.0, closed form
 
 USAGE
     data.reg(formula, fe: Terms, weights: Var, weight_type: frequency | analytic | sampling = sampling,
@@ -85,7 +85,7 @@ EXAMPLES
 one name, three forms; Welch by default, with the reference that says so
 
 ```
-t_test — t-tests for one mean, two groups or paired measurements      stats · tier 1 · since 0.7.0 · 1.0 · closed form
+t_test: t-tests for one mean, two groups or paired measurements           stats, tier 1, since 0.7.0, 1.0, closed form
 
 USAGE
     data.t_test(var, mu: Float = 0, alternative: two_sided | less | greater = two_sided, level: Float = 0.95)
@@ -180,7 +180,7 @@ EXAMPLES
 a data verb: short, with the NA rule that differs from Stata
 
 ```
-where — Keep the rows where a condition is true                              data · tier 1 · since 0.2.0 · 1.0 · exact
+where: Keep the rows where a condition is true                                   data, tier 1, since 0.2.0, 1.0, exact
 
 USAGE
     data.where(condition)
@@ -243,7 +243,7 @@ EXAMPLES
 a verb whose errors are part of its contract
 
 ```
-merge — Join two frames on key variables                                     data · tier 1 · since 0.6.0 · 1.0 · exact
+merge: Join two frames on key variables                                          data, tier 1, since 0.6.0, 1.0, exact
 
 IN BRIEF
     - `a.merge(b, on: id)`: every row of `a`, with the columns of `b` where the key matches.
@@ -334,7 +334,7 @@ EXAMPLES
 a distribution and its four methods on one page
 
 ```
-dist.normal — The normal distribution                                dist · tier 1 · since 0.3.0 · 1.0 · distribution
+dist.normal: The normal distribution                                     dist, tier 1, since 0.3.0, 1.0, distribution
 
 USAGE
     dist.normal(mean: Float = 0, sd: Float = 1)
@@ -401,7 +401,7 @@ EXAMPLES
 a core function; the page explains a design decision as well as the call
 
 ```
-attempt — Run an expression and carry on if it fails                           core · tier 0 · since 0.5.0 · 1.0 · exact
+attempt: Run an expression and carry on if it fails                                core, tier 0, since 0.5.0, 1.0, exact
 
 USAGE
     attempt(expr)
@@ -468,7 +468,7 @@ EXAMPLES
 a causal-graph method with its canonical order and references
 
 ```
-adjustment_sets — Sufficient adjustment sets from a causal graph          identify · tier 3 · since 0.10.0 · 1.0 · exact
+adjustment_sets: Sufficient adjustment sets from a causal graph               identify, tier 3, since 0.10.0, 1.0, exact
 
 USAGE
     g.adjustment_sets(exposure: Var, outcome: Var, type: minimal | all = minimal)
@@ -534,7 +534,7 @@ EXAMPLES
 the contract of 0.8.0 (open decision #103): In brief before Usage, Missing values after Value, a heading inside Details, A common mistake with the diagnostic the engine prints, Coming from R or Stata as a table under the catalogue's equivalents, Related tasks, and a caption above every example
 
 ```
-tabulate — Frequencies and percentages, one- or two-way                data · tier 1 · since 0.7.0 · 1.0 · closed form
+tabulate: Frequencies and percentages, one- or two-way                     data, tier 1, since 0.7.0, 1.0, closed form
 
 IN BRIEF
     - `wages.tabulate(industry)`: counts and percentages of one variable, with a total.

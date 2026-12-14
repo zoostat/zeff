@@ -28,7 +28,7 @@ fn every_page_carries_every_part_the_contract_asks_of_it() {
             f.spec.name
         );
         if !f.doc.in_brief.is_empty() {
-            assert!(page.starts_with(&format!("{} — ", f.spec.name)));
+            assert!(page.starts_with(&format!("{}: ", f.spec.name)));
             assert!(
                 page.contains("\nIN BRIEF\n"),
                 "{}: In brief before Usage",

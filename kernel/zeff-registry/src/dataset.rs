@@ -208,13 +208,13 @@ fn heading(out: &mut String, title: &str) {
 
 /// The page `zeff help wages` prints.
 pub fn render_dataset_page(spec: &DatasetSpec, doc: &DatasetDoc) -> String {
-    let left = format!("{} — {}", spec.name, doc.summary);
+    let left = format!("{}: {}", spec.name, doc.summary);
     let panel = match &spec.panel {
-        Some((unit, time)) => format!(" · panel {unit} × {time}"),
+        Some((unit, time)) => format!(", panel {unit} × {time}"),
         None => String::new(),
     };
     let right = format!(
-        "datasets · {} · {} rows × {} variables{panel} · {}",
+        "datasets, {}, {} rows × {} variables{panel}, {}",
         spec.kind,
         crate::render::count(spec.rows),
         spec.columns,

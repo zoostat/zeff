@@ -247,7 +247,7 @@ fn on_a_function_its_help_page_as_zeff_help_prints_it() {
             },
         }
     );
-    assert!(found.text.starts_with("dist.normal — "), "{}", found.text);
+    assert!(found.text.starts_with("dist.normal: "), "{}", found.text);
     // Of two functions of one name, the one that takes the value: a frame, or a plot.
     let of_a_frame = at_cursor(&fs, MAIN, &format!("{data}d.histo|gram(a)\n")).expect("a hover");
     let of_a_plot =

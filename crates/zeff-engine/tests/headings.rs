@@ -4,7 +4,8 @@
 //! The four forms the owner approved are printed by the engine and held here. And no stored
 //! output of the repository keeps a raised dot between two facts: the outputs the tests store,
 //! the examples of the help pages, and what the sample projects are expected to print. The
-//! places that keep the dot are listed with their reasons.
+//! places that keep the dot are listed with their reasons. The head line of every page of help
+//! (step 9a) takes the same form, with no long dash after the name.
 
 use std::path::{Path, PathBuf};
 use zeff_testkit::run;
@@ -15,23 +16,7 @@ fn root() -> PathBuf {
 
 /// What keeps a raised dot between spaces, by a text its line holds (after `^`, a text it
 /// begins with), and why.
-const KEPT: [(&str, &str); 8] = [
-    (
-        " · tier ",
-        "the head line of a help page and of a package's list, which step 9 takes",
-    ),
-    (
-        " · a function of this project",
-        "the head line of the page of a project's own function, which step 9 takes",
-    ),
-    (
-        "Index of methods · ",
-        "the front line of the methods, which step 9 takes",
-    ),
-    (
-        "The language · ",
-        "the front line of the language pages, which step 9 takes",
-    ),
+const KEPT: [(&str, &str); 4] = [
     (
         "^==== ",
         "a label a test writes above each of its cases, not a printed result",
@@ -163,4 +148,69 @@ fn what_is_kept_is_still_met() {
             .any(|line| line.contains(" · ") && holds(line, mark));
         assert!(met, "nothing keeps a raised dot for this reason: {why}");
     }
+}
+
+/// Whether a head line keeps the old marks: a long dash after the name or a raised dot
+/// between facts.
+fn old_marks(line: &str) -> bool {
+    line.contains(" — ") || line.contains(" · ")
+}
+
+#[test]
+fn every_head_line_of_help_takes_a_colon_and_commas() {
+    let registry = zeff_engine::registry::registry().expect("the registry builds");
+    let mut heads: Vec<String> = Vec::new();
+    let first = |page: &str| page.lines().next().unwrap_or_default().to_string();
+    for f in registry.functions() {
+        // A name of two functions answers with its chooser; each of its entries is a head too.
+        let page = zeff_engine::help::help_text(registry, f.spec.name).expect("a page");
+        heads.push(first(&page));
+        heads.extend(
+            page.lines()
+                .filter(|line| line.starts_with(f.spec.name) && line.contains(" of "))
+                .map(str::to_string),
+        );
+    }
+    for dataset in registry.datasets() {
+        let page = zeff_engine::help::help_text(registry, dataset.spec.name).expect("a page");
+        heads.push(first(&page));
+    }
+    for package in registry.packages_shipped() {
+        let page = zeff_engine::help::help_text(registry, package).expect("a list");
+        heads.push(first(&page));
+    }
+    let topics = zeff_engine::methods::index().expect("the methods");
+    heads.push(first(&zeff_engine::methods::render_index(&topics)));
+    for topic in &topics {
+        for method in &topic.methods {
+            heads.push(first(&zeff_engine::methods::render(
+                topic, method, registry,
+            )));
+        }
+    }
+    let pages = zeff_engine::language_pages::index().expect("the language pages");
+    heads.push(first(&zeff_engine::language_pages::render_index(&pages)));
+    for page in &pages {
+        heads.push(first(&zeff_engine::language_pages::render(page, registry)));
+    }
+    for code in zeff_engine::explain::codes() {
+        let page = zeff_engine::explain::explain(code).expect("a page");
+        heads.push(first(&zeff_engine::explain::render(&page)));
+    }
+    assert!(heads.len() > 600, "{} head lines", heads.len());
+    let old: Vec<&String> = heads.iter().filter(|line| old_marks(line)).collect();
+    assert!(
+        old.is_empty(),
+        "\n{}",
+        old.iter()
+            .map(|l| l.as_str())
+            .collect::<Vec<_>>()
+            .join("\n")
+    );
+    // The chooser of a name of two functions opens with a sentence, not a head.
+    let bare: Vec<&String> = heads
+        .iter()
+        .filter(|line| !line.contains(": ") && !line.ends_with('.'))
+        .collect();
+    assert!(bare.is_empty(), "a head with no colon:\n{bare:?}");
 }

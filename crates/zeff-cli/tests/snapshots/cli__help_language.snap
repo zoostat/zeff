@@ -2,7 +2,7 @@
 source: crates/zeff-cli/tests/cli.rs
 expression: out(&page)
 ---
-Missing values — the language
+Missing values: the language
     One value, `NA`, for what is not known, and what every operation does when it meets it.
 
 WHAT IT IS
@@ -62,8 +62,8 @@ COMING FROM R OR STATA
     `x`. R needs `na.rm = TRUE` to skip `NA` and says nothing when it does.
 
 FUNCTIONS
-    is_missing — True where x is NA
-    n_missing — Number of NA values
-    fill_missing — Replace NA with a value, or with the last or the next value present
-    coalesce — First non-missing value
-    is_finite — True unless x is NA, Inf or -Inf
+    is_missing: True where x is NA
+    n_missing: Number of NA values
+    fill_missing: Replace NA with a value, or with the last or the next value present
+    coalesce: First non-missing value
+    is_finite: True unless x is NA, Inf or -Inf

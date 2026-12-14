@@ -341,7 +341,7 @@ fn the_header_is_118_columns_and_long_usage_wraps_under_the_first_argument() {
     let page = page_of(merge_spec());
     let header = page.lines().next().unwrap();
     assert_eq!(header.chars().count(), zeff_registry::PAGE_WIDTH);
-    assert!(header.ends_with("data · tier 1 · since 0.6.0 · 1.0 · exact"));
+    assert!(header.ends_with("data, tier 1, since 0.6.0, 1.0, exact"));
     let usage: Vec<&str> = page
         .lines()
         .skip_while(|l| l.trim() != "USAGE")

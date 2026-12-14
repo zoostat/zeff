@@ -1078,7 +1078,7 @@ expression: editor.told
   "result": {
     "contents": {
       "kind": "markdown",
-      "value": "````text\nshare_missing — Share of rows where a variable is missing.   functions/share_missing.zeff · a function of this project\n\nUSAGE\n    share_missing(data: Frame, var: Var)\n\n(and 18 lines more)"
+      "value": "````text\nshare_missing: Share of rows where a variable is missing.     functions/share_missing.zeff, a function of this project\n\nUSAGE\n    share_missing(data: Frame, var: Var)\n\n(and 18 lines more)"
     },
     "range": {
       "end": {

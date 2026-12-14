@@ -2,7 +2,7 @@
 source: crates/zeff-cli/tests/cli.rs
 expression: "out(&zeff(dir.path(), &[\"help\", \"import\"]))"
 ---
-import — Read a data file into a frame                                       data · tier 1 · since 0.1.0 · 1.0 · exact
+import: Read a data file into a frame                                            data, tier 1, since 0.1.0, 1.0, exact
 
 IN BRIEF
     - `import("data/wages.csv")`: a file of the project, the type of each column guessed from its first

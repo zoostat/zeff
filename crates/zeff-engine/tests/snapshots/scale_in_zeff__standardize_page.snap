@@ -2,7 +2,7 @@
 source: crates/zeff-engine/tests/scale_in_zeff.rs
 expression: "zeff_engine::help::help_text(registry, \"standardize\").unwrap()"
 ---
-standardize — z-scores                                                 data · tier 1 · since 0.5.0 · 1.0 · closed form
+standardize: z-scores                                                      data, tier 1, since 0.5.0, 1.0, closed form
 
 USAGE
     standardize(x)

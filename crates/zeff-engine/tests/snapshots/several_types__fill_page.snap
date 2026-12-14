@@ -2,7 +2,7 @@
 source: crates/zeff-engine/tests/several_types.rs
 expression: page
 ---
-fixture_fill — Replace NA with a value, as a fixture                         core · tier 0 · since 0.7.0 · 1.0 · exact
+fixture_fill: Replace NA with a value, as a fixture                              core, tier 0, since 0.7.0, 1.0, exact
 
 USAGE
     fixture_fill(x, value)

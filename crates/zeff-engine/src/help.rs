@@ -147,7 +147,7 @@ pub fn help_text(registry: &Registry, name: &str) -> Result<String, String> {
             .find(|f| words(called_on(&f.spec)) == asked)
         {
             Some(f) if registered.len() > 1 => {
-                Ok(registry.page_titled(f, &format!("{} · {}", f.spec.name, called_on(&f.spec))))
+                Ok(registry.page_titled(f, &format!("{} {}", f.spec.name, called_on(&f.spec))))
             }
             Some(f) => Ok(registry.page(f)),
             None => {
@@ -179,14 +179,14 @@ pub fn help_text(registry: &Registry, name: &str) -> Result<String, String> {
                 format!("{name} is {count} functions. Choose one by what it is called on.\n");
             for f in &registered {
                 let on = called_on(&f.spec);
-                text.push_str(&format!("\n{name} · {on} — {}\n", f.doc.summary));
+                text.push_str(&format!("\n{name} {on}: {}\n", f.doc.summary));
                 // The usage as the function's own page wraps it.
                 for line in zeff_registry::render::usage_lines(&f.spec, &f.row) {
                     text.push_str(&line);
                     text.push('\n');
                 }
                 text.push_str(&format!(
-                    "    {} package · its page: zeff help {name} {on}\n",
+                    "    {} package, its page: zeff help {name} {on}\n",
                     f.spec.package
                 ));
             }
@@ -305,7 +305,7 @@ pub fn package_text(registry: &Registry, name: &str) -> Option<String> {
             .max(4)
             + 3;
         let mut text = format!(
-            "{package} · tier {tier} · {} of {total} functions in this release\n\n",
+            "{package}: tier {tier}, {} of {total} functions in this release\n\n",
             functions.len()
         );
         for f in &functions {
@@ -429,8 +429,8 @@ pub fn project_page(function: &zeff_ir::Function) -> String {
             .collect::<Vec<_>>()
             .join(", ")
     );
-    let left = format!("{} — {}", function.name, summary);
-    let right = format!("{} · a function of this project", function.file);
+    let left = format!("{}: {}", function.name, summary);
+    let right = format!("{}, a function of this project", function.file);
     let gap = zeff_core::display::PAGE_WIDTH
         .saturating_sub(left.chars().count() + right.chars().count())
         .max(2);

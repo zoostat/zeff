@@ -2,7 +2,7 @@
 source: crates/zeff-engine/tests/methods_index.rs
 expression: printed
 ---
-Index of methods · Zeff VERSION · 98 methods in 17 topics
+Index of methods: Zeff VERSION, 98 methods in 17 topics
 
 Linear regression
     Ordinary least squares                     reg(y ~ x1 + x2)

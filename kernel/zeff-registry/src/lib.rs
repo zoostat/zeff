@@ -595,7 +595,7 @@ impl Registry {
         render_page_with(&f.spec, &f.doc, &f.row, methods.as_deref())
     }
 
-    /// The page under a title that says more than the name: `histogram · of a frame`, for a
+    /// The page under a title that says more than the name: `histogram of a frame`, for a
     /// name two functions share (open decision #215). The rest of the page is the page.
     pub fn page_titled(&self, f: &Registered, title: &str) -> String {
         let page = self.page(f);

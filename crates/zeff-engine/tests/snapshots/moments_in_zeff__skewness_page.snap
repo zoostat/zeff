@@ -2,7 +2,7 @@
 source: crates/zeff-engine/tests/moments_in_zeff.rs
 expression: "zeff_engine::help::help_text(registry, \"skewness\").unwrap()"
 ---
-skewness — Sample skewness                                             data · tier 1 · since 0.5.0 · 1.0 · closed form
+skewness: Sample skewness                                                  data, tier 1, since 0.5.0, 1.0, closed form
 
 USAGE
     data.skewness(var, adjusted: Bool = true)
