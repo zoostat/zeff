@@ -1916,3 +1916,7 @@ At the owner's word ("Add the estimates columns as an open decision"), a new ope
 ## 14 December 2026 — zeff_open_decisions.md, #391 decided
 
 At the owner's word ("A, as recommended"), #391 is decided for option A. When `at:` is given, `estimates()` of a `margins` result gains a column for each held variable, named as the variable (with the prefix `at_` only on a clash with the nine standard columns) and keeping its type and labels. It is built at 0.13.0, before `prediction_plot`. No normative text is changed now: the pages of `estimates` and `margins` gain the columns at the step that builds them, and that change is logged then.
+
+## 14 December 2026 — zeff_open_decisions.md, #392 new and decided; summary rows of #391 and #392
+
+At the owner's word ("In zemp lite 0.5 add: I dont want following buttons inside examples in Help places: Run, Reset, Copy to script, Try in the console"), a new entry, #392, decided. From Zemp Lite 0.5 no example in Help has those four buttons, in the Help place or in the column beside the script. An example shows its code, selectable, with its output and plots beneath. It revises #211, item 11, and the button #245 added. The summary table gains the rows of #391, left out when that entry was added, and of #392. No normative text is changed.
