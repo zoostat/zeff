@@ -10214,3 +10214,21 @@ About 370 places in `data`'s help pages and function files, by the method of 10a
 The conformance record moved in one case, the error stream of `margins`, which gives its old digest with the old words put back.
 
 **Reason.** Release 0.11.0, step 10; open decision #386, point 1.
+
+## 14 December 2026: release 0.11.0, step 10d, the prose of `stats` and `dist`
+
+**The pages.** About 370 places, by the method of 10a. Four choices need saying.
+- A sentence of `Details` that listed what a test prints with semicolons ("the hypotheses; the counts; the p-value") now names the first items in one sentence and the rest after "Then come", so that no fragment stands alone.
+- "Values are held to R" became "Values agree with R", and a numeric variable of `posthoc` is "fixed at its mean". These are the statistician's words for both.
+- The style check reads a full stop after a single letter as an initial ("R. A. Fisher"), so a sentence ending in ν, Z, S, w, t or "base R" ran on into the next. Those six sentences were reworded to end on a word; the check is left as it is, since initials are commoner in references than such endings.
+- Lines were not rewrapped after the hand edits. The pages already hold prose lines of up to 500 characters, and the help renders a paragraph as one.
+
+Every formula, symbol and figure was copied unchanged. No example's code, output or table row changed, and the conformance record did not move. Two completion snapshots changed in the words of `dist.normal`'s arguments alone.
+
+**Reason.** Release 0.11.0, step 10; open decision #386, point 1.
+
+## 14 December 2026: the refusal of `plot` on a `margins` result, placed at step 64b
+
+The planning session, drawing a Studio box for a logistic regression, found that `pr.plot()` on a `margins` result is refused under Z0401 as if `pr` were a test, with a help line that sends the user to `reg`. The fix is a message, and this release rewrites messages (#386), so it is placed here as step 64b, beside step 64, the other refusal of `plot`. It adds one step, which leaves 54 to build. The columns of `estimates()` the same drawing found missing are #391, decided for 0.13.0 and recorded by that session. `prediction_plot` stays at 0.13.0 (#252), and the message names no release.
+
+**Reason.** The rule of releases: a correction that fits the current release goes into it, and nothing of a later release is pulled forward.

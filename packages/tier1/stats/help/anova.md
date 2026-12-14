@@ -4,8 +4,8 @@
 Analysis of variance: one-way across groups, or factorial from a formula
 
 ## In brief
-- `d.anova(y, group: g)`: the one-way test of equal means, by Welch's F; `equal_var: true` gives the classical F with its table.
-- `d.anova(y ~ a * b)`: the factorial table, a row and an F for each term; `type:` is 2 (the default), 3 or 1.
+- `d.anova(y, group: g)`: the one-way test of equal means, by Welch's F. `equal_var: true` gives the classical F with its table.
+- `d.anova(y ~ a * b)`: the factorial table, a row and an F for each term. `type:` is 2 (the default), 3 or 1.
 - `d.anova(y ~ a + x)`: with a numeric covariate, the analysis of covariance.
 - `effect:` chooses the effect size: `eta`, `omega`, `omega_f` or `epsilon`.
 - `.posthoc()` on the result compares the groups pair by pair.
@@ -19,24 +19,22 @@ with one row and one F test for each term of a linear model.
 The one-way form gives Welch's F by default, as R's `oneway.test`: it does not assume that the
 groups share a variance, and its second degrees of freedom are fractional. `equal_var: true`
 gives the classical F on the pooled within-group variance, as R's `aov` and Stata's `oneway`,
-with its table of sums of squares. Either prints the hypotheses, a table of the groups with their
-counts, means and standard deviations, F with its degrees of freedom and the p-value, an effect
-size, a decision at α = 0.05, and a line saying how F was computed. Two groups are allowed;
-with two, Welch's F is the square of Welch's t from `t_test`, with the same p-value.
+with its table of sums of squares. Either prints the hypotheses and a table of the groups with their
+counts, means and standard deviations. Then come F with its degrees of freedom and the p-value, an effect size, a decision at α = 0.05, and a line saying how F was computed. Two groups are allowed.
+With two, Welch's F is the square of Welch's t from `t_test`, with the same p-value.
 
 The factorial form takes the terms of section 7.2 of the Language Reference: categories, their
 interactions (`a * b` is `a + b + a:b`), and numeric covariates, alone or in an interaction, so
 `y ~ a + x` is the analysis of covariance. A term is a category when its variable is a Category
-or is written `category(x)`; an Int, Float or Bool variable enters as a slope, and a text
-variable is refused until it is written `category(x)`. `type:` says how each term is adjusted
-for the others: type 2, the default, as `car::Anova` in R; type 3, as `car::Anova(type = 3)`
-with sum contrasts and as Stata's `anova`; type 1, the sequential table of R's
-`anova(lm(...))` and Stata's `anova, sequential`. The table has a row for the whole model, a
+or is written `category(x)`. An Int, Float or Bool variable enters as a slope, and a text
+variable is refused until it is written `category(x)`. `type:` says how each term is adjusted for the others. It is type 2 (the default, as `car::Anova` in R), type 3 (as `car::Anova(type = 3)`
+with sum contrasts and as Stata's `anova`) or type 1 (the sequential table of R's
+`anova(lm(...))` and Stata's `anova, sequential`). The table has a row for the whole model, a
 row for each term with its degrees of freedom, sum of squares, mean square, F, p-value and
 partial effect size, the residual and the total. The variance is always pooled.
 
 `effect:` chooses the effect size of either form. Eta squared, the default, is the share of the
-sample's variation that the groups or the term account for; it overstates the share in the
+sample's variation that the groups or the term account for. It overstates the share in the
 population, the more so the fewer the observations. `effect: omega` gives omega squared and
 `effect: epsilon` gives epsilon squared, which take the part expected by chance out of it. In
 the factorial form each is the partial measure of its term. R gives the two in
@@ -51,51 +49,47 @@ In both forms rows with `NA` in a variable used are dropped and counted in a not
 
 ## Arguments
 - data: The frame.
-- var: The numeric variable whose means are compared; or a formula, `y ~ a * b + x`, which
+- var: The numeric variable whose means are compared, or a formula, `y ~ a * b + x`, which
   selects the factorial form.
 - group: The variable whose groups are compared in the one-way form, a Bool, Int, Str or
-  Category variable; a group's label is its value label where it has one and `var=value`
+  Category variable. A group's label is its value label where it has one and `var=value`
   otherwise. With a formula the groups are its terms, and `group:` is an error.
 - equal_var: `false` for Welch's F, `true` for the classical F on the pooled variance. It
-  belongs to the one-way form; the table of a formula always pools the variance.
-- weights: Frequency weights, each row counted that many times, or analytic weights; sampling
+  belongs to the one-way form. The table of a formula always pools the variance.
+- weights: Frequency weights, each row counted that many times, or analytic weights. Sampling
   weights are refused by the shared rule (Z0411). In the one-way form analytic weights scale
-  each group's variance; in the factorial form they give the weighted least-squares table, the
+  each group's variance. In the factorial form they give the weighted least-squares table, the
   weights scaled to sum to the number of rows.
 - type: The sums of squares of the factorial form: 2, the default, 3 or 1. It belongs to the
   form that takes a formula.
 - effect: The effect size reported: `eta`, the default, for eta squared, `omega` for omega
   squared, `omega_f` for the omega squared that Stata computes from F, or `epsilon` for epsilon
-  squared; in the factorial form the partial measure of each term. It belongs to both forms.
+  squared. In the factorial form the partial measure of each term. It belongs to both forms.
 
 ## Value
 A `TestResult`, with the result interface (`summary`, `estimates`, `p_values`, `ci`, `n_obs`,
 `export`, `report`). In the one-way form: the statistic, its two degrees of freedom, the
-p-value, the effect size `effect:` chose, and the hypotheses; its own methods `statistic()`,
+p-value, the effect size `effect:` chose, and the hypotheses. Its own methods `statistic()`,
 `df()`, `effect_size()`, `h0()`, `h1()` and `alternative()` give the figures as values. In the
-factorial form `statistic()`, `df()` and `p_values()` give the F of the whole model, its two
-degrees of freedom and its p-value, and `estimates()` gives a frame with a row for each term
-(its F in `statistic`, its degrees of freedom in `df` and `df2`, its p-value) followed by a row
-for each term's partial effect size, named for the measure, as `partial omega squared (dose)`.
-One term is read by naming it: `p_values("dose")`, `statistic("dose")`, `df("dose")` and
+factorial form `statistic()`, `df()` and `p_values()` give the F of the whole model, its two degrees of freedom and its p-value. `estimates()` gives a frame with a row for each term
+(its F in `statistic`, its degrees of freedom in `df` and `df2`, its p-value). A row for each term's partial effect size follows, named for the measure, as `partial omega squared (dose)`.
+One term is read by naming it. `p_values("dose")`, `statistic("dose")`, `df("dose")` and
 `effect_size("dose")` give the p-value, the F, the two degrees of freedom and the partial
-effect size of that row, a bare name reading as text does and an interaction named as the
-table prints it, `"dose:diet"`; a name that is no term of the table is an error (Z0414) that
+effect size of that row. A bare name reads as text does, and an interaction is named as the table prints it, `"dose:diet"`. A name that is no term of the table is an error (Z0414) that
 lists the terms. A table of several terms has no single hypothesis, effect size or interval, so
 `h0()`, `h1()`, `effect_size()` without a name and `ci()` are `NA` and no decision line is
 printed.
 
 ## Missing values
-A row with `NA` in the variable, in `group:`, or in any variable of the formula is left out, and a note gives the count. With `weights:`, a row whose weight is `NA` is dropped and counted with them, and the note names the weight; a row whose weight is zero is left out, and the note says how many. A group left with no row is not a group of the test.
+A row with `NA` in the variable, in `group:`, or in any variable of the formula is left out, and a note gives the count. With `weights:`, a row whose weight is `NA` is dropped and counted with them, and the note names the weight. A row whose weight is zero is left out, and the note says how many. A group left with no row is not a group of the test.
 
 ## Details
 One-way. With k groups of sizes nᵢ, means mᵢ and variances sᵢ², Welch's F weights each group by
-wᵢ = nᵢ/sᵢ²: F = Σ wᵢ(mᵢ − m̃)² / ((k − 1)(1 + 2(k − 2)Λ)), where m̃ is the weighted grand mean,
-Λ = Σ (1 − wᵢ/Σw)²/(nᵢ − 1) / (k² − 1), and the degrees of freedom are k − 1 and 1/(3Λ). The
+wᵢ = nᵢ/sᵢ². Then F = Σ wᵢ(mᵢ − m̃)² / ((k − 1)(1 + 2(k − 2)Λ)), where m̃ is the weighted grand mean and Λ = Σ (1 − wᵢ/Σw)²/(nᵢ − 1) / (k² − 1). The degrees of freedom are k − 1 and 1/(3Λ). The
 classical F is the mean square between the groups over the mean square within them, on k − 1 and
 N − k degrees of freedom. The p-value is the upper tail of `dist.f`, computed directly. Welch's
 test needs at least two
-values with some variation in every group; the classical test needs more values than groups and
+values with some variation in every group. The classical test needs more values than groups and
 some variation within them. A grouping variable with fewer than two groups among the rows kept
 is an error.
 
@@ -104,9 +98,8 @@ groups. Omega squared (Hays 1963) is (SS between − (k − 1) MS within) / (SS 
 and epsilon squared (Kelley 1935) is (SS between − (k − 1) MS within) / SS total, the adjusted
 R² of that regression. All three come from the unweighted decomposition under either F, Welch's
 included. The numerator of omega and of epsilon squared is (k − 1) MS within × (F − 1) with the
-classical F, so both are negative exactly when that F is below 1, and epsilon squared is never
-above eta squared nor omega squared farther from zero than epsilon squared. A negative estimate
-is printed as it is, with a note, and `effect_size()` returns it; it is read as no evidence of
+classical F, so both are negative exactly when that F is below 1. Epsilon squared is never above eta squared, and omega squared is never farther from zero than epsilon squared. A negative estimate
+is printed as it is, with a note, and `effect_size()` returns it. It is read as no evidence of
 an effect. R's `effectsize::omega_squared()` and `epsilon_squared()` use the same formulas and
 print 0 in its place. No effect size has an interval, since the interval of an F effect size
 needs the noncentral F distribution, which `dist` does not have yet.
@@ -117,13 +110,13 @@ holds the terms it is adjusted for. Under type 1 those are the terms above it in
 the sums of squares add up to the model's and depend on the order of the terms. Under type 2
 they are all the other terms that do not contain it: a main effect is adjusted for the other
 main effects but not for its own interactions, which respects marginality. Under type 3 they are
-all the other terms, interactions included: a main effect is then the effect averaged over the
-levels of the other factors with equal weight, which has a meaning only when every category is
+all the other terms, interactions included. A main effect is then the effect averaged over the
+levels of the other factors with equal weight. That has a meaning only when every category is
 coded by deviations from the mean, so `anova` codes every category that way over the levels
 present among the rows used, whatever contrast the variable carries. Types 1 and 2 do not
 depend on the coding. On a balanced design the three types give the same table. The rows stand
 in the order of the terms' degree, main effects before two-way interactions and so on, in the
-written order within a degree, as R orders the terms of a model; under type 1 this is also the
+written order within a degree, as R orders the terms of a model. Under type 1 this is also the
 order of adjustment. Every F is the term's mean square over the residual mean square, on the
 term's and the residual degrees of freedom, and the row of the model tests all the terms
 together. R's `car::Anova(type = 3)` gives the same figures only after
@@ -131,28 +124,24 @@ together. R's `car::Anova(type = 3)` gives the same figures only after
 `anova` leaves out.
 
 Effect sizes, factorial. With SS and df the sum of squares and the degrees of freedom of a
-term, and N the number of observations, partial eta squared is SS / (SS + SS residual), partial
-omega squared is (SS − df × MS residual) / (SS + (N − df) × MS residual), and partial epsilon
-squared is (SS − df × MS residual) / (SS + SS residual) (Olejnik and Algina 2003). On the row
+term, and N the number of observations, the partial measures are those of Olejnik and Algina (2003). Partial eta squared is SS / (SS + SS residual), and partial omega squared is (SS − df × MS residual) / (SS + (N − df) × MS residual). Partial epsilon squared is (SS − df × MS residual) / (SS + SS residual). On the row
 of the model they are R², (SS model − df × MS residual) / (SS total + MS residual) and the
 adjusted R². With one category and no other term they are the three measures of the classical
 one-way form. A row whose F is below 1 has a negative partial omega and epsilon squared, printed
-as it is; one note names every such row. None has an interval, for the reason given above. In R,
+as it is. One note names every such row. None has an interval, for the reason given above. In R,
 `effectsize::eta_squared()`, `omega_squared()` and `epsilon_squared()` on the same table give
 these figures, a negative one printed as 0. In Stata, after `anova` or `regress`, `estat esize`
 gives partial eta squared and `estat esize, epsilon` partial epsilon squared by the same
 formulas. Stata's `estat esize, omega`, like R's `effectsize::F_to_omega2()`, computes partial omega
-squared from the F of the term alone, (F − 1) / (F + (df residual + 1) / df), which is
-(SS − df × MS residual) / (SS + (df residual + 1) × MS residual): the same figure on the row of
-the model and where the model has one term, since N − df is then df residual + 1, and a figure
-farther from zero for a term of a model with several terms, where df residual + 1 is the
-smaller number. `effect: omega_f` reports it, under the name "partial omega squared from F";
-in the one-way form it is omega squared itself and the line under the table says so. Which to
+squared from the F of the term alone, (F − 1) / (F + (df residual + 1) / df). That is (SS − df × MS residual) / (SS + (df residual + 1) × MS residual). It gives the same figure on the row of
+the model and where the model has one term, since N − df is then df residual + 1. For a term of a model with several terms it gives a figure farther from zero, where df residual + 1 is the
+smaller number. `effect: omega_f` reports it, under the name "partial omega squared from F".
+In the one-way form it is omega squared itself and the line under the table says so. Which to
 report is a matter of which program a reader will compare with: `omega` is the definition of
 Olejnik and Algina and of R's `omega_squared()`, `omega_f` the figure of Stata.
 
 A variable with a value above 1e150 in size is refused in both forms (Z0803), since its square
-is more than the arithmetic holds and a sum of squares would be infinite; divide it by a power
+is more than the arithmetic holds and a sum of squares would be infinite. Divide it by a power
 of ten first, which changes no F and no p-value. So is a variable whose every value is below
 1e-150 in size, noughts apart, whose squares are less than the arithmetic holds: multiply it
 by a power of ten first.
@@ -162,9 +151,9 @@ the model are determined by the rest. Types 1 and 2 still give the table: those 
 no degree of freedom, a note says how many, and a term left with none keeps its row without a
 test. Type 3 is refused (Z0401), as car refuses it, since no term can then be adjusted for every
 other. Also refused: a formula without an intercept, since every type adjusts for the grand
-mean; a category with one level among the rows used; an outcome that does not vary; a model
-with as many estimated columns as observations, or one that reproduces the outcome exactly
-(Z0802); a value too large to square (Z0803). A model with no category is allowed, each row
+mean. So are a category with one level among the rows used, an outcome that does not vary, and a
+model with as many estimated columns as observations or one that reproduces the outcome exactly
+(Z0802). A value too large to square (Z0803). A model with no category is allowed, each row
 then testing a slope, with a note that `reg` gives the estimates.
 
 ## A common mistake
@@ -186,7 +175,7 @@ Write `anova(y ~ category(g))`, or make the variable a category once with `add(g
 
 Stata's `oneway` gives the classical F, and its `anova` gives type 3 sums of squares unless
 `sequential` is written. R's own `anova()` of a model is sequential, so its table changes with
-the order of the terms. In Stata's `anova` a variable is a category unless written `c.x`; here,
+the order of the terms. In Stata's `anova` a variable is a category unless written `c.x`. Here,
 as in R, a number is a covariate unless written `category(x)`. With no interaction, as in the
 last line, types 2 and 3 are the same table.
 
@@ -253,7 +242,7 @@ eta squared = 0.092
 decision at α = 0.05: fail to reject H0 (p = 0.587)
 classical F over 3 groups on the pooled within-group variance. Eta squared = SS between / SS total
 
-// On the shipped wages: the log wage across the twelve industries.
+// On the built-in wages: the log wage across the twelve industries.
 > let wages = dataset(wages).add(lwage = log(wage))
 > wages.anova(lwage, group: industry)
 anova: Welch one-way, lwage by industry
@@ -363,7 +352,7 @@ frame: 6 rows × 6 variables
   5   partial eta squared (diet)         0.393368          NA   NA    NA            NA
   6   partial eta squared (dose:diet)   0.0339231          NA   NA    NA            NA
 
-// Categories and a covariate on the wages; a number is made a category in the formula.
+// Categories and a covariate on the wages. A number is made a category in the formula.
 > wages.anova(lwage ~ industry * category(female) + educ)
 anova: factorial, type 2, lwage ~ industry * category(female) + educ
 each row tests H0: the population effect of the term is zero, against H1: it is not

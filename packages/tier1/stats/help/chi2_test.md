@@ -12,51 +12,49 @@ Chi-squared test of independence or of goodness of fit
 ## Description
 Pearson's chi-squared test: of independence between two variables, from their cross-table, or of
 goodness of fit of one variable's frequencies to the proportions `p:`, one per value in the
-order the values are listed. Each result prints the hypotheses, H0 and H1; the table of counts
-(observed, and for the goodness of fit the expected counts too); chi-squared with its degrees of
-freedom and the p-value; and a decision at α = 0.05 beside the p-value.
+order the values are listed. Each result prints the hypotheses, H0 and H1, and the table of counts
+(observed, and for the goodness of fit the expected counts too). Then come chi-squared with its
+degrees of freedom and the p-value, and a decision at α = 0.05 beside the p-value.
 
 No Yates correction is applied unless `correct: true`, and then on a 2 × 2 table only, as R's
 `chisq.test` applies it (R corrects 2 × 2 tables by default; Stata's `tabulate, chi2` never
 does). When an expected count falls below 5 the chi-squared approximation may be poor, and a
 warning (W0211) says so and points to `fisher_test`, which is exact. Values are listed in the
-order of section 3.7 of the Language Reference; rows with `NA` in a tested variable are dropped
+order of section 3.7 of the Language Reference. Rows with `NA` in a tested variable are dropped
 and counted in a note.
 
 A fit to proportions is over categories, and the data may not hold every one: a party no
 respondent chose, a grade nobody was given. The values of the variable are then fewer than the
-proportions. `levels:` names the categories, in the order of `p:`; a category that no row
+proportions. `levels:` names the categories, in the order of `p:`. A category that no row
 holds has an observed count of 0 and its expected count, and takes its part in the statistic
 and in the degrees of freedom.
 
 ## Arguments
 - data: The frame.
 - a: The variable tested: one of the two of a cross-table, or the one whose fit is tested.
-- b: The second variable of the cross-table; omitted in the goodness-of-fit form.
+- b: The second variable of the cross-table. Omitted in the goodness-of-fit form.
 - correct: Apply Yates's continuity correction to a 2 × 2 table.
 - p: The proportions of the goodness-of-fit form, one per value of `a` in the listed order,
   positive and summing to 1.
-- weights: Frequency weights, each row standing for that many rows; analytic weights are
+- weights: Frequency weights, each row standing for that many rows. Analytic weights are
   refused, since the test counts rows, and sampling weights by the shared rule (Z0411).
 - levels: In the goodness-of-fit form, the categories the proportions are for, in the order of
   `p:`: the values the variable holds and those it could hold. Every value the rows hold must
-  be among them; left out, the categories are the values the rows hold.
+  be among them. Left out, the categories are the values the rows hold.
 
 ## Value
 A `TestResult`, with the result interface (`summary`, `estimates`, `p_values`, `ci`, `n_obs`,
-`export`, `report`): the statistic, the degrees of freedom, the p-value and the hypotheses; it has
+`export`, `report`): the statistic, the degrees of freedom, the p-value and the hypotheses. It has
 no estimate. Its own methods `statistic()`, `df()`, `effect_size()`, `h0()`, `h1()` and
 `alternative()` give the figures as values.
 
 ## Missing values
-A row with `NA` in a variable tested is left out, and a note gives the count; `NA` is never a category of the table. With `weights:`, a row whose weight is `NA` is dropped and counted with them, and the note names the weight; a row whose weight is zero is left out, and the note says how many.
+A row with `NA` in a variable tested is left out, and a note gives the count. `NA` is never a category of the table. With `weights:`, a row whose weight is `NA` is dropped and counted with them, and the note names the weight. A row whose weight is zero is left out, and the note says how many.
 
 ## Details
-Independence: expected counts E = (row total × column total) / N, χ² = Σ (|O − E| − c)² / E with
-c = ½ on a corrected 2 × 2 table (never more than the smallest |O − E|) and 0 otherwise, on
-(r − 1)(c − 1) degrees of freedom. Goodness of fit: E = N p, χ² = Σ (O − E)² / E on k − 1 degrees
-of freedom, k being the number of categories: the values of the variable, or those `levels:`
-names, a category never observed having O = 0. In R the same test is
+Independence: expected counts E = (row total × column total) / N, and χ² = Σ (|O − E| − c)² / E on (r − 1)(c − 1) degrees of freedom. The correction c is ½ on a
+corrected 2 × 2 table (never more than the smallest |O − E|) and 0 otherwise. Goodness of fit: E = N p, χ² = Σ (O − E)² / E on k − 1 degrees
+of freedom, k being the number of categories (the values of the variable, or those `levels:` names), a category never observed having O = 0. In R the same test is
 `chisq.test(table(factor(x, levels = lev)), p = p)`. The proportions must sum to 1, where R's
 `chisq.test` rescales them only when asked.
 The p-value is the upper tail of the chi-squared distribution, computed directly.
@@ -76,7 +74,7 @@ Write `p: [0.5, 0.5]`.
 | d.chi2_test(a, p: [0.5, 0.3, 0.2]) | chisq.test(table(d$a), p = c(0.5, 0.3, 0.2)) | (none of its own) |
 | d.chi2_test(a, p: p, levels: lev) | chisq.test(table(factor(d$a, levels = lev)), p = p) | (none of its own) |
 
-R corrects a 2 × 2 table for continuity unless `correct = FALSE` is written; here, as in Stata,
+R corrects a 2 × 2 table for continuity unless `correct = FALSE` is written. Here, as in Stata,
 there is no correction unless it is asked for. Stata's `tabulate, chi2` is the test of
 independence of a two-way table.
 

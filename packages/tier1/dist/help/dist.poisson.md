@@ -6,7 +6,7 @@ Poisson distribution
 ## Description
 A `Distribution` value for the Poisson distribution with mean `lambda:`: the number of events in a
 fixed interval when they occur independently at a constant rate, the usual model for counts. Its
-draws are whole numbers, so `draw` gives a `Column<Int>`; `pdf` is the probability of exactly `x`
+draws are whole numbers, so `draw` gives a `Column<Int>`. `pdf` is the probability of exactly `x`
 events and is 0 at a value that is not a whole number.
 
 ## Arguments
@@ -19,9 +19,9 @@ A `Distribution`. Its methods: `pdf(x)`, `cdf(x, upper:)`, `quantile(p)` and `dr
 The probability of k events is e^−λ λ^k / k!, computed in Loader's saddle-point form
 exp(−S(k) − D(k, λ)) / √(2πk) with the Stirling remainder and the deviance, so that it keeps every
 digit for a mean of a thousand or more. The distribution function P(X ≤ k) is the upper regularised
-incomplete gamma function Q(k + 1, λ), its own upper tail P(k + 1, λ) computed directly; `cdf` at a
+incomplete gamma function Q(k + 1, λ), its own upper tail P(k + 1, λ) computed directly. `cdf` at a
 value that is not a whole number counts the events up to the whole number below it. The quantile is
-the smallest k with P(X ≤ k) ≥ p; `quantile(1)` is `Inf`.
+the smallest k with P(X ≤ k) ≥ p. `quantile(1)` is `Inf`.
 
 ## A common mistake
 Giving a mean that is not positive:
@@ -39,7 +39,7 @@ error[Z0413]: `lambda` of `dist.poisson` must be a positive number, but this is 
 | dist.poisson(lambda: m).quantile(q) | qpois(q, m) | no function of its own |
 | dist.poisson(lambda: m).draw(n) | rpois(n, m) | rpoisson(m) |
 
-R has four functions for each family, `d`, `p`, `q` and `r` before a short name; here the distribution is one value and the four are its methods. Stata's functions take the parameters first and the value last. The upper tail here, as in R, is the probability of more than `k` events; Stata's `poissontail(m, k)` is the probability of `k` or more, so the same tail is written with `k + 1`.
+R has four functions for each family, `d`, `p`, `q` and `r` before a short name. Here the distribution is one value and the four are its methods. Stata's functions take the parameters first and the value last. The upper tail here, as in R, is the probability of more than `k` events. Stata's `poissontail(m, k)` is the probability of `k` or more, so the same tail is written with `k + 1`.
 
 ## Related tasks
 - For the density, or the probability of a count, use `pdf`.

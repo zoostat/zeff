@@ -23,33 +23,27 @@ A `Distribution`. Its methods: `pdf(x)`, `cdf(x, upper:)`, `quantile(p)` and `dr
 
 ## Details
 The range W of k standard normal values has P(W ≤ w) = k ∫ φ(z) [Φ(z) − Φ(z − w)]^(k−1) dz. The
-studentized range is Q = W/S, where νS² is an independent chi-squared variable on ν degrees of
-freedom, so that P(Q ≤ q) = ∫ P(W ≤ qs) f(s) ds over the density f of S. Both integrals are
-computed in logarithms by the trapezoidal rule over the whole line, the outer one in the variable
-ln s; for integrands of this kind the rule gains digits geometrically as its step shrinks, and the
+studentized range is Q = W/S, where νS² is an independent chi-squared variable on ν degrees of freedom. With f the density of S, P(Q ≤ q) = ∫ P(W ≤ qs) f(s) ds. Both integrals are
+computed in logarithms by the trapezoidal rule over the whole line, with ln s as the variable of the
+outer one. For integrands of this kind the rule gains digits geometrically as its step shrinks, and the
 step is divided by three until three interleaved sums agree. The upper tail has its own integral,
-k ∫ φ(z) Φ(z)^(k−1) {1 − [1 − Φ(z − w)/Φ(z)]^(k−1)} dz, and so has the density, so that a far tail
-such as `cdf(50, upper: true)` keeps its relative accuracy and `pdf` is not a difference of two
+k ∫ φ(z) Φ(z)^(k−1) {1 − [1 − Φ(z − w)/Φ(z)]^(k−1)} dz, and so has the density. A far tail such as `cdf(50, upper: true)` thus keeps its relative accuracy, and `pdf` is not a difference of two
 probabilities. The quantile solves the distribution function on its smaller tail. Where the
-upper tail is below the smallest number a double holds, about 5e-324, it is given as 0 and the
-density as 0 without an integral: the tail is at most ½ k(k − 1) (1 + q²/(2ν))^(−ν/2) for k
-groups on ν degrees of freedom, since the range exceeds w only if two of the k normals differ by
-more than w.
+upper tail is below the smallest number a double holds, about 5e-324, it is given as 0 and the density as 0 without an integral. The tail is at most ½ k(k − 1) (1 + q²/(2ν))^(−ν/2) for k
+groups on ν degrees of freedom, since the range can exceed w only when two of the k normals are more than w apart.
 
 The values agree with an exact decimal reference to a relative 1e-12 in both tails and in the
 density, from 2 to 200 groups, from 1 degree of freedom to a million million, and down to tails of
-1e-98. R's `ptukey` sums fixed Gauss–Legendre rules: against the same reference it is out by up
-to 5e-3 on 2 degrees of freedom, 3e-5 on 5 and 1e-7 on 20 and on 120 (the worst cases have 100
-groups), and by 2e-6 on a million, where it uses the range of normal values instead; far out it
+1e-98. R's `ptukey` sums fixed Gauss–Legendre rules. Against the same reference it is out by up
+to 5e-3 on 2 degrees of freedom, 3e-5 on 5 and 1e-7 on 20 and on 120 (the worst cases have 100 groups). On a million it is out by 2e-6, where it uses the range of normal values instead. Far out it
 keeps few digits (the tail above 50 for 10 groups on 5 degrees of freedom comes out at twice its
 size). R's `qtukey` stops its search at about four digits. Zeff's values therefore differ from R's
 beyond those digits. Above 25,000 degrees of freedom R's `ptukey` sets the degrees of freedom
-aside and gives the value for a known standard deviation, so its results jump there: for 5 groups
-at 4 the upper tail is 0.03771983 on 24,999 degrees of freedom and 0.03769607 on 25,001, which
+aside and gives the value for a known standard deviation, so its results jump there. For 5 groups at 4 the upper tail is 0.03771983 on 24,999 degrees of freedom and 0.03769607 on 25,001, which
 is its value for infinitely many. Zeff's falls smoothly, 0.03772034 on both, 0.03770011 on
-150,000 and 0.03769613 on ten million, and reaches 0.03769607 only in the limit; a comparison
+150,000 and 0.03769613 on ten million, and reaches 0.03769607 only in the limit. A comparison
 with R just above 25,000 therefore differs in the fourth digit, and it is R's that moved. R and
-Stata refuse fewer than 2 degrees of freedom; Zeff accepts 1 or more.
+Stata refuse fewer than 2 degrees of freedom. Zeff accepts 1 or more.
 A `df:` of 1e30 or more gives the range of the normal values itself, the case of a known standard
 deviation. R's `nranges` (the largest of several independent ranges) is not offered (open
 decision #102).
@@ -72,7 +66,7 @@ error[Z0413]: `groups` of `dist.tukey` must be a whole number of 2 or more, but 
 | dist.tukey(groups: k, df: v).cdf(q, upper: true) | ptukey(q, k, v, lower.tail = FALSE) | 1 - tukeyprob(k, v, q) |
 | dist.tukey(groups: k, df: v).quantile(p) | qtukey(p, k, v) | invtukeyprob(k, v, p) |
 
-R's `ptukey` and `qtukey` give not-a-number below two degrees of freedom; here the
+R's `ptukey` and `qtukey` give not-a-number below two degrees of freedom. Here the
 distribution is defined from one. On few degrees of freedom R's values are approximate far in
 the tail: for the last example below R 4.6.0 gives 9.35e-06, where the integral worked out
 directly is 4.71e-06, as printed here. Stata has the lower probability alone, so its upper

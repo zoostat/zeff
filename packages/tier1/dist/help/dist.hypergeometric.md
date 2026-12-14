@@ -7,7 +7,7 @@ Hypergeometric distribution
 A `Distribution` value for the hypergeometric distribution: the number of successes among
 `draws:` items taken without replacement from a population of `successes:` items of one kind and
 `failures:` of the other. It is the distribution behind Fisher's exact test and behind sampling
-from a finite population. Its draws are whole numbers, so `draw` gives a `Column<Int>`; `pdf` is
+from a finite population. Its draws are whole numbers, so `draw` gives a `Column<Int>`. `pdf` is
 the probability of exactly `x` successes and is 0 at a value that is not a whole number.
 
 ## Arguments
@@ -31,21 +31,20 @@ population of a thousand million. The distribution function is summed directly: 
 side of the mean where the value lies is added up outwards from it, each term from the one before,
 and the other tail is its complement. A tail far out is therefore a sum of a few positive terms
 and keeps its digits however small it is. `cdf` at a value that is not a whole number counts the
-successes up to the whole number below it. The quantile is the smallest k with P(X ≤ k) ≥ p;
+successes up to the whole number below it. The quantile is the smallest k with P(X ≤ k) ≥ p.
 `quantile(0)` and `quantile(1)` are the ends of the range.
 
 For a large population the quantile differs from R's, and R is the one in error: its `qhyper`
 adds the probabilities up from the lower end of the range and, by the upper tail, has lost what
 it needs. For a million draws from five hundred million of each kind it gives a million, the end
-of the range, at a probability of 1 − 1e-10; R's own distribution function shows the answer to be
+of the range, at a probability of 1 − 1e-10. R's own distribution function shows the answer to be
 503,179, which is what `quantile` gives.
 
 One point differs from R by design. R's `phyper` rounds a value within 1e-7 below zero up to
 zero and answers the probability of no success, where its `pbinom` and `ppois` answer zero. Here
 every count distribution answers zero at a negative value, since no count lies at or below it.
 
-Values are held to exact rational arithmetic within 1e-12 relative for populations up to a few
-thousand, and to R up to a population of a thousand million. Drawing from a very large
+Values agree with exact rational arithmetic within 1e-12 relative for populations up to a few thousand, and with R up to a population of a thousand million. Drawing from a very large
 population is slow, since each draw inverts a sum of thousands of terms.
 
 ## A common mistake
@@ -66,7 +65,7 @@ are successes is `dist.hypergeometric(successes: 10, failures: 20, draws: 20)`.
 | dist.hypergeometric(successes: m, failures: n, draws: d).quantile(q) | qhyper(q, m, n, d) | no function of its own |
 | dist.hypergeometric(successes: m, failures: n, draws: d).draw(r) | rhyper(r, m, n, d) | rhypergeometric(m + n, m, d) |
 
-R has four functions for each family, `d`, `p`, `q` and `r` before a short name; here the distribution is one value and the four are its methods. R's arguments are the same three in the same order, under the names `m`, `n` and `k` of white balls, black balls and balls drawn. Stata's functions take the size of the whole population first, then the number of successes in it, then the draws, and the value last; Stata has no upper tail of its own, and one minus the lower tail loses the digits of a small one.
+R has four functions for each family, `d`, `p`, `q` and `r` before a short name. Here the distribution is one value and the four are its methods. R's arguments are the same three in the same order, under the names `m`, `n` and `k` of white balls, black balls and balls drawn. Stata's functions take the size of the whole population first, then the number of successes in it, then the draws, and the value last. Stata has no upper tail of its own, and one minus the lower tail loses the digits of a small one.
 
 ## Related tasks
 - For the probability of a count, use `pdf`.

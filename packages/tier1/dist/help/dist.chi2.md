@@ -17,9 +17,9 @@ Pearson test statistics under their null hypotheses. It is the gamma distributio
 A `Distribution`. Its methods: `pdf(x)`, `cdf(x, upper:)`, `quantile(p)` and `draw(n, seed:)`.
 
 ## Details
-The density at x > 0 is x^(ν/2 − 1) e^(−x/2) / (2^(ν/2) Γ(ν/2)) and zero below; the distribution
+The density at x > 0 is x^(ν/2 − 1) e^(−x/2) / (2^(ν/2) Γ(ν/2)) and zero below. The distribution
 function is the regularised incomplete gamma function P(ν/2, x/2), its upper tail Q(ν/2, x/2)
-computed directly, so that the p-value of a large statistic keeps its digits; the quantile inverts
+computed directly, so that the p-value of a large statistic keeps its digits. The quantile inverts
 P on the smaller tail. A p-value is the upper tail: `dist.chi2(df: 5).cdf(11.07, upper: true)`.
 
 ## A common mistake
@@ -38,7 +38,7 @@ The degrees of freedom are above zero: `dist.chi2(df: 5)`.
 | dist.chi2(df: v).quantile(p) | qchisq(p, v) | invchi2(v, p) |
 | dist.chi2(df: v).draw(n) | rchisq(n, v) | rchi2(v) |
 
-R has four functions for each family, `d`, `p`, `q` and `r` before a short name; here the distribution is one value and the four are its methods. Stata's functions take the parameters first and the value last. The p-value of a chi-square statistic is the upper tail, `cdf(x, upper: true)`, Stata's `chi2tail`.
+R has four functions for each family, `d`, `p`, `q` and `r` before a short name. Here the distribution is one value and the four are its methods. Stata's functions take the parameters first and the value last. The p-value of a chi-square statistic is the upper tail, `cdf(x, upper: true)`, Stata's `chi2tail`.
 
 ## Related tasks
 - For the density, or the probability of a count, use `pdf`.

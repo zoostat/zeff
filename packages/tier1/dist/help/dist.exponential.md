@@ -5,20 +5,20 @@ The exponential distribution
 
 ## Description
 A `Distribution` value for the exponential distribution with rate `rate:`, the waiting time
-between events of a Poisson process with that rate; its mean is 1 / rate. The value prints as its
+between events of a Poisson process with that rate. Its mean is 1 / rate. The value prints as its
 family and parameter with the default filled in.
 
 ## Arguments
-- rate: The rate, a positive number; 1 by default. Zero, a negative number or `NA` is refused
+- rate: The rate, a positive number, 1 by default. Zero, a negative number or `NA` is refused
   (Z0413).
 
 ## Value
 A `Distribution`. Its methods: `pdf(x)`, `cdf(x, upper:)`, `quantile(p)` and `draw(n, seed:)`.
 
 ## Details
-The density at x ≥ 0 is λ exp(−λx) and zero below; the distribution function is 1 − exp(−λx),
+The density at x ≥ 0 is λ exp(−λx) and zero below. The distribution function is 1 − exp(−λx),
 computed as −expm1(−λx) so that small probabilities keep their digits, and its upper tail
-exp(−λx) directly; the quantile is −log1p(−p) / λ. Draws are the inverse CDF of the uniform
+exp(−λx) directly. The quantile is −log1p(−p) / λ. Draws are the inverse CDF of the uniform
 stream.
 
 ## A common mistake
@@ -37,7 +37,7 @@ The rate is above zero, and is one over the mean waiting time: a mean of 4 is `d
 | dist.exponential(rate: r).quantile(p) | qexp(p, r) | invexponential(1 / r, p) |
 | dist.exponential(rate: r).draw(n) | rexp(n, r) | rexponential(1 / r) |
 
-R has four functions for each family, `d`, `p`, `q` and `r` before a short name; here the distribution is one value and the four are its methods. Stata's functions take the parameters first and the value last. R takes the rate, as here; Stata's functions take the scale, which is the mean, one over the rate.
+R has four functions for each family, `d`, `p`, `q` and `r` before a short name. Here the distribution is one value and the four are its methods. Stata's functions take the parameters first and the value last. R takes the rate, as here. Stata's functions take the scale, which is the mean, one over the rate.
 
 ## Related tasks
 - For the density, or the probability of a count, use `pdf`.

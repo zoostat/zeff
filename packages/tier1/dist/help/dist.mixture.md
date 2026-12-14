@@ -8,15 +8,15 @@ A `Distribution` value for a finite mixture: a draw comes from the first compone
 probability `probs:[1]`, from the second with `probs:[2]`, and so on. Mixtures describe populations
 made of groups (two kinds of worker, a spike at zero and a continuous part) and are the model behind
 latent-class and finite-mixture estimation. The components may be any distributions, discrete ones
-and other mixtures included; when every component is discrete, the mixture is and its draws are
+and other mixtures included. When every component is discrete, the mixture is and its draws are
 Ints. The value prints its components with their probabilities. R has no mixture distribution in
-base; the `distr` and `mixtools` packages build one.
+base. The `distr` and `mixtools` packages build one.
 
 ## Arguments
 - parts: A list of distributions, at least one, as in `[dist.normal(), dist.normal(mean: 3)]`.
 - probs: A list of mixing probabilities, one per distribution, each 0 or more, summing to one. A
-  list of another length is refused (Z0401); probabilities that do not sum to one are refused
-  (Z0413); a missing `probs:` is refused (Z0406).
+  list of another length is refused (Z0401). Probabilities that do not sum to one are refused
+  (Z0413). A missing `probs:` is refused (Z0406).
 
 ## Value
 A `Distribution`. Its methods: `pdf(x)`, `cdf(x, upper:)`, `quantile(p)` and `draw(n, seed:)`.
@@ -25,7 +25,7 @@ A `Distribution`. Its methods: `pdf(x)`, `cdf(x, upper:)`, `quantile(p)` and `dr
 The density is Σ pᵢ fᵢ(x) and the distribution function Σ pᵢ Fᵢ(x), its upper tail the same sum of
 the components' upper tails, so that both keep their digits. The quantile is the smallest x with the
 mixed distribution function at or above p, found by halving a bracket set by the components' own
-quantiles; for a discrete mixture it lands on a whole number. A draw spends two uniform numbers of
+quantiles. For a discrete mixture it lands on a whole number. A draw spends two uniform numbers of
 the stream: the first chooses the component, the second is inverted through it (Engine and Project
 Specification, section 8.3, point 3). The probabilities are normalised by their sum, so a sum off
 by rounding is accepted within 1e-9.

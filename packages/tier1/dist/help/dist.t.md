@@ -18,9 +18,9 @@ A `Distribution`. Its methods: `pdf(x)`, `cdf(x, upper:)`, `quantile(p)` and `dr
 
 ## Details
 The density is (1 + t²/ν)^(−(ν+1)/2) / (√ν B(½, ν/2)), computed in logarithms with the beta
-function of the kernel, which keeps its digits for large ν. The distribution function is half the
+function of the kernel, which keeps its digits when ν is large. The distribution function is half the
 regularised incomplete beta function I_x(ν/2, ½) at x = ν/(ν + t²), on the side of t, so that a
-far tail such as P(T > 30) with three degrees of freedom keeps its relative accuracy; above 400,000
+far tail such as P(T > 30) with three degrees of freedom keeps its relative accuracy. Above 400,000
 degrees of freedom the normal approximation R uses, z = t(1 − 1/4ν)/√(1 + t²/2ν), gives both the
 same value as R and the accuracy the continued fraction would lose there. The quantile inverts the
 incomplete beta function on the smaller tail. A two-sided p-value is twice the upper tail of |t|:
@@ -33,7 +33,7 @@ Giving degrees of freedom of zero, as a sample of one observation would have:
 error[Z0413]: `df` of `dist.t` must be a positive number, but this is 0
   = help: `zeff help dist.t` gives the domain of every parameter
 
-The degrees of freedom are above zero; for a mean of n observations they are n − 1: `dist.t(df: 24)` for 25.
+The degrees of freedom are above zero. For a mean of n observations they are n − 1: `dist.t(df: 24)` for 25.
 
 ## Coming from R or Stata
 | dist.t(df: v).pdf(x) | dt(x, v) | tden(v, x) |
@@ -42,7 +42,7 @@ The degrees of freedom are above zero; for a mean of n observations they are n �
 | dist.t(df: v).quantile(p) | qt(p, v) | invt(v, p) |
 | dist.t(df: v).draw(n) | rt(n, v) | rt(v) |
 
-R has four functions for each family, `d`, `p`, `q` and `r` before a short name; here the distribution is one value and the four are its methods. Stata's functions take the parameters first and the value last. Stata's `invttail(v, p)` takes the probability above the value; `quantile` takes the probability below, as R's `qt` does.
+R has four functions for each family, `d`, `p`, `q` and `r` before a short name. Here the distribution is one value and the four are its methods. Stata's functions take the parameters first and the value last. Stata's `invttail(v, p)` takes the probability above the value. `quantile` takes the probability below, as R's `qt` does.
 
 ## Related tasks
 - For the density, or the probability of a count, use `pdf`.

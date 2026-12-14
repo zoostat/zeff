@@ -5,9 +5,9 @@ Covariance matrix
 
 ## Description
 The sample covariances between two or more numeric variables of a frame, as a square table with
-the variables as rows and columns, three decimals; the diagonal holds each variable's variance.
+the variables as rows and columns, three decimals. The diagonal holds each variable's variance.
 `missing:` says how rows with `NA` are dropped: `pairwise` (the default) uses, for each pair, the
-rows where both variables have values; `listwise` keeps only the rows where every variable named
+rows where both variables have values. `listwise` keeps only the rows where every variable named
 has one. The N is printed under the title when every pair has the same, and as a second table,
 `N per pair`, when pairwise deletion leaves them different. Like R's `cov()` and Stata's
 `correlate, covariance`.
@@ -15,7 +15,7 @@ has one. The N is printed under the title when every pair has the same, and as a
 ## Arguments
 - data: The frame.
 - vars: Two or more variables, as a list: `[wage, educ, hours]` or a range. Each must be Bool,
-  Int or Float; another type is refused (Z0401), as is a single variable.
+  Int or Float. Another type is refused (Z0401), as is a single variable.
 - missing: `pairwise` (the default) or `listwise`.
 
 ## Value
@@ -27,7 +27,7 @@ With `missing: pairwise`, the default, each covariance is computed on the rows w
 ## Details
 Each covariance is Σ(x − x̄)(y − ȳ) / (n − 1) over the complete pairs, two-pass with
 compensated sums in a fixed order, so the diagonal equals `variance`. Under pairwise deletion a
-covariance matrix need not be positive semi-definite, as the matrix of a model should be; `listwise`
+covariance matrix need not be positive semi-definite, as the matrix of a model should be. `listwise`
 gives one that is.
 
 ## A common mistake
@@ -59,7 +59,7 @@ casella2002, section 4.5
 correlation, variance, sd
 
 ## Examples
-// The covariances of wage, schooling and hours in one year; the diagonal holds the variances.
+// The covariances of wage, schooling and hours in one year. The diagonal holds the variances.
 > let w = dataset(wages).where(year == 2019)
 > w.covariance([wage, educ, hours])
 covariance: w

@@ -8,20 +8,18 @@ Negative binomial distribution, by success probability or by its mean (NB2)
 - `dist.negbinomial(mu: 4.5, size: 3)`: the count with mean 4.5 and variance mu + mu²/size, the form of count regression.
 
 ## Description
-A `Distribution` value for the negative binomial distribution in either of its two forms: with
-`size:` and `p:`, the number of failures before the `size:`-th success in trials that succeed with
-probability `p:`; or with `mu:` and `size:`, the count with mean `mu:` and variance mu + mu²/size,
+A `Distribution` value for the negative binomial distribution in either of its two forms. With `size:` and `p:` it is the number of failures before the `size:`-th success in trials that succeed with probability `p:`. With `mu:` and `size:` it is the count with mean `mu:` and variance mu + mu²/size,
 the NB2 form of count regression, where `size:` need not be a whole number and a larger `size:`
-approaches the Poisson. The two forms are the same distribution with p = size / (size + mu); give
+approaches the Poisson. The two forms are the same distribution with p = size / (size + mu). Give
 one or the other, not both (Z0410), and not neither (Z0406). Its draws are whole numbers, so `draw`
 gives a `Column<Int>`.
 
 ## Arguments
-- size: The number of successes, or the dispersion parameter of the NB2 form; a positive number,
+- size: The number of successes, or the dispersion parameter of the NB2 form. A positive number,
   not necessarily whole. Zero, a negative number or `NA` is refused (Z0413).
-- p: The probability of success in each trial, above 0 and at most 1; refused outside (Z0413).
+- p: The probability of success in each trial, above 0 and at most 1. Refused outside (Z0413).
   `p: 1` is the point mass at zero failures.
-- mu: The mean, a positive number, in place of `p:`; refused outside (Z0413).
+- mu: The mean, a positive number, in place of `p:`. Refused outside (Z0413).
 
 ## Value
 A `Distribution`. Its methods: `pdf(x)`, `cdf(x, upper:)`, `quantile(p)` and `draw(n, seed:)`.
@@ -32,7 +30,7 @@ The probability of k failures is Γ(k + size) / (Γ(size) k!) p^size (1 − p)^k
 size / (size + k) times the binomial probability of `size` successes in k + size trials in
 Loader's saddle-point form, which holds for a fractional `size:`. The distribution function
 P(X ≤ k) is the regularised incomplete beta function I_p(size, k + 1), its upper tail computed
-directly. The quantile is the smallest k with P(X ≤ k) ≥ p; `quantile(1)` is `Inf`.
+directly. The quantile is the smallest k with P(X ≤ k) ≥ p. `quantile(1)` is `Inf`.
 
 ## A common mistake
 Giving both forms at once, the success probability and the mean. The two say the same thing in two ways, and one is given:
@@ -49,7 +47,7 @@ Give `size:` with `p:`, or `mu:` with `size:`: `dist.negbinomial(mu: 4.5, size: 
 | dist.negbinomial(mu: m, size: n).pdf(k) | dnbinom(k, size = n, mu = m) | nbinomialp(n, k, n / (n + m)) |
 | dist.negbinomial(size: n, p: p).draw(r) | rnbinom(r, n, p) | rnbinomial(n, p) |
 
-R has four functions for each family, `d`, `p`, `q` and `r` before a short name; here the distribution is one value and the four are its methods. Stata's functions take the parameters first and the value last. R takes either form, with `prob =` or `mu =`, as here. Stata's functions take the probability, so the mean form is written with p = size / (size + mu).
+R has four functions for each family, `d`, `p`, `q` and `r` before a short name. Here the distribution is one value and the four are its methods. Stata's functions take the parameters first and the value last. R takes either form, with `prob =` or `mu =`, as here. Stata's functions take the probability, so the mean form is written with p = size / (size + mu).
 
 ## Related tasks
 - For the density, or the probability of a count, use `pdf`.
@@ -76,7 +74,7 @@ negbinomial distribution: size = 3, p = 0.4
 0.13824
 0.31744
 
-// By the mean, the form of count regression; the same distribution, with p = size / (size + mu).
+// By the mean, the form of count regression, or the same distribution, with p = size / (size + mu).
 > let counts = dist.negbinomial(mu: 4.5, size: 3)
 > counts
 > counts.pdf(2)

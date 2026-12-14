@@ -9,7 +9,7 @@ how closely its ordered values follow the expected order statistics of a normal 
 the hypotheses, the number of values, the statistic W with its p-value, and a decision at
 α = 0.05. Rows with `NA` are dropped and counted in a note. The test takes 3 to 5,000 values:
 more are refused (Z0421), since the approximation that gives the p-value is not defined beyond
-that size; in a sample that large the test rejects normality for departures too small to matter,
+that size. In a sample that large the test rejects normality for departures too small to matter,
 so `qq_plot` is the better guide, and `ks_test` tests the distribution.
 
 ## Arguments
@@ -18,7 +18,7 @@ so `qq_plot` is the better guide, and `ks_test` tests the distribution.
 
 ## Value
 A `TestResult`, with the result interface (`summary`, `p_values`, `n_obs`, `export`, `report`): the
-statistic W, the p-value and the hypotheses; W has no degrees of freedom. Its own methods
+statistic W, the p-value and the hypotheses. W has no degrees of freedom. Its own methods
 `statistic()`, `df()`, `effect_size()`, `h0()`, `h1()` and `alternative()` give the figures as
 values, `df()` and `effect_size()` being `NA`.
 
@@ -28,11 +28,11 @@ A row with `NA` in the variable is left out, and a note gives the count. The lim
 ## Details
 W is the squared correlation between the ordered values and the coefficients a₁ … a_n, which
 approximate the normalised expected order statistics of a standard normal sample by Royston's
-(1992) method: W = (Σ a_i x_(i))² / Σ (x_i − x̄)², so W lies in (0, 1] and is 1 for a sample
+(1992) method. Thus W = (Σ a_i x_(i))² / Σ (x_i − x̄)², so W lies in (0, 1] and is 1 for a sample
 that is exactly a linear function of those coefficients. The p-value follows Royston's (1995)
-algorithm AS R94, as R's `shapiro.test` and Stata's `swilk` compute it: exact for three values;
-for 4 to 11, a transformation of log(1 − W) with constants in n; for 12 to 5,000, with constants
-in log n; the transformed value is referred to the standard normal distribution. Ties are not
+algorithm AS R94, as R's `shapiro.test` and Stata's `swilk` compute it. The p-value is exact for three
+values. For 4 to 11 it comes from a transformation of log(1 − W) with constants in n, and for 12
+to 5,000 from one with constants in log n. The transformed value is referred to the standard normal distribution. Ties are not
 corrected for, as they are not in R. A variable whose values are all the same, or one with fewer
 than three values after dropping `NA`, is an error.
 

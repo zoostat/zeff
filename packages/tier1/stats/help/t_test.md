@@ -5,29 +5,29 @@ t-tests for one mean, two groups or paired measurements
 
 ## In brief
 - `d.t_test(wage, mu: 20)`: one mean against a value.
-- `d.t_test(wage, group: union)`: the means of two groups, by Welch's test; `equal_var: true` pools the two variances.
+- `d.t_test(wage, group: union)`: the means of two groups, by Welch's test. `equal_var: true` pools the two variances.
 - `d.t_test(before, after, paired: true)`: two measurements on the same rows.
 - `alternative: less` or `greater` makes the test one-sided, and `level:` sets the level of the interval and of the decision.
 
 ## Description
 Three tests under one name, chosen by the arguments given: a one-sample test of the mean of
-`var` against `mu:`; a two-group comparison of `var` between the two levels of `group:`; or a
+`var` against `mu:`. A two-group comparison of `var` between the two levels of `group:`, or a
 paired comparison of `var` and `b` row by row, with `paired: true`. Each prints the hypotheses it
-tests, H0 and H1, in words and symbols; the means; the difference with its confidence interval;
-t, the degrees of freedom and the p-value; in the two-group form an effect size; and a decision
-at α = 1 − level beside the p-value.
+tests, H0 and H1, in words and symbols, the means, and the difference with its confidence
+interval. Then come t, the degrees of freedom and the p-value, in the two-group form an effect
+size, and a decision at α = 1 − level beside the p-value.
 
 The two-group form is Welch's test by default, as R's `t.test` and unlike Stata's `ttest`, which
-assumes equal variances; `equal_var: true` gives the pooled test. The effect size is Hedges' g,
-which corrects Cohen's d for small samples; `effect: d` gives d. Rows with `NA` in a tested
+assumes equal variances. `equal_var: true` gives the pooled test. The effect size is Hedges' g,
+which corrects Cohen's d for small samples. `effect: d` gives d. Rows with `NA` in a tested
 variable are dropped and counted in a note.
 
 ## Arguments
 - data: The frame.
-- var: The variable tested; in the paired form, the first measurement.
-- b: The second measurement of the paired form, with `paired: true`; omitted otherwise.
+- var: The variable tested. In the paired form, the first measurement.
+- b: The second measurement of the paired form, with `paired: true`. Omitted otherwise.
 - mu: The hypothesised mean of the one-sample form.
-- group: The variable whose two groups are compared; one level or more than two is an error
+- group: The variable whose two groups are compared. One level or more than two is an error
   that suggests `anova` (Z0412).
 - equal_var: Pool the variances (Student's test) instead of Welch's.
 - effect: The effect size reported in the two-group form: Cohen's d or Hedges' g.
@@ -36,7 +36,7 @@ variable are dropped and counted in a note.
   means the first-named quantity (the mean, the first group, `var`) is less than the second or
   than `mu`.
 - level: Confidence level.
-- weights: Frequency or analytic weights; sampling weights are refused (Z0411) and point to
+- weights: Frequency or analytic weights. Sampling weights are refused (Z0411) and point to
   regression with robust errors.
 
 ## Value
@@ -47,19 +47,19 @@ methods `statistic()`, `df()`, `effect_size()`, `h0()`, `h1()` and `alternative(
 as values.
 
 ## Missing values
-A row with `NA` in the variable tested or in `group:` is left out, and a note gives the count. In the paired form a row is left out when either of its two measurements is missing. With `weights:`, a row whose weight is `NA` is dropped and counted with them, and the note names the weight; a row whose weight is zero is left out, and the note says how many.
+A row with `NA` in the variable tested or in `group:` is left out, and a note gives the count. In the paired form a row is left out when either of its two measurements is missing. With `weights:`, a row whose weight is `NA` is dropped and counted with them, and the note names the weight. A row whose weight is zero is left out, and the note says how many.
 
 ## Details
 Welch's degrees of freedom are the Welch–Satterthwaite equation. Cohen's d divides the difference
-of means by the pooled standard deviation; Hedges' g = d × (1 − 3 / (4(n₁ + n₂) − 9)). The
+of means by the pooled standard deviation. Hedges' g = d × (1 − 3 / (4(n₁ + n₂) − 9)). The
 interval of the effect size is the large-sample one of Hedges and Olkin, with standard error
-√((n₁ + n₂) / (n₁ n₂) + d² / (2 (n₁ + n₂))); R's `effectsize` package gives a noncentral-t
+√((n₁ + n₂) / (n₁ n₂) + d² / (2 (n₁ + n₂))). R's `effectsize` package gives a noncentral-t
 interval by default, which differs in the second decimal for small samples: with 10 in each group
 (R's `sleep` data) the limits here are −1.672 and 0.078, and the noncentral-t limits −1.665 and
 0.091. The paired test is the
 one-sample test on `var − b`. p-values come from the t distribution with the tail computed
-directly, never as 1 − CDF; a one-sided alternative gives a one-sided interval, as R does. Under
-frequency weights N is the sum of the weights; under analytic weights the variance uses the
+directly, never as 1 − CDF. A one-sided alternative gives a one-sided interval, as R does. Under
+frequency weights N is the sum of the weights. Under analytic weights the variance uses the
 weights scaled to sum to n, as Stata's `aweight`.
 
 A value above 1e150 in size cannot be squared by the arithmetic, so a variable that holds one
@@ -84,7 +84,7 @@ Compare all the groups at once with `anova(size, group: industry)`, or keep two 
 | d.t_test(a, b, paired: true) | t.test(d$a, d$b, paired = TRUE) | ttest a == b |
 | d.t_test(y, group: g, alternative: greater, level: 0.9) | t.test(y ~ g, data = d, alternative = "greater", conf.level = 0.9) | ttest y, by(g) unequal level(90) |
 
-Stata's `ttest` pools the two variances unless `unequal` is written; here, as in R, the
+Stata's `ttest` pools the two variances unless `unequal` is written. Here, as in R, the
 variances are kept apart unless `equal_var: true` is. Stata prints the p-values of the three
 alternatives in every table, so it has no option for the alternative. Neither prints an effect
 size with the test: in R they are `effectsize::hedges_g` and `effectsize::cohens_d`, in Stata
@@ -150,7 +150,7 @@ difference (before − after) = -1.580   95% CI [-2.460, -0.700]
 t = -4.06   df = 9   p = 0.003
 decision at α = 0.05: reject H0 (p = 0.003)
 
-// The pooled test, with Cohen's d for the effect and a 90% interval; the decision is then at α = 0.1.
+// The pooled test, with Cohen's d for the effect and a 90% interval. The decision is then at α = 0.1.
 > wages.t_test(lwage, group: female, equal_var: true, effect: d, level: 0.9)
 t_test: pooled two-sample, lwage by female
   H0: the population means of lwage are equal in male and female        μ(male) − μ(female) = 0

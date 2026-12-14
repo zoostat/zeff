@@ -1,16 +1,15 @@
 # draw
 
 ## Summary
-n random draws; the seed is recorded
+n random draws. The seed is recorded
 
 ## In brief
 - `d.draw(n)`: `n` random numbers from the distribution, from the run's seed.
 - `d.draw(n, seed: 7)`: from a seed of their own, the same numbers wherever the call stands.
 
 ## Description
-A column of `n` random draws from the distribution. Without `seed:` the draws come from the run's
-stream: the seed set by `seed(n)` at the top of the script, or one chosen for the run at the first
-draw and printed as a note so that `seed(n)` repeats the run exactly; each statement draws from its
+A column of `n` random draws from the distribution. Without `seed:` the draws come from the run's stream. Its seed is the one set by `seed(n)` at the top of the script, or one chosen for the run at the first
+draw and printed as a note, so that `seed(n)` repeats the run exactly. Each statement draws from its
 own part of the stream, so two identical statements give different draws, and inserting a statement
 that draws changes the draws after it, as in R and Stata, while one that draws nothing changes none.
 With `seed:` the draws are a stream of their own, the same wherever the call is written.
@@ -18,10 +17,10 @@ With `seed:` the draws are a stream of their own, the same wherever the call is 
 ## Arguments
 - distribution: The distribution, a `Distribution` value such as `dist.normal()`.
 - n: The number of draws, an Int of 0 or more.
-- seed: An Int seed for these draws alone; when omitted, the run's seed is used.
+- seed: An Int seed for these draws alone. When omitted, the run's seed is used.
 
 ## Value
-A `Column<Float>`; a `Column<Int>` for a discrete distribution (binomial, Poisson, negative
+A `Column<Float>`, or a `Column<Int>` for a discrete distribution (binomial, Poisson, negative
 binomial). `draw(1)` is a column of one value.
 
 ## Missing values
@@ -29,9 +28,8 @@ A draw is never `NA`. `n` and `seed:` are whole numbers and may not be `NA`.
 
 ## Details
 Every draw is the inverse CDF of a uniform number with 53 random bits from the Philox stream
-(Engine and Project Specification, section 8.3, point 3), so the draws are a pure function of the
-seed, the statement's ordinal among those that draw and the draw's number, identical on every
-machine and in the browser, and never depend on threads. The uniform is shifted by half a
+(Engine and Project Specification, section 8.3, point 3). The draws are therefore a pure function of the
+seed, the statement's ordinal among those that draw and the draw's number. They are identical on every machine and in the browser, and never depend on threads. The uniform is shifted by half a
 grid step so that a draw never falls on the quantile's endpoints.
 
 ## A common mistake
@@ -47,10 +45,10 @@ Say how many: `dist.normal().draw(100)`.
 | dist.normal().draw(n) | rnorm(n) | generate x = rnormal() |
 | dist.normal().draw(n, seed: 7) | set.seed(7), then rnorm(n) | set seed 7, then generate x = rnormal() |
 
-R's `set.seed` and Stata's `set seed` set the stream for everything after them; here `seed(n)`
+R's `set.seed` and Stata's `set seed` set the stream for everything after them. Here `seed(n)`
 at the top of a script does, and `seed:` on a call gives that call a stream of its own. The
 numbers are not those R or Stata give for the same seed: each program has its own generator.
-Stata's functions give one number for each observation of the dataset in memory; `draw` gives
+Stata's functions give one number for each observation of the dataset in memory. `draw` gives
 a column of the length asked for.
 
 ## Related tasks

@@ -13,13 +13,13 @@ Fisher's exact test of independence between two variables, from their cross-tabl
 table it gives the exact p-value for the alternative asked, the conditional maximum-likelihood
 estimate of the odds ratio and its 95% interval, as R's `fisher.test` defines them. On a larger
 table it gives the exact p-value alone, summed over every table with the same margins that is no
-more probable than the one observed; such a table takes no direction. A table of either kind
-with more than a million tables sharing its margins is refused with `chi2_test` suggested; for a
+more probable than the one observed. Such a table takes no direction. A table of either kind
+with more than a million tables sharing its margins is refused with `chi2_test` suggested. For a
 2 × 2 table that is a smallest margin of a million or more. Each result prints the
-hypotheses, H0 and H1; the table of counts; the odds ratio with its interval on a 2 × 2 table; the
-p-value; and a decision at α = 0.05.
+hypotheses, H0 and H1, the table of counts, the odds ratio with its interval on a 2 × 2 table, the
+p-value, and a decision at α = 0.05.
 
-Values are listed in the order of section 3.7 of the Language Reference; rows with `NA` in a
+Values are listed in the order of section 3.7 of the Language Reference. Rows with `NA` in a
 tested variable are dropped and counted in a note, and a value left with no rows (possible only
 through weights) is left out of the table and named below it.
 
@@ -27,32 +27,31 @@ through weights) is left out of the table and named below it.
 - data: The frame.
 - a: The first variable, down the side of the table.
 - b: The second variable, along the top.
-- alternative: `two_sided`, the default, or on a 2 × 2 table `less` or `greater`: the side of 1
-  the odds ratio is tested against, where the odds ratio is the odds of the first value of `b`
+- alternative: `two_sided`, the default, or on a 2 × 2 table `less` or `greater`: the side of 1 the odds ratio is tested against. The odds ratio is the odds of the first value of `b`
   among rows with the first value of `a` relative to rows with the second. On a larger table
   `less` or `greater` is refused (Z0420).
-- weights: Frequency weights, each row standing for that many rows; the counts must come to
+- weights: Frequency weights, each row standing for that many rows. The counts must come to
   whole numbers. Analytic weights are refused, since the test counts rows, and sampling weights
   by the shared rule (Z0411).
 
 ## Value
 A `TestResult`, with the result interface (`summary`, `estimates`, `p_values`, `ci`, `n_obs`,
-`export`, `report`): the p-value and the hypotheses; on a 2 × 2 table the odds ratio with its
+`export`, `report`): the p-value and the hypotheses. On a 2 × 2 table the odds ratio with its
 interval, and no statistic of its own. Its own methods `statistic()`, `df()`, `effect_size()`,
 `h0()`, `h1()` and `alternative()` give the figures as values.
 
 ## Missing values
-A row with `NA` in either variable is left out, and a note gives the count; `NA` is never a category of the table. With `weights:`, a row whose weight is `NA` is dropped and counted with them, and the note names the weight; a row whose weight is zero is left out, and the note says how many.
+A row with `NA` in either variable is left out, and a note gives the count. `NA` is never a category of the table. With `weights:`, a row whose weight is `NA` is dropped and counted with them, and the note names the weight. A row whose weight is zero is left out, and the note says how many.
 
 ## Details
 Given the margins of a 2 × 2 table, the first cell has the hypergeometric distribution under
 independence. The two-sided p-value is the sum of the probabilities of the outcomes no more
-probable than the one observed (within a relative 1e-7, as R counts them); `less` is the
+probable than the one observed (within a relative 1e-7, as R counts them). `less` is the
 probability of a first cell no larger, `greater` of one no smaller. The odds ratio is the
 conditional maximum-likelihood estimate: the value ψ of Fisher's noncentral hypergeometric
 distribution whose mean is the observed cell, 0 or `Inf` when the cell sits at an end of its
 range. The interval inverts the tails of that distribution: the upper bound is the ψ at which
-P(X ≤ x) = α/2 and the lower the ψ at which P(X ≥ x) = α/2, with α = 0.05; a one-sided
+P(X ≤ x) = α/2 and the lower the ψ at which P(X ≥ x) = α/2, with α = 0.05. A one-sided
 interval uses α on one side and 0 or `Inf` on the other. The distribution is formed by the
 recurrence of its probability ratios from its mode, never from factorials, and the bounds are
 solved to the last digit, where R's `fisher.test` stops near 1e-4 of the root.
@@ -73,7 +72,7 @@ Leave `alternative:` out, or keep two values of each variable with `where`.
 | d.fisher_test(a, b) | fisher.test(table(d$a, d$b)) | tabulate a b, exact |
 | d.fisher_test(a, b, alternative: greater) | fisher.test(table(d$a, d$b), alternative = "greater") | tabulate a b, exact |
 
-The odds ratio is R's, the conditional maximum-likelihood estimate; it is not the ratio of
+The odds ratio is R's, the conditional maximum-likelihood estimate. It is not the ratio of
 cross-products of the four counts, though it is close to it. Stata's `tabulate, exact` prints
 the p-value, with a one-sided p-value under it on a 2 × 2 table, and no odds ratio.
 
@@ -109,7 +108,7 @@ p = 0.486
 decision at α = 0.05: fail to reject H0 (p = 0.486)
 exact p-value from the distribution of the first cell given the margins, 5 outcomes
 
-// One side on the shipped wages: are the odds greater than 1?
+// One side on the built-in wages: are the odds greater than 1?
 > let wages = dataset(wages)
 > wages.fisher_test(union, female, alternative: greater)
 fisher_test: exact, union × female

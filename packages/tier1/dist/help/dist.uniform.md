@@ -9,22 +9,22 @@ The uniform distribution on an interval
 
 ## Description
 A `Distribution` value for the continuous uniform distribution on [`min:`, `max:`], every value of
-the interval equally likely; `dist.uniform()` is the standard uniform on [0, 1], the distribution
+the interval equally likely. `dist.uniform()` is the standard uniform on [0, 1], the distribution
 of the raw numbers every other draw is built from. The value prints as its family and parameters
 with the defaults filled in.
 
 ## Arguments
-- min: The lower end of the interval, any finite number; 0 by default.
-- max: The upper end, a finite number greater than `min:`; 1 by default. A `max:` not above
+- min: The lower end of the interval, any finite number, 0 by default.
+- max: The upper end, a finite number greater than `min:`, 1 by default. A `max:` not above
   `min:` is refused (Z0413).
 
 ## Value
 A `Distribution`. Its methods: `pdf(x)`, `cdf(x, upper:)`, `quantile(p)` and `draw(n, seed:)`.
 
 ## Details
-The density is 1 / (max − min) on the interval and zero outside; the distribution function is
+The density is 1 / (max − min) on the interval and zero outside. The distribution function is
 (x − min) / (max − min), clamped to [0, 1], its upper tail (max − x) / (max − min) computed on its
-own; the quantile is min + p (max − min). A draw is min + (max − min) u for a uniform u of the
+own. The quantile is min + p (max − min). A draw is min + (max − min) u for a uniform u of the
 stream, so `dist.uniform().draw(n)` gives the stream's own numbers with 53 random bits each.
 
 ## A common mistake
@@ -42,7 +42,7 @@ error[Z0413]: `max` of `dist.uniform` must exceed `min`
 | dist.uniform(min: a, max: b).quantile(p) | qunif(p, a, b) | a + (b - a) * p |
 | dist.uniform(min: a, max: b).draw(n) | runif(n, a, b) | runiform(a, b) |
 
-R has four functions for each family, `d`, `p`, `q` and `r` before a short name; here the distribution is one value and the four are its methods. Stata's functions take the parameters first and the value last. Stata has the draws alone, `runiform()`, the rest being simple arithmetic.
+R has four functions for each family, `d`, `p`, `q` and `r` before a short name. Here the distribution is one value and the four are its methods. Stata's functions take the parameters first and the value last. Stata has the draws alone, `runiform()`, the rest being simple arithmetic.
 
 ## Related tasks
 - For the density, or the probability of a count, use `pdf`.

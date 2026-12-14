@@ -181,3 +181,13 @@ A Studio drawing of a logistic regression on `staff`, drawn outside the reposito
 **For the owner.** Nothing to decide.
 
 **Next.** Step 10d, `[function]` (model 2 · xhigh): the prose of `stats` and `dist`.
+
+## 14 December 2026, step 10d: the prose of `stats` and `dist`
+
+About 370 places in these pages were rewritten. Lists of what a test prints now read as sentences, and the 49 long sentences were parted by hand, every formula copied unchanged. "Held to R" became "agree with R". No example, output or conformance case changed. The refusal of `plot` on a `margins` result, found by the planning session, is placed at step 64b.
+
+**Green.** The routine; every test.
+
+**For the owner.** Nothing to decide.
+
+**Next.** Step 10e, `[function]` (model 2 · xhigh): the prose of `results`, `regress`, `glm` and `measure`.

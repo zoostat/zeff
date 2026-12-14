@@ -11,10 +11,10 @@ Kolmogorov–Smirnov test of a variable against a distribution
 Whether a variable could have been drawn from a given distribution, judged from the largest
 distance D between the variable's empirical distribution function and the distribution's. The
 distribution is a `dist` value with its parameters, such as `dist.normal(mean: 3, sd: 0.5)` or
-`dist.exponential(rate: 2)`; a truncated or mixed distribution is accepted too. `estimated: true`
+`dist.exponential(rate: 2)`. A truncated or mixed distribution is accepted too. `estimated: true`
 is Lilliefors' form of the test for the normal family alone: the mean and standard deviation are
 taken from the data, which the ordinary p-value does not allow for, and the p-value follows
-Dallal and Wilkinson's approximation; any other family with `estimated: true` is an error
+Dallal and Wilkinson's approximation. Any other family with `estimated: true` is an error
 (Z0422). The test prints the hypotheses, the number of values (with the estimates where they are
 taken from the data), D with its p-value, a decision at α = 0.05 and a line saying how the
 p-value was computed. Rows with `NA` are dropped and counted in a note. Tied values are warned
@@ -25,12 +25,12 @@ about (W0212), since the test's distribution theory assumes a continuous distrib
 - var: The numeric variable tested, a Bool, Int or Float variable.
 - distribution: The distribution compared with, a `dist` value with its parameters.
 - estimated: `true` takes the mean and standard deviation of the normal family from the data and
-  applies Lilliefors' correction; the parameters written in the distribution are then ignored.
+  applies Lilliefors' correction. The parameters written in the distribution are then ignored.
   Default `false`.
 
 ## Value
 A `TestResult`, with the result interface (`summary`, `p_values`, `n_obs`, `export`, `report`): the
-statistic D, the p-value and the hypotheses; D has no degrees of freedom. Its own methods
+statistic D, the p-value and the hypotheses. D has no degrees of freedom. Its own methods
 `statistic()`, `df()`, `effect_size()`, `h0()`, `h1()` and `alternative()` give the figures as
 values, `df()` and `effect_size()` being `NA`.
 
@@ -41,14 +41,14 @@ A row with `NA` in the variable is left out, and a note gives the count.
 With the values sorted, D = max over i of the larger of F(x₍ᵢ₎) − (i − 1)/n and i/n − F(x₍ᵢ₎),
 where F is the distribution function given, as R's `ks.test` and Stata's `ksmirnov` compute it.
 Below 100 values without ties the p-value is exact, P(D ≥ d) from the distribution of D by
-Marsaglia, Tsang and Wang's (2003) method; otherwise it comes from the limiting Kolmogorov
+Marsaglia, Tsang and Wang's (2003) method. Otherwise it comes from the limiting Kolmogorov
 distribution of √n D, 2 Σ (−1)^(k−1) exp(−2k²x²), summed to convergence (R stops the sum at a
 tolerance of 1e-6, so its p-value can differ in the fourth decimal). With ties the limiting
 distribution is used whatever the size, as R does. With `estimated: true` the distribution is
-the normal with the sample mean and standard deviation (divisor n − 1), and the p-value is Dallal
+the normal with the sample mean and standard deviation (divisor n − 1). The p-value is Dallal
 and Wilkinson's (1986) approximation, with Stephens' (1974) form where it exceeds 0.1, as
-`lillie.test` of the R package `nortest` computes it; at least five values are needed. For a discrete
-distribution the test is conservative, since F jumps; `chi2_test` with `p:` compares frequencies
+`lillie.test` of the R package `nortest` computes it. At least five values are needed. For a discrete
+distribution the test is conservative, since F jumps. `chi2_test` with `p:` compares frequencies
 exactly.
 
 ## A common mistake
@@ -65,7 +65,7 @@ Give the distribution with its parameters and leave `estimated:` out. The p-valu
 | d.ks_test(y, dist.exponential(rate: 2)) | ks.test(d$y, "pexp", 2) | ksmirnov y = 1 - exp(-2 * y) |
 | d.ks_test(y, dist.normal(), estimated: true) | nortest::lillie.test(d$y) | (none of its own) |
 
-In R and Stata the distribution is named by its distribution function; here it is a `dist`
+In R and Stata the distribution is named by its distribution function. Here it is a `dist`
 value, so any family, truncated or mixed, is written in one way. Stata's `ksmirnov` prints the
 two one-sided distances with the combined one, which is D. The comparison of two samples with
 each other, `ks.test(x, y)` in R and `ksmirnov y, by(g)` in Stata, is not given.

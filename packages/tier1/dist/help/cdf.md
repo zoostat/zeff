@@ -1,7 +1,7 @@
 # cdf
 
 ## Summary
-P(X ≤ x); upper: true gives P(X > x) accurately in the tail
+P(X ≤ x), or P(X > x) accurately in the tail with `upper: true`
 
 ## In brief
 - `d.cdf(x)`: the probability of a value at or below `x`.
@@ -9,18 +9,17 @@ P(X ≤ x); upper: true gives P(X > x) accurately in the tail
 - `d.cdf(column)`: the same for each row of a column.
 
 ## Description
-The cumulative probability P(X ≤ x) of a distribution at `x`, or with `upper: true` the upper tail
-P(X > x), computed on its own side so that a tail probability of 1e-300 keeps its digits (Engine
+The cumulative probability P(X ≤ x) of a distribution at `x`, or with `upper: true` the upper tail P(X > x). Each is computed on its own side, so that a tail probability of 1e-300 keeps its digits (Engine
 and Project Specification, section 13: a tail is never one minus the other). Given a column, `cdf`
 applies row by row and returns a column. `NA` gives `NA`.
 
 ## Arguments
 - distribution: The distribution, a `Distribution` value such as `dist.t(df: 24)`.
 - x: The point, an Int or a Float, or a column of either.
-- upper: `true` for P(X > x), the upper tail; `false` (the default) for P(X ≤ x).
+- upper: `true` for P(X > x), the upper tail. `false` (the default) for P(X ≤ x).
 
 ## Value
-A Float between 0 and 1; a column of Floats when `x` is a column.
+A Float between 0 and 1, or a column of Floats when `x` is a column.
 
 ## Missing values
 `NA` gives `NA`. In a column each row is taken by itself: a row with `NA` stays `NA`, and nothing is printed for it.

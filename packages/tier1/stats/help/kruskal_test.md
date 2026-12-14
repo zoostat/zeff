@@ -5,20 +5,19 @@ Kruskal–Wallis rank-sum test across several groups
 
 ## Description
 The rank-based alternative to one-way `anova`: whether a variable's distribution is the same in
-every group of `group:`, judged from the ranks of the pooled sample. It prints the hypotheses,
-a table of the groups with their counts and medians, the statistic H with its degrees of freedom
+every group of `group:`, judged from the ranks of the pooled sample. It prints the hypotheses and a table of the groups with their counts and medians. Then come the statistic H with its degrees of freedom
 and the p-value from the chi-squared approximation, a decision at α = 0.05, and a line saying
 how the p-value was computed. Rows with `NA` in the variable or the grouping variable are dropped
-and counted in a note. Two groups are allowed; with two, `wilcoxon_test` gives the same p-value
+and counted in a note. Two groups are allowed. With two, `wilcoxon_test` gives the same p-value
 without a continuity correction, together with an estimate of the shift.
 
 ## Arguments
 - data: The frame.
 - var: The numeric variable whose distribution is compared.
-- group: The variable whose groups are compared, a Bool, Int or Str variable; a group's label is
+- group: The variable whose groups are compared, a Bool, Int or Str variable. A group's label is
   its value label where it has one and `var=value` otherwise.
 - weights: Frequency weights, each row repeated that many times, ten million rows in all at
-  most; analytic weights are refused, since ranks cannot be scaled, and sampling weights by the
+  most. Analytic weights are refused, since ranks cannot be scaled, and sampling weights by the
   shared rule (Z0411).
 
 ## Value
@@ -27,7 +26,7 @@ statistic, its degrees of freedom, the p-value and the hypotheses. Its own metho
 `df()`, `effect_size()`, `h0()`, `h1()` and `alternative()` give the figures as values.
 
 ## Missing values
-A row with `NA` in the variable or in `group:` is left out, and a note gives the count. With `weights:`, a row whose weight is `NA` is dropped and counted with them, and the note names the weight; a row whose weight is zero is left out, and the note says how many. A group left with no row is not a group of the test.
+A row with `NA` in the variable or in `group:` is left out, and a note gives the count. With `weights:`, a row whose weight is `NA` is dropped and counted with them, and the note names the weight. A row whose weight is zero is left out, and the note says how many. A group left with no row is not a group of the test.
 
 ## Details
 Every value is ranked in the pooled sample, ties taking the average rank. With N values in k
@@ -50,7 +49,7 @@ Write `kruskal_test(size, group: industry)`.
 | d.kruskal_test(y, group: g) | kruskal.test(y ~ g, data = d) | kwallis y, by(g) |
 
 H is corrected for ties, as R's is. Stata's `kwallis` prints two statistics, without and with
-the correction; the second is the one given here.
+the correction. The second is the one given here.
 
 ## Related tasks
 - For the same comparison of means, use `anova`.
@@ -86,7 +85,7 @@ H(2) = 0.77   p = 0.680
 decision at α = 0.05: fail to reject H0 (p = 0.680)
 chi-squared approximation over 3 groups, no ties
 
-// On the shipped wages: the wage across the twelve industries in one year.
+// On the built-in wages: the wage across the twelve industries in one year.
 > dataset(wages).where(year == 2019).kruskal_test(wage, group: industry)
 kruskal_test: wage by industry
   H0: the distribution of wage is the same in every group of industry

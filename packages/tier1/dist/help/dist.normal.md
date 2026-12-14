@@ -14,8 +14,8 @@ family and parameters with the defaults filled in, and is passed to the methods 
 `quantile` and `draw`, which arrive with this release's distribution functions.
 
 ## Arguments
-- mean: The mean, any finite number; 0 by default.
-- sd: The standard deviation, a positive number; 1 by default. Zero, a negative number or `NA`
+- mean: The mean, any finite number, 0 by default.
+- sd: The standard deviation, a positive number, 1 by default. Zero, a negative number or `NA`
   is refused (Z0413).
 
 ## Value
@@ -28,10 +28,10 @@ The density is φ((x − μ)/σ)/σ with φ(z) = exp(−z²/2)/√(2π). The dis
 computed from the complementary error function on each side, so that both tails keep their
 relative accuracy down to 1e-300 (Engine and Project Specification, section 13: a tail is never
 one minus the other side). The quantile is found by Halley steps on Φ from a rational start and is
-exact at one half. Values are held to R and to an exact decimal reference within 1e-12 relative.
+exact at one half. Values agree with R and with an exact decimal reference within 1e-12 relative.
 
 ## A common mistake
-Giving a standard deviation that is not positive. A variance, or a deviation worked out wrongly, may be zero or below; the parameter is a standard deviation above zero:
+Giving a standard deviation that is not positive. A variance, or a deviation worked out wrongly, may be zero or below. The parameter is a standard deviation above zero:
 
 > dist.normal(mean: 0, sd: 0)
 error[Z0413]: `sd` of `dist.normal` must be a positive number, but this is 0
@@ -46,7 +46,7 @@ Give the standard deviation, a positive number: `dist.normal(mean: 0, sd: 1)`. W
 | dist.normal(mean: m, sd: s).quantile(p) | qnorm(p, m, s) | m + s * invnormal(p) |
 | dist.normal(mean: m, sd: s).draw(n) | rnorm(n, m, s) | rnormal(m, s) |
 
-R has four functions for each family, `d`, `p`, `q` and `r` before a short name; here the distribution is one value and the four are its methods. Stata's functions take the parameters first and the value last. Stata's `normal()` and `invnormal()` are of the standard normal alone, so a mean and a standard deviation are worked in by hand. All three take the standard deviation, not the variance.
+R has four functions for each family, `d`, `p`, `q` and `r` before a short name. Here the distribution is one value and the four are its methods. Stata's functions take the parameters first and the value last. Stata's `normal()` and `invnormal()` are of the standard normal alone, so a mean and a standard deviation are worked in by hand. All three take the standard deviation, not the variance.
 
 ## Related tasks
 - For the density, or the probability of a count, use `pdf`.

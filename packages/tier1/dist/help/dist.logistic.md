@@ -14,9 +14,9 @@ function is the logistic curve. It is the distribution of the error behind a log
 and its quantile function is the log-odds.
 
 ## Arguments
-- location: The centre, which is the mean and the median, a finite number; 0 by default. An
+- location: The centre, which is the mean and the median, a finite number, 0 by default. An
   infinite value or `NA` is refused (Z0413).
-- scale: The spread, a positive number; 1 by default. It is not the standard deviation, which is
+- scale: The spread, a positive number, 1 by default. It is not the standard deviation, which is
   the scale times π / √3, about 1.814 times the scale. Zero, a negative number or `NA` is refused
   (Z0413).
 
@@ -26,14 +26,13 @@ A `Distribution`. Its methods: `pdf(x)`, `cdf(x, upper:)`, `quantile(p)` and `dr
 ## Details
 With z = (x − μ) / s, the density is e^(−z) / (s (1 + e^(−z))²), the distribution function
 1 / (1 + e^(−z)) and the quantile μ + s log(p / (1 − p)). Each tail is computed directly from
-the exponential that is at most one, so that a small tail keeps its digits. Values are held to R
-within 1e-12 relative, at locations and scales from the everyday to 1e7 and 1e12.
+the exponential that is at most one, so that a small tail keeps its digits. Values agree with R within 1e-12 relative, at locations and scales from the everyday to 1e7 and 1e12.
 
 Where the two differ, R is the one in error. R's `qlogis` takes the logarithm of the odds as
 they stand, and close to a probability of one half, where the odds are close to one, it keeps
 fewer digits the closer the probability is: four at 0.5 + 1e-12. Here the quantile near one half
 is taken from the odds less one, and keeps them all. And more than 709 scales below the centre,
-R's `plogis` gives zero where the probability is still a number a double can hold; `cdf` gives
+R's `plogis` gives zero where the probability is still a number a double can hold. `cdf` gives
 that number.
 
 ## A common mistake
@@ -53,7 +52,7 @@ The centre is `location:`, and a standard deviation of σ is a scale of σ √3 
 | dist.logistic(location: m, scale: s).quantile(p) | qlogis(p, m, s) | invlogistic(m, s, p) |
 | dist.logistic(location: m, scale: s).draw(n) | rlogis(n, m, s) | rlogistic(m, s) |
 
-R has four functions for each family, `d`, `p`, `q` and `r` before a short name; here the distribution is one value and the four are its methods. Stata's functions take the parameters first and the value last. R users often call `plogis(x)` and `qlogis(p)` for the inverse logit and the logit of a number; those are `inv_logit` and `logit` here. Stata's `logistic` is also the name of its command for a logistic regression, which is `glm` here.
+R has four functions for each family, `d`, `p`, `q` and `r` before a short name. Here the distribution is one value and the four are its methods. Stata's functions take the parameters first and the value last. R users often call `plogis(x)` and `qlogis(p)` for the inverse logit and the logit of a number. Those are `inv_logit` and `logit` here. Stata's `logistic` is also the name of its command for a logistic regression, which is `glm` here.
 
 ## Related tasks
 - For the density, use `pdf`.

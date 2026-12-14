@@ -13,9 +13,9 @@ Adjust p-values for multiple testing
 The p-values of several tests adjusted so that they can be compared with one level across the
 family. Eight methods are offered: Holm's step-down method (the default), Bonferroni's
 correction, Hochberg's step-up method, Hommel's method and Šidák's correction, which control the
-chance of any false rejection; the Benjamini–Hochberg and Benjamini–Yekutieli procedures, which
-control the false discovery rate; and `none`, which returns the p-values as given. Each adjusted
-p-value is at most 1 and stands where its p-value stood; an `NA` keeps its place and does not
+chance of any false rejection. The Benjamini–Hochberg and Benjamini–Yekutieli procedures, which
+control the false discovery rate, and `none`, which returns the p-values as given. Each adjusted
+p-value is at most 1 and stands where its p-value stood. An `NA` keeps its place and does not
 count among the comparisons, as in R's `p.adjust`.
 
 The p-values are given as a list or as a variable of a frame. A list gives a list. Inside `add`
@@ -26,11 +26,11 @@ outcome among themselves, and the number of comparisons is counted within the gr
 
 ## Arguments
 - p: The p-values, numbers between 0 and 1: a list, or inside `add` or `update` a variable of
-  the frame; `NA` allowed. A value outside 0 to 1 is refused, and for a variable the message
+  the frame. `NA` allowed. A value outside 0 to 1 is refused, and for a variable the message
   names its row.
 - method: `holm` controls the family-wise error rate under any dependence between the tests and
   is never less powerful than `bonferroni`. `hochberg` is never less powerful than `holm`, and
-  `hommel` never less than `hochberg`; both suppose independent or positively dependent tests.
+  `hommel` never less than `hochberg`. Both suppose independent or positively dependent tests.
   `sidak` is the slightly sharper form of `bonferroni` for independent tests. `bh` controls the
   false discovery rate for independent or positively dependent tests, `by` under any dependence.
   `none` makes no adjustment.
@@ -46,15 +46,13 @@ An `NA` among the p-values stays `NA` in its place and is not counted among the 
 With n the number of p-values present and p₍₁₎ ≤ … ≤ p₍ₙ₎ their order statistics, the adjusted
 value of p₍ᵢ₎ is as follows, each before the minimum with 1. Bonferroni: n·p₍ᵢ₎. Šidák:
 1 − (1 − p₍ᵢ₎)ⁿ, the single-step form, computed so that a very small p-value keeps its digits.
-Holm: the largest of (n + 1 − j)·p₍ⱼ₎ over j ≤ i. Hochberg: the smallest of (n + 1 − j)·p₍ⱼ₎
-over j ≥ i, which are Holm's multipliers taken from the largest p-value downwards.
-Benjamini–Hochberg: the smallest of (n/j)·p₍ⱼ₎ over j ≥ i. Benjamini–Yekutieli: the
+Holm: over j ≤ i, the largest of (n + 1 − j)·p₍ⱼ₎. Hochberg: over j ≥ i, the smallest of
+(n + 1 − j)·p₍ⱼ₎, which are Holm's multipliers taken from the largest p-value downwards.
+Benjamini–Hochberg: over j ≥ i, the smallest of (n/j)·p₍ⱼ₎. Benjamini–Yekutieli: the
 Benjamini–Hochberg value multiplied by Σ 1/j over j = 1 … n.
 
 Hommel's method is the closed test built on Simes's rule. The Simes p-value of a set of m
-hypotheses is the smallest of (m/j)·q₍ⱼ₎ over the ordered p-values q₍₁₎ ≤ … ≤ q₍ₘ₎ of the set,
-and the adjusted p-value of a hypothesis is the largest Simes p-value among the sets that hold
-it. It is computed by Wright's (1992) pass over the set sizes, without visiting the sets, and for
+hypotheses is the smallest of (m/j)·q₍ⱼ₎ over the ordered p-values q₍₁₎ ≤ … ≤ q₍ₘ₎ of the set. The adjusted p-value of a hypothesis is the largest Simes p-value among the sets that contain it. It is computed by Wright's (1992) pass over the set sizes, without visiting the sets, and for
 two p-values it equals Hochberg's. Its time grows with the square of the number of p-values, as
 in R: well under a second for 20,000 of them, several seconds for 100,000.
 
@@ -64,22 +62,20 @@ dependence (Sarkar, 1998). Šidák's value is exact for independent tests and ho
 tests on jointly normal statistics (Šidák, 1967).
 
 Which tests form a family is a choice of the study, not of the method. A study with several
-outcomes often adjusts within each outcome and says so; adjusting across all of them is the
+outcomes often adjusts within each outcome and says so. Adjusting across all of them is the
 stricter choice. The grouping variable is written on the verb, `add(..., by: outcome)`, as for
 `rank` and every other function that runs down a column, and not inside `p_adjust`, whose word
 `by` is a method. A missing value of the grouping variable is a group of its own. After `where`
 the family is the rows that were kept. A group with one p-value leaves it as it is, and a group
 with none gives `NA`.
 
-In R the form on a frame is `mutate(p_holm = p.adjust(p))` of dplyr, and the form within
-families is `group_by(outcome) |> mutate(p_holm = p.adjust(p))`, or `ave(p, outcome, FUN =
-p.adjust)` in base R. Stata adjusts within one `test` or `pwcompare` command and has no
+In R the form on a frame is `mutate(p_holm = p.adjust(p))` of dplyr. The form within families is `group_by(outcome) |> mutate(p_holm = p.adjust(p))`, or, in base R, `ave(p, outcome, FUN = p.adjust)`. Stata adjusts within one `test` or `pwcompare` command and has no
 command of its own that adjusts a variable of p-values.
 
 R's `p.adjust` writes the methods `"holm"`, `"hochberg"`, `"hommel"`, `"bonferroni"`, `"BH"` (or
 `"fdr"`), `"BY"` and `"none"`, and has no Šidák. Stata writes `bonferroni`, `holm`, `sidak` and
 `noadjust` in the `mtest()` option of `test`, and `bonferroni`, `sidak` and `noadjust` in the
-`mcompare()` option of `pwcompare`; its `sidak` is the single-step form given here.
+`mcompare()` option of `pwcompare`. Its `sidak` is the single-step form given here.
 
 ## A common mistake
 Giving a p-value as a percentage. A p-value lies between 0 and 1:

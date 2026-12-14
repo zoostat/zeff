@@ -18,9 +18,9 @@ likely to differ one way as the other.
 `method: chi2`, the default, compares the two counts of such pairs by a chi-squared statistic on
 one degree of freedom, with a continuity correction unless `correct: false`. `method: exact`
 gives the exact binomial p-value of the same comparison, the one to use when few pairs differ.
-Each result prints the hypotheses, H0 and H1; the paired table; the difference of the two
-proportions with its 95% interval; the statistic and the p-value; a decision at α = 0.05; and
-the number of pairs that differ, each way.
+Each result prints the hypotheses, H0 and H1, the paired table, and the difference of the two
+proportions with its 95% interval. Then come the statistic and the p-value, a decision at
+α = 0.05, and the number of pairs that differ, each way.
 
 Values are listed in the order of section 3.7 of the Language Reference, and the proportion
 spoken of is that of the second value: `yes` of `no` and `yes`, 1 of 0 and 1, `true` of `false`
@@ -29,12 +29,12 @@ and `true`. Rows with `NA` in either variable are dropped and counted in a note.
 ## Arguments
 - data: The frame, one row for each pair.
 - a: The first variable, down the side of the table.
-- b: The second variable, along the top; it holds the same two values as `a`.
-- correct: Whether the chi-squared statistic takes the continuity correction; `true`, the
+- b: The second variable, along the top. It holds the same two values as `a`.
+- correct: Whether the chi-squared statistic takes the continuity correction, `true` by
   default, as R's `mcnemar.test` does. It has no part in `method: exact`.
 - method: `chi2`, the default, for the chi-squared test, or `exact` for the binomial test of
   the pairs that differ.
-- weights: Frequency weights, each row standing for that many pairs; the counts must come to
+- weights: Frequency weights, each row standing for that many pairs. The counts must come to
   whole numbers. Analytic weights are refused, since the test counts pairs, and sampling weights
   by the shared rule (Z0411).
 
@@ -46,7 +46,7 @@ its interval, and under `method: chi2` the statistic and its degree of freedom. 
 values.
 
 ## Missing values
-A row with `NA` in either variable is left out, and a note gives the count; `NA` is never a category of the table. With `weights:`, a row whose weight is `NA` is dropped and counted with them, and the note names the weight; a row whose weight is zero is left out, and the note says how many.
+A row with `NA` in either variable is left out, and a note gives the count. `NA` is never a category of the table. With `weights:`, a row whose weight is `NA` is dropped and counted with them, and the note names the weight. A row whose weight is zero is left out, and the note says how many.
 
 ## Details
 Write the paired table with `a` down the side and `b` along the top, and call b the number of
@@ -59,7 +59,7 @@ that differs there is no statistic, and the call is refused.
 
 Under H0 each pair that differs falls either way with probability one half, so the smaller of
 b and c is binomial on b + c trials. `method: exact` gives twice the probability of a count no
-larger than the smaller one, and never more than 1; it is 1 when no pair differs.
+larger than the smaller one, and never more than 1. It is 1 when no pair differs.
 
 The difference printed is the proportion of the second value in `a` less that in `b`, which
 is (c − b) / n over the n pairs. Its standard error is √(b + c − (b − c)² / n) / n, and the

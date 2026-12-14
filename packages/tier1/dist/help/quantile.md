@@ -11,7 +11,7 @@ Value with cumulative probability p
 The quantile of a distribution at probability `p`: the smallest x with P(X ≤ x) ≥ p, which for a
 continuous distribution is the x with P(X ≤ x) = p exactly. `quantile(0.975)` of the standard
 normal is the familiar 1.96. Given a column, `quantile` applies row by row and returns a column.
-`NA` gives `NA`; a `p` outside [0, 1] is refused (Z0413). The sample quantile of a variable is the frame method of the same name,
+`NA` gives `NA`. A `p` outside [0, 1] is refused (Z0413). The sample quantile of a variable is the frame method of the same name,
 `wages.quantile(wage, p: 0.9)`.
 
 ## Arguments
@@ -19,17 +19,17 @@ normal is the familiar 1.96. Given a column, `quantile` applies row by row and r
 - p: A probability between 0 and 1, or a column of them.
 
 ## Value
-A Float; a column of Floats when `p` is a column. At `p` = 0 or 1 the end of the support, `-Inf`
+A Float, or a column of Floats when `p` is a column. At `p` = 0 or 1 the end of the support, `-Inf`
 or `Inf` for an unbounded one.
 
 ## Missing values
 `NA` gives `NA`. In a column each row is taken by itself: a row with `NA` stays `NA`, and nothing is printed for it.
 
 ## Details
-Each family inverts its own distribution function: in closed form where one exists (normal
-through the inverse of the error function, exponential, uniform, log-normal) and by the inverse
-incomplete beta and gamma functions of the kernel for the t, F, chi-square, gamma and beta
-families, to full double precision on every target.
+Each family inverts its own distribution function, to full double precision on every target.
+The normal, exponential, uniform and log-normal have a closed form, the normal through the
+inverse of the error function. The t, F, chi-square, gamma and beta families use the inverse
+incomplete beta and gamma functions of the kernel.
 
 ## A common mistake
 Writing the probability as a percentage:
@@ -45,7 +45,7 @@ error[Z0413]: `p` of `quantile` must be a probability between 0 and 1, but this 
 | dist.chi2(df: v).quantile(p) | qchisq(p, v) | invchi2(v, p) |
 
 The probability is the one below the value, as in R. Stata also has `invttail`, `invchi2tail`
-and `invFtail`, which take the probability above it; the upper critical value at five per cent
+and `invFtail`, which take the probability above it. The upper critical value at five per cent
 is `quantile(0.95)` here.
 
 ## Related tasks

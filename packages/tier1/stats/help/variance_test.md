@@ -5,18 +5,18 @@ Test of equal variances across groups
 
 ## In brief
 - `pay.variance_test(wage, group: union)`: Levene's test, centred on the median.
-- `method: bartlett` gives Bartlett's test; `method: f` the ratio of two variances with its interval.
+- `method: bartlett` gives Bartlett's test, and `method: f` the ratio of two variances with its interval.
 - `center: mean` centres Levene's test on the mean, as Levene first wrote it.
 
 ## Description
 Tests whether a numeric variable has the same variance in every group of `group:`. The null
-hypothesis is that the variances are equal; a small p-value says that at least one group is
+hypothesis is that the variances are equal. A small p-value says that at least one group is
 more spread out than another. It is the usual check before a t test or an analysis of variance
 that pools the groups' variances.
 
 `method:` chooses among three tests of that one hypothesis. `levene`, the default, turns each
 value into its distance from the centre of its group and compares the mean distances by a
-one-way F; it holds up well when the data are not normal. `bartlett` compares the logarithms of
+one-way F. It holds up well when the data are not normal. `bartlett` compares the logarithms of
 the variances and is the more powerful test when the data are normal, but reads skewness or
 heavy tails as unequal variances. `f` is for two groups only: the ratio of the two variances,
 with a 95% interval, and with the same weakness as Bartlett's test.
@@ -25,8 +25,8 @@ with a 95% interval, and with the same weakness as Bartlett's test.
 - data: A frame.
 - var: The variable whose spread is compared: a Bool, Int or Float variable.
 - group: The variable whose values are the groups: Bool, Int, Str or Category, with two groups or more.
-- method: `levene`, `bartlett` or `f`; `levene` unless given.
-- center: For `method: levene`, the centre the distances are taken from: `median` or `mean`; `median` unless given.
+- method: `levene`, `bartlett` or `f`, `levene` unless given.
+- center: For `method: levene`, the centre the distances are taken from: `median` or `mean`, `median` unless given.
 
 ## Value
 A test result: a table of each group's size, standard deviation and variance, the statistic
@@ -40,11 +40,10 @@ count. A group left with no row is not a group of the test.
 
 ## Details
 ### Levene's test and its centre
-Each value becomes zᵢⱼ = |xᵢⱼ − cᵢ|, its distance from the centre cᵢ of its group, and the
-statistic is the F of a one-way analysis of variance of the distances, on k − 1 and N − k
+Each value becomes zᵢⱼ = |xᵢⱼ − cᵢ|, its distance from the centre cᵢ of its group. The statistic is the F of a one-way analysis of variance of the distances, on k − 1 and N − k
 degrees of freedom for k groups and N rows. With `center: median` this is the form of Brown
-and Forsythe (1974), the default here, in R's `car::leveneTest` and as W₅₀ in Stata's `robvar`;
-with `center: mean` it is Levene's (1960) own, Stata's W₀. The median keeps the test's level
+and Forsythe (1974), the default here, in R's `car::leveneTest` and as W₅₀ in Stata's `robvar`.
+With `center: mean` it is Levene's (1960) own, Stata's W₀. The median keeps the test's level
 closer to its nominal value when the data are skewed.
 
 ### Bartlett's test
@@ -83,7 +82,7 @@ Leave `method:` out for Levene's test, or keep two groups with `where`.
 | d.variance_test(y, group: g, method: f) | var.test(y ~ g, data = d) | sdtest y, by(g) |
 
 Stata's `sdtest` reports the same F and two-sided p-value as a test of standard deviations.
-Stata's `robvar` prints three statistics at once; W₁₀, centred on the trimmed mean, is not offered.
+Stata's `robvar` prints three statistics at once. W₁₀, centred on the trimmed mean, is not offered.
 
 ## Related tasks
 - To compare the groups' means when the variances differ, use `t_test`, whose default does not pool them.

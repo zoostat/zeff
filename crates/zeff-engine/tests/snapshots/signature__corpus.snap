@@ -110,7 +110,7 @@ import([[path]], delim: Str, header: Bool = true, skip: Int = 0, na_values: List
 ----
 > let z = dist.normal(0, |
 dist.normal(mean: Float = 0, [[sd: Float = 1]])
-    sd: The standard deviation, a positive number; 1 by default. Zero, a negative number or `NA` is refused (Z0413).
+    sd: The standard deviation, a positive number, 1 by default. Zero, a negative number or `NA` is refused (Z0413).
     (The normal distribution with a mean and a standard deviation)
 ----
 > let d = import("data/small.csv")

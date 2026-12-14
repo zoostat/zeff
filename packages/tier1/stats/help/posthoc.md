@@ -21,20 +21,20 @@ After the one-way form, `d.anova(y, group: g).posthoc()`, the pairs are of the g
 After a formula, `d.anova(y ~ a * b + x).posthoc(term: a)`, the pairs are of the estimated
 marginal means of the term that `term:` names. The marginal mean of a level of `a` is what the
 model predicts for that level, averaged with equal weight over the levels of every other
-category of the model, each numeric variable held at its mean. It answers "what would the mean
+category of the model, each numeric variable fixed at its mean. It answers "what would the mean
 of this level be if the other factors were balanced", which the plain mean of an unbalanced
 table does not. `term: "a:b"`, in quotes, names an interaction and compares every pair of its
 cells. `term:` may be left out when the model has one term made of categories.
 
 `method:` chooses among eleven methods. `tukey`, the default, is Tukey's honestly significant
 difference, in the Tukey–Kramer form when the groups differ in size, and `scheffe` is Scheffé's
-method; both rest on one pooled variance. `games_howell` is Tukey's comparison without that
+method. Both rest on one pooled variance. `games_howell` is Tukey's comparison without that
 pooling: each pair is judged on the variances of its own two groups, so it does not need
 the groups to share one variance, and it follows the one-way form alone. The other eight take the
 t-test of each pair and
-adjust its p-value as `p_adjust` does: `bonferroni`, `holm`, `hochberg`, `hommel` and `sidak`
-for the chance of any false rejection, `bh` and `by` for the false discovery rate, and `none`
-for no adjustment. After the one-way form their t-tests follow the `anova`: Welch's test of
+adjust its p-value as `p_adjust` does. `bonferroni`, `holm`, `hochberg`, `hommel` and `sidak`
+control the chance of any false rejection, `bh` and `by` the false discovery rate, and `none`
+makes no adjustment. After the one-way form their t-tests follow the `anova`: Welch's test of
 each pair after Welch's F, which is the default of `anova`, and the test on the pooled variance
 after `equal_var: true`. After a formula every method uses the residual variance of the model
 and its degrees of freedom, and the family is the pairs of the one term compared.
@@ -43,15 +43,14 @@ and its degrees of freedom, and the family is the pairs of the one term compared
 After Welch's `anova`, which did not assume equal variances, a note says so: for `tukey` it
 names `method: games_howell`, the same comparison without the assumption, and for `scheffe`
 `method: holm`, which compares the pairs by Welch's t-tests. `games_howell` in turn takes each
-group's own variance whichever F was computed; after `equal_var: true` a note says that the
+group's own variance whichever F was computed. After `equal_var: true` a note says that the
 `anova` assumed what the comparison does not.
 
 Intervals for the differences come with the single-step methods: `tukey`, `games_howell`,
 `scheffe`, `bonferroni`, `sidak` and `none`. They are at the level `level:` asks for, 95% unless given, as
-R's `TukeyHSD(conf.level = )` and Stata's `pwcompare, level(#)` take it; the p-values do not
+R's `TukeyHSD(conf.level = )` and Stata's `pwcompare, level(#)` take it. The p-values do not
 depend on the level. The step-wise methods, `holm`, `hochberg`, `hommel`, `bh` and `by`, adjust
-each p-value by its place among the others and have no intervals to match, so their table has
-none, and `level:` written out with one of them changes nothing, which a note says (W0401).
+each p-value by its place among the others and have no intervals to match, so their table has none. `level:` written out with one of them changes nothing, which a note says (W0401).
 
 `posthoc` follows an `anova`. The result of any other test is an error (Z0401).
 
@@ -61,39 +60,38 @@ none, and `level:` written out with one of them changes nothing, which a note sa
 - method: `tukey` and `scheffe` control the chance of any false rejection on the pooled
   variance: Tukey's over the pairs, Scheffé's over every contrast of the means, so it is the
   more cautious of the two for pairs. `games_howell` controls it over the pairs without
-  pooling, on each pair's own variances and degrees of freedom; it needs two values with some
+  pooling, on each pair's own variances and degrees of freedom. It needs two values with some
   variation in every group, and after a formula it is an error (Z0401). `bonferroni`, `holm`, `hochberg`, `hommel`, `sidak`, `bh`,
   `by` and `none` adjust the p-values of the pairwise t-tests and are described under
-  `p_adjust`; `holm` is never less powerful than `bonferroni`.
+  `p_adjust`. `holm` is never less powerful than `bonferroni`.
 - term: After a formula, the term whose levels are compared: a category of the model,
   `term: dose`, or an interaction of categories in quotes, `term: "dose:diet"`, whose parts may
   come in either order and set the order of the cells. It must be a term of the formula made
-  of categories alone; a name that is no term is an error (Z0414) that lists the terms. It may
+  of categories alone. A name that is no term is an error (Z0414) that lists the terms. It may
   be left out when the formula has one such term and is required when it has several (Z0401).
   After the one-way form there is nothing to choose and `term:` is an error (Z0401).
-- level: The confidence level of the intervals, between 0 and 1; 0.95 unless given. It is the
+- level: The confidence level of the intervals, between 0 and 1, 0.95 unless given. It is the
   level that holds jointly over the comparisons under `tukey`, `games_howell`, `scheffe`,
   `bonferroni` and `sidak`, and of each interval on its own under `none`.
 
 ## Value
 A `TestResult`, with the result interface (`summary`, `estimates`, `p_values`, `ci`, `n_obs`,
 `export`, `report`). Its table has a row for each pair of the groups of the `anova`, or of the
-levels or cells of the term, in the order (1, 2), (1, 3), …, (2, 3), …: the comparison, the
-difference, its standard error, t, the degrees of freedom when each pair has its own (Welch's
-tests and `games_howell`), the p-value under the method, and the interval when the method has
+levels or cells of the term, in the order (1, 2), (1, 3), …, (2, 3), and so on. Each row gives the comparison, the difference, its standard error and t, and
+the degrees of freedom when each pair has its own (Welch's tests and `games_howell`). It ends
+with the p-value under the method, and the interval when the method has
 one. A cell of an
 interaction is named by its levels joined by a colon, `low:a`, and a level that is a number
 carries the name of its category, `lot=2`. Under the table of a formula's comparisons a line
-says what each mean averages over and the value at which each numeric part is held.
+says what each mean averages over and the value at which each numeric part is fixed.
 `estimates()` gives the same rows as a frame, with
 the difference in `estimate`, t in `statistic`, the p-value under the method in `p_value` and
-the limits in `ci_lower` and `ci_upper`, which are `NA` for a step-wise method; `ci()` gives
+the limits in `ci_lower` and `ci_upper`, which are `NA` for a step-wise method. `ci()` gives
 the intervals as a table, or `NA` when the method has none. `statistic()`, `df()` and
 `p_values()` give the F of the `anova` followed, its two degrees of freedom and its p-value
-(after a formula, the F of the term compared, as the table of the `anova` has it), and
-`n_obs()` the number of observations. One comparison is read by naming it as the table prints
+(after a formula, the F of the term compared, as the table of the `anova` has it). `n_obs()` gives the number of observations. One comparison is read by naming it as the table prints
 it: `p_values("a − b")`, `statistic("a − b")` and `df("a − b")` give its p-value under the
-method, its t and its degrees of freedom; the minus sign may be typed as a hyphen, `"a - b"`,
+method, its t and its degrees of freedom. The minus sign may be typed as a hyphen, `"a - b"`,
 and a name that is no row of the table is an error (Z0414) that lists the rows. A set of
 comparisons has no single hypothesis or effect size, so `h0()`, `h1()` and `effect_size()`
 are `NA` and no decision line is printed.
@@ -110,20 +108,17 @@ se = √(sᵢ²/nᵢ + sⱼ²/nⱼ) and the Welch–Satterthwaite degrees of fre
 `t_test` of the two groups alone, and its p-value before adjustment is that test's.
 
 Tukey. The p-value is P(Q > |t|·√2), where Q is the studentized range of k means on N − k
-degrees of freedom (`dist.tukey`), and the interval is d ± q·se/√2, with q the quantile of Q at
-the level, 95% unless `level:` says otherwise. With groups of one size the intervals hold
-jointly at exactly the level; with unequal sizes this is the Tukey–Kramer form, which is
+degrees of freedom (`dist.tukey`). The interval is d ± q·se/√2, with q the quantile of Q at the level, 95% unless `level:` says otherwise. With groups of one size the intervals hold
+jointly at exactly the level. With unequal sizes this is the Tukey–Kramer form, which is
 conservative (Hayter 1984).
 
 Games–Howell. The standard error and the degrees of freedom are Welch's for the pair,
-se = √(sᵢ²/nᵢ + sⱼ²/nⱼ) and ν = (sᵢ²/nᵢ + sⱼ²/nⱼ)² / ((sᵢ²/nᵢ)²/(nᵢ − 1) + (sⱼ²/nⱼ)²/(nⱼ − 1)),
-and the range takes the place of t: the p-value is P(Q > |t|·√2) with Q the studentized range
+se = √(sᵢ²/nᵢ + sⱼ²/nⱼ) and ν = (sᵢ²/nᵢ + sⱼ²/nⱼ)² / ((sᵢ²/nᵢ)²/(nᵢ − 1) + (sⱼ²/nⱼ)²/(nⱼ − 1)). The studentized range takes the place of the t distribution. The p-value is P(Q > |t|·√2) with Q the studentized range
 of k means on ν degrees of freedom, and the interval is d ± q·se/√2 with q its quantile at the
 level. Each pair has its own ν, between the smaller of nᵢ − 1 and nⱼ − 1 and nᵢ + nⱼ − 2, so
-the table prints it. The level holds approximately, not exactly: in simulations (Games and
+the table prints it. The level holds approximately, not exactly. In simulations (Games and
 Howell 1976; Dunnett 1980) it is close in most layouts, and the comparison can reject somewhat
-too often when the groups are small, for which six or more values in each group is the usual
-advice. Where the groups do have one variance, Tukey's comparison has more degrees of freedom
+too often when the groups are small. Six or more values in each group is then the usual advice. Where the groups do have one variance, Tukey's comparison has more degrees of freedom
 and so more power.
 
 Scheffé. The p-value is P(F > t²/(k − 1)), with F on k − 1 and N − k degrees of freedom, and
@@ -147,35 +142,34 @@ and as the `anova` was made for the others.
 
 After an `anova` with `weights:` the comparisons use its weighted sizes, means and variances.
 After `equal_var: true` a group of a single value is compared with the others on the pooled
-variance; Welch's comparisons need two values with some variation in every group, which
+variance. Welch's comparisons need two values with some variation in every group, which
 Welch's `anova` requires already. `games_howell` needs the same after either `anova`, and
 after `equal_var: true` with a group of one value, or of equal values, it is an error (Z0401)
 that names the group.
 
 After a formula. Write the fitted model as y = Xb + e, with one column of X for the intercept,
 for each numeric part and for each contrast of a category and their products. A marginal mean
-is a linear function m = l'b of the coefficients. The weight l gives a column is the product of
-what its parts contribute: a numeric part its held value, a category of the term the value the
-column takes at the level asked for, and any other category the average of the column over its
+is a linear function m = l'b of the coefficients. The weight l gives a column is the product of what its parts contribute. A numeric part contributes its fixed value, and a
+category of the term the value the column takes at the level asked for. Any other category
+contributes the average of the column over its
 levels. The difference of two marginal means is d = (l₁ − l₂)'b, its standard error is
 se = s·√((l₁ − l₂)'(X'X)⁻¹(l₁ − l₂)) with s² the residual mean square, and t = d/se has the
 residual degrees of freedom of the model. The methods then apply as above with k the number of
-means compared and c = k(k − 1)/2: Tukey's range is of k means, Scheffé's F has k − 1 numerator
+means compared and c = k(k − 1)/2. Tukey's range is of k means, Scheffé's F has k − 1 numerator
 degrees of freedom, and the adjusted methods work on the c p-values of the t-tests.
 `games_howell` has no place here: a marginal mean is a combination of the coefficients with the
 model's one residual variance, and has no variance of a group of its own. The
 comparisons do not depend on `type:`, which changes the table of the `anova` alone, nor on the
 order of the terms in the formula.
 
-A numeric variable is held at its mean over the rows the model used, by their weights when the
-`anova` was weighted, and a part computed from it takes its value there: `log(income)` is the
+A numeric variable is fixed at its mean over the rows the model used, by their weights when the
+`anova` was weighted. A part computed from it takes its value there: `log(income)` is the
 logarithm of the mean income, not the mean of the logarithms. The line under the table gives
 each value. This matters only when the numeric part interacts with the term compared, as in
-`y ~ a * x`; otherwise it adds the same amount to every mean and leaves every difference as it
-is. A `Bool` in a formula is a number, held at the share of its rows that are true.
+`y ~ a * x`. Otherwise it adds the same amount to every mean and leaves every difference as it
+is. A `Bool` in a formula is a number, fixed at the share of its rows that are true.
 
-When the term compared is also part of a larger term, a note says what its differences then
-are: averages over the levels of the other category, which may hide differences that go in
+When the term compared is also part of a larger term, a note says what its differences then are. They are averages over the levels of the other category, which may hide differences that go in
 opposite directions at different levels, or differences at one value of a numeric variable.
 Comparing the cells, `term: "a:b"`, shows them level by level.
 
@@ -192,13 +186,13 @@ the F of the term under `type: 3`.
 
 In R the comparisons after a formula are `pairs(emmeans(lm(y ~ a * b + x), ~ a), adjust = )`
 of the package emmeans, with `~ a:b` for the cells, and `confint()` of the same for the
-intervals; emmeans writes `"BH"` and `"BY"` for `bh` and `by`. In Stata they are
+intervals, and emmeans writes `"BH"` and `"BY"` for `bh` and `by`. In Stata they are
 `pwcompare a, mcompare(tukey) effects` after `anova y a##b c.x`, with `pwcompare a#b` for the
 cells. Three differences from emmeans are deliberate. Under analytic weights emmeans holds a
 numeric variable at its unweighted mean and Zeff at its weighted mean, so that frequency
 weights give what the rows written out would give. emmeans treats a logical variable as a
 category, and Zeff a `Bool` as a number. emmeans lists a mean it cannot estimate with empty
-figures, and Zeff leaves it out with a note; both count the family without it. R's
+figures, and Zeff leaves it out with a note. Both count the family without it. R's
 `TukeyHSD(aov(y ~ a * b), "a")` is another quantity on an unbalanced table: it compares means
 adjusted for the terms written before `a` alone, so its answer changes with the order of the
 terms. On a balanced table with no numeric part the two agree.
@@ -206,7 +200,7 @@ terms. On a balanced table with no numeric part the two agree.
 In R, `tukey` after the one-way form is `TukeyHSD(aov(y ~ g))` and `scheffe` is
 `DescTools::ScheffeTest`. The adjusted
 t-tests are `pairwise.t.test(y, g, p.adjust.method = , pool.sd = )`, with `pool.sd = TRUE`
-after `equal_var: true` and `FALSE` after Welch's `anova`; R's own defaults there are `"holm"`
+after `equal_var: true` and `FALSE` after Welch's `anova`. R's own defaults there are `"holm"`
 and the pooled variance. In R, `sidak` on the pooled variance is
 `pairs(emmeans::emmeans(fit, ~ g), adjust = "sidak")`. In Stata, `pwmean y, over(g) mcompare(tukey) effects` and `pwcompare` after
 `anova` give `tukey`, `scheffe`, `bonferroni`, `sidak` and, as `noadjust`, `none`, always on the
@@ -216,7 +210,7 @@ minus the first,
 so their differences and limits have the opposite sign. `games_howell` is
 `rstatix::games_howell_test(d, y ~ g)` in R, which also writes the second group minus the
 first, prints the absolute value of t and rounds its p-values to three decimals, and it is the
-Games–Howell choice among the post hoc tests of SPSS; Stata has no command of its own for it.
+Games–Howell choice among the post hoc tests of SPSS. Stata has no command of its own for it.
 Stata's
 `snk`, `duncan` and `dunnett` are not given.
 
@@ -224,11 +218,11 @@ The differences, standard errors, t statistics, and the p-values and limits of e
 Tukey's agree with R to nine significant digits, after either form of `anova`. Tukey's come
 from `dist.tukey`, which is
 accurate to a relative 1e-12, while R's `ptukey` and `qtukey` are less so (the page of
-`dist.tukey` gives the figures): R's Tukey p-values agree with these to six decimals on 20 or
+`dist.tukey` gives the figures). R's Tukey p-values agree with these to six decimals on 20 or
 more degrees of freedom and to four below, and R's limits to a thousandth of the standard
 error. The same holds for `games_howell`, whose standard errors, t statistics and degrees of
 freedom agree with R to nine digits and whose p-values and limits come from `dist.tukey` at
-each pair's own degrees of freedom: R's agree to six decimals on 20 or more degrees of
+each pair's own degrees of freedom. R's agree to six decimals on 20 or more degrees of
 freedom, to four from 5, and to two below, where `ptukey` is at its least accurate. Below 2
 degrees of freedom, which only a pair of groups of two values has, R gives no value and Zeff
 gives the range's.
@@ -252,7 +246,7 @@ Write `dataset(firms).anova(size, group: industry).posthoc()`.
 
 R's `TukeyHSD` and Stata write each comparison as the second group minus the first, so their
 differences and limits have the opposite sign to those here. R's `pairwise.t.test` pools the
-variance and adjusts by Holm's method unless told otherwise; here the t-tests follow the
+variance and adjusts by Holm's method unless told otherwise. Here the t-tests follow the
 `anova`, and the method is the one named. Stata compares on the pooled variance throughout.
 Details says where the figures of the R package `emmeans` and of R's `TukeyHSD` after a
 formula part from these.
@@ -300,7 +294,7 @@ each row tests H0: the two population means are equal, against H1: they differ
 Tukey's HSD over 3 comparisons of 3 groups: p-values and intervals from the studentized range, family-wise
 pooled within-group variance on 11 degrees of freedom, N = 14
 
-// After Welch's F, each pair by Welch's t-test with Holm's adjustment; a step-wise method has no intervals.
+// After Welch's F, each pair by Welch's t-test with Holm's adjustment. A step-wise method has no intervals.
 > d.anova(gain, group: diet).posthoc(method: holm)
 posthoc: Holm, gain by diet
 each row tests H0: the two population means are equal, against H1: they differ
@@ -340,7 +334,7 @@ each row tests H0: the two population means are equal, against H1: they differ
 Games–Howell over 3 comparisons of 3 groups: p-values and intervals from the studentized range on each pair's own degrees of freedom, family-wise
 each pair on its two groups' own variances and Welch's degrees of freedom, N = 14
 
-// Bonferroni's method kept under a name; its rows as a frame, and its intervals.
+// Bonferroni's method kept under a name. Its rows as a frame, and its intervals.
 > let b = d.anova(gain, group: diet, equal_var: true).posthoc(method: bonferroni)
 > b.estimates()
 > b.ci()
@@ -357,7 +351,7 @@ ci: 95%
   a − c   -0.775    0.455
   b − c    0.345    1.575
 
-// After a formula: the marginal means of the three doses, the diets balanced and age held at its mean.
+// After a formula: the marginal means of the three doses, the diets balanced and age fixed at its mean.
 > let f = frame(
 >     gain = [
 >         4.1, 4.9, 3.6, 4.6, 5.3, 4.0, 5.0, 5.8, 4.4, 5.2, 6.4, 5.1, 5.2, 5.9, 4.6, 6.9, 7.8, 6.1,
@@ -426,7 +420,7 @@ Bonferroni over 3 comparisons of 3 marginal means: each p-value multiplied by 3,
 each mean is the model's prediction for a level of dose, with the numeric variables at their means (age = 5)
 residual variance of the model on 14 degrees of freedom, N = 18
 
-// One comparison read by its name; the minus sign may be typed as a hyphen.
+// One comparison read by its name. The minus sign may be typed as a hyphen.
 > b.p_values("a − b")
 > b.p_values("a - b")
 0.000608127

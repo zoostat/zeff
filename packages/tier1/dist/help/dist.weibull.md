@@ -4,29 +4,28 @@
 Weibull distribution
 
 ## Description
-A `Distribution` value for the Weibull distribution with shape `shape:` and scale `scale:`: the
-usual model of a time to failure, whose hazard falls with time for a shape below one, is constant
+A `Distribution` value for the Weibull distribution with shape `shape:` and scale `scale:`. It is the usual model of a time to failure, whose hazard falls with time for a shape below one, is constant
 at a shape of one (the exponential) and rises above it. The scale is the value below which 63.2
 per cent of the distribution lies, whatever the shape.
 
 ## Arguments
 - shape: The shape, a positive number. Zero, a negative number or `NA` is refused (Z0413).
-- scale: The scale, a positive number, in the units of the variable; 1 by default. Refused
+- scale: The scale, a positive number, in the units of the variable, 1 by default. Refused
   likewise.
 
 ## Value
 A `Distribution`. Its methods: `pdf(x)`, `cdf(x, upper:)`, `quantile(p)` and `draw(n, seed:)`.
 
 ## Details
-With z = x / λ, the density at x > 0 is (k / λ) z^(k−1) e^(−z^k) and zero below; at zero it is
+With z = x / λ, the density at x > 0 is (k / λ) z^(k−1) e^(−z^k) and zero below. At zero it is
 unbounded for a shape below one, 1 / λ at a shape of one and zero above it. The distribution
 function is 1 − e^(−z^k), its upper tail e^(−z^k) computed directly, and the quantile is
-λ (−log(1 − p))^(1/k). The mean is λ Γ(1 + 1/k). Values are held to R within 1e-12 relative, at
+λ (−log(1 − p))^(1/k). The mean is λ Γ(1 + 1/k). Values agree with R within 1e-12 relative, at
 shapes and scales from the everyday to 1e7 and 1e12.
 
 Where the two differ, R is the one in error: far beyond the scale at a very large shape, R's
 `dweibull` multiplies a power that has overflowed by an exponential that has underflowed and
-gives `NaN`; the density there is zero, and zero is what `pdf` gives.
+gives `NaN`. The density there is zero, and zero is what `pdf` gives.
 
 ## A common mistake
 Giving a rate, as `dist.exponential` and `dist.gamma` take. The second parameter here is the
@@ -46,7 +45,7 @@ rate 1 / λ: `dist.weibull(shape: 2, scale: 2)` is what was meant.
 | dist.weibull(shape: k, scale: s).quantile(p) | qweibull(p, k, s) | invweibull(k, s, p) |
 | dist.weibull(shape: k, scale: s).draw(n) | rweibull(n, k, s) | rweibull(k, s) |
 
-R has four functions for each family, `d`, `p`, `q` and `r` before a short name; here the distribution is one value and the four are its methods. Stata's functions take the parameters first and the value last. All three take the shape and then the scale. Stata's `streg` reports a Weibull model by the logarithm of its shape and by coefficients on the scale of the hazard, which are not these two parameters.
+R has four functions for each family, `d`, `p`, `q` and `r` before a short name. Here the distribution is one value and the four are its methods. Stata's functions take the parameters first and the value last. All three take the shape and then the scale. Stata's `streg` reports a Weibull model by the logarithm of its shape and by coefficients on the scale of the hazard, which are not these two parameters.
 
 ## Related tasks
 - For the density, use `pdf`.

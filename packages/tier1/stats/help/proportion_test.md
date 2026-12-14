@@ -7,19 +7,19 @@ Test of one or two proportions
 - `d.proportion_test(union, p: 0.3)`: one proportion against a value.
 - `d.proportion_test(union, group: female)`: the proportions of two groups compared.
 - `ci:` chooses the interval: `wilson` (the default), `wald` or, for one proportion, `exact`.
-- `correct: true` applies Yates's continuity correction; `alternative:` and `level:` are as in `t_test`.
+- `correct: true` applies Yates's continuity correction. `alternative:` and `level:` are as in `t_test`.
 
 ## Description
 A test of one proportion against `p:`, or a comparison of two proportions between the two levels
-of `group:`. The variable counted is a Bool, or a variable of 0 and 1; a success is `true` or 1.
-Each result prints the hypotheses, H0 and H1, in words and symbols; the counts; the proportion,
-or the difference of the two, with its confidence interval; z and the p-value; and a decision at
-α = 1 − level beside the p-value.
+of `group:`. The variable counted is a Bool, or a variable of 0 and 1. A success is `true` or 1.
+Each result prints the hypotheses, H0 and H1, in words and symbols, the counts, and the proportion,
+or the difference of the two, with its confidence interval. Then come z and the p-value, and a
+decision at α = 1 − level beside the p-value.
 
 The statistic is the uncorrected z of Stata's `prtest`, the signed square root of the chi-squared
-of R's `prop.test`; `correct: true` applies Yates's continuity correction, which R applies by
+of R's `prop.test`. `correct: true` applies Yates's continuity correction, which R applies by
 default. The interval is Wilson's score interval unless `ci:` asks for Wald's or, for one
-proportion, the exact Clopper–Pearson interval of R's `binom.test`; for a difference of two
+proportion, the exact Clopper–Pearson interval of R's `binom.test`. For a difference of two
 proportions `wilson` is Newcombe's score interval and `exact` is refused. Rows with `NA` in a
 tested variable are dropped and counted in a note.
 
@@ -30,12 +30,12 @@ tested variable are dropped and counted in a note.
 - correct: Apply Yates's continuity correction to the statistic and the interval.
 - ci: The interval: Wilson's score interval, Wald's, or the exact Clopper–Pearson interval
   (one proportion only).
-- group: The variable whose two groups are compared; one level or more than two is an error
+- group: The variable whose two groups are compared. One level or more than two is an error
   that suggests `anova` (Z0412).
 - alternative: The alternative tested, which H1, the p-value and the interval follow: `less`
   means the proportion is less than `p`, or less in the first group than in the second.
 - level: Confidence level.
-- weights: Frequency weights, each row standing for that many rows; analytic weights are
+- weights: Frequency weights, each row standing for that many rows. Analytic weights are
   refused, since a proportion is a count, and sampling weights by the shared rule (Z0411).
 
 ## Value
@@ -45,15 +45,15 @@ and the hypotheses. Its own methods `statistic()`, `df()`, `effect_size()`, `h0(
 `alternative()` give the figures as values.
 
 ## Missing values
-A row with `NA` in the variable counted or in `group:` is left out, and a note gives the count. With `weights:`, a row whose weight is `NA` is dropped and counted with them, and the note names the weight; a row whose weight is zero is left out, and the note says how many.
+A row with `NA` in the variable counted or in `group:` is left out, and a note gives the count. With `weights:`, a row whose weight is `NA` is dropped and counted with them, and the note names the weight. A row whose weight is zero is left out, and the note says how many.
 
 ## Details
 One proportion: z = (x − n p) / √(n p (1 − p)), the correction subtracting ½ from |x − n p|
-without crossing zero; Wilson's interval as R's `prop.test` computes it, the correction widening it
-by ½ / n on each side; Wald's interval p̂ ± z √(p̂ (1 − p̂) / n); the exact interval from the
-quantiles of the beta distribution. Two proportions: z is the signed square root of Pearson's
-chi-squared on the 2 × 2 table of successes and failures, with the pooled proportion under H0;
-Wald's interval is that of R's `prop.test`; Newcombe's (1998, method 10; method 11 with the
+without crossing zero. The intervals are Wilson's, as R's `prop.test` computes it, the correction
+widening it by ½ / n on each side, Wald's, p̂ ± z √(p̂ (1 − p̂) / n), and the exact interval from
+the quantiles of the beta distribution. Two proportions: z is the signed square root of Pearson's
+chi-squared on the 2 × 2 table of successes and failures, with the pooled proportion under H0.
+Wald's interval is that of R's `prop.test`. Newcombe's (1998, method 10; method 11 with the
 correction) combines the score limits of the two proportions. A one-sided alternative gives a
 one-sided interval, bounded by 0 or 1 (−1 or 1 for a difference), as R does. p-values come from
 the normal distribution with the tail computed directly, never as 1 − CDF.
@@ -75,10 +75,9 @@ Write it as a share: `p: 0.3`.
 
 R's `prop.test` prints chi-squared, which is the square of the z given here, and corrects for
 continuity unless `correct = FALSE` is written. Its interval for one proportion is Wilson's,
-as here; for a difference it is Wald's, which is `ci: wald`. Stata's `prtest` prints z with
+as here. For a difference it is Wald's, which is `ci: wald`. Stata's `prtest` prints z with
 Wald's intervals. With `ci: exact` the interval is that of R's `binom.test`, while the statistic
-and the p-value stay those of the z test, as the line under the decision says: `binom.test`
-gives the p-value of the exact test, which differs (0.344 against 0.206 for 7 heads in 10
+and the p-value stay those of the z test, as the line under the decision says. `binom.test` gives the p-value of the exact test, which differs (0.344 against 0.206 for 7 heads in 10
 tosses). The R lines suppose a variable of 0 and 1 with no
 missing value.
 

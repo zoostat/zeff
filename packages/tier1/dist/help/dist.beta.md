@@ -19,9 +19,8 @@ A `Distribution`. Its methods: `pdf(x)`, `cdf(x, upper:)`, `quantile(p)` and `dr
 ## Details
 The density on (0, 1) is x^(a−1) (1 − x)^(b−1) / B(a, b), computed in the form that keeps its
 digits for large `a:` and `b:`, zero outside [0, 1], and at the ends infinite when the shape there
-is below one; the distribution function is the regularised incomplete beta function I_x(a, b),
-its upper tail computed directly; the quantile inverts I on the smaller tail. Values are held to
-R and to an exact decimal reference within 1e-12 relative, except for a parameter above 100,000,
+is below one. The distribution function is the regularised incomplete beta function I_x(a, b),
+its upper tail computed directly. The quantile inverts I on the smaller tail. Values agree with R and with an exact decimal reference within 1e-12 relative, except for a parameter above 100,000,
 where the continued fraction reaches about 1e-10 (a known issue of this release).
 
 ## A common mistake
@@ -40,7 +39,7 @@ Both shapes are above zero: `dist.beta(a: 1, b: 3)`.
 | dist.beta(a: a, b: b).quantile(p) | qbeta(p, a, b) | invibeta(a, b, p) |
 | dist.beta(a: a, b: b).draw(n) | rbeta(n, a, b) | rbeta(a, b) |
 
-R has four functions for each family, `d`, `p`, `q` and `r` before a short name; here the distribution is one value and the four are its methods. Stata's functions take the parameters first and the value last. Stata names the distribution function after the incomplete beta function it is, `ibeta`.
+R has four functions for each family, `d`, `p`, `q` and `r` before a short name. Here the distribution is one value and the four are its methods. Stata's functions take the parameters first and the value last. Stata names the distribution function after the incomplete beta function it is, `ibeta`.
 
 ## Related tasks
 - For the density, or the probability of a count, use `pdf`.

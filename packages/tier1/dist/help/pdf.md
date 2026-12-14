@@ -17,14 +17,14 @@ and returns a column. `NA` gives `NA`.
 - x: The point, an Int or a Float, or a column of either.
 
 ## Value
-A Float; a column of Floats when `x` is a column.
+A Float, or a column of Floats when `x` is a column.
 
 ## Missing values
 `NA` gives `NA`. In a column each row is taken by itself: a row with `NA` stays `NA`, and nothing is printed for it.
 
 ## Details
 Each family's density is written out in closed form on the kernel's special functions and the
-engine's pure-Rust elementary functions, so the result is the same on every target; the help page of
+engine's pure-Rust elementary functions, so the result is the same on every target. The help page of
 each family gives its formula. Outside a family's support the density is 0.
 
 ## A common mistake
@@ -42,7 +42,7 @@ Name the distribution: `dist.normal().pdf(0)`.
 | dist.binomial(n: 10, p: 0.3).pdf(3) | dbinom(3, 10, 0.3) | binomialp(10, 3, 0.3) |
 
 R has a `d` function for each family and Stata a function ending in `den`, or in `p` for a
-count; here there is one method, and the distribution it is called on says which.
+count. Here there is one method, and the distribution it is called on says which.
 
 ## Related tasks
 - For a probability below a value, or a tail, use `cdf`.
@@ -69,7 +69,7 @@ cdf, quantile, draw
 > dist.binomial(n: 10, p: 0.3).pdf(3)
 0.266828
 
-// Row by row on a column; a row with `NA` stays `NA`.
+// Row by row on a column. A row with `NA` stays `NA`.
 > frame(z = [-1.96, 0, NA, 1.96]).add(density = dist.normal().pdf(z))
 frame: 4 rows × 2 variables
 

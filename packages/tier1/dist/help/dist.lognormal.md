@@ -10,23 +10,23 @@ The log-normal distribution
 ## Description
 A `Distribution` value for the log-normal distribution: the distribution of exp(Z) when Z is normal
 with mean `meanlog:` and standard deviation `sdlog:`, both optional. It is the usual model for
-wages, prices and other positive quantities whose logarithm is roughly symmetric; `wages.add(lwage =
+wages, prices and other positive quantities whose logarithm is roughly symmetric. `wages.add(lwage =
 log(wage))` and a normal fit to `lwage` is the same model written out. The value prints as its family
 and parameters with the defaults filled in.
 
 ## Arguments
-- meanlog: The mean of the logarithm, any finite number; 0 by default.
-- sdlog: The standard deviation of the logarithm, a positive number; 1 by default. Zero, a
+- meanlog: The mean of the logarithm, any finite number, 0 by default.
+- sdlog: The standard deviation of the logarithm, a positive number, 1 by default. Zero, a
   negative number or `NA` is refused (Z0413).
 
 ## Value
 A `Distribution`. Its methods: `pdf(x)`, `cdf(x, upper:)`, `quantile(p)` and `draw(n, seed:)`.
 
 ## Details
-The density at x > 0 is φ((ln x − μ)/σ) / (xσ) and zero at or below zero; the distribution
-function is Φ((ln x − μ)/σ), both tails from the complementary error function on their own side; the quantile is
-exp(μ + σ Φ⁻¹(p)); the median is exp(μ) and the mean exp(μ + σ²/2). Draws are the inverse CDF of the
-uniform stream. Values are held to R within 1e-12 relative.
+The density at x > 0 is φ((ln x − μ)/σ) / (xσ) and zero at or below zero. The distribution
+function is Φ((ln x − μ)/σ), both tails from the complementary error function on their own side. The quantile is
+exp(μ + σ Φ⁻¹(p)). The median is exp(μ) and the mean exp(μ + σ²/2). Draws are the inverse CDF of the
+uniform stream. Values agree with R within 1e-12 relative.
 
 ## A common mistake
 Giving a standard deviation of the logarithm that is not positive:
@@ -43,7 +43,7 @@ error[Z0413]: `sdlog` of `dist.lognormal` must be a positive number, but this is
 | dist.lognormal(meanlog: m, sdlog: s).quantile(p) | qlnorm(p, m, s) | exp(m + s * invnormal(p)) |
 | dist.lognormal(meanlog: m, sdlog: s).draw(n) | rlnorm(n, m, s) | exp(rnormal(m, s)) |
 
-R has four functions for each family, `d`, `p`, `q` and `r` before a short name; here the distribution is one value and the four are its methods. Stata's functions take the parameters first and the value last. The Stata forms are written through the normal distribution of the logarithm, which is what the log-normal is. The two parameters are the mean and the standard deviation of the logarithm, as in R, not of the quantity itself: its median is exp(meanlog), and its mean is larger.
+R has four functions for each family, `d`, `p`, `q` and `r` before a short name. Here the distribution is one value and the four are its methods. Stata's functions take the parameters first and the value last. The Stata forms are written through the normal distribution of the logarithm, which is what the log-normal is. The two parameters are the mean and the standard deviation of the logarithm, as in R, not of the quantity itself: its median is exp(meanlog), and its mean is larger.
 
 ## Related tasks
 - For the density, or the probability of a count, use `pdf`.
