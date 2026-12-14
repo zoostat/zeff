@@ -6,7 +6,7 @@ The area between a line and zero, filled
 ## In brief
 - `p.area()`: a layer that fills the space between a line through the rows and zero.
 - It suits an amount for which zero means none: a count, a total, a stock.
-- One area is drawn for each group; `position:` lays them over one another, stacks them, or shows them as shares.
+- One area is drawn for each group. `position:` lays them over one another, stacks them, or shows them as shares.
 - `alpha:` lets what is underneath show through.
 
 ## Description
@@ -16,8 +16,7 @@ amount and how it changes. What the eye reads is the size of the filled space, s
 suits a quantity for which zero means none: a count, a total, a stock.
 
 One area is drawn for each group, each down to zero by itself. `group:` names the variable
-whose values part the rows into areas, and a variable shown by `fill:` parts them too, since an
-area has one colour: `fill: union` fills an area for each category of `union`, each in its
+whose values part the rows into areas, and a variable shown by `fill:` parts them too, since an area has one colour. `fill: union` fills an area for each category of `union`, each in its
 colour, with a legend. The areas lie one over another in the order of the groups, and `alpha:`
 lets the ones underneath show through.
 
@@ -60,7 +59,7 @@ The `Plot` with the layer of areas on top. The plot given is not changed, so a p
 name can be extended in more than one way.
 
 ## Missing values
-A row with `NA` in `x` is left out. A row with `NA` in `y` is left out too, and the area is broken there: it ends at the row before and begins again at the row after. Notes under the plot count the rows left out and the breaks.
+A row with `NA` in `x` is left out. A row with `NA` in `y` is left out too, and the area is broken there. It ends at the row before and begins again at the row after. Notes under the plot count the rows left out and the breaks.
 
 ## Details
 Zero. An area reaches from its line to zero, so the `y` axis of a plot with an area always
@@ -70,7 +69,7 @@ The order. Within a group the rows are joined in the order of `x`, and rows with
 `x` in the order of the frame, as for `lines`.
 
 Rows not drawn. A row with `NA` or an infinite value of `x` is left out. A row with `NA` or
-an infinite value of `y` is left out too, and the area is broken there: it ends at the row
+an infinite value of `y` is left out too, and the area is broken there. It ends at the row
 before and begins again at the row after, with an upright edge at each, so a gap in the data
 shows as a gap in the area. A note counts the rows left out, and another the breaks. A row
 left with no neighbour fills nothing, and a note counts such rows.
@@ -82,17 +81,13 @@ fills an area under each line.
 
 Stacking. The groups are stacked in the order of their categories with the first on top, so
 that the areas read from top to bottom as the keys of the legend do. A value below zero is
-stacked downwards from zero, apart from the values above it. A stack needs one value of each
-group at an `x`: an `x` at which a group has no row, a row without `y`, or more than one row
-is left out for every group, the areas are broken there, and a note counts the rows and the
-values of `x`. Nothing is interpolated; to stack groups observed at different `x`, bring them
+stacked downwards from zero, apart from the values above it. A stack needs one value of each group at an `x`. An `x` at which a group has no row, a row without `y`, or more than one row is left out for every group, the areas are broken there, and a note counts the rows and the
+values of `x`. Nothing is interpolated. To stack groups observed at different `x`, bring them
 to common values first. With `fill`, an `x` with a value below zero, or a total that is not
 above zero, has no shares to show and is left out in the same way. With one group, `stack`
 draws what `overlay` draws.
 
-The fill. Where neither the plot nor the layer says anything of `fill`, an area takes its
-fill from `color:` of the plot: the colour of its category, or the one colour the plot sets,
-so that an area and the line over it have one colour and one key in the legend. A colour by a
+The fill. Where neither the plot nor the layer says anything of `fill`, an area takes its fill from `color:` of the plot, the colour of its category or the one colour the plot sets. So an area and the line over it have one colour and one key in the legend. A colour by a
 number, which is shown on a ramp, fills nothing, since an area has one fill. `fill:` on the
 plot or on the layer comes first. With nothing to take a fill from, an area is filled in the
 dark grey of the theme's marks. With the usual `alpha:` of 0.6 the gridlines and the areas

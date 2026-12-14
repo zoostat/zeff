@@ -6,7 +6,7 @@ Lines through the rows, in the order of x
 ## In brief
 - `p.lines()`: a layer that joins the rows by a line, in the order of `x`.
 - One line is drawn for each group: `group:`, or a variable shown by `color:` or `linetype:`, parts the rows into lines.
-- `linetype:` and `width:` say how a line is drawn; a string, as in `linetype: "dashed"`, sets one type for every line.
+- `linetype:` and `width:` say how a line is drawn. A string, as in `linetype: "dashed"`, sets one type for every line.
 - `data:`, `x:` and `y:` give the layer rows or variables of its own.
 
 ## Description
@@ -28,7 +28,7 @@ colours. A string sets one type for every line of the layer, as in `linetype: "d
 plot says of them, so `p.points().lines(y: fitted)` draws a second variable as a line over the
 points of the first.
 
-In R with ggplot2 this is `geom_line()`, which also joins the rows in the order of `x`; a line
+In R with ggplot2 this is `geom_line()`, which also joins the rows in the order of `x`. A line
 in the order of the rows is its `geom_path()`. In Stata it is `line y x, sort`, or
 `twoway line`.
 
@@ -45,7 +45,7 @@ in the order of the rows is its `geom_path()`. In Stata it is `line y x, sort`, 
   colour, so a number without value labels, which is shown on a ramp, is refused.
 - group: The variable whose values part the rows into lines, for this layer alone, in place of
   `group:` of the plot. Any type will do.
-- linetype: A bare name draws a line for each category of a variable, each of its own type; a
+- linetype: A bare name draws a line for each category of a variable, each of its own type. A
   string sets one type for every line: `"solid"`, `"dashed"`, `"dotted"`, `"dash_dot"`,
   `"long_dash"` or `"dash_dot_dot"`.
 - width: The width of a line, in points of 1/72 inch, above 0.
@@ -60,29 +60,28 @@ A row with `NA` in `x` is left out. A row with `NA` in `y` is left out too, and 
 ## Details
 The order. Within a group the rows are joined in the order of `x`, from the smallest to the
 largest, and rows with one value of `x` in the order of the frame. With several rows at one
-`x` in a group the line goes up and down at that `x`; a mean for each `x`, computed first with
+`x` in a group the line goes up and down at that `x`. A mean for each `x`, computed first with
 `aggregate`, gives one row for each and a line that reads from left to right.
 
 Rows not drawn. A row with `NA` or an infinite value of `x` has no place in the order and is
-left out. A row with `NA` or an infinite value of `y` is left out too, and the line is broken
-there: the row before it and the row after it are not joined to each other, so a gap in the
+left out. A row with `NA` or an infinite value of `y` is left out too, and the line is broken there. The row before it and the row after it are not joined to each other, so a gap in the
 data shows as a gap in the line. A note counts the rows left out, and another the breaks. A
 row left with no neighbour, the only row of its group or one between two rows without `y`,
-draws nothing, and a note counts such rows; `points` over the same rows shows them.
+draws nothing, and a note counts such rows. `points` over the same rows shows them.
 
 Groups. The rows are parted by every variable that `group:`, `color:` and `linetype:` name,
 together: a line for each combination that occurs. A row with `NA` in such a variable belongs
 to a line of its own, in the grey of `NA` when the variable is shown by colour.
 
 The types of line. The six are `solid`, `dashed`, `dotted`, `dash_dot`, `long_dash` and
-`dash_dot_dot`, given to the categories in that order; with more than six categories the types
+`dash_dot_dot`, given to the categories in that order. With more than six categories the types
 repeat from the seventh, and a note says so. The ink and the gaps are in widths of the line,
 so a thicker line has longer dashes: 4 of ink and 3 of gap for `dashed`, 1 and 2 for `dotted`.
 The ink begins where a line begins. The key of a legend is a piece of the line in its colour
 and its type, and one legend serves a variable shown by colour and by type at once.
 
 The corners of a line are drawn to a point, and cut flat where the point would reach more than
-four widths beyond the corner; its ends are cut square. A figure written by `export` has the
+four widths beyond the corner. Its ends are cut square. A figure written by `export` has the
 same lines as PDF, as SVG and as PNG.
 
 ## A common mistake
@@ -102,7 +101,7 @@ Colour by a variable of categories, as in `color: union`, or part the rows witho
 
 As ggplot2's `geom_line`, the layer joins the rows in the order of `x`, whatever their order
 in the frame. Stata's `line` joins them in the order of the data unless `sort` is written.
-A width here is in points of 1/72 inch; ggplot2's `linewidth` is in millimetres.
+A width here is in points of 1/72 inch, and ggplot2's `linewidth` is in millimetres.
 
 ## Related tasks
 - To draw a line plot in one call, use `line`.

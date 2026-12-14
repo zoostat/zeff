@@ -4,8 +4,8 @@
 The theme a figure is drawn by: its type, its lines and its spacing
 
 ## In brief
-- `p.theme(minimal)`: the theme a figure is drawn by: `journal`, the default, `minimal`, `slide` or `screen`.
-- `minimal` leaves out the lines of the axes and their ticks; `slide` draws everything twice as large, for a talk.
+- `p.theme(minimal)`: the theme a figure is drawn by, `journal` (the default), `minimal`, `slide` or `screen`.
+- `minimal` leaves out the lines of the axes and their ticks. `slide` draws everything twice as large, for a talk.
 - `screen` is for a figure read on a screen: one colour for the marks, tinted areas and heavier lines, in a light form and, with `mode: dark`, a dark one.
 - `base_size:` sets the size of the type, and every other size with it.
 - Every theme has gridlines at the breaks alone, and a white page but for `screen` in its dark form.
@@ -16,9 +16,7 @@ the axes and their ticks, the gridlines, the margins and the gaps. Without `them
 drawn by `journal`, which is made for a figure in an article: a white page, thin dark axes
 with ticks, light gridlines at the breaks, and type from 8 points. `p.theme(minimal)` leaves
 out the lines of the axes and their ticks. `p.theme(slide)` draws everything twice as large,
-for a figure shown to a room. `p.theme(screen)` is for a figure read at a desk on a screen:
-its marks are blue where the script maps no colour, with tinted areas and heavier lines, its
-frame is gridlines and a baseline, every straight line of it is put on the pixels of the
+for a figure shown to a room. `p.theme(screen)` is for a figure read at a desk on a screen. Its marks are blue where the script maps no colour, with tinted areas and heavier lines. Its frame is gridlines and a baseline, every straight line of it is put on the pixels of the
 screen, and `mode: dark` draws it on a dark ground. `base_size:` sets the size of the type, and every
 other size with it. It gives the plot back, so it is written in the chain with the marks.
 
@@ -47,7 +45,7 @@ the place of all that an earlier one said.
 ## Details
 The sizes. At the base size of 9 points the titles of the axes and of the legends are 9
 points, the labels of the breaks and of the keys 8, the title of the figure 10 and its
-caption 8; the lines of the axes are half a point wide and the gridlines a third. A base size
+caption 8. The lines of the axes are half a point wide and the gridlines a third. A base size
 of 12 makes each of these a third larger, and the margins and gaps with them. The labels are
 eight ninths of the base size, and no text of a figure is set below 8 points, so a base size
 below 9 is refused.
@@ -64,25 +62,24 @@ type leaves little room for the panel.
 
 `screen`. As `journal` at a base size of 10 points, with a frame and colours of its own. No
 line of an axis and no tick is drawn. Gridlines stand at the breaks of an axis of numbers and
-never along an axis of categories, whose places are named and not measured; the breaks of the
+never along an axis of categories, whose places are named and not measured. The breaks of the
 horizontal axis have them only under a cloud of points, where a place is read on both axes,
 so that bars, boxes, a histogram, a density and lines are read against the vertical axis
-alone. A baseline marks the foot of the panel, and under bars it is drawn at zero; where the
+alone. A baseline marks the foot of the panel, and under bars it is drawn at zero. Where the
 coordinates are flipped it is upright and is drawn under bars alone, since marks laid flat
 that are not bars stand on nothing. The title of the vertical axis is set across, over the
 panel, where the other themes turn it on its side. The titles of the axes and of the legends
 are in a heavier face than the numbers.
 
-The marks of `screen`. A mark that takes neither a colour nor a fill from the script is drawn
-in the theme's blue, and bars, boxes and the area under a density are tinted and not solid,
+The marks of `screen`. A mark that takes neither a colour nor a fill from the script is drawn in the theme's blue. Bars, boxes and the area under a density are tinted and not solid,
 so that the gridlines are read through them. A bar is filled at four tenths of the blue and has an outline that stands out
 from it: a darker blue on the white page, a paler one on the dark ground. The bars of a
 histogram stand against one another, so they are filled at a half and have a line along the
 top in place of the outline. A box is tinted as a bar is, with its outline and its whiskers
-in the colour of the outline and its median heavier and stronger still; a value beyond the
+in the colour of the outline and its median heavier and stronger still. A value beyond the
 whiskers is a ring, faintly filled, so that several at one place are seen as several. The
 area under the curve of a density is tinted as a bar is, down to zero, where the baseline is
-then drawn, and the curve is its outline; densities by group, which take their colours from
+then drawn, and the curve is its outline. Densities by group, which take their colours from
 the script, stay lines. An interval is drawn in the colour of the outline, as heavy as a line. A line to which the
 script gives no `width:` is drawn about two points wide, where the other themes draw one
 point, and the key of a legend with it. Each point of a cloud has a thin ring in the colour
@@ -92,8 +89,8 @@ plot gives them.
 
 On the pixels. `screen` is laid out for a screen of 96 pixels to the inch, on which a pixel
 is three quarters of a point. Every level or upright straight line, and every edge of a bar,
-of a box and of the panel, is put on those pixels, so that a thin line is one clean row of
-the screen and not a blur over two. Nothing is moved by more than half a pixel; points,
+of a box and of the panel, is put on those pixels. So a thin line is one clean row of
+the screen and not a blur over two. Nothing is moved by more than half a pixel. Points,
 curves, slanted lines and text are not moved, and the three themes made for print are not
 touched. A figure in polar coordinates is not put on the pixels. A file written at another
 resolution, as a PNG at 300 dots to the inch is, has pixels of its own, and there the lines
@@ -103,15 +100,14 @@ are no sharper than those of the other themes.
 gridlines light, and a mark with no colour mapped a sky blue. The colours of the groups are
 the same eight in the same order, but the last of them, black, is drawn nearly white, since
 black is not seen on a dark ground. A script's figure is the same on every machine, so there
-is no form that follows the screen it is shown on; an application that shows a plot chooses
+is no form that follows the screen it is shown on. An application that shows a plot chooses
 the form itself.
 
-What a theme does not change. The scales and the marks are those of the plot, and so is what
-the script says of a mark: a colour or a fill it maps or names is drawn solid, as in every
+What a theme does not change. The scales and the marks are those of the plot, and so is what the script says of a mark. A colour or a fill it maps or names is drawn solid, as in every
 theme, a `width:` it gives is the width drawn, and an `alpha:` it gives is kept, the tint
 of `screen` being taken within it. `screen` restyles only a mark that says nothing of
 itself. The size of a point and the width of a line are given in points by the marks,
-`size:` and `width:`, and are not made larger by a larger base size: on a slide, give the
+`size:` and `width:`, and are not made larger by a larger base size. On a slide, give the
 marks a size to match, as in `points(size: 9)`.
 
 The printed plot says the theme on its last line, when it is not `journal` at its own size
@@ -128,7 +124,7 @@ Asking for type smaller than a page carries. The base size is 9 points or more:
 error[Z0401]: `base_size:` of `theme` is the size of the titles of the axes, in points, and must be 9 or more, but this is 6
   = help: the labels of the axes are eight ninths of the base size, and no text of a figure is set below 8 points. A figure for a slide takes `theme(slide)`, whose base size is 18
 
-To fit a figure into less room, write it narrower with `export`; its type stays readable.
+To fit a figure into less room, write it narrower with `export`. Its type stays readable.
 
 ## Coming from R or Stata
 | p.theme(journal) | theme_bw(base_size = 9) | scheme(s1mono) |

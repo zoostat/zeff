@@ -6,7 +6,7 @@ Step lines through the rows, in the order of x
 ## In brief
 - `p.step()`: a layer that joins the rows in the order of `x` by level and upright pieces, like stairs.
 - It suits a quantity that holds its value until it changes: a rate, a price, a count.
-- `direction:` says where the upright piece stands: `hv`, level first, the default; `vh`, upright first; `mid`, halfway between two rows.
+- `direction:` says where the upright piece stands: `hv` (level first, the default), `vh` (upright first) or `mid` (halfway between two rows).
 - Everything else is as for `lines`: the groups, `linetype:`, `width:`, and a frame or variables of the layer's own.
 
 ## Description
@@ -19,8 +19,8 @@ dates, an empirical distribution function.
 value of a row holds until the next row. `direction:` chooses the other ways.
 
 Everything else is as for `lines`: one line for each group, the rows parted by `group:` and by
-the categories that `color:` and `linetype:` show; `width:` for the width of the lines; and
-`x:`, `y:`, `color:` and `group:` of the layer in the place of those of the plot.
+the categories that `color:` and `linetype:` show. `width:` gives the width of the lines, and
+`x:`, `y:`, `color:` and `group:` of the layer stand in the place of those of the plot.
 
 In R with ggplot2 this is `geom_step()`, with the same three directions. In Stata it is
 `line y x, sort connect(stairstep)`, which goes level first, and `connect(stepstair)`, which
@@ -38,7 +38,7 @@ goes upright first.
   variable, each in its colour, and a string sets one colour for every line.
 - group: The variable whose values part the rows into lines, for this layer alone, in place of
   `group:` of the plot.
-- linetype: A bare name draws a line for each category of a variable, each of its own type; a
+- linetype: A bare name draws a line for each category of a variable, each of its own type. A
   string sets one type for every line, as `"dashed"`.
 - width: The width of a line, in points of 1/72 inch, above 0.
 - direction: How the line goes from one row to the next. `hv`: level to the `x` of the next

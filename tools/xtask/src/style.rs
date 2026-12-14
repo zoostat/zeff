@@ -437,13 +437,21 @@ const MESSAGE_KINDS: [&str; 6] = [
 ];
 
 /// The messages in a stored output or a page's examples: the lines that start with a message's
-/// kind (`error[Z0203]: `, `warning: `, `note: `, `= help: `), each with its kind as its label.
+/// kind (`error[Z0203]: `, `warning: `, `note: `, `= help: `), each with its kind as its label,
+/// and the labels written under the marks that point into the script (`  |  ^^^ not a number`),
+/// each with its gutter and marks as its label.
 pub fn messages(text: &str) -> Vec<Unit> {
     let mut found = Vec::new();
     for (at, line) in text.lines().enumerate() {
         let mut body = line.trim_start();
         for prefix in ["///", "mistake prints:"] {
             body = body.strip_prefix(prefix).unwrap_or(body).trim_start();
+        }
+        if let Some(label) = mark_label(body) {
+            let mut unit = Unit::new(at + 1, body[label..].trim_end(), false);
+            unit.label = body[..label].to_string();
+            found.push(unit);
+            continue;
         }
         let Some(kind) = MESSAGE_KINDS.iter().find(|k| body.starts_with(**k)) else {
             continue;
@@ -466,6 +474,24 @@ pub fn messages(text: &str) -> Vec<Unit> {
         found.push(unit);
     }
     found
+}
+
+/// Where the text of a line of marks starts: a gutter `|`, then a run of `^` or `-` under the
+/// script, then a space and the words that say what is marked.
+fn mark_label(body: &str) -> Option<usize> {
+    let after_gutter = body.strip_prefix('|')?;
+    let marks_at = body.len() - after_gutter.trim_start().len();
+    let marks = &body[marks_at..];
+    let run = marks.len() - marks.trim_start_matches(['^', '-']).len();
+    if run == 0 || !marks[run..].starts_with(' ') {
+        return None;
+    }
+    let text_at = marks_at + run + 1;
+    body[text_at..]
+        .chars()
+        .next()
+        .filter(|c| c.is_alphabetic() || *c == '`')
+        .map(|_| text_at)
 }
 
 // ----- reading a sentence -----
@@ -1205,6 +1231,18 @@ note: 211 rows dropped; `x` lists them (line 2)
                 "warning: plain: two"
             ]
         );
+    }
+
+    #[test]
+    fn the_words_under_the_marks_are_read_as_a_message() {
+        let found = messages(
+            "error[Z0601]: no such file\n  |\n3 | import(\"a.csv\")\n  |        ^^^^^^^ not a file; check the name\n",
+        );
+        let words: Vec<&str> = found.iter().map(|u| u.text.as_str()).collect();
+        assert_eq!(words, ["no such file", "not a file; check the name"]);
+        assert_eq!(found[1].label.trim_end(), "|        ^^^^^^^");
+        assert!(mark_label("|").is_none());
+        assert!(mark_label("|   ^^^").is_none());
     }
 
     #[test]

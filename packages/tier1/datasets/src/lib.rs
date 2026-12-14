@@ -172,7 +172,7 @@ pub fn dataset(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         let names: Vec<&str> = SHIPPED.iter().map(|d| d.name).collect();
         let mut d = Diagnostic::error("Z0101", format!("no dataset is called `{name}`"))
             .in_file(ctx.script)
-            .primary(ctx.span_of(0), "not a shipped dataset");
+            .primary(ctx.span_of(0), "not a built-in dataset");
         d = match did_you_mean(&name, names.iter().copied()) {
             Some(near) => d.help(format!("did you mean `{near}`?")),
             None => d.help(format!(
@@ -207,7 +207,7 @@ pub fn datasets(_ctx: &mut CallContext<'_>, _args: Args) -> Result<Value, Fail> 
         .collect();
     Ok(Value::Table(zeff_core::value::Table {
         behind: None,
-        title: format!("datasets: {} shipped with this release", SHIPPED.len()),
+        title: format!("datasets: {} built in", SHIPPED.len()),
         columns: vec![
             ("name".to_string(), Align::Left),
             ("rows × columns".to_string(), Align::Right),

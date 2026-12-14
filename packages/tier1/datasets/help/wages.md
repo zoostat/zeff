@@ -4,35 +4,31 @@
 Synthetic hourly wages of 3,911 workers in 397 firms, 2010 to 2021
 
 ## Description
-An unbalanced panel of 3,911 workers observed yearly between 2010 and 2021, 18,412 worker-years:
-hourly wage, schooling, potential experience, age, weekly hours, union membership, sex, industry
+An unbalanced panel of 3,911 workers observed yearly between 2010 and 2021, 18,412 worker-years. It holds hourly wage, schooling, potential experience, age, weekly hours, union membership, sex, industry
 and, from release 0.6.0, the firm the worker belongs to, which merges with the `firms` dataset.
 The data are generated, not collected, so every parameter behind them is known and documented
-below; they exist to give the help pages stable numbers and the tests a known answer. The analysis
+below. They exist to give the help pages stable numbers and the tests a known answer. The analysis
 derives what it needs from them, as the script of section 10.1 of the Language Reference does: the
 log wage, `add(lwage = log(wage))`, the squared experience, and age groups.
 
 ## Generation
-`generate/wages.py` in the datasets package, run with a fixed seed (20261019), writes the CSV; the
+`generate/wages.py` in the datasets package, run with a fixed seed (20261019), writes the CSV. The
 Arrow file with the labels, value labels, the `industry` category and the panel declaration is built
 from it by `cargo run -p xtask -- build-datasets`. Each worker enters in a random year and stays two
 to twelve years. Fixed per worker: sex (47 per cent women), schooling (8 to 20 years, centred on
-13.5), a birth year giving ages 18 to 40 in 2010, one of twelve industries drawn with unequal
-shares (Retail the largest), and union membership drawn with a probability rising in experience and
+13.5), a birth year giving ages 18 to 40 in 2010, and one of twelve industries drawn with unequal shares (Retail the largest). Union membership drawn with a probability rising in experience and
 differing by industry. Varying by year: age, potential experience (age less schooling less six,
 floored at zero) and weekly hours (around 39, spread 8, women about three fewer, union members one
 more, kept between 5 and 70).
 
 The log hourly wage is 1.70 + 0.074 schooling + 0.041 experience − 0.0007 experience² − 0.112 female
-+ 0.08 union + an industry effect (Retail 0, the others within ±0.15: Agriculture −0.15, Mining
++ 0.08 union + an industry effect + 0.015 per year since 2010 + a worker effect, normal with spread 0.30, + noise, normal with spread 0.30. The industry effects are Retail 0 and the others within ±0.15 (Agriculture −0.15, Mining
 +0.15, Utilities +0.12, Construction +0.05, Manufacturing +0.04, Transport +0.02, Finance +0.14,
-Services −0.03, Education +0.01, Health +0.06, Public administration +0.08) + 0.015 per year since
-2010 + a worker effect, normal with spread 0.30, + noise, normal with spread 0.30; the wage is its
+Services −0.03, Education +0.01, Health +0.06, Public administration +0.08). The wage is its
 exponential rounded to two decimals. Missing values are drawn at random: 211 wages, 22 experience
 values and 35 weekly hours, written as empty cells. The true return to schooling is therefore 0.074
-log points a year. From release 0.6.0 every worker belongs to one firm within their industry:
-the workers of an industry, in order of their number, are cut into firms of 3 to 40 workers, most
-of them small, by draws taken after every other draw, so that no value of release 0.2.0 changed;
+log points a year. From release 0.6.0 every worker belongs to one firm within their industry. The workers of an industry, in order of their number, are cut into firms of 3 to 40 workers, most
+of them small, by draws taken after every other draw, so that no value of release 0.2.0 changed.
 `firms` describes the firms.
 
 ## Licence and citation

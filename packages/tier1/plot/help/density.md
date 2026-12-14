@@ -6,7 +6,7 @@ A density layer: the kernel estimate of the density of `x`, as a line
 ## In brief
 - `p.density()`: a layer with the kernel estimate of the density of `x`, drawn as a line.
 - `bandwidth:` says how far it smooths, and `adjust:` multiplies the bandwidth: above 1 smoother, below 1 rougher.
-- `kernel:` chooses the shape centred on each value; it matters much less than the bandwidth.
+- `kernel:` chooses the shape centred on each value. It matters much less than the bandwidth.
 - Where the plot colours by categories, each has a line of its own.
 
 ## Description
@@ -47,28 +47,27 @@ with the bandwidth as its standard deviation, so the estimate is a density too: 
 below zero and the area under it is one. It is computed at 512 places, from three bandwidths
 below the smallest value to three above the largest, and the line is drawn through them.
 Where one value lies very far from all the others the places are further apart than a kernel
-is wide, and the line misses the peaks between them: set such a value aside with `where`, or
+is wide, and the line misses the peaks between them. Set such a value aside with `where`, or
 draw the logarithm of the variable.
 
 The bandwidth. Silverman's rule of thumb is `0.9 A n^(-1/5)`, where `A` is the smaller of the
-standard deviation and the interquartile range over 1.34: about the best bandwidth for values
+standard deviation and the interquartile range over 1.34. It is about the best bandwidth for values
 from a normal distribution, and too smooth for a density with two peaks, which `adjust:`
 below 1 shows. It is R's `bw.nrd0`. Where the values have no spread it falls back as R's
 does. A small bandwidth draws every value as a bump and a large one hides a second peak: try
 `adjust: 0.5` and `adjust: 2` before reading much into a shape.
 
-The kernels. `gaussian` is the normal density, and reaches as far as the page. The others
-are zero beyond a reach `a`: `rectangular`, level, with `a` the bandwidth times the square
-root of 3; `triangular`, with the root of 6; `epanechnikov`, a parabola, with the root of 5;
-`biweight`, the square of a parabola, with the root of 7; and `cosine`, one arch of a cosine.
+The kernels. `gaussian` is the normal density, and reaches as far as the page. The others are zero beyond a reach `a`. They are `rectangular` (level, with `a` the bandwidth times the square
+root of 3), and `triangular` (with the root of 6). Then come `epanechnikov` (a parabola, with the root of 5),
+`biweight` (the square of a parabola, with the root of 7) and `cosine` (one arch of a cosine).
 Each is scaled so that the bandwidth is its standard deviation, as in R, so one bandwidth
 smooths about alike whatever the kernel, and the kernel changes the estimate much less than
 the bandwidth does. In Stata the bandwidth is the standard deviation of the `gaussian` and
-of the `epanechnikov` kernel too; for its other kernels it is the reach, or a share of it,
+of the `epanechnikov` kernel too. For its other kernels it is the reach, or a share of it,
 so the same number there smooths differently.
 
 What other programs do by default. R's `density` and ggplot2 use the Gaussian kernel and
-Silverman's rule, as here; R bins the values first and so agrees with the exact estimate to
+Silverman's rule, as here. R bins the values first and so agrees with the exact estimate to
 about three places. Stata's `kdensity` uses the Epanechnikov kernel, and a rule of thumb
 of the same form, with the interquartile range over 1.349.
 

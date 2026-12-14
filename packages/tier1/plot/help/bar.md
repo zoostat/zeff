@@ -29,7 +29,7 @@ In R this is `barplot(table(x))`, and with ggplot2 `geom_bar()`. In Stata it is
 - data: The frame whose rows are counted.
 - var: The variable with a bar for each of its values: categories, or a number with few
   values.
-- color: A variable shown as categories; each bar is parted by them, each part in its colour.
+- color: A variable shown as categories. Each bar is parted by them, each part in its colour.
   A number without value labels parts nothing, since a bar has one fill: the bars are drawn
   whole, and the printed plot says that no layer draws the colour.
 - by: A variable, or several in brackets, whose values part the plot into panels with the
@@ -56,14 +56,14 @@ Side by side, and as shares. The parts of a bar are stacked. The grammar form ar
 otherwise: `w.plot(x: industry, color: union).bars(position: dodge)` for bars side by side,
 and `position: fill` for each bar as shares of its total.
 
-A number with many values. A bar for each value of a measured variable is seldom wanted; a
+A number with many values. A bar for each value of a measured variable is seldom wanted. A
 `histogram` counts its values in bins.
 
 A refusal of the shorthand is the refusal of `plot`, of `bars` or of `facet`, and points at
 the argument of `bar` that caused it.
 
 ## A common mistake
-Giving it a variable for the height. `bar` counts rows; it does not draw a variable's value:
+Giving it a variable for the height. `bar` counts rows. It does not draw a variable's value:
 
 > dataset(wages).bar(industry, y: wage)
 error[Z0404]: `bar` has no argument called `y`

@@ -7,7 +7,7 @@ A text written at a place of the data
 - `p.annotate(text: "...", x: 2013, y: 29)`: a few words written at a place on the two axes, in the units of the data.
 - On an axis of categories the place is the name of a category, and on an axis of dates a date.
 - `size:` is the size of the type.
-- It is for one text written in the script; a text for each row of a frame is the layer `text`.
+- It is for one text written in the script. A text for each row of a frame is the layer `text`.
 
 ## Description
 Writes a few words at a place on the two axes: a name beside a point that matters, the date
@@ -40,8 +40,8 @@ The `Plot` with the text as a layer on top. The plot given is not changed.
 
 ## Details
 The place. The text is centred on its place, along both axes. A place is of the kind its
-axis holds: a number where the axis is of numbers, as in `x: 2015`; the name of a category
-that the axis has, as in `x: "south"`; a date, written with `date` or `datetime`, on an axis
+axis holds: a number where the axis is of numbers, as in `x: 2015`. The name of a category
+that the axis has, as in `x: "south"`. A date, written with `date` or `datetime`, on an axis
 of dates. A place of another kind is refused, and so is a category the axis does not have.
 
 A layer of one row. An annotation is a layer of text of one row, in a frame of its own called
@@ -73,7 +73,7 @@ Write the name, as in `x: "south"`.
 | p.annotate(text: "T", x: 2, y: 5, size: 10) | annotate("text", x = 2, y = 5, label = "T", size = 3.5) | text(5 2 "T", size(medium)) |
 | p.annotate(text: "T", x: "north", y: 5) | annotate("text", x = "north", y = 5, label = "T") | text(5 1 "T"), with the number of the category |
 
-Stata writes the place with `y` first. A size here is in points of 1/72 inch; ggplot2's is
+Stata writes the place with `y` first. A size here is in points of 1/72 inch, and ggplot2's is
 in millimetres.
 
 ## Related tasks

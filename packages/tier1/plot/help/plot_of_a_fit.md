@@ -13,8 +13,7 @@ The default plot of a fitted model: its coefficients, or its event study
 Draws the figure a fit is most often shown by. For a regression it is the coefficient plot:
 `m.plot()` is `m.coef_plot()`, the estimates as points with their confidence intervals, a
 term on each line. For a regression with the terms of an event study, `event(year, treated)`
-in its formula, it is the event-study plot: the estimate of each period relative to the
-event, in the order of the periods along the foot, each with its confidence interval, and a
+in its formula, it is the event-study plot. It shows the estimate of each period relative to the event, in the order of the periods along the foot, each with its confidence interval, and a
 line at zero.
 
 It gives a `Plot`, so everything a plot takes may follow it in the chain: `labels`, `theme`,
@@ -31,7 +30,7 @@ event study. In Stata it is `coefplot`, and `event_plot` for an event study.
 
 ## Value
 A `Plot` of three layers: the line at zero, the intervals and the points. The caption says
-what the bars are, "Bars: 95% confidence intervals" at the usual level; a caption given with
+what the bars are, "Bars: 95% confidence intervals" at the usual level. A caption given with
 `labels(caption:)` takes its place.
 
 ## Missing values
@@ -39,14 +38,14 @@ The figure is drawn from the result, and so from the rows the result used. A ter
 
 ## Details
 The event study. The terms `event=-3`, `event=0`, `event=2` of the fit are the periods before
-and after the event; the plot places each estimate at its period, so the path of the effect
+and after the event. The plot places each estimate at its period, so the path of the effect
 is read from left to right. The base period, the one left out of the model (the period before
 the event unless `ref:` names another), has no estimate: its place on the axis is empty, and
 the other estimates are differences from it. The other terms of the model, the controls, are
-not drawn; `coef_plot` draws every term.
+not drawn. `coef_plot` draws every term.
 
 Reading it. Estimates before the event that lie near zero, with intervals across it, are what
-parallel trends would give; a drift before the event is a warning that the groups were moving
+parallel trends would give. A drift before the event is a warning that the groups were moving
 apart already. The intervals are those of the fit, at its level and with its standard errors,
 clustered where the fit is. Each interval is of one period alone: whether the periods before
 the event are zero together is a joint test, which `test` runs.

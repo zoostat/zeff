@@ -12,8 +12,7 @@ with `wages` by construction, so the two frames merge on `[firm, industry]`.
 
 ## Generation
 `generate/firms.py` in the datasets package reads the wages file written by `generate/wages.py`,
-takes each firm's number, industry and count of distinct workers, adds three firms without
-workers whose industries are drawn at random, and draws every firm's founding date uniformly
+takes each firm's number, industry and count of distinct workers and adds three firms without workers whose industries are drawn at random. It draws every firm's founding date uniformly
 over the years 1950 to 2009 with a fixed seed (20261102), written as an ISO 8601 date. The Arrow
 file with the labels, the `industry` category and the `founded` date is built from it by
 `cargo run -p xtask -- build-datasets`. The firms themselves come from the rule of `wages.py`:

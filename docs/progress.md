@@ -161,3 +161,13 @@ About 370 places in `data`'s pages were rewritten by 10a's method, and every cha
 **For the owner.** Nothing to decide.
 
 **Next.** Step 10c, `[function]` (model 2 · high): the prose of `plot`, `publish` and `datasets`.
+
+## 14 December 2026, step 10c: the prose of `plot`, `publish` and `datasets`
+
+About 340 places in these pages were rewritten. Lists of options now give each meaning in brackets, and the 75 long sentences were parted by hand. The check now also reads the words under a message's marks, a gap left at 9e. Three labels and the title of `datasets()` lost "shipped" or "held". One conformance case moved, in wording alone, as its old digest shows.
+
+**Green.** The routine; every test.
+
+**For the owner.** Nothing to decide.
+
+**Next.** Step 10d, `[function]` (model 2 · xhigh): the prose of `stats` and `dist`.

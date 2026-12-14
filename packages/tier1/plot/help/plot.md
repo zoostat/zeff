@@ -5,18 +5,18 @@ Start a layered plot
 
 ## In brief
 - `d.plot(x: educ, y: wage)`: the start of a plot, which says which variable is shown by which property of the marks.
-- Layers are added with a dot: `.points()`, `.lines()`, `.bars()`; a plot with no layer draws nothing yet.
+- Layers are added with a dot: `.points()`, `.lines()`, `.bars()`. A plot with no layer draws nothing yet.
 - `color:`, `fill:`, `size:` and `shape:` show a variable, or set one value for every mark.
 - `group:` and `label:` are for the layers that use them: which rows make one line, and what a text layer writes.
 
 ## Description
 Starts a plot of a frame: `w.plot(x: educ, y: wage)` names the frame and the variables placed
 along the two axes. In place of a variable an axis takes an expression of the variables, as in
-`y: log(wage)`. A plot is built in layers. `plot` draws nothing by itself; each mark that
+`y: log(wage)`. A plot is built in layers. `plot` draws nothing by itself. Each mark that
 follows, such as `.points()`, adds a layer on top of those before it, and all the layers share
 the frame, the mapped variables and the scales. A layer may name a variable of its own in the
-place of one the plot maps, as in `.points(y: fitted)`, and a frame of its own with `data:`;
-the scales stay shared.
+place of one the plot maps, as in `.points(y: fitted)`, and a frame of its own with `data:`.
+The scales stay shared.
 
 `color:` shows a third variable by the colour of the marks. `color: female` gives each category
 a colour of its own, and `color: hours` shades the marks along a ramp from the smallest value to
@@ -30,9 +30,7 @@ as in `shape: "square"`. `group:` names the variable whose values gather the row
 and `label:` the variable whose values are written as text. Both are kept for the marks that
 read them.
 
-A plot is a value. It can be bound with `let`, extended later and printed. Printed, it reads as
-the text of its scene: a row for each axis, with its title, its limits and its breaks, a row
-for each colour, size and shape, with its values and what they are shown as, and a row for each
+A plot is a value. It can be bound with `let`, extended later and printed. Printed, it reads as the text of its scene. It has a row for each axis, with its title, its limits and its breaks. It has a row for each colour, size and shape, with its values and what they are shown as, and a row for each
 layer, with the number of marks it draws.
 
 A number mapped to an axis is placed on a linear scale: a Float, an Int, or a Bool, which is
@@ -40,10 +38,10 @@ read as 0 and 1. A Str or a Category variable makes an axis of categories, each 
 its own. A Date or a DateTime variable makes an axis of dates, placed in proportion to the
 time. An expression is placed by what it gives for each row, in the same way. The title of an
 axis and of every other scale is the label of its variable, or the name of the variable when
-it has no label; the title of an expression is the expression as it is written.
+it has no label. The title of an expression is the expression as it is written.
 
 In R with ggplot2 this is `ggplot(w, aes(x = educ, y = wage, colour = female))`, where
-`aes(y = log(wage))` maps an expression in the same way, and in Stata it is the start of a
+`aes(y = log(wage))` maps an expression in the same way. In Stata it is the start of a
 `twoway` command, for which the variable is generated first and each group is drawn by a
 `scatter` of its own. The defaults of the scales follow Observable Plot. The default colours
 are not those of ggplot2: the categories take the colours of `palette.colors(palette =
@@ -68,7 +66,7 @@ of ggplot2.
 - fill: The colour of the inside of the marks that have one, given as `color:` is given. A
   point has no inside and takes its colour from `color:`.
 - size: The size of the marks. A variable of the frame, written as a bare name, is shown by the
-  area of each mark; it must be an Int or a Float without value labels. A number sets the
+  area of each mark. It must be an Int or a Float without value labels. A number sets the
   diameter of every mark in points of 1/72 inch and must be above 0. Without it a point is 4.5
   across.
 - shape: The shape of the marks. A variable of the frame, written as a bare name, gives each of
@@ -94,27 +92,25 @@ A row with `NA` in a variable a layer needs cannot be drawn: the layer leaves it
 Scales. The limits of an axis lie 5% of the range beyond the smallest and the largest value
 drawn, so that no mark sits on the edge of the panel. Before any layer is added they are taken
 from every value of the variable in the frame. When all the values are one value v, the limits
-are v minus and plus the larger of 0.5 and 5% of |v|; with no value at all they are 0 and 1.
+are v minus and plus the larger of 0.5 and 5% of |v|. With no value at all they are 0 and 1.
 
 Breaks. The breaks are the multiples of a step that lie within the limits. The step is 1, 2 or
-5 times a power of ten, chosen so that the limits span about five steps; it is the rule of
+5 times a power of ten, chosen so that the limits span about five steps. It is the rule of
 Observable Plot and of D3. The labels of the breaks are numbers as tables print them, to six
 significant digits.
 
 Missing values. A row with `NA` in a mapped variable cannot be placed and is not drawn, and
 neither is a row with an infinite value. Each layer counts the rows it leaves out in a note.
 
-An axis of categories. A Str or a Category variable mapped to `x` or to `y` stands its
-categories side by side, at the places 1, 2, 3, with a label under each and a little more than
+An axis of categories. A Str or a Category variable mapped to `x` or to `y` stands its categories side by side, at the places 1, 2, 3. There is a label under each and a little more than
 half a place of room beyond the first and the last. The categories of a Category come in the
 order of its levels, and those of a Str in the order of text. A row with `NA` there is not
 drawn, and a note counts such rows. A number is never read as categories on an axis, whether
 it has value labels or not, so that a variable coded 0 and 1 and a curve fitted to it share a
-linear axis; `d.add(v = category(v))` makes categories of a number first. The layers of a
-plot share its axes: what a layer maps to `x` must be categories where the axis is of
+linear axis. `d.add(v = category(v))` makes categories of a number first. The layers of a plot share its axes. What a layer maps to `x` must be categories where the axis is of
 categories and numbers where it is linear, and a category that only a layer's own frame holds
 takes the place after the others. `points`, `lines`, `step` and `rug` are placed on an axis of
-categories; `area`, `ribbon`, `hline` and `vline` stand at numbers and are not.
+categories. `area`, `ribbon`, `hline` and `vline` stand at numbers and are not.
 
 The labels of a crowded axis. The labels of an axis never touch. Along `x`, a label of an
 axis of categories that is wider than its place is broken between words, into three lines at
@@ -128,14 +124,13 @@ An axis of dates. A Date or a DateTime variable mapped to `x` or to `y` is place
 proportion to the time: equal spans of time are equal distances on the page. The axis runs 5%
 of its range beyond the first and the last date drawn. Its breaks fall on the calendar: the
 start of a year, of a half-year, a quarter or a month, a Monday, a day, or a round time of the
-clock, whichever gives about five intervals. A break is written in the form tables use, cut
-to the part the breaks differ in: `2024` where each starts a year, `2024-03` where each starts
+clock, whichever gives about five intervals. A break is written in the form tables use, cut to the part the breaks differ in. It is `2024` where each starts a year, `2024-03` where each starts
 a month, `2024-03-05` for days, and the time, as `14:30`, with the day before it where the
 breaks fall on more than one day. Labels that would touch are thinned, every second or third
 being written. A row with `NA` there is not drawn, and a note counts such rows. The layers
 share the axis: what a layer maps to it must be a Date or a DateTime too. The two may be
 mixed, a Date standing at the midnight that starts it. Every mark is placed along an axis of
-dates; a bar and a tile are as wide as the smallest gap between two dates, a day where there
+dates. A bar and a tile are as wide as the smallest gap between two dates, a day where there
 is one date. `area`, `ribbon` and `bars` measure from zero along `y`, so their `y` stays a
 number. `hline` and `vline` stand at a date, or at each date of a variable. `scale_x` and
 `scale_y` set the limits and the breaks of the axis as dates, and the pattern the breaks are
@@ -160,7 +155,7 @@ Colour on a continuous scale. An Int or a Float without value labels is shown on
 viridis, which runs from dark purple through blue and green to yellow. Its lightness grows
 evenly, so it keeps its order when printed in grey and for colour-blind readers. The scale
 runs from the smallest value drawn to the largest, with no margin, and is cut into 256 equal
-parts, each with its colour; a mark takes the colour of the part in which its value lies. A
+parts, each with its colour. A mark takes the colour of the part in which its value lies. A
 row with `NA` or an infinite value of the variable has no place on the ramp: a layer that reads
 the colour does not draw it and counts it in its note. When all the values are one value the
 limits follow the rule of the axes.
@@ -176,8 +171,7 @@ What a colour cannot hold. An expression is not mapped to a colour, nor to `fill
 error (Z0401) that says so. Compute the variable with `add` first, as in
 `w.add(high = wage > 20).plot(x: educ, y: wage, color: high)`. A number worked out from numbers
 alone, `size: 2 + 1`, is a number. A Date and a DateTime have no colour scale. When a layer
-has a frame of its own, the variable must be of the same kind there, categories or a number
-without value labels, and categories that only that frame holds come after those of the frame
+has a frame of its own, the variable must be of the same kind there, categories or a number without value labels. Categories that only that frame holds come after those of the frame
 of the plot. The same holds for a size and for a shape.
 
 Size. A variable mapped to `size:` is an amount: an Int or a Float without value labels. The
@@ -196,9 +190,8 @@ comes before what the plot says, for that layer alone.
 
 Shape. A variable mapped to `shape:` must be one that is shown as categories: a Category, a
 Str, a Bool, or an Int or a Float with value labels. The categories come in the order
-described under colour and take in turn a circle, a triangle, a square, a diamond, a plus, a
-cross, a triangle on its point and a five-pointed star: eight shapes, one for each colour of
-the palette. The two hardest to tell from an earlier shape come last, so that only a seventh
+described under colour and take in turn eight shapes, one for each colour of the palette. They are a circle, a triangle, a square, a diamond, a plus, a
+cross, a triangle on its point and a five-pointed star. The two hardest to tell from an earlier shape come last, so that only a seventh
 and an eighth category meet them. With more than eight categories the shapes repeat from the
 ninth, and a note says so. `NA` is a category of its own, which comes last and is drawn as an
 asterisk.
@@ -231,7 +224,7 @@ is `NA` and is not drawn, and a warning counts such rows. The title of such an a
 A row where it gives `NA` or an infinite value is not drawn, and the warnings of the
 computation, such as that of the logarithm of zero, count such rows. A name that is not a
 variable of the frame is read as a binding of the script, with the value it holds where `plot`
-is called; a later change of the binding does not change the plot. A number alone, as in
+is called. A later change of the binding does not change the plot. A number alone, as in
 `y: 0`, is that number in every row.
 
 A name where a variable or a value is taken. `color:`, `fill:`, `shape:` and `size:` take a
@@ -255,8 +248,7 @@ that draws it, so the same data give the same scene on every computer.
 A figure. `p.export("output/wage.pdf", size: one_column)` writes the plot as a figure, in the
 format its extension names: `.pdf` or `.svg`, drawn with lines, or `.png`, drawn in dots. The
 scene is laid out on a page of that size (`one_column`, `two_column`, `slide`, or a width and a
-height in millimetres), under one theme: a white page, the major gridlines in light grey, the
-two axes as thin lines with their ticks outside the panel, labels of 8 points and titles of 9
+height in millimetres), under one theme. It has a white page, the major gridlines in light grey, and the two axes as thin lines with their ticks outside the panel. It has labels of 8 points and titles of 9
 in Atkinson Hyperlegible Next, and the legends at the right. A character that face lacks, a
 Greek letter or an arrow, is drawn from JetBrains Mono. A mark typed after a letter, the bar
 of x̄ or the hat of β̂, is drawn on the letter. A title too long for its side is broken
@@ -276,7 +268,7 @@ Naming a variable the frame does not have. The mappings are checked when the plo
 error[Z0101]: no variable `education` in `wages`
   = help: the variables of `wages` are: worker, year, wage, educ, exper, age, hours, union and 3 more
 
-The error lists the variables of the frame; here it is `educ`.
+The error lists the variables of the frame. Here it is `educ`.
 
 ## Coming from R or Stata
 | d.plot(x: a, y: b).points() | ggplot(d, aes(a, b)) + geom_point() | twoway scatter b a |

@@ -461,7 +461,7 @@ error[Z0401]: `female` is set to a value by `at:`, and its effect is the differe
  --> scripts/main.zeff:3:23
   |
 3 | m.margins(female, at: {female: 1})
-  |                       ^^^^^^^^^^^ held here
+  |                       ^^^^^^^^^^^ set here
   |
   = help: leave `female` out of `at:` to see its effect, or out of the variables to see the others' effects at that value
 [exit 1]
@@ -474,7 +474,7 @@ error[Z0401]: `industry` is set to a value by `at:`, and its effect is the diffe
  --> scripts/main.zeff:3:25
   |
 3 | m.margins(industry, at: {industry: "Mining"})
-  |                         ^^^^^^^^^^^^^^^^^^^^ held here
+  |                         ^^^^^^^^^^^^^^^^^^^^ set here
   |
   = help: leave `industry` out of `at:` to see its effect, or out of the variables to see the others' effects at that value
 [exit 1]

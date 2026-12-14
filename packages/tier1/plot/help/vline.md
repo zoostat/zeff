@@ -6,7 +6,7 @@ Upright reference lines, at a value or at each value of a variable
 ## In brief
 - `p.vline(at: 12)`: an upright line from the bottom of the panel to the top, at a place on the `x` axis.
 - `at:` is a number or a date, or the name of a variable: then a line at each of its values, from a small frame given as `data:`.
-- `color:`, `style:` and `width:` say how the lines are drawn; they are dashed unless another style is asked for.
+- `color:`, `style:` and `width:` say how the lines are drawn. They are dashed unless another style is asked for.
 - The `x` axis is made wide enough to hold every line.
 
 ## Description
@@ -71,7 +71,7 @@ axis of numbers.
 
 Colour. Without `color:` a reference line is drawn in the dark grey of the theme's marks.
 With a variable of categories each line has the colour of its category, and the legend shows
-a piece of line for each; with a number without value labels, a place on the continuous
+a piece of line for each. With a number without value labels, a place on the continuous
 scale. The variable must be of the kind the plot's colour scale already shows, since the
 layers share one scale of colour.
 
@@ -96,7 +96,7 @@ Write `style: dotted`. A colour is the other way about: a string, as in `color: 
 | p.vline(data: f, at: day) | geom_vline(aes(xintercept = day), data = f) | twoway ..., xline(12 16) |
 | p.vline(at: date("2024-03-10")) | geom_vline(xintercept = as.Date("2024-03-10")) | twoway ..., xline(), with the date as Stata's count of days |
 
-The line here is dashed unless `style: solid` is written; in ggplot2 and in Stata it is
+The line here is dashed unless `style: solid` is written. In ggplot2 and in Stata it is
 solid unless a pattern is asked for.
 
 ## Related tasks

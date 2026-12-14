@@ -314,7 +314,7 @@ fn the_listing_has_a_line_for_every_shipped_dataset() {
 /// the scripts of `generate/` with their seeds, and the sizes those of the two shipped files
 /// of each dataset together.
 const LISTING: &str = concat!(
-    "datasets: 5 shipped with this release\n",
+    "datasets: 5 built in\n",
     "\n",
     "  name         rows × columns   kind        licence\n",
     "  engagement        1,200 × 9   synthetic   CC0-1.0\n",

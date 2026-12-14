@@ -6,7 +6,7 @@ An interval at each row's `x`, from `low:` to `high:`, with capped ends
 ## In brief
 - `p.errorbars(low: a, high: b)`: a layer with an upright line from `low:` to `high:` at each row's `x`, with a short cap across each end.
 - The two ends are what the script computes: a mean with 1.96 standard errors to either side, the limits a model gave.
-- `width:` is the width of a cap; `width: 0` draws the intervals without caps.
+- `width:` is the width of a cap. `width: 0` draws the intervals without caps.
 - The layer does not know what the ends are, so say it on the figure: `labels(caption: "Bars: 95% confidence intervals")`.
 
 ## Description
@@ -57,8 +57,7 @@ test of a difference has its own standard error, so the figure shows each estima
 test is run apart.
 
 Beside bars and boxes. Where the plot has bars side by side (`bars(position: dodge)`) or
-boxes, and it fills or colours by categories, the intervals at one value of `x` stand side by
-side as those marks do, each over its own bar, and a cap is as much narrower. Otherwise every
+boxes, and it fills or colours by categories, the intervals at one value of `x` stand side by side as those marks do. Each stands over its own bar, and a cap is as much narrower. Otherwise every
 interval stands at its `x`.
 
 Rows that are not used. A row with no value of `x`, of `low:` or of `high:`, or with an

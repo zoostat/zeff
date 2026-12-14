@@ -5,15 +5,14 @@ A box plot layer: a box over the values of `y` for each value of `x`
 
 ## In brief
 - `p.boxplot()`: a layer with a box over the values of `y` for each value of `x`.
-- The box holds the middle half of the values, with a line at the median; whiskers reach to the furthest values within one and a half boxes of it.
-- A value beyond the whiskers is a point of its own; `outliers: false` leaves those points out.
+- The box holds the middle half of the values, with a line at the median. Whiskers reach to the furthest values within one and a half boxes of it.
+- A value beyond the whiskers is a point of its own. `outliers: false` leaves those points out.
 - With nothing mapped to `x` there is one box of all the rows.
 
 ## Description
-Draws, for each value of the variable mapped to `x`, a box over the values of `y` there: the
-box holds the middle half of the values, a line across it is the median, two whiskers reach
+Draws, for each value of the variable mapped to `x`, a box over the values of `y` there. The box holds the middle half of the values, a line across it is the median, two whiskers reach
 to the furthest values that are not far from the box, and each value beyond them is a point.
-`w.plot(x: industry, y: wage).boxplot()` has a box of `wage` for each industry;
+`w.plot(x: industry, y: wage).boxplot()` has a box of `wage` for each industry.
 `w.plot(y: wage).boxplot()` has one box of all the rows. It gives the plot back, so other
 layers and settings follow it in the chain.
 
@@ -43,7 +42,7 @@ A row with `NA` in the variable of `y`, or in that of `x` where one is mapped, b
 The five numbers. The line in the box is the median. The box runs from the lower hinge to the
 upper hinge: the medians of the lower and of the upper half of the values in order, the
 middle value counting in both halves where their number is odd. These are Tukey's hinges, as
-R's `fivenum` and `boxplot.stats` compute them; they are close to the quartiles and not
+R's `fivenum` and `boxplot.stats` compute them. They are close to the quartiles and not
 always equal to them. With `H` the height of the box, a whisker runs from each hinge to the
 furthest value within `1.5 H` of it. A value further off than that is beyond the whiskers and
 is drawn as a point of its own.
@@ -58,8 +57,8 @@ which differ a little in small groups. Stata's `graph box` takes its own quartil
 same whiskers.
 
 Groups and panels. Where the plot fills by categories, each value of `x` has a box for each
-category that is there, side by side, the first at the left, in the colour of its category;
-a box without a fill is in the colour of the page with a line round it. A box is three
+category that is there, side by side, the first at the left, in the colour of its category.
+A box without a fill is in the colour of the page with a line round it. A box is three
 quarters of the gap between two values of `x` wide, and boxes side by side share that. In a
 plot parted into panels by `facet` each panel has the boxes of its rows.
 
@@ -74,7 +73,7 @@ The printed plot names the layer a box plot, with the number of its boxes and of
 beyond their whiskers.
 
 ## A common mistake
-Mapping the variable to `x`. The boxes are of the values of `y`; `x` holds the groups:
+Mapping the variable to `x`. The boxes are of the values of `y`. `x` holds the groups:
 
 > dataset(wages).plot(x: wage).boxplot()
 error[Z0401]: `boxplot` draws a box over the values of `y`, but the plot maps no variable to `y`

@@ -5,7 +5,7 @@ The colours, sizes and shapes a plot shows its values as
 
 ## In brief
 - `p.scale(color: ["grey", "firebrick"])`: the colours in which the categories of `color:` are shown, in their order.
-- For a number the list is a ramp, from the lowest value to the highest; `viridis` and `okabe_ito` are palettes, written by name.
+- For a number the list is a ramp, from the lowest value to the highest. `viridis` and `okabe_ito` are palettes, written by name.
 - `fill:` does the same for fills, `size:` sets the diameters of the smallest and the largest mark, and `shape:` gives each category a shape.
 - The axes have functions of their own, `scale_x` and `scale_y`.
 
@@ -13,8 +13,8 @@ The colours, sizes and shapes a plot shows its values as
 Says what the scales that are not positions show their values as: the colours of `color:` and
 of `fill:`, the sizes of `size:` and the shapes of `shape:`. Without it a plot colours
 categories with the eight colours of Okabe and Ito, which people with the common forms of
-colour blindness can tell apart, and shows a number on viridis, from dark purple to yellow;
-a size shows an amount by the area of its mark; and categories take eight shapes in a fixed
+colour blindness can tell apart, and shows a number on viridis, from dark purple to yellow.
+A size shows an amount by the area of its mark, and categories take eight shapes in a fixed
 order. `p.scale(...)` changes any of these. It gives the plot back, so it is written in the
 chain with the marks.
 
@@ -56,7 +56,7 @@ A row with `NA` in a variable of categories keeps the grey of the category `NA`,
 ## Details
 Colours for categories. The colours are given to the categories in their order, which is the
 order of the legend: the levels of a Category, the order of text for a Str. With fewer colours
-than categories the colours are used again from the first, and a note says so; a list longer
+than categories the colours are used again from the first, and a note says so. A list longer
 than the categories is used as far as it is needed. A row with `NA` keeps the grey of the
 category `NA`. `okabe_ito` is the usual palette, said outright. `viridis` gives the
 categories colours at equal steps along viridis, which suits categories that have an order,
@@ -67,7 +67,7 @@ lowest value drawn, the last at the highest, and the others at equal distances b
 A colour between two of them is a mixture of the two, in proportion to its place. `viridis`
 is the usual ramp, said outright. `okabe_ito` is refused for a number, since its eight
 colours have no order, and so is a list of one colour. Choose colours that grow steadily
-lighter or darker, so that a reader can tell more from less in print and with any vision; a
+lighter or darker, so that a reader can tell more from less in print and with any vision. A
 ramp through many hues, a rainbow, cannot be read that way.
 
 Fills. A bar, an area and a tile are filled by the scale of `fill:`. Where a plot colours by
@@ -76,8 +76,7 @@ Fills. A bar, an area and a tile are filled by the scale of `fill:`. Where a plo
 
 Sizes. Without `scale`, and with one number, a size shows an amount: the area of a mark is in
 proportion to its value, a value of 0 has no size, and a value below 0 is not drawn. That
-reading is honest about amounts, since twice the value is twice the ink. With two numbers a
-size shows a difference: the smallest value drawn has the first diameter and the largest the
+reading is honest about amounts, since twice the value is twice the ink. With two numbers a size shows a difference. The smallest value drawn has the first diameter and the largest the
 second, with the areas between in proportion, so that differences are seen whatever the level
 of the variable, a year or a temperature. A value of 0 or below then has its size like any
 other. The second reading does not show amounts: a value twice another may be drawn many
@@ -91,13 +90,13 @@ note. A row with `NA` keeps the asterisk.
 
 Before or after the layers. `scale` may be written before the layer that maps the variable,
 and then waits for it, or after it. The notes of a statement are those of the plot it ends
-with, whatever the order of its calls: a layer written before `scale` leaves no note of what
+with, whatever the order of its calls. A layer written before `scale` leaves no note of what
 `scale` then mends, the categories beyond the eight colours, to which `scale` gives colours
 of their own, or the rows with a size below 0, which two sizes then draw. A note that an
 earlier statement has printed stays printed.
 
 ## A common mistake
-Giving `scale` one colour, to draw every mark in it. `scale` says how a variable is shown; one colour for every mark belongs to the layer:
+Giving `scale` one colour, to draw every mark in it. `scale` says how a variable is shown. One colour for every mark belongs to the layer:
 
 > dataset(wages)
 >     .plot(x: educ, y: wage)
@@ -117,7 +116,7 @@ Write `points(color: "firebrick")`.
 | p.scale(shape: ["circle_open", "cross"]) | scale_shape_manual(values = c(1, 4)) | msymbol(Oh) on one plot and msymbol(X) on the other |
 
 In Stata a colour or a symbol is an option of each plot of a `twoway` graph, so groups are
-drawn as plots apart. A size here is a diameter in points of 1/72 inch; in ggplot2 it is in
+drawn as plots apart. A size here is a diameter in points of 1/72 inch. In ggplot2 it is in
 millimetres.
 
 ## Related tasks

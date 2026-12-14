@@ -5,9 +5,9 @@ Citation details, as a table of references
 
 ## In brief
 - `cite()` gives how to cite Zeff itself, at the version that ran the script.
-- `cite(t_test)` gives the works a function's help page refers to; `cite(wages)` how a dataset asks to be cited.
+- `cite(t_test)` gives the works a function's help page refers to. `cite(wages)` gives how a dataset asks to be cited.
 - `fit.cite()` gives the works of exactly the method and the options that fitted `fit`.
-- `format: bibtex` or `format: ris` prints them for a reference manager; `export` writes the file.
+- `format: bibtex` or `format: ris` prints them for a reference manager. `export` writes the file.
 
 ## Description
 A paper names the software it used and the methods behind its numbers. `cite` gathers those
@@ -17,22 +17,21 @@ own.
 
 With no name, the reference is Zeff at the version of the engine, with a sentence that can go
 into a paper as it stands. With the name of a function, the references are those of its help
-page; with the name of a dataset, the words its page asks to be cited by and the works it
-names. On a fitted model the references are chosen by what the fit did: a regression with
-robust standard errors cites the work those standard errors come from, one with clusters the
+page. With the name of a dataset, the words its page asks to be cited by and the works it
+names. On a fitted model the references are chosen by what the fit did. A regression with robust standard errors cites the work those standard errors come from, one with clusters the
 work on clustered errors, one with fixed effects the works on absorbing them, and each
 cites the method itself and Zeff. On the result of a test the references are those of the
 page of the test, and Zeff.
 
-The value is a table. It prints the references; `export` writes it to Word, LaTeX or Typst as
+The value is a table. It prints the references. `export` writes it to Word, LaTeX or Typst as
 any table, and to a `.bib` or a `.ris` file for a bibliography.
 
 ## Arguments
 - name: What is cited: the name of a function or of a dataset, without quotes, or a fitted model or the result of a test, on which `cite` is called as a method. Nothing for Zeff itself.
-- format: How the references are printed: `text`, each as a line of a reference list; `bibtex`, for LaTeX and Typst; `ris`, for Zotero and EndNote.
+- format: How the references are printed: `text` (each as a line of a reference list), `bibtex` (for LaTeX and Typst) or `ris` (for Zotero and EndNote).
 
 ## Value
-A `Table` of references. Its title says what is cited and how many works; the lines under it
+A `Table` of references. Its title says what is cited and how many works. The lines under it
 are the references in the format asked for. `to(Frame)` gives the references as a frame, one
 row for a work and one column of text for each field: `key`, `authors`, `year`, `title`,
 `journal`, `volume`, `pages`, `publisher` and the others an entry may have. `export` to a
@@ -59,7 +58,7 @@ options a fit used.
 | fit.cite() | no function | no command |
 | cite(wages, format: bibtex) | toBibtex(citation("pkg")) | no command |
 
-R's `citation()` cites R or a package, and Stata's help files list references to read; neither
+R's `citation()` cites R or a package, and Stata's help files list references to read. Neither
 gathers the works behind the options of one fitted model.
 
 ## Related tasks

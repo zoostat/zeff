@@ -1,7 +1,7 @@
 # dataset
 
 ## Summary
-Load a shipped dataset by name
+Load a built-in dataset by name
 
 ## Description
 Loads one of the datasets that ship inside the engine as a frame, with the labels, units, value
@@ -17,7 +17,7 @@ panel and `dataset(sleep)` Student's data of 1908. The same files form the `zeff
 A `Frame` named after the dataset.
 
 ## Missing values
-A dataset comes with its missing values as they are: the shipped wages have 211 wages missing. Nothing is filled or dropped on loading.
+A dataset comes with its missing values as they are: the built-in wages have 211 wages missing. Nothing is filled or dropped on loading.
 
 ## A common mistake
 Misspelling the name. Nothing is loaded in its place, and the message offers the nearest name:
@@ -26,12 +26,12 @@ Misspelling the name. Nothing is loaded in its place, and the message offers the
 error[Z0101]: no dataset is called `wage`
   = help: did you mean `wages`?
 
-Write `dataset(wages)`; `datasets()` lists the names.
+Write `dataset(wages)`. `datasets()` lists the names.
 
 ## Coming from R or Stata
 | dataset(wages) | data(mtcars), which makes the object `mtcars` | sysuse auto |
 
-R's `data(name)` puts the dataset into the workspace under its own name; here `dataset` gives a
+R's `data(name)` puts the dataset into the workspace under its own name. Here `dataset` gives a
 frame, which a script binds with `let` or uses at once. Stata's `sysuse` replaces the dataset
 in memory.
 

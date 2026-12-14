@@ -5,13 +5,13 @@ A quantile-quantile plot: a variable against the quantiles of a distribution
 
 ## In brief
 - `d.qq_plot(var)`: the values of a variable, in order, against the quantiles of the standard normal distribution, with the line through their quartiles.
-- Points along the line say the variable has that shape; a bend says where it departs.
-- `distribution:` compares with another distribution; `by:` parts the plot into panels.
+- Points along the line say the variable has that shape. A bend says where it departs.
+- `distribution:` compares with another distribution. `by:` parts the plot into panels.
 
 ## Description
 Draws each value of a variable against the value a distribution would put at its rank, with a
 reference line: `w.qq_plot(wage)` compares the wages with a normal distribution. Where the
-points follow the line the variable has the shape of the distribution; where they leave it
+points follow the line the variable has the shape of the distribution. Where they leave it
 they show how it differs. It is the plot to look at before a method that assumes normal
 errors, and the companion of `shapiro_test` and `ks_test`, which give a p-value and no
 picture.
@@ -45,7 +45,7 @@ A row with `NA` in the variable is left out, and a note says how many. The plott
 ## Details
 The pairs. The `n` values are put in order, and the value of rank `i` is paired with the
 quantile of the distribution at the plotting position `(i - a) / (n + 1 - 2a)`, where `a` is
-3/8 for ten values or fewer and 1/2 for more: R's `ppoints`, as `qqnorm` uses it. Values that
+3/8 for ten values or fewer and 1/2 for more. These are R's `ppoints`, as `qqnorm` uses it. Values that
 are equal take ranks next to one another. Stata's `qnorm` takes `i / (n + 1)`, which differs
 a little at the two ends.
 
@@ -56,7 +56,7 @@ estimates the standard deviation and its height at 0 the mean, so the mean and t
 the variable need not be given: only the shape is compared.
 
 Reading it. Points that bend up at the right and down at the left have heavier tails than the
-distribution; the other way, lighter ones. A curve, up at both ends, is skewness to the
+distribution. The other way, lighter ones. A curve, up at both ends, is skewness to the
 right. One or two points far from the line at an end are values to look at one by one. With
 few values the points wander from the line by chance alone: twenty values from a normal
 distribution seldom lie on it.

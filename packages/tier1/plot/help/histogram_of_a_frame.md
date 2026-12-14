@@ -28,12 +28,12 @@ In R this is `hist(x)`, and with ggplot2 `geom_histogram()`. In Stata it is `his
 ## Arguments
 - data: The frame whose rows are counted.
 - var: The variable, or the expression, whose values are counted: a number.
-- bins: The number of bins, or the rule that chooses it: `fd`, Freedman and Diaconis's;
-  `sturges`; or `scott`.
+- bins: The number of bins, or the rule that chooses it: `fd` (Freedman and Diaconis's),
+  `sturges` or `scott`.
 - binwidth: The width of a bin, in the place of a number of bins.
 - start: Where the first bin begins. Without it, at the smallest value.
-- scale: What the height of a bar shows: `count`, the rows in the bin; `density`, so that the
-  bars have area one; `fraction`, the share of the rows; or `percent`.
+- scale: What the height of a bar shows: `count` (the rows in the bin), `density` (so that the
+  bars have area one), `fraction` (the share of the rows) or `percent`.
 - by: A variable, or several in brackets, whose values part the plot into panels with the
   same axes.
 
@@ -48,7 +48,7 @@ A row with `NA` in `var` is in no bin, and a note under the plot says how many r
 The bins. All bins have one width, and each holds its left edge and not its right, but for
 the last, which holds both. The rule of Freedman and Diaconis takes the width
 `2 IQR / n^(1/3)`, which follows the middle half of the values and is not stretched by a few
-far ones; Sturges's takes `1 + log2(n)` bins, and Scott's the width `3.49 s / n^(1/3)`. The
+far ones. Sturges's takes `1 + log2(n)` bins, and Scott's the width `3.49 s / n^(1/3)`. The
 numbers of bins are those R's `nclass.FD`, `nclass.Sturges` and `nclass.scott` give. A
 histogram has a thousand bins at most.
 
@@ -80,7 +80,7 @@ The rows of each category are counted by `bar`: `dataset(wages).bar(industry)`.
 | d.histogram(v, by: g) | ggplot(d, aes(v)) + geom_histogram() + facet_wrap(~g) | histogram v, by(g) frequency |
 
 R's `hist` takes `breaks = 20` as a suggestion and moves the edges of the bins to round
-numbers; here `bins: 20` is twenty bins from the smallest value to the largest. For round
+numbers. Here `bins: 20` is twenty bins from the smallest value to the largest. For round
 edges give `binwidth:` and `start:`.
 
 ## Related tasks

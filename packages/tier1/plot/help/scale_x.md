@@ -4,7 +4,7 @@
 The scale of the x axis: its kind, limits, breaks and labels
 
 ## In brief
-- `p.scale_x(log)`: the kind of scale of the `x` axis: `linear`, `log` or `sqrt`, and `date` on an axis of dates.
+- `p.scale_x(log)`: the kind of scale of the `x` axis, `linear`, `log` or `sqrt`, and `date` on an axis of dates.
 - `limits:` says where the axis starts and ends, `breaks:` where its ticks stand, and `labels:` what is written at them.
 - Limits show and do not select: no row is dropped for them.
 - `scale_y` is the same for the other axis.
@@ -37,7 +37,7 @@ In R with ggplot2 this is `scale_x_continuous()` with its `transform`, `breaks` 
 - p: The plot whose `x` axis is set: an axis of numbers or of dates, not of categories.
 - type: The kind of scale: `linear`, `log` or `sqrt` for an axis of numbers, `date` for an
   axis of dates, where it may be left out.
-- limits: A list of two numbers, where the axis starts and where it ends; on an axis of
+- limits: A list of two numbers, where the axis starts and where it ends. On an axis of
   dates, two dates. `NA` in the place of one leaves that end to the values drawn, as in
   `limits: [0, NA]`.
 - breaks: A list of numbers, or of dates on an axis of dates: the values at which the axis
@@ -54,23 +54,21 @@ later `scale_x` says takes the place of all that an earlier one said.
 `NA` in the place of a limit leaves that end of the axis to the values drawn, as in `limits: [0, NA]`. The scale drops no row: a row with `NA` in the variable of the axis is left out by the layers, as their pages say.
 
 ## Details
-Limits show; they do not select. `limits:` sets the visible range and nothing more. No row is
-dropped for it: a mark beyond a limit is cut off at the edge of the panel, a line runs on to
+Limits show. They do not select. `limits:` sets the visible range and nothing more. No row is dropped for it. A mark beyond a limit is cut off at the edge of the panel, a line runs on to
 the edge towards a point that is not seen, and a note counts the marks beyond the limits. A
 layer that summarises its rows, a count or a mean, uses every row, whatever the limits. To
 leave rows out of the figure altogether, take them out of the frame first, with `where`. A
 limit that is given is that end of the axis exactly, with no margin beyond it.
 
-The log scale. A value at or below zero has no logarithm and so no place on a log scale: such
-a plot is refused, with the variable and the first of its rows named, whether the scale or
+The log scale. A value at or below zero has no logarithm and so no place on a log scale. Such a plot is refused, with the variable and the first of its rows named, whether the scale or
 the layer comes last in the chain. Bars and areas are refused on a log `y` axis as well, since
-they reach down to zero; `points` and `lines` show such values. The margin beyond the
+they reach down to zero. `points` and `lines` show such values. The margin beyond the
 smallest and the largest value is taken in the logarithm, so it is the same share of the
 panel at both ends. The breaks are powers of ten where the axis spans three or more of them,
-and 1, 2 and 5 times a power of ten where it spans fewer; under one power of ten they are
+and 1, 2 and 5 times a power of ten where it spans fewer. Under one power of ten they are
 round numbers, as on a linear axis.
 
-The square-root scale. A value below zero has no place on it; zero has. The breaks are round
+The square-root scale. A value below zero has no place on it. Zero has. The breaks are round
 numbers, which stand closer together as they grow.
 
 Breaks and labels. Breaks are put in increasing order, and a break outside the limits is not
@@ -87,8 +85,7 @@ time, and is on the scale `date` whether the kind is written or not. Its limits 
 are dates: written with `date` or `datetime`, as in
 `limits: [date("2024-01-01"), date("2024-12-31")]`, or names bound to dates. The limits show
 and do not select, as on an axis of numbers. Without `breaks:` the breaks fall on the
-calendar, as the page of `plot` says. `labels:` as one string is a pattern in the notation of
-`format`: `%Y` is the year, `%m` the month as a number, `%b` and `%B` its English name, short
+calendar, as the page of `plot` says. `labels:` as one string is a pattern in the notation of `format`. `%Y` is the year, `%m` the month as a number, `%b` and `%B` its English name, short
 and in full, `%d` the day, and `%H`, `%M` and `%S` the time. `labels: "%b %Y"` writes
 `Mar 2024`. The pattern writes the breaks the scale chooses as well as those of `breaks:`. A
 log or a square-root scale is refused on an axis of dates, and `date` on an axis of numbers.
@@ -159,7 +156,7 @@ plot: w, hours against wage
       1   points   w      1,489   size 4.5, alpha 0.3
 note: 29 rows with NA in wage or hours dropped (line 6)
 
-// The axis from zero; `NA` leaves the other end to the values.
+// The axis from zero. `NA` leaves the other end to the values.
 > w
 >     .plot(x: wage, y: hours)
 >     .points(alpha: 0.3)

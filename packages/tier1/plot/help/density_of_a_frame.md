@@ -5,7 +5,7 @@ A density plot of a variable of a frame: a smooth line over its values
 
 ## In brief
 - `d.density(wage)`: the kernel estimate of the density of a variable, as a smooth line.
-- `color:` draws a line for each category, each the density of its own rows; `by:` gives each group a panel.
+- `color:` draws a line for each category, each the density of its own rows. `by:` gives each group a panel.
 - `bandwidth:`, `adjust:` and `kernel:` are those of the layer `density` of a plot.
 - It is `d.plot(x: wage).density()` in one call, and what a plot takes may follow it.
 
@@ -28,7 +28,7 @@ In R this is `plot(density(x))`, and with ggplot2 `geom_density()`. In Stata it 
 ## Arguments
 - data: The frame whose rows are drawn.
 - var: The variable, or the expression, whose density is estimated: a number.
-- color: A variable shown as categories; a line for each of them, each in its colour, each
+- color: A variable shown as categories. A line for each of them, each in its colour, each
   the density of its own rows.
 - bandwidth: The bandwidth of the kernel, its standard deviation, above 0. Without it,
   Silverman's rule of thumb chooses it from the values.
@@ -51,11 +51,11 @@ The estimate. At a place `x` the estimate is the mean, over the values, of a ker
 on each: a small bump for every value, added up. The bandwidth is the width of the bump, and
 it matters far more than the shape of the kernel: a small one follows every value and shows
 noise, a large one smooths a second peak away. Silverman's rule of thumb takes
-`0.9 min(s, IQR / 1.34) n^(-1/5)`, R's `bw.nrd0`, which suits one peak and oversmooths two;
+`0.9 min(s, IQR / 1.34) n^(-1/5)`, R's `bw.nrd0`, which suits one peak and oversmooths two.
 `adjust:` below 1 is the first thing to try where two peaks are suspected.
 
 The line is taken at 512 places, from three bandwidths below the smallest value to three
-above the largest, so it reaches beyond the data: for a variable that cannot be below zero,
+above the largest, so it reaches beyond the data. For a variable that cannot be below zero,
 such as a wage, the line may run a little below zero all the same. Each group of `color:`,
 and each panel, has the density of its own rows with its own bandwidth, and its area is one.
 A group with fewer than two values has no density, and a note counts such groups.

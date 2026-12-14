@@ -122,7 +122,7 @@ data.sd([[var]], by: Vars, weights: Var, weight_type: frequency | analytic | sam
 > let d = import("data/small.csv")
 > d.histogram(a, |
 data.histogram(var, [[bins: Int | sturges | scott | fd = fd]], binwidth: Float, start: Float, scale: count | density | fraction | percent = count, by: Var | Vars)
-    bins: The number of bins, or the rule that chooses it: `fd`, Freedman and Diaconis's; `sturges`; or `scott`.
+    bins: The number of bins, or the rule that chooses it: `fd` (Freedman and Diaconis's), `sturges` or `scott`.
     (A histogram of a variable of a frame: its values counted in bins)
 ----
 > let d = import("data/small.csv")

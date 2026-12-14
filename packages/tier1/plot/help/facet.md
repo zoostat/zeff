@@ -47,25 +47,23 @@ takes the place of what an earlier one said.
 A row with `NA` in the variable that parts the plot is not dropped: it is drawn in a panel of its own, the last, named `NA`.
 
 ## Details
-The panels. There is one for each value of the variable that the frame of the plot holds, in
-the order an axis or a legend would have them in: the levels of a Category in their order,
+The panels. There is one for each value of the variable that the frame of the plot holds, in the order an axis or a legend would have them in. That is the levels of a Category in their order,
 and other values from the smallest up. Over each is written its value, by its value label
 where the variable has one. A number, and true or false, say nothing alone over a panel, so
-they are written with the variable, `kids = 0`; a level, a text and a value label stand alone. A row with no value of the variable is not dropped: it is drawn
+they are written with the variable, `kids = 0`. A level, a text and a value label stand alone. A row with no value of the variable is not dropped: it is drawn
 in a panel of its own, the last, named `NA`. A value that only a layer with `data:` of its
 own holds is a panel more, after the others.
 
 The grid. With `rows:` and `cols:` there is a panel for every pair of a value of the one and
-a value of the other, whether a row of the data has that pair or not: a cell that no row falls
-in is drawn empty, so that the rows and the columns of the page each mean one value. The
+a value of the other, whether a row of the data has that pair or not. A cell that no row falls in is drawn empty, so that the rows and the columns of the page each mean one value. The
 values of `cols:` are written over the panels of the first row, and those of `rows:` beside
 the panels of the last column, read downwards. `by: [union, female]` has the same panels where
-every pair is there, laid one after another with both values over each; the grid is the
+every pair is there, laid one after another with both values over each. The grid is the
 better choice where the two variables are to be compared along the rows and down the columns.
 
 The marks. Each panel is the plot of its own rows. Bars are stacked, or set side by side,
-among the bars of their panel; a line joins the rows of its panel and never crosses to the
-next; stacked areas are stacked panel by panel. A layer that does not have the variable is
+among the bars of their panel. A line joins the rows of its panel and never crosses to the
+next. Stacked areas are stacked panel by panel. A layer that does not have the variable is
 drawn whole in every panel: a reference line at a number, an annotation, a layer whose own
 frame lacks it. That is how one line or one cloud of all the rows is put behind every panel
 for comparison.
@@ -77,23 +75,21 @@ the same in every panel.
 Axes of their own. With `scales: free_y` each panel has the `y` axis of its own marks: its
 limits, its breaks and its labels are those the panel would have as a plot by itself, and its
 labels are written beside it. Small groups are then not flattened by large ones, and the
-shapes within the panels can be compared; the heights cannot, for the same place on the page
+shapes within the panels can be compared. The heights cannot, for the same place on the page
 is no longer the same value, so say in the caption that the axes differ. `free_x` does the
 same along `x`, and `free` along both. In a grid of `rows:` and `cols:` a row of panels shares
 its `y` axis and a column its `x` axis, so free scales there give each row its own `y` and
 each column its own `x`. An axis of categories is never free: every panel keeps a place for
 every category. Bars and areas still start at zero in every panel. Limits and breaks that
 `scale_x` or `scale_y` set hold in every panel. Free scales are drawn in cartesian and flipped
-coordinates; with `coord(fixed)` and `coord(polar)`, where the scales give the panel its
+coordinates. With `coord(fixed)` and `coord(polar)`, where the scales give the panel its
 shape, they are refused.
 
-The page. The panels are of one size and are laid in rows from the top left: one row for up to
-three panels, two for up to six, three for up to twelve, and beyond that about as many rows as
+The page. The panels are of one size and are laid in rows from the top left. There is one row for up to three panels, two for up to six, three for up to twelve, and beyond that about as many rows as
 columns. The labels of `y` are written beside the first panel of each row and those of `x`
 under the lowest panel of each column, and beside or under any panel whose axis is not its
-neighbour's; each axis has its title once, and the legends stand beside the whole. Where that
-grid would leave each panel less than 12.7 mm wide or high on the page of the figure, the
-panels are laid in more columns or fewer, so that forty panels on a page of two columns are
+neighbour's. Each axis has its title once, and the legends stand beside the whole. Where that
+grid would leave each panel less than 12.7 mm wide or high on the page of the figure, the panels are laid in more columns or fewer. So forty panels on a page of two columns are
 four rows of ten. A grid of `rows:` and `cols:` is laid as it is. Where the panels cannot have
 their room, the figure is refused when it is written by `export`: give a larger `size:`.
 
@@ -103,7 +99,7 @@ facets the legend is drawn at the right. `labels`, `theme` and the scales are th
 whole plot.
 
 The printed plot says the panels on a line of its own under the table of layers: how many they
-are, the variable, and what is written over them; for a grid, its rows and its columns; and
+are, the variable, and what is written over them. For a grid, its rows and its columns. And
 which axes the panels have of their own. Its table of axes is that of the whole plot, and its
 table of layers counts the marks of each layer over all the panels.
 
@@ -117,7 +113,7 @@ Giving `by:` together with `rows:` or `cols:`. The panels come one after another
 error[Z0401]: `by:` of `facet` lays the panels one after another, and `rows:` and `cols:` lay them in a grid: a plot has one or the other
   = help: for a grid write `facet(rows: union, cols: female)`. For a panel for each pair of values, one after another, write `facet(by: [union, female])`
 
-For a grid write `facet(rows: female, cols: union)`; for a panel for each pair, `facet(by: [union, female])`.
+For a grid write `facet(rows: female, cols: union)`. For a panel for each pair, `facet(by: [union, female])`.
 
 ## Coming from R or Stata
 | p.facet(by: g) | facet_wrap(~g) | by(g) |

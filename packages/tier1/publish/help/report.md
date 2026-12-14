@@ -4,34 +4,34 @@
 Publication table of several regressions
 
 ## In brief
-- `report([m1, m2])`: several fits side by side, a column for each: estimates with their standard errors under them, then the statistics.
-- `stats:` chooses the statistics under the rule; `digits:` the decimals; `stars: false` leaves the stars out.
-- `labels:` writes text in place of a term's name; `title:` heads the table.
+- `report([m1, m2])`: several fits side by side, a column for each, with the estimates and their standard errors under them, then the statistics.
+- `stats:` chooses the statistics under the rule, `digits:` the decimals, and `stars: false` leaves the stars out.
+- `labels:` writes text in place of a term's name. `title:` heads the table.
 - A note says where a column cannot be read against the one before it.
 
 ## Description
 Sets several regressions side by side in the layout of a journal table: one column per fit,
-headed `(1)`, `(2)` and so on; each term's estimate with its significance stars and its standard
-error in parentheses beneath; a rule; then the kind of standard errors, the number of
+headed `(1)`, `(2)` and so on. Each term's estimate with its significance stars and its standard
+error in parentheses beneath. A rule. Then the kind of standard errors, the number of
 observations, R² and any other statistics asked for. The table prints as a statement and
 `export` writes it to Word, LaTeX or Typst with the same layout. A term a model does not have leaves its
-cells empty; a term dropped as collinear shows `(omitted)`. Like `modelsummary` in R and Stata's
+cells empty. A term dropped as collinear shows `(omitted)`. Like `modelsummary` in R and Stata's
 `esttab`.
 
-The result of `margins` may stand in the list, alone or beside fits: its effects take the rows
+The result of `margins` may stand in the list, alone or beside fits. Its effects take the rows
 of the terms of the same name, so that the coefficients of a logit and its average effects on
-the probability read across one row; its column has the kind of standard error and N, no R²,
+the probability read across one row. Its column has the kind of standard error and N, no R²,
 and a line under the table says what the column is.
 
 ## Arguments
-- fits: The regression fits, in a list: `[m1, m2]`; the results of `margins` may be among them.
+- fits: The regression fits, in a list: `[m1, m2]`. The results of `margins` may be among them.
 - stats: The statistics listed under the rule, from `n_obs`, `r_squared`, `r_squared_within`,
-  `aic` and `bic`; `[n_obs, r_squared]` unless given.
+  `aic` and `bic`, `[n_obs, r_squared]` unless given.
 - digits: The decimals of the estimates and standard errors.
 - stars: Whether to mark significance with stars and print the legend.
 - labels: Text to print instead of a term's name: `labels: {educ: "Years of schooling"}`. A
   label of a variable is printed in every term the variable is a part of, an interaction
-  or a level of a category; a label of a whole term comes before those of its parts.
+  or a level of a category. A label of a whole term comes before those of its parts.
 - title: The title printed above the table.
 
 ## Value
@@ -42,35 +42,33 @@ Each column is of the rows its fit used. Where two neighbouring columns were fit
 
 ## Details
 Estimates and standard errors are rounded half to even to `digits:` decimals, three unless
-given, as section 3.8 of the Language Reference says; R² keeps three decimals, AIC and BIC one,
+given, as section 3.8 of the Language Reference says. R² keeps three decimals, AIC and BIC one,
 and N is a count. A coefficient that is not zero and would print as zeros at those decimals,
 `0.000***`, is written to two significant digits with its sign, `-0.00048`, and its standard
-error to the same decimals; below one in a million both are written with an exponent,
+error to the same decimals. Below one in a million both are written with an exponent,
 `2.4e-9`. The stars are `*` below 0.05, `**` below 0.01 and `***` below 0.001, and
 hang to the right of the estimates so that the numbers align on their decimal points. The
 footer carries the legend, then every note and statistical warning a fit raised (a dropped
-term, few clusters, an observation that drives a coefficient), numbered as the fit's column is;
-a line that several columns share word for word is written once, headed by the numbers of all of
+term, few clusters, an observation that drives a coefficient), numbered as the fit's column is.
+A line that several columns share word for word is written once, headed by the numbers of all of
 them, `(1), (2)` or `(1) to (3)`.
 
 A table of several fits invites the reader to follow a coefficient across its columns, and
 that reading is sound only where the columns explain the same outcome, on the same scale,
 from the same rows. Where a column differs from the column before it, the footer says so
 under that column's number, with the facts of the two calls and nothing beyond them: the two
-outcomes where they differ; the two kinds of model where their coefficients are on different
-scales (least squares, by one stage or two, against a logistic or a probit model, or those two
-against each other); and, where the two used other rows of one frame, how many rows each used
+outcomes where they differ. The two kinds of model where their coefficients are on different
+scales (least squares, by one stage or two, against a logistic or a probit model, or those two against each other). Where the two used other rows of one frame, it also says how many rows each used
 and how many of the difference have `NA` in a variable only one of them holds. Fits on
 different frames are said to be so, with their counts of rows. Columns that agree add
 nothing. Other standard errors, weights or fixed effects alone are no difference of this kind,
 though they may change the rows, which is then said.
 When any fit absorbs fixed effects, a `Fixed effects` row names each fit's effects, `none` for
-a fit without; the `R²` row then prints such a fit's R² within marked `(within)`, as section
-10.2 of the Language Reference shows, unless `r_squared_within` is asked for, when `R²` is the
+a fit without. The `R²` row then prints such a fit's R² within marked `(within)`, as section 10.2 of the Language Reference shows. When `r_squared_within` is asked for, `R²` is the
 overall form for every fit and `R² within` has its own row, empty for a fit without effects.
 AIC and BIC count the effects' parameters, as fixest does.
 
-A `glm` fit takes a column as a regression does, its stars from its z table; its `R²` is
+A `glm` fit takes a column as a regression does, its stars from its z table. Its `R²` is
 McFadden's, marked `(McFadden)`, and its AIC and BIC count its coefficients alone. Regressions
 and `glm` fits may stand in one table. A warning a fit carries, such as fitted probabilities at
 0 or 1 (W1008), is listed under the table with the number of its column.
@@ -93,7 +91,7 @@ Write `report([m1, m2])`.
 | report([m1, m2], labels: {educ: "Schooling"}) | modelsummary(list(m1, m2), coef_rename = c(educ = "Schooling")) | esttab m1 m2, coeflabels(educ "Schooling") |
 | report([m1, m2]).export("table1.docx") | modelsummary(list(m1, m2), output = "table1.docx") | esttab m1 m2 using table1.rtf |
 
-The stars here mark p-values below 0.05, 0.01 and 0.001, as Stata's `esttab` does; R's
+The stars here mark p-values below 0.05, 0.01 and 0.001, as Stata's `esttab` does. R's
 `modelsummary` prints no stars unless asked.
 
 ## Related tasks

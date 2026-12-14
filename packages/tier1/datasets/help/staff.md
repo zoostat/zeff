@@ -5,7 +5,7 @@ Synthetic staff offered a training course by lot: take-up and productivity
 
 ## Description
 One row per employee of a firm with twelve sites in four regions, 2,400 employees. Half of them,
-chosen by lot, were offered a training course (`offer`); whether they took it (`training`) was
+chosen by lot, were offered a training course (`offer`). Whether they took it (`training`) was
 their own choice, and the more able took it more often. `productivity` is their output per hour
 measured afterwards, `tenure` the years they have stayed with the firm since the course, and
 `distance` the kilometres from their home to the training centre, which made the course easier
@@ -19,20 +19,19 @@ only through the course, so it is an instrument for it, and `distance` is a seco
 The variables are also those of the causal graph of section 7.3 of the Language Reference.
 
 ## Generation
-`generate/staff.py` in the datasets package, run with a fixed seed (20261116), writes the CSV;
-the Arrow file with the labels, the value labels and the `region` category is built from it by
+`generate/staff.py` in the datasets package, run with a fixed seed (20261116), writes the CSV.
+The Arrow file with the labels, the value labels and the `region` category is built from it by
 `cargo run -p xtask -- build-datasets`. Each employee works at one of twelve sites, each as
-likely; sites 1 to 3 are in the North, 4 to 6 in the East, 7 to 9 in the South and 10 to 12 in
+likely. Sites 1 to 3 are in the North, 4 to 6 in the East, 7 to 9 in the South and 10 to 12 in
 the West. Age is 22 to 60, each year as likely. Ability is standard normal and is not written.
 The offer is made with probability one half. The distance is normal around 12 km with spread 6,
 kept between 0.5 and 40.
 
 The course is taken with probability 1 / (1 + exp(−u)), where u = −1.3 + 2.4 offer + 0.8 ability
-− 0.03 (age − 40) − 0.05 (distance − 12) + a shift by region (North 0, East 0.3, South −0.2,
-West 0.4): about a quarter of those not offered the course take it, and about three quarters of
+− 0.03 (age − 40) − 0.05 (distance − 12) + a shift by region (North 0, East 0.3, South −0.2, West 0.4). About a quarter of those not offered the course take it, and about three quarters of
 those offered. Tenure is 3 + 1 training + a uniform draw between −2 and 2, in years. Productivity
 is 50 + 4.0 training + 0.5 tenure + 3.0 ability + the site's effect + noise, normal with spread
-4; the twelve site effects are drawn once from a normal with spread 2.5. Tenure and productivity
+4. The twelve site effects are drawn once from a normal with spread 2.5. Tenure and productivity
 are rounded to one decimal.
 
 The course therefore raises productivity by 4.0 itself and by 0.5 through the year of tenure it

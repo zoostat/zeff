@@ -10201,3 +10201,16 @@ About 370 places in `data`'s help pages and function files, by the method of 10a
 "Carried down" in `fill_missing` (the last value present, repeated over the gap) becomes "copied down", which says the same thing without the private word. Two function files had their wrapped comment lines rewrapped at 96 columns, never inside a code span. The language server's test that holds the `merge` page's text of `join:` follows the page.
 
 **Reason.** Release 0.11.0, step 10; open decision #386, point 1.
+
+## 14 December 2026: release 0.11.0, step 10c, the prose of `plot`, `publish` and `datasets`, and the words under a message's marks
+
+**The pages.** About 340 places, by the method of 10a. A list of options whose items each held a comma had been written with semicolons, and full stops would leave fragments. Each option's meaning now stands in brackets after it: "`right` (at the right of the panel), `top` (above it) …". The 75 long sentences were parted by hand, most at the colon that opened their list. "Held up by a few rows" became "propped up", and a caption's "data shipped with Zeff" became "data built into Zeff".
+
+**A gap in the check of 9e, closed.** The check read a message's lines but not the words under the marks that point into the script (`|  ^^^^ not a shipped dataset`). It now reads them as message text, with a test. Three such labels and one title used a private word:
+- "not a shipped dataset" and "not a shipped dataset file" now say "built-in";
+- `margins`' "held here" is now "set here";
+- the title of `datasets()` is now "datasets: 5 built in".
+
+The conformance record moved in one case, the error stream of `margins`, which gives its old digest with the old words put back.
+
+**Reason.** Release 0.11.0, step 10; open decision #386, point 1.

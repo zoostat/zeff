@@ -54,11 +54,11 @@ The place. A label is centred on its place, in both directions, and then moved b
 The move is in points on the page and not in the units of the data, so it is the same on
 every scale: 6 points clear a point of the usual size whatever the axes hold. The axes take
 their limits from the places, not from the labels, so a long label near an edge of the panel
-is cut off there; nudge it inwards, or widen the axis.
+is cut off there. Nudge it inwards, or widen the axis.
 
 Rows not drawn. A row with `NA` or an infinite value in `x` or `y` writes nothing, and
 neither does a row without a label, or without the number its colour shows on a continuous
-scale; notes count them. A label that is empty text is written, and shows nothing.
+scale. Notes count them. A label that is empty text is written, and shows nothing.
 
 The type. The text is set in the sans-serif face of the theme, 8 points high unless `size:`
 says otherwise, as the labels of the axes are. A label is written on one line, however long.
@@ -82,8 +82,8 @@ Compute it first, with `add(shown = round(wage, 1))`, and write `label: shown`.
 | p.text(label: name, size: 8, color: "firebrick") | geom_text(aes(label = name), size = 2.8, colour = "firebrick") | scatter y x, mlabel(name) mlabsize(small) mlabcolor(red) |
 | p.text(data: top, label: name) | geom_text(aes(label = name), data = top) | scatter y x, mlabel(shown), with shown empty for the other rows |
 
-A move here is in points on the page; ggplot2's `nudge_x` and `nudge_y` are in the units of
-the data. A size here is in points of 1/72 inch; ggplot2's is in millimetres.
+A move here is in points on the page, and ggplot2's `nudge_x` and `nudge_y` are in the units of
+the data. A size here is in points of 1/72 inch, and ggplot2's is in millimetres.
 
 ## Related tasks
 - To mark the place that a label names, use `points`.
@@ -95,7 +95,7 @@ the data. A size here is in points of 1/72 inch; ggplot2's is in millimetres.
 points, plot, hline, vline
 
 ## Examples
-// The mean wage against the share of union members in each industry, each point named 7 points above it. The axes are given room, since a label at an edge of the panel is cut; three names in the middle still run into one another.
+// The mean wage against the share of union members in each industry, each point named 7 points above it. The axes are given room, since a label at an edge of the panel is cut. Three names in the middle still run into one another.
 > let w = dataset(wages).where(year == 2019)
 > let m = w.aggregate(wage = mean(wage), members = mean(union), by: industry)
 > let p = m

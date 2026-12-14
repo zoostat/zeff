@@ -63,7 +63,7 @@ impl Files for ProjectFiles<'_> {
                         format!("no file `zeff:{name}` ships with Zeff"),
                     )
                     .in_file(script)
-                    .primary(span, "not a shipped dataset file");
+                    .primary(span, "not a built-in dataset file");
                     d = match zeff_diagnostics::did_you_mean(name, files.iter().map(String::as_str))
                     {
                         Some(near) => d.help(format!("did you mean `zeff:{near}`?")),

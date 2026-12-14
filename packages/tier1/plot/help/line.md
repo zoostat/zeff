@@ -30,7 +30,7 @@ Stata it is `line y x, sort`.
 - x: The variable, or the expression, along the foot of the plot, by which the rows are
   ordered: a number, a date, or categories.
 - y: The variable, or the expression, up the side.
-- color: A variable shown as categories; a line for each of them, each in its colour. A line
+- color: A variable shown as categories. A line for each of them, each in its colour. A line
   has one colour, so a number without value labels is refused.
 - by: A variable, or several in brackets, whose values part the plot into panels with the
   same axes.
@@ -45,7 +45,7 @@ A row with `NA` in `x` is left out. A row with `NA` in `y` is left out too, and 
 ## Details
 One row for each `x`. A line reads well where each line has one row at each value of `x`.
 With many rows at one `x`, as in the wages of many workers in one year, the line goes up and
-down at that `x`; compute one value for each first, as in
+down at that `x`. Compute one value for each first, as in
 `w.aggregate(wage = mean(wage), by: year).line(year, wage)`.
 
 Rows not drawn. A row with `NA` or an infinite value of `x` is left out. A row with `NA` or
@@ -75,7 +75,7 @@ Summarize first where a year has many rows: `dataset(wages).aggregate(wage = mea
 | d.line(x, y, color: g) | ggplot(d, aes(x, y, colour = g)) + geom_line() | twoway (line y x if g == 0) (line y x if g == 1), sort |
 | d.line(x, y, by: g) | ggplot(d, aes(x, y)) + geom_line() + facet_wrap(~g) | line y x, by(g) sort |
 
-Stata joins the rows in the order of the data unless `sort` is written; here and in ggplot2
+Stata joins the rows in the order of the data unless `sort` is written. Here and in ggplot2
 they are joined in the order of `x`.
 
 ## Related tasks

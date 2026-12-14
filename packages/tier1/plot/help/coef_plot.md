@@ -6,7 +6,7 @@ The coefficients of one fit or several, with their confidence intervals
 ## In brief
 - `fit.coef_plot()` draws each estimate as a point with its confidence interval, a term to a line.
 - `coef_plot([m1, m2, m3])` draws several fits on one axis, a shape for each fit.
-- `terms:` chooses the terms and their order; `labels:` names them, as in `report`.
+- `terms:` chooses the terms and their order. `labels:` names them, as in `report`.
 - `exponentiate: true` draws odds ratios on a logarithmic axis, for a `glm` with a logit link.
 
 ## Description
@@ -28,19 +28,19 @@ The function gives a plot, so `labels`, `theme` and `export` apply to it as to a
 
 ## Arguments
 - fit: A fitted model, as `reg` or `glm` gives it, or a list of them.
-- terms: The terms to draw, in the order to draw them, each as text: `["educ", "exper^2"]`. A name is a term as the table prints it; the name of a category, or a part of an interaction, stands for every term that holds it. Without it, every term but the intercept.
+- terms: The terms to draw, in the order to draw them, each as text: `["educ", "exper^2"]`. A name is a term as the table prints it. The name of a category, or a part of an interaction, stands for every term that holds it. Without it, every term but the intercept.
 - labels: Text to write for a term in place of its name, as in `report`: `{educ: "Years of schooling"}`.
 - exponentiate: Whether the estimates and the ends of their intervals are exponentiated and drawn on a logarithmic axis, with the line at one. For a `glm` with a logit link, where they are odds ratios.
 
 ## Value
 A `Plot` of three layers: the line of no effect, the intervals and the points. The estimates
 are along the foot and the terms down the side. The caption says what the bars are, "Bars:
-95% confidence intervals" at the usual level; for several fits it adds what `report` would
+95% confidence intervals" at the usual level. For several fits it adds what `report` would
 note under its table, a fit on other rows than the one before it. A caption given with
 `labels(caption:)` takes its place.
 
 ## Missing values
-A term a fit omitted as collinear has no estimate and is not drawn. The rows a fit dropped for `NA` are no part of its estimates; where two fits were so fitted on different rows, the caption says how many and for which variable.
+A term a fit omitted as collinear has no estimate and is not drawn. The rows a fit dropped for `NA` are no part of its estimates. Where two fits were so fitted on different rows, the caption says how many and for which variable.
 
 ## Details
 One fit. The frame of the plot has a row for each term drawn, with the variables `term`,
@@ -54,17 +54,17 @@ Several fits. The frame has a row for each estimate, with `fit`, `place`, `estim
 their places in the list, `(1)`, `(2)`, where one has no name or two share one. The fits
 must be readable against each other, by the rules of `report`: fits that explain different
 outcomes, or whose coefficients are on different scales (least squares, logistic, probit),
-are refused, since one axis would itself compare them; so are fits whose intervals are at
+are refused, since one axis would itself compare them. So are fits whose intervals are at
 different levels. Fits on different rows are drawn, and the caption says so.
 
 Odds ratios. With `exponentiate: true` each estimate b is drawn as exp(b), and each end of
-its interval is exponentiated, so the interval is that of b carried to the scale of the
+its interval is exponentiated, so the interval is that of b taken to the scale of the
 ratio. The axis is logarithmic, so that a ratio and its inverse stand at equal distances
 from one. It is refused where the coefficients are not logarithms of a ratio, as
 `summary(exponentiate: true)` refuses it.
 
 Reading it. An interval that does not reach the line belongs to a coefficient that differs
-from no effect at the level of the fit; it says nothing of whether the coefficient is large.
+from no effect at the level of the fit. It says nothing of whether the coefficient is large.
 Two intervals that overlap may still belong to coefficients that differ: the test of their
 difference has its own standard error, and `test` runs it within one fit.
 
@@ -84,7 +84,7 @@ error[Z0401]: (1) and (2) cannot share the axis of a coefficient plot: (1) expla
 | fit.coef_plot(exponentiate: true) | modelplot(fit, exponentiate = TRUE) | coefplot, eform |
 
 R's `modelplot` and Stata's `coefplot` draw fits of different outcomes on one axis without a
-word; this function refuses them.
+word. This function refuses them.
 
 ## Related tasks
 - To set the same fits side by side as a table, use `report`.

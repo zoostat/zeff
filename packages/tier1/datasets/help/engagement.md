@@ -8,14 +8,13 @@ One row per respondent of a staff survey answered by 1,200 of the 2,400 employee
 in two waves, before and after that dataset's training course. `employee` is the employee's
 number in `staff`, so the two merge on it. `eng1` to `eng6` are the answers of the second wave to
 six statements about engagement at work, each from 1, "strongly disagree", to 5, "strongly
-agree"; the fourth, "I often think of leaving", is worded in reverse, so that a high answer
+agree". The fourth, "I often think of leaving", is worded in reverse, so that a high answer
 means low engagement. `recommend_before` and `recommend_after` are the answers, no or yes, to
 one question put in both waves: "would you recommend the firm as a place to work?". About
 three answers in a hundred to the statements are missing, and two in a hundred to the question
 of the second wave.
 
-The data are generated, not collected, so what a scale built from the six statements should
-show is known: once the fourth is scored the right way round they measure one thing, and
+The data are generated, not collected, so what a scale built from the six statements should show is known. Once the fourth is scored the right way round they measure one thing, and
 Cronbach's alpha of the scale in the population the model describes is 0.8469. With the fourth
 left as written, it correlates negatively with the other five, which is what an analyst who
 overlooks the reversed wording sees. The question asked twice gives paired answers: more
@@ -24,17 +23,15 @@ than those who did not.
 
 ## Generation
 `generate/engagement.py` in the datasets package, run with a fixed seed (20261127), writes the
-CSV, reading `staff.csv` for the employees' numbers and their `training`; the Arrow file with the
+CSV, reading `staff.csv` for the employees' numbers and their `training`. The Arrow file with the
 labels and the value labels is built from it by `cargo run -p xtask -- build-datasets`. The
 respondents are drawn without replacement from the employees of `staff`. Each has an engagement
 that is standard normal and is not written. The answer to statement j comes from
-x = λ engagement + √(1 − λ²) noise, with standard normal noise and λ = 0.80, 0.75, 0.70, 0.75,
-0.65 and 0.70 for the six: it is 1 plus the number of the cut points −1.5, −0.5, 0.5 and 1.5
+x = λ engagement + √(1 − λ²) noise, with standard normal noise and λ = 0.80, 0.75, 0.70, 0.75, 0.65 and 0.70 for the six. The answer is 1 plus the number of the cut points −1.5, −0.5, 0.5 and 1.5
 that x exceeds, and the fourth answer is written as 6 less that.
 
 The question is answered yes before the course with probability 1 / (1 + exp(−u)),
-u = −0.3 + 0.9 engagement, and after it with u = −1.2 + 0.9 engagement + 0.8 training
-+ 1.8 before, so that most keep their answer and the trained move towards yes. Each answer to a
+u = −0.3 + 0.9 engagement, and after it with u = −1.2 + 0.9 engagement + 0.8 training + 1.8 before. So most keep their answer and the trained move towards yes. Each answer to a
 statement is then left out with probability 0.03 and the second answer to the question with
 probability 0.02, independently of everything else.
 

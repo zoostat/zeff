@@ -7,7 +7,7 @@ The residuals of a fitted model, drawn to check it
 - `fit.residual_plot()` draws three panels: the residuals against the fitted values, the normal Q–Q plot with its band, and the scale–location plot.
 - `kind:` draws one of them alone, or the `histogram` of the residuals, or for a 0/1 outcome the `binned` residuals.
 - `bins:` sets the number of bins of the histogram and of the binned form.
-- `type:` chooses the residual of a `glm` fit; without it, the deviance residual.
+- `type:` chooses the residual of a `glm` fit. Without it, the deviance residual.
 
 ## Description
 A model is believed after its residuals have been looked at. Each of these plots asks one
@@ -19,7 +19,7 @@ spread change along the fitted values? The histogram shows their distribution as
 For a model of a 0/1 outcome the residuals themselves take two values at every fitted
 probability, and the first three plots show little. The binned form groups the rows by their
 fitted probability and draws the mean residual of each group against its mean fitted
-probability, with a band of two standard errors about nought: about nineteen bins in twenty
+probability, with a band of two standard errors about nought. About nineteen bins in twenty
 should fall inside the band if the model is right.
 
 The function gives a plot, so `labels`, `theme` and `export` apply to it as to any plot.
@@ -36,7 +36,7 @@ frame it draws from holds, for each row the fit used, the quantities of the plot
 `residual`, `standardized`, `root`, or for `kind: all` the `panel` with its `x` and `y`.
 
 ## Missing values
-The rows the fit dropped for `NA` have no residual and are not drawn. A row whose leverage is one has no standardized residual, and is left out of the plots that draw it. A fit whose residuals are all nought has none to standardize, and those plots say so (Z0401); `kind: fitted` still draws it. A fit with several effects in `fe:` has no leverage in this release, so its standardized residuals wait for release 1.1 (Z0304), as `influence` does; its residuals against the fitted values and their histogram are drawn.
+The rows the fit dropped for `NA` have no residual and are not drawn. A row whose leverage is one has no standardized residual, and is left out of the plots that draw it. A fit whose residuals are all nought has none to standardize, and those plots say so (Z0401). `kind: fitted` still draws it. A fit with several effects in `fe:` has no leverage in this release, so its standardized residuals wait for release 1.1 (Z0304), as `influence` does. Its residuals against the fitted values and their histogram are drawn.
 
 ## Details
 The fitted value of a `glm` is its linear predictor, as in R. With one effect in `fe:` the
@@ -44,19 +44,19 @@ fitted values, the leverages and the residual standard error are those of the fi
 effect's indicators written out. The standardized residual is
 the residual over its estimated standard deviation: for least squares, the residual times
 the square root of its weight, over the residual standard error and the square root of one
-less the leverage; for a `glm`, the deviance or the Pearson residual over the square root of
+less the leverage. For a `glm`, the deviance or the Pearson residual over the square root of
 one less the leverage. The Q–Q plot sets them against the quantiles of the standard normal
 at the plotting positions of their ranks, with the line through the quartiles, as `qq_plot`
-does. About the line is a band at the 95% level, point by point: the line plus or minus 1.96
+does. About the line is a band at the 95% level, point by point. It is the line plus or minus 1.96
 standard errors of an order statistic of a normal sample, which at the quantile z of the
 plotting position p, of n values, is (slope / φ(z)) √(p (1 − p) / n). A normal sample keeps
-about nineteen points in twenty inside it; points that leave it together, at one end or
+about nineteen points in twenty inside it. Points that leave it together, at one end or
 both, are the sign of a tail the normal does not have. The scale–location plot draws the
 square root of their absolute value.
 
 The binned residuals are the outcome less the fitted probability. The rows are put in the
 order of their fitted probability and parted into bins of as nearly the same number of rows
-as can be, with rows of one fitted probability kept in one bin: where many rows share a
+as can be, with rows of one fitted probability kept in one bin. Where many rows share a
 probability there are then fewer bins than asked for. A bin's band is twice the standard
 deviation of its residuals over the square root of its number of rows. Under sampling weights
 a row counts in its bin as its weight.
@@ -64,7 +64,7 @@ a row counts in its bin as its weight.
 Under frequency weights a row of weight three is three observations, and every plot draws
 it so: three points, each with the residual and the leverage of one observation, as the
 rows written out three times would give. A fit that stands for more than five million
-observations is not drawn point by point; its binned form is.
+observations is not drawn point by point. Its binned form is.
 
 ## A common mistake
 Asking for the binned residuals of a regression by least squares. They are for a 0/1
@@ -80,11 +80,11 @@ error[Z0401]: `kind: binned` is for a model of a 0/1 outcome, and this fit is by
 | fit.residual_plot(kind: qq) | car::qqPlot(rstandard(fit)) | predict r, rstandard; qnorm r |
 | fit.residual_plot(kind: binned) | arm::binnedplot(fitted(fit), resid(fit, "response")) | no command |
 
-R's first three panels add a smooth curve through the points; these plots draw the points and
-the reference line. R's fourth panel, the residuals against the leverage, is not among them;
+R's first three panels add a smooth curve through the points. These plots draw the points and
+the reference line. R's fourth panel, the residuals against the leverage, is not among them.
 `influence` gives its numbers.
 For a `glm`, R draws the Pearson residuals in its first panel, the standardized deviance
-residuals in its Q–Q plot and the standardized Pearson residuals in its third; here every
+residuals in its Q–Q plot and the standardized Pearson residuals in its third. Here every
 panel draws one kind, the deviance residual unless `type:` names another. Where two bins
 would end at the same fitted probability, `arm::binnedplot` stops with an error and this
 plot draws the fewer bins.

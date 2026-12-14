@@ -292,7 +292,7 @@ impl Model<'_> {
                 format!("`{variable}` is set to a value by `at:`, and its effect is the difference between its values"),
             )
             .in_file(ctx.script)
-            .primary(ctx.span_of(2), "held here")
+            .primary(ctx.span_of(2), "set here")
             .help(format!("leave `{variable}` out of `at:` to see its effect, or out of the variables to see the others' effects at that value")),
         ))
     }

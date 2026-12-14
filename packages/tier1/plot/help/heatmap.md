@@ -12,7 +12,7 @@ A heat map of the correlations of several variables with one another
 Computes the correlation of each pair of the variables given and draws them as a square of
 tiles, each in the colour of its correlation: `w.heatmap([wage, educ, exper, hours])`. It
 shows at a glance which variables move together, which move against each other, and which
-are unrelated, before a model is chosen; `correlation` prints the same numbers as a table.
+are unrelated, before a model is chosen. `correlation` prints the same numbers as a table.
 
 The variables stand down the side and along the foot in the order they are given, the first
 at the top and at the left, so variables that belong together can be put side by side. The
@@ -39,13 +39,13 @@ Each correlation is of the rows where both of its variables have a value, as `co
 ## Details
 The correlation is Pearson's, computed for each pair on the rows that have both variables,
 as `correlation` computes it by default (`missing: pairwise`). So the pairs may rest on
-different rows where values are missing; `drop_missing` before the heat map gives every pair
+different rows where values are missing. `drop_missing` before the heat map gives every pair
 the same rows. The diagonal is 1, each variable with itself.
 
 What it does not show. A correlation measures a relation along a straight line: a strong
 curved relation can have a correlation near 0, and one far value can make or hide one. The
 colour says nothing of how many rows a correlation rests on, nor whether it differs from 0 by
-more than chance; `correlation(vars, p_values: true)` prints the numbers of rows and the
+more than chance. `correlation(vars, p_values: true)` prints the numbers of rows and the
 p-values, and `scatter` shows a pair as it is.
 
 Reading the colours. The square is the same above and below its diagonal, each pair being
@@ -53,12 +53,11 @@ there twice. The eye compares colours less exactly than lengths, so a heat map s
 pattern, and the table gives the values.
 
 How it is built. The frame drawn has a row for each pair, with the variables `row`, `column`
-and `correlation`; the plot is `plot(x: column, y: row, fill: correlation).tile()`, with the
+and `correlation`. The plot is `plot(x: column, y: row, fill: correlation).tile()`, with the
 scale of the fill fixed from -1 to 1. `scale(fill: ...)` after it changes the colours and
 keeps the two ends.
 
-A variable that does not vary, or has fewer than two values, has no correlation with
-anything, not even itself: its tiles are left empty, a note names it, and the note of the
+A variable that does not vary, or has fewer than two values, has no correlation with anything, not even itself. Its tiles are left empty, a note names it, and the note of the
 layer counts the tiles not drawn as rows of the frame of the correlations.
 
 ## A common mistake

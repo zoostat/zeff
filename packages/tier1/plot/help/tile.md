@@ -4,16 +4,14 @@
 A filled rectangle at each row's x and y: heat maps
 
 ## In brief
-- `p.tile()`: a layer with a filled rectangle at each row's `x` and `y`, so that the tiles of a full grid cover the panel: a heat map.
+- `p.tile()`: a layer with a filled rectangle at each row's `x` and `y`, so that the tiles of a full grid cover the panel, as in a heat map.
 - `fill:` names the variable that the colour shows: a number on a ramp of colours, or categories each in its own.
 - A tile is one row: summarise first, with `aggregate`, where a cell has several rows.
 - `alpha:` says how solid the tiles are.
 
 ## Description
-Adds a layer of tiles to a plot: for each row a rectangle centred on its `x` and its `y`, as
-wide and as high as the gap between two neighbouring places, so that the tiles of a full grid
-touch and cover the panel. The colour of a tile shows a third variable. A layer of tiles is a
-heat map: a table of numbers read by colour, such as a correlation for each pair of
+Adds a layer of tiles to a plot, for each row a rectangle centred on its `x` and its `y`, as wide and as high as the gap between two neighbouring places. So the tiles of a full grid
+touch and cover the panel. The colour of a tile shows a third variable. A layer of tiles is a heat map, a table of numbers read by colour. Examples are a correlation for each pair of
 variables, a mean for each month of each year, or a count for each cell of a cross-tabulation.
 
 `fill:` names the variable shown. A number without value labels is shown on a continuous
@@ -48,7 +46,7 @@ The `Plot` with the layer of tiles on top. The plot given is not changed, so a p
 name can be extended in more than one way.
 
 ## Missing values
-A row with `NA` in `x` or in `y` is not drawn. A row with `NA` in a number that the fill shows is not drawn either; one with `NA` in a category of the fill is drawn in the grey of `NA`. A cell with no row shows the paper.
+A row with `NA` in `x` or in `y` is not drawn. A row with `NA` in a number that the fill shows is not drawn either. One with `NA` in a category of the fill is drawn in the grey of `NA`. A cell with no row shows the paper.
 
 ## Details
 The size of a tile. The gap is taken along each axis by itself: one place on an axis of
@@ -58,7 +56,7 @@ irregular grid shows gaps between its wider steps. The axes are made wide enough
 whole of the outermost tiles.
 
 Rows not drawn. A row with `NA` or an infinite value in `x` or `y` is not drawn, and neither
-is a row without the number its fill shows on a continuous scale; a note counts them. A row
+is a row without the number its fill shows on a continuous scale. A note counts them. A row
 without a category of its fill is drawn, in the grey of `NA`.
 
 The fill. Where neither the plot nor the layer says anything of `fill`, a tile takes its fill
@@ -84,8 +82,7 @@ Map both, and the variable that the colour shows: `plot(x: year, y: industry, fi
 | d.plot(x: a, y: b).tile(fill: v, alpha: 0.8) | ggplot(d, aes(a, b)) + geom_tile(aes(fill = v), alpha = 0.8) | heatplot v b a, with a paler ramp |
 
 `heatplot` is a command of Stata's user community and is installed apart. The ramp of
-colours here is viridis, which is also ggplot2's `scale_fill_viridis_c()`; ggplot2's own
-default is a ramp of blues.
+colours here is viridis, which is also ggplot2's `scale_fill_viridis_c()`, and ggplot2's own default is a ramp of blues.
 
 ## Related tasks
 - To draw the correlations of several variables as a heat map in one call, use `heatmap`.

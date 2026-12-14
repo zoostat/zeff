@@ -6,7 +6,7 @@ Level reference lines, at a value or at each value of a variable
 ## In brief
 - `p.hline(at: 0)`: a level line from the left edge of the panel to the right, at a place on the `y` axis.
 - `at:` is a number, or the name of a variable: then a line at each of its values, from a small frame given as `data:`.
-- `color:`, `style:` and `width:` say how the lines are drawn; they are dashed unless another style is asked for.
+- `color:`, `style:` and `width:` say how the lines are drawn. They are dashed unless another style is asked for.
 - The `y` axis is made wide enough to hold every line.
 
 ## Description
@@ -71,7 +71,7 @@ axis of numbers.
 
 Colour. Without `color:` a reference line is drawn in the dark grey of the theme's marks.
 With a variable of categories each line has the colour of its category, and the legend shows
-a piece of line for each; with a number without value labels, a place on the continuous
+a piece of line for each. With a number without value labels, a place on the continuous
 scale. The variable must be of the kind the plot's colour scale already shows, since the
 layers share one scale of colour.
 
@@ -95,7 +95,7 @@ Write `hline(at: 0)`.
 | p.hline(at: 30, color: "firebrick", style: solid) | geom_hline(yintercept = 30, colour = "firebrick") | twoway ..., yline(30, lcolor(red)) |
 | p.hline(data: f, at: level) | geom_hline(aes(yintercept = level), data = f) | twoway ..., yline(20 40) |
 
-The line here is dashed unless `style: solid` is written; in ggplot2 and in Stata it is
+The line here is dashed unless `style: solid` is written. In ggplot2 and in Stata it is
 solid unless a pattern is asked for.
 
 ## Related tasks

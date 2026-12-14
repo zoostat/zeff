@@ -4,14 +4,13 @@
 Where the legends of a plot stand
 
 ## In brief
-- `p.legend(top)`: the legends above the panel; `bottom`, under it; `right`, the default, beside it.
+- `p.legend(top)`: the legends above the panel, or under it with `bottom`, or beside it with `right`, the default.
 - `p.legend(none)`: no legend.
 - `p.legend(direct)`: the name of each line written at its end, in the colour of the line, in the place of a legend.
 - The titles of the legends are set by `labels`, and their colours by `scale`.
 
 ## Description
-A plot has a legend for each variable it shows by colour, fill, size, shape or type of line:
-the title of the variable, and a key for each category or for each of a few values, or a bar
+A plot has a legend for each variable it shows by colour, fill, size, shape or type of line. It shows the title of the variable, and a key for each category or for each of a few values, or a bar
 of the colours of a continuous scale. Without `legend` they stand at the right of the panel,
 one under the other. `p.legend(top)` puts them above the panel and `p.legend(bottom)` under
 it, side by side, which leaves the panel the whole width of the page. `p.legend(none)` draws
@@ -26,15 +25,15 @@ legend. `direct` suits a plot of a few lines: the reader finds the name where th
 does not look back and forth between the lines and a key.
 
 In R with ggplot2 this is `theme(legend.position = "top")`, and `"bottom"`, `"right"` and
-`"none"`; names at the ends of lines need the packages `directlabels` or `geomtextpath`. In
+`"none"`. Names at the ends of lines need the packages `directlabels` or `geomtextpath`. In
 Stata it is `legend(position(12))`, `legend(position(6))` and `legend(off)`, and names at the
 ends are written one by one with `text()`.
 
 ## Arguments
 - p: The plot whose legends are placed.
-- position: Where the legends stand, a word without quotation marks: `right`, at the right
-  of the panel; `top`, above it; `bottom`, under it and the title of its axis; `none`, not
-  drawn; `direct`, the name of each line written at its end.
+- position: Where the legends stand, a word without quotation marks. It is `right` (at the right
+  of the panel), `top` (above it), `bottom` (under it and the title of its axis), `none` (not
+  drawn) or `direct` (the name of each line written at its end).
 
 ## Value
 The `Plot` with its legends placed. The plot given is not changed. What a later `legend` says
@@ -53,8 +52,7 @@ each with its title above its keys. The keys are laid in rows: in one row where 
 the page holds them, and in as few rows as it does where it does not. A legend that does not
 fit beside the one before it starts a new line under it. The bar of a continuous scale lies
 down, its smallest value at the left, with its labels under it. The room the legends take is
-taken from the height of the panel, so a legend of many categories on a small page may leave
-no room for the panel: the figure is then refused when it is exported, with the room that is
+taken from the height of the panel, so a legend of many categories on a small page may leave no room for the panel. The figure is then refused when it is exported, with the room that is
 left named, and a larger `size:` or `legend(right)` mends it.
 
 No legend. `none` takes the legends out of the figure and gives their room to the panel. The

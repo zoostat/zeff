@@ -5,19 +5,18 @@ A bar from zero at each value of x: as high as y, or as the count of rows
 
 ## In brief
 - `p.bars()`: a layer with a bar from zero at each value of `x`.
-- Where `y` is mapped a bar is as high as the `y` of its row; where it is not, as high as the number of rows.
+- Where `y` is mapped a bar is as high as the `y` of its row. Where it is not, as high as the number of rows.
 - `fill:` colours the bars by a variable, and `position:` says whether the bars at one `x` are stacked, set side by side or shown as shares.
 - `width:` and `alpha:` say how wide and how solid a bar is.
 
 ## Description
 Adds a layer of bars to a plot. A bar stands at a value of `x` and reaches from zero to an
-amount, so the eye compares the lengths of the bars: a bar chart shows how much, or how many,
+amount, so the eye compares the lengths of the bars. A bar chart shows how much, or how many,
 for each of a few categories or values.
 
 What the amount is depends on `y`. Where the plot or the layer maps something to `y`, each
 row is a bar as high as its `y`: `m.plot(x: industry, y: wage).bars()` draws a mean wage that
-was computed before. Where nothing is mapped to `y`, the bars count: there is one bar for
-each value of `x`, as high as the number of rows that have it, so `w.plot(x: industry).bars()`
+was computed before. Where nothing is mapped to `y`, the bars count. There is one bar for each value of `x`, as high as the number of rows that have it, so `w.plot(x: industry).bars()`
 shows how many rows each industry has, and the `y` axis is titled `count`.
 
 `fill:` colours the bars by the categories of a variable, with a legend, and `group:` parts
@@ -64,7 +63,7 @@ elsewhere shows a difference as if it were a ratio. The `y` axis of a plot with 
 holds zero. A value below zero hangs down from zero.
 
 Values. With `y` mapped, every row is a bar. Several rows with one `x` and one group are
-several bars, stacked on one another or, with `dodge`, drawn in one place; where one bar for
+several bars, stacked on one another or, with `dodge`, drawn in one place. Where one bar for
 each is wanted, summarise first, as in `w.aggregate(wage = mean(wage), by: industry)`.
 
 Counts. Without `y`, a row counts once at its `x`, whatever else it holds. A row with `NA` in
@@ -77,7 +76,7 @@ it. The groups come in the order of their categories, `NA` last.
 
 Stacked bars. The first group is on top, so that the bars read from top to bottom as the keys
 of the legend do. Values below zero are stacked downwards from zero, apart from the values
-above it. With `fill` each bar is divided by the total at its `x`; an `x` with a value below
+above it. With `fill` each bar is divided by the total at its `x`. An `x` with a value below
 zero, or a total that is not above zero, has no shares to show and is left out, and a note
 counts its bars.
 
@@ -103,7 +102,7 @@ Giving a width in the units of the page. The width of a bar is a share of the ga
 error[Z0401]: `width:` of `bars` is the width of a bar as a share of the gap between two values of `x`, above 0 and at most 1, but this is 2
   = help: write 1 for bars that touch, or a share such as 0.5 for bars half as wide as the gap. Without `width:` a bar is 0.9 of the gap
 
-Write a share, as in `width: 0.5`; bars that touch are `width: 1`.
+Write a share, as in `width: 0.5`. Bars that touch are `width: 1`.
 
 ## Coming from R or Stata
 | d.plot(x: g).bars() | ggplot(d, aes(g)) + geom_bar() | graph bar (count), over(g) |
@@ -112,9 +111,9 @@ Write a share, as in `width: 0.5`; bars that touch are `width: 1`.
 | d.plot(x: g, fill: h).bars(position: dodge) | ggplot(d, aes(g, fill = h)) + geom_bar(position = "dodge") | graph bar (count), over(h) over(g) asyvars |
 | d.plot(x: g, fill: h).bars(position: fill) | ggplot(d, aes(g, fill = h)) + geom_bar(position = "fill") | graph bar (count), over(h) over(g) asyvars stack percentages |
 
-ggplot2 has two layers, `geom_bar` for counts and `geom_col` for values; here one layer does
-both, by whether `y` is mapped. Stata's `graph bar` computes a mean unless told otherwise;
-here a summary is computed first, with `aggregate`.
+ggplot2 has two layers, `geom_bar` for counts and `geom_col` for values. Here one layer does
+both, by whether `y` is mapped. Stata's `graph bar` computes a mean unless told otherwise.
+Here a summary is computed first, with `aggregate`.
 
 ## Related tasks
 - To draw the counts of a category in one call, use `bar`.

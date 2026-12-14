@@ -5,7 +5,7 @@ A histogram layer: the rows counted in bins along `x`
 
 ## In brief
 - `p.histogram()`: a layer of bars, each as high as the number of rows whose `x` falls in its bin.
-- `bins:` gives the number of bins or the rule that chooses it; `binwidth:` and `start:` give their width and where the first begins.
+- `bins:` gives the number of bins or the rule that chooses it. `binwidth:` and `start:` give their width and where the first begins.
 - `scale:` chooses what the height shows: `count`, `density`, `fraction` or `percent`.
 - The plot maps a number to `x` and nothing to `y`.
 
@@ -24,16 +24,16 @@ In R this is `hist()`, and with ggplot2 `geom_histogram()`. In Stata it is `hist
 ## Arguments
 - p: The plot, which maps a variable of numbers to `x` and nothing to `y`.
 - data: A frame for this layer alone, in place of the plot's. It holds the variable of `x`.
-- bins: How many bins: a whole number, 1 or more, or a rule that gives the number from the
+- bins: How many bins, as a whole number, 1 or more, or a rule that gives the number from the
   values, a word without quotation marks: `sturges`, `scott`, or `fd`, the rule of Freedman
   and Diaconis, which is the default.
 - binwidth: The width of a bin in the units of `x`, above 0. Where it is given the bins are
   that wide and `bins:` is not read.
 - start: Where the first bin begins. Left out, it is the smallest value. It may not be above
   the smallest value.
-- scale: What the height of a bar shows, a word without quotation marks: `count`, the number
-  of rows in the bin, the default; `density`, so that the bars have area one; `fraction`, the
-  share of the rows; `percent`, that share times a hundred.
+- scale: What the height of a bar shows, a word without quotation marks. It is `count` (the number
+  of rows in the bin, the default), `density` (so that the bars have area one), `fraction` (the
+  share of the rows) or `percent` (that share times a hundred).
 
 ## Value
 The `Plot` with the layer added. The plot given is not changed.
@@ -45,7 +45,7 @@ A row with `NA` in the variable of `x` is in no bin, and a note under the plot s
 The bins. They begin at `start:` and are of one width. With `binwidth:` there are as many as
 reach the largest value. Without it there are as many as `bins:` says, and each is as wide as
 it takes for them to reach from the start to the largest value exactly. A bin holds its left
-edge and not its right, so a value on an edge is counted in the bin that begins there; the
+edge and not its right, so a value on an edge is counted in the bin that begins there. The
 last bin holds its right edge too, which is the largest value. Values that are all one value
 have one bin, one unit wide, with the value in its middle.
 
@@ -55,7 +55,7 @@ rows to the base two, rounded up, which suits about a normal shape and too few b
 large or skewed sample. `scott`: bins 3.5 standard deviations over the cube root of the
 number of rows wide. `fd`: bins twice the interquartile range over the cube root of the
 number of rows wide, which a few far values do not stretch as they stretch a standard
-deviation; where the interquartile range is zero, it is taken between quantiles further out.
+deviation. Where the interquartile range is zero, it is taken between quantiles further out.
 
 What other programs do by default. R's `hist` uses Sturges's rule and then moves the edges
 of the bins to round numbers, so its bins are not those of this layer even where their number
@@ -65,12 +65,12 @@ density. Here the default is the rule of Freedman and Diaconis and counts.
 
 The scales. With `n` rows counted, `c` of them in a bin of width `h`: `count` is `c`,
 `density` is `c / (n h)`, `fraction` is `c / n`, and `percent` is `100 c / n`. Under `density`
-the areas of the bars sum to one, so that a density curve can be drawn over them; under
+the areas of the bars sum to one, so that a density curve can be drawn over them. Under
 `fraction` the heights sum to one, and under `percent` to a hundred. The axis is named by the
 scale.
 
 Groups and panels. Where the plot fills by categories, each bin has a bar for each category,
-one on another, the first category on top; `n` is then the number of rows of all the
+one on another, the first category on top. `n` is then the number of rows of all the
 categories, so that the stack is the histogram of them all. In a plot parted into panels
 by `facet` the bins are those of all the rows, the same in every panel, and `n` is the number
 of rows of the panel.
@@ -79,7 +79,7 @@ Rows that are not counted. A row with no value of `x`, or an infinite one, is in
 a note says how many there are.
 
 The most bins. A histogram has a thousand bins at most: more are not told apart on a page. A
-number of bins or a width that asks for more is refused; a rule that asks for more, as it may
+number of bins or a width that asks for more is refused. A rule that asks for more, as it may
 where one value lies far from all the others, is given a thousand, and a note says so.
 
 The printed plot names the layer a histogram and says its bins: how many, how wide, and

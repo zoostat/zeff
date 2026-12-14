@@ -4,7 +4,7 @@
 The title of a plot and the titles of its axes and legend
 
 ## In brief
-- `p.labels(title: "...")`: the words of a plot: its title, a subtitle under it and a caption under the figure.
+- `p.labels(title: "...")`: the words of a plot, which are its title, a subtitle under it and a caption under the figure.
 - `x:` and `y:` are the titles of the two axes, in the place of the labels of their variables.
 - `color:`, `fill:`, `size:` and `shape:` are the titles of the legends.
 - An empty text, `""`, leaves a title out.
@@ -64,7 +64,7 @@ unless `fill:` says otherwise. A legend with no words of the script keeps the la
 variable.
 
 Long words. The title, the subtitle and the caption start at the left margin of the page
-and are broken between words to its width; the title of an axis is broken to the length of
+and are broken between words to its width. The title of an axis is broken to the length of
 the axis, and that of a legend to a third of the page. A word longer than its line is not
 broken. Each line takes its room from the panel, so a long title on a small figure leaves a
 smaller panel, and a figure with no room left for it is refused when it is exported.
@@ -86,7 +86,7 @@ Writing the option with the British spelling. The words of the language are spel
 error[Z0404]: `labels` has no argument called `colour`
   = help: did you mean `color:`?
 
-Write `color:` for the legend of colours; on this plot, which fills its bars, the legend is that of `fill:`.
+Write `color:` for the legend of colours. On this plot, which fills its bars, the legend is that of `fill:`.
 
 ## Coming from R or Stata
 | p.labels(title: "T", subtitle: "S") | labs(title = "T", subtitle = "S") | title("T") subtitle("S") |
@@ -95,7 +95,7 @@ Write `color:` for the legend of colours; on this plot, which fills its bars, th
 | p.labels(caption: "Source: ...") | labs(caption = "Source: ...") | note("Source: ...") |
 | p.labels(x: "") | labs(x = NULL) | xtitle("") |
 
-ggplot2 takes both spellings, `colour` and `color`; here the option is `color:`.
+ggplot2 takes both spellings, `colour` and `color`. Here the option is `color:`.
 
 ## Related tasks
 - To write a few words at a place inside the panel, use `annotate`.
@@ -113,7 +113,7 @@ plot, legend, scale, export
 > p.labels(
 >     title: "Wages and schooling",
 >     subtitle: "Hourly wages of 2019",
->     caption: "Source: the wages data shipped with Zeff.",
+>     caption: "Source: the wages data built into Zeff.",
 > )
 note: 26 rows with NA in wage dropped (line 2)
 plot: w, wage against educ
@@ -130,7 +130,7 @@ plot: w, wage against educ
 
 title: Wages and schooling
 subtitle: Hourly wages of 2019
-caption: Source: the wages data shipped with Zeff.
+caption: Source: the wages data built into Zeff.
 
 // The titles of the two axes and of the legend of colour, in the place of the labels of the variables.
 > p.labels(x: "Years of schooling completed", y: "Wage for an hour", color: "Member of a union")

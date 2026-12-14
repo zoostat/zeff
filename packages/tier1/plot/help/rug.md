@@ -5,16 +5,15 @@ A tick at the margin of the panel for each row
 
 ## In brief
 - `p.rug()`: a layer with a short tick at the edge of the panel for each row, at the row's place on an axis.
-- `sides:` says along which axis: `x`, the default, at the bottom; `y`, at the left; `both`.
+- `sides:` says along which axis: `x` (at the bottom, the default), `y` (at the left) or `both`.
 - A rug shows every value of a variable beside what else the plot shows: under a density, or along a scatter.
 - `alpha:` lets ticks that lie on one another show how many they are.
 
 ## Description
 Adds a rug to a plot: for each row, a short tick at the edge of the panel, at the row's place
-on an axis. A rug shows where the values of one variable lie, each one of them, beside
-whatever else the plot shows of it: under a scatter it shows the two distributions that the
+on an axis. A rug shows where the values of one variable lie, each one of them, beside whatever else the plot shows of it. Under a scatter it shows the two distributions that the
 cloud of points hides, and under a fitted curve it shows where the data are dense and where
-the curve is held up by a few rows.
+the curve is propped up by a few rows.
 
 `sides:` says along which axis. `p.rug()` draws the ticks at the bottom of the panel, at the
 `x` of each row. `sides: y` draws them at the left, at the `y` of each row, and `sides: both`
@@ -24,7 +23,7 @@ A rug along `x` needs `x` alone, so `w.plot(x: wage).rug()` is a plot by itself:
 of one variable, on a line.
 
 `x:`, `y:` and `color:` of `rug` take the place, for this layer alone, of what the plot says
-of them. With many rows the ticks lie on one another; `alpha:` lets the paper show through,
+of them. With many rows the ticks lie on one another. `alpha:` lets the paper show through,
 so that the darkness of the rug tells how many there are.
 
 In R with ggplot2 this is `geom_rug()`, whose `sides = "b"`, `"l"` and `"bl"` are `x`, `y` and
@@ -40,8 +39,8 @@ In R with ggplot2 this is `geom_rug()`, whose `sides = "b"`, `"l"` and `"bl"` ar
 - y: The same for the ticks at the left.
 - color: For this layer alone, as on `plot`: a bare name colours each tick by the value of a
   variable in its row, and a string sets one colour for every tick.
-- sides: `x` for ticks at the bottom, at each value of `x`; `y` for ticks at the left, at each
-  value of `y`; `both` for both.
+- sides: `x` for ticks at the bottom, at each value of `x`, `y` for ticks at the left, at each
+  value of `y`, or `both` for both.
 - alpha: The opacity of a tick, from 0, which shows nothing, to 1, which is solid.
 
 ## Value
@@ -49,7 +48,7 @@ The `Plot` with the rug on top. The plot given is not changed, so a plot bound t
 be extended in more than one way.
 
 ## Missing values
-A rug along one axis draws every row that has a value there, whatever the row holds on the other axis; a rug on both sides draws the rows that have both. A note under the plot counts the rows left out.
+A rug along one axis draws every row that has a value there, whatever the row holds on the other axis. A rug on both sides draws the rows that have both. A note under the plot counts the rows left out.
 
 ## Details
 The ticks. A tick is 4.5 points long, the diameter of a point, and 0.5 wide. It starts at the
@@ -57,7 +56,7 @@ axis and points into the panel. The axes leave a margin beyond the smallest and 
 value, so a rug lies in that margin and seldom under the marks.
 
 Rows not drawn. A rug along one axis draws every row that has a finite value there, whatever
-the row holds on the other axis; a rug on both sides draws the rows that have both, which are
+the row holds on the other axis. A rug on both sides draws the rows that have both, which are
 the rows `points` draws. A note counts the rows left out for `NA`, and another those with an
 infinite value.
 
@@ -70,7 +69,7 @@ legend shows a piece of line for each. A number without value labels is shown on
 continuous scale, and a row without that number is left out and counted.
 
 Ties. Rows with one value draw their ticks in one place. `alpha:` shows that there are
-several; to spread them, add a little noise to the variable first.
+several. To spread them, add a little noise to the variable first.
 
 ## A common mistake
 Asking for ticks along an axis to which nothing is mapped:
@@ -86,7 +85,7 @@ Map the variable where the plot starts, or name it in the layer: `rug(y: educ, s
 | p.rug(sides: y) | geom_rug(sides = "l") | no option of its own |
 | p.rug(sides: both, alpha: 0.2) | geom_rug(sides = "bl", alpha = 0.2) | no option of its own |
 
-ggplot2's `geom_rug` draws both sides unless told otherwise; here the default is the bottom
+ggplot2's `geom_rug` draws both sides unless told otherwise. Here the default is the bottom
 alone.
 
 ## Related tasks

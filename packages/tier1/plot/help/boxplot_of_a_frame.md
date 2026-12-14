@@ -52,7 +52,7 @@ Values beyond the whiskers are not errors: in a sample from a normal distributio
 in a thousand lie there, and in a skewed one many more. They are the values to look at, not
 the values to remove.
 
-A box hides the shape within it, and two peaks look like one; for two or three groups a
+A box hides the shape within it, and two peaks look like one. For two or three groups a
 `histogram` or a `density` of each says more.
 
 Rows not used. A row with no value of `var`, or of `group:` where one is given, is left out,
@@ -78,7 +78,7 @@ Write the grammar form, whose layer has the option: `dataset(wages).plot(y: wage
 | d.boxplot(v, group: g, by: h) | ggplot(d, aes(g, v)) + geom_boxplot() + facet_wrap(~h) | graph box v, over(g) by(h) |
 | d.boxplot(v, group: g).coord(flip) | boxplot(v ~ g, data = d, horizontal = TRUE) | graph hbox v, over(g) |
 
-R writes the variable and its groups as a formula, `v ~ g`; here the groups are an option,
+R writes the variable and its groups as a formula, `v ~ g`. Here the groups are an option,
 `group:`.
 
 ## Related tasks

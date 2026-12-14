@@ -28,11 +28,11 @@ its own, and its shape from `shape:` of the plot. Without them it is a circle 4.
 
 A layer may name what it draws itself. `x:`, `y:`, `color:`, `size:` and `shape:` of `points`
 are written as on `plot` and take the place, for this layer alone, of what the plot says of
-them; what the layer does not name it takes from the plot. So
+them. What the layer does not name it takes from the plot. So
 `d.plot(x: educ, y: wage).points().points(y: fitted, color: "firebrick")` draws the observed
 wage and, over it, the fitted one, on the same axes.
 
-In R with ggplot2 this is `geom_point()`, and with `jitter:` it is `geom_jitter()`; a layer's
+In R with ggplot2 this is `geom_point()`, and with `jitter:` it is `geom_jitter()`. A layer's
 own variables are its `aes()`, as in `geom_point(aes(y = fitted))`. In Stata it is
 `scatter y x`, with its options `jitter()`, `mcolor()`, `msize()` and `msymbol()`, and two
 variables on one plot are `twoway (scatter wage educ) (scatter fitted educ)`.
@@ -40,14 +40,11 @@ variables on one plot are `twoway (scatter wage educ) (scatter fitted educ)`.
 ## Arguments
 - p: The plot to which the layer is added. Between them, the plot and the layer must map a
   variable or an expression to `x` and one to `y`.
-- data: A frame for this layer alone, in place of the frame of the plot. It must hold what the
-  layer takes from the plot: the variables the plot maps to `x` and `y`, placed as the plot
-  places them, as numbers, as categories or as dates, those an expression it maps reads, so
-  that the expression gives the same kind of value, and the variables the plot maps to
+- data: A frame for this layer alone, in place of the frame of the plot. It must hold what the layer takes from the plot. That is the variables the plot maps to `x` and `y`, placed as the plot places them, as numbers, as categories or as dates. It is also those an expression it maps reads, so that the expression gives the same kind of value. It is also the variables the plot maps to
   `color:`, `size:` and `shape:`, each of the same kind as in the frame of the plot. What the
   layer names itself is read in this frame.
 - x: For this layer alone, the variable or the expression its points are placed by along `x`,
-  in the place of the one the plot maps: a Bool, Int or Float variable of the layer's frame, or
+  in the place of the one the plot maps. It is a Bool, Int or Float variable of the layer's frame, or
   an expression over its variables.
 - y: The same along `y`: `points(y: fitted)` draws another variable against the `x` of the
   plot.
@@ -67,10 +64,10 @@ The `Plot` with the layer of points on top. The plot given is not changed, so a 
 name can be extended in more than one way.
 
 ## Missing values
-A row with `NA` in `x` or in `y` is not drawn, and a note under the plot says how many. A row with `NA` in a variable shown as categories is drawn in the grey of the category `NA`; a row with `NA` in a variable shown on a continuous scale is not drawn.
+A row with `NA` in `x` or in `y` is not drawn, and a note under the plot says how many. A row with `NA` in a variable shown as categories is drawn in the grey of the category `NA`. A row with `NA` in a variable shown on a continuous scale is not drawn.
 
 ## Details
-Rows not drawn. A row with `NA` in `x` or `y` is not drawn, and a note counts such rows; a row
+Rows not drawn. A row with `NA` in `x` or `y` is not drawn, and a note counts such rows. A row
 with an infinite value is counted in a note of its own. A plot carries each note once: a later
 layer whose note would read the same does not repeat it.
 
@@ -89,14 +86,14 @@ left out for it, and a frame given with `data:` need not hold it.
 
 Shape. When the plot maps a variable to `shape:`, each point has the shape of its category, and
 a row with `NA` is drawn as an asterisk. A string given to `shape:` of the plot is the shape of
-every point. A plus, a cross and an asterisk are made of lines; the other shapes are solid, or
+every point. A plus, a cross and an asterisk are made of lines. The other shapes are solid, or
 an outline when the name ends in `_open`.
 
 A layer's own variables. The layers of a plot share one scale of each kind, whatever each
 layer draws on it. An axis runs over the values of every layer, and its title is that of the
 variable the plot maps, or, where the plot maps none, of the first a layer names. Two
 variables mapped to `color:` by two layers share one legend and must be of one kind, both
-categories or both numbers without value labels; categories that only a later layer has
+categories or both numbers without value labels. Categories that only a later layer has
 follow those of the first. A layer that sets a colour, a size or a shape to one value does not
 read the scale, and no row of it is left out for a missing value of the plot's variable. The
 printed plot tells, for each layer, what it names itself.
@@ -110,8 +107,7 @@ computed when the plot was started. A layer with `data:` computes the expression
 own frame, with the warnings of that computation, and a row where it gives `NA` or an infinite
 value is not drawn.
 
-Jitter. With `jitter:` j above 0, a point at x is drawn at x + (2u − 1)·j·r, where u is a
-uniform draw on (0, 1) and r is the smallest gap between two different values of `x` among the
+Jitter. With `jitter:` j above 0, a point at x is drawn at x + (2u − 1)·j·r, where u is a uniform draw on (0, 1). Here r is the smallest gap between two different values of `x` among the
 points drawn, or 1 when they are all equal. `y` is moved in the same way with its own draw and
 its own gap. The draws are taken in the order of the rows, one for `x` and then one for `y`.
 With j below 0.5 the clouds around two neighbouring values do not overlap. The limits of the
@@ -134,9 +130,9 @@ Write `color: "firebrick"`. A bare name, as in `color: union`, colours the point
 | p.points(y: fitted) | geom_point(aes(y = fitted)) | twoway (scatter y x) (scatter fitted x) |
 | p.points(data: top) | geom_point(data = top) | twoway (scatter y x) (scatter y x if top == 1) |
 
-The three measure differently. A size here is a diameter in points of 1/72 inch; in ggplot2
+The three measure differently. A size here is a diameter in points of 1/72 inch. In ggplot2
 it is in millimetres, and in Stata a word or a share of the plot. The jitter here is a share
-of the smallest gap between two values of the axis; in ggplot2 it is a width in the units of
+of the smallest gap between two values of the axis. In ggplot2 it is a width in the units of
 the axis, and in Stata a percentage of the size of the plot.
 
 ## Related tasks
@@ -260,7 +256,7 @@ plot: w, wage against educ
   layer   mark     data   marks   settings
       1   points   top       26   size 4.5, alpha 1
 
-// Size and shape mapped on the plot. A `size:` of the layer comes before the plot's; the shape is still by the variable.
+// Size and shape mapped on the plot. A `size:` of the layer comes before the plot's. The shape is still by the variable.
 > w
 >     .plot(x: educ, y: wage, size: hours, shape: union)
 >     .points(alpha: 0.2)
