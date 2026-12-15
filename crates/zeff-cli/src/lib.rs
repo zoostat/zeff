@@ -571,7 +571,7 @@ pub fn run(
             0
         }
         ["version" | "--version" | "-V"] => version(&command, &mut out),
-        ["new", name] => new_project(fs, &command.cwd, name, &mut out, &mut err),
+        ["new", name] => new_project(fs, &command.cwd, name, command.messages, &mut out, &mut err),
         ["new", ..] => usage_error(
             &mut err,
             "`zeff new` takes one name, as in `zeff new schooling`",
@@ -873,6 +873,7 @@ fn new_project(
     fs: &dyn FileSystem,
     cwd: &Path,
     name: &str,
+    messages: Messages,
     out: &mut dyn Write,
     err: &mut dyn Write,
 ) -> i32 {
@@ -900,11 +901,31 @@ fn new_project(
             );
             1
         }
+        Err(NewError::InsideProject(outer)) => {
+            messages.show(err, &inside_project(name, &outer), &Sources::new());
+            1
+        }
         Err(NewError::Io(message)) => {
             let _ = writeln!(err, "error: could not create the project: {message}");
             1
         }
     }
+}
+
+/// Z0707 for a project that would lie inside another (open decision #231, L17).
+fn inside_project(name: &str, outer: &Path) -> Diagnostic {
+    let folder = outer.parent().unwrap_or(outer);
+    Diagnostic::error(
+        "Z0707",
+        format!(
+            "cannot make the project `{name}` inside another project, whose file is {}",
+            outer.display()
+        ),
+    )
+    .help(format!(
+        "a project inside another is read as part of it. Run `zeff new {name}` in a folder outside {}",
+        folder.display()
+    ))
 }
 
 /// The start of every command that works on a project: find it, read it, check its pin.
@@ -916,7 +937,8 @@ fn find_project(
     err: &mut dyn Write,
 ) -> Result<Option<Project>, i32> {
     match Project::open(fs, cwd) {
-        Ok(project) => {
+        Ok(mut project) => {
+            project.machine = zeff_engine::project::Machine::from_env(fs);
             if let Err(diagnostic) = project.check_pin()
                 && !messages.any_pin
             {
@@ -2219,6 +2241,10 @@ impl Console<'_, '_, '_> {
                         "error: {} already exists. `:save` makes a new project and never changes an existing folder",
                         existing.display()
                     );
+                }
+                Err(NewError::InsideProject(outer)) => {
+                    self.messages()
+                        .show(err, &inside_project(path, &outer), &Sources::new());
                 }
                 Err(NewError::Io(message)) => {
                     let _ = writeln!(err, "error: could not create the project: {message}");

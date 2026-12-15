@@ -157,10 +157,12 @@ fn paths_outside_the_project_are_refused() {
 
 #[test]
 fn data_roots_are_read_with_their_name_as_a_prefix() {
-    let (fs, p) = project(
-        "\n[data]\nlfs = { path = \"/surveys/lfs\" }\nlocal = { path = \"shared\" }\n",
+    let (fs, mut p) = project(
+        "\n[data]\nlfs = {}\nlocal = { path = \"../shared\" }\n",
         &[],
     );
+    // The machine says where `lfs` lies on it (#231, L7).
+    p.machine.roots = vec![("lfs".to_string(), Ok("/surveys/lfs".to_string()))];
     fs.add_file("/surveys/lfs/wages.parquet", "x");
     assert_eq!(
         p.resolve_read(&fs, "lfs:wages.parquet"),
@@ -173,7 +175,7 @@ fn data_roots_are_read_with_their_name_as_a_prefix() {
     // A relative root is relative to the project folder.
     assert_eq!(
         p.resolve_read(&fs, "local:a.csv"),
-        Ok(PathBuf::from("/work/p/shared/a.csv"))
+        Ok(PathBuf::from("/work/shared/a.csv"))
     );
     // Neither `..` nor an absolute path gets out of a data root.
     assert_eq!(
@@ -281,7 +283,7 @@ fn messages_for_the_other_path_problems() {
 
 #[test]
 fn writes_go_only_under_the_project_folder() {
-    let (fs, p) = project("\n[data]\nlfs = { path = \"/surveys/lfs\" }\n", &[]);
+    let (fs, p) = project("\n[data]\nlfs = {}\n", &[]);
     assert_eq!(
         p.resolve_write(&fs, "output/table1.docx"),
         Ok(PathBuf::from("/work/p/output/table1.docx"))

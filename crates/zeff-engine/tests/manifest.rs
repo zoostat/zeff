@@ -38,19 +38,17 @@ fn a_minimal_project_file() {
 
 #[test]
 fn every_setting_of_section_2() {
-    let text = "[project]\nname = \"schooling\"\nzeff = \"0.1.0\"\nedition = \"preview\"   # \"2027\" from 1.0.0\nmemory = \"3.5GB\"\nnetwork = true\n\n[data]\nlfs = { path = \"D:/surveys/lfs\" }\ncensus = { path = \"../shared/census\" }\n\n[packages]\n";
+    let text = "[project]\nname = \"schooling\"\nzeff = \"0.1.0\"\nedition = \"preview\"   # \"2027\" from 1.0.0\nmemory = \"3.5GB\"\nnetwork = true\n\n[data]\nlfs = {}\ncensus = { path = \"../shared/census\" }\n\n[packages]\n";
     let manifest = parse_manifest("zeff.toml", text).unwrap();
     assert_eq!(manifest.memory.as_deref(), Some("3.5GB"));
     assert!(manifest.network);
-    let roots: Vec<(&str, &str)> = manifest
+    let roots: Vec<(&str, Option<&str>)> = manifest
         .data_roots
         .iter()
-        .map(|r| (r.name.as_str(), r.path.as_str()))
+        .map(|r| (r.name.as_str(), r.path.as_deref()))
         .collect();
-    assert_eq!(
-        roots,
-        [("census", "../shared/census"), ("lfs", "D:/surveys/lfs")]
-    );
+    // A root named alone takes its folder from each machine's settings (#231, L7).
+    assert_eq!(roots, [("census", Some("../shared/census")), ("lfs", None)]);
 }
 
 #[test]
@@ -116,7 +114,11 @@ fn problems_in_the_data_section() {
     let head = GOOD.to_string();
     let table: &[(&str, &[&str])] = &[
         ("[data]\nlfs = \"D:/x\"\n", &["Z0713"]),
-        ("[data]\nlfs = { }\n", &["Z0713"]),
+        // One machine's folder, in the file every machine shares (#231, L7).
+        ("[data]\nlfs = { path = \"D:/surveys/lfs\" }\n", &["Z0713"]),
+        ("[data]\nlfs = { path = \"/surveys/lfs\" }\n", &["Z0713"]),
+        ("[data]\nlfs = { path = \"~/surveys/lfs\" }\n", &["Z0713"]),
+        ("[data]\nlfs = { path = \"..\\\\shared\" }\n", &["Z0713"]),
         ("[data]\nlfs = { path = 3 }\n", &["Z0713"]),
         ("[data]\nlfs = { path = \"\" }\n", &["Z0713"]),
         (
@@ -125,11 +127,18 @@ fn problems_in_the_data_section() {
         ),
         ("[data]\nzeff = { path = \"x\" }\n", &["Z0713"]),
         ("[data]\n\"two words\" = { path = \"x\" }\n", &["Z0713"]),
+        // One letter and a colon is a disk of Windows, so such a root could never be read.
+        ("[data]\nd = {}\n", &["Z0713"]),
         ("[packages]\nsurvival = \"^1.2\"\n", &["Z0713"]),
     ];
     for (extra, expected) in table {
         let text = format!("{head}\n{extra}");
         assert_eq!(codes(&text), *expected, "{text:?}\n{}", render(&text));
+    }
+    // A root named alone, with an empty table, is sound.
+    for alone in ["[data]\nlfs = { }\n", "[data]\nlfs = {}\n", "[data.lfs]\n"] {
+        let text = format!("{head}\n{alone}");
+        assert_eq!(codes(&text), Vec::<String>::new(), "{text:?}");
     }
 }
 
@@ -183,8 +192,8 @@ fn messages() {
             "[project]\nname = \"a\"\nzeff = \"0.1.0\"\nedition = \"preview\"\n[data]\nlfs = \"D:/x\"\n",
         ),
         (
-            "data_root_without_path",
-            "[project]\nname = \"a\"\nzeff = \"0.1.0\"\nedition = \"preview\"\n[data]\nlfs = { }\n",
+            "data_root_of_one_machine",
+            "[project]\nname = \"a\"\nzeff = \"0.1.0\"\nedition = \"preview\"\n[data]\nlfs = { path = \"D:/surveys/lfs\" }\n",
         ),
         (
             "data_root_zeff",

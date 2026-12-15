@@ -3666,3 +3666,73 @@ fn a_script_writes_into_output_and_reads_nothing_of_the_engines() {
     assert_eq!(code(&o), 0, "{}", err(&o));
     assert!(project.join("data/made.csv").is_file());
 }
+
+/// Data roots and projects inside projects through the command line (open decision #231, L5,
+/// L7 and L17; release 0.11.0, step 12). The project file names a root, the machine's
+/// `config.toml` gives its folder, and a root on the whole disk is refused. `zeff new` inside a
+/// project is refused, naming the outer project's file, and makes nothing.
+#[test]
+fn a_root_comes_from_the_machine_and_no_project_is_made_inside_another() {
+    let (dir, project) = demo();
+    let home = dir.path().join("zeff-home");
+    std::fs::create_dir_all(&home).unwrap();
+    let surveys = dir.path().join("surveys");
+    std::fs::create_dir_all(&surveys).unwrap();
+    std::fs::write(surveys.join("wages.csv"), "id,wage\n1,23.4\n2,19.0\n").unwrap();
+    let toml = std::fs::read_to_string(project.join("zeff.toml")).unwrap();
+    std::fs::write(
+        project.join("zeff.toml"),
+        format!("{toml}\n[data]\nlfs = {{}}\n"),
+    )
+    .unwrap();
+    std::fs::write(
+        project.join("scripts/main.zeff"),
+        "print(import(\"lfs:wages.csv\").n_rows())\n",
+    )
+    .unwrap();
+    // No folder on this machine yet.
+    let o = zeff_with(&project, &home, "", &["run"]);
+    assert_eq!(code(&o), 1, "{}", err(&o));
+    assert!(
+        err(&o).contains(
+            "error[Z0720]: the data root `lfs` cannot be read: it has no folder on this machine"
+        ),
+        "{}",
+        err(&o)
+    );
+    // The machine gives it one, and the script reads it.
+    let folder = surveys.to_string_lossy().replace('\\', "/");
+    std::fs::write(
+        home.join("config.toml"),
+        format!("[roots]\nlfs = \"{folder}\"\n"),
+    )
+    .unwrap();
+    let o = zeff_with(&project, &home, "", &["run"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    assert_eq!(out(&o), "2\n");
+    // L5, as seen: a root on the whole disk.
+    std::fs::write(home.join("config.toml"), "[roots]\nlfs = \"/\"\n").unwrap();
+    for command in ["run", "check"] {
+        let o = zeff_with(&project, &home, "", &[command]);
+        assert_eq!(code(&o), 1, "{command}: {}", err(&o));
+        assert!(
+            err(&o).contains("error[Z0720]") && err(&o).contains("is the whole disk"),
+            "{command}: {}",
+            err(&o)
+        );
+    }
+    // L17, as seen: `zeff new inner` run in `data/` of the project.
+    let o = zeff(&project.join("data"), &["new", "inner"]);
+    assert_eq!(code(&o), 1, "{}", err(&o));
+    // The outer project's file is named, as the system gives the folder.
+    let first = err(&o).lines().next().unwrap_or_default().to_string();
+    assert!(
+        first.starts_with(
+            "error[Z0707]: cannot make the project `inner` inside another project, whose file is "
+        ) && first.ends_with(&format!("demo{}zeff.toml", std::path::MAIN_SEPARATOR)),
+        "{}",
+        err(&o)
+    );
+    assert!(!project.join("data/inner").exists());
+    assert_eq!(out(&o), "");
+}

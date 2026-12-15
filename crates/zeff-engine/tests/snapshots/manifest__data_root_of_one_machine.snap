@@ -1,0 +1,11 @@
+---
+source: crates/zeff-engine/tests/manifest.rs
+expression: render(text)
+---
+error[Z0713]: the data root `lfs` names a folder of one machine
+ --> zeff.toml:6:16
+  |
+6 | lfs = { path = "D:/surveys/lfs" }
+  |                ^^^^^^^^^^^^^^^^ the folder of this machine alone
+  |
+  = help: write `lfs = {}` here, and on each machine `lfs = "D:/surveys/lfs"` under [roots] in ~/.zeff/config.toml. Then collaborators share this file

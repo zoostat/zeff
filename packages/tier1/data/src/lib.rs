@@ -105,13 +105,20 @@ pub fn functions() -> Vec<Function> {
                         "a row with the wrong number of fields, or a quote never closed",
                     ),
                     DiagnosticDecl::new("Z0608", "a row that is not UTF-8"),
-                    DiagnosticDecl::new("Z0701", "a path outside the project and its data roots"),
+                    DiagnosticDecl::new(
+                        "Z0701",
+                        "a path outside the project and its data roots, or into a project inside it",
+                    ),
                     DiagnosticDecl::new(
                         "Z0702",
-                        "a path that differs only in case from the file's name",
+                        "a path that differs only in case, or in the form of its accented letters, from the file's name",
                     ),
                     DiagnosticDecl::new("Z0715", "no file at the path"),
                     DiagnosticDecl::new("Z0719", "a path in `.zeff/` or `.zemp/`"),
+                    DiagnosticDecl::new(
+                        "Z0720",
+                        "a data root with no folder on this machine, or one that opens too much",
+                    ),
                 ],
                 help: include_str!("../help/import.md"),
                 accuracy: None,

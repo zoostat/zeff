@@ -290,13 +290,14 @@ fn a_changed_data_root_file_is_warned_about() {
     fs.add_file(
         "/p/zeff.toml",
         format!(
-            "[project]\nname = \"p\"\nzeff = \"{}\"\nedition = \"preview\"\n\n[data]\nlfs = {{ path = \"/shared\" }}\n",
+            "[project]\nname = \"p\"\nzeff = \"{}\"\nedition = \"preview\"\n\n[data]\nlfs = {{}}\n",
             zeff_engine::VERSION
         ),
     );
     fs.add_file("/shared/r.csv", "a,b\n1,2\n");
     fs.add_file("/p/data/own.csv", "a,b\n1,2\n");
-    let project = Project::open(&fs, Path::new("/p")).expect("the project opens");
+    let mut project = Project::open(&fs, Path::new("/p")).expect("the project opens");
+    project.machine.roots = vec![("lfs".to_string(), Ok("/shared".to_string()))];
     let script = "let r = import(\"lfs:r.csv\")\nlet o = import(\"data/own.csv\")\nlet z = import(\"zeff:sleep.csv\")\nr.mean(a)\n";
     let first = run_script(&fs, &project, "scripts/main.zeff", script);
     assert_eq!(first.exit_code, 0, "{}", first.output.stderr);

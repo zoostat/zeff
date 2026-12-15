@@ -9,7 +9,8 @@ IN BRIEF
       1,000 rows.
     - `import("data/wages.csv", types: {id: Str})`: a type declared where the guess is not the one wanted.
     - `import("data/sales.csv", decimal: ",", thousands: ".")`: a file written with a decimal comma.
-    - `import("lfs:wages.csv")`: a file of a data root declared in `zeff.toml`.
+    - `import("lfs:wages.csv")`: a file of a data root, named in `zeff.toml` and given its folder on each
+      machine.
     - `import("zeff:wages.csv")`: a file that ships with Zeff.
 
 USAGE
@@ -44,7 +45,8 @@ DESCRIPTION
 ARGUMENTS
     path        Str. The file, written with `/` from the project folder, or `root:file` for a data root. A
                 path outside the project is refused (Z0701), and one that differs only in case from the
-                file's real name is refused with the real spelling (Z0702).
+                file's real name is refused with the real spelling (Z0702). A data root's folder comes from
+                `[roots]` in `~/.zeff/config.toml`, and a root that would open too much is refused (Z0720).
     delim:      Str. The delimiter, one character. When omitted, `,` is used, or `;` or a tab when the first
                 line has one of them and no comma.
     header:     Bool = true. Whether the first row names the columns. With `false` the columns are `v1`,
@@ -96,10 +98,11 @@ WARNINGS AND NOTES
             declared Int
     Z0607   a row with the wrong number of fields, or a quote never closed
     Z0608   a row that is not UTF-8
-    Z0701   a path outside the project and its data roots
-    Z0702   a path that differs only in case from the file's name
+    Z0701   a path outside the project and its data roots, or into a project inside it
+    Z0702   a path that differs only in case, or in the form of its accented letters, from the file's name
     Z0715   no file at the path
     Z0719   a path in `.zeff/` or `.zemp/`
+    Z0720   a data root with no folder on this machine, or one that opens too much
 
 A COMMON MISTAKE
     Misspelling the name of the file. Nothing is read in its place, and the message offers the nearest name:

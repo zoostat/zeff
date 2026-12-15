@@ -1,0 +1,47 @@
+---
+source: crates/zeff-engine/tests/roots_and_nesting.rs
+expression: text
+---
+--- a_read ---
+import("data/inner/data/x.csv")
+
+error[Z0701]: path `data/inner/data/x.csv` is in `data/inner/`, another project with its own zeff.toml
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/inner/data/x.csv")
+  |        ^^^^^^^^^^^^^^^^^^^^^^^ projects read only their own files and declared data roots
+  |
+  = help: copy the file into this project's `data/`, as `data/x.csv`, or move the other project out of this one
+
+--- its_project_file ---
+import("data/inner/zeff.toml")
+
+error[Z0701]: path `data/inner/zeff.toml` is in `data/inner/`, another project with its own zeff.toml
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/inner/zeff.toml")
+  |        ^^^^^^^^^^^^^^^^^^^^^^ projects read only their own files and declared data roots
+  |
+  = help: copy the file into this project's `data/`, as `data/zeff.toml`, or move the other project out of this one
+
+--- a_climb_into_it ---
+import("output/../data/inner/data/x.csv")
+
+error[Z0701]: path `output/../data/inner/data/x.csv` is in `data/inner/`, another project with its own zeff.toml
+ --> scripts/main.zeff:1:8
+  |
+1 | import("output/../data/inner/data/x.csv")
+  |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ projects read only their own files and declared data roots
+  |
+  = help: copy the file into this project's `data/`, as `data/x.csv`, or move the other project out of this one
+
+--- a_write ---
+frame(a = [1]).save("output/made/x.csv")
+
+error[Z0707]: cannot write `output/made/x.csv`: `output/made/` is another project, with its own zeff.toml
+ --> scripts/main.zeff:1:21
+  |
+1 | frame(a = [1]).save("output/made/x.csv")
+  |                     ^^^^^^^^^^^^^^^^^^^ scripts write into `output/` and the folders declared writable
+  |
+  = help: write into this project's `output/`, as in `output/x.csv`

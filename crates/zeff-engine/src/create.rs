@@ -14,6 +14,9 @@ pub enum NewError {
     Exists(PathBuf),
     /// A file or folder could not be created.
     Io(String),
+    /// The folder lies inside another project, whose `zeff.toml` is given (open decision #231,
+    /// L17): the outer project would read every file of the inner one as its own.
+    InsideProject(PathBuf),
 }
 
 /// A project name: lowercase letters and digits, with `_` or `-` between words (the naming
@@ -89,6 +92,9 @@ pub const MAIN_SCRIPT: &str = "// scripts/main.zeff — the script `zeff run` st
 /// is removed again.
 pub fn create_project(fs: &dyn FileSystem, parent: &Path, name: &str) -> Result<PathBuf, NewError> {
     check_name(name)?;
+    if let Some(outer) = crate::project::find_root(fs, parent) {
+        return Err(NewError::InsideProject(outer.join(MANIFEST)));
+    }
     let root = parent.join(name);
     if fs.is_dir(&root) || fs.is_file(&root) {
         return Err(NewError::Exists(root));

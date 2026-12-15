@@ -40,6 +40,22 @@ pub enum PathProblem {
     NotForScripts { why: String, help: String },
     /// A read by a script from `.zeff/` or `.zemp/` (Z0719): the folder.
     Engines(String),
+    /// A data root that cannot be read through (Z0720): its name, why, and what to do.
+    Root {
+        name: String,
+        why: String,
+        help: String,
+    },
+    /// A read by a script from a folder of the project that holds its own `zeff.toml` (Z0701):
+    /// the folder, from the project folder.
+    Nested(String),
+    /// A part of the path differs from the file's real name only in how its accented letters
+    /// are stored (Z0702): the path as written and as the file's name has it, and how they differ.
+    FormMismatch {
+        written: String,
+        actual: String,
+        how: String,
+    },
 }
 
 impl PathProblem {
@@ -79,6 +95,17 @@ impl PathProblem {
             PathProblem::NotForScripts { why, help } => Diagnostic::error("Z0707", format!("cannot write `{written}`: {why}"))
                 .primary(span, "scripts write into `output/` and the folders declared writable")
                 .help(help.replace("{last}", last)),
+            PathProblem::Root { name, why, help } => Diagnostic::error("Z0720", format!("the data root `{name}` cannot be read: {why}"))
+                .primary(span, "a data root is a folder of data outside the project")
+                .help(help.replace("{last}", last)),
+            PathProblem::Nested(folder) => Diagnostic::error("Z0701", format!("path `{written}` is in `{folder}/`, another project with its own zeff.toml"))
+                .primary(span, "projects read only their own files and declared data roots")
+                .help(format!("copy the file into this project's `data/`, as `data/{last}`, or move the other project out of this one")),
+            PathProblem::FormMismatch { written: shown, actual, how } => {
+                Diagnostic::error("Z0702", format!("path `{shown}` differs from `{actual}` only in how its accented letters are stored"))
+                    .primary(span, "the file is called differently")
+                    .help(format!("{how}. Copy the name from the folder, so that the script also works on Linux, which tells the two apart"))
+            }
             PathProblem::Engines(folder) => Diagnostic::error("Z0719", format!("path `{written}` is in `{folder}/`, which scripts do not read"))
                 .primary(span, if folder == ".zemp" { "Zemp keeps this folder for itself" } else { "the engine keeps this folder for itself" })
                 .help(format!(
@@ -141,21 +168,7 @@ impl Project {
             return Err(PathProblem::Outside);
         }
         let (base, rest) = match split_root(written) {
-            Some((name, rest)) => {
-                let root = self
-                    .manifest
-                    .data_roots
-                    .iter()
-                    .find(|r| r.name == name)
-                    .ok_or_else(|| PathProblem::UnknownRoot(name.to_string()))?;
-                let path = Path::new(&root.path);
-                let base = if path.is_absolute() {
-                    path.to_path_buf()
-                } else {
-                    self.root.join(path)
-                };
-                (base, rest)
-            }
+            Some((name, rest)) => (self.root_folder(fs, name)?, rest),
             None => (self.root.clone(), written),
         };
         // After a data root's name the path is relative to that root; an absolute one is a mistake.
@@ -256,12 +269,146 @@ impl Project {
             return Err(PathProblem::Engines(folder.to_string()));
         }
         let path = self.resolve_read(fs, written)?;
-        if let Some(real) = self.within(fs, &path)
-            && let Some(folder) = real.first().and_then(|part| engines_folder(part))
-        {
-            return Err(PathProblem::Engines(folder.to_string()));
+        if let Some(real) = self.within(fs, &path) {
+            if let Some(folder) = real.first().and_then(|part| engines_folder(part)) {
+                return Err(PathProblem::Engines(folder.to_string()));
+            }
+            if let Some(folder) = self.nested(fs, &real) {
+                return Err(PathProblem::Nested(folder));
+            }
         }
         Ok(path)
+    }
+
+    /// The first folder of `parts`, a path from the project folder, that holds a `zeff.toml` of
+    /// its own: another project inside this one (open decision #231, L17). The file itself,
+    /// the last part, is no folder.
+    pub fn nested(&self, fs: &dyn FileSystem, parts: &[String]) -> Option<String> {
+        let mut folder = self.root.clone();
+        for (i, part) in parts.iter().enumerate().take(parts.len().saturating_sub(1)) {
+            folder.push(part);
+            if fs.is_file(&folder.join(crate::project::MANIFEST)) {
+                return Some(parts[..=i].join("/"));
+            }
+        }
+        None
+    }
+
+    /// The folder of the data root `name` on this machine (section 2, "Data roots"; open
+    /// decision #231, L5 to L7). The machine's own folder for it comes first, from `[roots]` in
+    /// its `config.toml`, then a relative `path` of the project file. A root that is the whole
+    /// disk, the home folder or the engine's own folder, or that holds the project or lies in
+    /// it, is refused (Z0720): through it a script could read anything, or this project's
+    /// files under a second name that the read-only rule does not cover.
+    fn root_folder(&self, fs: &dyn FileSystem, name: &str) -> Result<PathBuf, PathProblem> {
+        let root = self
+            .manifest
+            .data_roots
+            .iter()
+            .find(|r| r.name == name)
+            .ok_or_else(|| PathProblem::UnknownRoot(name.to_string()))?;
+        let refuse = |why: String, help: String| PathProblem::Root {
+            name: name.to_string(),
+            why,
+            help,
+        };
+        let elsewhere = format!(
+            "name the folder that holds the data alone, as `{name} = \"D:/surveys/{name}\"` under [roots] in ~/.zeff/config.toml"
+        );
+        let folder = match self.machine.root(name) {
+            Some(Ok(written)) => {
+                let expanded = match (written.strip_prefix("~/"), &self.machine.home) {
+                    (Some(rest), Some(home)) => home.join(rest),
+                    _ => PathBuf::from(written),
+                };
+                // A whole path as this machine writes one. A path of another system, such as
+                // `D:/surveys` on Linux, would be read from wherever the command is run.
+                if !expanded.is_absolute() {
+                    return Err(refuse(
+                        format!(
+                            "its folder in ~/.zeff/config.toml, `{written}`, is not a whole path on this machine"
+                        ),
+                        "write the whole path of the folder as this machine gives it, or begin it with `~/` for a folder in your home folder".to_string(),
+                    ));
+                }
+                expanded
+            }
+            Some(Err(why)) => {
+                return Err(refuse(
+                    why.clone(),
+                    format!("write it as `{name} = \"D:/surveys/{name}\"` under [roots]"),
+                ));
+            }
+            None => match &root.path {
+                Some(path) => self.root.join(path),
+                None => {
+                    return Err(refuse(
+                        "it has no folder on this machine".to_string(),
+                        format!(
+                            "add `{name} = \"D:/surveys/{name}\"` under [roots] in ~/.zeff/config.toml, with the folder where the data lie on this machine"
+                        ),
+                    ));
+                }
+            },
+        };
+        // A folder is judged by where it really lies: through its links where it exists, and
+        // with its `..` applied where it does not.
+        let folder = lexical(&folder);
+        let real_of = |path: &Path| fs.canonicalize(path).unwrap_or_else(|_| lexical(path));
+        let real = real_of(&folder);
+        let shown = real.display();
+        if real.parent().is_none() {
+            return Err(refuse(
+                format!("its folder `{shown}` is the whole disk"),
+                elsewhere,
+            ));
+        }
+        if let Some(home) = &self.machine.home {
+            let home = real_of(home);
+            if real == home {
+                return Err(refuse(
+                    format!("its folder `{shown}` is your home folder"),
+                    elsewhere,
+                ));
+            }
+            if home.starts_with(&real) {
+                return Err(refuse(
+                    format!("its folder `{shown}` holds your home folder"),
+                    elsewhere,
+                ));
+            }
+        }
+        if let Some(zeff_home) = &self.machine.zeff_home {
+            let zeff_home = real_of(zeff_home);
+            let why = if real == zeff_home {
+                Some("is Zeff's own folder, with its settings and keys")
+            } else if zeff_home.starts_with(&real) {
+                Some("holds Zeff's own folder, with its settings and keys")
+            } else if real.starts_with(&zeff_home) {
+                Some("lies in Zeff's own folder, with its settings and keys")
+            } else {
+                None
+            };
+            if let Some(why) = why {
+                return Err(refuse(format!("its folder `{shown}` {why}"), elsewhere));
+            }
+        }
+        let project = real_of(&self.root);
+        if project.starts_with(&real) {
+            return Err(refuse(
+                format!("its folder `{shown}` holds this project"),
+                elsewhere,
+            ));
+        }
+        if real.starts_with(&project) {
+            return Err(refuse(
+                format!("its folder `{shown}` lies inside this project"),
+                format!(
+                    "read the files by their paths in the project, as `data/{{last}}`, and take `{name}` out of [data] in zeff.toml"
+                ),
+            ));
+        }
+        Ok(folder)
     }
 
     /// Why a script does not write at `parts`, a path from the project folder; `None` where it
@@ -341,6 +488,12 @@ impl Project {
             return Err(problem);
         }
         let real = self.within(fs, &path).unwrap_or_else(|| parts.clone());
+        if let Some(folder) = self.nested(fs, &real) {
+            return Err(PathProblem::NotForScripts {
+                why: format!("`{folder}/` is another project, with its own zeff.toml"),
+                help: "write into this project's `output/`, as in `output/{last}`".to_string(),
+            });
+        }
         if real != parts && self.not_for_scripts(&real).is_some() {
             let folder = parts[..parts.len() - 1].join("/");
             return Err(PathProblem::NotForScripts {
@@ -392,12 +545,65 @@ fn check_case(fs: &dyn FileSystem, base: &Path, parts: &[&str]) -> Result<(), Pa
                 written: parts.join("/"),
                 actual: actual.join("/"),
             });
+        } else if let Some(real) = names
+            .iter()
+            .find(|n| composed(&n.to_lowercase()) == composed(&part.to_lowercase()))
+        {
+            // One name, its accented letters stored in another form (open decision #231, L14):
+            // macOS opens either, and Linux only the one the file has.
+            let how = how_stored(part, real);
+            actual.push(real.clone());
+            actual.extend(parts[i + 1..].iter().map(|p| (*p).to_string()));
+            return Err(PathProblem::FormMismatch {
+                written: parts.join("/"),
+                actual: actual.join("/"),
+                how,
+            });
         } else {
             return Ok(());
         }
         folder.push(part);
     }
     Ok(())
+}
+
+/// `path` with its `.` parts dropped and each `..` applied to the part before it, by the text
+/// alone; a `..` above the start is kept.
+fn lexical(path: &Path) -> PathBuf {
+    use std::path::Component;
+    let mut out = PathBuf::new();
+    for part in path.components() {
+        match part {
+            Component::CurDir => {}
+            Component::ParentDir => {
+                if !out.pop() {
+                    out.push("..");
+                }
+            }
+            other => out.push(other.as_os_str()),
+        }
+    }
+    out
+}
+
+/// `text` with every accented letter in its composed form (Unicode's NFC).
+fn composed(text: &str) -> String {
+    use unicode_normalization::UnicodeNormalization;
+    text.nfc().collect()
+}
+
+/// How a name as written and the file's name store their accented letters, said for the help.
+fn how_stored(written: &str, real: &str) -> String {
+    let count = |text: &str| text.chars().count();
+    let whole = "each accented letter as one character";
+    let parted = "a letter followed by a separate accent";
+    if count(written) < count(real) {
+        format!("the script writes {whole}, and the file's name has {parted}")
+    } else if count(written) > count(real) {
+        format!("the script writes {parted}, and the file's name has {whole}")
+    } else {
+        "the script and the file's name store the accented letters in different forms".to_string()
+    }
 }
 
 /// A symbolic link must not lead out of `base`: the deepest part of `path` that exists is resolved

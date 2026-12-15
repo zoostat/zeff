@@ -1947,3 +1947,16 @@ The decision of 13 December 2026 on open decision #231 (option A, with the owner
 - **Language Reference, section 3.8, the row "Paths"**, which now names the three rules, and **section 11.1**, which gains the rows of Z0718, Z0719 and W0704.
 
 One reading of the decision is made here and recorded in `docs/decisions.md`: "a file that a recorded run has read is never overwritten" protects a file that a run found, and not a file that a recorded run wrote. Without that, a script could never again write a file once another script had read it, and L10 of the same entry keeps scripts joined through files. The key `writable`, under `[project]`, and the three codes are the engineering the entry left to this release.
+
+## 15 December 2026 — zeff_engine_specification.md, sections 2 and 2.1; zeff_language_reference.md, sections 3.8 and 11.1: data roots and projects inside projects (#231, L5 to L7, L14 and L17; release 0.11.0, step 12)
+
+The decision of 13 December 2026 on open decision #231 (option A) is applied to the normative text for its loopholes L5 to L7, L14 and L17.
+
+- **Engine Specification, section 2, the example of `zeff.toml`.** Was: `lfs = { path = "D:/surveys/lfs" }`. Now: `lfs = {}`, with a second root `census = { path = "../shared/census" }` that shows a relative folder. One machine's folder no longer stands in the shared project file (L7).
+- **The rule "Data roots".** Added: the project names a root and each machine gives its folder under `[roots]` in the user's `config.toml`. An absolute `path` in `zeff.toml` is an error (Z0713). A root is refused (Z0720) when it has no folder on this machine, or when its folder is a whole disk, the home folder, the user's Zeff folder, a folder holding the project, or a folder inside it, wherever its links lead (L5, L6).
+- **The rule "Explicit sharing"** and **the row of `zeff new`.** Added: no project is made inside another, and a script neither reads nor writes into a folder below its project that holds its own `zeff.toml` (L17).
+- **Section 2.1, the example of `config.toml`**, which gains the table `[roots]`.
+- **Language Reference, section 3.8, the row "Paths"**: names are checked for the form of accented letters as for case (L14). **Section 11.1** gains the row of Z0720.
+
+The entry left the names of the keys and the codes to this release. `[roots]` is the entry's own name. One more reading is recorded in `docs/decisions.md`: a machine's folder comes before a relative `path` of the project file, so that a collaborator whose folders lie otherwise needs no change to the shared file.
+

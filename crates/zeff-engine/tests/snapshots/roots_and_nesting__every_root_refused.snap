@@ -1,0 +1,224 @@
+---
+source: crates/zeff-engine/tests/roots_and_nesting.rs
+expression: text
+---
+--- the_whole_disk ---
+[data] whole = {}
+[roots] whole = "/"
+
+let w = import("whole:wages.csv")
+
+error[Z0720]: the data root `whole` cannot be read: its folder `/` is the whole disk
+ --> scripts/main.zeff:1:16
+  |
+1 | let w = import("whole:wages.csv")
+  |                ^^^^^^^^^^^^^^^^^ a data root is a folder of data outside the project
+  |
+  = help: name the folder that holds the data alone, as `whole = "D:/surveys/whole"` under [roots] in ~/.zeff/config.toml
+
+--- the_home_folder ---
+[data] home = {}
+[roots] home = "/home/ana"
+
+let w = import("home:wages.csv")
+
+error[Z0720]: the data root `home` cannot be read: its folder `/home/ana` is your home folder
+ --> scripts/main.zeff:1:16
+  |
+1 | let w = import("home:wages.csv")
+  |                ^^^^^^^^^^^^^^^^ a data root is a folder of data outside the project
+  |
+  = help: name the folder that holds the data alone, as `home = "D:/surveys/home"` under [roots] in ~/.zeff/config.toml
+
+--- the_home_folder_by_its_sign ---
+[data] home = {}
+[roots] home = "~/"
+
+let w = import("home:wages.csv")
+
+error[Z0720]: the data root `home` cannot be read: its folder `/home/ana` is your home folder
+ --> scripts/main.zeff:1:16
+  |
+1 | let w = import("home:wages.csv")
+  |                ^^^^^^^^^^^^^^^^ a data root is a folder of data outside the project
+  |
+  = help: name the folder that holds the data alone, as `home = "D:/surveys/home"` under [roots] in ~/.zeff/config.toml
+
+--- a_folder_holding_the_home_folder ---
+[data] all = {}
+[roots] all = "/home"
+
+let w = import("all:wages.csv")
+
+error[Z0720]: the data root `all` cannot be read: its folder `/home` holds your home folder
+ --> scripts/main.zeff:1:16
+  |
+1 | let w = import("all:wages.csv")
+  |                ^^^^^^^^^^^^^^^ a data root is a folder of data outside the project
+  |
+  = help: name the folder that holds the data alone, as `all = "D:/surveys/all"` under [roots] in ~/.zeff/config.toml
+
+--- the_engines_folder ---
+[data] zh = {}
+[roots] zh = "~/.zeff"
+
+let w = import("zh:wages.csv")
+
+error[Z0720]: the data root `zh` cannot be read: its folder `/home/ana/.zeff` is Zeff's own folder, with its settings and keys
+ --> scripts/main.zeff:1:16
+  |
+1 | let w = import("zh:wages.csv")
+  |                ^^^^^^^^^^^^^^ a data root is a folder of data outside the project
+  |
+  = help: name the folder that holds the data alone, as `zh = "D:/surveys/zh"` under [roots] in ~/.zeff/config.toml
+
+--- a_folder_in_the_engines_folder ---
+[data] zh = {}
+[roots] zh = "/home/ana/.zeff/datasets"
+
+let w = import("zh:wages.csv")
+
+error[Z0720]: the data root `zh` cannot be read: its folder `/home/ana/.zeff/datasets` lies in Zeff's own folder, with its settings and keys
+ --> scripts/main.zeff:1:16
+  |
+1 | let w = import("zh:wages.csv")
+  |                ^^^^^^^^^^^^^^ a data root is a folder of data outside the project
+  |
+  = help: name the folder that holds the data alone, as `zh = "D:/surveys/zh"` under [roots] in ~/.zeff/config.toml
+
+--- a_folder_holding_the_project ---
+[data] work = {}
+[roots] work = "/home/ana/work"
+
+let w = import("work:wages.csv")
+
+error[Z0720]: the data root `work` cannot be read: its folder `/home/ana/work` holds this project
+ --> scripts/main.zeff:1:16
+  |
+1 | let w = import("work:wages.csv")
+  |                ^^^^^^^^^^^^^^^^ a data root is a folder of data outside the project
+  |
+  = help: name the folder that holds the data alone, as `work = "D:/surveys/work"` under [roots] in ~/.zeff/config.toml
+
+--- the_project_itself ---
+[data] own = {}
+[roots] own = "/home/ana/work/p"
+
+let w = import("own:wages.csv")
+
+error[Z0720]: the data root `own` cannot be read: its folder `/home/ana/work/p` holds this project
+ --> scripts/main.zeff:1:16
+  |
+1 | let w = import("own:wages.csv")
+  |                ^^^^^^^^^^^^^^^ a data root is a folder of data outside the project
+  |
+  = help: name the folder that holds the data alone, as `own = "D:/surveys/own"` under [roots] in ~/.zeff/config.toml
+
+--- a_folder_inside_the_project ---
+[data] own = {}
+[roots] own = "/home/ana/work/p/data"
+
+let w = import("own:wages.csv")
+
+error[Z0720]: the data root `own` cannot be read: its folder `/home/ana/work/p/data` lies inside this project
+ --> scripts/main.zeff:1:16
+  |
+1 | let w = import("own:wages.csv")
+  |                ^^^^^^^^^^^^^^^ a data root is a folder of data outside the project
+  |
+  = help: read the files by their paths in the project, as `data/wages.csv`, and take `own` out of [data] in zeff.toml
+
+--- inside_the_project_from_the_project_file ---
+[data] own = { path = "data" }
+[roots] 
+let w = import("own:wages.csv")
+
+error[Z0720]: the data root `own` cannot be read: its folder `/home/ana/work/p/data` lies inside this project
+ --> scripts/main.zeff:1:16
+  |
+1 | let w = import("own:wages.csv")
+  |                ^^^^^^^^^^^^^^^ a data root is a folder of data outside the project
+  |
+  = help: read the files by their paths in the project, as `data/wages.csv`, and take `own` out of [data] in zeff.toml
+
+--- a_climb_back_into_the_project ---
+[data] own = { path = "../p/data" }
+[roots] 
+let w = import("own:wages.csv")
+
+error[Z0720]: the data root `own` cannot be read: its folder `/home/ana/work/p/data` lies inside this project
+ --> scripts/main.zeff:1:16
+  |
+1 | let w = import("own:wages.csv")
+  |                ^^^^^^^^^^^^^^^ a data root is a folder of data outside the project
+  |
+  = help: read the files by their paths in the project, as `data/wages.csv`, and take `own` out of [data] in zeff.toml
+
+--- no_folder_on_this_machine ---
+[data] lfs = {}
+[roots] 
+let w = import("lfs:wages.csv")
+
+error[Z0720]: the data root `lfs` cannot be read: it has no folder on this machine
+ --> scripts/main.zeff:1:16
+  |
+1 | let w = import("lfs:wages.csv")
+  |                ^^^^^^^^^^^^^^^ a data root is a folder of data outside the project
+  |
+  = help: add `lfs = "D:/surveys/lfs"` under [roots] in ~/.zeff/config.toml, with the folder where the data lie on this machine
+
+--- not_a_whole_path ---
+[data] lfs = {}
+[roots] lfs = "surveys/lfs"
+
+let w = import("lfs:wages.csv")
+
+error[Z0720]: the data root `lfs` cannot be read: its folder in ~/.zeff/config.toml, `surveys/lfs`, is not a whole path on this machine
+ --> scripts/main.zeff:1:16
+  |
+1 | let w = import("lfs:wages.csv")
+  |                ^^^^^^^^^^^^^^^ a data root is a folder of data outside the project
+  |
+  = help: write the whole path of the folder as this machine gives it, or begin it with `~/` for a folder in your home folder
+
+--- a_path_of_another_system ---
+[data] lfs = {}
+[roots] lfs = "D:/surveys/lfs"
+
+let w = import("lfs:wages.csv")
+
+error[Z0720]: the data root `lfs` cannot be read: its folder in ~/.zeff/config.toml, `D:/surveys/lfs`, is not a whole path on this machine
+ --> scripts/main.zeff:1:16
+  |
+1 | let w = import("lfs:wages.csv")
+  |                ^^^^^^^^^^^^^^^ a data root is a folder of data outside the project
+  |
+  = help: write the whole path of the folder as this machine gives it, or begin it with `~/` for a folder in your home folder
+
+--- not_text ---
+[data] lfs = {}
+[roots] lfs = 3
+
+let w = import("lfs:wages.csv")
+
+error[Z0720]: the data root `lfs` cannot be read: its folder in ~/.zeff/config.toml is not written as text
+ --> scripts/main.zeff:1:16
+  |
+1 | let w = import("lfs:wages.csv")
+  |                ^^^^^^^^^^^^^^^ a data root is a folder of data outside the project
+  |
+  = help: write it as `lfs = "D:/surveys/lfs"` under [roots]
+
+--- empty ---
+[data] lfs = {}
+[roots] lfs = ""
+
+let w = import("lfs:wages.csv")
+
+error[Z0720]: the data root `lfs` cannot be read: its folder in ~/.zeff/config.toml is empty
+ --> scripts/main.zeff:1:16
+  |
+1 | let w = import("lfs:wages.csv")
+  |                ^^^^^^^^^^^^^^^ a data root is a folder of data outside the project
+  |
+  = help: write it as `lfs = "D:/surveys/lfs"` under [roots]

@@ -2,10 +2,10 @@
 source: crates/zeff-engine/tests/manifest.rs
 expression: render(text)
 ---
-error[Z0713]: the data root `lfs` must be a table with a `path`
+error[Z0713]: the data root `lfs` must be a table
  --> zeff.toml:6:7
   |
 6 | lfs = "D:/x"
   |       ^^^^^^ this is text
   |
-  = help: write `lfs = { path = "D:/surveys/lfs" }`
+  = help: write `lfs = {}`, and give its folder on this machine in ~/.zeff/config.toml under [roots]

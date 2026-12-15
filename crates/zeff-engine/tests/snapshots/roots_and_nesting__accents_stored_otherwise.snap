@@ -1,0 +1,21 @@
+---
+source: crates/zeff-engine/tests/roots_and_nesting.rs
+expression: text
+---
+--- written_whole_stored_parted ---
+error[Z0702]: path `data/café.csv` differs from `data/café.csv` only in how its accented letters are stored
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/café.csv")
+  |        ^^^^^^^^^^^^^^^ the file is called differently
+  |
+  = help: the script writes each accented letter as one character, and the file's name has a letter followed by a separate accent. Copy the name from the folder, so that the script also works on Linux, which tells the two apart
+
+--- written_parted_stored_whole ---
+error[Z0702]: path `data/café.csv` differs from `data/café.csv` only in how its accented letters are stored
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/café.csv")
+  |        ^^^^^^^^^^^^^^^^ the file is called differently
+  |
+  = help: the script writes a letter followed by a separate accent, and the file's name has each accented letter as one character. Copy the name from the folder, so that the script also works on Linux, which tells the two apart

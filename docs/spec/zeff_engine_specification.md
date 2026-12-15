@@ -84,7 +84,8 @@ network = false       # true lets `fetch` reach the network (section 8.6)
 writable = ["data/derived"]   # optional; folders of the project, beside output/, that scripts may write into
 
 [data]
-lfs = { path = "D:/surveys/lfs" }        # always read-only
+lfs = {}                                 # always read-only; its folder on each machine is in ~/.zeff/config.toml
+census = { path = "../shared/census" }   # a relative folder, the same from the project on every machine
 
 [packages]            # not before 2.0: third-party packages by version requirement; zeff.lock records what was resolved
 survival = "^1.2"
@@ -94,7 +95,7 @@ survival = "^1.2"
 | --- | --- |
 | Project only | Every script, dataset and output belongs to a project; there are no loose scripts |
 | Paths from the root | `import("data/wages.csv")` resolves from the project folder; other paths are refused unless they sit under a data root. `zeff check` compares each path's case with the directory listing and reports a mismatch (Z0702), so a script that works on Windows or macOS does not fail on Linux. A script reads nothing of `.zeff/` or `.zemp/`, by the path as written or through a link (Z0719): what an earlier run left there is no input, so that a clean run of the same scripts on the same data gives the same result. A file of `output/`, or of a folder declared writable, that the run did not write itself is read with a warning naming the run that wrote it, or saying that no recorded run did (W0704); a file the run wrote earlier is read without one |
-| Data roots | A folder declared under `[data]` is read with its name as a prefix, `import("lfs:wages.parquet")`, so large shared datasets are not copied into every project. Roots are read-only; each run records the hash of every file it read and warns when a file has changed since the last run. In the browser, the user grants access to the folder once |
+| Data roots | A folder declared under `[data]` is read with its name as a prefix, `import("lfs:wages.parquet")`, so large shared datasets are not copied into every project. Roots are read-only; each run records the hash of every file it read and warns when a file has changed since the last run. The project names the root, and each machine says where its folder lies, under `[roots]` in the user's `config.toml` (section 2.1), so that collaborators share one `zeff.toml`; a `path` in `zeff.toml` is relative to the project and the same on every machine, and an absolute one is an error (Z0713). A root is refused (Z0720) when it has no folder on this machine, or when its folder, wherever its links lead, is a whole disk, the home folder or a folder holding it, the user's Zeff folder or a folder in or above it, a folder holding the project, or a folder inside the project, which would give the project's files a second name. In the browser, the user grants access to the folder once |
 | Editions | An edition is a named set of lexical and grammatical rules, reserved words, diagnostic codes, term names and printed layouts (section 3.7 of the Language Reference), as Rust's editions are. It never changes a number: results depend on the pinned engine version alone, so two editions of one script on one engine print the same estimates. All files of a project share its edition. `edition` is required; before 1.0.0 the only value is `"preview"`, which may change between minor releases, and 1.0.0 declares `"2027"`. An engine runs every edition from 2027 on; an edition it does not know is an error (Z0706) naming the engine version needed. `zeff fix --edition` rewrites a project to a newer edition and shows each changed line (section 8.3) |
 | Writes | `save` and `export` write into `output/`, where a bare name goes, and into a folder of the project that `zeff.toml` names under `writable`; any other path is an error (Z0707): a path in a data root or outside the project, a path in `scripts/`, `functions/`, `.zeff/` or `.zemp/` (none of which can be declared writable), a file beside `zeff.toml`, and a path that reaches any of these through a link. So a script cannot replace its data, its own code, the project file or the engine's records and caches. A file that a run has read is never overwritten (Z0718): not by the run that read it, and not by a later run where a recorded run read the file and no recorded run wrote it. A file that a script makes is written again by any run |
 | Scripts | Each file in `scripts/` is a complete program with its own bindings; scripts do not include one another, and code shared between them lives in `functions/` (section 5.3 of the Language Reference) |
@@ -103,13 +104,13 @@ survival = "^1.2"
 | One project per window | A window holds one project, fully isolated; nothing is shared between windows |
 | No duplicate opening | A project open in one window cannot be opened in a second; a lock file in `.zeff/` enforces this. Data-root files are opened read-only with shared read access, so several projects can read the same files at once on every system |
 | Scratch project | Zemp opens a Scratch project for quick exploration; its work can be promoted to a named project |
-| Explicit sharing | Code moves between projects only through Import from another project; data through Import or a data root |
+| Explicit sharing | Code moves between projects only through Import from another project; data through Import or a data root. A project is never made inside another (`zeff new` refuses, Z0707, naming the outer `zeff.toml`), and a script reads nothing of a folder below its project that holds a `zeff.toml` of its own (Z0701) and writes nothing into one (Z0707) |
 
 **Command line.**
 
 | Command | What it does |
 | --- | --- |
-| `zeff new <name>` | Create a project folder with `zeff.toml`, `scripts/main.zeff`, `data/` and a `.gitignore` that leaves out the caches (`.zeff/cache/`, `.zeff/fetched/`), the run records (`.zeff/runs/`), the project lock file and `.zeff/session.zeff`, `.zemp/views.json` and `data/`, so a project can go into Git without its caches, its lock or, unless the user adds them, its data (Zemp Specification, section 5) |
+| `zeff new <name>` | Create a project folder, never inside another project (Z0707), with `zeff.toml`, `scripts/main.zeff`, `data/` and a `.gitignore` that leaves out the caches (`.zeff/cache/`, `.zeff/fetched/`), the run records (`.zeff/runs/`), the project lock file and `.zeff/session.zeff`, `.zemp/views.json` and `data/`, so a project can go into Git without its caches, its lock or, unless the user adds them, its data (Zemp Specification, section 5) |
 | `zeff run [script]` | Run `scripts/main.zeff` or the named script. `--fresh` ignores the result cache, `--replay` reuses the recorded values of `today()` and `now()` (section 3.8 of the Language Reference), `--deny-warnings` turns warnings into errors (section 11.1 of the Language Reference), `--no-external` refuses external steps (section 8.3), and `--refresh` and `--offline` repeat or forbid network requests (section 8.6); `--frozen` downloads nothing at all, and `--install` installs a missing pinned engine without asking (section 2.1) |
 | `zeff check [script]` | Parse, then check names, arguments, types and variables against the cached file schemas, without running any model (section 11 of the Language Reference) |
 | `zeff fmt` | Format every script in the project, the `.zeff` files of `scripts/` and `functions/` (section 3.5 of the Language Reference). The style has no settings. `--check` writes nothing, names the scripts that would change and exits with 1 if there is one |
@@ -230,6 +231,9 @@ proxy = "http://proxy.univ.edu:3128"       # otherwise HTTPS_PROXY is honoured
 [console]
 color = "auto"                             # auto | always | never
 ascii = false
+
+[roots]                                    # where each data root lies on this machine (section 2)
+lfs = "D:/surveys/lfs"                     # a whole path, or one that begins with ~/
 ```
 
 `ZEFF_HOME` names the engine store (default `~/.zeff`), `ZEFF_OFFLINE=1` and `ZEFF_FROZEN=1` act as the flags, `ZEFF_MIRROR` as `[network] mirror`, and `NO_COLOR` and `HTTPS_PROXY` are honoured as the wider ecosystem defines them.

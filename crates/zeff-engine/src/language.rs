@@ -352,7 +352,8 @@ pub(crate) fn check_document(seen: &Seen<'_>, path: &Path, text: &str) -> Option
     let registry = crate::registry::registry().ok()?;
     let folder = path.parent().unwrap_or(Path::new("/"));
     match Project::open(seen, folder) {
-        Ok(project) => {
+        Ok(mut project) => {
+            project.machine = crate::project::Machine::from_env(seen);
             let name = path
                 .strip_prefix(&project.root)
                 .unwrap_or(path)

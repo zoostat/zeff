@@ -20,6 +20,87 @@ pub struct Project {
     pub manifest: Manifest,
     /// The text of `zeff.toml`, which the messages about it quote.
     pub manifest_text: String,
+    /// What the machine it runs on says of its data roots. Empty unless the caller reads it
+    /// ([`Machine::from_env`]), as the command line and the language server do.
+    pub machine: Machine,
+}
+
+/// What a machine says of the data roots, which the project file does not (Engine and Project
+/// Specification, section 2, "Data roots"; open decision #231, L5 and L7).
+///
+/// A project names its data roots, and each machine says where they lie on it, under `[roots]`
+/// in `config.toml` of the engine's own folder: `lfs = "D:/surveys/lfs"`. Collaborators then
+/// share one `zeff.toml`. The two folders a root may never be or hold are kept here too.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Machine {
+    /// The user's home folder.
+    pub home: Option<PathBuf>,
+    /// The engine's own folder: `ZEFF_HOME`, or `.zeff` in the home folder.
+    pub zeff_home: Option<PathBuf>,
+    /// Each root of `[roots]`: its name, and its folder as written or why it cannot be used.
+    pub roots: Vec<(String, Result<String, String>)>,
+}
+
+/// The name of the user's settings file in the engine's own folder.
+pub const CONFIG: &str = "config.toml";
+
+impl Machine {
+    /// The machine this process runs on: the home folder and `ZEFF_HOME` from the environment,
+    /// and the roots from `config.toml`. In the browser there is neither, and no root has a
+    /// folder until the page grants one.
+    pub fn from_env(fs: &dyn FileSystem) -> Machine {
+        let variable = |name: &str| {
+            std::env::var_os(name)
+                .filter(|v| !v.is_empty())
+                .map(PathBuf::from)
+        };
+        let home = variable(if cfg!(windows) { "USERPROFILE" } else { "HOME" });
+        let zeff_home = variable("ZEFF_HOME").or_else(|| home.as_ref().map(|h| h.join(".zeff")));
+        Machine::read(fs, home, zeff_home)
+    }
+
+    /// The machine with this home folder and engine folder, its roots read from the settings
+    /// file there. A file that cannot be read gives no roots, and one that is not valid TOML
+    /// gives none either: the settings of the launcher report it.
+    pub fn read(fs: &dyn FileSystem, home: Option<PathBuf>, zeff_home: Option<PathBuf>) -> Machine {
+        let mut roots = Vec::new();
+        let text = zeff_home
+            .as_ref()
+            .and_then(|folder| fs.read_to_string(&folder.join(CONFIG)).ok());
+        if let Some(text) = text
+            && let Ok(document) = toml::de::DeTable::parse(&text)
+            && let Some(table) = document.get_ref().get("roots")
+            && let toml::de::DeValue::Table(table) = table.get_ref()
+        {
+            for (key, value) in table.iter() {
+                let folder = match value.get_ref() {
+                    toml::de::DeValue::String(text) if !text.trim().is_empty() => {
+                        Ok(text.to_string())
+                    }
+                    toml::de::DeValue::String(_) => {
+                        Err("its folder in ~/.zeff/config.toml is empty".to_string())
+                    }
+                    _ => {
+                        Err("its folder in ~/.zeff/config.toml is not written as text".to_string())
+                    }
+                };
+                roots.push((key.get_ref().to_string(), folder));
+            }
+        }
+        Machine {
+            home,
+            zeff_home,
+            roots,
+        }
+    }
+
+    /// The folder this machine gives the root `name`, if it gives one.
+    pub fn root(&self, name: &str) -> Option<&Result<String, String>> {
+        self.roots
+            .iter()
+            .find(|(n, _)| n == name)
+            .map(|(_, folder)| folder)
+    }
 }
 
 /// Why a project could not be opened.
@@ -83,6 +164,7 @@ impl Project {
                 root,
                 manifest,
                 manifest_text: text,
+                machine: Machine::default(),
             }),
             Err(diagnostics) => Err(OpenError::Invalid { text, diagnostics }),
         }

@@ -79,3 +79,13 @@ Each loophole marked seen was tried as it was seen, and then by ways round the r
 **For the owner.** Nothing must be decided. Four readings are mine and his to overturn, recorded in `docs/decisions.md`. First, the setting is named `writable`. Second, a file that one script makes and another reads may still be made again, since otherwise two scripts could not be joined through a file. Third, a file in a declared folder that no recorded run wrote is read without a warning, since it may be data that was given. Fourth, the rules that look at earlier runs work under `zeff run` alone until step 28, because only `zeff run` keeps records. This is a breaking change: a script that saved into `data/` now needs `output/`, or the one line in `zeff.toml`.
 
 **Next.** Step 12, `[engine]` (model 2 · high): data roots and projects inside projects (L5 to L7, L14, L17).
+
+## 15 December 2026, step 12: data roots and projects inside projects
+
+The project file now names a data root, `lfs = {}`, and each computer says where its folder lies, under `[roots]` in `~/.zeff/config.toml`. So collaborators share one `zeff.toml`. A root that would open too much is refused when a script reads through it, with a new code, Z0720. That covers the whole disk, the home folder, Zeff's own folder with its keys, a folder holding the project, and a folder inside it. `zeff new` refuses to make a project inside another and names the outer one, and a script reads and writes nothing of a project that lies inside its own. A file name whose accented letters are stored in the other form is caught as a difference of case is (Z0702), so that a script written on the Mac does not fail on Linux. Section 2 and section 2.1 of the Engine Specification and the code tables are amended and logged.
+
+**Green.** The routine. The ten new tests of `roots_and_nesting.rs` and of the command line. The web host's tests.
+
+**For the owner.** Nothing must be decided. A project whose `zeff.toml` gives a root an absolute folder no longer opens: the folder moves to each machine's `config.toml`, and the release notes give the rewrite. One reading is mine and his to overturn: a computer's own folder for a root comes before a relative folder in the project file.
+
+**Next.** Step 13 of the checklist.

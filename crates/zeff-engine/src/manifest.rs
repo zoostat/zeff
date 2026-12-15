@@ -10,7 +10,8 @@
 //! network = false         # optional
 //!
 //! [data]
-//! lfs = { path = "D:/surveys/lfs" }
+//! lfs = {}                     # its folder on each machine: `~/.zeff/config.toml`, [roots]
+//! shared = { path = "../shared" }  # a folder the same from the project on every machine
 //! ```
 //!
 //! Every problem in the file is reported at once, each at the value that causes it. An unknown key
@@ -35,11 +36,16 @@ impl Edition {
 }
 
 /// A folder outside the project that scripts may read, declared under `[data]`.
+///
+/// The project names the root. Where it lies on a machine is that machine's to say, in
+/// `~/.zeff/config.toml` under `[roots]` (open decision #231, L7), so that collaborators share
+/// one `zeff.toml`. A `path` in the project file is a relative one, the same from the project
+/// on every machine, such as a folder beside it in one repository.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DataRoot {
     pub name: String,
-    /// As written; relative to the project folder unless absolute.
-    pub path: String,
+    /// As written, relative to the project folder; `None` when only the machine names it.
+    pub path: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -150,6 +156,15 @@ fn is_size(text: &str) -> bool {
 }
 
 /// A name a data root may have: letters, digits and `_`, not starting with a digit.
+/// A path that names a folder of one machine: absolute, a drive, or from the home folder.
+fn machine_path(text: &str) -> bool {
+    let bytes = text.as_bytes();
+    text.starts_with('/')
+        || text.starts_with('\\')
+        || text.starts_with('~')
+        || (bytes.len() >= 2 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':')
+}
+
 fn is_root_name(text: &str) -> bool {
     text.chars()
         .next()
@@ -425,11 +440,16 @@ impl Parser<'_> {
         let mut roots = Vec::new();
         for (key, value) in table.iter() {
             let name: &str = key.get_ref();
-            if !is_root_name(name) || name == "zeff" {
+            if !is_root_name(name) || name == "zeff" || name.len() == 1 {
                 let (message, help) = if name == "zeff" {
                     (
                         "`zeff` is the name of the data root that ships with the engine",
                         "choose another name for this folder",
+                    )
+                } else if is_root_name(name) {
+                    (
+                        "a data root's name has two characters or more",
+                        "one letter before `:` is read as a disk of Windows, as in `D:/surveys`. Write a name such as `lfs`",
                     )
                 } else {
                     (
@@ -447,11 +467,11 @@ impl Parser<'_> {
             }
             let DeValue::Table(inner) = value.get_ref() else {
                 self.content(
-                    format!("the data root `{name}` must be a table with a `path`"),
+                    format!("the data root `{name}` must be a table"),
                     span_of(value),
                     format!("this is {}", kind(value.get_ref())),
                     Some(format!(
-                        "write `{name} = {{ path = \"D:/surveys/{name}\" }}`"
+                        "write `{name} = {{}}`, and give its folder on this machine in ~/.zeff/config.toml under [roots]"
                     )),
                 );
                 continue;
@@ -472,22 +492,42 @@ impl Parser<'_> {
             }
             match self.string(inner, "path", &format!("the data root `{name}`")) {
                 Some((path, span)) if path.trim().is_empty() => {
-                    self.content("a data root needs a folder", span, "empty", None);
-                }
-                Some((path, _)) => roots.push(DataRoot {
-                    name: name.to_string(),
-                    path,
-                }),
-                None if !inner.contains_key("path") => {
                     self.content(
-                        format!("the data root `{name}` needs a `path`"),
-                        span_of(value),
-                        "`path` is missing",
+                        "a data root's `path` is empty",
+                        span,
+                        "empty",
                         Some(format!(
-                            "write `{name} = {{ path = \"D:/surveys/{name}\" }}`"
+                            "write `{name} = {{}}` and give the folder in ~/.zeff/config.toml under [roots]"
                         )),
                     );
                 }
+                // A folder of one machine: each machine says where the root lies on it (L7).
+                Some((path, span)) if machine_path(&path) => {
+                    self.content(
+                        format!("the data root `{name}` names a folder of one machine"),
+                        span,
+                        "the folder of this machine alone",
+                        Some(format!(
+                            "write `{name} = {{}}` here, and on each machine `{name} = \"{path}\"` under [roots] in ~/.zeff/config.toml. Then collaborators share this file"
+                        )),
+                    );
+                }
+                Some((path, span)) if path.contains('\\') => {
+                    self.content(
+                        format!("the data root `{name}` uses `\\`"),
+                        span,
+                        "paths are written with `/` on every system",
+                        Some("write `/` between folders".into()),
+                    );
+                }
+                Some((path, _)) => roots.push(DataRoot {
+                    name: name.to_string(),
+                    path: Some(path),
+                }),
+                None if !inner.contains_key("path") => roots.push(DataRoot {
+                    name: name.to_string(),
+                    path: None,
+                }),
                 None => {}
             }
         }
@@ -563,7 +603,7 @@ pub fn parse_manifest(file: &str, text: &str) -> Result<Manifest, Diagnostics> {
                 "`data` must be a table of data roots",
                 span_of(key),
                 format!("this is {}", kind(other)),
-                Some("write `[data]` and then `lfs = { path = \"...\" }`".into()),
+                Some("write `[data]` and then `lfs = {}`".into()),
             ),
         }
     }

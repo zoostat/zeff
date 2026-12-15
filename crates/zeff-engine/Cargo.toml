@@ -34,6 +34,7 @@ zeff-diagnostics.workspace = true
 zeff-dates.workspace = true
 zeff-hash.workspace = true
 encoding_rs = "=0.8.44"
+unicode-normalization = { version = "=0.1.26", default-features = false }
 
 [dev-dependencies]
 zeff-validation.workspace = true

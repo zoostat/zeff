@@ -2443,6 +2443,7 @@ dependencies = [
  "serde_json",
  "tempfile",
  "toml",
+ "unicode-normalization",
  "zeff-columns",
  "zeff-core",
  "zeff-data",

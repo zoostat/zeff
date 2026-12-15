@@ -7,7 +7,7 @@ Read a data file into a frame
 - `import("data/wages.csv")`: a file of the project, the type of each column guessed from its first 1,000 rows.
 - `import("data/wages.csv", types: {id: Str})`: a type declared where the guess is not the one wanted.
 - `import("data/sales.csv", decimal: ",", thousands: ".")`: a file written with a decimal comma.
-- `import("lfs:wages.csv")`: a file of a data root declared in `zeff.toml`.
+- `import("lfs:wages.csv")`: a file of a data root, named in `zeff.toml` and given its folder on each machine.
 - `import("zeff:wages.csv")`: a file that ships with Zeff.
 
 ## Description
@@ -36,7 +36,8 @@ changed or could not keep.
 ## Arguments
 - path: The file, written with `/` from the project folder, or `root:file` for a data root. A path
   outside the project is refused (Z0701), and one that differs only in case from the file's real
-  name is refused with the real spelling (Z0702).
+  name is refused with the real spelling (Z0702). A data root's folder comes from `[roots]` in
+  `~/.zeff/config.toml`, and a root that would open too much is refused (Z0720).
 - delim: The delimiter, one character. When omitted, `,` is used, or `;` or a tab when the first
   line has one of them and no comma.
 - header: Whether the first row names the columns. With `false` the columns are `v1`, `v2`, ….
