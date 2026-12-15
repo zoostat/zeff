@@ -98,7 +98,7 @@ Three entries were recorded for Zemp Lite, each decided at the owner's word and 
 - #402 colours `.yml` files in the editor.
 - #403 redraws Zemp Lite's bars after five drawings. It keeps the top bar clean in every place. It puts the project's files under Projects ▾ → Files ▸ and in a window opened by ⌘O or a click on the project's name, in place of the Project pane. It gives Paper two bars with three menus, no Run button and a temporary bar for problems. It hides Outline, adds Settings → Bars, and lists Help's Keyboard shortcuts page where it is found.
 
-A passing 503 that the owner met in Paper was traced to the seconds after a deployment and passed on; the Zemp Lite session placed its mend as step 24a of 0.4. The drawings and the 0.5 draft plan are kept outside the repository.
+A 503 that the owner met in Paper was passed on. The Zemp Lite session traced it to a window opened before the morning's deployments, which asked for an older release's Typst file that the host no longer has. Its mend, step 24a of 0.4 (`[engine]`, model 1 · high), answers such a file as gone and offers to load the new release. The drawings and the 0.5 draft plan are kept outside the repository.
 
 **Green.** No code changed; the register and the change log only.
 
