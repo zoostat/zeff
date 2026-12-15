@@ -129,3 +129,15 @@ A 503 that the owner met in Paper was passed on. The Zemp Lite session traced it
 **For the owner.** Nothing must be decided. The wording of Z0721 is his to change. Zemp Lite 0.5 fetches the two files after the start (#384).
 
 **Next.** Step 13c, `[engine]` (model 1 · high): what each reader would add to the browser's file.
+
+## 15 December 2026, step 13c: what each reader would add, and the ruling
+
+**Done.** A trial build outside the repository (`~/dev/handbook/browser-file-trial-0.11.0`) measured each planned reader in the browser's engine file. Its plain build is the repository's own, 3,769.6 kB as a host sends it. Parquet read adds 332 kB and written 214 kB more, Excel and OpenDocument 262 kB, zip 77 kB, Arrow files 24 kB, JSON 13 kB, `.gz` 34 kB. All together: 4,708 kB, 94 per cent of the limit, before Stata and four more releases.
+
+**The ruling** (engineering, as the plan foresaw): the heavy readers (Parquet, Excel and OpenDocument, zip) are a second file of the browser's build, about 1,450 kB as sent, fetched the first time such a file is imported. The light ones stay inside, and the engine's file is expected near 77 per cent. The native `zeff` is unchanged. A new step 19b builds the file. Details and every figure in `docs/decisions.md`.
+
+**Green.** No source changed. The routine on the documents.
+
+**For the owner.** Nothing must be decided. In the browser, a first import of a Parquet or Excel file will wait once for the readers' file.
+
+**Next.** Step 14, `[engine]` (model 2 · high): `zeff init`, and the lock that names its holder.
