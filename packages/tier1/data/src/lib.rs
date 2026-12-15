@@ -111,6 +111,7 @@ pub fn functions() -> Vec<Function> {
                         "a path that differs only in case from the file's name",
                     ),
                     DiagnosticDecl::new("Z0715", "no file at the path"),
+                    DiagnosticDecl::new("Z0719", "a path in `.zeff/` or `.zemp/`"),
                 ],
                 help: include_str!("../help/import.md"),
                 accuracy: None,
@@ -1336,8 +1337,9 @@ pub fn functions() -> Vec<Function> {
                     DiagnosticDecl::new("Z0716", "a format of a later release, or none"),
                     DiagnosticDecl::new(
                         "Z0707",
-                        "a path in a data root, outside the project, or in a folder that does not exist",
+                        "a path in a data root, outside the project, in a folder that scripts do not write into, or in one that does not exist",
                     ),
+                    DiagnosticDecl::new("Z0718", "the path of a file that a run has read"),
                     DiagnosticDecl::new("Z0401", "an opaque column, which a text file cannot hold"),
                     DiagnosticDecl::new("Z0110", "save inside a function"),
                 ],

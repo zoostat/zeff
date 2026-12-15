@@ -10,9 +10,11 @@ Write a table, a result, a plot or named values to a file
 - A record of named values is written as a `.typ` file of definitions for a paper to quote.
 
 ## Description
-Writes a table, a result or a plot to a file under the project folder, in the format the
+Writes a table, a result or a plot to a file of the project, in the format the
 extension of the path names. A path with no folder goes to `output/`, which is created as
-needed. Any other folder must exist, and a path outside the project is refused.
+needed. A path with a folder goes under `output/`, or under a folder that `zeff.toml` declares
+writable with `writable = ["paper/tables"]` under `[project]`, and that folder must exist. Any
+other path is refused (Z0707), and a file that a run has read is never overwritten (Z0718).
 
 A table, as `describe`, `summary`, `report` and the other table functions return it, is written
 as `.docx` for Word, `.tex` for LaTeX or `.typ` for Typst. A regression exports its summary table, with the lines

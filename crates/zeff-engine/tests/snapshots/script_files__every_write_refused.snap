@@ -1,0 +1,157 @@
+---
+source: crates/zeff-engine/tests/script_files.rs
+expression: text
+---
+--- the_input_replaced ---
+w.save("data/wages.csv")
+
+error[Z0707]: cannot write `data/wages.csv`: `data/` is not a folder that scripts write into
+ --> scripts/main.zeff:2:8
+  |
+2 | w.save("data/wages.csv")
+  |        ^^^^^^^^^^^^^^^^ scripts write into `output/` and the folders declared writable
+  |
+  = help: write `output/wages.csv`, or declare the folder in zeff.toml with `writable = ["data"]` under [project]
+
+--- a_new_file_in_data ---
+w.save("data/clean.csv")
+
+error[Z0707]: cannot write `data/clean.csv`: `data/` is not a folder that scripts write into
+ --> scripts/main.zeff:2:8
+  |
+2 | w.save("data/clean.csv")
+  |        ^^^^^^^^^^^^^^^^ scripts write into `output/` and the folders declared writable
+  |
+  = help: write `output/clean.csv`, or declare the folder in zeff.toml with `writable = ["data"]` under [project]
+
+--- into_scripts ---
+w.save("scripts/evil.csv")
+
+error[Z0707]: cannot write `scripts/evil.csv`: `scripts/` holds the project's scripts
+ --> scripts/main.zeff:2:8
+  |
+2 | w.save("scripts/evil.csv")
+  |        ^^^^^^^^^^^^^^^^^^ scripts write into `output/` and the folders declared writable
+  |
+  = help: write `output/evil.csv`. No script writes into `scripts/`, `functions/`, `.zeff/` or `.zemp/`
+
+--- into_the_runs ---
+w.save(".zeff/runs/fake.csv")
+
+error[Z0707]: cannot write `.zeff/runs/fake.csv`: the engine keeps `.zeff/` for itself
+ --> scripts/main.zeff:2:8
+  |
+2 | w.save(".zeff/runs/fake.csv")
+  |        ^^^^^^^^^^^^^^^^^^^^^ scripts write into `output/` and the folders declared writable
+  |
+  = help: write `output/fake.csv`. No script writes into `scripts/`, `functions/`, `.zeff/` or `.zemp/`
+
+--- into_functions ---
+w.save("functions/helpers.csv")
+
+error[Z0707]: cannot write `functions/helpers.csv`: `functions/` holds the project's functions
+ --> scripts/main.zeff:2:8
+  |
+2 | w.save("functions/helpers.csv")
+  |        ^^^^^^^^^^^^^^^^^^^^^^^ scripts write into `output/` and the folders declared writable
+  |
+  = help: write `output/helpers.csv`. No script writes into `scripts/`, `functions/`, `.zeff/` or `.zemp/`
+
+--- into_zemp ---
+w.save(".zemp/views.csv")
+
+error[Z0707]: cannot write `.zemp/views.csv`: Zemp keeps `.zemp/` for itself
+ --> scripts/main.zeff:2:8
+  |
+2 | w.save(".zemp/views.csv")
+  |        ^^^^^^^^^^^^^^^^^ scripts write into `output/` and the folders declared writable
+  |
+  = help: write `output/views.csv`. No script writes into `scripts/`, `functions/`, `.zeff/` or `.zemp/`
+
+--- into_the_cache ---
+w.save(".zeff/cache/result.csv")
+
+error[Z0707]: cannot write `.zeff/cache/result.csv`: the engine keeps `.zeff/` for itself
+ --> scripts/main.zeff:2:8
+  |
+2 | w.save(".zeff/cache/result.csv")
+  |        ^^^^^^^^^^^^^^^^^^^^^^^^ scripts write into `output/` and the folders declared writable
+  |
+  = help: write `output/result.csv`. No script writes into `scripts/`, `functions/`, `.zeff/` or `.zemp/`
+
+--- capitals ---
+w.save("Scripts/evil.csv")
+
+error[Z0707]: cannot write `Scripts/evil.csv`: `scripts/` holds the project's scripts
+ --> scripts/main.zeff:2:8
+  |
+2 | w.save("Scripts/evil.csv")
+  |        ^^^^^^^^^^^^^^^^^^ scripts write into `output/` and the folders declared writable
+  |
+  = help: write `output/evil.csv`. No script writes into `scripts/`, `functions/`, `.zeff/` or `.zemp/`
+
+--- capitals_of_the_engine ---
+w.save(".ZEFF/runs/fake.csv")
+
+error[Z0707]: cannot write `.ZEFF/runs/fake.csv`: the engine keeps `.zeff/` for itself
+ --> scripts/main.zeff:2:8
+  |
+2 | w.save(".ZEFF/runs/fake.csv")
+  |        ^^^^^^^^^^^^^^^^^^^^^ scripts write into `output/` and the folders declared writable
+  |
+  = help: write `output/fake.csv`. No script writes into `scripts/`, `functions/`, `.zeff/` or `.zemp/`
+
+--- out_of_output_and_back ---
+w.save("output/../scripts/evil.csv")
+
+error[Z0707]: cannot write `output/../scripts/evil.csv`: `scripts/` holds the project's scripts
+ --> scripts/main.zeff:2:8
+  |
+2 | w.save("output/../scripts/evil.csv")
+  |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ scripts write into `output/` and the folders declared writable
+  |
+  = help: write `output/evil.csv`. No script writes into `scripts/`, `functions/`, `.zeff/` or `.zemp/`
+
+--- beside_the_project_file ---
+w.save("./wages.csv")
+
+error[Z0707]: cannot write `./wages.csv`: it would lie in the project folder itself, beside `zeff.toml`
+ --> scripts/main.zeff:2:8
+  |
+2 | w.save("./wages.csv")
+  |        ^^^^^^^^^^^^^ scripts write into `output/` and the folders declared writable
+  |
+  = help: write `output/wages.csv`. A bare name, `wages.csv`, goes there too
+
+--- a_folder_not_declared ---
+w.save("results/wages.csv")
+
+error[Z0707]: cannot write `results/wages.csv`: `results/` is not a folder that scripts write into
+ --> scripts/main.zeff:2:8
+  |
+2 | w.save("results/wages.csv")
+  |        ^^^^^^^^^^^^^^^^^^^ scripts write into `output/` and the folders declared writable
+  |
+  = help: write `output/wages.csv`, or declare the folder in zeff.toml with `writable = ["results"]` under [project]
+
+--- an_export ---
+w.describe().export("scripts/table.tex")
+
+error[Z0707]: cannot write `scripts/table.tex`: `scripts/` holds the project's scripts
+ --> scripts/main.zeff:2:21
+  |
+2 | w.describe().export("scripts/table.tex")
+  |                     ^^^^^^^^^^^^^^^^^^^ scripts write into `output/` and the folders declared writable
+  |
+  = help: write `output/table.tex`. No script writes into `scripts/`, `functions/`, `.zeff/` or `.zemp/`
+
+--- an_export_into_data ---
+w.describe().export("data/table.tex")
+
+error[Z0707]: cannot write `data/table.tex`: `data/` is not a folder that scripts write into
+ --> scripts/main.zeff:2:21
+  |
+2 | w.describe().export("data/table.tex")
+  |                     ^^^^^^^^^^^^^^^^ scripts write into `output/` and the folders declared writable
+  |
+  = help: write `output/table.tex`, or declare the folder in zeff.toml with `writable = ["data"]` under [project]

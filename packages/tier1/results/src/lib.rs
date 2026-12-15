@@ -391,8 +391,9 @@ pub fn functions() -> Vec<Function> {
                     ),
                     DiagnosticDecl::new(
                         "Z0707",
-                        "a path outside the project or in a data root, a folder other than `output/` that does not exist, or a file that cannot be written",
+                        "a path outside the project or in a data root, a folder that scripts do not write into, a folder other than `output/` that does not exist, or a file that cannot be written",
                     ),
+                    DiagnosticDecl::new("Z0718", "the path of a file that a run has read"),
                     DiagnosticDecl::new(
                         "Z0716",
                         "a path with no extension, an extension that is not a format `export` writes, or the format of a figure for a table or of a table for a plot",

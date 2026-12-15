@@ -325,7 +325,7 @@ fn export_values(
 }
 
 /// `x.export(path)` on a table or a result (catalogue row 165): the table with its title, or the
-/// result's summary table, as a Word or LaTeX file under the project folder. A bare file name
+/// result's summary table, as a Word or LaTeX file where scripts write. A bare file name
 /// goes to `output/`, which the project's file interface creates as needed. A plot is written
 /// as a figure, with `size:` and `notes:` ([`export_plot`]).
 pub fn export(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> {

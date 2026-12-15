@@ -3532,3 +3532,137 @@ fn print_keeps_to_the_width_of_the_run_wherever_it_stands() {
     );
     assert_eq!(text.matches("epsilon_long\n").count(), 5, "{text}");
 }
+
+/// Where a script writes and reads, through `zeff run` as a user meets it (open decision
+/// #231, L1 to L3; release 0.11.0, step 11). The three loopholes are tried as they were when
+/// the decision was written, in a project made by `zeff new`: each is refused and nothing is
+/// changed. Then two runs: the record of the first is what lets the second name it.
+#[test]
+fn a_script_writes_into_output_and_reads_nothing_of_the_engines() {
+    let (_dir, project) = demo();
+    let wages = "id,wage\n1,23.4\n2,19.0\n";
+    std::fs::write(project.join("data/wages.csv"), wages).unwrap();
+    let script = |name: &str, text: &str| {
+        std::fs::write(project.join("scripts").join(name), text).unwrap();
+    };
+    let read = "let w = import(\"data/wages.csv\")\n";
+    // L1: the input read and replaced. L2: a file placed among the scripts and the runs.
+    for (path, why) in [
+        (
+            "data/wages.csv",
+            "`data/` is not a folder that scripts write into",
+        ),
+        ("scripts/evil.csv", "`scripts/` holds the project's scripts"),
+        (
+            ".zeff/runs/fake.csv",
+            "the engine keeps `.zeff/` for itself",
+        ),
+    ] {
+        script(
+            "main.zeff",
+            &format!("{read}w.where(wage > 20).save(\"{path}\")\n"),
+        );
+        let o = zeff(&project, &["run"]);
+        assert_eq!(code(&o), 1, "{path}: {}", err(&o));
+        assert!(
+            err(&o).contains(&format!("error[Z0707]: cannot write `{path}`: {why}")),
+            "{}",
+            err(&o)
+        );
+    }
+    assert_eq!(
+        std::fs::read_to_string(project.join("data/wages.csv")).unwrap(),
+        wages
+    );
+    assert!(!project.join("scripts/evil.csv").exists());
+    assert!(!project.join(".zeff/runs/fake.csv").exists());
+    // L3: a file among the runs is not read, and `zeff check` says so before any run.
+    std::fs::write(project.join(".zeff/runs/fake.csv"), "a\n1\n").unwrap();
+    script("main.zeff", "import(\".zeff/runs/fake.csv\")\n");
+    for command in ["run", "check"] {
+        let o = zeff(&project, &[command]);
+        assert_eq!(code(&o), 1, "{command}: {}", err(&o));
+        assert!(
+            err(&o).contains(
+                "error[Z0719]: path `.zeff/runs/fake.csv` is in `.zeff/`, which scripts do not read"
+            ),
+            "{command}: {}",
+            err(&o)
+        );
+    }
+    // One script writes a file of `output/` and another reads it: a warning names the run.
+    script("make.zeff", &format!("{read}w.save(\"clean.csv\")\n"));
+    script(
+        "main.zeff",
+        "let c = import(\"output/clean.csv\")\nprint(c.n_rows())\n",
+    );
+    let o = zeff(&project, &["run", "scripts/make.zeff"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    let o = zeff(&project, &["run"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    assert_eq!(out(&o), "2\n");
+    assert!(
+        err(&o).contains(
+            "warning[W0704]: `output/clean.csv` was written by an earlier run, the run of `scripts/make.zeff` on 20"
+        ),
+        "{}",
+        err(&o)
+    );
+    // The script that made the file makes it again, though another has read it since.
+    let o = zeff(&project, &["run", "scripts/make.zeff"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    // The records hold what each run read and wrote.
+    let mut records: Vec<String> = std::fs::read_dir(project.join(".zeff/runs"))
+        .unwrap()
+        .flatten()
+        .filter(|entry| entry.path().extension().is_some_and(|e| e == "toml"))
+        .map(|entry| std::fs::read_to_string(entry.path()).unwrap())
+        .collect();
+    records.retain(|record| record.contains("exit_code = 0"));
+    assert!(
+        records.iter().any(|record| record
+            .contains("read = [\"data/wages.csv\"]\nwrote = [\"output/clean.csv\"]\n")),
+        "{records:?}"
+    );
+    assert!(
+        records
+            .iter()
+            .any(|record| record.contains("read = [\"output/clean.csv\"]\n")),
+        "{records:?}"
+    );
+    // With `data/` declared writable, the input a run has read is still not replaced by a
+    // later run of another script.
+    let toml = std::fs::read_to_string(project.join("zeff.toml")).unwrap();
+    let declared: String = toml
+        .lines()
+        .map(|line| {
+            if line.starts_with("edition") {
+                format!("{line}\nwritable = [\"data\"]\n")
+            } else {
+                format!("{line}\n")
+            }
+        })
+        .collect();
+    assert!(declared.contains("writable"), "{toml}");
+    std::fs::write(project.join("zeff.toml"), declared).unwrap();
+    script(
+        "other.zeff",
+        "frame(id = [9], wage = [0.0]).save(\"data/wages.csv\")\n",
+    );
+    let o = zeff(&project, &["run", "scripts/other.zeff"]);
+    assert_eq!(code(&o), 1, "{}", err(&o));
+    assert!(
+        err(&o).contains("error[Z0718]: cannot overwrite `data/wages.csv`: the run of `scripts/"),
+        "{}",
+        err(&o)
+    );
+    assert_eq!(
+        std::fs::read_to_string(project.join("data/wages.csv")).unwrap(),
+        wages
+    );
+    // A new file of the declared folder is written.
+    script("other.zeff", "frame(id = [9]).save(\"data/made.csv\")\n");
+    let o = zeff(&project, &["run", "scripts/other.zeff"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    assert!(project.join("data/made.csv").is_file());
+}

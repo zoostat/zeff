@@ -28,7 +28,7 @@ Column<Float>: 3 values
 ## Rules worth knowing
 - `zeff run` runs `scripts/main.zeff`, or the script named. Each script is a program of its own, and scripts do not include one another.
 - Paths are written from the project's folder, with `/` on every system: `import("data/wages.csv")`. A file outside the project is refused unless its folder is declared in `zeff.toml`.
-- `save` and `export` write only inside the project.
+- `save` and `export` write into `output/`, and into a folder that `zeff.toml` declares with `writable = ["data/derived"]`. They write nowhere else, and never over a file that a run has read.
 - `seed(n)` stands once, before anything draws. A second one, or one after a draw, is an error.
 - Without `seed` the engine chooses one at the first draw and prints it, so that the run can be repeated.
 - Two statements that are the same draw different numbers, as the example shows. A statement added that draws changes the draws after it, and one that draws nothing changes none.

@@ -99,6 +99,7 @@ WARNINGS AND NOTES
     Z0701   a path outside the project and its data roots
     Z0702   a path that differs only in case from the file's name
     Z0715   no file at the path
+    Z0719   a path in `.zeff/` or `.zemp/`
 
 A COMMON MISTAKE
     Misspelling the name of the file. Nothing is read in its place, and the message offers the nearest name:

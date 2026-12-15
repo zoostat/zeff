@@ -1,6 +1,6 @@
 //! `save` (catalogue row 124; Language Reference, section 6.1, "Saving"; section 3.8, "CSV
 //! writing", "Exports" and "Paths"; section 4.3; Engine and Project Specification, section 2,
-//! "Writes"; release 0.6.0, step 15): a frame written as CSV or TSV under the project folder,
+//! "Writes"; release 0.6.0, step 15): a frame written as CSV or TSV where scripts write,
 //! the format chosen by the extension or `format:`. The writing rules of section 3.8: UTF-8
 //! without a byte-order mark unless `bom: true`, LF line endings, fields quoted only when they
 //! hold the delimiter, a quote or a line break, `NA` as an empty cell, `Inf` as `Inf`, Floats as

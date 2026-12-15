@@ -1,0 +1,21 @@
+---
+source: crates/zeff-engine/tests/script_files.rs
+expression: text
+---
+--- by_the_run_that_read_it ---
+error[Z0718]: cannot overwrite `data/wages.csv`: this run read it
+ --> scripts/main.zeff:2:25
+  |
+2 | w.where(wage > 20).save("data/wages.csv")
+  |                         ^^^^^^^^^^^^^^^^ a file that a run has read is never overwritten
+  |
+  = help: save under another name, as in `output/wages_new.csv`. The file that was read stays as it was, so that the run can be repeated
+
+--- by_a_later_run ---
+error[Z0718]: cannot overwrite `data/wages.csv`: the run of `scripts/main.zeff` on 2026-11-22 at 14:03:22 read it
+ --> scripts/other.zeff:1:36
+  |
+1 | frame(id = [9], wage = [0.0]).save("data/wages.csv")
+  |                                    ^^^^^^^^^^^^^^^^ a file that a run has read is never overwritten
+  |
+  = help: save under another name, as in `output/wages_new.csv`. If a script makes this file, remove the file and run that script again

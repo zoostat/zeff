@@ -130,10 +130,16 @@ fn the_boundaries_say_their_code_and_their_reason() {
             "cannot write `../x.csv`: it is outside the project",
         ),
         (
-            "a folder that does not exist",
+            "a folder that scripts do not write into",
             "frame(x = [1]).save(\"nowhere/x.csv\")",
             "Z0707",
-            "the folder `nowhere/` does not exist",
+            "`nowhere/` is not a folder that scripts write into",
+        ),
+        (
+            "a folder under `output/` that does not exist",
+            "frame(x = [1]).save(\"output/nowhere/x.csv\")",
+            "Z0707",
+            "the folder `output/nowhere/` does not exist",
         ),
         (
             "`save` inside a function",
@@ -195,6 +201,7 @@ fn every_message() {
         "frame(x = [1]).save(\"zeff:x.csv\")\n",
         "frame(x = [1]).save(\"../x.csv\")\n",
         "frame(x = [1]).save(\"nowhere/x.csv\")\n",
+        "frame(x = [1]).save(\"output/nowhere/x.csv\")\n",
         "fn keep(d: Frame) -> Nothing {\n    d.save(\"output/x.csv\")\n}\nkeep(frame(x = [1]))\n",
         "frame(x = [1]).save(\"output/x.csv\")\n",
     ];

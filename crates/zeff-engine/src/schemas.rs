@@ -243,7 +243,7 @@ impl Schemas for SchemaCache<'_> {
                 Some(_) | None => SchemaLookup::Unknown,
             };
         }
-        let path: PathBuf = match self.project.resolve_read(self.fs, &request.path) {
+        let path: PathBuf = match self.project.resolve_script_read(self.fs, &request.path) {
             Ok(path) => path,
             Err(problem) => {
                 return SchemaLookup::Problem(problem.diagnostic(

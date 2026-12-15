@@ -72,6 +72,8 @@ fn run(engine: &str, on: Option<&str>, script: &str, calls: &[CallMade]) -> RunR
         script: script.to_string(),
         exit_code: 0,
         calls: calls.to_vec(),
+        read: Vec::new(),
+        wrote: Vec::new(),
     }
 }
 

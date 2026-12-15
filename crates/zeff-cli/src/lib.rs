@@ -1084,7 +1084,7 @@ fn run_command(
     // of runs. A project that cannot be written is no reason for the run to fail, and nothing
     // is printed for it.
     if let Ok(registry) = zeff_engine::registry::registry() {
-        let record = zeff_engine::runs::RunRecord::of(
+        let mut record = zeff_engine::runs::RunRecord::of(
             command.fs,
             &project,
             &shown,
@@ -1093,6 +1093,10 @@ fn run_command(
             build_kind(),
             registry,
         );
+        // What the run read and wrote, so that a later run overwrites no file this one read
+        // and can name the run that wrote a file it reads (open decision #231, L1 and L3).
+        record.read = outcome.output.files_read.clone();
+        record.wrote = outcome.output.files_written.clone();
         let _ = zeff_engine::runs::keep(command.fs, &project.root, &record);
         if as_json {
             // Each statement with its result's type and dimensions, what it printed and said,

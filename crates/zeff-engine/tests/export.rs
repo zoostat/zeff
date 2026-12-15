@@ -15,8 +15,11 @@ fn project() -> (MemoryFileSystem, Project) {
     let fs = MemoryFileSystem::new();
     fs.add_file(
         "/p/zeff.toml",
-        format!("[project]\nname = \"p\"\nzeff = \"{VERSION}\"\nedition = \"preview\"\n"),
+        format!(
+            "[project]\nname = \"p\"\nzeff = \"{VERSION}\"\nedition = \"preview\"\nwritable = [\"tables\"]\n"
+        ),
     );
+    fs.add_dir("/p/tables");
     fs.add_file("/p/data/wages.csv", WAGES);
     let project = Project::open(&fs, Path::new("/p")).unwrap();
     (fs, project)
@@ -42,7 +45,7 @@ fn a_table_is_written_as_word_and_latex_under_the_project() {
     assert!(!fs.is_dir(Path::new("/p/output")));
     let script = format!(
         "{SETUP}wages.describe().export(\"output/wages.docx\")\nwages.describe().export(\"wages.tex\")\n\
-         wages.describe().export(\"data/summary.tex\")\nwages.describe().export(\"wages.tex\")\n"
+         wages.describe().export(\"tables/summary.tex\")\nwages.describe().export(\"wages.tex\")\n"
     );
     let (code, stdout, stderr) = go(&fs, &project, &script);
     assert_eq!(code, 0, "{stderr}");
@@ -66,8 +69,12 @@ fn a_table_is_written_as_word_and_latex_under_the_project() {
         ),
         "{tex}"
     );
-    // An existing folder of the project takes a file as well; the written file is the writer's.
-    let summary = fs.read_to_string(Path::new("/p/data/summary.tex")).unwrap();
+    // A folder the project declares writable takes a file as well, where it exists; the
+    // written file is the writer's. Where a script writes and where it does not is tested in
+    // `script_files.rs`.
+    let summary = fs
+        .read_to_string(Path::new("/p/tables/summary.tex"))
+        .unwrap();
     assert!(summary.contains("\\begin{tabular}"), "{summary}");
     assert!(fs.is_file(Path::new("/p/data/wages.csv")));
 }

@@ -31,8 +31,8 @@ pub trait Files {
     }
 
     /// Write the bytes of a file a script exports or saves: `written` is the path in the script,
-    /// resolved under the project folder (Engine and Project Specification, section 2, "Writes";
-    /// Z0707 outside it). The default refuses, for a run that has no project to write into.
+    /// resolved under `output/` or a folder the project declares writable (Engine and Project
+    /// Specification, section 2, "Writes"; Z0707 elsewhere, Z0718 over a file a run has read). The default refuses, for a run that has no project to write into.
     fn write(&self, written: &str, _bytes: &[u8], span: Span, script: &str) -> Result<(), Fail> {
         Err(fail(
             Diagnostic::error(

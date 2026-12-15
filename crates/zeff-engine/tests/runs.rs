@@ -167,6 +167,8 @@ fn a_record_is_read_back_as_it_was_written() {
         script: "scripts/empty.zeff".to_string(),
         exit_code: 0,
         calls: Vec::new(),
+        read: Vec::new(),
+        wrote: Vec::new(),
     };
     assert_eq!(RunRecord::read(&none.text()), Some(none));
     for not in [
@@ -301,6 +303,8 @@ fn a_name_with_a_line_break_or_a_control_character_is_read_back() {
         script: "scripts/two\nlines\u{1}.zeff".to_string(),
         exit_code: 0,
         calls: Vec::new(),
+        read: Vec::new(),
+        wrote: Vec::new(),
     };
     let text = odd.text();
     assert!(

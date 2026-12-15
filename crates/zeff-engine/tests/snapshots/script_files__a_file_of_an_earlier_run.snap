@@ -1,0 +1,13 @@
+---
+source: crates/zeff-engine/tests/script_files.rs
+expression: text
+---
+--- written_by_a_recorded_run ---
+warning[W0704]: `output/clean.csv` was written by an earlier run, the run of `scripts/make.zeff` on 2026-11-22 at 14:03:22 (line 1)
+  = help: the result rests on that run. Run it again first if the file may be out of date, or write the file and read it in one script
+warning[W0704]: `data/derived/clean.csv` was written by an earlier run, the run of `scripts/make.zeff` on 2026-11-22 at 14:03:22 (line 3)
+  = help: the result rests on that run. Run it again first if the file may be out of date, or write the file and read it in one script
+
+--- written_by_no_recorded_run ---
+warning[W0704]: `output/given.csv` was not written by this run, and no recorded run wrote it (line 1)
+  = help: the result rests on a file that no script is known to make. Keep a file that is given in `data/`, or write the file and read it in one script

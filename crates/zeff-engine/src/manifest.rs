@@ -53,10 +53,77 @@ pub struct Manifest {
     /// The memory budget as written (`"3.5GB"`); it is applied by the engine worker (0.7.0).
     pub memory: Option<String>,
     pub network: bool,
+    /// The folders of the project, beside `output/`, that a script may write into (section 2,
+    /// "Writes"; open decision #231, L1): each a path from the project folder, its parts as
+    /// written, without a `/` at either end.
+    pub writable: Vec<String>,
     pub data_roots: Vec<DataRoot>,
 }
 
-const PROJECT_KEYS: [&str; 5] = ["name", "zeff", "edition", "memory", "network"];
+const PROJECT_KEYS: [&str; 6] = ["name", "zeff", "edition", "memory", "network", "writable"];
+
+/// The folders at the top of a project that no script writes into, whatever `writable` says
+/// (open decision #231, L2): the scripts, the project's functions and the engine's own two.
+pub const KEPT_FOLDERS: [&str; 4] = ["scripts", "functions", ".zeff", ".zemp"];
+
+/// Why a folder cannot be declared writable; `None` for one that can.
+fn unwritable_folder(text: &str) -> Option<(String, String)> {
+    let example =
+        "write a folder of the project, as in `writable = [\"data/derived\"]`".to_string();
+    if text.trim().is_empty() {
+        return Some(("a writable folder needs a name".into(), example));
+    }
+    if text.contains('\\') {
+        return Some((
+            format!("the writable folder `{text}` uses `\\`"),
+            "write `/` between folders, on every system".into(),
+        ));
+    }
+    let bytes = text.as_bytes();
+    let absolute = text.starts_with('/')
+        || (bytes.len() >= 2 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':');
+    let parts: Vec<&str> = text.split('/').filter(|p| !p.is_empty()).collect();
+    if absolute || text.contains(':') {
+        return Some((
+            format!("the writable folder `{text}` is outside the project"),
+            "a script writes only inside its project. ".to_string() + &example,
+        ));
+    }
+    if parts.contains(&"..") {
+        return Some((
+            format!("the writable folder `{text}` has `..` among its parts"),
+            "name the folder by its path from the project folder. ".to_string() + &example,
+        ));
+    }
+    if parts.iter().all(|p| *p == ".") {
+        return Some((
+            format!("`{text}` is the project folder itself"),
+            "the whole project is never writable: it holds the scripts and `zeff.toml`. "
+                .to_string()
+                + &example,
+        ));
+    }
+    if parts.contains(&".") {
+        return Some((
+            format!("the writable folder `{text}` has a `.` among its parts"),
+            example,
+        ));
+    }
+    let first = parts[0].to_lowercase();
+    if KEPT_FOLDERS.contains(&first.as_str()) {
+        let why = match first.as_str() {
+            "scripts" => "it holds the project's scripts",
+            "functions" => "it holds the project's functions",
+            _ => "the engine keeps it for itself",
+        };
+        return Some((
+            format!("`{text}` cannot be made writable: {why}"),
+            "no script writes into `scripts/`, `functions/`, `.zeff/` or `.zemp/`. ".to_string()
+                + &example,
+        ));
+    }
+    None
+}
 const TOP_KEYS: [&str; 3] = ["project", "data", "packages"];
 
 /// Whether `text` is an exact version: three numbers, and an optional pre-release tag (a
@@ -98,6 +165,7 @@ struct Project {
     edition: Edition,
     memory: Option<String>,
     network: bool,
+    writable: Vec<String>,
 }
 
 struct Parser<'a> {
@@ -243,6 +311,7 @@ impl Parser<'_> {
                 }
             },
         };
+        let writable = self.writable(table);
         for key in ["name", "zeff", "edition"] {
             if !table.contains_key(key) {
                 self.content(
@@ -268,7 +337,61 @@ impl Parser<'_> {
             edition: edition?,
             memory: memory.map(|m| m.0),
             network: network?,
+            writable: writable?,
         })
+    }
+
+    /// `writable` of `[project]`: a list of folders of the project (section 2, "Writes"). Each
+    /// is kept with its parts joined by `/`; one named twice is kept once.
+    fn writable(&mut self, table: &DeTable<'_>) -> Option<Vec<String>> {
+        let Some((_, value)) = table.get_key_value("writable") else {
+            return Some(Vec::new());
+        };
+        let DeValue::Array(items) = value.get_ref() else {
+            self.content(
+                "`writable` in [project] must be a list of folders",
+                span_of(value),
+                format!("this is {}", kind(value.get_ref())),
+                Some("write `writable = [\"data/derived\"]`".into()),
+            );
+            return None;
+        };
+        let mut folders: Vec<String> = Vec::new();
+        let mut sound = true;
+        for item in items {
+            let DeValue::String(text) = item.get_ref() else {
+                self.content(
+                    "a writable folder must be text",
+                    span_of(item),
+                    format!("this is {}", kind(item.get_ref())),
+                    Some(
+                        "write it between quotation marks, as in `writable = [\"data/derived\"]`"
+                            .into(),
+                    ),
+                );
+                sound = false;
+                continue;
+            };
+            if let Some((message, help)) = unwritable_folder(text) {
+                self.content(
+                    message,
+                    span_of(item),
+                    "cannot be made writable",
+                    Some(help),
+                );
+                sound = false;
+                continue;
+            }
+            let folder = text
+                .split('/')
+                .filter(|p| !p.is_empty())
+                .collect::<Vec<&str>>()
+                .join("/");
+            if !folders.contains(&folder) {
+                folders.push(folder);
+            }
+        }
+        sound.then_some(folders)
     }
 
     /// An edition this engine knows, or Z0706 naming the engine that does (section 2, "Editions").
@@ -473,6 +596,7 @@ pub fn parse_manifest(file: &str, text: &str) -> Result<Manifest, Diagnostics> {
             edition: project.edition,
             memory: project.memory,
             network: project.network,
+            writable: project.writable,
             data_roots,
         }),
         None => Err(parser.found),
@@ -502,6 +626,43 @@ mod tests {
         }
         for bad in ["3.5 GB", "GB", "0GB", "-1GB", "3.5gb", "3.5TB", "3.5", ""] {
             assert!(!is_size(bad), "{bad}");
+        }
+    }
+
+    #[test]
+    fn folders_that_can_and_cannot_be_declared_writable() {
+        for good in [
+            "data",
+            "data/derived",
+            "paper/tables/",
+            "Output",
+            "scripts2",
+            "a/scripts",
+        ] {
+            assert!(unwritable_folder(good).is_none(), "{good}");
+        }
+        for bad in [
+            "",
+            " ",
+            ".",
+            "./",
+            "a/./b",
+            "..",
+            "../x",
+            "a/../../x",
+            "/tmp",
+            "C:/x",
+            "lfs:x",
+            "a\\b",
+            "scripts",
+            "Scripts/x",
+            "functions",
+            ".zeff",
+            ".zeff/cache",
+            ".ZEMP",
+            ".zemp/views",
+        ] {
+            assert!(unwritable_folder(bad).is_some(), "{bad}");
         }
     }
 

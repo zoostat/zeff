@@ -226,13 +226,13 @@ error[Z0707]: cannot write `../wage.svg`: it is outside the project
 
 == missing_folder
 note: 6 rows with NA in wage dropped (line 2)
-error[Z0707]: cannot write `figures/wage.svg`: the folder `figures/` does not exist. `output/` is created as needed, another folder you create first
+error[Z0707]: cannot write `figures/wage.svg`: `figures/` is not a folder that scripts write into
  --> scripts/main.zeff:3:10
   |
 3 | p.export("figures/wage.svg")
-  |          ^^^^^^^^^^^^^^^^^^ files are written only under the project folder
+  |          ^^^^^^^^^^^^^^^^^^ scripts write into `output/` and the folders declared writable
   |
-  = help: write under the project, as in `output/wage.svg`
+  = help: write `output/wage.svg`, or declare the folder in zeff.toml with `writable = ["figures"]` under [project]
 
 == size_for_a_table
 error[Z0401]: `size:` belongs to the export of a plot, and this is a Table

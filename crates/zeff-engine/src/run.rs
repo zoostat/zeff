@@ -16,11 +16,41 @@ use zeff_registry::Registry;
 /// The files of a project, as a running script may read them: by the path rules of section 2.
 /// With the schema cache given, a data root's file is hashed as it is read and a change since
 /// the last run is warned about (W0701) after the statement that read it.
+///
+/// The run remembers what it has read and written (open decision #231, L1 and L3). A file it
+/// has read is never overwritten, nor one that a recorded run read and no run wrote (Z0718). A
+/// file read where scripts write is warned about unless this run wrote it (W0704).
 pub struct ProjectFiles<'a> {
     pub fs: &'a dyn FileSystem,
     pub project: &'a Project,
     pub schemas: Option<&'a crate::schemas::SchemaCache<'a>>,
     pub pending: std::cell::RefCell<Vec<Diagnostic>>,
+    pub seen: std::cell::RefCell<FilesSeen>,
+}
+
+/// What a run has read and written so far, each file by its path from the project folder as
+/// the file system really has it, so that two paths to one file through a link are one file.
+#[derive(Debug, Default)]
+pub struct FilesSeen {
+    /// Every file read, and every file written, once each, in the order met.
+    pub read: Vec<String>,
+    pub written: Vec<String>,
+    /// The files read before this run had written them: what it found, not what it made.
+    found: std::collections::BTreeSet<String>,
+    /// The files W0704 has been raised for, so that each is warned about once.
+    warned: std::collections::BTreeSet<String>,
+    /// The texts of the records of earlier runs, read from `.zeff/runs/` when first needed.
+    records: Option<Vec<String>>,
+}
+
+impl FilesSeen {
+    /// What the records of earlier runs say of the file `name`.
+    fn earlier(&mut self, fs: &dyn FileSystem, root: &Path, name: &str) -> crate::runs::Earlier {
+        let texts = self
+            .records
+            .get_or_insert_with(|| crate::runs::kept_texts(fs, root));
+        crate::runs::earlier(texts, name)
+    }
 }
 
 impl<'a> ProjectFiles<'a> {
@@ -30,6 +60,7 @@ impl<'a> ProjectFiles<'a> {
             project,
             schemas: None,
             pending: std::cell::RefCell::new(Vec::new()),
+            seen: std::cell::RefCell::new(FilesSeen::default()),
         }
     }
 }
@@ -47,7 +78,7 @@ impl Files for ProjectFiles<'_> {
         if let Some(name) = written.strip_prefix("zeff:") {
             return zeff_datasets::file(name).map(|bytes| bytes.len() as u64);
         }
-        let path = self.project.resolve_read(self.fs, written).ok()?;
+        let path = self.project.resolve_script_read(self.fs, written).ok()?;
         self.fs.metadata(&path).ok().map(|info| info.size)
     }
 
@@ -77,7 +108,7 @@ impl Files for ProjectFiles<'_> {
         }
         let path = self
             .project
-            .resolve_read(self.fs, written)
+            .resolve_script_read(self.fs, written)
             .map_err(|p| fail(p.diagnostic(written, span, script)))?;
         if self.fs.is_dir(&path) {
             return Err(fail(
@@ -135,17 +166,102 @@ impl Files for ProjectFiles<'_> {
                 );
             }
         }
+        // A file of the project: remembered, and warned about where it lies among the files
+        // scripts write and this run did not write it (open decision #231, L3).
+        if let Some(name) = self.project.known_as(self.fs, &path) {
+            let mut seen = self.seen.borrow_mut();
+            if !seen.read.contains(&name) {
+                seen.read.push(name.clone());
+            }
+            if !seen.written.contains(&name) {
+                seen.found.insert(name.clone());
+                if self.project.where_scripts_write(&name) && seen.warned.insert(name.clone()) {
+                    let earlier = seen.earlier(self.fs, &self.project.root, &name);
+                    let in_output = name.starts_with("output/");
+                    let warning = match earlier.wrote_by {
+                        Some(run) => Some(
+                            Diagnostic::warning(
+                                "W0704",
+                                format!("`{written}` was written by an earlier run, {run}"),
+                            )
+                            .help("the result rests on that run. Run it again first if the file may be out of date, or write the file and read it in one script"),
+                        ),
+                        None if in_output => Some(
+                            Diagnostic::warning(
+                                "W0704",
+                                format!("`{written}` was not written by this run, and no recorded run wrote it"),
+                            )
+                            .help("the result rests on a file that no script is known to make. Keep a file that is given in `data/`, or write the file and read it in one script"),
+                        ),
+                        None => None,
+                    };
+                    if let Some(warning) = warning {
+                        self.pending.borrow_mut().push(
+                            warning
+                                .in_file(script)
+                                .primary(span, "not written by this run"),
+                        );
+                    }
+                }
+            }
+        }
         Ok(bytes)
     }
 
-    /// Only under the project folder (section 2, "Writes"): `output/` is created as needed, any
-    /// other folder must exist, and a path outside the project, in a data root or through a link
-    /// is Z0707.
+    /// Only where scripts write (section 2, "Writes"): into `output/`, which is created as
+    /// needed, and into a folder declared writable, which must exist. A path outside the
+    /// project, in a data root, through a link, or in a folder scripts do not write into is
+    /// Z0707. A file a run has read is not overwritten (Z0718).
     fn write(&self, written: &str, bytes: &[u8], span: Span, script: &str) -> Result<(), Fail> {
-        let path = self
+        let (path, name) = self
             .project
-            .resolve_write(self.fs, written)
+            .resolve_script_write(self.fs, written)
             .map_err(|p| fail(p.diagnostic(written, span, script)))?;
+        // A file that a run found and read is an input, and stays as it was (open decision
+        // #231, L1): one this run read before writing it, or one a recorded run read that no
+        // run is recorded as having written.
+        if self.fs.is_file(&path) {
+            let mut seen = self.seen.borrow_mut();
+            // The reader, and whether it is this run.
+            let reader = if seen.found.contains(&name) {
+                Some(("this run".to_string(), true))
+            } else if seen.written.contains(&name) {
+                None
+            } else {
+                let earlier = seen.earlier(self.fs, &self.project.root, &name);
+                match (earlier.read_by, earlier.wrote_by) {
+                    (Some(run), None) => Some((run, false)),
+                    _ => None,
+                }
+            };
+            if let Some((reader, this_run)) = reader {
+                let last = written.rsplit('/').next().unwrap_or(written);
+                let (stem, extension) = match last.rsplit_once('.') {
+                    Some((stem, extension)) if !stem.is_empty() => (stem, format!(".{extension}")),
+                    _ => (last, String::new()),
+                };
+                let another =
+                    format!("save under another name, as in `output/{stem}_new{extension}`");
+                let help = if this_run {
+                    format!(
+                        "{another}. The file that was read stays as it was, so that the run can be repeated"
+                    )
+                } else {
+                    format!(
+                        "{another}. If a script makes this file, remove the file and run that script again"
+                    )
+                };
+                return Err(fail(
+                    Diagnostic::error(
+                        "Z0718",
+                        format!("cannot overwrite `{written}`: {reader} read it"),
+                    )
+                    .in_file(script)
+                    .primary(span, "a file that a run has read is never overwritten")
+                    .help(help),
+                ));
+            }
+        }
         let unwritable =
             |why: String| fail(PathProblem::Unwritable(why).diagnostic(written, span, script));
         if let Some(folder) = path.parent()
@@ -164,7 +280,12 @@ impl Files for ProjectFiles<'_> {
         }
         self.fs
             .write(&path, bytes)
-            .map_err(|e| unwritable(e.to_string()))
+            .map_err(|e| unwritable(e.to_string()))?;
+        let mut seen = self.seen.borrow_mut();
+        if !seen.written.contains(&name) {
+            seen.written.push(name);
+        }
+        Ok(())
     }
 }
 
@@ -624,6 +745,11 @@ fn run_controlled(
                 .and_then(crate::budget::parse_size)
         }));
     let result = interpreter.run(&mut output);
+    {
+        let mut seen = files.seen.borrow_mut();
+        output.files_read = std::mem::take(&mut seen.read);
+        output.files_written = std::mem::take(&mut seen.written);
+    }
     for (statement, columns) in std::mem::take(&mut output.produced) {
         schemas.record_run(statement, columns);
     }

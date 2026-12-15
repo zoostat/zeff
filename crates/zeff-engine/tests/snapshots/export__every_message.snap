@@ -27,13 +27,13 @@ error[Z0707]: cannot write `zeff:wages.docx`: it is outside the project
   |
   = help: write under the project, as in `output/wages.docx`
 --- missing_folder
-error[Z0707]: cannot write `results/wages.docx`: the folder `results/` does not exist. `output/` is created as needed, another folder you create first
+error[Z0707]: cannot write `results/wages.docx`: `results/` is not a folder that scripts write into
  --> scripts/main.zeff:2:25
   |
 2 | wages.describe().export("results/wages.docx")
-  |                         ^^^^^^^^^^^^^^^^^^^^ files are written only under the project folder
+  |                         ^^^^^^^^^^^^^^^^^^^^ scripts write into `output/` and the folders declared writable
   |
-  = help: write under the project, as in `output/wages.docx`
+  = help: write `output/wages.docx`, or declare the folder in zeff.toml with `writable = ["results"]` under [project]
 --- missing_folder_under_output
 error[Z0707]: cannot write `output/tables/wages.docx`: the folder `output/tables/` does not exist. `output/` is created as needed, another folder you create first
  --> scripts/main.zeff:2:25

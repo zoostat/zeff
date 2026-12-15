@@ -1936,3 +1936,14 @@ At the owner's word ("Any other gaps can you identify", then "Yes, record all si
 ## 15 December 2026 — zeff_open_decisions.md, #401 and #402 new and decided
 
 At the owner's word ("Plan a complete yml file with all possible options. can yml file be colored?", then "Yes, record both"), two new entries, decided. #401: the 63 settings of a paper's settings file under #124's nine tabs, with their names, values and defaults, built in four parts from Zemp Lite 0.5. #402: YAML files coloured in Zemp Lite's editor (Zemp Lite 0.5). No normative text changes now; section 8 and section 5 of the Zemp Specification are amended at the building steps, logged.
+
+## 15 December 2026 — zeff_engine_specification.md, section 2; zeff_language_reference.md, sections 3.8 and 11.1: where a script writes and reads (#231, L1 to L3 and L15; release 0.11.0, step 11)
+
+The decision of 13 December 2026 on open decision #231 (option A, with the owner's two choices: `data/` not writable unless declared, and a file of `output/` from an earlier run read with a warning) is applied to the normative text, as the entry says it must be: "section 2's rules 'Writes' and 'Paths from the root' change".
+
+- **Engine Specification, section 2, the rule "Writes".** Was: `save` and `export` write only under the project folder. Now: into `output/` and into a folder the project file names under `writable`, never into `scripts/`, `functions/`, `.zeff/` or `.zemp/`, never beside `zeff.toml`, and never over a file a run has read (Z0718). The example of `zeff.toml` gains the line `writable = ["data/derived"]`.
+- **The rule "Paths from the root".** Added: a script reads nothing of `.zeff/` or `.zemp/` (Z0719), and a file read from where scripts write that the run did not write itself is warned about (W0704).
+- **The rule "Recorded runs".** Added: the files a run read and the files it wrote, which the two rules above rest on.
+- **Language Reference, section 3.8, the row "Paths"**, which now names the three rules, and **section 11.1**, which gains the rows of Z0718, Z0719 and W0704.
+
+One reading of the decision is made here and recorded in `docs/decisions.md`: "a file that a recorded run has read is never overwritten" protects a file that a run found, and not a file that a recorded run wrote. Without that, a script could never again write a file once another script had read it, and L10 of the same entry keeps scripts joined through files. The key `writable`, under `[project]`, and the three codes are the engineering the entry left to this release.

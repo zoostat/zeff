@@ -116,6 +116,12 @@ pub struct Output {
     pub allowed: Vec<Allowed>,
     /// Under `zeff test`: every `assert` the run evaluated, in order.
     pub checks: Vec<Check>,
+    /// The files of the project the run read and those it wrote, each once, by its path from
+    /// the project folder, in the order met: what the run's record keeps, so that a later run
+    /// does not overwrite a file this one read and can name the run that wrote a file it reads
+    /// (open decision #231, L1 and L3).
+    pub files_read: Vec<String>,
+    pub files_written: Vec<String>,
 }
 
 /// An `assert` evaluated under `zeff test`, where a failed one is kept and the script carries

@@ -64,160 +64,18 @@ Causal graphs and validation: sixteen functions in three new packages (`identify
 
 The owner's "Start release 0.11.0" opened a checklist of 68 steps in ten blocks. His "Postpone to later releases if possible" moved five owner-only items: #151, #31 and #155 to 0.15.0, the reader test to 0.14.0, and no install is waited for. "go, as recommended" moved fourteen steps more: ten to 0.12.0 and four to 0.13.0, which left 53 to build. Step 1 set the version to `0.11.0-dev`. Step 2 recorded the opening's decisions (#388, #389) and made its amendments. Step 3 upgraded fifteen of seventeen outside packages, each with the routine. Arrow, `rustls` and `ureq` are held back, with reasons. Step 4 made `zeff fmt` write #376's layout, with points A to I taken as recommended. Step 5 formatted every script, help example and specification passage again, and 113 outputs moved by line numbers alone. Step 6 indents a line as it is typed in the language server, with point J taken as recommended. No result changed. Points A to J of #376 are the owner's to overturn.
 
-## 14 December 2026, step 7: the headings of printed results
+## 14 December 2026, steps 7 to 10g of release 0.11.0: the house style (folded)
 
-Every heading the engine prints takes a colon after its name and commas between its facts (#386, point 1): `w: 18,412 rows × 11 variables, panel worker × year`, `t_test: Welch two-sample, wage by union`, `reg: log(wage) ~ educ + exper` with `R² 0.184, adjusted R² 0.184` on its last line, `plot: w, wage against educ`, the four lines of the owner's mockup, now held by a test. The help pages' own head lines, the lists of `zeff help` and the diagnostic titles keep their marks until step 9.
+Open decision #386 was applied to everything the engine prints and to every page. Step 7 gave each printed heading a colon after its name and commas between its facts (`reg: log(wage) ~ educ + exper`), and showed three ways that no figure moved. Step 8 built `xtask check-style`, which first counted 3,405 places. Step 9, split into 9a to 9e, retitled the 154 code pages and the help head lines and reworded about 800 messages: a semicolon between clauses became two sentences, and "carried", "held", "shipped" and "mended" gave way to plain words. The forms are points A to L under #386, taken as recommended and the owner's to overturn. Step 10, split into 10a to 10g by package, rewrote about 2,440 places in the help pages, the language pages, the method pages and the code pages, each long sentence parted by hand with its formulas unchanged. From 10g the check refuses every area, so a place in a message, a help page or a front page fails the routine. Printed outputs of the conformance record and the benchmark moved in wording alone, and each old digest was reproduced with the old words. The web host's own tests, which the routine does not run, are run by hand when messages change. Beside the release, #391 was decided (option A, built at 0.13.0), and the refusal of `plot` on a `margins` result was placed at step 64b.
 
-No figure changed, and that was shown three ways. The stored texts (676 files) were written again from the commit before by fixed rules, and the engine then printed exactly that. The conformance report's 153 digests that moved were traced to their texts, by building the earlier engine beside this one: each is the old text with its heading changed, the three files of figures differing only in the line of a diagram's key. The benchmark's old digests were reproduced, at up to ten million rows, by turning the headings back.
+## 15 December 2026, step 11: where a script writes and reads
 
-**Green.** The routine. The four new tests of `headings.rs`. The rule check over every stored file. The exported sample files rebuilt and checked.
+Open decision #231, loopholes L1 to L3 and L15, is closed in the engine. A script writes into `output/` and into the folders that `zeff.toml` names with `writable = ["data/derived"]`, and nowhere else: not into `data/`, `scripts/`, `functions/`, `.zeff/` or `.zemp/`, not beside `zeff.toml`, and not through a link that leads to any of them (Z0707). A file that a run has read is never overwritten (Z0718, new), and the message names the run. A script reads nothing of `.zeff/` or `.zemp/` (Z0719, new). A file of `output/` that the run did not write itself is read with a warning that names the run that wrote it (W0704, new). The record of a run now lists the files it read and wrote. Section 2 of the Engine Specification and the code tables of the Language Reference are amended and logged.
 
-**For the owner.** Nothing must be decided. Eight forms the rule leaves open are recorded under #386 as points A to H, taken as recommended and his to overturn: among them a distribution's parameters written with `=` (`normal distribution: mean = 0, sd = 1`), a failed value (`failed: Z0001 at line 1, the fit did not converge`), and the instruments of `ivreg` on two lines.
+Each loophole marked seen was tried as it was seen, and then by ways round the remedy: capitals, a path that climbs out of `output/` and back, a link inside the project, a hard link. All are refused, with nothing changed on the disk. The samples are unchanged.
 
-**Next.** Step 8, `[engine]` (model 2 · high): the style check `xtask check-style` (#386).
+**Green.** The routine. The 13 new tests of `script_files.rs` and of the command line. The web host's tests.
 
-## 14 December 2026, step 8: the house-style check
+**For the owner.** Nothing must be decided. Four readings are mine and his to overturn, recorded in `docs/decisions.md`. First, the setting is named `writable`. Second, a file that one script makes and another reads may still be made again, since otherwise two scripts could not be joined through a file. Third, a file in a declared folder that no recorded run wrote is read without a warning, since it may be data that was given. Fourth, the rules that look at earlier runs work under `zeff run` alone until step 28, because only `zeff run` keeps records. This is a breaking change: a script that saved into `data/` now needs `output/`, or the one line in `zeff.toml`.
 
-`cargo run -p xtask -- check-style` lists every place that breaks the house style (#386) in the messages, the help pages and the front pages: a long dash in a title, a semicolon between clauses, a second colon in a sentence, a sentence over 40 words, the four private words, and a raised dot or an arrow in running text. It reads messages as users see them, from the 947 stored outputs and the help examples. It is part of the routine and of GitHub's checks, as a report: it refuses nothing until steps 9 and 10 have cleared the texts. Places kept on purpose go in `tools/xtask/style-exceptions.txt` with their reason.
-
-The first count is 3,405 places: 806 messages, 2,595 in help pages and 4 in the front pages. Most are semicolons (2,490), then long sentences (494), private words (187, most of them "held" and "shipped") and the 154 titles of the diagnostic pages.
-
-**Green.** The routine, with the new part; 14 unit tests of the check on fixtures.
-
-**For the owner.** Nothing must be decided. One reading is mine and his to overturn: a label at the start of a line (`note:`, `= help:`, an argument's name) is not counted as a colon, so `note: data/x.csv read as CSV: 20 rows` has one.
-
-**Next.** Step 9, `[function]` (model 2 · high): the titles of the diagnostic pages and every message the check lists.
-
-## 14 December 2026, step 9a: the titles and the help head lines
-
-Step 9 was split into five (9a to 9e), since the messages it rewords are about 800 in some twenty parts of the engine. 9a is done: the 154 diagnostic pages are titled `W0101: a binding hides a built-in function`, and every head line of help takes a colon and commas, as the printed results did at step 7 (`where: Keep the rows where a condition is true`, with `data, tier 1, since 0.2.0, 1.0, exact` at the right; `Index of methods: Zeff 0.11.0, 98 methods in 17 topics`). A new test reads all 717 head lines; 30 stored outputs changed, each by the marks alone. The specification's eight example head lines follow, logged in the change log.
-
-**Green.** The routine.
-
-**For the owner.** Nothing to decide. Zemp Lite's Help reads the old head lines and follows when it takes Zeff 0.11.0.
-
-**Next.** Step 9b, `[function]` (model 2 · high): the messages of the language.
-
-## 14 December 2026, step 9b: the messages of the language
-
-The messages of the parser, checker, interpreter, command line, launcher and language server are reworded under #386. A semicolon between two clauses became two sentences (`= help: give each function its own name. A file's functions share one namespace`); facts said one after another take commas. The form is recorded in the register as points I to L. The tests and help pages that quote these messages follow. The conformance record changed only in printed messages, never in a result. The style check now counts 526 messages, all written in the packages.
-
-GitHub's check of step 9a had failed in the web host's own tests, which the local routine does not run. They are mended (a9779c4f) and now run by hand when messages change.
-
-**Green.** The routine; the web host's tests by hand.
-
-**For the owner.** Nothing to decide. The forms I to L are his to overturn.
-
-**Next.** Step 9c, `[function]` (model 2 · high): the messages of `core`, `data`, `text` and `time`.
-
-## 14 December 2026, step 9c: the messages of `core`, `data`, `text` and `time`
-
-GitHub's check of 9b failed once, before any test, on a package server's refusal (403) while installing Graphviz. It passed when run again.
-
-At 9c the messages of the four packages follow #386 in the form of 9b: `merge: 25 rows matched, 0 left rows unmatched, 2 right rows unmatched`; `61 rows dropped where `hours > 40` was NA. `d.where(is_missing(hours))` lists them`. The benchmark's digests changed with the import note's words alone; a trial build with the old words gave the old digests. The style check counts 292 messages, all in the packages of 9d and 9e.
-
-**Green.** The routine; the web host's tests by hand.
-
-**For the owner.** Nothing to decide.
-
-**Next.** Step 9d, `[function]` (model 2 · high): the messages of `stats`, `dist`, `results` and `publish`.
-
-## 14 December 2026, step 9d: the messages of `stats`, `dist`, `results` and `publish`
-
-These messages follow #386, the lines under a result among them: `N = 18,179 (233 rows dropped for NA in model variables, no singletons)`. Under a one-way `anova`, the formula of the effect size is a sentence of its own. Fourteen printed outputs of the conformance record changed. With the old wording put back, each gave its old digest, so no figure moved. The style check counts 169 messages.
-
-**Green.** The routine; the web host's tests by hand.
-
-**For the owner.** Nothing to decide.
-
-**Next.** Step 9e, `[function]` (model 2 · high): the messages of `plot`, `regress`, `glm`, `measure` and `identify`. After it, the check refuses a message that breaks the style.
-
-## 14 December 2026, step 9e: the last messages; the check refuses a message
-
-The messages of `plot`, `regress`, `glm`, `measure` and `identify` follow #386, and so does every message the check still listed. For example: "It failed with Z0801 at line 2. No row remains …"; "absorbed by `fe: county + year`"; "kept fixed" in place of "held fixed". Causal paths keep their arrows, and the per-variable counts of W0201 may run long; both are exceptions with reasons. The style check now fails on any message that breaks the style. Eleven printed outputs of the conformance record changed, and with the old wording put back each gave its old digest.
-
-**Green.** The routine; the web host's tests by hand.
-
-**For the owner.** Nothing to decide.
-
-**Next.** Step 10, `[function]` (model 2 · high): the prose of the help pages, the README and the sample script's comments, package by package.
-
-## 14 December 2026, step 10a: the prose of `core` and the language pages
-
-Step 10 is split into 10a to 10g by package: the check counted about 2,440 places in the help pages, too many for one green commit. In 10a, about 430 places in `core`'s pages and the language pages were read and rewritten. A semicolon between sentences became a full stop, or a comma before "and", "but" or "or". A return value takes ", or a column…". Lists with gaps were written out ("Text becomes a Bool…", "Two causal graphs are equal…"). The 27 long sentences were parted by hand. "Shipped" became "built-in", and "held" or "carried" became "kept", "stored" or "running". No example code, printed output or table row changed. Seven snapshots of the help moved, in wording alone.
-
-**Green.** The routine; every test.
-
-**For the owner.** Nothing to decide.
-
-**Next.** Step 10b, `[function]` (model 2 · high): the prose of `data`.
-
-## 14 December 2026, step 10b: the prose of `data`
-
-About 370 places in `data`'s pages were rewritten by 10a's method, and every change was read. Defaults join with a comma ("1 to 9, 7 unless given"). A semicolon at the end of a wrapped line becomes a full stop. `fill_missing` says "copied down" where it said "carried down". Nine snapshots of the help, the completions and the hover text changed, in wording alone. One language-server test that quotes the `merge` page was updated.
-
-**Green.** The routine; every test.
-
-**For the owner.** Nothing to decide.
-
-**Next.** Step 10c, `[function]` (model 2 · high): the prose of `plot`, `publish` and `datasets`.
-
-## 14 December 2026, step 10c: the prose of `plot`, `publish` and `datasets`
-
-About 340 places in these pages were rewritten. Lists of options now give each meaning in brackets, and the 75 long sentences were parted by hand. The check now also reads the words under a message's marks, a gap left at 9e. Three labels and the title of `datasets()` lost "shipped" or "held". One conformance case moved, in wording alone, as its old digest shows.
-
-**Green.** The routine; every test.
-
-**For the owner.** Nothing to decide.
-
-**Next.** Step 10d, `[function]` (model 2 · xhigh): the prose of `stats` and `dist`.
-
-## 14 December 2026, beside the release: open decision #391
-
-A Studio drawing of a logistic regression on `staff`, drawn outside the repository, found two things in the engine. First, `margins(at:)` keeps its held values only in the text of `term`. #391 is decided for option A: `estimates()` gains a column for each held variable, built at 0.13.0 before `prediction_plot`. Second, `pr.plot()` on a `margins` result is refused under Z0401 with a message that calls it a test; that message was passed to this release's session to correct. Only the register and the change log were changed.
-
-**Green.** No code changed.
-
-**For the owner.** Nothing to decide.
-
-**Next.** Step 10d, `[function]` (model 2 · xhigh): the prose of `stats` and `dist`.
-
-## 14 December 2026, step 10d: the prose of `stats` and `dist`
-
-About 370 places in these pages were rewritten. Lists of what a test prints now read as sentences, and the 49 long sentences were parted by hand, every formula copied unchanged. "Held to R" became "agree with R". No example, output or conformance case changed. The refusal of `plot` on a `margins` result, found by the planning session, is placed at step 64b.
-
-**Green.** The routine; every test.
-
-**For the owner.** Nothing to decide.
-
-**Next.** Step 10e, `[function]` (model 2 · xhigh): the prose of `results`, `regress`, `glm` and `measure`.
-
-## 14 December 2026, step 10e: the prose of `results`, `regress`, `glm` and `measure`
-
-About 365 places in these pages were rewritten, and the 60 long sentences were parted by hand with every formula unchanged. In `margins` a variable of `at:` is "fixed at" a value. No example, output or conformance case changed; four snapshots that quote `reg`'s help were renewed.
-
-**Green.** The routine; every test.
-
-**For the owner.** Nothing to decide.
-
-**Next.** Step 10f, `[function]` (model 2 · high): the prose of `time`, `text`, `identify` and the method pages.
-
-## 14 December 2026, step 10f: the prose of `time`, `text`, `identify` and the method pages
-
-About 365 places in these pages were rewritten, and the 28 long sentences were parted by hand. "Held fixed" became "kept fixed", as in the messages of `identify`. No example, output or stored output changed.
-
-**Green.** The routine; every test.
-
-**For the owner.** Nothing to decide.
-
-**Next.** Step 10g, `[function]` (model 2 · high): the diagnostic pages, the README and the sample script's comments; then the check refuses help pages and front pages.
-
-## 14 December 2026, step 10g: the diagnostic pages, the README and the sample script; the style check refuses everything
-
-About 200 places in the pages of the error and warning codes were rewritten, with 41 long sentences parted by hand. Four comments of the sample script were reworded and logged as a change of the specification. The README had no place left. The house-style check now fails on any place in the messages, the help pages or the front pages. Only wording changed: two stored outputs were renewed, `explain W1007` and the bug report of the sample script.
-
-**Green.** The routine; every test.
-
-**For the owner.** Nothing to decide.
-
-**Next.** Step 11 of the checklist.
+**Next.** Step 12, `[engine]` (model 2 · high): data roots and projects inside projects (L5 to L7, L14, L17).

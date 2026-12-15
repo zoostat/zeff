@@ -1,0 +1,153 @@
+---
+source: crates/zeff-engine/tests/script_files.rs
+expression: text
+---
+--- not_a_list ---
+writable = "data"
+
+error[Z0713]: `writable` in [project] must be a list of folders
+ --> zeff.toml:5:12
+  |
+5 | writable = "data"
+  |            ^^^^^^ this is text
+  |
+  = help: write `writable = ["data/derived"]`
+
+--- not_text ---
+writable = [3]
+
+error[Z0713]: a writable folder must be text
+ --> zeff.toml:5:13
+  |
+5 | writable = [3]
+  |             ^ this is a whole number
+  |
+  = help: write it between quotation marks, as in `writable = ["data/derived"]`
+
+--- scripts ---
+writable = ["scripts"]
+
+error[Z0713]: `scripts` cannot be made writable: it holds the project's scripts
+ --> zeff.toml:5:13
+  |
+5 | writable = ["scripts"]
+  |             ^^^^^^^^^ cannot be made writable
+  |
+  = help: no script writes into `scripts/`, `functions/`, `.zeff/` or `.zemp/`. write a folder of the project, as in `writable = ["data/derived"]`
+
+--- under_functions ---
+writable = ["Functions/made"]
+
+error[Z0713]: `Functions/made` cannot be made writable: it holds the project's functions
+ --> zeff.toml:5:13
+  |
+5 | writable = ["Functions/made"]
+  |             ^^^^^^^^^^^^^^^^ cannot be made writable
+  |
+  = help: no script writes into `scripts/`, `functions/`, `.zeff/` or `.zemp/`. write a folder of the project, as in `writable = ["data/derived"]`
+
+--- the_engines_folder ---
+writable = [".zeff/cache"]
+
+error[Z0713]: `.zeff/cache` cannot be made writable: the engine keeps it for itself
+ --> zeff.toml:5:13
+  |
+5 | writable = [".zeff/cache"]
+  |             ^^^^^^^^^^^^^ cannot be made writable
+  |
+  = help: no script writes into `scripts/`, `functions/`, `.zeff/` or `.zemp/`. write a folder of the project, as in `writable = ["data/derived"]`
+
+--- zemps_folder ---
+writable = [".zemp"]
+
+error[Z0713]: `.zemp` cannot be made writable: the engine keeps it for itself
+ --> zeff.toml:5:13
+  |
+5 | writable = [".zemp"]
+  |             ^^^^^^^ cannot be made writable
+  |
+  = help: no script writes into `scripts/`, `functions/`, `.zeff/` or `.zemp/`. write a folder of the project, as in `writable = ["data/derived"]`
+
+--- the_project_folder ---
+writable = ["."]
+
+error[Z0713]: `.` is the project folder itself
+ --> zeff.toml:5:13
+  |
+5 | writable = ["."]
+  |             ^^^ cannot be made writable
+  |
+  = help: the whole project is never writable: it holds the scripts and `zeff.toml`. write a folder of the project, as in `writable = ["data/derived"]`
+
+--- outside ---
+writable = ["/tmp/out"]
+
+error[Z0713]: the writable folder `/tmp/out` is outside the project
+ --> zeff.toml:5:13
+  |
+5 | writable = ["/tmp/out"]
+  |             ^^^^^^^^^^ cannot be made writable
+  |
+  = help: a script writes only inside its project. write a folder of the project, as in `writable = ["data/derived"]`
+
+--- a_data_root ---
+writable = ["lfs:out"]
+
+error[Z0713]: the writable folder `lfs:out` is outside the project
+ --> zeff.toml:5:13
+  |
+5 | writable = ["lfs:out"]
+  |             ^^^^^^^^^ cannot be made writable
+  |
+  = help: a script writes only inside its project. write a folder of the project, as in `writable = ["data/derived"]`
+
+--- climbing ---
+writable = ["data/../scripts"]
+
+error[Z0713]: the writable folder `data/../scripts` has `..` among its parts
+ --> zeff.toml:5:13
+  |
+5 | writable = ["data/../scripts"]
+  |             ^^^^^^^^^^^^^^^^^ cannot be made writable
+  |
+  = help: name the folder by its path from the project folder. write a folder of the project, as in `writable = ["data/derived"]`
+
+--- a_backslash ---
+writable = ["data\\derived"]
+
+error[Z0713]: the writable folder `data\derived` uses `\`
+ --> zeff.toml:5:13
+  |
+5 | writable = ["data\\derived"]
+  |             ^^^^^^^^^^^^^^^ cannot be made writable
+  |
+  = help: write `/` between folders, on every system
+
+--- empty ---
+writable = [""]
+
+error[Z0713]: a writable folder needs a name
+ --> zeff.toml:5:13
+  |
+5 | writable = [""]
+  |             ^^ cannot be made writable
+  |
+  = help: write a folder of the project, as in `writable = ["data/derived"]`
+
+--- several_at_once ---
+writable = ["data", "scripts", ".."]
+
+error[Z0713]: `scripts` cannot be made writable: it holds the project's scripts
+ --> zeff.toml:5:21
+  |
+5 | writable = ["data", "scripts", ".."]
+  |                     ^^^^^^^^^ cannot be made writable
+  |
+  = help: no script writes into `scripts/`, `functions/`, `.zeff/` or `.zemp/`. write a folder of the project, as in `writable = ["data/derived"]`
+error[Z0713]: the writable folder `..` has `..` among its parts
+ --> zeff.toml:5:32
+  |
+5 | writable = ["data", "scripts", ".."]
+  |                                ^^^^ cannot be made writable
+  |
+  = help: name the folder by its path from the project folder. write a folder of the project, as in `writable = ["data/derived"]`

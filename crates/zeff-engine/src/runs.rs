@@ -47,6 +47,11 @@ pub struct RunRecord {
     pub exit_code: i32,
     /// Every distinct call, in order.
     pub calls: Vec<CallMade>,
+    /// The files of the project the run read and those it wrote, each once, by its path from
+    /// the project folder, in the order met (open decision #231, L1 and L3; release 0.11.0,
+    /// step 11). A record made before that step has neither list.
+    pub read: Vec<String>,
+    pub wrote: Vec<String>,
 }
 
 /// The calls of built-in functions in `program`: the script's statements and every function
@@ -192,6 +197,17 @@ impl RunRecord {
             script: script.to_string(),
             exit_code,
             calls: calls_of(&checked.checked.program, script, registry),
+            read: Vec::new(),
+            wrote: Vec::new(),
+        }
+    }
+
+    /// The run in words, for a message that names it: "the run of `scripts/main.zeff` on
+    /// 2026-12-15 at 14:03:22".
+    pub fn described(&self) -> String {
+        match (&self.on, &self.at) {
+            (Some(on), Some(at)) => format!("the run of `{}` on {on} at {at}", self.script),
+            _ => format!("an undated run of `{}`", self.script),
         }
     }
 
@@ -207,6 +223,12 @@ impl RunRecord {
         }
         text.push_str(&format!("script = {}\n", quoted(&self.script)));
         text.push_str(&format!("exit_code = {}\n", self.exit_code));
+        for (key, files) in [("read", &self.read), ("wrote", &self.wrote)] {
+            if !files.is_empty() {
+                let files: Vec<String> = files.iter().map(|file| quoted(file)).collect();
+                text.push_str(&format!("{key} = [{}]\n", files.join(", ")));
+            }
+        }
         for call in &self.calls {
             let options: Vec<String> = call.options.iter().map(|option| quoted(option)).collect();
             text.push_str(&format!(
@@ -235,6 +257,23 @@ impl RunRecord {
             DeValue::Integer(code) => code.as_str().parse::<i32>().ok()?,
             _ => return None,
         };
+        let files = |key: &str| -> Option<Vec<String>> {
+            match table.get(key) {
+                None => Some(Vec::new()),
+                Some(listed) => match listed.get_ref() {
+                    DeValue::Array(files) => files
+                        .iter()
+                        .map(|file| match file.get_ref() {
+                            DeValue::String(file) => Some(file.to_string()),
+                            _ => None,
+                        })
+                        .collect(),
+                    _ => None,
+                },
+            }
+        };
+        let read = files("read")?;
+        let wrote = files("wrote")?;
         let mut calls = Vec::new();
         if let Some(entries) = table.get("call") {
             let DeValue::Array(entries) = entries.get_ref() else {
@@ -269,8 +308,53 @@ impl RunRecord {
             script: text_at(table, "script")?,
             exit_code,
             calls,
+            read,
+            wrote,
         })
     }
+}
+
+/// What the kept records say of one file of a project: the latest run that read it and the
+/// latest that wrote it, each in words.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Earlier {
+    pub read_by: Option<String>,
+    pub wrote_by: Option<String>,
+}
+
+/// The texts of the records kept in a project, in the order of the runs: what a run looks
+/// through when a script overwrites a file or reads one that a script may have written.
+pub fn kept_texts(fs: &dyn FileSystem, root: &Path) -> Vec<String> {
+    let mut folder = root.to_path_buf();
+    for part in FOLDER.split('/') {
+        folder.push(part);
+    }
+    let mut names = fs.list(&folder).unwrap_or_default();
+    names.retain(|name| name.ends_with(".toml"));
+    names.sort();
+    names
+        .into_iter()
+        .filter_map(|name| fs.read_to_string(&folder.join(name)).ok())
+        .collect()
+}
+
+/// What the records `texts` say of the file `name`. A record whose text does not hold the
+/// name is not parsed, so that a project with many runs is looked through quickly.
+pub fn earlier(texts: &[String], name: &str) -> Earlier {
+    let needle = quoted(name);
+    let mut found = Earlier::default();
+    for text in texts.iter().filter(|text| text.contains(&needle)) {
+        let Some(record) = RunRecord::read(text) else {
+            continue;
+        };
+        if record.read.iter().any(|file| file == name) {
+            found.read_by = Some(record.described());
+        }
+        if record.wrote.iter().any(|file| file == name) {
+            found.wrote_by = Some(record.described());
+        }
+    }
+    found
 }
 
 /// Keep `record` in the project's folder of runs, under a name made of its day and time; the

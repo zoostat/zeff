@@ -1,0 +1,69 @@
+---
+source: crates/zeff-engine/tests/script_files.rs
+expression: text
+---
+--- a_file_of_the_runs ---
+import(".zeff/runs/fake.csv")
+
+error[Z0719]: path `.zeff/runs/fake.csv` is in `.zeff/`, which scripts do not read
+ --> scripts/main.zeff:1:8
+  |
+1 | import(".zeff/runs/fake.csv")
+  |        ^^^^^^^^^^^^^^^^^^^^^ the engine keeps this folder for itself
+  |
+  = help: a result that rests on what an earlier run left there cannot be repeated from the scripts and the data. Read a file of the project, as in `data/fake.csv`
+
+--- a_file_of_zemp ---
+import(".zemp/views.json")
+
+error[Z0719]: path `.zemp/views.json` is in `.zemp/`, which scripts do not read
+ --> scripts/main.zeff:1:8
+  |
+1 | import(".zemp/views.json")
+  |        ^^^^^^^^^^^^^^^^^^ Zemp keeps this folder for itself
+  |
+  = help: a result that rests on what an earlier run left there cannot be repeated from the scripts and the data. Read a file of the project, as in `data/views.json`
+
+--- with_a_dot ---
+import("./.zeff/runs/fake.csv")
+
+error[Z0719]: path `./.zeff/runs/fake.csv` is in `.zeff/`, which scripts do not read
+ --> scripts/main.zeff:1:8
+  |
+1 | import("./.zeff/runs/fake.csv")
+  |        ^^^^^^^^^^^^^^^^^^^^^^^ the engine keeps this folder for itself
+  |
+  = help: a result that rests on what an earlier run left there cannot be repeated from the scripts and the data. Read a file of the project, as in `data/fake.csv`
+
+--- out_of_data_and_back ---
+import("data/../.zeff/runs/fake.csv")
+
+error[Z0719]: path `data/../.zeff/runs/fake.csv` is in `.zeff/`, which scripts do not read
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/../.zeff/runs/fake.csv")
+  |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the engine keeps this folder for itself
+  |
+  = help: a result that rests on what an earlier run left there cannot be repeated from the scripts and the data. Read a file of the project, as in `data/fake.csv`
+
+--- capitals ---
+import(".ZEFF/runs/fake.csv")
+
+error[Z0719]: path `.ZEFF/runs/fake.csv` is in `.zeff/`, which scripts do not read
+ --> scripts/main.zeff:1:8
+  |
+1 | import(".ZEFF/runs/fake.csv")
+  |        ^^^^^^^^^^^^^^^^^^^^^ the engine keeps this folder for itself
+  |
+  = help: a result that rests on what an earlier run left there cannot be repeated from the scripts and the data. Read a file of the project, as in `data/fake.csv`
+
+--- a_file_that_is_not_there ---
+import(".zeff/cache/none.csv")
+
+error[Z0719]: path `.zeff/cache/none.csv` is in `.zeff/`, which scripts do not read
+ --> scripts/main.zeff:1:8
+  |
+1 | import(".zeff/cache/none.csv")
+  |        ^^^^^^^^^^^^^^^^^^^^^^ the engine keeps this folder for itself
+  |
+  = help: a result that rests on what an earlier run left there cannot be repeated from the scripts and the data. Read a file of the project, as in `data/none.csv`
