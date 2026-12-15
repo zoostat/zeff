@@ -2278,6 +2278,7 @@ dependencies = [
  "zeff-columns",
  "zeff-conformance",
  "zeff-data",
+ "zeff-datasets",
  "zeff-engine",
  "zeff-hash",
  "zeff-ir",

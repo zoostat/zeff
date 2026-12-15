@@ -260,7 +260,10 @@ fn declarations() -> Vec<Dataset> {
     ]
 }
 
-fn build_one(folder: &Path, dataset: &Dataset) -> Result<(String, String), String> {
+fn build_one(
+    folder: &Path,
+    dataset: &Dataset,
+) -> Result<(String, String, zeff_datasets::Facts), String> {
     let csv_path = folder.join(format!("{}.csv", dataset.name));
     let bytes = std::fs::read(&csv_path).map_err(|e| format!("{}: {e}", csv_path.display()))?;
     let options = CsvOptions {
@@ -330,17 +333,20 @@ fn build_one(folder: &Path, dataset: &Dataset) -> Result<(String, String), Strin
     Ok((
         format!("{}  {}.csv", zeff_hash::labelled(&bytes), dataset.name),
         format!("{}  {}.arrow", zeff_hash::labelled(&ipc), dataset.name),
+        zeff_datasets::facts_of(dataset.name, &table, bytes.len(), ipc.len()),
     ))
 }
 
 pub fn build() -> ExitCode {
     let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/tier1/datasets/data");
     let mut checksums: Vec<String> = Vec::new();
+    let mut facts: Vec<zeff_datasets::Facts> = Vec::new();
     for dataset in declarations() {
         match build_one(&folder, &dataset) {
-            Ok((csv, arrow)) => {
+            Ok((csv, arrow, known)) => {
                 checksums.push(csv);
                 checksums.push(arrow);
+                facts.push(known);
             }
             Err(error) => {
                 eprintln!("{error}");
@@ -358,5 +364,13 @@ pub fn build() -> ExitCode {
         return ExitCode::from(1);
     }
     println!("wrote CHECKSUMS");
+    // What the engine knows of each dataset without its data: the dataset pages, the listing
+    // and the checker read this file, and a build for the browser has it without the data.
+    facts.sort_by(|a, b| a.name.cmp(&b.name));
+    if let Err(e) = std::fs::write(folder.join("FACTS"), zeff_datasets::facts_text(&facts)) {
+        eprintln!("FACTS: {e}");
+        return ExitCode::from(1);
+    }
+    println!("wrote FACTS");
     ExitCode::SUCCESS
 }

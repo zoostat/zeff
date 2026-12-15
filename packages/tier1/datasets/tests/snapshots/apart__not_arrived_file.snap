@@ -1,0 +1,11 @@
+---
+source: packages/tier1/datasets/tests/apart.rs
+expression: by_file
+---
+error[Z0721]: the sample file `zeff:wages.csv` has not arrived yet
+ --> scripts/main.zeff:1:16
+  |
+1 | let w = import("zeff:wages.csv")
+  |                ^^^^^^^^^^^^^^^^ the sample data are fetched after the start
+  |
+  = help: the sample data travel apart from the engine and come a moment after it. Run the script again when they are here

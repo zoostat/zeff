@@ -10,8 +10,12 @@
 //! dataset's page. Each is entered as it is asserted, a shipped dataset to a dataset of the
 //! record. The one figure a reference file holds, the rows R counts in the wages, is entered
 //! where it is compared, in the tests of `n_chars`.
+//!
+//! These are the tests of a build that has its data inside. A build with `data-apart` is
+//! tested by `tests/apart.rs`.
+#![cfg(not(feature = "data-apart"))]
 
-use zeff_datasets::{SHIPPED, file, files, table};
+use zeff_datasets::{DataError, SHIPPED, file, files, table};
 use zeff_testkit::{root, run};
 
 fn go(script: &str) -> (i32, String, String) {
@@ -33,7 +37,8 @@ fn the_shipped_files_match_their_checksums_and_the_scripts_output() {
     let checksums =
         std::fs::read_to_string(root().join("packages/tier1/datasets/data/CHECKSUMS")).unwrap();
     for shipped in &SHIPPED {
-        for (extension, bytes) in [("csv", shipped.csv), ("arrow", shipped.arrow)] {
+        for extension in ["csv", "arrow"] {
+            let bytes = file(&format!("{}.{extension}", shipped.name)).expect("a shipped file");
             let line = format!(
                 "{}  {}.{extension}",
                 zeff_hash::labelled(bytes),
@@ -52,7 +57,7 @@ fn the_shipped_files_match_their_checksums_and_the_scripts_output() {
             );
         }
         assert!(
-            shipped.csv.len() < 1_000_000,
+            file(&format!("{}.csv", shipped.name)).is_some_and(|csv| csv.len() < 1_000_000),
             "{} ships under a megabyte",
             shipped.name
         );
@@ -573,4 +578,149 @@ fn engagement_has_the_shape_labels_and_scale_of_its_page() {
         "the table the function loads: 1,200 rows and 9 variables by name, no panel, the 242 missing answers, the 986 complete rows, the four cells of the question asked twice and its 23 missing, and the labels of eng4 and recommend_after",
         9,
     );
+}
+
+/// `data/FACTS` is what the engine knows of each dataset without reading it: the dataset
+/// pages, the listing and the checker read it, and a build for the browser has it without the
+/// data. It is held here to the tables themselves, so that it cannot fall behind them.
+#[test]
+fn the_facts_file_says_what_the_tables_hold() {
+    let from_tables: Vec<zeff_datasets::Facts> = SHIPPED
+        .iter()
+        .map(|d| {
+            let table = table(d.name).expect("a shipped dataset reads");
+            let size =
+                |extension: &str| file(&format!("{}.{extension}", d.name)).map_or(0, <[u8]>::len);
+            zeff_datasets::facts_of(d.name, &table, size("csv"), size("arrow"))
+        })
+        .collect();
+    assert_eq!(zeff_datasets::facts(), from_tables.as_slice());
+    assert_eq!(
+        zeff_datasets::facts_text(&from_tables),
+        zeff_datasets::FACTS,
+        "run `cargo run -p xtask -- build-datasets`"
+    );
+    assert_eq!(
+        zeff_datasets::read_facts(zeff_datasets::FACTS).as_deref(),
+        Some(from_tables.as_slice())
+    );
+    // What the pages and the checker take from it.
+    let wages = zeff_datasets::fact("wages").expect("wages is shipped");
+    assert_eq!((wages.rows, wages.variables.len()), (18_412, 11));
+    assert_eq!(
+        wages.panel,
+        Some(("worker".to_string(), "year".to_string()))
+    );
+    assert!(wages.variables.iter().any(|v| v.missing > 0));
+    assert!(
+        wages
+            .variables
+            .iter()
+            .any(|v| v.levels.is_some() && v.ty == "Category")
+    );
+    assert!(wages.variables.iter().all(|v| !v.label.is_empty()));
+    assert!(zeff_datasets::fact("nosuch").is_none());
+    // A line that is not as the builder writes it reads as nothing.
+    for damaged in [
+        "dataset\twages\tmany\t1\t1\t-\t-\n",
+        "variable\tx\tInt\t-\t0\tA label\t-\t-\n",
+        "dataset\twages\t1\t1\t1\t-\n",
+        "something else\n",
+    ] {
+        assert_eq!(zeff_datasets::read_facts(damaged), None, "{damaged:?}");
+    }
+}
+
+/// The sample data file a build with its data inside writes holds every file, reads back,
+/// and is the engine's by its checksums. A file of another build, a damaged one and a file
+/// with a file too few or too many are told apart, and this build, which has its data inside,
+/// takes none.
+#[test]
+fn the_sample_data_file_reads_back_and_is_checked_by_its_checksums() {
+    assert!(!zeff_datasets::APART && !zeff_datasets::waiting());
+    let data = zeff_datasets::data_file().expect("a build with its data inside writes the file");
+    assert!(data.starts_with(b"zeff sample data 1\nfile engagement.csv 24458\n"));
+    let read = zeff_datasets::read_data_file(&data).expect("the file reads back");
+    let names: Vec<&str> = read.iter().map(|(name, _)| *name).collect();
+    assert_eq!(names, files());
+    for (name, bytes) in &read {
+        assert_eq!(Some(*bytes), file(name), "{name}");
+        assert_eq!(
+            zeff_datasets::checksum(name),
+            Some(zeff_hash::labelled(bytes).as_str()),
+            "{name}"
+        );
+    }
+    assert_eq!(zeff_datasets::verify(&read), Ok(()));
+    assert_eq!(zeff_datasets::checksum("wages.parquet"), None);
+
+    // One byte of one file changed.
+    let mut other = read.clone();
+    let mut changed = other[3].1.to_vec();
+    changed[10] ^= 1;
+    other[3].1 = &changed;
+    assert_eq!(
+        zeff_datasets::verify(&other),
+        Err(DataError::NotThisEngines("firms.arrow".to_string()))
+    );
+    // A file too few, a file too many, a file twice under another name.
+    assert_eq!(
+        zeff_datasets::verify(&read[..9]),
+        Err(DataError::Missing("wages.arrow".to_string()))
+    );
+    let mut more = read.clone();
+    more.push(("extra.csv", b"x\n1\n"));
+    assert_eq!(
+        zeff_datasets::verify(&more),
+        Err(DataError::Unknown("extra.csv".to_string()))
+    );
+    let mut swapped = read.clone();
+    swapped[0].1 = read[2].1;
+    assert_eq!(
+        zeff_datasets::verify(&swapped),
+        Err(DataError::NotThisEngines("engagement.csv".to_string()))
+    );
+    // Damaged: cut inside a file, a line that is not a file's, a length that is no number.
+    assert_eq!(
+        zeff_datasets::read_data_file(&data[..data.len() - 1]),
+        Err(DataError::Cut(10))
+    );
+    assert_eq!(
+        zeff_datasets::read_data_file(b"zeff sample data 1\nfiles a.csv 0\n"),
+        Err(DataError::Cut(1))
+    );
+    assert_eq!(
+        zeff_datasets::read_data_file(b"zeff sample data 1\nfile a.csv many\n"),
+        Err(DataError::Cut(1))
+    );
+    assert_eq!(
+        zeff_datasets::read_data_file(b"zeff sample data 1\nfile a.csv 2"),
+        Err(DataError::Cut(1))
+    );
+    assert_eq!(
+        zeff_datasets::read_data_file(b"zeff sample data 1\n"),
+        Ok(Vec::new())
+    );
+    assert_eq!(
+        zeff_datasets::read_data_file(b"id,wage\n"),
+        Err(DataError::NotADataFile)
+    );
+    // This build has its data inside.
+    assert_eq!(zeff_datasets::supply(&data), Err(DataError::DataInside));
+    assert_eq!(
+        zeff_datasets::supply(b"id,wage\n"),
+        Err(DataError::NotADataFile)
+    );
+    let words: Vec<String> = [
+        DataError::NotADataFile,
+        DataError::Cut(10),
+        DataError::DataInside,
+        DataError::NotThisEngines("firms.arrow".to_string()),
+        DataError::Missing("wages.arrow".to_string()),
+        DataError::Unknown("extra.csv".to_string()),
+    ]
+    .iter()
+    .map(ToString::to_string)
+    .collect();
+    insta::assert_snapshot!("sample_data_file_refused", words.join("\n"));
 }

@@ -150,6 +150,33 @@ pub fn supply_help(file: &[u8]) -> String {
     }
 }
 
+/// The sample data file of this build (open decision #384, point 2): a line of JSON of type
+/// `data_file` with the file's `name`, which carries the engine's version and the digest of
+/// its sample data, and `waiting`, whether the engine is still without them. A build that has
+/// its data inside never waits. The host fetches the file of that name after the start and
+/// gives it with [`supply_data`]. Until then a script that reads a sample dataset stops with
+/// Z0721.
+pub fn data_file() -> String {
+    format!(
+        "{{\"type\": \"data_file\", \"name\": {}, \"waiting\": {}}}",
+        json_string(&zeff_engine::data_file::name()),
+        zeff_engine::data_file::waiting()
+    )
+}
+
+/// Give the engine its sample data file. The answer is the line of [`data_file`], waiting no
+/// more, or a line of type `error` that says why the file was refused: it is of another
+/// build, it is damaged, or this engine has its data inside. A refused file changes nothing.
+pub fn supply_data(file: &[u8]) -> String {
+    match zeff_engine::data_file::supply(file) {
+        Ok(_) => data_file(),
+        Err(message) => format!(
+            "{{\"type\": \"error\", \"message\": {}}}",
+            json_string(&message)
+        ),
+    }
+}
+
 /// The help page `zeff help <name>` prints: a line of JSON of type `help` with the `name`
 /// asked for and the page's `text`, or of type `error` when nothing is called `name`. Before
 /// the help file has been given, a function's page is its header, usage and arguments, and a

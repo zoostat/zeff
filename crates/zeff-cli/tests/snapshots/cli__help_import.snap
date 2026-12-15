@@ -103,6 +103,7 @@ WARNINGS AND NOTES
     Z0715   no file at the path
     Z0719   a path in `.zeff/` or `.zemp/`
     Z0720   a data root with no folder on this machine, or one that opens too much
+    Z0721   in a browser, a file of the `zeff:` root before the sample data have arrived
 
 A COMMON MISTAKE
     Misspelling the name of the file. Nothing is read in its place, and the message offers the nearest name:

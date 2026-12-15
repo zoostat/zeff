@@ -224,6 +224,36 @@ pub fn routine() -> ExitCode {
         )
     });
     timed(
+        "the registry and the datasets as the browser's build has them",
+        &mut parts,
+        || {
+            // The two packages a build for the browser compiles otherwise (open decision
+            // #384, point 2), each tested natively with its feature on.
+            let passed = run(
+                &mut cargo(&[
+                    "test",
+                    "--locked",
+                    "-p",
+                    "zeff-registry",
+                    "--features",
+                    "pages-apart",
+                ]),
+                &logs.join("browser-pages.log"),
+            ) && run(
+                &mut cargo(&[
+                    "test",
+                    "--locked",
+                    "-p",
+                    "zeff-datasets",
+                    "--features",
+                    "data-apart",
+                ]),
+                &logs.join("browser-data.log"),
+            );
+            (passed, String::new())
+        },
+    );
+    timed(
         "the validation record is what the tests measured",
         &mut parts,
         || {

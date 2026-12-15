@@ -14,9 +14,14 @@ zeff-core.workspace = true
 zeff-columns.workspace = true
 zeff-diagnostics.workspace = true
 zeff-registry.workspace = true
+zeff-hash.workspace = true
+
+[features]
+# The build for the browser: leave the data files out, and take them while the engine runs
+# from the sample data file of the same build (open decision #384, point 2).
+data-apart = []
 
 [dev-dependencies]
 zeff-validation.workspace = true
 zeff-testkit.workspace = true
-zeff-hash.workspace = true
 insta = "=1.49.0"

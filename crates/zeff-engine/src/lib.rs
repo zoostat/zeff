@@ -5,6 +5,7 @@ pub mod budget;
 pub mod bug_report;
 pub mod control;
 pub mod create;
+pub mod data_file;
 pub mod dependencies;
 pub mod examples;
 pub mod explain;

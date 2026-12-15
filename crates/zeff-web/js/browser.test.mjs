@@ -5,7 +5,11 @@
 // serves the page, starts the browser, and holds what was seen to what the tests under Node
 // hold of the same worker (`worker.test.mjs`).
 //
-// Usage: ZEFF_WEB_PKG_WEB=<output of wasm-bindgen --target web> node --test browser.test.mjs
+// Usage: ZEFF_WEB_PKG_WEB=<output of wasm-bindgen --target web>
+//        ZEFF_BROWSER_FILES=<folder written by `cargo run -p xtask -- browser-files <folder>`>
+//        node --test browser.test.mjs
+// The folder is needed by a build that keeps its sample data apart (open decision #384, point
+// 2), which the page gives them to, fetched as the interface will fetch them.
 // The browser is the one `ZEFF_BROWSER` names, or the first of Chrome, Chromium and Edge found
 // in their usual places. Where none is found the test is skipped, unless
 // `ZEFF_BROWSER_REQUIRED` is set, as it is in CI.
@@ -20,6 +24,7 @@ import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const pkg = process.env.ZEFF_WEB_PKG_WEB;
+const browserFiles = process.env.ZEFF_BROWSER_FILES;
 
 // The browser to start: a path given, or one found.
 function browser() {
@@ -44,6 +49,12 @@ const served = () => ({
   "/host.mjs": [path.join(here, "host.mjs"), "text/javascript"],
   "/pkg/zeff_web.js": [path.join(pkg, "zeff_web.js"), "text/javascript"],
   "/pkg/zeff_web_bg.wasm": [path.join(pkg, "zeff_web_bg.wasm"), "application/wasm"],
+  // The files of the build that travel after the start, each under its own name.
+  ...Object.fromEntries(
+    (browserFiles ? fs.readdirSync(browserFiles) : [])
+      .filter((name) => /^zeff-(help|data)-[\w.-]+$/.test(name))
+      .map((name) => [`/files/${name}`, [path.join(browserFiles, name), "application/octet-stream"]]),
+  ),
 });
 
 // A server on this machine alone that answers with the two headers of cross-origin isolation,

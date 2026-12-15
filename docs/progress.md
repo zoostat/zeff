@@ -117,3 +117,15 @@ A 503 that the owner met in Paper was passed on. The Zemp Lite session traced it
 **For the owner.** Nothing must be decided. Zemp Lite 0.5 fetches the help file after the start and gives it to the engine (#384).
 
 **Next.** Step 13b, `[engine]` (model 1 · high): the sample datasets apart from the browser's file.
+
+## 15 December 2026, step 13b: the sample datasets apart from the browser's file
+
+**Done.** A second feature of the build, `data-apart`, leaves the ten files of the five sample datasets out of the browser's engine file. What the engine must know of each dataset without its data (rows, variables, types, labels, counts of missing values) is a small generated file, `data/FACTS`, which the dataset pages, `datasets()` and the checker now read in every build. A native build writes the data as the sample data file, `zeff-data-<version>-<digest>.bin`, and the browser's engine takes it whole, checking every file against its BLAKE3 checksum. Until then a script that reads a sample dataset stops with a new message, Z0721. `xtask browser-files <folder>` writes both files of step 13a and 13b. Details in `docs/decisions.md`.
+
+**Measured.** What a browser is sent, as a host sends it, is 3,769.6 kB: 75 per cent of the 5 MB limit of risk R4, against 91 per cent before step 13a. The cold start under Node is 51.2 ms.
+
+**Green.** The routine, now ten parts with the registry and the datasets tested as the browser's build has them, the worker's twelve tests and the browser test on the build without pages and data.
+
+**For the owner.** Nothing must be decided. The wording of Z0721 is his to change. Zemp Lite 0.5 fetches the two files after the start (#384).
+
+**Next.** Step 13c, `[engine]` (model 1 · high): what each reader would add to the browser's file.

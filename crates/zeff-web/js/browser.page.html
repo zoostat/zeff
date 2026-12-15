@@ -30,10 +30,21 @@ function started() {
   return { worker, said, next };
 }
 
-// A worker with a project open and the cancel flag the two sides share.
+// A worker with a project open and the cancel flag the two sides share. A build that keeps
+// its sample data apart is given them first, fetched by the name the engine says, as the
+// interface fetches them after the start.
 async function opened() {
   const { worker, said, next } = started();
   const ready = await next("ready");
+  worker.postMessage({ type: "data_file" });
+  const data = await next("data_file");
+  if (data.waiting) {
+    const fetched = await fetch(`files/${data.name}`);
+    if (!fetched.ok) throw new Error(`the sample data file ${data.name} was not served`);
+    worker.postMessage({ type: "supply_data", bytes: new Uint8Array(await fetched.arrayBuffer()) });
+    const given = await next("data_file");
+    if (given.waiting) throw new Error("the sample data file was not taken");
+  }
   const cancel = new SharedArrayBuffer(4);
   worker.postMessage({ type: "open", name: "demo", cancel });
   await next("opened");

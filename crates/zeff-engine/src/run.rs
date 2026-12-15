@@ -89,6 +89,14 @@ impl Files for ProjectFiles<'_> {
                 .map(<[u8]>::to_vec)
                 .ok_or_else(|| {
                     let files = zeff_datasets::files();
+                    // A build that keeps the sample data apart, before they have arrived.
+                    if zeff_datasets::waiting() && files.iter().any(|file| file == name) {
+                        return fail(zeff_datasets::not_arrived(
+                            &format!("file `zeff:{name}`"),
+                            script,
+                            span,
+                        ));
+                    }
                     let mut d = Diagnostic::error(
                         "Z0715",
                         format!("no file `zeff:{name}` ships with Zeff"),

@@ -1,0 +1,10 @@
+---
+source: packages/tier1/datasets/tests/datasets.rs
+expression: "words.join(\"\\n\")"
+---
+this is not a sample data file of Zeff
+the sample data file is cut short in its file 10
+this engine has its sample data inside and takes no sample data file
+the sample data file is of another build of Zeff: its `firms.arrow` is not the file of this engine
+the sample data file is of another build of Zeff: it has no `wages.arrow`
+the sample data file is of another build of Zeff: it has `extra.csv`, which this engine has not

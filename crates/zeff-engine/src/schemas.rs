@@ -237,6 +237,11 @@ impl Schemas for SchemaCache<'_> {
     fn import(&self, request: &ImportRequest) -> SchemaLookup {
         // The `zeff:` data root: the shipped files, known at compile time.
         if let Some(name) = request.path.strip_prefix("zeff:") {
+            // In a build that keeps the sample data apart, until they arrive: the run reads
+            // the file or says that it has not come.
+            if zeff_datasets::waiting() {
+                return SchemaLookup::Unknown;
+            }
             return match zeff_datasets::file(name) {
                 Some(bytes) if name.ends_with(".csv") => self.schema_of_bytes(request, bytes, None),
                 // An Arrow file, or no shipped file of that name: the run reads or refuses it.
@@ -303,30 +308,21 @@ impl Schemas for SchemaCache<'_> {
         if let Some(found) = self.datasets.borrow().get(name) {
             return found.clone();
         }
-        let schema = zeff_datasets::table(name).map(|table| {
-            let columns: Vec<(String, String)> = table
-                .names()
+        // A shipped dataset is known whole when the engine is built, without reading it: its
+        // variables, its rows, and each variable's count of missing values and its label
+        // (open decision #145), from the facts the datasets package holds.
+        let schema = zeff_datasets::fact(name).map(|known| {
+            let columns: Vec<(String, String)> = known
+                .variables
                 .iter()
-                .enumerate()
-                .map(|(i, column)| {
-                    let ty = table.column_at(i).map_or("Unknown", |c| c.ty().name());
-                    (column.clone(), ty.to_string())
-                })
+                .map(|v| (v.name.clone(), v.ty.clone()))
                 .collect();
             let mut schema = FrameSchema::from_names(name, &columns);
-            schema.rows = Some(table.rows() as u64);
-            // A shipped dataset is known whole when the engine is built: each variable's
-            // count of missing values and its label (open decision #145).
-            for (i, column) in table.names().iter().enumerate() {
-                if let Some(data) = table.column_at(i) {
-                    let facts = schema.facts_mut(column);
-                    facts.missing = Some(data.n_missing() as u64);
-                    facts.label = data
-                        .metadata()
-                        .get(zeff_columns::MetadataKey::Label)
-                        .unwrap_or("")
-                        .to_string();
-                }
+            schema.rows = Some(known.rows as u64);
+            for v in &known.variables {
+                let facts = schema.facts_mut(&v.name);
+                facts.missing = Some(v.missing as u64);
+                facts.label = v.label.clone();
             }
             schema
         });

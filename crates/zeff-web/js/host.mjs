@@ -33,6 +33,12 @@
 //                                       start; answered as "help_file", or with an error for
 //                                       a file of another build
 //   { type: "help", name }              the page `zeff help <name>` prints; needs no project
+//   { type: "data_file" }               the name of this build's sample data file and whether
+//                                       the engine is still without it; needs no project
+//   { type: "supply_data", bytes }      the sample data file, fetched by the interface after
+//                                       the start; answered as "data_file", or with an error
+//                                       for a file of another build. Until it is given, a
+//                                       script that reads a sample dataset stops with Z0721
 // Messages out:
 //   { type: "ready", version }          once, when the engine is loaded
 //   { type: "opened", name }
@@ -74,6 +80,10 @@
 //                                       always in a build that has its pages inside
 //   { type: "help", name, text }        the page, or what the engine has of it while its
 //                                       help file is still to come
+//   { type: "data_file", name, waiting }
+//                                       `name` carries the engine's version and the digest of
+//                                       its sample data; `waiting` is false once the file was
+//                                       given, and always in a build that has its data inside
 //   { type: "error", message }          a message the worker could not act on
 //
 // A run is cancelled by the interface writing 1 into the flag: a worker that is computing
@@ -181,6 +191,12 @@ export function serve(engine, port, deviceBytes) {
         break;
       case "help":
         port.postMessage(JSON.parse(engine.help_page(String(said.name ?? ""))));
+        break;
+      case "data_file":
+        port.postMessage(JSON.parse(engine.data_file()));
+        break;
+      case "supply_data":
+        port.postMessage(JSON.parse(engine.supply_data(new Uint8Array(said.bytes ?? []))));
         break;
       default:
         port.postMessage({ type: "error", message: `no such message: ${String(said.type)}` });

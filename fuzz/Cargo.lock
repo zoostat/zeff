@@ -963,6 +963,7 @@ dependencies = [
  "zeff-columns",
  "zeff-core",
  "zeff-diagnostics",
+ "zeff-hash",
  "zeff-registry",
 ]
 

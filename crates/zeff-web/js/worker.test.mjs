@@ -1,6 +1,6 @@
 // The engine's worker, tested under a worker thread of Node (release 0.7.0, step 33e1).
 // Usage: ZEFF_WEB_PKG=<output of wasm-bindgen --target nodejs>
-//        ZEFF_HELP_FILES=<folder written by `cargo run -p xtask -- help-file <folder>`>
+//        ZEFF_BROWSER_FILES=<folder written by `cargo run -p xtask -- browser-files <folder>`>
 //        node --test worker.test.mjs
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
@@ -12,6 +12,10 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const pkg = process.env.ZEFF_WEB_PKG;
 assert.ok(pkg, "ZEFF_WEB_PKG names the folder of the WebAssembly build");
+// The files the browser's build leaves out of its own file (open decision #384, point 2): the
+// help file and the sample data file, written by a native build of the same sources.
+const files = process.env.ZEFF_BROWSER_FILES;
+assert.ok(files, "ZEFF_BROWSER_FILES names the folder `xtask browser-files` wrote");
 
 // Every worker a test starts is ended when the tests are over. A test that fails before it
 // ends its own worker would otherwise leave Node waiting on it, and the job with it: a failed
@@ -44,10 +48,17 @@ function started(deviceBytes) {
   return { worker, said, next };
 }
 
-// A worker with a project open.
+// A worker with a project open. A build that keeps its sample data apart is given them
+// first, as the interface gives them after the start.
 async function opened(deviceBytes) {
   const { worker, said, next } = started(deviceBytes);
   const ready = await next("ready");
+  worker.postMessage({ type: "data_file" });
+  const data = await next("data_file");
+  if (data.waiting) {
+    worker.postMessage({ type: "supply_data", bytes: readFileSync(path.join(files, data.name)) });
+    assert.equal((await next("data_file")).waiting, false);
+  }
   const cancel = new SharedArrayBuffer(4);
   worker.postMessage({ type: "open", name: "demo", cancel });
   await next("opened");
@@ -380,8 +391,7 @@ test("a problem is reported for the interface to show, and nothing is written", 
 // build, which a native build of the same sources wrote. The test is the same for a build
 // that has its pages inside, which waits for none and takes no file.
 test("the help file is asked for by name, refused from another build, and gives every page as the engine prints it", async () => {
-  const folder = process.env.ZEFF_HELP_FILES;
-  assert.ok(folder, "ZEFF_HELP_FILES names the folder `xtask help-file` wrote");
+  const folder = files;
   const printed = JSON.parse(readFileSync(path.join(folder, "printed.json"), "utf8"));
   assert.ok(printed.pages.length > 250, "every function and dataset has its page");
   const { worker, said, next } = started(0);
@@ -459,5 +469,74 @@ test("the help file is asked for by name, refused from another build, and gives 
     /^no function or package is called `no_such_function`\. /,
   );
   assert.deepEqual(said, []);
+  await worker.terminate();
+});
+
+// The sample datasets of the browser's build (open decision #384, point 2). The build knows
+// each dataset's variables from the start and takes the data from the sample data file of
+// the same build. Until then a script that reads a sample dataset is told that the data have
+// not arrived (Z0721). A build that has its data inside never waits and takes no file.
+test("the sample data file is asked for by name, refused from another build, and then every dataset reads", async () => {
+  const printed = JSON.parse(readFileSync(path.join(files, "printed.json"), "utf8"));
+  const { worker, said, next } = started(0);
+  await next("ready");
+  const ask = async (message, type) => {
+    worker.postMessage(message);
+    return next(type);
+  };
+  const run = (text) => ask({ type: "run", script: "scripts/main.zeff", text }, "done");
+  const before = await ask({ type: "data_file" }, "data_file");
+  assert.equal(before.name, printed.data);
+  assert.match(before.name, /^zeff-data-\d+\.\d+\.\d+(-[a-z0-9.]+)?-[0-9a-f]{16}\.bin$/);
+  const file = readFileSync(path.join(files, before.name));
+  worker.postMessage({ type: "open", name: "demo", cancel: new SharedArrayBuffer(4) });
+  await next("opened");
+  const rows = 'print(dataset(wages).n_rows())\nprint(import("zeff:wages.csv").n_rows())\nprint(dataset(sleep).n_rows())\n';
+
+  if (!before.waiting) {
+    assert.deepEqual(await ask({ type: "supply_data", bytes: file }, "error"), {
+      type: "error",
+      message: "this engine has its sample data inside and takes no sample data file",
+    });
+  } else {
+    // What the engine knows without the data: the listing, with each dataset's shape and size.
+    const listed = await run("datasets()\n");
+    assert.equal(listed.exit_code, 0, listed.stderr);
+    assert.match(listed.stdout, / {2}wages {11}18,412 × 11 {3}synthetic {3}CC0-1\.0\n/);
+    // A script that needs the data is told that they have not arrived, by name and by file.
+    const early = await run(rows);
+    assert.equal(early.exit_code, 1);
+    assert.match(early.stderr, /^error\[Z0721\]: the sample dataset `wages` has not arrived yet\n/);
+    const by_file = await run('let w = import("zeff:wages.csv")\n');
+    assert.match(by_file.stderr, /^error\[Z0721\]: the sample file `zeff:wages\.csv` has not arrived yet\n/);
+
+    // A file of another build: one byte of one dataset is another byte. Nothing is taken.
+    const other = Uint8Array.from(file);
+    other[file.length - 100] ^= 1;
+    assert.deepEqual(await ask({ type: "supply_data", bytes: other }, "error"), {
+      type: "error",
+      message:
+        "the sample data file is of another build of Zeff: its `wages.arrow` is not the file of this engine",
+    });
+    assert.match(
+      (await ask({ type: "supply_data", bytes: file.subarray(0, file.length - 10) }, "error")).message,
+      /^the sample data file is cut short in its file 10$/,
+    );
+    assert.deepEqual(await ask({ type: "supply_data", bytes: new Uint8Array([1, 2, 3]) }, "error"), {
+      type: "error",
+      message: "this is not a sample data file of Zeff",
+    });
+    assert.deepEqual(await ask({ type: "data_file" }, "data_file"), before);
+    assert.equal((await run(rows)).exit_code, 1);
+
+    // The file of this build is taken, and given again it changes nothing.
+    const after = await ask({ type: "supply_data", bytes: file }, "data_file");
+    assert.deepEqual(after, { type: "data_file", name: before.name, waiting: false });
+    assert.deepEqual(await ask({ type: "supply_data", bytes: file }, "data_file"), after);
+  }
+
+  const read = await run(rows);
+  assert.equal(read.exit_code, 0, read.stderr);
+  assert.equal(read.stdout, "18412\n18412\n20\n");
   await worker.terminate();
 });

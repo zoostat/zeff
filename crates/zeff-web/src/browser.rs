@@ -166,6 +166,20 @@ pub fn supply_help(file: &[u8]) -> String {
     crate::supply_help(file)
 }
 
+/// The sample data file of this build, as a line of JSON of type `data_file`: its name and
+/// whether the engine is still without its sample data.
+#[wasm_bindgen]
+pub fn data_file() -> String {
+    crate::data_file()
+}
+
+/// Give the engine its sample data file: the line of `data_file`, or of type `error` for a
+/// file that was refused.
+#[wasm_bindgen]
+pub fn supply_data(file: &[u8]) -> String {
+    crate::supply_data(file)
+}
+
 /// The help page of a name, as a line of JSON of type `help`, or of type `error` when nothing
 /// has the name.
 #[wasm_bindgen]

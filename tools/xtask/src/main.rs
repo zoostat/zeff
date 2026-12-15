@@ -27,7 +27,7 @@ fn main() -> ExitCode {
         Some("build-datasets") => datasets::build(),
         Some("export-samples") => export_samples(),
         Some("archive") => archive(),
-        Some("help-file") => help_file(),
+        Some("browser-files") => browser_files(),
         Some("validation") => {
             validation::run(std::env::args().nth(2).as_deref() == Some("--check"))
         }
@@ -41,7 +41,7 @@ fn main() -> ExitCode {
                  cargo run -p xtask -- grammar-words\n       \
                  cargo run -p xtask -- build-datasets\n       \
                  cargo run -p xtask -- export-samples\n       \
-                 cargo run -p xtask -- help-file <folder>\n       \
+                 cargo run -p xtask -- browser-files <folder>\n       \
                  cargo run -p xtask -- validation [--check]\n       \
                  cargo run -p xtask -- archive <engine> <version> <target> <folder> [<launcher>] [--tar]\n       \
                  cargo run -p xtask -- compare-identity <folder> <number of reports>"
@@ -51,14 +51,17 @@ fn main() -> ExitCode {
     }
 }
 
-/// `cargo run -p xtask -- help-file <folder>`: the help file of this build, written into
-/// `<folder>` under its name (open decision #384, point 2), which carries the engine's version
-/// and the digest of its pages. The engine built for the browser from the same sources asks
-/// for that name and takes that file. Beside it goes `printed.json`: the file's name and every
-/// page as this build prints it, which the test of the browser's build compares its own with.
-fn help_file() -> ExitCode {
+/// `cargo run -p xtask -- browser-files <folder>`: the files the engine built for the browser
+/// leaves out of its own file and is given after the start (open decision #384, point 2),
+/// written into `<folder>` under their names, each of which carries the engine's version and
+/// a digest of what it holds: the help file, every help page whole, and the sample data file,
+/// the CSV and the Arrow file of every sample dataset. The engine built for the browser from
+/// the same sources asks for those names and takes those files. Beside them goes
+/// `printed.json`: the two names and every help page as this build prints it, which the test
+/// of the browser's build compares its own with.
+fn browser_files() -> ExitCode {
     let Some(folder) = std::env::args().nth(2) else {
-        eprintln!("usage: cargo run -p xtask -- help-file <folder>");
+        eprintln!("usage: cargo run -p xtask -- browser-files <folder>");
         return ExitCode::from(2);
     };
     let registry = match zeff_engine::registry::registry() {
@@ -70,28 +73,36 @@ fn help_file() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    let Some(text) = zeff_engine::help_file::text() else {
-        eprintln!("error: this build keeps its help pages apart and cannot write them");
+    let (Some(help), Some(data)) = (
+        zeff_engine::help_file::text(),
+        zeff_engine::data_file::bytes(),
+    ) else {
+        eprintln!(
+            "error: this build keeps its help pages or its sample data apart and cannot write them"
+        );
         return ExitCode::FAILURE;
     };
-    let name = zeff_engine::help_file::name();
+    let help_name = zeff_engine::help_file::name();
+    let data_name = zeff_engine::data_file::name();
     let pages: Vec<serde_json::Value> = zeff_engine::help_file::printed(registry)
         .into_iter()
         .map(|(ask, text)| serde_json::json!({ "ask": ask, "text": text }))
         .collect();
     let count = pages.len();
-    let printed = serde_json::json!({ "file": name, "pages": pages });
+    let printed = serde_json::json!({ "file": help_name, "data": data_name, "pages": pages });
     let folder = std::path::Path::new(&folder);
     let written = std::fs::create_dir_all(folder)
-        .and_then(|()| std::fs::write(folder.join(&name), &text))
+        .and_then(|()| std::fs::write(folder.join(&help_name), &help))
+        .and_then(|()| std::fs::write(folder.join(&data_name), &data))
         .and_then(|()| std::fs::write(folder.join("printed.json"), printed.to_string()));
     if let Err(error) = written {
         eprintln!("error: cannot write into {}: {error}", folder.display());
         return ExitCode::FAILURE;
     }
     println!(
-        "{name}: {} bytes; printed.json: {count} pages as this build prints them",
-        text.len()
+        "{help_name}: {} bytes\n{data_name}: {} bytes\nprinted.json: {count} pages as this build prints them",
+        help.len(),
+        data.len()
     );
     ExitCode::SUCCESS
 }

@@ -40,6 +40,9 @@ unicode-normalization = { version = "=0.1.26", default-features = false }
 # The build for the browser keeps the full help pages out of the engine's file and takes them
 # from the help file of the same build (open decision #384, point 2; `src/help_file.rs`).
 pages-apart = ["zeff-registry/pages-apart"]
+# The same for the files of the sample datasets, which travel as the sample data file of the
+# build (`src/data_file.rs`).
+data-apart = ["zeff-datasets/data-apart"]
 
 [dev-dependencies]
 zeff-validation.workspace = true

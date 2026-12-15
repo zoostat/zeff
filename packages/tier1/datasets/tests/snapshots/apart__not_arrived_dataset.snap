@@ -1,0 +1,11 @@
+---
+source: packages/tier1/datasets/tests/apart.rs
+expression: by_name
+---
+error[Z0721]: the sample dataset `wages` has not arrived yet
+ --> scripts/main.zeff:1:17
+  |
+1 | let w = dataset(wages)
+  |                 ^^^^^ the sample data are fetched after the start
+  |
+  = help: the sample data travel apart from the engine and come a moment after it. Run the script again when they are here

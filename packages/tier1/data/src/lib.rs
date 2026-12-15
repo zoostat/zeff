@@ -119,6 +119,10 @@ pub fn functions() -> Vec<Function> {
                         "Z0720",
                         "a data root with no folder on this machine, or one that opens too much",
                     ),
+                    DiagnosticDecl::new(
+                        "Z0721",
+                        "in a browser, a file of the `zeff:` root before the sample data have arrived",
+                    ),
                 ],
                 help: zeff_registry::help_page!("../help/import.md"),
                 accuracy: None,

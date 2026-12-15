@@ -1,0 +1,42 @@
+# What the engine knows of each shipped dataset without its data (cargo run -p xtask -- build-datasets)
+dataset	engagement	1200	24458	91912	-	-
+variable	employee	Int	-	0	Employee identifier, as in staff	-	-
+variable	eng1	Int	-	38	I look forward to coming to work	1 strongly disagree to 5 strongly agree	-
+variable	eng2	Int	-	35	My work matters to me	1 strongly disagree to 5 strongly agree	-
+variable	eng3	Int	-	40	I put more into my work than is asked	1 strongly disagree to 5 strongly agree	-
+variable	eng4	Int	-	33	I often think of leaving (worded in reverse)	1 strongly disagree to 5 strongly agree	-
+variable	eng5	Int	-	49	Time passes quickly when I work	1 strongly disagree to 5 strongly agree	-
+variable	eng6	Int	-	47	I am proud of what my team does	1 strongly disagree to 5 strongly agree	-
+variable	recommend_before	Int	-	0	Would recommend the firm, before the course	-	{"0": "no", "1": "yes"}
+variable	recommend_after	Int	-	23	Would recommend the firm, after the course	-	{"0": "no", "1": "yes"}
+dataset	firms	400	11096	12040	-	-
+variable	firm	Int	-	0	Firm identifier	-	-
+variable	industry	Category	12	0	Industry	-	-
+variable	size	Int	-	0	Workers observed in wages	workers	-
+variable	founded	Date	-	0	Date founded	-	-
+dataset	sleep	20	182	2120	-	-
+variable	extra	Float	-	0	Extra hours of sleep, against control	hours	-
+variable	group	Int	-	0	Drug given	-	{"1": "dextro-hyoscyamine", "2": "laevo-hyoscyamine"}
+variable	id	Int	-	0	Patient	-	-
+dataset	staff	2400	79058	169992	-	-
+variable	employee	Int	-	0	Employee identifier	-	-
+variable	site	Int	-	0	Site of work, 1 to 12	-	-
+variable	region	Category	4	0	Region of the site	-	-
+variable	age	Int	-	0	Age	years	-
+variable	offer	Int	-	0	Offered the training course, by lot	-	{"0": "no", "1": "yes"}
+variable	distance	Float	-	0	Distance from home to the training centre	km	-
+variable	training	Int	-	0	Took the training course	-	{"0": "no", "1": "yes"}
+variable	tenure	Float	-	0	Years with the firm since the course	years	-
+variable	productivity	Float	-	0	Output per hour after the course	units per hour	-
+dataset	wages	18412	875090	1576904	worker	year
+variable	worker	Int	-	0	Worker identifier	-	-
+variable	year	Int	-	0	Calendar year	-	-
+variable	wage	Float	-	211	Hourly wage	USD per hour	-
+variable	educ	Int	-	0	Years of schooling	years	-
+variable	exper	Int	-	22	Potential labour-market experience: age less schooling less six	years	-
+variable	age	Int	-	0	Age	years	-
+variable	hours	Float	-	35	Hours worked	hours per week	-
+variable	union	Int	-	0	Union member	-	{"0": "no", "1": "yes"}
+variable	female	Int	-	0	Sex	-	{"0": "male", "1": "female"}
+variable	industry	Category	12	0	Industry	-	-
+variable	firm	Int	-	0	Firm identifier	-	-
