@@ -1971,3 +1971,13 @@ Open decision #384, point 2, takes the sample datasets out of the engine's file 
 ## 15 December 2026 — zeff_engine_specification.md, section 2; zeff_language_reference.md, section 11.1: `zeff init`, the lock that names its holder, and what `zeff check` says of the folder (#231, L16 to L18; release 0.11.0, step 14)
 
 The decision of 13 December 2026 on open decision #231 (option A) is applied to the normative text for its loopholes L16 and L18, and for the part of L17 that step 12 left: `zeff check` naming a project inside another. Section 2 gains the row of `zeff init [name]`, which the decision names, and of `zeff unlock`, the means by which a lock "is reported and may be cleared". The row "No duplicate opening" says what the lock records and how a lock whose process has ended and one from another machine are treated. The row "Explicit sharing" adds `zeff init` to the refusals, with a project made around another, and `zeff check` naming a nested project. The row of `zeff check` names W0705 and W0706. The table of codes gains Z0722, W0705 and W0706. Two choices go beyond the decision's words, each following from them: `zeff init` refuses the home folder, a folder holding it, a whole disk and the Zeff folder, which L17 names as the folders where one `zeff.toml` would make every folder beneath it one project. And a conflicted copy is recognised only by the names that Dropbox, Nextcloud, ownCloud, Box and Syncthing give, since iCloud and OneDrive add only a number or a machine's name, which cannot be told from a name chosen on purpose.
+
+## 15 December 2026 — zeff_open_decisions.md, #404 new and decided
+
+At the owner's word, after a study of how other editors show suggestions and the usage of a call, and a working mockup ("looks good. keep both and let user choose from setting (default is call's card, footer will be other choice)"), a new entry, decided, for the Script place of Zemp Lite:
+- the cursor's line is never covered;
+- the list of names opens after one letter and no longer by itself after `(`, `,` or a space, so ↵ after a comma is a new line, and its panel stands to its right;
+- while a call is written, the call's card in the notes margin lists every argument as written, default, needed, being written or wrong, and writes an argument or a value at a click;
+- a strip across the foot of the script is the other choice in Settings → Editing, and takes the card's place where there is no margin.
+
+Zemp Lite 0.5. It revises #262 on when the list opens and on where the signature help stands. No normative text changes now; the Zemp Specification and the design guide are amended at the building steps, logged.

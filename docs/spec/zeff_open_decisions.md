@@ -440,6 +440,7 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 401 | Every setting of a paper's settings file: names, values and defaults | Decided: 63 settings under #124's nine tabs, named and with defaults; built in four parts: the template's own at Zemp Lite 0.5, numbers, tables and figures with Zeff 0.13.0, further templates as #124, the rest with #141 | decided 15 December 2026 (the owner: "Yes, record both"); Zemp Lite 0.5 onwards |
 | 402 | A settings file coloured in the editor | Decided: YAML files coloured with the colours of code, names, text, numbers, keywords, notes and signs | decided 15 December 2026 (the owner: "Yes, record both"); Zemp Lite 0.5 |
 | 403 | Zemp Lite's bars redrawn: a clean top bar, the files under Projects, two bars in Paper | Decided: the top bar holds only Projects ▾, the project and file, search and theme; Projects ▾ → Files ▸ and a files window (⌘O, or a click on the project's name) replace the Project pane in every place; Paper has two bars with Paper ▾, View ▾ and Insert ▾, no Run, and problems in a temporary bar; Outline hidden; Settings → Bars shows or hides each button; Help's Keyboard shortcuts page listed under Start here | decided 15 December 2026 (the owner: "Record nd pass on"); Zemp Lite 0.5 |
+| 404 | Writing a call: the list of names, and the call's card beside the code (Zemp Lite) | Decided: the cursor's line never covered; the list opens after one letter, not after `(`, `,` or a space, so ↵ after a comma is a new line; its panel to the right; the usage box of #262 gives way to the call's card in the notes margin (every argument marked written, default, needed, being written or wrong, and written by a click) or to a strip at the foot, chosen in Settings → Editing, the card as Zemp Lite starts and the strip where there is no margin; the call read back in words later, as its own decision | decided 15 December 2026 (the owner: "keep both and let user choose from setting (default is call's card, footer will be other choice)"); Zemp Lite 0.5 |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -8714,3 +8715,65 @@ Paper had three rows above its text: the top bar; Paper's own bar (**Project**, 
 - Settings → Bars, **Outline** off, and the page of keys, model 2 · medium.
 
 *Specification.* Under the freeze nothing is changed now: section 5 of the Zemp Specification (the places' rows and the Project pane) and the design guide are amended at the steps, logged.
+
+### 404. Writing a call: the list of names, and the call's card beside the code
+
+Raised on 15 December 2026 by the owner, in the Script place of the published Zemp Lite 0.4: "When typing in script the suggestions/functions structures showing just below it which completely hide next line and one I wanted to move to next line I cannot see the cursor (hide by the suggestion). Study what other modern IDEs are functioning and compare and provide solution". Three faults were seen the same day at lite.zeff-lang.dev, in the Scratch project:
+- once the list closes, the usage box of #262 drops under the line and covers three or four lines, and after ↵ the cursor is under it;
+- inside a call the list opens at once after `(`, `,` or a space, so ↵ after a comma took `classical` instead of starting a new line;
+- the panel beside the list moves to its left, over the start of the code.
+
+A study compared VS Code and Positron, RStudio, JetBrains, Neovim, Emacs, Spyder, JupyterLab, Xcode and Jupyter. The owner's answers followed one another:
+- on a usage fixed above the line: "newline is continuation of the previous line but previous line is not visible";
+- on a strip across the foot: "Yes, redraw with foot strip";
+- then "Provide an innovative solution", which drew the call's card;
+- after a working mockup: "looks good. keep both and let user choose from setting (default is call's card, footer will be other choice)".
+
+The study and the two mockups are kept outside the repositories (the handbook folder, `zemp-lite-suggestions-study.html`, `zemp-lite-call-card.html` and `zemp-lite-call-card-interactive.html`).
+
+*Decided.*
+
+1. *The cursor's line is never covered.* No box stands over it or over the cursor, whatever is open.
+2. *The list of names* opens:
+   - after one letter, after a short pause (about 100 ms, so that it does not flicker while typing fast);
+   - at once after `x.`, and after an option's name that has a fixed list of values (`se:`);
+   - at any moment on ⌃Space.
+
+   It no longer opens by itself after `(`, `,` or a space, so ↵ after a comma is a new line. Tab or ↵ accept a row, as before.
+3. *The panel beside the list* stands to its right; where the window has no room there, under the list; never to its left over the code. A list of one row shows its label in its foot and no panel.
+4. *The call's card.* While the cursor is inside a call, the notes margin shows the call's card, from the line where the call begins. It lists every argument of the usage in its order, one row each, marked:
+   - ✓ written, with what was written;
+   - ○ not written, with the default that applies, and why where it follows from another argument (in `reg`, `se` is clustered (CR1) once `cluster` is written, and robust with sampling weights);
+   - ◆ needed;
+   - ▸ being written;
+   - ✕ wrong, with the nearest name; a click mends it.
+
+   A faint bar along the call's lines in the code shows which statement the card belongs to. The card covers only the notes of later statements, which come back when the cursor leaves the call. It takes the place of the usage box of #262.
+5. *Writing from the card.*
+   - A click on a row writes `name: ` at the cursor.
+   - A row with a fixed list shows its values as buttons, the default outlined, with what the highlighted one means; a click writes the value, the same as typing it.
+   - ⌃⇧Space moves into the card: ↑ ↓ and ↵ choose, Esc goes back to the code.
+   - A long usage shows seven rows, the written ones and the one being written always among them, and "+ N more", which opens the rest.
+6. *The strip at the foot.* Two lines across the foot of the script, from the moment a call is opened until it is closed or the cursor leaves it:
+   - the usage, the argument being written underlined and those written ticked, cut only where it is wider than the script, and then so that the argument being written stays in view;
+   - the one-line description, and the key that hides it.
+
+   It lies over the last two lines in view, so the script does not change size, and the script scrolls so that the cursor stays at least two lines above it.
+7. *Settings → Editing* gains two choices, both covered by "Put back the settings Zemp Lite starts with":
+   - **Usage of a call**: **A card in the margin**, as Zemp Lite starts, or **A strip at the foot**. Where there is no margin (Notes hidden, or a window too narrow for it), the card gives way to the strip.
+   - **Show suggestions**: **As I type**, as Zemp Lite starts, **After 3 letters** or **Only on ⌃Space**.
+8. *Esc closes one thing at a time:* first the list, then the card or the strip for this call. ⌃⇧Space brings it back while the cursor is in the call.
+9. *Help's Keyboard shortcuts page* gains ⌃Space, ⌃⇧Space and Esc twice.
+
+*Later, as its own decision.* The card's second stage, reading the call back in words: when the bracket closes, the card says the whole call as one sentence, defaults included ("Least squares of lwage on educ and exper, with fixed effects for industry and year; standard errors clustered by worker; 95% intervals; on the rows of wages"). It needs the engine's language server to word each function, so it waits for a Zeff release and is not decided here.
+
+*What it revises.* #262: the list opens after one letter and not after two, and no longer at once inside a call's brackets; the signature help under the line gives way to the card or the strip; the panel stands to the list's right.
+
+*Release.* Zemp Lite 0.5, in three steps:
+- the list's rules, the panel's side, the strip at the foot and Esc, `[function]`, model 2 · high;
+- the card: reading which arguments a half-written call already has, and drawing its rows, `[engine]`, model 1 · high, because reading a half-written call must be exact;
+- writing from the card, Settings → Editing, and the page of keys, `[function]`, model 2 · high.
+
+The card needs no new engine: the usage the engine already sends carries every argument, and its default where the usage gives one. A default that depends on another argument is said only where the engine's usage or the catalogue says so.
+
+*Specification.* Under the freeze nothing is changed now. Where the Zemp Specification and the design guide describe completion and the signature help, they are amended at the steps, logged.
