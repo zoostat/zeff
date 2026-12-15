@@ -1932,3 +1932,7 @@ Four comments of the sample script are reworded in the house style that open dec
 ## 14 December 2026 — zeff_open_decisions.md, #395 to #400 new and decided
 
 At the owner's word ("Any other gaps can you identify", then "Yes, record all six"), six new entries, each decided as recommended. #395: several scripts run in an order listed in `zeff.toml` (Zeff 0.12.0). #396: text files read by `import(path, format: text)` and written by `export` (0.12.0). #397: `a.differences(b)`, the cells, rows and variables where two frames differ (0.12.0). #398: a file downloaded into a declared writable folder, with `fetch` (1.1). #399: **Find in project** with **Replace all** (Zemp Lite 0.6). #400: earlier versions of each file kept for 30 days with **Compare** and **Restore** (Zemp Lite 0.5). No normative text is changed.
+
+## 15 December 2026 — zeff_open_decisions.md, #401 and #402 new and decided
+
+At the owner's word ("Plan a complete yml file with all possible options. can yml file be colored?", then "Yes, record both"), two new entries, decided. #401: the 63 settings of a paper's settings file under #124's nine tabs, with their names, values and defaults, built in four parts from Zemp Lite 0.5. #402: YAML files coloured in Zemp Lite's editor (Zemp Lite 0.5). No normative text changes now; section 8 and section 5 of the Zemp Specification are amended at the building steps, logged.
