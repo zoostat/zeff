@@ -89,3 +89,20 @@ The project file now names a data root, `lfs = {}`, and each computer says where
 **For the owner.** Nothing must be decided. A project whose `zeff.toml` gives a root an absolute folder no longer opens: the folder moves to each machine's `config.toml`, and the release notes give the rewrite. One reading is mine and his to overturn: a computer's own folder for a root comes before a relative folder in the project file.
 
 **Next.** Step 13 of the checklist.
+
+## 15 December 2026, beside the release: open decisions #401 to #403
+
+Three entries were recorded for Zemp Lite, each decided at the owner's word and passed to the Zemp Lite session for its 0.5 checklist.
+
+- #401 names all 63 settings of a paper's settings file under #124's nine tabs, with their values and defaults. They are built in four parts, the first at Zemp Lite 0.5.
+- #402 colours `.yml` files in the editor.
+- #403 redraws Zemp Lite's bars after five drawings. It keeps the top bar clean in every place. It puts the project's files under Projects ▾ → Files ▸ and in a window opened by ⌘O or a click on the project's name, in place of the Project pane. It gives Paper two bars with three menus, no Run button and a temporary bar for problems. It hides Outline, adds Settings → Bars, and lists Help's Keyboard shortcuts page where it is found.
+
+A passing 503 that the owner met in Paper was traced to the seconds after a deployment and passed on; the Zemp Lite session placed its mend as step 24a of 0.4. The drawings and the 0.5 draft plan are kept outside the repository.
+
+**Green.** No code changed; the register and the change log only.
+
+**For the owner.** Nothing must be decided. The names and defaults of #401 are his to change before they are built.
+
+**Next.** Step 13a, `[engine]` (model 1 · high): the help pages apart from the browser's file.
+
