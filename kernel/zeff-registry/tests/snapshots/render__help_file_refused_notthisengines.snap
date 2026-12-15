@@ -1,0 +1,5 @@
+---
+source: kernel/zeff-registry/tests/render.rs
+expression: error.to_string()
+---
+the help file is of another build of Zeff: its page of `data::where` is not the page of this engine

@@ -250,7 +250,7 @@ pub fn functions() -> Vec<Function> {
                 DiagnosticDecl::new("Z0409", "pattern: is not a date pattern"),
                 DiagnosticDecl::new("Z0410", "pattern: beside digits: or big_mark:"),
             ],
-            help: include_str!("../help/format.md"),
+            help: zeff_registry::help_page!("../help/format.md"),
             accuracy: None,
         },
         body: format,

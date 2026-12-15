@@ -1,7 +1,10 @@
 // The engine's worker, tested under a worker thread of Node (release 0.7.0, step 33e1).
-// Usage: ZEFF_WEB_PKG=<output of wasm-bindgen --target nodejs> node --test worker.test.mjs
+// Usage: ZEFF_WEB_PKG=<output of wasm-bindgen --target nodejs>
+//        ZEFF_HELP_FILES=<folder written by `cargo run -p xtask -- help-file <folder>`>
+//        node --test worker.test.mjs
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { Worker } from "node:worker_threads";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -369,5 +372,92 @@ test("a problem is reported for the interface to show, and nothing is written", 
   worker.postMessage({ type: "report", script: "scripts/main.zeff", text: fine });
   const none = await next("error");
   assert.match(none.message, /^the script ran without an error: there is nothing to report/);
+  await worker.terminate();
+});
+
+// The help pages of the browser's build (open decision #384, point 2). The build keeps of
+// each page what a start needs and takes the whole pages from the help file of the same
+// build, which a native build of the same sources wrote. The test is the same for a build
+// that has its pages inside, which waits for none and takes no file.
+test("the help file is asked for by name, refused from another build, and gives every page as the engine prints it", async () => {
+  const folder = process.env.ZEFF_HELP_FILES;
+  assert.ok(folder, "ZEFF_HELP_FILES names the folder `xtask help-file` wrote");
+  const printed = JSON.parse(readFileSync(path.join(folder, "printed.json"), "utf8"));
+  assert.ok(printed.pages.length > 250, "every function and dataset has its page");
+  const { worker, said, next } = started(0);
+  await next("ready");
+  const ask = async (message, type) => {
+    worker.postMessage(message);
+    return next(type);
+  };
+
+  // The name carries the version and the digest of the pages: the build under test and the
+  // native build that wrote the folder are of the same sources, so they name the same file.
+  const before = await ask({ type: "help_file" }, "help_file");
+  assert.equal(before.name, printed.file);
+  assert.match(before.name, /^zeff-help-\d+\.\d+\.\d+(-[a-z0-9.]+)?-[0-9a-f]{16}\.txt$/);
+  const file = readFileSync(path.join(folder, before.name));
+
+  if (before.waiting === 0) {
+    assert.deepEqual(await ask({ type: "supply_help", bytes: file }, "error"), {
+      type: "error",
+      message: "this engine has its help pages inside and takes no help file",
+    });
+  } else {
+    // Every page given with the engine's macro waits, and until the file comes a page is
+    // what the engine has of it: the header, the usage, the arguments, and where the rest is.
+    assert.ok(before.waiting > 250, `${before.waiting} pages wait`);
+    const short = await ask({ type: "help", name: "mean" }, "help");
+    assert.match(short.text, /^mean: Mean of a variable /);
+    assert.match(short.text, /\nUSAGE\n/);
+    assert.match(short.text, /\nARGUMENTS\n/);
+    assert.match(
+      short.text,
+      /\nTHE REST OF THIS PAGE\n {4}The rest of this page is in the help file of this build, which the engine has not been given yet\.\n$/,
+    );
+    assert.doesNotMatch(short.text, /\nEXAMPLES\n/);
+
+    // A file of another build: one letter of one page is another letter. Nothing is taken.
+    const other = Uint8Array.from(file);
+    const at = file.indexOf("## Description\n") + "## Description\n".length;
+    other[at] = other[at] === 0x41 ? 0x42 : 0x41;
+    const refused = await ask({ type: "supply_help", bytes: other }, "error");
+    assert.match(
+      refused.message,
+      /^the help file is of another build of Zeff: its page of `[a-z]+::\w+` is not the page of this engine$/,
+    );
+    // A file cut short, a file without one of the pages, and bytes that are no help file.
+    assert.match(
+      (await ask({ type: "supply_help", bytes: file.subarray(0, file.length - 10) }, "error")).message,
+      /^the help file is cut short in its page \d+$/,
+    );
+    const second = file.indexOf("\npage ", 30) + 1;
+    const without = Buffer.concat([file.subarray(0, 18), file.subarray(second)]);
+    assert.match(
+      (await ask({ type: "supply_help", bytes: without }, "error")).message,
+      /^the help file is of another build of Zeff: it has no page of `[a-z]+::\w+`$/,
+    );
+    assert.deepEqual(await ask({ type: "supply_help", bytes: new Uint8Array([1, 2, 3]) }, "error"), {
+      type: "error",
+      message: "this is not a help file of Zeff",
+    });
+    assert.deepEqual(await ask({ type: "help_file" }, "help_file"), before);
+
+    // The file of this build is taken, and given again it changes nothing.
+    const after = await ask({ type: "supply_help", bytes: file }, "help_file");
+    assert.deepEqual(after, { type: "help_file", name: before.name, waiting: 0 });
+    assert.deepEqual(await ask({ type: "supply_help", bytes: file }, "help_file"), after);
+  }
+
+  // Every page, asked for as `zeff help` is asked, is the page the native engine prints.
+  for (const page of printed.pages) {
+    const got = await ask({ type: "help", name: page.ask }, "help");
+    assert.equal(got.text, page.text, `the page of ${page.ask}`);
+  }
+  assert.match(
+    (await ask({ type: "help", name: "no_such_function" }, "error")).message,
+    /^no function or package is called `no_such_function`\. /,
+  );
+  assert.deepEqual(said, []);
   await worker.terminate();
 });

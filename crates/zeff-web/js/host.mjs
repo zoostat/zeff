@@ -27,6 +27,12 @@
 //   { type: "explain", code }           the explained page of a diagnostic code such as Z0101,
 //                                       or of the link a diagnostic carries; needs no project
 //   { type: "codes" }                   every code with a page, by family; needs no project
+//   { type: "help_file" }               the name of this build's help file and how many help
+//                                       pages the engine is still without; needs no project
+//   { type: "supply_help", bytes }      the help file, fetched by the interface after the
+//                                       start; answered as "help_file", or with an error for
+//                                       a file of another build
+//   { type: "help", name }              the page `zeff help <name>` prints; needs no project
 // Messages out:
 //   { type: "ready", version }          once, when the engine is loaded
 //   { type: "opened", name }
@@ -62,6 +68,12 @@
 //   { type: "explained", page }         the page: { code, kind, title, meaning, causes,
 //                                       example, fix, link, text, markdown }
 //   { type: "codes", families }         [{ name, area, codes: [{ code, kind, title }] }]
+//   { type: "help_file", name, waiting }
+//                                       `name` carries the engine's version and the digest of
+//                                       its pages; `waiting` is 0 once the file was given, and
+//                                       always in a build that has its pages inside
+//   { type: "help", name, text }        the page, or what the engine has of it while its
+//                                       help file is still to come
 //   { type: "error", message }          a message the worker could not act on
 //
 // A run is cancelled by the interface writing 1 into the flag: a worker that is computing
@@ -160,6 +172,15 @@ export function serve(engine, port, deviceBytes) {
         break;
       case "codes":
         port.postMessage(JSON.parse(engine.explained_codes()));
+        break;
+      case "help_file":
+        port.postMessage(JSON.parse(engine.help_file()));
+        break;
+      case "supply_help":
+        port.postMessage(JSON.parse(engine.supply_help(new Uint8Array(said.bytes ?? []))));
+        break;
+      case "help":
+        port.postMessage(JSON.parse(engine.help_page(String(said.name ?? ""))));
         break;
       default:
         port.postMessage({ type: "error", message: `no such message: ${String(said.type)}` });

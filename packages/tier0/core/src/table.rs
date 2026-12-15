@@ -206,7 +206,7 @@ pub fn functions() -> Vec<Function> {
                 ),
                 DiagnosticDecl::new("Z0220", "a failed value among a column's values"),
             ],
-            help: include_str!("../help/table.md"),
+            help: zeff_registry::help_page!("../help/table.md"),
             accuracy: None,
         },
         body: table,

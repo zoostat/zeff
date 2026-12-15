@@ -9,5 +9,11 @@ publish = false
 [lints]
 workspace = true
 
+[features]
+# The build for the browser: of each help page given with `help_page!`, keep the title, the
+# Summary, the Arguments and the References, and take the whole pages from the help file of
+# the same build while the engine runs (open decision #384, point 2).
+pages-apart = []
+
 [dev-dependencies]
 insta = "=1.49.0"

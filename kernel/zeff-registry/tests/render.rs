@@ -409,3 +409,147 @@ fn a_shared_argument_is_marked_and_takes_its_text_from_the_table() {
     assert!(page.contains("\nDETAILS\n") && page.contains("\nREFERENCES\n"));
     insta::assert_snapshot!("reg_shared", page);
 }
+
+/// A build that keeps its pages apart (open decision #384, point 2) registers what it kept of
+/// each page: the one line and the notes on the arguments are the page's own, the page prints
+/// as what the engine has of it until the help file comes, and then as the whole page does.
+#[test]
+fn a_page_kept_apart_prints_what_the_engine_has_until_its_help_file_comes() {
+    use zeff_registry::apart::{self, FileError, FilePage};
+    let kept = |mut spec: FunctionSpec| {
+        spec.help = Box::leak(apart::kept_text(spec.help).into_boxed_str());
+        spec
+    };
+    let catalogue = || Catalogue::compiled().unwrap();
+    let whole = Registry::build_with(vec![where_spec(), merge_spec()], catalogue())
+        .unwrap_or_else(|errors| panic!("the whole pages pass the check: {errors:?}"));
+    let registry = Registry::build_with(vec![kept(where_spec()), kept(merge_spec())], catalogue())
+        .unwrap_or_else(|errors| panic!("the kept pages are registered: {errors:?}"));
+
+    assert_eq!(whole.pages_apart(), Vec::new());
+    assert_eq!(whole.pages_waiting(), 0);
+    assert_eq!(
+        registry.pages_apart(),
+        vec![
+            ("data", "where", apart::mark(where_spec().help)),
+            ("data", "merge", apart::mark(merge_spec().help)),
+        ]
+    );
+    assert_eq!(registry.pages_waiting(), 2);
+    for (ours, theirs) in registry.functions().iter().zip(whole.functions()) {
+        assert_eq!(ours.doc.title, theirs.doc.title);
+        assert_eq!(ours.doc.summary, theirs.doc.summary);
+        assert_eq!(ours.doc.arguments, theirs.doc.arguments);
+        assert_eq!(ours.doc.references, theirs.doc.references);
+        assert!(ours.doc.description.is_empty() && ours.doc.examples.is_empty());
+        assert!(ours.whole().is_none());
+        assert_eq!(ours.page(), registry.page(ours));
+    }
+    let short = registry.page(&registry.functions()[0]);
+    insta::assert_snapshot!("where_kept", short);
+
+    // The help file, as a build with its pages inside writes it.
+    let pages = [
+        FilePage {
+            package: "data",
+            name: "merge",
+            text: merge_spec().help,
+        },
+        FilePage {
+            package: "data",
+            name: "where",
+            text: where_spec().help,
+        },
+    ];
+    let file = apart::write_file(pages);
+
+    // Refused, and nothing taken: a page that is not this engine's, a file without a page,
+    // a file with a page of a function the engine has not, a damaged file, and any file given
+    // to an engine that has its pages inside.
+    let other = file.replacen("Row order is kept.", "Row order is lost.", 1);
+    assert_ne!(other, file);
+    assert_eq!(
+        registry.supply_help(other.as_bytes()),
+        Err(FileError::NotThisEngines {
+            package: "data".to_string(),
+            name: "where".to_string()
+        })
+    );
+    assert_eq!(
+        registry.supply_help(apart::write_file([pages[1]]).as_bytes()),
+        Err(FileError::Missing {
+            package: "data".to_string(),
+            name: "merge".to_string()
+        })
+    );
+    let third = FilePage {
+        package: "data",
+        name: "sort",
+        text: "# sort\n",
+    };
+    assert_eq!(
+        registry.supply_help(apart::write_file([pages[0], pages[1], third]).as_bytes()),
+        Err(FileError::Unknown {
+            package: "data".to_string(),
+            name: "sort".to_string()
+        })
+    );
+    assert_eq!(
+        registry.supply_help(&file.as_bytes()[..file.len() - 1]),
+        Err(FileError::Cut(2))
+    );
+    assert_eq!(
+        registry.supply_help(b"# where\n"),
+        Err(FileError::NotAHelpFile)
+    );
+    assert_eq!(
+        whole.supply_help(file.as_bytes()),
+        Err(FileError::PagesInside)
+    );
+    assert_eq!(registry.pages_waiting(), 2);
+    assert_eq!(registry.page(&registry.functions()[0]), short);
+    for error in [
+        FileError::NotAHelpFile,
+        FileError::Cut(2),
+        FileError::PagesInside,
+        FileError::NotThisEngines {
+            package: "data".to_string(),
+            name: "where".to_string(),
+        },
+        FileError::Missing {
+            package: "data".to_string(),
+            name: "merge".to_string(),
+        },
+        FileError::Unknown {
+            package: "data".to_string(),
+            name: "sort".to_string(),
+        },
+    ] {
+        insta::assert_snapshot!(
+            format!(
+                "help_file_refused_{}",
+                format!("{error:?}")
+                    .split([' ', '('])
+                    .next()
+                    .unwrap()
+                    .to_lowercase()
+            ),
+            error.to_string()
+        );
+    }
+
+    // Taken: every page prints as the whole page does. Given again, nothing changes.
+    assert_eq!(registry.supply_help(file.as_bytes()), Ok(2));
+    assert_eq!(registry.pages_waiting(), 0);
+    for (ours, theirs) in registry.functions().iter().zip(whole.functions()) {
+        assert_eq!(ours.whole(), Some(&theirs.doc));
+        assert_eq!(registry.page(ours), whole.page(theirs));
+        assert_eq!(ours.page(), theirs.page());
+        assert_eq!(
+            registry.page_titled(ours, "where of a frame"),
+            whole.page_titled(theirs, "where of a frame")
+        );
+    }
+    assert_eq!(registry.supply_help(file.as_bytes()), Ok(2));
+    assert_eq!(registry.pages_waiting(), 0);
+}

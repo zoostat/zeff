@@ -1,0 +1,5 @@
+---
+source: kernel/zeff-registry/tests/render.rs
+expression: error.to_string()
+---
+this engine has its help pages inside and takes no help file

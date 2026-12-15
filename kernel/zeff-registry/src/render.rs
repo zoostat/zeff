@@ -229,40 +229,10 @@ pub fn usage_lines(spec: &FunctionSpec, row: &CatalogueRow) -> Vec<String> {
     lines
 }
 
-/// The whole page, without the generated method list of a result type.
-pub fn render_page(spec: &FunctionSpec, doc: &HelpDoc, row: &CatalogueRow) -> String {
-    render_page_with(spec, doc, row, None)
-}
-
-/// The whole page; `methods` is the list of the methods that apply to the result type the
-/// function returns, grouped as the catalogue groups them (section 9.1, "Value"), which the
-/// registry generates and the Value text ends with, or `None` for a function that returns no
-/// result type.
-pub fn render_page_with(
-    spec: &FunctionSpec,
-    doc: &HelpDoc,
-    row: &CatalogueRow,
-    methods: Option<&[(String, Vec<String>)]>,
-) -> String {
-    let mut out = header(spec, doc, row);
-    out.push('\n');
-
-    if !doc.in_brief.is_empty() {
-        heading(&mut out, "IN BRIEF");
-        blocks(&mut out, &doc.in_brief);
-    }
-
-    heading(&mut out, "USAGE");
-    for line in usage_lines(spec, row) {
-        out.push_str(&line);
-        out.push('\n');
-    }
-
-    heading(&mut out, "DESCRIPTION");
-    blocks(&mut out, &doc.description);
-
-    heading(&mut out, "ARGUMENTS");
-    // Each parameter, then the open-ended arguments as `...` when the function takes them.
+/// The ARGUMENTS part: each parameter with its type and its text, then the open-ended
+/// arguments as `...` when the function takes them.
+fn arguments(out: &mut String, spec: &FunctionSpec, doc: &HelpDoc) {
+    heading(out, "ARGUMENTS");
     let mut rows: Vec<(String, String, Option<&str>, bool)> = spec
         .params
         .iter()
@@ -325,6 +295,64 @@ pub fn render_page_with(
             out.push('\n');
         }
     }
+}
+
+/// What a build that keeps its pages apart prints of a page whose help file it has not been
+/// given (`crate::apart`; open decision #384, point 2): the header, the usage and the
+/// arguments, which it has, and where the rest is.
+pub fn render_kept(spec: &FunctionSpec, doc: &HelpDoc, row: &CatalogueRow) -> String {
+    let mut out = header(spec, doc, row);
+    out.push('\n');
+    heading(&mut out, "USAGE");
+    for line in usage_lines(spec, row) {
+        out.push_str(&line);
+        out.push('\n');
+    }
+    arguments(&mut out, spec, doc);
+    heading(&mut out, "THE REST OF THIS PAGE");
+    for line in wrap(REST_APART, INDENT, INDENT, TEXT_WIDTH) {
+        out.push_str(&line);
+        out.push('\n');
+    }
+    out
+}
+
+/// What [`render_kept`] says of the parts it has not.
+pub const REST_APART: &str = "The rest of this page is in the help file of this build, which the engine has not been given yet.";
+
+/// The whole page, without the generated method list of a result type.
+pub fn render_page(spec: &FunctionSpec, doc: &HelpDoc, row: &CatalogueRow) -> String {
+    render_page_with(spec, doc, row, None)
+}
+
+/// The whole page; `methods` is the list of the methods that apply to the result type the
+/// function returns, grouped as the catalogue groups them (section 9.1, "Value"), which the
+/// registry generates and the Value text ends with, or `None` for a function that returns no
+/// result type.
+pub fn render_page_with(
+    spec: &FunctionSpec,
+    doc: &HelpDoc,
+    row: &CatalogueRow,
+    methods: Option<&[(String, Vec<String>)]>,
+) -> String {
+    let mut out = header(spec, doc, row);
+    out.push('\n');
+
+    if !doc.in_brief.is_empty() {
+        heading(&mut out, "IN BRIEF");
+        blocks(&mut out, &doc.in_brief);
+    }
+
+    heading(&mut out, "USAGE");
+    for line in usage_lines(spec, row) {
+        out.push_str(&line);
+        out.push('\n');
+    }
+
+    heading(&mut out, "DESCRIPTION");
+    blocks(&mut out, &doc.description);
+
+    arguments(&mut out, spec, doc);
 
     heading(&mut out, "VALUE");
     match methods {

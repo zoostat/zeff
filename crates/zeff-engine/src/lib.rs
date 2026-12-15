@@ -14,6 +14,7 @@ pub mod fixture;
 pub mod formulas;
 pub mod fs;
 pub mod help;
+pub mod help_file;
 pub mod interpreter;
 pub mod known_issues;
 pub mod language;

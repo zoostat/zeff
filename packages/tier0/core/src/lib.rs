@@ -139,7 +139,7 @@ pub fn functions() -> Vec<Function> {
                 "Z0206",
                 "the result of print is bound or passed. It has none",
             )],
-            help: include_str!("../help/print.md"),
+            help: zeff_registry::help_page!("../help/print.md"),
             accuracy: None,
         },
         body: print,

@@ -1,0 +1,17 @@
+---
+source: kernel/zeff-registry/tests/render.rs
+expression: short
+---
+where: Keep the rows where a condition is true                                   data, tier 1, since 0.2.0, 1.0, exact
+
+USAGE
+    data.where(condition)
+
+ARGUMENTS
+    data        Frame. The frame to filter.
+    condition   Column<Bool>. An expression over the frame's variables, such as `year >= 2010 &&
+                !is_missing(wage)`. A single Bool, or a column of another type, is an error that names the
+                problem (Z0203).
+
+THE REST OF THIS PAGE
+    The rest of this page is in the help file of this build, which the engine has not been given yet.

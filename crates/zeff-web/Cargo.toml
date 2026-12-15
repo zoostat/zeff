@@ -19,5 +19,10 @@ zeff-columns.workspace = true
 zeff-plot.workspace = true
 zeff-core.workspace = true
 
+[features]
+# What a visitor's browser is sent: the engine without the full help pages, which travel
+# after the start as the help file of the same build (open decision #384, point 2).
+pages-apart = ["zeff-engine/pages-apart"]
+
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen = "=0.2.130"

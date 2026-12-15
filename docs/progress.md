@@ -106,3 +106,14 @@ A 503 that the owner met in Paper was passed on. The Zemp Lite session traced it
 
 **Next.** Step 13a, `[engine]` (model 1 · high): the help pages apart from the browser's file.
 
+## 15 December 2026, step 13a: the help pages apart from the browser's file
+
+**Done.** Step 13 was split in three (13a the help pages, 13b the sample datasets, 13c what each reader adds). Step 13a: a feature of the build, `pages-apart`, with which the engine keeps of each of its 269 help pages the title, the one line, the notes on the arguments and the references, and a mark of the whole page. A native build writes the whole pages as the help file, `zeff-help-<version>-<digest>.txt` (`cargo run -p xtask -- help-file <folder>`). The browser's engine names that file, takes it when the host gives it, and refuses a file of another build, whole. Until the file comes a page prints what the engine has and says where the rest is. The native `zeff` is unchanged. The browser's host has three new messages (`help_file`, `supply_help`, `help`). Details in `docs/decisions.md`.
+
+**Measured.** What a browser is sent, as a host sends it, falls from 4,561.3 kB to 4,231.6 kB, from 91 to 85 per cent of the 5 MB limit of risk R4. The cold start under Node is 58.5 ms (64.5 ms with the pages inside).
+
+**Green.** The routine (3,423 tests), the worker's eleven tests on the build without its pages (287 pages, each identical to the native engine's) and on a build with them inside, and the browser test.
+
+**For the owner.** Nothing must be decided. Zemp Lite 0.5 fetches the help file after the start and gives it to the engine (#384).
+
+**Next.** Step 13b, `[engine]` (model 1 · high): the sample datasets apart from the browser's file.

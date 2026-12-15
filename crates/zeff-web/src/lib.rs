@@ -117,6 +117,75 @@ pub fn explained_codes() -> String {
     )
 }
 
+/// The help file of this build (open decision #384, point 2): a line of JSON of type
+/// `help_file` with the file's `name`, which carries the engine's version and the digest of
+/// its pages, and `waiting`, how many help pages the engine is still without. A build that
+/// has its pages inside waits for none. The host fetches the file of that name after the
+/// start and gives it with [`supply_help`].
+pub fn help_file() -> String {
+    match zeff_engine::registry::registry() {
+        Ok(registry) => format!(
+            "{{\"type\": \"help_file\", \"name\": {}, \"waiting\": {}}}",
+            json_string(&zeff_engine::help_file::name()),
+            zeff_engine::help_file::waiting(registry)
+        ),
+        Err(errors) => registry_error(&errors),
+    }
+}
+
+/// Give the engine its help file. The answer is the line of [`help_file`], with nothing
+/// waiting, or a line of type `error` that says why the file was refused: it is of another
+/// build, it is damaged, or this engine has its pages inside. A refused file changes nothing.
+pub fn supply_help(file: &[u8]) -> String {
+    let registry = match zeff_engine::registry::registry() {
+        Ok(registry) => registry,
+        Err(errors) => return registry_error(&errors),
+    };
+    match zeff_engine::help_file::supply(registry, file) {
+        Ok(_) => help_file(),
+        Err(message) => format!(
+            "{{\"type\": \"error\", \"message\": {}}}",
+            json_string(&message)
+        ),
+    }
+}
+
+/// The help page `zeff help <name>` prints: a line of JSON of type `help` with the `name`
+/// asked for and the page's `text`, or of type `error` when nothing is called `name`. Before
+/// the help file has been given, a function's page is its header, usage and arguments, and a
+/// line that says where the rest is.
+pub fn help(name: &str) -> String {
+    let registry = match zeff_engine::registry::registry() {
+        Ok(registry) => registry,
+        Err(errors) => return registry_error(&errors),
+    };
+    match zeff_engine::help::help_text(registry, name) {
+        Ok(text) => format!(
+            "{{\"type\": \"help\", \"name\": {}, \"text\": {}}}",
+            json_string(name),
+            json_string(&text)
+        ),
+        Err(message) => format!(
+            "{{\"type\": \"error\", \"message\": {}}}",
+            json_string(&message)
+        ),
+    }
+}
+
+/// The line of type `error` for a registry that did not build, which is a bug in Zeff.
+fn registry_error<E: ToString>(errors: &[E]) -> String {
+    format!(
+        "{{\"type\": \"error\", \"message\": {}}}",
+        json_string(
+            &errors
+                .iter()
+                .map(ToString::to_string)
+                .collect::<Vec<_>>()
+                .join("; ")
+        )
+    )
+}
+
 /// The index of methods (open decision #211, stage 2): a line of JSON of type `methods`, the
 /// engine's version and the topics in their order, each with its methods by name, file name,
 /// one line and call. What the Help place lists on its home page.

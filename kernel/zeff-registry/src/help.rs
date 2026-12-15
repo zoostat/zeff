@@ -299,6 +299,17 @@ pub(crate) fn blocks(lines: &[&str]) -> Vec<Block> {
 
 /// Parse the text of a help file. Structural problems are returned together.
 pub fn parse_help(text: &str) -> Result<HelpDoc, Vec<HelpError>> {
+    parse(text, true)
+}
+
+/// Parse what a build that keeps its pages apart has of a page (`crate::apart`): the title,
+/// the Summary, the Arguments and the References, each read as [`parse_help`] reads it. The
+/// parts a whole page must have are not asked for.
+pub fn parse_kept(text: &str) -> Result<HelpDoc, Vec<HelpError>> {
+    parse(text, false)
+}
+
+fn parse(text: &str, whole: bool) -> Result<HelpDoc, Vec<HelpError>> {
     let mut errors = Vec::new();
     let mut doc = HelpDoc::default();
     let mut sections: Vec<(String, Vec<&str>)> = Vec::new();
@@ -436,7 +447,7 @@ pub fn parse_help(text: &str) -> Result<HelpDoc, Vec<HelpError>> {
         "See also",
         "Examples",
     ] {
-        if !seen.contains(&required) {
+        if whole && !seen.contains(&required) {
             errors.push(HelpError::MissingHeading(required));
         }
     }

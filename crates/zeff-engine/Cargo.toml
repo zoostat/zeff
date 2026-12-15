@@ -36,6 +36,11 @@ zeff-hash.workspace = true
 encoding_rs = "=0.8.44"
 unicode-normalization = { version = "=0.1.26", default-features = false }
 
+[features]
+# The build for the browser keeps the full help pages out of the engine's file and takes them
+# from the help file of the same build (open decision #384, point 2; `src/help_file.rs`).
+pages-apart = ["zeff-registry/pages-apart"]
+
 [dev-dependencies]
 zeff-validation.workspace = true
 zeff-dates.workspace = true

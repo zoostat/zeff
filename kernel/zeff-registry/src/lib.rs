@@ -7,6 +7,7 @@
 //! it: that is the build check of section 9.1 (and `cargo test` runs the same check). `zeff help`,
 //! the checker and the editor all read the registry.
 
+pub mod apart;
 pub mod catalogue;
 pub mod dataset;
 pub mod help;
@@ -21,7 +22,9 @@ pub use dataset::{
     DatasetDoc, DatasetSpec, FormatRow, RegisteredDataset, check_dataset_help, parse_dataset_help,
     render_dataset_page,
 };
-pub use help::{Block, Example, HelpDoc, HelpError, check_contract, check_help, parse_help};
+pub use help::{
+    Block, Example, HelpDoc, HelpError, check_contract, check_help, parse_help, parse_kept,
+};
 
 /// The names a release before 1.0 took out of the language, or that the catalogue named and a
 /// decision renamed before they shipped (`logistic`, `probit` and `roc`, open decision #112),
@@ -97,7 +100,7 @@ fn from_0_8_0(release: &str) -> bool {
     let (major, minor) = (parts.next().unwrap_or(0), parts.next().unwrap_or(0));
     (major, minor) >= (0, 8)
 }
-pub use render::{PAGE_WIDTH, TEXT_WIDTH, render_page, render_page_with};
+pub use render::{PAGE_WIDTH, REST_APART, TEXT_WIDTH, render_kept, render_page, render_page_with};
 pub use shared::{SHARED, SharedArgument, shared_argument};
 pub use source::{ZeffSource, doc_examples, page_markdown};
 pub use spec::{
@@ -109,14 +112,38 @@ pub use spec::{
 #[derive(Debug, Clone)]
 pub struct Registered {
     pub spec: FunctionSpec,
+    /// The parsed page. In a build that keeps its pages apart (`apart`), what it has of the
+    /// page: the title, the Summary, the Arguments and the References.
     pub doc: HelpDoc,
     pub row: CatalogueRow,
+    /// For a page this build keeps apart, its mark and the whole page once a help file gave it.
+    pub apart: Option<Apart>,
+}
+
+/// The whole page of a function whose page the build keeps apart (open decision #384, point 2).
+#[derive(Debug, Clone)]
+pub struct Apart {
+    /// The mark of the page this engine was built with (`apart::mark`).
+    pub mark: u128,
+    arrived: std::sync::OnceLock<HelpDoc>,
 }
 
 impl Registered {
+    /// The whole page: the page itself, or for a page kept apart the one a help file gave, and
+    /// `None` until one has.
+    pub fn whole(&self) -> Option<&HelpDoc> {
+        match &self.apart {
+            None => Some(&self.doc),
+            Some(apart) => apart.arrived.get(),
+        }
+    }
+
     /// The page `zeff help` prints.
     pub fn page(&self) -> String {
-        render_page(&self.spec, &self.doc, &self.row)
+        match self.whole() {
+            Some(doc) => render_page(&self.spec, doc, &self.row),
+            None => render_kept(&self.spec, &self.doc, &self.row),
+        }
     }
 }
 
@@ -380,7 +407,15 @@ impl Registry {
                     });
                 }
             }
-            let mut doc = match parse_help(spec.help) {
+            // A build that keeps its pages apart gives what it kept of the page, which is read
+            // as far as it goes. The whole page was checked by the native build of the same
+            // sources, which is the one that runs the contract and its tests.
+            let kept = apart::read_kept(spec.help);
+            let parsed = match kept {
+                Some(kept) => parse_kept(kept.text),
+                None => parse_help(spec.help),
+            };
+            let mut doc = match parsed {
                 Ok(doc) => doc,
                 Err(found) => {
                     errors.push(RegistryError::Help {
@@ -400,11 +435,14 @@ impl Registry {
                 });
                 continue;
             }
-            let mut found = check_help(&spec, &doc, &row, &known);
+            let mut found = match kept {
+                Some(_) => Vec::new(),
+                None => check_help(&spec, &doc, &row, &known),
+            };
             // The contract of 0.8.0 (section 9.1), in full for every page: the pages written
             // before that release were revised by 0.10.0, and the list that named those still
             // to be revised went with the last of them (release 0.10.0, step 43a).
-            if !(row.status == "planned" && !from_0_8_0(&row.release)) {
+            if kept.is_none() && !(row.status == "planned" && !from_0_8_0(&row.release)) {
                 // A function planned for a release before 0.8.0 and not implemented is a fixture
                 // of the tests (the engine ships every planned function of a past release); it
                 // is held to the contract as it stood before 0.8.0.
@@ -418,7 +456,15 @@ impl Registry {
                 });
                 continue;
             }
-            functions.push(Registered { spec, doc, row });
+            functions.push(Registered {
+                spec,
+                doc,
+                row,
+                apart: kept.map(|kept| Apart {
+                    mark: kept.mark,
+                    arrived: std::sync::OnceLock::new(),
+                }),
+            });
         }
         // One home per name per type (section 8.1, rule 6): two methods of one name whose
         // receiver types overlap would leave the checker no way to choose between them.
@@ -591,8 +637,96 @@ impl Registry {
     /// The page `zeff help` prints for `f`: its written parts and, for a function that returns a
     /// result type, the methods of that type under Value (section 9.1).
     pub fn page(&self, f: &Registered) -> String {
+        let Some(doc) = f.whole() else {
+            return render_kept(&f.spec, &f.doc, &f.row);
+        };
         let methods = self.result_methods(f.spec.returns);
-        render_page_with(&f.spec, &f.doc, &f.row, methods.as_deref())
+        render_page_with(&f.spec, doc, &f.row, methods.as_deref())
+    }
+
+    /// The pages this build keeps apart, each with its package, its name and the mark of the
+    /// whole page, in the registry's order: none in a build that has its pages inside.
+    pub fn pages_apart(&self) -> Vec<(&'static str, &'static str, u128)> {
+        self.functions
+            .iter()
+            .filter_map(|f| {
+                f.apart
+                    .as_ref()
+                    .map(|apart| (f.spec.package, f.spec.name, apart.mark))
+            })
+            .collect()
+    }
+
+    /// How many pages kept apart no help file has given yet.
+    pub fn pages_waiting(&self) -> usize {
+        self.functions
+            .iter()
+            .filter(|f| f.whole().is_none())
+            .count()
+    }
+
+    /// Take a help file (`apart::write_file`): the whole pages of the functions whose pages
+    /// this build keeps apart. The file is taken whole or not at all. It is refused unless
+    /// every page of it is the page of a function of this engine, by its mark, and every such
+    /// function has its page in it. The number of pages taken is returned. Given again, the
+    /// same file changes nothing.
+    pub fn supply_help(&self, file: &[u8]) -> Result<usize, apart::FileError> {
+        use apart::FileError;
+        let pages = apart::read_file(file)?;
+        let waiting: Vec<(&Registered, &Apart)> = self
+            .functions
+            .iter()
+            .filter_map(|f| f.apart.as_ref().map(|apart| (f, apart)))
+            .collect();
+        if waiting.is_empty() {
+            return Err(FileError::PagesInside);
+        }
+        let marks: Vec<u128> = pages.iter().map(|page| apart::mark(page.text)).collect();
+        for (page, mark) in pages.iter().zip(&marks) {
+            let mut named = waiting
+                .iter()
+                .filter(|(f, _)| f.spec.package == page.package && f.spec.name == page.name)
+                .peekable();
+            if named.peek().is_none() {
+                return Err(FileError::Unknown {
+                    package: page.package.to_string(),
+                    name: page.name.to_string(),
+                });
+            }
+            if !named.any(|(_, apart)| apart.mark == *mark) {
+                return Err(FileError::NotThisEngines {
+                    package: page.package.to_string(),
+                    name: page.name.to_string(),
+                });
+            }
+        }
+        let mut whole = Vec::with_capacity(waiting.len());
+        for (f, apart) in &waiting {
+            let found = pages.iter().zip(&marks).find(|(page, mark)| {
+                page.package == f.spec.package && page.name == f.spec.name && **mark == apart.mark
+            });
+            let Some((page, _)) = found else {
+                return Err(FileError::Missing {
+                    package: f.spec.package.to_string(),
+                    name: f.spec.name.to_string(),
+                });
+            };
+            // The page has the mark of the one the native build checked, so it reads as that
+            // one did. A page that does not is taken for a page of another build.
+            let not_this = || FileError::NotThisEngines {
+                package: f.spec.package.to_string(),
+                name: f.spec.name.to_string(),
+            };
+            let mut doc = parse_help(page.text).map_err(|_| not_this())?;
+            if !resolved(f.spec.package, &mut doc.references, &mut doc.cited).is_empty() {
+                return Err(not_this());
+            }
+            whole.push(doc);
+        }
+        for ((_, apart), doc) in waiting.iter().zip(whole) {
+            let _ = apart.arrived.set(doc);
+        }
+        Ok(waiting.len())
     }
 
     /// The page under a title that says more than the name: `histogram of a frame`, for a

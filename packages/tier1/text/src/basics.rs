@@ -279,9 +279,17 @@ pub fn functions() -> Vec<Function> {
         body,
     };
     vec![
-        one_text("upper", include_str!("../help/upper.md"), upper),
-        one_text("lower", include_str!("../help/lower.md"), lower),
-        one_text("trim", include_str!("../help/trim.md"), trim),
+        one_text(
+            "upper",
+            zeff_registry::help_page!("../help/upper.md"),
+            upper,
+        ),
+        one_text(
+            "lower",
+            zeff_registry::help_page!("../help/lower.md"),
+            lower,
+        ),
+        one_text("trim", zeff_registry::help_page!("../help/trim.md"), trim),
         Function {
             spec: FunctionSpec {
                 name: "n_chars",
@@ -291,7 +299,7 @@ pub fn functions() -> Vec<Function> {
                 rest: None,
                 returns: "Int",
                 diagnostics: Vec::new(),
-                help: include_str!("../help/n_chars.md"),
+                help: zeff_registry::help_page!("../help/n_chars.md"),
                 accuracy: None,
             },
             body: n_chars,
@@ -299,13 +307,13 @@ pub fn functions() -> Vec<Function> {
         affix(
             "starts_with",
             "prefix",
-            include_str!("../help/starts_with.md"),
+            zeff_registry::help_page!("../help/starts_with.md"),
             starts_with,
         ),
         affix(
             "ends_with",
             "suffix",
-            include_str!("../help/ends_with.md"),
+            zeff_registry::help_page!("../help/ends_with.md"),
             ends_with,
         ),
         Function {
@@ -324,7 +332,7 @@ pub fn functions() -> Vec<Function> {
                     DiagnosticDecl::new("Z0406", "start: or len: missing"),
                     DiagnosticDecl::new("Z0401", "start: below 1, or len: below 0"),
                 ],
-                help: include_str!("../help/slice.md"),
+                help: zeff_registry::help_page!("../help/slice.md"),
                 accuracy: None,
             },
             body: slice,
@@ -345,7 +353,7 @@ pub fn functions() -> Vec<Function> {
                     DiagnosticDecl::new("Z0406", "width: missing"),
                     DiagnosticDecl::new("Z0401", "width: below 0, or fill: not one character"),
                 ],
-                help: include_str!("../help/pad.md"),
+                help: zeff_registry::help_page!("../help/pad.md"),
                 accuracy: None,
             },
             body: pad,
@@ -362,7 +370,7 @@ pub fn functions() -> Vec<Function> {
                 rest: None,
                 returns: "Str",
                 diagnostics: Vec::new(),
-                help: include_str!("../help/join.md"),
+                help: zeff_registry::help_page!("../help/join.md"),
                 accuracy: None,
             },
             body: join,

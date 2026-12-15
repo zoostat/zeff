@@ -1,0 +1,271 @@
+//! The help pages kept apart from the browser's file (open decision #384, point 2; Engine and
+//! Project Specification, section 2.1, the WebAssembly row).
+//!
+//! The build for the browser keeps of each page its title, its Summary, its Arguments and its
+//! References, and takes the whole pages from the help file a native build of the same sources
+//! writes. These tests make the browser's side in a native build, from the engine's own pages:
+//! each page is cut as the compiler cuts it (`apart::kept_text`), the registry is built from
+//! what is kept, and it is given the help file. The same is tested in the browser's build
+//! itself by the worker's tests (`crates/zeff-web/js/worker.test.mjs`).
+
+use zeff_core::runtime::Function;
+use zeff_engine::help::help_text;
+use zeff_engine::help_file;
+use zeff_engine::registry::{build, functions, registry, zeff_sources};
+use zeff_registry::apart::{self, FileError};
+use zeff_registry::{Catalogue, Registry, parse_help, parse_kept};
+
+/// The engine's registry as the browser's build has it: every page given by a package cut to
+/// what is kept.
+fn kept_registry() -> Registry {
+    let kept: Vec<Function> = functions()
+        .into_iter()
+        .map(|mut f| {
+            f.spec.help = Box::leak(apart::kept_text(f.spec.help).into_boxed_str());
+            f
+        })
+        .collect();
+    build(
+        &kept,
+        &zeff_sources(),
+        Catalogue::compiled().expect("the catalogue reads"),
+        zeff_datasets::dataset_specs(),
+    )
+    .unwrap_or_else(|errors| panic!("the kept pages are registered: {errors:?}"))
+    .registry
+}
+
+/// What is kept of every page of the engine reads exactly as those parts of the whole page
+/// do, carries the whole page's mark, and is the smaller text.
+#[test]
+fn what_is_kept_of_every_page_reads_as_the_page_does() {
+    let all = functions();
+    assert!(all.len() > 250, "{} functions", all.len());
+    let (mut whole_bytes, mut kept_bytes) = (0, 0);
+    for f in &all {
+        let (package, name) = (f.spec.package, f.spec.name);
+        assert_eq!(
+            apart::read_kept(f.spec.help),
+            None,
+            "{package}::{name}: a native build has the whole page"
+        );
+        let text = apart::kept_text(f.spec.help);
+        let kept = apart::read_kept(&text)
+            .unwrap_or_else(|| panic!("{package}::{name}: the kept form reads back"));
+        assert_eq!(kept.mark, apart::mark(f.spec.help), "{package}::{name}");
+        let whole = parse_help(f.spec.help)
+            .unwrap_or_else(|errors| panic!("{package}::{name}: {errors:?}"));
+        let short =
+            parse_kept(kept.text).unwrap_or_else(|errors| panic!("{package}::{name}: {errors:?}"));
+        assert_eq!(short.title, whole.title, "{package}::{name}");
+        assert_eq!(short.summary, whole.summary, "{package}::{name}");
+        assert_eq!(short.arguments, whole.arguments, "{package}::{name}");
+        assert_eq!(short.references, whole.references, "{package}::{name}");
+        assert!(!short.summary.is_empty(), "{package}::{name}");
+        // Nothing else is kept.
+        assert!(short.description.is_empty() && short.examples.is_empty());
+        assert!(short.value.is_empty() && short.see_also.is_empty());
+        whole_bytes += f.spec.help.len();
+        kept_bytes += text.len();
+    }
+    assert!(
+        kept_bytes * 5 < whole_bytes,
+        "{kept_bytes} bytes kept of {whole_bytes}"
+    );
+}
+
+/// The registry built from what is kept gives the editor and `cite` what the whole pages
+/// give, prints a page as what it has of it, and with the help file prints every page as the
+/// engine does.
+#[test]
+fn a_build_without_its_pages_prints_every_page_once_it_has_the_help_file() {
+    let native = registry().expect("the registry builds");
+    let ours = kept_registry();
+    assert_eq!(ours.functions().len(), native.functions().len());
+
+    // What a start needs is there before the file: each function's one line, the note on
+    // each argument, and what each page refers to.
+    for (kept, whole) in ours.functions().iter().zip(native.functions()) {
+        assert_eq!(kept.spec.name, whole.spec.name);
+        assert_eq!(kept.doc.summary, whole.doc.summary, "{}", kept.spec.name);
+        assert_eq!(
+            kept.doc.arguments, whole.doc.arguments,
+            "{}",
+            kept.spec.name
+        );
+        assert_eq!(kept.doc.cited, whole.doc.cited, "{}", kept.spec.name);
+    }
+    assert_eq!(ours.reference_pages(), native.reference_pages());
+
+    // The pages kept apart are those the packages give, and each waits.
+    let apart_pages = ours.pages_apart();
+    assert_eq!(apart_pages.len(), functions().len());
+    assert_eq!(ours.pages_waiting(), apart_pages.len());
+    assert_eq!(help_file::waiting(&ours), apart_pages.len());
+    assert_eq!(help_file::waiting(native), 0);
+    assert_eq!(native.pages_apart(), Vec::new());
+
+    let short = help_text(&ours, "mean").expect("`mean` is a function");
+    let whole = help_text(native, "mean").expect("`mean` is a function");
+    assert_eq!(short.lines().next(), whole.lines().next());
+    assert!(short.contains("\nUSAGE\n") && short.contains("\nARGUMENTS\n"));
+    assert!(short.contains(&format!(
+        "\nTHE REST OF THIS PAGE\n    {}\n",
+        zeff_registry::REST_APART
+    )));
+    assert!(!short.contains("\nEXAMPLES\n") && whole.contains("\nEXAMPLES\n"));
+    // A function written in Zeff has its page in its source, which the build has whole.
+    assert_eq!(help_text(&ours, "clamp"), help_text(native, "clamp"));
+
+    // The help file, taken whole.
+    let file = help_file::text().expect("a native build writes its help file");
+    assert_eq!(
+        help_file::supply(&ours, file.as_bytes()),
+        Ok(apart_pages.len())
+    );
+    assert_eq!(help_file::waiting(&ours), 0);
+
+    // Every page, asked for as `zeff help` is asked.
+    let printed = help_file::printed(native);
+    assert_eq!(
+        printed.len(),
+        native.functions().len() + native.datasets().len()
+            - native
+                .functions()
+                .iter()
+                .enumerate()
+                .filter(|(i, f)| {
+                    native.functions()[..*i].iter().any(|g| {
+                        g.spec.name == f.spec.name
+                            && zeff_engine::help::called_on(&g.spec)
+                                == zeff_engine::help::called_on(&f.spec)
+                    })
+                })
+                .count()
+    );
+    for (ask, text) in &printed {
+        assert!(
+            !text.starts_with("no function") && !text.contains("is not called on"),
+            "`zeff help {ask}` is a page"
+        );
+        assert_eq!(help_text(&ours, ask).as_ref(), Ok(text), "zeff help {ask}");
+    }
+    for (kept, whole) in ours.functions().iter().zip(native.functions()) {
+        assert_eq!(ours.page(kept), native.page(whole), "{}", kept.spec.name);
+    }
+}
+
+/// A help file is taken whole or not at all, and only when every page of it is this engine's.
+#[test]
+fn a_help_file_of_another_build_is_refused_and_nothing_of_it_is_taken() {
+    let ours = kept_registry();
+    let waiting = ours.pages_waiting();
+    let file = help_file::text().expect("a native build writes its help file");
+    let pages = apart::read_file(file.as_bytes()).expect("the file reads back");
+    assert_eq!(pages.len(), waiting);
+    // The pages are in order and none is twice.
+    let keys: Vec<(&str, &str, u128)> = pages
+        .iter()
+        .map(|page| (page.package, page.name, apart::mark(page.text)))
+        .collect();
+    assert!(keys.windows(2).all(|pair| pair[0] < pair[1]));
+
+    // One letter of the last page changed: the page of another build.
+    let at = file.rfind("## Summary\n").expect("a page has its Summary") + "## Summary\n".len();
+    let mut other = file.clone().into_bytes();
+    other[at] = if other[at] == b'A' { b'B' } else { b'A' };
+    let last = pages.last().expect("the file has pages");
+    assert_eq!(
+        ours.supply_help(&other),
+        Err(FileError::NotThisEngines {
+            package: last.package.to_string(),
+            name: last.name.to_string()
+        })
+    );
+    assert_eq!(
+        help_file::supply(&ours, &other),
+        Err(format!(
+            "the help file is of another build of Zeff: its page of `{}::{}` is not the page of this engine",
+            last.package, last.name
+        ))
+    );
+    // Without its last page, with a page too many, cut short, and not a help file.
+    let without = apart::write_file(pages[..pages.len() - 1].iter().copied());
+    assert_eq!(
+        ours.supply_help(without.as_bytes()),
+        Err(FileError::Missing {
+            package: last.package.to_string(),
+            name: last.name.to_string()
+        })
+    );
+    let with = format!("{file}page core no_such_function 2\n# ");
+    assert_eq!(
+        ours.supply_help(with.as_bytes()),
+        Err(FileError::Unknown {
+            package: "core".to_string(),
+            name: "no_such_function".to_string()
+        })
+    );
+    assert_eq!(
+        ours.supply_help(&file.as_bytes()[..file.len() / 2]),
+        Err(FileError::Cut(
+            apart::read_file(&file.as_bytes()[..file.len() / 2])
+                .err()
+                .map_or(0, |error| match error {
+                    FileError::Cut(page) => page,
+                    _ => 0,
+                })
+        ))
+    );
+    assert_eq!(ours.supply_help(b""), Err(FileError::NotAHelpFile));
+    assert_eq!(ours.pages_waiting(), waiting);
+    assert!(
+        ours.functions()
+            .iter()
+            .all(|f| f.apart.is_none() || f.whole().is_none())
+    );
+
+    // An engine that has its pages inside takes no file.
+    let native = registry().expect("the registry builds");
+    assert_eq!(
+        help_file::supply(native, file.as_bytes()),
+        Err("this engine has its help pages inside and takes no help file".to_string())
+    );
+}
+
+/// The file is named with the engine's version and the digest of its pages, and the browser's
+/// build, which has the marks and not the pages, names the same file.
+#[test]
+fn the_help_file_is_named_with_the_version_and_the_digest_of_the_pages() {
+    let name = help_file::name();
+    let digest = help_file::digest();
+    assert_eq!(
+        name,
+        format!("zeff-help-{}-{digest}.txt", zeff_engine::VERSION)
+    );
+    assert_eq!(digest.len(), 16);
+    assert!(
+        digest
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    );
+
+    // The digest from the marks the browser's build has.
+    let mut marks = kept_registry().pages_apart();
+    marks.sort();
+    marks.dedup();
+    let list: String = marks
+        .iter()
+        .map(|(package, name, mark)| format!("{package} {name} {mark:032x}\n"))
+        .collect();
+    assert_eq!(zeff_hash::hash_hex(list.as_bytes())[..16], digest);
+
+    // The list is the file's pages, so a page changed changes the name.
+    let file = help_file::text().expect("a native build writes its help file");
+    let pages = apart::read_file(file.as_bytes()).expect("the file reads back");
+    let of_file: Vec<(&str, &str, u128)> = pages
+        .iter()
+        .map(|page| (page.package, page.name, apart::mark(page.text)))
+        .collect();
+    assert_eq!(of_file, marks);
+}

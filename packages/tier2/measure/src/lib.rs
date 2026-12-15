@@ -43,7 +43,7 @@ pub fn functions() -> Vec<Function> {
                     "an item that runs against the rest of its scale and is not named in reverse:; an item that does not vary",
                 ),
             ],
-            help: include_str!("../help/reliability.md"),
+            help: zeff_registry::help_page!("../help/reliability.md"),
             accuracy: None,
         },
         body: reliability::reliability,

@@ -10300,3 +10300,24 @@ No example's code, output or table row changed, and no stored output moved.
 
 **Reason.** Release 0.11.0, step 12; open decision #231, decided on 13 December 2026 for option A.
 
+## 15 December 2026: release 0.11.0, step 13a, the help pages apart from the browser's file (#384, point 2; R4)
+
+**Step 13 split in three.** The help pages (13a), the sample datasets (13b) and the measuring of the readers (13c) are three pieces, each with its own tests, and the first alone touches every package. Reason: the rule that a step too large is split in the checklist.
+
+**A feature of the build, off by default.** `pages-apart`, on `zeff-registry` and passed on by `zeff-engine` and `zeff-web`. The native `zeff`, the conformance build and every test are built without it and are unchanged. Reason: the conformance build for WebAssembly needs its pages inside, so the target cannot be what decides.
+
+**What is kept of a page.** Its title, its Summary, its Arguments and its References, with a mark of the whole page. The Summary is the one line of a card and of every list, the Arguments are the notes the editor shows beside each argument, and the References are what `cite` reads, so that completion, the cards and `cite` are the same before the file comes. Every package now gives a page with `zeff_registry::help_page!("../help/<name>.md")` in place of `include_str!`: 269 pages. With the feature off the macro is the page itself. With it on, the compiler cuts the page (`const` functions in `kernel/zeff-registry/src/apart.rs`), and the whole text never reaches the file. The pages of the five datasets and of the functions written in Zeff stay inside for now: the first belong with the data (step 13b), the second are in the functions' own source.
+
+**The mark.** FNV-1a of 128 bits over the page's bytes. Reason: the mark of each page must be worked out by the compiler, in a build that does not hold the page, and BLAKE3, the engine's hash, cannot run there. The mark tells a page of this build from a page of another, which is what decision #384 asks. It is no defence against a file written to deceive: that is the host's own list of checksums, as for Paper.
+
+**The help file.** One text file: a first line `zeff help pages 1`, then for each page a line `page <package> <name> <bytes>` and the page. Its name is `zeff-help-<version>-<digest>.txt`, where the digest is the first sixteen digits of the BLAKE3 hash of the list of pages with their marks. Both builds work the same name out, the native one from its pages and the browser's from its marks, so the browser's engine asks for exactly the file its own sources wrote. `cargo run -p xtask -- help-file <folder>` writes it, with `printed.json`, every page as the native build prints it.
+
+**Taking the file.** `Registry::supply_help` takes the file whole or refuses it. Every page of the file must be the page of a function of this engine by its mark, and every such function must have its page in it. The six refusals are in plain words and name the first page at fault. A build with its pages inside takes no file. Until the file comes, a page prints what the engine has (the header, the usage, the arguments) and one line that says where the rest is. Zemp words its own "on its way" and "offline" notices (#384), since only it knows which is true.
+
+**The browser's host.** Three messages: `help_file` (the name, and how many pages wait), `supply_help` (the file's bytes) and `help` (the page of a name). The exports are `help_file`, `supply_help` and `help_page`, none of which Zemp Lite's worker uses for something else.
+
+**Checked.** A native test makes the browser's side from the engine's own pages and compares every page (`crates/zeff-engine/tests/help_file.rs`). The worker's test does the same in the browser's build itself, against the native build's `printed.json`: 287 pages, each identical. CI now builds the worker with the feature, so the bundle check measures what a visitor is sent.
+
+**Measured (macOS, this commit, the same sources built both ways).** What a browser is sent, as a host sends it: 4,561.3 kB with the pages inside and 4,231.6 kB without, which is 91 and 85 per cent of the 5 MB limit. Unpacked: 17,021.5 kB and 15,733.3 kB. Cold start under Node: 64.5 ms and 58.5 ms. The help file is 1,417.8 kB unpacked.
+
+**Line endings.** The mark is over the page's bytes, so a checkout that rewrites line endings (Windows, with Git's conversion on) would write a help file that a browser's build from another checkout refuses. The two are built from one checkout in CI and in Zemp's build, so nothing is done now.

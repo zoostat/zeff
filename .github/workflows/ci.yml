@@ -337,11 +337,18 @@ jobs:
       # The engine as a worker of the browser hosts it (section 8.3, point 7): the same
       # WebAssembly build, started in a worker thread of Node, which has the browser's kind of
       # worker and of shared memory.
+      # What a visitor's browser is sent is the engine without the full help pages (open
+      # decision #384, point 2): the build with `pages-apart` keeps of each page what a start
+      # needs, and a native build of the same sources writes the whole pages as the help file,
+      # with every page as it prints it, for the worker's test to compare.
+      - name: Write the help file of this build
+        run: cargo run --locked -p xtask -- help-file help-files
+
       - name: Build the engine's worker for WebAssembly
         env:
           RUSTFLAGS: -C target-feature=+simd128 -C link-arg=-zstack-size=8388608
         run: |
-          cargo build --release --locked -p zeff-web --target wasm32-unknown-unknown
+          cargo build --release --locked -p zeff-web --features pages-apart --target wasm32-unknown-unknown
           wasm-bindgen --target nodejs --out-dir web-pkg target/wasm32-unknown-unknown/release/zeff_web.wasm
 
       # A limit in minutes: a test that waits for a message that never comes would hold the
@@ -350,6 +357,7 @@ jobs:
         timeout-minutes: 10
         env:
           ZEFF_WEB_PKG: web-pkg
+          ZEFF_HELP_FILES: help-files
         run: node --test crates/zeff-web/js/worker.test.mjs
 
       # The same worker where it will live: the module worker of `worker.js`, with the build

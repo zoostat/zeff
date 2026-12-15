@@ -172,7 +172,7 @@ pub fn functions() -> Vec<Function> {
         function(
             "factorial",
             vec![ParamSpec::required("n", "Int")],
-            include_str!("../help/factorial.md"),
+            zeff_registry::help_page!("../help/factorial.md"),
             factorial,
             vec![
                 na_warning("a negative n gave NA"),
@@ -185,7 +185,7 @@ pub fn functions() -> Vec<Function> {
                 ParamSpec::required("n", "Int"),
                 ParamSpec::required("k", "Int"),
             ],
-            include_str!("../help/choose.md"),
+            zeff_registry::help_page!("../help/choose.md"),
             choose,
             vec![
                 na_warning("a negative n gave NA"),
@@ -195,7 +195,7 @@ pub fn functions() -> Vec<Function> {
         function(
             "gamma",
             vec![ParamSpec::required("x", "Float")],
-            include_str!("../help/gamma.md"),
+            zeff_registry::help_page!("../help/gamma.md"),
             gamma,
             vec![
                 na_warning("x at a pole (zero or a negative whole number) gave NA"),
@@ -205,7 +205,7 @@ pub fn functions() -> Vec<Function> {
         function(
             "log_gamma",
             vec![ParamSpec::required("x", "Float")],
-            include_str!("../help/log_gamma.md"),
+            zeff_registry::help_page!("../help/log_gamma.md"),
             log_gamma,
             vec![inf_warning(
                 "x at a pole (zero or a negative whole number) gave Inf",
@@ -217,7 +217,7 @@ pub fn functions() -> Vec<Function> {
                 ParamSpec::required("a", "Float"),
                 ParamSpec::required("b", "Float"),
             ],
-            include_str!("../help/beta.md"),
+            zeff_registry::help_page!("../help/beta.md"),
             beta,
             vec![
                 na_warning("an argument that is not positive gave NA"),

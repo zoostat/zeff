@@ -1,0 +1,5 @@
+---
+source: kernel/zeff-registry/tests/render.rs
+expression: error.to_string()
+---
+the help file is cut short in its page 2

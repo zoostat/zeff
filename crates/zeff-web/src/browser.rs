@@ -152,6 +152,27 @@ pub fn explained_codes() -> String {
     crate::explained_codes()
 }
 
+/// The help file of this build, as a line of JSON of type `help_file`: its name and how many
+/// help pages the engine is still without.
+#[wasm_bindgen]
+pub fn help_file() -> String {
+    crate::help_file()
+}
+
+/// Give the engine its help file: the line of `help_file`, or of type `error` for a file that
+/// was refused.
+#[wasm_bindgen]
+pub fn supply_help(file: &[u8]) -> String {
+    crate::supply_help(file)
+}
+
+/// The help page of a name, as a line of JSON of type `help`, or of type `error` when nothing
+/// has the name.
+#[wasm_bindgen]
+pub fn help_page(name: &str) -> String {
+    crate::help(name)
+}
+
 /// The index of methods, as a line of JSON of type `methods`.
 #[wasm_bindgen]
 pub fn methods() -> String {
