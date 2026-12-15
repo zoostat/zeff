@@ -1960,3 +1960,6 @@ The decision of 13 December 2026 on open decision #231 (option A) is applied to 
 
 The entry left the names of the keys and the codes to this release. `[roots]` is the entry's own name. One more reading is recorded in `docs/decisions.md`: a machine's folder comes before a relative `path` of the project file, so that a collaborator whose folders lie otherwise needs no change to the shared file.
 
+## 15 December 2026 — zeff_open_decisions.md, #403 new and decided
+
+At the owner's word (five drawings of the Paper place, then "Record nd pass on and also in the help add a page on short keys"), a new entry, decided: Zemp Lite's top bar kept clean in every place; the project's files under Projects ▾ → Files ▸ and in a window opened by ⌘O or a click on the project's name, in place of the Project pane; Paper in two bars with Paper ▾, View ▾ and Insert ▾, no Run button, and problems in a temporary bar; Outline hidden; Settings → Bars; Help's Keyboard shortcuts page made easy to find. Zemp Lite 0.5. It revises #203, #245, #303 and #394. No normative text changes now; section 5 of the Zemp Specification and the design guide are amended at the building steps, logged.

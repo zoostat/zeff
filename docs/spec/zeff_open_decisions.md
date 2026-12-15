@@ -439,6 +439,7 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 400 | Earlier versions of a file in Zemp Lite | Decided: each file's earlier versions kept for 30 days, with **Compare** and **Restore**, beside **Recently deleted** (#394) | decided 14 December 2026 (the owner, asked for other gaps after #393: "Yes, record all six"); Zemp Lite 0.5 |
 | 401 | Every setting of a paper's settings file: names, values and defaults | Decided: 63 settings under #124's nine tabs, named and with defaults; built in four parts: the template's own at Zemp Lite 0.5, numbers, tables and figures with Zeff 0.13.0, further templates as #124, the rest with #141 | decided 15 December 2026 (the owner: "Yes, record both"); Zemp Lite 0.5 onwards |
 | 402 | A settings file coloured in the editor | Decided: YAML files coloured with the colours of code, names, text, numbers, keywords, notes and signs | decided 15 December 2026 (the owner: "Yes, record both"); Zemp Lite 0.5 |
+| 403 | Zemp Lite's bars redrawn: a clean top bar, the files under Projects, two bars in Paper | Decided: the top bar holds only Projects ▾, the project and file, search and theme; Projects ▾ → Files ▸ and a files window (⌘O, or a click on the project's name) replace the Project pane in every place; Paper has two bars with Paper ▾, View ▾ and Insert ▾, no Run, and problems in a temporary bar; Outline hidden; Settings → Bars shows or hides each button; Help's Keyboard shortcuts page listed under Start here | decided 15 December 2026 (the owner: "Record nd pass on"); Zemp Lite 0.5 |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -8658,3 +8659,58 @@ Zemp Lite colours Zeff scripts and Typst papers; a `.yml` file is shown in plain
 *Decided.* The editor colours YAML files with the colours of code, the same in both themes as for Zeff: a setting's name as an option, a value of text as text, a number or a size (`11pt`, `4:3`) as a number, `true`, `false` and `none` as keywords, a note after `#` as a comment, and the signs of lists and groups (`-`, `[ ]`, `{ }`, `:`, `|`) as operators. The colouring is that of the editor alone; the file is unchanged.
 
 *Release.* Zemp Lite 0.5, a `[function]` step after the pattern of the Typst colouring, model 2 · medium. *Specification.* Under the freeze nothing is changed now: section 5 of the Zemp Specification is amended at the step, logged.
+
+### 403. Zemp Lite's bars redrawn: a clean top bar, the files under Projects, two bars in Paper
+
+Raised on 15 December 2026 by the owner, in the Paper place of Zemp Lite 0.4: "In the paper place we are losing some space as there are three bars above. How can we make it only two bars. also new paper font size run should be to the left side. I want you to revamp the placings of all buttons and links in the paper place". Five drawings followed, each from his answer to the last: "use drop down menu"; "In all places there should not be Project beside outline, Project files should be seen and accessed from the dropdown menu of north west corner Projects. Also there should not be any Run button as there is live update. All menus beside saved should move to next bar below. topbar should remain clean"; "Only project dropdown will show a submenu Browse (or better) clicking it open a submenu showing the list of files and folders. Also yml, bib, paper -> error should be shown below in a temporary bar"; "hide outline button. In settings for script and paper place provide option to show/hide button. Also create shortkey that will show a window containing all project files"; and "this short key and also the same window can be accessed clicking the project name from the top bar". He then said: "Record nd pass on and also in the help add a page on short keys". The drawings are kept outside the repositories (the handbook folder, `zemp-lite-paper-place-revamp.html` and `-2` to `-5`); the fifth, with the fourth for the problem bar, is the one decided.
+
+Paper had three rows above its text: the top bar; Paper's own bar (**Project**, **Outline**, the paper's path and where its tables come from, **Writing**, **Settings**, **References**, **Close**, **New paper**, **Export PDF**, **Page**, **A− 14 A+**, **Run**); and the bar over the source (#303) beside the bar over the page. A strip under the page gave Typst's version and timing.
+
+*Decided.*
+
+1. *The top bar, in every place,* holds only **Projects ▾**, the project's name, the file open with *saved*, the search (⌘K) and the theme. Every other control leaves it.
+2. *Projects ▾* opens with **Files ▸**, whose submenu shows the project's files and folders as a tree, with **Find a file** at its head and **All files… ⌘O** at its foot; a click opens a file and a right-click gives the actions of #394. Then **New script…**, **New folder…** and **Add files…**; then **All projects**, **Export project…**, **Rename project…** and **Report a problem…** as today.
+3. *A window of all the project's files* opens by **⌘O**, by a click on the project's name in the top bar (shaded under the pointer, with the hint "All the files of <project> (⌘O)"), or from **Files ▸**:
+   - the files as a **Tree** or **Latest first**, each with its size and when it last changed;
+   - typing finds files by part of a name in any folder, the match marked;
+   - ↑ ↓ and ↵ open a file, Esc closes;
+   - a right-click, dragging, keys and choosing several are those of #394, and **Recently deleted** sits at its foot;
+   - **New script…**, **New folder…** and **Add files…** at its foot.
+
+   Zemp Lite leaves ⌘P to the browser, which prints with it.
+4. *No Project pane in any place.* The **Project** button beside **Outline** goes from every place, and the pane with it; what #394 put in the pane lives in points 2 and 3.
+5. *Paper has two bars.*
+   - The bar over the source holds:
+     - **Paper ▾**: under *Open*, **Writing** (`paper.typ`), **Settings** (`paper.yml`) and **References** (`refs.bib`); then **New paper…** and **Export PDF…**; then **Close paper**;
+     - **View ▾**: the text size, **Wrap long lines**, **Spelling**, **Outline pane** and **The page**, each ticked when on;
+     - **Insert ▾** (#303), **Find** and **Show in page**.
+   - The bar over the page keeps the count of pages, **Fit width** and the zoom.
+   - The words of the length, the scripts the tables and figures come from, and Typst's version and timing go to the line at the foot of the window. The strip under the page goes.
+6. *No Run button in Paper,* since the page is set as one types. ⌘↵ and ⌘⇧↵ still run the scripts from Paper, and **Run** stays in ⌘K. Script keeps its **Run** button.
+7. *Problems in a temporary bar.* Paper's bar no longer says "No problems". A problem in the paper, its settings file or its references raises a red bar at the foot of the text, with:
+   - the file and the line, and the message in plain words;
+   - what to do: **Go to line**, or **Open paper.yml at line 7** where the problem is in another file, or the nearest key one click away;
+   - "1 of 3" where there are several.
+
+   The bar goes by itself once the problem is mended, and the page keeps the last version that set.
+8. *Outline hidden.* Its button is off in Script and in Paper as Zemp Lite starts. The pane opens from ⌘K, from **View ▾** in Paper, or by switching the button on (point 9).
+9. *Settings → Bars,* a new section between Editing and Keys. For Script and for Paper it shows the bar as it will look, and a switch under it for each button; the bar changes as one switches.
+   - Script: **Outline** (off), **Notes**, **Fold all**, **Unfold all**, **Export ▾**, **A− 14 A+**, **Check** and **Run**.
+   - Paper: **Paper ▾**, **View ▾**, **Outline** (off), **Insert ▾**, **Find** and **Show in page**.
+
+   A button switched off stays in ⌘K and its key still works. **Put back the buttons Zemp Lite starts with** undoes every change. Kept in this browser, like every setting.
+10. *Help's page of keys.* Help already has **Keyboard shortcuts** under *Using Zemp Lite*, linked from Settings → Keys, but it is easily missed. It gains ⌘O and the click on the project's name, and says that a button switched off keeps its key. It is listed on Help's first page, under *Start here*, and in ⌘K as **Keyboard shortcuts**.
+
+*What it revises.*
+- #203: the left pane of each place is the outline alone.
+- #245: the top bar as built at Zemp Lite 0.3.1.
+- #303: items 2 and 3; the length goes to the foot line, and problems go to the temporary bar.
+- #394: its actions live in the Files submenu and the files window, not in a pane.
+- The Paper row of the design guide.
+
+*Release.* Zemp Lite 0.5, in three `[function]` steps:
+- the top bar, **Projects ▾** with **Files ▸**, the files window with ⌘O and the project's name, and the Project pane removed in every place, model 2 · high;
+- Paper's two bars, its menus, the foot line and the problem bar, model 2 · high;
+- Settings → Bars, **Outline** off, and the page of keys, model 2 · medium.
+
+*Specification.* Under the freeze nothing is changed now: section 5 of the Zemp Specification (the places' rows and the Project pane) and the design guide are amended at the steps, logged.
