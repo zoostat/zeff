@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 use std::time::Instant;
 use zeff_diagnostics::{Diagnostic, Severity, Source, Sources};
 use zeff_engine::VERSION;
-use zeff_engine::create::{NewError, create_project};
+use zeff_engine::create::{InitError, NewError, apply_init, create_project, plan_init};
 use zeff_engine::fs::FileSystem;
 use zeff_engine::project::{MANIFEST, OpenError, Project, exit_code, not_in_project};
 use zeff_engine::run::{Outcome, RunOptions, run_script_with};
@@ -25,6 +25,8 @@ Usage: zeff [options] <command>
 
 Commands:
   new <name>        create a project folder named <name> in the current folder
+  init [name]       make the current folder a project, named after it unless a name is
+                    given: list what is added, then add it, moving and changing nothing
   run [script]      run scripts/main.zeff, or the script named
   check [script]    check a script's names, arguments and types without running it
                     (scripts/main.zeff unless another is named)
@@ -63,6 +65,9 @@ Commands:
                     the store, PATH and completions, the settings in effect and where each
                     comes from, the release host, the free disk space and the last selftest,
                     with what to do about each problem
+  unlock            clear the project's lock when the program that took it has ended, or
+                    when a synced folder brought it from another machine where the project
+                    is no longer open
   version           print the version of Zeff
   audit             read the recorded runs of the project against the list of known wrong
                     results, and say which runs an issue affects and which version corrects it
@@ -576,6 +581,17 @@ pub fn run(
             &mut err,
             "`zeff new` takes one name, as in `zeff new schooling`",
         ),
+        ["init"] => init_project(&command, None, &mut out, &mut err),
+        ["init", name] => init_project(&command, Some(name), &mut out, &mut err),
+        ["init", ..] => usage_error(
+            &mut err,
+            "`zeff init` takes at most one name, as in `zeff init schooling`",
+        ),
+        ["unlock"] => unlock_command(&command, &mut out, &mut err),
+        ["unlock", ..] => usage_error(
+            &mut err,
+            "`zeff unlock` takes no arguments: it clears the lock of the project it is run in",
+        ),
         ["version" | "--version" | "-V", ..] => {
             usage_error(&mut err, "`zeff version` takes no arguments")
         }
@@ -896,7 +912,7 @@ fn new_project(
         Err(NewError::Exists(path)) => {
             let _ = writeln!(
                 err,
-                "error: {} already exists. `zeff new` does not change an existing folder",
+                "error: {} already exists. `zeff new` does not change an existing folder\n  help: to make that folder a project, run `zeff init` inside it",
                 path.display()
             );
             1
@@ -926,6 +942,261 @@ fn inside_project(name: &str, outer: &Path) -> Diagnostic {
         "a project inside another is read as part of it. Run `zeff new {name}` in a folder outside {}",
         folder.display()
     ))
+}
+
+/// `zeff init [name]`: the folder the command is run in made a project (open decision #231,
+/// L16). What is added is listed first, then added. Nothing there is moved or changed.
+fn init_project(
+    command: &Command<'_, '_>,
+    name: Option<&str>,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) -> i32 {
+    let fs = command.fs;
+    let folder = &command.cwd;
+    let machine = zeff_engine::project::Machine::from_env(fs);
+    let plan = match plan_init(
+        fs,
+        folder,
+        name,
+        machine.home.as_deref(),
+        command.env.zeff_home.as_deref(),
+    ) {
+        Ok(plan) => plan,
+        Err(error) => return init_refused(command, folder, error, err),
+    };
+    let _ = writeln!(
+        out,
+        "making {} the project `{}`, by adding",
+        folder.display(),
+        plan.name
+    );
+    for added in &plan.adds {
+        let _ = writeln!(out, "  {added}");
+    }
+    let _ = writeln!(out, "and moving or changing nothing else");
+    if let Err(error) = apply_init(fs, &plan) {
+        return init_refused(command, folder, error, err);
+    }
+    // How to run it: `scripts/main.zeff` when there is one, or else the first script there.
+    let scripts = folder.join("scripts");
+    let mut found: Vec<String> = fs
+        .list(&scripts)
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|n| n.ends_with(".zeff") && fs.is_file(&scripts.join(n)))
+        .collect();
+    found.sort();
+    let how = if found.iter().any(|n| n == "main.zeff") || found.is_empty() {
+        "Run `zeff run` to run scripts/main.zeff".to_string()
+    } else {
+        format!(
+            "Run `zeff run scripts/{}` to run its first script",
+            found[0]
+        )
+    };
+    let _ = writeln!(
+        out,
+        "made {} the project `{}`. {how}",
+        folder.display(),
+        plan.name
+    );
+    if command.settings.quiet {
+        return 0;
+    }
+    if plan.renamed {
+        let _ = writeln!(
+            err,
+            "note: the project is named `{}` after its folder. `zeff init <name>` gives it another name",
+            plan.name
+        );
+    }
+    if plan.kept_gitignore {
+        let _ = writeln!(
+            err,
+            "note: your .gitignore is kept as it is. To leave Zeff's caches and records out of Git, add the lines that `zeff new` writes:"
+        );
+        for line in zeff_engine::create::GITIGNORE
+            .lines()
+            .filter(|l| l.starts_with(".z"))
+        {
+            let _ = writeln!(err, "  {line}");
+        }
+    }
+    if plan.data_left_out {
+        let _ = writeln!(
+            err,
+            "note: the new .gitignore leaves data/ out of Git, as `zeff new` does. Delete that line to share the data"
+        );
+    }
+    for script in &plan.loose_scripts {
+        let _ = writeln!(
+            err,
+            "note: `{script}` lies outside scripts/, where `zeff run` looks. Move it there when you are ready"
+        );
+    }
+    0
+}
+
+/// The message of a folder that `zeff init` cannot make a project.
+fn init_refused(
+    command: &Command<'_, '_>,
+    folder: &Path,
+    error: InitError,
+    err: &mut dyn Write,
+) -> i32 {
+    let name = folder
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    match error {
+        InitError::AlreadyProject(file) => {
+            let _ = writeln!(
+                err,
+                "error: this folder is a project already, whose file is {}",
+                file.display()
+            );
+        }
+        InitError::BadName { name, advice } => {
+            let _ = writeln!(
+                err,
+                "error: `{name}` is not a good project name\n  help: {advice}"
+            );
+        }
+        InitError::NoName(folder_name) => {
+            let _ = writeln!(
+                err,
+                "error: no project name can be made of the folder's name `{folder_name}`\n  help: give one, as in `zeff init schooling`"
+            );
+        }
+        InitError::InsideProject(outer) => {
+            let outside = outer.parent().unwrap_or(&outer);
+            let diagnostic = Diagnostic::error(
+                "Z0707",
+                format!(
+                    "cannot make this folder a project inside another project, whose file is {}",
+                    outer.display()
+                ),
+            )
+            .help(format!(
+                "a project inside another is read as part of it. Run `zeff init` in a folder outside {}",
+                outside.display()
+            ));
+            command.messages.show(err, &diagnostic, &Sources::new());
+        }
+        InitError::HoldsProject(inner) => {
+            let inner_folder = inner.parent().unwrap_or(&inner);
+            let diagnostic = Diagnostic::error(
+                "Z0707",
+                format!(
+                    "cannot make this folder a project around another project, whose file is {}",
+                    inner.display()
+                ),
+            )
+            .help(format!(
+                "a project inside another is read as part of it. Move {} out of this folder first, or run `zeff init` in a folder beside it",
+                inner_folder.display()
+            ));
+            command.messages.show(err, &diagnostic, &Sources::new());
+        }
+        InitError::TooWide { folder, what } => {
+            let _ = writeln!(
+                err,
+                "error: {} is {what}, and a project there would hold every folder beneath it\n  help: run `zeff init` in the folder of one piece of work, or `zeff new <name>` to make one",
+                folder.display()
+            );
+        }
+        InitError::Io(message) => {
+            let _ = writeln!(err, "error: could not make {name} a project: {message}");
+        }
+    }
+    1
+}
+
+/// The time a lock is taken, as the lock file writes it.
+fn lock_time() -> String {
+    chrono::Local::now().format("%Y-%m-%d %H:%M").to_string()
+}
+
+/// Z0722: the project is held open by another program, or by a lock from another machine
+/// (Engine and Project Specification, section 2, "No duplicate opening"; #231, L18).
+fn held_elsewhere(name: &str, held: &zeff_engine::lock::Held, clearing: bool) -> Diagnostic {
+    use zeff_engine::lock::Held;
+    let close_first = if clearing {
+        "a lock in use is not cleared. Close the project there first"
+    } else {
+        "close it there first. A project is open in one window at a time, so that two never write its files at once"
+    };
+    match held {
+        Held::Open(Some(holder)) => Diagnostic::error(
+            "Z0722",
+            format!(
+                "the project `{name}` is already open in another window: {}",
+                holder.described()
+            ),
+        )
+        .help(close_first),
+        Held::Open(None) | Held::Unreadable(_) => Diagnostic::error(
+            "Z0722",
+            format!("the project `{name}` is already open in another window of this machine"),
+        )
+        .help(close_first),
+        Held::Elsewhere(holder) => Diagnostic::error(
+            "Z0722",
+            format!(
+                "the project `{name}` is open on the machine `{}`: {}",
+                holder.machine,
+                holder.described()
+            ),
+        )
+        .help(
+            "a synced folder brought this lock from that machine, whose programs cannot be seen from here. If the project is no longer open there, `zeff unlock` clears the lock",
+        ),
+    }
+}
+
+/// `zeff unlock`: clear the project's lock when its program has ended, or when it came from
+/// another machine (open decision #231, L18). A lock in use is not cleared.
+fn unlock_command(command: &Command<'_, '_>, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
+    let project = match open_project(command.fs, &command.cwd, command.messages, err) {
+        Ok(project) => project,
+        Err(code) => return code,
+    };
+    let name = &project.manifest.name;
+    match zeff_engine::lock::clear(&project.root) {
+        Ok(None) => {
+            let _ = writeln!(out, "the project `{name}` was not locked");
+            0
+        }
+        Ok(Some(holder)) => {
+            let here = zeff_engine::lock::machine_name();
+            if holder.machine == here {
+                let _ = writeln!(
+                    out,
+                    "cleared the lock of {}, which had ended. The project `{name}` can be opened",
+                    holder.described()
+                );
+            } else {
+                let _ = writeln!(
+                    out,
+                    "cleared the lock that the machine `{}` took for {}. The project `{name}` can be opened",
+                    holder.machine,
+                    holder.described()
+                );
+            }
+            0
+        }
+        Err(zeff_engine::lock::Held::Unreadable(why)) => {
+            let _ = writeln!(err, "error: cannot clear the project's lock: {why}");
+            1
+        }
+        Err(held) => {
+            command
+                .messages
+                .show(err, &held_elsewhere(name, &held, true), &Sources::new());
+            1
+        }
+    }
 }
 
 /// The start of every command that works on a project: find it, read it, check its pin.
@@ -1262,10 +1533,14 @@ fn check_command(
     }
     let deny = command.settings.deny_warnings;
     let (mut errors, mut warnings, mut refused) = (0usize, 0usize, 0usize);
+    // After the script's own messages, what the project's folder holds that a run would
+    // stumble on (open decision #231, L17 and L18): a project inside it, a sync's copy.
+    let folder = zeff_engine::folder::folder_warnings(command.fs, &project.root);
     let diagnostics: Vec<Diagnostic> = in_project
         .checked
         .diagnostics
         .iter()
+        .chain(folder.iter())
         .map(|diagnostic| {
             if deny && zeff_engine::pragmas::deniable(diagnostic) {
                 refused += 1;
@@ -1941,6 +2216,27 @@ fn repl_command(
         },
         Err(code) => return code,
     };
+    // The console holds the project open, as a window does (section 2, "No duplicate opening"):
+    // the lock is kept until the console is left.
+    let holder = zeff_engine::lock::Holder::this_process("zeff repl", &lock_time());
+    let lock = match zeff_engine::lock::take(&project.root, &holder) {
+        Ok(lock) => lock,
+        Err(zeff_engine::lock::Held::Unreadable(why)) => {
+            let _ = writeln!(err, "error: cannot take the project's lock: {why}");
+            return 1;
+        }
+        Err(held) => {
+            let name = if in_scratch {
+                "scratch"
+            } else {
+                project.manifest.name.as_str()
+            };
+            command
+                .messages
+                .show(err, &held_elsewhere(name, &held, false), &Sources::new());
+            return 1;
+        }
+    };
     let (session, opened) = match Session::open(fs, &project) {
         Ok(opened) => opened,
         Err(message) => {
@@ -1948,6 +2244,15 @@ fn repl_command(
             return 1;
         }
     };
+    if let Some(ended) = &lock.cleared
+        && !command.settings.quiet
+    {
+        let _ = writeln!(
+            err,
+            "note: {} left the project open and has ended. Its lock is cleared",
+            ended.described()
+        );
+    }
     let place = if in_scratch {
         "the scratch project".to_string()
     } else {

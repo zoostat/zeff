@@ -12,6 +12,7 @@ pub mod explain;
 mod explain_pages;
 #[doc(hidden)]
 pub mod fixture;
+pub mod folder;
 pub mod formulas;
 pub mod fs;
 pub mod help;
@@ -23,6 +24,8 @@ pub mod language;
 pub mod language_page_list;
 pub mod language_pages;
 pub mod liveness;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod lock;
 pub mod manifest;
 #[doc(hidden)]
 pub mod method_pages;

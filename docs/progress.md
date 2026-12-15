@@ -141,3 +141,13 @@ A 503 that the owner met in Paper was passed on. The Zemp Lite session traced it
 **For the owner.** Nothing must be decided. In the browser, a first import of a Parquet or Excel file will wait once for the readers' file.
 
 **Next.** Step 14, `[engine]` (model 2 · high): `zeff init`, and the lock that names its holder.
+
+## 15 December 2026, step 14: `zeff init`, the lock that names its holder, and the folder in `zeff check`
+
+**Done.** `zeff init [name]` makes the folder it is run in a project: it lists what it will add, then adds only that, moving and changing nothing. It refuses a project, a folder inside or around one, the home folder, a whole disk and the Zeff folder. The console's lock, `.zeff/open.lock`, names the machine, program, process and time. A lock left by a program that has ended is cleared with a note, and one that a sync brought from another machine is reported (Z0722) and cleared by the new `zeff unlock`. `zeff check` names a project inside this one (W0706) and a sync's conflicted copy (W0705). Section 2 and the code table carry the remedies of #231 for L16 to L18 (logged). Details in `docs/decisions.md`.
+
+**Green.** The routine, the browser's worker tests and the build for the browser.
+
+**For the owner.** Nothing must be decided. The name `zeff unlock` and the wording of Z0722, W0705 and W0706 are his to change.
+
+**Next.** Step 15, `[engine]` (model 1 · high): the reader interface.

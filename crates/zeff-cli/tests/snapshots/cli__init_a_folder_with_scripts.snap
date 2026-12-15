@@ -1,0 +1,18 @@
+---
+source: crates/zeff-cli/tests/cli.rs
+expression: "format!(\"{}--- messages ---\\n{}\", with_dir(&out(&o), dir.path()),\nwith_dir(&err(&o), dir.path()))"
+---
+making <dir>/survey the project `survey_2026`, by adding
+  zeff.toml
+  data/
+and moving or changing nothing else
+made <dir>/survey the project `survey_2026`. Run `zeff run scripts/clean.zeff` to run its first script
+--- messages ---
+note: your .gitignore is kept as it is. To leave Zeff's caches and records out of Git, add the lines that `zeff new` writes:
+  .zeff/cache/
+  .zeff/fetched/
+  .zeff/runs/
+  .zeff/schemas/
+  .zeff/open.lock
+  .zeff/session.zeff
+  .zemp/views.json

@@ -1,0 +1,14 @@
+---
+source: crates/zeff-cli/tests/cli.rs
+expression: err(&o)
+---
+warning[W0706]: `data/old/` holds a project of its own, whose files this project cannot read
+  = help: a project inside another is not part of it. Move `data/old/` out of this project, or delete its zeff.toml if its files belong to this one
+
+warning[W0705]: `scripts/main.sync-conflict-20261215-140203-ABCDEFG.zeff` is a conflicted copy that a sync service left beside `scripts/main.zeff`
+  = help: a sync makes one when a file changes on two machines at once. Compare it with `scripts/main.zeff`, keep what you need there, and delete the copy
+
+warning[W0705]: `data/wages (conflicted copy 2026-12-15).csv` is a conflicted copy that a sync service left beside `data/wages.csv`
+  = help: a sync makes one when a file changes on two machines at once. Compare it with `data/wages.csv`, keep what you need there, and delete the copy
+
+scripts/main.zeff: 0 errors, 3 warnings

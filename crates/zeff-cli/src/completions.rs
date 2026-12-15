@@ -28,6 +28,7 @@ pub enum After {
 /// a line that says what it does.
 pub const COMMANDS: &[(&str, After, &str)] = &[
     ("new", After::Nothing, "create a project folder"),
+    ("init", After::Nothing, "make the current folder a project"),
     (
         "run",
         After::Script,
@@ -75,6 +76,11 @@ pub const COMMANDS: &[(&str, After, &str)] = &[
         "doctor",
         After::Nothing,
         "report on this installation and what to do about each problem",
+    ),
+    (
+        "unlock",
+        After::Nothing,
+        "clear the lock of a project no longer open",
     ),
     ("version", After::Nothing, "print the version of Zeff"),
     (

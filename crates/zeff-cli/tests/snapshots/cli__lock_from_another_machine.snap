@@ -1,0 +1,6 @@
+---
+source: crates/zeff-cli/tests/cli.rs
+expression: err(&o)
+---
+error[Z0722]: the project `demo` is open on the machine `office-imac`: Zemp Lite, process 977, since 2026-12-14 09:15
+  = help: a synced folder brought this lock from that machine, whose programs cannot be seen from here. If the project is no longer open there, `zeff unlock` clears the lock

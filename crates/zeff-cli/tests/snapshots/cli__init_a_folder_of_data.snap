@@ -1,0 +1,15 @@
+---
+source: crates/zeff-cli/tests/cli.rs
+expression: "format!(\"{}--- messages ---\\n{}\", with_dir(&out(&o), dir.path()),\nwith_dir(&err(&o), dir.path()))"
+---
+making <dir>/My Thesis the project `my_thesis`, by adding
+  zeff.toml
+  scripts/
+  scripts/main.zeff
+  .gitignore
+and moving or changing nothing else
+made <dir>/My Thesis the project `my_thesis`. Run `zeff run` to run scripts/main.zeff
+--- messages ---
+note: the project is named `my_thesis` after its folder. `zeff init <name>` gives it another name
+note: the new .gitignore leaves data/ out of Git, as `zeff new` does. Delete that line to share the data
+note: `analysis.zeff` lies outside scripts/, where `zeff run` looks. Move it there when you are ready

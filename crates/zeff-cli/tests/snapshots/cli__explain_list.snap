@@ -2,7 +2,7 @@
 source: crates/zeff-cli/tests/cli.rs
 expression: list
 ---
-159 codes are explained. `zeff explain <code>` prints a code's page.
+162 codes are explained. `zeff explain <code>` prints a code's page.
 
 Z00xx  Errors a script raises itself
     Z0001  the script stopped itself with error()
@@ -134,6 +134,7 @@ Z07xx  Projects, paths, data roots, versions, resources and reproducibility
     Z0719  a path in a folder that scripts do not read
     Z0720  a data root that cannot be read
     Z0721  sample data that have not arrived yet
+    Z0722  the project is open elsewhere
 
 Z08xx  Estimation: convergence, identification
     Z0801  no row remains to fit the model
@@ -174,6 +175,8 @@ W0xxx  Warnings, numbered by the same areas
     W0702  date-and-time values were converted to UTC
     W0703  a value read from the clock
     W0704  a file read that this run did not write
+    W0705  a conflicted copy left by a sync service
+    W0706  a project inside this project
     W0801  failed values skipped
     W0805  iterate stopped at max: without converging
 

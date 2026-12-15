@@ -3736,3 +3736,305 @@ fn a_root_comes_from_the_machine_and_no_project_is_made_inside_another() {
     assert!(!project.join("data/inner").exists());
     assert_eq!(out(&o), "");
 }
+
+// ----- zeff init, the lock and the project's folder (open decision #231, L16 to L18) -----
+
+/// Text that `zeff` printed, with the folder `dir` written as `<dir>` however the system gives
+/// it, and with `/` between folders.
+fn with_dir(text: &str, dir: &Path) -> String {
+    let real = std::fs::canonicalize(dir).unwrap_or_else(|_| dir.to_path_buf());
+    text.replace(&real.display().to_string(), "<dir>")
+        .replace(&dir.display().to_string(), "<dir>")
+        .replace('\\', "/")
+}
+
+#[test]
+fn zeff_init_lists_what_it_adds_and_moves_and_changes_nothing() {
+    let dir = tempfile::tempdir().unwrap();
+    // A folder of data and a script, as it was before Zeff.
+    let folder = dir.path().join("My Thesis");
+    std::fs::create_dir_all(folder.join("data")).unwrap();
+    std::fs::write(folder.join("data/wages.csv"), WAGES).unwrap();
+    std::fs::write(folder.join("analysis.zeff"), "print(1)\n").unwrap();
+    let o = zeff(&folder, &["init"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    insta::assert_snapshot!(
+        "init_a_folder_of_data",
+        format!(
+            "{}--- messages ---\n{}",
+            with_dir(&out(&o), dir.path()),
+            with_dir(&err(&o), dir.path())
+        )
+    );
+    // What was there is as it was, and what was added is what `zeff new` writes.
+    assert_eq!(
+        std::fs::read_to_string(folder.join("data/wages.csv")).unwrap(),
+        WAGES
+    );
+    assert_eq!(
+        std::fs::read_to_string(folder.join("analysis.zeff")).unwrap(),
+        "print(1)\n"
+    );
+    let toml = std::fs::read_to_string(folder.join("zeff.toml")).unwrap();
+    assert!(
+        toml.contains("name = \"my_thesis\"") && toml.contains(&format!("zeff = \"{VERSION}\""))
+    );
+    let ignore = std::fs::read_to_string(folder.join(".gitignore")).unwrap();
+    assert!(ignore.contains(".zeff/open.lock\n") && ignore.contains("data/\n"));
+    // It is a project: it runs and reads its data.
+    std::fs::write(
+        folder.join("scripts/main.zeff"),
+        "print(import(\"data/wages.csv\").n_rows())\n",
+    )
+    .unwrap();
+    let o = zeff(&folder, &["run"]);
+    assert_eq!((code(&o), out(&o).as_str()), (0, "3\n"), "{}", err(&o));
+    // A second `zeff init` changes nothing.
+    let o = zeff(&folder, &["init"]);
+    assert_eq!(code(&o), 1);
+    assert!(
+        err(&o).starts_with("error: this folder is a project already, whose file is "),
+        "{}",
+        err(&o)
+    );
+    assert_eq!(out(&o), "");
+
+    // A folder with scripts of its own and its own .gitignore, given a name: its scripts and
+    // its .gitignore are kept as they are, and no `main.zeff` is added.
+    let survey = dir.path().join("survey");
+    std::fs::create_dir_all(survey.join("scripts")).unwrap();
+    std::fs::write(survey.join("scripts/clean.zeff"), "print(2)\n").unwrap();
+    std::fs::write(survey.join(".gitignore"), "*.log\n").unwrap();
+    let o = zeff(&survey, &["init", "survey_2026"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    insta::assert_snapshot!(
+        "init_a_folder_with_scripts",
+        format!(
+            "{}--- messages ---\n{}",
+            with_dir(&out(&o), dir.path()),
+            with_dir(&err(&o), dir.path())
+        )
+    );
+    assert_eq!(
+        std::fs::read_to_string(survey.join(".gitignore")).unwrap(),
+        "*.log\n"
+    );
+    assert!(!survey.join("scripts/main.zeff").exists());
+    let o = zeff(&survey, &["run", "scripts/clean.zeff"]);
+    assert_eq!((code(&o), out(&o).as_str()), (0, "2\n"), "{}", err(&o));
+}
+
+#[test]
+fn zeff_init_refuses_a_folder_inside_around_or_above_what_it_must_not_hold() {
+    let dir = tempfile::tempdir().unwrap();
+    assert_eq!(code(&zeff(dir.path(), &["new", "demo"])), 0);
+    let project = dir.path().join("demo");
+    // Inside a project.
+    let inner = project.join("data/inner");
+    std::fs::create_dir_all(&inner).unwrap();
+    let o = zeff(&inner, &["init"]);
+    assert_eq!(code(&o), 1);
+    let first = err(&o).lines().next().unwrap_or_default().to_string();
+    assert!(
+        first.starts_with(
+            "error[Z0707]: cannot make this folder a project inside another project, whose file is "
+        ) && first.ends_with(&format!("demo{}zeff.toml", std::path::MAIN_SEPARATOR)),
+        "{}",
+        err(&o)
+    );
+    // Around one: the folder that holds it.
+    let o = zeff(dir.path(), &["init", "outer"]);
+    assert_eq!(code(&o), 1);
+    let first = err(&o).lines().next().unwrap_or_default().to_string();
+    assert!(
+        first.starts_with(
+            "error[Z0707]: cannot make this folder a project around another project, whose file is "
+        ) && first.ends_with(&format!("demo{}zeff.toml", std::path::MAIN_SEPARATOR)),
+        "{}",
+        err(&o)
+    );
+    // The home folder, and a folder that holds it.
+    let above = dir.path().join("above");
+    let home = above.join("home");
+    std::fs::create_dir_all(&home).unwrap();
+    for (folder, what) in [
+        (&home, "is your home folder"),
+        (&above, "is a folder that holds your home folder"),
+    ] {
+        let o = Command::new(env!("CARGO_BIN_EXE_zeff"))
+            .arg("init")
+            .current_dir(folder)
+            .env("HOME", &home)
+            .env("USERPROFILE", &home)
+            .env("ZEFF_HOME", test_home())
+            .output()
+            .expect("zeff runs");
+        assert_eq!(code(&o), 1, "{}", err(&o));
+        assert!(
+            err(&o).contains(&format!(
+                "{what}, and a project there would hold every folder beneath it\n  help: run `zeff init` in the folder of one piece of work"
+            )),
+            "{}",
+            err(&o)
+        );
+    }
+    // Names: none can be made of the folder's, one given that is not a name, two given.
+    let odd = dir.path().join("日本");
+    std::fs::create_dir_all(&odd).unwrap();
+    let o = zeff(&odd, &["init"]);
+    assert_eq!(code(&o), 1);
+    assert_eq!(
+        err(&o),
+        "error: no project name can be made of the folder's name `日本`\n  help: give one, as in `zeff init schooling`\n"
+    );
+    let o = zeff(&odd, &["init", "Bad Name"]);
+    assert!(err(&o).contains("`zeff init bad_name`"), "{}", err(&o));
+    let o = zeff(&odd, &["init", "a", "b"]);
+    assert!(
+        err(&o).contains("`zeff init` takes at most one name"),
+        "{}",
+        err(&o)
+    );
+    // Nothing was made anywhere.
+    for folder in [&inner, dir.path(), &home, &above, &odd] {
+        assert!(!folder.join("zeff.toml").exists(), "{}", folder.display());
+        assert!(!folder.join("scripts").exists(), "{}", folder.display());
+    }
+}
+
+#[test]
+fn the_console_holds_the_project_and_a_lock_left_behind_is_cleared_or_reported() {
+    use std::process::Stdio;
+    let (dir, project) = demo();
+    let home = dir.path().join("zeff-home");
+    let lock = project.join(".zeff").join("open.lock");
+    let read_lock = || std::fs::read_to_string(&lock).unwrap_or_default();
+    // A first console, open until its input ends.
+    let mut first = Command::new(env!("CARGO_BIN_EXE_zeff"))
+        .args(["repl", "-q"])
+        .current_dir(&project)
+        .env("ZEFF_HOME", &home)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("zeff starts");
+    let mut waited = 0;
+    while !read_lock().contains("program = \"zeff repl\"") && waited < 400 {
+        std::thread::sleep(std::time::Duration::from_millis(25));
+        waited += 1;
+    }
+    let held = read_lock();
+    assert!(
+        held.contains(&format!("process = {}\n", first.id())),
+        "{held}"
+    );
+    let since = held
+        .lines()
+        .find_map(|line| line.strip_prefix("since = "))
+        .expect("the lock says when")
+        .trim_matches('"')
+        .to_string();
+    let machine = held
+        .lines()
+        .find(|line| line.starts_with("machine = "))
+        .expect("the lock names the machine")
+        .to_string();
+    // A second console is refused, and so is clearing a lock in use.
+    let o = zeff_with(&project, &home, ":quit\n", &["repl"]);
+    assert_eq!(code(&o), 1);
+    assert_eq!(
+        err(&o),
+        format!(
+            "error[Z0722]: the project `demo` is already open in another window: zeff repl, process {}, since {since}\n  = help: close it there first. A project is open in one window at a time, so that two never write its files at once\n",
+            first.id()
+        )
+    );
+    let o = zeff(&project, &["unlock"]);
+    assert_eq!(code(&o), 1);
+    assert!(
+        err(&o).contains("= help: a lock in use is not cleared. Close the project there first"),
+        "{}",
+        err(&o)
+    );
+    // Running and checking open nothing, and are not refused.
+    assert_eq!(code(&zeff(&project, &["run"])), 0);
+    assert_eq!(code(&zeff(&project, &["check"])), 0);
+    // The first console leaves, and gives the lock up.
+    drop(first.stdin.take());
+    let left = first.wait_with_output().expect("the console ends");
+    assert_eq!(left.status.code(), Some(0), "{}", err(&left));
+    assert_eq!(read_lock(), "");
+
+    // A lock of this machine whose program ended without closing the project: cleared.
+    std::fs::write(
+        &lock,
+        format!(
+            "{machine}\nprogram = \"zeff repl\"\nprocess = 4121\nsince = \"2026-12-15 08:00\"\n"
+        ),
+    )
+    .unwrap();
+    let o = zeff_with(&project, &home, ":quit\n", &["repl"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    assert!(
+        err(&o).starts_with(
+            "note: zeff repl, process 4121, since 2026-12-15 08:00 left the project open and has ended. Its lock is cleared\n"
+        ),
+        "{}",
+        err(&o)
+    );
+    assert_eq!(read_lock(), "");
+
+    // A lock that a sync brought from another machine: reported, and cleared on request.
+    std::fs::write(
+        &lock,
+        "machine = \"office-imac\"\nprogram = \"Zemp Lite\"\nprocess = 977\nsince = \"2026-12-14 09:15\"\n",
+    )
+    .unwrap();
+    let o = zeff_with(&project, &home, ":quit\n", &["repl"]);
+    assert_eq!(code(&o), 1);
+    insta::assert_snapshot!("lock_from_another_machine", err(&o));
+    let o = zeff(&project, &["unlock"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    insta::assert_snapshot!("unlock_a_lock_from_another_machine", out(&o));
+    let o = zeff(&project, &["unlock"]);
+    assert_eq!(
+        (code(&o), out(&o).as_str()),
+        (0, "the project `demo` was not locked\n")
+    );
+    let o = zeff_with(&project, &home, ":quit\n", &["repl"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    // Outside a project there is nothing to unlock.
+    let o = zeff(dir.path(), &["unlock"]);
+    assert!(err(&o).starts_with("error[Z0709]"), "{}", err(&o));
+}
+
+#[test]
+fn zeff_check_names_a_project_inside_and_the_copies_a_sync_left() {
+    let (_dir, project) = demo();
+    std::fs::write(project.join("data/wages.csv"), WAGES).unwrap();
+    let copy = project.join("data/wages (conflicted copy 2026-12-15).csv");
+    std::fs::write(&copy, WAGES).unwrap();
+    let script_copy = project.join("scripts/main.sync-conflict-20261215-140203-ABCDEFG.zeff");
+    std::fs::write(&script_copy, "print(1)\n").unwrap();
+    let old = project.join("data/old");
+    std::fs::create_dir_all(&old).unwrap();
+    std::fs::copy(project.join("zeff.toml"), old.join("zeff.toml")).unwrap();
+    // A file inside the inner project is no business of this one.
+    std::fs::write(old.join("notes (conflicted copy).txt"), "x").unwrap();
+    let o = zeff(&project, &["check"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    insta::assert_snapshot!("check_the_project_folder", err(&o));
+    // They are warnings, which `--deny-warnings` makes errors.
+    let o = zeff(&project, &["check", "--deny-warnings"]);
+    assert_eq!(code(&o), 3, "{}", err(&o));
+    // A run says nothing of them.
+    let o = zeff(&project, &["run"]);
+    assert_eq!((code(&o), err(&o).as_str()), (0, ""));
+    // Once the copies are gone and the inner project is moved out, nothing is said.
+    std::fs::remove_file(&copy).unwrap();
+    std::fs::remove_file(&script_copy).unwrap();
+    std::fs::remove_dir_all(&old).unwrap();
+    let o = zeff(&project, &["check"]);
+    assert_eq!(err(&o), "checked scripts/main.zeff: no problems\n");
+}

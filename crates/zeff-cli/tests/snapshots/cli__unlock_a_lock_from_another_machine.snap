@@ -1,0 +1,5 @@
+---
+source: crates/zeff-cli/tests/cli.rs
+expression: out(&o)
+---
+cleared the lock that the machine `office-imac` took for Zemp Lite, process 977, since 2026-12-14 09:15. The project `demo` can be opened

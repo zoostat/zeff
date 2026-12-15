@@ -133,8 +133,39 @@ pub fn find_root(fs: &dyn FileSystem, start: &Path) -> Option<PathBuf> {
 pub fn not_in_project() -> Diagnostic {
     Diagnostic::error(
         "Z0709",
-        "not inside a Zeff project. `zeff new <name>` creates one",
+        "not inside a Zeff project. `zeff new <name>` creates one, and `zeff init` makes this folder one",
     )
+}
+
+/// The folders below `root` that hold a `zeff.toml` of their own: projects inside this one
+/// (open decision #231, L17), sorted. A folder whose name begins with `.` is not looked into,
+/// nor is a project found below, and a folder reached twice through a link is looked into once.
+pub fn projects_below(fs: &dyn FileSystem, root: &Path) -> Vec<PathBuf> {
+    let mut found = Vec::new();
+    let mut seen = std::collections::BTreeSet::new();
+    let mut stack = vec![root.to_path_buf()];
+    while let Some(folder) = stack.pop() {
+        let Ok(mut names) = fs.list(&folder) else {
+            continue;
+        };
+        names.sort();
+        for name in names.into_iter().rev() {
+            let path = folder.join(&name);
+            if name.starts_with('.') || !fs.is_dir(&path) {
+                continue;
+            }
+            if !seen.insert(fs.canonicalize(&path).unwrap_or_else(|_| path.clone())) {
+                continue;
+            }
+            if fs.is_file(&path.join(MANIFEST)) {
+                found.push(path);
+            } else {
+                stack.push(path);
+            }
+        }
+    }
+    found.sort();
+    found
 }
 
 /// The exit code a diagnostic leads to (Language Reference, section 3.8): 4 when the engine, the
