@@ -1,0 +1,40 @@
+---
+source: packages/tier1/data/tests/import.rs
+expression: all
+---
+> import("data/text.xlsx", format: "exel")
+error[Z0401]: `format: "exel"` is not a format `import` knows
+ --> scripts/main.zeff:1:34
+  |
+1 | import("data/text.xlsx", format: "exel")
+  |                                  ^^^^^^ not a format
+  |
+  = help: did you mean `format: "excel"`?
+
+> import("data/text.xlsx", format: "spreadsheet")
+error[Z0401]: `format: "spreadsheet"` is not a format `import` knows
+ --> scripts/main.zeff:1:34
+  |
+1 | import("data/text.xlsx", format: "spreadsheet")
+  |                                  ^^^^^^^^^^^^^ not a format
+  |
+  = help: write the format as the extension its files usually have, as in `format: "csv"` or `format: "tsv"`
+
+> import("data/nowhere.csv", format: "")
+error[Z0401]: `format: ""` is not a format `import` knows
+ --> scripts/main.zeff:1:36
+  |
+1 | import("data/nowhere.csv", format: "")
+  |                                    ^^ not a format
+  |
+  = help: write the format as the extension its files usually have, as in `format: "csv"` or `format: "tsv"`
+
+> let kind = "paquet"
+> import("data/nowhere.csv", format: kind)
+error[Z0401]: `format: "paquet"` is not a format `import` knows
+ --> scripts/main.zeff:2:36
+  |
+2 | import("data/nowhere.csv", format: kind)
+  |                                    ^^^^ not a format
+  |
+  = help: did you mean `format: "parquet"`?

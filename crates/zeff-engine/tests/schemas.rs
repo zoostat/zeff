@@ -167,6 +167,55 @@ fn every_message_of_the_schema_pass() {
     insta::assert_snapshot!("every_message", all);
 }
 
+/// The check asks the reader that `format:`, the extension or the first bytes choose (Language
+/// Reference, section 6.1, "Readers"; release 0.11.0, step 15). A file that is not text, or of
+/// a format with no reader yet, is refused before the run, in the words the run would use, with
+/// the label at the path or at the format. Nothing of a refused file is cached.
+#[test]
+fn the_check_refuses_a_file_no_reader_reads() {
+    let fs = MemoryFileSystem::new();
+    fs.set_clock(1_000);
+    let project = project(&fs);
+    fs.add_file(
+        "/p/data/wages.csv",
+        b"PK\x03\x04\x14\0\0\0\x08\0[Content_Types].xml\xAB\xCDxl/workbook.xml",
+    );
+    fs.add_file("/p/data/text.sav", "id,wage\n1,23.5\n2,19\n");
+    fs.add_file("/p/data/tabs.txt", "id\twage\n1\t23.5\n2\t19\n");
+    let scripts = [
+        "import(\"data/wages.csv\")\n",
+        "import(\"data/wages.csv\", format: \"xlsx\")\n",
+        "import(\"data/text.sav\")\n",
+        "import(\"data/text.sav\", format: \"exel\")\n",
+        // Read as what `format:` says: the columns are known to the check, and a wrong name is found.
+        "import(\"data/text.sav\", format: \"csv\").mean(wag)\n",
+        "import(\"data/tabs.txt\", format: \"tsv\").mean(wag)\n",
+        // Without `format: \"tsv\"` the tabs are detected, and the check knows the same columns.
+        "import(\"data/tabs.txt\").mean(wag)\n",
+    ];
+    let mut all = String::new();
+    for script in scripts {
+        all.push_str(&format!("> {script}"));
+        for message in check(&fs, &project, script) {
+            all.push_str(&message);
+            if !message.ends_with('\n') {
+                all.push('\n');
+            }
+        }
+        all.push_str("----\n");
+    }
+    insta::assert_snapshot!("no_reader_reads", all);
+    // The cache holds the files that were read, each under the options it was read with, and
+    // an entry made without `format:` keeps the key it had before the option existed.
+    let text = fs
+        .read_to_string(&Path::new("/p").join(CACHE_FILE))
+        .expect("the cache was written");
+    assert!(!text.contains("wages.csv"), "{text}");
+    assert_eq!(text.matches("data/text.sav").count(), 1, "{text}");
+    assert_eq!(text.matches("data/tabs.txt").count(), 2, "{text}");
+    assert_eq!(text.matches(";format=").count(), 2, "{text}");
+}
+
 /// The sample projects checked with the cache cold and then warm: the same diagnostics, and a
 /// cache written for every file imported.
 #[test]

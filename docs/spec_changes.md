@@ -1981,3 +1981,7 @@ At the owner's word, after a study of how other editors show suggestions and the
 - a strip across the foot of the script is the other choice in Settings → Editing, and takes the card's place where there is no margin.
 
 Zemp Lite 0.5. It revises #262 on when the list opens and on where the signature help stands. No normative text changes now; the Zemp Specification and the design guide are amended at the building steps, logged.
+
+## 17 December 2026 — zeff_language_reference.md, sections 6.1 and 11.1: how a reader is chosen, and a code for a file no reader reads (#326, item 3; release 0.11.0, step 15)
+
+Section 6.1, "Readers", said that `sniff` recognises a file from its extension and first bytes and did not say which of the two wins, or what becomes of a file whose bytes are of another kind. One passage now says it: `format:`, or else the extension, or else the first bytes where the extension is no format's, and delimited text where the bytes say nothing; a file whose first bytes are of another kind than the reader chosen is refused by what it is. Section 11.1 gains the code of that refusal, Z0612, which is also the code of a format that a later release reads. Reason: open decision #326, item 3, decided that a file that is not text is named by its first bytes and no longer called "not valid UTF-8" (Z0608), and the catalogue of codes had no code for it.

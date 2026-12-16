@@ -151,3 +151,13 @@ A 503 that the owner met in Paper was passed on. The Zemp Lite session traced it
 **For the owner.** Nothing must be decided. The name `zeff unlock` and the wording of Z0722, W0705 and W0706 are his to change.
 
 **Next.** Step 15, `[engine]` (model 1 · high): the reader interface.
+
+## 17 December 2026, step 15: the reader interface, `format:`, and files that are not text
+
+**Done.** `import` now reaches its readers through one interface with the four questions of section 6.1 (`sniff`, `schema`, `read`, `options`), and the delimited reader is its first member. The run and `zeff check` ask the same reader. `format:` names the reader where the extension does not, and `format: "tsv"` reads tabs. A file is also known by its first bytes: a workbook, a zip or a PDF called `wages.csv` is refused by what it is (the new Z0612), and no longer called "not valid UTF-8" (#326, item 3). A file of a format that a later release reads is refused with that release. Section 6.1 says how a reader is chosen, and the code table has Z0612 (logged). Details in `docs/decisions.md`.
+
+**Green.** The routine, the browser's worker tests and the build for the browser. Every stored output of the earlier import tests is unchanged but one line: the usage line in a wrong-type message now lists `format:`.
+
+**For the owner.** Nothing must be decided. The wording of Z0612 is his to change.
+
+**Next.** Step 16, `[engine]` (model 1 · xhigh): the delimited reader rewritten.

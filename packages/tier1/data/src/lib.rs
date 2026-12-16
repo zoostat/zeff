@@ -12,6 +12,7 @@ pub mod merge;
 pub mod names;
 pub mod panel;
 pub mod panel_functions;
+pub mod reader;
 pub mod reducers;
 pub mod reshape;
 pub mod rows;
@@ -57,19 +58,9 @@ pub fn functions() -> Vec<Function> {
                 name: "import",
                 package: "data",
                 method: false,
-                params: vec![
-                    ParamSpec::required("path", "Str"),
-                    ParamSpec::option("delim", "Str"),
-                    ParamSpec::option_with_default("header", "Bool", "true"),
-                    ParamSpec::option_with_default("skip", "Int", "0"),
-                    ParamSpec::option("na_values", "List"),
-                    ParamSpec::option("types", "Record"),
-                    ParamSpec::option_with_default("names", "keep | snake", "keep"),
-                    ParamSpec::option("quote", "Str"),
-                    ParamSpec::option("decimal", "Str"),
-                    ParamSpec::option("thousands", "Str"),
-                    ParamSpec::option_with_default("encoding", "Str", "\"utf-8\""),
-                ],
+                // The path, `format:`, each reader's own options and the cleaning options
+                // every reader shares (section 6.1, "Readers").
+                params: reader::import_params(),
                 rest: None,
                 returns: "Frame",
                 diagnostics: vec![
@@ -87,7 +78,7 @@ pub fn functions() -> Vec<Function> {
                     DiagnosticDecl::new("Z0101", "types: names a column the file does not have"),
                     DiagnosticDecl::new(
                         "Z0401",
-                        "delim:, skip:, na_values: or types: holds a value of the wrong kind",
+                        "format:, delim:, skip:, na_values: or types: holds a value of the wrong kind",
                     ),
                     DiagnosticDecl::new(
                         "Z0605",
@@ -105,6 +96,10 @@ pub fn functions() -> Vec<Function> {
                         "a row with the wrong number of fields, or a quote never closed",
                     ),
                     DiagnosticDecl::new("Z0608", "a row that is not UTF-8"),
+                    DiagnosticDecl::new(
+                        "Z0612",
+                        "a file of a format this release does not read yet, or one whose first bytes are of another kind than its extension or format: says",
+                    ),
                     DiagnosticDecl::new(
                         "Z0701",
                         "a path outside the project and its data roots, or into a project inside it",

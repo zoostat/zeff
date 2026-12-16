@@ -9,23 +9,28 @@ IN BRIEF
       1,000 rows.
     - `import("data/wages.csv", types: {id: Str})`: a type declared where the guess is not the one wanted.
     - `import("data/sales.csv", decimal: ",", thousands: ".")`: a file written with a decimal comma.
+    - `import("data/wages.txt", format: "tsv")`: the format named when the extension does not say.
     - `import("lfs:wages.csv")`: a file of a data root, named in `zeff.toml` and given its folder on each
       machine.
     - `import("zeff:wages.csv")`: a file that ships with Zeff.
 
 USAGE
-    import(path, delim: Str, header: Bool = true, skip: Int = 0, na_values: List, types: Record,
-           names: keep | snake = keep, quote: Str, decimal: Str, thousands: Str, encoding: Str = "utf-8")
+    import(path, format: Str, delim: Str, quote: Str, decimal: Str, header: Bool = true, skip: Int = 0,
+           encoding: Str = "utf-8", na_values: List, types: Record, names: keep | snake = keep,
+           thousands: Str)
 
 DESCRIPTION
     Reads a file in the project (`import("data/wages.csv")`) or in a declared data root
-    (`import("lfs:wages.parquet")`) and chooses the reader from the extension. This release reads delimited
-    text, CSV, TSV and text files, following RFC 4180. The delimiter is detected from the first line when it
-    is `;` or a tab, and every option of a delimited file is offered. They are another quote character or
-    none (`quote:`), a decimal comma (`decimal: ","`, which makes `;` the usual delimiter), grouped digits
-    (`thousands: "."`), and a file that is not UTF-8 (`encoding: "windows-1252"`, any name of the WHATWG
-    list). The other formats of section 6.1 arrive with release 0.11.0, and their options (`format:`,
-    `sheet:` and the rest) with them. The note of every import names what was read by its delimiter: CSV for
+    (`import("lfs:wages.parquet")`) and chooses the reader from the extension, or from `format:` when the
+    extension does not say. A file is also known by its first bytes. An Excel workbook, a PDF or a zip
+    archive that is named `wages.csv` is refused by its real kind (Z0612), and never read as text. This
+    release reads delimited text, CSV, TSV and text files, following RFC 4180. The delimiter is detected
+    from the first line when it is `;` or a tab, and every option of a delimited file is offered. They are
+    another quote character or none (`quote:`), a decimal comma (`decimal: ","`, which makes `;` the usual
+    delimiter), grouped digits (`thousands: "."`), and a file that is not UTF-8 (`encoding: "windows-1252"`,
+    any name of the WHATWG list). The other formats of section 6.1 arrive with release 0.11.0, and their
+    options (`sheet:` and the rest) with them. Until then a file of one of them is refused, and the message
+    names the release that reads it. The note of every import names what was read by its delimiter: CSV for
     commas, TSV for tabs, and text delimited by another character, with the character.
 
     The type of each column is guessed from its first 1,000 rows: Bool, Int, Float, Date (ISO 8601),
@@ -47,11 +52,25 @@ ARGUMENTS
                 path outside the project is refused (Z0701), and one that differs only in case from the
                 file's real name is refused with the real spelling (Z0702). A data root's folder comes from
                 `[roots]` in `~/.zeff/config.toml`, and a root that would open too much is refused (Z0720).
+    format:     Str. The format, when the extension does not say it or says another. `"csv"` reads delimited
+                text, and `"tsv"` reads it with tabs unless `delim:` is given. A format is named by the
+                extension its files usually have. A word that is no format is refused (Z0401), and so is a
+                format that a later release reads (Z0612).
     delim:      Str. The delimiter, one character. When omitted, `,` is used, or `;` or a tab when the first
                 line has one of them and no comma.
+    quote:      Str. The quote character, one character, `"` by default. A quoted value may hold the
+                delimiter and line breaks, and the quote itself written twice. `quote: ""` reads every
+                character literally, for a file that never quotes.
+    decimal:    Str. The decimal mark, one character, `.` by default. With `decimal: ","` the delimiter is
+                `;` unless the first line shows a tab or `delim:` says otherwise, and `1,5` reads as a
+                number while `1.5` is text.
     header:     Bool = true. Whether the first row names the columns. With `false` the columns are `v1`,
                 `v2`, ….
     skip:       Int = 0. Lines to skip at the top of the file, before the header.
+    encoding:   Str = "utf-8". The file's encoding when it is not UTF-8, by its name on the WHATWG list:
+                `"windows-1252"` for files from Western European Windows programs, `"iso-8859-15"`,
+                `"utf-16le"` for Unicode text exported by Excel, `"shift_jis"`. A byte the encoding cannot
+                decode stops the import naming the row (Z0608).
     na_values:  List. Values read as missing besides the empty cell, `NA` and `.`, as numbers or text:
                 `na_values: [-99, -98]`.
     types:      Record. A record declaring a column's type when the guess is wrong: `types: {hours: Str}`,
@@ -59,19 +78,9 @@ ARGUMENTS
                 writes it or by the name `names: snake` gives it.
     names:      keep | snake = keep. Keep the names of the file, or turn each into a snake_case name and
                 print the changes.
-    quote:      Str. The quote character, one character, `"` by default. A quoted value may hold the
-                delimiter and line breaks, and the quote itself written twice. `quote: ""` reads every
-                character literally, for a file that never quotes.
-    decimal:    Str. The decimal mark, one character, `.` by default. With `decimal: ","` the delimiter is
-                `;` unless the first line shows a tab or `delim:` says otherwise, and `1,5` reads as a
-                number while `1.5` is text.
     thousands:  Str. The character between groups of three digits, which a number may carry: `"."` in a
                 German file, `","` in an English one with quoted values such as `"1,234"`, `" "` in a French
                 one. Digits grouped any other way are text. It cannot be the decimal mark.
-    encoding:   Str = "utf-8". The file's encoding when it is not UTF-8, by its name on the WHATWG list:
-                `"windows-1252"` for files from Western European Windows programs, `"iso-8859-15"`,
-                `"utf-16le"` for Unicode text exported by Excel, `"shift_jis"`. A byte the encoding cannot
-                decode stops the import naming the row (Z0608).
 
 VALUE
     A `Frame` with one column per variable of the file.
@@ -89,7 +98,7 @@ WARNINGS AND NOTES
     W0601   a text column holds values that differ only in Unicode normalisation form
     W0702   date-and-time values had an offset and were converted to UTC
     Z0101   types: names a column the file does not have
-    Z0401   delim:, skip:, na_values: or types: holds a value of the wrong kind
+    Z0401   format:, delim:, skip:, na_values: or types: holds a value of the wrong kind
     Z0605   an empty, repeated or case-clashing column name, or a file without a header line
     Note    a column guessed as whole numbers from its first 1,000 rows read as Float because a later row
             holds a decimal
@@ -98,6 +107,8 @@ WARNINGS AND NOTES
             declared Int
     Z0607   a row with the wrong number of fields, or a quote never closed
     Z0608   a row that is not UTF-8
+    Z0612   a file of a format this release does not read yet, or one whose first bytes are of another kind
+            than its extension or format: says
     Z0701   a path outside the project and its data roots, or into a project inside it
     Z0702   a path that differs only in case, or in the form of its accented letters, from the file's name
     Z0715   no file at the path
@@ -143,8 +154,8 @@ RELATED TASKS
 
 ACCURACY
     Exact: held to its reference exactly. Compared with Python 3.14.8 on 18 datasets in 72 comparisons,
-    every one in agreement. Held to the output stored with its tests, in 2 cases. 32 edge cases are stored
-    with what the function does on each. The 8 examples of this page give the same output on every target.
+    every one in agreement. Held to the output stored with its tests, in 2 cases. 36 edge cases are stored
+    with what the function does on each. The 9 examples of this page give the same output on every target.
     Not run: rio, Stata (import delimited, import excel, use; its script is written).
 
 SEE ALSO
@@ -236,3 +247,13 @@ EXAMPLES
       1   0.7,1,1
       2   -1.6,1,2
     note: zeff:sleep.csv read as text delimited by `;`: 20 rows × 1 variable, types guessed. Delimited text carries no labels, value labels or categories (line 9)
+
+    // The format named, for a file whose extension does not say what it holds: a file of tabs called
+    // `wages.txt` is read with `format: "tsv"`. Here the name only repeats what `.csv` says.
+    > import("zeff:sleep.csv", format: "csv").head(2)
+    frame: 2 rows × 3 variables
+
+          extra   group   id
+      1     0.7       1    1
+      2    -1.6       1    2
+    note: zeff:sleep.csv read as CSV: 20 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 10)

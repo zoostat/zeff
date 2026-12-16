@@ -7941,7 +7941,7 @@ impl Checker<'_> {
             return lowered;
         };
         let made: Option<FrameSchema> = match (call.package.as_str(), call.name.as_str()) {
-            ("data", "import") => self.import_schema(call),
+            ("data", "import") => self.import_schema(call, params),
             ("datasets", "dataset") => match call.args.first() {
                 Some(Some(Expr {
                     kind: ExprKind::Var(name),
@@ -8041,11 +8041,36 @@ impl Checker<'_> {
     /// file exists, a note that the frame is checked at run time when it does not, the error
     /// when the path cannot be read; `None` without an answer (an option computed, or no
     /// engine behind the checker).
-    fn import_schema(&mut self, call: &Call) -> Option<FrameSchema> {
+    fn import_schema(&mut self, call: &Call, params: &[(String, Ty, bool)]) -> Option<FrameSchema> {
         let schemas = self.schemas?;
-        let literal = |i: usize| -> Option<&Expr> { call.args.get(i).and_then(|a| a.as_ref()) };
-        let text = |i: usize| -> Result<Option<String>, ()> {
-            match literal(i) {
+        // The arguments by the names of the parameters: the signature is put together from
+        // the readers' options, and an option this pass does not know is no literal it can
+        // send, so the run reads the file.
+        const KNOWN: [&str; 12] = [
+            "path",
+            "format",
+            "delim",
+            "quote",
+            "decimal",
+            "header",
+            "skip",
+            "encoding",
+            "na_values",
+            "types",
+            "names",
+            "thousands",
+        ];
+        for (i, (name, _, _)) in params.iter().enumerate() {
+            if !KNOWN.contains(&name.as_str()) && call.args.get(i).is_some_and(Option::is_some) {
+                return None;
+            }
+        }
+        let literal = |name: &str| -> Option<&Expr> {
+            let i = params.iter().position(|(n, _, _)| n == name)?;
+            call.args.get(i).and_then(|a| a.as_ref())
+        };
+        let text = |name: &str| -> Result<Option<String>, ()> {
+            match literal(name) {
                 None => Ok(None),
                 Some(Expr {
                     kind: ExprKind::Str(s),
@@ -8058,9 +8083,10 @@ impl Checker<'_> {
             header: true,
             ..ImportRequest::default()
         };
-        request.path = text(0).ok()??;
-        request.delim = text(1).ok()?;
-        match literal(2) {
+        request.path = text("path").ok()??;
+        request.format = text("format").ok()?;
+        request.delim = text("delim").ok()?;
+        match literal("header") {
             None => {}
             Some(Expr {
                 kind: ExprKind::Bool(b),
@@ -8068,7 +8094,7 @@ impl Checker<'_> {
             }) => request.header = *b,
             Some(_) => return None,
         }
-        match literal(3) {
+        match literal("skip") {
             None => {}
             Some(Expr {
                 kind: ExprKind::Int(i),
@@ -8076,7 +8102,7 @@ impl Checker<'_> {
             }) => request.skip = *i,
             Some(_) => return None,
         }
-        match literal(4) {
+        match literal("na_values") {
             None => {}
             Some(Expr {
                 kind: ExprKind::List(items),
@@ -8107,7 +8133,7 @@ impl Checker<'_> {
             }
             Some(_) => return None,
         }
-        match literal(5) {
+        match literal("types") {
             None => {}
             Some(Expr {
                 kind: ExprKind::Record(fields),
@@ -8130,7 +8156,7 @@ impl Checker<'_> {
             }
             Some(_) => return None,
         }
-        match literal(6) {
+        match literal("names") {
             None => {}
             Some(Expr {
                 kind: ExprKind::Word(w),
@@ -8138,11 +8164,12 @@ impl Checker<'_> {
             }) => request.snake_names = w == "snake",
             Some(_) => return None,
         }
-        request.quote = text(7).ok()?;
-        request.decimal = text(8).ok()?;
-        request.thousands = text(9).ok()?;
-        request.encoding = text(10).ok()?;
-        let path_span = literal(0).map_or(call.callee_span, |e| e.span);
+        request.quote = text("quote").ok()?;
+        request.decimal = text("decimal").ok()?;
+        request.thousands = text("thousands").ok()?;
+        request.encoding = text("encoding").ok()?;
+        let path_span = literal("path").map_or(call.callee_span, |e| e.span);
+        let format_span = literal("format").map_or(path_span, |e| e.span);
         match schemas.import(&request) {
             SchemaLookup::Known(schema) => Some(schema),
             SchemaLookup::RunTime(why) => {
@@ -8150,9 +8177,14 @@ impl Checker<'_> {
             }
             SchemaLookup::Unknown => None,
             SchemaLookup::Problem(mut diagnostic) => {
-                // The engine knows no span: every label points at the path as written.
+                // The engine knows no span: a label points at the path as written, or at the
+                // format where the engine says the label is about `format:`.
                 for label in &mut diagnostic.labels {
-                    label.span = path_span;
+                    label.span = if label.span == crate::schema::AT_FORMAT {
+                        format_span
+                    } else {
+                        path_span
+                    };
                 }
                 self.report(diagnostic);
                 None

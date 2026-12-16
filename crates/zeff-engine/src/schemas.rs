@@ -14,9 +14,11 @@ use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::io;
 use std::path::PathBuf;
-use zeff_data::csv::{CsvOptions, NameRule, TypeSpec, csv_schema};
+use zeff_data::csv::{CsvOptions, NameRule, TypeSpec};
+use zeff_data::reader::{Place, ReadOptions, choose};
 use zeff_dates::DateFormat;
 use zeff_diagnostics::{Span, json_string};
+use zeff_ir::schema::{AT_FORMAT, AT_PATH};
 use zeff_ir::{FrameSchema, ImportRequest, SchemaLookup, Schemas};
 
 /// The cache file, under the project.
@@ -191,7 +193,9 @@ impl<'a> SchemaCache<'a> {
         Ok(())
     }
 
-    /// The schema of the bytes of a CSV under the request's options, cached under the path.
+    /// The schema of a file's bytes under the request's options, asked of the reader that
+    /// `format:`, the extension or the first bytes choose (Language Reference, section 6.1,
+    /// "Readers"), and cached under the path.
     fn schema_of_bytes(
         &self,
         request: &ImportRequest,
@@ -199,15 +203,33 @@ impl<'a> SchemaCache<'a> {
         info: Option<(u64, Option<i64>)>,
     ) -> SchemaLookup {
         // An option the reader refuses is the run's to report (Z0401 at the call).
-        let Ok(options) = csv_options(request) else {
+        let Ok(text) = csv_options(request) else {
             return SchemaLookup::Unknown;
         };
-        match csv_schema(bytes, &options) {
-            Ok((schema, _)) => {
+        let chosen = match choose(&request.path, request.format.as_deref(), bytes) {
+            Ok(chosen) => chosen,
+            Err(refused) => {
+                let at_format = request.format.as_ref().map(|_| AT_FORMAT);
+                return SchemaLookup::Problem(refused.diagnostic(
+                    &request.path,
+                    AT_PATH,
+                    at_format,
+                    "",
+                ));
+            }
+        };
+        let mut options = ReadOptions { text };
+        chosen.settle(&mut options);
+        let place = Place {
+            path: &request.path,
+            span: AT_PATH,
+            file: "",
+        };
+        match chosen.reader.schema(bytes, &options, &place) {
+            Ok(schema) => {
                 let columns: Vec<(String, String)> = schema
-                    .names
+                    .columns
                     .iter()
-                    .zip(&schema.types)
                     .map(|(name, ty)| (name.clone(), ty.name().to_string()))
                     .collect();
                 if let Some((size, modified)) = info {
@@ -226,9 +248,7 @@ impl<'a> SchemaCache<'a> {
                 }
                 SchemaLookup::Known(FrameSchema::from_names("the frame", &columns))
             }
-            Err(error) => {
-                SchemaLookup::Problem(error.diagnostic(&request.path, Span::new(0, 0), ""))
-            }
+            Err(diagnostic) => SchemaLookup::Problem(*diagnostic),
         }
     }
 }
@@ -243,8 +263,11 @@ impl Schemas for SchemaCache<'_> {
                 return SchemaLookup::Unknown;
             }
             return match zeff_datasets::file(name) {
-                Some(bytes) if name.ends_with(".csv") => self.schema_of_bytes(request, bytes, None),
-                // An Arrow file, or no shipped file of that name: the run reads or refuses it.
+                // A file that a reader of this release reads. Any other, as an Arrow file
+                // until its reader arrives, is the run's to read or refuse.
+                Some(bytes) if choose(&request.path, request.format.as_deref(), bytes).is_ok() => {
+                    self.schema_of_bytes(request, bytes, None)
+                }
                 Some(_) | None => SchemaLookup::Unknown,
             };
         }

@@ -142,6 +142,8 @@ pub fn column_ty(name: &str) -> Ty {
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct ImportRequest {
     pub path: String,
+    /// `format:`, as written.
+    pub format: Option<String>,
     pub delim: Option<String>,
     pub header: bool,
     pub skip: i64,
@@ -170,9 +172,21 @@ impl ImportRequest {
             self.decimal,
             self.thousands,
             self.encoding
-        )
+        ) + &match &self.format {
+            // Only where it is given, so that an entry cached before `format:` is still found.
+            Some(format) => format!(";format={format:?}"),
+            None => String::new(),
+        }
     }
 }
+
+/// The place of the path in a problem the engine reports for an `import`: the engine knows no
+/// span, and the checker puts every label at the path as the script writes it.
+pub const AT_PATH: zeff_diagnostics::Span = zeff_diagnostics::Span { start: 0, end: 0 };
+
+/// The place of `format:` in such a problem: a label with this span is put at the format as
+/// written, where the call writes one.
+pub const AT_FORMAT: zeff_diagnostics::Span = zeff_diagnostics::Span { start: 1, end: 1 };
 
 /// What the engine answers for an `import`.
 #[derive(Debug, Clone, PartialEq)]

@@ -10381,3 +10381,25 @@ No example's code, output or table row changed, and no stored output moved.
 **Z0709.** Its sentence now names `zeff init` beside `zeff new`, which was L16's complaint. The usage text and the completion files name both new commands, and the error of `zeff new` for a folder that exists points to `zeff init`.
 
 **Not done here.** The guide's paragraph on which parts of `.zeff/` to leave out of a sync, which L18 asks for, belongs to the manuals, rebuilt from the engine at the release. Zemp's **Open folder…** waits for Zemp Lite 0.5.
+
+## 17 December 2026: release 0.11.0, step 15, the reader interface, `format:`, and a file that is not text (#326, item 3)
+
+**Where it lives.** `packages/tier1/data/src/reader.rs`, in the `data` package, because both `import` and the engine's check must reach it and the engine already depends on the package. It holds three things: the table of the formats of section 6.1, each with its extensions, the other names `format:` takes and the release that reads it; `kind_of_bytes`, which says what a file is by its first bytes; and the trait `Reader` with the four questions of the specification, `sniff`, `schema`, `read` and `options`. The delimited reader is its first member and wraps the reading code as it stands, which step 16 rewrites.
+
+**A reader is given bytes.** It never opens a file. This is what the specification asks of a third-party reader from 2.0.0, and it keeps every rule about paths in one place. A refusal is the finished message.
+
+**How a reader is chosen.** `format:` when it is written; or else the extension; or else, where the extension is no format's, the first bytes; and delimited text where the bytes say nothing, as before. A file whose first bytes are of another kind than the reader chosen is refused (Z0612) and never guessed at. The specification said `sniff` uses both the extension and the bytes without saying which wins. Section 6.1 now says it (logged).
+
+**The signature is put together from the readers.** `import`'s parameters are the path, `format:`, each reader's own options in the order of the readers, and the cleaning options every reader shares (`encoding:`, `na_values:`, `types:`, `names:`, `thousands:`). The order is now the catalogue's: `delim`, `quote`, `decimal`, `header`, `skip`, then the shared ones. Options are written by name, so no script changes. One printed thing changed, and had to: the usage line inside the message for an option of the wrong type now lists `format:` and follows the new order. Every other stored output of every import test is as it was.
+
+**The checker names arguments, not positions.** The pass that reads a script before a run took `import`'s arguments by their position. It now takes them by name, and leaves a call with an option it does not know to the run. A reader that arrives with new options therefore cannot make the check misread a call.
+
+**`format:` and the delimiter.** `format: "tsv"` reads tabs unless `delim:` is given. An extension says nothing of the delimiter: a `.tsv` file is detected and noted as before. `format: "csv"` detects as usual. A word that is no format's is Z0401, with the nearest name offered, before the file is looked for.
+
+**The schema cache.** A request's key gains `;format=…` only where `format:` is written, so every entry cached before this step is still found. A refused file is not cached.
+
+**Z0612, a new code.** One code for "no reader of this release reads this file": a format that a later release reads (with the release), and a file whose first bytes are of another kind than the one chosen. The words differ by case: `is an Excel workbook, not delimited text`; `is a PDF document, not a data file`; `is a zip archive, which import does not unpack`. Until their steps the messages for Excel, Parquet, Stata, `.gz` and zip say "from release 0.11.0", and each reader's step replaces its own.
+
+**Which first bytes are read.** Excel (both kinds), OpenDocument, Word and PowerPoint (told apart inside a zip by the names at its two ends, so a large archive is not searched through), Parquet, Arrow and Feather, Stata from version 13, SPSS, SAS, R data, SQLite, DuckDB, gzip, bzip2, xz, zstd, 7-Zip, RAR, PDF, JPEG, PNG, GIF and HDF5. Only marks that no text file can begin with are taken. A CSV file whose first column is called `PAR1` begins as a Parquet file does, so Parquet and Feather need the same mark at the end with a plausible length before it, SPSS needs the text that follows its mark, bzip2 its block mark and DuckDB its version bytes. A test holds fifteen such text files to "says nothing". Stata files older than version 13 and uncompressed R files have no safe mark and are known by their extension alone.
+
+**Text in another encoding is untouched.** Latin-1 and UTF-16 text is not taken for another kind of file. It is still Z0608 with the encoding to name.

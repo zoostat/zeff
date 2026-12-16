@@ -1,24 +1,27 @@
 //! `import(path, ...)`: read a data file into a frame (Language Reference, section 6.1).
 
-use crate::csv::{CsvOptions, NameRule, TypeSpec, read_csv};
+use crate::csv::{CsvOptions, NameRule, TypeSpec};
+use crate::reader::{Place, ReadOptions, Refused, choose, format_named};
 use zeff_core::display::format_float;
 use zeff_core::runtime::{Args, CallContext, Fail, fail};
 use zeff_core::value::{Frame, Value};
 use zeff_dates::DateFormat;
 use zeff_diagnostics::{Diagnostic, count};
 
-/// The positions of `import`'s parameters.
+/// The positions of `import`'s parameters, which `reader::import_params` puts together from
+/// the readers' options (a test below holds the two to one another).
 const PATH: usize = 0;
-const DELIM: usize = 1;
-const HEADER: usize = 2;
-const SKIP: usize = 3;
-const NA_VALUES: usize = 4;
-const TYPES: usize = 5;
-const NAMES: usize = 6;
-const QUOTE: usize = 7;
-const DECIMAL: usize = 8;
-const THOUSANDS: usize = 9;
-const ENCODING: usize = 10;
+const FORMAT: usize = 1;
+const DELIM: usize = 2;
+const QUOTE: usize = 3;
+const DECIMAL: usize = 4;
+const HEADER: usize = 5;
+const SKIP: usize = 6;
+const ENCODING: usize = 7;
+const NA_VALUES: usize = 8;
+const TYPES: usize = 9;
+const NAMES: usize = 10;
+const THOUSANDS: usize = 11;
 
 pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> {
     let Some(Value::Str(path)) = args.take(PATH) else {
@@ -203,15 +206,39 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
     }
 
     let path_span = ctx.span_of(PATH);
+    let given = match args.get(FORMAT) {
+        Some(Value::Str(word)) => Some(word.clone()),
+        _ => None,
+    };
+    let refused = |ctx: &CallContext<'_>, refused: Refused| {
+        let format_span = given.as_ref().map(|_| ctx.span_of(FORMAT));
+        fail(refused.diagnostic(&path, path_span, format_span, ctx.script))
+    };
+    // A word that is no format's is refused before the file is looked for.
+    if let Some(word) = &given
+        && format_named(word).is_none()
+    {
+        return Err(refused(
+            ctx,
+            Refused::UnknownFormat {
+                given: word.clone(),
+            },
+        ));
+    }
     let bytes = ctx.files.read(&path, path_span, ctx.script)?;
-    let read = read_csv(&bytes, &options)
-        .map_err(|e| fail(e.diagnostic(&path, ctx.callee_span, ctx.script)))?;
-    ctx.message(Diagnostic::plain_note(format_note(
-        &path,
-        read.table.rows(),
-        read.table.n_cols(),
-        read.delim,
-    )));
+    let chosen = choose(&path, given.as_deref(), &bytes).map_err(|r| refused(ctx, r))?;
+    let mut options = ReadOptions { text: options };
+    chosen.settle(&mut options);
+    let place = Place {
+        path: &path,
+        span: ctx.callee_span,
+        file: ctx.script,
+    };
+    let read = chosen
+        .reader
+        .read(&bytes, &options, &place)
+        .map_err(|d| fail(*d))?;
+    ctx.message(Diagnostic::plain_note(read.note));
     for message in read.messages {
         ctx.message(message);
     }
@@ -278,4 +305,31 @@ fn internal(ctx: &CallContext<'_>, what: &str) -> Fail {
         .in_file(ctx.script)
         .primary(ctx.callee_span, "the call that failed"),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::reader::position;
+
+    #[test]
+    fn the_positions_are_those_of_the_parameters_the_readers_give() {
+        for (name, at) in [
+            ("path", PATH),
+            ("format", FORMAT),
+            ("delim", DELIM),
+            ("quote", QUOTE),
+            ("decimal", DECIMAL),
+            ("header", HEADER),
+            ("skip", SKIP),
+            ("encoding", ENCODING),
+            ("na_values", NA_VALUES),
+            ("types", TYPES),
+            ("names", NAMES),
+            ("thousands", THOUSANDS),
+        ] {
+            assert_eq!(position(name), at, "{name}");
+        }
+        assert_eq!(crate::reader::import_params().len(), 12);
+    }
 }

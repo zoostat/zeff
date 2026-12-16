@@ -1,0 +1,1054 @@
+//! The readers of `import` behind one interface (Language Reference, section 6.1, "Readers").
+//!
+//! `import` reads many formats and looks the same for each. What differs is a reader, and
+//! every reader answers the same four questions:
+//!
+//! - `sniff`: is this file mine, by its extension and its first bytes?
+//! - `schema`: which columns does it hold, of which types, without reading the data? This is
+//!   what `zeff check` asks, and caches.
+//! - `read`: the file as a table, with what the reader has to say about it.
+//! - `options`: which options of `import` are mine, each with its type? The signature of
+//!   `import`, and so its help page and Zemp's import pane, are put together from these.
+//!
+//! The formats of section 6.1 are one table here, [`FORMATS`], each with the release that
+//! reads it, so that a file of a format that has no reader yet is answered by name. What a
+//! file is, by its first bytes, is one function, [`kind_of_bytes`], so that a workbook named
+//! `wages.csv` is called a workbook and not a file that "is not valid UTF-8" (open decision
+//! #326, item 3).
+//!
+//! Choosing a reader, [`choose`]: `format:` when it is given; or else the extension; or else,
+//! for an extension that says nothing, the first bytes, and delimited text when they say
+//! nothing either, as before this interface. A file whose first bytes are of another kind
+//! than the one chosen is refused (Z0612) and never guessed at.
+
+use crate::csv::{CsvOptions, csv_schema, read_csv};
+use zeff_columns::{ColumnType, Table};
+use zeff_diagnostics::{Diagnostic, Span, did_you_mean};
+use zeff_registry::ParamSpec;
+
+/// A format of section 6.1.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Format {
+    /// The name `format:` takes first: the format's usual extension.
+    pub name: &'static str,
+    /// The format as a message names its files: `Excel` in "`import` reads Excel files".
+    pub label: &'static str,
+    /// A file of the format, with its article: `an Excel workbook`.
+    pub what: &'static str,
+    /// The extensions that choose it, in lowercase and without the dot. Each is also a name
+    /// `format:` takes.
+    pub extensions: &'static [&'static str],
+    /// Further names `format:` takes: `excel`, `stata`.
+    pub words: &'static [&'static str],
+    /// The release that reads it: `0.11.0`, `1.1`, or `after 1.1`.
+    pub release: &'static str,
+}
+
+/// Delimited text, the format an extension that says nothing is read as.
+pub const DELIMITED: &str = "csv";
+
+/// The formats of the table of section 6.1, in its order.
+pub const FORMATS: &[Format] = &[
+    Format {
+        name: DELIMITED,
+        label: "delimited text",
+        what: "delimited text",
+        extensions: &["csv", "tsv", "txt", "dat"],
+        words: &[],
+        release: "0.1.0",
+    },
+    Format {
+        name: "fwf",
+        label: "fixed-width text",
+        what: "fixed-width text",
+        extensions: &["fwf"],
+        words: &[],
+        release: "0.11.0",
+    },
+    Format {
+        name: "xlsx",
+        label: "Excel",
+        what: "an Excel workbook",
+        extensions: &["xlsx", "xlsm", "xls"],
+        words: &["excel"],
+        release: "0.11.0",
+    },
+    Format {
+        name: "ods",
+        label: "OpenDocument",
+        what: "an OpenDocument spreadsheet",
+        extensions: &["ods"],
+        words: &[],
+        release: "0.11.0",
+    },
+    Format {
+        name: "parquet",
+        label: "Parquet",
+        what: "a Parquet file",
+        extensions: &["parquet"],
+        words: &[],
+        release: "0.11.0",
+    },
+    Format {
+        name: "arrow",
+        label: "Arrow",
+        what: "an Arrow file",
+        extensions: &["arrow", "feather"],
+        words: &[],
+        release: "0.11.0",
+    },
+    Format {
+        name: "dta",
+        label: "Stata",
+        what: "a Stata file",
+        extensions: &["dta"],
+        words: &["stata"],
+        release: "0.11.0",
+    },
+    Format {
+        name: "json",
+        label: "JSON",
+        what: "a JSON file",
+        extensions: &["json", "jsonl", "ndjson"],
+        words: &[],
+        release: "0.11.0",
+    },
+    Format {
+        name: "sav",
+        label: "SPSS",
+        what: "an SPSS file",
+        extensions: &["sav", "zsav", "por"],
+        words: &["spss"],
+        release: "1.1",
+    },
+    Format {
+        name: "sas7bdat",
+        label: "SAS",
+        what: "a SAS file",
+        extensions: &["sas7bdat", "xpt"],
+        words: &["sas"],
+        release: "1.1",
+    },
+    Format {
+        name: "rds",
+        label: "R data",
+        what: "an R data file",
+        extensions: &["rds", "rdata", "rda"],
+        words: &[],
+        release: "1.1",
+    },
+    Format {
+        name: "html",
+        label: "HTML",
+        what: "an HTML page",
+        extensions: &["html", "htm"],
+        words: &[],
+        release: "1.1",
+    },
+    Format {
+        name: "sqlite",
+        label: "SQLite",
+        what: "an SQLite database",
+        extensions: &["sqlite"],
+        words: &[],
+        release: "after 1.1",
+    },
+    Format {
+        name: "duckdb",
+        label: "DuckDB",
+        what: "a DuckDB database",
+        extensions: &["duckdb"],
+        words: &[],
+        release: "after 1.1",
+    },
+];
+
+/// The format called `name`, by its first name.
+pub fn format(name: &str) -> Option<&'static Format> {
+    FORMATS.iter().find(|f| f.name == name)
+}
+
+/// The format a word of `format:` names: an extension of the table or one of its other names,
+/// in any case, with or without a dot before it.
+pub fn format_named(word: &str) -> Option<&'static Format> {
+    let word = word.trim().trim_start_matches('.').to_lowercase();
+    FORMATS
+        .iter()
+        .find(|f| f.extensions.contains(&word.as_str()) || f.words.contains(&word.as_str()))
+}
+
+/// The extension of a path as written: what follows the last dot of its last part, in
+/// lowercase. A name that begins with its only dot (`.csv`) has none.
+pub fn extension_of(path: &str) -> Option<String> {
+    let name = path.rsplit(['/', ':']).next().unwrap_or(path);
+    match name.rsplit_once('.') {
+        Some((before, extension)) if !before.is_empty() && !extension.is_empty() => {
+            Some(extension.to_lowercase())
+        }
+        _ => None,
+    }
+}
+
+/// What a file is, by its first bytes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Kind {
+    /// A file of a format of section 6.1.
+    Format(&'static Format),
+    /// A file that holds no table `import` reads: what it is, with its article, what to do
+    /// about it, and whether it is a packed file, which may hold a data file.
+    Other {
+        what: &'static str,
+        advice: &'static str,
+        packed: bool,
+    },
+}
+
+impl Kind {
+    /// The file with its article: `an Excel workbook`, `a PDF document`.
+    pub fn what(&self) -> &'static str {
+        match self {
+            Kind::Format(format) => format.what,
+            Kind::Other { what, .. } => what,
+        }
+    }
+}
+
+const UNPACK: &str = "unpack it and import the file inside";
+const UNPACK_FOR_NOW: &str = "`import` reads `.gz` files and a zip of one file from release 0.11.0. Until then, unpack it and import the file inside";
+const NO_TABLE: &str =
+    "`import` reads tables of data. Export the table as CSV from the program that made the file";
+
+/// Whether the names of the files in a zip archive hold `needle`. The names stand in each
+/// file's own header, the first of them at the start of the archive, and in the directory at
+/// its end, so only the two ends are read, whatever the size of the archive.
+fn holds(bytes: &[u8], needle: &[u8]) -> bool {
+    const START: usize = 4 * 1024;
+    const END: usize = 128 * 1024;
+    let found = |part: &[u8]| part.windows(needle.len()).any(|window| window == needle);
+    if bytes.len() <= START + END {
+        return found(bytes);
+    }
+    found(&bytes[..START]) || found(&bytes[bytes.len() - END..])
+}
+
+/// What the first bytes of a file say it is, or `None` where they say nothing, as those of a
+/// text file do. Only marks that no text file can begin with are read, so that no CSV file is
+/// taken for something else. A file whose first column is called `PAR1` begins as a Parquet
+/// file does, and so a Parquet file is known by the same mark at its end too. The mark of an
+/// uncompressed R file is the one letter `X`, and is not read at all.
+pub fn kind_of_bytes(bytes: &[u8]) -> Option<Kind> {
+    let of = |name: &str| format(name).map(Kind::Format);
+    let other = |what, advice| {
+        Some(Kind::Other {
+            what,
+            advice,
+            packed: advice != NO_TABLE,
+        })
+    };
+    if bytes.starts_with(b"PK\x03\x04") {
+        // A zip archive: a workbook, a spreadsheet or a document is one, named by what it
+        // holds. The names of its files are in the directory at its end and in each file's
+        // own header.
+        return if holds(bytes, b"xl/workbook") || holds(bytes, b"xl/worksheets") {
+            of("xlsx")
+        } else if holds(bytes, b"application/vnd.oasis.opendocument.spreadsheet") {
+            of("ods")
+        } else if holds(bytes, b"word/document") {
+            other("a Word document", NO_TABLE)
+        } else if holds(bytes, b"ppt/presentation") {
+            other("a PowerPoint presentation", NO_TABLE)
+        } else {
+            other("a zip archive", UNPACK_FOR_NOW)
+        };
+    }
+    if bytes.starts_with(b"\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1") {
+        // The container of the Office programs before 2007: an `.xls` workbook, most often.
+        return of("xlsx");
+    }
+    // A mark that is also text is taken only with what follows it in every file of the
+    // format. A Parquet file and a Feather file of the first kind end as they begin, with the
+    // mark, and before it the length of the description of the file as four bytes. That
+    // length is less than the file's, and one of its bytes is one no text holds.
+    let both_ends = |mark: &[u8]| {
+        let n = bytes.len();
+        n >= 12
+            && bytes.starts_with(mark)
+            && bytes.ends_with(mark)
+            && bytes[n - 8..n - 4].iter().any(|&b| b < 0x09)
+            && u32::from_le_bytes([bytes[n - 8], bytes[n - 7], bytes[n - 6], bytes[n - 5]]) as usize
+                <= n - 12
+    };
+    if both_ends(b"PAR1") || both_ends(b"PARE") {
+        return of("parquet");
+    }
+    if bytes.starts_with(b"ARROW1\0\0") || both_ends(b"FEA1") {
+        return of("arrow");
+    }
+    if bytes.starts_with(b"<stata_dta>") {
+        return of("dta");
+    }
+    if bytes.starts_with(b"$FL2@(#)") || bytes.starts_with(b"$FL3@(#)") {
+        return of("sav");
+    }
+    if bytes.len() >= 32
+        && bytes[..12].iter().all(|&b| b == 0)
+        && bytes[12..16] == [0xC2, 0xEA, 0x81, 0x60]
+    {
+        return of("sas7bdat");
+    }
+    if bytes.starts_with(b"RDX2\nX\n") || bytes.starts_with(b"RDX3\nX\n") {
+        return of("rds");
+    }
+    if bytes.starts_with(b"SQLite format 3\0") {
+        return of("sqlite");
+    }
+    // A DuckDB file: a checksum of eight bytes, the mark, and the number of its storage
+    // version as eight bytes, of which the upper six are nothing.
+    if bytes.len() >= 20 && &bytes[8..12] == b"DUCK" && bytes[14..20].iter().all(|&b| b == 0) {
+        return of("duckdb");
+    }
+    // A bzip2 file: the mark, the size of its blocks as a digit, and the mark of a block.
+    if bytes.len() >= 10
+        && bytes.starts_with(b"BZh")
+        && (b'1'..=b'9').contains(&bytes[3])
+        && bytes[4..10] == [0x31, 0x41, 0x59, 0x26, 0x53, 0x59]
+    {
+        return other("a bzip2-compressed file", UNPACK);
+    }
+    let marks: [(&[u8], &str, &str); 11] = [
+        (b"\x1F\x8B", "a gzip-compressed file", UNPACK_FOR_NOW),
+        (b"\xFD7zXZ\0", "an xz-compressed file", UNPACK),
+        (b"\x28\xB5\x2F\xFD", "a zstd-compressed file", UNPACK),
+        (b"7z\xBC\xAF\x27\x1C", "a 7-Zip archive", UNPACK),
+        (b"Rar!\x1A\x07", "a RAR archive", UNPACK),
+        (b"%PDF-", "a PDF document", NO_TABLE),
+        (b"\xFF\xD8\xFF", "a JPEG image", NO_TABLE),
+        (b"\x89PNG\r\n\x1A\n", "a PNG image", NO_TABLE),
+        (b"GIF87a", "a GIF image", NO_TABLE),
+        (b"GIF89a", "a GIF image", NO_TABLE),
+        (b"\x89HDF\r\n\x1A\n", "an HDF5 file", NO_TABLE),
+    ];
+    marks
+        .iter()
+        .find(|(mark, _, _)| bytes.starts_with(mark))
+        .and_then(|(_, what, advice)| other(what, advice))
+}
+
+/// A reader's answer to "is this file yours?".
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Sniff {
+    /// Its extension is this reader's and its first bytes agree, or say nothing.
+    Yes,
+    /// Its first bytes are another kind's.
+    No,
+    /// Its extension is no reader's and its bytes say nothing: text of some kind.
+    Maybe,
+}
+
+/// One option of a reader: a parameter of `import`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct OptionSpec {
+    pub name: &'static str,
+    /// The type as the language writes it.
+    pub ty: &'static str,
+    /// The default as the language writes it, where there is one.
+    pub default: Option<&'static str>,
+}
+
+impl OptionSpec {
+    const fn new(name: &'static str, ty: &'static str) -> OptionSpec {
+        OptionSpec {
+            name,
+            ty,
+            default: None,
+        }
+    }
+
+    const fn with_default(name: &'static str, ty: &'static str, default: &'static str) -> Self {
+        OptionSpec {
+            name,
+            ty,
+            default: Some(default),
+        }
+    }
+
+    fn param(&self) -> ParamSpec {
+        match self.default {
+            Some(default) => ParamSpec::option_with_default(self.name, self.ty, default),
+            None => ParamSpec::option(self.name, self.ty),
+        }
+    }
+}
+
+/// The cleaning options every reader applies (section 6.1): the last parameters of `import`.
+pub const SHARED_OPTIONS: &[OptionSpec] = &[
+    OptionSpec::with_default("encoding", "Str", "\"utf-8\""),
+    OptionSpec::new("na_values", "List"),
+    OptionSpec::new("types", "Record"),
+    OptionSpec::with_default("names", "keep | snake", "keep"),
+    OptionSpec::new("thousands", "Str"),
+];
+
+/// The options of `import` as a call gives them: those of the delimited reader and the
+/// cleaning options every reader shares. Each reader that arrives adds its own part.
+#[derive(Debug, Clone, Default)]
+pub struct ReadOptions {
+    pub text: CsvOptions,
+}
+
+/// Where a file is read from, for the messages about it: its path as the script writes it,
+/// the place of the call and the script.
+#[derive(Debug, Clone, Copy)]
+pub struct Place<'a> {
+    pub path: &'a str,
+    pub span: Span,
+    pub file: &'a str,
+}
+
+/// The columns of a file, without its data.
+#[derive(Debug, Clone)]
+pub struct FileSchema {
+    pub columns: Vec<(String, ColumnType)>,
+    /// What the reader has to say, without a position.
+    pub messages: Vec<Diagnostic>,
+}
+
+/// A file read.
+#[derive(Debug, Clone)]
+pub struct FileRead {
+    pub table: Table,
+    /// The one note every import prints: what was read and what the format carries.
+    pub note: String,
+    /// Further notes and warnings, without a position.
+    pub messages: Vec<Diagnostic>,
+}
+
+/// A reader of one format (section 6.1, "Readers"). It is given the file's bytes and never
+/// opens a file itself, which is also how a reader of a third-party package will be given
+/// them. A refusal is the message to print, boxed because a message is large beside
+/// what a reader returns when all is well.
+pub trait Reader: Sync {
+    /// The format read, by its name in [`FORMATS`].
+    fn format(&self) -> &'static Format;
+
+    /// Whether a file with this extension, in lowercase and without its dot, and these bytes
+    /// is this reader's.
+    fn sniff(&self, extension: Option<&str>, bytes: &[u8]) -> Sniff;
+
+    /// The reader's own options, each a parameter of `import`, in the order of its usage line.
+    fn options(&self) -> &'static [OptionSpec];
+
+    /// The file's columns, with their types, without reading its data.
+    fn schema(
+        &self,
+        bytes: &[u8],
+        options: &ReadOptions,
+        place: &Place<'_>,
+    ) -> Result<FileSchema, Box<Diagnostic>>;
+
+    /// The file as a table. A reader of a format that stores columns apart reads only those
+    /// asked for, from the release that brings `columns:`.
+    fn read(
+        &self,
+        bytes: &[u8],
+        options: &ReadOptions,
+        place: &Place<'_>,
+    ) -> Result<FileRead, Box<Diagnostic>>;
+}
+
+/// The reader of delimited text: CSV, TSV and text files (section 3.8, "CSV reading").
+pub struct Delimited;
+
+impl Reader for Delimited {
+    fn format(&self) -> &'static Format {
+        &FORMATS[0]
+    }
+
+    fn sniff(&self, extension: Option<&str>, bytes: &[u8]) -> Sniff {
+        if kind_of_bytes(bytes).is_some() {
+            Sniff::No
+        } else if extension.is_some_and(|e| self.format().extensions.contains(&e)) {
+            Sniff::Yes
+        } else {
+            Sniff::Maybe
+        }
+    }
+
+    fn options(&self) -> &'static [OptionSpec] {
+        const OWN: &[OptionSpec] = &[
+            OptionSpec::new("delim", "Str"),
+            OptionSpec::new("quote", "Str"),
+            OptionSpec::new("decimal", "Str"),
+            OptionSpec::with_default("header", "Bool", "true"),
+            OptionSpec::with_default("skip", "Int", "0"),
+        ];
+        OWN
+    }
+
+    fn schema(
+        &self,
+        bytes: &[u8],
+        options: &ReadOptions,
+        place: &Place<'_>,
+    ) -> Result<FileSchema, Box<Diagnostic>> {
+        let (schema, messages) = csv_schema(bytes, &options.text)
+            .map_err(|e| Box::new(e.diagnostic(place.path, place.span, place.file)))?;
+        Ok(FileSchema {
+            columns: schema.names.into_iter().zip(schema.types).collect(),
+            messages,
+        })
+    }
+
+    fn read(
+        &self,
+        bytes: &[u8],
+        options: &ReadOptions,
+        place: &Place<'_>,
+    ) -> Result<FileRead, Box<Diagnostic>> {
+        let read = read_csv(bytes, &options.text)
+            .map_err(|e| Box::new(e.diagnostic(place.path, place.span, place.file)))?;
+        Ok(FileRead {
+            note: crate::import::format_note(
+                place.path,
+                read.table.rows(),
+                read.table.n_cols(),
+                read.delim,
+            ),
+            table: read.table,
+            messages: read.messages,
+        })
+    }
+}
+
+/// The readers of this release, in the order of the table of section 6.1.
+pub fn readers() -> &'static [&'static dyn Reader] {
+    &[&Delimited]
+}
+
+/// The reader of a format, where this release has one.
+pub fn reader_of(format: &Format) -> Option<&'static dyn Reader> {
+    readers().iter().copied().find(|r| r.format() == format)
+}
+
+/// The parameters of `import`: the path, `format:`, each reader's own options in the order of
+/// the readers, and the cleaning options every reader shares. An option two readers take is
+/// one parameter.
+pub fn import_params() -> Vec<ParamSpec> {
+    let mut params = vec![
+        ParamSpec::required("path", "Str"),
+        ParamSpec::option("format", "Str"),
+    ];
+    let own = readers().iter().flat_map(|r| r.options().iter());
+    for option in own.chain(SHARED_OPTIONS) {
+        if params.iter().all(|p| p.name != option.name) {
+            params.push(option.param());
+        }
+    }
+    params
+}
+
+/// The position of a parameter of `import` among its arguments.
+pub fn position(name: &str) -> usize {
+    import_params()
+        .iter()
+        .position(|p| p.name == name)
+        .unwrap_or(usize::MAX)
+}
+
+/// A reader chosen for a file.
+pub struct Chosen {
+    pub reader: &'static dyn Reader,
+    /// The name of `format:` that chose it, in lowercase, where one was given.
+    pub named: Option<String>,
+}
+
+impl Chosen {
+    /// What the name of `format:` says beyond the reader: `format: "tsv"` reads tabs, unless
+    /// `delim:` says otherwise. An extension says no such thing, and the delimiter of a file
+    /// called `.tsv` is detected as that of any other.
+    pub fn settle(&self, options: &mut ReadOptions) {
+        if self.named.as_deref() == Some("tsv") && options.text.delim.is_none() {
+            options.text.delim = Some(b'\t');
+        }
+    }
+}
+
+/// Why no reader reads a file.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Refused {
+    /// `format:` holds a word that is no format's (Z0401).
+    UnknownFormat { given: String },
+    /// The format, by `format:` or the extension, has no reader in this release (Z0612).
+    NotYet { format: &'static Format },
+    /// The first bytes are of another kind than the one chosen (Z0612). `chosen` is the
+    /// format that `format:` or the extension names, or delimited text where neither does.
+    IsAnother {
+        found: Kind,
+        chosen: &'static Format,
+    },
+}
+
+/// Choose the reader of a file: `format:` when it is given, or else the extension, or else,
+/// where the extension is no format's, the first bytes, and delimited text when they say
+/// nothing. A file whose first bytes are of another kind than the one chosen is refused.
+pub fn choose(path: &str, given: Option<&str>, bytes: &[u8]) -> Result<Chosen, Refused> {
+    let kind = kind_of_bytes(bytes);
+    let named = match given {
+        Some(word) => Some(format_named(word).ok_or_else(|| Refused::UnknownFormat {
+            given: word.to_string(),
+        })?),
+        None => extension_of(path).and_then(|e| format_named(&e)),
+    };
+    let chosen = match (named, kind) {
+        (Some(format), _) => format,
+        (None, Some(Kind::Format(format))) => format,
+        (None, _) => &FORMATS[0],
+    };
+    if let Some(found) = kind
+        && found != Kind::Format(chosen)
+    {
+        return Err(Refused::IsAnother { found, chosen });
+    }
+    let reader = reader_of(chosen).ok_or(Refused::NotYet { format: chosen })?;
+    Ok(Chosen {
+        reader,
+        named: given.map(|word| word.trim().trim_start_matches('.').to_lowercase()),
+    })
+}
+
+/// The formats this release reads, as a message lists them: `delimited text`, then the labels
+/// of the others.
+fn read_now() -> String {
+    let labels: Vec<&str> = readers().iter().map(|r| r.format().label).collect();
+    match labels.as_slice() {
+        [one] => (*one).to_string(),
+        [rest @ .., last] => format!("{} and {last}", rest.join(", ")),
+        [] => String::new(),
+    }
+}
+
+/// `from release 1.1`, or `in a release after 1.1`.
+fn from_release(format: &Format) -> String {
+    match format.release.strip_prefix("after ") {
+        Some(release) => format!("in a release after {release}"),
+        None => format!("from release {}", format.release),
+    }
+}
+
+impl Refused {
+    /// The message, for the file `path` named at `path_span` and, where `format:` was
+    /// written, the format named at `format_span`, in the script `file`.
+    pub fn diagnostic(
+        &self,
+        path: &str,
+        path_span: Span,
+        format_span: Option<Span>,
+        file: &str,
+    ) -> Diagnostic {
+        const AS_CSV: &str = "save it as CSV from the program that made it, and import that";
+        let d = match self {
+            Refused::UnknownFormat { given } => {
+                let names: Vec<&str> = FORMATS
+                    .iter()
+                    .flat_map(|f| f.extensions.iter().chain(f.words).copied())
+                    .collect();
+                let d = Diagnostic::error(
+                    "Z0401",
+                    format!("`format: \"{given}\"` is not a format `import` knows"),
+                )
+                .primary(format_span.unwrap_or(path_span), "not a format");
+                match did_you_mean(&given.to_lowercase(), names.iter().copied()) {
+                    Some(near) => d.help(format!("did you mean `format: \"{near}\"`?")),
+                    None => d.help(
+                        "write the format as the extension its files usually have, as in `format: \"csv\"` or `format: \"tsv\"`",
+                    ),
+                }
+            }
+            Refused::NotYet { format } => Diagnostic::error(
+                "Z0612",
+                format!(
+                    "`import` reads {} files {}. This release reads {}",
+                    format.label,
+                    from_release(format),
+                    read_now()
+                ),
+            )
+            .primary(
+                format_span.unwrap_or(path_span),
+                format!("{} is not read yet", format.label),
+            )
+            .help(AS_CSV),
+            Refused::IsAnother { found, chosen } => {
+                let title = match (found, chosen.name == DELIMITED) {
+                    (
+                        Kind::Other {
+                            packed: true, what, ..
+                        },
+                        _,
+                    ) => {
+                        format!("`{path}` is {what}, which `import` does not unpack")
+                    }
+                    (Kind::Other { what, .. }, true) => {
+                        format!("`{path}` is {what}, not a data file")
+                    }
+                    (Kind::Format(_), true) => {
+                        format!("`{path}` is {}, not delimited text", found.what())
+                    }
+                    (_, false) => format!("`{path}` is {}, not {}", found.what(), chosen.what),
+                };
+                let d = Diagnostic::error("Z0612", title)
+                    .primary(path_span, "its first bytes say what it is");
+                match found {
+                    Kind::Format(format) if reader_of(format).is_some() => d.help(format!(
+                        "read it with `format: \"{}\"`, or give the file the extension `.{}`",
+                        format.name, format.name
+                    )),
+                    Kind::Format(format) => d.help(format!(
+                        "`import` reads {} files {}. Until then, {AS_CSV}",
+                        format.label,
+                        from_release(format)
+                    )),
+                    Kind::Other { advice, .. } => d.help(*advice),
+                }
+            }
+        };
+        d.in_file(file)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn name_of(bytes: &[u8]) -> Option<&'static str> {
+        kind_of_bytes(bytes).map(|kind| kind.what())
+    }
+
+    /// The names in a large zip archive are looked for at its two ends only.
+    #[test]
+    fn a_large_archive_is_known_by_its_ends() {
+        let filler = vec![0xA5u8; 600 * 1024];
+        let head = b"PK\x03\x04\x14\0\0\0\x08\0[Content_Types].xml";
+        let at_end = [head.as_slice(), &filler, b"PK\x01\x02xl/workbook.xml"].concat();
+        assert_eq!(name_of(&at_end), Some("an Excel workbook"));
+        let in_the_middle = [head.as_slice(), &filler, b"xl/workbook.xml", &filler].concat();
+        assert_eq!(name_of(&in_the_middle), Some("a zip archive"));
+        let at_start = [b"PK\x03\x04word/document.xml".as_slice(), &filler].concat();
+        assert_eq!(name_of(&at_start), Some("a Word document"));
+    }
+
+    #[test]
+    fn the_first_bytes_of_each_kind_of_file_are_known() {
+        let mut sas = vec![0u8; 12];
+        sas.extend([0xC2, 0xEA, 0x81, 0x60, 0xB3, 0x14, 0x11, 0xCF]);
+        sas.extend([0u8; 16]);
+        let zip_of = |inside: &[u8]| [b"PK\x03\x04\x14\0\0\0\x08\0".as_slice(), inside].concat();
+        let cases: Vec<(Vec<u8>, &str)> = vec![
+            (
+                zip_of(b"[Content_Types].xml...xl/workbook.xml"),
+                "an Excel workbook",
+            ),
+            (zip_of(b"xl/worksheets/sheet1.xml"), "an Excel workbook"),
+            (
+                zip_of(b"mimetypeapplication/vnd.oasis.opendocument.spreadsheet"),
+                "an OpenDocument spreadsheet",
+            ),
+            (zip_of(b"word/document.xml"), "a Word document"),
+            (zip_of(b"ppt/presentation.xml"), "a PowerPoint presentation"),
+            (zip_of(b"wages.csv"), "a zip archive"),
+            (
+                b"\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1\0\0".to_vec(),
+                "an Excel workbook",
+            ),
+            (
+                b"PAR1\x15\x04\x15\0\x04\0\0\0PAR1".to_vec(),
+                "a Parquet file",
+            ),
+            (
+                b"PARE\x15\x04\x15\0\x04\0\0\0PARE".to_vec(),
+                "a Parquet file",
+            ),
+            (b"ARROW1\0\0\xFF\xFF\xFF\xFF".to_vec(), "an Arrow file"),
+            (b"FEA1\0\0\0\0\x04\0\0\0FEA1".to_vec(), "an Arrow file"),
+            (b"<stata_dta><header><release>118".to_vec(), "a Stata file"),
+            (b"$FL2@(#) IBM SPSS STATISTICS".to_vec(), "an SPSS file"),
+            (b"$FL3@(#) IBM SPSS STATISTICS".to_vec(), "an SPSS file"),
+            (sas, "a SAS file"),
+            (b"RDX3\nX\n".to_vec(), "an R data file"),
+            (b"SQLite format 3\0\x10\0".to_vec(), "an SQLite database"),
+            (
+                b"\x12\x34\x56\x78\x9A\xBC\xDE\xF0DUCK\x40\0\0\0\0\0\0\0".to_vec(),
+                "a DuckDB database",
+            ),
+            (b"\x1F\x8B\x08\0".to_vec(), "a gzip-compressed file"),
+            (b"BZh91AY&SY\x12".to_vec(), "a bzip2-compressed file"),
+            (b"\xFD7zXZ\0\0".to_vec(), "an xz-compressed file"),
+            (b"\x28\xB5\x2F\xFD\x04".to_vec(), "a zstd-compressed file"),
+            (b"7z\xBC\xAF\x27\x1C\0".to_vec(), "a 7-Zip archive"),
+            (b"Rar!\x1A\x07\0".to_vec(), "a RAR archive"),
+            (b"%PDF-1.7\n".to_vec(), "a PDF document"),
+            (b"\xFF\xD8\xFF\xE0\0\x10JFIF".to_vec(), "a JPEG image"),
+            (b"\x89PNG\r\n\x1A\n\0\0".to_vec(), "a PNG image"),
+            (b"GIF89a".to_vec(), "a GIF image"),
+            (b"GIF87a\x01".to_vec(), "a GIF image"),
+            (b"\x89HDF\r\n\x1A\n".to_vec(), "an HDF5 file"),
+        ];
+        for (bytes, what) in &cases {
+            assert_eq!(name_of(bytes), Some(*what), "{what}");
+            // No such file is the delimited reader's, whatever it is called.
+            assert_eq!(Delimited.sniff(Some("csv"), bytes), Sniff::No, "{what}");
+        }
+    }
+
+    #[test]
+    fn text_says_nothing_of_itself_whatever_it_begins_with() {
+        // A file whose first column, or first value, is the mark of a format.
+        let marks_as_names: [&[u8]; 15] = [
+            b"PAR1,PAR2\n1,2\n",
+            b"PAR1\n1\n2\nPAR1",
+            b"PAR1\n1\n2\n\n\n\nPAR1",
+            b"PAR1\t\t\t\tPAR1",
+            b"PAR1\x15\x04\x15\0\x05\0\0\0PAR1",
+            b"PAR1",
+            b"FEA1,FEA2\n1,2\n",
+            b"ARROW1,ARROW2\n1,2\n",
+            b"id,name\nDUCK,1\nGOOSE,2\n",
+            b"BZhang,BZhou\n1,2\n",
+            b"BZh9\n1\n2\n3\n4\n",
+            b"$FL2,$FL3\n1,2\n",
+            b"GIF8,GIF9\n1,2\n",
+            b"RDX3\n1\n2\n",
+            b"SQLite format 3\n1\n",
+        ];
+        for text in marks_as_names {
+            assert_eq!(
+                kind_of_bytes(text),
+                None,
+                "{:?}",
+                String::from_utf8_lossy(text)
+            );
+        }
+        let texts: [&[u8]; 14] = [
+            b"",
+            b"x",
+            b"id,wage\n1,23.4\n",
+            b"\xEF\xBB\xBFid,wage\n",
+            b"\xFF\xFEi\0d\0",
+            b"X\n1\n2\n",
+            b"A\n1\n",
+            b"PK\n1\n",
+            b"PAR\n1\n",
+            b"RDX\n1\n",
+            b"GIF\n8\n",
+            b"%PDF\n1\n",
+            b"$FL\n2\n",
+            b"\0\0\0\0\0\0\0\0\0\0\0\0",
+        ];
+        for text in texts {
+            assert_eq!(kind_of_bytes(text), None, "{text:?}");
+            assert_eq!(Delimited.sniff(Some("csv"), text), Sniff::Yes);
+            assert_eq!(Delimited.sniff(Some("tsv"), text), Sniff::Yes);
+            assert_eq!(Delimited.sniff(Some("log"), text), Sniff::Maybe);
+            assert_eq!(Delimited.sniff(None, text), Sniff::Maybe);
+        }
+    }
+
+    #[test]
+    fn a_format_is_named_by_any_of_its_extensions_and_words() {
+        for (word, name) in [
+            ("csv", "csv"),
+            ("TSV", "csv"),
+            (".txt", "csv"),
+            (" dat ", "csv"),
+            ("fwf", "fwf"),
+            ("xls", "xlsx"),
+            ("xlsm", "xlsx"),
+            ("Excel", "xlsx"),
+            ("ods", "ods"),
+            ("parquet", "parquet"),
+            ("feather", "arrow"),
+            ("stata", "dta"),
+            ("ndjson", "json"),
+            ("zsav", "sav"),
+            ("spss", "sav"),
+            ("xpt", "sas7bdat"),
+            ("RData", "rds"),
+            ("htm", "html"),
+            ("sqlite", "sqlite"),
+            ("duckdb", "duckdb"),
+        ] {
+            assert_eq!(format_named(word).map(|f| f.name), Some(name), "{word}");
+        }
+        for word in ["", "docx", "text", "excel file", "c.sv"] {
+            assert_eq!(format_named(word), None, "{word}");
+        }
+        // No extension or word names two formats, and each format is found by its name.
+        let mut seen = std::collections::BTreeSet::new();
+        for f in FORMATS {
+            assert_eq!(format(f.name), Some(f));
+            assert!(f.extensions.contains(&f.name), "{}", f.name);
+            for word in f.extensions.iter().chain(f.words) {
+                assert!(seen.insert(*word), "{word} names two formats");
+                assert_eq!(*word, word.to_lowercase());
+            }
+        }
+    }
+
+    #[test]
+    fn the_extension_is_what_follows_the_last_dot_of_the_file_name() {
+        for (path, extension) in [
+            ("data/wages.csv", Some("csv")),
+            ("data/wages.CSV", Some("csv")),
+            ("data/wages.2024.tsv", Some("tsv")),
+            ("lfs:wages.parquet", Some("parquet")),
+            ("zeff:wages.csv", Some("csv")),
+            ("data.v2/wages", None),
+            ("data/wages", None),
+            ("data/wages.", None),
+            ("data/.csv", None),
+            ("", None),
+        ] {
+            assert_eq!(extension_of(path).as_deref(), extension, "{path}");
+        }
+    }
+
+    fn chosen(path: &str, given: Option<&str>, bytes: &[u8]) -> Result<&'static str, Refused> {
+        choose(path, given, bytes).map(|c| c.reader.format().name)
+    }
+
+    #[test]
+    fn the_reader_is_chosen_by_format_then_extension_then_bytes() {
+        let text = b"id,wage\n1,23.4\n";
+        let workbook = b"PK\x03\x04....xl/workbook.xml";
+        let parquet = format("parquet").unwrap();
+        let excel = format("xlsx").unwrap();
+        let delimited = format("csv").unwrap();
+        // Text: by its extension, by `format:`, and by default where the extension says nothing.
+        for path in [
+            "data/w.csv",
+            "data/w.tsv",
+            "data/w.txt",
+            "data/w.dat",
+            "data/w.log",
+            "data/w",
+        ] {
+            assert_eq!(chosen(path, None, text), Ok("csv"), "{path}");
+        }
+        assert_eq!(chosen("data/w.parquet", Some("csv"), text), Ok("csv"));
+        let by_word = choose("data/w.txt", Some(" .TSV"), text).ok().unwrap();
+        assert_eq!(by_word.named.as_deref(), Some("tsv"));
+        // `format: "tsv"` reads tabs unless `delim:` is given, and no other name says a thing.
+        let mut options = ReadOptions::default();
+        by_word.settle(&mut options);
+        assert_eq!(options.text.delim, Some(b'\t'));
+        options.text.delim = Some(b'|');
+        by_word.settle(&mut options);
+        assert_eq!(options.text.delim, Some(b'|'));
+        let mut options = ReadOptions::default();
+        let by_extension = choose("data/w.tsv", None, text).ok().unwrap();
+        by_extension.settle(&mut options);
+        choose("data/w.tsv", Some("csv"), text)
+            .ok()
+            .unwrap()
+            .settle(&mut options);
+        assert_eq!(options.text.delim, None);
+        assert!(
+            choose("data/w.tsv", None, text)
+                .ok()
+                .unwrap()
+                .named
+                .is_none()
+        );
+        // A format with no reader yet, by its extension or by `format:`.
+        assert_eq!(
+            chosen("data/w.parquet", None, text),
+            Err(Refused::NotYet { format: parquet })
+        );
+        assert_eq!(
+            chosen("data/w.csv", Some("excel"), text),
+            Err(Refused::NotYet { format: excel })
+        );
+        assert_eq!(
+            chosen("data/w.xlsx", None, workbook),
+            Err(Refused::NotYet { format: excel })
+        );
+        // An extension that says nothing: the bytes choose.
+        assert_eq!(
+            chosen("data/w", None, workbook),
+            Err(Refused::NotYet { format: excel })
+        );
+        // The bytes against the extension, against `format:`, and a file that is no data file.
+        assert_eq!(
+            chosen("data/w.csv", None, workbook),
+            Err(Refused::IsAnother {
+                found: Kind::Format(excel),
+                chosen: delimited
+            })
+        );
+        assert_eq!(
+            chosen("data/w.xlsx", Some("parquet"), workbook),
+            Err(Refused::IsAnother {
+                found: Kind::Format(excel),
+                chosen: parquet
+            })
+        );
+        let pdf = kind_of_bytes(b"%PDF-1.7").unwrap();
+        assert!(matches!(pdf, Kind::Other { packed: false, .. }));
+        assert!(matches!(
+            kind_of_bytes(b"\x1F\x8B\x08"),
+            Some(Kind::Other { packed: true, .. })
+        ));
+        for path in ["data/w.csv", "data/w", "data/w.pdf"] {
+            assert_eq!(
+                chosen(path, None, b"%PDF-1.7"),
+                Err(Refused::IsAnother {
+                    found: pdf,
+                    chosen: delimited
+                }),
+                "{path}"
+            );
+        }
+        assert_eq!(
+            chosen("data/w.csv", Some("docx"), text),
+            Err(Refused::UnknownFormat {
+                given: "docx".to_string()
+            })
+        );
+    }
+
+    #[test]
+    fn the_parameters_of_import_are_the_readers_options_and_the_shared_ones() {
+        let names: Vec<&str> = import_params().iter().map(|p| p.name).collect();
+        assert_eq!(
+            names,
+            [
+                "path",
+                "format",
+                "delim",
+                "quote",
+                "decimal",
+                "header",
+                "skip",
+                "encoding",
+                "na_values",
+                "types",
+                "names",
+                "thousands"
+            ]
+        );
+        assert_eq!(position("path"), 0);
+        assert_eq!(position("thousands"), 11);
+        assert_eq!(position("sheet"), usize::MAX);
+        // Every reader has a format of the table, and no two read one format.
+        let mut formats = std::collections::BTreeSet::new();
+        for reader in readers() {
+            assert!(FORMATS.contains(reader.format()));
+            assert!(formats.insert(reader.format().name));
+            assert_eq!(
+                reader_of(reader.format()).map(|r| r.format()),
+                Some(reader.format())
+            );
+        }
+        assert!(reader_of(format("parquet").unwrap()).is_none());
+    }
+}

@@ -666,6 +666,215 @@ fn the_option_values_are_checked() {
     insta::assert_snapshot!("option_values_checked", all);
 }
 
+// ----- the reader chosen: `format:`, the extension and the first bytes (release 0.11.0, step 15) -----
+
+#[test]
+fn format_names_the_reader_where_the_extension_does_not() {
+    let tabs: &[u8] = b"id\twage\n1\t23.5\n2\t19\n";
+    let commas: &[u8] = b"id,wage\n1,23.5\n2,19\n";
+    let bars: &[u8] = b"id|wage\n1|23.5\n2|19\n";
+    let files: &[(&str, &[u8])] = &[
+        ("data/tabs.txt", tabs),
+        ("data/tabs.tsv", tabs),
+        ("data/commas.dat", commas),
+        ("data/commas", commas),
+        ("data/commas.v2", commas),
+        ("data/bars.txt", bars),
+    ];
+    // An extension chooses the reader and says nothing of the delimiter: the tabs of a `.tsv`
+    // file are detected and noted, as before. `format: "tsv"` says tabs, so nothing is detected.
+    // A file with no extension, or one that is no format's, is delimited text.
+    let script = "import(\"data/tabs.tsv\").mean(wage)
+import(\"data/tabs.txt\", format: \"tsv\").mean(wage)
+import(\"data/tabs.txt\", format: \"TSV\").mean(wage)
+import(\"data/commas.dat\").mean(wage)
+import(\"data/commas.dat\", format: \"csv\").mean(wage)
+import(\"data/commas\").mean(wage)
+import(\"data/commas.v2\").mean(wage)
+import(\"data/tabs.tsv\", format: \"csv\").mean(wage)
+import(\"data/bars.txt\", format: \"tsv\", delim: \"|\").mean(wage)
+import(\"data/bars.txt\", format: \"txt\", delim: \"|\").mean(wage)
+";
+    let (code, stdout, stderr) = go_with(files, script);
+    assert_eq!(code, 0, "{stderr}");
+    assert_eq!(stdout, "21.25\n".repeat(10));
+    assert_eq!(
+        stderr
+            .matches("delimiter tab detected from the first line")
+            .count(),
+        2,
+        "the `.tsv` file read by its extension, and read with `format: \"csv\"`: {stderr}"
+    );
+    edge(
+        "edge cases",
+        "`format:` where the extension does not say: \"tsv\" on a `.txt` file of tabs, \"csv\" on a `.dat` file, a file with no extension",
+        "each reads, the mean 21.25; `format: \"tsv\"` reads tabs without detecting them, and `delim:` overrides it",
+    );
+    insta::assert_snapshot!("format_named", stderr);
+    // `format: "tsv"` on a file of commas reads one variable of whole lines, as `delim: "\t"` does.
+    let (code, stdout, stderr) = go_with(
+        files,
+        "import(\"data/commas.dat\", format: \"tsv\").n_cols()\nimport(\"data/commas.dat\", delim: \"\\t\").n_cols()\n",
+    );
+    assert_eq!(code, 0, "{stderr}");
+    assert_eq!(stdout, "1\n1\n");
+}
+
+/// The first bytes of a file of each kind, enough for the kind to be known.
+fn first_bytes() -> Vec<(&'static str, Vec<u8>)> {
+    let zip_of = |inside: &[u8]| [b"PK\x03\x04\x14\0\0\0\x08\0".as_slice(), inside].concat();
+    vec![
+        (
+            "workbook",
+            zip_of(b"[Content_Types].xml\xAB\xCDxl/workbook.xml"),
+        ),
+        (
+            "old_workbook",
+            b"\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1\0\0\0\0".to_vec(),
+        ),
+        (
+            "spreadsheet",
+            zip_of(b"mimetypeapplication/vnd.oasis.opendocument.spreadsheet"),
+        ),
+        ("document", zip_of(b"word/document.xml\xFF")),
+        ("archive", zip_of(b"wages.csv\xFF\xFE")),
+        ("gzip", b"\x1F\x8B\x08\0\0\0\0\0\0\x03\xFF".to_vec()),
+        ("parquet", b"PAR1\x15\x04\x15\xFF\x04\0\0\0PAR1".to_vec()),
+        (
+            "stata",
+            b"<stata_dta><header><release>118</release>\xFF".to_vec(),
+        ),
+        ("spss", b"$FL2@(#) IBM SPSS STATISTICS 64-bit\xFF".to_vec()),
+        ("pdf", b"%PDF-1.7\n%\xE2\xE3\xCF\xD3\n".to_vec()),
+        ("jpeg", b"\xFF\xD8\xFF\xE0\0\x10JFIF\0".to_vec()),
+        ("xz", b"\xFD7zXZ\0\0\x04".to_vec()),
+    ]
+}
+
+/// A file that is not text is named by what its first bytes say it is, whatever it is called
+/// (open decision #326, item 3): before release 0.11.0 each of these was "not valid UTF-8".
+#[test]
+fn a_file_that_is_not_text_is_named_by_its_first_bytes() {
+    let kinds = first_bytes();
+    let mut files: Vec<(String, &[u8])> = Vec::new();
+    for (name, bytes) in &kinds {
+        files.push((format!("data/{name}.csv"), bytes.as_slice()));
+    }
+    let bytes_of = |name: &str| kinds.iter().find(|(n, _)| *n == name).unwrap().1.as_slice();
+    files.push(("data/wages.xlsx".to_string(), bytes_of("workbook")));
+    files.push(("data/wages.xls".to_string(), bytes_of("old_workbook")));
+    files.push(("data/wages.sav".to_string(), bytes_of("spss")));
+    files.push(("data/wages.parquet".to_string(), bytes_of("parquet")));
+    files.push(("data/wages.csv.gz".to_string(), bytes_of("gzip")));
+    files.push(("data/wages.zip".to_string(), bytes_of("archive")));
+    files.push(("data/report.pdf".to_string(), bytes_of("pdf")));
+    files.push(("data/wages".to_string(), bytes_of("workbook")));
+    files.push(("data/text.xlsx".to_string(), b"id,wage\n1,23.5\n"));
+    files.push(("data/text.sav".to_string(), b"id,wage\n1,23.5\n"));
+    let files: Vec<(&str, &[u8])> = files.iter().map(|(n, b)| (n.as_str(), *b)).collect();
+    let mut all = String::new();
+    let mut scripts: Vec<String> = kinds
+        .iter()
+        .map(|(name, _)| format!("import(\"data/{name}.csv\")\n"))
+        .collect();
+    for script in [
+        // The file under its own extension: a format of this release's later steps, a format
+        // of release 1.1, and a file that is no data file.
+        "import(\"data/wages.xlsx\")\n",
+        "import(\"data/wages.xls\")\n",
+        "import(\"data/wages.sav\")\n",
+        "import(\"data/wages.parquet\")\n",
+        "import(\"data/wages.csv.gz\")\n",
+        "import(\"data/wages.zip\")\n",
+        "import(\"data/report.pdf\")\n",
+        // No extension: the first bytes choose.
+        "import(\"data/wages\")\n",
+        // `format:` naming the kind the file is, another kind, and text.
+        "import(\"data/workbook.csv\", format: \"xlsx\")\n",
+        "import(\"data/workbook.csv\", format: \"parquet\")\n",
+        "import(\"data/workbook.csv\", format: \"csv\")\n",
+        "import(\"data/workbook.csv\", encoding: \"windows-1252\")\n",
+        // Text under the extension of a format with no reader yet, and `format:` to read it.
+        "import(\"data/text.xlsx\")\n",
+        "import(\"data/text.sav\")\n",
+        // A path that is computed is refused by the run in the same words as by the check.
+        "let path = \"data/workbook.csv\"\nimport(path)\n",
+        "let kind = \"spss\"\nimport(\"data/text.sav\", format: kind)\n",
+    ] {
+        scripts.push(script.to_string());
+    }
+    for script in &scripts {
+        let (code, stdout, stderr) = go_with(&files, script);
+        assert_eq!(code, 1, "{script}{stderr}");
+        assert_eq!(stdout, "", "{script}");
+        assert!(stderr.starts_with("error[Z0612]: "), "{script}{stderr}");
+        assert!(!stderr.contains("UTF-8"), "{script}{stderr}");
+        all.push_str(&format!(
+            "> {}{stderr}\n",
+            script.replace('\n', "\n> ").trim_end_matches("> ")
+        ));
+    }
+    edge(
+        "edge cases",
+        "a file that is not text under the name of a CSV file: an Excel workbook of either kind, an OpenDocument spreadsheet, Parquet, Stata, SPSS, a Word document, a PDF, a JPEG, a zip, gzip and xz",
+        "refused, Z0612, by what its first bytes say it is; never Z0608, \"not valid UTF-8\"",
+    );
+    edge(
+        "edge cases",
+        "a file of a format that a later release reads, by its extension or by `format:`",
+        "refused, Z0612, with the release that reads it",
+    );
+    insta::assert_snapshot!("not_text_files", all);
+    // Text under a wrong extension reads once `format:` says what it is.
+    let (code, stdout, stderr) = go_with(
+        &files,
+        "import(\"data/text.xlsx\", format: \"csv\").mean(wage)\n",
+    );
+    assert_eq!(code, 0, "{stderr}");
+    assert_eq!(stdout, "23.5\n");
+    // A word that is no format's, with the nearest one offered, before the file is looked for.
+    let mut all = String::new();
+    for script in [
+        "import(\"data/text.xlsx\", format: \"exel\")\n",
+        "import(\"data/text.xlsx\", format: \"spreadsheet\")\n",
+        "import(\"data/nowhere.csv\", format: \"\")\n",
+        "let kind = \"paquet\"\nimport(\"data/nowhere.csv\", format: kind)\n",
+    ] {
+        let (code, _, stderr) = go_with(&files, script);
+        assert_eq!(code, 1, "{script}");
+        assert!(stderr.starts_with("error[Z0401]: "), "{script}{stderr}");
+        all.push_str(&format!(
+            "> {}{stderr}\n",
+            script.replace('\n', "\n> ").trim_end_matches("> ")
+        ));
+    }
+    edge(
+        "edge cases",
+        "`format:` with a word that is no format's",
+        "refused, Z0401, with the nearest format's name where one is near",
+    );
+    insta::assert_snapshot!("format_unknown", all);
+}
+
+/// Text that is not UTF-8 is still what it was: Z0608, with the encoding to name.
+#[test]
+fn text_in_another_encoding_is_not_taken_for_another_kind_of_file() {
+    let latin: &[u8] = b"name,wage\nJ\xF6rg,23.5\nRen\xE9,19\n";
+    let utf16: &[u8] = b"\xFF\xFEx\0\n\x001\0\n\0";
+    let files: &[(&str, &[u8])] = &[("data/latin.csv", latin), ("data/utf16.csv", utf16)];
+    for path in ["data/latin.csv", "data/utf16.csv"] {
+        let (code, _, stderr) = go_with(files, &format!("import(\"{path}\")\n"));
+        assert_eq!(code, 1);
+        assert!(stderr.starts_with("error[Z0608]: "), "{stderr}");
+    }
+    let (code, stdout, stderr) = go_with(
+        files,
+        "import(\"data/latin.csv\", encoding: \"windows-1252\").mean(wage)\nimport(\"data/utf16.csv\", encoding: \"utf-16le\").mean(x)\n",
+    );
+    assert_eq!(code, 0, "{stderr}");
+    assert_eq!(stdout, "21.25\n1\n");
+}
+
 // ----- a guessed Int widened by a later decimal (open decision #169; release 0.9.0, step 32b) -----
 
 /// A file made like the review's (the bank-marketing file, whose `nr.employed` holds whole

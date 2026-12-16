@@ -2,7 +2,7 @@
 source: crates/zeff-cli/tests/cli.rs
 expression: list
 ---
-162 codes are explained. `zeff explain <code>` prints a code's page.
+163 codes are explained. `zeff explain <code>` prints a code's page.
 
 Z00xx  Errors a script raises itself
     Z0001  the script stopped itself with error()
@@ -112,6 +112,7 @@ Z06xx  Data: import, merge, reshape
     Z0609  a column of two types across an append
     Z0610  stub columns that to_long cannot turn into rows
     Z0611  two rows for one cell of to_wide
+    Z0612  a file `import` does not read, or one that is not what its name says
 
 Z07xx  Projects, paths, data roots, versions, resources and reproducibility
     Z0701  a path outside the project

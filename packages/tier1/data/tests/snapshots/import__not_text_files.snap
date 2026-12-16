@@ -1,0 +1,257 @@
+---
+source: packages/tier1/data/tests/import.rs
+expression: all
+---
+> import("data/workbook.csv")
+error[Z0612]: `data/workbook.csv` is an Excel workbook, not delimited text
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/workbook.csv")
+  |        ^^^^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` reads Excel files from release 0.11.0. Until then, save it as CSV from the program that made it, and import that
+
+> import("data/old_workbook.csv")
+error[Z0612]: `data/old_workbook.csv` is an Excel workbook, not delimited text
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/old_workbook.csv")
+  |        ^^^^^^^^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` reads Excel files from release 0.11.0. Until then, save it as CSV from the program that made it, and import that
+
+> import("data/spreadsheet.csv")
+error[Z0612]: `data/spreadsheet.csv` is an OpenDocument spreadsheet, not delimited text
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/spreadsheet.csv")
+  |        ^^^^^^^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` reads OpenDocument files from release 0.11.0. Until then, save it as CSV from the program that made it, and import that
+
+> import("data/document.csv")
+error[Z0612]: `data/document.csv` is a Word document, not a data file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/document.csv")
+  |        ^^^^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` reads tables of data. Export the table as CSV from the program that made the file
+
+> import("data/archive.csv")
+error[Z0612]: `data/archive.csv` is a zip archive, which `import` does not unpack
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/archive.csv")
+  |        ^^^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` reads `.gz` files and a zip of one file from release 0.11.0. Until then, unpack it and import the file inside
+
+> import("data/gzip.csv")
+error[Z0612]: `data/gzip.csv` is a gzip-compressed file, which `import` does not unpack
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/gzip.csv")
+  |        ^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` reads `.gz` files and a zip of one file from release 0.11.0. Until then, unpack it and import the file inside
+
+> import("data/parquet.csv")
+error[Z0612]: `data/parquet.csv` is a Parquet file, not delimited text
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/parquet.csv")
+  |        ^^^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` reads Parquet files from release 0.11.0. Until then, save it as CSV from the program that made it, and import that
+
+> import("data/stata.csv")
+error[Z0612]: `data/stata.csv` is a Stata file, not delimited text
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/stata.csv")
+  |        ^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` reads Stata files from release 0.11.0. Until then, save it as CSV from the program that made it, and import that
+
+> import("data/spss.csv")
+error[Z0612]: `data/spss.csv` is an SPSS file, not delimited text
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/spss.csv")
+  |        ^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` reads SPSS files from release 1.1. Until then, save it as CSV from the program that made it, and import that
+
+> import("data/pdf.csv")
+error[Z0612]: `data/pdf.csv` is a PDF document, not a data file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/pdf.csv")
+  |        ^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` reads tables of data. Export the table as CSV from the program that made the file
+
+> import("data/jpeg.csv")
+error[Z0612]: `data/jpeg.csv` is a JPEG image, not a data file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/jpeg.csv")
+  |        ^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` reads tables of data. Export the table as CSV from the program that made the file
+
+> import("data/xz.csv")
+error[Z0612]: `data/xz.csv` is an xz-compressed file, which `import` does not unpack
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/xz.csv")
+  |        ^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: unpack it and import the file inside
+
+> import("data/wages.xlsx")
+error[Z0612]: `import` reads Excel files from release 0.11.0. This release reads delimited text
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/wages.xlsx")
+  |        ^^^^^^^^^^^^^^^^^ Excel is not read yet
+  |
+  = help: save it as CSV from the program that made it, and import that
+
+> import("data/wages.xls")
+error[Z0612]: `import` reads Excel files from release 0.11.0. This release reads delimited text
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/wages.xls")
+  |        ^^^^^^^^^^^^^^^^ Excel is not read yet
+  |
+  = help: save it as CSV from the program that made it, and import that
+
+> import("data/wages.sav")
+error[Z0612]: `import` reads SPSS files from release 1.1. This release reads delimited text
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/wages.sav")
+  |        ^^^^^^^^^^^^^^^^ SPSS is not read yet
+  |
+  = help: save it as CSV from the program that made it, and import that
+
+> import("data/wages.parquet")
+error[Z0612]: `import` reads Parquet files from release 0.11.0. This release reads delimited text
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/wages.parquet")
+  |        ^^^^^^^^^^^^^^^^^^^^ Parquet is not read yet
+  |
+  = help: save it as CSV from the program that made it, and import that
+
+> import("data/wages.csv.gz")
+error[Z0612]: `data/wages.csv.gz` is a gzip-compressed file, which `import` does not unpack
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/wages.csv.gz")
+  |        ^^^^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` reads `.gz` files and a zip of one file from release 0.11.0. Until then, unpack it and import the file inside
+
+> import("data/wages.zip")
+error[Z0612]: `data/wages.zip` is a zip archive, which `import` does not unpack
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/wages.zip")
+  |        ^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` reads `.gz` files and a zip of one file from release 0.11.0. Until then, unpack it and import the file inside
+
+> import("data/report.pdf")
+error[Z0612]: `data/report.pdf` is a PDF document, not a data file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/report.pdf")
+  |        ^^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` reads tables of data. Export the table as CSV from the program that made the file
+
+> import("data/wages")
+error[Z0612]: `import` reads Excel files from release 0.11.0. This release reads delimited text
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/wages")
+  |        ^^^^^^^^^^^^ Excel is not read yet
+  |
+  = help: save it as CSV from the program that made it, and import that
+
+> import("data/workbook.csv", format: "xlsx")
+error[Z0612]: `import` reads Excel files from release 0.11.0. This release reads delimited text
+ --> scripts/main.zeff:1:37
+  |
+1 | import("data/workbook.csv", format: "xlsx")
+  |                                     ^^^^^^ Excel is not read yet
+  |
+  = help: save it as CSV from the program that made it, and import that
+
+> import("data/workbook.csv", format: "parquet")
+error[Z0612]: `data/workbook.csv` is an Excel workbook, not a Parquet file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/workbook.csv", format: "parquet")
+  |        ^^^^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` reads Excel files from release 0.11.0. Until then, save it as CSV from the program that made it, and import that
+
+> import("data/workbook.csv", format: "csv")
+error[Z0612]: `data/workbook.csv` is an Excel workbook, not delimited text
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/workbook.csv", format: "csv")
+  |        ^^^^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` reads Excel files from release 0.11.0. Until then, save it as CSV from the program that made it, and import that
+
+> import("data/workbook.csv", encoding: "windows-1252")
+error[Z0612]: `data/workbook.csv` is an Excel workbook, not delimited text
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/workbook.csv", encoding: "windows-1252")
+  |        ^^^^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` reads Excel files from release 0.11.0. Until then, save it as CSV from the program that made it, and import that
+
+> import("data/text.xlsx")
+error[Z0612]: `import` reads Excel files from release 0.11.0. This release reads delimited text
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/text.xlsx")
+  |        ^^^^^^^^^^^^^^^^ Excel is not read yet
+  |
+  = help: save it as CSV from the program that made it, and import that
+
+> import("data/text.sav")
+error[Z0612]: `import` reads SPSS files from release 1.1. This release reads delimited text
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/text.sav")
+  |        ^^^^^^^^^^^^^^^ SPSS is not read yet
+  |
+  = help: save it as CSV from the program that made it, and import that
+
+> let path = "data/workbook.csv"
+> import(path)
+error[Z0612]: `data/workbook.csv` is an Excel workbook, not delimited text
+ --> scripts/main.zeff:2:8
+  |
+2 | import(path)
+  |        ^^^^ its first bytes say what it is
+  |
+  = help: `import` reads Excel files from release 0.11.0. Until then, save it as CSV from the program that made it, and import that
+
+> let kind = "spss"
+> import("data/text.sav", format: kind)
+error[Z0612]: `import` reads SPSS files from release 1.1. This release reads delimited text
+ --> scripts/main.zeff:2:33
+  |
+2 | import("data/text.sav", format: kind)
+  |                                 ^^^^ SPSS is not read yet
+  |
+  = help: save it as CSV from the program that made it, and import that

@@ -1,0 +1,67 @@
+---
+source: crates/zeff-engine/tests/schemas.rs
+expression: all
+---
+> import("data/wages.csv")
+error[Z0612]: `data/wages.csv` is an Excel workbook, not delimited text
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/wages.csv")
+  |        ^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` reads Excel files from release 0.11.0. Until then, save it as CSV from the program that made it, and import that
+----
+> import("data/wages.csv", format: "xlsx")
+error[Z0612]: `import` reads Excel files from release 0.11.0. This release reads delimited text
+ --> scripts/main.zeff:1:34
+  |
+1 | import("data/wages.csv", format: "xlsx")
+  |                                  ^^^^^^ Excel is not read yet
+  |
+  = help: save it as CSV from the program that made it, and import that
+----
+> import("data/text.sav")
+error[Z0612]: `import` reads SPSS files from release 1.1. This release reads delimited text
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/text.sav")
+  |        ^^^^^^^^^^^^^^^ SPSS is not read yet
+  |
+  = help: save it as CSV from the program that made it, and import that
+----
+> import("data/text.sav", format: "exel")
+error[Z0401]: `format: "exel"` is not a format `import` knows
+ --> scripts/main.zeff:1:33
+  |
+1 | import("data/text.sav", format: "exel")
+  |                                 ^^^^^^ not a format
+  |
+  = help: did you mean `format: "excel"`?
+----
+> import("data/text.sav", format: "csv").mean(wag)
+error[Z0101]: no variable `wag` in `the frame`
+ --> scripts/main.zeff:1:45
+  |
+1 | import("data/text.sav", format: "csv").mean(wag)
+  |                                             ^^^ not a variable of the frame
+  |
+  = help: did you mean `wage`? If you meant a category level, write it in quotes: `"wage"`
+----
+> import("data/tabs.txt", format: "tsv").mean(wag)
+error[Z0101]: no variable `wag` in `the frame`
+ --> scripts/main.zeff:1:45
+  |
+1 | import("data/tabs.txt", format: "tsv").mean(wag)
+  |                                             ^^^ not a variable of the frame
+  |
+  = help: did you mean `wage`? If you meant a category level, write it in quotes: `"wage"`
+----
+> import("data/tabs.txt").mean(wag)
+error[Z0101]: no variable `wag` in `the frame`
+ --> scripts/main.zeff:1:30
+  |
+1 | import("data/tabs.txt").mean(wag)
+  |                              ^^^ not a variable of the frame
+  |
+  = help: did you mean `wage`? If you meant a category level, write it in quotes: `"wage"`
+----

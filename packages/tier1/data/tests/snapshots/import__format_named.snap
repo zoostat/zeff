@@ -1,0 +1,16 @@
+---
+source: packages/tier1/data/tests/import.rs
+expression: stderr
+---
+note: data/tabs.tsv read as TSV: 2 rows × 2 variables, types guessed. TSV carries no labels, value labels or categories (line 1)
+note: delimiter tab detected from the first line (line 1)
+note: data/tabs.txt read as TSV: 2 rows × 2 variables, types guessed. TSV carries no labels, value labels or categories (line 2)
+note: data/tabs.txt read as TSV: 2 rows × 2 variables, types guessed. TSV carries no labels, value labels or categories (line 3)
+note: data/commas.dat read as CSV: 2 rows × 2 variables, types guessed. CSV carries no labels, value labels or categories (line 4)
+note: data/commas.dat read as CSV: 2 rows × 2 variables, types guessed. CSV carries no labels, value labels or categories (line 5)
+note: data/commas read as CSV: 2 rows × 2 variables, types guessed. CSV carries no labels, value labels or categories (line 6)
+note: data/commas.v2 read as CSV: 2 rows × 2 variables, types guessed. CSV carries no labels, value labels or categories (line 7)
+note: data/tabs.tsv read as TSV: 2 rows × 2 variables, types guessed. TSV carries no labels, value labels or categories (line 8)
+note: delimiter tab detected from the first line (line 8)
+note: data/bars.txt read as text delimited by `|`: 2 rows × 2 variables, types guessed. Delimited text carries no labels, value labels or categories (line 9)
+note: data/bars.txt read as text delimited by `|`: 2 rows × 2 variables, types guessed. Delimited text carries no labels, value labels or categories (line 10)
