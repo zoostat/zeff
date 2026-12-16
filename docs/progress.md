@@ -161,3 +161,13 @@ A 503 that the owner met in Paper was passed on. The Zemp Lite session traced it
 **For the owner.** Nothing must be decided. The wording of Z0612 is his to change.
 
 **Next.** Step 16, `[engine]` (model 1 · xhigh): the delimited reader rewritten.
+
+## 17 December 2026, step 16: the delimited reader rewritten
+
+**Done.** `import` reads delimited text with a new reader (#51; #339, causes 1 to 3). Each value is parsed once, from the bytes of the file straight into its column, in chunks of a megabyte whose ends are fixed by the bytes alone. Every frame, note and refusal is the one 0.10.0 gave, bit for bit. The reader of 0.10.0 is kept in the tests, and both read every delimited file of the repository, 81 hard cases written by hand and thousands of generated files, at many chunk sizes. The long file of #339 (6.8 million rows) reads in 0.40 s where it took 1.76 s, and the wide one (1,919 columns) in 0.48 s where it took 5.52 s. Peak memory fell from 2,143 MB to 549 MB and from 3,519 MB to 614 MB. `fread` on one thread takes 0.51 s and 0.63 s on the same files. Both files are in the benchmark suite. Register entries #51 and #339 say what was built (logged). Details and the full table in `docs/decisions.md`.
+
+**Green.** The routine, the browser's worker tests and the build for the browser, whose file is at 76 per cent of its limit.
+
+**For the owner.** Nothing must be decided. One thing to know: the memory budget now counts a frame read from a file at its true size, which is half of what it counted before.
+
+**Next.** Step 17, `[function]` (model 2 · high): the messages and notes of `import`.

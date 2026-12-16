@@ -12,15 +12,35 @@
 //! The reader returns what happened as diagnostics without a position (the `import` function adds
 //! the position of the call), and refuses a file with a [`CsvError`], whose [`CsvError::diagnostic`]
 //! is the message the specification prints.
+//!
+//! How it is read (open decisions #51 and #339; release 0.11.0, step 16). The header and the
+//! first 1,000 rows settle the names and the types. The data are then read in chunks of whole
+//! records: `scan` walks the bytes and hands over each field as a slice of the file, and
+//! `chunk` parses each value once, straight into a buffer of its column's type, and joins the
+//! chunks in the order of the file. Where a chunk ends is fixed by the bytes alone: at the
+//! first record that starts at or after each multiple of [`CHUNK_BYTES`], line breaks inside
+//! quotes followed from the start of the file. The frame does not depend on that size, and
+//! the chunks run one after another until release 1.1 gives them threads.
+
+mod chunk;
+#[cfg(test)]
+mod plain;
+mod scan;
 
 use crate::names::{is_plain_name, nfc, snake_name};
+use chunk::{Chunk, Join, Progress, Rules, Uneven};
+use scan::{Fatal, Input, Records, ascii_space, scan};
 use std::collections::BTreeMap;
-use zeff_columns::{Column, ColumnType, Table};
+use zeff_columns::{ColumnType, Table};
 use zeff_dates::{DateFormat, parse_iso_date, parse_iso_datetime};
 use zeff_diagnostics::{Diagnostic, Span, count, did_you_mean};
 
 /// How many data rows a column's type is guessed from.
 pub const GUESS_ROWS: usize = 1_000;
+
+/// The bytes of a chunk: the data are parsed in runs of whole records, each ending at the
+/// first record that starts at or after a multiple of this many bytes (open decision #51).
+pub const CHUNK_BYTES: usize = 1 << 20;
 
 /// The type a column is read as: guessed, or declared with `types:`.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -125,11 +145,25 @@ impl Default for NumberFormat {
 }
 
 impl NumberFormat {
+    /// The format Zeff itself writes numbers in: a `.` decimal mark and no grouping.
+    #[inline]
+    fn is_plain(&self) -> bool {
+        self.decimal == b'.' && self.thousands.is_none()
+    }
+
+    /// Whether a run of digits, with or without a minus sign before it, is the whole number
+    /// it spells. It is in every format a file has. It is not where the decimal mark or the
+    /// separator is itself a digit, which `import` does not accept and this type can express.
+    #[inline]
+    fn digits_stand(&self) -> bool {
+        !self.decimal.is_ascii_digit() && !self.thousands.is_some_and(|t| t.is_ascii_digit())
+    }
+
     /// `text` as a number is written in Zeff (a `.` decimal mark, no grouping), or `None` when it
     /// is not a number under this format: a grouping separator must stand between groups of three
     /// digits after the first group, and only before the decimal mark.
     fn normalise<'a>(&self, text: &'a str) -> Option<std::borrow::Cow<'a, str>> {
-        if self.decimal == b'.' && self.thousands.is_none() {
+        if self.is_plain() {
             return Some(std::borrow::Cow::Borrowed(text));
         }
         let decimal = self.decimal as char;
@@ -242,123 +276,6 @@ pub enum CsvError {
     },
 }
 
-/// A record with its two numbers (open decision #326). Its line is numbered as a text editor
-/// numbers lines: the first line of the file is line 1, a skipped line counts, the header
-/// counts, and a record with a quoted line break is numbered by its first line. Its row is the
-/// data row, as everywhere else in Zeff: the first record after the header is row 1, a blank
-/// line is no row, and a value that spans lines makes one row of them. The two come far apart
-/// in a file of text fields, so a message gives both.
-struct Record {
-    line: usize,
-    row: usize,
-    fields: Vec<String>,
-}
-
-struct Split {
-    records: Vec<Record>,
-    blank_rows: usize,
-}
-
-/// A line with nothing on it but white space. A quoted empty value, `""`, is a value.
-fn is_blank(fields: &[String], saw_quote: bool) -> bool {
-    !saw_quote && fields.len() == 1 && fields[0].trim().is_empty()
-}
-
-/// Split the body of a file into records. Delimiters and quotes are ASCII, and no byte of a
-/// multi-byte UTF-8 character is ASCII, so the bytes can be scanned before the text is decoded.
-fn split_records(
-    bytes: &[u8],
-    delim: u8,
-    quote: Option<u8>,
-    first_row: usize,
-) -> Result<Split, CsvError> {
-    let mut records = Vec::new();
-    let mut blank_rows = 0;
-    let n = bytes.len();
-    let mut i = 0;
-    let mut row = first_row;
-    let at_line_end = |i: usize| {
-        i >= n || bytes[i] == b'\n' || (bytes[i] == b'\r' && i + 1 < n && bytes[i + 1] == b'\n')
-    };
-    while i < n {
-        let start_row = row;
-        let mut fields: Vec<String> = Vec::new();
-        let mut saw_quote = false;
-        loop {
-            let mut field: Vec<u8> = Vec::new();
-            if i < n && quote == Some(bytes[i]) {
-                let q = bytes[i];
-                saw_quote = true;
-                i += 1;
-                loop {
-                    if i >= n {
-                        return Err(CsvError::UnclosedQuote { line: start_row });
-                    }
-                    match bytes[i] {
-                        b if b == q && i + 1 < n && bytes[i + 1] == q => {
-                            field.push(q);
-                            i += 2;
-                        }
-                        b if b == q => {
-                            i += 1;
-                            break;
-                        }
-                        b => {
-                            if b == b'\n' {
-                                row += 1;
-                            }
-                            field.push(b);
-                            i += 1;
-                        }
-                    }
-                }
-                // Text after the closing quote is kept, as most readers keep it.
-                while i < n && bytes[i] != delim && !at_line_end(i) {
-                    field.push(bytes[i]);
-                    i += 1;
-                }
-            } else {
-                while i < n && bytes[i] != delim && !at_line_end(i) {
-                    field.push(bytes[i]);
-                    i += 1;
-                }
-            }
-            fields
-                .push(String::from_utf8(field).map_err(|_| CsvError::NotUtf8 { line: start_row })?);
-            if i < n && bytes[i] == delim {
-                i += 1;
-                if i >= n || at_line_end(i) {
-                    // A delimiter at the end of the line ends an empty last field.
-                    fields.push(String::new());
-                    break;
-                }
-                continue;
-            }
-            break;
-        }
-        if i < n && bytes[i] == b'\r' {
-            i += 1;
-        }
-        if i < n && bytes[i] == b'\n' {
-            i += 1;
-        }
-        row += 1;
-        if is_blank(&fields, saw_quote) {
-            blank_rows += 1;
-        } else {
-            records.push(Record {
-                line: start_row,
-                row: records.len() + 1,
-                fields,
-            });
-        }
-    }
-    Ok(Split {
-        records,
-        blank_rows,
-    })
-}
-
 /// The records of a file as text, for the reference tests and for tools: the byte-order mark is
 /// removed, blank lines are skipped, and the fields of every row are returned in order.
 pub fn parse_records(bytes: &[u8], delim: u8) -> Result<Vec<Vec<String>>, CsvError> {
@@ -369,6 +286,24 @@ pub fn parse_records(bytes: &[u8], delim: u8) -> Result<Vec<Vec<String>>, CsvErr
             ..CsvOptions::default()
         },
     )
+}
+
+/// The records of a file, each a list of its fields as text.
+#[derive(Default)]
+struct Texts {
+    records: Vec<Vec<String>>,
+    fields: Vec<String>,
+}
+
+impl Records for Texts {
+    fn field(&mut self, _at: usize, raw: &str, _line: usize) {
+        self.fields.push(raw.to_string());
+    }
+
+    fn end(&mut self, _fields: usize, _line: usize) -> bool {
+        self.records.push(std::mem::take(&mut self.fields));
+        true
+    }
 }
 
 /// [`parse_records`] with every option: the delimiter (detected when none is given), the quote
@@ -383,11 +318,21 @@ pub fn parse_records_with(
         .delim
         .or_else(|| detect_delimiter(body, options.quote))
         .unwrap_or(b',');
-    Ok(split_records(body, delim, options.quote, 1)?
-        .records
-        .into_iter()
-        .map(|r| r.fields)
-        .collect())
+    let input = Input::new(body, delim, options.quote);
+    let mut texts = Texts::default();
+    match scan(&input, 0, usize::MAX, &mut texts).fatal {
+        Some((kind, line)) => Err(fatal(kind, 1 + line)),
+        None => Ok(texts.records),
+    }
+}
+
+/// The fault that stops a walk over the records, with the line of the file its record began
+/// on.
+fn fatal(kind: Fatal, line: usize) -> CsvError {
+    match kind {
+        Fatal::NotUtf8 => CsvError::NotUtf8 { line },
+        Fatal::UnclosedQuote => CsvError::UnclosedQuote { line },
+    }
 }
 
 /// The file's bytes as UTF-8: as they are for a UTF-8 file, or decoded from `encoding:`; a byte
@@ -463,9 +408,39 @@ fn detect_delimiter(body: &[u8], quote: Option<u8>) -> Option<u8> {
 
 // ----- values -----
 
+/// One of the `na_values:`: its text, and the number it is when it is one.
 struct NaValue {
     text: String,
     number: Option<f64>,
+}
+
+/// The `na_values:` of a call.
+pub(crate) struct NaValues {
+    values: Vec<NaValue>,
+    /// Whether one of them is a number, so that a cell must be read as a number to be compared
+    /// with it: `-99` is then also `-99.0`.
+    any_number: bool,
+}
+
+impl NaValues {
+    fn is_empty(&self) -> bool {
+        self.values.is_empty()
+    }
+
+    fn new(options: &CsvOptions) -> NaValues {
+        let values: Vec<NaValue> = options
+            .na_values
+            .iter()
+            .map(|t| NaValue {
+                text: t.trim().to_string(),
+                number: parse_float(t.trim(), &options.numbers),
+            })
+            .collect();
+        NaValues {
+            any_number: values.iter().any(|v| v.number.is_some()),
+            values,
+        }
+    }
 }
 
 enum Cell<'a> {
@@ -473,22 +448,42 @@ enum Cell<'a> {
     Missing,
     /// One of the `na_values:`, by position in the option.
     NaValue(usize),
-    /// A value; the text trimmed of white space, for numbers, dates and words.
-    Value(&'a str),
+    /// A value: its text trimmed of white space, for numbers, dates and words, and the number
+    /// it reads as where the `na_values:` needed that, so that no value is parsed twice.
+    Value(&'a str, Option<Option<f64>>),
 }
 
-fn classify<'a>(raw: &'a str, na_values: &[NaValue], fmt: &NumberFormat) -> Cell<'a> {
-    let trimmed = raw.trim();
+/// `raw` without the white space at its ends, as `str::trim` gives it. Nearly every cell of a
+/// file starts and ends with a character that is plainly none, and is returned as it is.
+#[inline]
+fn trimmed(raw: &str) -> &str {
+    let bytes = raw.as_bytes();
+    match (bytes.first(), bytes.last()) {
+        (Some(&first), Some(&last))
+            if first.is_ascii() && last.is_ascii() && !ascii_space(first) && !ascii_space(last) =>
+        {
+            raw
+        }
+        _ => raw.trim(),
+    }
+}
+
+#[inline]
+fn classify<'a>(raw: &'a str, na: &NaValues, fmt: &NumberFormat) -> Cell<'a> {
+    let trimmed = trimmed(raw);
     if trimmed.is_empty() || trimmed == "NA" || trimmed == "." {
         return Cell::Missing;
     }
-    let number = parse_float(trimmed, fmt);
-    for (i, na) in na_values.iter().enumerate() {
-        if na.text == trimmed || (na.number.is_some() && na.number == number) {
+    if na.values.is_empty() {
+        return Cell::Value(trimmed, None);
+    }
+    let number = na.any_number.then(|| parse_float(trimmed, fmt));
+    for (i, value) in na.values.iter().enumerate() {
+        if value.text == trimmed || (value.number.is_some() && value.number == number.flatten()) {
             return Cell::NaValue(i);
         }
     }
-    Cell::Value(trimmed)
+    Cell::Value(trimmed, number)
 }
 
 fn parse_bool(text: &str) -> Option<bool> {
@@ -501,9 +496,39 @@ fn parse_bool(text: &str) -> Option<bool> {
     }
 }
 
+/// A whole number written as one to eighteen digits with or without a minus sign before
+/// them: the commonest cell of a large file, summed as it stands. Eighteen digits cannot pass
+/// 64 bits, so the sum is the number the general rule of [`parse_int`] gives for the same
+/// text, without its checks. `None` for any other text, whether or not it is a number.
+#[inline]
+fn digits(bytes: &[u8]) -> Option<i64> {
+    let (negative, digits) = match bytes.split_first() {
+        Some((b'-', rest)) => (true, rest),
+        _ => (false, bytes),
+    };
+    if !(1..=18).contains(&digits.len()) {
+        return None;
+    }
+    let mut k: i64 = 0;
+    for &b in digits {
+        let digit = b.wrapping_sub(b'0');
+        if digit > 9 {
+            return None;
+        }
+        k = k * 10 + i64::from(digit);
+    }
+    Some(if negative { -k } else { k })
+}
+
 /// A whole decimal number with an optional minus sign, within 64 bits (section 3.7), grouped
 /// digits allowed where `fmt` has a separator.
+#[inline]
 fn parse_int(text: &str, fmt: &NumberFormat) -> Option<i64> {
+    if fmt.digits_stand()
+        && let Some(k) = digits(text.as_bytes())
+    {
+        return Some(k);
+    }
     let text = fmt.normalise(text)?;
     let digits = text.strip_prefix('-').unwrap_or(&text);
     if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
@@ -512,11 +537,67 @@ fn parse_int(text: &str, fmt: &NumberFormat) -> Option<i64> {
     text.parse().ok()
 }
 
+/// The powers of ten a Float holds exactly.
+const POWERS_OF_TEN: [f64; 16] = [
+    1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13, 1e14, 1e15,
+];
+
+/// A number written as digits with at most one point among them and with or without a minus
+/// sign before them, fifteen digits at most: `12`, `-0.5`, `3.`, `.25`. Nearly every decimal
+/// of a file is written so. Fifteen digits are a whole number a Float holds exactly, and so
+/// is the power of ten they are divided by, so the one division gives the Float nearest to
+/// the number written: the same bits the general rule of [`parse_float`] gives, which reads
+/// such a number by the same division. `None` for any other text, whether or not it is a
+/// number.
+#[inline]
+fn plain_decimal(bytes: &[u8]) -> Option<f64> {
+    let (negative, written) = match bytes.split_first() {
+        Some((b'-', rest)) => (true, rest),
+        _ => (false, bytes),
+    };
+    if written.len() > 16 {
+        return None;
+    }
+    let mut digits = 0usize;
+    let mut after_point: Option<usize> = None;
+    let mut whole: u64 = 0;
+    for &b in written {
+        let digit = b.wrapping_sub(b'0');
+        if digit <= 9 {
+            whole = whole * 10 + u64::from(digit);
+            digits += 1;
+            if let Some(places) = &mut after_point {
+                *places += 1;
+            }
+        } else if b == b'.' && after_point.is_none() {
+            after_point = Some(0);
+        } else {
+            return None;
+        }
+    }
+    if digits == 0 || digits > 15 {
+        return None;
+    }
+    let value = whole as f64 / POWERS_OF_TEN[after_point.unwrap_or(0)];
+    Some(if negative { -value } else { value })
+}
+
 /// A decimal or scientific number (`4.2e1`, `.5`, `-1e-6`), or the words `Inf`, `-Inf` and
 /// `NaN` in any case, as R and Python write them; the decimal mark and grouped digits as `fmt`
 /// says (`decimal:` and `thousands:`), so that `1,5` and `1.234,5` are numbers in a file with a
 /// decimal comma and a `.` separator.
+#[inline]
 fn parse_float(text: &str, fmt: &NumberFormat) -> Option<f64> {
+    if fmt.is_plain()
+        && let Some(x) = plain_decimal(text.as_bytes())
+    {
+        return Some(x);
+    }
+    parse_float_by_rule(text, fmt)
+}
+
+/// [`parse_float`] for every text: the rule itself.
+fn parse_float_by_rule(text: &str, fmt: &NumberFormat) -> Option<f64> {
     let normalised = fmt.normalise(text)?;
     let text = normalised.as_ref();
     let unsigned = text.strip_prefix(['-', '+']).unwrap_or(text);
@@ -536,37 +617,69 @@ fn parse_float(text: &str, fmt: &NumberFormat) -> Option<f64> {
     if numeric { text.parse().ok() } else { None }
 }
 
-/// The type the first rows of a column suggest.
-fn guess<'a>(values: impl Iterator<Item = &'a str>, fmt: &NumberFormat) -> ColumnType {
-    let (mut bool_ok, mut int_ok, mut float_ok, mut date_ok, mut datetime_ok) =
-        (true, true, true, true, true);
-    let mut any = false;
-    for value in values {
-        any = true;
-        bool_ok = bool_ok && parse_bool(value).is_some();
-        int_ok = int_ok && parse_int(value, fmt).is_some();
-        float_ok = float_ok && parse_float(value, fmt).is_some();
-        date_ok = date_ok && parse_iso_date(value).is_some();
-        datetime_ok = datetime_ok && parse_iso_datetime(value).is_some();
-        if !(bool_ok || int_ok || float_ok || date_ok || datetime_ok) {
-            return ColumnType::Str;
+/// What the first rows of a column say about its type, one value at a time.
+#[derive(Clone, Copy)]
+struct Guess {
+    bool_ok: bool,
+    int_ok: bool,
+    float_ok: bool,
+    date_ok: bool,
+    datetime_ok: bool,
+    any: bool,
+}
+
+impl Guess {
+    fn new() -> Guess {
+        Guess {
+            bool_ok: true,
+            int_ok: true,
+            float_ok: true,
+            date_ok: true,
+            datetime_ok: true,
+            any: false,
         }
     }
-    if !any {
-        return ColumnType::Str;
+
+    /// Whether a value could still change the guess: not once the column can only be text.
+    fn open(&self) -> bool {
+        !self.any
+            || self.bool_ok
+            || self.int_ok
+            || self.float_ok
+            || self.date_ok
+            || self.datetime_ok
     }
-    if bool_ok {
-        ColumnType::Bool
-    } else if int_ok {
-        ColumnType::Int
-    } else if float_ok {
-        ColumnType::Float
-    } else if date_ok {
-        ColumnType::Date
-    } else if datetime_ok {
-        ColumnType::DateTime
-    } else {
-        ColumnType::Str
+
+    fn see(&mut self, value: &str, fmt: &NumberFormat) {
+        if !self.open() {
+            return;
+        }
+        self.any = true;
+        self.bool_ok = self.bool_ok && parse_bool(value).is_some();
+        self.int_ok = self.int_ok && parse_int(value, fmt).is_some();
+        // A whole number is a number: its text is not parsed a second time to learn that.
+        self.float_ok = self.float_ok && (self.int_ok || parse_float(value, fmt).is_some());
+        self.date_ok = self.date_ok && parse_iso_date(value).is_some();
+        self.datetime_ok = self.datetime_ok && parse_iso_datetime(value).is_some();
+    }
+
+    /// The type the values seen suggest.
+    fn settle(&self) -> ColumnType {
+        if !self.any {
+            ColumnType::Str
+        } else if self.bool_ok {
+            ColumnType::Bool
+        } else if self.int_ok {
+            ColumnType::Int
+        } else if self.float_ok {
+            ColumnType::Float
+        } else if self.date_ok {
+            ColumnType::Date
+        } else if self.datetime_ok {
+            ColumnType::DateTime
+        } else {
+            ColumnType::Str
+        }
     }
 }
 
@@ -622,7 +735,84 @@ fn shown(name: &str) -> String {
 
 // ----- reading -----
 
-fn read(bytes: &[u8], options: &CsvOptions, full: bool) -> Result<CsvRead, CsvError> {
+/// The first record of the file: the header, or in a file without one the row that says how
+/// many columns there are.
+#[derive(Default)]
+struct Head {
+    fields: Vec<String>,
+    found: bool,
+    blank: usize,
+}
+
+impl Records for Head {
+    fn field(&mut self, _at: usize, raw: &str, _line: usize) {
+        self.fields.push(raw.to_string());
+    }
+
+    fn end(&mut self, _fields: usize, _line: usize) -> bool {
+        self.found = true;
+        false
+    }
+
+    fn blank(&mut self) {
+        self.blank += 1;
+    }
+}
+
+/// The records of the data counted, with the first whose number of fields is not the
+/// header's. The first [`GUESS_ROWS`] of them are also looked at for the types of their
+/// columns, and the walk can stop there.
+struct Survey<'a> {
+    guesses: Vec<Guess>,
+    na: &'a NaValues,
+    numbers: NumberFormat,
+    /// Whether to go on past the rows the types are guessed from.
+    whole_file: bool,
+    records: usize,
+    blank: usize,
+    /// The lines of the file passed by the walks before this one.
+    lines_before: usize,
+    uneven: Option<Uneven>,
+}
+
+impl Records for Survey<'_> {
+    #[inline]
+    fn field(&mut self, at: usize, raw: &str, _line: usize) {
+        if self.records >= GUESS_ROWS {
+            return;
+        }
+        if let Some(guess) = self.guesses.get_mut(at)
+            && guess.open()
+            && let Cell::Value(value, _) = classify(raw, self.na, &self.numbers)
+        {
+            guess.see(value, &self.numbers);
+        }
+    }
+
+    #[inline]
+    fn end(&mut self, fields: usize, line: usize) -> bool {
+        if fields != self.guesses.len() && self.uneven.is_none() {
+            self.uneven = Some(Uneven {
+                row: self.records,
+                line: self.lines_before + line,
+                found: fields,
+            });
+        }
+        self.records += 1;
+        self.whole_file || self.records < GUESS_ROWS
+    }
+
+    fn blank(&mut self) {
+        self.blank += 1;
+    }
+}
+
+fn read(
+    bytes: &[u8],
+    options: &CsvOptions,
+    full: bool,
+    chunk_bytes: usize,
+) -> Result<CsvRead, CsvError> {
     let mut messages: Vec<Diagnostic> = Vec::new();
 
     let decoded = decode(bytes, options)?;
@@ -664,96 +854,130 @@ fn read(bytes: &[u8], options: &CsvOptions, full: bool) -> Result<CsvRead, CsvEr
         },
     };
 
-    let Split {
-        mut records,
-        blank_rows,
-    } = split_records(body, delim, options.quote, options.skip + 1)?;
-    // The header is no data row: the record after it is row 1.
-    if options.header {
-        for record in &mut records {
-            record.row -= 1;
-        }
-    }
-    if blank_rows > 0 {
-        messages.push(Diagnostic::plain_note(format!(
-            "{} blank {} skipped",
-            count(blank_rows as u64),
-            if blank_rows == 1 { "line" } else { "lines" }
-        )));
-    }
+    // A fault in the walk over the records stops the reading whatever else is wrong with the
+    // file, the first one in the file first: every walk below is over a part no earlier walk
+    // found one in, so the first it meets is the file's first. Lines are numbered as a text
+    // editor numbers them: the first line of the file is line 1, and a skipped line counts.
+    let input = Input::new(body, delim, options.quote);
+    let first_line = options.skip + 1;
 
-    // The header and the names.
-    let (originals, data): (Vec<String>, &[Record]) = if options.header {
-        let Some((header, data)) = records.split_first() else {
+    // The header and the names. In a file without a header the first record is data, and
+    // only says how many columns there are.
+    let mut head = Head::default();
+    let headed = scan(&input, 0, usize::MAX, &mut head);
+    if let Some((kind, line)) = headed.fatal {
+        return Err(fatal(kind, first_line + line));
+    }
+    let (originals, data_start, data_line, blank_before) = if options.header {
+        if !head.found {
             return Err(CsvError::NoHeader);
-        };
-        (header.fields.clone(), data)
-    } else {
-        let width = records.first().map_or(0, |r| r.fields.len());
-        ((1..=width).map(|i| format!("v{i}")).collect(), &records[..])
-    };
-    let names = name_columns(&originals, options, &mut messages)?;
-
-    for record in data {
-        if record.fields.len() != names.len() {
-            return Err(CsvError::FieldCount {
-                row: record.row,
-                line: record.line,
-                found: record.fields.len(),
-                expected: names.len(),
-            });
         }
-    }
+        (
+            head.fields,
+            headed.end,
+            first_line + headed.lines,
+            head.blank,
+        )
+    } else {
+        let width = if head.found { head.fields.len() } else { 0 };
+        (
+            (1..=width).map(|i| format!("v{i}")).collect(),
+            0,
+            first_line,
+            0,
+        )
+    };
+    let mut renamed: Vec<Diagnostic> = Vec::new();
+    let names = name_columns(&originals, options, &mut renamed);
 
     // Declared types.
     let mut declared: BTreeMap<usize, TypeSpec> = BTreeMap::new();
-    for (name, spec) in &options.types {
-        // By the name the script will use, or by the header as the file writes it.
-        let Some(position) = names
-            .iter()
-            .position(|n| n == name)
-            .or_else(|| originals.iter().position(|n| n == name))
-        else {
-            return Err(CsvError::NoSuchColumn {
-                name: name.clone(),
-                candidates: names.clone(),
-            });
-        };
-        declared.insert(position, spec.clone());
+    let mut no_such_column = None;
+    if let Ok(names) = &names {
+        for (name, spec) in &options.types {
+            // By the name the script will use, or by the header as the file writes it.
+            let Some(position) = names
+                .iter()
+                .position(|n| n == name)
+                .or_else(|| originals.iter().position(|n| n == name))
+            else {
+                no_such_column = Some(CsvError::NoSuchColumn {
+                    name: name.clone(),
+                    candidates: names.clone(),
+                });
+                break;
+            };
+            declared.insert(position, spec.clone());
+        }
     }
 
-    let na_values: Vec<NaValue> = options
-        .na_values
+    // The first rows, for the types that are guessed. The whole file is walked here when
+    // something is already wrong, since a fault further down may be the one to report, and
+    // when only the names and types are wanted: the walk is then the whole reading.
+    let na_values = NaValues::new(options);
+    let whole_file = !full || names.is_err() || no_such_column.is_some();
+    let mut survey = Survey {
+        guesses: vec![Guess::new(); originals.len()],
+        na: &na_values,
+        numbers: options.numbers,
+        whole_file,
+        records: 0,
+        blank: 0,
+        lines_before: 0,
+        uneven: None,
+    };
+    let mut surveyed = scan(&input, data_start, usize::MAX, &mut survey);
+    if surveyed.fatal.is_none() && survey.uneven.is_some() && surveyed.end < input.len() {
+        // A row of the wrong width among the first rows: the rest of the file is walked for
+        // a fault that is reported before it.
+        survey.whole_file = true;
+        survey.lines_before = surveyed.lines;
+        let rest = scan(&input, surveyed.end, usize::MAX, &mut survey);
+        surveyed.fatal = rest.fatal.map(|(kind, line)| (kind, surveyed.lines + line));
+    }
+    if let Some((kind, line)) = surveyed.fatal {
+        return Err(fatal(kind, data_line + line));
+    }
+    let names = names?;
+    if let Some(uneven) = survey.uneven {
+        return Err(CsvError::FieldCount {
+            row: uneven.row + 1,
+            line: data_line + uneven.line,
+            found: uneven.found,
+            expected: names.len(),
+        });
+    }
+    if let Some(error) = no_such_column {
+        return Err(error);
+    }
+
+    // The types: declared, or guessed from the first rows.
+    let specs: Vec<TypeSpec> = survey
+        .guesses
         .iter()
-        .map(|t| NaValue {
-            text: t.trim().to_string(),
-            number: parse_float(t.trim(), &options.numbers),
+        .enumerate()
+        .map(|(c, guess)| match declared.get(&c) {
+            Some(spec) => spec.clone(),
+            None => TypeSpec::guessed(guess.settle()),
         })
         .collect();
-
-    // Guessed types, from the first rows.
-    let mut specs: Vec<TypeSpec> = Vec::with_capacity(names.len());
-    for (c, _) in names.iter().enumerate() {
-        let spec = match declared.get(&c) {
-            Some(spec) => spec.clone(),
-            None => {
-                let sample = data.iter().take(GUESS_ROWS).filter_map(|r| {
-                    match classify(&r.fields[c], &na_values, &options.numbers) {
-                        Cell::Value(v) => Some(v),
-                        _ => None,
-                    }
-                });
-                TypeSpec::guessed(guess(sample, &options.numbers))
-            }
-        };
-        specs.push(spec);
-    }
     let mut schema = Schema {
         names: names.clone(),
         types: specs.iter().map(TypeSpec::column_type).collect(),
     };
+    let blank_note = |blank_rows: usize| {
+        Diagnostic::plain_note(format!(
+            "{} blank {} skipped",
+            count(blank_rows as u64),
+            if blank_rows == 1 { "line" } else { "lines" }
+        ))
+    };
 
     if !full {
+        if blank_before + survey.blank > 0 {
+            messages.push(blank_note(blank_before + survey.blank));
+        }
+        messages.extend(renamed);
         return Ok(CsvRead {
             delim,
             table: Table::new(Vec::new()).unwrap_or_else(|_| unreachable!()),
@@ -762,22 +986,62 @@ fn read(bytes: &[u8], options: &CsvOptions, full: bool) -> Result<CsvRead, CsvEr
         });
     }
 
-    let mut columns: Vec<(String, Column)> = Vec::with_capacity(names.len());
-    for (c, name) in names.iter().enumerate() {
-        let column = build_column(
-            data,
-            c,
-            name,
-            &specs[c],
-            declared.contains_key(&c),
-            &na_values,
-            options,
-            &mut messages,
-        )?;
-        // The type the column was read as: a guessed `Int` may have been widened to `Float`
-        // by a decimal beyond the rows the guess looked at (open decision #169).
-        schema.types[c] = column.ty();
-        columns.push((name.clone(), column));
+    // The data, a chunk at a time.
+    let is_declared: Vec<bool> = (0..specs.len())
+        .map(|c| declared.contains_key(&c))
+        .collect();
+    let rules = Rules::new(&specs, &is_declared, &na_values, options.numbers);
+    let chunk_bytes = chunk_bytes.max(1);
+    let total = input.len() - data_start;
+    let mut chunk = Chunk::new(&rules);
+    let mut join = Join::new(&rules);
+    let mut at = data_start;
+    while at < input.len() {
+        let limit = (at / chunk_bytes + 1).saturating_mul(chunk_bytes);
+        let scanned = scan(&input, at, limit, &mut chunk);
+        if let Some((kind, line)) = scanned.fatal {
+            return Err(fatal(kind, data_line + join.lines + line));
+        }
+        if let Some(uneven) = chunk.uneven {
+            // A row of the wrong width: the rest of the file is walked for a fault that is
+            // reported before it.
+            let mut rest = Survey {
+                guesses: Vec::new(),
+                na: &na_values,
+                numbers: options.numbers,
+                whole_file: true,
+                records: GUESS_ROWS,
+                blank: 0,
+                lines_before: 0,
+                uneven: Some(uneven),
+            };
+            if let Some((kind, line)) = scan(&input, scanned.end, usize::MAX, &mut rest).fatal {
+                return Err(fatal(kind, data_line + join.lines + scanned.lines + line));
+            }
+            return Err(CsvError::FieldCount {
+                row: join.rows + uneven.row + 1,
+                line: data_line + join.lines + uneven.line,
+                found: uneven.found,
+                expected: names.len(),
+            });
+        }
+        at = scanned.end;
+        let progress = Progress {
+            read: at - data_start,
+            total,
+        };
+        join.append(&mut chunk, scanned.lines, progress);
+    }
+
+    if blank_before + join.blank > 0 {
+        messages.push(blank_note(blank_before + join.blank));
+    }
+    messages.extend(renamed);
+    let columns = join.finish(&names, &rules, options, data_line, &mut messages)?;
+    // The type each column was read as: a guessed `Int` may have been widened to `Float` by
+    // a decimal beyond the rows the guess looked at (open decision #169).
+    for (ty, (_, column)) in schema.types.iter_mut().zip(&columns) {
+        *ty = column.ty();
     }
     let table = Table::new(columns).map_err(|e| match e {
         zeff_columns::TableError::DuplicateName(name) => CsvError::RepeatedName {
@@ -862,217 +1126,6 @@ fn name_columns(
         first_at.insert(lower, i);
     }
     Ok(names)
-}
-
-#[allow(clippy::too_many_arguments)]
-fn build_column(
-    data: &[Record],
-    c: usize,
-    name: &str,
-    spec: &TypeSpec,
-    declared: bool,
-    na_values: &[NaValue],
-    options: &CsvOptions,
-    messages: &mut Vec<Diagnostic>,
-) -> Result<Column, CsvError> {
-    let ty = spec.column_type();
-    let mut na_hits: BTreeMap<usize, usize> = BTreeMap::new();
-    let mut nan_count = 0usize;
-    let mut offsets = 0usize;
-    let does_not_fit = |record: &Record, value: &str| CsvError::DoesNotFit {
-        row: record.row,
-        line: record.line,
-        column: name.to_string(),
-        value: value.to_string(),
-        ty,
-        declared,
-    };
-
-    // Each cell as either a value to parse or a missing value.
-    let mut cells: Vec<Option<&str>> = Vec::with_capacity(data.len());
-    for record in data {
-        cells.push(
-            match classify(&record.fields[c], na_values, &options.numbers) {
-                Cell::Missing => None,
-                Cell::NaValue(i) => {
-                    *na_hits.entry(i).or_insert(0) += 1;
-                    None
-                }
-                Cell::Value(v) => Some(v),
-            },
-        );
-    }
-
-    let column = match spec {
-        TypeSpec::Bool => {
-            let mut out = Vec::with_capacity(data.len());
-            for (record, cell) in data.iter().zip(&cells) {
-                out.push(match cell {
-                    None => None,
-                    Some(v) => Some(parse_bool(v).ok_or_else(|| does_not_fit(record, v))?),
-                });
-            }
-            Column::bools(out)
-        }
-        TypeSpec::Int => {
-            let mut out: Vec<Option<i64>> = Vec::with_capacity(data.len());
-            // A column guessed as whole numbers from its first rows may hold a decimal further
-            // down: it is then the column of Floats it would have been guessed as had that
-            // value stood among the first rows, and a note names the row (open decision #169;
-            // release 0.9.0, step 32b). A declared `Int` is kept to: there a decimal stops
-            // the import, as text does in any numeric column.
-            let mut widened_at: Option<usize> = None;
-            for (at, (record, cell)) in data.iter().zip(&cells).enumerate() {
-                match cell {
-                    None => out.push(None),
-                    Some(v) => match parse_int(v, &options.numbers) {
-                        Some(k) => out.push(Some(k)),
-                        None if !declared && parse_float(v, &options.numbers).is_some() => {
-                            widened_at = Some(at);
-                            break;
-                        }
-                        None => return Err(does_not_fit(record, v)),
-                    },
-                }
-            }
-            match widened_at {
-                None => Column::ints(out),
-                Some(at) => {
-                    let mut floats: Vec<Option<f64>> =
-                        out.into_iter().map(|k| k.map(|k| k as f64)).collect();
-                    for (record, cell) in data[at..].iter().zip(&cells[at..]) {
-                        floats.push(match cell {
-                            None => None,
-                            Some(v) => {
-                                let x = parse_float(v, &options.numbers)
-                                    .ok_or_else(|| does_not_fit(record, v))?;
-                                if x.is_nan() {
-                                    nan_count += 1;
-                                    None
-                                } else {
-                                    Some(x)
-                                }
-                            }
-                        });
-                    }
-                    messages.push(Diagnostic::plain_note(format!(
-                        "{} read as Float: its first {} rows hold whole numbers, and {} holds {}",
-                        shown(name),
-                        count(GUESS_ROWS as u64),
-                        row_and_line(data[at].row, data[at].line),
-                        cells[at].unwrap_or_default().trim()
-                    )));
-                    Column::floats(floats).0
-                }
-            }
-        }
-        TypeSpec::Float => {
-            let mut out = Vec::with_capacity(data.len());
-            for (record, cell) in data.iter().zip(&cells) {
-                out.push(match cell {
-                    None => None,
-                    Some(v) => {
-                        let x = parse_float(v, &options.numbers)
-                            .ok_or_else(|| does_not_fit(record, v))?;
-                        if x.is_nan() {
-                            nan_count += 1;
-                            None
-                        } else {
-                            Some(x)
-                        }
-                    }
-                });
-            }
-            Column::floats(out).0
-        }
-        TypeSpec::Str => {
-            // Text keeps its spaces; only the missing markers are recognised trimmed.
-            let values: Vec<Option<&str>> = data
-                .iter()
-                .zip(&cells)
-                .map(|(r, cell)| cell.map(|_| r.fields[c].as_str()))
-                .collect();
-            if !declared {
-                date_like_note(name, cells.iter().flatten().copied(), messages);
-            }
-            normalisation_warning(name, values.iter().flatten().copied(), messages);
-            Column::strs(values)
-        }
-        TypeSpec::Date(format) => {
-            let mut out = Vec::with_capacity(data.len());
-            for (record, cell) in data.iter().zip(&cells) {
-                out.push(match cell {
-                    None => None,
-                    Some(v) => {
-                        let days = match format {
-                            Some(f) => f.parse_date(v),
-                            None => parse_iso_date(v),
-                        };
-                        Some(days.ok_or_else(|| does_not_fit(record, v))?)
-                    }
-                });
-            }
-            Column::dates(out)
-        }
-        TypeSpec::DateTime(format) => {
-            let mut out = Vec::with_capacity(data.len());
-            for (record, cell) in data.iter().zip(&cells) {
-                out.push(match cell {
-                    None => None,
-                    Some(v) => {
-                        let micros = match format {
-                            Some(f) => f.parse_datetime(v),
-                            None => parse_iso_datetime(v).map(|p| {
-                                if p.had_offset {
-                                    offsets += 1;
-                                }
-                                p.micros
-                            }),
-                        };
-                        Some(micros.ok_or_else(|| does_not_fit(record, v))?)
-                    }
-                });
-            }
-            Column::datetimes(out)
-        }
-    };
-
-    if !na_hits.is_empty() {
-        let total: usize = na_hits.values().sum();
-        // A code with a line break in it is written on the note's one line.
-        let which: Vec<String> = na_hits
-            .keys()
-            .map(|i| escaped(options.na_values[*i].as_str()))
-            .collect();
-        messages.push(Diagnostic::plain_note(format!(
-            "{} {} of {} read as NA from na_values {}",
-            count(total as u64),
-            if total == 1 { "value" } else { "values" },
-            shown(name),
-            which.join(", ")
-        )));
-    }
-    if nan_count > 0 {
-        messages.push(Diagnostic::plain_note(format!(
-            "{} {} of {} read as NA from NaN",
-            count(nan_count as u64),
-            if nan_count == 1 { "value" } else { "values" },
-            shown(name)
-        )));
-    }
-    if offsets > 0 {
-        messages.push(Diagnostic::warning(
-            "W0702",
-            format!(
-                "{} {} of {} had a time-zone offset and {} converted to UTC",
-                count(offsets as u64),
-                if offsets == 1 { "value" } else { "values" },
-                shown(name),
-                if offsets == 1 { "was" } else { "were" }
-            ),
-        ));
-    }
-    Ok(column)
 }
 
 /// A text column whose values all look like dates in a form Zeff does not guess (section 4.1).
@@ -1163,7 +1216,7 @@ fn normalisation_warning<'a>(
 
 /// Read a file in full.
 pub fn read_csv(bytes: &[u8], options: &CsvOptions) -> Result<CsvRead, CsvError> {
-    read(bytes, options, true)
+    read(bytes, options, true, CHUNK_BYTES)
 }
 
 /// The names and types of a file's columns, from its header and first rows, without reading the
@@ -1174,7 +1227,7 @@ pub fn csv_schema(
 ) -> Result<(Schema, Vec<Diagnostic>), CsvError> {
     let CsvRead {
         schema, messages, ..
-    } = read(bytes, options, false)?;
+    } = read(bytes, options, false, CHUNK_BYTES)?;
     Ok((schema, messages))
 }
 

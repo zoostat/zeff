@@ -97,6 +97,195 @@ pub fn csv(rows: usize) -> Vec<u8> {
     text.into_bytes()
 }
 
+// ----- the long and the wide file (open decision #339; release 0.11.0, step 16) -----
+
+/// The rows of the long file: a small size, whose digest is checked on every push, and the
+/// size of the review's file, 6,841,121 rows of four variables, about 210 MB. The small size
+/// is 3 MB, so that it too is read in more than one chunk.
+pub const LONG_ROWS: [usize; 2] = [100_000, 6_841_121];
+
+/// The rows of the wide file: a small size, and the size of the review's file, 30,490 rows
+/// of 1,919 variables, about 120 MB. The small size is 4.7 MB and passes the 1,000 rows a
+/// column's type is guessed from.
+pub const WIDE_ROWS: [usize; 2] = [1_200, 30_490];
+
+/// The count columns of the wide file, beside its six columns of text.
+pub const WIDE_COUNTS: usize = 1_913;
+
+/// The stored digests of the two files read as frames, at each size: the long file, then the
+/// wide one. They were taken with the reader of release 0.10.0, before the reader was
+/// rewritten (release 0.11.0, step 16), so the rewritten reader is held to that reader's
+/// frames on these files too.
+pub const LARGE_EXPECTED: [(&str, usize, &str); 4] = [
+    (
+        "long",
+        LONG_ROWS[0],
+        "24125de9368b7d0270a55bfec864cceca351e24de393e9731f0b6fce5445422e",
+    ),
+    (
+        "long",
+        LONG_ROWS[1],
+        "8b797d67b964aef26b3a1b2ee5a2cc4eb829acdd091313e91f5803da31f0a49b",
+    ),
+    (
+        "wide",
+        WIDE_ROWS[0],
+        "fd6faeb83da7949ace431264240d136de1cdc7ae40dd164d29b20859bcaa7b52",
+    ),
+    (
+        "wide",
+        WIDE_ROWS[1],
+        "8b701a96dcec5c7ffe8f7915825ad3c2c91641fa6161998314683fb49a987ebe",
+    ),
+];
+
+/// A whole number written into `text` without the formatting machinery, which the wide file's
+/// 58 million values would feel.
+fn push_number(text: &mut Vec<u8>, mut n: u32) {
+    let mut digits = [0u8; 10];
+    let mut at = digits.len();
+    loop {
+        at -= 1;
+        digits[at] = b'0' + (n % 10) as u8;
+        n /= 10;
+        if n == 0 {
+            break;
+        }
+    }
+    text.extend_from_slice(&digits[at..]);
+}
+
+/// A whole number written with leading zeros to `width` digits.
+fn push_padded(text: &mut Vec<u8>, n: u32, width: usize) {
+    let mut digits = Vec::with_capacity(10);
+    push_number(&mut digits, n);
+    for _ in digits.len()..width {
+        text.push(b'0');
+    }
+    text.extend_from_slice(&digits);
+}
+
+/// The long file: the price of an item in a shop in a week, `shop,item,week,price`, sorted by
+/// shop, item and week as such a file is kept. Ten shops, 3,049 items, weeks from a first week
+/// that differs by item to week 11621, and a price in pence that changes in about one week in
+/// fifty. Two columns of repeated text, one of whole numbers and one of decimals, about 31
+/// bytes a row. The same bytes on every machine: only whole numbers of the engine's generator
+/// are used.
+pub fn long_csv(rows: usize) -> Vec<u8> {
+    let mut stream = Stream::new(20_261_217, 1, 0);
+    let mut text: Vec<u8> = Vec::with_capacity(rows * 32 + 32);
+    text.extend_from_slice(b"shop,item,week,price\n");
+    let mut written = 0usize;
+    'file: loop {
+        for shop in 1..=10u32 {
+            for item in 1..=3_049u32 {
+                let first = 11_101 + stream.next_u32() % 300;
+                let mut pence = 50 + stream.next_u32() % 2_000;
+                for week in first..=11_621 {
+                    if written == rows {
+                        break 'file;
+                    }
+                    if stream.next_u32().is_multiple_of(50) {
+                        pence = 50 + stream.next_u32() % 2_000;
+                    }
+                    text.extend_from_slice(b"shop_");
+                    push_padded(&mut text, shop, 2);
+                    text.extend_from_slice(b",item_");
+                    push_padded(&mut text, item, 5);
+                    text.push(b',');
+                    push_number(&mut text, week);
+                    text.push(b',');
+                    push_number(&mut text, pence / 100);
+                    text.push(b'.');
+                    push_padded(&mut text, pence % 100, 2);
+                    text.push(b'\n');
+                    written += 1;
+                }
+            }
+        }
+    }
+    text
+}
+
+/// The wide file: the units of an item sold in a shop on each of 1,913 days, one row for an
+/// item in a shop: six columns of text and 1,913 of small counts, two thirds of them zero, so
+/// that a value is about two bytes with its comma. The same bytes on every machine.
+pub fn wide_csv(rows: usize) -> Vec<u8> {
+    let mut stream = Stream::new(20_261_218, 1, 0);
+    let mut text: Vec<u8> = Vec::with_capacity(rows * (WIDE_COUNTS * 2 + 80) + 16_000);
+    text.extend_from_slice(b"id,item,group,kind,shop,region");
+    for day in 1..=WIDE_COUNTS {
+        text.extend_from_slice(b",d_");
+        push_number(&mut text, day as u32);
+    }
+    text.push(b'\n');
+    for row in 0..rows as u32 {
+        let item = row % 3_049 + 1;
+        let shop = row / 3_049 % 10 + 1;
+        text.extend_from_slice(b"item_");
+        push_padded(&mut text, item, 5);
+        text.extend_from_slice(b"_shop_");
+        push_padded(&mut text, shop, 2);
+        text.extend_from_slice(b",item_");
+        push_padded(&mut text, item, 5);
+        text.extend_from_slice(b",group_");
+        push_number(&mut text, item % 7 + 1);
+        text.extend_from_slice(b",kind_");
+        push_number(&mut text, item % 3 + 1);
+        text.extend_from_slice(b",shop_");
+        push_padded(&mut text, shop, 2);
+        text.extend_from_slice(b",region_");
+        push_number(&mut text, (shop - 1) / 4 + 1);
+        for _ in 0..WIDE_COUNTS {
+            let r = stream.next_u32();
+            let units = if r % 100 < 68 {
+                0
+            } else {
+                (r >> 8) % 12 * ((r >> 16) % 12) / 12
+            };
+            text.push(b',');
+            push_number(&mut text, units);
+        }
+        text.push(b'\n');
+    }
+    text
+}
+
+/// The bytes of the long or the wide file at `rows` rows.
+pub fn large_csv(name: &str, rows: usize) -> Vec<u8> {
+    if name == "wide" {
+        wide_csv(rows)
+    } else {
+        long_csv(rows)
+    }
+}
+
+/// What is wrong with the long or the wide file read as a frame, for the caller to report:
+/// nothing when its shape is the one generated and its digest is the stored one.
+pub fn large_mismatch(name: &str, rows: usize, table: &Table) -> Option<String> {
+    let variables = if name == "wide" { 6 + WIDE_COUNTS } else { 4 };
+    if table.rows() != rows || table.n_cols() != variables {
+        return Some(format!(
+            "the {name} file at {rows} rows was read as {} rows of {} variables",
+            table.rows(),
+            table.n_cols()
+        ));
+    }
+    let found = table_digest(table);
+    let stored = LARGE_EXPECTED
+        .iter()
+        .find(|(n, r, _)| *n == name && *r == rows)
+        .map(|(_, _, digest)| *digest);
+    if stored == Some(found.as_str()) {
+        None
+    } else {
+        Some(format!(
+            "the {name} file at {rows} rows: stored {}, found \"{found}\"",
+            stored.unwrap_or("no digest")
+        ))
+    }
+}
+
 /// `import`: the file read as a frame.
 pub fn import(bytes: &[u8]) -> Table {
     read_csv(bytes, &CsvOptions::default())

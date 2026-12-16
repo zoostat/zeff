@@ -10403,3 +10403,49 @@ No example's code, output or table row changed, and no stored output moved.
 **Which first bytes are read.** Excel (both kinds), OpenDocument, Word and PowerPoint (told apart inside a zip by the names at its two ends, so a large archive is not searched through), Parquet, Arrow and Feather, Stata from version 13, SPSS, SAS, R data, SQLite, DuckDB, gzip, bzip2, xz, zstd, 7-Zip, RAR, PDF, JPEG, PNG, GIF and HDF5. Only marks that no text file can begin with are taken. A CSV file whose first column is called `PAR1` begins as a Parquet file does, so Parquet and Feather need the same mark at the end with a plausible length before it, SPSS needs the text that follows its mark, bzip2 its block mark and DuckDB its version bytes. A test holds fifteen such text files to "says nothing". Stata files older than version 13 and uncompressed R files have no safe mark and are known by their extension alone.
 
 **Text in another encoding is untouched.** Latin-1 and UTF-16 text is not taken for another kind of file. It is still Z0608 with the encoding to name.
+
+## 17 December 2026: release 0.11.0, step 16, the delimited reader rewritten (#51; #339, causes 1 to 3)
+
+**What changed and what did not.** The reader of delimited text is new inside and the same outside. Every frame, note, warning and refusal is the one the reader of 0.10.0 gave, bit for bit and word for word, and no stored output of an import test changed. What changed is the time and the memory.
+
+**How it reads.** The bytes are walked by one automaton (`csv/scan.rs`), which is the old one moved, and which hands over each field as a slice of the file. It copies nothing unless a quoted field holds a doubled quote. The first walk reads the header. The second reads the first 1,000 rows and settles the types, as section 6.1 says. The third reads the data in chunks and parses each value once, straight into a buffer of its column's type (`csv/chunk.rs`). The chunks' buffers are joined in the file's order into the column's own memory, which the column store takes without a copy.
+
+**Chunks (#51).** A chunk ends at the first record that starts at or after a multiple of 1,048,576 bytes, counted from the body's first byte. The fixed rule for a line break inside quotes is that it never ends a record, so it never ends a chunk. The size was chosen by trial. 256 KiB and 4 MiB gave the same times within 4 per cent, and 4 MiB took more memory. The frame does not depend on the size, which the tests show at sizes from one byte up. The chunks run one after another. A chunk knows nothing of the chunks before it, so release 1.1 can give them threads without changing a frame. It will need only a first pass that finds where each chunk starts.
+
+**How #51's sentence on types was met.** #51 says the types and the `na_values:` are applied to the whole column after the chunks are joined, so that no chunk decides a type. #339 asks that each value be parsed once. Both hold. The types are settled before any chunk is read, each chunk parses to them, and whatever depends on the whole column is settled at the join. A chunk only records what it cannot settle alone: the first value that does not fit a column, and the first decimal in a column guessed as whole numbers. The register's entry says so (logged).
+
+**A column of whole numbers that meets a decimal.** The reader of 0.10.0 read such a column as whole numbers up to its first decimal and as decimals from there on. The difference shows in one value: `-0` is 0 before that row and −0 after it. A chunk cannot know whether an earlier chunk met a decimal. It therefore records where it read `-0` as a whole number, and the join gives the value its sign where the column had turned to decimals by then. A test holds the bits.
+
+**The order of refusals.** The old reader split the whole file before it looked at a value, so a quote left open at the end of a file was reported before a value that did not fit on line 2. The new reader keeps that order. The walk over the first 1,000 rows goes on to the end of the file when it has met something wrong, and for `zeff check`, which needs no values. A file with nothing wrong is not walked twice beyond those rows.
+
+**Short ways for plain numbers.** A cell of 1 to 18 digits, with or without a minus sign, is the whole number it spells. A cell of at most 15 digits with one point among them is its digits as a whole number, divided by a power of ten. A float holds both exactly, so the one division gives the nearest float, which is what the general rule gives. The short ways are taken only where no `na_values:` could claim the cell and the number format is the plain one. A test holds 250,000 generated decimals to the general rule and to the standard library, and two properties hold any text to it.
+
+**Memory.** A column's buffer is sized from the part of the file read so far. If the rest of the file goes on as that part, the buffer never grows again, so a column is allocated about once. The peak is the file, the frame and one chunk. The column store gained constructors that take a whole buffer (`ints_from_parts` and its like, with `Missing` for the rows that are `NA`). The reader still does not touch Arrow, which stays inside the column store, and no dependency was added.
+
+**A frame read from a file is now counted at its size.** The old builder left room to spare in each column, and the run's memory count took a column of 10,000 whole numbers as 160.1 kB. It is now 80.1 kB, which is what the column holds. One test of the budget (`Z0704`) relied on the spare room to make its case, which is a copy of the frame larger than five times the file. It now reads a file of one-digit numbers, which keeps the case, and its stored output changed in the file's name and the two sizes. Rule 1 of the budget, five times the file for an import, is unchanged. The wide file took 30 times its size with the old reader and takes 5.2 times now, so the rule is near the truth for such a file and still a little under it. Whether to restate it belongs to step 26, which measures memory.
+
+**The old reader is kept, for the tests only.** `csv/plain.rs` is the reader of 0.10.0 as it was. It is compiled into the tests and into nothing else, so the engine and the browser's file do not hold it. Each comparison asks for the same frame (the bytes of its Arrow file, and the bits of every decimal), the same notes and warnings, the same refusal, the same answer to `zeff check`'s question about names and types, and the same records as text.
+
+- 59 edge-case files under 22 sets of options, at every chunk size from one byte.
+- 22 files of 1,000 to 1,040 rows, where the guess ends, under 14 sets of options at 11 sizes.
+- Every delimited file in the repository, 60 or more, under 4 sets of options at 6 sizes.
+- Properties, 600 cases each on a push and 15,000 in the nightly run: generated files with odd cells past row 1,000 and drawn options, the chunks parsed in any order and then joined, and any bytes at all. They were run once at 36,000 cases each.
+- The benchmark suite's stored digests at 10⁴, 10⁶ and 10⁷ rows, and the digests of the long and the wide file, which were taken with the old reader before it was replaced.
+
+Five faults were planted in the new reader, one at a time, and each was caught: the sign of `-0` not restored, a line break inside quotes not counted as a line, a `NaN` in a late chunk not counted, the types guessed from 1,001 rows, and the row of a value that does not fit counted from its chunk. The fuzz target reads through the same public functions and needed no change. The shipped datasets were rebuilt with the new reader and are the same bytes.
+
+**Times and peak memory.** The owner's Mac, the optimised build, the file cache warm, the fastest of seven readings. The time is the reader's alone. Peak memory is the "peak memory footprint" of `/usr/bin/time -l`, and it includes the file, which the engine holds whole.
+
+| File | 0.10.0 | Step 16 | Peak memory: 0.10.0, step 16 |
+| --- | --- | --- | --- |
+| The suite's file, 10⁴ rows, 0.3 MB | 0.005 s | 0.001 s | 6 MB, 3 MB |
+| The suite's file, 10⁶ rows, 32 MB | 0.47 s | 0.08 s | 445 MB, 76 MB |
+| The suite's file, 10⁷ rows, 321 MB | 4.77 s | 0.81 s | 4,424 MB, 725 MB |
+| The long file, 6,841,121 rows of 4, 209 MB | 1.76 s | 0.40 s | 2,143 MB, 549 MB |
+| The wide file, 30,490 rows of 1,919, 119 MB | 5.52 s | 0.48 s | 3,519 MB, 614 MB |
+
+On the long and the wide file `fread` of `data.table` 1.18.4 in R 4.6.0 took 0.51 s and 0.63 s on one thread, and 0.28 s and 0.26 s on its default of five. Its resident memory was 500 MB and 464 MB, against 553 MB and 619 MB for Zeff now and 2,146 MB and 3,522 MB before. `fread`'s time includes fetching the file, which took Zeff a further 0.02 s and 0.01 s. `read.csv` of base R took 3.9 s and 761 MB on the long file. The register's entry #339 has the table (logged).
+
+**The benchmark suite.** `long_csv` and `wide_csv` in `tools/zeff-bench` generate the two files from fixed seeds, in the shapes of the review's files. Their digests at 100,000 and 1,200 rows are checked on every push, and at full size before the nightly suite times them in its new group "large files". `bench_import` is the program the figures above were taken with. It prints the time, the time the file took to arrive, and the frame's digest.
+
+**Left as they were.** Causes 4 and 5 of #339 (the 1,000 rows of the guess, and the UTF-8 check, which is now made once for the whole file where the delimiter and the quote are ASCII). Threads, which are for 1.1. The messages of `import`, which are step 17.

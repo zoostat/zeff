@@ -17,6 +17,19 @@ fn one_column() -> String {
     text
 }
 
+/// A column of ten thousand one-digit numbers: 20,002 bytes of text, and a frame of four
+/// times that, since a whole number takes eight bytes however it is written. From release
+/// 0.11.0 (step 16) a column read from a file takes its values and no more. Until then it
+/// took twice that, and the file above was enough to make a copy of its frame the larger
+/// need. This one is for the test that needs it so.
+fn one_digit_column() -> String {
+    let mut text = String::from("x\n");
+    for i in 0..10_000 {
+        text.push_str(&format!("{}\n", i % 10));
+    }
+    text
+}
+
 fn project(manifest_memory: Option<&str>) -> (MemoryFileSystem, Project) {
     let fs = MemoryFileSystem::new();
     let memory = manifest_memory.map_or(String::new(), |m| format!("memory = \"{m}\"\n"));
@@ -25,6 +38,7 @@ fn project(manifest_memory: Option<&str>) -> (MemoryFileSystem, Project) {
         format!("[project]\nname = \"p\"\nzeff = \"{VERSION}\"\nedition = \"preview\"\n{memory}"),
     );
     fs.add_file("/p/data/one.csv", one_column());
+    fs.add_file("/p/data/digits.csv", one_digit_column());
     let project = Project::open(&fs, Path::new("/p")).unwrap();
     (fs, project)
 }
@@ -42,8 +56,13 @@ const READ: &str = "print(\"start\")\nlet d = import(\"data/one.csv\")\nprint(d.
 
 /// The bytes of the file, and what the run keeps once the frame is bound.
 fn sizes() -> (u64, u64) {
-    let file = one_column().len() as u64;
-    let out = run(READ, None, None);
+    sizes_of(&one_column(), READ)
+}
+
+/// The bytes of a file, and what the run of `script`, which binds its frame to `d`, keeps.
+fn sizes_of(text: &str, script: &str) -> (u64, u64) {
+    let file = text.len() as u64;
+    let out = run(script, None, None);
     assert_eq!(out.exit_code, 0, "{}", out.output.stderr);
     let held = out
         .output
@@ -111,10 +130,17 @@ fn an_estimate_that_meets_the_budget_exactly_runs_and_one_byte_less_does_not() {
 
 #[test]
 fn a_statement_that_builds_a_frame_from_another_counts_it_once_more() {
-    let (file, held) = sizes();
+    let (file, held) = sizes_of(
+        &one_digit_column(),
+        "let d = import(\"data/digits.csv\")\nprint(d.n_rows())\n",
+    );
     // Rule 3: `add` reads `d`, so the estimate is what the run keeps and `d` once more.
-    let script = "let d = import(\"data/one.csv\")\nlet e = d.add(y = x * 2)\nprint(e.n_cols())\n";
-    let roomy = (file * 5).max(held * 2);
+    let script =
+        "let d = import(\"data/digits.csv\")\nlet e = d.add(y = x * 2)\nprint(e.n_cols())\n";
+    // Room for the file, and for the two frames with a copy. The column `add` builds has
+    // room to spare in its buffer, which the frame read from the file no longer has, so it
+    // is counted as larger than the column it was computed from.
+    let roomy = (file * 5).max(held * 4);
     let out = run(script, Some(roomy), None);
     assert_eq!(out.exit_code, 0, "{}", out.output.stderr);
     assert_eq!(out.output.stdout, "2\n");

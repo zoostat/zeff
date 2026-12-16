@@ -1149,6 +1149,8 @@ Type inference and the `na_values` rules of section 6.1 are applied to the whole
 
 *Decided 1 November 2026, as recommended (option B).* Chunked parsing with boundaries fixed by the bytes alone arrives with the reader rewrite of 0.11.0; the `import` case of the 0.6.0 benchmarks is read at the pre-release routine, and the work is brought forward only if that case shows the parser to be the bottleneck of the panel work.
 
+*Built (17 December 2026, step 16 of 0.11.0).* The body of the file is read in chunks of 1,048,576 bytes. A chunk ends at the first record that starts at or after a multiple of that size, counted from the body's first byte. The rule for a line break inside quotes is that it never ends a record, so it never ends a chunk. The chunks are read one after another and joined in the file's order. The types are settled before any chunk is read, from the first 1,000 rows as section 6.1 says, so no chunk decides one. Each value is then parsed once, in its chunk, to the type already settled, which is what #339 asks of the rewrite. What depends on the whole column is settled at the join, in the file's order: a column of whole numbers that meets a decimal further down, the notes, and the refusal of a value that does not fit its column. The frame is the frame the reader of 0.10.0 gave, bit for bit, at every chunk size tried, with the same notes and the same refusals. The tests and the measurements are in `docs/decisions.md` of that date.
+
 ### 52. A benchmark suite run at every release
 
 Raised on 21 October 2026 in a review of the performance plan. The testing handbook has no benchmark. Without one, a speed-up is a guess and a slow-down goes unseen until a user reports it; section 14 names a public benchmark suite only at 1.0.0.
@@ -7106,6 +7108,15 @@ Threads explain less than half of the gap: on one thread `fread` is still 5 and 
 5. **Checks that `fread` does not make**: each value is checked as UTF-8, and text outside ASCII for the normalisation of W0601. They are deliberate; their share of the time was not measured, since the optimised build carries no symbols to profile.
 
 Causes 1 to 3 are removed by a reader that parses each value once, straight into its column, which the reader rewrite of #51 can do chunk by chunk; the thread pool of 1.1 then adds about the factor `fread` gains from its threads (1.5 on the long file, 2.1 on the wide); and the import cache of 0.11.0 spares every later run of a script the parse. The long file joins the wide one among the benchmark cases of option A. The recommendation is unchanged.
+
+*Built in part (17 December 2026, step 16 of 0.11.0): causes 1 to 3.* The reader of #51 parses each value once, from the bytes of the file straight into its column, a chunk at a time. The long and the wide file are in the benchmark suite as generated files of the review's shapes, the same bytes on every machine (209 MB and 119 MB). Their frames are checked against digests taken with the reader of 0.10.0 before they are timed. Times on the same Mac with the file cache warm, the fastest of seven readings (of five for `fread`), and peak memory as the resident size by `/usr/bin/time -l`:
+
+| File | Zeff 0.10.0 | Zeff, step 16 | `fread`, one thread | `fread`, 5 threads | Peak memory: 0.10.0, step 16, `fread` on one thread |
+| --- | --- | --- | --- | --- | --- |
+| 6,841,121 rows and 4 columns, 209 MB | 1.76 s | 0.40 s | 0.51 s | 0.28 s | 2,146 MB, 553 MB, 500 MB |
+| 30,490 rows and 1,919 columns, 119 MB | 5.52 s | 0.48 s | 0.63 s | 0.26 s | 3,522 MB, 619 MB, 464 MB |
+
+Zeff's times are the reader's alone. The file took a further 0.02 s and 0.01 s to arrive from the disk, which `fread`'s figure includes. Zeff's memory includes the file itself, which the engine holds whole while it is read, and `fread` maps the file instead. On one thread the reader is now level with `fread` or a little ahead, and what `fread` gains from its threads is left for the thread pool of 1.1. Causes 4 and 5 stand as they were: the types are still guessed from the first 1,000 rows, and each value is still checked as UTF-8, now once for the whole file where the delimiter and the quote are single ASCII characters. The join, the group sums and the stacking script are step 26.
 
 ### 340. Canonical correlation
 

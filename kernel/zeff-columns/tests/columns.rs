@@ -1,7 +1,7 @@
 //! Columns: the seven types, the Arrow types behind them, missing values, and the edge cases.
 
 use arrow_schema::{DataType, TimeUnit};
-use zeff_columns::{Column, ColumnError, ColumnType, Table, TableError, Value};
+use zeff_columns::{Column, ColumnError, ColumnType, Missing, Table, TableError, Value};
 
 fn floats(values: &[Option<f64>]) -> (Column, usize) {
     Column::floats(values.iter().copied())
@@ -378,4 +378,141 @@ fn head_takes_the_first_rows() {
     assert_eq!((h.rows(), h.column("a").unwrap().len()), (10, 10));
     assert_eq!(t.head(99).rows(), 20);
     assert_eq!(t.head(0).rows(), 0);
+}
+
+// ----- columns built from whole buffers -----
+
+/// The rows that are `NA`, appended a run of rows at a time as a reader appends them.
+fn missing_rows(runs: &[(usize, &[usize])]) -> Missing {
+    let mut missing = Missing::new();
+    for (rows, at) in runs {
+        missing.append(*rows, at);
+    }
+    missing
+}
+
+/// The bytes of the Arrow file a one-column table is written as: two columns that give the
+/// same bytes are the same column, the validity bitmap and the values under an `NA` included.
+fn written(column: &Column) -> Vec<u8> {
+    let table = Table::new(vec![("x".to_string(), column.clone())]).unwrap();
+    zeff_columns::write_ipc(&table).unwrap()
+}
+
+#[test]
+fn a_column_from_whole_buffers_is_the_column_built_value_by_value() {
+    // Rows 1 and 4 of six are NA, given in two runs of three rows.
+    let runs: [(usize, &[usize]); 2] = [(3, &[1]), (3, &[1])];
+    let ints = Column::ints_from_parts(vec![7, 0, -2, 9, 0, 4], missing_rows(&runs));
+    let one_by_one = Column::ints([Some(7), None, Some(-2), Some(9), None, Some(4)]);
+    assert_eq!(ints, one_by_one);
+    assert_eq!(written(&ints), written(&one_by_one));
+
+    let (floats, nan) = Column::floats_from_parts(
+        vec![0.5, 0.0, -0.0, f64::INFINITY, 0.0, 4.0],
+        missing_rows(&runs),
+    );
+    let (one_by_one, _) = Column::floats([
+        Some(0.5),
+        None,
+        Some(-0.0),
+        Some(f64::INFINITY),
+        None,
+        Some(4.0),
+    ]);
+    assert_eq!(nan, 0);
+    assert_eq!(floats, one_by_one);
+    assert_eq!(written(&floats), written(&one_by_one));
+    assert_eq!(floats.get(2), Some(Value::Float(-0.0)));
+    assert!(matches!(floats.get(2), Some(Value::Float(x)) if x.is_sign_negative()));
+
+    let strs = Column::strs_from_parts(
+        "ab\u{e9}cd".to_string(),
+        vec![0, 2, 2, 4, 5, 5, 6],
+        missing_rows(&runs),
+    )
+    .unwrap();
+    let one_by_one = Column::strs([Some("ab"), None, Some("\u{e9}"), Some("c"), None, Some("d")]);
+    assert_eq!(strs, one_by_one);
+    assert_eq!(written(&strs), written(&one_by_one));
+
+    let dates = Column::dates_from_parts(vec![1, 0, 3, 4, 0, 6], missing_rows(&runs));
+    let one_by_one = Column::dates([Some(1), None, Some(3), Some(4), None, Some(6)]);
+    assert_eq!(dates, one_by_one);
+    assert_eq!(written(&dates), written(&one_by_one));
+
+    let times = Column::datetimes_from_parts(vec![1, 0, 3, 4, 0, 6], missing_rows(&runs));
+    let one_by_one = Column::datetimes([Some(1), None, Some(3), Some(4), None, Some(6)]);
+    assert_eq!(times, one_by_one);
+    assert_eq!(times.ty(), ColumnType::DateTime);
+    assert_eq!(written(&times), written(&one_by_one));
+}
+
+#[test]
+fn a_column_from_whole_buffers_without_an_na_has_no_bitmap_either() {
+    let ints = Column::ints_from_parts(vec![1, 2, 3], missing_rows(&[(3, &[])]));
+    assert_eq!(
+        written(&ints),
+        written(&Column::ints([Some(1), Some(2), Some(3)]))
+    );
+    assert_eq!(ints.n_missing(), 0);
+    let strs =
+        Column::strs_from_parts("abc".to_string(), vec![0, 1, 1, 3], Missing::new()).unwrap();
+    assert_eq!(
+        written(&strs),
+        written(&Column::strs([Some("a"), Some(""), Some("bc")]))
+    );
+    // No rows at all.
+    let none = Column::ints_from_parts(Vec::new(), Missing::new());
+    assert_eq!(none.len(), 0);
+    assert_eq!(written(&none), written(&Column::ints(std::iter::empty())));
+    let none = Column::strs_from_parts(String::new(), vec![0], Missing::new()).unwrap();
+    assert_eq!(
+        written(&none),
+        written(&Column::strs(std::iter::empty::<Option<&str>>()))
+    );
+}
+
+#[test]
+fn the_rows_that_are_na_always_agree_with_the_values_in_number() {
+    // Fewer rows said than there are values: the rest hold values.
+    let ints = Column::ints_from_parts(vec![1, 0, 3, 4], missing_rows(&[(2, &[1])]));
+    assert_eq!(ints, Column::ints([Some(1), None, Some(3), Some(4)]));
+    // More rows said than there are values: the rows beyond the column are dropped, and a
+    // column left with no NA has no bitmap.
+    let ints = Column::ints_from_parts(vec![1, 2], missing_rows(&[(4, &[3])]));
+    assert_eq!(written(&ints), written(&Column::ints([Some(1), Some(2)])));
+    // A position that does not rise, or lies beyond its run, is passed over.
+    let missing = missing_rows(&[(3, &[2, 1, 7])]);
+    assert_eq!(missing.rows(), 3);
+    let ints = Column::ints_from_parts(vec![1, 2, 0], missing);
+    assert_eq!(ints, Column::ints([Some(1), Some(2), None]));
+}
+
+#[test]
+fn a_nan_among_whole_buffers_is_na_as_everywhere() {
+    let (floats, nan) =
+        Column::floats_from_parts(vec![1.0, f64::NAN, 0.0, 4.0], missing_rows(&[(4, &[2])]));
+    assert_eq!(nan, 1);
+    assert_eq!(floats, Column::floats([Some(1.0), None, None, Some(4.0)]).0);
+    assert_eq!(floats.n_missing(), 2);
+}
+
+#[test]
+fn text_that_its_offsets_do_not_fit_is_no_column() {
+    let text = || "ab\u{e9}".to_string();
+    // Not from 0, falling, short of the text, past it, and inside the two bytes of a character.
+    for offsets in [
+        vec![1, 2, 4],
+        vec![0, 2, 1, 4],
+        vec![0, 2],
+        vec![0, 2, 5],
+        vec![0, 3, 4],
+        vec![],
+    ] {
+        assert!(
+            Column::strs_from_parts(text(), offsets.clone(), Missing::new()).is_none(),
+            "{offsets:?}"
+        );
+    }
+    assert!(Column::strs_from_parts(text(), vec![0, 2, 4], Missing::new()).is_some());
 }

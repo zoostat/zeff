@@ -1,0 +1,1618 @@
+//! The reader of release 0.10.0, kept as the reference the chunked reader is held to (release
+//! 0.11.0, step 16). It is the plainest reading of the rules: every field of the file copied
+//! into its own text, then each column built by a walk over every row. It is slow and takes
+//! ten times the file in memory, which is why it was replaced (open decision #339), and it is
+//! easy to see right, which is why it is kept: the tests below read the same bytes with both
+//! and ask for the same frame, bit for bit, the same notes, and the same refusal.
+//!
+//! Nothing here is used outside the tests, and what the new reader changed has its copy here
+//! as it was, so that the two share only what neither changed.
+
+use super::*;
+use zeff_columns::{Column, Table};
+
+/// A record with its two numbers (open decision #326). Its line is numbered as a text editor
+/// numbers lines: the first line of the file is line 1, a skipped line counts, the header
+/// counts, and a record with a quoted line break is numbered by its first line. Its row is the
+/// data row, as everywhere else in Zeff: the first record after the header is row 1, a blank
+/// line is no row, and a value that spans lines makes one row of them. The two come far apart
+/// in a file of text fields, so a message gives both.
+struct Record {
+    line: usize,
+    row: usize,
+    fields: Vec<String>,
+}
+
+struct Split {
+    records: Vec<Record>,
+    blank_rows: usize,
+}
+
+/// A line with nothing on it but white space. A quoted empty value, `""`, is a value.
+fn is_blank(fields: &[String], saw_quote: bool) -> bool {
+    !saw_quote && fields.len() == 1 && fields[0].trim().is_empty()
+}
+
+/// Split the body of a file into records. Delimiters and quotes are ASCII, and no byte of a
+/// multi-byte UTF-8 character is ASCII, so the bytes can be scanned before the text is decoded.
+fn split_records(
+    bytes: &[u8],
+    delim: u8,
+    quote: Option<u8>,
+    first_row: usize,
+) -> Result<Split, CsvError> {
+    let mut records = Vec::new();
+    let mut blank_rows = 0;
+    let n = bytes.len();
+    let mut i = 0;
+    let mut row = first_row;
+    let at_line_end = |i: usize| {
+        i >= n || bytes[i] == b'\n' || (bytes[i] == b'\r' && i + 1 < n && bytes[i + 1] == b'\n')
+    };
+    while i < n {
+        let start_row = row;
+        let mut fields: Vec<String> = Vec::new();
+        let mut saw_quote = false;
+        loop {
+            let mut field: Vec<u8> = Vec::new();
+            if i < n && quote == Some(bytes[i]) {
+                let q = bytes[i];
+                saw_quote = true;
+                i += 1;
+                loop {
+                    if i >= n {
+                        return Err(CsvError::UnclosedQuote { line: start_row });
+                    }
+                    match bytes[i] {
+                        b if b == q && i + 1 < n && bytes[i + 1] == q => {
+                            field.push(q);
+                            i += 2;
+                        }
+                        b if b == q => {
+                            i += 1;
+                            break;
+                        }
+                        b => {
+                            if b == b'\n' {
+                                row += 1;
+                            }
+                            field.push(b);
+                            i += 1;
+                        }
+                    }
+                }
+                // Text after the closing quote is kept, as most readers keep it.
+                while i < n && bytes[i] != delim && !at_line_end(i) {
+                    field.push(bytes[i]);
+                    i += 1;
+                }
+            } else {
+                while i < n && bytes[i] != delim && !at_line_end(i) {
+                    field.push(bytes[i]);
+                    i += 1;
+                }
+            }
+            fields
+                .push(String::from_utf8(field).map_err(|_| CsvError::NotUtf8 { line: start_row })?);
+            if i < n && bytes[i] == delim {
+                i += 1;
+                if i >= n || at_line_end(i) {
+                    // A delimiter at the end of the line ends an empty last field.
+                    fields.push(String::new());
+                    break;
+                }
+                continue;
+            }
+            break;
+        }
+        if i < n && bytes[i] == b'\r' {
+            i += 1;
+        }
+        if i < n && bytes[i] == b'\n' {
+            i += 1;
+        }
+        row += 1;
+        if is_blank(&fields, saw_quote) {
+            blank_rows += 1;
+        } else {
+            records.push(Record {
+                line: start_row,
+                row: records.len() + 1,
+                fields,
+            });
+        }
+    }
+    Ok(Split {
+        records,
+        blank_rows,
+    })
+}
+
+struct NaValue {
+    text: String,
+    number: Option<f64>,
+}
+
+enum Cell<'a> {
+    /// Empty, `NA` or `.`.
+    Missing,
+    /// One of the `na_values:`, by position in the option.
+    NaValue(usize),
+    /// A value; the text trimmed of white space, for numbers, dates and words.
+    Value(&'a str),
+}
+
+fn classify<'a>(raw: &'a str, na_values: &[NaValue], fmt: &NumberFormat) -> Cell<'a> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() || trimmed == "NA" || trimmed == "." {
+        return Cell::Missing;
+    }
+    let number = parse_float(trimmed, fmt);
+    for (i, na) in na_values.iter().enumerate() {
+        if na.text == trimmed || (na.number.is_some() && na.number == number) {
+            return Cell::NaValue(i);
+        }
+    }
+    Cell::Value(trimmed)
+}
+
+fn parse_bool(text: &str) -> Option<bool> {
+    if text.eq_ignore_ascii_case("true") {
+        Some(true)
+    } else if text.eq_ignore_ascii_case("false") {
+        Some(false)
+    } else {
+        None
+    }
+}
+
+/// A whole decimal number with an optional minus sign, within 64 bits (section 3.7), grouped
+/// digits allowed where `fmt` has a separator.
+fn parse_int(text: &str, fmt: &NumberFormat) -> Option<i64> {
+    let text = fmt.normalise(text)?;
+    let digits = text.strip_prefix('-').unwrap_or(&text);
+    if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    text.parse().ok()
+}
+
+/// A decimal or scientific number (`4.2e1`, `.5`, `-1e-6`), or the words `Inf`, `-Inf` and
+/// `NaN` in any case, as R and Python write them; the decimal mark and grouped digits as `fmt`
+/// says (`decimal:` and `thousands:`), so that `1,5` and `1.234,5` are numbers in a file with a
+/// decimal comma and a `.` separator.
+fn parse_float(text: &str, fmt: &NumberFormat) -> Option<f64> {
+    let normalised = fmt.normalise(text)?;
+    let text = normalised.as_ref();
+    let unsigned = text.strip_prefix(['-', '+']).unwrap_or(text);
+    if unsigned.eq_ignore_ascii_case("inf") || unsigned.eq_ignore_ascii_case("infinity") {
+        return Some(if text.starts_with('-') {
+            f64::NEG_INFINITY
+        } else {
+            f64::INFINITY
+        });
+    }
+    if unsigned.eq_ignore_ascii_case("nan") {
+        return Some(f64::NAN);
+    }
+    let numeric = text
+        .bytes()
+        .all(|b| b.is_ascii_digit() || matches!(b, b'.' | b'-' | b'+' | b'e' | b'E'));
+    if numeric { text.parse().ok() } else { None }
+}
+
+/// The type the first rows of a column suggest.
+fn guess<'a>(values: impl Iterator<Item = &'a str>, fmt: &NumberFormat) -> ColumnType {
+    let (mut bool_ok, mut int_ok, mut float_ok, mut date_ok, mut datetime_ok) =
+        (true, true, true, true, true);
+    let mut any = false;
+    for value in values {
+        any = true;
+        bool_ok = bool_ok && parse_bool(value).is_some();
+        int_ok = int_ok && parse_int(value, fmt).is_some();
+        float_ok = float_ok && parse_float(value, fmt).is_some();
+        date_ok = date_ok && parse_iso_date(value).is_some();
+        datetime_ok = datetime_ok && parse_iso_datetime(value).is_some();
+        if !(bool_ok || int_ok || float_ok || date_ok || datetime_ok) {
+            return ColumnType::Str;
+        }
+    }
+    if !any {
+        return ColumnType::Str;
+    }
+    if bool_ok {
+        ColumnType::Bool
+    } else if int_ok {
+        ColumnType::Int
+    } else if float_ok {
+        ColumnType::Float
+    } else if date_ok {
+        ColumnType::Date
+    } else if datetime_ok {
+        ColumnType::DateTime
+    } else {
+        ColumnType::Str
+    }
+}
+
+fn read(bytes: &[u8], options: &CsvOptions, full: bool) -> Result<CsvRead, CsvError> {
+    let mut messages: Vec<Diagnostic> = Vec::new();
+
+    let decoded = decode(bytes, options)?;
+    let bytes: &[u8] = &decoded;
+    let body = match bytes.strip_prefix(b"\xEF\xBB\xBF") {
+        Some(rest) => {
+            messages.push(Diagnostic::plain_note(
+                "a byte-order mark at the start of the file was removed",
+            ));
+            rest
+        }
+        None => bytes,
+    };
+    let body = &body[skip_lines(body, options.skip)..];
+
+    // With a decimal comma the comma cannot be the delimiter: `;` is the default then.
+    let usual = if options.numbers.decimal == b',' {
+        b';'
+    } else {
+        b','
+    };
+    let delim = match options.delim {
+        Some(d) => d,
+        None => match detect_delimiter(body, options.quote) {
+            Some(b'\t') => {
+                messages.push(Diagnostic::plain_note(
+                    "delimiter tab detected from the first line",
+                ));
+                b'\t'
+            }
+            Some(d) => {
+                messages.push(Diagnostic::plain_note(format!(
+                    "delimiter `{}` detected from the first line",
+                    d as char
+                )));
+                d
+            }
+            None => usual,
+        },
+    };
+
+    let Split {
+        mut records,
+        blank_rows,
+    } = split_records(body, delim, options.quote, options.skip + 1)?;
+    // The header is no data row: the record after it is row 1.
+    if options.header {
+        for record in &mut records {
+            record.row -= 1;
+        }
+    }
+    if blank_rows > 0 {
+        messages.push(Diagnostic::plain_note(format!(
+            "{} blank {} skipped",
+            count(blank_rows as u64),
+            if blank_rows == 1 { "line" } else { "lines" }
+        )));
+    }
+
+    // The header and the names.
+    let (originals, data): (Vec<String>, &[Record]) = if options.header {
+        let Some((header, data)) = records.split_first() else {
+            return Err(CsvError::NoHeader);
+        };
+        (header.fields.clone(), data)
+    } else {
+        let width = records.first().map_or(0, |r| r.fields.len());
+        ((1..=width).map(|i| format!("v{i}")).collect(), &records[..])
+    };
+    let names = name_columns(&originals, options, &mut messages)?;
+
+    for record in data {
+        if record.fields.len() != names.len() {
+            return Err(CsvError::FieldCount {
+                row: record.row,
+                line: record.line,
+                found: record.fields.len(),
+                expected: names.len(),
+            });
+        }
+    }
+
+    // Declared types.
+    let mut declared: BTreeMap<usize, TypeSpec> = BTreeMap::new();
+    for (name, spec) in &options.types {
+        // By the name the script will use, or by the header as the file writes it.
+        let Some(position) = names
+            .iter()
+            .position(|n| n == name)
+            .or_else(|| originals.iter().position(|n| n == name))
+        else {
+            return Err(CsvError::NoSuchColumn {
+                name: name.clone(),
+                candidates: names.clone(),
+            });
+        };
+        declared.insert(position, spec.clone());
+    }
+
+    let na_values: Vec<NaValue> = options
+        .na_values
+        .iter()
+        .map(|t| NaValue {
+            text: t.trim().to_string(),
+            number: parse_float(t.trim(), &options.numbers),
+        })
+        .collect();
+
+    // Guessed types, from the first rows.
+    let mut specs: Vec<TypeSpec> = Vec::with_capacity(names.len());
+    for (c, _) in names.iter().enumerate() {
+        let spec = match declared.get(&c) {
+            Some(spec) => spec.clone(),
+            None => {
+                let sample = data.iter().take(GUESS_ROWS).filter_map(|r| {
+                    match classify(&r.fields[c], &na_values, &options.numbers) {
+                        Cell::Value(v) => Some(v),
+                        _ => None,
+                    }
+                });
+                TypeSpec::guessed(guess(sample, &options.numbers))
+            }
+        };
+        specs.push(spec);
+    }
+    let mut schema = Schema {
+        names: names.clone(),
+        types: specs.iter().map(TypeSpec::column_type).collect(),
+    };
+
+    if !full {
+        return Ok(CsvRead {
+            delim,
+            table: Table::new(Vec::new()).unwrap_or_else(|_| unreachable!()),
+            schema,
+            messages,
+        });
+    }
+
+    let mut columns: Vec<(String, Column)> = Vec::with_capacity(names.len());
+    for (c, name) in names.iter().enumerate() {
+        let column = build_column(
+            data,
+            c,
+            name,
+            &specs[c],
+            declared.contains_key(&c),
+            &na_values,
+            options,
+            &mut messages,
+        )?;
+        // The type the column was read as: a guessed `Int` may have been widened to `Float`
+        // by a decimal beyond the rows the guess looked at (open decision #169).
+        schema.types[c] = column.ty();
+        columns.push((name.clone(), column));
+    }
+    let table = Table::new(columns).map_err(|e| match e {
+        zeff_columns::TableError::DuplicateName(name) => CsvError::RepeatedName {
+            name,
+            positions: (0, 0),
+        },
+        zeff_columns::TableError::LengthMismatch { .. } => CsvError::NoHeader,
+    })?;
+    Ok(CsvRead {
+        delim,
+        table,
+        schema,
+        messages,
+    })
+}
+
+#[allow(clippy::too_many_arguments)]
+fn build_column(
+    data: &[Record],
+    c: usize,
+    name: &str,
+    spec: &TypeSpec,
+    declared: bool,
+    na_values: &[NaValue],
+    options: &CsvOptions,
+    messages: &mut Vec<Diagnostic>,
+) -> Result<Column, CsvError> {
+    let ty = spec.column_type();
+    let mut na_hits: BTreeMap<usize, usize> = BTreeMap::new();
+    let mut nan_count = 0usize;
+    let mut offsets = 0usize;
+    let does_not_fit = |record: &Record, value: &str| CsvError::DoesNotFit {
+        row: record.row,
+        line: record.line,
+        column: name.to_string(),
+        value: value.to_string(),
+        ty,
+        declared,
+    };
+
+    // Each cell as either a value to parse or a missing value.
+    let mut cells: Vec<Option<&str>> = Vec::with_capacity(data.len());
+    for record in data {
+        cells.push(
+            match classify(&record.fields[c], na_values, &options.numbers) {
+                Cell::Missing => None,
+                Cell::NaValue(i) => {
+                    *na_hits.entry(i).or_insert(0) += 1;
+                    None
+                }
+                Cell::Value(v) => Some(v),
+            },
+        );
+    }
+
+    let column = match spec {
+        TypeSpec::Bool => {
+            let mut out = Vec::with_capacity(data.len());
+            for (record, cell) in data.iter().zip(&cells) {
+                out.push(match cell {
+                    None => None,
+                    Some(v) => Some(parse_bool(v).ok_or_else(|| does_not_fit(record, v))?),
+                });
+            }
+            Column::bools(out)
+        }
+        TypeSpec::Int => {
+            let mut out: Vec<Option<i64>> = Vec::with_capacity(data.len());
+            // A column guessed as whole numbers from its first rows may hold a decimal further
+            // down: it is then the column of Floats it would have been guessed as had that
+            // value stood among the first rows, and a note names the row (open decision #169;
+            // release 0.9.0, step 32b). A declared `Int` is kept to: there a decimal stops
+            // the import, as text does in any numeric column.
+            let mut widened_at: Option<usize> = None;
+            for (at, (record, cell)) in data.iter().zip(&cells).enumerate() {
+                match cell {
+                    None => out.push(None),
+                    Some(v) => match parse_int(v, &options.numbers) {
+                        Some(k) => out.push(Some(k)),
+                        None if !declared && parse_float(v, &options.numbers).is_some() => {
+                            widened_at = Some(at);
+                            break;
+                        }
+                        None => return Err(does_not_fit(record, v)),
+                    },
+                }
+            }
+            match widened_at {
+                None => Column::ints(out),
+                Some(at) => {
+                    let mut floats: Vec<Option<f64>> =
+                        out.into_iter().map(|k| k.map(|k| k as f64)).collect();
+                    for (record, cell) in data[at..].iter().zip(&cells[at..]) {
+                        floats.push(match cell {
+                            None => None,
+                            Some(v) => {
+                                let x = parse_float(v, &options.numbers)
+                                    .ok_or_else(|| does_not_fit(record, v))?;
+                                if x.is_nan() {
+                                    nan_count += 1;
+                                    None
+                                } else {
+                                    Some(x)
+                                }
+                            }
+                        });
+                    }
+                    messages.push(Diagnostic::plain_note(format!(
+                        "{} read as Float: its first {} rows hold whole numbers, and {} holds {}",
+                        shown(name),
+                        count(GUESS_ROWS as u64),
+                        row_and_line(data[at].row, data[at].line),
+                        cells[at].unwrap_or_default().trim()
+                    )));
+                    Column::floats(floats).0
+                }
+            }
+        }
+        TypeSpec::Float => {
+            let mut out = Vec::with_capacity(data.len());
+            for (record, cell) in data.iter().zip(&cells) {
+                out.push(match cell {
+                    None => None,
+                    Some(v) => {
+                        let x = parse_float(v, &options.numbers)
+                            .ok_or_else(|| does_not_fit(record, v))?;
+                        if x.is_nan() {
+                            nan_count += 1;
+                            None
+                        } else {
+                            Some(x)
+                        }
+                    }
+                });
+            }
+            Column::floats(out).0
+        }
+        TypeSpec::Str => {
+            // Text keeps its spaces; only the missing markers are recognised trimmed.
+            let values: Vec<Option<&str>> = data
+                .iter()
+                .zip(&cells)
+                .map(|(r, cell)| cell.map(|_| r.fields[c].as_str()))
+                .collect();
+            if !declared {
+                date_like_note(name, cells.iter().flatten().copied(), messages);
+            }
+            normalisation_warning(name, values.iter().flatten().copied(), messages);
+            Column::strs(values)
+        }
+        TypeSpec::Date(format) => {
+            let mut out = Vec::with_capacity(data.len());
+            for (record, cell) in data.iter().zip(&cells) {
+                out.push(match cell {
+                    None => None,
+                    Some(v) => {
+                        let days = match format {
+                            Some(f) => f.parse_date(v),
+                            None => parse_iso_date(v),
+                        };
+                        Some(days.ok_or_else(|| does_not_fit(record, v))?)
+                    }
+                });
+            }
+            Column::dates(out)
+        }
+        TypeSpec::DateTime(format) => {
+            let mut out = Vec::with_capacity(data.len());
+            for (record, cell) in data.iter().zip(&cells) {
+                out.push(match cell {
+                    None => None,
+                    Some(v) => {
+                        let micros = match format {
+                            Some(f) => f.parse_datetime(v),
+                            None => parse_iso_datetime(v).map(|p| {
+                                if p.had_offset {
+                                    offsets += 1;
+                                }
+                                p.micros
+                            }),
+                        };
+                        Some(micros.ok_or_else(|| does_not_fit(record, v))?)
+                    }
+                });
+            }
+            Column::datetimes(out)
+        }
+    };
+
+    if !na_hits.is_empty() {
+        let total: usize = na_hits.values().sum();
+        // A code with a line break in it is written on the note's one line.
+        let which: Vec<String> = na_hits
+            .keys()
+            .map(|i| escaped(options.na_values[*i].as_str()))
+            .collect();
+        messages.push(Diagnostic::plain_note(format!(
+            "{} {} of {} read as NA from na_values {}",
+            count(total as u64),
+            if total == 1 { "value" } else { "values" },
+            shown(name),
+            which.join(", ")
+        )));
+    }
+    if nan_count > 0 {
+        messages.push(Diagnostic::plain_note(format!(
+            "{} {} of {} read as NA from NaN",
+            count(nan_count as u64),
+            if nan_count == 1 { "value" } else { "values" },
+            shown(name)
+        )));
+    }
+    if offsets > 0 {
+        messages.push(Diagnostic::warning(
+            "W0702",
+            format!(
+                "{} {} of {} had a time-zone offset and {} converted to UTC",
+                count(offsets as u64),
+                if offsets == 1 { "value" } else { "values" },
+                shown(name),
+                if offsets == 1 { "was" } else { "were" }
+            ),
+        ));
+    }
+    Ok(column)
+}
+
+/// Read a file in full, as release 0.10.0 read it.
+pub(super) fn read_csv(bytes: &[u8], options: &CsvOptions) -> Result<CsvRead, CsvError> {
+    read(bytes, options, true)
+}
+
+/// The names and types of a file's columns, as release 0.10.0 found them.
+pub(super) fn csv_schema(
+    bytes: &[u8],
+    options: &CsvOptions,
+) -> Result<(Schema, Vec<Diagnostic>), CsvError> {
+    let CsvRead {
+        schema, messages, ..
+    } = read(bytes, options, false)?;
+    Ok((schema, messages))
+}
+
+/// The records of a file as text, as release 0.10.0 split them.
+pub(super) fn parse_records_with(
+    bytes: &[u8],
+    options: &CsvOptions,
+) -> Result<Vec<Vec<String>>, CsvError> {
+    let decoded = decode(bytes, options)?;
+    let body = decoded.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(&decoded);
+    let delim = options
+        .delim
+        .or_else(|| detect_delimiter(body, options.quote))
+        .unwrap_or(b',');
+    Ok(split_records(body, delim, options.quote, 1)?
+        .records
+        .into_iter()
+        .map(|r| r.fields)
+        .collect())
+}
+
+// ----- the chunked reader held to this one -----
+
+mod held {
+    use super::super::{
+        CHUNK_BYTES, CsvError, CsvOptions, CsvRead, Guess, NaValues, NameRule, NumberFormat,
+        Schema, TypeSpec, read,
+    };
+    use proptest::prelude::*;
+    use zeff_columns::{Column, ColumnType, Value};
+    use zeff_dates::DateFormat;
+    use zeff_diagnostics::Diagnostic;
+
+    /// The number of cases of a property run: the usual number, multiplied by
+    /// `ZEFF_PROPERTY_MULTIPLIER` when the nightly job sets it (testing handbook, section 2.2).
+    fn property_cases(usual: u32) -> u32 {
+        std::env::var("ZEFF_PROPERTY_MULTIPLIER")
+            .ok()
+            .and_then(|m| m.parse::<u32>().ok())
+            .map_or(usual, |m| usual.saturating_mul(m))
+    }
+
+    /// Everything a reading gives, in a form two readings are compared in: the frame as the
+    /// bytes of the Arrow file written from it, and cell by cell with the bits of every
+    /// Float; the columns' names and types; the notes; the delimiter.
+    #[derive(Debug, PartialEq)]
+    struct Frame {
+        file: Option<Vec<u8>>,
+        columns: Vec<(String, Column)>,
+        floats: Vec<Option<Vec<Option<u64>>>>,
+        schema: Schema,
+        messages: Vec<Diagnostic>,
+        delim: u8,
+    }
+
+    fn frame(read: Result<CsvRead, CsvError>) -> Result<Frame, CsvError> {
+        read.map(|read| Frame {
+            file: zeff_columns::write_ipc(&read.table).ok(),
+            columns: read
+                .table
+                .columns()
+                .map(|(name, column)| (name.clone(), column.clone()))
+                .collect(),
+            floats: read
+                .table
+                .columns()
+                .map(|(_, column)| {
+                    column
+                        .as_floats()
+                        .map(|values| values.map(|x| x.map(f64::to_bits)).collect())
+                })
+                .collect(),
+            schema: read.schema,
+            messages: read.messages,
+            delim: read.delim,
+        })
+    }
+
+    /// The chunk sizes a file of `len` bytes is read at: every size for a short file, so that
+    /// a chunk ends at every byte it can end at, and a spread of sizes for a longer one.
+    fn chunk_sizes(len: usize) -> Vec<usize> {
+        let mut sizes: Vec<usize> = if len <= 80 {
+            (1..=len + 1).collect()
+        } else {
+            vec![1, 2, 3, 5, 8, 13, 31, 64, 257, 1000, 4096, len - 1, len]
+        };
+        sizes.push(CHUNK_BYTES);
+        sizes
+    }
+
+    /// `bytes` read with `options` by the reader of 0.10.0 and by the chunked reader at each
+    /// of `sizes`: the same frame or the same refusal, the same names and types from the
+    /// reading that stops at them, and the same records as text.
+    fn agree(bytes: &[u8], options: &CsvOptions, sizes: &[usize]) -> Result<(), String> {
+        let shown = || {
+            format!(
+                "the file {:?} with {options:?}",
+                String::from_utf8_lossy(bytes)
+            )
+        };
+        let before = frame(super::read_csv(bytes, options));
+        for &size in sizes {
+            let now = frame(read(bytes, options, true, size));
+            if now != before {
+                return Err(format!(
+                    "{} in chunks of {size} bytes\nbefore: {before:?}\n   now: {now:?}",
+                    shown()
+                ));
+            }
+        }
+        let before = super::csv_schema(bytes, options);
+        for &size in sizes.iter().take(3) {
+            let now = read(bytes, options, false, size).map(|read| (read.schema, read.messages));
+            if now != before {
+                return Err(format!(
+                    "the names and types of {}\nbefore: {before:?}\n   now: {now:?}",
+                    shown()
+                ));
+            }
+        }
+        let before = super::parse_records_with(bytes, options);
+        let now = super::super::parse_records_with(bytes, options);
+        if now != before {
+            return Err(format!(
+                "the records of {}\nbefore: {before:?}\n   now: {now:?}",
+                shown()
+            ));
+        }
+        Ok(())
+    }
+
+    /// The options a hand-written case is read with, besides the defaults.
+    fn variants() -> Vec<CsvOptions> {
+        let base = CsvOptions::default;
+        vec![
+            base(),
+            CsvOptions {
+                header: false,
+                ..base()
+            },
+            CsvOptions { skip: 1, ..base() },
+            CsvOptions {
+                quote: None,
+                ..base()
+            },
+            CsvOptions {
+                quote: Some(b'\''),
+                delim: Some(b';'),
+                ..base()
+            },
+            CsvOptions {
+                na_values: vec!["-99".to_string(), "x".to_string(), " 7 ".to_string()],
+                ..base()
+            },
+            CsvOptions {
+                na_values: vec!["NaN".to_string(), "0".to_string()],
+                names: NameRule::Snake,
+                ..base()
+            },
+            CsvOptions {
+                types: vec![("a".to_string(), TypeSpec::Int)],
+                ..base()
+            },
+            CsvOptions {
+                types: vec![
+                    ("b".to_string(), TypeSpec::Float),
+                    ("a".to_string(), TypeSpec::Str),
+                ],
+                ..base()
+            },
+            CsvOptions {
+                types: vec![("a".to_string(), TypeSpec::Bool)],
+                ..base()
+            },
+            CsvOptions {
+                types: vec![
+                    ("a".to_string(), TypeSpec::Date(None)),
+                    ("b".to_string(), TypeSpec::DateTime(None)),
+                ],
+                ..base()
+            },
+            CsvOptions {
+                types: vec![(
+                    "a".to_string(),
+                    TypeSpec::Date(DateFormat::new("%d/%m/%Y").ok()),
+                )],
+                ..base()
+            },
+            CsvOptions {
+                types: vec![("no_such".to_string(), TypeSpec::Int)],
+                ..base()
+            },
+            CsvOptions {
+                delim: Some(b';'),
+                numbers: NumberFormat {
+                    decimal: b',',
+                    thousands: Some(b'.'),
+                },
+                ..base()
+            },
+            CsvOptions {
+                numbers: NumberFormat {
+                    decimal: b'.',
+                    thousands: Some(b' '),
+                },
+                ..base()
+            },
+            CsvOptions {
+                encoding: Some(encoding_rs::WINDOWS_1252),
+                ..base()
+            },
+            // Characters no file should be given as its delimiter or its quote: the walk over
+            // the records does with them what it always did.
+            CsvOptions {
+                delim: Some(b'\n'),
+                ..base()
+            },
+            CsvOptions {
+                delim: Some(b'\r'),
+                ..base()
+            },
+            CsvOptions {
+                delim: Some(b'"'),
+                ..base()
+            },
+            CsvOptions {
+                delim: Some(0xC3),
+                ..base()
+            },
+            CsvOptions {
+                quote: Some(b'\n'),
+                ..base()
+            },
+            CsvOptions {
+                quote: Some(0xA9),
+                ..base()
+            },
+        ]
+    }
+
+    /// A column of `rows` whole numbers under the name `a`, beside a column `b` of text, with
+    /// the rows named in `changed` holding something else: a file long enough for a value to
+    /// stand beyond the rows a type is guessed from.
+    fn long_file(rows: usize, changed: &[(usize, &str)]) -> Vec<u8> {
+        let mut text = String::from("a,b\n");
+        for row in 1..=rows {
+            match changed.iter().find(|(at, _)| *at == row) {
+                Some((_, line)) => text.push_str(line),
+                None => text.push_str(&format!("{row},w{}", row % 7)),
+            }
+            text.push('\n');
+        }
+        text.into_bytes()
+    }
+
+    /// The edge cases of the walk over the records and of the join of the chunks: each is read
+    /// at every chunk size there is, with every set of options above, and must give what the
+    /// reader of 0.10.0 gives.
+    #[test]
+    fn edge_cases_read_as_before() {
+        let short: Vec<&[u8]> = vec![
+            b"",
+            b"\n",
+            b"\r\n",
+            b"\r",
+            b" ",
+            b"a",
+            b"a\n",
+            b"a,b",
+            b"a,b\n",
+            b"a,b\r\n1,2\r\n",
+            b"a,b\n1,2",
+            b"a,b\n1,2\r",
+            b"a,b\r1,2\r",
+            b"a,b\n1,\n,2\n,\n",
+            b"a,b\n\n1,2\n \n\t\n3,4\n\n",
+            b"\n\na,b\n1,2\n",
+            b"skipped line\na,b\n1,2\n",
+            b"a,b\n\"1\",\"2\"\n",
+            b"a,b\n\"x\ny\",2\n3,4\n",
+            b"a,b\n\"x\r\ny\",2\n3,4\n",
+            b"a,b\n\"x\"\"y\",\"\"\n",
+            b"a,b\n\"x\"tail,2\n",
+            b"a,b\n\"x\"\"y\"tail\"more,2\n",
+            b"a,b\nx\"y,\"z\n",
+            b"a,b\n1,\"open\n2,3\n",
+            b"a,b\n\"\"\n",
+            b"a\n\"\"\n \n\" \"\n",
+            b"a,b\n1,2,3\n",
+            b"a,b\n1\n",
+            b"a,b\n1,2\n3\n4,\"open\n",
+            b"a,b\n1,2\n3\n4,\xff\n",
+            b"a,b\n\xff,2\n",
+            b"a,b\n1,2\n\"\xc3\"\xa9,2\n",
+            b"a,b\n\xc3,\xa9\n",
+            b"\xef\xbb\xbfa,b\n1,2\n",
+            b"a;b\n1,5;2\n",
+            b"a\tb\n1\t2\n",
+            b"a,a\n1,2\n",
+            b"a,A\n1,2\n",
+            b"a,\n1,2\n",
+            b"A b,a b\n1,2\n",
+            b"a,b\n1,x\n2,y\n",
+            b"a,b\n-0,0\n-0.0,1e3\n",
+            b"a,b\nNA,.\n , \n1,2\n",
+            b"a,b\n-99,x\n 7 ,7\n0,0.0\n",
+            b"a,b\nNaN,nan\n1.5,Inf\n-inf,2\n",
+            b"a,b\ntrue,FALSE\nTrue,false\n",
+            b"a,b\ntrue,1\nmaybe,2\n",
+            b"a,b\n2024-02-29,2024-03-01T10:00:00+02:00\n2024-03-01,2024-03-01 10:00:00\n",
+            b"a,b\n03/04/2024,1\n13/04/2024,2\n",
+            b"a,b\n04/13/2024,1\n2024/04/13,2\n",
+            b"a,b\n caf\xc3\xa9 ,1\ncafe\xcc\x81,2\ncaf\xc3\xa9,3\n",
+            b"a,b\n\xc2\xa0,\xe2\x80\x83\n\xc2\xa05\xc2\xa0,6\n",
+            b"a,b\n1.234,5\n1 234,5 678\n",
+            b"a,b\n9223372036854775807,-9223372036854775808\n9223372036854775808,007\n",
+            b"a,b\n+5,5\n1e400,-1e400\n",
+            b"a,b\ncaf\xe9,1\n",
+            b"a|b\n1|2\n",
+            b"'a';'b'\n'x;y';'it''s'\n",
+        ];
+        for bytes in short {
+            for options in variants() {
+                if let Err(what) = agree(bytes, &options, &chunk_sizes(bytes.len())) {
+                    panic!("{what}");
+                }
+            }
+        }
+    }
+
+    /// Values beyond the 1,000 rows a type is guessed from, where the join has work to do: a
+    /// decimal in a column of whole numbers, zeros with a minus sign before and after it, a
+    /// `NaN`, text, rows of the wrong width, and faults that are reported before others.
+    #[test]
+    fn late_values_read_as_before() {
+        let files: Vec<Vec<u8>> = vec![
+            long_file(1_000, &[]),
+            long_file(1_001, &[]),
+            long_file(1_040, &[(1_020, "1.5,w")]),
+            long_file(
+                1_040,
+                &[
+                    (5, "-0,w"),
+                    (1_010, "-0,w"),
+                    (1_020, "2.5,w"),
+                    (1_030, "-0,w"),
+                    (1_035, "-00,w"),
+                ],
+            ),
+            long_file(
+                1_040,
+                &[(1_001, "NaN,w"), (1_030, "-0,w"), (1_031, "nan,w")],
+            ),
+            long_file(1_040, &[(1_010, "1e3,w"), (1_020, "9223372036854775808,w")]),
+            long_file(1_040, &[(1_010, "9223372036854775808,w"), (1_020, "-0,w")]),
+            long_file(1_040, &[(1_015, "x,w")]),
+            long_file(1_040, &[(1_010, "1.5,w"), (1_015, "x,w")]),
+            long_file(1_040, &[(1_010, "x,w"), (1_015, "1.5,w")]),
+            long_file(1_040, &[(1_010, ",w"), (1_015, "NA,"), (1_020, " 7 ,-99")]),
+            long_file(1_040, &[(1_020, "1,2,3")]),
+            long_file(1_040, &[(1_020, "1")]),
+            long_file(1_040, &[(1_010, "x,w"), (1_020, "1")]),
+            long_file(1_040, &[(1_010, "1"), (1_020, "1,\"open")]),
+            long_file(1_040, &[(1_010, "x,w"), (1_030, "\u{ff},w")]),
+            long_file(1_040, &[(1_020, "1,\"two\nlines\""), (1_030, "x,w")]),
+            long_file(1_040, &[(1_020, ""), (1_021, "   "), (1_030, "1.5,w")]),
+            long_file(1_040, &[(1_020, "1,\u{e9}"), (1_030, "1,e\u{301}")]),
+            long_file(20, &[(3, "1.5,w"), (9, "-0,w")]),
+            long_file(20, &[(3, "x,w")]),
+            // A column that fails in a later chunk, and one to its left that fails further
+            // down: the leftmost column is the one reported.
+            long_file(1_040, &[(1_010, "1,\"\"")]),
+        ];
+        let mut all = variants();
+        all.truncate(13);
+        all.push(CsvOptions {
+            types: vec![("b".to_string(), TypeSpec::Int)],
+            ..CsvOptions::default()
+        });
+        for bytes in &files {
+            for options in &all {
+                let mut sizes = vec![1, 2, 3, 7, 16, 100, 1000, 4096, 6_000, bytes.len() + 1];
+                sizes.push(CHUNK_BYTES);
+                if let Err(what) = agree(bytes, options, &sizes) {
+                    panic!("{what}");
+                }
+            }
+        }
+    }
+
+    /// What the join does with a column guessed as whole numbers that turns out to hold a
+    /// decimal, said outright and not only by comparison: the rows before the decimal are the
+    /// whole numbers as Floats, so a zero with a minus sign is 0.0 there, and the rows after it
+    /// are read as Floats, so it is -0.0 there, whatever chunk each row falls in.
+    #[test]
+    fn a_late_decimal_makes_the_column_float_from_its_row_on() {
+        let bytes = long_file(
+            1_040,
+            &[
+                (5, "-0,w"),
+                (1_010, "-0,w"),
+                (1_020, "2.5,w"),
+                (1_030, "-0,w"),
+            ],
+        );
+        for size in [1, 9, 64, 5_000, CHUNK_BYTES] {
+            let read = read(&bytes, &CsvOptions::default(), true, size).unwrap();
+            let a = read.table.column("a").unwrap();
+            assert_eq!(a.ty(), ColumnType::Float);
+            let bits = |row: usize| match a.get(row - 1) {
+                Some(Value::Float(x)) => x.to_bits(),
+                other => panic!("row {row} holds {other:?}"),
+            };
+            assert_eq!(bits(4), 4.0f64.to_bits());
+            assert_eq!(bits(5), 0.0f64.to_bits(), "chunks of {size}");
+            assert_eq!(bits(1_010), 0.0f64.to_bits(), "chunks of {size}");
+            assert_eq!(bits(1_020), 2.5f64.to_bits());
+            assert_eq!(bits(1_030), (-0.0f64).to_bits(), "chunks of {size}");
+            assert_eq!(bits(1_040), 1_040.0f64.to_bits());
+            let notes: Vec<&str> = read.messages.iter().map(|m| m.message.as_str()).collect();
+            assert_eq!(
+                notes,
+                [
+                    "a read as Float: its first 1,000 rows hold whole numbers, and data row 1,020 (line 1,021) holds 2.5"
+                ]
+            );
+        }
+    }
+
+    /// Every delimited file of the repository (the reference files, the sample data, the
+    /// test datasets, the catalogue) reads as it did.
+    #[test]
+    fn every_file_of_the_suite_reads_as_before() {
+        fn walk(folder: &std::path::Path, found: &mut Vec<std::path::PathBuf>) {
+            let Ok(entries) = std::fs::read_dir(folder) else {
+                return;
+            };
+            for entry in entries.flatten() {
+                let path = entry.path();
+                let name = entry.file_name();
+                let name = name.to_string_lossy();
+                if path.is_dir() {
+                    if !matches!(name.as_ref(), "target" | "node_modules" | ".git") {
+                        walk(&path, found);
+                    }
+                } else if ["csv", "tsv", "tab", "psv"]
+                    .iter()
+                    .any(|e| path.extension().is_some_and(|x| x == *e))
+                {
+                    found.push(path);
+                }
+            }
+        }
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let mut files = Vec::new();
+        walk(&root, &mut files);
+        files.sort();
+        assert!(files.len() >= 60, "only {} files found", files.len());
+        let options = [
+            CsvOptions::default(),
+            CsvOptions {
+                header: false,
+                ..CsvOptions::default()
+            },
+            CsvOptions {
+                names: NameRule::Snake,
+                na_values: vec!["0".to_string(), "-99".to_string()],
+                ..CsvOptions::default()
+            },
+            CsvOptions {
+                delim: Some(b'\t'),
+                skip: 2,
+                ..CsvOptions::default()
+            },
+        ];
+        for path in &files {
+            let bytes = std::fs::read(path).unwrap();
+            for options in &options {
+                let sizes = [1, 7, 100, 4096, 65_536, CHUNK_BYTES];
+                if let Err(what) = agree(&bytes, options, &sizes) {
+                    panic!("{}: {}", path.display(), &what[..what.len().min(4_000)]);
+                }
+            }
+        }
+    }
+
+    /// Decimals of every length the short way takes, with the point at every place, against
+    /// the standard library's reading of the same text: the same bits, for a quarter of a
+    /// million of them, and for the ones at the edge of what the short way takes.
+    #[test]
+    fn short_decimals_are_the_nearest_floats() {
+        let fmt = NumberFormat::default();
+        let check = |text: &str| {
+            let rule: Option<f64> = text.parse().ok();
+            assert_eq!(
+                super::super::parse_float(text, &fmt).map(f64::to_bits),
+                rule.map(f64::to_bits),
+                "{text}"
+            );
+            assert_eq!(
+                super::super::parse_float(text, &fmt).map(f64::to_bits),
+                super::parse_float(text, &fmt).map(f64::to_bits),
+                "{text}"
+            );
+        };
+        let mut draw = Draw(20_261_217);
+        for _ in 0..250_000 {
+            let digits = 1 + draw.below(17) as usize;
+            let mut text: String = (0..digits)
+                .map(|_| char::from(b'0' + draw.below(10) as u8))
+                .collect();
+            if draw.below(8) != 0 {
+                text.insert(draw.below(digits as u64 + 1) as usize, '.');
+            }
+            if draw.below(3) == 0 {
+                text.insert(0, '-');
+            }
+            check(&text);
+        }
+        for text in [
+            "0",
+            "-0",
+            "0.0",
+            "-0.0",
+            ".0",
+            "0.",
+            "-.0",
+            "-0.",
+            "5.",
+            ".5",
+            "-.5",
+            "999999999999999",
+            "9999999999999999",
+            "0.999999999999999",
+            ".999999999999999",
+            "0.0000000000000001",
+            "000000000000001",
+            "0000000000000001",
+            "9007199254740993",
+            "900719925474099.3",
+            "0.3",
+            "0.1",
+            "2.675",
+            "1.005",
+            "8.41",
+            "4.35",
+            "0.000000000000005",
+            "123456789012.345",
+        ] {
+            check(text);
+        }
+        // What is no number is none the short way either.
+        for text in [
+            "", "-", ".", "-.", "..", "1.2.3", "--1", "1-", "+1", "1e3", " 1", "1 ", "٣",
+        ] {
+            let rule = super::parse_float(text, &fmt).map(f64::to_bits);
+            assert_eq!(
+                super::super::parse_float(text, &fmt).map(f64::to_bits),
+                rule,
+                "{text}"
+            );
+        }
+    }
+
+    // ----- generated files -----
+
+    /// A small generator of whole numbers, so that a file of a thousand rows is drawn from
+    /// one seed and a failing case is two numbers, not a thousand strings.
+    struct Draw(u64);
+
+    impl Draw {
+        fn next(&mut self) -> u64 {
+            self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
+            let mut z = self.0;
+            z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+            z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+            z ^ (z >> 31)
+        }
+
+        fn below(&mut self, n: u64) -> u64 {
+            self.next() % n
+        }
+
+        fn pick<'a>(&mut self, from: &[&'a str]) -> &'a str {
+            from[self.below(from.len() as u64) as usize]
+        }
+    }
+
+    /// Cells that are something other than their column's kind.
+    const ODD: [&str; 40] = [
+        "",
+        "NA",
+        ".",
+        " ",
+        "x",
+        "-99",
+        "0",
+        "-0",
+        "-00",
+        "1.5",
+        "-0.0",
+        "1e3",
+        "NaN",
+        "nan",
+        "Inf",
+        "-inf",
+        "+5",
+        "007",
+        " 7 ",
+        "\t8",
+        "9223372036854775807",
+        "9223372036854775808",
+        "1e400",
+        "0x10",
+        "true",
+        "FALSE",
+        "2024-02-29",
+        "2024-02-30",
+        "2024-03-01T10:00:00+02:00",
+        "2024-03-01 10:00:00",
+        "03/04/2024",
+        "13/04/2024",
+        "caf\u{e9}",
+        "cafe\u{301}",
+        "\u{a0}",
+        "\u{2003}5",
+        "1,234",
+        "1.234,5",
+        "a b",
+        "it's",
+    ];
+
+    /// One cell of a column of the given kind. `odd` is how rarely the cell is something
+    /// else: one in so many.
+    fn cell(kind: u8, odd: u64, draw: &mut Draw) -> String {
+        if draw.below(odd) == 0 {
+            return draw.pick(&ODD).to_string();
+        }
+        match kind % 9 {
+            0 => (draw.below(41) as i64 - 20).to_string(),
+            1 => {
+                let k = draw.below(2_000) as i64 - 1_000;
+                if draw.below(odd) == 0 {
+                    format!("{}.{}", k, draw.below(10))
+                } else {
+                    k.to_string()
+                }
+            }
+            2 => format!("{}.{:02}", draw.below(500) as i64 - 250, draw.below(100)),
+            3 => draw
+                .pick(&[
+                    "north",
+                    "south",
+                    " east",
+                    "west ",
+                    "caf\u{e9}",
+                    "a b",
+                    "it's",
+                    "x",
+                ])
+                .to_string(),
+            4 => draw.pick(&["true", "false", "TRUE", "False"]).to_string(),
+            5 => format!(
+                "20{:02}-{:02}-{:02}",
+                draw.below(30),
+                1 + draw.below(12),
+                1 + draw.below(28)
+            ),
+            6 => format!(
+                "2024-03-{:02}T{:02}:30:00{}",
+                1 + draw.below(28),
+                draw.below(24),
+                draw.pick(&["", "", "Z", "+02:00"])
+            ),
+            7 => format!(
+                "{:02}/{:02}/20{:02}",
+                1 + draw.below(28),
+                1 + draw.below(12),
+                draw.below(30)
+            ),
+            _ => draw.pick(&["", "", "", "NA", ".", "1"]).to_string(),
+        }
+    }
+
+    /// A cell as a file writes it: quoted when it must be and sometimes when it need not be,
+    /// and now and then left unquoted where it must be, which makes a row of the wrong width.
+    fn written(value: &str, delim: char, draw: &mut Draw) -> String {
+        let must = value.contains(delim) || value.contains('"') || value.contains('\n');
+        let careless = draw.below(40) == 0;
+        if (must && !careless) || draw.below(25) == 0 {
+            format!("\"{}\"", value.replace('"', "\"\""))
+        } else {
+            value.to_string()
+        }
+    }
+
+    /// A file of `rows` rows whose columns are of the kinds given, from one seed, with the
+    /// accidents a file has: a row of the wrong width, a blank line, a line break inside a
+    /// quoted value, text after a closing quote, a byte that is not UTF-8, a quote never
+    /// closed, a byte-order mark, a last line without a line break.
+    fn generated(kinds: &[u8], rows: usize, seed: u64, delim: char) -> Vec<u8> {
+        let mut draw = Draw(seed);
+        let mut text: Vec<u8> = Vec::new();
+        if draw.below(20) == 0 {
+            text.extend_from_slice(b"\xEF\xBB\xBF");
+        }
+        let line_end: &[u8] = if draw.below(4) == 0 { b"\r\n" } else { b"\n" };
+        let header: Vec<&str> = match draw.below(12) {
+            0 => vec!["a", "a", "c", "d"],
+            1 => vec!["a", "A", "c", "d"],
+            2 => vec!["A b", "", "c", "d"],
+            3 => vec!["First Name", "first_name", "c", "d"],
+            4 => vec!["Wage (USD)", "b", "C c", "d"],
+            _ => vec!["a", "b", "c", "d"],
+        };
+        let header: Vec<String> = header[..kinds.len()]
+            .iter()
+            .map(|name| written(name, delim, &mut draw))
+            .collect();
+        text.extend_from_slice(header.join(&delim.to_string()).as_bytes());
+        text.extend_from_slice(line_end);
+        // An accident is rare in a long file and common in a short one, so that both the
+        // files that read and the files that are refused are many. A long file keeps to its
+        // kinds for the 1,000 rows its types are guessed from and has its odd cells after
+        // them, where a value meets a type already settled: a decimal among whole numbers,
+        // text among numbers, a `NaN`.
+        let rare = (rows as u64 * 12).max(8);
+        for row in 0..rows {
+            let odd = match (rows >= 990, row >= 1_000) {
+                (false, _) => 60,
+                (true, false) => 40_000,
+                (true, true) => 25,
+            };
+            let mut cells: Vec<String> = kinds
+                .iter()
+                .map(|kind| {
+                    let value = cell(*kind, odd, &mut draw);
+                    written(&value, delim, &mut draw)
+                })
+                .collect();
+            match draw.below(rare * 2) {
+                0 => {
+                    cells.pop();
+                }
+                1 => cells.push("9".to_string()),
+                2 => cells[0] = "\"two\nlines\"".to_string(),
+                3 => cells[0] = "\"closed\"and more".to_string(),
+                4 => cells[0] = "\"never closed".to_string(),
+                5 => cells[0] = "\u{0}".to_string(),
+                6 => {
+                    text.extend_from_slice(b"\xff");
+                }
+                7 => text.extend_from_slice(line_end),
+                8 => {
+                    text.extend_from_slice(b"  \t");
+                    text.extend_from_slice(line_end);
+                }
+                9 => cells[0].push('\r'),
+                10 => cells.push(String::new()),
+                _ => {}
+            }
+            text.extend_from_slice(cells.join(&delim.to_string()).as_bytes());
+            text.extend_from_slice(line_end);
+        }
+        if draw.below(5) == 0 {
+            let cut = text.len() - line_end.len();
+            text.truncate(cut);
+        }
+        text
+    }
+
+    /// The options a file of `columns` columns is read with, from one number.
+    fn drawn_options(seed: u64, delim: char, columns: usize) -> CsvOptions {
+        let mut draw = Draw(seed);
+        let delim = match draw.below(4) {
+            0 => None,
+            1 => Some(b','),
+            _ => Some(delim as u8),
+        };
+        let quote = match draw.below(8) {
+            0 => None,
+            1 => Some(b'\''),
+            _ => Some(b'"'),
+        };
+        let header = draw.below(5) != 0;
+        let skip = [0, 0, 0, 0, 1, 2][draw.below(6) as usize];
+        let na_values = match draw.below(8) {
+            0 => vec!["-99".to_string()],
+            1 => vec!["x".to_string(), "-99".to_string(), "0".to_string()],
+            2 => vec!["NaN".to_string()],
+            3 => vec![" 7 ".to_string(), "north".to_string(), "1e3".to_string()],
+            _ => Vec::new(),
+        };
+        let names = if draw.below(5) == 0 {
+            NameRule::Snake
+        } else {
+            NameRule::Keep
+        };
+        let numbers = match draw.below(8) {
+            0 => NumberFormat {
+                decimal: b',',
+                thousands: Some(b'.'),
+            },
+            1 => NumberFormat {
+                decimal: b'.',
+                thousands: Some(b','),
+            },
+            _ => NumberFormat::default(),
+        };
+        let spec = |draw: &mut Draw| match draw.below(8) {
+            0 => TypeSpec::Int,
+            1 => TypeSpec::Float,
+            2 => TypeSpec::Bool,
+            3 => TypeSpec::Str,
+            4 => TypeSpec::Date(None),
+            5 => TypeSpec::DateTime(None),
+            6 => TypeSpec::Date(DateFormat::new("%d/%m/%Y").ok()),
+            _ => TypeSpec::DateTime(DateFormat::new("%Y-%m-%dT%H:%M:%S").ok()),
+        };
+        // The columns a type is declared for: mostly ones the file has.
+        let named = if header {
+            ["a", "b", "c"]
+        } else {
+            ["v1", "v2", "v3"]
+        };
+        let named = named.into_iter().take(columns).zip([5, 5, 9]);
+        let mut types = Vec::new();
+        for (name, rarely) in named.chain([("no_such", 40)]) {
+            if draw.below(rarely) == 0 {
+                let spec = spec(&mut draw);
+                types.push((name.to_string(), spec));
+            }
+        }
+        CsvOptions {
+            delim,
+            header,
+            skip,
+            na_values,
+            types,
+            names,
+            quote,
+            numbers,
+            encoding: None,
+        }
+    }
+
+    proptest! {
+        #![proptest_config(ProptestConfig::with_cases(property_cases(600)))]
+
+        /// A generated file, short or just past the rows a type is guessed from, reads as it
+        /// did at any chunk size.
+        #[test]
+        fn generated_files_read_as_before(
+            kinds in prop::collection::vec(0u8..9, 1..=4),
+            rows in prop_oneof![0usize..40, 990usize..1_060],
+            seed in any::<u64>(),
+            chosen in any::<u64>(),
+            delim in prop::sample::select(vec![',', ',', ';', '\t', '|']),
+            size in 1usize..400,
+        ) {
+            let bytes = generated(&kinds, rows, seed, delim);
+            let options = drawn_options(chosen, delim, kinds.len());
+            let sizes = [size, 1, 61, 4096, bytes.len() + 1, CHUNK_BYTES];
+            if let Err(what) = agree(&bytes, &options, &sizes) {
+                prop_assert!(false, "{}", &what[..what.len().min(6_000)]);
+            }
+        }
+
+        /// The pieces a delimited file is made of, in any order: delimiters, quotes, line
+        /// breaks, numbers, missing markers, a character of two bytes, a byte of none.
+        #[test]
+        fn any_order_of_the_pieces_reads_as_before(
+            pieces in prop::collection::vec(
+                prop::sample::select(vec![
+                    &b","[..], b",", b";", b"\t", b"\"", b"\"", b"\"\"", b"\n", b"\n", b"\r\n",
+                    b"\r", b" ", b"a", b"b", b"1", b"-0", b"1.5", b"NA", b".", b"x", b"-99",
+                    b"\xc3\xa9", b"e\xcc\x81", b"\xff", b"'", b"|", b"true", b"2024-01-02", b"NaN",
+                    b"\xc2\xa0",
+                ]),
+                0..40,
+            ),
+            chosen in any::<u64>(),
+        ) {
+            let bytes: Vec<u8> = pieces.concat();
+            let options = drawn_options(chosen, ';', 2);
+            if let Err(what) = agree(&bytes, &options, &chunk_sizes(bytes.len())) {
+                prop_assert!(false, "{}", what);
+            }
+        }
+
+        /// Any bytes at all read as they did, or are refused as they were.
+        #[test]
+        fn any_bytes_read_as_before(
+            bytes in prop::collection::vec(any::<u8>(), 0..200),
+            chosen in any::<u64>(),
+        ) {
+            let options = drawn_options(chosen, ',', 2);
+            if let Err(what) = agree(&bytes, &options, &chunk_sizes(bytes.len())) {
+                prop_assert!(false, "{}", what);
+            }
+        }
+
+        /// A number read the short way is the number the rule reads, to the bit, in every
+        /// number format the options can express, the absurd ones included: a decimal mark
+        /// or a separator that is itself a digit or a minus sign.
+        #[test]
+        fn numbers_read_the_short_way_are_the_numbers_of_the_rule(
+            text in prop_oneof![
+                prop::string::string_regex("[-+]?[0-9]{0,19}").unwrap(),
+                prop::string::string_regex("-?[0-9]{0,16}[.,]?[0-9]{0,16}").unwrap(),
+                prop::string::string_regex("[-+]?[0-9]{0,4}[.,]?[0-9]{0,4}([eE][-+]?[0-9]{0,3})?").unwrap(),
+                prop::string::string_regex("[-+.,0-9eE ]{0,12}").unwrap(),
+            ],
+            decimal in prop::sample::select(vec![b'.', b'.', b',', b'5', b'-']),
+            thousands in prop::sample::select(vec![None, None, Some(b','), Some(b'.'), Some(b' '), Some(b'1'), Some(b'-')]),
+        ) {
+            let fmt = &NumberFormat { decimal, thousands };
+            prop_assert_eq!(super::super::parse_int(&text, fmt), super::parse_int(&text, fmt));
+            prop_assert_eq!(
+                super::super::parse_float(&text, fmt).map(f64::to_bits),
+                super::parse_float(&text, fmt).map(f64::to_bits)
+            );
+        }
+
+        /// The short ways taken for the commonest cells give what the general rules give: a
+        /// whole number of up to eighteen digits, a cell with no white space at its ends, a
+        /// cell compared with the `na_values:`, and the type guessed from values seen one at
+        /// a time.
+        #[test]
+        fn the_short_ways_give_what_the_rules_give(
+            texts in prop::collection::vec(
+                prop_oneof![
+                    prop::string::string_regex("[-+]?[0-9]{0,21}").unwrap(),
+                    prop::string::string_regex("[ \t\u{a0}\u{2003}\u{b}\u{c}\u{1c}\u{85}]{0,2}[-0-9a.NAen]{0,6}[ \n\r\u{a0}\u{1f}]{0,2}").unwrap(),
+                    prop::sample::select(ODD.to_vec()).prop_map(str::to_string),
+                    any::<String>(),
+                ],
+                0..12,
+            ),
+            chosen in any::<u64>(),
+        ) {
+            let options = drawn_options(chosen, ',', 3);
+            let fmt = &options.numbers;
+            let na = NaValues::new(&options);
+            let before: Vec<super::NaValue> = options
+                .na_values
+                .iter()
+                .map(|t| super::NaValue {
+                    text: t.trim().to_string(),
+                    number: super::parse_float(t.trim(), fmt),
+                })
+                .collect();
+            let mut guess = Guess::new();
+            let mut values: Vec<&str> = Vec::new();
+            for text in &texts {
+                prop_assert_eq!(super::super::parse_int(text, fmt), super::parse_int(text, fmt));
+                prop_assert_eq!(
+                    super::super::parse_float(text, fmt).map(f64::to_bits),
+                    super::parse_float(text, fmt).map(f64::to_bits)
+                );
+                prop_assert_eq!(super::super::trimmed(text), text.trim());
+                let now = match super::super::classify(text, &na, fmt) {
+                    super::super::Cell::Missing => (0, 0, ""),
+                    super::super::Cell::NaValue(i) => (1, i, ""),
+                    super::super::Cell::Value(value, number) => {
+                        if let Some(number) = number {
+                            let again = super::parse_float(value, fmt);
+                            prop_assert_eq!(number.map(f64::to_bits), again.map(f64::to_bits));
+                        }
+                        guess.see(value, fmt);
+                        values.push(value);
+                        (2, 0, value)
+                    }
+                };
+                let was = match super::classify(text, &before, fmt) {
+                    super::Cell::Missing => (0, 0, ""),
+                    super::Cell::NaValue(i) => (1, i, ""),
+                    super::Cell::Value(value) => (2, 0, value),
+                };
+                prop_assert_eq!(now, was);
+            }
+            prop_assert_eq!(guess.settle(), super::guess(values.into_iter(), fmt));
+        }
+    }
+}

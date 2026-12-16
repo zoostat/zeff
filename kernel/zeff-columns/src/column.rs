@@ -22,9 +22,66 @@ use arrow_array::{
     Float64Array, Int32Array, Int64Array, LargeBinaryArray, LargeStringArray, StringArray,
     StructArray, TimestampMicrosecondArray,
 };
+use arrow_buffer::{Buffer, NullBuffer, NullBufferBuilder, OffsetBuffer, ScalarBuffer};
 use arrow_schema::{DataType, Field, TimeUnit};
 use std::collections::HashSet;
 use std::sync::Arc;
+
+/// The rows of a column under construction that are `NA`: what a reader keeps beside the
+/// values it gathers in one buffer, and hands with them to [`Column::ints_from_parts`] and its
+/// siblings. Nothing is stored until the first `NA`, so a column without one costs nothing
+/// here and has no validity bitmap, as a column built value by value has none.
+#[derive(Debug)]
+pub struct Missing {
+    rows: NullBufferBuilder,
+}
+
+impl Default for Missing {
+    fn default() -> Missing {
+        Missing::new()
+    }
+}
+
+impl Missing {
+    pub fn new() -> Missing {
+        Missing {
+            rows: NullBufferBuilder::new(0),
+        }
+    }
+
+    /// `rows` more rows, of which those at the positions `missing` are `NA`. The positions
+    /// count from the first of these rows and rise; one that does not is passed over.
+    pub fn append(&mut self, rows: usize, missing: &[usize]) {
+        let mut done = 0usize;
+        for &at in missing {
+            if at < done || at >= rows {
+                continue;
+            }
+            self.rows.append_n_non_nulls(at - done);
+            self.rows.append_null();
+            done = at + 1;
+        }
+        self.rows.append_n_non_nulls(rows - done);
+    }
+
+    /// How many rows have been appended.
+    pub fn rows(&self) -> usize {
+        self.rows.len()
+    }
+
+    /// The validity of a column of `rows` rows: none when no row is `NA`. Rows never appended
+    /// hold values, and rows beyond the column are dropped, so that the buffers of a column
+    /// always agree in length.
+    fn validity(mut self, rows: usize) -> Option<NullBuffer> {
+        let have = self.rows.len();
+        if have < rows {
+            self.rows.append_n_non_nulls(rows - have);
+        } else {
+            self.rows.truncate(rows);
+        }
+        self.rows.finish().filter(|nulls| nulls.null_count() > 0)
+    }
+}
 
 /// The type of a column.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -240,6 +297,74 @@ impl Column {
     /// Microseconds since 1970-01-01 00:00:00 UTC.
     pub fn datetimes(values: impl IntoIterator<Item = Option<i64>>) -> Column {
         let array: TimestampMicrosecondArray = values.into_iter().collect();
+        column(Data::DateTime(array.with_timezone("UTC")))
+    }
+
+    // ----- building from whole buffers -----
+    //
+    // A reader of a large file gathers each column's values in one buffer and the rows that
+    // are `NA` in a [`Missing`] (release 0.11.0, step 16). The buffer becomes the column
+    // without a copy, and the column is the one the constructors above would have built from
+    // the same values one at a time: a row that is `NA` holds the type's zero (`0`, `0.0`, the
+    // empty text), and there is no validity bitmap when no row is `NA`.
+
+    /// An Int column from its values and the rows that are `NA`, which hold `0`.
+    pub fn ints_from_parts(values: Vec<i64>, missing: Missing) -> Column {
+        let nulls = missing.validity(values.len());
+        column(Data::Int(Int64Array::new(
+            ScalarBuffer::from(values),
+            nulls,
+        )))
+    }
+
+    /// A Float column from its values and the rows that are `NA`, which hold `0.0`. A `NaN`
+    /// is never stored (section 4.1): the caller has marked its row `NA`, and where one is
+    /// left among the values the column is built as [`Column::floats`] builds it, which makes
+    /// it `NA`; the second number says how many were.
+    pub fn floats_from_parts(values: Vec<f64>, missing: Missing) -> (Column, usize) {
+        let nulls = missing.validity(values.len());
+        if values.iter().any(|x| x.is_nan()) {
+            let rows = values.iter().enumerate().map(|(i, x)| match &nulls {
+                Some(nulls) if nulls.is_null(i) => None,
+                _ => Some(*x),
+            });
+            return Column::floats(rows);
+        }
+        let array = Float64Array::new(ScalarBuffer::from(values), nulls);
+        (column(Data::Float(array)), 0)
+    }
+
+    /// A Str column from the text of its values written one after another, where each value
+    /// ends, and the rows that are `NA`, which are empty. `offsets` has one entry more than
+    /// the column has rows: it starts at 0, never falls, and ends at the length of `text`.
+    /// `None` when it does not, or when a value would begin inside a character.
+    pub fn strs_from_parts(text: String, offsets: Vec<i64>, missing: Missing) -> Option<Column> {
+        let rises = offsets.first() == Some(&0) && offsets.windows(2).all(|w| w[0] <= w[1]);
+        let ends = offsets.last().and_then(|last| usize::try_from(*last).ok());
+        if !rises || ends != Some(text.len()) {
+            return None;
+        }
+        let nulls = missing.validity(offsets.len() - 1);
+        let offsets = OffsetBuffer::new(ScalarBuffer::from(offsets));
+        let array =
+            LargeStringArray::try_new(offsets, Buffer::from_vec(text.into_bytes()), nulls).ok()?;
+        Some(column(Data::Str(array)))
+    }
+
+    /// A Date column from days since 1970-01-01 and the rows that are `NA`, which hold `0`.
+    pub fn dates_from_parts(values: Vec<i32>, missing: Missing) -> Column {
+        let nulls = missing.validity(values.len());
+        column(Data::Date(Date32Array::new(
+            ScalarBuffer::from(values),
+            nulls,
+        )))
+    }
+
+    /// A DateTime column from microseconds since 1970-01-01 00:00:00 UTC and the rows that
+    /// are `NA`, which hold `0`.
+    pub fn datetimes_from_parts(values: Vec<i64>, missing: Missing) -> Column {
+        let nulls = missing.validity(values.len());
+        let array = TimestampMicrosecondArray::new(ScalarBuffer::from(values), nulls);
         column(Data::DateTime(array.with_timezone("UTC")))
     }
 

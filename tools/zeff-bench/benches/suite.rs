@@ -7,8 +7,9 @@ use std::time::Duration;
 
 use criterion::{Criterion, criterion_group, criterion_main};
 use zeff_bench::{
-    RANK_SUM_EXPECTED, RANK_SUM_ROWS, SIZES, aggregate_by, chain, csv, digests, import, mean_by,
-    mismatches, rank_sum, reg, reg_two_way, summary_by, with_units,
+    LONG_ROWS, RANK_SUM_EXPECTED, RANK_SUM_ROWS, SIZES, WIDE_ROWS, aggregate_by, chain, csv,
+    digests, import, large_csv, large_mismatch, mean_by, mismatches, rank_sum, reg, reg_two_way,
+    summary_by, with_units,
 };
 
 fn suite(c: &mut Criterion) {
@@ -57,6 +58,20 @@ fn suite(c: &mut Criterion) {
     group.sample_size(10);
     group.measurement_time(Duration::from_secs(10));
     group.bench_function("rank-sum test", |b| b.iter(|| rank_sum(black_box(&bytes))));
+    group.finish();
+    // The long and the wide file of open decision #339, at the sizes of the review's files
+    // (release 0.11.0, step 16): 6,841,121 rows of four variables, and 30,490 rows of 1,919.
+    let mut group = c.benchmark_group("large files");
+    group.sample_size(10);
+    group.measurement_time(Duration::from_secs(20));
+    for (name, rows) in [("long", LONG_ROWS[1]), ("wide", WIDE_ROWS[1])] {
+        let bytes = large_csv(name, rows);
+        let wrong = large_mismatch(name, rows, &import(&bytes));
+        assert_eq!(wrong, None, "a frame differs from its stored digest");
+        group.bench_function(format!("import, the {name} file"), |b| {
+            b.iter(|| import(black_box(&bytes)))
+        });
+    }
     group.finish();
 }
 
