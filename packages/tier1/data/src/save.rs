@@ -11,9 +11,10 @@
 //! is the same frame packed small, with the fixed settings and the keys of the Zeff Parquet
 //! profile, and a panel by unit and time (step 20; Engine and Project Specification, section
 //! 8.7). An Excel workbook, `.xlsx`, is one sheet with the names in its first row, and a note
-//! says what it holds otherwise than the frame (step 21; `excel.rs`). Stata arrives at its own
-//! step of release 0.11.0 and is refused by name until then. The bytes written are the same on
-//! every target: the conformance report carries them.
+//! says what it holds otherwise than the frame (step 21; `excel.rs`). A Stata file, `.dta`, is
+//! written in the version `version:` names, 118 unless given, with its labels, and a note
+//! says what it holds otherwise than the frame (step 22; `stata.rs`). The bytes written are the
+//! same on every target: the conformance report carries them.
 
 use std::sync::Arc;
 use zeff_columns::{Column, ColumnType, Table, Value as Cell};
@@ -124,6 +125,7 @@ enum Format {
     Arrow,
     Parquet,
     Xlsx,
+    Dta,
 }
 
 /// The version of the engine, which a kept file names under the profile's key `zeff.engine`.
@@ -133,7 +135,6 @@ const ENGINE: &str = env!("CARGO_PKG_VERSION");
 /// A format of a later release, with the release that brings it.
 fn later(name: &str) -> Option<(&'static str, &'static str)> {
     match name {
-        "dta" | "stata" => Some(("Stata", "0.11.0")),
         "json" => Some(("JSON", "0.11.0")),
         "sav" | "spss" => Some(("SPSS", "1.1")),
         _ => None,
@@ -180,11 +181,12 @@ pub fn save(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         "arrow" | "feather" => Format::Arrow,
         "parquet" | "pq" => Format::Parquet,
         "xlsx" | "excel" => Format::Xlsx,
+        "dta" | "stata" => Format::Dta,
         other => {
             let d = if let Some((what, release)) = later(other) {
                 Diagnostic::error(
                     "Z0716",
-                    format!("`save` writes {what} files from release {release}. This release writes CSV, TSV, Arrow, Parquet and Excel"),
+                    format!("`save` writes {what} files from release {release}. This release writes CSV, TSV, Arrow, Parquet, Excel and Stata"),
                 )
                 .primary(
                     if format_option.is_some() { ctx.span_of(2) } else { span },
@@ -214,7 +216,7 @@ pub fn save(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                     if format_option.is_some() { ctx.span_of(2) } else { span },
                     "not a format of `save`",
                 )
-                .help("this release writes `.csv`, `.tsv`, `.parquet`, `.arrow` and `.xlsx`. Stata comes with release 0.11.0")
+                .help("this release writes `.csv`, `.tsv`, `.parquet`, `.arrow`, `.xlsx` and `.dta`")
             };
             return Err(fail(d.in_file(ctx.script)));
         }
@@ -224,14 +226,84 @@ pub fn save(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     let delim = match format {
         Format::Csv => b',',
         Format::Tsv => b'\t',
-        Format::Arrow | Format::Parquet | Format::Xlsx => 0,
+        Format::Arrow | Format::Parquet | Format::Xlsx | Format::Dta => 0,
     };
     // Whether the file has its rows in another order than the frame: a panel in a Parquet
     // file, by unit and time.
     let mut by_panel = None;
     // What a workbook holds otherwise than the frame, said after the file is written.
     let mut departures = Vec::new();
-    let bytes = if let Format::Xlsx = format {
+    let bytes = if let Format::Dta = format {
+        // `bom:` and `codes:` say how text is written. A Stata file keeps a category as its
+        // codes with their labels, and nothing is left to choose.
+        for (at, name) in [(3, "bom"), (4, "codes")] {
+            if args.get(at).is_some() {
+                return Err(fail(
+                    Diagnostic::error("Z0401", format!("`{name}:` does not apply to a Stata file"))
+                        .in_file(ctx.script)
+                        .primary(
+                            ctx.span_of(at),
+                            if name == "bom" {
+                                "an option for CSV and TSV"
+                            } else {
+                                "an option for CSV, TSV and Excel"
+                            },
+                        )
+                        .help(format!(
+                            "leave `{name}:` out. A Stata file keeps each number as it is, and a category as its codes with their labels"
+                        )),
+                ));
+            }
+        }
+        let version = match args.get(5) {
+            Some(Value::Int(version)) => match u16::try_from(*version) {
+                Ok(version) if zeff_columns::dta_write::VERSIONS.contains(&version) => version,
+                _ => {
+                    let asked = *version;
+                    let help = match asked {
+                        8..=19 => {
+                            let format = match asked {
+                                8 | 9 => "113",
+                                10 | 11 => "114",
+                                12 => "115",
+                                13 => "117",
+                                _ => "118, the default",
+                            };
+                            format!(
+                                "`version:` is the number of the file format, not the release of Stata. Stata {asked} reads version {format}"
+                            )
+                        }
+                        _ => "leave `version:` out for 118, which Stata 14 and later read. 117 is for Stata 13, 115 for Stata 12, 114 for Stata 10 and 11, and 113 for Stata 8 and 9".to_owned(),
+                    };
+                    return Err(fail(
+                        Diagnostic::error(
+                            "Z0401",
+                            format!("`version: {asked}` is not a version of Stata files that `save` writes"),
+                        )
+                        .in_file(ctx.script)
+                        .primary(ctx.span_of(5), "113, 114, 115, 117, 118 or 119")
+                        .help(help),
+                    ));
+                }
+            },
+            _ => zeff_columns::dta_write::DEFAULT_VERSION,
+        };
+        frame.table.compact();
+        let refused = |refusal: zeff_columns::dta_write::Refusal| {
+            let (message, label, help) = crate::stata::refusal_words(&refusal, version);
+            let d = match refusal {
+                zeff_columns::dta_write::Refusal::Kind { .. } => {
+                    Diagnostic::error("Z0401", message).primary(ctx.span_of(0), label)
+                }
+                _ => Diagnostic::error("Z0707", format!("cannot write `{path}`: {message}"))
+                    .primary(span, label),
+            };
+            fail(d.help(help).in_file(ctx.script))
+        };
+        let checked = zeff_columns::dta_write::check(&frame.table, version).map_err(refused)?;
+        departures = crate::stata::departures_said(&checked);
+        zeff_columns::dta_write::write(&frame.table, version).map_err(refused)?
+    } else if let Format::Xlsx = format {
         if args.get(3).is_some() {
             return Err(fail(
                 Diagnostic::error("Z0401", "`bom:` does not apply to an Excel workbook")

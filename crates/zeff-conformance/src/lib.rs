@@ -2405,6 +2405,58 @@ fn parquet_cases() -> Vec<Line> {
     lines
 }
 
+/// Stata files written (release 0.11.0, step 22; Language Reference, section 6.1, "Saving"):
+/// a frame of every computable type with the values a Stata file holds otherwise (an
+/// infinity, a number beyond Stata's largest, a whole number past 2^53, a datetime with
+/// microseconds, a missing text, a text too long for a fixed width), in each of the six
+/// versions `version:` takes, the built-in wages, and a frame without rows. The four targets
+/// prove the bytes of each file identical, which holds the layout of each version, the choice
+/// of each storage type and the Windows-1252 text of the older versions to one form. A Stata
+/// file names no engine and has no time stamp, so these lines do not change with either.
+fn stata_cases() -> Vec<Line> {
+    use std::path::Path;
+    use zeff_engine::fs::MemoryFileSystem;
+    use zeff_engine::project::Project;
+    let fs = MemoryFileSystem::new();
+    fs.add_file(
+        "/x/zeff.toml",
+        format!(
+            "[project]\nname = \"x\"\nzeff = \"{}\"\nedition = \"preview\"\n",
+            zeff_engine::VERSION
+        ),
+    );
+    let project = match Project::open(&fs, Path::new("/x")) {
+        Ok(project) => project,
+        Err(_) => return vec![text("stata/save", "the project did not open")],
+    };
+    let saved = "let s = frame(id = [1, 2, 3, 9007199254740993], x = [1.5, -0.0, 1e308, Inf], flag = [true, false, NA, true], note = [\"plain\", \"naïve café\", \"two\\nlines\", NA], day = [date(\"2024-01-01\"), date(\"1900-02-28\"), NA, date(\"1959-12-31\")], at = [datetime(\"2024-01-01T09:30:00.123456\"), NA, datetime(\"1969-12-31T23:59:59\"), datetime(\"1900-03-01T00:00:00\")], level = [\"low\", \"high\", \"mid\", NA], small = [100, -127, NA, 0], middle = [101, -32767, NA, 32740], large = [32741, -2147483647, NA, 2147483620]).add(level = category(level, levels: [\"low\", \"mid\", \"high\"])).label(x, \"A measure, in €\")\ns.save(\"sample.dta\")\ns.save(\"sample_113.dta\", version: 113)\ns.save(\"sample_114.dta\", version: 114)\ns.save(\"sample_115.dta\", version: 115)\ns.save(\"sample_117.dta\", version: 117)\ns.save(\"sample_119.dta\", version: 119)\ns.add(long = pad(note, 2100)).save(\"long.dta\")\ns.add(long = pad(note, 2100)).save(\"long_117.dta\", version: 117)\ns.add(long = pad(note, 2100)).save(\"long_119.dta\", version: 119)\ndataset(wages).save(\"wages.dta\")\ns.head(0).save(\"empty.dta\")\n";
+    let outcome = run_script(&fs, &project, "scripts/main.zeff", saved);
+    let file = |name: &str| {
+        zeff_engine::fs::FileSystem::read(&fs, Path::new(&format!("/x/output/{name}")))
+            .unwrap_or_else(|_| b"(not written)".to_vec())
+    };
+    let mut lines = vec![
+        text("stata/save/stdout", &outcome.output.stdout),
+        text("stata/save/stderr", &outcome.output.stderr),
+    ];
+    for name in [
+        "sample.dta",
+        "sample_113.dta",
+        "sample_114.dta",
+        "sample_115.dta",
+        "sample_117.dta",
+        "sample_119.dta",
+        "long.dta",
+        "long_117.dta",
+        "long_119.dta",
+        "wages.dta",
+        "empty.dta",
+    ] {
+        lines.push(bytes(&format!("stata/save/{name}"), &file(name)));
+    }
+    lines
+}
+
 /// Excel workbooks written (release 0.11.0, step 21; Language Reference, section 6.1,
 /// "Saving"): a frame of every computable type with the values a workbook holds otherwise
 /// (an infinity, a day before 1900, a datetime with microseconds), the same with its codes, the
@@ -4844,6 +4896,7 @@ fn all_cases() -> Vec<Line> {
     lines.extend(arrow_cases());
     lines.extend(parquet_cases());
     lines.extend(excel_cases());
+    lines.extend(stata_cases());
     lines.extend(builtin_fixture_cases());
     lines.extend(export_cases());
     lines.extend(tools_cases());

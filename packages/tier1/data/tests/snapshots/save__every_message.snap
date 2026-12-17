@@ -2,13 +2,13 @@
 source: packages/tier1/data/tests/save.rs
 expression: out
 ---
-frame(x = [1]).save("output/x.dta")
+frame(x = [1]).save("output/x.sav")
 ---
-error[Z0716]: `save` writes Stata files from release 0.11.0. This release writes CSV, TSV, Arrow, Parquet and Excel
+error[Z0716]: `save` writes SPSS files from release 1.1. This release writes CSV, TSV, Arrow, Parquet, Excel and Stata
  --> scripts/main.zeff:1:21
   |
-1 | frame(x = [1]).save("output/x.dta")
-  |                     ^^^^^^^^^^^^^^ Stata arrives with release 0.11.0
+1 | frame(x = [1]).save("output/x.sav")
+  |                     ^^^^^^^^^^^^^^ SPSS arrives with release 1.1
   |
   = help: write `.csv` or `.tsv` for now, or `.parquet` or `.arrow`, which keep every type and label
 
@@ -30,11 +30,11 @@ error[Z0716]: `.docx` is not a format `save` writes
 1 | frame(x = [1]).save("output/x.docx")
   |                     ^^^^^^^^^^^^^^^ not a format of `save`
   |
-  = help: this release writes `.csv`, `.tsv`, `.parquet`, `.arrow` and `.xlsx`. Stata comes with release 0.11.0
+  = help: this release writes `.csv`, `.tsv`, `.parquet`, `.arrow`, `.xlsx` and `.dta`
 
 frame(x = [1]).save("x.csv", format: "json")
 ---
-error[Z0716]: `save` writes JSON files from release 0.11.0. This release writes CSV, TSV, Arrow, Parquet and Excel
+error[Z0716]: `save` writes JSON files from release 0.11.0. This release writes CSV, TSV, Arrow, Parquet, Excel and Stata
  --> scripts/main.zeff:1:38
   |
 1 | frame(x = [1]).save("x.csv", format: "json")
@@ -87,7 +87,7 @@ note: saved output/x.xlsx, 1 row × 1 variable (line 1)
 
 frame(x = [1]).save("output/x.csv", format: "sav")
 ---
-error[Z0716]: `save` writes SPSS files from release 1.1. This release writes CSV, TSV, Arrow, Parquet and Excel
+error[Z0716]: `save` writes SPSS files from release 1.1. This release writes CSV, TSV, Arrow, Parquet, Excel and Stata
  --> scripts/main.zeff:1:45
   |
 1 | frame(x = [1]).save("output/x.csv", format: "sav")

@@ -1,0 +1,135 @@
+---
+source: packages/tier1/data/tests/stata.rs
+expression: out
+---
+frame(x = [1]).save("output/x.dta", bom: true)
+---
+error[Z0401]: `bom:` does not apply to a Stata file
+ --> scripts/main.zeff:1:42
+  |
+1 | frame(x = [1]).save("output/x.dta", bom: true)
+  |                                          ^^^^ an option for CSV and TSV
+  |
+  = help: leave `bom:` out. A Stata file keeps each number as it is, and a category as its codes with their labels
+
+frame(x = [1]).save("output/x.dta", codes: true)
+---
+error[Z0401]: `codes:` does not apply to a Stata file
+ --> scripts/main.zeff:1:44
+  |
+1 | frame(x = [1]).save("output/x.dta", codes: true)
+  |                                            ^^^^ an option for CSV, TSV and Excel
+  |
+  = help: leave `codes:` out. A Stata file keeps each number as it is, and a category as its codes with their labels
+
+frame(x = [1]).save("output/x.dta", version: 14)
+---
+error[Z0401]: `version: 14` is not a version of Stata files that `save` writes
+ --> scripts/main.zeff:1:46
+  |
+1 | frame(x = [1]).save("output/x.dta", version: 14)
+  |                                              ^^ 113, 114, 115, 117, 118 or 119
+  |
+  = help: `version:` is the number of the file format, not the release of Stata. Stata 14 reads version 118, the default
+
+frame(x = [1]).save("output/x.dta", version: 116)
+---
+error[Z0401]: `version: 116` is not a version of Stata files that `save` writes
+ --> scripts/main.zeff:1:46
+  |
+1 | frame(x = [1]).save("output/x.dta", version: 116)
+  |                                              ^^^ 113, 114, 115, 117, 118 or 119
+  |
+  = help: leave `version:` out for 118, which Stata 14 and later read. 117 is for Stata 13, 115 for Stata 12, 114 for Stata 10 and 11, and 113 for Stata 8 and 9
+
+frame(x = [1]).save("output/x.dta", version: -1)
+---
+error[Z0401]: `version: -1` is not a version of Stata files that `save` writes
+ --> scripts/main.zeff:1:46
+  |
+1 | frame(x = [1]).save("output/x.dta", version: -1)
+  |                                              ^^ 113, 114, 115, 117, 118 or 119
+  |
+  = help: leave `version:` out for 118, which Stata 14 and later read. 117 is for Stata 13, 115 for Stata 12, 114 for Stata 10 and 11, and 113 for Stata 8 and 9
+
+import("data/opaque.arrow").save("output/x.dta")
+---
+note: data/opaque.arrow read as Arrow: 6 rows × 6 variables, types as the file gives them. The file carries no labels, value labels or categories (line 1)
+error[Z0401]: `tags` is a column of List that a Stata file cannot hold
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/opaque.arrow").save("output/x.dta")
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ a frame with a column Stata has no type for
+  |
+  = help: `drop(tags)` before saving, or save as `.parquet` or `.arrow`, which keep every type
+
+frame(x = [1]).save("output/x.dta", version: 13)
+---
+error[Z0401]: `version: 13` is not a version of Stata files that `save` writes
+ --> scripts/main.zeff:1:46
+  |
+1 | frame(x = [1]).save("output/x.dta", version: 13)
+  |                                              ^^ 113, 114, 115, 117, 118 or 119
+  |
+  = help: `version:` is the number of the file format, not the release of Stata. Stata 13 reads version 117
+
+frame(s = [pad("x", 245), "a"]).save("output/x.dta", version: 115)
+---
+error[Z0707]: cannot write `output/x.dta`: row 1 of `s` holds a text of 245 characters, more than the 244 a Stata file of version 115 holds
+ --> scripts/main.zeff:1:38
+  |
+1 | frame(s = [pad("x", 245), "a"]).save("output/x.dta", version: 115)
+  |                                      ^^^^^^^^^^^^^^ a text too long for this version
+  |
+  = help: save with `version: 118`, the default, which holds text of any length, or shorten the text with `substr`
+
+frame(s = ["a", "λ"]).save("output/x.dta", version: 117)
+---
+error[Z0707]: cannot write `output/x.dta`: row 2 of `s` holds `λ`, which a Stata file of version 117 cannot hold
+ --> scripts/main.zeff:1:28
+  |
+1 | frame(s = ["a", "λ"]).save("output/x.dta", version: 117)
+  |                            ^^^^^^^^^^^^^^ a character outside Windows-1252
+  |
+  = help: the versions before 118 hold text in Windows-1252, the characters of western Europe. Save with `version: 118`, the default, which holds every character
+
+frame(x = [1]).label(x, "A measure of λ").save("output/x.dta", version: 114)
+---
+error[Z0707]: cannot write `output/x.dta`: a label of `x` holds `λ`, which a Stata file of version 114 cannot hold
+ --> scripts/main.zeff:1:48
+  |
+1 | frame(x = [1]).label(x, "A measure of λ").save("output/x.dta", version: 114)
+  |                                                ^^^^^^^^^^^^^^ a character outside Windows-1252
+  |
+  = help: the versions before 118 hold text in Windows-1252, the characters of western Europe. Save with `version: 118`, the default, which holds every character
+
+frame(s = ["a\u{0}b"]).save("output/x.dta")
+---
+error[Z0707]: cannot write `output/x.dta`: row 1 of `s` holds a text with a NUL character, where a Stata text ends
+ --> scripts/main.zeff:1:29
+  |
+1 | frame(s = ["a\u{0}b"]).save("output/x.dta")
+  |                             ^^^^^^^^^^^^^^ a text Stata would cut short
+  |
+  = help: take the character out of the text first, or save as `.parquet` or `.arrow`, which keep the text as it is
+
+frame(x = [1]).save("output/x.dta")
+---
+note: saved output/x.dta, 1 row × 1 variable (line 1)
+
+frame(x = [1]).save("output/x.out", format: "stata")
+---
+note: saved output/x.out, 1 row × 1 variable (line 1)
+
+frame(x = [1]).save("output/x.dta", version: 113)
+---
+note: saved output/x.dta, 1 row × 1 variable (line 1)
+
+frame(at = [datetime("2024-01-01T09:30:00.123456"), NA], x = [Inf, 1e308], big = [9007199254740993, 1], s = ["a", NA], g = ["a", NA]).add(g = category(g)).label(x, "A measure").save("output/x.dta")
+---
+note: `g` replaced the variable of that name (line 1)
+note: saved output/x.dta, 2 rows × 5 variables. Stata keeps no time zone, so `at` is written as clock times in UTC. 1 time in `at` is rounded to the millisecond, the finest a time of Stata holds. 2 values in `x` are infinite or beyond the largest number Stata holds, and are written as missing. 1 whole number in `big` is beyond 2^53 in size, which Stata holds only to the nearest number it can. 1 missing text in `s` is written as empty text, as a text of Stata has no missing value (line 1)
+
+dataset(wages).save("output/wages.dta")
+---
+note: saved output/wages.dta, 18,412 rows × 11 variables. The panel declaration is not written, and `.parquet` or `.arrow` keep it (line 1)

@@ -160,3 +160,13 @@ Steps 11 and 12 closed the loopholes of #231 in the engine. A script writes into
 
 **Next.** Step 22, `[engine]` (model 1 · high): Stata files.
 
+## 18 December 2026, step 22: Stata files written
+
+**Done.** The step was split: 22 writes Stata files and 22b reads them. `save` now writes `.dta` files with their variable labels and value labels, in version 118 (Stata 14 and later) or, with `version:`, in 113, 114, 115, 117 or 119. Each variable goes into the smallest of Stata's types that holds it, categories become labelled codes, dates, datetimes and periods take Stata's formats, and the note says what the file holds otherwise than the frame. The same frame gives the same bytes on every machine. The help page of `save`, the page of Z0716 and one sentence of section 6.1 follow.
+
+**Green.** The routine and the web tests. R's `haven` 2.5.5 reads thirteen kept files in all six versions to the frame that was saved, value by value, numbers to the last bit. A second check, written from Stata's own description of each version, accounts for every byte of fourteen files. No Stata wrote or read a file, and the record says so.
+
+**For the owner.** #411, the rules for Stata files, was decided by the recommended option and is his to overturn: the versions written, the smallest type for each variable, a missing text as an empty text, an infinity as missing, Windows-1252 for the versions before 118, a period by ISO week refused. Three readings of `haven` differ from Stata's own description, the gravest that it reads a long text of a version 119 file as empty. The file follows Stata, and the help page says so. The action from step 18 on `arrow` 24.0.0 and 25.0.1 still stands.
+
+**Next.** Step 22b, `[engine]` (model 1 · high): Stata files read.
+

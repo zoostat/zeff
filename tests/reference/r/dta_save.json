@@ -1,0 +1,2909 @@
+{
+ "reference": {
+  "software": "R version 4.6.0 (2026-04-24)",
+  "haven": "2.5.5",
+  "note": "numbers with 17 significant digits; dates in days and datetimes in milliseconds since 1970; no Stata wrote or read a file"
+ },
+ "files": {
+  "sample.dta": {
+   "names": [
+    "id",
+    "x",
+    "flag",
+    "note",
+    "day",
+    "at",
+    "level"
+   ],
+   "rows": 8,
+   "variables": {
+    "id": {
+     "class": "numeric",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+     ]
+    },
+    "x": {
+     "class": "numeric",
+     "format": "%10.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "1.5",
+      "-0",
+      "0.10000000000000001",
+      null,
+      "123456789.12345679",
+      null,
+      "1.0000000000000001e+300",
+      "120"
+     ]
+    },
+    "flag": {
+     "class": "numeric",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "1",
+      "0",
+      null,
+      "1",
+      "0",
+      "1",
+      null,
+      "0"
+     ]
+    },
+    "note": {
+     "class": "character",
+     "format": "%13s",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "plain",
+      "with, comma",
+      "with \"quotes\"",
+      "two\nlines",
+      "",
+      "",
+      " padded",
+      "naïve café"
+     ]
+    },
+    "day": {
+     "class": "Date",
+     "format": "%td",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "0",
+      "19723",
+      null,
+      "-25567",
+      "2932896",
+      "1",
+      "-1",
+      "18000"
+     ]
+    },
+    "at": {
+     "class": "POSIXct",
+     "format": "%tc",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "0",
+      "1704067200000",
+      null,
+      "1704067200123",
+      "-1000",
+      "86400000",
+      "0",
+      "1000"
+     ]
+    },
+    "level": {
+     "class": "haven_labelled",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [
+      {
+       "code": "1",
+       "label": "low"
+      },
+      {
+       "code": "2",
+       "label": "mid"
+      },
+      {
+       "code": "3",
+       "label": "high"
+      }
+     ],
+     "converted": [],
+     "values": [
+      "1",
+      "3",
+      "2",
+      null,
+      "3",
+      "1",
+      "2",
+      "3"
+     ]
+    }
+   }
+  },
+  "sample_113.dta": {
+   "names": [
+    "id",
+    "x",
+    "flag",
+    "note",
+    "day",
+    "at",
+    "level"
+   ],
+   "rows": 8,
+   "variables": {
+    "id": {
+     "class": "numeric",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+     ]
+    },
+    "x": {
+     "class": "numeric",
+     "format": "%10.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "1.5",
+      "-0",
+      "0.10000000000000001",
+      null,
+      "123456789.12345679",
+      null,
+      "1.0000000000000001e+300",
+      "120"
+     ]
+    },
+    "flag": {
+     "class": "numeric",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "1",
+      "0",
+      null,
+      "1",
+      "0",
+      "1",
+      null,
+      "0"
+     ]
+    },
+    "note": {
+     "class": "character",
+     "format": "%13s",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "plain",
+      "with, comma",
+      "with \"quotes\"",
+      "two\nlines",
+      "",
+      "",
+      " padded",
+      "naïve café"
+     ]
+    },
+    "day": {
+     "class": "Date",
+     "format": "%td",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "0",
+      "19723",
+      null,
+      "-25567",
+      "2932896",
+      "1",
+      "-1",
+      "18000"
+     ]
+    },
+    "at": {
+     "class": "POSIXct",
+     "format": "%tc",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "0",
+      "1704067200000",
+      null,
+      "1704067200123",
+      "-1000",
+      "86400000",
+      "0",
+      "1000"
+     ]
+    },
+    "level": {
+     "class": "haven_labelled",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [
+      {
+       "code": "1",
+       "label": "low"
+      },
+      {
+       "code": "2",
+       "label": "mid"
+      },
+      {
+       "code": "3",
+       "label": "high"
+      }
+     ],
+     "converted": [],
+     "values": [
+      "1",
+      "3",
+      "2",
+      null,
+      "3",
+      "1",
+      "2",
+      "3"
+     ]
+    }
+   }
+  },
+  "sample_114.dta": {
+   "names": [
+    "id",
+    "x",
+    "flag",
+    "note",
+    "day",
+    "at",
+    "level"
+   ],
+   "rows": 8,
+   "variables": {
+    "id": {
+     "class": "numeric",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+     ]
+    },
+    "x": {
+     "class": "numeric",
+     "format": "%10.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "1.5",
+      "-0",
+      "0.10000000000000001",
+      null,
+      "123456789.12345679",
+      null,
+      "1.0000000000000001e+300",
+      "120"
+     ]
+    },
+    "flag": {
+     "class": "numeric",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "1",
+      "0",
+      null,
+      "1",
+      "0",
+      "1",
+      null,
+      "0"
+     ]
+    },
+    "note": {
+     "class": "character",
+     "format": "%13s",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "plain",
+      "with, comma",
+      "with \"quotes\"",
+      "two\nlines",
+      "",
+      "",
+      " padded",
+      "naïve café"
+     ]
+    },
+    "day": {
+     "class": "Date",
+     "format": "%td",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "0",
+      "19723",
+      null,
+      "-25567",
+      "2932896",
+      "1",
+      "-1",
+      "18000"
+     ]
+    },
+    "at": {
+     "class": "POSIXct",
+     "format": "%tc",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "0",
+      "1704067200000",
+      null,
+      "1704067200123",
+      "-1000",
+      "86400000",
+      "0",
+      "1000"
+     ]
+    },
+    "level": {
+     "class": "haven_labelled",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [
+      {
+       "code": "1",
+       "label": "low"
+      },
+      {
+       "code": "2",
+       "label": "mid"
+      },
+      {
+       "code": "3",
+       "label": "high"
+      }
+     ],
+     "converted": [],
+     "values": [
+      "1",
+      "3",
+      "2",
+      null,
+      "3",
+      "1",
+      "2",
+      "3"
+     ]
+    }
+   }
+  },
+  "sample_115.dta": {
+   "names": [
+    "id",
+    "x",
+    "flag",
+    "note",
+    "day",
+    "at",
+    "level"
+   ],
+   "rows": 8,
+   "variables": {
+    "id": {
+     "class": "numeric",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+     ]
+    },
+    "x": {
+     "class": "numeric",
+     "format": "%10.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "1.5",
+      "-0",
+      "0.10000000000000001",
+      null,
+      "123456789.12345679",
+      null,
+      "1.0000000000000001e+300",
+      "120"
+     ]
+    },
+    "flag": {
+     "class": "numeric",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "1",
+      "0",
+      null,
+      "1",
+      "0",
+      "1",
+      null,
+      "0"
+     ]
+    },
+    "note": {
+     "class": "character",
+     "format": "%13s",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "plain",
+      "with, comma",
+      "with \"quotes\"",
+      "two\nlines",
+      "",
+      "",
+      " padded",
+      "naïve café"
+     ]
+    },
+    "day": {
+     "class": "Date",
+     "format": "%td",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "0",
+      "19723",
+      null,
+      "-25567",
+      "2932896",
+      "1",
+      "-1",
+      "18000"
+     ]
+    },
+    "at": {
+     "class": "POSIXct",
+     "format": "%tc",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "0",
+      "1704067200000",
+      null,
+      "1704067200123",
+      "-1000",
+      "86400000",
+      "0",
+      "1000"
+     ]
+    },
+    "level": {
+     "class": "haven_labelled",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [
+      {
+       "code": "1",
+       "label": "low"
+      },
+      {
+       "code": "2",
+       "label": "mid"
+      },
+      {
+       "code": "3",
+       "label": "high"
+      }
+     ],
+     "converted": [],
+     "values": [
+      "1",
+      "3",
+      "2",
+      null,
+      "3",
+      "1",
+      "2",
+      "3"
+     ]
+    }
+   }
+  },
+  "sample_117.dta": {
+   "names": [
+    "id",
+    "x",
+    "flag",
+    "note",
+    "day",
+    "at",
+    "level"
+   ],
+   "rows": 8,
+   "variables": {
+    "id": {
+     "class": "numeric",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+     ]
+    },
+    "x": {
+     "class": "numeric",
+     "format": "%10.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "1.5",
+      "-0",
+      "0.10000000000000001",
+      null,
+      "123456789.12345679",
+      null,
+      "1.0000000000000001e+300",
+      "120"
+     ]
+    },
+    "flag": {
+     "class": "numeric",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "1",
+      "0",
+      null,
+      "1",
+      "0",
+      "1",
+      null,
+      "0"
+     ]
+    },
+    "note": {
+     "class": "character",
+     "format": "%13s",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "plain",
+      "with, comma",
+      "with \"quotes\"",
+      "two\nlines",
+      "",
+      "",
+      " padded",
+      "naïve café"
+     ]
+    },
+    "day": {
+     "class": "Date",
+     "format": "%td",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "0",
+      "19723",
+      null,
+      "-25567",
+      "2932896",
+      "1",
+      "-1",
+      "18000"
+     ]
+    },
+    "at": {
+     "class": "POSIXct",
+     "format": "%tc",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "0",
+      "1704067200000",
+      null,
+      "1704067200123",
+      "-1000",
+      "86400000",
+      "0",
+      "1000"
+     ]
+    },
+    "level": {
+     "class": "haven_labelled",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [
+      {
+       "code": "1",
+       "label": "low"
+      },
+      {
+       "code": "2",
+       "label": "mid"
+      },
+      {
+       "code": "3",
+       "label": "high"
+      }
+     ],
+     "converted": [],
+     "values": [
+      "1",
+      "3",
+      "2",
+      null,
+      "3",
+      "1",
+      "2",
+      "3"
+     ]
+    }
+   }
+  },
+  "sample_119.dta": {
+   "names": [
+    "id",
+    "x",
+    "flag",
+    "note",
+    "day",
+    "at",
+    "level"
+   ],
+   "rows": 8,
+   "variables": {
+    "id": {
+     "class": "numeric",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+     ]
+    },
+    "x": {
+     "class": "numeric",
+     "format": "%10.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "1.5",
+      "-0",
+      "0.10000000000000001",
+      null,
+      "123456789.12345679",
+      null,
+      "1.0000000000000001e+300",
+      "120"
+     ]
+    },
+    "flag": {
+     "class": "numeric",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "1",
+      "0",
+      null,
+      "1",
+      "0",
+      "1",
+      null,
+      "0"
+     ]
+    },
+    "note": {
+     "class": "character",
+     "format": "%13s",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "plain",
+      "with, comma",
+      "with \"quotes\"",
+      "two\nlines",
+      "",
+      "",
+      " padded",
+      "naïve café"
+     ]
+    },
+    "day": {
+     "class": "Date",
+     "format": "%td",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "0",
+      "19723",
+      null,
+      "-25567",
+      "2932896",
+      "1",
+      "-1",
+      "18000"
+     ]
+    },
+    "at": {
+     "class": "POSIXct",
+     "format": "%tc",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "0",
+      "1704067200000",
+      null,
+      "1704067200123",
+      "-1000",
+      "86400000",
+      "0",
+      "1000"
+     ]
+    },
+    "level": {
+     "class": "haven_labelled",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [
+      {
+       "code": "1",
+       "label": "low"
+      },
+      {
+       "code": "2",
+       "label": "mid"
+      },
+      {
+       "code": "3",
+       "label": "high"
+      }
+     ],
+     "converted": [],
+     "values": [
+      "1",
+      "3",
+      "2",
+      null,
+      "3",
+      "1",
+      "2",
+      "3"
+     ]
+    }
+   }
+  },
+  "edges.dta": {
+   "names": [
+    "whole_byte",
+    "whole_int",
+    "whole_long",
+    "whole_big",
+    "real",
+    "text",
+    "long_text",
+    "day",
+    "at",
+    "group",
+    "year",
+    "quarter",
+    "month",
+    "daily",
+    "gross_sales__total_",
+    "_2019",
+    "_if",
+    "größe",
+    "rated"
+   ],
+   "rows": 8,
+   "variables": {
+    "whole_byte": {
+     "class": "numeric",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "-127",
+      "100",
+      "0",
+      null,
+      "1",
+      "2",
+      "3",
+      "4"
+     ]
+    },
+    "whole_int": {
+     "class": "numeric",
+     "format": "%5.0f",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "-128",
+      "101",
+      "32740",
+      "-32767",
+      null,
+      "0",
+      "0",
+      "0"
+     ]
+    },
+    "whole_long": {
+     "class": "numeric",
+     "format": "%12.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "32741",
+      "-32768",
+      "2147483620",
+      "-2147483647",
+      null,
+      "0",
+      "0",
+      "0"
+     ]
+    },
+    "whole_big": {
+     "class": "numeric",
+     "format": "%10.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "2147483621",
+      "-2147483648",
+      "9007199254740992",
+      "9007199254740992",
+      "9.2233720368547758e+18",
+      "-9.2233720368547758e+18",
+      null,
+      "0"
+     ]
+    },
+    "real": {
+     "class": "numeric",
+     "format": "%12.3f",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "8.9884656743115785e+307",
+      null,
+      null,
+      null,
+      "-1.7976931348623157e+308",
+      "4.9406564584124654e-324",
+      "-0",
+      null
+     ]
+    },
+    "text": {
+     "class": "character",
+     "format": "%-20s",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "",
+      "",
+      "a",
+      "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "tab<09>here",
+      "naïve café",
+      "😀 and λ",
+      " padded"
+     ]
+    },
+    "long_text": {
+     "class": "character",
+     "format": "%9s",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "",
+      "",
+      "short",
+      "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+      "two\nlines",
+      "😀",
+      "last "
+     ]
+    },
+    "day": {
+     "class": "Date",
+     "format": "%tdDD/NN/CCYY",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "-3653",
+      "-3654",
+      "-683003",
+      "-683004",
+      "2932896",
+      "2932897",
+      null,
+      "0"
+     ]
+    },
+    "at": {
+     "class": "POSIXct",
+     "format": "%tc",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "0",
+      "0",
+      "2",
+      "-2",
+      "-315619200000",
+      "1700000000123",
+      null,
+      "253402300799999"
+     ]
+    },
+    "group": {
+     "class": "haven_labelled",
+     "format": "%8.0g",
+     "label": "Region, with \"quotes\" and é",
+     "labels": [
+      {
+       "code": "1",
+       "label": "north"
+      },
+      {
+       "code": "2",
+       "label": "south"
+      },
+      {
+       "code": "3",
+       "label": "nowhere"
+      }
+     ],
+     "converted": [],
+     "values": [
+      "1",
+      "2",
+      "1",
+      "2",
+      null,
+      "1",
+      "2",
+      "1"
+     ]
+    },
+    "year": {
+     "class": "numeric",
+     "format": "%ty",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "2019",
+      "1960",
+      null,
+      "1970",
+      "1971",
+      "1972",
+      "1973",
+      "1974"
+     ]
+    },
+    "quarter": {
+     "class": "numeric",
+     "format": "%tq",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "239",
+      "0",
+      "-1",
+      null,
+      "40",
+      "41",
+      "42",
+      "43"
+     ]
+    },
+    "month": {
+     "class": "numeric",
+     "format": "%tm",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "710",
+      "0",
+      "-1",
+      "120",
+      null,
+      "121",
+      "122",
+      "123"
+     ]
+    },
+    "daily": {
+     "class": "Date",
+     "format": "%td",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "19723",
+      "-3653",
+      "0",
+      "1",
+      "2",
+      null,
+      "3",
+      "4"
+     ]
+    },
+    "gross_sales__total_": {
+     "class": "numeric",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+     ]
+    },
+    "_2019": {
+     "class": "numeric",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "8",
+      "7",
+      "6",
+      "5",
+      "4",
+      "3",
+      "2",
+      "1"
+     ]
+    },
+    "_if": {
+     "class": "numeric",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "1",
+      "0",
+      null,
+      "1",
+      "0",
+      "1",
+      null,
+      "0"
+     ]
+    },
+    "größe": {
+     "class": "numeric",
+     "format": "%10.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "1.5",
+      "2.5",
+      null,
+      "0.10000000000000001",
+      "10000000000",
+      "-3",
+      "0",
+      "7"
+     ]
+    },
+    "rated": {
+     "class": "haven_labelled",
+     "format": "%8.0g",
+     "label": "A label of eighty-one characters, of which Stata holds eighty. A label of eighty",
+     "labels": [
+      {
+       "code": "1",
+       "label": "low"
+      },
+      {
+       "code": "2",
+       "label": "mid"
+      },
+      {
+       "code": "3",
+       "label": "high"
+      },
+      {
+       "code": ".a",
+       "label": "refused"
+      }
+     ],
+     "converted": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      null,
+      "1",
+      "2",
+      "3",
+      "1"
+     ]
+    }
+   }
+  },
+  "edges_117.dta": {
+   "names": [
+    "whole_byte",
+    "whole_int",
+    "whole_long",
+    "whole_big",
+    "real",
+    "day",
+    "at",
+    "group",
+    "year",
+    "quarter",
+    "month",
+    "daily",
+    "gross_sales__total_",
+    "_2019",
+    "_if",
+    "gr__e",
+    "rated",
+    "text",
+    "long_text"
+   ],
+   "rows": 8,
+   "variables": {
+    "whole_byte": {
+     "class": "numeric",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "-127",
+      "100",
+      "0",
+      null,
+      "1",
+      "2",
+      "3",
+      "4"
+     ]
+    },
+    "whole_int": {
+     "class": "numeric",
+     "format": "%5.0f",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "-128",
+      "101",
+      "32740",
+      "-32767",
+      null,
+      "0",
+      "0",
+      "0"
+     ]
+    },
+    "whole_long": {
+     "class": "numeric",
+     "format": "%12.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "32741",
+      "-32768",
+      "2147483620",
+      "-2147483647",
+      null,
+      "0",
+      "0",
+      "0"
+     ]
+    },
+    "whole_big": {
+     "class": "numeric",
+     "format": "%10.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "2147483621",
+      "-2147483648",
+      "9007199254740992",
+      "9007199254740992",
+      "9.2233720368547758e+18",
+      "-9.2233720368547758e+18",
+      null,
+      "0"
+     ]
+    },
+    "real": {
+     "class": "numeric",
+     "format": "%12.3f",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "8.9884656743115785e+307",
+      null,
+      null,
+      null,
+      "-1.7976931348623157e+308",
+      "4.9406564584124654e-324",
+      "-0",
+      null
+     ]
+    },
+    "day": {
+     "class": "Date",
+     "format": "%tdDD/NN/CCYY",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "-3653",
+      "-3654",
+      "-683003",
+      "-683004",
+      "2932896",
+      "2932897",
+      null,
+      "0"
+     ]
+    },
+    "at": {
+     "class": "POSIXct",
+     "format": "%tc",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "0",
+      "0",
+      "2",
+      "-2",
+      "-315619200000",
+      "1700000000123",
+      null,
+      "253402300799999"
+     ]
+    },
+    "group": {
+     "class": "haven_labelled",
+     "format": "%8.0g",
+     "label": "Region, with \"quotes\" and é",
+     "labels": [
+      {
+       "code": "1",
+       "label": "north"
+      },
+      {
+       "code": "2",
+       "label": "south"
+      },
+      {
+       "code": "3",
+       "label": "nowhere"
+      }
+     ],
+     "converted": [],
+     "values": [
+      "1",
+      "2",
+      "1",
+      "2",
+      null,
+      "1",
+      "2",
+      "1"
+     ]
+    },
+    "year": {
+     "class": "numeric",
+     "format": "%ty",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "2019",
+      "1960",
+      null,
+      "1970",
+      "1971",
+      "1972",
+      "1973",
+      "1974"
+     ]
+    },
+    "quarter": {
+     "class": "numeric",
+     "format": "%tq",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "239",
+      "0",
+      "-1",
+      null,
+      "40",
+      "41",
+      "42",
+      "43"
+     ]
+    },
+    "month": {
+     "class": "numeric",
+     "format": "%tm",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "710",
+      "0",
+      "-1",
+      "120",
+      null,
+      "121",
+      "122",
+      "123"
+     ]
+    },
+    "daily": {
+     "class": "Date",
+     "format": "%td",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "19723",
+      "-3653",
+      "0",
+      "1",
+      "2",
+      null,
+      "3",
+      "4"
+     ]
+    },
+    "gross_sales__total_": {
+     "class": "numeric",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+     ]
+    },
+    "_2019": {
+     "class": "numeric",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "8",
+      "7",
+      "6",
+      "5",
+      "4",
+      "3",
+      "2",
+      "1"
+     ]
+    },
+    "_if": {
+     "class": "numeric",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "1",
+      "0",
+      null,
+      "1",
+      "0",
+      "1",
+      null,
+      "0"
+     ]
+    },
+    "gr__e": {
+     "class": "numeric",
+     "format": "%10.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "1.5",
+      "2.5",
+      null,
+      "0.10000000000000001",
+      "10000000000",
+      "-3",
+      "0",
+      "7"
+     ]
+    },
+    "rated": {
+     "class": "haven_labelled",
+     "format": "%8.0g",
+     "label": "A label of eighty-one characters, of which Stata holds eighty. A label of eighty",
+     "labels": [
+      {
+       "code": "1",
+       "label": "low"
+      },
+      {
+       "code": "2",
+       "label": "mid"
+      },
+      {
+       "code": "3",
+       "label": "high"
+      },
+      {
+       "code": ".a",
+       "label": "refused"
+      }
+     ],
+     "converted": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      null,
+      "1",
+      "2",
+      "3",
+      "1"
+     ]
+    },
+    "text": {
+     "class": "character",
+     "format": "%2045s",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "",
+      "",
+      "a",
+      "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "tab<09>here",
+      "naïve café",
+      "€ and Ÿ, “quoted”",
+      " padded"
+     ]
+    },
+    "long_text": {
+     "class": "character",
+     "format": "%9s",
+     "label": "",
+     "labels": [],
+     "converted": [
+      5,
+      7
+     ],
+     "values": [
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "",
+      "",
+      "short",
+      "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+      "two\nlines",
+      "€",
+      "last "
+     ]
+    }
+   }
+  },
+  "edges_119.dta": {
+   "names": [
+    "whole_byte",
+    "whole_int",
+    "whole_long",
+    "whole_big",
+    "real",
+    "text",
+    "day",
+    "at",
+    "group",
+    "year",
+    "quarter",
+    "month",
+    "daily",
+    "gross_sales__total_",
+    "_2019",
+    "_if",
+    "größe",
+    "rated"
+   ],
+   "rows": 8,
+   "variables": {
+    "whole_byte": {
+     "class": "numeric",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "-127",
+      "100",
+      "0",
+      null,
+      "1",
+      "2",
+      "3",
+      "4"
+     ]
+    },
+    "whole_int": {
+     "class": "numeric",
+     "format": "%5.0f",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "-128",
+      "101",
+      "32740",
+      "-32767",
+      null,
+      "0",
+      "0",
+      "0"
+     ]
+    },
+    "whole_long": {
+     "class": "numeric",
+     "format": "%12.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "32741",
+      "-32768",
+      "2147483620",
+      "-2147483647",
+      null,
+      "0",
+      "0",
+      "0"
+     ]
+    },
+    "whole_big": {
+     "class": "numeric",
+     "format": "%10.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "2147483621",
+      "-2147483648",
+      "9007199254740992",
+      "9007199254740992",
+      "9.2233720368547758e+18",
+      "-9.2233720368547758e+18",
+      null,
+      "0"
+     ]
+    },
+    "real": {
+     "class": "numeric",
+     "format": "%12.3f",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "8.9884656743115785e+307",
+      null,
+      null,
+      null,
+      "-1.7976931348623157e+308",
+      "4.9406564584124654e-324",
+      "-0",
+      null
+     ]
+    },
+    "text": {
+     "class": "character",
+     "format": "%-20s",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "",
+      "",
+      "a",
+      "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "tab<09>here",
+      "naïve café",
+      "😀 and λ",
+      " padded"
+     ]
+    },
+    "day": {
+     "class": "Date",
+     "format": "%tdDD/NN/CCYY",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "-3653",
+      "-3654",
+      "-683003",
+      "-683004",
+      "2932896",
+      "2932897",
+      null,
+      "0"
+     ]
+    },
+    "at": {
+     "class": "POSIXct",
+     "format": "%tc",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "0",
+      "0",
+      "2",
+      "-2",
+      "-315619200000",
+      "1700000000123",
+      null,
+      "253402300799999"
+     ]
+    },
+    "group": {
+     "class": "haven_labelled",
+     "format": "%8.0g",
+     "label": "Region, with \"quotes\" and é",
+     "labels": [
+      {
+       "code": "1",
+       "label": "north"
+      },
+      {
+       "code": "2",
+       "label": "south"
+      },
+      {
+       "code": "3",
+       "label": "nowhere"
+      }
+     ],
+     "converted": [],
+     "values": [
+      "1",
+      "2",
+      "1",
+      "2",
+      null,
+      "1",
+      "2",
+      "1"
+     ]
+    },
+    "year": {
+     "class": "numeric",
+     "format": "%ty",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "2019",
+      "1960",
+      null,
+      "1970",
+      "1971",
+      "1972",
+      "1973",
+      "1974"
+     ]
+    },
+    "quarter": {
+     "class": "numeric",
+     "format": "%tq",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "239",
+      "0",
+      "-1",
+      null,
+      "40",
+      "41",
+      "42",
+      "43"
+     ]
+    },
+    "month": {
+     "class": "numeric",
+     "format": "%tm",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "710",
+      "0",
+      "-1",
+      "120",
+      null,
+      "121",
+      "122",
+      "123"
+     ]
+    },
+    "daily": {
+     "class": "Date",
+     "format": "%td",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "19723",
+      "-3653",
+      "0",
+      "1",
+      "2",
+      null,
+      "3",
+      "4"
+     ]
+    },
+    "gross_sales__total_": {
+     "class": "numeric",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+     ]
+    },
+    "_2019": {
+     "class": "numeric",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "8",
+      "7",
+      "6",
+      "5",
+      "4",
+      "3",
+      "2",
+      "1"
+     ]
+    },
+    "_if": {
+     "class": "numeric",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "1",
+      "0",
+      null,
+      "1",
+      "0",
+      "1",
+      null,
+      "0"
+     ]
+    },
+    "größe": {
+     "class": "numeric",
+     "format": "%10.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "1.5",
+      "2.5",
+      null,
+      "0.10000000000000001",
+      "10000000000",
+      "-3",
+      "0",
+      "7"
+     ]
+    },
+    "rated": {
+     "class": "haven_labelled",
+     "format": "%8.0g",
+     "label": "A label of eighty-one characters, of which Stata holds eighty. A label of eighty",
+     "labels": [
+      {
+       "code": "1",
+       "label": "low"
+      },
+      {
+       "code": "2",
+       "label": "mid"
+      },
+      {
+       "code": "3",
+       "label": "high"
+      },
+      {
+       "code": ".a",
+       "label": "refused"
+      }
+     ],
+     "converted": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      null,
+      "1",
+      "2",
+      "3",
+      "1"
+     ]
+    }
+   }
+  },
+  "edges_114.dta": {
+   "names": [
+    "whole_byte",
+    "whole_int",
+    "whole_long",
+    "whole_big",
+    "real",
+    "day",
+    "at",
+    "group",
+    "year",
+    "quarter",
+    "month",
+    "daily",
+    "gross_sales__total_",
+    "_2019",
+    "_if",
+    "gr__e",
+    "rated",
+    "text"
+   ],
+   "rows": 8,
+   "variables": {
+    "whole_byte": {
+     "class": "numeric",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "-127",
+      "100",
+      "0",
+      null,
+      "1",
+      "2",
+      "3",
+      "4"
+     ]
+    },
+    "whole_int": {
+     "class": "numeric",
+     "format": "%5.0f",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "-128",
+      "101",
+      "32740",
+      "-32767",
+      null,
+      "0",
+      "0",
+      "0"
+     ]
+    },
+    "whole_long": {
+     "class": "numeric",
+     "format": "%12.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "32741",
+      "-32768",
+      "2147483620",
+      "-2147483647",
+      null,
+      "0",
+      "0",
+      "0"
+     ]
+    },
+    "whole_big": {
+     "class": "numeric",
+     "format": "%10.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "2147483621",
+      "-2147483648",
+      "9007199254740992",
+      "9007199254740992",
+      "9.2233720368547758e+18",
+      "-9.2233720368547758e+18",
+      null,
+      "0"
+     ]
+    },
+    "real": {
+     "class": "numeric",
+     "format": "%12.3f",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "8.9884656743115785e+307",
+      null,
+      null,
+      null,
+      "-1.7976931348623157e+308",
+      "4.9406564584124654e-324",
+      "-0",
+      null
+     ]
+    },
+    "day": {
+     "class": "Date",
+     "format": "%tdDD/NN/CCYY",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "-3653",
+      "-3654",
+      "-683003",
+      "-683004",
+      "2932896",
+      "2932897",
+      null,
+      "0"
+     ]
+    },
+    "at": {
+     "class": "POSIXct",
+     "format": "%tc",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "0",
+      "0",
+      "2",
+      "-2",
+      "-315619200000",
+      "1700000000123",
+      null,
+      "253402300799999"
+     ]
+    },
+    "group": {
+     "class": "haven_labelled",
+     "format": "%8.0g",
+     "label": "Region, with \"quotes\" and é",
+     "labels": [
+      {
+       "code": "1",
+       "label": "north"
+      },
+      {
+       "code": "2",
+       "label": "south"
+      },
+      {
+       "code": "3",
+       "label": "nowhere"
+      }
+     ],
+     "converted": [],
+     "values": [
+      "1",
+      "2",
+      "1",
+      "2",
+      null,
+      "1",
+      "2",
+      "1"
+     ]
+    },
+    "year": {
+     "class": "numeric",
+     "format": "%ty",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "2019",
+      "1960",
+      null,
+      "1970",
+      "1971",
+      "1972",
+      "1973",
+      "1974"
+     ]
+    },
+    "quarter": {
+     "class": "numeric",
+     "format": "%tq",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "239",
+      "0",
+      "-1",
+      null,
+      "40",
+      "41",
+      "42",
+      "43"
+     ]
+    },
+    "month": {
+     "class": "numeric",
+     "format": "%tm",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "710",
+      "0",
+      "-1",
+      "120",
+      null,
+      "121",
+      "122",
+      "123"
+     ]
+    },
+    "daily": {
+     "class": "Date",
+     "format": "%td",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "19723",
+      "-3653",
+      "0",
+      "1",
+      "2",
+      null,
+      "3",
+      "4"
+     ]
+    },
+    "gross_sales__total_": {
+     "class": "numeric",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+     ]
+    },
+    "_2019": {
+     "class": "numeric",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "8",
+      "7",
+      "6",
+      "5",
+      "4",
+      "3",
+      "2",
+      "1"
+     ]
+    },
+    "_if": {
+     "class": "numeric",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "1",
+      "0",
+      null,
+      "1",
+      "0",
+      "1",
+      null,
+      "0"
+     ]
+    },
+    "gr__e": {
+     "class": "numeric",
+     "format": "%10.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "1.5",
+      "2.5",
+      null,
+      "0.10000000000000001",
+      "10000000000",
+      "-3",
+      "0",
+      "7"
+     ]
+    },
+    "rated": {
+     "class": "haven_labelled",
+     "format": "%8.0g",
+     "label": "A label of eighty-one characters, of which Stata holds eighty. A label of eighty",
+     "labels": [
+      {
+       "code": "1",
+       "label": "low"
+      },
+      {
+       "code": "2",
+       "label": "mid"
+      },
+      {
+       "code": "3",
+       "label": "high"
+      },
+      {
+       "code": ".a",
+       "label": "refused"
+      }
+     ],
+     "converted": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      null,
+      "1",
+      "2",
+      "3",
+      "1"
+     ]
+    },
+    "text": {
+     "class": "character",
+     "format": "%244s",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "",
+      "",
+      "a",
+      "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "tab<09>here",
+      "naïve café",
+      "€ and Ÿ, “quoted”",
+      " padded"
+     ]
+    }
+   }
+  },
+  "edges_113.dta": {
+   "names": [
+    "whole_byte",
+    "whole_int",
+    "whole_long",
+    "whole_big",
+    "real",
+    "day",
+    "at",
+    "group",
+    "year",
+    "quarter",
+    "month",
+    "daily",
+    "gross_sales__total_",
+    "_2019",
+    "_if",
+    "gr__e",
+    "rated",
+    "text"
+   ],
+   "rows": 8,
+   "variables": {
+    "whole_byte": {
+     "class": "numeric",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "-127",
+      "100",
+      "0",
+      null,
+      "1",
+      "2",
+      "3",
+      "4"
+     ]
+    },
+    "whole_int": {
+     "class": "numeric",
+     "format": "%5.0f",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "-128",
+      "101",
+      "32740",
+      "-32767",
+      null,
+      "0",
+      "0",
+      "0"
+     ]
+    },
+    "whole_long": {
+     "class": "numeric",
+     "format": "%12.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "32741",
+      "-32768",
+      "2147483620",
+      "-2147483647",
+      null,
+      "0",
+      "0",
+      "0"
+     ]
+    },
+    "whole_big": {
+     "class": "numeric",
+     "format": "%10.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "2147483621",
+      "-2147483648",
+      "9007199254740992",
+      "9007199254740992",
+      "9.2233720368547758e+18",
+      "-9.2233720368547758e+18",
+      null,
+      "0"
+     ]
+    },
+    "real": {
+     "class": "numeric",
+     "format": "%12.3f",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "8.9884656743115785e+307",
+      null,
+      null,
+      null,
+      "-1.7976931348623157e+308",
+      "4.9406564584124654e-324",
+      "-0",
+      null
+     ]
+    },
+    "day": {
+     "class": "Date",
+     "format": "%td",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "-3653",
+      "-3654",
+      "-683003",
+      "-683004",
+      "2932896",
+      "2932897",
+      null,
+      "0"
+     ]
+    },
+    "at": {
+     "class": "POSIXct",
+     "format": "%tc",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "0",
+      "0",
+      "2",
+      "-2",
+      "-315619200000",
+      "1700000000123",
+      null,
+      "253402300799999"
+     ]
+    },
+    "group": {
+     "class": "haven_labelled",
+     "format": "%8.0g",
+     "label": "Region, with \"quotes\" and é",
+     "labels": [
+      {
+       "code": "1",
+       "label": "north"
+      },
+      {
+       "code": "2",
+       "label": "south"
+      },
+      {
+       "code": "3",
+       "label": "nowhere"
+      }
+     ],
+     "converted": [],
+     "values": [
+      "1",
+      "2",
+      "1",
+      "2",
+      null,
+      "1",
+      "2",
+      "1"
+     ]
+    },
+    "year": {
+     "class": "numeric",
+     "format": "%ty",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "2019",
+      "1960",
+      null,
+      "1970",
+      "1971",
+      "1972",
+      "1973",
+      "1974"
+     ]
+    },
+    "quarter": {
+     "class": "numeric",
+     "format": "%tq",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "239",
+      "0",
+      "-1",
+      null,
+      "40",
+      "41",
+      "42",
+      "43"
+     ]
+    },
+    "month": {
+     "class": "numeric",
+     "format": "%tm",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "710",
+      "0",
+      "-1",
+      "120",
+      null,
+      "121",
+      "122",
+      "123"
+     ]
+    },
+    "daily": {
+     "class": "Date",
+     "format": "%td",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "19723",
+      "-3653",
+      "0",
+      "1",
+      "2",
+      null,
+      "3",
+      "4"
+     ]
+    },
+    "gross_sales__total_": {
+     "class": "numeric",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+     ]
+    },
+    "_2019": {
+     "class": "numeric",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "8",
+      "7",
+      "6",
+      "5",
+      "4",
+      "3",
+      "2",
+      "1"
+     ]
+    },
+    "_if": {
+     "class": "numeric",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "1",
+      "0",
+      null,
+      "1",
+      "0",
+      "1",
+      null,
+      "0"
+     ]
+    },
+    "gr__e": {
+     "class": "numeric",
+     "format": "%10.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "1.5",
+      "2.5",
+      null,
+      "0.10000000000000001",
+      "10000000000",
+      "-3",
+      "0",
+      "7"
+     ]
+    },
+    "rated": {
+     "class": "haven_labelled",
+     "format": "%8.0g",
+     "label": "A label of eighty-one characters, of which Stata holds eighty. A label of eighty",
+     "labels": [
+      {
+       "code": "1",
+       "label": "low"
+      },
+      {
+       "code": "2",
+       "label": "mid"
+      },
+      {
+       "code": "3",
+       "label": "high"
+      },
+      {
+       "code": ".a",
+       "label": "refused"
+      }
+     ],
+     "converted": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      null,
+      "1",
+      "2",
+      "3",
+      "1"
+     ]
+    },
+    "text": {
+     "class": "character",
+     "format": "%244s",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "",
+      "",
+      "a",
+      "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "tab<09>here",
+      "naïve café",
+      "€ and Ÿ, “quoted”",
+      " padded"
+     ]
+    }
+   }
+  },
+  "empty.dta": {
+   "names": [
+    "id",
+    "name"
+   ],
+   "rows": 0,
+   "variables": {
+    "id": {
+     "class": "numeric",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": []
+    },
+    "name": {
+     "class": "character",
+     "format": "%9s",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": []
+    }
+   }
+  },
+  "described.dta": {
+   "names": [
+    "id",
+    "x",
+    "flag",
+    "note",
+    "day",
+    "at",
+    "level"
+   ],
+   "rows": 8,
+   "variables": {
+    "id": {
+     "class": "numeric",
+     "format": "%8.0g",
+     "label": "Respondent",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+     ]
+    },
+    "x": {
+     "class": "numeric",
+     "format": "%10.0g",
+     "label": "Hourly wage, with \"quotes\" and é",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "1.5",
+      "-0",
+      "0.10000000000000001",
+      null,
+      "123456789.12345679",
+      null,
+      "1.0000000000000001e+300",
+      "120"
+     ]
+    },
+    "flag": {
+     "class": "haven_labelled",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [
+      {
+       "code": "0",
+       "label": "no"
+      },
+      {
+       "code": "1",
+       "label": "yes"
+      }
+     ],
+     "converted": [],
+     "values": [
+      "1",
+      "0",
+      null,
+      "1",
+      "0",
+      "1",
+      null,
+      "0"
+     ]
+    },
+    "note": {
+     "class": "character",
+     "format": "%13s",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "plain",
+      "with, comma",
+      "with \"quotes\"",
+      "two\nlines",
+      "",
+      "",
+      " padded",
+      "naïve café"
+     ]
+    },
+    "day": {
+     "class": "Date",
+     "format": "%td",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "0",
+      "19723",
+      null,
+      "-25567",
+      "2932896",
+      "1",
+      "-1",
+      "18000"
+     ]
+    },
+    "at": {
+     "class": "POSIXct",
+     "format": "%tc",
+     "label": "",
+     "labels": [],
+     "converted": [],
+     "values": [
+      "0",
+      "1704067200000",
+      null,
+      "1704067200123",
+      "-1000",
+      "86400000",
+      "0",
+      "1000"
+     ]
+    },
+    "level": {
+     "class": "haven_labelled",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [
+      {
+       "code": "1",
+       "label": "low"
+      },
+      {
+       "code": "2",
+       "label": "mid"
+      },
+      {
+       "code": "3",
+       "label": "high"
+      }
+     ],
+     "converted": [],
+     "values": [
+      "1",
+      "3",
+      "2",
+      null,
+      "3",
+      "1",
+      "2",
+      "3"
+     ]
+    }
+   }
+  }
+ }
+}

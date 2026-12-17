@@ -134,11 +134,11 @@ error[Z0401]: `codes:` does not apply to a Parquet file
 
 === a_format_still_to_come (exit 1) ===
 --- stderr ---
-error[Z0716]: `save` writes Stata files from release 0.11.0. This release writes CSV, TSV, Arrow, Parquet and Excel
+error[Z0716]: `save` writes SPSS files from release 1.1. This release writes CSV, TSV, Arrow, Parquet, Excel and Stata
  --> scripts/main.zeff:1:21
   |
-1 | dataset(sleep).save("s.dta")
-  |                     ^^^^^^^ Stata arrives with release 0.11.0
+1 | dataset(sleep).save("s.sav")
+  |                     ^^^^^^^ SPSS arrives with release 1.1
   |
   = help: write `.csv` or `.tsv` for now, or `.parquet` or `.arrow`, which keep every type and label
 

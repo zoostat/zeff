@@ -20,6 +20,7 @@ pub mod reducers;
 pub mod reshape;
 pub mod rows;
 pub mod save;
+pub mod stata;
 pub mod tabulate;
 pub mod verbs;
 pub mod workbook;

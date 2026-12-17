@@ -564,6 +564,7 @@ jobs:
           Rscript tests/reference/r/far_quantiles.R
           Rscript tests/reference/r/import_codes.R
           Rscript tests/reference/r/ods_read.R
+          Rscript tests/reference/r/dta_save.R
 
       - name: R's values agree with the committed copies within tolerance
         # R uses the platform's maths library and, on x86, extended precision for means, so its

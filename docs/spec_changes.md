@@ -2038,3 +2038,10 @@ The register gains #409, raised by this step and decided by the recommended opti
 Language Reference, section 11, and Engine and Project Specification, section 2.1. The row of Z0723 and the WebAssembly row named the readers that travel in the readers' file of the browser's build: Parquet, and zstd in an Arrow file. The readers of Excel and OpenDocument workbooks travel there too, as the ruling of step 13c placed them, so a workbook imported before that file has come raises the same code. Both rows now name them.
 
 The register gains #410, raised by this step and decided by the recommended option under the owner's standing rule of 12 November 2026. Section 6.1 gives the readers of workbooks their options and says what they keep. The entry records what it leaves open: the type of a column whose cells differ, a time of day, Excel's day 29 February 1900, what `range:` means when it names one cell, the cleaning options a workbook takes, and the workbook the `zeff:` root serves for the examples of `import`.
+
+## 18 December 2026 — zeff_language_reference.md, section 6.1; zeff_open_decisions.md, #411: Stata files written (#411; release 0.11.0, step 22)
+
+Language Reference, section 6.1, "Saving". The paragraph said that `save` writes "Stata `.dta` version 118 with labels", and the catalogue gives `save` an option `version:` whose default is 118, so the paragraph left out what the option is for. It now says that the file is of version 118 unless `version:` names 113, 114, 115, 117 or 119, the versions #411 settles.
+
+The register gains #411, raised by this step and decided by the recommended option under the owner's standing rule of 12 November 2026. A Stata file cannot hold every value and every name a frame holds, and the specification said only that names are shortened and that a missing value is `.`. The entry records the versions written, the type each variable takes, the rules for names, labels, text, dates and periods, each case the note names, and what the owner may change.
+

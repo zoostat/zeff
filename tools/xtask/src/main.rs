@@ -311,7 +311,27 @@ fn export_samples() -> ExitCode {
                 .unwrap_or_else(|error| panic!("{name} is not written: {error}"));
             (name, bytes)
         });
-    let files: Vec<(&str, Vec<u8>)> = files.into_iter().chain(workbooks).collect();
+    // The Stata files of `save` (step 22), in each version it writes, which R's `haven` reads
+    // back.
+    let stata = zeff_data::stata::reference_files()
+        .into_iter()
+        .map(|(name, table, version)| {
+            let bytes = zeff_data::stata::dta_bytes(&table, version)
+                .unwrap_or_else(|error| panic!("{name} is not written: {error}"));
+            (name, bytes)
+        });
+    // Long text in version 119, which the Python check reads by Stata's description of it.
+    let long_text = std::iter::once((
+        zeff_data::stata::LONG_TEXT_119,
+        zeff_data::stata::dta_bytes(&zeff_data::stata::long_text_119(), 119)
+            .expect("long text is written in version 119"),
+    ));
+    let files: Vec<(&str, Vec<u8>)> = files
+        .into_iter()
+        .chain(workbooks)
+        .chain(stata)
+        .chain(long_text)
+        .collect();
     if let Err(error) = std::fs::create_dir_all(folder) {
         eprintln!("cannot create {}: {error}", folder.display());
         return ExitCode::from(1);

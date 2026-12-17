@@ -1,0 +1,28 @@
+---
+source: packages/tier1/data/tests/stata.rs
+expression: out
+---
+Kind { column: "week", kind: "Period by week" }, version 118
+    `week` is a column of Period by week that a Stata file cannot hold
+    ^ a frame with a column Stata has no type for
+    = help: Stata counts 52 weeks in every year, and these are ISO weeks of seven days, so no week would be the same. `drop(week)` before saving, or save as `.parquet` or `.arrow`, which keep every type
+Kind { column: "year", kind: "Period by fiscal year" }, version 118
+    `year` is a column of Period by fiscal year that a Stata file cannot hold
+    ^ a frame with a column Stata has no type for
+    = help: Stata has no format for a fiscal year. `drop(year)` before saving, or save as `.parquet` or `.arrow`, which keep every type
+Columns { n: 40000, max: 32767 }, version 118
+    the frame has 40,000 variables and a Stata file of version 118 holds 32,767
+    ^ too many variables for this version
+    = help: save with `version: 119`, which holds 120,000 variables, or `select` the variables wanted first
+Columns { n: 130000, max: 120000 }, version 119
+    the frame has 130,000 variables and a Stata file of version 119 holds 120,000
+    ^ too many variables for this version
+    = help: `select` the variables wanted first, or save as `.parquet`, which R, Python and Stata read
+Rows { n: 3000000000, max: 2147483647 }, version 117
+    the frame has 3,000,000,000 rows and a Stata file of version 117 counts 2,147,483,647
+    ^ too many rows for this version
+    = help: save with `version: 118`, the default, which counts more, or save as `.parquet`
+ValueLabel { column: "answer", length: 32001 }, version 118
+    a label of a value of `answer` is a text of 32,001 bytes, more than the 32,000 a value label of Stata holds
+    ^ a label too long for Stata
+    = help: save as `.parquet` or `.arrow`, which hold a label of any length

@@ -685,6 +685,16 @@ impl Column {
         }
     }
 
+    /// The counts of a column of periods, each from 1970 in the column's frequency.
+    pub fn as_periods(&self) -> Option<impl Iterator<Item = Option<i64>> + '_> {
+        match &self.data {
+            Data::Opaque(Opaque::Period(_), a) => a
+                .as_primitive_opt::<arrow_array::types::Int64Type>()
+                .map(|a| a.iter()),
+            _ => None,
+        }
+    }
+
     /// The labels of a category column's levels, in order.
     pub fn levels(&self) -> Option<Vec<&str>> {
         match &self.data {
