@@ -6896,6 +6896,8 @@ Each is an S3 fault in the testing handbook (section 3), except where a new warn
 
 *Decided in part (5 December 2026).* The owner: "Yes, add the step". The first item, the data row named with the file's line beside it, at step 48b of 0.10.0; the other six stay open for 0.11.0, with #51.
 
+*Decided and built (17 December 2026, steps 15 and 17 of 0.11.0), each item as the table recommends.* Item 3, a file that is not text, at step 15 (Z0612). The other five at step 17. Item 2 needed no help line, since #327 reads an empty name as `v1` and Z0605 no longer meets it. Item 4 is W0603. It is given when a file read without `delim:` gives one column whose every value holds a space (or every one a tab), and whose name does too where the file has a header. Without that last condition a column of sentences under a plain name would be warned of. Item 5 is a note for each column with missing values, giving the count of each code: `1,940 values of region read as NA: 2 empty cells, 1,938 "."`. Empty cells are counted with the rest, as the item asks, so a file with gaps now prints a note for each column that has them. Item 6 is W0604, giving the number of rows and the first. Item 7 names every column that does not fit, each with its first such value, up to nine, and the help declares them all in one `types:`. The counts agree with R's `read.csv` on the files of `tests/reference/r/import_codes.R`, one of which R's own `write.csv` wrote with row names. Sections 3.8, 4.1 and 11 say so (logged).
+
 ### 327. A column with an empty name: read as `v1`, or refused
 
 Section 3.8 of the Language Reference ("CSV reading") makes an empty header name an error (Z0605). R's `write.csv` writes one whenever it keeps row names, which is its default, so the commonest CSV file from R is refused. Five of the 63 data files of the owner's folder are like this. R's `read.csv` names such a column `X`, `data.table`'s `fread` names it `V1`, and Zeff's own `names: snake` already reads the file, naming the column `v1` with a note.
@@ -6906,6 +6908,8 @@ Section 3.8 of the Language Reference ("CSV reading") makes an empty header name
 | B. The refusal kept, with the help line naming `names: snake` (#326) | Nothing in the specification changes | Every user of R's files meets an error first |
 
 *Recommendation.* A. Deadline: 0.11.0.
+
+*Decided and built (17 December 2026, step 17 of 0.11.0), as recommended (option A).* A column whose header name is empty is named `v` and its position, as `header: false` names columns, and a note says so: `column 1 has no name in the file and is read as v1`. A name the file gives to another column is still a repeat (Z0605). `types:` reaches the column by its new name, and `zeff check` reads the names the same way. Section 3.8 is amended (logged).
 
 ### 328. Separation in `glm`: stop, drop or penalise
 

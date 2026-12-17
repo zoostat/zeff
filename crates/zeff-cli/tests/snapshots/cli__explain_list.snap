@@ -1,8 +1,9 @@
 ---
 source: crates/zeff-cli/tests/cli.rs
+assertion_line: 767
 expression: list
 ---
-163 codes are explained. `zeff explain <code>` prints a code's page.
+165 codes are explained. `zeff explain <code>` prints a code's page.
 
 Z00xx  Errors a script raises itself
     Z0001  the script stopped itself with error()
@@ -172,6 +173,8 @@ W0xxx  Warnings, numbered by the same areas
     W0512  an instrument fails the exclusion restriction in the graph
     W0601  text values differ only in their Unicode normalisation form
     W0602  a category with more than 10,000 levels
+    W0603  a file read as one column of spaced values
+    W0604  values hold the replacement character
     W0701  a data root's file has changed since the last run
     W0702  date-and-time values were converted to UTC
     W0703  a value read from the clock

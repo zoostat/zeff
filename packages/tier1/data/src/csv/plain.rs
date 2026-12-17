@@ -7,6 +7,12 @@
 //!
 //! Nothing here is used outside the tests, and what the new reader changed has its copy here
 //! as it was, so that the two share only what neither changed.
+//!
+//! Step 17 changed what a reading says, and this reader says it too, the plain way: the count
+//! of each missing code is taken where each cell is classified, every column is built so that
+//! each one that does not fit is named, and the rows with the replacement character are found
+//! by a look at every record. The naming of a column without a name, and the wording of the
+//! notes and warnings, are shared.
 
 use super::*;
 use zeff_columns::{Column, Table};
@@ -134,8 +140,8 @@ struct NaValue {
 }
 
 enum Cell<'a> {
-    /// Empty, `NA` or `.`.
-    Missing,
+    /// Empty, `NA` or `.`, by position in [`MISSING_CODES`].
+    Missing(usize),
     /// One of the `na_values:`, by position in the option.
     NaValue(usize),
     /// A value; the text trimmed of white space, for numbers, dates and words.
@@ -144,8 +150,8 @@ enum Cell<'a> {
 
 fn classify<'a>(raw: &'a str, na_values: &[NaValue], fmt: &NumberFormat) -> Cell<'a> {
     let trimmed = raw.trim();
-    if trimmed.is_empty() || trimmed == "NA" || trimmed == "." {
-        return Cell::Missing;
+    if let Some(code) = ["", "NA", "."].iter().position(|code| *code == trimmed) {
+        return Cell::Missing(code);
     }
     let number = parse_float(trimmed, fmt);
     for (i, na) in na_values.iter().enumerate() {
@@ -376,8 +382,9 @@ fn read(bytes: &[u8], options: &CsvOptions, full: bool) -> Result<CsvRead, CsvEr
     }
 
     let mut columns: Vec<(String, Column)> = Vec::with_capacity(names.len());
+    let mut misfits: Vec<NotFitting> = Vec::new();
     for (c, name) in names.iter().enumerate() {
-        let column = build_column(
+        let built = build_column(
             data,
             c,
             name,
@@ -386,11 +393,47 @@ fn read(bytes: &[u8], options: &CsvOptions, full: bool) -> Result<CsvRead, CsvEr
             &na_values,
             options,
             &mut messages,
-        )?;
+        );
+        let column = match built {
+            Ok(column) => column,
+            // Every column that does not fit is named (step 17).
+            Err(CsvError::DoesNotFit {
+                row,
+                line,
+                column,
+                value,
+                ty,
+                declared,
+                ..
+            }) => {
+                misfits.push(NotFitting {
+                    row,
+                    line,
+                    column,
+                    value,
+                    ty,
+                    declared,
+                });
+                continue;
+            }
+            Err(error) => return Err(error),
+        };
         // The type the column was read as: a guessed `Int` may have been widened to `Float`
         // by a decimal beyond the rows the guess looked at (open decision #169).
         schema.types[c] = column.ty();
         columns.push((name.clone(), column));
+    }
+    if !misfits.is_empty() {
+        let first = misfits.remove(0);
+        return Err(CsvError::DoesNotFit {
+            row: first.row,
+            line: first.line,
+            column: first.column,
+            value: first.value,
+            ty: first.ty,
+            declared: first.declared,
+            others: misfits,
+        });
     }
     let table = Table::new(columns).map_err(|e| match e {
         zeff_columns::TableError::DuplicateName(name) => CsvError::RepeatedName {
@@ -399,6 +442,33 @@ fn read(bytes: &[u8], options: &CsvOptions, full: bool) -> Result<CsvRead, CsvEr
         },
         zeff_columns::TableError::LengthMismatch { .. } => CsvError::NoHeader,
     })?;
+    // The warnings on the whole file (step 17): one column of spaced values, and the rows
+    // whose text holds the replacement character.
+    let header = originals
+        .first()
+        .filter(|_| options.header)
+        .map(String::as_str);
+    messages.extend(spaced_values_warning(
+        &table,
+        header,
+        options.delim.is_some(),
+    ));
+    let replaced: Vec<&Record> = data
+        .iter()
+        .filter(|record| {
+            specs.iter().enumerate().any(|(c, spec)| {
+                *spec == TypeSpec::Str
+                    && matches!(
+                        classify(&record.fields[c], &na_values, &options.numbers),
+                        Cell::Value(_)
+                    )
+                    && record.fields[c].contains('\u{FFFD}')
+            })
+        })
+        .collect();
+    if let Some(first) = replaced.first() {
+        messages.push(replacement_warning(replaced.len(), first.row, first.line));
+    }
     Ok(CsvRead {
         delim,
         table,
@@ -420,6 +490,7 @@ fn build_column(
 ) -> Result<Column, CsvError> {
     let ty = spec.column_type();
     let mut na_hits: BTreeMap<usize, usize> = BTreeMap::new();
+    let mut codes = [0usize; 3];
     let mut nan_count = 0usize;
     let mut offsets = 0usize;
     let does_not_fit = |record: &Record, value: &str| CsvError::DoesNotFit {
@@ -429,6 +500,7 @@ fn build_column(
         value: value.to_string(),
         ty,
         declared,
+        others: Vec::new(),
     };
 
     // Each cell as either a value to parse or a missing value.
@@ -436,7 +508,10 @@ fn build_column(
     for record in data {
         cells.push(
             match classify(&record.fields[c], na_values, &options.numbers) {
-                Cell::Missing => None,
+                Cell::Missing(code) => {
+                    codes[code] += 1;
+                    None
+                }
                 Cell::NaValue(i) => {
                     *na_hits.entry(i).or_insert(0) += 1;
                     None
@@ -580,6 +655,7 @@ fn build_column(
         }
     };
 
+    messages.extend(missing_codes_note(name, codes));
     if !na_hits.is_empty() {
         let total: usize = na_hits.values().sum();
         // A code with a line break in it is written on the note's one line.
@@ -951,6 +1027,16 @@ mod held {
             b"a,b\ncaf\xe9,1\n",
             b"a|b\n1|2\n",
             b"'a';'b'\n'x;y';'it''s'\n",
+            // The names, codes and warnings of step 17.
+            b",,c,\n1,2,3,4\n",
+            b"v2,,c\n1,2,3\n",
+            b"a,b,c\nNA,.,\n.,NA,x\n ., NA ,  \n",
+            b"a b\nx y\nz w\n",
+            b"a b\nx y\nz\n",
+            b"a\tb c\nx\ty z\n",
+            b"a\nx\ty\n",
+            b"a,b\n\xef\xbf\xbd,1\n\"x\ny\",2\n\"\xef\xbf\xbd\",3\n",
+            b"a,b\n1,\"\xef\xbf\xbd\"\nNA,\xef\xbf\xbd\n",
         ];
         for bytes in short {
             for options in variants() {
@@ -1003,6 +1089,23 @@ mod held {
             // A column that fails in a later chunk, and one to its left that fails further
             // down: the leftmost column is the one reported.
             long_file(1_040, &[(1_010, "1,\"\"")]),
+            // Every column that does not fit is named (step 17): three columns of whole
+            // numbers, two of which meet text in different chunks, the right one first.
+            {
+                let mut text = String::from("a,b,c\n");
+                for row in 1..=1_040 {
+                    match row {
+                        1_005 => text.push_str("1,2,late"),
+                        1_030 => text.push_str("y,2,3"),
+                        1_035 => text.push_str("1.5,2,z"),
+                        _ => text.push_str(&format!("{row},{row},{row}")),
+                    }
+                    text.push('\n');
+                }
+                text.into_bytes()
+            },
+            long_file(1_040, &[(1_010, "x,\u{fffd}"), (1_020, "1,\u{fffd}w")]),
+            long_file(1_040, &[(1_010, ".,."), (1_020, "NA,"), (1_030, ",NA")]),
         ];
         let mut all = variants();
         all.truncate(13);
@@ -1593,7 +1696,7 @@ mod held {
                 );
                 prop_assert_eq!(super::super::trimmed(text), text.trim());
                 let now = match super::super::classify(text, &na, fmt) {
-                    super::super::Cell::Missing => (0, 0, ""),
+                    super::super::Cell::Missing(_) => (0, 0, ""),
                     super::super::Cell::NaValue(i) => (1, i, ""),
                     super::super::Cell::Value(value, number) => {
                         if let Some(number) = number {
@@ -1606,7 +1709,7 @@ mod held {
                     }
                 };
                 let was = match super::classify(text, &before, fmt) {
-                    super::Cell::Missing => (0, 0, ""),
+                    super::Cell::Missing(_) => (0, 0, ""),
                     super::Cell::NaValue(i) => (1, i, ""),
                     super::Cell::Value(value) => (2, 0, value),
                 };

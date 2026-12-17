@@ -563,7 +563,7 @@ fn zeff_run_prints_the_mean_of_a_csv_column() {
     assert_eq!(out(&o), "24.5333\n");
     assert_eq!(
         err(&o),
-        "note: data/wages.csv read as CSV: 3 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)\n"
+        "note: data/wages.csv read as CSV: 3 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)\nnote: 1 value of hours read as NA: 1 empty cell (line 1)\n"
     );
 }
 
@@ -581,7 +581,7 @@ fn zeff_run_writes_output_to_stdout_and_messages_to_stderr() {
     assert_eq!(out(&o), "37.5\ndone\n");
     assert_eq!(
         err(&o),
-        "note: data/wages.csv read as CSV: 3 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)\nwarning[W0201]: 1 row with NA in hours was skipped (line 2)\n"
+        "note: data/wages.csv read as CSV: 3 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)\nnote: 1 value of hours read as NA: 1 empty cell (line 1)\nwarning[W0201]: 1 row with NA in hours was skipped (line 2)\n"
     );
 }
 

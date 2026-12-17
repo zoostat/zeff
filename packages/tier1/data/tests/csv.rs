@@ -198,7 +198,8 @@ fn a_plain_file() {
         r.table.column("female").unwrap().get(1),
         Some(V::Bool(false))
     );
-    assert!(r.messages.is_empty(), "{:?}", notes(&r));
+    // The empty cell is counted (open decision #326, item 5).
+    assert_eq!(notes(&r), ["1 value of wage read as NA: 1 empty cell"]);
 }
 
 #[test]
@@ -481,7 +482,7 @@ fn dates_in_iso_form_are_read_and_others_are_text_with_a_note() {
         Some(V::Date(20_742))
     );
     assert_eq!(iso.table.column("sold").unwrap().get(1), Some(V::Na));
-    assert!(iso.messages.is_empty());
+    assert_eq!(notes(&iso), ["1 value of sold read as NA: 1 \"NA\""]);
 
     let dmy = read("sold\n16/10/2026\n04/05/2026\n01/01/2025\n");
     assert_eq!(dmy.schema.types, [ColumnType::Str]);
@@ -576,10 +577,13 @@ fn declared_types_override_the_guess() {
     let at = parse_iso_datetime("2026-10-16T13:45").unwrap().micros;
     assert_eq!(r.table.column("at").unwrap().get(0), Some(V::DateTime(at)));
     assert_eq!(floats(&r, "n"), [Some(3.0), Some(4.0)]);
-    assert!(
-        r.messages.is_empty(),
-        "a declared text column gets no date-like note: {:?}",
-        notes(&r)
+    assert_eq!(
+        notes(&r),
+        [
+            "1 value of sold read as NA: 1 empty cell",
+            "1 value of at read as NA: 1 empty cell"
+        ],
+        "a declared text column gets no date-like note"
     );
 }
 
@@ -598,7 +602,8 @@ fn a_declared_type_that_a_value_does_not_fit_is_z0606_at_once() {
             column: "n".into(),
             value: "x".into(),
             ty: ColumnType::Int,
-            declared: true
+            declared: true,
+            others: Vec::new(),
         }
     );
     let text = render(&e, "data/x.csv");
@@ -690,7 +695,8 @@ fn a_value_after_the_first_thousand_rows_that_does_not_fit_is_z0606() {
             column: "hours".into(),
             value: "varies".into(),
             ty: ColumnType::Float,
-            declared: false
+            declared: false,
+            others: Vec::new(),
         }
     );
     // Within the first thousand rows the same value makes the column text instead.
@@ -722,6 +728,7 @@ fn the_specification_example_of_z0606_is_reproduced() {
         value: "varies".into(),
         ty: ColumnType::Float,
         declared: false,
+        others: Vec::new(),
     };
     let script = "// data\n// data\n// data\n// data\nlet wages = import(\"data/wages.csv\", na_values: [-99])\n";
     let start = script.rfind("import").unwrap();
@@ -772,7 +779,8 @@ fn a_guessed_int_is_widened_by_a_later_decimal() {
     assert_eq!(
         notes,
         [
-            "n read as Float: its first 1,000 rows hold whole numbers, and data row 1,001 (line 1,002) holds 3.5"
+            "n read as Float: its first 1,000 rows hold whole numbers, and data row 1,001 (line 1,002) holds 3.5",
+            "1 value of n read as NA: 1 empty cell",
         ]
     );
 
@@ -810,7 +818,8 @@ fn a_guessed_int_is_widened_by_a_later_decimal() {
             column: "n".into(),
             value: "varies".into(),
             ty: ColumnType::Int,
-            declared: false
+            declared: false,
+            others: Vec::new(),
         }
     );
     assert!(render(&e, "d.csv").contains("has text in a numeric column"));
@@ -874,7 +883,8 @@ fn the_other_shapes_of_z0606() {
             column: "n".into(),
             value: "3.5".into(),
             ty: ColumnType::Int,
-            declared: true
+            declared: true,
+            others: Vec::new(),
         }
     );
     let shown = render(&e, "d.csv");
@@ -896,7 +906,8 @@ fn the_other_shapes_of_z0606() {
             column: "flag".into(),
             value: "maybe".into(),
             ty: ColumnType::Bool,
-            declared: false
+            declared: false,
+            others: Vec::new(),
         }
     );
     assert!(render(&e, "d.csv").contains("not true or false in a Bool column"));
@@ -913,7 +924,8 @@ fn the_other_shapes_of_z0606() {
             column: "sold".into(),
             value: "16/10/2026".into(),
             ty: ColumnType::Date,
-            declared: false
+            declared: false,
+            others: Vec::new(),
         }
     );
     assert!(render(&e, "d.csv").contains("not a date in a Date column"));
@@ -925,7 +937,6 @@ fn the_other_shapes_of_z0606() {
 fn header_problems_are_z0605() {
     assert_eq!(error(""), CsvError::NoHeader);
     assert_eq!(error("\n\n"), CsvError::NoHeader);
-    assert_eq!(error("a,,c\n1,2,3\n"), CsvError::EmptyName { position: 2 });
     assert_eq!(
         error("a,b,a\n1,2,3\n"),
         CsvError::RepeatedName {
@@ -983,12 +994,6 @@ fn the_boundaries_say_their_code_and_their_reason() {
             b"a,b,a\n1,2,3\n",
             "Z0605",
             "has two columns called `a` (positions 1 and 3)",
-        ),
-        (
-            "an empty name in the header",
-            b"a,,c\n1,2,3\n",
-            "Z0605",
-            "has an empty column name at position 2",
         ),
         (
             "two names that differ only in case",
@@ -1209,7 +1214,13 @@ fn unicode_text_and_empty_strings() {
         [Some("日本語".into()), Some("😀".into()), None],
         "a quoted empty string is a missing value; the empty line is blank"
     );
-    assert_eq!(notes(&r), ["1 blank line skipped"]);
+    assert_eq!(
+        notes(&r),
+        [
+            "1 blank line skipped",
+            "1 value of a read as NA: 1 empty cell"
+        ]
+    );
 }
 
 // ----- the schema alone -----
@@ -1238,7 +1249,6 @@ fn messages() {
     let cases: Vec<(&str, CsvError)> = vec![
         ("not_utf8", CsvError::NotUtf8 { line: 3 }),
         ("no_header", CsvError::NoHeader),
-        ("empty_name", CsvError::EmptyName { position: 2 }),
         (
             "repeated_name",
             CsvError::RepeatedName {
@@ -1280,6 +1290,7 @@ fn messages() {
                 value: "varies".into(),
                 ty: ColumnType::Float,
                 declared: false,
+                others: Vec::new(),
             },
         ),
         (
@@ -1291,6 +1302,7 @@ fn messages() {
                 value: "3.5".into(),
                 ty: ColumnType::Int,
                 declared: false,
+                others: Vec::new(),
             },
         ),
         (
@@ -1302,6 +1314,7 @@ fn messages() {
                 value: "maybe".into(),
                 ty: ColumnType::Bool,
                 declared: false,
+                others: Vec::new(),
             },
         ),
         (
@@ -1313,6 +1326,7 @@ fn messages() {
                 value: "16/10/2026".into(),
                 ty: ColumnType::Date,
                 declared: false,
+                others: Vec::new(),
             },
         ),
         (
@@ -1324,6 +1338,7 @@ fn messages() {
                 value: "x".into(),
                 ty: ColumnType::Int,
                 declared: true,
+                others: Vec::new(),
             },
         ),
         (
@@ -1590,4 +1605,237 @@ fn a_header_of_tens_of_thousands_of_names_is_read_without_comparing_them_in_pair
         read_csv(clash.as_bytes(), &CsvOptions::default()),
         Err(CsvError::CaseClash { .. })
     ));
+}
+
+// ----- the messages and notes of release 0.11.0, step 17 (open decisions #326 and #327) -----
+
+#[test]
+fn a_column_without_a_name_is_read_by_its_position_with_a_note() {
+    // The file `write.csv` writes from a frame with row names: its first name is empty.
+    let r = read("\"\",\"wage\",\"hours\"\n\"1\",12.5,40\n\"2\",9.75,38\n");
+    assert_eq!(r.schema.names, ["v1", "wage", "hours"]);
+    assert_eq!(r.table.rows(), 2);
+    assert_eq!(
+        notes(&r),
+        ["column 1 has no name in the file and is read as v1"]
+    );
+    edge(
+        "an empty name in the header",
+        "read, the column named by its position (v1, v2, ...) as `header: false` names it, with a note",
+    );
+    let r = read("a,,c,\n1,2,3,4\n");
+    assert_eq!(r.schema.names, ["a", "v2", "c", "v4"]);
+    assert_eq!(
+        notes(&r),
+        ["columns 2 and 4 have no name in the file and are read as v2 and v4"]
+    );
+    let r = read(",,,x\n1,2,3,4\n");
+    assert_eq!(
+        notes(&r)[0],
+        "columns 1, 2 and 3 have no name in the file and are read as v1, v2 and v3"
+    );
+    // `types:` reaches such a column by its new name.
+    let options = CsvOptions {
+        types: vec![("v1".to_string(), TypeSpec::Str)],
+        ..CsvOptions::default()
+    };
+    let r = read_with(",x\n1,2\n", options);
+    assert_eq!(r.schema.types, [ColumnType::Str, ColumnType::Int]);
+    // A name the file gives to another column is still a repeat.
+    assert_eq!(
+        error("v2,,c\n1,2,3\n"),
+        CsvError::RepeatedName {
+            name: "v2".into(),
+            positions: (1, 2)
+        }
+    );
+    // `names: snake` gave the same name before, with its own note.
+    let options = CsvOptions {
+        names: NameRule::Snake,
+        ..CsvOptions::default()
+    };
+    let r = read_with(",Wage\n1,2\n", options);
+    assert_eq!(r.schema.names, ["v1", "wage"]);
+    assert_eq!(
+        notes(&r),
+        ["`names: snake` renamed 2 columns: `` to `v1`, `Wage` to `wage`"]
+    );
+    // And `zeff check` reads the names the same way.
+    let (schema, messages) = csv_schema(b",x\n1,2\n", &CsvOptions::default()).unwrap();
+    assert_eq!(schema.names, ["v1", "x"]);
+    assert_eq!(messages.len(), 1);
+}
+
+#[test]
+fn the_default_missing_codes_are_counted_in_a_note() {
+    let r = read("a,b,c\n1,.,x\n,.,NA\n3,.,\nNA,.,y\n");
+    assert_eq!(
+        notes(&r),
+        [
+            "2 values of a read as NA: 1 empty cell, 1 \"NA\"",
+            "4 values of b read as NA: 4 \".\"",
+            "2 values of c read as NA: 1 empty cell, 1 \"NA\"",
+        ]
+    );
+    // White space around a code is no other code, and a cell of spaces is an empty one.
+    let r = read("a,b\n1,  \n2, NA \n3,x\n");
+    assert_eq!(
+        notes(&r),
+        ["2 values of b read as NA: 1 empty cell, 1 \"NA\""]
+    );
+    // Beside the codes of `na_values:`, which keep their own note.
+    let options = CsvOptions {
+        na_values: vec!["-99".to_string()],
+        ..CsvOptions::default()
+    };
+    let r = read_with("a\n1\n-99\n.\n", options);
+    assert_eq!(
+        notes(&r),
+        [
+            "1 value of a read as NA: 1 \".\"",
+            "1 value of a read as NA from na_values -99",
+        ]
+    );
+    // A column without a missing value has no note, and counts pass 999 with a comma.
+    let mut text = String::from("a,b\n");
+    for i in 0..1_500 {
+        text.push_str(&format!("{i},.\n"));
+    }
+    assert_eq!(
+        notes(&read(&text)),
+        ["1,500 values of b read as NA: 1,500 \".\""]
+    );
+}
+
+#[test]
+fn every_column_that_does_not_fit_is_named_in_one_refusal() {
+    // Three columns guessed from the first 1,000 rows, two of which meet text further down,
+    // and a third column declared Int that meets a decimal.
+    let mut text = String::from("a,b,c,d\n");
+    for i in 0..1_000 {
+        text.push_str(&format!("{i},{i},{i},{i}\n"));
+    }
+    text.push_str("1,2,n/a,4\n5,x,7,8.5\n");
+    let options = CsvOptions {
+        types: vec![("d".to_string(), TypeSpec::Int)],
+        ..CsvOptions::default()
+    };
+    let e = read_csv(text.as_bytes(), &options).unwrap_err();
+    let CsvError::DoesNotFit {
+        row,
+        line,
+        column,
+        value,
+        others,
+        ..
+    } = &e
+    else {
+        panic!("{e:?}")
+    };
+    // The leftmost column first, then the others from the left, each with its first value.
+    assert_eq!(
+        (*row, *line, column.as_str(), value.as_str()),
+        (1_002, 1_003, "b", "x")
+    );
+    let others: Vec<(usize, &str, &str)> = others
+        .iter()
+        .map(|o| (o.row, o.column.as_str(), o.value.as_str()))
+        .collect();
+    assert_eq!(others, [(1_001, "c", "n/a"), (1_002, "d", "8.5")]);
+    let shown = render(&e, "data/f.csv");
+    assert!(
+        shown.contains("declare them with `types: {b: Str, c: Str, d: Float}`, add the values to `na_values:`, or fix the file"),
+        "{shown}"
+    );
+    insta::assert_snapshot!("does_not_fit_several", shown);
+
+    // More columns than a screen holds: the first nine are named, and the rest counted.
+    let mut header: Vec<String> = Vec::new();
+    let mut first: Vec<String> = Vec::new();
+    let mut late: Vec<String> = Vec::new();
+    for c in 0..14 {
+        header.push(format!("x{c}"));
+        first.push(c.to_string());
+        late.push("?".to_string());
+    }
+    let mut text = format!("{}\n", header.join(","));
+    for _ in 0..1_000 {
+        text.push_str(&format!("{}\n", first.join(",")));
+    }
+    text.push_str(&format!("{}\n", late.join(",")));
+    let shown = render(&error(&text), "data/f.csv");
+    assert_eq!(shown.matches("help: column `x").count(), 9, "{shown}");
+    assert!(
+        shown.contains("4 more columns hold values that do not fit"),
+        "{shown}"
+    );
+    assert!(shown.contains("x13: Str}"), "{shown}");
+}
+
+#[test]
+fn a_file_of_one_column_of_spaced_values_is_warned_of() {
+    let text = "id name age\n1 Ann 34\n2 Bob 51\n";
+    let r = read(text);
+    assert_eq!(r.table.n_cols(), 1);
+    assert_eq!(
+        notes(&r),
+        ["W0603 the file was read as one column, and every value in it holds a space"]
+    );
+    let help = &r.messages[0].help;
+    assert_eq!(
+        help,
+        &["if the values are separated by spaces, read the file with `delim: \" \"`"]
+    );
+    // Read as the warning says, it is three columns.
+    let options = CsvOptions {
+        delim: Some(b' '),
+        ..CsvOptions::default()
+    };
+    let r = read_with(text, options);
+    assert_eq!(r.table.n_cols(), 3);
+    assert!(r.messages.is_empty(), "{:?}", notes(&r));
+
+    // Not for a column of sentences under a name without a space, nor for one value
+    // without a space, nor for numbers, nor when `delim:` was given.
+    assert!(notes(&read("comment\nvery good\nnot bad\n")).is_empty());
+    assert!(notes(&read("a b\nx y\nz\n")).is_empty());
+    assert!(notes(&read("a\n1\n2\n")).is_empty());
+    let options = CsvOptions {
+        delim: Some(b','),
+        ..CsvOptions::default()
+    };
+    assert!(read_with(text, options).messages.is_empty());
+    // A file without a header has no name to look at.
+    let options = CsvOptions {
+        header: false,
+        ..CsvOptions::default()
+    };
+    let r = read_with("1 Ann\n2 Bob\n", options);
+    assert_eq!(notes(&r).len(), 1);
+}
+
+#[test]
+fn values_with_the_replacement_character_are_warned_of() {
+    // A file once read as Latin-1 text and saved as UTF-8: the ô of Côte is lost.
+    let mut text = String::from("country,\"note\"\n");
+    text.push_str("France,ok\n");
+    text.push_str("C\u{FFFD}te d'Ivoire,\"two\nlines\"\n");
+    text.push_str("Chile,ok\n");
+    text.push_str("C\u{FFFD}te d'Ivoire,\"x \u{FFFD}\"\n");
+    let r = read(&text);
+    assert_eq!(
+        notes(&r),
+        [
+            "W0604 2 rows hold the replacement character U+FFFD, the first of them data row 2 (line 3) of the file"
+        ]
+    );
+    assert!(r.messages[0].help[0].contains("`encoding: \"windows-1252\"`"));
+    // The line of the first counts a line break inside quotes before it.
+    let text = "a,b\n\"x\ny\",1\n\"\u{FFFD}\",2\n";
+    assert_eq!(
+        notes(&read(text)),
+        ["W0604 1 row holds the replacement character U+FFFD, data row 2 (line 4) of the file"]
+    );
+    // A file without it says nothing.
+    assert!(notes(&read("a\nCôte\n")).is_empty());
 }

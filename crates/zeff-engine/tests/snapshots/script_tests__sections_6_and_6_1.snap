@@ -1,5 +1,6 @@
 ---
 source: crates/zeff-engine/tests/script_tests.rs
+assertion_line: 273
 expression: text
 ---
 frame: 4 rows × 4 variables
@@ -206,6 +207,11 @@ frame: 3 rows × 4 variables
   3          3        1980.25             NA   Málaga
 3
 note: data/sales_wide.csv read as CSV: 400 rows × 6 variables, types guessed. CSV carries no labels, value labels or categories (line 3)
+note: 30 values of sales_2018 read as NA: 30 empty cells (line 3)
+note: 23 values of sales_2019 read as NA: 23 empty cells (line 3)
+note: 18 values of sales_2020 read as NA: 18 empty cells (line 3)
+note: 17 values of sales_2021 read as NA: 17 empty cells (line 3)
+note: 19 values of sales_2022 read as NA: 19 empty cells (line 3)
 note: to_long: 5 columns of `sales_` into 2,000 rows as `year` and `sales` (line 3)
 note: merge: 2,000 rows matched, 0 left rows unmatched, 0 right rows unmatched (line 3)
 warning[W0201]: 107 rows with NA in sales were skipped (line 3)
@@ -233,6 +239,10 @@ note: 1 value of monthly_wage read as NA from na_values -99 (line 65)
 note: 1 value of weekly_hours read as NA from na_values -99 (line 65)
 note: saved output/messy.csv, 3 rows × 4 variables (line 67)
 note: output/messy.csv read as CSV: 3 rows × 4 variables, types guessed. CSV carries no labels, value labels or categories (line 68)
+note: 1 value of monthly_wage read as NA: 1 empty cell (line 68)
+note: 1 value of weekly_hours read as NA: 1 empty cell (line 68)
 note: saved output/messy.tsv, 3 rows × 4 variables (line 69)
 note: output/messy.tsv read as TSV: 3 rows × 4 variables, types guessed. TSV carries no labels, value labels or categories (line 70)
 note: delimiter tab detected from the first line (line 70)
+note: 1 value of monthly_wage read as NA: 1 empty cell (line 70)
+note: 1 value of weekly_hours read as NA: 1 empty cell (line 70)

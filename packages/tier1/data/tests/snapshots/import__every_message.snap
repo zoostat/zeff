@@ -48,14 +48,9 @@ error[Z0605]: `data/f.csv` has no header line
   |
   = help: the first row names the columns. A file without one is read with `header: false`
 
-## empty_name (exit 1)
-error[Z0605]: `data/f.csv` has an empty column name at position 2
- --> scripts/main.zeff:1:16
-  |
-1 | let d = import("data/f.csv")
-  |                ^^^^^^^^^^^^ every column needs a name
-  |
-  = help: name the column in the first row of the file, or read without names: `header: false`
+## empty_name (exit 0)
+note: data/f.csv read as CSV: 1 row × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: column 2 has no name in the file and is read as v2 (line 1)
 
 ## repeated_name (exit 1)
 error[Z0605]: `data/f.csv` has two columns called `x` (positions 1 and 3)
@@ -173,3 +168,36 @@ error[Z0409]: `%Q` is not a date format
   |                                              ^^^^ `%Q` is not a directive of a date format
   |
   = help: a format uses %Y, %y, %m, %b, %d, %H, %M and %S, as in `Date("%d/%m/%Y")`
+
+## row_names_from_r (exit 0)
+11.125
+note: data/f.csv read as CSV: 2 rows × 2 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: column 1 has no name in the file and is read as v1 (line 1)
+
+## missing_codes_counted (exit 0)
+3
+note: data/f.csv read as CSV: 3 rows × 2 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 2 values of x read as NA: 1 empty cell, 1 "NA" (line 1)
+note: 2 values of y read as NA: 2 "." (line 1)
+
+## one_column_of_spaced_values (exit 0)
+1
+note: data/f.csv read as CSV: 2 rows × 1 variable, types guessed. CSV carries no labels, value labels or categories (line 1)
+warning[W0603]: the file was read as one column, and every value in it holds a space (line 1)
+  = help: if the values are separated by spaces, read the file with `delim: " "`
+
+## replacement_character (exit 0)
+3
+note: data/f.csv read as CSV: 3 rows × 2 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+warning[W0604]: 2 rows hold the replacement character U+FFFD, the first of them data row 1 (line 2) of the file (line 1)
+  = help: the character stands for letters lost when the file was once decoded in the wrong encoding. They cannot be recovered from this copy, so read the original with its encoding named, as in `encoding: "windows-1252"`
+
+## several_columns_do_not_fit (exit 1)
+error[Z0606]: data row 1 (line 2) of `data/f.csv` has a value that is not true or false in a Bool column
+ --> scripts/main.zeff:1:9
+  |
+1 | let d = import("data/f.csv", types: {x: Bool, z: Date})
+  |         ^^^^^^ column `x` declared as Bool by `types:`, and data row 1 holds "1"
+  |
+  = help: column `z`, declared as Date by `types:`, has "3" in data row 1 (line 2)
+  = help: add the values to `na_values:`, or fix the file

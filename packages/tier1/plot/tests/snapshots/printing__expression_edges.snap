@@ -1,5 +1,6 @@
 ---
 source: packages/tier1/plot/tests/printing.rs
+assertion_line: 421
 expression: all
 ---
 let d = frame(a = [1, 2, 3], b = [0.5, NA, 2.5])
@@ -203,6 +204,7 @@ plot: d, constant against constant_with_na / constant
       1   points   d          3   size 4.5, alpha 1, jitter 0.3
 ---
 note: data/zero_variance.csv read as CSV: 4 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 2)
+note: 1 value of constant_with_na read as NA: 1 empty cell (line 2)
 note: 1 row with NA in constant_with_na / constant dropped (line 4)
 
 let d = import("data/infinities.csv")
@@ -271,6 +273,7 @@ plot: d, !treated against treated && with_na
       1   points   d          3   size 4.5, alpha 1
 ---
 note: data/bools.csv read as CSV: 4 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 2 values of with_na read as NA: 1 empty cell, 1 "NA" (line 1)
 note: 1 row with NA in treated && with_na or !treated dropped (line 2)
 
 let d = import("data/empty.csv")
@@ -291,6 +294,9 @@ d.plot(x: x + 1, y: log(y)).points()
 exit code 1
 ---
 note: data/all_na.csv read as CSV: 3 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 3 values of x read as NA: 1 empty cell, 1 "NA", 1 "." (line 1)
+note: 3 values of y read as NA: 1 empty cell, 2 "NA" (line 1)
+note: 3 values of z read as NA: 1 empty cell, 2 "." (line 1)
 error[Z0215]: `+` does not apply to text
  --> scripts/main.zeff:2:11
   |
@@ -326,4 +332,5 @@ plot: d, log(wage) against educ + hours / 10
       1   points   d      1,139   size 4.5, alpha 1
 ---
 note: data/wages_large.csv read as CSV: 1,200 rows × 6 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 61 values of hours read as NA: 61 empty cells (line 1)
 note: 61 rows with NA in educ + hours / 10 or log(wage) dropped (line 2)

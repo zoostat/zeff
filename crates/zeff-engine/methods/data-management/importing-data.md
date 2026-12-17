@@ -8,7 +8,7 @@ import(path), data.save(path)
 
 ## What it is
 An analysis begins with a file. `import` reads delimited text, CSV and TSV, and gives a
-frame, with the type of each column guessed from its values and a note saying what was read. It says how many rows, how many variables, and what the format cannot carry, such as labels.
+frame, with the type of each column guessed from its values and a note saying what was read. It says how many rows, how many variables, and what the format cannot carry, such as labels. A note for each column with missing values counts them, by the code that marked them: an empty cell, `NA` or `.`.
 
 A path starts at the project's folder, so a script reads the same file wherever it is run
 from. `zeff:` in front names a file that ships with Zeff. Options name the separator, a
@@ -19,6 +19,9 @@ back as CSV or TSV, by the ending of the name it is given. The built-in datasets
 > let wages = import("zeff:wages.csv")
 > wages.head(3)
 note: zeff:wages.csv read as CSV: 18,412 rows × 11 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 211 values of wage read as NA: 211 empty cells (line 1)
+note: 22 values of exper read as NA: 22 empty cells (line 1)
+note: 35 values of hours read as NA: 35 empty cells (line 1)
 frame: 3 rows × 11 variables
 
       worker   year    wage   educ   exper   age   hours   union   female   industry   firm

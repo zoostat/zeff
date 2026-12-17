@@ -1,5 +1,6 @@
 ---
 source: crates/zeff-engine/tests/residual_plot.rs
+assertion_line: 887
 expression: all
 ---
 > let d = frame(x = [1.0, 2.0, 3.0, 4.0, 5.0], y = [3.0, 5.0, 7.0, 9.0, 11.0])
@@ -56,6 +57,7 @@ plot: residual against fitted
       1   points   the frame       4   size 4.5, alpha 1
       2   hline    the frame       1   at 0, width 0.5, style dashed
 note: data/zero_variance.csv read as CSV: 4 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 1 value of constant_with_na read as NA: 1 empty cell (line 1)
 note: `big_constant` is collinear with the columns before it and was dropped (line 1)
 note: `constant` has no variation, so R² is undefined (line 1)
 note: the fit is essentially perfect, so the standard errors and t values say nothing (line 1)

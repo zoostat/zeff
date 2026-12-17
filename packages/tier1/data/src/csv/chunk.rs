@@ -12,9 +12,9 @@
 
 use super::scan::Records;
 use super::{
-    Cell, CsvError, CsvOptions, GUESS_ROWS, NaValues, NumberFormat, TypeSpec, classify,
-    date_like_note, digits, escaped, normalisation_warning, parse_bool, parse_float, parse_int,
-    plain_decimal, row_and_line, shown,
+    Cell, CsvError, CsvOptions, GUESS_ROWS, NaValues, NotFitting, NumberFormat, TypeSpec, classify,
+    date_like_note, digits, escaped, missing_codes_note, normalisation_warning, parse_bool,
+    parse_float, parse_int, plain_decimal, row_and_line, shown,
 };
 use zeff_columns::{Column, Missing};
 use zeff_dates::{DateFormat, parse_iso_date, parse_iso_datetime};
@@ -195,6 +195,8 @@ pub(super) struct Piece<'a> {
     /// How many values each of the `na_values:` took, by its position in the option; empty
     /// until one does.
     na_hits: Vec<usize>,
+    /// How many cells were empty, `NA` and `.`.
+    codes: [usize; 3],
     /// The first value that does not fit the column.
     misfit: Option<Misfit>,
 }
@@ -229,6 +231,7 @@ impl<'a> Piece<'a> {
             values,
             missing: Vec::new(),
             na_hits: Vec::new(),
+            codes: [0; 3],
             misfit: None,
         }
     }
@@ -260,7 +263,10 @@ impl<'a> Piece<'a> {
         let fmt = &rules.numbers;
         let (value, number) = match classify(raw, rules.na, fmt) {
             Cell::Value(value, number) => (value, number),
-            Cell::Missing => return self.skip(row),
+            Cell::Missing(code) => {
+                self.codes[code] += 1;
+                return self.skip(row);
+            }
             Cell::NaValue(i) => {
                 if self.na_hits.len() <= i {
                     self.na_hits.resize(i + 1, 0);
@@ -351,6 +357,7 @@ impl<'a> Piece<'a> {
     fn clear(&mut self) {
         self.missing.clear();
         self.na_hits.clear();
+        self.codes = [0; 3];
         self.misfit = None;
         match &mut self.values {
             Values::Bool(values) => values.clear(),
@@ -462,6 +469,7 @@ struct Whole {
     store: Store,
     missing: Missing,
     na_hits: Vec<usize>,
+    codes: [usize; 3],
     nan: usize,
     offsets: usize,
     /// The first decimal of a column guessed as whole numbers: its row and line in the data,
@@ -542,6 +550,7 @@ impl Join {
                 },
                 missing: Missing::new(),
                 na_hits: Vec::new(),
+                codes: [0; 3],
                 nan: 0,
                 offsets: 0,
                 widened: None,
@@ -570,6 +579,9 @@ impl Join {
         for (whole, piece) in self.columns.iter_mut().zip(&mut chunk.pieces) {
             if whole.misfit.is_none() {
                 whole.misfit = piece.misfit.take().map(placed);
+            }
+            for (all, these) in whole.codes.iter_mut().zip(piece.codes) {
+                *all += these;
             }
             for (i, hits) in piece.na_hits.iter().enumerate() {
                 if whole.na_hits.len() <= i {
@@ -670,18 +682,30 @@ impl Join {
         options: &CsvOptions,
         first_line: usize,
         messages: &mut Vec<Diagnostic>,
+        replaced: &mut Vec<usize>,
     ) -> Result<Vec<(String, Column)>, CsvError> {
-        for (c, whole) in self.columns.iter().enumerate() {
-            if let Some(misfit) = &whole.misfit {
-                return Err(CsvError::DoesNotFit {
-                    row: misfit.row + 1,
-                    line: first_line + misfit.line,
-                    column: names[c].clone(),
-                    value: misfit.value.clone(),
-                    ty: rules.specs[c].column_type(),
-                    declared: rules.declared[c],
-                });
-            }
+        // Every column with a value that does not fit, from the left (open decision #326,
+        // item 7).
+        let mut misfits = self.columns.iter().enumerate().filter_map(|(c, whole)| {
+            whole.misfit.as_ref().map(|misfit| NotFitting {
+                row: misfit.row + 1,
+                line: first_line + misfit.line,
+                column: names[c].clone(),
+                value: misfit.value.clone(),
+                ty: rules.specs[c].column_type(),
+                declared: rules.declared[c],
+            })
+        });
+        if let Some(first) = misfits.next() {
+            return Err(CsvError::DoesNotFit {
+                row: first.row,
+                line: first.line,
+                column: first.column,
+                value: first.value,
+                ty: first.ty,
+                declared: first.declared,
+                others: misfits.collect(),
+            });
         }
         let mut columns = Vec::with_capacity(self.columns.len());
         for ((whole, name), declared) in self.columns.into_iter().zip(names).zip(rules.declared) {
@@ -689,6 +713,7 @@ impl Join {
                 store,
                 missing,
                 na_hits,
+                codes,
                 nan,
                 offsets,
                 widened,
@@ -728,6 +753,19 @@ impl Join {
                     }
                     if !text.is_ascii() {
                         normalisation_warning(name, values(), messages);
+                        // The rows whose text holds the replacement character (open decision
+                        // #326, item 6), counted from 0.
+                        if text.contains('\u{FFFD}') {
+                            replaced.extend(
+                                offsets
+                                    .windows(2)
+                                    .enumerate()
+                                    .filter(|(_, w)| {
+                                        text[w[0] as usize..w[1] as usize].contains('\u{FFFD}')
+                                    })
+                                    .map(|(row, _)| row),
+                            );
+                        }
                     }
                     text.shrink_to_fit();
                     offsets.shrink_to_fit();
@@ -744,6 +782,7 @@ impl Join {
                     Column::datetimes_from_parts(values, missing)
                 }
             };
+            messages.extend(missing_codes_note(name, codes));
             let total: usize = na_hits.iter().sum();
             if total > 0 {
                 // A code with a line break in it is written on the note's one line.

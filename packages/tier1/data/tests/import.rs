@@ -131,7 +131,14 @@ fn the_note_prints_once_per_import_under_the_statement_that_imports() {
     let (code, stdout, stderr) = go("print(import(\"data/wages.csv\"))\n");
     assert_eq!(code, 0, "{stderr}");
     insta::assert_snapshot!("printed_import", stdout);
-    assert_eq!(stderr, format_note("data/wages.csv", 3, 4, 1));
+    // With the count of the empty cell (open decision #326, item 5).
+    assert_eq!(
+        stderr,
+        format!(
+            "{}note: 1 value of hours read as NA: 1 empty cell (line 1)\n",
+            format_note("data/wages.csv", 3, 4, 1)
+        )
+    );
     // For the validation record: the frame as printed, and the note that every import of a
     // CSV file prints, are the engine's own words, held character for character.
     zeff_validation::check("import", zeff_validation::STORED, "wages").agreed(
@@ -145,7 +152,7 @@ fn the_note_prints_once_per_import_under_the_statement_that_imports() {
     assert_eq!(
         stderr,
         format!(
-            "{}{}",
+            "{}note: 1 value of hours read as NA: 1 empty cell (line 1)\n{}note: 1 value of hours read as NA: 1 empty cell (line 2)\n",
             format_note("data/wages.csv", 3, 4, 1),
             format_note("data/wages.csv", 3, 4, 2)
         )
@@ -191,9 +198,14 @@ fn a_file_whose_columns_hold_only_missing_values() {
         go("let d = import(\"data/all_na.csv\")\nd.n_rows()\nd.n_cols()\nd.mean(y)\n");
     assert_eq!(code, 1);
     assert_eq!(stdout, shape(3, 3));
+    // Each code is counted, column by column (open decision #326, item 5).
     assert!(
-        without_format_notes(&stderr)
-            .starts_with("error[Z0401]: `mean` needs a Bool, Int or Float, but `y` is Str"),
+        without_format_notes(&stderr).starts_with(concat!(
+            "note: 3 values of x read as NA: 1 empty cell, 1 \"NA\", 1 \".\" (line 1)\n",
+            "note: 3 values of y read as NA: 1 empty cell, 2 \"NA\" (line 1)\n",
+            "note: 3 values of z read as NA: 1 empty cell, 2 \".\" (line 1)\n",
+            "error[Z0401]: `mean` needs a Bool, Int or Float, but `y` is Str"
+        )),
         "{stderr}"
     );
     // Declared Float, the column reads and its mean is NA with the warning.
@@ -203,12 +215,17 @@ fn a_file_whose_columns_hold_only_missing_values() {
     assert_eq!(stdout, "NA\n");
     assert_eq!(
         without_format_notes(&stderr),
-        "warning[W0201]: all 3 rows have NA in y: the result is NA (line 2)\n"
+        concat!(
+            "note: 3 values of x read as NA: 1 empty cell, 1 \"NA\", 1 \".\" (line 1)\n",
+            "note: 3 values of y read as NA: 1 empty cell, 2 \"NA\" (line 1)\n",
+            "note: 3 values of z read as NA: 1 empty cell, 2 \".\" (line 1)\n",
+            "warning[W0201]: all 3 rows have NA in y: the result is NA (line 2)\n"
+        )
     );
     edge(
         "all_na",
         "every value missing (empty, NA and .)",
-        "three rows; y is Str, and declared Float by `types:` its mean is NA, with W0201",
+        "three rows, with a note counting each missing code in each column; y is Str, and declared Float by `types:` its mean is NA, with W0201",
     );
 }
 
@@ -261,7 +278,10 @@ fn bool_columns_in_every_spelling() {
     assert_eq!(stdout, "0.75\n0.5\n0.5\n");
     assert_eq!(
         without_format_notes(&stderr),
-        "warning[W0201]: 2 rows with NA in with_na were skipped (line 4)\n"
+        concat!(
+            "note: 2 values of with_na read as NA: 1 empty cell, 1 \"NA\" (line 1)\n",
+            "warning[W0201]: 2 rows with NA in with_na were skipped (line 4)\n"
+        )
     );
 }
 
@@ -295,10 +315,21 @@ fn unicode_text_and_awkward_names_are_kept_as_the_file_has_them() {
 
 #[test]
 fn the_large_and_the_degenerate_datasets_read_with_the_note_alone() {
-    for (file, rows, cols) in [
-        ("wages_large.csv", 1200, 6),
-        ("magnitudes.csv", 500, 3),
-        ("zero_variance.csv", 4, 3),
+    // The large dataset has empty cells, which a note counts (open decision #326, item 5).
+    for (file, rows, cols, more) in [
+        (
+            "wages_large.csv",
+            1200,
+            6,
+            "note: 61 values of hours read as NA: 61 empty cells (line 1)\n",
+        ),
+        ("magnitudes.csv", 500, 3, ""),
+        (
+            "zero_variance.csv",
+            4,
+            3,
+            "note: 1 value of constant_with_na read as NA: 1 empty cell (line 1)\n",
+        ),
     ] {
         let (code, stdout, stderr) = go(&format!(
             "let d = import(\"data/{file}\")\nd.n_rows()\nd.n_cols()\n"
@@ -307,7 +338,10 @@ fn the_large_and_the_degenerate_datasets_read_with_the_note_alone() {
         assert_eq!(stdout, shape(rows, cols), "{file}");
         assert_eq!(
             stderr,
-            format_note(&format!("data/{file}"), rows, cols, 1),
+            format!(
+                "{}{more}",
+                format_note(&format!("data/{file}"), rows, cols, 1)
+            ),
             "{file}"
         );
     }
@@ -515,6 +549,32 @@ fn every_message_import_can_give() {
             "bad_date_format",
             b"x\n1\n",
             "let d = import(\"data/f.csv\", types: {x: Date(\"%Q\")})\n",
+        ),
+        // Release 0.11.0, step 17 (open decisions #326 and #327).
+        (
+            "row_names_from_r",
+            b"\"\",\"wage\"\n\"1\",12.5\n\"2\",9.75\n",
+            "let d = import(\"data/f.csv\")\nd.mean(wage)\n",
+        ),
+        (
+            "missing_codes_counted",
+            b"x,y\n1,.\n,.\nNA,2\n",
+            "let d = import(\"data/f.csv\")\nd.n_rows()\n",
+        ),
+        (
+            "one_column_of_spaced_values",
+            b"id name age\n1 Ann 34\n2 Bob 51\n",
+            "let d = import(\"data/f.csv\")\nd.n_cols()\n",
+        ),
+        (
+            "replacement_character",
+            "country,n\nC\u{FFFD}te d'Ivoire,1\nChile,2\nC\u{FFFD}te d'Ivoire,3\n".as_bytes(),
+            "let d = import(\"data/f.csv\")\nd.n_rows()\n",
+        ),
+        (
+            "several_columns_do_not_fit",
+            b"x,y,z\n1,2,3\n4,5,6\n",
+            "let d = import(\"data/f.csv\", types: {x: Bool, z: Date})\n",
         ),
     ];
     let mut all = String::new();

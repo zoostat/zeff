@@ -1,5 +1,6 @@
 ---
 source: packages/tier2/regress/tests/reg.rs
+assertion_line: 658
 expression: all
 ---
 > let m = dataset(wages).reg(log(wage) ~ educ + exper + exper^2 + female)
@@ -79,6 +80,7 @@ standard errors: classical
 R² 0.004, adjusted R² 0.003
 --- messages ---
 note: data/wages_large.csv read as CSV: 1,200 rows × 6 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 61 values of hours read as NA: 61 empty cells (line 1)
 note: `(educ * 2)` is collinear with the columns before it and was dropped (line 2)
 [exit 0]
 
@@ -172,6 +174,7 @@ error[Z0801]: no row remains to fit the model: the frame has no rows
 w.where(is_missing(hours)).reg(wage ~ hours)
 --- messages ---
 note: data/wages_large.csv read as CSV: 1,200 rows × 6 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 61 values of hours read as NA: 61 empty cells (line 1)
 error[Z0801]: no row remains to fit the model: every row has NA in a model variable
  --> scripts/main.zeff:2:28
   |
@@ -237,6 +240,7 @@ error[Z0101]: no variable `region` in `wages`
 w.reg(wage ~ region)
 --- messages ---
 note: data/wages_large.csv read as CSV: 1,200 rows × 6 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 61 values of hours read as NA: 61 empty cells (line 1)
 error[Z0401]: `region` is text, and a model needs numbers or a category
  --> scripts/main.zeff:2:3
   |
@@ -559,6 +563,9 @@ warning[W1006]: 1 observation drives a coefficient: removing it moves an estimat
 > import("data/all_na.csv", types: {x: Float, y: Float}).reg(y ~ x)
 --- messages ---
 note: data/all_na.csv read as CSV: 3 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 3 values of x read as NA: 1 empty cell, 1 "NA", 1 "." (line 1)
+note: 3 values of y read as NA: 1 empty cell, 2 "NA" (line 1)
+note: 3 values of z read as NA: 1 empty cell, 2 "." (line 1)
 error[Z0801]: no row remains to fit the model: every row has NA in a model variable
  --> scripts/main.zeff:1:56
   |
@@ -615,6 +622,7 @@ standard errors: classical
 R² 0.333, adjusted R² 0.000
 --- messages ---
 note: data/bools.csv read as CSV: 4 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 2 values of with_na read as NA: 1 empty cell, 1 "NA" (line 1)
 note: `treated` is collinear with the columns before it and was dropped (line 2)
 [exit 0]
 
@@ -632,6 +640,7 @@ R² 0.067, adjusted R² -0.400
 note: data/unicode_labels.csv read as CSV: 4 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 warning[W0601]: city holds values that differ only in their Unicode normalisation form, such as "café" and "café" (line 1)
   = help: Zeff treats them as different values. Normalise the text in the file so that `==` and grouping treat them as one
+note: 1 value of note read as NA: 1 empty cell (line 1)
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 4) (line 1)
   = help: check the row's values. `influence()` lists leverage, Cook's distance and studentized residuals by row
 [exit 0]
@@ -685,6 +694,7 @@ standard errors: classical
 R² NA, adjusted R² NA
 --- messages ---
 note: data/zero_variance.csv read as CSV: 4 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 1 value of constant_with_na read as NA: 1 empty cell (line 1)
 note: `big_constant` is collinear with the columns before it and was dropped (line 2)
 note: `constant` has no variation, so R² is undefined (line 2)
 note: the fit is essentially perfect, so the standard errors and t values say nothing (line 2)

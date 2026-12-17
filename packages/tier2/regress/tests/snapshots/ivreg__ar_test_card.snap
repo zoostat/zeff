@@ -1,5 +1,6 @@
 ---
 source: packages/tier2/regress/tests/ivreg.rs
+assertion_line: 460
 expression: out
 ---
 ## an interval
@@ -16,6 +17,12 @@ decision at α = 0.05: reject H0 (p = 0.001)
 95% confidence set for the coefficient of educ: from 0.0863 to 0.3166
 Anderson–Rubin test on the instruments nearc4, nearc2, valid however weak the instruments
 note: data/card.csv read as CSV: 3,010 rows × 35 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 690 values of fatheduc read as NA: 690 empty cells (line 1)
+note: 353 values of motheduc read as NA: 353 empty cells (line 1)
+note: 47 values of KWW read as NA: 47 empty cells (line 1)
+note: 949 values of IQ read as NA: 949 empty cells (line 1)
+note: 7 values of married read as NA: 7 empty cells (line 1)
+note: 13 values of libcrd14 read as NA: 13 empty cells (line 1)
 warning[W1007]: weak instruments: the Cragg–Donald F is 9.45, under 10 (line 2)
   = help: with weak instruments the estimate leans towards the least-squares one and its confidence interval is too narrow. `ar_test()` gives a test and a confidence set that hold however weak the instruments are
 
@@ -32,6 +39,12 @@ decision at α = 0.4: reject H0 (p = 0.001)
 60% confidence set for the coefficient of educ: empty. No value agrees with all the instruments at this level, which says the instruments disagree
 Anderson–Rubin test on the instruments nearc4, nearc2, valid however weak the instruments
 note: data/card.csv read as CSV: 3,010 rows × 35 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 690 values of fatheduc read as NA: 690 empty cells (line 1)
+note: 353 values of motheduc read as NA: 353 empty cells (line 1)
+note: 47 values of KWW read as NA: 47 empty cells (line 1)
+note: 949 values of IQ read as NA: 949 empty cells (line 1)
+note: 7 values of married read as NA: 7 empty cells (line 1)
+note: 13 values of libcrd14 read as NA: 13 empty cells (line 1)
 warning[W1007]: weak instruments: the Cragg–Donald F is 9.45, under 10 (line 2)
   = help: with weak instruments the estimate leans towards the least-squares one and its confidence interval is too narrow. `ar_test()` gives a test and a confidence set that hold however weak the instruments are
 
@@ -48,6 +61,12 @@ decision at α = 0.05: reject H0 (p = 0.004)
 95% confidence set for the coefficient of educ: every value up to -1.4606 and every value from 0.1189 on. The instruments are too weak to bound it on both sides
 Anderson–Rubin test on the instrument nearc2, valid however weak the instruments
 note: data/card.csv read as CSV: 3,010 rows × 35 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 690 values of fatheduc read as NA: 690 empty cells (line 1)
+note: 353 values of motheduc read as NA: 353 empty cells (line 1)
+note: 47 values of KWW read as NA: 47 empty cells (line 1)
+note: 949 values of IQ read as NA: 949 empty cells (line 1)
+note: 7 values of married read as NA: 7 empty cells (line 1)
+note: 13 values of libcrd14 read as NA: 13 empty cells (line 1)
 warning[W1007]: weak instruments: the Cragg–Donald F is 2.80, under 10 (line 2)
   = help: with weak instruments the estimate leans towards the least-squares one and its confidence interval is too narrow. `ar_test()` gives a test and a confidence set that hold however weak the instruments are
 
@@ -64,6 +83,12 @@ decision at α = 0.05: fail to reject H0 (p = 0.948)
 95% confidence set for the coefficient of educ: every value. The instruments are too weak to say anything about it
 Anderson–Rubin test on the instrument nearc2, valid however weak the instruments
 note: data/card.csv read as CSV: 3,010 rows × 35 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 690 values of fatheduc read as NA: 690 empty cells (line 1)
+note: 353 values of motheduc read as NA: 353 empty cells (line 1)
+note: 47 values of KWW read as NA: 47 empty cells (line 1)
+note: 949 values of IQ read as NA: 949 empty cells (line 1)
+note: 7 values of married read as NA: 7 empty cells (line 1)
+note: 13 values of libcrd14 read as NA: 13 empty cells (line 1)
 warning[W1007]: weak instruments: the Cragg–Donald F is 0.00, under 10 (line 2)
   = help: with weak instruments the estimate leans towards the least-squares one and its confidence interval is too narrow. `ar_test()` gives a test and a confidence set that hold however weak the instruments are
 
@@ -80,6 +105,12 @@ decision at α = 0.05: reject H0 (p = 0.001)
 95% confidence set for the coefficient of educ: from 0.0850 to 0.3136
 Anderson–Rubin test on the instruments nearc4, nearc2, with robust errors, valid however weak the instruments
 note: data/card.csv read as CSV: 3,010 rows × 35 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 690 values of fatheduc read as NA: 690 empty cells (line 1)
+note: 353 values of motheduc read as NA: 353 empty cells (line 1)
+note: 47 values of KWW read as NA: 47 empty cells (line 1)
+note: 949 values of IQ read as NA: 949 empty cells (line 1)
+note: 7 values of married read as NA: 7 empty cells (line 1)
+note: 13 values of libcrd14 read as NA: 13 empty cells (line 1)
 warning[W1007]: weak instruments: the Kleibergen–Paap F is 9.72, under 10, and the effective F is 9.64, under its critical value of 19.44 (line 2)
   = help: with weak instruments the estimate leans towards the least-squares one and its confidence interval is too narrow. `ar_test()` gives a test and a confidence set that hold however weak the instruments are
 
@@ -96,6 +127,12 @@ decision at α = 0.05: reject H0 (p = 0.002)
 95% confidence set for the coefficient of educ: from 0.1206 to 0.2539
 Anderson–Rubin test on the instruments nearc4, nearc2, with errors clustered by age, valid however weak the instruments
 note: data/card.csv read as CSV: 3,010 rows × 35 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 690 values of fatheduc read as NA: 690 empty cells (line 1)
+note: 353 values of motheduc read as NA: 353 empty cells (line 1)
+note: 47 values of KWW read as NA: 47 empty cells (line 1)
+note: 949 values of IQ read as NA: 949 empty cells (line 1)
+note: 7 values of married read as NA: 7 empty cells (line 1)
+note: 13 values of libcrd14 read as NA: 13 empty cells (line 1)
 warning[W1002]: few clusters: 11 clusters give clustered errors little to rest on (line 2)
   = help: the wild cluster bootstrap (`se: bootstrap`, release 1.1) is the usual remedy below 30 clusters
 warning[W1007]: weak instruments: the effective F is 7.71, under its critical value of 22.11 (line 2)
@@ -114,6 +151,12 @@ decision at α = 0.05: reject H0 (p < 0.001)
 no confidence set: with several instrumented regressors the test is of all their coefficients at once
 Anderson–Rubin test on the instruments nearc4, nearc2, fatheduc, motheduc, valid however weak the instruments
 note: data/card.csv read as CSV: 3,010 rows × 35 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 690 values of fatheduc read as NA: 690 empty cells (line 1)
+note: 353 values of motheduc read as NA: 353 empty cells (line 1)
+note: 47 values of KWW read as NA: 47 empty cells (line 1)
+note: 949 values of IQ read as NA: 949 empty cells (line 1)
+note: 7 values of married read as NA: 7 empty cells (line 1)
+note: 13 values of libcrd14 read as NA: 13 empty cells (line 1)
 warning[W1007]: weak instruments: the Cragg–Donald F is 0.12, under 10 (line 2)
   = help: with weak instruments the estimate leans towards the least-squares one and its confidence interval is too narrow. `ar_test()` gives a test and a confidence set that hold however weak the instruments are
 
@@ -132,5 +175,11 @@ type_of(t)
 0.000794324
 TestResult
 note: data/card.csv read as CSV: 3,010 rows × 35 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 690 values of fatheduc read as NA: 690 empty cells (line 1)
+note: 353 values of motheduc read as NA: 353 empty cells (line 1)
+note: 47 values of KWW read as NA: 47 empty cells (line 1)
+note: 949 values of IQ read as NA: 949 empty cells (line 1)
+note: 7 values of married read as NA: 7 empty cells (line 1)
+note: 13 values of libcrd14 read as NA: 13 empty cells (line 1)
 warning[W1007]: weak instruments: the Cragg–Donald F is 9.45, under 10 (line 2)
   = help: with weak instruments the estimate leans towards the least-squares one and its confidence interval is too narrow. `ar_test()` gives a test and a confidence set that hold however weak the instruments are

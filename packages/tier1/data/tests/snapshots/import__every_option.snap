@@ -5,6 +5,7 @@ expression: stderr
 note: data/odd.csv read as text delimited by `;`: 3 rows × 4 variables, types guessed. Delimited text carries no labels, value labels or categories (line 1)
 note: `names: snake` renamed 3 columns: `ID` to `id`, `Gross Wage` to `gross_wage`, `Sold` to `sold` (line 1)
 note: 1 value of gross_wage read as NA from na_values -99 (line 1)
+note: 1 value of sold read as NA: 1 empty cell (line 1)
 error[Z0401]: `mean` needs a Bool, Int or Float, but `gross_wage` is Str
  --> scripts/main.zeff:5:8
   |

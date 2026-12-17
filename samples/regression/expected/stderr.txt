@@ -1,4 +1,7 @@
 note: zeff:wages.csv read as CSV: 18,412 rows × 11 variables, types guessed. CSV carries no labels, value labels or categories (line 11)
+note: 211 values of wage read as NA: 211 empty cells (line 11)
+note: 22 values of exper read as NA: 22 empty cells (line 11)
+note: 35 values of hours read as NA: 35 empty cells (line 11)
 note: `industry` replaced the variable of that name (line 11)
 note: `industry` recoded: 570 rows changed, 11 levels, from 12 (line 11)
 warning[W0201]: 211 rows with NA in lwage, 22 with NA in exper and 35 with NA in hours were skipped (line 18)

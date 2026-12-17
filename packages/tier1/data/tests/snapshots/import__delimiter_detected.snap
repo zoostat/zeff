@@ -6,3 +6,4 @@ note: data/odd.csv read as text delimited by `;`: 3 rows × 4 variables, types g
 note: delimiter `;` detected from the first line (line 1)
 note: Sold looks like dates (16/10/2026, 04/05/2026) and was read as text (line 1)
   = help: declare `types: {Sold: Date("%d/%m/%Y")}`
+note: 1 value of Sold read as NA: 1 empty cell (line 1)

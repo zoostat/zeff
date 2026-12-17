@@ -5,3 +5,4 @@ expression: stderr
 note: data/unicode_labels.csv read as CSV: 4 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 warning[W0601]: city holds values that differ only in their Unicode normalisation form, such as "café" and "café" (line 1)
   = help: Zeff treats them as different values. Normalise the text in the file so that `==` and grouping treat them as one
+note: 1 value of note read as NA: 1 empty cell (line 1)

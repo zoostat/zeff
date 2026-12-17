@@ -35,6 +35,9 @@ fn without_format_notes(stderr: &str) -> String {
     stderr
         .lines()
         .filter(|l| !l.contains(" read as CSV: "))
+        // and the count of the missing codes, which the data package tests (release 0.11.0,
+        // step 17)
+        .filter(|l| !l.contains(" read as NA: "))
         .map(|l| format!("{l}\n"))
         .collect()
 }

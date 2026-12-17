@@ -1,5 +1,6 @@
 ---
 source: packages/tier1/plot/tests/printing.rs
+assertion_line: 538
 expression: all
 ---
 let d = frame(a = [1, 2, 3, 4], b = [1.0, 2.0, 3.0, 4.0], g = ["b", NA, "a", "b"], t = [true, false, NA, true], z = [0.5, NA, 1 / 0, 2.5], k = [3, 3, 3, 3])
@@ -440,6 +441,7 @@ plot: d, big_constant against constant
       1   points   d          3   size 4.5, alpha 1
 ---
 note: data/zero_variance.csv read as CSV: 4 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 1 value of constant_with_na read as NA: 1 empty cell (line 1)
 note: 1 row with NA in constant_with_na dropped (line 2)
 
 let d = import("data/infinities.csv")
@@ -511,6 +513,7 @@ plot: d, treated against treated
       1   points   d          4   size 4.5, alpha 1
 ---
 note: data/bools.csv read as CSV: 4 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 2 values of with_na read as NA: 1 empty cell, 1 "NA" (line 1)
 
 let d = import("data/empty.csv")
 d.plot(color: x)
@@ -553,6 +556,9 @@ no variable is mapped to `x` or `y`
 no layer yet: a mark such as `.points()` adds one
 ---
 note: data/all_na.csv read as CSV: 3 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 3 values of x read as NA: 1 empty cell, 1 "NA", 1 "." (line 1)
+note: 3 values of y read as NA: 1 empty cell, 2 "NA" (line 1)
+note: 3 values of z read as NA: 1 empty cell, 2 "." (line 1)
 
 let d = import("data/awkward_names.csv")
 d.plot(x: `Gross Sales (total)`, y: `日本語`, color: `Gross Sales (total)`).points()
@@ -589,6 +595,7 @@ plot: d, n against n
 note: data/unicode_labels.csv read as CSV: 4 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 warning[W0601]: city holds values that differ only in their Unicode normalisation form, such as "café" and "café" (line 1)
   = help: Zeff treats them as different values. Normalise the text in the file so that `==` and grouping treat them as one
+note: 1 value of note read as NA: 1 empty cell (line 1)
 
 let d = import("data/level_symbols.csv")
 d.plot(x: n, y: y, color: grp).points()
@@ -635,3 +642,4 @@ plot: d, wage against educ
       1   points   d      1,200   size 4.5, alpha 1
 ---
 note: data/wages_large.csv read as CSV: 1,200 rows × 6 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 61 values of hours read as NA: 61 empty cells (line 1)

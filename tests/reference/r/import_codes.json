@@ -1,0 +1,67 @@
+{
+ "reference": {
+  "software": "R version 4.6.0 (2026-04-24)",
+  "note": "base R; numbers written with 15 significant digits"
+ },
+ "codes": {
+  "file": "codes.csv",
+  "columns": [
+   {
+    "name": "id",
+    "each": [
+     0,
+     0,
+     0
+    ],
+    "missing": 0
+   },
+   {
+    "name": "score",
+    "each": [
+     1,
+     1,
+     1
+    ],
+    "missing": 3
+   },
+   {
+    "name": "town",
+    "each": [
+     1,
+     2,
+     0
+    ],
+    "missing": 3
+   },
+   {
+    "name": "stata",
+    "each": [
+     0,
+     1,
+     4
+    ],
+    "missing": 5
+   }
+  ]
+ },
+ "row_names": {
+  "file": "row_names.csv",
+  "names": [
+   "X",
+   "wage",
+   "hours"
+  ],
+  "rows": 3,
+  "columns": 3
+ },
+ "spaced": {
+  "file": "spaced.txt",
+  "rows": 3,
+  "columns": 3
+ },
+ "replacement": {
+  "file": "replacement.csv",
+  "rows": 3,
+  "first": 2
+ }
+}

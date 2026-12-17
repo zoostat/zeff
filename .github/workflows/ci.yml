@@ -529,6 +529,7 @@ jobs:
           Rscript tests/reference/r/edge_datasets.R
           Rscript tests/reference/r/causal_graph.R
           Rscript tests/reference/r/far_quantiles.R
+          Rscript tests/reference/r/import_codes.R
 
       - name: R's values agree with the committed copies within tolerance
         # R uses the platform's maths library and, on x86, extended precision for means, so its

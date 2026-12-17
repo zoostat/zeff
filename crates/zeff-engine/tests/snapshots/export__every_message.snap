@@ -1,8 +1,10 @@
 ---
 source: crates/zeff-engine/tests/export.rs
+assertion_line: 227
 expression: text
 ---
 --- outside_the_project
+note: 1 value of hours read as NA: 1 empty cell (line 1)
 error[Z0707]: cannot write `../wages.docx`: it is outside the project
  --> scripts/main.zeff:2:25
   |
@@ -11,6 +13,7 @@ error[Z0707]: cannot write `../wages.docx`: it is outside the project
   |
   = help: write under the project, as in `output/wages.docx`
 --- absolute_path
+note: 1 value of hours read as NA: 1 empty cell (line 1)
 error[Z0707]: cannot write `/tmp/wages.docx`: it is outside the project
  --> scripts/main.zeff:2:25
   |
@@ -19,6 +22,7 @@ error[Z0707]: cannot write `/tmp/wages.docx`: it is outside the project
   |
   = help: write under the project, as in `output/wages.docx`
 --- data_root
+note: 1 value of hours read as NA: 1 empty cell (line 1)
 error[Z0707]: cannot write `zeff:wages.docx`: it is outside the project
  --> scripts/main.zeff:2:25
   |
@@ -27,6 +31,7 @@ error[Z0707]: cannot write `zeff:wages.docx`: it is outside the project
   |
   = help: write under the project, as in `output/wages.docx`
 --- missing_folder
+note: 1 value of hours read as NA: 1 empty cell (line 1)
 error[Z0707]: cannot write `results/wages.docx`: `results/` is not a folder that scripts write into
  --> scripts/main.zeff:2:25
   |
@@ -35,6 +40,7 @@ error[Z0707]: cannot write `results/wages.docx`: `results/` is not a folder that
   |
   = help: write `output/wages.docx`, or declare the folder in zeff.toml with `writable = ["results"]` under [project]
 --- missing_folder_under_output
+note: 1 value of hours read as NA: 1 empty cell (line 1)
 error[Z0707]: cannot write `output/tables/wages.docx`: the folder `output/tables/` does not exist. `output/` is created as needed, another folder you create first
  --> scripts/main.zeff:2:25
   |
@@ -43,6 +49,7 @@ error[Z0707]: cannot write `output/tables/wages.docx`: the folder `output/tables
   |
   = help: write under the project, as in `output/wages.docx`
 --- unknown_extension
+note: 1 value of hours read as NA: 1 empty cell (line 1)
 error[Z0716]: `wages.xlsx` has an extension Zeff does not write
  --> scripts/main.zeff:2:25
   |
@@ -51,6 +58,7 @@ error[Z0716]: `wages.xlsx` has an extension Zeff does not write
   |
   = help: a table is written as `.docx` (Word), `.tex` (LaTeX) or `.typ` (Typst): `output/wages.docx`
 --- no_extension
+note: 1 value of hours read as NA: 1 empty cell (line 1)
 error[Z0716]: `output/wages` has no extension, so no format is chosen
  --> scripts/main.zeff:2:25
   |
@@ -59,6 +67,7 @@ error[Z0716]: `output/wages` has no extension, so no format is chosen
   |
   = help: write `.docx` for Word, `.tex` for LaTeX or `.typ` for Typst: `output/wages.docx`
 --- dot_only
+note: 1 value of hours read as NA: 1 empty cell (line 1)
 error[Z0716]: `.docx` has no name before its extension
  --> scripts/main.zeff:2:25
   |

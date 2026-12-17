@@ -1,5 +1,6 @@
 ---
 source: crates/zeff-engine/tests/edge_datasets.rs
+assertion_line: 912
 expression: text
 ---
 ==== mean · a group with no value and a group of one
@@ -14,6 +15,8 @@ mean: y by place
   d          NA
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 warning[W0201]: 11 rows with NA in y were skipped (line 3)
 
 ==== mean · a group whose name is missing
@@ -27,6 +30,8 @@ mean: y by ward
   NA      5.150
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 warning[W0201]: 11 rows with NA in y were skipped (line 3)
 
 ==== mean · levels with no row at all
@@ -39,6 +44,8 @@ mean: y by place
   b       5.578
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 
 ==== mean · every value of the frame missing
 g.where(site == "d").mean(y)
@@ -46,6 +53,8 @@ g.where(site == "d").mean(y)
 NA
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 warning[W0201]: all 6 rows have NA in y: the result is NA (line 3)
 
 ==== mean · a frame with no row, by groups
@@ -56,6 +65,8 @@ mean: y by place
   place   mean
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 note: no row kept: the result is empty (line 3)
 warning[W0201]: y has no values: the result is NA (line 3)
 
@@ -71,6 +82,8 @@ sd: y by place
   d          NA
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 warning[W0201]: 11 rows with NA in y were skipped (line 3)
 warning[W0205]: sd needs at least two values, but y has one: the result is NA (line 3)
 
@@ -86,6 +99,8 @@ variance: y by place
   d             NA
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 warning[W0201]: 11 rows with NA in y were skipped (line 3)
 warning[W0205]: variance needs at least two values, but y has one: the result is NA (line 3)
 
@@ -101,6 +116,8 @@ median: y by place
   d           NA
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 warning[W0201]: 11 rows with NA in y were skipped (line 3)
 
 ==== quantile of a frame · a group with no value
@@ -115,6 +132,8 @@ quantile: y by place
   d             NA
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 warning[W0201]: 11 rows with NA in y were skipped (line 3)
 
 ==== min of a frame · a group with no value
@@ -129,6 +148,8 @@ min: y by place
   d          NA
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 warning[W0201]: 11 rows with NA in y were skipped (line 3)
 
 ==== max of a frame · a group with no value
@@ -143,6 +164,8 @@ max: y by place
   d          NA
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 warning[W0201]: 11 rows with NA in y were skipped (line 3)
 
 ==== sum · a group with no value
@@ -157,6 +180,8 @@ sum: y by place
   d           NA
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 warning[W0201]: 11 rows with NA in y were skipped (line 3)
 
 ==== summary of a frame · a group with no value
@@ -171,6 +196,8 @@ summary: by place
   d       y          0         6      NA      NA      NA      NA
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 warning[W0201]: 11 rows with NA in y were skipped (line 3)
 warning[W0205]: sd needs at least two values, but y has one: its sd is NA (line 3)
 
@@ -218,6 +245,8 @@ g: 30 rows × 9 variables, by place
   d       place      Category             6         0   d (4 levels)
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 
 ==== aggregate · a group with no value
 g.aggregate(m = mean(y), s = sd(y), n = n(), by: place)
@@ -231,6 +260,8 @@ frame: 4 rows × 4 variables
   4   d            NA        NA   6
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 warning[W0201]: 11 rows with NA in y were skipped (line 3)
 warning[W0205]: sd needs at least two values, but y has one: the result is NA (line 3)
 
@@ -244,6 +275,8 @@ frame: 2 rows × 3 variables
   2   b       5.57778   9
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 
 ==== tabulate · levels with no row at all
 k.tabulate(place)
@@ -257,6 +290,8 @@ tabulate: k, place
   Total   18   100.0
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 
 ==== tabulate · a group whose name is missing
 g.tabulate(ward)
@@ -271,6 +306,8 @@ tabulate: g, ward
   Total   30   100.0
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 
 ==== t_test · a group whose name is missing beside two others
 g.t_test(y, group: ward)
@@ -289,6 +326,8 @@ Hedges' g = -1.08   95% CI [-2.11, -0.05]
 decision at α = 0.05: reject H0 (p = 0.041)
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 note: 15 rows with NA in y or ward dropped (line 3)
 
 ==== t_test · one group empty and the other of one value
@@ -296,6 +335,8 @@ g.where(site == "c" || site == "d").t_test(y, group: place)
 ---- exit 1
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 note: 11 rows with NA in y dropped (line 3)
 error[Z0401]: `t_test` needs at least two values of y in c, but there is one
  --> scripts/main.zeff:3:44
@@ -322,12 +363,16 @@ Hedges' g = -0.78   95% CI [-1.69, 0.14]
 decision at α = 0.05: fail to reject H0 (p = 0.104)
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 
 ==== t_test · a frame with no row
 g.where(id > 99).t_test(y, group: place)
 ---- exit 1
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 note: no row kept: the result is empty (line 3)
 error[Z0412]: `group:` of `t_test` has no value, but a two-group test compares two
  --> scripts/main.zeff:3:35
@@ -354,6 +399,8 @@ decision at α = 0.05: fail to reject H0 (p = 0.072)
 exact p-value, over the tied ranks
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 
 ==== variance_test · a group with no value and a group of one
 g.variance_test(y, group: place)
@@ -372,6 +419,8 @@ decision at α = 0.05: fail to reject H0 (p = 0.192)
 Levene's test over 3 groups, distances taken from each group's median (Brown–Forsythe)
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 note: 11 rows with NA in y dropped (line 3)
 
 ==== proportion_test · two levels with no row
@@ -390,12 +439,16 @@ z = 0.00   p = 1.000
 decision at α = 0.05: fail to reject H0 (p = 1.000)
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 
 ==== anova · Welch's, a group with no value and a group of one
 g.anova(y, group: place)
 ---- exit 1
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 note: 11 rows with NA in y dropped (line 3)
 error[Z0401]: Welch's `anova` needs at least two values of `y` in every group, but c has one
  --> scripts/main.zeff:3:9
@@ -429,6 +482,8 @@ decision at α = 0.05: fail to reject H0 (p = 0.143)
 classical F over 3 groups on the pooled within-group variance. Eta squared = SS between / SS total
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 note: 11 rows with NA in y dropped (line 3)
 
 ==== anova · two levels with no row
@@ -448,6 +503,8 @@ decision at α = 0.05: fail to reject H0 (p = 0.104)
 Welch's F over 2 groups, the variances not assumed equal. Eta squared = SS between / SS total
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 
 ==== kruskal_test · a group with no value and a group of one
 g.kruskal_test(y, group: place)
@@ -466,6 +523,8 @@ decision at α = 0.05: fail to reject H0 (p = 0.092)
 chi-squared approximation over 3 groups, ranks averaged over ties and the tie correction applied
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 note: 11 rows with NA in y dropped (line 3)
 
 ==== chi2_test · a level with no row in a table
@@ -485,6 +544,8 @@ chi2(1) = 0.00   p = 1.000
 decision at α = 0.05: fail to reject H0 (p = 1.000)
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 warning[W0211]: 2 of 4 expected counts are below 5, so the chi-squared approximation may be poor (line 3)
   = help: `fisher_test` is exact for a small table. Merging sparse values raises the expected counts
 
@@ -507,6 +568,8 @@ decision at α = 0.05: fail to reject H0 (p = 1.000)
 exact p-value from the distribution of the first cell given the margins, 9 outcomes
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 
 ==== reg · a level with no value among the regressors
 g.reg(y ~ x + place)
@@ -525,6 +588,8 @@ standard errors: classical
 R² 0.313, adjusted R² 0.176
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 note: `place=d` has no observations among the rows used and was dropped (line 3)
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 6) (line 3)
   = help: check the row's values. `influence()` lists leverage, Cook's distance and studentized residuals by row
@@ -546,6 +611,8 @@ standard errors: classical
 R² 0.262, adjusted R² 0.164
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 note: `place=c`, `place=d` have no observations among the rows used and were dropped (line 3)
 
 ==== reg · a fixed-effect group with no value and one of one
@@ -562,6 +629,8 @@ standard errors: classical
 R² within 0.124, R² overall 0.262
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 
 ==== reg · two clusters
 k.reg(y ~ x, cluster: site)
@@ -577,6 +646,8 @@ standard errors: clustered by site (2 clusters, CR1)
 R² 0.032, adjusted R² -0.028
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 warning[W1002]: few clusters: 2 clusters give clustered errors little to rest on (line 3)
   = help: the wild cluster bootstrap (`se: bootstrap`, release 1.1) is the usual remedy below 30 clusters
 
@@ -585,6 +656,8 @@ g.where(site == "d").reg(y ~ x)
 ---- exit 1
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 error[Z0801]: no row remains to fit the model: every row has NA in a model variable
  --> scripts/main.zeff:3:22
   |
@@ -598,6 +671,8 @@ g.where(id > 99).reg(y ~ x)
 ---- exit 1
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 note: no row kept: the result is empty (line 3)
 error[Z0801]: no row remains to fit the model: the frame has no rows
  --> scripts/main.zeff:3:18
@@ -626,6 +701,8 @@ deviance 40.92 on 25 df, null deviance 41.46 on 29 df
 converged in 5 iterations of Fisher scoring
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 
 ==== glm · two levels with no row among the regressors
 k.glm(passed ~ x + place, family: binomial)
@@ -646,6 +723,8 @@ deviance 24.63 on 15 df, null deviance 24.73 on 17 df
 converged in 5 iterations of Fisher scoring
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 note: `place=c`, `place=d` have no observations among the rows used and were dropped (line 3)
 
 ==== glm · a frame with no row
@@ -653,6 +732,8 @@ g.where(id > 99).glm(passed ~ x, family: binomial)
 ---- exit 1
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 note: no row kept: the result is empty (line 3)
 error[Z0801]: no row remains to fit the model: the frame has no rows
  --> scripts/main.zeff:3:18
@@ -681,6 +762,8 @@ instruments: id
 Cragg–Donald F 0.00
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 note: `place=c`, `place=d` have no observations among the rows used and were dropped (line 3)
 warning[W1007]: weak instruments: the Cragg–Donald F is 0.00, under 10 (line 3)
   = help: with weak instruments the estimate leans towards the least-squares one and its confidence interval is too narrow. `ar_test()` gives a test and a confidence set that hold however weak the instruments are
@@ -698,6 +781,8 @@ plot: g, y against place
       1   boxplot   g          3   0 values beyond the whiskers
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 note: 11 rows with NA in y dropped (line 3)
 
 ==== histogram of a frame · a group with no value
@@ -715,6 +800,8 @@ plot: g, y
 panels: 4 by place: a, b, c, d
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)
 note: 11 rows with NA in y dropped (line 3)
 
 ==== bar · a group with no value
@@ -735,3 +822,5 @@ no layer draws `color`
       1   bars   g          4   width 0.9, alpha 1
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 11 values of y read as NA: 11 empty cells (line 1)
+note: 6 values of ward read as NA: 6 empty cells (line 1)

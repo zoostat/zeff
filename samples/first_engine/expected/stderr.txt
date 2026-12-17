@@ -1,4 +1,5 @@
 note: data/wages.csv read as CSV: 1,200 rows × 6 variables, types guessed. CSV carries no labels, value labels or categories (line 6)
+note: 61 values of hours read as NA: 61 empty cells (line 6)
 warning[W0201]: 61 rows with NA in hours were skipped (line 16)
 warning[W0201]: 61 rows with NA in hours were skipped (line 17)
 warning[W0201]: 61 rows with NA in hours were skipped (line 21)

@@ -234,8 +234,6 @@ pub enum CsvError {
     Undecodable { line: usize, encoding: String },
     /// The file has no header line (Z0605).
     NoHeader,
-    /// A header name is empty (Z0605); the position is 1-based.
-    EmptyName { position: usize },
     /// Two columns have the same name (Z0605).
     RepeatedName {
         name: String,
@@ -260,7 +258,9 @@ pub enum CsvError {
     /// A quote opened on a line is never closed (Z0607).
     UnclosedQuote { line: usize },
     /// A value after the first 1,000 rows, or anywhere in a declared column, does not fit the
-    /// column's type (Z0606).
+    /// column's type (Z0606): the first such value of the leftmost column, and the first of
+    /// each other column with one, so that one run again with `types:` reads the file (open
+    /// decision #326, item 7).
     DoesNotFit {
         row: usize,
         line: usize,
@@ -268,12 +268,25 @@ pub enum CsvError {
         value: String,
         ty: ColumnType,
         declared: bool,
+        others: Vec<NotFitting>,
     },
     /// `types:` names a column the file does not have (Z0101).
     NoSuchColumn {
         name: String,
         candidates: Vec<String>,
     },
+}
+
+/// The first value of a column that does not fit its type, beside the one a refusal (Z0606)
+/// names first.
+#[derive(Debug, Clone, PartialEq)]
+pub struct NotFitting {
+    pub row: usize,
+    pub line: usize,
+    pub column: String,
+    pub value: String,
+    pub ty: ColumnType,
+    pub declared: bool,
 }
 
 /// The records of a file as text, for the reference tests and for tools: the byte-order mark is
@@ -444,8 +457,8 @@ impl NaValues {
 }
 
 enum Cell<'a> {
-    /// Empty, `NA` or `.`.
-    Missing,
+    /// Empty, `NA` or `.`: the position of the code in [`MISSING_CODES`].
+    Missing(usize),
     /// One of the `na_values:`, by position in the option.
     NaValue(usize),
     /// A value: its text trimmed of white space, for numbers, dates and words, and the number
@@ -471,8 +484,11 @@ fn trimmed(raw: &str) -> &str {
 #[inline]
 fn classify<'a>(raw: &'a str, na: &NaValues, fmt: &NumberFormat) -> Cell<'a> {
     let trimmed = trimmed(raw);
-    if trimmed.is_empty() || trimmed == "NA" || trimmed == "." {
-        return Cell::Missing;
+    match trimmed {
+        "" => return Cell::Missing(0),
+        "NA" => return Cell::Missing(1),
+        "." => return Cell::Missing(2),
+        _ => {}
     }
     if na.values.is_empty() {
         return Cell::Value(trimmed, None);
@@ -725,6 +741,129 @@ fn date_shape(value: &str) -> Option<DateShape> {
 }
 
 /// How a column name is written in code: plain, or in backticks.
+/// The cells read as `NA` without being asked: an empty cell, `NA` and `.`, as a note names
+/// them.
+const MISSING_CODES: [&str; 3] = ["empty", "\"NA\"", "\".\""];
+
+/// The note on the cells of a column read as `NA` by the default codes, with the count of
+/// each (open decision #326, item 5): `.` is Stata's missing value, and a column of them is
+/// better seen than taken in silence.
+fn missing_codes_note(name: &str, codes: [usize; 3]) -> Option<Diagnostic> {
+    let total: usize = codes.iter().sum();
+    if total == 0 {
+        return None;
+    }
+    let each: Vec<String> = codes
+        .iter()
+        .zip(MISSING_CODES)
+        .filter(|(n, _)| **n > 0)
+        .map(|(n, code)| match (code, *n) {
+            ("empty", 1) => "1 empty cell".to_string(),
+            ("empty", n) => format!("{} empty cells", count(n as u64)),
+            (code, n) => format!("{} {code}", count(n as u64)),
+        })
+        .collect();
+    Some(Diagnostic::plain_note(format!(
+        "{} {} of {} read as NA: {}",
+        count(total as u64),
+        if total == 1 { "value" } else { "values" },
+        shown(name),
+        each.join(", ")
+    )))
+}
+
+/// A file read as one column of text whose every value holds a space, or every value a
+/// tab, and whose name does too where the file has a header: most likely a file whose
+/// values are separated by spaces (open decision #326, item 4). Not when `delim:` was given.
+fn spaced_values_warning(
+    table: &Table,
+    header: Option<&str>,
+    delim_given: bool,
+) -> Option<Diagnostic> {
+    if delim_given || table.n_cols() != 1 {
+        return None;
+    }
+    let (_, column) = table.columns().next()?;
+    let mut values = column.as_strs()?.flatten().peekable();
+    values.peek()?;
+    let (mut spaces, mut tabs) = (true, true);
+    for value in values {
+        spaces &= value.contains(' ');
+        tabs &= value.contains('\t');
+        if !spaces && !tabs {
+            return None;
+        }
+    }
+    let (holds, delim) = if tabs {
+        ("a tab", "\\t")
+    } else {
+        ("a space", " ")
+    };
+    if header.is_some_and(|name| !name.contains(if tabs { '\t' } else { ' ' })) {
+        return None;
+    }
+    Some(
+        Diagnostic::warning(
+            "W0603",
+            format!("the file was read as one column, and every value in it holds {holds}"),
+        )
+        .help(format!(
+            "if the values are separated by {}, read the file with `delim: \"{delim}\"`",
+            if tabs { "tabs" } else { "spaces" }
+        )),
+    )
+}
+
+/// The warning on values that hold the replacement character U+FFFD (open decision #326,
+/// item 6): `rows` data rows hold it, the first of them data row `row`, on line `line`.
+fn replacement_warning(rows: usize, row: usize, line: usize) -> Diagnostic {
+    let message = if rows == 1 {
+        format!(
+            "1 row holds the replacement character U+FFFD, {} of the file",
+            row_and_line(row, line)
+        )
+    } else {
+        format!(
+            "{} rows hold the replacement character U+FFFD, the first of them {} of the file",
+            count(rows as u64),
+            row_and_line(row, line)
+        )
+    };
+    Diagnostic::warning("W0604", message).help(
+        "the character stands for letters lost when the file was once decoded in the wrong encoding. They cannot be recovered from this copy, so read the original with its encoding named, as in `encoding: \"windows-1252\"`",
+    )
+}
+
+/// The line, counted from the walk's first line, on which the record `target` of a walk
+/// begins, counted from 0.
+struct LineOf {
+    target: usize,
+    records: usize,
+    line: usize,
+}
+
+impl Records for LineOf {
+    fn field(&mut self, _: usize, _: &str, _: usize) {}
+
+    fn end(&mut self, _: usize, line: usize) -> bool {
+        if self.records == self.target {
+            self.line = line;
+            return false;
+        }
+        self.records += 1;
+        true
+    }
+}
+
+/// Words joined as a sentence lists them: "a", "a and b", "a, b and c".
+fn listed(items: &[String]) -> String {
+    match items {
+        [] => String::new(),
+        [one] => one.clone(),
+        [rest @ .., last] => format!("{} and {last}", rest.join(", ")),
+    }
+}
+
 fn shown(name: &str) -> String {
     if is_plain_name(name) {
         name.to_string()
@@ -1037,7 +1176,15 @@ fn read(
         messages.push(blank_note(blank_before + join.blank));
     }
     messages.extend(renamed);
-    let columns = join.finish(&names, &rules, options, data_line, &mut messages)?;
+    let mut replaced = Vec::new();
+    let columns = join.finish(
+        &names,
+        &rules,
+        options,
+        data_line,
+        &mut messages,
+        &mut replaced,
+    )?;
     // The type each column was read as: a guessed `Int` may have been widened to `Float` by
     // a decimal beyond the rows the guess looked at (open decision #169).
     for (ty, (_, column)) in schema.types.iter_mut().zip(&columns) {
@@ -1050,6 +1197,30 @@ fn read(
         },
         zeff_columns::TableError::LengthMismatch { .. } => CsvError::NoHeader,
     })?;
+    let header = originals
+        .first()
+        .filter(|_| options.header)
+        .map(String::as_str);
+    messages.extend(spaced_values_warning(
+        &table,
+        header,
+        options.delim.is_some(),
+    ));
+    replaced.sort_unstable();
+    replaced.dedup();
+    if let Some(&first) = replaced.first() {
+        let mut line_of = LineOf {
+            target: first,
+            records: 0,
+            line: 0,
+        };
+        scan(&input, data_start, usize::MAX, &mut line_of);
+        messages.push(replacement_warning(
+            replaced.len(),
+            first + 1,
+            data_line + line_of.line,
+        ));
+    }
     Ok(CsvRead {
         delim,
         table,
@@ -1065,7 +1236,41 @@ fn name_columns(
     messages: &mut Vec<Diagnostic>,
 ) -> Result<Vec<String>, CsvError> {
     let names: Vec<String> = match options.names {
-        NameRule::Keep => originals.to_vec(),
+        // A column with no name is named by its position, as in a file read with
+        // `header: false`, and noted (open decision #327). R writes such a column whenever it
+        // keeps row names, which `write.csv` does unless told not to.
+        NameRule::Keep => {
+            let unnamed: Vec<usize> = (0..originals.len())
+                .filter(|&i| originals[i].is_empty())
+                .collect();
+            if !unnamed.is_empty() {
+                let positions: Vec<String> = unnamed.iter().map(|i| (i + 1).to_string()).collect();
+                let names: Vec<String> = unnamed.iter().map(|i| format!("v{}", i + 1)).collect();
+                messages.push(Diagnostic::plain_note(if unnamed.len() == 1 {
+                    format!(
+                        "column {} has no name in the file and is read as {}",
+                        positions[0], names[0]
+                    )
+                } else {
+                    format!(
+                        "columns {} have no name in the file and are read as {}",
+                        listed(&positions),
+                        listed(&names)
+                    )
+                }));
+            }
+            originals
+                .iter()
+                .enumerate()
+                .map(|(i, n)| {
+                    if n.is_empty() {
+                        format!("v{}", i + 1)
+                    } else {
+                        n.clone()
+                    }
+                })
+                .collect()
+        }
         NameRule::Snake => originals
             .iter()
             .enumerate()
@@ -1097,9 +1302,6 @@ fn name_columns(
     // in one step, so that a header of tens of thousands of names is not compared in pairs.
     let mut first_at: std::collections::HashMap<String, usize> = std::collections::HashMap::new();
     for (i, name) in names.iter().enumerate() {
-        if name.is_empty() {
-            return Err(CsvError::EmptyName { position: i + 1 });
-        }
         let lower = name.to_lowercase();
         if let Some(&j) = first_at.get(&lower) {
             let earlier = &names[j];
@@ -1245,9 +1447,6 @@ impl CsvError {
             CsvError::NoHeader => Diagnostic::error("Z0605", format!("`{path}` has no header line"))
                 .primary(span, "the file is empty")
                 .help("the first row names the columns. A file without one is read with `header: false`"),
-            CsvError::EmptyName { position } => Diagnostic::error("Z0605", format!("`{path}` has an empty column name at position {position}"))
-                .primary(span, "every column needs a name")
-                .help("name the column in the first row of the file, or read without names: `header: false`"),
             CsvError::RepeatedName { name, positions } => Diagnostic::error("Z0605", format!("`{path}` has two columns called `{name}` (positions {} and {})", positions.0, positions.1))
                 .primary(span, "column names must be distinct")
                 .help("rename one of them in the file, or read without names (`header: false`) and rename afterwards"),
@@ -1263,7 +1462,10 @@ impl CsvError {
             CsvError::UnclosedQuote { line } => Diagnostic::error("Z0607", format!("line {} of `{path}` opens a quote that is never closed", count(*line as u64)))
                 .primary(span, "the rest of the file was read as one value")
                 .help("a quotation mark inside a quoted value is written twice: \"5\"\" tall\""),
-            CsvError::DoesNotFit { row, line, column, value, ty, declared } => does_not_fit(path, span, (*row, *line), column, value, *ty, *declared),
+            CsvError::DoesNotFit { row, line, column, value, ty, declared, others } => {
+                let first = NotFitting { row: *row, line: *line, column: column.clone(), value: value.clone(), ty: *ty, declared: *declared };
+                does_not_fit(path, span, &first, others)
+            }
             CsvError::NoSuchColumn { name, candidates } => {
                 let mut d = Diagnostic::error("Z0101", format!("no column `{name}` in `{path}`"))
                     .primary(span, "named in `types:`, but not in the file");
@@ -1307,23 +1509,10 @@ fn escaped(value: &str) -> String {
     out
 }
 
-fn does_not_fit(
-    path: &str,
-    span: Span,
-    (row, line): (usize, usize),
-    column: &str,
-    value: &str,
-    ty: ColumnType,
-    declared: bool,
-) -> Diagnostic {
-    let at = row_and_line(row, line);
-    let row_text = format!("data row {}", count(row as u64));
-    let col = shown(column);
-    let decimal_in_int =
-        ty == ColumnType::Int && parse_float(value, &NumberFormat::default()).is_some();
-    let value = &escaped(value);
-    let message = match ty {
-        ColumnType::Int if decimal_in_int => {
+fn does_not_fit(path: &str, span: Span, first: &NotFitting, others: &[NotFitting]) -> Diagnostic {
+    let at = row_and_line(first.row, first.line);
+    let message = match first.ty {
+        ColumnType::Int if decimal_in_int(first) => {
             format!("{at} of `{path}` has a decimal in a whole-number column")
         }
         ColumnType::Int | ColumnType::Float => {
@@ -1342,28 +1531,94 @@ fn does_not_fit(
             format!("{at} of `{path}` has a value that does not fit its column")
         }
     };
-    let label = if declared {
+    let row_text = |misfit: &NotFitting| format!("data row {}", count(misfit.row as u64));
+    let how_read = |misfit: &NotFitting| {
+        if misfit.declared {
+            format!("declared as {} by `types:`", misfit.ty.name())
+        } else {
+            format!(
+                "read as {} from the first {} rows",
+                misfit.ty.name(),
+                count(GUESS_ROWS as u64)
+            )
+        }
+    };
+    let label = format!(
+        "column `{}` {}, and {} holds \"{}\"",
+        first.column,
+        how_read(first),
+        row_text(first),
+        escaped(&first.value)
+    );
+    let mut d = Diagnostic::error("Z0606", message).primary(span, label);
+    if others.is_empty() {
+        let col = shown(&first.column);
+        let value = escaped(&first.value);
+        let help = if decimal_in_int(first) {
+            format!("declare it with `types: {{{col}: Float}}`, or fix the file")
+        } else if first.declared {
+            format!("add \"{value}\" to `na_values:`, or fix the file")
+        } else {
+            format!(
+                "declare it with `types: {{{col}: Str}}`, add \"{value}\" to `na_values:`, or fix the file"
+            )
+        };
+        return d.help(help);
+    }
+    // Every column that will not fit, so that one run again reads the file (open decision
+    // #326, item 7). Each is named with its first value, up to a screenful of them.
+    const SHOWN: usize = 9;
+    for other in others.iter().take(SHOWN) {
+        d = d.help(format!(
+            "column `{}`, {}, has \"{}\" in {}",
+            other.column,
+            how_read(other),
+            escaped(&other.value),
+            row_and_line(other.row, other.line)
+        ));
+    }
+    if others.len() > SHOWN {
+        let more = others.len() - SHOWN;
+        d = d.help(format!(
+            "{} more {} values that do not fit",
+            count(more as u64),
+            if more == 1 {
+                "column holds"
+            } else {
+                "columns hold"
+            }
+        ));
+    }
+    let all = std::iter::once(first).chain(others);
+    let types: Vec<String> = all
+        .clone()
+        .filter(|misfit| !misfit.declared || decimal_in_int(misfit))
+        .map(|misfit| {
+            let ty = if decimal_in_int(misfit) {
+                "Float"
+            } else {
+                "Str"
+            };
+            format!("{}: {ty}", shown(&misfit.column))
+        })
+        .collect();
+    let help = if types.is_empty() {
+        "add the values to `na_values:`, or fix the file".to_string()
+    } else if all.clone().all(decimal_in_int) {
         format!(
-            "column `{column}` declared as {} by `types:`, and {row_text} holds \"{value}\"",
-            ty.name()
+            "declare them with `types: {{{}}}`, or fix the file",
+            types.join(", ")
         )
     } else {
         format!(
-            "column `{column}` read as {} from the first {} rows, and {row_text} holds \"{value}\"",
-            ty.name(),
-            count(GUESS_ROWS as u64)
+            "declare them with `types: {{{}}}`, add the values to `na_values:`, or fix the file",
+            types.join(", ")
         )
     };
-    let help = if decimal_in_int {
-        format!("declare it with `types: {{{col}: Float}}`, or fix the file")
-    } else if declared {
-        format!("add \"{value}\" to `na_values:`, or fix the file")
-    } else {
-        format!(
-            "declare it with `types: {{{col}: Str}}`, add \"{value}\" to `na_values:`, or fix the file"
-        )
-    };
-    Diagnostic::error("Z0606", message)
-        .primary(span, label)
-        .help(help)
+    d.help(help)
+}
+
+/// A decimal in a column of whole numbers: `types:` declares the column a Float.
+fn decimal_in_int(misfit: &NotFitting) -> bool {
+    misfit.ty == ColumnType::Int && parse_float(&misfit.value, &NumberFormat::default()).is_some()
 }

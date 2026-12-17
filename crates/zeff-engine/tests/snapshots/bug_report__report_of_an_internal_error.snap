@@ -1,5 +1,6 @@
 ---
 source: crates/zeff-engine/tests/bug_report.rs
+assertion_line: 233
 expression: masked(&report.text)
 ---
 # Zeff bug report: an internal error
@@ -59,6 +60,7 @@ The functions they call in `functions/clean.zeff` of the project:
 - warnings and notes before the failure:
 
     note: data/pay.csv read as CSV: 5 rows × 5 variables, types guessed. CSV carries no labels, value labels or categories (line 4)
+    note: 1 value of hours read as NA: 1 empty cell (line 4)
 
 ## The data
 

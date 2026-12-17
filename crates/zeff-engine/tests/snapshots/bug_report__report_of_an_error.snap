@@ -1,5 +1,6 @@
 ---
 source: crates/zeff-engine/tests/bug_report.rs
+assertion_line: 139
 expression: masked(&report.text)
 ---
 # Zeff bug report: an error, Z0604
@@ -61,6 +62,7 @@ The functions they call in `functions/clean.zeff` of the project:
 - warnings and notes before the failure:
 
     note: data/pay.csv read as CSV: 5 rows × 5 variables, types guessed. CSV carries no labels, value labels or categories (line 4)
+    note: 1 value of hours read as NA: 1 empty cell (line 4)
     note: data/firms.csv read as CSV: 3 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 5)
 
 ## The data

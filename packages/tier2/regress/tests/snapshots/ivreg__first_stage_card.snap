@@ -1,5 +1,6 @@
 ---
 source: packages/tier2/regress/tests/ivreg.rs
+assertion_line: 404
 expression: out
 ---
 ## section 7 of the sample script
@@ -28,6 +29,12 @@ weak instruments: Kleibergen–Paap F 33.30, effective F 33.30 (critical value 2
 over-identification: exactly identified, no over-identification test
 endogeneity: Durbin–Wu–Hausman F(1, 2,996) = 18.79   p < 0.001 (robust)
 note: data/card.csv read as CSV: 3,010 rows × 35 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 690 values of fatheduc read as NA: 690 empty cells (line 1)
+note: 353 values of motheduc read as NA: 353 empty cells (line 1)
+note: 47 values of KWW read as NA: 47 empty cells (line 1)
+note: 949 values of IQ read as NA: 949 empty cells (line 1)
+note: 7 values of married read as NA: 7 empty cells (line 1)
+note: 13 values of libcrd14 read as NA: 13 empty cells (line 1)
 
 ## both proximity indicators, classical errors: fixest's Sargan 2.65 and Wu–Hausman 3.87
 let card = import("data/card.csv")
@@ -54,5 +61,11 @@ weak instruments: Cragg–Donald F 9.45
 over-identification: Sargan's statistic, chi2(1) = 2.65   p = 0.103
 endogeneity: Durbin–Wu–Hausman F(1, 3,002) = 3.87   p = 0.049
 note: data/card.csv read as CSV: 3,010 rows × 35 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 690 values of fatheduc read as NA: 690 empty cells (line 1)
+note: 353 values of motheduc read as NA: 353 empty cells (line 1)
+note: 47 values of KWW read as NA: 47 empty cells (line 1)
+note: 949 values of IQ read as NA: 949 empty cells (line 1)
+note: 7 values of married read as NA: 7 empty cells (line 1)
+note: 13 values of libcrd14 read as NA: 13 empty cells (line 1)
 warning[W1007]: weak instruments: the Cragg–Donald F is 9.45, under 10 (line 2)
   = help: with weak instruments the estimate leans towards the least-squares one and its confidence interval is too narrow. `ar_test()` gives a test and a confidence set that hold however weak the instruments are

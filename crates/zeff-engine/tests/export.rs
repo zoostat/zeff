@@ -50,7 +50,11 @@ fn a_table_is_written_as_word_and_latex_under_the_project() {
     let (code, stdout, stderr) = go(&fs, &project, &script);
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(stdout, "", "an export prints nothing");
-    assert_eq!(stderr, "");
+    // The one message is the import's count of an empty cell (release 0.11.0, step 17).
+    assert_eq!(
+        stderr,
+        "note: 1 value of hours read as NA: 1 empty cell (line 1)\n"
+    );
     // `output/` was created for the first write; a bare name went there too.
     let docx = fs.read(Path::new("/p/output/wages.docx")).unwrap();
     assert!(docx.starts_with(b"PK\x03\x04"));

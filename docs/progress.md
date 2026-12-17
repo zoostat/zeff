@@ -171,3 +171,13 @@ A 503 that the owner met in Paper was passed on. The Zemp Lite session traced it
 **For the owner.** Nothing must be decided. One thing to know: the memory budget now counts a frame read from a file at its true size, which is half of what it counted before.
 
 **Next.** Step 17, `[function]` (model 2 · high): the messages and notes of `import`.
+
+## 17 December 2026, step 17: the messages and notes of `import`
+
+**Done.** `import` says more about what it read (#326, items 2 and 4 to 7; #327). A column with no name, as R's `write.csv` writes for row names, is read as `v1` with a note, where it was refused. Each column with missing values gets a note counting each code, as in `3 values of x read as NA: 1 empty cell, 1 "NA", 1 "."`. Two new warnings point at a file likely read wrongly: W0603 for one column whose every value holds a space (the help names `delim: " "`), and W0604 for values holding U+FFFD, the mark of letters lost to a wrong decoding. A value that does not fit now names every column that has one, and the help declares them all in one `types:`. The counts agree with R's `read.csv` on four files written by a new R script. Sections 3.8, 4.1 and 11 and entries #326 and #327 say so (logged).
+
+**Green.** The routine and the comparisons of the new reader with the old at every chunk size.
+
+**For the owner.** One thing to look at. The note counts empty cells as well as `NA` and `.`, as the entry recommended, so a file with gaps now prints a note for each column that has them: `zeff:wages.csv` prints three. If that is too much, the note can be kept to `NA` and `.`.
+
+**Next.** Step 18, `[engine]` (model 1 · high): Arrow files and opaque columns.

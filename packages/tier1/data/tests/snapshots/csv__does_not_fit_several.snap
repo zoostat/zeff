@@ -1,0 +1,13 @@
+---
+source: packages/tier1/data/tests/csv.rs
+expression: shown
+---
+error[Z0606]: data row 1,002 (line 1,003) of `data/f.csv` has text in a numeric column
+ --> scripts/main.zeff:1:9
+  |
+1 | let d = import("data/f.csv")
+  |         ^^^^^^ column `b` read as Int from the first 1,000 rows, and data row 1,002 holds "x"
+  |
+  = help: column `c`, read as Int from the first 1,000 rows, has "n/a" in data row 1,001 (line 1,002)
+  = help: column `d`, declared as Int by `types:`, has "8.5" in data row 1,002 (line 1,003)
+  = help: declare them with `types: {b: Str, c: Str, d: Float}`, add the values to `na_values:`, or fix the file

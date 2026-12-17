@@ -40,6 +40,9 @@ fn without_format_notes(stderr: &str) -> String {
     stderr
         .lines()
         .filter(|l| !(l.contains(" read as ") && l.contains(", types guessed. ")))
+        // and the count of the missing codes, which the data package tests (release 0.11.0,
+        // step 17)
+        .filter(|l| !l.contains(" read as NA: "))
         .map(|l| format!("{l}\n"))
         .collect()
 }
@@ -64,8 +67,8 @@ fn the_first_milestone_prints_the_mean_of_a_csv_column() {
     assert_eq!(outcome.output.stdout, "24.5333\n");
     assert_eq!(
         outcome.output.stderr,
-        "note: data/wages.csv read as CSV: 3 rows × 4 variables, types guessed. CSV carries no labels, value labels or categories (line 1)\n",
-        "the one note of every import"
+        "note: data/wages.csv read as CSV: 3 rows × 4 variables, types guessed. CSV carries no labels, value labels or categories (line 1)\nnote: 1 value of hours read as NA: 1 empty cell (line 1)\n",
+        "the note of every import, and the count of the file's one empty cell"
     );
 }
 
