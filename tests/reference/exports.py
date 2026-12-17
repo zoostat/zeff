@@ -118,3 +118,58 @@ def check_csv():
 
 
 check_csv()
+
+
+def check_xlsx():
+    """The workbooks of `save` (release 0.11.0, step 21): every entry's CRC verified, the parts
+    in their fixed order, packed with deflate, with the fixed timestamp and nothing else, every
+    part well-formed XML, and the sample frame's sheet holding its names and values in the
+    cells Excel reads them from."""
+    S = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+    parts = [
+        "[Content_Types].xml",
+        "_rels/.rels",
+        "xl/workbook.xml",
+        "xl/_rels/workbook.xml.rels",
+        "xl/styles.xml",
+        "xl/sharedStrings.xml",
+        "xl/worksheets/sheet1.xml",
+    ]
+    for name in ("sample.xlsx", "sample_codes.xlsx", "edges.xlsx", "empty.xlsx", "described.xlsx"):
+        path = os.path.join(folder, name)
+        with zipfile.ZipFile(path) as archive:
+            assert archive.testzip() is None, name + ": a CRC does not match"
+            assert archive.namelist() == parts, (name, archive.namelist())
+            for info in archive.infolist():
+                assert info.compress_type == zipfile.ZIP_DEFLATED, (name, info.filename)
+                assert info.date_time == (1980, 1, 1, 0, 0, 0), (name, info.filename)
+                assert info.flag_bits == 0 and info.extra == b"" and info.comment == b"", (name, info.filename)
+                ET.fromstring(archive.read(info.filename))  # well-formed, or it raises
+            if name != "sample.xlsx":
+                continue
+            strings = [
+                "".join(t.text or "" for t in si.iter(S + "t"))
+                for si in ET.fromstring(archive.read("xl/sharedStrings.xml")).iter(S + "si")
+            ]
+            sheet = ET.fromstring(archive.read("xl/worksheets/sheet1.xml"))
+        cells = {}
+        for c in sheet.iter(S + "c"):
+            v = c.find(S + "v")
+            kind = c.get("t")
+            cells[c.get("r")] = strings[int(v.text)] if kind == "s" else (kind, c.get("s"), v.text)
+        assert [cells[f"{col}1"] for col in "ABCDEFG"] == ["id", "x", "flag", "note", "day", "at", "level"]
+        assert cells["A2"] == (None, None, "1") and cells["B2"] == (None, None, "1.5")
+        assert cells["C2"] == ("b", None, "1") and cells["C3"] == ("b", None, "0")
+        assert "C4" not in cells, "a missing value is no cell"
+        assert cells["B5"] == ("e", None, "#NUM!"), "an infinity"
+        assert cells["B8"] == (None, None, "1E+300")
+        assert cells["D5"] == "two\nlines" and cells["D8"] == " padded "
+        assert cells["E2"] == (None, "2", "25569"), "1970-01-01"
+        assert cells["E5"] == (None, "2", "1"), "1900-01-01"
+        assert cells["E6"] == (None, "2", "2958465"), "9999-12-31"
+        assert cells["F2"] == (None, "3", "25569") and cells["F6"][2].startswith("25568.99998842")
+        assert cells["G2"] == "low" and "G5" not in cells
+    print("the workbooks are zip archives of well-formed parts, and the sample sheet holds its cells")
+
+
+check_xlsx()

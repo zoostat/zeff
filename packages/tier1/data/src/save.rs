@@ -10,9 +10,10 @@
 //! all its metadata (release 0.11.0, step 18; `arrow.rs`). A Parquet file, `.parquet` or `.pq`,
 //! is the same frame packed small, with the fixed settings and the keys of the Zeff Parquet
 //! profile, and a panel by unit and time (step 20; Engine and Project Specification, section
-//! 8.7). Stata and Excel arrive at their own steps of release 0.11.0 and are refused by name
-//! until then. The bytes written are the same on every target: the conformance report carries
-//! them.
+//! 8.7). An Excel workbook, `.xlsx`, is one sheet with the names in its first row, and a note
+//! says what it holds otherwise than the frame (step 21; `excel.rs`). Stata arrives at its own
+//! step of release 0.11.0 and is refused by name until then. The bytes written are the same on
+//! every target: the conformance report carries them.
 
 use std::sync::Arc;
 use zeff_columns::{Column, ColumnType, Table, Value as Cell};
@@ -122,6 +123,7 @@ enum Format {
     Tsv,
     Arrow,
     Parquet,
+    Xlsx,
 }
 
 /// The version of the engine, which a kept file names under the profile's key `zeff.engine`.
@@ -132,7 +134,6 @@ const ENGINE: &str = env!("CARGO_PKG_VERSION");
 fn later(name: &str) -> Option<(&'static str, &'static str)> {
     match name {
         "dta" | "stata" => Some(("Stata", "0.11.0")),
-        "xlsx" | "excel" => Some(("Excel", "0.11.0")),
         "json" => Some(("JSON", "0.11.0")),
         "sav" | "spss" => Some(("SPSS", "1.1")),
         _ => None,
@@ -178,11 +179,12 @@ pub fn save(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         "tsv" | "tab" => Format::Tsv,
         "arrow" | "feather" => Format::Arrow,
         "parquet" | "pq" => Format::Parquet,
+        "xlsx" | "excel" => Format::Xlsx,
         other => {
             let d = if let Some((what, release)) = later(other) {
                 Diagnostic::error(
                     "Z0716",
-                    format!("`save` writes {what} files from release {release}. This release writes CSV, TSV, Arrow and Parquet"),
+                    format!("`save` writes {what} files from release {release}. This release writes CSV, TSV, Arrow, Parquet and Excel"),
                 )
                 .primary(
                     if format_option.is_some() { ctx.span_of(2) } else { span },
@@ -212,7 +214,7 @@ pub fn save(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                     if format_option.is_some() { ctx.span_of(2) } else { span },
                     "not a format of `save`",
                 )
-                .help("this release writes `.csv`, `.tsv`, `.parquet` and `.arrow`. Stata and Excel come with release 0.11.0")
+                .help("this release writes `.csv`, `.tsv`, `.parquet`, `.arrow` and `.xlsx`. Stata comes with release 0.11.0")
             };
             return Err(fail(d.in_file(ctx.script)));
         }
@@ -222,12 +224,64 @@ pub fn save(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     let delim = match format {
         Format::Csv => b',',
         Format::Tsv => b'\t',
-        Format::Arrow | Format::Parquet => 0,
+        Format::Arrow | Format::Parquet | Format::Xlsx => 0,
     };
     // Whether the file has its rows in another order than the frame: a panel in a Parquet
     // file, by unit and time.
     let mut by_panel = None;
-    let bytes = if matches!(format, Format::Arrow | Format::Parquet) {
+    // What a workbook holds otherwise than the frame, said after the file is written.
+    let mut departures = Vec::new();
+    let bytes = if let Format::Xlsx = format {
+        if args.get(3).is_some() {
+            return Err(fail(
+                Diagnostic::error("Z0401", "`bom:` does not apply to an Excel workbook")
+                    .in_file(ctx.script)
+                    .primary(ctx.span_of(3), "an option for CSV and TSV")
+                    .help("leave `bom:` out. A workbook holds its text in a form every reader of Excel takes"),
+            ));
+        }
+        frame.table.compact();
+        let checked = zeff_columns::workbook_write::check(&frame.table).map_err(|refusal| {
+            let (message, label, help) = crate::excel::refusal_words(&refusal);
+            let d = match refusal {
+                zeff_columns::workbook_write::Refusal::Kind { .. } => {
+                    Diagnostic::error("Z0401", message).primary(ctx.span_of(0), label)
+                }
+                _ => Diagnostic::error("Z0707", format!("cannot write `{path}`: {message}"))
+                    .primary(span, label),
+            };
+            fail(d.help(help).in_file(ctx.script))
+        })?;
+        departures = crate::excel::departures_said(&frame.table, &checked);
+        zeff_columns::workbook_write::write(&frame.table, codes).map_err(|error| {
+            let d = match error {
+                zeff_columns::IpcError::NoReaders => Diagnostic::error(
+                    "Z0723",
+                    "the writer of Excel workbooks has not arrived yet",
+                )
+                .primary(span, "written by the readers' file, which is fetched after the start")
+                .help("the readers and writers of some formats travel apart from the engine, and are fetched the first time one is needed. Run the script again when they are here"),
+                zeff_columns::IpcError::NoRoom => Diagnostic::error(
+                    "Z0707",
+                    format!("cannot write `{path}`: the writer ran out of memory"),
+                )
+                .primary(span, "too large to write here")
+                .help("save fewer rows or variables, or run the script with the `zeff` program on a computer"),
+                error => {
+                    let detail = match error {
+                        zeff_columns::IpcError::Malformed(detail) => detail,
+                        other => other.to_string(),
+                    };
+                    Diagnostic::error(
+                        "Z9001",
+                        format!("internal error: this is a bug in Zeff, not in your script (writing the frame as Excel, {detail})"),
+                    )
+                    .primary(ctx.callee_span, "the call that failed")
+                }
+            };
+            fail(d.in_file(ctx.script))
+        })?
+    } else if matches!(format, Format::Arrow | Format::Parquet) {
         let (a_file, kind) = match format {
             Format::Parquet => ("a Parquet file", "Parquet"),
             _ => ("an Arrow file", "Arrow"),
@@ -334,7 +388,14 @@ pub fn save(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             Some((unit, time)) =>
                 format!(". The file has the rows by {unit} and {time}, as a panel is written"),
             None => String::new(),
-        }
+        } + &departures
+            .iter()
+            .map(|sentence| {
+                let mut chars = sentence.chars();
+                let first = chars.next().map(|c| c.to_uppercase().collect::<String>());
+                format!(". {}{}", first.unwrap_or_default(), chars.as_str())
+            })
+            .collect::<String>()
     )));
     Ok(Value::Nothing)
 }

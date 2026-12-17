@@ -330,6 +330,12 @@ parquet/save/panel.parquet fa7a7a47a26092ad
 parquet/save/empty.parquet 272eaedd7dd8841e
 parquet/save/nested.parquet 7e66c35d574a88eb
 parquet/save/two_row_groups 32d04ad7ced2862e
+excel/save/stdout cbf29ce484222325
+excel/save/stderr 6d7bfd08ef609202
+excel/save/sample.xlsx 756f20958bad04ba
+excel/save/codes.xlsx c2af5d1b821f7d2f
+excel/save/wages.xlsx 47295cc10119a70e
+excel/save/empty.xlsx f7ad94d54e8b1669
 functions/builtin_fixture/stdout f19d59bd7f5b7fe5
 functions/builtin_fixture/stderr cbf29ce484222325
 export/sample.docx ad1de2be3c3ae8b1

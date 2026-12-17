@@ -9,6 +9,7 @@ members = [
     "kernel/zeff-diagnostics",
     "kernel/zeff-hash",
     "kernel/zeff-zstd",
+    "kernel/zeff-zip",
     "packages/tier0/core",
     "packages/tier1/time",
     "packages/tier1/text",
@@ -90,6 +91,9 @@ zeff-bench = { path = "tools/zeff-bench" }
 # that name, pure Rust, stands in its place (docs/decisions.md, release 0.11.0, step 19).
 [patch.crates-io]
 zstd = { path = "kernel/zeff-zstd" }
+# The zip archives of workbooks, with the engine's one implementation of deflate (release
+# 0.11.0, step 21).
+zip = { path = "kernel/zeff-zip" }
 
 # Determinism (Engine Specification, section 8.3, point 3): Rust never fuses multiply-add or
 # reorders floating-point operations unless asked, and nothing here asks. Integer overflow is

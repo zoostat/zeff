@@ -4,7 +4,7 @@ expression: out
 ---
 frame(x = [1]).save("output/x.dta")
 ---
-error[Z0716]: `save` writes Stata files from release 0.11.0. This release writes CSV, TSV, Arrow and Parquet
+error[Z0716]: `save` writes Stata files from release 0.11.0. This release writes CSV, TSV, Arrow, Parquet and Excel
  --> scripts/main.zeff:1:21
   |
 1 | frame(x = [1]).save("output/x.dta")
@@ -30,21 +30,64 @@ error[Z0716]: `.docx` is not a format `save` writes
 1 | frame(x = [1]).save("output/x.docx")
   |                     ^^^^^^^^^^^^^^^ not a format of `save`
   |
-  = help: this release writes `.csv`, `.tsv`, `.parquet` and `.arrow`. Stata and Excel come with release 0.11.0
+  = help: this release writes `.csv`, `.tsv`, `.parquet`, `.arrow` and `.xlsx`. Stata comes with release 0.11.0
 
-frame(x = [1]).save("x.csv", format: "xlsx")
+frame(x = [1]).save("x.csv", format: "json")
 ---
-error[Z0716]: `save` writes Excel files from release 0.11.0. This release writes CSV, TSV, Arrow and Parquet
+error[Z0716]: `save` writes JSON files from release 0.11.0. This release writes CSV, TSV, Arrow, Parquet and Excel
  --> scripts/main.zeff:1:38
   |
-1 | frame(x = [1]).save("x.csv", format: "xlsx")
-  |                                      ^^^^^^ Excel arrives with release 0.11.0
+1 | frame(x = [1]).save("x.csv", format: "json")
+  |                                      ^^^^^^ JSON arrives with release 0.11.0
   |
   = help: write `.csv` or `.tsv` for now, or `.parquet` or `.arrow`, which keep every type and label
 
+frame(x = [1]).save("output/x.xlsx", bom: true)
+---
+error[Z0401]: `bom:` does not apply to an Excel workbook
+ --> scripts/main.zeff:1:43
+  |
+1 | frame(x = [1]).save("output/x.xlsx", bom: true)
+  |                                           ^^^^ an option for CSV and TSV
+  |
+  = help: leave `bom:` out. A workbook holds its text in a form every reader of Excel takes
+
+frame(s = [pad("x", 32768)]).save("output/x.xlsx")
+---
+error[Z0707]: cannot write `output/x.xlsx`: row 1 of `s` holds 32,768 characters, more than the 32,767 a cell of Excel holds
+ --> scripts/main.zeff:1:35
+  |
+1 | frame(s = [pad("x", 32768)]).save("output/x.xlsx")
+  |                                   ^^^^^^^^^^^^^^^ a text too long for a cell
+  |
+  = help: save as `.parquet` or `.csv`, which hold text of any length, or shorten the text with `substr`
+
+frame(n = seq(1, 1048576)).save("output/x.xlsx")
+---
+error[Z0707]: cannot write `output/x.xlsx`: the frame has 1,048,576 rows and a sheet of Excel holds 1,048,575 below its names
+ --> scripts/main.zeff:1:33
+  |
+1 | frame(n = seq(1, 1048576)).save("output/x.xlsx")
+  |                                 ^^^^^^^^^^^^^^^ too many rows for a workbook
+  |
+  = help: save as `.parquet`, which R, Python and Stata read, or save a part of the rows with `where` or `head`
+
+frame(n = seq(1, 1048575)).save("output/x.xlsx")
+---
+note: saved output/x.xlsx, 1,048,575 rows × 1 variable (line 1)
+
+frame(at = [datetime("2024-01-01T09:30:00"), NA], x = [Inf, -Inf], d = [date("1800-01-01"), NA], g = ["a", NA]).add(g = category(g)).label(x, "A measure").save("output/x.xlsx", codes: true)
+---
+note: `g` replaced the variable of that name (line 1)
+note: saved output/x.xlsx, 2 rows × 4 variables. Excel keeps no time zone, so `at` is written as clock times in UTC. 2 infinite values in `x` are written as `#NUM!`, the error Excel shows for a number it cannot hold, which R reads as NA. 1 date in `d` is before 1900 or after 9999, outside Excel's calendar, and is written as text. A workbook keeps no variable labels or levels, and `.parquet` or `.arrow` keep every one (line 1)
+
+frame(x = [1]).save("output/x.xlsx")
+---
+note: saved output/x.xlsx, 1 row × 1 variable (line 1)
+
 frame(x = [1]).save("output/x.csv", format: "sav")
 ---
-error[Z0716]: `save` writes SPSS files from release 1.1. This release writes CSV, TSV, Arrow and Parquet
+error[Z0716]: `save` writes SPSS files from release 1.1. This release writes CSV, TSV, Arrow, Parquet and Excel
  --> scripts/main.zeff:1:45
   |
 1 | frame(x = [1]).save("output/x.csv", format: "sav")

@@ -82,6 +82,10 @@ fn the_engine_without_its_readers_with_them_and_where_they_fail() {
             "print(\"before\")\ndataset(sleep).save(\"s.parquet\")\nprint(\"after\")\n",
         ),
         (
+            "an Excel workbook saved before the writer has come: nothing is written",
+            "print(\"before\")\ndataset(sleep).save(\"s.xlsx\")\nprint(\"after\")\n",
+        ),
+        (
             "an Arrow file is written by the engine itself",
             "dataset(sleep).save(\"s.arrow\")\nimport(\"output/s.arrow\").n_rows()\n",
         ),
@@ -115,6 +119,10 @@ fn the_engine_without_its_readers_with_them_and_where_they_fail() {
                 "a Parquet file saved and read back, a panel by unit and time",
                 "dataset(sleep).panel(id, group).save(\"s.parquet\")\nimport(\"output/s.parquet\").head(3)\n",
             ),
+            (
+                "an Excel workbook saved, with its note",
+                "dataset(sleep).panel(id, group).save(\"s.xlsx\")\n",
+            ),
         ],
     ));
 
@@ -126,6 +134,10 @@ fn the_engine_without_its_readers_with_them_and_where_they_fail() {
         (
             "a Parquet file saved",
             "print(\"before\")\ndataset(sleep).save(\"s.parquet\")\n",
+        ),
+        (
+            "an Excel workbook saved",
+            "print(\"before\")\ndataset(sleep).save(\"s.xlsx\")\n",
         ),
     ];
     connect(Some(stops));

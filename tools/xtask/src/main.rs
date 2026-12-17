@@ -257,7 +257,8 @@ fn archive() -> ExitCode {
 }
 
 /// `cargo run -p xtask -- export-samples`: the sample table written as Word and LaTeX into
-/// `tests/reference/exports/` (release 0.4.0, step 13). Continuous integration rebuilds the two
+/// `tests/reference/exports/` (release 0.4.0, step 13), and the sample frames of `save` in
+/// each format it writes (from release 0.6.0). Continuous integration rebuilds the two
 /// files, checks the Word file with Python's `zipfile` and the XML parser of the standard library
 /// (`tests/reference/exports.py`), and compares both with the committed copies.
 fn export_samples() -> ExitCode {
@@ -302,6 +303,15 @@ fn export_samples() -> ExitCode {
                 .expect("the opaque edge-case table is written as Parquet"),
         ),
     ];
+    // The workbooks of `save` (release 0.11.0, step 21), which R's `readxl` reads back.
+    let workbooks = zeff_data::excel::reference_files()
+        .into_iter()
+        .map(|(name, table, codes)| {
+            let bytes = zeff_data::excel::xlsx_bytes(&table, codes)
+                .unwrap_or_else(|error| panic!("{name} is not written: {error}"));
+            (name, bytes)
+        });
+    let files: Vec<(&str, Vec<u8>)> = files.into_iter().chain(workbooks).collect();
     if let Err(error) = std::fs::create_dir_all(folder) {
         eprintln!("cannot create {}: {error}", folder.display());
         return ExitCode::from(1);

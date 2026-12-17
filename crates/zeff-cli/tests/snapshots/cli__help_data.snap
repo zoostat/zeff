@@ -50,7 +50,7 @@ data: tier 1, 57 of 57 functions in this release
   append         Stack another frame's rows below
   to_long        Turn repeated columns into rows
   to_wide        Turn rows into repeated columns
-  save           Save as CSV, TSV, Parquet or Arrow, chosen by the extension
+  save           Save as CSV, TSV, Parquet, Arrow or Excel, chosen by the extension
   row            Mean, sum or count of missing values across variables in each row
   drop_missing   Remove rows with NA in the variables and report how many
   between        True where low <= x <= high

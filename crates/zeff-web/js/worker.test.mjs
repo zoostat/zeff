@@ -676,7 +676,7 @@ test("the readers' file is asked for by name, refused from another build, and th
         `the frame of ${what}`,
       );
     }
-    // A Parquet file the run saved: the bytes the native engine writes.
+    // A Parquet file or a workbook the run saved: the bytes the native engine writes.
     if (written.written !== null) {
       const saved = await ask({ type: "written", path: written.written.path }, "written");
       assert.ok(saved.bytes !== null, `${written.written.path} of ${what}`);
@@ -687,7 +687,9 @@ test("the readers' file is asked for by name, refused from another build, and th
     }
   };
   for (const written of expected.cases) await same(written);
-  assert.equal(expected.cases.filter((written) => written.written !== null).length, 2);
+  // Two Parquet files and an Excel workbook.
+  assert.equal(expected.cases.filter((written) => written.written !== null).length, 3);
+  assert.ok(expected.cases.some((written) => written.written?.path === "output/book.xlsx"));
   const last = expected.cases.at(-1);
   assert.equal(last.name, "damaged_page.parquet");
   assert.match(last.stderr, /= help: the Parquet reader says: a page of the file is not as the format says\n/);

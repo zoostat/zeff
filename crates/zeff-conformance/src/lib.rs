@@ -2405,6 +2405,44 @@ fn parquet_cases() -> Vec<Line> {
     lines
 }
 
+/// Excel workbooks written (release 0.11.0, step 21; Language Reference, section 6.1,
+/// "Saving"): a frame of every computable type with the values a workbook holds otherwise
+/// (an infinity, a day before 1900, a datetime with microseconds), the same with its codes, the
+/// built-in wages, and a frame without rows. The four targets prove the bytes of each workbook
+/// identical, which holds the parts, the shared texts, the numbers' text and the deflate of the
+/// zip archive to one form. A workbook names no engine, so these lines do not change with it.
+fn excel_cases() -> Vec<Line> {
+    use std::path::Path;
+    use zeff_engine::fs::MemoryFileSystem;
+    use zeff_engine::project::Project;
+    let fs = MemoryFileSystem::new();
+    fs.add_file(
+        "/x/zeff.toml",
+        format!(
+            "[project]\nname = \"x\"\nzeff = \"{}\"\nedition = \"preview\"\n",
+            zeff_engine::VERSION
+        ),
+    );
+    let project = match Project::open(&fs, Path::new("/x")) {
+        Ok(project) => project,
+        Err(_) => return vec![text("excel/save", "the project did not open")],
+    };
+    let saved = "let s = frame(id = [1, 2, 3, 9007199254740993], x = [1.5, -0.0, NA, Inf], flag = [true, false, NA, true], note = [\"plain\", \"a & <b>\", \"two\\nlines\", \"\"], day = [date(\"2024-01-01\"), date(\"1900-02-28\"), NA, date(\"1899-12-31\")], at = [datetime(\"2024-01-01T09:30:00.123456\"), NA, datetime(\"1969-12-31T23:59:59\"), datetime(\"1900-03-01T00:00:00\")], level = [\"low\", \"high\", \"mid\", NA]).add(level = category(level, levels: [\"low\", \"mid\", \"high\"])).label(x, \"A measure\")\ns.save(\"sample.xlsx\")\ns.save(\"codes.xlsx\", codes: true)\ndataset(wages).save(\"wages.xlsx\")\ns.head(0).save(\"empty.xlsx\")\n";
+    let outcome = run_script(&fs, &project, "scripts/main.zeff", saved);
+    let file = |name: &str| {
+        zeff_engine::fs::FileSystem::read(&fs, Path::new(&format!("/x/output/{name}")))
+            .unwrap_or_else(|_| b"(not written)".to_vec())
+    };
+    vec![
+        text("excel/save/stdout", &outcome.output.stdout),
+        text("excel/save/stderr", &outcome.output.stderr),
+        bytes("excel/save/sample.xlsx", &file("sample.xlsx")),
+        bytes("excel/save/codes.xlsx", &file("codes.xlsx")),
+        bytes("excel/save/wages.xlsx", &file("wages.xlsx")),
+        bytes("excel/save/empty.xlsx", &file("empty.xlsx")),
+    ]
+}
+
 /// A built-in written in Zeff (release 0.5.0, step 9): the engine's fixture `builtin_fixture`,
 /// registered beside the shipped functions, run as a call, a method, with its default and on a
 /// column, so that the four targets prove the loader and the lifted body identical.
@@ -4786,6 +4824,7 @@ fn all_cases() -> Vec<Line> {
     lines.extend(panel_cases());
     lines.extend(arrow_cases());
     lines.extend(parquet_cases());
+    lines.extend(excel_cases());
     lines.extend(builtin_fixture_cases());
     lines.extend(export_cases());
     lines.extend(tools_cases());

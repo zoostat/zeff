@@ -24,6 +24,9 @@ bytes = { version = "=1.12.1", default-features = false, features = ["std"] }
 # The workspace's own crate of this name (see the workspace's `[patch]`), named here so that
 # the feature below reaches it.
 zstd = { version = "=0.14.5", default-features = false }
+# The zip archive of a workbook: the workspace's own crate of this name (see the workspace's
+# `[patch]`), which packs with the deflate of `flate2` that the Parquet writer uses.
+zip = { version = "=9.9.0", default-features = false }
 zeff-dates.workspace = true
 zeff-numeric.workspace = true
 

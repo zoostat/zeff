@@ -180,6 +180,14 @@ fn cases(root: &Path) -> Result<Vec<Case>, String> {
         script: "let p = frame(firm = [\"b\", \"a\", \"b\", \"a\"], year = [2002, 2002, 2001, 2001], sales = [4.0, NA, 3.0, 1.0], size = [\"mid\", \"low\", \"mid\", NA]).add(size = category(size, levels: [\"low\", \"mid\", \"high\"], ordered: true)).label(sales, \"Net sales\").panel(firm, year)\np.save(\"panel.pq\")\nlet d = import(\"output/panel.pq\")\nd\nd.describe()\n".to_owned(),
         saves: Some("output/panel.pq"),
     });
+    // An Excel workbook written (step 21): its writer travels in the readers' file too, and
+    // the workbook must be the native engine's, byte for byte.
+    cases.push(Case {
+        name: "r_factors.parquet".to_owned(),
+        bytes: file("r_factors.parquet")?,
+        script: "let d = frame(firm = [\"b\", \"a\", \"b\"], when = [date(\"2001-05-02\"), NA, date(\"1890-01-01\")], at = [datetime(\"2024-01-01T09:30:00.25\"), NA, NA], x = [1.5, Inf, 0.1], size = [\"mid\", NA, \"low\"]).add(size = category(size, levels: [\"low\", \"mid\"]))\nd.save(\"book.xlsx\")\nd\n".to_owned(),
+        saves: Some("output/book.xlsx"),
+    });
     // A page on which a reader stops.
     let damaged = [
         "r_frame_plain.parquet",

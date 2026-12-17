@@ -5,6 +5,7 @@ pub mod arrow;
 pub mod column_functions;
 pub mod csv;
 pub mod distinct;
+pub mod excel;
 pub mod frame;
 pub mod import;
 pub mod labels;

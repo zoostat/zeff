@@ -2026,3 +2026,10 @@ The profile's page, `docs/spec/zeff_parquet_profile.md`, is new: version 1, publ
 Language Reference, section 11. The row of Z0723 said the code is raised when a Parquet file is imported in a browser before the readers have arrived. The writer of Parquet files travels in the same file of the browser's build, so `save` to a Parquet file before it has come raises the same code, and the row now says so.
 
 The register gains #407 and #408, each raised by this step and decided by the recommended option under the owner's standing rule of 12 November 2026. #407: R's `arrow` gives no way to a field's keys, so no label written as the specification says would reach R, and the keys are repeated in the file's metadata. #408: R read the ordered category of the reference sample from a Parquet file as an ordered factor in the wrong order, so a Parquet file no longer claims an order in its Arrow type and names the levels in its keys. Both are the owner's to overturn, and each entry says what he may change.
+
+## 17 December 2026 — zeff_language_reference.md, section 11; zeff_open_decisions.md, #409: Excel workbooks written (#409; release 0.11.0, step 21)
+
+Language Reference, section 11. The row of Z0723 said that the writer of Parquet files travels in the readers' file of the browser's build. The writer of Excel workbooks travels there too, as the ruling of step 13c placed it, so `save` to a workbook before that file has come raises the same code. The row now names both writers.
+
+The register gains #409, raised by this step and decided by the recommended option under the owner's standing rule of 12 November 2026. A cell of Excel cannot hold every value a frame holds, and the specification said nothing of what the writer does with the rest. The entry records each case and the note that names it, and says what the owner may change.
+

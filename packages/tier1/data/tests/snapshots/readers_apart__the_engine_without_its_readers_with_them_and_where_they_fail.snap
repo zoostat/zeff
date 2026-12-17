@@ -61,6 +61,17 @@ error[Z0723]: the writer of Parquet files has not arrived yet
   |
   = help: the readers and writers of some formats travel apart from the engine, and are fetched the first time one is needed. Run the script again when they are here
 
+=== an Excel workbook saved before the writer has come: nothing is written (exit 1) ===
+before
+--- stderr ---
+error[Z0723]: the writer of Excel workbooks has not arrived yet
+ --> scripts/main.zeff:2:21
+  |
+2 | dataset(sleep).save("s.xlsx")
+  |                     ^^^^^^^^ written by the readers' file, which is fetched after the start
+  |
+  = help: the readers and writers of some formats travel apart from the engine, and are fetched the first time one is needed. Run the script again when they are here
+
 === an Arrow file is written by the engine itself (exit 0) ===
 20
 --- stderr ---
@@ -132,6 +143,10 @@ frame: 3 rows × 3 variables, panel id × group
 note: saved output/s.parquet, 20 rows × 3 variables. The file has the rows by id and group, as a panel is written (line 1)
 note: output/s.parquet read as Parquet: 20 rows × 3 variables, types as the file gives them. The file carries labels for 3 variables, value labels for 1 variable and a panel declaration (id, group) (line 2)
 
+=== an Excel workbook saved, with its note (exit 0) ===
+--- stderr ---
+note: saved output/s.xlsx, 20 rows × 3 variables. A workbook keeps no variable labels, value labels or panel declaration, and `.parquet` or `.arrow` keep every one (line 1)
+
 ##### where a reader stops on what the file holds
 === a Parquet file (exit 1) ===
 --- stderr ---
@@ -153,6 +168,15 @@ error[Z9001]: internal error: this is a bug in Zeff, not in your script (writing
 2 | dataset(sleep).save("s.parquet")
   |                ^^^^ the call that failed
 
+=== an Excel workbook saved (exit 2) ===
+before
+--- stderr ---
+error[Z9001]: internal error: this is a bug in Zeff, not in your script (writing the frame as Excel, the writer of workbooks stopped)
+ --> scripts/main.zeff:2:16
+  |
+2 | dataset(sleep).save("s.xlsx")
+  |                ^^^^ the call that failed
+
 ##### where the readers run out of memory
 === a Parquet file (exit 1) ===
 --- stderr ---
@@ -172,5 +196,16 @@ error[Z0707]: cannot write `s.parquet`: the writer ran out of memory
   |
 2 | dataset(sleep).save("s.parquet")
   |                     ^^^^^^^^^^^ too large to write here
+  |
+  = help: save fewer rows or variables, or run the script with the `zeff` program on a computer
+
+=== an Excel workbook saved (exit 1) ===
+before
+--- stderr ---
+error[Z0707]: cannot write `s.xlsx`: the writer ran out of memory
+ --> scripts/main.zeff:2:21
+  |
+2 | dataset(sleep).save("s.xlsx")
+  |                     ^^^^^^^^ too large to write here
   |
   = help: save fewer rows or variables, or run the script with the `zeff` program on a computer

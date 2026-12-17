@@ -78,6 +78,10 @@ const ARROW_READ: u8 = 5;
 /// A Parquet file written. What is given as the file is the table, as the Arrow stream this
 /// crate writes, and the question ends with the engine's version where the file names it.
 const PARQUET_WRITE: u8 = 6;
+/// An Excel workbook written (release 0.11.0, step 21). What is given as the file is the
+/// table, as for a Parquet file, and the question ends with one byte, 1 when a category is
+/// written as its codes.
+const WORKBOOK_WRITE: u8 = 7;
 
 /// The first byte of an answer.
 const GIVEN: u8 = 0;
@@ -518,6 +522,20 @@ pub fn answer(question: &[u8], file: &[u8]) -> Vec<u8> {
                 Ok(())
             })
         }
+        WORKBOOK_WRITE => {
+            let codes = match input.byte() {
+                Some(0) => false,
+                Some(1) => true,
+                _ => return refused(&unreadable("question")),
+            };
+            given(|out| {
+                let table = ipc::read(file).map_err(ReadError::Columns)?;
+                let written =
+                    crate::workbook_write::write_here(&table, codes).map_err(ReadError::Columns)?;
+                out.rest(&written);
+                Ok(())
+            })
+        }
         _ => refused(&unreadable("question")),
     }
 }
@@ -636,6 +654,26 @@ pub(crate) fn parquet_write(table: &Table, engine: Option<&str>) -> Result<Vec<u
         ReadError::Columns(error) => error,
         // The writer has no file to blame: a stop is a fault of its own.
         ReadError::Damaged(_) => IpcError::Malformed("the writer of Parquet files stopped".into()),
+        other => IpcError::Malformed(other.to_string()),
+    })
+}
+
+/// [`crate::workbook_write::write`], asked of the readers' file.
+pub(crate) fn workbook_write(table: &Table, codes: bool) -> Result<Vec<u8>, IpcError> {
+    if host().is_none() {
+        return Err(IpcError::NoReaders);
+    }
+    let stream = ipc::write(table)?;
+    ask_more(
+        WORKBOOK_WRITE,
+        None,
+        |question| question.byte(u8::from(codes)),
+        &stream,
+        |input| Some(Ok(input.rest().to_vec())),
+    )
+    .map_err(|error| match error {
+        ReadError::Columns(error) => error,
+        ReadError::Damaged(_) => IpcError::Malformed("the writer of workbooks stopped".into()),
         other => IpcError::Malformed(other.to_string()),
     })
 }

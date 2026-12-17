@@ -25,6 +25,7 @@ pub mod parquet_write;
 pub mod readers;
 mod table;
 mod weights;
+pub mod workbook_write;
 
 pub use column::{
     CategoryInfo, Column, ColumnError, ColumnType, Contrast, Missing, NumericValues, Value,
