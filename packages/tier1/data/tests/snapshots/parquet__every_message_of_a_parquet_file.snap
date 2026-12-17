@@ -361,12 +361,8 @@ error[Z0401]: `types:` does not apply to a Parquet file
   |
   = help: leave `types:` out. Parquet files hold each value with its type and its missing values, so the options for reading text have nothing to act on
 
-=== not_yet_written (exit 1) ===
+=== written_and_read_back (exit 0) ===
+18412
 --- stderr ---
-error[Z0716]: `save` writes Parquet files from release 0.11.0. This release writes CSV, TSV and Arrow
- --> scripts/main.zeff:1:21
-  |
-1 | dataset(wages).save("w.parquet")
-  |                     ^^^^^^^^^^^ Parquet arrives with release 0.11.0
-  |
-  = help: write `.csv` or `.tsv` for now, or `.arrow`, which keeps every type and label
+note: saved output/w.parquet, 18,412 rows × 11 variables (line 1)
+note: output/w.parquet read as Parquet: 18,412 rows × 11 variables, types as the file gives them. The file carries labels for 11 variables, value labels for 2 variables, 1 category and a panel declaration (worker, year) (line 2)

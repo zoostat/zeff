@@ -135,7 +135,7 @@ fn the_arrow_round_trip_carries_the_fields() {
     // The keys as written: true or false, and one of the four words.
     let text = String::from_utf8_lossy(&bytes);
     assert!(
-        text.contains("zeff:ordered") && text.contains("zeff:contrast") && text.contains("helmert")
+        text.contains("zeff.ordered") && text.contains("zeff.contrast") && text.contains("helmert")
     );
     // A stream written by another tool, with no keys, reads as a plain category.
     let other = Table::new(vec![(

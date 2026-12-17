@@ -406,7 +406,25 @@ fn with_file_levels(
         let mut levels: Vec<String> = Vec::new();
         let mut place_of: HashMap<String, i32> = HashMap::new();
         let mut kept = true;
+        // A file of the Zeff Parquet profile says the levels itself, in their order and with
+        // those no row has (`zeff.levels`). Its dictionary pages, which hold only the levels
+        // met, are then not asked.
+        let declared = field
+            .metadata()
+            .get(crate::ipc::LEVELS)
+            .and_then(|text| crate::metadata::parse_json_strings(text));
+        if let Some(declared) = &declared {
+            for level in declared {
+                if !place_of.contains_key(level) {
+                    place_of.insert(level.clone(), place_at(levels.len())?);
+                    levels.push(level.clone());
+                }
+            }
+        }
         for group in metadata.row_groups() {
+            if declared.is_some() {
+                break;
+            }
             let chunk = group.column(leaf);
             if chunk.num_values() == 0 {
                 continue;
@@ -513,7 +531,12 @@ fn batch(bytes: &[u8], columns: Option<&[String]>) -> Result<Read, ReadError> {
         ));
     }
     let reader = builder.build().map_err(|e| refusal(&e))?;
-    let schema = reader.schema();
+    // The reader's schema has the fields read and not the file's own keys, which hold the
+    // frame's declarations in a file of the Zeff Parquet profile. They are put back.
+    let schema: SchemaRef = Arc::new(Schema::new_with_metadata(
+        reader.schema().fields().clone(),
+        described.schema().metadata().clone(),
+    ));
     let mut batches = Vec::new();
     for batch in reader {
         batches.push(batch.map_err(|e| ReadError::Damaged(e.to_string()))?);

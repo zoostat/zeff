@@ -1,0 +1,730 @@
+{
+ "reference": {
+  "software": "R version 4.6.0 (2026-04-24)",
+  "arrow": "24.0.0",
+  "jsonlite": "2.0.0",
+  "note": "numbers written with 15 significant digits; timestamps and durations in microseconds"
+ },
+ "files": {
+  "sample.arrow": {
+   "rows": 8,
+   "columns": [
+    {
+     "name": "id",
+     "kind": "Int",
+     "arrow": "int64",
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+     ]
+    },
+    {
+     "name": "x",
+     "kind": "Float",
+     "arrow": "double",
+     "values": [
+      "1.5",
+      "-0",
+      "0.1",
+      "Inf",
+      "123456789.123457",
+      null,
+      "1e+300",
+      "120"
+     ],
+     "nan": 0
+    },
+    {
+     "name": "flag",
+     "kind": "Bool",
+     "arrow": "bool",
+     "values": [
+      "true",
+      "false",
+      null,
+      "true",
+      "false",
+      "true",
+      null,
+      "false"
+     ]
+    },
+    {
+     "name": "note",
+     "kind": "Str",
+     "arrow": "large_string",
+     "values": [
+      "plain",
+      "with, comma",
+      "with \"quotes\"",
+      "two\nlines",
+      "",
+      null,
+      " padded ",
+      "naïve café"
+     ]
+    },
+    {
+     "name": "day",
+     "kind": "Date",
+     "arrow": "date32[day]",
+     "values": [
+      "1970-01-01",
+      "2024-01-01",
+      null,
+      "1900-01-01",
+      "9999-12-31",
+      "1970-01-02",
+      "1969-12-31",
+      "2019-04-14"
+     ]
+    },
+    {
+     "name": "at",
+     "kind": "DateTime",
+     "arrow": "timestamp[us, tz=UTC]",
+     "values": [
+      "0",
+      "1704067200000000",
+      null,
+      "1704067200123456",
+      "-1000000",
+      "86400000000",
+      "1",
+      "999999"
+     ],
+     "zone": "UTC"
+    },
+    {
+     "name": "level",
+     "kind": "Category",
+     "arrow": "dictionary<values=string, indices=int32, ordered>",
+     "values": [
+      "low",
+      "high",
+      "mid",
+      null,
+      "high",
+      "low",
+      "mid",
+      "high"
+     ],
+     "levels": [
+      "low",
+      "mid",
+      "high"
+     ],
+     "ordered": true
+    },
+    {
+     "name": "tags",
+     "kind": "List",
+     "arrow": "large_list<item: int64>",
+     "values": [
+      "3",
+      null,
+      "0",
+      "2",
+      "3",
+      null,
+      "0",
+      "2"
+     ]
+    },
+    {
+     "name": "info",
+     "kind": "Record",
+     "arrow": "struct<n: int64, word: large_string>",
+     "values": [
+      "2",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2"
+     ],
+     "fields": [
+      "n",
+      "word"
+     ]
+    },
+    {
+     "name": "blob",
+     "kind": "Bytes",
+     "arrow": "large_binary",
+     "values": [
+      "3",
+      null,
+      "0",
+      "2100",
+      "3",
+      null,
+      "0",
+      "2100"
+     ]
+    },
+    {
+     "name": "span",
+     "kind": "Duration",
+     "arrow": "duration[us]",
+     "values": [
+      "0",
+      null,
+      "7203000000",
+      "10804500000",
+      "14406000000",
+      null,
+      "21609000000",
+      "25210500000"
+     ]
+    }
+   ],
+   "keys": [
+    "zeff.columns",
+    "zeff.engine",
+    "zeff.panel",
+    "zeff.profile"
+   ],
+   "panel": [
+    "id",
+    "day"
+   ],
+   "profile": "1",
+   "engine": "0.11.0",
+   "by_column": {
+    "id": {
+     "type": "zeff.int",
+     "label": "Respondent"
+    },
+    "x": {
+     "type": "zeff.float",
+     "label": "Hourly wage, with \"quotes\" and é",
+     "unit": "USD"
+    },
+    "flag": {
+     "type": "zeff.bool",
+     "value_labels": {
+      "true": "yes",
+      "false": "no"
+     }
+    },
+    "note": {
+     "type": "zeff.str"
+    },
+    "day": {
+     "type": "zeff.date"
+    },
+    "at": {
+     "type": "zeff.datetime"
+    },
+    "level": {
+     "type": "zeff.category",
+     "levels": [
+      "low",
+      "mid",
+      "high"
+     ],
+     "ordered": true,
+     "contrast": "poly",
+     "measure": "ordinal"
+    },
+    "tags": {
+     "type": "zeff.list"
+    },
+    "info": {
+     "type": "zeff.record"
+    },
+    "blob": {
+     "type": "zeff.bytes"
+    },
+    "span": {
+     "type": "zeff.duration"
+    }
+   }
+  },
+  "opaque.arrow": {
+   "rows": 6,
+   "columns": [
+    {
+     "name": "id",
+     "kind": "Int",
+     "arrow": "int64",
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    },
+    {
+     "name": "group",
+     "kind": "Str",
+     "arrow": "large_string",
+     "values": [
+      "a",
+      "a",
+      "b",
+      "b",
+      "c",
+      null
+     ]
+    },
+    {
+     "name": "score",
+     "kind": "Float",
+     "arrow": "double",
+     "values": [
+      "2.5",
+      "1",
+      null,
+      "4",
+      "1",
+      "3.5"
+     ],
+     "nan": 0
+    },
+    {
+     "name": "tags",
+     "kind": "List",
+     "arrow": "large_list<item: int64>",
+     "values": [
+      "3",
+      null,
+      "0",
+      "1",
+      "2",
+      "3"
+     ]
+    },
+    {
+     "name": "info",
+     "kind": "Record",
+     "arrow": "struct<n: int64, word: large_string>",
+     "values": [
+      "2",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2"
+     ],
+     "fields": [
+      "n",
+      "word"
+     ]
+    },
+    {
+     "name": "blob",
+     "kind": "Bytes",
+     "arrow": "large_binary",
+     "values": [
+      "3",
+      null,
+      "0",
+      "2100",
+      "1",
+      "3"
+     ]
+    }
+   ],
+   "keys": [
+    "zeff.columns",
+    "zeff.engine",
+    "zeff.profile"
+   ],
+   "panel": [],
+   "profile": "1",
+   "engine": "0.11.0",
+   "by_column": {
+    "id": {
+     "type": "zeff.int"
+    },
+    "group": {
+     "type": "zeff.str"
+    },
+    "score": {
+     "type": "zeff.float"
+    },
+    "tags": {
+     "type": "zeff.list"
+    },
+    "info": {
+     "type": "zeff.record"
+    },
+    "blob": {
+     "type": "zeff.bytes"
+    }
+   }
+  },
+  "sample.parquet": {
+   "rows": 8,
+   "columns": [
+    {
+     "name": "id",
+     "kind": "Int",
+     "arrow": "int64",
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+     ]
+    },
+    {
+     "name": "x",
+     "kind": "Float",
+     "arrow": "double",
+     "values": [
+      "1.5",
+      "-0",
+      "0.1",
+      "Inf",
+      "123456789.123457",
+      null,
+      "1e+300",
+      "120"
+     ],
+     "nan": 0
+    },
+    {
+     "name": "flag",
+     "kind": "Bool",
+     "arrow": "bool",
+     "values": [
+      "true",
+      "false",
+      null,
+      "true",
+      "false",
+      "true",
+      null,
+      "false"
+     ]
+    },
+    {
+     "name": "note",
+     "kind": "Str",
+     "arrow": "large_string",
+     "values": [
+      "plain",
+      "with, comma",
+      "with \"quotes\"",
+      "two\nlines",
+      "",
+      null,
+      " padded ",
+      "naïve café"
+     ]
+    },
+    {
+     "name": "day",
+     "kind": "Date",
+     "arrow": "date32[day]",
+     "values": [
+      "1970-01-01",
+      "2024-01-01",
+      null,
+      "1900-01-01",
+      "9999-12-31",
+      "1970-01-02",
+      "1969-12-31",
+      "2019-04-14"
+     ]
+    },
+    {
+     "name": "at",
+     "kind": "DateTime",
+     "arrow": "timestamp[us, tz=UTC]",
+     "values": [
+      "0",
+      "1704067200000000",
+      null,
+      "1704067200123456",
+      "-1000000",
+      "86400000000",
+      "1",
+      "999999"
+     ],
+     "zone": "UTC"
+    },
+    {
+     "name": "level",
+     "kind": "Category",
+     "arrow": "dictionary<values=string, indices=int32>",
+     "values": [
+      "low",
+      "high",
+      "mid",
+      null,
+      "high",
+      "low",
+      "mid",
+      "high"
+     ],
+     "levels": [
+      "low",
+      "high",
+      "mid"
+     ],
+     "ordered": false
+    },
+    {
+     "name": "tags",
+     "kind": "List",
+     "arrow": "large_list<item: int64>",
+     "values": [
+      "3",
+      null,
+      "0",
+      "2",
+      "3",
+      null,
+      "0",
+      "2"
+     ]
+    },
+    {
+     "name": "info",
+     "kind": "Record",
+     "arrow": "struct<n: int64, word: large_string>",
+     "values": [
+      "2",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2"
+     ],
+     "fields": [
+      "n",
+      "word"
+     ]
+    },
+    {
+     "name": "blob",
+     "kind": "Bytes",
+     "arrow": "large_binary",
+     "values": [
+      "3",
+      null,
+      "0",
+      "2100",
+      "3",
+      null,
+      "0",
+      "2100"
+     ]
+    },
+    {
+     "name": "span",
+     "kind": "Duration",
+     "arrow": "duration[us]",
+     "values": [
+      "0",
+      null,
+      "7203000000",
+      "10804500000",
+      "14406000000",
+      null,
+      "21609000000",
+      "25210500000"
+     ]
+    }
+   ],
+   "keys": [
+    "zeff.columns",
+    "zeff.engine",
+    "zeff.panel",
+    "zeff.profile"
+   ],
+   "panel": [
+    "id",
+    "day"
+   ],
+   "profile": "1",
+   "engine": "0.11.0",
+   "by_column": {
+    "id": {
+     "type": "zeff.int",
+     "label": "Respondent"
+    },
+    "x": {
+     "type": "zeff.float",
+     "label": "Hourly wage, with \"quotes\" and é",
+     "unit": "USD"
+    },
+    "flag": {
+     "type": "zeff.bool",
+     "value_labels": {
+      "true": "yes",
+      "false": "no"
+     }
+    },
+    "note": {
+     "type": "zeff.str"
+    },
+    "day": {
+     "type": "zeff.date"
+    },
+    "at": {
+     "type": "zeff.datetime"
+    },
+    "level": {
+     "type": "zeff.category",
+     "levels": [
+      "low",
+      "mid",
+      "high"
+     ],
+     "ordered": true,
+     "contrast": "poly",
+     "measure": "ordinal"
+    },
+    "tags": {
+     "type": "zeff.list"
+    },
+    "info": {
+     "type": "zeff.record"
+    },
+    "blob": {
+     "type": "zeff.bytes"
+    },
+    "span": {
+     "type": "zeff.duration"
+    }
+   }
+  },
+  "opaque.parquet": {
+   "rows": 6,
+   "columns": [
+    {
+     "name": "id",
+     "kind": "Int",
+     "arrow": "int64",
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    },
+    {
+     "name": "group",
+     "kind": "Str",
+     "arrow": "large_string",
+     "values": [
+      "a",
+      "a",
+      "b",
+      "b",
+      "c",
+      null
+     ]
+    },
+    {
+     "name": "score",
+     "kind": "Float",
+     "arrow": "double",
+     "values": [
+      "2.5",
+      "1",
+      null,
+      "4",
+      "1",
+      "3.5"
+     ],
+     "nan": 0
+    },
+    {
+     "name": "tags",
+     "kind": "List",
+     "arrow": "large_list<item: int64>",
+     "values": [
+      "3",
+      null,
+      "0",
+      "1",
+      "2",
+      "3"
+     ]
+    },
+    {
+     "name": "info",
+     "kind": "Record",
+     "arrow": "struct<n: int64, word: large_string>",
+     "values": [
+      "2",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2"
+     ],
+     "fields": [
+      "n",
+      "word"
+     ]
+    },
+    {
+     "name": "blob",
+     "kind": "Bytes",
+     "arrow": "large_binary",
+     "values": [
+      "3",
+      null,
+      "0",
+      "2100",
+      "1",
+      "3"
+     ]
+    }
+   ],
+   "keys": [
+    "zeff.columns",
+    "zeff.engine",
+    "zeff.profile"
+   ],
+   "panel": [],
+   "profile": "1",
+   "engine": "0.11.0",
+   "by_column": {
+    "id": {
+     "type": "zeff.int"
+    },
+    "group": {
+     "type": "zeff.str"
+    },
+    "score": {
+     "type": "zeff.float"
+    },
+    "tags": {
+     "type": "zeff.list"
+    },
+    "info": {
+     "type": "zeff.record"
+    },
+    "blob": {
+     "type": "zeff.bytes"
+    }
+   }
+  }
+ }
+}

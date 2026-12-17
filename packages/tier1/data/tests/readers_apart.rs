@@ -1,8 +1,9 @@
 //! The readers as the browser's build has them (release 0.11.0, steps 19 and 19b; open
 //! decision #384): with the feature `readers-apart` the Parquet reader and the unpacking of
 //! zstd are left out of the engine's file, and the engine asks the readers' file of the same
-//! build for them. Here are the engine's words on its side of that asking: before the
-//! readers have arrived (Z0723), once they are there, and where they stop or end. The
+//! build for them, and for the writer of Parquet files (step 20). Here are the engine's
+//! words on its side of that asking: before the readers have arrived (Z0723), once they are
+//! there, and where they stop or end. The
 //! readers' file itself is built for the browser alone, so here its answers are made in this
 //! program. The tests of the browser's build read every reference file through the real one
 //! (`crates/zeff-web/js/worker.test.mjs`). The routine and the test job run this file with
@@ -76,6 +77,14 @@ fn the_engine_without_its_readers_with_them_and_where_they_fail() {
             "an Arrow file packed with LZ4 needs no readers",
             "let d = import(\"data/l.arrow\", columns: [i, s])\nprint(d.n_rows())\n",
         ),
+        (
+            "a Parquet file saved before the writer has come: nothing is written",
+            "print(\"before\")\ndataset(sleep).save(\"s.parquet\")\nprint(\"after\")\n",
+        ),
+        (
+            "an Arrow file is written by the engine itself",
+            "dataset(sleep).save(\"s.arrow\")\nimport(\"output/s.arrow\").n_rows()\n",
+        ),
     ];
     connect(None);
     let mut all = String::from("##### before the readers have arrived\n");
@@ -102,13 +111,23 @@ fn the_engine_without_its_readers_with_them_and_where_they_fail() {
                 "a variable it has not, which the check knows from the readers",
                 "let d = import(\"data/r.parquet\")\nprint(d.mean(eye))\n",
             ),
+            (
+                "a Parquet file saved and read back, a panel by unit and time",
+                "dataset(sleep).panel(id, group).save(\"s.parquet\")\nimport(\"output/s.parquet\").head(3)\n",
+            ),
         ],
     ));
 
-    let read = [(
-        "a Parquet file",
-        "print(\"before\")\nlet d = import(\"data/r.parquet\")\n",
-    )];
+    let read = [
+        (
+            "a Parquet file",
+            "print(\"before\")\nlet d = import(\"data/r.parquet\")\n",
+        ),
+        (
+            "a Parquet file saved",
+            "print(\"before\")\ndataset(sleep).save(\"s.parquet\")\n",
+        ),
+    ];
     connect(Some(stops));
     all.push_str("##### where a reader stops on what the file holds\n");
     all.push_str(&shown(&files, &read));

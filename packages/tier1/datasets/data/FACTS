@@ -1,5 +1,5 @@
 # What the engine knows of each shipped dataset without its data (cargo run -p xtask -- build-datasets)
-dataset	engagement	1200	24458	91912	-	-
+dataset	engagement	1200	24458	91976	-	-
 variable	employee	Int	-	0	Employee identifier, as in staff	-	-
 variable	eng1	Int	-	38	I look forward to coming to work	1 strongly disagree to 5 strongly agree	-
 variable	eng2	Int	-	35	My work matters to me	1 strongly disagree to 5 strongly agree	-
@@ -14,11 +14,11 @@ variable	firm	Int	-	0	Firm identifier	-	-
 variable	industry	Category	12	0	Industry	-	-
 variable	size	Int	-	0	Workers observed in wages	workers	-
 variable	founded	Date	-	0	Date founded	-	-
-dataset	sleep	20	182	2120	-	-
+dataset	sleep	20	182	2184	-	-
 variable	extra	Float	-	0	Extra hours of sleep, against control	hours	-
 variable	group	Int	-	0	Drug given	-	{"1": "dextro-hyoscyamine", "2": "laevo-hyoscyamine"}
 variable	id	Int	-	0	Patient	-	-
-dataset	staff	2400	79058	169992	-	-
+dataset	staff	2400	79058	170056	-	-
 variable	employee	Int	-	0	Employee identifier	-	-
 variable	site	Int	-	0	Site of work, 1 to 12	-	-
 variable	region	Category	4	0	Region of the site	-	-

@@ -2,15 +2,15 @@
 source: packages/tier1/data/tests/save.rs
 expression: out
 ---
-frame(x = [1]).save("output/x.parquet")
+frame(x = [1]).save("output/x.dta")
 ---
-error[Z0716]: `save` writes Parquet files from release 0.11.0. This release writes CSV, TSV and Arrow
+error[Z0716]: `save` writes Stata files from release 0.11.0. This release writes CSV, TSV, Arrow and Parquet
  --> scripts/main.zeff:1:21
   |
-1 | frame(x = [1]).save("output/x.parquet")
-  |                     ^^^^^^^^^^^^^^^^^^ Parquet arrives with release 0.11.0
+1 | frame(x = [1]).save("output/x.dta")
+  |                     ^^^^^^^^^^^^^^ Stata arrives with release 0.11.0
   |
-  = help: write `.csv` or `.tsv` for now, or `.arrow`, which keeps every type and label
+  = help: write `.csv` or `.tsv` for now, or `.parquet` or `.arrow`, which keep every type and label
 
 frame(x = [1]).save("output/x")
 ---
@@ -20,7 +20,7 @@ error[Z0716]: `output/x` has no extension, so no format is chosen
 1 | frame(x = [1]).save("output/x")
   |                     ^^^^^^^^^^ which format?
   |
-  = help: write `.csv`, `.tsv` or `.arrow`, or give `format: "csv"`: `output/x.csv`
+  = help: write `.csv`, `.tsv`, `.parquet` or `.arrow`, or give `format: "csv"`: `output/x.csv`
 
 frame(x = [1]).save("output/x.docx")
 ---
@@ -30,27 +30,27 @@ error[Z0716]: `.docx` is not a format `save` writes
 1 | frame(x = [1]).save("output/x.docx")
   |                     ^^^^^^^^^^^^^^^ not a format of `save`
   |
-  = help: this release writes `.csv`, `.tsv` and `.arrow`. Parquet, Stata and Excel come with release 0.11.0
+  = help: this release writes `.csv`, `.tsv`, `.parquet` and `.arrow`. Stata and Excel come with release 0.11.0
 
 frame(x = [1]).save("x.csv", format: "xlsx")
 ---
-error[Z0716]: `save` writes Excel files from release 0.11.0. This release writes CSV, TSV and Arrow
+error[Z0716]: `save` writes Excel files from release 0.11.0. This release writes CSV, TSV, Arrow and Parquet
  --> scripts/main.zeff:1:38
   |
 1 | frame(x = [1]).save("x.csv", format: "xlsx")
   |                                      ^^^^^^ Excel arrives with release 0.11.0
   |
-  = help: write `.csv` or `.tsv` for now, or `.arrow`, which keeps every type and label
+  = help: write `.csv` or `.tsv` for now, or `.parquet` or `.arrow`, which keep every type and label
 
 frame(x = [1]).save("output/x.csv", format: "sav")
 ---
-error[Z0716]: `save` writes SPSS files from release 1.1. This release writes CSV, TSV and Arrow
+error[Z0716]: `save` writes SPSS files from release 1.1. This release writes CSV, TSV, Arrow and Parquet
  --> scripts/main.zeff:1:45
   |
 1 | frame(x = [1]).save("output/x.csv", format: "sav")
   |                                             ^^^^^ SPSS arrives with release 1.1
   |
-  = help: write `.csv` or `.tsv` for now, or `.arrow`, which keeps every type and label
+  = help: write `.csv` or `.tsv` for now, or `.parquet` or `.arrow`, which keep every type and label
 
 frame(x = [1]).save("output/.csv")
 ---

@@ -1,6 +1,6 @@
-# Arrow files, both ways (release 0.11.0, step 18; Language Reference, section 6.1; testing
-# handbook, section 1.1, "Storage round trips"): what R's `arrow` reads from the files Zeff
-# writes, and the files R writes for Zeff to read, each with what R itself holds.
+# Arrow files that R writes for Zeff to read (release 0.11.0, step 18; Language Reference,
+# section 6.1; testing handbook, section 1.1, "Storage round trips"), each with what R itself
+# holds. What R reads from the files Zeff writes is in `profile_files.R`, from step 20.
 #
 # Every column is described the same way, whichever side wrote it: the Zeff type it should be,
 # and its values as text. Numbers are written with 15 significant digits, a timestamp and a
@@ -23,13 +23,7 @@ dir <- file.path(here(), "arrow_files")
 dir.create(dir, showWarnings = FALSE)
 path <- function(name) file.path(dir, name)
 
-# ---- 1. What R reads from the files Zeff wrote ----
-from_zeff <- list(
-  sample = read_described(file.path(here(), "..", "exports", "sample.arrow")),
-  opaque = read_described(file.path(here(), "..", "..", "datasets", "opaque.arrow"))
-)
-
-# ---- 2. A data frame of every type R has, as R writes it ----
+# ---- 1. A data frame of every type R has, as R writes it ----
 frame <- data.frame(
   i = c(1L, NA, 3L, -2147483647L, 0L, 7L, 8L),
   x = c(1.5, NaN, NA, -Inf, 0.1, 1e300, -0),
@@ -54,7 +48,7 @@ write_feather(frame, path("r_frame_plain.arrow"), compression = "uncompressed")
 write_feather(frame, path("r_frame_zstd.arrow"), compression = "zstd")
 write_ipc_stream(frame, path("r_frame.arrows"))
 
-# ---- 3. Arrow types that no R vector has, made by casting ----
+# ---- 2. Arrow types that no R vector has, made by casting ----
 # R reads several of these as another class than Zeff's type (an unsigned whole number as a
 # double, a time of day as `hms`), so each column is described from the values it was made of,
 # with the Zeff type the table of the kernel's `foreign.rs` gives it.
@@ -93,7 +87,7 @@ types_described <- list(
   keys = list(), panel = list()
 )
 
-# ---- 4. A file of several record batches, as write_feather cuts a long frame ----
+# ---- 3. A file of several record batches, as write_feather cuts a long frame ----
 n <- 2000L
 long <- data.frame(id = seq_len(n), x = seq_len(n) / 7,
                    g = factor(c("a", "b", "c")[seq_len(n) %% 3L + 1L], levels = c("a", "b", "c", "d")),
@@ -101,7 +95,7 @@ long <- data.frame(id = seq_len(n), x = seq_len(n) / 7,
 write_feather(long, path("r_chunks.arrow"), chunk_size = 512L)
 chunks <- read_feather(path("r_chunks.arrow"), as_data_frame = FALSE)
 
-# ---- 5. Files Zeff refuses, each by what it is ----
+# ---- 4. Files Zeff refuses, each by what it is ----
 write_feather(frame[c("i", "x", "s")], path("r_feather1.feather"), version = 1)
 write_feather(arrow_table(n = Array$create(c(1, 2^63))$cast(uint64())), path("r_beyond.arrow"))
 write_feather(arrow_table(id = Array$create(1:2), gap = Array$create(c(1.5, NA))$cast(decimal256(40, 2))),
@@ -117,7 +111,6 @@ write_feather(arrow_table(at = Array$create(c("1706693400123456789", NA, "-1"))$
 write_json(list(
   reference = list(software = R.version.string, arrow = as.character(packageVersion("arrow")),
                    note = "numbers written with 15 significant digits; timestamps and durations in microseconds"),
-  from_zeff = from_zeff,
   frame = read_described(path("r_frame.arrow")),
   frame_files = list("r_frame.arrow", "r_frame_plain.arrow", "r_frame_zstd.arrow", "r_frame.arrows"),
   types = types_described,

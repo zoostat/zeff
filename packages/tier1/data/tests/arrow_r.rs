@@ -1,5 +1,6 @@
 //! Arrow files against R's `arrow` (testing handbook, section 1.1, "Storage round trips";
-//! release 0.11.0, step 18): R reads what Zeff wrote, and Zeff reads what R wrote.
+//! release 0.11.0, step 18): Zeff reads what R wrote. What R reads from the files Zeff writes
+//! is in `profile_r.rs`.
 //!
 //! `tests/reference/r/arrow_files.R` describes every column the same way whichever side wrote
 //! it: the Zeff type, and the values as text (numbers to 15 significant digits, a timestamp
@@ -12,7 +13,7 @@ mod described;
 use described::compare_table;
 use serde_json::Value as Json;
 use zeff_columns::Value;
-use zeff_data::arrow::{ArrowFile, arrow_bytes, opaque_edge, sample};
+use zeff_data::arrow::ArrowFile;
 use zeff_data::reader::{FileRead, Place, ReadOptions, Reader};
 use zeff_diagnostics::Span;
 use zeff_testkit::root;
@@ -38,36 +39,6 @@ fn read(name: &str) -> FileRead {
     ArrowFile
         .read(&bytes, &ReadOptions::default(), &place)
         .unwrap_or_else(|d| panic!("{name}: {}", d.message))
-}
-
-#[test]
-fn r_reads_the_frames_zeff_wrote() {
-    let reference = r_reference();
-    for (name, table, file) in [
-        ("sample", sample(), "tests/reference/exports/sample.arrow"),
-        ("opaque", opaque_edge(), "tests/datasets/opaque.arrow"),
-    ] {
-        // The file R read is the frame as `save` writes it.
-        let kept = std::fs::read(root().join(file)).unwrap();
-        assert_eq!(arrow_bytes(&table).unwrap(), kept, "{file}");
-        let described = &reference["from_zeff"][name];
-        let compared = compare_table(file, &table, described);
-        // The panel declaration is in the file's own metadata, where R finds it.
-        let panel: Vec<&str> = described["panel"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(|p| p.as_str().unwrap())
-            .collect();
-        match &table.metadata().panel {
-            Some((unit, time)) => assert_eq!(panel, [unit.as_str(), time.as_str()], "{file}"),
-            None => assert!(panel.is_empty(), "{file}"),
-        }
-        zeff_validation::check("save", REFERENCE, name).agreed(
-            "the values, types, levels and panel declaration R's arrow reads from an Arrow file Zeff wrote",
-            compared + panel.len(),
-        );
-    }
 }
 
 #[test]

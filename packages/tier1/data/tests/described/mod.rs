@@ -21,6 +21,30 @@ fn bytes_summary(length: u64) -> String {
 /// Holds one column of a frame to its description, and gives the number of values compared.
 pub fn compare_column(file: &str, column: &Column, described: &Json) -> usize {
     let name = described["name"].as_str().unwrap();
+    let mut compared = compare_values(file, column, described);
+    if let Some(levels) = described.get("levels") {
+        let levels: Vec<&str> = levels
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|l| l.as_str().unwrap())
+            .collect();
+        assert_eq!(column.levels(), Some(levels.clone()), "{file}, {name}");
+        assert_eq!(
+            column.is_ordered(),
+            described["ordered"].as_bool().unwrap(),
+            "{file}, {name}"
+        );
+        compared += levels.len() + 1;
+    }
+    compared
+}
+
+/// Holds the type and the values of one column to its description, and gives the number of
+/// values compared. The levels of a category are left to the caller.
+#[allow(dead_code)] // Each test program compiles this file, and not every one calls it.
+pub fn compare_values(file: &str, column: &Column, described: &Json) -> usize {
+    let name = described["name"].as_str().unwrap();
     let at = |row: usize| format!("{file}, column {name}, row {}", row + 1);
     let kind = described["kind"].as_str().unwrap();
     assert_eq!(column.ty().name(), kind, "{file}, column {name}");
@@ -77,26 +101,11 @@ pub fn compare_column(file: &str, column: &Column, described: &Json) -> usize {
             },
         }
     }
-    let mut compared = values.len();
-    if let Some(levels) = described.get("levels") {
-        let levels: Vec<&str> = levels
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(|l| l.as_str().unwrap())
-            .collect();
-        assert_eq!(column.levels(), Some(levels.clone()), "{file}, {name}");
-        assert_eq!(
-            column.is_ordered(),
-            described["ordered"].as_bool().unwrap(),
-            "{file}, {name}"
-        );
-        compared += levels.len() + 1;
-    }
-    compared
+    values.len()
 }
 
 /// Holds a frame to its description, column by column, and gives the values compared.
+#[allow(dead_code)] // Each test program compiles this file, and not every one calls it.
 pub fn compare_table(file: &str, table: &Table, described: &Json) -> usize {
     assert_eq!(
         table.rows() as u64,
@@ -113,4 +122,77 @@ pub fn compare_table(file: &str, table: &Table, described: &Json) -> usize {
         .iter()
         .map(|c| compare_column(file, table.column(c["name"].as_str().unwrap()).unwrap(), c))
         .sum()
+}
+
+#[allow(dead_code)] // Each test program compiles this file, and not every one calls it.
+pub fn texts(json: &Json) -> Vec<&str> {
+    json.as_array()
+        .unwrap_or_else(|| panic!("{json} is not an array"))
+        .iter()
+        .map(|text| text.as_str().unwrap())
+        .collect()
+}
+
+/// The levels the rows of a category hold, in the order they are met: what a Parquet file's
+/// own dictionary has.
+#[allow(dead_code)]
+pub fn levels_met(column: &Column) -> Vec<&str> {
+    let levels = column.levels().unwrap();
+    let mut met: Vec<i32> = Vec::new();
+    for code in column.as_codes().unwrap().flatten() {
+        if !met.contains(&code) {
+            met.push(code);
+        }
+    }
+    met.iter().map(|code| levels[*code as usize]).collect()
+}
+
+/// Holds what a reader parsed from the file's key `zeff.columns` to the columns of the frame,
+/// and gives the number of keys compared.
+#[allow(dead_code)]
+pub fn compare_keys(file: &str, table: &Table, by_column: &Json) -> usize {
+    let by_column = by_column.as_object().unwrap();
+    let names: Vec<&str> = by_column.keys().map(String::as_str).collect();
+    let mut expected = table.names().to_vec();
+    // `serde_json` gives an object's keys in the order of their text.
+    expected.sort();
+    assert_eq!(names, expected, "{file}");
+    let mut compared = 0;
+    for (name, column) in table.columns() {
+        let keys = by_column[name].as_object().unwrap();
+        let mut expected: Vec<(String, Json)> = vec![(
+            "type".to_string(),
+            Json::from(column.ty().declaration().extension_name),
+        )];
+        if let Some(levels) = column.levels() {
+            expected.push(("levels".to_string(), Json::from(levels)));
+        }
+        if let Some(info) = column.category_info() {
+            expected.push(("ordered".to_string(), Json::from(info.ordered)));
+            expected.push(("contrast".to_string(), Json::from(info.contrast.as_str())));
+        }
+        for (key, value) in column.metadata().iter() {
+            let value = match column.metadata().value_labels() {
+                // Value labels are an object of code to label.
+                Some(pairs) if key.as_str() == "value_labels" => Json::Object(
+                    pairs
+                        .into_iter()
+                        .map(|(code, label)| (code, Json::from(label)))
+                        .collect(),
+                ),
+                _ => Json::from(value),
+            };
+            expected.push((key.as_str().to_string(), value));
+        }
+        assert_eq!(
+            keys.len(),
+            expected.len(),
+            "{file}, column {name}: {keys:?}"
+        );
+        for (key, value) in expected {
+            assert_eq!(keys.get(&key), Some(&value), "{file}, column {name}, {key}");
+            compared += 1;
+        }
+    }
+    compared
 }

@@ -161,7 +161,10 @@ fn every_message_of_a_parquet_file() {
             "types_not_applied",
             "import(\"data/r_frame.parquet\", types: {i: Float})\n",
         ),
-        ("not_yet_written", "dataset(wages).save(\"w.parquet\")\n"),
+        (
+            "written_and_read_back",
+            "dataset(wages).save(\"w.parquet\")\nimport(\"output/w.parquet\").n_rows()\n",
+        ),
     ];
     insta::assert_snapshot!(shown(&files, &cases));
 }

@@ -11,7 +11,7 @@
 
 use std::path::Path;
 use zeff_columns::{Table, read_arrow_file, write_ipc};
-use zeff_data::arrow::{ArrowFile, arrow_bytes, opaque_edge, sample};
+use zeff_data::arrow::{ArrowFile, REFERENCE_ENGINE, arrow_bytes, opaque_edge, sample};
 use zeff_data::reader::{Place, ReadOptions, Reader};
 use zeff_diagnostics::Span;
 use zeff_testkit::{FileSystem, project, reference, root, run, run_script, run_with};
@@ -111,9 +111,13 @@ fn the_sample_of_every_type_and_the_opaque_dataset_come_back_the_same() {
         file: "scripts/main.zeff",
     };
     for (what, table) in [("sample", sample()), ("opaque", opaque_edge())] {
-        let bytes = arrow_bytes(&table).unwrap();
+        let bytes = arrow_bytes(&table, REFERENCE_ENGINE).unwrap();
         // Written again, the same bytes.
-        assert_eq!(arrow_bytes(&table).unwrap(), bytes, "{what}");
+        assert_eq!(
+            arrow_bytes(&table, REFERENCE_ENGINE).unwrap(),
+            bytes,
+            "{what}"
+        );
         let read = ArrowFile
             .read(&bytes, &ReadOptions::default(), &place)
             .unwrap_or_else(|d| panic!("{what}: {}", d.message));
@@ -292,10 +296,9 @@ fn save_to_a_text_file_names_the_opaque_column_and_arrow_keeps_it() {
         outcome.output.stderr
     );
     assert!(
-        outcome
-            .output
-            .stderr
-            .contains("`drop(tags)` before saving, or save as `.arrow`, which keeps every type"),
+        outcome.output.stderr.contains(
+            "`drop(tags)` before saving, or save as `.parquet` or `.arrow`, which keep every type"
+        ),
         "{}",
         outcome.output.stderr
     );

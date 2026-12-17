@@ -24,6 +24,8 @@ struct Case {
     bytes: Vec<u8>,
     /// The script, which binds the frame it reads to `d`.
     script: String,
+    /// The Parquet file the script saves, by its path from the project's folder.
+    saves: Option<&'static str>,
 }
 
 fn whole(name: &str) -> String {
@@ -117,6 +119,7 @@ fn cases(root: &Path) -> Result<Vec<Case>, String> {
             name: name.clone(),
             bytes: read(&folder.join(name))?,
             script: whole(name),
+            saves: None,
         });
     }
     let file = |name: &str| read(&folder.join(name));
@@ -126,22 +129,26 @@ fn cases(root: &Path) -> Result<Vec<Case>, String> {
         bytes: file("r_wide.parquet")?,
         script: "let d = import(\"data/r_wide.parquet\", columns: [label, c003..c005, c120])\nd\n"
             .to_owned(),
+        saves: None,
     });
     cases.push(Case {
         name: "r_wide.parquet".to_owned(),
         bytes: file("r_wide.parquet")?,
         script: "let d = import(\"data/r_wide.parquet\", columns: [label, c999])\n".to_owned(),
+        saves: None,
     });
     cases.push(Case {
         name: "r_no_type.parquet".to_owned(),
         bytes: file("r_no_type.parquet")?,
         script: "let d = import(\"data/r_no_type.parquet\", columns: [id])\nd\n".to_owned(),
+        saves: None,
     });
     // What the checker asks before a run: the file's schema, with a variable it lacks.
     cases.push(Case {
         name: "r_frame_snappy.parquet".to_owned(),
         bytes: file("r_frame_snappy.parquet")?,
         script: "let d = import(\"data/r_frame_snappy.parquet\")\nd.mean(eye)\n".to_owned(),
+        saves: None,
     });
     // An Arrow file packed with zstd, which the engine's own file for the browser does not
     // unpack.
@@ -150,11 +157,28 @@ fn cases(root: &Path) -> Result<Vec<Case>, String> {
         name: arrow.to_owned(),
         bytes: read(&root.join("tests/reference/r/arrow_files").join(arrow))?,
         script: whole(arrow),
+        saves: None,
     });
     cases.push(Case {
         name: arrow.to_owned(),
         bytes: read(&root.join("tests/reference/r/arrow_files").join(arrow))?,
         script: format!("let d = import(\"data/{arrow}\", columns: [s, i])\nd\n"),
+        saves: None,
+    });
+    // Parquet files written (step 20): the writer travels in the readers' file too. A file
+    // R wrote is read, saved and read back, and a panel a script builds is saved by unit and
+    // time. The file each run writes must be the native engine's, byte for byte.
+    cases.push(Case {
+        name: "r_frame_snappy.parquet".to_owned(),
+        bytes: file("r_frame_snappy.parquet")?,
+        script: "import(\"data/r_frame_snappy.parquet\").save(\"again.parquet\")\nlet d = import(\"output/again.parquet\")\nd\n".to_owned(),
+        saves: Some("output/again.parquet"),
+    });
+    cases.push(Case {
+        name: "r_factors.parquet".to_owned(),
+        bytes: file("r_factors.parquet")?,
+        script: "let p = frame(firm = [\"b\", \"a\", \"b\", \"a\"], year = [2002, 2002, 2001, 2001], sales = [4.0, NA, 3.0, 1.0], size = [\"mid\", \"low\", \"mid\", NA]).add(size = category(size, levels: [\"low\", \"mid\", \"high\"], ordered: true)).label(sales, \"Net sales\").panel(firm, year)\np.save(\"panel.pq\")\nlet d = import(\"output/panel.pq\")\nd\nd.describe()\n".to_owned(),
+        saves: Some("output/panel.pq"),
     });
     // A page on which a reader stops.
     let damaged = [
@@ -169,12 +193,16 @@ fn cases(root: &Path) -> Result<Vec<Case>, String> {
         name: "damaged_page.parquet".to_owned(),
         bytes: damaged,
         script: whole("damaged_page.parquet"),
+        saves: None,
     });
     Ok(cases)
 }
 
-/// What this build makes of a case: the outcome of its run, and the frame it bound.
-fn outcome(case: &Case) -> Result<(Value, Option<Vec<u8>>), String> {
+/// What this build makes of a case: the outcome of its run, the frame it bound, and the
+/// file it saved.
+type Outcome = (Value, Option<Vec<u8>>, Option<Vec<u8>>);
+
+fn outcome(case: &Case) -> Result<Outcome, String> {
     fn never() -> bool {
         false
     }
@@ -183,7 +211,14 @@ fn outcome(case: &Case) -> Result<(Value, Option<Vec<u8>>), String> {
     let done = host.run("scripts/main.zeff", &case.script, None, never, &|_| {});
     let done: Value = serde_json::from_str(&done)
         .map_err(|error| format!("the outcome of {} is not JSON: {error}", case.name))?;
-    Ok((done, host.frame("d")))
+    let saved = match case.saves {
+        None => None,
+        Some(path) => Some(
+            host.file(path)
+                .ok_or_else(|| format!("the script of {} did not write {path}", case.name))?,
+        ),
+    };
+    Ok((done, host.frame("d"), saved))
 }
 
 /// Write the readers' file and what the tests need beside it into `folder`. What comes back
@@ -206,7 +241,15 @@ pub fn write(folder: &Path, module: &Path) -> Result<Value, String> {
     keep_stops_quiet();
     let mut written = Vec::new();
     for (number, case) in cases(&root)?.iter().enumerate() {
-        let (done, frame) = outcome(case)?;
+        let (done, frame, saved) = outcome(case)?;
+        let saved = match (case.saves, saved) {
+            (Some(path), Some(bytes)) => {
+                let kept = format!("readers/written/{number:02}-{}", path.replace('/', "-"));
+                write_file(&folder.join(&kept), &bytes)?;
+                json!({ "path": path, "file": kept })
+            }
+            _ => Value::Null,
+        };
         write_file(&folder.join("readers/files").join(&case.name), &case.bytes)?;
         let frame = match frame {
             None => Value::Null,
@@ -223,6 +266,7 @@ pub fn write(folder: &Path, module: &Path) -> Result<Value, String> {
             "stdout": done["stdout"],
             "stderr": done["stderr"],
             "frame": frame,
+            "written": saved,
         }));
     }
     Ok(json!({

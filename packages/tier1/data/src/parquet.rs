@@ -17,6 +17,14 @@ use crate::reader::{Sniff, format, kind_of_bytes};
 use zeff_columns::parquet::{self, ReadError};
 use zeff_diagnostics::Diagnostic;
 
+/// The bytes of a table as a Parquet file, as `save` writes one for the engine of this
+/// version, the same on every machine: the fixed settings and the keys of the Zeff Parquet
+/// profile, and a panel by unit and time.
+pub fn parquet_bytes(table: &zeff_columns::Table, engine: &str) -> Result<Vec<u8>, String> {
+    table.compact();
+    zeff_columns::parquet_write::write(table, Some(engine)).map_err(|e| e.to_string())
+}
+
 /// The reader of Parquet files.
 pub struct ParquetFile;
 

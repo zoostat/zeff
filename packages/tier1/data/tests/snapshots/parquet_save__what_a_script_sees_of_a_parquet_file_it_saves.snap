@@ -1,0 +1,153 @@
+---
+source: packages/tier1/data/tests/parquet_save.rs
+expression: shown(&cases)
+---
+=== by_the_extension (exit 0) ===
+frame: 400 rows × 4 variables
+
+  variable   type       non-missing   missing   example
+  firm       Int                400         0   1
+  industry   Category           400         0   Agriculture (12 levels)
+  size       Int                400         0   3
+  founded    Date               400         0   1990-11-06
+--- stderr ---
+note: saved output/firms.parquet, 400 rows × 4 variables (line 1)
+note: output/firms.parquet read as Parquet: 400 rows × 4 variables, types as the file gives them. The file carries labels for 4 variables and 1 category (line 2)
+
+=== by_pq_and_by_format (exit 0) ===
+frame: 2 rows × 3 variables
+
+      extra   group                id
+  1     0.7   dextro-hyoscyamine    1
+  2    -1.6   dextro-hyoscyamine    2
+20
+--- stderr ---
+note: saved output/s.pq, 20 rows × 3 variables (line 1)
+note: saved output/s.data, 20 rows × 3 variables (line 2)
+note: output/s.pq read as Parquet: 20 rows × 3 variables, types as the file gives them. The file carries labels for 3 variables and value labels for 1 variable (line 3)
+note: output/s.data read as Parquet: 20 rows × 3 variables, types as the file gives them. The file carries labels for 3 variables and value labels for 1 variable (line 4)
+
+=== labels_levels_and_missing_values_kept (exit 0) ===
+b: 4 rows × 4 variables
+
+      id        x   note    level
+  1    3      1.5   plain   mid
+  2    1        0   NA      low
+  3    2       NA           NA
+  4    4   1e+300   NA      mid
+b: 4 rows × 4 variables
+
+  variable   type       non-missing   missing   example
+  id         Int                  4         0   3
+  x          Float                3         1   1.5
+  note       Str                  3         1   plain
+  level      Category             3         1   mid (3 levels)
+frame: 4 rows × 4 variables
+
+      id        x   note    level
+  1    3      1.5   plain   mid
+  2    4   1e+300   NA      mid
+  3    1        0   NA      low
+  4    2       NA           NA
+--- stderr ---
+note: `level` replaced the variable of that name (line 1)
+note: saved output/s.parquet, 4 rows × 4 variables (line 2)
+note: output/s.parquet read as Parquet: 4 rows × 4 variables, types as the file gives them. The file carries labels for 1 variable and 1 category (line 3)
+
+=== a_panel_written_by_unit_and_time (exit 0) ===
+frame: 4 rows × 3 variables, panel firm × year
+
+      firm   year   sales
+  1   a      2001       1
+  2   a      2002       2
+  3   b      2001       3
+  4   b      2002       4
+frame: 4 rows × 4 variables, panel firm × year
+
+      firm   year   sales   before
+  1   a      2001       1       NA
+  2   a      2002       2        1
+  3   b      2001       3       NA
+  4   b      2002       4        3
+--- stderr ---
+note: saved output/p.parquet, 4 rows × 3 variables. The file has the rows by firm and year, as a panel is written (line 2)
+note: output/p.parquet read as Parquet: 4 rows × 3 variables, types as the file gives them. The file carries a panel declaration (firm, year) (line 3)
+note: output/p.parquet read as Parquet: 4 rows × 3 variables, types as the file gives them. The file carries a panel declaration (firm, year) (line 4)
+
+=== a_panel_already_in_that_order (exit 0) ===
+frame: 3 rows × 4 variables, panel worker × year
+
+       wage   year   worker   before
+  1   18.08   2015        1       NA
+  2   17.28   2016        1    18.08
+  3   20.93   2017        1    17.28
+--- stderr ---
+note: saved output/w.parquet, 18,412 rows × 11 variables (line 1)
+note: output/w.parquet read as Parquet: 18,412 rows × 3 variables of the file's 11, types as the file gives them. These carry labels for 3 variables and a panel declaration (worker, year) (line 2)
+
+=== opaque_columns_kept (exit 0) ===
+frame: 6 rows × 6 variables
+
+      id   group   score   tags       info         blob
+  1    1   a         2.5   <list 3>   <record 2>   <bytes 3 B>
+  2    2   a           1   NA         <record 2>   NA
+  3    3   b          NA   <list 0>   <record 2>   <bytes 0 B>
+  4    4   b           4   <list 1>   <record 2>   <bytes 2.1 kB>
+  5    5   c           1   <list 2>   <record 2>   <bytes 1 B>
+  6    6   NA        3.5   <list 3>   <record 2>   <bytes 3 B>
+--- stderr ---
+note: data/opaque.arrow read as Arrow: 6 rows × 6 variables, types as the file gives them. The file carries no labels, value labels or categories (line 1)
+note: saved output/o.parquet, 6 rows × 6 variables (line 1)
+note: output/o.parquet read as Parquet: 6 rows × 6 variables, types as the file gives them. The file carries no labels, value labels or categories (line 2)
+
+=== no_rows (exit 0) ===
+frame: 0 rows × 4 variables
+
+  variable   type       non-missing   missing   example
+  firm       Int                  0         0   NA
+  industry   Category             0         0   NA
+  size       Int                  0         0   NA
+  founded    Date                 0         0   NA
+--- stderr ---
+note: saved output/e.parquet, 0 rows × 4 variables (line 1)
+note: output/e.parquet read as Parquet: 0 rows × 4 variables, types as the file gives them. The file carries labels for 4 variables and 1 category (line 2)
+
+=== bom_does_not_apply (exit 1) ===
+--- stderr ---
+error[Z0401]: `bom:` does not apply to a Parquet file
+ --> scripts/main.zeff:1:39
+  |
+1 | dataset(sleep).save("s.parquet", bom: true)
+  |                                       ^^^^ an option for CSV and TSV
+  |
+  = help: leave `bom:` out. A Parquet file keeps each column as it is, a category with its levels and its codes
+
+=== codes_does_not_apply (exit 1) ===
+--- stderr ---
+error[Z0401]: `codes:` does not apply to a Parquet file
+ --> scripts/main.zeff:1:36
+  |
+1 | dataset(sleep).save("s.pq", codes: false)
+  |                                    ^^^^^ an option for CSV and TSV
+  |
+  = help: leave `codes:` out. A Parquet file keeps each column as it is, a category with its levels and its codes
+
+=== a_format_still_to_come (exit 1) ===
+--- stderr ---
+error[Z0716]: `save` writes Stata files from release 0.11.0. This release writes CSV, TSV, Arrow and Parquet
+ --> scripts/main.zeff:1:21
+  |
+1 | dataset(sleep).save("s.dta")
+  |                     ^^^^^^^ Stata arrives with release 0.11.0
+  |
+  = help: write `.csv` or `.tsv` for now, or `.parquet` or `.arrow`, which keep every type and label
+
+=== no_extension (exit 1) ===
+--- stderr ---
+error[Z0716]: `sleep` has no extension, so no format is chosen
+ --> scripts/main.zeff:1:21
+  |
+1 | dataset(sleep).save("sleep")
+  |                     ^^^^^^^ which format?
+  |
+  = help: write `.csv`, `.tsv`, `.parquet` or `.arrow`, or give `format: "csv"`: `output/sleep.csv`

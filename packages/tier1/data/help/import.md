@@ -63,7 +63,9 @@ packed with Snappy, gzip, LZ4, zstd or Brotli, or not packed, and may hold its r
 groups. A category comes back with the levels the file keeps for it, in their order. Some
 writers keep the values of a category and not its levels. The levels are then the values met,
 in the order they are met, and a note says so for each such column, since an order or a level
-that no row has is lost. `category` with `levels:` gives the column its levels again. An encrypted file
+that no row has is lost. `category` with `levels:` gives the column its levels again. A Parquet
+file that `save` wrote names its levels in their order, and gives the same frame back, with its
+labels, categories and panel declaration, a panel with its rows by unit and time. An encrypted file
 is refused by name (Z0612). With `columns:`, only the columns named are unpacked, which reads a
 few columns of a wide file quickly. The frame has them in the order asked. A panel declaration
 is kept when both of its variables are among them, and is dropped with a note otherwise. In a

@@ -22,8 +22,10 @@ fn every_type_is_declared_once_through_the_interface() {
     for ty in &all {
         let d = ty.declaration();
         assert_eq!(d.name, ty.name());
+        // A name of Zeff's own, or the community's where it has one: GeoArrow's for a
+        // geometry (Engine and Project Specification, section 8.7).
         assert!(
-            d.extension_name.starts_with("zeff."),
+            d.extension_name.starts_with("zeff.") || d.extension_name == "geoarrow.wkb",
             "{}",
             d.extension_name
         );

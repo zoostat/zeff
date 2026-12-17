@@ -594,6 +594,13 @@ test("the readers' file is asked for by name, refused from another build, and th
     assert.equal(early.stdout, "before\n");
     assert.match(early.stderr, /^error\[Z0723\]: the reader of Parquet files has not arrived yet\n/);
     assert.equal(early.statements[1].error.code, "Z0723");
+    // The run stopped for want of the readers' file, so the interface is asked for it again,
+    // this time without a path.
+    assert.deepEqual(await next("readers_wanted"), {
+      type: "readers_wanted",
+      name: before.name,
+      path: null,
+    });
     // An Arrow file packed with zstd is theirs too, which only its reading tells. An Arrow
     // file as the engine writes it, and a file of text, are read without them.
     put("r_frame_zstd.arrow");
@@ -602,6 +609,19 @@ test("the readers' file is asked for by name, refused from another build, and th
       packed.stderr,
       /^error\[Z0723\]: the reader of Arrow files packed with zstd has not arrived yet\n/,
     );
+    assert.equal((await next("readers_wanted")).path, null);
+    // The writer of Parquet files travels with the readers: `save` writes nothing before
+    // they have come, and the interface is asked for them.
+    const unsaved = await run('print("before")\nframe(x = [1, 2]).save("early.parquet")\n');
+    assert.equal(unsaved.exit_code, 1);
+    assert.equal(unsaved.stdout, "before\n");
+    assert.match(unsaved.stderr, /^error\[Z0723\]: the writer of Parquet files has not arrived yet\n/);
+    assert.equal((await next("readers_wanted")).path, null);
+    assert.deepEqual(await ask({ type: "written", path: "output/early.parquet" }, "written"), {
+      type: "written",
+      path: "output/early.parquet",
+      bytes: null,
+    });
     const own = await run(
       'frame(x = [1, 2]).save("own.arrow")\nprint(import("output/own.arrow").n_rows() + import("data/plain.csv").n_rows())\n',
     );
@@ -656,8 +676,18 @@ test("the readers' file is asked for by name, refused from another build, and th
         `the frame of ${what}`,
       );
     }
+    // A Parquet file the run saved: the bytes the native engine writes.
+    if (written.written !== null) {
+      const saved = await ask({ type: "written", path: written.written.path }, "written");
+      assert.ok(saved.bytes !== null, `${written.written.path} of ${what}`);
+      assert.ok(
+        Buffer.from(saved.bytes).equals(readFileSync(path.join(files, written.written.file))),
+        `the file ${written.written.path} of ${what}`,
+      );
+    }
   };
   for (const written of expected.cases) await same(written);
+  assert.equal(expected.cases.filter((written) => written.written !== null).length, 2);
   const last = expected.cases.at(-1);
   assert.equal(last.name, "damaged_page.parquet");
   assert.match(last.stderr, /= help: the Parquet reader says: a page of the file is not as the format says\n/);

@@ -8,7 +8,12 @@
 //   { type: "file", path, bytes }       a file of the project, as a Uint8Array; where it is a
 //                                       file the readers' file reads and the engine is still
 //                                       without it, it is answered with "readers_wanted"
-//   { type: "run", script, text }       run the text of a script of the project
+//   { type: "run", script, text }       run the text of a script of the project; where the
+//                                       run stops for want of the readers' file (Z0723), as
+//                                       `save` to a Parquet file does before it has come,
+//                                       "readers_wanted" follows the outcome, without a path
+//   { type: "written", path }           a file of the project, by its path from the project's
+//                                       folder: what a script wrote with `save` or `export`
 //   { type: "frame", name }             a frame of the last run, by the name of its binding
 //   { type: "plot", index, width, height, theme?, mode? }
 //                                       a plot of the last run, by its number in the outcome's
@@ -77,6 +82,9 @@
 //                                       width, as `zeff run --width` prints it
 //   { type: "frame", name, bytes }      the frame as an Arrow stream, in a Uint8Array whose
 //                                       buffer is passed to the interface and not copied
+//   { type: "written", path, bytes }    the file's bytes, in a Uint8Array whose buffer is
+//                                       passed and not copied, or null where there is no
+//                                       such file
 //   { type: "report", name, kind, code, kept, of, reduced, files, text }
 //                                       the report, for the interface to show: nothing is
 //                                       written and nothing is sent
@@ -199,8 +207,29 @@ export function serve(engine, port, deviceBytes) {
           port.postMessage({ type: "error", message: "a run was asked for before a project was opened" });
           break;
         }
-        port.postMessage(JSON.parse(project.run(said.script, said.text, deviceBytes ?? 0)));
+      {
+        const done = JSON.parse(project.run(said.script, said.text, deviceBytes ?? 0));
+        port.postMessage(done);
+        // A run that stopped for want of the readers' file: the interface is asked to fetch
+        // it, as it is when a Parquet file is put into the project. No path is named, since
+        // the run may have been writing one.
+        if (done.statements?.some((statement) => statement.error?.code === "Z0723")) {
+          const wanted = JSON.parse(engine.readers_file());
+          if (wanted.waiting) {
+            port.postMessage({ type: "readers_wanted", name: wanted.name, path: null });
+          }
+        }
         break;
+      }
+      case "written": {
+        const bytes = project === null ? undefined : project.file(String(said.path));
+        if (bytes === undefined) {
+          port.postMessage({ type: "written", path: said.path, bytes: null });
+          break;
+        }
+        port.postMessage({ type: "written", path: said.path, bytes }, [bytes.buffer]);
+        break;
+      }
       case "frame": {
         const bytes = project === null ? undefined : project.frame(said.name);
         if (bytes === undefined) {

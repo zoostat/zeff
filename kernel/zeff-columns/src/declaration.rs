@@ -297,7 +297,9 @@ impl ColumnType {
                     Opaque::Record => "zeff.record",
                     Opaque::Bytes => "zeff.bytes",
                     Opaque::FileRef => "zeff.fileref",
-                    Opaque::Geometry => "zeff.geometry",
+                    // The community's name, which GeoArrow's own readers know (Engine and
+                    // Project Specification, section 8.7; Language Reference, section 4.3).
+                    Opaque::Geometry => "geoarrow.wkb",
                     Opaque::Duration => "zeff.duration",
                     Opaque::Period(_) => "zeff.period",
                 },
@@ -333,7 +335,7 @@ impl ColumnType {
             "zeff.record" => ColumnType::Opaque(Opaque::Record),
             "zeff.bytes" => ColumnType::Opaque(Opaque::Bytes),
             "zeff.fileref" => ColumnType::Opaque(Opaque::FileRef),
-            "zeff.geometry" => ColumnType::Opaque(Opaque::Geometry),
+            "geoarrow.wkb" => ColumnType::Opaque(Opaque::Geometry),
             "zeff.duration" => ColumnType::Opaque(Opaque::Duration),
             "zeff.period" => ColumnType::Opaque(Opaque::Period(Frequency::parse(frequency?)?)),
             _ => return None,

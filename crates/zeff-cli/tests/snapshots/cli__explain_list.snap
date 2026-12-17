@@ -137,7 +137,7 @@ Z07xx  Projects, paths, data roots, versions, resources and reproducibility
     Z0720  a data root that cannot be read
     Z0721  sample data that have not arrived yet
     Z0722  the project is open elsewhere
-    Z0723  a reader that has not arrived yet
+    Z0723  a reader or a writer that has not arrived yet
 
 Z08xx  Estimation: convergence, identification
     Z0801  no row remains to fit the model

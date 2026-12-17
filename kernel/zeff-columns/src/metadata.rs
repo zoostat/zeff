@@ -138,6 +138,67 @@ pub fn parse_value_labels(text: &str) -> Option<Vec<(String, String)>> {
     parser.object()
 }
 
+/// A text as one JSON string, as the Zeff Parquet profile keeps a label, a unit and every
+/// other key whose value is a text (Engine and Project Specification, section 8.7).
+pub fn format_json_string(text: &str) -> String {
+    let mut out = String::new();
+    json_string(&mut out, text);
+    out
+}
+
+/// The text one JSON string holds, or `None` when `text` is not one JSON string and nothing
+/// else.
+pub fn parse_json_string(text: &str) -> Option<String> {
+    let mut parser = JsonObject {
+        chars: text.chars().peekable(),
+    };
+    parser.skip_space();
+    let read = parser.string()?;
+    parser.skip_space();
+    parser.chars.next().is_none().then_some(read)
+}
+
+/// Texts as one JSON array of strings, `["low", "mid", "high"]`, as the profile keeps the
+/// levels of a category.
+pub fn format_json_strings<T: AsRef<str>>(texts: &[T]) -> String {
+    let mut out = String::from("[");
+    for (i, text) in texts.iter().enumerate() {
+        if i > 0 {
+            out.push_str(", ");
+        }
+        json_string(&mut out, text.as_ref());
+    }
+    out.push(']');
+    out
+}
+
+/// The texts of one JSON array of strings, or `None` when `text` is not such an array.
+pub fn parse_json_strings(text: &str) -> Option<Vec<String>> {
+    let mut parser = JsonObject {
+        chars: text.chars().peekable(),
+    };
+    parser.skip_space();
+    parser.expect('[')?;
+    let mut texts = Vec::new();
+    parser.skip_space();
+    if parser.chars.peek() == Some(&']') {
+        parser.chars.next();
+    } else {
+        loop {
+            parser.skip_space();
+            texts.push(parser.string()?);
+            parser.skip_space();
+            match parser.chars.next()? {
+                ',' => {}
+                ']' => break,
+                _ => return None,
+            }
+        }
+    }
+    parser.skip_space();
+    parser.chars.next().is_none().then_some(texts)
+}
+
 fn json_string(out: &mut String, text: &str) {
     out.push('"');
     for c in text.chars() {

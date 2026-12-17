@@ -21,6 +21,7 @@ use crate::declaration::Opaque;
 use crate::foreign::{Change, ForeignError};
 use crate::ipc::{self, FileContents, IpcError};
 use crate::parquet::{self, Contents, FileFacts, ReadError};
+use crate::table::Table;
 use std::sync::{PoisonError, RwLock};
 
 /// The mark of this build's readers: 32 hexadecimal digits that the build script works out
@@ -74,6 +75,9 @@ const PARQUET_FACTS: u8 = 2;
 const PARQUET_SCHEMA: u8 = 3;
 const PARQUET_READ: u8 = 4;
 const ARROW_READ: u8 = 5;
+/// A Parquet file written. What is given as the file is the table, as the Arrow stream this
+/// crate writes, and the question ends with the engine's version where the file names it.
+const PARQUET_WRITE: u8 = 6;
 
 /// The first byte of an answer.
 const GIVEN: u8 = 0;
@@ -502,6 +506,18 @@ pub fn answer(question: &[u8], file: &[u8]) -> Vec<u8> {
                 ipc::read_file_columns_here(file, columns).map_err(ReadError::Columns)?;
             put_contents(out, &contents).map_err(ReadError::Columns)
         }),
+        PARQUET_WRITE => {
+            let Some(engine) = input.maybe() else {
+                return refused(&unreadable("question"));
+            };
+            given(|out| {
+                let table = ipc::read(file).map_err(ReadError::Columns)?;
+                let written = crate::parquet_write::write_here(&table, engine.as_deref())
+                    .map_err(ReadError::Columns)?;
+                out.rest(&written);
+                Ok(())
+            })
+        }
         _ => refused(&unreadable("question")),
     }
 }
@@ -524,11 +540,23 @@ fn ask<T>(
     file: &[u8],
     read: impl FnOnce(In<'_>) -> Option<Result<T, ReadError>>,
 ) -> Result<T, ReadError> {
+    ask_more(what, columns, |_| {}, file, read)
+}
+
+/// [`ask`], with more written at the end of the question.
+fn ask_more<T>(
+    what: u8,
+    columns: Option<&[String]>,
+    more: impl FnOnce(&mut Out),
+    file: &[u8],
+    read: impl FnOnce(In<'_>) -> Option<Result<T, ReadError>>,
+) -> Result<T, ReadError> {
     let Some(host) = host() else {
         return Err(ReadError::Columns(IpcError::NoReaders));
     };
     let mut question = Out(vec![what]);
     put_asked(&mut question, columns);
+    more(&mut question);
     match host(&question.0, file) {
         Crossing::Stopped => Err(ReadError::Damaged(STOPPED.to_owned())),
         Crossing::NoRoom => Err(ReadError::Columns(IpcError::NoRoom)),
@@ -588,6 +616,27 @@ pub(crate) fn parquet_read(file: &[u8], columns: Option<&[String]>) -> Result<Co
                 })
                 .map_err(ReadError::Columns),
         )
+    })
+}
+
+/// [`crate::parquet_write::write`], asked of the readers' file.
+pub(crate) fn parquet_write(table: &Table, engine: Option<&str>) -> Result<Vec<u8>, IpcError> {
+    if host().is_none() {
+        return Err(IpcError::NoReaders);
+    }
+    let stream = ipc::write(table)?;
+    ask_more(
+        PARQUET_WRITE,
+        None,
+        |question| question.maybe(engine),
+        &stream,
+        |input| Some(Ok(input.rest().to_vec())),
+    )
+    .map_err(|error| match error {
+        ReadError::Columns(error) => error,
+        // The writer has no file to blame: a stop is a fault of its own.
+        ReadError::Damaged(_) => IpcError::Malformed("the writer of Parquet files stopped".into()),
+        other => IpcError::Malformed(other.to_string()),
     })
 }
 
@@ -828,6 +877,21 @@ mod tests {
             }
         }
 
+        // A Parquet file written: the table goes to the readers' file, and the file's bytes
+        // come back, those the writer gives directly. A panel is sorted there.
+        let table = parquet::read_here(&parquet[0].1, None)
+            .unwrap()
+            .contents
+            .table;
+        for engine in [None, Some("0.11.0")] {
+            let direct = crate::parquet_write::write_here(&table, engine).unwrap();
+            assert_eq!(parquet_write(&table, engine), Ok(direct.clone()));
+            assert_eq!(
+                parquet::read_here(&direct, None).unwrap().contents.table,
+                table
+            );
+        }
+
         // A reader stopped on what the file holds: the words of a stop caught in the engine.
         let file = &parquet[0].1;
         connect(Some(stops));
@@ -845,6 +909,7 @@ mod tests {
             Err(ReadError::Columns(IpcError::NoRoom))
         );
         assert_eq!(arrow_read(file, None), Err(IpcError::NoRoom));
+        assert_eq!(parquet_write(&table, None), Err(IpcError::NoRoom));
         // An answer that is none is a refusal, and never a table.
         connect(Some(garbles));
         assert_eq!(parquet_read(file, None), Err(unreadable("answer")));
@@ -856,6 +921,7 @@ mod tests {
             Err(ReadError::Columns(IpcError::NoReaders))
         );
         assert_eq!(arrow_read(file, None), Err(IpcError::NoReaders));
+        assert_eq!(parquet_write(&table, None), Err(IpcError::NoReaders));
         assert_eq!(waiting(), cfg!(feature = "readers-apart"));
     }
 

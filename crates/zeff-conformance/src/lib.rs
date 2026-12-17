@@ -2351,10 +2351,58 @@ fn parquet_cases() -> Vec<Line> {
     };
     let read = "let r = import(\"data/r_frame.parquet\")\nr\nr.describe()\nimport(\"data/r_gzip.parquet\").select([i, x, s, f, o])\nimport(\"data/r_zstd.parquet\").select([d, t, p, dt])\nimport(\"data/r_lz4.parquet\", columns: [raw, l, i])\nimport(\"data/r_snappy.parquet\", columns: [dt, x..b, s])\nimport(\"data/r_types.parquet\")\nlet g = import(\"data/r_groups.parquet\")\ng.describe()\ng.tail(3)\ng.mean(x)\nimport(\"data/r_levels.parquet\", columns: [o, f]).describe()\nimport(\"data/r_nested.parquet\")\nimport(\"data/r_zstd.arrow\").select([i, x, s, f])\nimport(\"data/r_frame.parquet\", columns: [i, eye])\n";
     let outcome = run_script(&fs, &project, "scripts/main.zeff", read);
-    vec![
+    let mut lines = vec![
         text("parquet/read/stdout", &outcome.output.stdout),
         text("parquet/read/stderr", &outcome.output.stderr),
-    ]
+    ];
+    // Parquet files written (step 20; Engine and Project Specification, section 8.7): a frame
+    // of every type a script builds, the built-in wages, a panel whose rows the writer puts
+    // by unit and time, a frame without rows and one with opaque columns, each read back.
+    // The four targets prove the bytes of each file identical, which holds the packing of
+    // gzip in Rust, the pages, the statistics and the profile's keys to one form. The files
+    // name the engine's version, so these lines change with it.
+    let saved = "let s = frame(id = [1, 2, 3], x = [1.5, -0.0, NA], flag = [true, false, NA], note = [\"plain\", \"with, comma\", \"two\\nlines\"], day = [date(\"2024-01-01\"), date(\"1970-01-01\"), NA], at = [datetime(\"2024-01-01T09:30:00\"), NA, datetime(\"1969-12-31T23:59:59\")], level = [\"low\", \"high\", \"mid\"]).add(level = category(level, levels: [\"low\", \"mid\", \"high\", \"top\"], ordered: true)).label(x, \"A measure\")\ns.save(\"sample.parquet\")\ndataset(wages).save(\"wages.pq\")\ndataset(sleep).panel(id, group).save(\"panel.parquet\")\ns.head(0).save(\"empty.parquet\")\nimport(\"data/r_nested.parquet\").save(\"nested.parquet\")\nimport(\"output/sample.parquet\")\nimport(\"output/sample.parquet\").describe()\nimport(\"output/sample.parquet\").sort(level, desc: true)\nimport(\"output/wages.pq\").describe()\nimport(\"output/panel.parquet\").add(change = diff(extra))\nimport(\"output/empty.parquet\")\nimport(\"output/nested.parquet\")\n";
+    let saved_outcome = run_script(&fs, &project, "scripts/main.zeff", saved);
+    let file = |name: &str| {
+        zeff_engine::fs::FileSystem::read(&fs, Path::new(&format!("/q/output/{name}")))
+            .unwrap_or_else(|_| b"(not written)".to_vec())
+    };
+    lines.extend([
+        text("parquet/save/stdout", &saved_outcome.output.stdout),
+        text("parquet/save/stderr", &saved_outcome.output.stderr),
+        bytes("parquet/save/sample.parquet", &file("sample.parquet")),
+        bytes("parquet/save/wages.pq", &file("wages.pq")),
+        bytes("parquet/save/panel.parquet", &file("panel.parquet")),
+        bytes("parquet/save/empty.parquet", &file("empty.parquet")),
+        bytes("parquet/save/nested.parquet", &file("nested.parquet")),
+    ]);
+    // A file of two row groups, which a script builds too slowly for this report: 1,048,581
+    // rows of a number, a text of few values and a category, straight from the kernel.
+    let rows = zeff_columns::parquet_write::ROW_GROUP_ROWS + 5;
+    let long = zeff_columns::Table::new(vec![
+        (
+            "n".to_string(),
+            zeff_columns::Column::ints((0..rows as i64).map(Some)),
+        ),
+        (
+            "half".to_string(),
+            zeff_columns::Column::floats((0..rows).map(|i| (i % 7 != 0).then_some(i as f64 / 2.0)))
+                .0,
+        ),
+        (
+            "word".to_string(),
+            zeff_columns::Column::strs((0..rows).map(|i| Some(["alpha", "beta", "gamma"][i % 3]))),
+        ),
+    ]);
+    lines.push(
+        match long
+            .map(|table| zeff_columns::parquet_write::write(&table, Some(zeff_engine::VERSION)))
+        {
+            Ok(Ok(written)) => bytes("parquet/save/two_row_groups", &written),
+            _ => text("parquet/save/two_row_groups", "(not written)"),
+        },
+    );
+    lines
 }
 
 /// A built-in written in Zeff (release 0.5.0, step 9): the engine's fixture `builtin_fixture`,

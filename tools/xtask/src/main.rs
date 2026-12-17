@@ -268,6 +268,9 @@ fn export_samples() -> ExitCode {
         zeff_data::save::delimited_bytes(&saved, delim, bom, codes)
             .expect("the sample has no opaque column")
     };
+    // The kept Arrow and Parquet files name one engine whatever the version, so that they
+    // change only when what `save` writes changes.
+    let engine = zeff_data::arrow::REFERENCE_ENGINE;
     let files = [
         ("sample.docx", zeff_results::export::docx(&sample)),
         (
@@ -279,14 +282,24 @@ fn export_samples() -> ExitCode {
         ("sample_bom_codes.csv", csv(b',', true, true)),
         (
             "sample.arrow",
-            zeff_data::arrow::arrow_bytes(&zeff_data::arrow::sample())
+            zeff_data::arrow::arrow_bytes(&zeff_data::arrow::sample(), engine)
                 .expect("the sample table is written as Arrow"),
+        ),
+        (
+            "sample.parquet",
+            zeff_data::parquet::parquet_bytes(&zeff_data::arrow::sample(), engine)
+                .expect("the sample table is written as Parquet"),
         ),
         // The opaque edge-case dataset, which no text file can hold, among the datasets.
         (
             "../../datasets/opaque.arrow",
-            zeff_data::arrow::arrow_bytes(&zeff_data::arrow::opaque_edge())
+            zeff_data::arrow::arrow_bytes(&zeff_data::arrow::opaque_edge(), engine)
                 .expect("the opaque edge-case table is written as Arrow"),
+        ),
+        (
+            "../../datasets/opaque.parquet",
+            zeff_data::parquet::parquet_bytes(&zeff_data::arrow::opaque_edge(), engine)
+                .expect("the opaque edge-case table is written as Parquet"),
         ),
     ];
     if let Err(error) = std::fs::create_dir_all(folder) {

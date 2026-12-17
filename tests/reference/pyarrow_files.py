@@ -15,6 +15,13 @@ does and holds it to the description. The files are written in the test job of t
 integration and are not kept in the repository, since `pyarrow` is not among the tools of the
 machine the other references are made on.
 
+From step 20 the script also reads the four files Zeff itself wrote and the repository keeps
+(the sample of every type and the opaque edge-case dataset, each as an Arrow and as a Parquet
+file) and describes what `pyarrow` reads from them in `from_zeff.json`: the columns as above,
+the file's own keys, and each field's keys, which are those of the Zeff Parquet profile
+(Engine and Project Specification, section 8.7). The same Rust test file holds Zeff's frames
+and the profile's page to that.
+
 Run with `python3 -I tests/reference/pyarrow_files.py <folder>`, with `pyarrow` installed at
 the version the workflow names.
 """
@@ -119,6 +126,46 @@ def read_described(pa, pc, pq, path):
         ],
         "row_groups": pq.ParquetFile(path).metadata.num_row_groups,
     }
+
+
+def keys_of(metadata):
+    """The keys of the profile and of Arrow's extension types in a schema's or a field's
+    metadata, as text. `pyarrow` gives both as bytes, and nothing where there are none."""
+    kept = {}
+    for key, value in (metadata or {}).items():
+        key = key.decode("utf-8")
+        if key.startswith("zeff.") or key.startswith("ARROW:extension:"):
+            kept[key] = value.decode("utf-8")
+    return kept
+
+
+def from_zeff(pa, pc, pq):
+    """The files Zeff wrote, as `pyarrow` reads them: the columns, the file's keys and each
+    field's keys."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    kept = {
+        "sample.arrow": os.path.join(here, "exports", "sample.arrow"),
+        "opaque.arrow": os.path.join(here, "..", "datasets", "opaque.arrow"),
+        "sample.parquet": os.path.join(here, "exports", "sample.parquet"),
+        "opaque.parquet": os.path.join(here, "..", "datasets", "opaque.parquet"),
+    }
+    files = {}
+    for name, path in kept.items():
+        if name.endswith(".parquet"):
+            table = pq.read_table(path)
+        else:
+            with open(path, "rb") as source:
+                table = pa.ipc.open_file(pa.BufferReader(source.read())).read_all()
+        files[name] = {
+            "rows": table.num_rows,
+            "columns": [
+                describe(pa, pc, column, table.column(i))
+                for i, column in enumerate(table.column_names)
+            ],
+            "keys": keys_of(table.schema.metadata),
+            "fields": {field.name: keys_of(field.metadata) for field in table.schema},
+        }
+    return files
 
 
 def frame(pa):
@@ -292,6 +339,12 @@ def main(folder):
         json.dump(described, out, ensure_ascii=False, indent=1)
         out.write("\n")
     print("wrote %d files and described.json to %s with pyarrow %s" % (len(files), folder, pa.__version__))
+
+    written = {"reference": described["reference"], "files": from_zeff(pa, pc, pq)}
+    with open(path("from_zeff.json"), "w", encoding="utf-8") as out:
+        json.dump(written, out, ensure_ascii=False, indent=1)
+        out.write("\n")
+    print("described %d files Zeff wrote in from_zeff.json" % len(written["files"]))
 
 
 if __name__ == "__main__":

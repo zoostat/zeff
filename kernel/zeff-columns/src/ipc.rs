@@ -13,7 +13,10 @@
 use crate::column::{CategoryInfo, Column, ColumnError, ColumnType, Contrast};
 use crate::declaration::Opaque;
 use crate::foreign::{Change, ForeignError, column_from, type_of};
-use crate::metadata::{FrameMetadata, Metadata, MetadataKey};
+use crate::metadata::{
+    FrameMetadata, Metadata, MetadataKey, format_json_string, format_json_strings,
+    format_value_labels, parse_json_string, parse_json_strings, parse_value_labels,
+};
 use crate::table::Table;
 use arrow_array::cast::AsArray;
 use arrow_array::types::Int32Type;
@@ -87,15 +90,104 @@ impl std::error::Error for IpcError {}
 
 const EXTENSION_NAME: &str = "ARROW:extension:name";
 const EXTENSION_METADATA: &str = "ARROW:extension:metadata";
-const FREQUENCY: &str = "zeff:frequency";
-const ORDERED: &str = "zeff:ordered";
-const CONTRAST: &str = "zeff:contrast";
-const SOURCE: &str = "zeff:source";
-const PANEL_UNIT: &str = "zeff:panel_unit";
-const PANEL_TIME: &str = "zeff:panel_time";
+// The keys of the Zeff Parquet profile, version 1 (Engine and Project Specification, section
+// 8.7; `docs/spec/zeff_parquet_profile.md`). Every Arrow stream, Arrow file and Parquet file
+// the engine writes has them, and a reader that does not know a key passes it by.
+
+/// The key of the file's metadata that says the file follows the profile.
+pub const PROFILE: &str = "zeff.profile";
+/// The profile's version, which changes only with an edition.
+pub const PROFILE_VERSION: &str = "1";
+/// The version of the engine that wrote a kept file.
+pub const ENGINE: &str = "zeff.engine";
+const SOURCE: &str = "zeff.source";
+/// The panel declaration: a JSON object of `unit` and `time`, each a variable's name.
+const PANEL: &str = "zeff.panel";
+const FREQUENCY: &str = "zeff.frequency";
+const ORDERED: &str = "zeff.ordered";
+const CONTRAST: &str = "zeff.contrast";
+/// The levels of a category, in their order, as a JSON array of texts. A Parquet file has
+/// it, since such a file keeps only the levels its rows hold. An Arrow file keeps the levels
+/// themselves, as the column's dictionary.
+pub(crate) const LEVELS: &str = "zeff.levels";
+/// Every column's keys once more, as one JSON object by the column's name, in the file's own
+/// metadata. A kept file has it, for the tools that show a file's keys and not a field's:
+/// R's `arrow` is one (zeff_open_decisions.md, #407). The engine reads the fields' keys.
+pub const COLUMNS: &str = "zeff.columns";
+/// What every key of a column's store begins with: `zeff.label`, `zeff.value_labels`.
+const STORE: &str = "zeff.";
+
+/// What a file is written with beyond its table.
+#[derive(Debug, Clone, Copy, Default)]
+pub(crate) struct Layout<'a> {
+    /// The engine's version, in a file `save` writes.
+    pub engine: Option<&'a str>,
+    /// Whether each category's levels are written as a key of its field, as a Parquet file
+    /// needs.
+    pub levels: bool,
+    /// Whether the columns' keys are repeated in the file's own metadata, as a kept file
+    /// has them.
+    pub columns: bool,
+}
+
+/// Whether a key of the store may be kept as the JSON its text already is: an object of
+/// codes to labels, an array of codes. Every other key is a text, kept as one JSON string.
+fn kept_as_written(key: MetadataKey) -> bool {
+    matches!(key, MetadataKey::ValueLabels | MetadataKey::MissingCodes)
+}
+
+/// An entry of the store as the JSON the profile keeps: the entry itself where it is a JSON
+/// object or array already and its key is of that kind, and one JSON string otherwise.
+fn entry_json(key: MetadataKey, value: &str) -> String {
+    if kept_as_written(key)
+        && (parse_value_labels(value).is_some() || parse_json_strings(value).is_some())
+    {
+        value.to_string()
+    } else {
+        format_json_string(value)
+    }
+}
+
+/// The key `zeff.columns`: one JSON object of every column by its name, each with the name
+/// of its type and what its field says, a text as a JSON string, the levels as an array and
+/// the order of a category as `true` or `false`.
+fn columns_json(table: &Table) -> String {
+    let mut out = String::from("{");
+    for (at, (name, column)) in table.columns().enumerate() {
+        if at > 0 {
+            out.push_str(", ");
+        }
+        let declaration = column.ty().declaration();
+        out.push_str(&format_json_string(name));
+        out.push_str(": {\"type\": ");
+        out.push_str(&format_json_string(declaration.extension_name));
+        let mut entry = |key: &str, json: &str| {
+            out.push_str(", ");
+            out.push_str(&format_json_string(key));
+            out.push_str(": ");
+            out.push_str(json);
+        };
+        if let ColumnType::Opaque(Opaque::Period(frequency)) = column.ty() {
+            entry("frequency", &format_json_string(&frequency.as_str()));
+        }
+        if let Some(levels) = column.levels() {
+            entry("levels", &format_json_strings(&levels));
+        }
+        if let Some(info) = column.category_info() {
+            entry("ordered", &info.ordered.to_string());
+            entry("contrast", &format_json_string(info.contrast.as_str()));
+        }
+        for (key, value) in column.metadata().iter() {
+            entry(key.as_str(), &entry_json(key, value));
+        }
+        out.push('}');
+    }
+    out.push('}');
+    out
+}
 
 /// The field metadata of a column: its type's extension name and version, and its store.
-fn field_metadata(column: &Column) -> HashMap<String, String> {
+fn field_metadata(column: &Column, layout: Layout<'_>) -> HashMap<String, String> {
     let declaration = column.ty().declaration();
     let mut metadata = HashMap::new();
     metadata.insert(
@@ -104,7 +196,15 @@ fn field_metadata(column: &Column) -> HashMap<String, String> {
     );
     metadata.insert(
         EXTENSION_METADATA.to_string(),
-        format!("version={}", declaration.extension_version),
+        match column.ty() {
+            // GeoArrow keeps a JSON object beside its name, with the coordinate reference
+            // system where one is known.
+            ColumnType::Opaque(Opaque::Geometry) => match column.metadata().get(MetadataKey::Crs) {
+                Some(crs) => format!("{{\"crs\": {}}}", format_json_string(crs)),
+                None => "{}".to_string(),
+            },
+            _ => format!("version={}", declaration.extension_version),
+        },
     );
     if let ColumnType::Opaque(Opaque::Period(frequency)) = column.ty() {
         metadata.insert(FREQUENCY.to_string(), frequency.as_str());
@@ -113,36 +213,63 @@ fn field_metadata(column: &Column) -> HashMap<String, String> {
         metadata.insert(ORDERED.to_string(), info.ordered.to_string());
         metadata.insert(CONTRAST.to_string(), info.contrast.as_str().to_string());
     }
+    if layout.levels
+        && let Some(levels) = column.levels()
+    {
+        metadata.insert(LEVELS.to_string(), format_json_strings(&levels));
+    }
     for (key, value) in column.metadata().iter() {
-        metadata.insert(format!("zeff:{}", key.as_str()), value.to_string());
+        metadata.insert(format!("{STORE}{}", key.as_str()), entry_json(key, value));
     }
     metadata
 }
 
-/// The schema and the one record batch of a table, as both layouts write them.
-fn schema_and_batch(table: &Table) -> Result<(SchemaRef, RecordBatch), IpcError> {
+/// The metadata of the file: the profile's mark, and the frame's own store.
+pub(crate) fn file_metadata(table: &Table, layout: Layout<'_>) -> Vec<(String, String)> {
+    let mut metadata = Vec::new();
+    if layout.columns {
+        metadata.push((COLUMNS.to_string(), columns_json(table)));
+    }
+    if let Some(engine) = layout.engine {
+        metadata.push((ENGINE.to_string(), engine.to_string()));
+    }
+    if let Some((unit, time)) = &table.metadata().panel {
+        metadata.push((
+            PANEL.to_string(),
+            format_value_labels(&[("unit", unit), ("time", time)]),
+        ));
+    }
+    metadata.push((PROFILE.to_string(), PROFILE_VERSION.to_string()));
+    if let Some(source) = &table.metadata().source {
+        metadata.push((SOURCE.to_string(), source.clone()));
+    }
+    metadata
+}
+
+/// The schema and the one record batch of a table, as every layout writes them.
+pub(crate) fn schema_and_batch(
+    table: &Table,
+    layout: Layout<'_>,
+) -> Result<(SchemaRef, RecordBatch), IpcError> {
     let mut fields = Vec::with_capacity(table.n_cols());
     let mut arrays: Vec<ArrayRef> = Vec::with_capacity(table.n_cols());
     for (name, column) in table.columns() {
         let array = column.to_arrow();
-        let mut field =
-            Field::new(name, array.data_type().clone(), true).with_metadata(field_metadata(column));
+        let mut field = Field::new(name, array.data_type().clone(), true)
+            .with_metadata(field_metadata(column, layout));
         // Arrow keeps the order of a dictionary beside its type, where R and Python look for
         // it. Only an ordered category sets it, so every other field is written as before.
-        if column.is_ordered() {
+        // A Parquet file does not set it. Its dictionary has the levels its rows hold, in
+        // the order they are met, and a reader that knows nothing of the profile would take
+        // that order for the category's. The profile's keys say the order and the levels.
+        if column.is_ordered() && !layout.levels {
             field = field.with_dict_is_ordered(true);
         }
         fields.push(field);
         arrays.push(array);
     }
-    let mut schema_metadata = HashMap::new();
-    if let Some(source) = &table.metadata().source {
-        schema_metadata.insert(SOURCE.to_string(), source.clone());
-    }
-    if let Some((unit, time)) = &table.metadata().panel {
-        schema_metadata.insert(PANEL_UNIT.to_string(), unit.clone());
-        schema_metadata.insert(PANEL_TIME.to_string(), time.clone());
-    }
+    let schema_metadata: HashMap<String, String> =
+        file_metadata(table, layout).into_iter().collect();
     let schema = Arc::new(Schema::new_with_metadata(fields, schema_metadata));
     let batch = RecordBatch::try_new_with_options(
         schema.clone(),
@@ -159,7 +286,7 @@ fn malformed(error: ArrowError) -> IpcError {
 
 /// The table as one Arrow IPC stream.
 pub fn write(table: &Table) -> Result<Vec<u8>, IpcError> {
-    let (schema, batch) = schema_and_batch(table)?;
+    let (schema, batch) = schema_and_batch(table, Layout::default())?;
     let mut bytes = Vec::new();
     {
         let mut writer = StreamWriter::try_new(&mut bytes, &schema).map_err(malformed)?;
@@ -172,7 +299,25 @@ pub fn write(table: &Table) -> Result<Vec<u8>, IpcError> {
 /// The table as an Arrow file: one record batch, its buffers not packed, so that the bytes are
 /// the same on every machine and the file can be mapped into memory as it lies.
 pub fn write_file(table: &Table) -> Result<Vec<u8>, IpcError> {
-    let (schema, batch) = schema_and_batch(table)?;
+    file_of(table, Layout::default())
+}
+
+/// [`write_file`] for a file that is kept, as `save` writes one: it says which engine wrote
+/// it, under the profile's key `zeff.engine`, and repeats the columns' keys under
+/// `zeff.columns`.
+pub fn write_file_by(table: &Table, engine: &str) -> Result<Vec<u8>, IpcError> {
+    file_of(
+        table,
+        Layout {
+            engine: Some(engine),
+            levels: false,
+            columns: true,
+        },
+    )
+}
+
+fn file_of(table: &Table, layout: Layout<'_>) -> Result<Vec<u8>, IpcError> {
+    let (schema, batch) = schema_and_batch(table, layout)?;
     let mut bytes = Vec::new();
     {
         let mut writer = FileWriter::try_new(&mut bytes, &schema).map_err(malformed)?;
@@ -577,10 +722,33 @@ fn restored(mut column: Column, field: &Field) -> Result<Column, IpcError> {
         column = column.with_category_info(CategoryInfo { ordered, contrast });
     }
     let mut store = Metadata::new();
-    for (key, value) in metadata {
-        if let Some(key) = key.strip_prefix("zeff:").and_then(MetadataKey::parse) {
-            store.set(key, value.clone());
+    for (name, value) in metadata {
+        let Some(key) = name.strip_prefix(STORE).and_then(MetadataKey::parse) else {
+            continue;
+        };
+        match parse_json_string(value) {
+            Some(text) => store.set(key, text),
+            // An object or an array, which the entry itself is.
+            None if kept_as_written(key) => store.set(key, value.clone()),
+            None => {
+                return Err(IpcError::Malformed(format!(
+                    "the field `{}` has `{name}` = {value:?}; it is one JSON string",
+                    field.name()
+                )));
+            }
         }
+    }
+    // A geometry column of another tool says its coordinate reference system in GeoArrow's
+    // own object. It is taken where the column's store names none and the object gives it
+    // as a text.
+    if column.ty() == ColumnType::Opaque(Opaque::Geometry)
+        && store.get(MetadataKey::Crs).is_none()
+        && let Some(crs) = metadata
+            .get(EXTENSION_METADATA)
+            .and_then(|text| parse_value_labels(text))
+            .and_then(|entries| entries.into_iter().find(|(key, _)| key == "crs"))
+    {
+        store.set(MetadataKey::Crs, crs.1);
     }
     Ok(column.with_metadata(store))
 }
@@ -590,10 +758,19 @@ fn frame_metadata(schema: &Schema) -> FrameMetadata {
     let metadata = schema.metadata();
     FrameMetadata {
         source: metadata.get(SOURCE).cloned(),
-        panel: match (metadata.get(PANEL_UNIT), metadata.get(PANEL_TIME)) {
-            (Some(unit), Some(time)) => Some((unit.clone(), time.clone())),
-            _ => None,
-        },
+        // An object of `unit` and `time`. One that does not read as such declares no panel.
+        panel: metadata
+            .get(PANEL)
+            .and_then(|text| parse_value_labels(text))
+            .and_then(|pairs| {
+                let named = |name: &str| {
+                    pairs
+                        .iter()
+                        .find(|(key, _)| key == name)
+                        .map(|(_, variable)| variable.clone())
+                };
+                Some((named("unit")?, named("time")?))
+            }),
     }
 }
 

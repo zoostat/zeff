@@ -18,7 +18,6 @@ use crate::reader::{Sniff, format, kind_of_bytes};
 use zeff_columns::{
     Change, ColumnType, FileContents, ForeignError, FrameMetadata, IpcError, MetadataKey, Table,
     arrow_file_names, arrow_file_schema, arrow_file_schema_columns, read_arrow_file_columns,
-    write_arrow_file,
 };
 use zeff_diagnostics::{Diagnostic, count, did_you_mean};
 
@@ -507,10 +506,16 @@ fn repeated(names: &[String]) -> Option<String> {
         .cloned()
 }
 
-/// The bytes of a table as an Arrow file, the same on every machine.
-pub fn arrow_bytes(table: &Table) -> Result<Vec<u8>, String> {
+/// The engine the kept reference files name under `zeff.engine`: the release whose engine
+/// first wrote the Zeff Parquet profile. A file `save` writes names the engine that wrote
+/// it. The kept files name this one, so that they do not change with every version.
+pub const REFERENCE_ENGINE: &str = "0.11.0";
+
+/// The bytes of a table as an Arrow file, as `save` writes one for the engine of this
+/// version, the same on every machine.
+pub fn arrow_bytes(table: &Table, engine: &str) -> Result<Vec<u8>, String> {
     table.compact();
-    write_arrow_file(table).map_err(|e| e.to_string())
+    zeff_columns::write_arrow_file_by(table, engine).map_err(|e| e.to_string())
 }
 
 /// The table of every type and every awkward value of `save::sample`, with what only an

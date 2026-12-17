@@ -119,9 +119,9 @@ fn the_boundaries_say_their_code_and_their_reason() {
         ),
         (
             "a format of a later release",
-            "frame(x = [1]).save(\"output/x.parquet\")",
+            "frame(x = [1]).save(\"output/x.dta\")",
             "Z0716",
-            "This release writes CSV, TSV and Arrow",
+            "This release writes CSV, TSV, Arrow and Parquet",
         ),
         (
             "a path outside the project",
@@ -192,7 +192,7 @@ fn the_boundaries_say_their_code_and_their_reason() {
 #[test]
 fn every_message() {
     let scripts = [
-        "frame(x = [1]).save(\"output/x.parquet\")\n",
+        "frame(x = [1]).save(\"output/x.dta\")\n",
         "frame(x = [1]).save(\"output/x\")\n",
         "frame(x = [1]).save(\"output/x.docx\")\n",
         "frame(x = [1]).save(\"x.csv\", format: \"xlsx\")\n",

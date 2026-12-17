@@ -1349,7 +1349,11 @@ pub fn functions() -> Vec<Function> {
                     DiagnosticDecl::new("Z0716", "a format of a later release, or none"),
                     DiagnosticDecl::new(
                         "Z0707",
-                        "a path in a data root, outside the project, in a folder that scripts do not write into, or in one that does not exist",
+                        "a path in a data root, outside the project, in a folder that scripts do not write into, or in one that does not exist; in a browser, a Parquet file too large for its writer",
+                    ),
+                    DiagnosticDecl::new(
+                        "Z0723",
+                        "in a browser, a Parquet file, before the writer has arrived",
                     ),
                     DiagnosticDecl::new("Z0718", "the path of a file that a run has read"),
                     DiagnosticDecl::new("Z0401", "an opaque column, which a text file cannot hold"),

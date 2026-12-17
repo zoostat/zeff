@@ -7,9 +7,12 @@
 //! the shortest text that reads back to the same number (with a point or an exponent, so that
 //! the column reads back as Float), dates and datetimes in ISO 8601, categories as labels unless
 //! `codes: true`. An Arrow file, `.arrow` or `.feather`, is the frame as it is, every type and
-//! all its metadata (release 0.11.0, step 18; `arrow.rs`). Parquet, Stata and Excel arrive at
-//! their own steps of release 0.11.0 and are refused by name until then. The bytes written are
-//! the same on every target: the conformance report carries them.
+//! all its metadata (release 0.11.0, step 18; `arrow.rs`). A Parquet file, `.parquet` or `.pq`,
+//! is the same frame packed small, with the fixed settings and the keys of the Zeff Parquet
+//! profile, and a panel by unit and time (step 20; Engine and Project Specification, section
+//! 8.7). Stata and Excel arrive at their own steps of release 0.11.0 and are refused by name
+//! until then. The bytes written are the same on every target: the conformance report carries
+//! them.
 
 use std::sync::Arc;
 use zeff_columns::{Column, ColumnType, Table, Value as Cell};
@@ -118,12 +121,16 @@ enum Format {
     Csv,
     Tsv,
     Arrow,
+    Parquet,
 }
+
+/// The version of the engine, which a kept file names under the profile's key `zeff.engine`.
+/// Every crate of the workspace has the engine's version.
+const ENGINE: &str = env!("CARGO_PKG_VERSION");
 
 /// A format of a later release, with the release that brings it.
 fn later(name: &str) -> Option<(&'static str, &'static str)> {
     match name {
-        "parquet" => Some(("Parquet", "0.11.0")),
         "dta" | "stata" => Some(("Stata", "0.11.0")),
         "xlsx" | "excel" => Some(("Excel", "0.11.0")),
         "json" => Some(("JSON", "0.11.0")),
@@ -170,17 +177,18 @@ pub fn save(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         "csv" => Format::Csv,
         "tsv" | "tab" => Format::Tsv,
         "arrow" | "feather" => Format::Arrow,
+        "parquet" | "pq" => Format::Parquet,
         other => {
             let d = if let Some((what, release)) = later(other) {
                 Diagnostic::error(
                     "Z0716",
-                    format!("`save` writes {what} files from release {release}. This release writes CSV, TSV and Arrow"),
+                    format!("`save` writes {what} files from release {release}. This release writes CSV, TSV, Arrow and Parquet"),
                 )
                 .primary(
                     if format_option.is_some() { ctx.span_of(2) } else { span },
                     format!("{what} arrives with release {release}"),
                 )
-                .help("write `.csv` or `.tsv` for now, or `.arrow`, which keeps every type and label")
+                .help("write `.csv` or `.tsv` for now, or `.parquet` or `.arrow`, which keep every type and label")
             } else if other.is_empty() {
                 Diagnostic::error(
                     "Z0716",
@@ -188,7 +196,7 @@ pub fn save(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                 )
                 .primary(span, "which format?")
                 .help(format!(
-                    "write `.csv`, `.tsv` or `.arrow`, or give `format: \"csv\"`: `output/{}.csv`",
+                    "write `.csv`, `.tsv`, `.parquet` or `.arrow`, or give `format: \"csv\"`: `output/{}.csv`",
                     if name.is_empty() {
                         "data"
                     } else {
@@ -204,7 +212,7 @@ pub fn save(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                     if format_option.is_some() { ctx.span_of(2) } else { span },
                     "not a format of `save`",
                 )
-                .help("this release writes `.csv`, `.tsv` and `.arrow`. Parquet, Stata and Excel come with release 0.11.0")
+                .help("this release writes `.csv`, `.tsv`, `.parquet` and `.arrow`. Stata and Excel come with release 0.11.0")
             };
             return Err(fail(d.in_file(ctx.script)));
         }
@@ -214,35 +222,73 @@ pub fn save(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     let delim = match format {
         Format::Csv => b',',
         Format::Tsv => b'\t',
-        Format::Arrow => 0,
+        Format::Arrow | Format::Parquet => 0,
     };
-    let bytes = if format == Format::Arrow {
-        // `bom:` and `codes:` say how text is written. An Arrow file is not text: a category
+    // Whether the file has its rows in another order than the frame: a panel in a Parquet
+    // file, by unit and time.
+    let mut by_panel = None;
+    let bytes = if matches!(format, Format::Arrow | Format::Parquet) {
+        let (a_file, kind) = match format {
+            Format::Parquet => ("a Parquet file", "Parquet"),
+            _ => ("an Arrow file", "Arrow"),
+        };
+        // `bom:` and `codes:` say how text is written. Such a file is not text: a category
         // is stored as its codes and its levels, and nothing is left to choose.
         for (at, name) in [(3, "bom"), (4, "codes")] {
             if args.get(at).is_some() {
                 return Err(fail(
                     Diagnostic::error(
                         "Z0401",
-                        format!("`{name}:` does not apply to an Arrow file"),
+                        format!("`{name}:` does not apply to {a_file}"),
                     )
                     .in_file(ctx.script)
                     .primary(ctx.span_of(at), "an option for CSV and TSV")
                     .help(format!(
-                        "leave `{name}:` out. An Arrow file keeps each column as it is, a category with its levels and its codes"
+                        "leave `{name}:` out. {} keeps each column as it is, a category with its levels and its codes",
+                        a_file.replacen('a', "A", 1)
                     )),
                 ));
             }
         }
-        crate::arrow::arrow_bytes(&frame.table).map_err(|e| {
-            fail(
-                Diagnostic::error(
-                    "Z9001",
-                    format!("internal error: this is a bug in Zeff, not in your script (the frame could not be written as Arrow: {e})"),
+        frame.table.compact();
+        let written = match format {
+            Format::Parquet => {
+                if zeff_columns::parquet_write::sorts(&frame.table) {
+                    by_panel = frame.table.metadata().panel.clone();
+                }
+                zeff_columns::parquet_write::write(&frame.table, Some(ENGINE))
+            }
+            _ => zeff_columns::write_arrow_file_by(&frame.table, ENGINE),
+        };
+        written.map_err(|error| {
+            let d = match error {
+                // The engine built for the browser takes the writer of Parquet files from
+                // the readers' file of the build, which may not have come yet.
+                zeff_columns::IpcError::NoReaders => Diagnostic::error(
+                    "Z0723",
+                    "the writer of Parquet files has not arrived yet",
                 )
-                .in_file(ctx.script)
-                .primary(ctx.callee_span, "the call that failed"),
-            )
+                .primary(span, "written by the readers' file, which is fetched after the start")
+                .help("the readers and writers of some formats travel apart from the engine, and are fetched the first time one is needed. Run the script again when they are here"),
+                zeff_columns::IpcError::NoRoom => Diagnostic::error(
+                    "Z0707",
+                    format!("cannot write `{path}`: the writer ran out of memory"),
+                )
+                .primary(span, "too large to write here")
+                .help("save fewer rows or variables, or run the script with the `zeff` program on a computer"),
+                error => {
+                    let detail = match error {
+                        zeff_columns::IpcError::Malformed(detail) => detail,
+                        other => other.to_string(),
+                    };
+                    Diagnostic::error(
+                        "Z9001",
+                        format!("internal error: this is a bug in Zeff, not in your script (writing the frame as {kind}, {detail})"),
+                    )
+                    .primary(ctx.callee_span, "the call that failed")
+                }
+            };
+            fail(d.in_file(ctx.script))
         })?
     } else {
         delimited_bytes(&frame.table, delim, bom, codes).map_err(|column| {
@@ -261,7 +307,7 @@ pub fn save(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                 .in_file(ctx.script)
                 .primary(ctx.span_of(0), "a frame with an opaque column")
                 .help(format!(
-                    "`drop({column})` before saving, or save as `.arrow`, which keeps every type"
+                    "`drop({column})` before saving, or save as `.parquet` or `.arrow`, which keep every type"
                 )),
             )
         })?
@@ -275,7 +321,7 @@ pub fn save(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     };
     ctx.files.write(&written, &bytes, span, ctx.script)?;
     ctx.message(Diagnostic::plain_note(format!(
-        "saved {written}, {} × {}",
+        "saved {written}, {} × {}{}",
         match frame.table.rows() {
             1 => "1 row".to_string(),
             n => format!("{} rows", count(n as u64)),
@@ -283,6 +329,11 @@ pub fn save(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         match frame.table.n_cols() {
             1 => "1 variable".to_string(),
             n => format!("{n} variables"),
+        },
+        match &by_panel {
+            Some((unit, time)) =>
+                format!(". The file has the rows by {unit} and {time}, as a panel is written"),
+            None => String::new(),
         }
     )));
     Ok(Value::Nothing)

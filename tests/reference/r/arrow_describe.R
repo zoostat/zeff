@@ -1,7 +1,7 @@
-# What the reference scripts of Arrow and Parquet files share (release 0.11.0, steps 18 and
-# 19): one way to describe a column, whichever side wrote the file and whichever of the two
-# formats it is in. It is sourced by `arrow_files.R` and `parquet_files.R`, after `common.R`,
-# and writes nothing itself.
+# What the reference scripts of Arrow and Parquet files share (release 0.11.0, steps 18 to
+# 20): one way to describe a column, whichever side wrote the file and whichever of the two
+# formats it is in. It is sourced by `arrow_files.R`, `parquet_files.R` and
+# `profile_files.R`, after `common.R`, and writes nothing itself.
 #
 # Every column is described by the Zeff type it should be and its values as text. Numbers are
 # written with 15 significant digits, a timestamp and a duration as whole microseconds, a list
@@ -76,6 +76,14 @@ read_described <- function(file, reader = read_feather) {
     rows = nrow(frame),
     columns = lapply(seq_along(frame), function(i) describe(names(frame)[i], frame[[i]], types[i])),
     keys = as.list(sort(keys[grepl("^zeff", keys)])),
-    panel = as.list(unlist(table$schema$metadata[c("zeff:panel_unit", "zeff:panel_time")], use.names = FALSE))
+    panel = panel_of(table$schema$metadata[["zeff.panel"]])
   )
+}
+
+# The unit and the time of a panel declaration, from the JSON object the Zeff Parquet
+# profile keeps under `zeff.panel`. Nothing where the file declares no panel.
+panel_of <- function(text) {
+  if (is.null(text)) return(list())
+  declared <- jsonlite::fromJSON(text, simplifyVector = FALSE)
+  list(declared$unit, declared$time)
 }

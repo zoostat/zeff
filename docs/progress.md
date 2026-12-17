@@ -129,3 +129,13 @@ Steps 11 and 12 closed the loopholes of #231 in the engine. A script writes into
 **For the owner.** Nothing new to decide. One finding to know: a Parquet file with a changed byte is often read on without complaint, by Zeff as by R, since such files keep no checksum of their pages. Zemp Lite will need two small additions when it takes this engine, which are written in `docs/decisions.md`.
 
 **Next.** Step 20, `[engine]` (model 1 · high): Parquet written, and the Zeff Parquet profile.
+
+## 17 December 2026, step 20: Parquet files written, and the Zeff Parquet profile
+
+**Done.** `save` writes Parquet files, `.parquet` and `.pq`, with fixed settings, so the same frame gives the same bytes on every machine. A panel is written with its rows by unit and time, and the note under the save says so. Every Arrow and Parquet file Zeff writes now follows the Zeff Parquet profile, version 1, whose page is `docs/spec/zeff_parquet_profile.md`: labels, value labels, units, the levels of a category in their order, and the panel declaration all travel in the file, under keys that begin `zeff.`. A file saved and imported again gives the same frame. The browser's build saves Parquet too, by a writer that travels with its large readers.
+
+**Green.** The routine and the web tests. R's `arrow` 24.0.0 reads the four kept files Zeff wrote to the frames that were saved, with the file's keys and every column's entry. `pyarrow` reads the same files in CI's test job, where each field's own keys are checked as well.
+
+**For the owner.** Three decisions were taken by the recommended option and are his to overturn. #406: gzip at level 6, not zstd at level 3. #407: every column's keys are repeated once in the file's own metadata, because R cannot read them where the Arrow format keeps them. #408: a Parquet file gives R a factor that is not ordered, with the true levels and order in the keys, because such a file keeps only the levels its rows hold, in the order met. One action remains from step 18: `arrow` in his R library is 24.0.0 and CI's snapshot serves 25.0.1, so the three R scripts of Arrow, Parquet and the profile are not yet run again by CI.
+
+**Next.** Step 21, `[engine]` (model 2 · high): Excel and OpenDocument.

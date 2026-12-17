@@ -21,6 +21,7 @@ mod ipc;
 mod logic;
 mod metadata;
 pub mod parquet;
+pub mod parquet_write;
 pub mod readers;
 mod table;
 mod weights;
@@ -35,9 +36,12 @@ pub use ipc::{
     FileContents, IpcError, file_names as arrow_file_names, file_schema as arrow_file_schema,
     file_schema_columns as arrow_file_schema_columns, read as read_ipc,
     read_file as read_arrow_file, read_file_columns as read_arrow_file_columns, write as write_ipc,
-    write_file as write_arrow_file,
+    write_file as write_arrow_file, write_file_by as write_arrow_file_by,
 };
 pub use logic::{and, not, or};
-pub use metadata::{FrameMetadata, Metadata, MetadataKey, format_value_labels, parse_value_labels};
+pub use metadata::{
+    FrameMetadata, Metadata, MetadataKey, format_json_string, format_json_strings,
+    format_value_labels, parse_json_string, parse_json_strings, parse_value_labels,
+};
 pub use table::{Table, TableError};
 pub use weights::{WeightError, WeightType, Weights};
