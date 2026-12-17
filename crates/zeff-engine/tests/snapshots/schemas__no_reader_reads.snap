@@ -31,7 +31,7 @@ error[Z0612]: `data/wages.csv` is an Excel workbook, not a Stata file
   = help: read it with `format: "xlsx"`, or give the file the extension `.xlsx`
 ----
 > import("data/text.sav")
-error[Z0612]: `import` reads SPSS files from release 1.1. This release reads delimited text, Excel, OpenDocument, Parquet and Arrow
+error[Z0612]: `import` reads SPSS files from release 1.1. This release reads delimited text, Excel, OpenDocument, Parquet, Arrow and Stata
  --> scripts/main.zeff:1:8
   |
 1 | import("data/text.sav")
@@ -74,4 +74,24 @@ error[Z0101]: no variable `wag` in `the frame`
   |                              ^^^ not a variable of the frame
   |
   = help: did you mean `wage`? If you meant a category level, write it in quotes: `"wage"`
+----
+> import("data/sleep.dta").mean(extr)
+error[Z0101]: no variable `extr` in `the frame`
+ --> scripts/main.zeff:1:31
+  |
+1 | import("data/sleep.dta").mean(extr)
+  |                               ^^^^ not a variable of the frame
+  |
+  = help: did you mean `extra`? If you meant a category level, write it in quotes: `"extra"`
+----
+> import("data/sleep.dta", format: "stata").mean(extra)
+----
+> import("data/sleep.dta", format: "spss")
+error[Z0612]: `data/sleep.dta` is a Stata file, not an SPSS file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/sleep.dta", format: "spss")
+  |        ^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: read it with `format: "dta"`, or give the file the extension `.dta`
 ----

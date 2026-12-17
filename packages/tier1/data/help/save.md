@@ -158,8 +158,8 @@ frame of more than 32,767 variables, which Stata/MP 15 and later read. Stata has
 a period by ISO week or by fiscal year. A frame with one is refused (Z0401), and so is one
 with a column of lists, records or binary data.
 
-No Stata wrote or read a file in the checks of this function. R's `haven` 2.5.5 reads each
-file back, value for value, and the layout of each version is checked against Stata's own
+No Stata wrote or read a file in the checks of this function. `import` and R's `haven` 2.5.5
+read each file back, value for value, and the layout of each version is checked against Stata's own
 description of it. `haven` takes the blanks off the end of a text of fixed width, which the
 file keeps. It also reads a long text (`strL`) wrongly in two cases. In version 119 it reads
 each long text as empty. In version 117 it gives a character outside ASCII as the bytes of

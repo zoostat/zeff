@@ -182,6 +182,10 @@ fn the_check_refuses_a_file_no_reader_reads() {
     );
     fs.add_file("/p/data/text.sav", "id,wage\n1,23.5\n2,19\n");
     fs.add_file("/p/data/tabs.txt", "id\twage\n1\t23.5\n2\t19\n");
+    fs.add_file(
+        "/p/data/sleep.dta",
+        zeff_datasets::file("sleep.dta").expect("a shipped file"),
+    );
     let scripts = [
         "import(\"data/wages.csv\")\n",
         "import(\"data/wages.csv\", format: \"xlsx\")\n",
@@ -193,6 +197,10 @@ fn the_check_refuses_a_file_no_reader_reads() {
         "import(\"data/tabs.txt\", format: \"tsv\").mean(wag)\n",
         // Without `format: \"tsv\"` the tabs are detected, and the check knows the same columns.
         "import(\"data/tabs.txt\").mean(wag)\n",
+        // A Stata file: its variables are known to the check, by the extension or by `format:`.
+        "import(\"data/sleep.dta\").mean(extr)\n",
+        "import(\"data/sleep.dta\", format: \"stata\").mean(extra)\n",
+        "import(\"data/sleep.dta\", format: \"spss\")\n",
     ];
     let mut all = String::new();
     for script in scripts {
@@ -214,7 +222,8 @@ fn the_check_refuses_a_file_no_reader_reads() {
     assert!(!text.contains("wages.csv"), "{text}");
     assert_eq!(text.matches("data/text.sav").count(), 1, "{text}");
     assert_eq!(text.matches("data/tabs.txt").count(), 2, "{text}");
-    assert_eq!(text.matches(";format=").count(), 2, "{text}");
+    assert_eq!(text.matches("data/sleep.dta").count(), 2, "{text}");
+    assert_eq!(text.matches(";format=").count(), 3, "{text}");
 }
 
 /// The sample projects checked with the cache cold and then warm: the same diagnostics, and a

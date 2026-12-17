@@ -80,6 +80,11 @@ pub const SHIPPED: [Shipped; 5] = [
 /// 0.11.0, step 21b).
 pub const WORKBOOKS: &[&str] = &["firms"];
 
+/// The datasets the `zeff:` root serves as a Stata file too, `zeff:sleep.dta`, written by
+/// `build-datasets` as `save` writes one, in version 118: the examples of `import` read it
+/// (release 0.11.0, step 22b).
+pub const STATA_FILES: &[&str] = &["sleep"];
+
 /// Whether this build keeps the sample data apart.
 pub const APART: bool = cfg!(feature = "data-apart");
 
@@ -97,6 +102,7 @@ const INSIDE: &[(&str, &[u8])] = &[
     ("firms.xlsx", include_bytes!("../data/firms.xlsx")),
     ("sleep.csv", include_bytes!("../data/sleep.csv")),
     ("sleep.arrow", include_bytes!("../data/sleep.arrow")),
+    ("sleep.dta", include_bytes!("../data/sleep.dta")),
     ("staff.csv", include_bytes!("../data/staff.csv")),
     ("staff.arrow", include_bytes!("../data/staff.arrow")),
     ("wages.csv", include_bytes!("../data/wages.csv")),
@@ -136,9 +142,13 @@ pub fn files() -> Vec<String> {
             let workbook = WORKBOOKS
                 .contains(&d.name)
                 .then(|| format!("{}.xlsx", d.name));
+            let stata = STATA_FILES
+                .contains(&d.name)
+                .then(|| format!("{}.dta", d.name));
             [format!("{}.csv", d.name), format!("{}.arrow", d.name)]
                 .into_iter()
                 .chain(workbook)
+                .chain(stata)
         })
         .collect()
 }

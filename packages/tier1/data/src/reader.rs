@@ -289,7 +289,9 @@ pub fn kind_of_bytes(bytes: &[u8]) -> Option<Kind> {
     {
         return of("arrow");
     }
-    if bytes.starts_with(b"<stata_dta>") {
+    // A Stata file: the mark of the layout of named sections, or the first bytes of the layout
+    // of fixed fields, which are the version, the order of the bytes and a 1.
+    if zeff_columns::dta_read::begins_tagged(bytes) || zeff_columns::dta_read::begins_fixed(bytes) {
         return of("dta");
     }
     if bytes.starts_with(b"$FL2@(#)") || bytes.starts_with(b"$FL3@(#)") {
@@ -574,6 +576,7 @@ pub fn readers() -> &'static [&'static dyn Reader] {
         &crate::workbook::OdsFile,
         &crate::parquet::ParquetFile,
         &crate::arrow::ArrowFile,
+        &crate::stata_read::StataFile,
     ]
 }
 
@@ -849,6 +852,10 @@ mod tests {
             (b"ARROW1\0\0\xFF\xFF\xFF\xFF".to_vec(), "an Arrow file"),
             (b"FEA1\0\0\0\0\x04\0\0\0FEA1".to_vec(), "an Arrow file"),
             (b"<stata_dta><header><release>118".to_vec(), "a Stata file"),
+            // The versions before 117: the version, the order of the bytes, and a 1.
+            (b"\x71\x02\x01\x00\x03\x00".to_vec(), "a Stata file"),
+            (b"\x69\x01\x01\x00\x00\x03".to_vec(), "a Stata file"),
+            (b"\x66\x00\x01\x00\x03\x00".to_vec(), "a Stata file"),
             (b"$FL2@(#) IBM SPSS STATISTICS".to_vec(), "an SPSS file"),
             (b"$FL3@(#) IBM SPSS STATISTICS".to_vec(), "an SPSS file"),
             (sas, "a SAS file"),
@@ -881,7 +888,11 @@ mod tests {
     #[test]
     fn text_says_nothing_of_itself_whatever_it_begins_with() {
         // A file whose first column, or first value, is the mark of a format.
-        let marks_as_names: [&[u8]; 15] = [
+        let marks_as_names: [&[u8]; 18] = [
+            // A name that begins with the letter a version of Stata's format is the number of.
+            b"q,r\n1,2\n",
+            b"f\n1\n",
+            b"s\t\x01\n",
             b"PAR1,PAR2\n1,2\n",
             b"PAR1\n1\n2\nPAR1",
             b"PAR1\n1\n2\n\n\n\nPAR1",
@@ -1001,6 +1012,9 @@ mod tests {
         let parquet = format("parquet").unwrap();
         let excel = format("xlsx").unwrap();
         let stata = format("dta").unwrap();
+        let spss = format("sav").unwrap();
+        // A Stata file of version 114, the least significant byte first.
+        let old_stata = b"\x72\x02\x01\x00\x03\x00";
         let delimited = format("csv").unwrap();
         // Text: by its extension, by `format:`, and by default where the extension says nothing.
         for path in [
@@ -1042,16 +1056,30 @@ mod tests {
         // by `format:`.
         assert_eq!(chosen("data/w.parquet", None, text), Ok("parquet"));
         assert_eq!(chosen("data/w.xlsx", None, workbook), Ok("xlsx"));
+        assert_eq!(chosen("data/w.csv", Some("stata"), text), Ok("dta"));
+        assert_eq!(chosen("data/w.dta", None, old_stata), Ok("dta"));
         assert_eq!(
-            chosen("data/w.csv", Some("stata"), text),
-            Err(Refused::NotYet { format: stata })
+            chosen("data/w.csv", Some("spss"), text),
+            Err(Refused::NotYet { format: spss })
         );
         assert_eq!(
-            chosen("data/w.dta", None, b"\x72\x02\x01\x00"),
-            Err(Refused::NotYet { format: stata })
+            chosen("data/w.sav", None, b"$FL2@(#) IBM SPSS STATISTICS"),
+            Err(Refused::NotYet { format: spss })
         );
         // An extension that says nothing: the bytes choose.
         assert_eq!(chosen("data/w", None, workbook), Ok("xlsx"));
+        assert_eq!(chosen("data/w", None, old_stata), Ok("dta"));
+        assert_eq!(
+            chosen("data/w.bin", None, b"<stata_dta><header>"),
+            Ok("dta")
+        );
+        assert_eq!(
+            chosen("data/w.csv", None, old_stata),
+            Err(Refused::IsAnother {
+                found: Kind::Format(stata),
+                chosen: delimited
+            })
+        );
         // The bytes against the extension, against `format:`, and a file that is no data file.
         assert_eq!(
             chosen("data/w.csv", None, workbook),
@@ -1131,6 +1159,7 @@ mod tests {
         assert!(reader_of(format("parquet").unwrap()).is_some());
         assert!(reader_of(format("xlsx").unwrap()).is_some());
         assert!(reader_of(format("ods").unwrap()).is_some());
-        assert!(reader_of(format("dta").unwrap()).is_none());
+        assert!(reader_of(format("dta").unwrap()).is_some());
+        assert!(reader_of(format("sav").unwrap()).is_none());
     }
 }

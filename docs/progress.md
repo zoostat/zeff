@@ -170,3 +170,13 @@ Steps 11 and 12 closed the loopholes of #231 in the engine. A script writes into
 
 **Next.** Step 22b, `[engine]` (model 1 · high): Stata files read.
 
+
+## 18 December 2026, step 22b: Stata files read (#412)
+
+**Done.** `import` reads Stata files, `.dta`, in the thirteen versions from 102 to 119 that a released Stata wrote. Each variable keeps its type, its label, its display format and its value labels. Stata's missing values `.` and `.a` to `.z` are `NA`, with the letters met kept in `missing_codes`. Dates and clock times become Date and DateTime, and counts of years, quarters and months become Period columns. Text before version 118 is read as Windows-1252 unless `encoding:` names another. A small Stata file, `zeff:sleep.dta`, ships with Zeff for the examples. The help page of `import`, the page of Z0608 and one row of section 4.3 follow.
+
+**Green.** The routine, the web tests and the three limits of the browser's build. Eighteen files built byte by byte in every version, ten that R's `haven` 2.5.5 and `foreign` 0.8.91 wrote, and the thirteen that `save` wrote at step 22 are read as they were made and as R reads them: 125 files and 11,075 comparisons in the record. No Stata wrote a file that was read, and the record says so.
+
+**For the owner.** #412 was decided by the recommended option and is his to overturn: a labelled variable stays a number with its labels, a count of weeks or half-years (`%tw`, `%th`) stays a number with a note, since no Period is either, and an old file is read as Windows-1252. A Period column is carried and printed, and computing on one comes later (section 4.3). `haven` departs from the format in three places, and the help page names them. The value labels of versions 102 to 105 rest on one published description, since no reader at hand reads them. Real files of those versions could confirm it, which needs his leave to download them. The action from step 18 on `arrow` 24.0.0 and 25.0.1 still stands.
+
+**Next.** Step 23, `[engine]` (model 1 · high): JSON, fixed width, compressed files and `file:`.

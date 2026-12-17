@@ -2454,6 +2454,134 @@ fn stata_cases() -> Vec<Line> {
     ] {
         lines.push(bytes(&format!("stata/save/{name}"), &file(name)));
     }
+    // Stata files read (release 0.11.0, step 22b; Language Reference, section 6.1): each file
+    // above read back, and files of every version from 102 to 119 that were built byte by byte
+    // or written by R, each saved as an Arrow file, whose bytes hold every value, type, label
+    // and missing code read. The notes of each import are in the standard error.
+    let given: [(&str, &[u8]); 21] = [
+        (
+            "built_102",
+            include_bytes!("../../../tests/reference/dta/built_102.dta"),
+        ),
+        (
+            "built_103",
+            include_bytes!("../../../tests/reference/dta/built_103.dta"),
+        ),
+        (
+            "built_104",
+            include_bytes!("../../../tests/reference/dta/built_104.dta"),
+        ),
+        (
+            "built_105",
+            include_bytes!("../../../tests/reference/dta/built_105.dta"),
+        ),
+        (
+            "built_105_msf",
+            include_bytes!("../../../tests/reference/dta/built_105_msf.dta"),
+        ),
+        (
+            "built_108",
+            include_bytes!("../../../tests/reference/dta/built_108.dta"),
+        ),
+        (
+            "built_110",
+            include_bytes!("../../../tests/reference/dta/built_110.dta"),
+        ),
+        (
+            "built_111",
+            include_bytes!("../../../tests/reference/dta/built_111.dta"),
+        ),
+        (
+            "built_113",
+            include_bytes!("../../../tests/reference/dta/built_113.dta"),
+        ),
+        (
+            "built_113_msf",
+            include_bytes!("../../../tests/reference/dta/built_113_msf.dta"),
+        ),
+        (
+            "built_114",
+            include_bytes!("../../../tests/reference/dta/built_114.dta"),
+        ),
+        (
+            "built_115",
+            include_bytes!("../../../tests/reference/dta/built_115.dta"),
+        ),
+        (
+            "built_117",
+            include_bytes!("../../../tests/reference/dta/built_117.dta"),
+        ),
+        (
+            "built_118",
+            include_bytes!("../../../tests/reference/dta/built_118.dta"),
+        ),
+        (
+            "built_118_binary",
+            include_bytes!("../../../tests/reference/dta/built_118_binary.dta"),
+        ),
+        (
+            "built_118_msf",
+            include_bytes!("../../../tests/reference/dta/built_118_msf.dta"),
+        ),
+        (
+            "built_119",
+            include_bytes!("../../../tests/reference/dta/built_119.dta"),
+        ),
+        (
+            "built_119_as_118",
+            include_bytes!("../../../tests/reference/dta/built_119_as_118.dta"),
+        ),
+        (
+            "foreign_108",
+            include_bytes!("../../../tests/reference/r/dta_files/foreign_108.dta"),
+        ),
+        (
+            "haven_114",
+            include_bytes!("../../../tests/reference/r/dta_files/haven_114.dta"),
+        ),
+        (
+            "haven_119",
+            include_bytes!("../../../tests/reference/r/dta_files/haven_119.dta"),
+        ),
+    ];
+    let mut read = String::new();
+    for name in [
+        "sample",
+        "sample_113",
+        "sample_114",
+        "sample_115",
+        "sample_117",
+        "sample_119",
+        "long",
+        "long_117",
+        "long_119",
+        "wages",
+        "empty",
+    ] {
+        read.push_str(&format!(
+            "import(\"output/{name}.dta\").save(\"back_{name}.arrow\")\n"
+        ));
+    }
+    for (name, contents) in given {
+        fs.add_file(format!("/x/data/{name}.dta"), contents);
+        read.push_str(&format!(
+            "import(\"data/{name}.dta\").save(\"{name}.arrow\")\n"
+        ));
+    }
+    read.push_str(
+        "import(\"data/haven_114.dta\", encoding: \"utf-8\").save(\"haven_114_utf8.arrow\")\n",
+    );
+    let back = run_script(&fs, &project, "scripts/main.zeff", &read);
+    lines.push(text("stata/read/stdout", &back.output.stdout));
+    lines.push(text("stata/read/stderr", &back.output.stderr));
+    for line in read.lines() {
+        if let Some(name) = line
+            .rsplit_once("save(\"")
+            .and_then(|(_, rest)| rest.strip_suffix("\")"))
+        {
+            lines.push(bytes(&format!("stata/read/{name}"), &file(name)));
+        }
+    }
     lines
 }
 

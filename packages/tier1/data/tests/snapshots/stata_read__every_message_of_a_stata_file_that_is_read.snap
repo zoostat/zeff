@@ -1,0 +1,349 @@
+---
+source: packages/tier1/data/tests/stata_read.rs
+expression: out
+---
+import("data/built_102.dta").print()
+---
+frame: 6 rows × 9 variables
+
+         b        i             l          f        d   s          day          g          h
+  1      1      300         70000        1.5      1.5   a          1960-01-01   low        1
+  2   -100   -32767   -2147483647       -0.1        0              2017-06-30   high       2
+  3    100    32740    2147483620   16777216   1e+300   naïve      1949-12-31   low        3
+  4     NA       NA            NA         NA       NA   padded     NA           NA         4
+  5      5        6             8        2.5      0.1   12345678   1960-01-02   high       5
+  6      0        7             0          0      0.1   x y        1970-01-01   eightchr   6
+note: data/built_102.dta read as Stata, version 102: 6 rows × 9 variables. The file carries labels for 5 variables, value labels for 1 variable and dates in 1 variable. Its data are labelled "Built by hand" (line 1)
+note: h names value labels that the file does not hold, and is read without them (line 1)
+
+import("data/built_115.dta").describe().print()
+---
+frame: 6 rows × 15 variables
+
+  variable   type        non-missing   missing   example
+  b          Int                   4         2   1
+  i          Int                   4         2   300
+  l          Int                   4         2   70000
+  f          Float                 4         2   1.5
+  d          Float                 4         2   1.5
+  s          Str                   6         0   a
+  day        Date                  5         1   1960-01-01
+  g          Int (lab)             4         2   low
+  h          Int                   6         0   1
+  at         DateTime              5         1   1960-01-01T00:00:00
+  yr         Period                5         1   1960
+  qtr        Period                5         1   1960Q1
+  mon        Period                5         1   1960-01
+  wk         Int                   5         1   0
+  half       Int                   5         1   0
+note: data/built_115.dta read as Stata, version 115: 6 rows × 15 variables. The file carries labels for 5 variables, value labels for 1 variable, missing codes for 6 variables, dates in 1 variable, times in 1 variable and periods in 3 variables. Its data are labelled "Built by hand" (line 1)
+note: 6 values of b, i, l, f, d and g are missing with a letter in Stata, from `.a` to `.z`, and are read as NA. The letters met are kept in `missing_codes` of each variable (line 1)
+note: 1 value of at is not whole, and is read as the day, the millisecond or the period the value lies in (line 1)
+note: wk counts weeks, 52 to a year from the first week of 1960, by the format `%tw`. Zeff has no type for that count, and it is kept as the numbers Stata holds (line 1)
+note: half counts half-years from the first half of 1960, by the format `%th`. Zeff has no type for that count, and it is kept as the numbers Stata holds (line 1)
+note: h names value labels that the file does not hold, and is read without them (line 1)
+note: the file holds 1 characteristic, where Stata keeps its notes among other things. It is not read (line 1)
+
+import("data/built_118.dta").select([g, at, yr, qtr, mon, wk, half, leap]).print()
+---
+frame: 6 rows × 8 variables
+
+      g          at                           yr     qtr      mon         wk   half   leap
+  1   low        1960-01-01T00:00:00          1960   1960Q1   1960-01      0      0   1960-01-01T00:00:00
+  2   high       1970-01-01T00:00:00          1970   1970Q1   1970-01     52      2   2017-01-01T00:00:00
+  3   low        1970-01-01T00:00:00.001000   2019   2019Q4   2019-03   3000    119   2017-01-01T00:00:00
+  4   NA         NA                           NA     NA       NA          NA     NA   NA
+  5   NA         1959-12-31T23:59:59.999000   100    1959Q4   1959-12     -1     -1   1959-12-31T23:59:59
+  6   eightchr   2020-01-01T00:00:00          9999   1970Q2   1970-02      1      1   2017-01-02T00:00:00
+note: data/built_118.dta read as Stata, version 118: 6 rows × 17 variables. The file carries labels for 6 variables, value labels for 1 variable, missing codes for 6 variables, dates in 1 variable, times in 2 variables and periods in 3 variables. Its data are labelled "Built by hand" (line 1)
+note: 6 values of b, i, l, f, d and g are missing with a letter in Stata, from `.a` to `.z`, and are read as NA. The letters met are kept in `missing_codes` of each variable (line 1)
+note: 1 value of at is not whole, and is read as the day, the millisecond or the period the value lies in (line 1)
+note: leap counts time with leap seconds, by the format `%tC`. Each time is read as the time of day it names in UTC, which a DateTime holds (line 1)
+note: wk counts weeks, 52 to a year from the first week of 1960, by the format `%tw`. Zeff has no type for that count, and it is kept as the numbers Stata holds (line 1)
+note: half counts half-years from the first half of 1960, by the format `%th`. Zeff has no type for that count, and it is kept as the numbers Stata holds (line 1)
+note: h names value labels that the file does not hold, and is read without them (line 1)
+note: the file holds 1 characteristic, where Stata keeps its notes among other things. It is not read (line 1)
+
+import("data/binary.dta").select([ltext]).describe().print()
+---
+frame: 6 rows × 1 variable
+
+  variable   type   non-missing   missing
+  ltext      Str              5         1
+
+  example
+  long text, é, yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+note: data/binary.dta read as Stata, version 118: 6 rows × 17 variables. The file carries labels for 6 variables, value labels for 1 variable, missing codes for 6 variables, dates in 1 variable, times in 2 variables and periods in 3 variables. Its data are labelled "Built by hand" (line 1)
+note: 6 values of b, i, l, f, d and g are missing with a letter in Stata, from `.a` to `.z`, and are read as NA. The letters met are kept in `missing_codes` of each variable (line 1)
+note: 1 value of at is not whole, and is read as the day, the millisecond or the period the value lies in (line 1)
+note: 1 value of ltext is binary data and not text, and is read as NA (line 1)
+note: leap counts time with leap seconds, by the format `%tC`. Each time is read as the time of day it names in UTC, which a DateTime holds (line 1)
+note: wk counts weeks, 52 to a year from the first week of 1960, by the format `%tw`. Zeff has no type for that count, and it is kept as the numbers Stata holds (line 1)
+note: half counts half-years from the first half of 1960, by the format `%th`. Zeff has no type for that count, and it is kept as the numbers Stata holds (line 1)
+note: h names value labels that the file does not hold, and is read without them (line 1)
+note: the file holds 1 characteristic, where Stata keeps its notes among other things. It is not read (line 1)
+
+import("data/as_118.dta").select([b]).print()
+---
+frame: 6 rows × 1 variable
+
+         b
+  1      1
+  2   -100
+  3    100
+  4     NA
+  5     NA
+  6      0
+note: data/as_118.dta read as Stata, version 119: 6 rows × 17 variables. The file carries labels for 6 variables, value labels for 1 variable, missing codes for 6 variables, dates in 1 variable, times in 2 variables and periods in 3 variables. Its data are labelled "Built by hand" (line 1)
+note: 6 values of b, i, l, f, d and g are missing with a letter in Stata, from `.a` to `.z`, and are read as NA. The letters met are kept in `missing_codes` of each variable (line 1)
+note: 1 value of at is not whole, and is read as the day, the millisecond or the period the value lies in (line 1)
+note: leap counts time with leap seconds, by the format `%tC`. Each time is read as the time of day it names in UTC, which a DateTime holds (line 1)
+note: wk counts weeks, 52 to a year from the first week of 1960, by the format `%tw`. Zeff has no type for that count, and it is kept as the numbers Stata holds (line 1)
+note: half counts half-years from the first half of 1960, by the format `%th`. Zeff has no type for that count, and it is kept as the numbers Stata holds (line 1)
+note: h names value labels that the file does not hold, and is read without them (line 1)
+note: the file refers to its long texts as version 118 does, as R's `haven` writes a file of version 119, and they are read so (line 1)
+note: the file holds 1 characteristic, where Stata keeps its notes among other things. It is not read (line 1)
+
+import("data/haven_114.dta").select([text, level]).print()
+---
+frame: 5 rows × 2 variables
+
+      text           level
+  1   a              low
+  2                  high
+  3   naÃ¯ve cafÃ©   NA
+  4    padded        NA
+  5   x              low
+note: data/haven_114.dta read as Stata, version 114: 5 rows × 11 variables. The file carries labels for 2 variables, value labels for 1 variable, missing codes for 2 variables, dates in 1 variable, times in 1 variable and periods in 3 variables. Its data are labelled "Written by haven" (line 1)
+note: 3 values of tagged and level are missing with a letter in Stata, from `.a` to `.z`, and are read as NA. The letters met are kept in `missing_codes` of each variable (line 1)
+
+import("data/haven_114.dta", encoding: "utf-8", names: snake).select([text, level]).print()
+---
+frame: 5 rows × 2 variables
+
+      text         level
+  1   a            low
+  2                high
+  3   naïve café   NA
+  4    padded      NA
+  5   x            low
+note: data/haven_114.dta read as Stata, version 114: 5 rows × 11 variables. The file carries labels for 2 variables, value labels for 1 variable, missing codes for 2 variables, dates in 1 variable, times in 1 variable and periods in 3 variables. Its data are labelled "Written by haven" (line 1)
+note: 3 values of tagged and level are missing with a letter in Stata, from `.a` to `.z`, and are read as NA. The letters met are kept in `missing_codes` of each variable (line 1)
+
+import("data/edges.dta").select([day, year, quarter, month]).print()
+---
+frame: 8 rows × 4 variables
+
+      day           year   quarter   month
+  1   1960-01-01    2019   2019Q4    2019-03
+  2   1959-12-31    1960   1960Q1    1960-01
+  3   0100-01-01    NA     1959Q4    1959-12
+  4   0099-12-31    1970   NA        1970-01
+  5   9999-12-31    1971   1970Q1    NA
+  6   10000-01-01   1972   1970Q2    1970-02
+  7   NA            1973   1970Q3    1970-03
+  8   1970-01-01    1974   1970Q4    1970-04
+note: data/edges.dta read as Stata, version 118: 8 rows × 19 variables. The file carries labels for 2 variables, value labels for 2 variables, dates in 2 variables, times in 1 variable and periods in 3 variables (line 1)
+note: 2 values of day are outside the years 100 to 9999, where Stata shows a missing value. They are read as the days, times or periods counted (line 1)
+
+import("data/empty.dta").print()
+---
+frame: 0 rows × 2 variables
+
+     id   name
+note: data/empty.dta read as Stata, version 118: 0 rows × 2 variables. The file carries no labels, value labels, missing codes or dates (line 1)
+
+import("data/stata.bin").select([b]).print()
+---
+frame: 6 rows × 1 variable
+
+         b
+  1      1
+  2   -100
+  3    100
+  4     NA
+  5     NA
+  6      0
+note: data/stata.bin read as Stata, version 113: 6 rows × 9 variables. The file carries labels for 5 variables, value labels for 1 variable, missing codes for 6 variables and dates in 1 variable. Its data are labelled "Built by hand" (line 1)
+note: 6 values of b, i, l, f, d and g are missing with a letter in Stata, from `.a` to `.z`, and are read as NA. The letters met are kept in `missing_codes` of each variable (line 1)
+note: h names value labels that the file does not hold, and is read without them (line 1)
+note: the file holds 1 characteristic, where Stata keeps its notes among other things. It is not read (line 1)
+
+import("data/stata.bin", format: "stata").select([b]).print()
+---
+frame: 6 rows × 1 variable
+
+         b
+  1      1
+  2   -100
+  3    100
+  4     NA
+  5     NA
+  6      0
+note: data/stata.bin read as Stata, version 113: 6 rows × 9 variables. The file carries labels for 5 variables, value labels for 1 variable, missing codes for 6 variables and dates in 1 variable. Its data are labelled "Built by hand" (line 1)
+note: 6 values of b, i, l, f, d and g are missing with a letter in Stata, from `.a` to `.z`, and are read as NA. The letters met are kept in `missing_codes` of each variable (line 1)
+note: h names value labels that the file does not hold, and is read without them (line 1)
+note: the file holds 1 characteristic, where Stata keeps its notes among other things. It is not read (line 1)
+
+import("data/stata.csv")
+---
+error[Z0612]: `data/stata.csv` is a Stata file, not delimited text
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/stata.csv")
+  |        ^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: read it with `format: "dta"`, or give the file the extension `.dta`
+
+import("data/later.dta")
+---
+error[Z0612]: `data/later.dta` is a Stata file of version 120, which `import` does not read
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/later.dta")
+  |        ^^^^^^^^^^^^^^^^ the versions read are 102, 103, 104, 105, 108, 110, 111, 113, 114, 115, 117, 118 and 119
+  |
+  = help: write the file again in Stata with `saveold`, which writes an earlier version, and import that
+
+import("data/never.dta")
+---
+error[Z0612]: `data/never.dta` is a Stata file of version 112, which `import` does not read
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/never.dta")
+  |        ^^^^^^^^^^^^^^^^ the versions read are 102, 103, 104, 105, 108, 110, 111, 113, 114, 115, 117, 118 and 119
+  |
+  = help: no Stata that was released writes this version. Write the file again from the program that made it
+
+import("data/cut.dta")
+---
+error[Z0612]: `data/cut.dta` is not a whole Stata file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/cut.dta")
+  |        ^^^^^^^^^^^^^^ the file is damaged, cut short, or not a Stata file
+  |
+  = help: write the file again from the program that made it
+  = help: the Stata reader says: the file ends inside the labels of the variables
+
+import("data/cut_fixed.dta")
+---
+error[Z0612]: `data/cut_fixed.dta` is not a whole Stata file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/cut_fixed.dta")
+  |        ^^^^^^^^^^^^^^^^^^^^ the file is damaged, cut short, or not a Stata file
+  |
+  = help: write the file again from the program that made it
+  = help: the Stata reader says: the file ends inside the names of the variables
+
+import("data/no_type.dta")
+---
+error[Z0612]: `data/no_type.dta` is not a whole Stata file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/no_type.dta")
+  |        ^^^^^^^^^^^^^^^^^^ the file is damaged, cut short, or not a Stata file
+  |
+  = help: write the file again from the program that made it
+  = help: the Stata reader says: variable `b` has the storage type 250, which version 113 does not have
+
+import("data/not_utf8.dta")
+---
+error[Z0608]: the label of `f` in `data/not_utf8.dta` cannot be decoded as UTF-8
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/not_utf8.dta")
+  |        ^^^^^^^^^^^^^^^^^^^ bytes the encoding does not have
+  |
+  = help: a Stata file from version 118 holds UTF-8. This one holds bytes that are not, so name the encoding they are in, as in `encoding: "windows-1252"`
+
+import("data/built_115.dta", encoding: "utf-8")
+---
+error[Z0608]: the label of `f` in `data/built_115.dta` cannot be decoded as UTF-8
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/built_115.dta", encoding: "utf-8")
+  |        ^^^^^^^^^^^^^^^^^^^^ bytes the encoding does not have
+  |
+  = help: name the encoding the file was written in. Without `encoding:` a Stata file before version 118 is read as Windows-1252, which has a character for almost every byte
+
+import("data/twice.dta")
+---
+error[Z0605]: `data/twice.dta` has two variables called `b`
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/twice.dta")
+  |        ^^^^^^^^^^^^^^^^ column names must be distinct
+  |
+  = help: rename one of them in the program that made the file
+
+import("data/text.dta")
+---
+error[Z0612]: `data/text.dta` is not a Stata file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/text.dta")
+  |        ^^^^^^^^^^^^^^^ it does not begin as a Stata file does
+  |
+  = help: a file of delimited text is read with `format: "csv"`, whatever its name. A Stata file is written by Stata, by `save`, or by R's `haven::write_dta`
+
+import("data/nothing.dta")
+---
+error[Z0612]: `data/nothing.dta` is an empty file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/nothing.dta")
+  |        ^^^^^^^^^^^^^^^^^^ a file of no bytes
+  |
+  = help: write the file again from the program that made it
+
+import("data/built_118.dta", sheet: 1)
+---
+error[Z0401]: `sheet:` does not apply to a Stata file
+ --> scripts/main.zeff:1:37
+  |
+1 | import("data/built_118.dta", sheet: 1)
+  |                                     ^ an option for Excel and OpenDocument
+  |
+  = help: leave `sheet:` out. It chooses the cells of a workbook, and a Stata file has no sheets
+
+import("data/built_118.dta", na_values: ["x"])
+---
+error[Z0401]: `na_values:` does not apply to a Stata file
+ --> scripts/main.zeff:1:41
+  |
+1 | import("data/built_118.dta", na_values: ["x"])
+  |                                         ^^^^^ not applied to Stata files
+  |
+  = help: leave `na_values:` out. Stata files hold each value with its type and its missing values, so the options for reading text have nothing to act on
+
+import("data/built_118.dta", types: {b: Float})
+---
+error[Z0401]: `types:` does not apply to a Stata file
+ --> scripts/main.zeff:1:37
+  |
+1 | import("data/built_118.dta", types: {b: Float})
+  |                                     ^^^^^^^^^^ not applied to Stata files
+  |
+  = help: leave `types:` out. Stata files hold each value with its type and its missing values, so the options for reading text have nothing to act on
+
+import("data/built_118.dta", columns: [b])
+---
+error[Z0401]: `columns:` does not apply to a Stata file
+ --> scripts/main.zeff:1:39
+  |
+1 | import("data/built_118.dta", columns: [b])
+  |                                       ^^^ an option for Parquet and Arrow
+  |
+  = help: leave `columns:` out, and keep the columns wanted with `select`. A Stata file is read whole
+
+import("data/built_118.dta", encoding: "latin9").select([s]).print()
+---
+error[Z0401]: `encoding: "latin9"` is not an encoding
+ --> scripts/main.zeff:1:40
+  |
+1 | import("data/built_118.dta", encoding: "latin9").select([s]).print()
+  |                                        ^^^^^^^^ not on the WHATWG list
+  |
+  = help: write a name from the WHATWG encoding list, such as `utf-8`, `windows-1252`, `iso-8859-15`, `utf-16le` or `shift_jis`

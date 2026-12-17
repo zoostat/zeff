@@ -15,7 +15,7 @@
 //! tested by `tests/apart.rs`.
 #![cfg(not(feature = "data-apart"))]
 
-use zeff_datasets::{DataError, SHIPPED, WORKBOOKS, file, files, table};
+use zeff_datasets::{DataError, SHIPPED, STATA_FILES, WORKBOOKS, file, files, table};
 use zeff_testkit::{root, run};
 
 fn go(script: &str) -> (i32, String, String) {
@@ -38,7 +38,8 @@ fn the_shipped_files_match_their_checksums_and_the_scripts_output() {
         std::fs::read_to_string(root().join("packages/tier1/datasets/data/CHECKSUMS")).unwrap();
     for shipped in &SHIPPED {
         let workbook = WORKBOOKS.contains(&shipped.name).then_some("xlsx");
-        for extension in ["csv", "arrow"].into_iter().chain(workbook) {
+        let stata = STATA_FILES.contains(&shipped.name).then_some("dta");
+        for extension in ["csv", "arrow"].into_iter().chain(workbook).chain(stata) {
             let bytes = file(&format!("{}.{extension}", shipped.name)).expect("a shipped file");
             let line = format!(
                 "{}  {}.{extension}",
@@ -77,6 +78,7 @@ fn the_shipped_files_match_their_checksums_and_the_scripts_output() {
             "firms.xlsx",
             "sleep.csv",
             "sleep.arrow",
+            "sleep.dta",
             "staff.csv",
             "staff.arrow",
             "wages.csv",
@@ -667,7 +669,7 @@ fn the_sample_data_file_reads_back_and_is_checked_by_its_checksums() {
     );
     // A file too few, a file too many, a file twice under another name.
     assert_eq!(
-        zeff_datasets::verify(&read[..10]),
+        zeff_datasets::verify(&read[..11]),
         Err(DataError::Missing("wages.arrow".to_string()))
     );
     let mut more = read.clone();
@@ -685,7 +687,7 @@ fn the_sample_data_file_reads_back_and_is_checked_by_its_checksums() {
     // Damaged: cut inside a file, a line that is not a file's, a length that is no number.
     assert_eq!(
         zeff_datasets::read_data_file(&data[..data.len() - 1]),
-        Err(DataError::Cut(11))
+        Err(DataError::Cut(12))
     );
     assert_eq!(
         zeff_datasets::read_data_file(b"zeff sample data 1\nfiles a.csv 0\n"),

@@ -263,7 +263,7 @@ fn declarations() -> Vec<Dataset> {
 fn build_one(
     folder: &Path,
     dataset: &Dataset,
-) -> Result<(String, String, Option<String>, zeff_datasets::Facts), String> {
+) -> Result<(String, String, Vec<String>, zeff_datasets::Facts), String> {
     let csv_path = folder.join(format!("{}.csv", dataset.name));
     let bytes = std::fs::read(&csv_path).map_err(|e| format!("{}: {e}", csv_path.display()))?;
     let options = CsvOptions {
@@ -346,10 +346,25 @@ fn build_one(
     } else {
         None
     };
+    // And those it serves as a Stata file, of the version `save` writes unless told another.
+    let stata = if zeff_datasets::STATA_FILES.contains(&dataset.name) {
+        let dta = zeff_columns::dta_write::write(&table, zeff_columns::dta_write::DEFAULT_VERSION)
+            .map_err(|e| format!("{}: {e:?}", dataset.name))?;
+        let path = folder.join(format!("{}.dta", dataset.name));
+        std::fs::write(&path, &dta).map_err(|e| format!("{}: {e}", path.display()))?;
+        println!("{}: {} bytes of Stata", dataset.name, dta.len());
+        Some(format!(
+            "{}  {}.dta",
+            zeff_hash::labelled(&dta),
+            dataset.name
+        ))
+    } else {
+        None
+    };
     Ok((
         format!("{}  {}.csv", zeff_hash::labelled(&bytes), dataset.name),
         format!("{}  {}.arrow", zeff_hash::labelled(&ipc), dataset.name),
-        workbook,
+        workbook.into_iter().chain(stata).collect(),
         zeff_datasets::facts_of(dataset.name, &table, bytes.len(), ipc.len()),
     ))
 }

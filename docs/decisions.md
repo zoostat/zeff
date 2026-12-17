@@ -10647,3 +10647,21 @@ Empty cells are counted with the rest, as the item asks. This is the change most
 
 **No new dependency.** Nothing was added to the lock file.
 
+
+## 18 December 2026: release 0.11.0, step 22b, Stata files read (Language Reference, sections 6.1 and 4.3; #412)
+
+**A reader written here, and no crate.** The reader of `.dta` files is some 1,600 lines in the kernel (`zeff-columns`, `dta_read.rs`), beside the writer of step 22, with the reader of `import` over it (`zeff-data`, `stata_read.rs`). The one library that reads every version, ReadStat, is C, which the workspace does not link, and it loses the value labels of the versions up to 108. Every length the file gives is checked against the bytes that are there before anything is taken, so a file cut at any byte, or with any one byte changed, is refused or read and never stops the engine: the test tries each of some twenty thousand such files.
+
+**Where the layouts come from.** Stata publishes the layout of versions 113 to 119. The older ones are known from the readers that open them: ReadStat, R's `foreign` and the `pandas` library, whose accounts were read and not copied. They disagree on the value labels of the versions up to 108. A file of version 108 that `foreign` writes settles that version, since its value labels have the newer layout with a name of nine bytes, as `pandas` says. For versions 102 to 105 `pandas` alone describes the layout, and `foreign` reads no value labels there, so those rest on one account. #412 leaves the owner the choice to confirm it on real files.
+
+**What R does otherwise.** Each was run before it was written into the help page. `haven` 2.5.5 refuses versions 102 and 103, and loses the value labels of 104, 105 and 108. On one file of version 105 it takes a length from bytes that hold none and asks for that much memory, so the R script does not give it that file. It leaves the leap seconds in a `%tC` time, reads the long text of a version 119 file written as Stata describes it as empty, refuses a long text marked as binary data, and writes UTF-8 into the versions before 118. It leaves `%tm`, `%tq`, `%ty`, `%tw` and `%th` as counts. `foreign` 0.8.91 reads versions 105 to 115, gives the label of `.a` under the number that stands for it, and gives `.` for a letter in an `int`.
+
+**The reference files hold only what is the same on every machine.** R's refusals are kept without the path of the file, and the files R writes are kept and not written again by the continuous integration, since `haven` stamps each with the time. The builder of the eighteen files names its version of Python as the other Python references do.
+
+**A Stata file that ships.** `zeff:sleep.dta`, 2,866 bytes, written by `build-datasets` as `save` writes one, so that the help page of `import` has an example that runs. The sample data file of the browser's build carries it, and the tests that count the shipped files now count twelve.
+
+**Sizes.** The engine's file for the browser is 3,971.6 kB as sent, 25.3 kB more than after step 22 and 79 per cent of the limit of R4. Writer and reader together add 46.9 kB, under the 100 kB the ruling of step 13c allowed the Stata code inside the engine, so both stay there and a Stata file needs no second file in the browser. The readers' file is 2,150.9 kB. Cold start 52.5 ms.
+
+**The build folder.** It was cleared before the routine, with 82 GB free on the disk, under the mark of about 100 GB.
+
+**No new dependency.** Nothing was added to the lock file.

@@ -1,0 +1,4138 @@
+{
+ "reference": {
+  "software": "Python struct module (standard library), each Stata file built byte by byte from the published layouts of the format",
+  "python": "3.14.8",
+  "note": "numbers with 17 significant digits; dates in days, times in milliseconds and periods in counts since 1970; no Stata wrote or read a file"
+ },
+ "files": {
+  "built_102.dta": {
+   "version": 102,
+   "most_significant_byte_first": false,
+   "label": "Built by hand",
+   "rows": 6,
+   "characteristics": 0,
+   "names": [
+    "b",
+    "i",
+    "l",
+    "f",
+    "d",
+    "s",
+    "day",
+    "g",
+    "h"
+   ],
+   "variables": {
+    "b": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "a byte",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "-100",
+      "100",
+      null,
+      "5",
+      "0"
+     ]
+    },
+    "i": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "an int",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "300",
+      "-32767",
+      "32740",
+      null,
+      "6",
+      "7"
+     ]
+    },
+    "l": {
+     "type": "Int",
+     "format": "%12.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "70000",
+      "-2147483647",
+      "2147483620",
+      null,
+      "8",
+      "0"
+     ]
+    },
+    "f": {
+     "type": "Float",
+     "format": "%9.0g",
+     "label": "a float, naïve",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1.5",
+      "-0.10000000149011612",
+      "16777216",
+      null,
+      "2.5",
+      "0"
+     ]
+    },
+    "d": {
+     "type": "Float",
+     "format": "%10.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1.5",
+      "-0",
+      "1.0000000000000001e+300",
+      null,
+      "0.10000000000000001",
+      "0.10000000000000001"
+     ]
+    },
+    "s": {
+     "type": "Str",
+     "format": "%8s",
+     "label": "a text",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "a",
+      "",
+      "naïve",
+      "padded ",
+      "12345678",
+      "x y"
+     ]
+    },
+    "day": {
+     "type": "Date",
+     "format": "%d",
+     "label": "a day",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-3653",
+      "17347",
+      "-7306",
+      null,
+      "-3652",
+      "0"
+     ]
+    },
+    "g": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [
+      {
+       "code": "1",
+       "label": "low"
+      },
+      {
+       "code": "2",
+       "label": "high"
+      },
+      {
+       "code": "3",
+       "label": "eightchr"
+      }
+     ],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2",
+      "1",
+      null,
+      "2",
+      "3"
+     ]
+    },
+    "h": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    }
+   }
+  },
+  "built_103.dta": {
+   "version": 103,
+   "most_significant_byte_first": false,
+   "label": "Built by hand",
+   "rows": 6,
+   "characteristics": 0,
+   "names": [
+    "b",
+    "i",
+    "l",
+    "f",
+    "d",
+    "s",
+    "day",
+    "g",
+    "h"
+   ],
+   "variables": {
+    "b": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "a byte",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "-100",
+      "100",
+      null,
+      "5",
+      "0"
+     ]
+    },
+    "i": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "an int",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "300",
+      "-32767",
+      "32740",
+      null,
+      "6",
+      "7"
+     ]
+    },
+    "l": {
+     "type": "Int",
+     "format": "%12.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "70000",
+      "-2147483647",
+      "2147483620",
+      null,
+      "8",
+      "0"
+     ]
+    },
+    "f": {
+     "type": "Float",
+     "format": "%9.0g",
+     "label": "a float, naïve",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1.5",
+      "-0.10000000149011612",
+      "16777216",
+      null,
+      "2.5",
+      "0"
+     ]
+    },
+    "d": {
+     "type": "Float",
+     "format": "%10.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1.5",
+      "-0",
+      "1.0000000000000001e+300",
+      null,
+      "0.10000000000000001",
+      "0.10000000000000001"
+     ]
+    },
+    "s": {
+     "type": "Str",
+     "format": "%8s",
+     "label": "a text",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "a",
+      "",
+      "naïve",
+      "padded ",
+      "12345678",
+      "x y"
+     ]
+    },
+    "day": {
+     "type": "Date",
+     "format": "%d",
+     "label": "a day",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-3653",
+      "17347",
+      "-7306",
+      null,
+      "-3652",
+      "0"
+     ]
+    },
+    "g": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [
+      {
+       "code": "1",
+       "label": "low"
+      },
+      {
+       "code": "2",
+       "label": "high"
+      },
+      {
+       "code": "3",
+       "label": "eightchr"
+      }
+     ],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2",
+      "1",
+      null,
+      "2",
+      "3"
+     ]
+    },
+    "h": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    }
+   }
+  },
+  "built_104.dta": {
+   "version": 104,
+   "most_significant_byte_first": false,
+   "label": "Built by hand",
+   "rows": 6,
+   "characteristics": 0,
+   "names": [
+    "b",
+    "i",
+    "l",
+    "f",
+    "d",
+    "s",
+    "day",
+    "g",
+    "h"
+   ],
+   "variables": {
+    "b": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "a byte",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "-100",
+      "100",
+      null,
+      "5",
+      "0"
+     ]
+    },
+    "i": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "an int",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "300",
+      "-32767",
+      "32740",
+      null,
+      "6",
+      "7"
+     ]
+    },
+    "l": {
+     "type": "Int",
+     "format": "%12.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "70000",
+      "-2147483647",
+      "2147483620",
+      null,
+      "8",
+      "0"
+     ]
+    },
+    "f": {
+     "type": "Float",
+     "format": "%9.0g",
+     "label": "a float, naïve",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1.5",
+      "-0.10000000149011612",
+      "16777216",
+      null,
+      "2.5",
+      "0"
+     ]
+    },
+    "d": {
+     "type": "Float",
+     "format": "%10.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1.5",
+      "-0",
+      "1.0000000000000001e+300",
+      null,
+      "0.10000000000000001",
+      "0.10000000000000001"
+     ]
+    },
+    "s": {
+     "type": "Str",
+     "format": "%8s",
+     "label": "a text",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "a",
+      "",
+      "naïve",
+      "padded ",
+      "12345678",
+      "x y"
+     ]
+    },
+    "day": {
+     "type": "Date",
+     "format": "%d",
+     "label": "a day",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-3653",
+      "17347",
+      "-7306",
+      null,
+      "-3652",
+      "0"
+     ]
+    },
+    "g": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [
+      {
+       "code": "1",
+       "label": "low"
+      },
+      {
+       "code": "2",
+       "label": "high"
+      },
+      {
+       "code": "3",
+       "label": "eightchr"
+      }
+     ],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2",
+      "1",
+      null,
+      "2",
+      "3"
+     ]
+    },
+    "h": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    }
+   }
+  },
+  "built_105.dta": {
+   "version": 105,
+   "most_significant_byte_first": false,
+   "label": "Built by hand",
+   "rows": 6,
+   "characteristics": 1,
+   "names": [
+    "b",
+    "i",
+    "l",
+    "f",
+    "d",
+    "s",
+    "day",
+    "g",
+    "h"
+   ],
+   "variables": {
+    "b": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "a byte",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "-100",
+      "100",
+      null,
+      "5",
+      "0"
+     ]
+    },
+    "i": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "an int",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "300",
+      "-32767",
+      "32740",
+      null,
+      "6",
+      "7"
+     ]
+    },
+    "l": {
+     "type": "Int",
+     "format": "%12.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "70000",
+      "-2147483647",
+      "2147483620",
+      null,
+      "8",
+      "0"
+     ]
+    },
+    "f": {
+     "type": "Float",
+     "format": "%9.0g",
+     "label": "a float, naïve",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1.5",
+      "-0.10000000149011612",
+      "16777216",
+      null,
+      "2.5",
+      "0"
+     ]
+    },
+    "d": {
+     "type": "Float",
+     "format": "%10.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1.5",
+      "-0",
+      "1.0000000000000001e+300",
+      null,
+      "0.10000000000000001",
+      "0.10000000000000001"
+     ]
+    },
+    "s": {
+     "type": "Str",
+     "format": "%8s",
+     "label": "a text",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "a",
+      "",
+      "naïve",
+      "padded ",
+      "12345678",
+      "x y"
+     ]
+    },
+    "day": {
+     "type": "Date",
+     "format": "%td",
+     "label": "a day",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-3653",
+      "17347",
+      "-7306",
+      null,
+      "-3652",
+      "0"
+     ]
+    },
+    "g": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [
+      {
+       "code": "1",
+       "label": "low"
+      },
+      {
+       "code": "2",
+       "label": "high"
+      },
+      {
+       "code": "3",
+       "label": "eightchr"
+      }
+     ],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2",
+      "1",
+      null,
+      "2",
+      "3"
+     ]
+    },
+    "h": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    }
+   }
+  },
+  "built_108.dta": {
+   "version": 108,
+   "most_significant_byte_first": false,
+   "label": "Built by hand",
+   "rows": 6,
+   "characteristics": 1,
+   "names": [
+    "b",
+    "i",
+    "l",
+    "f",
+    "d",
+    "s",
+    "day",
+    "g",
+    "h"
+   ],
+   "variables": {
+    "b": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "a byte",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "-100",
+      "100",
+      null,
+      "5",
+      "0"
+     ]
+    },
+    "i": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "an int",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "300",
+      "-32767",
+      "32740",
+      null,
+      "6",
+      "7"
+     ]
+    },
+    "l": {
+     "type": "Int",
+     "format": "%12.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "70000",
+      "-2147483647",
+      "2147483620",
+      null,
+      "8",
+      "0"
+     ]
+    },
+    "f": {
+     "type": "Float",
+     "format": "%9.0g",
+     "label": "a float, naïve",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1.5",
+      "-0.10000000149011612",
+      "16777216",
+      null,
+      "2.5",
+      "0"
+     ]
+    },
+    "d": {
+     "type": "Float",
+     "format": "%10.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1.5",
+      "-0",
+      "1.0000000000000001e+300",
+      null,
+      "0.10000000000000001",
+      "0.10000000000000001"
+     ]
+    },
+    "s": {
+     "type": "Str",
+     "format": "%8s",
+     "label": "a text",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "a",
+      "",
+      "naïve",
+      "padded ",
+      "12345678",
+      "x y"
+     ]
+    },
+    "day": {
+     "type": "Date",
+     "format": "%td",
+     "label": "a day",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-3653",
+      "17347",
+      "-7306",
+      null,
+      "-3652",
+      "0"
+     ]
+    },
+    "g": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [
+      {
+       "code": "1",
+       "label": "low"
+      },
+      {
+       "code": "2",
+       "label": "high"
+      },
+      {
+       "code": "3",
+       "label": "eightchr"
+      }
+     ],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2",
+      "1",
+      null,
+      "2",
+      "3"
+     ]
+    },
+    "h": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    }
+   }
+  },
+  "built_110.dta": {
+   "version": 110,
+   "most_significant_byte_first": false,
+   "label": "Built by hand",
+   "rows": 6,
+   "characteristics": 1,
+   "names": [
+    "b",
+    "i",
+    "l",
+    "f",
+    "d",
+    "s",
+    "day",
+    "g",
+    "h"
+   ],
+   "variables": {
+    "b": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "a byte",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "-100",
+      "100",
+      null,
+      "5",
+      "0"
+     ]
+    },
+    "i": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "an int",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "300",
+      "-32767",
+      "32740",
+      null,
+      "6",
+      "7"
+     ]
+    },
+    "l": {
+     "type": "Int",
+     "format": "%12.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "70000",
+      "-2147483647",
+      "2147483620",
+      null,
+      "8",
+      "0"
+     ]
+    },
+    "f": {
+     "type": "Float",
+     "format": "%9.0g",
+     "label": "a float, naïve",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1.5",
+      "-0.10000000149011612",
+      "16777216",
+      null,
+      "2.5",
+      "0"
+     ]
+    },
+    "d": {
+     "type": "Float",
+     "format": "%10.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1.5",
+      "-0",
+      "1.0000000000000001e+300",
+      null,
+      "0.10000000000000001",
+      "0.10000000000000001"
+     ]
+    },
+    "s": {
+     "type": "Str",
+     "format": "%8s",
+     "label": "a text",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "a",
+      "",
+      "naïve",
+      "padded ",
+      "12345678",
+      "x y"
+     ]
+    },
+    "day": {
+     "type": "Date",
+     "format": "%td",
+     "label": "a day",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-3653",
+      "17347",
+      "-7306",
+      null,
+      "-3652",
+      "0"
+     ]
+    },
+    "g": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [
+      {
+       "code": "1",
+       "label": "low"
+      },
+      {
+       "code": "2",
+       "label": "high"
+      },
+      {
+       "code": "3",
+       "label": "eightchr"
+      }
+     ],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2",
+      "1",
+      null,
+      "2",
+      "3"
+     ]
+    },
+    "h": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    }
+   }
+  },
+  "built_111.dta": {
+   "version": 111,
+   "most_significant_byte_first": false,
+   "label": "Built by hand",
+   "rows": 6,
+   "characteristics": 1,
+   "names": [
+    "b",
+    "i",
+    "l",
+    "f",
+    "d",
+    "s",
+    "day",
+    "g",
+    "h"
+   ],
+   "variables": {
+    "b": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "a byte",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "-100",
+      "100",
+      null,
+      "5",
+      "0"
+     ]
+    },
+    "i": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "an int",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "300",
+      "-32767",
+      "32740",
+      null,
+      "6",
+      "7"
+     ]
+    },
+    "l": {
+     "type": "Int",
+     "format": "%12.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "70000",
+      "-2147483647",
+      "2147483620",
+      null,
+      "8",
+      "0"
+     ]
+    },
+    "f": {
+     "type": "Float",
+     "format": "%9.0g",
+     "label": "a float, naïve",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1.5",
+      "-0.10000000149011612",
+      "16777216",
+      null,
+      "2.5",
+      "0"
+     ]
+    },
+    "d": {
+     "type": "Float",
+     "format": "%10.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1.5",
+      "-0",
+      "1.0000000000000001e+300",
+      null,
+      "0.10000000000000001",
+      "0.10000000000000001"
+     ]
+    },
+    "s": {
+     "type": "Str",
+     "format": "%8s",
+     "label": "a text",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "a",
+      "",
+      "naïve",
+      "padded ",
+      "12345678",
+      "x y"
+     ]
+    },
+    "day": {
+     "type": "Date",
+     "format": "%td",
+     "label": "a day",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-3653",
+      "17347",
+      "-7306",
+      null,
+      "-3652",
+      "0"
+     ]
+    },
+    "g": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [
+      {
+       "code": "1",
+       "label": "low"
+      },
+      {
+       "code": "2",
+       "label": "high"
+      },
+      {
+       "code": "3",
+       "label": "eightchr"
+      }
+     ],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2",
+      "1",
+      null,
+      "2",
+      "3"
+     ]
+    },
+    "h": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    }
+   }
+  },
+  "built_113.dta": {
+   "version": 113,
+   "most_significant_byte_first": false,
+   "label": "Built by hand",
+   "rows": 6,
+   "characteristics": 1,
+   "names": [
+    "b",
+    "i",
+    "l",
+    "f",
+    "d",
+    "s",
+    "day",
+    "g",
+    "h"
+   ],
+   "variables": {
+    "b": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "a byte",
+     "labels": [],
+     "missing_codes": [
+      ".a"
+     ],
+     "values": [
+      "1",
+      "-100",
+      "100",
+      null,
+      null,
+      "0"
+     ]
+    },
+    "i": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "an int",
+     "labels": [],
+     "missing_codes": [
+      ".z"
+     ],
+     "values": [
+      "300",
+      "-32767",
+      "32740",
+      null,
+      null,
+      "7"
+     ]
+    },
+    "l": {
+     "type": "Int",
+     "format": "%12.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [
+      ".b"
+     ],
+     "values": [
+      "70000",
+      "-2147483647",
+      "2147483620",
+      null,
+      null,
+      "0"
+     ]
+    },
+    "f": {
+     "type": "Float",
+     "format": "%9.0g",
+     "label": "a float, naïve",
+     "labels": [],
+     "missing_codes": [
+      ".a"
+     ],
+     "values": [
+      "1.5",
+      "-0.10000000149011612",
+      "16777216",
+      null,
+      null,
+      "0"
+     ]
+    },
+    "d": {
+     "type": "Float",
+     "format": "%10.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [
+      ".c"
+     ],
+     "values": [
+      "1.5",
+      "-0",
+      "1.0000000000000001e+300",
+      null,
+      null,
+      "0.10000000000000001"
+     ]
+    },
+    "s": {
+     "type": "Str",
+     "format": "%8s",
+     "label": "a text",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "a",
+      "",
+      "naïve",
+      "padded ",
+      "12345678",
+      "x y"
+     ]
+    },
+    "day": {
+     "type": "Date",
+     "format": "%td",
+     "label": "a day",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-3653",
+      "17347",
+      "-7306",
+      null,
+      "-3652",
+      "0"
+     ]
+    },
+    "g": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [
+      {
+       "code": "1",
+       "label": "low"
+      },
+      {
+       "code": "2",
+       "label": "high"
+      },
+      {
+       "code": "3",
+       "label": "eightchr"
+      },
+      {
+       "code": ".a",
+       "label": "refused"
+      }
+     ],
+     "missing_codes": [
+      ".a"
+     ],
+     "values": [
+      "1",
+      "2",
+      "1",
+      null,
+      null,
+      "3"
+     ]
+    },
+    "h": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    }
+   }
+  },
+  "built_114.dta": {
+   "version": 114,
+   "most_significant_byte_first": false,
+   "label": "Built by hand",
+   "rows": 6,
+   "characteristics": 1,
+   "names": [
+    "b",
+    "i",
+    "l",
+    "f",
+    "d",
+    "s",
+    "day",
+    "g",
+    "h",
+    "at",
+    "yr",
+    "qtr",
+    "mon",
+    "wk",
+    "half"
+   ],
+   "variables": {
+    "b": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "a byte",
+     "labels": [],
+     "missing_codes": [
+      ".a"
+     ],
+     "values": [
+      "1",
+      "-100",
+      "100",
+      null,
+      null,
+      "0"
+     ]
+    },
+    "i": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "an int",
+     "labels": [],
+     "missing_codes": [
+      ".z"
+     ],
+     "values": [
+      "300",
+      "-32767",
+      "32740",
+      null,
+      null,
+      "7"
+     ]
+    },
+    "l": {
+     "type": "Int",
+     "format": "%12.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [
+      ".b"
+     ],
+     "values": [
+      "70000",
+      "-2147483647",
+      "2147483620",
+      null,
+      null,
+      "0"
+     ]
+    },
+    "f": {
+     "type": "Float",
+     "format": "%9.0g",
+     "label": "a float, naïve",
+     "labels": [],
+     "missing_codes": [
+      ".a"
+     ],
+     "values": [
+      "1.5",
+      "-0.10000000149011612",
+      "16777216",
+      null,
+      null,
+      "0"
+     ]
+    },
+    "d": {
+     "type": "Float",
+     "format": "%10.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [
+      ".c"
+     ],
+     "values": [
+      "1.5",
+      "-0",
+      "1.0000000000000001e+300",
+      null,
+      null,
+      "0.10000000000000001"
+     ]
+    },
+    "s": {
+     "type": "Str",
+     "format": "%8s",
+     "label": "a text",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "a",
+      "",
+      "naïve",
+      "padded ",
+      "12345678",
+      "x y"
+     ]
+    },
+    "day": {
+     "type": "Date",
+     "format": "%td",
+     "label": "a day",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-3653",
+      "17347",
+      "-7306",
+      null,
+      "-3652",
+      "0"
+     ]
+    },
+    "g": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [
+      {
+       "code": "1",
+       "label": "low"
+      },
+      {
+       "code": "2",
+       "label": "high"
+      },
+      {
+       "code": "3",
+       "label": "eightchr"
+      },
+      {
+       "code": ".a",
+       "label": "refused"
+      }
+     ],
+     "missing_codes": [
+      ".a"
+     ],
+     "values": [
+      "1",
+      "2",
+      "1",
+      null,
+      null,
+      "3"
+     ]
+    },
+    "h": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    },
+    "at": {
+     "type": "DateTime",
+     "format": "%tc",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-315619200000",
+      "0",
+      "1",
+      null,
+      "-315619200001",
+      "1577836800000"
+     ]
+    },
+    "yr": {
+     "type": "Period:year",
+     "format": "%ty",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-10",
+      "0",
+      "49",
+      null,
+      "-1870",
+      "8029"
+     ]
+    },
+    "qtr": {
+     "type": "Period:quarter",
+     "format": "%tq",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-40",
+      "0",
+      "199",
+      null,
+      "-41",
+      "1"
+     ]
+    },
+    "mon": {
+     "type": "Period:month",
+     "format": "%tm",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-120",
+      "0",
+      "590",
+      null,
+      "-121",
+      "1"
+     ]
+    },
+    "wk": {
+     "type": "Int",
+     "format": "%tw",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0",
+      "52",
+      "3000",
+      null,
+      "-1",
+      "1"
+     ]
+    },
+    "half": {
+     "type": "Int",
+     "format": "%th",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0",
+      "2",
+      "119",
+      null,
+      "-1",
+      "1"
+     ]
+    }
+   }
+  },
+  "built_115.dta": {
+   "version": 115,
+   "most_significant_byte_first": false,
+   "label": "Built by hand",
+   "rows": 6,
+   "characteristics": 1,
+   "names": [
+    "b",
+    "i",
+    "l",
+    "f",
+    "d",
+    "s",
+    "day",
+    "g",
+    "h",
+    "at",
+    "yr",
+    "qtr",
+    "mon",
+    "wk",
+    "half"
+   ],
+   "variables": {
+    "b": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "a byte",
+     "labels": [],
+     "missing_codes": [
+      ".a"
+     ],
+     "values": [
+      "1",
+      "-100",
+      "100",
+      null,
+      null,
+      "0"
+     ]
+    },
+    "i": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "an int",
+     "labels": [],
+     "missing_codes": [
+      ".z"
+     ],
+     "values": [
+      "300",
+      "-32767",
+      "32740",
+      null,
+      null,
+      "7"
+     ]
+    },
+    "l": {
+     "type": "Int",
+     "format": "%12.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [
+      ".b"
+     ],
+     "values": [
+      "70000",
+      "-2147483647",
+      "2147483620",
+      null,
+      null,
+      "0"
+     ]
+    },
+    "f": {
+     "type": "Float",
+     "format": "%9.0g",
+     "label": "a float, naïve",
+     "labels": [],
+     "missing_codes": [
+      ".a"
+     ],
+     "values": [
+      "1.5",
+      "-0.10000000149011612",
+      "16777216",
+      null,
+      null,
+      "0"
+     ]
+    },
+    "d": {
+     "type": "Float",
+     "format": "%10.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [
+      ".c"
+     ],
+     "values": [
+      "1.5",
+      "-0",
+      "1.0000000000000001e+300",
+      null,
+      null,
+      "0.10000000000000001"
+     ]
+    },
+    "s": {
+     "type": "Str",
+     "format": "%8s",
+     "label": "a text",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "a",
+      "",
+      "naïve",
+      "padded ",
+      "12345678",
+      "x y"
+     ]
+    },
+    "day": {
+     "type": "Date",
+     "format": "%td",
+     "label": "a day",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-3653",
+      "17347",
+      "-7306",
+      null,
+      "-3652",
+      "0"
+     ]
+    },
+    "g": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [
+      {
+       "code": "1",
+       "label": "low"
+      },
+      {
+       "code": "2",
+       "label": "high"
+      },
+      {
+       "code": "3",
+       "label": "eightchr"
+      },
+      {
+       "code": ".a",
+       "label": "refused"
+      }
+     ],
+     "missing_codes": [
+      ".a"
+     ],
+     "values": [
+      "1",
+      "2",
+      "1",
+      null,
+      null,
+      "3"
+     ]
+    },
+    "h": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    },
+    "at": {
+     "type": "DateTime",
+     "format": "%tc",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-315619200000",
+      "0",
+      "1",
+      null,
+      "-315619200001",
+      "1577836800000"
+     ]
+    },
+    "yr": {
+     "type": "Period:year",
+     "format": "%ty",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-10",
+      "0",
+      "49",
+      null,
+      "-1870",
+      "8029"
+     ]
+    },
+    "qtr": {
+     "type": "Period:quarter",
+     "format": "%tq",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-40",
+      "0",
+      "199",
+      null,
+      "-41",
+      "1"
+     ]
+    },
+    "mon": {
+     "type": "Period:month",
+     "format": "%tm",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-120",
+      "0",
+      "590",
+      null,
+      "-121",
+      "1"
+     ]
+    },
+    "wk": {
+     "type": "Int",
+     "format": "%tw",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0",
+      "52",
+      "3000",
+      null,
+      "-1",
+      "1"
+     ]
+    },
+    "half": {
+     "type": "Int",
+     "format": "%th",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0",
+      "2",
+      "119",
+      null,
+      "-1",
+      "1"
+     ]
+    }
+   }
+  },
+  "built_105_msf.dta": {
+   "version": 105,
+   "most_significant_byte_first": true,
+   "label": "Built by hand",
+   "rows": 6,
+   "characteristics": 1,
+   "names": [
+    "b",
+    "i",
+    "l",
+    "f",
+    "d",
+    "s",
+    "day",
+    "g",
+    "h"
+   ],
+   "variables": {
+    "b": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "a byte",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "-100",
+      "100",
+      null,
+      "5",
+      "0"
+     ]
+    },
+    "i": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "an int",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "300",
+      "-32767",
+      "32740",
+      null,
+      "6",
+      "7"
+     ]
+    },
+    "l": {
+     "type": "Int",
+     "format": "%12.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "70000",
+      "-2147483647",
+      "2147483620",
+      null,
+      "8",
+      "0"
+     ]
+    },
+    "f": {
+     "type": "Float",
+     "format": "%9.0g",
+     "label": "a float, naïve",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1.5",
+      "-0.10000000149011612",
+      "16777216",
+      null,
+      "2.5",
+      "0"
+     ]
+    },
+    "d": {
+     "type": "Float",
+     "format": "%10.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1.5",
+      "-0",
+      "1.0000000000000001e+300",
+      null,
+      "0.10000000000000001",
+      "0.10000000000000001"
+     ]
+    },
+    "s": {
+     "type": "Str",
+     "format": "%8s",
+     "label": "a text",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "a",
+      "",
+      "naïve",
+      "padded ",
+      "12345678",
+      "x y"
+     ]
+    },
+    "day": {
+     "type": "Date",
+     "format": "%td",
+     "label": "a day",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-3653",
+      "17347",
+      "-7306",
+      null,
+      "-3652",
+      "0"
+     ]
+    },
+    "g": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [
+      {
+       "code": "1",
+       "label": "low"
+      },
+      {
+       "code": "2",
+       "label": "high"
+      },
+      {
+       "code": "3",
+       "label": "eightchr"
+      }
+     ],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2",
+      "1",
+      null,
+      "2",
+      "3"
+     ]
+    },
+    "h": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    }
+   }
+  },
+  "built_113_msf.dta": {
+   "version": 113,
+   "most_significant_byte_first": true,
+   "label": "Built by hand",
+   "rows": 6,
+   "characteristics": 1,
+   "names": [
+    "b",
+    "i",
+    "l",
+    "f",
+    "d",
+    "s",
+    "day",
+    "g",
+    "h"
+   ],
+   "variables": {
+    "b": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "a byte",
+     "labels": [],
+     "missing_codes": [
+      ".a"
+     ],
+     "values": [
+      "1",
+      "-100",
+      "100",
+      null,
+      null,
+      "0"
+     ]
+    },
+    "i": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "an int",
+     "labels": [],
+     "missing_codes": [
+      ".z"
+     ],
+     "values": [
+      "300",
+      "-32767",
+      "32740",
+      null,
+      null,
+      "7"
+     ]
+    },
+    "l": {
+     "type": "Int",
+     "format": "%12.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [
+      ".b"
+     ],
+     "values": [
+      "70000",
+      "-2147483647",
+      "2147483620",
+      null,
+      null,
+      "0"
+     ]
+    },
+    "f": {
+     "type": "Float",
+     "format": "%9.0g",
+     "label": "a float, naïve",
+     "labels": [],
+     "missing_codes": [
+      ".a"
+     ],
+     "values": [
+      "1.5",
+      "-0.10000000149011612",
+      "16777216",
+      null,
+      null,
+      "0"
+     ]
+    },
+    "d": {
+     "type": "Float",
+     "format": "%10.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [
+      ".c"
+     ],
+     "values": [
+      "1.5",
+      "-0",
+      "1.0000000000000001e+300",
+      null,
+      null,
+      "0.10000000000000001"
+     ]
+    },
+    "s": {
+     "type": "Str",
+     "format": "%8s",
+     "label": "a text",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "a",
+      "",
+      "naïve",
+      "padded ",
+      "12345678",
+      "x y"
+     ]
+    },
+    "day": {
+     "type": "Date",
+     "format": "%td",
+     "label": "a day",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-3653",
+      "17347",
+      "-7306",
+      null,
+      "-3652",
+      "0"
+     ]
+    },
+    "g": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [
+      {
+       "code": "1",
+       "label": "low"
+      },
+      {
+       "code": "2",
+       "label": "high"
+      },
+      {
+       "code": "3",
+       "label": "eightchr"
+      },
+      {
+       "code": ".a",
+       "label": "refused"
+      }
+     ],
+     "missing_codes": [
+      ".a"
+     ],
+     "values": [
+      "1",
+      "2",
+      "1",
+      null,
+      null,
+      "3"
+     ]
+    },
+    "h": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    }
+   }
+  },
+  "built_117.dta": {
+   "version": 117,
+   "most_significant_byte_first": false,
+   "label": "Built by hand",
+   "rows": 6,
+   "characteristics": 1,
+   "names": [
+    "b",
+    "i",
+    "l",
+    "f",
+    "d",
+    "s",
+    "day",
+    "g",
+    "h",
+    "at",
+    "yr",
+    "qtr",
+    "mon",
+    "wk",
+    "half",
+    "ltext",
+    "leap"
+   ],
+   "variables": {
+    "b": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "a byte",
+     "labels": [],
+     "missing_codes": [
+      ".a"
+     ],
+     "values": [
+      "1",
+      "-100",
+      "100",
+      null,
+      null,
+      "0"
+     ]
+    },
+    "i": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "an int",
+     "labels": [],
+     "missing_codes": [
+      ".z"
+     ],
+     "values": [
+      "300",
+      "-32767",
+      "32740",
+      null,
+      null,
+      "7"
+     ]
+    },
+    "l": {
+     "type": "Int",
+     "format": "%12.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [
+      ".b"
+     ],
+     "values": [
+      "70000",
+      "-2147483647",
+      "2147483620",
+      null,
+      null,
+      "0"
+     ]
+    },
+    "f": {
+     "type": "Float",
+     "format": "%9.0g",
+     "label": "a float, naïve",
+     "labels": [],
+     "missing_codes": [
+      ".a"
+     ],
+     "values": [
+      "1.5",
+      "-0.10000000149011612",
+      "16777216",
+      null,
+      null,
+      "0"
+     ]
+    },
+    "d": {
+     "type": "Float",
+     "format": "%10.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [
+      ".c"
+     ],
+     "values": [
+      "1.5",
+      "-0",
+      "1.0000000000000001e+300",
+      null,
+      null,
+      "0.10000000000000001"
+     ]
+    },
+    "s": {
+     "type": "Str",
+     "format": "%8s",
+     "label": "a text",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "a",
+      "",
+      "naïve",
+      "padded ",
+      "12345678",
+      "x y"
+     ]
+    },
+    "day": {
+     "type": "Date",
+     "format": "%td",
+     "label": "a day",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-3653",
+      "17347",
+      "-7306",
+      null,
+      "-3652",
+      "0"
+     ]
+    },
+    "g": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [
+      {
+       "code": "1",
+       "label": "low"
+      },
+      {
+       "code": "2",
+       "label": "high"
+      },
+      {
+       "code": "3",
+       "label": "eightchr"
+      },
+      {
+       "code": ".a",
+       "label": "refused"
+      }
+     ],
+     "missing_codes": [
+      ".a"
+     ],
+     "values": [
+      "1",
+      "2",
+      "1",
+      null,
+      null,
+      "3"
+     ]
+    },
+    "h": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    },
+    "at": {
+     "type": "DateTime",
+     "format": "%tc",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-315619200000",
+      "0",
+      "1",
+      null,
+      "-315619200001",
+      "1577836800000"
+     ]
+    },
+    "yr": {
+     "type": "Period:year",
+     "format": "%ty",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-10",
+      "0",
+      "49",
+      null,
+      "-1870",
+      "8029"
+     ]
+    },
+    "qtr": {
+     "type": "Period:quarter",
+     "format": "%tq",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-40",
+      "0",
+      "199",
+      null,
+      "-41",
+      "1"
+     ]
+    },
+    "mon": {
+     "type": "Period:month",
+     "format": "%tm",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-120",
+      "0",
+      "590",
+      null,
+      "-121",
+      "1"
+     ]
+    },
+    "wk": {
+     "type": "Int",
+     "format": "%tw",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0",
+      "52",
+      "3000",
+      null,
+      "-1",
+      "1"
+     ]
+    },
+    "half": {
+     "type": "Int",
+     "format": "%th",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0",
+      "2",
+      "119",
+      null,
+      "-1",
+      "1"
+     ]
+    },
+    "ltext": {
+     "type": "Str",
+     "format": "%9s",
+     "label": "a long text",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "long text, é, yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "",
+      "long text, é, yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "abcd",
+      "plain",
+      "été"
+     ]
+    },
+    "leap": {
+     "type": "DateTime",
+     "format": "%tC",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-315619200000",
+      "1483228800000",
+      "1483228800000",
+      null,
+      "-315619201000",
+      "1483315200000"
+     ]
+    }
+   }
+  },
+  "built_118.dta": {
+   "version": 118,
+   "most_significant_byte_first": false,
+   "label": "Built by hand",
+   "rows": 6,
+   "characteristics": 1,
+   "names": [
+    "b",
+    "i",
+    "l",
+    "f",
+    "d",
+    "s",
+    "day",
+    "g",
+    "h",
+    "at",
+    "yr",
+    "qtr",
+    "mon",
+    "wk",
+    "half",
+    "ltext",
+    "leap"
+   ],
+   "variables": {
+    "b": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "a byte",
+     "labels": [],
+     "missing_codes": [
+      ".a"
+     ],
+     "values": [
+      "1",
+      "-100",
+      "100",
+      null,
+      null,
+      "0"
+     ]
+    },
+    "i": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "an int",
+     "labels": [],
+     "missing_codes": [
+      ".z"
+     ],
+     "values": [
+      "300",
+      "-32767",
+      "32740",
+      null,
+      null,
+      "7"
+     ]
+    },
+    "l": {
+     "type": "Int",
+     "format": "%12.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [
+      ".b"
+     ],
+     "values": [
+      "70000",
+      "-2147483647",
+      "2147483620",
+      null,
+      null,
+      "0"
+     ]
+    },
+    "f": {
+     "type": "Float",
+     "format": "%9.0g",
+     "label": "a float, naïve",
+     "labels": [],
+     "missing_codes": [
+      ".a"
+     ],
+     "values": [
+      "1.5",
+      "-0.10000000149011612",
+      "16777216",
+      null,
+      null,
+      "0"
+     ]
+    },
+    "d": {
+     "type": "Float",
+     "format": "%10.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [
+      ".c"
+     ],
+     "values": [
+      "1.5",
+      "-0",
+      "1.0000000000000001e+300",
+      null,
+      null,
+      "0.10000000000000001"
+     ]
+    },
+    "s": {
+     "type": "Str",
+     "format": "%8s",
+     "label": "a text",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "a",
+      "",
+      "naïve",
+      "padded ",
+      "12345678",
+      "x y"
+     ]
+    },
+    "day": {
+     "type": "Date",
+     "format": "%td",
+     "label": "a day",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-3653",
+      "17347",
+      "-7306",
+      null,
+      "-3652",
+      "0"
+     ]
+    },
+    "g": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [
+      {
+       "code": "1",
+       "label": "low"
+      },
+      {
+       "code": "2",
+       "label": "high"
+      },
+      {
+       "code": "3",
+       "label": "eightchr"
+      },
+      {
+       "code": ".a",
+       "label": "refused"
+      }
+     ],
+     "missing_codes": [
+      ".a"
+     ],
+     "values": [
+      "1",
+      "2",
+      "1",
+      null,
+      null,
+      "3"
+     ]
+    },
+    "h": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    },
+    "at": {
+     "type": "DateTime",
+     "format": "%tc",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-315619200000",
+      "0",
+      "1",
+      null,
+      "-315619200001",
+      "1577836800000"
+     ]
+    },
+    "yr": {
+     "type": "Period:year",
+     "format": "%ty",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-10",
+      "0",
+      "49",
+      null,
+      "-1870",
+      "8029"
+     ]
+    },
+    "qtr": {
+     "type": "Period:quarter",
+     "format": "%tq",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-40",
+      "0",
+      "199",
+      null,
+      "-41",
+      "1"
+     ]
+    },
+    "mon": {
+     "type": "Period:month",
+     "format": "%tm",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-120",
+      "0",
+      "590",
+      null,
+      "-121",
+      "1"
+     ]
+    },
+    "wk": {
+     "type": "Int",
+     "format": "%tw",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0",
+      "52",
+      "3000",
+      null,
+      "-1",
+      "1"
+     ]
+    },
+    "half": {
+     "type": "Int",
+     "format": "%th",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0",
+      "2",
+      "119",
+      null,
+      "-1",
+      "1"
+     ]
+    },
+    "ltext": {
+     "type": "Str",
+     "format": "%9s",
+     "label": "a long text",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "long text, é, yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "",
+      "long text, é, yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "abcd",
+      "plain",
+      "été"
+     ]
+    },
+    "leap": {
+     "type": "DateTime",
+     "format": "%tC",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-315619200000",
+      "1483228800000",
+      "1483228800000",
+      null,
+      "-315619201000",
+      "1483315200000"
+     ]
+    }
+   }
+  },
+  "built_119.dta": {
+   "version": 119,
+   "most_significant_byte_first": false,
+   "label": "Built by hand",
+   "rows": 6,
+   "characteristics": 1,
+   "names": [
+    "b",
+    "i",
+    "l",
+    "f",
+    "d",
+    "s",
+    "day",
+    "g",
+    "h",
+    "at",
+    "yr",
+    "qtr",
+    "mon",
+    "wk",
+    "half",
+    "ltext",
+    "leap"
+   ],
+   "variables": {
+    "b": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "a byte",
+     "labels": [],
+     "missing_codes": [
+      ".a"
+     ],
+     "values": [
+      "1",
+      "-100",
+      "100",
+      null,
+      null,
+      "0"
+     ]
+    },
+    "i": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "an int",
+     "labels": [],
+     "missing_codes": [
+      ".z"
+     ],
+     "values": [
+      "300",
+      "-32767",
+      "32740",
+      null,
+      null,
+      "7"
+     ]
+    },
+    "l": {
+     "type": "Int",
+     "format": "%12.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [
+      ".b"
+     ],
+     "values": [
+      "70000",
+      "-2147483647",
+      "2147483620",
+      null,
+      null,
+      "0"
+     ]
+    },
+    "f": {
+     "type": "Float",
+     "format": "%9.0g",
+     "label": "a float, naïve",
+     "labels": [],
+     "missing_codes": [
+      ".a"
+     ],
+     "values": [
+      "1.5",
+      "-0.10000000149011612",
+      "16777216",
+      null,
+      null,
+      "0"
+     ]
+    },
+    "d": {
+     "type": "Float",
+     "format": "%10.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [
+      ".c"
+     ],
+     "values": [
+      "1.5",
+      "-0",
+      "1.0000000000000001e+300",
+      null,
+      null,
+      "0.10000000000000001"
+     ]
+    },
+    "s": {
+     "type": "Str",
+     "format": "%8s",
+     "label": "a text",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "a",
+      "",
+      "naïve",
+      "padded ",
+      "12345678",
+      "x y"
+     ]
+    },
+    "day": {
+     "type": "Date",
+     "format": "%td",
+     "label": "a day",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-3653",
+      "17347",
+      "-7306",
+      null,
+      "-3652",
+      "0"
+     ]
+    },
+    "g": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [
+      {
+       "code": "1",
+       "label": "low"
+      },
+      {
+       "code": "2",
+       "label": "high"
+      },
+      {
+       "code": "3",
+       "label": "eightchr"
+      },
+      {
+       "code": ".a",
+       "label": "refused"
+      }
+     ],
+     "missing_codes": [
+      ".a"
+     ],
+     "values": [
+      "1",
+      "2",
+      "1",
+      null,
+      null,
+      "3"
+     ]
+    },
+    "h": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    },
+    "at": {
+     "type": "DateTime",
+     "format": "%tc",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-315619200000",
+      "0",
+      "1",
+      null,
+      "-315619200001",
+      "1577836800000"
+     ]
+    },
+    "yr": {
+     "type": "Period:year",
+     "format": "%ty",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-10",
+      "0",
+      "49",
+      null,
+      "-1870",
+      "8029"
+     ]
+    },
+    "qtr": {
+     "type": "Period:quarter",
+     "format": "%tq",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-40",
+      "0",
+      "199",
+      null,
+      "-41",
+      "1"
+     ]
+    },
+    "mon": {
+     "type": "Period:month",
+     "format": "%tm",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-120",
+      "0",
+      "590",
+      null,
+      "-121",
+      "1"
+     ]
+    },
+    "wk": {
+     "type": "Int",
+     "format": "%tw",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0",
+      "52",
+      "3000",
+      null,
+      "-1",
+      "1"
+     ]
+    },
+    "half": {
+     "type": "Int",
+     "format": "%th",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0",
+      "2",
+      "119",
+      null,
+      "-1",
+      "1"
+     ]
+    },
+    "ltext": {
+     "type": "Str",
+     "format": "%9s",
+     "label": "a long text",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "long text, é, yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "",
+      "long text, é, yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "abcd",
+      "plain",
+      "été"
+     ]
+    },
+    "leap": {
+     "type": "DateTime",
+     "format": "%tC",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-315619200000",
+      "1483228800000",
+      "1483228800000",
+      null,
+      "-315619201000",
+      "1483315200000"
+     ]
+    }
+   }
+  },
+  "built_119_as_118.dta": {
+   "version": 119,
+   "most_significant_byte_first": false,
+   "label": "Built by hand",
+   "rows": 6,
+   "characteristics": 1,
+   "names": [
+    "b",
+    "i",
+    "l",
+    "f",
+    "d",
+    "s",
+    "day",
+    "g",
+    "h",
+    "at",
+    "yr",
+    "qtr",
+    "mon",
+    "wk",
+    "half",
+    "ltext",
+    "leap"
+   ],
+   "variables": {
+    "b": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "a byte",
+     "labels": [],
+     "missing_codes": [
+      ".a"
+     ],
+     "values": [
+      "1",
+      "-100",
+      "100",
+      null,
+      null,
+      "0"
+     ]
+    },
+    "i": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "an int",
+     "labels": [],
+     "missing_codes": [
+      ".z"
+     ],
+     "values": [
+      "300",
+      "-32767",
+      "32740",
+      null,
+      null,
+      "7"
+     ]
+    },
+    "l": {
+     "type": "Int",
+     "format": "%12.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [
+      ".b"
+     ],
+     "values": [
+      "70000",
+      "-2147483647",
+      "2147483620",
+      null,
+      null,
+      "0"
+     ]
+    },
+    "f": {
+     "type": "Float",
+     "format": "%9.0g",
+     "label": "a float, naïve",
+     "labels": [],
+     "missing_codes": [
+      ".a"
+     ],
+     "values": [
+      "1.5",
+      "-0.10000000149011612",
+      "16777216",
+      null,
+      null,
+      "0"
+     ]
+    },
+    "d": {
+     "type": "Float",
+     "format": "%10.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [
+      ".c"
+     ],
+     "values": [
+      "1.5",
+      "-0",
+      "1.0000000000000001e+300",
+      null,
+      null,
+      "0.10000000000000001"
+     ]
+    },
+    "s": {
+     "type": "Str",
+     "format": "%8s",
+     "label": "a text",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "a",
+      "",
+      "naïve",
+      "padded ",
+      "12345678",
+      "x y"
+     ]
+    },
+    "day": {
+     "type": "Date",
+     "format": "%td",
+     "label": "a day",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-3653",
+      "17347",
+      "-7306",
+      null,
+      "-3652",
+      "0"
+     ]
+    },
+    "g": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [
+      {
+       "code": "1",
+       "label": "low"
+      },
+      {
+       "code": "2",
+       "label": "high"
+      },
+      {
+       "code": "3",
+       "label": "eightchr"
+      },
+      {
+       "code": ".a",
+       "label": "refused"
+      }
+     ],
+     "missing_codes": [
+      ".a"
+     ],
+     "values": [
+      "1",
+      "2",
+      "1",
+      null,
+      null,
+      "3"
+     ]
+    },
+    "h": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    },
+    "at": {
+     "type": "DateTime",
+     "format": "%tc",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-315619200000",
+      "0",
+      "1",
+      null,
+      "-315619200001",
+      "1577836800000"
+     ]
+    },
+    "yr": {
+     "type": "Period:year",
+     "format": "%ty",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-10",
+      "0",
+      "49",
+      null,
+      "-1870",
+      "8029"
+     ]
+    },
+    "qtr": {
+     "type": "Period:quarter",
+     "format": "%tq",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-40",
+      "0",
+      "199",
+      null,
+      "-41",
+      "1"
+     ]
+    },
+    "mon": {
+     "type": "Period:month",
+     "format": "%tm",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-120",
+      "0",
+      "590",
+      null,
+      "-121",
+      "1"
+     ]
+    },
+    "wk": {
+     "type": "Int",
+     "format": "%tw",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0",
+      "52",
+      "3000",
+      null,
+      "-1",
+      "1"
+     ]
+    },
+    "half": {
+     "type": "Int",
+     "format": "%th",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0",
+      "2",
+      "119",
+      null,
+      "-1",
+      "1"
+     ]
+    },
+    "ltext": {
+     "type": "Str",
+     "format": "%9s",
+     "label": "a long text",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "long text, é, yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "",
+      "long text, é, yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "abcd",
+      "plain",
+      "été"
+     ]
+    },
+    "leap": {
+     "type": "DateTime",
+     "format": "%tC",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-315619200000",
+      "1483228800000",
+      "1483228800000",
+      null,
+      "-315619201000",
+      "1483315200000"
+     ]
+    }
+   },
+   "long_text_as_118": true
+  },
+  "built_118_binary.dta": {
+   "version": 118,
+   "most_significant_byte_first": false,
+   "label": "Built by hand",
+   "rows": 6,
+   "characteristics": 1,
+   "names": [
+    "b",
+    "i",
+    "l",
+    "f",
+    "d",
+    "s",
+    "day",
+    "g",
+    "h",
+    "at",
+    "yr",
+    "qtr",
+    "mon",
+    "wk",
+    "half",
+    "ltext",
+    "leap"
+   ],
+   "variables": {
+    "b": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "a byte",
+     "labels": [],
+     "missing_codes": [
+      ".a"
+     ],
+     "values": [
+      "1",
+      "-100",
+      "100",
+      null,
+      null,
+      "0"
+     ]
+    },
+    "i": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "an int",
+     "labels": [],
+     "missing_codes": [
+      ".z"
+     ],
+     "values": [
+      "300",
+      "-32767",
+      "32740",
+      null,
+      null,
+      "7"
+     ]
+    },
+    "l": {
+     "type": "Int",
+     "format": "%12.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [
+      ".b"
+     ],
+     "values": [
+      "70000",
+      "-2147483647",
+      "2147483620",
+      null,
+      null,
+      "0"
+     ]
+    },
+    "f": {
+     "type": "Float",
+     "format": "%9.0g",
+     "label": "a float, naïve",
+     "labels": [],
+     "missing_codes": [
+      ".a"
+     ],
+     "values": [
+      "1.5",
+      "-0.10000000149011612",
+      "16777216",
+      null,
+      null,
+      "0"
+     ]
+    },
+    "d": {
+     "type": "Float",
+     "format": "%10.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [
+      ".c"
+     ],
+     "values": [
+      "1.5",
+      "-0",
+      "1.0000000000000001e+300",
+      null,
+      null,
+      "0.10000000000000001"
+     ]
+    },
+    "s": {
+     "type": "Str",
+     "format": "%8s",
+     "label": "a text",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "a",
+      "",
+      "naïve",
+      "padded ",
+      "12345678",
+      "x y"
+     ]
+    },
+    "day": {
+     "type": "Date",
+     "format": "%td",
+     "label": "a day",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-3653",
+      "17347",
+      "-7306",
+      null,
+      "-3652",
+      "0"
+     ]
+    },
+    "g": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [
+      {
+       "code": "1",
+       "label": "low"
+      },
+      {
+       "code": "2",
+       "label": "high"
+      },
+      {
+       "code": "3",
+       "label": "eightchr"
+      },
+      {
+       "code": ".a",
+       "label": "refused"
+      }
+     ],
+     "missing_codes": [
+      ".a"
+     ],
+     "values": [
+      "1",
+      "2",
+      "1",
+      null,
+      null,
+      "3"
+     ]
+    },
+    "h": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    },
+    "at": {
+     "type": "DateTime",
+     "format": "%tc",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-315619200000",
+      "0",
+      "1",
+      null,
+      "-315619200001",
+      "1577836800000"
+     ]
+    },
+    "yr": {
+     "type": "Period:year",
+     "format": "%ty",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-10",
+      "0",
+      "49",
+      null,
+      "-1870",
+      "8029"
+     ]
+    },
+    "qtr": {
+     "type": "Period:quarter",
+     "format": "%tq",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-40",
+      "0",
+      "199",
+      null,
+      "-41",
+      "1"
+     ]
+    },
+    "mon": {
+     "type": "Period:month",
+     "format": "%tm",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-120",
+      "0",
+      "590",
+      null,
+      "-121",
+      "1"
+     ]
+    },
+    "wk": {
+     "type": "Int",
+     "format": "%tw",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0",
+      "52",
+      "3000",
+      null,
+      "-1",
+      "1"
+     ]
+    },
+    "half": {
+     "type": "Int",
+     "format": "%th",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0",
+      "2",
+      "119",
+      null,
+      "-1",
+      "1"
+     ]
+    },
+    "ltext": {
+     "type": "Str",
+     "format": "%9s",
+     "label": "a long text",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "long text, é, yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "",
+      "long text, é, yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      null,
+      "plain",
+      "été"
+     ]
+    },
+    "leap": {
+     "type": "DateTime",
+     "format": "%tC",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-315619200000",
+      "1483228800000",
+      "1483228800000",
+      null,
+      "-315619201000",
+      "1483315200000"
+     ]
+    }
+   }
+  },
+  "built_118_msf.dta": {
+   "version": 118,
+   "most_significant_byte_first": true,
+   "label": "Built by hand",
+   "rows": 6,
+   "characteristics": 1,
+   "names": [
+    "b",
+    "i",
+    "l",
+    "f",
+    "d",
+    "s",
+    "day",
+    "g",
+    "h",
+    "at",
+    "yr",
+    "qtr",
+    "mon",
+    "wk",
+    "half",
+    "leap"
+   ],
+   "variables": {
+    "b": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "a byte",
+     "labels": [],
+     "missing_codes": [
+      ".a"
+     ],
+     "values": [
+      "1",
+      "-100",
+      "100",
+      null,
+      null,
+      "0"
+     ]
+    },
+    "i": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "an int",
+     "labels": [],
+     "missing_codes": [
+      ".z"
+     ],
+     "values": [
+      "300",
+      "-32767",
+      "32740",
+      null,
+      null,
+      "7"
+     ]
+    },
+    "l": {
+     "type": "Int",
+     "format": "%12.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [
+      ".b"
+     ],
+     "values": [
+      "70000",
+      "-2147483647",
+      "2147483620",
+      null,
+      null,
+      "0"
+     ]
+    },
+    "f": {
+     "type": "Float",
+     "format": "%9.0g",
+     "label": "a float, naïve",
+     "labels": [],
+     "missing_codes": [
+      ".a"
+     ],
+     "values": [
+      "1.5",
+      "-0.10000000149011612",
+      "16777216",
+      null,
+      null,
+      "0"
+     ]
+    },
+    "d": {
+     "type": "Float",
+     "format": "%10.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [
+      ".c"
+     ],
+     "values": [
+      "1.5",
+      "-0",
+      "1.0000000000000001e+300",
+      null,
+      null,
+      "0.10000000000000001"
+     ]
+    },
+    "s": {
+     "type": "Str",
+     "format": "%8s",
+     "label": "a text",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "a",
+      "",
+      "naïve",
+      "padded ",
+      "12345678",
+      "x y"
+     ]
+    },
+    "day": {
+     "type": "Date",
+     "format": "%td",
+     "label": "a day",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-3653",
+      "17347",
+      "-7306",
+      null,
+      "-3652",
+      "0"
+     ]
+    },
+    "g": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [
+      {
+       "code": "1",
+       "label": "low"
+      },
+      {
+       "code": "2",
+       "label": "high"
+      },
+      {
+       "code": "3",
+       "label": "eightchr"
+      },
+      {
+       "code": ".a",
+       "label": "refused"
+      }
+     ],
+     "missing_codes": [
+      ".a"
+     ],
+     "values": [
+      "1",
+      "2",
+      "1",
+      null,
+      null,
+      "3"
+     ]
+    },
+    "h": {
+     "type": "Int",
+     "format": "%8.0g",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    },
+    "at": {
+     "type": "DateTime",
+     "format": "%tc",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-315619200000",
+      "0",
+      "1",
+      null,
+      "-315619200001",
+      "1577836800000"
+     ]
+    },
+    "yr": {
+     "type": "Period:year",
+     "format": "%ty",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-10",
+      "0",
+      "49",
+      null,
+      "-1870",
+      "8029"
+     ]
+    },
+    "qtr": {
+     "type": "Period:quarter",
+     "format": "%tq",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-40",
+      "0",
+      "199",
+      null,
+      "-41",
+      "1"
+     ]
+    },
+    "mon": {
+     "type": "Period:month",
+     "format": "%tm",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-120",
+      "0",
+      "590",
+      null,
+      "-121",
+      "1"
+     ]
+    },
+    "wk": {
+     "type": "Int",
+     "format": "%tw",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0",
+      "52",
+      "3000",
+      null,
+      "-1",
+      "1"
+     ]
+    },
+    "half": {
+     "type": "Int",
+     "format": "%th",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0",
+      "2",
+      "119",
+      null,
+      "-1",
+      "1"
+     ]
+    },
+    "leap": {
+     "type": "DateTime",
+     "format": "%tC",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-315619200000",
+      "1483228800000",
+      "1483228800000",
+      null,
+      "-315619201000",
+      "1483315200000"
+     ]
+    }
+   }
+  }
+ }
+}

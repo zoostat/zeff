@@ -13,6 +13,7 @@ Read a data file into a frame
 - `import("data/wages.arrow")`: an Arrow or Feather file, with the types, labels and categories it holds.
 - `import("data/wages.parquet", columns: [worker, year, wage])`: a Parquet file, and only the columns named.
 - `import("data/survey.xlsx", sheet: "Wave 2", range: "A3:F500")`: one sheet of an Excel workbook, and the cells named.
+- `import("data/survey.dta")`: a Stata file of any version from 102 to 119, with its labels, value labels and dates.
 
 ## Description
 Reads a file in the project (`import("data/wages.csv")`) or in a declared data root
@@ -20,7 +21,7 @@ Reads a file in the project (`import("data/wages.csv")`) or in a declared data r
 when the extension does not say. A file is also known by its first bytes. An Excel workbook, a
 PDF or a zip archive that is named `wages.csv` is refused by its real kind (Z0612), and never read
 as text. This release reads
-delimited text, Excel and OpenDocument workbooks, Arrow files and Parquet files. Delimited text is CSV, TSV and text files, following RFC 4180. The delimiter is detected from the
+delimited text, Excel and OpenDocument workbooks, Arrow files, Parquet files and Stata files. Delimited text is CSV, TSV and text files, following RFC 4180. The delimiter is detected from the
 first line when it is `;` or a tab, and every option of a delimited file is offered. They are another quote character or none (`quote:`), a decimal comma (`decimal: ","`, which makes `;` the usual
 delimiter), grouped digits (`thousands: "."`), and a file that is not UTF-8 (`encoding:
 "windows-1252"`, any name of the WHATWG list). The other formats of section 6.1 arrive later in release
@@ -90,6 +91,33 @@ as `#N/A`, is read as `NA`, and a note counts them. Of the cleaning options a wo
 `na_values:`, `types:` and `names:`. A workbook protected by a password is refused (Z0612). In
 a browser the reader of workbooks is fetched as that of Parquet files is.
 
+A Stata file, `.dta`, is read in each version of the format from 102 to 119, from the oldest
+files to those Stata writes today. Each variable keeps the type the file gives it. A `byte`,
+an `int` and a `long` are Int, a `float` and a `double` are Float, and text of either kind,
+`str` or `strL`, is Str. The label of a variable and its display format come with it, and the
+label of the data is in the note. Value labels come with their variable, which stays a number,
+and `describe` marks it `(lab)`. Stata has 27 missing values, `.` and `.a` to `.z`, and each
+is read as `NA`. The letters met are kept in the `missing_codes` of the variable, and a note
+counts the values. A date, shown by the format `%td`, is a Date, and a clock time, `%tc`, is a
+DateTime. A count of years, quarters or months, `%ty`, `%tq` or `%tm`, is a Period. A count of
+weeks or half-years, `%tw` or `%th`, stays the number Stata holds, with a note, since Zeff has
+no period of either. A time by `%tC`, which counts leap seconds, is read as the time of day it
+names in UTC. A day outside the years 100 to 9999, where Stata shows a missing value, is read
+as the day it counts, with a note. A file before version 118 names no encoding, and its text
+is read as Windows-1252 unless `encoding:` names another. From version 118 the text is UTF-8.
+Some of what a file holds is not read: its notes and other characteristics, the order it is
+sorted by and its time stamp. A note says so where the file has characteristics. A file of
+version 120 or 121, which Stata 18 writes for a dataset with alias variables, is refused by
+its version (Z0612). Of the options, a Stata file takes `format:`, `encoding:` and `names:`.
+A file that `save` wrote comes back value for value, a category as its codes with their
+labels, and true and false as 1 and 0.
+
+No Stata wrote a file that the checks of this reader read. The files are those `save` wrote,
+those R's `haven` 2.5.5 and `foreign` 0.8.91 wrote, and files of each older version built byte
+by byte from the published layouts. R reads each as `import` does, but for the cases named
+under "Coming from R or Stata". No program at hand writes or reads the value labels of
+versions 102 to 105, and they are read by one published description of their layout.
+
 ## Arguments
 - path: The file, written with `/` from the project folder, or `root:file` for a data root. A path
   outside the project is refused (Z0701), and one that differs only in case from the file's real
@@ -127,7 +155,8 @@ a browser the reader of workbooks is fetched as that of Parquet files is.
 - encoding: The file's encoding when it is not UTF-8, by its name on the WHATWG list:
   `"windows-1252"` for files from Western European Windows programs, `"iso-8859-15"`, `"utf-16le"`
   for Unicode text exported by Excel, `"shift_jis"`. A byte the encoding cannot decode stops the
-  import naming the row (Z0608).
+  import naming the row (Z0608). A Stata file before version 118 is read as Windows-1252 when
+  this is omitted, and the option names another encoding for it.
 - na_values: Values read as missing besides the empty cell, `NA` and `.`, as numbers or text:
   `na_values: [-99, -98]`. In a workbook a cell of text that is one of them, and a cell of a
   number equal to one of them, is missing, and `NA` and `.` are text like any other.
@@ -162,6 +191,7 @@ Write the name as it is: `import("zeff:wages.csv")`. A file of the project is wr
 | import("f.csv", types: {id: Str}) | read.csv("f.csv", colClasses = c(id = "character")) | import delimited "f.csv", stringcols(1) clear |
 | import("f.csv", na_values: [-99]) | read.csv("f.csv", na.strings = c("", "NA", "-99")) | import delimited "f.csv", clear, then mvdecode _all, mv(-99) |
 | import("f.xlsx", sheet: "Wave 2", range: "A3:F500") | readxl::read_excel("f.xlsx", sheet = "Wave 2", range = "A3:F500") | import excel "f.xlsx", sheet("Wave 2") cellrange(A3:F500) firstrow clear |
+| import("data/survey.dta") | haven::read_dta("data/survey.dta") | use "data/survey.dta", clear |
 
 R's `read.csv` reads a column of numbers that holds one stray word as text, the whole column,
 and says nothing. Stata's `import delimited` makes it a string variable. Here the type guessed
@@ -175,7 +205,16 @@ and `fread` calls `V1`. Here it is `v1`, with a note. A Parquet file is read in 
 `arrow::read_parquet(path)`, and `col_select = c("worker", "wage")` there is `columns:` here.
 A factor that R wrote without a dictionary comes back in R with its levels in the order met
 and no word of it. Here a note says so. R's `readxl` reads a cell shown as a date as a
-POSIXct, a date and time, where a column of dates alone is a Date here.
+POSIXct, a date and time, where a column of dates alone is a Date here. A Stata file is read
+in R with `haven::read_dta`, which gives a labelled variable a class of its own and keeps `.a`
+as a tagged `NA`. Here the variable is a number with its value labels, and the letters are in
+`missing_codes`. `haven` leaves a count of months, quarters or years as a number from 1960,
+where it is a Period here. `haven` 2.5.5 departs from the format in three places. It loses the
+value labels of a file of version 108 or older, and refuses versions 102 and 103. It leaves the
+leap seconds in a `%tC` time, which is then 27 seconds late from 2017. It reads the long text
+of a version 119 file as empty. For Stata 13 and earlier `haven` writes text as UTF-8, where
+Stata wrote the encoding of its machine. Such a file is read with `encoding: "utf-8"` here, and
+with `encoding = "UTF-8"` in R.
 
 ## Related tasks
 - To write a frame to a file, use `save`.
@@ -336,3 +375,13 @@ frame: 400 rows × 4 variables
   founded    Date            400         0   1990-11-06
 note: zeff:firms.xlsx read as Excel: 400 rows × 4 variables from its one sheet `Sheet1`, cells A1:D401. A workbook carries no labels, value labels or categories (line 16)
 note: 13 values of industry read as NA from na_values "Agriculture" (line 16)
+
+// A Stata file: each variable has the type, the label and the value labels the file gives it. The file ships with Zeff, written as `save` writes one.
+> import("zeff:sleep.dta").describe()
+frame: 20 rows × 3 variables
+
+  variable   type        non-missing   missing   example
+  extra      Float                20         0   0.7
+  group      Int (lab)            20         0   dextro-hyoscyamine
+  id         Int                  20         0   1
+note: zeff:sleep.dta read as Stata, version 118: 20 rows × 3 variables. The file carries labels for 3 variables and value labels for 1 variable (line 17)

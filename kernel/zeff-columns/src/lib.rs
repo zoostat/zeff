@@ -14,6 +14,7 @@
 
 mod column;
 mod declaration;
+pub mod dta_read;
 pub mod dta_write;
 mod foreign;
 mod grouping;

@@ -2045,3 +2045,9 @@ Language Reference, section 6.1, "Saving". The paragraph said that `save` writes
 
 The register gains #411, raised by this step and decided by the recommended option under the owner's standing rule of 12 November 2026. A Stata file cannot hold every value and every name a frame holds, and the specification said only that names are shortened and that a missing value is `.`. The entry records the versions written, the type each variable takes, the rules for names, labels, text, dates and periods, each case the note names, and what the owner may change.
 
+
+## 18 December 2026 — zeff_language_reference.md, section 4.3; zeff_open_decisions.md, #412: Stata files read (#412; release 0.11.0, step 22b)
+
+Language Reference, section 4.3, point 2. The row of `Period` named Stata's `%ty`, `%th`, `%tq`, `%tm` and `%tw` formats as its sources. A Period has the frequencies year, quarter, month, week and day, as the same row says, so it has none for Stata's half-year, `%th`. Its week is the week of ISO 8601, and Stata's `%tw` counts 52 weeks to a year from 1 January, so a `%tw` count read as a Period would name another week in nearly every value. The row now names `%ty`, `%tq` and `%tm`, and a count by `%th` or `%tw` is read as the number it is, with a note (#412).
+
+The register gains #412, raised by this step and decided by the recommended option under the owner's standing rule of 12 November 2026. Section 6.1 gives the reader of Stata files one row. The entry records what the row leaves open: the thirteen versions read, the type each variable takes, value labels on a variable that stays a number, the letters of the missing values, dates, times with and without leap seconds, periods, the encoding of the text before version 118, and what of a file is not read.
