@@ -155,6 +155,11 @@ pub struct ImportRequest {
     pub decimal: Option<String>,
     pub thousands: Option<String>,
     pub encoding: Option<String>,
+    /// `sheet:` of a workbook, by its name or by its number from 1.
+    pub sheet_name: Option<String>,
+    pub sheet_number: Option<i64>,
+    /// `range:` of a workbook, as written.
+    pub range: Option<String>,
 }
 
 impl ImportRequest {
@@ -176,6 +181,10 @@ impl ImportRequest {
             // Only where it is given, so that an entry cached before `format:` is still found.
             Some(format) => format!(";format={format:?}"),
             None => String::new(),
+        } + &match (&self.sheet_name, self.sheet_number, &self.range) {
+            // Only where one is given, as `format:`.
+            (None, None, None) => String::new(),
+            (name, number, range) => format!(";sheet={name:?}/{number:?};range={range:?}"),
         }
     }
 }

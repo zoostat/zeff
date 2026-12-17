@@ -1,0 +1,105 @@
+{
+ "reference": {
+  "software": "R version 4.6.0 (2026-04-24)",
+  "note": "each cell's kind and value as the sheet's XML holds them, read with xml2"
+ },
+ "sheets": [
+  "Sheet1",
+  "Notes"
+ ],
+ "names": [
+  "id",
+  "x",
+  "flag",
+  "note",
+  "day",
+  "at",
+  "span"
+ ],
+ "rows": 3,
+ "cells": [
+  [
+   {
+    "kind": "float",
+    "value": "1"
+   },
+   {
+    "kind": "float",
+    "value": "2"
+   },
+   {
+    "kind": "float",
+    "value": "3"
+   }
+  ],
+  [
+   {
+    "kind": "float",
+    "value": "1.5"
+   },
+   null,
+   {
+    "kind": "float",
+    "value": "-0.25"
+   }
+  ],
+  [
+   {
+    "kind": "boolean",
+    "value": "true"
+   },
+   {
+    "kind": "boolean",
+    "value": "false"
+   },
+   null
+  ],
+  [
+   {
+    "kind": "string",
+    "value": "plain"
+   },
+   {
+    "kind": "string",
+    "value": "naïve café"
+   },
+   {
+    "kind": "string",
+    "value": "spans two"
+   }
+  ],
+  [
+   {
+    "kind": "date",
+    "value": "2023-03-15"
+   },
+   {
+    "kind": "date",
+    "value": "1969-12-31"
+   },
+   null
+  ],
+  [
+   {
+    "kind": "date",
+    "value": "2026-01-31T09:30:00"
+   },
+   null,
+   {
+    "kind": "date",
+    "value": "2000-02-29T23:59:59"
+   }
+  ],
+  [
+   {
+    "kind": "time",
+    "value": "PT9H30M15S"
+   },
+   {
+    "kind": "time",
+    "value": "PT36H"
+   },
+   null
+  ]
+ ]
+}

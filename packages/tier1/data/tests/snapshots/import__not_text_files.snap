@@ -9,7 +9,7 @@ error[Z0612]: `data/workbook.csv` is an Excel workbook, not delimited text
 1 | import("data/workbook.csv")
   |        ^^^^^^^^^^^^^^^^^^^ its first bytes say what it is
   |
-  = help: `import` reads Excel files from release 0.11.0. Until then, save it as CSV from the program that made it, and import that
+  = help: read it with `format: "xlsx"`, or give the file the extension `.xlsx`
 
 > import("data/old_workbook.csv")
 error[Z0612]: `data/old_workbook.csv` is an Excel workbook, not delimited text
@@ -18,7 +18,7 @@ error[Z0612]: `data/old_workbook.csv` is an Excel workbook, not delimited text
 1 | import("data/old_workbook.csv")
   |        ^^^^^^^^^^^^^^^^^^^^^^^ its first bytes say what it is
   |
-  = help: `import` reads Excel files from release 0.11.0. Until then, save it as CSV from the program that made it, and import that
+  = help: read it with `format: "xlsx"`, or give the file the extension `.xlsx`
 
 > import("data/spreadsheet.csv")
 error[Z0612]: `data/spreadsheet.csv` is an OpenDocument spreadsheet, not delimited text
@@ -27,7 +27,7 @@ error[Z0612]: `data/spreadsheet.csv` is an OpenDocument spreadsheet, not delimit
 1 | import("data/spreadsheet.csv")
   |        ^^^^^^^^^^^^^^^^^^^^^^ its first bytes say what it is
   |
-  = help: `import` reads OpenDocument files from release 0.11.0. Until then, save it as CSV from the program that made it, and import that
+  = help: read it with `format: "ods"`, or give the file the extension `.ods`
 
 > import("data/document.csv")
 error[Z0612]: `data/document.csv` is a Word document, not a data file
@@ -111,25 +111,27 @@ error[Z0612]: `data/xz.csv` is an xz-compressed file, which `import` does not un
   = help: unpack it and import the file inside
 
 > import("data/wages.xlsx")
-error[Z0612]: `import` reads Excel files from release 0.11.0. This release reads delimited text, Parquet and Arrow
+error[Z0612]: `data/wages.xlsx` is not a whole file of an Excel workbook
  --> scripts/main.zeff:1:8
   |
 1 | import("data/wages.xlsx")
-  |        ^^^^^^^^^^^^^^^^^ Excel is not read yet
+  |        ^^^^^^^^^^^^^^^^^ the file is damaged, cut short, or of another kind
   |
-  = help: save it as CSV from the program that made it, and import that
+  = help: save the file again from the program that made it
+  = help: the Excel reader says: Xlsx error, Zip error, not a zip archive as the format says (no end record)
 
 > import("data/wages.xls")
-error[Z0612]: `import` reads Excel files from release 0.11.0. This release reads delimited text, Parquet and Arrow
+error[Z0612]: `data/wages.xls` is not a whole file of an Excel workbook
  --> scripts/main.zeff:1:8
   |
 1 | import("data/wages.xls")
-  |        ^^^^^^^^^^^^^^^^ Excel is not read yet
+  |        ^^^^^^^^^^^^^^^^ the file is damaged, cut short, or of another kind
   |
-  = help: save it as CSV from the program that made it, and import that
+  = help: save the file again from the program that made it
+  = help: the Excel reader says: Xls error, Cfb error, Invalid CFB file (12 bytes is too small)
 
 > import("data/wages.sav")
-error[Z0612]: `import` reads SPSS files from release 1.1. This release reads delimited text, Parquet and Arrow
+error[Z0612]: `import` reads SPSS files from release 1.1. This release reads delimited text, Excel, OpenDocument, Parquet and Arrow
  --> scripts/main.zeff:1:8
   |
 1 | import("data/wages.sav")
@@ -175,22 +177,24 @@ error[Z0612]: `data/report.pdf` is a PDF document, not a data file
   = help: `import` reads tables of data. Export the table as CSV from the program that made the file
 
 > import("data/wages")
-error[Z0612]: `import` reads Excel files from release 0.11.0. This release reads delimited text, Parquet and Arrow
+error[Z0612]: `data/wages` is not a whole file of an Excel workbook
  --> scripts/main.zeff:1:8
   |
 1 | import("data/wages")
-  |        ^^^^^^^^^^^^ Excel is not read yet
+  |        ^^^^^^^^^^^^ the file is damaged, cut short, or of another kind
   |
-  = help: save it as CSV from the program that made it, and import that
+  = help: save the file again from the program that made it
+  = help: the Excel reader says: Xlsx error, Zip error, not a zip archive as the format says (no end record)
 
 > import("data/workbook.csv", format: "xlsx")
-error[Z0612]: `import` reads Excel files from release 0.11.0. This release reads delimited text, Parquet and Arrow
- --> scripts/main.zeff:1:37
+error[Z0612]: `data/workbook.csv` is not a whole file of an Excel workbook
+ --> scripts/main.zeff:1:8
   |
 1 | import("data/workbook.csv", format: "xlsx")
-  |                                     ^^^^^^ Excel is not read yet
+  |        ^^^^^^^^^^^^^^^^^^^ the file is damaged, cut short, or of another kind
   |
-  = help: save it as CSV from the program that made it, and import that
+  = help: save the file again from the program that made it
+  = help: the Excel reader says: Xlsx error, Zip error, not a zip archive as the format says (no end record)
 
 > import("data/workbook.csv", format: "parquet")
 error[Z0612]: `data/workbook.csv` is an Excel workbook, not a Parquet file
@@ -199,7 +203,7 @@ error[Z0612]: `data/workbook.csv` is an Excel workbook, not a Parquet file
 1 | import("data/workbook.csv", format: "parquet")
   |        ^^^^^^^^^^^^^^^^^^^ its first bytes say what it is
   |
-  = help: `import` reads Excel files from release 0.11.0. Until then, save it as CSV from the program that made it, and import that
+  = help: read it with `format: "xlsx"`, or give the file the extension `.xlsx`
 
 > import("data/workbook.csv", format: "csv")
 error[Z0612]: `data/workbook.csv` is an Excel workbook, not delimited text
@@ -208,7 +212,7 @@ error[Z0612]: `data/workbook.csv` is an Excel workbook, not delimited text
 1 | import("data/workbook.csv", format: "csv")
   |        ^^^^^^^^^^^^^^^^^^^ its first bytes say what it is
   |
-  = help: `import` reads Excel files from release 0.11.0. Until then, save it as CSV from the program that made it, and import that
+  = help: read it with `format: "xlsx"`, or give the file the extension `.xlsx`
 
 > import("data/workbook.csv", encoding: "windows-1252")
 error[Z0612]: `data/workbook.csv` is an Excel workbook, not delimited text
@@ -217,19 +221,20 @@ error[Z0612]: `data/workbook.csv` is an Excel workbook, not delimited text
 1 | import("data/workbook.csv", encoding: "windows-1252")
   |        ^^^^^^^^^^^^^^^^^^^ its first bytes say what it is
   |
-  = help: `import` reads Excel files from release 0.11.0. Until then, save it as CSV from the program that made it, and import that
+  = help: read it with `format: "xlsx"`, or give the file the extension `.xlsx`
 
 > import("data/text.xlsx")
-error[Z0612]: `import` reads Excel files from release 0.11.0. This release reads delimited text, Parquet and Arrow
+error[Z0612]: `data/text.xlsx` is not a whole file of an Excel workbook
  --> scripts/main.zeff:1:8
   |
 1 | import("data/text.xlsx")
-  |        ^^^^^^^^^^^^^^^^ Excel is not read yet
+  |        ^^^^^^^^^^^^^^^^ the file is damaged, cut short, or of another kind
   |
-  = help: save it as CSV from the program that made it, and import that
+  = help: save the file again from the program that made it
+  = help: the Excel reader says: Xlsx error, Zip error, not a zip archive as the format says (no end record)
 
 > import("data/text.sav")
-error[Z0612]: `import` reads SPSS files from release 1.1. This release reads delimited text, Parquet and Arrow
+error[Z0612]: `import` reads SPSS files from release 1.1. This release reads delimited text, Excel, OpenDocument, Parquet and Arrow
  --> scripts/main.zeff:1:8
   |
 1 | import("data/text.sav")
@@ -245,11 +250,11 @@ error[Z0612]: `data/workbook.csv` is an Excel workbook, not delimited text
 2 | import(path)
   |        ^^^^ its first bytes say what it is
   |
-  = help: `import` reads Excel files from release 0.11.0. Until then, save it as CSV from the program that made it, and import that
+  = help: read it with `format: "xlsx"`, or give the file the extension `.xlsx`
 
 > let kind = "spss"
 > import("data/text.sav", format: kind)
-error[Z0612]: `import` reads SPSS files from release 1.1. This release reads delimited text, Parquet and Arrow
+error[Z0612]: `import` reads SPSS files from release 1.1. This release reads delimited text, Excel, OpenDocument, Parquet and Arrow
  --> scripts/main.zeff:2:33
   |
 2 | import("data/text.sav", format: kind)

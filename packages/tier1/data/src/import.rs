@@ -2,8 +2,10 @@
 
 use crate::csv::{CsvOptions, NameRule, TypeSpec};
 use crate::reader::{
-    Asked, Place, ReadOptions, Refused, choose, format_named, import_params, not_taken,
+    Asked, Place, ReadOptions, Refused, WorkbookOptions, choose, format_named, import_params,
+    not_taken,
 };
+use zeff_columns::workbook::Sheet;
 use zeff_core::display::format_float;
 use zeff_core::runtime::{Args, CallContext, Fail, fail};
 use zeff_core::value::{Frame, Value};
@@ -19,12 +21,14 @@ const QUOTE: usize = 3;
 const DECIMAL: usize = 4;
 const HEADER: usize = 5;
 const SKIP: usize = 6;
-const COLUMNS: usize = 7;
-const ENCODING: usize = 8;
-const NA_VALUES: usize = 9;
-const TYPES: usize = 10;
-const NAMES: usize = 11;
-const THOUSANDS: usize = 12;
+const SHEET: usize = 7;
+const RANGE: usize = 8;
+const COLUMNS: usize = 9;
+const ENCODING: usize = 10;
+const NA_VALUES: usize = 11;
+const TYPES: usize = 12;
+const NAMES: usize = 13;
+const THOUSANDS: usize = 14;
 
 pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> {
     let Some(Value::Str(path)) = args.take(PATH) else {
@@ -253,9 +257,20 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
                     },
                 )
                 .help(if name == "columns" {
+                    let whole = match format.what.strip_prefix("a ").or_else(|| format.what.strip_prefix("an ")) {
+                        Some(_) => {
+                            let mut chars = format.what.chars();
+                            chars.next().map_or(String::new(), |first| first.to_uppercase().chain(chars).collect())
+                        }
+                        None => format!("A file of {}", format.what),
+                    };
                     format!(
-                        "leave `columns:` out, and keep the columns wanted with `select`. A file of {} is read whole",
-                        format.what
+                        "leave `columns:` out, and keep the columns wanted with `select`. {whole} is read whole"
+                    )
+                } else if name == "sheet" || name == "range" {
+                    format!(
+                        "leave `{name}:` out. It chooses the cells of a workbook, and {} has no sheets",
+                        if format.name == "csv" { "a file of delimited text" } else { format.what }
                     )
                 } else {
                     format!(
@@ -283,9 +298,46 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
             Some(Asked { names, span })
         }
     };
+    // The sheet, by its name or its number from 1, and the rectangle of cells.
+    let sheet = match args.get(SHEET) {
+        Some(Value::Str(name)) => Some(Sheet::Name(name.clone())),
+        Some(Value::Int(n)) if *n >= 1 => Some(Sheet::Number(*n as usize)),
+        Some(Value::Int(n)) => {
+            return Err(fail(
+                Diagnostic::error("Z0401", format!("`sheet:` cannot be {n}"))
+                    .in_file(ctx.script)
+                    .primary(ctx.span_of(SHEET), "sheets are counted from 1")
+                    .help("write the sheet's name, as in `sheet: \"Wages\"`, or its number from 1, as in `sheet: 2`"),
+            ));
+        }
+        _ => None,
+    };
+    let range = match args.get(RANGE) {
+        Some(Value::Str(text)) => {
+            if zeff_columns::workbook::parse_range(text).is_none() {
+                return Err(fail(
+                    Diagnostic::error("Z0401", format!("`range: \"{text}\"` is not a range of cells"))
+                        .in_file(ctx.script)
+                        .primary(ctx.span_of(RANGE), "not a range")
+                        .help("write the first and last cells as the spreadsheet does, as in `range: \"A2:F500\"`, or the first cell alone, `range: \"B3\"`"),
+                ));
+            }
+            Some(text.trim().to_owned())
+        }
+        _ => None,
+    };
+    let given_at = |at: usize| args.get(at).is_some().then(|| ctx.span_of(at));
+    let workbook = WorkbookOptions {
+        sheet,
+        range,
+        sheet_span: given_at(SHEET),
+        range_span: given_at(RANGE),
+        types_span: given_at(TYPES),
+    };
     let mut options = ReadOptions {
         text: options,
         columns,
+        workbook,
     };
     chosen.settle(&mut options);
     let place = Place {
@@ -381,6 +433,8 @@ mod tests {
             ("decimal", DECIMAL),
             ("header", HEADER),
             ("skip", SKIP),
+            ("sheet", SHEET),
+            ("range", RANGE),
             ("columns", COLUMNS),
             ("encoding", ENCODING),
             ("na_values", NA_VALUES),
@@ -390,6 +444,6 @@ mod tests {
         ] {
             assert_eq!(position(name), at, "{name}");
         }
-        assert_eq!(crate::reader::import_params().len(), 13);
+        assert_eq!(crate::reader::import_params().len(), 15);
     }
 }

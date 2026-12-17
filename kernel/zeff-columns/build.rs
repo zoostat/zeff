@@ -17,12 +17,13 @@ use std::path::{Path, PathBuf};
 /// The crates whose sources decide what the readers give, by their folders from the
 /// workspace's root. A test of this crate holds the list to the lock file
 /// (`tests/readers_file.rs`).
-const CRATES: [&str; 7] = [
+const CRATES: [&str; 8] = [
     "crates/zeff-readers",
     "kernel/zeff-columns",
     "kernel/zeff-dates",
     "kernel/zeff-kernels",
     "kernel/zeff-numeric",
+    "kernel/zeff-web-time",
     "kernel/zeff-zip",
     "kernel/zeff-zstd",
 ];

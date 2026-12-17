@@ -14,8 +14,9 @@ use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::io;
 use std::path::PathBuf;
+use zeff_columns::workbook::Sheet;
 use zeff_data::csv::{CsvOptions, NameRule, TypeSpec};
-use zeff_data::reader::{Place, ReadOptions, choose};
+use zeff_data::reader::{Place, ReadOptions, WorkbookOptions, choose};
 use zeff_dates::DateFormat;
 use zeff_diagnostics::{Span, json_string};
 use zeff_ir::schema::{AT_FORMAT, AT_PATH};
@@ -220,9 +221,28 @@ impl<'a> SchemaCache<'a> {
         };
         // A call with `columns:` is not sent here: the checker does not know the option yet
         // and leaves such a frame to the run (release 0.11.0, step 24).
+        // A sheet's number below 1 and a range not written as one are the run's to refuse.
+        let sheet = match (&request.sheet_name, request.sheet_number) {
+            (Some(name), _) => Some(Sheet::Name(name.clone())),
+            (None, Some(n)) if n >= 1 => Some(Sheet::Number(n as usize)),
+            (None, Some(_)) => return SchemaLookup::Unknown,
+            (None, None) => None,
+        };
+        if request
+            .range
+            .as_deref()
+            .is_some_and(|r| zeff_columns::workbook::parse_range(r).is_none())
+        {
+            return SchemaLookup::Unknown;
+        }
         let mut options = ReadOptions {
             text,
             columns: None,
+            workbook: WorkbookOptions {
+                sheet,
+                range: request.range.as_ref().map(|r| r.trim().to_owned()),
+                ..WorkbookOptions::default()
+            },
         };
         chosen.settle(&mut options);
         let place = Place {

@@ -12,6 +12,7 @@ Read a data file into a frame
 - `import("zeff:wages.csv")`: a file that ships with Zeff.
 - `import("data/wages.arrow")`: an Arrow or Feather file, with the types, labels and categories it holds.
 - `import("data/wages.parquet", columns: [worker, year, wage])`: a Parquet file, and only the columns named.
+- `import("data/survey.xlsx", sheet: "Wave 2", range: "A3:F500")`: one sheet of an Excel workbook, and the cells named.
 
 ## Description
 Reads a file in the project (`import("data/wages.csv")`) or in a declared data root
@@ -19,11 +20,11 @@ Reads a file in the project (`import("data/wages.csv")`) or in a declared data r
 when the extension does not say. A file is also known by its first bytes. An Excel workbook, a
 PDF or a zip archive that is named `wages.csv` is refused by its real kind (Z0612), and never read
 as text. This release reads
-delimited text, Arrow files and Parquet files. Delimited text is CSV, TSV and text files, following RFC 4180. The delimiter is detected from the
+delimited text, Excel and OpenDocument workbooks, Arrow files and Parquet files. Delimited text is CSV, TSV and text files, following RFC 4180. The delimiter is detected from the
 first line when it is `;` or a tab, and every option of a delimited file is offered. They are another quote character or none (`quote:`), a decimal comma (`decimal: ","`, which makes `;` the usual
 delimiter), grouped digits (`thousands: "."`), and a file that is not UTF-8 (`encoding:
 "windows-1252"`, any name of the WHATWG list). The other formats of section 6.1 arrive later in release
-0.11.0, and their options (`sheet:` and the rest) with them. Until then a file of one of them is
+0.11.0, and their options with them. Until then a file of one of them is
 refused, and the message names the release that reads it. The note of every import
 names what was read by its delimiter: CSV for commas, TSV for tabs, and text delimited by
 another character, with the character.
@@ -72,6 +73,23 @@ is kept when both of its variables are among them, and is dropped with a note ot
 browser the reader of Parquet files is fetched the first time such a file is added to the
 project, and a script that runs sooner is asked to run again (Z0723).
 
+An Excel workbook, `.xlsx`, `.xlsm` or `.xls`, and an OpenDocument spreadsheet, `.ods`, are read
+one sheet at a time. That is the first sheet, or the one `sheet:` names by its name or by its
+number from 1. The cells read are the smallest rectangle that holds every value, so empty rows
+and columns above and to the left are passed over, or else the rectangle `range:` gives. Its
+first row names the columns unless `header: false` is given. Each column takes the type its
+cells have: whole numbers are Int and other numbers Float, true and false Bool, text Str, and
+cells shown as dates Date, or DateTime where one has a time of day. Both of Excel's calendars
+are read, the one counting from 1900 and the one counting from 1904. Excel counts a day 29
+February 1900 that the calendar never had, and a cell on it is read as `NA` with a note. A
+column whose cells hold values of more than one kind, such as numbers and text, is read as Str
+with a note, and `types:` declares another type for it. A column of times of day alone is read
+as text such as `09:30:00`. A formula is read as the value the spreadsheet saved with it, and a
+merged area as the value of its first cell, each with a note. A cell that holds an error, such
+as `#N/A`, is read as `NA`, and a note counts them. Of the cleaning options a workbook takes
+`na_values:`, `types:` and `names:`. A workbook protected by a password is refused (Z0612). In
+a browser the reader of workbooks is fetched as that of Parquet files is.
+
 ## Arguments
 - path: The file, written with `/` from the project folder, or `root:file` for a data root. A path
   outside the project is refused (Z0701), and one that differs only in case from the file's real
@@ -89,9 +107,17 @@ project, and a script that runs sooner is asked to run again (Z0723).
 - decimal: The decimal mark, one character, `.` by default. With `decimal: ","` the delimiter is
   `;` unless the first line shows a tab or `delim:` says otherwise, and `1,5` reads as a number
   while `1.5` is text.
-- header: Whether the first row names the columns. With `false` the columns are `v1`, `v2`, ….
+- header: Whether the first row names the columns, of a text file or of the cells a workbook
+  reads. With `false` the columns are `v1`, `v2`, ….
   A column whose name in the first row is empty is named the same way, by its position.
 - skip: Lines to skip at the top of the file, before the header.
+- sheet: The sheet of a workbook to read, by its name, `sheet: "Wave 2"`, or by its number
+  from 1, `sheet: 2`. The first sheet when omitted. A name the workbook does not have is
+  refused with the nearest name it has (Z0101).
+- range: The cells of a workbook to read, written as the spreadsheet writes them: the first
+  and last cells, `range: "A3:F500"`, or the first cell alone, `range: "B3"`, for the cells
+  from it to the last one with a value. The first row of the range names the columns unless
+  `header: false` is given. When omitted, the smallest rectangle that holds every value.
 - columns: The columns to read from a Parquet or Arrow file, by their names in the file, in
   the order wanted: `columns: [worker, year, wage]`. The other columns are not unpacked. A
   range, `columns: [educ..age]`, names the columns from the first to the last as they lie in
@@ -103,10 +129,13 @@ project, and a script that runs sooner is asked to run again (Z0723).
   for Unicode text exported by Excel, `"shift_jis"`. A byte the encoding cannot decode stops the
   import naming the row (Z0608).
 - na_values: Values read as missing besides the empty cell, `NA` and `.`, as numbers or text:
-  `na_values: [-99, -98]`.
+  `na_values: [-99, -98]`. In a workbook a cell of text that is one of them, and a cell of a
+  number equal to one of them, is missing, and `NA` and `.` are text like any other.
 - types: A record declaring a column's type when the guess is wrong: `types: {hours: Str}`, or a
   date format, `types: {sold: Date("%d/%m/%Y")}`. A column may be named as the file writes it or
-  by the name `names: snake` gives it.
+  by the name `names: snake` gives it. In a workbook a column is converted from the type its
+  cells gave it. Numbers become text in their shortest form and dates in the ISO form, and a
+  cell that does not fit the type declared stops the import naming the cell (Z0606).
 - names: Keep the names of the file, or turn each into a snake_case name and print the changes.
 - thousands: The character between groups of three digits, which a number may carry: `"."` in a
   German file, `","` in an English one with quoted values such as `"1,234"`, `" "` in a French one.
@@ -132,6 +161,7 @@ Write the name as it is: `import("zeff:wages.csv")`. A file of the project is wr
 | import("data/wages.tsv") | read.delim("data/wages.tsv") | import delimited "data/wages.tsv", clear |
 | import("f.csv", types: {id: Str}) | read.csv("f.csv", colClasses = c(id = "character")) | import delimited "f.csv", stringcols(1) clear |
 | import("f.csv", na_values: [-99]) | read.csv("f.csv", na.strings = c("", "NA", "-99")) | import delimited "f.csv", clear, then mvdecode _all, mv(-99) |
+| import("f.xlsx", sheet: "Wave 2", range: "A3:F500") | readxl::read_excel("f.xlsx", sheet = "Wave 2", range = "A3:F500") | import excel "f.xlsx", sheet("Wave 2") cellrange(A3:F500) firstrow clear |
 
 R's `read.csv` reads a column of numbers that holds one stray word as text, the whole column,
 and says nothing. Stata's `import delimited` makes it a string variable. Here the type guessed
@@ -144,7 +174,8 @@ is why it asks for `clear`. Here the frame is a value, bound to a name with `let
 and `fread` calls `V1`. Here it is `v1`, with a note. A Parquet file is read in R with
 `arrow::read_parquet(path)`, and `col_select = c("worker", "wage")` there is `columns:` here.
 A factor that R wrote without a dictionary comes back in R with its levels in the order met
-and no word of it. Here a note says so.
+and no word of it. Here a note says so. R's `readxl` reads a cell shown as a date as a
+POSIXct, a date and time, where a column of dates alone is a Date here.
 
 ## Related tasks
 - To write a frame to a file, use `save`.
@@ -272,3 +303,36 @@ frame: 3 rows × 3 variables, panel worker × year
   2        1   2016   17.28
   3        1   2017   20.93
 note: zeff:wages.arrow read as Arrow: 18,412 rows × 3 variables of the file's 11, types as the file gives them. These carry labels for 3 variables and a panel declaration (worker, year) (line 13)
+
+// An Excel workbook: each column takes the type its cells have, and a date comes back as a date. The workbook ships with Zeff, written as `save` writes one.
+> import("zeff:firms.xlsx").describe()
+frame: 400 rows × 4 variables
+
+  variable   type   non-missing   missing   example
+  firm       Int            400         0   1
+  industry   Str            400         0   Agriculture
+  size       Int            400         0   3
+  founded    Date           400         0   1990-11-06
+note: zeff:firms.xlsx read as Excel: 400 rows × 4 variables from its one sheet `Sheet1`, cells A1:D401. A workbook carries no labels, value labels or categories (line 14)
+
+// `sheet:` names the sheet, or gives its number from 1, and `range:` the cells to read. With `header: false` the first row of the range is data.
+> import("zeff:firms.xlsx", sheet: "Sheet1", range: "A2:D4", header: false)
+frame: 3 rows × 4 variables
+
+      v1   v2            v3   v4
+  1    1   Agriculture    3   1990-11-06
+  2    2   Agriculture    5   1957-07-02
+  3    3   Agriculture    3   1998-11-07
+note: zeff:firms.xlsx read as Excel: 3 rows × 4 variables from its one sheet `Sheet1`, cells A2:D4. A workbook carries no labels, value labels or categories (line 15)
+
+// The cleaning options of a workbook: a text read as missing, and a type declared.
+> import("zeff:firms.xlsx", na_values: ["Agriculture"], types: {size: Float}).describe()
+frame: 400 rows × 4 variables
+
+  variable   type    non-missing   missing   example
+  firm       Int             400         0   1
+  industry   Str             387        13   Mining
+  size       Float           400         0   3
+  founded    Date            400         0   1990-11-06
+note: zeff:firms.xlsx read as Excel: 400 rows × 4 variables from its one sheet `Sheet1`, cells A1:D401. A workbook carries no labels, value labels or categories (line 16)
+note: 13 values of industry read as NA from na_values "Agriculture" (line 16)

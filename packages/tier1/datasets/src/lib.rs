@@ -75,6 +75,11 @@ pub const SHIPPED: [Shipped; 5] = [
     },
 ];
 
+/// The datasets the `zeff:` root serves as an Excel workbook too, `zeff:firms.xlsx`, written
+/// by `build-datasets` as `save` writes one: the examples of `import` read it (release
+/// 0.11.0, step 21b).
+pub const WORKBOOKS: &[&str] = &["firms"];
+
 /// Whether this build keeps the sample data apart.
 pub const APART: bool = cfg!(feature = "data-apart");
 
@@ -89,6 +94,7 @@ const INSIDE: &[(&str, &[u8])] = &[
     ),
     ("firms.csv", include_bytes!("../data/firms.csv")),
     ("firms.arrow", include_bytes!("../data/firms.arrow")),
+    ("firms.xlsx", include_bytes!("../data/firms.xlsx")),
     ("sleep.csv", include_bytes!("../data/sleep.csv")),
     ("sleep.arrow", include_bytes!("../data/sleep.arrow")),
     ("staff.csv", include_bytes!("../data/staff.csv")),
@@ -126,7 +132,14 @@ pub fn file(name: &str) -> Option<&'static [u8]> {
 pub fn files() -> Vec<String> {
     SHIPPED
         .iter()
-        .flat_map(|d| [format!("{}.csv", d.name), format!("{}.arrow", d.name)])
+        .flat_map(|d| {
+            let workbook = WORKBOOKS
+                .contains(&d.name)
+                .then(|| format!("{}.xlsx", d.name));
+            [format!("{}.csv", d.name), format!("{}.arrow", d.name)]
+                .into_iter()
+                .chain(workbook)
+        })
         .collect()
 }
 

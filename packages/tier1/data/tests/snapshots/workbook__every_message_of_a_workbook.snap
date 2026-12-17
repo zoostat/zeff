@@ -1,0 +1,364 @@
+---
+source: packages/tier1/data/tests/workbook.rs
+expression: "shown(&files, &cases)"
+---
+=== read_with_its_notes (exit 0) ===
+frame: 6 rows × 8 variables
+
+                 whole    decimal   flag    text         gap   day          at                           mixed
+  1                  1        1.5   true    plain        NA    1900-03-01   2026-01-31T09:30:00.250000   1
+  2                 -3         NA   false   n/a          NA    1900-03-02   1970-01-01T00:00:00          n/a
+  3                 NA        0.1   NA       padded      NA    1969-12-31   NA                           2.5
+  4   1000000000000000      -2.25   true    naïve café   NA    2023-03-15   1900-03-01T12:00:00          TRUE
+  5                -99     1e+300   true    NA           NA    NA           2000-02-29T23:59:59          2023-03-15
+  6                 42   0.333333   false   two
+lines    NA    9999-12-31   2023-03-15T02:57:46.667000   -99
+--- stderr ---
+note: data/made.xlsx read as Excel: 6 rows × 8 variables from sheet `kinds`, 1 of 3, cells A1:H7. A workbook carries no labels, value labels or categories (line 1)
+note: `mixed` is read as Str, as its cells hold values of more than one kind, such as numbers and text. Declare a type with `types:` to read it otherwise (line 1)
+
+=== the_cells_the_notes_name (exit 0) ===
+frame: 3 rows × 4 variables
+
+      n   label   twice   clock
+  1   2   first   NA      10:30:00
+  2   3   NA      NA      18:00:00
+  3   4   third   NA      00:00:00
+--- stderr ---
+note: data/made.xlsx read as Excel: 3 rows × 4 variables from sheet `extras`, 3 of 3, cells A1:D4. A workbook carries no labels, value labels or categories (line 1)
+note: `clock` read as Str, as `09:30:00`. Its cells hold times of day, and a frame has no type for a time of day (line 1)
+note: 3 formulas are read as the values the spreadsheet saved with them. 3 have no value saved and are read as NA. Open the file in the spreadsheet and save it again to keep their values (line 1)
+note: 1 merged area (B2:B3) read as the value of its first cell, the other cells NA (line 1)
+
+=== formulas_and_errors (exit 0) ===
+frame: 3 rows × 6 variables
+
+      a     b   sum   err   flag    word
+  1   1     2     3    NA   true    hi
+  2   4   5.5   9.5    NA   false   xy
+  3   7    NA    NA    10   true    NA
+--- stderr ---
+note: data/cached.xlsx read as Excel: 3 rows × 6 variables from its one sheet `Results`, cells A1:F4. A workbook carries no labels, value labels or categories (line 1)
+note: 2 values of err read as NA from cells holding an error of the spreadsheet, such as `#N/A` or `#DIV/0!` (line 1)
+note: 4 formulas are read as the values the spreadsheet saved with them. 1 has no value saved and is read as NA. Open the file in the spreadsheet and save it again to keep its value (line 1)
+
+=== dates_counted_from_1904 (exit 0) ===
+frame: 6 rows × 2 variables
+
+      day           at
+  1   1904-03-02    2030-02-01T09:30:00.250000
+  2   1904-03-03    1974-01-02T00:00:00
+  3   1974-01-01    NA
+  4   2027-03-16    1904-03-02T12:00:00
+  5   NA            2004-03-01T23:59:59
+  6   10004-01-01   2027-03-16T02:57:46.667000
+--- stderr ---
+note: data/made_1904.xlsx read as Excel: 6 rows × 8 variables from sheet `kinds`, 1 of 3, cells A1:H7, its dates counted from 1904. A workbook carries no labels, value labels or categories (line 1)
+note: `mixed` is read as Str, as its cells hold values of more than one kind, such as numbers and text. Declare a type with `types:` to read it otherwise (line 1)
+
+=== a_sheet_by_its_number (exit 0) ===
+frame: 3 rows × 2 variables
+
+      a   b
+  1   1   x
+  2   2   y
+  3   3   z
+--- stderr ---
+note: data/made.xlsx read as Excel: 3 rows × 2 variables from sheet `offset`, 2 of 3, cells C4:D7. A workbook carries no labels, value labels or categories (line 1)
+
+=== a_sheet_beyond_the_last (exit 1) ===
+--- stderr ---
+warning[W0101]: `n` hides the function `data::n`
+ --> scripts/main.zeff:1:5
+  |
+1 | let n = 9
+  |     ^ a binding with a built-in name
+  |
+  = help: the function is still reachable as `data::n`. A different name avoids the confusion
+error[Z0101]: `data/made.xlsx` has 3 sheets, so it has no sheet 9
+ --> scripts/main.zeff:2:33
+  |
+2 | import("data/made.xlsx", sheet: n)
+  |                                 ^ beyond the last sheet
+  |
+  = help: the sheets are: kinds, offset and extras
+
+=== a_sheet_counted_from_zero (exit 1) ===
+--- stderr ---
+error[Z0401]: `sheet:` cannot be 0
+ --> scripts/main.zeff:1:33
+  |
+1 | import("data/made.xlsx", sheet: 0)
+  |                                 ^ sheets are counted from 1
+  |
+  = help: write the sheet's name, as in `sheet: "Wages"`, or its number from 1, as in `sheet: 2`
+
+=== a_sheet_misspelt (exit 1) ===
+--- stderr ---
+error[Z0101]: no sheet `extra` in `data/made.xlsx`
+ --> scripts/main.zeff:2:33
+  |
+2 | import("data/made.xlsx", sheet: s)
+  |                                 ^ named in `sheet:`, but not in the file
+  |
+  = help: did you mean `extras`?
+
+=== a_range_with_its_header (exit 0) ===
+frame: 3 rows × 6 variables
+
+      Name            Profession   Age   Has kids   Date of birth   Date of death
+  1   David Bowie     musician      69   true       1947-01-08      2016-01-10
+  2   Carrie Fisher   actor         60   true       1956-10-21      2016-12-27
+  3   Chuck Berry     musician      90   true       1926-10-18      2017-03-18
+--- stderr ---
+note: data/deaths.xls read as Excel: 10 rows × 6 variables from sheet `arts`, 1 of 2, cells A5:F15. A workbook carries no labels, value labels or categories (line 1)
+note: 10 formulas are read as the values the spreadsheet saved with them (line 1)
+
+=== a_range_from_one_cell_to_the_end (exit 0) ===
+frame: 3 rows × 1 variable
+
+      b
+  1   x
+  2   y
+  3   z
+--- stderr ---
+note: data/made.xlsx read as Excel: 3 rows × 1 variable from sheet `offset`, 2 of 3, cells D4:D7. A workbook carries no labels, value labels or categories (line 1)
+
+=== a_range_without_a_header (exit 0) ===
+frame: 3 rows × 3 variables
+
+       v1   v2      v3
+  1   1.5   true    plain
+  2    NA   false   n/a
+  3   0.1   NA       padded
+--- stderr ---
+note: data/made.xlsx read as Excel: 3 rows × 3 variables from sheet `kinds`, 1 of 3, cells B2:D4. A workbook carries no labels, value labels or categories (line 1)
+
+=== a_range_that_is_not_one (exit 1) ===
+--- stderr ---
+error[Z0401]: `range: "A0:B2"` is not a range of cells
+ --> scripts/main.zeff:1:33
+  |
+1 | import("data/made.xlsx", range: "A0:B2")
+  |                                 ^^^^^^^ not a range
+  |
+  = help: write the first and last cells as the spreadsheet does, as in `range: "A2:F500"`, or the first cell alone, `range: "B3"`
+
+=== two_columns_with_one_name (exit 1) ===
+--- stderr ---
+error[Z0605]: `data/made.xlsx` has two columns called `1`, in cells A2 and H2
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/made.xlsx", range: "A2:H3")
+  |        ^^^^^^^^^^^^^^^^ column names must be distinct
+  |
+  = help: rename one of them in the workbook, or read the names as data with `header: false` and rename the columns with `rename`
+
+=== texts_read_as_missing (exit 0) ===
+frame: 6 rows × 3 variables
+
+                 whole   text         mixed
+  1                  1   plain        1
+  2                 -3   NA           NA
+  3                 NA    padded      2.5
+  4   1000000000000000   naïve café   TRUE
+  5                 NA   NA           2023-03-15
+  6                 42   two
+lines    NA
+--- stderr ---
+note: data/made.xlsx read as Excel: 6 rows × 8 variables from sheet `kinds`, 1 of 3, cells A1:H7. A workbook carries no labels, value labels or categories (line 1)
+note: `mixed` is read as Str, as its cells hold values of more than one kind, such as numbers and text. Declare a type with `types:` to read it otherwise (line 1)
+note: 1 value of whole read as NA from na_values "-99", "n/a" (line 1)
+note: 1 value of text read as NA from na_values "-99", "n/a" (line 1)
+note: 2 values of mixed read as NA from na_values "-99", "n/a" (line 1)
+
+=== types_declared (exit 0) ===
+frame: 6 rows × 8 variables
+
+  variable   type       non-missing   missing   example
+  whole      Float                5         1   1
+  decimal    Float                5         1   1.5
+  flag       Str                  5         1   TRUE
+  text       Str                  5         1   plain
+  gap        Str                  0         6   NA
+  day        Str                  5         1   1900-03-01
+  at         DateTime             5         1   2026-01-31T09:30:00.250000
+  mixed      Str                  6         0   1
+--- stderr ---
+note: data/made.xlsx read as Excel: 6 rows × 8 variables from sheet `kinds`, 1 of 3, cells A1:H7. A workbook carries no labels, value labels or categories (line 1)
+
+=== a_type_a_cell_does_not_fit (exit 1) ===
+--- stderr ---
+error[Z0606]: cell B2 of `data/made.xlsx` holds 1.5, which is not a whole number
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/made.xlsx", types: {decimal: Int})
+  |        ^^^^^^^^^^^^^^^^ decimal declared as Int by `types:`
+  |
+  = help: declare another type for decimal, or mend the cell in the workbook
+
+=== a_datetime_declared_a_date (exit 1) ===
+--- stderr ---
+error[Z0606]: cell G2 of `data/made.xlsx` holds 2026-01-31T09:30:00.250000, which is not a date
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/made.xlsx", types: {at: Date})
+  |        ^^^^^^^^^^^^^^^^ at declared as Date by `types:`
+  |
+  = help: declare another type for at, or mend the cell in the workbook
+
+=== text_declared_a_number (exit 1) ===
+--- stderr ---
+error[Z0606]: cell D5 of `data/made.xlsx` holds "x", which is not a number
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/made.xlsx", sheet: "offset", types: {b: Float})
+  |        ^^^^^^^^^^^^^^^^ b declared as Float by `types:`
+  |
+  = help: declare another type for b, add "x" to `na_values:`, or mend the cell in the workbook
+
+=== a_type_for_a_column_the_sheet_lacks (exit 1) ===
+--- stderr ---
+error[Z0101]: no column `wholes` in `data/made.xlsx`
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/made.xlsx", types: {wholes: Int})
+  |        ^^^^^^^^^^^^^^^^ named in `types:`, but not in the sheet
+  |
+  = help: did you mean `whole`?
+
+=== names_in_snake_case (exit 0) ===
+6
+--- stderr ---
+note: data/deaths.xls read as Excel: 10 rows × 6 variables from sheet `arts`, 1 of 2, cells A5:F15. A workbook carries no labels, value labels or categories (line 1)
+note: `names: snake` renamed 6 columns: `Name` to `name`, `Profession` to `profession`, `Age` to `age`, `Has kids` to `has_kids`, `Date of birth` to `date_of_birth`, `Date of death` to `date_of_death` (line 1)
+note: 10 formulas are read as the values the spreadsheet saved with them (line 1)
+
+=== an_opendocument_spreadsheet (exit 0) ===
+frame: 3 rows × 7 variables
+
+      id       x   flag    note         day          at                    span
+  1    1     1.5   true    plain        2023-03-15   2026-01-31T09:30:00   09:30:15
+  2    2      NA   false   naïve café   1969-12-31   NA                    1d 12:00
+  3    3   -0.25   NA      spans two    NA           2000-02-29T23:59:59   NA
+--- stderr ---
+note: data/book.ods read as OpenDocument: 3 rows × 7 variables from sheet `Sheet1`, 1 of 2, cells A1:G4. A spreadsheet carries no labels, value labels or categories (line 1)
+
+=== its_second_sheet (exit 0) ===
+frame: 1 row × 1 variable
+
+      v1
+  1   a second sheet
+--- stderr ---
+note: data/book.ods read as OpenDocument: 1 row × 1 variable from sheet `Notes`, 2 of 2, cells A1:A1. A spreadsheet carries no labels, value labels or categories (line 1)
+
+=== cut_short (exit 1) ===
+--- stderr ---
+error[Z0612]: `data/cut.xlsx` is not a whole file of an Excel workbook
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/cut.xlsx")
+  |        ^^^^^^^^^^^^^^^ the file is damaged, cut short, or of another kind
+  |
+  = help: save the file again from the program that made it
+  = help: the Excel reader says: Xlsx error, Zip error, not a zip archive as the format says (no end record)
+
+=== text_named_xlsx (exit 1) ===
+--- stderr ---
+error[Z0612]: `data/text.xlsx` is not a whole file of an Excel workbook
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/text.xlsx")
+  |        ^^^^^^^^^^^^^^^^ the file is damaged, cut short, or of another kind
+  |
+  = help: save the file again from the program that made it
+  = help: the Excel reader says: Xlsx error, Zip error, not a zip archive as the format says (no end record)
+
+=== an_empty_file (exit 1) ===
+--- stderr ---
+error[Z0612]: `data/empty.xlsx` is an empty file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/empty.xlsx")
+  |        ^^^^^^^^^^^^^^^^^ a file of no bytes
+  |
+  = help: write the file again from the program that made it
+
+=== a_workbook_named_csv (exit 1) ===
+--- stderr ---
+error[Z0612]: `data/renamed.csv` is an Excel workbook, not delimited text
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/renamed.csv").n_rows()
+  |        ^^^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: read it with `format: "xlsx"`, or give the file the extension `.xlsx`
+
+=== a_workbook_given_as_excel (exit 0) ===
+6
+--- stderr ---
+note: data/renamed.csv read as Excel: 6 rows × 8 variables from sheet `kinds`, 1 of 3, cells A1:H7. A workbook carries no labels, value labels or categories (line 1)
+note: `mixed` is read as Str, as its cells hold values of more than one kind, such as numbers and text. Declare a type with `types:` to read it otherwise (line 1)
+
+=== text_given_as_excel (exit 1) ===
+--- stderr ---
+error[Z0612]: `data/wages.csv` is not a whole file of an Excel workbook
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/wages.csv", format: "xlsx")
+  |        ^^^^^^^^^^^^^^^^ the file is damaged, cut short, or of another kind
+  |
+  = help: save the file again from the program that made it
+  = help: the Excel reader says: Xlsx error, Zip error, not a zip archive as the format says (no end record)
+
+=== an_option_of_text_files (exit 1) ===
+--- stderr ---
+error[Z0401]: `delim:` does not apply to an Excel workbook
+ --> scripts/main.zeff:1:33
+  |
+1 | import("data/made.xlsx", delim: ";")
+  |                                 ^^^ an option for delimited text
+  |
+  = help: leave `delim:` out. Excel files hold each value with its type and its missing values, so the options for reading text have nothing to act on
+
+=== a_cleaning_option_not_applied (exit 1) ===
+--- stderr ---
+error[Z0401]: `thousands:` does not apply to an Excel workbook
+ --> scripts/main.zeff:1:37
+  |
+1 | import("data/made.xlsx", thousands: ",")
+  |                                     ^^^ not applied to Excel files
+  |
+  = help: leave `thousands:` out. Excel files hold each value with its type and its missing values, so the options for reading text have nothing to act on
+
+=== an_option_of_parquet_files (exit 1) ===
+--- stderr ---
+error[Z0401]: `columns:` does not apply to an Excel workbook
+ --> scripts/main.zeff:1:35
+  |
+1 | import("data/made.xlsx", columns: [whole])
+  |                                   ^^^^^^^ an option for Parquet and Arrow
+  |
+  = help: leave `columns:` out, and keep the columns wanted with `select`. An Excel workbook is read whole
+
+=== a_sheet_for_a_text_file (exit 1) ===
+--- stderr ---
+error[Z0401]: `sheet:` does not apply to delimited text
+ --> scripts/main.zeff:1:33
+  |
+1 | import("data/wages.csv", sheet: 1)
+  |                                 ^ an option for Excel and OpenDocument
+  |
+  = help: leave `sheet:` out. It chooses the cells of a workbook, and a file of delimited text has no sheets
+
+=== written_and_read_back (exit 0) ===
+frame: 400 rows × 4 variables
+
+  variable   type   non-missing   missing   example
+  firm       Int            400         0   1
+  industry   Str            400         0   Agriculture
+  size       Int            400         0   3
+  founded    Date           400         0   1990-11-06
+--- stderr ---
+note: saved output/f.xlsx, 400 rows × 4 variables. A workbook keeps no variable labels or levels, and `.parquet` or `.arrow` keep every one (line 1)
+note: output/f.xlsx read as Excel: 400 rows × 4 variables from its one sheet `Sheet1`, cells A1:D401. A workbook carries no labels, value labels or categories (line 2)

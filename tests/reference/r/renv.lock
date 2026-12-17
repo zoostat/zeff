@@ -764,6 +764,34 @@
       "Source": "Repository",
       "Repository": "CRAN",
       "Note": "installed by tests/reference/r/install.R; roc() and ci.auc() are the reference for the area under the ROC curve and its interval by the method of DeLong, beside base R (release 0.10.0, open decision #218; GPL, reference tooling only, never linked)"
+    },
+    "xml2": {
+      "Package": "xml2",
+      "Version": "1.6.0",
+      "Source": "Repository",
+      "Repository": "CRAN",
+      "Note": "installed by tests/reference/r/install.R into tests/reference/r/library (ignored by Git); reads the XML of an OpenDocument spreadsheet for ods_read.R; MIT-licensed (release 0.11.0, step 21b)"
+    },
+    "readODS": {
+      "Package": "readODS",
+      "Version": "2.3.6",
+      "Source": "Repository",
+      "Repository": "CRAN",
+      "Note": "installed by tests/reference/r/install.R into tests/reference/r/library (ignored by Git); read_ods() checks ods_read.R's reading of an OpenDocument spreadsheet; GPL-licensed R code used by the harness alone, never linked (release 0.11.0, step 21b)"
+    },
+    "minty": {
+      "Package": "minty",
+      "Version": "0.0.6",
+      "Source": "Repository",
+      "Repository": "CRAN",
+      "Note": "a dependency of readODS, installed with it; MIT-licensed (release 0.11.0, step 21b)"
+    },
+    "zip": {
+      "Package": "zip",
+      "Version": "3.0.2",
+      "Source": "Repository",
+      "Repository": "CRAN",
+      "Note": "a dependency of readODS, installed with it; MIT-licensed (release 0.11.0, step 21b)"
     }
   }
 }

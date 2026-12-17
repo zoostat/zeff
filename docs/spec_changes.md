@@ -2033,3 +2033,8 @@ Language Reference, section 11. The row of Z0723 said that the writer of Parquet
 
 The register gains #409, raised by this step and decided by the recommended option under the owner's standing rule of 12 November 2026. A cell of Excel cannot hold every value a frame holds, and the specification said nothing of what the writer does with the rest. The entry records each case and the note that names it, and says what the owner may change.
 
+## 17 December 2026 — zeff_language_reference.md, section 11; zeff_engine_specification.md, section 2.1; zeff_open_decisions.md, #410: Excel and OpenDocument workbooks read (#410; release 0.11.0, step 21b)
+
+Language Reference, section 11, and Engine and Project Specification, section 2.1. The row of Z0723 and the WebAssembly row named the readers that travel in the readers' file of the browser's build: Parquet, and zstd in an Arrow file. The readers of Excel and OpenDocument workbooks travel there too, as the ruling of step 13c placed them, so a workbook imported before that file has come raises the same code. Both rows now name them.
+
+The register gains #410, raised by this step and decided by the recommended option under the owner's standing rule of 12 November 2026. Section 6.1 gives the readers of workbooks their options and says what they keep. The entry records what it leaves open: the type of a column whose cells differ, a time of day, Excel's day 29 February 1900, what `range:` means when it names one cell, the cleaning options a workbook takes, and the workbook the `zeff:` root serves for the examples of `import`.

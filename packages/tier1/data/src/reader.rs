@@ -221,7 +221,7 @@ const NO_TABLE: &str =
 /// Whether the names of the files in a zip archive hold `needle`. The names stand in each
 /// file's own header, the first of them at the start of the archive, and in the directory at
 /// its end, so only the two ends are read, whatever the size of the archive.
-fn holds(bytes: &[u8], needle: &[u8]) -> bool {
+pub(crate) fn holds(bytes: &[u8], needle: &[u8]) -> bool {
     const START: usize = 4 * 1024;
     const END: usize = 128 * 1024;
     let found = |part: &[u8]| part.windows(needle.len()).any(|window| window == needle);
@@ -405,6 +405,19 @@ pub struct ReadOptions {
     pub text: CsvOptions,
     /// The columns `columns:` asks for, where a call has it.
     pub columns: Option<Asked>,
+    /// The options of the readers of workbooks.
+    pub workbook: WorkbookOptions,
+}
+
+/// `sheet:` and `range:`, and the places in the call of the options a workbook's messages
+/// point at.
+#[derive(Debug, Clone, Default)]
+pub struct WorkbookOptions {
+    pub sheet: Option<zeff_columns::workbook::Sheet>,
+    pub range: Option<String>,
+    pub sheet_span: Option<Span>,
+    pub range_span: Option<Span>,
+    pub types_span: Option<Span>,
 }
 
 /// The columns `columns:` asks for, as the file names them and in the order asked, and the
@@ -557,6 +570,8 @@ impl Reader for Delimited {
 pub fn readers() -> &'static [&'static dyn Reader] {
     &[
         &Delimited,
+        &crate::workbook::ExcelFile,
+        &crate::workbook::OdsFile,
         &crate::parquet::ParquetFile,
         &crate::arrow::ArrowFile,
     ]
@@ -657,8 +672,18 @@ pub fn choose(path: &str, given: Option<&str>, bytes: &[u8]) -> Result<Chosen, R
         (None, Some(Kind::Format(format))) => format,
         (None, _) => &FORMATS[0],
     };
+    // A workbook is a zip archive, and one cut short or damaged has lost the names that make
+    // it known as one. Named a workbook, it goes to the reader, which says what is wrong with it.
+    let damaged_workbook = matches!(
+        kind,
+        Some(Kind::Other {
+            what: "a zip archive",
+            ..
+        })
+    ) && matches!(chosen.name, "xlsx" | "ods");
     if let Some(found) = kind
         && found != Kind::Format(chosen)
+        && !damaged_workbook
     {
         return Err(Refused::IsAnother { found, chosen });
     }
@@ -975,6 +1000,7 @@ mod tests {
         let workbook = b"PK\x03\x04....xl/workbook.xml";
         let parquet = format("parquet").unwrap();
         let excel = format("xlsx").unwrap();
+        let stata = format("dta").unwrap();
         let delimited = format("csv").unwrap();
         // Text: by its extension, by `format:`, and by default where the extension says nothing.
         for path in [
@@ -1015,19 +1041,17 @@ mod tests {
         // A format with a reader of its own, and one with no reader yet, by its extension or
         // by `format:`.
         assert_eq!(chosen("data/w.parquet", None, text), Ok("parquet"));
+        assert_eq!(chosen("data/w.xlsx", None, workbook), Ok("xlsx"));
         assert_eq!(
-            chosen("data/w.csv", Some("excel"), text),
-            Err(Refused::NotYet { format: excel })
+            chosen("data/w.csv", Some("stata"), text),
+            Err(Refused::NotYet { format: stata })
         );
         assert_eq!(
-            chosen("data/w.xlsx", None, workbook),
-            Err(Refused::NotYet { format: excel })
+            chosen("data/w.dta", None, b"\x72\x02\x01\x00"),
+            Err(Refused::NotYet { format: stata })
         );
         // An extension that says nothing: the bytes choose.
-        assert_eq!(
-            chosen("data/w", None, workbook),
-            Err(Refused::NotYet { format: excel })
-        );
+        assert_eq!(chosen("data/w", None, workbook), Ok("xlsx"));
         // The bytes against the extension, against `format:`, and a file that is no data file.
         assert_eq!(
             chosen("data/w.csv", None, workbook),
@@ -1080,6 +1104,8 @@ mod tests {
                 "decimal",
                 "header",
                 "skip",
+                "sheet",
+                "range",
                 "columns",
                 "encoding",
                 "na_values",
@@ -1089,8 +1115,9 @@ mod tests {
             ]
         );
         assert_eq!(position("path"), 0);
-        assert_eq!(position("thousands"), 12);
-        assert_eq!(position("sheet"), usize::MAX);
+        assert_eq!(position("sheet"), 7);
+        assert_eq!(position("thousands"), 14);
+        assert_eq!(position("widths"), usize::MAX);
         // Every reader has a format of the table, and no two read one format.
         let mut formats = std::collections::BTreeSet::new();
         for reader in readers() {
@@ -1102,6 +1129,8 @@ mod tests {
             );
         }
         assert!(reader_of(format("parquet").unwrap()).is_some());
-        assert!(reader_of(format("xlsx").unwrap()).is_none());
+        assert!(reader_of(format("xlsx").unwrap()).is_some());
+        assert!(reader_of(format("ods").unwrap()).is_some());
+        assert!(reader_of(format("dta").unwrap()).is_none());
     }
 }

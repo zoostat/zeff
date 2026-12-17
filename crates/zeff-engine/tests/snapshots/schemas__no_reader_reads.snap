@@ -9,19 +9,29 @@ error[Z0612]: `data/wages.csv` is an Excel workbook, not delimited text
 1 | import("data/wages.csv")
   |        ^^^^^^^^^^^^^^^^ its first bytes say what it is
   |
-  = help: `import` reads Excel files from release 0.11.0. Until then, save it as CSV from the program that made it, and import that
+  = help: read it with `format: "xlsx"`, or give the file the extension `.xlsx`
 ----
 > import("data/wages.csv", format: "xlsx")
-error[Z0612]: `import` reads Excel files from release 0.11.0. This release reads delimited text, Parquet and Arrow
- --> scripts/main.zeff:1:34
+error[Z0612]: `data/wages.csv` is not a whole file of an Excel workbook
+ --> scripts/main.zeff:1:8
   |
 1 | import("data/wages.csv", format: "xlsx")
-  |                                  ^^^^^^ Excel is not read yet
+  |        ^^^^^^^^^^^^^^^^ the file is damaged, cut short, or of another kind
   |
-  = help: save it as CSV from the program that made it, and import that
+  = help: save the file again from the program that made it
+  = help: the Excel reader says: Xlsx error, Zip error, not a zip archive as the format says (no end record)
+----
+> import("data/wages.csv", format: "stata")
+error[Z0612]: `data/wages.csv` is an Excel workbook, not a Stata file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/wages.csv", format: "stata")
+  |        ^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: read it with `format: "xlsx"`, or give the file the extension `.xlsx`
 ----
 > import("data/text.sav")
-error[Z0612]: `import` reads SPSS files from release 1.1. This release reads delimited text, Parquet and Arrow
+error[Z0612]: `import` reads SPSS files from release 1.1. This release reads delimited text, Excel, OpenDocument, Parquet and Arrow
  --> scripts/main.zeff:1:8
   |
 1 | import("data/text.sav")

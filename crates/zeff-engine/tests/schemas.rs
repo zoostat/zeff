@@ -185,6 +185,7 @@ fn the_check_refuses_a_file_no_reader_reads() {
     let scripts = [
         "import(\"data/wages.csv\")\n",
         "import(\"data/wages.csv\", format: \"xlsx\")\n",
+        "import(\"data/wages.csv\", format: \"stata\")\n",
         "import(\"data/text.sav\")\n",
         "import(\"data/text.sav\", format: \"exel\")\n",
         // Read as what `format:` says: the columns are known to the check, and a wrong name is found.

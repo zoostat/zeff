@@ -4,8 +4,8 @@
 //! The readers' file itself, finished from the module the compiler wrote and named as the
 //! engine asks for it. The same module as the file of another build, which the tests give to
 //! be refused. And the proof the tests need: every Parquet file R wrote for the reference
-//! (`tests/reference/r/parquet_files`), an Arrow file packed with zstd and a Parquet file
-//! with a damaged page, each with what this build prints of it and the frame it reads, as the
+//! (`tests/reference/r/parquet_files`), an Arrow file packed with zstd, a Parquet file
+//! with a damaged page, and two workbooks of `tests/reference/r/workbooks`, each with what this build prints of it and the frame it reads, as the
 //! Arrow stream the host gives an interface. This build has its readers inside. The worker's
 //! tests read the same files through the readers' file and must be given the same, byte for
 //! byte.
@@ -24,7 +24,7 @@ struct Case {
     bytes: Vec<u8>,
     /// The script, which binds the frame it reads to `d`.
     script: String,
-    /// The Parquet file the script saves, by its path from the project's folder.
+    /// The Parquet file or workbook the script saves, by its path from the project's folder.
     saves: Option<&'static str>,
 }
 
@@ -187,6 +187,21 @@ fn cases(root: &Path) -> Result<Vec<Case>, String> {
         bytes: file("r_factors.parquet")?,
         script: "let d = frame(firm = [\"b\", \"a\", \"b\"], when = [date(\"2001-05-02\"), NA, date(\"1890-01-01\")], at = [datetime(\"2024-01-01T09:30:00.25\"), NA, NA], x = [1.5, Inf, 0.1], size = [\"mid\", NA, \"low\"]).add(size = category(size, levels: [\"low\", \"mid\"]))\nd.save(\"book.xlsx\")\nd\n".to_owned(),
         saves: Some("output/book.xlsx"),
+    });
+    // Workbooks read through the readers' file: a sheet, a range and the notes, and an
+    // OpenDocument spreadsheet with its length of time.
+    let workbook = |name: &str| read(&root.join("tests/reference/r/workbooks").join(name));
+    cases.push(Case {
+        name: "made.xlsx".to_owned(),
+        bytes: workbook("made.xlsx")?,
+        script: "let d = import(\"data/made.xlsx\", sheet: \"extras\", range: \"A1:D4\", na_values: [\"third\"])\nd\n".to_owned(),
+        saves: None,
+    });
+    cases.push(Case {
+        name: "book.ods".to_owned(),
+        bytes: workbook("book.ods")?,
+        script: whole("book.ods"),
+        saves: None,
     });
     // A page on which a reader stops.
     let damaged = [

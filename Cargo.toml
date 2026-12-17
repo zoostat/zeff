@@ -10,6 +10,7 @@ members = [
     "kernel/zeff-hash",
     "kernel/zeff-zstd",
     "kernel/zeff-zip",
+    "kernel/zeff-web-time",
     "packages/tier0/core",
     "packages/tier1/time",
     "packages/tier1/text",
@@ -94,6 +95,9 @@ zstd = { path = "kernel/zeff-zstd" }
 # The zip archives of workbooks, with the engine's one implementation of deflate (release
 # 0.11.0, step 21).
 zip = { path = "kernel/zeff-zip" }
+# The time types of the container reader of `.xls` workbooks, without the browser's clock, so
+# that the readers' file needs no JavaScript (release 0.11.0, step 21b).
+web-time = { path = "kernel/zeff-web-time" }
 
 # Determinism (Engine Specification, section 8.3, point 3): Rust never fuses multiply-add or
 # reorders floating-point operations unless asked, and nothing here asks. Integer overflow is

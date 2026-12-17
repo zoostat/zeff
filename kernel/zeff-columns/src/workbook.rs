@@ -1,0 +1,861 @@
+//! Excel and OpenDocument workbooks read (Language Reference, section 6.1, the rows of Excel and
+//! OpenDocument; release 0.11.0, step 21b).
+//!
+//! One sheet, chosen by name or by number, is read into a table. Without a range the table is
+//! the smallest rectangle that holds every cell with a value, so rows and columns left empty
+//! above and to the left of the data are passed over, as R's `readxl` passes them. With a
+//! range such as `A2:F500` it is that rectangle. The first row gives the names unless
+//! `header` is false. Each column takes the type its cells have:
+//!
+//! - numbers: Int where every one is whole and an Int holds it, Float otherwise;
+//! - true and false: Bool; text: Str;
+//! - dates: Date where every one is at midnight, DateTime otherwise, to the millisecond, from
+//!   either of Excel's calendars (1900 and 1904);
+//! - a column of times of day alone (dates before the calendar's first day): text such as
+//!   `09:30:00`, since a frame has no type for a time of day;
+//! - lengths of time: Duration;
+//! - a column whose cells are of more than one kind: Str, each cell written as text, and
+//!   named among the mixed columns so that the reader of the data package can guess again.
+//!
+//! An empty cell, a cell holding one of Excel's errors (`#N/A`, `#DIV/0!`), and Excel's day
+//! 29 February 1900, which never was, are `NA`, and [`Facts`] counts them. A formula is read
+//! as the value the workbook saved with it, a merged area as the value of its first cell. The
+//! facts say how many of each there were, for the notes.
+//!
+//! The spreadsheet crate does the reading of the formats. This module turns its cells into
+//! columns, and nothing here touches a file.
+
+use crate::column::{Column, ColumnType};
+use crate::ipc::IpcError;
+use crate::readers;
+use crate::table::Table;
+use calamine::{Data, DataType, Range, Reader, Sheets};
+use std::io::Cursor;
+
+/// Which sheet: by its name, or by its position from 1.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Sheet {
+    Name(String),
+    Number(usize),
+}
+
+/// What is asked of a workbook.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Ask {
+    /// The first sheet when not given.
+    pub sheet: Option<Sheet>,
+    /// A rectangle in Excel's form, `A2:F500`, or one cell, `B3`, for the rectangle from it to
+    /// the last cell with a value.
+    pub range: Option<String>,
+    /// Whether the first row of the rectangle gives the names.
+    pub header: bool,
+    /// Texts read as missing: a text cell that is one of them, its spaces at either end
+    /// apart, and a number cell equal to one that is a number.
+    pub na: Vec<String>,
+}
+
+/// The kind of workbook a file is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Kind {
+    /// `.xlsx` and `.xlsm`.
+    Xlsx,
+    /// `.xls`, the format of Excel 97 to 2003.
+    Xls,
+    /// `.xlsb`, Excel's binary workbook.
+    Xlsb,
+    /// `.ods`.
+    Ods,
+}
+
+impl Kind {
+    pub fn name(self) -> &'static str {
+        match self {
+            Kind::Xlsx => "Excel",
+            Kind::Xls => "Excel 97",
+            Kind::Xlsb => "Excel binary",
+            Kind::Ods => "OpenDocument",
+        }
+    }
+}
+
+/// What reading found besides the table, for the notes.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Facts {
+    pub kind: Kind,
+    /// The sheet read, its position from 1, and every sheet's name in order.
+    pub sheet: String,
+    pub position: usize,
+    pub sheets: Vec<String>,
+    /// The rectangle read, in Excel's form, `B3:F40`; empty for a sheet with no values.
+    pub range: String,
+    /// The names in the first row as the cells hold them, one per column, empty where a cell
+    /// is empty; `None` with `header: false`.
+    pub names: Option<Vec<String>>,
+    /// The columns read as text because their cells are of more than one kind.
+    pub mixed: Vec<usize>,
+    /// The columns of times of day, read as text.
+    pub times_of_day: Vec<usize>,
+    /// Cells on Excel's day 29 February 1900, read as `NA`.
+    pub impossible_days: usize,
+    /// Cells holding one of Excel's errors, read as `NA`, by column.
+    pub errors: Vec<(usize, usize)>,
+    /// Cells read as `NA` because they hold one of the texts of [`Ask::na`], by column.
+    pub na_cells: Vec<(usize, usize)>,
+    /// Cells holding a formula, and those of them with no value saved.
+    pub formulas: usize,
+    pub formulas_without_value: usize,
+    /// The merged areas within the rectangle, in Excel's form.
+    pub merged: Vec<String>,
+    /// Whether the workbook counts its dates from 1904.
+    pub from_1904: bool,
+}
+
+/// A sheet read: its columns, named `v1`, `v2` and so on in order, and the facts.
+#[derive(Debug, Clone)]
+pub struct Read {
+    pub table: Table,
+    pub facts: Facts,
+}
+
+/// Why a workbook was not read.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum WorkbookError {
+    /// Not a workbook of any of the four kinds, with what the spreadsheet crate said.
+    NotWorkbook(String),
+    /// A workbook protected by a password.
+    Password,
+    /// No sheet of that name, or no sheet at that position; every sheet's name.
+    NoSheet { asked: Sheet, sheets: Vec<String> },
+    /// A range not written as Excel writes one.
+    Range(String),
+    /// A workbook whose parts are not as the format says.
+    Damaged(String),
+    /// More columns than a frame of this engine reads at once.
+    Transport(IpcError),
+}
+
+impl std::fmt::Display for WorkbookError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            WorkbookError::NotWorkbook(why) => write!(f, "not a workbook ({why})"),
+            WorkbookError::Password => f.write_str("a workbook protected by a password"),
+            WorkbookError::NoSheet { asked, .. } => write!(f, "no sheet {asked:?}"),
+            WorkbookError::Range(range) => write!(f, "`{range}` is not a range"),
+            WorkbookError::Damaged(why) => write!(f, "a damaged workbook ({why})"),
+            WorkbookError::Transport(error) => write!(f, "{error}"),
+        }
+    }
+}
+
+/// One sheet of a workbook read as `ask` says. The engine built for the browser asks the
+/// readers' file of the build.
+pub fn read(file: &[u8], kind: Kind, ask: &Ask) -> Result<Read, WorkbookError> {
+    if cfg!(feature = "readers-apart") {
+        return readers::workbook_read(file, kind, ask);
+    }
+    read_here(file, kind, ask)
+}
+
+// ----- cells -----
+
+/// A cell as this module sees it, whatever the format.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Got {
+    Empty,
+    Error,
+    Bool(bool),
+    Number(f64),
+    Text(String),
+    /// A serial number of a date or a datetime, and whether it counts from 1904.
+    Serial(f64, bool),
+    /// A length of time, in days.
+    Days(f64),
+    /// A date or a datetime as OpenDocument writes it, `2026-01-31T09:30:00`.
+    Iso(String),
+    /// A length of time as OpenDocument writes it, `PT9H30M0S`.
+    IsoDuration(String),
+}
+
+/// The microseconds of a day, and of a millisecond.
+const MICROS_PER_DAY: i64 = 86_400_000_000;
+const MILLIS_PER_DAY: f64 = 86_400_000.0;
+
+/// What a serial number of Excel stands for: whole milliseconds since 1970, rounded half away
+/// from zero as `readxl` rounds, or `None` for 29 February 1900 and for a negative serial.
+pub fn serial_millis(serial: f64, from_1904: bool) -> Option<i64> {
+    if !serial.is_finite() || serial < 0.0 {
+        return None;
+    }
+    let millis = (serial * MILLIS_PER_DAY).round() as i64;
+    let day = millis.div_euclid(86_400_000);
+    let within = millis.rem_euclid(86_400_000);
+    // The day that serial 0 stands for, as days since 1970.
+    let first = if from_1904 {
+        -24_107 // 1904-01-01
+    } else if day < 60 {
+        -25_568 // 1899-12-31: serial 1 is 1 January 1900
+    } else if day == 60 {
+        return None; // 29 February 1900, which Excel counts and which never was
+    } else {
+        -25_569 // 1899-12-30, past the day that never was
+    };
+    Some((first + day) * 86_400_000 + within)
+}
+
+/// A column's kind, from its cells.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Of {
+    Nothing,
+    Bool,
+    Number,
+    Text,
+    Moment,
+    Length,
+    Mixed,
+}
+
+fn of(cell: &Got) -> Of {
+    match cell {
+        Got::Empty | Got::Error => Of::Nothing,
+        Got::Bool(_) => Of::Bool,
+        Got::Number(_) => Of::Number,
+        Got::Text(_) => Of::Text,
+        Got::Serial(..) | Got::Iso(_) => Of::Moment,
+        Got::Days(_) | Got::IsoDuration(_) => Of::Length,
+    }
+}
+
+/// A number as text, the shortest that reads back to it: `3`, `2.5`, `1e300`.
+fn number_text(x: f64) -> String {
+    if x == x.trunc() && x.abs() < 1e15 {
+        format!("{}", x as i64)
+    } else {
+        format!("{x}")
+    }
+}
+
+/// The milliseconds of an OpenDocument date or datetime.
+fn iso_millis(text: &str) -> Option<i64> {
+    if let Some(days) = zeff_dates::parse_iso_date(text) {
+        return Some(i64::from(days) * 86_400_000);
+    }
+    let parsed = zeff_dates::parse_iso_datetime(text.trim_end_matches('Z'))?;
+    let micros = parsed.micros;
+    Some((micros as f64 / 1000.0).round() as i64)
+}
+
+/// The microseconds of an OpenDocument length of time, `PT9H30M15.5S` or `P1DT2H`.
+fn iso_duration_micros(text: &str) -> Option<i64> {
+    let (negative, rest) = match text.strip_prefix('-') {
+        Some(rest) => (true, rest),
+        None => (false, text),
+    };
+    let rest = rest.strip_prefix('P')?;
+    let (days_part, time_part) = match rest.split_once('T') {
+        Some((d, t)) => (d, t),
+        None => (rest, ""),
+    };
+    let mut micros: f64 = 0.0;
+    let mut take = |part: &str, units: &[(char, f64)]| -> Option<()> {
+        let mut number = String::new();
+        for c in part.chars() {
+            if c.is_ascii_digit() || c == '.' {
+                number.push(c);
+            } else {
+                let scale = units.iter().find(|(u, _)| *u == c)?.1;
+                micros += number.parse::<f64>().ok()? * scale;
+                number.clear();
+            }
+        }
+        number.is_empty().then_some(())
+    };
+    take(days_part, &[('D', 86_400e6)])?;
+    take(time_part, &[('H', 3_600e6), ('M', 60e6), ('S', 1e6)])?;
+    let micros = micros.round() as i64;
+    Some(if negative { -micros } else { micros })
+}
+
+/// What a column of cells became, with what the facts count.
+struct Built {
+    column: Column,
+    mixed: bool,
+    time_of_day: bool,
+    impossible: usize,
+    errors: usize,
+}
+
+/// A cell written as text in a mixed column: a number as its shortest text, true and false
+/// as `TRUE` and `FALSE` as Excel shows them, a date in ISO form.
+fn as_text(cell: &Got, impossible: &mut usize) -> Option<String> {
+    match cell {
+        Got::Empty | Got::Error => None,
+        Got::Bool(b) => Some(if *b { "TRUE" } else { "FALSE" }.to_owned()),
+        Got::Number(x) => Some(number_text(*x)),
+        Got::Text(t) => Some(t.clone()),
+        Got::Serial(serial, from_1904) => match serial_millis(*serial, *from_1904) {
+            Some(millis) => Some(moment_text(millis)),
+            None => {
+                *impossible += 1;
+                None
+            }
+        },
+        Got::Iso(text) | Got::IsoDuration(text) => Some(text.clone()),
+        Got::Days(days) => Some(number_text(*days)),
+    }
+}
+
+fn moment_text(millis: i64) -> String {
+    if millis.rem_euclid(86_400_000) == 0 {
+        zeff_dates::format_iso_date((millis.div_euclid(86_400_000)) as i32)
+    } else {
+        zeff_dates::format_iso_datetime(millis * 1000)
+    }
+}
+
+/// A column from its cells.
+fn build(cells: &[Got]) -> Built {
+    let errors = cells.iter().filter(|c| matches!(c, Got::Error)).count();
+    let kinds: Vec<Of> = cells.iter().map(of).filter(|k| *k != Of::Nothing).collect();
+    let kind = match kinds.first() {
+        None => Of::Nothing,
+        Some(first) if kinds.iter().all(|k| k == first) => *first,
+        Some(_) => Of::Mixed,
+    };
+    let mut impossible = 0;
+    let mut time_of_day = false;
+    let column = match kind {
+        Of::Nothing => Column::missing(ColumnType::Str, cells.len()),
+        Of::Bool => Column::bools(cells.iter().map(|c| match c {
+            Got::Bool(b) => Some(*b),
+            _ => None,
+        })),
+        Of::Number => {
+            let numbers: Vec<Option<f64>> = cells
+                .iter()
+                .map(|c| match c {
+                    Got::Number(x) => Some(*x),
+                    _ => None,
+                })
+                .collect();
+            // Whole numbers an Int holds exactly: up to 2^63 in size.
+            let whole = numbers
+                .iter()
+                .flatten()
+                .all(|x| *x == x.trunc() && x.abs() < 9_223_372_036_854_775_808.0);
+            if whole {
+                Column::ints(numbers.iter().map(|x| x.map(|x| x as i64)))
+            } else {
+                Column::floats(numbers).0
+            }
+        }
+        Of::Text => Column::strs(cells.iter().map(|c| match c {
+            Got::Text(t) => Some(t.as_str()),
+            _ => None,
+        })),
+        Of::Moment => {
+            let millis: Vec<Option<i64>> = cells
+                .iter()
+                .map(|c| match c {
+                    Got::Serial(serial, from_1904) => {
+                        let got = serial_millis(*serial, *from_1904);
+                        if got.is_none() {
+                            impossible += 1;
+                        }
+                        got
+                    }
+                    Got::Iso(text) => iso_millis(text),
+                    _ => None,
+                })
+                .collect();
+            // A column of times alone: every serial before the calendar's first day.
+            let times = cells.iter().all(|c| match c {
+                Got::Serial(serial, _) => *serial < 1.0,
+                Got::Iso(_) => false,
+                _ => true,
+            });
+            if times {
+                time_of_day = true;
+                Column::strs(cells.iter().map(|c| match c {
+                    Got::Serial(serial, _) => {
+                        let millis = (serial * MILLIS_PER_DAY).round() as i64;
+                        let seconds = millis.rem_euclid(86_400_000) / 1000;
+                        Some(format!(
+                            "{:02}:{:02}:{:02}",
+                            seconds / 3600,
+                            seconds / 60 % 60,
+                            seconds % 60
+                        ))
+                    }
+                    _ => None,
+                }))
+            } else if millis
+                .iter()
+                .flatten()
+                .all(|m| m.rem_euclid(86_400_000) == 0)
+            {
+                Column::dates(
+                    millis
+                        .iter()
+                        .map(|m| m.map(|m| m.div_euclid(86_400_000) as i32)),
+                )
+            } else {
+                Column::datetimes(millis.iter().map(|m| m.map(|m| m * 1000)))
+            }
+        }
+        Of::Length => Column::durations(cells.iter().map(|c| match c {
+            Got::Days(days) => Some((days * MICROS_PER_DAY as f64).round() as i64),
+            Got::IsoDuration(text) => iso_duration_micros(text),
+            _ => None,
+        })),
+        Of::Mixed => {
+            let texts: Vec<Option<String>> =
+                cells.iter().map(|c| as_text(c, &mut impossible)).collect();
+            Column::strs(texts.iter().map(Option::as_deref))
+        }
+    };
+    Built {
+        column,
+        mixed: kind == Of::Mixed,
+        time_of_day,
+        impossible,
+        errors,
+    }
+}
+
+// ----- ranges -----
+
+/// A column's letters as its position from 0: `A` 0, `AA` 26.
+fn column_of(letters: &str) -> Option<u32> {
+    let mut n: u32 = 0;
+    for c in letters.chars() {
+        let c = c.to_ascii_uppercase();
+        if !c.is_ascii_uppercase() {
+            return None;
+        }
+        n = n.checked_mul(26)?.checked_add(c as u32 - 'A' as u32 + 1)?;
+    }
+    (n > 0 && n <= 16_384).then(|| n - 1)
+}
+
+/// A cell's reference as (row, column) from 0: `B3` is (2, 1). `$` marks are allowed.
+fn cell_of(text: &str) -> Option<(u32, u32)> {
+    let text = text.replace('$', "");
+    let split = text.find(|c: char| c.is_ascii_digit())?;
+    let (letters, digits) = text.split_at(split);
+    let row: u32 = digits.parse().ok()?;
+    (1..=1_048_576).contains(&row).then_some(())?;
+    Some((row - 1, column_of(letters)?))
+}
+
+/// A cell's reference from (row, column) from 0.
+pub fn reference(row: u32, column: u32) -> String {
+    let mut letters = Vec::new();
+    let mut at = column;
+    loop {
+        letters.push(b'A' + (at % 26) as u8);
+        if at < 26 {
+            break;
+        }
+        at = at / 26 - 1;
+    }
+    letters.reverse();
+    format!(
+        "{}{}",
+        String::from_utf8(letters).expect("letters"),
+        row + 1
+    )
+}
+
+/// A cell by its row and column, both counted from 0.
+pub type CellAt = (u32, u32);
+
+/// A range written as Excel writes one: its first and last cells, or one cell for the
+/// rectangle from it onwards (`None` for the end).
+pub fn parse_range(text: &str) -> Option<(CellAt, Option<CellAt>)> {
+    let text = text.trim();
+    match text.split_once(':') {
+        Some((a, b)) => {
+            let (a, b) = (cell_of(a)?, cell_of(b)?);
+            Some((
+                (a.0.min(b.0), a.1.min(b.1)),
+                Some((a.0.max(b.0), a.1.max(b.1))),
+            ))
+        }
+        None => Some((cell_of(text)?, None)),
+    }
+}
+
+// ----- the workbook -----
+
+fn damaged(error: impl std::fmt::Display) -> WorkbookError {
+    WorkbookError::Damaged(error.to_string())
+}
+
+/// The cell of the spreadsheet crate as this module sees it.
+fn got(cell: &Data) -> Got {
+    match cell {
+        Data::Empty => Got::Empty,
+        Data::Error(_) => Got::Error,
+        Data::Bool(b) => Got::Bool(*b),
+        Data::Int(i) => Got::Number(*i as f64),
+        Data::Float(x) => Got::Number(*x),
+        Data::String(s) if s.is_empty() => Got::Empty,
+        Data::String(s) => Got::Text(s.clone()),
+        Data::DateTime(dt) => {
+            let from_1904 =
+                *dt == calamine::ExcelDateTime::new(
+                    dt.as_f64(),
+                    calamine::ExcelDateTimeType::DateTime,
+                    true,
+                ) || *dt
+                    == calamine::ExcelDateTime::new(
+                        dt.as_f64(),
+                        calamine::ExcelDateTimeType::TimeDelta,
+                        true,
+                    );
+            if dt.is_duration() {
+                Got::Days(dt.as_f64())
+            } else {
+                Got::Serial(dt.as_f64(), from_1904)
+            }
+        }
+        Data::DateTimeIso(s) => Got::Iso(s.clone()),
+        Data::DurationIso(s) => Got::IsoDuration(s.clone()),
+    }
+}
+
+/// Whether a cell is one of the texts `na:` gives: a text cell, its spaces at either end
+/// apart, or a number cell equal to one of them that is a number.
+fn missing_by_ask(cell: &Got, na: &[String], numbers: &[f64]) -> bool {
+    match cell {
+        Got::Text(text) => na.iter().any(|n| n.trim() == text.trim()),
+        Got::Number(x) => numbers.contains(x),
+        _ => false,
+    }
+}
+
+/// Whether an error of the spreadsheet crate is a password's.
+fn password(error: &calamine::Error) -> bool {
+    use calamine::{Error, OdsError, XlsError, XlsbError, XlsxError};
+    matches!(
+        error,
+        Error::Xlsx(XlsxError::Password)
+            | Error::Xls(XlsError::Password)
+            | Error::Xlsb(XlsbError::Password)
+            | Error::Ods(OdsError::Password)
+    )
+}
+
+/// [`read`] by the reader of this file: what the native engine and the readers' file run.
+pub(crate) fn read_here(file: &[u8], kind: Kind, ask: &Ask) -> Result<Read, WorkbookError> {
+    let cursor = Cursor::new(file);
+    let opened: Result<Sheets<Cursor<&[u8]>>, calamine::Error> = match kind {
+        Kind::Xlsx => calamine::open_workbook_from_rs(cursor)
+            .map(Sheets::Xlsx)
+            .map_err(calamine::Error::Xlsx),
+        Kind::Xls => calamine::open_workbook_from_rs(cursor)
+            .map(Sheets::Xls)
+            .map_err(calamine::Error::Xls),
+        Kind::Xlsb => calamine::open_workbook_from_rs(cursor)
+            .map(Sheets::Xlsb)
+            .map_err(calamine::Error::Xlsb),
+        Kind::Ods => calamine::open_workbook_from_rs(cursor)
+            .map(Sheets::Ods)
+            .map_err(calamine::Error::Ods),
+    };
+    let mut book = match opened {
+        Ok(book) => book,
+        Err(error) if password(&error) => return Err(WorkbookError::Password),
+        Err(error) => return Err(WorkbookError::NotWorkbook(error.to_string())),
+    };
+    let sheets = book.sheet_names();
+    let position = match &ask.sheet {
+        None => (!sheets.is_empty()).then_some(0),
+        Some(Sheet::Name(name)) => sheets.iter().position(|s| s == name),
+        Some(Sheet::Number(n)) => (*n >= 1 && *n <= sheets.len()).then(|| n - 1),
+    };
+    let Some(position) = position else {
+        return Err(WorkbookError::NoSheet {
+            asked: ask.sheet.clone().unwrap_or(Sheet::Number(1)),
+            sheets,
+        });
+    };
+    let name = sheets[position].clone();
+    let range = book.worksheet_range(&name).map_err(|error| {
+        if password(&error) {
+            WorkbookError::Password
+        } else {
+            damaged(error)
+        }
+    })?;
+    // The formulas, where the format keeps them apart from the values.
+    let formulas: Option<Range<String>> = book.worksheet_formula(&name).ok();
+    let merged = merged_areas(&mut book, &name);
+    let asked = match &ask.range {
+        None => None,
+        Some(text) => Some(parse_range(text).ok_or_else(|| WorkbookError::Range(text.clone()))?),
+    };
+    // The rectangle: the one asked for, or the smallest that holds every value.
+    let used: Vec<(u32, u32)> = range
+        .used_cells()
+        .filter(|(_, _, cell)| !cell.is_empty() && !matches!(cell, Data::String(s) if s.is_empty()))
+        .map(|(row, column, _)| {
+            let (r0, c0) = range.start().unwrap_or((0, 0));
+            (r0 + row as u32, c0 + column as u32)
+        })
+        .collect();
+    let rectangle = match asked {
+        Some((first, Some(last))) => Some((first, last)),
+        Some((first, None)) => {
+            let last_row = used
+                .iter()
+                .map(|c| c.0)
+                .max()
+                .unwrap_or(first.0)
+                .max(first.0);
+            let last_column = used
+                .iter()
+                .map(|c| c.1)
+                .max()
+                .unwrap_or(first.1)
+                .max(first.1);
+            Some((first, (last_row, last_column)))
+        }
+        None if used.is_empty() => None,
+        None => {
+            let first = (
+                used.iter().map(|c| c.0).min().unwrap_or(0),
+                used.iter().map(|c| c.1).min().unwrap_or(0),
+            );
+            let last = (
+                used.iter().map(|c| c.0).max().unwrap_or(0),
+                used.iter().map(|c| c.1).max().unwrap_or(0),
+            );
+            Some((first, last))
+        }
+    };
+    let mut facts = Facts {
+        kind,
+        sheet: name,
+        position: position + 1,
+        sheets: sheets.clone(),
+        range: String::new(),
+        names: ask.header.then(Vec::new),
+        mixed: Vec::new(),
+        times_of_day: Vec::new(),
+        impossible_days: 0,
+        errors: Vec::new(),
+        na_cells: Vec::new(),
+        formulas: 0,
+        formulas_without_value: 0,
+        merged: Vec::new(),
+        from_1904: false,
+    };
+    let Some(((r0, c0), (r1, c1))) = rectangle else {
+        let table = Table::new(Vec::new()).map_err(damaged)?;
+        return Ok(Read { table, facts });
+    };
+    facts.range = format!("{}:{}", reference(r0, c0), reference(r1, c1));
+    let cell_at =
+        |row: u32, column: u32| -> Got { range.get_value((row, column)).map_or(Got::Empty, got) };
+    let first_data = if ask.header { r0 + 1 } else { r0 };
+    let na_numbers: Vec<f64> = ask
+        .na
+        .iter()
+        .filter_map(|t| t.trim().parse::<f64>().ok())
+        .collect();
+    let mut columns = Vec::new();
+    for column in c0..=c1 {
+        if let Some(names) = facts.names.as_mut() {
+            let mut none = 0;
+            names.push(as_text(&cell_at(r0, column), &mut none).unwrap_or_default());
+        }
+        let mut na_cells = 0;
+        let cells: Vec<Got> = (first_data..=r1.max(first_data.saturating_sub(1)))
+            .filter(|row| *row >= first_data)
+            .map(|row| {
+                let cell = cell_at(row, column);
+                if missing_by_ask(&cell, &ask.na, &na_numbers) {
+                    na_cells += 1;
+                    Got::Empty
+                } else {
+                    cell
+                }
+            })
+            .collect();
+        if na_cells > 0 {
+            facts.na_cells.push(((column - c0) as usize, na_cells));
+        }
+        facts.from_1904 |= cells.iter().any(|c| matches!(c, Got::Serial(_, true)));
+        let built = build(&cells);
+        let at = (column - c0) as usize;
+        if built.mixed {
+            facts.mixed.push(at);
+        }
+        if built.time_of_day {
+            facts.times_of_day.push(at);
+        }
+        if built.errors > 0 {
+            facts.errors.push((at, built.errors));
+        }
+        facts.impossible_days += built.impossible;
+        columns.push((format!("v{}", at + 1), built.column));
+    }
+    if let Some(formulas) = &formulas {
+        for (row, column, formula) in formulas.used_cells() {
+            let (fr, fc) = formulas.start().unwrap_or((0, 0));
+            let (row, column) = (fr + row as u32, fc + column as u32);
+            if formula.is_empty() || row < first_data || row > r1 || column < c0 || column > c1 {
+                continue;
+            }
+            facts.formulas += 1;
+            if matches!(cell_at(row, column), Got::Empty) {
+                facts.formulas_without_value += 1;
+            }
+        }
+    }
+    facts.merged = merged
+        .into_iter()
+        .filter(|((a, b), (c, d))| *a <= r1 && *c >= r0 && *b <= c1 && *d >= c0)
+        .map(|((a, b), (c, d))| format!("{}:{}", reference(a, b), reference(c, d)))
+        .collect();
+    let table = Table::new(columns).map_err(damaged)?;
+    Ok(Read { table, facts })
+}
+
+/// The merged areas of a sheet, as their first and last cells, in the format's order.
+fn merged_areas(book: &mut Sheets<Cursor<&[u8]>>, sheet: &str) -> Vec<((u32, u32), (u32, u32))> {
+    let areas = match book {
+        Sheets::Xlsx(xlsx) => xlsx.merge_cells_by_sheet_name(sheet).ok(),
+        Sheets::Xls(xls) => xls.merge_cells_by_sheet_name(sheet).ok(),
+        Sheets::Xlsb(xlsb) => xlsb.merge_cells_by_sheet_name(sheet).ok(),
+        Sheets::Ods(_) => None,
+    };
+    areas
+        .unwrap_or_default()
+        .into_iter()
+        .map(|d| (d.start, d.end))
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::column::Value;
+
+    fn day(y: i32, m: u32, d: u32) -> i64 {
+        i64::from(zeff_dates::days_from_civil(y, m, d).unwrap()) * 86_400_000
+    }
+
+    #[test]
+    fn serials_are_the_days_readxl_reads_in_both_calendars() {
+        // R's readxl 1.5.0 on 17 December 2026: 1 is 1900-01-01, 59 is 1900-02-28, 60 is NA,
+        // 61 is 1900-03-01, 0 is 1899-12-31, 0.4375 is 1899-12-31 10:30, 2958465 is 9999-12-31,
+        // 45000.123456789 is 2023-03-15 02:57:46.667, and 0.999999999 rounds to 1900-01-01.
+        assert_eq!(serial_millis(1.0, false), Some(day(1900, 1, 1)));
+        assert_eq!(serial_millis(59.0, false), Some(day(1900, 2, 28)));
+        assert_eq!(serial_millis(60.0, false), None);
+        assert_eq!(serial_millis(60.5, false), None);
+        assert_eq!(serial_millis(61.0, false), Some(day(1900, 3, 1)));
+        assert_eq!(serial_millis(0.0, false), Some(day(1899, 12, 31)));
+        assert_eq!(
+            serial_millis(0.4375, false),
+            Some(day(1899, 12, 31) + 37_800_000)
+        );
+        assert_eq!(serial_millis(2_958_465.0, false), Some(day(9999, 12, 31)));
+        assert_eq!(
+            serial_millis(45_000.123_456_789, false),
+            Some(day(2023, 3, 15) + 10_666_667)
+        );
+        assert_eq!(serial_millis(0.999_999_999, false), Some(day(1900, 1, 1)));
+        assert_eq!(serial_millis(-1.0, false), None);
+        // The 1904 calendar: 0 is 1904-01-01, 1 is 1904-01-02, 59 is 1904-02-29, 60 1904-03-01.
+        assert_eq!(serial_millis(0.0, true), Some(day(1904, 1, 1)));
+        assert_eq!(serial_millis(1.0, true), Some(day(1904, 1, 2)));
+        assert_eq!(serial_millis(59.0, true), Some(day(1904, 2, 29)));
+        assert_eq!(serial_millis(60.0, true), Some(day(1904, 3, 1)));
+    }
+
+    #[test]
+    fn a_column_takes_the_type_its_cells_have() {
+        let built = |cells: Vec<Got>| build(&cells);
+        let ints = built(vec![Got::Number(1.0), Got::Empty, Got::Number(-3.0)]);
+        assert_eq!(ints.column.ty(), ColumnType::Int);
+        let floats = built(vec![Got::Number(1.0), Got::Number(2.5)]);
+        assert_eq!(floats.column.ty(), ColumnType::Float);
+        let big = built(vec![Got::Number(1e19)]);
+        assert_eq!(big.column.ty(), ColumnType::Float);
+        let dates = built(vec![Got::Serial(45_000.0, false), Got::Error]);
+        assert_eq!(dates.column.ty(), ColumnType::Date);
+        assert_eq!(dates.errors, 1);
+        let moments = built(vec![Got::Serial(45_000.5, false), Got::Serial(61.0, false)]);
+        assert_eq!(moments.column.ty(), ColumnType::DateTime);
+        let times = built(vec![Got::Serial(0.4375, false), Got::Empty]);
+        assert!(times.time_of_day);
+        assert_eq!(times.column.get(0), Some(Value::Str("10:30:00")));
+        let impossible = built(vec![Got::Serial(60.0, false), Got::Serial(61.0, false)]);
+        assert_eq!(impossible.impossible, 1);
+        assert_eq!(impossible.column.get(0), Some(Value::Na));
+        let mixed = built(vec![
+            Got::Number(1.0),
+            Got::Text("n/a".into()),
+            Got::Number(2.5),
+            Got::Bool(true),
+            Got::Serial(45_000.0, false),
+        ]);
+        assert!(mixed.mixed);
+        let texts: Vec<Option<String>> = (0..5)
+            .map(|r| match mixed.column.get(r) {
+                Some(Value::Str(s)) => Some(s.to_owned()),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(
+            texts,
+            [
+                Some("1".to_owned()),
+                Some("n/a".to_owned()),
+                Some("2.5".to_owned()),
+                Some("TRUE".to_owned()),
+                Some("2023-03-15".to_owned()),
+            ]
+        );
+        let none = built(vec![Got::Empty, Got::Error]);
+        assert_eq!(none.column.ty(), ColumnType::Str);
+        let lengths = built(vec![
+            Got::IsoDuration("PT9H30M15.5S".into()),
+            Got::Days(1.5),
+        ]);
+        assert_eq!(
+            lengths.column.ty(),
+            ColumnType::Opaque(crate::Opaque::Duration)
+        );
+        let iso = built(vec![
+            Got::Iso("2026-01-31".into()),
+            Got::Iso("2026-02-01".into()),
+        ]);
+        assert_eq!(iso.column.ty(), ColumnType::Date);
+    }
+
+    #[test]
+    fn ranges_are_read_as_excel_writes_them() {
+        assert_eq!(parse_range("A2:F500"), Some(((1, 0), Some((499, 5)))));
+        assert_eq!(parse_range("$b$3"), Some(((2, 1), None)));
+        assert_eq!(parse_range("F500:A2"), Some(((1, 0), Some((499, 5)))));
+        assert_eq!(parse_range("XFD1048576"), Some(((1_048_575, 16_383), None)));
+        assert_eq!(parse_range("XFE1"), None);
+        assert_eq!(parse_range("A0"), None);
+        assert_eq!(parse_range("2:3"), None);
+        assert_eq!(parse_range("sheet"), None);
+        assert_eq!(reference(1_048_575, 16_383), "XFD1048576");
+        assert_eq!(reference(0, 26), "AA1");
+    }
+
+    #[test]
+    fn lengths_of_time_are_read_as_opendocument_writes_them() {
+        assert_eq!(iso_duration_micros("PT9H30M15.5S"), Some(34_215_500_000));
+        assert_eq!(iso_duration_micros("P1DT2H"), Some(93_600_000_000));
+        assert_eq!(iso_duration_micros("-PT1M"), Some(-60_000_000));
+        assert_eq!(iso_duration_micros("9H"), None);
+    }
+}

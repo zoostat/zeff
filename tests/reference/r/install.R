@@ -36,8 +36,13 @@ if (Sys.info()[["sysname"]] == "Linux" && file.exists("/etc/os-release")) {
 # alpha() is the reference for `reliability`, with mnormt and GPArotation; pROC's ci.auc() is the
 # reference for the interval of the area under the ROC curve. All three are under the GPL and
 # are reference tooling only, as fixest is.
+# xml2 and readODS (release 0.11.0, question 12 of its opening, answered 13 December 2026, and
+# step 21b): `ods_read.R` reads an OpenDocument spreadsheet's own XML with xml2, and checks that
+# reading against readODS wherever readODS is installed. readODS is under the GPL-3 and is
+# reference tooling only.
 wanted <- c(sandwich = "3.1.1", wooldridge = "1.4-7", fixest = "0.14.2", nortest = "1.0-4", car = "3.1-5",
-            DescTools = "0.99.60", emmeans = "2.0.4", dagitty = "0.3-4", psych = "2.6.9", pROC = "1.19.1")
+            DescTools = "0.99.60", emmeans = "2.0.4", dagitty = "0.3-4", psych = "2.6.9", pROC = "1.19.1",
+            xml2 = "1.6.0", readODS = "2.3.6")
 # A dated snapshot serves one version of a package, the one current on its day, and that is not
 # always the one the references were made with: on 1 October 2026 it serves sandwich 3.1-3, and
 # the references are of 3.1-1 (found on 21 November 2026, when the continuous integration

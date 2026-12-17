@@ -1,0 +1,6402 @@
+{
+ "reference": {
+  "software": "R version 4.6.0 (2026-04-24)",
+  "readxl": "1.5.0",
+  "openxlsx": "4.2.8.1",
+  "note": "numbers with 17 significant digits; dates and datetimes in milliseconds since 1970"
+ },
+ "sheets": {
+  "made.xlsx": [
+   "kinds",
+   "offset",
+   "extras"
+  ],
+  "made_1904.xlsx": [
+   "kinds",
+   "offset",
+   "extras"
+  ],
+  "cached.xlsx": [
+   "Results"
+  ],
+  "ods_twin.xlsx": [
+   "Sheet1",
+   "Notes"
+  ],
+  "datasets.xlsx": [
+   "mtcars",
+   "chickwts",
+   "quakes"
+  ],
+  "datasets.xls": [
+   "mtcars",
+   "chickwts",
+   "quakes"
+  ],
+  "deaths.xlsx": [
+   "arts",
+   "other"
+  ],
+  "deaths.xls": [
+   "arts",
+   "other"
+  ],
+  "type-me.xlsx": [
+   "logical_coercion",
+   "numeric_coercion",
+   "date_coercion",
+   "text_coercion"
+  ],
+  "type-me.xls": [
+   "logical_coercion",
+   "numeric_coercion",
+   "date_coercion",
+   "text_coercion"
+  ]
+ },
+ "cases": [
+  {
+   "case": {
+    "file": "made.xlsx"
+   },
+   "names": [
+    "whole",
+    "decimal",
+    "flag",
+    "text",
+    "gap",
+    "day",
+    "at",
+    "mixed"
+   ],
+   "classes": [
+    "numeric",
+    "numeric",
+    "logical",
+    "character",
+    "logical",
+    "POSIXct",
+    "POSIXct",
+    "character"
+   ],
+   "rows": 6,
+   "cells": [
+    [
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "-3"
+     },
+     null,
+     {
+      "kind": "numeric",
+      "value": "1000000000000000"
+     },
+     {
+      "kind": "numeric",
+      "value": "-99"
+     },
+     {
+      "kind": "numeric",
+      "value": "42"
+     }
+    ],
+    [
+     {
+      "kind": "numeric",
+      "value": "1.5"
+     },
+     null,
+     {
+      "kind": "numeric",
+      "value": "0.10000000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "-2.25"
+     },
+     {
+      "kind": "numeric",
+      "value": "1.0000000000000001e+300"
+     },
+     {
+      "kind": "numeric",
+      "value": "0.33333333333333298"
+     }
+    ],
+    [
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "logical",
+      "value": "false"
+     },
+     null,
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "logical",
+      "value": "false"
+     }
+    ],
+    [
+     {
+      "kind": "character",
+      "value": "plain"
+     },
+     {
+      "kind": "character",
+      "value": "n/a"
+     },
+     {
+      "kind": "character",
+      "value": " padded "
+     },
+     {
+      "kind": "character",
+      "value": "naïve café"
+     },
+     null,
+     {
+      "kind": "character",
+      "value": "two\nlines"
+     }
+    ],
+    [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     {
+      "kind": "datetime",
+      "value": "-2203891200000"
+     },
+     {
+      "kind": "datetime",
+      "value": "-2203804800000"
+     },
+     {
+      "kind": "datetime",
+      "value": "-86400000"
+     },
+     {
+      "kind": "datetime",
+      "value": "1678838400000"
+     },
+     null,
+     {
+      "kind": "datetime",
+      "value": "253402214400000"
+     }
+    ],
+    [
+     {
+      "kind": "datetime",
+      "value": "1769851800250"
+     },
+     {
+      "kind": "datetime",
+      "value": "0"
+     },
+     null,
+     {
+      "kind": "datetime",
+      "value": "-2203848000000"
+     },
+     {
+      "kind": "datetime",
+      "value": "951868799000"
+     },
+     {
+      "kind": "datetime",
+      "value": "1678849066667"
+     }
+    ],
+    [
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "character",
+      "value": "n/a"
+     },
+     {
+      "kind": "numeric",
+      "value": "2.5"
+     },
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "datetime",
+      "value": "1678838400000"
+     },
+     {
+      "kind": "numeric",
+      "value": "-99"
+     }
+    ]
+   ]
+  },
+  {
+   "case": {
+    "file": "made.xlsx",
+    "sheet": "kinds",
+    "na": [
+     "-99",
+     "n/a"
+    ]
+   },
+   "names": [
+    "whole",
+    "decimal",
+    "flag",
+    "text",
+    "gap",
+    "day",
+    "at",
+    "mixed"
+   ],
+   "classes": [
+    "numeric",
+    "numeric",
+    "logical",
+    "character",
+    "logical",
+    "POSIXct",
+    "POSIXct",
+    "numeric"
+   ],
+   "rows": 6,
+   "cells": [
+    [
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "-3"
+     },
+     null,
+     {
+      "kind": "numeric",
+      "value": "1000000000000000"
+     },
+     null,
+     {
+      "kind": "numeric",
+      "value": "42"
+     }
+    ],
+    [
+     {
+      "kind": "numeric",
+      "value": "1.5"
+     },
+     null,
+     {
+      "kind": "numeric",
+      "value": "0.10000000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "-2.25"
+     },
+     {
+      "kind": "numeric",
+      "value": "1.0000000000000001e+300"
+     },
+     {
+      "kind": "numeric",
+      "value": "0.33333333333333298"
+     }
+    ],
+    [
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "logical",
+      "value": "false"
+     },
+     null,
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "logical",
+      "value": "false"
+     }
+    ],
+    [
+     {
+      "kind": "character",
+      "value": "plain"
+     },
+     null,
+     {
+      "kind": "character",
+      "value": " padded "
+     },
+     {
+      "kind": "character",
+      "value": "naïve café"
+     },
+     null,
+     {
+      "kind": "character",
+      "value": "two\nlines"
+     }
+    ],
+    [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     {
+      "kind": "datetime",
+      "value": "-2203891200000"
+     },
+     {
+      "kind": "datetime",
+      "value": "-2203804800000"
+     },
+     {
+      "kind": "datetime",
+      "value": "-86400000"
+     },
+     {
+      "kind": "datetime",
+      "value": "1678838400000"
+     },
+     null,
+     {
+      "kind": "datetime",
+      "value": "253402214400000"
+     }
+    ],
+    [
+     {
+      "kind": "datetime",
+      "value": "1769851800250"
+     },
+     {
+      "kind": "datetime",
+      "value": "0"
+     },
+     null,
+     {
+      "kind": "datetime",
+      "value": "-2203848000000"
+     },
+     {
+      "kind": "datetime",
+      "value": "951868799000"
+     },
+     {
+      "kind": "datetime",
+      "value": "1678849066667"
+     }
+    ],
+    [
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     null,
+     {
+      "kind": "numeric",
+      "value": "2.5"
+     },
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "datetime",
+      "value": "1678838400000"
+     },
+     null
+    ]
+   ]
+  },
+  {
+   "case": {
+    "file": "made.xlsx",
+    "sheet": "kinds",
+    "range": "B2:D5",
+    "header": false
+   },
+   "names": [
+    "",
+    "",
+    ""
+   ],
+   "classes": [
+    "numeric",
+    "logical",
+    "character"
+   ],
+   "rows": 4,
+   "cells": [
+    [
+     {
+      "kind": "numeric",
+      "value": "1.5"
+     },
+     null,
+     {
+      "kind": "numeric",
+      "value": "0.10000000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "-2.25"
+     }
+    ],
+    [
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "logical",
+      "value": "false"
+     },
+     null,
+     {
+      "kind": "logical",
+      "value": "true"
+     }
+    ],
+    [
+     {
+      "kind": "character",
+      "value": "plain"
+     },
+     {
+      "kind": "character",
+      "value": "n/a"
+     },
+     {
+      "kind": "character",
+      "value": " padded "
+     },
+     {
+      "kind": "character",
+      "value": "naïve café"
+     }
+    ]
+   ]
+  },
+  {
+   "case": {
+    "file": "made.xlsx",
+    "sheet": "kinds",
+    "range": "A1:C4"
+   },
+   "names": [
+    "whole",
+    "decimal",
+    "flag"
+   ],
+   "classes": [
+    "numeric",
+    "numeric",
+    "logical"
+   ],
+   "rows": 3,
+   "cells": [
+    [
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "-3"
+     },
+     null
+    ],
+    [
+     {
+      "kind": "numeric",
+      "value": "1.5"
+     },
+     null,
+     {
+      "kind": "numeric",
+      "value": "0.10000000000000001"
+     }
+    ],
+    [
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "logical",
+      "value": "false"
+     },
+     null
+    ]
+   ]
+  },
+  {
+   "case": {
+    "file": "made.xlsx",
+    "sheet": 2
+   },
+   "names": [
+    "a",
+    "b"
+   ],
+   "classes": [
+    "numeric",
+    "character"
+   ],
+   "rows": 3,
+   "cells": [
+    [
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "2"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     }
+    ],
+    [
+     {
+      "kind": "character",
+      "value": "x"
+     },
+     {
+      "kind": "character",
+      "value": "y"
+     },
+     {
+      "kind": "character",
+      "value": "z"
+     }
+    ]
+   ]
+  },
+  {
+   "case": {
+    "file": "made.xlsx",
+    "sheet": "extras"
+   },
+   "names": [
+    "n",
+    "label",
+    "twice",
+    "clock"
+   ],
+   "classes": [
+    "numeric",
+    "character",
+    "logical",
+    "POSIXct"
+   ],
+   "rows": 3,
+   "cells": [
+    [
+     {
+      "kind": "numeric",
+      "value": "2"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     }
+    ],
+    [
+     {
+      "kind": "character",
+      "value": "first"
+     },
+     null,
+     {
+      "kind": "character",
+      "value": "third"
+     }
+    ],
+    [
+     null,
+     null,
+     null
+    ],
+    [
+     {
+      "kind": "datetime",
+      "value": "-2209037400000"
+     },
+     {
+      "kind": "datetime",
+      "value": "-2209010400000"
+     },
+     {
+      "kind": "datetime",
+      "value": "-2209075200000"
+     }
+    ]
+   ]
+  },
+  {
+   "case": {
+    "file": "made_1904.xlsx",
+    "sheet": "kinds"
+   },
+   "names": [
+    "whole",
+    "decimal",
+    "flag",
+    "text",
+    "gap",
+    "day",
+    "at",
+    "mixed"
+   ],
+   "classes": [
+    "numeric",
+    "numeric",
+    "logical",
+    "character",
+    "logical",
+    "POSIXct",
+    "POSIXct",
+    "character"
+   ],
+   "rows": 6,
+   "cells": [
+    [
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "-3"
+     },
+     null,
+     {
+      "kind": "numeric",
+      "value": "1000000000000000"
+     },
+     {
+      "kind": "numeric",
+      "value": "-99"
+     },
+     {
+      "kind": "numeric",
+      "value": "42"
+     }
+    ],
+    [
+     {
+      "kind": "numeric",
+      "value": "1.5"
+     },
+     null,
+     {
+      "kind": "numeric",
+      "value": "0.10000000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "-2.25"
+     },
+     {
+      "kind": "numeric",
+      "value": "1.0000000000000001e+300"
+     },
+     {
+      "kind": "numeric",
+      "value": "0.33333333333333298"
+     }
+    ],
+    [
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "logical",
+      "value": "false"
+     },
+     null,
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "logical",
+      "value": "false"
+     }
+    ],
+    [
+     {
+      "kind": "character",
+      "value": "plain"
+     },
+     {
+      "kind": "character",
+      "value": "n/a"
+     },
+     {
+      "kind": "character",
+      "value": " padded "
+     },
+     {
+      "kind": "character",
+      "value": "naïve café"
+     },
+     null,
+     {
+      "kind": "character",
+      "value": "two\nlines"
+     }
+    ],
+    [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     {
+      "kind": "datetime",
+      "value": "-2077574400000"
+     },
+     {
+      "kind": "datetime",
+      "value": "-2077488000000"
+     },
+     {
+      "kind": "datetime",
+      "value": "126230400000"
+     },
+     {
+      "kind": "datetime",
+      "value": "1805155200000"
+     },
+     null,
+     {
+      "kind": "datetime",
+      "value": "253528531200000"
+     }
+    ],
+    [
+     {
+      "kind": "datetime",
+      "value": "1896168600250"
+     },
+     {
+      "kind": "datetime",
+      "value": "126316800000"
+     },
+     null,
+     {
+      "kind": "datetime",
+      "value": "-2077531200000"
+     },
+     {
+      "kind": "datetime",
+      "value": "1078185599000"
+     },
+     {
+      "kind": "datetime",
+      "value": "1805165866667"
+     }
+    ],
+    [
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "character",
+      "value": "n/a"
+     },
+     {
+      "kind": "numeric",
+      "value": "2.5"
+     },
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "datetime",
+      "value": "1805155200000"
+     },
+     {
+      "kind": "numeric",
+      "value": "-99"
+     }
+    ]
+   ]
+  },
+  {
+   "case": {
+    "file": "cached.xlsx"
+   },
+   "names": [
+    "a",
+    "b",
+    "sum",
+    "err",
+    "flag",
+    "word"
+   ],
+   "classes": [
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "logical",
+    "character"
+   ],
+   "rows": 3,
+   "cells": [
+    [
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "7"
+     }
+    ],
+    [
+     {
+      "kind": "numeric",
+      "value": "2"
+     },
+     {
+      "kind": "numeric",
+      "value": "5.5"
+     },
+     null
+    ],
+    [
+     {
+      "kind": "numeric",
+      "value": "3"
+     },
+     {
+      "kind": "numeric",
+      "value": "9.5"
+     },
+     null
+    ],
+    [
+     null,
+     null,
+     {
+      "kind": "numeric",
+      "value": "10"
+     }
+    ],
+    [
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "logical",
+      "value": "false"
+     },
+     {
+      "kind": "logical",
+      "value": "true"
+     }
+    ],
+    [
+     {
+      "kind": "character",
+      "value": "hi"
+     },
+     {
+      "kind": "character",
+      "value": "xy"
+     },
+     null
+    ]
+   ]
+  },
+  {
+   "case": {
+    "file": "ods_twin.xlsx"
+   },
+   "names": [
+    "id",
+    "x",
+    "flag",
+    "note",
+    "day",
+    "at"
+   ],
+   "classes": [
+    "numeric",
+    "numeric",
+    "logical",
+    "character",
+    "POSIXct",
+    "POSIXct"
+   ],
+   "rows": 3,
+   "cells": [
+    [
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "2"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     }
+    ],
+    [
+     {
+      "kind": "numeric",
+      "value": "1.5"
+     },
+     null,
+     {
+      "kind": "numeric",
+      "value": "-0.25"
+     }
+    ],
+    [
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "logical",
+      "value": "false"
+     },
+     null
+    ],
+    [
+     {
+      "kind": "character",
+      "value": "plain"
+     },
+     {
+      "kind": "character",
+      "value": "naïve café"
+     },
+     {
+      "kind": "character",
+      "value": "spans two"
+     }
+    ],
+    [
+     {
+      "kind": "datetime",
+      "value": "1678838400000"
+     },
+     {
+      "kind": "datetime",
+      "value": "-86400000"
+     },
+     null
+    ],
+    [
+     {
+      "kind": "datetime",
+      "value": "1769851800000"
+     },
+     null,
+     {
+      "kind": "datetime",
+      "value": "951868799000"
+     }
+    ]
+   ]
+  },
+  {
+   "case": {
+    "file": "datasets.xlsx",
+    "sheet": "mtcars"
+   },
+   "names": [
+    "mpg",
+    "cyl",
+    "disp",
+    "hp",
+    "drat",
+    "wt",
+    "qsec",
+    "vs",
+    "am",
+    "gear",
+    "carb"
+   ],
+   "classes": [
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric"
+   ],
+   "rows": 32,
+   "cells": [
+    [
+     {
+      "kind": "numeric",
+      "value": "21"
+     },
+     {
+      "kind": "numeric",
+      "value": "21"
+     },
+     {
+      "kind": "numeric",
+      "value": "22.800000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "21.399999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "18.699999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "18.100000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "14.300000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "24.399999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "22.800000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "19.199999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "17.800000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "16.399999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "17.300000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "15.199999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "10.4"
+     },
+     {
+      "kind": "numeric",
+      "value": "10.4"
+     },
+     {
+      "kind": "numeric",
+      "value": "14.699999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "32.399999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "30.399999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "33.899999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "21.5"
+     },
+     {
+      "kind": "numeric",
+      "value": "15.5"
+     },
+     {
+      "kind": "numeric",
+      "value": "15.199999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "13.300000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "19.199999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "27.300000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "26"
+     },
+     {
+      "kind": "numeric",
+      "value": "30.399999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "15.800000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "19.699999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "15"
+     },
+     {
+      "kind": "numeric",
+      "value": "21.399999999999999"
+     }
+    ],
+    [
+     {
+      "kind": "numeric",
+      "value": "6"
+     },
+     {
+      "kind": "numeric",
+      "value": "6"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "6"
+     },
+     {
+      "kind": "numeric",
+      "value": "8"
+     },
+     {
+      "kind": "numeric",
+      "value": "6"
+     },
+     {
+      "kind": "numeric",
+      "value": "8"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "6"
+     },
+     {
+      "kind": "numeric",
+      "value": "6"
+     },
+     {
+      "kind": "numeric",
+      "value": "8"
+     },
+     {
+      "kind": "numeric",
+      "value": "8"
+     },
+     {
+      "kind": "numeric",
+      "value": "8"
+     },
+     {
+      "kind": "numeric",
+      "value": "8"
+     },
+     {
+      "kind": "numeric",
+      "value": "8"
+     },
+     {
+      "kind": "numeric",
+      "value": "8"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "8"
+     },
+     {
+      "kind": "numeric",
+      "value": "8"
+     },
+     {
+      "kind": "numeric",
+      "value": "8"
+     },
+     {
+      "kind": "numeric",
+      "value": "8"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "8"
+     },
+     {
+      "kind": "numeric",
+      "value": "6"
+     },
+     {
+      "kind": "numeric",
+      "value": "8"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     }
+    ],
+    [
+     {
+      "kind": "numeric",
+      "value": "160"
+     },
+     {
+      "kind": "numeric",
+      "value": "160"
+     },
+     {
+      "kind": "numeric",
+      "value": "108"
+     },
+     {
+      "kind": "numeric",
+      "value": "258"
+     },
+     {
+      "kind": "numeric",
+      "value": "360"
+     },
+     {
+      "kind": "numeric",
+      "value": "225"
+     },
+     {
+      "kind": "numeric",
+      "value": "360"
+     },
+     {
+      "kind": "numeric",
+      "value": "146.69999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "140.80000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "167.59999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "167.59999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "275.80000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "275.80000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "275.80000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "472"
+     },
+     {
+      "kind": "numeric",
+      "value": "460"
+     },
+     {
+      "kind": "numeric",
+      "value": "440"
+     },
+     {
+      "kind": "numeric",
+      "value": "78.700000000000003"
+     },
+     {
+      "kind": "numeric",
+      "value": "75.700000000000003"
+     },
+     {
+      "kind": "numeric",
+      "value": "71.099999999999994"
+     },
+     {
+      "kind": "numeric",
+      "value": "120.09999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "318"
+     },
+     {
+      "kind": "numeric",
+      "value": "304"
+     },
+     {
+      "kind": "numeric",
+      "value": "350"
+     },
+     {
+      "kind": "numeric",
+      "value": "400"
+     },
+     {
+      "kind": "numeric",
+      "value": "79"
+     },
+     {
+      "kind": "numeric",
+      "value": "120.3"
+     },
+     {
+      "kind": "numeric",
+      "value": "95.099999999999994"
+     },
+     {
+      "kind": "numeric",
+      "value": "351"
+     },
+     {
+      "kind": "numeric",
+      "value": "145"
+     },
+     {
+      "kind": "numeric",
+      "value": "301"
+     },
+     {
+      "kind": "numeric",
+      "value": "121"
+     }
+    ],
+    [
+     {
+      "kind": "numeric",
+      "value": "110"
+     },
+     {
+      "kind": "numeric",
+      "value": "110"
+     },
+     {
+      "kind": "numeric",
+      "value": "93"
+     },
+     {
+      "kind": "numeric",
+      "value": "110"
+     },
+     {
+      "kind": "numeric",
+      "value": "175"
+     },
+     {
+      "kind": "numeric",
+      "value": "105"
+     },
+     {
+      "kind": "numeric",
+      "value": "245"
+     },
+     {
+      "kind": "numeric",
+      "value": "62"
+     },
+     {
+      "kind": "numeric",
+      "value": "95"
+     },
+     {
+      "kind": "numeric",
+      "value": "123"
+     },
+     {
+      "kind": "numeric",
+      "value": "123"
+     },
+     {
+      "kind": "numeric",
+      "value": "180"
+     },
+     {
+      "kind": "numeric",
+      "value": "180"
+     },
+     {
+      "kind": "numeric",
+      "value": "180"
+     },
+     {
+      "kind": "numeric",
+      "value": "205"
+     },
+     {
+      "kind": "numeric",
+      "value": "215"
+     },
+     {
+      "kind": "numeric",
+      "value": "230"
+     },
+     {
+      "kind": "numeric",
+      "value": "66"
+     },
+     {
+      "kind": "numeric",
+      "value": "52"
+     },
+     {
+      "kind": "numeric",
+      "value": "65"
+     },
+     {
+      "kind": "numeric",
+      "value": "97"
+     },
+     {
+      "kind": "numeric",
+      "value": "150"
+     },
+     {
+      "kind": "numeric",
+      "value": "150"
+     },
+     {
+      "kind": "numeric",
+      "value": "245"
+     },
+     {
+      "kind": "numeric",
+      "value": "175"
+     },
+     {
+      "kind": "numeric",
+      "value": "66"
+     },
+     {
+      "kind": "numeric",
+      "value": "91"
+     },
+     {
+      "kind": "numeric",
+      "value": "113"
+     },
+     {
+      "kind": "numeric",
+      "value": "264"
+     },
+     {
+      "kind": "numeric",
+      "value": "175"
+     },
+     {
+      "kind": "numeric",
+      "value": "335"
+     },
+     {
+      "kind": "numeric",
+      "value": "109"
+     }
+    ],
+    [
+     {
+      "kind": "numeric",
+      "value": "3.8999999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.8999999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.8500000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.0800000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.1499999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "2.7599999999999998"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.21"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.6899999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.9199999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.9199999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.9199999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.0699999999999998"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.0699999999999998"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.0699999999999998"
+     },
+     {
+      "kind": "numeric",
+      "value": "2.9300000000000002"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.23"
+     },
+     {
+      "kind": "numeric",
+      "value": "4.0800000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "4.9299999999999997"
+     },
+     {
+      "kind": "numeric",
+      "value": "4.2199999999999998"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.7000000000000002"
+     },
+     {
+      "kind": "numeric",
+      "value": "2.7599999999999998"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.1499999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.73"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.0800000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "4.0800000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "4.4299999999999997"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.77"
+     },
+     {
+      "kind": "numeric",
+      "value": "4.2199999999999998"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.6200000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.54"
+     },
+     {
+      "kind": "numeric",
+      "value": "4.1100000000000003"
+     }
+    ],
+    [
+     {
+      "kind": "numeric",
+      "value": "2.6200000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "2.875"
+     },
+     {
+      "kind": "numeric",
+      "value": "2.3199999999999998"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.2149999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.4399999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.46"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.5699999999999998"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.1899999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.1499999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.4399999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.4399999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "4.0700000000000003"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.73"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.7799999999999998"
+     },
+     {
+      "kind": "numeric",
+      "value": "5.25"
+     },
+     {
+      "kind": "numeric",
+      "value": "5.4240000000000004"
+     },
+     {
+      "kind": "numeric",
+      "value": "5.3449999999999998"
+     },
+     {
+      "kind": "numeric",
+      "value": "2.2000000000000002"
+     },
+     {
+      "kind": "numeric",
+      "value": "1.615"
+     },
+     {
+      "kind": "numeric",
+      "value": "1.835"
+     },
+     {
+      "kind": "numeric",
+      "value": "2.4649999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.52"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.4350000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.8399999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.8450000000000002"
+     },
+     {
+      "kind": "numeric",
+      "value": "1.9350000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "2.1400000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "1.5129999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.1699999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "2.77"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.5699999999999998"
+     },
+     {
+      "kind": "numeric",
+      "value": "2.7799999999999998"
+     }
+    ],
+    [
+     {
+      "kind": "numeric",
+      "value": "16.460000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "17.02"
+     },
+     {
+      "kind": "numeric",
+      "value": "18.609999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "19.440000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "17.02"
+     },
+     {
+      "kind": "numeric",
+      "value": "20.219999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "15.84"
+     },
+     {
+      "kind": "numeric",
+      "value": "20"
+     },
+     {
+      "kind": "numeric",
+      "value": "22.899999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "18.300000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "18.899999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "17.399999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "17.600000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "18"
+     },
+     {
+      "kind": "numeric",
+      "value": "17.98"
+     },
+     {
+      "kind": "numeric",
+      "value": "17.82"
+     },
+     {
+      "kind": "numeric",
+      "value": "17.420000000000002"
+     },
+     {
+      "kind": "numeric",
+      "value": "19.469999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "18.52"
+     },
+     {
+      "kind": "numeric",
+      "value": "19.899999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "20.010000000000002"
+     },
+     {
+      "kind": "numeric",
+      "value": "16.870000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "17.300000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "15.41"
+     },
+     {
+      "kind": "numeric",
+      "value": "17.050000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "18.899999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "16.699999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "16.899999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "14.5"
+     },
+     {
+      "kind": "numeric",
+      "value": "15.5"
+     },
+     {
+      "kind": "numeric",
+      "value": "14.6"
+     },
+     {
+      "kind": "numeric",
+      "value": "18.600000000000001"
+     }
+    ],
+    [
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     }
+    ],
+    [
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     }
+    ],
+    [
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "5"
+     },
+     {
+      "kind": "numeric",
+      "value": "5"
+     },
+     {
+      "kind": "numeric",
+      "value": "5"
+     },
+     {
+      "kind": "numeric",
+      "value": "5"
+     },
+     {
+      "kind": "numeric",
+      "value": "5"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     }
+    ],
+    [
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "2"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "2"
+     },
+     {
+      "kind": "numeric",
+      "value": "2"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "2"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "2"
+     },
+     {
+      "kind": "numeric",
+      "value": "2"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "2"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "2"
+     },
+     {
+      "kind": "numeric",
+      "value": "2"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "6"
+     },
+     {
+      "kind": "numeric",
+      "value": "8"
+     },
+     {
+      "kind": "numeric",
+      "value": "2"
+     }
+    ]
+   ]
+  },
+  {
+   "case": {
+    "file": "datasets.xlsx",
+    "sheet": "chickwts"
+   },
+   "names": [
+    "weight",
+    "feed"
+   ],
+   "classes": [
+    "numeric",
+    "character"
+   ],
+   "rows": 71,
+   "cells": [
+    [
+     {
+      "kind": "numeric",
+      "value": "179"
+     },
+     {
+      "kind": "numeric",
+      "value": "160"
+     },
+     {
+      "kind": "numeric",
+      "value": "136"
+     },
+     {
+      "kind": "numeric",
+      "value": "227"
+     },
+     {
+      "kind": "numeric",
+      "value": "217"
+     },
+     {
+      "kind": "numeric",
+      "value": "168"
+     },
+     {
+      "kind": "numeric",
+      "value": "108"
+     },
+     {
+      "kind": "numeric",
+      "value": "124"
+     },
+     {
+      "kind": "numeric",
+      "value": "143"
+     },
+     {
+      "kind": "numeric",
+      "value": "140"
+     },
+     {
+      "kind": "numeric",
+      "value": "309"
+     },
+     {
+      "kind": "numeric",
+      "value": "229"
+     },
+     {
+      "kind": "numeric",
+      "value": "181"
+     },
+     {
+      "kind": "numeric",
+      "value": "141"
+     },
+     {
+      "kind": "numeric",
+      "value": "260"
+     },
+     {
+      "kind": "numeric",
+      "value": "203"
+     },
+     {
+      "kind": "numeric",
+      "value": "148"
+     },
+     {
+      "kind": "numeric",
+      "value": "169"
+     },
+     {
+      "kind": "numeric",
+      "value": "213"
+     },
+     {
+      "kind": "numeric",
+      "value": "257"
+     },
+     {
+      "kind": "numeric",
+      "value": "244"
+     },
+     {
+      "kind": "numeric",
+      "value": "271"
+     },
+     {
+      "kind": "numeric",
+      "value": "243"
+     },
+     {
+      "kind": "numeric",
+      "value": "230"
+     },
+     {
+      "kind": "numeric",
+      "value": "248"
+     },
+     {
+      "kind": "numeric",
+      "value": "327"
+     },
+     {
+      "kind": "numeric",
+      "value": "329"
+     },
+     {
+      "kind": "numeric",
+      "value": "250"
+     },
+     {
+      "kind": "numeric",
+      "value": "193"
+     },
+     {
+      "kind": "numeric",
+      "value": "271"
+     },
+     {
+      "kind": "numeric",
+      "value": "316"
+     },
+     {
+      "kind": "numeric",
+      "value": "267"
+     },
+     {
+      "kind": "numeric",
+      "value": "199"
+     },
+     {
+      "kind": "numeric",
+      "value": "171"
+     },
+     {
+      "kind": "numeric",
+      "value": "158"
+     },
+     {
+      "kind": "numeric",
+      "value": "248"
+     },
+     {
+      "kind": "numeric",
+      "value": "423"
+     },
+     {
+      "kind": "numeric",
+      "value": "340"
+     },
+     {
+      "kind": "numeric",
+      "value": "392"
+     },
+     {
+      "kind": "numeric",
+      "value": "339"
+     },
+     {
+      "kind": "numeric",
+      "value": "341"
+     },
+     {
+      "kind": "numeric",
+      "value": "226"
+     },
+     {
+      "kind": "numeric",
+      "value": "320"
+     },
+     {
+      "kind": "numeric",
+      "value": "295"
+     },
+     {
+      "kind": "numeric",
+      "value": "334"
+     },
+     {
+      "kind": "numeric",
+      "value": "322"
+     },
+     {
+      "kind": "numeric",
+      "value": "297"
+     },
+     {
+      "kind": "numeric",
+      "value": "318"
+     },
+     {
+      "kind": "numeric",
+      "value": "325"
+     },
+     {
+      "kind": "numeric",
+      "value": "257"
+     },
+     {
+      "kind": "numeric",
+      "value": "303"
+     },
+     {
+      "kind": "numeric",
+      "value": "315"
+     },
+     {
+      "kind": "numeric",
+      "value": "380"
+     },
+     {
+      "kind": "numeric",
+      "value": "153"
+     },
+     {
+      "kind": "numeric",
+      "value": "263"
+     },
+     {
+      "kind": "numeric",
+      "value": "242"
+     },
+     {
+      "kind": "numeric",
+      "value": "206"
+     },
+     {
+      "kind": "numeric",
+      "value": "344"
+     },
+     {
+      "kind": "numeric",
+      "value": "258"
+     },
+     {
+      "kind": "numeric",
+      "value": "368"
+     },
+     {
+      "kind": "numeric",
+      "value": "390"
+     },
+     {
+      "kind": "numeric",
+      "value": "379"
+     },
+     {
+      "kind": "numeric",
+      "value": "260"
+     },
+     {
+      "kind": "numeric",
+      "value": "404"
+     },
+     {
+      "kind": "numeric",
+      "value": "318"
+     },
+     {
+      "kind": "numeric",
+      "value": "352"
+     },
+     {
+      "kind": "numeric",
+      "value": "359"
+     },
+     {
+      "kind": "numeric",
+      "value": "216"
+     },
+     {
+      "kind": "numeric",
+      "value": "222"
+     },
+     {
+      "kind": "numeric",
+      "value": "283"
+     },
+     {
+      "kind": "numeric",
+      "value": "332"
+     }
+    ],
+    [
+     {
+      "kind": "character",
+      "value": "horsebean"
+     },
+     {
+      "kind": "character",
+      "value": "horsebean"
+     },
+     {
+      "kind": "character",
+      "value": "horsebean"
+     },
+     {
+      "kind": "character",
+      "value": "horsebean"
+     },
+     {
+      "kind": "character",
+      "value": "horsebean"
+     },
+     {
+      "kind": "character",
+      "value": "horsebean"
+     },
+     {
+      "kind": "character",
+      "value": "horsebean"
+     },
+     {
+      "kind": "character",
+      "value": "horsebean"
+     },
+     {
+      "kind": "character",
+      "value": "horsebean"
+     },
+     {
+      "kind": "character",
+      "value": "horsebean"
+     },
+     {
+      "kind": "character",
+      "value": "linseed"
+     },
+     {
+      "kind": "character",
+      "value": "linseed"
+     },
+     {
+      "kind": "character",
+      "value": "linseed"
+     },
+     {
+      "kind": "character",
+      "value": "linseed"
+     },
+     {
+      "kind": "character",
+      "value": "linseed"
+     },
+     {
+      "kind": "character",
+      "value": "linseed"
+     },
+     {
+      "kind": "character",
+      "value": "linseed"
+     },
+     {
+      "kind": "character",
+      "value": "linseed"
+     },
+     {
+      "kind": "character",
+      "value": "linseed"
+     },
+     {
+      "kind": "character",
+      "value": "linseed"
+     },
+     {
+      "kind": "character",
+      "value": "linseed"
+     },
+     {
+      "kind": "character",
+      "value": "linseed"
+     },
+     {
+      "kind": "character",
+      "value": "soybean"
+     },
+     {
+      "kind": "character",
+      "value": "soybean"
+     },
+     {
+      "kind": "character",
+      "value": "soybean"
+     },
+     {
+      "kind": "character",
+      "value": "soybean"
+     },
+     {
+      "kind": "character",
+      "value": "soybean"
+     },
+     {
+      "kind": "character",
+      "value": "soybean"
+     },
+     {
+      "kind": "character",
+      "value": "soybean"
+     },
+     {
+      "kind": "character",
+      "value": "soybean"
+     },
+     {
+      "kind": "character",
+      "value": "soybean"
+     },
+     {
+      "kind": "character",
+      "value": "soybean"
+     },
+     {
+      "kind": "character",
+      "value": "soybean"
+     },
+     {
+      "kind": "character",
+      "value": "soybean"
+     },
+     {
+      "kind": "character",
+      "value": "soybean"
+     },
+     {
+      "kind": "character",
+      "value": "soybean"
+     },
+     {
+      "kind": "character",
+      "value": "sunflower"
+     },
+     {
+      "kind": "character",
+      "value": "sunflower"
+     },
+     {
+      "kind": "character",
+      "value": "sunflower"
+     },
+     {
+      "kind": "character",
+      "value": "sunflower"
+     },
+     {
+      "kind": "character",
+      "value": "sunflower"
+     },
+     {
+      "kind": "character",
+      "value": "sunflower"
+     },
+     {
+      "kind": "character",
+      "value": "sunflower"
+     },
+     {
+      "kind": "character",
+      "value": "sunflower"
+     },
+     {
+      "kind": "character",
+      "value": "sunflower"
+     },
+     {
+      "kind": "character",
+      "value": "sunflower"
+     },
+     {
+      "kind": "character",
+      "value": "sunflower"
+     },
+     {
+      "kind": "character",
+      "value": "sunflower"
+     },
+     {
+      "kind": "character",
+      "value": "meatmeal"
+     },
+     {
+      "kind": "character",
+      "value": "meatmeal"
+     },
+     {
+      "kind": "character",
+      "value": "meatmeal"
+     },
+     {
+      "kind": "character",
+      "value": "meatmeal"
+     },
+     {
+      "kind": "character",
+      "value": "meatmeal"
+     },
+     {
+      "kind": "character",
+      "value": "meatmeal"
+     },
+     {
+      "kind": "character",
+      "value": "meatmeal"
+     },
+     {
+      "kind": "character",
+      "value": "meatmeal"
+     },
+     {
+      "kind": "character",
+      "value": "meatmeal"
+     },
+     {
+      "kind": "character",
+      "value": "meatmeal"
+     },
+     {
+      "kind": "character",
+      "value": "meatmeal"
+     },
+     {
+      "kind": "character",
+      "value": "casein"
+     },
+     {
+      "kind": "character",
+      "value": "casein"
+     },
+     {
+      "kind": "character",
+      "value": "casein"
+     },
+     {
+      "kind": "character",
+      "value": "casein"
+     },
+     {
+      "kind": "character",
+      "value": "casein"
+     },
+     {
+      "kind": "character",
+      "value": "casein"
+     },
+     {
+      "kind": "character",
+      "value": "casein"
+     },
+     {
+      "kind": "character",
+      "value": "casein"
+     },
+     {
+      "kind": "character",
+      "value": "casein"
+     },
+     {
+      "kind": "character",
+      "value": "casein"
+     },
+     {
+      "kind": "character",
+      "value": "casein"
+     },
+     {
+      "kind": "character",
+      "value": "casein"
+     }
+    ]
+   ]
+  },
+  {
+   "case": {
+    "file": "datasets.xls",
+    "sheet": "mtcars"
+   },
+   "names": [
+    "mpg",
+    "cyl",
+    "disp",
+    "hp",
+    "drat",
+    "wt",
+    "qsec",
+    "vs",
+    "am",
+    "gear",
+    "carb"
+   ],
+   "classes": [
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric"
+   ],
+   "rows": 32,
+   "cells": [
+    [
+     {
+      "kind": "numeric",
+      "value": "21"
+     },
+     {
+      "kind": "numeric",
+      "value": "21"
+     },
+     {
+      "kind": "numeric",
+      "value": "22.800000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "21.399999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "18.699999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "18.100000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "14.300000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "24.399999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "22.800000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "19.199999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "17.800000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "16.399999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "17.300000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "15.199999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "10.4"
+     },
+     {
+      "kind": "numeric",
+      "value": "10.4"
+     },
+     {
+      "kind": "numeric",
+      "value": "14.699999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "32.399999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "30.399999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "33.899999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "21.5"
+     },
+     {
+      "kind": "numeric",
+      "value": "15.5"
+     },
+     {
+      "kind": "numeric",
+      "value": "15.199999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "13.300000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "19.199999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "27.300000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "26"
+     },
+     {
+      "kind": "numeric",
+      "value": "30.399999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "15.800000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "19.699999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "15"
+     },
+     {
+      "kind": "numeric",
+      "value": "21.399999999999999"
+     }
+    ],
+    [
+     {
+      "kind": "numeric",
+      "value": "6"
+     },
+     {
+      "kind": "numeric",
+      "value": "6"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "6"
+     },
+     {
+      "kind": "numeric",
+      "value": "8"
+     },
+     {
+      "kind": "numeric",
+      "value": "6"
+     },
+     {
+      "kind": "numeric",
+      "value": "8"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "6"
+     },
+     {
+      "kind": "numeric",
+      "value": "6"
+     },
+     {
+      "kind": "numeric",
+      "value": "8"
+     },
+     {
+      "kind": "numeric",
+      "value": "8"
+     },
+     {
+      "kind": "numeric",
+      "value": "8"
+     },
+     {
+      "kind": "numeric",
+      "value": "8"
+     },
+     {
+      "kind": "numeric",
+      "value": "8"
+     },
+     {
+      "kind": "numeric",
+      "value": "8"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "8"
+     },
+     {
+      "kind": "numeric",
+      "value": "8"
+     },
+     {
+      "kind": "numeric",
+      "value": "8"
+     },
+     {
+      "kind": "numeric",
+      "value": "8"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "8"
+     },
+     {
+      "kind": "numeric",
+      "value": "6"
+     },
+     {
+      "kind": "numeric",
+      "value": "8"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     }
+    ],
+    [
+     {
+      "kind": "numeric",
+      "value": "160"
+     },
+     {
+      "kind": "numeric",
+      "value": "160"
+     },
+     {
+      "kind": "numeric",
+      "value": "108"
+     },
+     {
+      "kind": "numeric",
+      "value": "258"
+     },
+     {
+      "kind": "numeric",
+      "value": "360"
+     },
+     {
+      "kind": "numeric",
+      "value": "225"
+     },
+     {
+      "kind": "numeric",
+      "value": "360"
+     },
+     {
+      "kind": "numeric",
+      "value": "146.69999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "140.80000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "167.59999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "167.59999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "275.80000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "275.80000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "275.80000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "472"
+     },
+     {
+      "kind": "numeric",
+      "value": "460"
+     },
+     {
+      "kind": "numeric",
+      "value": "440"
+     },
+     {
+      "kind": "numeric",
+      "value": "78.700000000000003"
+     },
+     {
+      "kind": "numeric",
+      "value": "75.700000000000003"
+     },
+     {
+      "kind": "numeric",
+      "value": "71.099999999999994"
+     },
+     {
+      "kind": "numeric",
+      "value": "120.09999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "318"
+     },
+     {
+      "kind": "numeric",
+      "value": "304"
+     },
+     {
+      "kind": "numeric",
+      "value": "350"
+     },
+     {
+      "kind": "numeric",
+      "value": "400"
+     },
+     {
+      "kind": "numeric",
+      "value": "79"
+     },
+     {
+      "kind": "numeric",
+      "value": "120.3"
+     },
+     {
+      "kind": "numeric",
+      "value": "95.099999999999994"
+     },
+     {
+      "kind": "numeric",
+      "value": "351"
+     },
+     {
+      "kind": "numeric",
+      "value": "145"
+     },
+     {
+      "kind": "numeric",
+      "value": "301"
+     },
+     {
+      "kind": "numeric",
+      "value": "121"
+     }
+    ],
+    [
+     {
+      "kind": "numeric",
+      "value": "110"
+     },
+     {
+      "kind": "numeric",
+      "value": "110"
+     },
+     {
+      "kind": "numeric",
+      "value": "93"
+     },
+     {
+      "kind": "numeric",
+      "value": "110"
+     },
+     {
+      "kind": "numeric",
+      "value": "175"
+     },
+     {
+      "kind": "numeric",
+      "value": "105"
+     },
+     {
+      "kind": "numeric",
+      "value": "245"
+     },
+     {
+      "kind": "numeric",
+      "value": "62"
+     },
+     {
+      "kind": "numeric",
+      "value": "95"
+     },
+     {
+      "kind": "numeric",
+      "value": "123"
+     },
+     {
+      "kind": "numeric",
+      "value": "123"
+     },
+     {
+      "kind": "numeric",
+      "value": "180"
+     },
+     {
+      "kind": "numeric",
+      "value": "180"
+     },
+     {
+      "kind": "numeric",
+      "value": "180"
+     },
+     {
+      "kind": "numeric",
+      "value": "205"
+     },
+     {
+      "kind": "numeric",
+      "value": "215"
+     },
+     {
+      "kind": "numeric",
+      "value": "230"
+     },
+     {
+      "kind": "numeric",
+      "value": "66"
+     },
+     {
+      "kind": "numeric",
+      "value": "52"
+     },
+     {
+      "kind": "numeric",
+      "value": "65"
+     },
+     {
+      "kind": "numeric",
+      "value": "97"
+     },
+     {
+      "kind": "numeric",
+      "value": "150"
+     },
+     {
+      "kind": "numeric",
+      "value": "150"
+     },
+     {
+      "kind": "numeric",
+      "value": "245"
+     },
+     {
+      "kind": "numeric",
+      "value": "175"
+     },
+     {
+      "kind": "numeric",
+      "value": "66"
+     },
+     {
+      "kind": "numeric",
+      "value": "91"
+     },
+     {
+      "kind": "numeric",
+      "value": "113"
+     },
+     {
+      "kind": "numeric",
+      "value": "264"
+     },
+     {
+      "kind": "numeric",
+      "value": "175"
+     },
+     {
+      "kind": "numeric",
+      "value": "335"
+     },
+     {
+      "kind": "numeric",
+      "value": "109"
+     }
+    ],
+    [
+     {
+      "kind": "numeric",
+      "value": "3.8999999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.8999999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.8500000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.0800000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.1499999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "2.7599999999999998"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.21"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.6899999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.9199999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.9199999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.9199999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.0699999999999998"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.0699999999999998"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.0699999999999998"
+     },
+     {
+      "kind": "numeric",
+      "value": "2.9300000000000002"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.23"
+     },
+     {
+      "kind": "numeric",
+      "value": "4.0800000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "4.9299999999999997"
+     },
+     {
+      "kind": "numeric",
+      "value": "4.2199999999999998"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.7000000000000002"
+     },
+     {
+      "kind": "numeric",
+      "value": "2.7599999999999998"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.1499999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.73"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.0800000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "4.0800000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "4.4299999999999997"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.77"
+     },
+     {
+      "kind": "numeric",
+      "value": "4.2199999999999998"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.6200000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.54"
+     },
+     {
+      "kind": "numeric",
+      "value": "4.1100000000000003"
+     }
+    ],
+    [
+     {
+      "kind": "numeric",
+      "value": "2.6200000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "2.875"
+     },
+     {
+      "kind": "numeric",
+      "value": "2.3199999999999998"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.2149999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.4399999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.46"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.5699999999999998"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.1899999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.1499999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.4399999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.4399999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "4.0700000000000003"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.73"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.7799999999999998"
+     },
+     {
+      "kind": "numeric",
+      "value": "5.25"
+     },
+     {
+      "kind": "numeric",
+      "value": "5.4240000000000004"
+     },
+     {
+      "kind": "numeric",
+      "value": "5.3449999999999998"
+     },
+     {
+      "kind": "numeric",
+      "value": "2.2000000000000002"
+     },
+     {
+      "kind": "numeric",
+      "value": "1.615"
+     },
+     {
+      "kind": "numeric",
+      "value": "1.835"
+     },
+     {
+      "kind": "numeric",
+      "value": "2.4649999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.52"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.4350000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.8399999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.8450000000000002"
+     },
+     {
+      "kind": "numeric",
+      "value": "1.9350000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "2.1400000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "1.5129999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.1699999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "2.77"
+     },
+     {
+      "kind": "numeric",
+      "value": "3.5699999999999998"
+     },
+     {
+      "kind": "numeric",
+      "value": "2.7799999999999998"
+     }
+    ],
+    [
+     {
+      "kind": "numeric",
+      "value": "16.460000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "17.02"
+     },
+     {
+      "kind": "numeric",
+      "value": "18.609999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "19.440000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "17.02"
+     },
+     {
+      "kind": "numeric",
+      "value": "20.219999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "15.84"
+     },
+     {
+      "kind": "numeric",
+      "value": "20"
+     },
+     {
+      "kind": "numeric",
+      "value": "22.899999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "18.300000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "18.899999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "17.399999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "17.600000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "18"
+     },
+     {
+      "kind": "numeric",
+      "value": "17.98"
+     },
+     {
+      "kind": "numeric",
+      "value": "17.82"
+     },
+     {
+      "kind": "numeric",
+      "value": "17.420000000000002"
+     },
+     {
+      "kind": "numeric",
+      "value": "19.469999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "18.52"
+     },
+     {
+      "kind": "numeric",
+      "value": "19.899999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "20.010000000000002"
+     },
+     {
+      "kind": "numeric",
+      "value": "16.870000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "17.300000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "15.41"
+     },
+     {
+      "kind": "numeric",
+      "value": "17.050000000000001"
+     },
+     {
+      "kind": "numeric",
+      "value": "18.899999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "16.699999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "16.899999999999999"
+     },
+     {
+      "kind": "numeric",
+      "value": "14.5"
+     },
+     {
+      "kind": "numeric",
+      "value": "15.5"
+     },
+     {
+      "kind": "numeric",
+      "value": "14.6"
+     },
+     {
+      "kind": "numeric",
+      "value": "18.600000000000001"
+     }
+    ],
+    [
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     }
+    ],
+    [
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     }
+    ],
+    [
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "5"
+     },
+     {
+      "kind": "numeric",
+      "value": "5"
+     },
+     {
+      "kind": "numeric",
+      "value": "5"
+     },
+     {
+      "kind": "numeric",
+      "value": "5"
+     },
+     {
+      "kind": "numeric",
+      "value": "5"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     }
+    ],
+    [
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "2"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "2"
+     },
+     {
+      "kind": "numeric",
+      "value": "2"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     },
+     {
+      "kind": "numeric",
+      "value": "3"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "2"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "2"
+     },
+     {
+      "kind": "numeric",
+      "value": "2"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "2"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "numeric",
+      "value": "2"
+     },
+     {
+      "kind": "numeric",
+      "value": "2"
+     },
+     {
+      "kind": "numeric",
+      "value": "4"
+     },
+     {
+      "kind": "numeric",
+      "value": "6"
+     },
+     {
+      "kind": "numeric",
+      "value": "8"
+     },
+     {
+      "kind": "numeric",
+      "value": "2"
+     }
+    ]
+   ]
+  },
+  {
+   "case": {
+    "file": "datasets.xls",
+    "sheet": "chickwts"
+   },
+   "names": [
+    "weight",
+    "feed"
+   ],
+   "classes": [
+    "numeric",
+    "character"
+   ],
+   "rows": 71,
+   "cells": [
+    [
+     {
+      "kind": "numeric",
+      "value": "179"
+     },
+     {
+      "kind": "numeric",
+      "value": "160"
+     },
+     {
+      "kind": "numeric",
+      "value": "136"
+     },
+     {
+      "kind": "numeric",
+      "value": "227"
+     },
+     {
+      "kind": "numeric",
+      "value": "217"
+     },
+     {
+      "kind": "numeric",
+      "value": "168"
+     },
+     {
+      "kind": "numeric",
+      "value": "108"
+     },
+     {
+      "kind": "numeric",
+      "value": "124"
+     },
+     {
+      "kind": "numeric",
+      "value": "143"
+     },
+     {
+      "kind": "numeric",
+      "value": "140"
+     },
+     {
+      "kind": "numeric",
+      "value": "309"
+     },
+     {
+      "kind": "numeric",
+      "value": "229"
+     },
+     {
+      "kind": "numeric",
+      "value": "181"
+     },
+     {
+      "kind": "numeric",
+      "value": "141"
+     },
+     {
+      "kind": "numeric",
+      "value": "260"
+     },
+     {
+      "kind": "numeric",
+      "value": "203"
+     },
+     {
+      "kind": "numeric",
+      "value": "148"
+     },
+     {
+      "kind": "numeric",
+      "value": "169"
+     },
+     {
+      "kind": "numeric",
+      "value": "213"
+     },
+     {
+      "kind": "numeric",
+      "value": "257"
+     },
+     {
+      "kind": "numeric",
+      "value": "244"
+     },
+     {
+      "kind": "numeric",
+      "value": "271"
+     },
+     {
+      "kind": "numeric",
+      "value": "243"
+     },
+     {
+      "kind": "numeric",
+      "value": "230"
+     },
+     {
+      "kind": "numeric",
+      "value": "248"
+     },
+     {
+      "kind": "numeric",
+      "value": "327"
+     },
+     {
+      "kind": "numeric",
+      "value": "329"
+     },
+     {
+      "kind": "numeric",
+      "value": "250"
+     },
+     {
+      "kind": "numeric",
+      "value": "193"
+     },
+     {
+      "kind": "numeric",
+      "value": "271"
+     },
+     {
+      "kind": "numeric",
+      "value": "316"
+     },
+     {
+      "kind": "numeric",
+      "value": "267"
+     },
+     {
+      "kind": "numeric",
+      "value": "199"
+     },
+     {
+      "kind": "numeric",
+      "value": "171"
+     },
+     {
+      "kind": "numeric",
+      "value": "158"
+     },
+     {
+      "kind": "numeric",
+      "value": "248"
+     },
+     {
+      "kind": "numeric",
+      "value": "423"
+     },
+     {
+      "kind": "numeric",
+      "value": "340"
+     },
+     {
+      "kind": "numeric",
+      "value": "392"
+     },
+     {
+      "kind": "numeric",
+      "value": "339"
+     },
+     {
+      "kind": "numeric",
+      "value": "341"
+     },
+     {
+      "kind": "numeric",
+      "value": "226"
+     },
+     {
+      "kind": "numeric",
+      "value": "320"
+     },
+     {
+      "kind": "numeric",
+      "value": "295"
+     },
+     {
+      "kind": "numeric",
+      "value": "334"
+     },
+     {
+      "kind": "numeric",
+      "value": "322"
+     },
+     {
+      "kind": "numeric",
+      "value": "297"
+     },
+     {
+      "kind": "numeric",
+      "value": "318"
+     },
+     {
+      "kind": "numeric",
+      "value": "325"
+     },
+     {
+      "kind": "numeric",
+      "value": "257"
+     },
+     {
+      "kind": "numeric",
+      "value": "303"
+     },
+     {
+      "kind": "numeric",
+      "value": "315"
+     },
+     {
+      "kind": "numeric",
+      "value": "380"
+     },
+     {
+      "kind": "numeric",
+      "value": "153"
+     },
+     {
+      "kind": "numeric",
+      "value": "263"
+     },
+     {
+      "kind": "numeric",
+      "value": "242"
+     },
+     {
+      "kind": "numeric",
+      "value": "206"
+     },
+     {
+      "kind": "numeric",
+      "value": "344"
+     },
+     {
+      "kind": "numeric",
+      "value": "258"
+     },
+     {
+      "kind": "numeric",
+      "value": "368"
+     },
+     {
+      "kind": "numeric",
+      "value": "390"
+     },
+     {
+      "kind": "numeric",
+      "value": "379"
+     },
+     {
+      "kind": "numeric",
+      "value": "260"
+     },
+     {
+      "kind": "numeric",
+      "value": "404"
+     },
+     {
+      "kind": "numeric",
+      "value": "318"
+     },
+     {
+      "kind": "numeric",
+      "value": "352"
+     },
+     {
+      "kind": "numeric",
+      "value": "359"
+     },
+     {
+      "kind": "numeric",
+      "value": "216"
+     },
+     {
+      "kind": "numeric",
+      "value": "222"
+     },
+     {
+      "kind": "numeric",
+      "value": "283"
+     },
+     {
+      "kind": "numeric",
+      "value": "332"
+     }
+    ],
+    [
+     {
+      "kind": "character",
+      "value": "horsebean"
+     },
+     {
+      "kind": "character",
+      "value": "horsebean"
+     },
+     {
+      "kind": "character",
+      "value": "horsebean"
+     },
+     {
+      "kind": "character",
+      "value": "horsebean"
+     },
+     {
+      "kind": "character",
+      "value": "horsebean"
+     },
+     {
+      "kind": "character",
+      "value": "horsebean"
+     },
+     {
+      "kind": "character",
+      "value": "horsebean"
+     },
+     {
+      "kind": "character",
+      "value": "horsebean"
+     },
+     {
+      "kind": "character",
+      "value": "horsebean"
+     },
+     {
+      "kind": "character",
+      "value": "horsebean"
+     },
+     {
+      "kind": "character",
+      "value": "linseed"
+     },
+     {
+      "kind": "character",
+      "value": "linseed"
+     },
+     {
+      "kind": "character",
+      "value": "linseed"
+     },
+     {
+      "kind": "character",
+      "value": "linseed"
+     },
+     {
+      "kind": "character",
+      "value": "linseed"
+     },
+     {
+      "kind": "character",
+      "value": "linseed"
+     },
+     {
+      "kind": "character",
+      "value": "linseed"
+     },
+     {
+      "kind": "character",
+      "value": "linseed"
+     },
+     {
+      "kind": "character",
+      "value": "linseed"
+     },
+     {
+      "kind": "character",
+      "value": "linseed"
+     },
+     {
+      "kind": "character",
+      "value": "linseed"
+     },
+     {
+      "kind": "character",
+      "value": "linseed"
+     },
+     {
+      "kind": "character",
+      "value": "soybean"
+     },
+     {
+      "kind": "character",
+      "value": "soybean"
+     },
+     {
+      "kind": "character",
+      "value": "soybean"
+     },
+     {
+      "kind": "character",
+      "value": "soybean"
+     },
+     {
+      "kind": "character",
+      "value": "soybean"
+     },
+     {
+      "kind": "character",
+      "value": "soybean"
+     },
+     {
+      "kind": "character",
+      "value": "soybean"
+     },
+     {
+      "kind": "character",
+      "value": "soybean"
+     },
+     {
+      "kind": "character",
+      "value": "soybean"
+     },
+     {
+      "kind": "character",
+      "value": "soybean"
+     },
+     {
+      "kind": "character",
+      "value": "soybean"
+     },
+     {
+      "kind": "character",
+      "value": "soybean"
+     },
+     {
+      "kind": "character",
+      "value": "soybean"
+     },
+     {
+      "kind": "character",
+      "value": "soybean"
+     },
+     {
+      "kind": "character",
+      "value": "sunflower"
+     },
+     {
+      "kind": "character",
+      "value": "sunflower"
+     },
+     {
+      "kind": "character",
+      "value": "sunflower"
+     },
+     {
+      "kind": "character",
+      "value": "sunflower"
+     },
+     {
+      "kind": "character",
+      "value": "sunflower"
+     },
+     {
+      "kind": "character",
+      "value": "sunflower"
+     },
+     {
+      "kind": "character",
+      "value": "sunflower"
+     },
+     {
+      "kind": "character",
+      "value": "sunflower"
+     },
+     {
+      "kind": "character",
+      "value": "sunflower"
+     },
+     {
+      "kind": "character",
+      "value": "sunflower"
+     },
+     {
+      "kind": "character",
+      "value": "sunflower"
+     },
+     {
+      "kind": "character",
+      "value": "sunflower"
+     },
+     {
+      "kind": "character",
+      "value": "meatmeal"
+     },
+     {
+      "kind": "character",
+      "value": "meatmeal"
+     },
+     {
+      "kind": "character",
+      "value": "meatmeal"
+     },
+     {
+      "kind": "character",
+      "value": "meatmeal"
+     },
+     {
+      "kind": "character",
+      "value": "meatmeal"
+     },
+     {
+      "kind": "character",
+      "value": "meatmeal"
+     },
+     {
+      "kind": "character",
+      "value": "meatmeal"
+     },
+     {
+      "kind": "character",
+      "value": "meatmeal"
+     },
+     {
+      "kind": "character",
+      "value": "meatmeal"
+     },
+     {
+      "kind": "character",
+      "value": "meatmeal"
+     },
+     {
+      "kind": "character",
+      "value": "meatmeal"
+     },
+     {
+      "kind": "character",
+      "value": "casein"
+     },
+     {
+      "kind": "character",
+      "value": "casein"
+     },
+     {
+      "kind": "character",
+      "value": "casein"
+     },
+     {
+      "kind": "character",
+      "value": "casein"
+     },
+     {
+      "kind": "character",
+      "value": "casein"
+     },
+     {
+      "kind": "character",
+      "value": "casein"
+     },
+     {
+      "kind": "character",
+      "value": "casein"
+     },
+     {
+      "kind": "character",
+      "value": "casein"
+     },
+     {
+      "kind": "character",
+      "value": "casein"
+     },
+     {
+      "kind": "character",
+      "value": "casein"
+     },
+     {
+      "kind": "character",
+      "value": "casein"
+     },
+     {
+      "kind": "character",
+      "value": "casein"
+     }
+    ]
+   ]
+  },
+  {
+   "case": {
+    "file": "deaths.xlsx",
+    "sheet": "arts",
+    "range": "A5:F15"
+   },
+   "names": [
+    "Name",
+    "Profession",
+    "Age",
+    "Has kids",
+    "Date of birth",
+    "Date of death"
+   ],
+   "classes": [
+    "character",
+    "character",
+    "numeric",
+    "logical",
+    "POSIXct",
+    "POSIXct"
+   ],
+   "rows": 10,
+   "cells": [
+    [
+     {
+      "kind": "character",
+      "value": "David Bowie"
+     },
+     {
+      "kind": "character",
+      "value": "Carrie Fisher"
+     },
+     {
+      "kind": "character",
+      "value": "Chuck Berry"
+     },
+     {
+      "kind": "character",
+      "value": "Bill Paxton"
+     },
+     {
+      "kind": "character",
+      "value": "Prince"
+     },
+     {
+      "kind": "character",
+      "value": "Alan Rickman"
+     },
+     {
+      "kind": "character",
+      "value": "Florence Henderson"
+     },
+     {
+      "kind": "character",
+      "value": "Harper Lee"
+     },
+     {
+      "kind": "character",
+      "value": "Zsa Zsa Gábor"
+     },
+     {
+      "kind": "character",
+      "value": "George Michael"
+     }
+    ],
+    [
+     {
+      "kind": "character",
+      "value": "musician"
+     },
+     {
+      "kind": "character",
+      "value": "actor"
+     },
+     {
+      "kind": "character",
+      "value": "musician"
+     },
+     {
+      "kind": "character",
+      "value": "actor"
+     },
+     {
+      "kind": "character",
+      "value": "musician"
+     },
+     {
+      "kind": "character",
+      "value": "actor"
+     },
+     {
+      "kind": "character",
+      "value": "actor"
+     },
+     {
+      "kind": "character",
+      "value": "author"
+     },
+     {
+      "kind": "character",
+      "value": "actor"
+     },
+     {
+      "kind": "character",
+      "value": "musician"
+     }
+    ],
+    [
+     {
+      "kind": "numeric",
+      "value": "69"
+     },
+     {
+      "kind": "numeric",
+      "value": "60"
+     },
+     {
+      "kind": "numeric",
+      "value": "90"
+     },
+     {
+      "kind": "numeric",
+      "value": "61"
+     },
+     {
+      "kind": "numeric",
+      "value": "57"
+     },
+     {
+      "kind": "numeric",
+      "value": "69"
+     },
+     {
+      "kind": "numeric",
+      "value": "82"
+     },
+     {
+      "kind": "numeric",
+      "value": "89"
+     },
+     {
+      "kind": "numeric",
+      "value": "99"
+     },
+     {
+      "kind": "numeric",
+      "value": "53"
+     }
+    ],
+    [
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "logical",
+      "value": "false"
+     },
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "logical",
+      "value": "false"
+     },
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "logical",
+      "value": "false"
+     }
+    ],
+    [
+     {
+      "kind": "datetime",
+      "value": "-725241600000"
+     },
+     {
+      "kind": "datetime",
+      "value": "-416448000000"
+     },
+     {
+      "kind": "datetime",
+      "value": "-1363478400000"
+     },
+     {
+      "kind": "datetime",
+      "value": "-461635200000"
+     },
+     {
+      "kind": "datetime",
+      "value": "-365126400000"
+     },
+     {
+      "kind": "datetime",
+      "value": "-752976000000"
+     },
+     {
+      "kind": "datetime",
+      "value": "-1132272000000"
+     },
+     {
+      "kind": "datetime",
+      "value": "-1378425600000"
+     },
+     {
+      "kind": "datetime",
+      "value": "-1669420800000"
+     },
+     {
+      "kind": "datetime",
+      "value": "-205804800000"
+     }
+    ],
+    [
+     {
+      "kind": "datetime",
+      "value": "1452384000000"
+     },
+     {
+      "kind": "datetime",
+      "value": "1482796800000"
+     },
+     {
+      "kind": "datetime",
+      "value": "1489795200000"
+     },
+     {
+      "kind": "datetime",
+      "value": "1487980800000"
+     },
+     {
+      "kind": "datetime",
+      "value": "1461196800000"
+     },
+     {
+      "kind": "datetime",
+      "value": "1452729600000"
+     },
+     {
+      "kind": "datetime",
+      "value": "1479945600000"
+     },
+     {
+      "kind": "datetime",
+      "value": "1455840000000"
+     },
+     {
+      "kind": "datetime",
+      "value": "1482019200000"
+     },
+     {
+      "kind": "datetime",
+      "value": "1482624000000"
+     }
+    ]
+   ]
+  },
+  {
+   "case": {
+    "file": "deaths.xlsx",
+    "sheet": "other",
+    "range": "A5:F15"
+   },
+   "names": [
+    "Name",
+    "Profession",
+    "Age",
+    "Has kids",
+    "Date of birth",
+    "Date of death"
+   ],
+   "classes": [
+    "character",
+    "character",
+    "numeric",
+    "logical",
+    "POSIXct",
+    "POSIXct"
+   ],
+   "rows": 10,
+   "cells": [
+    [
+     {
+      "kind": "character",
+      "value": "Vera Rubin"
+     },
+     {
+      "kind": "character",
+      "value": "Mohamed Ali"
+     },
+     {
+      "kind": "character",
+      "value": "Morley Safer"
+     },
+     {
+      "kind": "character",
+      "value": "Fidel Castro"
+     },
+     {
+      "kind": "character",
+      "value": "Antonin Scalia"
+     },
+     {
+      "kind": "character",
+      "value": "Jo Cox"
+     },
+     {
+      "kind": "character",
+      "value": "Janet Reno"
+     },
+     {
+      "kind": "character",
+      "value": "Gwen Ifill"
+     },
+     {
+      "kind": "character",
+      "value": "John Glenn"
+     },
+     {
+      "kind": "character",
+      "value": "Pat Summit"
+     }
+    ],
+    [
+     {
+      "kind": "character",
+      "value": "scientist"
+     },
+     {
+      "kind": "character",
+      "value": "athlete"
+     },
+     {
+      "kind": "character",
+      "value": "journalist"
+     },
+     {
+      "kind": "character",
+      "value": "politician"
+     },
+     {
+      "kind": "character",
+      "value": "lawyer"
+     },
+     {
+      "kind": "character",
+      "value": "politician"
+     },
+     {
+      "kind": "character",
+      "value": "lawyer"
+     },
+     {
+      "kind": "character",
+      "value": "journalist"
+     },
+     {
+      "kind": "character",
+      "value": "astronaut"
+     },
+     {
+      "kind": "character",
+      "value": "coach"
+     }
+    ],
+    [
+     {
+      "kind": "numeric",
+      "value": "88"
+     },
+     {
+      "kind": "numeric",
+      "value": "74"
+     },
+     {
+      "kind": "numeric",
+      "value": "84"
+     },
+     {
+      "kind": "numeric",
+      "value": "90"
+     },
+     {
+      "kind": "numeric",
+      "value": "79"
+     },
+     {
+      "kind": "numeric",
+      "value": "41"
+     },
+     {
+      "kind": "numeric",
+      "value": "78"
+     },
+     {
+      "kind": "numeric",
+      "value": "61"
+     },
+     {
+      "kind": "numeric",
+      "value": "95"
+     },
+     {
+      "kind": "numeric",
+      "value": "64"
+     }
+    ],
+    [
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "logical",
+      "value": "false"
+     },
+     {
+      "kind": "logical",
+      "value": "false"
+     },
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "logical",
+      "value": "true"
+     }
+    ],
+    [
+     {
+      "kind": "datetime",
+      "value": "-1307836800000"
+     },
+     {
+      "kind": "datetime",
+      "value": "-882230400000"
+     },
+     {
+      "kind": "datetime",
+      "value": "-1203897600000"
+     },
+     {
+      "kind": "datetime",
+      "value": "-1369180800000"
+     },
+     {
+      "kind": "datetime",
+      "value": "-1066953600000"
+     },
+     {
+      "kind": "datetime",
+      "value": "141091200000"
+     },
+     {
+      "kind": "datetime",
+      "value": "-992476800000"
+     },
+     {
+      "kind": "datetime",
+      "value": "-449971200000"
+     },
+     {
+      "kind": "datetime",
+      "value": "-1528329600000"
+     },
+     {
+      "kind": "datetime",
+      "value": "-553824000000"
+     }
+    ],
+    [
+     {
+      "kind": "datetime",
+      "value": "1482624000000"
+     },
+     {
+      "kind": "datetime",
+      "value": "1464912000000"
+     },
+     {
+      "kind": "datetime",
+      "value": "1463616000000"
+     },
+     {
+      "kind": "datetime",
+      "value": "1480032000000"
+     },
+     {
+      "kind": "datetime",
+      "value": "1455321600000"
+     },
+     {
+      "kind": "datetime",
+      "value": "1466035200000"
+     },
+     {
+      "kind": "datetime",
+      "value": "1478476800000"
+     },
+     {
+      "kind": "datetime",
+      "value": "1479081600000"
+     },
+     {
+      "kind": "datetime",
+      "value": "1481155200000"
+     },
+     {
+      "kind": "datetime",
+      "value": "1467072000000"
+     }
+    ]
+   ]
+  },
+  {
+   "case": {
+    "file": "deaths.xls",
+    "sheet": "arts",
+    "range": "A5:F15"
+   },
+   "names": [
+    "Name",
+    "Profession",
+    "Age",
+    "Has kids",
+    "Date of birth",
+    "Date of death"
+   ],
+   "classes": [
+    "character",
+    "character",
+    "numeric",
+    "logical",
+    "POSIXct",
+    "POSIXct"
+   ],
+   "rows": 10,
+   "cells": [
+    [
+     {
+      "kind": "character",
+      "value": "David Bowie"
+     },
+     {
+      "kind": "character",
+      "value": "Carrie Fisher"
+     },
+     {
+      "kind": "character",
+      "value": "Chuck Berry"
+     },
+     {
+      "kind": "character",
+      "value": "Bill Paxton"
+     },
+     {
+      "kind": "character",
+      "value": "Prince"
+     },
+     {
+      "kind": "character",
+      "value": "Alan Rickman"
+     },
+     {
+      "kind": "character",
+      "value": "Florence Henderson"
+     },
+     {
+      "kind": "character",
+      "value": "Harper Lee"
+     },
+     {
+      "kind": "character",
+      "value": "Zsa Zsa Gábor"
+     },
+     {
+      "kind": "character",
+      "value": "George Michael"
+     }
+    ],
+    [
+     {
+      "kind": "character",
+      "value": "musician"
+     },
+     {
+      "kind": "character",
+      "value": "actor"
+     },
+     {
+      "kind": "character",
+      "value": "musician"
+     },
+     {
+      "kind": "character",
+      "value": "actor"
+     },
+     {
+      "kind": "character",
+      "value": "musician"
+     },
+     {
+      "kind": "character",
+      "value": "actor"
+     },
+     {
+      "kind": "character",
+      "value": "actor"
+     },
+     {
+      "kind": "character",
+      "value": "author"
+     },
+     {
+      "kind": "character",
+      "value": "actor"
+     },
+     {
+      "kind": "character",
+      "value": "musician"
+     }
+    ],
+    [
+     {
+      "kind": "numeric",
+      "value": "69"
+     },
+     {
+      "kind": "numeric",
+      "value": "60"
+     },
+     {
+      "kind": "numeric",
+      "value": "90"
+     },
+     {
+      "kind": "numeric",
+      "value": "61"
+     },
+     {
+      "kind": "numeric",
+      "value": "57"
+     },
+     {
+      "kind": "numeric",
+      "value": "69"
+     },
+     {
+      "kind": "numeric",
+      "value": "82"
+     },
+     {
+      "kind": "numeric",
+      "value": "89"
+     },
+     {
+      "kind": "numeric",
+      "value": "99"
+     },
+     {
+      "kind": "numeric",
+      "value": "53"
+     }
+    ],
+    [
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "logical",
+      "value": "false"
+     },
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "logical",
+      "value": "false"
+     },
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "logical",
+      "value": "false"
+     }
+    ],
+    [
+     {
+      "kind": "datetime",
+      "value": "-725241600000"
+     },
+     {
+      "kind": "datetime",
+      "value": "-416448000000"
+     },
+     {
+      "kind": "datetime",
+      "value": "-1363478400000"
+     },
+     {
+      "kind": "datetime",
+      "value": "-461635200000"
+     },
+     {
+      "kind": "datetime",
+      "value": "-365126400000"
+     },
+     {
+      "kind": "datetime",
+      "value": "-752976000000"
+     },
+     {
+      "kind": "datetime",
+      "value": "-1132272000000"
+     },
+     {
+      "kind": "datetime",
+      "value": "-1378425600000"
+     },
+     {
+      "kind": "datetime",
+      "value": "-1669420800000"
+     },
+     {
+      "kind": "datetime",
+      "value": "-205804800000"
+     }
+    ],
+    [
+     {
+      "kind": "datetime",
+      "value": "1452384000000"
+     },
+     {
+      "kind": "datetime",
+      "value": "1482796800000"
+     },
+     {
+      "kind": "datetime",
+      "value": "1489795200000"
+     },
+     {
+      "kind": "datetime",
+      "value": "1487980800000"
+     },
+     {
+      "kind": "datetime",
+      "value": "1461196800000"
+     },
+     {
+      "kind": "datetime",
+      "value": "1452729600000"
+     },
+     {
+      "kind": "datetime",
+      "value": "1479945600000"
+     },
+     {
+      "kind": "datetime",
+      "value": "1455840000000"
+     },
+     {
+      "kind": "datetime",
+      "value": "1482019200000"
+     },
+     {
+      "kind": "datetime",
+      "value": "1482624000000"
+     }
+    ]
+   ]
+  },
+  {
+   "case": {
+    "file": "type-me.xlsx",
+    "sheet": "logical_coercion"
+   },
+   "names": [
+    "maybe boolean?",
+    "description"
+   ],
+   "classes": [
+    "character",
+    "character"
+   ],
+   "rows": 10,
+   "cells": [
+    [
+     null,
+     {
+      "kind": "numeric",
+      "value": "0"
+     },
+     {
+      "kind": "numeric",
+      "value": "1"
+     },
+     {
+      "kind": "datetime",
+      "value": "1451606400000"
+     },
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "logical",
+      "value": "false"
+     },
+     {
+      "kind": "character",
+      "value": "cabbage"
+     },
+     {
+      "kind": "character",
+      "value": "true"
+     },
+     {
+      "kind": "character",
+      "value": "F"
+     },
+     {
+      "kind": "character",
+      "value": "False"
+     }
+    ],
+    [
+     {
+      "kind": "character",
+      "value": "empty"
+     },
+     {
+      "kind": "character",
+      "value": "0 (numeric)"
+     },
+     {
+      "kind": "character",
+      "value": "1 (numeric)"
+     },
+     {
+      "kind": "character",
+      "value": "datetime"
+     },
+     {
+      "kind": "character",
+      "value": "boolean true"
+     },
+     {
+      "kind": "character",
+      "value": "boolean false"
+     },
+     {
+      "kind": "character",
+      "value": "\"cabbage\""
+     },
+     {
+      "kind": "character",
+      "value": "the string \"true\""
+     },
+     {
+      "kind": "character",
+      "value": "the letter \"F\""
+     },
+     {
+      "kind": "character",
+      "value": "\"False\" preceded by single quote"
+     }
+    ]
+   ]
+  },
+  {
+   "case": {
+    "file": "type-me.xlsx",
+    "sheet": "numeric_coercion"
+   },
+   "names": [
+    "maybe numeric?",
+    "explanation"
+   ],
+   "classes": [
+    "character",
+    "character"
+   ],
+   "rows": 7,
+   "cells": [
+    [
+     null,
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "logical",
+      "value": "false"
+     },
+     {
+      "kind": "datetime",
+      "value": "1419292800000"
+     },
+     {
+      "kind": "character",
+      "value": "123456"
+     },
+     {
+      "kind": "numeric",
+      "value": "123456"
+     },
+     {
+      "kind": "character",
+      "value": "cabbage"
+     }
+    ],
+    [
+     {
+      "kind": "character",
+      "value": "empty"
+     },
+     {
+      "kind": "character",
+      "value": "boolean true"
+     },
+     {
+      "kind": "character",
+      "value": "boolean false"
+     },
+     {
+      "kind": "character",
+      "value": "datetime"
+     },
+     {
+      "kind": "character",
+      "value": "the string \"123456\""
+     },
+     {
+      "kind": "character",
+      "value": "the number 123456"
+     },
+     {
+      "kind": "character",
+      "value": "\"cabbage\""
+     }
+    ]
+   ]
+  },
+  {
+   "case": {
+    "file": "type-me.xlsx",
+    "sheet": "date_coercion"
+   },
+   "names": [
+    "maybe a datetime?",
+    "explanation"
+   ],
+   "classes": [
+    "character",
+    "character"
+   ],
+   "rows": 7,
+   "cells": [
+    [
+     null,
+     {
+      "kind": "datetime",
+      "value": "1463961600000"
+     },
+     {
+      "kind": "datetime",
+      "value": "1461843000000"
+     },
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "character",
+      "value": "cabbage"
+     },
+     {
+      "kind": "numeric",
+      "value": "4.2999999999999998"
+     },
+     {
+      "kind": "numeric",
+      "value": "39448"
+     }
+    ],
+    [
+     {
+      "kind": "character",
+      "value": "empty"
+     },
+     {
+      "kind": "character",
+      "value": "date only format"
+     },
+     {
+      "kind": "character",
+      "value": "date and time format"
+     },
+     {
+      "kind": "character",
+      "value": "boolean true"
+     },
+     {
+      "kind": "character",
+      "value": "\"cabbage\""
+     },
+     {
+      "kind": "character",
+      "value": "4.3 (numeric)"
+     },
+     {
+      "kind": "character",
+      "value": "another numeric"
+     }
+    ]
+   ]
+  },
+  {
+   "case": {
+    "file": "type-me.xlsx",
+    "sheet": "text_coercion"
+   },
+   "names": [
+    "text",
+    "explanation"
+   ],
+   "classes": [
+    "character",
+    "character"
+   ],
+   "rows": 6,
+   "cells": [
+    [
+     null,
+     {
+      "kind": "character",
+      "value": "cabbage"
+     },
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "numeric",
+      "value": "1.3"
+     },
+     {
+      "kind": "datetime",
+      "value": "1474675200000"
+     },
+     {
+      "kind": "numeric",
+      "value": "36436153"
+     }
+    ],
+    [
+     {
+      "kind": "character",
+      "value": "empty"
+     },
+     {
+      "kind": "character",
+      "value": "\"cabbage\""
+     },
+     {
+      "kind": "character",
+      "value": "boolean true"
+     },
+     {
+      "kind": "character",
+      "value": "numeric"
+     },
+     {
+      "kind": "character",
+      "value": "datetime"
+     },
+     {
+      "kind": "character",
+      "value": "another numeric"
+     }
+    ]
+   ]
+  },
+  {
+   "case": {
+    "file": "type-me.xls",
+    "sheet": "date_coercion"
+   },
+   "names": [
+    "maybe a datetime?",
+    "explanation"
+   ],
+   "classes": [
+    "character",
+    "character"
+   ],
+   "rows": 7,
+   "cells": [
+    [
+     null,
+     {
+      "kind": "datetime",
+      "value": "1463961600000"
+     },
+     {
+      "kind": "datetime",
+      "value": "1461843000000"
+     },
+     {
+      "kind": "logical",
+      "value": "true"
+     },
+     {
+      "kind": "character",
+      "value": "cabbage"
+     },
+     {
+      "kind": "numeric",
+      "value": "4.2999999999999998"
+     },
+     {
+      "kind": "numeric",
+      "value": "39448"
+     }
+    ],
+    [
+     {
+      "kind": "character",
+      "value": "empty"
+     },
+     {
+      "kind": "character",
+      "value": "date only format"
+     },
+     {
+      "kind": "character",
+      "value": "date and time format"
+     },
+     {
+      "kind": "character",
+      "value": "boolean true"
+     },
+     {
+      "kind": "character",
+      "value": "\"cabbage\""
+     },
+     {
+      "kind": "character",
+      "value": "4.3 (numeric)"
+     },
+     {
+      "kind": "character",
+      "value": "another numeric"
+     }
+    ]
+   ]
+  }
+ ]
+}

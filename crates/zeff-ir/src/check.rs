@@ -8046,9 +8046,11 @@ impl Checker<'_> {
         // The arguments by the names of the parameters: the signature is put together from
         // the readers' options, and an option this pass does not know is no literal it can
         // send, so the run reads the file.
-        const KNOWN: [&str; 12] = [
+        const KNOWN: [&str; 14] = [
             "path",
             "format",
+            "sheet",
+            "range",
             "delim",
             "quote",
             "decimal",
@@ -8168,6 +8170,19 @@ impl Checker<'_> {
         request.decimal = text("decimal").ok()?;
         request.thousands = text("thousands").ok()?;
         request.encoding = text("encoding").ok()?;
+        match literal("sheet") {
+            None => {}
+            Some(Expr {
+                kind: ExprKind::Str(s),
+                ..
+            }) => request.sheet_name = Some(s.clone()),
+            Some(Expr {
+                kind: ExprKind::Int(i),
+                ..
+            }) => request.sheet_number = Some(*i),
+            Some(_) => return None,
+        }
+        request.range = text("range").ok()?;
         let path_span = literal("path").map_or(call.callee_span, |e| e.span);
         let format_span = literal("format").map_or(path_span, |e| e.span);
         match schemas.import(&request) {

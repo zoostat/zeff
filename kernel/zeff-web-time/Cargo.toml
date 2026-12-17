@@ -1,0 +1,14 @@
+[package]
+name = "web-time"
+description = "Engine kernel: the standard library's time types, in the place of the crate that reaches the browser's clock."
+# The name of the crate on crates.io that the container reader of `.xls` workbooks asks for
+# (release 0.11.0, step 21b): the workspace's `[patch]` puts this crate in its place, as it
+# does for `zstd` and `zip`. That crate calls the browser's JavaScript for the time, which the
+# readers' file of the browser's build must never need. A reader never asks the time.
+version = "1.99.0"
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lints]
+workspace = true

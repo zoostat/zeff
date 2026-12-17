@@ -22,6 +22,7 @@ pub mod rows;
 pub mod save;
 pub mod tabulate;
 pub mod verbs;
+pub mod workbook;
 
 use zeff_core::runtime::Function;
 use zeff_registry::{DiagnosticDecl, FunctionSpec, ParamSpec, Rest};

@@ -55,6 +55,8 @@ fn the_engine_without_its_readers_with_them_and_where_they_fail() {
         ),
         ("data/z.arrow", r_file("arrow_files", "r_frame_zstd.arrow")),
         ("data/l.arrow", r_file("arrow_files", "r_frame.arrow")),
+        ("data/m.xlsx", r_file("workbooks", "made.xlsx")),
+        ("data/b.ods", r_file("workbooks", "book.ods")),
     ];
     let before = [
         (
@@ -84,6 +86,14 @@ fn the_engine_without_its_readers_with_them_and_where_they_fail() {
         (
             "an Excel workbook saved before the writer has come: nothing is written",
             "print(\"before\")\ndataset(sleep).save(\"s.xlsx\")\nprint(\"after\")\n",
+        ),
+        (
+            "an Excel workbook before the readers: the check passes, the run says so",
+            "print(\"before\")\nlet d = import(\"data/m.xlsx\", sheet: \"offset\")\nprint(d.n_rows())\n",
+        ),
+        (
+            "an OpenDocument spreadsheet before the readers",
+            "let d = import(\"data/b.ods\")\n",
         ),
         (
             "an Arrow file is written by the engine itself",
@@ -123,6 +133,26 @@ fn the_engine_without_its_readers_with_them_and_where_they_fail() {
                 "an Excel workbook saved, with its note",
                 "dataset(sleep).panel(id, group).save(\"s.xlsx\")\n",
             ),
+            (
+                "an Excel workbook, a sheet and a range, with its notes",
+                "import(\"data/m.xlsx\", sheet: \"extras\", range: \"A1:D3\", na_values: [\"first\"])\n",
+            ),
+            (
+                "a sheet the workbook has not",
+                "let d = import(\"data/m.xlsx\", sheet: \"kind\")\n",
+            ),
+            (
+                "a variable it has not, which the check knows from the readers",
+                "let d = import(\"data/m.xlsx\", sheet: 2)\nprint(d.mean(c))\n",
+            ),
+            (
+                "an OpenDocument spreadsheet",
+                "import(\"data/b.ods\").select([id, span])\n",
+            ),
+            (
+                "an Excel workbook saved and read back",
+                "dataset(sleep).save(\"s.xlsx\")\nimport(\"output/s.xlsx\").head(2)\n",
+            ),
         ],
     ));
 
@@ -138,6 +168,10 @@ fn the_engine_without_its_readers_with_them_and_where_they_fail() {
         (
             "an Excel workbook saved",
             "print(\"before\")\ndataset(sleep).save(\"s.xlsx\")\n",
+        ),
+        (
+            "an Excel workbook read",
+            "print(\"before\")\nlet d = import(\"data/m.xlsx\")\n",
         ),
     ];
     connect(Some(stops));

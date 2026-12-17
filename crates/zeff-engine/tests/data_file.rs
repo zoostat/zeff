@@ -31,7 +31,10 @@ fn a_build_with_its_data_inside_writes_the_file_and_takes_none() {
     let file = data_file::bytes().expect("this build has its data inside");
     // Every file of every dataset is in it, whole.
     let read = zeff_datasets::read_data_file(&file).expect("the file reads back");
-    assert_eq!(read.len(), 2 * zeff_datasets::SHIPPED.len());
+    assert_eq!(
+        read.len(),
+        2 * zeff_datasets::SHIPPED.len() + zeff_datasets::WORKBOOKS.len()
+    );
     assert_eq!(zeff_datasets::verify(&read), Ok(()));
     let carried: usize = read.iter().map(|(_, bytes)| bytes.len()).sum();
     assert!(file.len() > carried && file.len() < carried + 1_000);

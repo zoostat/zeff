@@ -149,3 +149,14 @@ Steps 11 and 12 closed the loopholes of #231 in the engine. A script writes into
 **For the owner.** #409, the form of the sheet and what a cell cannot hold, was decided by the recommended option and is his to overturn (the entry lists the choices: the sheet's name `Sheet1`, datetimes in UTC, an infinity as `#NUM!`, a bold names row). CI's library has `readxl` 1.5.0.1 and his has 1.5.0, so the new R script runs on his machine only, like the Arrow scripts. The action from step 18 on `arrow` 24.0.0 and 25.0.1 still stands.
 
 **Next.** Step 21b, `[engine]` (model 2 · high): Excel and OpenDocument read.
+
+## 17 December 2026, step 21b: Excel and OpenDocument workbooks read
+
+**Done.** `import` reads `.xlsx`, `.xlsm`, `.xls`, `.xlsb` and `.ods`, one sheet at a time, with `sheet:` (a name or a number), `range:` and `header:`, and the cleaning options `na_values:`, `types:` and `names:`. Each column takes the type its cells have, dates come back as dates in both of Excel's calendars, and the note says what the cells held otherwise: columns of mixed kinds read as text, times of day, Excel's day 29 February 1900, error cells, formulas and merged areas. A workbook `zeff:firms.xlsx` ships with Zeff for the examples. In the browser the reader travels in the readers' file, which again asks nothing of its host.
+
+**Green.** The routine and the web tests. R's `readxl` 1.5.0 reads 21 cases, cell by cell, to what Zeff reads, including the `.xls` format, the 1904 calendar, ranges and missing-value texts. The OpenDocument file is held cell by cell to its own XML read in R, and to a twin `.xlsx`. A frame `save` wrote reads back to itself. No file `save` writes has changed.
+
+**For the owner.** #410, the rules for cells (a mixed column as text, a time of day as text, the impossible day as `NA`, a one-cell range running to the last value), was decided by the recommended option and is his to overturn. `xml2` 1.6.0 and `readODS` 2.3.6 now join the installing script, so GitHub's Linux job checks the OpenDocument reading against `readODS` on every push, and this machine will once `Rscript tests/reference/r/install.R` is run. The action from step 18 on `arrow` 24.0.0 and 25.0.1 still stands.
+
+**Next.** Step 22, `[engine]` (model 1 · high): Stata files.
+

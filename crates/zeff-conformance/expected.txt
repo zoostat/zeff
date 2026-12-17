@@ -336,6 +336,13 @@ excel/save/sample.xlsx 756f20958bad04ba
 excel/save/codes.xlsx c2af5d1b821f7d2f
 excel/save/wages.xlsx 47295cc10119a70e
 excel/save/empty.xlsx f7ad94d54e8b1669
+excel/read/stderr b6f39429e2cfbce8
+excel/read/sample.arrow 0a6a7a327eb3216b
+excel/read/wages.arrow 4138cb2b34a0d63f
+excel/read/made.arrow 9fb7cf7439a60c17
+excel/read/extras.arrow c3f875b03db693b3
+excel/read/book.arrow 49318b6e3c860eeb
+excel/read/firms.arrow f3fdacd9395da2c2
 functions/builtin_fixture/stdout f19d59bd7f5b7fe5
 functions/builtin_fixture/stderr cbf29ce484222325
 export/sample.docx ad1de2be3c3ae8b1

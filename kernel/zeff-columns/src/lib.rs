@@ -25,6 +25,7 @@ pub mod parquet_write;
 pub mod readers;
 mod table;
 mod weights;
+pub mod workbook;
 pub mod workbook_write;
 
 pub use column::{

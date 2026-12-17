@@ -2433,6 +2433,18 @@ fn excel_cases() -> Vec<Line> {
         zeff_engine::fs::FileSystem::read(&fs, Path::new(&format!("/x/output/{name}")))
             .unwrap_or_else(|_| b"(not written)".to_vec())
     };
+    // The workbooks read back, and two that other programs wrote (release 0.11.0, step 21b),
+    // each saved as an Arrow file, whose bytes hold every value and type read.
+    fs.add_file(
+        "/x/data/made.xlsx",
+        include_bytes!("../../../tests/reference/r/workbooks/made.xlsx"),
+    );
+    fs.add_file(
+        "/x/data/book.ods",
+        include_bytes!("../../../tests/reference/r/workbooks/book.ods"),
+    );
+    let read = "import(\"output/sample.xlsx\").save(\"sample_back.arrow\")\nimport(\"output/wages.xlsx\").save(\"wages_back.arrow\")\nimport(\"data/made.xlsx\", na_values: [\"-99\"]).save(\"made.arrow\")\nimport(\"data/made.xlsx\", sheet: 3, range: \"A1:D4\").save(\"extras.arrow\")\nimport(\"data/book.ods\").save(\"book.arrow\")\nimport(\"zeff:firms.xlsx\", types: {size: Float}).save(\"firms.arrow\")\n";
+    let back = run_script(&fs, &project, "scripts/main.zeff", read);
     vec![
         text("excel/save/stdout", &outcome.output.stdout),
         text("excel/save/stderr", &outcome.output.stderr),
@@ -2440,6 +2452,13 @@ fn excel_cases() -> Vec<Line> {
         bytes("excel/save/codes.xlsx", &file("codes.xlsx")),
         bytes("excel/save/wages.xlsx", &file("wages.xlsx")),
         bytes("excel/save/empty.xlsx", &file("empty.xlsx")),
+        text("excel/read/stderr", &back.output.stderr),
+        bytes("excel/read/sample.arrow", &file("sample_back.arrow")),
+        bytes("excel/read/wages.arrow", &file("wages_back.arrow")),
+        bytes("excel/read/made.arrow", &file("made.arrow")),
+        bytes("excel/read/extras.arrow", &file("extras.arrow")),
+        bytes("excel/read/book.arrow", &file("book.arrow")),
+        bytes("excel/read/firms.arrow", &file("firms.arrow")),
     ]
 }
 

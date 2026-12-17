@@ -263,7 +263,7 @@ fn declarations() -> Vec<Dataset> {
 fn build_one(
     folder: &Path,
     dataset: &Dataset,
-) -> Result<(String, String, zeff_datasets::Facts), String> {
+) -> Result<(String, String, Option<String>, zeff_datasets::Facts), String> {
     let csv_path = folder.join(format!("{}.csv", dataset.name));
     let bytes = std::fs::read(&csv_path).map_err(|e| format!("{}: {e}", csv_path.display()))?;
     let options = CsvOptions {
@@ -330,9 +330,26 @@ fn build_one(
         bytes.len(),
         ipc.len()
     );
+    // The datasets the `zeff:` root serves as an Excel workbook too, for the examples of
+    // `import`, written as `save` writes one.
+    let workbook = if zeff_datasets::WORKBOOKS.contains(&dataset.name) {
+        let xlsx = zeff_columns::workbook_write::write(&table, false)
+            .map_err(|e| format!("{}: {e}", dataset.name))?;
+        let path = folder.join(format!("{}.xlsx", dataset.name));
+        std::fs::write(&path, &xlsx).map_err(|e| format!("{}: {e}", path.display()))?;
+        println!("{}: {} bytes of Excel", dataset.name, xlsx.len());
+        Some(format!(
+            "{}  {}.xlsx",
+            zeff_hash::labelled(&xlsx),
+            dataset.name
+        ))
+    } else {
+        None
+    };
     Ok((
         format!("{}  {}.csv", zeff_hash::labelled(&bytes), dataset.name),
         format!("{}  {}.arrow", zeff_hash::labelled(&ipc), dataset.name),
+        workbook,
         zeff_datasets::facts_of(dataset.name, &table, bytes.len(), ipc.len()),
     ))
 }
@@ -343,9 +360,10 @@ pub fn build() -> ExitCode {
     let mut facts: Vec<zeff_datasets::Facts> = Vec::new();
     for dataset in declarations() {
         match build_one(&folder, &dataset) {
-            Ok((csv, arrow, known)) => {
+            Ok((csv, arrow, workbook, known)) => {
                 checksums.push(csv);
                 checksums.push(arrow);
+                checksums.extend(workbook);
                 facts.push(known);
             }
             Err(error) => {

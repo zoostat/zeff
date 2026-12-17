@@ -15,7 +15,7 @@
 //! tested by `tests/apart.rs`.
 #![cfg(not(feature = "data-apart"))]
 
-use zeff_datasets::{DataError, SHIPPED, file, files, table};
+use zeff_datasets::{DataError, SHIPPED, WORKBOOKS, file, files, table};
 use zeff_testkit::{root, run};
 
 fn go(script: &str) -> (i32, String, String) {
@@ -37,7 +37,8 @@ fn the_shipped_files_match_their_checksums_and_the_scripts_output() {
     let checksums =
         std::fs::read_to_string(root().join("packages/tier1/datasets/data/CHECKSUMS")).unwrap();
     for shipped in &SHIPPED {
-        for extension in ["csv", "arrow"] {
+        let workbook = WORKBOOKS.contains(&shipped.name).then_some("xlsx");
+        for extension in ["csv", "arrow"].into_iter().chain(workbook) {
             let bytes = file(&format!("{}.{extension}", shipped.name)).expect("a shipped file");
             let line = format!(
                 "{}  {}.{extension}",
@@ -73,6 +74,7 @@ fn the_shipped_files_match_their_checksums_and_the_scripts_output() {
             "engagement.arrow",
             "firms.csv",
             "firms.arrow",
+            "firms.xlsx",
             "sleep.csv",
             "sleep.arrow",
             "staff.csv",
@@ -665,7 +667,7 @@ fn the_sample_data_file_reads_back_and_is_checked_by_its_checksums() {
     );
     // A file too few, a file too many, a file twice under another name.
     assert_eq!(
-        zeff_datasets::verify(&read[..9]),
+        zeff_datasets::verify(&read[..10]),
         Err(DataError::Missing("wages.arrow".to_string()))
     );
     let mut more = read.clone();
@@ -683,7 +685,7 @@ fn the_sample_data_file_reads_back_and_is_checked_by_its_checksums() {
     // Damaged: cut inside a file, a line that is not a file's, a length that is no number.
     assert_eq!(
         zeff_datasets::read_data_file(&data[..data.len() - 1]),
-        Err(DataError::Cut(10))
+        Err(DataError::Cut(11))
     );
     assert_eq!(
         zeff_datasets::read_data_file(b"zeff sample data 1\nfiles a.csv 0\n"),

@@ -82,6 +82,10 @@ const PARQUET_WRITE: u8 = 6;
 /// table, as for a Parquet file, and the question ends with one byte, 1 when a category is
 /// written as its codes.
 const WORKBOOK_WRITE: u8 = 7;
+/// One sheet of an Excel or OpenDocument workbook read (step 21b). The question ends with the
+/// kind of workbook and what is asked; the answer is a byte, 0 when the sheet was read, then
+/// the facts and the table, or the refusal.
+const WORKBOOK_READ: u8 = 8;
 
 /// The first byte of an answer.
 const GIVEN: u8 = 0;
@@ -536,8 +540,234 @@ pub fn answer(question: &[u8], file: &[u8]) -> Vec<u8> {
                 Ok(())
             })
         }
+        WORKBOOK_READ => {
+            let Some((kind, ask)) = take_ask(&mut input) else {
+                return refused(&unreadable("question"));
+            };
+            let mut out = Out(vec![GIVEN]);
+            match crate::workbook::read_here(file, kind, &ask) {
+                Ok(read) => match ipc::write(&read.table) {
+                    Ok(stream) => {
+                        out.byte(0);
+                        put_facts(&mut out, &read.facts);
+                        out.rest(&stream);
+                    }
+                    Err(error) => put_workbook_error(
+                        &mut out,
+                        &crate::workbook::WorkbookError::Transport(error),
+                    ),
+                },
+                Err(error) => put_workbook_error(&mut out, &error),
+            }
+            out.0
+        }
         _ => refused(&unreadable("question")),
     }
+}
+
+fn kind_byte(kind: crate::workbook::Kind) -> u8 {
+    use crate::workbook::Kind;
+    match kind {
+        Kind::Xlsx => 0,
+        Kind::Xls => 1,
+        Kind::Xlsb => 2,
+        Kind::Ods => 3,
+    }
+}
+
+fn kind_of(byte: u8) -> Option<crate::workbook::Kind> {
+    use crate::workbook::Kind;
+    Some(match byte {
+        0 => Kind::Xlsx,
+        1 => Kind::Xls,
+        2 => Kind::Xlsb,
+        3 => Kind::Ods,
+        _ => return None,
+    })
+}
+
+fn put_sheet(out: &mut Out, sheet: Option<&crate::workbook::Sheet>) {
+    use crate::workbook::Sheet;
+    match sheet {
+        None => out.byte(0),
+        Some(Sheet::Name(name)) => {
+            out.byte(1);
+            out.text(name);
+        }
+        Some(Sheet::Number(n)) => {
+            out.byte(2);
+            out.count(*n);
+        }
+    }
+}
+
+fn take_sheet(input: &mut In<'_>) -> Option<Option<crate::workbook::Sheet>> {
+    use crate::workbook::Sheet;
+    Some(match input.byte()? {
+        0 => None,
+        1 => Some(Sheet::Name(input.text()?)),
+        2 => Some(Sheet::Number(input.count()?)),
+        _ => return None,
+    })
+}
+
+fn take_ask(input: &mut In<'_>) -> Option<(crate::workbook::Kind, crate::workbook::Ask)> {
+    let kind = kind_of(input.byte()?)?;
+    let sheet = take_sheet(input)?;
+    let range = input.maybe()?;
+    let header = input.byte()? == 1;
+    let na = input.texts()?;
+    Some((
+        kind,
+        crate::workbook::Ask {
+            sheet,
+            range,
+            header,
+            na,
+        },
+    ))
+}
+
+fn put_counts(out: &mut Out, counts: &[usize]) {
+    out.count(counts.len());
+    for n in counts {
+        out.count(*n);
+    }
+}
+
+fn take_counts(input: &mut In<'_>) -> Option<Vec<usize>> {
+    let n = input.count()?;
+    (0..n).map(|_| input.count()).collect()
+}
+
+fn put_facts(out: &mut Out, facts: &crate::workbook::Facts) {
+    out.byte(kind_byte(facts.kind));
+    out.text(&facts.sheet);
+    out.count(facts.position);
+    out.texts(&facts.sheets);
+    out.text(&facts.range);
+    match &facts.names {
+        None => out.byte(0),
+        Some(names) => {
+            out.byte(1);
+            out.texts(names);
+        }
+    }
+    put_counts(out, &facts.mixed);
+    put_counts(out, &facts.times_of_day);
+    out.count(facts.impossible_days);
+    let errors: Vec<usize> = facts.errors.iter().flat_map(|(a, b)| [*a, *b]).collect();
+    put_counts(out, &errors);
+    let na_cells: Vec<usize> = facts.na_cells.iter().flat_map(|(a, b)| [*a, *b]).collect();
+    put_counts(out, &na_cells);
+    out.count(facts.formulas);
+    out.count(facts.formulas_without_value);
+    out.texts(&facts.merged);
+    out.byte(u8::from(facts.from_1904));
+}
+
+fn take_facts(input: &mut In<'_>) -> Option<crate::workbook::Facts> {
+    let kind = kind_of(input.byte()?)?;
+    let sheet = input.text()?;
+    let position = input.count()?;
+    let sheets = input.texts()?;
+    let range = input.text()?;
+    let names = match input.byte()? {
+        0 => None,
+        1 => Some(input.texts()?),
+        _ => return None,
+    };
+    let mixed = take_counts(input)?;
+    let times_of_day = take_counts(input)?;
+    let impossible_days = input.count()?;
+    let errors = take_counts(input)?;
+    let errors = errors
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|&[a, b]| (a, b))
+        .collect();
+    let na_cells = take_counts(input)?;
+    let na_cells = na_cells
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|&[a, b]| (a, b))
+        .collect();
+    let formulas = input.count()?;
+    let formulas_without_value = input.count()?;
+    let merged = input.texts()?;
+    let from_1904 = input.byte()? == 1;
+    Some(crate::workbook::Facts {
+        kind,
+        sheet,
+        position,
+        sheets,
+        range,
+        names,
+        mixed,
+        times_of_day,
+        impossible_days,
+        errors,
+        na_cells,
+        formulas,
+        formulas_without_value,
+        merged,
+        from_1904,
+    })
+}
+
+fn put_workbook_error(out: &mut Out, error: &crate::workbook::WorkbookError) {
+    use crate::workbook::WorkbookError;
+    match error {
+        WorkbookError::NotWorkbook(why) => {
+            out.byte(1);
+            out.text(why);
+        }
+        WorkbookError::Password => out.byte(2),
+        WorkbookError::NoSheet { asked, sheets } => {
+            out.byte(3);
+            put_sheet(out, Some(asked));
+            out.texts(sheets);
+        }
+        WorkbookError::Range(range) => {
+            out.byte(4);
+            out.text(range);
+        }
+        WorkbookError::Damaged(why) => {
+            out.byte(5);
+            out.text(why);
+        }
+        WorkbookError::Transport(error) => {
+            out.byte(6);
+            out.text(&error.to_string());
+        }
+    }
+}
+
+fn take_workbook_answer(
+    mut input: In<'_>,
+) -> Option<Result<crate::workbook::Read, crate::workbook::WorkbookError>> {
+    use crate::workbook::WorkbookError;
+    Some(match input.byte()? {
+        0 => {
+            let facts = take_facts(&mut input)?;
+            match ipc::read(input.rest()) {
+                Ok(table) => Ok(crate::workbook::Read { table, facts }),
+                Err(error) => Err(WorkbookError::Transport(error)),
+            }
+        }
+        1 => Err(WorkbookError::NotWorkbook(input.text()?)),
+        2 => Err(WorkbookError::Password),
+        3 => Err(WorkbookError::NoSheet {
+            asked: take_sheet(&mut input)??,
+            sheets: input.texts()?,
+        }),
+        4 => Err(WorkbookError::Range(input.text()?)),
+        5 => Err(WorkbookError::Damaged(input.text()?)),
+        6 => Err(WorkbookError::Transport(IpcError::Malformed(input.text()?))),
+        _ => return None,
+    })
 }
 
 /// What is said where one side cannot read the other, which two files of one build never meet.
@@ -676,6 +906,37 @@ pub(crate) fn workbook_write(table: &Table, codes: bool) -> Result<Vec<u8>, IpcE
         ReadError::Damaged(_) => IpcError::Malformed("the writer of workbooks stopped".into()),
         other => IpcError::Malformed(other.to_string()),
     })
+}
+
+/// [`crate::workbook::read`], asked of the readers' file.
+pub(crate) fn workbook_read(
+    file: &[u8],
+    kind: crate::workbook::Kind,
+    ask: &crate::workbook::Ask,
+) -> Result<crate::workbook::Read, crate::workbook::WorkbookError> {
+    use crate::workbook::WorkbookError;
+    let Some(host) = host() else {
+        return Err(WorkbookError::Transport(IpcError::NoReaders));
+    };
+    let mut question = Out(vec![WORKBOOK_READ]);
+    put_asked(&mut question, None);
+    question.byte(kind_byte(kind));
+    put_sheet(&mut question, ask.sheet.as_ref());
+    question.maybe(ask.range.as_deref());
+    question.byte(u8::from(ask.header));
+    question.texts(&ask.na);
+    let fault = || WorkbookError::Damaged("the readers' file and the engine do not agree".into());
+    match host(&question.0, file) {
+        Crossing::Stopped => Err(WorkbookError::Damaged(STOPPED.to_owned())),
+        Crossing::NoRoom => Err(WorkbookError::Transport(IpcError::NoRoom)),
+        Crossing::Answered(reply) => {
+            let mut input = In(&reply);
+            match input.byte() {
+                Some(GIVEN) => take_workbook_answer(input).unwrap_or_else(|| Err(fault())),
+                _ => Err(fault()),
+            }
+        }
+    }
 }
 
 /// An Arrow file that the engine's own file cannot unpack, asked of the readers' file.
