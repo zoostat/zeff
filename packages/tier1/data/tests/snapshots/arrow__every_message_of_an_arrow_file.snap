@@ -1,0 +1,245 @@
+---
+source: packages/tier1/data/tests/arrow.rs
+expression: shown
+---
+=== read_with_its_notes (exit 0) ===
+frame: 7 rows × 13 variables
+
+                i        x   s           b       f    o     d            t
+  1             1      1.5   a           true    lo   lo    2024-01-31   2024-01-31T09:30:00
+  2            NA       NA   NA          NA      hi   hi    NA           NA
+  3             3       NA   ç           false   NA   mid   1969-12-31   1969-12-31T23:59:59.500000
+  4   -2147483647     -Inf               true    lo   NA    1970-01-01   1970-01-01T00:00:00
+  5             0      0.1   two
+lines   true    hi   lo    2000-02-29   2000-02-29T12:00:00
+  6             7   1e+300    padded     false   hi   mid   1900-03-01   2024-07-01T00:00:01
+  7             8        0   NA          NA      lo   hi    9999-12-31   1999-12-31T23:59:59
+
+      p                     dt          l          r            raw
+  1   2024-01-31T08:30:00   00:01:30    <list 3>   <record 2>   <bytes 3 B>
+  2   NA                    NA          NA         <record 2>   NA
+  3   2024-07-01T10:00:00   01:00       <list 2>   <record 2>   <bytes 0 B>
+  4   2024-03-31T01:30:00   00:00       <list 0>   <record 2>   <bytes 1 B>
+  5   2024-10-27T00:30:00   -00:00:05   <list 1>   <record 2>   <bytes 2 B>
+  6   1970-01-01T00:00:00   3d 04:00    <list 2>   <record 2>   <bytes 3 B>
+  7   1999-12-31T23:00:00   00:00       <list 1>   <record 2>   <bytes 1 B>
+--- stderr ---
+note: data/r_frame.arrow read as Arrow: 7 rows × 13 variables, types as the file gives them. The file carries 2 categories (line 1)
+note: 1 value of x read as NA from NaN (line 1)
+note: p holds times of the zone Europe/Paris. The instants are kept, and are shown in UTC (line 1)
+
+=== a_stream_known_by_its_first_bytes (exit 0) ===
+7
+--- stderr ---
+note: data/r_frame.arrows read as Arrow: 7 rows × 13 variables, types as the file gives them. The file carries 2 categories (line 1)
+note: 1 value of x read as NA from NaN (line 1)
+note: p holds times of the zone Europe/Paris. The instants are kept, and are shown in UTC (line 1)
+
+=== types_with_their_notes (exit 0) ===
+frame: 3 rows × 15 variables
+
+        i8     u16          u32                u64     f32      dec   big   d64          ts_s
+  1   -128       0            0                  0     0.5   123.45   a     2024-01-31   2024-01-31T09:30:00
+  2     NA      NA           NA                 NA      NA       NA   NA    NA           NA
+  3    127   65535   4294967295   9007199254740992   -2.25    -0.05   ç     1969-12-31   1969-12-31T23:59:59
+
+      ts_ns                 tod        dur_ms      none   dict_n   fixed
+  1   2024-01-31T09:30:00   09:30:00   00:01:30    NA        2.5   <list 2>
+  2   NA                    NA         NA          NA         NA   NA
+  3   1969-12-31T23:59:59   23:59:59   -00:00:05   NA         10   <list 2>
+--- stderr ---
+note: data/r_types.arrow read as Arrow: 3 rows × 15 variables, types as the file gives them. The file carries no labels, value labels or categories (line 1)
+note: dec is a fixed-point decimal in the file and is read as Float, each value as the nearest one (line 1)
+note: tod is a time of day, which is read as text such as "09:30:00" (line 1)
+
+=== finer_than_a_microsecond (exit 0) ===
+frame: 3 rows × 1 variable
+
+      at
+  1   2024-01-31T09:30:00.123456
+  2   NA
+  3   1969-12-31T23:59:59.999999
+--- stderr ---
+note: data/r_fine.arrow read as Arrow: 3 rows × 1 variable, types as the file gives them. The file carries no labels, value labels or categories (line 1)
+note: 2 values of at finer than a microsecond were cut to the microsecond (line 1)
+
+=== packed_with_zstd (exit 1) ===
+--- stderr ---
+error[Z0612]: `data/r_zstd.arrow` is packed with zstd, which this release does not unpack
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/r_zstd.arrow")
+  |        ^^^^^^^^^^^^^^^^^^^ an Arrow file with packed buffers
+  |
+  = help: write it packed with LZ4, or not packed. In R, `arrow::write_feather(d, path, compression = "lz4")`
+
+=== feather_version_1 (exit 1) ===
+--- stderr ---
+error[Z0612]: `data/r_old.feather` is a Feather file of the first version, which `import` does not read
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/r_old.feather")
+  |        ^^^^^^^^^^^^^^^^^^^^ written before Feather became Arrow's file layout
+  |
+  = help: write it again as an Arrow file. In R, `arrow::write_feather(d, path)` writes the second version
+
+=== beyond_an_int (exit 1) ===
+--- stderr ---
+error[Z0606]: row 2 of `data/r_beyond.arrow` holds 9223372036854775808 in column `n`, which is beyond an Int
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/r_beyond.arrow")
+  | ^^^^^^ column `n` is read as Int
+  |
+  = help: an Int holds whole numbers up to 9,223,372,036,854,775,807. Write the column as a decimal number or as text in the program that made the file
+
+=== no_type_for_it (exit 1) ===
+--- stderr ---
+error[Z0613]: column `gap` of `data/r_no_type.arrow` is of a type Zeff has none for: Decimal256(40, 2)
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/r_no_type.arrow")
+  |        ^^^^^^^^^^^^^^^^^^^^^^ a column that cannot be read
+  |
+  = help: write the file without the column, or turn it into numbers or text in the program that made the file
+
+=== a_repeated_name (exit 1) ===
+--- stderr ---
+error[Z0605]: `data/r_repeated.arrow` has two columns called `a`
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/r_repeated.arrow")
+  |        ^^^^^^^^^^^^^^^^^^^^^^^ column names must be distinct
+  |
+  = help: rename one of them in the program that made the file
+
+=== cut_short (exit 1) ===
+--- stderr ---
+error[Z0612]: `data/cut.arrow` is not a whole Arrow file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/cut.arrow")
+  |        ^^^^^^^^^^^^^^^^ the file is damaged, cut short, or not an Arrow file
+  |
+  = help: write the file again from the program that made it
+  = help: the Arrow reader says: Parser error, Arrow file does not contain correct footer
+
+=== text_named_arrow (exit 1) ===
+--- stderr ---
+error[Z0612]: `data/text.arrow` is not an Arrow file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/text.arrow")
+  |        ^^^^^^^^^^^^^^^^^ it does not begin as an Arrow file does
+  |
+  = help: a file of delimited text is read with `format: "csv"`, whatever its name. An Arrow file is written by `save`, or by R's `arrow::write_feather`
+
+=== text_given_as_arrow (exit 1) ===
+--- stderr ---
+error[Z0612]: `data/wages.csv` is not an Arrow file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/wages.csv", format: "arrow")
+  |        ^^^^^^^^^^^^^^^^ it does not begin as an Arrow file does
+  |
+  = help: a file of delimited text is read with `format: "csv"`, whatever its name. An Arrow file is written by `save`, or by R's `arrow::write_feather`
+
+=== arrow_named_csv (exit 1) ===
+--- stderr ---
+error[Z0612]: `data/renamed.csv` is an Arrow file, not delimited text
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/renamed.csv").n_rows()
+  |        ^^^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: read it with `format: "arrow"`, or give the file the extension `.arrow`
+
+=== arrow_given_as_csv (exit 1) ===
+--- stderr ---
+error[Z0612]: `data/r_frame.arrow` is an Arrow file, not delimited text
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/r_frame.arrow", format: "csv")
+  |        ^^^^^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: read it with `format: "arrow"`, or give the file the extension `.arrow`
+
+=== an_empty_file (exit 1) ===
+--- stderr ---
+error[Z0612]: `data/empty.arrow` is an empty file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/empty.arrow")
+  |        ^^^^^^^^^^^^^^^^^^ a file of no bytes
+  |
+  = help: write the file again from the program that made it
+
+=== an_option_of_text_files (exit 1) ===
+--- stderr ---
+error[Z0401]: `delim:` does not apply to an Arrow file
+ --> scripts/main.zeff:1:37
+  |
+1 | import("data/r_frame.arrow", delim: ";")
+  |                                     ^^^ an option for delimited text
+  |
+  = help: leave `delim:` out. Arrow files hold each value with its type and its missing values, so the options for reading text have nothing to act on
+
+=== a_cleaning_option_not_applied (exit 1) ===
+--- stderr ---
+error[Z0401]: `na_values:` does not apply to an Arrow file
+ --> scripts/main.zeff:1:41
+  |
+1 | import("data/r_frame.arrow", na_values: ["NA"])
+  |                                         ^^^^^^ not applied to Arrow files
+  |
+  = help: leave `na_values:` out. Arrow files hold each value with its type and its missing values, so the options for reading text have nothing to act on
+
+=== types_not_applied (exit 1) ===
+--- stderr ---
+error[Z0401]: `types:` does not apply to an Arrow file
+ --> scripts/main.zeff:1:37
+  |
+1 | import("data/r_frame.arrow", types: {i: Float})
+  |                                     ^^^^^^^^^^ not applied to Arrow files
+  |
+  = help: leave `types:` out. Arrow files hold each value with its type and its missing values, so the options for reading text have nothing to act on
+
+=== append_of_lists_of_other_items (exit 1) ===
+--- stderr ---
+note: data/opaque.arrow read as Arrow: 6 rows × 6 variables, types as the file gives them. The file carries no labels, value labels or categories (line 1)
+note: data/r_frame.arrow read as Arrow: 7 rows × 13 variables, types as the file gives them. The file carries 2 categories (line 2)
+note: 1 value of x read as NA from NaN (line 2)
+note: p holds times of the zone Europe/Paris. The instants are kept, and are shown in UTC (line 2)
+error[Z0609]: `tags` is a column of List in both frames, but the two do not hold the same kind of items
+ --> scripts/main.zeff:3:10
+  |
+3 | d.append(e)
+  |          ^ a column of other items
+  |
+  = help: the rows of one column hold one kind of item, such as lists of whole numbers. `drop(tags)` from one frame, or `rename` it there
+
+=== save_with_bom (exit 1) ===
+--- stderr ---
+error[Z0401]: `bom:` does not apply to an Arrow file
+ --> scripts/main.zeff:1:37
+  |
+1 | dataset(wages).save("w.arrow", bom: true)
+  |                                     ^^^^ an option for CSV and TSV
+  |
+  = help: leave `bom:` out. An Arrow file keeps each column as it is, a category with its levels and its codes
+
+=== save_with_codes (exit 1) ===
+--- stderr ---
+error[Z0401]: `codes:` does not apply to an Arrow file
+ --> scripts/main.zeff:1:41
+  |
+1 | dataset(wages).save("w.feather", codes: true)
+  |                                         ^^^^ an option for CSV and TSV
+  |
+  = help: leave `codes:` out. An Arrow file keeps each column as it is, a category with its levels and its codes
+
+=== saved_and_read_with_what_it_carries (exit 0) ===
+20
+--- stderr ---
+note: saved output/f.arrow, 20 rows × 3 variables (line 1)
+note: output/f.arrow read as Arrow: 20 rows × 3 variables, types as the file gives them. The file carries labels for 3 variables, value labels for 1 variable and a panel declaration (id, group) (line 2)

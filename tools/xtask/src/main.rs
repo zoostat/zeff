@@ -243,6 +243,17 @@ fn export_samples() -> ExitCode {
         ("sample.csv", csv(b',', false, false)),
         ("sample.tsv", csv(b'\t', false, false)),
         ("sample_bom_codes.csv", csv(b',', true, true)),
+        (
+            "sample.arrow",
+            zeff_data::arrow::arrow_bytes(&zeff_data::arrow::sample())
+                .expect("the sample table is written as Arrow"),
+        ),
+        // The opaque edge-case dataset, which no text file can hold, among the datasets.
+        (
+            "../../datasets/opaque.arrow",
+            zeff_data::arrow::arrow_bytes(&zeff_data::arrow::opaque_edge())
+                .expect("the opaque edge-case table is written as Arrow"),
+        ),
     ];
     if let Err(error) = std::fs::create_dir_all(folder) {
         eprintln!("cannot create {}: {error}", folder.display());

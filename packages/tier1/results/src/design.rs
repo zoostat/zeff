@@ -1118,9 +1118,30 @@ impl Builder<'_, '_> {
                 &columns,
             )));
         };
+        if let ColumnType::Opaque(_) = column.ty() {
+            return Err(fail(self.opaque_in_a_model(name, column.ty())));
+        }
         Ok((0..column.len())
             .map(|row| matches!(column.get(row), None | Some(zeff_columns::Value::Na)))
             .collect())
+    }
+
+    /// The refusal of an opaque variable anywhere in a model (Language Reference, section 4.3,
+    /// rule 2): a term, a weight, a cluster or a fixed effect.
+    fn opaque_in_a_model(&self, name: &str, ty: ColumnType) -> Diagnostic {
+        Diagnostic::error(
+            "Z0401",
+            format!(
+                "`{name}` is a {} variable, which a model cannot use",
+                ty.name()
+            ),
+        )
+        .in_file(self.ctx.script)
+        .primary(self.ctx.callee_span, "an opaque variable in the model")
+        .help(format!(
+            "leave `{name}` out of the model. A {} column is kept through the row verbs, such as `where` and `sort`, and takes no part in a computation",
+            ty.name()
+        ))
     }
 
     /// The source of a variable of the frame (Z0101 when there is none).
@@ -1231,6 +1252,9 @@ impl Builder<'_, '_> {
                         "`category({text})` makes it a category, in the formula or with `add`"
                     )),
                 ));
+            }
+            ColumnType::Opaque(_) => {
+                return Err(fail(self.opaque_in_a_model(text, column.ty())));
             }
             other => {
                 return Err(fail(

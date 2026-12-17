@@ -7,7 +7,8 @@ Rows with distinct values of the variables, the first occurrence kept
 The rows whose values of the named variables are distinct. Of the rows that share a value, the first in the current row order is kept, with every column
 of the frame, and the rest are dropped, with a note of how many. Values are compared by
 identity (section 3.7 of the Language Reference), so `NA` matches `NA` and rows with `NA` keys
-keep one of their number. Sort first when the row to keep matters: `data.sort(year).distinct(firm)`
+keep one of their number. A column of lists, records or binary data may be named too. Two of
+its values are the same when what they hold is the same, item by item. Sort first when the row to keep matters: `data.sort(year).distinct(firm)`
 keeps each firm's earliest year.
 
 ## Arguments

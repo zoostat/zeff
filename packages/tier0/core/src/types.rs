@@ -388,11 +388,21 @@ fn to(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> {
             ));
         }
         return match value {
-            Value::Column(column) => Ok(Value::List(
-                (0..column.len())
-                    .map(|row| crate::lift::cell_value(&column, row))
-                    .collect(),
-            )),
+            Value::Column(column) => {
+                if let Some(refusal) = crate::lift::opaque_refusal(
+                    ctx.script,
+                    ctx.span_of(0),
+                    "`to` cannot make a list of",
+                    &column,
+                ) {
+                    return Err(fail(refusal));
+                }
+                Ok(Value::List(
+                    (0..column.len())
+                        .map(|row| crate::lift::cell_value(&column, row))
+                        .collect(),
+                ))
+            }
             Value::List(items) => Ok(Value::List(items)),
             other => Err(fail(
                 Diagnostic::error(

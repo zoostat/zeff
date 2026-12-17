@@ -967,6 +967,35 @@ const FA_SCALES: usize = 4;
 /// `p.facet(by: Var | Vars, rows: Var, cols: Var, scales: fixed | free | free_x | free_y =
 /// fixed)`: the plot parted into panels, one for each value of a variable, or for each
 /// combination of the values of several.
+/// A variable that parts a plot into panels: one of the frame, and of a type whose values
+/// are compared. An opaque column is refused (Language Reference, section 4.3, rule 2).
+fn parting(
+    ctx: &CallContext<'_>,
+    frame: &zeff_core::value::Frame,
+    name: &str,
+    span: zeff_diagnostics::Span,
+) -> Result<(), Fail> {
+    let found = column(ctx, frame, name, span)?;
+    if let zeff_columns::ColumnType::Opaque(_) = found.ty() {
+        return Err(fail(
+            Diagnostic::error(
+                "Z0401",
+                format!(
+                    "`facet` draws a panel for each value of a variable, so `{name}` must be a Bool, Int, Float, Str, Category, Date or DateTime variable, but it is a {}",
+                    found.ty().name()
+                ),
+            )
+            .in_file(ctx.script)
+            .primary(span, format!("a {} variable", found.ty().name()))
+            .help(format!(
+                "part the plot by a variable whose values are compared. A {} column is kept through the row verbs and takes no part in a plot",
+                found.ty().name()
+            )),
+        ));
+    }
+    Ok(())
+}
+
 pub fn facet(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     let Some(Value::Plot(plot)) = args.get(P) else {
         return Err(internal(ctx, "facets reached their body without a plot"));
@@ -979,7 +1008,7 @@ pub fn facet(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         grid[at] = match args.get(slot) {
             None | Some(Value::Na) => None,
             Some(Value::Var(name)) => {
-                column(ctx, &plot.frame, name, ctx.span_of(slot))?;
+                parting(ctx, &plot.frame, name, ctx.span_of(slot))?;
                 Some(name.clone())
             }
             Some(_) => {
@@ -1045,7 +1074,7 @@ pub fn facet(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     }
     // Each variable is one of the plot's frame, and is named once.
     for (i, name) in by.iter().enumerate() {
-        column(ctx, &plot.frame, name, ctx.span_of(FA_BY))?;
+        parting(ctx, &plot.frame, name, ctx.span_of(FA_BY))?;
         if by[..i].contains(name) {
             return Err(fail(
                 Diagnostic::error("Z0401", format!("`by:` of `facet` names `{name}` twice"))

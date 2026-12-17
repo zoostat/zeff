@@ -100,6 +100,25 @@ fn column_arg(
     args: &Args,
 ) -> Result<Column, Fail> {
     match args.get(0) {
+        // An opaque column is kept through the row verbs alone (Language Reference, section
+        // 4.3, rule 2): its values are not shifted, differenced or filled down the rows.
+        Some(Value::Column(c)) if matches!(c.ty(), zeff_columns::ColumnType::Opaque(_)) => {
+            Err(fail(
+                Diagnostic::error(
+                    "Z0401",
+                    format!(
+                        "`x` of `{name}` cannot be a column of {}",
+                        c.ty().name()
+                    ),
+                )
+                .in_file(ctx.script)
+                .primary(ctx.span_of(0), format!("a {} column", c.ty().name()))
+                .help(format!(
+                    "a {} column is kept through the row verbs, such as `where` and `sort`, and takes no part in a computation",
+                    c.ty().name()
+                )),
+            ))
+        }
         Some(Value::Column(c)) if c.len() == frame.table.rows() => Ok(c.clone()),
         Some(Value::Column(c)) => Err(fail(
             Diagnostic::error(

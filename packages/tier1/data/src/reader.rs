@@ -281,7 +281,12 @@ pub fn kind_of_bytes(bytes: &[u8]) -> Option<Kind> {
     if both_ends(b"PAR1") || both_ends(b"PARE") {
         return of("parquet");
     }
-    if bytes.starts_with(b"ARROW1\0\0") || both_ends(b"FEA1") {
+    // An Arrow file, a Feather file of the first kind, and an Arrow stream kept in a file,
+    // which begins with four bytes that no text in UTF-8, and no byte-order mark, holds.
+    if bytes.starts_with(b"ARROW1\0\0")
+        || both_ends(b"FEA1")
+        || bytes.starts_with(&[0xFF, 0xFF, 0xFF, 0xFF])
+    {
         return of("arrow");
     }
     if bytes.starts_with(b"<stata_dta>") {
@@ -438,6 +443,13 @@ pub trait Reader: Sync {
     /// The reader's own options, each a parameter of `import`, in the order of its usage line.
     fn options(&self) -> &'static [OptionSpec];
 
+    /// The cleaning options of [`SHARED_OPTIONS`] that the reader applies, by name: all of
+    /// them, unless the reader says otherwise. An option a call writes that the reader chosen
+    /// neither has nor applies is refused, and never passed over in silence.
+    fn cleaning(&self) -> &'static [&'static str] {
+        &["encoding", "na_values", "types", "names", "thousands"]
+    }
+
     /// The file's columns, with their types, without reading its data.
     fn schema(
         &self,
@@ -522,7 +534,23 @@ impl Reader for Delimited {
 
 /// The readers of this release, in the order of the table of section 6.1.
 pub fn readers() -> &'static [&'static dyn Reader] {
-    &[&Delimited]
+    &[&Delimited, &crate::arrow::ArrowFile]
+}
+
+/// The option of `import` called `name`, written by a call that the reader chosen does not
+/// take: the labels of the formats whose readers have it as their own, or none where it is a
+/// cleaning option the reader does not apply. `None` where the reader takes the option.
+pub fn not_taken(reader: &dyn Reader, name: &str) -> Option<Vec<&'static str>> {
+    if reader.options().iter().any(|o| o.name == name) || reader.cleaning().contains(&name) {
+        return None;
+    }
+    Some(
+        readers()
+            .iter()
+            .filter(|r| r.options().iter().any(|o| o.name == name))
+            .map(|r| r.format().label)
+            .collect(),
+    )
 }
 
 /// The reader of a format, where this release has one.

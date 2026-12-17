@@ -422,6 +422,40 @@ impl Column {
         }
     }
 
+    /// Opaque columns of one kind one below another, for `append`: each part is a column, or
+    /// no column and the number of rows it stands for, which are `NA`. `None` where no part
+    /// holds a column, where one is not opaque or of another kind, and where two are stored
+    /// as different things (a list of whole numbers below a list of text), which no one
+    /// column can hold.
+    pub fn stacked_opaque(parts: &[(Option<&Column>, usize)]) -> Option<Column> {
+        let mut found: Option<(Opaque, DataType)> = None;
+        for (column, _) in parts {
+            let Some(column) = column else { continue };
+            let Data::Opaque(kind, array) = &column.data else {
+                return None;
+            };
+            match &found {
+                None => found = Some((*kind, array.data_type().clone())),
+                Some((first, storage)) => {
+                    if first != kind || storage != array.data_type() {
+                        return None;
+                    }
+                }
+            }
+        }
+        let (kind, storage) = found?;
+        let arrays: Vec<ArrayRef> = parts
+            .iter()
+            .map(|(column, rows)| match column {
+                Some(column) => column.to_arrow(),
+                None => arrow_array::new_null_array(&storage, *rows),
+            })
+            .collect();
+        let borrowed: Vec<&dyn Array> = arrays.iter().map(|a| a.as_ref()).collect();
+        let joined = arrow_select::concat::concat(&borrowed).ok()?;
+        Some(column(Data::Opaque(kind, joined)))
+    }
+
     // ----- asking -----
 
     pub fn ty(&self) -> ColumnType {
@@ -640,6 +674,17 @@ impl Column {
         }
     }
 
+    /// The spans of a Duration column in microseconds, the unit the engine keeps; `None` for
+    /// any other column.
+    pub fn as_durations(&self) -> Option<impl Iterator<Item = Option<i64>> + '_> {
+        match &self.data {
+            Data::Opaque(Opaque::Duration, a) => a
+                .as_primitive_opt::<arrow_array::types::DurationMicrosecondType>()
+                .map(|a| a.iter()),
+            _ => None,
+        }
+    }
+
     /// The labels of a category column's levels, in order.
     pub fn levels(&self) -> Option<Vec<&str>> {
         match &self.data {
@@ -792,6 +837,18 @@ impl Column {
             .buffers()
             .first()
             .map_or(0, |buffer| buffer.as_ptr() as usize)
+    }
+
+    /// The identity of the opaque value at `row` (section 4.3, rule 2), as bytes that two
+    /// values of the column share exactly when they are the same value. `None` for a column
+    /// that is not opaque, and for a stored layout that has no identity.
+    pub fn opaque_identity(&self, row: usize) -> Option<Vec<u8>> {
+        let Data::Opaque(_, array) = &self.data else {
+            return None;
+        };
+        let mut out = Vec::new();
+        (row < array.len() && crate::identity::identity_bytes(array.as_ref(), row, &mut out))
+            .then_some(out)
     }
 
     pub fn to_arrow(&self) -> ArrayRef {

@@ -1,7 +1,7 @@
 //! `import(path, ...)`: read a data file into a frame (Language Reference, section 6.1).
 
 use crate::csv::{CsvOptions, NameRule, TypeSpec};
-use crate::reader::{Place, ReadOptions, Refused, choose, format_named};
+use crate::reader::{Place, ReadOptions, Refused, choose, format_named, import_params, not_taken};
 use zeff_core::display::format_float;
 use zeff_core::runtime::{Args, CallContext, Fail, fail};
 use zeff_core::value::{Frame, Value};
@@ -227,6 +227,35 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
     }
     let bytes = ctx.files.read(&path, path_span, ctx.script)?;
     let chosen = choose(&path, given.as_deref(), &bytes).map_err(|r| refused(ctx, r))?;
+    // An option the reader chosen does not take is refused by name, never passed over.
+    for (at, param) in import_params().iter().enumerate().skip(FORMAT + 1) {
+        if args.get(at).is_none() {
+            continue;
+        }
+        if let Some(owners) = not_taken(chosen.reader, param.name) {
+            let format = chosen.reader.format();
+            let name = param.name;
+            return Err(fail(
+                Diagnostic::error(
+                    "Z0401",
+                    format!("`{name}:` does not apply to {}", format.what),
+                )
+                .in_file(ctx.script)
+                .primary(
+                    ctx.span_of(at),
+                    if owners.is_empty() {
+                        format!("not applied to {} files", format.label)
+                    } else {
+                        format!("an option for {}", owners.join(" and "))
+                    },
+                )
+                .help(format!(
+                    "leave `{name}:` out. {} files hold each value with its type and its missing values, so the options for reading text have nothing to act on",
+                    format.label
+                )),
+            ));
+        }
+    }
     let mut options = ReadOptions { text: options };
     chosen.settle(&mut options);
     let place = Place {

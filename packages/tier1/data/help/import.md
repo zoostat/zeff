@@ -10,6 +10,7 @@ Read a data file into a frame
 - `import("data/wages.txt", format: "tsv")`: the format named when the extension does not say.
 - `import("lfs:wages.csv")`: a file of a data root, named in `zeff.toml` and given its folder on each machine.
 - `import("zeff:wages.csv")`: a file that ships with Zeff.
+- `import("data/wages.arrow")`: an Arrow or Feather file, with the types, labels and categories it holds.
 
 ## Description
 Reads a file in the project (`import("data/wages.csv")`) or in a declared data root
@@ -17,10 +18,10 @@ Reads a file in the project (`import("data/wages.csv")`) or in a declared data r
 when the extension does not say. A file is also known by its first bytes. An Excel workbook, a
 PDF or a zip archive that is named `wages.csv` is refused by its real kind (Z0612), and never read
 as text. This release reads
-delimited text, CSV, TSV and text files, following RFC 4180. The delimiter is detected from the
+delimited text and Arrow files. Delimited text is CSV, TSV and text files, following RFC 4180. The delimiter is detected from the
 first line when it is `;` or a tab, and every option of a delimited file is offered. They are another quote character or none (`quote:`), a decimal comma (`decimal: ","`, which makes `;` the usual
 delimiter), grouped digits (`thousands: "."`), and a file that is not UTF-8 (`encoding:
-"windows-1252"`, any name of the WHATWG list). The other formats of section 6.1 arrive with release
+"windows-1252"`, any name of the WHATWG list). The other formats of section 6.1 arrive later in release
 0.11.0, and their options (`sheet:` and the rest) with them. Until then a file of one of them is
 refused, and the message names the release that reads it. The note of every import
 names what was read by its delimiter: CSV for commas, TSV for tabs, and text delimited by
@@ -42,6 +43,17 @@ file that was likely read wrongly. A file read as one column whose every value h
 (W0603) is probably separated by spaces, and `delim: " "` reads it. Values that hold the
 replacement character U+FFFD (W0604) lost letters to an earlier wrong decoding, and the original
 file is to be read with its encoding named.
+
+An Arrow file, `.arrow` or `.feather`, has a type for every column, so nothing is guessed. A file
+that `save` wrote gives the same frame back, with its labels, categories and panel declaration.
+A file from R's `arrow` or from `pyarrow` is read type by type. Whole numbers of any width are
+Int, a dictionary of text is a Category with its levels in order, and a list, a record or binary
+data is kept as an opaque column. A note says so wherever a value changes. `NaN` is read as `NA`,
+a time in a zone is shown in UTC, a time finer than a microsecond is cut to the microsecond, a
+fixed-point decimal is read as Float, and a time of day as text. A column of a type with no home
+in Zeff stops the import and is named (Z0613). Files packed with LZ4, as R writes them, are read.
+A file packed with zstd is refused by name (Z0612). Of the options, an Arrow file takes `format:` and
+`names:`. An option that reads text, such as `delim:` or `na_values:`, is refused for it (Z0401).
 
 ## Arguments
 - path: The file, written with `/` from the project folder, or `root:file` for a data root. A path
@@ -81,7 +93,7 @@ file is to be read with its encoding named.
 A `Frame` with one column per variable of the file.
 
 ## Missing values
-An empty cell, `NA` and `.` are read as missing in a column of any type. A note counts, in each column that has any, how many cells each of them turned into `NA`. A `.` is Stata's missing value, and a column of dots is better seen than taken in silence. `na_values:` adds the codes a file uses for a missing value, such as `-99`, and a note counts the values each code turned into `NA`. `NaN` in a column of numbers becomes `NA` with a note. Nothing else becomes `NA`: a value that does not fit the type of its column stops the import and names the row (Z0606). A line break inside the value is written `\n`, as `na_values:` takes it.
+An empty cell, `NA` and `.` are read as missing in a column of any type. A note counts, in each column that has any, how many cells each of them turned into `NA`. A `.` is Stata's missing value, and a column of dots is better seen than taken in silence. `na_values:` adds the codes a file uses for a missing value, such as `-99`, and a note counts the values each code turned into `NA`. `NaN` in a column of numbers becomes `NA` with a note. Nothing else becomes `NA`: a value that does not fit the type of its column stops the import and names the row (Z0606). A line break inside the value is written `\n`, as `na_values:` takes it. An Arrow file marks its missing values itself, and they are read as `NA` with no note. `NaN` in such a file is read as `NA` with a note of how many.
 
 ## A common mistake
 Misspelling the name of the file. Nothing is read in its place, and the message offers the nearest name:
@@ -214,3 +226,13 @@ note: zeff:wages.csv read as CSV: 18,412 rows × 11 variables, types guessed. CS
 note: 211 values of wage read as NA: 211 empty cells (line 11)
 note: 22 values of exper read as NA: 22 empty cells (line 11)
 note: 35 values of hours read as NA: 35 empty cells (line 11)
+
+// An Arrow file has a type for every column, and its labels come with it. The same data as CSV, in the first example, carry the group as a bare code.
+> import("zeff:sleep.arrow").describe()
+frame: 20 rows × 3 variables
+
+  variable   type        non-missing   missing   example
+  extra      Float                20         0   0.7
+  group      Int (lab)            20         0   dextro-hyoscyamine
+  id         Int                  20         0   1
+note: zeff:sleep.arrow read as Arrow: 20 rows × 3 variables, types as the file gives them. The file carries labels for 3 variables and value labels for 1 variable (line 12)

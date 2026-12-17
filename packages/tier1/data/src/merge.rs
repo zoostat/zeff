@@ -100,7 +100,27 @@ pub fn merge(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         .filter_map(|&p| right.table.column_at(p))
         .collect();
     for ((name, l), r) in on.iter().zip(&left_keys).zip(&right_keys) {
-        if l.ty() != r.ty() || matches!(l.ty(), ColumnType::Opaque(_)) {
+        // An opaque column is kept through a merge and is never its key (section 4.3, rule 2).
+        if let Some(opaque) = [l, r]
+            .into_iter()
+            .find(|c| matches!(c.ty(), ColumnType::Opaque(_)))
+        {
+            return Err(fail(
+                Diagnostic::error(
+                    "Z0401",
+                    format!(
+                        "a {} variable cannot be a key of `merge`",
+                        opaque.ty().name()
+                    ),
+                )
+                .in_file(ctx.script)
+                .primary(ctx.span_of(2), format!("`{name}` is a {}", opaque.ty().name()))
+                .help(format!(
+                    "match the rows on variables of a type that is compared: a number, text, a date or a category. `{name}` is kept through the merge all the same"
+                )),
+            ));
+        }
+        if l.ty() != r.ty() {
             return Err(fail(
                 Diagnostic::error(
                     "Z0401",

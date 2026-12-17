@@ -101,6 +101,29 @@ pub fn cell_value(column: &Column, row: usize) -> Value {
     }
 }
 
+/// The refusal of an opaque column at a place that would take one value out of it (Language
+/// Reference, section 4.3, rule 2): `None` for a computable column. An opaque value has no
+/// form in the language, so the place is refused, and never answered with `NA`.
+pub fn opaque_refusal(
+    script: &str,
+    span: zeff_diagnostics::Span,
+    title: &str,
+    column: &Column,
+) -> Option<Diagnostic> {
+    let ColumnType::Opaque(_) = column.ty() else {
+        return None;
+    };
+    let ty = column.ty().name();
+    Some(
+        Diagnostic::error("Z0401", format!("{title} a column of {ty}"))
+            .in_file(script)
+            .primary(span, format!("a {ty} column"))
+            .help(format!(
+                "a {ty} column is kept through the row verbs, such as `where` and `sort`, and takes no part in a computation"
+            )),
+    )
+}
+
 /// The common length of the columns among the arguments, or the two lengths that disagree.
 fn common_length(args: &Args) -> Result<usize, (usize, usize)> {
     let mut length: Option<usize> = None;

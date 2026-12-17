@@ -12,7 +12,7 @@ error[Z0612]: `data/wages.csv` is an Excel workbook, not delimited text
   = help: `import` reads Excel files from release 0.11.0. Until then, save it as CSV from the program that made it, and import that
 ----
 > import("data/wages.csv", format: "xlsx")
-error[Z0612]: `import` reads Excel files from release 0.11.0. This release reads delimited text
+error[Z0612]: `import` reads Excel files from release 0.11.0. This release reads delimited text and Arrow
  --> scripts/main.zeff:1:34
   |
 1 | import("data/wages.csv", format: "xlsx")
@@ -21,7 +21,7 @@ error[Z0612]: `import` reads Excel files from release 0.11.0. This release reads
   = help: save it as CSV from the program that made it, and import that
 ----
 > import("data/text.sav")
-error[Z0612]: `import` reads SPSS files from release 1.1. This release reads delimited text
+error[Z0612]: `import` reads SPSS files from release 1.1. This release reads delimited text and Arrow
  --> scripts/main.zeff:1:8
   |
 1 | import("data/text.sav")

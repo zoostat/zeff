@@ -6,9 +6,10 @@
 //! hold the delimiter, a quote or a line break, `NA` as an empty cell, `Inf` as `Inf`, Floats as
 //! the shortest text that reads back to the same number (with a point or an exponent, so that
 //! the column reads back as Float), dates and datetimes in ISO 8601, categories as labels unless
-//! `codes: true`. Parquet, Arrow, Stata, Excel and JSON arrive with release 0.11.0 and are
-//! refused by name until then. The bytes written are the same on every target: the conformance
-//! report carries them.
+//! `codes: true`. An Arrow file, `.arrow` or `.feather`, is the frame as it is, every type and
+//! all its metadata (release 0.11.0, step 18; `arrow.rs`). Parquet, Stata and Excel arrive at
+//! their own steps of release 0.11.0 and are refused by name until then. The bytes written are
+//! the same on every target: the conformance report carries them.
 
 use std::sync::Arc;
 use zeff_columns::{Column, ColumnType, Table, Value as Cell};
@@ -116,13 +117,13 @@ pub fn delimited_bytes(
 enum Format {
     Csv,
     Tsv,
+    Arrow,
 }
 
 /// A format of a later release, with the release that brings it.
 fn later(name: &str) -> Option<(&'static str, &'static str)> {
     match name {
         "parquet" => Some(("Parquet", "0.11.0")),
-        "arrow" => Some(("Arrow", "0.11.0")),
         "dta" | "stata" => Some(("Stata", "0.11.0")),
         "xlsx" | "excel" => Some(("Excel", "0.11.0")),
         "json" => Some(("JSON", "0.11.0")),
@@ -168,17 +169,18 @@ pub fn save(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     let format = match chosen.as_str() {
         "csv" => Format::Csv,
         "tsv" | "tab" => Format::Tsv,
+        "arrow" | "feather" => Format::Arrow,
         other => {
             let d = if let Some((what, release)) = later(other) {
                 Diagnostic::error(
                     "Z0716",
-                    format!("`save` writes {what} files from release {release}. This release writes CSV and TSV"),
+                    format!("`save` writes {what} files from release {release}. This release writes CSV, TSV and Arrow"),
                 )
                 .primary(
                     if format_option.is_some() { ctx.span_of(2) } else { span },
                     format!("{what} arrives with release {release}"),
                 )
-                .help("write `.csv` or `.tsv` for now. Parquet, Arrow, Stata, Excel and JSON come with the reader interface of 0.11.0")
+                .help("write `.csv` or `.tsv` for now, or `.arrow`, which keeps every type and label")
             } else if other.is_empty() {
                 Diagnostic::error(
                     "Z0716",
@@ -186,7 +188,7 @@ pub fn save(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                 )
                 .primary(span, "which format?")
                 .help(format!(
-                    "write `.csv` or `.tsv`, or give `format: \"csv\"`: `output/{}.csv`",
+                    "write `.csv`, `.tsv` or `.arrow`, or give `format: \"csv\"`: `output/{}.csv`",
                     if name.is_empty() {
                         "data"
                     } else {
@@ -202,7 +204,7 @@ pub fn save(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                     if format_option.is_some() { ctx.span_of(2) } else { span },
                     "not a format of `save`",
                 )
-                .help("this release writes `.csv` and `.tsv`. Parquet, Arrow, Stata, Excel and JSON come with release 0.11.0")
+                .help("this release writes `.csv`, `.tsv` and `.arrow`. Parquet, Stata and Excel come with release 0.11.0")
             };
             return Err(fail(d.in_file(ctx.script)));
         }
@@ -212,25 +214,58 @@ pub fn save(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     let delim = match format {
         Format::Csv => b',',
         Format::Tsv => b'\t',
+        Format::Arrow => 0,
     };
-    let bytes = delimited_bytes(&frame.table, delim, bom, codes).map_err(|column| {
-        fail(
-            Diagnostic::error(
-                "Z0401",
-                format!(
-                    "`{column}` is a column of {} that a text file cannot hold",
-                    frame
-                        .table
-                        .column(&column)
-                        .map(|c| c.ty().name().to_string())
-                        .unwrap_or_default()
-                ),
+    let bytes = if format == Format::Arrow {
+        // `bom:` and `codes:` say how text is written. An Arrow file is not text: a category
+        // is stored as its codes and its levels, and nothing is left to choose.
+        for (at, name) in [(3, "bom"), (4, "codes")] {
+            if args.get(at).is_some() {
+                return Err(fail(
+                    Diagnostic::error(
+                        "Z0401",
+                        format!("`{name}:` does not apply to an Arrow file"),
+                    )
+                    .in_file(ctx.script)
+                    .primary(ctx.span_of(at), "an option for CSV and TSV")
+                    .help(format!(
+                        "leave `{name}:` out. An Arrow file keeps each column as it is, a category with its levels and its codes"
+                    )),
+                ));
+            }
+        }
+        crate::arrow::arrow_bytes(&frame.table).map_err(|e| {
+            fail(
+                Diagnostic::error(
+                    "Z9001",
+                    format!("internal error: this is a bug in Zeff, not in your script (the frame could not be written as Arrow: {e})"),
+                )
+                .in_file(ctx.script)
+                .primary(ctx.callee_span, "the call that failed"),
             )
-            .in_file(ctx.script)
-            .primary(ctx.span_of(0), "a frame with an opaque column")
-            .help(format!("`drop({column})` before saving. Parquet and Arrow, which keep every type, arrive with release 0.11.0")),
-        )
-    })?;
+        })?
+    } else {
+        delimited_bytes(&frame.table, delim, bom, codes).map_err(|column| {
+            fail(
+                Diagnostic::error(
+                    "Z0401",
+                    format!(
+                        "`{column}` is a column of {} that a text file cannot hold",
+                        frame
+                            .table
+                            .column(&column)
+                            .map(|c| c.ty().name().to_string())
+                            .unwrap_or_default()
+                    ),
+                )
+                .in_file(ctx.script)
+                .primary(ctx.span_of(0), "a frame with an opaque column")
+                .help(format!(
+                    "`drop({column})` before saving, or save as `.arrow`, which keeps every type"
+                )),
+            )
+        })?
+    };
     // `output/` by default (section 2, "Writes"): a bare name is written there; a path with a
     // folder, or one of the form `root:file`, goes to the project's rules as written.
     let written = if path.contains('/') || path.contains(':') {

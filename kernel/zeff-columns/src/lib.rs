@@ -14,7 +14,9 @@
 
 mod column;
 mod declaration;
+mod foreign;
 mod grouping;
+mod identity;
 mod ipc;
 mod logic;
 mod metadata;
@@ -25,8 +27,12 @@ pub use column::{
     CategoryInfo, Column, ColumnError, ColumnType, Contrast, Missing, NumericValues, Value,
 };
 pub use declaration::{Frequency, Opaque, Relations, TypeDeclaration};
+pub use foreign::{Change, ForeignError};
 pub use grouping::{GroupError, Groups, Key, sort_rows};
-pub use ipc::{IpcError, read as read_ipc, write as write_ipc};
+pub use ipc::{
+    FileContents, IpcError, file_schema as arrow_file_schema, read as read_ipc,
+    read_file as read_arrow_file, write as write_ipc, write_file as write_arrow_file,
+};
 pub use logic::{and, not, or};
 pub use metadata::{FrameMetadata, Metadata, MetadataKey, format_value_labels, parse_value_labels};
 pub use table::{Table, TableError};

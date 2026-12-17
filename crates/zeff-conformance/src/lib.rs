@@ -2236,6 +2236,55 @@ fn panel_cases() -> Vec<Line> {
     ]
 }
 
+/// Arrow files (release 0.11.0, step 18; Language Reference, section 6.1): the bytes `save`
+/// writes for a frame of every type, a shipped dataset with its labels and a declared panel,
+/// each read back; a file R's `arrow` wrote with its buffers packed with LZ4, read with its
+/// notes; and the opaque columns of that file through the row verbs and a refusal. The four
+/// targets prove the written bytes, the unpacking and the reading identical.
+fn arrow_cases() -> Vec<Line> {
+    use std::path::Path;
+    use zeff_engine::fs::MemoryFileSystem;
+    use zeff_engine::project::Project;
+    let fs = MemoryFileSystem::new();
+    fs.add_file(
+        "/n/zeff.toml",
+        format!(
+            "[project]\nname = \"n\"\nzeff = \"{}\"\nedition = \"preview\"\n",
+            zeff_engine::VERSION
+        ),
+    );
+    fs.add_file(
+        "/n/data/r_frame.arrow",
+        include_bytes!("../../../tests/reference/r/arrow_files/r_frame.arrow"),
+    );
+    fs.add_file(
+        "/n/data/r_types.arrow",
+        include_bytes!("../../../tests/reference/r/arrow_files/r_types.arrow"),
+    );
+    let project = match Project::open(&fs, Path::new("/n")) {
+        Ok(project) => project,
+        Err(_) => return vec![text("arrow/save", "the project did not open")],
+    };
+    let saved = "let s = frame(id = [1, 2, 3], x = [1.5, -0.0, NA], flag = [true, false, NA], note = [\"plain\", \"with, comma\", \"two\\nlines\"], day = [date(\"2024-01-01\"), date(\"1970-01-01\"), NA], at = [datetime(\"2024-01-01T09:30:00\"), NA, datetime(\"1969-12-31T23:59:59\")], level = [\"low\", \"high\", \"mid\"]).add(level = category(level, levels: [\"low\", \"mid\", \"high\"])).label(x, \"A measure\")\ns.save(\"sample.arrow\")\ndataset(wages).save(\"wages.feather\")\ndataset(sleep).panel(id, group).save(\"panel.arrow\")\ns.head(0).save(\"empty.arrow\")\nimport(\"output/sample.arrow\")\nimport(\"output/sample.arrow\").describe()\nimport(\"output/wages.feather\").describe()\nimport(\"output/panel.arrow\").add(change = diff(extra))\nimport(\"output/empty.arrow\")\n";
+    let saved_outcome = run_script(&fs, &project, "scripts/main.zeff", saved);
+    let read = "let r = import(\"data/r_frame.arrow\")\nr\nr.describe()\nr.sort(i, desc: true).select([i, l, r, raw])\nr.distinct(l).n_rows()\nr.append(r.head(2)).tail(3).select([i, l, raw])\nimport(\"data/r_types.arrow\")\nr.mean(l)\n";
+    let read_outcome = run_script(&fs, &project, "scripts/main.zeff", read);
+    let file = |name: &str| {
+        zeff_engine::fs::FileSystem::read(&fs, Path::new(&format!("/n/output/{name}")))
+            .unwrap_or_else(|_| b"(not written)".to_vec())
+    };
+    vec![
+        text("arrow/save/stdout", &saved_outcome.output.stdout),
+        text("arrow/save/stderr", &saved_outcome.output.stderr),
+        bytes("arrow/save/sample.arrow", &file("sample.arrow")),
+        bytes("arrow/save/wages.feather", &file("wages.feather")),
+        bytes("arrow/save/panel.arrow", &file("panel.arrow")),
+        bytes("arrow/save/empty.arrow", &file("empty.arrow")),
+        text("arrow/read/stdout", &read_outcome.output.stdout),
+        text("arrow/read/stderr", &read_outcome.output.stderr),
+    ]
+}
+
 /// A built-in written in Zeff (release 0.5.0, step 9): the engine's fixture `builtin_fixture`,
 /// registered beside the shipped functions, run as a call, a method, with its default and on a
 /// column, so that the four targets prove the loader and the lifted body identical.
@@ -4615,6 +4664,7 @@ fn all_cases() -> Vec<Line> {
     lines.extend(control_cases());
     lines.extend(time_cases());
     lines.extend(panel_cases());
+    lines.extend(arrow_cases());
     lines.extend(builtin_fixture_cases());
     lines.extend(export_cases());
     lines.extend(tools_cases());

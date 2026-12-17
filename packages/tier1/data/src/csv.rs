@@ -856,7 +856,7 @@ impl Records for LineOf {
 }
 
 /// Words joined as a sentence lists them: "a", "a and b", "a, b and c".
-fn listed(items: &[String]) -> String {
+pub(crate) fn listed(items: &[String]) -> String {
     match items {
         [] => String::new(),
         [one] => one.clone(),
@@ -864,7 +864,7 @@ fn listed(items: &[String]) -> String {
     }
 }
 
-fn shown(name: &str) -> String {
+pub(crate) fn shown(name: &str) -> String {
     if is_plain_name(name) {
         name.to_string()
     } else {
@@ -1230,7 +1230,7 @@ fn read(
 }
 
 /// The column names after the name rule, checked for emptiness, repeats and case clashes.
-fn name_columns(
+pub(crate) fn name_columns(
     originals: &[String],
     options: &CsvOptions,
     messages: &mut Vec<Diagnostic>,

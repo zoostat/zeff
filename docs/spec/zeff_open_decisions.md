@@ -441,6 +441,7 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 402 | A settings file coloured in the editor | Decided: YAML files coloured with the colours of code, names, text, numbers, keywords, notes and signs | decided 15 December 2026 (the owner: "Yes, record both"); Zemp Lite 0.5 |
 | 403 | Zemp Lite's bars redrawn: a clean top bar, the files under Projects, two bars in Paper | Decided: the top bar holds only Projects ▾, the project and file, search and theme; Projects ▾ → Files ▸ and a files window (⌘O, or a click on the project's name) replace the Project pane in every place; Paper has two bars with Paper ▾, View ▾ and Insert ▾, no Run, and problems in a temporary bar; Outline hidden; Settings → Bars shows or hides each button; Help's Keyboard shortcuts page listed under Start here | decided 15 December 2026 (the owner: "Record nd pass on"); Zemp Lite 0.5 |
 | 404 | Writing a call: the list of names, and the call's card beside the code (Zemp Lite) | Decided: the cursor's line never covered; the list opens after one letter, not after `(`, `,` or a space, so ↵ after a comma is a new line; its panel to the right; the usage box of #262 gives way to the call's card in the notes margin (every argument marked written, default, needed, being written or wrong, and written by a click) or to a strip at the foot, chosen in Settings → Editing, the card as Zemp Lite starts and the strip where there is no margin; the call read back in words later, as its own decision | decided 15 December 2026 (the owner: "keep both and let user choose from setting (default is call's card, footer will be other choice)"); Zemp Lite 0.5 |
+| 405 | Arrow files of other tools: the Zeff type of each Arrow type, and what an opaque value's identity is | Decided: each Arrow type read as the Zeff type that holds the same values, with a note wherever a value changes (`NaN` to `NA`, a zone shown in UTC, a time cut to the microsecond, a decimal read as Float, a time of day as text); a type with no home refused by name (Z0613); LZ4 unpacked, zstd and Feather version 1 refused by name; an option that reads text refused on an Arrow file; opaque values compared by what they hold in `distinct`, `duplicates` and `equal`, and no one value taken out of an opaque column | decided 17 December 2026 (by the recommended option, under the owner's standing rule of 12 November 2026; announced at step 18); built at 0.11.0, step 18 |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -8792,3 +8793,45 @@ The study and the two mockups are kept outside the repositories (the handbook fo
 The card needs no new engine: the usage the engine already sends carries every argument, and its default where the usage gives one. A default that depends on another argument is said only where the engine's usage or the catalogue says so.
 
 *Specification.* Under the freeze nothing is changed now. Where the Zemp Specification and the design guide describe completion and the signature help, they are amended at the steps, logged.
+
+### 405. Arrow files of other tools: the Zeff type of each Arrow type, and what an opaque value's identity is
+
+*Raised by* step 18 of release 0.11.0. Section 6.1 says an Arrow file keeps "everything: types, labels, categories, contrasts and the panel declaration, whether Zeff or another Arrow tool wrote the file". It does not say what becomes of an Arrow type that is not one of Zeff's, and Arrow has some forty. Section 4.3 keeps an opaque column through `distinct` "by identity" and does not say what the identity of a list is.
+
+*Options for the types.*
+- **A (taken).** Read each type as the Zeff type that holds the same values, say so in a note wherever a value changes, and refuse by name a type with no such home.
+- B. Read only the types Zeff itself writes, and refuse every other. The file R's `arrow::write_feather` writes of an ordinary data frame holds 32-bit whole numbers and would be refused.
+- C. Read every type, turning one with no home into text. A column would then hold something other than its file says, in silence.
+
+*Decided, by the recommended option.* A, with this table. R's `arrow` 24.0.0 reads the same values from the same files, and the reference `tests/reference/r/arrow_files.R` holds Zeff to it.
+
+| In the file | Read as | Said in a note |
+| --- | --- | --- |
+| Boolean | Bool | |
+| Int8 to Int64, UInt8 to UInt64 | Int; a UInt64 beyond the range of an Int is Z0606, naming the row and the value | |
+| Float16, Float32, Float64 | Float, `NaN` as `NA` | the number of `NaN` |
+| Decimal128 | Float, through the decimal text of each value, so the nearest one | that the column was a decimal |
+| Utf8, LargeUtf8, Utf8View | Str | |
+| Dictionary of text | Category: levels in the dictionary's order, a level written twice kept once, ordered where the field says so | |
+| Dictionary of anything else | the type of its values | |
+| Date32, Date64 | Date | |
+| Timestamp, any unit, any zone | DateTime, in UTC and in microseconds | the zone where it is not UTC; the number of times finer than a microsecond |
+| Time32, Time64 | Str, as `09:30:00`, with the fraction where there is one | that the column was a time of day |
+| Duration, any unit | Duration, in microseconds | |
+| List, LargeList, FixedSizeList | opaque List | |
+| Struct | opaque Record | |
+| Binary, LargeBinary, BinaryView, FixedSizeBinary | opaque Bytes | |
+| Null | Str, every value `NA`, as an all-empty CSV column reads | |
+| Anything else (Interval, Decimal256, Union, Map at the top, run-end encoded) | refused: Z0613 | |
+
+*A time finer than a microsecond is cut, never rounded.* The digits past the sixth are dropped, for a time before 1970 as for one after it: one nanosecond before 1970 reads 1969-12-31T23:59:59.999999. Arrow's own unchecked cast gives 1970-01-01T00:00:00 there, which moves the instant forward into another year, and numpy gives what Zeff gives.
+
+*What is refused by name.* A file packed with zstd, until the ruling on compression at step 19 of 0.11.0. A Feather file of the first version, which is another layout and which R's `arrow` no longer writes by default. On an Arrow file, every option of `import` that reads text: the values have their types and their missing values, and an option passed over in silence would let a script believe it had acted. `names:` is applied, and renames the panel's two variables with the columns.
+
+*What `save` writes.* One record batch, not packed, with the keys the engine's own layout has. The keys of the Zeff Parquet profile (Engine and Project Specification, section 8.7) come to both formats together at step 20.
+
+*The identity of an opaque value.* What it holds: a list its items in their order, a record its fields, binary data its bytes, with `NA` identical to `NA` and `-0.0` to `0.0` item by item, as in section 3.7. The layout of the storage does not count. `distinct`, `duplicates` and `equal` compare so. An opaque column stays no key of a sort, a group or a merge, as section 4.3 lists it under the row verbs alone. No one value is taken out of an opaque column, since the language has no form for it: `first`, `last`, an index, `to(x, List)` and a definition under `by:` are type errors. Before step 18 each answered `NA`, and `append` filled an opaque column with `NA`.
+
+*Release.* 0.11.0, step 18. `columns:` is built at step 19 for both formats. The check-time form of the type errors comes with every reader's schema at step 24.
+
+*Specification.* Language Reference, section 6.1 gains the paragraph "Arrow files of other tools" and section 4.3, rule 2, the sentences on identity. Section 11 gains Z0613 and a clause of Z0612. Logged.

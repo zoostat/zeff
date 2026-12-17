@@ -2862,6 +2862,14 @@ impl<'a> Interpreter<'a> {
                     // The value of one row of a column, `NA` where it is missing.
                     Value::Column(column) => match key {
                         Value::Int(i) if i >= 1 && (i as usize) <= column.len() => {
+                            if let Some(refusal) = zeff_core::lift::opaque_refusal(
+                                self.script,
+                                index.span,
+                                "an index cannot take a value out of",
+                                &column,
+                            ) {
+                                return Err(fail(refusal));
+                            }
                             zeff_core::lift::cell_value(&column, i as usize - 1)
                         }
                         other => {
@@ -3677,6 +3685,16 @@ impl<'a> Interpreter<'a> {
             }
             match &value {
                 Value::Column(c) if c.len() == members.len() => {
+                    // Under `by:` the values are gathered row by row, which an opaque column
+                    // has no form for (section 4.3, rule 2).
+                    if let Some(refusal) = zeff_core::lift::opaque_refusal(
+                        self.script,
+                        expr.span,
+                        "a definition under `by:` cannot give",
+                        c,
+                    ) {
+                        return Err(fail(refusal));
+                    }
                     if kind.is_none() {
                         kind = Some(c.clone());
                     }

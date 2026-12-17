@@ -4,7 +4,8 @@
 
 use zeff_columns::{
     Column, ColumnError, ColumnType, FrameMetadata, Frequency, Metadata, MetadataKey, Opaque,
-    Relations, Table, Value, read_ipc, write_ipc,
+    Relations, Table, Value, arrow_file_schema, read_arrow_file, read_ipc, write_arrow_file,
+    write_ipc,
 };
 
 // ----- rule 1: one declaration per type -----
@@ -425,4 +426,121 @@ fn bytes_that_are_not_a_stream_are_refused() {
         read_ipc(b"not arrow"),
         Err(zeff_columns::IpcError::Malformed(_))
     ));
+}
+
+// ----- the file layout (section 6.1: `.arrow` and `.feather`) -----
+
+#[test]
+fn a_table_of_every_type_round_trips_through_an_arrow_file_with_its_metadata() {
+    let table = every_type();
+    let bytes = write_arrow_file(&table).unwrap();
+    // Arrow's file layout begins and ends with its mark.
+    assert!(bytes.starts_with(b"ARROW1\0\0"));
+    assert!(bytes.ends_with(b"ARROW1"));
+    let back = read_arrow_file(&bytes).unwrap();
+    assert_eq!(back.table, table);
+    assert_eq!(back.changes, [], "nothing an engine wrote is changed");
+    for (name, column) in back.table.columns() {
+        let original = table.column(name).unwrap();
+        assert_eq!(column.ty(), original.ty(), "{name}");
+        assert_eq!(column.metadata(), original.metadata(), "{name}");
+        assert_eq!(column.category_info(), original.category_info(), "{name}");
+    }
+    assert_eq!(back.table.metadata(), table.metadata());
+    // Written again, the file is the same bytes, and the stream of the table read back is the
+    // stream of the table written.
+    assert_eq!(write_arrow_file(&back.table).unwrap(), bytes);
+    assert_eq!(write_ipc(&back.table).unwrap(), write_ipc(&table).unwrap());
+    // The schema alone gives the names and the types.
+    let schema = arrow_file_schema(&bytes).unwrap();
+    let expected: Vec<(String, ColumnType)> = table
+        .columns()
+        .map(|(name, column)| (name.clone(), column.ty()))
+        .collect();
+    assert_eq!(schema, expected);
+    // A stream kept in a file is read as the file is.
+    let stream = read_arrow_file(&write_ipc(&table).unwrap()).unwrap();
+    assert_eq!(stream.table, table);
+    assert_eq!(
+        arrow_file_schema(&write_ipc(&table).unwrap()).unwrap(),
+        expected
+    );
+}
+
+#[test]
+fn an_ordered_category_and_its_contrast_come_back_from_a_file() {
+    let levels = vec!["low".to_string(), "mid".to_string(), "high".to_string()];
+    let ordered = Column::categories(levels.clone(), [Some(2), None, Some(0)])
+        .unwrap()
+        .with_ordered(true)
+        .with_contrast(zeff_columns::Contrast::Poly);
+    let plain = Column::categories(levels, [Some(1), Some(1), None]).unwrap();
+    let table = Table::new(vec![("o".to_string(), ordered), ("p".to_string(), plain)]).unwrap();
+    let back = read_arrow_file(&write_arrow_file(&table).unwrap())
+        .unwrap()
+        .table;
+    assert_eq!(back, table);
+    assert!(back.column("o").unwrap().is_ordered());
+    assert_eq!(
+        back.column("o").unwrap().contrast(),
+        Some(zeff_columns::Contrast::Poly)
+    );
+    assert!(!back.column("p").unwrap().is_ordered());
+    // A level with no rows is still a level.
+    assert_eq!(
+        back.column("p").unwrap().levels(),
+        Some(vec!["low", "mid", "high"])
+    );
+}
+
+#[test]
+fn an_empty_table_and_a_table_of_no_rows_round_trip_through_a_file() {
+    let empty = Table::new(Vec::new()).unwrap();
+    let back = read_arrow_file(&write_arrow_file(&empty).unwrap()).unwrap();
+    assert_eq!(back.table, empty);
+    let no_rows = Table::new(vec![
+        ("x".to_string(), Column::ints([])),
+        ("y".to_string(), Column::strs::<&str>([])),
+        (
+            "c".to_string(),
+            Column::categories(vec!["a".into(), "b".into()], []).unwrap(),
+        ),
+    ])
+    .unwrap();
+    let back = read_arrow_file(&write_arrow_file(&no_rows).unwrap()).unwrap();
+    assert_eq!(back.table, no_rows);
+    assert_eq!(back.table.rows(), 0);
+    assert_eq!(
+        back.table.column("c").unwrap().levels(),
+        Some(vec!["a", "b"])
+    );
+}
+
+#[test]
+fn bytes_that_are_no_arrow_file_are_refused_by_what_they_are() {
+    use zeff_columns::IpcError;
+    assert!(matches!(
+        read_arrow_file(b"not arrow"),
+        Err(IpcError::Malformed(_))
+    ));
+    assert!(matches!(
+        read_arrow_file(b"ARROW1\0\0 and then nothing that follows"),
+        Err(IpcError::Malformed(_))
+    ));
+    assert_eq!(
+        read_arrow_file(b"FEA1\0\0\0\0\x04\0\0\0FEA1"),
+        Err(IpcError::FeatherV1)
+    );
+    assert_eq!(
+        arrow_file_schema(b"FEA1\0\0\0\0\x04\0\0\0FEA1"),
+        Err(IpcError::FeatherV1)
+    );
+    // A file cut short is refused, never read in part.
+    let bytes = write_arrow_file(&every_type()).unwrap();
+    for cut in [bytes.len() - 1, bytes.len() - 7, bytes.len() / 2, 9] {
+        assert!(
+            matches!(read_arrow_file(&bytes[..cut]), Err(IpcError::Malformed(_))),
+            "{cut}"
+        );
+    }
 }

@@ -1,16 +1,25 @@
 //! A table as Arrow IPC bytes and back (Engine and Project Specification, section 8.3, point 5:
 //! frames leave the engine as Arrow IPC whose fields carry each column type's extension name and
-//! version and the column's metadata). The cache of 0.11.0 and the Arrow files of `save` use this
-//! path; at this release it is the round trip the tests prove.
+//! version and the column's metadata). The cache of 0.11.0 uses the stream of [`write`] and
+//! [`read`], which holds only what an engine wrote.
+//!
+//! An Arrow file, `.arrow` or `.feather`, is the same content in Arrow's file layout, which
+//! begins and ends with `ARROW1` and has a footer that says where each part lies
+//! ([`write_file`], [`read_file`]; Language Reference, section 6.1). A file another tool wrote
+//! is read too. Its columns have no extension name of Zeff's, so each is read by its Arrow type
+//! (`foreign`), and the file may hold several record batches, which are joined, with their
+//! buffers packed by LZ4. A file packed by zstd is refused by name until the compression ruling
+//! of release 0.11.0, step 19.
 
 use crate::column::{CategoryInfo, Column, ColumnError, ColumnType, Contrast};
 use crate::declaration::Opaque;
+use crate::foreign::{Change, ForeignError, column_from, type_of};
 use crate::metadata::{FrameMetadata, Metadata, MetadataKey};
 use crate::table::Table;
 use arrow_array::{ArrayRef, RecordBatch};
-use arrow_ipc::reader::StreamReader;
-use arrow_ipc::writer::StreamWriter;
-use arrow_schema::{Field, Schema};
+use arrow_ipc::reader::{FileReader, StreamReader};
+use arrow_ipc::writer::{FileWriter, StreamWriter};
+use arrow_schema::{ArrowError, Field, Schema, SchemaRef};
 use std::collections::HashMap;
 use std::io::Cursor;
 use std::sync::Arc;
@@ -26,6 +35,14 @@ pub enum IpcError {
     Storage { field: String, error: ColumnError },
     /// The stream holds several record batches; a Zeff frame is written as one.
     SeveralBatches(usize),
+    /// A column of another tool's file has no type in Zeff, or a value no Zeff type holds.
+    Foreign { field: String, error: ForeignError },
+    /// The file's buffers are packed in a way this engine does not unpack: `zstd`.
+    Compression(&'static str),
+    /// A Feather file of the first version, which is not Arrow's file layout.
+    FeatherV1,
+    /// Two columns of the file have one name.
+    RepeatedName(String),
 }
 
 impl std::fmt::Display for IpcError {
@@ -47,6 +64,10 @@ impl std::fmt::Display for IpcError {
             IpcError::SeveralBatches(n) => {
                 write!(f, "the stream holds {n} record batches; a frame is one")
             }
+            IpcError::Foreign { field, error } => write!(f, "the field `{field}`: {error}"),
+            IpcError::Compression(how) => write!(f, "the buffers are packed with {how}"),
+            IpcError::FeatherV1 => write!(f, "a Feather file of the first version"),
+            IpcError::RepeatedName(name) => write!(f, "two fields are called `{name}`"),
         }
     }
 }
@@ -87,14 +108,19 @@ fn field_metadata(column: &Column) -> HashMap<String, String> {
     metadata
 }
 
-/// The table as one Arrow IPC stream.
-pub fn write(table: &Table) -> Result<Vec<u8>, IpcError> {
+/// The schema and the one record batch of a table, as both layouts write them.
+fn schema_and_batch(table: &Table) -> Result<(SchemaRef, RecordBatch), IpcError> {
     let mut fields = Vec::with_capacity(table.n_cols());
     let mut arrays: Vec<ArrayRef> = Vec::with_capacity(table.n_cols());
     for (name, column) in table.columns() {
         let array = column.to_arrow();
-        let field =
+        let mut field =
             Field::new(name, array.data_type().clone(), true).with_metadata(field_metadata(column));
+        // Arrow keeps the order of a dictionary beside its type, where R and Python look for
+        // it. Only an ordered category sets it, so every other field is written as before.
+        if column.is_ordered() {
+            field = field.with_dict_is_ordered(true);
+        }
         fields.push(field);
         arrays.push(array);
     }
@@ -112,19 +138,215 @@ pub fn write(table: &Table) -> Result<Vec<u8>, IpcError> {
         arrays,
         &arrow_array::RecordBatchOptions::new().with_row_count(Some(table.rows())),
     )
-    .map_err(|e| IpcError::Malformed(e.to_string()))?;
+    .map_err(malformed)?;
+    Ok((schema, batch))
+}
+
+fn malformed(error: ArrowError) -> IpcError {
+    IpcError::Malformed(error.to_string())
+}
+
+/// The table as one Arrow IPC stream.
+pub fn write(table: &Table) -> Result<Vec<u8>, IpcError> {
+    let (schema, batch) = schema_and_batch(table)?;
     let mut bytes = Vec::new();
     {
-        let mut writer = StreamWriter::try_new(&mut bytes, &schema)
-            .map_err(|e| IpcError::Malformed(e.to_string()))?;
-        writer
-            .write(&batch)
-            .map_err(|e| IpcError::Malformed(e.to_string()))?;
-        writer
-            .finish()
-            .map_err(|e| IpcError::Malformed(e.to_string()))?;
+        let mut writer = StreamWriter::try_new(&mut bytes, &schema).map_err(malformed)?;
+        writer.write(&batch).map_err(malformed)?;
+        writer.finish().map_err(malformed)?;
     }
     Ok(bytes)
+}
+
+/// The table as an Arrow file: one record batch, its buffers not packed, so that the bytes are
+/// the same on every machine and the file can be mapped into memory as it lies.
+pub fn write_file(table: &Table) -> Result<Vec<u8>, IpcError> {
+    let (schema, batch) = schema_and_batch(table)?;
+    let mut bytes = Vec::new();
+    {
+        let mut writer = FileWriter::try_new(&mut bytes, &schema).map_err(malformed)?;
+        writer.write(&batch).map_err(malformed)?;
+        writer.finish().map_err(malformed)?;
+    }
+    Ok(bytes)
+}
+
+/// An Arrow file read: the table, and what reading changed in the columns another tool wrote,
+/// each with its column's name.
+#[derive(Debug, Clone, PartialEq)]
+pub struct FileContents {
+    pub table: Table,
+    pub changes: Vec<(String, Change)>,
+}
+
+/// An error of the Arrow crate while reading a file. What it says of buffers it was not built
+/// to unpack is told apart from a damaged file.
+fn read_error(error: ArrowError) -> IpcError {
+    let text = error.to_string();
+    if text.contains("zstd") {
+        IpcError::Compression("zstd")
+    } else {
+        IpcError::Malformed(text)
+    }
+}
+
+/// The schema and the record batches of an Arrow file, or of a stream kept in a file.
+fn schema_and_batches(bytes: &[u8]) -> Result<(SchemaRef, Vec<RecordBatch>), IpcError> {
+    if bytes.starts_with(b"FEA1") {
+        return Err(IpcError::FeatherV1);
+    }
+    if bytes.starts_with(b"ARROW1") {
+        let reader = FileReader::try_new(Cursor::new(bytes), None).map_err(read_error)?;
+        let schema = reader.schema();
+        let batches = reader.collect::<Result<_, _>>().map_err(read_error)?;
+        Ok((schema, batches))
+    } else {
+        let reader = StreamReader::try_new(Cursor::new(bytes), None).map_err(read_error)?;
+        let schema = reader.schema();
+        let batches = reader.collect::<Result<_, _>>().map_err(read_error)?;
+        Ok((schema, batches))
+    }
+}
+
+/// The names and types of the columns of an Arrow file, from its schema alone.
+pub fn file_schema(bytes: &[u8]) -> Result<Vec<(String, ColumnType)>, IpcError> {
+    let schema = if bytes.starts_with(b"FEA1") {
+        return Err(IpcError::FeatherV1);
+    } else if bytes.starts_with(b"ARROW1") {
+        FileReader::try_new(Cursor::new(bytes), None)
+            .map_err(read_error)?
+            .schema()
+    } else {
+        StreamReader::try_new(Cursor::new(bytes), None)
+            .map_err(read_error)?
+            .schema()
+    };
+    let mut columns = Vec::with_capacity(schema.fields().len());
+    for field in schema.fields() {
+        let ty = match declared_type(field) {
+            Some(ty) => ty,
+            None => type_of(field.data_type()).ok_or_else(|| IpcError::Foreign {
+                field: field.name().clone(),
+                error: ForeignError::NoType(field.data_type().to_string()),
+            })?,
+        };
+        columns.push((field.name().clone(), ty));
+    }
+    Ok(columns)
+}
+
+/// The type a field declares by an extension name of Zeff's, where it has one that this engine
+/// knows and its storage is the one the type keeps. Any other field is read by its Arrow type.
+fn declared_type(field: &Field) -> Option<ColumnType> {
+    let metadata = field.metadata();
+    let name = metadata.get(EXTENSION_NAME)?;
+    let ty = ColumnType::from_extension_name(name, metadata.get(FREQUENCY).map(String::as_str))?;
+    let fits = match ty {
+        ColumnType::Opaque(kind) => kind.accepts_storage(field.data_type()),
+        // A Period is whole numbers with a frequency, which only its name tells from an Int.
+        _ => type_of(field.data_type()) == Some(ty),
+    };
+    fits.then_some(ty)
+}
+
+/// A table from an Arrow file, whoever wrote it. A column an engine wrote comes back as it
+/// was, with its metadata. A column of another tool is read by its Arrow type.
+pub fn read_file(bytes: &[u8]) -> Result<FileContents, IpcError> {
+    let (schema, batches) = schema_and_batches(bytes)?;
+    let batch = match batches.len() {
+        1 => batches.into_iter().next(),
+        0 => None,
+        _ => Some(arrow_select::concat::concat_batches(&schema, &batches).map_err(malformed)?),
+    };
+    let mut columns: Vec<(String, Column)> = Vec::with_capacity(schema.fields().len());
+    let mut changes = Vec::new();
+    for (i, field) in schema.fields().iter().enumerate() {
+        if columns.iter().any(|(name, _)| name == field.name()) {
+            return Err(IpcError::RepeatedName(field.name().clone()));
+        }
+        let array: ArrayRef = match &batch {
+            Some(batch) => batch.column(i).clone(),
+            None => arrow_array::new_empty_array(field.data_type()),
+        };
+        let foreign = |error| IpcError::Foreign {
+            field: field.name().clone(),
+            error,
+        };
+        let column = match declared_type(field) {
+            // A period keeps its whole numbers. Every other declared type is read as its Arrow
+            // type is, which brings a narrower storage to the one Zeff keeps.
+            Some(ty @ ColumnType::Opaque(Opaque::Period(_))) => Column::from_arrow(array, ty)
+                .map_err(|error| IpcError::Storage {
+                    field: field.name().clone(),
+                    error,
+                })?,
+            Some(ColumnType::Opaque(kind @ (Opaque::Geometry | Opaque::FileRef))) => {
+                Column::opaque(kind, array).map_err(|error| IpcError::Storage {
+                    field: field.name().clone(),
+                    error,
+                })?
+            }
+            _ => {
+                let ordered = field.dict_is_ordered().unwrap_or(false);
+                let (column, changed) = column_from(&array, ordered).map_err(foreign)?;
+                changes.extend(changed.into_iter().map(|c| (field.name().clone(), c)));
+                column
+            }
+        };
+        columns.push((field.name().clone(), restored(column, field)?));
+    }
+    let table = Table::new(columns).map_err(|e| IpcError::Malformed(e.to_string()))?;
+    Ok(FileContents {
+        table: table.with_metadata(frame_metadata(&schema)),
+        changes,
+    })
+}
+
+/// A column with the category flags and the metadata store its field carries.
+fn restored(mut column: Column, field: &Field) -> Result<Column, IpcError> {
+    let metadata = field.metadata();
+    if column.ty() == ColumnType::Category {
+        let ordered = match metadata.get(ORDERED).map(String::as_str) {
+            None => column.is_ordered(),
+            Some("false") => false,
+            Some("true") => true,
+            Some(other) => {
+                return Err(IpcError::Malformed(format!(
+                    "the field `{}` has `{ORDERED}` = {other:?}; it is true or false",
+                    field.name()
+                )));
+            }
+        };
+        let contrast = match metadata.get(CONTRAST) {
+            None => Contrast::default(),
+            Some(text) => Contrast::parse(text).ok_or_else(|| {
+                IpcError::Malformed(format!(
+                    "the field `{}` has `{CONTRAST}` = {text:?}; it is treatment, sum, helmert or poly",
+                    field.name()
+                ))
+            })?,
+        };
+        column = column.with_category_info(CategoryInfo { ordered, contrast });
+    }
+    let mut store = Metadata::new();
+    for (key, value) in metadata {
+        if let Some(key) = key.strip_prefix("zeff:").and_then(MetadataKey::parse) {
+            store.set(key, value.clone());
+        }
+    }
+    Ok(column.with_metadata(store))
+}
+
+/// The frame's own metadata, from the schema's.
+fn frame_metadata(schema: &Schema) -> FrameMetadata {
+    let metadata = schema.metadata();
+    FrameMetadata {
+        source: metadata.get(SOURCE).cloned(),
+        panel: match (metadata.get(PANEL_UNIT), metadata.get(PANEL_TIME)) {
+            (Some(unit), Some(time)) => Some((unit.clone(), time.clone())),
+            _ => None,
+        },
+    }
 }
 
 /// A table from one Arrow IPC stream, its types read from the extension names (or implied by the
@@ -159,53 +381,12 @@ pub fn read(bytes: &[u8]) -> Result<Table, IpcError> {
             Some(batch) => batch.column(i).clone(),
             None => arrow_array::new_empty_array(field.data_type()),
         };
-        let mut column = Column::from_arrow(array, ty).map_err(|error| IpcError::Storage {
+        let column = Column::from_arrow(array, ty).map_err(|error| IpcError::Storage {
             field: field.name().clone(),
             error,
         })?;
-        if ty == ColumnType::Category {
-            let ordered = match metadata.get(ORDERED).map(String::as_str) {
-                None | Some("false") => false,
-                Some("true") => true,
-                Some(other) => {
-                    return Err(IpcError::Malformed(format!(
-                        "the field `{}` has `{ORDERED}` = {other:?}; it is true or false",
-                        field.name()
-                    )));
-                }
-            };
-            let contrast = match metadata.get(CONTRAST) {
-                None => Contrast::default(),
-                Some(text) => Contrast::parse(text).ok_or_else(|| {
-                    IpcError::Malformed(format!(
-                        "the field `{}` has `{CONTRAST}` = {text:?}; it is treatment, sum, helmert or poly",
-                        field.name()
-                    ))
-                })?,
-            };
-            column = column.with_category_info(CategoryInfo { ordered, contrast });
-        }
-        let mut store = Metadata::new();
-        for (key, value) in metadata {
-            if let Some(key) = key.strip_prefix("zeff:").and_then(MetadataKey::parse) {
-                store.set(key, value.clone());
-            }
-        }
-        column = column.with_metadata(store);
-        columns.push((field.name().clone(), column));
+        columns.push((field.name().clone(), restored(column, field)?));
     }
-    let mut table = Table::new(columns).map_err(|e| IpcError::Malformed(e.to_string()))?;
-    let schema_metadata = schema.metadata();
-    let frame = FrameMetadata {
-        source: schema_metadata.get(SOURCE).cloned(),
-        panel: match (
-            schema_metadata.get(PANEL_UNIT),
-            schema_metadata.get(PANEL_TIME),
-        ) {
-            (Some(unit), Some(time)) => Some((unit.clone(), time.clone())),
-            _ => None,
-        },
-    };
-    table = table.with_metadata(frame);
-    Ok(table)
+    let table = Table::new(columns).map_err(|e| IpcError::Malformed(e.to_string()))?;
+    Ok(table.with_metadata(frame_metadata(&schema)))
 }

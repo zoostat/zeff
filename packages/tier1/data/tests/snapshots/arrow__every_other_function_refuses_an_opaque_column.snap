@@ -1,0 +1,134 @@
+---
+source: packages/tier1/data/tests/arrow.rs
+expression: shown
+---
+d.mean(tags)
+    error[Z0401]: `mean` needs a Bool, Int or Float, but `tags` is List
+d.sum(blob)
+    error[Z0401]: `sum` needs a Bool, Int or Float, but `blob` is Bytes
+d.median(info)
+    error[Z0401]: `median` needs a Bool, Int or Float, but `info` is Record
+d.sd(tags)
+    error[Z0401]: `sd` needs a Bool, Int or Float, but `tags` is List
+d.variance(tags)
+    error[Z0401]: `variance` needs a Bool, Int or Float, but `tags` is List
+d.min(blob)
+    error[Z0401]: `min` needs a Bool, Int, Float, Date or DateTime, but `blob` is Bytes
+d.max(blob)
+    error[Z0401]: `max` needs a Bool, Int, Float, Date or DateTime, but `blob` is Bytes
+d.quantile(tags, 0.5)
+    error[Z0401]: `quantile` needs a Bool, Int or Float, but `tags` is List
+d.summary(tags)
+    error[Z0401]: `summary` needs a Bool, Int or Float, but `tags` is List
+d.aggregate(n = n_distinct(tags), by: group)
+    error[Z0401]: `n_distinct` cannot count a List variable
+d.tabulate(tags)
+    error[Z0401]: a List variable cannot be tabulated
+d.tabulate([group, info])
+    error[Z0401]: a Record variable cannot be tabulated
+d.sort(tags)
+    error[Z0401]: a List variable cannot order rows
+d.mean(score, by: tags)
+    error[Z0401]: a List variable cannot group rows
+d.aggregate(m = mean(score), by: blob)
+    error[Z0401]: a Bytes variable cannot group rows
+d.mean(score, weights: blob)
+    error[Z0401]: `weights:` must be a numeric variable, but `blob` is a Bytes
+d.merge(d, on: tags)
+    error[Z0401]: a List variable cannot be a key of `merge`
+d.panel(tags, id)
+    error[Z0401]: `unit:` of `panel` cannot be a List variable
+d.panel(id, info)
+    error[Z0601]: `time:` of `panel` must be an Int or a Date, but `info` is a Record variable
+d.add(x = tags + 1)
+    error[Z0221]: `+` needs numbers, but one side is a value no operator takes
+d.add(x = blob == blob)
+    error[Z0221]: `==` is not defined for this value
+d.add(x = log(tags))
+    error[Z0401]: `x` of `log` must be a Float, but this is a column of List
+d.add(x = upper(info))
+    error[Z0401]: `s` of `upper` must be a Str, but this is a column of Record
+d.add(x = year(blob))
+    error[Z0401]: `d` of `year` must be a Date or a DateTime, but this is a column of Bytes
+d.add(x = to(tags, Str))
+    error[Z0401]: to(Str) is not defined for a List
+d.add(x = category(tags))
+    error[Z0401]: `category` needs text, numbers or a category, but this is a List column
+d.add(x = rank(tags))
+    error[Z0401]: `rank` orders its values, but a Column<List> has no order
+d.head(5).panel(group, id).add(x = lag(tags))
+    error[Z0401]: `x` of `lag` cannot be a column of List
+d.head(5).panel(group, id).add(x = diff(blob))
+    error[Z0401]: `x` of `diff` cannot be a column of Bytes
+d.add(x = running(blob, stat: sum))
+    error[Z0401]: `running` takes a column of numbers, but this is a Column<Bytes>
+d.where(is_missing(tags))
+    error[Z0401]: `x` of `is_missing` must be a Bool, an Int, a Float, a Str, a Date or a DateTime, but this is a column of List
+d.where(tags)
+    error[Z0203]: `where` needs a condition that is true or false in every row, but this is a Column<List>
+d.update(tags = 1)
+    error[Z0304]: updating a List variable is not available in this release
+d.recode(tags, [NA => 0])
+    error[Z0401]: `recode` cannot change a List variable
+d.add(x = bin(tags, n: 3))
+    error[Z0401]: `bin` takes a column of numbers, but this is a Column<List>
+d.add(x = fill_missing(blob, value: 0))
+    error[Z0401]: `x` of `fill_missing` must be a Bool, an Int, a Float, a Str, a Date or a DateTime, but this is a column of Bytes
+d.add(x = fill_missing(tags, method: forward))
+    error[Z0401]: `x` of `fill_missing` cannot be a column of List
+d["tags"][1]
+    error[Z0401]: an index cannot take a value out of a column of List
+first(d["tags"])
+    error[Z0401]: `first` cannot take a value out of a column of List
+d.aggregate(t = last(blob))
+    error[Z0401]: `last` cannot take a value out of a column of Bytes
+d.aggregate(t = first(tags), by: group)
+    error[Z0401]: `first` cannot take a value out of a column of List
+d.add(x = tags, by: group)
+    error[Z0401]: a definition under `by:` cannot give a column of List
+to(d["info"], List)
+    error[Z0401]: `to` cannot make a list of a column of Record
+d.add(v_2 = tags).rename(v_1 = tags).to_long("v_", id: id, names_to: "k", values_to: "v")
+    error[Z0401]: `to_long` cannot stack a List variable, and `v_1` is one
+d.to_wide(tags, id: id, names_from: group)
+    error[Z0401]: `values_from:` of `to_wide` cannot be a List variable
+d.to_wide(score, id: id, names_from: blob)
+    error[Z0401]: `names_from:` of `to_wide` cannot be a Bytes variable
+d.to_wide(score, id: tags, names_from: group)
+    error[Z0401]: `id:` of `to_wide` cannot be a List variable
+d.t_test(tags)
+    error[Z0401]: `t_test` compares means, so `tags` must be a Bool, Int or Float variable, but it is a List
+d.t_test(score, group: info)
+    error[Z0401]: `group:` of `t_test` must be a Bool, Int, Str or Category variable, but `info` is a Record
+d.correlation([score, tags])
+    error[Z0401]: `correlation` needs a Bool, Int or Float, but `tags` is List
+d.chi2_test(group, tags)
+    error[Z0401]: a List variable has no frequencies to test
+d.reg(score ~ tags)
+    error[Z0401]: `tags` is a List variable, which a model cannot use
+d.reg(tags ~ score)
+    error[Z0401]: `tags` is a List variable, which a model cannot use
+d.reg(score ~ id, cluster: blob)
+    error[Z0401]: `blob` is a Bytes variable, which a model cannot use
+d.reg(score ~ id, fe: tags)
+    error[Z0401]: `tags` is a List variable, which a model cannot use
+d.glm(tags ~ score, family: binomial)
+    error[Z0401]: `tags` is a List variable, which a model cannot use
+d.histogram(tags)
+    error[Z0401]: `plot` places `x` on a linear scale, on an axis of categories or on a scale of dates, so `tags` must be a Bool, Int, Float, Str, Category, Date or DateTime variable, but it is a List
+d.scatter(score, blob)
+    error[Z0401]: `plot` places `y` on a linear scale, on an axis of categories or on a scale of dates, so `blob` must be a Bool, Int, Float, Str, Category, Date or DateTime variable, but it is a Bytes
+d.boxplot(score, by: info)
+    error[Z0401]: `facet` draws a panel for each value of a variable, so `info` must be a Bool, Int, Float, Str, Category, Date or DateTime variable, but it is a Record
+d.scatter(score, id, by: tags)
+    error[Z0401]: `facet` draws a panel for each value of a variable, so `tags` must be a Bool, Int, Float, Str, Category, Date or DateTime variable, but it is a List
+d.plot(x: score, y: id).points().facet(rows: blob)
+    error[Z0401]: `facet` draws a panel for each value of a variable, so `blob` must be a Bool, Int, Float, Str, Category, Date or DateTime variable, but it is a Bytes
+d.plot(x: score, y: id, color: tags).points()
+    error[Z0401]: `plot` shows `color` as categories or on a continuous scale, so `tags` must be a Bool, Int, Float, Str or Category variable, but it is a List
+d.save("o.csv")
+    error[Z0401]: `tags` is a column of List that a text file cannot hold
+d.save("o.tsv")
+    error[Z0401]: `tags` is a column of List that a text file cannot hold
+d.select([id, blob]).save("o.csv", codes: true)
+    error[Z0401]: `blob` is a column of Bytes that a text file cannot hold

@@ -61,6 +61,10 @@ fn joins(a: ColumnType, b: ColumnType) -> bool {
 /// everything else through the language's values, the first column's metadata kept.
 fn stack(parts: &[(Option<&Column>, usize)], ty: ColumnType) -> Option<Column> {
     let total: usize = parts.iter().map(|(_, n)| n).sum();
+    // An opaque column has no values in the language: its storage is stacked as it is.
+    if let ColumnType::Opaque(_) = ty {
+        return Column::stacked_opaque(parts);
+    }
     if ty == ColumnType::Category {
         let mut levels: Vec<String> = Vec::new();
         let mut codes: Vec<Option<i32>> = Vec::with_capacity(total);
@@ -159,8 +163,27 @@ pub fn append(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             }
             (None, None) => unreachable!("a name of one of the frames"),
         };
-        let stacked = stack(&[(l, left_rows), (r, right_rows)], ty)
-            .ok_or_else(|| internal(ctx, format!("`{name}` could not be stacked")))?;
+        let stacked = stack(&[(l, left_rows), (r, right_rows)], ty).ok_or_else(|| {
+            if let ColumnType::Opaque(_) = ty {
+                // Two lists, records or binary columns that hold different things.
+                fail(
+                    Diagnostic::error(
+                        "Z0609",
+                        format!(
+                            "`{name}` is a column of {} in both frames, but the two do not hold the same kind of items",
+                            ty.name()
+                        ),
+                    )
+                    .in_file(ctx.script)
+                    .primary(ctx.span_of(1), "a column of other items")
+                    .help(format!(
+                        "the rows of one column hold one kind of item, such as lists of whole numbers. `drop({name})` from one frame, or `rename` it there"
+                    )),
+                )
+            } else {
+                internal(ctx, format!("`{name}` could not be stacked"))
+            }
+        })?;
         let metadata = l.or(r).map(|c| c.metadata().clone());
         let stacked = match metadata {
             Some(m) => stacked.with_metadata(m),
@@ -303,6 +326,26 @@ pub fn to_long(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         .collect();
     let mut ty = stub_columns[0].ty();
     for (&p, c) in stub_positions.iter().zip(&stub_columns) {
+        // An opaque column is kept through the row verbs alone (section 4.3, rule 2).
+        if let ColumnType::Opaque(_) = c.ty() {
+            return Err(fail(
+                Diagnostic::error(
+                    "Z0401",
+                    format!(
+                        "`to_long` cannot stack a {} variable, and `{}` is one",
+                        c.ty().name(),
+                        names[p]
+                    ),
+                )
+                .in_file(ctx.script)
+                .primary(ctx.span_of(1), "a stub with an opaque column")
+                .help(format!(
+                    "`drop({})` before reshaping. A {} column is kept through the row verbs, such as `where` and `sort`, and takes no part in a reshape",
+                    names[p],
+                    c.ty().name()
+                )),
+            ));
+        }
         if !joins(ty, c.ty()) {
             return Err(fail(
                 Diagnostic::error(
@@ -487,6 +530,35 @@ pub fn to_wide(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         .iter()
         .filter_map(|&p| frame.table.column_at(p))
         .collect();
+    // An opaque column is kept through the row verbs alone (section 4.3, rule 2): it is no
+    // key of the reshape, and its values are not spread over new columns.
+    for (slot, option, position) in std::iter::once((1, "values_from", value_position))
+        .chain(id_positions.iter().map(|&p| (2, "id", p)))
+        .chain(std::iter::once((3, "names_from", name_position)))
+    {
+        let column = frame.table.column_at(position).expect("a resolved column");
+        if let zeff_columns::ColumnType::Opaque(_) = column.ty() {
+            return Err(fail(
+                Diagnostic::error(
+                    "Z0401",
+                    format!(
+                        "`{option}:` of `to_wide` cannot be a {} variable",
+                        column.ty().name()
+                    ),
+                )
+                .in_file(ctx.script)
+                .primary(
+                    ctx.span_of(slot),
+                    format!("`{}` is a {}", names[position], column.ty().name()),
+                )
+                .help(format!(
+                    "`drop({})` before reshaping. A {} column is kept through the row verbs, such as `where` and `sort`, and takes no part in a reshape",
+                    names[position],
+                    column.ty().name()
+                )),
+            ));
+        }
+    }
     let id_groups = Groups::by(&id_columns).map_err(|e| internal(ctx, format!("{e:?}")))?;
     let name_groups = Groups::by(&[name_column]).map_err(|e| internal(ctx, format!("{e:?}")))?;
     // The ids in order of first appearance; the names in key order, `NA` last.

@@ -68,89 +68,9 @@ The owner's "Start release 0.11.0" opened a checklist of 68 steps in ten blocks.
 
 Open decision #386 was applied to everything the engine prints and to every page. Step 7 gave each printed heading a colon after its name and commas between its facts (`reg: log(wage) ~ educ + exper`), and showed three ways that no figure moved. Step 8 built `xtask check-style`, which first counted 3,405 places. Step 9, split into 9a to 9e, retitled the 154 code pages and the help head lines and reworded about 800 messages: a semicolon between clauses became two sentences, and "carried", "held", "shipped" and "mended" gave way to plain words. The forms are points A to L under #386, taken as recommended and the owner's to overturn. Step 10, split into 10a to 10g by package, rewrote about 2,440 places in the help pages, the language pages, the method pages and the code pages, each long sentence parted by hand with its formulas unchanged. From 10g the check refuses every area, so a place in a message, a help page or a front page fails the routine. Printed outputs of the conformance record and the benchmark moved in wording alone, and each old digest was reproduced with the old words. The web host's own tests, which the routine does not run, are run by hand when messages change. Beside the release, #391 was decided (option A, built at 0.13.0), and the refusal of `plot` on a `margins` result was placed at step 64b.
 
-## 15 December 2026, step 11: where a script writes and reads
+## 15 December 2026, steps 11 to 14 of release 0.11.0: the project folder and the browser's file (folded)
 
-Open decision #231, loopholes L1 to L3 and L15, is closed in the engine. A script writes into `output/` and into the folders that `zeff.toml` names with `writable = ["data/derived"]`, and nowhere else: not into `data/`, `scripts/`, `functions/`, `.zeff/` or `.zemp/`, not beside `zeff.toml`, and not through a link that leads to any of them (Z0707). A file that a run has read is never overwritten (Z0718, new), and the message names the run. A script reads nothing of `.zeff/` or `.zemp/` (Z0719, new). A file of `output/` that the run did not write itself is read with a warning that names the run that wrote it (W0704, new). The record of a run now lists the files it read and wrote. Section 2 of the Engine Specification and the code tables of the Language Reference are amended and logged.
-
-Each loophole marked seen was tried as it was seen, and then by ways round the remedy: capitals, a path that climbs out of `output/` and back, a link inside the project, a hard link. All are refused, with nothing changed on the disk. The samples are unchanged.
-
-**Green.** The routine. The 13 new tests of `script_files.rs` and of the command line. The web host's tests.
-
-**For the owner.** Nothing must be decided. Four readings are mine and his to overturn, recorded in `docs/decisions.md`. First, the setting is named `writable`. Second, a file that one script makes and another reads may still be made again, since otherwise two scripts could not be joined through a file. Third, a file in a declared folder that no recorded run wrote is read without a warning, since it may be data that was given. Fourth, the rules that look at earlier runs work under `zeff run` alone until step 28, because only `zeff run` keeps records. This is a breaking change: a script that saved into `data/` now needs `output/`, or the one line in `zeff.toml`.
-
-**Next.** Step 12, `[engine]` (model 2 · high): data roots and projects inside projects (L5 to L7, L14, L17).
-
-## 15 December 2026, step 12: data roots and projects inside projects
-
-The project file now names a data root, `lfs = {}`, and each computer says where its folder lies, under `[roots]` in `~/.zeff/config.toml`. So collaborators share one `zeff.toml`. A root that would open too much is refused when a script reads through it, with a new code, Z0720. That covers the whole disk, the home folder, Zeff's own folder with its keys, a folder holding the project, and a folder inside it. `zeff new` refuses to make a project inside another and names the outer one, and a script reads and writes nothing of a project that lies inside its own. A file name whose accented letters are stored in the other form is caught as a difference of case is (Z0702), so that a script written on the Mac does not fail on Linux. Section 2 and section 2.1 of the Engine Specification and the code tables are amended and logged.
-
-**Green.** The routine. The ten new tests of `roots_and_nesting.rs` and of the command line. The web host's tests.
-
-**For the owner.** Nothing must be decided. A project whose `zeff.toml` gives a root an absolute folder no longer opens: the folder moves to each machine's `config.toml`, and the release notes give the rewrite. One reading is mine and his to overturn: a computer's own folder for a root comes before a relative folder in the project file.
-
-**Next.** Step 13 of the checklist.
-
-## 15 December 2026, beside the release: open decisions #401 to #403
-
-Three entries were recorded for Zemp Lite, each decided at the owner's word and passed to the Zemp Lite session for its 0.5 checklist.
-
-- #401 names all 63 settings of a paper's settings file under #124's nine tabs, with their values and defaults. They are built in four parts, the first at Zemp Lite 0.5.
-- #402 colours `.yml` files in the editor.
-- #403 redraws Zemp Lite's bars after five drawings. It keeps the top bar clean in every place. It puts the project's files under Projects ▾ → Files ▸ and in a window opened by ⌘O or a click on the project's name, in place of the Project pane. It gives Paper two bars with three menus, no Run button and a temporary bar for problems. It hides Outline, adds Settings → Bars, and lists Help's Keyboard shortcuts page where it is found.
-
-A 503 that the owner met in Paper was passed on. The Zemp Lite session traced it to a window opened before the morning's deployments, which asked for an older release's Typst file that the host no longer has. Its mend, step 24a of 0.4 (`[engine]`, model 1 · high), answers such a file as gone and offers to load the new release. The drawings and the 0.5 draft plan are kept outside the repository.
-
-**Green.** No code changed; the register and the change log only.
-
-**For the owner.** Nothing must be decided. The names and defaults of #401 are his to change before they are built.
-
-**Next.** Step 13a, `[engine]` (model 1 · high): the help pages apart from the browser's file.
-
-## 15 December 2026, step 13a: the help pages apart from the browser's file
-
-**Done.** Step 13 was split in three (13a the help pages, 13b the sample datasets, 13c what each reader adds). Step 13a: a feature of the build, `pages-apart`, with which the engine keeps of each of its 269 help pages the title, the one line, the notes on the arguments and the references, and a mark of the whole page. A native build writes the whole pages as the help file, `zeff-help-<version>-<digest>.txt` (`cargo run -p xtask -- help-file <folder>`). The browser's engine names that file, takes it when the host gives it, and refuses a file of another build, whole. Until the file comes a page prints what the engine has and says where the rest is. The native `zeff` is unchanged. The browser's host has three new messages (`help_file`, `supply_help`, `help`). Details in `docs/decisions.md`.
-
-**Measured.** What a browser is sent, as a host sends it, falls from 4,561.3 kB to 4,231.6 kB, from 91 to 85 per cent of the 5 MB limit of risk R4. The cold start under Node is 58.5 ms (64.5 ms with the pages inside).
-
-**Green.** The routine (3,423 tests), the worker's eleven tests on the build without its pages (287 pages, each identical to the native engine's) and on a build with them inside, and the browser test.
-
-**For the owner.** Nothing must be decided. Zemp Lite 0.5 fetches the help file after the start and gives it to the engine (#384).
-
-**Next.** Step 13b, `[engine]` (model 1 · high): the sample datasets apart from the browser's file.
-
-## 15 December 2026, step 13b: the sample datasets apart from the browser's file
-
-**Done.** A second feature of the build, `data-apart`, leaves the ten files of the five sample datasets out of the browser's engine file. What the engine must know of each dataset without its data (rows, variables, types, labels, counts of missing values) is a small generated file, `data/FACTS`, which the dataset pages, `datasets()` and the checker now read in every build. A native build writes the data as the sample data file, `zeff-data-<version>-<digest>.bin`, and the browser's engine takes it whole, checking every file against its BLAKE3 checksum. Until then a script that reads a sample dataset stops with a new message, Z0721. `xtask browser-files <folder>` writes both files of step 13a and 13b. Details in `docs/decisions.md`.
-
-**Measured.** What a browser is sent, as a host sends it, is 3,769.6 kB: 75 per cent of the 5 MB limit of risk R4, against 91 per cent before step 13a. The cold start under Node is 51.2 ms.
-
-**Green.** The routine, now ten parts with the registry and the datasets tested as the browser's build has them, the worker's twelve tests and the browser test on the build without pages and data.
-
-**For the owner.** Nothing must be decided. The wording of Z0721 is his to change. Zemp Lite 0.5 fetches the two files after the start (#384).
-
-**Next.** Step 13c, `[engine]` (model 1 · high): what each reader would add to the browser's file.
-
-## 15 December 2026, step 13c: what each reader would add, and the ruling
-
-**Done.** A trial build outside the repository (`~/dev/handbook/browser-file-trial-0.11.0`) measured each planned reader in the browser's engine file. Its plain build is the repository's own, 3,769.6 kB as a host sends it. Parquet read adds 332 kB and written 214 kB more, Excel and OpenDocument 262 kB, zip 77 kB, Arrow files 24 kB, JSON 13 kB, `.gz` 34 kB. All together: 4,708 kB, 94 per cent of the limit, before Stata and four more releases.
-
-**The ruling** (engineering, as the plan foresaw): the heavy readers (Parquet, Excel and OpenDocument, zip) are a second file of the browser's build, about 1,450 kB as sent, fetched the first time such a file is imported. The light ones stay inside, and the engine's file is expected near 77 per cent. The native `zeff` is unchanged. A new step 19b builds the file. Details and every figure in `docs/decisions.md`.
-
-**Green.** No source changed. The routine on the documents.
-
-**For the owner.** Nothing must be decided. In the browser, a first import of a Parquet or Excel file will wait once for the readers' file.
-
-**Next.** Step 14, `[engine]` (model 2 · high): `zeff init`, and the lock that names its holder.
-
-## 15 December 2026, step 14: `zeff init`, the lock that names its holder, and the folder in `zeff check`
-
-**Done.** `zeff init [name]` makes the folder it is run in a project: it lists what it will add, then adds only that, moving and changing nothing. It refuses a project, a folder inside or around one, the home folder, a whole disk and the Zeff folder. The console's lock, `.zeff/open.lock`, names the machine, program, process and time. A lock left by a program that has ended is cleared with a note, and one that a sync brought from another machine is reported (Z0722) and cleared by the new `zeff unlock`. `zeff check` names a project inside this one (W0706) and a sync's conflicted copy (W0705). Section 2 and the code table carry the remedies of #231 for L16 to L18 (logged). Details in `docs/decisions.md`.
-
-**Green.** The routine, the browser's worker tests and the build for the browser.
-
-**For the owner.** Nothing must be decided. The name `zeff unlock` and the wording of Z0722, W0705 and W0706 are his to change.
-
-**Next.** Step 15, `[engine]` (model 1 · high): the reader interface.
+Steps 11 and 12 closed the loopholes of #231 in the engine. A script writes into `output/` and the folders `zeff.toml` names with `writable`, and nowhere else (Z0707). A file a run has read is never overwritten (Z0718), nothing of `.zeff/` or `.zemp/` is read (Z0719), and a file of `output/` that another run wrote is read with a warning (W0704). A data root is named in the project file and placed by each machine's `config.toml`, a root that opens too much is refused (Z0720), and a project inside another is neither made nor read. Step 13, in three parts, took the help pages and the sample datasets out of the browser's engine file (`pages-apart`, `data-apart`, Z0721), which fell from 91 to 75 per cent of the 5 MB limit of risk R4. It then measured each planned reader and ruled that Parquet, Excel and OpenDocument, and zip go to a second file, built at the new step 19b, while Arrow files with LZ4 stay inside. Step 14 added `zeff init`, a lock that names its holder (Z0722), `zeff unlock`, and two warnings of `zeff check` (W0705, W0706). Beside the release, #401 to #403 were recorded for Zemp Lite 0.5. The owner's to overturn: the name `writable`, that a file one script makes may be made again by another, the wording of Z0721 and Z0722, and the name `zeff unlock`. Breaking: a script that saved into `data/` needs `output/` or the one line in `zeff.toml`, and a root's absolute folder moves to each machine's `config.toml`.
 
 ## 17 December 2026, step 15: the reader interface, `format:`, and files that are not text
 
@@ -181,3 +101,13 @@ A 503 that the owner met in Paper was passed on. The Zemp Lite session traced it
 **For the owner.** One thing to look at. The note counts empty cells as well as `NA` and `.`, as the entry recommended, so a file with gaps now prints a note for each column that has them: `zeff:wages.csv` prints three. If that is too much, the note can be kept to `NA` and `.`.
 
 **Next.** Step 18, `[engine]` (model 1 · high): Arrow files and opaque columns.
+
+## 17 December 2026, step 18: Arrow files and opaque columns
+
+**Done.** `import` reads `.arrow` and `.feather` files and `save` writes them. A frame saved so comes back the same: every value and type, the labels, the categories with their order, and the panel declaration. A file from R's `arrow` is read type by type, with a note wherever a value changes, by the table of the new entry #405, which was taken as recommended. A type Zeff has no home for stops the import (Z0613, new). Files packed with LZ4, as R writes them, are read. A file packed with zstd is refused by name until step 19. Columns of lists, records and binary data are kept through the row verbs, compared by what they hold in `distinct`, and refused everywhere else. The new opaque edge-case dataset found six faults there, all mended: `append` had turned such a column into `NA`, five places answered `NA` for a value that was there, and a regression's `fe:` and a plot's `by:` took one. Details in `docs/decisions.md`.
+
+**Green.** The routine, the web tests, and R's `arrow` 24.0.0 both ways: R reads what Zeff wrote, and Zeff reads what R wrote, value for value.
+
+**For the owner.** Two things. First, #405 is his to overturn: the table of types, and that a time finer than a microsecond is cut and not rounded. Second, one action: the dated snapshot CI installs from serves `arrow` 25.0.1 and his library has 24.0.0, so the Arrow reference script is not yet run again by CI. Steps 19 and 20 need it there. Running the installing script once, after `arrow` is added to its list at 25.0.1, brings the two together.
+
+**Next.** Step 19, `[engine]` (model 1 · high): Parquet read.

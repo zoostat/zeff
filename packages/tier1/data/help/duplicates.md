@@ -7,7 +7,7 @@ Table of repeated key values
 The values of the named variables that more than one row holds, with the number of copies of each. It is a table titled `duplicates: firm_id` with the key
 columns and `copies`, one row per repeated value in key order (`NA` last), in the shape of
 Stata's `duplicates report`. A note says when no value is repeated. Values are compared by
-identity, so rows with `NA` keys count together. Before a `merge` that expects one row per
+identity, so rows with `NA` keys count together. Two lists, records or pieces of binary data are the same when what they hold is the same. Before a `merge` that expects one row per
 key, `duplicates` shows which keys would break it. `distinct` then keeps the first of each.
 
 The table is also data: `n_rows()` of it is the number of repeated values, 0 when there is

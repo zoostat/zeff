@@ -1,6 +1,7 @@
 //! Package data (tier 1): frames, reducers and files.
 
 pub mod aggregate;
+pub mod arrow;
 pub mod column_functions;
 pub mod csv;
 pub mod distinct;

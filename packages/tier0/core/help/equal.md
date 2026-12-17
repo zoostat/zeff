@@ -11,7 +11,7 @@ to `NA` and `-0.0` to `0.0`. An Int equals the Float of the same number. Two lis
 by item, two records field by field whatever order the fields are written in, and two mappings entry
 by entry in insertion order. Two causal graphs are equal when they have the same nodes, edges and
 declarations, whatever order their lines are written in. Two columns are equal when they have the
-same number of rows and the same value in every row, `NA` with `NA`. Values of different kinds are never equal, so
+same number of rows and the same value in every row, `NA` with `NA`. In a column of lists, records or binary data, two values are the same when what they hold is the same. Values of different kinds are never equal, so
 `equal(1, "1")` is `false`, and a column is not equal to a list of its values. It is the way a project tests its own functions, `assert(equal(f(x), [1, 2]), "...")`.
 Like R's `identical`.
 

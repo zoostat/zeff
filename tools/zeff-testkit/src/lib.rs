@@ -151,7 +151,8 @@ pub fn reference() -> Reference {
     }
 }
 
-/// A project in memory whose `data/` holds every dataset of `tests/datasets/`.
+/// A project in memory whose `data/` holds every dataset of `tests/datasets/`: the CSV files
+/// and the opaque edge-case dataset, which is an Arrow file.
 /// The file system of the engine, for a test that reads what a script wrote.
 pub use zeff_engine::fs::FileSystem;
 
@@ -168,7 +169,7 @@ pub fn project() -> (MemoryFileSystem, Project) {
     for entry in std::fs::read_dir(&folder).unwrap_or_else(|e| panic!("{}: {e}", folder.display()))
     {
         let path = entry.unwrap().path();
-        if path.extension().is_some_and(|e| e == "csv") {
+        if path.extension().is_some_and(|e| e == "csv" || e == "arrow") {
             let bytes = std::fs::read(&path).unwrap();
             fs.add_file(
                 format!("/t/data/{}", path.file_name().unwrap().to_string_lossy()),

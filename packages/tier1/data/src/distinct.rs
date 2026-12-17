@@ -52,18 +52,18 @@ fn keys<'a>(ctx: &CallContext<'_>, frame: &'a Frame, args: &Args) -> Result<Keys
 
 /// The groups of the rows under the keys, or Z0401 for a column type that has no identity yet.
 fn groups_of(ctx: &CallContext<'_>, verb: &str, keys: &Keys<'_>) -> Result<Groups, Fail> {
-    Groups::by(&keys.columns).map_err(|e| match e {
+    Groups::by_identity(&keys.columns).map_err(|e| match e {
         GroupError::OpaqueKey(ty) => fail(
             Diagnostic::error(
                 "Z0401",
                 format!(
-                    "`{verb}` compares values by identity, which a Column<{}> does not have yet",
+                    "`{verb}` compares values by identity, which this Column<{}> does not have",
                     ty.name()
                 ),
             )
             .in_file(ctx.script)
-            .primary(ctx.span_of(1), "no identity to compare")
-            .help("name the computable variables. The opaque column is kept through the rows"),
+            .primary(ctx.span_of(1), "stored in a layout with no identity")
+            .help("name the other variables. The column is kept through the rows all the same"),
         ),
         other => fail(
             Diagnostic::error(

@@ -1,0 +1,178 @@
+---
+source: packages/tier1/data/tests/arrow.rs
+expression: "format!(\"{}--- stderr ---\\n{}\", outcome.output.stdout, outcome.output.stderr)"
+---
+d: 6 rows × 6 variables
+
+      id   group   score   tags       info         blob
+  1    1   a         2.5   <list 3>   <record 2>   <bytes 3 B>
+  2    2   a           1   NA         <record 2>   NA
+  3    3   b          NA   <list 0>   <record 2>   <bytes 0 B>
+  4    4   b           4   <list 1>   <record 2>   <bytes 2.1 kB>
+  5    5   c           1   <list 2>   <record 2>   <bytes 1 B>
+  6    6   NA        3.5   <list 3>   <record 2>   <bytes 3 B>
+d: 6 rows × 6 variables
+
+  variable   type     non-missing   missing   example
+  id         Int                6         0   1
+  group      Str                5         1   a
+  score      Float              5         1   2.5
+  tags       List               5         1   <list 3>
+  info       Record             6         0   <record 2>
+  blob       Bytes              5         1   <bytes 3 B>
+frame: 3 rows × 6 variables
+
+      id   group   score   tags       info         blob
+  1    1   a         2.5   <list 3>   <record 2>   <bytes 3 B>
+  2    4   b           4   <list 1>   <record 2>   <bytes 2.1 kB>
+  3    6   NA        3.5   <list 3>   <record 2>   <bytes 3 B>
+frame: 6 rows × 6 variables
+
+      id   group   score   tags       info         blob
+  1    4   b           4   <list 1>   <record 2>   <bytes 2.1 kB>
+  2    6   NA        3.5   <list 3>   <record 2>   <bytes 3 B>
+  3    1   a         2.5   <list 3>   <record 2>   <bytes 3 B>
+  4    2   a           1   NA         <record 2>   NA
+  5    5   c           1   <list 2>   <record 2>   <bytes 1 B>
+  6    3   b          NA   <list 0>   <record 2>   <bytes 0 B>
+frame: 6 rows × 3 variables
+
+      id   tags       blob
+  1    1   <list 3>   <bytes 3 B>
+  2    2   NA         NA
+  3    3   <list 0>   <bytes 0 B>
+  4    4   <list 1>   <bytes 2.1 kB>
+  5    5   <list 2>   <bytes 1 B>
+  6    6   <list 3>   <bytes 3 B>
+frame: 6 rows × 5 variables
+
+      id   group   score   tags       blob
+  1    1   a         2.5   <list 3>   <bytes 3 B>
+  2    2   a           1   NA         NA
+  3    3   b          NA   <list 0>   <bytes 0 B>
+  4    4   b           4   <list 1>   <bytes 2.1 kB>
+  5    5   c           1   <list 2>   <bytes 1 B>
+  6    6   NA        3.5   <list 3>   <bytes 3 B>
+id
+group
+score
+labels
+info
+blob
+frame: 2 rows × 6 variables
+
+      id   group   score   tags       info         blob
+  1    1   a         2.5   <list 3>   <record 2>   <bytes 3 B>
+  2    2   a           1   NA         <record 2>   NA
+frame: 2 rows × 6 variables
+
+      id   group   score   tags       info         blob
+  1    5   c           1   <list 2>   <record 2>   <bytes 1 B>
+  2    6   NA        3.5   <list 3>   <record 2>   <bytes 3 B>
+frame: 3 rows × 6 variables
+
+      id   group   score   tags       info         blob
+  1    4   b           4   <list 1>   <record 2>   <bytes 2.1 kB>
+  2    5   c           1   <list 2>   <record 2>   <bytes 1 B>
+  3    6   NA        3.5   <list 3>   <record 2>   <bytes 3 B>
+frame: 3 rows × 6 variables
+
+      id   group   score   tags       info         blob
+  1    6   NA        3.5   <list 3>   <record 2>   <bytes 3 B>
+  2    1   a         2.5   <list 3>   <record 2>   <bytes 3 B>
+  3    2   a           1   NA         <record 2>   NA
+frame: 2 rows × 6 variables
+
+      id   group   score   tags   info   blob
+  1    5   NA         NA   NA     NA     NA
+  2    6   NA         NA   NA     NA     NA
+frame: 2 rows × 6 variables
+
+      id   group   score   tags   info   blob
+  1    1   NA         NA   NA     NA     NA
+  2    2   NA         NA   NA     NA     NA
+frame: 6 rows × 7 variables
+
+      id   group   score   tags       info         blob              s2
+  1    1   a         2.5   <list 3>   <record 2>   <bytes 3 B>      2.5
+  2    2   a           1   NA         <record 2>   NA                 1
+  3    3   b          NA   <list 0>   <record 2>   <bytes 0 B>       NA
+  4    4   b           4   <list 1>   <record 2>   <bytes 2.1 kB>     4
+  5    5   c           1   <list 2>   <record 2>   <bytes 1 B>        1
+  6    6   NA        3.5   <list 3>   <record 2>   <bytes 3 B>      3.5
+frame: 6 rows × 3 variables
+
+      id   tags       blob
+  1    1   <list 3>   NA
+  2    2   NA         NA
+  3    3   <list 0>   NA
+  4    4   <list 1>   NA
+  5    5   <list 2>   <bytes 1 B>
+  6    6   <list 3>   <bytes 3 B>
+frame: 6 rows × 6 variables
+
+      id   group   score   tags       info         blob
+  1    1   a         2.5   <list 3>   <record 2>   <bytes 3 B>
+  2    2   a           1   NA         <record 2>   NA
+  3    3   b          NA   <list 0>   <record 2>   <bytes 0 B>
+  4    4   b           4   <list 1>   <record 2>   <bytes 2.1 kB>
+  5    5   c           1   <list 2>   <record 2>   <bytes 1 B>
+  6    6   NA        3.5   <list 3>   <record 2>   <bytes 3 B>
+frame: 5 rows × 6 variables
+
+      id   group   score   tags       info         blob
+  1    1   a         2.5   <list 3>   <record 2>   <bytes 3 B>
+  2    2   a           1   NA         <record 2>   NA
+  3    3   b          NA   <list 0>   <record 2>   <bytes 0 B>
+  4    4   b           4   <list 1>   <record 2>   <bytes 2.1 kB>
+  5    5   c           1   <list 2>   <record 2>   <bytes 1 B>
+frame: 5 rows × 6 variables
+
+      id   group   score   tags       info         blob
+  1    1   a         2.5   <list 3>   <record 2>   <bytes 3 B>
+  2    2   a           1   NA         <record 2>   NA
+  3    3   b          NA   <list 0>   <record 2>   <bytes 0 B>
+  4    4   b           4   <list 1>   <record 2>   <bytes 2.1 kB>
+  5    5   c           1   <list 2>   <record 2>   <bytes 1 B>
+frame: 5 rows × 6 variables
+
+      id   group   score   tags       info         blob
+  1    1   a         2.5   <list 3>   <record 2>   <bytes 3 B>
+  2    2   a           1   NA         <record 2>   NA
+  3    3   b          NA   <list 0>   <record 2>   <bytes 0 B>
+  4    4   b           4   <list 1>   <record 2>   <bytes 2.1 kB>
+  5    5   c           1   <list 2>   <record 2>   <bytes 1 B>
+duplicates: tags
+
+  tags       copies
+  <list 3>        2
+id
+group
+score
+tags
+info
+blob
+copy
+Column<Bytes>: 6 values
+<bytes 3 B>
+NA
+<bytes 0 B>
+<bytes 2.1 kB>
+<bytes 1 B>
+<bytes 3 B>
+true
+false
+false
+true
+--- stderr ---
+note: data/opaque.arrow read as Arrow: 6 rows × 6 variables, types as the file gives them. The file carries no labels, value labels or categories (line 1)
+note: 1 row dropped where `score > 1` was NA. `d.where(is_missing(score))` lists them (line 4)
+note: 3 of 6 rows sampled with seed 1 (line 11)
+note: append: 2 rows added below 6 rows (line 12)
+note: append: 6 rows added below 6 rows. `group`, `score`, `tags`, `info`, `blob` only in d, filled with NA below (line 13)
+note: append: 6 rows added below 6 rows. `group`, `score`, `tags`, `info`, `blob` only in d, filled with NA above (line 14)
+note: merge: 6 rows matched, 0 left rows unmatched, 0 right rows unmatched (line 15)
+note: merge: 2 rows matched, 4 left rows unmatched, 0 right rows unmatched (line 16)
+note: 1 row dropped as a repeat of tags, 5 rows distinct (line 18)
+note: 1 row dropped as a repeat of info, 5 rows distinct (line 19)
+note: 1 row dropped as a repeat of blob, 5 rows distinct (line 20)

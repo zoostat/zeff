@@ -19,6 +19,10 @@ pub enum Key {
     DateTime(i64),
     /// A category's level position.
     Level(i32),
+    /// An opaque value by its identity (section 4.3, rule 2), for [`Groups::by_identity`]
+    /// alone. The order among them is that of the bytes, which says nothing of the values
+    /// but is the same on every run.
+    Identity(Vec<u8>),
     Na,
 }
 
@@ -48,7 +52,8 @@ impl Key {
             Key::Date(_) => 3,
             Key::DateTime(_) => 4,
             Key::Level(_) => 5,
-            Key::Na => 6,
+            Key::Identity(_) => 6,
+            Key::Na => 7,
         }
     }
 }
@@ -70,6 +75,7 @@ impl Ord for Key {
             (Key::Date(a), Key::Date(b)) => a.cmp(b),
             (Key::DateTime(a), Key::DateTime(b)) => a.cmp(b),
             (Key::Level(a), Key::Level(b)) => a.cmp(b),
+            (Key::Identity(a), Key::Identity(b)) => a.cmp(b),
             // Keys of one column have one type; across types (never within a column) the rank
             // decides, and NA comes last.
             (a, b) => a.rank().cmp(&b.rank()),
@@ -80,7 +86,8 @@ impl Ord for Key {
 /// Why a group index could not be built.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum GroupError {
-    /// An opaque column cannot be a key (section 4.3, rule 2).
+    /// An opaque column cannot be a key of a group or of a sort (section 4.3, rule 2), nor of
+    /// `distinct` where its stored layout has no identity.
     OpaqueKey(ColumnType),
     /// Key columns of different lengths.
     Lengths(usize, usize),
@@ -151,13 +158,23 @@ impl Groups {
     /// Group the rows by the key columns given, all of one length; no key gives one group of
     /// every row.
     pub fn by(keys: &[&Column]) -> Result<Groups, GroupError> {
+        if let Some(column) = keys
+            .iter()
+            .find(|c| matches!(c.ty(), ColumnType::Opaque(_)))
+        {
+            return Err(GroupError::OpaqueKey(column.ty()));
+        }
+        Groups::by_identity(keys)
+    }
+
+    /// The groups of `distinct` and `duplicates`, which compare rows by identity and nothing
+    /// more: as [`Groups::by`], and an opaque column may be a key, two of its values the same
+    /// when what they hold is the same (section 4.3, rule 2).
+    pub fn by_identity(keys: &[&Column]) -> Result<Groups, GroupError> {
         let n = keys.first().map_or(0, |c| c.len());
         for column in keys {
             if column.len() != n {
                 return Err(GroupError::Lengths(n, column.len()));
-            }
-            if let ColumnType::Opaque(_) = column.ty() {
-                return Err(GroupError::OpaqueKey(column.ty()));
             }
         }
         if keys.is_empty() {
@@ -170,10 +187,18 @@ impl Groups {
         // The rows of each distinct key, found in key order by the map.
         let mut by_key: BTreeMap<Vec<Key>, Vec<usize>> = BTreeMap::new();
         for row in 0..n {
-            let key: Vec<Key> = keys
-                .iter()
-                .map(|c| Key::of(c, row).unwrap_or(Key::Na))
-                .collect();
+            let mut key: Vec<Key> = Vec::with_capacity(keys.len());
+            for column in keys {
+                key.push(match column.ty() {
+                    ColumnType::Opaque(_) if column.is_na(row) => Key::Na,
+                    ColumnType::Opaque(_) => Key::Identity(
+                        column
+                            .opaque_identity(row)
+                            .ok_or(GroupError::OpaqueKey(column.ty()))?,
+                    ),
+                    _ => Key::of(column, row).unwrap_or(Key::Na),
+                });
+            }
             by_key.entry(key).or_default().push(row);
         }
         let mut group_of_row = vec![0; n];

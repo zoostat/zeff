@@ -138,6 +138,14 @@ fn list_arg(ctx: &CallContext<'_>, args: &mut Args, name: &str) -> Result<Vec<Va
 /// release 0.9.0, step 32a): R's `x[1]`.
 fn first(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> {
     if let Some(Value::Column(column)) = args.get(0) {
+        if let Some(refusal) = crate::lift::opaque_refusal(
+            ctx.script,
+            ctx.span_of(0),
+            "`first` cannot take a value out of",
+            column,
+        ) {
+            return Err(fail(refusal));
+        }
         return match column.len() {
             0 => Err(empty_column(ctx, "first")),
             _ => Ok(crate::lift::cell_value(column, 0)),
@@ -153,6 +161,14 @@ fn first(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> {
 /// `last(list)`: the last item; of a column, the value of its last row.
 fn last(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> {
     if let Some(Value::Column(column)) = args.get(0) {
+        if let Some(refusal) = crate::lift::opaque_refusal(
+            ctx.script,
+            ctx.span_of(0),
+            "`last` cannot take a value out of",
+            column,
+        ) {
+            return Err(fail(refusal));
+        }
         return match column.len() {
             0 => Err(empty_column(ctx, "last")),
             rows => Ok(crate::lift::cell_value(column, rows - 1)),
@@ -304,6 +320,19 @@ pub fn deep_identical(a: &Value, b: &Value) -> bool {
         // Two columns (open decision #170; release 0.9.0, step 33a): the same number of rows,
         // and in every row values that are identical, `NA` with `NA`. A column and anything
         // that is not a column are of two types, and so not equal.
+        // Two opaque columns hold the same when each row does, by the identity of what it
+        // holds (section 4.3, rule 2). An opaque column and a computable one are two types.
+        (Value::Column(x), Value::Column(y))
+            if matches!(x.ty(), zeff_columns::ColumnType::Opaque(_))
+                || matches!(y.ty(), zeff_columns::ColumnType::Opaque(_)) =>
+        {
+            x.ty() == y.ty()
+                && x.len() == y.len()
+                && (0..x.len()).all(|row| {
+                    x.is_na(row) == y.is_na(row)
+                        && (x.is_na(row) || x.opaque_identity(row) == y.opaque_identity(row))
+                })
+        }
         (Value::Column(x), Value::Column(y)) => {
             x.len() == y.len()
                 && (0..x.len()).all(|row| {
