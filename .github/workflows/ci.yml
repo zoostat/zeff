@@ -567,6 +567,7 @@ jobs:
           Rscript tests/reference/r/ods_read.R
           Rscript tests/reference/r/dta_save.R
           Rscript tests/reference/r/dta_read.R
+          Rscript tests/reference/r/json_read.R
 
       - name: R's values agree with the committed copies within tolerance
         # R uses the platform's maths library and, on x86, extended precision for means, so its

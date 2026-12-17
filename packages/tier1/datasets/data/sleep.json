@@ -1,0 +1,22 @@
+{"dataset": "sleep", "rows": [
+  {"extra": 0.7, "group": 1, "id": 1},
+  {"extra": -1.6, "group": 1, "id": 2},
+  {"extra": -0.2, "group": 1, "id": 3},
+  {"extra": -1.2, "group": 1, "id": 4},
+  {"extra": -0.1, "group": 1, "id": 5},
+  {"extra": 3.4, "group": 1, "id": 6},
+  {"extra": 3.7, "group": 1, "id": 7},
+  {"extra": 0.8, "group": 1, "id": 8},
+  {"extra": 0.0, "group": 1, "id": 9},
+  {"extra": 2.0, "group": 1, "id": 10},
+  {"extra": 1.9, "group": 2, "id": 1},
+  {"extra": 0.8, "group": 2, "id": 2},
+  {"extra": 1.1, "group": 2, "id": 3},
+  {"extra": 0.1, "group": 2, "id": 4},
+  {"extra": -0.1, "group": 2, "id": 5},
+  {"extra": 4.4, "group": 2, "id": 6},
+  {"extra": 5.5, "group": 2, "id": 7},
+  {"extra": 1.6, "group": 2, "id": 8},
+  {"extra": 4.6, "group": 2, "id": 9},
+  {"extra": 3.4, "group": 2, "id": 10}
+]}

@@ -1,0 +1,10 @@
+{
+  "meta": {"source": "hand", "count": 3},
+  "data": {
+    "items": [
+      {"k": 1, "v": "one", "w": {"a": 1}},
+      {"k": 2, "v": "two", "w": {"a": 2, "b": true}},
+      {"k": 3, "v": "three"}
+    ]
+  }
+}

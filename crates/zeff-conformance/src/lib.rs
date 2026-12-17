@@ -2413,6 +2413,84 @@ fn parquet_cases() -> Vec<Line> {
 /// prove the bytes of each file identical, which holds the layout of each version, the choice
 /// of each storage type and the Windows-1252 text of the older versions to one form. A Stata
 /// file names no engine and has no time stamp, so these lines do not change with either.
+/// JSON files read (release 0.11.0, step 23; Language Reference, section 6.1; #413): the files
+/// written by hand for the comparison with R, each read and saved as an Arrow file, whose bytes
+/// hold every name, type, value and list read. The notes of each import are in the standard
+/// error.
+fn json_cases() -> Vec<Line> {
+    use std::path::Path;
+    use zeff_engine::fs::MemoryFileSystem;
+    use zeff_engine::project::Project;
+    let fs = MemoryFileSystem::new();
+    fs.add_file(
+        "/x/zeff.toml",
+        format!(
+            "[project]\nname = \"x\"\nzeff = \"{}\"\nedition = \"preview\"\n",
+            zeff_engine::VERSION
+        ),
+    );
+    let project = match Project::open(&fs, Path::new("/x")) {
+        Ok(project) => project,
+        Err(_) => return vec![text("json/read", "the project did not open")],
+    };
+    let given: [(&str, &[u8]); 7] = [
+        (
+            "records.json",
+            include_bytes!("../../../tests/reference/json/records.json"),
+        ),
+        (
+            "lists.json",
+            include_bytes!("../../../tests/reference/json/lists.json"),
+        ),
+        (
+            "mixed.json",
+            include_bytes!("../../../tests/reference/json/mixed.json"),
+        ),
+        (
+            "numbers.json",
+            include_bytes!("../../../tests/reference/json/numbers.json"),
+        ),
+        (
+            "lines.jsonl",
+            include_bytes!("../../../tests/reference/json/lines.jsonl"),
+        ),
+        (
+            "path.json",
+            include_bytes!("../../../tests/reference/json/path.json"),
+        ),
+        (
+            "unicode.json",
+            include_bytes!("../../../tests/reference/json/unicode.json"),
+        ),
+    ];
+    let mut read = String::new();
+    for (name, contents) in given {
+        fs.add_file(format!("/x/data/{name}"), contents);
+        let stem = name.split('.').next().unwrap_or(name);
+        let records = if name == "path.json" {
+            ", records: \"data.items\""
+        } else {
+            ""
+        };
+        read.push_str(&format!(
+            "import(\"data/{name}\"{records}).save(\"{stem}.arrow\")\n"
+        ));
+    }
+    let outcome = run_script(&fs, &project, "scripts/main.zeff", &read);
+    let mut lines = vec![
+        text("json/read/stdout", &outcome.output.stdout),
+        text("json/read/stderr", &outcome.output.stderr),
+    ];
+    for (name, _) in given {
+        let stem = name.split('.').next().unwrap_or(name);
+        let saved =
+            zeff_engine::fs::FileSystem::read(&fs, Path::new(&format!("/x/output/{stem}.arrow")))
+                .unwrap_or_else(|_| b"(not written)".to_vec());
+        lines.push(bytes(&format!("json/read/{stem}.arrow"), &saved));
+    }
+    lines
+}
+
 fn stata_cases() -> Vec<Line> {
     use std::path::Path;
     use zeff_engine::fs::MemoryFileSystem;
@@ -5025,6 +5103,7 @@ fn all_cases() -> Vec<Line> {
     lines.extend(parquet_cases());
     lines.extend(excel_cases());
     lines.extend(stata_cases());
+    lines.extend(json_cases());
     lines.extend(builtin_fixture_cases());
     lines.extend(export_cases());
     lines.extend(tools_cases());

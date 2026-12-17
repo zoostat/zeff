@@ -1,0 +1,4 @@
+[
+  {"plain": "café", "astral": "😀 smile", "escapes": "tab\there \/ slash \\ back", "line": "two\nlines", "direct": "naïve 中文"},
+  {"plain": "", "astral": "€", "escapes": "\"quoted\"", "line": "\r\n", "direct": "ü"}
+]

@@ -1,0 +1,479 @@
+{
+ "reference": {
+  "software": "R version 4.6.0 (2026-04-24)",
+  "jsonlite": "2.0.0",
+  "note": "numbers with 17 significant digits; lists as their items in text"
+ },
+ "files": {
+  "lines.jsonl": {
+   "rows": 3,
+   "names": [
+    "id",
+    "text",
+    "tags",
+    "place.x",
+    "place.y"
+   ],
+   "variables": {
+    "id": {
+     "class": "integer",
+     "values": [
+      "1",
+      "2",
+      "3"
+     ]
+    },
+    "text": {
+     "class": "character",
+     "values": [
+      "a",
+      "b",
+      null
+     ]
+    },
+    "tags": {
+     "class": "list",
+     "values": [
+      null,
+      [
+       "p",
+       "q"
+      ],
+      null
+     ]
+    },
+    "place.x": {
+     "class": "numeric",
+     "values": [
+      "1.5",
+      null,
+      "0"
+     ]
+    },
+    "place.y": {
+     "class": "integer",
+     "values": [
+      "-2",
+      null,
+      "4"
+     ]
+    }
+   }
+  },
+  "lists.json": {
+   "rows": 4,
+   "names": [
+    "id",
+    "ints",
+    "reals",
+    "texts",
+    "flags",
+    "mixed",
+    "some"
+   ],
+   "variables": {
+    "id": {
+     "class": "integer",
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4"
+     ]
+    },
+    "ints": {
+     "class": "list",
+     "values": [
+      [
+       "1",
+       "2",
+       "3"
+      ],
+      [],
+      null,
+      null
+     ]
+    },
+    "reals": {
+     "class": "list",
+     "values": [
+      [
+       "1.5",
+       "2"
+      ],
+      [
+       "0.25"
+      ],
+      null,
+      null
+     ]
+    },
+    "texts": {
+     "class": "list",
+     "values": [
+      [
+       "a",
+       "b"
+      ],
+      [],
+      [
+       "c",
+       "NA"
+      ],
+      null
+     ]
+    },
+    "flags": {
+     "class": "list",
+     "values": [
+      [
+       "TRUE",
+       "FALSE"
+      ],
+      [
+       "TRUE"
+      ],
+      null,
+      null
+     ]
+    },
+    "mixed": {
+     "class": "list",
+     "values": [
+      [
+       "1",
+       "a"
+      ],
+      [
+       "TRUE",
+       "NA"
+      ],
+      [
+       "x"
+      ],
+      null
+     ]
+    },
+    "some": {
+     "class": "list",
+     "values": [
+      [
+       "1"
+      ],
+      [
+       "5"
+      ],
+      [
+       "2",
+       "3"
+      ],
+      null
+     ]
+    }
+   }
+  },
+  "mixed.json": {
+   "rows": 4,
+   "names": [
+    "num_text",
+    "num_bool",
+    "text_bool",
+    "nulls"
+   ],
+   "variables": {
+    "num_text": {
+     "class": "character",
+     "values": [
+      "1",
+      "a",
+      "2.5",
+      null
+     ]
+    },
+    "num_bool": {
+     "class": "integer",
+     "values": [
+      "1",
+      "1",
+      null,
+      "0"
+     ]
+    },
+    "text_bool": {
+     "class": "character",
+     "values": [
+      "a",
+      "FALSE",
+      "c",
+      null
+     ]
+    },
+    "nulls": {
+     "class": "logical",
+     "values": [
+      null,
+      null,
+      null,
+      null
+     ]
+    }
+   }
+  },
+  "numbers.json": {
+   "rows": 3,
+   "names": [
+    "small",
+    "large",
+    "beyond",
+    "real",
+    "exponent",
+    "tiny",
+    "huge",
+    "negative_zero"
+   ],
+   "variables": {
+    "small": {
+     "class": "integer",
+     "values": [
+      "1",
+      "-2147483647",
+      "2147483647"
+     ]
+    },
+    "large": {
+     "class": "numeric",
+     "values": [
+      "3000000000",
+      "-3000000000",
+      "9.2233720368547758e+18"
+     ]
+    },
+    "beyond": {
+     "class": "numeric",
+     "values": [
+      "9007199254740992",
+      "1",
+      "-9.2233720368547758e+18"
+     ]
+    },
+    "real": {
+     "class": "numeric",
+     "values": [
+      "0.10000000000000001",
+      "9.9999999999999995e-08",
+      "123456789.12345679"
+     ]
+    },
+    "exponent": {
+     "class": "numeric",
+     "values": [
+      "100",
+      "0.0025000000000000001",
+      "100000"
+     ]
+    },
+    "tiny": {
+     "class": "numeric",
+     "values": [
+      "4.9406564584124654e-324",
+      "9.9999999999999694e-311",
+      "0"
+     ]
+    },
+    "huge": {
+     "class": "numeric",
+     "values": [
+      "1.7976931348623157e+308",
+      "-1.0000000000000001e+300",
+      "1e+308"
+     ]
+    },
+    "negative_zero": {
+     "class": "integer",
+     "values": [
+      "0",
+      "0",
+      "1"
+     ]
+    }
+   }
+  },
+  "path.json": {
+   "rows": 3,
+   "names": [
+    "k",
+    "v",
+    "w.a",
+    "w.b"
+   ],
+   "variables": {
+    "k": {
+     "class": "integer",
+     "values": [
+      "1",
+      "2",
+      "3"
+     ]
+    },
+    "v": {
+     "class": "character",
+     "values": [
+      "one",
+      "two",
+      "three"
+     ]
+    },
+    "w.a": {
+     "class": "integer",
+     "values": [
+      "1",
+      "2",
+      null
+     ]
+    },
+    "w.b": {
+     "class": "logical",
+     "values": [
+      null,
+      "TRUE",
+      null
+     ]
+    }
+   }
+  },
+  "records.json": {
+   "rows": 4,
+   "names": [
+    "id",
+    "name",
+    "score",
+    "member",
+    "joined",
+    "address.city",
+    "address.post.code",
+    "address.post.zone"
+   ],
+   "variables": {
+    "id": {
+     "class": "integer",
+     "values": [
+      "1",
+      "2",
+      "3",
+      "-4"
+     ]
+    },
+    "name": {
+     "class": "character",
+     "values": [
+      "Ann",
+      "Bo",
+      null,
+      "Dee \"Q\""
+     ]
+    },
+    "score": {
+     "class": "numeric",
+     "values": [
+      "1.5",
+      "2",
+      null,
+      "-0.25"
+     ]
+    },
+    "member": {
+     "class": "logical",
+     "values": [
+      "TRUE",
+      "FALSE",
+      null,
+      "TRUE"
+     ]
+    },
+    "joined": {
+     "class": "character",
+     "values": [
+      null,
+      "2024-01-31",
+      "1999-12-31",
+      null
+     ]
+    },
+    "address.city": {
+     "class": "character",
+     "values": [
+      "Leeds",
+      "York",
+      null,
+      null
+     ]
+    },
+    "address.post.code": {
+     "class": "character",
+     "values": [
+      "LS1",
+      null,
+      null,
+      null
+     ]
+    },
+    "address.post.zone": {
+     "class": "integer",
+     "values": [
+      "2",
+      null,
+      null,
+      "10"
+     ]
+    }
+   }
+  },
+  "unicode.json": {
+   "rows": 2,
+   "names": [
+    "plain",
+    "astral",
+    "escapes",
+    "line",
+    "direct"
+   ],
+   "variables": {
+    "plain": {
+     "class": "character",
+     "values": [
+      "café",
+      ""
+     ]
+    },
+    "astral": {
+     "class": "character",
+     "values": [
+      "😀 smile",
+      "€"
+     ]
+    },
+    "escapes": {
+     "class": "character",
+     "values": [
+      "tab<09>here / slash \\ back",
+      "\"quoted\""
+     ]
+    },
+    "line": {
+     "class": "character",
+     "values": [
+      "two\nlines",
+      "<0D>\n"
+     ]
+    },
+    "direct": {
+     "class": "character",
+     "values": [
+      "naïve 中文",
+      "ü"
+     ]
+    }
+   }
+  }
+ }
+}

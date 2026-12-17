@@ -1,0 +1,416 @@
+---
+source: packages/tier1/data/tests/json_read.rs
+expression: out
+---
+import("data/people.json").print()
+---
+frame: 3 rows × 8 variables
+
+      id   name   address.city   address.zip   tags       score   member   note
+  1    1   Ann    Leeds          LS1           <list 2>     1.5   true     NA
+  2    2   Bo     York           NA            <list 0>       2   false    x
+  3    3   NA     NA             NA            NA            NA   NA       7
+note: data/people.json read as JSON: 3 rows × 8 variables, a row for each record, types as the file gives them. JSON carries no labels, value labels or categories (line 1)
+note: 2 variables come from objects inside the records, each named by its path, as `address.city` (line 1)
+note: `note` is read as Str, as its values are of more than one kind, such as numbers and text. Each value is kept as the file writes it. Declare a type with `types:` to read it otherwise (line 1)
+note: `tags` holds arrays, kept as a column of lists of Str. `unnest` opens such a column from release 1.1 (line 1)
+
+import("data/people.json").describe().print()
+---
+frame: 3 rows × 8 variables
+
+  variable       type    non-missing   missing   example
+  id             Int               3         0   1
+  name           Str               2         1   Ann
+  address.city   Str               2         1   Leeds
+  address.zip    Str               1         2   LS1
+  tags           List              2         1   <list 2>
+  score          Float             2         1   1.5
+  member         Bool              2         1   true
+  note           Str               2         1   x
+note: data/people.json read as JSON: 3 rows × 8 variables, a row for each record, types as the file gives them. JSON carries no labels, value labels or categories (line 1)
+note: 2 variables come from objects inside the records, each named by its path, as `address.city` (line 1)
+note: `note` is read as Str, as its values are of more than one kind, such as numbers and text. Each value is kept as the file writes it. Declare a type with `types:` to read it otherwise (line 1)
+note: `tags` holds arrays, kept as a column of lists of Str. `unnest` opens such a column from release 1.1 (line 1)
+
+import("data/people.json", names: snake, na_values: ["Bo"]).print()
+---
+frame: 3 rows × 8 variables
+
+      id   name   address_city   address_zip   tags       score   member   note
+  1    1   Ann    Leeds          LS1           <list 2>     1.5   true     NA
+  2    2   NA     York           NA            <list 0>       2   false    x
+  3    3   NA     NA             NA            NA            NA   NA       7
+note: data/people.json read as JSON: 3 rows × 8 variables, a row for each record, types as the file gives them. JSON carries no labels, value labels or categories (line 1)
+note: `names: snake` renamed 2 columns: `address.city` to `address_city`, `address.zip` to `address_zip` (line 1)
+note: 2 variables come from objects inside the records, each named by its path, as `address_city` (line 1)
+note: `note` is read as Str, as its values are of more than one kind, such as numbers and text. Each value is kept as the file writes it. Declare a type with `types:` to read it otherwise (line 1)
+note: `tags` holds arrays, kept as a column of lists of Str. `unnest` opens such a column from release 1.1 (line 1)
+note: 1 value of name read as NA from na_values "Bo" (line 1)
+
+import("data/lines.jsonl").print()
+---
+frame: 2 rows × 3 variables
+
+      a   b   c
+  1   1   x   NA
+  2   2   y   <list 2>
+note: data/lines.jsonl read as JSON Lines: 2 rows × 3 variables, a row for each line, types as the file gives them. JSON carries no labels, value labels or categories (line 1)
+note: `c` holds arrays, kept as a column of lists of Int. `unnest` opens such a column from release 1.1 (line 1)
+
+import("data/api.json", records: "data.items").print()
+---
+frame: 2 rows × 1 variable
+
+      k
+  1   1
+  2   2
+note: data/api.json read as JSON: 2 rows × 1 variable, a row for each record of `data.items`, types as the file gives them. JSON carries no labels, value labels or categories (line 1)
+
+import("data/api.json")
+---
+error[Z0612]: `data/api.json` holds an object, not an array of records
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/api.json")
+  |        ^^^^^^^^^^^^^^^ no records to read as rows
+  |
+  = help: name the array of records with `records:`, as in `records: "data.items"`. The file has arrays of records at `data.items`, `data.more.rows` and `last`
+
+import("data/one.json")
+---
+error[Z0612]: `data/one.json` holds an object, not an array of records
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/one.json")
+  |        ^^^^^^^^^^^^^^^ no records to read as rows
+  |
+  = help: name the array of records with `records:`. The file has one at `data.items`, read with `records: "data.items"`
+
+import("data/api.json", records: "data.itms")
+---
+error[Z0101]: the object at `data` in `data/api.json` has no key `itms`
+ --> scripts/main.zeff:1:34
+  |
+1 | import("data/api.json", records: "data.itms")
+  |                                  ^^^^^^^^^^^ named in `records:`
+  |
+  = help: did you mean `items`?
+
+import("data/api.json", records: "meta.n")
+---
+error[Z0612]: `meta.n` in `data/api.json` is a number, not an array of records
+ --> scripts/main.zeff:1:34
+  |
+1 | import("data/api.json", records: "meta.n")
+  |                                  ^^^^^^^^ named in `records:`
+  |
+  = help: name the path to an array of objects, the keys joined by dots, as in `records: "data.items"`
+
+import("data/api.json", records: "meta.n.deeper")
+---
+error[Z0612]: `meta.n` in `data/api.json` is a number, where `records:` looks for an object
+ --> scripts/main.zeff:1:34
+  |
+1 | import("data/api.json", records: "meta.n.deeper")
+  |                                  ^^^^^^^^^^^^^^^ named in `records:`
+  |
+  = help: name the path to an array of objects, the keys joined by dots, as in `records: "data.items"`
+
+import("data/api.json", records: "data.")
+---
+error[Z0401]: `records: "data."` is not a path to an array
+ --> scripts/main.zeff:1:34
+  |
+1 | import("data/api.json", records: "data.")
+  |                                  ^^^^^^^ not a path
+  |
+  = help: write the keys that lead to the array of records, joined by dots, as in `records: "data.items"`
+
+import("data/lines.jsonl", records: "a")
+---
+error[Z0401]: `records:` does not apply to `data/lines.jsonl`, which holds JSON Lines
+ --> scripts/main.zeff:1:37
+  |
+1 | import("data/lines.jsonl", records: "a")
+  |                                     ^^^ each line is a record
+  |
+  = help: leave `records:` out. A file of JSON Lines has one record on each line
+
+import("data/edges.json", na_values: ["-99"]).print()
+---
+frame: 2 rows × 7 variables
+
+             wide   big   both   lists      single     code   both.inner
+  1   9.22337e+18   Inf      1   <list 2>   <list 1>     NA   NA
+  2             1   2.5     NA   <list 1>   <list 1>      4   true
+note: data/edges.json read as JSON: 2 rows × 7 variables, a row for each record, types as the file gives them. JSON carries no labels, value labels or categories (line 1)
+note: 1 variable comes from objects inside the records, each named by its path, as `both.inner` (line 1)
+note: `both` holds a value in some records and an object in others. The values are kept under the key, and the fields of the objects under their paths (line 1)
+note: `lists` and `single` hold arrays, kept as columns of lists, `lists` of Str and `single` of Int. `unnest` opens such a column from release 1.1 (line 1)
+note: the lists of `lists` hold items of more than one kind, and each item is kept as text, an object or an array as the JSON it is (line 1)
+note: 1 value of `single` is a single value among lists, and is kept as a list of one (line 1)
+note: `wide` holds whole numbers beyond what an Int holds, and is read as Float, each the nearest number a Float holds (line 1)
+note: 1 value of `big` is beyond the largest number a Float holds, and is read as Inf or -Inf (line 1)
+note: 1 value of code read as NA from na_values "-99" (line 1)
+
+import("data/dates.json", types: {day: Date})
+---
+error[Z0606]: record 2 of `data/dates.json` holds "x" in day, which is not a date
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/dates.json", types: {day: Date})
+  |        ^^^^^^^^^^^^^^^^^ day declared as Date by `types:`
+  |
+  = help: declare another type for day, or add "x" to `na_values:`
+
+import("data/dates.json", types: {dya: Date})
+---
+error[Z0101]: no variable `dya` in `data/dates.json`
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/dates.json", types: {dya: Date})
+  |        ^^^^^^^^^^^^^^^^^ named in `types:`, but not in the records
+  |
+  = help: did you mean `day`?
+
+import("data/people.json", types: {tags: Str})
+---
+error[Z0606]: tags of `data/people.json` holds lists, which `types:` cannot convert
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/people.json", types: {tags: Str})
+  |        ^^^^^^^^^^^^^^^^^^ tags declared by `types:`
+  |
+  = help: leave tags out of `types:`. A column of lists is opened by `unnest` from release 1.1
+
+import("data/people.json", types: {note: Int})
+---
+error[Z0606]: record 2 of `data/people.json` holds "x" in note, which is not a whole number
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/people.json", types: {note: Int})
+  |        ^^^^^^^^^^^^^^^^^^ note declared as Int by `types:`
+  |
+  = help: declare another type for note, or add "x" to `na_values:`
+
+import("data/nan.json")
+---
+error[Z0612]: `data/nan.json` is not a whole JSON file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/nan.json")
+  |        ^^^^^^^^^^^^^^^ not JSON at line 1, column 8
+  |
+  = help: at line 1, column 8: `NaN` is not a value of JSON, which has numbers, text, true, false and null
+  = help: write the file again from the program that made it, or mend it at that place
+
+import("data/comma.json")
+---
+error[Z0612]: `data/comma.json` is not a whole JSON file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/comma.json")
+  |        ^^^^^^^^^^^^^^^^^ not JSON at line 3, column 1
+  |
+  = help: at line 3, column 1: a comma stands before `]`, where JSON wants another value
+  = help: write the file again from the program that made it, or mend it at that place
+
+import("data/open.json")
+---
+error[Z0612]: `data/open.json` is not a whole JSON file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/open.json")
+  |        ^^^^^^^^^^^^^^^^ not JSON at line 1, column 8
+  |
+  = help: at line 1, column 8: the file ends inside text that this quote opens
+  = help: write the file again from the program that made it, or mend it at that place
+
+import("data/lone.json")
+---
+error[Z0612]: `data/lone.json` is not a whole JSON file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/lone.json")
+  |        ^^^^^^^^^^^^^^^^ not JSON at line 1, column 9
+  |
+  = help: at line 1, column 9: an escape `\u` holds the first half of a character, and the second half does not follow
+  = help: write the file again from the program that made it, or mend it at that place
+
+import("data/scalar.json")
+---
+error[Z0612]: `data/scalar.json` holds a number, not an array of records
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/scalar.json")
+  |        ^^^^^^^^^^^^^^^^^^ no records to read as rows
+  |
+  = help: a frame is read from an array of objects, one for each row, as `[{"id": 1}, {"id": 2}]`, or from JSON Lines, one object on each line
+
+import("data/numbers.json")
+---
+error[Z0612]: item 1 of the records of `data/numbers.json` is a number, not an object
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/numbers.json")
+  |        ^^^^^^^^^^^^^^^^^^^ each record must be an object
+  |
+  = help: a frame is read from an array of objects, one for each row, as `[{"id": 1}, {"id": 2}]`, or from JSON Lines, one object on each line
+
+import("data/empty.json")
+---
+error[Z0612]: `data/empty.json` is an empty file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/empty.json")
+  |        ^^^^^^^^^^^^^^^^^ a file of no bytes
+  |
+  = help: write the file again from the program that made it
+
+import("data/blank.json")
+---
+error[Z0612]: `data/blank.json` holds no JSON value
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/blank.json")
+  |        ^^^^^^^^^^^^^^^^^ nothing but white space
+  |
+  = help: write the file again from the program that made it
+
+import("data/twice.json")
+---
+error[Z0605]: record 1 of `data/twice.json` gives the key `a` twice
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/twice.json")
+  |        ^^^^^^^^^^^^^^^^^ the keys of a record must be distinct
+  |
+  = help: write the file again with one value for each key. Programs differ on which of the two they would keep
+
+import("data/dotted.json")
+---
+error[Z0605]: record 1 of `data/dotted.json` gives two values the name `a.b`
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/dotted.json")
+  |        ^^^^^^^^^^^^^^^^^^ a key with a dot, and a path through an object, name one variable
+  |
+  = help: rename the key with the dot in the program that made the file
+
+import("data/bad_line.jsonl")
+---
+error[Z0612]: line 2 of `data/bad_line.jsonl` holds an array, not a record
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/bad_line.jsonl")
+  |        ^^^^^^^^^^^^^^^^^^^^^ each record must be an object
+  |
+  = help: a frame is read from an array of objects, one for each row, as `[{"id": 1}, {"id": 2}]`, or from JSON Lines, one object on each line
+
+import("data/two.json")
+---
+error[Z0612]: `data/two.json` is not a whole JSON file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/two.json")
+  |        ^^^^^^^^^^^^^^^ not JSON at line 1, column 10
+  |
+  = help: at line 1, column 10: a value has ended, and `{` follows it on the same line
+  = help: write the file again from the program that made it, or mend it at that place
+
+import("data/latin.json")
+---
+error[Z0608]: line 1 of `data/latin.json` is not valid UTF-8
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/latin.json")
+  |        ^^^^^^^^^^^^^^^^^ the file must be UTF-8, or name its encoding
+  |
+  = help: name the file's encoding, as in `encoding: "windows-1252"` (the names of the WHATWG list), or save it as UTF-8 from the program that made it
+
+import("data/latin.json", encoding: "latin1").print()
+---
+frame: 1 row × 1 variable
+
+      name
+  1   café
+note: data/latin.json read as JSON: 1 row × 1 variable, a row for each record, types as the file gives them. JSON carries no labels, value labels or categories (line 1)
+
+import("data/bom.json").print()
+---
+frame: 1 row × 1 variable
+
+      a
+  1   1
+note: data/bom.json read as JSON: 1 row × 1 variable, a row for each record, types as the file gives them. JSON carries no labels, value labels or categories (line 1)
+
+import("data/deep.json")
+---
+error[Z0612]: `data/deep.json` nests arrays and objects more than 256 levels deep
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/deep.json")
+  |        ^^^^^^^^^^^^^^^^ too deep from line 1, column 257
+  |
+  = help: a table of data is never nested so deep. Check that the file is the one meant
+
+import("data/no_records.json")
+---
+error[Z0612]: `data/no_records.json` holds an object, not an array of records
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/no_records.json")
+  |        ^^^^^^^^^^^^^^^^^^^^^^ no records to read as rows
+  |
+  = help: a frame is read from an array of objects, one for each row, as `[{"id": 1}, {"id": 2}]`, or from JSON Lines, one object on each line
+
+import("data/people.json", delim: ";")
+---
+error[Z0401]: `delim:` does not apply to a JSON file
+ --> scripts/main.zeff:1:35
+  |
+1 | import("data/people.json", delim: ";")
+  |                                   ^^^ an option for delimited text
+  |
+  = help: leave `delim:` out. JSON files hold each value with its type and its missing values, so the options for reading text have nothing to act on
+
+import("data/people.json", sheet: 1)
+---
+error[Z0401]: `sheet:` does not apply to a JSON file
+ --> scripts/main.zeff:1:35
+  |
+1 | import("data/people.json", sheet: 1)
+  |                                   ^ an option for Excel and OpenDocument
+  |
+  = help: leave `sheet:` out. It chooses the cells of a workbook, and a JSON file has no sheets
+
+import("data/people.json", thousands: ",")
+---
+error[Z0401]: `thousands:` does not apply to a JSON file
+ --> scripts/main.zeff:1:39
+  |
+1 | import("data/people.json", thousands: ",")
+  |                                       ^^^ not applied to JSON files
+  |
+  = help: leave `thousands:` out. JSON files hold each value with its type and its missing values, so the options for reading text have nothing to act on
+
+import("data/people.json", columns: [id])
+---
+error[Z0401]: `columns:` does not apply to a JSON file
+ --> scripts/main.zeff:1:37
+  |
+1 | import("data/people.json", columns: [id])
+  |                                     ^^^^ an option for Parquet and Arrow
+  |
+  = help: leave `columns:` out, and keep the columns wanted with `select`. A JSON file is read whole
+
+import("zeff:sleep.json", records: "rows").head(3).print()
+---
+frame: 3 rows × 3 variables
+
+      extra   group   id
+  1     0.7       1    1
+  2    -1.6       1    2
+  3    -0.2       1    3
+note: zeff:sleep.json read as JSON: 20 rows × 3 variables, a row for each record of `rows`, types as the file gives them. JSON carries no labels, value labels or categories (line 1)

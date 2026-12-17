@@ -361,10 +361,24 @@ fn build_one(
     } else {
         None
     };
+    // And those it serves as a JSON file, an object whose `rows` are the records, one a line.
+    let json = if zeff_datasets::JSON_FILES.contains(&dataset.name) {
+        let text = json_of(dataset.name, &table)?;
+        let path = folder.join(format!("{}.json", dataset.name));
+        std::fs::write(&path, text.as_bytes()).map_err(|e| format!("{}: {e}", path.display()))?;
+        println!("{}: {} bytes of JSON", dataset.name, text.len());
+        Some(format!(
+            "{}  {}.json",
+            zeff_hash::labelled(text.as_bytes()),
+            dataset.name
+        ))
+    } else {
+        None
+    };
     Ok((
         format!("{}  {}.csv", zeff_hash::labelled(&bytes), dataset.name),
         format!("{}  {}.arrow", zeff_hash::labelled(&ipc), dataset.name),
-        workbook.into_iter().chain(stata).collect(),
+        workbook.into_iter().chain(stata).chain(json).collect(),
         zeff_datasets::facts_of(dataset.name, &table, bytes.len(), ipc.len()),
     ))
 }
@@ -406,4 +420,33 @@ pub fn build() -> ExitCode {
     }
     println!("wrote FACTS");
     ExitCode::SUCCESS
+}
+
+/// A dataset as JSON: an object naming the dataset, whose `rows` are its records, one a line.
+/// A Float is written with a point, so that it is read back as a Float; a missing value is
+/// `null`. Only the types of the datasets that ship as JSON are written.
+fn json_of(name: &str, table: &zeff_columns::Table) -> Result<String, String> {
+    use zeff_columns::Value;
+    let mut out = format!("{{\"dataset\": \"{name}\", \"rows\": [\n");
+    for row in 0..table.rows() {
+        let mut fields = Vec::new();
+        for (column, values) in table.columns() {
+            let value = match values.get(row) {
+                None | Some(Value::Na) => "null".to_string(),
+                Some(Value::Int(i)) => i.to_string(),
+                Some(Value::Float(x)) if x.is_finite() => format!("{x:?}"),
+                Some(Value::Bool(b)) => b.to_string(),
+                Some(other) => {
+                    return Err(format!(
+                        "{name}: `{column}` holds {other:?}, which this writer does not write"
+                    ));
+                }
+            };
+            fields.push(format!("\"{column}\": {value}"));
+        }
+        let comma = if row + 1 < table.rows() { "," } else { "" };
+        out.push_str(&format!("  {{{}}}{comma}\n", fields.join(", ")));
+    }
+    out.push_str("]}\n");
+    Ok(out)
 }

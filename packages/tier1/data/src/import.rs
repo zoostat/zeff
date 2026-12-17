@@ -2,8 +2,8 @@
 
 use crate::csv::{CsvOptions, NameRule, TypeSpec};
 use crate::reader::{
-    Asked, Place, ReadOptions, Refused, WorkbookOptions, choose, format_named, import_params,
-    not_taken,
+    Asked, JsonOptions, Place, ReadOptions, Refused, WorkbookOptions, choose, format_named,
+    import_params, not_taken,
 };
 use zeff_columns::workbook::Sheet;
 use zeff_core::display::format_float;
@@ -24,11 +24,12 @@ const SKIP: usize = 6;
 const SHEET: usize = 7;
 const RANGE: usize = 8;
 const COLUMNS: usize = 9;
-const ENCODING: usize = 10;
-const NA_VALUES: usize = 11;
-const TYPES: usize = 12;
-const NAMES: usize = 13;
-const THOUSANDS: usize = 14;
+const RECORDS: usize = 10;
+const ENCODING: usize = 11;
+const NA_VALUES: usize = 12;
+const TYPES: usize = 13;
+const NAMES: usize = 14;
+const THOUSANDS: usize = 15;
 
 pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> {
     let Some(Value::Str(path)) = args.take(PATH) else {
@@ -334,10 +335,30 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
         range_span: given_at(RANGE),
         types_span: given_at(TYPES),
     };
+    // The path to the array of records of a JSON file: keys joined by dots.
+    let json = match args.get(RECORDS) {
+        Some(Value::Str(path)) => {
+            let path = path.trim();
+            if path.is_empty() || path.split('.').any(str::is_empty) {
+                return Err(fail(
+                    Diagnostic::error("Z0401", format!("`records: \"{path}\"` is not a path to an array"))
+                        .in_file(ctx.script)
+                        .primary(ctx.span_of(RECORDS), "not a path")
+                        .help("write the keys that lead to the array of records, joined by dots, as in `records: \"data.items\"`"),
+                ));
+            }
+            JsonOptions {
+                records: Some(path.to_owned()),
+                records_span: Some(ctx.span_of(RECORDS)),
+            }
+        }
+        _ => JsonOptions::default(),
+    };
     let mut options = ReadOptions {
         text: options,
         columns,
         workbook,
+        json,
     };
     chosen.settle(&mut options);
     let place = Place {
@@ -436,6 +457,7 @@ mod tests {
             ("sheet", SHEET),
             ("range", RANGE),
             ("columns", COLUMNS),
+            ("records", RECORDS),
             ("encoding", ENCODING),
             ("na_values", NA_VALUES),
             ("types", TYPES),
@@ -444,6 +466,6 @@ mod tests {
         ] {
             assert_eq!(position(name), at, "{name}");
         }
-        assert_eq!(crate::reader::import_params().len(), 15);
+        assert_eq!(crate::reader::import_params().len(), 16);
     }
 }

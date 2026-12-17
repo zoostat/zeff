@@ -131,7 +131,7 @@ error[Z0612]: `data/wages.xls` is not a whole file of an Excel workbook
   = help: the Excel reader says: Xls error, Cfb error, Invalid CFB file (12 bytes is too small)
 
 > import("data/wages.sav")
-error[Z0612]: `import` reads SPSS files from release 1.1. This release reads delimited text, Excel, OpenDocument, Parquet, Arrow and Stata
+error[Z0612]: `import` reads SPSS files from release 1.1. This release reads delimited text, Excel, OpenDocument, Parquet, Arrow, Stata and JSON
  --> scripts/main.zeff:1:8
   |
 1 | import("data/wages.sav")
@@ -234,7 +234,7 @@ error[Z0612]: `data/text.xlsx` is not a whole file of an Excel workbook
   = help: the Excel reader says: Xlsx error, Zip error, not a zip archive as the format says (no end record)
 
 > import("data/text.sav")
-error[Z0612]: `import` reads SPSS files from release 1.1. This release reads delimited text, Excel, OpenDocument, Parquet, Arrow and Stata
+error[Z0612]: `import` reads SPSS files from release 1.1. This release reads delimited text, Excel, OpenDocument, Parquet, Arrow, Stata and JSON
  --> scripts/main.zeff:1:8
   |
 1 | import("data/text.sav")
@@ -254,7 +254,7 @@ error[Z0612]: `data/workbook.csv` is an Excel workbook, not delimited text
 
 > let kind = "spss"
 > import("data/text.sav", format: kind)
-error[Z0612]: `import` reads SPSS files from release 1.1. This release reads delimited text, Excel, OpenDocument, Parquet, Arrow and Stata
+error[Z0612]: `import` reads SPSS files from release 1.1. This release reads delimited text, Excel, OpenDocument, Parquet, Arrow, Stata and JSON
  --> scripts/main.zeff:2:33
   |
 2 | import("data/text.sav", format: kind)

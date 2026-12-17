@@ -243,6 +243,7 @@ impl<'a> SchemaCache<'a> {
                 range: request.range.as_ref().map(|r| r.trim().to_owned()),
                 ..WorkbookOptions::default()
             },
+            json: Default::default(),
         };
         chosen.settle(&mut options);
         let place = Place {

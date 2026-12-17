@@ -10665,3 +10665,15 @@ Empty cells are counted with the rest, as the item asks. This is the change most
 **The build folder.** It was cleared before the routine, with 82 GB free on the disk, under the mark of about 100 GB.
 
 **No new dependency.** Nothing was added to the lock file.
+
+## 18 December 2026: release 0.11.0, step 23, JSON files read
+
+**The parser is written here.** `zeff_columns::json_read` parses to the grammar of RFC 8259 and no further, about 300 lines, rather than taking a JSON crate into the engine. A crate would give a map of keys that loses their order or keeps only one of a key given twice, where the reader must see both to refuse the record, and the numbers as doubles, where the reader must see how each is written to tell an Int from a Float. A number's text is kept and parsed once its variable's type is known, by the standard library's correctly rounded conversion, so that the same file gives the same doubles on every target. Nesting is limited to 256 levels, so that no file can exhaust the stack.
+
+**Lists have a way out.** `Column::list_items` gives the items of one row of a column of lists as a column of their type. The comparison with R reads lists through it, and `unnest` will at 1.1.
+
+**A JSON file ships.** `zeff:sleep.json`, 820 bytes, written by `build-datasets` as an object whose `rows` are the records, one to a line, so that the example of `records:` in the help page runs. The tests that count the shipped files now count thirteen.
+
+**The reference is R's.** `tests/reference/r/json_read.R` describes what `jsonlite` 2.0.0, already in the lock file of the R scripts, reads from the seven files of `tests/reference/json/`, with numbers to 17 significant digits. The continuous integration runs it again and requires the same bytes.
+
+**No new dependency.** Nothing was added to the lock file.

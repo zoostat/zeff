@@ -391,6 +391,15 @@ stata/read/foreign_108.arrow 26d117e7ab0d0ffb
 stata/read/haven_114.arrow 16bfa0841b645092
 stata/read/haven_119.arrow 689799f99cb375eb
 stata/read/haven_114_utf8.arrow 34fef47162a4f1ba
+json/read/stdout cbf29ce484222325
+json/read/stderr 98cba326f49b9a70
+json/read/records.arrow a150c0392a4a2696
+json/read/lists.arrow e0af4510e775db61
+json/read/mixed.arrow 59aedc4ccc5732fa
+json/read/numbers.arrow d5df6880a0739133
+json/read/lines.arrow c8d5a061aeb8f384
+json/read/path.arrow 92830f03d8f6f911
+json/read/unicode.arrow d70f87a0044814d3
 functions/builtin_fixture/stdout f19d59bd7f5b7fe5
 functions/builtin_fixture/stderr cbf29ce484222325
 export/sample.docx ad1de2be3c3ae8b1

@@ -85,6 +85,11 @@ pub const WORKBOOKS: &[&str] = &["firms"];
 /// (release 0.11.0, step 22b).
 pub const STATA_FILES: &[&str] = &["sleep"];
 
+/// The datasets the `zeff:` root serves as a JSON file too, `zeff:sleep.json`, written by
+/// `build-datasets` as an object whose `rows` are the records: the examples of `import` read
+/// it with `records:` (release 0.11.0, step 23).
+pub const JSON_FILES: &[&str] = &["sleep"];
+
 /// Whether this build keeps the sample data apart.
 pub const APART: bool = cfg!(feature = "data-apart");
 
@@ -103,6 +108,7 @@ const INSIDE: &[(&str, &[u8])] = &[
     ("sleep.csv", include_bytes!("../data/sleep.csv")),
     ("sleep.arrow", include_bytes!("../data/sleep.arrow")),
     ("sleep.dta", include_bytes!("../data/sleep.dta")),
+    ("sleep.json", include_bytes!("../data/sleep.json")),
     ("staff.csv", include_bytes!("../data/staff.csv")),
     ("staff.arrow", include_bytes!("../data/staff.arrow")),
     ("wages.csv", include_bytes!("../data/wages.csv")),
@@ -145,10 +151,14 @@ pub fn files() -> Vec<String> {
             let stata = STATA_FILES
                 .contains(&d.name)
                 .then(|| format!("{}.dta", d.name));
+            let json = JSON_FILES
+                .contains(&d.name)
+                .then(|| format!("{}.json", d.name));
             [format!("{}.csv", d.name), format!("{}.arrow", d.name)]
                 .into_iter()
                 .chain(workbook)
                 .chain(stata)
+                .chain(json)
         })
         .collect()
 }

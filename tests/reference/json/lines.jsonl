@@ -1,0 +1,4 @@
+{"id": 1, "text": "a", "place": {"x": 1.5, "y": -2}}
+{"id": 2, "text": "b", "tags": ["p", "q"]}
+
+{"id": 3, "place": {"x": 0, "y": 4}, "text": null}

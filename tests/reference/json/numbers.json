@@ -1,0 +1,5 @@
+[
+  {"small": 1, "large": 3000000000, "beyond": 9007199254740993, "real": 0.1, "exponent": 1e2, "tiny": 5e-324, "huge": 1.7976931348623157e308, "negative_zero": -0},
+  {"small": -2147483647, "large": -3000000000, "beyond": 1, "real": 1e-7, "exponent": 2.5E-3, "tiny": 1e-310, "huge": -1e300, "negative_zero": 0},
+  {"small": 2147483647, "large": 9223372036854775807, "beyond": -9223372036854775808, "real": 123456789.123456789, "exponent": 1E+5, "tiny": 0, "huge": 1e308, "negative_zero": 1}
+]

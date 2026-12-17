@@ -180,3 +180,13 @@ Steps 11 and 12 closed the loopholes of #231 in the engine. A script writes into
 **For the owner.** #412 was decided by the recommended option and is his to overturn: a labelled variable stays a number with its labels, a count of weeks or half-years (`%tw`, `%th`) stays a number with a note, since no Period is either, and an old file is read as Windows-1252. A Period column is carried and printed, and computing on one comes later (section 4.3). `haven` departs from the format in three places, and the help page names them. The value labels of versions 102 to 105 rest on one published description, since no reader at hand reads them. Real files of those versions could confirm it, which needs his leave to download them. The action from step 18 on `arrow` 24.0.0 and 25.0.1 still stands.
 
 **Next.** Step 23, `[engine]` (model 2 · high): JSON, fixed width, compressed files and `file:`.
+
+## 18 December 2026, step 23: JSON files read (#413)
+
+**Done.** The step was split in three: 23 reads JSON, 23b fixed-width text, 23c packed files and `file:`. `import` reads `.json`, `.jsonl` and `.ndjson`: an array of records, JSON Lines, or the array `records:` names inside an object, as `records: "data.items"`. Each key is a variable, in the order it first appears; an object inside a record gives a variable for each of its keys (`address.city`), and an array a column of lists, which `unnest` opens from 1.1. Whole numbers are Int, other numbers Float, true and false Bool, text Str, and a variable of values of more than one kind is Str, each as the file writes it, with a note. What is not JSON is refused with its line and column. `zeff:sleep.json` ships for the examples of the help page.
+
+**Green.** The routine and the web tests. Seven files written by hand are read as R's `jsonlite` 2.0.0 reads them, each number bit for bit and each list item by item, apart from four places the test names. A file cut short at any byte, or with any byte changed, is read or refused and never stops the engine. The engine's file for the browser is 3,996.3 kB as sent, 24.7 kB more, 80 per cent of the limit; the readers' file is 2,157.2 kB; the cold start is 52.3 ms.
+
+**For the owner.** #413 was decided by the recommended option and is his to overturn: the variables stand in the order they first appear in the file, where R puts those from objects last; a key given twice in one record is refused, where R keeps the first; true among numbers makes the variable text, where R counts it as 1.
+
+**Next.** Step 23b, `[engine]` (model 2 · high): fixed-width files read.

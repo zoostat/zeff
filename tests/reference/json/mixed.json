@@ -1,0 +1,6 @@
+[
+  {"num_text": 1, "num_bool": 1, "text_bool": "a", "nulls": null},
+  {"num_text": "a", "num_bool": true, "text_bool": false, "nulls": null},
+  {"num_text": 2.5, "num_bool": null, "text_bool": "c", "nulls": null},
+  {"num_text": null, "num_bool": 0, "text_bool": null}
+]

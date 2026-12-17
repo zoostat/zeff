@@ -1,0 +1,6 @@
+[
+  {"id": 1, "ints": [1, 2, 3], "reals": [1.5, 2], "texts": ["a", "b"], "flags": [true, false], "mixed": [1, "a"], "some": [1]},
+  {"id": 2, "ints": [], "reals": [0.25], "texts": [], "flags": [true], "mixed": [true, null], "some": 5},
+  {"id": 3, "ints": null, "reals": null, "texts": ["c", null], "flags": null, "mixed": ["x"], "some": [2, 3]},
+  {"id": 4}
+]

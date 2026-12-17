@@ -508,7 +508,7 @@ fn refused(
 }
 
 /// What a value of the type is, for the message on a value that is not one.
-fn what_fits(ty: ColumnType) -> &'static str {
+pub(crate) fn what_fits(ty: ColumnType) -> &'static str {
     match ty {
         ColumnType::Bool => "true or false",
         ColumnType::Int => "a whole number",
@@ -536,7 +536,7 @@ fn text_of(value: &Value<'_>) -> Option<String> {
 
 /// A column as the type `types:` declares: each value converted, or the first that does not
 /// fit, by its row from 0 and as the message shows it.
-fn declare(column: &Column, spec: &TypeSpec) -> Result<Column, (usize, String)> {
+pub(crate) fn declare(column: &Column, spec: &TypeSpec) -> Result<Column, (usize, String)> {
     let target = spec.column_type();
     if column.ty() == target
         && !matches!(spec, TypeSpec::Date(Some(_)) | TypeSpec::DateTime(Some(_)))

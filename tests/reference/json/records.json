@@ -1,0 +1,6 @@
+[
+  {"id": 1, "name": "Ann", "address": {"city": "Leeds", "post": {"code": "LS1", "zone": 2}}, "score": 1.5, "member": true},
+  {"id": 2, "name": "Bo", "address": {"city": "York"}, "score": 2, "member": false, "joined": "2024-01-31"},
+  {"id": 3, "name": null, "score": null, "member": null, "joined": "1999-12-31"},
+  {"id": -4, "name": "Dee \"Q\"", "address": {"city": null, "post": {"code": null, "zone": 10}}, "score": -0.25, "member": true}
+]

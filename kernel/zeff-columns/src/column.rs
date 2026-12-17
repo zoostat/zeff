@@ -1024,6 +1024,79 @@ impl Column {
         column(Data::Opaque(Opaque::List, Arc::new(array)))
     }
 
+    /// Lists of Floats, one list per row (`None` for `NA`).
+    pub fn float_lists(values: impl IntoIterator<Item = Option<Vec<Option<f64>>>>) -> Column {
+        let array = arrow_array::LargeListArray::from_iter_primitive::<
+            arrow_array::types::Float64Type,
+            _,
+            _,
+        >(values);
+        column(Data::Opaque(Opaque::List, Arc::new(array)))
+    }
+
+    /// Lists of Bools, one list per row (`None` for `NA`).
+    pub fn bool_lists(values: impl IntoIterator<Item = Option<Vec<Option<bool>>>>) -> Column {
+        let mut builder = arrow_array::builder::LargeListBuilder::new(
+            arrow_array::builder::BooleanBuilder::new(),
+        );
+        for list in values {
+            match list {
+                Some(items) => {
+                    for item in items {
+                        builder.values().append_option(item);
+                    }
+                    builder.append(true);
+                }
+                None => builder.append(false),
+            }
+        }
+        column(Data::Opaque(Opaque::List, Arc::new(builder.finish())))
+    }
+
+    /// Lists of texts, one list per row (`None` for `NA`).
+    pub fn str_lists(values: impl IntoIterator<Item = Option<Vec<Option<String>>>>) -> Column {
+        let mut builder = arrow_array::builder::LargeListBuilder::new(
+            arrow_array::builder::LargeStringBuilder::new(),
+        );
+        for list in values {
+            match list {
+                Some(items) => {
+                    for item in items {
+                        builder.values().append_option(item);
+                    }
+                    builder.append(true);
+                }
+                None => builder.append(false),
+            }
+        }
+        column(Data::Opaque(Opaque::List, Arc::new(builder.finish())))
+    }
+
+    /// The items of one row of a column of lists, as a column of the type they have: `None`
+    /// where the row is `NA` or the column holds no lists. Lists of Ints, Floats, Bools and
+    /// texts are read; a list of another kind gives `None`.
+    pub fn list_items(&self, row: usize) -> Option<Column> {
+        let Data::Opaque(Opaque::List, array) = &self.data else {
+            return None;
+        };
+        if row >= array.len() || array.is_null(row) {
+            return None;
+        }
+        let items = match array.data_type() {
+            DataType::LargeList(_) => array.as_list::<i64>().value(row),
+            DataType::List(_) => array.as_list::<i32>().value(row),
+            _ => return None,
+        };
+        let ty = match items.data_type() {
+            DataType::Int64 => ColumnType::Int,
+            DataType::Float64 => ColumnType::Float,
+            DataType::Boolean => ColumnType::Bool,
+            DataType::LargeUtf8 => ColumnType::Str,
+            _ => return None,
+        };
+        Column::from_arrow(items, ty).ok()
+    }
+
     /// Records from named columns of one length.
     pub fn records(fields: Vec<(String, Column)>) -> Column {
         let arrow_fields: arrow_schema::Fields = fields

@@ -14,6 +14,7 @@ Read a data file into a frame
 - `import("data/wages.parquet", columns: [worker, year, wage])`: a Parquet file, and only the columns named.
 - `import("data/survey.xlsx", sheet: "Wave 2", range: "A3:F500")`: one sheet of an Excel workbook, and the cells named.
 - `import("data/survey.dta")`: a Stata file of any version from 102 to 119, with its labels, value labels and dates.
+- `import("data/api.json", records: "data.items")`: the records of a JSON file, where they lie inside an object.
 
 ## Description
 Reads a file in the project (`import("data/wages.csv")`) or in a declared data root
@@ -21,7 +22,7 @@ Reads a file in the project (`import("data/wages.csv")`) or in a declared data r
 when the extension does not say. A file is also known by its first bytes. An Excel workbook, a
 PDF or a zip archive that is named `wages.csv` is refused by its real kind (Z0612), and never read
 as text. This release reads
-delimited text, Excel and OpenDocument workbooks, Arrow files, Parquet files and Stata files. Delimited text is CSV, TSV and text files, following RFC 4180. The delimiter is detected from the
+delimited text, Excel and OpenDocument workbooks, Arrow files, Parquet files, Stata files and JSON files. Delimited text is CSV, TSV and text files, following RFC 4180. The delimiter is detected from the
 first line when it is `;` or a tab, and every option of a delimited file is offered. They are another quote character or none (`quote:`), a decimal comma (`decimal: ","`, which makes `;` the usual
 delimiter), grouped digits (`thousands: "."`), and a file that is not UTF-8 (`encoding:
 "windows-1252"`, any name of the WHATWG list). The other formats of section 6.1 arrive later in release
@@ -118,6 +119,25 @@ by byte from the published layouts. R reads each as `import` does, but for the c
 under "Coming from R or Stata". No program at hand writes or reads the value labels of
 versions 102 to 105, and they are read by one published description of their layout.
 
+A JSON file, `.json`, holds a table as an array of objects, one object for each row. A file of
+JSON Lines, `.jsonl` or `.ndjson`, holds one object on each line, and is known as such whatever
+its name. Where the records lie inside an object, `records:` names the path to them, the keys
+joined by dots, as in `records: "data.items"`. Without it the message lists the arrays of
+records the file has. Each key of a record is a variable, in the order the keys first appear.
+An object inside a record gives a variable for each of its keys, named by its path, as
+`address.city`. An array inside a record is kept as a list in its row, a column of lists that
+`unnest` opens from release 1.1. Each variable has the type its values have in the file. Whole
+numbers written without a point or an exponent are Int while every one fits, and other numbers
+are Float. True and false are Bool, and text is Str. A date is text in JSON, and `types:`
+reads it as a Date. A variable whose values are of more than one kind, such as numbers and
+text, is read as Str, each value as the file writes it, with a note. `null`, and a key that a
+record leaves out, are `NA`. The text `"NA"` is text, as JSON has `null` for a missing value,
+and `na_values:` names any codes besides. The file is UTF-8 unless `encoding:` names another.
+What is not JSON is refused with its line and column (Z0612): `NaN`, a comma before `]`, a
+number such as `01`, a comment. So is a record that gives one key twice, which programs read
+differently (Z0605). Of the options, a JSON file takes `format:`, `records:`, `encoding:`,
+`na_values:`, `types:` and `names:`.
+
 ## Arguments
 - path: The file, written with `/` from the project folder, or `root:file` for a data root. A path
   outside the project is refused (Z0701), and one that differs only in case from the file's real
@@ -152,6 +172,10 @@ versions 102 to 105, and they are read by one published description of their lay
   the file, and a column named twice is read once. A name the file does not have is refused
   with the nearest name it has (Z0101). With `names: snake` the columns are still named here
   as the file has them.
+- records: The path to the array of records in a JSON file, the keys joined by dots:
+  `records: "data.items"` reads the array under `items` in the object under `data`. Needed
+  where the file holds an object and not an array. A key that is not there is refused with the
+  nearest key there is (Z0101).
 - encoding: The file's encoding when it is not UTF-8, by its name on the WHATWG list:
   `"windows-1252"` for files from Western European Windows programs, `"iso-8859-15"`, `"utf-16le"`
   for Unicode text exported by Excel, `"shift_jis"`. A byte the encoding cannot decode stops the
@@ -192,6 +216,7 @@ Write the name as it is: `import("zeff:wages.csv")`. A file of the project is wr
 | import("f.csv", na_values: [-99]) | read.csv("f.csv", na.strings = c("", "NA", "-99")) | import delimited "f.csv", clear, then mvdecode _all, mv(-99) |
 | import("f.xlsx", sheet: "Wave 2", range: "A3:F500") | readxl::read_excel("f.xlsx", sheet = "Wave 2", range = "A3:F500") | import excel "f.xlsx", sheet("Wave 2") cellrange(A3:F500) firstrow clear |
 | import("data/survey.dta") | haven::read_dta("data/survey.dta") | use "data/survey.dta", clear |
+| import("data/api.json", records: "data.items") | jsonlite::fromJSON("data/api.json", flatten = TRUE)$data$items | — |
 
 R's `read.csv` reads a column of numbers that holds one stray word as text, the whole column,
 and says nothing. Stata's `import delimited` makes it a string variable. Here the type guessed
@@ -214,7 +239,13 @@ value labels of a file of version 108 or older, and refuses versions 102 and 103
 leap seconds in a `%tC` time, which is then 27 seconds late from 2017. It reads the long text
 of a version 119 file as empty. For Stata 13 and earlier `haven` writes text as UTF-8, where
 Stata wrote the encoding of its machine. Such a file is read with `encoding: "utf-8"` here, and
-with `encoding = "UTF-8"` in R.
+with `encoding = "UTF-8"` in R. A JSON file is read in R with
+`jsonlite::fromJSON(path, flatten = TRUE)`, and JSON Lines with `jsonlite::stream_in`. Both
+put the variables from nested objects after the others, where here each stands where it first
+appears in the file. A variable of numbers and text is text in both, but `jsonlite` writes true
+as `TRUE` there, where it is `true` here, as the file writes it. Of a key given twice in one
+record, `jsonlite` keeps the first value. Here the file is refused, since other programs keep
+the last.
 
 ## Related tasks
 - To write a frame to a file, use `save`.
@@ -385,3 +416,13 @@ frame: 20 rows × 3 variables
   group      Int (lab)            20         0   dextro-hyoscyamine
   id         Int                  20         0   1
 note: zeff:sleep.dta read as Stata, version 118: 20 rows × 3 variables. The file carries labels for 3 variables and value labels for 1 variable (line 17)
+
+// A JSON file whose records lie inside an object, under the key `rows`: `records:` names them. Each variable has the type its values have in the file.
+> import("zeff:sleep.json", records: "rows").head(3)
+frame: 3 rows × 3 variables
+
+      extra   group   id
+  1     0.7       1    1
+  2    -1.6       1    2
+  3    -0.2       1    3
+note: zeff:sleep.json read as JSON: 20 rows × 3 variables, a row for each record of `rows`, types as the file gives them. JSON carries no labels, value labels or categories (line 18)

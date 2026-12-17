@@ -36,6 +36,7 @@ fn a_build_with_its_data_inside_writes_the_file_and_takes_none() {
         2 * zeff_datasets::SHIPPED.len()
             + zeff_datasets::WORKBOOKS.len()
             + zeff_datasets::STATA_FILES.len()
+            + zeff_datasets::JSON_FILES.len()
     );
     assert_eq!(zeff_datasets::verify(&read), Ok(()));
     let carried: usize = read.iter().map(|(_, bytes)| bytes.len()).sum();

@@ -20,6 +20,7 @@ mod foreign;
 mod grouping;
 mod identity;
 mod ipc;
+pub mod json_read;
 mod logic;
 mod metadata;
 pub mod parquet;

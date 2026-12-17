@@ -409,6 +409,15 @@ pub struct ReadOptions {
     pub columns: Option<Asked>,
     /// The options of the readers of workbooks.
     pub workbook: WorkbookOptions,
+    /// The options of the reader of JSON files.
+    pub json: JsonOptions,
+}
+
+/// `records:`, the path to the array of records in a JSON file, and its place in the call.
+#[derive(Debug, Clone, Default)]
+pub struct JsonOptions {
+    pub records: Option<String>,
+    pub records_span: Option<Span>,
 }
 
 /// `sheet:` and `range:`, and the places in the call of the options a workbook's messages
@@ -577,6 +586,7 @@ pub fn readers() -> &'static [&'static dyn Reader] {
         &crate::parquet::ParquetFile,
         &crate::arrow::ArrowFile,
         &crate::stata_read::StataFile,
+        &crate::json::JsonFile,
     ]
 }
 
@@ -1135,6 +1145,7 @@ mod tests {
                 "sheet",
                 "range",
                 "columns",
+                "records",
                 "encoding",
                 "na_values",
                 "types",
@@ -1144,7 +1155,7 @@ mod tests {
         );
         assert_eq!(position("path"), 0);
         assert_eq!(position("sheet"), 7);
-        assert_eq!(position("thousands"), 14);
+        assert_eq!(position("thousands"), 15);
         assert_eq!(position("widths"), usize::MAX);
         // Every reader has a format of the table, and no two read one format.
         let mut formats = std::collections::BTreeSet::new();

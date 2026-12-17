@@ -350,7 +350,7 @@ fn fatal(kind: Fatal, line: usize) -> CsvError {
 
 /// The file's bytes as UTF-8: as they are for a UTF-8 file, or decoded from `encoding:`; a byte
 /// the encoding cannot decode is Z0608 naming its row.
-fn decode<'a>(
+pub(crate) fn decode<'a>(
     bytes: &'a [u8],
     options: &CsvOptions,
 ) -> Result<std::borrow::Cow<'a, [u8]>, CsvError> {

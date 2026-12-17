@@ -110,7 +110,7 @@ fn the_data_come_after_the_start_and_until_then_a_script_is_told_so() {
     );
     assert_eq!(
         zeff_datasets::supply(&whole[..whole.len() / 2]),
-        Err(DataError::Cut(12))
+        Err(DataError::Cut(13))
     );
     assert_eq!(
         zeff_datasets::supply(b"id,wage\n"),
@@ -119,9 +119,9 @@ fn the_data_come_after_the_start_and_until_then_a_script_is_told_so() {
     assert!(zeff_datasets::waiting() && file("wages.csv").is_none());
 
     // The file of the build is taken, and given again it changes nothing.
-    assert_eq!(zeff_datasets::supply(&whole), Ok(12));
+    assert_eq!(zeff_datasets::supply(&whole), Ok(13));
     assert!(!zeff_datasets::waiting());
-    assert_eq!(zeff_datasets::supply(&whole), Ok(12));
+    assert_eq!(zeff_datasets::supply(&whole), Ok(13));
     for (name, bytes) in &ours {
         assert_eq!(file(name), Some(bytes.as_slice()), "{name}");
     }
