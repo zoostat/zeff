@@ -17,79 +17,11 @@
 source(file.path(dirname(sub("^--file=", "", commandArgs(FALSE)[grepl("^--file=", commandArgs(FALSE))])), "common.R"))
 .libPaths(c(file.path(here(), "library"), .libPaths()))
 suppressPackageStartupMessages(library(arrow))
+source(file.path(here(), "arrow_describe.R"))
 
 dir <- file.path(here(), "arrow_files")
 dir.create(dir, showWarnings = FALSE)
 path <- function(name) file.path(dir, name)
-
-# A vector of text with JSON null where a value is missing.
-with_missing <- function(text, missing) {
-  out <- as.list(text)
-  out[missing] <- list(NULL)
-  out
-}
-micros <- function(seconds) sprintf("%.0f", round(seconds * 1e6))
-
-# One column: the Zeff type it is, and its values.
-describe <- function(name, x, type) {
-  extra <- list()
-  if (is.data.frame(x)) {
-    kind <- "Record"
-    values <- as.list(rep(as.character(ncol(x)), nrow(x)))
-    extra <- list(fields = as.list(names(x)))
-  } else if (is.factor(x)) {
-    kind <- "Category"
-    values <- with_missing(as.character(x), is.na(x))
-    extra <- list(levels = as.list(levels(x)), ordered = is.ordered(x))
-  } else if (inherits(x, "Date")) {
-    kind <- "Date"
-    values <- with_missing(format(x, "%Y-%m-%d"), is.na(x))
-  } else if (inherits(x, "POSIXct")) {
-    kind <- "DateTime"
-    values <- with_missing(micros(as.numeric(x)), is.na(x))
-    extra <- list(zone = attr(x, "tzone"))
-  } else if (inherits(x, "hms")) {
-    kind <- "Str"
-    values <- with_missing(format(x), is.na(x))
-  } else if (inherits(x, "difftime")) {
-    kind <- "Duration"
-    values <- with_missing(micros(as.numeric(x, units = "secs")), is.na(x))
-  } else if (is.logical(x)) {
-    kind <- "Bool"
-    values <- with_missing(ifelse(x, "true", "false"), is.na(x))
-  } else if (is.integer(x) || inherits(x, "integer64")) {
-    kind <- "Int"
-    values <- with_missing(as.character(x), is.na(x))
-  } else if (is.double(x)) {
-    kind <- "Float"
-    values <- with_missing(num(x), is.na(x))
-    extra <- list(nan = sum(is.nan(x)))
-  } else if (is.character(x)) {
-    kind <- "Str"
-    values <- with_missing(x, is.na(x))
-  } else if (is.list(x)) {
-    kind <- if (grepl("binary", type)) "Bytes" else "List"
-    missing <- vapply(x, is.null, TRUE)
-    values <- with_missing(as.character(vapply(x, length, 1L)), missing)
-  } else {
-    stop("no description for column ", name, " of class ", paste(class(x), collapse = "/"))
-  }
-  c(list(name = name, kind = kind, arrow = type, values = values), extra)
-}
-
-# A file as R reads it: its columns described, and the schema's own metadata keys.
-read_described <- function(file) {
-  table <- read_feather(file, as_data_frame = FALSE)
-  types <- vapply(table$schema$fields, function(f) f$type$ToString(), "")
-  frame <- as.data.frame(table)
-  keys <- names(table$schema$metadata)
-  list(
-    rows = nrow(frame),
-    columns = lapply(seq_along(frame), function(i) describe(names(frame)[i], frame[[i]], types[i])),
-    keys = as.list(sort(keys[grepl("^zeff", keys)])),
-    panel = as.list(unlist(table$schema$metadata[c("zeff:panel_unit", "zeff:panel_time")], use.names = FALSE))
-  )
-}
 
 # ---- 1. What R reads from the files Zeff wrote ----
 from_zeff <- list(
@@ -187,7 +119,7 @@ write_json(list(
                    note = "numbers written with 15 significant digits; timestamps and durations in microseconds"),
   from_zeff = from_zeff,
   frame = read_described(path("r_frame.arrow")),
-  frame_files = list("r_frame.arrow", "r_frame_plain.arrow", "r_frame.arrows"),
+  frame_files = list("r_frame.arrow", "r_frame_plain.arrow", "r_frame_zstd.arrow", "r_frame.arrows"),
   types = types_described,
   chunks = list(rows = nrow(long), sum_id = sum(long$id), mean_x = num(mean(long$x)),
                 levels = as.list(levels(long$g)), counts = as.list(as.integer(table(long$g))),

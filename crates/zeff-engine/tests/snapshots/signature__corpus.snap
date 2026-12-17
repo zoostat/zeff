@@ -104,7 +104,7 @@ data.summary([[vars: Vars]], stats: List<n | missing | mean | sd | min | max>, b
     (Table of N, missing, mean, SD, min and max)
 ----
 > let d = import("data/sm|
-import([[path]], format: Str, delim: Str, quote: Str, decimal: Str, header: Bool = true, skip: Int = 0, encoding: Str = "utf-8", na_values: List, types: Record, names: keep | snake = keep, thousands: Str)
+import([[path]], format: Str, delim: Str, quote: Str, decimal: Str, header: Bool = true, skip: Int = 0, columns: Vars, encoding: Str = "utf-8", na_values: List, types: Record, names: keep | snake = keep, thousands: Str)
     path: The file, written with `/` from the project folder, or `root:file` for a data root. A path outside the project is refused (Z0701), and one that differs only in case from the file's real name is refused with the real spelling (Z0702). A data root's folder comes from `[roots]` in `~/.zeff/config.toml`, and a root that would open too much is refused (Z0720).
     (Read a data file into a frame)
 ----

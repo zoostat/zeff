@@ -361,7 +361,7 @@ pub struct OptionSpec {
 }
 
 impl OptionSpec {
-    const fn new(name: &'static str, ty: &'static str) -> OptionSpec {
+    pub(crate) const fn new(name: &'static str, ty: &'static str) -> OptionSpec {
         OptionSpec {
             name,
             ty,
@@ -369,7 +369,11 @@ impl OptionSpec {
         }
     }
 
-    const fn with_default(name: &'static str, ty: &'static str, default: &'static str) -> Self {
+    pub(crate) const fn with_default(
+        name: &'static str,
+        ty: &'static str,
+        default: &'static str,
+    ) -> Self {
         OptionSpec {
             name,
             ty,
@@ -399,6 +403,16 @@ pub const SHARED_OPTIONS: &[OptionSpec] = &[
 #[derive(Debug, Clone, Default)]
 pub struct ReadOptions {
     pub text: CsvOptions,
+    /// The columns `columns:` asks for, where a call has it.
+    pub columns: Option<Asked>,
+}
+
+/// The columns `columns:` asks for, as the file names them and in the order asked, and the
+/// place of the option in the call.
+#[derive(Debug, Clone)]
+pub struct Asked {
+    pub names: Vec<String>,
+    pub span: Span,
 }
 
 /// Where a file is read from, for the messages about it: its path as the script writes it,
@@ -534,7 +548,11 @@ impl Reader for Delimited {
 
 /// The readers of this release, in the order of the table of section 6.1.
 pub fn readers() -> &'static [&'static dyn Reader] {
-    &[&Delimited, &crate::arrow::ArrowFile]
+    &[
+        &Delimited,
+        &crate::parquet::ParquetFile,
+        &crate::arrow::ArrowFile,
+    ]
 }
 
 /// The option of `import` called `name`, written by a call that the reader chosen does not
@@ -987,11 +1005,9 @@ mod tests {
                 .named
                 .is_none()
         );
-        // A format with no reader yet, by its extension or by `format:`.
-        assert_eq!(
-            chosen("data/w.parquet", None, text),
-            Err(Refused::NotYet { format: parquet })
-        );
+        // A format with a reader of its own, and one with no reader yet, by its extension or
+        // by `format:`.
+        assert_eq!(chosen("data/w.parquet", None, text), Ok("parquet"));
         assert_eq!(
             chosen("data/w.csv", Some("excel"), text),
             Err(Refused::NotYet { format: excel })
@@ -1057,6 +1073,7 @@ mod tests {
                 "decimal",
                 "header",
                 "skip",
+                "columns",
                 "encoding",
                 "na_values",
                 "types",
@@ -1065,7 +1082,7 @@ mod tests {
             ]
         );
         assert_eq!(position("path"), 0);
-        assert_eq!(position("thousands"), 11);
+        assert_eq!(position("thousands"), 12);
         assert_eq!(position("sheet"), usize::MAX);
         // Every reader has a format of the table, and no two read one format.
         let mut formats = std::collections::BTreeSet::new();
@@ -1077,6 +1094,7 @@ mod tests {
                 Some(reader.format())
             );
         }
-        assert!(reader_of(format("parquet").unwrap()).is_none());
+        assert!(reader_of(format("parquet").unwrap()).is_some());
+        assert!(reader_of(format("xlsx").unwrap()).is_none());
     }
 }

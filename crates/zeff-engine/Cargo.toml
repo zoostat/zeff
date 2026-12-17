@@ -43,6 +43,9 @@ pages-apart = ["zeff-registry/pages-apart"]
 # The same for the files of the sample datasets, which travel as the sample data file of the
 # build (`src/data_file.rs`).
 data-apart = ["zeff-datasets/data-apart"]
+# The same for the heavy readers of `import`, Parquet first, which are the readers' file of
+# the build (the ruling of step 13c of release 0.11.0).
+readers-apart = ["zeff-data/readers-apart"]
 
 [dev-dependencies]
 zeff-validation.workspace = true

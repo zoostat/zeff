@@ -8,18 +8,19 @@
 //! ([`write_file`], [`read_file`]; Language Reference, section 6.1). A file another tool wrote
 //! is read too. Its columns have no extension name of Zeff's, so each is read by its Arrow type
 //! (`foreign`), and the file may hold several record batches, which are joined, with their
-//! buffers packed by LZ4. A file packed by zstd is refused by name until the compression ruling
-//! of release 0.11.0, step 19.
+//! buffers packed by LZ4 or by zstd.
 
 use crate::column::{CategoryInfo, Column, ColumnError, ColumnType, Contrast};
 use crate::declaration::Opaque;
 use crate::foreign::{Change, ForeignError, column_from, type_of};
 use crate::metadata::{FrameMetadata, Metadata, MetadataKey};
 use crate::table::Table;
-use arrow_array::{ArrayRef, RecordBatch};
+use arrow_array::cast::AsArray;
+use arrow_array::types::Int32Type;
+use arrow_array::{Array, ArrayRef, DictionaryArray, Int32Array, RecordBatch};
 use arrow_ipc::reader::{FileReader, StreamReader};
 use arrow_ipc::writer::{FileWriter, StreamWriter};
-use arrow_schema::{ArrowError, Field, Schema, SchemaRef};
+use arrow_schema::{ArrowError, DataType, Field, FieldRef, Schema, SchemaRef};
 use std::collections::HashMap;
 use std::io::Cursor;
 use std::sync::Arc;
@@ -43,6 +44,8 @@ pub enum IpcError {
     FeatherV1,
     /// Two columns of the file have one name.
     RepeatedName(String),
+    /// A column asked for by name is not in the file. The file's columns follow.
+    NoColumn { name: String, names: Vec<String> },
 }
 
 impl std::fmt::Display for IpcError {
@@ -68,6 +71,7 @@ impl std::fmt::Display for IpcError {
             IpcError::Compression(how) => write!(f, "the buffers are packed with {how}"),
             IpcError::FeatherV1 => write!(f, "a Feather file of the first version"),
             IpcError::RepeatedName(name) => write!(f, "two fields are called `{name}`"),
+            IpcError::NoColumn { name, .. } => write!(f, "the file has no column `{name}`"),
         }
     }
 }
@@ -190,37 +194,117 @@ fn read_error(error: ArrowError) -> IpcError {
     }
 }
 
-/// The schema and the record batches of an Arrow file, or of a stream kept in a file.
-fn schema_and_batches(bytes: &[u8]) -> Result<(SchemaRef, Vec<RecordBatch>), IpcError> {
+/// The place in a file of each column asked for by name, in the order asked. A name the file
+/// does not have is an error that lists the file's names, and so is a name two columns have.
+/// It is public for the kernel's Parquet reader, which chooses columns the same way.
+pub(crate) fn places_of(names: &[&String], asked: &[String]) -> Result<Vec<usize>, IpcError> {
+    let mut places = Vec::with_capacity(asked.len());
+    for name in asked {
+        let mut found = names.iter().enumerate().filter(|(_, n)| **n == name);
+        let Some((place, _)) = found.next() else {
+            return Err(IpcError::NoColumn {
+                name: name.clone(),
+                names: names.iter().map(|n| (*n).clone()).collect(),
+            });
+        };
+        if found.next().is_some() {
+            return Err(IpcError::RepeatedName(name.clone()));
+        }
+        places.push(place);
+    }
+    Ok(places)
+}
+
+/// The schema of an Arrow file, or of a stream kept in a file, from its head alone.
+fn schema_of(bytes: &[u8]) -> Result<SchemaRef, IpcError> {
+    if bytes.starts_with(b"FEA1") {
+        Err(IpcError::FeatherV1)
+    } else if bytes.starts_with(b"ARROW1") {
+        Ok(FileReader::try_new(Cursor::new(bytes), None)
+            .map_err(read_error)?
+            .schema())
+    } else {
+        Ok(StreamReader::try_new(Cursor::new(bytes), None)
+            .map_err(read_error)?
+            .schema())
+    }
+}
+
+/// The schema and the record batches of an Arrow file, or of a stream kept in a file: every
+/// column, or those `columns` names, in the order it names them. A column not asked for is
+/// not unpacked.
+fn schema_and_batches(
+    bytes: &[u8],
+    columns: Option<&[String]>,
+) -> Result<(SchemaRef, Vec<RecordBatch>), IpcError> {
+    let places = match columns {
+        None => None,
+        Some(asked) => {
+            let schema = schema_of(bytes)?;
+            let names: Vec<&String> = schema.fields().iter().map(|f| f.name()).collect();
+            Some(places_of(&names, asked)?)
+        }
+    };
     if bytes.starts_with(b"FEA1") {
         return Err(IpcError::FeatherV1);
     }
-    if bytes.starts_with(b"ARROW1") {
-        let reader = FileReader::try_new(Cursor::new(bytes), None).map_err(read_error)?;
+    let (schema, batches): (SchemaRef, Vec<RecordBatch>) = if bytes.starts_with(b"ARROW1") {
+        let reader = FileReader::try_new(Cursor::new(bytes), places.clone()).map_err(read_error)?;
         let schema = reader.schema();
-        let batches = reader.collect::<Result<_, _>>().map_err(read_error)?;
-        Ok((schema, batches))
+        (
+            schema,
+            reader.collect::<Result<_, _>>().map_err(read_error)?,
+        )
     } else {
-        let reader = StreamReader::try_new(Cursor::new(bytes), None).map_err(read_error)?;
+        let reader =
+            StreamReader::try_new(Cursor::new(bytes), places.clone()).map_err(read_error)?;
         let schema = reader.schema();
-        let batches = reader.collect::<Result<_, _>>().map_err(read_error)?;
-        Ok((schema, batches))
-    }
+        (
+            schema,
+            reader.collect::<Result<_, _>>().map_err(read_error)?,
+        )
+    };
+    Ok((schema, batches))
 }
 
 /// The names and types of the columns of an Arrow file, from its schema alone.
 pub fn file_schema(bytes: &[u8]) -> Result<Vec<(String, ColumnType)>, IpcError> {
-    let schema = if bytes.starts_with(b"FEA1") {
-        return Err(IpcError::FeatherV1);
-    } else if bytes.starts_with(b"ARROW1") {
-        FileReader::try_new(Cursor::new(bytes), None)
-            .map_err(read_error)?
-            .schema()
-    } else {
-        StreamReader::try_new(Cursor::new(bytes), None)
-            .map_err(read_error)?
-            .schema()
-    };
+    schema_columns(schema_of(bytes)?.as_ref())
+}
+
+/// The names of the columns of an Arrow file, in its order. A column of a type Zeff has none
+/// for is named like any other, since it is only refused when it is read.
+pub fn file_names(bytes: &[u8]) -> Result<Vec<String>, IpcError> {
+    Ok(schema_names(schema_of(bytes)?.as_ref()))
+}
+
+/// The names and types of the columns `columns` names, in the order it names them.
+pub fn file_schema_columns(
+    bytes: &[u8],
+    columns: &[String],
+) -> Result<Vec<(String, ColumnType)>, IpcError> {
+    chosen_columns(schema_of(bytes)?.as_ref(), columns)
+}
+
+/// The names of the fields of a schema.
+pub(crate) fn schema_names(schema: &Schema) -> Vec<String> {
+    schema.fields().iter().map(|f| f.name().clone()).collect()
+}
+
+/// The names and Zeff types of the fields of a schema that `columns` names, in its order.
+pub(crate) fn chosen_columns(
+    schema: &Schema,
+    columns: &[String],
+) -> Result<Vec<(String, ColumnType)>, IpcError> {
+    let names: Vec<&String> = schema.fields().iter().map(|f| f.name()).collect();
+    let places = places_of(&names, columns)?;
+    let chosen = schema.project(&places).map_err(malformed)?;
+    schema_columns(&chosen)
+}
+
+/// The names and Zeff types of the columns an Arrow schema describes. It is public for the
+/// kernel's Parquet reader, which is given an Arrow schema by the Parquet crate.
+pub(crate) fn schema_columns(schema: &Schema) -> Result<Vec<(String, ColumnType)>, IpcError> {
     let mut columns = Vec::with_capacity(schema.fields().len());
     for field in schema.fields() {
         let ty = match declared_type(field) {
@@ -252,11 +336,30 @@ fn declared_type(field: &Field) -> Option<ColumnType> {
 /// A table from an Arrow file, whoever wrote it. A column an engine wrote comes back as it
 /// was, with its metadata. A column of another tool is read by its Arrow type.
 pub fn read_file(bytes: &[u8]) -> Result<FileContents, IpcError> {
-    let (schema, batches) = schema_and_batches(bytes)?;
+    read_file_columns(bytes, None)
+}
+
+/// As [`read_file`], with every column or only those `columns` names, in the order it names
+/// them.
+pub fn read_file_columns(
+    bytes: &[u8],
+    columns: Option<&[String]>,
+) -> Result<FileContents, IpcError> {
+    let (schema, batches) = schema_and_batches(bytes, columns)?;
+    contents_from_batches(&schema, batches)
+}
+
+/// A table from the record batches of one schema, as [`read_file`] reads an Arrow file's. It
+/// is public for the kernel's Parquet reader, whose batches the Parquet crate gives.
+pub(crate) fn contents_from_batches(
+    schema: &SchemaRef,
+    batches: Vec<RecordBatch>,
+) -> Result<FileContents, IpcError> {
+    let (schema, batches) = &one_dictionary_each(schema, batches)?;
     let batch = match batches.len() {
-        1 => batches.into_iter().next(),
+        1 => batches.first().cloned(),
         0 => None,
-        _ => Some(arrow_select::concat::concat_batches(&schema, &batches).map_err(malformed)?),
+        _ => Some(arrow_select::concat::concat_batches(schema, batches).map_err(malformed)?),
     };
     let mut columns: Vec<(String, Column)> = Vec::with_capacity(schema.fields().len());
     let mut changes = Vec::new();
@@ -297,9 +400,108 @@ pub fn read_file(bytes: &[u8]) -> Result<FileContents, IpcError> {
     }
     let table = Table::new(columns).map_err(|e| IpcError::Malformed(e.to_string()))?;
     Ok(FileContents {
-        table: table.with_metadata(frame_metadata(&schema)),
+        table: table.with_metadata(frame_metadata(schema)),
         changes,
     })
+}
+
+/// The batches with one dictionary for each dictionary column, where the batches came with
+/// several. An Arrow file has one dictionary for a column, which its batches share. A Parquet
+/// file has one in each row group, and the Parquet crate gives each as it is written. Joined by
+/// the Arrow crate, such dictionaries lose the values no row has, or come out twice over, and
+/// a category's levels are neither. Here the dictionaries are joined as levels are: the values
+/// of the first, in its order, then each value of a later one that the earlier ones lack.
+/// Writers that give every row group the whole dictionary, as R's `arrow` and `pyarrow` do,
+/// so get back the levels they wrote, in their order, with the levels no row has.
+fn one_dictionary_each(
+    schema: &SchemaRef,
+    batches: Vec<RecordBatch>,
+) -> Result<(SchemaRef, Vec<RecordBatch>), IpcError> {
+    if batches.len() < 2 {
+        return Ok((schema.clone(), batches));
+    }
+    let mut fields: Vec<FieldRef> = schema.fields().iter().cloned().collect();
+    let mut columns: Vec<Vec<ArrayRef>> = batches.iter().map(|b| b.columns().to_vec()).collect();
+    let mut changed = false;
+    for (at, field) in schema.fields().iter().enumerate() {
+        let DataType::Dictionary(_, value_type) = field.data_type() else {
+            continue;
+        };
+        let first = columns[0][at].as_any_dictionary().values().to_data();
+        if columns
+            .iter()
+            .all(|c| c[at].as_any_dictionary().values().to_data().ptr_eq(&first))
+        {
+            continue;
+        }
+        // Each value once, by what it holds: where it stands among the joined values, and
+        // the batch and place it is taken from.
+        let mut seen: HashMap<Vec<u8>, i32> = HashMap::new();
+        let mut taken: Vec<(usize, usize)> = Vec::new();
+        let mut keys: Vec<Int32Array> = Vec::with_capacity(columns.len());
+        let mut comparable = true;
+        for (batch, arrays) in columns.iter().enumerate() {
+            let dictionary = arrays[at].as_any_dictionary();
+            let values = dictionary.values();
+            let mut place_of = Vec::with_capacity(values.len());
+            for value in 0..values.len() {
+                let mut bytes = Vec::new();
+                comparable &= crate::identity::identity_bytes(values.as_ref(), value, &mut bytes);
+                let next = i32::try_from(taken.len()).map_err(|_| {
+                    IpcError::Malformed(format!(
+                        "the field `{}` has more distinct values than a dictionary holds",
+                        field.name()
+                    ))
+                })?;
+                place_of.push(*seen.entry(bytes).or_insert_with(|| {
+                    taken.push((batch, value));
+                    next
+                }));
+            }
+            let rows = dictionary.keys();
+            keys.push(if values.is_empty() {
+                Int32Array::new_null(rows.len())
+            } else {
+                let old = dictionary.normalized_keys();
+                (0..rows.len())
+                    .map(|row| (!rows.is_null(row)).then(|| place_of[old[row]]))
+                    .collect()
+            });
+        }
+        if !comparable {
+            // Values of a kind that has no identity are left as the file gives them.
+            continue;
+        }
+        let parts: Vec<&dyn Array> = columns
+            .iter()
+            .map(|c| c[at].as_any_dictionary().values().as_ref())
+            .collect();
+        let values = if taken.is_empty() {
+            arrow_array::new_empty_array(value_type)
+        } else {
+            arrow_select::interleave::interleave(&parts, &taken).map_err(malformed)?
+        };
+        for (arrays, keys) in columns.iter_mut().zip(keys) {
+            arrays[at] = Arc::new(
+                DictionaryArray::<Int32Type>::try_new(keys, values.clone()).map_err(malformed)?,
+            );
+        }
+        fields[at] = Arc::new(field.as_ref().clone().with_data_type(DataType::Dictionary(
+            Box::new(DataType::Int32),
+            value_type.clone(),
+        )));
+        changed = true;
+    }
+    if !changed {
+        return Ok((schema.clone(), batches));
+    }
+    let schema: SchemaRef = Arc::new(Schema::new_with_metadata(fields, schema.metadata().clone()));
+    let batches = columns
+        .into_iter()
+        .map(|arrays| RecordBatch::try_new(schema.clone(), arrays))
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(malformed)?;
+    Ok((schema, batches))
 }
 
 /// A column with the category flags and the metadata store its field carries.

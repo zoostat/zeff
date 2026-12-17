@@ -111,3 +111,13 @@ Steps 11 and 12 closed the loopholes of #231 in the engine. A script writes into
 **For the owner.** Two things. First, #405 is his to overturn: the table of types, and that a time finer than a microsecond is cut and not rounded. Second, one action: the dated snapshot CI installs from serves `arrow` 25.0.1 and his library has 24.0.0, so the Arrow reference script is not yet run again by CI. Steps 19 and 20 need it there. Running the installing script once, after `arrow` is added to its list at 25.0.1, brings the two together.
 
 **Next.** Step 19, `[engine]` (model 1 · high): Parquet read.
+
+## 17 December 2026, step 19: Parquet files read, and the compression ruling
+
+**Done.** `import` reads Parquet files, `.parquet` and `.pq`, from any writer: packed with Snappy, gzip, LZ4, zstd or Brotli, in one row group or many, with or without the writer's Arrow schema. Each column is read by the table of #405, with the same notes as for an Arrow file. `columns:` reads only the columns named, in the order asked, from a Parquet or an Arrow file. Arrow files packed with zstd are now read too. The ruling is entry #406, taken as recommended: no C code in the engine, zstd unpacked in Rust through a small crate of the workspace, and `save` to pack Parquet with gzip at level 6 at step 20, which gave smaller files here than R's zstd at level 3. Three faults of the Parquet crate's handling of factors were found with R's files and are met in the kernel: levels lost across row groups, a blank level added for missing values, and a stop on a file of no rows. A file written without dictionaries keeps no levels, and a note now says so, where R says nothing. `columns:` takes a range, `[educ..age]`, by the order of the file's columns. The browser's build leaves the reader out (`readers-apart`), and its file grew by 11.5 kB to 3,884.1 kB.
+
+**Green.** The routine, the web tests, and R's `arrow` 24.0.0: Zeff reads each of R's eighteen Parquet files to the frame R reads, or refuses it as the reference says. The files of `pyarrow` are written and read in CI's test job alone.
+
+**For the owner.** Three things. First, #406 is his to overturn: gzip at level 6 in place of the specification's zstd at level 3 for the files `save` writes. Second, whether a file that keeps no levels deserves a warning, not a note. Third, the action left from step 18: `arrow` in his R library is 24.0.0 and CI's snapshot serves 25.0.1, so the two R scripts of Arrow and Parquet files are not yet run again by CI, and step 20 needs them there.
+
+**Next.** Step 19b, `[engine]` (model 1 · high): the readers' file of the browser's build.

@@ -11,6 +11,7 @@ Read a data file into a frame
 - `import("lfs:wages.csv")`: a file of a data root, named in `zeff.toml` and given its folder on each machine.
 - `import("zeff:wages.csv")`: a file that ships with Zeff.
 - `import("data/wages.arrow")`: an Arrow or Feather file, with the types, labels and categories it holds.
+- `import("data/wages.parquet", columns: [worker, year, wage])`: a Parquet file, and only the columns named.
 
 ## Description
 Reads a file in the project (`import("data/wages.csv")`) or in a declared data root
@@ -18,7 +19,7 @@ Reads a file in the project (`import("data/wages.csv")`) or in a declared data r
 when the extension does not say. A file is also known by its first bytes. An Excel workbook, a
 PDF or a zip archive that is named `wages.csv` is refused by its real kind (Z0612), and never read
 as text. This release reads
-delimited text and Arrow files. Delimited text is CSV, TSV and text files, following RFC 4180. The delimiter is detected from the
+delimited text, Arrow files and Parquet files. Delimited text is CSV, TSV and text files, following RFC 4180. The delimiter is detected from the
 first line when it is `;` or a tab, and every option of a delimited file is offered. They are another quote character or none (`quote:`), a decimal comma (`decimal: ","`, which makes `;` the usual
 delimiter), grouped digits (`thousands: "."`), and a file that is not UTF-8 (`encoding:
 "windows-1252"`, any name of the WHATWG list). The other formats of section 6.1 arrive later in release
@@ -51,9 +52,21 @@ Int, a dictionary of text is a Category with its levels in order, and a list, a 
 data is kept as an opaque column. A note says so wherever a value changes. `NaN` is read as `NA`,
 a time in a zone is shown in UTC, a time finer than a microsecond is cut to the microsecond, a
 fixed-point decimal is read as Float, and a time of day as text. A column of a type with no home
-in Zeff stops the import and is named (Z0613). Files packed with LZ4, as R writes them, are read.
-A file packed with zstd is refused by name (Z0612). Of the options, an Arrow file takes `format:` and
+in Zeff stops the import and is named (Z0613). Files packed with LZ4, as R writes them, or with
+zstd are read. Of the options, an Arrow file takes `format:`, `columns:` and
 `names:`. An option that reads text, such as `delim:` or `na_values:`, is refused for it (Z0401).
+
+A Parquet file, `.parquet` or `.pq`, is read in the same way and takes the same options. It is
+the format R writes with `arrow::write_parquet` and Python with `pandas.DataFrame.to_parquet`,
+and each column is read by the type its writer gave it, with the same notes. The file may be
+packed with Snappy, gzip, LZ4, zstd or Brotli, or not packed, and may hold its rows in several
+groups. A category comes back with the levels the file keeps for it, in their order. Some
+writers keep the values of a category and not its levels. The levels are then the values met,
+in the order they are met, and a note says so for each such column, since an order or a level
+that no row has is lost. `category` with `levels:` gives the column its levels again. An encrypted file
+is refused by name (Z0612). With `columns:`, only the columns named are unpacked, which reads a
+few columns of a wide file quickly. The frame has them in the order asked. A panel declaration
+is kept when both of its variables are among them, and is dropped with a note otherwise.
 
 ## Arguments
 - path: The file, written with `/` from the project folder, or `root:file` for a data root. A path
@@ -75,6 +88,12 @@ A file packed with zstd is refused by name (Z0612). Of the options, an Arrow fil
 - header: Whether the first row names the columns. With `false` the columns are `v1`, `v2`, ….
   A column whose name in the first row is empty is named the same way, by its position.
 - skip: Lines to skip at the top of the file, before the header.
+- columns: The columns to read from a Parquet or Arrow file, by their names in the file, in
+  the order wanted: `columns: [worker, year, wage]`. The other columns are not unpacked. A
+  range, `columns: [educ..age]`, names the columns from the first to the last as they lie in
+  the file, and a column named twice is read once. A name the file does not have is refused
+  with the nearest name it has (Z0101). With `names: snake` the columns are still named here
+  as the file has them.
 - encoding: The file's encoding when it is not UTF-8, by its name on the WHATWG list:
   `"windows-1252"` for files from Western European Windows programs, `"iso-8859-15"`, `"utf-16le"`
   for Unicode text exported by Excel, `"shift_jis"`. A byte the encoding cannot decode stops the
@@ -93,7 +112,7 @@ A file packed with zstd is refused by name (Z0612). Of the options, an Arrow fil
 A `Frame` with one column per variable of the file.
 
 ## Missing values
-An empty cell, `NA` and `.` are read as missing in a column of any type. A note counts, in each column that has any, how many cells each of them turned into `NA`. A `.` is Stata's missing value, and a column of dots is better seen than taken in silence. `na_values:` adds the codes a file uses for a missing value, such as `-99`, and a note counts the values each code turned into `NA`. `NaN` in a column of numbers becomes `NA` with a note. Nothing else becomes `NA`: a value that does not fit the type of its column stops the import and names the row (Z0606). A line break inside the value is written `\n`, as `na_values:` takes it. An Arrow file marks its missing values itself, and they are read as `NA` with no note. `NaN` in such a file is read as `NA` with a note of how many.
+An empty cell, `NA` and `.` are read as missing in a column of any type. A note counts, in each column that has any, how many cells each of them turned into `NA`. A `.` is Stata's missing value, and a column of dots is better seen than taken in silence. `na_values:` adds the codes a file uses for a missing value, such as `-99`, and a note counts the values each code turned into `NA`. `NaN` in a column of numbers becomes `NA` with a note. Nothing else becomes `NA`: a value that does not fit the type of its column stops the import and names the row (Z0606). A line break inside the value is written `\n`, as `na_values:` takes it. An Arrow or Parquet file marks its missing values itself, and they are read as `NA` with no note. `NaN` in such a file is read as `NA` with a note of how many.
 
 ## A common mistake
 Misspelling the name of the file. Nothing is read in its place, and the message offers the nearest name:
@@ -118,7 +137,10 @@ working directory, which `setwd` moves. Here a path always starts at the project
 script reads the same file from wherever it is run. Stata replaces the dataset in memory, which
 is why it asks for `clear`. Here the frame is a value, bound to a name with `let`. A file that
 `write.csv` wrote with row names has a first column with no name, which `read.csv` calls `X`
-and `fread` calls `V1`. Here it is `v1`, with a note.
+and `fread` calls `V1`. Here it is `v1`, with a note. A Parquet file is read in R with
+`arrow::read_parquet(path)`, and `col_select = c("worker", "wage")` there is `columns:` here.
+A factor that R wrote without a dictionary comes back in R with its levels in the order met
+and no word of it. Here a note says so.
 
 ## Related tasks
 - To write a frame to a file, use `save`.
@@ -236,3 +258,13 @@ frame: 20 rows × 3 variables
   group      Int (lab)            20         0   dextro-hyoscyamine
   id         Int                  20         0   1
 note: zeff:sleep.arrow read as Arrow: 20 rows × 3 variables, types as the file gives them. The file carries labels for 3 variables and value labels for 1 variable (line 12)
+
+// `columns:` reads some of the columns of a Parquet or Arrow file, in the order asked, and leaves the rest in the file. The panel declaration is kept, since both of its variables are among them.
+> import("zeff:wages.arrow", columns: [worker, year, wage]).head(3)
+frame: 3 rows × 3 variables, panel worker × year
+
+      worker   year    wage
+  1        1   2015   18.08
+  2        1   2016   17.28
+  3        1   2017   20.93
+note: zeff:wages.arrow read as Arrow: 18,412 rows × 3 variables of the file's 11, types as the file gives them. These carry labels for 3 variables and a panel declaration (worker, year) (line 13)

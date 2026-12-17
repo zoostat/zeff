@@ -63,15 +63,12 @@ frame: 3 rows × 1 variable
 note: data/r_fine.arrow read as Arrow: 3 rows × 1 variable, types as the file gives them. The file carries no labels, value labels or categories (line 1)
 note: 2 values of at finer than a microsecond were cut to the microsecond (line 1)
 
-=== packed_with_zstd (exit 1) ===
+=== packed_with_zstd (exit 0) ===
+7
 --- stderr ---
-error[Z0612]: `data/r_zstd.arrow` is packed with zstd, which this release does not unpack
- --> scripts/main.zeff:1:8
-  |
-1 | import("data/r_zstd.arrow")
-  |        ^^^^^^^^^^^^^^^^^^^ an Arrow file with packed buffers
-  |
-  = help: write it packed with LZ4, or not packed. In R, `arrow::write_feather(d, path, compression = "lz4")`
+note: data/r_zstd.arrow read as Arrow: 7 rows × 13 variables, types as the file gives them. The file carries 2 categories (line 1)
+note: 1 value of x read as NA from NaN (line 1)
+note: p holds times of the zone Europe/Paris. The instants are kept, and are shown in UTC (line 1)
 
 === feather_version_1 (exit 1) ===
 --- stderr ---

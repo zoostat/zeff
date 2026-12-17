@@ -442,6 +442,7 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 403 | Zemp Lite's bars redrawn: a clean top bar, the files under Projects, two bars in Paper | Decided: the top bar holds only Projects ▾, the project and file, search and theme; Projects ▾ → Files ▸ and a files window (⌘O, or a click on the project's name) replace the Project pane in every place; Paper has two bars with Paper ▾, View ▾ and Insert ▾, no Run, and problems in a temporary bar; Outline hidden; Settings → Bars shows or hides each button; Help's Keyboard shortcuts page listed under Start here | decided 15 December 2026 (the owner: "Record nd pass on"); Zemp Lite 0.5 |
 | 404 | Writing a call: the list of names, and the call's card beside the code (Zemp Lite) | Decided: the cursor's line never covered; the list opens after one letter, not after `(`, `,` or a space, so ↵ after a comma is a new line; its panel to the right; the usage box of #262 gives way to the call's card in the notes margin (every argument marked written, default, needed, being written or wrong, and written by a click) or to a strip at the foot, chosen in Settings → Editing, the card as Zemp Lite starts and the strip where there is no margin; the call read back in words later, as its own decision | decided 15 December 2026 (the owner: "keep both and let user choose from setting (default is call's card, footer will be other choice)"); Zemp Lite 0.5 |
 | 405 | Arrow files of other tools: the Zeff type of each Arrow type, and what an opaque value's identity is | Decided: each Arrow type read as the Zeff type that holds the same values, with a note wherever a value changes (`NaN` to `NA`, a zone shown in UTC, a time cut to the microsecond, a decimal read as Float, a time of day as text); a type with no home refused by name (Z0613); LZ4 unpacked, zstd and Feather version 1 refused by name; an option that reads text refused on an Arrow file; opaque values compared by what they hold in `distinct`, `duplicates` and `equal`, and no one value taken out of an opaque column | decided 17 December 2026 (by the recommended option, under the owner's standing rule of 12 November 2026; announced at step 18); built at 0.11.0, step 18 |
+| 406 | How Parquet and Arrow files are packed: what `import` unpacks, and what `save` packs with | Decided: no C code in the engine. `import` unpacks every packing other writers use that has an implementation in Rust (Snappy, gzip, LZ4, zstd and Brotli in Parquet; LZ4 and zstd in Arrow) and refuses LZO and an encrypted file by name. `save` writes Parquet packed with gzip at level 6, not zstd at level 3: the one zstd packer in Rust has a single setting, and with it a file came out larger than with gzip, and for one dataset larger than not packed at all | decided 17 December 2026 (by the recommended option, under the owner's standing rule of 12 November 2026; announced at step 19); reading built at 0.11.0, step 19, the writer at step 20 |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -8835,3 +8836,41 @@ The card needs no new engine: the usage the engine already sends carries every a
 *Release.* 0.11.0, step 18. `columns:` is built at step 19 for both formats. The check-time form of the type errors comes with every reader's schema at step 24.
 
 *Specification.* Language Reference, section 6.1 gains the paragraph "Arrow files of other tools" and section 4.3, rule 2, the sentences on identity. Section 11 gains Z0613 and a clause of Z0612. Logged.
+
+### 406. How Parquet and Arrow files are packed: what `import` unpacks, and what `save` packs with
+
+*Raised by* step 19 of release 0.11.0, whose text says "the compression ruling is taken here". Section 6.1 of the Language Reference has `save` write Parquet "with fixed settings (zstd, …)" and section 8.7 of the Engine and Project Specification says "zstd at level 3". Section 6.1 refused an Arrow file packed with zstd "until the ruling". The Parquet and Arrow crates reach zstd only through the crate `zstd`, which is the reference implementation in C. The trial of step 13c found that it does not build for the browser on the owner's machine, which has no C compiler for WebAssembly. The engine has no C code anywhere else.
+
+*What was measured.* The one zstd implementation in Rust (`ruzstd` 0.9.1, MIT) unpacks the whole format and packs at one setting, its fastest. Three shipped datasets were written as Parquet by the writer step 20 will use, with each packing. Sizes in bytes:
+
+| Packing | `wages` (18,412 rows) | `staff` | `engagement` |
+| --- | --- | --- | --- |
+| Not packed | 222,238 | | 13,005 |
+| Snappy | 177,211 | | |
+| LZ4 | 176,826 | | |
+| zstd in Rust, its one setting | 165,522 | 29,860 | 13,239 |
+| gzip at level 6, in Rust | 132,768 | 23,053 | 9,861 |
+| gzip at level 9, in Rust | 132,774 | | |
+| Brotli at level 5, in Rust | 132,465 | | |
+| For comparison: R's `arrow`, zstd at level 3 in C | 143,635 | 24,796 | 10,642 |
+| For comparison: R's `arrow`, gzip | 133,144 | | |
+
+R's `arrow` 24.0.0 on the owner's machine cannot read a file packed with Brotli.
+
+*Options for the writer.*
+- A. zstd, packed in Rust at its one setting. The specification's word is kept. The files are between 15 and 24 per cent larger than R's at the specification's setting, and `engagement` is larger packed than not packed.
+- B. zstd at level 3 by the C code, as the specification says. The engine gains its first C code, and the browser's build and the readers' file of step 19b need a C compiler for WebAssembly on every machine that builds them.
+- **C (taken).** gzip at level 6, in Rust (`flate2` on `miniz_oxide`). The files are smaller than R's at zstd level 3. Every Parquet reader reads gzip, since it is one of the format's first packings. The same code runs on every target, so the bytes are the same on each. Packing and unpacking are slower than zstd's, by a factor that is small beside reading the file from a disk at the sizes a statistician keeps.
+- D. Snappy, the packing R and pandas choose when none is named. It is the fastest, and the files are a third larger than with gzip.
+
+*Options for the reader.*
+- **A (taken).** Unpack every packing that has an implementation in Rust: Snappy, gzip, LZ4, zstd and Brotli in a Parquet file, LZ4 and zstd in an Arrow file. LZO has none in the Parquet crate and is refused by name (Z0612), and so is an encrypted file.
+- B. Unpack only what Zeff writes and what R and pandas write by default. A file a colleague packed with zstd or Brotli would be refused.
+
+*Decided, by the recommended options.* C for the writer and A for the reader. zstd reaches the Parquet and Arrow crates through a crate of the workspace named `zstd` (`kernel/zeff-zstd`), which answers the few calls they make with `ruzstd` and is put in the place of the C crate by a `[patch]` of the workspace. Level 9 of gzip gives no smaller a file than level 6, and Brotli is left to the reader, since R's own build does not read it.
+
+*What the owner may change.* The packing `save` uses is a setting of the writer. Should the owner prefer the specification's zstd at the price of option B, step 20 is where it is set.
+
+*Release.* 0.11.0. The reader at step 19, the writer at step 20. What the readers' file of the browser's build unpacks is settled at step 19b with its size measured.
+
+*Specification.* Language Reference, section 6.1: "Arrow files of other tools" no longer refuses zstd, a paragraph "Parquet files" is added, and "Saving" names gzip. Section 11: Z0612 and Z0613. Engine and Project Specification, section 8.7: the table of formats and "Parquet writing" name gzip at level 6. Logged.

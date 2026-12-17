@@ -374,7 +374,10 @@ fn every_message_of_an_arrow_file() {
             "finer_than_a_microsecond",
             "import(\"data/r_fine.arrow\")\n",
         ),
-        ("packed_with_zstd", "import(\"data/r_zstd.arrow\")\n"),
+        (
+            "packed_with_zstd",
+            "import(\"data/r_zstd.arrow\").n_rows()\n",
+        ),
         ("feather_version_1", "import(\"data/r_old.feather\")\n"),
         ("beyond_an_int", "import(\"data/r_beyond.arrow\")\n"),
         ("no_type_for_it", "import(\"data/r_no_type.arrow\")\n"),

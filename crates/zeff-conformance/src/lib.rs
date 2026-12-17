@@ -2285,6 +2285,78 @@ fn arrow_cases() -> Vec<Line> {
     ]
 }
 
+/// Parquet files read (release 0.11.0, step 19; Language Reference, section 6.1): the frame
+/// R's `arrow` wrote in each packing it has, the types no R vector has, a file of four row
+/// groups packed with zstd, a file that keeps no levels, nested columns, and `columns:`. An
+/// Arrow file R packed with zstd is read beside them. The four targets prove the unpacking of
+/// Snappy, gzip, LZ4 and zstd, each in Rust alone, and the reading identical.
+fn parquet_cases() -> Vec<Line> {
+    use std::path::Path;
+    use zeff_engine::fs::MemoryFileSystem;
+    use zeff_engine::project::Project;
+    let fs = MemoryFileSystem::new();
+    fs.add_file(
+        "/q/zeff.toml",
+        format!(
+            "[project]\nname = \"q\"\nzeff = \"{}\"\nedition = \"preview\"\n",
+            zeff_engine::VERSION
+        ),
+    );
+    let files: [(&str, &[u8]); 9] = [
+        (
+            "r_frame.parquet",
+            include_bytes!("../../../tests/reference/r/parquet_files/r_frame_snappy.parquet"),
+        ),
+        (
+            "r_gzip.parquet",
+            include_bytes!("../../../tests/reference/r/parquet_files/r_frame_gzip.parquet"),
+        ),
+        (
+            "r_zstd.parquet",
+            include_bytes!("../../../tests/reference/r/parquet_files/r_frame_zstd.parquet"),
+        ),
+        (
+            "r_lz4.parquet",
+            include_bytes!("../../../tests/reference/r/parquet_files/r_frame_lz4.parquet"),
+        ),
+        (
+            "r_types.parquet",
+            include_bytes!("../../../tests/reference/r/parquet_files/r_types.parquet"),
+        ),
+        (
+            "r_groups.parquet",
+            include_bytes!("../../../tests/reference/r/parquet_files/r_groups.parquet"),
+        ),
+        (
+            "r_levels.parquet",
+            include_bytes!(
+                "../../../tests/reference/r/parquet_files/r_frame_no_dictionary.parquet"
+            ),
+        ),
+        (
+            "r_nested.parquet",
+            include_bytes!("../../../tests/reference/r/parquet_files/r_nested.parquet"),
+        ),
+        (
+            "r_zstd.arrow",
+            include_bytes!("../../../tests/reference/r/arrow_files/r_frame_zstd.arrow"),
+        ),
+    ];
+    for (name, bytes) in files {
+        fs.add_file(format!("/q/data/{name}"), bytes);
+    }
+    let project = match Project::open(&fs, Path::new("/q")) {
+        Ok(project) => project,
+        Err(_) => return vec![text("parquet/read", "the project did not open")],
+    };
+    let read = "let r = import(\"data/r_frame.parquet\")\nr\nr.describe()\nimport(\"data/r_gzip.parquet\").select([i, x, s, f, o])\nimport(\"data/r_zstd.parquet\").select([d, t, p, dt])\nimport(\"data/r_lz4.parquet\", columns: [raw, l, i])\nimport(\"data/r_snappy.parquet\", columns: [dt, x..b, s])\nimport(\"data/r_types.parquet\")\nlet g = import(\"data/r_groups.parquet\")\ng.describe()\ng.tail(3)\ng.mean(x)\nimport(\"data/r_levels.parquet\", columns: [o, f]).describe()\nimport(\"data/r_nested.parquet\")\nimport(\"data/r_zstd.arrow\").select([i, x, s, f])\nimport(\"data/r_frame.parquet\", columns: [i, eye])\n";
+    let outcome = run_script(&fs, &project, "scripts/main.zeff", read);
+    vec![
+        text("parquet/read/stdout", &outcome.output.stdout),
+        text("parquet/read/stderr", &outcome.output.stderr),
+    ]
+}
+
 /// A built-in written in Zeff (release 0.5.0, step 9): the engine's fixture `builtin_fixture`,
 /// registered beside the shipped functions, run as a call, a method, with its default and on a
 /// column, so that the four targets prove the loader and the lifted body identical.
@@ -4665,6 +4737,7 @@ fn all_cases() -> Vec<Line> {
     lines.extend(time_cases());
     lines.extend(panel_cases());
     lines.extend(arrow_cases());
+    lines.extend(parquet_cases());
     lines.extend(builtin_fixture_cases());
     lines.extend(export_cases());
     lines.extend(tools_cases());

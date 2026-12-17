@@ -218,7 +218,12 @@ impl<'a> SchemaCache<'a> {
                 ));
             }
         };
-        let mut options = ReadOptions { text };
+        // A call with `columns:` is not sent here: the checker does not know the option yet
+        // and leaves such a frame to the run (release 0.11.0, step 24).
+        let mut options = ReadOptions {
+            text,
+            columns: None,
+        };
         chosen.settle(&mut options);
         let place = Place {
             path: &request.path,

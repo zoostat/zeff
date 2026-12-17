@@ -8,6 +8,7 @@ members = [
     "kernel/zeff-dates",
     "kernel/zeff-diagnostics",
     "kernel/zeff-hash",
+    "kernel/zeff-zstd",
     "packages/tier0/core",
     "packages/tier1/time",
     "packages/tier1/text",
@@ -82,6 +83,12 @@ zeff-lsp = { path = "crates/zeff-lsp" }
 zeff-testkit = { path = "tools/zeff-testkit" }
 zeff-validation = { path = "tools/zeff-validation" }
 zeff-bench = { path = "tools/zeff-bench" }
+
+# The Arrow and Parquet crates reach zstd through the crate `zstd`, which binds the reference C
+# code. The engine links no C on a path that bears a result, so the workspace's own crate of
+# that name, pure Rust, stands in its place (docs/decisions.md, release 0.11.0, step 19).
+[patch.crates-io]
+zstd = { path = "kernel/zeff-zstd" }
 
 # Determinism (Engine Specification, section 8.3, point 3): Rust never fuses multiply-add or
 # reorders floating-point operations unless asked, and nothing here asks. Integer overflow is

@@ -20,6 +20,7 @@ mod identity;
 mod ipc;
 mod logic;
 mod metadata;
+pub mod parquet;
 mod table;
 mod weights;
 
@@ -30,8 +31,10 @@ pub use declaration::{Frequency, Opaque, Relations, TypeDeclaration};
 pub use foreign::{Change, ForeignError};
 pub use grouping::{GroupError, Groups, Key, sort_rows};
 pub use ipc::{
-    FileContents, IpcError, file_schema as arrow_file_schema, read as read_ipc,
-    read_file as read_arrow_file, write as write_ipc, write_file as write_arrow_file,
+    FileContents, IpcError, file_names as arrow_file_names, file_schema as arrow_file_schema,
+    file_schema_columns as arrow_file_schema_columns, read as read_ipc,
+    read_file as read_arrow_file, read_file_columns as read_arrow_file_columns, write as write_ipc,
+    write_file as write_arrow_file,
 };
 pub use logic::{and, not, or};
 pub use metadata::{FrameMetadata, Metadata, MetadataKey, format_value_labels, parse_value_labels};

@@ -25,6 +25,8 @@ zeff-core.workspace = true
 pages-apart = ["zeff-engine/pages-apart"]
 # The same for the sample datasets, which travel as the sample data file of the build.
 data-apart = ["zeff-engine/data-apart"]
+# The same for the heavy readers of `import`, which are the readers' file of the build.
+readers-apart = ["zeff-engine/readers-apart"]
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen = "=0.2.130"

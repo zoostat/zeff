@@ -224,11 +224,11 @@ pub fn routine() -> ExitCode {
         )
     });
     timed(
-        "the registry and the datasets as the browser's build has them",
+        "the registry, the datasets and the readers as the browser's build has them",
         &mut parts,
         || {
-            // The two packages a build for the browser compiles otherwise (open decision
-            // #384, point 2), each tested natively with its feature on.
+            // The packages a build for the browser compiles otherwise (open decision #384,
+            // point 2), each tested natively with its feature on.
             let passed = run(
                 &mut cargo(&[
                     "test",
@@ -249,6 +249,18 @@ pub fn routine() -> ExitCode {
                     "data-apart",
                 ]),
                 &logs.join("browser-data.log"),
+            ) && run(
+                &mut cargo(&[
+                    "test",
+                    "--locked",
+                    "-p",
+                    "zeff-data",
+                    "--features",
+                    "readers-apart",
+                    "--test",
+                    "readers_apart",
+                ]),
+                &logs.join("browser-readers.log"),
             );
             (passed, String::new())
         },

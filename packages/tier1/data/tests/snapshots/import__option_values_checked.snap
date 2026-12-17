@@ -24,7 +24,7 @@ error[Z0401]: `thousands` of `import` must be a Str, but this is an Int
 1 | import("data/wages.csv", thousands: 5)
   |                                     ^ an Int
   |
-  = help: usage: `import(path, format: Str, delim: Str, quote: Str, decimal: Str, header: Bool = true, skip: Int = 0, encoding: Str = "utf-8", na_values: List, types: Record, names: keep | snake = keep, thousands: Str)`
+  = help: usage: `import(path, format: Str, delim: Str, quote: Str, decimal: Str, header: Bool = true, skip: Int = 0, columns: Vars, encoding: Str = "utf-8", na_values: List, types: Record, names: keep | snake = keep, thousands: Str)`
 
 error[Z0401]: `decimal:` and `thousands:` are both `,`
  --> scripts/main.zeff:1:51

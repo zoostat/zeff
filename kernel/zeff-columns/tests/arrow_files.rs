@@ -462,7 +462,7 @@ fn a_type_zeff_has_none_for_is_refused_with_its_column() {
 }
 
 #[test]
-fn several_batches_are_joined_and_lz4_is_unpacked() {
+fn several_batches_are_joined_and_lz4_and_zstd_are_unpacked() {
     let batch = |from: i32, words: [&str; 2], keys: [i8; 2]| -> Vec<(&'static str, ArrayRef)> {
         let levels = StringArray::from(vec!["lo", "mid", "hi"]);
         let factor =
@@ -501,7 +501,11 @@ fn several_batches_are_joined_and_lz4_is_unpacked() {
         ),
     ])
     .unwrap();
-    for compression in [None, Some(CompressionType::LZ4_FRAME)] {
+    for compression in [
+        None,
+        Some(CompressionType::LZ4_FRAME),
+        Some(CompressionType::ZSTD),
+    ] {
         let bytes = file_of(&batches, compression);
         let contents = read_arrow_file(&bytes).unwrap();
         assert_eq!(contents.table, expected, "{compression:?}");
@@ -540,6 +544,123 @@ fn several_batches_are_joined_and_lz4_is_unpacked() {
         writer.finish().unwrap();
     }
     assert_eq!(read_arrow_file(&stream).unwrap().table, expected);
+}
+
+#[test]
+fn the_dictionaries_of_a_stream_are_joined_as_levels() {
+    // A stream may give a column a new dictionary with each batch. The levels are those of
+    // the first, in its order, then each value of a later one that the earlier ones lack,
+    // with the values no row has.
+    let batch = |levels: &[&str], keys: &[Option<i8>]| -> ArrayRef {
+        Arc::new(
+            DictionaryArray::<Int8Type>::try_new(
+                Int8Array::from(keys.to_vec()),
+                Arc::new(StringArray::from(levels.to_vec())),
+            )
+            .unwrap(),
+        )
+    };
+    let batches = [
+        batch(&["b", "a"], &[Some(1), Some(0), None]),
+        batch(&["a", "c", "spare"], &[Some(1), Some(0)]),
+        batch(&[], &[None, None]),
+        batch(&["spare", "b", "d"], &[Some(2), None, Some(1)]),
+    ];
+    let schema = Arc::new(Schema::new(vec![Field::new(
+        "g",
+        batches[0].data_type().clone(),
+        true,
+    )]));
+    let mut stream = Vec::new();
+    {
+        let mut writer = StreamWriter::try_new(&mut stream, &schema).unwrap();
+        for batch in &batches {
+            writer
+                .write(&RecordBatch::try_new(schema.clone(), vec![batch.clone()]).unwrap())
+                .unwrap();
+        }
+        writer.finish().unwrap();
+    }
+    let table = read_arrow_file(&stream).unwrap().table;
+    let g = table.column("g").unwrap();
+    assert_eq!(g.levels(), Some(vec!["b", "a", "c", "spare", "d"]));
+    assert_eq!(
+        values(g),
+        [
+            "<a>", "<b>", "NA", "<c>", "<a>", "NA", "NA", "<d>", "NA", "<b>"
+        ]
+    );
+}
+
+#[test]
+fn a_dictionary_of_no_values_is_a_category_of_missing_values() {
+    let none = DictionaryArray::<Int8Type>::try_new(
+        Int8Array::from(vec![None, None, None]),
+        Arc::new(StringArray::from(Vec::<&str>::new())),
+    )
+    .unwrap();
+    let (column, changes) = read_one(Arc::new(none));
+    assert_eq!(column.ty(), ColumnType::Category);
+    assert_eq!(column.levels(), Some(vec![]));
+    assert_eq!(values(&column), ["NA", "NA", "NA"]);
+    assert_eq!(changes, []);
+}
+
+#[test]
+fn the_columns_asked_for_are_read_in_the_order_asked() {
+    let bytes = file_of(
+        &[vec![
+            ("id", Arc::new(Int32Array::from(vec![1, 2])) as ArrayRef),
+            (
+                "word",
+                Arc::new(StringArray::from(vec!["a", "b"])) as ArrayRef,
+            ),
+            (
+                "x",
+                Arc::new(Float64Array::from(vec![0.5, 1.5])) as ArrayRef,
+            ),
+        ]],
+        None,
+    );
+    let whole = read_arrow_file(&bytes).unwrap().table;
+    let asked = ["x".to_owned(), "id".to_owned()];
+    let some = zeff_columns::read_arrow_file_columns(&bytes, Some(&asked))
+        .unwrap()
+        .table;
+    assert_eq!(some.names(), ["x", "id"]);
+    assert_eq!(some.column("x"), whole.column("x"));
+    assert_eq!(some.column("id"), whole.column("id"));
+    assert_eq!(
+        zeff_columns::read_arrow_file_columns(&bytes, None)
+            .unwrap()
+            .table,
+        whole
+    );
+    // The names and the types of the columns asked for come from the schema alone, and are
+    // those the read gives.
+    assert_eq!(
+        zeff_columns::arrow_file_names(&bytes).unwrap(),
+        ["id", "word", "x"]
+    );
+    assert_eq!(
+        zeff_columns::arrow_file_schema_columns(&bytes, &asked).unwrap(),
+        [
+            ("x".to_owned(), ColumnType::Float),
+            ("id".to_owned(), ColumnType::Int)
+        ]
+    );
+    assert_eq!(
+        zeff_columns::arrow_file_schema_columns(&bytes, &["X".to_owned()]).unwrap_err(),
+        zeff_columns::read_arrow_file_columns(&bytes, Some(&["X".to_owned()])).unwrap_err()
+    );
+    let missing = zeff_columns::read_arrow_file_columns(&bytes, Some(&["X".to_owned()]));
+    assert_eq!(
+        missing.unwrap_err(),
+        IpcError::NoColumn {
+            name: "X".to_owned(),
+            names: ["id", "word", "x"].map(str::to_owned).to_vec(),
+        }
+    );
 }
 
 #[test]

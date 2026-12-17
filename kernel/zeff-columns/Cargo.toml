@@ -12,11 +12,26 @@ workspace = true
 [dependencies]
 arrow-array = { version = "=60.0.0", default-features = false }
 arrow-schema = { version = "=60.0.0", default-features = false }
-arrow-ipc = { version = "=60.0.0", default-features = false, features = ["lz4"] }
+arrow-ipc = { version = "=60.0.0", default-features = false, features = ["lz4", "zstd"] }
 arrow-buffer = { version = "=60.0.0", default-features = false }
 arrow-select = { version = "=60.0.0", default-features = false }
+# Parquet files (the module `parquet`). Only the features used: the Arrow reader, and each
+# compression other writers use, every one of them in pure Rust. `zstd` is the workspace's own
+# crate of that name. LZO has no implementation in the Parquet crate and is refused by name.
+parquet = { version = "=60.0.0", default-features = false, features = ["arrow", "snap", "flate2-rust_backend", "lz4", "brotli", "zstd"] }
+# The Parquet crate reads from bytes of this kind.
+bytes = { version = "=1.12.1", default-features = false, features = ["std"] }
+# The workspace's own crate of this name (see the workspace's `[patch]`), named here so that
+# the feature below reaches it.
+zstd = { version = "=0.14.5", default-features = false }
 zeff-dates.workspace = true
 zeff-numeric.workspace = true
+
+[features]
+# The engine's file for the browser: an Arrow file packed with zstd is refused by name, and the
+# unpacking is not linked. The Parquet reader is not called in that build and so is not linked
+# either (release 0.11.0, steps 19 and 19b).
+readers-apart = ["zstd/apart"]
 
 [dev-dependencies]
 proptest = "=1.12.0"

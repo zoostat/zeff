@@ -122,17 +122,33 @@ jobs:
           ZEFF_VALIDATION: ${{ github.workspace }}/target/validation
         run: cargo test --workspace --locked
 
-      # The two packages that are built otherwise for the browser (open decision #384, point
-      # 2), tested natively as that build has them: the registry with its help pages apart and
-      # the datasets with their data apart. The browser's build itself is tested in the job
-      # `identity (wasm)`.
-      - name: Test the registry and the datasets as the browser's build has them
+      # The packages that are built otherwise for the browser (open decision #384, point 2),
+      # tested natively as that build has them: the registry with its help pages apart, the
+      # datasets with their data apart, and `import` with the heavy readers apart. The
+      # browser's build itself is tested in the job `identity (wasm)`.
+      - name: Test the registry, the datasets and the readers as the browser's build has them
         run: |
           cargo test --locked -p zeff-registry --features pages-apart
           cargo test --locked -p zeff-datasets --features data-apart
+          cargo test --locked -p zeff-data --features readers-apart --test readers_apart
 
       - name: The validation record is what the tests measured
         run: cargo run --locked -p xtask -- validation --check
+
+      # Parquet files as `pyarrow` writes them (release 0.11.0, step 19): the script writes
+      # the files and what `pyarrow` itself reads from each, and the test reads each as
+      # `import` does and compares. `pyarrow` is a tool of this job alone: it is not on the
+      # machine the other references are made on, so the files are not kept in the repository.
+      - name: Install the Python the references were made with
+        uses: actions/setup-python@v5
+        with:
+          python-version-file: tests/reference/.python-version
+
+      - name: Zeff reads the Parquet files pyarrow writes to the frames pyarrow reads
+        run: |
+          python3 -m pip install --quiet pyarrow==25.0.1
+          python3 -I tests/reference/pyarrow_files.py "$RUNNER_TEMP/pyarrow_files"
+          ZEFF_PYARROW_FILES="$RUNNER_TEMP/pyarrow_files" cargo test --locked -p zeff-data --test parquet_pyarrow -- --ignored --nocapture
 
       - name: The measured layouts beside those of dot, the crossings of both printed
         env:
@@ -333,8 +349,13 @@ jobs:
       - name: Test the measuring script
         run: node --test tools/bundle/measure.test.cjs
 
+      # This build is the whole engine in one file, with every help page, every sample
+      # dataset and every reader inside, so that the conformance cases can run in it. No
+      # visitor has been sent it since release 0.11.0, step 13a: what a browser loads is the
+      # worker build measured further down, which is held to the 5 MB of risk R4. So this
+      # file is held to its cold start, and to 8 MB so that a jump in its size is still seen.
       - name: Measure the compressed bundle and the cold start (risks R2 and R4)
-        run: node tools/bundle/measure.cjs wasm-pkg zeff_conformance bundle/bundle.json
+        run: node tools/bundle/measure.cjs wasm-pkg zeff_conformance bundle/bundle.json --limit-bytes 8000000
 
       - name: Keep the measurements
         if: always()
@@ -349,7 +370,8 @@ jobs:
       # What a visitor's browser is sent is the engine without the full help pages and the
       # sample datasets (open decision #384, point 2): the build with `pages-apart` keeps of
       # each page what a start needs, and the one with `data-apart` what it must know of each
-      # dataset. A native build of the same sources writes the whole pages as the help file
+      # dataset. The build with `readers-apart` leaves the Parquet reader and the unpacking
+      # of zstd out of the engine's file (release 0.11.0, step 19). A native build of the same sources writes the whole pages as the help file
       # and the datasets as the sample data file, with every page as it prints it, for the
       # worker's tests to give to the engine and to compare.
       - name: Write the help file and the sample data file of this build
@@ -359,7 +381,7 @@ jobs:
         env:
           RUSTFLAGS: -C target-feature=+simd128 -C link-arg=-zstack-size=8388608
         run: |
-          cargo build --release --locked -p zeff-web --features pages-apart,data-apart --target wasm32-unknown-unknown
+          cargo build --release --locked -p zeff-web --features pages-apart,data-apart,readers-apart --target wasm32-unknown-unknown
           wasm-bindgen --target nodejs --out-dir web-pkg target/wasm32-unknown-unknown/release/zeff_web.wasm
 
       # A limit in minutes: a test that waits for a message that never comes would hold the

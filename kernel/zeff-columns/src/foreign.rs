@@ -55,6 +55,9 @@ pub enum Change {
     DecimalAsFloat,
     /// A time of day was read as text.
     TimeOfDayAsText,
+    /// The file keeps the values of a category without its levels, as a Parquet file does
+    /// where the writer made no dictionary. The levels are the values met, in the order met.
+    LevelsNotKept,
 }
 
 /// Why a column of another tool's file is not read.
@@ -427,9 +430,15 @@ pub fn column_from(array: &ArrayRef, ordered: bool) -> Result<(Column, Vec<Chang
                         })
                         .collect();
                     let keys = dictionary.keys();
-                    let positions = dictionary.normalized_keys();
+                    // A dictionary of no values has no place to give for a row, and every
+                    // row of such a column is missing.
+                    let positions = if codes.is_empty() {
+                        Vec::new()
+                    } else {
+                        dictionary.normalized_keys()
+                    };
                     let values = (0..array.len()).map(|row| {
-                        (!keys.is_null(row))
+                        (!keys.is_null(row) && !codes.is_empty())
                             .then(|| codes[positions[row]])
                             .flatten()
                     });

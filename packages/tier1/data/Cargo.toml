@@ -20,6 +20,12 @@ zeff-registry.workspace = true
 unicode-normalization = "=0.1.26"
 encoding_rs = "=0.8.44"
 
+[features]
+# The engine's file for the browser leaves the heavy readers out, Parquet first, and takes
+# them from the readers' file of the same build (risk R4; the ruling of step 13c; release
+# 0.11.0, steps 19 and 19b).
+readers-apart = ["zeff-columns/readers-apart"]
+
 [dev-dependencies]
 zeff-validation.workspace = true
 zeff-testkit.workspace = true

@@ -22,7 +22,7 @@ fn go(script: &str) -> (i32, String, String) {
 const FRAMES: &str = "let w = dataset(wages).where(year == 2019)\nlet wide = frame(firm = [1, 2], region = [\"North\", \"South\"], sales_2010 = [120, 80], sales_2011 = [130, NA])\nlet long = frame(firm = [1, 1, 2, 2], region = [\"North\", \"North\", \"South\", \"South\"], year = [2010, 2011, 2010, 2011], sales = [120, 130, 80, NA])\nlet other = w.select([worker, year, hours]).rename(h = hours)\n";
 
 /// A function, its parameter, the call with a range and the call with the names written out.
-const CASES: [(&str, &str, &str, &str, &str); 40] = [
+const CASES: [(&str, &str, &str, &str, &str); 41] = [
     (
         "core",
         "vars",
@@ -232,6 +232,14 @@ const CASES: [(&str, &str, &str, &str, &str); 40] = [
         "by",
         "w.aggregate(m = mean(wage), by: [union..female])",
         "w.aggregate(m = mean(wage), by: [union, female])",
+    ),
+    // The range runs over the columns of the file, since `import` has no frame yet.
+    (
+        "data",
+        "import",
+        "columns",
+        "import(\"zeff:wages.arrow\", columns: [educ..age]).head(3)",
+        "import(\"zeff:wages.arrow\", columns: [educ, exper, age]).head(3)",
     ),
     (
         "data",

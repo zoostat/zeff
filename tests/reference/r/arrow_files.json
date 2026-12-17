@@ -497,6 +497,7 @@
  "frame_files": [
   "r_frame.arrow",
   "r_frame_plain.arrow",
+  "r_frame_zstd.arrow",
   "r_frame.arrows"
  ],
  "types": {

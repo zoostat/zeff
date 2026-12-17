@@ -320,6 +320,8 @@ arrow/save/panel.arrow 4bc3ece5b7a0d88e
 arrow/save/empty.arrow 1b5acb20a71386cb
 arrow/read/stdout 386f4d1ba8c5c385
 arrow/read/stderr f95cfe0cd6b6e2bb
+parquet/read/stdout 9f2134109f76290a
+parquet/read/stderr 97eb7861f132d76a
 functions/builtin_fixture/stdout f19d59bd7f5b7fe5
 functions/builtin_fixture/stderr cbf29ce484222325
 export/sample.docx ad1de2be3c3ae8b1

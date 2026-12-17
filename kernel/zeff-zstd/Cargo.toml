@@ -1,0 +1,22 @@
+[package]
+name = "zstd"
+description = "Engine kernel: the zstd calls of the Arrow and Parquet crates, answered in pure Rust."
+# The version the Arrow and Parquet crates ask for. The workspace's `[patch]` puts this crate in
+# the place of the one on crates.io, which binds the reference C code (docs/decisions.md,
+# release 0.11.0, step 19).
+version = "0.14.5"
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[features]
+# The engine's file for the browser leaves the unpacking and packing out: with this feature
+# every call answers that zstd is not in this build, and none of `ruzstd` is linked. The
+# readers' file of the same build has it whole (release 0.11.0, steps 19 and 19b).
+apart = []
+
+[dependencies]
+ruzstd = "=0.9.1"

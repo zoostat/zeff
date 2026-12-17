@@ -1,0 +1,372 @@
+---
+source: packages/tier1/data/tests/parquet.rs
+expression: "shown(&files, &cases)"
+---
+=== read_with_its_notes (exit 0) ===
+frame: 7 rows × 13 variables
+
+                i        x   s           b       f    o     d            t
+  1             1      1.5   a           true    lo   lo    2024-01-31   2024-01-31T09:30:00
+  2            NA       NA   NA          NA      hi   hi    NA           NA
+  3             3       NA   ç           false   NA   mid   1969-12-31   1969-12-31T23:59:59.500000
+  4   -2147483647     -Inf               true    lo   NA    1970-01-01   1970-01-01T00:00:00
+  5             0      0.1   two
+lines   true    hi   lo    2000-02-29   2000-02-29T12:00:00
+  6             7   1e+300    padded     false   hi   mid   1900-03-01   2024-07-01T00:00:01
+  7             8        0   NA          NA      lo   hi    9999-12-31   1999-12-31T23:59:59
+
+      p                     dt          l          r            raw
+  1   2024-01-31T08:30:00   00:01:30    <list 3>   <record 2>   <bytes 3 B>
+  2   NA                    NA          NA         <record 2>   NA
+  3   2024-07-01T10:00:00   01:00       <list 2>   <record 2>   <bytes 0 B>
+  4   2024-03-31T01:30:00   00:00       <list 0>   <record 2>   <bytes 1 B>
+  5   2024-10-27T00:30:00   -00:00:05   <list 1>   <record 2>   <bytes 2 B>
+  6   1970-01-01T00:00:00   3d 04:00    <list 2>   <record 2>   <bytes 3 B>
+  7   1999-12-31T23:00:00   00:00       <list 1>   <record 2>   <bytes 1 B>
+--- stderr ---
+note: data/r_frame.parquet read as Parquet: 7 rows × 13 variables, types as the file gives them. The file carries 2 categories (line 1)
+note: 1 value of x read as NA from NaN (line 1)
+note: p holds times of the zone Europe/Paris. The instants are kept, and are shown in UTC (line 1)
+
+=== packed_with_zstd (exit 0) ===
+7
+--- stderr ---
+note: data/r_zstd.parquet read as Parquet: 7 rows × 13 variables, types as the file gives them. The file carries 2 categories (line 1)
+note: 1 value of x read as NA from NaN (line 1)
+note: p holds times of the zone Europe/Paris. The instants are kept, and are shown in UTC (line 1)
+
+=== packed_with_gzip (exit 0) ===
+7
+--- stderr ---
+note: data/r_gzip.parquet read as Parquet: 7 rows × 13 variables, types as the file gives them. The file carries 2 categories (line 1)
+note: 1 value of x read as NA from NaN (line 1)
+note: p holds times of the zone Europe/Paris. The instants are kept, and are shown in UTC (line 1)
+
+=== packed_with_lz4 (exit 0) ===
+7
+--- stderr ---
+note: data/r_lz4.parquet read as Parquet: 7 rows × 13 variables, types as the file gives them. The file carries 2 categories (line 1)
+note: 1 value of x read as NA from NaN (line 1)
+note: p holds times of the zone Europe/Paris. The instants are kept, and are shown in UTC (line 1)
+
+=== the_short_ending (exit 0) ===
+13
+--- stderr ---
+note: data/r_plain.pq read as Parquet: 7 rows × 13 variables, types as the file gives them. The file carries 2 categories (line 1)
+note: 1 value of x read as NA from NaN (line 1)
+note: p holds times of the zone Europe/Paris. The instants are kept, and are shown in UTC (line 1)
+
+=== types_with_their_notes (exit 0) ===
+frame: 3 rows × 14 variables
+
+        i8     u16          u32                u64     f32      dec   big   d64          ts_s
+  1   -128       0            0                  0     0.5   123.45   a     2024-01-31   2024-01-31T09:30:00
+  2     NA      NA           NA                 NA      NA       NA   NA    NA           NA
+  3    127   65535   4294967295   9007199254740992   -2.25    -0.05   ç     1969-12-31   1969-12-31T23:59:59
+
+      ts_ns                 tod        dur_ms      dict_n   fixed
+  1   2024-01-31T09:30:00   09:30:00   00:01:30       2.5   <list 2>
+  2   NA                    NA         NA              NA   <list 2>
+  3   1969-12-31T23:59:59   23:59:59   -00:00:05       10   <list 2>
+--- stderr ---
+note: data/r_types.parquet read as Parquet: 3 rows × 14 variables, types as the file gives them. The file carries no labels, value labels or categories (line 1)
+note: dec is a fixed-point decimal in the file and is read as Float, each value as the nearest one (line 1)
+note: tod is a time of day, which is read as text such as "09:30:00" (line 1)
+
+=== a_file_that_keeps_no_levels (exit 0) ===
+frame: 7 rows × 2 variables
+
+  variable   type       non-missing   missing   example
+  f          Category             6         1   lo (2 levels)
+  o          Category             6         1   lo (3 levels)
+--- stderr ---
+note: data/r_levels.parquet read as Parquet: 7 rows × 13 variables, types as the file gives them. The file carries 2 categories (line 1)
+note: 1 value of x read as NA from NaN (line 1)
+note: the file keeps the values of f without its levels. The levels are the values met, in the order they are met (line 1)
+note: the file keeps the values of o without its levels. The levels are the values met, in the order they are met (line 1)
+note: p holds times of the zone Europe/Paris. The instants are kept, and are shown in UTC (line 1)
+
+=== nested_columns (exit 0) ===
+frame: 3 rows × 4 variables
+
+      id   deep       rows       rec
+  1    1   <list 2>   <list 2>   <record 2>
+  2    2   NA         <list 0>   <record 2>
+  3    3   <list 1>   NA         <record 2>
+--- stderr ---
+note: data/r_nested.parquet read as Parquet: 3 rows × 4 variables, types as the file gives them. The file carries no labels, value labels or categories (line 1)
+
+=== no_rows (exit 0) ===
+frame: 0 rows × 13 variables
+
+     i   x   s   b   f   o   d   t   p   dt   l   r   raw
+--- stderr ---
+note: data/r_no_rows.parquet read as Parquet: 0 rows × 13 variables, types as the file gives them. The file carries 2 categories (line 1)
+note: p holds times of the zone Europe/Paris. The instants are kept, and are shown in UTC (line 1)
+
+=== finer_than_a_microsecond (exit 0) ===
+frame: 3 rows × 1 variable
+
+      at
+  1   2024-01-31T09:30:00.123456
+  2   NA
+  3   1969-12-31T23:59:59.999999
+--- stderr ---
+note: data/r_fine.parquet read as Parquet: 3 rows × 1 variable, types as the file gives them. The file carries no labels, value labels or categories (line 1)
+note: 2 values of at finer than a microsecond were cut to the microsecond (line 1)
+
+=== some_columns_in_the_order_asked (exit 0) ===
+frame: 7 rows × 3 variables
+
+      raw                     i   o
+  1   <bytes 3 B>             1   lo
+  2   NA                     NA   hi
+  3   <bytes 0 B>             3   mid
+  4   <bytes 1 B>   -2147483647   NA
+  5   <bytes 2 B>             0   lo
+  6   <bytes 3 B>             7   mid
+  7   <bytes 1 B>             8   hi
+--- stderr ---
+note: data/r_frame.parquet read as Parquet: 7 rows × 3 variables of the file's 13, types as the file gives them. These carry 1 category (line 1)
+
+=== a_column_the_file_has_not (exit 1) ===
+--- stderr ---
+error[Z0101]: no column `eye` in `data/r_frame.parquet`
+ --> scripts/main.zeff:1:41
+  |
+1 | import("data/r_frame.parquet", columns: [raw, eye])
+  |                                         ^^^^^^^^^^ named in `columns:`, but not in the file
+  |
+  = help: the file has: i, x, s, b, f, o, d, t and 5 more
+
+=== no_columns_asked (exit 1) ===
+--- stderr ---
+error[Z0219]: `[]` alone has no type
+ --> scripts/main.zeff:1:41
+  |
+1 | import("data/r_frame.parquet", columns: [])
+  |                                         ^^ an empty list of what?
+  |
+  = help: where a parameter takes the list, its type is known. Elsewhere give one value
+
+=== a_column_asked_twice_is_read_once (exit 0) ===
+frame: 7 rows × 2 variables
+
+                i        x
+  1             1      1.5
+  2            NA       NA
+  3             3       NA
+  4   -2147483647     -Inf
+  5             0      0.1
+  6             7   1e+300
+  7             8        0
+--- stderr ---
+note: data/r_frame.parquet read as Parquet: 7 rows × 2 variables of the file's 13, types as the file gives them. These carry no labels, value labels or categories (line 1)
+note: 1 value of x read as NA from NaN (line 1)
+
+=== a_range_of_columns_and_one_more (exit 0) ===
+frame: 7 rows × 4 variables
+
+      raw                x   s           b
+  1   <bytes 3 B>      1.5   a           true
+  2   NA                NA   NA          NA
+  3   <bytes 0 B>       NA   ç           false
+  4   <bytes 1 B>     -Inf               true
+  5   <bytes 2 B>      0.1   two
+lines   true
+  6   <bytes 3 B>   1e+300    padded     false
+  7   <bytes 1 B>        0   NA          NA
+--- stderr ---
+note: data/r_frame.parquet read as Parquet: 7 rows × 4 variables of the file's 13, types as the file gives them. These carry no labels, value labels or categories (line 1)
+note: 1 value of x read as NA from NaN (line 1)
+
+=== a_range_that_runs_backwards (exit 1) ===
+--- stderr ---
+error[Z0401]: the range `b..x` runs backwards: `x` comes before `b` in `data/r_frame.parquet`
+ --> scripts/main.zeff:1:41
+  |
+1 | import("data/r_frame.parquet", columns: [b..x])
+  |                                         ^^^^^^ a range runs from an earlier column to a later one
+  |
+  = help: the file has: i, x, s, b, f, o, d, t and 5 more
+
+=== a_range_to_a_column_the_file_lacks (exit 1) ===
+--- stderr ---
+error[Z0101]: no column `eye` in `data/r_frame.parquet`
+ --> scripts/main.zeff:1:41
+  |
+1 | import("data/r_frame.parquet", columns: [l..eye])
+  |                                         ^^^^^^^^ named in `columns:`, but not in the file
+  |
+  = help: the file has: i, x, s, b, f, o, d, t and 5 more
+
+=== columns_of_a_text_file (exit 1) ===
+--- stderr ---
+error[Z0401]: `columns:` does not apply to delimited text
+ --> scripts/main.zeff:1:35
+  |
+1 | import("data/wages.csv", columns: [wage])
+  |                                   ^^^^^^ an option for Parquet and Arrow
+  |
+  = help: leave `columns:` out, and keep the columns wanted with `select`. A file of delimited text is read whole
+
+=== beyond_an_int (exit 1) ===
+--- stderr ---
+error[Z0606]: row 2 of `data/r_beyond.parquet` holds 9223372036854775808 in column `n`, which is beyond an Int
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/r_beyond.parquet")
+  | ^^^^^^ column `n` is read as Int
+  |
+  = help: an Int holds whole numbers up to 9,223,372,036,854,775,807. Write the column as a decimal number or as text in the program that made the file
+
+=== no_type_for_it (exit 1) ===
+--- stderr ---
+error[Z0613]: column `gap` of `data/r_no_type.parquet` is of a type Zeff has none for: Decimal256(40, 2)
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/r_no_type.parquet")
+  |        ^^^^^^^^^^^^^^^^^^^^^^^^ a column that cannot be read
+  |
+  = help: write the file without the column, or turn it into numbers or text in the program that made the file
+
+=== no_type_for_it_left_out (exit 0) ===
+frame: 2 rows × 1 variable
+
+      id
+  1    1
+  2    2
+--- stderr ---
+note: data/r_no_type.parquet read as Parquet: 2 rows × 1 variable of the file's 2, types as the file gives them. These carry no labels, value labels or categories (line 1)
+
+=== cut_short (exit 1) ===
+--- stderr ---
+error[Z0612]: `data/cut.parquet` is not a whole Parquet file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/cut.parquet")
+  |        ^^^^^^^^^^^^^^^^^^ the file is damaged, cut short, or not a Parquet file
+  |
+  = help: write the file again from the program that made it
+  = help: the Parquet reader says: the file does not end as a Parquet file does
+
+=== the_end_missing (exit 1) ===
+--- stderr ---
+error[Z0612]: `data/no_end.parquet` is not a whole Parquet file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/no_end.parquet")
+  |        ^^^^^^^^^^^^^^^^^^^^^ the file is damaged, cut short, or not a Parquet file
+  |
+  = help: write the file again from the program that made it
+  = help: the Parquet reader says: the file does not end as a Parquet file does
+
+=== text_named_parquet (exit 1) ===
+--- stderr ---
+error[Z0612]: `data/text.parquet` is not a Parquet file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/text.parquet")
+  |        ^^^^^^^^^^^^^^^^^^^ it does not begin as a Parquet file does
+  |
+  = help: a file of delimited text is read with `format: "csv"`, whatever its name. A Parquet file is written by R's `arrow::write_parquet` or by `pandas.DataFrame.to_parquet`
+
+=== text_given_as_parquet (exit 1) ===
+--- stderr ---
+error[Z0612]: `data/wages.csv` is not a Parquet file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/wages.csv", format: "parquet")
+  |        ^^^^^^^^^^^^^^^^ it does not begin as a Parquet file does
+  |
+  = help: a file of delimited text is read with `format: "csv"`, whatever its name. A Parquet file is written by R's `arrow::write_parquet` or by `pandas.DataFrame.to_parquet`
+
+=== parquet_named_csv (exit 1) ===
+--- stderr ---
+error[Z0612]: `data/renamed.csv` is a Parquet file, not delimited text
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/renamed.csv").n_rows()
+  |        ^^^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: read it with `format: "parquet"`, or give the file the extension `.parquet`
+
+=== parquet_given_as_csv (exit 1) ===
+--- stderr ---
+error[Z0612]: `data/r_frame.parquet` is a Parquet file, not delimited text
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/r_frame.parquet", format: "csv")
+  |        ^^^^^^^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: read it with `format: "parquet"`, or give the file the extension `.parquet`
+
+=== parquet_given_as_arrow (exit 1) ===
+--- stderr ---
+error[Z0612]: `data/r_frame.parquet` is a Parquet file, not an Arrow file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/r_frame.parquet", format: "arrow")
+  |        ^^^^^^^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: read it with `format: "parquet"`, or give the file the extension `.parquet`
+
+=== an_empty_file (exit 1) ===
+--- stderr ---
+error[Z0612]: `data/empty.parquet` is an empty file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/empty.parquet")
+  |        ^^^^^^^^^^^^^^^^^^^^ a file of no bytes
+  |
+  = help: write the file again from the program that made it
+
+=== an_encrypted_file (exit 1) ===
+--- stderr ---
+error[Z0612]: `data/locked.parquet` is an encrypted Parquet file, which `import` does not read
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/locked.parquet")
+  |        ^^^^^^^^^^^^^^^^^^^^^ its columns cannot be read without the key
+  |
+  = help: write the file again without encryption, in the program that holds the key
+
+=== an_option_of_text_files (exit 1) ===
+--- stderr ---
+error[Z0401]: `delim:` does not apply to a Parquet file
+ --> scripts/main.zeff:1:39
+  |
+1 | import("data/r_frame.parquet", delim: ";")
+  |                                       ^^^ an option for delimited text
+  |
+  = help: leave `delim:` out. Parquet files hold each value with its type and its missing values, so the options for reading text have nothing to act on
+
+=== a_cleaning_option_not_applied (exit 1) ===
+--- stderr ---
+error[Z0401]: `na_values:` does not apply to a Parquet file
+ --> scripts/main.zeff:1:43
+  |
+1 | import("data/r_frame.parquet", na_values: ["NA"])
+  |                                           ^^^^^^ not applied to Parquet files
+  |
+  = help: leave `na_values:` out. Parquet files hold each value with its type and its missing values, so the options for reading text have nothing to act on
+
+=== types_not_applied (exit 1) ===
+--- stderr ---
+error[Z0401]: `types:` does not apply to a Parquet file
+ --> scripts/main.zeff:1:39
+  |
+1 | import("data/r_frame.parquet", types: {i: Float})
+  |                                       ^^^^^^^^^^ not applied to Parquet files
+  |
+  = help: leave `types:` out. Parquet files hold each value with its type and its missing values, so the options for reading text have nothing to act on
+
+=== not_yet_written (exit 1) ===
+--- stderr ---
+error[Z0716]: `save` writes Parquet files from release 0.11.0. This release writes CSV, TSV and Arrow
+ --> scripts/main.zeff:1:21
+  |
+1 | dataset(wages).save("w.parquet")
+  |                     ^^^^^^^^^^^ Parquet arrives with release 0.11.0
+  |
+  = help: write `.csv` or `.tsv` for now, or `.arrow`, which keeps every type and label

@@ -1,7 +1,9 @@
 //! `import(path, ...)`: read a data file into a frame (Language Reference, section 6.1).
 
 use crate::csv::{CsvOptions, NameRule, TypeSpec};
-use crate::reader::{Place, ReadOptions, Refused, choose, format_named, import_params, not_taken};
+use crate::reader::{
+    Asked, Place, ReadOptions, Refused, choose, format_named, import_params, not_taken,
+};
 use zeff_core::display::format_float;
 use zeff_core::runtime::{Args, CallContext, Fail, fail};
 use zeff_core::value::{Frame, Value};
@@ -17,11 +19,12 @@ const QUOTE: usize = 3;
 const DECIMAL: usize = 4;
 const HEADER: usize = 5;
 const SKIP: usize = 6;
-const ENCODING: usize = 7;
-const NA_VALUES: usize = 8;
-const TYPES: usize = 9;
-const NAMES: usize = 10;
-const THOUSANDS: usize = 11;
+const COLUMNS: usize = 7;
+const ENCODING: usize = 8;
+const NA_VALUES: usize = 9;
+const TYPES: usize = 10;
+const NAMES: usize = 11;
+const THOUSANDS: usize = 12;
 
 pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> {
     let Some(Value::Str(path)) = args.take(PATH) else {
@@ -249,14 +252,41 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
                         format!("an option for {}", owners.join(" and "))
                     },
                 )
-                .help(format!(
-                    "leave `{name}:` out. {} files hold each value with its type and its missing values, so the options for reading text have nothing to act on",
-                    format.label
-                )),
+                .help(if name == "columns" {
+                    format!(
+                        "leave `columns:` out, and keep the columns wanted with `select`. A file of {} is read whole",
+                        format.what
+                    )
+                } else {
+                    format!(
+                        "leave `{name}:` out. {} files hold each value with its type and its missing values, so the options for reading text have nothing to act on",
+                        format.label
+                    )
+                }),
             ));
         }
     }
-    let mut options = ReadOptions { text: options };
+    // The columns asked for, as the file names them. The reader finds them in the file, a
+    // range among them by the order of the file's columns, and takes each once.
+    let columns = match crate::verbs::vars_of(&args, COLUMNS) {
+        names if names.is_empty() && args.get(COLUMNS).is_none() => None,
+        names => {
+            let span = ctx.span_of(COLUMNS);
+            if names.is_empty() {
+                return Err(fail(
+                    Diagnostic::error("Z0401", "`columns:` names no column")
+                        .in_file(ctx.script)
+                        .primary(span, "an empty list")
+                        .help("name the columns to read, as in `columns: [id, wage]`, or leave `columns:` out to read them all"),
+                ));
+            }
+            Some(Asked { names, span })
+        }
+    };
+    let mut options = ReadOptions {
+        text: options,
+        columns,
+    };
     chosen.settle(&mut options);
     let place = Place {
         path: &path,
@@ -351,6 +381,7 @@ mod tests {
             ("decimal", DECIMAL),
             ("header", HEADER),
             ("skip", SKIP),
+            ("columns", COLUMNS),
             ("encoding", ENCODING),
             ("na_values", NA_VALUES),
             ("types", TYPES),
@@ -359,6 +390,6 @@ mod tests {
         ] {
             assert_eq!(position(name), at, "{name}");
         }
-        assert_eq!(crate::reader::import_params().len(), 12);
+        assert_eq!(crate::reader::import_params().len(), 13);
     }
 }

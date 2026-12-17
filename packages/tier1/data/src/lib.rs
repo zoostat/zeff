@@ -13,6 +13,7 @@ pub mod merge;
 pub mod names;
 pub mod panel;
 pub mod panel_functions;
+pub mod parquet;
 pub mod reader;
 pub mod reducers;
 pub mod reshape;

@@ -1,0 +1,66 @@
+---
+source: packages/tier1/data/tests/parquet.rs
+expression: "shown(&files, &cases)"
+---
+=== some_columns_of_an_arrow_file (exit 0) ===
+frame: 7 rows × 2 variables
+
+      dt          s
+  1   00:01:30    a
+  2   NA          NA
+  3   01:00       ç
+  4   00:00
+  5   -00:00:05   two
+lines
+  6   3d 04:00     padded
+  7   00:00       NA
+--- stderr ---
+note: data/r_frame.arrow read as Arrow: 7 rows × 2 variables of the file's 13, types as the file gives them. These carry no labels, value labels or categories (line 1)
+
+=== a_column_the_arrow_file_has_not (exit 1) ===
+--- stderr ---
+error[Z0101]: no column `S` in `data/r_frame.arrow`
+ --> scripts/main.zeff:1:39
+  |
+1 | import("data/r_frame.arrow", columns: [S])
+  |                                       ^^^ named in `columns:`, but not in the file
+  |
+  = help: did you mean `s`?
+
+=== the_panel_kept (exit 0) ===
+frame: 4 rows × 4 variables, panel worker × year
+
+       wage   year   worker   before
+  1   18.08   2015        1       NA
+  2   17.28   2016        1    18.08
+  3   20.93   2017        1    17.28
+  4   15.68   2018        1    20.93
+--- stderr ---
+note: saved output/w.arrow, 4 rows × 11 variables (line 1)
+note: output/w.arrow read as Arrow: 4 rows × 3 variables of the file's 11, types as the file gives them. These carry labels for 3 variables and a panel declaration (worker, year) (line 2)
+
+=== the_panel_dropped (exit 1) ===
+--- stderr ---
+note: saved output/w.arrow, 4 rows × 11 variables (line 1)
+note: output/w.arrow read as Arrow: 4 rows × 2 variables of the file's 11, types as the file gives them. These carry labels for 2 variables (line 2)
+note: the panel declaration `worker × year` dropped: `columns:` left out `year` (line 2)
+error[Z0602]: `lag` needs a panel, but w has no declaration
+ --> scripts/main.zeff:3:16
+  |
+3 | w.add(before = lag(wage))
+  |                ^^^ which unit, and which time?
+  |
+  = help: declare the panel first: `data.panel(unit: firm, time: year)` (section 6 of the Language Reference)
+
+=== columns_by_the_names_of_the_file_then_new_names (exit 0) ===
+frame: 4 rows × 4 variables, panel firm_id × year
+
+      net_sales   year   firm_id   before
+  1           1   2001         1       NA
+  2           2   2002         1        1
+  3           5   2001         2       NA
+  4           7   2002         2        5
+--- stderr ---
+note: saved output/p.arrow, 4 rows × 4 variables (line 1)
+note: output/p.arrow read as Arrow: 4 rows × 3 variables of the file's 4, types as the file gives them. These carry a panel declaration (firm_id, year) (line 2)
+note: `names: snake` renamed 3 columns: `Net Sales` to `net_sales`, `Year` to `year`, `Firm ID` to `firm_id` (line 2)

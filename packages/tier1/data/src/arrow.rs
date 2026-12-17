@@ -16,13 +16,18 @@ use crate::csv::{listed, name_columns, shown};
 use crate::reader::{FileRead, FileSchema, Format, Kind, OptionSpec, Place, ReadOptions, Reader};
 use crate::reader::{Sniff, format, kind_of_bytes};
 use zeff_columns::{
-    Change, ColumnType, ForeignError, FrameMetadata, IpcError, MetadataKey, Table,
-    arrow_file_schema, read_arrow_file, write_arrow_file,
+    Change, ColumnType, FileContents, ForeignError, FrameMetadata, IpcError, MetadataKey, Table,
+    arrow_file_names, arrow_file_schema, arrow_file_schema_columns, read_arrow_file_columns,
+    write_arrow_file,
 };
-use zeff_diagnostics::{Diagnostic, count};
+use zeff_diagnostics::{Diagnostic, count, did_you_mean};
 
 /// The reader of Arrow files.
 pub struct ArrowFile;
+
+/// `columns:`, the one option of the readers of Parquet and Arrow files, which store each
+/// column apart and so can read some without unpacking the rest.
+pub(crate) const COLUMNS_OPTION: &[OptionSpec] = &[OptionSpec::new("columns", "Vars")];
 
 /// `1 value`, `3 values`.
 fn values(n: usize) -> String {
@@ -57,21 +62,34 @@ fn begins_as_arrow(bytes: &[u8], place: &Place<'_>) -> Result<(), Box<Diagnostic
     ))
 }
 
-fn refusal(error: &IpcError, place: &Place<'_>) -> Box<Diagnostic> {
+/// The refusal of a file whose bytes are not a whole file of the format, in the words of the
+/// crate that read it.
+pub(crate) fn damaged(label: &str, detail: &str, place: &Place<'_>) -> Diagnostic {
     let path = place.path;
-    let damaged = |detail: &str| {
-        Diagnostic::error("Z0612", format!("`{path}` is not a whole Arrow file"))
-            .primary(
-                place.span,
-                "the file is damaged, cut short, or not an Arrow file",
-            )
-            .help("write the file again from the program that made it")
-            // The reader's own words, with its colons taken out of the sentence.
-            .help(format!(
-                "the Arrow reader says: {}",
-                detail.replace(": ", ", ")
-            ))
-    };
+    let article = if label == "Arrow" { "an" } else { "a" };
+    Diagnostic::error("Z0612", format!("`{path}` is not a whole {label} file"))
+        .primary(
+            place.span,
+            format!("the file is damaged, cut short, or not {article} {label} file"),
+        )
+        .help("write the file again from the program that made it")
+        // The reader's own words, with its colons taken out of the sentence.
+        .help(format!(
+            "the {label} reader says: {}",
+            detail.replace(": ", ", ")
+        ))
+}
+
+/// The refusal of a file the kernel could not read into columns. `label` is the format's
+/// name, Arrow or Parquet, and `asked` the place of `columns:` where the call has it.
+pub(crate) fn refusal(
+    label: &str,
+    error: &IpcError,
+    options: &ReadOptions,
+    place: &Place<'_>,
+) -> Box<Diagnostic> {
+    let path = place.path;
+    let damaged = |detail: &str| damaged(label, detail, place);
     let d = match error {
         IpcError::FeatherV1 => Diagnostic::error(
             "Z0612",
@@ -81,10 +99,19 @@ fn refusal(error: &IpcError, place: &Place<'_>) -> Box<Diagnostic> {
         .help("write it again as an Arrow file. In R, `arrow::write_feather(d, path)` writes the second version"),
         IpcError::Compression(how) => Diagnostic::error(
             "Z0612",
-            format!("`{path}` is packed with {how}, which this release does not unpack"),
+            format!("`{path}` is packed with {how}, which this build of Zeff does not unpack"),
         )
-        .primary(place.span, "an Arrow file with packed buffers")
+        .primary(place.span, format!("packed with {how}"))
         .help("write it packed with LZ4, or not packed. In R, `arrow::write_feather(d, path, compression = \"lz4\")`"),
+        IpcError::NoColumn { name, names } => {
+            let span = options.columns.as_ref().map_or(place.span, |asked| asked.span);
+            let d = Diagnostic::error("Z0101", format!("no column `{name}` in `{path}`"))
+                .primary(span, "named in `columns:`, but not in the file");
+            match did_you_mean(name, names.iter().map(String::as_str)) {
+                Some(near) => d.help(format!("did you mean `{near}`?")),
+                None => d.help(format!("the file has: {}", some_names(names))),
+            }
+        }
         IpcError::RepeatedName(name) => Diagnostic::error(
             "Z0605",
             format!("`{path}` has two columns called `{name}`"),
@@ -146,11 +173,15 @@ fn change_note(name: &str, change: &Change) -> Diagnostic {
         Change::TimeOfDayAsText => {
             format!("{name} is a time of day, which is read as text such as \"09:30:00\"")
         }
+        Change::LevelsNotKept => format!(
+            "the file keeps the values of {name} without its levels. The levels are the values met, in the order they are met"
+        ),
     })
 }
 
 /// The one note of the import: what was read, and what the file carried beyond values.
-fn note(path: &str, table: &Table) -> String {
+/// `in_file` is the number of columns the file has, where `columns:` chose among them.
+fn note(label: &str, path: &str, table: &Table, in_file: Option<usize>) -> String {
     let with = |key: MetadataKey| {
         table
             .columns()
@@ -183,12 +214,21 @@ fn note(path: &str, table: &Table) -> String {
     if let Some((unit, time)) = &table.metadata().panel {
         carried.push(format!("a panel declaration ({unit}, {time})"));
     }
+    let chosen = match in_file {
+        Some(all) => format!(" of the file's {}", count(all as u64)),
+        None => String::new(),
+    };
     format!(
-        "{path} read as Arrow: {} {} × {} {}, types as the file gives them. The file carries {}",
+        "{path} read as {label}: {} {} × {} {}{chosen}, types as the file gives them. {} {}",
         count(table.rows() as u64),
         if table.rows() == 1 { "row" } else { "rows" },
         count(table.n_cols() as u64),
         variables(table.n_cols()),
+        if in_file.is_some() {
+            "These carry"
+        } else {
+            "The file carries"
+        },
         if carried.is_empty() {
             "no labels, value labels or categories".to_string()
         } else {
@@ -214,7 +254,7 @@ impl Reader for ArrowFile {
     }
 
     fn options(&self) -> &'static [OptionSpec] {
-        &[]
+        COLUMNS_OPTION
     }
 
     /// Of the cleaning options, an Arrow file takes `names:`. Its values have their types and
@@ -230,21 +270,12 @@ impl Reader for ArrowFile {
         place: &Place<'_>,
     ) -> Result<FileSchema, Box<Diagnostic>> {
         begins_as_arrow(bytes, place)?;
-        let columns = arrow_file_schema(bytes).map_err(|e| refusal(&e, place))?;
-        let originals: Vec<String> = columns.iter().map(|(name, _)| name.clone()).collect();
-        if let Some(name) = repeated(&originals) {
-            return Err(refusal(&IpcError::RepeatedName(name), place));
-        }
-        let mut messages = Vec::new();
-        let names = name_columns(&originals, &options.text, &mut messages)
-            .map_err(|e| Box::new(e.diagnostic(place.path, place.span, place.file)))?;
-        Ok(FileSchema {
-            columns: names
-                .into_iter()
-                .zip(columns.into_iter().map(|(_, ty)| ty))
-                .collect(),
-            messages,
-        })
+        let refused = |e: IpcError| refusal("Arrow", &e, options, place);
+        let columns = match asked(bytes, options, place)? {
+            None => arrow_file_schema(bytes).map_err(refused)?,
+            Some((names, _)) => arrow_file_schema_columns(bytes, &names).map_err(refused)?,
+        };
+        schema_of_columns("Arrow", columns, options, place)
     }
 
     fn read(
@@ -254,47 +285,199 @@ impl Reader for ArrowFile {
         place: &Place<'_>,
     ) -> Result<FileRead, Box<Diagnostic>> {
         begins_as_arrow(bytes, place)?;
-        let contents = read_arrow_file(bytes).map_err(|e| refusal(&e, place))?;
-        let originals: Vec<String> = contents.table.names().to_vec();
-        let mut messages = Vec::new();
-        let names = name_columns(&originals, &options.text, &mut messages)
-            .map_err(|e| Box::new(e.diagnostic(place.path, place.span, place.file)))?;
-        let renamed = |name: &String| {
-            originals
-                .iter()
-                .position(|o| o == name)
-                .map_or_else(|| name.clone(), |i| names[i].clone())
+        let (names, in_file) = asked(bytes, options, place)?.unzip();
+        let contents = read_arrow_file_columns(bytes, names.as_deref())
+            .map_err(|e| refusal("Arrow", &e, options, place))?;
+        finished("Arrow", contents, in_file, options, place)
+    }
+}
+
+/// The columns `columns:` names in an Arrow file, as [`asked_columns`] gives them, with the
+/// number of columns the file has. `None` where the call has no `columns:`.
+fn asked(
+    bytes: &[u8],
+    options: &ReadOptions,
+    place: &Place<'_>,
+) -> Result<Option<(Vec<String>, usize)>, Box<Diagnostic>> {
+    if options.columns.is_none() {
+        return Ok(None);
+    }
+    let in_file = arrow_file_names(bytes).map_err(|e| refusal("Arrow", &e, options, place))?;
+    let names = asked_columns("Arrow", &in_file, options, place)?;
+    Ok(names.map(|names| (names, in_file.len())))
+}
+
+/// The columns `columns:` names, as names of the file, each once and in the order asked.
+/// `None` where the call has no `columns:`.
+///
+/// A range, `[educ..age]`, names the columns from the first to the last by their place in
+/// the file, as a range of variables does in a frame (Language Reference, section 6, "Names
+/// inside a frame's methods"). A column whose own name holds two dots is found by its name
+/// first. A name the file does not have is refused with the nearest one.
+pub(crate) fn asked_columns(
+    label: &str,
+    in_file: &[String],
+    options: &ReadOptions,
+    place: &Place<'_>,
+) -> Result<Option<Vec<String>>, Box<Diagnostic>> {
+    let Some(asked) = &options.columns else {
+        return Ok(None);
+    };
+    let place_of = |name: &str| in_file.iter().position(|n| n == name);
+    let missing = |name: &str| {
+        refusal(
+            label,
+            &IpcError::NoColumn {
+                name: name.to_owned(),
+                names: in_file.to_vec(),
+            },
+            options,
+            place,
+        )
+    };
+    let mut places: Vec<usize> = Vec::new();
+    let mut take = |at: usize| {
+        if !places.contains(&at) {
+            places.push(at);
+        }
+    };
+    for name in &asked.names {
+        if let Some(at) = place_of(name) {
+            take(at);
+            continue;
+        }
+        let Some((first, last)) = name.split_once("..") else {
+            return Err(missing(name));
         };
-        let table = if names == originals {
-            contents.table
-        } else {
-            // The columns under the names the rule gives, and the panel declaration with them.
-            let metadata = contents.table.metadata();
-            let frame = FrameMetadata {
-                source: metadata.source.clone(),
-                panel: metadata
+        let from = place_of(first).ok_or_else(|| missing(first))?;
+        let to = place_of(last).ok_or_else(|| missing(last))?;
+        if to < from {
+            return Err(Box::new(
+                Diagnostic::error(
+                    "Z0401",
+                    format!(
+                        "the range `{name}` runs backwards: `{last}` comes before `{first}` in `{}`",
+                        place.path
+                    ),
+                )
+                .in_file(place.file)
+                .primary(asked.span, "a range runs from an earlier column to a later one")
+                .help(format!("the file has: {}", some_names(in_file))),
+            ));
+        }
+        (from..=to).for_each(&mut take);
+    }
+    Ok(Some(
+        places.into_iter().map(|at| in_file[at].clone()).collect(),
+    ))
+}
+
+/// The first eight names of a file, and how many more it has.
+fn some_names(names: &[String]) -> String {
+    let shown: Vec<&str> = names.iter().take(8).map(String::as_str).collect();
+    let more = if names.len() > 8 {
+        format!(" and {} more", names.len() - 8)
+    } else {
+        String::new()
+    };
+    format!("{}{more}", shown.join(", "))
+}
+
+/// The schema a reader of typed columns gives: the columns it was given, which are those
+/// `columns:` chose where the call has it, under the names `names:` gives them.
+pub(crate) fn schema_of_columns(
+    label: &str,
+    columns: Vec<(String, ColumnType)>,
+    options: &ReadOptions,
+    place: &Place<'_>,
+) -> Result<FileSchema, Box<Diagnostic>> {
+    let originals: Vec<String> = columns.iter().map(|(name, _)| name.clone()).collect();
+    if let Some(name) = repeated(&originals) {
+        return Err(refusal(
+            label,
+            &IpcError::RepeatedName(name),
+            options,
+            place,
+        ));
+    }
+    let mut messages = Vec::new();
+    let names = name_columns(&originals, &options.text, &mut messages)
+        .map_err(|e| Box::new(e.diagnostic(place.path, place.span, place.file)))?;
+    Ok(FileSchema {
+        columns: names
+            .into_iter()
+            .zip(columns.into_iter().map(|(_, ty)| ty))
+            .collect(),
+        messages,
+    })
+}
+
+/// What a reader of typed columns does once the kernel has read them: the names `names:`
+/// gives, the panel declaration under them, a note for each thing the reading changed, and
+/// the one note of the import. `in_file` is the number of columns the file has, where
+/// `columns:` chose among them.
+pub(crate) fn finished(
+    label: &str,
+    contents: FileContents,
+    in_file: Option<usize>,
+    options: &ReadOptions,
+    place: &Place<'_>,
+) -> Result<FileRead, Box<Diagnostic>> {
+    let originals: Vec<String> = contents.table.names().to_vec();
+    let mut messages = Vec::new();
+    let names = name_columns(&originals, &options.text, &mut messages)
+        .map_err(|e| Box::new(e.diagnostic(place.path, place.span, place.file)))?;
+    let renamed = |name: &String| {
+        originals
+            .iter()
+            .position(|o| o == name)
+            .map_or_else(|| name.clone(), |i| names[i].clone())
+    };
+    // A panel is declared on two variables. Where `columns:` left one of them in the file,
+    // the declaration goes with it, and a note says so, as `select` says it.
+    let metadata = contents.table.metadata();
+    let left_out = metadata.panel.as_ref().and_then(|(unit, time)| {
+        [unit, time]
+            .into_iter()
+            .find(|name| !originals.contains(name))
+            .map(|name| (unit.clone(), time.clone(), name.clone()))
+    });
+    if let Some((unit, time, name)) = &left_out {
+        messages.push(Diagnostic::plain_note(format!(
+            "the panel declaration `{unit} × {time}` dropped: `columns:` left out `{name}`"
+        )));
+    }
+    let table = if names == originals && left_out.is_none() {
+        contents.table
+    } else {
+        // The columns under the names the rule gives, and the panel declaration with them.
+        let frame = FrameMetadata {
+            source: metadata.source.clone(),
+            panel: match left_out {
+                Some(_) => None,
+                None => metadata
                     .panel
                     .as_ref()
                     .map(|(unit, time)| (renamed(unit), renamed(time))),
-            };
-            let columns = names
-                .iter()
-                .cloned()
-                .zip(contents.table.columns().map(|(_, c)| c.clone()))
-                .collect();
-            Table::new(columns)
-                .expect("names the rule made distinct")
-                .with_metadata(frame)
+            },
         };
-        for (column, change) in &contents.changes {
-            messages.push(change_note(&renamed(column), change));
-        }
-        Ok(FileRead {
-            note: note(place.path, &table),
-            table,
-            messages,
-        })
+        let columns = names
+            .iter()
+            .cloned()
+            .zip(contents.table.columns().map(|(_, c)| c.clone()))
+            .collect();
+        Table::new(columns)
+            .expect("names the rule made distinct")
+            .with_metadata(frame)
+    };
+    for (column, change) in &contents.changes {
+        messages.push(change_note(&renamed(column), change));
     }
+    Ok(FileRead {
+        note: note(label, place.path, &table, in_file),
+        table,
+        messages,
+    })
 }
 
 /// A name two columns have.

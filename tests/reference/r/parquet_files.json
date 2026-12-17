@@ -1,0 +1,2220 @@
+{
+ "reference": {
+  "software": "R version 4.6.0 (2026-04-24)",
+  "arrow": "24.0.0",
+  "note": "numbers written with 15 significant digits; timestamps and durations in microseconds"
+ },
+ "frames": {
+  "r_frame_snappy.parquet": {
+   "rows": 7,
+   "columns": [
+    {
+     "name": "i",
+     "kind": "Int",
+     "arrow": "int32",
+     "values": [
+      "1",
+      null,
+      "3",
+      "-2147483647",
+      "0",
+      "7",
+      "8"
+     ]
+    },
+    {
+     "name": "x",
+     "kind": "Float",
+     "arrow": "double",
+     "values": [
+      "1.5",
+      null,
+      null,
+      "-Inf",
+      "0.1",
+      "1e+300",
+      "-0"
+     ],
+     "nan": 1
+    },
+    {
+     "name": "s",
+     "kind": "Str",
+     "arrow": "string",
+     "values": [
+      "a",
+      null,
+      "ç",
+      "",
+      "two\nlines",
+      " padded ",
+      "NA"
+     ]
+    },
+    {
+     "name": "b",
+     "kind": "Bool",
+     "arrow": "bool",
+     "values": [
+      "true",
+      null,
+      "false",
+      "true",
+      "true",
+      "false",
+      null
+     ]
+    },
+    {
+     "name": "f",
+     "kind": "Category",
+     "arrow": "dictionary<values=string, indices=int8>",
+     "values": [
+      "lo",
+      "hi",
+      null,
+      "lo",
+      "hi",
+      "hi",
+      "lo"
+     ],
+     "levels": [
+      "lo",
+      "mid",
+      "hi"
+     ],
+     "ordered": false
+    },
+    {
+     "name": "o",
+     "kind": "Category",
+     "arrow": "dictionary<values=string, indices=int8, ordered>",
+     "values": [
+      "lo",
+      "hi",
+      "mid",
+      null,
+      "lo",
+      "mid",
+      "hi"
+     ],
+     "levels": [
+      "lo",
+      "mid",
+      "hi"
+     ],
+     "ordered": true
+    },
+    {
+     "name": "d",
+     "kind": "Date",
+     "arrow": "date32[day]",
+     "values": [
+      "2024-01-31",
+      null,
+      "1969-12-31",
+      "1970-01-01",
+      "2000-02-29",
+      "1900-03-01",
+      "9999-12-31"
+     ]
+    },
+    {
+     "name": "t",
+     "kind": "DateTime",
+     "arrow": "timestamp[us, tz=UTC]",
+     "values": [
+      "1706693400000000",
+      null,
+      "-500000",
+      "0",
+      "951825600000000",
+      "1719792001000000",
+      "946684799000000"
+     ],
+     "zone": "UTC"
+    },
+    {
+     "name": "p",
+     "kind": "DateTime",
+     "arrow": "timestamp[us, tz=Europe/Paris]",
+     "values": [
+      "1706689800000000",
+      null,
+      "1719828000000000",
+      "1711848600000000",
+      "1729989000000000",
+      "0",
+      "946681200000000"
+     ],
+     "zone": "Europe/Paris"
+    },
+    {
+     "name": "dt",
+     "kind": "Duration",
+     "arrow": "duration[s]",
+     "values": [
+      "90000000",
+      null,
+      "3600000000",
+      "0",
+      "-5000000",
+      "273600000000",
+      "0"
+     ]
+    },
+    {
+     "name": "l",
+     "kind": "List",
+     "arrow": "list<element: double>",
+     "values": [
+      "3",
+      null,
+      "2",
+      "0",
+      "1",
+      "2",
+      "1"
+     ]
+    },
+    {
+     "name": "r",
+     "kind": "Record",
+     "arrow": "struct<a: int32, z: string>",
+     "values": [
+      "2",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2"
+     ],
+     "fields": [
+      "a",
+      "z"
+     ]
+    },
+    {
+     "name": "raw",
+     "kind": "Bytes",
+     "arrow": "binary",
+     "values": [
+      "3",
+      null,
+      "0",
+      "1",
+      "2",
+      "3",
+      "1"
+     ]
+    }
+   ],
+   "keys": [],
+   "panel": []
+  },
+  "r_frame_gzip.parquet": {
+   "rows": 7,
+   "columns": [
+    {
+     "name": "i",
+     "kind": "Int",
+     "arrow": "int32",
+     "values": [
+      "1",
+      null,
+      "3",
+      "-2147483647",
+      "0",
+      "7",
+      "8"
+     ]
+    },
+    {
+     "name": "x",
+     "kind": "Float",
+     "arrow": "double",
+     "values": [
+      "1.5",
+      null,
+      null,
+      "-Inf",
+      "0.1",
+      "1e+300",
+      "-0"
+     ],
+     "nan": 1
+    },
+    {
+     "name": "s",
+     "kind": "Str",
+     "arrow": "string",
+     "values": [
+      "a",
+      null,
+      "ç",
+      "",
+      "two\nlines",
+      " padded ",
+      "NA"
+     ]
+    },
+    {
+     "name": "b",
+     "kind": "Bool",
+     "arrow": "bool",
+     "values": [
+      "true",
+      null,
+      "false",
+      "true",
+      "true",
+      "false",
+      null
+     ]
+    },
+    {
+     "name": "f",
+     "kind": "Category",
+     "arrow": "dictionary<values=string, indices=int8>",
+     "values": [
+      "lo",
+      "hi",
+      null,
+      "lo",
+      "hi",
+      "hi",
+      "lo"
+     ],
+     "levels": [
+      "lo",
+      "mid",
+      "hi"
+     ],
+     "ordered": false
+    },
+    {
+     "name": "o",
+     "kind": "Category",
+     "arrow": "dictionary<values=string, indices=int8, ordered>",
+     "values": [
+      "lo",
+      "hi",
+      "mid",
+      null,
+      "lo",
+      "mid",
+      "hi"
+     ],
+     "levels": [
+      "lo",
+      "mid",
+      "hi"
+     ],
+     "ordered": true
+    },
+    {
+     "name": "d",
+     "kind": "Date",
+     "arrow": "date32[day]",
+     "values": [
+      "2024-01-31",
+      null,
+      "1969-12-31",
+      "1970-01-01",
+      "2000-02-29",
+      "1900-03-01",
+      "9999-12-31"
+     ]
+    },
+    {
+     "name": "t",
+     "kind": "DateTime",
+     "arrow": "timestamp[us, tz=UTC]",
+     "values": [
+      "1706693400000000",
+      null,
+      "-500000",
+      "0",
+      "951825600000000",
+      "1719792001000000",
+      "946684799000000"
+     ],
+     "zone": "UTC"
+    },
+    {
+     "name": "p",
+     "kind": "DateTime",
+     "arrow": "timestamp[us, tz=Europe/Paris]",
+     "values": [
+      "1706689800000000",
+      null,
+      "1719828000000000",
+      "1711848600000000",
+      "1729989000000000",
+      "0",
+      "946681200000000"
+     ],
+     "zone": "Europe/Paris"
+    },
+    {
+     "name": "dt",
+     "kind": "Duration",
+     "arrow": "duration[s]",
+     "values": [
+      "90000000",
+      null,
+      "3600000000",
+      "0",
+      "-5000000",
+      "273600000000",
+      "0"
+     ]
+    },
+    {
+     "name": "l",
+     "kind": "List",
+     "arrow": "list<element: double>",
+     "values": [
+      "3",
+      null,
+      "2",
+      "0",
+      "1",
+      "2",
+      "1"
+     ]
+    },
+    {
+     "name": "r",
+     "kind": "Record",
+     "arrow": "struct<a: int32, z: string>",
+     "values": [
+      "2",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2"
+     ],
+     "fields": [
+      "a",
+      "z"
+     ]
+    },
+    {
+     "name": "raw",
+     "kind": "Bytes",
+     "arrow": "binary",
+     "values": [
+      "3",
+      null,
+      "0",
+      "1",
+      "2",
+      "3",
+      "1"
+     ]
+    }
+   ],
+   "keys": [],
+   "panel": []
+  },
+  "r_frame_zstd.parquet": {
+   "rows": 7,
+   "columns": [
+    {
+     "name": "i",
+     "kind": "Int",
+     "arrow": "int32",
+     "values": [
+      "1",
+      null,
+      "3",
+      "-2147483647",
+      "0",
+      "7",
+      "8"
+     ]
+    },
+    {
+     "name": "x",
+     "kind": "Float",
+     "arrow": "double",
+     "values": [
+      "1.5",
+      null,
+      null,
+      "-Inf",
+      "0.1",
+      "1e+300",
+      "-0"
+     ],
+     "nan": 1
+    },
+    {
+     "name": "s",
+     "kind": "Str",
+     "arrow": "string",
+     "values": [
+      "a",
+      null,
+      "ç",
+      "",
+      "two\nlines",
+      " padded ",
+      "NA"
+     ]
+    },
+    {
+     "name": "b",
+     "kind": "Bool",
+     "arrow": "bool",
+     "values": [
+      "true",
+      null,
+      "false",
+      "true",
+      "true",
+      "false",
+      null
+     ]
+    },
+    {
+     "name": "f",
+     "kind": "Category",
+     "arrow": "dictionary<values=string, indices=int8>",
+     "values": [
+      "lo",
+      "hi",
+      null,
+      "lo",
+      "hi",
+      "hi",
+      "lo"
+     ],
+     "levels": [
+      "lo",
+      "mid",
+      "hi"
+     ],
+     "ordered": false
+    },
+    {
+     "name": "o",
+     "kind": "Category",
+     "arrow": "dictionary<values=string, indices=int8, ordered>",
+     "values": [
+      "lo",
+      "hi",
+      "mid",
+      null,
+      "lo",
+      "mid",
+      "hi"
+     ],
+     "levels": [
+      "lo",
+      "mid",
+      "hi"
+     ],
+     "ordered": true
+    },
+    {
+     "name": "d",
+     "kind": "Date",
+     "arrow": "date32[day]",
+     "values": [
+      "2024-01-31",
+      null,
+      "1969-12-31",
+      "1970-01-01",
+      "2000-02-29",
+      "1900-03-01",
+      "9999-12-31"
+     ]
+    },
+    {
+     "name": "t",
+     "kind": "DateTime",
+     "arrow": "timestamp[us, tz=UTC]",
+     "values": [
+      "1706693400000000",
+      null,
+      "-500000",
+      "0",
+      "951825600000000",
+      "1719792001000000",
+      "946684799000000"
+     ],
+     "zone": "UTC"
+    },
+    {
+     "name": "p",
+     "kind": "DateTime",
+     "arrow": "timestamp[us, tz=Europe/Paris]",
+     "values": [
+      "1706689800000000",
+      null,
+      "1719828000000000",
+      "1711848600000000",
+      "1729989000000000",
+      "0",
+      "946681200000000"
+     ],
+     "zone": "Europe/Paris"
+    },
+    {
+     "name": "dt",
+     "kind": "Duration",
+     "arrow": "duration[s]",
+     "values": [
+      "90000000",
+      null,
+      "3600000000",
+      "0",
+      "-5000000",
+      "273600000000",
+      "0"
+     ]
+    },
+    {
+     "name": "l",
+     "kind": "List",
+     "arrow": "list<element: double>",
+     "values": [
+      "3",
+      null,
+      "2",
+      "0",
+      "1",
+      "2",
+      "1"
+     ]
+    },
+    {
+     "name": "r",
+     "kind": "Record",
+     "arrow": "struct<a: int32, z: string>",
+     "values": [
+      "2",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2"
+     ],
+     "fields": [
+      "a",
+      "z"
+     ]
+    },
+    {
+     "name": "raw",
+     "kind": "Bytes",
+     "arrow": "binary",
+     "values": [
+      "3",
+      null,
+      "0",
+      "1",
+      "2",
+      "3",
+      "1"
+     ]
+    }
+   ],
+   "keys": [],
+   "panel": []
+  },
+  "r_frame_lz4.parquet": {
+   "rows": 7,
+   "columns": [
+    {
+     "name": "i",
+     "kind": "Int",
+     "arrow": "int32",
+     "values": [
+      "1",
+      null,
+      "3",
+      "-2147483647",
+      "0",
+      "7",
+      "8"
+     ]
+    },
+    {
+     "name": "x",
+     "kind": "Float",
+     "arrow": "double",
+     "values": [
+      "1.5",
+      null,
+      null,
+      "-Inf",
+      "0.1",
+      "1e+300",
+      "-0"
+     ],
+     "nan": 1
+    },
+    {
+     "name": "s",
+     "kind": "Str",
+     "arrow": "string",
+     "values": [
+      "a",
+      null,
+      "ç",
+      "",
+      "two\nlines",
+      " padded ",
+      "NA"
+     ]
+    },
+    {
+     "name": "b",
+     "kind": "Bool",
+     "arrow": "bool",
+     "values": [
+      "true",
+      null,
+      "false",
+      "true",
+      "true",
+      "false",
+      null
+     ]
+    },
+    {
+     "name": "f",
+     "kind": "Category",
+     "arrow": "dictionary<values=string, indices=int8>",
+     "values": [
+      "lo",
+      "hi",
+      null,
+      "lo",
+      "hi",
+      "hi",
+      "lo"
+     ],
+     "levels": [
+      "lo",
+      "mid",
+      "hi"
+     ],
+     "ordered": false
+    },
+    {
+     "name": "o",
+     "kind": "Category",
+     "arrow": "dictionary<values=string, indices=int8, ordered>",
+     "values": [
+      "lo",
+      "hi",
+      "mid",
+      null,
+      "lo",
+      "mid",
+      "hi"
+     ],
+     "levels": [
+      "lo",
+      "mid",
+      "hi"
+     ],
+     "ordered": true
+    },
+    {
+     "name": "d",
+     "kind": "Date",
+     "arrow": "date32[day]",
+     "values": [
+      "2024-01-31",
+      null,
+      "1969-12-31",
+      "1970-01-01",
+      "2000-02-29",
+      "1900-03-01",
+      "9999-12-31"
+     ]
+    },
+    {
+     "name": "t",
+     "kind": "DateTime",
+     "arrow": "timestamp[us, tz=UTC]",
+     "values": [
+      "1706693400000000",
+      null,
+      "-500000",
+      "0",
+      "951825600000000",
+      "1719792001000000",
+      "946684799000000"
+     ],
+     "zone": "UTC"
+    },
+    {
+     "name": "p",
+     "kind": "DateTime",
+     "arrow": "timestamp[us, tz=Europe/Paris]",
+     "values": [
+      "1706689800000000",
+      null,
+      "1719828000000000",
+      "1711848600000000",
+      "1729989000000000",
+      "0",
+      "946681200000000"
+     ],
+     "zone": "Europe/Paris"
+    },
+    {
+     "name": "dt",
+     "kind": "Duration",
+     "arrow": "duration[s]",
+     "values": [
+      "90000000",
+      null,
+      "3600000000",
+      "0",
+      "-5000000",
+      "273600000000",
+      "0"
+     ]
+    },
+    {
+     "name": "l",
+     "kind": "List",
+     "arrow": "list<element: double>",
+     "values": [
+      "3",
+      null,
+      "2",
+      "0",
+      "1",
+      "2",
+      "1"
+     ]
+    },
+    {
+     "name": "r",
+     "kind": "Record",
+     "arrow": "struct<a: int32, z: string>",
+     "values": [
+      "2",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2"
+     ],
+     "fields": [
+      "a",
+      "z"
+     ]
+    },
+    {
+     "name": "raw",
+     "kind": "Bytes",
+     "arrow": "binary",
+     "values": [
+      "3",
+      null,
+      "0",
+      "1",
+      "2",
+      "3",
+      "1"
+     ]
+    }
+   ],
+   "keys": [],
+   "panel": []
+  },
+  "r_frame_plain.parquet": {
+   "rows": 7,
+   "columns": [
+    {
+     "name": "i",
+     "kind": "Int",
+     "arrow": "int32",
+     "values": [
+      "1",
+      null,
+      "3",
+      "-2147483647",
+      "0",
+      "7",
+      "8"
+     ]
+    },
+    {
+     "name": "x",
+     "kind": "Float",
+     "arrow": "double",
+     "values": [
+      "1.5",
+      null,
+      null,
+      "-Inf",
+      "0.1",
+      "1e+300",
+      "-0"
+     ],
+     "nan": 1
+    },
+    {
+     "name": "s",
+     "kind": "Str",
+     "arrow": "string",
+     "values": [
+      "a",
+      null,
+      "ç",
+      "",
+      "two\nlines",
+      " padded ",
+      "NA"
+     ]
+    },
+    {
+     "name": "b",
+     "kind": "Bool",
+     "arrow": "bool",
+     "values": [
+      "true",
+      null,
+      "false",
+      "true",
+      "true",
+      "false",
+      null
+     ]
+    },
+    {
+     "name": "f",
+     "kind": "Category",
+     "arrow": "dictionary<values=string, indices=int8>",
+     "values": [
+      "lo",
+      "hi",
+      null,
+      "lo",
+      "hi",
+      "hi",
+      "lo"
+     ],
+     "levels": [
+      "lo",
+      "mid",
+      "hi"
+     ],
+     "ordered": false
+    },
+    {
+     "name": "o",
+     "kind": "Category",
+     "arrow": "dictionary<values=string, indices=int8, ordered>",
+     "values": [
+      "lo",
+      "hi",
+      "mid",
+      null,
+      "lo",
+      "mid",
+      "hi"
+     ],
+     "levels": [
+      "lo",
+      "mid",
+      "hi"
+     ],
+     "ordered": true
+    },
+    {
+     "name": "d",
+     "kind": "Date",
+     "arrow": "date32[day]",
+     "values": [
+      "2024-01-31",
+      null,
+      "1969-12-31",
+      "1970-01-01",
+      "2000-02-29",
+      "1900-03-01",
+      "9999-12-31"
+     ]
+    },
+    {
+     "name": "t",
+     "kind": "DateTime",
+     "arrow": "timestamp[us, tz=UTC]",
+     "values": [
+      "1706693400000000",
+      null,
+      "-500000",
+      "0",
+      "951825600000000",
+      "1719792001000000",
+      "946684799000000"
+     ],
+     "zone": "UTC"
+    },
+    {
+     "name": "p",
+     "kind": "DateTime",
+     "arrow": "timestamp[us, tz=Europe/Paris]",
+     "values": [
+      "1706689800000000",
+      null,
+      "1719828000000000",
+      "1711848600000000",
+      "1729989000000000",
+      "0",
+      "946681200000000"
+     ],
+     "zone": "Europe/Paris"
+    },
+    {
+     "name": "dt",
+     "kind": "Duration",
+     "arrow": "duration[s]",
+     "values": [
+      "90000000",
+      null,
+      "3600000000",
+      "0",
+      "-5000000",
+      "273600000000",
+      "0"
+     ]
+    },
+    {
+     "name": "l",
+     "kind": "List",
+     "arrow": "list<element: double>",
+     "values": [
+      "3",
+      null,
+      "2",
+      "0",
+      "1",
+      "2",
+      "1"
+     ]
+    },
+    {
+     "name": "r",
+     "kind": "Record",
+     "arrow": "struct<a: int32, z: string>",
+     "values": [
+      "2",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2"
+     ],
+     "fields": [
+      "a",
+      "z"
+     ]
+    },
+    {
+     "name": "raw",
+     "kind": "Bytes",
+     "arrow": "binary",
+     "values": [
+      "3",
+      null,
+      "0",
+      "1",
+      "2",
+      "3",
+      "1"
+     ]
+    }
+   ],
+   "keys": [],
+   "panel": []
+  },
+  "r_frame_v1.parquet": {
+   "rows": 7,
+   "columns": [
+    {
+     "name": "i",
+     "kind": "Int",
+     "arrow": "int32",
+     "values": [
+      "1",
+      null,
+      "3",
+      "-2147483647",
+      "0",
+      "7",
+      "8"
+     ]
+    },
+    {
+     "name": "x",
+     "kind": "Float",
+     "arrow": "double",
+     "values": [
+      "1.5",
+      null,
+      null,
+      "-Inf",
+      "0.1",
+      "1e+300",
+      "-0"
+     ],
+     "nan": 1
+    },
+    {
+     "name": "s",
+     "kind": "Str",
+     "arrow": "string",
+     "values": [
+      "a",
+      null,
+      "ç",
+      "",
+      "two\nlines",
+      " padded ",
+      "NA"
+     ]
+    },
+    {
+     "name": "b",
+     "kind": "Bool",
+     "arrow": "bool",
+     "values": [
+      "true",
+      null,
+      "false",
+      "true",
+      "true",
+      "false",
+      null
+     ]
+    },
+    {
+     "name": "f",
+     "kind": "Category",
+     "arrow": "dictionary<values=string, indices=int8>",
+     "values": [
+      "lo",
+      "hi",
+      null,
+      "lo",
+      "hi",
+      "hi",
+      "lo"
+     ],
+     "levels": [
+      "lo",
+      "mid",
+      "hi"
+     ],
+     "ordered": false
+    },
+    {
+     "name": "o",
+     "kind": "Category",
+     "arrow": "dictionary<values=string, indices=int8, ordered>",
+     "values": [
+      "lo",
+      "hi",
+      "mid",
+      null,
+      "lo",
+      "mid",
+      "hi"
+     ],
+     "levels": [
+      "lo",
+      "mid",
+      "hi"
+     ],
+     "ordered": true
+    },
+    {
+     "name": "d",
+     "kind": "Date",
+     "arrow": "date32[day]",
+     "values": [
+      "2024-01-31",
+      null,
+      "1969-12-31",
+      "1970-01-01",
+      "2000-02-29",
+      "1900-03-01",
+      "9999-12-31"
+     ]
+    },
+    {
+     "name": "t",
+     "kind": "DateTime",
+     "arrow": "timestamp[us, tz=UTC]",
+     "values": [
+      "1706693400000000",
+      null,
+      "-500000",
+      "0",
+      "951825600000000",
+      "1719792001000000",
+      "946684799000000"
+     ],
+     "zone": "UTC"
+    },
+    {
+     "name": "p",
+     "kind": "DateTime",
+     "arrow": "timestamp[us, tz=Europe/Paris]",
+     "values": [
+      "1706689800000000",
+      null,
+      "1719828000000000",
+      "1711848600000000",
+      "1729989000000000",
+      "0",
+      "946681200000000"
+     ],
+     "zone": "Europe/Paris"
+    },
+    {
+     "name": "dt",
+     "kind": "Duration",
+     "arrow": "duration[s]",
+     "values": [
+      "90000000",
+      null,
+      "3600000000",
+      "0",
+      "-5000000",
+      "273600000000",
+      "0"
+     ]
+    },
+    {
+     "name": "l",
+     "kind": "List",
+     "arrow": "list<element: double>",
+     "values": [
+      "3",
+      null,
+      "2",
+      "0",
+      "1",
+      "2",
+      "1"
+     ]
+    },
+    {
+     "name": "r",
+     "kind": "Record",
+     "arrow": "struct<a: int32, z: string>",
+     "values": [
+      "2",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2"
+     ],
+     "fields": [
+      "a",
+      "z"
+     ]
+    },
+    {
+     "name": "raw",
+     "kind": "Bytes",
+     "arrow": "binary",
+     "values": [
+      "3",
+      null,
+      "0",
+      "1",
+      "2",
+      "3",
+      "1"
+     ]
+    }
+   ],
+   "keys": [],
+   "panel": []
+  },
+  "r_frame_no_dictionary.parquet": {
+   "rows": 7,
+   "columns": [
+    {
+     "name": "i",
+     "kind": "Int",
+     "arrow": "int32",
+     "values": [
+      "1",
+      null,
+      "3",
+      "-2147483647",
+      "0",
+      "7",
+      "8"
+     ]
+    },
+    {
+     "name": "x",
+     "kind": "Float",
+     "arrow": "double",
+     "values": [
+      "1.5",
+      null,
+      null,
+      "-Inf",
+      "0.1",
+      "1e+300",
+      "-0"
+     ],
+     "nan": 1
+    },
+    {
+     "name": "s",
+     "kind": "Str",
+     "arrow": "string",
+     "values": [
+      "a",
+      null,
+      "ç",
+      "",
+      "two\nlines",
+      " padded ",
+      "NA"
+     ]
+    },
+    {
+     "name": "b",
+     "kind": "Bool",
+     "arrow": "bool",
+     "values": [
+      "true",
+      null,
+      "false",
+      "true",
+      "true",
+      "false",
+      null
+     ]
+    },
+    {
+     "name": "f",
+     "kind": "Category",
+     "arrow": "dictionary<values=string, indices=int8>",
+     "values": [
+      "lo",
+      "hi",
+      null,
+      "lo",
+      "hi",
+      "hi",
+      "lo"
+     ],
+     "levels": [
+      "lo",
+      "hi"
+     ],
+     "ordered": false
+    },
+    {
+     "name": "o",
+     "kind": "Category",
+     "arrow": "dictionary<values=string, indices=int8, ordered>",
+     "values": [
+      "lo",
+      "hi",
+      "mid",
+      null,
+      "lo",
+      "mid",
+      "hi"
+     ],
+     "levels": [
+      "lo",
+      "hi",
+      "mid"
+     ],
+     "ordered": true
+    },
+    {
+     "name": "d",
+     "kind": "Date",
+     "arrow": "date32[day]",
+     "values": [
+      "2024-01-31",
+      null,
+      "1969-12-31",
+      "1970-01-01",
+      "2000-02-29",
+      "1900-03-01",
+      "9999-12-31"
+     ]
+    },
+    {
+     "name": "t",
+     "kind": "DateTime",
+     "arrow": "timestamp[us, tz=UTC]",
+     "values": [
+      "1706693400000000",
+      null,
+      "-500000",
+      "0",
+      "951825600000000",
+      "1719792001000000",
+      "946684799000000"
+     ],
+     "zone": "UTC"
+    },
+    {
+     "name": "p",
+     "kind": "DateTime",
+     "arrow": "timestamp[us, tz=Europe/Paris]",
+     "values": [
+      "1706689800000000",
+      null,
+      "1719828000000000",
+      "1711848600000000",
+      "1729989000000000",
+      "0",
+      "946681200000000"
+     ],
+     "zone": "Europe/Paris"
+    },
+    {
+     "name": "dt",
+     "kind": "Duration",
+     "arrow": "duration[s]",
+     "values": [
+      "90000000",
+      null,
+      "3600000000",
+      "0",
+      "-5000000",
+      "273600000000",
+      "0"
+     ]
+    },
+    {
+     "name": "l",
+     "kind": "List",
+     "arrow": "list<element: double>",
+     "values": [
+      "3",
+      null,
+      "2",
+      "0",
+      "1",
+      "2",
+      "1"
+     ]
+    },
+    {
+     "name": "r",
+     "kind": "Record",
+     "arrow": "struct<a: int32, z: string>",
+     "values": [
+      "2",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2"
+     ],
+     "fields": [
+      "a",
+      "z"
+     ]
+    },
+    {
+     "name": "raw",
+     "kind": "Bytes",
+     "arrow": "binary",
+     "values": [
+      "3",
+      null,
+      "0",
+      "1",
+      "2",
+      "3",
+      "1"
+     ]
+    }
+   ],
+   "keys": [],
+   "panel": []
+  },
+  "r_frame_int96.parquet": {
+   "rows": 7,
+   "columns": [
+    {
+     "name": "i",
+     "kind": "Int",
+     "arrow": "int32",
+     "values": [
+      "1",
+      null,
+      "3",
+      "-2147483647",
+      "0",
+      "7",
+      "8"
+     ]
+    },
+    {
+     "name": "x",
+     "kind": "Float",
+     "arrow": "double",
+     "values": [
+      "1.5",
+      null,
+      null,
+      "-Inf",
+      "0.1",
+      "1e+300",
+      "-0"
+     ],
+     "nan": 1
+    },
+    {
+     "name": "s",
+     "kind": "Str",
+     "arrow": "string",
+     "values": [
+      "a",
+      null,
+      "ç",
+      "",
+      "two\nlines",
+      " padded ",
+      "NA"
+     ]
+    },
+    {
+     "name": "b",
+     "kind": "Bool",
+     "arrow": "bool",
+     "values": [
+      "true",
+      null,
+      "false",
+      "true",
+      "true",
+      "false",
+      null
+     ]
+    },
+    {
+     "name": "f",
+     "kind": "Category",
+     "arrow": "dictionary<values=string, indices=int8>",
+     "values": [
+      "lo",
+      "hi",
+      null,
+      "lo",
+      "hi",
+      "hi",
+      "lo"
+     ],
+     "levels": [
+      "lo",
+      "mid",
+      "hi"
+     ],
+     "ordered": false
+    },
+    {
+     "name": "o",
+     "kind": "Category",
+     "arrow": "dictionary<values=string, indices=int8, ordered>",
+     "values": [
+      "lo",
+      "hi",
+      "mid",
+      null,
+      "lo",
+      "mid",
+      "hi"
+     ],
+     "levels": [
+      "lo",
+      "mid",
+      "hi"
+     ],
+     "ordered": true
+    },
+    {
+     "name": "d",
+     "kind": "Date",
+     "arrow": "date32[day]",
+     "values": [
+      "2024-01-31",
+      null,
+      "1969-12-31",
+      "1970-01-01",
+      "2000-02-29",
+      "1900-03-01",
+      "9999-12-31"
+     ]
+    },
+    {
+     "name": "t",
+     "kind": "DateTime",
+     "arrow": "timestamp[ns]",
+     "values": [
+      "1706693400000000",
+      null,
+      "-500000",
+      "0",
+      "951825600000000",
+      "1719792001000000",
+      "946684799000000"
+     ],
+     "zone": null
+    },
+    {
+     "name": "p",
+     "kind": "DateTime",
+     "arrow": "timestamp[ns]",
+     "values": [
+      "1706689800000000",
+      null,
+      "1719828000000000",
+      "1711848600000000",
+      "1729989000000000",
+      "0",
+      "946681200000000"
+     ],
+     "zone": null
+    },
+    {
+     "name": "dt",
+     "kind": "Duration",
+     "arrow": "duration[s]",
+     "values": [
+      "90000000",
+      null,
+      "3600000000",
+      "0",
+      "-5000000",
+      "273600000000",
+      "0"
+     ]
+    },
+    {
+     "name": "l",
+     "kind": "List",
+     "arrow": "list<element: double>",
+     "values": [
+      "3",
+      null,
+      "2",
+      "0",
+      "1",
+      "2",
+      "1"
+     ]
+    },
+    {
+     "name": "r",
+     "kind": "Record",
+     "arrow": "struct<a: int32, z: string>",
+     "values": [
+      "2",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2"
+     ],
+     "fields": [
+      "a",
+      "z"
+     ]
+    },
+    {
+     "name": "raw",
+     "kind": "Bytes",
+     "arrow": "binary",
+     "values": [
+      "3",
+      null,
+      "0",
+      "1",
+      "2",
+      "3",
+      "1"
+     ]
+    }
+   ],
+   "keys": [],
+   "panel": []
+  }
+ },
+ "types": {
+  "rows": 3,
+  "columns": [
+   {
+    "name": "i8",
+    "kind": "Int",
+    "arrow": "int8",
+    "values": [
+     "-128",
+     null,
+     "127"
+    ]
+   },
+   {
+    "name": "u16",
+    "kind": "Int",
+    "arrow": "uint16",
+    "values": [
+     "0",
+     null,
+     "65535"
+    ]
+   },
+   {
+    "name": "u32",
+    "kind": "Int",
+    "arrow": "uint32",
+    "values": [
+     "0",
+     null,
+     "4294967295"
+    ]
+   },
+   {
+    "name": "u64",
+    "kind": "Int",
+    "arrow": "uint64",
+    "values": [
+     "0",
+     null,
+     "9007199254740992"
+    ]
+   },
+   {
+    "name": "f32",
+    "kind": "Float",
+    "arrow": "float",
+    "values": [
+     "0.5",
+     null,
+     "-2.25"
+    ],
+    "nan": 0
+   },
+   {
+    "name": "dec",
+    "kind": "Float",
+    "arrow": "decimal128(10, 2)",
+    "values": [
+     "123.45",
+     null,
+     "-0.05"
+    ],
+    "nan": 0
+   },
+   {
+    "name": "big",
+    "kind": "Str",
+    "arrow": "large_string",
+    "values": [
+     "a",
+     null,
+     "ç"
+    ]
+   },
+   {
+    "name": "d64",
+    "kind": "Date",
+    "arrow": "date32[day]",
+    "values": [
+     "2024-01-31",
+     null,
+     "1969-12-31"
+    ]
+   },
+   {
+    "name": "ts_s",
+    "kind": "DateTime",
+    "arrow": "timestamp[ms, tz=UTC]",
+    "values": [
+     "1706693400000000",
+     null,
+     "-1000000"
+    ],
+    "zone": "UTC"
+   },
+   {
+    "name": "ts_ns",
+    "kind": "DateTime",
+    "arrow": "timestamp[ns]",
+    "values": [
+     "1706693400000000",
+     null,
+     "-1000000"
+    ]
+   },
+   {
+    "name": "tod",
+    "kind": "Str",
+    "arrow": "time32[ms]",
+    "values": [
+     "09:30:00",
+     null,
+     "23:59:59"
+    ]
+   },
+   {
+    "name": "dur_ms",
+    "kind": "Duration",
+    "arrow": "duration[ms]",
+    "values": [
+     "90000000",
+     null,
+     "-5000000"
+    ]
+   },
+   {
+    "name": "dict_n",
+    "kind": "Float",
+    "arrow": "double",
+    "values": [
+     "2.5",
+     null,
+     "10"
+    ],
+    "nan": 0
+   },
+   {
+    "name": "fixed",
+    "kind": "List",
+    "arrow": "fixed_size_list<element: double>[2]",
+    "values": [
+     "2",
+     "2",
+     "2"
+    ]
+   }
+  ],
+  "keys": [],
+  "panel": []
+ },
+ "groups": {
+  "row_groups": 4,
+  "rows": 2000,
+  "sum_id": 2001000,
+  "mean_x": "142.928571428571",
+  "levels": [
+   "a",
+   "b",
+   "c",
+   "d"
+  ],
+  "counts": [
+   666,
+   667,
+   667,
+   0
+  ],
+  "last_w": "w2000"
+ },
+ "edges": {
+  "r_no_rows.parquet": {
+   "rows": 0,
+   "columns": [
+    {
+     "name": "i",
+     "kind": "Int",
+     "arrow": "int32",
+     "values": []
+    },
+    {
+     "name": "x",
+     "kind": "Float",
+     "arrow": "double",
+     "values": [],
+     "nan": 0
+    },
+    {
+     "name": "s",
+     "kind": "Str",
+     "arrow": "string",
+     "values": []
+    },
+    {
+     "name": "b",
+     "kind": "Bool",
+     "arrow": "bool",
+     "values": []
+    },
+    {
+     "name": "f",
+     "kind": "Category",
+     "arrow": "dictionary<values=string, indices=int8>",
+     "values": [],
+     "levels": [],
+     "ordered": false
+    },
+    {
+     "name": "o",
+     "kind": "Category",
+     "arrow": "dictionary<values=string, indices=int8, ordered>",
+     "values": [],
+     "levels": [],
+     "ordered": true
+    },
+    {
+     "name": "d",
+     "kind": "Date",
+     "arrow": "date32[day]",
+     "values": []
+    },
+    {
+     "name": "t",
+     "kind": "DateTime",
+     "arrow": "timestamp[us, tz=UTC]",
+     "values": [],
+     "zone": "UTC"
+    },
+    {
+     "name": "p",
+     "kind": "DateTime",
+     "arrow": "timestamp[us, tz=Europe/Paris]",
+     "values": [],
+     "zone": "Europe/Paris"
+    },
+    {
+     "name": "dt",
+     "kind": "Duration",
+     "arrow": "duration[s]",
+     "values": []
+    },
+    {
+     "name": "l",
+     "kind": "List",
+     "arrow": "list<element: null>",
+     "values": []
+    },
+    {
+     "name": "r",
+     "kind": "Record",
+     "arrow": "struct<a: int32, z: string>",
+     "values": [],
+     "fields": [
+      "a",
+      "z"
+     ]
+    },
+    {
+     "name": "raw",
+     "kind": "List",
+     "arrow": "list<element: null>",
+     "values": []
+    }
+   ],
+   "keys": [],
+   "panel": []
+  },
+  "r_all_missing.parquet": {
+   "rows": 4,
+   "columns": [
+    {
+     "name": "i",
+     "kind": "Int",
+     "arrow": "int32",
+     "values": [
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "name": "x",
+     "kind": "Float",
+     "arrow": "double",
+     "values": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "nan": 0
+    },
+    {
+     "name": "s",
+     "kind": "Str",
+     "arrow": "string",
+     "values": [
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "name": "b",
+     "kind": "Bool",
+     "arrow": "bool",
+     "values": [
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "name": "f",
+     "kind": "Category",
+     "arrow": "dictionary<values=string, indices=int8>",
+     "values": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "levels": [
+      "u",
+      "v"
+     ],
+     "ordered": false
+    },
+    {
+     "name": "d",
+     "kind": "Date",
+     "arrow": "date32[day]",
+     "values": [
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "name": "t",
+     "kind": "DateTime",
+     "arrow": "timestamp[us, tz=UTC]",
+     "values": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "zone": "UTC"
+    },
+    {
+     "name": "l",
+     "kind": "List",
+     "arrow": "list<element: null>",
+     "values": [
+      null,
+      null,
+      null,
+      null
+     ]
+    }
+   ],
+   "keys": [],
+   "panel": []
+  },
+  "r_factors.parquet": {
+   "rows": 5,
+   "columns": [
+    {
+     "name": "unused",
+     "kind": "Category",
+     "arrow": "dictionary<values=string, indices=int8>",
+     "values": [
+      "b",
+      "a",
+      "b",
+      null,
+      "a"
+     ],
+     "levels": [
+      "c",
+      "b",
+      "a"
+     ],
+     "ordered": false
+    },
+    {
+     "name": "one",
+     "kind": "Category",
+     "arrow": "dictionary<values=string, indices=int8>",
+     "values": [
+      "only",
+      "only",
+      "only",
+      "only",
+      "only"
+     ],
+     "levels": [
+      "only"
+     ],
+     "ordered": false
+    },
+    {
+     "name": "ordered",
+     "kind": "Category",
+     "arrow": "dictionary<values=string, indices=int8, ordered>",
+     "values": [
+      "high",
+      "low",
+      "mid",
+      "low",
+      null
+     ],
+     "levels": [
+      "low",
+      "mid",
+      "high"
+     ],
+     "ordered": true
+    },
+    {
+     "name": "text",
+     "kind": "Str",
+     "arrow": "string",
+     "values": [
+      "x",
+      "y",
+      "x",
+      "x",
+      null
+     ]
+    }
+   ],
+   "keys": [],
+   "panel": []
+  },
+  "r_nested.parquet": {
+   "rows": 3,
+   "columns": [
+    {
+     "name": "id",
+     "kind": "Int",
+     "arrow": "int32",
+     "values": [
+      "1",
+      "2",
+      "3"
+     ]
+    },
+    {
+     "name": "deep",
+     "kind": "List",
+     "arrow": "list<element: list<element: int32>>",
+     "values": [
+      "2",
+      null,
+      "1"
+     ]
+    },
+    {
+     "name": "rows",
+     "kind": "List",
+     "arrow": "list<element: struct<k: int32, v: string>>",
+     "values": [
+      "2",
+      "0",
+      null
+     ]
+    },
+    {
+     "name": "rec",
+     "kind": "Record",
+     "arrow": "struct<n: double, tags: list<element: string>>",
+     "values": [
+      "2",
+      "2",
+      "2"
+     ],
+     "fields": [
+      "n",
+      "tags"
+     ]
+    }
+   ],
+   "keys": [],
+   "panel": []
+  }
+ },
+ "wide": {
+  "columns": 121,
+  "chosen": [
+   "label",
+   "c120",
+   "c001",
+   "c060"
+  ],
+  "read": {
+   "rows": 3,
+   "columns": [
+    {
+     "name": "label",
+     "kind": "Str",
+     "arrow": "string",
+     "values": [
+      "first",
+      "second",
+      "third"
+     ]
+    },
+    {
+     "name": "c120",
+     "kind": "Int",
+     "arrow": "int32",
+     "values": [
+      "358",
+      "359",
+      "360"
+     ]
+    },
+    {
+     "name": "c001",
+     "kind": "Int",
+     "arrow": "int32",
+     "values": [
+      "1",
+      "2",
+      "3"
+     ]
+    },
+    {
+     "name": "c060",
+     "kind": "Int",
+     "arrow": "int32",
+     "values": [
+      "178",
+      "179",
+      "180"
+     ]
+    }
+   ],
+   "keys": [],
+   "panel": []
+  }
+ }
+}
