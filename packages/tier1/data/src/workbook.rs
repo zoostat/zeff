@@ -363,7 +363,7 @@ fn notes(
         .collect();
     if !times.is_empty() {
         notes.push(Diagnostic::plain_note(format!(
-            "{} read as Str, as `09:30:00`. {} hold times of day, and a frame has no type for a time of day",
+            "{} read as Str, as text such as `09:30:00`. {} hold times of day, and a frame has no type for a time of day",
             named(&times).join(", "),
             if times.len() == 1 { "Its cells" } else { "Their cells" }
         )));

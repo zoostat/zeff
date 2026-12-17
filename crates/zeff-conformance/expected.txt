@@ -336,7 +336,7 @@ excel/save/sample.xlsx 756f20958bad04ba
 excel/save/codes.xlsx c2af5d1b821f7d2f
 excel/save/wages.xlsx 47295cc10119a70e
 excel/save/empty.xlsx f7ad94d54e8b1669
-excel/read/stderr b6f39429e2cfbce8
+excel/read/stderr 7068d1f254621518
 excel/read/sample.arrow 0a6a7a327eb3216b
 excel/read/wages.arrow 4138cb2b34a0d63f
 excel/read/made.arrow 9fb7cf7439a60c17

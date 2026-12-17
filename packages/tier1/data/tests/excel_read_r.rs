@@ -283,7 +283,7 @@ fn the_notes_say_what_the_cells_held() {
     assert_eq!(
         messages(&extras),
         [
-            "`clock` read as Str, as `09:30:00`. Its cells hold times of day, and a frame has no type for a time of day",
+            "`clock` read as Str, as text such as `09:30:00`. Its cells hold times of day, and a frame has no type for a time of day",
             "3 formulas are read as the values the spreadsheet saved with them. 3 have no value saved and are read as NA. Open the file in the spreadsheet and save it again to keep their values",
             "1 merged area (B2:B3) read as the value of its first cell, the other cells NA",
         ]

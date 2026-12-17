@@ -1,6 +1,5 @@
 ---
 source: packages/tier1/data/tests/readers_apart.rs
-assertion_line: 184
 expression: all
 ---
 ##### before the readers have arrived
@@ -177,7 +176,7 @@ frame: 2 rows × 4 variables
   2   3   NA      NA      18:00:00
 --- stderr ---
 note: data/m.xlsx read as Excel: 2 rows × 4 variables from sheet `extras`, 3 of 3, cells A1:D3. A workbook carries no labels, value labels or categories (line 1)
-note: `clock` read as Str, as `09:30:00`. Its cells hold times of day, and a frame has no type for a time of day (line 1)
+note: `clock` read as Str, as text such as `09:30:00`. Its cells hold times of day, and a frame has no type for a time of day (line 1)
 note: 1 value of label read as NA from na_values "first" (line 1)
 note: 2 formulas are read as the values the spreadsheet saved with them. 2 have no value saved and are read as NA. Open the file in the spreadsheet and save it again to keep their values (line 1)
 note: 1 merged area (B2:B3) read as the value of its first cell, the other cells NA (line 1)
