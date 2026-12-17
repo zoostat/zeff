@@ -5,7 +5,9 @@
 // Messages in:
 //   { type: "open", name, cancel }      a project called `name`; `cancel` is a
 //                                       SharedArrayBuffer of four bytes, the cancel flag
-//   { type: "file", path, bytes }       a file of the project, as a Uint8Array
+//   { type: "file", path, bytes }       a file of the project, as a Uint8Array; where it is a
+//                                       file the readers' file reads and the engine is still
+//                                       without it, it is answered with "readers_wanted"
 //   { type: "run", script, text }       run the text of a script of the project
 //   { type: "frame", name }             a frame of the last run, by the name of its binding
 //   { type: "plot", index, width, height, theme?, mode? }
@@ -39,6 +41,13 @@
 //                                       the start; answered as "data_file", or with an error
 //                                       for a file of another build. Until it is given, a
 //                                       script that reads a sample dataset stops with Z0721
+//   { type: "readers_file" }            the name of this build's readers' file and whether
+//                                       the engine is still without it; needs no project
+//   { type: "supply_readers", bytes }   the readers' file, fetched by the interface the first
+//                                       time a file of such a format is used; answered as
+//                                       "readers_file", or with an error for a file of another
+//                                       build, cut short or damaged. Until it is given, a
+//                                       script that imports a Parquet file stops with Z0723
 // Messages out:
 //   { type: "ready", version }          once, when the engine is loaded
 //   { type: "opened", name }
@@ -84,15 +93,43 @@
 //                                       `name` carries the engine's version and the digest of
 //                                       its sample data; `waiting` is false once the file was
 //                                       given, and always in a build that has its data inside
+//   { type: "readers_file", name, waiting }
+//                                       `name` carries the engine's version and the digest of
+//                                       its readers; `waiting` is false once the file was
+//                                       given, and always in a build that has its readers
+//                                       inside
+//   { type: "readers_wanted", name, path }
+//                                       the file of the project at `path` is read by the
+//                                       readers' file, called `name`, which the engine has not
+//                                       been given: the interface fetches it now, so that no
+//                                       script waits for it
 //   { type: "error", message }          a message the worker could not act on
+//
+// The readers' file is a WebAssembly file of its own, which this script starts once the engine
+// has taken it. The engine asks it through `zeffHost.readers`, in the middle of a run, and is
+// answered at once: both are in this worker. A reader that stops on what a file holds ends
+// the instance of the readers and nothing else. A new one is started for the next file, and
+// the engine is told, which reports a damaged file.
 //
 // A run is cancelled by the interface writing 1 into the flag: a worker that is computing
 // reads no message, so the engine reads the flag before each step. The flag is the
 // interface's: it clears it before it asks for a run, and the worker never writes it.
 
+// Memory an instance of the readers may keep between two files. One that grew beyond it for a
+// large file is not kept, since the memory of an instance never shrinks.
+const READERS_KEEP_BYTES = 64 * 2 ** 20;
+
+// How an asking of the readers ended, as the last byte of what the engine is given.
+const ANSWERED = 0;
+const STOPPED = 1;
+const ENDED = 2;
+
 export function serve(engine, port, deviceBytes) {
   let project = null;
   let flag = null;
+  // The readers' file once the engine has taken it: its compiled module, and the instance in
+  // use.
+  let readers = null;
   // What the engine calls while it runs.
   globalThis.zeffHost = {
     event(json) {
@@ -100,6 +137,42 @@ export function serve(engine, port, deviceBytes) {
     },
     cancelled() {
       return flag !== null && Atomics.load(flag, 0) === 1;
+    },
+    // A question for the readers' file and the file to read. The answer comes back with one
+    // byte after it that says how the asking ended.
+    readers(question, file) {
+      if (readers === null) return Uint8Array.of(ENDED);
+      const asked = readers.instance.exports;
+      try {
+        const at = asked.zeff_readers_request(question.length, file.length);
+        const room = new Uint8Array(asked.memory.buffer, at, question.length + file.length);
+        room.set(question);
+        room.set(file, question.length);
+        const reply = asked.zeff_readers_answer();
+        const length = new DataView(asked.memory.buffer).getUint32(reply, true);
+        const said = new Uint8Array(length + 1);
+        said.set(new Uint8Array(asked.memory.buffer, reply + 4, length));
+        said[length] = ANSWERED;
+        if (asked.memory.buffer.byteLength > READERS_KEEP_BYTES) {
+          readers.instance = new WebAssembly.Instance(readers.module, {});
+        }
+        return said;
+      } catch {
+        // The instance has ended. Whether a reader stopped is still to be read from it.
+        let stopped = false;
+        try {
+          stopped = asked.zeff_readers_stopped() === 1;
+        } catch {
+          stopped = false;
+        }
+        try {
+          readers.instance = new WebAssembly.Instance(readers.module, {});
+        } catch {
+          readers = null;
+          engine.forget_readers();
+        }
+        return Uint8Array.of(stopped ? STOPPED : ENDED);
+      }
     },
   };
   port.onmessage = (message) => {
@@ -116,6 +189,10 @@ export function serve(engine, port, deviceBytes) {
           break;
         }
         project.add_file(said.path, said.bytes);
+        if (engine.readers_wanted(String(said.path), said.bytes)) {
+          const wanted = JSON.parse(engine.readers_file());
+          port.postMessage({ type: "readers_wanted", name: wanted.name, path: said.path });
+        }
         break;
       case "run":
         if (project === null) {
@@ -198,6 +275,31 @@ export function serve(engine, port, deviceBytes) {
       case "supply_data":
         port.postMessage(JSON.parse(engine.supply_data(new Uint8Array(said.bytes ?? []))));
         break;
+      case "readers_file":
+        port.postMessage(JSON.parse(engine.readers_file()));
+        break;
+      case "supply_readers": {
+        const bytes = new Uint8Array(said.bytes ?? []);
+        // The engine checks the file first: it is this build's, and whole. Only then is it
+        // started here.
+        const taken = JSON.parse(engine.supply_readers(bytes));
+        if (taken.type === "readers_file") {
+          try {
+            const module = new WebAssembly.Module(bytes);
+            readers = { module, instance: new WebAssembly.Instance(module, {}) };
+          } catch (problem) {
+            readers = null;
+            engine.forget_readers();
+            port.postMessage({
+              type: "error",
+              message: `the readers' file could not be started: ${String(problem?.message ?? problem)}`,
+            });
+            break;
+          }
+        }
+        port.postMessage(taken);
+        break;
+      }
       default:
         port.postMessage({ type: "error", message: `no such message: ${String(said.type)}` });
     }

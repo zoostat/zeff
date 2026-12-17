@@ -12,8 +12,12 @@
 //
 // Usage: node measure.cjs <wasm-bindgen output folder> <entry module name> <output json>
 //          [--limit-bytes N] [--limit-ms N] [--runs N] [--web]
+//          [--readers <file>] [--limit-readers-bytes N]
 // With --web the folder is the engine's worker build (crates/zeff-web), what a browser loads:
 // its first call is a project opened and a one-line script run, and there is no report to time.
+// With --readers the readers' file of the build is measured too (release 0.11.0, step 19b). It
+// is no part of the bundle: a visitor is sent it only once a file of a format it reads is put
+// into a project. So it has a limit of its own, and the bundle's limit is held without it.
 // Writes a JSON report and a Markdown table (to $GITHUB_STEP_SUMMARY when set), prints both, and
 // exits 1 when a limit is exceeded.
 "use strict";
@@ -25,6 +29,7 @@ const { spawnSync } = require("child_process");
 
 const DEFAULT_LIMIT_BYTES = 5_000_000; // risk R4: 5 MB compressed, before 0.7.0
 const DEFAULT_LIMIT_MS = 1000; // half of Zemp Lite web's 2 s start-up target
+const DEFAULT_LIMIT_READERS_BYTES = 2_500_000; // half the bundle's limit (docs/decisions.md)
 const DEFAULT_RUNS = 5;
 
 function median(numbers) {
@@ -65,7 +70,13 @@ function sizes(folder) {
   return { files: rows, raw: total("raw"), sent: total("sent"), brotli: total("brotli"), gzip: total("gzip") };
 }
 
-// The problems (empty when both limits hold).
+// The size of one file, raw and compressed.
+function sizeOf(file) {
+  const buffer = fs.readFileSync(file);
+  return { name: path.basename(file), raw: buffer.length, sent: sent(buffer), brotli: brotli(buffer), gzip: gzip(buffer) };
+}
+
+// The problems (empty when every limit holds).
 function evaluate(report, limits) {
   const problems = [];
   if (report.size.sent > limits.bytes) {
@@ -73,6 +84,9 @@ function evaluate(report, limits) {
   }
   if (report.cold_start_ms > limits.ms) {
     problems.push(`the cold start takes ${report.cold_start_ms.toFixed(1)} ms, over the limit of ${limits.ms} ms`);
+  }
+  if (report.readers && report.readers.sent > limits.readers) {
+    problems.push(`the readers' file is ${report.readers.sent} bytes as the host sends it, over its limit of ${limits.readers}`);
   }
   return problems;
 }
@@ -102,8 +116,15 @@ function markdown(report, limits, problems) {
           `The whole conformance report, for information: ${report.report_ms.toFixed(1)} ms (not limited; it grows with every case).`,
           "",
         ]),
-    `Limits: ${kilobytes(limits.bytes)} as the host sends it (risk R4), ${limits.ms} ms cold start. ` +
-      (problems.length ? `**Exceeded:** ${problems.join("; ")}.` : "Both hold."),
+    ...(report.readers
+      ? [
+          `The readers' file, which is sent apart and only once a file of a format it reads is used: ${report.readers.name}, ${kilobytes(report.readers.raw)} raw, **${kilobytes(report.readers.sent)}** as the host sends it (${((100 * report.readers.sent) / limits.readers).toFixed(0)} per cent of its own limit of ${kilobytes(limits.readers)}), ${kilobytes(report.readers.brotli)} with Brotli at its highest, ${kilobytes(report.readers.gzip)} with gzip.`,
+          "",
+        ]
+      : []),
+    `Limits: ${kilobytes(limits.bytes)} as the host sends it (risk R4), ${limits.ms} ms cold start` +
+      (report.readers ? `, ${kilobytes(limits.readers)} for the readers' file. ` : ". ") +
+      (problems.length ? `**Exceeded:** ${problems.join("; ")}.` : report.readers ? "All three hold." : "Both hold."),
     "",
   ];
   return lines.join("\n");
@@ -159,15 +180,19 @@ function main(args) {
   const web = args.includes("--web");
   const [folder, entry, output] = args;
   if (!folder || !entry || !output) {
-    console.error("usage: node measure.cjs <folder> <entry module> <output json> [--limit-bytes N] [--limit-ms N] [--runs N]");
+    console.error("usage: node measure.cjs <folder> <entry module> <output json> [--limit-bytes N] [--limit-ms N] [--runs N] [--web] [--readers <file>] [--limit-readers-bytes N]");
     process.exit(2);
   }
   const limits = { bytes: option(args, "--limit-bytes", DEFAULT_LIMIT_BYTES), ms: option(args, "--limit-ms", DEFAULT_LIMIT_MS) };
+  const readersAt = args.indexOf("--readers");
+  const readers = readersAt === -1 ? null : sizeOf(args[readersAt + 1]);
+  if (readers) limits.readers = option(args, "--limit-readers-bytes", DEFAULT_LIMIT_READERS_BYTES);
   const runs = coldStarts(folder, entry, option(args, "--runs", DEFAULT_RUNS), web);
   const report = {
     web,
     node: process.version,
     size: sizes(folder),
+    ...(readers ? { readers } : {}),
     runs,
     cold_start_ms: median(runs.map((r) => r.load_ms + r.first_call_ms)),
     report_ms: median(runs.map((r) => r.report_ms)),

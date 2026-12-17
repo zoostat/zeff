@@ -34,6 +34,7 @@ pub mod modules;
 pub mod paths;
 pub mod pragmas;
 pub mod project;
+pub mod readers_file;
 pub mod registry;
 pub mod run;
 pub mod runs;

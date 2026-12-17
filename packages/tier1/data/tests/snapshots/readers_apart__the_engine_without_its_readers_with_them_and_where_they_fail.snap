@@ -1,0 +1,128 @@
+---
+source: packages/tier1/data/tests/readers_apart.rs
+expression: all
+---
+##### before the readers have arrived
+=== a Parquet file before the readers: the check passes, the run says so (exit 1) ===
+before
+--- stderr ---
+error[Z0723]: the reader of Parquet files has not arrived yet
+ --> scripts/main.zeff:2:9
+  |
+2 | let d = import("data/r.parquet")
+  |         ^^^^^^ read by the readers' file, which is fetched after the start
+  |
+  = help: the readers of some formats travel apart from the engine, and are fetched the first time such a file is imported. Run the script again when they are here
+
+=== with columns:, which asks the file's names (exit 1) ===
+--- stderr ---
+error[Z0723]: the reader of Parquet files has not arrived yet
+ --> scripts/main.zeff:1:9
+  |
+1 | let d = import("data/r.parquet", columns: [i, s])
+  |         ^^^^^^ read by the readers' file, which is fetched after the start
+  |
+  = help: the readers of some formats travel apart from the engine, and are fetched the first time such a file is imported. Run the script again when they are here
+
+=== an Arrow file packed with zstd (exit 1) ===
+before
+--- stderr ---
+error[Z0723]: the reader of Arrow files packed with zstd has not arrived yet
+ --> scripts/main.zeff:2:9
+  |
+2 | let d = import("data/z.arrow")
+  |         ^^^^^^ read by the readers' file, which is fetched after the start
+  |
+  = help: the readers of some formats travel apart from the engine, and are fetched the first time such a file is imported. Run the script again when they are here
+
+=== its names and types are known all the same, from its footer (exit 1) ===
+--- stderr ---
+error[Z0101]: no variable `eye` in `d`
+ --> scripts/main.zeff:2:14
+  |
+2 | print(d.mean(eye))
+  |              ^^^ not a variable of d
+  |
+  = help: the variables of `d` are: i, x, s, b, f, o, d, t and 5 more
+
+=== an Arrow file packed with LZ4 needs no readers (exit 0) ===
+7
+--- stderr ---
+note: data/l.arrow read as Arrow: 7 rows × 2 variables of the file's 13, types as the file gives them. These carry no labels, value labels or categories (line 1)
+
+##### with the readers
+=== a Parquet file (exit 0) ===
+7
+d: 7 rows × 13 variables
+
+  variable   type       non-missing   missing   example
+  i          Int                  6         1   1
+  x          Float                5         2   1.5
+  s          Str                  6         1   a
+  b          Bool                 5         2   true
+  f          Category             6         1   lo (3 levels)
+  o          Category             6         1   lo (3 levels)
+  d          Date                 6         1   2024-01-31
+  t          DateTime             6         1   2024-01-31T09:30:00
+  p          DateTime             6         1   2024-01-31T08:30:00
+  dt         Duration             6         1   00:01:30
+  l          List                 6         1   <list 3>
+  r          Record               7         0   <record 2>
+  raw        Bytes                6         1   <bytes 3 B>
+--- stderr ---
+note: data/r.parquet read as Parquet: 7 rows × 13 variables, types as the file gives them. The file carries 2 categories (line 1)
+note: 1 value of x read as NA from NaN (line 1)
+note: p holds times of the zone Europe/Paris. The instants are kept, and are shown in UTC (line 1)
+
+=== some of its columns, by a range of the file's order (exit 1) ===
+--- stderr ---
+error[Z0401]: the range `x..i` runs backwards: `i` comes before `x` in `data/r.parquet`
+ --> scripts/main.zeff:1:35
+  |
+1 | import("data/r.parquet", columns: [s, x..i])
+  |                                   ^^^^^^^^^ a range runs from an earlier column to a later one
+  |
+  = help: the file has: i, x, s, b, f, o, d, t and 5 more
+
+=== a column it has not (exit 1) ===
+--- stderr ---
+error[Z0101]: no column `ss` in `data/r.parquet`
+ --> scripts/main.zeff:1:43
+  |
+1 | let d = import("data/r.parquet", columns: [i, ss])
+  |                                           ^^^^^^^ named in `columns:`, but not in the file
+  |
+  = help: did you mean `s`?
+
+=== a variable it has not, which the check knows from the readers (exit 1) ===
+--- stderr ---
+error[Z0101]: no variable `eye` in `d`
+ --> scripts/main.zeff:2:14
+  |
+2 | print(d.mean(eye))
+  |              ^^^ not a variable of d
+  |
+  = help: the variables of `d` are: i, x, s, b, f, o, d, t and 5 more
+
+##### where a reader stops on what the file holds
+=== a Parquet file (exit 1) ===
+--- stderr ---
+error[Z0612]: `data/r.parquet` is not a whole Parquet file
+ --> scripts/main.zeff:2:16
+  |
+2 | let d = import("data/r.parquet")
+  |                ^^^^^^^^^^^^^^^^ the file is damaged, cut short, or not a Parquet file
+  |
+  = help: write the file again from the program that made it
+  = help: the Parquet reader says: a page of the file is not as the format says
+
+##### where the readers run out of memory
+=== a Parquet file (exit 1) ===
+--- stderr ---
+error[Z0612]: `data/r.parquet` could not be read, as the reader ran out of memory
+ --> scripts/main.zeff:2:16
+  |
+2 | let d = import("data/r.parquet")
+  |                ^^^^^^^^^^^^^^^^ too large to read here
+  |
+  = help: read fewer of its columns with `columns:`, or read the file with the `zeff` program on a computer

@@ -22,3 +22,4 @@ zeff-launcher = { path = "../../crates/zeff-launcher" }
 zeff-results.workspace = true
 zeff-syntax.workspace = true
 zeff-validation.workspace = true
+zeff-web = { path = "../../crates/zeff-web" }

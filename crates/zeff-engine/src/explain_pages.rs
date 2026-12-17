@@ -163,6 +163,7 @@ pub const PAGES: &[(&str, &str)] = &[
     ("Z0720", include_str!("../codes/Z0720.md")),
     ("Z0721", include_str!("../codes/Z0721.md")),
     ("Z0722", include_str!("../codes/Z0722.md")),
+    ("Z0723", include_str!("../codes/Z0723.md")),
     ("Z0801", include_str!("../codes/Z0801.md")),
     ("Z0803", include_str!("../codes/Z0803.md")),
     ("Z0804", include_str!("../codes/Z0804.md")),

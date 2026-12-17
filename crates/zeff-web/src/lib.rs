@@ -177,6 +177,44 @@ pub fn supply_data(file: &[u8]) -> String {
     }
 }
 
+/// The readers' file of this build (risk R4; release 0.11.0, step 19b): a line of JSON of
+/// type `readers_file` with the file's `name`, which carries the engine's version and the
+/// digest of its readers, and `waiting`, whether the engine is still without them. A build
+/// that has its readers inside never waits. The host fetches the file of that name the first
+/// time a file of such a format is put into the project ([`readers_wanted`]) and gives it
+/// with [`supply_readers`]. Until then a script that imports such a file stops with Z0723.
+pub fn readers_file() -> String {
+    format!(
+        "{{\"type\": \"readers_file\", \"name\": {}, \"waiting\": {}}}",
+        json_string(&zeff_engine::readers_file::name()),
+        zeff_engine::readers_file::waiting()
+    )
+}
+
+/// Give the engine its readers' file. The answer is the line of [`readers_file`], waiting no
+/// more, or a line of type `error` that says why the file was refused: it is of another
+/// build, it is cut short or damaged, or this engine has its readers inside. A refused file
+/// changes nothing. `host` is the way to the file, which the host starts once it is taken.
+pub fn supply_readers(file: &[u8], host: zeff_columns::readers::Host) -> String {
+    match zeff_engine::readers_file::supply(file, host) {
+        Ok(()) => readers_file(),
+        Err(refused) => self::refused(&refused.to_string()),
+    }
+}
+
+/// Be without the readers' file again: a host that could not start the file it gave says so
+/// here. The answer is the line of [`readers_file`].
+pub fn forget_readers() -> String {
+    zeff_engine::readers_file::forget();
+    readers_file()
+}
+
+/// Whether a file of the project is one the readers' file reads, while the engine is still
+/// without it: a Parquet file, by its name or by its first bytes.
+pub fn readers_wanted(path: &str, bytes: &[u8]) -> bool {
+    zeff_engine::readers_file::wanted(path, bytes)
+}
+
 /// The help page `zeff help <name>` prints: a line of JSON of type `help` with the `name`
 /// asked for and the page's `text`, or of type `error` when nothing is called `name`. Before
 /// the help file has been given, a function's page is its header, usage and arguments, and a

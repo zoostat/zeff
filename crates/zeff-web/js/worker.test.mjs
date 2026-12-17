@@ -540,3 +540,133 @@ test("the sample data file is asked for by name, refused from another build, and
   assert.equal(read.stdout, "18412\n18412\n20\n");
   await worker.terminate();
 });
+
+// The readers of the browser's build (risk R4; release 0.11.0, step 19b). The build leaves the
+// heavy readers of `import` out of its own file and takes them from the readers' file of the
+// same build, a WebAssembly file of its own that this worker starts. Until it is given, a
+// script that imports a Parquet file is told that the reader has not arrived (Z0723). Then
+// every file reads to what the native engine reads: the same print, the same notes, and the
+// same frame, byte for byte. A build that has its readers inside never waits and takes no file.
+test("the readers' file is asked for by name, refused from another build, and then every file reads as the native engine reads it", async () => {
+  const expected = JSON.parse(readFileSync(path.join(files, "printed.json"), "utf8")).readers;
+  assert.ok(expected, "`xtask browser-files` was given the readers' file with `--readers`");
+  assert.ok(expected.cases.length >= 25, `${expected.cases.length} files`);
+  const { worker, said, next } = started(0);
+  await next("ready");
+  const ask = async (message, type) => {
+    worker.postMessage(message);
+    return next(type);
+  };
+  const run = (text) => ask({ type: "run", script: "scripts/main.zeff", text }, "done");
+  const put = (name) =>
+    worker.postMessage({
+      type: "file",
+      path: `data/${name}`,
+      bytes: readFileSync(path.join(files, "readers/files", name)),
+    });
+  const before = await ask({ type: "readers_file" }, "readers_file");
+  assert.equal(before.name, expected.file);
+  assert.match(before.name, /^zeff-readers-\d+\.\d+\.\d+(-[a-z0-9.]+)?-[0-9a-f]{16}\.wasm$/);
+  const file = readFileSync(path.join(files, before.name));
+  worker.postMessage({ type: "open", name: "demo", cancel: new SharedArrayBuffer(4) });
+  await next("opened");
+  const parquet = 'print("before")\nlet d = import("data/r_frame_snappy.parquet")\nprint(d.n_rows())\n';
+
+  if (!before.waiting) {
+    assert.deepEqual(await ask({ type: "supply_readers", bytes: file }, "error"), {
+      type: "error",
+      message: "this engine has its readers inside and takes no readers' file",
+    });
+  } else {
+    // A Parquet file put into the project: the interface is told at once that the readers are
+    // wanted, and by what name to fetch them. A file of text is not theirs.
+    put("r_frame_snappy.parquet");
+    assert.deepEqual(await next("readers_wanted"), {
+      type: "readers_wanted",
+      name: before.name,
+      path: "data/r_frame_snappy.parquet",
+    });
+    worker.postMessage({ type: "file", path: "data/plain.csv", bytes: bytes("x\n1\n") });
+    // A script that needs the readers is told that they have not arrived, at the run: the
+    // check lets it pass, and what comes before the import is done.
+    const early = await run(parquet);
+    assert.equal(early.exit_code, 1);
+    assert.equal(early.stdout, "before\n");
+    assert.match(early.stderr, /^error\[Z0723\]: the reader of Parquet files has not arrived yet\n/);
+    assert.equal(early.statements[1].error.code, "Z0723");
+    // An Arrow file packed with zstd is theirs too, which only its reading tells. An Arrow
+    // file as the engine writes it, and a file of text, are read without them.
+    put("r_frame_zstd.arrow");
+    const packed = await run('let d = import("data/r_frame_zstd.arrow")\n');
+    assert.match(
+      packed.stderr,
+      /^error\[Z0723\]: the reader of Arrow files packed with zstd has not arrived yet\n/,
+    );
+    const own = await run(
+      'frame(x = [1, 2]).save("own.arrow")\nprint(import("output/own.arrow").n_rows() + import("data/plain.csv").n_rows())\n',
+    );
+    assert.equal(own.exit_code, 0, own.stderr);
+    assert.equal(own.stdout, "3\n");
+
+    // The file of another build, whole: its readers are not this engine's. Nothing is taken.
+    const other = readFileSync(path.join(files, expected.other));
+    assert.deepEqual(await ask({ type: "supply_readers", bytes: other }, "error"), {
+      type: "error",
+      message: "the readers' file is of another build of Zeff: its readers are not those of this engine",
+    });
+    // A file cut short, a file with one byte changed, and bytes that are no readers' file.
+    assert.deepEqual(
+      await ask({ type: "supply_readers", bytes: file.subarray(0, file.length - 10) }, "error"),
+      { type: "error", message: "the readers' file is cut short" },
+    );
+    const changed = Uint8Array.from(file);
+    changed[file.length >> 1] ^= 1;
+    assert.deepEqual(await ask({ type: "supply_readers", bytes: changed }, "error"), {
+      type: "error",
+      message: "the readers' file is damaged: its bytes are not those the build wrote",
+    });
+    assert.deepEqual(await ask({ type: "supply_readers", bytes: new Uint8Array([1, 2, 3]) }, "error"), {
+      type: "error",
+      message: "this is not a readers' file of Zeff",
+    });
+    assert.deepEqual(await ask({ type: "readers_file" }, "readers_file"), before);
+    assert.equal((await run(parquet)).exit_code, 1);
+
+    // The file of this build is taken, and given again it changes nothing.
+    const after = await ask({ type: "supply_readers", bytes: file }, "readers_file");
+    assert.deepEqual(after, { type: "readers_file", name: before.name, waiting: false });
+    assert.deepEqual(await ask({ type: "supply_readers", bytes: file }, "readers_file"), after);
+  }
+  said.length = 0;
+
+  // Every file: what the run prints and says, and the frame it binds, as the native engine
+  // has them. The last file has a page on which a reader stops. That ends the readers and
+  // not the engine, which says what the native engine says of the file.
+  const same = async (written) => {
+    put(written.name);
+    const done = await run(written.script);
+    const what = `${written.name}, read by ${JSON.stringify(written.script)}`;
+    assert.equal(done.stderr, written.stderr, what);
+    assert.equal(done.stdout, written.stdout, what);
+    assert.equal(done.exit_code, written.exit_code, what);
+    if (written.frame !== null) {
+      const frame = await ask({ type: "frame", name: "d" }, "frame");
+      assert.ok(
+        Buffer.from(frame.bytes).equals(readFileSync(path.join(files, written.frame))),
+        `the frame of ${what}`,
+      );
+    }
+  };
+  for (const written of expected.cases) await same(written);
+  const last = expected.cases.at(-1);
+  assert.equal(last.name, "damaged_page.parquet");
+  assert.match(last.stderr, /= help: the Parquet reader says: a page of the file is not as the format says\n/);
+  // After the stop the readers are started afresh, and the next file reads.
+  for (const written of expected.cases.slice(0, 3)) await same(written);
+  // No file was wanted once the readers were there, and nothing went wrong.
+  assert.deepEqual(
+    said.filter((message) => message.type === "error" || message.type === "readers_wanted"),
+    [],
+  );
+  await worker.terminate();
+});

@@ -146,6 +146,50 @@ try {
     };
     worker.terminate();
   }
+  // 5. A Parquet file, read through the readers' file of the build, which is fetched when the
+  //    worker says it is wanted. Then a file on a page of which a reader stops, which ends
+  //    the readers and not the engine, and the first file again.
+  {
+    const { worker, next } = await opened();
+    const put = async (name) => {
+      const fetched = await fetch(`files/readers/files/${name}`);
+      if (!fetched.ok) throw new Error(`the file ${name} was not served`);
+      worker.postMessage({
+        type: "file",
+        path: `data/${name}`,
+        bytes: new Uint8Array(await fetched.arrayBuffer()),
+      });
+    };
+    const run = async (name) => {
+      worker.postMessage({
+        type: "run",
+        script: "scripts/main.zeff",
+        text: `let d = import("data/${name}")\nd\n`,
+      });
+      const done = await next("done");
+      return { exit_code: done.exit_code, stdout: done.stdout, stderr: done.stderr };
+    };
+    worker.postMessage({ type: "readers_file" });
+    const before = await next("readers_file");
+    await put("r_frame_snappy.parquet");
+    let wanted = null;
+    let early = null;
+    if (before.waiting) {
+      wanted = await next("readers_wanted");
+      early = await run("r_frame_snappy.parquet");
+      const fetched = await fetch(`files/${wanted.name}`);
+      if (!fetched.ok) throw new Error(`the readers' file ${wanted.name} was not served`);
+      worker.postMessage({ type: "supply_readers", bytes: new Uint8Array(await fetched.arrayBuffer()) });
+      const given = await next("readers_file");
+      if (given.waiting) throw new Error("the readers' file was not taken");
+    }
+    const read = await run("r_frame_snappy.parquet");
+    await put("damaged_page.parquet");
+    const damaged = await run("damaged_page.parquet");
+    const again = await run("r_frame_snappy.parquet");
+    seen.readers = { waiting: before.waiting, wanted, early, read, damaged, again };
+    worker.terminate();
+  }
 } catch (error) {
   seen.failure = String((error && error.stack) || error);
 }

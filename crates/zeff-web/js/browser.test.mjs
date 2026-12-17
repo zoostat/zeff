@@ -9,7 +9,9 @@
 //        ZEFF_BROWSER_FILES=<folder written by `cargo run -p xtask -- browser-files <folder>`>
 //        node --test browser.test.mjs
 // The folder is needed by a build that keeps its sample data apart (open decision #384, point
-// 2), which the page gives them to, fetched as the interface will fetch them.
+// 2), which the page gives them to, fetched as the interface will fetch them. It holds the
+// readers' file of the build too, and the files the page reads through it, where
+// `browser-files` was given `--readers` (release 0.11.0, step 19b).
 // The browser is the one `ZEFF_BROWSER` names, or the first of Chrome, Chromium and Edge found
 // in their usual places. Where none is found the test is skipped, unless
 // `ZEFF_BROWSER_REQUIRED` is set, as it is in CI.
@@ -52,8 +54,18 @@ const served = () => ({
   // The files of the build that travel after the start, each under its own name.
   ...Object.fromEntries(
     (browserFiles ? fs.readdirSync(browserFiles) : [])
-      .filter((name) => /^zeff-(help|data)-[\w.-]+$/.test(name))
-      .map((name) => [`/files/${name}`, [path.join(browserFiles, name), "application/octet-stream"]]),
+      .filter((name) => /^zeff-(help|data|readers)-[\w.-]+$/.test(name))
+      .map((name) => [
+        `/files/${name}`,
+        [path.join(browserFiles, name), name.endsWith(".wasm") ? "application/wasm" : "application/octet-stream"],
+      ]),
+  ),
+  // The files the page reads through the readers' file.
+  ...Object.fromEntries(
+    ["r_frame_snappy.parquet", "damaged_page.parquet"]
+      .map((name) => [name, path.join(browserFiles ?? "", "readers/files", name)])
+      .filter(([, file]) => fs.existsSync(file))
+      .map(([name, file]) => [`/files/readers/files/${name}`, [file, "application/octet-stream"]]),
   ),
 });
 
@@ -96,7 +108,7 @@ const found = browser();
 const required = Boolean(process.env.ZEFF_BROWSER_REQUIRED);
 
 test(
-  "the worker runs, is cancelled, keeps its budget and passes a frame in a browser",
+  "the worker runs, is cancelled, keeps its budget, passes a frame and reads through its readers' file in a browser",
   { skip: found === null && !required ? "no Chromium-family browser on this machine" : false },
   async () => {
     assert.ok(pkg, "ZEFF_WEB_PKG_WEB names the folder of the WebAssembly build for the web");
@@ -175,5 +187,28 @@ test(
     assert.equal(page.frame.names, true);
     assert.deepEqual(page.frame.none, { type: "error", message: "no frame called `n` in the last run" });
     assert.equal(page.frame.besides, 0);
+    // The readers' file: wanted as soon as a Parquet file is in the project, fetched by its
+    // name, and then the file reads to what the native engine prints of it. A reader that
+    // stops on a damaged page ends the readers alone, and the next file reads.
+    const expected = JSON.parse(fs.readFileSync(path.join(browserFiles, "printed.json"), "utf8")).readers;
+    assert.ok(expected, "`xtask browser-files` was given the readers' file with `--readers`");
+    const native = (name) => {
+      const written = expected.cases.find((one) => one.name === name && one.script.endsWith(`")\nd\n`));
+      return { exit_code: written.exit_code, stdout: written.stdout, stderr: written.stderr };
+    };
+    if (page.readers.waiting) {
+      assert.deepEqual(page.readers.wanted, {
+        type: "readers_wanted",
+        name: expected.file,
+        path: "data/r_frame_snappy.parquet",
+      });
+      assert.equal(page.readers.early.exit_code, 1);
+      assert.match(page.readers.early.stderr, /^error\[Z0723\]: the reader of Parquet files has not arrived yet\n/);
+    }
+    assert.deepEqual(page.readers.read, native("r_frame_snappy.parquet"));
+    assert.equal(page.readers.read.exit_code, 0);
+    assert.deepEqual(page.readers.damaged, native("damaged_page.parquet"));
+    assert.match(page.readers.damaged.stderr, /a page of the file is not as the format says/);
+    assert.deepEqual(page.readers.again, page.readers.read);
   },
 );

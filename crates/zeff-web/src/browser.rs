@@ -18,6 +18,24 @@ extern "C" {
     /// two share.
     #[wasm_bindgen(js_namespace = zeffHost, js_name = cancelled)]
     fn host_cancelled() -> bool;
+
+    /// The worker script's `zeffHost.readers`: a question for the readers' file of the build
+    /// and the file to read. What comes back is the answer and one byte more, which says how
+    /// the asking ended: 0 for an answer, 1 where a reader stopped on what the file holds,
+    /// and 2 where the readers ended otherwise, in which two cases there is no answer.
+    #[wasm_bindgen(js_namespace = zeffHost, js_name = readers)]
+    fn host_readers(question: &[u8], file: &[u8]) -> Vec<u8>;
+}
+
+/// The way to the readers' file, as the engine's kernel asks it.
+fn through_host(question: &[u8], file: &[u8]) -> zeff_columns::readers::Crossing {
+    use zeff_columns::readers::Crossing;
+    let mut said = host_readers(question, file);
+    match said.pop() {
+        Some(0) => Crossing::Answered(said),
+        Some(1) => Crossing::Stopped,
+        _ => Crossing::NoRoom,
+    }
 }
 
 fn cancelled() -> bool {
@@ -178,6 +196,34 @@ pub fn data_file() -> String {
 #[wasm_bindgen]
 pub fn supply_data(file: &[u8]) -> String {
     crate::supply_data(file)
+}
+
+/// The readers' file of this build, as a line of JSON of type `readers_file`: its name and
+/// whether the engine is still without its readers.
+#[wasm_bindgen]
+pub fn readers_file() -> String {
+    crate::readers_file()
+}
+
+/// Give the engine its readers' file: the line of `readers_file`, or of type `error` for a
+/// file that was refused. The worker script starts the file it gave once it is taken, and
+/// the engine asks it through `zeffHost.readers`.
+#[wasm_bindgen]
+pub fn supply_readers(file: &[u8]) -> String {
+    crate::supply_readers(file, through_host)
+}
+
+/// Be without the readers' file again, where the worker script could not start it.
+#[wasm_bindgen]
+pub fn forget_readers() -> String {
+    crate::forget_readers()
+}
+
+/// Whether a file of the project is one the readers' file reads, while the engine is still
+/// without it.
+#[wasm_bindgen]
+pub fn readers_wanted(path: &str, bytes: &[u8]) -> bool {
+    crate::readers_wanted(path, bytes)
 }
 
 /// The help page of a name, as a line of JSON of type `help`, or of type `error` when nothing

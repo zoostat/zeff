@@ -30,6 +30,7 @@ members = [
     "crates/zeff-launcher",
     "crates/zeff-conformance",
     "crates/zeff-web",
+    "crates/zeff-readers",
     "crates/zeff-lsp",
     "tools/xtask",
     "tools/zeff-testkit",

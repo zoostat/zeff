@@ -1,60 +1,120 @@
-//! The readers as the browser's build has them (release 0.11.0, step 19; open decision #384):
-//! with the feature `readers-apart` the Parquet reader and the unpacking of zstd are left out
-//! of the engine's file, and a file that needs one is refused by name. The readers' own file
-//! of step 19b takes their place. The routine and the test job run this file with the
-//! feature on. Without it there is nothing here to run.
+//! The readers as the browser's build has them (release 0.11.0, steps 19 and 19b; open
+//! decision #384): with the feature `readers-apart` the Parquet reader and the unpacking of
+//! zstd are left out of the engine's file, and the engine asks the readers' file of the same
+//! build for them. Here are the engine's words on its side of that asking: before the
+//! readers have arrived (Z0723), once they are there, and where they stop or end. The
+//! readers' file itself is built for the browser alone, so here its answers are made in this
+//! program. The tests of the browser's build read every reference file through the real one
+//! (`crates/zeff-web/js/worker.test.mjs`). The routine and the test job run this file with
+//! the feature on. Without it there is nothing here to run.
 #![cfg(feature = "readers-apart")]
 
-use zeff_data::arrow::ArrowFile;
-use zeff_data::parquet::ParquetFile;
-use zeff_data::reader::{Place, ReadOptions, Reader};
-use zeff_diagnostics::Span;
-use zeff_testkit::root;
+use zeff_columns::readers::{Crossing, answer, connect};
+use zeff_testkit::{root, run_with};
 
 fn r_file(folder: &str, name: &str) -> Vec<u8> {
     let path = root().join("tests/reference/r").join(folder).join(name);
     std::fs::read(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
 }
 
-fn place(path: &str) -> Place<'_> {
-    Place {
-        path,
-        span: Span::new(0, 0),
-        file: "scripts/main.zeff",
+/// Runs each script on a project holding the files, and shows what each printed.
+fn shown(files: &[(&str, Vec<u8>)], cases: &[(&str, &str)]) -> String {
+    let files: Vec<(&str, &[u8])> = files.iter().map(|(p, b)| (*p, b.as_slice())).collect();
+    let mut shown = String::new();
+    for (name, script) in cases {
+        let outcome = run_with(&files, script);
+        shown.push_str(&format!(
+            "=== {name} (exit {}) ===\n{}--- stderr ---\n{}\n",
+            outcome.exit_code, outcome.output.stdout, outcome.output.stderr
+        ));
     }
+    shown
 }
 
-#[test]
-fn a_parquet_file_is_refused_as_one_this_build_does_not_read() {
-    let bytes = r_file("parquet_files", "r_frame_snappy.parquet");
-    let options = ReadOptions::default();
-    let at = place("data/r.parquet");
-    let read = ParquetFile.read(&bytes, &options, &at).unwrap_err();
-    assert_eq!(read.code, "Z0612");
-    assert_eq!(
-        read.message,
-        "`data/r.parquet` is a Parquet file, which this build of Zeff does not read"
-    );
-    // The checker's question is refused the same way, so the two never disagree.
-    let schema = ParquetFile.schema(&bytes, &options, &at).unwrap_err();
-    assert_eq!(schema.message, read.message);
+/// The readers' file in this very program: what it would answer, with nothing between.
+fn within(question: &[u8], file: &[u8]) -> Crossing {
+    Crossing::Answered(answer(question, file))
 }
 
+fn stops(_: &[u8], _: &[u8]) -> Crossing {
+    Crossing::Stopped
+}
+
+fn ends(_: &[u8], _: &[u8]) -> Crossing {
+    Crossing::NoRoom
+}
+
+/// The way to the readers is one for the whole program, so this is one test.
 #[test]
-fn an_arrow_file_packed_with_zstd_is_refused_by_name_and_one_packed_with_lz4_reads() {
-    let options = ReadOptions::default();
-    let zstd = r_file("arrow_files", "r_frame_zstd.arrow");
-    let refused = ArrowFile
-        .read(&zstd, &options, &place("data/z.arrow"))
-        .unwrap_err();
-    assert_eq!(refused.code, "Z0612");
-    assert_eq!(
-        refused.message,
-        "`data/z.arrow` is packed with zstd, which this build of Zeff does not unpack"
-    );
-    let lz4 = r_file("arrow_files", "r_frame.arrow");
-    let read = ArrowFile
-        .read(&lz4, &options, &place("data/l.arrow"))
-        .unwrap();
-    assert_eq!(read.table.rows(), 7);
+fn the_engine_without_its_readers_with_them_and_where_they_fail() {
+    let files = [
+        (
+            "data/r.parquet",
+            r_file("parquet_files", "r_frame_snappy.parquet"),
+        ),
+        ("data/z.arrow", r_file("arrow_files", "r_frame_zstd.arrow")),
+        ("data/l.arrow", r_file("arrow_files", "r_frame.arrow")),
+    ];
+    let before = [
+        (
+            "a Parquet file before the readers: the check passes, the run says so",
+            "print(\"before\")\nlet d = import(\"data/r.parquet\")\nprint(d.n_rows())\n",
+        ),
+        (
+            "with columns:, which asks the file's names",
+            "let d = import(\"data/r.parquet\", columns: [i, s])\n",
+        ),
+        (
+            "an Arrow file packed with zstd",
+            "print(\"before\")\nlet d = import(\"data/z.arrow\")\n",
+        ),
+        (
+            "its names and types are known all the same, from its footer",
+            "let d = import(\"data/z.arrow\")\nprint(d.mean(eye))\n",
+        ),
+        (
+            "an Arrow file packed with LZ4 needs no readers",
+            "let d = import(\"data/l.arrow\", columns: [i, s])\nprint(d.n_rows())\n",
+        ),
+    ];
+    connect(None);
+    let mut all = String::from("##### before the readers have arrived\n");
+    all.push_str(&shown(&files, &before));
+
+    connect(Some(within));
+    all.push_str("##### with the readers\n");
+    all.push_str(&shown(
+        &files,
+        &[
+            (
+                "a Parquet file",
+                "let d = import(\"data/r.parquet\")\nprint(d.n_rows())\nd.describe()\n",
+            ),
+            (
+                "some of its columns, by a range of the file's order",
+                "import(\"data/r.parquet\", columns: [s, x..i])\n",
+            ),
+            (
+                "a column it has not",
+                "let d = import(\"data/r.parquet\", columns: [i, ss])\n",
+            ),
+            (
+                "a variable it has not, which the check knows from the readers",
+                "let d = import(\"data/r.parquet\")\nprint(d.mean(eye))\n",
+            ),
+        ],
+    ));
+
+    let read = [(
+        "a Parquet file",
+        "print(\"before\")\nlet d = import(\"data/r.parquet\")\n",
+    )];
+    connect(Some(stops));
+    all.push_str("##### where a reader stops on what the file holds\n");
+    all.push_str(&shown(&files, &read));
+    connect(Some(ends));
+    all.push_str("##### where the readers run out of memory\n");
+    all.push_str(&shown(&files, &read));
+    connect(None);
+    insta::assert_snapshot!(all);
 }

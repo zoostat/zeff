@@ -21,6 +21,7 @@ mod ipc;
 mod logic;
 mod metadata;
 pub mod parquet;
+pub mod readers;
 mod table;
 mod weights;
 

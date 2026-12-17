@@ -70,3 +70,29 @@ test("the table of the worker build says what its first call is, and has no repo
   assert.match(cases, /^### Browser engine bundle and cold start\n/);
   assert.match(cases, /The whole conformance report, for information: 20\.0 ms/);
 });
+
+test("the readers' file has a limit of its own, and the bundle's is held without it", () => {
+  const limits = { bytes: 5_000_000, ms: 1000, readers: 2_500_000 };
+  const withReaders = (sent) => ({ ...report(4_000_000, 10), readers: { name: "zeff-readers.wasm", raw: 3 * sent, sent, brotli: sent, gzip: sent } });
+  // Together the two are over the bundle's limit, and neither is over its own.
+  assert.deepEqual(evaluate(withReaders(2_500_000), limits), []);
+  const problems = evaluate(withReaders(2_500_001), limits);
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /the readers' file is 2500001 bytes as the host sends it, over its limit of 2500000/);
+  // A report without a readers' file is judged as before.
+  assert.deepEqual(evaluate(report(4_000_000, 10), limits), []);
+});
+
+test("the table names the readers' file and its limit where one was measured", () => {
+  const size = { files: [{ name: "zeff_web_bg.wasm", raw: 1000, sent: 410, brotli: 300, gzip: 400 }], raw: 1000, sent: 410, brotli: 300, gzip: 400 };
+  const runs = [{ load_ms: 10, first_call_ms: 5, report_ms: 0 }];
+  const measured = { web: true, node: "v0", size, runs, cold_start_ms: 15, report_ms: 0 };
+  const limits = { bytes: 5_000_000, ms: 1000, readers: 2_500_000 };
+  const plain = markdown(measured, { bytes: 5_000_000, ms: 1000 }, []);
+  assert.match(plain, /1000 ms cold start\. Both hold\./);
+  assert.doesNotMatch(plain, /readers/);
+  const readers = { name: "zeff-readers-1.wasm", raw: 6_500_000, sent: 1_250_000, brotli: 1_000_000, gzip: 1_300_000 };
+  const table = markdown({ ...measured, readers }, limits, []);
+  assert.match(table, /zeff-readers-1\.wasm, 6500\.0 kB raw, \*\*1250\.0 kB\*\* as the host sends it \(50 per cent of its own limit of 2500\.0 kB\)/);
+  assert.match(table, /1000 ms cold start, 2500\.0 kB for the readers' file\. All three hold\./);
+});

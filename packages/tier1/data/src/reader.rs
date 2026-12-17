@@ -464,6 +464,13 @@ pub trait Reader: Sync {
         &["encoding", "na_values", "types", "names", "thousands"]
     }
 
+    /// Whether the reader's work is in the readers' file of the browser's build, and not in
+    /// the engine's own file there (Engine and Project Specification, section 2.1). A host
+    /// that is given such a file to keep fetches the readers' file before a script asks.
+    fn apart(&self) -> bool {
+        false
+    }
+
     /// The file's columns, with their types, without reading its data.
     fn schema(
         &self,

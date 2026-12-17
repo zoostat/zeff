@@ -120,4 +120,12 @@ Steps 11 and 12 closed the loopholes of #231 in the engine. A script writes into
 
 **For the owner.** Three things. First, #406 is his to overturn: gzip at level 6 in place of the specification's zstd at level 3 for the files `save` writes. Second, whether a file that keeps no levels deserves a warning, not a note. Third, the action left from step 18: `arrow` in his R library is 24.0.0 and CI's snapshot serves 25.0.1, so the two R scripts of Arrow and Parquet files are not yet run again by CI, and step 20 needs them there.
 
-**Next.** Step 19b, `[engine]` (model 1 · high): the readers' file of the browser's build.
+## 17 December 2026, step 19b: the readers' file of the browser's build
+
+**Done.** The engine for the browser no longer refuses a Parquet file. Its large readers are a second file of the same build, fetched the first time such a file is added to a project, and refused unless it was built from the engine's own sources and arrived whole. A script that runs before it has come is told so and asked to run again (the new code Z0723). A reader that fails on a damaged file ends only itself, and the engine reports the file as the native engine does. The native `zeff` is one file as before. An Arrow file's names and types are now read from its footer alone.
+
+**Green.** The routine and the web tests. Through the readers' file the browser's build reads each of R's eighteen Parquet files, and an Arrow file packed with zstd, to the same print, notes and frame as the native engine, byte for byte. The engine's file is 3,894.8 kB as sent, 10.7 kB more than after step 19, and the readers' file 1,573.1 kB against its own limit of 2,500 kB.
+
+**For the owner.** Nothing new to decide. One finding to know: a Parquet file with a changed byte is often read on without complaint, by Zeff as by R, since such files keep no checksum of their pages. Zemp Lite will need two small additions when it takes this engine, which are written in `docs/decisions.md`.
+
+**Next.** Step 20, `[engine]` (model 1 · high): Parquet written, and the Zeff Parquet profile.

@@ -148,6 +148,24 @@ pub(crate) fn refusal(
             "Int" => "an Int holds whole numbers up to 9,223,372,036,854,775,807. Write the column as a decimal number or as text in the program that made the file",
             _ => "check the value in the program that made the file, or write the column as text",
         }),
+        IpcError::NoReaders => Diagnostic::error(
+            "Z0723",
+            format!(
+                "the reader of {} has not arrived yet",
+                match label {
+                    "Arrow" => "Arrow files packed with zstd",
+                    _ => "Parquet files",
+                }
+            ),
+        )
+        .primary(place.span, "read by the readers' file, which is fetched after the start")
+        .help("the readers of some formats travel apart from the engine, and are fetched the first time such a file is imported. Run the script again when they are here"),
+        IpcError::NoRoom => Diagnostic::error(
+            "Z0612",
+            format!("`{path}` could not be read, as the reader ran out of memory"),
+        )
+        .primary(place.span, "too large to read here")
+        .help("read fewer of its columns with `columns:`, or read the file with the `zeff` program on a computer"),
         IpcError::Malformed(detail) => damaged(detail),
         other => damaged(&other.to_string()),
     };

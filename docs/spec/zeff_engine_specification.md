@@ -181,7 +181,7 @@ A system-wide install (`/opt/zeff`, `C:\Program Files\Zeff`) holds `bin/`, `engi
 | Linux x86-64 and ARM64 | Any distribution of the last ten years (kernel 3.2) | Static (musl), no system libraries |
 | macOS x86-64 and Apple silicon | macOS 12 | Separate binaries |
 | Windows x86-64 and ARM64 | Windows 10 | The console is switched to UTF-8 for the run; `--ascii` for fonts without box drawing (section 3.8 of the Language Reference) |
-| WebAssembly | — | Zemp web only, not a command-line target. The engine's file for the browser holds the messages, each function's one line and usage, and the names; the full help pages and the sample datasets are files of the same build, each named with the engine's version and digest, fetched after the start and refused when the digest is not that of the engine |
+| WebAssembly | — | Zemp web only, not a command-line target. The engine's file for the browser holds the messages, each function's one line and usage, and the names; the full help pages and the sample datasets are files of the same build, each named with the engine's version and digest, fetched after the start and refused when the digest is not that of the engine. The large readers of `import` (Parquet, and zstd in an Arrow file) are a third such file, itself WebAssembly, fetched the first time a file of such a format is put into the project. It is refused unless it was built from the engine's own sources and is whole, and a script that needs it sooner stops with Z0723 |
 
 Results are bit-identical across these targets by the determinism contract (section 8.3, point 3). The x86-64 build targets the baseline instruction set (SSE2): the kernels use 128-bit SIMD with no run-time dispatch, so a wider build would gain little and run on fewer machines.
 

@@ -120,6 +120,10 @@ pub fn functions() -> Vec<Function> {
                         "Z0721",
                         "in a browser, a file of the `zeff:` root before the sample data have arrived",
                     ),
+                    DiagnosticDecl::new(
+                        "Z0723",
+                        "in a browser, a Parquet file, or an Arrow file packed with zstd, before the readers have arrived",
+                    ),
                 ],
                 help: zeff_registry::help_page!("../help/import.md"),
                 accuracy: None,

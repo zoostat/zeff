@@ -371,11 +371,21 @@ jobs:
       # sample datasets (open decision #384, point 2): the build with `pages-apart` keeps of
       # each page what a start needs, and the one with `data-apart` what it must know of each
       # dataset. The build with `readers-apart` leaves the Parquet reader and the unpacking
-      # of zstd out of the engine's file (release 0.11.0, step 19). A native build of the same sources writes the whole pages as the help file
-      # and the datasets as the sample data file, with every page as it prints it, for the
-      # worker's tests to give to the engine and to compare.
-      - name: Write the help file and the sample data file of this build
-        run: cargo run --locked -p xtask -- browser-files browser-files
+      # of zstd out of the engine's file (release 0.11.0, step 19). They are the readers'
+      # file of the build, a WebAssembly file of its own (step 19b), built here in a call of
+      # its own so that nothing of the engine's build decides what is in it.
+      - name: Build the readers' file for WebAssembly
+        env:
+          RUSTFLAGS: -C target-feature=+simd128 -C link-arg=-zstack-size=8388608
+        run: cargo build --release --locked -p zeff-readers --target wasm32-unknown-unknown
+
+      # A native build of the same sources writes the whole pages as the help file and the
+      # datasets as the sample data file, with every page as it prints it, for the worker's
+      # tests to give to the engine and to compare. It finishes the readers' file under its
+      # name, and writes beside it every reference file the tests read through it with what
+      # the native engine reads from each.
+      - name: Write the help file, the sample data file and the readers' file of this build
+        run: cargo run --locked -p xtask -- browser-files browser-files --readers target/wasm32-unknown-unknown/release/zeff_readers.wasm
 
       - name: Build the engine's worker for WebAssembly
         env:
@@ -408,9 +418,10 @@ jobs:
           node --test crates/zeff-web/js/browser.test.mjs
 
       # What a browser loads is this build, so its size and its start are the figures of risk
-      # R4: 5 MB compressed, and a cold start within 1,000 ms.
+      # R4: 5 MB compressed, and a cold start within 1,000 ms. The readers' file is sent only
+      # once a file of a format it reads is used, and is held to a limit of its own.
       - name: Measure the worker build's compressed bundle and cold start (risk R4)
-        run: node tools/bundle/measure.cjs web-pkg zeff_web bundle/web.json --web
+        run: node tools/bundle/measure.cjs web-pkg zeff_web bundle/web.json --web --readers browser-files/zeff-readers-[0-9]*.wasm
 
       - name: Keep the worker build's measurements
         if: always()

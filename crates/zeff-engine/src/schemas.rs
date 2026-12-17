@@ -253,6 +253,9 @@ impl<'a> SchemaCache<'a> {
                 }
                 SchemaLookup::Known(FrameSchema::from_names("the frame", &columns))
             }
+            // In a build that keeps its readers apart, until they arrive: the run reads the
+            // file or says that they have not come.
+            Err(diagnostic) if diagnostic.code == "Z0723" => SchemaLookup::Unknown,
             Err(diagnostic) => SchemaLookup::Problem(*diagnostic),
         }
     }

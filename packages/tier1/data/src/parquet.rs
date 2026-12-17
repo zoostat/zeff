@@ -45,24 +45,6 @@ fn refused(error: &ReadError, options: &ReadOptions, place: &Place<'_>) -> Box<D
     Box::new(d.in_file(place.file))
 }
 
-/// The refusal of a build that leaves the Parquet reader out of the engine's file (the feature
-/// `readers-apart`, which the build for the browser has). The kernel's reader is not called
-/// there, so none of it is linked.
-fn apart(place: &Place<'_>) -> Box<Diagnostic> {
-    Box::new(
-        Diagnostic::error(
-            "Z0612",
-            format!(
-                "`{}` is a Parquet file, which this build of Zeff does not read",
-                place.path
-            ),
-        )
-        .in_file(place.file)
-        .primary(place.span, "the Parquet reader is not part of this build")
-        .help("read the file with the `zeff` program, or save it there as an Arrow file, which this build reads"),
-    )
-}
-
 /// The columns `columns:` names in a Parquet file, as [`asked_columns`] gives them. `None`
 /// where the call has no `columns:`.
 fn asked(
@@ -116,6 +98,11 @@ impl Reader for ParquetFile {
         &["names"]
     }
 
+    /// The engine built for the browser reads a Parquet file through its readers' file.
+    fn apart(&self) -> bool {
+        true
+    }
+
     fn schema(
         &self,
         bytes: &[u8],
@@ -123,9 +110,6 @@ impl Reader for ParquetFile {
         place: &Place<'_>,
     ) -> Result<FileSchema, Box<Diagnostic>> {
         not_empty(bytes, place)?;
-        if cfg!(feature = "readers-apart") {
-            return Err(apart(place));
-        }
         let refused = |e: ReadError| refused(&e, options, place);
         let columns = match asked(bytes, options, place)? {
             None => parquet::facts(bytes).map_err(refused)?.columns,
@@ -141,9 +125,6 @@ impl Reader for ParquetFile {
         place: &Place<'_>,
     ) -> Result<FileRead, Box<Diagnostic>> {
         not_empty(bytes, place)?;
-        if cfg!(feature = "readers-apart") {
-            return Err(apart(place));
-        }
         let asked = asked(bytes, options, place)?;
         let read =
             parquet::read(bytes, asked.as_deref()).map_err(|e| refused(&e, options, place))?;

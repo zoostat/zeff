@@ -66,7 +66,9 @@ in the order they are met, and a note says so for each such column, since an ord
 that no row has is lost. `category` with `levels:` gives the column its levels again. An encrypted file
 is refused by name (Z0612). With `columns:`, only the columns named are unpacked, which reads a
 few columns of a wide file quickly. The frame has them in the order asked. A panel declaration
-is kept when both of its variables are among them, and is dropped with a note otherwise.
+is kept when both of its variables are among them, and is dropped with a note otherwise. In a
+browser the reader of Parquet files is fetched the first time such a file is added to the
+project, and a script that runs sooner is asked to run again (Z0723).
 
 ## Arguments
 - path: The file, written with `/` from the project folder, or `root:file` for a data root. A path

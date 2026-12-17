@@ -3,6 +3,7 @@
 //! `cargo run -p xtask -- validation` writes the validation record from its tests (section 13);
 //! `cargo run -p xtask -- check-style` lists the places that break the house style (#386).
 
+mod browser_readers;
 mod datasets;
 mod grammar;
 mod identity;
@@ -41,7 +42,7 @@ fn main() -> ExitCode {
                  cargo run -p xtask -- grammar-words\n       \
                  cargo run -p xtask -- build-datasets\n       \
                  cargo run -p xtask -- export-samples\n       \
-                 cargo run -p xtask -- browser-files <folder>\n       \
+                 cargo run -p xtask -- browser-files <folder> [--readers <module>]\n       \
                  cargo run -p xtask -- validation [--check]\n       \
                  cargo run -p xtask -- archive <engine> <version> <target> <folder> [<launcher>] [--tar]\n       \
                  cargo run -p xtask -- compare-identity <folder> <number of reports>"
@@ -59,10 +60,20 @@ fn main() -> ExitCode {
 /// the same sources asks for those names and takes those files. Beside them goes
 /// `printed.json`: the two names and every help page as this build prints it, which the test
 /// of the browser's build compares its own with.
+///
+/// With `--readers <module>` the readers' file of the build is written too (release 0.11.0,
+/// step 19b). `<module>` is the crate `zeff-readers` as the compiler built it for WebAssembly
+/// from the same sources. Beside it go the file of another build, to be refused, the files
+/// the tests read through it, and what this build reads from each (`browser_readers`).
 fn browser_files() -> ExitCode {
-    let Some(folder) = std::env::args().nth(2) else {
-        eprintln!("usage: cargo run -p xtask -- browser-files <folder>");
-        return ExitCode::from(2);
+    let args: Vec<String> = std::env::args().skip(2).collect();
+    let (folder, module) = match args.as_slice() {
+        [folder] => (folder.clone(), None),
+        [folder, option, module] if option == "--readers" => (folder.clone(), Some(module.clone())),
+        _ => {
+            eprintln!("usage: cargo run -p xtask -- browser-files <folder> [--readers <module>]");
+            return ExitCode::from(2);
+        }
     };
     let registry = match zeff_engine::registry::registry() {
         Ok(registry) => registry,
@@ -89,8 +100,23 @@ fn browser_files() -> ExitCode {
         .map(|(ask, text)| serde_json::json!({ "ask": ask, "text": text }))
         .collect();
     let count = pages.len();
-    let printed = serde_json::json!({ "file": help_name, "data": data_name, "pages": pages });
     let folder = std::path::Path::new(&folder);
+    let readers = match module {
+        None => serde_json::Value::Null,
+        Some(module) => match browser_readers::write(folder, std::path::Path::new(&module)) {
+            Ok(written) => written,
+            Err(problem) => {
+                eprintln!("error: {problem}");
+                return ExitCode::FAILURE;
+            }
+        },
+    };
+    let printed = serde_json::json!({
+        "file": help_name,
+        "data": data_name,
+        "readers": readers,
+        "pages": pages,
+    });
     let written = std::fs::create_dir_all(folder)
         .and_then(|()| std::fs::write(folder.join(&help_name), &help))
         .and_then(|()| std::fs::write(folder.join(&data_name), &data))
@@ -104,6 +130,14 @@ fn browser_files() -> ExitCode {
         help.len(),
         data.len()
     );
+    if let Some(cases) = printed["readers"]["cases"].as_array() {
+        println!(
+            "{}: {} bytes, and {} files as this build reads them",
+            printed["readers"]["file"].as_str().unwrap_or_default(),
+            printed["readers"]["bytes"],
+            cases.len()
+        );
+    }
     ExitCode::SUCCESS
 }
 

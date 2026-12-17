@@ -46,6 +46,11 @@ pub enum IpcError {
     RepeatedName(String),
     /// A column asked for by name is not in the file. The file's columns follow.
     NoColumn { name: String, names: Vec<String> },
+    /// The file is read by the readers' file of the browser's build, which the engine has not
+    /// been given yet (`crate::readers`).
+    NoReaders,
+    /// The readers' file ended while it read the file, as it does where memory runs out.
+    NoRoom,
 }
 
 impl std::fmt::Display for IpcError {
@@ -72,6 +77,8 @@ impl std::fmt::Display for IpcError {
             IpcError::FeatherV1 => write!(f, "a Feather file of the first version"),
             IpcError::RepeatedName(name) => write!(f, "two fields are called `{name}`"),
             IpcError::NoColumn { name, .. } => write!(f, "the file has no column `{name}`"),
+            IpcError::NoReaders => write!(f, "the readers' file has not been given"),
+            IpcError::NoRoom => write!(f, "the readers' file ran out of memory"),
         }
     }
 }
@@ -220,14 +227,36 @@ fn schema_of(bytes: &[u8]) -> Result<SchemaRef, IpcError> {
     if bytes.starts_with(b"FEA1") {
         Err(IpcError::FeatherV1)
     } else if bytes.starts_with(b"ARROW1") {
-        Ok(FileReader::try_new(Cursor::new(bytes), None)
-            .map_err(read_error)?
-            .schema())
+        footer_schema(bytes).map_err(read_error)
     } else {
         Ok(StreamReader::try_new(Cursor::new(bytes), None)
             .map_err(read_error)?
             .schema())
     }
+}
+
+/// The schema an Arrow file keeps in its footer, read as the Arrow crate's own reader reads
+/// it and with its words for a footer that is not one. Nothing else of the file is opened: no
+/// dictionary and no batch, so that a file's names and types are told without unpacking it.
+fn footer_schema(bytes: &[u8]) -> Result<SchemaRef, ArrowError> {
+    let short = || ArrowError::ParseError("Arrow file does not contain correct footer".to_owned());
+    let trailer_at = bytes.len().checked_sub(10).ok_or_else(short)?;
+    let trailer: [u8; 10] = bytes[trailer_at..].try_into().map_err(|_| short())?;
+    let length = arrow_ipc::reader::read_footer_length(trailer)?;
+    let footer_at = trailer_at.checked_sub(length).ok_or_else(short)?;
+    let footer = arrow_ipc::root_as_footer(&bytes[footer_at..trailer_at]).map_err(|error| {
+        ArrowError::ParseError(format!("Unable to get root as footer: {error:?}"))
+    })?;
+    let schema = footer
+        .schema()
+        .ok_or_else(|| ArrowError::ParseError("Unable to get schema from IPC Footer".to_owned()))?;
+    if !schema.endianness().equals_to_target_endianness() {
+        return Err(ArrowError::IpcError(
+            "the endianness of the source system does not match the endianness of the target system."
+                .to_owned(),
+        ));
+    }
+    Ok(Arc::new(arrow_ipc::convert::try_fb_to_schema(schema)?))
 }
 
 /// The schema and the record batches of an Arrow file, or of a stream kept in a file: every
@@ -341,7 +370,24 @@ pub fn read_file(bytes: &[u8]) -> Result<FileContents, IpcError> {
 
 /// As [`read_file`], with every column or only those `columns` names, in the order it names
 /// them.
+///
+/// The engine built for the browser does not unpack zstd in its own file. A file packed with
+/// it is read there by the readers' file of the build (`crate::readers`).
 pub fn read_file_columns(
+    bytes: &[u8],
+    columns: Option<&[String]>,
+) -> Result<FileContents, IpcError> {
+    match read_file_columns_here(bytes, columns) {
+        Err(IpcError::Compression(_)) if cfg!(feature = "readers-apart") => {
+            crate::readers::arrow_read(bytes, columns)
+        }
+        read => read,
+    }
+}
+
+/// [`read_file_columns`] by the reader of this file: what the native engine and the readers'
+/// file run.
+pub(crate) fn read_file_columns_here(
     bytes: &[u8],
     columns: Option<&[String]>,
 ) -> Result<FileContents, IpcError> {

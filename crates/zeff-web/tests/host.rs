@@ -969,3 +969,30 @@ fn one_statement_and_one_plot_are_counted_as_one() {
         r#"{"type": "error", "message": "the last run ran 1 statement, numbered 1, and none is numbered 2"}"#
     );
 }
+
+/// A native build has its readers inside: it never waits for the readers' file, wants it for
+/// no file of a project, and takes none. The build of the browser, which keeps them apart, is
+/// tested in `js/worker.test.mjs` with the readers' file itself.
+#[test]
+fn a_build_with_its_readers_inside_names_the_readers_file_and_never_waits_for_it() {
+    let said = zeff_web::readers_file();
+    let name = zeff_engine::readers_file::name();
+    assert!(
+        name.starts_with(&format!("zeff-readers-{}-", zeff_engine::VERSION))
+            && name.ends_with(".wasm"),
+        "{name}"
+    );
+    assert_eq!(
+        said,
+        format!("{{\"type\": \"readers_file\", \"name\": \"{name}\", \"waiting\": false}}")
+    );
+    assert!(!zeff_web::readers_wanted("data/w.parquet", b"PAR1"));
+    fn no_readers(_: &[u8], _: &[u8]) -> zeff_columns::readers::Crossing {
+        zeff_columns::readers::Crossing::NoRoom
+    }
+    assert_eq!(
+        zeff_web::supply_readers(b"\0asm\x01\0\0\0", no_readers),
+        "{\"type\": \"error\", \"message\": \"this engine has its readers inside and takes no readers' file\"}"
+    );
+    assert_eq!(zeff_web::forget_readers(), said);
+}

@@ -1,0 +1,16 @@
+[package]
+name = "zeff-readers"
+description = "The readers' file of the browser's build: the heavy readers of import, as a WebAssembly file of their own."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+zeff-columns.workspace = true

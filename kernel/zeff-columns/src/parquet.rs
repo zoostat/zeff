@@ -17,6 +17,7 @@ use crate::ipc::{
     FileContents, IpcError, chosen_columns, contents_from_batches, places_of, schema_columns,
     schema_names,
 };
+use crate::readers;
 use arrow_array::cast::AsArray;
 use arrow_array::types::Int32Type;
 use arrow_array::{
@@ -121,8 +122,9 @@ fn refusal(error: &ParquetError) -> ReadError {
     }
 }
 
-/// The footer of the file, decoded from the file's last bytes alone.
-fn footer(bytes: &[u8]) -> Result<ParquetMetaData, ReadError> {
+/// Whether the bytes begin and end as a Parquet file does. It costs nothing, so the engine
+/// built for the browser asks it before it asks the readers' file anything.
+fn marked(bytes: &[u8]) -> Result<(), ReadError> {
     let begins = bytes.get(..MARK.len());
     let ends = bytes
         .len()
@@ -139,6 +141,12 @@ fn footer(bytes: &[u8]) -> Result<ParquetMetaData, ReadError> {
             "the file does not end as a Parquet file does".to_owned(),
         ));
     }
+    Ok(())
+}
+
+/// The footer of the file, decoded from the file's last bytes alone.
+fn footer(bytes: &[u8]) -> Result<ParquetMetaData, ReadError> {
+    marked(bytes)?;
     let length_at = bytes.len() - TAIL;
     let mut four = [0u8; 4];
     four.copy_from_slice(&bytes[length_at..length_at + 4]);
@@ -197,29 +205,63 @@ fn rows(metadata: &ParquetMetaData) -> Result<usize, ReadError> {
 /// changes one byte of a file at every place and meets it). A damaged file is the user's to
 /// hear of as a damaged file, and not as a fault of the engine, so the stop is caught here.
 /// Nothing outlives the reading but its result, so nothing is left half done. In the
-/// browser's build a stop cannot be caught, and the readers' own file ends there.
+/// browser's build a stop cannot be caught. There the readers are a file of their own, which
+/// ends at the stop, and the host tells the engine, which says the same words
+/// (`crate::readers`).
 fn or_damaged<T>(reading: impl FnOnce() -> Result<T, ReadError>) -> Result<T, ReadError> {
-    std::panic::catch_unwind(std::panic::AssertUnwindSafe(reading)).unwrap_or_else(|_| {
-        Err(ReadError::Damaged(
-            "a page of the file is not as the format says".to_owned(),
-        ))
-    })
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(reading))
+        .unwrap_or_else(|_| Err(ReadError::Damaged(readers::STOPPED.to_owned())))
 }
+
+/// Whether this build has its readers apart, in the readers' file of the browser's build.
+/// The four questions below are then asked of that file, and none of the reader is linked
+/// into the engine's own file.
+const APART: bool = cfg!(feature = "readers-apart");
 
 /// What the file says of itself, from its footer alone. None of the data is touched.
 pub fn facts(bytes: &[u8]) -> Result<FileFacts, ReadError> {
-    or_damaged(|| facts_of(bytes))
+    if APART {
+        marked(bytes)?;
+        return readers::parquet_facts(bytes);
+    }
+    facts_here(bytes)
 }
 
 /// The names of the file's columns, in its order, from its footer alone. A column of a type
 /// Zeff has none for is named like any other, since it is only refused when it is read.
 pub fn names(bytes: &[u8]) -> Result<Vec<String>, ReadError> {
-    or_damaged(|| Ok(schema_names(described(bytes)?.schema())))
+    if APART {
+        marked(bytes)?;
+        return readers::parquet_names(bytes);
+    }
+    names_here(bytes)
 }
 
 /// The names and types of the columns `columns` names, in the order it names them, from the
 /// footer alone.
 pub fn schema_columns_asked(
+    bytes: &[u8],
+    columns: &[String],
+) -> Result<Vec<(String, ColumnType)>, ReadError> {
+    if APART {
+        marked(bytes)?;
+        return readers::parquet_schema(bytes, columns);
+    }
+    schema_columns_asked_here(bytes, columns)
+}
+
+/// [`facts`] by the reader of this file: what the native engine and the readers' file run.
+pub(crate) fn facts_here(bytes: &[u8]) -> Result<FileFacts, ReadError> {
+    or_damaged(|| facts_of(bytes))
+}
+
+/// [`names`] by the reader of this file.
+pub(crate) fn names_here(bytes: &[u8]) -> Result<Vec<String>, ReadError> {
+    or_damaged(|| Ok(schema_names(described(bytes)?.schema())))
+}
+
+/// [`schema_columns_asked`] by the reader of this file.
+pub(crate) fn schema_columns_asked_here(
     bytes: &[u8],
     columns: &[String],
 ) -> Result<Vec<(String, ColumnType)>, ReadError> {
@@ -519,6 +561,15 @@ fn batch(bytes: &[u8], columns: Option<&[String]>) -> Result<Read, ReadError> {
 
 /// The file as a table: every column, or those `columns` names, in the order it names them.
 pub fn read(bytes: &[u8], columns: Option<&[String]>) -> Result<Contents, ReadError> {
+    if APART {
+        marked(bytes)?;
+        return readers::parquet_read(bytes, columns);
+    }
+    read_here(bytes, columns)
+}
+
+/// [`read`] by the reader of this file.
+pub(crate) fn read_here(bytes: &[u8], columns: Option<&[String]>) -> Result<Contents, ReadError> {
     or_damaged(|| read_of(bytes, columns))
 }
 
