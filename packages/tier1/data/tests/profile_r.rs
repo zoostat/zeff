@@ -119,6 +119,8 @@ fn r_reads_the_frames_zeff_wrote_and_the_keys_of_the_profile() {
             keys.insert(2, "zeff.panel");
         }
         assert_eq!(texts(&described["keys"]), keys, "{file}");
+        // And where `open_dataset` finds them, which is the way Python's `read_table` takes.
+        assert_eq!(texts(&described["dataset_keys"]), keys, "{file}");
         assert_eq!(described["profile"].as_str(), Some("1"), "{file}");
         assert_eq!(
             described["engine"].as_str(),

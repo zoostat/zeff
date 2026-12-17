@@ -344,6 +344,28 @@ fn the_keys_of_the_profile_are_in_the_file_as_the_page_says() {
     assert_eq!(keys[2].1, "{\"unit\": \"region\", \"time\": \"year\"}");
     assert_eq!(keys[3].1, "1");
     assert_eq!(keys[4].1, "data/regions.csv");
+    // The same keys once more on the Arrow schema the writer leaves in the file, which is
+    // where `open_dataset` in R and `read_table` in Python take a file's keys from.
+    let embedded: Vec<_> = footer
+        .file_metadata()
+        .key_value_metadata()
+        .unwrap()
+        .iter()
+        .filter(|key| key.key == "ARROW:schema")
+        .cloned()
+        .collect();
+    let schema = parquet::arrow::parquet_to_arrow_schema(
+        footer.file_metadata().schema_descr(),
+        Some(&embedded),
+    )
+    .unwrap();
+    let mut on_schema: Vec<(String, String)> = schema
+        .metadata()
+        .iter()
+        .map(|(key, value)| (key.clone(), value.clone()))
+        .collect();
+    on_schema.sort();
+    assert_eq!(on_schema, keys[..5]);
     // Without an engine's version, as the engine's own working files are written.
     let plain = file_keys(&self::footer(&write(&table, None).unwrap()));
     assert!(plain.iter().all(|(key, _)| key != "zeff.engine"));

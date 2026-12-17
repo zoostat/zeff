@@ -24,10 +24,18 @@ source(file.path(here(), "arrow_describe.R"))
 
 # A file as R reads it, with the profile's keys: the version of the profile, the engine that
 # wrote the file, and every column's keys as the file's own metadata repeats them.
+#
+# Arrow has two ways into a file, and they take a Parquet file's keys from two places:
+# `read_parquet` from the file's footer, and `open_dataset` (as Python's `read_table`) from
+# the Arrow schema kept inside the file. `dataset_keys` are the keys the second way shows,
+# which must be the same.
 with_profile <- function(file, reader) {
   described <- read_described(file, reader)
   keys <- reader(file, as_data_frame = FALSE)$schema$metadata
+  format <- if (grepl("[.]parquet$", file)) "parquet" else "arrow"
+  dataset_keys <- names(open_dataset(file, format = format)$schema$metadata)
   c(described, list(
+    dataset_keys = as.list(sort(dataset_keys[grepl("^zeff", dataset_keys)])),
     profile = keys[["zeff.profile"]],
     engine = keys[["zeff.engine"]],
     by_column = jsonlite::fromJSON(keys[["zeff.columns"]], simplifyVector = FALSE)

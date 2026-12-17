@@ -197,6 +197,12 @@
     "id",
     "day"
    ],
+   "dataset_keys": [
+    "zeff.columns",
+    "zeff.engine",
+    "zeff.panel",
+    "zeff.profile"
+   ],
    "profile": "1",
    "engine": "0.11.0",
    "by_column": {
@@ -343,6 +349,11 @@
     "zeff.profile"
    ],
    "panel": [],
+   "dataset_keys": [
+    "zeff.columns",
+    "zeff.engine",
+    "zeff.profile"
+   ],
    "profile": "1",
    "engine": "0.11.0",
    "by_column": {
@@ -557,6 +568,12 @@
     "id",
     "day"
    ],
+   "dataset_keys": [
+    "zeff.columns",
+    "zeff.engine",
+    "zeff.panel",
+    "zeff.profile"
+   ],
    "profile": "1",
    "engine": "0.11.0",
    "by_column": {
@@ -703,6 +720,11 @@
     "zeff.profile"
    ],
    "panel": [],
+   "dataset_keys": [
+    "zeff.columns",
+    "zeff.engine",
+    "zeff.profile"
+   ],
    "profile": "1",
    "engine": "0.11.0",
    "by_column": {

@@ -13,8 +13,6 @@ use crate::column::ColumnType;
 use crate::ipc::{self, IpcError, Layout};
 use crate::readers;
 use crate::table::Table;
-use arrow_array::{RecordBatch, RecordBatchOptions};
-use arrow_schema::Schema;
 use parquet::arrow::ArrowWriter;
 use parquet::basic::{Compression, GzipLevel};
 use parquet::errors::ParquetError;
@@ -23,7 +21,6 @@ use parquet::file::properties::{
     DEFAULT_CREATED_BY, EnabledStatistics, WriterProperties, WriterVersion,
 };
 use parquet::schema::types::ColumnPath;
-use std::sync::Arc;
 
 /// The rows of a row group: 1,048,576 (section 8.7).
 pub const ROW_GROUP_ROWS: usize = 1_048_576;
@@ -115,16 +112,11 @@ pub(crate) fn write_here(table: &Table, engine: Option<&str>) -> Result<Vec<u8>,
                 settings.set_column_dictionary_enabled(ColumnPath::new(vec![name.clone()]), true);
         }
     }
-    // The file's own keys are in its key-value metadata, where every tool reads them. The
-    // Arrow schema the writer leaves beside them has the fields and their keys, and not the
-    // file's keys a second time.
-    let schema = Arc::new(Schema::new(schema.fields().clone()));
-    let batch = RecordBatch::try_new_with_options(
-        Arc::clone(&schema),
-        batch.columns().to_vec(),
-        &RecordBatchOptions::new().with_row_count(Some(batch.num_rows())),
-    )
-    .map_err(|e| IpcError::Malformed(format!("the frame could not be written as Parquet: {e}")))?;
+    // The file's own keys are written twice, as the Arrow libraries' own writers do: in the
+    // key-value metadata, where every tool reads them, and on the Arrow schema the writer
+    // leaves beside them. Arrow's readers take them from the one place or the other by the
+    // way a file is opened (`read_parquet` in R the first, `open_dataset` and Python's
+    // `read_table` the second).
     let mut bytes = Vec::new();
     let mut writer =
         ArrowWriter::try_new(&mut bytes, schema, Some(settings.build())).map_err(refused)?;

@@ -15,7 +15,7 @@ A file of the profile is an ordinary Parquet or Arrow file. Every tool that read
 
 ## 2. The file's own keys
 
-They are in the key-value metadata of a Parquet file's footer, and in the custom metadata of an Arrow file's schema. R's `arrow` shows them as `schema$metadata`, `pyarrow` as `schema.metadata`.
+They are in the custom metadata of an Arrow file's schema. A Parquet file has them twice: in the key-value metadata of its footer, and on the Arrow schema it keeps under `ARROW:schema`. The Arrow libraries take them from the one place or the other by the way a file is opened, and other tools read the footer. R's `arrow` shows them as `schema$metadata`, `pyarrow` as `schema.metadata`.
 
 | Key | Value | When it is there |
 |---|---|---|
