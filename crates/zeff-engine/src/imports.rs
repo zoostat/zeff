@@ -1,0 +1,350 @@
+//! The import cache (Engine and Project Specification, section 8.7): the frame an `import`
+//! gave, kept as an Arrow file under `.zeff/cache/imports/`, so that the next import of the
+//! same file with the same options reads the copy and parses nothing.
+//!
+//! A copy has a place for each path and set of options, named by a hash of the two. Beside it
+//! lies a small file that says what the copy is of: the engine that wrote it, the hash of the
+//! file it was read from, and what the import said. A copy is read only where all of that is
+//! as the import at hand has it, so a changed file, a changed option or another engine parses
+//! again and puts its copy in the same place, and the folder holds one copy for each import
+//! a project's scripts write, however often its files change.
+//!
+//! The cache is never needed for a right answer. Whatever fails here, a file that cannot be
+//! written, a copy that is damaged, is passed over in silence and the file is parsed.
+
+use crate::fs::{Copies, FileSystem};
+use crate::hashes::{ensure_folder, whole};
+use crate::schemas::{Fields, Json};
+use std::path::{Path, PathBuf};
+use zeff_columns::Table;
+use zeff_diagnostics::json_string;
+
+/// The folder of the copies, under the project.
+pub const IMPORTS_FOLDER: &str = ".zeff/cache/imports";
+
+/// The version of the small file beside a copy.
+const VERSION: i64 = 1;
+
+/// What the small file beside a copy says.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct Entry {
+    engine: String,
+    path: String,
+    options: String,
+    /// The hash of the file the copy was read from, as it lay in the project.
+    source: String,
+    /// What the import said, in the form the function gave it.
+    said: String,
+    rows: u64,
+    packed: bool,
+    /// The copy as it was when written: its size, its times and its hash.
+    size: u64,
+    modified: Option<i64>,
+    changed: Option<i64>,
+    hash: String,
+}
+
+/// The place of the copy of `written` read with `options`: the same for every version of the
+/// file, so that a newer copy takes the place of an older one.
+fn place(root: &Path, written: &str, options: &str) -> (PathBuf, PathBuf) {
+    let name = zeff_hash::hash_hex(format!("{written}\n{options}").as_bytes());
+    let folder = root.join(IMPORTS_FOLDER);
+    let stem = &name[..32.min(name.len())];
+    (
+        folder.join(format!("{stem}.arrow")),
+        folder.join(format!("{stem}.json")),
+    )
+}
+
+/// The frame kept for the import of `written` with `options`, and what that import said,
+/// where a copy is kept of the file whose hash is `source`, by this engine.
+pub fn kept(
+    fs: &dyn FileSystem,
+    root: &Path,
+    written: &str,
+    options: &str,
+    source: &str,
+) -> Option<(Table, String)> {
+    let copies = fs.copies();
+    if copies == Copies::None {
+        return None;
+    }
+    let (copy, beside) = place(root, written, options);
+    if !fs.is_file(&beside) {
+        return None;
+    }
+    let entry = parse(&fs.read_to_string(&beside).ok()?)?;
+    if entry.engine != crate::VERSION
+        || entry.path != written
+        || entry.options != options
+        || entry.source != source
+    {
+        return None;
+    }
+    let info = fs.metadata(&copy).ok()?;
+    // A mapped copy whose size and times are those it was written with is the copy that was
+    // written, by the rule of the hashes (`crate::hashes`). Any other is read whole and
+    // hashed: a packed copy always, since it is read whole to be unpacked in any case.
+    let as_written = copies == Copies::Mapped
+        && info.size == entry.size
+        && info.modified.is_some()
+        && info.modified == entry.modified
+        && info.changed == entry.changed;
+    let bytes = if as_written {
+        fs.map(&copy).ok()?
+    } else {
+        let bytes = fs.read(&copy).ok()?;
+        if zeff_hash::hash_hex(&bytes) != entry.hash {
+            return None;
+        }
+        // The copy stands under other times, as after the project was copied to another
+        // folder: they are noted, so that the next run maps it without reading it through.
+        if copies == Copies::Mapped && info.modified.is_some() {
+            let noted = Entry {
+                size: info.size,
+                modified: info.modified,
+                changed: info.changed,
+                ..entry.clone()
+            };
+            let _ = fs.replace(&beside, write(&noted).as_bytes());
+        }
+        bytes::Bytes::from(bytes)
+    };
+    let table = zeff_columns::read_copy(bytes).ok()?;
+    (table.rows() as u64 == entry.rows).then_some((table, entry.said))
+}
+
+/// Keep the frame the import of `written` with `options` gave, and what it said, as the copy
+/// of the file whose hash is `source`. Whether it was kept: `false` where this file system
+/// keeps no copies or the copy could not be written, which changes nothing but the time of
+/// the next import.
+pub fn keep(
+    fs: &dyn FileSystem,
+    root: &Path,
+    written: &str,
+    options: &str,
+    source: &str,
+    table: &Table,
+    said: &str,
+) -> bool {
+    let copies = fs.copies();
+    if copies == Copies::None {
+        return false;
+    }
+    let packed = copies == Copies::Packed;
+    let (copy, beside) = place(root, written, options);
+    // The copy may be in place already, where the run could not use it: its import found
+    // the copy and could not say what it had said. A copy that is as its small file
+    // describes it is left as it is.
+    if let Some(entry) = fs
+        .read_to_string(&beside)
+        .ok()
+        .and_then(|text| parse(&text))
+        && let Ok(info) = fs.metadata(&copy)
+        && entry.engine == crate::VERSION
+        && (entry.path.as_str(), entry.options.as_str()) == (written, options)
+        && (entry.source.as_str(), entry.said.as_str()) == (source, said)
+        && entry.packed == packed
+        && info.modified.is_some()
+        && (info.size, info.modified, info.changed) == (entry.size, entry.modified, entry.changed)
+    {
+        return true;
+    }
+    let Ok(bytes) = zeff_columns::write_copy(table, packed) else {
+        return false;
+    };
+    let written_out = || -> std::io::Result<()> {
+        ensure_folder(fs, root, IMPORTS_FOLDER)?;
+        fs.replace(&copy, &bytes)?;
+        let info = fs.metadata(&copy)?;
+        let entry = Entry {
+            engine: crate::VERSION.to_string(),
+            path: written.to_string(),
+            options: options.to_string(),
+            source: source.to_string(),
+            said: said.to_string(),
+            rows: table.rows() as u64,
+            packed,
+            size: info.size,
+            modified: info.modified,
+            changed: info.changed,
+            hash: zeff_hash::hash_hex(&bytes),
+        };
+        fs.replace(&beside, write(&entry).as_bytes())
+    };
+    written_out().is_ok()
+}
+
+fn write(entry: &Entry) -> String {
+    let time = |t: Option<i64>| t.map_or_else(|| "null".to_string(), |t| t.to_string());
+    format!(
+        "{{\n  \"version\": {VERSION},\n  \"engine\": {},\n  \"path\": {},\n  \"options\": {},\n  \"source\": {},\n  \"said\": {},\n  \"rows\": {},\n  \"copy\": {{\"packed\": {}, \"size\": {}, \"modified\": {}, \"changed\": {}, \"hash\": {}}}\n}}\n",
+        json_string(&entry.engine),
+        json_string(&entry.path),
+        json_string(&entry.options),
+        json_string(&entry.source),
+        json_string(&entry.said),
+        entry.rows,
+        entry.packed,
+        entry.size,
+        time(entry.modified),
+        time(entry.changed),
+        json_string(&entry.hash),
+    )
+}
+
+fn parse(text: &str) -> Option<Entry> {
+    let value = Json::parse(text)?;
+    let object = value.object()?;
+    if whole(object.field("version")?)? != VERSION {
+        return None;
+    }
+    let text_of = |key: &str| Some(object.field(key)?.string()?.to_string());
+    let copy = object.field("copy")?.object()?;
+    let time = |key: &str| match copy.field(key)? {
+        Json::Null => Some(None),
+        other => Some(Some(whole(other)?)),
+    };
+    Some(Entry {
+        engine: text_of("engine")?,
+        path: text_of("path")?,
+        options: text_of("options")?,
+        source: text_of("source")?,
+        said: text_of("said")?,
+        rows: u64::try_from(whole(object.field("rows")?)?).ok()?,
+        packed: match copy.field("packed")? {
+            Json::Bool(packed) => *packed,
+            _ => return None,
+        },
+        size: u64::try_from(whole(copy.field("size")?)?).ok()?,
+        modified: time("modified")?,
+        changed: time("changed")?,
+        hash: copy.field("hash")?.string()?.to_string(),
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::fs::MemoryFileSystem;
+    use zeff_columns::Column;
+
+    fn table() -> Table {
+        Table::new(vec![
+            ("id".to_string(), Column::ints([Some(1), Some(2), None])),
+            (
+                "wage".to_string(),
+                Column::floats([Some(12.5), None, Some(-0.0)]).0,
+            ),
+            (
+                "town".to_string(),
+                Column::strs([Some("Agra"), None, Some("")]),
+            ),
+        ])
+        .unwrap()
+        .with_source("data/w.csv blake3:ab")
+    }
+
+    #[test]
+    fn the_small_file_reads_back_as_it_was_written() {
+        let entry = Entry {
+            engine: "0.11.0".to_string(),
+            path: "data/a \"b\".csv".to_string(),
+            options: "delim=Some(Str(\";\"))\nskip=None".to_string(),
+            source: "ab12".to_string(),
+            said: "note\tread as CSV\nline two".to_string(),
+            rows: 3,
+            packed: true,
+            size: 4_294_967_297,
+            modified: Some(1_766_000_000_000_001),
+            changed: None,
+            hash: "cd34".to_string(),
+        };
+        assert_eq!(parse(&write(&entry)), Some(entry.clone()));
+        let dated = Entry {
+            changed: Some(9),
+            packed: false,
+            ..entry
+        };
+        assert_eq!(parse(&write(&dated)), Some(dated));
+        for bad in ["", "{}", "{\"version\": 2}", "[1]"] {
+            assert_eq!(parse(bad), None, "{bad}");
+        }
+    }
+
+    #[test]
+    fn a_file_system_that_keeps_no_copies_keeps_none() {
+        let fs = MemoryFileSystem::new();
+        fs.add_dir("/p");
+        let root = Path::new("/p");
+        assert!(!keep(&fs, root, "data/w.csv", "o", "ab", &table(), "said"));
+        assert!(!fs.is_dir(Path::new("/p/.zeff")));
+        assert_eq!(kept(&fs, root, "data/w.csv", "o", "ab"), None);
+    }
+
+    #[test]
+    fn a_copy_is_given_back_only_for_the_import_it_was_kept_for() {
+        let fs = MemoryFileSystem::new();
+        fs.add_dir("/p");
+        fs.keep_copies();
+        let root = Path::new("/p");
+        assert!(keep(
+            &fs,
+            root,
+            "data/w.csv",
+            "o",
+            "ab",
+            &table(),
+            "said so"
+        ));
+        assert_eq!(
+            kept(&fs, root, "data/w.csv", "o", "ab"),
+            Some((table(), "said so".to_string()))
+        );
+        // Another file, other options, a changed file: each has no copy.
+        assert_eq!(kept(&fs, root, "data/v.csv", "o", "ab"), None);
+        assert_eq!(kept(&fs, root, "data/w.csv", "p", "ab"), None);
+        assert_eq!(kept(&fs, root, "data/w.csv", "o", "cd"), None);
+        // A copy of the changed file takes the place of the first.
+        let other = table().head(1).with_source("data/w.csv blake3:cd");
+        assert!(keep(&fs, root, "data/w.csv", "o", "cd", &other, "again"));
+        assert_eq!(kept(&fs, root, "data/w.csv", "o", "ab"), None);
+        assert_eq!(
+            kept(&fs, root, "data/w.csv", "o", "cd"),
+            Some((other, "again".to_string()))
+        );
+        assert_eq!(fs.list(&root.join(IMPORTS_FOLDER)).unwrap().len(), 2);
+    }
+
+    #[test]
+    fn a_damaged_copy_is_passed_over() {
+        let fs = MemoryFileSystem::new();
+        fs.add_dir("/p");
+        fs.keep_copies();
+        let root = Path::new("/p");
+        assert!(keep(&fs, root, "data/w.csv", "o", "ab", &table(), "said"));
+        let (copy, beside) = place(root, "data/w.csv", "o");
+        let good = fs.read(&copy).unwrap();
+        // One byte of the copy changed, the copy cut short, and the copy gone.
+        let mut changed = good.clone();
+        let middle = changed.len() / 2;
+        changed[middle] ^= 0x40;
+        for bytes in [changed, good[..good.len() - 9].to_vec(), Vec::new()] {
+            fs.write(&copy, &bytes).unwrap();
+            assert_eq!(kept(&fs, root, "data/w.csv", "o", "ab"), None);
+        }
+        fs.write(&copy, &good).unwrap();
+        assert!(kept(&fs, root, "data/w.csv", "o", "ab").is_some());
+        // The small file damaged, or written by another engine.
+        let text = fs.read_to_string(&beside).unwrap();
+        fs.write(&beside, b"{").unwrap();
+        assert_eq!(kept(&fs, root, "data/w.csv", "o", "ab"), None);
+        let other = text.replace(
+            &format!("\"engine\": \"{}\"", crate::VERSION),
+            "\"engine\": \"0.0.1\"",
+        );
+        assert_ne!(other, text);
+        fs.write(&beside, other.as_bytes()).unwrap();
+        assert_eq!(kept(&fs, root, "data/w.csv", "o", "ab"), None);
+    }
+}

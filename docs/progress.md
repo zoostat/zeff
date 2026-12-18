@@ -185,3 +185,13 @@ Steps 11 and 12 closed the loopholes of #231 in the engine. A script writes into
 
 **Next.** Step 25, `[engine]` (model 1 · high): the import cache.
 
+## 18 December 2026, step 25: the import cache
+
+**Done.** The first `import` of a file that is not Parquet or Arrow keeps a copy of its frame under `.zeff/cache/imports/`, and a later import of the same file with the same options reads the copy and parses nothing: it gives the same frame and says what the first import said, at the places of the new call. On the desktop the copy is mapped, so its columns are read where they lie in the file. In the browser it is packed with LZ4 and kept in memory beside the project's files. A changed file or option is parsed again and the new copy takes the old one's place. A file's hash is kept while its size, modification time and change time all stand (L8), in `.zeff/cache/hashes.json`. A file under new times with the same bytes is read and hashed, and still spared its parse. A damaged copy is passed over and written anew. The step was split: counting a mapped copy in the memory budget by what is touched is step 25b. A weakness in the reader of Arrow files, present since step 20, was found and closed: a packed file that lied about a length could stop the engine outright.
+
+**Green.** The routine (3,666 tests in 458 programs, 14.8 minutes after a cleared build folder; the stored print of `zeff help import` renewed after it for its new paragraph, and its program run again green), the lints and the web tests (13, 1 and 10 pass). The engine's file is 4,102.3 kB as sent (82 per cent of its limit), the readers' file 2,156.3 kB and the cold start 53.1 ms. New tests: every edge-case file of every format, alone and with the options it takes, gives from its copy the frame a fresh parse gives, byte for byte as `save` writes it; a property that any change of file or option prints what a run without the cache prints; the edit that keeps a file's size and modification time (L8); damaged copies, on the desktop and in memory; the examples of every help page that imports; the browser's host. A file of 400,000 rows and 18.6 MB is imported in 0.19 seconds the first time and 0.03 seconds from its copy, with the same mean as R's `read.csv`, which takes 0.56 seconds.
+
+**For the owner.** Nothing to decide. Two things to know: the folder `.zeff/cache/` of a project now grows by one copy for each import its scripts write, and may be deleted at any time. One crate was added, `memmap2` 0.9.12 (MIT or Apache-2.0), which maps a file into memory.
+
+**Next.** Step 25b, `[engine]` (model 1 · high): a mapped copy in the memory budget.
+

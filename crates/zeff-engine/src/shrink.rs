@@ -125,6 +125,7 @@ impl FileSystem for Overlay<'_> {
             return Ok(FileInfo {
                 size: bytes.len() as u64,
                 modified: Some(stamp(bytes)),
+                changed: None,
             });
         }
         if self.inner_has(&key) {

@@ -35,6 +35,14 @@ zeff-dates.workspace = true
 zeff-hash.workspace = true
 encoding_rs = "=0.8.44"
 unicode-normalization = { version = "=0.1.26", default-features = false }
+# The bytes of a working copy of the import cache, shared with the columns read from them
+# (release 0.11.0, step 25): the same crate and version as the column store's.
+bytes = { version = "=1.12.1", default-features = false, features = ["std"] }
+
+# A working copy of the import cache mapped into memory (release 0.11.0, step 25; `src/mapped.rs`),
+# MIT or Apache-2.0. Not in the browser's build, which cannot map a file.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+memmap2 = "=0.9.12"
 
 [features]
 # The build for the browser keeps the full help pages out of the engine's file and takes them

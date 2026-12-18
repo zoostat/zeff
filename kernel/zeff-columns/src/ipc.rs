@@ -296,6 +296,235 @@ pub fn write(table: &Table) -> Result<Vec<u8>, IpcError> {
     Ok(bytes)
 }
 
+/// The table as a working copy of the import cache (Engine and Project Specification, section
+/// 8.7): an Arrow file of one record batch that holds the table whole, each column under its
+/// type's extension name with its store. Not `packed`, the buffers lie in the file as they lie
+/// in memory, each at a multiple of 64 bytes, so that the file can be mapped and read where it
+/// is. `packed`, each buffer is packed with LZ4, for a machine that cannot map a file and
+/// keeps its files in little room, as a browser does.
+pub fn write_copy(table: &Table, packed: bool) -> Result<Vec<u8>, IpcError> {
+    let (schema, batch) = schema_and_batch(table, Layout::default())?;
+    let options = arrow_ipc::writer::IpcWriteOptions::default()
+        .try_with_compression(packed.then_some(arrow_ipc::CompressionType::LZ4_FRAME))
+        .map_err(malformed)?;
+    let mut bytes = Vec::new();
+    {
+        let mut writer =
+            FileWriter::try_new_with_options(&mut bytes, &schema, options).map_err(malformed)?;
+        writer.write(&batch).map_err(malformed)?;
+        writer.finish().map_err(malformed)?;
+    }
+    Ok(bytes)
+}
+
+/// The table of a working copy [`write_copy`] wrote. Nothing is copied out of `bytes` where
+/// the copy is not packed: each column's buffers are parts of `bytes`, which the table keeps
+/// alive, so that a file mapped into memory is read only where a column is used.
+///
+/// A copy that is damaged is refused. The Arrow crate refuses most such files and stops at a
+/// few, at a count that points outside a buffer. The stop is caught here, as the Parquet
+/// reader catches its own, and nothing outlives the reading but its result. The engine reads
+/// a copy only after its hash or its size and times were found unchanged, so that a damaged
+/// copy does not come this far, in the browser's build either, where a stop cannot be caught.
+pub fn read_copy(bytes: bytes::Bytes) -> Result<Table, IpcError> {
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| copy_read(bytes))).unwrap_or_else(
+        |_| {
+            Err(IpcError::Malformed(
+                "the working copy is damaged".to_owned(),
+            ))
+        },
+    )
+}
+
+/// Refuses Arrow bytes in which a packed buffer says it unpacks to more than its packing can
+/// give. Each packed buffer begins with the length it unpacks to, and the Arrow crate asks
+/// for that much memory before it unpacks. A damaged length can be more than any machine
+/// has, which ends the program where it stands, a stop that cannot be caught. LZ4 gives at
+/// most 255 bytes for each byte it is given. zstd gives at most a block of 131,072 bytes for
+/// the three bytes that head a block. A length within these bounds is left to the Arrow
+/// crate, which then unpacks or refuses in its own words, as it does for everything else
+/// this walk cannot follow.
+fn packed_lengths(bytes: &[u8]) -> Result<(), IpcError> {
+    if bytes.starts_with(b"ARROW1") {
+        // An Arrow file: each block where the footer says it lies, as the reader finds it.
+        let Some(trailer_at) = bytes.len().checked_sub(10) else {
+            return Ok(());
+        };
+        let Some(footer) = <[u8; 10]>::try_from(&bytes[trailer_at..])
+            .ok()
+            .and_then(|trailer| arrow_ipc::reader::read_footer_length(trailer).ok())
+            .and_then(|length| trailer_at.checked_sub(length))
+            .and_then(|footer_at| arrow_ipc::root_as_footer(&bytes[footer_at..trailer_at]).ok())
+        else {
+            return Ok(());
+        };
+        let blocks = footer
+            .dictionaries()
+            .into_iter()
+            .flatten()
+            .chain(footer.recordBatches().into_iter().flatten());
+        for block in blocks {
+            let (Ok(at), Ok(head), Ok(body)) = (
+                usize::try_from(block.offset()),
+                usize::try_from(block.metaDataLength()),
+                usize::try_from(block.bodyLength()),
+            ) else {
+                continue;
+            };
+            let Some(whole) = bytes.get(at..at.saturating_add(head).saturating_add(body)) else {
+                continue;
+            };
+            let skip = if whole.get(..4) == Some(&[0xff; 4][..]) {
+                8
+            } else {
+                4
+            };
+            if let Some(message) = whole
+                .get(skip..)
+                .and_then(|rest| arrow_ipc::root_as_message(rest).ok())
+            {
+                message_lengths(&message, &whole[head..])?;
+            }
+        }
+        return Ok(());
+    }
+    // A stream: a message after a message, each an optional mark, the length of its head, the
+    // head, and its body.
+    let mut at: usize = 0;
+    loop {
+        let mut length_at = at;
+        if bytes.get(at..at.saturating_add(4)) == Some(&[0xff; 4][..]) {
+            length_at += 4;
+        }
+        let Some(head_length) = bytes
+            .get(length_at..length_at.saturating_add(4))
+            .and_then(|four| <[u8; 4]>::try_from(four).ok())
+            .map(i32::from_le_bytes)
+            .and_then(|length| usize::try_from(length).ok())
+            .filter(|length| *length > 0)
+        else {
+            return Ok(());
+        };
+        let head_at = length_at + 4;
+        let Some(head) = bytes.get(head_at..head_at.saturating_add(head_length)) else {
+            return Ok(());
+        };
+        let Ok(message) = arrow_ipc::root_as_message(head) else {
+            return Ok(());
+        };
+        let body_at = head_at + head_length;
+        let Some(body) = usize::try_from(message.bodyLength())
+            .ok()
+            .and_then(|length| bytes.get(body_at..body_at.saturating_add(length)))
+        else {
+            return Ok(());
+        };
+        message_lengths(&message, body)?;
+        at = body_at + body.len();
+    }
+}
+
+/// [`packed_lengths`] for one message and its body.
+fn message_lengths(message: &arrow_ipc::Message<'_>, body: &[u8]) -> Result<(), IpcError> {
+    const BLOCK: u128 = 131_072;
+    let batch = match message.header_type() {
+        arrow_ipc::MessageHeader::RecordBatch => message.header_as_record_batch(),
+        arrow_ipc::MessageHeader::DictionaryBatch => message
+            .header_as_dictionary_batch()
+            .and_then(|dictionary| dictionary.data()),
+        _ => None,
+    };
+    let Some(batch) = batch else {
+        return Ok(());
+    };
+    let most: u128 = match batch.compression().map(|compression| compression.codec()) {
+        Some(arrow_ipc::CompressionType::LZ4_FRAME) => 255,
+        Some(arrow_ipc::CompressionType::ZSTD) => BLOCK / 3 + 1,
+        _ => return Ok(()),
+    };
+    for buffer in batch.buffers().into_iter().flatten() {
+        let (Ok(offset), Ok(length)) = (
+            usize::try_from(buffer.offset()),
+            usize::try_from(buffer.length()),
+        ) else {
+            continue;
+        };
+        if length < 8 {
+            continue;
+        }
+        let Some(stated) = body
+            .get(offset..offset.saturating_add(8))
+            .and_then(|eight| <[u8; 8]>::try_from(eight).ok())
+            .map(i64::from_le_bytes)
+        else {
+            continue;
+        };
+        // -1 marks a buffer left as it was, and 0 an empty one.
+        if stated == -1 || stated == 0 {
+            continue;
+        }
+        let possible = (length as u128 - 8) * most + BLOCK;
+        if stated < 0 || stated as u128 > possible {
+            return Err(IpcError::Malformed(
+                "a packed buffer says it unpacks to more than it can hold".to_owned(),
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn copy_read(bytes: bytes::Bytes) -> Result<Table, IpcError> {
+    packed_lengths(&bytes)?;
+    let buffer = arrow_buffer::Buffer::from(bytes);
+    let short = || IpcError::Malformed("the working copy has no footer".to_owned());
+    let trailer_at = buffer.len().checked_sub(10).ok_or_else(short)?;
+    if !buffer.starts_with(b"ARROW1") {
+        return Err(short());
+    }
+    let trailer: [u8; 10] = buffer[trailer_at..].try_into().map_err(|_| short())?;
+    let length = arrow_ipc::reader::read_footer_length(trailer).map_err(malformed)?;
+    let footer_at = trailer_at.checked_sub(length).ok_or_else(short)?;
+    let footer = arrow_ipc::root_as_footer(&buffer[footer_at..trailer_at])
+        .map_err(|error| IpcError::Malformed(format!("the footer cannot be read: {error:?}")))?;
+    let schema: SchemaRef = Arc::new(
+        arrow_ipc::convert::try_fb_to_schema(footer.schema().ok_or_else(short)?)
+            .map_err(malformed)?,
+    );
+    // A part of the buffer, where the footer says a block lies. A block that runs past the
+    // end is a damaged file, not a reason to stop the engine.
+    let part = |block: &arrow_ipc::Block| -> Result<arrow_buffer::Buffer, IpcError> {
+        let at = usize::try_from(block.offset()).map_err(|_| short())?;
+        let length = usize::try_from(block.bodyLength())
+            .ok()
+            .zip(usize::try_from(block.metaDataLength()).ok())
+            .and_then(|(body, head)| body.checked_add(head))
+            .ok_or_else(short)?;
+        match at.checked_add(length) {
+            Some(end) if end <= footer_at => Ok(buffer.slice_with_length(at, length)),
+            _ => Err(short()),
+        }
+    };
+    let mut decoder = arrow_ipc::reader::FileDecoder::new(schema.clone(), footer.version());
+    for block in footer.dictionaries().iter().flatten() {
+        decoder
+            .read_dictionary(block, &part(block)?)
+            .map_err(read_error)?;
+    }
+    let mut batches = Vec::new();
+    for block in footer.recordBatches().iter().flatten() {
+        if let Some(batch) = decoder
+            .read_record_batch(block, &part(block)?)
+            .map_err(read_error)?
+        {
+            batches.push(batch);
+        }
+    }
+    if batches.len() > 1 {
+        return Err(IpcError::SeveralBatches(batches.len()));
+    }
+    table_of(&schema, batches.first(), Column::from_arrow_kept)
+}
+
 /// The table as an Arrow file: one record batch, its buffers not packed, so that the bytes are
 /// the same on every machine and the file can be mapped into memory as it lies.
 pub fn write_file(table: &Table) -> Result<Vec<u8>, IpcError> {
@@ -422,6 +651,7 @@ fn schema_and_batches(
     if bytes.starts_with(b"FEA1") {
         return Err(IpcError::FeatherV1);
     }
+    packed_lengths(bytes)?;
     let (schema, batches): (SchemaRef, Vec<RecordBatch>) = if bytes.starts_with(b"ARROW1") {
         let reader = FileReader::try_new(Cursor::new(bytes), places.clone()).map_err(read_error)?;
         let schema = reader.schema();
@@ -786,6 +1016,16 @@ pub fn read(bytes: &[u8]) -> Result<Table, IpcError> {
     if batches.len() > 1 {
         return Err(IpcError::SeveralBatches(batches.len()));
     }
+    table_of(&schema, batches.first(), Column::from_arrow)
+}
+
+/// The table an engine wrote as one record batch, or as none: each column by the type its
+/// field's extension name declares, built from its array by `build`, with its store.
+fn table_of(
+    schema: &SchemaRef,
+    batch: Option<&RecordBatch>,
+    build: fn(ArrayRef, ColumnType) -> Result<Column, ColumnError>,
+) -> Result<Table, IpcError> {
     let mut columns = Vec::with_capacity(schema.fields().len());
     for (i, field) in schema.fields().iter().enumerate() {
         let metadata = field.metadata();
@@ -802,16 +1042,16 @@ pub fn read(bytes: &[u8]) -> Result<Table, IpcError> {
                 .cloned()
                 .unwrap_or_else(|| field.data_type().to_string()),
         })?;
-        let array: ArrayRef = match batches.first() {
+        let array: ArrayRef = match batch {
             Some(batch) => batch.column(i).clone(),
             None => arrow_array::new_empty_array(field.data_type()),
         };
-        let column = Column::from_arrow(array, ty).map_err(|error| IpcError::Storage {
+        let column = build(array, ty).map_err(|error| IpcError::Storage {
             field: field.name().clone(),
             error,
         })?;
         columns.push((field.name().clone(), restored(column, field)?));
     }
     let table = Table::new(columns).map_err(|e| IpcError::Malformed(e.to_string()))?;
-    Ok(table.with_metadata(frame_metadata(&schema)))
+    Ok(table.with_metadata(frame_metadata(schema)))
 }

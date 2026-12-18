@@ -933,6 +933,24 @@ impl Column {
         })
     }
 
+    /// [`Column::from_arrow`] for an array this engine wrote from a column and has kept
+    /// unchanged, as a working copy of the import cache is (Engine and Project Specification,
+    /// section 8.7): a Float array is taken as it lies, with no pass over its values, since a
+    /// column never holds a `NaN` and so never wrote one. The array's buffers stay where they
+    /// are, which for a copy mapped into memory is the file itself.
+    pub fn from_arrow_kept(array: ArrayRef, ty: ColumnType) -> Result<Column, ColumnError> {
+        match ty {
+            ColumnType::Float => array
+                .as_primitive_opt::<arrow_array::types::Float64Type>()
+                .map(|a| column(Data::Float(a.clone())))
+                .ok_or_else(|| ColumnError::WrongStorage {
+                    expected: ty.name().to_string(),
+                    found: array.data_type().to_string(),
+                }),
+            _ => Column::from_arrow(array, ty),
+        }
+    }
+
     // ----- the opaque kinds (section 4.3, rule 2) -----
 
     /// An opaque column from an Arrow array of a storage its kind accepts.

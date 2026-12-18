@@ -360,6 +360,10 @@ impl Host {
     /// A project called `name`, pinned to this engine, with nothing in it yet.
     pub fn new(name: &str) -> Host {
         let fs = MemoryFileSystem::new();
+        // The import cache (Engine and Project Specification, section 8.7): a copy of each
+        // imported frame, packed, kept beside the project's files for as long as the page
+        // holds them, so that a second run of a script does not parse its files again.
+        fs.keep_copies();
         fs.add_file(
             format!("{ROOT}/zeff.toml"),
             format!(

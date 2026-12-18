@@ -415,7 +415,7 @@ pub fn run_page(
 }
 
 #[allow(clippy::too_many_arguments)]
-fn run_page_with(
+pub fn run_page_with(
     fs: &dyn crate::fs::FileSystem,
     project: &Project,
     prelude: &[String],

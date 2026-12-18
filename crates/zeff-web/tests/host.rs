@@ -996,3 +996,30 @@ fn a_build_with_its_readers_inside_names_the_readers_file_and_never_waits_for_it
     );
     assert_eq!(zeff_web::forget_readers(), said);
 }
+
+#[test]
+fn a_second_run_reads_an_imported_file_from_its_packed_copy() {
+    // The import cache in the browser (release 0.11.0, step 25): the copy is kept, packed,
+    // among the files the page holds, and a second run says and prints what the first did.
+    let host = Host::new("demo");
+    let mut text = String::from("id,wage,town\n");
+    for i in 0..500 {
+        text.push_str(&format!("{i},{}.5,town {}\n", i * 2, i % 7));
+    }
+    host.add_file("data/w.csv", text.as_bytes());
+    let script = "let d = import(\"data/w.csv\")\nprint(d.sum(wage))\nd.head(3)\n";
+    let first = run(&host, script, None, never);
+    assert!(first.1.contains("\"exit_code\": 0"), "{}", first.1);
+    assert!(host.holds(".zeff/cache/hashes.json"));
+    let second = run(&host, script, None, never);
+    assert_eq!(second, first);
+    // A changed file is parsed again, and the copy of the old one is not served.
+    host.add_file("data/w.csv", b"id,wage,town\n1,2.5,a\n");
+    let third = run(&host, script, None, never);
+    assert_ne!(third, first);
+    assert!(
+        third.0.iter().any(|line| line.contains("2.5")),
+        "{:?}",
+        third.0
+    );
+}

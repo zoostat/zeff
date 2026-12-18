@@ -29,6 +29,16 @@ pub struct ProjectFiles<'a> {
     /// The memory budget of the run, in bytes, where it has one (section 8.3, point 7), from
     /// which the most a packed file may unpack to is worked out.
     pub budget: Option<u64>,
+    /// The hashes of the files earlier runs read (section 8.7, "Hashing"), loaded when first
+    /// asked for, where this file system keeps working copies.
+    hashes: std::cell::OnceCell<crate::hashes::Hashes>,
+    /// The hash of each file this run has read, by the path the script wrote.
+    sources: std::cell::RefCell<std::collections::HashMap<String, String>>,
+    /// The imports taken from a copy of the import cache, by the path the script wrote.
+    pub from_copies: std::cell::RefCell<Vec<String>>,
+    /// The last import a copy was looked for and not found: its path, options and the hash
+    /// of its file, so that the same question is not asked twice of one import.
+    looked: std::cell::RefCell<Option<(String, String, String)>>,
 }
 
 /// What a run has read and written so far, each file by its path from the project folder as
@@ -65,6 +75,117 @@ impl<'a> ProjectFiles<'a> {
             pending: std::cell::RefCell::new(Vec::new()),
             seen: std::cell::RefCell::new(FilesSeen::default()),
             budget: None,
+            hashes: std::cell::OnceCell::new(),
+            sources: std::cell::RefCell::new(std::collections::HashMap::new()),
+            from_copies: std::cell::RefCell::new(Vec::new()),
+            looked: std::cell::RefCell::new(None),
+        }
+    }
+
+    /// Whether this run keeps the copies of the import cache, and with them the hashes of
+    /// the files it reads.
+    fn keeps_copies(&self) -> bool {
+        self.fs.copies() != crate::fs::Copies::None
+    }
+
+    fn hashes(&self) -> &crate::hashes::Hashes {
+        self.hashes
+            .get_or_init(|| crate::hashes::Hashes::load(self.fs, &self.project.root))
+    }
+
+    /// The name a file's hash is kept under: its path in the project, or its whole path for
+    /// a file of a data root outside it.
+    fn hash_name(&self, path: &Path) -> String {
+        self.project
+            .known_as(self.fs, path)
+            .unwrap_or_else(|| path.to_string_lossy().into_owned())
+    }
+
+    /// Write what the run learnt of its files, for the next run: the hashes. A failure is
+    /// passed over, since nothing rests on them but time.
+    pub fn finish(&self) {
+        if let Some(hashes) = self.hashes.get() {
+            let _ = hashes.save(self.fs, &self.project.root);
+        }
+    }
+
+    /// What a run does with a file it has read, whether from its bytes or from a copy of the
+    /// import cache: a data root's file is compared with what the last run read (section 2,
+    /// "Data roots"; W0701 after the statement), and a file of the project is remembered and
+    /// warned about where it lies among the files scripts write and this run did not write
+    /// it (open decision #231, L3).
+    fn has_read(
+        &self,
+        written: &str,
+        path: &Path,
+        hash: impl FnOnce() -> String,
+        span: Span,
+        script: &str,
+    ) {
+        if let Some(schemas) = self.schemas
+            && crate::paths::split_root(written).is_some()
+        {
+            let hash = hash();
+            let modified = self.fs.metadata(path).ok().and_then(|m| m.modified);
+            if let Some((_, previous)) = schemas.root_read(written, &hash, modified) {
+                // The time to the second, as a clock on the wall shows it.
+                let when = |t: Option<i64>| -> String {
+                    t.map_or("an unknown time".to_string(), |t| {
+                        let iso = zeff_core::display::cell(zeff_columns::Value::DateTime(t));
+                        iso.split('.').next().unwrap_or(&iso).replace('T', " ")
+                    })
+                };
+                self.pending.borrow_mut().push(
+                    Diagnostic::warning(
+                        "W0701",
+                        format!(
+                            "`{written}` has changed since the last run: it was read on {}, and the file is now from {}",
+                            when(previous),
+                            when(modified)
+                        ),
+                    )
+                    .in_file(script)
+                    .primary(span, "not the file the last run read")
+                    .help("the results may differ from the last run's. The run records of release 0.11.0 will show how"),
+                );
+            }
+        }
+        if let Some(name) = self.project.known_as(self.fs, path) {
+            let mut seen = self.seen.borrow_mut();
+            if !seen.read.contains(&name) {
+                seen.read.push(name.clone());
+            }
+            if !seen.written.contains(&name) {
+                seen.found.insert(name.clone());
+                if self.project.where_scripts_write(&name) && seen.warned.insert(name.clone()) {
+                    let earlier = seen.earlier(self.fs, &self.project.root, &name);
+                    let in_output = name.starts_with("output/");
+                    let warning = match earlier.wrote_by {
+                        Some(run) => Some(
+                            Diagnostic::warning(
+                                "W0704",
+                                format!("`{written}` was written by an earlier run, {run}"),
+                            )
+                            .help("the result rests on that run. Run it again first if the file may be out of date, or write the file and read it in one script"),
+                        ),
+                        None if in_output => Some(
+                            Diagnostic::warning(
+                                "W0704",
+                                format!("`{written}` was not written by this run, and no recorded run wrote it"),
+                            )
+                            .help("the result rests on a file that no script is known to make. Keep a file that is given in `data/`, or write the file and read it in one script"),
+                        ),
+                        None => None,
+                    };
+                    if let Some(warning) = warning {
+                        self.pending.borrow_mut().push(
+                            warning
+                                .in_file(script)
+                                .primary(span, "not written by this run"),
+                        );
+                    }
+                }
+            }
         }
     }
 }
@@ -91,9 +212,85 @@ impl Files for ProjectFiles<'_> {
         self.fs.metadata(&path).ok().map(|info| info.size)
     }
 
+    fn import_kept(
+        &self,
+        written: &str,
+        options: &str,
+        span: Span,
+        script: &str,
+        read: bool,
+    ) -> Option<(zeff_columns::Table, String)> {
+        if !self.keeps_copies() {
+            return None;
+        }
+        // The copy of this file, read with these options, where one is kept of the file
+        // whose hash is `source`. A question that has just been answered with no is not
+        // asked again.
+        let copy_of = |source: &str| {
+            let asked = (written.to_string(), options.to_string(), source.to_string());
+            if self.looked.borrow().as_ref() == Some(&asked) {
+                return None;
+            }
+            let kept = crate::imports::kept(self.fs, &self.project.root, written, options, source);
+            if kept.is_none() {
+                *self.looked.borrow_mut() = Some(asked);
+            }
+            kept
+        };
+        if read {
+            // The file has just been read: its hash is that of the bytes read, and the read
+            // has done what a read does.
+            let source = self.sources.borrow().get(written).cloned()?;
+            let kept = copy_of(&source)?;
+            self.from_copies.borrow_mut().push(written.to_string());
+            return Some(kept);
+        }
+        // A file that ships with Zeff is in the engine, and hashed as it lies there.
+        if let Some(name) = written.strip_prefix("zeff:") {
+            let source = zeff_hash::hash_hex(zeff_datasets::file(name)?);
+            let kept = copy_of(&source)?;
+            self.from_copies.borrow_mut().push(written.to_string());
+            return Some(kept);
+        }
+        // A file of the project, where it is as it was when it was last hashed. Any other,
+        // and any path the read would refuse, is the read's.
+        let path = self.project.resolve_script_read(self.fs, written).ok()?;
+        let info = self.fs.metadata(&path).ok()?;
+        let source = self.hashes().kept(&self.hash_name(&path), &info)?;
+        let kept = copy_of(&source)?;
+        self.sources
+            .borrow_mut()
+            .insert(written.to_string(), source.clone());
+        self.has_read(written, &path, || source, span, script);
+        self.from_copies.borrow_mut().push(written.to_string());
+        Some(kept)
+    }
+
+    fn keep_import(&self, written: &str, options: &str, table: &zeff_columns::Table, said: &str) {
+        let Some(source) = self.sources.borrow().get(written).cloned() else {
+            return;
+        };
+        crate::imports::keep(
+            self.fs,
+            &self.project.root,
+            written,
+            options,
+            &source,
+            table,
+            said,
+        );
+    }
+
     fn read(&self, written: &str, span: Span, script: &str) -> Result<Vec<u8>, Fail> {
         // The `zeff:` data root: the files of the shipped datasets (section 8.5).
         if let Some(name) = written.strip_prefix("zeff:") {
+            if self.keeps_copies()
+                && let Some(bytes) = zeff_datasets::file(name)
+            {
+                self.sources
+                    .borrow_mut()
+                    .insert(written.to_string(), zeff_hash::hash_hex(bytes));
+            }
             return zeff_datasets::file(name)
                 .map(<[u8]>::to_vec)
                 .ok_or_else(|| {
@@ -146,6 +343,9 @@ impl Files for ProjectFiles<'_> {
                     .help(format!("put the file in the project and write its path from the project folder, as in `data/{}`", Path::new(written).file_name().map(|f| f.to_string_lossy().into_owned()).unwrap_or_else(|| "wages.csv".into()))),
             ));
         }
+        // The file as it is before it is read, to keep its hash by (section 8.7, "Hashing").
+        let keeps = self.keeps_copies();
+        let before = keeps.then(|| self.fs.metadata(&path).ok()).flatten();
         let bytes = self.fs.read(&path).map_err(|e| {
             fail(
                 Diagnostic::error("Z0715", format!("cannot read `{written}`: {e}"))
@@ -153,75 +353,22 @@ impl Files for ProjectFiles<'_> {
                     .primary(span, "the file could not be read"),
             )
         })?;
-        // A data root's file: hashed, and compared with what the last run read (section 2,
-        // "Data roots"; W0701 after the statement).
-        if let Some(schemas) = self.schemas
-            && crate::paths::split_root(written).is_some()
-        {
-            let hash = zeff_hash::hash_hex(&bytes);
-            let modified = self.fs.metadata(&path).ok().and_then(|m| m.modified);
-            if let Some((_, previous)) = schemas.root_read(written, &hash, modified) {
-                // The time to the second, as a clock on the wall shows it.
-                let when = |t: Option<i64>| -> String {
-                    t.map_or("an unknown time".to_string(), |t| {
-                        let iso = zeff_core::display::cell(zeff_columns::Value::DateTime(t));
-                        iso.split('.').next().unwrap_or(&iso).replace('T', " ")
-                    })
-                };
-                self.pending.borrow_mut().push(
-                    Diagnostic::warning(
-                        "W0701",
-                        format!(
-                            "`{written}` has changed since the last run: it was read on {}, and the file is now from {}",
-                            when(previous),
-                            when(modified)
-                        ),
-                    )
-                    .in_file(script)
-                    .primary(span, "not the file the last run read")
-                    .help("the results may differ from the last run's. The run records of release 0.11.0 will show how"),
-                );
+        let hash = std::cell::OnceCell::new();
+        let hashed = || hash.get_or_init(|| zeff_hash::hash_hex(&bytes)).clone();
+        if keeps {
+            // The hash is kept where the file was the same before and after the read, and
+            // not for a file that was being written meanwhile.
+            if let Some(before) = before
+                && self.fs.metadata(&path).ok() == Some(before)
+            {
+                self.hashes()
+                    .keep(&self.hash_name(&path), &before, &hashed());
             }
+            self.sources
+                .borrow_mut()
+                .insert(written.to_string(), hashed());
         }
-        // A file of the project: remembered, and warned about where it lies among the files
-        // scripts write and this run did not write it (open decision #231, L3).
-        if let Some(name) = self.project.known_as(self.fs, &path) {
-            let mut seen = self.seen.borrow_mut();
-            if !seen.read.contains(&name) {
-                seen.read.push(name.clone());
-            }
-            if !seen.written.contains(&name) {
-                seen.found.insert(name.clone());
-                if self.project.where_scripts_write(&name) && seen.warned.insert(name.clone()) {
-                    let earlier = seen.earlier(self.fs, &self.project.root, &name);
-                    let in_output = name.starts_with("output/");
-                    let warning = match earlier.wrote_by {
-                        Some(run) => Some(
-                            Diagnostic::warning(
-                                "W0704",
-                                format!("`{written}` was written by an earlier run, {run}"),
-                            )
-                            .help("the result rests on that run. Run it again first if the file may be out of date, or write the file and read it in one script"),
-                        ),
-                        None if in_output => Some(
-                            Diagnostic::warning(
-                                "W0704",
-                                format!("`{written}` was not written by this run, and no recorded run wrote it"),
-                            )
-                            .help("the result rests on a file that no script is known to make. Keep a file that is given in `data/`, or write the file and read it in one script"),
-                        ),
-                        None => None,
-                    };
-                    if let Some(warning) = warning {
-                        self.pending.borrow_mut().push(
-                            warning
-                                .in_file(script)
-                                .primary(span, "not written by this run"),
-                        );
-                    }
-                }
-            }
-        }
+        self.has_read(written, &path, hashed, span, script);
         Ok(bytes)
     }
 
@@ -768,6 +915,7 @@ fn run_controlled(
         let mut seen = files.seen.borrow_mut();
         output.files_read = std::mem::take(&mut seen.read);
         output.files_written = std::mem::take(&mut seen.written);
+        output.imports_from_copies = std::mem::take(&mut files.from_copies.borrow_mut());
     }
     for (statement, columns) in std::mem::take(&mut output.produced) {
         schemas.record_run(statement, columns);
@@ -776,6 +924,7 @@ fn run_controlled(
         schemas.record_frame(bound);
     }
     let _ = schemas.save();
+    files.finish();
     match result {
         Ok(()) => Outcome {
             output,

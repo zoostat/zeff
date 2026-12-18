@@ -61,6 +61,39 @@ pub trait Files {
         None
     }
 
+    /// The frame an earlier `import` of the file `written` gave with the same `options`, and
+    /// what that import said, where the run keeps such copies and the file is as it was
+    /// (Engine and Project Specification, section 8.7, "The import cache"). The file is then
+    /// not read, and counts as read all the same: the run remembers it and raises what a read
+    /// raises. `None` is a file to read and parse, for whatever reason, a file that is not
+    /// there among them, which the read then reports.
+    ///
+    /// With `read`, the file has just been read by [`Files::read`], and the question is asked
+    /// again of the bytes that were read: a file whose times have changed and whose bytes
+    /// have not is known only then, and its copy still spares the parse.
+    fn import_kept(
+        &self,
+        _written: &str,
+        _options: &str,
+        _span: Span,
+        _script: &str,
+        _read: bool,
+    ) -> Option<(zeff_columns::Table, String)> {
+        None
+    }
+
+    /// Keep the frame that the `import` of the file `written` with `options` gave, and what
+    /// it said, for [`Files::import_kept`] of a later run. The file is the one this run last
+    /// read under that path. Nothing is said where the copy cannot be kept.
+    fn keep_import(
+        &self,
+        _written: &str,
+        _options: &str,
+        _table: &zeff_columns::Table,
+        _said: &str,
+    ) {
+    }
+
     /// The machine's local wall-clock time, as microseconds since 1970-01-01 00:00:00 with no
     /// zone (Language Reference, section 3.8: `now()` and `today()`), or `None` when the run
     /// has no clock. The command line reads the machine's clock; tests and the conformance

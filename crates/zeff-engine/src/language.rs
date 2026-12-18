@@ -223,6 +223,7 @@ impl FileSystem for Seen<'_> {
             Some(document) => Ok(FileInfo {
                 size: document.text.len() as u64,
                 modified: None,
+                changed: None,
             }),
             None => self.disk.metadata(path),
         }

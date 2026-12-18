@@ -122,6 +122,10 @@ pub struct Output {
     /// (open decision #231, L1 and L3).
     pub files_read: Vec<String>,
     pub files_written: Vec<String>,
+    /// The files an `import` took from a copy of the import cache and did not parse (Engine
+    /// and Project Specification, section 8.7), each as the script writes its path, once for
+    /// each import, in the order met.
+    pub imports_from_copies: Vec<String>,
 }
 
 /// An `assert` evaluated under `zeff test`, where a failed one is kept and the script carries

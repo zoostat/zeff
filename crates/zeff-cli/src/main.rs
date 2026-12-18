@@ -56,6 +56,18 @@ impl zeff_engine::fs::FileSystem for ClockedFileSystem {
         self.0.create_dir(path)
     }
 
+    fn copies(&self) -> zeff_engine::fs::Copies {
+        self.0.copies()
+    }
+
+    fn map(&self, path: &std::path::Path) -> std::io::Result<zeff_engine::fs::Bytes> {
+        self.0.map(path)
+    }
+
+    fn replace(&self, path: &std::path::Path, bytes: &[u8]) -> std::io::Result<()> {
+        self.0.replace(path, bytes)
+    }
+
     fn write(&self, path: &std::path::Path, bytes: &[u8]) -> std::io::Result<()> {
         self.0.write(path, bytes)
     }

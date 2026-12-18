@@ -40,9 +40,9 @@ pub use foreign::{Change, ForeignError};
 pub use grouping::{GroupError, Groups, Key, sort_rows};
 pub use ipc::{
     FileContents, IpcError, file_names as arrow_file_names, file_schema as arrow_file_schema,
-    file_schema_columns as arrow_file_schema_columns, read as read_ipc,
+    file_schema_columns as arrow_file_schema_columns, read as read_ipc, read_copy,
     read_file as read_arrow_file, read_file_columns as read_arrow_file_columns, write as write_ipc,
-    write_file as write_arrow_file, write_file_by as write_arrow_file_by,
+    write_copy, write_file as write_arrow_file, write_file_by as write_arrow_file_by,
 };
 pub use logic::{and, not, or};
 pub use metadata::{

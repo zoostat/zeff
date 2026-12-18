@@ -760,7 +760,7 @@ pub fn parse_entries(text: &str) -> Option<Vec<Entry>> {
 
 /// A JSON value, enough for the cache file.
 #[derive(Debug, Clone, PartialEq)]
-enum Json {
+pub(crate) enum Json {
     Null,
     Bool(bool),
     Number(f64),
@@ -770,7 +770,7 @@ enum Json {
 }
 
 impl Json {
-    fn parse(text: &str) -> Option<Json> {
+    pub(crate) fn parse(text: &str) -> Option<Json> {
         let mut parser = Parser {
             chars: text.chars().collect(),
             at: 0,
@@ -780,28 +780,28 @@ impl Json {
         (parser.at == parser.chars.len()).then_some(value)
     }
 
-    fn object(&self) -> Option<&[(String, Json)]> {
+    pub(crate) fn object(&self) -> Option<&[(String, Json)]> {
         match self {
             Json::Object(fields) => Some(fields),
             _ => None,
         }
     }
 
-    fn array(&self) -> Option<&[Json]> {
+    pub(crate) fn array(&self) -> Option<&[Json]> {
         match self {
             Json::Array(items) => Some(items),
             _ => None,
         }
     }
 
-    fn string(&self) -> Option<&str> {
+    pub(crate) fn string(&self) -> Option<&str> {
         match self {
             Json::String(s) => Some(s),
             _ => None,
         }
     }
 
-    fn number(&self) -> Option<f64> {
+    pub(crate) fn number(&self) -> Option<f64> {
         match self {
             Json::Number(n) => Some(*n),
             _ => None,
@@ -809,7 +809,7 @@ impl Json {
     }
 }
 
-trait Fields {
+pub(crate) trait Fields {
     fn field(&self, key: &str) -> Option<&Json>;
 }
 

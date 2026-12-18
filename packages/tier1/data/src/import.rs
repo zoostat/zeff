@@ -35,6 +35,38 @@ const TYPES: usize = 16;
 const NAMES: usize = 17;
 const THOUSANDS: usize = 18;
 
+/// The frame an earlier import of the file `path` with the same options left as a copy, with
+/// what that import said, said again at the places of this call. `read` says that the file
+/// has just been read (see `Files::import_kept`).
+fn from_copy(
+    ctx: &mut CallContext<'_>,
+    path: &str,
+    options_key: &str,
+    path_span: zeff_diagnostics::Span,
+    read: bool,
+) -> Option<Value> {
+    let (table, said) = ctx
+        .files
+        .import_kept(path, options_key, path_span, ctx.script, read)?;
+    let said = crate::kept::decode(
+        &said,
+        |role| match role.strip_prefix("arg") {
+            Some(at) => ctx
+                .arg_spans
+                .get(at.parse::<usize>().ok()?)
+                .copied()
+                .flatten(),
+            None => (role == "call").then_some(ctx.callee_span),
+        },
+        ctx.script,
+    )?;
+    ctx.message(Diagnostic::plain_note(said.note));
+    for message in said.messages {
+        ctx.message(message);
+    }
+    Some(Value::Frame(Frame::new(table)))
+}
+
 pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> {
     let Some(Value::Str(path)) = args.take(PATH) else {
         return Err(internal(ctx, "import was called without a path"));
@@ -237,7 +269,28 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
             },
         ));
     }
+    // The import cache (Engine and Project Specification, section 8.7): where an earlier
+    // import of this file with these options left a copy of its frame, and the file is as it
+    // was, the copy is the frame, and the import says what that one said. The options are
+    // known by what the call gives for each, in the order of the parameters.
+    let options_key: String = import_params()
+        .iter()
+        .enumerate()
+        .skip(PATH + 1)
+        .filter_map(|(at, param)| {
+            args.get(at)
+                .map(|value| format!("{}={value:?}\n", param.name))
+        })
+        .collect();
+    if let Some(frame) = from_copy(ctx, &path, &options_key, path_span, false) {
+        return Ok(frame);
+    }
     let packed_bytes = ctx.files.read(&path, path_span, ctx.script)?;
+    // Asked again of the bytes that were read: a file whose times have changed and whose
+    // bytes have not is known only now, and its copy still spares the parse.
+    if let Some(frame) = from_copy(ctx, &path, &options_key, path_span, true) {
+        return Ok(frame);
+    }
     // A file packed with gzip, or a zip archive of files, is unpacked first, and its reader
     // chosen by the name of the file inside (#117, #415).
     let member = match args.get(FILE) {
@@ -426,6 +479,20 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
         (Some(Packing::Zip(member)), Some(rest)) => format!("{path}, file {member},{rest}"),
         _ => read.note,
     };
+    // What the import says, in the form it is kept in beside a copy of the frame. A Parquet
+    // or an Arrow file is read in place and has no copy.
+    let said = match chosen.reader.format().name {
+        "parquet" | "arrow" => None,
+        _ => crate::kept::encode(&note, &read.messages, |span| {
+            if span == ctx.callee_span {
+                return Some("call".to_string());
+            }
+            ctx.arg_spans
+                .iter()
+                .position(|arg| *arg == Some(span))
+                .map(|at| format!("arg{at}"))
+        }),
+    };
     ctx.message(Diagnostic::plain_note(note));
     for message in read.messages {
         ctx.message(message);
@@ -442,7 +509,11 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
         ),
         _ => format!("{path} {}", zeff_hash::labelled(&packed_bytes)),
     };
-    Ok(Value::Frame(Frame::new(read.table.with_source(&source))))
+    let table = read.table.with_source(&source);
+    if let Some(said) = said {
+        ctx.files.keep_import(&path, &options_key, &table, &said);
+    }
+    Ok(Value::Frame(Frame::new(table)))
 }
 
 /// `widths:`, `positions:` and `names:` given as a list, for fixed-width text (#414): each

@@ -15,8 +15,10 @@ pub mod fixture;
 pub mod folder;
 pub mod formulas;
 pub mod fs;
+pub mod hashes;
 pub mod help;
 pub mod help_file;
+pub mod imports;
 pub mod interpreter;
 pub mod known_issues;
 pub mod language;
@@ -27,6 +29,8 @@ pub mod liveness;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod lock;
 pub mod manifest;
+#[cfg(not(target_arch = "wasm32"))]
+mod mapped;
 #[doc(hidden)]
 pub mod method_pages;
 pub mod methods;

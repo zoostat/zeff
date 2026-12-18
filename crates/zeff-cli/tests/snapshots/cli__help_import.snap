@@ -179,6 +179,13 @@ DESCRIPTION
     packed. The run record keeps the hash of the file as it lies in the project, and the frame's source
     keeps that hash and, for a file of a zip archive, the hash of the file read from it.
 
+    The first import of a file keeps a copy of its frame in the project's folder `.zeff/cache/`, in the
+    layout Zeff works in. A later import of the same file with the same options reads the copy and does not
+    parse the file again: it gives the same frame and says what the first import said. A file that has
+    changed, by so much as one character, is parsed again, and so is a file read with another option, and
+    the new copy takes the place of the old. A Parquet or an Arrow file is read where it lies and has no
+    copy. The folder may be deleted at any time, and nothing is lost but the time of the next import.
+
 ARGUMENTS
     path        Str. The file, written with `/` from the project folder, or `root:file` for a data root. A
                 path outside the project is refused (Z0701), and one that differs only in case from the

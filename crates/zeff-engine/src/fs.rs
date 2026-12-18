@@ -7,6 +7,7 @@
 //! project-relative paths a script writes, with `/`, are resolved against a project root by
 //! [`crate::project::Project`].
 
+pub use bytes::Bytes;
 use std::collections::{BTreeMap, BTreeSet};
 use std::io;
 use std::path::{Component, Path, PathBuf};
@@ -19,6 +20,24 @@ use std::sync::Mutex;
 pub struct FileInfo {
     pub size: u64,
     pub modified: Option<i64>,
+    /// When the file or what the file system records of it last changed, where the file
+    /// system keeps such a time: the change time of Unix, which no program can set back, so
+    /// that an edit which keeps the size and puts the modification time back is still seen
+    /// (open decision #231, L8). The unit is the file system's own, and only whether two
+    /// values are equal is asked.
+    pub changed: Option<i64>,
+}
+
+/// How a file system keeps the working copies of the import cache (Engine and Project
+/// Specification, section 8.7).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Copies {
+    /// It keeps none: its files are held in memory, where a copy would only take room.
+    None,
+    /// Packed with LZ4, read whole: a file system that cannot map a file, as a browser's.
+    Packed,
+    /// As the columns lie in memory, and mapped: the copy is read only where it is used.
+    Mapped,
 }
 
 pub trait FileSystem {
@@ -53,6 +72,24 @@ pub trait FileSystem {
     /// Remove a folder and everything in it.
     fn remove_dir_all(&self, path: &Path) -> io::Result<()>;
 
+    /// How this file system keeps working copies; none unless it says otherwise.
+    fn copies(&self) -> Copies {
+        Copies::None
+    }
+
+    /// The bytes of a file for reading alone, mapped into memory where the file system can,
+    /// so that only the parts used are read; read whole otherwise.
+    fn map(&self, path: &Path) -> io::Result<bytes::Bytes> {
+        self.read(path).map(bytes::Bytes::from)
+    }
+
+    /// Create a file or put new contents in its place, at once: a reader of the file finds
+    /// the old contents or the new, never a part of either, and a program that has the old
+    /// file mapped keeps it. The folder must exist.
+    fn replace(&self, path: &Path, bytes: &[u8]) -> io::Result<()> {
+        self.write(path, bytes)
+    }
+
     /// The machine's local wall-clock time as microseconds since 1970-01-01 00:00:00, with no
     /// zone, for `today()` and `now()`; `None` when this file system has no clock. The plain
     /// file system has none: the command line wraps it with the machine's clock, so that the
@@ -84,6 +121,29 @@ impl FileSystem for StdFileSystem {
         Ok(FileInfo {
             size: metadata.len(),
             modified,
+            changed: change_time(&metadata),
+        })
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn copies(&self) -> Copies {
+        Copies::Mapped
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn map(&self, path: &Path) -> io::Result<bytes::Bytes> {
+        crate::mapped::map(path)
+    }
+
+    /// The new contents are written beside the file under a name of this process's own, and
+    /// moved into its place, which the systems the engine runs on do at once.
+    fn replace(&self, path: &Path, bytes: &[u8]) -> io::Result<()> {
+        let mut name = path.file_name().unwrap_or_default().to_os_string();
+        name.push(format!(".{}.part", std::process::id()));
+        let part = path.with_file_name(name);
+        std::fs::write(&part, bytes)?;
+        std::fs::rename(&part, path).inspect_err(|_| {
+            let _ = std::fs::remove_file(&part);
         })
     }
 
@@ -120,6 +180,22 @@ impl FileSystem for StdFileSystem {
     }
 }
 
+/// The change time of a file, in microseconds, on the systems that keep one.
+#[cfg(unix)]
+fn change_time(metadata: &std::fs::Metadata) -> Option<i64> {
+    use std::os::unix::fs::MetadataExt;
+    metadata
+        .ctime()
+        .checked_mul(1_000_000)?
+        .checked_add(metadata.ctime_nsec() / 1_000)
+}
+
+/// Windows keeps a change time that the standard library does not give: none is compared.
+#[cfg(not(unix))]
+fn change_time(_metadata: &std::fs::Metadata) -> Option<i64> {
+    None
+}
+
 /// Files held in memory, for tests and for the browser. Paths are absolute and use `/`; case
 /// matters, as on Linux.
 #[derive(Debug, Default)]
@@ -136,14 +212,20 @@ struct MemoryState {
     /// When each file was last written: the clock when one is set, else a count of writes.
     times: BTreeMap<PathBuf, i64>,
     writes: i64,
+    /// The count of writes at which each file was last written, whatever the clock says: the
+    /// change time of this file system.
+    changes: BTreeMap<PathBuf, i64>,
     /// How many files were read, for the tests of what a cache spares.
     reads: usize,
+    /// Whether working copies are kept, packed (`keep_copies`).
+    copies: bool,
 }
 
 impl MemoryState {
     fn touch(&mut self, path: PathBuf) {
         self.writes += 1;
         let time = self.clock.unwrap_or(self.writes);
+        self.changes.insert(path.clone(), self.writes);
         self.times.insert(path, time);
     }
 }
@@ -198,6 +280,14 @@ impl MemoryFileSystem {
         self.with(|s| Ok(s.reads)).unwrap_or(0)
     }
 
+    /// Keep working copies in this file system, packed, as a browser with a file system of
+    /// its own does. Without it none is kept, since the files here are held in memory.
+    pub fn keep_copies(&self) {
+        if let Ok(mut state) = self.state.lock() {
+            state.copies = true;
+        }
+    }
+
     /// Fix the clock `today()` and `now()` read: microseconds since 1970-01-01 00:00:00.
     pub fn set_clock(&self, micros: i64) {
         if let Ok(mut state) = self.state.lock() {
@@ -231,6 +321,13 @@ impl FileSystem for MemoryFileSystem {
         self.with(|s| Ok(s.clock)).unwrap_or(None)
     }
 
+    fn copies(&self) -> Copies {
+        match self.with(|s| Ok(s.copies)) {
+            Ok(true) => Copies::Packed,
+            _ => Copies::None,
+        }
+    }
+
     fn read(&self, path: &Path) -> io::Result<Vec<u8>> {
         let path = normal(path);
         self.with(|s| {
@@ -251,6 +348,7 @@ impl FileSystem for MemoryFileSystem {
             Ok(FileInfo {
                 size: bytes.len() as u64,
                 modified: s.times.get(&path).copied(),
+                changed: s.changes.get(&path).copied(),
             })
         })
     }

@@ -1,0 +1,589 @@
+//! The import cache (release 0.11.0, step 25; Engine and Project Specification, section 8.7;
+//! open decision #231, L8): an `import` leaves a copy of its frame under `.zeff/cache/`, and
+//! the next import of the same file with the same options takes the copy. Whatever the cache
+//! does, a run prints what a run without it prints.
+
+use proptest::prelude::*;
+use std::path::{Path, PathBuf};
+use zeff_engine::VERSION;
+use zeff_engine::fs::{Copies, FileSystem, MemoryFileSystem, StdFileSystem};
+use zeff_engine::project::Project;
+use zeff_engine::run::{Outcome, RunOptions, run_script_with};
+
+const MANIFEST: &str = "[project]\nname = \"p\"\nedition = \"preview\"\n";
+
+fn manifest() -> String {
+    format!("{MANIFEST}zeff = \"{VERSION}\"\n")
+}
+
+fn reference() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/reference")
+}
+
+/// The files of one folder of the reference files, by name, in the order of their names.
+fn files_of(folder: &str) -> Vec<(String, Vec<u8>)> {
+    let mut files: Vec<(String, Vec<u8>)> = std::fs::read_dir(reference().join(folder))
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .filter(|path| path.is_file())
+        .map(|path| {
+            (
+                path.file_name().unwrap().to_string_lossy().into_owned(),
+                std::fs::read(&path).unwrap(),
+            )
+        })
+        .collect();
+    files.sort();
+    files
+}
+
+/// The folders of edge-case files, and the folder of the project each is put in.
+const FOLDERS: [(&str, &str); 6] = [
+    ("csv", "csv"),
+    ("json", "json"),
+    ("fwf", "fwf"),
+    ("dta", "dta"),
+    ("packed", "packed"),
+    ("r/workbooks", "workbooks"),
+];
+
+/// A project in memory that holds every edge-case file, and keeps copies where asked.
+fn project(copies: bool) -> (MemoryFileSystem, Project) {
+    let fs = MemoryFileSystem::new();
+    fs.add_file("/p/zeff.toml", manifest());
+    for (from, to) in FOLDERS {
+        for (name, bytes) in files_of(from) {
+            fs.add_file(format!("/p/data/{to}/{name}"), bytes);
+        }
+    }
+    if copies {
+        fs.keep_copies();
+    }
+    let project = Project::open(&fs, Path::new("/p")).unwrap();
+    (fs, project)
+}
+
+fn run(fs: &dyn FileSystem, project: &Project, script: &str) -> Outcome {
+    run_script_with(
+        fs,
+        project,
+        "scripts/main.zeff",
+        script,
+        &RunOptions::default(),
+    )
+}
+
+/// What a run printed, and how it ended.
+fn printed(outcome: &Outcome) -> (String, String, i32) {
+    (
+        outcome.output.stdout.clone(),
+        outcome.output.stderr.clone(),
+        outcome.exit_code,
+    )
+}
+
+/// Every edge-case file imported as it is, and those that need an option with theirs.
+fn calls() -> Vec<(String, String)> {
+    let mut calls: Vec<(String, String)> = Vec::new();
+    for (from, to) in FOLDERS {
+        for (name, _) in files_of(from) {
+            let path = format!("data/{to}/{name}");
+            calls.push((path.clone(), format!("import(\"{path}\")")));
+        }
+    }
+    for (path, options) in [
+        ("data/csv/latin1.csv", "encoding: \"windows-1252\""),
+        ("data/csv/decimal_comma.csv", "decimal: \",\""),
+        ("data/csv/semicolon.csv", "delim: \";\""),
+        ("data/csv/thousands.csv", "thousands: \",\""),
+        ("data/csv/single_quotes.csv", "quote: \"'\""),
+        ("data/csv/plain.csv", "header: false"),
+        ("data/csv/plain.csv", "skip: 1, header: false"),
+        ("data/csv/plain.csv", "names: snake"),
+        ("data/csv/plain.csv", "na_values: [\"1\", \"a\"]"),
+        ("data/csv/tab.tsv", "format: \"tsv\""),
+        ("data/fwf/people.fwf", "widths: [5, 3, 12]"),
+        (
+            "data/fwf/people.fwf",
+            "positions: [[1, 5], [9, 20]], names: [\"id\", \"town\"]",
+        ),
+        ("data/json/path.json", "records: \"data.items\""),
+        ("data/json/records.json", "types: {id: Str}"),
+        ("data/workbooks/made.xlsx", "sheet: 2"),
+        ("data/workbooks/made.xlsx", "range: \"A1:B3\""),
+        ("data/workbooks/book.ods", "sheet: 2"),
+        ("data/packed/several.zip", "file: \"firms.csv\""),
+        ("data/packed/several.zip", "file: \"scores.json\""),
+        ("data/packed/semicolon.csv.gz", "decimal: \",\""),
+        ("zeff:wages.csv", "types: {female: Bool}"),
+        ("zeff:firms.xlsx", "sheet: 1"),
+        ("zeff:sleep.dta", "names: keep"),
+        ("zeff:sleep.json", "records: \"rows\""),
+        ("zeff:sleep.zip", "file: \"sleep.csv\""),
+    ] {
+        calls.push((path.to_string(), format!("import(\"{path}\", {options})")));
+    }
+    calls
+}
+
+#[test]
+fn the_copy_of_every_edge_case_file_is_the_frame_a_fresh_parse_gives() {
+    let (fs, project) = project(true);
+    let saved = Path::new("/p/output/frame.arrow");
+    let mut from_copies = 0;
+    let mut refused = Vec::new();
+    for (path, call) in calls() {
+        // The frame printed whole, described, and written out as an Arrow file, which holds
+        // every value, type, label and key of it.
+        let script = format!("let d = {call}\nd\nd.describe()\nd.save(\"frame.arrow\")\n");
+        let first = run(&fs, &project, &script);
+        let first_frame = fs.read(saved).ok();
+        let second = run(&fs, &project, &script);
+        assert_eq!(printed(&second), printed(&first), "{call}");
+        assert!(first.output.imports_from_copies.is_empty(), "{call}");
+        if first.exit_code != 0 {
+            // A file that needs an option it was not given: refused both times, nothing kept.
+            assert!(second.output.imports_from_copies.is_empty(), "{call}");
+            refused.push(call);
+            continue;
+        }
+        let second_frame = fs.read(saved).ok();
+        assert!(first_frame.is_some(), "{call}");
+        let table = |bytes: &Option<Vec<u8>>| {
+            zeff_columns::read_arrow_file(bytes.as_ref().unwrap())
+                .unwrap()
+                .table
+        };
+        assert_eq!(table(&second_frame), table(&first_frame), "{call}");
+        assert_eq!(second_frame, first_frame, "{call}: the bytes of the frame");
+        // A Parquet or an Arrow file is read in place. Every other file came from its copy.
+        let in_place = [".parquet", ".arrow", ".feather"]
+            .iter()
+            .any(|end| path.ends_with(end));
+        if in_place {
+            assert!(second.output.imports_from_copies.is_empty(), "{call}");
+        } else {
+            assert_eq!(second.output.imports_from_copies, [path.as_str()], "{call}");
+            from_copies += 1;
+        }
+    }
+    // Most files are read as they are. The count is held so that the test cannot come to
+    // pass by refusing everything.
+    assert!(
+        from_copies >= 80,
+        "{from_copies} read from copies; refused: {refused:#?}"
+    );
+}
+
+#[test]
+fn a_file_system_that_keeps_no_copies_runs_as_before() {
+    let (fs, project) = project(false);
+    let script = "let d = import(\"data/csv/plain.csv\")\nd\n";
+    let first = run(&fs, &project, script);
+    let reads = fs.reads();
+    let second = run(&fs, &project, script);
+    assert_eq!(printed(&second), printed(&first));
+    assert_eq!(first.exit_code, 0);
+    assert!(second.output.imports_from_copies.is_empty());
+    assert!(!fs.is_dir(Path::new("/p/.zeff/cache")));
+    assert!(fs.reads() > reads, "the file is read again");
+}
+
+#[test]
+fn the_file_is_not_read_when_its_copy_is() {
+    let (fs, project) = project(true);
+    // A large enough file that reading it is the cost: a thousand rows.
+    let mut text = String::from("id,x,name\n");
+    for i in 0..1_000 {
+        text.push_str(&format!("{i},{}.5,n{i}\n", i * 3));
+    }
+    fs.add_file("/p/data/big.csv", &text);
+    let script = "let d = import(\"data/big.csv\")\nprint(d.sum(x))\n";
+    let first = run(&fs, &project, script);
+    assert_eq!(first.exit_code, 0, "{}", first.output.stderr);
+    // From here on the file itself is unreadable as text: were it read, the sum would change
+    // or the import fail. Its size and times are put back by nothing, so the memory file
+    // system is asked instead how the copy is used: by the files read.
+    let before = fs.reads();
+    let second = run(&fs, &project, script);
+    assert_eq!(printed(&second), printed(&first));
+    assert_eq!(second.output.imports_from_copies, ["data/big.csv"]);
+    // The run reads its manifest's neighbours, the hashes, the small file and the copy, and
+    // not the 16 kB of text: the files read hold no `big.csv`.
+    assert_eq!(
+        second.output.files_read,
+        ["data/big.csv"],
+        "it counts as read"
+    );
+    assert!(
+        fs.reads() - before <= 8,
+        "{} files read",
+        fs.reads() - before
+    );
+}
+
+#[test]
+fn an_edit_that_keeps_the_size_and_the_modification_time_is_seen() {
+    // L8 of open decision #231. The clock stands still, so every write has the same
+    // modification time, and the two files have the same size.
+    let (fs, project) = project(true);
+    fs.set_clock(1_800_000_000_000_000);
+    fs.add_file("/p/data/w.csv", "id,wage\n1,10\n2,20\n");
+    let script = "let d = import(\"data/w.csv\")\nprint(d.sum(wage))\n";
+    let first = run(&fs, &project, script);
+    assert_eq!(first.output.stdout, "30\n", "{}", first.output.stderr);
+    let again = run(&fs, &project, script);
+    assert_eq!(again.output.imports_from_copies, ["data/w.csv"]);
+    let info = fs.metadata(Path::new("/p/data/w.csv")).unwrap();
+    fs.add_file("/p/data/w.csv", "id,wage\n1,11\n2,22\n");
+    let now = fs.metadata(Path::new("/p/data/w.csv")).unwrap();
+    assert_eq!((now.size, now.modified), (info.size, info.modified));
+    assert_ne!(now.changed, info.changed);
+    let edited = run(&fs, &project, script);
+    assert_eq!(edited.output.stdout, "33\n", "{}", edited.output.stderr);
+    assert!(edited.output.imports_from_copies.is_empty());
+    // The copy of the edited file has taken the place of the first.
+    let last = run(&fs, &project, script);
+    assert_eq!(last.output.stdout, "33\n");
+    assert_eq!(last.output.imports_from_copies, ["data/w.csv"]);
+    assert_eq!(
+        fs.list(Path::new("/p/.zeff/cache/imports")).unwrap().len(),
+        2,
+        "one copy and its small file"
+    );
+}
+
+#[test]
+fn a_file_under_new_times_with_the_same_bytes_keeps_its_copy() {
+    // A file written again as it was, as a restore from a backup or a copy of the project
+    // folder leaves it: its times are new, so it is read and hashed, found to be the file
+    // the copy is of, and not parsed.
+    let (fs, project) = project(true);
+    fs.set_clock(1_800_000_000_000_000);
+    let text = "id,wage\n1,10\n2,20\n";
+    fs.add_file("/p/data/w.csv", text);
+    let script = "let d = import(\"data/w.csv\")\nd\n";
+    let first = run(&fs, &project, script);
+    let copy = || {
+        let folder = Path::new("/p/.zeff/cache/imports");
+        let mut names = fs.list(folder).unwrap();
+        names.retain(|name| name.ends_with(".arrow"));
+        fs.metadata(&folder.join(&names[0])).unwrap()
+    };
+    let kept = copy();
+    fs.set_clock(1_800_000_000_000_500);
+    fs.add_file("/p/data/w.csv", text);
+    let touched = run(&fs, &project, script);
+    assert_eq!(printed(&touched), printed(&first));
+    assert_eq!(touched.output.imports_from_copies, ["data/w.csv"]);
+    assert_eq!(copy(), kept, "the copy is not written again");
+    // The hash is kept under the new times, so the next run reads one file fewer: the copy
+    // and not the file.
+    let before = fs.reads();
+    let next = run(&fs, &project, script);
+    assert_eq!(next.output.imports_from_copies, ["data/w.csv"]);
+    let from_copy = fs.reads() - before;
+    fs.set_clock(1_800_000_000_000_900);
+    fs.add_file("/p/data/w.csv", text);
+    let before = fs.reads();
+    let again = run(&fs, &project, script);
+    assert_eq!(again.output.imports_from_copies, ["data/w.csv"]);
+    // The file is read by the check before the run, for its columns, and by the import.
+    assert_eq!(fs.reads() - before, from_copy + 2);
+}
+
+#[test]
+fn a_run_says_the_same_from_a_copy_wherever_the_import_stands() {
+    // The messages of an import point at the call and its options. Kept with the copy, they
+    // are found again in another script, at another line, with the options in another order.
+    let (fs, project) = project(true);
+    fs.add_file(
+        "/p/data/w.csv",
+        "id,wage,day,town\n1,10,05/01/2024,Caf\u{e9}\n2,n/a,06/01/2024,Cafe\u{301}\n3,,n/a,\u{fffd}\n",
+    );
+    let one =
+        "let d = import(\"data/w.csv\", types: {wage: Float, id: Str}, na_values: [\"n/a\"])\nd\n";
+    let other = "print(\"first\")\n\nlet later =\n    import(\"data/w.csv\", na_values: [\"n/a\"], types: {wage: Float, id: Str})\nlater\n";
+    let (plain, plain_project) = self::project(false);
+    plain.add_file(
+        "/p/data/w.csv",
+        "id,wage,day,town\n1,10,05/01/2024,Caf\u{e9}\n2,n/a,06/01/2024,Cafe\u{301}\n3,,n/a,\u{fffd}\n",
+    );
+    let kept = run(&fs, &project, one);
+    assert!(kept.output.imports_from_copies.is_empty());
+    let moved = run(&fs, &project, other);
+    assert_eq!(moved.output.imports_from_copies, ["data/w.csv"]);
+    assert_eq!(
+        printed(&moved),
+        printed(&run(&plain, &plain_project, other))
+    );
+    assert_eq!(printed(&kept), printed(&run(&plain, &plain_project, one)));
+    // What is said: the notes of the missing values and of the dates read as text, and the
+    // warnings of the normalisation forms and of the replacement character, each with its
+    // help, at the line the import now stands on.
+    let said = &moved.output.stderr;
+    for part in [
+        "(line 4)",
+        "looks like dates",
+        "warning[W0601]",
+        "warning[W0604]",
+        "= help:",
+    ] {
+        assert!(said.contains(part), "{part}: {said}");
+    }
+}
+
+/// The texts a property's file may hold, and the options an import of it may be given.
+const TEXTS: [&str; 4] = [
+    "id,wage,town\n1,12.5,Agra\n2,,Pune\n3,7,\n",
+    "id;wage;town\n1;12,5;Agra\n2;;Pune\n3;7;\n",
+    "id,wage,town\n1,12.5,Agra\n2,NA,Pune\n3,7,-\n",
+    "a b c\n1 2 3\n4 5 6\n",
+];
+const OPTIONS: [&str; 14] = [
+    "",
+    ", delim: \";\"",
+    ", delim: \",\"",
+    ", decimal: \",\"",
+    ", header: false",
+    ", skip: 1",
+    ", skip: 1, header: false",
+    ", na_values: [\"-\", \"7\"]",
+    ", types: {id: Str}",
+    ", types: {wage: Str, id: Float}",
+    ", names: snake",
+    ", format: \"tsv\"",
+    ", widths: [2, 3]",
+    ", quote: \"'\"",
+];
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(property_cases(24)))]
+
+    /// Any run of imports, with any option changed or the file changed between them, prints
+    /// with the cache what it prints without it: a changed option or file is parsed again,
+    /// and an import that comes back to what was kept is served what a fresh parse gives.
+    #[test]
+    fn any_change_of_option_or_file_gives_what_a_fresh_parse_gives(
+        steps in prop::collection::vec((0..TEXTS.len(), 0..OPTIONS.len()), 1..7),
+    ) {
+        let (fs, project) = project(true);
+        for (text, options) in steps {
+            fs.add_file("/p/data/w.csv", TEXTS[text]);
+            let script = format!(
+                "let d = import(\"data/w.csv\"{})\nd\nd.describe()\n",
+                OPTIONS[options]
+            );
+            let (plain, plain_project) = self::project(false);
+            plain.add_file("/p/data/w.csv", TEXTS[text]);
+            let fresh = run(&plain, &plain_project, &script);
+            let cached = run(&fs, &project, &script);
+            prop_assert_eq!(printed(&cached), printed(&fresh), "{}", script);
+            // And once more, now from the copy where the import gave a frame.
+            let again = run(&fs, &project, &script);
+            prop_assert_eq!(printed(&again), printed(&fresh), "{}", script);
+            prop_assert_eq!(
+                again.output.imports_from_copies.len(),
+                usize::from(fresh.exit_code == 0),
+                "{}", script
+            );
+        }
+    }
+}
+
+/// The number of cases of a property run: the usual number, multiplied by
+/// `ZEFF_PROPERTY_MULTIPLIER` when the nightly job sets it (testing handbook, section 2.2).
+fn property_cases(usual: u32) -> u32 {
+    std::env::var("ZEFF_PROPERTY_MULTIPLIER")
+        .ok()
+        .and_then(|m| m.parse::<u32>().ok())
+        .map_or(usual, |m| usual.saturating_mul(m))
+}
+
+// ----- on the files of the machine, where a copy is mapped -----
+
+/// A project in a folder of the machine, with a file of a thousand rows.
+fn on_disk() -> (tempfile::TempDir, StdFileSystem, Project) {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(dir.path().join("zeff.toml"), manifest()).unwrap();
+    std::fs::create_dir(dir.path().join("data")).unwrap();
+    let mut text = String::from("id,x,name,day\n");
+    for i in 0..1_000 {
+        text.push_str(&format!(
+            "{i},{}.25,n{i},2024-01-{:02}\n",
+            i * 3,
+            i % 28 + 1
+        ));
+    }
+    std::fs::write(dir.path().join("data/big.csv"), text).unwrap();
+    let fs = StdFileSystem;
+    let project = Project::open(&fs, dir.path()).unwrap();
+    (dir, fs, project)
+}
+
+/// The one copy in the project's cache, and the small file beside it.
+fn the_copy(root: &Path) -> (PathBuf, PathBuf) {
+    let folder = root.join(".zeff/cache/imports");
+    let mut copies: Vec<PathBuf> = std::fs::read_dir(&folder)
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .filter(|path| path.extension().is_some_and(|e| e == "arrow"))
+        .collect();
+    assert_eq!(copies.len(), 1, "{copies:?}");
+    let copy = copies.remove(0);
+    let beside = copy.with_extension("json");
+    (copy, beside)
+}
+
+const BIG: &str = "let d = import(\"data/big.csv\")\nprint(d.sum(x))\nd.tail(2)\nd.describe()\n";
+
+#[test]
+fn on_a_desktop_the_copy_is_mapped_and_the_run_prints_the_same() {
+    let (dir, fs, project) = on_disk();
+    assert_eq!(fs.copies(), Copies::Mapped);
+    let first = run(&fs, &project, BIG);
+    assert_eq!(first.exit_code, 0, "{}", first.output.stderr);
+    assert!(first.output.imports_from_copies.is_empty());
+    let (copy, beside) = the_copy(dir.path());
+    let said = std::fs::read_to_string(&beside).unwrap();
+    assert!(said.contains("\"packed\": false"), "{said}");
+    // The copy is not packed: larger than the text's numbers, and an Arrow file as it lies.
+    let bytes = std::fs::read(&copy).unwrap();
+    assert!(bytes.starts_with(b"ARROW1") && bytes.ends_with(b"ARROW1"));
+    for _ in 0..3 {
+        let next = run(&fs, &project, BIG);
+        assert_eq!(printed(&next), printed(&first));
+        assert_eq!(next.output.imports_from_copies, ["data/big.csv"]);
+    }
+    // Nothing of a half-written file is left beside the copies.
+    let left: Vec<String> = fs.list(&dir.path().join(".zeff/cache/imports")).unwrap();
+    assert!(left.iter().all(|name| !name.ends_with(".part")), "{left:?}");
+    assert_eq!(left.len(), 2);
+}
+
+#[test]
+fn a_copy_cut_short_or_changed_is_passed_over_and_written_anew() {
+    let (dir, fs, project) = on_disk();
+    let first = run(&fs, &project, BIG);
+    let (copy, _) = the_copy(dir.path());
+    let good = std::fs::read(&copy).unwrap();
+    let mut changed = good.clone();
+    let middle = changed.len() / 2;
+    changed[middle] ^= 0x10;
+    for damaged in [&good[..good.len() / 2], &changed[..], &[][..]] {
+        std::fs::write(&copy, damaged).unwrap();
+        let next = run(&fs, &project, BIG);
+        assert_eq!(printed(&next), printed(&first));
+        assert!(next.output.imports_from_copies.is_empty());
+        // The parse has put a whole copy back.
+        assert_eq!(std::fs::read(&copy).unwrap(), good);
+        let after = run(&fs, &project, BIG);
+        assert_eq!(after.output.imports_from_copies, ["data/big.csv"]);
+        assert_eq!(printed(&after), printed(&first));
+    }
+}
+
+#[test]
+fn a_copy_under_other_times_is_hashed_once_and_mapped_after() {
+    // A project copied to another folder, or restored from a backup, has its copies under
+    // new times. The copy is then read through and hashed, found to be the copy, and its
+    // new times are noted.
+    let (dir, fs, project) = on_disk();
+    let first = run(&fs, &project, BIG);
+    let (copy, beside) = the_copy(dir.path());
+    let before = std::fs::read_to_string(&beside).unwrap();
+    let bytes = std::fs::read(&copy).unwrap();
+    std::thread::sleep(std::time::Duration::from_millis(20));
+    std::fs::write(&copy, &bytes).unwrap();
+    let next = run(&fs, &project, BIG);
+    assert_eq!(printed(&next), printed(&first));
+    assert_eq!(next.output.imports_from_copies, ["data/big.csv"]);
+    let after = std::fs::read_to_string(&beside).unwrap();
+    assert_ne!(after, before, "the new times are noted");
+    let last = run(&fs, &project, BIG);
+    assert_eq!(last.output.imports_from_copies, ["data/big.csv"]);
+    assert_eq!(std::fs::read_to_string(&beside).unwrap(), after);
+}
+
+#[test]
+fn a_changed_file_on_disk_is_parsed_again() {
+    let (dir, fs, project) = on_disk();
+    let first = run(&fs, &project, BIG);
+    let path = dir.path().join("data/big.csv");
+    let text = std::fs::read_to_string(&path).unwrap();
+    // The same size: one digit of one value changed.
+    let edited = text.replacen("3.25", "4.25", 1);
+    assert_eq!(edited.len(), text.len());
+    assert_ne!(edited, text);
+    let modified = std::fs::metadata(&path).unwrap().modified().unwrap();
+    std::thread::sleep(std::time::Duration::from_millis(20));
+    std::fs::write(&path, &edited).unwrap();
+    // The modification time put back, as a tool that restores a file's time does. Where the
+    // file system keeps a change time, the edit is seen all the same (L8).
+    let file = std::fs::File::options().write(true).open(&path).unwrap();
+    file.set_modified(modified).unwrap();
+    drop(file);
+    let next = run(&fs, &project, BIG);
+    if cfg!(unix) {
+        assert!(next.output.imports_from_copies.is_empty());
+        assert_ne!(next.output.stdout, first.output.stdout);
+        assert!(first.output.stdout.starts_with("1498750\n"));
+        assert!(
+            next.output.stdout.starts_with("1498751\n"),
+            "{}",
+            next.output.stdout
+        );
+    }
+}
+
+// ----- the examples of the help pages -----
+
+#[test]
+fn every_help_example_that_imports_prints_the_same_from_its_copies() {
+    use zeff_engine::examples::{fixture_project, run_page_with};
+    use zeff_engine::registry::{bodies, registry, zeff_bodies};
+    let registry = registry().unwrap_or_else(|e| panic!("{e:?}"));
+    let mut pages = 0;
+    let mut from_copies = 0;
+    for function in registry.functions() {
+        let examples = function.doc.examples.as_slice();
+        let imports = examples
+            .iter()
+            .flat_map(|example| &example.code)
+            .any(|line| line.contains("import("));
+        if !imports {
+            continue;
+        }
+        pages += 1;
+        let (fs, project) = fixture_project();
+        fs.keep_copies();
+        let run = || {
+            run_page_with(
+                &fs,
+                &project,
+                &[],
+                examples,
+                &RunOptions::default(),
+                registry,
+                bodies(),
+                zeff_bodies(),
+            )
+        };
+        let (first, first_outcome) = run();
+        let (second, second_outcome) = run();
+        let name = function.spec.name;
+        assert_eq!(second, first, "the page of `{name}`");
+        assert_eq!(
+            printed(&second_outcome),
+            printed(&first_outcome),
+            "`{name}`"
+        );
+        assert!(
+            first_outcome.output.imports_from_copies.len()
+                <= second_outcome.output.imports_from_copies.len()
+        );
+        from_copies += second_outcome.output.imports_from_copies.len();
+    }
+    assert!(pages >= 3, "{pages} pages import a file");
+    assert!(from_copies >= 12, "{from_copies} imports came from copies");
+}
