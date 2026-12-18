@@ -1,0 +1,12 @@
+---
+source: crates/zeff-engine/tests/result_schema.rs
+expression: written.description
+---
+{
+  "zeff_result": 1,
+  "tables": 0,
+  "value": {
+    "type": "Int",
+    "value": -9223372036854775808
+  }
+}

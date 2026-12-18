@@ -1,0 +1,52 @@
+---
+source: crates/zeff-engine/tests/result_schema.rs
+expression: written.description
+---
+{
+  "zeff_result": 1,
+  "tables": 2,
+  "value": {
+    "type": "Table",
+    "title": "means by group",
+    "before": ["N = 3"],
+    "columns": [
+      {
+        "name": "group",
+        "align": "left"
+      },
+      {
+        "name": "mean",
+        "align": "right"
+      },
+      {
+        "name": "",
+        "align": "right"
+      }
+    ],
+    "rows": 4,
+    "cells": 0,
+    "rules": [1, 3],
+    "after": ["a note", ""],
+    "more": [
+      {
+        "type": "Table",
+        "title": "",
+        "before": [],
+        "columns": [],
+        "rows": 2,
+        "cells": null,
+        "rules": [],
+        "after": [],
+        "more": [],
+        "behind": null
+      }
+    ],
+    "behind": {
+      "type": "Frame",
+      "name": null,
+      "rows": 3,
+      "variables": 2,
+      "table": 1
+    }
+  }
+}

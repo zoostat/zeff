@@ -21,6 +21,8 @@ use crate::table::Table;
 use arrow_array::cast::AsArray;
 use arrow_array::types::Int32Type;
 use arrow_array::{Array, ArrayRef, DictionaryArray, Int32Array, RecordBatch};
+use arrow_buffer::{BooleanBuffer, NullBuffer};
+use arrow_data::ArrayData;
 use arrow_ipc::reader::{FileReader, StreamReader};
 use arrow_ipc::writer::{FileWriter, StreamWriter};
 use arrow_schema::{ArrowError, DataType, Field, FieldRef, Schema, SchemaRef};
@@ -246,6 +248,109 @@ pub(crate) fn file_metadata(table: &Table, layout: Layout<'_>) -> Vec<(String, S
     metadata
 }
 
+/// Whether the bits past the last of `len` bits that start at `offset` share its byte and
+/// are set: bits of other rows, which the Arrow writer would copy with that byte.
+fn spare_bits_are_set(bytes: &[u8], offset: usize, len: usize) -> bool {
+    let end = offset + len;
+    len > 0
+        && !end.is_multiple_of(8)
+        && bytes
+            .get(end / 8)
+            .is_some_and(|last| last >> (end % 8) != 0)
+}
+
+/// Whether a list somewhere in the array is a part of a longer one: its rows do not use the
+/// whole of the values it holds.
+fn holds_part_of_a_list(array: &dyn Array) -> bool {
+    fn part<O: arrow_array::OffsetSizeTrait>(list: &arrow_array::GenericListArray<O>) -> bool {
+        let offsets = list.value_offsets();
+        offsets.first().is_some_and(|first| first.as_usize() != 0)
+            || offsets
+                .last()
+                .is_some_and(|last| last.as_usize() != list.values().len())
+            || holds_part_of_a_list(list.values().as_ref())
+    }
+    match array.data_type() {
+        DataType::List(_) => part(array.as_list::<i32>()),
+        DataType::LargeList(_) => part(array.as_list::<i64>()),
+        DataType::FixedSizeList(..) => {
+            holds_part_of_a_list(array.as_fixed_size_list().values().as_ref())
+        }
+        DataType::Struct(_) => array
+            .as_struct()
+            .columns()
+            .iter()
+            .any(|column| holds_part_of_a_list(column.as_ref())),
+        // No column of the engine is a map, a union or a run of equal values. One that came
+        // from another tool's file is gathered afresh.
+        DataType::Map(..) | DataType::Union(..) | DataType::RunEndEncoded(..) => true,
+        _ => false,
+    }
+}
+
+/// Whether the array would be written with bits that say nothing of its rows: marks of
+/// rows past its end, or marks where no value is missing, which a reader does not keep.
+fn is_unsettled(data: &ArrayData) -> bool {
+    if let Some(nulls) = data.nulls() {
+        let bits = nulls.inner();
+        if nulls.null_count() == 0 || spare_bits_are_set(bits.values(), bits.offset(), bits.len()) {
+            return true;
+        }
+    }
+    if *data.data_type() == DataType::Boolean
+        && spare_bits_are_set(data.buffers()[0].as_slice(), data.offset(), data.len())
+    {
+        return true;
+    }
+    data.child_data().iter().any(is_unsettled)
+}
+
+/// The array with its marks of missing values, and the values of a Bool array, held as its
+/// own rows alone say, and no marks at all where no value is missing.
+fn settle(data: ArrayData) -> ArrayData {
+    let nulls = data
+        .nulls()
+        .filter(|nulls| nulls.null_count() > 0)
+        .map(|nulls| {
+            NullBuffer::new(BooleanBuffer::collect_bool(nulls.len(), |i| {
+                nulls.is_valid(i)
+            }))
+        });
+    let children: Vec<ArrayData> = data.child_data().iter().cloned().map(settle).collect();
+    let values = (*data.data_type() == DataType::Boolean).then(|| {
+        let bits = BooleanBuffer::new(data.buffers()[0].clone(), data.offset(), data.len());
+        BooleanBuffer::collect_bool(bits.len(), |i| bits.value(i)).into_inner()
+    });
+    let mut builder = data.into_builder().nulls(nulls).child_data(children);
+    if let Some(values) = values {
+        builder = builder.offset(0).buffers(vec![values]);
+    }
+    builder
+        .build()
+        .expect("the array with its own marks is the array")
+}
+
+/// The array as it is written: what its rows hold and nothing of any other row. A column cut
+/// from a longer one shares that column's buffers, and the Arrow writer copies the last byte
+/// of its marks whole, so the file of the first rows of a frame would say which of the next
+/// rows are missing, and a frame read back from its file would be written as other bytes
+/// than the frame it was. A column that holds only its own rows, which is nearly every
+/// column written, is passed on as it is.
+fn as_written(array: ArrayRef) -> ArrayRef {
+    let array = if holds_part_of_a_list(array.as_ref()) {
+        let rows = arrow_array::UInt64Array::from_iter_values(0..array.len() as u64);
+        arrow_select::take::take(array.as_ref(), &rows, None).expect("every row of the array")
+    } else {
+        array
+    };
+    let data = array.to_data();
+    if is_unsettled(&data) {
+        arrow_array::make_array(settle(data))
+    } else {
+        array
+    }
+}
+
 /// The schema and the one record batch of a table, as every layout writes them.
 pub(crate) fn schema_and_batch(
     table: &Table,
@@ -254,7 +359,7 @@ pub(crate) fn schema_and_batch(
     let mut fields = Vec::with_capacity(table.n_cols());
     let mut arrays: Vec<ArrayRef> = Vec::with_capacity(table.n_cols());
     for (name, column) in table.columns() {
-        let array = column.to_arrow();
+        let array = as_written(column.to_arrow());
         let mut field = Field::new(name, array.data_type().clone(), true)
             .with_metadata(field_metadata(column, layout));
         // Arrow keeps the order of a dictionary beside its type, where R and Python look for

@@ -1,0 +1,14 @@
+---
+source: crates/zeff-engine/tests/result_schema.rs
+expression: written.description
+---
+{
+  "zeff_result": 1,
+  "tables": 1,
+  "value": {
+    "type": "Column",
+    "of": "Category",
+    "length": 4,
+    "table": 0
+  }
+}

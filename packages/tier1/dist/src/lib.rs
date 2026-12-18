@@ -11,6 +11,40 @@ use zeff_core::value::{Distribution, Value};
 use zeff_diagnostics::Diagnostic;
 use zeff_registry::{DiagnosticDecl, FunctionSpec, ParamSpec};
 
+/// The fixed names of a family and of the parameters named, for a distribution read back from
+/// its description (the schema of results: Engine and Project Specification, section 8.3,
+/// point 5): `None` when no family has that name or it has no such parameter.
+pub fn fixed_names(family: &str, names: &[&str]) -> Option<(&'static str, Vec<&'static str>)> {
+    const FAMILIES: [(&str, &[&[Param]]); 16] = [
+        ("normal", &[&NORMAL]),
+        ("lognormal", &[&LOGNORMAL]),
+        ("uniform", &[&UNIFORM]),
+        ("exponential", &[&EXPONENTIAL]),
+        ("t", &[&T]),
+        ("chi2", &[&T]),
+        ("tukey", &[&TUKEY]),
+        ("f", &[&F]),
+        ("gamma", &[&GAMMA]),
+        ("beta", &[&BETA]),
+        ("weibull", &[&WEIBULL]),
+        ("logistic", &[&LOGISTIC]),
+        ("binomial", &[&BINOMIAL]),
+        ("hypergeometric", &[&HYPERGEOMETRIC]),
+        ("poisson", &[&POISSON]),
+        ("negbinomial", &[&NEGBINOMIAL_P, &NEGBINOMIAL_MU]),
+    ];
+    let (fixed, lists) = FAMILIES.iter().find(|(name, _)| *name == family)?;
+    let fixed_of = |name: &str| -> Option<&'static str> {
+        lists
+            .iter()
+            .flat_map(|list| list.iter())
+            .find(|param| param.name == name)
+            .map(|param| param.name)
+    };
+    let names: Option<Vec<&'static str>> = names.iter().map(|name| fixed_of(name)).collect();
+    Some((fixed, names?))
+}
+
 /// A parameter of a family: its name, its default, and the rule its value must satisfy.
 struct Param {
     name: &'static str,

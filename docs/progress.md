@@ -80,66 +80,9 @@ Steps 11 and 12 closed the loopholes of #231 in the engine. A script writes into
 
 `import` reads Parquet files from any writer, packed with Snappy, gzip, LZ4, zstd or Brotli, each column by the table of #405, and `columns:` reads only the columns named (step 19; #406: no C code in the engine, and gzip at level 6 in place of the specification's zstd at level 3 for the files `save` writes). The browser's engine fetches its large readers as a second file of the same build, refused unless built from the engine's own sources, with Z0723 for a script that runs before it has come (step 19b). `save` writes Parquet with fixed settings, the same bytes on every machine, and every Arrow and Parquet file follows the Zeff Parquet profile, version 1 (`docs/spec/zeff_parquet_profile.md`): labels, value labels, units, levels and the panel declaration travel in the file (step 20; #407, every column's keys repeated in the file's metadata for R; #408, a factor read by R as not ordered, the true levels in the keys). `save` writes `.xlsx` (step 21; #409, the form of the sheet), and `import` reads `.xlsx`, `.xlsm`, `.xls`, `.xlsb` and `.ods` with `sheet:`, `range:` and `header:` (step 21b; #410, the rules for cells). Checked against R's `arrow` 24.0.0 and `readxl` 1.5.0 and, in CI, `pyarrow` and `readODS`. #406 to #410 were decided by the recommended option and are the owner's to overturn. Still for the owner: `arrow` in his R library is 24.0.0 and CI's snapshot serves 25.0.1, so the R scripts of Arrow and Parquet files are not run again by CI; whether a file that keeps no levels deserves a warning, not a note; `Rscript tests/reference/r/install.R` adds `xml2` and `readODS` to his machine. A Parquet file with a changed byte is often read on without complaint, by Zeff as by R. Zemp Lite needs two small additions when it takes this engine (`docs/decisions.md`).
 
-## 18 December 2026, step 22: Stata files written
+## 18 December 2026, steps 22 to 24 of release 0.11.0: Stata, JSON, fixed-width and packed files (folded)
 
-**Done.** The step was split: 22 writes Stata files and 22b reads them. `save` now writes `.dta` files with their variable labels and value labels, in version 118 (Stata 14 and later) or, with `version:`, in 113, 114, 115, 117 or 119. Each variable goes into the smallest of Stata's types that holds it, categories become labelled codes, dates, datetimes and periods take Stata's formats, and the note says what the file holds otherwise than the frame. The same frame gives the same bytes on every machine. The help page of `save`, the page of Z0716 and one sentence of section 6.1 follow.
-
-**Green.** The routine and the web tests. R's `haven` 2.5.5 reads thirteen kept files in all six versions to the frame that was saved, value by value, numbers to the last bit. A second check, written from Stata's own description of each version, accounts for every byte of fourteen files. No Stata wrote or read a file, and the record says so.
-
-**For the owner.** #411, the rules for Stata files, was decided by the recommended option and is his to overturn: the versions written, the smallest type for each variable, a missing text as an empty text, an infinity as missing, Windows-1252 for the versions before 118, a period by ISO week refused. Three readings of `haven` differ from Stata's own description, the gravest that it reads a long text of a version 119 file as empty. The file follows Stata, and the help page says so. The action from step 18 on `arrow` 24.0.0 and 25.0.1 still stands.
-
-**Next.** Step 22b, `[engine]` (model 1 · high): Stata files read.
-
-
-## 18 December 2026, step 22b: Stata files read (#412)
-
-**Done.** `import` reads Stata files, `.dta`, in the thirteen versions from 102 to 119 that a released Stata wrote. Each variable keeps its type, its label, its display format and its value labels. Stata's missing values `.` and `.a` to `.z` are `NA`, with the letters met kept in `missing_codes`. Dates and clock times become Date and DateTime, and counts of years, quarters and months become Period columns. Text before version 118 is read as Windows-1252 unless `encoding:` names another. A small Stata file, `zeff:sleep.dta`, ships with Zeff for the examples. The help page of `import`, the page of Z0608 and one row of section 4.3 follow.
-
-**Green.** The routine, the web tests and the three limits of the browser's build. Eighteen files built byte by byte in every version, ten that R's `haven` 2.5.5 and `foreign` 0.8.91 wrote, and the thirteen that `save` wrote at step 22 are read as they were made and as R reads them: 125 files and 11,075 comparisons in the record. No Stata wrote a file that was read, and the record says so.
-
-**For the owner.** #412 was decided by the recommended option and is his to overturn: a labelled variable stays a number with its labels, a count of weeks or half-years (`%tw`, `%th`) stays a number with a note, since no Period is either, and an old file is read as Windows-1252. A Period column is carried and printed, and computing on one comes later (section 4.3). `haven` departs from the format in three places, and the help page names them. The value labels of versions 102 to 105 rest on one published description, since no reader at hand reads them. Real files of those versions could confirm it, which needs his leave to download them. The action from step 18 on `arrow` 24.0.0 and 25.0.1 still stands.
-
-**Next.** Step 23, `[engine]` (model 2 · high): JSON, fixed width, compressed files and `file:`.
-
-## 18 December 2026, step 23: JSON files read (#413)
-
-**Done.** The step was split in three: 23 reads JSON, 23b fixed-width text, 23c packed files and `file:`. `import` reads `.json`, `.jsonl` and `.ndjson`: an array of records, JSON Lines, or the array `records:` names inside an object, as `records: "data.items"`. Each key is a variable, in the order it first appears; an object inside a record gives a variable for each of its keys (`address.city`), and an array a column of lists, which `unnest` opens from 1.1. Whole numbers are Int, other numbers Float, true and false Bool, text Str, and a variable of values of more than one kind is Str, each as the file writes it, with a note. What is not JSON is refused with its line and column. `zeff:sleep.json` ships for the examples of the help page.
-
-**Green.** The routine and the web tests. Seven files written by hand are read as R's `jsonlite` 2.0.0 reads them, each number bit for bit and each list item by item, apart from four places the test names. A file cut short at any byte, or with any byte changed, is read or refused and never stops the engine. The engine's file for the browser is 3,996.3 kB as sent, 24.7 kB more, 80 per cent of the limit; the readers' file is 2,157.2 kB; the cold start is 52.3 ms.
-
-**For the owner.** #413 was decided by the recommended option and is his to overturn: the variables stand in the order they first appear in the file, where R puts those from objects last; a key given twice in one record is refused, where R keeps the first; true among numbers makes the variable text, where R counts it as 1.
-
-**Next.** Step 23b, `[engine]` (model 2 · high): fixed-width files read.
-
-## 18 December 2026, step 23b: fixed-width text read (#414)
-
-**Done.** `import` reads fixed-width text: a `.fwf` file, or any text file given `widths:` or `positions:`. `widths:` gives the width of each field in characters, a negative one passing over characters, and `positions:` the first and last character of each field, counted from 1. `names:` names the fields in a list, `v1`, `v2`, … otherwise. Each field is trimmed and read as delimited text is, its type guessed from the first 1,000 rows. `zeff:sleep.fwf` ships for the examples of the help page.
-
-**Green.** The routine (3,627 tests in 455 programs; the conformance figure of the fixed-width case renewed after it, and its two programs run again green), the lints, and the web tests (13, 1 and 10 pass). The engine's file is 4,010.0 kB as sent (80 per cent of its limit), the readers' file 2,157.2 kB, the cold start 53.7 ms. Four files written by hand are read as R's `readr` 2.2.0 and `read.fwf` read them, value by value, apart from four places the test names.
-
-**For the owner.** #414 was decided by the recommended option and is his to overturn: a blank line is passed over, where R makes it a row of `NA`; `names:` takes a list for fixed-width text alone.
-
-**Next.** Step 23c, `[engine]` (model 2 · high): packed files and `file:`.
-
-## 18 December 2026, step 23c: packed files and `file:` (#415)
-
-**Done.** `import` reads a packed file as the file inside it. A gzip file, `wages.csv.gz`, is unpacked and read by the reader its name without `.gz` chooses. A zip archive of one file is read as that file, and of several as the one `file:` names: `import("data/tables.zip", file: "wages.csv")`. Without `file:`, the message lists the files. Both are known by their first bytes, and every option applies to the file inside. Unpacking stops at a fifth of the memory budget (Z0704), or at 4.3 GB without one. A file packed twice, cut short, with a password or packed another way is refused by name (Z0612). `zeff check` reads the columns of a packed file as the run does. `zeff:sleep.zip` ships for the example of `file:`.
-
-**Green.** The routine (3,637 tests in 456 programs, 13.3 minutes), the lints and the web tests (13, 1 and 10 pass). The engine's file is 4,053.9 kB as sent (81 per cent of its limit), 44 kB more for the unpacking. The readers' file is 2,150.4 kB and the cold start 52.7 ms. Seven tables in packed files are read as R's `gzfile` and `unz` read them, value by value. Every shipped data file, packed either way, reads as the file itself.
-
-**For the owner.** #415 was decided by the recommended option and is his to overturn: a packed file is known by its bytes, not its name; the limit is a fifth of the memory budget; `file:` takes a file's name alone where no other file in the archive has it.
-
-**Next.** Step 24, `[engine]` (model 2 · high): every reader in the schema pass, and `save`'s formats.
-
-## 18 December 2026, step 24: every reader in the schema pass, and `save`'s formats
-
-**Done.** `zeff check` now knows the columns of an `import` of any format before the run, with every option a reader takes: `columns:`, `records:`, `widths:`, `positions:`, `names:` as a list and `file:` join the options it already knew, and a packed file is unpacked as the run unpacks it. A misspelt variable after an Excel sheet, an OpenDocument sheet, a Parquet, Arrow or Stata file, JSON, JSON Lines, fixed-width text, a gzip file or a file of a zip archive is an error before anything runs, with the nearest name offered. A message about an option now points at the option in the check as in the run. `save` refuses OpenDocument, JSON and fixed-width by name, as files `import` reads and `save` does not write (#370), and its help gives a line for each format saying what it loses. The catalogue row of `save` no longer says it writes JSON.
-
-**Green.** The routine (3,638 tests in 456 programs, 11.7 minutes), the lints and the web tests (13, 1 and 10 pass). The engine's file is 4,060.6 kB as sent (81 per cent of its limit), the readers' file 2,150.4 kB and the cold start 52.8 ms. A new test imports sixteen files of every format, with the options each takes, and finds the misspelt variable after each before the run. The conformance report moves its Parquet case of a missing column into a case of its own, since the check now stops it before the earlier reads print.
-
-**For the owner.** Nothing new to decide.
-
-**Next.** Step 25, `[engine]` (model 1 · high): the import cache.
+`save` writes Stata files in versions 113 to 119 with their labels, each variable in the smallest type that holds it, the same bytes on every machine, and `import` reads the thirteen versions from 102 to 119 with types, labels, formats, missing codes, dates and periods (steps 22 and 22b; #411 and #412: no Stata wrote or read a file, R's `haven` and a byte-by-byte account stand in, and the value labels of versions 102 to 105 rest on one published description, which real files could confirm with the owner's leave to download them). `import` reads JSON, JSON Lines and an array inside an object with `records:` (step 23; #413), fixed-width text with `widths:` or `positions:` (step 23b; #414), and a gzip file or a file of a zip archive, named with `file:`, as the file inside it, unpacking up to a fifth of the memory budget (step 23c; #415). `zeff check` knows the columns of an import of every format before the run, and `save` refuses by name the formats `import` reads and it does not write (step 24; #370). Each reading is compared with R's, value by value, apart from the places each test names. #411 to #415 were decided by the recommended option and are the owner's to overturn.
 
 ## 18 December 2026, step 25: the import cache
 
@@ -170,4 +113,14 @@ Steps 11 and 12 closed the loopholes of #231 in the engine. A script writes into
 **For the owner.** No decision is due, and one thing to know. The whole script now runs in 17.3 s the first time and 14.9 s from the kept copies, where 0.10.0 took 22.5 s, and its peak memory fell from 9.4 GB to 6.7 GB. All of that gain is in reading the files. The join (8.4 s) and the group sums (3.9 s) are as slow as in 0.10.0: 19 and 21 times slower than `data.table` on one thread, and the run holds three times R's memory. By the owner's word of 13 December the join and grouping kernels are examined only if a later figure breaks a target, and these first figures are now the targets. If he would rather have them examined in a named release, that is his to say.
 
 **Next.** Step 27, `[engine]` (model 1 · high): the schema of results.
+
+## 18 December 2026, step 27: the schema of results, its form and the plain kinds
+
+**Done.** The step was split in three: 27 fixes the form and writes the plain kinds, 27b fits and test results, 27c plots, formulas, graphs and functions. A result is now written as a description in JSON and any number of Arrow tables, under version 1, and read back as the same value: numbers to the last bit, frames with their types, levels, labels and declarations, printed tables with their cells and the frame behind them, lists, records, mappings, distributions and the failures `attempt` keeps. The public page is `docs/spec/zeff_result_schema.md`. Writing every value twice found a fault in the Arrow writer, which is mended: a frame cut from a longer one, as `head` gives, was saved with the marks of missing values of up to seven rows past its end.
+
+**Green.** The routine (3,699 tests in 459 programs, 13.0 minutes), the lints and the web tests (13, 1 and 10 pass). The engine's file for the browser is 4,116.9 kB as sent (82 per cent of its limit), the readers' file 2,157.7 kB and the cold start 53.6 ms. Thirteen tests of the schema, three of its JSON and one of the writer, 28 stored descriptions, and 31 new lines of the conformance report. The 918 lines the report had are unchanged, and the shipped datasets rebuild to the same bytes. R's `arrow` 24.0.0 and `jsonlite` 2.0.0 read a written result as Zeff holds it: the wages frame as 18,412 rows of 11 variables, the mean wage 27.3695368386 and its standard deviation 14.0269459652 as Zeff gives them, the twelve levels of the industry in their order, and one third as the same number to the last bit.
+
+**For the owner.** Nothing to decide. One thing to know: before this step, `w.head(6).save("first.arrow")` wrote a file one of whose bytes said which of rows 7 and 8 were missing, and for a Bool column what they held. No number in any file was wrong and no reader shows those bits, but a file should hold nothing of rows it was not given. Files of whole frames, the shipped datasets among them, are the same bytes as before.
+
+**Next.** Step 27b, `[engine]` (model 1 · high): the schema of results, fits and test results.
 

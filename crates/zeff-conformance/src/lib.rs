@@ -5234,6 +5234,86 @@ pub fn scripts() -> Vec<String> {
     RUN.with(|run| run.borrow_mut().take().unwrap_or_default())
 }
 
+/// Results in the schema of results, version 1 (release 0.11.0, step 27; Engine and Project
+/// Specification, section 8.3, point 5): every value a script prints and every frame it binds,
+/// written as its description and its Arrow tables. The four targets prove the files the
+/// same bytes, which the result hashes of the run record and the result cache rest on.
+fn result_cases() -> Vec<Line> {
+    use std::path::Path;
+    use zeff_engine::control::Control;
+    use zeff_engine::fs::MemoryFileSystem;
+    use zeff_engine::project::Project;
+    use zeff_engine::result_schema::write;
+    use zeff_engine::run::{RunOptions, run_script_showing};
+    let fs = MemoryFileSystem::new();
+    fs.add_file(
+        "/r/zeff.toml",
+        format!(
+            "[project]\nname = \"r\"\nzeff = \"{}\"\nedition = \"preview\"\n",
+            zeff_engine::VERSION
+        ),
+    );
+    let project = match Project::open(&fs, Path::new("/r")) {
+        Ok(project) => project,
+        Err(_) => return vec![text("results/stderr", "the project did not open")],
+    };
+    let script = "let d = frame(id = [1, 1, 2, 2], year = [2020, 2021, 2020, 2021], x = [1.5, -0.0, NA, 1e300], flag = [true, false, NA, true], note = [\"plain\", \"with, comma\", NA, \"é 😀\"], day = [to(\"2026-01-01\", Date), NA, to(\"1969-12-31\", Date), to(\"2026-03-01\", Date)], at = [to(\"2026-01-01 09:30:00\", DateTime), NA, to(\"1969-12-31 23:59:59\", DateTime), to(\"2026-03-01 00:00:00\", DateTime)], size = [\"small\", \"large\", NA, \"small\"])
+let e = d.add(size = category(size, levels: [\"small\", \"medium\", \"large\"], ordered: true), code = id - 1).label(code, [0 => \"no\", 1 => \"yes\"]).panel(unit: id, time: year)
+let w = dataset(wages)
+let early = w.add(before = lag(wage)).head(5)
+print({third: 1 / 3, sum: 0.1 + 0.2, endless: 1e300 * 1e10, least: -9223372036854775807 - 1, text: \"two\\nlines, é 😀\", day: to(\"1969-12-31\", Date), at: to(\"2026-01-01 09:30:00\", DateTime), missing: NA, yes: true})
+print([1, 2, NA])
+print(seq(1, 200))
+print(map(seq(1, 100), fn(i) 1 / i))
+print({se: robust, level: 0.9, by: vars(firm, year)})
+print([\"a\" => 1, \"b\" => NA])
+print(dist.normal(mean: 1, sd: 2))
+print(dist.truncated(dist.t(df: 4), upper: 2))
+print(dist.mixture([dist.normal(), dist.negbinomial(mu: 4.5, size: 3)], probs: [0.25, 0.75]))
+print(attempt(dist.normal(sd: -1)))
+print(Date)
+print(w.describe())
+print(w.tabulate(female))
+print(early.select(before))
+print(e.describe())
+";
+    let (outcome, showing) = run_script_showing(
+        &fs,
+        &project,
+        "scripts/main.zeff",
+        script,
+        &RunOptions::default(),
+        &Control::new(),
+        None,
+    );
+    let mut lines = vec![text("results/stderr", &outcome.output.stderr)];
+    let mut values: Vec<(String, zeff_core::value::Value)> = showing
+        .prints
+        .into_iter()
+        .flatten()
+        .enumerate()
+        .map(|(i, shown)| (format!("print_{:02}", i + 1), shown.value))
+        .collect();
+    values.extend(showing.frames.into_iter().map(|(name, frame)| {
+        (
+            format!("frame_{name}"),
+            zeff_core::value::Value::Frame(frame),
+        )
+    }));
+    lines.push(text("results/values", &values.len().to_string()));
+    for (name, value) in &values {
+        match write(value).and_then(|written| written.files()) {
+            Ok(files) => {
+                for (file, content) in files {
+                    lines.push(bytes(&format!("results/{name}/{file}"), &content));
+                }
+            }
+            Err(error) => lines.push(text(&format!("results/{name}"), &error.to_string())),
+        }
+    }
+    lines
+}
+
 fn all_cases() -> Vec<Line> {
     let mut lines = reducer_cases();
     lines.extend(canary_cases());
@@ -5252,6 +5332,7 @@ fn all_cases() -> Vec<Line> {
     lines.extend(json_cases());
     lines.extend(fixed_cases());
     lines.extend(packed_cases());
+    lines.extend(result_cases());
     lines.extend(builtin_fixture_cases());
     lines.extend(export_cases());
     lines.extend(tools_cases());

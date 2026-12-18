@@ -1,0 +1,50 @@
+---
+source: crates/zeff-engine/tests/result_schema.rs
+expression: written.description
+---
+{
+  "zeff_result": 1,
+  "tables": 0,
+  "value": {
+    "type": "Distribution",
+    "family": "mixture",
+    "parts": [
+      {
+        "weight": 0.25,
+        "of": {
+          "type": "Distribution",
+          "family": "normal",
+          "parameters": [
+            {
+              "name": "mean",
+              "value": -1.5
+            },
+            {
+              "name": "sd",
+              "value": 0.1
+            }
+          ]
+        }
+      },
+      {
+        "weight": 0.75,
+        "of": {
+          "type": "Distribution",
+          "family": "truncated",
+          "of": {
+            "type": "Distribution",
+            "family": "t",
+            "parameters": [
+              {
+                "name": "df",
+                "value": 4.0
+              }
+            ]
+          },
+          "lower": "-inf",
+          "upper": 2.0
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+---
+source: crates/zeff-engine/tests/result_schema.rs
+expression: written.description
+---
+{
+  "zeff_result": 1,
+  "tables": 0,
+  "value": {
+    "type": "List",
+    "length": 6,
+    "items": [
+      {
+        "type": "Int",
+        "value": 1
+      },
+      {
+        "type": "Float",
+        "value": "NaN"
+      },
+      {
+        "type": "NA"
+      },
+      {
+        "type": "Str",
+        "value": "a"
+      },
+      {
+        "type": "List",
+        "length": 1,
+        "items": [
+          {
+            "type": "Bool",
+            "value": false
+          }
+        ]
+      },
+      {
+        "type": "Date",
+        "value": 20000,
+        "text": "2024-10-04"
+      }
+    ]
+  }
+}

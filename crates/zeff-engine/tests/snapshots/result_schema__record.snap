@@ -1,0 +1,34 @@
+---
+source: crates/zeff-engine/tests/result_schema.rs
+expression: written.description
+---
+{
+  "zeff_result": 1,
+  "tables": 0,
+  "value": {
+    "type": "Record",
+    "fields": [
+      {
+        "name": "se",
+        "value": {
+          "type": "Word",
+          "word": "robust"
+        }
+      },
+      {
+        "name": "cluster",
+        "value": {
+          "type": "Vars",
+          "names": ["worker", "firm"]
+        }
+      },
+      {
+        "name": "level",
+        "value": {
+          "type": "Float",
+          "value": 0.9
+        }
+      }
+    ]
+  }
+}

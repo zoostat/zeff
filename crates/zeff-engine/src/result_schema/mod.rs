@@ -1,0 +1,940 @@
+//! The schema of results (Engine and Project Specification, section 8.3, point 5): a result
+//! as Arrow tables with a JSON description of its type, under a version. The description says
+//! what the value is and names its tables by number. A table is an Arrow file as `save`
+//! writes one, so every column carries its type's extension name and its metadata. The page
+//! `docs/spec/zeff_result_schema.md` is the public account of every member written here.
+//!
+//! A value that is written is read back as the same value: every number to the bit, every
+//! frame with its columns' types, levels, labels and declarations. The run record's result
+//! hashes and the result cache rest on that, and Zemp, an export and any other tool read the
+//! same files and never the engine's own structures.
+//!
+//! Version 1 is built in three steps of release 0.11.0. This step writes the plain kinds:
+//! nothing, `NA`, the scalars, frames, columns, printed tables, lists, records, mappings,
+//! type names, distributions, failures kept by `attempt`, and the names a parameter takes.
+//! Fits and test results follow in step 27b, and plots, formulas, graphs and functions in
+//! step 27c. Until then such a value is reported as not yet written, and nothing is lost.
+
+pub mod json;
+
+use json::Json;
+use std::rc::Rc;
+use zeff_columns::{Column, ColumnType, Table as Columns};
+use zeff_core::value::{Align, Behind, Distribution, Failure, Frame, Table, TypeValue, Value};
+
+/// The version of the schema this engine writes, the member `zeff_result` of a description.
+pub const VERSION: u32 = 1;
+
+/// A list of more items than this, all of one plain type, is written as a table of one column
+/// and not item by item in the description.
+pub const INLINE_ITEMS: usize = 64;
+
+/// How deep a value may nest: a value in a list is 2 deep, a table under a table likewise.
+/// No result of a script comes near it, and a description from elsewhere that nests deeper
+/// is refused before it can exhaust the stack.
+pub const DEEPEST: usize = 100;
+
+/// The name of the one column of a table that holds a column value or the items of a list.
+pub const VALUE_COLUMN: &str = "value";
+
+/// A result as it is written: its description, and the tables the description names by their
+/// place in this list, counted from 0.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Written {
+    pub description: String,
+    pub tables: Vec<Columns>,
+}
+
+/// Why a value was not written.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum NotWritten {
+    /// A kind of value whose part of the schema is built in a later step: the kind's name.
+    Later(&'static str),
+    /// A table could not be made as an Arrow file.
+    Table(String),
+    /// The value nests deeper than [`DEEPEST`]: a list in a list in a list, and so on.
+    Deep,
+}
+
+impl std::fmt::Display for NotWritten {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            NotWritten::Later(ty) => {
+                write!(
+                    f,
+                    "a value of type {ty} is not yet in the schema of results"
+                )
+            }
+            NotWritten::Table(why) => {
+                write!(f, "a table of the result could not be written: {why}")
+            }
+            NotWritten::Deep => write!(
+                f,
+                "a value nested more than {DEEPEST} deep is not in the schema of results"
+            ),
+        }
+    }
+}
+
+/// A description, or a table beside it, that is not a result of this schema: what is wrong.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Malformed(pub String);
+
+impl std::fmt::Display for Malformed {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "not a result of the schema, version {VERSION}: {}",
+            self.0
+        )
+    }
+}
+
+fn wrong(what: impl Into<String>) -> Malformed {
+    Malformed(what.into())
+}
+
+/// The value as a result of the schema.
+pub fn write(value: &Value) -> Result<Written, NotWritten> {
+    let mut writer = Writer {
+        tables: Vec::new(),
+        depth: 0,
+    };
+    let node = writer.node(value)?;
+    let description = Json::object(vec![
+        ("zeff_result", Json::count(VERSION as usize)),
+        ("tables", Json::count(writer.tables.len())),
+        ("value", node),
+    ])
+    .write();
+    Ok(Written {
+        description,
+        tables: writer.tables,
+    })
+}
+
+/// The value a description and its tables are.
+pub fn read(description: &str, tables: &[Columns]) -> Result<Value, Malformed> {
+    let json = Json::parse(description).ok_or_else(|| wrong("the description is not JSON"))?;
+    match json.get("zeff_result").and_then(Json::as_count) {
+        Some(version) if version == VERSION as usize => {}
+        Some(version) => {
+            return Err(wrong(format!(
+                "the description is of version {version}, which this engine does not read"
+            )));
+        }
+        None => return Err(wrong("the description has no `zeff_result`")),
+    }
+    if json.get("tables").and_then(Json::as_count) != Some(tables.len()) {
+        return Err(wrong(format!(
+            "the description does not count the {} tables beside it",
+            tables.len()
+        )));
+    }
+    let node = json
+        .get("value")
+        .ok_or_else(|| wrong("the description has no `value`"))?;
+    let mut reader = Reader {
+        tables,
+        used: vec![false; tables.len()],
+        depth: 0,
+    };
+    let value = reader.node(node)?;
+    if let Some(unused) = reader.used.iter().position(|used| !used) {
+        return Err(wrong(format!(
+            "table {unused} belongs to no part of the value"
+        )));
+    }
+    Ok(value)
+}
+
+/// The name of a result's description among its files.
+pub const DESCRIPTION_FILE: &str = "result.json";
+
+/// The name of table `index` among a result's files.
+pub fn table_file(index: usize) -> String {
+    format!("table-{index}.arrow")
+}
+
+impl Written {
+    /// The result as files: the description, then each table as an Arrow file, whose bytes
+    /// are the same on every machine.
+    pub fn files(&self) -> Result<Vec<(String, Vec<u8>)>, NotWritten> {
+        let mut files = vec![(
+            DESCRIPTION_FILE.to_string(),
+            self.description.clone().into_bytes(),
+        )];
+        for (index, table) in self.tables.iter().enumerate() {
+            let bytes = zeff_columns::write_arrow_file(table)
+                .map_err(|e| NotWritten::Table(e.to_string()))?;
+            files.push((table_file(index), bytes));
+        }
+        Ok(files)
+    }
+}
+
+/// The value the files of a result are: the description and every table it counts, under
+/// the names [`Written::files`] gives them.
+pub fn read_files(files: &[(String, Vec<u8>)]) -> Result<Value, Malformed> {
+    let file = |name: &str| -> Option<&[u8]> {
+        files
+            .iter()
+            .find(|(n, _)| n == name)
+            .map(|(_, bytes)| bytes.as_slice())
+    };
+    let description =
+        file(DESCRIPTION_FILE).ok_or_else(|| wrong(format!("there is no `{DESCRIPTION_FILE}`")))?;
+    let description =
+        std::str::from_utf8(description).map_err(|_| wrong("the description is not text"))?;
+    let mut tables = Vec::new();
+    while let Some(bytes) = file(&table_file(tables.len())) {
+        let read = zeff_columns::read_arrow_file(bytes)
+            .map_err(|e| wrong(format!("table {} is not an Arrow file: {e}", tables.len())))?;
+        if !read.changes.is_empty() {
+            return Err(wrong(format!(
+                "table {} holds a column this engine did not write",
+                tables.len()
+            )));
+        }
+        tables.push(read.table);
+    }
+    if files.len() != tables.len() + 1 {
+        return Err(wrong("there is a file that is no part of the result"));
+    }
+    read(description, &tables)
+}
+
+/// The plain types a list's items are written under as one column, and each type's name.
+fn plain_kind(value: &Value) -> Option<&'static str> {
+    match value {
+        Value::Bool(_) => Some("Bool"),
+        Value::Int(_) => Some("Int"),
+        Value::Float(_) => Some("Float"),
+        Value::Str(_) => Some("Str"),
+        Value::Date(_) => Some("Date"),
+        Value::DateTime(_) => Some("DateTime"),
+        _ => None,
+    }
+}
+
+struct Writer {
+    tables: Vec<Columns>,
+    depth: usize,
+}
+
+impl Writer {
+    /// Keep a table and give its number.
+    fn table(&mut self, table: Columns) -> Json {
+        self.tables.push(table);
+        Json::count(self.tables.len() - 1)
+    }
+
+    fn one_column(&mut self, column: Column) -> Result<Json, NotWritten> {
+        let table = Columns::new(vec![(VALUE_COLUMN.to_string(), column)])
+            .map_err(|e| NotWritten::Table(format!("{e:?}")))?;
+        Ok(self.table(table))
+    }
+
+    fn typed(ty: &str, mut members: Vec<(&str, Json)>) -> Json {
+        members.insert(0, ("type", Json::text(ty)));
+        Json::object(members)
+    }
+
+    fn frame(&mut self, frame: &Frame) -> Json {
+        let (rows, variables) = (frame.table.rows(), frame.table.n_cols());
+        let table = self.table((*frame.table).clone());
+        Self::typed(
+            "Frame",
+            vec![
+                ("name", Json::optional_text(frame.name.as_deref())),
+                ("rows", Json::count(rows)),
+                ("variables", Json::count(variables)),
+                ("table", table),
+            ],
+        )
+    }
+
+    fn deeper(&mut self) -> Result<(), NotWritten> {
+        self.depth += 1;
+        if self.depth > DEEPEST {
+            return Err(NotWritten::Deep);
+        }
+        Ok(())
+    }
+
+    fn printed(&mut self, table: &Table) -> Result<Json, NotWritten> {
+        self.deeper()?;
+        // The cells as a table of text columns `c1`, `c2`, ..., as many as the longest row
+        // has cells. A shorter row ends in missing cells, which are no cells of the table.
+        let width = table.rows.iter().map(Vec::len).max().unwrap_or(0);
+        let cells = if width == 0 {
+            Json::Null
+        } else {
+            let columns: Vec<(String, Column)> = (0..width)
+                .map(|c| {
+                    (
+                        format!("c{}", c + 1),
+                        Column::strs(table.rows.iter().map(|row| row.get(c))),
+                    )
+                })
+                .collect();
+            let cells = Columns::new(columns).map_err(|e| NotWritten::Table(format!("{e:?}")))?;
+            self.table(cells)
+        };
+        let more: Result<Vec<Json>, NotWritten> =
+            table.more.iter().map(|t| self.printed(t)).collect();
+        let behind = match &table.behind {
+            Some(behind) => self.frame(&behind.0),
+            None => Json::Null,
+        };
+        self.depth -= 1;
+        Ok(Self::typed(
+            "Table",
+            vec![
+                ("title", Json::text(&table.title)),
+                ("before", Json::texts(&table.before)),
+                (
+                    "columns",
+                    Json::Array(
+                        table
+                            .columns
+                            .iter()
+                            .map(|(name, align)| {
+                                Json::object(vec![
+                                    ("name", Json::text(name)),
+                                    (
+                                        "align",
+                                        Json::text(match align {
+                                            Align::Left => "left",
+                                            Align::Right => "right",
+                                        }),
+                                    ),
+                                ])
+                            })
+                            .collect(),
+                    ),
+                ),
+                ("rows", Json::count(table.rows.len())),
+                ("cells", cells),
+                (
+                    "rules",
+                    Json::Array(table.rules.iter().map(|r| Json::count(*r)).collect()),
+                ),
+                ("after", Json::texts(&table.after)),
+                ("more", Json::Array(more?)),
+                ("behind", behind),
+            ],
+        ))
+    }
+
+    fn distribution(&mut self, distribution: &Distribution) -> Result<Json, NotWritten> {
+        self.deeper()?;
+        let node = match distribution {
+            Distribution::Family { name, params } => Self::typed(
+                "Distribution",
+                vec![
+                    ("family", Json::text(*name)),
+                    (
+                        "parameters",
+                        Json::Array(
+                            params
+                                .iter()
+                                .map(|(name, value)| {
+                                    Json::object(vec![
+                                        ("name", Json::text(*name)),
+                                        ("value", Json::float(*value)),
+                                    ])
+                                })
+                                .collect(),
+                        ),
+                    ),
+                ],
+            ),
+            Distribution::Truncated {
+                inner,
+                lower,
+                upper,
+            } => Self::typed(
+                "Distribution",
+                vec![
+                    ("family", Json::text("truncated")),
+                    ("of", self.distribution(inner)?),
+                    ("lower", Json::float(*lower)),
+                    ("upper", Json::float(*upper)),
+                ],
+            ),
+            Distribution::Mixture { parts } => {
+                let mut nodes = Vec::with_capacity(parts.len());
+                for (part, weight) in parts {
+                    nodes.push(Json::object(vec![
+                        ("weight", Json::float(*weight)),
+                        ("of", self.distribution(part)?),
+                    ]));
+                }
+                Self::typed(
+                    "Distribution",
+                    vec![
+                        ("family", Json::text("mixture")),
+                        ("parts", Json::Array(nodes)),
+                    ],
+                )
+            }
+        };
+        self.depth -= 1;
+        Ok(node)
+    }
+
+    /// The items of a long list of one plain type as a column, where a column can hold
+    /// them: a Float column holds no `NaN`, so a list with one is written item by item.
+    fn items_column(items: &[Value]) -> Option<(&'static str, Column)> {
+        if items.len() <= INLINE_ITEMS {
+            return None;
+        }
+        let kind = items.iter().find_map(plain_kind)?;
+        if !items
+            .iter()
+            .all(|item| matches!(item, Value::Na) || plain_kind(item) == Some(kind))
+        {
+            return None;
+        }
+        let column = match kind {
+            "Bool" => Column::bools(items.iter().map(|i| match i {
+                Value::Bool(b) => Some(*b),
+                _ => None,
+            })),
+            "Int" => Column::ints(items.iter().map(|i| match i {
+                Value::Int(n) => Some(*n),
+                _ => None,
+            })),
+            "Float" => {
+                if items
+                    .iter()
+                    .any(|i| matches!(i, Value::Float(x) if x.is_nan()))
+                {
+                    return None;
+                }
+                Column::floats(items.iter().map(|i| match i {
+                    Value::Float(x) => Some(*x),
+                    _ => None,
+                }))
+                .0
+            }
+            "Str" => Column::strs(items.iter().map(|i| match i {
+                Value::Str(s) => Some(s.as_str()),
+                _ => None,
+            })),
+            "Date" => Column::dates(items.iter().map(|i| match i {
+                Value::Date(d) => Some(*d),
+                _ => None,
+            })),
+            _ => Column::datetimes(items.iter().map(|i| match i {
+                Value::DateTime(t) => Some(*t),
+                _ => None,
+            })),
+        };
+        Some((kind, column))
+    }
+
+    fn node(&mut self, value: &Value) -> Result<Json, NotWritten> {
+        self.deeper()?;
+        let node = self.node_at(value)?;
+        self.depth -= 1;
+        Ok(node)
+    }
+
+    fn node_at(&mut self, value: &Value) -> Result<Json, NotWritten> {
+        Ok(match value {
+            Value::Nothing => Self::typed("Nothing", Vec::new()),
+            Value::Na => Self::typed("NA", Vec::new()),
+            Value::Bool(b) => Self::typed("Bool", vec![("value", Json::Bool(*b))]),
+            Value::Int(n) => Self::typed("Int", vec![("value", Json::int(*n))]),
+            Value::Float(x) => Self::typed("Float", vec![("value", Json::float(*x))]),
+            Value::Str(s) => Self::typed("Str", vec![("value", Json::text(s))]),
+            // A date is its count of days since 1970-01-01 and a datetime its count of
+            // microseconds since the first moment of that day, as the Arrow types hold them.
+            // `text` is how the engine prints the value, for a reader's eye.
+            Value::Date(days) => Self::typed(
+                "Date",
+                vec![
+                    ("value", Json::int(i64::from(*days))),
+                    (
+                        "text",
+                        Json::text(zeff_core::display::show(value).trim_end()),
+                    ),
+                ],
+            ),
+            Value::DateTime(micros) => Self::typed(
+                "DateTime",
+                vec![
+                    ("value", Json::int(*micros)),
+                    (
+                        "text",
+                        Json::text(zeff_core::display::show(value).trim_end()),
+                    ),
+                ],
+            ),
+            Value::Frame(frame) => self.frame(frame),
+            Value::Table(table) => {
+                // `printed` counts its own depth, and so does `distribution` below.
+                self.depth -= 1;
+                let node = self.printed(table)?;
+                self.depth += 1;
+                node
+            }
+            Value::Column(column) => {
+                let (of, length) = (column.ty().name(), column.len());
+                let table = self.one_column(column.clone())?;
+                Self::typed(
+                    "Column",
+                    vec![
+                        ("of", Json::text(of)),
+                        ("length", Json::count(length)),
+                        ("table", table),
+                    ],
+                )
+            }
+            Value::List(items) => match Self::items_column(items) {
+                Some((of, column)) => {
+                    let table = self.one_column(column)?;
+                    Self::typed(
+                        "List",
+                        vec![
+                            ("length", Json::count(items.len())),
+                            ("of", Json::text(of)),
+                            ("table", table),
+                        ],
+                    )
+                }
+                None => {
+                    let nodes: Result<Vec<Json>, NotWritten> =
+                        items.iter().map(|item| self.node(item)).collect();
+                    Self::typed(
+                        "List",
+                        vec![
+                            ("length", Json::count(items.len())),
+                            ("items", Json::Array(nodes?)),
+                        ],
+                    )
+                }
+            },
+            Value::Record(fields) => {
+                let mut members = Vec::with_capacity(fields.len());
+                for (name, value) in fields {
+                    members.push(Json::object(vec![
+                        ("name", Json::text(name)),
+                        ("value", self.node(value)?),
+                    ]));
+                }
+                Self::typed("Record", vec![("fields", Json::Array(members))])
+            }
+            Value::Mapping(entries) => {
+                let mut members = Vec::with_capacity(entries.len());
+                for (key, value) in entries {
+                    members.push(Json::object(vec![
+                        ("key", self.node(key)?),
+                        ("value", self.node(value)?),
+                    ]));
+                }
+                Self::typed("Mapping", vec![("entries", Json::Array(members))])
+            }
+            Value::Var(name) => Self::typed("Var", vec![("name", Json::text(name))]),
+            Value::Vars(names) => Self::typed("Vars", vec![("names", Json::texts(names))]),
+            Value::Word(word) => Self::typed("Word", vec![("word", Json::text(word))]),
+            Value::Term(name) => Self::typed("Term", vec![("name", Json::text(name))]),
+            Value::Type(ty) => Self::typed(
+                "Type",
+                vec![
+                    ("name", Json::text(&ty.name)),
+                    ("format", Json::optional_text(ty.format.as_deref())),
+                ],
+            ),
+            Value::Distribution(distribution) => {
+                self.depth -= 1;
+                let node = self.distribution(distribution)?;
+                self.depth += 1;
+                node
+            }
+            Value::Failed(failure) => Self::typed(
+                "Failed",
+                vec![
+                    ("code", Json::text(&failure.code)),
+                    ("message", Json::text(&failure.message)),
+                    ("line", Json::count(failure.line as usize)),
+                    ("file", Json::optional_text(failure.file.as_deref())),
+                ],
+            ),
+            Value::Fit(_) => return Err(NotWritten::Later("Fit")),
+            Value::TestResult(_) => return Err(NotWritten::Later("TestResult")),
+            Value::Plot(_) => return Err(NotWritten::Later("Plot")),
+            Value::Formula(_) => return Err(NotWritten::Later("Formula")),
+            Value::Dag(_) => return Err(NotWritten::Later("Dag")),
+            Value::Terms(_) => return Err(NotWritten::Later("Terms")),
+            Value::Instruments { .. } => return Err(NotWritten::Later("Instruments")),
+            Value::Function(_) => return Err(NotWritten::Later("Fn")),
+            Value::TermExpr { .. } => return Err(NotWritten::Later("TermExpr")),
+            Value::Expr { .. } => return Err(NotWritten::Later("Expr")),
+        })
+    }
+}
+
+struct Reader<'a> {
+    tables: &'a [Columns],
+    /// Each table is a part of one value.
+    used: Vec<bool>,
+    depth: usize,
+}
+
+fn member<'j>(node: &'j Json, name: &str) -> Result<&'j Json, Malformed> {
+    node.get(name)
+        .ok_or_else(|| wrong(format!("a value has no `{name}`")))
+}
+
+fn text_of(node: &Json, name: &str) -> Result<String, Malformed> {
+    member(node, name)?
+        .as_str()
+        .map(str::to_string)
+        .ok_or_else(|| wrong(format!("`{name}` is not text")))
+}
+
+fn optional_text_of(node: &Json, name: &str) -> Result<Option<String>, Malformed> {
+    match member(node, name)? {
+        Json::Null => Ok(None),
+        Json::String(s) => Ok(Some(s.clone())),
+        _ => Err(wrong(format!("`{name}` is neither text nor null"))),
+    }
+}
+
+fn count_of(node: &Json, name: &str) -> Result<usize, Malformed> {
+    member(node, name)?
+        .as_count()
+        .ok_or_else(|| wrong(format!("`{name}` is not a count")))
+}
+
+fn float_of(node: &Json, name: &str) -> Result<f64, Malformed> {
+    member(node, name)?
+        .as_float()
+        .ok_or_else(|| wrong(format!("`{name}` is not a number")))
+}
+
+fn array_of<'j>(node: &'j Json, name: &str) -> Result<&'j [Json], Malformed> {
+    member(node, name)?
+        .as_array()
+        .ok_or_else(|| wrong(format!("`{name}` is not a list")))
+}
+
+fn texts_of(node: &Json, name: &str) -> Result<Vec<String>, Malformed> {
+    array_of(node, name)?
+        .iter()
+        .map(|item| {
+            item.as_str()
+                .map(str::to_string)
+                .ok_or_else(|| wrong(format!("an item of `{name}` is not text")))
+        })
+        .collect()
+}
+
+impl Reader<'_> {
+    /// The table a member names, which no other part of the value may name.
+    fn table(&mut self, node: &Json, name: &str) -> Result<&Columns, Malformed> {
+        let index = count_of(node, name)?;
+        let table = self
+            .tables
+            .get(index)
+            .ok_or_else(|| wrong(format!("there is no table {index}")))?;
+        if std::mem::replace(&mut self.used[index], true) {
+            return Err(wrong(format!("table {index} is named twice")));
+        }
+        Ok(table)
+    }
+
+    fn one_column(&mut self, node: &Json, length: usize) -> Result<Column, Malformed> {
+        let table = self.table(node, "table")?;
+        match (table.n_cols(), table.column(VALUE_COLUMN)) {
+            (1, Some(column)) if column.len() == length => Ok(column.clone()),
+            _ => Err(wrong(format!(
+                "a table of one column `{VALUE_COLUMN}` and {length} rows was expected"
+            ))),
+        }
+    }
+
+    fn frame(&mut self, node: &Json) -> Result<Frame, Malformed> {
+        let name = optional_text_of(node, "name")?;
+        let (rows, variables) = (count_of(node, "rows")?, count_of(node, "variables")?);
+        let table = self.table(node, "table")?;
+        if (table.rows(), table.n_cols()) != (rows, variables) {
+            return Err(wrong(format!(
+                "a frame of {rows} rows and {variables} variables has a table of {} and {}",
+                table.rows(),
+                table.n_cols()
+            )));
+        }
+        Ok(Frame {
+            table: Rc::new(table.clone()),
+            name,
+        })
+    }
+
+    fn printed(&mut self, node: &Json) -> Result<Table, Malformed> {
+        self.depth += 1;
+        if self.depth > DEEPEST {
+            return Err(wrong("the value nests too deeply"));
+        }
+        let columns: Result<Vec<(String, Align)>, Malformed> = array_of(node, "columns")?
+            .iter()
+            .map(|column| {
+                let align = match text_of(column, "align")?.as_str() {
+                    "left" => Align::Left,
+                    "right" => Align::Right,
+                    other => return Err(wrong(format!("`{other}` is no alignment"))),
+                };
+                Ok((text_of(column, "name")?, align))
+            })
+            .collect();
+        let count = count_of(node, "rows")?;
+        let rows: Vec<Vec<String>> = match member(node, "cells")? {
+            Json::Null => vec![Vec::new(); count],
+            _ => {
+                let cells = self.table(node, "cells")?;
+                if cells.rows() != count
+                    || cells.columns().enumerate().any(|(c, (name, column))| {
+                        *name != format!("c{}", c + 1) || column.ty() != ColumnType::Str
+                    })
+                {
+                    return Err(wrong(
+                        "the cells of a table are text columns `c1`, `c2`, ..., a row for each of its rows",
+                    ));
+                }
+                let mut rows = vec![Vec::new(); count];
+                for (r, row) in rows.iter_mut().enumerate() {
+                    for (_, column) in cells.columns() {
+                        match column.get(r) {
+                            Some(zeff_columns::Value::Str(cell)) => row.push(cell.to_string()),
+                            _ => break,
+                        }
+                    }
+                    // Past a row's last cell there is no other.
+                    if cells
+                        .columns()
+                        .skip(row.len())
+                        .any(|(_, column)| !matches!(column.get(r), Some(zeff_columns::Value::Na)))
+                    {
+                        return Err(wrong("a row of a table has a cell after a missing one"));
+                    }
+                }
+                rows
+            }
+        };
+        let rules: Result<Vec<usize>, Malformed> = array_of(node, "rules")?
+            .iter()
+            .map(|r| r.as_count().ok_or_else(|| wrong("a rule is not a count")))
+            .collect();
+        let more: Result<Vec<Table>, Malformed> = array_of(node, "more")?
+            .iter()
+            .map(|t| self.printed(t))
+            .collect();
+        let behind = match member(node, "behind")? {
+            Json::Null => None,
+            frame => Some(Box::new(Behind(self.frame(frame)?))),
+        };
+        self.depth -= 1;
+        Ok(Table {
+            title: text_of(node, "title")?,
+            before: texts_of(node, "before")?,
+            columns: columns?,
+            rows,
+            after: texts_of(node, "after")?,
+            more: more?,
+            rules: rules?,
+            behind,
+        })
+    }
+
+    fn distribution(&mut self, node: &Json) -> Result<Distribution, Malformed> {
+        self.depth += 1;
+        if self.depth > DEEPEST {
+            return Err(wrong("the value nests too deeply"));
+        }
+        let family = text_of(node, "family")?;
+        let distribution = match family.as_str() {
+            "truncated" => Distribution::Truncated {
+                inner: Box::new(self.distribution(member(node, "of")?)?),
+                lower: float_of(node, "lower")?,
+                upper: float_of(node, "upper")?,
+            },
+            "mixture" => {
+                let parts: Result<Vec<(Distribution, f64)>, Malformed> = array_of(node, "parts")?
+                    .iter()
+                    .map(|part| {
+                        Ok((
+                            self.distribution(member(part, "of")?)?,
+                            float_of(part, "weight")?,
+                        ))
+                    })
+                    .collect();
+                Distribution::Mixture { parts: parts? }
+            }
+            family => {
+                let parameters = array_of(node, "parameters")?;
+                let names: Result<Vec<String>, Malformed> =
+                    parameters.iter().map(|p| text_of(p, "name")).collect();
+                let names = names?;
+                let borrowed: Vec<&str> = names.iter().map(String::as_str).collect();
+                let (name, fixed) = zeff_dist::fixed_names(family, &borrowed).ok_or_else(|| {
+                    wrong(format!("no distribution `{family}` has these parameters"))
+                })?;
+                let params: Result<Vec<(&'static str, f64)>, Malformed> = fixed
+                    .into_iter()
+                    .zip(parameters)
+                    .map(|(name, p)| Ok((name, float_of(p, "value")?)))
+                    .collect();
+                Distribution::Family {
+                    name,
+                    params: params?,
+                }
+            }
+        };
+        self.depth -= 1;
+        Ok(distribution)
+    }
+
+    fn node(&mut self, node: &Json) -> Result<Value, Malformed> {
+        self.depth += 1;
+        if self.depth > DEEPEST {
+            return Err(wrong("the value nests too deeply"));
+        }
+        let ty = text_of(node, "type")?;
+        let value = match ty.as_str() {
+            "Nothing" => Value::Nothing,
+            "NA" => Value::Na,
+            "Bool" => Value::Bool(
+                member(node, "value")?
+                    .as_bool()
+                    .ok_or_else(|| wrong("a Bool is neither true nor false"))?,
+            ),
+            "Int" => Value::Int(
+                member(node, "value")?
+                    .as_int()
+                    .ok_or_else(|| wrong("an Int is not a whole number of 64 bits"))?,
+            ),
+            "Float" => Value::Float(float_of(node, "value")?),
+            "Str" => Value::Str(text_of(node, "value")?),
+            "Date" => Value::Date(
+                member(node, "value")?
+                    .as_int()
+                    .and_then(|days| i32::try_from(days).ok())
+                    .ok_or_else(|| wrong("a Date is not a count of days"))?,
+            ),
+            "DateTime" => Value::DateTime(
+                member(node, "value")?
+                    .as_int()
+                    .ok_or_else(|| wrong("a DateTime is not a count of microseconds"))?,
+            ),
+            "Frame" => Value::Frame(self.frame(node)?),
+            "Table" => {
+                // `printed` counts its own depth.
+                self.depth -= 1;
+                let table = self.printed(node)?;
+                self.depth += 1;
+                Value::Table(table)
+            }
+            "Column" => {
+                let (of, length) = (text_of(node, "of")?, count_of(node, "length")?);
+                let column = self.one_column(node, length)?;
+                if column.ty().name() != of {
+                    return Err(wrong(format!(
+                        "a column said to be of type {of} is of type {}",
+                        column.ty().name()
+                    )));
+                }
+                Value::Column(column)
+            }
+            "List" => {
+                let length = count_of(node, "length")?;
+                match node.get("items") {
+                    Some(items) => {
+                        let items = items
+                            .as_array()
+                            .ok_or_else(|| wrong("`items` is not a list"))?;
+                        if items.len() != length {
+                            return Err(wrong("a list does not have the items it counts"));
+                        }
+                        let values: Result<Vec<Value>, Malformed> =
+                            items.iter().map(|item| self.node(item)).collect();
+                        Value::List(values?)
+                    }
+                    None => {
+                        let of = text_of(node, "of")?;
+                        let column = self.one_column(node, length)?;
+                        if column.ty().name() != of || length <= INLINE_ITEMS {
+                            return Err(wrong(format!(
+                                "the items of a list said to be of type {of} are a column of type {}, or too few for a column",
+                                column.ty().name()
+                            )));
+                        }
+                        let item = |row: usize| -> Result<Value, Malformed> {
+                            Ok(match column.get(row) {
+                                Some(zeff_columns::Value::Na) => Value::Na,
+                                Some(zeff_columns::Value::Bool(b)) => Value::Bool(b),
+                                Some(zeff_columns::Value::Int(n)) => Value::Int(n),
+                                Some(zeff_columns::Value::Float(x)) => Value::Float(x),
+                                Some(zeff_columns::Value::Str(s)) => Value::Str(s.to_string()),
+                                Some(zeff_columns::Value::Date(d)) => Value::Date(d),
+                                Some(zeff_columns::Value::DateTime(t)) => Value::DateTime(t),
+                                _ => return Err(wrong("an item of a list is of no plain type")),
+                            })
+                        };
+                        let values: Result<Vec<Value>, Malformed> = (0..length).map(item).collect();
+                        Value::List(values?)
+                    }
+                }
+            }
+            "Record" => {
+                let fields: Result<Vec<(String, Value)>, Malformed> = array_of(node, "fields")?
+                    .iter()
+                    .map(|field| Ok((text_of(field, "name")?, self.node(member(field, "value")?)?)))
+                    .collect();
+                Value::Record(fields?)
+            }
+            "Mapping" => {
+                let entries: Result<Vec<(Value, Value)>, Malformed> = array_of(node, "entries")?
+                    .iter()
+                    .map(|entry| {
+                        Ok((
+                            self.node(member(entry, "key")?)?,
+                            self.node(member(entry, "value")?)?,
+                        ))
+                    })
+                    .collect();
+                Value::Mapping(entries?)
+            }
+            "Var" => Value::Var(text_of(node, "name")?),
+            "Vars" => Value::Vars(texts_of(node, "names")?),
+            "Word" => Value::Word(text_of(node, "word")?),
+            "Term" => Value::Term(text_of(node, "name")?),
+            "Type" => Value::Type(TypeValue {
+                name: text_of(node, "name")?,
+                format: optional_text_of(node, "format")?,
+            }),
+            "Distribution" => {
+                self.depth -= 1;
+                let distribution = self.distribution(node)?;
+                self.depth += 1;
+                Value::Distribution(distribution)
+            }
+            "Failed" => Value::Failed(Failure {
+                code: text_of(node, "code")?,
+                message: text_of(node, "message")?,
+                line: u32::try_from(count_of(node, "line")?)
+                    .map_err(|_| wrong("a line is too large"))?,
+                file: optional_text_of(node, "file")?,
+            }),
+            other => {
+                return Err(wrong(format!(
+                    "`{other}` is no type of this version of the schema"
+                )));
+            }
+        };
+        self.depth -= 1;
+        Ok(value)
+    }
+}

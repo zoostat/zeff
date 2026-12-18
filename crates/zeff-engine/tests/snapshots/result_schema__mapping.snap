@@ -1,0 +1,32 @@
+---
+source: crates/zeff-engine/tests/result_schema.rs
+expression: written.description
+---
+{
+  "zeff_result": 1,
+  "tables": 0,
+  "value": {
+    "type": "Mapping",
+    "entries": [
+      {
+        "key": {
+          "type": "Str",
+          "value": "a"
+        },
+        "value": {
+          "type": "Int",
+          "value": 1
+        }
+      },
+      {
+        "key": {
+          "type": "Str",
+          "value": "b"
+        },
+        "value": {
+          "type": "NA"
+        }
+      }
+    ]
+  }
+}

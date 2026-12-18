@@ -92,6 +92,83 @@ fn every_type(rows: usize) -> Table {
     table.with_metadata(metadata)
 }
 
+/// The rows `from..from + len` of the table, each column a cut that shares the buffers of
+/// the whole.
+fn cut(table: &Table, from: usize, len: usize) -> Table {
+    Table::new(
+        table
+            .columns()
+            .map(|(name, column)| (name.clone(), column.slice(from, len)))
+            .collect(),
+    )
+    .unwrap()
+    .with_metadata(table.metadata().clone())
+}
+
+/// A cut of a table is written as its own rows alone say (release 0.11.0, step 27): the same
+/// bytes as those rows gathered afresh, and as the table read back from the file. Before, the
+/// last byte of a column's marks of missing values was copied whole, with the marks of up to
+/// seven rows past the cut, so that the first rows of a frame saved said something of the
+/// next, and a frame read back was written as other bytes than the frame it was.
+#[test]
+fn a_cut_of_a_table_is_written_as_its_own_rows_and_nothing_of_the_rest() {
+    let whole = every_type(101);
+    let all_present = Table::new(vec![
+        (
+            "b".to_string(),
+            Column::bools((0..101).map(|i| Some(i % 3 == 0))),
+        ),
+        ("i".to_string(), Column::ints((0..101).map(Some))),
+        (
+            "s".to_string(),
+            Column::strs((0..101).map(|i| Some(["a", "bc"][i % 2]))),
+        ),
+    ])
+    .unwrap();
+    let mut cuts = 0;
+    for table in [&whole, &all_present] {
+        for from in [0, 1, 7, 8, 16, 33, 64, 96] {
+            for len in [0, 1, 3, 4, 5, 8, 9, 16, 37] {
+                if from + len > table.rows() {
+                    continue;
+                }
+                let part = cut(table, from, len);
+                let rows: Vec<usize> = (from..from + len).collect();
+                let afresh = table.take_rows(&rows);
+                let file = zeff_columns::write_arrow_file(&part).unwrap();
+                let at = format!("rows {from} to {}", from + len);
+                assert!(
+                    file == zeff_columns::write_arrow_file(&afresh).unwrap(),
+                    "{at}"
+                );
+                let back = zeff_columns::read_arrow_file(&file).unwrap();
+                assert!(back.changes.is_empty());
+                assert!(back.table == part, "{at}");
+                assert!(
+                    file == zeff_columns::write_arrow_file(&back.table).unwrap(),
+                    "{at}"
+                );
+                // The stream and the working copy are written from the same arrays.
+                assert!(
+                    zeff_columns::write_ipc(&part).unwrap()
+                        == zeff_columns::write_ipc(&afresh).unwrap(),
+                    "{at}"
+                );
+                assert!(
+                    write_copy(&part, false).unwrap() == write_copy(&back.table, false).unwrap(),
+                    "{at}"
+                );
+                cuts += 1;
+            }
+        }
+    }
+    assert!(cuts > 100, "{cuts} cuts");
+    // A whole table is written as it always was: its arrays are passed on untouched.
+    let file = zeff_columns::write_arrow_file(&whole).unwrap();
+    let back = zeff_columns::read_arrow_file(&file).unwrap().table;
+    assert!(file == zeff_columns::write_arrow_file(&back).unwrap());
+}
+
 /// Whether every buffer of the column's array lies inside `bytes`.
 fn lies_in(column: &Column, bytes: &bytes::Bytes) -> bool {
     let range = bytes.as_ptr_range();

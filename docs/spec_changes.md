@@ -2110,3 +2110,7 @@ No normative text changes now; the catalogue rows, help pages and sections are a
 ## 18 December 2026 — zeff_open_decisions.md, #339: built note for the join, the group sums and the stacking script (release 0.11.0, step 26)
 
 The note says what was added to the benchmark suite and what was measured on the 0.10.0 engine, on the engine as it stands and in R, and that these first measurements are the targets of option A. It changes no decision.
+
+## 18 December 2026 — zeff_result_schema.md, new; zeff_engine_specification.md, section 8.3, point 5; README.md: the Zeff result schema, version 1, for the plain kinds (release 0.11.0, step 27)
+
+The page `docs/spec/zeff_result_schema.md` is new: version 1 of the schema section 8.3, point 5, requires, published with the step that builds it. It gives the rule of the schema, the description and its numbers, the types and their members, the tables, a printed table and a distribution. Fits, test results, plots, formulas, graphs and functions are added by steps 27b and 27c, and the page says so. Point 5 now names the page, as section 8.7 names the page of the Parquet profile. No behaviour the specification fixed is changed. The README's table of normative documents gains the two public pages, the profile's among them, which was not listed.

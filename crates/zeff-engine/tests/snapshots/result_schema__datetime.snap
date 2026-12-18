@@ -1,0 +1,13 @@
+---
+source: crates/zeff-engine/tests/result_schema.rs
+expression: written.description
+---
+{
+  "zeff_result": 1,
+  "tables": 0,
+  "value": {
+    "type": "DateTime",
+    "value": 1767259800123456,
+    "text": "2026-01-01T09:30:00.123456"
+  }
+}
