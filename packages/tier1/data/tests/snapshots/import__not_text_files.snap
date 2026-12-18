@@ -39,22 +39,22 @@ error[Z0612]: `data/document.csv` is a Word document, not a data file
   = help: `import` reads tables of data. Export the table as CSV from the program that made the file
 
 > import("data/archive.csv")
-error[Z0612]: `data/archive.csv` is a zip archive, which `import` does not unpack
+error[Z0612]: `data/archive.csv` is a zip archive that has no directory of its files that can be read
  --> scripts/main.zeff:1:8
   |
 1 | import("data/archive.csv")
-  |        ^^^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |        ^^^^^^^^^^^^^^^^^^ damaged
   |
-  = help: `import` reads `.gz` files and a zip of one file from release 0.11.0. Until then, unpack it and import the file inside
+  = help: the file was cut short or changed after it was packed. Copy it again from where it came, or import the file before it was packed
 
 > import("data/gzip.csv")
-error[Z0612]: `data/gzip.csv` is a gzip-compressed file, which `import` does not unpack
+error[Z0612]: `data/gzip.csv` is a gzip-compressed file that is too short, or not packed with deflate
  --> scripts/main.zeff:1:8
   |
 1 | import("data/gzip.csv")
-  |        ^^^^^^^^^^^^^^^ its first bytes say what it is
+  |        ^^^^^^^^^^^^^^^ damaged
   |
-  = help: `import` reads `.gz` files and a zip of one file from release 0.11.0. Until then, unpack it and import the file inside
+  = help: the file was cut short or changed after it was packed. Copy it again from where it came, or import the file before it was packed
 
 > import("data/parquet.csv")
 error[Z0612]: `data/parquet.csv` is a Parquet file, not delimited text
@@ -150,22 +150,22 @@ error[Z0612]: `data/wages.parquet` is not a whole Parquet file
   = help: the Parquet reader says: Parquet error, Unexpected list/set element type 15
 
 > import("data/wages.csv.gz")
-error[Z0612]: `data/wages.csv.gz` is a gzip-compressed file, which `import` does not unpack
+error[Z0612]: `data/wages.csv.gz` is a gzip-compressed file that is too short, or not packed with deflate
  --> scripts/main.zeff:1:8
   |
 1 | import("data/wages.csv.gz")
-  |        ^^^^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |        ^^^^^^^^^^^^^^^^^^^ damaged
   |
-  = help: `import` reads `.gz` files and a zip of one file from release 0.11.0. Until then, unpack it and import the file inside
+  = help: the file was cut short or changed after it was packed. Copy it again from where it came, or import the file before it was packed
 
 > import("data/wages.zip")
-error[Z0612]: `data/wages.zip` is a zip archive, which `import` does not unpack
+error[Z0612]: `data/wages.zip` is a zip archive that has no directory of its files that can be read
  --> scripts/main.zeff:1:8
   |
 1 | import("data/wages.zip")
-  |        ^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |        ^^^^^^^^^^^^^^^^ damaged
   |
-  = help: `import` reads `.gz` files and a zip of one file from release 0.11.0. Until then, unpack it and import the file inside
+  = help: the file was cut short or changed after it was packed. Copy it again from where it came, or import the file before it was packed
 
 > import("data/report.pdf")
 error[Z0612]: `data/report.pdf` is a PDF document, not a data file

@@ -96,6 +96,11 @@ pub const JSON_FILES: &[&str] = &["sleep"];
 /// step 23b).
 pub const FIXED_FILES: &[&str] = &["sleep"];
 
+/// The datasets the `zeff:` root serves as a zip archive too, `zeff:sleep.zip`, written by
+/// `build-datasets` and holding the dataset's CSV file and its JSON file: the examples of
+/// `import` read one of them with `file:` (release 0.11.0, step 23c).
+pub const ZIP_FILES: &[&str] = &["sleep"];
+
 /// Whether this build keeps the sample data apart.
 pub const APART: bool = cfg!(feature = "data-apart");
 
@@ -116,6 +121,7 @@ const INSIDE: &[(&str, &[u8])] = &[
     ("sleep.dta", include_bytes!("../data/sleep.dta")),
     ("sleep.json", include_bytes!("../data/sleep.json")),
     ("sleep.fwf", include_bytes!("../data/sleep.fwf")),
+    ("sleep.zip", include_bytes!("../data/sleep.zip")),
     ("staff.csv", include_bytes!("../data/staff.csv")),
     ("staff.arrow", include_bytes!("../data/staff.arrow")),
     ("wages.csv", include_bytes!("../data/wages.csv")),
@@ -164,12 +170,16 @@ pub fn files() -> Vec<String> {
             let fixed = FIXED_FILES
                 .contains(&d.name)
                 .then(|| format!("{}.fwf", d.name));
+            let zip = ZIP_FILES
+                .contains(&d.name)
+                .then(|| format!("{}.zip", d.name));
             [format!("{}.csv", d.name), format!("{}.arrow", d.name)]
                 .into_iter()
                 .chain(workbook)
                 .chain(stata)
                 .chain(json)
                 .chain(fixed)
+                .chain(zip)
         })
         .collect()
 }

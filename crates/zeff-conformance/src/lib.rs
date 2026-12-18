@@ -2550,6 +2550,85 @@ import(\"data/utf8.fwf\", widths: [8, 2, 4]).save(\"utf8.arrow\")\n";
     lines
 }
 
+/// Packed files unpacked by `import` (release 0.11.0, step 23c, #415): each file of the
+/// reference packed with gzip or in a zip archive, read and saved as Arrow, and the messages.
+fn packed_cases() -> Vec<Line> {
+    use std::path::Path;
+    use zeff_engine::fs::MemoryFileSystem;
+    use zeff_engine::project::Project;
+    let fs = MemoryFileSystem::new();
+    fs.add_file(
+        "/x/zeff.toml",
+        format!(
+            "[project]\nname = \"x\"\nzeff = \"{}\"\nedition = \"preview\"\n",
+            zeff_engine::VERSION
+        ),
+    );
+    let project = match Project::open(&fs, Path::new("/x")) {
+        Ok(project) => project,
+        Err(_) => return vec![text("packed/read", "the project did not open")],
+    };
+    let given: [(&str, &[u8]); 5] = [
+        (
+            "people.csv.gz",
+            include_bytes!("../../../tests/reference/packed/people.csv.gz"),
+        ),
+        (
+            "members.csv.gz",
+            include_bytes!("../../../tests/reference/packed/members.csv.gz"),
+        ),
+        (
+            "semicolon.csv.gz",
+            include_bytes!("../../../tests/reference/packed/semicolon.csv.gz"),
+        ),
+        (
+            "folder.zip",
+            include_bytes!("../../../tests/reference/packed/folder.zip"),
+        ),
+        (
+            "several.zip",
+            include_bytes!("../../../tests/reference/packed/several.zip"),
+        ),
+    ];
+    for (name, contents) in given {
+        fs.add_file(format!("/x/data/{name}"), contents);
+    }
+    let read = "import(\"data/people.csv.gz\").save(\"people.arrow\")\n\
+import(\"data/members.csv.gz\").save(\"members.arrow\")\n\
+import(\"data/semicolon.csv.gz\", decimal: \",\").save(\"semicolon.arrow\")\n\
+import(\"data/folder.zip\").save(\"folder.arrow\")\n\
+import(\"data/several.zip\", file: \"firms.csv\").save(\"firms.arrow\")\n\
+import(\"data/several.zip\", file: \"scores.json\").save(\"scores.arrow\")\n\
+import(\"zeff:sleep.zip\", file: \"sleep.csv\").save(\"sleep.arrow\")\n";
+    let outcome = run_script(&fs, &project, "scripts/main.zeff", read);
+    let mut lines = vec![
+        text("packed/read/stdout", &outcome.output.stdout),
+        text("packed/read/stderr", &outcome.output.stderr),
+    ];
+    for stem in [
+        "people",
+        "members",
+        "semicolon",
+        "folder",
+        "firms",
+        "scores",
+        "sleep",
+    ] {
+        let saved =
+            zeff_engine::fs::FileSystem::read(&fs, Path::new(&format!("/x/output/{stem}.arrow")))
+                .unwrap_or_else(|_| b"(not written)".to_vec());
+        lines.push(bytes(&format!("packed/read/{stem}.arrow"), &saved));
+    }
+    let refused = run_script(
+        &fs,
+        &project,
+        "scripts/main.zeff",
+        "import(\"data/several.zip\")\n",
+    );
+    lines.push(text("packed/several/stderr", &refused.output.stderr));
+    lines
+}
+
 fn stata_cases() -> Vec<Line> {
     use std::path::Path;
     use zeff_engine::fs::MemoryFileSystem;
@@ -5164,6 +5243,7 @@ fn all_cases() -> Vec<Line> {
     lines.extend(stata_cases());
     lines.extend(json_cases());
     lines.extend(fixed_cases());
+    lines.extend(packed_cases());
     lines.extend(builtin_fixture_cases());
     lines.extend(export_cases());
     lines.extend(tools_cases());

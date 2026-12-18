@@ -26,6 +26,9 @@ pub struct ProjectFiles<'a> {
     pub schemas: Option<&'a crate::schemas::SchemaCache<'a>>,
     pub pending: std::cell::RefCell<Vec<Diagnostic>>,
     pub seen: std::cell::RefCell<FilesSeen>,
+    /// The memory budget of the run, in bytes, where it has one (section 8.3, point 7), from
+    /// which the most a packed file may unpack to is worked out.
+    pub budget: Option<u64>,
 }
 
 /// What a run has read and written so far, each file by its path from the project folder as
@@ -61,6 +64,7 @@ impl<'a> ProjectFiles<'a> {
             schemas: None,
             pending: std::cell::RefCell::new(Vec::new()),
             seen: std::cell::RefCell::new(FilesSeen::default()),
+            budget: None,
         }
     }
 }
@@ -72,6 +76,11 @@ impl Files for ProjectFiles<'_> {
 
     fn take_messages(&self) -> Vec<Diagnostic> {
         std::mem::take(&mut self.pending.borrow_mut())
+    }
+
+    fn unpack_limit(&self) -> Option<u64> {
+        self.budget
+            .map(|budget| budget / crate::budget::IMPORT_FACTOR)
     }
 
     fn size(&self, written: &str) -> Option<u64> {
@@ -728,8 +737,16 @@ fn run_controlled(
     // The schema cache of the run: the data-root files it reads, and the columns of the
     // statements checked at run time, recorded for the next check (section 11).
     let schemas = crate::schemas::SchemaCache::new(fs, project);
+    let budget = options.memory.or_else(|| {
+        project
+            .manifest
+            .memory
+            .as_deref()
+            .and_then(crate::budget::parse_size)
+    });
     let mut files = ProjectFiles::new(fs, project);
     files.schemas = Some(&schemas);
+    files.budget = budget;
     let interpreter = Interpreter::new(&checked.program, bodies, &files, script, &source)
         .with_zeff(zeff)
         .with_sources(&module_sources)
@@ -745,13 +762,7 @@ fn run_controlled(
         .with_kept(kept)
         .with_plots(plots)
         .with_prints(prints)
-        .with_budget(options.memory.or_else(|| {
-            project
-                .manifest
-                .memory
-                .as_deref()
-                .and_then(crate::budget::parse_size)
-        }));
+        .with_budget(budget);
     let result = interpreter.run(&mut output);
     {
         let mut seen = files.seen.borrow_mut();

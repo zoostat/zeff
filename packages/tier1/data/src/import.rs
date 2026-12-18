@@ -1,6 +1,7 @@
 //! `import(path, ...)`: read a data file into a frame (Language Reference, section 6.1).
 
 use crate::csv::{CsvOptions, NameRule, TypeSpec};
+use crate::packed::Packing;
 use crate::reader::{
     Asked, FixedOptions, JsonOptions, Place, ReadOptions, Refused, WorkbookOptions, choose,
     format_named, import_params, not_taken,
@@ -16,22 +17,23 @@ use zeff_diagnostics::{Diagnostic, count};
 /// the readers' options (a test below holds the two to one another).
 const PATH: usize = 0;
 const FORMAT: usize = 1;
-const DELIM: usize = 2;
-const QUOTE: usize = 3;
-const DECIMAL: usize = 4;
-const HEADER: usize = 5;
-const SKIP: usize = 6;
-const WIDTHS: usize = 7;
-const POSITIONS: usize = 8;
-const SHEET: usize = 9;
-const RANGE: usize = 10;
-const COLUMNS: usize = 11;
-const RECORDS: usize = 12;
-const ENCODING: usize = 13;
-const NA_VALUES: usize = 14;
-const TYPES: usize = 15;
-const NAMES: usize = 16;
-const THOUSANDS: usize = 17;
+const FILE: usize = 2;
+const DELIM: usize = 3;
+const QUOTE: usize = 4;
+const DECIMAL: usize = 5;
+const HEADER: usize = 6;
+const SKIP: usize = 7;
+const WIDTHS: usize = 8;
+const POSITIONS: usize = 9;
+const SHEET: usize = 10;
+const RANGE: usize = 11;
+const COLUMNS: usize = 12;
+const RECORDS: usize = 13;
+const ENCODING: usize = 14;
+const NA_VALUES: usize = 15;
+const TYPES: usize = 16;
+const NAMES: usize = 17;
+const THOUSANDS: usize = 18;
 
 pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> {
     let Some(Value::Str(path)) = args.take(PATH) else {
@@ -235,8 +237,21 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
             },
         ));
     }
-    let bytes = ctx.files.read(&path, path_span, ctx.script)?;
-    let mut chosen = choose(&path, given.as_deref(), &bytes).map_err(|r| refused(ctx, r))?;
+    let packed_bytes = ctx.files.read(&path, path_span, ctx.script)?;
+    // A file packed with gzip, or a zip archive of files, is unpacked first, and its reader
+    // chosen by the name of the file inside (#117, #415).
+    let member = match args.get(FILE) {
+        Some(Value::Str(name)) => Some(name.as_str()),
+        _ => None,
+    };
+    let limit = ctx.files.unpack_limit();
+    let opened = crate::packed::open(&path, &packed_bytes, given.as_deref(), member, limit)
+        .map_err(|unpack| {
+            let file_span = member.map(|_| ctx.span_of(FILE));
+            fail(unpack.diagnostic(&path, path_span, file_span, ctx.script, limit))
+        })?;
+    let bytes = &opened.bytes;
+    let mut chosen = choose(&opened.name, given.as_deref(), bytes).map_err(|r| refused(ctx, r))?;
     // A text file read with `widths:` or `positions:` is fixed-width text, whatever its
     // extension, unless `format:` names another format (#414).
     if given.is_none()
@@ -258,7 +273,7 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
         ));
     }
     // An option the reader chosen does not take is refused by name, never passed over.
-    for (at, param) in import_params().iter().enumerate().skip(FORMAT + 1) {
+    for (at, param) in import_params().iter().enumerate().skip(FILE + 1) {
         if args.get(at).is_none() {
             continue;
         }
@@ -403,16 +418,30 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
     };
     let read = chosen
         .reader
-        .read(&bytes, &options, &place)
+        .read(bytes, &options, &place)
         .map_err(|d| fail(*d))?;
-    ctx.message(Diagnostic::plain_note(read.note));
+    // The note names the file as the script does, and how it was packed.
+    let note = match (&opened.packing, read.note.strip_prefix(path.as_str())) {
+        (Some(Packing::Gzip), Some(rest)) => format!("{path}, unpacked,{rest}"),
+        (Some(Packing::Zip(member)), Some(rest)) => format!("{path}, file {member},{rest}"),
+        _ => read.note,
+    };
+    ctx.message(Diagnostic::plain_note(note));
     for message in read.messages {
         ctx.message(message);
     }
     // Every reader fills the `source` key (section 4.3, rule 3) with the path and the BLAKE3 hash
     // of the file's bytes, the hash the run record will carry (Engine Specification, section 8.3,
     // point 10).
-    let source = format!("{path} {}", zeff_hash::labelled(&bytes));
+    // A file of a zip archive is known by the archive's hash and its own (#117).
+    let source = match &opened.packing {
+        Some(Packing::Zip(member)) => format!(
+            "{path} {}, file {member} {}",
+            zeff_hash::labelled(&packed_bytes),
+            zeff_hash::labelled(bytes)
+        ),
+        _ => format!("{path} {}", zeff_hash::labelled(&packed_bytes)),
+    };
     Ok(Value::Frame(Frame::new(read.table.with_source(&source))))
 }
 
@@ -661,6 +690,7 @@ mod tests {
         for (name, at) in [
             ("path", PATH),
             ("format", FORMAT),
+            ("file", FILE),
             ("delim", DELIM),
             ("quote", QUOTE),
             ("decimal", DECIMAL),
@@ -680,6 +710,6 @@ mod tests {
         ] {
             assert_eq!(position(name), at, "{name}");
         }
-        assert_eq!(crate::reader::import_params().len(), 18);
+        assert_eq!(crate::reader::import_params().len(), 19);
     }
 }

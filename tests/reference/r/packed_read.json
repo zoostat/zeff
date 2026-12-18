@@ -1,0 +1,274 @@
+{
+ "reference": {
+  "software": "R version 4.6.0 (2026-04-24)",
+  "jsonlite": "2.0.0",
+  "note": "base R's gzfile, unz, read.csv and read.csv2, and jsonlite; numbers with 17 significant digits"
+ },
+ "files": {
+  "people.csv.gz": {
+   "rows": 4,
+   "names": [
+    "id",
+    "name",
+    "wage",
+    "start"
+   ],
+   "variables": {
+    "id": {
+     "class": "integer",
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4"
+     ]
+    },
+    "name": {
+     "class": "character",
+     "values": [
+      "Smith, Ann",
+      "Brown",
+      "Évora",
+      "Lee"
+     ]
+    },
+    "wage": {
+     "class": "numeric",
+     "values": [
+      "12.5",
+      null,
+      "9.75",
+      "15"
+     ]
+    },
+    "start": {
+     "class": "Date",
+     "values": [
+      "2020-01-15",
+      "2019-11-02",
+      null,
+      "2021-06-30"
+     ]
+    }
+   }
+  },
+  "members.csv.gz": {
+   "rows": 4,
+   "names": [
+    "id",
+    "score"
+   ],
+   "variables": {
+    "id": {
+     "class": "integer",
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4"
+     ]
+    },
+    "score": {
+     "class": "integer",
+     "values": [
+      "10",
+      "20",
+      "30",
+      "40"
+     ]
+    }
+   }
+  },
+  "semicolon.csv.gz": {
+   "rows": 3,
+   "names": [
+    "id",
+    "wage"
+   ],
+   "variables": {
+    "id": {
+     "class": "integer",
+     "values": [
+      "1",
+      "2",
+      "3"
+     ]
+    },
+    "wage": {
+     "class": "numeric",
+     "values": [
+      "12.5",
+      "9.75",
+      "0.5"
+     ]
+    }
+   }
+  },
+  "folder.zip": {
+   "rows": 4,
+   "names": [
+    "id",
+    "name",
+    "wage",
+    "start"
+   ],
+   "variables": {
+    "id": {
+     "class": "integer",
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4"
+     ]
+    },
+    "name": {
+     "class": "character",
+     "values": [
+      "Smith, Ann",
+      "Brown",
+      "Évora",
+      "Lee"
+     ]
+    },
+    "wage": {
+     "class": "numeric",
+     "values": [
+      "12.5",
+      null,
+      "9.75",
+      "15"
+     ]
+    },
+    "start": {
+     "class": "Date",
+     "values": [
+      "2020-01-15",
+      "2019-11-02",
+      null,
+      "2021-06-30"
+     ]
+    }
+   }
+  },
+  "several.zip, firms.csv": {
+   "rows": 3,
+   "names": [
+    "firm",
+    "sector",
+    "staff"
+   ],
+   "variables": {
+    "firm": {
+     "class": "character",
+     "values": [
+      "A1",
+      "B2",
+      "C3"
+     ]
+    },
+    "sector": {
+     "class": "character",
+     "values": [
+      "retail",
+      "food",
+      "retail"
+     ]
+    },
+    "staff": {
+     "class": "integer",
+     "values": [
+      "12",
+      "140",
+      "7"
+     ]
+    }
+   }
+  },
+  "several.zip, people.csv": {
+   "rows": 4,
+   "names": [
+    "id",
+    "name",
+    "wage",
+    "start"
+   ],
+   "variables": {
+    "id": {
+     "class": "integer",
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4"
+     ]
+    },
+    "name": {
+     "class": "character",
+     "values": [
+      "Smith, Ann",
+      "Brown",
+      "Évora",
+      "Lee"
+     ]
+    },
+    "wage": {
+     "class": "numeric",
+     "values": [
+      "12.5",
+      null,
+      "9.75",
+      "15"
+     ]
+    },
+    "start": {
+     "class": "Date",
+     "values": [
+      "2020-01-15",
+      "2019-11-02",
+      null,
+      "2021-06-30"
+     ]
+    }
+   }
+  },
+  "several.zip, scores.json": {
+   "rows": 3,
+   "names": [
+    "id",
+    "score"
+   ],
+   "variables": {
+    "id": {
+     "class": "integer",
+     "values": [
+      "1",
+      "2",
+      "3"
+     ]
+    },
+    "score": {
+     "class": "numeric",
+     "values": [
+      "2.5",
+      null,
+      "-1"
+     ]
+    }
+   }
+  }
+ },
+ "listed": {
+  "several.zip": [
+   "firms.csv",
+   "people.csv",
+   "scores.json",
+   "notes.txt"
+  ],
+  "folder.zip": [
+   "data/",
+   "data/people.csv",
+   "__MACOSX/data/._people.csv"
+  ]
+ }
+}

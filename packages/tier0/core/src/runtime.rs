@@ -52,6 +52,15 @@ pub trait Files {
         None
     }
 
+    /// The most bytes a packed file may unpack to in this run (Language Reference, section
+    /// 6.1; open decision #415): a fifth of the memory budget, since a file read as text may
+    /// need five times its size while its columns are built (Engine and Project Specification,
+    /// section 8.3, point 7). `None` where the run has no budget; `import` then keeps to a
+    /// ceiling of its own.
+    fn unpack_limit(&self) -> Option<u64> {
+        None
+    }
+
     /// The machine's local wall-clock time, as microseconds since 1970-01-01 00:00:00 with no
     /// zone (Language Reference, section 3.8: `now()` and `today()`), or `None` when the run
     /// has no clock. The command line reads the machine's clock; tests and the conformance

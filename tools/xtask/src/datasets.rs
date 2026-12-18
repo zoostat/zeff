@@ -389,6 +389,28 @@ fn build_one(
     } else {
         None
     };
+    // And those it serves as a zip archive too, of the CSV file and the JSON file written above.
+    let zip = if zeff_datasets::ZIP_FILES.contains(&dataset.name) {
+        let json = std::fs::read(folder.join(format!("{}.json", dataset.name)))
+            .map_err(|e| format!("{}: the JSON file for the zip archive: {e}", dataset.name))?;
+        let csv_name = format!("{}.csv", dataset.name);
+        let json_name = format!("{}.json", dataset.name);
+        let archive = zeff_columns::packed::zip_of(&[
+            (csv_name.as_str(), bytes.as_slice()),
+            (json_name.as_str(), json.as_slice()),
+        ])
+        .map_err(|e| format!("{}: {e}", dataset.name))?;
+        let path = folder.join(format!("{}.zip", dataset.name));
+        std::fs::write(&path, &archive).map_err(|e| format!("{}: {e}", path.display()))?;
+        println!("{}: {} bytes of zip archive", dataset.name, archive.len());
+        Some(format!(
+            "{}  {}.zip",
+            zeff_hash::labelled(&archive),
+            dataset.name
+        ))
+    } else {
+        None
+    };
     Ok((
         format!("{}  {}.csv", zeff_hash::labelled(&bytes), dataset.name),
         format!("{}  {}.arrow", zeff_hash::labelled(&ipc), dataset.name),
@@ -397,6 +419,7 @@ fn build_one(
             .chain(stata)
             .chain(json)
             .chain(fixed)
+            .chain(zip)
             .collect(),
         zeff_datasets::facts_of(dataset.name, &table, bytes.len(), ipc.len()),
     ))

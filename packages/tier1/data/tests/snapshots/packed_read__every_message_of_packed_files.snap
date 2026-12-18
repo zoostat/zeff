@@ -1,0 +1,264 @@
+---
+source: packages/tier1/data/tests/packed_read.rs
+expression: out
+---
+import("data/people.csv.gz").print()
+---
+frame: 4 rows × 4 variables
+
+      id   name         wage   start
+  1    1   Smith, Ann   12.5   2020-01-15
+  2    2   Brown          NA   2019-11-02
+  3    3   Évora        9.75   NA
+  4    4   Lee            15   2021-06-30
+note: data/people.csv.gz, unpacked, read as CSV: 4 rows × 4 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 1 value of wage read as NA: 1 "NA" (line 1)
+note: 1 value of start read as NA: 1 empty cell (line 1)
+
+import("data/members.csv.gz").print()
+---
+frame: 4 rows × 2 variables
+
+      id   score
+  1    1      10
+  2    2      20
+  3    3      30
+  4    4      40
+note: data/members.csv.gz, unpacked, read as CSV: 4 rows × 2 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+
+import("data/semicolon.csv.gz", decimal: ",").print()
+---
+frame: 3 rows × 2 variables
+
+      id   wage
+  1    1   12.5
+  2    2   9.75
+  3    3    0.5
+note: data/semicolon.csv.gz, unpacked, read as text delimited by `;`: 3 rows × 2 variables, types guessed. Delimited text carries no labels, value labels or categories (line 1)
+note: delimiter `;` detected from the first line (line 1)
+
+import("data/folder.zip").print()
+---
+frame: 4 rows × 4 variables
+
+      id   name         wage   start
+  1    1   Smith, Ann   12.5   2020-01-15
+  2    2   Brown          NA   2019-11-02
+  3    3   Évora        9.75   NA
+  4    4   Lee            15   2021-06-30
+note: data/folder.zip, file data/people.csv, read as CSV: 4 rows × 4 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 1 value of wage read as NA: 1 "NA" (line 1)
+note: 1 value of start read as NA: 1 empty cell (line 1)
+
+import("data/folder.zip", file: "people.csv").describe().print()
+---
+frame: 4 rows × 4 variables
+
+  variable   type    non-missing   missing   example
+  id         Int               4         0   1
+  name       Str               4         0   Smith, Ann
+  wage       Float             3         1   12.5
+  start      Date              3         1   2020-01-15
+note: data/folder.zip, file data/people.csv, read as CSV: 4 rows × 4 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 1 value of wage read as NA: 1 "NA" (line 1)
+note: 1 value of start read as NA: 1 empty cell (line 1)
+
+import("data/several.zip", file: "scores.json").print()
+---
+frame: 3 rows × 2 variables
+
+      id   score
+  1    1     2.5
+  2    2      NA
+  3    3      -1
+note: data/several.zip, file scores.json, read as JSON: 3 rows × 2 variables, a row for each record, types as the file gives them. JSON carries no labels, value labels or categories (line 1)
+
+import("data/several.zip", file: "firms.csv", columns: [firm])
+---
+error[Z0401]: `columns:` does not apply to delimited text
+ --> scripts/main.zeff:1:56
+  |
+1 | import("data/several.zip", file: "firms.csv", columns: [firm])
+  |                                                        ^^^^^^ an option for Parquet and Arrow
+  |
+  = help: leave `columns:` out, and keep the columns wanted with `select`. A file of delimited text is read whole
+
+import("data/several.zip", file: "notes.txt", header: false).print()
+---
+frame: 1 row × 1 variable
+
+      v1
+  1   These tables are made up for the tests of import.
+note: data/several.zip, file notes.txt, read as CSV: 1 row × 1 variable, types guessed. CSV carries no labels, value labels or categories (line 1)
+warning[W0603]: the file was read as one column, and every value in it holds a space (line 1)
+  = help: if the values are separated by spaces, read the file with `delim: " "`
+
+import("data/wages.csv", file: "firms.csv").print()
+---
+frame: 3 rows × 3 variables
+
+      firm   sector   staff
+  1   A1     retail      12
+  2   B2     food       140
+  3   C3     retail       7
+note: data/wages.csv, file firms.csv, read as CSV: 3 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+
+import("data/several.zip")
+---
+error[Z0612]: `data/several.zip` is a zip archive of 4 files, and `import` reads one at a time
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/several.zip")
+  |        ^^^^^^^^^^^^^^^^^^ several files
+  |
+  = help: name the one to read with `file:`, as in `file: "firms.csv"`. The archive holds `firms.csv`, `people.csv`, `scores.json` and `notes.txt`
+
+import("data/wages.csv")
+---
+error[Z0612]: `data/wages.csv` is a zip archive of 4 files, and `import` reads one at a time
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/wages.csv")
+  |        ^^^^^^^^^^^^^^^^ several files
+  |
+  = help: name the one to read with `file:`, as in `file: "firms.csv"`. The archive holds `firms.csv`, `people.csv`, `scores.json` and `notes.txt`
+
+import("data/several.zip", file: "firm.csv")
+---
+error[Z0401]: `data/several.zip` holds no file `firm.csv`
+ --> scripts/main.zeff:1:34
+  |
+1 | import("data/several.zip", file: "firm.csv")
+  |                                  ^^^^^^^^^^ not in the archive
+  |
+  = help: did you mean `firms.csv`? The archive holds `firms.csv`, `people.csv`, `scores.json` and `notes.txt`
+
+import("data/several.zip", file: "zzz")
+---
+error[Z0401]: `data/several.zip` holds no file `zzz`
+ --> scripts/main.zeff:1:34
+  |
+1 | import("data/several.zip", file: "zzz")
+  |                                  ^^^^^ not in the archive
+  |
+  = help: the archive holds `firms.csv`, `people.csv`, `scores.json` and `notes.txt`
+
+import("data/people.csv.gz", file: "people.csv")
+---
+error[Z0401]: `file:` names a file inside a zip archive, and `data/people.csv.gz` is a gzip-compressed file
+ --> scripts/main.zeff:1:36
+  |
+1 | import("data/people.csv.gz", file: "people.csv")
+  |                                    ^^^^^^^^^^^^ not a zip archive of files
+  |
+  = help: leave `file:` out. A gzip-compressed file holds one file, which is read without it
+
+import("data/book.xlsx", file: "Sheet1")
+---
+error[Z0401]: `file:` names a file inside a zip archive, and `data/book.xlsx` is an Excel workbook
+ --> scripts/main.zeff:1:32
+  |
+1 | import("data/book.xlsx", file: "Sheet1")
+  |                                ^^^^^^^^ not a zip archive of files
+  |
+  = help: leave `file:` out, and choose a sheet with `sheet:`
+
+import("zeff:sleep.csv", file: "sleep.csv")
+---
+error[Z0401]: `file:` names a file inside a zip archive, and `zeff:sleep.csv` is not one
+ --> scripts/main.zeff:1:32
+  |
+1 | import("zeff:sleep.csv", file: "sleep.csv")
+  |                                ^^^^^^^^^^^ not a zip archive of files
+  |
+  = help: leave `file:` out
+
+import("data/several.zip", file: 3)
+---
+error[Z0401]: `file` of `import` must be a Str, but this is an Int
+ --> scripts/main.zeff:1:34
+  |
+1 | import("data/several.zip", file: 3)
+  |                                  ^ an Int
+  |
+  = help: usage: `import(path, format: Str, file: Str, delim: Str, quote: Str, decimal: Str, header: Bool = true, skip: Int = 0, widths: List, positions: List, sheet: Str | Int, range: Str, columns: Vars, records: Str, encoding: Str = "utf-8", na_values: List, types: Record, names: keep | snake | List<Str> = keep, thousands: Str)`
+
+import("data/nested.tar.gz")
+---
+error[Z0612]: `nested.tar` inside `data/nested.tar.gz` is a tar archive, a packed file inside a packed one
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/nested.tar.gz")
+  |        ^^^^^^^^^^^^^^^^^^^^ packed twice
+  |
+  = help: unpack both, and import the file inside
+
+import("data/twice.csv.gz.zip")
+---
+error[Z0612]: `people.csv.gz` inside `data/twice.csv.gz.zip` is a gzip-compressed file, a packed file inside a packed one
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/twice.csv.gz.zip")
+  |        ^^^^^^^^^^^^^^^^^^^^^^^ packed twice
+  |
+  = help: unpack both, and import the file inside
+
+import("data/cut.csv.gz")
+---
+error[Z0612]: `data/cut.csv.gz` is a gzip-compressed file that ends before its packed data do
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/cut.csv.gz")
+  |        ^^^^^^^^^^^^^^^^^ damaged
+  |
+  = help: the file was cut short or changed after it was packed. Copy it again from where it came, or import the file before it was packed
+
+import("data/empty.zip")
+---
+error[Z0612]: `data/empty.zip` is a zip archive that holds no file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/empty.zip")
+  |        ^^^^^^^^^^^^^^^^ an empty archive
+  |
+  = help: put the data file in the archive, or import the data file itself
+
+import("data/encrypted.zip")
+---
+error[Z0612]: `people.csv` in `data/encrypted.zip` is encrypted
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/encrypted.zip")
+  |        ^^^^^^^^^^^^^^^^^^^^ a file with a password
+  |
+  = help: unpack it with its password, and import the file inside
+
+import("data/bzip2.zip")
+---
+error[Z0612]: `people.csv` in `data/bzip2.zip` is packed by a method `import` does not unpack
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/bzip2.zip")
+  |        ^^^^^^^^^^^^^^^^ another method of packing
+  |
+  = help: unpack it, and import the file inside. `import` unpacks deflate, the method zip archives most often use
+
+import("zeff:sleep.zip")
+---
+error[Z0612]: `zeff:sleep.zip` is a zip archive of 2 files, and `import` reads one at a time
+ --> scripts/main.zeff:1:8
+  |
+1 | import("zeff:sleep.zip")
+  |        ^^^^^^^^^^^^^^^^ several files
+  |
+  = help: name the one to read with `file:`, as in `file: "sleep.csv"`. The archive holds `sleep.csv` and `sleep.json`
+
+import("zeff:sleep.zip", file: "sleep.json", records: "rows").head(3).print()
+---
+frame: 3 rows × 3 variables
+
+      extra   group   id
+  1     0.7       1    1
+  2    -1.6       1    2
+  3    -0.2       1    3
+note: zeff:sleep.zip, file sleep.json, read as JSON: 20 rows × 3 variables, a row for each record of `rows`, types as the file gives them. JSON carries no labels, value labels or categories (line 1)

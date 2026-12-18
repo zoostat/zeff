@@ -14,6 +14,7 @@ pub mod labels;
 pub mod look;
 pub mod merge;
 pub mod names;
+pub mod packed;
 pub mod panel;
 pub mod panel_functions;
 pub mod parquet;

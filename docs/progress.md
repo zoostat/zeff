@@ -164,3 +164,13 @@ Steps 11 and 12 closed the loopholes of #231 in the engine. A script writes into
 **For the owner.** #414 was decided by the recommended option and is his to overturn: a blank line is passed over, where R makes it a row of `NA`; `names:` takes a list for fixed-width text alone.
 
 **Next.** Step 23c, `[engine]` (model 2 · high): packed files and `file:`.
+
+## 18 December 2026, step 23c: packed files and `file:` (#415)
+
+**Done.** `import` reads a packed file as the file inside it. A gzip file, `wages.csv.gz`, is unpacked and read by the reader its name without `.gz` chooses. A zip archive of one file is read as that file, and of several as the one `file:` names: `import("data/tables.zip", file: "wages.csv")`. Without `file:`, the message lists the files. Both are known by their first bytes, and every option applies to the file inside. Unpacking stops at a fifth of the memory budget (Z0704), or at 4.3 GB without one. A file packed twice, cut short, with a password or packed another way is refused by name (Z0612). `zeff check` reads the columns of a packed file as the run does. `zeff:sleep.zip` ships for the example of `file:`.
+
+**Green.** The routine (3,637 tests in 456 programs, 13.3 minutes), the lints and the web tests (13, 1 and 10 pass). The engine's file is 4,053.9 kB as sent (81 per cent of its limit), 44 kB more for the unpacking. The readers' file is 2,150.4 kB and the cold start 52.7 ms. Seven tables in packed files are read as R's `gzfile` and `unz` read them, value by value. Every shipped data file, packed either way, reads as the file itself.
+
+**For the owner.** #415 was decided by the recommended option and is his to overturn: a packed file is known by its bytes, not its name; the limit is a fifth of the memory budget; `file:` takes a file's name alone where no other file in the archive has it.
+
+**Next.** Step 24, `[engine]` (model 2 · high): every reader in the schema pass, and `save`'s formats.

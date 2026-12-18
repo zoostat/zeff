@@ -23,6 +23,7 @@ mod ipc;
 pub mod json_read;
 mod logic;
 mod metadata;
+pub mod packed;
 pub mod parquet;
 pub mod parquet_write;
 pub mod readers;

@@ -269,3 +269,39 @@ fn a_file_that_is_not_there_is_the_readers_error_and_not_the_budgets() {
         out.output.stderr
     );
 }
+
+#[test]
+fn a_packed_file_that_unpacks_past_a_fifth_of_the_budget_is_refused() {
+    // A column of a million zeros: 2,000,002 bytes of text, 1,976 bytes packed with gzip. The
+    // estimate before the statement counts the packed file, five times 1,976 bytes, well within
+    // the budget; unpacking it stops at a fifth of the budget (#415).
+    let zeros = std::fs::read(
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/reference/packed/zeros.csv.gz"),
+    )
+    .unwrap();
+    let script = "let d = import(\"data/zeros.csv.gz\")\nprint(d.n_rows())\n";
+    for (budget, refused) in [(5_000_000, true), (10_000_010, false)] {
+        let (fs, project) = project(None);
+        fs.add_file("/p/data/zeros.csv.gz", &zeros);
+        let options = RunOptions {
+            memory: Some(budget),
+            ..RunOptions::default()
+        };
+        let out = run_script_with(&fs, &project, "scripts/main.zeff", script, &options);
+        if refused {
+            assert_eq!(out.exit_code, 1);
+            assert!(
+                out.output.stderr.starts_with(
+                    "error[Z0704]: `data/zeros.csv.gz` unpacks to more than 1.0 MB, a fifth of this run's memory budget of 5.0 MB"
+                ),
+                "{}",
+                out.output.stderr
+            );
+        } else {
+            // A fifth of this budget holds the file unpacked; the frame of a million whole
+            // numbers is then within the budget too.
+            assert_eq!(out.exit_code, 0, "{}", out.output.stderr);
+            assert_eq!(out.output.stdout, "1000000\n");
+        }
+    }
+}

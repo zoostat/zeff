@@ -207,7 +207,16 @@ impl<'a> SchemaCache<'a> {
         let Ok(text) = csv_options(request) else {
             return SchemaLookup::Unknown;
         };
-        let chosen = match choose(&request.path, request.format.as_deref(), bytes) {
+        // A packed file is unpacked as the run unpacks it, and one that cannot be is the run's
+        // to report, where the call and its options are known (#415).
+        let Ok(opened) =
+            zeff_data::packed::open(&request.path, bytes, request.format.as_deref(), None, None)
+        else {
+            return SchemaLookup::Unknown;
+        };
+        let packed_bytes = bytes;
+        let bytes: &[u8] = &opened.bytes;
+        let chosen = match choose(&opened.name, request.format.as_deref(), bytes) {
             Ok(chosen) => chosen,
             Err(refused) => {
                 let at_format = request.format.as_ref().map(|_| AT_FORMAT);
@@ -265,7 +274,7 @@ impl<'a> SchemaCache<'a> {
                         options: request.options_key(),
                         size,
                         modified,
-                        hash: zeff_hash::hash_hex(bytes),
+                        hash: zeff_hash::hash_hex(packed_bytes),
                         columns: columns.clone(),
                     };
                     let mut entries = self.entries.borrow_mut();

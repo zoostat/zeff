@@ -30,6 +30,9 @@ calamine = { version = "=0.40.0", default-features = false }
 # The zip archive of a workbook: the workspace's own crate of this name (see the workspace's
 # `[patch]`), which packs with the deflate of `flate2` that the Parquet writer uses.
 zip = { version = "=9.9.0", default-features = false }
+# Files packed with gzip, unpacked for `import` (release 0.11.0, step 23c, #415), by the deflate
+# the Parquet writer and the zip archives already use: the same crate and version as theirs.
+flate2 = { version = "=1.1.11", default-features = false, features = ["rust_backend"] }
 zeff-dates.workspace = true
 zeff-numeric.workspace = true
 

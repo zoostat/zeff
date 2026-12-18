@@ -406,6 +406,16 @@ fwf/read/people.arrow 9a8edb27fd61d8d1
 fwf/read/skipped.arrow f4366471a508ec75
 fwf/read/positions.arrow 10e875cf25b64d34
 fwf/read/utf8.arrow a94f76fe8b8f1e31
+packed/read/stdout cbf29ce484222325
+packed/read/stderr dc0697e49211200a
+packed/read/people.arrow 715d92dc39365072
+packed/read/members.arrow 33c5146cfa1dd55e
+packed/read/semicolon.arrow 08280d483cecc91e
+packed/read/folder.arrow 3477e7501d8ff142
+packed/read/firms.arrow 8315d161bdb80913
+packed/read/scores.arrow 1779133ea01fea2e
+packed/read/sleep.arrow 80df4a4c77158c01
+packed/several/stderr d46b41a69203ae89
 functions/builtin_fixture/stdout f19d59bd7f5b7fe5
 functions/builtin_fixture/stderr cbf29ce484222325
 export/sample.docx ad1de2be3c3ae8b1

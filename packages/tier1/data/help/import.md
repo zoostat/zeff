@@ -16,13 +16,13 @@ Read a data file into a frame
 - `import("data/survey.dta")`: a Stata file of any version from 102 to 119, with its labels, value labels and dates.
 - `import("data/api.json", records: "data.items")`: the records of a JSON file, where they lie inside an object.
 - `import("data/census.txt", widths: [5, 2, -3, 8], names: ["id", "age", "income"])`: fixed-width text, each field cut at the same characters of every line.
+- `import("data/tables.zip", file: "wages.csv")`: one file of a zip archive, and `import("data/wages.csv.gz")` a file packed with gzip, each read as the file inside.
 
 ## Description
 Reads a file in the project (`import("data/wages.csv")`) or in a declared data root
 (`import("lfs:wages.parquet")`) and chooses the reader from the extension, or from `format:`
-when the extension does not say. A file is also known by its first bytes. An Excel workbook, a
-PDF or a zip archive that is named `wages.csv` is refused by its real kind (Z0612), and never read
-as text. This release reads
+when the extension does not say. A file is also known by its first bytes. An Excel workbook or a
+PDF that is named `wages.csv` is refused by its real kind (Z0612), and never read as text. This release reads
 delimited text, Excel and OpenDocument workbooks, Arrow files, Parquet files, Stata files, JSON files and fixed-width text. Delimited text is CSV, TSV and text files, following RFC 4180. The delimiter is detected from the
 first line when it is `;` or a tab, and every option of a delimited file is offered. They are another quote character or none (`quote:`), a decimal comma (`decimal: ","`, which makes `;` the usual
 delimiter), grouped digits (`thousands: "."`), and a file that is not UTF-8 (`encoding:
@@ -152,6 +152,20 @@ number such as `01`, a comment. So is a record that gives one key twice, which p
 differently (Z0605). Of the options, a JSON file takes `format:`, `records:`, `encoding:`,
 `na_values:`, `types:` and `names:`.
 
+A packed file is read as the file inside it. A file packed with gzip, `.gz`, is unpacked and
+read by the reader its name without `.gz` chooses, so that `wages.csv.gz` is read as CSV. A gzip
+file of several parts one after another, as `cat` joins them, is read whole. A zip archive,
+`.zip`, of one file is read as that file, and of several files as the one `file:` names. Without
+it the message lists them. The folders of an archive, and the folder `__MACOSX` that the Mac adds
+beside its files, are passed over. Both are known by their first bytes, whatever their names, and
+every option applies to the file inside. Unpacking stops at a fifth of the memory budget, since a
+file read as text may need five times its size while its columns are built (Z0704), or at
+4.3 GB where the run has no budget. A file packed twice, as a tar archive packed with gzip, is
+refused (Z0612), and so are a file cut short, a file with a password, and a file of a zip
+archive packed by another method than deflate. The note says how the file was packed. The
+run record keeps the hash of the file as it lies in the project, and the frame's source keeps
+that hash and, for a file of a zip archive, the hash of the file read from it.
+
 ## Arguments
 - path: The file, written with `/` from the project folder, or `root:file` for a data root. A path
   outside the project is refused (Z0701), and one that differs only in case from the file's real
@@ -161,6 +175,11 @@ differently (Z0605). Of the options, a JSON file takes `format:`, `records:`, `e
   text, and `"tsv"` reads it with tabs unless `delim:` is given. A format is named by the extension
   its files usually have. A word that is no format is refused (Z0401), and so is a format that a
   later release reads (Z0612).
+- file: The file of a zip archive to read, by its name in the archive: `file: "wages.csv"`. A
+  file in a folder of the archive may be named by its path, `file: "data/wages.csv"`, or by its
+  name alone where no other file has it. Needed where the archive holds several files, and
+  refused for a file that is not a zip archive (Z0401). A name the archive does not have is
+  refused with the files it holds (Z0401).
 - delim: The delimiter, one character. When omitted, `,` is used, or `;` or a tab when the first
   line has one of them and no comma.
 - quote: The quote character, one character, `"` by default. A quoted value may hold the
@@ -241,6 +260,8 @@ Write the name as it is: `import("zeff:wages.csv")`. A file of the project is wr
 | import("data/survey.dta") | haven::read_dta("data/survey.dta") | use "data/survey.dta", clear |
 | import("data/api.json", records: "data.items") | jsonlite::fromJSON("data/api.json", flatten = TRUE)$data$items | — |
 | import("f.txt", widths: [5, 2, 8], names: ["id", "age", "pay"]) | readr::read_fwf("f.txt", readr::fwf_widths(c(5, 2, 8), c("id", "age", "pay"))) | infix id 1-5 age 6-7 pay 8-15 using "f.txt", clear |
+| import("f.csv.gz") | read.csv(gzfile("f.csv.gz")) | — |
+| import("f.zip", file: "wages.csv") | read.csv(unz("f.zip", "wages.csv")) | unzipfile "f.zip", then import delimited "wages.csv", clear |
 
 R's `read.csv` reads a column of numbers that holds one stray word as text, the whole column,
 and says nothing. Stata's `import delimited` makes it a string variable. Here the type guessed
@@ -470,3 +491,13 @@ frame: 3 rows × 3 variables
   2    -1.6       1    2
   3    -0.2       1    3
 note: zeff:sleep.json read as JSON: 20 rows × 3 variables, a row for each record of `rows`, types as the file gives them. JSON carries no labels, value labels or categories (line 20)
+
+// One file of a zip archive, named with `file:`. The archive holds `sleep.csv` and `sleep.json`.
+> import("zeff:sleep.zip", file: "sleep.csv").head(3)
+frame: 3 rows × 3 variables
+
+      extra   group   id
+  1     0.7       1    1
+  2    -1.6       1    2
+  3    -0.2       1    3
+note: zeff:sleep.zip, file sleep.csv, read as CSV: 20 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 21)

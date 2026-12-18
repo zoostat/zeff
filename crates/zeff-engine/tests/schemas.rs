@@ -391,3 +391,36 @@ fn a_changed_data_root_file_is_warned_about() {
         settled.output.stderr
     );
 }
+
+#[test]
+fn the_check_reads_the_columns_of_a_packed_file() {
+    // The schema pass unpacks a file packed with gzip as the run does, and holds a script to
+    // its columns before the run (#415).
+    let fs = MemoryFileSystem::new();
+    let project = project(&fs);
+    let packed = std::fs::read(
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/reference/packed/people.csv.gz"),
+    )
+    .unwrap();
+    fs.add_file("/p/data/people.csv.gz", &packed);
+    assert!(
+        check(
+            &fs,
+            &project,
+            "let d = import(\"data/people.csv.gz\")\nd.mean(wage)\n"
+        )
+        .is_empty()
+    );
+    let found = check(
+        &fs,
+        &project,
+        "let d = import(\"data/people.csv.gz\")\nd.mean(wages)\n",
+    );
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(
+        found[0].contains("no variable `wages` in `d`"),
+        "{}",
+        found[0]
+    );
+    assert!(found[0].contains("did you mean `wage`?"), "{}", found[0]);
+}

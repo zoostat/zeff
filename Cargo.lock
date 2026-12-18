@@ -2515,6 +2515,7 @@ dependencies = [
  "arrow-select",
  "bytes",
  "calamine",
+ "flate2",
  "parquet",
  "proptest",
  "zeff-dates",

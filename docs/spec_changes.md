@@ -2061,3 +2061,12 @@ The register gains #413, raised by this step and decided by the recommended opti
 The usage of `import` in the catalogue gave `widths: List` and no `positions:`, while section 6.1 offers fixed-width files `widths:` or `positions:`, with `names:`. The usage now gives `positions: List` after `widths: List`, as the release checklist planned. The type of `names:` was `keep | snake`, while section 6.1 names the fields of a fixed-width file with `names:`; it is now `keep | snake | List<Str>`, a list being taken for fixed-width text alone.
 
 The register gains #414, raised by this step and decided by the recommended option under the owner's standing rule of 12 November 2026. It records what the row of section 6.1 leaves open: which files are read as fixed-width text, widths in characters and the negative width that passes over characters, positions counted from 1, the names, the trimming of each field, and the blank line passed over.
+
+## 18 December 2026 — zeff_language_reference.md, sections 6.1 and 11 (Z0612, Z0704); zeff_functions.csv, row 97 (import); zeff_open_decisions.md, #415: packed files and `file:` (#117, #415; release 0.11.0, step 23c)
+
+Section 6.1 said that a compressed file, a `.gz` or a `.zip` holding one file, is read as its content, and #117, decided on 11 November 2026, amended `import` with `file:` for a zip of several files and left the amendment of section 6 and the catalogue row to this step. The sentence of section 6.1 now says that a packed file is known by its first bytes, that the content of a gzip file is read by the reader its name without `.gz` chooses, that a zip archive of one file is read as that file and of several as the one `file:` names, with an error that lists them without it, that unpacking stops at a fifth of the memory budget, and that a file packed twice is refused. The usage of `import` in the catalogue gains `file: Str` after `format: Str`.
+
+The Z0612 row of section 11 gave a zip archive named `wages.csv` as a file refused by its real kind; such a file is now unpacked, and the row names instead the packed files that cannot be unpacked. The row of the memory budget, Z0704, adds the packed file stopped as it unpacks.
+
+The register gains #415, raised by this step and decided by the recommended option under the owner's standing rule of 12 November 2026. It records what section 6.1 and #117 leave open: unpacking by the first bytes, the reader chosen by the name inside, `file:` by a path or a name, the folders passed over, the limit, and the refusals.
+

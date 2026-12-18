@@ -214,7 +214,6 @@ impl Kind {
 }
 
 const UNPACK: &str = "unpack it and import the file inside";
-const UNPACK_FOR_NOW: &str = "`import` reads `.gz` files and a zip of one file from release 0.11.0. Until then, unpack it and import the file inside";
 const NO_TABLE: &str =
     "`import` reads tables of data. Export the table as CSV from the program that made the file";
 
@@ -258,7 +257,7 @@ pub fn kind_of_bytes(bytes: &[u8]) -> Option<Kind> {
         } else if holds(bytes, b"ppt/presentation") {
             other("a PowerPoint presentation", NO_TABLE)
         } else {
-            other("a zip archive", UNPACK_FOR_NOW)
+            other("a zip archive", UNPACK)
         };
     }
     if bytes.starts_with(b"\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1") {
@@ -322,8 +321,13 @@ pub fn kind_of_bytes(bytes: &[u8]) -> Option<Kind> {
     {
         return other("a bzip2-compressed file", UNPACK);
     }
+    // A tar archive: the mark of the POSIX layout, after the name, mode, owners, size, time,
+    // checksum and kind of its first file, and the name of the file it links to.
+    if bytes.len() >= 262 && &bytes[257..262] == b"ustar" {
+        return other("a tar archive", UNPACK);
+    }
     let marks: [(&[u8], &str, &str); 11] = [
-        (b"\x1F\x8B", "a gzip-compressed file", UNPACK_FOR_NOW),
+        (b"\x1F\x8B", "a gzip-compressed file", UNPACK),
         (b"\xFD7zXZ\0", "an xz-compressed file", UNPACK),
         (b"\x28\xB5\x2F\xFD", "a zstd-compressed file", UNPACK),
         (b"7z\xBC\xAF\x27\x1C", "a 7-Zip archive", UNPACK),
@@ -632,6 +636,8 @@ pub fn import_params() -> Vec<ParamSpec> {
     let mut params = vec![
         ParamSpec::required("path", "Str"),
         ParamSpec::option("format", "Str"),
+        // The file of a zip archive to read, for every reader (#117, #415).
+        ParamSpec::option("file", "Str"),
     ];
     let own = readers().iter().flat_map(|r| r.options().iter());
     for option in own.chain(SHARED_OPTIONS) {
@@ -1151,6 +1157,7 @@ mod tests {
             [
                 "path",
                 "format",
+                "file",
                 "delim",
                 "quote",
                 "decimal",
@@ -1170,9 +1177,10 @@ mod tests {
             ]
         );
         assert_eq!(position("path"), 0);
-        assert_eq!(position("widths"), 7);
-        assert_eq!(position("sheet"), 9);
-        assert_eq!(position("thousands"), 17);
+        assert_eq!(position("file"), 2);
+        assert_eq!(position("widths"), 8);
+        assert_eq!(position("sheet"), 10);
+        assert_eq!(position("thousands"), 18);
         // Every reader has a format of the table, and no two read one format.
         let mut formats = std::collections::BTreeSet::new();
         for reader in readers() {

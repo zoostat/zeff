@@ -10687,3 +10687,18 @@ Empty cells are counted with the rest, as the item asks. This is the change most
 **The reference is R's.** `tests/reference/r/fwf_read.R` reads the four files of `tests/reference/fwf/` with `readr` 2.2.0 and `read.fwf`, both already at hand for the R scripts. The continuous integration runs it again and requires the same bytes.
 
 **No new dependency.** Nothing was added to the lock file.
+
+## 18 December 2026: release 0.11.0, step 23c, packed files and `file:`
+
+**The unpacking is in the kernel.** `zeff_columns::packed` unpacks a gzip file, of one member or several, and a file of a zip archive, each up to a limit the caller gives, with the deflate of `miniz_oxide` through `flate2`, the one the Parquet writer packs with, and the zip reader of the workspace's own `zip` crate that the workbooks use. The data package's `packed` module decides what is unpacked and words the refusals, and `import` and the schema pass of `zeff check` both open a file through it, so that the check reads the columns of a `.csv.gz` file as the run does.
+
+**The limit comes from the run.** The run's file access gains `unpack_limit`, a fifth of the memory budget where the run has one, the share the budget's first rule gives a file read as text; the project's file access is given the budget the interpreter is given. Without a budget the limit is 2^32 − 1 bytes (#415).
+
+**`file:` is the third parameter.** It follows `format:` in the usage, as both say what file is read; the positions of the later parameters moved by one, held by the tests of both modules.
+
+**A zip archive ships.** `zeff:sleep.zip`, 504 bytes, holding `sleep.csv` and `sleep.json`, is written by `build-datasets` through the workspace's own zip writer, dated 1 January 1980, so that the example of `file:` in the help page runs and the same bytes are written on every machine. The tests that count the shipped files now count fifteen.
+
+**The reference files are packed by a script.** `tests/reference/packed_build.py` packs the tables with Python's standard library and lays out by hand the files no packer writes (encrypted, another method). Their packed bytes depend on the zlib at hand, so the committed files are the reference and the continuous integration does not rebuild them. `tests/reference/r/packed_read.R` reads them with base R's `gzfile` and `unz` and `jsonlite`, and the continuous integration runs it again and requires the same bytes.
+
+**No new crate.** `flate2` 1.1.11 with `rust_backend`, already in the lock file for the Parquet reader and the zip crate, is named by the kernel crate itself, which adds one line to the lock file and no package (MIT or Apache-2.0).
+

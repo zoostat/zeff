@@ -264,7 +264,7 @@ error[Z0401]: `widths` of `import` must be a List, but this is an Int
 1 | import("data/people.fwf", widths: 5)
   |                                   ^ an Int
   |
-  = help: usage: `import(path, format: Str, delim: Str, quote: Str, decimal: Str, header: Bool = true, skip: Int = 0, widths: List, positions: List, sheet: Str | Int, range: Str, columns: Vars, records: Str, encoding: Str = "utf-8", na_values: List, types: Record, names: keep | snake | List<Str> = keep, thousands: Str)`
+  = help: usage: `import(path, format: Str, file: Str, delim: Str, quote: Str, decimal: Str, header: Bool = true, skip: Int = 0, widths: List, positions: List, sheet: Str | Int, range: Str, columns: Vars, records: Str, encoding: Str = "utf-8", na_values: List, types: Record, names: keep | snake | List<Str> = keep, thousands: Str)`
 
 import("data/people.fwf", positions: [[0, 5]])
 ---
