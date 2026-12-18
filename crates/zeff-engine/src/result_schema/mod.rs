@@ -16,6 +16,7 @@
 //! step 27c. Until then such a value is reported as not yet written, and nothing is lost.
 
 pub mod json;
+mod state;
 
 use json::Json;
 use std::rc::Rc;
@@ -38,9 +39,20 @@ pub const DEEPEST: usize = 100;
 pub const VALUE_COLUMN: &str = "value";
 
 /// A result as it is written: its description, and the tables the description names by their
-/// place in this list, counted from 0.
+/// place in this list, counted from 0. A fit, and a test that leaves something for a call
+/// that follows it, has a state beside them.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Written {
+    pub description: String,
+    pub tables: Vec<Columns>,
+    pub state: Option<State>,
+}
+
+/// The state of a result: what the engine holds of its fits and test results beyond their
+/// public members, in the same form, a description and tables. It is the engine's own. It
+/// names the version of the engine that wrote it, and no other version reads it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct State {
     pub description: String,
     pub tables: Vec<Columns>,
 }
@@ -99,6 +111,8 @@ pub fn write(value: &Value) -> Result<Written, NotWritten> {
     let mut writer = Writer {
         tables: Vec::new(),
         depth: 0,
+        state_tables: Vec::new(),
+        state_values: Vec::new(),
     };
     let node = writer.node(value)?;
     let description = Json::object(vec![
@@ -107,14 +121,33 @@ pub fn write(value: &Value) -> Result<Written, NotWritten> {
         ("value", node),
     ])
     .write();
+    let state = (!writer.state_values.is_empty()).then(|| State {
+        description: Json::object(vec![
+            ("zeff_state", Json::text(crate::VERSION)),
+            ("tables", Json::count(writer.state_tables.len())),
+            ("values", Json::Array(writer.state_values)),
+        ])
+        .write(),
+        tables: writer.state_tables,
+    });
     Ok(Written {
         description,
         tables: writer.tables,
+        state,
     })
 }
 
-/// The value a description and its tables are.
+/// The value a description and its tables are, for a value that has no state.
 pub fn read(description: &str, tables: &[Columns]) -> Result<Value, Malformed> {
+    read_with_state(description, tables, None)
+}
+
+/// The value a description, its tables and its state are.
+pub fn read_with_state(
+    description: &str,
+    tables: &[Columns],
+    state: Option<&State>,
+) -> Result<Value, Malformed> {
     let json = Json::parse(description).ok_or_else(|| wrong("the description is not JSON"))?;
     match json.get("zeff_result").and_then(Json::as_count) {
         Some(version) if version == VERSION as usize => {}
@@ -134,16 +167,66 @@ pub fn read(description: &str, tables: &[Columns]) -> Result<Value, Malformed> {
     let node = json
         .get("value")
         .ok_or_else(|| wrong("the description has no `value`"))?;
+    // The state is read only by the version of the engine that wrote it.
+    let state_json = match state {
+        Some(state) => {
+            let json =
+                Json::parse(&state.description).ok_or_else(|| wrong("the state is not JSON"))?;
+            match json.get("zeff_state").and_then(Json::as_str) {
+                Some(version) if version == crate::VERSION => {}
+                Some(version) => {
+                    return Err(wrong(format!(
+                        "the state was written by Zeff {version}, and only that version reads it"
+                    )));
+                }
+                None => return Err(wrong("the state has no `zeff_state`")),
+            }
+            if json.get("tables").and_then(Json::as_count) != Some(state.tables.len()) {
+                return Err(wrong(format!(
+                    "the state does not count the {} tables beside it",
+                    state.tables.len()
+                )));
+            }
+            Some(json)
+        }
+        None => None,
+    };
+    let state_values: &[Json] = match &state_json {
+        Some(json) => json
+            .get("values")
+            .and_then(Json::as_array)
+            .ok_or_else(|| wrong("the state has no `values`"))?,
+        None => &[],
+    };
+    let state_tables: &[Columns] = state.map_or(&[], |state| state.tables.as_slice());
     let mut reader = Reader {
         tables,
         used: vec![false; tables.len()],
         depth: 0,
+        state: state.is_some().then(|| StateRead {
+            values: state_values,
+            taken: vec![false; state_values.len()],
+            tables: state_tables,
+            used: vec![false; state_tables.len()],
+        }),
     };
     let value = reader.node(node)?;
     if let Some(unused) = reader.used.iter().position(|used| !used) {
         return Err(wrong(format!(
             "table {unused} belongs to no part of the value"
         )));
+    }
+    if let Some(state) = &reader.state {
+        if let Some(unused) = state.taken.iter().position(|taken| !taken) {
+            return Err(wrong(format!(
+                "value {unused} of the state belongs to no part of the value"
+            )));
+        }
+        if let Some(unused) = state.used.iter().position(|used| !used) {
+            return Err(wrong(format!(
+                "table {unused} of the state belongs to no part of the value"
+            )));
+        }
     }
     Ok(value)
 }
@@ -156,25 +239,52 @@ pub fn table_file(index: usize) -> String {
     format!("table-{index}.arrow")
 }
 
+/// The name of the state's description among a result's files.
+pub const STATE_FILE: &str = "state.json";
+
+/// The name of table `index` of the state among a result's files.
+pub fn state_table_file(index: usize) -> String {
+    format!("state-{index}.arrow")
+}
+
+fn arrow_file(table: &Columns) -> Result<Vec<u8>, NotWritten> {
+    zeff_columns::write_arrow_file(table).map_err(|e| NotWritten::Table(e.to_string()))
+}
+
 impl Written {
-    /// The result as files: the description, then each table as an Arrow file, whose bytes
-    /// are the same on every machine.
-    pub fn files(&self) -> Result<Vec<(String, Vec<u8>)>, NotWritten> {
+    /// The public files of the result: the description, then each table as an Arrow file.
+    /// Their bytes are the same on every machine and from every engine of one version of the
+    /// schema, so their hash is a hash of the value.
+    pub fn public_files(&self) -> Result<Vec<(String, Vec<u8>)>, NotWritten> {
         let mut files = vec![(
             DESCRIPTION_FILE.to_string(),
             self.description.clone().into_bytes(),
         )];
         for (index, table) in self.tables.iter().enumerate() {
-            let bytes = zeff_columns::write_arrow_file(table)
-                .map_err(|e| NotWritten::Table(e.to_string()))?;
-            files.push((table_file(index), bytes));
+            files.push((table_file(index), arrow_file(table)?));
+        }
+        Ok(files)
+    }
+
+    /// Every file of the result: the public files, then the state and its tables where the
+    /// value has a state.
+    pub fn files(&self) -> Result<Vec<(String, Vec<u8>)>, NotWritten> {
+        let mut files = self.public_files()?;
+        if let Some(state) = &self.state {
+            files.push((
+                STATE_FILE.to_string(),
+                state.description.clone().into_bytes(),
+            ));
+            for (index, table) in state.tables.iter().enumerate() {
+                files.push((state_table_file(index), arrow_file(table)?));
+            }
         }
         Ok(files)
     }
 }
 
-/// The value the files of a result are: the description and every table it counts, under
-/// the names [`Written::files`] gives them.
+/// The value the files of a result are: the description and every table it counts, and the
+/// state with its tables where there is one, under the names [`Written::files`] gives them.
 pub fn read_files(files: &[(String, Vec<u8>)]) -> Result<Value, Malformed> {
     let file = |name: &str| -> Option<&[u8]> {
         files
@@ -182,26 +292,41 @@ pub fn read_files(files: &[(String, Vec<u8>)]) -> Result<Value, Malformed> {
             .find(|(n, _)| n == name)
             .map(|(_, bytes)| bytes.as_slice())
     };
+    let tables_named =
+        |name: &dyn Fn(usize) -> String, of: &str| -> Result<Vec<Columns>, Malformed> {
+            let mut tables = Vec::new();
+            while let Some(bytes) = file(&name(tables.len())) {
+                let at = tables.len();
+                let read = zeff_columns::read_arrow_file(bytes)
+                    .map_err(|e| wrong(format!("table {at}{of} is not an Arrow file: {e}")))?;
+                if !read.changes.is_empty() {
+                    return Err(wrong(format!(
+                        "table {at}{of} holds a column this engine did not write"
+                    )));
+                }
+                tables.push(read.table);
+            }
+            Ok(tables)
+        };
     let description =
         file(DESCRIPTION_FILE).ok_or_else(|| wrong(format!("there is no `{DESCRIPTION_FILE}`")))?;
     let description =
         std::str::from_utf8(description).map_err(|_| wrong("the description is not text"))?;
-    let mut tables = Vec::new();
-    while let Some(bytes) = file(&table_file(tables.len())) {
-        let read = zeff_columns::read_arrow_file(bytes)
-            .map_err(|e| wrong(format!("table {} is not an Arrow file: {e}", tables.len())))?;
-        if !read.changes.is_empty() {
-            return Err(wrong(format!(
-                "table {} holds a column this engine did not write",
-                tables.len()
-            )));
-        }
-        tables.push(read.table);
-    }
-    if files.len() != tables.len() + 1 {
+    let tables = tables_named(&table_file, "")?;
+    let state = match file(STATE_FILE) {
+        Some(state) => Some(State {
+            description: std::str::from_utf8(state)
+                .map_err(|_| wrong("the state is not text"))?
+                .to_string(),
+            tables: tables_named(&state_table_file, " of the state")?,
+        }),
+        None => None,
+    };
+    let counted = 1 + tables.len() + state.as_ref().map_or(0, |state| 1 + state.tables.len());
+    if files.len() != counted {
         return Err(wrong("there is a file that is no part of the result"));
     }
-    read(description, &tables)
+    read_with_state(description, &tables, state.as_ref())
 }
 
 /// The plain types a list's items are written under as one column, and each type's name.
@@ -220,6 +345,9 @@ fn plain_kind(value: &Value) -> Option<&'static str> {
 struct Writer {
     tables: Vec<Columns>,
     depth: usize,
+    /// The state of the fits and test results met so far, and the tables it names.
+    state_tables: Vec<Columns>,
+    state_values: Vec<Json>,
 }
 
 impl Writer {
@@ -260,6 +388,24 @@ impl Writer {
             return Err(NotWritten::Deep);
         }
         Ok(())
+    }
+
+    /// Keep the state `write` makes, whose tables go beside the state and not beside the
+    /// description, and give its number: the member `state` of the value it belongs to.
+    fn state(
+        &mut self,
+        write: impl FnOnce(&mut Writer) -> Result<Json, NotWritten>,
+    ) -> Result<Json, NotWritten> {
+        let mut state = Writer {
+            tables: std::mem::take(&mut self.state_tables),
+            depth: self.depth,
+            state_tables: Vec::new(),
+            state_values: Vec::new(),
+        };
+        let value = write(&mut state)?;
+        self.state_tables = state.tables;
+        self.state_values.push(value);
+        Ok(Json::count(self.state_values.len() - 1))
     }
 
     fn printed(&mut self, table: &Table) -> Result<Json, NotWritten> {
@@ -563,8 +709,20 @@ impl Writer {
                     ("file", Json::optional_text(failure.file.as_deref())),
                 ],
             ),
-            Value::Fit(_) => return Err(NotWritten::Later("Fit")),
-            Value::TestResult(_) => return Err(NotWritten::Later("TestResult")),
+            Value::Fit(fit) => {
+                let mut members = state::fit_public(fit, self)?;
+                members.push(("state", self.state(|w| state::fit_state(fit, w))?));
+                Self::typed("Fit", members)
+            }
+            Value::TestResult(test) => {
+                let mut members = state::test_public(test, self)?;
+                let state = match &test.follow_up {
+                    Some(follow_up) => self.state(|w| state::test_state(follow_up, w))?,
+                    None => Json::Null,
+                };
+                members.push(("state", state));
+                Self::typed("TestResult", members)
+            }
             Value::Plot(_) => return Err(NotWritten::Later("Plot")),
             Value::Formula(_) => return Err(NotWritten::Later("Formula")),
             Value::Dag(_) => return Err(NotWritten::Later("Dag")),
@@ -582,6 +740,17 @@ struct Reader<'a> {
     /// Each table is a part of one value.
     used: Vec<bool>,
     depth: usize,
+    /// The state beside the description, where there is one.
+    state: Option<StateRead<'a>>,
+}
+
+/// The state as it is read: its values, each the state of one fit or test result, and its
+/// tables, each a part of one of them.
+struct StateRead<'a> {
+    values: &'a [Json],
+    taken: Vec<bool>,
+    tables: &'a [Columns],
+    used: Vec<bool>,
 }
 
 fn member<'j>(node: &'j Json, name: &str) -> Result<&'j Json, Malformed> {
@@ -633,7 +802,65 @@ fn texts_of(node: &Json, name: &str) -> Result<Vec<String>, Malformed> {
         .collect()
 }
 
-impl Reader<'_> {
+impl<'a> Reader<'a> {
+    fn deeper(&mut self) -> Result<(), Malformed> {
+        self.depth += 1;
+        if self.depth > DEEPEST {
+            return Err(wrong("the value nests too deeply"));
+        }
+        Ok(())
+    }
+
+    /// Read a fit or a test result from its node and its state: `read` is given the state the
+    /// node's `state` numbers, or none where that is `null`, and readers of the public tables
+    /// and of the state's.
+    fn with_state<T>(
+        &mut self,
+        node: &Json,
+        read: impl FnOnce(Option<&Json>, &mut Reader<'a>, &mut Reader<'a>) -> Result<T, Malformed>,
+    ) -> Result<T, Malformed> {
+        let index = match member(node, "state")? {
+            Json::Null => None,
+            index => Some(
+                index
+                    .as_count()
+                    .ok_or_else(|| wrong("`state` is neither a count nor null"))?,
+            ),
+        };
+        let Some(index) = index else {
+            let mut none = Reader {
+                tables: &[],
+                used: Vec::new(),
+                depth: self.depth,
+                state: None,
+            };
+            return read(None, self, &mut none);
+        };
+        let Some(state) = self.state.as_mut() else {
+            return Err(wrong(
+                "the value has a state, which is not beside it: only the engine that wrote the result reads it whole",
+            ));
+        };
+        let value = state
+            .values
+            .get(index)
+            .ok_or_else(|| wrong(format!("the state has no value {index}")))?;
+        if std::mem::replace(&mut state.taken[index], true) {
+            return Err(wrong(format!("value {index} of the state is named twice")));
+        }
+        let mut of_state = Reader {
+            tables: state.tables,
+            used: std::mem::take(&mut state.used),
+            depth: self.depth,
+            state: None,
+        };
+        let out = read(Some(value), self, &mut of_state);
+        if let Some(state) = self.state.as_mut() {
+            state.used = of_state.used;
+        }
+        out
+    }
+
     /// The table a member names, which no other part of the value may name.
     fn table(&mut self, node: &Json, name: &str) -> Result<&Columns, Malformed> {
         let index = count_of(node, name)?;
@@ -928,6 +1155,18 @@ impl Reader<'_> {
                     .map_err(|_| wrong("a line is too large"))?,
                 file: optional_text_of(node, "file")?,
             }),
+            "Fit" => {
+                let fit = self.with_state(node, |state, p, s| {
+                    let state = state.ok_or_else(|| wrong("a fit has no state"))?;
+                    state::fit_restore(node, state, p, s)
+                })?;
+                Value::Fit(Rc::new(fit))
+            }
+            "TestResult" => {
+                let test =
+                    self.with_state(node, |state, p, s| state::test_restore(node, state, p, s))?;
+                Value::TestResult(Rc::new(test))
+            }
             other => {
                 return Err(wrong(format!(
                     "`{other}` is no type of this version of the schema"

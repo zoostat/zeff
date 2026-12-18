@@ -10,11 +10,14 @@ A result is one description and any number of tables, none included.
 
 - The description is a JSON object in UTF-8. It says what type the value is and holds everything of the value that is not a column of data.
 - A table is an Arrow file of the Zeff Parquet profile, version 1 (`zeff_parquet_profile.md`): every column under its type's extension name, with its labels, levels and metadata. The description names a table by its number, counted from 0.
-- As files, the description is `result.json` and table `k` is `table-<k>.arrow`. A result has no other file.
+- As files, the description is `result.json` and table `k` is `table-<k>.arrow`. These are the public files of a result.
+- A fitted model, and a test that leaves something for a call that follows it, has a state beside them: `state.json` and `state-<k>.arrow` (section 9). The state is the engine's own and no part of the schema.
 
 A value that is written is read back as the same value: every number to the last bit, every text, every frame with its columns' types, levels, labels and declarations. The files of one value are the same bytes on every machine and from every engine of one version of the schema, so the hash of the files is a hash of the value.
 
 The version is the member `zeff_result`. A member may be added to a type of version 1, and a reader passes by a member it does not know. No member of version 1 is removed or changes its meaning. A type may be added, and a reader that does not know a type refuses the value. The version changes only with an edition of the language.
+
+Until Zeff 1.0 the language is in its preview edition, and so is this schema: a release may change it, and its notes then say what changed.
 
 ## 2. The description
 
@@ -70,9 +73,11 @@ Each value is an object with the member `type` and the members of its row.
 | `Term` | `name` | A term of a model by its name, such as `educ:female` |
 | `Type` | `name`, `format` | A type's name as the language writes it. `format` is the format of a Date or DateTime type, or `null` |
 | `Distribution` | `family`, and the members of its kind | Section 6 |
+| `Fit` | `kind`, `coefficients`, `summary` and the members of section 7 | A fitted model |
+| `TestResult` | `method`, `statistic`, `p_value` and the members of section 8 | The result of a test |
 | `Failed` | `code`, `message`, `line`, `file` | What `attempt` keeps of a failure: the diagnostic's code and message, the line, and the file when the line is in a module of `functions/`, which is `null` when it is in the script that ran |
 
-Fitted models, test results, plots, formulas, causal graphs and functions are added to version 1 before Zeff 0.11.0 is released, each with its row here. Until then the engine does not write such a value.
+Plots, formulas, causal graphs and functions are added to version 1 before Zeff 0.11.0 is released, each with its row here. Until then the engine does not write such a value.
 
 A value may nest 100 deep: a value in a list is 2 deep. The engine writes none deeper and reads none deeper.
 
@@ -131,7 +136,77 @@ A distribution of a family has `family`, the family's name as `dist.` writes it,
 | `truncated` | `of`, the distribution that is truncated, and `lower` and `upper`, each a Float |
 | `mixture` | `parts`, a list of objects, each a `weight` and the distribution `of` that part |
 
-## 7. What a reader may rely on
+## 7. A fitted model
+
+A value of type `Fit` is what `reg`, `ivreg` or `glm` gives. Its public members are what the result interface of the language gives: the coefficient table, the measures of fit and the printed summary.
+
+| Member | Value |
+|---|---|
+| `kind` | The type of the fit as the language names it: `RegFit`, `IvFit` or `GlmFit` |
+| `name` | The name the fit was bound to, or `null` |
+| `method` | The function that fitted it, as `reg` |
+| `formula` | The model as it is written, `wage ~ educ + exper` |
+| `coefficients` | The number of the coefficient table (below) |
+| `omitted` | The terms left out as collinear |
+| `se_kind` | The standard errors in words, as the summary prints them |
+| `level` | The level of the confidence intervals, `0.95` |
+| `n` | The rows used, which `n_obs` gives |
+| `dropped` | The rows left out for a missing value |
+| `dropped_in` | A list of objects, each a `variable` and the `rows` left out for it |
+| `df_residual` | The residual degrees of freedom |
+| `frame_rows` | The rows of the frame the fit was made on |
+| `r_squared`, `adjusted_r_squared` | Each a Float, or `null` where the fit has none |
+| `r_squared_within`, `adjusted_r_squared_within` | The same within the fixed effects, or `null` |
+| `log_likelihood`, `residual_sum_of_squares`, `sigma`, `condition_number` | Each a Float |
+| `singletons` | The rows left out as the only row of a level of a fixed effect |
+| `absorbed_parameters` | The parameters the fixed effects take |
+| `levels` | A list of objects, each a `variable` of the model that is a category and its `levels` in order |
+| `notes`, `warnings` | The lines the fit printed with its summary |
+| `summary` | The printed summary, a value of type `Table` |
+| `state` | The number of the fit's state (section 9) |
+
+The coefficient table has a row for each term with an estimate, in the model's order, and seven columns: `term`, the term's name, and `estimate`, `std_error`, `statistic`, `p_value`, `ci_lower` and `ci_upper`, each a Float at full precision. A figure that could not be computed is a missing value.
+
+The covariance matrix, the residuals, the fitted values and the leverages are in the state at this version. A tool that needs them asks the engine: `fit.vcov()`, `fit.residuals()`, `fit.fitted()` and `fit.influence()` give each as a value of this schema.
+
+## 8. A test result
+
+A value of type `TestResult` is what a test such as `t_test`, `anova` or `chi2_test` gives: every figure it holds and every line it prints.
+
+| Member | Value |
+|---|---|
+| `method` | The function, as `t_test` |
+| `title` | The title line |
+| `hypotheses` | An object of `h0` and `h1` in words and `symbols`, a list of the two in symbols or `null`. `null` for a test that states none |
+| `alternative` | `"two_sided"`, `"less"` or `"greater"` |
+| `header` | The lines printed under the title |
+| `table` | The table the test prints, a value of type `Table`, or `null` |
+| `estimate` | The estimate, an object (below), or `null` |
+| `statistic` | An object of `name`, as `t`, `value`, and `df`, a list of its degrees of freedom, which may be empty |
+| `p_value` | A Float |
+| `terms` | For a test of several terms, a list of objects, each a `term`, its `statistic`, its `p_value`, and its `effect`, `estimate` and `std_error`, each of which may be `null` |
+| `effect` | The effect size, an object as `estimate` is, or `null` |
+| `level` | The level of the confidence intervals |
+| `alpha` | The level of significance of the decision line, or `null` for a test that prints none |
+| `after`, `notes` | The lines printed under the figures |
+| `n` | The rows used |
+| `dropped` | The rows left out for a missing value |
+| `state` | The number of the test's state (section 9), or `null` for a test that leaves nothing for a later call |
+
+An estimate is an object of `label`, what is estimated in words, `value`, `ci`, a list of the lower and the upper limit or `null`, `decimals`, the places it is printed to, `std_error` or `null`, and `reached`, the level its interval reached where that is not the level asked, or `null`.
+
+## 9. The state
+
+The engine can read a result back as the value it was, to answer `fit.predict()` or `fit.margins()` from a fit kept in its cache. For that a fit needs more than its public members: its covariance matrix, the vectors over its rows, its model, and the frame it was fitted on. A test needs what it left for `posthoc` or a plot. That is the state.
+
+- The state is `state.json`, with tables `state-<k>.arrow`, beside the public files. It has the same form as they do, JSON and Arrow tables.
+- Its member `zeff_state` is the version of the engine that wrote it. Only that version reads it. Another version computes the value again.
+- It is no part of the schema. Its members may change with any release, and no other tool should read it.
+- The public files do not depend on it: they are the same bytes whether the state is beside them or not, and the hash of a result is the hash of its public files.
+
+The member `state` of a fit or a test is the number of its value in the state's list `values`, counted from 0.
+
+## 10. What a reader may rely on
 
 - The description alone says the type of every part of the value and how large each frame, column, list and table is.
 - A reader that knows only Arrow reads every table.

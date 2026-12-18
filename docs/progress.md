@@ -124,3 +124,13 @@ Steps 11 and 12 closed the loopholes of #231 in the engine. A script writes into
 
 **Next.** Step 27b, `[engine]` (model 1 · high): the schema of results, fits and test results.
 
+## 18 December 2026, step 27b: fits and test results in the schema of results
+
+**Done.** A fitted model and a test result are written in the schema and read back as the same value, field by field. A fit has two parts. Its public members are what the result interface gives: the coefficient table as an Arrow table at full precision, the measures of fit and the printed summary. Its state is the rest the engine holds: the covariance matrix, the vectors over its rows, the model, the frame it was fitted on, the fixed effects, the first stages. The state is JSON and Arrow like the rest, lies beside the public files as `state.json` and `state-<k>.arrow`, names the engine's version and is read only by that version. A test result is public whole, apart from what it leaves for a later call. The page gained sections 7 to 9.
+
+**Green.** The full routine: 10 parts in 12.6 minutes, 3,706 tests passed and 20 ignored in 459 test programs. One test was added after it, of the 35 methods on a value read back, and its file was run again: 17 pass. Both lints clean, and the lint of the browser build. The web tests: 13, 1 and 10 pass. The engine file is 4,116.7 kB as sent, the readers' file 2,157.7 kB, a cold start 53.3 ms, and all three limits hold. The conformance report gained 64 lines and changed the two that digest its script, and the 918 lines of earlier steps are unchanged. Against R: the coefficient table read by `arrow` agrees with `lm` to 3.7e-13, and the Welch test with `t.test` to twelve digits.
+
+**For the owner.** One choice was taken by the recommended option and is his to overturn: until Zeff 1.0 the schema is in preview with the language, so a release may still change it and its notes then say so. Without that, the names of every member of a fit and a test would be fixed from today. The covariance matrix and the residuals of a fit are in the engine's state and not yet public members: they can be added to the public part whenever Zemp or an export needs them, and nothing else changes.
+
+**Next.** Step 27c, `[engine]` (model 1 · high): the schema of results, plots, formulas, graphs and functions, and the whole suite.
+

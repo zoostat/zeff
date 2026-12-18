@@ -2114,3 +2114,7 @@ The note says what was added to the benchmark suite and what was measured on the
 ## 18 December 2026 — zeff_result_schema.md, new; zeff_engine_specification.md, section 8.3, point 5; README.md: the Zeff result schema, version 1, for the plain kinds (release 0.11.0, step 27)
 
 The page `docs/spec/zeff_result_schema.md` is new: version 1 of the schema section 8.3, point 5, requires, published with the step that builds it. It gives the rule of the schema, the description and its numbers, the types and their members, the tables, a printed table and a distribution. Fits, test results, plots, formulas, graphs and functions are added by steps 27b and 27c, and the page says so. Point 5 now names the page, as section 8.7 names the page of the Parquet profile. No behaviour the specification fixed is changed. The README's table of normative documents gains the two public pages, the profile's among them, which was not listed.
+
+## 18 December 2026 — zeff_result_schema.md, sections 1, 3 and 7 to 10: fits and test results, the state, and the preview (release 0.11.0, step 27b)
+
+The page gains section 7, the public members of a fitted model with its coefficient table, section 8, those of a test result, and section 9, the state: the engine's own files beside a result, which are no part of the schema. Section 3 lists the two types, and the old section 7 is section 10. Section 1 names the state's files and says that until Zeff 1.0 the schema is in preview with the language, as the edition is. No other document changes.

@@ -1,0 +1,79 @@
+---
+source: crates/zeff-engine/tests/result_schema.rs
+expression: written.description
+---
+{
+  "zeff_result": 1,
+  "tables": 1,
+  "value": {
+    "type": "TestResult",
+    "method": "t_test",
+    "title": "t_test: Welch two-sample, wage by female",
+    "hypotheses": {
+      "h0": "the population means of wage are equal in male and female",
+      "h1": "the population means of wage differ between male and female",
+      "symbols": ["μ(male) − μ(female) = 0", "μ(male) − μ(female) ≠ 0"]
+    },
+    "alternative": "two_sided",
+    "header": [],
+    "table": {
+      "type": "Table",
+      "title": "",
+      "before": [],
+      "columns": [
+        {
+          "name": "group",
+          "align": "left"
+        },
+        {
+          "name": "N",
+          "align": "right"
+        },
+        {
+          "name": "mean",
+          "align": "right"
+        },
+        {
+          "name": "sd",
+          "align": "right"
+        }
+      ],
+      "rows": 2,
+      "cells": 0,
+      "rules": [],
+      "after": [],
+      "more": [],
+      "behind": null
+    },
+    "estimate": {
+      "label": "difference (male − female)",
+      "value": 4.749669418166068,
+      "ci": [3.7063778978071706, 5.792960938524965],
+      "decimals": 3,
+      "std_error": 0.5320957273252889,
+      "reached": null
+    },
+    "statistic": {
+      "name": "t",
+      "value": 8.926343840499264,
+      "df": [3132.9322632462154]
+    },
+    "p_value": 7.337582038060446e-19,
+    "terms": [],
+    "effect": {
+      "label": "Hedges' g",
+      "value": 0.3158451371413452,
+      "ci": [0.2454060022388746, 0.3862842720438158],
+      "decimals": 2,
+      "std_error": 0.03593899452137157,
+      "reached": null
+    },
+    "level": 0.95,
+    "alpha": 0.05,
+    "after": [],
+    "notes": [],
+    "n": 3144,
+    "dropped": 39,
+    "state": null
+  }
+}

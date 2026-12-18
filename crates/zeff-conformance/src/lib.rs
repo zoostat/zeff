@@ -5236,8 +5236,9 @@ pub fn scripts() -> Vec<String> {
 
 /// Results in the schema of results, version 1 (release 0.11.0, step 27; Engine and Project
 /// Specification, section 8.3, point 5): every value a script prints and every frame it binds,
-/// written as its description and its Arrow tables. The four targets prove the files the
-/// same bytes, which the result hashes of the run record and the result cache rest on.
+/// written as its description and its Arrow tables, and for a fit and a test the state the
+/// engine restores it from (step 27b). The four targets prove the files the same bytes,
+/// which the result hashes of the run record and the result cache rest on.
 fn result_cases() -> Vec<Line> {
     use std::path::Path;
     use zeff_engine::control::Control;
@@ -5276,6 +5277,15 @@ print(w.describe())
 print(w.tabulate(female))
 print(early.select(before))
 print(e.describe())
+let recent = w.where(year >= 2019)
+print(recent.reg(log(wage) ~ educ + exper^2 + female * union + industry, se: robust))
+print(recent.reg(wage ~ educ + exper, fe: firm + year, cluster: firm, weights: hours, weight_type: analytic))
+print(recent.ivreg(log(wage) ~ educ + exper, instruments: educ ~ age + hours, fe: year, cluster: worker, first: true))
+print(recent.glm(union ~ educ + exper + industry, family: binomial, link: probit, cluster: worker))
+print(recent.t_test(wage, group: female))
+print(recent.anova(wage, group: industry))
+print(recent.anova(wage ~ industry * female))
+print(recent.glm(union ~ educ + exper, family: binomial).curve(type: roc))
 ";
     let (outcome, showing) = run_script_showing(
         &fs,
@@ -5305,7 +5315,16 @@ print(e.describe())
         match write(value).and_then(|written| written.files()) {
             Ok(files) => {
                 for (file, content) in files {
-                    lines.push(bytes(&format!("results/{name}/{file}"), &content));
+                    // The state names the engine's version, which is no part of the case.
+                    if file == zeff_engine::result_schema::STATE_FILE {
+                        let state = String::from_utf8_lossy(&content).replace(
+                            &format!("\"zeff_state\": \"{}\"", zeff_engine::VERSION),
+                            "\"zeff_state\": \"(the engine's version)\"",
+                        );
+                        lines.push(text(&format!("results/{name}/{file}"), &state));
+                    } else {
+                        lines.push(bytes(&format!("results/{name}/{file}"), &content));
+                    }
                 }
             }
             Err(error) => lines.push(text(&format!("results/{name}"), &error.to_string())),

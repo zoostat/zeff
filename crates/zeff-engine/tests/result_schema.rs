@@ -6,13 +6,17 @@
 
 use proptest::prelude::*;
 use std::path::Path;
+use std::rc::Rc;
 use zeff_columns::{Column, Table as Columns};
-use zeff_core::value::{Align, Behind, Distribution, Failure, Frame, Table, TypeValue, Value};
+use zeff_core::value::{
+    Align, Behind, Distribution, Failure, Fit, Frame, Table, TestResult, TypeValue, Value,
+};
 use zeff_engine::control::Control;
 use zeff_engine::fs::MemoryFileSystem;
 use zeff_engine::project::Project;
 use zeff_engine::result_schema::{
-    DEEPEST, INLINE_ITEMS, Malformed, NotWritten, VERSION, Written, read, read_files, write,
+    DEEPEST, INLINE_ITEMS, Malformed, NotWritten, State, VERSION, Written, read, read_files,
+    read_with_state, write,
 };
 use zeff_engine::run::{RunOptions, run_script_showing};
 
@@ -33,6 +37,8 @@ fn same(a: &Value, b: &Value) -> bool {
         (Value::Record(x), Value::Record(y)) => {
             x.len() == y.len() && x.iter().zip(y).all(|((m, x), (n, y))| m == n && same(x, y))
         }
+        (Value::Fit(x), Value::Fit(y)) => same_fit(x, y),
+        (Value::TestResult(x), Value::TestResult(y)) => same_test(x, y),
         (Value::Mapping(x), Value::Mapping(y)) => {
             x.len() == y.len()
                 && x.iter()
@@ -62,15 +68,84 @@ fn same_table(a: &Table, b: &Table) -> bool {
         }
 }
 
+/// A frame as its file gives it back. Two frames of the same values print alike for the
+/// debugger once both have been through a file, whatever each was cut or gathered from.
+fn through_a_file(frame: &Frame) -> Frame {
+    let file = zeff_columns::write_arrow_file(&frame.table).unwrap();
+    Frame {
+        table: Rc::new(zeff_columns::read_arrow_file(&file).unwrap().table),
+        name: frame.name.clone(),
+    }
+}
+
+fn frames_through_files(table: &mut Table) {
+    if let Some(behind) = &mut table.behind {
+        behind.0 = through_a_file(&behind.0);
+    }
+    table.more.iter_mut().for_each(frames_through_files);
+}
+
+/// Two fits are the same fit: every field, as the debugger prints it, which tells `-0`
+/// from `0` and takes any value that is not a number for any other, and the frame each was
+/// fitted on. This compares the structures and owes nothing to the schema's own writer.
+fn same_fit(a: &Fit, b: &Fit) -> bool {
+    let plain = |fit: &Fit| {
+        let mut fit = fit.clone();
+        if let Some(source) = &mut fit.source {
+            source.frame = through_a_file(&source.frame);
+        }
+        frames_through_files(&mut fit.summary);
+        if let Some(instrumented) = &mut fit.instrumented {
+            let mut inner = (**instrumented).clone();
+            inner.first.iter_mut().for_each(frames_through_files);
+            *instrumented = Rc::new(inner);
+        }
+        format!("{fit:?}")
+    };
+    let frames = match (&a.source, &b.source) {
+        (None, None) => true,
+        (Some(a), Some(b)) => same_frame(&a.frame, &b.frame),
+        _ => false,
+    };
+    frames && plain(a) == plain(b)
+}
+
+fn same_test(a: &TestResult, b: &TestResult) -> bool {
+    let plain = |test: &TestResult| {
+        let mut test = test.clone();
+        if let Some(table) = &mut test.table {
+            frames_through_files(table);
+        }
+        format!("{test:?}")
+    };
+    plain(a) == plain(b)
+}
+
 /// Write the value, read it back in memory and through its files, and write what was read:
 /// each must be the value, and the files the same bytes.
 fn round(value: &Value) -> Written {
     let written = write(value).unwrap_or_else(|e| panic!("{e}: {value:?}"));
-    let back = read(&written.description, &written.tables)
-        .unwrap_or_else(|e| panic!("{e}\n{}", written.description));
+    let back = read_with_state(
+        &written.description,
+        &written.tables,
+        written.state.as_ref(),
+    )
+    .unwrap_or_else(|e| panic!("{e}\n{}", written.description));
     assert!(same(&back, value), "read in memory:\n{back:?}\n{value:?}");
+    // The value read back prints as the value did.
+    assert_eq!(
+        zeff_core::display::show(&back),
+        zeff_core::display::show(value)
+    );
     let files = written.files().unwrap();
-    assert_eq!(files.len(), written.tables.len() + 1);
+    let of_state = written
+        .state
+        .as_ref()
+        .map_or(0, |state| 1 + state.tables.len());
+    assert_eq!(files.len(), written.tables.len() + 1 + of_state);
+    // The public files are the first of them and do not change with the state.
+    let public = written.public_files().unwrap();
+    assert!(public[..] == files[..public.len()]);
     let from_files = read_files(&files).unwrap_or_else(|e| panic!("{e}\n{}", written.description));
     assert!(
         same(&from_files, value),
@@ -435,25 +510,392 @@ fn a_long_list_of_one_plain_type_is_a_column_and_any_other_list_is_its_items() {
     );
 }
 
-/// The kinds whose part of the schema is built in steps 27b and 27c are reported, by the
-/// name of their type, and nothing is written for them.
+/// The kinds whose part of the schema is built in step 27c are reported, by the name of
+/// their kind, and nothing is written for them.
 #[test]
 fn a_kind_of_a_later_step_is_reported_and_not_written() {
     let (fs, project) = project();
-    let script = "let w = dataset(wages)\nprint(w.reg(wage ~ educ))\nprint(w.t_test(wage, group: female))\nprint(wage ~ educ)\nprint({n: 1, fit: w.reg(wage ~ educ)})\n";
+    let script = "let w = dataset(wages)\nprint(wage ~ educ)\nprint({n: 1, model: wage ~ educ})\nprint(w.scatter(educ, wage))\n";
     let values = values_of(&fs, &project, script);
     let later: Vec<Result<Written, NotWritten>> = values.iter().map(write).collect();
-    assert_eq!(later[0], Err(NotWritten::Later("Fit")));
-    assert_eq!(later[1], Err(NotWritten::Later("TestResult")));
-    assert_eq!(later[2], Err(NotWritten::Later("Formula")));
+    assert_eq!(later[0], Err(NotWritten::Later("Formula")));
     // A value inside another is met where it lies, and nothing of the outer one is written.
-    assert_eq!(later[3], Err(NotWritten::Later("Fit")));
-    assert!(later[4].is_ok(), "the frame `w`");
-    assert_eq!(later.len(), 5);
+    assert_eq!(later[1], Err(NotWritten::Later("Formula")));
+    assert_eq!(later[2], Err(NotWritten::Later("Plot")));
+    assert!(later[3].is_ok(), "the frame `w`");
+    assert_eq!(later.len(), 4);
     assert_eq!(
-        NotWritten::Later("Fit").to_string(),
-        "a value of type Fit is not yet in the schema of results"
+        NotWritten::Later("Plot").to_string(),
+        "a value of type Plot is not yet in the schema of results"
     );
+}
+
+/// Every kind of fit and of test result, with what the engine's own tests of fits try by
+/// hand: fixed effects, one and several, each type of weight, clusters, instruments with
+/// their first stages, the two links, and the tests that leave something for a call that
+/// follows them.
+const FITS: &str = r#"let w = dataset(wages).where(year >= 2019)
+let plain = w.reg(log(wage) ~ educ + exper + female)
+print(plain)
+print(w.reg(log(wage) ~ educ + exper^2 + female * union + industry, se: robust))
+print(w.reg(wage ~ educ + exper, fe: firm, cluster: firm))
+print(w.reg(wage ~ educ + exper, fe: firm + year, weights: hours, weight_type: analytic))
+print(w.reg(wage ~ educ + exper + category(year), weights: educ, weight_type: frequency, se: hc3))
+print(w.ivreg(log(wage) ~ educ + exper, instruments: educ ~ age, se: robust))
+print(w.ivreg(log(wage) ~ educ + exper, instruments: educ ~ age + hours, fe: year, cluster: worker, first: true))
+let lg = w.glm(union ~ educ + exper + female, family: binomial)
+print(lg)
+print(w.glm(union ~ educ + exper + industry, family: binomial, link: probit, cluster: worker, weights: hours))
+print(w.t_test(wage, group: female))
+print(w.t_test(wage, mu: 25))
+print(w.anova(wage, group: industry))
+print(w.anova(wage ~ industry * female))
+print(plain.margins(educ))
+print(lg.margins(educ))
+print(lg.curve(type: roc))
+print(w.chi2_test(union, female))
+print(w.wilcoxon_test(wage, group: female))
+print(plain.test(educ == 0.1))
+print(w.variance_test(wage, group: female))
+print(w.proportion_test(union, p: 0.2))
+print(w.kruskal_test(wage, group: industry))
+print(w.fisher_test(union, female))
+print(w.add(a = union == 1, b = exper > 8).mcnemar_test(a, b))
+print(w.ks_test(wage, dist.normal(mean: 27, sd: 14)))
+print(w.anova(wage, group: industry).posthoc())
+print(plain.derive(ratio = educ / exper))
+print([plain, lg])
+print({first: plain, test: w.t_test(wage, mu: 25), n: 3})
+"#;
+
+fn fits() -> Vec<Value> {
+    let (fs, project) = project();
+    let mut values = values_of(&fs, &project, FITS);
+    // The frame `w` comes last and is not one of them.
+    assert!(matches!(values.pop(), Some(Value::Frame(_))));
+    values
+}
+
+#[test]
+fn every_kind_of_fit_and_test_is_read_back_field_by_field() {
+    let values = fits();
+    assert_eq!(values.len(), 29);
+    let (mut fitted, mut tested, mut with_state) = (0, 0, 0);
+    let mut kinds = std::collections::BTreeSet::new();
+    for value in &values {
+        let written = round(value);
+        match value {
+            Value::Fit(fit) => {
+                fitted += 1;
+                kinds.insert(fit.kind);
+                // A fit always has a state, and its coefficient table is the first table.
+                assert!(written.state.is_some());
+                let coefficients = &written.tables[0];
+                assert_eq!(coefficients.rows(), fit.terms.len());
+                assert_eq!(
+                    coefficients.names(),
+                    [
+                        "term",
+                        "estimate",
+                        "std_error",
+                        "statistic",
+                        "p_value",
+                        "ci_lower",
+                        "ci_upper"
+                    ]
+                );
+                let estimates: Vec<f64> = coefficients
+                    .column("estimate")
+                    .unwrap()
+                    .as_floats()
+                    .unwrap()
+                    .map(|x| x.unwrap_or(f64::NAN))
+                    .collect();
+                assert!(
+                    estimates
+                        .iter()
+                        .zip(&fit.estimates)
+                        .all(|(a, b)| a.to_bits() == b.to_bits() || (a.is_nan() && b.is_nan()))
+                );
+            }
+            Value::TestResult(test) => {
+                tested += 1;
+                // A test has a state exactly when it leaves something for a later call.
+                assert_eq!(written.state.is_some(), test.follow_up.is_some());
+                with_state += usize::from(test.follow_up.is_some());
+            }
+            Value::List(_) | Value::Record(_) => assert!(written.state.is_some()),
+            // What a call on a fit or a test prints, which has no state.
+            Value::Table(_) => assert!(written.state.is_none()),
+            other => panic!("{}", other.type_name()),
+        }
+    }
+    assert_eq!(
+        kinds.into_iter().collect::<Vec<_>>(),
+        ["GlmFit", "IvFit", "RegFit"]
+    );
+    assert!(fitted >= 9, "{fitted} fits");
+    assert!(tested >= 15, "{tested} tests");
+    assert!(with_state >= 4, "{with_state} tests with a state");
+}
+
+struct NoFiles;
+
+impl zeff_core::runtime::Files for NoFiles {
+    fn read(
+        &self,
+        _: &str,
+        _: zeff_diagnostics::Span,
+        name: &str,
+    ) -> Result<Vec<u8>, zeff_core::runtime::Fail> {
+        unreachable!("no file is read: {name}")
+    }
+}
+
+/// What a method gives on `receiver` with the arguments named in `more` and every other left
+/// out: the value or the error it stops with, and what it prints and notes.
+fn called(
+    function: &zeff_core::runtime::Function,
+    receiver: &Value,
+    more: &[(&str, Value)],
+) -> (Result<Value, String>, String) {
+    use zeff_diagnostics::{Source, Sources, Span};
+    let script = "let x = fit.method()\n";
+    let mut output = String::new();
+    let mut messages = Vec::new();
+    let mut random = zeff_core::runtime::Randomness::default();
+    let mut sources = Sources::new();
+    sources.add(Source::new("t.zeff", script));
+    let mut values = vec![None; function.spec.params.len()];
+    values[0] = Some(receiver.clone());
+    for (name, value) in more {
+        let at = function.spec.params.iter().position(|p| p.name == *name);
+        values[at.expect("a parameter of the method")] = Some(value.clone());
+    }
+    let mut ctx = zeff_core::runtime::CallContext {
+        files: &NoFiles,
+        script: "t.zeff",
+        text: script,
+        columns_used: Vec::new(),
+        frame: None,
+        group_rows: None,
+        callee_span: Span::new(12, 18),
+        arg_spans: vec![Some(Span::new(8, 11)); values.len()],
+        rest_spans: Vec::new(),
+        definition_spans: Vec::new(),
+        output: &mut output,
+        messages: &mut messages,
+        random: &mut random,
+        statement: 1,
+        width: zeff_core::display::PAGE_WIDTH,
+        shown: None,
+    };
+    let outcome = (function.body)(
+        &mut ctx,
+        zeff_core::runtime::Args {
+            values,
+            rest: Vec::new(),
+            definitions: Vec::new(),
+        },
+    )
+    .map_err(|e| e.render(&sources));
+    let notes: Vec<String> = messages.iter().map(|m| format!("{m:?}")).collect();
+    (outcome, format!("{output}\n{}", notes.join("\n")))
+}
+
+/// Every method of the result interface that can be called on a fit or a test with no
+/// further argument gives, on the value read back from its files, what it gives on the
+/// value itself: the same value or the same refusal, the same print and the same notes.
+#[test]
+fn every_method_gives_the_same_on_the_value_read_back() {
+    let methods: Vec<zeff_core::runtime::Function> = zeff_engine::registry::functions()
+        .into_iter()
+        .filter(|f| {
+            f.spec.method
+                && f.spec
+                    .params
+                    .iter()
+                    .skip(1)
+                    .all(|p| p.default.is_some() || p.option)
+        })
+        .collect();
+    let mut calls = std::collections::BTreeMap::<&str, (usize, usize)>::new();
+    for value in fits() {
+        let on = match &value {
+            Value::Fit(fit) => fit.kind,
+            Value::TestResult(_) => "TestResult",
+            _ => continue,
+        };
+        let back = read_files(&write(&value).unwrap().files().unwrap()).unwrap();
+        for function in &methods {
+            // The types a method is on are written `RegFit | GlmFit`, `TestResult`, or
+            // `Result` for every fit and test.
+            let receiver = function.spec.on();
+            let takes = receiver
+                .split(|c: char| !c.is_alphanumeric())
+                .any(|ty| ty == on || ty == "Result");
+            if !takes {
+                continue;
+            }
+            let name = function.spec.name;
+            // The two methods that need an argument: the frame to predict for, which is the
+            // frame the fit was made on, and the type of a curve.
+            let more = match (name, &value) {
+                ("predict", Value::Fit(fit)) => {
+                    let frame = fit.source.as_ref().unwrap().frame.clone();
+                    vec![("newdata", Value::Frame(frame))]
+                }
+                ("curve", _) => vec![("type", Value::Word("roc".to_string()))],
+                _ => Vec::new(),
+            };
+            let (given, printed) = called(function, &value, &more);
+            let (given_back, printed_back) = called(function, &back, &more);
+            match (&given, &given_back) {
+                (Ok(a), Ok(b)) => assert!(
+                    same(a, b) && zeff_core::display::show(a) == zeff_core::display::show(b),
+                    "`{name}` on a {on}:\n{a:?}\n{b:?}"
+                ),
+                (Err(a), Err(b)) => assert_eq!(a, b, "`{name}` on a {on}"),
+                _ => panic!("`{name}` on a {on}: {given:?}\n{given_back:?}"),
+            }
+            assert_eq!(printed, printed_back, "`{name}` on a {on}");
+            let count = calls.entry(name).or_default();
+            count.0 += 1;
+            count.1 += usize::from(given.is_ok());
+        }
+    }
+    // Thirty-five methods, and those that every fit and test answers answered each time.
+    assert_eq!(calls.len(), 35, "{calls:?}");
+    for name in [
+        "summary",
+        "estimates",
+        "std_errors",
+        "p_values",
+        "ci",
+        "coef",
+        "vcov",
+        "fit_measures",
+        "fitted",
+        "residuals",
+        "n_obs",
+    ] {
+        assert_eq!(calls[name], (26, 26), "{name}");
+    }
+    assert_eq!(calls["predict"], (26, 9));
+    assert_eq!(calls["curve"], (2, 2));
+    assert_eq!(calls["first_stage"], (2, 2));
+    assert_eq!(calls["posthoc"], (17, 2));
+    assert_eq!(calls["margins"], (7, 5));
+}
+
+/// The description of a fit and of a test result. The state is the engine's own and is
+/// not a part of the schema, so it is not stored here.
+#[test]
+fn the_description_of_a_fit_and_of_a_test() {
+    let values = fits();
+    let fit = round(&values[2]);
+    insta::assert_snapshot!("fit", fit.description);
+    let test = values
+        .iter()
+        .find(|value| matches!(value, Value::TestResult(test) if test.follow_up.is_none()))
+        .unwrap();
+    let written = round(test);
+    assert!(written.state.is_none());
+    insta::assert_snapshot!("test", written.description);
+    // Without a state the test is read by any reader of the schema.
+    assert!(same(
+        &read(&written.description, &written.tables).unwrap(),
+        test
+    ));
+}
+
+/// The state is read by the engine that wrote it, and a result whose state is missing,
+/// another version's or not its own is refused and says why.
+#[test]
+fn a_state_that_is_missing_or_another_engines_is_refused() {
+    let values = fits();
+    let written = write(&values[0]).unwrap();
+    let state = written.state.clone().unwrap();
+    let refused =
+        |state: Option<&State>| match read_with_state(&written.description, &written.tables, state)
+        {
+            Err(Malformed(why)) => why,
+            Ok(_) => panic!("read"),
+        };
+    assert_eq!(
+        refused(None),
+        "the value has a state, which is not beside it: only the engine that wrote the result reads it whole"
+    );
+    let version = format!("\"zeff_state\": \"{}\"", zeff_engine::VERSION);
+    assert!(
+        state
+            .description
+            .starts_with(&format!("{{\n  {version},\n"))
+    );
+    let with = |description: String| State {
+        description,
+        tables: state.tables.clone(),
+    };
+    assert_eq!(
+        refused(Some(&with(
+            state
+                .description
+                .replace(&version, "\"zeff_state\": \"0.10.0\"")
+        ))),
+        "the state was written by Zeff 0.10.0, and only that version reads it"
+    );
+    assert_eq!(
+        refused(Some(&with("{}".to_string()))),
+        "the state has no `zeff_state`"
+    );
+    assert_eq!(
+        refused(Some(&with("not json".to_string()))),
+        "the state is not JSON"
+    );
+    let fewer = State {
+        description: state.description.clone(),
+        tables: state.tables[1..].to_vec(),
+    };
+    assert_eq!(
+        refused(Some(&fewer)),
+        format!(
+            "the state does not count the {} tables beside it",
+            state.tables.len() - 1
+        )
+    );
+    // A state with a value no part of the result names, and a value named twice.
+    let two = write(&Value::List(vec![values[0].clone(), values[0].clone()])).unwrap();
+    assert_eq!(
+        match read_with_state(&written.description, &written.tables, two.state.as_ref()) {
+            Err(Malformed(why)) => why,
+            Ok(_) => panic!("read"),
+        },
+        "value 1 of the state belongs to no part of the value"
+    );
+    let twice = two.description.replace("\"state\": 1", "\"state\": 0");
+    assert_ne!(twice, two.description);
+    assert_eq!(
+        match read_with_state(&twice, &two.tables, two.state.as_ref()) {
+            Err(Malformed(why)) => why,
+            Ok(_) => panic!("read"),
+        },
+        "value 0 of the state is named twice"
+    );
+    // The files of a fit are its public files, then its state.
+    let files = written.files().unwrap();
+    let names: Vec<&str> = files.iter().map(|(name, _)| name.as_str()).collect();
+    assert_eq!(
+        names[..3],
+        ["result.json", "table-0.arrow", "table-1.arrow"]
+    );
+    assert!(names.contains(&"state.json") && names.contains(&"state-0.arrow"));
+    // Without the state's files the public files still describe the fit, and are not read
+    // back as one.
+    let public = written.public_files().unwrap();
+    assert!(read_files(&public).is_err());
+    let mut without_a_table = files.clone();
+    without_a_table.pop();
+    assert!(read_files(&without_a_table).is_err());
 }
 
 fn refused(description: &str, tables: &[Columns]) -> String {
@@ -728,12 +1170,9 @@ fn every_value_the_help_examples_print_is_written_and_read_back() {
         }
     }
     assert!(written > 1_000, "{written} values written, {later:?}");
-    // The kinds left for steps 27b and 27c, and no other.
+    // The kinds left for step 27c, and no other.
     for ty in later.keys() {
-        assert!(
-            ["Fit", "TestResult", "Plot", "Formula", "Dag", "Fn"].contains(ty),
-            "{ty}"
-        );
+        assert!(["Plot", "Formula", "Dag", "Fn"].contains(ty), "{ty}");
     }
 }
 

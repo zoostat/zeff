@@ -1,0 +1,84 @@
+---
+source: crates/zeff-engine/tests/result_schema.rs
+expression: fit.description
+---
+{
+  "zeff_result": 1,
+  "tables": 2,
+  "value": {
+    "type": "Fit",
+    "kind": "RegFit",
+    "name": null,
+    "method": "reg",
+    "formula": "wage ~ educ + exper",
+    "coefficients": 0,
+    "omitted": [],
+    "se_kind": "clustered by firm (331 clusters, CR1)",
+    "level": 0.95,
+    "n": 3112,
+    "dropped": 43,
+    "dropped_in": [
+      {
+        "variable": "wage",
+        "rows": 39
+      },
+      {
+        "variable": "exper",
+        "rows": 4
+      }
+    ],
+    "df_residual": 330,
+    "frame_rows": 3183,
+    "r_squared": 0.2936725666905795,
+    "adjusted_r_squared": 0.20928944043698905,
+    "r_squared_within": 0.11816345297654718,
+    "adjusted_r_squared_within": 0.11752880990564152,
+    "log_likelihood": -12351.583727381621,
+    "residual_sum_of_squares": 510517.21272407664,
+    "sigma": 13.553795269943064,
+    "condition_number": 1.4524194475585452,
+    "singletons": 28,
+    "absorbed_parameters": 331,
+    "levels": [],
+    "notes": [],
+    "warnings": [],
+    "summary": {
+      "type": "Table",
+      "title": "reg: wage ~ educ + exper, fe: firm",
+      "before": ["N = 3,112 (43 rows dropped for NA in model variables, 28 rows dropped as singletons)", "fixed effects: firm (331)", "standard errors: clustered by firm (331 clusters, CR1)"],
+      "columns": [
+        {
+          "name": "term",
+          "align": "left"
+        },
+        {
+          "name": "estimate",
+          "align": "right"
+        },
+        {
+          "name": "std.error",
+          "align": "right"
+        },
+        {
+          "name": "t value",
+          "align": "right"
+        },
+        {
+          "name": "p value",
+          "align": "right"
+        },
+        {
+          "name": "95% CI",
+          "align": "left"
+        }
+      ],
+      "rows": 2,
+      "cells": 1,
+      "rules": [],
+      "after": ["R² within 0.118, R² overall 0.294"],
+      "more": [],
+      "behind": null
+    },
+    "state": 0
+  }
+}
