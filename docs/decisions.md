@@ -10797,3 +10797,7 @@ In the suite itself, where the join and the sums are timed on frames made once a
 **Rule 1 of the memory budget.** An import is counted at five times its file. The measured peaks are 5.2 times for the wide file and 2.6 times for the long one, with the engine's own 20 MB or so in each. The rule is left as it is: it is near the truth for the file that needs it most, and step 16's question of restating it is closed.
 
 **The 0.10.0 engine** was built from the tag `v0.10.0` in a folder outside the repository, and ran the same script on the same two files.
+
+## 18 December 2026: the fuzz targets are built from the workspace's own crates
+
+The nightly fuzzing of 18 December could not build: the columns crate calls `zip::pack`, which only the workspace's own crate `zip` has (step 21), and the fuzz targets are a workspace of their own, where that name still meant the public crate. The same held, unseen, for `zstd` since step 19: the targets were built with the reference C code where the engine has its own. `fuzz/Cargo.toml` now names the three replacements the workspace names (`zstd`, `zip`, `web-time`), and its lock file was brought up to date. The nine targets build with the nightly toolchain, and the CSV target ran 4,490 inputs in 26 seconds with no crash. The fault was in no test of the push routine, since only the nightly job builds the targets. A replacement added to the workspace's manifest is from now on added to `fuzz/Cargo.toml` in the same commit.

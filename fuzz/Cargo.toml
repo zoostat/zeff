@@ -91,3 +91,11 @@ doc = false
 bench = false
 
 [workspace]
+
+# The workspace's own crates that stand in for crates of the same names (see the workspace's
+# manifest): the fuzz targets are a workspace of their own, and are built from the same
+# sources as the engine only if the same replacements are named here.
+[patch.crates-io]
+zstd = { path = "../kernel/zeff-zstd" }
+zip = { path = "../kernel/zeff-zip" }
+web-time = { path = "../kernel/zeff-web-time" }
