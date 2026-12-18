@@ -2491,6 +2491,65 @@ fn json_cases() -> Vec<Line> {
     lines
 }
 
+/// Fixed-width text read (release 0.11.0, step 23b; Language Reference, section 6.1; #414):
+/// the files written by hand for the comparison with R, each read by widths or by positions
+/// and saved as an Arrow file, whose bytes hold every name, type and value read. The notes of
+/// each import are in the standard error.
+fn fixed_cases() -> Vec<Line> {
+    use std::path::Path;
+    use zeff_engine::fs::MemoryFileSystem;
+    use zeff_engine::project::Project;
+    let fs = MemoryFileSystem::new();
+    fs.add_file(
+        "/x/zeff.toml",
+        format!(
+            "[project]\nname = \"x\"\nzeff = \"{}\"\nedition = \"preview\"\n",
+            zeff_engine::VERSION
+        ),
+    );
+    let project = match Project::open(&fs, Path::new("/x")) {
+        Ok(project) => project,
+        Err(_) => return vec![text("fwf/read", "the project did not open")],
+    };
+    let given: [(&str, &[u8]); 4] = [
+        (
+            "people.fwf",
+            include_bytes!("../../../tests/reference/fwf/people.fwf"),
+        ),
+        (
+            "skipped.txt",
+            include_bytes!("../../../tests/reference/fwf/skipped.txt"),
+        ),
+        (
+            "positions.fwf",
+            include_bytes!("../../../tests/reference/fwf/positions.fwf"),
+        ),
+        (
+            "utf8.fwf",
+            include_bytes!("../../../tests/reference/fwf/utf8.fwf"),
+        ),
+    ];
+    for (name, contents) in given {
+        fs.add_file(format!("/x/data/{name}"), contents);
+    }
+    let read = "import(\"data/people.fwf\", widths: [5, 3, 12, 9, -1, 10, 6], names: [\"id\", \"age\", \"town\", \"pay\", \"day\", \"flag\"]).save(\"people.arrow\")\n\
+import(\"data/skipped.txt\", widths: [3, -1, 6, -2, 1], skip: 2, names: [\"id\", \"score\", \"group\"]).save(\"skipped.arrow\")\n\
+import(\"data/positions.fwf\", positions: [[1, 10], [1, 4], [11, 11], [12, 14]], names: [\"day\", \"year\", \"wave\", \"n\"]).save(\"positions.arrow\")\n\
+import(\"data/utf8.fwf\", widths: [8, 2, 4]).save(\"utf8.arrow\")\n";
+    let outcome = run_script(&fs, &project, "scripts/main.zeff", read);
+    let mut lines = vec![
+        text("fwf/read/stdout", &outcome.output.stdout),
+        text("fwf/read/stderr", &outcome.output.stderr),
+    ];
+    for stem in ["people", "skipped", "positions", "utf8"] {
+        let saved =
+            zeff_engine::fs::FileSystem::read(&fs, Path::new(&format!("/x/output/{stem}.arrow")))
+                .unwrap_or_else(|_| b"(not written)".to_vec());
+        lines.push(bytes(&format!("fwf/read/{stem}.arrow"), &saved));
+    }
+    lines
+}
+
 fn stata_cases() -> Vec<Line> {
     use std::path::Path;
     use zeff_engine::fs::MemoryFileSystem;
@@ -5104,6 +5163,7 @@ fn all_cases() -> Vec<Line> {
     lines.extend(excel_cases());
     lines.extend(stata_cases());
     lines.extend(json_cases());
+    lines.extend(fixed_cases());
     lines.extend(builtin_fixture_cases());
     lines.extend(export_cases());
     lines.extend(tools_cases());

@@ -196,6 +196,7 @@ fn the_parameters_of_a_usage() {
             "header",
             "skip",
             "widths",
+            "positions",
             "encoding",
             "na_values",
             "types",

@@ -2055,3 +2055,9 @@ The register gains #412, raised by this step and decided by the recommended opti
 ## 18 December 2026 — zeff_open_decisions.md, #413: JSON files read (#413; release 0.11.0, step 23)
 
 The register gains #413, raised by this step and decided by the recommended option under the owner's standing rule of 12 November 2026. Section 6.1 gives the reader of JSON files one row, and the entry records what the row leaves open: what holds the records and how `records:` names them, the order of the variables, the type each takes, a variable of values of more than one kind, arrays and objects inside a record, a key given twice, and the strict grammar of RFC 8259. The normative text is unchanged.
+
+## 18 December 2026 — zeff_functions.csv, row 97 (import); zeff_open_decisions.md, #414: fixed-width text read (#414; release 0.11.0, step 23b)
+
+The usage of `import` in the catalogue gave `widths: List` and no `positions:`, while section 6.1 offers fixed-width files `widths:` or `positions:`, with `names:`. The usage now gives `positions: List` after `widths: List`, as the release checklist planned. The type of `names:` was `keep | snake`, while section 6.1 names the fields of a fixed-width file with `names:`; it is now `keep | snake | List<Str>`, a list being taken for fixed-width text alone.
+
+The register gains #414, raised by this step and decided by the recommended option under the owner's standing rule of 12 November 2026. It records what the row of section 6.1 leaves open: which files are read as fixed-width text, widths in characters and the negative width that passes over characters, positions counted from 1, the names, the trimming of each field, and the blank line passed over.

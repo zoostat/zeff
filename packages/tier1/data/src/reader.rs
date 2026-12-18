@@ -396,7 +396,7 @@ pub const SHARED_OPTIONS: &[OptionSpec] = &[
     OptionSpec::with_default("encoding", "Str", "\"utf-8\""),
     OptionSpec::new("na_values", "List"),
     OptionSpec::new("types", "Record"),
-    OptionSpec::with_default("names", "keep | snake", "keep"),
+    OptionSpec::with_default("names", "keep | snake | List<Str>", "keep"),
     OptionSpec::new("thousands", "Str"),
 ];
 
@@ -411,6 +411,19 @@ pub struct ReadOptions {
     pub workbook: WorkbookOptions,
     /// The options of the reader of JSON files.
     pub json: JsonOptions,
+    /// The options of the reader of fixed-width text.
+    pub fixed: FixedOptions,
+}
+
+/// Where the fields of a fixed-width file stand, and their names: `widths:`, a negative width
+/// passing over characters; or `positions:`, the first and last character of each field,
+/// counted from 1; and `names:` given as a list.
+#[derive(Debug, Clone, Default)]
+pub struct FixedOptions {
+    pub widths: Option<Vec<i64>>,
+    pub positions: Option<Vec<(usize, usize)>>,
+    pub names: Option<Vec<String>>,
+    pub names_span: Option<Span>,
 }
 
 /// `records:`, the path to the array of records in a JSON file, and its place in the call.
@@ -581,6 +594,7 @@ impl Reader for Delimited {
 pub fn readers() -> &'static [&'static dyn Reader] {
     &[
         &Delimited,
+        &crate::fixed::FixedWidth,
         &crate::workbook::ExcelFile,
         &crate::workbook::OdsFile,
         &crate::parquet::ParquetFile,
@@ -1142,6 +1156,8 @@ mod tests {
                 "decimal",
                 "header",
                 "skip",
+                "widths",
+                "positions",
                 "sheet",
                 "range",
                 "columns",
@@ -1154,9 +1170,9 @@ mod tests {
             ]
         );
         assert_eq!(position("path"), 0);
-        assert_eq!(position("sheet"), 7);
-        assert_eq!(position("thousands"), 15);
-        assert_eq!(position("widths"), usize::MAX);
+        assert_eq!(position("widths"), 7);
+        assert_eq!(position("sheet"), 9);
+        assert_eq!(position("thousands"), 17);
         // Every reader has a format of the table, and no two read one format.
         let mut formats = std::collections::BTreeSet::new();
         for reader in readers() {

@@ -1,0 +1,407 @@
+---
+source: packages/tier1/data/tests/fwf_read.rs
+expression: out
+---
+import("data/people.fwf", widths: [5, 3, 12, 9, -1, 10, 6], names: ["id", "age", "town", "pay", "day", "flag"]).print()
+---
+frame: 6 rows × 6 variables
+
+       id   age   town            pay   day          flag
+  1   101    34   Leeds        1250.5   2024-01-31   true
+  2   102    41   York            980   1999-12-31   false
+  3   103    NA   Hull             NA   2000-02-29   true
+  4   104    -7   Hay-on-Wye    -0.25   1970-01-01   NA
+  5   105    52   NA               NA   NA           NA
+  6   106    61   Bristol        1500   2024-12-31   true
+note: data/people.fwf read as fixed-width text: 6 rows × 6 variables, the fields cut at the widths given, types guessed. Fixed-width text carries no labels, value labels or categories (line 1)
+note: 1 line holds text past the last field, from character 47, which is not read. The first is line 7 (line 1)
+note: 1 blank line skipped (line 1)
+note: 1 value of age read as NA: 1 empty cell (line 1)
+note: 1 value of town read as NA: 1 empty cell (line 1)
+note: 2 values of pay read as NA: 1 empty cell, 1 "NA" (line 1)
+note: 1 value of day read as NA: 1 empty cell (line 1)
+note: 2 values of flag read as NA: 2 empty cells (line 1)
+
+import("data/people.fwf", positions: [[1, 5], [6, 8], [9, 20], [21, 29], [31, 40], [41, 46]], names: ["id", "age", "town", "pay", "day", "flag"]).describe().print()
+---
+frame: 6 rows × 6 variables
+
+  variable   type    non-missing   missing   example
+  id         Int               6         0   101
+  age        Int               5         1   34
+  town       Str               5         1   Leeds
+  pay        Float             4         2   1250.5
+  day        Date              5         1   2024-01-31
+  flag       Bool              4         2   true
+note: data/people.fwf read as fixed-width text: 6 rows × 6 variables, the fields cut at the positions given, types guessed. Fixed-width text carries no labels, value labels or categories (line 1)
+note: 1 line holds text past the last field, from character 47, which is not read. The first is line 7 (line 1)
+note: 1 blank line skipped (line 1)
+note: 1 value of age read as NA: 1 empty cell (line 1)
+note: 1 value of town read as NA: 1 empty cell (line 1)
+note: 2 values of pay read as NA: 1 empty cell, 1 "NA" (line 1)
+note: 1 value of day read as NA: 1 empty cell (line 1)
+note: 2 values of flag read as NA: 2 empty cells (line 1)
+
+import("data/people.txt", widths: [5, 3, 12]).print()
+---
+frame: 6 rows × 3 variables
+
+       v1   v2   v3
+  1   101   34   Leeds
+  2   102   41   York
+  3   103   NA   Hull
+  4   104   -7   Hay-on-Wye
+  5   105   52   NA
+  6   106   61   Bristol
+note: data/people.txt read as fixed-width text: 6 rows × 3 variables, the fields cut at the widths given, types guessed. Fixed-width text carries no labels, value labels or categories (line 1)
+note: 5 lines hold text past the last field, from character 21, which is not read. The first is line 1 (line 1)
+note: 1 blank line skipped (line 1)
+note: 1 value of v2 read as NA: 1 empty cell (line 1)
+note: 1 value of v3 read as NA: 1 empty cell (line 1)
+
+import("data/people.txt", positions: [[31, 40], [31, 34]], names: ["day", "year"], skip: 2).print()
+---
+frame: 4 rows × 2 variables
+
+      day          year
+  1   2000-02-29   2000
+  2   1970-01-01   1970
+  3   NA             NA
+  4   2024-12-31   2024
+note: data/people.txt read as fixed-width text: 4 rows × 2 variables, the fields cut at the positions given, types guessed. Fixed-width text carries no labels, value labels or categories (line 1)
+note: 2 lines hold text past the last field, from character 41, which is not read. The first is line 3 (line 1)
+note: 1 blank line skipped (line 1)
+note: 1 value of day read as NA: 1 empty cell (line 1)
+note: 1 value of year read as NA: 1 empty cell (line 1)
+
+import("data/comma.fwf", widths: [3, 10], names: ["id", "inn"]).print()
+---
+frame: 2 rows × 2 variables
+
+      id   inn
+  1    1   Cafe, Bath
+  2    2   "Q" Inn
+note: data/comma.fwf read as fixed-width text: 2 rows × 2 variables, the fields cut at the widths given, types guessed. Fixed-width text carries no labels, value labels or categories (line 1)
+
+import("data/latin.fwf", widths: [3, 4])
+---
+error[Z0608]: line 1 of `data/latin.fwf` is not valid UTF-8
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/latin.fwf", widths: [3, 4])
+  | ^^^^^^ the file must be UTF-8, or name its encoding
+  |
+  = help: name the file's encoding, as in `encoding: "windows-1252"` (the names of the WHATWG list), or save it as UTF-8 from the program that made it
+
+import("data/latin.fwf", widths: [3, 4], encoding: "latin1").print()
+---
+frame: 1 row × 2 variables
+
+      v1   v2
+  1    1   café
+note: data/latin.fwf read as fixed-width text: 1 row × 2 variables, the fields cut at the widths given, types guessed. Fixed-width text carries no labels, value labels or categories (line 1)
+
+import("data/bom.fwf", widths: [3, 3]).print()
+---
+frame: 1 row × 2 variables
+
+      v1   v2
+  1    1    2
+note: data/bom.fwf read as fixed-width text: 1 row × 2 variables, the fields cut at the widths given, types guessed. Fixed-width text carries no labels, value labels or categories (line 1)
+note: a byte-order mark at the start of the file was removed (line 1)
+
+import("data/crlf.fwf", widths: [3, 3]).print()
+---
+frame: 2 rows × 2 variables
+
+      v1   v2
+  1    1    2
+  2    3    4
+note: data/crlf.fwf read as fixed-width text: 2 rows × 2 variables, the fields cut at the widths given, types guessed. Fixed-width text carries no labels, value labels or categories (line 1)
+
+import("data/empty.fwf", widths: [3, 3]).print()
+---
+frame: 0 rows × 2 variables
+
+     v1   v2
+note: data/empty.fwf read as fixed-width text: 0 rows × 2 variables, the fields cut at the widths given, types guessed. Fixed-width text carries no labels, value labels or categories (line 1)
+
+import("data/codes.fwf", widths: [3, 4], names: ["id", "score"], na_values: [-99]).print()
+---
+frame: 3 rows × 2 variables
+
+      id   score
+  1    1      NA
+  2    2      15
+  3    3      NA
+note: data/codes.fwf read as fixed-width text: 3 rows × 2 variables, the fields cut at the widths given, types guessed. Fixed-width text carries no labels, value labels or categories (line 1)
+note: 2 values of score read as NA from na_values -99 (line 1)
+
+import("data/grouped.fwf", widths: [3, 6], names: ["id", "pay"], thousands: ",").print()
+---
+frame: 2 rows × 2 variables
+
+      id    pay
+  1    1   1250
+  2    2    980
+note: data/grouped.fwf read as fixed-width text: 2 rows × 2 variables, the fields cut at the widths given, types guessed. Fixed-width text carries no labels, value labels or categories (line 1)
+
+import("data/misfit.fwf", widths: [3, 4], names: ["id", "n"], types: {n: Int})
+---
+error[Z0606]: data row 2 (line 2) of `data/misfit.fwf` has text in a numeric column
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/misfit.fwf", widths: [3, 4], names: ["id", "n"], types: {n: Int})
+  | ^^^^^^ column `n` declared as Int by `types:`, and data row 2 holds "x"
+  |
+  = help: add "x" to `na_values:`, or fix the file
+
+import("data/people.txt", widths: [5, 3], names: ["id", "age"], types: {agee: Int})
+---
+error[Z0101]: no column `agee` in `data/people.txt`
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/people.txt", widths: [5, 3], names: ["id", "age"], types: {agee: Int})
+  | ^^^^^^ named in `types:`, but not in the file
+  |
+  = help: did you mean `age`?
+
+import("data/people.fwf", widths: [5, 3], names: ["id snake", "Age"], names: snake)
+---
+error[Z0405]: `names` is given twice
+ --> scripts/main.zeff:1:71
+  |
+1 | import("data/people.fwf", widths: [5, 3], names: ["id snake", "Age"], names: snake)
+  |                                                                       ^^^^^ the second time
+  |
+  = help: remove one of them
+
+import("data/people.fwf")
+---
+error[Z0401]: `data/people.fwf` is read as fixed-width text, which needs `widths:` or `positions:`
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/people.fwf")
+  |        ^^^^^^^^^^^^^^^^^ no places to cut the fields at
+  |
+  = help: give the width of each field, as in `widths: [4, 10, 8]`, or the first and last character of each, as in `positions: [[1, 4], [5, 14]]`
+
+import("data/people.txt", format: "fwf")
+---
+error[Z0401]: `data/people.txt` is read as fixed-width text, which needs `widths:` or `positions:`
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/people.txt", format: "fwf")
+  |        ^^^^^^^^^^^^^^^^^ no places to cut the fields at
+  |
+  = help: give the width of each field, as in `widths: [4, 10, 8]`, or the first and last character of each, as in `positions: [[1, 4], [5, 14]]`
+
+import("data/people.txt", format: "csv", widths: [5])
+---
+error[Z0401]: `widths:` does not apply to delimited text
+ --> scripts/main.zeff:1:50
+  |
+1 | import("data/people.txt", format: "csv", widths: [5])
+  |                                                  ^^^ an option for fixed-width text
+  |
+  = help: leave `widths:` out. It cuts the fields of fixed-width text, and a file of delimited text is read without it
+
+import("data/people.fwf", widths: [5, 3], names: ["a"])
+---
+error[Z0401]: `names:` gives 1 name, and the file is cut into 2 fields
+ --> scripts/main.zeff:1:50
+  |
+1 | import("data/people.fwf", widths: [5, 3], names: ["a"])
+  |                                                  ^^^^^ a name for each field
+  |
+  = help: give one name for each field, in the order of the fields
+
+import("data/people.fwf", widths: [5, -3], names: ["a", "b"])
+---
+error[Z0401]: `names:` gives 2 names, and the file is cut into 1 field
+ --> scripts/main.zeff:1:51
+  |
+1 | import("data/people.fwf", widths: [5, -3], names: ["a", "b"])
+  |                                                   ^^^^^^^^^^ a name for each field
+  |
+  = help: give one name for each field read. A negative width passes over characters and takes no name
+
+import("data/people.fwf", widths: [5, 0])
+---
+error[Z0401]: `widths:` holds a width of 0
+ --> scripts/main.zeff:1:35
+  |
+1 | import("data/people.fwf", widths: [5, 0])
+  |                                   ^^^^^^ a field of no characters
+  |
+  = help: give the width of each field in characters, as in `widths: [4, 10, 8]`. A negative width passes over that many characters
+
+import("data/people.fwf", widths: [-5])
+---
+error[Z0401]: `widths:` gives no field to read
+ --> scripts/main.zeff:1:35
+  |
+1 | import("data/people.fwf", widths: [-5])
+  |                                   ^^^^ no positive width
+  |
+  = help: give the width of each field in characters, as in `widths: [4, 10, 8]`. A negative width passes over that many characters
+
+import("data/people.fwf", widths: [5, "3"])
+---
+error[Z0214]: a list holds one type: this one has an Int and a Str
+ --> scripts/main.zeff:1:39
+  |
+1 | import("data/people.fwf", widths: [5, "3"])
+  |                                       ^^^ a Str
+  |
+  = help: put values of one type in a list. Int and Float join as Float
+
+import("data/people.fwf", widths: 5)
+---
+error[Z0401]: `widths` of `import` must be a List, but this is an Int
+ --> scripts/main.zeff:1:35
+  |
+1 | import("data/people.fwf", widths: 5)
+  |                                   ^ an Int
+  |
+  = help: usage: `import(path, format: Str, delim: Str, quote: Str, decimal: Str, header: Bool = true, skip: Int = 0, widths: List, positions: List, sheet: Str | Int, range: Str, columns: Vars, records: Str, encoding: Str = "utf-8", na_values: List, types: Record, names: keep | snake | List<Str> = keep, thousands: Str)`
+
+import("data/people.fwf", positions: [[0, 5]])
+---
+error[Z0401]: field 1 of `positions:` runs from character 0 to 5
+ --> scripts/main.zeff:1:38
+  |
+1 | import("data/people.fwf", positions: [[0, 5]])
+  |                                      ^^^^^^^^ not a run of characters
+  |
+  = help: characters are counted from 1, the first of the line
+
+import("data/people.fwf", positions: [[5, 1]])
+---
+error[Z0401]: field 1 of `positions:` runs from character 5 to 1
+ --> scripts/main.zeff:1:38
+  |
+1 | import("data/people.fwf", positions: [[5, 1]])
+  |                                      ^^^^^^^^ not a run of characters
+  |
+  = help: the last character of a field is at or after its first
+
+import("data/people.fwf", positions: [[1, 5], 6])
+---
+error[Z0214]: a list holds one type: this one has a List<Int> and an Int
+ --> scripts/main.zeff:1:47
+  |
+1 | import("data/people.fwf", positions: [[1, 5], 6])
+  |                                               ^ an Int
+  |
+  = help: put values of one type in a list. Int and Float join as Float
+
+import("data/people.fwf", positions: [[1, 5, 6]])
+---
+error[Z0401]: field 1 of `positions:` is not two whole numbers
+ --> scripts/main.zeff:1:38
+  |
+1 | import("data/people.fwf", positions: [[1, 5, 6]])
+  |                                      ^^^^^^^^^^^ a first and a last character for each field
+  |
+  = help: give the first and last character of each field, counted from 1, as in `positions: [[1, 4], [5, 14]]`
+
+import("data/people.fwf", positions: [])
+---
+error[Z0401]: `positions:` gives no field to read
+ --> scripts/main.zeff:1:38
+  |
+1 | import("data/people.fwf", positions: [])
+  |                                      ^^ not a list of positions
+  |
+  = help: give the first and last character of each field, counted from 1, as in `positions: [[1, 4], [5, 14]]`
+
+import("data/people.fwf", widths: [5], positions: [[1, 5]])
+---
+error[Z0401]: `widths:` and `positions:` are both given
+ --> scripts/main.zeff:1:51
+  |
+1 | import("data/people.fwf", widths: [5], positions: [[1, 5]])
+  |                                                   ^^^^^^^^ the fields placed twice
+  |
+  = help: give either the width of each field, `widths:`, or the first and last character of each, `positions:`
+
+import("data/people.fwf", widths: [5], names: ["a", 1])
+---
+error[Z0214]: a list holds one type: this one has a Str and an Int
+ --> scripts/main.zeff:1:53
+  |
+1 | import("data/people.fwf", widths: [5], names: ["a", 1])
+  |                                                     ^ an Int
+  |
+  = help: put values of one type in a list. Int and Float join as Float
+
+import("data/people.fwf", widths: [5, 3], names: ["a", "a"])
+---
+error[Z0401]: `names:` gives `a` twice
+ --> scripts/main.zeff:1:50
+  |
+1 | import("data/people.fwf", widths: [5, 3], names: ["a", "a"])
+  |                                                  ^^^^^^^^^^ each name once
+  |
+  = help: give each field a name of its own
+
+import("data/people.fwf", widths: [5], names: [" "])
+---
+error[Z0401]: `names:` holds an empty name
+ --> scripts/main.zeff:1:47
+  |
+1 | import("data/people.fwf", widths: [5], names: [" "])
+  |                                               ^^^^^ a name of no characters
+  |
+  = help: give each field a name
+
+import("data/people.fwf", widths: [5], header: false)
+---
+error[Z0401]: `header:` does not apply to fixed-width text
+ --> scripts/main.zeff:1:48
+  |
+1 | import("data/people.fwf", widths: [5], header: false)
+  |                                                ^^^^^ an option for delimited text and Excel and OpenDocument
+  |
+  = help: leave `header:` out, and name the fields with `names:`. A line of names at the top of the file is passed over with `skip: 1`
+
+import("data/people.fwf", widths: [5], delim: ";")
+---
+error[Z0401]: `delim:` does not apply to fixed-width text
+ --> scripts/main.zeff:1:47
+  |
+1 | import("data/people.fwf", widths: [5], delim: ";")
+  |                                               ^^^ an option for delimited text
+  |
+  = help: leave `delim:` out. The fields of fixed-width text are cut at `widths:` or `positions:`, with no delimiter or quote between them
+
+import("data/people.fwf", widths: [5], sheet: 1)
+---
+error[Z0401]: `sheet:` does not apply to fixed-width text
+ --> scripts/main.zeff:1:47
+  |
+1 | import("data/people.fwf", widths: [5], sheet: 1)
+  |                                               ^ an option for Excel and OpenDocument
+  |
+  = help: leave `sheet:` out. It chooses the cells of a workbook, and fixed-width text has no sheets
+
+import("zeff:sleep.csv", names: ["a", "b", "c"])
+---
+error[Z0401]: `names:` takes a list of names for fixed-width text, not for delimited text
+ --> scripts/main.zeff:1:33
+  |
+1 | import("zeff:sleep.csv", names: ["a", "b", "c"])
+  |                                 ^^^^^^^^^^^^^^^ names for the fields of fixed-width text
+  |
+  = help: write `names: keep` or `names: snake`, and rename columns after the import with `rename`
+
+import("zeff:sleep.fwf", widths: [6, 6, 6], names: ["extra", "group", "id"]).head(3).print()
+---
+frame: 3 rows × 3 variables
+
+      extra   group   id
+  1     0.7       1    1
+  2    -1.6       1    2
+  3    -0.2       1    3
+note: zeff:sleep.fwf read as fixed-width text: 20 rows × 3 variables, the fields cut at the widths given, types guessed. Fixed-width text carries no labels, value labels or categories (line 1)

@@ -15,6 +15,7 @@ Read a data file into a frame
 - `import("data/survey.xlsx", sheet: "Wave 2", range: "A3:F500")`: one sheet of an Excel workbook, and the cells named.
 - `import("data/survey.dta")`: a Stata file of any version from 102 to 119, with its labels, value labels and dates.
 - `import("data/api.json", records: "data.items")`: the records of a JSON file, where they lie inside an object.
+- `import("data/census.txt", widths: [5, 2, -3, 8], names: ["id", "age", "income"])`: fixed-width text, each field cut at the same characters of every line.
 
 ## Description
 Reads a file in the project (`import("data/wages.csv")`) or in a declared data root
@@ -22,7 +23,7 @@ Reads a file in the project (`import("data/wages.csv")`) or in a declared data r
 when the extension does not say. A file is also known by its first bytes. An Excel workbook, a
 PDF or a zip archive that is named `wages.csv` is refused by its real kind (Z0612), and never read
 as text. This release reads
-delimited text, Excel and OpenDocument workbooks, Arrow files, Parquet files, Stata files and JSON files. Delimited text is CSV, TSV and text files, following RFC 4180. The delimiter is detected from the
+delimited text, Excel and OpenDocument workbooks, Arrow files, Parquet files, Stata files, JSON files and fixed-width text. Delimited text is CSV, TSV and text files, following RFC 4180. The delimiter is detected from the
 first line when it is `;` or a tab, and every option of a delimited file is offered. They are another quote character or none (`quote:`), a decimal comma (`decimal: ","`, which makes `;` the usual
 delimiter), grouped digits (`thousands: "."`), and a file that is not UTF-8 (`encoding:
 "windows-1252"`, any name of the WHATWG list). The other formats of section 6.1 arrive later in release
@@ -119,6 +120,19 @@ by byte from the published layouts. R reads each as `import` does, but for the c
 under "Coming from R or Stata". No program at hand writes or reads the value labels of
 versions 102 to 105, and they are read by one published description of their layout.
 
+Fixed-width text, `.fwf`, holds each field at the same characters of every line, with no
+delimiter between them. A text file of any other name is read so when `widths:` or `positions:`
+is given. `widths:` gives the width of each field in turn, in characters, and a negative width
+passes over that many. `positions:` gives the first and the last character of each field,
+counted from 1, as a codebook lists them. `names:` names the fields in a list, and without it
+they are `v1`, `v2`, …. A line of names at the top of the file is passed over with `skip: 1`.
+The fields are then read as delimited text is read: the spaces around a value are taken off, an
+empty field, `NA` and `.` are missing, and each variable's type is guessed from the first 1,000
+rows. A line too short for a field leaves it empty, and text past the last field is not read,
+with a note that counts the lines that hold some. Of the options, fixed-width text takes
+`format:`, `widths:`, `positions:`, `skip:`, `encoding:`, `na_values:`, `types:`, `names:` and
+`thousands:`.
+
 A JSON file, `.json`, holds a table as an array of objects, one object for each row. A file of
 JSON Lines, `.jsonl` or `.ndjson`, holds one object on each line, and is known as such whatever
 its name. Where the records lie inside an object, `records:` names the path to them, the keys
@@ -159,6 +173,12 @@ differently (Z0605). Of the options, a JSON file takes `format:`, `records:`, `e
   reads. With `false` the columns are `v1`, `v2`, ….
   A column whose name in the first row is empty is named the same way, by its position.
 - skip: Lines to skip at the top of the file, before the header.
+- widths: The width of each field of fixed-width text, in characters, in the order of the line:
+  `widths: [5, 2, 8]`. A negative width passes over that many characters, a field that is not
+  read: `widths: [5, -2, 8]` reads two fields. A width of 0 is refused (Z0401).
+- positions: The first and the last character of each field of fixed-width text, counted from
+  1: `positions: [[1, 5], [8, 15]]`. Fields may leave characters between them, and may overlap,
+  as a year read apart from the date it is part of. Not with `widths:`.
 - sheet: The sheet of a workbook to read, by its name, `sheet: "Wave 2"`, or by its number
   from 1, `sheet: 2`. The first sheet when omitted. A name the workbook does not have is
   refused with the nearest name it has (Z0101).
@@ -190,6 +210,9 @@ differently (Z0605). Of the options, a JSON file takes `format:`, `records:`, `e
   cells gave it. Numbers become text in their shortest form and dates in the ISO form, and a
   cell that does not fit the type declared stops the import naming the cell (Z0606).
 - names: Keep the names of the file, or turn each into a snake_case name and print the changes.
+  For fixed-width text, a list names the fields in their order, one name for each field read:
+  `names: ["id", "age", "income"]`. A list for any other file is refused (Z0401), and `rename`
+  changes names after the import.
 - thousands: The character between groups of three digits, which a number may carry: `"."` in a
   German file, `","` in an English one with quoted values such as `"1,234"`, `" "` in a French one.
   Digits grouped any other way are text. It cannot be the decimal mark.
@@ -217,6 +240,7 @@ Write the name as it is: `import("zeff:wages.csv")`. A file of the project is wr
 | import("f.xlsx", sheet: "Wave 2", range: "A3:F500") | readxl::read_excel("f.xlsx", sheet = "Wave 2", range = "A3:F500") | import excel "f.xlsx", sheet("Wave 2") cellrange(A3:F500) firstrow clear |
 | import("data/survey.dta") | haven::read_dta("data/survey.dta") | use "data/survey.dta", clear |
 | import("data/api.json", records: "data.items") | jsonlite::fromJSON("data/api.json", flatten = TRUE)$data$items | — |
+| import("f.txt", widths: [5, 2, 8], names: ["id", "age", "pay"]) | readr::read_fwf("f.txt", readr::fwf_widths(c(5, 2, 8), c("id", "age", "pay"))) | infix id 1-5 age 6-7 pay 8-15 using "f.txt", clear |
 
 R's `read.csv` reads a column of numbers that holds one stray word as text, the whole column,
 and says nothing. Stata's `import delimited` makes it a string variable. Here the type guessed
@@ -417,6 +441,26 @@ frame: 20 rows × 3 variables
   id         Int                  20         0   1
 note: zeff:sleep.dta read as Stata, version 118: 20 rows × 3 variables. The file carries labels for 3 variables and value labels for 1 variable (line 17)
 
+// Fixed-width text: each line holds three fields of six characters, with no line of names. `names:` names them.
+> import("zeff:sleep.fwf", widths: [6, 6, 6], names: ["extra", "group", "id"]).head(3)
+frame: 3 rows × 3 variables
+
+      extra   group   id
+  1     0.7       1    1
+  2    -1.6       1    2
+  3    -0.2       1    3
+note: zeff:sleep.fwf read as fixed-width text: 20 rows × 3 variables, the fields cut at the widths given, types guessed. Fixed-width text carries no labels, value labels or categories (line 18)
+
+// The same file by the first and last character of each field, as a codebook lists them: the second field is not read.
+> import("zeff:sleep.fwf", positions: [[1, 6], [13, 18]], names: ["extra", "id"]).head(3)
+frame: 3 rows × 2 variables
+
+      extra   id
+  1     0.7    1
+  2    -1.6    2
+  3    -0.2    3
+note: zeff:sleep.fwf read as fixed-width text: 20 rows × 2 variables, the fields cut at the positions given, types guessed. Fixed-width text carries no labels, value labels or categories (line 19)
+
 // A JSON file whose records lie inside an object, under the key `rows`: `records:` names them. Each variable has the type its values have in the file.
 > import("zeff:sleep.json", records: "rows").head(3)
 frame: 3 rows × 3 variables
@@ -425,4 +469,4 @@ frame: 3 rows × 3 variables
   1     0.7       1    1
   2    -1.6       1    2
   3    -0.2       1    3
-note: zeff:sleep.json read as JSON: 20 rows × 3 variables, a row for each record of `rows`, types as the file gives them. JSON carries no labels, value labels or categories (line 18)
+note: zeff:sleep.json read as JSON: 20 rows × 3 variables, a row for each record of `rows`, types as the file gives them. JSON carries no labels, value labels or categories (line 20)

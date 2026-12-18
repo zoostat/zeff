@@ -1,4 +1,5 @@
 # BLAKE3 checksums of the shipped dataset files (cargo run -p xtask -- build-datasets)
+blake3:02560b6e780e080d11390a635bb0b371564467e619a0973cf289114ab7f7d554  sleep.fwf
 blake3:19b13a99f266f338b88656a7ab25f44fe400c6476405fd1fe973b83feefb5b01  sleep.json
 blake3:1accf7a6337055e0634848917d12c68e724a2cc1a2428baaa2fa65ab018a077a  wages.arrow
 blake3:1cec7bd4c970424190b654fbc442543388b7bc1c20c03535709a0f815c08882f  engagement.csv

@@ -10677,3 +10677,13 @@ Empty cells are counted with the rest, as the item asks. This is the change most
 **The reference is R's.** `tests/reference/r/json_read.R` describes what `jsonlite` 2.0.0, already in the lock file of the R scripts, reads from the seven files of `tests/reference/json/`, with numbers to 17 significant digits. The continuous integration runs it again and requires the same bytes.
 
 **No new dependency.** Nothing was added to the lock file.
+
+## 18 December 2026: release 0.11.0, step 23b, fixed-width text read
+
+**The fields go through the reader of delimited text.** Each line is cut into its fields, which are written as delimited text with a header of their names and read by the same code that reads a CSV file, so that the types are guessed, and `types:`, `na_values:` and `thousands:` applied, exactly as for delimited text. The reader of delimited text is told which line of the file its header stands for, so that each message names a line of the file that was cut. A field is trimmed of spaces and tabs before it is written, since delimited text keeps the spaces round a text.
+
+**A fixed-width file ships.** `zeff:sleep.fwf`, 380 bytes, written by `build-datasets` with each value right-aligned in six characters, so that the examples of `widths:` and `positions:` in the help page run. The tests that count the shipped files now count fourteen.
+
+**The reference is R's.** `tests/reference/r/fwf_read.R` reads the four files of `tests/reference/fwf/` with `readr` 2.2.0 and `read.fwf`, both already at hand for the R scripts. The continuous integration runs it again and requires the same bytes.
+
+**No new dependency.** Nothing was added to the lock file.

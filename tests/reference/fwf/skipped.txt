@@ -1,0 +1,6 @@
+Survey of 2024, wave 2
+id   score  group
+  1    2.5  a
+  2   -3.0  b
+  3     NA  c
+  4    1e3  d

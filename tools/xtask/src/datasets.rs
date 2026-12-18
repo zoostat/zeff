@@ -375,10 +375,29 @@ fn build_one(
     } else {
         None
     };
+    // And those it serves as fixed-width text, each value right-aligned in six characters.
+    let fixed = if zeff_datasets::FIXED_FILES.contains(&dataset.name) {
+        let text = fixed_of(dataset.name, &table)?;
+        let path = folder.join(format!("{}.fwf", dataset.name));
+        std::fs::write(&path, text.as_bytes()).map_err(|e| format!("{}: {e}", path.display()))?;
+        println!("{}: {} bytes of fixed-width text", dataset.name, text.len());
+        Some(format!(
+            "{}  {}.fwf",
+            zeff_hash::labelled(text.as_bytes()),
+            dataset.name
+        ))
+    } else {
+        None
+    };
     Ok((
         format!("{}  {}.csv", zeff_hash::labelled(&bytes), dataset.name),
         format!("{}  {}.arrow", zeff_hash::labelled(&ipc), dataset.name),
-        workbook.into_iter().chain(stata).chain(json).collect(),
+        workbook
+            .into_iter()
+            .chain(stata)
+            .chain(json)
+            .chain(fixed)
+            .collect(),
         zeff_datasets::facts_of(dataset.name, &table, bytes.len(), ipc.len()),
     ))
 }
@@ -448,5 +467,35 @@ fn json_of(name: &str, table: &zeff_columns::Table) -> Result<String, String> {
         out.push_str(&format!("  {{{}}}{comma}\n", fields.join(", ")));
     }
     out.push_str("]}\n");
+    Ok(out)
+}
+
+/// A dataset as fixed-width text: each value right-aligned in a field of six characters, a
+/// missing value blank, and no line of names. Only the types of the datasets that ship as
+/// fixed-width text are written.
+fn fixed_of(name: &str, table: &zeff_columns::Table) -> Result<String, String> {
+    use zeff_columns::Value;
+    let mut out = String::new();
+    for row in 0..table.rows() {
+        for (column, values) in table.columns() {
+            let value = match values.get(row) {
+                None | Some(Value::Na) => String::new(),
+                Some(Value::Int(i)) => i.to_string(),
+                Some(Value::Float(x)) if x.is_finite() => format!("{x:?}"),
+                Some(other) => {
+                    return Err(format!(
+                        "{name}: `{column}` holds {other:?}, which this writer does not write"
+                    ));
+                }
+            };
+            if value.chars().count() > 6 {
+                return Err(format!(
+                    "{name}: `{column}` holds {value}, wider than its field"
+                ));
+            }
+            out.push_str(&format!("{value:>6}"));
+        }
+        out.push('\n');
+    }
     Ok(out)
 }

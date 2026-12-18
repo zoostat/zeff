@@ -952,6 +952,29 @@ fn read(
     full: bool,
     chunk_bytes: usize,
 ) -> Result<CsvRead, CsvError> {
+    read_numbered(bytes, options, full, chunk_bytes, None)
+}
+
+/// The fields of a fixed-width file, cut and written as delimited text with a header of their
+/// names, read by the rules of delimited text (release 0.11.0, step 23b; #414). `header_line`
+/// is the line of the file the header stands for, the last line skipped or 0, so that each
+/// message names a line of the file that was cut.
+pub(crate) fn read_cut(
+    bytes: &[u8],
+    options: &CsvOptions,
+    full: bool,
+    header_line: usize,
+) -> Result<CsvRead, CsvError> {
+    read_numbered(bytes, options, full, CHUNK_BYTES, Some(header_line))
+}
+
+fn read_numbered(
+    bytes: &[u8],
+    options: &CsvOptions,
+    full: bool,
+    chunk_bytes: usize,
+    header_line: Option<usize>,
+) -> Result<CsvRead, CsvError> {
     let mut messages: Vec<Diagnostic> = Vec::new();
 
     let decoded = decode(bytes, options)?;
@@ -998,7 +1021,7 @@ fn read(
     // found one in, so the first it meets is the file's first. Lines are numbered as a text
     // editor numbers them: the first line of the file is line 1, and a skipped line counts.
     let input = Input::new(body, delim, options.quote);
-    let first_line = options.skip + 1;
+    let first_line = header_line.unwrap_or(options.skip + 1);
 
     // The header and the names. In a file without a header the first record is data, and
     // only says how many columns there are.

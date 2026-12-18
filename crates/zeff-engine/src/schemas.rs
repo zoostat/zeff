@@ -244,6 +244,7 @@ impl<'a> SchemaCache<'a> {
                 ..WorkbookOptions::default()
             },
             json: Default::default(),
+            fixed: Default::default(),
         };
         chosen.settle(&mut options);
         let place = Place {

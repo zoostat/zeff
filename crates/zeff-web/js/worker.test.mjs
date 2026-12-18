@@ -520,7 +520,7 @@ test("the sample data file is asked for by name, refused from another build, and
     });
     assert.match(
       (await ask({ type: "supply_data", bytes: file.subarray(0, file.length - 10) }, "error")).message,
-      /^the sample data file is cut short in its file 13$/,
+      /^the sample data file is cut short in its file 14$/,
     );
     assert.deepEqual(await ask({ type: "supply_data", bytes: new Uint8Array([1, 2, 3]) }, "error"), {
       type: "error",

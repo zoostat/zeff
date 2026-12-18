@@ -72,45 +72,9 @@ Open decision #386 was applied to everything the engine prints and to every page
 
 Steps 11 and 12 closed the loopholes of #231 in the engine. A script writes into `output/` and the folders `zeff.toml` names with `writable`, and nowhere else (Z0707). A file a run has read is never overwritten (Z0718), nothing of `.zeff/` or `.zemp/` is read (Z0719), and a file of `output/` that another run wrote is read with a warning (W0704). A data root is named in the project file and placed by each machine's `config.toml`, a root that opens too much is refused (Z0720), and a project inside another is neither made nor read. Step 13, in three parts, took the help pages and the sample datasets out of the browser's engine file (`pages-apart`, `data-apart`, Z0721), which fell from 91 to 75 per cent of the 5 MB limit of risk R4. It then measured each planned reader and ruled that Parquet, Excel and OpenDocument, and zip go to a second file, built at the new step 19b, while Arrow files with LZ4 stay inside. Step 14 added `zeff init`, a lock that names its holder (Z0722), `zeff unlock`, and two warnings of `zeff check` (W0705, W0706). Beside the release, #401 to #403 were recorded for Zemp Lite 0.5. The owner's to overturn: the name `writable`, that a file one script makes may be made again by another, the wording of Z0721 and Z0722, and the name `zeff unlock`. Breaking: a script that saved into `data/` needs `output/` or the one line in `zeff.toml`, and a root's absolute folder moves to each machine's `config.toml`.
 
-## 17 December 2026, step 15: the reader interface, `format:`, and files that are not text
+## 17 December 2026, steps 15 to 18 of release 0.11.0: the reader interface, the delimited reader, the messages of `import`, Arrow files (folded)
 
-**Done.** `import` now reaches its readers through one interface with the four questions of section 6.1 (`sniff`, `schema`, `read`, `options`), and the delimited reader is its first member. The run and `zeff check` ask the same reader. `format:` names the reader where the extension does not, and `format: "tsv"` reads tabs. A file is also known by its first bytes: a workbook, a zip or a PDF called `wages.csv` is refused by what it is (the new Z0612), and no longer called "not valid UTF-8" (#326, item 3). A file of a format that a later release reads is refused with that release. Section 6.1 says how a reader is chosen, and the code table has Z0612 (logged). Details in `docs/decisions.md`.
-
-**Green.** The routine, the browser's worker tests and the build for the browser. Every stored output of the earlier import tests is unchanged but one line: the usage line in a wrong-type message now lists `format:`.
-
-**For the owner.** Nothing must be decided. The wording of Z0612 is his to change.
-
-**Next.** Step 16, `[engine]` (model 1 · xhigh): the delimited reader rewritten.
-
-## 17 December 2026, step 16: the delimited reader rewritten
-
-**Done.** `import` reads delimited text with a new reader (#51; #339, causes 1 to 3). Each value is parsed once, from the bytes of the file straight into its column, in chunks of a megabyte whose ends are fixed by the bytes alone. Every frame, note and refusal is the one 0.10.0 gave, bit for bit. The reader of 0.10.0 is kept in the tests, and both read every delimited file of the repository, 81 hard cases written by hand and thousands of generated files, at many chunk sizes. The long file of #339 (6.8 million rows) reads in 0.40 s where it took 1.76 s, and the wide one (1,919 columns) in 0.48 s where it took 5.52 s. Peak memory fell from 2,143 MB to 549 MB and from 3,519 MB to 614 MB. `fread` on one thread takes 0.51 s and 0.63 s on the same files. Both files are in the benchmark suite. Register entries #51 and #339 say what was built (logged). Details and the full table in `docs/decisions.md`.
-
-**Green.** The routine, the browser's worker tests and the build for the browser, whose file is at 76 per cent of its limit.
-
-**For the owner.** Nothing must be decided. One thing to know: the memory budget now counts a frame read from a file at its true size, which is half of what it counted before.
-
-**Next.** Step 17, `[function]` (model 2 · high): the messages and notes of `import`.
-
-## 17 December 2026, step 17: the messages and notes of `import`
-
-**Done.** `import` says more about what it read (#326, items 2 and 4 to 7; #327). A column with no name, as R's `write.csv` writes for row names, is read as `v1` with a note, where it was refused. Each column with missing values gets a note counting each code, as in `3 values of x read as NA: 1 empty cell, 1 "NA", 1 "."`. Two new warnings point at a file likely read wrongly: W0603 for one column whose every value holds a space (the help names `delim: " "`), and W0604 for values holding U+FFFD, the mark of letters lost to a wrong decoding. A value that does not fit now names every column that has one, and the help declares them all in one `types:`. The counts agree with R's `read.csv` on four files written by a new R script. Sections 3.8, 4.1 and 11 and entries #326 and #327 say so (logged).
-
-**Green.** The routine and the comparisons of the new reader with the old at every chunk size.
-
-**For the owner.** One thing to look at. The note counts empty cells as well as `NA` and `.`, as the entry recommended, so a file with gaps now prints a note for each column that has them: `zeff:wages.csv` prints three. If that is too much, the note can be kept to `NA` and `.`.
-
-**Next.** Step 18, `[engine]` (model 1 · high): Arrow files and opaque columns.
-
-## 17 December 2026, step 18: Arrow files and opaque columns
-
-**Done.** `import` reads `.arrow` and `.feather` files and `save` writes them. A frame saved so comes back the same: every value and type, the labels, the categories with their order, and the panel declaration. A file from R's `arrow` is read type by type, with a note wherever a value changes, by the table of the new entry #405, which was taken as recommended. A type Zeff has no home for stops the import (Z0613, new). Files packed with LZ4, as R writes them, are read. A file packed with zstd is refused by name until step 19. Columns of lists, records and binary data are kept through the row verbs, compared by what they hold in `distinct`, and refused everywhere else. The new opaque edge-case dataset found six faults there, all mended: `append` had turned such a column into `NA`, five places answered `NA` for a value that was there, and a regression's `fe:` and a plot's `by:` took one. Details in `docs/decisions.md`.
-
-**Green.** The routine, the web tests, and R's `arrow` 24.0.0 both ways: R reads what Zeff wrote, and Zeff reads what R wrote, value for value.
-
-**For the owner.** Two things. First, #405 is his to overturn: the table of types, and that a time finer than a microsecond is cut and not rounded. Second, one action: the dated snapshot CI installs from serves `arrow` 25.0.1 and his library has 24.0.0, so the Arrow reference script is not yet run again by CI. Steps 19 and 20 need it there. Running the installing script once, after `arrow` is added to its list at 25.0.1, brings the two together.
-
-**Next.** Step 19, `[engine]` (model 1 · high): Parquet read.
+`import` reaches its readers through one interface (`sniff`, `schema`, `read`, `options`), `format:` names the reader where the extension does not, and a file is also known by its first bytes (step 15). The delimited reader was rewritten to parse each value once, in chunks fixed by the bytes alone, giving every frame, note and refusal of 0.10.0 bit for bit; the memory budget now counts a frame at its true size (step 16, #51, #339). `import` says more about what it read: an unnamed column read as `v1`, a note counting each missing-value code, W0603 (one column whose every value holds a space) and W0604 (letters lost to a wrong decoding) (step 17, #326, #327); the owner may keep the note to `NA` and `.`. `.arrow` and `.feather` files are read and written, a frame coming back the same, R's `arrow` files read by the table of #405 (step 18), which is his to overturn. Still for the owner: the dated snapshot CI installs from serves `arrow` 25.0.1 where his library has 24.0.0, so the Arrow reference is not yet run again by CI.
 
 ## 17 December 2026, step 19: Parquet files read, and the compression ruling
 
@@ -190,3 +154,13 @@ Steps 11 and 12 closed the loopholes of #231 in the engine. A script writes into
 **For the owner.** #413 was decided by the recommended option and is his to overturn: the variables stand in the order they first appear in the file, where R puts those from objects last; a key given twice in one record is refused, where R keeps the first; true among numbers makes the variable text, where R counts it as 1.
 
 **Next.** Step 23b, `[engine]` (model 2 · high): fixed-width files read.
+
+## 18 December 2026, step 23b: fixed-width text read (#414)
+
+**Done.** `import` reads fixed-width text: a `.fwf` file, or any text file given `widths:` or `positions:`. `widths:` gives the width of each field in characters, a negative one passing over characters, and `positions:` the first and last character of each field, counted from 1. `names:` names the fields in a list, `v1`, `v2`, … otherwise. Each field is trimmed and read as delimited text is, its type guessed from the first 1,000 rows. `zeff:sleep.fwf` ships for the examples of the help page.
+
+**Green.** The routine (3,627 tests in 455 programs; the conformance figure of the fixed-width case renewed after it, and its two programs run again green), the lints, and the web tests (13, 1 and 10 pass). The engine's file is 4,010.0 kB as sent (80 per cent of its limit), the readers' file 2,157.2 kB, the cold start 53.7 ms. Four files written by hand are read as R's `readr` 2.2.0 and `read.fwf` read them, value by value, apart from four places the test names.
+
+**For the owner.** #414 was decided by the recommended option and is his to overturn: a blank line is passed over, where R makes it a row of `NA`; `names:` takes a list for fixed-width text alone.
+
+**Next.** Step 23c, `[engine]` (model 2 · high): packed files and `file:`.

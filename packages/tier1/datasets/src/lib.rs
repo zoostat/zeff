@@ -90,6 +90,12 @@ pub const STATA_FILES: &[&str] = &["sleep"];
 /// it with `records:` (release 0.11.0, step 23).
 pub const JSON_FILES: &[&str] = &["sleep"];
 
+/// The datasets the `zeff:` root serves as fixed-width text too, `zeff:sleep.fwf`, written by
+/// `build-datasets` with each variable right-aligned in a field of six characters and no line
+/// of names: the examples of `import` read it with `widths:` and `names:` (release 0.11.0,
+/// step 23b).
+pub const FIXED_FILES: &[&str] = &["sleep"];
+
 /// Whether this build keeps the sample data apart.
 pub const APART: bool = cfg!(feature = "data-apart");
 
@@ -109,6 +115,7 @@ const INSIDE: &[(&str, &[u8])] = &[
     ("sleep.arrow", include_bytes!("../data/sleep.arrow")),
     ("sleep.dta", include_bytes!("../data/sleep.dta")),
     ("sleep.json", include_bytes!("../data/sleep.json")),
+    ("sleep.fwf", include_bytes!("../data/sleep.fwf")),
     ("staff.csv", include_bytes!("../data/staff.csv")),
     ("staff.arrow", include_bytes!("../data/staff.arrow")),
     ("wages.csv", include_bytes!("../data/wages.csv")),
@@ -154,11 +161,15 @@ pub fn files() -> Vec<String> {
             let json = JSON_FILES
                 .contains(&d.name)
                 .then(|| format!("{}.json", d.name));
+            let fixed = FIXED_FILES
+                .contains(&d.name)
+                .then(|| format!("{}.fwf", d.name));
             [format!("{}.csv", d.name), format!("{}.arrow", d.name)]
                 .into_iter()
                 .chain(workbook)
                 .chain(stata)
                 .chain(json)
+                .chain(fixed)
         })
         .collect()
 }

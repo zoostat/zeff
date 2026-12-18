@@ -2,8 +2,8 @@
 
 use crate::csv::{CsvOptions, NameRule, TypeSpec};
 use crate::reader::{
-    Asked, JsonOptions, Place, ReadOptions, Refused, WorkbookOptions, choose, format_named,
-    import_params, not_taken,
+    Asked, FixedOptions, JsonOptions, Place, ReadOptions, Refused, WorkbookOptions, choose,
+    format_named, import_params, not_taken,
 };
 use zeff_columns::workbook::Sheet;
 use zeff_core::display::format_float;
@@ -21,15 +21,17 @@ const QUOTE: usize = 3;
 const DECIMAL: usize = 4;
 const HEADER: usize = 5;
 const SKIP: usize = 6;
-const SHEET: usize = 7;
-const RANGE: usize = 8;
-const COLUMNS: usize = 9;
-const RECORDS: usize = 10;
-const ENCODING: usize = 11;
-const NA_VALUES: usize = 12;
-const TYPES: usize = 13;
-const NAMES: usize = 14;
-const THOUSANDS: usize = 15;
+const WIDTHS: usize = 7;
+const POSITIONS: usize = 8;
+const SHEET: usize = 9;
+const RANGE: usize = 10;
+const COLUMNS: usize = 11;
+const RECORDS: usize = 12;
+const ENCODING: usize = 13;
+const NA_VALUES: usize = 14;
+const TYPES: usize = 15;
+const NAMES: usize = 16;
+const THOUSANDS: usize = 17;
 
 pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> {
     let Some(Value::Str(path)) = args.take(PATH) else {
@@ -234,7 +236,27 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
         ));
     }
     let bytes = ctx.files.read(&path, path_span, ctx.script)?;
-    let chosen = choose(&path, given.as_deref(), &bytes).map_err(|r| refused(ctx, r))?;
+    let mut chosen = choose(&path, given.as_deref(), &bytes).map_err(|r| refused(ctx, r))?;
+    // A text file read with `widths:` or `positions:` is fixed-width text, whatever its
+    // extension, unless `format:` names another format (#414).
+    if given.is_none()
+        && chosen.reader.format().name == crate::reader::DELIMITED
+        && (args.get(WIDTHS).is_some() || args.get(POSITIONS).is_some())
+    {
+        chosen.reader = &crate::fixed::FixedWidth;
+    }
+    // `names:` as a list names the fields of fixed-width text, and no other file's columns.
+    if matches!(args.get(NAMES), Some(Value::List(_))) && chosen.reader.format().name != "fwf" {
+        return Err(fail(
+            Diagnostic::error(
+                "Z0401",
+                format!("`names:` takes a list of names for fixed-width text, not for {}", chosen.reader.format().what),
+            )
+            .in_file(ctx.script)
+            .primary(ctx.span_of(NAMES), "names for the fields of fixed-width text")
+            .help("write `names: keep` or `names: snake`, and rename columns after the import with `rename`"),
+        ));
+    }
     // An option the reader chosen does not take is refused by name, never passed over.
     for (at, param) in import_params().iter().enumerate().skip(FORMAT + 1) {
         if args.get(at).is_none() {
@@ -267,6 +289,17 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
                     };
                     format!(
                         "leave `columns:` out, and keep the columns wanted with `select`. {whole} is read whole"
+                    )
+                } else if name == "widths" || name == "positions" {
+                    format!(
+                        "leave `{name}:` out. It cuts the fields of fixed-width text, and {} is read without it",
+                        if format.name == "csv" { "a file of delimited text" } else { format.what }
+                    )
+                } else if format.name == "fwf" && name == "header" {
+                    "leave `header:` out, and name the fields with `names:`. A line of names at the top of the file is passed over with `skip: 1`".to_string()
+                } else if format.name == "fwf" && matches!(name, "delim" | "quote" | "decimal") {
+                    format!(
+                        "leave `{name}:` out. The fields of fixed-width text are cut at `widths:` or `positions:`, with no delimiter or quote between them"
                     )
                 } else if name == "sheet" || name == "range" {
                     format!(
@@ -354,11 +387,13 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
         }
         _ => JsonOptions::default(),
     };
+    let fixed = fixed_options(ctx, &args)?;
     let mut options = ReadOptions {
         text: options,
         columns,
         workbook,
         json,
+        fixed,
     };
     chosen.settle(&mut options);
     let place = Place {
@@ -379,6 +414,183 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
     // point 10).
     let source = format!("{path} {}", zeff_hash::labelled(&bytes));
     Ok(Value::Frame(Frame::new(read.table.with_source(&source))))
+}
+
+/// `widths:`, `positions:` and `names:` given as a list, for fixed-width text (#414): each
+/// width a whole number other than 0, each position two whole numbers, the first character
+/// and the last, counted from 1, and each name text, given once.
+fn fixed_options(ctx: &CallContext<'_>, args: &Args) -> Result<FixedOptions, Fail> {
+    let refuse = |at: usize, message: String, label: &str, help: &str| {
+        fail(
+            Diagnostic::error("Z0401", message)
+                .in_file(ctx.script)
+                .primary(ctx.span_of(at), label)
+                .help(help),
+        )
+    };
+    let mut fixed = FixedOptions::default();
+    if args.get(WIDTHS).is_some() && args.get(POSITIONS).is_some() {
+        return Err(refuse(
+            POSITIONS,
+            "`widths:` and `positions:` are both given".to_string(),
+            "the fields placed twice",
+            "give either the width of each field, `widths:`, or the first and last character of each, `positions:`",
+        ));
+    }
+    const WIDTHS_HELP: &str = "give the width of each field in characters, as in `widths: [4, 10, 8]`. A negative width passes over that many characters";
+    if let Some(value) = args.get(WIDTHS) {
+        let Value::List(items) = value else {
+            return Err(refuse(
+                WIDTHS,
+                format!(
+                    "`widths:` takes a list of whole numbers, not {}",
+                    article(value.type_name())
+                ),
+                "not a list of widths",
+                WIDTHS_HELP,
+            ));
+        };
+        let mut widths = Vec::with_capacity(items.len());
+        for item in items {
+            match item {
+                Value::Int(0) => {
+                    return Err(refuse(
+                        WIDTHS,
+                        "`widths:` holds a width of 0".to_string(),
+                        "a field of no characters",
+                        WIDTHS_HELP,
+                    ));
+                }
+                Value::Int(w) if w.unsigned_abs() <= 1 << 30 => widths.push(*w),
+                Value::Int(w) => {
+                    return Err(refuse(
+                        WIDTHS,
+                        format!("`widths:` holds a width of {w}, wider than any line"),
+                        "too wide",
+                        WIDTHS_HELP,
+                    ));
+                }
+                other => {
+                    return Err(refuse(
+                        WIDTHS,
+                        format!(
+                            "`widths:` takes whole numbers, not {}",
+                            article(other.type_name())
+                        ),
+                        "not a width",
+                        WIDTHS_HELP,
+                    ));
+                }
+            }
+        }
+        if !widths.iter().any(|&w| w > 0) {
+            return Err(refuse(
+                WIDTHS,
+                "`widths:` gives no field to read".to_string(),
+                "no positive width",
+                WIDTHS_HELP,
+            ));
+        }
+        fixed.widths = Some(widths);
+    }
+    const POSITIONS_HELP: &str = "give the first and last character of each field, counted from 1, as in `positions: [[1, 4], [5, 14]]`";
+    if let Some(value) = args.get(POSITIONS) {
+        let pairs = match value {
+            Value::List(items) if !items.is_empty() => items,
+            other => {
+                return Err(refuse(
+                    POSITIONS,
+                    match other {
+                        Value::List(_) => "`positions:` gives no field to read".to_string(),
+                        other => format!(
+                            "`positions:` takes a list of pairs, not {}",
+                            article(other.type_name())
+                        ),
+                    },
+                    "not a list of positions",
+                    POSITIONS_HELP,
+                ));
+            }
+        };
+        let mut positions = Vec::with_capacity(pairs.len());
+        for (i, pair) in pairs.iter().enumerate() {
+            let field = format!("field {}", count((i + 1) as u64));
+            let (first, last) = match pair {
+                Value::List(two) => match two.as_slice() {
+                    [Value::Int(first), Value::Int(last)] => (*first, *last),
+                    _ => {
+                        return Err(refuse(
+                            POSITIONS,
+                            format!("{field} of `positions:` is not two whole numbers"),
+                            "a first and a last character for each field",
+                            POSITIONS_HELP,
+                        ));
+                    }
+                },
+                other => {
+                    return Err(refuse(
+                        POSITIONS,
+                        format!(
+                            "{field} of `positions:` is {}, not a pair",
+                            article(other.type_name())
+                        ),
+                        "a first and a last character for each field",
+                        POSITIONS_HELP,
+                    ));
+                }
+            };
+            if first < 1 || last < first || last > 1 << 30 {
+                return Err(refuse(
+                    POSITIONS,
+                    format!("{field} of `positions:` runs from character {first} to {last}"),
+                    "not a run of characters",
+                    if first < 1 {
+                        "characters are counted from 1, the first of the line"
+                    } else {
+                        "the last character of a field is at or after its first"
+                    },
+                ));
+            }
+            positions.push((first as usize, last as usize));
+        }
+        fixed.positions = Some(positions);
+    }
+    if let Some(Value::List(items)) = args.get(NAMES) {
+        let mut names: Vec<String> = Vec::with_capacity(items.len());
+        for item in items {
+            let Value::Str(name) = item else {
+                return Err(refuse(
+                    NAMES,
+                    format!(
+                        "`names:` takes names as text, not {}",
+                        article(item.type_name())
+                    ),
+                    "not a name",
+                    "write each name in quotes, as in `names: [\"id\", \"wage\"]`",
+                ));
+            };
+            if name.trim().is_empty() {
+                return Err(refuse(
+                    NAMES,
+                    "`names:` holds an empty name".to_string(),
+                    "a name of no characters",
+                    "give each field a name",
+                ));
+            }
+            if names.contains(name) {
+                return Err(refuse(
+                    NAMES,
+                    format!("`names:` gives `{name}` twice"),
+                    "each name once",
+                    "give each field a name of its own",
+                ));
+            }
+            names.push(name.clone());
+        }
+        fixed.names = Some(names);
+        fixed.names_span = Some(ctx.span_of(NAMES));
+    }
+    Ok(fixed)
 }
 
 /// The one note every import prints (Language Reference, section 6.1): the format read, and
@@ -456,6 +668,8 @@ mod tests {
             ("skip", SKIP),
             ("sheet", SHEET),
             ("range", RANGE),
+            ("widths", WIDTHS),
+            ("positions", POSITIONS),
             ("columns", COLUMNS),
             ("records", RECORDS),
             ("encoding", ENCODING),
@@ -466,6 +680,6 @@ mod tests {
         ] {
             assert_eq!(position(name), at, "{name}");
         }
-        assert_eq!(crate::reader::import_params().len(), 16);
+        assert_eq!(crate::reader::import_params().len(), 18);
     }
 }
