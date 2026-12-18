@@ -374,7 +374,7 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 335 | Getting tables and figures out: tables to CSV, `report`'s notes in LaTeX, column titles in `report`, a plain zero on axes, the numbers behind plot layers | Recommended: each as the entry's table, at 0.11.0, the layers' numbers at 1.1 | open; raised 5 December 2026 by the reviews of 0.10.0 against R; deadline 0.11.0; the second item decided 5 December 2026 (the owner: "Yes, add the step"), at step 48b of 0.10.0; the rest open; the open items **moved to 0.12.0** on 13 December 2026 by the owner's word at the opening of 0.11.0 ("check if anything can be postponed as number of steps is still above 60"), the option taken as recommended |
 | 336 | Joining text columns row by row, as R's `paste` | Recommended A: `join` takes a list of columns inside `add` and `update`; `zeff help paste` points to it | open; raised 5 December 2026 by the reviews of 0.10.0 against R; the owner's; deadline 0.11.0; **moved to 0.12.0** on 13 December 2026 by the owner's word at the opening of 0.11.0 ("check if anything can be postponed as number of steps is still above 60"), the option taken as recommended |
 | 337 | Seven smaller gaps with workarounds: `vars()` in the help of Z0101, `summary` of a Date, a list of probabilities, fits of two kinds in one list, `to_wide`'s names, raw p-values of local tests, a non-Latin name kept | Recommended: each as the entry's table | open; raised 5 December 2026 by the reviews of 0.10.0 against R; deadline 0.11.0; **moved to 0.12.0** on 13 December 2026 by the owner's word at the opening of 0.11.0 ("check if anything can be postponed as number of steps is still above 60"), the option taken as recommended |
-| 338 | Two checker faults, and six messages and help pages, `round`'s ties among them | Recommended: each as the entry's table; the ties of `round` the owner's | open; raised 5 December 2026 by the reviews of 0.10.0 against R; S3; deadline 0.11.0; items 1 to 7 decided 5 December 2026 (the owner: "Yes, add the step"): 1 and 2 at step 48a of 0.10.0, 3 to 7 at step 48b; item 8, the ties of `round`, open and the owner's; item 8 decided 13 December 2026 (the owner's "go, as recommended"): the ties of `round` stay decided on the stored value, with a plainer note |
+| 338 | Two checker faults, and six messages and help pages, `round`'s ties among them | Recommended: each as the entry's table; the ties of `round` the owner's | open; raised 5 December 2026 by the reviews of 0.10.0 against R; S3; deadline 0.11.0; items 1 to 7 decided 5 December 2026 (the owner: "Yes, add the step"): 1 and 2 at step 48a of 0.10.0, 3 to 7 at step 48b; item 8, the ties of `round`, open and the owner's; item 8 decided 13 December 2026 (the owner's "go, as recommended"): the ties of `round` stay decided on the stored value, with a plainer note; amended 18 December 2026 by #418: R and SPSS differ on about 1% of such ties, so the page names C and Python as its model |
 | 339 | Speed and memory on large files: joins, wide imports and grouping 12 to 40 times slower than `data.table` | Recommended A: the cases added to the benchmark suite of #30 and measured again after #51 and the import cache | open; raised 5 December 2026 by the reviews of 0.10.0 against R; S4; deadline 0.11.0; taken as recommended on 13 December 2026 (the owner's "go, as recommended" at the opening of 0.11.0), built at 0.11.0 |
 | 340 | Canonical correlation, absent from the catalogue | Recommended A: a row in `explore` beside `pca` at 1.3 | open; raised 5 December 2026 by the reviews of 0.10.0 against R; the owner's; deadline 1.3 |
 | 341 | An optional variable parameter, `group: Var?`, that a project function cannot test: `is_missing` refuses a `Var`, though section 5.3 says the parameter is `NA` when absent | Recommended A: `is_missing` accepts an optional `Var` or `Vars` parameter, true when it was left out; sections 4.1 and 5.3 say so | open; raised 5 December 2026 while writing the owner's note on functions; deadline 0.11.0; taken as recommended on 13 December 2026 (the owner's "go, as recommended" at the opening of 0.11.0), built at 0.11.0 |
@@ -454,6 +454,7 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 415 | How packed files are unpacked by `import`: which files, by what name the reader is chosen, how `file:` names a file, and the limit on unpacking | Decided: a gzip file or a zip archive of files known by its first bytes whatever its name; the reader chosen by the name inside; `file:` by the path in the archive or a name no other file has; folders and `__MACOSX` passed over; unpacking stopped at a fifth of the memory budget, or at 4.3 GB without one; a file packed twice refused (A, 18 December 2026) | 0.11.0 |
 | 416 | The gap audit against R, Stata and SPSS: 286 gaps, 101 of them routine, and where each routine one is built | Decided: the 25 small routine gaps in no plan built before 1.0 (twelve at 0.12.0, thirteen at 0.13.0) and the 11 larger ones after 1.0 with their families; `ci: bootstrap` on every function that prints an interval, refused where unsound, at 0.13.0; eleven routine items of #99, #53 and #104 brought from after 1.0 to 0.12.0, 0.13.0 and 0.14.0; statistical process control planned after 1.0 as a release of its own; weighted quantiles following R's replicated rows under frequency weights | decided 18 December 2026 (the owner: "Small ones before 1.0", then the recommended answer to each of four questions); 0.12.0 to 0.14.0, and after 1.0 |
 | 417 | What `reliability` adds beside psych, Stata and SPSS: λ6, the scale score, the item–total correlation, the figures as data, pairwise rows and omega | Decided: λ6, the median inter-item correlation, the scale score's mean and sd, and the standard error of alpha always (R1); the item–total correlation with the item included (R2); the figures and the item table as data (R3); `missing: complete \| pairwise = complete` (R4); McDonald's omega total from one factor, on `efa` (R5); split-half figures, the greatest lower bound and unidimensionality after 1.0 (R6) | decided 18 December 2026 (the owner: "Record"); 0.14.0, R6 after 1.0 |
+| 418 | The function-level audit against R, Stata and SPSS: 42 routine additions placed, eight faults, the ties of `round`, and the Kruskal–Wallis effect size | Decided: the 42 routine additions built where placed (three faults at 0.11.0, sixteen at 0.12.0, twenty-two at 0.13.0, EPS after 1.0); `round` keeps deciding ties on the stored value, with its page corrected (amends #338 item 8); ε² alone for the Kruskal–Wallis effect size; class B and C items after 1.0, untrue help sentences fixed at 0.11.0 | decided 18 December 2026 (the owner: "Record as placed", then "Keep, fix the page", "ε² only" and the recommended answer on B and C); 0.11.0 to 0.13.0, and after 1.0 |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -7086,6 +7087,8 @@ Each is an S3 fault in the testing handbook (section 3), except the last, which 
 
 *Item 8 decided on 13 December 2026.* The owner's "go, as recommended" at the opening of 0.11.0: the ties of `round` stay decided on the stored value, as R 4.6.0 decides them (`round(1.45, 1)` is 1.4 there, run on the owner's machine), and the note on the help page is made plainer.
 
+*Item 8 amended on 18 December 2026 (#418).* The function-level audit found that R 4.6.0 decides some ties differently from the stored value: `round(27.95, digits: 1)` is 28 in R and 27.9 in Zeff, on 194 of the 18,201 wages, and SPSS by its manual agrees with R. The rule stands ("Keep, fix the page"); the words "as R 4.6.0 decides them" above are corrected, and the help page names C and Python as its model, says that R and SPSS differ on about one figure in a hundred of that kind, and gives Stata's rule for halves as its manual does.
+
 ### 339. Speed and memory on large files
 
 Slow work is S4 in the testing handbook (section 3): due in the next release if it breaks a benchmark target. Times are from the development build of 4 December 2026, with the optimised build of 27 November in brackets where measured, against R 4.6.0 on the same Mac. No run took minutes.
@@ -9219,3 +9222,76 @@ The comparison is kept outside the repositories (the handbook folder, `zeff-gap-
 - R5, `[function]` on `efa`'s one-factor fit — model 1 · high.
 
 *Specification.* Under the freeze (#40) nothing changes now. At the building steps, the catalogue row of `reliability` gains `missing:`, its help page gains the new figures, and the section that describes it is amended, logged.
+
+### 418. The function-level audit against R, Stata and SPSS: 42 routine additions placed, eight faults, the ties of `round`, and the Kruskal–Wallis effect size
+
+Raised on 18 December 2026 by the owner. Having seen `reliability` set beside psych (#417), he asked for "this level of audit (compare with R stata SPSS)" for every function.
+
+**The audit.** 241 functions in ten groups were taken one at a time:
+- one- and two-sample tests;
+- tests across groups and tables;
+- correlation and descriptives;
+- linear regression;
+- the result methods with `report` and `cite`;
+- GLMs and the causal graphs;
+- plots;
+- distributions;
+- data management;
+- dates, text and core.
+
+For each function:
+1. Its help page was read, and it was run in the engine of 0.11.0 being built, on the shipped data.
+2. R 4.6.0 was run on the same rows, with its complete output listed: what it prints, what it returns, and what an analyst runs next. Every figure both give was compared.
+3. Stata and SPSS were read from their manuals, never run.
+4. Every missing figure was looked up in the register, the catalogue, #416 and #417.
+
+The audit and its ten group reports are kept outside the repositories (the handbook folder, `zeff-gap-audit/function-level/`). The numbers A1 to A42 are its own.
+
+**What it found.**
+- **Agreement.** Wherever Zeff and R give the same figure they agree, mostly to 6 to 15 digits. In the twelve places where they differ, R's figure is the less exact one, each checked against an independent computation:
+  - Fisher's conditional odds ratio, and the Hodges–Lehmann interval, where R's root-finder stops early;
+  - the far tail and the exact p of the signed-rank test;
+  - the glm's iterations, which R stops early;
+  - `ptukey` and `qtukey` far out, `qf` in the far lower tail and at large df, and `qt` at 1e-300;
+  - `factorial` and `choose` at large n.
+- **Faults in Zeff**, eight, each re-run (see below).
+- **Additions.** 191 proposals: 42 routine (class A), 109 less common (B) and 40 of wording (C).
+
+*Decided.* The owner answered "Record as placed" for the routine additions, then gave the three further answers below.
+
+1. **The 42 routine additions are built where the audit placed them,** each beside work its release already does, under the rule of #416.
+
+   | Release | Additions |
+   | --- | --- |
+   | 0.11.0, as faults | A1, the quantile of a count distribution at an exact jump; A2, `lower` and `upper` on Unicode's simple mapping; A3, the authors' initials in the reference files |
+   | 0.12.0 | A4, the p-values and the count of each pair returned with a correlation table; A5, the tables of `summary`, `tabulate` and `describe` as frames; A6, any percentile in `summary`, with `type:`; A7, `weights:` on `covariance`; A8, `describe(vars)` with a list of variables; A9, `derive` returning a result, with `estimates`, `ci`, `vcov` and `level:`, and accepted by `report`; A10, `report(below:)`, the cut-offs of the stars, and adjusted R², log-likelihood and the number of clusters among `stats:`; A11, TIFF export and `dpi:`; A12, a distribution's parameters given as columns, row by row; A13, `delim: " "` taking a run of spaces as one delimiter; A14, `update` and `fill_missing` saying how many values they changed; A15, `merge` saying when the result has more rows than the left frame; A16, `panel(step:)` for units observed at a fixed spacing; A17, hours, minutes and seconds in `add_time` on a DateTime; A18, the 12-hour clock and the day of the year in date formats; A19, matched groups reused in `replace` under `regex: true` |
+   | 0.13.0 | A20, z of the rank tests, printed and returned; A21, `level:` on `variance_test` and `mcnemar_test`; A22, the small-sample warnings of `proportion_test` and `mcnemar_test`; A23, `ci: agresti \| jeffreys` on a proportion; A24, R², adjusted R² and root MSE under the factorial `anova` table; A25, residuals and standardised residuals in the goodness-of-fit table of `chi2_test`; A26, each variable's mean and sd beside a correlation table; A27, the Wald test of the slopes and the residual standard error under `ivreg`; A28, a COVRATIO column in `influence`; A29, an event-study window with the end periods pooled; A30, joint tests of the leads and of the lags under an event study; A31, `predict(interval: confidence \| prediction, level:)`; A32, `margins(by:)`; A33, `margins(slope:)` for elasticities; A34, the Pearson χ² and the deviance with their ratios to the degrees of freedom under a glm; A35, `trials:` for successes out of a number of trials, brought from 1.2; A36, the standard error of the area under a ROC curve; A37, `histogram(discrete: true)`, and a note when two values share the last bar; A38, the bandwidth printed with a density; A39, `density(overlay: normal)`; A40, a normal curve on the histogram of `residual_plot`; A41, `qq_plot(band: true)` |
+   | After 1.0 | A42, EPS export and fonts that meet journals' rules, with the graphics release |
+
+   The steps that build them take the model and effort the owner's rule of 10 December gives. A1 and A12 are `[engine]` — model 1 · high; the rest are `[function]` on machinery that exists — model 2 · high.
+
+2. **The ties of `round` (amends #338, item 8).** The owner: "Keep, fix the page". Zeff still decides a tie on the number as the machine holds it, so `round(27.95, digits: 1)` is 27.9. That is the result of C's `sprintf` and of Python, and what Stata's manual describes. R 4.6.0 gives 28, and so does SPSS by its manual, on about 1% of figures of that kind: 194 of the 18,201 wages rounded to one decimal.
+
+   The record of item 8 said ties are decided "as R 4.6.0 decides them". That holds for 1.45, but not in general, and is corrected here. The help page of `round` changes at 0.11.0 in three ways:
+   - it names C and Python as the model, not R;
+   - it says that R and SPSS round about one figure in a hundred of this kind the other way;
+   - it describes Stata's rule for `mode: away` as its manual gives it. That rule sends a negative half upward, so −4.5 becomes −4, not −5.
+3. **The Kruskal–Wallis effect size.** The owner: "ε² only". The figure is ε² = H / (N − 1), the definition #416 G2 named, built at 0.13.0. rstatix's η²[H] = (H − k + 1) / (N − k) is not offered. The help page names it, with the reason to prefer ε², so that a user coming from rstatix can see why the figures differ (0.0563 against 0.0552 on the audit's data).
+4. **The class B and C items.** The owner took the recommended answer. They stay in the audit's reports and come back when each release after 1.0 is planned. The class-C items that correct an untrue sentence on a help page are fixed at 0.11.0 with the faults:
+   - `derive`'s page says Stata's `nlcom` uses t after `regress`, where it uses z;
+   - `margins`'s page misdescribes how R's marginaleffects takes the means;
+   - the example of `errorbars` uses 1.96 where Student's t is meant;
+   - release numbers on the pages of `reg`, `ivreg`, `ar_test`, `import` and `save` are stale;
+   - the sentences of `round` named in point 2.
+
+*The faults, passed to the session building 0.11.0.* Each was re-run in the engine of 0.11.0:
+- the quantile of a count distribution at an exact jump is one too high (A1);
+- `wilcoxon_test(exact: true)` stops with an internal error from about 140 values;
+- `lower` and `upper` miss letters whose full mapping is longer (A2);
+- `describe` with a list of variables takes the list as groups;
+- `import` advises `delim: " "` for a file aligned with spaces, and that option then refuses the file;
+- `std_errors()` of a t test is NA;
+- `report` takes a test's result that its page does not name;
+- 92 of 173 works in the reference files lack initials (A3).
+
+*Specification.* Under the freeze (#40) nothing changes now. The catalogue rows, the help pages and the sections concerned are amended at the building steps, logged. The plans of 0.12.0 and 0.13.0 take these steps when they are written, kept near sixty steps by the owner's rule of 13 December.

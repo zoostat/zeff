@@ -2096,3 +2096,13 @@ At the owner's request, Zeff's `reliability` was set beside psych's complete out
 - McDonald's omega total from a one-factor model.
 
 All of these come at 0.14.0. The split-half figures, the greatest lower bound and the indices of unidimensionality come after 1.0. No normative text changes now; the catalogue row, the help page and the section concerned are amended at the building steps, logged.
+
+## 18 December 2026 — zeff_open_decisions.md, #418 new and decided; #338 item 8 amended
+
+At the owner's request, 241 of Zeff's functions were set beside R's complete output and against Stata's and SPSS's manuals, one function at a time. Wherever Zeff and R give the same figure they agree, and in the twelve places they differ R's figure is the less exact. Eight faults were found in Zeff. The owner decided:
+- the 42 routine additions are built where the audit placed them: three faults at 0.11.0, sixteen at 0.12.0, twenty-two at 0.13.0, and EPS export after 1.0;
+- `round` keeps deciding ties on the stored value. The record of #338 item 8, which said this is how R 4.6.0 decides them, is corrected, since R and SPSS differ on about one figure in a hundred of that kind; the help page of `round` is corrected at 0.11.0;
+- the Kruskal–Wallis effect size is ε² alone;
+- the class B and C items wait for the plans after 1.0, except the untrue sentences on help pages, which are fixed at 0.11.0.
+
+No normative text changes now; the catalogue rows, help pages and sections are amended at the building steps, logged.
