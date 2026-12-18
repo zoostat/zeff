@@ -453,6 +453,7 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 414 | How fixed-width text becomes a frame: which files are read so, how the fields are placed and named, and how their values are read | Decided: `.fwf`, and any text file read with `widths:` or `positions:`; widths in characters, a negative one passing over characters, or the first and last character of each field from 1; `names:` as a list for these files alone, `v1`, `v2`, … without it; each field trimmed and read by the rules of delimited text; a blank line passed over | 0.11.0, step 23b |
 | 415 | How packed files are unpacked by `import`: which files, by what name the reader is chosen, how `file:` names a file, and the limit on unpacking | Decided: a gzip file or a zip archive of files known by its first bytes whatever its name; the reader chosen by the name inside; `file:` by the path in the archive or a name no other file has; folders and `__MACOSX` passed over; unpacking stopped at a fifth of the memory budget, or at 4.3 GB without one; a file packed twice refused (A, 18 December 2026) | 0.11.0 |
 | 416 | The gap audit against R, Stata and SPSS: 286 gaps, 101 of them routine, and where each routine one is built | Decided: the 25 small routine gaps in no plan built before 1.0 (twelve at 0.12.0, thirteen at 0.13.0) and the 11 larger ones after 1.0 with their families; `ci: bootstrap` on every function that prints an interval, refused where unsound, at 0.13.0; eleven routine items of #99, #53 and #104 brought from after 1.0 to 0.12.0, 0.13.0 and 0.14.0; statistical process control planned after 1.0 as a release of its own; weighted quantiles following R's replicated rows under frequency weights | decided 18 December 2026 (the owner: "Small ones before 1.0", then the recommended answer to each of four questions); 0.12.0 to 0.14.0, and after 1.0 |
+| 417 | What `reliability` adds beside psych, Stata and SPSS: λ6, the scale score, the item–total correlation, the figures as data, pairwise rows and omega | Decided: λ6, the median inter-item correlation, the scale score's mean and sd, and the standard error of alpha always (R1); the item–total correlation with the item included (R2); the figures and the item table as data (R3); `missing: complete \| pairwise = complete` (R4); McDonald's omega total from one factor, on `efa` (R5); split-half figures, the greatest lower bound and unidimensionality after 1.0 (R6) | decided 18 December 2026 (the owner: "Record"); 0.14.0, R6 after 1.0 |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -9159,3 +9160,62 @@ The audit and its seven area reports are kept outside the repositories (the hand
 #61, #271 and #279 serve the bootstrap of 0.13.0, so their deadlines become 0.13.0.
 
 *Specification.* Under the freeze (#40) nothing is changed now. The catalogue rows, the help contract's definition of done (point 1, G2) and the sections that describe each function are amended at the steps that build them, logged in `docs/spec_changes.md`. The plans of 0.12.0 and 0.13.0 take these steps when they are written, kept near sixty steps by the owner's rule of 13 December.
+
+### 417. What `reliability` adds beside psych, Stata and SPSS: λ6, the scale score, the item–total correlation, the figures as data, pairwise rows and omega
+
+Raised on 18 December 2026 by the owner, who asked to see psych's complete output beside Zeff's ("psych reliability complete output vs zeff").
+
+**How it was checked.** Both were run on the six statements of the shipped `engagement` survey, with `eng4` reversed: Zeff in the engine of 0.11.0 being built, and psych 2.6.5 on R 4.6.0. `alpha`, `omega`, `reliability`, `splitHalf`, `guttman` and `scoreItems` were all run.
+
+On the same 986 complete rows, every figure Zeff prints equals psych's to six digits:
+- alpha 0.850752 and standardised alpha 0.850752;
+- average inter-item correlation 0.487190;
+- the Feldt and Duhachek intervals, both [0.836, 0.865];
+- each item–rest correlation, and alpha without each item.
+
+**What differs.**
+- **Rows used.** psych takes each correlation from the rows that answer both items. Its alpha on all 1,200 rows is 0.858 against Zeff's 0.851. Stata's manual gives the same pairwise default for `alpha`, while SPSS RELIABILITY uses complete rows.
+- **Figures psych gives and Zeff does not:**
+  - Guttman's λ6 (0.828);
+  - the median inter-item correlation;
+  - the mean and sd of the scale score;
+  - the standard error of alpha whatever the interval;
+  - the item–total correlation with the item included;
+  - the item table as data;
+  - McDonald's omega (0.851 from one factor);
+  - the split-half figures and the greatest lower bound (0.88);
+  - indices of unidimensionality.
+
+The comparison is kept outside the repositories (the handbook folder, `zeff-gap-audit/reliability-psych-vs-zeff.md`); the numbers R1 to R6 are its own.
+
+*Decided.* The owner: "Record".
+
+1. **R1.** The first lines of `reliability` gain:
+   - Guttman's λ6, from each item's squared multiple correlation with the others;
+   - the median inter-item correlation;
+   - the mean and standard deviation of the scale score, each respondent's mean of the items as scored;
+   - the standard error of alpha (van Zyl, Neudecker and Nel), whichever interval `ci:` chooses.
+2. **R2.** The item table gains the item–total correlation with the item included, beside the item–rest correlation it has.
+3. **R3.** The figures become data. `estimates()` holds λ6, the median correlation and the scale score's mean and sd beside the three it holds. The item table, one row for each item with every column printed, comes out as a frame by `to(r, Frame)`.
+4. **R4.** A new option `missing: complete | pairwise = complete`. `pairwise` takes each variance and covariance from the rows that have both items, as psych and Stata do by default. The note then gives the smallest and largest count of rows, and the interval uses the smallest. Complete rows stay the default, because they give one covariance matrix taken from one set of respondents.
+5. **R5.** McDonald's omega total from a one-factor model, printed under alpha with its own line, and in `estimates()`. It uses the one-factor fit that `efa` brings at 0.14.0. Omega hierarchical, which needs group factors, stays with `composite_reliability` and the structural models after 1.0.
+6. **R6, after 1.0.** These are class B, and are placed when the plan of releases after 1.0 is next revised:
+   - the split-half figures: the largest split (λ4), the smallest split (β), the average split and λ2;
+   - the greatest lower bound;
+   - the indices of unidimensionality.
+
+**Left out.** Two of psych's figures are rarely reported, and stay out:
+- the signal-to-noise ratio;
+- each figure recomputed without each item, other than alpha.
+
+**Already decided, and unchanged.**
+- The bootstrap interval comes with `ci: bootstrap` at 0.13.0 (#416).
+- The share answering each value, by item, comes with `item_stats` at 0.14.0 (#252).
+- Each respondent's score stays the work of `row`, as the help page of `reliability` says.
+- An item is never reversed for the user (#241).
+
+*Release.* 0.14.0, in two steps placed after `efa` and `item_stats`:
+- R1 to R4, `[function]` — model 2 · high;
+- R5, `[function]` on `efa`'s one-factor fit — model 1 · high.
+
+*Specification.* Under the freeze (#40) nothing changes now. At the building steps, the catalogue row of `reliability` gains `missing:`, its help page gains the new figures, and the section that describes it is amended, logged.
